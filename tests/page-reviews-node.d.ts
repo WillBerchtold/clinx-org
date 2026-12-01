@@ -10,3 +10,6 @@ declare module 'node:fs' {
 declare module 'node:os' {
   export function tmpdir(): string;
 }
+declare module 'node:child_process' {
+  export function execFileSync(file: string, args: string[], options?: { stdio?: string[] }): { toString(): string };
+}

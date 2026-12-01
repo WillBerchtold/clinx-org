@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -9,7 +10,17 @@ import {
   OWES_REVIEW_EXEMPTION,
   SHOT_KEYS,
   START_PIN,
+  SWEEP_PIN,
+  SWEEP_BASE,
+  buildDigest,
+  gitAncestry,
+  SHARED_FILES,
+  SHARED_SAMPLES,
   checkReviews,
+  sampleSlug,
+  sharedCandidates,
+  sharedInputs,
+  sweepBaseline,
   hashEndpoints,
   isClaimsTemplate,
   hashTemplates,
@@ -43,7 +54,7 @@ const write = (path: string, text: string): void => {
 const src = (path: string, text: string): void => write(join(root, path), text);
 /** Freezes the current template and endpoint hashes as the start list and returns its pin. */
 const freeze = (): string => {
-  const text = JSON.stringify({ date: TODAY, templates: Object.fromEntries(hashTemplates(root)), endpoints: Object.fromEntries(hashEndpoints(root)) }, null, 1) + '\n';
+  const text = JSON.stringify({ date: TODAY, templates: Object.fromEntries(hashTemplates(root)), endpoints: Object.fromEntries(hashEndpoints(root)), shared: { site: sharedInputs(root).hash }, sharedText: { site: sharedInputs(root).textHash } }, null, 1) + '\n';
   write(join(reviews, '_templates-at-start.json'), text);
   return sha(text);
 };
@@ -89,21 +100,57 @@ const endpointRecord = (id: string, over: Record<string, unknown> = {}): void =>
   };
   write(join(reviews, recordPathOf(id, 'endpoint')), JSON.stringify(rec));
 };
-const check = (pin: string, exemption = true) => checkReviews({ root, reviewsDir: reviews, pin, exemption, today: TODAY, shotsDir, teamDir });
+/** Commits the fixture as it stands (a git repository is made on first use) and returns the commit. */
+const git = (...args: string[]): string =>
+  execFileSync('git', ['-C', root, '-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null', ...args], { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
+const commit = (message = 'c'): string => {
+  git('add', '-A');
+  git('commit', '-q', '--allow-empty', '-m', message);
+  return git('rev-parse', 'HEAD');
+};
+let sweepBase: string | undefined;
+/** On first use: commits the fixture as it stands as the sweep on main, then starts the change on a branch. */
+const repoOnce = (): void => {
+  if (sweepBase) return;
+  git('init', '-q', '-b', 'main');
+  sweepBase = commit('sweep');
+  git('checkout', '-q', '-b', 'change');
+  commit('the change');
+};
+/** A shared review on the fixed sample, with before and after screenshots of every view, the "before" ones
+ *  from the sweep commit on main. */
+const sharedRecord = (over: Record<string, unknown> = {}): void => {
+  repoOnce();
+  const hash = sharedInputs(root).hash;
+  const shotsOf: Record<string, { path: string; sha256: string }> = {};
+  for (const phase of ['before', 'after'])
+    for (const route of SHARED_SAMPLES)
+      for (const key of SHOT_KEYS) {
+        const path = `shared/site/${hash.slice(7, 19)}/${phase}/${sampleSlug(route)}/${key}.jpg`;
+        write(join(shotsDir, path), `jpg ${phase} ${route} ${key}`);
+        shotsOf[`${phase}/${sampleSlug(route)}/${key}`] = { path, sha256: sha(`jpg ${phase} ${route} ${key}`) };
+      }
+  const rec = { shared: 'site', hash, date: TODAY, verdict: 'PASS', reviewer: run, builder: { agent: 'git:abc1234' }, samples: SHARED_SAMPLES, rubric: pass, shots: shotsOf, before: { commit: sweepBase, build: sha('before build') }, after: { build: sha('after build') }, ...over };
+  write(join(reviews, recordPathOf('site', 'shared')), JSON.stringify(rec));
+};
+const check = (pin: string, exemption = true) => checkReviews({ root, reviewsDir: reviews, pin, exemption, today: TODAY, shotsDir, teamDir, sweepBase: sweepBase ?? '0'.repeat(40), mainRef: 'main' });
+const sharedWhy = (pin: string): string => check(pin).find((r) => r.kind === 'shared')!.problems.join(' | ');
 const state = (pin: string, exemption = true): Record<string, string> =>
-  Object.fromEntries(check(pin, exemption).filter((r) => r.kind !== 'claims').map((r) => [r.id, r.state]));
+  Object.fromEntries(check(pin, exemption).filter((r) => r.kind === 'template' || r.kind === 'endpoint' || r.kind === undefined).map((r) => [r.id, r.state]));
 const problems = (pin: string, id: string): string => check(pin).find((r) => r.id === id && r.kind !== 'claims')!.problems.join(' | ');
+const sharedState = (pin: string): string => check(pin).find((r) => r.kind === 'shared')!.state;
 const claimsState = (pin: string, exemption = true): Record<string, string> =>
   Object.fromEntries(check(pin, exemption).filter((r) => r.kind === 'claims').map((r) => [r.id, r.state]));
 const claimsWhy = (pin: string, id: string): string => check(pin).find((r) => r.id === id && r.kind === 'claims')!.problems.join(' | ');
 let teamDir: string;
-const ATTACK = 'team/results/2026-12-01-registry-attack.md';
-/** Writes the xAI model's attack in the team folder and a claims record for the template's current hash. */
+const ATTACK = 'attack-2026-12-01-registry';
+/** Writes the other family's attack in the team folder and a claims record for the template's current hash (or, for
+ *  shared/site, for the shared unit's text hash). */
 const claimsRecord = (id: string, over: Record<string, unknown> = {}): void => {
+  const target = id === 'shared/site' ? { shared: 'site', hash: sharedInputs(root).textHash } : { template: id, hash: templateInputs(root, id).hash };
   write(join(teamDir, 'results', '2026-12-01-registry-attack.md'), '# Attack\n1. The 28.7% share counts closed sites.\n');
   const rec = {
-    template: id,
-    hash: templateInputs(root, id).hash,
+    ...target,
     date: TODAY,
     builder: { agent: 'git:abc1234' },
     attack: { id: ATTACK, family: 'xai', sha256: sha('# Attack\n1. The 28.7% share counts closed sites.\n') },
@@ -120,6 +167,7 @@ const claimsRecord = (id: string, over: Record<string, unknown> = {}): void => {
 };
 
 beforeEach(() => {
+  sweepBase = undefined;
   root = mkdtempSync(join(tmpdir(), 'page-reviews-'));
   reviews = join(root, 'reviews');
   shotsDir = join(root, '..', root.split(/[\\/]/).pop() + '-shots');
@@ -147,10 +195,12 @@ describe('template hashes', () => {
     expect(listEndpoints(root)).toEqual(['data/rows.csv']);
   });
 
-  it('covers the template and every layout, library and style it imports in full, and its data files by shape', () => {
+  it('covers the template and its page-specific imports in full, and its data files by shape; the shared files are the shared unit\'s', () => {
     const inputs = templateInputs(root, 'registry/index');
-    expect(inputs.files).toEqual(['src/layouts/Base.astro', 'src/lib/rows.ts', 'src/pages/registry/index.astro', 'src/styles/tokens.css']);
+    expect(inputs.files).toEqual(['src/lib/rows.ts', 'src/pages/registry/index.astro']);
     expect(inputs.dataFiles).toEqual(['src/data/rows/a.json']);
+    expect(templateInputs(root, 'registry/index', undefined, undefined, { split: false }).files).toEqual(['src/layouts/Base.astro', 'src/lib/rows.ts', 'src/pages/registry/index.astro', 'src/styles/tokens.css']);
+    expect(sharedInputs(root).files).toEqual(['src/layouts/Base.astro', 'src/styles/tokens.css']);
   });
 
   it('does not move when only data values change or a data file of a known shape is added', () => {
@@ -174,7 +224,7 @@ describe('template hashes', () => {
     src('src/data/rows/a.json', '{"amount": 1.5, "state": "RI"}');
     const shaped = templateInputs(root, 'registry/index').hash;
     expect(shaped).not.toBe(before);
-    src('src/styles/tokens.css', ':root{--space:12px}');
+    src('src/lib/rows.ts', "const raw = import.meta.glob('../data/rows/*.json', { eager: true });\nexport const rows = Object.keys(raw);");
     expect(templateInputs(root, 'registry/index').hash).not.toBe(shaped);
     const endpoint = templateInputs(root, 'data/rows.csv');
     expect(endpoint.files).toContain('src/data/format.ts');
@@ -217,11 +267,179 @@ describe('the page-review gate', () => {
     expect(problems(pin, 'health-centers/payment/index')).toMatch(/new template \| no review record/);
   });
 
-  it('blocks a template changed since the gate started (a shared style counts)', () => {
+  it('blocks only the shared unit for a change to a shared file, until its shared review passes', () => {
+    const pin = freeze();
+    expect(sharedState(pin)).toBe('owes');
+    src('src/styles/tokens.css', ':root{--space:4px}');
+    src('src/layouts/Base.astro', "---\nimport '../styles/tokens.css';\n---\n<nav>Payment</nav><slot />");
+    expect(state(pin)).toEqual({ index: 'owes', 'registry/index': 'owes', 'data/rows.csv': 'owes' });
+    expect(sharedState(pin)).toBe('block');
+    expect(check(pin).find((r) => r.kind === 'shared')!.problems.join(' ')).toMatch(/changed since the gate started/);
+    sharedRecord();
+    expect(sharedState(pin)).toBe('pass');
+  });
+
+  it('blocks only that page for a page-only change', () => {
+    const pin = freeze();
+    src('src/pages/registry/index.astro', "---\nimport Base from '../../layouts/Base.astro';\nimport { rows } from '../../lib/rows';\n---\n<Base><h1>Registry</h1>{rows}</Base>");
+    expect(state(pin)).toEqual({ index: 'owes', 'registry/index': 'block', 'data/rows.csv': 'owes' });
+    expect(sharedState(pin)).toBe('owes');
+  });
+
+  it('still re-keys the pages that use a data file whose shape changes, also when a shared file imports it', () => {
+    src('src/layouts/Base.astro', "---\nimport '../styles/tokens.css';\nimport menu from '../data/menu.json';\n---\n<nav>{menu.items}</nav><slot />");
+    src('src/data/menu.json', '{"items": [{"href": "/registry/"}]}');
+    const pin = freeze();
+    src('src/data/menu.json', '{"items": [{"href": "/registry/"}, {"href": "/payment/"}]}');
+    expect(state(pin)).toEqual({ index: 'owes', 'registry/index': 'owes', 'data/rows.csv': 'owes' });
+    src('src/data/menu.json', '{"items": [{"href": "/registry/", "new": true}]}');
+    expect(state(pin)).toEqual({ index: 'block', 'registry/index': 'block', 'data/rows.csv': 'owes' });
+    expect(sharedState(pin)).toBe('block');
+  });
+
+  it('needs the shared review on the fixed sample, with before and after screenshots', () => {
     const pin = freeze();
     src('src/styles/tokens.css', ':root{--space:4px}');
-    expect(state(pin)).toEqual({ index: 'block', 'registry/index': 'block', 'data/rows.csv': 'owes' });
-    expect(problems(pin, 'index')).toMatch(/changed since the gate started/);
+    sharedRecord({ samples: ['/'] });
+    let why = check(pin).find((r) => r.kind === 'shared')!.problems.join(' ');
+    expect(why).toMatch(/samples must be the fixed sample/);
+    sharedRecord();
+    const rec = JSON.parse(readFileSync(join(reviews, 'shared', 'site.json'), 'utf8'));
+    delete rec.shots['before/registry/375-dark'];
+    write(join(reviews, 'shared', 'site.json'), JSON.stringify(rec));
+    why = check(pin).find((r) => r.kind === 'shared')!.problems.join(' ');
+    expect(why).toMatch(/screenshot before\/registry\/375-dark is missing/);
+    sharedRecord({ reviewer: { ...run, agent: 'builder-1' }, builder: { agent: 'Builder-1' } });
+    expect(check(pin).find((r) => r.kind === 'shared')!.problems.join(' ')).toMatch(/reviewer is the agent that built the shared/);
+  });
+
+  it('needs a claims review of the shared unit when its text or figures change, not for a change to its look alone', () => {
+    src('src/lib/site.ts', "export const SITE_NAME = 'ClinX';\nexport const SITE_URL = 'https://clinx.org';");
+    src('src/layouts/Base.astro', "---\nimport '../styles/tokens.css';\nimport { SITE_NAME } from '../lib/site';\n---\n<title>{SITE_NAME}</title><slot />");
+    const pin = freeze();
+    expect(claimsState(pin)['shared/site']).toBe('owes');
+    src('src/styles/tokens.css', ':root{--space:4px}');
+    expect(sharedState(pin)).toBe('block');
+    expect(claimsState(pin)['shared/site']).toBe('owes');
+    src('src/lib/site.ts', "export const SITE_NAME = 'ClinX: 1,204 health centers';\nexport const SITE_URL = 'https://clinx.org';");
+    expect(claimsState(pin)['shared/site']).toBe('block');
+    expect(claimsWhy(pin, 'shared/site')).toMatch(/changed since the gate started \| no claims record/);
+    sharedRecord();
+    expect(sharedState(pin)).toBe('pass');
+    expect(claimsState(pin)['shared/site']).toBe('block');
+    claimsRecord('shared/site', { corrections: undefined });
+    expect(claimsWhy(pin, 'shared/site')).toMatch(/correction/);
+    claimsRecord('shared/site');
+    expect(claimsState(pin)['shared/site']).toBe('pass');
+    claimsRecord('shared/site', { shared: undefined, template: 'shared/site' });
+    expect(claimsWhy(pin, 'shared/site')).toMatch(/names shared undefined, not site/);
+  });
+
+  it('keeps an endpoint\'s own review when a shared change reaches it, robots.txt and the sitemap included', () => {
+    src('src/lib/site.ts', "export const SITE_URL = 'https://clinx.org';");
+    src('src/pages/robots.txt.ts', "import { SITE_URL } from '../lib/site';\nexport const GET = () => new Response(`Sitemap: ${SITE_URL}/sitemap.xml`);");
+    src('scripts/sitemap.mjs', "import { lastmod } from './lib/dates.mjs';\nconsole.log(lastmod);");
+    src('scripts/lib/dates.mjs', 'export const lastmod = 1;');
+    expect(listEndpoints(root)).toEqual(['data/rows.csv', 'robots.txt', 'sitemap.xml']);
+    expect(templateInputs(root, 'robots.txt').files).toEqual(['src/lib/site.ts', 'src/pages/robots.txt.ts']);
+    expect(templateInputs(root, 'sitemap.xml').files).toEqual(['scripts/lib/dates.mjs', 'scripts/sitemap.mjs']);
+    const pin = freeze();
+    src('src/lib/site.ts', "export const SITE_URL = 'https://www.clinx.org';");
+    expect(state(pin)).toEqual({ index: 'owes', 'registry/index': 'owes', 'data/rows.csv': 'owes', 'robots.txt': 'block', 'sitemap.xml': 'owes' });
+    expect(sharedState(pin)).toBe('block');
+    sharedRecord();
+    claimsRecord('shared/site');
+    expect(sharedState(pin)).toBe('pass');
+    expect(state(pin)['robots.txt']).toBe('block');
+    endpointRecord('robots.txt');
+    expect(state(pin)['robots.txt']).toBe('pass');
+    src('scripts/lib/dates.mjs', 'export const lastmod = 2;');
+    expect(state(pin)['sitemap.xml']).toBe('block');
+  });
+
+  it('proves the "before" screenshots came from main: at or after the sweep, on main, current, and not the change itself', () => {
+    const pin = freeze();
+    src('src/styles/tokens.css', ':root{--space:4px}');
+    sharedRecord({ before: undefined, after: undefined });
+    let why = sharedWhy(pin);
+    expect(why).toMatch(/before must name the main commit/);
+    expect(why).toMatch(/after must name the sha256 of the build/);
+    sharedRecord({ before: { commit: sweepBase!.slice(0, 12), build: sha('b') } });
+    expect(sharedWhy(pin)).toMatch(/all 40 hex digits/);
+    sharedRecord({ after: { build: sha('before build') } });
+    expect(sharedWhy(pin)).toMatch(/before and after name the same build/);
+    sharedRecord();
+    expect(sharedState(pin)).toBe('pass');
+    const sweep = sweepBase!;
+    // The branch's own commit is not on main.
+    const own = git('rev-parse', 'HEAD');
+    sharedRecord({ before: { commit: own, build: sha('b') } });
+    expect(sharedWhy(pin)).toMatch(/is not on main/);
+    // A later commit on main that the branch has not taken in is not in the history being checked.
+    commit('wip');
+    git('checkout', '-q', 'main');
+    src('src/pages/about.astro', '<p>About</p>');
+    const later = commit('about page on main');
+    commit('wip');
+    git('checkout', '-q', 'change');
+    sharedRecord({ before: { commit: later, build: sha('b') } });
+    expect(sharedWhy(pin)).toMatch(/is not in the history of the commit being checked/);
+    // Once taken in, it is fine, and so is the sweep: main has not changed a shared file since.
+    git('merge', '-q', '--no-edit', '-X', 'theirs', 'main');
+    sharedRecord({ before: { commit: later, build: sha('b') } });
+    expect(sharedState(pin)).toBe('pass');
+    sharedRecord();
+    expect(sharedState(pin)).toBe('pass');
+    // A shared change on main after "before" makes it out of date.
+    commit('wip');
+    git('checkout', '-q', 'main');
+    src('src/layouts/Base.astro', "---\nimport '../styles/tokens.css';\n---\n<header>ClinX</header><slot />");
+    const moved = commit('menu change on main');
+    commit('wip');
+    git('checkout', '-q', 'change');
+    git('merge', '-q', '--no-edit', '-X', 'theirs', 'main');
+    sharedRecord({ before: { commit: later, build: sha('b') } });
+    expect(sharedWhy(pin)).toMatch(/is out of date: 1 later commit\(s\) on main changed the shared files/);
+    sharedRecord({ before: { commit: moved, build: sha('b') } });
+    expect(sharedState(pin)).toBe('pass');
+    // A commit from before the sweep is not accepted.
+    sweepBase = later;
+    sharedRecord({ before: { commit: sweep, build: sha('b') } });
+    expect(sharedWhy(pin)).toMatch(/is not at or after the sweep/);
+    sweepBase = sweep;
+    // Published from main: the change itself is the one shared commit allowed after "before".
+    commit('wip');
+    git('checkout', '-q', 'main');
+    src('src/styles/tokens.css', ':root{--space:2px}');
+    const landed = commit('the change, squash-merged');
+    sharedRecord({ before: { commit: moved, build: sha('b') } });
+    expect(sharedState(pin)).toBe('pass');
+    sharedRecord({ before: { commit: later, build: sha('b') } });
+    expect(sharedWhy(pin)).toMatch(/out of date/);
+    sharedRecord({ before: { commit: landed, build: sha('b') } });
+    expect(sharedWhy(pin)).toMatch(/is the commit being checked/);
+    // With no history to look in, the gate fails closed.
+    rmSync(join(root, '.git'), { recursive: true, force: true });
+    sharedRecord({ before: { commit: moved, build: sha('b') } });
+    expect(sharedWhy(pin)).toMatch(/cannot confirm .* fetch-depth 0/);
+  });
+
+  it('counts the words a shared stylesheet puts on the page for the shared claims review', () => {
+    src('src/styles/tokens.css', ':root{--space:16px} .a{justify-content:center} .b::before{content:\'\'}');
+    const pin = freeze();
+    src('src/styles/tokens.css', ':root{--space:4px} .a{justify-content:start} .b::before{content:\'\'}');
+    expect(claimsState(pin)['shared/site']).toBe('owes');
+    src('src/styles/tokens.css', ':root{--space:4px} .a{justify-content:start} .b::before{content:"Over 9,000 clinics"}');
+    expect(claimsState(pin)['shared/site']).toBe('block');
+  });
+
+  it('digests a build folder by every file\'s path and contents', () => {
+    src('dist/index.html', '<h1>Home</h1>');
+    src('dist/a/b.css', 'x');
+    const d = buildDigest(join(root, 'dist'));
+    expect(d).toMatch(/^sha256:[0-9a-f]{64}$/);
+    src('dist/a/b.css', 'y');
+    expect(buildDigest(join(root, 'dist'))).not.toBe(d);
   });
 
   it('lets a data refresh through and blocks a template whose data changed shape', () => {
@@ -292,7 +510,7 @@ describe('the page-review gate', () => {
     expect(text).toMatch(/independent checker/);
     expect(text).toMatch(/reviewer is the agent that built the template/);
     expect(text).toMatch(/samples must list/);
-    expect(text).toMatch(/from this version of the template/);
+    expect(text).toMatch(/from this version/);
   });
 
   it('names the checker run: a record without its run id or date, or whose run is the builder, is rejected', () => {
@@ -342,7 +560,7 @@ describe('the claims gate', () => {
     expect(isClaimsTemplate('index')).toBe(false);
     expect(isClaimsTemplate('tools/file-check/index')).toBe(false);
     const pin = freeze();
-    expect(claimsState(pin)).toEqual({ 'registry/index': 'owes' });
+    expect(claimsState(pin)).toEqual({ 'registry/index': 'owes', 'shared/site': 'owes' });
   });
 
   it('lists an unchanged template with no claims record as owed, and blocks it once the exemption is off', () => {
@@ -414,6 +632,130 @@ describe('the claims gate', () => {
   });
 });
 
+describe('the correction path', () => {
+  const ID = 'registry/index';
+  const failU1 = { U1: { result: 'FAIL', note: 'Opens on a chart with no reason.', fix: ['Open with why the registry matters to finance staff.'] }, T2: { result: 'N/A', note: 'No table.' } };
+  /** The first sweep: the registry failed U1. Freezes the start list and the sweep baseline; returns both pins. */
+  const sweep = (): { pin: string; base: string; hash: string } => {
+    const pin = freeze();
+    record(ID, { verdict: 'FAIL', rubric: failU1, fixSize: 'M', summary: 'No opening.' });
+    const text = JSON.stringify(sweepBaseline(root, reviews, { date: TODAY, source: 'test' }), null, 1) + '\n';
+    write(join(reviews, '_sweep-at-start.json'), text);
+    return { pin, base: sha(text), hash: templateInputs(root, ID).hash };
+  };
+  /** Corrects a figure in the template's text and writes a correction record and a claims record for it. */
+  const PAGE = "---\nimport Base from '../../layouts/Base.astro';\nimport { rows } from '../../lib/rows';\n---\n<Base>{rows} 27.9% cross a state line.</Base>";
+  const correct = (before: string, over: Record<string, unknown> = {}, claims = true, page = PAGE): void => {
+    src('src/pages/registry/index.astro', page);
+    record(ID, {
+      verdict: 'FAIL',
+      kind: 'correction',
+      rubric: failU1,
+      correction: { previous: { source: 'reviews/_sweep-at-start.json', hash: before }, owes: ['U1'] },
+      corrections: { date: TODAY, note: 'The live page said 28.7%; it now says 27.9%.' },
+      ...over,
+    });
+    if (claims) claimsRecord(ID);
+  };
+  const result = (pin: string, base: string) =>
+    checkReviews({ root, reviewsDir: reviews, pin, sweepPin: base, exemption: true, today: TODAY, shotsDir, teamDir }).find((r) => r.id === ID && r.kind === 'template')!;
+
+  it('publishes a text and data correction whose failed items all failed before, shown with what it still owes', () => {
+    const { pin, base, hash } = sweep();
+    correct(hash);
+    const r = result(pin, base);
+    expect(r.state).toBe('pass');
+    expect(r.label).toBe('pass (correction; owes U1)');
+    expect(r.owes).toEqual(['U1']);
+  });
+
+  it('accepts a change of data shape or library code, which is not the page\'s look', () => {
+    const { pin, base, hash } = sweep();
+    src('src/data/rows/a.json', '{"amount": 1.5, "closed": false}');
+    src('src/lib/rows.ts', "const raw = import.meta.glob('../data/rows/*.json', { eager: true });\nexport const rows = Object.values(raw).filter((r) => !r.closed);");
+    correct(hash);
+    expect(result(pin, base).state).toBe('pass');
+  });
+
+  it('blocks without a valid claims record for the new hash', () => {
+    const { pin, base, hash } = sweep();
+    correct(hash, {}, false);
+    const r = result(pin, base);
+    expect(r.state).toBe('block');
+    expect(r.problems.join(' ')).toMatch(/claims record/);
+  });
+
+  it('blocks an item that newly fails, and an owed list that leaves an item out', () => {
+    const { pin, base, hash } = sweep();
+    const worse = { ...failU1, T2: { result: 'FAIL', note: 'The new table has no units.', fix: ['Add units to the heads.'] } };
+    correct(hash, { rubric: worse, correction: { previous: { source: 'reviews/_sweep-at-start.json', hash }, owes: ['U1', 'T2'] } });
+    expect(result(pin, base).problems.join(' ')).toMatch(/T2 newly fails/);
+    correct(hash, { correction: { previous: { source: 'reviews/_sweep-at-start.json', hash }, owes: [] } });
+    expect(result(pin, base).problems.join(' ')).toMatch(/owes must list every failed item: U1/);
+  });
+
+  it('needs a dated corrections note and a pointer to the sweep entry', () => {
+    const { pin, base, hash } = sweep();
+    correct(hash, { corrections: undefined });
+    expect(result(pin, base).problems.join(' ')).toMatch(/corrections: a date and a note/);
+    correct('sha256:' + '0'.repeat(64));
+    expect(result(pin, base).problems.join(' ')).toMatch(/previous must point to the first sweep/);
+  });
+
+  it('blocks a correction that changes a stylesheet, a <style> block, or the files the page uses', () => {
+    src('src/styles/registry.css', '.r{width:40rem}');
+    const withSheet = (body: string): string => `---\nimport Base from '../../layouts/Base.astro';\nimport '../../styles/registry.css';\nimport { rows } from '../../lib/rows';\n---\n<Base>{rows} ${body}</Base>`;
+    src('src/pages/registry/index.astro', withSheet('28.7%.'));
+    const { pin, base, hash } = sweep();
+    src('src/styles/registry.css', '.r{width:30rem}');
+    correct(hash, {}, true, withSheet('27.9%.'));
+    expect(result(pin, base).problems.join(' ')).toMatch(/may not change src\/styles\/registry\.css/);
+
+    src('src/styles/registry.css', '.r{width:40rem}');
+    correct(hash, {}, true, withSheet('27.9%.'));
+    expect(result(pin, base).state).toBe('pass');
+    src('src/pages/registry/index.astro', "---\nimport Base from '../../layouts/Base.astro';\nimport { rows } from '../../lib/rows';\n---\n<Base>{rows} 27.9%.</Base><style>p{margin:0}</style>");
+    record(ID, { verdict: 'FAIL', kind: 'correction', rubric: failU1, correction: { previous: { source: 'reviews/_sweep-at-start.json', hash }, owes: ['U1'] }, corrections: { date: TODAY, note: 'x' } });
+    claimsRecord(ID);
+    expect(result(pin, base).problems.join(' ')).toMatch(/may not change the <style> or <script> blocks or style="…" attributes of src\/pages\/registry\/index\.astro/);
+
+    for (const inline of ['<p style="margin:0">27.9%.</p>', '<script>document.body.classList.add("wide")</script>']) {
+      src('src/pages/registry/index.astro', `---\nimport Base from '../../layouts/Base.astro';\nimport { rows } from '../../lib/rows';\n---\n<Base>{rows} ${inline}</Base>`);
+      record(ID, { verdict: 'FAIL', kind: 'correction', rubric: failU1, correction: { previous: { source: 'reviews/_sweep-at-start.json', hash }, owes: ['U1'] }, corrections: { date: TODAY, note: 'x' } });
+      claimsRecord(ID);
+      expect(result(pin, base).problems.join(' ')).toMatch(/style="…" attributes of src\/pages\/registry/);
+    }
+
+    src('src/styles/whose.css', '.t{width:40rem}');
+    src('src/pages/registry/index.astro', "---\nimport Base from '../../layouts/Base.astro';\nimport '../../styles/whose.css';\nimport { rows } from '../../lib/rows';\n---\n<Base>{rows} 27.9%.</Base>");
+    record(ID, { verdict: 'FAIL', kind: 'correction', rubric: failU1, correction: { previous: { source: 'reviews/_sweep-at-start.json', hash }, owes: ['U1'] }, corrections: { date: TODAY, note: 'x' } });
+    claimsRecord(ID);
+    expect(result(pin, base).problems.join(' ')).toMatch(/may not add files to the page: src\/styles\/whose\.css/);
+  });
+
+  it('is only for templates that state figures, only for a failing review, and the baseline is frozen', () => {
+    const { pin, base, hash } = sweep();
+    correct(hash, { verdict: 'PASS', rubric: pass });
+    expect(result(pin, base).problems.join(' ')).toMatch(/a PASS needs no correction/);
+
+    src('src/pages/index.astro', "---\nimport Base from '../layouts/Base.astro';\n---\n<Base>Home, corrected</Base>");
+    record('index', { verdict: 'FAIL', kind: 'correction', rubric: failU1, correction: { previous: { source: 'reviews/_sweep-at-start.json', hash }, owes: ['U1'] }, corrections: { date: TODAY, note: 'x' } });
+    const home = checkReviews({ root, reviewsDir: reviews, pin, sweepPin: base, today: TODAY, shotsDir, teamDir }).find((r) => r.id === 'index')!;
+    expect(home.state).toBe('block');
+    expect(home.problems.join(' ')).toMatch(/only for a template that states figures/);
+
+    const all = checkReviews({ root, reviewsDir: reviews, pin, sweepPin: 'sha256:' + '1'.repeat(64), today: TODAY, shotsDir, teamDir });
+    expect(all.find((r) => r.id === 'reviews/_sweep-at-start.json')?.state).toBe('block');
+  });
+
+  it('accepts kind "correction" only on a page review', () => {
+    freeze();
+    const pin = freeze();
+    endpointRecord('data/rows.csv', { kind: 'correction' });
+    expect(problems(pin, 'data/rows.csv')).toMatch(/kind may only be "correction"/);
+  });
+});
+
 describe('routes and built pages', () => {
   it('turns templates into route patterns and sorts built pages to them', () => {
     expect(routeOf('index')).toBe('/');
@@ -437,11 +779,36 @@ describe('the repository wiring', () => {
     expect(items.filter((i) => i.kind === 'endpoint').map((i) => i.id)).toEqual(['E1', 'E2', 'E3']);
   });
 
+  it('lists as shared exactly the stylesheets and components more than SHARED_MIN templates use, and freezes the shared unit', () => {
+    expect(sharedCandidates(repo)).toEqual(SHARED_FILES);
+    const start = JSON.parse(readFileSync(join(repo, 'reviews', '_templates-at-start.json'), 'utf8'));
+    expect(Object.keys(start.shared)).toEqual(['site']);
+    expect(Object.keys(start.sharedText)).toEqual(['site']);
+    expect(start.endpoints['robots.txt']).toBe(templateInputs(repo, 'robots.txt').hash);
+    expect(templateInputs(repo, 'robots.txt').files).toContain('src/lib/site.ts');
+    expect(Object.keys(start.endpoints)).toContain('sitemap.xml');
+  }, 120_000);
+
+  it('keeps the sweep baseline frozen, with every template the sweep reviewed', () => {
+    const text = readFileSync(join(repo, 'reviews', '_sweep-at-start.json'), 'utf8');
+    expect(sha(text)).toBe(SWEEP_PIN);
+    expect(Object.keys(JSON.parse(text).templates).length).toBe(51);
+  });
+
   it('keeps the start list frozen, and it is not a pass', () => {
     const text = readFileSync(join(repo, 'reviews', '_templates-at-start.json'));
     expect(sha(text)).toBe(START_PIN);
     expect(new TextDecoder().decode(text)).not.toMatch(/"baseline"|"PASS"/);
     expect(OWES_REVIEW_EXEMPTION).toBe(true);
+  });
+
+  it('pins the sweep base to main after the gate landed, and checks out the history the gate needs', () => {
+    expect(SWEEP_BASE).toBe('10a1e231bf687d37b7872d78e33e1090f76afa63');
+    expect(gitAncestry(repo, SWEEP_BASE, 'HEAD')).toBe(true);
+    for (const yml of [publishYml, ciYml, refreshYml, billsRefreshYml]) {
+      const first = yml.slice(yml.indexOf('actions/checkout@'), yml.indexOf('check:reviews'));
+      expect(first.split('- uses:')[0]).toMatch(/fetch-depth: 0\n\s+filter: blob:none/);
+    }
   });
 
   it('runs the gate before publishing, and as a warning on pull requests', () => {

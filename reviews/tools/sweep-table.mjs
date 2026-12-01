@@ -16,6 +16,7 @@ const date = argv.includes('--date') ? argv[argv.indexOf('--date') + 1] : new Da
 const hashes = hashTemplates(root);
 const states = new Map(checkReviews({ root, reviewsDir: reviews }).filter((r) => r.kind === 'template').map((r) => [r.id, r]));
 const claimsOwed = checkReviews({ root, reviewsDir: reviews }).filter((r) => r.kind === 'claims');
+const sharedState = checkReviews({ root, reviewsDir: reviews }).find((r) => r.kind === 'shared')?.state;
 const endpoints = listEndpoints(root);
 const endpointsReviewed = endpoints.filter((id) => existsSync(join(reviews, recordPathOf(id, 'endpoint'))));
 const SIZE = { L: 3, M: 2, S: 1 };
@@ -68,6 +69,8 @@ const lines = [
   `**${count((r) => r.rec?.verdict === 'PASS')} PASS, ${count((r) => r.rec?.verdict === 'FAIL')} FAIL, ${count((r) => !r.rec)} not yet reviewed** (of ${rows.length} templates).`,
   '',
   `Claims reviews (hostile attack plus independent check, for the ${claimsOwed.length} templates that state figures): ${claimsOwed.filter((r) => r.state === 'pass').length} done; the rest owe one.`,
+  '',
+  `Shared unit (the layouts, the menu in src/lib/site.ts, and the stylesheets and components most pages use; reviewed once on six sample pages): ${sharedState === 'pass' ? 'passed' : 'owes a review'}.`,
   '',
   `Endpoints (the ${endpoints.length} ICS, JSON and CSV files, the lighter class in RUBRIC.md): ${endpointsReviewed.length} reviewed so far; the rest owe a review.`,
   '',

@@ -11,6 +11,17 @@
 //   <shots folder>/templates/<template>/<hash12>/, and writes their paths and sha256 to measure.json
 //   (keptShots), the values a review record names. The shots folder is outside the repository (the
 //   repository is public and must not grow with images): $REVIEW_SHOTS_DIR (required).
+//
+// The shared review (reviews/README.md, "The shared unit"): use the id shared/site and --phase before or
+// after. It shoots the fixed sample pages; with --keep it saves every view of every sample to
+// <shots folder>/shared/site/<hash12>/<phase>/<page>/<view>.jpg. Shoot "before" against a build of main and
+// "after" against a build of the change (--base for each); <hash12> is always the change's shared hash.
+// Each phase names the build folder it served (--build), and "before" names the main commit that build
+// came from (--commit, which must be on main at or after the sweep): measure.json then holds the commit
+// and the build's sha256, which go into the record's before and after.
+//   git worktree add ../main-build origin/main && (cd ../main-build && npm ci && npm run build)
+//   node reviews/tools/shoot.mjs shared/site --phase before --commit <main sha> --build ../main-build/dist --base http://127.0.0.1:4322 --keep
+//   node reviews/tools/shoot.mjs shared/site --phase after --build dist --base http://127.0.0.1:4321 --keep
 // Needs playwright-core and a Chromium: set PLAYWRIGHT_CORE to the package folder if it is
 // not installed here.
 import { execFileSync } from 'node:child_process';
@@ -32,14 +43,35 @@ const pw = require(process.env.PLAYWRIGHT_CORE ?? 'playwright-core');
 
 const DEFAULT_SHELL = join(process.env.HOME, 'Library/Caches/ms-playwright/chromium_headless_shell-1187/chrome-mac/headless_shell');
 const plan = JSON.parse(execFileSync('node', [join(root, 'scripts/check-page-reviews.mjs'), '--plan'], { maxBuffer: 1 << 26 }).toString());
-const t = plan.templates.find((x) => x.template === id);
+const sharedId = id.startsWith('shared/') ? id.slice('shared/'.length) : null;
+const phase = opt('--phase', null);
+if (sharedId && (sharedId !== plan.shared.unit || !['before', 'after'].includes(phase))) { console.error(`usage: node reviews/tools/shoot.mjs shared/${plan.shared.unit} --phase before|after --base <url> [--keep]`); process.exit(1); }
+// Where the shared review's screenshots came from: the build folder's sha256 and, before, the main commit.
+let provenance = null;
+if (sharedId) {
+  const { buildDigest, provenanceProblems } = await import(join(root, 'scripts/check-page-reviews.mjs'));
+  const build = opt('--build', null);
+  if (!build || !existsSync(join(resolve(build), 'index.html'))) { console.error('--build <folder> must name the built site that --base serves (it holds index.html)'); process.exit(1); }
+  provenance = { build: buildDigest(resolve(build)) };
+  if (phase === 'before') {
+    let commit = null;
+    try { commit = execFileSync('git', ['-C', root, 'rev-parse', '--verify', (opt('--commit', '') || 'none') + '^{commit}']).toString().trim(); } catch {}
+    if (!commit) { console.error('--commit <sha> must name the main commit the "before" build was made from'); process.exit(1); }
+    const why = provenanceProblems(root, commit, { paths: plan.shared.files });
+    if (why.length) { console.error(why.join('\n')); process.exit(1); }
+    provenance.commit = commit;
+  }
+}
+const t = sharedId ? { template: id, hash: plan.shared.hash, pages: null, samples: plan.shared.samples, files: plan.shared.files } : plan.templates.find((x) => x.template === id);
 if (!t) { console.error(`no template ${id}`); process.exit(1); }
-const samples = opt('--samples', null)?.split(',') ?? t.samples;
+const slugOf = (route) => route.replace(/^\/|\/$/g, '').replace(/\//g, '_') || 'home';
+const keepPath = (si, route, key) => (sharedId ? `shared/${sharedId}/${hash12}/${phase}/${slugOf(route)}/${key}.jpg` : si === 0 ? `templates/${id}/${hash12}/${key}.jpg` : null);
+const samples = sharedId ? t.samples : opt('--samples', null)?.split(',') ?? t.samples;
 const hash12 = t.hash.slice(7, 19);
 if (!process.env.REVIEW_SHOTS_DIR) { console.error('shoot: set REVIEW_SHOTS_DIR to the screenshot folder outside the repository'); process.exit(1); }
 const shotsRoot = resolve(process.env.REVIEW_SHOTS_DIR);
 // Working shots (PNGs) go outside the repository too, so no image can be committed by accident.
-const out = resolve(opt('--out', join(shotsRoot, 'work', id)));
+const out = resolve(opt('--out', join(shotsRoot, 'work', id, phase ?? '')));
 const inRepo = (p) => p === root || p.startsWith(root + '/');
 if (inRepo(shotsRoot) || inRepo(out)) { console.error('the shots folder and --out must be outside the repository'); process.exit(1); }
 mkdirSync(out, { recursive: true });
@@ -121,7 +153,7 @@ const MEASURE = () => {
 // The Chromium to use: CHROMIUM_PATH, else the headless shell in Playwright's cache (macOS).
 const executablePath = process.env.CHROMIUM_PATH ?? (existsSync(DEFAULT_SHELL) ? DEFAULT_SHELL : undefined);
 const browser = await pw.chromium.launch({ executablePath });
-const report = { template: id, hash: t.hash, pagesBuilt: t.pages, samples, files: t.files, pages: [] };
+const report = { template: id, hash: t.hash, pagesBuilt: t.pages, samples, files: t.files, ...(provenance ? { [phase]: provenance } : {}), pages: [] };
 for (const [si, route] of samples.entries()) {
   const slug = si === 0 ? 'sample1' : `sample${si + 1}`;
   const entry = { route, views: {} };
@@ -141,10 +173,11 @@ for (const [si, route] of samples.entries()) {
       await page.screenshot({ path: shot, clip: { x: 0, y: 0, width, height: h }, fullPage: true });
       const firstScreen = join(out, `${slug}-${key}-first-screen.png`);
       await page.screenshot({ path: firstScreen });
-      if (si === 0 && argv.includes('--keep')) {
-        const keepDir = join(shotsRoot, 'templates', ...id.split('/'), hash12);
-        mkdirSync(keepDir, { recursive: true });
-        await page.screenshot({ path: join(keepDir, `${key}.jpg`), type: 'jpeg', quality: 60, clip: { x: 0, y: 0, width, height: Math.min(m.height, 4000) }, fullPage: true });
+      const kept = argv.includes('--keep') ? keepPath(si, route, key) : null;
+      if (kept) {
+        const file = join(shotsRoot, ...kept.split('/'));
+        mkdirSync(dirname(file), { recursive: true });
+        await page.screenshot({ path: file, type: 'jpeg', quality: 60, clip: { x: 0, y: 0, width, height: Math.min(m.height, 4000) }, fullPage: true });
       }
       const { text, ...rest } = m;
       entry.views[key] = { ...(scheme === 'light' ? rest : { lowContrast: m.lowContrast, lowContrastCount: m.lowContrastCount, radiiCount: Object.keys(m.radii).length }), consoleErrors: errors, shot, firstScreen, cutAt: m.height > 6000 ? 6000 : null };
@@ -167,11 +200,9 @@ for (const [si, route] of samples.entries()) {
 }
 await browser.close();
 if (argv.includes('--keep')) {
-  report.keptShots = Object.fromEntries(['1366-light', '1366-dark', '375-light', '375-dark'].map((k) => {
-    const path = `templates/${id}/${hash12}/${k}.jpg`;
-    const sha256 = 'sha256:' + createHash('sha256').update(readFileSync(join(shotsRoot, ...path.split('/')))).digest('hex');
-    return [k, { path, sha256 }];
-  }));
+  const views = ['1366-light', '1366-dark', '375-light', '375-dark'];
+  const entries = sharedId ? samples.flatMap((route) => views.map((k) => [`${phase}/${slugOf(route)}/${k}`, keepPath(0, route, k)])) : views.map((k) => [k, keepPath(0, samples[0], k)]);
+  report.keptShots = Object.fromEntries(entries.map(([k, path]) => [k, { path, sha256: 'sha256:' + createHash('sha256').update(readFileSync(join(shotsRoot, ...path.split('/')))).digest('hex') }]));
 }
 writeFileSync(join(out, 'measure.json'), JSON.stringify(report, null, 1));
 console.log(join(out, 'measure.json'));

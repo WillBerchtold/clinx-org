@@ -20,6 +20,15 @@
 // dated correction note when the template was already live. It is keyed on the same hash as the page
 // review. The gate only checks that a valid record exists and matches; the reviews run beside the build.
 //
+// A narrow correction path lets a changed template publish while its page review still fails, so that a
+// wrong figure on a live page can be put right without waiting for its redesign. All of these must hold:
+// its claims record is a valid PASS for the new hash; its page review is a valid record of kind
+// "correction" for the new hash in which every failed item also failed in the first sweep (the frozen
+// baseline reviews/_sweep-at-start.json, pinned by SWEEP_PIN), so nothing may newly fail; it carries a dated
+// corrections note; and it changes text and data only: no stylesheet, layout, component, script, font,
+// <style> or <script> block or style="…" attribute, no file added to or dropped from what the template uses, no package version (LAYOUT
+// below). Such a template shows as "pass (correction; owes Q1, Q2)", with its failed items still owed.
+//
 // Enforcement:
 //   - a source file that is new, or changed since the gate started (reviews/_templates-at-start.json),
 //     blocks publishing unless its record (reviews/templates/<id>.json or reviews/endpoints/<id>.json)
@@ -40,6 +49,7 @@
 // screenshots are kept, outside the repository; default $REVIEW_SHOTS_DIR. When the folder exists,
 // each record's screenshots must be in it and match their sha256; in CI it does not, and only the
 // record's paths and digests are checked).
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
@@ -53,7 +63,7 @@ export const OWES_REVIEW_EXEMPTION = true;
 
 /** The sha256 of reviews/_templates-at-start.json as written when the gate started. It is frozen: it only
  *  tells "unchanged since the gate started" from "changed", and never counts as a pass. */
-export const START_PIN = 'sha256:d415894cf869a1a4f55767a76d8ffd14f7c45a0a47bffd3f8bcd0017f76fbfde';
+export const START_PIN = 'sha256:05c83b281689154ca952afd4865d79259c2e11076be34c2a86f9c018864e3615';
 
 export const SHOT_KEYS = ['1366-light', '1366-dark', '375-light', '375-dark'];
 /** Files a template's output depends on that it does not import (the saved single-file copy of the tool). */
@@ -72,6 +82,44 @@ export const ATTACK_FAMILIES = ['xai'];
 export const ATTACK_PATH = /^team\/results\/[^/]+-attack\.md$/;
 
 /** Built pages whose address does not follow their template's route. */
+// The shared unit. A template's hash covers its own file and its page-specific imports; the files every
+// page shares count once, for the shared unit "site", with its own review (reviews/shared/site.json): the
+// layouts, src/lib/site.ts (the menu and links), and the stylesheets and components that more than
+// SHARED_MIN templates use (listed in SHARED_FILES; a test keeps the list current). A change to a shared
+// file blocks until the shared review passes, and no longer re-keys every template. Data reached through
+// a shared file still counts in each template's hash.
+export const SHARED_UNIT = 'site';
+export const SHARED_MIN = 25;
+export const SHARED_DIRS = [/^src\/styles\//, /^src\/components\//];
+export const SHARED_FILES = ['src/components/Arrow.astro', 'src/components/PageHead.astro', 'src/components/Wordmark.astro', 'src/styles/layout.css', 'src/styles/tokens.css'];
+export const ALWAYS_SHARED = [/^src\/layouts\//, /^src\/lib\/site\.ts$/];
+export const isShared = (path) => ALWAYS_SHARED.some((re) => re.test(path)) || SHARED_FILES.includes(path);
+// The fixed sample the shared review is scored on: home, the registry, a scorecard state page, health
+// centers, one writing piece and one tool; screenshots before and after the change, at every view.
+// Files that hold only the look; a shared change to these alone needs no claims review.
+// A CSS `content:` value: text a stylesheet puts on the page, which counts for the claims review.
+const CSS_TEXT = /(?<![-\w])content\s*:\s*([^;}]*)/gi;
+export const LOOK_ONLY = /\.(css|scss|sass|less|woff2?|ttf|otf|eot)$/i;
+// The shared review's "before" screenshots must come from main: from a commit on the history of the
+// commit being published, at or after the sweep (SWEEP_BASE).
+export const SWEEP_BASE = '10a1e231bf687d37b7872d78e33e1090f76afa63';
+export const SHARED_SAMPLES = ['/', '/registry/', '/scorecard/mn/', '/health-centers/', '/writing/whose-pharmacies/', '/tools/file-check/'];
+export const sampleSlug = (route) => route.replace(/^\/|\/$/g, '').replace(/\//g, '_') || 'home';
+
+// The frozen first sweep that a correction is measured against: each template's hash and failed items
+// then, and the sha256 of every file it used (reviews/_sweep-at-start.json, written by
+// reviews/tools/sweep-baseline.mjs from main at 10a1e23).
+export const SWEEP_PIN = 'sha256:b7450dbb5160e93ca354e7094a0ba5a6c1ca268a383db63d982ed96596120b87';
+export const SWEEP_BASELINE = '_sweep-at-start.json';
+
+// Files a correction may not change: they hold the page's look, not its text or data.
+export const LAYOUT = [/\.(css|scss|sass|less)$/i, /^src\/styles\//, /^src\/layouts\//, /^src\/components\//, /^src\/scripts\//, /^public\//, /^node_modules\//];
+export const isLayoutFile = (path) => LAYOUT.some((re) => re.test(path));
+
+// Files the site serves that a build step writes rather than a source file in src/pages: each is reviewed
+// as an endpoint, keyed on the script that writes it.
+export const EXTRA_ENDPOINTS = { 'sitemap.xml': 'scripts/sitemap.mjs' };
+
 export const EXTRA_ROUTES = { '/tools/schedule-designer/clinx-schedule-designer.html': 'tools/schedule-designer/index' };
 
 const sha = (data) => 'sha256:' + createHash('sha256').update(data).digest('hex');
@@ -99,7 +147,7 @@ const sources = (root, ext) => {
 export const listTemplates = (root) => sources(root, /\.astro$/).map((p) => p.slice(0, -'.astro'.length));
 
 /** Every endpoint: src/pages/**\/*.ts or .js (data files, calendars, robots.txt), id without the .ts or .js. */
-export const listEndpoints = (root) => sources(root, /\.(ts|js)$/).map((p) => p.replace(/\.(ts|js)$/, ''));
+export const listEndpoints = (root) => [...sources(root, /\.(ts|js)$/).map((p) => p.replace(/\.(ts|js)$/, '')), ...Object.keys(EXTRA_ENDPOINTS).filter((id) => existsSync(join(root, EXTRA_ENDPOINTS[id])))].sort();
 
 /** A data file: values that a refresh may change. It counts in a hash by its shape only. */
 export const isData = (relPath) => /\.(json|csv|tsv|geojson)$/i.test(relPath);
@@ -202,32 +250,38 @@ function globToRegex(pattern) {
 
 /** The source file of a template or endpoint id. */
 export function sourceOf(root, id) {
+  if (EXTRA_ENDPOINTS[id]) return existsSync(join(root, EXTRA_ENDPOINTS[id])) ? join(root, EXTRA_ENDPOINTS[id]) : null;
   for (const ext of ['.astro', '.ts', '.js']) if (existsSync(join(root, 'src', 'pages', id + ext))) return join(root, 'src', 'pages', id + ext);
   return null;
 }
 
-/** The files, data files and packages one template or endpoint depends on, and its hash. */
-export function templateInputs(root, id, versions = lockVersions(root), shapes = new Map()) {
-  const start = sourceOf(root, id) ?? join(root, 'src', 'pages', id + '.astro');
+/** Walks the imports from `starts`. With `split`, a shared file (isShared) and everything reached only
+ *  through it count for the shared unit, not here: only the data files reached through it stay. */
+function walkInputs(root, starts, { split, versions, shapes }) {
   const files = new Set();
   const data = new Set();
   const packages = new Set();
-  const queue = [start, ...(EXTRA_INPUTS[id] ?? []).map((p) => join(root, p))];
+  const seen = new Set();
+  const queue = starts.map((abs) => [abs, false]);
   while (queue.length) {
-    const abs = queue.pop();
+    const [abs, viaShared] = queue.pop();
     const rel = posix(relative(root, abs));
-    if (files.has(rel) || data.has(rel) || rel.startsWith('..')) continue;
+    if (rel.startsWith('..')) continue;
     if (isData(rel)) { data.add(rel); continue; }
-    files.add(rel);
-    for (const dir of FS_READS[rel] ?? []) if (existsSync(join(root, dir))) queue.push(...walk(join(root, dir)));
+    const outside = split && (viaShared || isShared(rel));
+    const key = (outside ? 'shared:' : 'own:') + rel;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    if (!outside) files.add(rel);
+    for (const dir of FS_READS[rel] ?? []) if (existsSync(join(root, dir))) queue.push(...walk(join(root, dir)).map((f) => [f, outside]));
     const text = readFileSync(abs, 'utf8');
     for (const re of SPEC) {
       for (const m of text.matchAll(re)) {
         const spec = m[1];
         if (spec.startsWith('.')) {
           const target = resolveFile(abs, spec);
-          if (target) queue.push(target);
-        } else if (!spec.startsWith('/') && !/^(node|astro|virtual|https?):/.test(spec)) {
+          if (target) queue.push([target, outside]);
+        } else if (!outside && !spec.startsWith('/') && !/^(node|astro|virtual|https?):/.test(spec)) {
           const name = packageOf(spec);
           packages.add(`${name}@${versions[name] ?? '?'}`);
         }
@@ -242,7 +296,7 @@ export function templateInputs(root, id, versions = lockVersions(root), shapes =
         for (const f of walk(dir)) {
           let relToFile = posix(relative(dirname(abs), f));
           if (!relToFile.startsWith('.')) relToFile = './' + relToFile;
-          if (re.test(relToFile)) queue.push(f);
+          if (re.test(relToFile)) queue.push([f, outside]);
         }
       }
     }
@@ -253,7 +307,162 @@ export function templateInputs(root, id, versions = lockVersions(root), shapes =
   const shapeSet = [...new Set([...data].map((f) => dataShape(join(root, f), shapes)))].sort();
   parts.push('data shapes', ...shapeSet);
   parts.push(...[...packages].sort());
-  return { files: list, dataFiles: [...data].sort(), packages: [...packages].sort(), hash: sha(parts.join('\n')) };
+  // The same without what only holds the look: fonts, and stylesheets except the text they put on the page
+  // (a `content:` with words in it). This is what a claims review covers.
+  const textParts = parts.flatMap((x, i) => {
+    if (i >= list.length || !LOOK_ONLY.test(list[i])) return [x];
+    if (!/\.(css|scss|sass|less)$/i.test(list[i])) return [];
+    const words = [...readFileSync(join(root, list[i]), 'utf8').matchAll(CSS_TEXT)].map((m) => m[1].trim()).filter((v) => /[\p{L}\p{N}]/u.test(v));
+    return words.length ? [`${list[i]}\ncss text ${sha(words.join('\n'))}`] : [];
+  });
+  return { files: list, dataFiles: [...data].sort(), packages: [...packages].sort(), hash: sha(parts.join('\n')), textHash: sha(textParts.join('\n')) };
+}
+
+/** The files, data files and packages one template or endpoint depends on, and its hash. For a page
+ *  template the shared files (isShared) are left out, with what is reached only through them, except their
+ *  data: they are the shared unit's, reviewed on its own. An endpoint follows everything, as does
+ *  `{ split: false }` (what a template's hash was before the split). */
+export function templateInputs(root, id, versions = lockVersions(root), shapes = new Map(), { split } = {}) {
+  const start = sourceOf(root, id) ?? join(root, 'src', 'pages', id + '.astro');
+  // Endpoints keep every file they import, shared ones included: a shared change that reaches an endpoint
+  // needs that endpoint's own review. Only page templates leave the shared files to the shared unit.
+  split ??= start.endsWith('.astro');
+  return walkInputs(root, [start, ...(EXTRA_INPUTS[id] ?? []).map((p) => join(root, p))], { split, versions, shapes });
+}
+
+/** The shared files that exist, as repository paths. */
+export function sharedFiles(root) {
+  const layouts = existsSync(join(root, 'src', 'layouts')) ? walk(join(root, 'src', 'layouts')).map((f) => posix(relative(root, f))) : [];
+  // src/lib/site.ts is shared whether or not a layout imports it, so it is always in the unit.
+  return [...new Set([...layouts, 'src/lib/site.ts', ...SHARED_FILES].filter((f) => existsSync(join(root, f))))].filter((f) => isShared(f) && !isData(f)).sort();
+}
+
+/** The shared unit: every shared file and everything it imports, followed to the end (data by shape). */
+export function sharedInputs(root, versions = lockVersions(root), shapes = new Map()) {
+  return walkInputs(root, sharedFiles(root).map((f) => join(root, f)), { split: false, versions, shapes });
+}
+
+/** The files under SHARED_DIRS that more than SHARED_MIN templates use (what SHARED_FILES must list). */
+export function sharedCandidates(root) {
+  const versions = lockVersions(root);
+  const shapes = new Map();
+  const uses = new Map();
+  for (const id of listTemplates(root)) for (const f of templateInputs(root, id, versions, shapes, { split: false }).files) uses.set(f, (uses.get(f) ?? 0) + 1);
+  return [...uses].filter(([f, n]) => n > SHARED_MIN && SHARED_DIRS.some((re) => re.test(f))).map(([f]) => f).sort();
+}
+
+/** true when commit `a` is `b` or one of its ancestors, false when it is not, null when git or the
+ *  history is not there to say. Read only. */
+export function gitAncestry(root, a, b) {
+  try {
+    execFileSync('git', ['-C', root, 'merge-base', '--is-ancestor', a, b], { stdio: 'ignore' });
+    return true;
+  } catch (e) {
+    if (e?.status === 1) return false;
+    return null;
+  }
+}
+
+/** Problems with where a shared review's "before" screenshots came from. They must be from main: a commit
+ *  at or after the sweep base, on main (`mainRef`), and current: on a branch, no commit on main between it
+ *  and where the branch left main changed a shared file; on main itself, only the one change under
+ *  review did. Read-only git; fails closed when the history is not there. */
+export function provenanceProblems(root, commit, { sweepBase = SWEEP_BASE, mainRef = 'origin/main', paths = [] } = {}) {
+  const short = commit.slice(0, 12);
+  const git = (...args) => { try { return execFileSync('git', ['-C', root, ...args], { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { return null; } };
+  const noHistory = `cannot confirm that before.commit ${short} is on main: the repository's history or ${mainRef} is not here (check out with fetch-depth 0)`;
+  const head = git('rev-parse', '--verify', 'HEAD^{commit}');
+  const main = git('rev-parse', '--verify', `${mainRef}^{commit}`);
+  if (!head || !main) return [noHistory];
+  const checks = [[sweepBase, commit, `before.commit ${short} is not at or after the sweep (${sweepBase.slice(0, 12)})`], [commit, main, `before.commit ${short} is not on main (${mainRef})`], [commit, head, `before.commit ${short} is not in the history of the commit being checked`]];
+  for (const [a, b, why] of checks) {
+    const ok = gitAncestry(root, a, b);
+    if (ok !== true) return [ok === null ? noHistory : why];
+  }
+  if (commit === head) return [`before.commit ${short} is the commit being checked: "before" must come from before the change`];
+  const onMain = gitAncestry(root, head, main) === true;
+  const upTo = onMain ? head : git('merge-base', head, main);
+  const touched = upTo === null ? null : git('log', '--format=%H', `${commit}..${upTo}`, '--', ...paths);
+  if (touched === null) return [noHistory];
+  const n = touched ? touched.split('\n').length : 0;
+  if (n > (onMain ? 1 : 0)) return [`before.commit ${short} is out of date: ${onMain ? n - 1 : n} later commit(s) on main changed the shared files; shoot "before" again from ${onMain ? 'the commit before the change' : 'where this branch left main'}`];
+  return [];
+}
+
+/** The sha256 of a build folder: every file's path and sha256, in order. */
+export function buildDigest(dir) {
+  const files = walk(dir).map((f) => posix(relative(dir, f))).sort();
+  return sha(files.map((f) => `${f}\n${sha(readFileSync(join(dir, f)))}`).join('\n'));
+}
+
+const STYLE_BLOCK = /<style\b[^>]*>[\s\S]*?<\/style>/gi;
+const SCRIPT_BLOCK = /<script\b[^>]*>[\s\S]*?<\/script>/gi;
+const STYLE_ATTR = /\bstyle\s*=\s*(\{[^}]*\}|"[^"]*"|'[^']*')/gi;
+const fileDigest = (root, path) => {
+  const text = readFileSync(join(root, path), 'utf8').replace(/\r\n?/g, '\n');
+  const out = { sha256: sha(text) };
+  // The look and behaviour an .astro file carries inline: <style> and <script> blocks, style="…" attributes.
+  if (path.endsWith('.astro')) out.style = sha([...(text.match(STYLE_BLOCK) ?? []), ...(text.match(SCRIPT_BLOCK) ?? []), ...(text.match(STYLE_ATTR) ?? [])].join('\n'));
+  return out;
+};
+
+/** The sweep baseline: for each template whose review record matches both its current hash and the start
+ *  list, its hash, failed items, input files and packages; and the digest of every such file (with the
+ *  digest of its <style> blocks for an .astro file). */
+export function sweepBaseline(root, reviewsDir, { date, source } = {}) {
+  const start = JSON.parse(readFileSync(join(reviewsDir, '_templates-at-start.json'), 'utf8')).templates ?? {};
+  const versions = lockVersions(root);
+  const shapes = new Map();
+  const templates = {};
+  const files = {};
+  for (const id of listTemplates(root)) {
+    const path = join(reviewsDir, recordPathOf(id));
+    if (!existsSync(path)) continue;
+    const rec = JSON.parse(readFileSync(path, 'utf8'));
+    const inputs = templateInputs(root, id, versions, shapes);
+    if (rec.hash !== inputs.hash || start[id] !== inputs.hash) continue;
+    const failed = Object.entries(rec.rubric ?? {}).filter(([, r]) => r?.result === 'FAIL').map(([k]) => k).sort();
+    templates[id] = { hash: inputs.hash, verdict: rec.verdict, failed, inputs: inputs.files, packages: inputs.packages };
+    for (const f of inputs.files) files[f] ??= fileDigest(root, f);
+  }
+  const sorted = Object.fromEntries(Object.keys(files).sort().map((k) => [k, files[k]]));
+  return { date, source, note: 'Frozen. The first sweep, as a correction is measured against it (reviews/README.md, "Corrections"). Do not edit; SWEEP_PIN in scripts/check-page-reviews.mjs pins it.', templates, files: sorted };
+}
+
+/** Problems that keep a correction-class page review from letting a changed template publish. `inputs` is
+ *  templateInputs() now; `base` the sweep baseline (or null); `claimsOk` whether its claims record passed. */
+export function correctionProblems(record, { id, root, inputs, base, claimsOk, today = new Date().toISOString().slice(0, 10) }) {
+  const p = [];
+  if (!isClaimsTemplate(id)) return ['a correction is only for a template that states figures (CLAIMS)'];
+  if (!claimsOk) p.push('a correction needs a valid PASS claims record for the new hash');
+  if (record.verdict !== 'FAIL') p.push('a correction record is for a review that still fails; a PASS needs no correction');
+  const c = record.corrections ?? {};
+  if (!isDate(c.date) || !nonEmpty(c.note)) p.push('a correction needs corrections: a date and a note saying what was wrong on the live page and what it now says');
+  else if (c.date > today) p.push('corrections.date is in the future');
+  const before = base?.templates?.[id];
+  if (!before) return [...p, `the sweep baseline has no entry for ${id}, so there is nothing to show that its failed items failed before`];
+  const prev = record.correction?.previous ?? {};
+  if (prev.source !== `reviews/${SWEEP_BASELINE}` || prev.hash !== before.hash) p.push(`correction.previous must point to the first sweep: { "source": "reviews/${SWEEP_BASELINE}", "hash": "${before.hash}" }`);
+  if (inputs.hash === before.hash) p.push('the template has not changed since the sweep; there is nothing to correct');
+  const failed = Object.entries(record.rubric ?? {}).filter(([, r]) => r?.result === 'FAIL').map(([k]) => k).sort();
+  const owes = Array.isArray(record.correction?.owes) ? [...record.correction.owes].sort() : null;
+  if (!owes || owes.join() !== failed.join()) p.push(`correction.owes must list every failed item: ${failed.join(', ') || 'none'}`);
+  const newly = failed.filter((k) => !before.failed.includes(k));
+  if (newly.length) p.push(`${newly.join(', ')} newly ${newly.length > 1 ? 'fail' : 'fails'} (passed in the sweep): a correction may not make the page worse`);
+  // Text and data only.
+  const added = inputs.files.filter((f) => !before.inputs.includes(f));
+  const dropped = before.inputs.filter((f) => !inputs.files.includes(f));
+  if (added.length) p.push(`a correction may not add files to the page: ${added.join(', ')}`);
+  if (dropped.length) p.push(`a correction may not drop files from the page: ${dropped.join(', ')}`);
+  if (inputs.packages.join() !== before.packages.join()) p.push('a correction may not change package versions');
+  for (const f of inputs.files.filter((x) => before.inputs.includes(x))) {
+    const now = fileDigest(root, f);
+    const then = base.files?.[f];
+    if (!then || now.sha256 === then.sha256) continue;
+    if (isLayoutFile(f)) p.push(`a correction may not change ${f}: it holds the page's look, not its text or data`);
+    else if (now.style !== then.style) p.push(`a correction may not change the <style> or <script> blocks or style="…" attributes of ${f}`);
+  }
+  return p;
 }
 
 export function hashTemplates(root) {
@@ -323,10 +532,11 @@ const sameName = (s) => s.trim().toLowerCase();
 
 /** Problems that make a record unusable as a review of this template or endpoint at this hash (whatever
  *  its verdict). `rubric` is the items of the record's class; `kind` is "template" or "endpoint". */
-export function recordProblems(record, { id, hash, rubric, kind = 'template', shotsDir = null, today = new Date().toISOString().slice(0, 10) }) {
+export function recordProblems(record, { id, hash, rubric, kind = 'template', shotsDir = null, root = '.', sweepBase = SWEEP_BASE, mainRef = 'origin/main', sharedPaths = [], today = new Date().toISOString().slice(0, 10) }) {
   const p = [];
   if (!record || typeof record !== 'object') return ['the record is not a JSON object'];
   if (record.baseline !== undefined) p.push('a review record may not say "baseline"');
+  if (record.kind !== undefined && !(kind === 'template' && record.kind === 'correction')) p.push('the record\'s kind may only be "correction", on a page review');
   if (record[kind] !== id) p.push(`the record names ${kind} ${JSON.stringify(record[kind])}, not ${id}`);
   if (record.hash !== hash) p.push(`the template changed since it was reviewed (record ${String(record.hash).slice(0, 19)}…, now ${hash.slice(0, 19)}…): review it again`);
   if (!isDate(record.date)) p.push('the date is missing or not YYYY-MM-DD');
@@ -341,7 +551,15 @@ export function recordProblems(record, { id, hash, rubric, kind = 'template', sh
   if (!nonEmpty(builder.agent)) p.push('builder.agent is missing');
   const doer = [builder.agent, builder.run].filter(nonEmpty).map(sameName);
   if ([reviewer.agent, reviewer.run].some((x) => nonEmpty(x) && doer.includes(sameName(x)))) p.push(`the reviewer is the agent that built the ${kind}`);
-  if (!Array.isArray(record.samples) || record.samples.length === 0 || !record.samples.every(nonEmpty)) p.push('samples must list the built pages the template was scored on');
+  if (kind === 'shared') {
+    const before = record.before ?? {};
+    const after = record.after ?? {};
+    if (!/^[0-9a-f]{40}$/.test(before.commit ?? '') || !/^sha256:[0-9a-f]{64}$/.test(before.build ?? '')) p.push('before must name the main commit the "before" screenshots were built from (all 40 hex digits) and the sha256 of that build (shoot.mjs --phase before --commit … --build …)');
+    else p.push(...provenanceProblems(root, before.commit, { sweepBase, mainRef, paths: sharedPaths }));
+    if (!/^sha256:[0-9a-f]{64}$/.test(after.build ?? '')) p.push('after must name the sha256 of the build the "after" screenshots were taken from (shoot.mjs --phase after --build …)');
+    else if (after.build === before.build) p.push('before and after name the same build: the "before" screenshots must be of main, not of the change');
+    if (JSON.stringify(record.samples) !== JSON.stringify(SHARED_SAMPLES)) p.push(`samples must be the fixed sample of the shared review: ${SHARED_SAMPLES.join(', ')}`);
+  } else if (!Array.isArray(record.samples) || record.samples.length === 0 || !record.samples.every(nonEmpty)) p.push('samples must list the built pages the template was scored on');
 
   const results = record.rubric ?? {};
   for (const item of rubric) {
@@ -362,13 +580,17 @@ export function recordProblems(record, { id, hash, rubric, kind = 'template', sh
     if (record.shots !== undefined) p.push('an endpoint review has no screenshots');
     return p;
   }
-  // Screenshots are kept outside the repository; the record holds each one's path and sha256.
+  // Screenshots are kept outside the repository; the record holds each one's path and sha256. A shared
+  // review has one for every view of every sample page, before the change and after it.
   const shots = record.shots ?? {};
   const hash12 = hash.slice(7, 19);
-  for (const key of SHOT_KEYS) {
+  const wanted = kind === 'shared'
+    ? ['before', 'after'].flatMap((phase) => SHARED_SAMPLES.flatMap((route) => SHOT_KEYS.map((k) => [`${phase}/${sampleSlug(route)}/${k}`, `shared/${id}/${hash12}/${phase}/${sampleSlug(route)}/${k}.jpg`])))
+    : SHOT_KEYS.map((k) => [k, `templates/${id}/${hash12}/${k}.jpg`]);
+  for (const [key, path] of wanted) {
     const shot = shots[key];
-    if (!shot || typeof shot !== 'object' || !nonEmpty(shot.path)) { p.push(`screenshot ${key} is missing (shots.${key}.path and .sha256)`); continue; }
-    if (shot.path !== `templates/${id}/${hash12}/${key}.jpg`) { p.push(`screenshot ${key} must be at templates/${id}/${hash12}/${key}.jpg in the screenshot folder (from this version of the template)`); continue; }
+    if (!shot || typeof shot !== 'object' || !nonEmpty(shot.path)) { p.push(`screenshot ${key} is missing (shots["${key}"].path and .sha256)`); continue; }
+    if (shot.path !== path) { p.push(`screenshot ${key} must be at ${path} in the screenshot folder (from this version)`); continue; }
     if (!/^sha256:[0-9a-f]{64}$/.test(shot.sha256 ?? '')) { p.push(`screenshot ${key} has no sha256`); continue; }
     if (shotsDir && existsSync(shotsDir)) {
       const file = join(shotsDir, ...shot.path.split('/'));
@@ -379,15 +601,15 @@ export function recordProblems(record, { id, hash, rubric, kind = 'template', sh
   return p;
 }
 
-export const recordPathOf = (id, kind = 'template') => join({ endpoint: 'endpoints', claims: 'claims', template: 'templates' }[kind], ...id.split('/')) + '.json';
+export const recordPathOf = (id, kind = 'template') => join({ endpoint: 'endpoints', claims: 'claims', template: 'templates', shared: 'shared' }[kind], ...id.split('/')) + '.json';
 
 /** Problems that make a claims record unusable for this template at this hash. `wasLive` is true when the
  *  template was already live when the gate started (it is in the start list): then a dated correction note
  *  is required. `teamDir`, when it exists, is the folder that holds team/results/ (checked against sha256). */
-export function claimsProblems(record, { id, hash, wasLive, teamDir = null, today = new Date().toISOString().slice(0, 10) }) {
+export function claimsProblems(record, { id, hash, wasLive, field = 'template', teamDir = null, today = new Date().toISOString().slice(0, 10) }) {
   const p = [];
   if (!record || typeof record !== 'object') return ['the record is not a JSON object'];
-  if (record.template !== id) p.push(`the record names template ${JSON.stringify(record.template)}, not ${id}`);
+  if (record[field] !== id) p.push(`the record names ${field} ${JSON.stringify(record[field])}, not ${id}`);
   if (record.hash !== hash) p.push(`the template changed since its claims were reviewed (record ${String(record.hash).slice(0, 19)}…, now ${hash.slice(0, 19)}…): review them again`);
   if (!isDate(record.date)) p.push('the date is missing or not YYYY-MM-DD');
   else if (record.date > today) p.push('the date is in the future');
@@ -438,58 +660,83 @@ export function claimsProblems(record, { id, hash, wasLive, teamDir = null, toda
  *   owes     unchanged since the gate started and no PASS yet (does not block while the exemption is on)
  *   block    new or changed, with no valid PASS for its current hash (or the exemption is off)
  */
-export function checkReviews({ root, reviewsDir, pin = START_PIN, exemption = OWES_REVIEW_EXEMPTION, today, shotsDir = process.env.REVIEW_SHOTS_DIR || null, teamDir = process.env.REVIEW_TEAM_DIR || null }) {
+export function checkReviews({ root, reviewsDir, pin = START_PIN, sweepPin = SWEEP_PIN, sweepBase = SWEEP_BASE, mainRef = 'origin/main', exemption = OWES_REVIEW_EXEMPTION, today, shotsDir = process.env.REVIEW_SHOTS_DIR || null, teamDir = process.env.REVIEW_TEAM_DIR || null }) {
   const results = [];
   const blocking = (target, problems) => results.push({ id: target, state: 'block', problems });
-  let start = { template: {}, endpoint: {} };
+  let start = { template: {}, endpoint: {}, shared: {}, sharedText: {} };
   const startPath = join(reviewsDir, '_templates-at-start.json');
   if (!existsSync(startPath)) blocking('reviews/_templates-at-start.json', ['missing']);
   else {
     const raw = readFileSync(startPath, 'utf8');
     if (sha(raw) !== pin) blocking('reviews/_templates-at-start.json', ['the start list was changed; it is frozen. Review the template instead']);
-    else { const s = JSON.parse(raw); start = { template: s.templates ?? {}, endpoint: s.endpoints ?? {} }; }
+    else { const s = JSON.parse(raw); start = { template: s.templates ?? {}, endpoint: s.endpoints ?? {}, shared: s.shared ?? {}, sharedText: s.sharedText ?? {} }; }
+  }
+  // The sweep baseline is optional (without it no correction can pass), but frozen when present.
+  let base = null;
+  const basePath = join(reviewsDir, SWEEP_BASELINE);
+  if (existsSync(basePath)) {
+    const raw = readFileSync(basePath, 'utf8');
+    if (sha(raw) !== sweepPin) blocking(`reviews/${SWEEP_BASELINE}`, ['the sweep baseline was changed; it is frozen']);
+    else base = JSON.parse(raw);
   }
   const rubricPath = join(reviewsDir, 'RUBRIC.md');
   const items = existsSync(rubricPath) ? readRubric(readFileSync(rubricPath, 'utf8')) : [];
   const rubricOf = { template: items.filter((i) => i.kind === 'template'), endpoint: items.filter((i) => i.kind === 'endpoint') };
+  rubricOf.shared = rubricOf.template;
   if (!rubricOf.template.length || !rubricOf.endpoint.length) blocking('reviews/RUBRIC.md', ['missing, or no page or endpoint items found']);
 
   const versions = lockVersions(root);
   const shapes = new Map();
-  const all = [...listTemplates(root).map((id) => ['template', id]), ...listEndpoints(root).map((id) => ['endpoint', id])];
+  const all = [['shared', SHARED_UNIT], ...listTemplates(root).map((id) => ['template', id]), ...listEndpoints(root).map((id) => ['endpoint', id])];
   for (const [kind, id] of all) {
-    const hash = templateInputs(root, id, versions, shapes).hash;
+    const inputs = kind === 'shared' ? sharedInputs(root, versions, shapes) : templateInputs(root, id, versions, shapes);
+    const hash = inputs.hash;
     const recordPath = join(reviewsDir, recordPathOf(id, kind));
     let record = null;
     let problems = [];
     if (existsSync(recordPath)) {
       try { record = JSON.parse(readFileSync(recordPath, 'utf8')); } catch { problems = ['the record is not valid JSON']; }
-      if (record) problems = recordProblems(record, { id, hash, rubric: rubricOf[kind], kind, shotsDir, today });
+      if (record) problems = recordProblems(record, { id, hash, rubric: rubricOf[kind], kind, shotsDir, root, sweepBase, mainRef, sharedPaths: inputs.files, today });
     }
     const was = start[kind][id];
     const unchanged = was === hash;
-    if (record && problems.length === 0 && record.verdict === 'PASS') results.push({ id, kind, state: 'pass', problems: [] });
-    else {
+
+    // The claims review of the same template, on the same hash. The shared unit has one too, keyed on its
+    // text: its files without the stylesheets and fonts (a change to the look alone needs none).
+    let claimsResult = null;
+    if ((kind === 'template' && isClaimsTemplate(id)) || kind === 'shared') {
+      const claimsId = kind === 'shared' ? `shared/${id}` : id;
+      const claimsHash = kind === 'shared' ? inputs.textHash : hash;
+      const claimsWas = kind === 'shared' ? start.sharedText[id] : was;
+      const claimsUnchanged = claimsWas === claimsHash;
+      const claimsPath = join(reviewsDir, recordPathOf(claimsId, 'claims'));
+      let claims = null;
+      let claimProblems = ['no claims record'];
+      if (existsSync(claimsPath)) {
+        try { claims = JSON.parse(readFileSync(claimsPath, 'utf8')); } catch { claimProblems = ['the claims record is not valid JSON']; }
+        if (claims) claimProblems = claimsProblems(claims, { id, hash: claimsHash, wasLive: claimsWas !== undefined, field: kind === 'shared' ? 'shared' : 'template', teamDir, today });
+      }
+      if (claimProblems.length === 0) claimsResult = { id: claimsId, kind: 'claims', state: 'pass', problems: [] };
+      else if (claimsUnchanged && exemption) claimsResult = { id: claimsId, kind: 'claims', state: 'owes', problems: claimProblems };
+      else claimsResult = { id: claimsId, kind: 'claims', state: 'block', problems: claimsUnchanged ? claimProblems : [claimsWas ? 'changed since the gate started' : `new ${kind}`, ...claimProblems] };
+    }
+
+    const correction = kind === 'template' && record?.kind === 'correction' && problems.length === 0
+      ? correctionProblems(record, { id, root, inputs, base, claimsOk: claimsResult?.state === 'pass', today }) : null;
+    if (record && problems.length === 0 && record.verdict === 'PASS' && record.kind === undefined) results.push({ id, kind, state: 'pass', problems: [] });
+    else if (correction && correction.length === 0) {
+      const owes = record.correction.owes;
+      results.push({ id, kind, state: 'pass', correction: true, owes, label: `pass (correction; owes ${owes.join(', ')})`, problems: [] });
+    } else {
       const failedItems = record?.rubric ? Object.entries(record.rubric).filter(([, r]) => r?.result === 'FAIL').map(([k]) => k) : [];
       const why = problems.length ? problems
+        : record?.kind === 'correction' ? [`correction refused: ${correction.join('; ')}`]
         : record ? [`review verdict FAIL (${failedItems.join(', ')}): fix the ${kind} and have it reviewed again`]
         : ['no review record'];
       if (unchanged && exemption) results.push({ id, kind, state: 'owes', problems: why });
       else results.push({ id, kind, state: 'block', problems: unchanged ? why : [was ? 'changed since the gate started' : `new ${kind}`, ...why] });
     }
-
-    if (kind !== 'template' || !isClaimsTemplate(id)) continue;
-    // The claims review of the same template, on the same hash.
-    const claimsPath = join(reviewsDir, recordPathOf(id, 'claims'));
-    let claims = null;
-    let claimProblems = ['no claims record'];
-    if (existsSync(claimsPath)) {
-      try { claims = JSON.parse(readFileSync(claimsPath, 'utf8')); } catch { claimProblems = ['the claims record is not valid JSON']; }
-      if (claims) claimProblems = claimsProblems(claims, { id, hash, wasLive: was !== undefined, teamDir, today });
-    }
-    if (claimProblems.length === 0) results.push({ id, kind: 'claims', state: 'pass', problems: [] });
-    else if (unchanged && exemption) results.push({ id, kind: 'claims', state: 'owes', problems: claimProblems });
-    else results.push({ id, kind: 'claims', state: 'block', problems: unchanged ? claimProblems : [was ? 'changed since the gate started' : 'new template', ...claimProblems] });
+    if (claimsResult) results.push(claimsResult);
   }
   return results;
 }
@@ -499,8 +746,10 @@ function main(argv) {
   const root = resolve(opt('--root', here));
   const reviewsDir = resolve(opt('--reviews', join(root, 'reviews')));
   const want = opt('--hash', null);
+  if (want === `shared/${SHARED_UNIT}`) { console.log(sharedInputs(root).hash); return 0; }
+  if (want === `shared/${SHARED_UNIT}/text`) { console.log(sharedInputs(root).textHash); return 0; }
   if (want) {
-    if (!sourceOf(root, want)) { console.error(`check-page-reviews: no template or endpoint src/pages/${want}(.astro|.ts|.js)`); return 1; }
+    if (!sourceOf(root, want)) { console.error(`check-page-reviews: no template or endpoint src/pages/${want}(.astro|.ts|.js) or ${Object.keys(EXTRA_ENDPOINTS).join(', ')}`); return 1; }
     console.log(templateInputs(root, want).hash);
     return 0;
   }
@@ -519,7 +768,9 @@ function main(argv) {
       const inputs = templateInputs(root, id, versions, shapes);
       return { endpoint: id, hash: inputs.hash, files: inputs.files, dataFiles: inputs.dataFiles.length, packages: inputs.packages };
     });
-    console.log(JSON.stringify({ templates: plan, endpoints, unmatched }, null, 1));
+    const si = sharedInputs(root, versions, shapes);
+    const shared = { unit: SHARED_UNIT, hash: si.hash, textHash: si.textHash, samples: SHARED_SAMPLES, files: si.files, dataFiles: si.dataFiles.length, packages: si.packages };
+    console.log(JSON.stringify({ templates: plan, endpoints, shared, unmatched }, null, 1));
     return 0;
   }
   const warn = argv.includes('--warn');
@@ -530,9 +781,11 @@ function main(argv) {
     console.log(warn ? `::warning title=Review needed before publishing::${line}` : `  BLOCKS  ${line}`);
   }
   for (const r of results.filter((r) => r.state === 'owes')) console.log(`  owes review  ${r.kind} ${r.id}: ${r.problems.join('; ')}`);
+  for (const r of results.filter((r) => r.correction)) console.log(`  ${r.label}  template ${r.id}: published as a correction; its failed items are still owed`);
   const of = (k) => results.filter((r) => r.kind === k);
   const owed = (k) => of(k).filter((r) => r.state === 'owes').length;
-  console.log(`check-page-reviews: ${count('pass')} passed, ${count('owes')} owe a review (not blocking until the sweep ends), ${count('block')} block publishing. Owed: ${owed('template')} of ${of('template').length} page reviews, ${owed('endpoint')} of ${of('endpoint').length} endpoint reviews, ${owed('claims')} of ${of('claims').length} claims reviews. See reviews/README.md.`);
+  const corrections = results.filter((r) => r.correction);
+  console.log(`check-page-reviews: ${count('pass')} passed${corrections.length ? ` (${corrections.length} as a correction, still owing ${corrections.map((r) => `${r.id}: ${r.owes.join(', ')}`).join('; ')})` : ''}, ${count('owes')} owe a review (not blocking until the sweep ends), ${count('block')} block publishing. Owed: ${owed('shared')} of ${of('shared').length} shared review, ${owed('template')} of ${of('template').length} page reviews, ${owed('endpoint')} of ${of('endpoint').length} endpoint reviews, ${owed('claims')} of ${of('claims').length} claims reviews. See reviews/README.md.`);
   return count('block') && !warn ? 1 : 0;
 }
 

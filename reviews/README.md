@@ -6,6 +6,7 @@ and scored against [RUBRIC.md](RUBRIC.md):
 | Class | What | Rubric | Screenshots |
 | --- | --- | --- | --- |
 | **Page template** | each `.astro` file (51 on 1 Dec 2026, building about 7,460 pages) | the page items U1–Q4, on a sample of the pages it builds | four, kept outside the repository |
+| **Shared unit** `site` | the files every page shares: `src/layouts/*`, `src/lib/site.ts`, and the stylesheets and components more than 25 templates use (see "The shared unit") | the page items, on a fixed sample of six pages | before and after, every view of every sample page |
 | **Endpoint** | each `.ts` or `.js` file: the ICS, JSON and CSV files and `robots.txt` the site serves (25 on 1 Dec 2026) | the endpoint items E1–E3: headers and shape only, no visual items | none |
 
 Templates that state figures or claims also need a **claims review** (see "The claims gate" below).
@@ -23,6 +24,7 @@ publishes nothing unless it passes), and as a warning on pull requests in `ci.ym
 | `claims/<template>.json` | One claims record per template that states figures or claims (see "The claims gate"). |
 | `endpoints/<endpoint>.json` | One review record per endpoint: `src/pages/data/[file].csv.ts` → `endpoints/data/[file].csv.json`. |
 | `_templates-at-start.json` | Each template's and endpoint's hash when the gate started (main at 106a1f7). **Not a pass**: it only tells an unchanged file from a changed one. Frozen: the gate holds its sha256 and blocks if it changes. |
+| `_sweep-at-start.json` | The first sweep, frozen (main at 10a1e23): each template's hash and failed items then, and the sha256 of every file it used. A correction is measured against it (see "Corrections"). The gate holds its sha256 (`SWEEP_PIN`) and blocks if it changes. Written once by `tools/sweep-baseline.mjs`. |
 | `SWEEP.md` | The first sweep: every template's verdict, failed items and fix size. The first batch (the pages outreach sends visitors to) comes first, with its fix lists. |
 | `CHECKER-BRIEF.md` | The brief a `checker` agent follows to review a template or endpoint. |
 | `tools/shoot.mjs` | The reviewer's camera and ruler (see below). |
@@ -43,10 +45,12 @@ the paths and digests only.
 endpoint) prints it. It is the sha256 of:
 
 - the template or endpoint file;
-- every file it imports, followed to the end wherever it lives, `src/data/` included: layouts,
-  components, libraries in `src/lib`, code under `src/data/`, client scripts, stylesheets (including CSS
-  `@import`), fonts and text such as `src/content/*.md`, and files reached by `import.meta.glob`. Code,
-  styles and text count in full;
+- every file it imports, followed to the end wherever it lives, `src/data/` included: components,
+  libraries in `src/lib`, code under `src/data/`, client scripts, stylesheets (including CSS `@import`),
+  fonts and text such as `src/content/*.md`, and files reached by `import.meta.glob`. Code, styles and
+  text count in full. **For a page template the shared files are left out**, with whatever is reached
+  only through them: they are the shared unit's (below). The data files reached through them still count
+  here. **An endpoint keeps everything it imports, shared files included**;
 - the **shape** of every data file it reaches (`.json`, `.geojson`, `.csv`, `.tsv`): a JSON file's key
   structure without its values, and a CSV file's header row. Shapes are gathered as a set, with no file
   names. In a JSON file, an object whose keys are data rather than field names (state codes, ids, names,
@@ -63,9 +67,68 @@ endpoint) prints it. It is the sha256 of:
 So **a data-only refresh passes**: new values, new rows, a new bill or a new state's file of a known
 shape leave every hash as it was (checked on six past bills and dataset refreshes, 15 to 25 Nov 2026: no data file's shape moved).
 **Any change to code, design or the shape of the data needs a new review**: a new field, a renamed column,
-a change to a library in `src/lib` or `src/data`, or a shared style. A change to `src/styles/tokens.css` or
-`src/layouts/Base.astro` changes the hash of every template that uses them, and each of those needs a
-fresh PASS.
+a change to a library in `src/lib` or `src/data`, or a page's own stylesheet. A change to a shared file
+(`src/styles/tokens.css`, `src/layouts/Base.astro`, the menu in `src/lib/site.ts`, …) changes only the
+shared unit's hash (and the hash of every endpoint that imports it), and needs a fresh PASS of the shared
+review.
+
+## The shared unit
+
+A change to a file every page uses used to re-key all 51 templates, so one menu link or one spacing token
+blocked every page until each was reviewed again. Those files now form one **shared unit**, `site`, with
+its own review record, `shared/site.json`:
+
+- **Which files:** everything under `src/layouts/`, `src/lib/site.ts` (always, whether or not a layout
+  imports it), and the stylesheets and components
+  (`src/styles/`, `src/components/`) that more than 25 templates use (`SHARED_MIN`; listed in
+  `SHARED_FILES` in the script: `tokens.css`, `layout.css`, `Arrow`, `PageHead`, `Wordmark`; a test fails when
+  the list no longer matches the usage). With them goes everything reached only through them (the menu's
+  libraries, client scripts and fonts). Section stylesheets used by fewer pages (`scorecard.css`,
+  `article.css`, …) stay in their pages' hashes, reviewed page by page.
+- **Its hash** covers those files and everything they import, followed to the end, with data by shape
+  (`--hash shared/site`). A change to any of them blocks publishing until the shared review is a PASS for the
+  new hash. It no longer changes any template's hash.
+- **Data stays with the pages.** A data file reached through a shared file still counts, by shape, in the
+  hash of every template that uses it, as before.
+- **The review** is scored on the full page rubric over a fixed sample (`SHARED_SAMPLES`): `/`, `/registry/`,
+  `/scorecard/mn/`, `/health-centers/`, `/writing/whose-pharmacies/` and `/tools/file-check/`. It has screenshots
+  of every view of every sample **before** the change (a build of main) and **after** it, at
+  `shared/site/<hash12>/<before|after>/<page>/<view>.jpg` in the screenshot folder:
+  `node reviews/tools/shoot.mjs shared/site --phase before --commit <main sha> --build <main build folder> --base <its URL> --keep`,
+  then `--phase after --build dist --base <the change's build URL>`. The record is like a template's, with
+  `"shared": "site"` in place of `"template"`, `samples` exactly the fixed sample, and the 48 screenshots
+  under `shots["before/registry/1366-light"]` and so on.
+- **The "before" screenshots are proven to come from main.** The record names where each set came from,
+  copied from the `measure.json` that `shoot.mjs` writes:
+
+  ```json
+  "before": { "commit": "<40-hex main commit>", "build": "sha256:<the build folder's digest>" },
+  "after": { "build": "sha256:<the build folder's digest>" }
+  ```
+
+  The build digest is the sha256 of every file in the built folder, by path and contents (`buildDigest`);
+  the two must differ. The gate checks `before.commit` with read-only git (`provenanceProblems`):
+  - it is the sweep base (`SWEEP_BASE`: main at 10a1e23, when the gate landed) or later;
+  - it is on main (`origin/main`). Main is squash-merged, so a branch's own commits are never on it;
+  - it is in the history of the commit being checked, and is not that commit;
+  - it is current. On a branch: no commit on main between it and where the branch left main changed a
+    shared file. On main: only one did, the change under review.
+
+  Without the history to check (a shallow clone, or no `origin/main`) it blocks: the workflows check out
+  with `fetch-depth: 0` and `filter: blob:none` (commits and trees, no old file contents). The build
+  digests are what `shoot.mjs` measured; nothing re-builds the commit to compare, so the commit, not the
+  digest, is the proof.
+- **Text and figures in the shared unit need a claims review too.** The unit has a second hash, its
+  **text hash**: the same files without the ones that only hold the look (fonts, and stylesheets
+  except the words they put on the page: a CSS `content:` value such as `'Sort by'` counts). A change to `site.ts`, a layout's words, structured data or any library the shared files
+  use changes it, and needs a claims record `claims/shared/site.json` (as for a page, with
+  `"shared": "site"` in place of `"template"`, keyed on `--plan`'s `shared.textHash`; the unit is live, so
+  it needs a dated correction note). A change to `tokens.css` alone needs only the shared review.
+- **Endpoints keep their own review.** An endpoint's hash keeps every file it imports, shared ones
+  included, so a change to `site.ts` re-keys the 16 endpoints that read it (`robots.txt` among them), and
+  each needs its own endpoint review; the shared review does not cover them. The sitemap is written by
+  `scripts/sitemap.mjs` after the build rather than by a file in `src/pages`, so it is reviewed as the
+  endpoint `sitemap.xml`, keyed on that script and what it imports (`EXTRA_ENDPOINTS`).
 
 `--plan` lists every template with its hash, the files it covers, its built pages and its review sample.
 
@@ -75,7 +138,8 @@ Each template and endpoint is in one of three states:
 
 | State | When | Blocks publish? |
 | --- | --- | --- |
-| **pass** | Its record is a valid PASS for its current hash. | No |
+| **pass** | Its record is a valid PASS for its current hash (for the shared unit, `shared/site.json`). | No |
+| **pass (correction; owes Q1, Q2)** | A changed template that states figures, published to correct them while its page review still fails (see "Corrections"). Its failed items are still owed. | No |
 | **block** | It is new, or changed since the gate started, and has no valid PASS for its current hash (no record, a stale one, or a FAIL). | **Yes**, from the moment the gate merges |
 | **owes review** | It is unchanged since the gate started and has no PASS yet (no record, or a FAIL from the sweep). | Not yet (see below) |
 
@@ -201,6 +265,42 @@ build. The attack and the check run beside the build, one round each, no loops. 
 template blocks publishing (`publish.yml`, `refresh.yml`, `bills-refresh.yml`) until its claims record is
 valid; an unchanged one owes its claims review under the same exemption as the page review, and the gate
 lists what is still owed on every run.
+
+## Corrections
+
+A wrong figure on a live page is worse than a page that still fails the rubric. So a changed template
+that states figures may publish while its page review still fails, when **all** of these hold:
+
+1. Its claims record (`claims/<template>.json`) is a valid PASS for the new hash.
+2. Its page review (`templates/<template>.json`) is a valid record for the new hash, by a checker, with
+   `"kind": "correction"`, and every item it fails also failed in the first sweep
+   (`_sweep-at-start.json`). **Nothing may newly fail**: an item that passed in the sweep and fails now blocks.
+3. It carries a dated `corrections` note: what the live page said and what it says now.
+4. It changes text and data only. Compared with the sweep it changes no stylesheet and nothing under
+   `src/styles/`, `src/layouts/`, `src/components/`, `src/scripts/`, `public/` or `node_modules/`, no
+   `<style>` or `<script>` block or `style="…"` attribute in any `.astro` file, no package version, and it adds no file to the page and drops none
+   (`LAYOUT` in the script). The template's own text, its data and the library code that computes its
+   figures may change.
+
+The gate then shows it as **pass (correction; owes Q1, Q2)** on every run, never as a plain pass, and its
+failed items stay owed until a checker passes the page. The record adds two fields:
+
+```json
+{
+  "kind": "correction",
+  "verdict": "FAIL",
+  "correction": {
+    "previous": { "source": "reviews/_sweep-at-start.json", "hash": "sha256:…the template's hash in the sweep…" },
+    "owes": ["Q1", "Q2"]
+  },
+  "corrections": { "date": "2026-12-01", "note": "The live page said 28.7%; it now says 27.9%." }
+}
+```
+
+`owes` lists every failed item, and the gate checks each against the sweep. A correction is always
+measured against the first sweep, also for a second correction of the same page: it can only correct,
+never redesign. A page that has had its look changed since the sweep (a shared stylesheet included) can no
+longer publish as a correction; it needs a PASS.
 
 ## A FAIL means fix and re-review
 

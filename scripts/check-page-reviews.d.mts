@@ -5,12 +5,45 @@ export const SHOT_KEYS: string[];
 export const EXTRA_INPUTS: Record<string, string[]>;
 export const FS_READS: Record<string, string[]>;
 export const EXTRA_ROUTES: Record<string, string>;
-export type Kind = 'template' | 'endpoint' | 'claims';
+export const EXTRA_ENDPOINTS: Record<string, string>;
+export const LOOK_ONLY: RegExp;
+export const SWEEP_BASE: string;
+export function gitAncestry(root: string, a: string, b: string): boolean | null;
+export function buildDigest(dir: string): string;
+export function provenanceProblems(root: string, commit: string, opts?: { sweepBase?: string; mainRef?: string; paths?: string[] }): string[];
+export const SHARED_UNIT: string;
+export const SHARED_MIN: number;
+export const SHARED_DIRS: RegExp[];
+export const SHARED_FILES: string[];
+export const ALWAYS_SHARED: RegExp[];
+export function isShared(path: string): boolean;
+export const SHARED_SAMPLES: string[];
+export function sampleSlug(route: string): string;
+export function sharedFiles(root: string): string[];
+export function sharedInputs(root: string, versions?: Record<string, string>, shapes?: Map<string, string>): { files: string[]; dataFiles: string[]; packages: string[]; hash: string; textHash: string };
+export function sharedCandidates(root: string): string[];
+export const SWEEP_PIN: string;
+export const SWEEP_BASELINE: string;
+export const LAYOUT: RegExp[];
+export function isLayoutFile(path: string): boolean;
+export type SweepBaseline = {
+  date?: string;
+  source?: string;
+  note: string;
+  templates: Record<string, { hash: string; verdict: string; failed: string[]; inputs: string[]; packages: string[] }>;
+  files: Record<string, { sha256: string; style?: string }>;
+};
+export function sweepBaseline(root: string, reviewsDir: string, meta?: { date?: string; source?: string }): SweepBaseline;
+export function correctionProblems(
+  record: unknown,
+  ctx: { id: string; root: string; inputs: { files: string[]; packages: string[]; hash: string }; base: SweepBaseline | null; claimsOk: boolean; today?: string },
+): string[];
+export type Kind = 'template' | 'endpoint' | 'claims' | 'shared';
 export const CLAIMS: RegExp[];
 export function isClaimsTemplate(id: string): boolean;
 export const ATTACK_FAMILIES: string[];
 export const ATTACK_PATH: RegExp;
-export function claimsProblems(record: unknown, ctx: { id: string; hash: string; wasLive: boolean; teamDir?: string | null; today?: string }): string[];
+export function claimsProblems(record: unknown, ctx: { id: string; hash: string; wasLive: boolean; field?: 'template' | 'shared'; teamDir?: string | null; today?: string }): string[];
 export type RubricItem = { id: string; naAllowed: boolean; kind: Kind };
 export function listTemplates(root: string): string[];
 export function listEndpoints(root: string): string[];
@@ -18,7 +51,7 @@ export function isData(relPath: string): boolean;
 export function shapeOf(value: unknown): string;
 export function dataShape(absPath: string, cache?: Map<string, string>): string;
 export function sourceOf(root: string, id: string): string | null;
-export function templateInputs(root: string, id: string, versions?: Record<string, string>, shapes?: Map<string, string>): { files: string[]; dataFiles: string[]; packages: string[]; hash: string };
+export function templateInputs(root: string, id: string, versions?: Record<string, string>, shapes?: Map<string, string>, opts?: { split?: boolean }): { files: string[]; dataFiles: string[]; packages: string[]; hash: string; textHash: string };
 export function hashTemplates(root: string): Map<string, string>;
 export function hashEndpoints(root: string): Map<string, string>;
 export function routeOf(id: string): string;
@@ -27,12 +60,16 @@ export function sampleOf(pages: { route: string; size: number; file: string }[])
 export function readRubric(text: string): RubricItem[];
 export function recordProblems(
   record: unknown,
-  ctx: { id: string; hash: string; rubric: RubricItem[]; kind?: Kind; shotsDir?: string | null; today?: string },
+  ctx: { id: string; hash: string; rubric: RubricItem[]; kind?: Kind; shotsDir?: string | null; root?: string; sweepBase?: string; mainRef?: string; sharedPaths?: string[]; today?: string },
 ): string[];
 export function recordPathOf(id: string, kind?: Kind): string;
-export function checkReviews(opts: { root: string; reviewsDir: string; pin?: string; exemption?: boolean; today?: string; shotsDir?: string | null; teamDir?: string | null }): {
+export function checkReviews(opts: { root: string; reviewsDir: string; pin?: string; sweepPin?: string; sweepBase?: string; mainRef?: string; exemption?: boolean; today?: string; shotsDir?: string | null; teamDir?: string | null }): {
   id: string;
   kind: Kind;
   state: 'pass' | 'owes' | 'block';
   problems: string[];
+  /** Set when a page passed as a correction: its failed items, still owed, and "pass (correction; owes …)". */
+  correction?: boolean;
+  owes?: string[];
+  label?: string;
 }[];

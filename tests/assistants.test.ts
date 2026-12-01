@@ -9,6 +9,7 @@ import { ASSISTANT_FILES, linesIndex, recordsIndex, setsIndex } from '../src/lib
 import { rawFile as areasFile } from '../src/lib/hc-areas';
 import { fundingFile } from '../src/lib/hc-funding';
 import { centerKeys, rawFile as recordsFile } from '../src/lib/hc-records';
+import { medicareJson } from '../src/lib/hc-medicare';
 
 /**
  * The door for assistants, checked against the files this site was built from (public/data and src/data/health-centers).
@@ -31,6 +32,9 @@ const healthCenterText = (name: string): string | undefined => {
   if (name === HC_FILES.opportunities) return fundingFile('opportunities.json');
   if (name === HC_FILES.deadlines) return fundingFile('deadlines.json');
   if (name === HC_FILES.areas) return areasFile('states.json');
+  if (name === HC_FILES.medicareRate) return medicareJson('rate');
+  if (name === HC_FILES.costReports) return medicareJson('cost-reports');
+  if (name === HC_FILES.medicaid) return medicareJson('medicaid');
   const key = centerKeys().find((k) => centerFile(k) === name);
   if (key !== undefined) return recordsFile(`centers/${key}.json`);
   const state = /^health-centers\/areas\/states\/([a-z]{2})\.json$/.exec(name);
@@ -96,7 +100,7 @@ describe('the door for assistants: answers', () => {
   it('lists the tools and answers a question from the site\'s own files', async () => {
     const { env, asked } = makeEnv();
     const listed = (await (await handleAssistants(ask({ jsonrpc: '2.0', id: 1, method: 'tools/list' }), env)).json()) as Reply;
-    expect(listed.result.tools.map((t) => t.name)).toEqual(['find_bills', 'get_bill', 'find_laws', 'get_law', 'find_notices', 'get_notice', 'calendar', 'reporting_states', 'find_filings', 'get_filing', 'state_overview', 'find_health_centers', 'get_health_center_report', 'find_funding_opportunities', 'health_center_calendar', 'shortage_area_changes', 'about_the_data']);
+    expect(listed.result.tools.map((t) => t.name)).toEqual(['find_bills', 'get_bill', 'find_laws', 'get_law', 'find_notices', 'get_notice', 'calendar', 'reporting_states', 'find_filings', 'get_filing', 'state_overview', 'find_health_centers', 'get_health_center_report', 'find_funding_opportunities', 'health_center_calendar', 'shortage_area_changes', 'medicare_health_center_rate', 'get_health_center_cost_report', 'state_medicaid_health_center_payment', 'about_the_data']);
     expect(asked).toEqual([]);
 
     const response = await handleAssistants(ask(call('about_the_data')), env);
@@ -109,14 +113,14 @@ describe('the door for assistants: answers', () => {
     const built = JSON.parse(tableText('340b-notices.json')!) as { notices: unknown[] };
     expect(about.counts.notices).toBe(built.notices.length);
     expect(about.counts.bills).toBeGreaterThan(200);
-    expect([...asked].sort()).toEqual(['/data/340b-bills.json', '/data/340b-events.json', '/data/340b-filings-index.json', '/data/340b-notices.json', '/data/340b-reporting-states.json', '/data/340b-state-laws.json', '/data/health-centers/index.json']);
-    // The one health center file about_the_data reads is the small page of facts about the three sets.
+    expect([...asked].sort()).toEqual(['/data/340b-bills.json', '/data/340b-events.json', '/data/340b-filings-index.json', '/data/340b-notices.json', '/data/340b-reporting-states.json', '/data/340b-state-laws.json', '/data/health-centers/index.json', '/data/health-centers/medicare/cost-reports.json', '/data/health-centers/medicare/medicaid.json', '/data/health-centers/medicare/rate.json']);
+    // Of the health center files, about_the_data reads the small page of facts about the three sets and the three Medicare files.
     expect(about.health_centers.records.health_centers).toBe(recordsIndex().health_centers.length);
     expect(about.health_centers.funding.read_on).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(about.health_centers.shortage_areas.read_on).toMatch(/^\d{4}-\d{2}-\d{2}$/);
 
     await handleAssistants(ask(call('find_bills', { state: 'RI' })), env);
-    expect(asked).toHaveLength(7);
+    expect(asked).toHaveLength(10);
   });
 
   it('answers the health center questions from the site\'s own files, each value as the file holds it', async () => {
@@ -184,8 +188,8 @@ describe('the door for assistants: answers', () => {
   it('goes on answering about 340B when the health center files cannot be read, and says so for a health center question', async () => {
     const { env, points } = makeEnv({ missing: (pathname) => pathname.startsWith('/data/health-centers/') });
     const reply = async (name: string, args: Record<string, unknown> = {}) => ((await (await handleAssistants(ask(call(name, args)), env)).json()) as Reply).result;
-    for (const name of ['find_health_centers', 'find_funding_opportunities', 'health_center_calendar', 'shortage_area_changes']) {
-      const refused = await reply(name);
+    for (const name of ['find_health_centers', 'find_funding_opportunities', 'health_center_calendar', 'shortage_area_changes', 'medicare_health_center_rate', 'get_health_center_cost_report', 'state_medicaid_health_center_payment']) {
+      const refused = await reply(name, ({ get_health_center_cost_report: { health_center: '010480' }, state_medicaid_health_center_payment: { state: 'RI' } } as Record<string, Record<string, unknown>>)[name] ?? {});
       expect(refused.isError, name).toBe(true);
       expect(refused.content[0]!.text, name).toMatch(/could not be read just now.*The other tools still work\. Try again in a minute\.$/);
     }
@@ -199,10 +203,29 @@ describe('the door for assistants: answers', () => {
       ['find_funding_opportunities', 'tables unreachable'],
       ['health_center_calendar', 'tables unreachable'],
       ['shortage_area_changes', 'tables unreachable'],
+      ['medicare_health_center_rate', 'tables unreachable'],
+      ['get_health_center_cost_report', 'tables unreachable'],
+      ['state_medicaid_health_center_payment', 'tables unreachable'],
       ['find_bills', 'answered'],
       ['get_notice', 'answered'],
       ['about_the_data', 'answered'],
     ]);
+  });
+
+  it('answers the Medicare and Medicaid tools from the site\'s own files, with no Medicaid value before one is confirmed', async () => {
+    const { env, asked } = makeEnv();
+    const answer = async (name: string, args: Record<string, unknown> = {}) => read(((await (await handleAssistants(ask(call(name, args)), env)).json()) as Reply).result);
+    const rateFile = JSON.parse(medicareJson('rate')) as { rates: { calendar_year: string; base_rate_usd: string }[] };
+    const rate = await answer('medicare_health_center_rate', { year: 2027, state: 'RI' });
+    expect(rate.rates[0].year).toBe(2027);
+    expect(JSON.stringify(rate)).toContain(rateFile.rates.find((r) => r.calendar_year === '2027')!.base_rate_usd);
+    const reports = await answer('get_health_center_cost_report', { health_center: '010480' });
+    expect(reports.reports_found).toBeGreaterThan(0);
+    for (const r of reports.reports as { tie: string }[]) expect(['exact_grant', 'hand_checked']).toContain(r.tie);
+    const medicaid = await answer('state_medicaid_health_center_payment', { state: 'RI' });
+    expect(medicaid.confirmed).toBe('0 of 7 fields');
+    for (const f of medicaid.fields as { status: string; value?: string }[]) expect(f.status).toBe('not_confirmed'), expect(f.value).toBeUndefined();
+    expect(asked).toEqual(expect.arrayContaining([`/data/${HC_FILES.medicareRate}`, `/data/${HC_FILES.costReports}`, `/data/${HC_FILES.medicaid}`]));
   });
 
   it('answers one Ohio workbook from the index and that workbook\'s own file, without reading the whole filed reports file', async () => {

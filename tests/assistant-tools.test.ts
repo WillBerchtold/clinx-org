@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { ASSISTANTS_PAGE } from '../worker/assistants';
-import { HEALTH_CENTER_TOOLS } from '../worker/mcp/health-center-tools.js';
+import { HEALTH_CENTER_TOOLS as HC_ONLY } from '../worker/mcp/health-center-tools.js';
+import { MEDICARE_TOOLS } from '../worker/mcp/medicare-tools.js';
+
+const HEALTH_CENTER_TOOLS = [...HC_ONLY, ...MEDICARE_TOOLS];
 import { TOOLS } from '../worker/mcp/tools.js';
 import { ASSISTANTS_ADDRESS, CLAUDE_ADD_LINK, TOOL_LINES, VSCODE_ADD_LINK, VSCODE_SETTINGS, assistantToolCount, assistantToolGroups } from '../src/lib/assistant-tools';
 import page from '../src/pages/data/assistants/index.astro?raw';

@@ -25,10 +25,20 @@ export const MEDICARE_DOWNLOADS = [
   { name: 'rate.csv', what: 'Medicare’s per-visit rate for health centers each year from 2020, with the change from the year before and CMS’s own sentence that states it' },
   { name: 'gaf.csv', what: 'The area factors for Rhode Island and Massachusetts in 2020 and 2027, from CMS’s factor files' },
   { name: 'fee-schedule.csv', what: 'The physician fee schedule’s conversion factors for 2026 and 2027, quoted from the 2027 rule' },
-  { name: 'cost-reports.csv', what: 'Every Rhode Island and Massachusetts health center cost report CMS publishes, one row each, the kept numbers as filed' },
+  { name: 'cost-reports.csv', what: 'Every Rhode Island and Massachusetts health center cost report CMS publishes, one row each, the kept numbers as filed. A report not tied to a health center reads not_tied and counts toward none' },
   { name: 'measures.csv', what: 'The worksheet, line and column of each number in cost-reports.csv, in the form’s own words' },
-  { name: 'medicaid.csv', what: 'Each state’s Medicaid payment to health centers, field by field, for the states read so far. A field holds a value only once its quote is matched against a saved copy of the state’s own document' },
+  { name: 'medicaid.csv', what: 'Each state’s Medicaid payment to health centers, field by field, for Rhode Island and Massachusetts so far. A field reads not_confirmed and holds no value until its quote is matched against a saved copy of the state’s own document and a checker agrees' },
 ] as const;
+
+/** How many states and fields the Medicaid table lists, and how many of the fields are confirmed. */
+export function medicaidCounts(): { states: string[]; fields: number; confirmed: number } {
+  const rows = parseCsv(text('medicaid.csv'));
+  return {
+    states: [...new Set(rows.map((r) => r['state']!))].sort(),
+    fields: rows.length,
+    confirmed: rows.filter((r) => r['status'] === 'confirmed').length,
+  };
+}
 
 /** The JSON files the ClinX assistant server reads, built from the same copies. */
 export const MEDICARE_JSON = ['rate', 'cost-reports', 'medicaid'] as const;
@@ -264,7 +274,7 @@ export function medicareJson(name: (typeof MEDICARE_JSON)[number]): string {
     const rows = parseCsv(text('cost-reports.csv'));
     const columns = rows.length > 0 ? Object.keys(rows[0]!) : [];
     return JSON.stringify({
-      about: 'Every Rhode Island and Massachusetts health center Medicare cost report in CMS’s file (Form CMS-224-14), each kept number as filed. A report is tied to a health center only by its exact grant number or by a check written down with its reason.',
+      about: 'Every Rhode Island and Massachusetts health center Medicare cost report in CMS’s file (Form CMS-224-14), each kept number as filed. A report is tied to a health center only by its exact grant number or by a check written down with its reason. A report whose tie is not_tied counts toward no health center.',
       note: `Numbers are as filed. A report covers its own fiscal year. Numbers are never added across reports. ${NOT_ADVICE}`,
       cms_file_page: CMS_FILE_PAGE,
       source: index.cost_reports['source'],
@@ -277,7 +287,7 @@ export function medicareJson(name: (typeof MEDICARE_JSON)[number]): string {
   const states: Record<string, Record<string, string>[]> = {};
   for (const r of rows) (states[r['state']!] ??= []).push(r);
   return JSON.stringify({
-    about: 'Each state’s Medicaid payment to health centers, field by field, for the states read so far. A field is confirmed only when its quote has been matched against a saved copy of the state’s own document and a checker agreed; a field not confirmed holds no value. A state not listed has not been read.',
+    about: 'Each state’s Medicaid payment to health centers, field by field, for Rhode Island and Massachusetts so far. A field is confirmed only when its quote has been matched against a saved copy of the state’s own document and a checker agreed; a field not confirmed holds no value. A state not listed has not been read.',
     note: NOT_ADVICE,
     states,
   });

@@ -51,7 +51,7 @@ export function organizationNode(): Node {
     alternateName: 'ClinX.org',
     url: `${SITE_URL}/`,
     logo: `${SITE_URL}/brand/clinx-mark-512.png`,
-    description: 'ClinX publishes open healthcare data and builds small tools a clinic of any size can use: the 340B Scorecard, state laws and bills, health center records, funding dates and shortage areas.',
+    description: 'ClinX publishes open healthcare data and builds small tools a clinic of any size can use: the 340B Scorecard, state laws and bills, health center records, Medicare payment, funding dates and shortage areas.',
     founder: { '@id': FOUNDER_ID },
     sameAs: [REPOSITORIES.site],
   };

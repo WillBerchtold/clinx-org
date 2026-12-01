@@ -12,6 +12,7 @@ import Base from '../../layouts/Base.astro';
 import MedicareRate from '../../components/hc/MedicareRate.astro';
 import { fileGroups, partCards, partDays, sizeOf } from '../../lib/hc-hub';
 import { HC_HOME, HC_NAME } from '../../lib/site';
+import { costReportSource } from '../../lib/hc-medicare';
 
 const cards = partCards();
 const days = partDays();
@@ -21,7 +22,7 @@ const groups = fileGroups();
 <Base
   title={HC_NAME}
   crumbs={[{ name: HC_NAME, path: HC_HOME }]}
-  description="Public information about federally funded health centers, packaged from the agencies' own files: what each health center reported to HRSA, HRSA's funding opportunities and Federal Register dates on one calendar, and the shortage areas HRSA designates. Every page links to the file it came from."
+  description="Public information about federally funded health centers, packaged from the agencies' own files: what each health center reported to HRSA, HRSA's funding opportunities and Federal Register dates on one calendar, the shortage areas HRSA designates, and Medicare's per-visit rate and the cost reports health centers file with CMS. Every page links to the file it came from."
 >
   <PageHead title={HC_NAME} trail={[{ label: 'ClinX' }]}>
     <p class="lede">Public information about federally funded health centers, packaged from the files that federal agencies publish. Each page links to the file it came from.</p>
@@ -29,6 +30,7 @@ const groups = fileGroups();
       <li><strong>Records</strong> HRSA refreshed its latest file on {days.records}</li>
       <li><strong>Funding</strong> files of {days.funding}</li>
       <li><strong>Shortage areas</strong> files of {days.areas}</li>
+      <li><strong>Medicare</strong> CMS’s cost report file retrieved on {costReportSource().day}</li>
     </ul>
   </PageHead>
 

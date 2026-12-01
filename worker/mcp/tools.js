@@ -10,6 +10,7 @@
 import { filingPath, latestYears } from './pages.js';
 import { InputError, LIMIT, SITE, clip, countOf, dayOf, echo, fitRows, freeText, holds, idOf, leftOutForSize, oneOf, said, tally, text, wholeNumber, words, yearOf, yesNo } from './inputs.js';
 import { HEALTH_CENTER_TOOLS, aboutHealthCenters } from './health-center-tools.js';
+import { MEDICARE_TOOLS, aboutMedicare } from './medicare-tools.js';
 
 // The helpers that check an input live in src/inputs.js; the class is passed on from here for the files that take it from this one.
 export { InputError };
@@ -686,6 +687,7 @@ export const TOOLS = [
     },
   },
   ...HEALTH_CENTER_TOOLS,
+  ...MEDICARE_TOOLS,
   {
     name: 'about_the_data',
     title: 'About the data',
@@ -693,7 +695,7 @@ export const TOOLS = [
     inputSchema: { type: 'object', additionalProperties: false },
     async run(t) {
       return {
-        what: 'Open data from ClinX (clinx.org), a platform of tools for clinics, in two groups. The 340B tables: state laws on the books that name the federal 340B drug pricing program, bills in Congress and the state legislatures that name it, rules and notices federal agencies have published in the Federal Register that name it, a calendar of the bills\' dated steps, session days, report due days and the notices\' dates, the reports that covered entities and states have filed about 340B, and the list of states whose law requires 340B reports. The health center sets (see health_centers below): what each health center reported to HRSA, HRSA\'s funding opportunities and their dates, and HRSA\'s shortage designations and health center sites.',
+        what: 'Open data from ClinX (clinx.org), a platform of tools for clinics, in two groups. The 340B tables: state laws on the books that name the federal 340B drug pricing program, bills in Congress and the state legislatures that name it, rules and notices federal agencies have published in the Federal Register that name it, a calendar of the bills\' dated steps, session days, report due days and the notices\' dates, the reports that covered entities and states have filed about 340B, and the list of states whose law requires 340B reports. The health center sets (see health_centers below): what each health center reported to HRSA, HRSA\'s funding opportunities and their dates, and HRSA\'s shortage designations and health center sites; and how Medicare and Medicaid pay health centers (see medicare_and_medicaid below).',
         counts: { laws: t.laws.length, bills: t.bills.length, notices: t.notices.length, calendar_dates: t.events.length },
         up_to_date_as_of: {
           laws: `dataset version ${t.lawsVersion}`,
@@ -726,6 +728,7 @@ export const TOOLS = [
           }
           : { unavailable: REPORTING_UNREAD },
         health_centers: await aboutHealthCenters(t),
+        medicare_and_medicaid: await aboutMedicare(t),
         today: t.today,
         sources: 'Laws: each state\'s own code or session laws. Bills in Congress: the Government Publishing Office\'s bulk files. State bills: each legislature\'s record as gathered by Open States, with the text read on the legislature\'s own site. Federal rules and notices: the Federal Register\'s own data service. Filed reports: each state\'s own report files; every report names its official file, with the file\'s size and SHA-256. The list of reporting states: each state\'s law and the agency\'s own pages. Every row links to its official page.',
         places: 'A two-letter code for a state, US for Congress, FED for federal agencies.',

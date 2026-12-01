@@ -12,6 +12,7 @@ import { CITE_DATA, HC_HOME, MAKER_NAME, PREVIEW, REPOSITORIES, SITE_URL, citeLi
 import { renderSections } from '../../lib/markdown';
 import { datasetNode, healthCenterDatasetNodes } from '../../lib/structured-data';
 import { fileGroups, partDays } from '../../lib/hc-hub';
+import { costReportSource } from '../../lib/hc-medicare';
 import { recordsSource } from '../../lib/hc-records';
 
 const data = getDataset();
@@ -181,13 +182,13 @@ const describe: Record<string, string> = {
     <h2 id="assistants">Ask through an AI assistant</h2>
     <div class="split-body">
       <p>
-        The 340B filings, laws, bills, federal notices and calendar can also be read by an AI assistant, and so can the health centers files: the records, the funding calendar and the shortage areas. You ask a question in plain words; the assistant looks it up in the same files as the ones above and gives you the rows, each with its official link.
+        The 340B filings, laws, bills, federal notices and calendar can also be read by an AI assistant, and so can the health centers files: the records, the funding calendar, the shortage areas and Medicare. You ask a question in plain words; the assistant looks it up in the same files as the ones above and gives you the rows, each with its official link.
       </p>
       <dl class="facts">
         <dt>Address</dt>
         <dd><span class="mono">https://clinx.org/mcp</span></dd>
         <dt>What it reads</dt>
-        <dd>340B: filings, state laws, bills, federal notices, the calendar. Health centers: the records, funding opportunities and their dates, shortage areas and sites</dd>
+        <dd>340B: filings, state laws, bills, federal notices, the calendar. Health centers: the records, funding opportunities and their dates, shortage areas and sites, Medicare's rate and cost reports, and Medicaid fields once confirmed</dd>
         <dt>What it changes</dt>
         <dd>Nothing. It only reads</dd>
         <dt>Cost</dt>
@@ -211,7 +212,7 @@ const describe: Record<string, string> = {
         <dt>Bills and federal notices retrieved</dt>
         <dd>{formatDate(billsRecord.retrieved)} ({billsRecord.bills} bills, {billsRecord.notices} federal notices, {billsRecord.events.toLocaleString('en-US')} calendar dates)</dd>
         <dt>Health centers files</dt>
-        <dd>Records: HRSA refreshed its latest file on {hcDays.records}. Funding: files of {hcDays.funding}. Shortage areas: files of {hcDays.areas}.</dd>
+        <dd>Records: HRSA refreshed its latest file on {hcDays.records}. Funding: files of {hcDays.funding}. Shortage areas: files of {hcDays.areas}. Medicare: CMS's cost report file retrieved on {costReportSource().day}.</dd>
         <dt>Licence</dt>
         <dd>Data: Creative Commons Attribution 4.0 (CC BY 4.0). Code: MIT.</dd>
       </dl>

@@ -9,6 +9,7 @@
  * no lookup is read at all.
  */
 import { HEALTH_CENTER_TOOLS } from '../../worker/mcp/health-center-tools.js';
+import { MEDICARE_TOOLS } from '../../worker/mcp/medicare-tools.js';
 import { TOOLS } from '../../worker/mcp/tools.js';
 
 export interface AssistantTool {
@@ -44,6 +45,9 @@ export const TOOL_LINES: Readonly<Record<string, string>> = {
   find_funding_opportunities: 'HRSA’s funding opportunities on Grants.gov, forecast and posted, with each due date as published.',
   health_center_calendar: 'The days a funding notice is expected, applications are due and awards are expected, and the Federal Register dates for the Health Center Program.',
   shortage_area_changes: 'Shortage designations and health center sites in a state: the counts, what changed in the last 365 days, and designations proposed for withdrawal.',
+  medicare_health_center_rate: 'Medicare’s national per-visit rate for health centers by year, with CMS’s own words for each rate and the area factors for Rhode Island and Massachusetts.',
+  get_health_center_cost_report: 'One Rhode Island or Massachusetts health center’s Medicare cost reports, each figure as filed, and how each report is tied to the health center.',
+  state_medicaid_health_center_payment: 'How a state’s Medicaid program pays health centers, field by field, given only where a field is confirmed against a saved copy of the state’s own document.',
   about_the_data: 'What the data holds, where each part comes from, when each part was last read, and the licence.',
 };
 
@@ -59,7 +63,7 @@ interface Definition {
  * The lookups in the order the server lists them, in three groups. The two arguments are the
  * server's definitions; a test passes its own to prove the build stops when the lists disagree.
  */
-export function assistantToolGroups(all: readonly Definition[] = TOOLS, healthCenters: readonly Definition[] = HEALTH_CENTER_TOOLS, lines: Readonly<Record<string, string>> = TOOL_LINES): AssistantToolGroup[] {
+export function assistantToolGroups(all: readonly Definition[] = TOOLS, healthCenters: readonly Definition[] = [...HEALTH_CENTER_TOOLS, ...MEDICARE_TOOLS], lines: Readonly<Record<string, string>> = TOOL_LINES): AssistantToolGroup[] {
   if (all.length === 0) throw new Error('No lookups were read from worker/mcp/tools.js, so the assistants page would list none');
   const names = new Set(all.map((t) => t.name));
   const stale = Object.keys(lines).filter((name) => !names.has(name));

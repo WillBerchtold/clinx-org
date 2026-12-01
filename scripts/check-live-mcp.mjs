@@ -3,7 +3,7 @@
 //
 // In plain words: the tests in tests/ prove the program on a developer's computer. This proves
 // the published one. It downloads the open tables as any reader can (the filed reports as their index, which is how the server reads them), asks clinx.org/mcp the
-// same things through each of its seventeen tools, and fails if an answer and a table disagree. It
+// same things through each of its twenty tools, and fails if an answer and a table disagree. It
 // also sends a few mistaken and oversized requests and checks each is turned away politely.
 // The health center questions pass only once the health center files are published too.
 // It only reads, it sends about sixty-five requests, and it is run by hand after a publish.
@@ -28,7 +28,7 @@ const disc = await rpc('server/discover', {}, { 'MCP-Protocol-Version': '2026-07
 ok('server/discover (newer protocol)', disc.status === 200 && !!disc.body?.result, JSON.stringify(disc.body?.result ?? disc.body).slice(0, 110));
 const list = await rpc('tools/list', {});
 const names = list.body?.result?.tools?.map((t) => t.name) ?? [];
-ok('tools/list has seventeen tools', names.length === 17, names.join(', '));
+ok('tools/list has twenty tools', names.length === 20, names.join(', '));
 
 const about = await answer('about_the_data');
 ok('about_the_data counts match the published files', about.counts.laws === laws.laws.length && about.counts.bills === bills.bills.length && about.counts.notices === notices.notices.length && about.counts.calendar_dates === events.events.length, JSON.stringify(about.counts));
@@ -111,6 +111,24 @@ ok('shortage_area_changes for a state gives that state\'s counts as published', 
 const hcRiFile = await table('health-centers/areas/states/ri.json');
 const hcProposed = await answer('shortage_area_changes', { state: 'RI', show: 'proposed', limit: 100 });
 ok('shortage_area_changes lists the designations proposed for withdrawal', hcProposed.matched === hcRiFile.proposed.length, `${hcProposed.matched} vs ${hcRiFile.proposed.length}`);
+
+const [mcRate, mcReports, mcMedicaid] = await Promise.all(['health-centers/medicare/rate.json', 'health-centers/medicare/cost-reports.json', 'health-centers/medicare/medicaid.json'].map(table));
+const mcYear = mcRate.rates.at(-1);
+const mcRateAnswer = await answer('medicare_health_center_rate', { year: Number(mcYear.calendar_year) });
+ok('medicare_health_center_rate gives the published rate and CMS\'s quote', mcRateAnswer.rates.length === 1 && JSON.stringify(mcRateAnswer).includes(mcYear.base_rate_usd) && JSON.stringify(mcRateAnswer).includes(mcYear.quote.slice(0, 40)), mcYear.calendar_year + ': ' + mcYear.base_rate_usd);
+const mcCol = (name) => mcReports.columns.indexOf(name);
+const mcCenter = mcReports.reports.find((r) => r[mcCol('tie')] === 'exact_grant')[mcCol('health_center')];
+const mcOwn = mcReports.reports.filter((r) => r[mcCol('health_center')] === mcCenter);
+const mcAnswer = await answer('get_health_center_cost_report', { health_center: mcCenter, limit: 40 });
+ok('get_health_center_cost_report finds every report tied to the health center, and no untied one', mcAnswer.reports_found === mcOwn.length && mcAnswer.reports.every((r) => r.tie === 'exact_grant' || r.tie === 'hand_checked'), mcCenter + ': ' + mcAnswer.reports_found + ' vs ' + mcOwn.length);
+const mcUntied = mcReports.reports.filter((r) => r[mcCol('tie')] === 'not_tied');
+ok('every untied report is labelled not_tied and holds no health center', mcUntied.length > 0 && mcUntied.every((r) => r[mcCol('health_center')] === ''), mcUntied.length + ' untied');
+for (const st of Object.keys(mcMedicaid.states)) {
+  const mc = await answer('state_medicaid_health_center_payment', { state: st });
+  const held = mcMedicaid.states[st];
+  const confirmed = held.filter((f) => f.status === 'confirmed').length;
+  ok('state_medicaid_health_center_payment ' + st + ' gives a value only for a confirmed field', mc.confirmed === confirmed + ' of ' + held.length + ' fields' && mc.fields.every((f) => (f.status === 'confirmed') === (f.value !== undefined)), mc.confirmed);
+}
 
 for (const [name, args] of [['find_laws', { state: 'ZZ' }], ['get_health_center_report', { health_center: 'no-such-key' }], ['shortage_area_changes', { state: 'ZZ' }], ['get_bill', { bill_id: 'no-such-bill' }], ['calendar', { from: 'next week' }], ['find_bills', { state: 'FED' }], ['no_such_tool', {}]]) {
   const r = await rpc('tools/call', { name, arguments: args });

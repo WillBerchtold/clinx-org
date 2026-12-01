@@ -37,7 +37,7 @@ export const REPORT_HEAD = [
   'grant_field_as_filed', 'health_center', 'grant_number', 'tie', 'tie_reason',
 ];
 
-export const TIES = ['exact_grant', 'hand_checked', ''];
+export const TIES = ['exact_grant', 'hand_checked', 'not_tied'];
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/;
 const PHONE = /(?:\(\d{3}\)\s?|\b\d{3}[-.\s])\d{3}[-.\s]\d{4}\b/;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -103,7 +103,7 @@ export function medicareProblems(texts) {
   const reports = csvRows(texts['cost-reports.csv']);
   for (const r of reports) {
     if (!TIES.includes(r.tie)) say(`cost-reports.csv ${r.rpt_rec_num}: unknown tie "${r.tie}"`);
-    if ((r.tie === '') !== (r.health_center === '')) say(`cost-reports.csv ${r.rpt_rec_num}: a health center without a tie, or a tie without one`);
+    if ((r.tie === 'not_tied') !== (r.health_center === '')) say(`cost-reports.csv ${r.rpt_rec_num}: a health center without a tie, or a tie without one`);
     if (r.tie === 'exact_grant' && !r.grant_field_as_filed.toUpperCase().replace(/ /g, '').includes(r.grant_number)) say(`cost-reports.csv ${r.rpt_rec_num}: tied by grant, but the grant field does not hold ${r.grant_number}`);
     if (r.tie === 'hand_checked' && r.tie_reason.trim() === '') say(`cost-reports.csv ${r.rpt_rec_num}: tied by hand without a reason`);
     if (!DAY.test(r.fy_begin) || !DAY.test(r.fy_end)) say(`cost-reports.csv ${r.rpt_rec_num}: a fiscal year date is not a day`);

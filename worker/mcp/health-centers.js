@@ -1,13 +1,16 @@
 // Where the health center files come from, and the shape each is kept in.
 //
-// In plain words: ClinX publishes three sets of public information about health centers, each read
+// In plain words: ClinX publishes four sets of public information about health centers, each read
 // from a federal agency's own files:
 //
 //   - the records: what each health center reported to HRSA in the Uniform Data System, year by year;
 //   - the funding calendar: HRSA's funding opportunities on Grants.gov and the dated lines they and
 //     the Federal Register give;
 //   - the shortage areas: HRSA's shortage designations and its list of health center sites, with
-//     what changed in the last 365 days.
+//     what changed in the last 365 days;
+//   - Medicare and Medicaid: Medicare's per-visit rate for health centers each year with CMS's own
+//     sentence for it, the Rhode Island and Massachusetts Medicare cost reports as filed, and each
+//     state's Medicaid payment fields read so far (a field has a value only once confirmed).
 //
 // The server reads them the way it reads the 340B tables (src/tables.js): small files are read
 // at most once an hour, and a big file (one health center's records, one state's shortage areas) is
@@ -29,6 +32,9 @@ export const HC_FILES = {
   opportunities: 'health-centers/funding/opportunities.json',
   deadlines: 'health-centers/funding/deadlines.json',
   areas: 'health-centers/areas/states.json',
+  medicareRate: 'health-centers/medicare/rate.json',
+  costReports: 'health-centers/medicare/cost-reports.json',
+  medicaid: 'health-centers/medicare/medicaid.json',
 };
 /** The file of one health center's records, from its key. The site writes the names in lower case. */
 export const centerFile = (key) => `health-centers/records/centers/${String(key).toLowerCase()}.json`;
@@ -125,6 +131,57 @@ export function shapeAreas(file) {
   return { states: file.states, notes: isObject(file.notes) ? file.notes : {}, day: file.snapshot_day, windowStart: file.window_start ?? '', windowEnd: file.window_end ?? '' };
 }
 
+const rowsOf = (list) => Array.isArray(list) && list.every((r) => isObject(r) && Object.values(r).every((v) => typeof v === 'string'));
+
+/** Medicare's per-visit rate for health centers each year, with the area factors and the fee schedule beside it. */
+export function shapeMedicareRate(file) {
+  if (!isObject(file) || !rowsOf(file.rates) || !rowsOf(file.area_factors) || !rowsOf(file.fee_schedule) || file.rates.some((r) => !/^\d{4}$/.test(r.calendar_year ?? '') || !(r.quote ?? '').includes(r.base_rate_usd ?? '\u0000'))) {
+    throw wrong('the table of Medicare\'s rate');
+  }
+  return { about: file.about ?? '', note: file.note ?? '', rates: file.rates, factors: file.area_factors, fees: file.fee_schedule };
+}
+
+/**
+ * The Rhode Island and Massachusetts Medicare cost reports. The file writes the columns once and
+ * each report as a row of strings; here each row is opened into a plain object, and the reports are
+ * found by health center key, grant number and Medicare number (CCN).
+ */
+export function shapeCostReports(file) {
+  if (!isObject(file) || !Array.isArray(file.columns) || !Array.isArray(file.reports) || !rowsOf(file.measures)) throw wrong('the table of Medicare cost reports');
+  const { columns } = file;
+  for (const name of ['rpt_rec_num', 'ccn', 'fy_begin', 'fy_end', 'health_center', 'grant_number', 'tie']) if (!columns.includes(name)) throw wrong('the table of Medicare cost reports');
+  const codes = file.measures.map((m) => m.code);
+  if (codes.some((code) => !columns.includes(code))) throw wrong('the table of Medicare cost reports');
+  const reports = file.reports.map((row) => {
+    if (!Array.isArray(row) || row.length !== columns.length || row.some((v) => typeof v !== 'string')) throw wrong('the table of Medicare cost reports');
+    return Object.fromEntries(columns.map((name, i) => [name, row[i]]));
+  });
+  const group = (key) => {
+    const map = new Map();
+    for (const r of reports) if (r[key]) map.set(r[key].toLowerCase(), [...(map.get(r[key].toLowerCase()) ?? []), r]);
+    return map;
+  };
+  return {
+    about: file.about ?? '',
+    note: file.note ?? '',
+    page: typeof file.cms_file_page === 'string' ? file.cms_file_page : '',
+    source: isObject(file.source) ? file.source : {},
+    measures: file.measures,
+    reports,
+    byCenter: group('health_center'),
+    byGrant: group('grant_number'),
+    byCcn: group('ccn'),
+  };
+}
+
+/** Each state's Medicaid payment fields, for the states read so far. */
+export function shapeMedicaid(file) {
+  if (!isObject(file) || !isObject(file.states) || Object.values(file.states).some((rows) => !rowsOf(rows) || rows.some((r) => !['confirmed', 'not_confirmed'].includes(r.status)))) {
+    throw wrong('the table of Medicaid payment fields');
+  }
+  return { about: file.about ?? '', note: file.note ?? '', states: file.states };
+}
+
 /** One health center's records. */
 export function shapeCenter(file) {
   if (!isObject(file) || typeof file.key !== 'string' || !isObject(file.years)) throw wrong('a health center\'s file');
@@ -167,6 +224,9 @@ export function healthCenters({ read, keeper, now, keepMs }) {
     opportunities: piece(HC_FILES.opportunities, shapeOpportunities),
     deadlines: piece(HC_FILES.deadlines, shapeDeadlines),
     areas: piece(HC_FILES.areas, shapeAreas),
+    medicareRate: piece(HC_FILES.medicareRate, shapeMedicareRate),
+    costReports: piece(HC_FILES.costReports, shapeCostReports),
+    medicaid: piece(HC_FILES.medicaid, shapeMedicaid),
     center: big(centerFile, shapeCenter),
     area: big(areaFile, shapeArea),
   };

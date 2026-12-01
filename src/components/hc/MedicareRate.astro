@@ -1,0 +1,98 @@
+---
+/**
+ * Medicare's per-visit rate for health centers, 2020 on: the rate each year, the change CMS states, the
+ * sentence that states it, the area factors for Rhode Island and Massachusetts, and the physician fee
+ * schedule beside it. Shown on the front page of the health centers section.
+ */
+import Arrow from '../Arrow.astro';
+import { MEDICARE_DATA, areaFactors, feeSchedule, localityName, rateLine, signed } from '../../lib/hc-medicare';
+import { formatDay } from '../../lib/hc-records';
+
+const rates = rateLine();
+const first = rates[0]!;
+const last = rates[rates.length - 1]!;
+const factors = areaFactors();
+const factorYears = [...new Set(factors.map((f) => f.year))].sort((a, b) => a - b);
+const places = [...new Map(factors.map((f) => [`${f.state} ${f.locality}`, f])).values()];
+const fee = feeSchedule().filter((f) => f.which === 'nonqualifying APM');
+const feeNew = fee.find((f) => f.year === last.year);
+const feeOld = fee.find((f) => f.year === last.year - 1);
+---
+
+<section class="section hc-medicare" aria-labelledby="medicare-heading">
+  <div class="section-head">
+    <h2 id="medicare-heading">Medicare’s rate per visit</h2>
+    <p>Medicare pays a health center one national rate per visit, times a factor for its area. CMS sets the rate each year.</p>
+  </div>
+
+  <div class="table-wrap stack">
+    <table role="table">
+      <caption><span>Medicare’s national per-visit rate for health centers (FQHC PPS base rate), {first.year} to {last.year}</span></caption>
+      <thead role="rowgroup">
+        <tr role="row">
+          <th role="columnheader" scope="col">Year</th>
+          <th role="columnheader" scope="col" class="num">Rate</th>
+          <th role="columnheader" scope="col" class="num">Change</th>
+          <th role="columnheader" scope="col">Source</th>
+        </tr>
+      </thead>
+      <tbody role="rowgroup">
+        {
+          rates.map((r) => (
+            <tr role="row">
+              <th role="rowheader" scope="row">{r.year}</th>
+              <td role="cell" class="num" data-label="Rate">${r.rate}</td>
+              <td role="cell" class="num" data-label="Change">{signed(r.change) || 'First year shown'}</td>
+              <td role="cell" data-label="Source">
+                <details class="hc-quote">
+                  <summary><a href={r.url}>{r.document.replace(/ \(.*$/, '').replace(/;.*$/, '')}</a>, {formatDay(r.date)}</summary>
+                  <blockquote>“{r.quote}”</blockquote>
+                  {r.updateQuote && r.updateQuote !== r.quote && <blockquote>“{r.updateQuote}”</blockquote>}
+                </details>
+              </td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  <p class="small muted">The change is from the year before. Each matches the update CMS states for that year.</p>
+
+  <div class="hc-medicare-pair">
+    <div>
+      <h3>The area factor</h3>
+      <div class="table-wrap">
+        <table role="table">
+          <caption><span>Area factor (FQHC geographic adjustment factor)</span></caption>
+          <thead role="rowgroup">
+            <tr role="row">
+              <th role="columnheader" scope="col">Area</th>
+              {factorYears.map((y) => <th role="columnheader" scope="col" class="num">{y}</th>)}
+            </tr>
+          </thead>
+          <tbody role="rowgroup">
+            {
+              places.map((p) => (
+                <tr role="row">
+                  <th role="rowheader" scope="row">{localityName(p.locality)}</th>
+                  {factorYears.map((y) => <td role="cell" class="num">{factors.find((f) => f.year === y && f.state === p.state && f.locality === p.locality)?.gaf ?? 'Not listed'}</td>)}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted">From CMS’s factor files for <a href={factors.find((f) => f.year === factorYears[0])!.url}>{factorYears[0]}</a> and <a href={factors.find((f) => f.year === factorYears[factorYears.length - 1])!.url}>{factorYears[factorYears.length - 1]}</a>.</p>
+    </div>
+    {
+      feeNew && feeOld && (
+        <div>
+          <h3>Doctors’ offices are paid another way</h3>
+          <p>A doctor’s office is paid by the physician fee schedule, a price for each service. In the same rule that sets the {last.year} health center rate, CMS projects the fee schedule’s conversion factor to change {signed(feeNew.change)}, from ${feeOld.factor} to ${feeNew.factor}.</p>
+          <p class="small muted"><a href={feeNew.url}>{feeNew.document}</a>. The factor shown is the one for clinicians outside qualifying payment models.</p>
+        </div>
+      )
+    }
+  </div>
+  <div class="btn-row"><a class="btn ghost" href={`${MEDICARE_DATA}rate.csv`} download>The rate line (CSV) <Arrow /></a></div>
+</section>

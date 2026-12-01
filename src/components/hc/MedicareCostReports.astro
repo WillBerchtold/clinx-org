@@ -1,0 +1,136 @@
+---
+/**
+ * Where the money goes: one health center's Medicare cost reports, as filed, newest fiscal year first.
+ * A short table of five figures for every report, then each report in full, grouped by worksheet.
+ * Each figure is printed as filed and keeps its worksheet, line and column. No figure is added to another,
+ * no change is calculated and no health center is compared with another.
+ */
+import {
+  CMS_FILE_PAGE,
+  GROUPS,
+  MEDICARE_DATA,
+  ccnsOf,
+  costReportSource,
+  count,
+  costReportsOf,
+  dollars,
+  fiscalYear,
+  measures,
+  shown,
+  tieWords,
+} from '../../lib/hc-medicare';
+
+interface Props {
+  centerKey: string;
+  name: string;
+}
+const { centerKey, name } = Astro.props;
+const reports = costReportsOf(centerKey);
+const all = measures();
+const ccns = ccnsOf(reports);
+const source = costReportSource();
+const several = ccns.length > 1;
+const COLUMNS = [
+  { code: 'cost_total', title: 'Total costs', kind: 'cost' },
+  { code: 'medicare_pps', title: 'Medicare per-visit pay', kind: 'medicare' },
+  { code: 'medicare_advantage_supplemental', title: 'Medicare Advantage wrap', kind: 'medicare' },
+  { code: 'visits_medical_medicare', title: 'Medicare visits', kind: 'visits' },
+  { code: 'visits_medical_all', title: 'All medical visits', kind: 'visits' },
+] as const;
+---
+
+<section class="hcr-section hc-money" aria-labelledby="medicare">
+  <h2 id="medicare">Medicare cost reports</h2>
+  {
+    reports.length === 0 ? (
+      <p>No Medicare cost report in CMS’s file is tied to this health center yet. A report is tied only by this health center’s exact grant number, or by a check written down with its reason.</p>
+    ) : (
+      <>
+        <p>
+          Each year a health center enrolled in Medicare files a cost report with CMS: what it spent, what Medicare paid it, its revenue by payer and its visits.
+          CMS’s file holds {reports.length} {reports.length === 1 ? 'report' : 'reports'} for {name}{several ? `, from ${ccns.length} Medicare numbers (CCNs). A center can file one report for each site, or one for several` : ''}.
+        </p>
+        <div class="table-wrap stack hcr-plain">
+          <table role="table">
+            <caption><span>Medicare cost reports of {name}, as filed, newest first</span></caption>
+            <thead role="rowgroup">
+              <tr role="row">
+                <th role="columnheader" scope="col">Fiscal year</th>
+                {COLUMNS.map((c) => <th role="columnheader" scope="col" class="num">{c.title}</th>)}
+              </tr>
+            </thead>
+            <tbody role="rowgroup">
+              {reports.map((r) => (
+                <tr role="row">
+                  <th role="rowheader" scope="row">
+                    {fiscalYear(r.fyBegin, r.fyEnd)}
+                    {several && <span class="hcr-sub mono">CCN {r.ccn}</span>}
+                  </th>
+                  {COLUMNS.map((c) => (
+                    <td role="cell" class="num" data-label={c.title}>{c.kind === 'visits' ? count(r.values[c.code]!) || 'No entry' : dollars(r.values[c.code]!) || 'No entry'}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <dl class="hc-key small">
+          <div><dt>Total costs</dt><dd>Worksheet A, line 100, column 3</dd></div>
+          <div><dt>Medicare per-visit pay</dt><dd>Worksheet E, line 1, “FQHC PPS amount”</dd></div>
+          <div><dt>Medicare Advantage wrap</dt><dd>Worksheet E, line 4, supplemental payments, for information only</dd></div>
+          <div><dt>Visits</dt><dd>Worksheet S-3 Part I, line 2, Title XVIII and all patients</dd></div>
+        </dl>
+
+        {reports.map((r) => (
+          <details class="hcr-table hc-report">
+            <summary>
+              <h3>{fiscalYear(r.fyBegin, r.fyEnd)}{several ? `, CCN ${r.ccn}` : ''}</h3>
+              <span class="hcr-sub">Every kept figure</span>
+            </summary>
+            <dl class="facts">
+              <dt>Filed as</dt>
+              <dd>{r.name}, {r.street}, {r.city} {r.zip}</dd>
+              <dt>Medicare number (CCN)</dt>
+              <dd><span class="mono">{r.ccn}</span></dd>
+              <dt>Report status</dt>
+              <dd>{r.status === '' ? 'Not stated' : r.status.charAt(0).toUpperCase() + r.status.slice(1)}, CMS file year {r.fileYear}</dd>
+              <dt>How it is tied here</dt>
+              <dd>{tieWords(r)}</dd>
+            </dl>
+            {GROUPS.map((g) => (
+              <div class="table-wrap stack hcr-plain">
+                <table role="table">
+                  <caption><span>{g.title}</span></caption>
+                  <thead role="rowgroup">
+                    <tr role="row">
+                      <th role="columnheader" scope="col">Line, in the form’s words</th>
+                      <th role="columnheader" scope="col" class="num">As filed</th>
+                    </tr>
+                  </thead>
+                  <tbody role="rowgroup">
+                    {all.filter((m) => m.group === g.id).map((m) => (
+                      <tr role="row">
+                        <th role="rowheader" scope="row">{m.label}<span class="hcr-sub">{m.where}</span></th>
+                        <td role="cell" class="num" data-label="As filed">{shown(m.group, r.values[m.code]!) || 'No entry'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ))}
+          </details>
+        ))}
+
+        <ul class="hc-care small">
+          <li>A cost report covers the health center’s own fiscal year, which is often July to June. The HRSA report above covers a calendar year. They are not the same year.</li>
+          <li>Each figure is as filed. A center can change how it fills in a line from one year to the next, so a jump between years can come from the form, not the money.</li>
+          <li>No figure here is added to another, across lines or across reports.</li>
+        </ul>
+        <p class="small muted">
+          Source: CMS’s <a href={CMS_FILE_PAGE}>health center cost report file</a> (Form CMS-224-14, HCRIS), retrieved {source.day}. All Rhode Island and Massachusetts reports:{' '}
+          <a href={`${MEDICARE_DATA}cost-reports.csv`} download>cost-reports.csv</a>, with each line’s place in <a href={`${MEDICARE_DATA}measures.csv`} download>measures.csv</a>.
+        </p>
+      </>
+    )
+  }
+</section>

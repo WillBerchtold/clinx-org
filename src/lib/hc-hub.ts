@@ -3,6 +3,7 @@
  * from the copies of the three parts (the records, the funding calendar and the shortage areas) when the
  * site is built; none is typed by hand. A count is a count of rows in the agencies' files on the day shown.
  */
+import { MEDICARE_DATA, MEDICARE_DOWNLOADS, costReportSource, medicareFile } from './hc-medicare';
 import { AREAS_PATH, AREAS_DOWNLOADS, day as areasDay, getIndex, num, rawFile as areasFile, stateCodes, SERIES, SERIES_INFO } from './hc-areas';
 import { FUNDING_FEED, FUNDING_HOME, DOWNLOADS as FUNDING_DOWNLOADS, ahead, dayText, downloadPath, fundingFile, getFunding } from './hc-funding';
 import { DATA_PATH, DOWNLOADS as RECORDS_DOWNLOADS, RECORDS_PATH, headerRows, listRows, placesWords, rawFile as recordsFile, recordsSource, refreshDay } from './hc-records';
@@ -15,7 +16,7 @@ export interface Fact {
 }
 
 export interface PartCard {
-  id: 'records' | 'funding' | 'areas';
+  id: 'records' | 'funding' | 'areas' | 'medicare';
   label: string;
   title: string;
   say: string;
@@ -32,7 +33,7 @@ export interface HcFile {
   text: string;
 }
 export interface HcFileGroup {
-  id: 'records' | 'funding' | 'areas';
+  id: 'records' | 'funding' | 'areas' | 'medicare';
   title: string;
   page: string;
   day: string;
@@ -105,7 +106,7 @@ export function partDays(): { records: string; funding: string; areas: string } 
   };
 }
 
-/** The files the three parts offer, grouped by part, as the Data page and the front page list them. */
+/** The files the four parts offer, grouped by part, as the Data page and the front page list them. */
 export function fileGroups(): HcFileGroup[] {
   const funding = getFunding();
   const index = getIndex();
@@ -143,6 +144,14 @@ export function fileGroups(): HcFileGroup[] {
         { name: 'changes.csv', href: `${AREAS_DOWNLOADS}changes.csv`, what: 'Changes between ClinX’s copies, all states', text: areasFile('changes.csv') },
       ],
       note: `One file for each state or territory is at ${AREAS_DOWNLOADS}states/ followed by the state code and .json. There are ${num(stateCodes().length)}.`,
+    },
+    {
+      id: 'medicare',
+      title: 'Medicare',
+      page: '/health-centers/#medicare-heading',
+      day: `CMS’s cost report file retrieved on ${costReportSource().day}`,
+      files: MEDICARE_DOWNLOADS.map((d) => ({ name: d.name, href: `${MEDICARE_DATA}${d.name}`, what: d.what, text: medicareFile(d.name) })),
+      note: 'Cost reports are held for Rhode Island and Massachusetts so far. Each Rhode Island and Massachusetts health center’s page lists its own.',
     },
   ];
 }

@@ -9,6 +9,8 @@ import PageHead from '../PageHead.astro';
 import Pager from '../Pager.astro';
 import RecordsTable from './RecordsTable.astro';
 import RecordsYearSwitch from './RecordsYearSwitch.astro';
+import MedicareCostReports from './MedicareCostReports.astro';
+import { COST_REPORT_STATES } from '../../lib/hc-medicare';
 import {
   DOWNLOADS,
   MARKS,
@@ -37,7 +39,8 @@ import {
  * One health center's report to HRSA for one year (Uniform Data System): the cells HRSA publishes as one
  * cell at a glance, then every table in HRSA's order, the sites, the patients by ZIP code, a note on reading
  * the report, and the source. A value is printed as published and no value is added to another. No page
- * compares this health center with another or one year with another.
+ * compares this health center with another or one HRSA year with another. For a health center in a state whose
+ * Medicare cost reports ClinX holds, the page also lists those reports by fiscal year, as filed.
  */
 interface Props {
   centerKey: string;
@@ -85,12 +88,14 @@ const place = `${header.city}, ${header.state}`;
 const sitesWord = view.sites.length === 1 ? 'site' : 'sites';
 const address = [header.street, header.addressLine2 !== '' && header.addressLine2 !== '-' ? header.addressLine2 : '', `${header.city}, ${header.state} ${header.zip}`].filter((p) => p !== '').join(', ');
 
+const costReports = COST_REPORT_STATES.includes(header.state);
 const items = [
   ...(view.glance.length > 0 ? [{ id: 'glance', label: 'At a glance' }] : []),
   { id: 'report', label: 'The report, table by table' },
   ...view.tables.map((t) => ({ id: t.id, label: t.label !== '' ? `${t.name}: ${t.label}` : t.name })),
   { id: 'sites', label: 'Sites' },
   { id: 'zips', label: 'Patients by ZIP code' },
+  ...(costReports ? [{ id: 'medicare', label: 'Medicare cost reports' }] : []),
   { id: 'read-with-care', label: 'Read with care' },
   { id: 'source', label: 'Source' },
 ];
@@ -327,6 +332,8 @@ const items = [
     }
   </section>
 
+  {costReports && <MedicareCostReports centerKey={centerKey} name={header.name} />}
+
   <section class="hcr-section hcr-care" aria-labelledby="read-with-care">
     <h2 id="read-with-care">Read with care</h2>
     <ul>
@@ -336,7 +343,7 @@ const items = [
         ClinX has a rule of its own for small counts. In a column that counts patients, a whole number from 1 to 15 is not repeated here, and the cell reads Withheld by ClinX.
         {view.clinxWithheld === 0 ? ' No cell on this page needed the rule.' : ` ${view.clinxWithheld} ${view.clinxWithheld === 1 ? 'cell' : 'cells'} on this page ${view.clinxWithheld === 1 ? 'is' : 'are'} withheld this way.`}
       </li>
-      <li>Definitions change between years. A line with the same code can mean something different in another year, so ClinX shows the years one at a time and calculates no change.</li>
+      <li>Definitions change between years. A line with the same code can mean something different in another year, so ClinX shows HRSA's years one at a time and calculates no change.</li>
       <li>Text that a health center typed into a cell is not kept. Those cells read Typed text, not kept.</li>
       {view.exponents > 0 && <li>{view.exponents} {view.exponents === 1 ? 'number is' : 'numbers are'} published in the form 1e+05. They are printed as published and marked.</li>}
       <li>No health center is ranked or compared with another here, and no figure is added to another.</li>

@@ -63,7 +63,7 @@ describe('the front page numbers', () => {
   it('list every download with its address and its text, and the addresses are unique and lower case', () => {
     const hrefs = fileGroups().flatMap((g) => g.files.map((f) => f.href));
     expect(new Set(hrefs).size).toBe(hrefs.length);
-    expect(hrefs.length).toBe(3 + 6 + 5);
+    expect(hrefs.length).toBe(3 + 6 + 5 + 6);
     for (const h of hrefs) expect(h).toMatch(/^\/data\/health-centers\/[a-z]+\/[a-z-]+\.(csv|json)$/);
     for (const g of fileGroups()) for (const f of g.files) expect(f.text.length).toBeGreaterThan(10);
   });

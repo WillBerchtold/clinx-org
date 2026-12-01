@@ -1,7 +1,7 @@
 ---
 /**
  * The front page of the health centers section: what the section is, three even cards for its three parts,
- * how it is made, and its downloads. Every number comes from the copies of the three parts (src/lib/hc-hub.ts).
+ * Medicare's per-visit rate, how it is made, and its downloads. Every number comes from the copies of the three parts (src/lib/hc-hub.ts).
  */
 import '../../styles/scorecard.css';
 import '../../styles/tools.css';
@@ -9,6 +9,7 @@ import '../../styles/hc-hub.css';
 import Arrow from '../../components/Arrow.astro';
 import PageHead from '../../components/PageHead.astro';
 import Base from '../../layouts/Base.astro';
+import MedicareRate from '../../components/hc/MedicareRate.astro';
 import { fileGroups, partCards, partDays, sizeOf } from '../../lib/hc-hub';
 import { HC_HOME, HC_NAME } from '../../lib/site';
 
@@ -51,6 +52,8 @@ const groups = fileGroups();
     }
   </ul>
   <p class="small muted">Each count is a count of rows in the agencies' files on the day shown above.</p>
+
+  <MedicareRate />
 
   <section class="section" aria-labelledby="made-heading">
     <div class="section-head">

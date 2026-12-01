@@ -1,6 +1,6 @@
 // Copies the health center tables into this site and records where they came from.
 // Usage: node scripts/sync-health-centers.mjs [part ...] [--from path-to-clinx-health-centers]
-// Parts: records, funding, areas. With no part named, every part that has a module is copied.
+// Parts: records, funding, areas, medicare. With no part named, every part that has a module is copied.
 // Default source: the sibling folder ../clinx-health-centers
 //
 // In plain words: each part has its own small module in scripts/hc/ that knows which files it
@@ -10,7 +10,7 @@ import { existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-export const PARTS = ['records', 'funding', 'areas'];
+export const PARTS = ['records', 'funding', 'areas', 'medicare'];
 
 const here = dirname(fileURLToPath(import.meta.url));
 const siteRoot = resolve(here, '..');

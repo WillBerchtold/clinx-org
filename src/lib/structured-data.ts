@@ -182,7 +182,7 @@ export function datasetNode(data: Dataset, extraFiles: readonly ExtraFile[] = []
 
 /** One group of the health centers files, as the Data page lists it. */
 export interface HcDatasetGroup {
-  id: 'records' | 'funding' | 'areas';
+  id: 'records' | 'funding' | 'areas' | 'medicare';
   files: readonly { name: string; href: string; what: string; sha256?: string }[];
 }
 
@@ -219,11 +219,20 @@ const HC_DATASETS: Record<HcDatasetGroup['id'], { name: string; alternateName: s
       'The files hold the counts for every state and territory, every designated, withdrawn and updated event of the last 365 days, every designation HRSA marks Proposed For Withdrawal, the health center sites added to scope in the last 365 days, and the changes between ClinX’s copies.',
     keywords: ['health professional shortage area', 'HPSA', 'medically underserved area', 'MUA', 'medically underserved population', 'health center site', 'HRSA'],
   },
+  medicare: {
+    name: 'Medicare payment to health centers',
+    alternateName: 'ClinX health centers: Medicare',
+    description:
+      'Medicare’s national per-visit rate for federally qualified health centers each year from 2020, each with the sentence from CMS that states it, with area factors and the physician fee schedule’s conversion factors beside it. ' +
+      'And the Medicare cost reports of Rhode Island and Massachusetts health centers (Form CMS-224-14), one row each, with costs, Medicare’s payments, revenue by payer and visits as filed. ' +
+      'Each number keeps its worksheet, line and column.',
+    keywords: ['federally qualified health center', 'FQHC PPS', 'Medicare', 'cost report', 'CMS-224-14', 'HCRIS', 'CMS'],
+  },
 };
 
 /**
  * The health centers files, in the form dataset search engines read: one dataset for each part
- * (the records, the funding calendar, the shortage areas). The files are the ones the Data page
+ * (the records, the funding calendar, the shortage areas, Medicare). The files are the ones the Data page
  * lists, so a file added there is added here. The years are given for the records only, because
  * only the records say which years they hold. No size and no date is stated that the files do not state.
  */

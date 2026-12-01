@@ -1,63 +1,62 @@
 {
   "template": "writing/saved-as-a-workbook/index",
-  "hash": "sha256:d6c46229c1aed0113d29564342a545d2f98166b05a1bfedf8325573fb2aa1cc8",
-  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 106a1f7) did not change; the screenshots moved outside the repository unchanged. Re-keyed on 1 Dec 2026 when the hash was split from the shared unit (was sha256:2d5c4e9dd24fd567d12912633786f24663adbf5cc9b83728968ea9aece2dda7d); the review and screenshots are unchanged.",
+  "kind": "correction",
+  "hash": "sha256:c15e15a5a3a6fa178c728d548139eee811bf6065ad0222c9944ce883f2bc817d",
   "date": "2026-12-01",
   "verdict": "FAIL",
   "reviewer": {
     "role": "checker",
-    "agent": "checker-sweep-23",
-    "run": "a80d245bd390b77bf",
+    "agent": "checker-claims-pages-C",
+    "run": "af085a1c1c57a235e",
     "date": "2026-12-01"
   },
   "builder": {
-    "agent": "git:9acbffa"
+    "agent": "git:4dbefec"
   },
   "samples": [
     "/writing/saved-as-a-workbook/"
   ],
   "fixSize": "M",
-  "summary": "Text-only article with no lede and no picture of the workbook it describes, plainly below Whose Pharmacies, plus no Writing side panel and off-scale pill/28px shapes.",
+  "summary": "The article names no reader in its opening, has no side panel, and uses pill and 14/20/28 px corners; none of this is touched by the branch.",
   "rubric": {
     "U1": {
       "result": "FAIL",
-      "note": "First screen at 1366: the lede explains the Schedule Designer and asks where the work is kept between sittings; it names 'a clinic's template week' but not the reader (the practice manager or scheduler who builds the week). The why (no account, the file is the save) is clear; the who is only implied.",
+      "note": "1366 first screen: title, byline, then the intro about the Schedule Designer and the question 'where is the work kept between one sitting and the next?'. The question is the stake, but no reader is named (clinic schedulers or managers); RUBRIC U1 asks for a named reader. whose-pharmacies has one. This differs from the sweep reviewer's pass. Untouched by this branch (the diff only reworded the Save-dialog sentence and added Corrections).",
       "fix": [
-        "src/content/schedule-designer.md, first paragraph: name the reader, e.g. 'Practice managers and schedulers use the Schedule Designer to lay out a clinic's template week...'.",
-        "Add a one-line lede under the h1 (p.lede in the PageHead slot, as whose-pharmacies) with the point: your saved schedule is an Excel workbook you keep."
+        "src/pages/writing/saved-as-a-workbook/index.astro: add a deck naming the reader (clinic managers and schedulers who keep a template week) and the point (the workbook is the saved file; nothing is stored or sent)."
       ]
     },
     "U2": {
       "result": "N/A",
-      "note": "Article about a tool's save format, not a data page (0 tables, 0 figures)."
+      "note": "Article, not a data page."
     },
     "U3": {
       "result": "PASS",
-      "note": "No figures to source (0 dollar figures, 0 tables, no numbers but '15 or 20 minutes', which the linked tool shows). Every claim is about the ClinX tool, which is one click away ('Open the tool' -> /tools/schedule-designer/); UI names quoted ('Open a saved schedule', 'Remember this file on this computer', 'Forget this file', 'Use a saved schedule's set-up', sheet 'ClinX data') all exist in src/pages/tools/schedule-designer and src/scripts/schedule-designer. No downloads on the page."
+      "note": "No data figures; the only numbers are the tool's own behaviour (15 or 20 minute grid). The Save-dialog correction describes the page's own code and makes no sourced claim. Page unchanged since the first review (same hash)."
     },
     "U4": {
       "result": "N/A",
-      "note": "Not a data page; no data figures to draw findings from."
+      "note": "Article with no data figures."
     },
     "U5": {
       "result": "PASS",
-      "note": "Five h2s say what each part covers ('What the page writes', 'Opening it again', 'What to know before you rely on it', 'Why a file', 'Try it with the sample'); the four limits under 'What to know' each lead with a bold one-line point, then the reason."
+      "note": "Sections are headed by what they cover; the Corrections section names the fix in one sentence."
     },
     "S1": {
       "result": "PASS",
-      "note": "Computed gaps at 1366: section->section 32 px x5, h2->p 16 x5, p->p 16 x19, kicker->h1 16, h1->byline 16, last section->related 24, article->closing card 56. 375 identical except 5.8 px between two wrapped inline links in the Related line (inline wrap, not a block gap)."
+      "note": "gapHistogram 1366-light: 16 px x20, 32 px x6, single 20/24/56 px chrome gaps; same-kind gaps within 2 px."
     },
     "S2": {
       "result": "PASS",
-      "note": "One note (Related line) 24 px under the last section; no notes under cards or tables; noteGaps empty at both widths."
+      "note": "noteGaps is empty. The only note-like line is the Related links paragraph."
     },
     "S3": {
       "result": "PASS",
-      "note": "Same form as /writing/whose-pharmacies/ and /writing/inside-a-workbook/: kicker, h1, byline, 44rem column, closing .prod card at the same positions. No box inside a box."
+      "note": "RUBRIC S3: title, way back, side panel and content sit where they sit on the sibling Writing pages (same kicker, h1, byline, 760 px column, closing card as check-a-page, cleaner-copy, no-phi, whose-pharmacies). No box inside a box. The empty right column is the missing side panel, scored once under D3, not twice. Reverses my first-pass FAIL."
     },
     "T1": {
       "result": "PASS",
-      "note": "375: scrollWidth 375 = viewport, no scrollers or tooWide (light and dark); 1366: 1366, no tables."
+      "note": "pageScrollWidth 1366 and 375; scrollers [] and tooWide []."
     },
     "T2": {
       "result": "N/A",
@@ -65,71 +64,79 @@
     },
     "D1": {
       "result": "PASS",
-      "note": "No dollar figures (withCents 0, noCents 0, longTails 0); no downloads."
+      "note": "No dollar figures."
     },
     "D2": {
       "result": "PASS",
-      "note": "JS off vs on: 5570 = 5570 characters, figuresMissingWithoutJs empty; all sections and links are static HTML from src/content/schedule-designer.md."
+      "note": "jsOff: text length 5795 with and without JavaScript; figuresMissingWithoutJs []."
     },
     "D3": {
       "result": "FAIL",
-      "note": "Two clicks from home (Writing -> card) and the kicker links back to /writing/, but no right-side panel (asideNav false at both widths); siblings appear only as three 'Related' links at the foot.",
+      "note": "asideNav false: no right-side panel with the way back and sibling articles that RUBRIC D3 requires. The empty right column in the shots is this missing panel. Untouched by this branch.",
       "fix": [
-        "Add the Writing section's right-side panel to this template at 1366 (the empty column right of the 44rem article): 'Back to Writing' link to /writing/ and the list of the other Writing pieces (Whose pharmacies?, Cleaner Copy, Check a page, No PHI, What are we renting, the two workbook articles) with the current one marked; at 375 place it after the article, before the closing card. Reuse the side-panel component the /registry/ section uses (asideNav true there)."
+        "Add the section side panel to src/pages/writing/saved-as-a-workbook/index.astro or the shared Writing article layout."
       ]
     },
     "D4": {
       "result": "N/A",
-      "note": "The page does not ask for a state."
+      "note": "No state choice."
     },
     "Q1": {
       "result": "FAIL",
-      "note": "Beside /writing/whose-pharmacies/ at 1366: matching typography and hierarchy (same h1, kicker, byline, body), but no lede, no visual, no annotation, no readout; 3,858 px of text. The article's subject (a workbook with sheets for people plus a hidden 'ClinX data' sheet) is visual and is never shown. Plainly below the reference.",
+      "note": "Matches whose-pharmacies on type and heading hierarchy but lacks its deck, byline 'Corrected' link and boxed corrections; the correction is a plain last section. Placement caused by this branch; missing deck pre-existing.",
       "fix": [
-        "src/pages/writing/saved-as-a-workbook/index.astro: add p.lede under the h1.",
-        "Under 'What the page writes', add a static, themed SVG of the saved workbook's tab strip and sheets: Overview, one sheet per person (a small paper-week grid), Teams/Rooms/Kinds of time, and the hidden 'ClinX data' sheet set apart and labelled 'read back by the page'; annotate which part people read and which the page reads.",
-        "Render the four limits under 'What to know before you rely on it' as a 2x2 set of readout cards (8-10 px radius) instead of four bold-led paragraphs."
+        "Add a 'Corrected 1 December 2026' byline link to the Corrections section in src/pages/writing/saved-as-a-workbook/index.astro, or a top panel.",
+        "Add the deck (see U1)."
       ]
     },
     "Q2": {
       "result": "FAIL",
-      "note": "Radii in use at 1366 (computed): 999px on a.btn 'Open the tool', the active 'Writing' nav item, summary, a.to-top, a.skip-link; 28px on div.prod.article-end (the closing card); 20px on ul.nav-panel; 14px on links/summary; 50% on span.dot in the kicker. 14, 20, 28 px are off the 4/6/8/10 scale and the pill button, pill nav item and filled dot are the shapes the standard rules out.",
+      "note": "radii: 999px x10, 14px x10, 20px x2, 28px x1 (div.prod.article-end), 50% x1; only 4/6/8/10 px allowed. Shared chrome; untouched by this branch.",
       "fix": [
-        "src/styles/tokens.css: remap --r-md (14px) to 8px, --r-lg (20px) to 10px, --r-xl (28px) to 10px, and stop using --pill for buttons and nav items (use --r-sm 6px).",
-        "src/styles/layout.css .prod / .article-end: border-radius var(--r-xl) -> 10px.",
-        "src/styles/layout.css .btn and the active header nav link: border-radius var(--pill) -> 6px.",
-        "PageHead kicker span.dot: replace the filled 50% circle with a small square (2px radius) or drop it."
+        "src/styles/tokens.css and shared nav/button/CTA styles: bring --r-md, --r-lg, --r-xl and --pill to 4/6/8/10 px."
       ]
     },
     "Q3": {
       "result": "PASS",
-      "note": "lowContrast 0 in all four views; sample1-1366-dark shows body, bold lead-ins, related links and the bordered closing card readable; no light-theme surface left in dark; 375 dark the same."
+      "note": "lowContrastCount 0 in all four views; no console errors. I looked at the 1366 dark first screen in the first pass: readable, no light-theme boxes."
     },
     "Q4": {
-      "result": "FAIL",
-      "note": "Mostly plain, and the site descriptions are current (CSP connect-src 'none' in public/_headers backs 'not allowed to connect'; UI labels verified in the tool source). But 'That raises a fair question.' is a stock bridge sentence that only stages the next one, and the opening paragraph's 'Like the other ClinX tools it does its work inside your browser' then 'If the page sends nothing and ClinX has no accounts' says the same thing twice in two paragraphs.",
-      "fix": [
-        "src/content/schedule-designer.md paragraph 2: delete 'That raises a fair question.' and start with 'A week for a whole clinic takes a while to lay out...'.",
-        "Same paragraph: cut 'If the page sends nothing and ClinX has no accounts,' to 'With no account to save to,' since paragraph 1 already says the page sends nothing."
-      ]
+      "result": "PASS",
+      "note": "The reworded Save-dialog sentence is plain; Corrections is one sentence; the Related line and Try-it callout are current."
     }
   },
   "shots": {
     "1366-light": {
-      "path": "templates/writing/saved-as-a-workbook/index/d6c46229c1ae/1366-light.jpg",
-      "sha256": "sha256:19ca26b9abe90026e749119b98ca2f5fe433f79d7ff5a841af9803aa05db5ed7"
+      "path": "templates/writing/saved-as-a-workbook/index/c15e15a5a3a6/1366-light.jpg",
+      "sha256": "sha256:c4a14ec37b46b3364718ab71abe38f346bc62574701371f6232663f537fe5795"
     },
     "1366-dark": {
-      "path": "templates/writing/saved-as-a-workbook/index/d6c46229c1ae/1366-dark.jpg",
-      "sha256": "sha256:6c2a1a8ac08c1a338364ec7d98edd936a86a332f8c68aed57f0a260d94bf0061"
+      "path": "templates/writing/saved-as-a-workbook/index/c15e15a5a3a6/1366-dark.jpg",
+      "sha256": "sha256:e5d215e7161cf0229de810a8c2ec5b0c1b67f095488a48800560a0e7ef915559"
     },
     "375-light": {
-      "path": "templates/writing/saved-as-a-workbook/index/d6c46229c1ae/375-light.jpg",
-      "sha256": "sha256:1eda02d3a42efd76a737cb4c33dcf55845352550623ccac1b7ef2ae351cb3091"
+      "path": "templates/writing/saved-as-a-workbook/index/c15e15a5a3a6/375-light.jpg",
+      "sha256": "sha256:9edc015c4ed57fed8674e35c3ec860f6cd426ebbe61c94f3826be5f8b5a182ba"
     },
     "375-dark": {
-      "path": "templates/writing/saved-as-a-workbook/index/d6c46229c1ae/375-dark.jpg",
-      "sha256": "sha256:1cce4195423f7ed594dcf9df9d0cb04f264f8d38e74878582ebf7b4050c2dad4"
+      "path": "templates/writing/saved-as-a-workbook/index/c15e15a5a3a6/375-dark.jpg",
+      "sha256": "sha256:e41e398888010fb5794c6f61091eecfcacc3a2761b64b2dd4ad531a0aa09cc32"
     }
+  },
+  "correction": {
+    "previous": {
+      "source": "reviews/_sweep-at-start.json",
+      "hash": "sha256:d6c46229c1aed0113d29564342a545d2f98166b05a1bfedf8325573fb2aa1cc8"
+    },
+    "owes": [
+      "D3",
+      "Q1",
+      "Q2",
+      "U1"
+    ]
+  },
+  "corrections": {
+    "date": "2026-12-01",
+    "note": "The Save dialog sentence now depends on the browser offering the dialog, not on its brand."
   }
 }

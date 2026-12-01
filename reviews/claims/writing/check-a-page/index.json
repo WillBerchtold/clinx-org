@@ -1,0 +1,49 @@
+{
+  "template": "writing/check-a-page/index",
+  "hash": "sha256:b760d527ad788c11e031f1a1935fb062c552286a0215560a720c03a8c32e596b",
+  "date": "2026-12-01",
+  "builder": {
+    "agent": "git:ae406dd"
+  },
+  "attack": {
+    "id": "attack-2026-12-01-clinx-pieces",
+    "family": "xai",
+    "sha256": "sha256:fac001ef5ea2c0d3fa6c84e82350ec3a16446fd33f88bb1704f2a2967b45e0f3"
+  },
+  "verify": {
+    "checker": {
+      "role": "checker",
+      "agent": "checker-claims-01",
+      "run": "a1c04b4e3b5218719",
+      "date": "2026-12-01"
+    },
+    "verdict": "PASS",
+    "points": [
+      {
+        "id": "Check-a-page 1",
+        "claim": "connect-src 'none' means the page may open no connection at all",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "CONFIRMED in team/results/2026-12-01-clinx-pieces-attack-VERIFY.md: the policy blocks background connections, not the whole tab being sent elsewhere. Fixed at sends-nothing.md:41 with the fix list's sentence; checker-claims-01: FIXED."
+      },
+      {
+        "id": "Check-a-page 2",
+        "claim": "An empty list means nothing was sent; the tool count comes from the browser's record",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "PARTLY: the count sees only resources the page loads (main.ts:202-207). Fixed at sends-nothing.md:31,47; checker-claims-01: FIXED."
+      },
+      {
+        "id": "Check-a-page 3",
+        "claim": "The Cleaner Copy offline test is unrecorded",
+        "finding": "dismissed",
+        "note": "REJECTED: the project's dated status notes record the run with the preview server stopped."
+      }
+    ]
+  },
+  "fixes_commit": "ae406dd",
+  "corrections": {
+    "date": "2026-12-01",
+    "note": "Check 2 now says an empty list means no request while the panel was open. Check 3 now says connect-src 'none' blocks background connections but not the whole tab being sent elsewhere. The tool count is described the same way."
+  }
+}

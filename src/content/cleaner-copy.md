@@ -66,10 +66,14 @@ The rows of the copy stay in the order they had. If the report was sorted by a n
 
 Columns that look harmless can point to a person together. A rare visit type, on one date, at a small site, may describe one patient with no name in sight.
 
-The check searches for text. Numbers and dates are replaced cell by cell, but the check does not search for them, because a randomized number can equal a real one by chance.
+The check searches for text. Numbers and dates are replaced cell by cell, but the check does not search for numbers, Excel dates or dates written like 2024-03-14, because a randomized one can equal a real one by chance. Other dates typed as text, such as 3/14/2024, are searched.
 
 The copy is for building scripts and layouts. Its totals and trends are randomized along with everything else, so take your numbers from the real report.
 
 It does not protect a computer that is already compromised. Malware, or a browser extension with permission to read pages, can see the file however the page is built.
 
 This article describes how a tool works. Whether a copy may be given to an AI assistant, or to any outside service, is a decision for whoever is responsible for that at your organization. The tool reports what it replaced, what it listed and what it could not check, so that person has something to decide with.
+
+## Corrections, 1 Dec 2026
+
+The article said the check does not search for dates. It skips numbers, Excel dates and dates written like 2024-03-14; other dates typed as text are searched. The article now says so.

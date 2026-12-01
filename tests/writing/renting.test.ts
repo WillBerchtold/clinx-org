@@ -25,12 +25,13 @@ describe('The essay "What are we renting?"', () => {
       'What is still worth paying for',
       'Three things to try this year',
       'One working example',
+      'Corrections, 1 Dec 2026',
     ]);
   });
 
   it('says what is still worth paying for, and the limits of a tool made on request', () => {
     const part = essay.slice(essay.indexOf('## What is still worth paying for'), essay.indexOf('## Three things to try this year'));
-    for (const said of ['Data that many users share and edit at the same time', 'Upkeep.', 'Accountability.', 'Test files with known answers need to be run with each change', 'Owners and maintainers need to be named, by role', 'already compromised', 'the size of a file that has been tested']) {
+    for (const said of ['Browsers cannot be the shared record that many people edit', 'Upkeep.', 'Accountability.', 'Test files with known answers need to be run with each change', 'Owners and maintainers need to be named, by role', 'already compromised', 'the size of a file that has been tested']) {
       expect(part, said).toContain(said);
     }
   });

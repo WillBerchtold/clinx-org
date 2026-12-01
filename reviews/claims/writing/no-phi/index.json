@@ -1,0 +1,50 @@
+{
+  "template": "writing/no-phi/index",
+  "hash": "sha256:2311d27e9fb6a64e6bb9d91fb53b3aa9da16bf7da5c9803959a5e0b121b7e5e0",
+  "date": "2026-12-01",
+  "builder": {
+    "agent": "git:ae406dd"
+  },
+  "attack": {
+    "id": "attack-2026-12-01-clinx-pieces",
+    "family": "xai",
+    "sha256": "sha256:fac001ef5ea2c0d3fa6c84e82350ec3a16446fd33f88bb1704f2a2967b45e0f3"
+  },
+  "verify": {
+    "checker": {
+      "role": "checker",
+      "agent": "checker-claims-01",
+      "run": "a1c04b4e3b5218719",
+      "date": "2026-12-01"
+    },
+    "verdict": "PASS",
+    "points": [
+      {
+        "id": "No-phi 1",
+        "claim": "connect-src 'none' refuses every connection the page's code tries to open",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "CONFIRMED: the redirect limit now sits in the same paragraph, and the heading says 'opening connections' (no-phi.md:23,27); checker-claims-01: FIXED."
+      },
+      {
+        "id": "No-phi 2",
+        "claim": "The other eight columns are discarded before that code runs",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "PARTLY: makeColumnPicker holds the whole row first (totals.ts:153). Now 'read with the row and dropped' (no-phi.md:19); checker-claims-01: FIXED."
+      },
+      {
+        "id": "No-phi 3",
+        "claim": "Everything that runs is in four short files",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "CONFIRMED: Base.astro:242-247 runs four layout scripts too. Now counted (no-phi.md:29); checker-claims-01: FIXED. Seeded-sample point judged weak in VERIFY; not changed."
+      }
+    ]
+  },
+  "fixes_commit": "ae406dd",
+  "corrections": {
+    "date": "2026-12-01",
+    "note": "The policy sentence now says background connections and puts the redirect limit beside it; the heading says opening connections; unused columns are read and dropped; the four layout scripts are counted."
+  }
+}

@@ -101,7 +101,7 @@ const chart = lineChart({
   desc: `On ${monthLong(IN.months.at(-1)!)}, ${pct(share.at(-1)!)} in another state: ${pct(insOut.at(-1)!)} of all arrangements at insurer-owned pharmacies and ${pct(othOut.at(-1)!)} at all others.`,
 });
 
-const description = `What the federal 340B registry shows about who owns the contract pharmacies: ${pct(F.insurer_share, 1)} of arrangements are at pharmacies owned by companies that also own a health insurer or pharmacy benefit manager. In January 2016 the pharmacies these groups own today held ${pct(F.insurer_share_2016)}.`;
+const description = `What the federal 340B registry shows about who owns the contract pharmacies: ${pct(F.insurer_share, 1)} of arrangements are at pharmacies whose names tie them to the mail, specialty and infusion businesses of companies that also own a health insurer or pharmacy benefit manager; Optum's Genoa clinic pharmacies are counted apart. In January 2016 the pharmacies these groups own today held ${pct(F.insurer_share_2016)}.`;
 ---
 
 <Base
@@ -136,6 +136,7 @@ const description = `What the federal 340B registry shows about who owns the con
         <ul>
           <li><strong>Optum's Genoa pharmacies were counted as specialty and mail pharmacies.</strong> The headline share is {pct(BAND.headline.share, 1)}, not {pct(BAND.first_published.share, 1)}; the three largest owners hold {fmt(BAND.headline.big3)}, not {fmt(BAND.first_published.big3)}. From {monthYear(F.pharmacy_peak[0] as string)} to {monthYear(F.now)}, Genoa's pharmacies in the registry rose by {fmt(P.Genoa[1]! - P.Genoa[0]!)} while the other insurer-owned pharmacies fell by {fmt(P['insurer-owned'][0]! - P['insurer-owned'][1]!)}.</li>
           <li><strong>The close claimed more than the registry shows.</strong> It now makes only the distance claim.</li>
+          <li><strong>The page's short description, which search engines and AI assistants read, said the share covered every pharmacy these companies own.</strong> It covers the pharmacies whose names tie them to these companies' mail, specialty and infusion businesses; with Genoa's clinic pharmacies the share would be {pct(BAND.first_published.share, 1)}. The description now says so.</li>
         </ul>
         <p>Elevance is now BioPlus only, and statements the registry cannot support on distance, hospitals and ending rates are cut. The first version, of {dayLong(WHOSE_ARTICLE_PUBLISHED)}, is in <a href={FIRST_VERSION}>the site's public history</a>; the rule that matches each pharmacy to its parent company is in <a href={REGISTRY_REPO}>the registry history repository</a>.</p>
         </section>

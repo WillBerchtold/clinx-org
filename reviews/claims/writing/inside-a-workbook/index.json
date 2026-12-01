@@ -1,0 +1,48 @@
+{
+  "template": "writing/inside-a-workbook/index",
+  "hash": "sha256:65bb86cc850ea40fb96543d77a9fe56088b358ca6364be06e1af95dceb8446aa",
+  "date": "2026-12-01",
+  "builder": {
+    "agent": "git:ae406dd"
+  },
+  "attack": {
+    "id": "attack-2026-12-01-clinx-pieces",
+    "family": "xai",
+    "sha256": "sha256:fac001ef5ea2c0d3fa6c84e82350ec3a16446fd33f88bb1704f2a2967b45e0f3"
+  },
+  "verify": {
+    "checker": {
+      "role": "checker",
+      "agent": "checker-claims-01",
+      "run": "a1c04b4e3b5218719",
+      "date": "2026-12-01"
+    },
+    "verdict": "PASS",
+    "points": [
+      {
+        "id": "Workbook 1",
+        "claim": "Inspect Document removes comments, properties and hidden sheets; reports pivot tables, filters and links",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "PARTLY: incomplete list. Checked against Microsoft's Document Inspector page (read 1 Dec 2026 through a page reader): Remove All also removes hidden rows and columns, headers and footers, custom XML and invisible content; macros, links, pivot tables and filters are reported, not removed. inside-a-workbook.md:51; checker-claims-01: FIXED (Microsoft page read by builder only)."
+      },
+      {
+        "id": "Workbook 2",
+        "claim": "A filter remembers which values were ticked",
+        "finding": "dismissed",
+        "note": "REJECTED (low to moderate confidence): a plain .xlsx filter stores the ticked values; a cache of every distinct value belongs to pivot tables and slicers."
+      },
+      {
+        "id": "Workbook 3",
+        "claim": "Eight values left behind inside colour rules",
+        "finding": "dismissed",
+        "note": "REJECTED: the project's dated status notes record the eight values and the colour-rule cause, closed 15 Nov."
+      }
+    ]
+  },
+  "fixes_commit": "ae406dd",
+  "corrections": {
+    "date": "2026-12-01",
+    "note": "The list of what Inspect Document removes now names hidden rows and columns and headers and footers, and macros among what it reports and leaves."
+  }
+}

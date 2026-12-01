@@ -1,82 +1,81 @@
 {
   "template": "writing/no-phi/index",
-  "hash": "sha256:6143462341d5178097c96367f4c928c6b4d4781bcf165d97c054be1bf9485ca3",
-  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 106a1f7) did not change; the screenshots moved outside the repository unchanged. Re-keyed on 1 Dec 2026 when the hash was split from the shared unit (was sha256:a2172f17547cefb9b615bb4578570ab4580506e9d015aba7b604e32ea4d0dd59); the review and screenshots are unchanged.",
+  "kind": "correction",
+  "hash": "sha256:2311d27e9fb6a64e6bb9d91fb53b3aa9da16bf7da5c9803959a5e0b121b7e5e0",
   "date": "2026-12-01",
   "verdict": "FAIL",
   "reviewer": {
     "role": "checker",
-    "agent": "checker-sweep-24",
-    "run": "aa273d655ff4c2110",
+    "agent": "checker-claims-pages-B",
+    "run": "a8da78273b4159cc5",
     "date": "2026-12-01"
   },
   "builder": {
-    "agent": "git:8e0b1a7"
+    "agent": "git:1f0e71e"
   },
   "samples": [
     "/writing/no-phi/"
   ],
   "fixSize": "M",
-  "summary": "A text-only article with no visual and its 'the source code is public' claims linking nowhere, plus pill/28px shapes and no Writing side panel.",
+  "summary": "The article says the code is public ('all of them are public') but links to none of it, and it has no side panel and non-sober shared radii; none of the failures comes from the branch's text change.",
   "rubric": {
     "U1": {
       "result": "PASS",
-      "note": "1366 first screen (sample1-1366-light-first-screen.png): the lede names the reader and the stake — a clinic with a pharmacy claims CSV export that needs monthly totals by payer, and the risk of handing a file with patient ID and date of birth to a vendor."
+      "note": "First screen: 'Your clinic has a complex pharmacy claims CSV export and needs simple questions answered', then the patient ID and date-of-birth risk. The reader is a clinic, and the problem is plain."
     },
     "U2": {
       "result": "N/A",
-      "note": "Article page, not a data page: no figures or tables (measure: tables [], dollars 0). The data work is on the demo, scored separately."
+      "note": "Article, not a data page (tables [], dollars 0)."
     },
     "U3": {
       "result": "FAIL",
-      "note": "The article makes checkable claims with no source one step away: 'The source code is public for anyone who wants to read it' (How to check it yourself) and 'all four are public' (The browser stops the page...) link nowhere; the page has 2 links in main, both internal (/writing/, demo). The Content-Security-Policy claim links to no spec or to the demo's actual header.",
+      "note": "The page says 'The source code is public for anyone who wants to read it' and 'all of them are public' (the branch-edited sentence about the four files plus the site's four layout scripts), but links.total is 2 and no link on the page leads to the code or to a named file list. The reader cannot reach what the article tells them to check. The missing link is untouched by the change; the changed sentence keeps the unsupported 'all public' claim.",
       "fix": [
-        "src/content/no-phi.md, 'How to check it yourself': link 'The source code is public' to the repository folder src/scripts/no-phi/ (and name the four files with links)",
-        "src/content/no-phi.md, 'The browser stops the page...': link 'Content-Security-Policy' to the MDN/W3C CSP connect-src reference and say where the demo's policy is set (link the headers file in the repo)"
+        "src/content/no-phi.md, 'The demo also runs no outside code' paragraph and 'How to check it yourself': link the public repository (or list the four totals files and four layout scripts by name with links).",
+        "Same file: say once which repository path holds them."
       ]
     },
     "U4": {
       "result": "N/A",
-      "note": "Not a data page (an article with no figures); nothing to recompute. No ClinX-calculated totals on it."
+      "note": "Article, not a data page. The only figures are the five-column and thirteen-column counts in the text, which agree with each other (13 minus 5 = 8 'other eight')."
     },
     "U5": {
       "result": "PASS",
-      "note": "Five h2s each state the point ('Only five columns are used', 'The browser stops the page from sending anything', 'Where this stops helping'); no tables; paragraphs argue rather than restate."
+      "note": "Headings say what each part covers (Only five columns are used, The browser stops the page from opening connections, Where this stops helping)."
     },
     "S1": {
       "result": "PASS",
-      "note": "Gap histogram at 1366 and 375: section-to-section 32 px x5 (all equal), paragraph 16 px x20, article to Try-it band 56 px x1; the 6 px gap is the inline strong/p inside the Try-it band, not a block gap."
+      "note": "gapHistogram: 16 px x21, 32 px x6, 56 px x1, 20 px x1 (end card); all of one kind are equal."
     },
     "S2": {
       "result": "PASS",
-      "note": "No notes, captions or source lines on the page (noteGaps []); the only boxed element is the Try-it band, 56 px below the last paragraph with nothing beneath it."
+      "note": "noteGaps is empty; there is no note under a card or table."
     },
     "S3": {
       "result": "PASS",
-      "note": "Same form as the sibling /writing/whose-pharmacies/: kicker trail WRITING / ARTICLE, display title, byline, 66ch reading column, dark end band with one button; no box in a box."
+      "note": "Same article form as siblings: trail, title, byline, one column, end card. Doubt: the right 40 percent is empty at 1366 (see D3)."
     },
     "T1": {
       "result": "PASS",
-      "note": "375 px: scrollWidth 375 = viewport, no scrollers, no tooWide elements; no tables at 1366."
+      "note": "scrollWidth 1366 at 1366 and 375 at 375; scrollers [] and tooWide []."
     },
     "T2": {
       "result": "N/A",
-      "note": "No table on the page (measure tables: [])."
+      "note": "No tables on the page."
     },
     "D1": {
       "result": "PASS",
-      "note": "No dollar figures on the page (withCents 0, noCents 0, longTails 0 at both widths)."
+      "note": "No dollar figures on the page (dollars all zero)."
     },
     "D2": {
       "result": "PASS",
-      "note": "Scripts off vs on: text length 4794 = 4794, figuresMissingWithoutJs []. The article is static HTML from src/content/no-phi.md."
+      "note": "jsOff: 5541 characters with JS and 5541 without; figuresMissingWithoutJs is empty."
     },
     "D3": {
       "result": "FAIL",
-      "note": "Reachable in two clicks (home -> Writing -> article; /writing/ links /writing/no-phi/). But the page has no right-side panel (asideNav false): the only way back is the small kicker trail, and none of the 7 sibling Writing pieces nor the demo is offered beside the text; at 1366 the right ~40% of the page is empty for 3,500 px.",
+      "note": "asideNav false: no right-side panel with way back and sibling choices. The demo link sits only in the end card. Untouched by the change.",
       "fix": [
-        "src/pages/writing/no-phi/index.astro: add the Writing section side panel (right rail at >=1100 px) with 'Back to Writing', the demo link, and the sibling articles list, as the section pages with panels do",
-        "Put the demo link in that panel too, so it is not only reachable from the end band"
+        "src/pages/writing/no-phi/index.astro: add the section's right-side panel (way back to Writing plus sibling articles and the demo)."
       ]
     },
     "D4": {
@@ -85,54 +84,61 @@
     },
     "Q1": {
       "result": "FAIL",
-      "note": "Beside /writing/whose-pharmacies/ at 1366: typography, title scale, byline and end band match. Below it: Whose Pharmacies carries its point with a designed table, an annotated area chart with direct labels, and a 'How it is counted' source line; this article is 3,589 px of unbroken paragraphs with no visual at all, though its argument (13 columns in, 5 used, 0 requests out; the browser blocking a connection) is easy to draw.",
+      "note": "At 1366 it matches whose-pharmacies on typography and heading hierarchy but has no visual (for example a diagram of the five columns kept versus eight dropped). The new 'Corrections, 1 Dec 2026' is a plain paragraph at the foot with no byline link or panel, below the reference.",
       "fix": [
-        "src/pages/writing/no-phi/index.astro + src/content/no-phi.md: add one figure after 'Only five columns are used': the 13 column names of the sample file with the 5 kept highlighted and the 8 discarded struck through",
-        "Add one diagram after 'The browser stops the page...': file -> page in the browser -> totals, with the outbound arrow to a server crossed out and labelled connect-src 'none'",
-        "Add a dated 'How it is built' source line at the end linking the code, as Whose Pharmacies does"
+        "src/pages/writing/no-phi/index.astro: add a small readout of the 13 columns showing the five used and eight dropped.",
+        "Same file: link a 'Corrected 1 December 2026' byline item to the corrections section."
       ]
     },
     "Q2": {
       "result": "FAIL",
-      "note": "Radii in use at 1366: 999px x10 (pill .btn 'Open the demo', pill nav item 'Writing', skip-link), 28px (div.prod.article-end), 20px (ul.nav-panel), 14px x10 (a), 50% (span.dot kicker bullet, a filled circle that is not a switch/radio). Allowed set is 4/6/8/10.",
+      "note": "measure radii: 999px (skip-link and nav pill x10), 20px (nav-panel x2), 14px (a x10), 28px (.prod.article-end), 50% (dot); 6px for code is allowed. Untouched by the change: the radii are shared.",
       "fix": [
-        "src/styles/tokens.css: --r-md 14px, --r-lg 20px, --r-xl 28px are outside 4/6/8/10; remap to 6/8/10 (e.g. --r-md 6px, --r-lg 8px, --r-xl 10px)",
-        "src/styles/layout.css .btn and the active nav item: border-radius 999px -> 6px",
-        "article.css/layout.css .prod.article-end: 28px -> 10px",
-        "PageHead kicker span.dot: replace the filled circle with a square 2px-radius mark or drop it"
+        "Shared unit (nav and skip-link styles): replace 999px, 14px and 20px radii with 6 to 10 px.",
+        "src/styles/article.css .article-end: 28px to 10px."
       ]
     },
     "Q3": {
       "result": "PASS",
-      "note": "Light and dark at 1366 and 375 inspected: lowContrast 0 in all four views; dark first screen has light text on #0b0c1a, the Try-it band stays a distinct darker panel, code chip readable; no leftover light-theme boxes."
+      "note": "lowContrastCount 0; the 1366-dark shot shows readable text, a legible code chip and an end card in the dark palette."
     },
     "Q4": {
-      "result": "FAIL",
-      "note": "Sentences that only describe the page or say things twice: 'This article explains how. A working demo is published alongside it.'; 'The source code is public for anyone who wants to read it.' repeats 'all four are public'; the Try-it band repeats the opening ('50,000 rows', 'network panel open') already said in How to check it yourself; 'ratios by payer, etc.' and 'Many tools exist that can solve this problem in real time' are loose; 'Most vendors say they do not keep your data. Your clinic usually has no way to confirm it.' is the neat set-up/turn pair the editor flags.",
-      "fix": [
-        "src/content/no-phi.md intro: cut 'This article explains how. A working demo is published alongside it.'; drop 'etc.' and 'in real time'",
-        "src/content/no-phi.md: say 'the code is public' once, with the link (see U3)",
-        "src/content/no-phi.md 'The browser stops...': merge the vendor pair into one plain sentence",
-        "src/pages/writing/no-phi/index.astro end band: cut the second sentence ('Keep the network panel open...'), already said in the article"
-      ]
+      "result": "PASS",
+      "note": "Wording is plain. The Corrections paragraph is long (five sentences, about 90 words) and restates the body changes, which is its purpose; not scored as a repeat. Doubt: the cross-reference 'see Where this stops helping below' adds a navigation sentence."
     }
   },
   "shots": {
     "1366-light": {
-      "path": "templates/writing/no-phi/index/6143462341d5/1366-light.jpg",
-      "sha256": "sha256:19ab110de43f7145e009717fff1970cacde1794ba6941618a1532d71ae501885"
+      "path": "templates/writing/no-phi/index/2311d27e9fb6/1366-light.jpg",
+      "sha256": "sha256:623bc63cf7f8acb5e621da044378a72d06f4a1913a4c00e09f2f738904e5b854"
     },
     "1366-dark": {
-      "path": "templates/writing/no-phi/index/6143462341d5/1366-dark.jpg",
-      "sha256": "sha256:d2a3435bd24dd906e43e2894b4e379abf72ecba69097164f5d33a4b9c64ba1d1"
+      "path": "templates/writing/no-phi/index/2311d27e9fb6/1366-dark.jpg",
+      "sha256": "sha256:7bb739077d49246f9b75c03438e5ae7daeb0b01eca2b8a8063ffd070f4dedd78"
     },
     "375-light": {
-      "path": "templates/writing/no-phi/index/6143462341d5/375-light.jpg",
-      "sha256": "sha256:d3bf2e9b70ee00f6e7a3be089df75171b53b8b7f4095e4b74fd1d04f3cd8f613"
+      "path": "templates/writing/no-phi/index/2311d27e9fb6/375-light.jpg",
+      "sha256": "sha256:eaebff79003446daf6c957ee1872f0d47a5c5e1b19ba53037a43174a7863cc15"
     },
     "375-dark": {
-      "path": "templates/writing/no-phi/index/6143462341d5/375-dark.jpg",
-      "sha256": "sha256:2c92b46ef1b07b287a40f9722f2bd8f995b5013a65e3bacf6924499e9d329fb4"
+      "path": "templates/writing/no-phi/index/2311d27e9fb6/375-dark.jpg",
+      "sha256": "sha256:8ff38314ae5627b397815ff4bf70bc10184e63070870ff665fa593e47404fdce"
     }
+  },
+  "correction": {
+    "previous": {
+      "source": "reviews/_sweep-at-start.json",
+      "hash": "sha256:6143462341d5178097c96367f4c928c6b4d4781bcf165d97c054be1bf9485ca3"
+    },
+    "owes": [
+      "D3",
+      "Q1",
+      "Q2",
+      "U3"
+    ]
+  },
+  "corrections": {
+    "date": "2026-12-01",
+    "note": "The policy sentence now says background connections and puts the redirect limit beside it; the heading says opening connections; unused columns are read and dropped; the four layout scripts are counted."
   }
 }

@@ -41,6 +41,14 @@ import {
   type Marker,
 } from '../../lib/registry';
 
+// Where today's registry starts listing endings (termination dates in the 23 November 2026 export):
+// ended arrangements from October 2016, ended entities from January 2017 (FULL_RECORD_FROM, the later
+// of the two, is where the charts stop shading). This is where the record of endings begins, not a
+// claim that nothing after it is missing.
+const ENDED_ARRANGEMENTS_FROM = '2016-10';
+const ENDED_ENTITIES_FROM = '2017-01';
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const monthName = (m: string): string => `${MONTH_NAMES[Number(m.slice(5, 7)) - 1]} ${m.slice(0, 4)}`;
 const last = lastMonth();
 const N = H.national;
 const first = '2010-01';
@@ -67,10 +75,10 @@ const kept20 = nowOf(2020) / peakOf(2020);
 const sumUpTo = (yr: number, m: string): number =>
   COHORTS.years.filter((y) => y <= yr).reduce((a, y) => a + (COHORTS.layers[String(y)]![H.months.indexOf(m)] ?? 0), 0);
 const storySteps = [
-  { upto: 0, year: '2010', text: `${fmt(at(N.arrangements, first))} arrangements are in force. Until March, most covered entities could use only one outside pharmacy.` },
-  { upto: 6, year: '2010 to 2016', text: `From March 2010, an entity may use as many outside pharmacies as it likes. Each year's new arrangements stack on the chart as a new band. By January 2017, the bands for 2010 to 2016 hold ${fmt(sumUpTo(2016, '2017-01'))} arrangements.` },
+  { upto: 0, year: '2010', text: `${fmt(at(N.arrangements, first))} arrangements are in force. Until April, most covered entities could use only one outside pharmacy.` },
+  { upto: 6, year: '2010 to 2016', text: `From 5 April 2010 (published 5 March), an entity may use any number of contract pharmacies under a written contract. Each year's new arrangements stack on the chart as a new band. By January 2017, the bands for 2010 to 2016 hold ${fmt(sumUpTo(2016, '2017-01'))} arrangements.` },
   { upto: 10, year: '2017 to 2020', text: `The bands thicken. At its height the 2020 band alone holds ${fmt(peakOf(2020))} arrangements, more than the bands for 2010 to 2016 held together in January 2017.` },
-  { upto: 13, year: '2021 to 2023', text: `From July 2020, drug makers limit the 340B price at contract pharmacies, and states begin to pass laws against the limits. New arrangements keep coming: the 2023 band reaches ${fmt(peakOf(2023))}.` },
+  { upto: 13, year: '2021 to 2023', text: `In July 2020 one drug maker limited one product at contract pharmacies; it widened the cutoff that autumn and others followed. States begin to pass laws against the limits. New arrangements keep coming: the 2023 band reaches ${fmt(peakOf(2023))}.` },
   { upto: 16, year: 'Today', text: `${fmt(arr)} in force. ${pct(recent / arr)} began in 2024 or later, and every older band is thinning as its arrangements end.` },
 ];
 const hero = lineChart({
@@ -310,7 +318,7 @@ const parts = [
       <p class="rx-step">1</p>
       <h2 id="count-h">The count</h2>
       <p class="rx-text">
-        In January 2010 the registry records {fmt(at(N.arrangements, first))} contract pharmacy arrangements in force. That March, the federal government let every covered entity use as many outside pharmacies as it liked. By January 2016 there were {fmt(at(N.arrangements, y16))}, and on {monthLong(last)} there are {fmt(arr)}.
+        In January 2010 the registry records {fmt(at(N.arrangements, first))} contract pharmacy arrangements in force. From 5 April that year (published 5 March), the federal government let a covered entity use any number of contract pharmacies under a written contract. By January 2016 there were {fmt(at(N.arrangements, y16))}, and on {monthLong(last)} there are {fmt(arr)}.
       </p>
       <div class="rx-story" data-story>
         <div class="rx-story-pin">
@@ -335,7 +343,7 @@ const parts = [
         </ul>
         <p class="rx-small rx-cohort-note">Of the {fmt(arr)} arrangements in force today, {fmt(recent)} ({pct(recent / arr)}) began in 2024 or later. The bands thin as arrangements end: of those that began in 2020, {pct(kept20)} of the high point are still in force.</p>
         <figcaption>
-          Arrangements in force on the first day of each month, as the registry records them on {monthLong(last)}. Shaded: before 2017 the registry no longer lists every arrangement that ended, so those months count fewer than were in force. The saw teeth are real: new arrangements begin on the first day of a quarter, and endings fall in every month.
+          Arrangements in force on the first day of each month, as the registry records them on {monthLong(last)}. Shaded: today's registry lists ended arrangements only from {monthName(ENDED_ARRANGEMENTS_FROM)} and ended entities only from {monthName(ENDED_ENTITIES_FROM)}, so months before {monthName(FULL_RECORD_FROM)} count fewer than were in force. The saw teeth are real: new arrangements begin on the first day of a quarter, and endings fall in every month.
         </figcaption>
       </figure>
       {
@@ -550,7 +558,7 @@ const parts = [
       <p class="rx-step">6</p>
       <h2 id="laws-h">The states step in</h2>
       <p class="rx-text">
-        From July 2020 several drug makers limited the 340B price at contract pharmacies. Starting with Arkansas in 2021, states passed laws that bar those limits. The ClinX table of state laws holds {H.laws.length} such laws in {new Set(H.laws.map((l) => l.state)).size} states.
+        In July 2020 one drug maker limited the 340B price of one product at contract pharmacies; it widened the cutoff that autumn and others followed. Starting with Arkansas in 2021, states passed laws that bar those limits. The ClinX table of state laws holds {H.laws.length} such laws in {new Set(H.laws.map((l) => l.state)).size} states.
       </p>
       <div class="rx-lawmap">
         <Fragment set:html={lawMap()} />
@@ -598,11 +606,19 @@ const parts = [
     </div>
   </section>
 
+  <section class="rx-section" id="corrections" aria-labelledby="corrections-h">
+    <div class="wrap">
+      <h2 id="corrections-h">Corrections, 1 Dec 2026</h2>
+      <p class="rx-text">This page dated the change that let a covered entity use many contract pharmacies to March 2010. The notice was published on 5 March 2010 and took effect on 5 April 2010, and it requires a written contract with each pharmacy; the page now says so. It said several drug makers limited the 340B price at contract pharmacies from July 2020. In July 2020 one maker limited one product; it widened the cutoff that autumn, and others followed. The chart caption and the 2017 entry in the list of federal events said only that endings before 2017 were not fully listed, and that entry dated the start of that record to about September 2017. They now give the two dates the registry's record of endings starts: ended arrangements from {monthName(ENDED_ARRANGEMENTS_FROM)}, ended entities from {monthName(ENDED_ENTITIES_FROM)}. The shading and the footer use {monthName(FULL_RECORD_FROM)}, the later of the two.</p>
+    </div>
+  </section>
+
   <footer class="rx-source">
     <div class="wrap rx-measure">
-      <p>Source: U.S. Health Resources and Services Administration, Office of Pharmacy Affairs, 340B OPAIS, Covered Entity Daily Export of 23 November 2026, rebuilt month by month. Counts before 2017 are a lower bound, and owners are matched by pharmacy name, since the registry records none. The page shows what the registry records, not what any law caused. How it is counted, with the code: <a href={`${REGISTRY_REPO}#readme`}>the repository's notes</a>.</p>
+      <p>Source: U.S. Health Resources and Services Administration, Office of Pharmacy Affairs, 340B OPAIS, Covered Entity Daily Export of 23 November 2026, rebuilt month by month. Counts before {monthName(FULL_RECORD_FROM)} are a lower bound, and owners are matched by pharmacy name, since the registry records none. The page shows what the registry records, not what any law caused. How it is counted, with the code: <a href={`${REGISTRY_REPO}#readme`}>the repository's notes</a>.</p>
     </div>
   </footer>
+
 </Base>
 
 <script>

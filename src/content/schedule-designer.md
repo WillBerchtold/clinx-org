@@ -20,7 +20,7 @@ The second part is for the page. A sheet named "ClinX data" holds the whole sche
 
 On the first step of the tool, choose "Open a saved schedule" and pick the workbook (or drop it on the card). The page reads the hidden sheet, and the week returns as you left it, with every block, every room and each person's working hours in place.
 
-In Edge and Chrome, saving opens the usual Save dialog and the page writes into the file you name there. In other browsers the workbook arrives as a download.
+Where the browser offers a Save dialog (Edge and Chrome do), saving opens it and the page writes into the file you name there. Otherwise the workbook arrives as a download.
 
 The page can remember one thing between visits, and only if you ask it to. In browsers that allow it, a switch named "Remember this file on this computer" keeps the file's name, where it is and the date you last used it here, so that your next visit can open it with one click. The schedule itself is never stored in the browser. A link named "Forget this file" removes the record.
 
@@ -45,3 +45,7 @@ The tool can also be downloaded as a single HTML file and opened with no network
 ## Try it with the sample
 
 The first step offers an invented clinic with two sites, eight providers and three support staff, and its week is already filled in. Open it, add a block, and save. Then open the workbook in Excel and look at both parts: the sheets written for people, and (after Unhide) the one written for the page.
+
+## Corrections, 1 Dec 2026
+
+The article said the Save dialog opens in Edge and Chrome and nowhere else. The page checks whether the browser offers the dialog, not which browser it is, and the article now says so.

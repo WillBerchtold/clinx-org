@@ -30,7 +30,7 @@ In the legacy structure the file travels to the software. A report containing pa
 
 The trip the file takes is the reason for most of the paperwork required when buying software in health care: agreements about patient information, security questionnaires, reviews, months of waiting. These exist primarily because patient data is leaving the clinic.
 
-A tool that works in the browser flips the script. The page is delivered to the computer where the file is located, and the work is done there with the file staying where it is. No copies are made anywhere. Less review is required because no data is leaving. What still needs review is a decision for whoever is responsible for that data at the clinic, which is an existing function.
+A tool that works in the browser flips the script. The page is delivered to the computer where the file is located, and the work is done there with the file staying where it is. The file is not uploaded; the browser reads it and writes the result on your computer. Less review is required because no data is leaving. What still needs review is a decision for whoever is responsible for that data at the clinic, which is an existing function.
 
 This premise does not cover every process. It covers processes that start with a file and end with a file: a report comes out of one system, something is done to it, then a finished file goes to whoever needs it. For jobs like that, the tool should come to the file.
 
@@ -38,7 +38,7 @@ This premise does not cover every process. It covers processes that start with a
 
 Clinics have no visibility into the processes in vendor infrastructure, so the contract governs the relationship. Pages that work in the browser can be tested on each computer they are used on. Turn the Wi-Fi or network off and see whether the tool still functions. Open the browser's list of requests to verify it stays empty while the file is read. None of these checks needs an engineer, and they only take a few minutes. The guide "How to check that a page sends nothing" walks through them.
 
-These checks will show where a file went, but they will not show that the totals are correct. That requires a test, which comes below.
+These checks show whether the page sends anything while you watch; they cannot prove it never will, and they will not show that the totals are correct. That requires a test, which comes below.
 
 A check also counts only for the version being examined. Pages that refresh with every visit can change. Tools kept as one fixed file can be checked once, by a human, and everyone else then uses the same copy.
 
@@ -46,9 +46,9 @@ That changes who has access to tools. People who do the work can run a tool on f
 
 ## What is still worth paying for
 
-There are some functions browsers cannot do, and those are worth money.
+There are some functions a browser cannot do, and those are worth money.
 
-- Data that many users share and edit at the same time. The patient records, scheduling, and billing systems need defined environments, sign-ins, backups and a history of what was changed by whom.
+- Browsers cannot be the shared record that many people edit. The patient records, scheduling, and billing systems need defined environments, sign-ins, backups and a history of what was changed by whom.
 - Upkeep. Information goes out of date, and keeping it current is consistent work someone needs to be doing.
 - Accountability. When a system fails at two in the morning, a clinic needs someone answerable to pick up the phone.
 - Anything requiring certification by regulators.
@@ -67,4 +67,8 @@ Part of the answer to the title is obvious: shared records, upkeep and accountab
 
 ## One working example
 
-ClinX is one example of this theory, built publicly by a single person. It publishes public records on the 340B program and on federally funded health centers, with each figure attached to its official link so a person (or AI assistant) can read them. In addition to open data, there are tools that each do one narrow job on a clinic's own files while all the data remains on the clinic's computer. These cost nothing to use, and all code is public.
+ClinX is one example of this theory, built publicly by a single person. It publishes public records on the 340B program and on federally funded health centers, where each filed figure links to its source page, calculated figures link to the page they use, and group totals link to the method, so a person (or AI assistant) can check them. In addition to open data, there are tools that each do one narrow job on a clinic's own files while all the data remains on the clinic's computer. These cost nothing to use, and all code is public.
+
+## Corrections, 1 Dec 2026
+
+The essay said no copies are made anywhere. The file is not uploaded, but the browser does write a result on your computer, and the sentence now says that. It said the checks show where a file went; they show whether a page sends anything while you watch, and cannot prove it never will. It said each figure on ClinX is attached to its official link; calculated figures and group totals link to the page or the method they come from. The first item on the list of what browsers cannot do now says plainly that it means the shared record.

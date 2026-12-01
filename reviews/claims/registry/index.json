@@ -1,0 +1,50 @@
+{
+  "template": "registry/index",
+  "hash": "sha256:6e9610b695ad84f207c350bdae3ddb007e05015f1be7e1d833cd9a772c5fcd3e",
+  "date": "2026-12-01",
+  "builder": {
+    "agent": "git:ae406dd"
+  },
+  "attack": {
+    "id": "attack-2026-12-01-clinx-pieces",
+    "family": "xai",
+    "sha256": "sha256:fac001ef5ea2c0d3fa6c84e82350ec3a16446fd33f88bb1704f2a2967b45e0f3"
+  },
+  "verify": {
+    "checker": {
+      "role": "checker",
+      "agent": "checker-claims-01",
+      "run": "a1c04b4e3b5218719",
+      "date": "2026-12-01"
+    },
+    "verdict": "PASS",
+    "points": [
+      {
+        "id": "Registry 4",
+        "claim": "From March 2010, an entity may use as many outside pharmacies as it likes",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "CONFIRMED: checked against the notice's own text (govinfo, 75 FR 10272): 'Effective Date: April 5, 2010'; multiple pharmacies only with a written agreement per pharmacy and no diversion or duplicate discounts. Fixed at registry/index.astro:78,79,321 and events.json:2; checker-claims-01: FIXED."
+      },
+      {
+        "id": "Registry 5",
+        "claim": "From July 2020 several drug makers limited the 340B price",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "PARTLY: one maker, one product in July; widened that autumn, others followed (federal-events.csv). Fixed at src/pages/registry/index.astro:81,561 and events.json:7; checker-claims-01: FIXED."
+      },
+      {
+        "id": "Registry 6",
+        "claim": "Before 2017 the registry no longer lists every arrangement that ended",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "CONFIRMED: termination dates in the 23 Nov 2026 export start 2016-10 (arrangements) and 2017-01 (entities). The registry page now names both dates (ENDED_ARRANGEMENTS_FROM, ENDED_ENTITIES_FROM in src/pages/registry/index.astro) in the chart caption (:346) and the events list (events.json, 2017 entry); the shading on every chart, the map note and the footer count from January 2017 (FULL_RECORD_FROM), the later of the two, and the corrections note (:612) says so. 'Complete from' wording removed."
+      }
+    ]
+  },
+  "fixes_commit": "ae406dd",
+  "corrections": {
+    "date": "2026-12-01",
+    "note": "The many-pharmacies change is dated 5 April 2010 (published 5 March) with its written-contract condition; July 2020 is one maker and one product; the chart caption and the events list give the two dates the record of endings starts, and the shading and footer use the later one."
+  }
+}

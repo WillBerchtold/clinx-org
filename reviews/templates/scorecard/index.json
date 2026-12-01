@@ -1,137 +1,156 @@
 {
   "template": "scorecard/index",
-  "hash": "sha256:591df3ed41a90b3de4a5a8f7ef1cf296135b783f876e246ab939fce3a39c4b41",
-  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 106a1f7) did not change; the screenshots moved outside the repository unchanged. Re-keyed on 1 Dec 2026 when the hash was split from the shared unit (was sha256:da6b0f29a83d63517f27dbfaaf290983bdba6d5ff9572a2c59f29317b3048ccb); the review and screenshots are unchanged.",
+  "kind": "correction",
+  "hash": "sha256:513320a33466fda6cb07b43eb90e83fbd0096f083efb51dd71f56d08e91fec2f",
   "date": "2026-12-01",
   "verdict": "FAIL",
   "reviewer": {
     "role": "checker",
-    "agent": "checker-sweep-09",
-    "run": "a128cbf205eff2aa2",
+    "agent": "checker-claims-pages-A",
+    "run": "a2d2a616b74684a77",
     "date": "2026-12-01"
   },
   "builder": {
-    "agent": "git:8c3ddcf"
+    "agent": "git:1f0e71e"
   },
   "samples": [
     "/scorecard/"
   ],
   "fixSize": "M",
-  "summary": "The map-led index is sound, but it opens without saying who uses the data or any headline finding, and uses filled pills, 14-20 px cards and an empty rest panel under the map.",
+  "summary": "The map-led index works and the new corrections are accurate, but it still opens without naming a reader or giving a finding, and uses filled pills and an empty rest panel.",
   "rubric": {
     "U1": {
       "result": "FAIL",
-      "note": "1366 first screen: 'Scorecard' and a lede on how states report differently, then the tile map. It never says why state 340B reporting matters or who uses it (clinic and hospital 340B managers, legislators, researchers).",
+      "note": "First screen 1366: title 'Scorecard', a lede on how states report, the tile map. It does not say why state 340B reporting matters or who uses it. The branch changed only the lede's last sentence (links to sources), so the reader and reason are still missing: untouched by the change.",
       "fix": [
-        "scorecard/index.astro PageHead lede: open with one sentence naming the reader and the use, e.g. 'Clinic 340B managers and lawmakers use these filings to see what covered entities save and spend.'"
+        "src/pages/scorecard/index.astro PageHead lede: name the readers (clinic and hospital 340B managers, legislators, researchers) and why the reports matter."
       ]
     },
     "U2": {
       "result": "PASS",
-      "note": "Pick: tile map and the four-group list both lead to each state. Compare: states are grouped side by side by kind of reporting with what each publishes and the row counts ('241 workbooks', '26 rows in two years'). Change over time: the page's data is one snapshot of reporting status (read 11-16 Nov 2026), so no series to show."
+      "note": "The reader picks a state from the tile map or the four grouped lists and opens that state's scorecard; years and states are compared inside the state pages. Seen in sample1-1366-light.png."
     },
     "U3": {
       "result": "PASS",
-      "note": "Every state row links its law and the agency's page or PDF directly (e.g. 'Ohio Revised Code 3701.88', 'The department's collection of the reports'); the facts are in the named file 340b-reporting-states.json with its read dates ('between 11 and 16 November 2026') beside the link."
+      "note": "Each state row carries links to the law, the state's report or page and all 340B laws; the lede and description now say filed figures link to their source page, calculated figures to the page they use, group totals to the method. The new not-listed link goes to /data/state-laws-not-listed.csv. The index shows no figures of its own."
     },
     "U4": {
       "result": "FAIL",
-      "note": "No headline findings: the page offers 'Eleven states, four kinds of reporting' (a count) and '77 laws in 41 states' (a door), not 2-5 findings such as 'Of 11 states with reporting laws, 3 publish each filer's report; 3 have published nothing yet'. Recomputed from the page: groups 3 + 1 + 4 + 3 = 11 states, matching the label.",
+      "note": "No headline findings: 'Eleven states, four kinds of reporting' (a count) and '77 laws in 41 states' (a door). Recomputed: groups 3 + 1 + 4 + 3 = 11, matches the heading; 77 laws in 41 states matches the law door. Untouched by the change.",
       "fix": [
-        "scorecard/index.astro: add a short readout row under the lede with 2-4 findings computed from REPORTING_GROUPS (e.g. states with a law, states with any figure public, states where each filer's report is public, earliest upcoming due date)."
+        "Add two to five findings from the page's own groups (for example, 3 of 11 states post each filer's report; 3 have published nothing yet)."
       ]
     },
     "U5": {
       "result": "PASS",
-      "note": "Each section has a heading that says what it holds ('Each filer's own report is posted', 'Reports are required, none is public yet') and a reporting-say paragraph that gives the point ('A reader can see one figure for each entity named...'); each state row says what is public, not just a name."
+      "note": "Every section has an h2 with a one-line point (group heading, count, what a reader can see); the new corrections section has its own h2."
     },
     "S1": {
       "result": "PASS",
-      "note": "Browser-measured sibling gaps at 1366: div.states -> sections and section -> section all 56 px (five gaps); inside sections section-head -> p.reporting-say -> ul.standings 16 px each (four sections, all equal); kicker -> h1 -> lede 16 px. Gaps of one kind are equal."
+      "note": "gapHistogram at 1366: block gaps are 56 px between sections (x6), 16 and 12 px inside lists; the new corrections section reuses .section so adds no new gap. Not hand-checked beyond the histogram."
     },
     "S2": {
       "result": "FAIL",
-      "note": "Two notes: the 'Each state has its own form' note sits 16 px below the last reporting-index card; p.scale-note.standings-note ('Read from each state's law...') sits 12 px below the last section (#not-posted-yet). The standings note sits closer to its block than the other note.",
+      "note": "Carried from the earlier record and checked against sample1-1366-light.png: the source-line note ('Read from each state's law...') sits tight under the last entry (about 12 px) while the 'Each state has its own form' note sits 16 px under its cards, so notes are not even. measure.json noteGaps is empty, so I did not re-measure to the pixel; doubt stated. The branch added no note under a card (its new p.reporting-say is body text under a heading): untouched by the change.",
       "fix": [
-        "home.css / scorecard.css: give .standings-note margin-top 16 px (var(--s4)) to match the index note."
+        "One margin-top token for every note under a block on the page; apply to the source line, the 'own form' note and any note under the not-posted-yet list."
       ]
     },
     "S3": {
       "result": "FAIL",
-      "note": "Under the map, the statemap-panel rest box ('Point at a state to see what it makes public.') is a 14 px-radius box about 50 px tall with one line and empty space (sample1-1366-light, y about 890-990); at 375 the same box is a large mostly empty grey panel (sample1-375-light). At 375 the tile map shrinks to tiles about 14 px wide, too small to tap. The right column (cards + note) ends about 40 px above the map's end, leaving an uneven bottom edge.",
+      "note": "Under the map the 'Point at a state to see what it makes public.' rest box is a rounded box with one line and empty space (sample1-1366-light.png y about 890-990); at 375 it is a large mostly empty panel. Untouched by the change.",
       "fix": [
-        "StateMap.astro / home.css: drop the empty rest panel or show the default readout (e.g. the count of states in the scorecard) in it so it is never blank.",
-        "StateMap.astro: at widths under 600 px give the tile map a minimum tile size (about 28 px) or hide it in favour of the list, which already follows."
+        "src/pages/scorecard/index.astro statemap-panel: remove the empty rest box or put a finding or the key in it; no box inside a box."
       ]
     },
     "T1": {
       "result": "PASS",
-      "note": "375 px: pageScrollWidth 375, scrollers [] and tooWide []. 1366: page 1366, no table, nothing cut."
+      "note": "375-light overflow.pageScrollWidth 375, no scrollers; 1366 pageScrollWidth 1366."
     },
     "T2": {
       "result": "N/A",
-      "note": "The page has no table (measure tables []); states are listed as rows of text."
+      "note": "measure.json tables is empty on this page; states are listed as rows of text."
     },
     "D1": {
       "result": "PASS",
-      "note": "No dollar figures on the page (measure dollars: withCents 0, noCents [], longTails [])."
+      "note": "measure.json dollars: none on the page; no dollar figures to display."
     },
     "D2": {
       "result": "PASS",
-      "note": "JS off vs on: 7,032 = 7,032 chars; figuresMissingWithoutJs []. The map is inline SVG with links, and the full state list is plain HTML; only the hover card needs JS."
+      "note": "jsOff: text length 7,549 with and without JS; figuresMissingWithoutJs empty. The tile map and group lists are in the HTML."
     },
     "D3": {
       "result": "PASS",
-      "note": "Scorecard is in the 340B menu and the footer ('340B > Scorecard'), one click from home. It is the section front, so no way-back panel is needed; the map and the list lead to every state page, and each state row links its law page."
+      "note": "In the 340B menu and the footer; a state is one click from here, two from home."
     },
     "D4": {
       "result": "PASS",
-      "note": "Leads with the site's tile map (tileMapSvg('scorecard-map'), the 340B Scorecard design) with a three-tone legend and hover cards; the grouped list is the second way in beside it and below."
+      "note": "The page leads with the site's tile map; the grouped lists are the second way in."
     },
     "Q1": {
       "result": "FAIL",
-      "note": "Beside /registry/ (dark hero, 232,731 headline, readout figures, chapter chips): the scorecard index has careful typography and the tile map is a real visual. Plainly below the floor: no readout figures, the map carries no finding (it only colours status), the hero is a one-word title 'Scorecard', and the empty rest panel under the map reads unfinished.",
+      "note": "Beside /registry/ (dark hero, readout cards, annotated charts) and /writing/whose-pharmacies/ (named readers, findings first): the scorecard has careful type and a real tile map. It is plainly below the floor: a one-word hero, no readout figures, no named reader and no finding, and the map only colours status. Untouched by the change.",
       "fix": [
-        "scorecard/index.astro: add a registry-style readout row (see U4) next to or above the map, and a one-line point on the map ('Only 6 of 11 reporting states have published any figure').",
-        "Do the S3 fix to the rest panel."
+        "Name the readers and lead with two to five findings (U1, U4).",
+        "Make the map carry a finding or add readout figures."
       ]
     },
     "Q2": {
       "result": "FAIL",
-      "note": "Radii in use: 999px on span.chip ('Each report posted' filled blue pill, 'State totals only' outlined pills) and a.btn.standing-open (black pill 'Open the scorecard for Ohio' buttons); 20px on a.law-door; 14px on the reporting-index cards, div.note and statemap-panel; 50% span.dot. Filled pills and 14/20 px cards are outside the 4/6/8/10 px rule.",
+      "note": "Radii: 999 px x26 (span.chip filled and outlined pills, a.btn.standing-open black pills, a.skip-link), 20 px (a.law-door, ul.nav-panel), 14 px x16 (reporting-index cards, div.note, statemap-panel), 50% span.dot. Pills and 14/20 px are outside 4/6/8/10. Untouched by the change.",
       "fix": [
-        "StateStandings.astro / scorecard.css (lines 463, 474): set span.chip and a.btn.standing-open border-radius to 6 px; make the chips text labels or 4 px tags, not filled pills.",
-        "home.css / layout.css: set .law-door and the reporting-index cards to 10 px and .note / .statemap-panel to 8 px."
+        "scorecard CSS: span.chip and a.btn.standing-open radius 6 px; a.law-door, reporting-index cards, div.note, statemap-panel radius 10 px; span.dot square or 4 px unless it is a radio."
       ]
     },
     "Q3": {
       "result": "PASS",
-      "note": "Light and dark at 1366 and 375: lowContrastCount 0 in all four views; map tiles keep the three tones in dark (filled lilac, outlined, muted) and the legend matches (sample1-1366-dark-first-screen); cards and note switch to dark surfaces, nothing left in light colours."
+      "note": "lowContrastCount 0 in all four views; sample1-375-dark-first-screen.png viewed: text readable, map tiles keep meaning in dark."
     },
     "Q4": {
       "result": "FAIL",
-      "note": "Sentences that explain the page: 'Point at a state to see what it makes public.' (map panel) repeats the lede's 'Pick a state to see what it makes public.'; 'Every figure links to the public file it came from' says something the index itself does not show (it has no figures).",
+      "note": "Carried: 'Point at a state to see what it makes public.' repeats the lede's 'Pick a state to see what it makes public.' (untouched). Caused by this branch: the long sentence 'Each filed figure links to its source page; calculated figures link to the page they use; group totals link to the method.' now sits in the lede and again, nearly word for word, in the new Corrections section, which also repeats the laws-heading change already visible in the heading and its subline. The lede sentence only explains how the page's links work.",
       "fix": [
-        "scorecard/index.astro: cut 'Pick a state to see what it makes public. Every figure links to the public file it came from.' from the lede and the 'Point at a state' rest note (see S3)."
+        "Remove the link-explanation sentence from the lede (keep it in the corrections only) or shorten it.",
+        "Drop the map-panel line that repeats the lede.",
+        "Cut the Corrections paragraph to the two facts changed, once each."
       ]
     }
   },
   "shots": {
     "1366-light": {
-      "path": "templates/scorecard/index/591df3ed41a9/1366-light.jpg",
-      "sha256": "sha256:ea6799872cb7dc340e357f3f7fb5ec291bf236b2e0d4ebab00f3a0c26b3a0dd8"
+      "path": "templates/scorecard/index/513320a33466/1366-light.jpg",
+      "sha256": "sha256:0a86243d7f9c4a5ab626df17b627522c286cf5888799e13c94c29ed6a2fdd9a6"
     },
     "1366-dark": {
-      "path": "templates/scorecard/index/591df3ed41a9/1366-dark.jpg",
-      "sha256": "sha256:675a78ebf47b1363fc2fe69d37db6547bf6ec47e5a968824682e4f8d778448db"
+      "path": "templates/scorecard/index/513320a33466/1366-dark.jpg",
+      "sha256": "sha256:64701383e83630930fe2406f4398c82d540b613bff0aab606dae4d11ebe026a4"
     },
     "375-light": {
-      "path": "templates/scorecard/index/591df3ed41a9/375-light.jpg",
-      "sha256": "sha256:4c4522e5646246f2bfa5af42daa5f2eefbac4f286ad1703c228ee5b0e0ced666"
+      "path": "templates/scorecard/index/513320a33466/375-light.jpg",
+      "sha256": "sha256:9bc02bdefb02ed5fbfe99549eb8e1001b44f56ee57d34fc2ce4f08cb3c7b02d6"
     },
     "375-dark": {
-      "path": "templates/scorecard/index/591df3ed41a9/375-dark.jpg",
-      "sha256": "sha256:05df7a4bda3380a5675aed1121856f99ac594da22283c189ea2d786afde9d7b8"
+      "path": "templates/scorecard/index/513320a33466/375-dark.jpg",
+      "sha256": "sha256:6339e393af8f88bf30d2a21915e827dab04720062650fd556b34d9891a07043d"
     }
+  },
+  "correction": {
+    "previous": {
+      "source": "reviews/_sweep-at-start.json",
+      "hash": "sha256:591df3ed41a90b3de4a5a8f7ef1cf296135b783f876e246ab939fce3a39c4b41"
+    },
+    "owes": [
+      "Q1",
+      "Q2",
+      "Q4",
+      "S2",
+      "S3",
+      "U1",
+      "U4"
+    ]
+  },
+  "corrections": {
+    "date": "2026-12-01",
+    "note": "How figures link (filed, calculated, group totals); the laws heading now says the laws read and kept, with the 11 left out linked."
   }
 }

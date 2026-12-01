@@ -16,17 +16,17 @@ The demo reads the file in pieces: it takes a chunk, splits it into rows, adds e
 
 ## Only five columns are used
 
-The demo's sample file has thirteen columns, including a patient ID, a date of birth and a prescriber number. The code that keeps the totals receives five: fill date, payer type, amount paid, acquisition cost and dispensing fee. The other eight are discarded before that code runs, and it has no way to request them.
+The demo's sample file has thirteen columns, including a patient ID, a date of birth and a prescriber number. The code that keeps the totals receives five: fill date, payer type, amount paid, acquisition cost and dispensing fee. The other eight are read with the row and dropped before that code runs, and it has no way to request them.
 
 Errors are handled the same way, because error messages are a common place for data to leak. When a row has a date or an amount the page cannot read, the page adds one to a count for that type of problem. The row itself is never displayed.
 
-## The browser stops the page from sending anything
+## The browser stops the page from opening connections
 
 Most vendors say they do not keep your data. Your clinic usually has no way to confirm it.
 
-Browsers offer a control that can be confirmed, called a Content-Security-Policy. The site sends it with the page, and it tells the browser what the page may load and where it may connect. The demo's policy includes `connect-src 'none'`, which instructs the browser to refuse every connection the page's code tries to open. Code running in the page cannot turn that off. The demo includes a button that attempts a request anyway, so you can watch your browser block it.
+Browsers offer a control that can be confirmed, called a Content-Security-Policy. The site sends it with the page, and it tells the browser what the page may load and where it may connect. The demo's policy includes `connect-src 'none'`, which instructs the browser to refuse every background connection the page's code tries to open. Code running in the page cannot turn the policy off. It does not stop a redirect of the whole tab (see "Where this stops helping" below). The demo includes a button that attempts a request anyway, so you can watch your browser block it.
 
-The demo also runs no outside code: no analytics, and no fonts or scripts from other companies. Everything that runs is in four short files, and all four are public.
+The demo also runs no outside code: no analytics, and no fonts or scripts from other companies. Everything that runs is four files for the totals plus the site's four layout scripts, and all of them are public.
 
 ## How to check it yourself
 
@@ -47,3 +47,7 @@ A site can change. The page your clinic checks today may not be the page served 
 Totals are not automatically safe. If three patients filled a prescription for one drug in one month, a total for that drug and month describes those three people. Any real tool built this way must still decide how small a group is too small to show.
 
 This article describes how software can be built. Whether a tool like this meets a privacy law, a contract or your organization's policy is a decision for whoever is responsible for that at your organization.
+
+## Corrections, 1 Dec 2026
+
+The article said the policy refuses every connection the page's code tries to open. It refuses background connections; the limit on a redirect of the whole tab, stated further down, now sits beside it. It said the eight unused columns are discarded; they are read with the row and dropped before the totals code runs. The heading of that part said the browser stops the page from sending anything; it now says opening connections. It said everything that runs is in four files; the site's four layout scripts run too, and the article now counts them.

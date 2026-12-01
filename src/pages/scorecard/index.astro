@@ -40,9 +40,9 @@ const groups = REPORTING_GROUPS.map((g) => ({ ...g, states: statesInGroup(g.id) 
 const readOn = new Date(`${REGISTRY_READ_ON}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 ---
 
-<Base title="340B Scorecard: filings by state" crumbs={[{ name: 'Scorecard', path: '/scorecard/' }]} description="The 340B Scorecard and the states with a reporting law, grouped by what each state makes public. Pick a state to see what its filers reported, or what the state published about them. Every figure links to the public file it came from.">
+<Base title="340B Scorecard: filings by state" crumbs={[{ name: 'Scorecard', path: '/scorecard/' }]} description="The 340B Scorecard and the states with a reporting law, grouped by what each state makes public. Pick a state to see what its filers reported, or what the state published about them. Each filed figure links to its source page; calculated figures link to the page they use; group totals link to the method.">
   <PageHead title="Scorecard" trail={[{ label: '340B Scorecard' }]}>
-    <p class="lede">States report 340B figures in different ways. Some post each filer's report, some publish one report of their own, some publish totals only, and some have a law and nothing public yet. Pick a state to see what it makes public. Every figure links to the public file it came from.</p>
+    <p class="lede">States report 340B figures in different ways. Some post each filer's report, some publish one report of their own, some publish totals only, and some have a law and nothing public yet. Pick a state to see what it makes public. Each filed figure links to its source page; calculated figures link to the page they use; group totals link to the method.</p>
   </PageHead>
 
   <div class="states">
@@ -98,13 +98,20 @@ const readOn = new Date(`${REGISTRY_READ_ON}T00:00:00Z`).toLocaleDateString('en-
 
   <section class="section" aria-labelledby="laws-title">
     <div class="section-head">
-      <h2 id="laws-title">Every state law that names 340B</h2>
-      <p>Reporting is one kind of law. Contract pharmacy, payer and Medicaid laws are listed too.</p>
+      <h2 id="laws-title">Every state law we read and kept on 340B</h2>
+      <p>Reporting is one kind of law. Contract pharmacy, payer and Medicaid laws are listed too. {laws.notListed.length} more mentions are in the <a href="/data/state-laws-not-listed.csv">not-listed file</a>, each with the reason it was left out.</p>
     </div>
     <a class="law-door" href={LAWS_HOME}>
       <strong>{laws.laws.length} laws in {lawStates} states</strong>
       <span>What each law does, who it applies to and where to read it.</span>
       <svg viewBox="0 0 18 18" fill="none" aria-hidden="true" focusable="false"><path d="M3 9h12M10 4l5 5-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
     </a>
+  </section>
+
+  <section class="section" aria-labelledby="corrections-title">
+    <div class="section-head">
+      <h2 id="corrections-title">Corrections, 1 Dec 2026</h2>
+    </div>
+    <p class="reporting-say">This page said every figure links to the public file it came from. Filed figures do; calculated figures link to the page they use, and group totals link to the method. The laws heading said every state law that names 340B. It lists the laws we read and kept, and now points to the {laws.notListed.length} mentions left out, with the reason for each.</p>
   </section>
 </Base>

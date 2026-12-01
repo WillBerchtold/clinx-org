@@ -25,7 +25,7 @@ const drugFiles = await Promise.all(buildStateDrugViews(data).map(async (view) =
 // The repositories. Their names become links once the site is public.
 const repositories = [
   { name: 'The filings dataset', href: REPOSITORIES.dataset, what: 'The data, its checks and its changelog. Corrections are reported here.' },
-  { name: 'The bills, notices and calendar tables', href: REPOSITORIES.bills, what: 'Every bill and every federal rule or notice that names 340B, and their dates, with the tools that build the tables.' },
+  { name: 'The bills, notices and calendar tables', href: REPOSITORIES.bills, what: 'Bills from 2025 sessions onward and federal rules and notices since January 2025 that name 340B, and their dates, with the tools that build the tables.' },
   { name: 'The registry tracker', href: REPOSITORIES.tracker, what: 'Keeps dated copies of the federal 340B registry and reports what changed.' },
   { name: 'The registry history', href: REPOSITORIES.registry, what: 'A copy of the federal 340B registry for every day since 23 November 2026, and the code that rebuilds its history month by month since 2010 for the registry history page.' },
   { name: 'The server for AI assistants', href: REPOSITORIES.assistants, what: 'The program behind clinx.org/mcp. It answers an assistant from the 340B tables (filings, laws, bills, notices, calendar) and from the health centers files, and only reads.' },
@@ -72,7 +72,7 @@ const describe: Record<string, string> = {
   about={[datasetNode(data, drugFiles.map(({ view, sha256 }) => ({ name: view.csvName, path: view.csvPath, sha256 }))), ...healthCenterDatasetNodes(hcGroups, recordsSource().years)]}
 >
   <PageHead title="Data" trail={[{ label: 'ClinX' }]}>
-    <p class="lede">Every figure on this site, as files you can download. A 340B figure is kept as filed or printed and cites the page of the PDF it was read from. The health centers files are kept as the agencies published them.</p>
+    <p class="lede">Every figure on this site, as files you can download. Filed 340B figures are kept as filed or printed, except cells withheld to protect small numbers (claim and prescription counts, and percentages), and cite the page of the PDF they were read from. Measures are calculated from them. Bills and federal notices cover 2025 onward. The health centers files are kept as the agencies published them.</p>
     <p class="btn-row">
       <a class="btn ghost" href="#downloads">340B data</a>
       <a class="btn ghost" href="#health-centers">Health centers data</a>
@@ -259,6 +259,13 @@ const describe: Record<string, string> = {
           </>
         ))
       }
+    </div>
+  </section>
+
+  <section class="split" aria-labelledby="corrections">
+    <h2 id="corrections">Corrections, 1 Dec 2026</h2>
+    <div class="split-body prose doc">
+      <p>The opening of this page said every 340B figure is kept as filed and cites its PDF page. Cells withheld to protect small numbers (claim and prescription counts, and percentages) are left blank, and the measures are calculated from the filed figures; the page now says both. It also said the bills tables hold every bill and every federal rule or notice that names 340B. They cover bills from 2025 sessions onward and federal documents since January 2025, and the page now gives those years.</p>
     </div>
   </section>
 </Base>

@@ -1,0 +1,149 @@
+{
+  "template": "bills/[slug]/index",
+  "hash": "sha256:242d646eb88f404da87fe831d0a1008398252e6186cc5a42eaccfacfa34ed15e",
+  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 106a1f7) did not change; the screenshots moved outside the repository unchanged.",
+  "date": "2026-12-01",
+  "verdict": "FAIL",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-sweep-11",
+    "run": "ac6ad46ea61460f9d",
+    "date": "2026-12-01"
+  },
+  "builder": {
+    "agent": "git:0cefbab"
+  },
+  "samples": [
+    "/bills/congress/",
+    "/bills/sc/",
+    "/bills/vt/"
+  ],
+  "fixSize": "L",
+  "summary": "A place's page is a long stream of bill cards (20,463 px for Congress) with no reason-why, no findings, no way to filter or compare, and pill/20 px shapes.",
+  "rubric": {
+    "U1": {
+      "result": "FAIL",
+      "note": "First screen at 1366 (sample1-1366-light-first-screen, /bills/congress/) gives the h1 and the lede '42 bills in Congress name the 340B program. Two became law. Here is what each one is, how far it has got and where to read it.' then the first bill card. It says what is listed, never why these bills matter or who reads them (no named reader such as health center finance or policy staff, state primary care associations). Same on /bills/vt/ and /bills/sc/.",
+      "fix": [
+        "src/components/BillsPlace.astro, `lede`: add one plain sentence naming the reader and the stake, e.g. what a contract-pharmacy or rebate bill would change for a covered entity and who watches these (health center finance and policy staff, state associations)."
+      ]
+    },
+    "U2": {
+      "result": "FAIL",
+      "note": "The reader cannot work the data. /bills/congress/ is 29 full cards plus 13 mention rows in one 20,463 px column (375 px: 29,128 px), in date order only: no filter by kind (contract pharmacy, rebate, PBM, reporting) or by stage, no sort, no 'On this page' list, no comparison of states or of stages, and no view of bills over time although sessions run 2025 to 2026. Picking another place is possible only through the aside map.",
+      "fix": [
+        "src/components/BillsPlace.astro: above the sessions, add a summary strip that counts the place's bills by stage (the five STEPS) and by kind, each count linking to the filtered cards; render it in HTML.",
+        "src/components/BillsPlace.astro + bills.css: add filter controls (kind, stage) that hide cards client-side, with the full list still in HTML (D2), and a compact one-line-per-bill index (number, short title, stage bar) at the top linking to each #billId so a 42-bill page is scannable.",
+        "Where a place has bills in more than one session or year, show the count per session/year side by side (small bar row) so change over time is visible."
+      ]
+    },
+    "U3": {
+      "result": "PASS",
+      "note": "Every card has two one-click source links (sample1: 'Bill page congress.gov', 'Read the text govinfo.gov'; sample3: legislature.vermont.gov, '(PDF)' marked) and a dated 'Last checked 30 November 2026.' line; mention rows on /bills/sc/ link straight to the legislature's bill page. No figures on the page other than counts of the listed bills, each traceable to its card."
+    },
+    "U4": {
+      "result": "FAIL",
+      "note": "No headline findings: the only figures are the lede counts. Recomputed on /bills/congress/: 12 'About 340B' + 17 'Has a part on 340B' cards + 13 mention rows = 42, and 2 cards show 'Became law', matching the lede; /bills/vt/: 3 cards, 2 'Became law' (H 266, H 611), matching. These counts are ClinX's tally and are not labelled as calculated by ClinX. Nothing says what the bills add up to (e.g. how many reached a committee vote, which kinds dominate, which became law and what they do).",
+      "fix": [
+        "src/components/BillsPlace.astro: under the lede add two to five findings computed from `all` (e.g. 'N of 42 got past committee', 'most common kind: contract pharmacy access (N bills)', 'the two that became law: …'), each labelled 'counted by ClinX from the bills listed below'."
+      ]
+    },
+    "U5": {
+      "result": "FAIL",
+      "note": "Sections are headed only by the session name ('119th Congress', 'Runs to 3 January 2027'; '2025-2026 Regular Session'), and then cards follow with no words giving the point of the session's bills. On /bills/congress/ the 29 cards read as a dump of the bills table. 'Bills that mention 340B in passing' is the one heading that says what it shows.",
+      "fix": [
+        "src/components/BillsPlace.astro, `.bill-session-head`: add a one-sentence takeaway per session (how many bills, how far the furthest got, what kinds), computed from s.bills/s.mentions."
+      ]
+    },
+    "S1": {
+      "result": "PASS",
+      "note": "Measured in the browser at 1366 and 375 on /bills/congress/, /bills/vt/, /bills/sc/: session head -> card 24 px, card -> card 24 px (28 gaps on Congress, all 24), last session -> advice note 24 px, aside blocks (bill-key -> law-score -> law-score -> law-map -> state-pages) 24 px each; inside each card every child gap 24 px. One step (--s5)."
+    },
+    "S2": {
+      "result": "PASS",
+      "note": "Notes measured: 'Last checked …' line sits 10 px under the source link boxes on every card (10,10,10 on each sample, both widths); the advice note sits 24 px under the last session on all three samples; statemap legend/note 14 px under the map; mention-list heading 12 px above its list. Every note of one kind at the same distance; none touches its block. measure.json noteGaps empty."
+    },
+    "S3": {
+      "result": "FAIL",
+      "note": "Box inside a box: each bill card (.law.bill, 20 px radius, bordered) holds bordered source boxes (.law-source, 14 px radius) and pill chips. /bills/sc/ at 1366 (sample2-1366-light): one mention row in its own bordered box and the advice note fill the left column to y~707, while the aside runs to y~1340, leaving a ~630 px empty area under the content. Title, way back and aside do sit where they do on /laws/ sibling pages.",
+      "fix": [
+        "src/styles/laws.css `.law-source` (as used in BillCard): drop the border/box and show source links as a plain link row (label + host) on the card surface.",
+        "src/components/BillsPlace.astro: on a place with one or two bills, put the step key and map under the content or give the left column the summary/findings block so the two columns balance; do not leave the left column mostly empty."
+      ]
+    },
+    "T1": {
+      "result": "PASS",
+      "note": "375 px: scrollWidth 375 on all three samples, no scrolling blocks (measure.json overflow.scrollers []). 1366 px: scrollWidth 1366, no tables on the page, no cut cells seen in sample1/2/3 shots."
+    },
+    "T2": {
+      "result": "N/A",
+      "note": "No table on the page: measure.json tables [] for all samples; bills are cards and the mention list is a link list (.law-rows), not a table."
+    },
+    "D1": {
+      "result": "PASS",
+      "note": "No dollar figures on any sample (measure.json dollars: withCents 0, longTails [], noCents []); the page shows counts and dates only, so no rounding rule applies."
+    },
+    "D2": {
+      "result": "PASS",
+      "note": "JS off vs on: text length 24,119 = 24,119 (/bills/congress/), 1,266 = 1,266 (/bills/sc/), 3,332 = 3,332 (/bills/vt/); figuresMissingWithoutJs [] on all. The quoted passages are in <details> in the HTML; map hover cards (statemap-card) are in the HTML."
+    },
+    "D3": {
+      "result": "PASS",
+      "note": "In the 340B menu and the footer ('Bills'); home -> Bills -> state is two clicks. Right-side aside present on every sample (asideNav true): way back ('All bills', 'Bills in Congress'), sibling states via the map, and '<State> on ClinX' links to the state's other pages. Everything about one place's bills is on its one page."
+    },
+    "D4": {
+      "result": "FAIL",
+      "note": "The aside asks the reader to pick another state ('Other states' / 'Bills in the states') with the site tile map, but there is no list of states as a second way in: picking a state on a phone or by keyboard/screen reader is only the 44 tiles (aria-labels only). Same on all samples.",
+      "fix": [
+        "src/components/BillsPlace.astro, `.law-map` in the aside: under the StateMap add a closed <details> 'All states with a bill' listing each state name with its bill count, linking to billsPath(code)."
+      ]
+    },
+    "Q1": {
+      "result": "FAIL",
+      "note": "Beside /registry/ and /writing/whose-pharmacies/ at 1366: typography and hierarchy hold up (display h1, bill number above title, labelled facts), and the five-step progress bar is a compact visual. But there are no readout cards with findings, no annotation, and no visual that carries a point; /bills/congress/ is 20,463 px of identical white cards, which reads as the stacked data sheet the editor rejected on 25 Nov. Plainly below the references.",
+      "fix": [
+        "After the U2/U4 fixes, lead each place's page with a readout row (counts by stage with the step bars, the bills that became law) and one visual of where the place's bills stand (bills by stage x kind), styled like the registry readout cards; then the compact index, then the cards."
+      ]
+    },
+    "Q2": {
+      "result": "FAIL",
+      "note": "Radii in use (measure.json, /bills/congress/ 1366): 999px x121 (kind chips .kind via --pill, buttons, nav), 20px x33 (.law.bill card, .bill-key via --r-lg), 14px x70 (.law-source via --r-md), 50% x1 (kicker dot), 2px x136 (step segments; first/last segment use --pill ends). 20, 14, 999 and 50% are outside 4/6/8/10; the kind tags are pills.",
+      "fix": [
+        "src/styles/laws.css `.kind`: border-radius var(--pill) -> 4px.",
+        "src/styles/laws.css `.law` and src/styles/bills.css `.bill-key`: --r-lg (20px) -> 8px or 10px.",
+        "src/styles/laws.css `.law-source`: --r-md (14px) -> 6px (or remove the box, see S3).",
+        "src/styles/bills.css `.steps i:first-child/:last-child`: replace var(--pill) ends with 2px so the bar is square-ended."
+      ]
+    },
+    "Q3": {
+      "result": "PASS",
+      "note": "Light and dark checked for all three samples at both widths: lowContrast 0 in every view; dark cards, chips, step bars and map tiles switch to the dark palette (sample1-1366-dark-first-screen, sample3-375-dark), no light box left in dark; grey 'ended' step bars stay distinct from accent ones in both themes."
+    },
+    "Q4": {
+      "result": "FAIL",
+      "note": "/bills/sc/ (one bill) reads 'One bill … names the 340B program. Here is what each one is, how far it has got and where to read it.' (wrong for one bill). 'Point at a state to see how many bills name 340B there.' only explains how the map works (and cannot be done on a phone). 'how far it has got' appears in the lede and again as the aside heading 'How far a bill has got'.",
+      "fix": [
+        "src/components/BillsPlace.astro `lede`: drop 'Here is what each one is…' (or for one bill say 'Here is what it is…'), and replace it with the U1 sentence.",
+        "src/components/BillsPlace.astro StateMap `rest.note`: remove the 'Point at a state…' instruction; show the place's own count instead."
+      ]
+    }
+  },
+  "shots": {
+    "1366-light": {
+      "path": "templates/bills/[slug]/index/242d646eb88f/1366-light.jpg",
+      "sha256": "sha256:d1019dafd2f70e7f10671a7191282112fabfc93d1727728ed4f02449f87ea809"
+    },
+    "1366-dark": {
+      "path": "templates/bills/[slug]/index/242d646eb88f/1366-dark.jpg",
+      "sha256": "sha256:9a231ba80581aecea68ef47c266fbef7b7e52aa258b3dd68d6d5b4dff117fef4"
+    },
+    "375-light": {
+      "path": "templates/bills/[slug]/index/242d646eb88f/375-light.jpg",
+      "sha256": "sha256:087ea7bd85362da2e90f9f12ba3935c8139dcfe446ed94b50e5c05f0429e154d"
+    },
+    "375-dark": {
+      "path": "templates/bills/[slug]/index/242d646eb88f/375-dark.jpg",
+      "sha256": "sha256:3788ec4666275dd585ff38304341135c7307a7403caca04114cedafa613ec65a"
+    }
+  }
+}

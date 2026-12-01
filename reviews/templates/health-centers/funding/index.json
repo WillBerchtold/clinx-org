@@ -1,0 +1,157 @@
+{
+  "template": "health-centers/funding/index",
+  "hash": "sha256:f6a614c5addd683cddf9abeae2df73156be7c137a93f4aaf93445fae5a68bc45",
+  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 106a1f7) did not change; the screenshots moved outside the repository unchanged.",
+  "date": "2026-12-01",
+  "verdict": "FAIL",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-sweep-05",
+    "run": "a9cd57b4288dd962d",
+    "date": "2026-12-01"
+  },
+  "builder": {
+    "agent": "git:29bb215"
+  },
+  "samples": [
+    "/health-centers/funding/"
+  ],
+  "fixSize": "L",
+  "summary": "A long dated list with no reader, no findings and no visual: it opens on a description of itself and three row counts, and its spacing and shapes do not follow one scale.",
+  "rubric": {
+    "U1": {
+      "result": "FAIL",
+      "note": "First screen at 1366 (sample1-1366-light-first-screen): 'This calendar lists, in date order, the dates of the funding opportunities ...' then a note on the day of the files. It describes the page; it does not say why the dates matter (missing a Service Area Competition or an NOFO deadline costs a health center its grant) or who uses it (grant and finance staff of health centers, primary care associations).",
+      "fix": [
+        "index.astro PageHead lede: replace the self-description with why these dates matter and who watches them, then one line on what is listed."
+      ]
+    },
+    "U2": {
+      "result": "FAIL",
+      "note": "Pick: two selects (Show: names health centers / Health Center Program listing; Kind of date) filter the calendar. Compare: nothing; no ranking or side-by-side. Change over time: the data spans Nov 2026 to Sep 2027 plus 60 days back, but there is no view of how many dates fall in each month and no comparison with the prior file.",
+      "fix": [
+        "Add a month strip or bar row above 'Dates ahead' showing the count of application due / notice expected dates per month (data already grouped by byMonth), each bar linking to its month.",
+        "Let the reader pick an opportunity's kind and see the Health Center Program ones side by side (e.g. SAC rounds with their due dates in one small table)."
+      ]
+    },
+    "U3": {
+      "result": "FAIL",
+      "note": "Each calendar row links one click to its Grants.gov page and its ClinX opportunity page; each Federal Register row links to its document (185 external links in main). Downloads are named (opportunities.json, opportunities.csv, deadlines.json, deadlines.csv, register.json, register.csv) with sizes but carry no date in the name or the label, so a saved copy cannot be told from a later one.",
+      "fix": [
+        "index.astro Downloads list and hc-funding.ts DOWNLOADS: date each file (e.g. 'deadlines-2026-11-16.csv' or label 'files of 16 November 2026') and the .ics title."
+      ]
+    },
+    "U4": {
+      "result": "FAIL",
+      "note": "The page leads with three counts (49 opportunities, 32 documents, 138 dated events), not findings. Recomputed: 47 forecast + 2 posted = 49, matches the card. Nothing says, e.g., how many Service Area Competition dates fall in the next 90 days or that 47 of 49 dates are HRSA estimates.",
+      "fix": [
+        "Add 2-5 findings under the lede from the data: next firm deadline for a Health Center Program listing, number of SAC application dates by month, share of dates that are estimates, Federal Register comment periods closing within 30 days."
+      ]
+    },
+    "U5": {
+      "result": "FAIL",
+      "note": "Sections have headings, but the words restate the rows ('Every HRSA opportunity in the file, A to Z by title.', '138 dated events ... in date order and grouped by month'), and the 49 opportunities appear twice: once in the calendar and again in the A-Z table; the 32 documents also appear in both. The page is 28,757 px tall at 1366 and 61,162 at 375.",
+      "fix": [
+        "index.astro: fold 'The 49 opportunities' and 'Federal Register documents' tables into <details> (data stays in HTML) or merge them into the opportunity pages; replace restating section text with the point of each section."
+      ]
+    },
+    "S1": {
+      "result": "FAIL",
+      "note": "Measured on /health-centers/funding/ at 1366: section to section 56 px (8 gaps, equal). Inside 'Dates ahead': section-head > filter 16, filter > count line 28, count line > legend 28, legend > month list 40, list > key 16; 'Dates before the files': head > details 40; Downloads: list > calendar panel 32; month to month 24. Gaps of one kind (block to next block in a section) range 16-40 px.",
+      "fix": [
+        "hc-funding.css: set .fund-filter, .fund-count, .fund-legend, [data-fund-ahead], .fund-past and .fund-downloads to the one in-section gap (16 px, var(--s3)) via the section's gap, removing their own margins."
+      ]
+    },
+    "S2": {
+      "result": "FAIL",
+      "note": "Notes measured at 1366: the muted line under the lede 16 px; the date-kind key (ul.fund-list) under the month list 16 px; the feed URL (.fund-feed) under the Calendar file button 8 px, closer than the others.",
+      "fix": [
+        "hc-funding.css .fund-feed: margin-top to the 16 px note gap."
+      ]
+    },
+    "S3": {
+      "result": "FAIL",
+      "note": "No right-side panel (asideNav false). The page form differs from its sibling /health-centers/shortage-areas/ pages: the file day is a plain muted line here and a pill box there; here the count cards sit between the head and the first section. The forecast note is a tinted box and the legend a bordered box directly before bordered month cards, a stack of boxes.",
+      "fix": [
+        "Give the section's pages one head form (title, lede, dated line, On this page) and the right-side panel with the way back to /health-centers/ and the sibling pages (Records, Payment, Shortage areas).",
+        "Fold the forecast note into the legend so one box explains Estimated/Firm, not two."
+      ]
+    },
+    "T1": {
+      "result": "PASS",
+      "note": "375 px: scrollWidth 375, no scroller; both tables (5 and 6 columns) restack as cards. 1366 px: both tables 1118 px, no scroller, no cut cell on the screenshot."
+    },
+    "T2": {
+      "result": "FAIL",
+      "note": "Opportunities table: Title 458, Number 97, Forecast or posted 105, Application due 141, Flags 140 px. Register table: Published 106, Comments close 113, Takes effect 81, Found by 83 px: the three date columns differ in width. Titles in the Document column are full Federal Register titles of up to six lines (e.g. the OPPS/ASC rule) with no short title. 'Found by' holds sentences ('Question 1 and question 2'), not values.",
+      "fix": [
+        "index.astro register table: one width for Published, Comments close and Takes effect; right-align them in tabular numerals.",
+        "Show a short title (first clause) with the full title in the row's link or a details line; shorten 'Forecast or posted' to 'Status' with a key."
+      ]
+    },
+    "D1": {
+      "result": "PASS",
+      "note": "No dollar figures on this page (withCents 0, noCents [], longTails []). It says once: 'Amounts on an opportunity's page are as published, and ClinX adds none of them together.'"
+    },
+    "D2": {
+      "result": "PASS",
+      "note": "Scripts off vs on: 51,734 vs 51,989 characters; figuresMissingWithoutJs []. The only script text is the filter and 'Showing all 138 dates ahead.'; every date, table row and agency link is in the HTML."
+    },
+    "D3": {
+      "result": "FAIL",
+      "note": "Listed in the Health centers menu ('Funding') and footer; one click from home. But it is a page inside the Health centers section without the right-side panel with the way back and the sibling pages.",
+      "fix": [
+        "Add the section's right-side panel (Health centers home, Records, Payment, Shortage areas, Funding) to index.astro."
+      ]
+    },
+    "D4": {
+      "result": "N/A",
+      "note": "The page does not ask the reader to pick a state."
+    },
+    "Q1": {
+      "result": "FAIL",
+      "note": "Beside /registry/ (refs/registry 1366 first screen: dark hero, 232,731 headline, readout cards, chapter chips): this page shares the type scale, crumbs and readout-like count cards. It is plainly below on hierarchy and annotation: no visual carries a point, the cards hold row counts, and the body is 28,757 px of list rows each with 2-3 pill chips and two links.",
+      "fix": [
+        "Lead with one annotated visual of the year ahead (dates by month, Health Center Program dates marked) and readout cards that state findings, in the manner of /registry/."
+      ]
+    },
+    "Q2": {
+      "result": "FAIL",
+      "note": "Radii on the page: 999px (207: .fund-chip Estimated/Firm/flags, .btn), 20px (.fund-rows month cards, .table-wrap, .panel, details), 14px (.fund-glance li, .note, .fund-legend), 8px (select), 50% (crumb dot). Chips are pills. The select chevron is a data: SVG refused by the page's CSP (console: 'Refused to load the image data:image/svg+xml ... img-src self') so the selects show no arrow (screenshot 'All dates' box). Select 44 px vs button 48 px.",
+      "fix": [
+        "hc-funding.css: .fund-chip radius var(--r-sm) (6px); month cards, panels, notes 8-10 px.",
+        "Move the select chevron to a file under /public (img-src 'self') or a CSS-drawn arrow, so the select shows its control.",
+        "One control height (44 px) for selects and buttons."
+      ]
+    },
+    "Q3": {
+      "result": "PASS",
+      "note": "Light and dark looked at, 1366 and 375 (sample1-1366-dark-first-screen, sample1-375-dark): text, chips (Estimated amber, Firm green) and cards use dark tokens; no light box left. lowContrastCount 0 in all views."
+    },
+    "Q4": {
+      "result": "FAIL",
+      "note": "Sentences about the page itself: 'This calendar lists, in date order, ...', 'Every \"ahead\" and \"passed\" on this page is measured from that day.', 'Each date links to the page of the opportunity here and to the agency's own page.', 'Nothing on these pages is ranked...'. Estimated/Firm is explained twice (the forecast note box and the legend). Straight quotes around ahead/passed against curly elsewhere.",
+      "fix": [
+        "index.astro: cut the self-describing sentences from the lede and section heads; explain Estimated/Firm once (legend); use curly quotes."
+      ]
+    }
+  },
+  "shots": {
+    "1366-light": {
+      "path": "templates/health-centers/funding/index/f6a614c5addd/1366-light.jpg",
+      "sha256": "sha256:723bfd3b40491131443291bfef49b83e6a56c7b4f3c192a37b361f95794bba14"
+    },
+    "1366-dark": {
+      "path": "templates/health-centers/funding/index/f6a614c5addd/1366-dark.jpg",
+      "sha256": "sha256:755538133dce1603a70c8d4d228fff6c9ad30022daffff95c0a1fcf76e4bbf06"
+    },
+    "375-light": {
+      "path": "templates/health-centers/funding/index/f6a614c5addd/375-light.jpg",
+      "sha256": "sha256:2434fbc1dc827b4ca303df4d3087e81f38aee852d97550f5e0dd9a86d93436e9"
+    },
+    "375-dark": {
+      "path": "templates/health-centers/funding/index/f6a614c5addd/375-dark.jpg",
+      "sha256": "sha256:54c765ec9aa857bf7ff848b1d8fcc5920d6c98505bd3a1a93c2e0d04e428b131"
+    }
+  }
+}

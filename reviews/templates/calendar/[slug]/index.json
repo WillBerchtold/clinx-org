@@ -1,0 +1,159 @@
+{
+  "template": "calendar/[slug]/index",
+  "hash": "sha256:df9fdcf08e764fc19e9f1eea1572b50f0d10fe92ce739f322f73e9663239f0f8",
+  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 106a1f7) did not change; the screenshots moved outside the repository unchanged.",
+  "date": "2026-12-01",
+  "verdict": "FAIL",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-sweep-12",
+    "run": "ac7ff18c565440fd4",
+    "date": "2026-12-01"
+  },
+  "builder": {
+    "agent": "git:c4bedaa"
+  },
+  "samples": [
+    "/calendar/ks/",
+    "/calendar/ak/",
+    "/calendar/nv/"
+  ],
+  "fixSize": "M",
+  "summary": "A state's calendar is a long undifferentiated list of rows with every bill title cut to one line, no reader, no findings and no way to compare bills, on cards with 20 px corners.",
+  "rubric": {
+    "U1": {
+      "result": "FAIL",
+      "note": "First screen at 1366 (/calendar/ks/, 1366-light first screen): title plus a count lede ('111 dated steps of the 10 bills in the Kansas legislature that name the 340B program...'). It says what the rows are, not why the dates matter or who uses them (no named reader such as health center government-affairs staff or a state primary care association planning testimony).",
+      "fix": [
+        "src/components/CalendarPlace.astro, PageHead lede: add one sentence naming the reader and the use, e.g. 'Health center and hospital government-affairs staff use these dates to plan testimony and comments before a hearing or a vote.'"
+      ]
+    },
+    "U2": {
+      "result": "FAIL",
+      "note": "Picking works (tile map in the aside, Congress and Federal agencies links). Nothing can be compared or seen over time: /calendar/ks/ is 111 rows in date order with no way to narrow to one bill or one kind of step, no per-bill progress view, and no count by year or month beyond the '101 dates' summary label.",
+      "fix": [
+        "CalendarPlace.astro: add a per-bill summary above 'What has happened' (one line per bill: bill, last step, date, how far it got) so bills can be compared side by side.",
+        "Add a filter by bill and by kind (hearing, vote, session day) that works on the static list (all rows stay in the HTML).",
+        "Add a small month-by-month count strip (steps per month, per year) so change over time is visible."
+      ]
+    },
+    "U3": {
+      "result": "FAIL",
+      "note": "Every row links to its source in one click ('Official page' / 'The legislature’s site'); spot-checked KS SB 360 and NV SB 389. The one download, 'Calendar file (.ics)' (/calendar/ks/340b.ics, 45.7 kB), is named but not dated: the page never says when the file or the dates were last gathered, and there is no 'Get the data' link on the state page.",
+      "fix": [
+        "CalendarPlace.astro .cal-file: add 'Dates gathered <data.retrieved>' under the link, and a second link 'Get the data' to /data/#calendar as on /calendar/."
+      ]
+    },
+    "U4": {
+      "result": "FAIL",
+      "note": "No headline findings: the page goes from the count lede straight into rows. Recomputed the lede from the page: /calendar/ks/ has 113 .cal-row items, 2 of them session days, so 111 bill steps (matches the lede); /calendar/nv/ 17 rows - 6 session days = 11 ('Eleven' in the lede). Those counts are the only figures and are not findings.",
+      "fix": [
+        "CalendarPlace.astro: add 2-4 findings drawn from the rows above the list, e.g. 'SB 360 and SB 337 died in committee on 10 April 2026', 'N of the 10 bills got a hearing', 'the next date is X', labelled as counted by ClinX."
+      ]
+    },
+    "U5": {
+      "result": "FAIL",
+      "note": "'What has happened' on /calendar/ks/ is 101 rows for 2026 with no words saying what they show (14,280 px tall at 1366, 18,687 px at 375). Every bill title (.cal-title) is cut to one line with an ellipsis: 111 of 111 clamped on KS, 10 of 11 on NV (e.g. 'Enacting the Kansas consumer prescription protection and accountability act and providing f…').",
+      "fix": [
+        "calendar.css .cal-title: remove -webkit-line-clamp/line-clamp 1 (or show the title once per bill in the per-bill summary and drop it from each row).",
+        "CalendarPlace.astro: under 'What has happened' and 'Coming up' add one sentence giving the point (e.g. which bills moved and where they stopped), not a restatement of the rows.",
+        "Group a year's rows by bill or collapse repeat steps so a 100-row year is not one undifferentiated list."
+      ]
+    },
+    "S1": {
+      "result": "FAIL",
+      "note": "Measured in the browser at 1366: h2 'Coming up' -> first .cal-month 24 px, but open year <summary> -> first .cal-month 48 px on KS, AK and NV (.cal-year[open] > summary margin-bottom var(--s5) stacked on the flex gap var(--s5)). Month -> month 24 px; aside blocks 24 px; section -> note 24 px.",
+      "fix": [
+        "src/styles/calendar.css: delete '.cal-year[open] > summary { margin-bottom: var(--s5); }' so the summary sits 24 px above its first month like the h2 does.",
+        "calendar.css: delete '.cal-year .cal-month + .cal-month { margin-top }' (the flex gap already spaces months)."
+      ]
+    },
+    "S2": {
+      "result": "PASS",
+      "note": "Notes and captions measured at 1366: the 'Dates can move' note sits 24 px below the last list on KS, AK and NV; aside card -> card 24 px; map legend and readout panel same on every sample. measure.json noteGaps empty; no note touches its card."
+    },
+    "S3": {
+      "result": "FAIL",
+      "note": "Under 'What has happened' two rules sit 24 px apart (h2 border-bottom plus .cal-year border-top), visible on all three samples. /calendar/ak/ at 1366 has one date shown and the left column ends at ~870 px while the aside runs to ~1220 px, leaving a large empty area. KS aside card 'Kansas’s 340B bills' wraps a lone word ('got') onto its own line. Layout otherwise follows the laws/bills state pages (law-layout, aside on the right).",
+      "fix": [
+        "calendar.css: drop the border-top on the first .cal-year (.cal-section > h2 + .cal-year { border-top: 0; padding-top: 0 }) so there is one rule.",
+        "CalendarPlace.astro: on a page with no bill steps (AK), open every year or show the session days as one short card, and drop 'What has happened' as a section heading for a single date.",
+        "laws.css .law-score span: shorten the line to 'What each one is and how far it got' or set text-wrap: balance/pretty."
+      ]
+    },
+    "T1": {
+      "result": "PASS",
+      "note": "document.documentElement.scrollWidth = 375 at a 375 px viewport on /calendar/ks/, /calendar/ak/ and /calendar/nv/ (measure.json overflow.tooWide and scrollers empty); 1366 scrollWidth 1366. No tables on the page."
+    },
+    "T2": {
+      "result": "N/A",
+      "note": "No table on the page: the dates are a list (ul.cal-rows); measure.json tables empty on all three samples."
+    },
+    "D1": {
+      "result": "PASS",
+      "note": "No dollar figures on the page (measure.json dollars: 0 with cents, 0 long tails, 0 without cents on all samples); only counts and dates."
+    },
+    "D2": {
+      "result": "PASS",
+      "note": "Scripts off vs on: text length 36,296 vs 36,296 on KS, 1,000 vs 1,000 on AK, 4,501 vs 4,501 on NV; figuresMissingWithoutJs empty. Earlier years are <details> in the HTML, readable without script; every source link is plain <a>."
+    },
+    "D3": {
+      "result": "PASS",
+      "note": "Calendar is in the 340B menu (src/lib/site.ts) and the footer; the home page links /calendar/ directly (3 links), and the map there reaches a state page: 2 clicks. The aside has the way back ('Whole calendar'), Congress, Federal agencies, the other-states map and the state's other ClinX pages."
+    },
+    "D4": {
+      "result": "FAIL",
+      "note": "The aside's 'Other states' picker is the site tile map (StateMap, same design as the Scorecard), but there is no list of state names beside it as the second way in; the only other route is the two-letter tiles themselves.",
+      "fix": [
+        "CalendarPlace.astro .law-map: under the map add a closed <details> 'All states A to Z' listing every place with dates (full names, links), as the editor asked for readers who would sooner not use the map."
+      ]
+    },
+    "Q1": {
+      "result": "FAIL",
+      "note": "Beside /registry/ and /writing/whose-pharmacies/ at 1366: typography and the display title match (same PageHead, Bricolage title), and the aside readout cards are of the same family. Below them: no hero visual or annotation, no readout of numbers, no point; after the lede the page is a plain list of 111 cut-off rows (KS full-page shot) or a single row and blank space (AK).",
+      "fix": [
+        "Add a visual that carries the point at the top of the main column: e.g. a per-bill progress strip (introduced -> committee -> floor -> signed/died) or a month timeline of steps with the session window shaded, annotated with the 2-4 findings (see U4)."
+      ]
+    },
+    "Q2": {
+      "result": "FAIL",
+      "note": "Computed corner radii in main at 1366: 20px on ul.cal-rows, div.cal-file, a.law-score; 14px on div.note.law-advice and div.statemap-panel; 50% filled circle on span.dot (eyebrow); 999px pill on the active nav item '340B' and a.skip-link (375: 'Menu' button pill); 10px at 375 on the mobile menu. Only 4px (map legend keys) is on the 4/6/8/10 scale.",
+      "fix": [
+        "src/styles/tokens.css: --r-md 14px -> 8px and --r-lg 20px -> 10px (or point .cal-rows, .cal-file, .law-score, .note.law-advice, .statemap-panel at an 8 or 10 px token in calendar.css/laws.css/scorecard.css).",
+        "PageHead eyebrow span.dot (border-radius 50%): replace the filled circle with a 4 px square marker or drop it.",
+        "src/layouts/Base.astro / layout.css: the active nav item ('340B', and the 375 px 'Menu' button) and a.skip-link use border-radius 999px; use --r-sm (6 px)."
+      ]
+    },
+    "Q3": {
+      "result": "PASS",
+      "note": "measure.json lowContrastCount 0 in 1366/375 light and dark on all three samples. Dark shots (sample3 NV 1366-dark, sample1 KS 375-dark): cards, aside, map tiles (lilac with dark text, current state outlined), info note and footer all switch to the dark surface; no light box left behind."
+    },
+    "Q4": {
+      "result": "FAIL",
+      "note": "Wording issues: AK lede 'None of its bills on the list names the 340B program' is confusing (which list?) and says what the page is not; the count style differs between sibling pages ('111 dated steps' on KS vs 'Eleven dated steps' on NV); the .ics card spends a sentence on how calendar files work ('Open it in your calendar app, or subscribe to it').",
+      "fix": [
+        "CalendarPlace.astro lede for billCount 0: 'The days the Alaska legislature starts and ends its sessions. No Alaska bill names 340B yet.'",
+        "Use numerals for every count in the lede (drop numberWordCap here) so sibling pages read alike.",
+        ".cal-file p: cut to 'Kansas’s dates from the last year and everything ahead.'"
+      ]
+    }
+  },
+  "shots": {
+    "1366-light": {
+      "path": "templates/calendar/[slug]/index/df9fdcf08e76/1366-light.jpg",
+      "sha256": "sha256:fea3e0ac495f3872152f5f7b99199c74cbeed314ab7d104827156632183e13b6"
+    },
+    "1366-dark": {
+      "path": "templates/calendar/[slug]/index/df9fdcf08e76/1366-dark.jpg",
+      "sha256": "sha256:cdac19b74b764698fa9b732fe30fa377b08b4134047b5cbf17f1dd06fe197a0a"
+    },
+    "375-light": {
+      "path": "templates/calendar/[slug]/index/df9fdcf08e76/375-light.jpg",
+      "sha256": "sha256:ad0a09c2455b9ab843e3797fe825b65cacb8bdb06ca049ded6efb7718e51391b"
+    },
+    "375-dark": {
+      "path": "templates/calendar/[slug]/index/df9fdcf08e76/375-dark.jpg",
+      "sha256": "sha256:71f7cfe576b134806cf2d71976f0672669328318534ae705fab54ff49b81eca9"
+    }
+  }
+}

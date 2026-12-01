@@ -1,0 +1,135 @@
+{
+  "template": "writing/saved-as-a-workbook/index",
+  "hash": "sha256:2d5c4e9dd24fd567d12912633786f24663adbf5cc9b83728968ea9aece2dda7d",
+  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 106a1f7) did not change; the screenshots moved outside the repository unchanged.",
+  "date": "2026-12-01",
+  "verdict": "FAIL",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-sweep-23",
+    "run": "a80d245bd390b77bf",
+    "date": "2026-12-01"
+  },
+  "builder": {
+    "agent": "git:9acbffa"
+  },
+  "samples": [
+    "/writing/saved-as-a-workbook/"
+  ],
+  "fixSize": "M",
+  "summary": "Text-only article with no lede and no picture of the workbook it describes, plainly below Whose Pharmacies, plus no Writing side panel and off-scale pill/28px shapes.",
+  "rubric": {
+    "U1": {
+      "result": "FAIL",
+      "note": "First screen at 1366: the lede explains the Schedule Designer and asks where the work is kept between sittings; it names 'a clinic's template week' but not the reader (the practice manager or scheduler who builds the week). The why (no account, the file is the save) is clear; the who is only implied.",
+      "fix": [
+        "src/content/schedule-designer.md, first paragraph: name the reader, e.g. 'Practice managers and schedulers use the Schedule Designer to lay out a clinic's template week...'.",
+        "Add a one-line lede under the h1 (p.lede in the PageHead slot, as whose-pharmacies) with the point: your saved schedule is an Excel workbook you keep."
+      ]
+    },
+    "U2": {
+      "result": "N/A",
+      "note": "Article about a tool's save format, not a data page (0 tables, 0 figures)."
+    },
+    "U3": {
+      "result": "PASS",
+      "note": "No figures to source (0 dollar figures, 0 tables, no numbers but '15 or 20 minutes', which the linked tool shows). Every claim is about the ClinX tool, which is one click away ('Open the tool' -> /tools/schedule-designer/); UI names quoted ('Open a saved schedule', 'Remember this file on this computer', 'Forget this file', 'Use a saved schedule's set-up', sheet 'ClinX data') all exist in src/pages/tools/schedule-designer and src/scripts/schedule-designer. No downloads on the page."
+    },
+    "U4": {
+      "result": "N/A",
+      "note": "Not a data page; no data figures to draw findings from."
+    },
+    "U5": {
+      "result": "PASS",
+      "note": "Five h2s say what each part covers ('What the page writes', 'Opening it again', 'What to know before you rely on it', 'Why a file', 'Try it with the sample'); the four limits under 'What to know' each lead with a bold one-line point, then the reason."
+    },
+    "S1": {
+      "result": "PASS",
+      "note": "Computed gaps at 1366: section->section 32 px x5, h2->p 16 x5, p->p 16 x19, kicker->h1 16, h1->byline 16, last section->related 24, article->closing card 56. 375 identical except 5.8 px between two wrapped inline links in the Related line (inline wrap, not a block gap)."
+    },
+    "S2": {
+      "result": "PASS",
+      "note": "One note (Related line) 24 px under the last section; no notes under cards or tables; noteGaps empty at both widths."
+    },
+    "S3": {
+      "result": "PASS",
+      "note": "Same form as /writing/whose-pharmacies/ and /writing/inside-a-workbook/: kicker, h1, byline, 44rem column, closing .prod card at the same positions. No box inside a box."
+    },
+    "T1": {
+      "result": "PASS",
+      "note": "375: scrollWidth 375 = viewport, no scrollers or tooWide (light and dark); 1366: 1366, no tables."
+    },
+    "T2": {
+      "result": "N/A",
+      "note": "No table on the page."
+    },
+    "D1": {
+      "result": "PASS",
+      "note": "No dollar figures (withCents 0, noCents 0, longTails 0); no downloads."
+    },
+    "D2": {
+      "result": "PASS",
+      "note": "JS off vs on: 5570 = 5570 characters, figuresMissingWithoutJs empty; all sections and links are static HTML from src/content/schedule-designer.md."
+    },
+    "D3": {
+      "result": "FAIL",
+      "note": "Two clicks from home (Writing -> card) and the kicker links back to /writing/, but no right-side panel (asideNav false at both widths); siblings appear only as three 'Related' links at the foot.",
+      "fix": [
+        "Add the Writing section's right-side panel to this template at 1366 (the empty column right of the 44rem article): 'Back to Writing' link to /writing/ and the list of the other Writing pieces (Whose pharmacies?, Cleaner Copy, Check a page, No PHI, What are we renting, the two workbook articles) with the current one marked; at 375 place it after the article, before the closing card. Reuse the side-panel component the /registry/ section uses (asideNav true there)."
+      ]
+    },
+    "D4": {
+      "result": "N/A",
+      "note": "The page does not ask for a state."
+    },
+    "Q1": {
+      "result": "FAIL",
+      "note": "Beside /writing/whose-pharmacies/ at 1366: matching typography and hierarchy (same h1, kicker, byline, body), but no lede, no visual, no annotation, no readout; 3,858 px of text. The article's subject (a workbook with sheets for people plus a hidden 'ClinX data' sheet) is visual and is never shown. Plainly below the reference.",
+      "fix": [
+        "src/pages/writing/saved-as-a-workbook/index.astro: add p.lede under the h1.",
+        "Under 'What the page writes', add a static, themed SVG of the saved workbook's tab strip and sheets: Overview, one sheet per person (a small paper-week grid), Teams/Rooms/Kinds of time, and the hidden 'ClinX data' sheet set apart and labelled 'read back by the page'; annotate which part people read and which the page reads.",
+        "Render the four limits under 'What to know before you rely on it' as a 2x2 set of readout cards (8-10 px radius) instead of four bold-led paragraphs."
+      ]
+    },
+    "Q2": {
+      "result": "FAIL",
+      "note": "Radii in use at 1366 (computed): 999px on a.btn 'Open the tool', the active 'Writing' nav item, summary, a.to-top, a.skip-link; 28px on div.prod.article-end (the closing card); 20px on ul.nav-panel; 14px on links/summary; 50% on span.dot in the kicker. 14, 20, 28 px are off the 4/6/8/10 scale and the pill button, pill nav item and filled dot are the shapes the standard rules out.",
+      "fix": [
+        "src/styles/tokens.css: remap --r-md (14px) to 8px, --r-lg (20px) to 10px, --r-xl (28px) to 10px, and stop using --pill for buttons and nav items (use --r-sm 6px).",
+        "src/styles/layout.css .prod / .article-end: border-radius var(--r-xl) -> 10px.",
+        "src/styles/layout.css .btn and the active header nav link: border-radius var(--pill) -> 6px.",
+        "PageHead kicker span.dot: replace the filled 50% circle with a small square (2px radius) or drop it."
+      ]
+    },
+    "Q3": {
+      "result": "PASS",
+      "note": "lowContrast 0 in all four views; sample1-1366-dark shows body, bold lead-ins, related links and the bordered closing card readable; no light-theme surface left in dark; 375 dark the same."
+    },
+    "Q4": {
+      "result": "FAIL",
+      "note": "Mostly plain, and the site descriptions are current (CSP connect-src 'none' in public/_headers backs 'not allowed to connect'; UI labels verified in the tool source). But 'That raises a fair question.' is a stock bridge sentence that only stages the next one, and the opening paragraph's 'Like the other ClinX tools it does its work inside your browser' then 'If the page sends nothing and ClinX has no accounts' says the same thing twice in two paragraphs.",
+      "fix": [
+        "src/content/schedule-designer.md paragraph 2: delete 'That raises a fair question.' and start with 'A week for a whole clinic takes a while to lay out...'.",
+        "Same paragraph: cut 'If the page sends nothing and ClinX has no accounts,' to 'With no account to save to,' since paragraph 1 already says the page sends nothing."
+      ]
+    }
+  },
+  "shots": {
+    "1366-light": {
+      "path": "templates/writing/saved-as-a-workbook/index/2d5c4e9dd24f/1366-light.jpg",
+      "sha256": "sha256:19ca26b9abe90026e749119b98ca2f5fe433f79d7ff5a841af9803aa05db5ed7"
+    },
+    "1366-dark": {
+      "path": "templates/writing/saved-as-a-workbook/index/2d5c4e9dd24f/1366-dark.jpg",
+      "sha256": "sha256:6c2a1a8ac08c1a338364ec7d98edd936a86a332f8c68aed57f0a260d94bf0061"
+    },
+    "375-light": {
+      "path": "templates/writing/saved-as-a-workbook/index/2d5c4e9dd24f/375-light.jpg",
+      "sha256": "sha256:1eda02d3a42efd76a737cb4c33dcf55845352550623ccac1b7ef2ae351cb3091"
+    },
+    "375-dark": {
+      "path": "templates/writing/saved-as-a-workbook/index/2d5c4e9dd24f/375-dark.jpg",
+      "sha256": "sha256:1cce4195423f7ed594dcf9df9d0cb04f264f8d38e74878582ebf7b4050c2dad4"
+    }
+  }
+}

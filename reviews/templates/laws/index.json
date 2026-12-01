@@ -1,0 +1,146 @@
+{
+  "template": "laws/index",
+  "hash": "sha256:480063072a1697a7aafe68c7d07c5d68b64364468295e60c615577725d7d21a6",
+  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 106a1f7) did not change; the screenshots moved outside the repository unchanged.",
+  "date": "2026-12-01",
+  "verdict": "FAIL",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-sweep-13",
+    "run": "ad4512106be0f3a16",
+    "date": "2026-12-01"
+  },
+  "builder": {
+    "agent": "git:8c3ddcf"
+  },
+  "samples": [
+    "/laws/"
+  ],
+  "fixSize": "L",
+  "summary": "A map and a list of kinds with no why, no headline findings, no comparison or change over time across 77 laws from 2019-2025, and 20 px/pill shapes; well below /registry/.",
+  "rubric": {
+    "U1": {
+      "result": "FAIL",
+      "note": "First screen at 1366 (sample1-1366-light-first-screen.png): title 'State 340B laws' and lede '41 states have passed laws about the 340B program, 77 laws in all. Pick a state...'. No sentence says why these laws matter or who uses them (no named reader such as health center pharmacy or compliance staff, state associations).",
+      "fix": [
+        "src/pages/laws/index.astro, PageHead .lede: lead with why the laws matter (e.g. they set what PBMs and drug makers may do to a covered entity's 340B savings) and name the readers (covered-entity pharmacy and compliance staff, state primary care associations), then the count"
+      ]
+    },
+    "U2": {
+      "result": "FAIL",
+      "note": "The reader can pick a state (tile map) or a kind (7 rows). Nothing compares or ranks states (most laws, which kinds each has) and nothing shows change over time, though every law carries a session year (2019 to 2025 seen on the state pages).",
+      "fix": [
+        "src/pages/laws/index.astro: add a laws-by-session-year visual (count of laws passed per year, stacked by kind) from getLaws().laws[].sessionYear",
+        "add a ranked states-by-kind view (state x kind grid or ranked bars) so states can be compared side by side"
+      ]
+    },
+    "U3": {
+      "result": "FAIL",
+      "note": "The counts (41 states, 77 laws, kind counts) link nowhere to a source; the only data link is 'Get the data' to the generic /data/ page, not a named, dated download of the laws file. Each law's official source is two clicks away (state page, then 'Read the law').",
+      "fix": [
+        "src/pages/laws/index.astro .law-use: link straight to the named laws file with its dataset version and date (e.g. 'laws.csv, dataset 0.8.0, retrieved 15 Nov 2026')",
+        "label the 41/77 counts as counted by ClinX from that file, with a link to it"
+      ]
+    },
+    "U4": {
+      "result": "FAIL",
+      "note": "No headline findings. Recomputed from the page: 41 of 51 map tiles are filled (10 grey: AK, WI, NY, MA, WY, NJ, KS, SC, DC, FL), matching '41 states'; kind counts sum to 23+48+14+9+2+6+3 = 105 for 77 laws, so at least 28 entries are laws counted under a second kind. None of this, nor e.g. 'payer/PBM laws are the commonest kind, 48 laws in 37 states', is stated as a finding.",
+      "fix": [
+        "src/pages/laws/index.astro: add 2-5 readout findings under the lede (e.g. most common kind, the year with most laws passed, states with none), each labelled as counted by ClinX"
+      ]
+    },
+    "U5": {
+      "result": "FAIL",
+      "note": "The map has no heading saying what it shows (only the legend); the kinds list has a heading 'Or pick a kind of law' that is an instruction, not what it shows. 'Free to use and build on' section is clear.",
+      "fix": [
+        "src/pages/laws/index.astro .law-map: add a heading such as 'States with a 340B law'",
+        "rename 'Or pick a kind of law' to a heading that says what the list is, e.g. 'Laws by what they do'"
+      ]
+    },
+    "S1": {
+      "result": "PASS",
+      "note": "Sibling gaps at 1366: map block to advice card 32 px (.law-top row gap 2rem), law-top to .law-use section 56 px (section spacing, same as other sections); kind rows are flush (border-separated, 0 px). At 375 the stacked map/kinds/advice blocks are 32 px apart (gapHistogram 32:2). Gaps of one kind are equal."
+    },
+    "S2": {
+      "result": "PASS",
+      "note": "Notes: 'A law that does two things is counted under both.' sits 14 px under the kinds list (.law-index gap 0.875rem); the map's hover note box sits 14 px under the legend (.law-map gap 0.875rem). measure noteGaps empty; both notes 14 px, none touching."
+    },
+    "S3": {
+      "result": "PASS",
+      "note": "Section home with the same PageHead form as other 340B section homes (dot + trail, h1, lede). Map left, kinds right, advice under map at 1366; single column at 375. No box inside a box; the left column ends about 60 px above the kinds list's end, not a stray area."
+    },
+    "T1": {
+      "result": "PASS",
+      "note": "375 px: scrollWidth 375, no scrollers, tooWide empty. 1366: no scrollers. No tables."
+    },
+    "T2": {
+      "result": "N/A",
+      "note": "No table on the page (measure tables: [])."
+    },
+    "D1": {
+      "result": "PASS",
+      "note": "No dollar figures on /laws/ (dollars: withCents 0, noCents [], longTails [])."
+    },
+    "D2": {
+      "result": "PASS",
+      "note": "Text length with JS 1795 = without JS 1795; figuresMissingWithoutJs empty. Per-state counts are in the HTML as tile aria-labels ('MT, Montana: 2 laws') and the hidden map cards."
+    },
+    "D3": {
+      "result": "PASS",
+      "note": "In the 340B menu and the footer (340B > State laws), one click from the home page. Section home, so no side panel is required; state and kind pages are one click from it."
+    },
+    "D4": {
+      "result": "FAIL",
+      "note": "Leads with the site's shared tile map (stateMapSvg via lawsMapSvg) - correct design. But there is no list of states as the second way in (the only list is of kinds); at 375 the tiles are about 22 px wide (sample1-375-light.png), too small to tap reliably, with no list to fall back on.",
+      "fix": [
+        "src/pages/laws/index.astro: add a list of the 41 states with their law counts (closed <details> or compact columns) under the map as the second way in, as the Scorecard does"
+      ]
+    },
+    "Q1": {
+      "result": "FAIL",
+      "note": "Beside /registry/ (hero readout of 232,731 with four readout cards and a chaptered story) this page is a map, a link list and a call-to-action card: typography and the tile map match the site, but it has no readout cards, no annotation and no visual that carries a point. Plainly below the reference.",
+      "fix": [
+        "src/pages/laws/index.astro: add a readout band under the lede (states with a law, laws in all, commonest kind, newest year) styled like /registry/'s readout",
+        "add one annotated visual carrying a point, e.g. laws passed per year by kind, with a callout on the peak year"
+      ]
+    },
+    "Q2": {
+      "result": "FAIL",
+      "note": "Radii in use: 999px (pill 'Get the data' and 'How the list is put together' buttons, 340B nav pill), 20px (.kind-index, .law-use), 14px (links/notes), 50% (dot). 20 and 14 px are outside 4/6/8/10; pills are not switches or radios.",
+      "fix": [
+        "src/styles/tokens.css or src/styles/laws.css: replace var(--r-lg) (20px) and var(--r-md) (14px) on .kind-index, .law-rows, .law-use, article.law, .law-score, .law-facts, .law-source, .law-quote with 8px / 6px (the 4-10 px scale)",
+        "src/styles (shared .btn): give .btn and .btn.ghost a 6px radius instead of var(--pill)"
+      ]
+    },
+    "Q3": {
+      "result": "PASS",
+      "note": "lowContrastCount 0 in 1366-light, 1366-dark, 375-light, 375-dark. Dark shot: map tones (lavender with-law vs navy without) stay distinct, cards use dark surfaces, no light box left over."
+    },
+    "Q4": {
+      "result": "FAIL",
+      "note": "'Point at a state to see how many laws it has.' only explains how the page works (and is false on touch). The lede's second sentence 'Pick a state to see what its laws do, who they apply to and where to read them' is also page instructions. The not-legal-advice box is repeated word for word on every state page as well.",
+      "fix": [
+        "src/pages/laws/index.astro StateMap rest.note: replace with the default card content or remove",
+        "cut the lede's 'Pick a state to see...' sentence; use the space for why it matters (see U1)"
+      ]
+    }
+  },
+  "shots": {
+    "1366-light": {
+      "path": "templates/laws/index/480063072a16/1366-light.jpg",
+      "sha256": "sha256:f69bfbbd872b5bb682e73d4bc96616567289aed1a3a4cb19c030696a43d06a17"
+    },
+    "1366-dark": {
+      "path": "templates/laws/index/480063072a16/1366-dark.jpg",
+      "sha256": "sha256:49366fdfff413e29e467ad9f617617b5b1ce3621b1f26d01057e520eff2e05b6"
+    },
+    "375-light": {
+      "path": "templates/laws/index/480063072a16/375-light.jpg",
+      "sha256": "sha256:5cf0a224105ee275530dffa0582947cebaf919f6a48490c2a9b491f5bc547745"
+    },
+    "375-dark": {
+      "path": "templates/laws/index/480063072a16/375-dark.jpg",
+      "sha256": "sha256:57547cc9ef17a375c484350492dde9ff043e0b252491d855f6c6b919d20e812c"
+    }
+  }
+}

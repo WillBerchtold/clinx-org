@@ -1,0 +1,154 @@
+{
+  "template": "data/index",
+  "hash": "sha256:6f08cc1ff35b0ba9c6d93d316e04bda36bce191d75702cd41f061d73c8e20662",
+  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 106a1f7) did not change; the screenshots moved outside the repository unchanged.",
+  "date": "2026-12-01",
+  "verdict": "FAIL",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-sweep-16",
+    "run": "a9b48b79b1d3d1a65",
+    "date": "2026-12-01"
+  },
+  "builder": {
+    "agent": "git:106a1f7"
+  },
+  "samples": [
+    "/data/"
+  ],
+  "fixSize": "M",
+  "summary": "The page is a 35,388 px file list with a 25,800 px data dictionary inline whose line_items.csv key tables scroll sideways even at 1366 px (1,485 px table in a 707 px box), and its first screen never says who uses the files or why.",
+  "rubric": {
+    "U1": {
+      "result": "FAIL",
+      "note": "1366 first screen (sample1-1366-light-first-screen.png): title 'Data', lede 'Every figure on this site, as files you can download...' about how figures are kept, two buttons and the On this page list. No named reader (clinic finance staff, a state health center association, a researcher or reporter) and no reason the files matter.",
+      "fix": [
+        "src/pages/data/index.astro, PageHead lede: lead with who uses the files and for what, e.g. 'Researchers, reporters and health center finance staff use these files to check a figure against its filing or run their own counts; every row keeps the official link.' Keep the 'kept as filed' sentence second."
+      ]
+    },
+    "U2": {
+      "result": "N/A",
+      "note": "Not a data page: a downloads hub (file list, version, citation, data dictionary). It shows no figures to pick, compare or chart; the figures live on the 340B and health centers pages."
+    },
+    "U3": {
+      "result": "FAIL",
+      "note": "Each file has a Download link, a SHA-256 and (for the dataset files) a size, and health centers groups carry their date ('Files of 16 November 2026'). But the 21 files in the 340B downloads list carry no date at the list: the retrieval dates sit in the Version section about 4,500 px below (top 7,788 px vs list at 666 px). bills.csv, 340b-bills.json, notices.csv, 340b-notices.json, events.csv, 340b-events.json, 340b-reporting-states.json and drug-rows-ri-2025.csv show no size, although the note under the list says 'Each file of the dataset shows its size'.",
+      "fix": [
+        "src/pages/data/index.astro, 340B downloads section: add a dated line above ul.files like the health centers groups (p.small.muted: 'Filings retrieved up to {formatDate(data.dataDate)}; bills and notices {formatDate(billsRecord.retrieved)}').",
+        "Same section, billFiles, reporting-states and drugFiles <li>: add the p.small.muted size line (sizeOf of the served file) so every download shows its size."
+      ]
+    },
+    "U4": {
+      "result": "N/A",
+      "note": "Not a data page: no figures are shown, only files, versions and field definitions, so there are no headline findings to draw."
+    },
+    "U5": {
+      "result": "FAIL",
+      "note": "Every section has an h2 and the dictionary has an h3 per file. But section 07 'Data dictionary' runs 25,801 px at 1366 (top 9,113 px of a 35,388 px page) and 39,335 px at 375: 16 tables and dozens of paragraphs printed open, one after another, with no words on what a reader would use it for. It reads as a pasted reference document. The health centers files have no dictionary at all on the page.",
+      "fix": [
+        "src/pages/data/index.astro, data-dictionary section: render each file's section (fileSections.map) inside a closed <details> with the file name and its one-line description as the <summary>, so the section is a scannable list of 14 files; keep it in the HTML so nothing depends on JS.",
+        "Add one sentence at the top of the section saying what the dictionary is for (the meaning of each column of the 340B files) and link, per health centers group, to where its columns are explained."
+      ]
+    },
+    "S1": {
+      "result": "FAIL",
+      "note": "Gaps measured in the browser at 1366 and 375 (same values): in the split-body sections every sibling gap is 16 px (p->ul.files, ul.files->note, note->h3, p->dl.facts, p.head-tag->p.panel). In the data dictionary (prose doc) a paragraph-to-table gap is 32 px, paragraph-to-paragraph 32 px, table->next h3 48 px and h3->p 28 px. So the same kind of gap (text -> card/table) is 16 px in sections 01-06 and 32 px in section 07; heading-above gaps are 16 px (p.small -> h3 in Health centers) vs 48 px (in the dictionary).",
+      "fix": [
+        "src/styles/layout.css .prose / .doc block margins (and .prose .table-wrap margin-top) vs src/styles/pages.css .split-body gap: var(--s4): pick one step for text->block gaps (var(--s4) or var(--s6)) and use it in both, and one step for the space above an h3 in a section (h3 in the Health centers groups and in the dictionary)."
+      ]
+    },
+    "S2": {
+      "result": "PASS",
+      "note": "Notes measured: the note under each ul.files card (the 340B list note and the four health centers group notes) sits 16 px below its card at 1366 and 375; the date lines (p.small.muted) above the cards sit 16 px above them. No note touches its card. The paragraphs after dictionary tables (32 px) are body text, not notes."
+    },
+    "S3": {
+      "result": "FAIL",
+      "note": "Page form matches its section sibling /data/assistants/ (PageHead with trail, OnPage list, .split sections). But (1) the button row '340B data' / 'Health centers data' repeats On this page items 01 and 02 directly below it (sample1-1366-light-first-screen.png); (2) the left 4fr column beside the 25,801 px dictionary holds only the h2 'Data dictionary', leaving a column of empty space over 25,000 px tall, and beside the 3,708 px Health centers section the same.",
+      "fix": [
+        "src/pages/data/index.astro PageHead: remove the p.btn-row with the two ghost buttons (the On this page list already links both).",
+        "Make the h2 of long .split sections sticky (position: sticky; top: var(--s6)) in src/styles/pages.css .split > h2, or put the dictionary in the collapsed form under U5 so the empty column shrinks."
+      ]
+    },
+    "T1": {
+      "result": "FAIL",
+      "note": "At 375: document scrollWidth 375 (no page scroll) but 7 dictionary div.table-wrap boxes scroll sideways on their own (scrollWidth 384, 360, 420, 344, 374, 798 and 1,283 in a 341 px box). At 1366: two line_items.csv key tables scroll sideways (922 and 1,485 px tables in a 707 px div.table-wrap); in c16/wide-1366.png the 'What it is' column is off screen and the row 'administered_acquisition_cost, administered_payments_actual, administered_paymen...' is cut.",
+      "fix": [
+        "The dictionary's key tables (line_items.csv, Vermont/Minnesota/Ohio keys, from the dataset's data dictionary markdown rendered by src/lib/markdown.ts renderSections): add overflow-wrap:anywhere / word-break on code inside .prose table td, and let the first column wrap its comma-separated keys one per line, so no table exceeds its box.",
+        "At 640 px and below restructure .prose tables of 3-4 columns as a list of lines (key on its own line, meaning under it), as the 2-column Column|Meaning tables already read."
+      ]
+    },
+    "T2": {
+      "result": "FAIL",
+      "note": "16 tables, all in the dictionary. The 2-column 'Column | Meaning' tables are fine. The line_items key tables use raw field names as headings ('label_as_filed', 'row_kind', 'unit') with no key, mix heading orders across tables ('schedule|line|label_as_filed|unit' vs 'schedule|What it is|line|unit'), have no equal value-column widths, and are squeezed at 375 (4 columns in 341 px, widths 344-1,283 px) instead of restructured.",
+      "fix": [
+        "Dictionary key tables: give them one column order and short plain headings (Key, What it is, Line, Unit) with the field names in a key line above the table.",
+        "At 375 show these 3-4 column tables as a list of lines (see T1 fix)."
+      ]
+    },
+    "D1": {
+      "result": "PASS",
+      "note": "measure.json dollars: 0 with cents, 0 long tails; the only match is '$5' from '$5,000' in the dictionary prose ('under_5000 is the form's one row for items each below $5,000'), a form threshold, not a figure. The page shows no dollar figures."
+    },
+    "D2": {
+      "result": "PASS",
+      "note": "jsOff: text length 46,156 characters with and without JavaScript; figuresMissingWithoutJs is empty. File list, hashes, version, citation and dictionary are all in the HTML."
+    },
+    "D3": {
+      "result": "PASS",
+      "note": "'Data' is in the main menu (1 click from home, active pill in sample1-1366-light-first-screen.png). It is the section's top page, so it needs no way back; its one child /data/assistants/ is linked from section 03."
+    },
+    "D4": {
+      "result": "N/A",
+      "note": "The page does not ask the reader to pick a state."
+    },
+    "Q1": {
+      "result": "FAIL",
+      "note": "Beside /registry/ (refs/registry/sample1-1366-light-first-screen.png): /data/ matches it in type (same Bricolage title, Instrument Sans lede, the numbered On this page list) and colour. It has no hero visual, no readout cards (e.g. how many files, rows, states, years, last refresh) and no annotation; the first screen below the fold is a mono file list with 64-character hashes. Plainly below the registry's first screen.",
+      "fix": [
+        "src/pages/data/index.astro PageHead: add a readout row like the registry's (count of files, states with filings, health centers covered, last refreshed date) built from getDataset() and hcGroups.",
+        "Move the SHA-256 lines behind a smaller, quieter treatment (e.g. a copyable 'SHA-256' detail) so the list reads as files, not hashes."
+      ]
+    },
+    "Q2": {
+      "result": "FAIL",
+      "note": "Radii in use (computed, main + header): 999px on a.btn, a.btn.ghost, summary (pills, --pill token); 20px on ul.files, p.panel, div.table-wrap, nav (--r-lg); 14px on summary/ul/a (--r-md); 50% on span.dot (a filled circle in the trail). Allowed scale is 4/6/8/10 px. Control heights differ: a.btn.ghost 48 px in the hero, 40 px for every Download button.",
+      "fix": [
+        "src/styles/tokens.css: set --r-md to 8px and --r-lg to 10px; replace border-radius: var(--pill) on .btn in src/styles/layout.css with var(--r-sm) or 8px.",
+        "src/styles/pages.css .files .btn: drop min-height: 2.5rem so Download buttons share the 48 px .btn height (or set both to one value).",
+        "Trail dot (span.dot in PageHead.astro): make it a 4px-radius square or remove it."
+      ]
+    },
+    "Q3": {
+      "result": "PASS",
+      "note": "lowContrast: 0 items in 1366-light, 1366-dark, 375-light and 375-dark. Looked at sample1-1366-dark.png and sample1-375-dark-first-screen.png: file cards, hashes, buttons and the nav use the dark surface and borders; no light box left behind."
+    },
+    "Q4": {
+      "result": "FAIL",
+      "note": "(1) The meta description says only 'Download the 340B state filings dataset ...' though the page also serves the health centers files: not current. (2) The SHA-256 explanation is said twice ('The line under each file is its SHA-256, so you can confirm your copy matches' under the 340B list and again in the Health centers intro). (3) The On this page item reads 'AI assistants' but the section heading is 'Ask through an AI assistant'. (4) The 340B list note 'Each file of the dataset shows its size under its description' only explains how the page works, and is untrue for 8 files.",
+      "fix": [
+        "src/pages/data/index.astro Base description: name both: 'Download the ClinX 340B and health centers data as CSV and JSON files ...'.",
+        "Keep the SHA-256 sentence once (in the lede or the first list's note) and cut it from the Health centers intro paragraph.",
+        "Make the OnPage label and the h2 the same words.",
+        "Cut 'Each file of the dataset shows its size under its description.' from the note under the 340B list."
+      ]
+    }
+  },
+  "shots": {
+    "1366-light": {
+      "path": "templates/data/index/6f08cc1ff35b/1366-light.jpg",
+      "sha256": "sha256:6bfb36e12b2d73fb6d57623b1f6736ab926bf101c92efb6623484c19eeff6fae"
+    },
+    "1366-dark": {
+      "path": "templates/data/index/6f08cc1ff35b/1366-dark.jpg",
+      "sha256": "sha256:c06b6caeda616a72d0f968d77f672a20caba3b7593b7e6de9730d058bdc357f7"
+    },
+    "375-light": {
+      "path": "templates/data/index/6f08cc1ff35b/375-light.jpg",
+      "sha256": "sha256:b253061c0e73642921bd65c40180d62142741ee01970fafb7c8e392efb6dda56"
+    },
+    "375-dark": {
+      "path": "templates/data/index/6f08cc1ff35b/375-dark.jpg",
+      "sha256": "sha256:6454f74b4a58aff6838ba8ba8f3b3d4e2523bf6345898a90ca7785ac38790a17"
+    }
+  }
+}

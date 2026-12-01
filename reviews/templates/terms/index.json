@@ -1,0 +1,130 @@
+{
+  "template": "terms/index",
+  "hash": "sha256:6e37c243d06019a95e6728970c1fc4ada5f57442fa3f198591e27d68861f0b0a",
+  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 106a1f7) did not change; the screenshots moved outside the repository unchanged.",
+  "date": "2026-12-01",
+  "verdict": "FAIL",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-sweep-26",
+    "run": "a44829da77cd0e49a",
+    "date": "2026-12-01"
+  },
+  "builder": {
+    "agent": "git:32ad742"
+  },
+  "samples": [
+    "/terms/"
+  ],
+  "fixSize": "M",
+  "summary": "A 4,507 px wall of 17 legal sections with no on-page contents list, on an off-scale 44 px section padding and the site's pill and 14-20 px radii.",
+  "rubric": {
+    "U1": {
+      "result": "PASS",
+      "note": "1366 first screen (sample1-1366-light-first-screen.png): lede 'ClinX costs nothing to read and use. These terms say what you may do with it and what it does not promise. Last changed 16 November 2026.' then 'Who runs ClinX' and 'Agreeing to these terms' ('If you use ClinX for an organization...'). The reader (anyone using or reusing the site, the data, the tools or the connector) and why the page matters are stated in plain words; this is a policy page, not a data page."
+    },
+    "U2": {
+      "result": "N/A",
+      "note": "Terms of use is a policy page; it shows no data to pick or compare."
+    },
+    "U3": {
+      "result": "PASS",
+      "note": "No data figures. The two numbers (US$100 liability cap, 200 requests a minute) are ClinX's own terms; the licence and citation claims link one click away (/data/#cite, /about/#licences), as do corrections (/about/#corrections) and the privacy page."
+    },
+    "U4": {
+      "result": "N/A",
+      "note": "Not a data page."
+    },
+    "U5": {
+      "result": "PASS",
+      "note": "All 17 sections carry an h2 that names what they hold (Who runs ClinX, What you may do with the data, Not advice, How accurate the data is, No warranty, Limit of liability, The law that applies, ...); each body is prose, not a list of rows."
+    },
+    "S1": {
+      "result": "FAIL",
+      "note": "Measured in the browser: every section.split has padding-block 44 px at 1366 (clamp(1.75rem,4vw,2.75rem); 28 px at 375), so section to section is 88 px; uniform, but 2.75 rem is not a step of the --s scale (--s6 32, --s7 56). Head to first section: .after-product margin-top 56 px (--s7), lede bottom to first rule 96 px at 1366 and 56 px at 375. Inside .split-body paragraphs are 16 px apart (--s4) throughout.",
+      "fix": [
+        "src/styles/pages.css .split: padding-block clamp(1.75rem, 4vw, 2.75rem) -> var(--s6) at 375 and var(--s7) at wide widths (e.g. clamp(var(--s6), 4vw, var(--s7))), so section spacing lands on scale steps; same change fixes About, Privacy, Data and Methods."
+      ]
+    },
+    "S2": {
+      "result": "PASS",
+      "note": "No notes, captions or source lines under any card or table (measure noteGaps [] at both widths); the only text blocks are section paragraphs, 16 px apart."
+    },
+    "S3": {
+      "result": "PASS",
+      "note": "Same page form as the sibling ClinX pages (About, Privacy, Data): PageHead with kicker, display h1 and lede, then heading-left / text-right .split sections divided by 1 px rules. No box inside a box; no grid with a lone item. The empty left column beside long bodies is the split form. Top-level page in the footer's ClinX group, so no side panel is owed."
+    },
+    "T1": {
+      "result": "PASS",
+      "note": "375 px: scrollWidth 375 in light and dark, scrollers [] , tooWide []; sections stack heading over text. 1366: scrollWidth 1366."
+    },
+    "T2": {
+      "result": "N/A",
+      "note": "No table on the page (tables: [])."
+    },
+    "D1": {
+      "result": "PASS",
+      "note": "Only dollar figure is the liability cap written 'one hundred U.S. dollars (US$100)'; a whole legal cap with the amount also in words is shown as a person expects it, no cents owed, no long tails."
+    },
+    "D2": {
+      "result": "PASS",
+      "note": "Scripts off vs on: text length 6201 vs 6201, figuresMissingWithoutJs []; the page has no script-built content."
+    },
+    "D3": {
+      "result": "PASS",
+      "note": "'Terms of use' is in the footer (ClinX group) on every page, one click from the home page; everything about the terms is on this one page."
+    },
+    "D4": {
+      "result": "N/A",
+      "note": "The page does not ask the reader to pick a state."
+    },
+    "Q1": {
+      "result": "FAIL",
+      "note": "Beside /registry/ and /writing/whose-pharmacies/ 1366 shots: it matches their type system (display h1, muted lede, display h2s, accent link underlines) and hierarchy. It falls plainly below them on wayfinding: the page is 4,507 px tall at 1366 and 6,935 px at 375 with 17 sections and no contents list, where /registry/ opens with a numbered chapter bar (1 The count ... 6 The states step in). A reader looking for 'Limit of liability' must scroll past 12 sections.",
+      "fix": [
+        "src/pages/terms/index.astro: after the PageHead, add an 'On this page' list of the 17 section ids (#who, #agreeing, #data, ... #rest), in the same style as the /registry/ chapter bar or a two-column plain list, so each term is one click from the top.",
+        "Optionally group the 17 h2s under three plain headings (Using ClinX / What ClinX does not promise / Legal) to shorten the list."
+      ]
+    },
+    "Q2": {
+      "result": "FAIL",
+      "note": "Radii in use (measure.json 1366): 999px x9 (skip link, Menu toggle at 375, nav current state), 20px x2 (ul.nav-panel), 14px x10 (nav dropdown links/summary), 10px at 375, 50% x1 (span.dot, the filled kicker circle beside 'CLINX'). 999px pills, 14/20 px radii and a filled circle are outside 4/6/8/10 px. All from the shared layout; the page itself adds none.",
+      "fix": [
+        "src/styles/tokens.css: --r-md 14px -> 8px, --r-lg 20px -> 10px, --r-xl 28px -> 10px; stop using --pill (999px) on buttons and links (keep it only for a switch).",
+        "src/styles/layout.css: .btn, the Menu toggle, the skip link and .site-nav a[aria-current='page'] -> border-radius var(--r-sm) (6px).",
+        "src/styles/layout.css .kicker .dot: drop the filled 50% circle (use a 4px-radius square mark like the /registry/ kicker, or no mark)."
+      ]
+    },
+    "Q3": {
+      "result": "PASS",
+      "note": "Low-contrast text 0 in light and dark at 1366 and 375. Dark shots (sample1-1366-dark-first-screen.png, 375-dark): headings, body, muted lede, rules and link underlines switch; the bold No warranty / Limit of liability blocks stay readable; no light box left."
+    },
+    "Q4": {
+      "result": "FAIL",
+      "note": "Points said more than once: 'check the official source' appears in Not advice ('check the official source'), How accurate the data is ('Check a figure or a date against the official source') and the connector section ('ask it for the official link and read the source'); 'do not suggest ClinX endorses' appears in What you may do with the data and again in Fair use ('do not suggest that ClinX endorses you or your product'), and 'not part of any government agency' / 'Do not present ClinX's data as an official record' overlap. 'Corrections are made in the open' and 'ClinX is not a company. If a company runs it later, this page will say so.' add words without a term. The site description ('the site clinx.org, its data files, its tools and its connector for AI assistants') is current.",
+      "fix": [
+        "src/pages/terms/index.astro #accuracy: keep the one 'check against the official source' sentence here; cut the matching sentence from #advice ('Before you act on anything here, check the official source and,' -> 'Before you act on anything here, where it matters, ask a qualified professional.').",
+        "#fair-use: cut 'and do not suggest that ClinX endorses you or your product' (already in #data).",
+        "#who: cut 'If a company runs it later, this page will say so.'; #accuracy: cut 'Corrections are made in the open.'"
+      ]
+    }
+  },
+  "shots": {
+    "1366-light": {
+      "path": "templates/terms/index/6e37c243d060/1366-light.jpg",
+      "sha256": "sha256:dca651835c3ff54426473077e544d2a5b2e8030c0e2b6f42154811a867979b8b"
+    },
+    "1366-dark": {
+      "path": "templates/terms/index/6e37c243d060/1366-dark.jpg",
+      "sha256": "sha256:bc728d0e4cc5f73bc6fcf6880daac7f8e4a9aaf9922c82a630603dba3653e21d"
+    },
+    "375-light": {
+      "path": "templates/terms/index/6e37c243d060/375-light.jpg",
+      "sha256": "sha256:b63ecddeb3029c9ffa51bb0c33d9af9ed21b17451379859ae5655228c1bccba7"
+    },
+    "375-dark": {
+      "path": "templates/terms/index/6e37c243d060/375-dark.jpg",
+      "sha256": "sha256:68a52742546b9c7a2327bdafb2bbf7e6d07d7ae814f5cff9a08f2fce1f11bcc8"
+    }
+  }
+}

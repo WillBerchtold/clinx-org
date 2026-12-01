@@ -1,0 +1,154 @@
+{
+  "template": "calendar/index",
+  "hash": "sha256:4a0f6064fcf7403235f14d164d0d3b214ad594c279a0cd9614a0ed0f3ee5dbbd",
+  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 106a1f7) did not change; the screenshots moved outside the repository unchanged.",
+  "date": "2026-12-01",
+  "verdict": "FAIL",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-sweep-12",
+    "run": "ac7ff18c565440fd4",
+    "date": "2026-12-01"
+  },
+  "builder": {
+    "agent": "git:8c3ddcf"
+  },
+  "samples": [
+    "/calendar/"
+  ],
+  "fixSize": "M",
+  "summary": "After a good map-and-cards first screen the page is ~10,000 px of date rows with no reader, no findings and no comparison, and it shows 30 November dates as still ahead on 1 December.",
+  "rubric": {
+    "U1": {
+      "result": "FAIL",
+      "note": "First screen at 1366 (sample1-1366-light-first-screen): title, lede '1,045 dated steps of the 258 bills that name the 340B program ... Pick Congress, federal agencies or a state to see its dates.', the tile map, two count cards and 'Next on the calendar'. Nothing says why the dates matter or who uses them (no named reader).",
+      "fix": [
+        "src/pages/calendar/index.astro PageHead lede: lead with the reader and the use, e.g. 'Health center and hospital government-affairs staff and state associations use these dates to be in the room for 340B hearings, votes and comment deadlines.' and drop 'Pick Congress, federal agencies or a state to see its dates.'"
+      ]
+    },
+    "U2": {
+      "result": "FAIL",
+      "note": "Pick works (tile map, Congress and Federal agencies cards). No compare: states are not ranked or set side by side (counts only appear on hover in the map readout); no change over time (no count of steps per month or year, no this-session vs last). 'Coming up' and 'Latest steps' are rows only.",
+      "fix": [
+        "index.astro: add a ranked view of places (e.g. 'Most active legislatures this session': place, bills, steps, next date) in the HTML.",
+        "Add a month-by-month count of steps (bars) across Congress and the states so the session rhythm and change over time is visible."
+      ]
+    },
+    "U3": {
+      "result": "FAIL",
+      "note": "Every row links its source in one click ('Official page', 'Federal Register', 'The legislature’s site'). Downloads 'Calendar file (.ics)' and 'Get the data' (/data/#calendar) are named but not dated; the page never says when the dates were gathered.",
+      "fix": [
+        "index.astro .law-use: add 'Dates gathered <data.retrieved>' beside the two buttons, and put the retrieval date in the lede area once."
+      ]
+    },
+    "U4": {
+      "result": "FAIL",
+      "note": "No headline findings: two readout cards give counts ('52 dated steps of its 340B bills', '59 dates of federal rules and notices'). Recomputed: /calendar/congress/ has 53 .cal-row items, 1 a session day, so 52 steps (matches). Counts are not findings.",
+      "fix": [
+        "index.astro: add 2-5 findings above 'Coming up', drawn from the calendar, e.g. how many legislatures open sessions in January 2027, which bills moved in the last 30 days, the next federal comment deadline; label totals as counted by ClinX."
+      ]
+    },
+    "U5": {
+      "result": "FAIL",
+      "note": "'Coming up' is 19 month groups of rows with no sentence on what they show (page 12,111 px at 1366, 16,225 px at 375), mostly session start/end days. 'Latest steps' intro restates what the rows are. Bill titles cut to one line (.cal-title line-clamp 1): 7 of 14 clamped at 1366, 13 of 14 at 375. Federal notice titles end mid-word ('Accrediting Organization (A…').",
+      "fix": [
+        "index.astro #coming: limit to the next 60-90 days with a link to each place for the rest, or fold months after the next two into <details>; add one sentence giving the point.",
+        "calendar.css .cal-title: remove the one-line clamp; CalendarRows.astro: show the notice's full title (no truncation) or a short ClinX name with the full title in a key.",
+        "#latest intro: replace the restatement with the point (what moved recently)."
+      ]
+    },
+    "S1": {
+      "result": "FAIL",
+      "note": "Gaps measured at 1366: sections 56 px (cal-section -> cal-section -> law-use); month groups 24 px (19 of 19); stacked cards in the right column (.law-index children: Congress card -> Federal card -> 'Next on the calendar' label -> list -> 'Everything coming up') 14 px, while the same .law-score cards on the sibling /calendar/<state>/ pages and the month cards here stack at 24 px.",
+      "fix": [
+        "laws.css / calendar.css .law-index on the calendar page: set gap: var(--s5) (24 px) to match the other stacked cards, and give the 'Next on the calendar' label margin-top var(--s5) with 8 px under it so it groups with its list."
+      ]
+    },
+    "S2": {
+      "result": "FAIL",
+      "note": "Notes under blocks sit at different distances: 'Everything coming up' 14 px under the .cal-next card; the 'Dates can move' note 32 px under the map (law-top row gap); the 'Latest steps' intro 24 px under its h2; map readout panel 16 px under the legend (shot). No note touches its card, but they are not even.",
+      "fix": [
+        "Put every note on one distance (e.g. 12 px under its card): .law-index-note margin-top, .law-top row-gap for .law-advice, .statemap-rest margin-top in state-map.css."
+      ]
+    },
+    "S3": {
+      "result": "PASS",
+      "note": "Same form as the sibling section fronts (/laws/, /bills/: PageHead, law-top with map left and readout cards right, sections below, 'Put it in your own calendar' band at the foot). Columns balance on the first screen (map 123-703 px, cards 760-1243 px); no box inside a box; the map readout panel is a deliberate hover readout, not a stray area."
+    },
+    "T1": {
+      "result": "PASS",
+      "note": "scrollWidth 375 at a 375 px viewport, 1366 at 1366 (measure.json tooWide and scrollers empty). No tables."
+    },
+    "T2": {
+      "result": "N/A",
+      "note": "No table on the page: dates are lists (ul.cal-rows, ul.cal-next); measure.json tables empty."
+    },
+    "D1": {
+      "result": "PASS",
+      "note": "No dollar figures on the page (measure.json dollars all 0); only counts and dates."
+    },
+    "D2": {
+      "result": "PASS",
+      "note": "Scripts off vs on: text length 15,818 vs 15,818; figuresMissingWithoutJs empty. Map tiles are plain <a> links (122 /calendar/xx/ links in the HTML); readout cards and every source link are static HTML."
+    },
+    "D3": {
+      "result": "PASS",
+      "note": "In the 340B menu (src/lib/site.ts 'Calendar') and the footer; the home page links /calendar/ directly (3 links): 1 click from home, states 2. As a section front it has no side panel, like /laws/ and /bills/."
+    },
+    "D4": {
+      "result": "FAIL",
+      "note": "Leads with the site tile map (StateMap strip, Scorecard design) with hover readouts: good. There is no list of states as the second way in: the only state links are the two-letter tiles; places appear by name only inside the date rows.",
+      "fix": [
+        "index.astro .law-map: add a closed <details> 'All states A to Z' (full names, count of dates, link) under the map legend."
+      ]
+    },
+    "Q1": {
+      "result": "FAIL",
+      "note": "Beside /registry/ and /writing/whose-pharmacies/ at 1366: the title, lede type and the map-plus-readout-cards opening are of the same standard, and dark mode is as careful. Below them: the map carries no point (every state but DC is the same blue, so it says nothing), there is no annotation or finding, and after the first screen the page is ~10,000 px of plain date rows.",
+      "fix": [
+        "Make the map carry the point: shade tiles by number of upcoming dates or by whether a 340B bill moved this session, with a legend scale, and annotate 2-3 states.",
+        "Follow the first screen with the findings (U4) and a dated visual (steps per month) before the lists."
+      ]
+    },
+    "Q2": {
+      "result": "FAIL",
+      "note": "Computed radii in main at 1366: 20px on a.law-score.bill-door, ul.kind-index.cal-next, ul.cal-rows, section.law-use; 14px on div.statemap-panel and div.note.law-advice; 999px pills on a.btn and a.btn.ghost ('Calendar file (.ics)', 'Get the data'), the active nav item and a.skip-link; 50% filled circle on span.dot. Only the 4px legend keys are on the 4/6/8/10 scale.",
+      "fix": [
+        "src/styles/tokens.css: --r-md 14px -> 8px and --r-lg 20px -> 10px (or point .cal-rows, .cal-file, .law-score, .note.law-advice, .statemap-panel at an 8 or 10 px token in calendar.css/laws.css/scorecard.css).",
+        "PageHead eyebrow span.dot (border-radius 50%): replace the filled circle with a 4 px square marker or drop it.",
+        "src/layouts/Base.astro / layout.css: the active nav item ('340B', and the 375 px 'Menu' button) and a.skip-link use border-radius 999px; use --r-sm (6 px).",
+        "layout.css .btn and .btn.ghost: border-radius var(--r-sm) (6 px) instead of 999px."
+      ]
+    },
+    "Q3": {
+      "result": "PASS",
+      "note": "measure.json lowContrastCount 0 in 1366 and 375, light and dark. 1366-dark first screen: map tiles switch to lilac with dark labels, DC 'no dates' tile stays distinct, cards and the list use the dark surface; 375-dark full shot shows no light box or border left over."
+    },
+    "Q4": {
+      "result": "FAIL",
+      "note": "'Next on the calendar' and 'Coming up' list 30 November 2026 items (GLOBE Model takes effect; California and Pennsylvania sessions end) as ahead on 1 December 2026: comingUp() counts from data.retrieved, and the page never states that date, so it reads as out of date. Sentences that explain the page: 'Pick Congress, federal agencies or a state to see its dates.'; 'Every earlier date is on the calendar of its state, of Congress or of federal agencies.'",
+      "fix": [
+        "index.astro: say 'As of <data.retrieved>' beside 'Next on the calendar' and the 'Coming up' heading (or filter on the build date as well as data.retrieved) so a past date is never shown as ahead.",
+        "Cut the two how-the-page-works sentences from the lede and the #latest intro."
+      ]
+    }
+  },
+  "shots": {
+    "1366-light": {
+      "path": "templates/calendar/index/4a0f6064fcf7/1366-light.jpg",
+      "sha256": "sha256:719290c3dc9d5babd697bf064c788134ac55d7c6224fccc3e5f2598e86ac9a6e"
+    },
+    "1366-dark": {
+      "path": "templates/calendar/index/4a0f6064fcf7/1366-dark.jpg",
+      "sha256": "sha256:7466e1e7683871b141b6c5e07c3e2e6d907305ac64f54ceaa8325607b8700e8d"
+    },
+    "375-light": {
+      "path": "templates/calendar/index/4a0f6064fcf7/375-light.jpg",
+      "sha256": "sha256:8dd4e5cddd007a306adc985ff8512e08c9507b073051cd39ff89942f1fcae956"
+    },
+    "375-dark": {
+      "path": "templates/calendar/index/4a0f6064fcf7/375-dark.jpg",
+      "sha256": "sha256:dc49d581b664f873aebdbaceceb678edb8432f08f859a3ae34f55392e1766de6"
+    }
+  }
+}

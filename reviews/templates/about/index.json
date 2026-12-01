@@ -1,0 +1,128 @@
+{
+  "template": "about/index",
+  "hash": "sha256:cb5a8c248c721e70b8aa784bf89e2d47bf17035659a94920a1bc4b629626e48d",
+  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 106a1f7) did not change; the screenshots moved outside the repository unchanged.",
+  "date": "2026-12-01",
+  "verdict": "FAIL",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-sweep-15",
+    "run": "a7987f2d1d0639b61",
+    "date": "2026-12-01"
+  },
+  "builder": {
+    "agent": "git:79d7caf"
+  },
+  "samples": [
+    "/about/"
+  ],
+  "fixSize": "S",
+  "summary": "A clean text page let down by pill buttons and 14-28 px radii, two button heights (48 vs 40 px), an off-scale section padding and a 'free' point made four times.",
+  "rubric": {
+    "U1": {
+      "result": "PASS",
+      "note": "1366 first screen (sample1-1366-light-first-screen.png): lede 'ClinX exists to put capable healthcare tools and data within reach of every clinic' and 'Why it exists': tools are gated behind six-figure contracts, so most clinics go without. Reader (clinics) and reason are named."
+    },
+    "U2": {
+      "result": "N/A",
+      "note": "About is a policy/description page, not a data page."
+    },
+    "U3": {
+      "result": "PASS",
+      "note": "The page shows no data figures; every section it names links one click to its page (16 links in 'What is here'), corrections link to the dataset's issue list, citation to /data/#cite."
+    },
+    "U4": {
+      "result": "N/A",
+      "note": "Not a data page."
+    },
+    "U5": {
+      "result": "PASS",
+      "note": "Every section has an h2 that says what it holds (Why it exists, What is here, How it works, Independence, Report a correction, Licences, How to cite); the 'What is here' list is grouped under 340B / Health centers / Tools labels with a one-line note per page."
+    },
+    "S1": {
+      "result": "FAIL",
+      "note": "Measured at 1366: every .split/.founder section has padding-block 44 px (clamp(1.75rem,4vw,2.75rem); 28 px at 375), so section-to-section is 88 px; uniform but 2.75rem/1.75rem are not steps of the --s scale (--s6 32, --s7 56). Inside .split-body: 16 px between paragraphs (var(--s4)), 32 px above each group label, 8 px label->list (uniform within kind).",
+      "fix": [
+        "src/styles/pages.css .split and .founder: padding-block clamp(1.75rem,4vw,2.75rem) -> clamp(var(--s6), 4vw, var(--s7)) or a single var(--s6)/var(--s7) step, the same on both rules."
+      ]
+    },
+    "S2": {
+      "result": "PASS",
+      "note": "measure noteGaps empty; the only block with text under it is the citation .panel: 16 px above and 16 px below (split-body gap var(--s4)), same as every other sibling in the column."
+    },
+    "S3": {
+      "result": "PASS",
+      "note": "Heading-left / text-right split form on every section, matching the sibling pages built from pages.css (Data, Methods, Privacy). The founder card is one dark surface with no card inside it (photo and dl sit directly on it). Left column empty space beside long sections is the split form, not a stray gap. Top-level page, so no side panel is owed."
+    },
+    "T1": {
+      "result": "PASS",
+      "note": "375 px: scrollWidth 375 in light and dark, scrollers []; the What-is-here rows stack name over note under 640 px. 1366: scrollWidth 1366."
+    },
+    "T2": {
+      "result": "N/A",
+      "note": "No table on the page (tables: [])."
+    },
+    "D1": {
+      "result": "PASS",
+      "note": "No dollar figures (withCents 0, noCents [], longTails [])."
+    },
+    "D2": {
+      "result": "PASS",
+      "note": "Scripts off vs on: text length 4519 vs 4519, figuresMissingWithoutJs []; the page has no script-built content."
+    },
+    "D3": {
+      "result": "PASS",
+      "note": "'About' is in the main menu and the footer, one click from home; the page holds everything about ClinX (purpose, contents, rules, founder, independence, corrections, licences, citation) on one page."
+    },
+    "D4": {
+      "result": "N/A",
+      "note": "The page does not ask the reader to pick a state."
+    },
+    "Q1": {
+      "result": "PASS",
+      "note": "Beside /registry/ and /writing/whose-pharmacies/ 1366 shots: as a text page it holds the same type system (display H1, large lede, display h2s), clear hierarchy, numbered 'How it works' rules in the accent display figure, and a founder readout card; nothing on it is plainly below those pages apart from the shape issues scored under Q2."
+    },
+    "Q2": {
+      "result": "FAIL",
+      "note": "Radii in use (1366): 999px x12 (.btn 'Read the methods', LinkedIn, X, nav current 'About', skip link), 20px x4, 14px x10, 28px x1 (div.founder-id), 50% x1 (filled kicker dot). Control heights differ: 'Read the methods' 48 px, LinkedIn and X 40 px (pages.css .founder-id .btn).",
+      "fix": [
+        "src/styles/tokens.css: set --r-md 14px -> 8px, --r-lg 20px -> 10px, --r-xl 28px -> 10px, and replace --pill 999px on buttons with --r-sm (6px); keep 999px only for a switch.",
+        "src/styles/layout.css .btn (line ~949): border-radius var(--pill) -> var(--r-sm); .site-nav a[aria-current='page'] (line ~243) pill -> var(--r-sm).",
+        "src/styles/layout.css/.kicker .dot and .nav-menu a[aria-current]::after: drop the filled 50% circle; use a 4px-radius square mark or a plain accent text label.",
+        "src/styles/pages.css .founder-id: border-radius var(--r-xl) (28px) -> 10px; .founder-photo img var(--r-lg) -> 8px.",
+        "src/styles/pages.css .founder-id .btn: drop the smaller min-height so LinkedIn/X match the 48 px .btn (or make every button on the page 40 px)."
+      ]
+    },
+    "Q3": {
+      "result": "PASS",
+      "note": "Low-contrast text 0 in both themes at both widths; dark shots (sample1-1366-dark.png, 375-dark): founder card, cite panel, list rules and accent numerals all switch; no light box left."
+    },
+    "Q4": {
+      "result": "FAIL",
+      "note": "Said repeatedly: that the site is free appears in 'What is here' ('Everything on this site is free to use'), rule 3 'Open' ('free to use, to check and to build on'), Independence ('free and stand apart') and Licences. 'Shown, not judged' is a neat X-not-Y pair. 'To cite the site, copy this line and put in the day you read it' explains page mechanics. The site description is current with this build (list is built from NAV and TOOL_LINKS).",
+      "fix": [
+        "src/pages/about/index.astro: keep 'free' once (What is here); cut rule 3's sentence to 'The data and the code can be checked and reused under the licences below.' and Independence's 'are free and' clause.",
+        "Retitle rule 2 'No grades' (one claim).",
+        "How to cite: 'Cite the site as:' before the panel, drop the instruction sentence's second half."
+      ]
+    }
+  },
+  "shots": {
+    "1366-light": {
+      "path": "templates/about/index/cb5a8c248c72/1366-light.jpg",
+      "sha256": "sha256:cc06cfc83dda91382c7fe92ee3e08ca825e844cb2416fae14eefe3243fc58bc3"
+    },
+    "1366-dark": {
+      "path": "templates/about/index/cb5a8c248c72/1366-dark.jpg",
+      "sha256": "sha256:47f6d2d953956acdb1eaded7fc91fde46a853429ffb416164c00fbff34fb2d49"
+    },
+    "375-light": {
+      "path": "templates/about/index/cb5a8c248c72/375-light.jpg",
+      "sha256": "sha256:760bc4c94eba386e4feefa3a8be8e78a1296e04622b280d0a166de75b6f05a0d"
+    },
+    "375-dark": {
+      "path": "templates/about/index/cb5a8c248c72/375-dark.jpg",
+      "sha256": "sha256:099b7654ec32998ae6b9d2e5e79e225adfcca32f0e917446e213e12edc14e23f"
+    }
+  }
+}

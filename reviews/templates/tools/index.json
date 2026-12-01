@@ -1,0 +1,131 @@
+{
+  "template": "tools/index",
+  "hash": "sha256:4bdc41cfaa34ff4aedb56212037f342a98b920f72eb774e87af02bfaa8130bab",
+  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 106a1f7) did not change; the screenshots moved outside the repository unchanged.",
+  "date": "2026-12-01",
+  "verdict": "FAIL",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-sweep-20",
+    "run": "aec6209d7eae23eca",
+    "date": "2026-12-01"
+  },
+  "builder": {
+    "agent": "git:9acbffa"
+  },
+  "samples": [
+    "/tools/"
+  ],
+  "fixSize": "M",
+  "summary": "A tidy hub, but the first screen names no reader, the card visuals are generic filled-circle steppers and a bare '0', and the 20 px cards and pills break the sober-shape rule.",
+  "rubric": {
+    "U1": {
+      "result": "FAIL",
+      "note": "First screen at 1366 (sample1-1366-light-first-screen): h1 'Tools' and lede 'Small tools for the work around clinic data. Each one runs in your browser and keeps your file on your computer.' It says what the tools are, not who uses them or why; no named reader (clinic schedulers, managers, analysts).",
+      "fix": [
+        "src/pages/tools/index.astro, PageHead lede: name the reader and the job, e.g. 'For clinic managers and analysts who build schedules and send report files to outside help', in one plain sentence; keep the 'stays on your computer' point once."
+      ]
+    },
+    "U2": {
+      "result": "N/A",
+      "note": "Not a data page: a hub of four tool links with no data set to pick, compare or follow over time."
+    },
+    "U3": {
+      "result": "PASS",
+      "note": "No figures on the page. Each card is one link straight to its tool (/tools/schedule-designer/, /tools/cleaner-copy/, /tools/file-check/, /writing/no-phi/demo/); 0 external links needed, no downloads."
+    },
+    "U4": {
+      "result": "N/A",
+      "note": "Not a data page: a list of tools, no data to draw findings from."
+    },
+    "U5": {
+      "result": "PASS",
+      "note": "One block (the four cards) under h1 'Tools'; each card has a kind label, the tool name and one sentence saying what it makes. No table, no dump."
+    },
+    "S1": {
+      "result": "FAIL",
+      "note": "Gaps measured at 1366: card grid row gap 18 px (.tool-cards gap 1.125rem), page head to cards 16/24, cards to note 32 px. 18 px is not a step of the spacing scale (tokens.css --s4 16 px, --s5 24 px).",
+      "fix": [
+        "src/styles/tools.css .tool-cards: gap: var(--s5) (24 px) in place of 1.125rem, so the grid gap is a scale step like every other block gap."
+      ]
+    },
+    "S2": {
+      "result": "PASS",
+      "note": "One note on the page: p.tools-note sits 32 px under div.tool-cards at both 1366 and 375 (noteGaps). No other note to compare; nothing touching."
+    },
+    "S3": {
+      "result": "PASS",
+      "note": "Page head (kicker, h1, lede) in the site's PageHead form, same as the other section hubs; 2x2 grid of four equal cards at 1366, one column at 375; no box inside a box; no lone card on a row; no stray empty area."
+    },
+    "T1": {
+      "result": "PASS",
+      "note": "375 px: document scrollWidth 375, no scrolling block (overflow.scrollers empty, tooWide empty). 1366: scrollWidth 1366. No tables."
+    },
+    "T2": {
+      "result": "N/A",
+      "note": "No table on the page (tables: [])."
+    },
+    "D1": {
+      "result": "PASS",
+      "note": "No dollar figures on the page (dollars: 0 with cents, 0 without, 0 long tails)."
+    },
+    "D2": {
+      "result": "PASS",
+      "note": "Text length with JS 978, without JS 978; figuresMissingWithoutJs empty. All four cards and links are static HTML."
+    },
+    "D3": {
+      "result": "PASS",
+      "note": "'Tools' is in the top menu (shown active at 1366) and in the footer under Data and tools: one click from home. It is the section root, so no side panel is owed; every tool is one click from here."
+    },
+    "D4": {
+      "result": "N/A",
+      "note": "The page does not ask the reader to pick a state."
+    },
+    "Q1": {
+      "result": "FAIL",
+      "note": "Beside /registry/ 1366 shots: the type scale matches (Bricolage h1, strong card titles, same header), but the cards' visuals carry no point. Three cards show the same row of numbered filled circles (a generic stepper, not the tool), and the demo card shows a bare 72 px '0' that means nothing until you open the demo. The registry's hero numbers each have a label; these do not. Plainly below the references in what the visual says.",
+      "fix": [
+        "src/pages/tools/index.astro: replace the .piece-steps row in each card with a small, real picture of the tool (a cropped still of its main screen, or a drawn miniature of the week grid / the column picker / the issue list).",
+        "src/pages/tools/index.astro 'Working demo' card: drop the bare .piece-zero '0', or label it ('0 requests sent') so the figure says what it counts."
+      ]
+    },
+    "Q2": {
+      "result": "FAIL",
+      "note": "Radii in use at 1366 (measure.json radii): 20 px on the four cards (.card uses --r-lg 20px), 14 px on menu links, 999 px pills (nav 'Tools' item, .piece-steps b circles), 50% on the kicker dot; the step markers are filled circles (sample1-1366-light: the active '4' and '3' are solid accent discs). Rubric allows 4/6/8/10 px and no filled circles.",
+      "fix": [
+        "src/styles/tokens.css: set --r-lg to 10px and --r-md to 8px (or give .tool-cards .card border-radius: 10px in src/styles/tools.css if the token change is to wait).",
+        "src/styles/article.css .piece-steps b: stop using border-radius var(--pill) and a filled background, or remove .piece-steps from this page as in Q1.",
+        "Site chrome (src/layouts/Base.astro nav current-item pill, .dot in layout.css): square to 6 px radius; this is shared and will change every template's hash."
+      ]
+    },
+    "Q3": {
+      "result": "PASS",
+      "note": "Dark (sample1-1366-dark, 375-dark-first-screen): card surfaces, borders, step discs and link colours all switch; lowContrastCount 0 in light and dark at both widths. Nothing left in light colours."
+    },
+    "Q4": {
+      "result": "FAIL",
+      "note": "The lede says each tool 'keeps your file on your computer'; the note under the cards says it again ('a file you choose has no way to leave your computer') and adds a sentence about how the pages work ('These pages cannot open a connection...'). Said twice.",
+      "fix": [
+        "src/pages/tools/index.astro p.tools-note: cut it to the link only ('How the tools keep your file on your computer: see Writing') or remove it, since the lede already makes the point."
+      ]
+    }
+  },
+  "shots": {
+    "1366-light": {
+      "path": "templates/tools/index/4bdc41cfaa34/1366-light.jpg",
+      "sha256": "sha256:c2bb7affa8832889003d9e58d3cdb5c79447f062b18988fc4e4ee5ecec1bdac8"
+    },
+    "1366-dark": {
+      "path": "templates/tools/index/4bdc41cfaa34/1366-dark.jpg",
+      "sha256": "sha256:8c17592d86d42cd8d0bd2d896e05c1b6c2d7ce2c26f5164b163f77010c11fc81"
+    },
+    "375-light": {
+      "path": "templates/tools/index/4bdc41cfaa34/375-light.jpg",
+      "sha256": "sha256:92d115133cf22a872af4e8cdca1ff9381a11332d36e3aab595ea18efe9f3c3b9"
+    },
+    "375-dark": {
+      "path": "templates/tools/index/4bdc41cfaa34/375-dark.jpg",
+      "sha256": "sha256:27d4f3aa39e79984307033832f50458ab1ff0e35de2c08fa65377b8e30e5b6c6"
+    }
+  }
+}

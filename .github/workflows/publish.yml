@@ -48,6 +48,8 @@ jobs:
         run: npm run build
       - name: Built site passes the safety scan
         run: npm run check:dist
+      - name: Every new or changed template and endpoint has a passed page review, and claims review where it states figures (reviews/README.md)
+        run: npm run check:reviews
       - name: Publish to ClinX.org
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

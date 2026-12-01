@@ -1,0 +1,137 @@
+{
+  "template": "writing/check-a-page/index",
+  "hash": "sha256:80eaab02925a97815e40320bf3e2ce2ce518a83307afe88ce131785421c6e096",
+  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 106a1f7) did not change; the screenshots moved outside the repository unchanged.",
+  "date": "2026-12-01",
+  "verdict": "FAIL",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-sweep-22",
+    "run": "a873a452adbddfef9",
+    "date": "2026-12-01"
+  },
+  "builder": {
+    "agent": "git:8e0b1a7"
+  },
+  "samples": [
+    "/writing/check-a-page/"
+  ],
+  "fixSize": "M",
+  "summary": "An all-text how-to with no figure showing the DevTools panel or page-source line it asks non-engineers to find, no named reader, and an empty right half where the Writing side panel should be.",
+  "rubric": {
+    "U1": {
+      "result": "FAIL",
+      "note": "First screen at 1366 (1366-light-first-screen): title, byline, then 'Some web tools say your file never leaves your computer... you do not need to be an engineer to test it.' It says why (do not take the claim on trust) but names no reader: only 'you'. The page never says who runs these checks (clinic staff about to put a patient report into a web tool, a compliance or IT officer vetting a vendor).",
+      "fix": [
+        "src/content/sends-nothing.md opening paragraph: name the reader and the moment in one sentence, e.g. that a clinic manager or compliance officer about to put a report with patients in it into a web tool can run these checks in five minutes",
+        "src/pages/writing/check-a-page/index.astro PageHead: add a one-line dek under the title (as /writing/whose-pharmacies/ has) carrying the same point"
+      ]
+    },
+    "U2": {
+      "result": "N/A",
+      "note": "An article (how-to / explainer), not a data page: no data set to pick, compare or track over time."
+    },
+    "U3": {
+      "result": "FAIL",
+      "note": "No figures, but the claims it rests on are not one step away. Check 3 says 'The article \"Reading a sensitive file without receiving it\" explains how the rule works' as plain quoted text (confirmed in the served HTML: no <a>); the reader must find the Related link at the bottom. The connect-src rule it tells readers to search for has no link to its definition.",
+      "fix": [
+        "src/content/sends-nothing.md, 'Check 3' section: make the quoted title a link to /writing/no-phi/ at the point it is named",
+        "same section: link `connect-src` to its definition (W3C Content Security Policy Level 3, connect-src directive, or MDN's page on it)"
+      ]
+    },
+    "U4": {
+      "result": "N/A",
+      "note": "An article, not a data page; it shows no figures from which to draw findings and states no ClinX total."
+    },
+    "U5": {
+      "result": "PASS",
+      "note": "Six h2 sections ('What you are checking', 'Check 1: turn the network off', 'Check 2: watch what the page sends', 'Check 3: read the page's own rule', 'What ClinX tools show you', 'Questions to ask about any tool'); each heading says what the section is and the prose gives the steps and the limit of each check. No tables or data blocks."
+    },
+    "S1": {
+      "result": "PASS",
+      "note": "Gap histogram at 1366 on /writing/check-a-page/: paragraph to paragraph 16 px (--s4) x20, list item to item 12 px (--s3) x6, section to section 32 px (--s6) x6, article to the end band 56 px (--s7) x1, related line 24 px (--s5) x1. Each kind is one token, equal within 0 px. The 6 px strong->p is the title/body pair inside the .prod band and the 0 px is inline, not block gaps."
+    },
+    "S2": {
+      "result": "PASS",
+      "note": "measure.json noteGaps is empty: no caption or source line sits under a card or table. The only note-like line, p.article-related ('Related: ...'), sits 24 px (--s5) below the last paragraph, nothing touches."
+    },
+    "S3": {
+      "result": "FAIL",
+      "note": "Title, crumb (WRITING / ARTICLE) and byline sit where they sit on /writing/whose-pharmacies/ and /writing/no-phi/, but at 1366 the article is a 44rem column and the right ~560 px is empty for the full 3507 px page (1366-light full shot): a stray empty area with no side panel, no 'On this page', nothing. No box inside a box.",
+      "fix": [
+        "src/pages/writing/check-a-page/index.astro: wrap the article in the two-column article layout used by the section's sibling pages and add a right-side panel (aside) holding the way back ('All writing' -> /writing/), an 'On this page' list built from sections[].id/title, and the other Writing pieces as sibling choices; at 375 px it drops below the byline as a closed <details>"
+      ]
+    },
+    "T1": {
+      "result": "PASS",
+      "note": "At 375 px documentElement.scrollWidth = 375 (viewport 375), scrollers [] and tooWide []; at 1366 scrollWidth 1366. No tables. Inline code spans wrap in the 375 shots."
+    },
+    "T2": {
+      "result": "N/A",
+      "note": "measure.json tables: [] at both widths; the page has no table."
+    },
+    "D1": {
+      "result": "PASS",
+      "note": "dollars: withCents 0, longTails [], noCents [] at 1366 and 375; the article states no dollar figure."
+    },
+    "D2": {
+      "result": "PASS",
+      "note": "jsOff: text length with JS and without JS equal, figuresMissingWithoutJs []. The article is rendered from markdown at build time (renderSections), so every section and link is in the HTML."
+    },
+    "D3": {
+      "result": "FAIL",
+      "note": "Reachable in two clicks (home -> Writing in the top menu -> article card), and everything about the piece is on its one page. But measure.json asideNav is false: the page sits inside the Writing section and has no right-side panel with the way back and the sibling pieces; the only way back is the 'WRITING' crumb.",
+      "fix": [
+        "src/pages/writing/check-a-page/index.astro: wrap the article in the two-column article layout used by the section's sibling pages and add a right-side panel (aside) holding the way back ('All writing' -> /writing/), an 'On this page' list built from sections[].id/title, and the other Writing pieces as sibling choices; at 375 px it drops below the byline as a closed <details>"
+      ]
+    },
+    "D4": {
+      "result": "N/A",
+      "note": "The page does not ask the reader to pick a state."
+    },
+    "Q1": {
+      "result": "FAIL",
+      "note": "Beside /writing/whose-pharmacies/ at 1366: it matches the typography (same display h1, crumb, byline, lead paragraph size, h2 scale) and the section rhythm. But whose-pharmacies has a dek, a sourced byline and visuals that carry its point; this page is 3,507 px of plain text with no visual at all. A how-to for non-engineers asking them to find the Network tab, the Clear button and a line in page source shows none of it, so it is plainly below the reference on 'a visual that carries the point'.",
+      "fix": [
+        "src/pages/writing/check-a-page/index.astro: add one annotated figure per check (e.g. Check 2: a drawn or captured DevTools Network panel with the Clear button, the request count bar and an empty list called out; Check 3: the page-source line with connect-src 'none' highlighted), built as HTML/SVG with text in the markup so it reads without JS, light and dark",
+        "add a dek under the title (see U1)"
+      ]
+    },
+    "Q2": {
+      "result": "FAIL",
+      "note": "Radii in use (measure.json 1366-light): 999px x10 (skip link, active 'Writing' nav pill, 'Open the tool' button), 28px (div.prod.article-end), 20px (ul.nav-panel), 14px x10, 50% (span.dot filled circle in the crumb), 6px (code). 28, 20, 14, pill and the filled dot are outside 4/6/8/10; the 28 px dark end band reads bubbly in both themes.",
+      "fix": [
+        "src/styles/layout.css .prod (the dark 'Open the tool' band, div.prod.article-end): border-radius var(--r-xl) 28px -> 10px",
+        "src/styles/layout.css .btn and the active nav item / 'Menu' button: border-radius var(--pill) 999px -> 6px or 8px, one height for both",
+        "src/styles/tokens.css: bring --r-md (14px) to 8px and --r-lg (20px, ul.nav-panel) to 10px so every radius on the page is 4, 6, 8 or 10 px",
+        "Base.astro / PageHead crumb span.dot (50% filled circle before 'WRITING'): drop it or make it a 2px-radius square"
+      ]
+    },
+    "Q3": {
+      "result": "PASS",
+      "note": "lowContrast 0 in 1366-light, 1366-dark, 375-light, 375-dark. In the dark shots the body, crumb, byline, code spans and the .prod band (navy with a border) all use dark-theme colours; nothing left in light colours. No charts or tables to lose meaning."
+    },
+    "Q4": {
+      "result": "PASS",
+      "note": "Plain short sentences throughout. Descriptions of the site are current: 'Each ClinX file tool shows a count of the requests it has made since you chose your file' is true of both file tools (src/scripts/cleaner-copy/main.ts and file-check/main.ts 'N requests since you chose a file'). No sentence explains how the page itself works, nothing repeated, no neat X-not-Y pairs found on a full read."
+    }
+  },
+  "shots": {
+    "1366-light": {
+      "path": "templates/writing/check-a-page/index/80eaab02925a/1366-light.jpg",
+      "sha256": "sha256:d577966b19a0119fb61d85fc4c9e10a905b9e1f0edae26bbf59e8d069205d78f"
+    },
+    "1366-dark": {
+      "path": "templates/writing/check-a-page/index/80eaab02925a/1366-dark.jpg",
+      "sha256": "sha256:e46b194e09c44aed4e35e51f7bc00b651514bd03056cdb097223e2e8f4c77fef"
+    },
+    "375-light": {
+      "path": "templates/writing/check-a-page/index/80eaab02925a/375-light.jpg",
+      "sha256": "sha256:938dcc7b5db30de20a184d0ccfcb062fee34fccc686650a1ee1c80dc4e5792aa"
+    },
+    "375-dark": {
+      "path": "templates/writing/check-a-page/index/80eaab02925a/375-dark.jpg",
+      "sha256": "sha256:fd17329b84dab7f58479e958f2d75cc238088cffd0ea0025cffde14b69358aa3"
+    }
+  }
+}

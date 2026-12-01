@@ -1,0 +1,167 @@
+{
+  "template": "writing/no-phi/demo",
+  "hash": "sha256:ac986ce4c73213f60280f7cc5b7d605483c509333366de90cd2e83de83a7a6e6",
+  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 106a1f7) did not change; the screenshots moved outside the repository unchanged.",
+  "date": "2026-12-01",
+  "verdict": "FAIL",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-sweep-24",
+    "run": "aa273d655ff4c2110",
+    "date": "2026-12-01"
+  },
+  "builder": {
+    "agent": "git:8e0b1a7"
+  },
+  "samples": [
+    "/writing/no-phi/demo/"
+  ],
+  "fixSize": "L",
+  "summary": "Not a guided app: one long explanatory page whose results tables scroll sideways at 375 px (781 px in 341 px), with whole-dollar tiles, pill/28px shapes and a false '0 files' figure without JavaScript.",
+  "rubric": {
+    "U1": {
+      "result": "FAIL",
+      "note": "1366 first screen: the lede says what the page does ('reads a pharmacy claims file inside your browser... The count stays at zero') but names no reader and no reason; who would use this (clinic pharmacy or 340B staff with a claims export) and why (the file carries patient IDs) is only in the separate article.",
+      "fix": [
+        "src/pages/writing/no-phi/demo.astro .lede: one sentence naming the reader and the stake, e.g. 'For clinic pharmacy staff: monthly totals from a claims export that carries patient IDs, without the file leaving this computer.' replacing the how-it-works sentences"
+      ]
+    },
+    "U2": {
+      "result": "N/A",
+      "note": "A tool demo on invented sample data, not a data page: the reader brings the file. (It does show payer groups side by side and 12 months, see U5/Q1 for how.)"
+    },
+    "U3": {
+      "result": "FAIL",
+      "note": "The page asks the reader to 'Read the page's policy' and says the counts come from the browser's record, but links no source: no link to the code (src/scripts/no-phi/), to the policy header, or to the sample generator; 3 links in main, all internal. Figures are the reader's own, so no agency source is owed, but the claims the page makes are not one step away.",
+      "fix": [
+        "demo.astro 'Check it yourself': link 'the page's policy' to the headers file in the public repo that sets connect-src 'none'",
+        "demo.astro: add one link 'The code' to src/scripts/no-phi/ in the repository"
+      ]
+    },
+    "U4": {
+      "result": "N/A",
+      "note": "Not a data page: the totals are of a randomly generated sample, so headline findings would be about invented data. Recomputed anyway on the sample run: margin $6,789,722.71 - $6,300,379.97 = $489,342.74 (matches the table); payer rows sum to $6,789,722.71 (matches 'All counted rows'). The page's totals are labelled as the page's own count."
+    },
+    "U5": {
+      "result": "FAIL",
+      "note": "After a run (my run, 'Use the sample file'), the Totals section is a generic h2 'Totals' over 4 tiles, an unlabelled bar chart, and three stacked tables, with only a restating line under them ('Rows read: 50,000. Counted: 50,000. Skipped: 0. File size: 7.03 MB...'). No words give the point; the bar chart has no values, no axis and months as '01'..'12' with no year; 'Rows skipped, by reason' is shown as a table of three zeros.",
+      "fix": [
+        "src/scripts/no-phi/main.ts results render: replace h2 'Totals' with a heading saying what it is ('Totals for 50,000 rows, Jan-Dec 2025') and one line with the point (margin as % of paid; largest payer)",
+        "main.ts barChart(): label months 'Jan'..'Dec' with the year once, add the value on hover and a max-value gridline label",
+        "main.ts: when every skip count is 0, show 'No rows skipped' instead of the zero table",
+        "drop the .demo-summary line's restatement; keep file size and time only"
+      ]
+    },
+    "S1": {
+      "result": "PASS",
+      "note": "Measured: .demo tool and proof cards gap 18 px (1.125rem); results-body children 18,18,18,18,18 px at 1366 and 375 (my results run); .demo to results 56 px; h2 to body 20 px. Gaps of one kind are equal."
+    },
+    "S2": {
+      "result": "PASS",
+      "note": "Notes: 'Every id... is invented' sits 16 px under the status line (flex gap 1rem); 'The count comes from...' 14 px (0.875rem gap) under the 0; the run summary sits 18 px under the skipped table; all 14-18 px, none touching. measure noteGaps []."
+    },
+    "S3": {
+      "result": "FAIL",
+      "note": "Box inside a box: the dashed .demo-drop (20px radius, own background) sits inside the bordered .demo-tool card (28px). At 375 'Choose a file' wraps to its own row under 'Use the sample file'. The results stack (tiles card, chart card, 3 table cards) is a column of five bordered boxes with no grouping.",
+      "fix": [
+        "src/styles/no-phi-demo.css .demo-tool: drop the outer border/background (let the drop zone be the only box), or drop .demo-drop's background and keep only its dashed border with no inner card",
+        "no-phi-demo.css: at <=480 px make the two buttons in .demo-drop .btn-row equal-width full-width stacked, so neither is a lone wrapped item",
+        "main.ts/no-phi-demo.css: put the payer and month tables under one bordered panel with a tab switch (By payer / By month) instead of three separate cards"
+      ]
+    },
+    "T1": {
+      "result": "FAIL",
+      "note": "375 px, after a run: page scrollWidth 375 OK, but the tables scroll sideways inside .table-wrap: 'Totals by payer type' 781 px in a 341 px wrapper, 'Totals by month' 700 px in 341 px (Acquisition, Dispensing fee and Margin columns cut off: 375-light.png of my run). At 1366 the tables fit (1118/1118).",
+      "fix": [
+        "src/scripts/no-phi/main.ts table(): below 600 px render each row as a list of lines (label, then Paid / Cost / Fee / Margin as label-value pairs) instead of a 6-column table in a scroller; remove the 'wrapper scrolls sideways' approach (comment line 145)"
+      ]
+    },
+    "T2": {
+      "result": "FAIL",
+      "note": "Tables have 5 value columns with long headings ('Margin (paid minus cost)', 'Acquisition cost', 'Dispensing fee') and no key; value columns are not one width (at 1366 the Margin column is visibly wider than Paid/Cost/Fee); at 375 the 5-value-column table is squeezed into a scroller, not restructured. Figures are right-aligned (td.num) in tabular numerals: that part holds.",
+      "fix": [
+        "main.ts SUM_HEADERS: short headings 'Rows', 'Paid', 'Cost', 'Fee', 'Margin' with a key under the caption ('Cost = acquisition cost; Margin = paid minus cost')",
+        "pages.css or no-phi-demo.css #results-body table: table-layout fixed with equal widths for the value columns (e.g. col.num width: 1fr equivalents)",
+        "at 375 restructure as in T1"
+      ]
+    },
+    "D1": {
+      "result": "FAIL",
+      "note": "The four tiles round to whole dollars without saying so: '$6,789,723 paid', '$6,300,380 acquisition cost', '$489,343 margin' while the tables below show $6,789,722.71 etc. (main.ts dollars() 'Whole dollars, for the large figures').",
+      "fix": [
+        "src/scripts/no-phi/main.ts tiles(): use money() (cents) for the tile values, or label the tiles 'rounded to the dollar'; cents preferred so tile and table agree"
+      ]
+    },
+    "D2": {
+      "result": "FAIL",
+      "note": "Scripts off vs on (measure figuresMissingWithoutJs ['7']; my check): with JS off the page states a false figure, 'Before that, the page loaded 0 files of its own' (JS on: 7), and the 'Use the sample file' and 'Try to send something' buttons do nothing with no notice; there is no <noscript>. A tool that computes from the reader's file must need JS, but the page must not show wrong figures without it.",
+      "fix": [
+        "src/pages/writing/no-phi/demo.astro: render the <details> load-count and the proof number with hidden, and unhide them from main.ts on start",
+        "demo.astro: add a <noscript> line in the tool card: 'This demo needs JavaScript; the article explains the method.' with the link"
+      ]
+    },
+    "D3": {
+      "result": "FAIL",
+      "note": "Reachable in one click from home (home links /writing/no-phi/demo/) and from /writing/ and /tools/. But no right-side panel (asideNav false): the way back is only the kicker trail and a text link at the bottom ('The article'); no sibling tools are offered.",
+      "fix": [
+        "demo.astro: add the section side panel (or a top back link plus a panel at >=1100 px) with 'Back to the article', 'All tools', and the sibling tools/articles"
+      ]
+    },
+    "D4": {
+      "result": "N/A",
+      "note": "The page does not ask for a state."
+    },
+    "Q1": {
+      "result": "FAIL",
+      "note": "Beside /registry/ at 1366: the dark readout card with the 0 and the stat tiles are at the registry's level. Below it, and below the editor's 'tools feel like guided apps' note: the demo is one long page, not numbered steps (pick a file -> see totals -> check it); results appear 700 px lower with no move to them, no way to start over or load another file; the bar chart has no values, axis or year and its labels are ~8 px at 375; three tables dumped one under another; the page is mostly explanatory sentences (see Q4).",
+      "fix": [
+        "demo.astro + main.ts: make it a 3-step app: 1 Pick a file (drop zone + proof counter), 2 Totals (tiles, chart, one table with a By payer/By month switch), 3 Check it (the three checks), with a step bar, Back and 'Load another file'",
+        "main.ts: on finish, move focus/scroll to step 2",
+        "main.ts barChart(): direct value labels or a labelled top gridline, 'Jan'..'Dec 2025', and at 375 legible labels (min 11 px)"
+      ]
+    },
+    "Q2": {
+      "result": "FAIL",
+      "note": "Radii in use: 28px (section.demo-tool, .demo-proof via --r-xl), 20px (.demo-drop, result cards, nav panel), 14px (links/summary, #send-result), 999px pills x12 (.btn 'Use the sample file', 'Choose a file', 'Try to send something', nav 'Writing'), 50% filled dots (kicker span.dot, .demo-status::before). Allowed: 4/6/8/10, no pills or filled circles. The 'Choose a file' ghost pill and filled pill are one height (both ~46 px), so control height holds.",
+      "fix": [
+        "src/styles/tokens.css: --r-md 14px, --r-lg 20px, --r-xl 28px are outside 4/6/8/10; remap to 6/8/10 (e.g. --r-md 6px, --r-lg 8px, --r-xl 10px)",
+        "src/styles/layout.css .btn: 999px -> 6px",
+        "src/styles/no-phi-demo.css .demo-status::before: replace the 9 px filled circle with a 2px-radius square, or a text state",
+        "PageHead span.dot: square mark or none"
+      ]
+    },
+    "Q3": {
+      "result": "PASS",
+      "note": "Checked both themes at 1366 and 375, before and after a run: lowContrast 0 in all four views; in dark the tool card, drop zone, proof card and result tables all switch (no light boxes left); the bars switch to a lighter accent on dark and keep their meaning; the code chip example.invalid is readable on the dark proof card in light theme."
+    },
+    "Q4": {
+      "result": "FAIL",
+      "note": "Many sentences explain how the page works, against the few-words rule for tools: lede 'It counts every request it makes while it works. The count stays at zero.'; 'The sample is 50,000 randomly generated rows, built in your browser's memory. Nothing is downloaded.'; 'The count comes from your browser's own record of what this page has loaded.'; 'This asks your browser to connect to example.invalid, an address that can never exist. The request carries nothing from your file. Your browser should refuse it.' (four sentences beside one button); 'The article explains how the page is built.'; 'Check it yourself' repeats the article's 'How to check it yourself' nearly word for word.",
+      "fix": [
+        "demo.astro .lede: one line (see U1)",
+        "demo.astro #drop-help: '50,000 invented rows, made in your browser.'",
+        "demo.astro .proof-ran: cut; .proof-test p: 'Sends to example.invalid. Your browser should refuse.'",
+        "demo.astro 'Check it yourself': keep as three short labels (Network panel / Offline / Policy) without the sentences, or move to the article only",
+        "cut 'The article explains how the page is built.'; keep the link as 'The article'"
+      ]
+    }
+  },
+  "shots": {
+    "1366-light": {
+      "path": "templates/writing/no-phi/demo/ac986ce4c732/1366-light.jpg",
+      "sha256": "sha256:06d912ea2d200aae14cc71c6a43ab8e07fd4ce559fb57d57b2572d899aea4067"
+    },
+    "1366-dark": {
+      "path": "templates/writing/no-phi/demo/ac986ce4c732/1366-dark.jpg",
+      "sha256": "sha256:579a912bcacb0bbf20ee0d68b60f62706474852bb0f6dfd19d0be720e6e67b36"
+    },
+    "375-light": {
+      "path": "templates/writing/no-phi/demo/ac986ce4c732/375-light.jpg",
+      "sha256": "sha256:b00d54e531f92420526fea4a9c631d5ce6f8397fc5c4e58dacffae7241d6355f"
+    },
+    "375-dark": {
+      "path": "templates/writing/no-phi/demo/ac986ce4c732/375-dark.jpg",
+      "sha256": "sha256:98a69a13e2f13b482848f8eb5e4e21f6c3fbb8c85311654223e42b68eaf57e3a"
+    }
+  }
+}

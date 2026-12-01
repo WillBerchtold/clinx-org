@@ -1,0 +1,137 @@
+{
+  "template": "data/assistants/index",
+  "hash": "sha256:9f6a4dd0c40a0eec55eea67962cbfac5f8c201caf0028cccee875d0a3b7d5238",
+  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 106a1f7) did not change; the screenshots moved outside the repository unchanged.",
+  "date": "2026-12-01",
+  "verdict": "FAIL",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-sweep-16",
+    "run": "a9b48b79b1d3d1a65",
+    "date": "2026-12-01"
+  },
+  "builder": {
+    "agent": "git:106a1f7"
+  },
+  "samples": [
+    "/data/assistants/"
+  ],
+  "fixSize": "M",
+  "summary": "A clear how-to page, but the first screen never says who would use it, the worked example mixes $12,708,722.27 with whole-dollar $2,756,624 without a word, and the page has no side panel back to Data; radii are pills and 14-20 px.",
+  "rubric": {
+    "U1": {
+      "result": "FAIL",
+      "note": "1366 first screen (sample1-1366-light-first-screen.png): title 'Use ClinX with an AI assistant' and lede 'An AI assistant such as Claude or ChatGPT can look things up in the ClinX open data while you talk to it...'. It says what the page does but names no reader (clinic finance staff, a 340B program manager, a reporter) and no reason to use it.",
+      "fix": [
+        "src/pages/data/assistants/index.astro PageHead lede: add who uses it and for what, e.g. 'For 340B and health center staff who want a figure and its source without searching the site: ...'."
+      ]
+    },
+    "U2": {
+      "result": "N/A",
+      "note": "Not a data page: a how-to page for connecting an AI assistant (address, steps, what it can answer). The worked example shows a few figures to illustrate one question, not a data set to work."
+    },
+    "U3": {
+      "result": "PASS",
+      "note": "Each worked-example figure names where it was read ('Filed with Ohio, cell H18', 'Reported to HRSA, Table 9E, line 1g') and each health center's block ends with two links, 'The filing with Ohio' and 'The report to HRSA', one click from the figures (sample1-1366-light.png, y about 5,500-5,950). No downloads on the page."
+    },
+    "U4": {
+      "result": "N/A",
+      "note": "Not a data page (how-to for an assistant); the worked example illustrates a lookup rather than presenting findings, and the page says 'ClinX draws no conclusion from them'."
+    },
+    "U5": {
+      "result": "PASS",
+      "note": "Every section has an h2 saying what it holds (The address, How to add it, What it can answer, Questions to try, A worked example, ...) and the sub-groups have labels (340B, Health centers, Across both). The worked example's intro gives the point (two agencies' records joined by the 340B ID) rather than restating the rows."
+    },
+    "S1": {
+      "result": "FAIL",
+      "note": "Sibling gaps measured at 1366 (same at 375): split-body gap 16 px throughout, and 32 px above each h3 (here-label 1rem margin + gap). But the label->list gap differs for the same kind of block: h3.here-label -> ul.repos is 8 px in 'What it can answer' (pages.css .split-body > .here-label + .repos margin-top: -0.5rem) while h3.here-label -> ul is 16 px in 'Questions to try' and h3.here-label -> dl.example-facts is 16 px in 'A worked example'.",
+      "fix": [
+        "src/styles/pages.css: remove margin-top: -0.5rem from .split-body > .here-label + .repos (or apply the same rule to every list under a .here-label) so a label sits one gap above its list everywhere."
+      ]
+    },
+    "S2": {
+      "result": "PASS",
+      "note": "Notes measured: the note under the address facts ('The address is for an assistant...') sits 16 px under dl.facts; p.example-links sits 16 px under each dl.example-facts; the 'Filed with Ohio / Reported to HRSA' lines are inside each dd under its figure. All at one distance; none touches its block."
+    },
+    "S3": {
+      "result": "PASS",
+      "note": "Same form as its sibling /data/ (PageHead with trail CLINX / DATA, two-column OnPage list, .split sections with h2 left and body right), checked side by side in the 1366 shots. No box inside a box: the VS Code pre.snippet sits directly in the section body. Buttons sit left-aligned under their steps."
+    },
+    "T1": {
+      "result": "PASS",
+      "note": "At 375: document scrollWidth 375, no element scrolls sideways (scrollers [] in measure.json), the pre.snippet wraps the URL. At 1366: no scrollers, no element past the viewport."
+    },
+    "T2": {
+      "result": "N/A",
+      "note": "No table on the page: the worked example uses a dl list of lines (label, figure, where it was read)."
+    },
+    "D1": {
+      "result": "FAIL",
+      "note": "measure.json: 4 figures with cents ($12,708,722.27, $11,276,445.01, $1,953,266.14, $1,345,125.22, the Ohio filings) and whole-dollar figures in the same lists ($2,756,624, $9,158,548, $4,713,678, $2,187,088 from HRSA's report, plus $0). The page never says the HRSA figures are whole dollars as HRSA publishes them, so one list mixes two formats unexplained.",
+      "fix": [
+        "src/lib/assistant-example.ts (the reported figures' text) or the template's example dl: show HRSA figures with cents ($2,756,624.00) like the Ohio ones, or add once under the first example block 'HRSA reports whole dollars.'"
+      ]
+    },
+    "D2": {
+      "result": "PASS",
+      "note": "jsOff: text length 10,563 characters with and without JavaScript; figuresMissingWithoutJs is empty. Steps, lookup list, example figures and links are in the HTML."
+    },
+    "D3": {
+      "result": "FAIL",
+      "note": "Reachable in 2 clicks (home -> Data in the menu -> 'Use ClinX with an AI assistant' button in section 03), with the trail link 'DATA' back. But it is a page inside the Data section with no right-side panel (asideNav false, no aside element): no way back to the downloads or to the sibling sections of Data beside the content.",
+      "fix": [
+        "src/pages/data/assistants/index.astro: add the section's right-side panel used on other section pages, with 'Back to Data' and the sibling choices (340B downloads, Health centers files, Data dictionary on /data/)."
+      ]
+    },
+    "D4": {
+      "result": "N/A",
+      "note": "The page does not ask the reader to pick a state."
+    },
+    "Q1": {
+      "result": "FAIL",
+      "note": "Beside /registry/ (refs/registry/sample1-1366-light-first-screen.png): matches it in type and hierarchy (same title face and size, lede, numbered On this page list) and the worked example is a well-set facts list with sources under each figure. But there is no visual carrying the point: the worked example, the page's best material, is plain text far down (about y 5,400 at 1366), and no readout card or diagram shows the two records joined; the first screen is a title and a table of contents.",
+      "fix": [
+        "src/pages/data/assistants/index.astro: lift the worked example into a readout under the lede (one health center, its Ohio 340B payments and its HRSA grant side by side as two cards with their sources), with the steps after it."
+      ]
+    },
+    "Q2": {
+      "result": "FAIL",
+      "note": "Radii in use: 999px on a.btn and a.btn.ghost ('Add ClinX to Claude', 'Add ClinX to VS Code', 'What is counted', 'Contact') and summary (pills); 14px on pre.snippet, ul, summary (--r-md); 20px on nav (--r-lg); 50% on span.dot. Allowed: 4/6/8/10 px, no pills. Button heights are one (48 px).",
+      "fix": [
+        "src/styles/tokens.css: --r-md to 8px, --r-lg to 10px; src/styles/layout.css .btn border-radius: var(--pill) -> 8px (shared with /data/).",
+        "PageHead.astro trail span.dot: square it (4px radius) or remove it."
+      ]
+    },
+    "Q3": {
+      "result": "PASS",
+      "note": "lowContrast: 0 items in all four views. Looked at sample1-1366-dark-first-screen.png and sample1-375-dark.png: the code snippet box, the primary and ghost buttons, the facts labels and the example figures all take the dark tokens; nothing left in light colours."
+    },
+    "Q4": {
+      "result": "FAIL",
+      "note": "Sentences that only explain the page or repeat it: 'Each of these can be answered from the tables as they stand today.' (Questions to try); 'You ask your question and the assistant picks the lookup. Each one reads a table and changes nothing.' repeats the lede and the 'What it changes: Nothing' fact; 'The figures are set side by side so the two records can be read together. ClinX draws no conclusion from them.' is a neat pair; and that the assistant changes nothing is said twice ('Nothing. It only reads' in the address facts, 'changes nothing' in the answers intro).",
+      "fix": [
+        "src/pages/data/assistants/index.astro: cut 'Each of these can be answered from the tables as they stand today.'",
+        "Answers intro: keep 'The assistant has {count} lookups to choose from.' and cut the rest.",
+        "Worked example last paragraph: cut 'The figures are set side by side so the two records can be read together.'; keep 'ClinX draws no conclusion from them.'"
+      ]
+    }
+  },
+  "shots": {
+    "1366-light": {
+      "path": "templates/data/assistants/index/9f6a4dd0c40a/1366-light.jpg",
+      "sha256": "sha256:898e643545134cf8e3dc60a3a25123e879fb325d7b4359c48243233c1cae8b55"
+    },
+    "1366-dark": {
+      "path": "templates/data/assistants/index/9f6a4dd0c40a/1366-dark.jpg",
+      "sha256": "sha256:3abed8a81dbc4524ffb4502db23c339fb260663acc7519dca06def3e51886d52"
+    },
+    "375-light": {
+      "path": "templates/data/assistants/index/9f6a4dd0c40a/375-light.jpg",
+      "sha256": "sha256:26574022647abd181fb56a5058670f01840b24a804c68b1e3127d7ac51bac562"
+    },
+    "375-dark": {
+      "path": "templates/data/assistants/index/9f6a4dd0c40a/375-dark.jpg",
+      "sha256": "sha256:c4655282ea67fec28346ffa034a281b531b6b5279314d5883ba78f4606e66fe6"
+    }
+  }
+}

@@ -1,0 +1,160 @@
+{
+  "template": "tools/schedule-designer/index",
+  "hash": "sha256:27c266bd7279a61835c9a4b118eb931043a70c1e301f3043fe55db9a5387a816",
+  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 106a1f7) did not change; the screenshots moved outside the repository unchanged.",
+  "date": "2026-12-01",
+  "verdict": "FAIL",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-sweep-20",
+    "run": "aec6209d7eae23eca",
+    "date": "2026-12-01"
+  },
+  "builder": {
+    "agent": "git:9acbffa"
+  },
+  "samples": [
+    "/tools/schedule-designer/clinx-schedule-designer.html",
+    "/tools/schedule-designer/"
+  ],
+  "fixSize": "L",
+  "summary": "The Design step is a sound look-first app, but the page wraps it in pills, filled circles and boxes inside boxes, narrates its own controls in three places, and the step-4 hours row overprints at 375 px.",
+  "rubric": {
+    "U1": {
+      "result": "FAIL",
+      "note": "First screen at 1366 (sample2-1366-light-first-screen, and the standalone copy sample1): h1 'Schedule Designer', lede 'Build each person's week on a grid and watch the appointment counts and hours add up...'. It says what the tool does, never who it is for (clinic managers, schedulers, practice administrators) or why (checking a template week against contract hours before it is rebuilt in the scheduling system; that reason is buried in a card below the tool).",
+      "fix": [
+        "src/pages/tools/schedule-designer/index.astro PageHead lede: lead with the reader and the job in one sentence, e.g. 'For clinic managers who plan template weeks: check each person's hours and visit slots against their contract before the week goes into the scheduling system.' Drop the second sentence to keep it short."
+      ]
+    },
+    "U2": {
+      "result": "N/A",
+      "note": "Tool page, not a data page. Tool-app standard checked instead: four numbered steps (Start, Set up, Design, Check and save) with Back and Continue in a fixed footer; Design opens in Look mode with Look/Add/Erase as a visible segmented control, and two clicks on the sample week changed nothing (102 blocks before and after at 1366, 22 at 375)."
+    },
+    "U3": {
+      "result": "FAIL",
+      "note": "Figures are the reader's own (the sample clinic is labelled made-up); the article link is one click away. But downloads are not dated: the page's 'Download the copy' button (clinx-schedule-designer.html) gives no version or release date on /tools/schedule-designer/ (the date appears only inside the standalone copy, 'Version 1.0, released 19 November 2026'), and the saved workbook is named sample-week.xlsx with no date.",
+      "fix": [
+        "src/pages/tools/schedule-designer/index.astro #sd-own: put the version and release date on the button or under it ('Version 1.0, 19 Nov 2026, 1.2 MB').",
+        "src/scripts/schedule-designer/step-save.ts: name the saved workbook with the clinic name and the save date (e.g. alderwick-week-2026-12-01.xlsx)."
+      ]
+    },
+    "U4": {
+      "result": "N/A",
+      "note": "Tool page, not a data page: no published data set to draw findings from. (Step 4's 'Fix these / Worth a look / Good to know' list does lead with findings from the reader's own week.)"
+    },
+    "U5": {
+      "result": "PASS",
+      "note": "Every section has a heading that says what it holds: 'Start', 'Set up', 'Check and save', 'The clinic's week' with 'Slots by department' and 'Appointments by visit type' over the tables, 'Keep your work', and below the tool 'What you can do with it', 'Picking up where you left off', 'Keep your own copy'. Tables are summaries of the week, not dumps."
+    },
+    "S1": {
+      "result": "FAIL",
+      "note": "Gaps between top-level blocks below the page head at 1366 (computed): tool frame #sd to 'What you can do with it' 80 px, that section to 'Picking up where you left off' 56 px, to 'Keep your own copy' 56 px. Inside 'What you can do with it': card grid gap 16 px, cards to the article link 24 px. Sibling sections are not one step apart (80 vs 56).",
+      "fix": [
+        "src/styles/cleaner-copy.css .cc-about has margin-top var(--s8) (80 px) while the gap between later .cc-about sections comes out at 56 px: give every .cc-about the same top margin (var(--s7), 56 px, for all three) and check the frame's bottom shadow/margin in schedule-designer.css does not add to the first one.",
+        "src/styles/schedule-designer.css .sd-about-list / .cc-uses: use the same gap (var(--s5)) between the cards and the .cc-read article link as between the cards themselves."
+      ]
+    },
+    "S2": {
+      "result": "FAIL",
+      "note": "Notes in step 4 (sample week, 1366): p.sd-card-note sits 12 px under table.sd-tot-slots; p.sd-excel-note sits 32 px under div.cc-actions. Two notes, two distances, and the table note is the closer one.",
+      "fix": [
+        "src/styles/schedule-designer.css .sd-card-note (line ~2812) and .sd-excel-note: give both the same margin-top (var(--s4), 16 px) so every note sits one distance under its block."
+      ]
+    },
+    "S3": {
+      "result": "FAIL",
+      "note": "Box inside a box throughout: the Start cards (li.sd-start, 20 px radius, own border and fill) sit inside the tool frame (div#sd.cc.sd, 28 px radius, border and shadow); on Design the 'This block', 'Slots this week' and 'Working hours' cards sit inside the frame, and the Target/Scheduled/Difference tiles sit inside the 'Slots this week' card (box in box in box, 1366-step3 shot); step 4's Fix these/Worth a look cards and the three Keep-your-work cards likewise. The page form also shifts between steps: at 1366 the frame lines up with the 122 px page column on Start and Check, but on Design it widens to about 51 px from the edge, so the frame jumps sideways between steps.",
+      "fix": [
+        "src/styles/schedule-designer.css: inside #sd, drop the border and fill of .sd-start, the side-panel cards (#sd-side children) and the step-4 group cards; separate them with rules and spacing on the frame's one surface (as the editor's Settings rebuild did).",
+        "src/styles/schedule-designer.css .sd-step-design / the wide-design rule: keep the frame at one width on every step (either wide on all four or page-column on all four).",
+        "Target/Scheduled/Difference tiles in the side panel: show as a plain three-figure row, not bordered tiles inside a card."
+      ]
+    },
+    "T1": {
+      "result": "FAIL",
+      "note": "375 px: document scrollWidth 375 on every step and no block scrolls (checked on Start, Design and Check and save). But in step 4 the 'Patient care hours' row at 375 collides and runs past its box: '48 h 25 min48 h31 h 30 44h 20 min40 h 212 h 15 min' (375-step4 crop; values overprint each other and the last value crosses the right border). That is a cut cell.",
+      "fix": [
+        "src/scripts/schedule-designer (step-4 totals renderer, the .sd-tot hours row) and src/styles/schedule-designer.css .sd-tot: at <=600 px, show patient care hours as a list of lines (day, then hours) or as decimal hours (48.4 h) in a stacked layout, never six '48 h 25 min' values on one 309 px row."
+      ]
+    },
+    "T2": {
+      "result": "FAIL",
+      "note": "Step 4 tables (sample week): 'Appointments by visit type' value columns at 1366 are Mon 148, Tue 73, Wed 148, Thu 148, Fri 73, Week 170 px (uneven); 'Slots by department' People 129, Target 114, Scheduled 156, Difference 128 px. Figures are right-aligned in tabular-nums, which is good. At 375 the visit-type table keeps six value columns at 35 px each (more than four, squeezed, not restructured), and the hours row breaks (see T1).",
+      "fix": [
+        "src/styles/schedule-designer.css .sd-tot: table-layout: fixed with the label column set and every value column one width (e.g. Mon-Fri equal, Week a little wider), for both step-4 tables.",
+        "At <=600 px, restructure the visit-type table: one row per visit type with Week only, and the day split behind a per-day toggle or as a list of lines; do not squeeze six value columns."
+      ]
+    },
+    "D1": {
+      "result": "PASS",
+      "note": "No dollar figures anywhere on the page or in the tool's sample week (dollars: 0 / 0 / 0 on both samples). Hours are shown as 'h min'."
+    },
+    "D2": {
+      "result": "PASS",
+      "note": "A browser tool: with JS off the frame stays hidden and #sd-off says the tool needs scripts and links the article; the lede, the promises and all three sections under the tool (what it does, picking up, keep your own copy and both download links) are in the HTML (text 3434 with JS, 2592 without). The 'missing' figures (1-4, 0, 15, 20) are step numbers, the request counter and the 15/20-minute grid note inside the tool frame, not published data."
+    },
+    "D3": {
+      "result": "FAIL",
+      "note": "Reachable in two clicks (menu Tools, then the card). Way back is the kicker 'Tools / Schedule Designer'. There is no side panel or other place offering the sibling tools (Cleaner Copy, File Check); to switch tools the reader must go back to /tools/. The standalone copy has no links at all, which is right for an offline file.",
+      "fix": [
+        "src/pages/tools/schedule-designer/index.astro: add the sibling choices near the way back (e.g. a slim 'Other tools: Cleaner Copy, File Check' row in the PageHead, or a right panel beside the sections under the tool), matching whatever Cleaner Copy and File Check get, so all three tool pages share one form."
+      ]
+    },
+    "D4": {
+      "result": "N/A",
+      "note": "The page does not ask the reader to pick a state."
+    },
+    "Q1": {
+      "result": "FAIL",
+      "note": "Beside /registry/ and Whose Pharmacies at 1366: the Design step itself is a strong app screen (colour-coded week grid, live 'On target 93 of 93' readout with bar, clear Look/Add/Erase) and holds up. But the page around it is below the references: under the tool sit eight text-only cards in two grids plus a two-paragraph card (about 1,600 px of copy, sample2-1366-light), centred and evenly weighted with no visual and no hierarchy beyond the h2s; the Start step is three near-identical centred cards with paragraph text and a three-row 'Good to know' list. The references carry their point in a visual; this half of the page reads as a help article.",
+      "fix": [
+        "src/pages/tools/schedule-designer/index.astro: move 'What you can do with it' and 'Picking up where you left off' into the article (/writing/saved-as-a-workbook/) and leave one article link under the tool; keep 'Keep your own copy' as one line with the download.",
+        "Start step: show a still of the sample week (the coloured grid) on the sample card instead of the sparkle badge and paragraph, so the first screen shows what the tool makes."
+      ]
+    },
+    "Q2": {
+      "result": "FAIL",
+      "note": "Radii measured at 1366: 999 px on every button (Open the sample, Start new, Choose a file, Back, Check and save, Show it, Download the copy), the step markers (.cc-num, 40 px circles; the current step is a filled disc) and the icon badges (.cc-badge big, 44 px filled circles); 28 px on the frame (div#sd.cc.sd); 20 px on .sd-start and the side cards; 14 px on links. Design toolbar segments are pills too. Rubric allows 4/6/8/10 px and no filled circles except switches/radios. Controls are not one height: .btn.accent measures 44 px, while the Design toolbar segments and step 4's 'Show it' buttons are visibly shorter (1366-step3, 1366-step4 shots).",
+      "fix": [
+        "src/styles/layout.css .btn and src/styles/cleaner-copy.css .cc-foot .btn / .cc-action .btn: border-radius 6px (not var(--pill)); one height (40 px) for every button and toolbar control in the tool.",
+        "src/styles/cleaner-copy.css .cc-num (line ~95) and .cc-stepper.is-current .cc-num: square markers with 6 px radius, outline for current, no filled disc.",
+        "src/styles/schedule-designer.css .cc-badge.big on .sd-start: remove the filled circle (plain 20 px icon, or none).",
+        "src/styles/cleaner-copy.css / schedule-designer.css: frame #sd radius 10px, .sd-start and side cards 8px; Design toolbar segmented controls 6px."
+      ]
+    },
+    "Q3": {
+      "result": "PASS",
+      "note": "Light and dark checked on Start (both samples) and on Design at 375 dark: surfaces, borders, the selected sample card, the stepper and the visit-type block colours all switch; lowContrastCount 0 in dark. The 2 light-mode flags (h3 1.09, p 2.95 on #sd-sample-card) are measurement artefacts: computed colours are h3 rgb(11,13,36) and p rgb(81,86,122) on a solid rgb(235,237,251) card, about 17:1 and 6:1."
+    },
+    "Q4": {
+      "result": "FAIL",
+      "note": "Too many words for a tool screen, and the same thing said more than once. On Design three lines narrate the controls at once: the banner 'Look is where you start. Add and Erase change the week, and Undo takes back a change.', the palette line 'Click a block to see it. No block changes while you look.', and the status line 'Choose Add to add time. Choose Erase to clear some.' The block card repeats the editor's flagged pattern: 'To remove it, choose Erase and click the block.' and 'How the target is made. 80% of the 40 h contract is 32 h. Less 1 h set aside leaves 31 h. At 3 slots an hour, the target is 93 slots.' Step 4's department table note is a four-sentence rule ('A department is on target only when...'). The standalone copy says 'does not update itself' in its header and again in its last card. Start has a 'Good to know' list of three sentences on top of a two-sentence lede and three promises.",
+      "fix": [
+        "src/scripts/schedule-designer/design-palette.ts / design.ts: keep one line of state (the Look/Add/Erase control is the state); remove the #sd-status sentence and the palette sentence, keep the first-visit banner only behind 'How this works'.",
+        "src/scripts/schedule-designer/design-tally.ts (side panel): cut 'To remove it, choose Erase and click the block.'; show the target as labelled figures (Contract 40 h, Clinical 80%, Set aside 1 h, Target 93) instead of the 'How the target is made' sentence; cut 'At work has lunch...' and 'Somebody is with them...' to labels.",
+        "Step 4 .sd-card-note: replace the four-sentence rule with a short key or move it to the article.",
+        "scripts/standalone.mjs: say 'does not update itself' once (header only).",
+        "Start step: remove the 'Good to know' list or reduce it to one line ('Template only: no patient data. Save before you close the tab.')."
+      ]
+    }
+  },
+  "shots": {
+    "1366-light": {
+      "path": "templates/tools/schedule-designer/index/27c266bd7279/1366-light.jpg",
+      "sha256": "sha256:d4504b04bb5cc6631ad6e7f28cbeae76ea84bf0b08ab55359642e4f06263f498"
+    },
+    "1366-dark": {
+      "path": "templates/tools/schedule-designer/index/27c266bd7279/1366-dark.jpg",
+      "sha256": "sha256:744fe6d3ac9edd0509ebea390d2c7f0c27077840e5ed93820d87406bddfaf309"
+    },
+    "375-light": {
+      "path": "templates/tools/schedule-designer/index/27c266bd7279/375-light.jpg",
+      "sha256": "sha256:10e9b8c454affa45b0ed51ba1269d66cd29a413c4155c7b11f0a89ddd1c88322"
+    },
+    "375-dark": {
+      "path": "templates/tools/schedule-designer/index/27c266bd7279/375-dark.jpg",
+      "sha256": "sha256:64bbcaca7cc8fb0e3b40ec8b59d2e419a34f8d9c89565cea46fe2d3e721eba11"
+    }
+  }
+}

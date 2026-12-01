@@ -1,0 +1,121 @@
+{
+  "template": "404",
+  "hash": "sha256:50797a1016f9eb66fa248ed0157b1a5a78c52238c3c1a043232874a7024ae471",
+  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 106a1f7) did not change; the screenshots moved outside the repository unchanged.",
+  "date": "2026-12-01",
+  "verdict": "FAIL",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-sweep-26",
+    "run": "a44829da77cd0e49a",
+    "date": "2026-12-01"
+  },
+  "builder": {
+    "agent": "git:70c8f52"
+  },
+  "samples": [
+    "/404.html"
+  ],
+  "fixSize": "S",
+  "summary": "A clear, well-set not-found page let down only by its off-scale 20 px stack gap and the site's pill buttons and radii.",
+  "rubric": {
+    "U1": {
+      "result": "PASS",
+      "note": "1366 first screen (sample1-1366-light.png): accent '404' numeral, h1 'There is no page at this address.' and two ways on ('Go to the home page', 'See the data'). The reader is anyone who followed a dead link; the page says what happened in plain words. Not a data page."
+    },
+    "U2": {
+      "result": "N/A",
+      "note": "Not a data page: the not-found page."
+    },
+    "U3": {
+      "result": "PASS",
+      "note": "No figures on the page; nothing needs a source."
+    },
+    "U4": {
+      "result": "N/A",
+      "note": "Not a data page."
+    },
+    "U5": {
+      "result": "PASS",
+      "note": "One h1 that says what the page shows; no sections or tables."
+    },
+    "S1": {
+      "result": "FAIL",
+      "note": "Measured: .lost is a flex column with gap 1.25rem = 20 px between numeral, h1 and button row (175-376, 396-441, 461-509 at 1366; same 20 px at 375). Uniform, but 20 px is not a step of the --s scale (--s4 16, --s5 24). padding-block clamp(2rem,8vw,6rem) = 96 px at 1366, also off-scale (--s8 is 80). Buttons at 375 wrap with a 10 px row gap.",
+      "fix": [
+        "src/styles/pages.css .lost: gap 1.25rem -> var(--s5); padding-block clamp(2rem, 8vw, 6rem) -> clamp(var(--s6), 8vw, var(--s8)).",
+        "src/styles/layout.css .btn-row: row gap to var(--s2) or var(--s3) so the wrapped buttons at 375 sit on a scale step (10 px now)."
+      ]
+    },
+    "S2": {
+      "result": "PASS",
+      "note": "No notes, captions or source lines (noteGaps [])."
+    },
+    "S3": {
+      "result": "PASS",
+      "note": "Left-aligned to the same content edge as every page (x 123 at 1366, 16 at 375), under the standard header and above the standard footer; no box inside a box. The right half of the first screen is open by design of a left-aligned hero, matching the home page's bignum style (home.css .bignum)."
+    },
+    "T1": {
+      "result": "PASS",
+      "note": "375: scrollWidth 375 in light and dark, scrollers []; 1366: 1366. The 104 px numeral fits at 375."
+    },
+    "T2": {
+      "result": "N/A",
+      "note": "No table."
+    },
+    "D1": {
+      "result": "PASS",
+      "note": "No dollar figures."
+    },
+    "D2": {
+      "result": "PASS",
+      "note": "Scripts off vs on: text length 71 vs 71, nothing missing."
+    },
+    "D3": {
+      "result": "PASS",
+      "note": "The page is reached only by a dead address (unlisted, correctly); it carries the full menu and footer, plus links to home and /data/, so every section is one click away."
+    },
+    "D4": {
+      "result": "N/A",
+      "note": "Does not ask for a state."
+    },
+    "Q1": {
+      "result": "PASS",
+      "note": "Beside /registry/ 1366 shot: same display face, an accent display numeral used like the registry's 232,731 headline figure, clear three-step hierarchy (numeral, h1, actions). Nothing on it is plainly below the reference pages for what the page has to do."
+    },
+    "Q2": {
+      "result": "FAIL",
+      "note": "Radii in use (1366): 999px x11 (both buttons 'Go to the home page' and 'See the data', skip link, Menu at 375), 20px x2 (nav panel), 14px x10 (nav dropdown). Both action buttons are pills. Buttons share one height (48 px) and family.",
+      "fix": [
+        "src/styles/tokens.css: --r-md 14px -> 8px, --r-lg 20px -> 10px, --r-xl 28px -> 10px; stop using --pill (999px) on buttons and links (keep it only for a switch).",
+        "src/styles/layout.css: .btn, the Menu toggle, the skip link and .site-nav a[aria-current='page'] -> border-radius var(--r-sm) (6px)."
+      ]
+    },
+    "Q3": {
+      "result": "PASS",
+      "note": "Low-contrast text 0 in both themes at both widths. Dark (sample1-375-dark.png): numeral turns light accent, primary button inverts to light with dark text, ghost button keeps a visible border; no light box left."
+    },
+    "Q4": {
+      "result": "PASS",
+      "note": "Eight words of copy and two link labels; nothing said twice, no page mechanics explained, no description of the site to go stale."
+    }
+  },
+  "shots": {
+    "1366-light": {
+      "path": "templates/404/50797a1016f9/1366-light.jpg",
+      "sha256": "sha256:2ba9fa3b686e0f6687d84b1915c4046268d15fe52514ed16fe3fe751d302789d"
+    },
+    "1366-dark": {
+      "path": "templates/404/50797a1016f9/1366-dark.jpg",
+      "sha256": "sha256:fb7b6a92ea26e1f08789390123f9fd1ea7da51714d95ac85974bbef4c6f72b40"
+    },
+    "375-light": {
+      "path": "templates/404/50797a1016f9/375-light.jpg",
+      "sha256": "sha256:3c8850da7da9b512438c945e9f03d9aa8b58bc9d03deb8ab2059fb991596a55a"
+    },
+    "375-dark": {
+      "path": "templates/404/50797a1016f9/375-dark.jpg",
+      "sha256": "sha256:93e8528797d0e9eb8aca6d9dcb70f692959cb6f3243b6cc19739b19762b42198"
+    }
+  }
+}

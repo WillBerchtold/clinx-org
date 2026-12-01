@@ -1,0 +1,155 @@
+{
+  "template": "notices/index",
+  "hash": "sha256:d3c8187cf9b5dfa444db6e4d741b4e9288ea8082d10144f199e70be2188f1948",
+  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 106a1f7) did not change; the screenshots moved outside the repository unchanged.",
+  "date": "2026-12-01",
+  "verdict": "FAIL",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-sweep-14",
+    "run": "ad97e6c03c6ad6257",
+    "date": "2026-12-01"
+  },
+  "builder": {
+    "agent": "git:c4bedaa"
+  },
+  "samples": [
+    "/notices/"
+  ],
+  "fixSize": "L",
+  "summary": "A 23,000 px stack of 39 text cards with no findings, no way to filter or compare, and no visual: plainly below /registry/.",
+  "rubric": {
+    "U1": {
+      "result": "FAIL",
+      "note": "1366-light first screen: H1 'Federal rules and notices on 340B' and a lede that counts 39 documents and says 'Here is what each one does...'. It never says why these documents matter (comment deadlines a clinic can act on, rules that change what it is paid) or who uses the page (e.g. 340B program managers, compliance staff, a state health center association).",
+      "fix": [
+        "src/pages/notices/index.astro, <PageHead> .lede: replace the second sentence with who reads this and why, e.g. '340B program and compliance staff use it to catch comment deadlines and the day a rule starts to change what they buy or are paid.'"
+      ]
+    },
+    "U2": {
+      "result": "FAIL",
+      "note": "/notices/ is a data page (39 documents in a table under /data/#notices) but the reader can only scroll: no pick (by kind, agency, open-for-comment, year), no compare, no change over time though the documents span Jan 2025 to Nov 2026. 22,938 px tall at 1366, 35,168 px at 375.",
+      "fix": [
+        "src/pages/notices/index.astro: add a filter bar above 'About 340B' (kind: final rule / proposed rule / notice / presidential document; agency; 'open for comment now'), built as plain anchor links to sections so it works without JS, with JS filtering as comfort.",
+        "Add a small per-quarter count of documents by kind (bars, Jan 2025 to now) under the lede, so the reader sees the change over time.",
+        "Collapse each NoticeCard's detail (agency, dates, 'other days it sets', links) behind a <details> so the page can be scanned and compared."
+      ]
+    },
+    "U3": {
+      "result": "FAIL",
+      "note": "Each NoticeCard links the federalregister.gov page and the govinfo PDF in one click (77 external links). But the download is not on the page: the aside's 'The table behind this page' goes to /data/#notices (two clicks to the file), and nowhere on the page is the date the notices table was retrieved (the only date in the footer is 'Filings retrieved 16 November 2026', a different dataset). The 'Calendar file (.ics)' is named but not dated.",
+      "fix": [
+        "src/pages/notices/index.astro aside, 'The table behind this page': link the file itself (named, e.g. 340b-notices.csv / .json) and print 'Federal Register checked <data.retrieved>'.",
+        "Under the lede or in the 'Dates ahead' head, print 'As of <retrieved date>' so the reader knows how current the list is."
+      ]
+    },
+    "U4": {
+      "result": "FAIL",
+      "note": "No headline findings: the page leads with the count (39) and then a calendar. Recomputed from the page's own sections: About 340B 12 + With a part on 340B 16 + Mention in passing 11 = 39, matching the lede; but nothing pulls out what the documents add up to (e.g. how many are rebate-pilot steps, how many open for comment, which take effect 1 Jan 2027).",
+      "fix": [
+        "src/pages/notices/index.astro: add a row of 2-4 readout findings under the lede computed from data.notices, e.g. 'N documents on the rebate pilot since Aug 2025', '3 rules take effect on 1 January 2027', 'N open for comment now', each linked to its cards."
+      ]
+    },
+    "U5": {
+      "result": "FAIL",
+      "note": "Section heads say what they hold ('Dates ahead', 'About 340B', 'With a part on 340B', 'Mention 340B in passing') but the words beside them only restate counts ('12 documents, newest first'). 28 full cards, each with the agency's full official title (some 5 lines, e.g. 91 FR 35989), read as a dump.",
+      "fix": [
+        "src/pages/notices/index.astro .bill-session-head p: replace the count with a one-line point for the group (what these documents do to 340B).",
+        "src/components/NoticeCard.astro: lead each card with ClinX's one-sentence summary as the heading and move the agency's full title into a smaller line or the details."
+      ]
+    },
+    "S1": {
+      "result": "FAIL",
+      "note": "Measured at 1366 (computed): gaps between the main column's sections are 24 px (Dates ahead -> About 340B), 48 px (About -> With a part), 48 px (With a part -> Mention), 24 px (Mention -> closing note). Card-to-card inside sections 24 px throughout; aside blocks 24 px. Sibling sections are not on one step.",
+      "fix": [
+        "src/styles/bills.css .bill-session + .bill-session and src/styles/calendar.css .cal-section: give every section in .law-layout > div one gap (e.g. set the column to display:grid; gap: var(--s7) and drop the per-section margins), so all four section gaps are equal."
+      ]
+    },
+    "S2": {
+      "result": "PASS",
+      "note": "Only one note on the page: the 'Federal Register is the authority' note sits 24 px under the last section, the same 24 px as every card gap; noteGaps from shoot.mjs empty; no source lines under cards."
+    },
+    "S3": {
+      "result": "FAIL",
+      "note": "Page form matches siblings (/laws/, /bills/): title top left, aside on the right with sibling links. But each NoticeCard (article.law) holds bordered link tiles ('Official page federalregister.gov', 'As printed (PDF) govinfo.gov', 'Step by step') - boxes inside a box; and the 'Dates ahead' January card stacks five entries inside one bordered card while other months hold one.",
+      "fix": [
+        "src/components/NoticeCard.astro: render the source links as plain text links in one line ('federalregister.gov · PDF on govinfo.gov'), no bordered tiles inside the card.",
+        "src/styles/calendar.css .cal-list: drop the outer card border and use one row per date with a rule between, so every month looks the same."
+      ]
+    },
+    "T1": {
+      "result": "PASS",
+      "note": "375 px: documentElement.scrollWidth 375, no scrollers, nothing too wide (measure.json). 1366: scrollWidth 1366, no tables on the page."
+    },
+    "T2": {
+      "result": "N/A",
+      "note": "No <table> on /notices/ (measure.json tables: []); documents are cards and the 'Mention 340B in passing' block is a list."
+    },
+    "D1": {
+      "result": "FAIL",
+      "note": "Dollar figures in summaries: '$7,034 to $7,217' (91 FR 3665) without cents and '$10.5 billion' (90 FR 36536 mention) rounded to billions without saying so. The page does not say figures are quoted as the Federal Register prints them.",
+      "fix": [
+        "src/pages/notices/index.astro closing note (.law-advice): add once 'Dollar figures are quoted as the Federal Register prints them.' or show $7,034.00 / $7,217.00 in the summaries in the notices table."
+      ]
+    },
+    "D2": {
+      "result": "PASS",
+      "note": "shoot.mjs jsOff: text length 29,857 with and without JS, figuresMissingWithoutJs empty; all cards, dates and links are in the HTML."
+    },
+    "D3": {
+      "result": "PASS",
+      "note": "Linked from the home page and the 340B menu (href=\"/notices/\" in the nav of every page): one click. Right-side aside gives the rebate pilot page, the federal calendar and the data; everything about a document is on its card on this one page."
+    },
+    "D4": {
+      "result": "N/A",
+      "note": "The page does not ask the reader to pick a state."
+    },
+    "Q1": {
+      "result": "FAIL",
+      "note": "Beside /registry/ 1366: registry opens with a dark hero, a 232,731 readout and four stat tiles, chapter chips and charts. /notices/ has no readout, no visual, no annotation: a text calendar then 39 white cards; titles in the 'Dates ahead' rows are cut to one line with an ellipsis (.cal-title line-clamp:1, e.g. 'Medicare Program; Hospital Outpatient ... Request for Information...'). Typography (Bricolage title, Instrument Sans body) matches. Plainly below the reference.",
+      "fix": [
+        "src/pages/notices/index.astro: add a hero readout row (documents since Jan 2025, open for comment, taking effect 1 Jan 2027) and a timeline visual of documents by month, coloured by kind.",
+        "src/styles/calendar.css .cal-title: drop the one-line clamp and show ClinX's short name for the document instead of the agency's long title."
+      ]
+    },
+    "Q2": {
+      "result": "FAIL",
+      "note": "Radii in use (computed): 20px (cards, --r-lg), 14px (--r-md), 999px pills (span.kind 'About 340B' / 'Notice' chips, 68 elements), 50% (span.dot in the trail), '0 14px 14px 0'. 20 and 14 px are outside 4/6/8/10, and the filled kind pills break the no-pill rule.",
+      "fix": [
+        "src/styles/tokens.css: set --r-lg to 10px and --r-md to 8px (or use those in calendar.css .cal-list, laws.css .law, notices.css cards).",
+        "src/styles/laws.css .kind: border-radius var(--r-sm) (6px) or 4px, no pill; drop the filled 'About 340B' chip and show the rank by section only.",
+        "PageHead trail span.dot: square 4px marker instead of a filled circle."
+      ]
+    },
+    "Q3": {
+      "result": "PASS",
+      "note": "lowContrast 0 in 1366-light, 1366-dark, 375-light, 375-dark (measure.json); dark shots: cards, chips, links and the aside all take dark surfaces, no light boxes left."
+    },
+    "Q4": {
+      "result": "FAIL",
+      "note": "Lede's second sentence only explains how the page works ('Here is what each one does about 340B, the day comments close, the day it takes effect, and where to read it.'). 'Dates ahead' on 1 Dec 2026 still lists Mon 30 November 2026 'Takes effect' 91 FR 62936: comingUp() is cut at calendar.retrieved, not the build day, so the heading is not current.",
+      "fix": [
+        "src/pages/notices/index.astro .lede: replace the how-it-works sentence with why it matters (see U1).",
+        "src/pages/notices/index.astro: call comingUp() with the build date (or label the section 'Dates after <retrieved>'), so a past date is never listed as ahead."
+      ]
+    }
+  },
+  "shots": {
+    "1366-light": {
+      "path": "templates/notices/index/d3c8187cf9b5/1366-light.jpg",
+      "sha256": "sha256:a531d43f29642d3fdc1aeb71dd1ff72a5ed541198a88cedca97c5c059a400af3"
+    },
+    "1366-dark": {
+      "path": "templates/notices/index/d3c8187cf9b5/1366-dark.jpg",
+      "sha256": "sha256:843e38e5eb8fed43c2028775b3e2474f2ea13e1964a61a38a8ef9e5bb7c1c63b"
+    },
+    "375-light": {
+      "path": "templates/notices/index/d3c8187cf9b5/375-light.jpg",
+      "sha256": "sha256:662e4333a30e4e231bd492d103e4d53e93b91378021b71ec2ad0d0d130cc8130"
+    },
+    "375-dark": {
+      "path": "templates/notices/index/d3c8187cf9b5/375-dark.jpg",
+      "sha256": "sha256:a71ffb4fa754010713e01af6fe0232039789872a52cdf42ef4d00ee08842734d"
+    }
+  }
+}

@@ -1,0 +1,136 @@
+{
+  "template": "writing/index",
+  "hash": "sha256:fb5ac80ea66d7c940f35ef5334c50dcabc9cf875500077570782bb6baf9ebdf8",
+  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 106a1f7) did not change; the screenshots moved outside the repository unchanged.",
+  "date": "2026-12-01",
+  "verdict": "FAIL",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-sweep-19",
+    "run": "a644ae7c5f7fc9980",
+    "date": "2026-12-01"
+  },
+  "builder": {
+    "agent": "git:2c593e1"
+  },
+  "samples": [
+    "/writing/"
+  ],
+  "fixSize": "M",
+  "summary": "A plain grid of seven same-looking bubbly cards (20 px corners, pill chips) with a lone last card and no lead piece, below the registry and Whose Pharmacies bar, and a lede that names no reader.",
+  "rubric": {
+    "U1": {
+      "result": "FAIL",
+      "note": "First screen at 1366: kicker 'ClinX', h1 'Writing', lede 'Why the tools here work in the browser, how they are built, how to check each one for yourself, and what the 340B data shows', then four cards. It lists topics but does not say why the writing matters or who reads it (no named reader such as clinic IT, finance or 340B staff).",
+      "fix": [
+        "src/pages/writing/index.astro, p.lede: say who it is for and why, e.g. 'For clinic staff who handle patient files and 340B programs: why ClinX tools never see your data, how to check that, and what the federal 340B records show.'"
+      ]
+    },
+    "U2": {
+      "result": "N/A",
+      "note": "Not a data page: an index of seven articles with no figures to pick or compare."
+    },
+    "U3": {
+      "result": "PASS",
+      "note": "The page shows no figures; every card links in one click to its piece and to the tool, demo or data it goes with (15 links, 0 broken in the shoot). No downloads on the page."
+    },
+    "U4": {
+      "result": "N/A",
+      "note": "Not a data page: an index of articles with no data of its own."
+    },
+    "U5": {
+      "result": "PASS",
+      "note": "The page has one block, the list of pieces, under the h1 'Writing' with a lede saying what it holds; each card has a kind and reading time label, title and a one-sentence point (e.g. 'Pivot tables, saved formula answers... can hold data that is no longer on the screen.'), not a dump."
+    },
+    "S1": {
+      "result": "FAIL",
+      "note": "Measured gaps (1366 and 375): page head to grid 0 (head carries its own bottom space), card to card 18 px both ways (ul.pieces gap: 1.125rem), grid to note 32 px (var(--s6)). The 18 px card gap is not a step of the spacing scale (tokens.css: 16 px --s4, 24 px --s5).",
+      "fix": [
+        "src/styles/article.css .pieces: gap 1.125rem -> var(--s5) (or var(--s4)) so the card gap is a scale step"
+      ]
+    },
+    "S2": {
+      "result": "PASS",
+      "note": "One note on the page, p.pieces-note, 32 px under the card grid at both widths (margin-top var(--s6)); no note touches a card."
+    },
+    "S3": {
+      "result": "FAIL",
+      "note": "Page form matches the other section index pages (kicker, h1, lede, card grid; no side panel needed at the section top). No box inside a box. But the 2-column grid holds seven cards, so the last card 'Reading a sensitive file without receiving it' sits alone on its row with an empty half beside it (1366-light full page, y 1320-1620).",
+      "fix": [
+        "src/pages/writing/index.astro / article.css .pieces: give the lead piece (Whose pharmacies?) a full-width featured card so the other six fill three rows, or move the closing note into the empty cell's place; no lone card on a row"
+      ]
+    },
+    "T1": {
+      "result": "PASS",
+      "note": "document.documentElement.scrollWidth = 375 at 375 px and 1366 at 1366 (measure.json, no too-wide elements, no inner scrollers)."
+    },
+    "T2": {
+      "result": "N/A",
+      "note": "No table on the page."
+    },
+    "D1": {
+      "result": "PASS",
+      "note": "No dollar figures (measure.json dollars: none)."
+    },
+    "D2": {
+      "result": "PASS",
+      "note": "Text with JS 1,728 chars, without JS 1,728; figuresMissingWithoutJs empty; all cards and links are plain HTML."
+    },
+    "D3": {
+      "result": "PASS",
+      "note": "'Writing' is in the top menu (highlighted on this page) and in the footer under 'Data and tools': one click from the home page. Each card goes straight to its piece. As a section's top page it needs no side panel."
+    },
+    "D4": {
+      "result": "N/A",
+      "note": "The page does not ask for a state."
+    },
+    "Q1": {
+      "result": "FAIL",
+      "note": "1366 shots beside /registry/ and /writing/whose-pharmacies/: the head (kicker, display h1, lede) matches their typography. Below that the page is seven identical cards with pill chips and a lone last card; there is no hierarchy (the flagship analysis Whose pharmacies? looks the same as a 3-minute guide), no image or visual, no lead. Plainly below the reference pages' care.",
+      "fix": [
+        "index.astro: lead with Whose pharmacies? as a featured wide card (larger title, one figure from it such as '28.7% of contract pharmacy arrangements at insurer-owned pharmacies' with its date), then the rest",
+        "Group the six tool pieces under a small heading by the tool they go with (Cleaner Copy, Schedule Designer) instead of repeating the same pill five times"
+      ]
+    },
+    "Q2": {
+      "result": "FAIL",
+      "note": "Radii (measure.json): cards 20 px (var(--r-lg), layout.css .card), pill 999 px on every 'TOOL Cleaner Copy' chip and its inner label (.piece-with and .piece-with span, border-radius var(--pill)), the 'Writing' nav pill and the mobile Menu button, 14 px nav items, and a 50% filled circle (span.dot in the kicker). None of 20/14/999/50% is on the 4/6/8/10 scale; the pills and the filled dot are what the editor called bubbly.",
+      "fix": [
+        "src/styles/article.css .piece-with and .piece-with span: border-radius var(--pill) -> 6px",
+        "src/styles/layout.css .card: border-radius var(--r-lg) -> 10px (check other card users)",
+        "Kicker span.dot: a square 8 px mark with 2-4 px radius, as on the story pages",
+        "Nav active item and mobile Menu button: 999px -> 8px"
+      ]
+    },
+    "Q3": {
+      "result": "PASS",
+      "note": "Light and dark checked at 1366 and 375 (first screens and full pages): text readable, measure.json lowContrast 0 in all four views; cards, chips and borders take the dark surface (1366-dark-first-screen), nothing left in light colours."
+    },
+    "Q4": {
+      "result": "FAIL",
+      "note": "Card copy is short and plain. But the closing line 'Each piece ends at the tool, demo or data it describes. All of the tools are on the Tools page.' only explains how the page works, and 'Read the article/analysis/essay' repeats under every title that is already a link.",
+      "fix": [
+        "index.astro: cut p.pieces-note (the Tools page is in the menu) or replace it with a line that says something about the writing",
+        "Drop span.piece-go 'Read the ...' text (the title is the link) or keep it only as the arrow"
+      ]
+    }
+  },
+  "shots": {
+    "1366-light": {
+      "path": "templates/writing/index/fb5ac80ea66d/1366-light.jpg",
+      "sha256": "sha256:67d5b120be5b9375ec8c6fff96c1cf5b8a2ee6174729ba813e5f2bbc8b8f6465"
+    },
+    "1366-dark": {
+      "path": "templates/writing/index/fb5ac80ea66d/1366-dark.jpg",
+      "sha256": "sha256:939c5f01d0efb8024b889633a3a42bede52cce9a2eb2480b020d0f016c145c8d"
+    },
+    "375-light": {
+      "path": "templates/writing/index/fb5ac80ea66d/375-light.jpg",
+      "sha256": "sha256:3eb6a27224512117e7fea49a702682bf5970a6f80a51773ae62ac0bc5d0147e2"
+    },
+    "375-dark": {
+      "path": "templates/writing/index/fb5ac80ea66d/375-dark.jpg",
+      "sha256": "sha256:f761313dff1e49260768472c34b02afa936ac4ae7c19ac5f1ea7b7355b3c35c5"
+    }
+  }
+}

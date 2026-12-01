@@ -1,0 +1,172 @@
+{
+  "template": "health-centers/records/[key]/[year]/index",
+  "hash": "sha256:69412f2d235787c5bfe44988349624b56173ddd69fe06539c027fe553e9ab8e9",
+  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 106a1f7) did not change; the screenshots moved outside the repository unchanged.",
+  "date": "2026-12-01",
+  "verdict": "FAIL",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-sweep-02",
+    "run": "a1546c327b7512e66",
+    "date": "2026-12-01"
+  },
+  "builder": {
+    "agent": "git:164cc57"
+  },
+  "samples": [
+    "/health-centers/records/045800/2023/",
+    "/health-centers/records/11e01249/2021/",
+    "/health-centers/records/091080/2023/"
+  ],
+  "fixSize": "L",
+  "summary": "A transcription of HRSA's workbook, not a page: no reason or reader on the first screen, no findings, no change over time or comparison, no side panel, uneven spacing with notes touching tables, and pill/20 px shapes.",
+  "rubric": {
+    "U1": {
+      "result": "FAIL",
+      "note": "1366 first screen (sample1-1366-light-first-screen, all three samples): breadcrumb, center name, lede 'The Uniform Data System report that this health center filed with HRSA for 2023, as HRSA published it...', a facts list, the year switch and the On this page index. Nothing says why a UDS record matters or who reads it (clinic finance staff, a PCA, a board member, a grant writer).",
+      "fix": [
+        "src/components/hc/RecordsCenterPage.astro PageHead lede (line ~115): replace the method sentence with one or two plain sentences on why this report matters and who uses it, e.g. 'HRSA requires every funded health center to file this report each year. Finance staff, boards and state associations use it to see whom the center serves, what care costs and how it is paid for.' Move 'each value has the address of its cell' to the Source section."
+      ]
+    },
+    "U2": {
+      "result": "FAIL",
+      "note": "Pick: the year switch (2025 to 2021) and pager to the previous/next center work. Compare: nothing on the page puts two centers or two years side by side and nothing is ranked; 'Read with care' says 'No health center is ranked or compared with another here'. Change over time: the page states 'ClinX shows no change from one year to the next' although five years exist for 045800 and 091080.",
+      "fix": [
+        "src/components/hc/RecordsCenterPage.astro At a glance section: add a five-year trend for the headline lines whose codes are stable across years (total patients T3B L8, clinic visits T5 L34, uninsured T4 L7, total cost T8A), e.g. a small sparkline or a five-column row per tile, with a note naming any year where HRSA's line wording changed.",
+        "src/components/hc/RecordsCenterPage.astro At a glance: add one comparison, e.g. each tile's figure beside the state median of health centers for the same year (labelled calculated by ClinX), or a link to a compare view."
+      ]
+    },
+    "U3": {
+      "result": "FAIL",
+      "note": "Each figure carries its cell address (e.g. 'Table 3B, line 8, cell EZ1078'), but the only link to HRSA's workbook (data.hrsa.gov H80-2023.xlsx) is in the Source section at the very end, about 15,000 px below the tables at 1366 (sample1 height 16,231 px). No table header links to the source. Downloads 'This health center, all years (JSON)', 'All health centers listed (CSV)', 'Lines and columns of the report (CSV)' carry no file name or date.",
+      "fix": [
+        "src/components/hc/RecordsCenterPage.astro .hcr-table summary / .hcr-where line: add a link 'HRSA workbook, sheet Table3A' to the H80-<year>.xlsx file in each table's where-line so the source is one click from every table and the glance tiles.",
+        "src/components/hc/RecordsCenterPage.astro Source section ul.hcr-links (line ~377): show each download's file name and date, e.g. '091080-uds-2021-2025.json, built 16 Nov 2026'."
+      ]
+    },
+    "U4": {
+      "result": "FAIL",
+      "note": "At a glance gives four count tiles (Total patients 56,506; Clinic Visits 144,594; Virtual Visits 1,318; Sites 52 on 045800/2023) and two bar tables. These are figures, not findings: no sentence draws a point. Recomputed from the page: income lines 1-5 for 045800/2023 = 6,097+2,886+2,689+5,499+39,335 = 56,506, matching line 6; 39,335 of 56,506 (69.6%) have unknown income, which the page does not say. On 11e01249/2021 the glance is a single tile ('3 Sites listed').",
+      "fix": [
+        "src/components/hc/RecordsCenterPage.astro At a glance section (line ~149): add two to five headline findings computed from the record's own figures, e.g. share of patients at or below 100% of poverty, share uninsured, cost per patient (T8A total / T3B L8), each labelled 'calculated by ClinX' with the lines used.",
+        "src/components/hc/RecordsCenterPage.astro glance tiles: always show at least patients and visits; when HRSA withheld them say so in the tile rather than dropping it (11e01249/2021 shows only 'Sites listed')."
+      ]
+    },
+    "U5": {
+      "result": "FAIL",
+      "note": "Every table has a heading (Table 3A 'Patients by age and sex assigned at birth. 39 lines'), but the words around each table only restate method ('Cells are in HRSA's workbook, sheet Table3A, row 465. The small code with each figure is its address there.') repeated for 13 tables. The ZIP table on 091080/2023 is 630 rows, most reading 'Withheld, small count' (get_page_text tail), with no sentence giving its point. The page reads as the workbook transcribed.",
+      "fix": [
+        "src/components/hc/RecordsCenterPage.astro each .hcr-table: replace the repeated 'Cells are in HRSA's workbook...' line with one sentence of what the table shows for this center (e.g. 'Most patients are adults 20-64; 1 in 4 is under 18'), and state the cell-address convention once in the legend.",
+        "src/components/hc/RecordsCenterPage.astro Patients by ZIP section (line ~293): show the top ZIP codes (e.g. the 10 with most patients) with a bar, and put the full 630-row list behind a closed 'All ZIP codes' disclosure with a count of withheld rows."
+      ]
+    },
+    "S1": {
+      "result": "FAIL",
+      "note": "Measured in Chromium at 1366 on 091080/2023 and 11e01249/2021 (sibling bounding boxes): tiles to glance cards 16 px, glance cards to note 12 px, legend to first table 32 px, table to table 32 px, intro paragraph to first table in the Sites/ZIP sections 16 px, facts to year switch 32 px, lede to facts 24 px, Source section to pager 56 px. Block gaps of one kind (card/table to next card/table) are 16 and 32 px.",
+      "fix": [
+        "src/styles/hc-records.css .hcr-table (line 171): replace margin-top: 2rem with var(--s5) and use the same token for .hcr-glance, .hcr-tiles and the first .hcr-table after a paragraph so every block-to-block gap is one step (24 px).",
+        "src/styles/hc-records.css add 'p + .hcr-table { margin-top: var(--s5) }' or remove the 16 px override so the Sites and ZIP sections match."
+      ]
+    },
+    "S2": {
+      "result": "FAIL",
+      "note": "Notes sit at different distances: the 'In each table the bars share one scale' note sits 12 px under the glance cards (.hcr-glance + p, margin-top var(--s3)); the glance card where-lines sit 4 px under their h3; inside each table the 'Cells are in HRSA's workbook' where-line sits 0 px from the table pieces below it (p.hcr-where -> div.hcr-pieces gap 0, and -> ul.hcr-ledger 0) and touches the first table row's border; the 'Each year is a separate report' note sits 12 px under the year switch.",
+      "fix": [
+        "src/styles/hc-records.css .hcr-table > .hcr-where (line 203): add padding-bottom/margin-bottom var(--s3) so the note never touches the table below.",
+        "src/styles/hc-records.css set one note distance for every note and caption on the page (var(--s3), 12 px): .hcr-card > .hcr-where (line 151, margin 0.25rem -> var(--s3)-based), .hcr-glance + p, .year-switch-note."
+      ]
+    },
+    "S3": {
+      "result": "FAIL",
+      "note": "The sibling state page (/health-centers/records/ca/, RecordsStatePage.astro line 143) has a right-side aside.law-aside with the way back and other states; this page has no aside (measure asideNav false), and at 1366 the right 450 px beside the header and the On this page list are empty (sample1-1366-light-first-screen). Box inside a box: the .hcr-legend is a bordered box and the tables are bordered cards holding a bordered 'LINE 1A TO LINE 8' key block. On 11e01249/2021 one '3 Sites listed' tile fills a full-width row and the income card fills the row alone (sample2-1366-dark).",
+      "fix": [
+        "src/components/hc/RecordsCenterPage.astro wrap the page in the same two-column layout as RecordsStatePage with an aside.law-aside: back to the state, the center's other years, previous/next center, and the On this page list moved into it.",
+        "src/styles/hc-records.css .hcr-table .hcr-key / .hcr-legend: drop the inner border and background so no box sits inside a card.",
+        "src/components/hc/RecordsCenterPage.astro glance: when fewer than four tiles or one card exist, lay them out to a defined grid (no lone full-width tile)."
+      ]
+    },
+    "T1": {
+      "result": "PASS",
+      "note": "At 375 px documentElement.scrollWidth = 375 on all three samples and no element scrolls sideways (scrollers []); the tooWide spans (right 777-1741 px) are .visually-hidden table captions clipped by overflow:hidden. At 1366 scrollWidth 1366, no table scrolls, all 22 tables on 045800 are 1118 px or narrower."
+    },
+    "T2": {
+      "result": "FAIL",
+      "note": "At 1366, 38 status marks on 11e01249/2021 wrap to three or four lines and break mid-word ('Withh / eld, small / count' in Table 3A Age 17, Age 22-23, Ages 80+; 'Typed text, not kept' in Table 4) because the value column is narrower than the mark (sample2-1366-dark). Table 3B uses ten value columns at 1118 px with 'Total Hispanic' etc.; headings are short with a key (good) and at 375 tables become line lists (good).",
+      "fix": [
+        "src/styles/hc-records.css .hcr-mark (line 226): white-space: nowrap and a shorter label in cells ('Withheld' with the reason in the legend), or give the value columns a min-width that fits the longest mark so no mark wraps.",
+        "src/components/hc/RecordsCenterPage.astro Table 3A halves: size the two value columns of each half to one shared width that fits 'Withheld'."
+      ]
+    },
+    "D1": {
+      "result": "FAIL",
+      "note": "Table 8A on 091080/2023 shows whole dollars with no cents: 'Medical Personnel $108,041,715 ... $154,906,215', 'Dental $23,503,883' (page text). The measure tool reported 0 dollar figures because the $ cells sit in collapsed details; checked in the HTML. The page does not say HRSA files these as whole dollars.",
+      "fix": [
+        "src/components/hc/RecordsCenterPage.astro Table 8A, 9D, 9E cells: format with src/lib/money.ts to two decimals ($108,041,715.00) or, if keeping whole dollars, add one line in the table note: 'HRSA's report is filed in whole dollars; ClinX shows them as filed.'"
+      ]
+    },
+    "D2": {
+      "result": "PASS",
+      "note": "measure jsOff: text length with and without JavaScript identical on all three samples (24,562 / 12,460 / 24,864 chars), figuresMissingWithoutJs []. Tables are in closed <details> in the HTML, and the Source link and downloads are plain anchors."
+    },
+    "D3": {
+      "result": "FAIL",
+      "note": "No right-side panel (asideNav false) while the section's state pages have one. From the home page: home -> /health-centers/records/ -> state -> center (latest year) -> this year = 4 clicks; home links only /health-centers/records/. The year switch and the pager at the very bottom (Previous/Next health center, 'Health centers in California') are the only sibling choices.",
+      "fix": [
+        "src/components/hc/RecordsCenterPage.astro add the right-side aside (as RecordsStatePage line 143) with back to the state, other years and neighbouring centers.",
+        "src/pages/health-centers/records/index.astro: link years directly from the center row (or add a search on the home page) so a center's year is two clicks from home."
+      ]
+    },
+    "D4": {
+      "result": "N/A",
+      "note": "The page shows one center's one year and does not ask the reader to pick a state."
+    },
+    "Q1": {
+      "result": "FAIL",
+      "note": "Beside refs/registry/sample1-1366-light-first-screen and refs/whose-pharmacies: the registry opens with a headline claim, a lead paragraph that says why, and a readout with one big figure and three labelled ones; Whose Pharmacies opens with a thesis line and findings. This page matches them on type (same Bricolage title, Instrument Sans body) and its glance tiles echo the readout, but its first screen is a facts list, a pill year switch and a 19-item index; the only visual is the income/insurance bars; after that it is 13 transcribed tables (16,231 px tall at 1366, 52,461 px at 375). Hierarchy and annotation are plainly below both references.",
+      "fix": [
+        "src/components/hc/RecordsCenterPage.astro first screen: a readout like /registry/ (one big figure, three labelled ones) with findings sentences under it, then the tables.",
+        "Apply the U1, U4 and U5 fixes; they are what the references do and this page does not."
+      ]
+    },
+    "Q2": {
+      "result": "FAIL",
+      "note": "Radii in use (measure, 045800/2023): 6px (2,577 marks), 14px (11, On this page rows/summary), 20px (21, ul.nav-panel and .hcr-table/.hcr-card cards via --r-lg), 999px (37, the year switch pill and the selected year's filled pill, skip-link), 50% (span.dot in the breadcrumb). 14 and 20 px are outside 4/6/8/10; the year switch is a pill with a filled pill for the current year (sample1-1366-light-first-screen).",
+      "fix": [
+        "src/styles/hc-records.css .hcr-card (line 146), .hcr-table (171), .hcr-table .table-wrap (200-201): use 8 or 10 px instead of var(--r-lg)/var(--r-md); .hcr-legend (163): 8 px.",
+        "src/styles/scorecard.css .year-switch a (line ~474): replace var(--pill) with 6 px and make the current year an underlined or outlined tab, not a filled pill; the container 8 px.",
+        "src/components/PageHead.astro breadcrumb span.dot: a small square (2 px radius) or remove."
+      ]
+    },
+    "Q3": {
+      "result": "PASS",
+      "note": "lowContrastCount 0 in 1366 and 375 light and dark on all three samples. Dark shots (sample1/2/3 1366-dark and 375-dark) show cards, bars, marks and table rules in the dark palette; 'Withheld' marks and cell codes readable; no light box left over."
+    },
+    "Q4": {
+      "result": "FAIL",
+      "note": "Sentences that only explain the page: 'The words beside a table code are ClinX's plain label for it. A table that opens shows its lines; the others open when selected.'; 'The small code with each figure is its address there.' repeated in all 13 tables; 'In each table the bars share one scale...'. Said twice: 'ClinX shows no change from one year to the next' under the year switch and again in Read with care ('calculates no change'); the cell-address rule in the lede, every table and Source. 'Read with care' says 'No cell on this page needed the rule.'",
+      "fix": [
+        "src/components/hc/RecordsCenterPage.astro delete the how-the-page-works sentences in the report intro and each table's where-line; keep one line in the legend.",
+        "src/components/hc/RecordsYearSwitch.astro line 30: drop the year-switch note (Read with care already says it), or drop it there.",
+        "src/components/hc/RecordsCenterPage.astro Read with care: omit the ClinX small-count paragraph when no cell needed the rule."
+      ]
+    }
+  },
+  "shots": {
+    "1366-light": {
+      "path": "templates/health-centers/records/[key]/[year]/index/69412f2d2357/1366-light.jpg",
+      "sha256": "sha256:f10615cd75ebe714b5e05ab2e613c7b6623973df477f2e83fa455eafc0c29c91"
+    },
+    "1366-dark": {
+      "path": "templates/health-centers/records/[key]/[year]/index/69412f2d2357/1366-dark.jpg",
+      "sha256": "sha256:7286ef64809f3aa313884c3933110d6aaa7faa4a5b56af06918d27149548df9a"
+    },
+    "375-light": {
+      "path": "templates/health-centers/records/[key]/[year]/index/69412f2d2357/375-light.jpg",
+      "sha256": "sha256:0e74ab9b28b3361b0ca5a53ce0425349a2d1667ef8cb389094901eea0a9c9e1b"
+    },
+    "375-dark": {
+      "path": "templates/health-centers/records/[key]/[year]/index/69412f2d2357/375-dark.jpg",
+      "sha256": "sha256:5fed22ffa574bafe8c877f9e0b68bbdd58f5469b60c78c10a191e467d2a04db7"
+    }
+  }
+}

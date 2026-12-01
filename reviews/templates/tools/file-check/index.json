@@ -1,0 +1,141 @@
+{
+  "template": "tools/file-check/index",
+  "hash": "sha256:d4e7ec6fd16ff4bf283784fd846212ef6ae377e6ce87063c89b63e04efd93a11",
+  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 106a1f7) did not change; the screenshots moved outside the repository unchanged.",
+  "date": "2026-12-01",
+  "verdict": "FAIL",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-sweep-21",
+    "run": "a016666d9dc826729",
+    "date": "2026-12-01"
+  },
+  "builder": {
+    "agent": "git:b424d93"
+  },
+  "samples": [
+    "/tools/file-check/"
+  ],
+  "fixSize": "M",
+  "summary": "The step's main action 'Choose a file' sits below the fold under a sticky bar that covers the drop zone, with boxes inside boxes, uneven section gaps (80 vs 56 px) and pill/20-28 px rounds.",
+  "rubric": {
+    "U1": {
+      "result": "FAIL",
+      "note": "1366 first screen (sample1-1366-light-first-screen.png): title, lede 'Give it a report. Get a list of what will trip up a script or a pivot table, with the cells each thing is in and what to do about it.' and three ticks. What it does is clear; no reader is named (e.g. clinic staff who build pivot tables or hand a report to a script) and the reasons only come below the fold in 'When to run the check' (y=1260).",
+      "fix": [
+        "src/pages/tools/file-check/index.astro PageHead .lede: open with the reader and the reason, e.g. 'For clinic staff about to build a pivot table, run a script, or ask for help with a report.' then the what-it-does sentence."
+      ]
+    },
+    "U2": {
+      "result": "N/A",
+      "note": "Not a data page: a three-step tool (Choose a file, Go through the list, Take the list) with no data set of its own."
+    },
+    "U3": {
+      "result": "PASS",
+      "note": "No agency figures on the page (0 dollars, 0 tables). The figures it does show, the saved copy's version 1.0, made 17 November 2026, 285 KB and SHA-256, sit beside the download button, which is named 'Save File Check as one file' and saves a dated, fingerprinted file (savedAs from src/lib/saved-copies.json)."
+    },
+    "U4": {
+      "result": "N/A",
+      "note": "Not a data page: a tool with no data of its own to draw findings from."
+    },
+    "U5": {
+      "result": "PASS",
+      "note": "Each block is headed for what it holds: 'Choose a file', 'When to run the check' (three titled cards), 'Keep a copy that does not change' with labelled facts (Version, Made, Size, Fingerprint). No table or dump."
+    },
+    "S1": {
+      "result": "FAIL",
+      "note": "Measured in the browser: stepper card -> .cc-about 80 px (--s8, .cc-about margin-top) but .cc-about -> .fc-keep 56 px (--s7, .fc-keep margin-top in file-check.css line ~317): two top-level section gaps of one kind differ by 24 px. Inside sections: .cc-about h2->cards 24, cards->.cc-read 24; drop zone children 16/16/16; at 375 .fc-keep children 24/24 (even).",
+      "fix": [
+        "src/styles/file-check.css .fc-keep: margin-top var(--s8) to match .cc-about (or set both to one token)."
+      ]
+    },
+    "S2": {
+      "result": "PASS",
+      "note": "measure noteGaps empty at both widths. The one note, #cc-drop-help under the buttons in the drop zone, sits 16 px below the button row, the same 16 px as the other drop-zone gaps."
+    },
+    "S3": {
+      "result": "FAIL",
+      "note": "Box inside a box twice: the dashed .cc-drop zone inside the bordered #cc card, and the filled .fc-keep-facts box inside the bordered .fc-keep card. Stray empty area: at 1366 .fc-keep's right column holds only the facts box (y 1716-1870) beside a left column running to y 2075, leaving ~200 px empty under the facts (sample1-1366-light.png). On the first screen at 1366x900 the sticky .cc-foot (top 819) sits across the drop zone, hiding 'Drop a workbook or a CSV file here', and the step's main action 'Choose a file' starts at y=901, below the fold; at 375 it is at y=974 against 812, with the bar again over the drop zone. The bar's only content on step 1 is a disabled 'Go through the list' button.",
+      "fix": [
+        "src/styles/file-check.css .fc-keep: drop the inner .fc-keep-facts background box; lay the facts as a plain row under the heading (Version, Made, Size) and the fingerprint as one line under them, single column, so no empty right column.",
+        "src/styles/cleaner-copy.css .cc-drop for File Check: remove the dashed border box inside the card (use the card itself as the drop target), and shorten .cc-step-head so 'Choose a file' and 'Try the sample report' are in view at 1366x900.",
+        "Hide .cc-foot on step 1 of File Check (its only control is disabled and the file choice moves on by itself), so it does not cover the drop zone at either width."
+      ]
+    },
+    "T1": {
+      "result": "PASS",
+      "note": "measure.json: pageScrollWidth 375 at 375 px and 1366 at 1366 px; scrollers [] and tooWide [] at both widths; the 64-character fingerprint wraps inside .fc-print at 375 (sample1-375-light.png)."
+    },
+    "T2": {
+      "result": "N/A",
+      "note": "No table before a file is loaded (measure tables: []); the facts are a dl, not a table."
+    },
+    "D1": {
+      "result": "PASS",
+      "note": "No dollar figures (measure dollars: withCents 0, noCents 0, longTails 0)."
+    },
+    "D2": {
+      "result": "PASS",
+      "note": "Scripts off: text 1,835 -> 1,394 chars; figuresMissingWithoutJs lists only stepper numbers 2 and 3 (the hidden #cc tool). The saved-copy version, date, size and fingerprint and the download link are in the HTML and stay visible; #cc-off says the tool needs scripts."
+    },
+    "D3": {
+      "result": "FAIL",
+      "note": "One click from home (index.astro links /tools/file-check/) and in the Tools menu entry. It links to one sibling (Cleaner Copy, the .cc-read card) but not Schedule Designer, and has no side panel or sibling switcher (asideNav false; 3 links in main).",
+      "fix": [
+        "src/pages/tools/file-check/index.astro: add the same Tools sibling switcher as the other tool pages, built from TOOL_LINKS in src/lib/site.ts (Schedule Designer, Cleaner Copy, File Check current), with Tools as the way back; it can replace the lone Cleaner Copy card."
+      ]
+    },
+    "D4": {
+      "result": "N/A",
+      "note": "The page does not ask the reader to pick a state."
+    },
+    "Q1": {
+      "result": "FAIL",
+      "note": "Beside /registry/ (refs/registry/sample1-1366-light-first-screen.png): type, hierarchy and colour match, the stepper rail with two status lines is tidy, and the saved-copy facts read like a readout. Below the reference: the first screen ends with the drop zone cut by the sticky bar and the main action under the fold, the lower half has an unbalanced keep card with an empty right column, and the 28/20 px rounds, pill buttons and circle badges look softer than the registry's square readout.",
+      "fix": [
+        "Apply the S3 and Q2 fixes, then compare the 1366 first screen with /registry/ again: whole drop zone and both buttons in view."
+      ]
+    },
+    "Q2": {
+      "result": "FAIL",
+      "note": "measure radii at 1366: 999px x19 (buttons, step numbers, promise row), 28px x3 (#cc, .cc-foot, .fc-keep), 20px x8 (.cc-uses cards, .cc-read, .fc-keep-facts, nav panel), 14px x10 (.cc-drop, buttons), 50% x1, 6px x2 (code). Filled accent current-step circle with halo and the round .cc-badge on the drop zone. Only 6px is on the 4/6/8/10 scale. Buttons share one height (48 px).",
+      "fix": [
+        "src/styles/tokens.css: move the radius scale onto 4/6/8/10 px (--r-sm 4px, --r-md 6px, --r-lg 8px, --r-xl 10px) and stop using --pill for buttons, step numbers and badges.",
+        "src/styles/cleaner-copy.css .cc-num (line ~101) and .cc-badge: use --r-md squares, not 999px circles; drop the filled accent circle and 5px halo on .cc-stepper.is-current .cc-num (mark the current step with a border and bold name instead).",
+        "src/styles/cleaner-copy.css .btn in .cc-foot/.btn-row and .cc-promises: buttons at --r-md, not pill; .cc and .cc-foot corners at --r-xl (10px) after the token change.",
+        "src/styles/file-check.css .fc-keep (r-xl), .fc-keep-facts (r-lg) and the pill at line ~251: move to the 4-10 px scale."
+      ]
+    },
+    "Q3": {
+      "result": "PASS",
+      "note": "lowContrast 0 in light and dark at both widths. Dark shots (sample1-1366-dark.png, sample1-375-dark.png): drop zone, keep card and facts box on dark surfaces, fingerprint and status dots readable, Save button inverts to light; no light box left over. Disabled bar button at opacity 0.45 by design."
+    },
+    "Q4": {
+      "result": "FAIL",
+      "note": "Said twice or three times: 'Changes nothing in the file' (tick) and 'The page reads it inside your browser and changes nothing in it' (step head) and 'Runs in your browser'. Explains how the page works: 'It is a good first run.', 'This page is sent fresh each time it is opened. The saved copy is one file that holds the whole tool...' and the second paragraph on the self-test (also stated by the rail line 'Passed its own test on the built-in sample'). The drop-help line runs two sentences where a label would do.",
+      "fix": [
+        "src/pages/tools/file-check/index.astro step 1 .cc-step-head p: cut to 'An Excel workbook (.xlsx or .xlsm) or a CSV file.'",
+        "#cc-drop-help: 'A small workbook of invented visits.' (drop 'It is a good first run.').",
+        "#fc-keep: one line, e.g. 'One file with the whole tool. Works offline and does not change.'; cut the self-test paragraph (the rail line says it)."
+      ]
+    }
+  },
+  "shots": {
+    "1366-light": {
+      "path": "templates/tools/file-check/index/d4e7ec6fd16f/1366-light.jpg",
+      "sha256": "sha256:b258e52e68291809e5baada0430b53f1df8f86fed8323e3a793f6601cadc3e6d"
+    },
+    "1366-dark": {
+      "path": "templates/tools/file-check/index/d4e7ec6fd16f/1366-dark.jpg",
+      "sha256": "sha256:40050d105b5162bab0801b15587204e91a7d874d2f649a6aedd6f5d92b57386a"
+    },
+    "375-light": {
+      "path": "templates/tools/file-check/index/d4e7ec6fd16f/375-light.jpg",
+      "sha256": "sha256:7e34c9798855bce97f2762e6b8badf758aacca19e7843fe6c374be2df313fd3e"
+    },
+    "375-dark": {
+      "path": "templates/tools/file-check/index/d4e7ec6fd16f/375-dark.jpg",
+      "sha256": "sha256:bbd59c1c4ee546fcdd2629d8534c82949385f5f383248a06301a198cd7cf0970"
+    }
+  }
+}

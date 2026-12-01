@@ -1,0 +1,138 @@
+{
+  "template": "writing/no-phi/index",
+  "hash": "sha256:a2172f17547cefb9b615bb4578570ab4580506e9d015aba7b604e32ea4d0dd59",
+  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 106a1f7) did not change; the screenshots moved outside the repository unchanged.",
+  "date": "2026-12-01",
+  "verdict": "FAIL",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-sweep-24",
+    "run": "aa273d655ff4c2110",
+    "date": "2026-12-01"
+  },
+  "builder": {
+    "agent": "git:8e0b1a7"
+  },
+  "samples": [
+    "/writing/no-phi/"
+  ],
+  "fixSize": "M",
+  "summary": "A text-only article with no visual and its 'the source code is public' claims linking nowhere, plus pill/28px shapes and no Writing side panel.",
+  "rubric": {
+    "U1": {
+      "result": "PASS",
+      "note": "1366 first screen (sample1-1366-light-first-screen.png): the lede names the reader and the stake — a clinic with a pharmacy claims CSV export that needs monthly totals by payer, and the risk of handing a file with patient ID and date of birth to a vendor."
+    },
+    "U2": {
+      "result": "N/A",
+      "note": "Article page, not a data page: no figures or tables (measure: tables [], dollars 0). The data work is on the demo, scored separately."
+    },
+    "U3": {
+      "result": "FAIL",
+      "note": "The article makes checkable claims with no source one step away: 'The source code is public for anyone who wants to read it' (How to check it yourself) and 'all four are public' (The browser stops the page...) link nowhere; the page has 2 links in main, both internal (/writing/, demo). The Content-Security-Policy claim links to no spec or to the demo's actual header.",
+      "fix": [
+        "src/content/no-phi.md, 'How to check it yourself': link 'The source code is public' to the repository folder src/scripts/no-phi/ (and name the four files with links)",
+        "src/content/no-phi.md, 'The browser stops the page...': link 'Content-Security-Policy' to the MDN/W3C CSP connect-src reference and say where the demo's policy is set (link the headers file in the repo)"
+      ]
+    },
+    "U4": {
+      "result": "N/A",
+      "note": "Not a data page (an article with no figures); nothing to recompute. No ClinX-calculated totals on it."
+    },
+    "U5": {
+      "result": "PASS",
+      "note": "Five h2s each state the point ('Only five columns are used', 'The browser stops the page from sending anything', 'Where this stops helping'); no tables; paragraphs argue rather than restate."
+    },
+    "S1": {
+      "result": "PASS",
+      "note": "Gap histogram at 1366 and 375: section-to-section 32 px x5 (all equal), paragraph 16 px x20, article to Try-it band 56 px x1; the 6 px gap is the inline strong/p inside the Try-it band, not a block gap."
+    },
+    "S2": {
+      "result": "PASS",
+      "note": "No notes, captions or source lines on the page (noteGaps []); the only boxed element is the Try-it band, 56 px below the last paragraph with nothing beneath it."
+    },
+    "S3": {
+      "result": "PASS",
+      "note": "Same form as the sibling /writing/whose-pharmacies/: kicker trail WRITING / ARTICLE, display title, byline, 66ch reading column, dark end band with one button; no box in a box."
+    },
+    "T1": {
+      "result": "PASS",
+      "note": "375 px: scrollWidth 375 = viewport, no scrollers, no tooWide elements; no tables at 1366."
+    },
+    "T2": {
+      "result": "N/A",
+      "note": "No table on the page (measure tables: [])."
+    },
+    "D1": {
+      "result": "PASS",
+      "note": "No dollar figures on the page (withCents 0, noCents 0, longTails 0 at both widths)."
+    },
+    "D2": {
+      "result": "PASS",
+      "note": "Scripts off vs on: text length 4794 = 4794, figuresMissingWithoutJs []. The article is static HTML from src/content/no-phi.md."
+    },
+    "D3": {
+      "result": "FAIL",
+      "note": "Reachable in two clicks (home -> Writing -> article; /writing/ links /writing/no-phi/). But the page has no right-side panel (asideNav false): the only way back is the small kicker trail, and none of the 7 sibling Writing pieces nor the demo is offered beside the text; at 1366 the right ~40% of the page is empty for 3,500 px.",
+      "fix": [
+        "src/pages/writing/no-phi/index.astro: add the Writing section side panel (right rail at >=1100 px) with 'Back to Writing', the demo link, and the sibling articles list, as the section pages with panels do",
+        "Put the demo link in that panel too, so it is not only reachable from the end band"
+      ]
+    },
+    "D4": {
+      "result": "N/A",
+      "note": "The page does not ask the reader to pick a state."
+    },
+    "Q1": {
+      "result": "FAIL",
+      "note": "Beside /writing/whose-pharmacies/ at 1366: typography, title scale, byline and end band match. Below it: Whose Pharmacies carries its point with a designed table, an annotated area chart with direct labels, and a 'How it is counted' source line; this article is 3,589 px of unbroken paragraphs with no visual at all, though its argument (13 columns in, 5 used, 0 requests out; the browser blocking a connection) is easy to draw.",
+      "fix": [
+        "src/pages/writing/no-phi/index.astro + src/content/no-phi.md: add one figure after 'Only five columns are used': the 13 column names of the sample file with the 5 kept highlighted and the 8 discarded struck through",
+        "Add one diagram after 'The browser stops the page...': file -> page in the browser -> totals, with the outbound arrow to a server crossed out and labelled connect-src 'none'",
+        "Add a dated 'How it is built' source line at the end linking the code, as Whose Pharmacies does"
+      ]
+    },
+    "Q2": {
+      "result": "FAIL",
+      "note": "Radii in use at 1366: 999px x10 (pill .btn 'Open the demo', pill nav item 'Writing', skip-link), 28px (div.prod.article-end), 20px (ul.nav-panel), 14px x10 (a), 50% (span.dot kicker bullet, a filled circle that is not a switch/radio). Allowed set is 4/6/8/10.",
+      "fix": [
+        "src/styles/tokens.css: --r-md 14px, --r-lg 20px, --r-xl 28px are outside 4/6/8/10; remap to 6/8/10 (e.g. --r-md 6px, --r-lg 8px, --r-xl 10px)",
+        "src/styles/layout.css .btn and the active nav item: border-radius 999px -> 6px",
+        "article.css/layout.css .prod.article-end: 28px -> 10px",
+        "PageHead kicker span.dot: replace the filled circle with a square 2px-radius mark or drop it"
+      ]
+    },
+    "Q3": {
+      "result": "PASS",
+      "note": "Light and dark at 1366 and 375 inspected: lowContrast 0 in all four views; dark first screen has light text on #0b0c1a, the Try-it band stays a distinct darker panel, code chip readable; no leftover light-theme boxes."
+    },
+    "Q4": {
+      "result": "FAIL",
+      "note": "Sentences that only describe the page or say things twice: 'This article explains how. A working demo is published alongside it.'; 'The source code is public for anyone who wants to read it.' repeats 'all four are public'; the Try-it band repeats the opening ('50,000 rows', 'network panel open') already said in How to check it yourself; 'ratios by payer, etc.' and 'Many tools exist that can solve this problem in real time' are loose; 'Most vendors say they do not keep your data. Your clinic usually has no way to confirm it.' is the neat set-up/turn pair the editor flags.",
+      "fix": [
+        "src/content/no-phi.md intro: cut 'This article explains how. A working demo is published alongside it.'; drop 'etc.' and 'in real time'",
+        "src/content/no-phi.md: say 'the code is public' once, with the link (see U3)",
+        "src/content/no-phi.md 'The browser stops...': merge the vendor pair into one plain sentence",
+        "src/pages/writing/no-phi/index.astro end band: cut the second sentence ('Keep the network panel open...'), already said in the article"
+      ]
+    }
+  },
+  "shots": {
+    "1366-light": {
+      "path": "templates/writing/no-phi/index/a2172f17547c/1366-light.jpg",
+      "sha256": "sha256:19ab110de43f7145e009717fff1970cacde1794ba6941618a1532d71ae501885"
+    },
+    "1366-dark": {
+      "path": "templates/writing/no-phi/index/a2172f17547c/1366-dark.jpg",
+      "sha256": "sha256:d2a3435bd24dd906e43e2894b4e379abf72ecba69097164f5d33a4b9c64ba1d1"
+    },
+    "375-light": {
+      "path": "templates/writing/no-phi/index/a2172f17547c/375-light.jpg",
+      "sha256": "sha256:d3bf2e9b70ee00f6e7a3be089df75171b53b8b7f4095e4b74fd1d04f3cd8f613"
+    },
+    "375-dark": {
+      "path": "templates/writing/no-phi/index/a2172f17547c/375-dark.jpg",
+      "sha256": "sha256:2c92b46ef1b07b287a40f9722f2bd8f995b5013a65e3bacf6924499e9d329fb4"
+    }
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "template": "scorecard/index",
+  "hash": "sha256:da6b0f29a83d63517f27dbfaaf290983bdba6d5ff9572a2c59f29317b3048ccb",
+  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 106a1f7) did not change; the screenshots moved outside the repository unchanged.",
+  "date": "2026-12-01",
+  "verdict": "FAIL",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-sweep-09",
+    "run": "a128cbf205eff2aa2",
+    "date": "2026-12-01"
+  },
+  "builder": {
+    "agent": "git:8c3ddcf"
+  },
+  "samples": [
+    "/scorecard/"
+  ],
+  "fixSize": "M",
+  "summary": "The map-led index is sound, but it opens without saying who uses the data or any headline finding, and uses filled pills, 14-20 px cards and an empty rest panel under the map.",
+  "rubric": {
+    "U1": {
+      "result": "FAIL",
+      "note": "1366 first screen: 'Scorecard' and a lede on how states report differently, then the tile map. It never says why state 340B reporting matters or who uses it (clinic and hospital 340B managers, legislators, researchers).",
+      "fix": [
+        "scorecard/index.astro PageHead lede: open with one sentence naming the reader and the use, e.g. 'Clinic 340B managers and lawmakers use these filings to see what covered entities save and spend.'"
+      ]
+    },
+    "U2": {
+      "result": "PASS",
+      "note": "Pick: tile map and the four-group list both lead to each state. Compare: states are grouped side by side by kind of reporting with what each publishes and the row counts ('241 workbooks', '26 rows in two years'). Change over time: the page's data is one snapshot of reporting status (read 11-16 Nov 2026), so no series to show."
+    },
+    "U3": {
+      "result": "PASS",
+      "note": "Every state row links its law and the agency's page or PDF directly (e.g. 'Ohio Revised Code 3701.88', 'The department's collection of the reports'); the facts are in the named file 340b-reporting-states.json with its read dates ('between 11 and 16 November 2026') beside the link."
+    },
+    "U4": {
+      "result": "FAIL",
+      "note": "No headline findings: the page offers 'Eleven states, four kinds of reporting' (a count) and '77 laws in 41 states' (a door), not 2-5 findings such as 'Of 11 states with reporting laws, 3 publish each filer's report; 3 have published nothing yet'. Recomputed from the page: groups 3 + 1 + 4 + 3 = 11 states, matching the label.",
+      "fix": [
+        "scorecard/index.astro: add a short readout row under the lede with 2-4 findings computed from REPORTING_GROUPS (e.g. states with a law, states with any figure public, states where each filer's report is public, earliest upcoming due date)."
+      ]
+    },
+    "U5": {
+      "result": "PASS",
+      "note": "Each section has a heading that says what it holds ('Each filer's own report is posted', 'Reports are required, none is public yet') and a reporting-say paragraph that gives the point ('A reader can see one figure for each entity named...'); each state row says what is public, not just a name."
+    },
+    "S1": {
+      "result": "PASS",
+      "note": "Browser-measured sibling gaps at 1366: div.states -> sections and section -> section all 56 px (five gaps); inside sections section-head -> p.reporting-say -> ul.standings 16 px each (four sections, all equal); kicker -> h1 -> lede 16 px. Gaps of one kind are equal."
+    },
+    "S2": {
+      "result": "FAIL",
+      "note": "Two notes: the 'Each state has its own form' note sits 16 px below the last reporting-index card; p.scale-note.standings-note ('Read from each state's law...') sits 12 px below the last section (#not-posted-yet). The standings note sits closer to its block than the other note.",
+      "fix": [
+        "home.css / scorecard.css: give .standings-note margin-top 16 px (var(--s4)) to match the index note."
+      ]
+    },
+    "S3": {
+      "result": "FAIL",
+      "note": "Under the map, the statemap-panel rest box ('Point at a state to see what it makes public.') is a 14 px-radius box about 50 px tall with one line and empty space (sample1-1366-light, y about 890-990); at 375 the same box is a large mostly empty grey panel (sample1-375-light). At 375 the tile map shrinks to tiles about 14 px wide, too small to tap. The right column (cards + note) ends about 40 px above the map's end, leaving an uneven bottom edge.",
+      "fix": [
+        "StateMap.astro / home.css: drop the empty rest panel or show the default readout (e.g. the count of states in the scorecard) in it so it is never blank.",
+        "StateMap.astro: at widths under 600 px give the tile map a minimum tile size (about 28 px) or hide it in favour of the list, which already follows."
+      ]
+    },
+    "T1": {
+      "result": "PASS",
+      "note": "375 px: pageScrollWidth 375, scrollers [] and tooWide []. 1366: page 1366, no table, nothing cut."
+    },
+    "T2": {
+      "result": "N/A",
+      "note": "The page has no table (measure tables []); states are listed as rows of text."
+    },
+    "D1": {
+      "result": "PASS",
+      "note": "No dollar figures on the page (measure dollars: withCents 0, noCents [], longTails [])."
+    },
+    "D2": {
+      "result": "PASS",
+      "note": "JS off vs on: 7,032 = 7,032 chars; figuresMissingWithoutJs []. The map is inline SVG with links, and the full state list is plain HTML; only the hover card needs JS."
+    },
+    "D3": {
+      "result": "PASS",
+      "note": "Scorecard is in the 340B menu and the footer ('340B > Scorecard'), one click from home. It is the section front, so no way-back panel is needed; the map and the list lead to every state page, and each state row links its law page."
+    },
+    "D4": {
+      "result": "PASS",
+      "note": "Leads with the site's tile map (tileMapSvg('scorecard-map'), the 340B Scorecard design) with a three-tone legend and hover cards; the grouped list is the second way in beside it and below."
+    },
+    "Q1": {
+      "result": "FAIL",
+      "note": "Beside /registry/ (dark hero, 232,731 headline, readout figures, chapter chips): the scorecard index has careful typography and the tile map is a real visual. Plainly below the floor: no readout figures, the map carries no finding (it only colours status), the hero is a one-word title 'Scorecard', and the empty rest panel under the map reads unfinished.",
+      "fix": [
+        "scorecard/index.astro: add a registry-style readout row (see U4) next to or above the map, and a one-line point on the map ('Only 6 of 11 reporting states have published any figure').",
+        "Do the S3 fix to the rest panel."
+      ]
+    },
+    "Q2": {
+      "result": "FAIL",
+      "note": "Radii in use: 999px on span.chip ('Each report posted' filled blue pill, 'State totals only' outlined pills) and a.btn.standing-open (black pill 'Open the scorecard for Ohio' buttons); 20px on a.law-door; 14px on the reporting-index cards, div.note and statemap-panel; 50% span.dot. Filled pills and 14/20 px cards are outside the 4/6/8/10 px rule.",
+      "fix": [
+        "StateStandings.astro / scorecard.css (lines 463, 474): set span.chip and a.btn.standing-open border-radius to 6 px; make the chips text labels or 4 px tags, not filled pills.",
+        "home.css / layout.css: set .law-door and the reporting-index cards to 10 px and .note / .statemap-panel to 8 px."
+      ]
+    },
+    "Q3": {
+      "result": "PASS",
+      "note": "Light and dark at 1366 and 375: lowContrastCount 0 in all four views; map tiles keep the three tones in dark (filled lilac, outlined, muted) and the legend matches (sample1-1366-dark-first-screen); cards and note switch to dark surfaces, nothing left in light colours."
+    },
+    "Q4": {
+      "result": "FAIL",
+      "note": "Sentences that explain the page: 'Point at a state to see what it makes public.' (map panel) repeats the lede's 'Pick a state to see what it makes public.'; 'Every figure links to the public file it came from' says something the index itself does not show (it has no figures).",
+      "fix": [
+        "scorecard/index.astro: cut 'Pick a state to see what it makes public. Every figure links to the public file it came from.' from the lede and the 'Point at a state' rest note (see S3)."
+      ]
+    }
+  },
+  "shots": {
+    "1366-light": {
+      "path": "templates/scorecard/index/da6b0f29a83d/1366-light.jpg",
+      "sha256": "sha256:ea6799872cb7dc340e357f3f7fb5ec291bf236b2e0d4ebab00f3a0c26b3a0dd8"
+    },
+    "1366-dark": {
+      "path": "templates/scorecard/index/da6b0f29a83d/1366-dark.jpg",
+      "sha256": "sha256:675a78ebf47b1363fc2fe69d37db6547bf6ec47e5a968824682e4f8d778448db"
+    },
+    "375-light": {
+      "path": "templates/scorecard/index/da6b0f29a83d/375-light.jpg",
+      "sha256": "sha256:4c4522e5646246f2bfa5af42daa5f2eefbac4f286ad1703c228ee5b0e0ced666"
+    },
+    "375-dark": {
+      "path": "templates/scorecard/index/da6b0f29a83d/375-dark.jpg",
+      "sha256": "sha256:05df7a4bda3380a5675aed1121856f99ac594da22283c189ea2d786afde9d7b8"
+    }
+  }
+}

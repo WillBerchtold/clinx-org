@@ -1,0 +1,166 @@
+{
+  "template": "scorecard/[state]/index",
+  "hash": "sha256:22973482c9053d182c99064854cc55e3ed6c636ba22e5efc89246f18b67f5bd2",
+  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 106a1f7) did not change; the screenshots moved outside the repository unchanged.",
+  "date": "2026-12-01",
+  "verdict": "FAIL",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-sweep-09",
+    "run": "a128cbf205eff2aa2",
+    "date": "2026-12-01"
+  },
+  "builder": {
+    "agent": "git:4057f1d"
+  },
+  "samples": [
+    "/scorecard/me/",
+    "/scorecard/vt/",
+    "/scorecard/id/"
+  ],
+  "fixSize": "L",
+  "summary": "State pages open with a title and a contents list instead of why the report matters and what it shows, have no right-side state panel, and miss the shape, spacing and cents rules.",
+  "rubric": {
+    "U1": {
+      "result": "FAIL",
+      "note": "1366 first screens (me, vt, id) give the title, a lede naming the agency and the report, and an 'On this page' list. None says why the figures matter or who uses them (no named reader such as hospital finance staff, clinic 340B managers, state legislators). ME and ID first screens show no figure at all above the fold.",
+      "fix": [
+        "ReportStatePage.astro, TotalsStatePage.astro, DrugListsStatePage.astro, FilingStatePage.astro: add a lede sentence that names the reader and the use, e.g. 'Hospital finance staff and legislators use this report to see how much 340B saves Maine hospitals and on which drugs.'",
+        "Move the readout tiles (ul.stats.report-tiles) or the VT meter above the 'On this page' list so a figure is on the first screen at 1366."
+      ]
+    },
+    "U2": {
+      "result": "FAIL",
+      "note": "Rows can be sorted (sort-table.ts) and VT ranks by share bars, but no page lets the reader pick another state or year from the page itself (no side panel, no state picker; the only sibling links are 'Vermont on ClinX' topics at the foot). VT/ME/ID each show one year with no earlier-year comparison even where the dataset holds a state's earlier report (Minnesota has two years, reached elsewhere).",
+      "fix": [
+        "Add the right-side state panel (see D3) with the other scorecard states and, where a state has more than one report, the years.",
+        "Where a state has an earlier report, show the change (this year vs the previous) in the headline tiles rather than only on a separate page."
+      ]
+    },
+    "U3": {
+      "result": "FAIL",
+      "note": "Source one step away: PASS in part. Every figure links to the agency PDF page (VT: 13 GMCB PDFs with #page=1; ME: mhdo.maine.gov 340B_Annual_Report_260402.pdf #page=3..10; ID: SCO S3 PDF #page=1..7). But no page offers a ClinX download of the figures it shows: grep of dist/scorecard/{vt,me,id}/index.html finds no .csv/.json/.xlsx link, so there is no named, dated download.",
+      "fix": [
+        "In the 'Where the figures come from' section (dl.facts.panel) add a named, dated download of the page's figures, e.g. 'maine-340b-report-fy2024.csv (read 16 Nov 2026)', linking the dataset file already in clinx-340b."
+      ]
+    },
+    "U4": {
+      "result": "FAIL",
+      "note": "ID opens with 'Headline figures' (four readout tiles), ME with 'Four totals', but these are the report's own numbers restated, not findings written in words; VT leads with one meter (4.9%). No page states two to five findings (e.g. 'North Country's external cost is 48.5% of its margin, ten times the statewide share'). Recomputed: VT 'All 13 together' $20,836,972.00 / $427,614,752.00 = 4.873% -> 4.9% (matches); UVM $12,613,818 / $344,260,471 = 3.66% -> 3.7% (matches); ID tile $812.9M vs table $812,855,944.90 (matches). VT's 'All 13 together' row is a ClinX sum but the row is not labelled as calculated by ClinX (only the caption says 'calculated from the figures on each report's page').",
+      "fix": [
+        "Each state component: add a 'What the report shows' block of 2-5 one-sentence findings drawn from the page's own figures, above the first table.",
+        "ReportStatePage.astro (VT): label the total row 'All 13 together (added by ClinX)' and the meter '4.9%, calculated by ClinX'."
+      ]
+    },
+    "U5": {
+      "result": "FAIL",
+      "note": "Headings exist on every section and table, but the words around them restate the rows instead of giving the point: ME 'The report's title for this table is ... It lists 37 drugs on pages 5 to 6 of the report.'; ME 'Below the totals the report lists drugs, in two tables...'; ID 'The report splits four totals by who paid. Each table is shown as printed, under the report's own heading.'",
+      "fix": [
+        "DrugListsStatePage.astro and TotalsStatePage.astro: replace the paragraph under each h2 with one sentence of what the table shows (e.g. 'Pembrolizumab alone cost $28.6 million across 9 hospitals, more than the next two drugs together') and move the 'report's title / pages' detail into the table caption."
+      ]
+    },
+    "S1": {
+      "result": "FAIL",
+      "note": "Measured in the browser at 1366 (sibling gaps inside main): VT draft-notice -> meter 32 px, meter -> next section 56 px, other sections 56 px. ME/ID blocks inside div.prose: tiles -> quote 24 (ME) vs tiles -> table 16 (ID); figure.page-quote -> table 16; table note -> quote 24 (ID); table -> next h3 32; quote -> quote 24; table -> quote 24 (ID savings). Blocks of one kind (card/table/quote following another block) sit 16, 24 or 32 px apart.",
+      "fix": [
+        "scorecard.css / layout.css: give every block-to-block gap inside .prose one token (var(--s4) 16 px or var(--s5) 24 px) and keep 56 px only between h2 sections; remove the 24 px margins on figure.page-quote and ul.stats.report-tiles.",
+        "ReportStatePage.astro (VT): put section.draft-notice, div.meter and the 'Read it with care' note under one section with the same 16/24 px step, not 32 then 56."
+      ]
+    },
+    "S2": {
+      "result": "FAIL",
+      "note": "Notes under tables: ME 16 px (both p.small.muted), VT 16 px (p.small.muted under #table-hospital), ID 16 px under #table-chart but 12 px for each p.diff-note under dl.diff-figures (three times, y 7348/7659/7984). The ID diff notes sit closer to their card than the other notes.",
+      "fix": [
+        "layout.css or scorecard.css: set .diff-note margin-top to the same 16 px (var(--s4)) used by .table-wrap + p.small.muted."
+      ]
+    },
+    "S3": {
+      "result": "FAIL",
+      "note": "No right-side panel on any sample (asideNav false; no aside in DOM), while the editor's form for a page inside a section is the right panel with the way back and siblings. At 1366 the content column stops at about 860 px on the first screen of all three samples, leaving the right third empty. VT stacks three full-width tinted boxes (draft notice, meter, 'Read it with care' note) before the table. Tables sit in 20 px-radius cards with a caption bar inside (card inside the page's own prose column) on ME and ID.",
+      "fix": [
+        "StatePages.astro / the four state components: add the right-side panel used by the health center state pages (way back to /scorecard/, the other scorecard states, years) and use the empty right column for it.",
+        "ReportStatePage.astro (VT): merge the draft notice and 'Read it with care' into one note under the table; lead with the meter."
+      ]
+    },
+    "T1": {
+      "result": "PASS",
+      "note": "375 px: pageScrollWidth 375 on me, vt, id; scrollers [] and tooWide []; tables 341 px wide. 1366: page 1366, tables 1118 px, no scroller, no cut cell seen in the full-page shots."
+    },
+    "T2": {
+      "result": "FAIL",
+      "note": "ME 375: the 5-column drug table is restructured into stacked cards with labelled values (good). But ID payer tables at 1366: value columns of one table differ in width; the '% of Total Payments' and '% of Total CP Payments' headings wrap to two lines while the amount column is wide (sample3-1366-light, tables #table-payments-received and #table-contract-pharmacy-payments). Headings are the agency's full titles ('Aggregate Payments to Contract Pharmacies') with no short heading and key. ME table headings are short and right-aligned; VT table is fine.",
+      "fix": [
+        "TotalsStatePage.astro: give the value columns of each payer table one width (e.g. table-layout: fixed with equal col widths for amount and percent) so '% of Total ...' no longer wraps.",
+        "TotalsStatePage.astro: use short headings ('Amount', 'Share') and print the agency's full column titles in a key under the table caption."
+      ]
+    },
+    "D1": {
+      "result": "FAIL",
+      "note": "VT shows cents ($35,572,668.00). ID tables show cents ($399,146,308.13) and the chart note says 'in whole dollars'. ME drug tables show whole dollars without cents and without any note saying so: $28,553,467, $10,750,171, $11,958,418 (measure: withCents 0, noCents 10+ on /scorecard/me/).",
+      "fix": [
+        "DrugListsStatePage.astro: format the cost and savings columns to cents ($28,553,467.00), or, if the report prints whole dollars, say once under the table: 'The report prints whole dollars.'"
+      ]
+    },
+    "D2": {
+      "result": "PASS",
+      "note": "JS off vs on: me 47,068 = 47,068 chars, vt 7,928 = 7,928, id 16,706 = 16,706; figuresMissingWithoutJs [] on all three. Tables, tiles, quotes and source links are in the HTML; only sorting needs JS."
+    },
+    "D3": {
+      "result": "FAIL",
+      "note": "Pages are reachable from home in two clicks (Home -> Scorecard map -> state). But no sample has the right-side panel with the way back and the sibling states (asideNav false); VT/ME/ID offer only a 'Vermont on ClinX' topic list at the foot (nav.state-pages-foot) and the breadcrumb.",
+      "fix": [
+        "Add the right-side panel to the four state components (shared in StatePages.astro): 'Back to the Scorecard', the other scorecard states (OH, RI, VT, MN, HI, ID, IN, ME...) with the current one marked, and the state's other ClinX pages."
+      ]
+    },
+    "D4": {
+      "result": "N/A",
+      "note": "A state page does not ask the reader to pick a state; it is the page the map leads to. Sibling-state choice is scored under D3."
+    },
+    "Q1": {
+      "result": "FAIL",
+      "note": "Beside /registry/ (dark hero, 232,731 headline, four readout figures, numbered chapter chips) and /writing/whose-pharmacies/ (strong lede and argued prose): the state pages match on typography (Bricolage title, clean tables, ME stacked cards at 375, VT share bars) and ME/ID have readout tiles. Plainly below them: no first-screen figure on ME/ID (title + contents list only), no hero visual that carries a point, VT's first screen is three tinted banners and a striped meter, and no annotation on any table drawing the eye to what matters.",
+      "fix": [
+        "Each state component: open with a hero readout (largest figure big, 3 supporting figures) in the registry style, and annotate the top 1-2 rows of the main table with a one-line callout.",
+        "Do the U1, U4 and S3 fixes; together they lift the first screen to the reference floor."
+      ]
+    },
+    "Q2": {
+      "result": "FAIL",
+      "note": "Radii in use: 999px (a.btn.ghost source links '18 V.S.A. 9406', 'The Board's list of the reports' as pills; span.rail-track), 20px (table-wrap cards, ul.stats.report-tiles, dl.facts.panel, ol.diffs, nav panel), 14px (div.note, links), 50% (span.dot), plus 6, 10, 4 px. 20 px and 14 px are outside 4/6/8/10; the ghost buttons are pills.",
+      "fix": [
+        "tokens.css: set --r-md to 8px and --r-lg to 10px (or point these components at 8/10 px), and set a.btn.ghost border-radius to var(--r-sm) 6px.",
+        "layout.css: replace border-radius: var(--pill) on .btn and .rail-track with 4-6 px."
+      ]
+    },
+    "Q3": {
+      "result": "PASS",
+      "note": "Dark and light shots at 1366 and 375 for me, vt, id: lowContrastCount 0 in all 12 views; tables, meter and bars keep their colours (amber VT bars, blue ID bars), info boxes switch to dark indigo, no light box left in dark (sample2-1366-dark, sample3-1366-dark-first-screen, sample1-375-dark-first-screen)."
+    },
+    "Q4": {
+      "result": "FAIL",
+      "note": "Sentences that only explain the page: VT '13 reports. Select a column heading to sort.'; ME 'Select a column heading to sort.'; ME 'Below the totals the report lists drugs, in two tables...'; ID 'The tables further down give the full amounts.' Said twice on VT: 'Reports are listed A to Z by name as printed' (lede) and 'For these reasons the reports are listed A to Z and not ranked' (note).",
+      "fix": [
+        "Remove 'Select a column heading to sort' (make the sort arrows self-evident) and the 'Below the totals...'/'tables further down' sentences.",
+        "ReportStatePage.astro (VT): keep the A-to-Z reason once, in the 'Read it with care' note, and cut it from the lede."
+      ]
+    }
+  },
+  "shots": {
+    "1366-light": {
+      "path": "templates/scorecard/[state]/index/22973482c905/1366-light.jpg",
+      "sha256": "sha256:b447df0a5c9f4370a78a5d3683c0910e9beb55b2e854fd1cd803d547686cf5cb"
+    },
+    "1366-dark": {
+      "path": "templates/scorecard/[state]/index/22973482c905/1366-dark.jpg",
+      "sha256": "sha256:ab69f3c7a18319a61e8b7afd6892abaf432fb6212035134d9605c6f4e532cf30"
+    },
+    "375-light": {
+      "path": "templates/scorecard/[state]/index/22973482c905/375-light.jpg",
+      "sha256": "sha256:19bdc2d1d9266fdfe1f6c2731384f1dc827f68179e88e9f56d5c9eb8d408ea8e"
+    },
+    "375-dark": {
+      "path": "templates/scorecard/[state]/index/22973482c905/375-dark.jpg",
+      "sha256": "sha256:e2bee31c5bbf777e79f9df386a90e33e60e447ba32ddbb6fe832becb6f393bc5"
+    }
+  }
+}

@@ -1,0 +1,209 @@
+# Page reviews
+
+Every ClinX page gets a real review. Reviews are kept per source file in `src/pages`, in two classes,
+and scored against [RUBRIC.md](RUBRIC.md):
+
+| Class | What | Rubric | Screenshots |
+| --- | --- | --- | --- |
+| **Page template** | each `.astro` file (51 on 1 Dec 2026, building about 7,460 pages) | the page items U1–Q4, on a sample of the pages it builds | four, kept outside the repository |
+| **Endpoint** | each `.ts` or `.js` file: the ICS, JSON and CSV files and `robots.txt` the site serves (25 on 1 Dec 2026) | the endpoint items E1–E3: headers and shape only, no visual items | none |
+
+Templates that state figures or claims also need a **claims review** (see "The claims gate" below).
+
+`npm run check:reviews` runs the gate, for all three kinds of record. It runs in `publish.yml` right before "Publish to ClinX.org", in
+`refresh.yml` and `bills-refresh.yml` after the rebuild (with the refreshed data in place, so the run
+publishes nothing unless it passes), and as a warning on pull requests in `ci.yml`.
+
+## What is here
+
+| Path | What it is |
+| --- | --- |
+| `RUBRIC.md` | The bar. Item ids (U1, S2, …) are read by the gate. |
+| `templates/<template>.json` | One review record per template: `src/pages/health-centers/index.astro` → `templates/health-centers/index.json`, `src/pages/scorecard/[state]/[slug].astro` → `templates/scorecard/[state]/[slug].json`. |
+| `claims/<template>.json` | One claims record per template that states figures or claims (see "The claims gate"). |
+| `endpoints/<endpoint>.json` | One review record per endpoint: `src/pages/data/[file].csv.ts` → `endpoints/data/[file].csv.json`. |
+| `_templates-at-start.json` | Each template's and endpoint's hash when the gate started (main at 106a1f7). **Not a pass**: it only tells an unchanged file from a changed one. Frozen: the gate holds its sha256 and blocks if it changes. |
+| `SWEEP.md` | The first sweep: every template's verdict, failed items and fix size. The first batch (the pages outreach sends visitors to) comes first, with its fix lists. |
+| `CHECKER-BRIEF.md` | The brief a `checker` agent follows to review a template or endpoint. |
+| `tools/shoot.mjs` | The reviewer's camera and ruler (see below). |
+| `tools/sweep-table.mjs` | Writes `SWEEP.md` from the records. |
+
+**Screenshots are not in the repository.** The repository is public and must not grow with images. They
+are kept in a folder outside it (wherever
+`REVIEW_SHOTS_DIR` points), at `templates/<template>/<hash12>/<key>.jpg`, where `<hash12>` is the 12 hex
+characters after `sha256:` in the template hash and `<key>` is `1366-light`, `1366-dark`, `375-light` or
+`375-dark` (the first sample page, cut at 4,000 px tall). The record holds each one's path and sha256, so
+the evidence can be matched to it. When the gate runs where the folder exists (`--shots <folder>` or
+`REVIEW_SHOTS_DIR`), it also checks that every screenshot is there and matches its sha256; in CI it checks
+the paths and digests only.
+
+## What a hash covers
+
+`node scripts/check-page-reviews.mjs --hash health-centers/index` (or `--hash data/[file].csv` for an
+endpoint) prints it. It is the sha256 of:
+
+- the template or endpoint file;
+- every file it imports, followed to the end wherever it lives, `src/data/` included: layouts,
+  components, libraries in `src/lib`, code under `src/data/`, client scripts, stylesheets (including CSS
+  `@import`), fonts and text such as `src/content/*.md`, and files reached by `import.meta.glob`. Code,
+  styles and text count in full;
+- the **shape** of every data file it reaches (`.json`, `.geojson`, `.csv`, `.tsv`): a JSON file's key
+  structure without its values, and a CSV file's header row. Shapes are gathered as a set, with no file
+  names. In a JSON file, an object whose keys are data rather than field names (state codes, ids, names,
+  or more than 40 keys) counts as a map of its values' shape, and the items of one list are merged into
+  one shape, so a record without an optional field, or with a null, adds nothing;
+- the shape of the data files in folders a library reads with `node:fs` at build time instead of
+  importing them (listed in `FS_READS` in the script: `src/lib/hc-records.ts` reads
+  `src/data/health-centers/records/centers/`). A test fails when a file under `src/` uses `node:fs` and is
+  not listed;
+- the version (from `package-lock.json`) of every package it imports;
+- for `tools/schedule-designer/index`, also `scripts/standalone.mjs` and `scripts/single-file.mjs`, which
+  make the saved single-file copy of the tool.
+
+So **a data-only refresh passes**: new values, new rows, a new bill or a new state's file of a known
+shape leave every hash as it was (checked on six past bills and dataset refreshes, 15 to 25 Nov 2026: no data file's shape moved).
+**Any change to code, design or the shape of the data needs a new review**: a new field, a renamed column,
+a change to a library in `src/lib` or `src/data`, or a shared style. A change to `src/styles/tokens.css` or
+`src/layouts/Base.astro` changes the hash of every template that uses them, and each of those needs a
+fresh PASS.
+
+`--plan` lists every template with its hash, the files it covers, its built pages and its review sample.
+
+## What blocks publishing
+
+Each template and endpoint is in one of three states:
+
+| State | When | Blocks publish? |
+| --- | --- | --- |
+| **pass** | Its record is a valid PASS for its current hash. | No |
+| **block** | It is new, or changed since the gate started, and has no valid PASS for its current hash (no record, a stale one, or a FAIL). | **Yes**, from the moment the gate merges |
+| **owes review** | It is unchanged since the gate started and has no PASS yet (no record, or a FAIL from the sweep). | Not yet (see below) |
+
+**"Owes review" ends once the sweep finishes.** It exists so data refreshes and urgent fixes can still
+ship while the first sweep's FAILs are being fixed and the endpoints are reviewed. When every template
+and endpoint has a PASS, a reviewed pull
+request switches `OWES_REVIEW_EXEMPTION` off in `scripts/check-page-reviews.mjs`; from then on every
+template and endpoint needs a PASS for its current hash, and the exemption is gone. Fixing a template changes its
+hash, so a fixed template blocks until its new version has a PASS: a fix cannot ship unreviewed.
+
+## How a review is run
+
+1. The builder finishes the work and builds the site (`npm run build`). The builder never reviews its own
+   template.
+2. An independent `checker` agent, with no part in the build, reviews the template, following
+   [CHECKER-BRIEF.md](CHECKER-BRIEF.md):
+   - serves the build (`npx astro preview --port 4321`) and runs
+     `node reviews/tools/shoot.mjs <template> --out <scratch folder> --keep`. For each sample page it saves
+     screenshots at 1366 and 375 px in light and dark (full page and first screen) and a `measure.json`:
+     page and table widths at 375 px, gaps between stacked blocks and under notes, corner radii in use,
+     low-contrast text, dollar figures without cents or with long tails, and figures that disappear with
+     JavaScript off. `--keep` also saves the record's four screenshots in the screenshot folder (outside the
+     repository) and writes their paths and sha256 to `measure.json` → `keptShots`;
+   - the **sample** is the template's largest page, its smallest, and one with "Not confirmed" or empty
+     values (all pages when it builds three or fewer);
+   - looks at every screenshot, reads the template's source, and puts the 1366 px shots beside those of
+     `/registry/` and `/writing/whose-pharmacies/` for Q1;
+   - scores every rubric item, each with a note of what was measured. A FAIL item carries a `fix` list
+     of specific changes;
+   - writes the record:
+
+```json
+{
+  "template": "health-centers/index",
+  "hash": "sha256:…the value --hash prints…",
+  "date": "2026-12-01",
+  "verdict": "FAIL",
+  "reviewer": { "role": "checker", "agent": "checker-sweep-01", "run": "aa5bb4973536754b5", "date": "2026-12-01" },
+  "builder": { "agent": "git:106a1f7" },
+  "samples": ["/health-centers/"],
+  "rubric": {
+    "U1": { "result": "PASS", "note": "First screen: 'Clinic finance staff use these rates to…'" },
+    "S2": { "result": "FAIL", "note": "Note under the Medicare card sits 2 px below it; others 16 px.", "fix": ["Give .hc-note the section gap token (16 px)."] }
+  },
+  "shots": {
+    "1366-light": { "path": "templates/health-centers/index/1a2b3c4d5e6f/1366-light.jpg", "sha256": "sha256:…" },
+    "1366-dark": { "path": "templates/health-centers/index/1a2b3c4d5e6f/1366-dark.jpg", "sha256": "sha256:…" },
+    "375-light": { "path": "templates/health-centers/index/1a2b3c4d5e6f/375-light.jpg", "sha256": "sha256:…" },
+    "375-dark": { "path": "templates/health-centers/index/1a2b3c4d5e6f/375-dark.jpg", "sha256": "sha256:…" }
+  }
+}
+```
+
+**Who reviewed.** `reviewer` names the checker agent's run, not just a role:
+
+- `role` is `"checker"`;
+- `agent` is the checker's name (for example `checker-sweep-01`);
+- `run` is the id of that agent's run (the agent id Claude Code gives the run, for example
+  `aa5bb4973536754b5`), so the review can be traced to the transcript that produced it;
+- `date` is the day of the run.
+
+The doer must be someone else: `builder.agent` (and `builder.run`, when the builder was an agent) names
+who built this version, a git commit (`git:<sha>`) or an agent run. The gate rejects a record whose
+reviewer name or run is the builder's.
+
+The gate checks that the reviewer is a `checker` with a name, a run id and a run date, and is not the
+builder; the dates are not in the future; samples are listed; every rubric item of the class has a result
+and a note; every FAIL item has a fix list; a PASS has no failed item; and, for a template, the four
+screenshots are named at their path for this hash, with a sha256 each (checked against the files when the
+screenshot folder is present).
+
+### Endpoints
+
+An endpoint review is the same record in `endpoints/<endpoint>.json`, with `"endpoint": "<id>"` in place
+of `"template"`, the `E` items in `rubric`, and no `shots`. The checker serves the build, fetches the
+sample files with `curl -i` (headers) and parses them (shape), and notes what it ran.
+
+## The claims gate
+
+ClinX standard, 1 Dec 2026: nothing that states a figure or a claim goes live without a hostile expert
+review and an independent check. It applies to every template under `writing/`, `registry/`, `scorecard/`,
+`health-centers/` (with funding and shortage areas), `data/` and `laws/` (`CLAIMS` in the script; 30
+templates on 1 Dec 2026), on top of the page review.
+
+The record is `claims/<template>.json`:
+
+```json
+{
+  "template": "writing/whose-pharmacies/index",
+  "hash": "sha256:…the same hash as the page review…",
+  "date": "2026-12-02",
+  "builder": { "agent": "git:<commit>" },
+  "attack": { "id": "attack-2026-12-02-whose-pharmacies", "family": "xai", "sha256": "sha256:…" },
+  "verify": {
+    "checker": { "role": "checker", "agent": "checker-claims-01", "run": "<agent run id>", "date": "2026-12-02" },
+    "verdict": "PASS",
+    "points": [
+      { "id": "A1", "claim": "28.7% of arrangements cross a state line", "finding": "upheld", "fixed": true, "note": "Recomputed from the export: 27.9% without closed sites." },
+      { "id": "A2", "claim": "1 in 3 pharmacies is a chain", "finding": "dismissed", "note": "HRSA's file, column owner_type: 33.4%." }
+    ]
+  },
+  "fixes_commit": "<commit that fixed the upheld points, or null if none was upheld>",
+  "corrections": { "date": "2026-12-02", "note": "The live page said 28.7%; it now says 27.9%." }
+}
+```
+
+- **hash** is the page review's hash: the template, everything it imports, and its data by shape. A
+  change to the page's code, words or data shape needs a new claims review. A data refresh that only
+  changes values does not; the claims about how a figure is made are reviewed, not each refresh's values.
+- **attack** is the hostile expert's review, from a model family other than the builder's and the
+  checker's (Claude): written to `team/results/<name>-attack.md` in the team folder
+  (a folder outside this repository, outside this repository), with its sha256. One round.
+- **verify** is an independent `checker` agent's verdict on every point of the attack: `upheld` (the
+  attack is right; the point must be fixed) or `dismissed` (with the evidence). The checker names its run
+  (agent, run id, date) and must not be the builder. `verdict` is PASS only when every upheld point is fixed.
+- **fixes_commit** names the commit that fixed the upheld points.
+- **corrections** is a dated note, required when the template was already live when the gate started: what
+  the review changed on the live page, or that nothing needed correcting.
+
+The gate checks only that a valid record exists and matches the hash (and, where the team folder is
+present, `--team` or `REVIEW_TEAM_DIR`, that the attack file matches its sha256), so it adds no time to a
+build. The attack and the check run beside the build, one round each, no loops. A changed or new claims
+template blocks publishing (`publish.yml`, `refresh.yml`, `bills-refresh.yml`) until its claims record is
+valid; an unchanged one owes its claims review under the same exemption as the page review, and the gate
+lists what is still owed on every run.
+
+## A FAIL means fix and re-review
+
+A FAIL record stays in place. The builder fixes the template (which changes its hash), and a checker
+reviews the new version and writes a new record with new screenshots. **Never edit a record by hand** to
+change a result, a verdict or a hash, and never edit `_templates-at-start.json`.

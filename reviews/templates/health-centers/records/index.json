@@ -1,0 +1,159 @@
+{
+  "template": "health-centers/records/index",
+  "hash": "sha256:7b5a2e8639f4f4b46162eec0879ac00abe8a0389b326bddae825d3b8b887700d",
+  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 106a1f7) did not change; the screenshots moved outside the repository unchanged.",
+  "date": "2026-12-01",
+  "verdict": "FAIL",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-sweep-04",
+    "run": "a605d0c8acb1153ec",
+    "date": "2026-12-01"
+  },
+  "builder": {
+    "agent": "git:21822e6"
+  },
+  "samples": [
+    "/health-centers/records/"
+  ],
+  "fixSize": "M",
+  "summary": "A directory, not a data page: no named reader, no headline findings, no comparison or change over the five years it holds, and notes sit 0 px under the workbook table and the download buttons.",
+  "rubric": {
+    "U1": {
+      "result": "FAIL",
+      "note": "First screen at 1366 (1366-light first screen): title, a lede on what the UDS is and how ClinX lays it out, and a coverage line. No sentence says why the reports matter or who uses them (no named reader such as clinic finance staff, a state primary care association or a grant writer).",
+      "fix": [
+        "src/components/hc/RecordsListPage.astro, PageHead lede: add one plain sentence naming the readers and the use, e.g. 'Health center finance and grants staff, state primary care associations and researchers use these reports to check a center's patients, staffing and costs against its peers and its own past years.'"
+      ]
+    },
+    "U2": {
+      "result": "FAIL",
+      "note": "A reader can pick a state (tile map, 59 tiles) and a center (name search). Nothing can be compared or seen over time on this page: the state list shows only the 2025 count (table 'Health centers in HRSA's 2025 file'), though the data spans 2021 to 2025 and coverage.csv already holds counts by state and year.",
+      "fix": [
+        "RecordsListPage.astro, 'The same as a list' table: add one column per report year 2021-2025 (counts from coverageRows(), already loaded) so states compare side by side and change shows; or add a small per-state count-by-year line to each map card (recordsCards).",
+        "Make the list table sortable (data-sortable, sort-table.ts is already in the bundle) so states can be ranked by count."
+      ]
+    },
+    "U3": {
+      "result": "FAIL",
+      "note": "The Source section links each H80-<year>.xlsx on data.hrsa.gov in one click and dates the retrieval (16 November 2026). But the counts in the map panel and in 'The same as a list' have no link to their source (only the 'On this page' jump), and the three downloads are named without a date: 'Health centers by state and year (CSV)', 'Health centers listed (CSV)', 'Lines and columns of the reports (CSV)'.",
+      "fix": [
+        "RecordsListPage.astro: add a source line under the state table ('Source: HRSA, H80-2025.xlsx, retrieved 16 November 2026', linked to the workbook).",
+        "Put the date in each download's label, e.g. 'Health centers by state and year, CSV, 16 Nov 2026'."
+      ]
+    },
+    "U4": {
+      "result": "FAIL",
+      "note": "No headline findings. The page opens with how the reports are laid out and a coverage count. Recomputed from the page: 1,356 centers in the 2025 file + 21 listed only in earlier files = 1,377, which matches the lede, but that is a coverage fact, not a finding drawn from the data (e.g. which states have the most centers, how the count changed 2021 to 2025).",
+      "fix": [
+        "RecordsListPage.astro, after the lede: add 2 to 5 findings drawn from coverage.csv, e.g. the change in the number of reporting centers 2021->2025 and the three states with the most centers, each with its figures; label any ClinX sum 'calculated by ClinX'."
+      ]
+    },
+    "U5": {
+      "result": "PASS",
+      "note": "Every section and table has a heading that says what it shows: 'By state or territory', 'By name', 'What each page shows', 'Source', table caption 'The five workbooks, with the day each was retrieved', details 'Every health center, A to Z'. The prose around them adds context (withheld cells, two independent reads) rather than restating rows."
+    },
+    "S1": {
+      "result": "FAIL",
+      "note": "Measured sibling block gaps in <main> at 1366 (playwright, getBoundingClientRect): statemap -> details.hcr-places 32 px; details.hcr-places -> ul.hcr-links 20 px; p -> div.hcr-filter 16 px; div.hcr-filter -> details.hcr-names 16 px; p -> table-wrap (Source) 16 px; table-wrap -> p 0 px; p -> ul.hcr-links 16 px; ul.hcr-links -> p.small.muted 0 px. Sections 48 px apart (.hcr-section padding-block 24+24) where the sibling /health-centers/shortage-areas/ uses 56 px. Block gaps of one kind range 0-32 px.",
+      "fix": [
+        "src/styles/hc-records.css: replace .hcr-table margin-top: 2rem and .hcr-places margin-bottom: 1.25rem with one token (var(--s4)) for every block-to-block gap inside .hcr-section.",
+        "hc-records.css: give .hcr-section > .table-wrap + p and .hcr-links + p the same var(--s4) top margin as the other blocks.",
+        "Use one section gap across the Health centers section (either 48 px or 56 px, matching .section in layout.css)."
+      ]
+    },
+    "S2": {
+      "result": "FAIL",
+      "note": "Notes under blocks: p.statemap-note 12 px under div.statemap-figures; the 'Two separate programs read every cell…' line sits 0 px under the workbook table card (visible touching it at 375 px, 375-light at y≈4432); the 'Each health center's page links to … (JSON)' note sits 0 px under the download buttons. The 1 Dec defect (note touching its card) is present twice.",
+      "fix": [
+        "src/styles/hc-records.css: add .hcr-section > .table-wrap + p, .hcr-links + p.small { margin-top: var(--s3); } so every note sits 12 px under its block, like p.statemap-note."
+      ]
+    },
+    "S3": {
+      "result": "FAIL",
+      "note": "The first screen at 1366 leaves the right ~35% empty beside the lede and 'On this page' (no side panel). The page's form differs from its sibling /health-centers/shortage-areas/: no dated file line under the lede, sources as a 5-column table there vs a stacked list there, section gap 48 vs 56 px, h2 without the right-hand note the sibling uses. The CSV pill sits alone on its own row under the list card (1366 full, y≈1070).",
+      "fix": [
+        "Give the Health centers index pages one form: same PageHead parts (lede, dated file line, On this page), same .section spacing, same Source layout (pick one: table or list) - align RecordsListPage.astro and shortage-areas/index.astro.",
+        "Fill the empty right column of the first screen with the section side panel (see D3) or a readout card of the headline figures.",
+        "Move the lone 'Health centers by state and year (CSV)' link into the details footer of 'The same as a list' or into the Source downloads row."
+      ]
+    },
+    "T1": {
+      "result": "PASS",
+      "note": "375 px: documentElement.scrollWidth 375, no element scrolls sideways (measure.json overflow.scrollers []). Both tables 341 px wide and stacked as label/value cards at 375. 1366 px: both tables 1118 px, no scroller, no cut cell (1366-light full shot)."
+    },
+    "T2": {
+      "result": "FAIL",
+      "note": "Source table at 1366 (1366-light full, y≈1840-2120): 'Retrieved' wraps every date onto two lines ('16 November / 2026') while the SHA-256 column takes ~40% of the width with a 64-character monospace string broken over two lines; the heading 'Workbook on data.hrsa.gov' wraps. The state list table header 'Health centers in HRSA's 2025 file' is long with no key. At 375 both tables are restructured into stacked cards (fine).",
+      "fix": [
+        "RecordsListPage.astro Source table: drop the SHA-256 column into a key or a <details> under the table (or show the first 12 characters with the full value in a title/key), and give 'Retrieved' a no-wrap width.",
+        "Shorten headings: 'Workbook' (with 'on data.hrsa.gov' in the caption), '2025 count' with the full title in a key beside the table."
+      ]
+    },
+    "D1": {
+      "result": "PASS",
+      "note": "No dollar figures on the page (measure.json dollars: withCents 0, noCents [], longTails []). Sizes in MB and counts only; nothing to round."
+    },
+    "D2": {
+      "result": "PASS",
+      "note": "Scripts off vs on: text length 3733 vs 3747; figuresMissingWithoutJs []. The state table, the A-Z list of 1,377 names, the workbook table and all source links are in the HTML; only the search box (hidden until JS) and the map hover panel are scripted, and their data is in the table."
+    },
+    "D3": {
+      "result": "FAIL",
+      "note": "Reachable in one click from the home page (link /health-centers/records/ on /) and in the Health centers menu and footer. But the page has no right-side panel (measure.json asideNav false; no <aside> in the HTML) with the way back to Health centers and the sibling pages (Funding, Shortage areas, Payment), as the editor asked for pages inside a section; the child /health-centers/records/ri/ has one (aside.law-aside).",
+      "fix": [
+        "RecordsListPage.astro: add the section side panel (same component as aside.law-aside on the state pages) listing Health centers, Records, Funding, Shortage areas, so the index has the way back and the sibling choices."
+      ]
+    },
+    "D4": {
+      "result": "PASS",
+      "note": "The page leads its state choice with the site tile map (StateMap, stateMapSvg, 59 tiles incl. territories) and keeps 'The same as a list' (59 rows A to Z) as the second way in. Same tile design as the 340B scorecard map."
+    },
+    "Q1": {
+      "result": "FAIL",
+      "note": "Beside /registry/ and /writing/whose-pharmacies/ (refs/ shots): typography and hierarchy match (same display face, h1/h2 scale, kicker), and the tile map with its readout card is a real visual. But there is no annotation, no headline finding, no figure that carries a point: the page is a directory (map, closed list, closed A-Z list, an explainer and a workbook table). The references lead with a point and annotated visuals; this page is plainly below them in purpose and in story.",
+      "fix": [
+        "After U1/U4 fixes, lead with a readout row of 3-4 figures (centers reporting, change 2021->2025, largest states) and annotate the map (e.g. shade tiles by center count, the readout naming the top states) so the visual carries a point."
+      ]
+    },
+    "Q2": {
+      "result": "FAIL",
+      "note": "Radii in use (measure.json): 999px x12 (a.btn.ghost download buttons, nav pill), 20px x6 (.hcr-table cards, statemap panel, nav-panel), 14px x10, 50% x1 (span.dot in the kicker), 4px, 6px. Pills on the three download buttons and 20 px card corners are outside the 4/6/8/10 scale; the kicker dot is a filled circle.",
+      "fix": [
+        "src/styles/tokens.css: set --r-md to 8px and --r-lg to 10px (or override in hc-records.css for .hcr-table, .statemap panel).",
+        "Download links (.hcr-links .btn.ghost): use --r-sm (6px) instead of --pill.",
+        "Replace the filled circle span.dot in the kicker with a square marker or drop it."
+      ]
+    },
+    "Q3": {
+      "result": "PASS",
+      "note": "1366-dark and 375-dark shots checked: all text readable, measure.json lowContrastCount 0 in both themes; tiles switch to a lighter indigo with dark text, cards to a dark surface, table rules visible; no light-theme box or border left in dark."
+    },
+    "Q4": {
+      "result": "FAIL",
+      "note": "Sentences that only explain how the page works: 'Select a tile to open the list of that state or territory.' (section text) repeated in the legend 'Reports shown. Select a tile to open its list'; 'Point at a state to see its figures here.' (panel); 'Type part of a name or a city to narrow the list, or open it and read it whole.' 'No health center is ranked or compared with another' is a stance sentence that adds nothing for the reader. Descriptions of the site are current (59 places, 1,377 centers, 2021-2025).",
+      "fix": [
+        "RecordsListPage.astro: keep one instruction (the legend) and drop 'Select a tile to open…' from the section paragraph; drop 'Type part of a name … read it whole' (the label 'Name or city' suffices); drop 'No health center is ranked or compared with another.'",
+        "recordsSource rest.note / StateMap panel: drop 'Point at a state to see its figures here.' or replace it with a figure."
+      ]
+    }
+  },
+  "shots": {
+    "1366-light": {
+      "path": "templates/health-centers/records/index/7b5a2e8639f4/1366-light.jpg",
+      "sha256": "sha256:511e46b0035b1d2aac32a191cd0ddf96b4a8f637739f320d0dc056c2b79719be"
+    },
+    "1366-dark": {
+      "path": "templates/health-centers/records/index/7b5a2e8639f4/1366-dark.jpg",
+      "sha256": "sha256:a5f9ffb61061d6b31bab076fd159567e6c41eeb5604f8c4f3a69dcf2fd11be66"
+    },
+    "375-light": {
+      "path": "templates/health-centers/records/index/7b5a2e8639f4/375-light.jpg",
+      "sha256": "sha256:fbd4f799b677f6289d5f6b50523818627c08f433c5df91ce398551d3066d99c2"
+    },
+    "375-dark": {
+      "path": "templates/health-centers/records/index/7b5a2e8639f4/375-dark.jpg",
+      "sha256": "sha256:d6a6c0cf4b9f4e7308e3124455e670c20614844332e4a3840ad86c9f929e5e6a"
+    }
+  }
+}

@@ -1,0 +1,168 @@
+{
+  "template": "registry/index",
+  "hash": "sha256:420895d6cf883a92772f22c69d2f348160cf4456578a18abcbf400a40ab6ce48",
+  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 106a1f7) did not change; the screenshots moved outside the repository unchanged.",
+  "date": "2026-12-01",
+  "verdict": "FAIL",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-sweep-18",
+    "run": "a94d6e945a2c3b69d",
+    "date": "2026-12-01"
+  },
+  "builder": {
+    "agent": "git:13c80ed"
+  },
+  "samples": [
+    "/registry/"
+  ],
+  "fixSize": "M",
+  "summary": "Every table breaks the 375 px layout (page scrollWidth 511 px with tables closed, 657 px with them open), and the page opens with counts rather than findings or a named reader.",
+  "rubric": {
+    "U1": {
+      "result": "FAIL",
+      "note": "First screen at 1366 (sample1-1366-light-first-screen.png): kicker, H1 'How 340B reached the pharmacy counter', a lede saying what the registry records and that month-by-month dates 'tell a story', and four counts. Nothing says why this matters or who uses it. No reader is named (legislators drafting contract pharmacy laws, health center pharmacy directors, drug maker or insurer analysts, reporters).",
+      "fix": [
+        "src/pages/registry/index.astro, header.rx-head p.rx-lede: replace the last sentence ('Counted month by month, those dates tell a story…') with one plain sentence naming who uses this record and for what, e.g. state lawmakers writing contract pharmacy laws and clinic pharmacy staff checking their networks."
+      ]
+    },
+    "U2": {
+      "result": "PASS",
+      "note": "Pick: the year slider and Play button on the then/now maps (2010 to 2026), law-state chips and line hover on 'Every law state on one clock', 26 state small multiples linking to /laws/<state>/. Compare: then/now maps side by side, Jan 2017 vs Nov 2026 bars for the top 10 receiving states, the 12 state pairs ranked, law states against the nation. Change over time: every chart is monthly from 2010 or 2012."
+    },
+    "U3": {
+      "result": "FAIL",
+      "note": "The figures come from HRSA's 340B OPAIS Covered Entity Daily Export, but the footer (footer.rx-source) names it without a link; its only link is to the GitHub repository. The single hrsa.gov/opa/340b-opais link on the page is inside a Sep 2017 event row, not beside any chart or table. No named, dated download of the monthly series is on the page (the four tables have none).",
+      "fix": [
+        "footer.rx-source: link 'Covered Entity Daily Export of 23 November 2026' to the HRSA OPAIS export page (https://340bopais.hrsa.gov/ or https://www.hrsa.gov/opa/340b-opais).",
+        "Each details.rx-table and table.rx-mini: add one line under the table with a named, dated CSV download (e.g. 'registry-monthly-2026-11-23.csv') and the source link, so every figure is one click from its data."
+      ]
+    },
+    "U4": {
+      "result": "FAIL",
+      "note": "The page leads with counts (232,731 arrangements; 30,983 pharmacies; 65,429 entities; 39% in another state; 1,352 in Jan 2010), not two to five findings. The findings sit in sections 2 to 6. Recomputed from the page: 232,731 / 30,983 = 7.51 arrangements a pharmacy (page: 7.5); 99,215 + 73,769 + 59,747 = 232,731 (part 5 matches the hero); 96,572 / 232,731 = 41.5% began in 2024 or later (page: 41%). The page also gives two counts for the same thing today: 'On 1 November 2026 it is 39%: 91,911 arrangements' (part 3) and '89,175 arrangements cross a line' (map step 'Today'). The difference is not explained.",
+      "fix": [
+        "header.rx-head: under .rx-figures add three to four findings in one line each, drawn from the page's own numbers, e.g. 'Insurer-owned mail and specialty pharmacies hold 65% of out-of-state arrangements, up from 37% in 2017'; '83 pharmacies hold 35% of all arrangements'; 'Health centers now hold more arrangements than hospitals'.",
+        "Part 3 text and mapSteps 'Today' step: give one count for arrangements across a state line, or say in a word why the map count is lower (e.g. states with fewer than 50 arrangements or territories left out)."
+      ]
+    },
+    "U5": {
+      "result": "FAIL",
+      "note": "Every section has an H2 and every sub-block an H3 or caption. But the text in part 5 (#holders .rx-text) only repeats the three end values printed on the chart (99,215 / 73,769 / 59,747) and does not give the point the chart shows: health centers passed hospitals around 2024 while hospitals fell. Also, after scrolling, the 'Where the pharmacies are' text says 'Florida's went from 652 in 2017 to 9,568', but the scroll story has moved the 'then' bars to Jan 2026 (9,181) at 1366 and to Nov 2026 at 375. There the legend reads 'Nov 2026 / Nov 2026' and the paired bars are equal (c18/reg-375-light-11000.png).",
+      "fix": [
+        "#holders p.rx-text: state the crossing (the month health centers passed hospitals) and how far hospitals have fallen from their peak, instead of listing the end values.",
+        "src/scripts/registry-charts.ts, time-lapse handling of [data-then-bar]/[data-then-label]: keep the bars beside the text at the 2017 baseline the text describes, or rewrite the .rx-two text from the live year. Never let 'then' equal 'now'."
+      ]
+    },
+    "S1": {
+      "result": "FAIL",
+      "note": "Gaps measured in the browser at 1366 (and the same at 375) between sibling blocks in .rx-section .wrap: p.rx-text→story/figure 32; div.rx-story→figure.rx-story-after 12; figure→ol.rx-events 32; ol.rx-events→details 32; div.rx-pair→div.rx-callout 56; div.rx-callout→figure 24; figure→table.rx-mini 24; p.rx-small→details.rx-table 24; p.rx-small→figure.rx-aligned 16; p.rx-small→ul.rx-multiples 24; block→h3.rx-sub-h 56. Block-to-block gaps take 12, 16, 24, 32 and 56 px.",
+      "fix": [
+        "src/styles/registry.css: set one gap between sibling blocks in .rx-section .wrap (figure, table, details, callout, pair, events, multiples) to var(--s6) 32 px. Change .rx-callout and .rx-mail margins (now 56/24), .rx-story-after (12) and the p.rx-small→figure gap (16) to that token. Keep var(--s7) only above h3.rx-sub-h."
+      ]
+    },
+    "S2": {
+      "result": "FAIL",
+      "note": "Note-to-block distances: figcaption under ul.rx-legend 12 px (4 charts); figcaption under p.rx-cohort-note 16; p.rx-small 'Insurer-owned arrangements on 1 November 2026, 66,844 in all…' under the table in #distance details 0 px (touching; shoot.mjs noteGaps y=7409); p.sm-note under each of the 26 small-multiple SVGs 4 px.",
+      "fix": [
+        "src/styles/registry.css: give the p.rx-small inside details.rx-table a margin of var(--s3) 12 px on top and padding of var(--s4) at the sides, matching the figcaption-under-legend gap.",
+        ".sm-note (line 735, margin: var(--s1) 0 0): change to var(--s3) so it sits 12 px under its chart like every other note.",
+        ".rx-cohort-note→figcaption: 12 px, like the others."
+      ]
+    },
+    "S3": {
+      "result": "FAIL",
+      "note": "Page form: /registry/ is the only page using the full-bleed header.rx-head band. Its 340B siblings /scorecard/ and /laws/ use PageHead (grep: rx-head appears only in src/pages/registry/index.astro), so the title and the way back sit differently from the rest of the section. At 1366 the first screen ends with a ~110 px empty band under the parts nav and a lone step number '1' at the fold (sample1-1366-light-first-screen.png). A stray filled orange circle sits at x=11, y=13411, outside the aligned chart, left of 'Every law state on one clock' (circle.la-hot-dot, parked at cx=-99, cy=-99 in src/scripts/registry-charts.ts:303), in both themes.",
+      "fix": [
+        "Use the section's one head form: either PageHead with the readout figures under it, or make rx-head the 340B section's shared head. Same position of title, trail and way back as /scorecard/.",
+        "src/styles/registry.css .rx-section padding-top (80 px) after nav.rx-parts: reduce the first section's top padding so 'The count' heading, not a lone '1', meets the fold.",
+        "src/styles/registry.css: .la-hot-dot { display: none } unless the svg has .la-hot (e.g. .la-svg:not(.la-hot) .la-hot-dot { display:none })."
+      ]
+    },
+    "T1": {
+      "result": "FAIL",
+      "note": "At 375 px document.documentElement.scrollWidth = 511 with all details closed (table.rx-mail in #chains is 495 px wide, right edge 511; .rx-pairs right edge 384). With the 'figures' details open it is 657 (the #distance table is 640 px wide). The #count table is 468 px. In c18/reg-375-light-11000.png the 'For each pharmacy' column and the caption are cut off. At 1366 no table scrolls and no cell is cut (scrollWidth 1366).",
+      "fix": [
+        "src/styles/registry.css @media (max-width: 44rem): restructure .rx-mail, .rx-pairs and both .rx-table tables for 375 px. Show each row as a block (label line, then value lines with their key), or drop to two value columns with short headings and a key. Scrolling sideways is not the fix.",
+        "Re-measure scrollWidth at 375 with every details element open: it must be 375 or less."
+      ]
+    },
+    "T2": {
+      "result": "FAIL",
+      "note": "Figures are right-aligned in tabular-nums (registry.css .rx-table td, .rx-mini td). But: the #distance table's headings are long ('Other arrangements in another state', 'Insurer-owned part') with no key; one cell mixes a count and a share ('91,911 (39.5%)'); value columns of .rx-mail differ in width (Pharmacies, Arrangements, For each pharmacy, at 1366 in c18/reg-1366-light-11000.png); at 375 the four-column tables are squeezed and overflow instead of being restructured.",
+      "fix": [
+        "#distance table: split 'In another state' into two columns (count, share) or show the share only. Shorten the headings to 'Out of state', 'Insurer share', 'Others out' with the full wording in a key under the caption.",
+        ".rx-mini/.rx-table: give value columns one width (table-layout: fixed with a colgroup giving equal value-column widths).",
+        "375 px: see T1."
+      ]
+    },
+    "D1": {
+      "result": "PASS",
+      "note": "No dollar figures on the page: measure.json dollars withCents 0, longTails [], noCents []. The page shows counts and shares only."
+    },
+    "D2": {
+      "result": "PASS",
+      "note": "With JavaScript off, figuresMissingWithoutJs is [] (text 15,444 chars with JS, 14,792 without). Every chart is an SVG drawn at build time with its end labels. The four tables, the 26 small multiples with their notes, the events and their Source links are all in the HTML. The 652 missing characters are the script-only time-lapse controls, the lapse note and the hidden law-state chip picker. Their data is also in the small multiples and tables."
+    },
+    "D3": {
+      "result": "PASS",
+      "note": "In the main menu under 340B and in the footer ('Registry history'). Linked from the home page three times (curl of / shows href=\"/registry/\" x3), so one click from home. Everything about the registry history is on this one page with a numbered 'Parts of this page' nav. It is the section's own page, with no state or year siblings, so it needs no side panel of siblings."
+    },
+    "D4": {
+      "result": "N/A",
+      "note": "The page does not ask the reader to pick a state to navigate. Its maps are displays (share by state, law year). Both use the site's tile map design (tileMapSvg grid), and the law map's tiles are not a state picker."
+    },
+    "Q1": {
+      "result": "FAIL",
+      "note": "1366 shots beside /writing/whose-pharmacies/ (refs/whose-pharmacies): the registry does more than the essay. It has a hero readout (232,731 in display type with four stat cells), a scroll story on the cohort area chart with annotated markers ('First state law', 'Arkansas law stands'), direct end labels instead of legends, a callout card (83 pharmacies, 35%), a then/now tile map with a time-lapse, and law-aligned small multiples. Typography and hierarchy are strong. Against the editor's stated bar (clinx-match-best-published-work: world-class craft, no chip-wall lookups, judged at 2x), these are plainly below it: (1) a stray orange dot outside the aligned chart (circle.la-hot-dot at x=11); (2) a wall of 26 bordered chip buttons under 'Every law state on one clock' (ul.la-chips), the 'chip-wall lookup' the editor rejected on 25 Nov; (3) the 'then' bars and legend fall out of step with their text after scrolling ('Nov 2026 / Nov 2026' at 375); (4) the small multiples print ISO dates ('2021-07-28') while the rest of the page writes 'Jul 2021'; (5) an empty band and an orphan '1' at the first-screen fold.",
+      "fix": [
+        "Hide .la-hot-dot until a line is hot (see S3).",
+        "Replace ul.la-chips with one select of law states (one control, same height as the other controls), or let the 26 small multiples below act as the picker. Remove the chip wall.",
+        "Fix the then-bars and legend (see U5).",
+        "lawCards in src/pages/registry/index.astro: print c.effective with monthShort/monthLong (e.g. 'Jul 2021'), not the ISO date.",
+        "First-screen fold: see S3."
+      ]
+    },
+    "Q2": {
+      "result": "FAIL",
+      "note": "Radii in use (computed in the browser): 2, 3, 6 px (pass); 14 px on details.rx-table and div.rx-lapse (var(--r-md)); 20 px on ul.nav-panel; 999 px on a.skip-link and on the header nav's filled dark pill '340B' (sample1-1366-light-first-screen.png). The filled pill is neither a switch nor a radio. Controls: the Play button (rx-play) and the law chips (la-chip) have different heights and shapes.",
+      "fix": [
+        "src/styles/tokens.css: set --r-md to 10px and --r-lg to 10px (or drop them to the 4/6/8/10 scale), which fixes details.rx-table, div.rx-lapse and the nav panel.",
+        "src/styles/layout.css site-nav current item: replace the 999px filled pill with a 6px radius or an underline.",
+        "Give .rx-play and the state picker (Q1 fix) one control height and family."
+      ]
+    },
+    "Q3": {
+      "result": "PASS",
+      "note": "measure.json lowContrastCount 0 in 1366-dark and 375-dark. Dark shots (sample1-1366-dark.png, c18/reg-1366-dark-11000.png): the hero band, scroll-story cards, charts, tile maps and small multiples are redrawn in dark. In dark the law-year tile scale runs light-to-dark the other way, and the legend swatches follow it, so the meaning holds. No white box or light border is left in dark."
+    },
+    "Q4": {
+      "result": "FAIL",
+      "note": "Mostly plain and short. But: the lede ends on a slogan ('Counted month by month, those dates tell a story no single day of the registry shows'); 'Fewer pharmacies, more ties' is a neat contrast pair; the same fact is given twice with different numbers (91,911 vs 89,175 arrangements across a state line, see U4); 'Point at a line, or pick a state:' only explains how the page works.",
+      "fix": [
+        "p.rx-lede: replace the slogan sentence with the reader sentence from U1.",
+        "parts[1] and #pharmacies-h: rename to a plain statement, e.g. 'Each pharmacy serves more entities'.",
+        "Reconcile 91,911 and 89,175 (U4).",
+        "p.la-pick-label: drop it once the chips become one labelled select."
+      ]
+    }
+  },
+  "shots": {
+    "1366-light": {
+      "path": "templates/registry/index/420895d6cf88/1366-light.jpg",
+      "sha256": "sha256:e0ebbfb6f2a530471beea317647cd60d6bd66bbabe28acc21e96b0d3c4b89fa7"
+    },
+    "1366-dark": {
+      "path": "templates/registry/index/420895d6cf88/1366-dark.jpg",
+      "sha256": "sha256:e5f9c4cdd96c553004e349dc17e2d7d69cc4bdf0094aca20ef57b3ff6e18df28"
+    },
+    "375-light": {
+      "path": "templates/registry/index/420895d6cf88/375-light.jpg",
+      "sha256": "sha256:ad15e9aa8987d179f35fb43ed364daf79712a7bedd399c09723aa0e0088bc53a"
+    },
+    "375-dark": {
+      "path": "templates/registry/index/420895d6cf88/375-dark.jpg",
+      "sha256": "sha256:9095d360e2477c97172e74168f797c026a855cfbc2df6cc66007a4074688143d"
+    }
+  }
+}

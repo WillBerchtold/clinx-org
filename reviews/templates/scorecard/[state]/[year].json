@@ -1,0 +1,157 @@
+{
+  "template": "scorecard/[state]/[year]",
+  "hash": "sha256:34ccc3ea5436c5345ca112865f843005d430775fd2b269b060da75ca66680066",
+  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 106a1f7) did not change; the screenshots moved outside the repository unchanged.",
+  "date": "2026-12-01",
+  "verdict": "FAIL",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-sweep-08",
+    "run": "ae7281b362cdf861e",
+    "date": "2026-12-01"
+  },
+  "builder": {
+    "agent": "git:4057f1d"
+  },
+  "samples": [
+    "/scorecard/mn/2023/"
+  ],
+  "fixSize": "M",
+  "summary": "A state report shown as a data sheet: no why-it-matters line, no headline findings, no change between years, long agency headings and no right-side panel.",
+  "rubric": {
+    "U1": {
+      "result": "FAIL",
+      "note": "First screen at 1366 (/scorecard/mn/2023/): title 'Minnesota 340B hospital report', lede on which report this is, year switch, a 5-line note on how the two reports differ, On this page. Nothing says why the net 340B revenue figures matter or who uses them (legislators, the Department of Health, hospital finance staff).",
+      "fix": [
+        "src/pages/scorecard/[state]/[year].astro page head lede: open with one plain sentence on what the state's report is for (Minn. Stat. 62J.461 reporting to the legislature) and who reads it; move 'earlier of the two reports ClinX holds' into the year switch label."
+      ]
+    },
+    "U2": {
+      "result": "FAIL",
+      "note": "Pick: year switch (2024/2023) and sortable entity table; rank by % via sort. Change over time: none. The page says 'ClinX shows no change from one year to the other' though 15 of 26 entities are named in both years with a net 340B revenue figure each.",
+      "fix": [
+        "src/pages/scorecard/[state]/[year].astro entities table: for the 15 entities named in both reports, show the other year's net 340B revenue beside this year's, with the column caveat (scope of data differs) stated once.",
+        "Add a state/year picker in a right-side panel so other state reports are one click away."
+      ]
+    },
+    "U3": {
+      "result": "PASS",
+      "note": "Every figure is a link to its page of the MDH PDF (e.g. 31,773,835 -> 2024report.pdf#page=42; statewide totals -> #page=45). Source section names the report title, SHA-256, retrieval date 16 November 2026, pages used 42–45. No ClinX download is mentioned on the page."
+    },
+    "U4": {
+      "result": "FAIL",
+      "note": "No headline findings: the page goes from the lede to the year switch and tables. Recomputed from the page: M Health Fairview University of Minnesota Medical Center 129,598,482 / statewide total 630,262,352 = 20.6% (page prints 21%); the five largest entities hold 129.6+80.1+70.2+53.5+31.8 = 365.2M of the 26 named.",
+      "fix": [
+        "src/pages/scorecard/[state]/[year].astro: add 2–4 findings above the table, e.g. 'One hospital, M Health Fairview UMMC, reported 21% of the state's net 340B revenue', 'General acute care (DSH) hospitals hold $505.7 million of $630.3 million (80%)', 'Commercial payers account for $343.2 million'; label ClinX sums as calculated by ClinX."
+      ]
+    },
+    "U5": {
+      "result": "FAIL",
+      "note": "'Totals by grouping and payer' intro restates the table ('five groupings of entities, each split by who paid, and a total row'); 'The entities in the report' intro is 'Listed A to Z by name as printed: 26 rows. Select a column heading to sort.' Neither gives the point.",
+      "fix": [
+        "src/pages/scorecard/[state]/[year].astro section intros: replace row descriptions with the point (e.g. 'Hospitals, not grantees, hold almost all the revenue; two grantee groups report negative \"Other\" revenue')."
+      ]
+    },
+    "S1": {
+      "result": "FAIL",
+      "note": "Computed gaps in main at 1366: sections 56 (consistent). Within sections: h2->p 12, p->figure.page-quote 24, figure.page-quote->table 16, table->note 16, note->figure.page-quote 24, p->ol.diffs 16, ol.diffs->section 16, btn-row->dl.facts.panel 16; head: p.lede->year-switch-block 32, year-switch-block->nav.onpage 24. Block-to-block steps of one kind are 16 and 24.",
+      "fix": [
+        "scorecard.css .prose .page-quote: margin-top 16 px (same as figure->table) so every block step in a section is 16 px.",
+        "Head: one gap (24 px) for lede -> year switch -> On this page."
+      ]
+    },
+    "S2": {
+      "result": "FAIL",
+      "note": "Notes under tables: div#table-entities -> p.small.muted 16 px; div#table-statewide -> p.small.muted 16 px. Notes in the Differences list: dl.diff-figures -> p.diff-note 12 px (six cards). p.diff-owner -> h3 4 px.",
+      "fix": [
+        "scorecard.css .diff-note margin-top 16 px; .diff-owner to h3 at least 8 px from one token."
+      ]
+    },
+    "S3": {
+      "result": "FAIL",
+      "note": "No right-side panel; the sibling links ('Minnesota on ClinX') sit at the foot. First screen at 1366: lede stops at ~920 px, leaving the right 40% empty; the On this page list fills two of three columns. The 'Appendix Table 5' quote box and the table card sit as two stacked boxes for one table; Differences cards each nest a bordered dl inside a bordered li (box inside a box).",
+      "fix": [
+        "src/pages/scorecard/[state]/[year].astro: use the section page form with a right-side panel (way back to the state, other years, other states with reports).",
+        "Join the quoted table title/paragraph into the table's own header or a key beside it instead of a separate box.",
+        "DifferencesTable.astro: drop the inner border/background of dl.diff-figures inside the card."
+      ]
+    },
+    "T1": {
+      "result": "PASS",
+      "note": "375 px: document scrollWidth 375, no element scrolls on its own (measure.json scrollers []); both tables stack into lines at 375 (sample1-375-dark). 1366: tables 1118 px, no scroll, no cut cell."
+    },
+    "T2": {
+      "result": "FAIL",
+      "note": "Entity table headings are the agency's full titles: '% of Entity's 340B Net Revenue attributed to Minnesota Health Care Programs', '% of Statewide Net 340B Revenue', 'Scope of Reported Data' (wrap to 4 lines at 1366). Statewide table value columns differ in width (Commercial/Medicare narrow, 'Minnesota Health Care Programs (MHCP)' wide), so figures sit unevenly. At 375 each entity becomes a stack of 5 long labels (page 20,640 px tall).",
+      "fix": [
+        "src/pages/scorecard/[state]/[year].astro entities table: short headings ('Scope', 'Net revenue', 'Share of state', 'Share from MHCP') with the agency's full titles in a key beside the table.",
+        "Statewide table: short heading 'MHCP' with the full name in the key; give the five value columns one width (table-layout: fixed, col width).",
+        "At 375, show each entity as name + net revenue on one line with the shares beneath, not five label/value pairs."
+      ]
+    },
+    "D1": {
+      "result": "PASS",
+      "note": "The state prints whole dollars (31,773,835; 630,262,352); the page shows them as printed and says 'Every figure below is the state's, as printed'. No long tails, no unlabelled rounding; the only '$150' is 'full width is $150 million' (labelled). Columns are marked ($)."
+    },
+    "D2": {
+      "result": "PASS",
+      "note": "Text with JS 23,157 chars, without JS 23,157; figuresMissingWithoutJs []. Both tables, the six differences and all source links are in the HTML."
+    },
+    "D3": {
+      "result": "FAIL",
+      "note": "No right-side panel; other years only via the year switch, other states not offered; the state sibling links ('Minnesota on ClinX') sit after the content. Home -> 340B menu -> Scorecard -> Minnesota -> 2023 data = up to 3 clicks.",
+      "fix": [
+        "src/pages/scorecard/[state]/[year].astro: add the right-side panel (back to Minnesota, 2024/2023, other states with state reports).",
+        "Link the state reports directly from the Scorecard map's state hover/list so a report is two clicks from home."
+      ]
+    },
+    "D4": {
+      "result": "N/A",
+      "note": "The page is one state's report; it does not ask the reader to pick a state."
+    },
+    "Q1": {
+      "result": "FAIL",
+      "note": "Beside /registry/ 1366: typography and the in-table bars on Net 340B Revenue match the site style. Below the reference: no hero readout, no headline figure, no visual for the payer split (a 5×5 grid of numbers), first screen is title + three paragraphs + controls; the page reads as a data sheet.",
+      "fix": [
+        "Add a readout row (statewide net 340B revenue $630.3 million, 26 entities, largest entity share 21%) and a visual of the payer split by grouping (stacked bars) with annotation, as /registry/ and Whose Pharmacies do."
+      ]
+    },
+    "Q2": {
+      "result": "FAIL",
+      "note": "Radii (measure.json): 999px ×41 (year switch '2024 data/2023 data' pill and its pill buttons, nav pill, btn.ghost), 20px ×6, 14px ×11, 50% span.dot, 6px ×11. 14/20 px and pills are outside the 4–10 px scale.",
+      "fix": [
+        "scorecard.css .year-switch ul / .year-switch a: border-radius var(--r-sm) (6 px), a segmented control not a pill.",
+        "tokens.css: --r-md 8px, --r-lg 10px; pill buttons to 6 px; replace span.dot."
+      ]
+    },
+    "Q3": {
+      "result": "PASS",
+      "note": "Dark 1366 and 375 shots: text readable, lowContrast 0 in all views; bars, quote boxes and the year switch switch to dark colours (sample1-375-dark); no light box left."
+    },
+    "Q4": {
+      "result": "FAIL",
+      "note": "The year-switch note is five lines on how the two pages differ and ends 'Each page shows only what its own report prints, and ClinX shows no change from one year to the other' (explains the page). 'Select a column heading to sort.' and 'Bars are drawn to one scale…' explain the page. 'as printed' is said in the lede, both quote captions ('word for word'), the Differences intro and 'Read it with care'.",
+      "fix": [
+        "src/pages/scorecard/[state]/[year].astro: cut the year-switch note to one line on the column difference; cut the sort and bar-scale sentences; say 'as printed' once."
+      ]
+    }
+  },
+  "shots": {
+    "1366-light": {
+      "path": "templates/scorecard/[state]/[year]/34ccc3ea5436/1366-light.jpg",
+      "sha256": "sha256:4cdb09a01153b8130d4362020cda694b8bf2641ec8cb7d6a7ad9f14579176d11"
+    },
+    "1366-dark": {
+      "path": "templates/scorecard/[state]/[year]/34ccc3ea5436/1366-dark.jpg",
+      "sha256": "sha256:8f4a353e5b06bca2b4bdc4b0021b719fa0a72e9dd632e1614ea8b445c8573ab7"
+    },
+    "375-light": {
+      "path": "templates/scorecard/[state]/[year]/34ccc3ea5436/375-light.jpg",
+      "sha256": "sha256:f59c527b53f87973bdfeea0ad7aed2b366ad26ae29eb1f4163f402f3c3c1e21c"
+    },
+    "375-dark": {
+      "path": "templates/scorecard/[state]/[year]/34ccc3ea5436/375-dark.jpg",
+      "sha256": "sha256:c4163f2418a7605e0df441aa362067c78d1f873edd0f7ac1592af59d4502e380"
+    }
+  }
+}

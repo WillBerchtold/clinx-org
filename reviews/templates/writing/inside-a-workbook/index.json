@@ -1,0 +1,134 @@
+{
+  "template": "writing/inside-a-workbook/index",
+  "hash": "sha256:37dbe94c86221219dea43e074cb8f65c78cf713a7f59d8726cb41db3e2f70ff0",
+  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 106a1f7) did not change; the screenshots moved outside the repository unchanged.",
+  "date": "2026-12-01",
+  "verdict": "FAIL",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-sweep-23",
+    "run": "a80d245bd390b77bf",
+    "date": "2026-12-01"
+  },
+  "builder": {
+    "agent": "git:8e0b1a7"
+  },
+  "samples": [
+    "/writing/inside-a-workbook/"
+  ],
+  "fixSize": "M",
+  "summary": "A 3,839 px wall of text with no lede, no visual and no external source for its Excel claims, plainly below Whose Pharmacies, with no Writing side panel and off-scale pill/28px shapes.",
+  "rubric": {
+    "U1": {
+      "result": "FAIL",
+      "note": "First screen at 1366 (sample1-1366-light-first-screen): title, byline, the zip explanation and 'This matters when a workbook is about to be sent to someone.' The why is there, but no named reader: 'someone' and 'a report' never say who sends these files (clinic finance or operations staff sending a report to a vendor, consultant or AI assistant).",
+      "fix": [
+        "src/content/inside-a-workbook.md, second paragraph: name the reader and the moment, e.g. 'Clinic finance and operations staff send workbooks out every week: to a consultant, a vendor, an AI assistant.' before 'Deleting a column...'.",
+        "Add a one-line lede under the h1 in src/pages/writing/inside-a-workbook/index.astro (PageHead slot, <p class=\"lede\"> as whose-pharmacies does) stating the point for that reader."
+      ]
+    },
+    "U2": {
+      "result": "N/A",
+      "note": "Article, not a data page: no state, center or year to pick; no data series (measure: 0 tables, 0 dollar figures)."
+    },
+    "U3": {
+      "result": "FAIL",
+      "note": "The page makes ten factual claims about Excel (pivot cache 'Save source data with file', cached formula values, external link caches, very hidden sheets, Inspect Document behaviour) and links to nothing outside ClinX: measure.json links total 3, external 0. A reader cannot check any claim one step away.",
+      "fix": [
+        "src/content/inside-a-workbook.md: link each item to Microsoft's own documentation (PivotTable options 'Save source data with file'; 'Remove hidden data and personal information by inspecting documents' for Inspect Document; the Office Open XML / ECMA-376 part list for the zip structure; 'Hide or show worksheets' for hidden and very hidden sheets)."
+      ]
+    },
+    "U4": {
+      "result": "N/A",
+      "note": "Article with no data figures (0 dollar figures, 0 tables); the one count on the page ('eight values ... inside colour rules') is an anecdote, not a data set."
+    },
+    "U5": {
+      "result": "PASS",
+      "note": "Ten h2s, each naming what the section shows ('A pivot table keeps its own copy of the data', 'Formulas remember their last answer', ... 'What to do about it'); each section's prose gives the consequence (what stays in the file), not a list. Weakest heading 'Smaller things' is still accurate for its grab-bag content."
+    },
+    "S1": {
+      "result": "PASS",
+      "note": "Computed gaps at 1366: section->section 32 px x10 (all equal), h2->p 16 px x10, p->p 16 px x18, kicker->h1 16, h1->byline 16, last section->related line 24, article->closing card 56 (--s7). Same values at 375 (gap histogram identical). One gap per kind."
+    },
+    "S2": {
+      "result": "PASS",
+      "note": "One note on the page, 'Related: ...' (p.small.muted.article-related), 24 px below the last section; no note under a card or table; noteGaps empty at both widths."
+    },
+    "S3": {
+      "result": "PASS",
+      "note": "Same page form as sibling /writing/whose-pharmacies/ (reference shot): kicker 'Writing / Article' at the same x, h1 in Bricolage at the same size, byline, 44rem text column, closing .prod card. No box inside a box. The empty right column is the shared article form (D3 fix puts the section panel there)."
+    },
+    "T1": {
+      "result": "PASS",
+      "note": "375 px: scrollWidth 375 = viewport, no scrollers, no tooWide elements (light and dark). 1366: scrollWidth 1366, no tables."
+    },
+    "T2": {
+      "result": "N/A",
+      "note": "No table on the page (measure.json tables: [])."
+    },
+    "D1": {
+      "result": "PASS",
+      "note": "No dollar figures on the page (dollars withCents 0, noCents 0, longTails 0) and no downloads, so nothing to round or label."
+    },
+    "D2": {
+      "result": "PASS",
+      "note": "JS off vs on: main text 4953 = 4953 characters, figuresMissingWithoutJs empty; all ten sections, the related link and the tool link are in the static HTML (rendered from src/content/inside-a-workbook.md at build)."
+    },
+    "D3": {
+      "result": "FAIL",
+      "note": "Reachable in two clicks (header 'Writing' -> card on /writing/), and the kicker links back to /writing/. But there is no right-side panel: asideNav false at both widths; the only sibling link is one 'Related' item; the other five Writing pieces are not offered.",
+      "fix": [
+        "Add the Writing section's right-side panel to this template at 1366 (the empty column right of the 44rem article): 'Back to Writing' link to /writing/ and the list of the other Writing pieces (Whose pharmacies?, Cleaner Copy, Check a page, No PHI, What are we renting, the two workbook articles) with the current one marked; at 375 place it after the article, before the closing card. Reuse the side-panel component the /registry/ section uses (asideNav true there)."
+      ]
+    },
+    "D4": {
+      "result": "N/A",
+      "note": "The page does not ask for a state."
+    },
+    "Q1": {
+      "result": "FAIL",
+      "note": "Beside /writing/whose-pharmacies/ at 1366: typography and hierarchy match (same h1, kicker, byline, body size), but whose-pharmacies has a lede line under the title, figures in the opening, and six figures/visuals with annotation; this page is 3,839 px of ten text sections with no lede, no visual, no readout and no annotation (0 figure/svg elements in the template). Whose pharmacies carries its point with a visual; this page has none, so it is plainly below the reference.",
+      "fix": [
+        "src/pages/writing/inside-a-workbook/index.astro: add a lede under the h1 (p.lede, as whose-pharmacies).",
+        "Add one hero visual near the top: an annotated 'exploded' workbook showing the zip's parts (xl/worksheets, xl/pivotCache, xl/externalLinks, xl/charts, docProps, xl/comments...) with each of the ten items pinned to the part that holds it; static SVG in the HTML so it survives JS off, themed via tokens.",
+        "Turn the 'eight values left inside colour rules' finding into a readout card, as whose-pharmacies does with its key figures."
+      ]
+    },
+    "Q2": {
+      "result": "FAIL",
+      "note": "Radii in use at 1366 (computed): 999px on a.btn 'Open the tool', the active 'Writing' nav item, summary, a.to-top, a.skip-link; 28px on div.prod.article-end (the closing card); 20px on ul.nav-panel; 14px on links/summary; 50% on span.dot in the kicker. 14, 20, 28 px are off the 4/6/8/10 scale and the pill button, pill nav item and filled dot are the shapes the standard rules out.",
+      "fix": [
+        "src/styles/tokens.css: remap --r-md (14px) to 8px, --r-lg (20px) to 10px, --r-xl (28px) to 10px, and stop using --pill for buttons and nav items (use --r-sm 6px).",
+        "src/styles/layout.css .prod / .article-end: border-radius var(--r-xl) -> 10px.",
+        "src/styles/layout.css .btn and the active header nav link: border-radius var(--pill) -> 6px.",
+        "PageHead kicker span.dot: replace the filled 50% circle with a small square (2px radius) or drop it."
+      ]
+    },
+    "Q3": {
+      "result": "PASS",
+      "note": "Both themes at 1366 and 375 (sample1-*-dark/light): lowContrast 0 in all four views; body text, h2s, related link and closing card read correctly in dark (card switches to a bordered dark surface); no light-theme box left in dark."
+    },
+    "Q4": {
+      "result": "PASS",
+      "note": "Plain short sentences; no 'this page shows' sentences; nothing repeated between sections; descriptions current: Cleaner Copy is 'the ClinX tool that makes a randomized copy of a report' and its second step reads and lists (checked against /tools/cleaner-copy/ link). The 'not patient data, but...' line is a real distinction, not a decorative pair."
+    }
+  },
+  "shots": {
+    "1366-light": {
+      "path": "templates/writing/inside-a-workbook/index/37dbe94c8622/1366-light.jpg",
+      "sha256": "sha256:bed59d3f5639c890fffbec496978820c99398dd51d5583cfe27a51897104cc80"
+    },
+    "1366-dark": {
+      "path": "templates/writing/inside-a-workbook/index/37dbe94c8622/1366-dark.jpg",
+      "sha256": "sha256:cf1aa8b7575f388bc75370e90740b2fc7daecf8bd79c9473748f11303f92b070"
+    },
+    "375-light": {
+      "path": "templates/writing/inside-a-workbook/index/37dbe94c8622/375-light.jpg",
+      "sha256": "sha256:b1bee4ebceb16135e3b92797a00a85308f89487f041992825dc4530153e65491"
+    },
+    "375-dark": {
+      "path": "templates/writing/inside-a-workbook/index/37dbe94c8622/375-dark.jpg",
+      "sha256": "sha256:7130972958a45c5dba1b833dc282d51d6524355b1e1b774bd46a8dd5377e43bb"
+    }
+  }
+}

@@ -1,0 +1,140 @@
+{
+  "template": "writing/cleaner-copy/index",
+  "hash": "sha256:5491a4e618a26ac4ffc47753ce43225c401514c970e1874b0feb6d5b50562d6b",
+  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 106a1f7) did not change; the screenshots moved outside the repository unchanged.",
+  "date": "2026-12-01",
+  "verdict": "FAIL",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-sweep-22",
+    "run": "a873a452adbddfef9",
+    "date": "2026-12-01"
+  },
+  "builder": {
+    "agent": "git:8e0b1a7"
+  },
+  "samples": [
+    "/writing/cleaner-copy/"
+  ],
+  "fixSize": "M",
+  "summary": "Five thousand pixels of unbroken text with no figure for a piece about a visual, four-step tool and a before/after swap of values; plus an empty right half with no Writing side panel.",
+  "rubric": {
+    "U1": {
+      "result": "PASS",
+      "note": "First screen at 1366 (1366-light-first-screen): the lead names the reader and the stake: clinic staff who handle scheduling exports, referral logs, claims exports and 340B reports, whose operational work 'cannot go to anyone who might help with it' because patients are on every row; the third paragraph says why now (AI assistants ask to see the file)."
+    },
+    "U2": {
+      "result": "N/A",
+      "note": "An article (how-to / explainer), not a data page: no data set to pick, compare or track over time."
+    },
+    "U3": {
+      "result": "FAIL",
+      "note": "No figures, but the one outside piece it rests on is not one step away: in 'How it works' the text says 'described in the article \"Reading a sensitive file without receiving it\"' as plain quoted text (no <a> in the served HTML). The tool itself is only linked from the end band, not where 'a tool called Cleaner Copy' is first named.",
+      "fix": [
+        "src/content/cleaner-copy.md, 'How it works' last paragraph: make the quoted title a link to /writing/no-phi/",
+        "same file, first section last paragraph: link 'Cleaner Copy' to /tools/cleaner-copy/ where it is first named"
+      ]
+    },
+    "U4": {
+      "result": "N/A",
+      "note": "An article, not a data page; it shows no figures from which to draw findings and states no ClinX total."
+    },
+    "U5": {
+      "result": "PASS",
+      "note": "Eight h2 sections, each naming its point ('What an assistant needs from the file', 'The job it was built for', 'How it works', 'A workbook holds more than its cells', 'Coded columns and the legend', 'Sometimes a description is enough', 'Where this stops helping'); prose gives reasons and limits, no tables or lists of rows."
+    },
+    "S1": {
+      "result": "PASS",
+      "note": "Gap histogram at 1366 on /writing/cleaner-copy/: paragraph to paragraph 16 px (--s4) x31, section to section 32 px (--s6) x7, article to the end band 56 px (--s7) x1, related line 24 px (--s5) x1. Each kind is one token, equal within 0 px. The 6 px strong->p is the title/body pair inside the .prod band; the 0 px is inline."
+    },
+    "S2": {
+      "result": "PASS",
+      "note": "measure.json noteGaps is empty: no caption or source line sits under a card or table. The only note-like line, p.article-related ('Related: ...'), sits 24 px (--s5) below the last paragraph, nothing touches."
+    },
+    "S3": {
+      "result": "FAIL",
+      "note": "Title, crumb (WRITING / ARTICLE) and byline sit where they sit on /writing/whose-pharmacies/ and /writing/no-phi/, but at 1366 the article is a 44rem column and the right ~560 px is empty for the full 5073 px page (1366-light full shot): a stray empty area with no side panel, no 'On this page', nothing. No box inside a box.",
+      "fix": [
+        "src/pages/writing/cleaner-copy/index.astro: wrap the article in the two-column article layout used by the section's sibling pages and add a right-side panel (aside) holding the way back ('All writing' -> /writing/), an 'On this page' list built from sections[].id/title, and the other Writing pieces as sibling choices; at 375 px it drops below the byline as a closed <details>"
+      ]
+    },
+    "T1": {
+      "result": "PASS",
+      "note": "At 375 px documentElement.scrollWidth = 375 (viewport 375), scrollers [] and tooWide []; at 1366 scrollWidth 1366. No tables. Inline code spans wrap in the 375 shots."
+    },
+    "T2": {
+      "result": "N/A",
+      "note": "measure.json tables: [] at both widths; the page has no table."
+    },
+    "D1": {
+      "result": "PASS",
+      "note": "dollars: withCents 0, longTails [], noCents [] at 1366 and 375; the article states no dollar figure."
+    },
+    "D2": {
+      "result": "PASS",
+      "note": "jsOff: text length with JS and without JS equal, figuresMissingWithoutJs []. The article is rendered from markdown at build time (renderSections), so every section and link is in the HTML."
+    },
+    "D3": {
+      "result": "FAIL",
+      "note": "Reachable in two clicks (home -> Writing in the top menu -> article card), and everything about the piece is on its one page. But measure.json asideNav is false: the page sits inside the Writing section and has no right-side panel with the way back and the sibling pieces; the only way back is the 'WRITING' crumb.",
+      "fix": [
+        "src/pages/writing/cleaner-copy/index.astro: wrap the article in the two-column article layout used by the section's sibling pages and add a right-side panel (aside) holding the way back ('All writing' -> /writing/), an 'On this page' list built from sections[].id/title, and the other Writing pieces as sibling choices; at 375 px it drops below the byline as a closed <details>"
+      ]
+    },
+    "D4": {
+      "result": "N/A",
+      "note": "The page does not ask the reader to pick a state."
+    },
+    "Q1": {
+      "result": "FAIL",
+      "note": "Beside /writing/whose-pharmacies/ at 1366: same typography, crumb, byline and lead size. But it is 5,073 px of unbroken text (8,573 px at 375) with no visual, no dek, no readout. The piece describes a four-step tool, a before/after swap of cell values, and coded columns with a legend, all of which are visual by nature and none shown. Plainly below the reference on hierarchy and on 'a visual that carries the point'.",
+      "fix": [
+        "src/pages/writing/cleaner-copy/index.astro: add a before/after figure after 'What an assistant needs from the file' (a few rows of a sample scheduling export and the same rows randomized, same headings and shapes), built in HTML so it reads without JS and in both themes",
+        "add a figure for 'Coded columns and the legend' (copy column with Provider A/B beside the legend file) and show the four steps as the stepper the tool uses (the .piece-steps pattern from the Writing card, with sober radii)",
+        "add a one-line dek under the title in PageHead"
+      ]
+    },
+    "Q2": {
+      "result": "FAIL",
+      "note": "Radii in use (measure.json 1366-light): 999px x10 (skip link, active 'Writing' nav pill, 'Open the tool' button), 28px (div.prod.article-end), 20px (ul.nav-panel), 14px x10, 50% (span.dot filled circle in the crumb), 6px (code). 28, 20, 14, pill and the filled dot are outside 4/6/8/10; the 28 px dark end band reads bubbly in both themes.",
+      "fix": [
+        "src/styles/layout.css .prod (the dark 'Open the tool' band, div.prod.article-end): border-radius var(--r-xl) 28px -> 10px",
+        "src/styles/layout.css .btn and the active nav item / 'Menu' button: border-radius var(--pill) 999px -> 6px or 8px, one height for both",
+        "src/styles/tokens.css: bring --r-md (14px) to 8px and --r-lg (20px, ul.nav-panel) to 10px so every radius on the page is 4, 6, 8 or 10 px",
+        "Base.astro / PageHead crumb span.dot (50% filled circle before 'WRITING'): drop it or make it a 2px-radius square"
+      ]
+    },
+    "Q3": {
+      "result": "PASS",
+      "note": "lowContrast 0 in 1366-light, 1366-dark, 375-light, 375-dark. In the dark shots the body, crumb, byline, code spans and the .prod band (navy with a border) all use dark-theme colours; nothing left in light colours. No charts or tables to lose meaning."
+    },
+    "Q4": {
+      "result": "FAIL",
+      "note": "Mostly plain, and the site descriptions are current (four steps matches src/pages/tools/cleaner-copy/index.astro Step 1-4; the request count exists in src/scripts/cleaner-copy/main.ts). But the last paragraph opens 'This article describes how a tool works.', a sentence about the page itself. 'How it works' narrates the tool screen by screen ('The first step is a short page on what the tool does and what it does not do.'), which the tool already shows. A neat contrast pair: 'None of that work depends on who the patients are, but the patients are on every row'. The request count is said twice (How it works, and again in the sibling article).",
+      "fix": [
+        "src/content/cleaner-copy.md last paragraph: cut 'This article describes how a tool works.' and start at 'Whether a copy may be given to an AI assistant...'",
+        "'How it works': cut the step-by-step walk-through to two or three sentences (what you choose per column, that the copy is checked), and drop 'The tool is a web page that takes you through four steps.' and 'The first step is a short page on what the tool does...'",
+        "second paragraph: rewrite 'None of that work depends on who the patients are, but the patients are on every row' plainly, e.g. 'The patients are on every row, so the file cannot go to anyone who might help.'",
+        "'colour rules' -> 'color rules' (the site writes US English elsewhere, e.g. 'randomized')"
+      ]
+    }
+  },
+  "shots": {
+    "1366-light": {
+      "path": "templates/writing/cleaner-copy/index/5491a4e618a2/1366-light.jpg",
+      "sha256": "sha256:a8b5869263db2f54c97f2f7e244101e1018fa599def598b028fad465ce087320"
+    },
+    "1366-dark": {
+      "path": "templates/writing/cleaner-copy/index/5491a4e618a2/1366-dark.jpg",
+      "sha256": "sha256:c49fe16c36ea82f58a6b6590b3670b1a0da8cd905d1896c2dbfd6e5e78c04ae6"
+    },
+    "375-light": {
+      "path": "templates/writing/cleaner-copy/index/5491a4e618a2/375-light.jpg",
+      "sha256": "sha256:2ed6ec8ddaf482b19cdcb9d4b4c15b1bec1658873ba1c9317e3b6dcdce11a55f"
+    },
+    "375-dark": {
+      "path": "templates/writing/cleaner-copy/index/5491a4e618a2/375-dark.jpg",
+      "sha256": "sha256:859cbc61f5e7d7b4d51f81e05c9afbb57ffb4d0bd857c71e4953489f7466af40"
+    }
+  }
+}

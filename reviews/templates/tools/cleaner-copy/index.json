@@ -1,0 +1,138 @@
+{
+  "template": "tools/cleaner-copy/index",
+  "hash": "sha256:780aa3b006c10bc70acf3236f4632c5a6e12840cef57c066cbaef8cc3df83601",
+  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 106a1f7) did not change; the screenshots moved outside the repository unchanged.",
+  "date": "2026-12-01",
+  "verdict": "FAIL",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-sweep-21",
+    "run": "a016666d9dc826729",
+    "date": "2026-12-01"
+  },
+  "builder": {
+    "agent": "git:8e0b1a7"
+  },
+  "samples": [
+    "/tools/cleaner-copy/"
+  ],
+  "fixSize": "M",
+  "summary": "Step 1 is a box of boxes with too many words: the sticky bar cuts the card text and the checkbox it asks for is off the first screen, with pill and 20-28 px rounds throughout.",
+  "rubric": {
+    "U1": {
+      "result": "FAIL",
+      "note": "1366 first screen (sample1-1366-light-first-screen.png): title, lede 'Give it a report. Get back a copy with the same sheets, headings and formulas, and randomized values in the columns you choose.' and three promise ticks. It says what the tool does but names no reader and no reason it matters; who it is for (clinic staff who want an AI assistant or a developer to build a script or report layout without seeing patient data) only appears below the fold in 'What a copy is for' at y=1488.",
+      "fix": [
+        "src/pages/tools/cleaner-copy/index.astro PageHead .lede: lead with the reader and the reason in one sentence, e.g. 'For clinic staff who need help with a report from an AI assistant or a developer, without handing over the real values.' then the what-it-does sentence."
+      ]
+    },
+    "U2": {
+      "result": "N/A",
+      "note": "Not a data page: a four-step tool (Before you start, Choose a file, Choose columns, Save the copy); it shows no data set to pick, compare or follow over time."
+    },
+    "U3": {
+      "result": "PASS",
+      "note": "The page shows no agency figures (measure: 0 dollar figures, 0 tables, 3 links). The one outside claim set it explains is linked one click away to the article /writing/cleaner-copy/ (.cc-read card). No downloads offered on the page before a file is processed."
+    },
+    "U4": {
+      "result": "N/A",
+      "note": "Not a data page: a tool with no data of its own to draw findings from."
+    },
+    "U5": {
+      "result": "PASS",
+      "note": "Every block has a heading that says what it holds: 'Before you start', 'What to keep in mind', 'What a copy is for', with each card titled ('The file stays with you', 'Help from an AI assistant'...). No table or dump on the page."
+    },
+    "S1": {
+      "result": "PASS",
+      "note": "Measured in the browser at 1366 and 375: step 1 children cc-step-head->cc-trio 32, cc-trio->cc-limits 32, cc-limits->cc-agree 32 px (--s6); .cc-about h2->cc-uses 24, cc-uses->cc-read 24 px (--s5); stepper card -> .cc-about 80 px (--s8, the only section gap). Each kind of gap equal."
+    },
+    "S2": {
+      "result": "PASS",
+      "note": "measure.json noteGaps is empty at both widths: no caption or source line sits under a card or table on step 1. The step head sub-line sits 8 px under its h2, the same as the .cc-about pattern."
+    },
+    "S3": {
+      "result": "FAIL",
+      "note": "Box inside a box: the three .cc-trio cards (r 20px, bordered), the .cc-agree bordered box and the .cc-limits list all sit inside the bordered #cc card (r 28px), and the cards sit in a 2nd-level grid inside it (sample1-1366-light.png y 694-905). The sticky .cc-foot covers the trio cards' body text on the first screen at 1366x900 (foot top 819 px, card text from ~815 px; sample1-1366-light-first-screen.png shows the text cut), and the checkbox the bar asks for ('Tick the box to continue.') is at y=1238, off the first screen; at 375 it is at y=1895 against an 812 px viewport, with the bar over the first trio card.",
+      "fix": [
+        "src/pages/tools/cleaner-copy/index.astro step 1: replace the .cc-trio cards with a plain three-column list (icon, bold label, one line) with no border or background, so the #cc card holds one surface.",
+        "src/styles/cleaner-copy.css .cc-agree: drop its border box; a plain checkbox row on the card surface.",
+        "Shorten step 1 (see Q4) so the checkbox and Continue fit on the first screen at 1366x900; at 375 keep the bar out of the way of the step text (e.g. .cc-foot static on step 1, or the trio collapsed to one line each)."
+      ]
+    },
+    "T1": {
+      "result": "PASS",
+      "note": "measure.json: pageScrollWidth 375 at 375 px and 1366 at 1366 px; scrollers [] and tooWide [] at both widths, light and dark."
+    },
+    "T2": {
+      "result": "N/A",
+      "note": "No table on the page before a file is loaded (measure tables: [])."
+    },
+    "D1": {
+      "result": "PASS",
+      "note": "No dollar figures on the page (measure dollars: withCents 0, noCents 0, longTails 0)."
+    },
+    "D2": {
+      "result": "PASS",
+      "note": "Scripts off: text 1,942 -> 863 chars; figuresMissingWithoutJs lists only the step numbers 1-4 of the stepper, which is hidden until the script runs. There is no figure, table, finding or source link to lose; the #cc-off panel says the tool needs scripts and links the article, and the 'What a copy is for' section and article link stay in the HTML."
+    },
+    "D3": {
+      "result": "FAIL",
+      "note": "Reached from home in one click (index.astro links /tools/cleaner-copy/) and from Tools in the menu, but the page has no side panel or other way to the sibling tools (asideNav false; links total 3: breadcrumb Tools, the article, nothing to File Check or Schedule Designer). File Check links to Cleaner Copy; Cleaner Copy does not link back.",
+      "fix": [
+        "src/pages/tools/cleaner-copy/index.astro: add the Tools section's sibling switcher (TOOL_LINKS from src/lib/site.ts: Schedule Designer, Cleaner Copy current, File Check) in the same place every tool page uses, e.g. a quiet row under the PageHead or the .cc-about block, with Tools as the way back."
+      ]
+    },
+    "D4": {
+      "result": "N/A",
+      "note": "The page does not ask the reader to pick a state."
+    },
+    "Q1": {
+      "result": "FAIL",
+      "note": "Beside /registry/ (refs/registry/sample1-1366-light-first-screen.png): the type scale (Bricolage title, Instrument Sans body), hierarchy and colour match; the stepper rail and promise ticks are clean. Below the reference: the shapes (28px card, 20px cards, pill buttons, filled step circles) read softer and rounder than the registry's square-edged readout, and the first screen at 1366x900 ends with card text cut under the sticky bar and the step's one action (the checkbox) out of view, where the registry first screen carries its whole point.",
+      "fix": [
+        "Apply the Q2 and S3 fixes; then put the 1366 first screen beside /registry/ again: step 1's text, checkbox and Continue all in view, no cut text."
+      ]
+    },
+    "Q2": {
+      "result": "FAIL",
+      "note": "measure radii at 1366: 999px x18 (buttons, promise row, step numbers), 28px x2 (#cc, .cc-foot), 20px x9 (.cc-trio cards, .cc-uses cards, .cc-read, nav panel), 14px x11, 50% x1 (span.dot), 6px x1. Filled accent circle with a 5px halo for the current step (.cc-stepper.is-current .cc-num) and filled circle badges (.cc-badge). Only 6px is on the 4/6/8/10 scale. Controls share one height (buttons 48 px).",
+      "fix": [
+        "src/styles/tokens.css: move the radius scale onto 4/6/8/10 px (--r-sm 4px, --r-md 6px, --r-lg 8px, --r-xl 10px) and stop using --pill for buttons, step numbers and badges.",
+        "src/styles/cleaner-copy.css .cc-num (line ~101) and .cc-badge: use --r-md squares, not 999px circles; drop the filled accent circle and 5px halo on .cc-stepper.is-current .cc-num (mark the current step with a border and bold name instead).",
+        "src/styles/cleaner-copy.css .btn in .cc-foot/.btn-row and .cc-promises: buttons at --r-md, not pill; .cc and .cc-foot corners at --r-xl (10px) after the token change."
+      ]
+    },
+    "Q3": {
+      "result": "PASS",
+      "note": "lowContrast 0 in light and dark at both widths. Dark shots (sample1-1366-dark*.png, sample1-375-dark.png): card, bar and limits list all on dark surfaces, accent number and Continue switch to the light accent, no light box left over. Disabled Continue is at opacity 0.45 by design (disabled control)."
+    },
+    "Q4": {
+      "result": "FAIL",
+      "note": "Sentences that explain how the page works: 'Three things to know about how this works.', 'Tick the box to continue.', 'It is a good first run.', 'The second step lists hidden sheets...'. Said more than once: no connection is stated by the promise 'Opens no connection', the rail line 'No connection can be opened from this page' and the card 'It cannot open a connection, so it has no way to send the file anywhere'; 'Runs in your browser' repeats 'The page reads the file inside your browser'. Step 1 carries 3 card paragraphs plus 3 long bullets (about 150 words) on one screen of a tool.",
+      "fix": [
+        "src/pages/tools/cleaner-copy/index.astro step 1: cut the .cc-step-head sub-line 'Three things to know about how this works.'",
+        "Cut the .cc-trio card paragraphs to the label alone or a 6-word line; the promise ticks already say browser-only and no connection; keep the rail line or the promise, not both.",
+        "Cut .cc-limits to short lines: 'Leave a notes column to be replaced.', 'Totals in the copy are random; take numbers from the real report.', 'Look through the copy before you share it.'",
+        "Cut 'It is a good first run.' from #cc-drop-help and 'Tick the box to continue.' from the tally (the disabled button says it)."
+      ]
+    }
+  },
+  "shots": {
+    "1366-light": {
+      "path": "templates/tools/cleaner-copy/index/780aa3b006c1/1366-light.jpg",
+      "sha256": "sha256:952a1e96c971b8e0ecc4aad9a25a5a0700a4762c92f5cf862eb6adff92705498"
+    },
+    "1366-dark": {
+      "path": "templates/tools/cleaner-copy/index/780aa3b006c1/1366-dark.jpg",
+      "sha256": "sha256:ad4a706a6e30353d892417ed830418adc25b8d04c2ca9778fce220569a188743"
+    },
+    "375-light": {
+      "path": "templates/tools/cleaner-copy/index/780aa3b006c1/375-light.jpg",
+      "sha256": "sha256:32395877bec609b306cd12203142e505184697a2040370037ebb50093c767909"
+    },
+    "375-dark": {
+      "path": "templates/tools/cleaner-copy/index/780aa3b006c1/375-dark.jpg",
+      "sha256": "sha256:a41d83aa01243db55600e83e738bae35d79f1a4886597c197f2d9ae2267924b9"
+    }
+  }
+}

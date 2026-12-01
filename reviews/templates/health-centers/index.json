@@ -1,0 +1,177 @@
+{
+  "template": "health-centers/index",
+  "hash": "sha256:64f3c422da3ce820d536e632eb04d2dd5e0f307e93a0c3a1f58be513caad0d25",
+  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 106a1f7) did not change; the screenshots moved outside the repository unchanged.",
+  "date": "2026-12-01",
+  "verdict": "FAIL",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-sweep-01",
+    "run": "aa5bb4973536754b5",
+    "date": "2026-12-01"
+  },
+  "builder": {
+    "agent": "git:106a1f7"
+  },
+  "samples": [
+    "/health-centers/"
+  ],
+  "fixSize": "L",
+  "summary": "The Medicare and Medicaid payment data is dropped onto the section's front page as a rate table and two walls of legal quotes with no point, no findings, no visual and no way to pick or compare a state, and four kinds of notes sit 0 px under the block above them while others sit 16 px away.",
+  "rubric": {
+    "U1": {
+      "result": "FAIL",
+      "note": "First screen at 1366 (sample1-1366-light-first-screen.png): title 'Health centers', the lede 'Public information about federally funded health centers, packaged from the files that federal agencies publish. Each page links to the file it came from.', a row of file dates and three link cards. No sentence says why the data matters or who uses it (no named reader such as clinic finance staff, a state primary care association or a Medicaid billing office). The Medicare and Medicaid sections, the page's only data, start at y=1080, below the first screen, and their intros say what Medicare does, not why a reader needs it.",
+      "fix": [
+        "src/pages/health-centers/index.astro, PageHead lede: replace with one or two plain sentences naming the readers and the use, e.g. who uses each part (clinic finance and billing staff checking what Medicare and their state's Medicaid pay per visit; health center associations tracking rates and designations; grant writers watching HRSA dates).",
+        "Move the Medicare and Medicaid sections to their own page /health-centers/payment/ (the 1 Dec page rule) and give that page its own first-screen lede that says why the per-visit rate matters (it is most of a health center's Medicare revenue per visit) and who uses it."
+      ]
+    },
+    "U2": {
+      "result": "FAIL",
+      "note": "Medicare: the 2020 to 2027 rate is a table only; change over time is a column of percents, no chart. Area factor: three areas, two years, no way to pick a center's area. Medicaid: Massachusetts and Rhode Island are two full tables stacked one after the other (MA 5 of 7 fields, RI 4 of 7); the reader cannot pick a state or see the two states' answers to the same field side by side. The page shows rows; it gives no pick and no compare.",
+      "fix": [
+        "src/components/hc/MedicareRate.astro: add a line chart (or bar row) of the per-visit rate 2020 to 2027, server-rendered SVG, with the yearly change labelled on it; keep the table as the second way in.",
+        "src/components/hc/MedicaidFields.astro: show the fields as one comparison grid, one row per field and one column per state (MA, RI), each cell the short confirmed answer, with the quote and document one click away; add a state pick (anchors per state, then the tile map once more states are read).",
+        "Area factor: let the reader pick an area (or list all MA/RI localities) and show the per-visit rate times the factor for 2020 and 2027, labelled as calculated by ClinX."
+      ]
+    },
+    "U3": {
+      "result": "FAIL",
+      "note": "One-click sources are good inside the Medicare table (each year links its CMS transmittal or the CY 2027 PFS rule), the area factor note links the 2020 and 2027 GAF files, and each Medicaid field links the state plan amendment or EOHHS principles. But: the hub card counts (1,377; 49; 138; 32; 59; 7,890; 1,015) link only to ClinX section pages, two steps from the agency file; the Downloads group 'Medicare' is dated 'CMS's cost report file retrieved on 1 December 2026' yet holds rate.csv, gaf.csv, fee-schedule.csv and medicaid.csv, which do not come from the cost report file, so their date is wrong or missing; the buttons 'The rate line (CSV)' and 'The Medicaid fields (CSV)' carry no date.",
+      "fix": [
+        "src/lib/hc-hub.ts fileGroups(): split the Medicare group into 'Medicare rate and factors' (dated by the newest CMS document, 9 November 2026) and 'Medicaid fields' (dated by the last-verified day), and give cost-reports.csv/measures.csv the cost report retrieval date.",
+        "MedicareRate.astro and MedicaidFields.astro .btn-row: add the file date to each download label (e.g. 'The rate line, CSV, CMS documents to 9 Nov 2026').",
+        "index.astro hub cards / note under them: link each count's agency file (HRSA workbook, Grants.gov extract, HRSA shortage-area file) from the note under the cards."
+      ]
+    },
+    "U4": {
+      "result": "FAIL",
+      "note": "The page leads with no headline findings at all. Recomputed from its own figures: the national per-visit rate rose from $173.50 (2020) to $213.12 (2027), +$39.62 or +22.8%; 2027 over 2026 is $213.12 / $207.72 = +2.6%, matching the Change column; the 2027 fee schedule factor falls 2.31% while the health center rate rises 2.6%. None of these is stated as a finding; the Medicaid section has none either (e.g. both states update by the MEI; MA rebased on 1999-2000 costs).",
+      "fix": [
+        "Top of the payment section (or the new /health-centers/payment/ page): a readout row of three to five findings drawn from the data, e.g. 'The per-visit rate rose 22.8% from 2020 to 2027, $173.50 to $213.12', '2027: health centers +2.6%, doctors' fee schedule -2.31%', 'Both states read so far raise their Medicaid rate each year by the Medicare Economic Index', each linked to its row and source; label any ClinX computation (percent change over 2020-2027, rate times area factor) as calculated by ClinX."
+      ]
+    },
+    "U5": {
+      "result": "FAIL",
+      "note": "Headings exist, but the words around them describe the data or the method, not the point: Medicare intro 'Medicare pays a health center one national rate per visit, times a factor for its area. CMS sets the rate each year.'; the note 'The change is from the year before. Each matches the update CMS states for that year.'; the Medicaid intro explains the confirmation process. The two Medicaid tables are long verbatim legal paragraphs (the RI 'When a managed care plan pays less' cell is about 120 words) and read as a dump of the state documents. 'The area factor' table has no sentence saying what a factor of 1.113 means for a Boston health center's rate.",
+      "fix": [
+        "MedicareRate.astro section-head p: replace with the point (how much the rate rose and what drives it).",
+        "MedicaidFields.astro: show each confirmed field as a one-line plain answer (e.g. 'Yearly update: by the MEI, each 1 January'), with the state's own words folded under 'The document's own words'; drop the long paraphrase paragraphs from the visible cell.",
+        "Area factor: add one sentence giving the effect, e.g. 'In 2027 a Boston health center is paid 1.113 x $213.12 = $237.20 per visit (calculated by ClinX).'"
+      ]
+    },
+    "S1": {
+      "result": "FAIL",
+      "note": "Measured in the browser at 1366 (bottom of one block to top of the next): page-level sections 56 px apart (all equal, --s7). Inside sections (flex gap --s4 = 16 px): head->table 16, table->note 16, note->button 16 in Medicaid, pair->button 16; but table->note->pair is 40 (16 + .hc-medicare-pair margin-top --s5 24), MA table->RI table 40 (16 + .hc-medicaid .table-wrap + .table-wrap margin-top 24), hub-how list->button 40 (16 + .hub-how margin-bottom 24). Sibling blocks inside a section therefore sit 16 or 40 px apart, with no rule. Hub cards grid gap 18 px (1.125rem, off the scale) vs hub-how and hub-files grids 12 px (--s3).",
+      "fix": [
+        "src/styles/hc-hub.css: remove margin-top from .hc-medicare-pair, the margin-top on .hc-medicaid .table-wrap + .table-wrap, and margin-bottom from .hub-how, so the section's flex gap gives every sibling one gap; if larger breaks between groups are wanted, use one token (--s6) for every group break on the page, not a mix.",
+        "src/styles/hc-hub.css .hub-cards gap: 1.125rem -> var(--s3) (or set all three card grids to --s4) so card grids share one step."
+      ]
+    },
+    "S2": {
+      "result": "FAIL",
+      "note": "Box-to-box distance from the block above to each note (ink distance in brackets), 1366 and 375 identical: 'Each count is a count of rows...' under ul.hub-cards 0 px (2 px); 'From CMS's factor files for 2020 and 2027' under the area factor .table-wrap 0 px (2 px), the 1 Dec defect; the fee schedule source line 'CY 2027 PFS final rule...' under its paragraph 0 px (2 px); 'Checked against the saved copy on 1 December 2026' under each quote inside the 9 Medicaid details 0 px (1 px). Against: 'The change is from the year before...' under the Medicare table 16 px (18 px) and 'Public information about how Medicaid pays...' under the RI table 16 px (18 px). The two 0 px notes outside a .section flex container get no gap at all.",
+      "fix": [
+        "src/styles/hc-hub.css: add a single rule for notes under a block, e.g. `.table-wrap + .small, .hub-cards + .small, .hc-medicare-pair p + .small { margin-top: var(--s4); }`, or better put the hub-cards note inside a wrapper with gap var(--s4) and make .hc-medicare-pair > div a flex column with gap var(--s4).",
+        "src/styles/hc-hub.css .hc-quote: give the 'Checked against the saved copy' line margin-top var(--s2) like the blockquotes above it (.hc-quote > p.small { margin-top: var(--s2); }).",
+        "Re-measure: every note on the page must sit 16 px below its block at both widths."
+      ]
+    },
+    "S3": {
+      "result": "FAIL",
+      "note": "Form: title, crumb trail and content sit as on the sibling section pages (/health-centers/funding/, /shortage-areas/, /records/, none of which has a side panel), so the frame matches. Placement does not: the Medicare table is capped at 894 px (.hc-medicare .table-wrap max-width 56rem) leaving a 224 px empty strip to its right, while the Medicaid tables below run the full 1118 px; in .hc-medicare-pair the right column ends at y~1985 while the left runs to ~2170, a ~185 px empty area; 'The area factor' h3 sits over a card whose caption repeats 'Area factor (FQHC geographic adjustment factor)' (heading over heading); the Downloads section-head pushes its sentence to the far right (justify-content: space-between) unlike every other section head. The hub cards' aria-label still says 'The three parts of this section' while the page now has five.",
+      "fix": [
+        "src/styles/hc-hub.css: drop max-width 56rem on .hc-medicare .table-wrap (or put the rate chart beside the table in a two-column row) so all tables on the page share one width.",
+        "MedicareRate.astro: remove the h3 'The area factor' (keep the caption) or remove the caption; balance .hc-medicare-pair by putting the fee schedule comparison as a readout card the height of the factor table.",
+        "src/styles/scorecard.css .section-head or a local override: stack the Downloads sentence under its h2 like the other sections.",
+        "Move Medicare + Medicaid to /health-centers/payment/ so the section front page keeps one form: intro, part cards, how it is made, downloads."
+      ]
+    },
+    "T1": {
+      "result": "PASS",
+      "note": "375 px: document scrollWidth 375 in light and dark, no element scrolls sideways (measure.json scrollers [] and tooWide []); all four tables restack to 341 px card lists (.stack). 1366 px: scrollWidth 1366; tables 894, 542, 1118, 1118 px wide, each inside its wrap with no horizontal scroll and no cut cell seen in sample1-1366-light.png."
+    },
+    "T2": {
+      "result": "FAIL",
+      "note": "Medicare rate table: value columns Rate 114 px and Change 178 px (unequal), and the Change column holds the words 'First year shown' in a right-aligned numeric column; figures are right-aligned in tabular-nums. No key explains FQHC, PPS, GAF. Medicaid tables: 'What the state's document says' is a long heading; the cells hold 40-120 word legal paragraphs; the Source column repeats the same document in every row (MA: 'Massachusetts State Plan Amendment 23-0039 (Attachment 4.19-B), effective 1 April 2023' five times; RI EOHHS principles four times); the MA and RI tables, stacked one under the other, have different column widths (209/493/416 px vs 191/443/483 px). Terms PPS, APM, MEI, EOHHS are used with no key.",
+      "fix": [
+        "MedicareRate.astro: show the 2020 change as an em dash or blank and move 'First year shown' to the note; give Rate and Change one width (e.g. `table-layout: fixed` with equal col widths for the value columns).",
+        "MedicaidFields.astro: name each state's document once above its fields (or in a caption key) and drop the repeated Source column; set a fixed column grid (e.g. 22% / 78%, or one column per state in a comparison grid) shared by every state table.",
+        "Add a short key beside the tables for FQHC, PPS, APM, MEI, GAF and EOHHS with the agencies' full titles; shorten the column heading to 'The state's rule'."
+      ]
+    },
+    "D1": {
+      "result": "FAIL",
+      "note": "measure.json dollars: 8 figures with cents ($173.50 ... $213.12 correct), but two long tails: '$33.4009' and '$32.6286' in the 'Doctors' offices are paid another way' paragraph (the CMS conversion factor printed with four decimals). The page does not say that the downloads keep figures as filed.",
+      "fix": [
+        "MedicareRate.astro fee paragraph: format feeOld.factor and feeNew.factor to cents ($33.40 to $32.63) with src/lib/money.ts, and add once on the page: 'The downloads keep each figure as CMS published it (to four decimals).'"
+      ]
+    },
+    "D2": {
+      "result": "PASS",
+      "note": "Scripts off vs on: body text length 10,539 characters both ways; measure.json jsOff.figuresMissingWithoutJs []. The rate table, factor table, both Medicaid tables, the quotes (in <details>, present in the HTML), every source link and the downloads list are in the served HTML (MedicareRate.astro and MedicaidFields.astro render server-side, no client fetch)."
+    },
+    "D3": {
+      "result": "FAIL",
+      "note": "/health-centers/ is linked from the home page ('Open health centers', one click). But the Medicare and Medicaid data, a new data set, has no menu or footer entry: the Health centers menu lists only Records, Funding and Shortage areas, and the footer the same. The 1 Dec page rule says a new data set gets its own page in the menu and footer (first case named: Medicare + Medicaid to /health-centers/payment/); here it is a section of the front page, under cards that still say the section has three parts.",
+      "fix": [
+        "Create src/pages/health-centers/payment/index.astro holding MedicareRate and MedicaidFields (with the U1-U5 fixes), add 'Medicare and Medicaid' to the Health centers menu and footer (src/lib/site.ts nav list and Base.astro footer), and give it the right-side panel with the way back and the state choices.",
+        "index.astro: add a fourth hub card 'Medicare and Medicaid' linking that page, and update the aria-label and template comment."
+      ]
+    },
+    "D4": {
+      "result": "N/A",
+      "note": "The page does not ask the reader to pick a state: the Medicaid section shows its two states (MA, RI) in full and the hub cards link to the section pages, which carry their own maps. Once the Medicaid part gains a state pick (U2 fix) or more states, it must lead with the 340B tile map (tileMapSvg in src/lib/states.ts)."
+    },
+    "Q1": {
+      "result": "FAIL",
+      "note": "Beside /registry/ (sample1-1366-light.png in refs/registry): the registry opens on a dark hero with a 232,731 readout and four readout figures, then a chart with annotations and dated callouts; Whose Pharmacies opens with a sourced point in large type. This page matches them on typography of the h1 and the three hub cards (eyebrow, display heading, fact list with dt/dd readouts, quiet arrow link). Below the cards it is plainly below them: the Medicare part is a plain table and a two-column text block with no chart, no readout, no annotation; the Medicaid part is about 2,700 px of legal paragraphs in table cells; no visual carries any point.",
+      "fix": [
+        "Payment page (see D3): open with a readout row (2027 rate $213.12, +22.8% since 2020 calculated by ClinX, +2.6% for 2027, fee schedule -2.31%) and a rate line chart annotated at each year's CMS document, in the registry's chart style.",
+        "Medicaid: a comparison grid of short answers per state with the quotes folded, so the section reads in one screen rather than 2,700 px.",
+        "Compare the new 1366 shots side by side with refs/registry and refs/whose-pharmacies before requesting re-review."
+      ]
+    },
+    "Q2": {
+      "result": "FAIL",
+      "note": "Radii measured at 1366: 20 px (--r-lg) on the hub cards (a.card) and every .table-wrap (9 elements), 14 px (--r-md) on the hub-how and hub-files tiles and header links (18), 999 px pills on the three 'ghost' download/methods buttons (The rate line (CSV), The Medicaid fields (CSV), How each part is made) and the nav (12), 50% filled circle on span.dot in the eyebrow; 10 px on phone menu links. Only 10 px is on the 4/6/8/10 scale. Buttons share one height (48 px) and one family.",
+      "fix": [
+        "src/styles/tokens.css: --r-md 14px -> 8px, --r-lg 20px -> 10px (site-wide; or override in hc-hub.css for .card, .table-wrap, .hub-how li, .hub-files > section).",
+        "src/styles/layout.css .btn (border-radius: var(--pill)): -> var(--r-sm) 6px; nav pill likewise.",
+        "src/components/PageHead.astro / layout.css span.dot (border-radius 50%): replace the filled circle with a small square (radius 2-4 px) or drop it."
+      ]
+    },
+    "Q3": {
+      "result": "PASS",
+      "note": "measure.json lowContrastCount 0 in 1366-light, 1366-dark, 375-light and 375-dark. Dark shots (sample1-1366-dark.png, crops of the Medicare pair and Medicaid table): cards, table wraps, header rows and buttons all on dark surface tokens, links in the dark-theme violet underline, muted notes readable; no light box or border left over. Tables keep their meaning in both themes."
+    },
+    "Q4": {
+      "result": "FAIL",
+      "note": "Not current: the lede and the 'How this is made' list name only HRSA, Grants.gov and the Federal Register, not CMS or the state Medicaid documents the page now uses; the hub-cards aria-label says 'three parts'; the meta description says the page has 'the cost reports health centers file with CMS', which are on the record pages, not here; the Medicare date line names the cost report file although this page shows no cost report. Said twice: 'Each page links to the file it came from' (lede) and 'Every page links to the agency's own file or page' (How this is made); 'The area factor' over 'Area factor (FQHC geographic adjustment factor)'. Sentences that explain how the page works: 'The change is from the year before. Each matches the update CMS states for that year.'; 'A field shows what the state's own document says, with the quote beside it.'",
+      "fix": [
+        "index.astro lede and 'How this is made': name CMS and the state Medicaid agencies as sources; keep the 'links to its file' promise in one place only.",
+        "index.astro Base description and the Medicare line in .hub-day: say what this page holds (or move them with the payment page); fix the 'three parts' aria-label and the template's header comment.",
+        "MedicareRate.astro and MedicaidFields.astro: cut the how-the-page-works sentences (the change note; 'A field shows what...'), keep the 'not confirmed' rule as one short line, and drop the duplicate 'The area factor' heading."
+      ]
+    }
+  },
+  "shots": {
+    "1366-light": {
+      "path": "templates/health-centers/index/64f3c422da3c/1366-light.jpg",
+      "sha256": "sha256:1b08343d8bbf2de3fe9e798e93bae1d2c628c322cd2f5aa870347e6d532c8b66"
+    },
+    "1366-dark": {
+      "path": "templates/health-centers/index/64f3c422da3c/1366-dark.jpg",
+      "sha256": "sha256:3966e87473b9ffe7cb72a1b44d113f378592f93b7c4c003272e306b4f32008f8"
+    },
+    "375-light": {
+      "path": "templates/health-centers/index/64f3c422da3c/375-light.jpg",
+      "sha256": "sha256:11ae616ce04894e614dcf4192ca2c1f65a7b9d6e9eace614b76c6d81dce7c9d6"
+    },
+    "375-dark": {
+      "path": "templates/health-centers/index/64f3c422da3c/375-dark.jpg",
+      "sha256": "sha256:d8418abfe3a5272798b976b6f0a30f153f3f321ca673e9368b78b19ce3f19b1e"
+    }
+  }
+}

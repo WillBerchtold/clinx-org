@@ -1,0 +1,165 @@
+{
+  "template": "scorecard/oh/[slug]",
+  "hash": "sha256:20f1040b31b00d218552bdbcf380cf046b08aee09bf5f87e399d300201fcc1c0",
+  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 106a1f7) did not change; the screenshots moved outside the repository unchanged.",
+  "date": "2026-12-01",
+  "verdict": "FAIL",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-sweep-07",
+    "run": "a8d69eb6403be986e",
+    "date": "2026-12-01"
+  },
+  "builder": {
+    "agent": "git:0597334"
+  },
+  "samples": [
+    "/scorecard/oh/ch0537630/",
+    "/scorecard/oh/dsh360059-and-fqhcla415/",
+    "/scorecard/oh/dsh360132/"
+  ],
+  "fixSize": "L",
+  "summary": "Each filer page is the workbook's cells copied section by section: no reason to read it, no findings or comparison with other Ohio filers, a table cut off at 1366 px, and dollars printed with and without cents.",
+  "rubric": {
+    "U1": {
+      "result": "FAIL",
+      "note": "First screen at 1366 (sample1-1366-light-first-screen.png, /scorecard/oh/ch0537630/): h1 with the name in two spellings and the ID, 'Community health center, Ohio, calendar year 2025. Everything below is as the workbook stored it...', the HRSA naming note, the contents list. Nothing says why this filer's report matters or who would use it.",
+      "fix": [
+        "src/components/WorkbookFilingPage.astro, lede: replace the 'Everything below is as the workbook stored it' sentence with why the report matters and who reads it (the filer's own staff, payers, legislators, the state association), in one or two sentences."
+      ]
+    },
+    "U2": {
+      "result": "FAIL",
+      "note": "The reader can only read the cells. There is no comparison with other Ohio filers of the same kind or with the state totals (no rank, no share of the state, no peer median), and no way to pick another filer except the prev/next pager at the foot. One year only, so no change over time.",
+      "fix": [
+        "WorkbookFilingPage.astro: add a comparison block: the filer's acquisition cost, payments and 340B share against the Ohio total and the median of its kind of entity (from the totals already computed in src/lib/workbook-totals.ts), with its rank.",
+        "Add a filer picker (search by name/ID) in the side panel."
+      ]
+    },
+    "U3": {
+      "result": "PASS",
+      "note": "'Open the workbook (Excel)' in the ID card at the top and the Source section (file link on the department's site, size 14 KB, retrieved 16 November 2026, SHA-256, link to the dataset repository) on every sample; each table is one click from the agency's file."
+    },
+    "U4": {
+      "result": "FAIL",
+      "note": "No findings: the page goes from the ID card straight into the template's tables. Recomputed on /scorecard/oh/ch0537630/: in-house acquisition 694,257.70 + 1,953,194.98 + 2,349,811.92 + 0 + 6,265.03 = $5,003,529.63, equal to the Total cell; payments $14,667,457.76, so payments were 2.9 times acquisition cost, which the page never says. 340B share of prescriptions 82,333 / 153,296 = 53.71% (matches).",
+      "fix": [
+        "WorkbookFilingPage.astro: add two to five findings at the top computed from the workbook's own totals (payments vs acquisition cost per kind of dispensing, largest payer, number of contract pharmacies, largest use of funds), each marked as calculated by ClinX; hide the block when the workbook has no figures (e.g. /scorecard/oh/dsh360059-and-fqhcla415/)."
+      ]
+    },
+    "U5": {
+      "result": "FAIL",
+      "note": "Every section heading is the template's name and the line under it restates it ('Drugs the covered entity dispensed through its own pharmacies.'). Raw spreadsheet errors '#DIV/0!' and '#VALUE!' are printed in the percentage rows (ch0537630, dsh360132) with no word. On /scorecard/oh/dsh360059-and-fqhcla415/ three sections say only 'This workbook has no figures in this section.' while the contents list skips them.",
+      "fix": [
+        "WorkbookFilingPage.astro: give each section a line that says what its table shows for this filer (e.g. '54% of in-house prescriptions were 340B').",
+        "Show '#DIV/0!'/'#VALUE!' cells as a muted 'Spreadsheet error' with the typed text in a title, explained once.",
+        "Collapse empty sections into one line ('The workbook leaves in-house, contract pharmacy and administered drugs empty') and keep the contents list consistent with the sections shown."
+      ]
+    },
+    "S1": {
+      "result": "FAIL",
+      "note": "Gaps between sibling blocks: sections 56 px apart (11), but inside sections 8, 12, 16 and 24 px between blocks of one kind (gapHistogram). The contents list sits about 3-7 px above the ID card (sample1 and sample2 1366 shots); on sample2 the info callout sits about 20 px above 'On this page' while the hero's other blocks are 16 px apart.",
+      "fix": [
+        "src/styles/workbook.css: give the contents list (OnPage) and the ID card the same gap as the other hero blocks (var(--s6)) and set one gap token for blocks within a section (.wb-section > * + *)."
+      ]
+    },
+    "S2": {
+      "result": "FAIL",
+      "note": "Note distances (noteGaps, sample1): p.small.muted under the drugs-administered table 16 px; each p.diff-note under dl.diff-figures 12 px (10 notes). Two different distances on one page.",
+      "fix": [
+        "src/components/DifferencesTable.astro / workbook.css: set p.diff-note margin-top to 16 px (var(--s4)), the same as the note under .table-wrap."
+      ]
+    },
+    "S3": {
+      "result": "FAIL",
+      "note": "No right-side panel (asideNav false); the way back is only the breadcrumb and a pager at the foot. Boxes inside boxes: the 'Explanation of the Indeterminate column' and 'Narrative given...' quote boxes sit in their own bordered boxes beside a one-number card ('Number of contract pharmacies as typed 73') that fills the full width for one figure. The NPIs grid on sample2 starts its first NPI one line higher than the rest.",
+      "fix": [
+        "WorkbookFilingPage.astro: add the right-side panel (back to Ohio's report, prev/next filer, other filers of the same kind, other states).",
+        "Show the contract pharmacy count as a figure in the section's lead line, not a full-width card; render quoted text as a blockquote without its own box.",
+        "workbook.css: align the NPI list as one grid (first item on the same baseline)."
+      ]
+    },
+    "T1": {
+      "result": "FAIL",
+      "note": "375 px: scrollWidth 375 on all three samples, tables restacked to lines. 1366 px: on /scorecard/oh/dsh360132/ the contract-pharmacy table (8 columns) scrolls sideways, scrollWidth 1177 against 1118, and the Total column is cut ('$2,22...' and '$4,41...' in sample3-1366-dark.png).",
+      "fix": [
+        "workbook.css: fit the 8-column contract-pharmacy table at 1366: table-layout: fixed, row-label column 22%, seven value columns equal; shorten headings with a key (see T2)."
+      ]
+    },
+    "T2": {
+      "result": "FAIL",
+      "note": "Headings are the agency's full titles squeezed into columns ('Commercial Insurance/Private Insurance', 'Other Third-Party Payor' wrapping to four lines in the contract table); value columns differ in width (Commercial about 120 px, Other Third-Party about 50 px on sample1). Figures are right-aligned. At 375 px the 7- and 8-column tables are restructured into label/value lines (good).",
+      "fix": [
+        "WorkbookFilingPage.astro: use short headings (Commercial, Medicare, Medicaid, Other payer, Self-pay, Not stated, Total) with a key beside the table giving the template's full titles.",
+        "workbook.css: give all value columns of one table one width (equal percentages under table-layout: fixed) and tabular-nums."
+      ]
+    },
+    "D1": {
+      "result": "FAIL",
+      "note": "dsh360132: every amount without cents ($25,733, $137,171, $397,844 ...; 0 with cents) though the lede says 'figures shown to the cent'. ch0537630: 37 with cents but the uses-of-funds amounts print $2,835,204, $30,140, $29,582 without. Whole-dollar filings should print .00. No long tails seen. The note that downloads keep figures as filed is present.",
+      "fix": [
+        "src/lib/money.ts: always format dollars with two decimals on display ($25,733.00), for all workbook tables and the uses-of-funds list."
+      ]
+    },
+    "D2": {
+      "result": "PASS",
+      "note": "jsOff: text length equal with and without scripts on all three samples (13,619; 2,722; 13,396); figuresMissingWithoutJs empty."
+    },
+    "D3": {
+      "result": "FAIL",
+      "note": "Reachable from home in two clicks (home -> /scorecard/oh/ -> filer row). But no right-side panel with the way back and sibling choices: asideNav false; only prev/next and 'All Ohio workbooks' at the foot of pages up to 12,000 px tall.",
+      "fix": [
+        "WorkbookFilingPage.astro: add the section's right-side panel (back to Ohio, prev/next filer, other states' reports) visible from the first screen."
+      ]
+    },
+    "D4": {
+      "result": "N/A",
+      "note": "A filer page does not ask the reader to pick a state."
+    },
+    "Q1": {
+      "result": "FAIL",
+      "note": "Beside /registry/ and /writing/whose-pharmacies/ (refs 1366 shots): those lead with a hero figure, readout cards, annotation and a visual. The filer page is a breadcrumb, an ID card and a run of spreadsheet-shaped tables; no visual, no annotation, no readout. Heading typography matches; everything else is plainly below.",
+      "fix": [
+        "WorkbookFilingPage.astro: open with readout cards (acquisition cost, payments, 340B share, contract pharmacies) and one bar visual comparing acquisition cost and payments by kind of dispensing against the Ohio median; then the tables."
+      ]
+    },
+    "Q2": {
+      "result": "FAIL",
+      "note": "Radii in use (measure.json): 999px on 11 elements (skip link, 340B nav button, the pager's 'All Ohio workbooks' pill), 20px on 13 (cards, ul.nav-panel), 14px on 10, 50% on span.dot, 6px and 10px. The 'Open the workbook (Excel)' button is a fully rounded pill.",
+      "fix": [
+        "src/styles/tokens.css :root: move --r-md (14px) to 8px and --r-lg (20px) to 10px, or point workbook.css/scorecard.css cards (.wb-tiles, table cards, ul.nav-panel, the 'On this page' summary) at 8-10px values.",
+        "Replace var(--pill) (999px) on the pager's 'All Ohio workbooks' link, the 340B nav button and the skip link with 6px; drop the filled 50% span.dot before the breadcrumb.",
+        "workbook.css: give 'Open the workbook (Excel)' a 6px radius."
+      ]
+    },
+    "Q3": {
+      "result": "PASS",
+      "note": "Light and dark at 1366 and 375 for all three samples: lowContrastCount 0; tables, cards, Withheld badges and the code-style IDs switch to dark surfaces (sample3-1366-dark.png); nothing left in light colours."
+    },
+    "Q4": {
+      "result": "FAIL",
+      "note": "Repeated and how-the-page-works sentences: 'with figures shown to the cent' (lede) and 'Figures are shown to the cent' (note under drugs administered); 'Each section follows the Ohio Department of Health's template, in its order and words'; 'The name is HRSA's... The workbook prints the 340B ID and no name' on every page; the h1 shows the name twice ('MUSKINGUM VALLEY HEALTH CENTERS (Muskingum Valley Health Centers)') and every table caption repeats the full name and ID.",
+      "fix": [
+        "WorkbookFilingPage.astro: keep one name in the h1 (HRSA's) with the ID on a line below; drop the name from table captions; keep the to-the-cent note once; move the HRSA-naming and template-order lines to Methods."
+      ]
+    }
+  },
+  "shots": {
+    "1366-light": {
+      "path": "templates/scorecard/oh/[slug]/20f1040b31b0/1366-light.jpg",
+      "sha256": "sha256:1e7112120baa6832294bccd8dcf7e6ca85ad5bbc0a6b2199f2f88207725f89fa"
+    },
+    "1366-dark": {
+      "path": "templates/scorecard/oh/[slug]/20f1040b31b0/1366-dark.jpg",
+      "sha256": "sha256:5d49eab494e39a1a0457522c508590aa04b472b2e06898f118813ea07880fa53"
+    },
+    "375-light": {
+      "path": "templates/scorecard/oh/[slug]/20f1040b31b0/375-light.jpg",
+      "sha256": "sha256:1dfd379d6921c27e558586fbef271b75b75de48813e466e3bdff1101379814fc"
+    },
+    "375-dark": {
+      "path": "templates/scorecard/oh/[slug]/20f1040b31b0/375-dark.jpg",
+      "sha256": "sha256:e7495c2f5b5a86d3c2280412e30de760eed197b9b35e6721aa21dc4473a29375"
+    }
+  }
+}

@@ -1,0 +1,163 @@
+{
+  "template": "health-centers/shortage-areas/index",
+  "hash": "sha256:8ddcf6d5dd025d70897a7f4f15daf4efea722cf12e85814c0829b97ad25b3556",
+  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 106a1f7) did not change; the screenshots moved outside the repository unchanged.",
+  "date": "2026-12-01",
+  "verdict": "FAIL",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-sweep-04",
+    "run": "a605d0c8acb1153ec",
+    "date": "2026-12-01"
+  },
+  "builder": {
+    "agent": "git:8c3ddcf"
+  },
+  "samples": [
+    "/health-centers/shortage-areas/"
+  ],
+  "fixSize": "M",
+  "summary": "Shows rows, not a point: no reader or findings, an empty 'Changes between copies' section, and a 9-column 60-row table that makes the 375 px page 30,272 px tall, with notes at five different distances under their tables.",
+  "rubric": {
+    "U1": {
+      "result": "FAIL",
+      "note": "First screen at 1366: title, a lede on what HRSA designates and what ClinX keeps, and the 'Files of 16 November 2026' line. It never says why designations matter (they set eligibility for health center funding, NHSC placements, Medicare bonus payments) or who uses the page (named reader such as a health center grants lead or a state primary care office).",
+      "fix": [
+        "src/pages/health-centers/shortage-areas/index.astro, PageHead lede: add one sentence on why it matters and for whom, e.g. 'A designation decides who can get health center grants, National Health Service Corps clinicians and Medicare bonus payments; health center grant writers and state primary care offices watch withdrawals before they take effect.'"
+      ]
+    },
+    "U2": {
+      "result": "FAIL",
+      "note": "Pick: yes (tile map, 60-row table with a name filter). Compare: yes (sortable 9-column table). Change over time: no. 'Changes between copies' is an empty placeholder ('Changes between copies will be listed here from the next copy on'), and the only time view is one 365-day window of events, though HRSA's files carry designation dates over many years.",
+      "fix": [
+        "index.astro 'All states and territories': add designations and withdrawals by year from HRSA's own dates (Designation Date / Withdrawn Date columns) for 5+ years, as a small bar series per kind of area.",
+        "Hide or fold the 'Changes between copies' section until there is a second copy, instead of a section with no data."
+      ]
+    },
+    "U3": {
+      "result": "FAIL",
+      "note": "The Source section (AreasSource) lists all five HRSA files with a link, retrieval time and SHA-256: one step from the 'Source' jump. But no table or figure links to its file: the 9-column state table, the national counts table and the events table carry no source line, and the downloads 'states.json (127 KB)', 'recent.csv (1.3 MB)' etc. are not dated.",
+      "fix": [
+        "index.astro: under each table, add a source line naming and linking the HRSA files it counts (e.g. 'Source: HRSA BCD_HPSA_FCT_DET_PC/DH/MH.csv and MUA_DET.csv, 16 Nov 2026').",
+        "AreasSource.astro downloads: add the copy date to each button label ('states.json, 16 Nov 2026, 127 KB')."
+      ]
+    },
+    "U4": {
+      "result": "FAIL",
+      "note": "No headline findings: the page goes from the lede to 'Pick a state'. Recomputed from the page's own national table: primary care Proposed For Withdrawal 1,015 of 7,890 designated = 12.9%; dental 804/7,244 = 11.1%; mental health 620/6,566 = 9.4%; underserved areas 47/4,156 = 1.1%. None of this is stated.",
+      "fix": [
+        "index.astro, after the lede: add 2-5 findings with figures, e.g. 'HRSA proposes to withdraw 1,015 of 7,890 primary care designations (12.9%, calculated by ClinX)', the state with the most proposed withdrawals, and the 365-day net change (896 designated vs 362 withdrawn for primary care)."
+      ]
+    },
+    "U5": {
+      "result": "FAIL",
+      "note": "Headings say what each table shows, but: 'Changes between copies' is a section with no data; the 'All states and territories' intro ('The same counts for every row of HRSA's files, with the number of designations first and the number of rows under it') restates the table's layout; the title promises 'health center sites', and sites get one sentence in a note (19,616 active sites) and a download.",
+      "fix": [
+        "Fold 'Changes between copies' into the Source section as one sentence until data exists.",
+        "Replace the 'All states and territories' intro with the point the table makes (share proposed for withdrawal by kind).",
+        "Either give sites a section (count by state, added in the last 365 days from sites-recent.csv) or drop 'and health center sites' from the title."
+      ]
+    },
+    "S1": {
+      "result": "FAIL",
+      "note": "Measured sibling block gaps at 1366: statemap -> h3.hc-map-next 56 px; h3 -> hc-filter 16; hc-filter -> table 16; table -> note 16; national counts table -> note 24; note -> next table 16; table -> note 16; dl -> h3 16; div.btn-row.hc-downloads -> p.small.muted 28 px; sections 56 px apart. Block gaps vary 16/24/28/56 within sections.",
+      "fix": [
+        "src/styles/hc-areas.css: set .hc-map-next margin-top to the section's block gap (var(--s4)) or give it a subsection gap token used everywhere; remove the 24 px .hc-counts-note top margin and the 28 px (.hc-downloads + p var(--s3) plus button row margin) so all block gaps are var(--s4)."
+      ]
+    },
+    "S2": {
+      "result": "FAIL",
+      "note": "Notes under tables: 16 px under the state table (y 6209), 24 px under the national counts table (y 6846, p.hc-counts-note), 16 px under the events table (y 7202), 12 px p.statemap-note under the map panel, 28 px under the download buttons. Five different distances on one page.",
+      "fix": [
+        "hc-areas.css: one rule for every note under a block, e.g. .table-wrap + p.small, .statemap + p, .hc-downloads + p { margin-top: var(--s3); } and remove the .hc-counts-note override."
+      ]
+    },
+    "S3": {
+      "result": "FAIL",
+      "note": "The first screen at 1366 leaves the right ~35% empty beside the lede and 'On this page'. 'Files of 16 November 2026' is a full-width pill bar (p.hc-day, border-radius --pill) that no sibling page uses. 'Read with care' is a tinted callout box of four paragraphs on its own; the 5th 'On this page' item sits alone in its column. Form differs from the sibling /health-centers/records/ (section gap 56 vs 48 px, right-aligned h2 note, sources as a list vs a table).",
+      "fix": [
+        "Align the Health centers index pages on one form (PageHead parts, .section spacing, one Source layout) - shortage-areas/index.astro and RecordsListPage.astro.",
+        "hc-areas.css .hc-day: drop the pill box; set the file date as a plain dated line under the lede.",
+        "Fill the empty right column of the first screen with the section side panel (D3) or a readout of the headline figures."
+      ]
+    },
+    "T1": {
+      "result": "PASS",
+      "note": "375 px: documentElement.scrollWidth 375, no sideways scroller (measure.json overflow.scrollers []); all three tables 341 px and stacked. 1366: tables 1118 px wide, no scroller; the 9-column table fits with two-line headings, no cell cut (1366-light full shot)."
+    },
+    "T2": {
+      "result": "FAIL",
+      "note": "The state table has 8 value columns with long two-line headings ('Designated, underserved areas', 'Proposed, mental health') and no key giving HRSA's full titles; it is not split by HRSA's own sections (designated vs proposed for withdrawal). At 375 it is restructured into 60 stacked cards with 8 label/value pairs each plus nine pill sort buttons, making the table ~21,000 px tall and the page 30,272 px (measure.json 375 height) - a squeeze into a very long list, not a design.",
+      "fix": [
+        "index.astro: split the state table into two tables (Designated; Proposed For Withdrawal) of 4 short columns each ('Primary care', 'Dental', 'Mental health', 'Underserved') with a key giving HRSA's full titles (HPSA Status 'Designated', 'Proposed For Withdrawal'; MUA/P).",
+        "At 375 show one compact line per state (name + the 4 counts of the chosen status in a fixed grid) instead of 8 label/value pairs per card, or close the table in a <details> behind the map."
+      ]
+    },
+    "D1": {
+      "result": "PASS",
+      "note": "No dollar figures on the page (measure.json dollars: withCents 0, noCents [], longTails []). Counts and file sizes only."
+    },
+    "D2": {
+      "result": "PASS",
+      "note": "Scripts off vs on: text length 9331 vs 9368; figuresMissingWithoutJs []. All 60 state rows, the national counts and events tables and every source link are in the HTML; the filter, sorting and map hover cards are scripted extras over the same data."
+    },
+    "D3": {
+      "result": "FAIL",
+      "note": "Reachable in one click from the home page (link /health-centers/shortage-areas/ on /) and in the Health centers menu and footer. No right-side panel (asideNav false, no <aside>) with the way back to Health centers and the sibling pages (Records, Funding, Payment); the editor asked for that panel on pages inside a section.",
+      "fix": [
+        "index.astro: add the section side panel (as aside.law-aside on /health-centers/records/ri/) with Health centers, Records, Funding, Shortage areas, and the list of states for readers who skip the map."
+      ]
+    },
+    "D4": {
+      "result": "PASS",
+      "note": "'Pick a state' leads with the site tile map (StateMap / stateMapSvg, same 340B design, territories row) with a readout card, and the A-Z table with a name filter is the second way in."
+    },
+    "Q1": {
+      "result": "FAIL",
+      "note": "Beside /registry/ and /writing/whose-pharmacies/ (refs/ shots): typography and hierarchy match, the map plus readout card and the national bar table (shared scale, noted) are real visuals. But there is no point made: no finding, no annotation, the map tiles are all one colour so it carries no data, and the page is dominated by a 60-row, 9-column table (1366 y 1690-6190, ~4,500 px). The references lead with a point and annotate their visuals; this page is below them.",
+      "fix": [
+        "Shade the tile map by a measure (e.g. share of designations proposed for withdrawal) with a legend, so the visual carries the point.",
+        "Lead with the U4 findings as a readout row; move the 9-column table behind the map in a closed <details>."
+      ]
+    },
+    "Q2": {
+      "result": "FAIL",
+      "note": "Radii in use (measure.json): 999px x27 (p.hc-day date bar, 9 sort buttons at 375, .hc-status chips, download .btn pills, nav pill), 20px x6 (table cards, statemap panel), 14px x11 (Read with care box), 50% (kicker dot), 6px x15 (inputs), 4px. Pills and 14/20 px corners are outside 4/6/8/10; download buttons and sort buttons are pills.",
+      "fix": [
+        "hc-areas.css: .hc-day, .hc-status -> var(--r-sm) (6px); .hc-downloads .btn -> var(--r-sm).",
+        "tokens.css or hc-areas.css: card and callout corners (.table-wrap.wide, statemap panel, .hc-care) at 8 or 10 px instead of 14/20 px.",
+        "sort-table.ts sort buttons at 375: square 6 px corners, not pills."
+      ]
+    },
+    "Q3": {
+      "result": "PASS",
+      "note": "1366-dark and 375-dark checked (kept shots and my own dark shots of the tables): text readable, lowContrastCount 0 in both themes; bars keep their two tones (indigo fill on a dark track), tiles light indigo with dark text, the Read with care callout uses a dark indigo surface; no light-theme box left in dark."
+    },
+    "Q4": {
+      "result": "FAIL",
+      "note": "Sentences that only explain the page: 'Select a state on the map, or a name in the table under it.' (h2 side note) and 'Has a page. Select a tile to open it' (legend) say the same; 'Point at a state to see its figures here.'; 'The same counts for every row of HRSA's files, with the number of designations first and the number of rows under it.'; 'Changes between copies will be listed here from the next copy on.' Read with care repeats the lede's point that counts are counts of rows (also in the date bar: 'Counts are counts of rows in HRSA's files on that day').",
+      "fix": [
+        "index.astro: drop the h2 side note (the legend says it), the 'All states and territories' layout sentence, and the date bar's repeat of 'counts are counts of rows' (keep it once in Read with care).",
+        "AreasCare.astro: cut 'No state is ranked or compared with another here.' and keep the definitions only."
+      ]
+    }
+  },
+  "shots": {
+    "1366-light": {
+      "path": "templates/health-centers/shortage-areas/index/8ddcf6d5dd02/1366-light.jpg",
+      "sha256": "sha256:e9115ff18919a031651684c437e78c9ed4b5f694bcacfc5fd22446b4ecd514f7"
+    },
+    "1366-dark": {
+      "path": "templates/health-centers/shortage-areas/index/8ddcf6d5dd02/1366-dark.jpg",
+      "sha256": "sha256:6f1eae5e2d3ce9a045feea2c9f4564b270b444103919a51358ca33cbd9624a31"
+    },
+    "375-light": {
+      "path": "templates/health-centers/shortage-areas/index/8ddcf6d5dd02/375-light.jpg",
+      "sha256": "sha256:71e1d7315803bedd3b7099195dc7d8a495a5b525bd7c67afc997723760e611f2"
+    },
+    "375-dark": {
+      "path": "templates/health-centers/shortage-areas/index/8ddcf6d5dd02/375-dark.jpg",
+      "sha256": "sha256:69adb62286310fffcd48c2eb0dde24d0e1f15680970382b100962d44d61e748e"
+    }
+  }
+}

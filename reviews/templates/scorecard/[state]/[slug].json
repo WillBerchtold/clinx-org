@@ -1,0 +1,174 @@
+{
+  "template": "scorecard/[state]/[slug]",
+  "hash": "sha256:09928326dd874b6e4b9b888f6fb311ea35e9eeb3e0da56a91764ac0a4201e2c6",
+  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 106a1f7) did not change; the screenshots moved outside the repository unchanged.",
+  "date": "2026-12-01",
+  "verdict": "FAIL",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-sweep-08",
+    "run": "ae7281b362cdf861e",
+    "date": "2026-12-01"
+  },
+  "builder": {
+    "agent": "git:4057f1d"
+  },
+  "samples": [
+    "/scorecard/ri/providence-chc/",
+    "/scorecard/vt/northwestern/",
+    "/scorecard/ri/kent-hospital/"
+  ],
+  "fixSize": "L",
+  "summary": "A filing laid out as stacked tables: no why-it-matters line, one headline figure (none on the VT draft), no peer comparison and no right-side panel, with tables that scroll at 375 px.",
+  "rubric": {
+    "U1": {
+      "result": "FAIL",
+      "note": "First screen at 1366 (sample1 /scorecard/ri/providence-chc/): title, then 'Health center, Rhode Island, calendar year 2025. Everything below is as filed…'. No sentence says why a filer's 340B margin and contract-pharmacy payments matter or who reads them (e.g. clinic finance staff, state legislators, the RI Attorney General's office).",
+      "fix": [
+        "src/pages/scorecard/[state]/[slug].astro page head lede: replace the 'Everything below is as filed…' line with one or two plain sentences on what this filing shows and who uses it (e.g. 'Rhode Island requires every 340B hospital and health center to report what the program earns it and what it pays pharmacies and vendors; legislators and clinic finance staff use these filings to …'). Move the 'as filed' provenance to the Source section."
+      ]
+    },
+    "U2": {
+      "result": "FAIL",
+      "note": "Pick: only prev/next pager and breadcrumb (nav.pager at the foot). Compare: the 31.9/32.2% share and the meter show this filer alone; no rank or side-by-side with the other RI/VT filers of the same year. Change over time: none, even though the same filer's other year (if any) is not linked or shown.",
+      "fix": [
+        "src/pages/scorecard/[state]/[slug].astro .summary: add the state's other filers to the meter (this filer's share marked among all filers of the year, or a rank 'n of N filers in RI') so the share is read against peers.",
+        "Add a filer switcher in the right-side panel (all filers of the state, current one marked) so a reader picks another filer without going back.",
+        "Where the same filer has another year in the data, show the share and gross margin for each year side by side; when only one year exists, say so in one line."
+      ]
+    },
+    "U3": {
+      "result": "FAIL",
+      "note": "Each figure is a dotted link to the filing PDF page (a.cited) and the Source section gives the PDF, SHA-256 and retrieval date: one step. But the Schedule A note says 'the filing PDF and the downloads keep each one as typed' and no download is linked on the page (no .csv/.json/data link in the HTML of /scorecard/ri/providence-chc/).",
+      "fix": [
+        "src/pages/scorecard/[state]/[slug].astro Source section (dl.facts.panel): add named, dated download links for this filer's rows (e.g. 'ri-2025-providence-chc.csv, data of 16 Nov 2026') or a link to the dataset on /data/ with its date; otherwise drop 'and the downloads' from the Schedule A note."
+      ]
+    },
+    "U4": {
+      "result": "FAIL",
+      "note": "One headline only: the share figure (Providence: 32.2%; recomputed 4,415,891.34 / 13,721,315.57 = 32.18% -> 32.2%, matches). Rubric asks for two to five findings. The bignum counts up with JS, so the screenshots caught 29.0, 30.1 and 31.9 beside the sentence saying 32.2% (sample1 shots). Vermont (sample2) has no finding at all: 'The share is not calculated: the gross margin is not above zero.'",
+      "fix": [
+        "src/pages/scorecard/[state]/[slug].astro .summary: lead with 2–4 findings drawn from the filing, e.g. largest single payee and its share of contract-pharmacy payments (CarePlus/CVS 342,007.96 for Providence), the count of pharmacies paid, net 340B revenue, the difference found; label any ClinX sum as calculated by ClinX.",
+        "For a negative gross margin (VT Northwestern) give findings that still hold (operating margin as printed -33.30%, acquisition cost above payments received by $3,627.00) instead of only saying the share is not calculated.",
+        "src/scripts/motion.ts / Count.astro: do not count up the headline number (or start at the final value) so the big figure never disagrees with the sentence under it."
+      ]
+    },
+    "U5": {
+      "result": "FAIL",
+      "note": "'Schedule A: lines 1 to 6' and 'Calculated measures' go straight into tables with no words giving the point (sample1, sample3 full shots); 'Vendor payments by name' intro restates what Schedule D and E are and says 'Select a column heading to sort'.",
+      "fix": [
+        "src/pages/scorecard/[state]/[slug].astro each h2 section: add one sentence that says what the rows show for this filer (e.g. 'Providence paid $1.9 million to contract pharmacies (Schedule A line 3); CVS stores took the largest share') instead of describing the form.",
+        "Rename 'Calculated measures' to say what is measured (e.g. 'Margin and what was paid out')."
+      ]
+    },
+    "S1": {
+      "result": "FAIL",
+      "note": "Computed gaps between sibling blocks in main at 1366: section h2 gap 56 (consistent); header->notice 0, notice->div.filing-top 24, div.filing-top->nav.onpage.filing-nav 8 px (vt/northwestern, ri/kent-hospital); h2->p 12, p->table 16, h2->table 16 but h2->dl.facts.panel (Source) 12; dl.facts.panel->h3 32; p.small.muted->figure.page-quote 24. Block-to-block gaps are 8, 12, 16, 24 and 32 for the same kind of step.",
+      "fix": [
+        "src/styles/scorecard.css .filing-nav: the margin-top: 2.5rem is not taking effect (measured 8 px); give the On-this-page nav the same gap below the hero cards as between sections, or at least the 24 px used above them.",
+        "Use one token for heading-to-block (16 px): h2 + .panel and h2 + p currently 12 px.",
+        "Use one token between blocks inside a section (16 px): .page-quote after a note at 24 px and .panel -> h3 at 32 px."
+      ]
+    },
+    "S2": {
+      "result": "FAIL",
+      "note": "Notes under tables: div.table-wrap -> p.small.muted 16 px (all three samples, both widths). Notes inside the Differences card: dl.diff-figures -> p.diff-note 12 px (providence y=7856, kent y=5252). Two note distances on one page.",
+      "fix": [
+        "src/components/DifferencesTable.astro / scorecard.css .diff-note: margin-top 16 px to match the table notes."
+      ]
+    },
+    "S3": {
+      "result": "FAIL",
+      "note": "No right-side panel on any sample (no <aside>; way back is only the breadcrumb and the foot pager). VT Northwestern (sample2-1366-light-first-screen) summary card has ~180 px of empty space under the gross margin pair because .filing-top stretches it to the facts card. 'On this page' nav fills only two of three columns, leaving the right third empty, and sits 8 px under the cards. The Schedule A table title sits in a bordered card under the section h2 (heading plus a card title repeating it).",
+      "fix": [
+        "src/pages/scorecard/[state]/[slug].astro: put the page into the section's page form with a right-side panel (way back to the state, the other filers of the state, the other years).",
+        ".filing-top: align-items: start, or fill the short summary card with the operating margin and net revenue so the two cards end together.",
+        "nav.onpage.filing-nav: span the full content width or move into the right-side panel.",
+        "Drop the repeated in-card caption ('Schedule A as filed, for …') where the h2 already says it."
+      ]
+    },
+    "T1": {
+      "result": "FAIL",
+      "note": "At 375 px page scrollWidth is 375 but tables scroll on their own: /scorecard/vt/northwestern/ Calculated measures div.table-wrap scrollWidth 567 in clientWidth 341 ('Not calculated: the…' cut, sample2-375-light); /scorecard/ri/kent-hospital/ 'Pages the filer added' div.table-wrap.wide scrollWidth 383 in 341. At 1366 no table scrolls.",
+      "fix": [
+        "scorecard.css: at <=600 px stack the Calculated measures table (MeasuresTable.astro) as label/value lines with the formula beneath, and wrap the 'Not calculated…' text.",
+        "Stack the 'Pages the filer added' table (4 columns) as a list of lines at <=600 px like .table-wrap.stack."
+      ]
+    },
+    "T2": {
+      "result": "FAIL",
+      "note": "Schedule A rows carry the agency's full line titles as row labels and amounts without '$' while the Calculated measures table shows '$' (mixed in one page). At 375 the Calculated measures Formula column is squeezed to one word per line (sample2-375-light). Vendor table at 1366 gives a wide empty Category column for Schedule D rows. Figures are right-aligned in tabular numerals.",
+      "fix": [
+        "MeasuresTable.astro: at small widths put the formula under the measure name instead of in its own column.",
+        "Schedule A table: short labels (e.g. 'Acquisition cost', 'Payments received') with the agency's full line titles in a key beside the table; write amounts with one dollar convention across the page.",
+        "Vendor payments table: drop the Category column for Schedule D rows or merge Schedule/Category into one short column."
+      ]
+    },
+    "D1": {
+      "result": "PASS",
+      "note": "All amounts show cents (Providence Schedule A 8,143,697.89 … ; Kent 44,095,350.32); no long tails (measure.json longTails: []). The 'no cents' hits are '$4.4 million of $13.7 million' (labelled millions) and the VT figure printed by the state as '(397,702)', shown as printed with the page saying so. Schedule A note says the filing and downloads keep each figure as typed."
+    },
+    "D2": {
+      "result": "PASS",
+      "note": "Text length with and without JS equal (11,547/11,547; 4,719/4,719; 7,627/7,628). 'figuresMissingWithoutJs' 26.3 and 9.5 are frames of the count-up animation; the HTML holds the final 32.2 / 11.6 in span.count-live. All tables, findings and source links are in the HTML."
+    },
+    "D3": {
+      "result": "FAIL",
+      "note": "No right-side panel with the way back and siblings (no aside in the HTML of any sample; asideNav in measure.json is the inline On-this-page list). Siblings are reachable only one at a time through the foot pager. From home: 340B menu -> Scorecard -> state map -> filer = 3 clicks.",
+      "fix": [
+        "src/pages/scorecard/[state]/[slug].astro: add the right-side panel used on other section pages: back to the state page, a list of the state's other filers, other years.",
+        "Make filers reachable in two clicks from the home page (e.g. the state's filers listed in the 340B menu's Scorecard page as a map with hover list, or links from the home page's scorecard block)."
+      ]
+    },
+    "D4": {
+      "result": "N/A",
+      "note": "A filer page does not ask the reader to pick a state; the state is fixed by the route."
+    },
+    "Q1": {
+      "result": "FAIL",
+      "note": "Beside /registry/ 1366 shots: the filing page does well on a large display number (bignum 7.5rem) and a meter with a 0–100% scale, and typography matches. Below the reference: the registry's dark hero carries four readout figures and a sticky chapter bar; this page is otherwise stacked bordered tables (Schedule A, measures, vendor list of 47 rows) with no annotation and no visual for the vendor split (bars only per row). VT draft page is two half-empty cards and tables.",
+      "fix": [
+        "Give the vendor payments a visual that carries the point (top payees by normalized name, e.g. CVS/Walgreens/Walmart shares as one bar) with annotation, above the 47-row list.",
+        "Add a readout row (net 340B revenue, payments to pharmacies, number of pharmacies, difference found) in the hero, as /registry/ does."
+      ]
+    },
+    "Q2": {
+      "result": "FAIL",
+      "note": "Radii in use (measure.json): 999px ×62 (pill buttons 'Open the filing (PDF)', nav 340B pill, 'See all 387 drug rows' and 'Drugs across all filers' pills, pager 'All Vermont reports'), 20px ×12 (cards, --r-lg), 14px ×10 (--r-md), 50% (span.dot in the kicker), 6px. 14 and 20 px are outside 4/6/8/10; pills and the filled dot are not allowed.",
+      "fix": [
+        "src/styles/tokens.css: --r-md 14px -> 8px, --r-lg 20px -> 10px, --r-xl 28px -> 10px; --pill buttons -> 6px.",
+        "layout.css .btn, .pager-up, nav pill: border-radius var(--r-sm).",
+        "layout.css span.dot (kicker): square 4 px marker or remove."
+      ]
+    },
+    "Q3": {
+      "result": "PASS",
+      "note": "1366 and 375 dark shots of all three samples: text readable, lowContrast 0 in every view, meter bars and tables keep their colours (sample1-375-dark, sample2-1366-dark); the draft notice panel switches to a dark blue; no light-theme box left."
+    },
+    "Q4": {
+      "result": "FAIL",
+      "note": "Sentences that explain how the page works: lede 'Each figure links to the page of the filing it was read from.'; 'Select a column heading to sort.'; 'Bars are drawn to one scale: the full width is the largest amount among these rows.' The lede's 'as filed, or calculated from what was filed' is repeated in the Schedule A note and the Calculated measures caption.",
+      "fix": [
+        "src/pages/scorecard/[state]/[slug].astro: cut 'Each figure links…', 'Select a column heading to sort' and the bar-scale sentences (the sort arrows and dotted links say it); say 'as filed' once."
+      ]
+    }
+  },
+  "shots": {
+    "1366-light": {
+      "path": "templates/scorecard/[state]/[slug]/09928326dd87/1366-light.jpg",
+      "sha256": "sha256:0122461e525d5ff599721639143e885c4fb07c1de85449824afaf927128e9d03"
+    },
+    "1366-dark": {
+      "path": "templates/scorecard/[state]/[slug]/09928326dd87/1366-dark.jpg",
+      "sha256": "sha256:25a6cc7068876244b29ea51b4a0049c6f08f3243970b61eb989ef80bff9d8185"
+    },
+    "375-light": {
+      "path": "templates/scorecard/[state]/[slug]/09928326dd87/375-light.jpg",
+      "sha256": "sha256:06583132ece35da61560bc70ab67790dfef524c7b58b8bcd9dd7a331e9bc84da"
+    },
+    "375-dark": {
+      "path": "templates/scorecard/[state]/[slug]/09928326dd87/375-dark.jpg",
+      "sha256": "sha256:52fdd197557741feabdf81f26ddea7fea4f15777ce74141e3e2a10539f76c366"
+    }
+  }
+}

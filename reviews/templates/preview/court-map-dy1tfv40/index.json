@@ -1,0 +1,159 @@
+{
+  "template": "preview/court-map-dy1tfv40/index",
+  "hash": "sha256:93a878e4c477229650f2bf8c1f99dabe6a65f5eba268e216ec2d48c488cb279f",
+  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 106a1f7) did not change; the screenshots moved outside the repository unchanged.",
+  "date": "2026-12-01",
+  "verdict": "FAIL",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-sweep-19",
+    "run": "a644ae7c5f7fc9980",
+    "date": "2026-12-01"
+  },
+  "builder": {
+    "agent": "git:34daec3"
+  },
+  "samples": [
+    "/preview/court-map-dy1tfv40/"
+  ],
+  "fixSize": "M",
+  "summary": "A strong data story that still scrolls sideways by 417-500 px (the screen-reader table under the dot field), sends 21 of 24 notes nowhere (no links to the opinions or HRSA data), and leaves a 200 px dead band before the map note.",
+  "rubric": {
+    "U1": {
+      "result": "FAIL",
+      "note": "First screen at 1366 (sample1-1366-light-first-screen): headline, dek ('Twenty-two states have passed laws protecting the 340B discounts... Which federal circuit hears the appeal now decides what those laws mean'), byline and the 9,121,904 dot field. It says why the courts matter but names no reader who would use it (no clinic 340B/pharmacy staff, no state health center association).",
+      "fix": [
+        "src/pages/preview/court-map-dy1tfv40/index.astro, p.cm-dek: add who this is for in plain words, e.g. 'For health center 340B and pharmacy managers and state primary care associations in the 22 law states: ...'"
+      ]
+    },
+    "U2": {
+      "result": "PASS",
+      "note": "Pick: tile map + select + 'All 51 states' list open a state card (Maryland card at 1366-light-13). Compare: four circuit cards side by side and a no-ruling table; the five patient groups are ranked in the rail and dot field. Patient data is one year (UDS 2025), so no time series is owed; court status is told as dated steps (timeline cards for KY/MI/NY, the clock section)."
+    },
+    "U3": {
+      "result": "FAIL",
+      "note": "Footnotes are one click from each figure, but 21 of 24 notes (n1-n11, n15-n24) carry no link to the source document: court opinions (AbbVie v. Murrill, PhRMA v. McCuskey, AbbVie v. Brown...), the AHA rulings list and HRSA UDS are named only; the UDS patient figures link to ClinX's /health-centers/records/, not HRSA's dataset. Only n12-n14 link out (KY, MI, NY bill pages). No download of the page's data (court-map-2026-11.json) is offered.",
+      "fix": [
+        "index.astro notes list (ol.cm-notelist): give every case citation a link to the opinion or docket (CourtListener or the circuit's opinion page), n3 a link to the AHA list, n2 a link to HRSA's UDS 2025 data as well as ClinX records",
+        "Offer the page's figures as a named, dated download (e.g. 'court-map-2026-11-25.csv') near the notes"
+      ]
+    },
+    "U4": {
+      "result": "FAIL",
+      "note": "The page leads with findings: 9,121,904 patients in 22 law states, split 2,278,173 upheld / 962,038 vacated / 393,775 district / 5,487,918 no ruling. Recomputed: 2,278,173+962,038+393,775+5,487,918 = 9,121,904; upheld 807,784 (5th) + 1,470,389 (8th) = 2,278,173; KY+MI+NY 675,713+693,367+2,314,742 = 3,683,822, all match. But these are totals ClinX adds up from per-center UDS reports and none is labelled as calculated by ClinX on the page (note 2 says 'summed by state' without saying by whom).",
+      "fix": [
+        "index.astro: label the hero total and the rail/stall totals 'ClinX sum of HRSA UDS 2025 reports' (in .pf-key / the rail heading 'cm-rail-h' and figcaption.cm-figline under the stalls), and say 'summed by ClinX' in note 2"
+      ]
+    },
+    "U5": {
+      "result": "PASS",
+      "note": "Every section has a heading that says what it shows: 'The court map', 'Why the courts split', 'What states do next', 'Passed the Senate, then stopped in committee', 'Your state', 'Circuit by circuit', 'What could override all of it', 'Notes and sources (24)'. Prose around each makes a point (e.g. 'So a clinic's footing now turns on the courthouse...'), not a restatement of rows."
+    },
+    "S1": {
+      "result": "FAIL",
+      "note": "Measured sibling gaps (1366): headings to prose 24 px throughout; prose to figure 32 px (div.cm-prose to div.cm-story, margin-top var(--s6)) but 56 px (div.cm-prose to figure.cm-duel and to figure.cm-stallfig, var(--s7)); figure to next section 80 px (stallfig to section#look, look to circuits). Same kind of gap (prose to figure) differs by 24 px.",
+      "fix": [
+        "src/pages/preview/court-map-dy1tfv40/_court-map.css: set .cm-story margin-top to var(--s7) to match .cm-duel and .cm-stallfig (or bring all three to one token)"
+      ]
+    },
+    "S2": {
+      "result": "FAIL",
+      "note": "Notes measured from the block above: p.cm-side-note 16 px (x2), figcaption.cm-figline under the stalls 16 px, p.cm-over-note 16 px, cm-notelist 16 px. But the map's note 'Status as of 25 November 2026. Select a state for its card...' (p.cm-figline, index.astro line 453) sits about 200 px below the last map tile in the final state (1366-light-09: FL tile bottom y=285, note y=485), because .cm-story's last step keeps margin-bottom: 25vh. In the DOM it is 16 px from the story box; to the reader it floats far from its map.",
+      "fix": [
+        "_court-map.css: drop the 25vh margin-bottom on .cm-story.rx-story-on .rx-story-step.cm-step:last-child (or move p.cm-figline inside the sticky figure under the map) so the note sits 16 px under the map like the other notes"
+      ]
+    },
+    "S3": {
+      "result": "FAIL",
+      "note": "Page form matches the story pages (kicker 'Writing / Draft' as the way back, title, dek, numbered chapter chips, one reading column, figures full width), like /registry/. No box inside a box. But two dead areas: about 200 px of empty band after the map story (1366-light-09) and at 375 about 150 px of empty space between the rail and the map note (375-light-06), from the 25vh tail of the scroll story.",
+      "fix": [
+        "_court-map.css: remove the 25vh tail after the last .cm-step (see S2) so the map story ends at its note"
+      ]
+    },
+    "T1": {
+      "result": "FAIL",
+      "note": "Real sideways scroll. document.documentElement.scrollWidth = 1,783 at 1366 and 1,664 at 375; window.scrollTo(500,0) moves the page 417 px (1366) and 500 px (375). Cause: the screen-reader table under the dot field (index.astro line 379, <table class=\"visually-hidden\">) — a table ignores width:1px, its nowrap caption and cells lay out ~1,700 px wide, and clip-path hides it without removing the layout box. This is not just a hidden element measured: the reader can pan into blank space. No visible table or block scrolls on its own; the no-ruling table restacks at 375.",
+      "fix": [
+        "index.astro line 379: wrap the table in <div class=\"visually-hidden\"> and drop the class from the table, or add to src/styles/layout.css `table.visually-hidden { display: block; overflow: hidden; }`; recheck scrollWidth is 1366 and 375"
+      ]
+    },
+    "T2": {
+      "result": "FAIL",
+      "note": "One visible table, 'No appeals ruling yet' (.cm-cq, 5 columns: Circuit, States with a law, All 21 words, Share 14-16, Claims-data clause). At 375 it is restructured into a list of lines per circuit (375-light-14), good. At 1366 the value columns are unequal: about 268, 182, 268 and 213 px (1366-light-15). 'Share 14-16' and 'All 21 words' are short headings, but no key beside the table says what they mean (the meaning sits in note 18).",
+      "fix": [
+        "_court-map.css .cm-cq table: give the four value columns one width (table-layout: fixed; col widths equal after the Circuit column)",
+        "index.astro .cm-cq: add a one-line key under the caption: 'All 21 words: the state's law has the full shared phrase. Share 14-16: it has 14 to 16 of them. Claims-data clause: it also bars drug makers from demanding claims data.'"
+      ]
+    },
+    "D1": {
+      "result": "PASS",
+      "note": "No dollar figures on the page (measure.json dollars: 0 with cents, 0 without, 0 long tails); all figures are patient counts shown in full with thousands separators."
+    },
+    "D2": {
+      "result": "PASS",
+      "note": "With JavaScript off the page has more text (22,746 chars vs 17,217 with JS) because every scroll step and both story figures render in their final state; figuresMissingWithoutJs is empty. State cards are :target anchors, so a state's card opens with no script; the notes are in a <details> in the HTML."
+    },
+    "D3": {
+      "result": "FAIL",
+      "note": "The page is an unlisted draft (noindex, not on /writing/, not in the menu), so it is not reachable from the home page at all. The kicker 'Writing / Draft' is the way back. Everything about the court story is on this one page.",
+      "fix": [
+        "When published: move it to /writing/<slug>/, add it as a card on src/pages/writing/index.astro, and keep the kicker way back"
+      ]
+    },
+    "D4": {
+      "result": "FAIL",
+      "note": "'Your state' asks the reader to pick a state. The tile map is there (same grid as the 340B Scorecard tile map, drawn in five tones), but the <select> 'Choose a state' sits above it (1366-light-13), so the list is the first way in, not the second. Also, with no pick the page already shows the Maryland card (is-default) while the select reads 'Choose a state'.",
+      "fix": [
+        "index.astro div.cm-pick: put the tile map first and the select (and the 'All 51 states' list) under it",
+        "Show no state card until one is picked, or set the select to Maryland and say 'Showing Maryland' so the two agree"
+      ]
+    },
+    "Q1": {
+      "result": "PASS",
+      "note": "1366 shots beside /registry/ and /writing/whose-pharmacies/: it does as well on typography (same display face, large headline, dek, byline), hierarchy (numbered chapters, chips), a hero visual that carries the point (912-dot field split by circuit, labelled clusters with figures), a scroll story on the tile map with a readout rail and an annotated big number, readout cards (circuit cards, Senate-vote timelines), and the dark 'clock' band. Nothing on it is plainly below them; its defects are listed under other items."
+    },
+    "Q2": {
+      "result": "FAIL",
+      "note": "Radii in use (measure.json): 6 px tiles and cards, 8 px stall/state cards, 4 px - on scale; off scale: 3 px (span.cm-key, .cm-p-stop markers), 2 px (span.cm-sq, .cm-p-stop::after), 14 px (chapter chips), 20 px (mobile nav), and 999 px pills: the 'Back to top' button and the mobile 'Menu' button (1366-light-11, 375-light-00). The 50% dots are data marks (the field and its key), acceptable.",
+      "fix": [
+        "_court-map.css: .cm-key and .cm-p-stop border-radius 3px -> 4px; .cm-sq and .cm-p-stop::after 2px -> 4px (or 0)",
+        "src/styles/layout.css .to-top and the mobile menu button: border-radius var(--pill) -> 8px; chapter chips 14px -> 8px"
+      ]
+    },
+    "Q3": {
+      "result": "FAIL",
+      "note": "Both themes keep their meaning (dark field, map tiles, circuit cards and timelines checked at 1366-dark-03/06/07). But during the map story the rail rows not in focus are set to opacity 0.38 (_court-map.css ~line 622), which puts their text ('7 states; 5th Circuit (New Orleans)...', the group names and figures) well under 4.5:1 in light (pale grey on #f2f3fb, 1366-light-05/07) and in dark (1366-dark-03). (The 2.7:1 'th' items in measure.json are in the screen-reader table and do not count.)",
+      "fix": [
+        "_court-map.css: dim out-of-focus rail rows by colour, not opacity: keep labels at var(--muted) (>=4.5:1) and fade only the key square and the figure's colour, or use opacity >= 0.7 and recheck contrast in both themes"
+      ]
+    },
+    "Q4": {
+      "result": "FAIL",
+      "note": "Prose is plain and sourced. Problems: 'Our page shows every state: whether it has a law yet, which circuit that state sits in, how many bills were tried and where each one fizzled out.' (ending) only describes the page; 'Pick a state on the map or from the list. Its card shows...' and 'Status as of... Select a state for its card. How the map counts: note 3.' explain how the page works; the 21-word quote is given three times in the first two screens (hero, lede, 'The court map' opening). 'Your state's circuit' marks the 4th Circuit before the reader has picked any state.",
+      "fix": [
+        "index.astro ending: cut 'Our page shows every state...'",
+        "Cut 'Select a state for its card' from the map note and shorten the 'Your state' intro to what the card holds",
+        "Quote the 21 words once in full (the hero) and refer to them after that",
+        "court-map.ts: show the 'Your state's circuit' mark only after a pick"
+      ]
+    }
+  },
+  "shots": {
+    "1366-light": {
+      "path": "templates/preview/court-map-dy1tfv40/index/93a878e4c477/1366-light.jpg",
+      "sha256": "sha256:82291537c4f5126ecc389072a39b780aa04b9f529225f43df2f9131e1bba6ac2"
+    },
+    "1366-dark": {
+      "path": "templates/preview/court-map-dy1tfv40/index/93a878e4c477/1366-dark.jpg",
+      "sha256": "sha256:d247665a441e09e7a306969056e8e48c7debb0fe5660bef86f347ff265ff3ac9"
+    },
+    "375-light": {
+      "path": "templates/preview/court-map-dy1tfv40/index/93a878e4c477/375-light.jpg",
+      "sha256": "sha256:47879856b9e3230c99cc1ecf15c5a12cafc91b556a6f501030225cb086532340"
+    },
+    "375-dark": {
+      "path": "templates/preview/court-map-dy1tfv40/index/93a878e4c477/375-dark.jpg",
+      "sha256": "sha256:7d691ee93ac071b47cb17159db5f8bd4fd592d7f81ca09701908cb6cb0f5ca0c"
+    }
+  }
+}

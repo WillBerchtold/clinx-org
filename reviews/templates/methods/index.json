@@ -1,0 +1,155 @@
+{
+  "template": "methods/index",
+  "hash": "sha256:6b090478f27773ac79beab86fc19f92c3910a7a5c9183a13255128b090c98e94",
+  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 106a1f7) did not change; the screenshots moved outside the repository unchanged.",
+  "date": "2026-12-01",
+  "verdict": "FAIL",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-sweep-17",
+    "run": "aa47f63c0bd35819d",
+    "date": "2026-12-01"
+  },
+  "builder": {
+    "agent": "git:106a1f7"
+  },
+  "samples": [
+    "/methods/"
+  ],
+  "fixSize": "L",
+  "summary": "The 258-row 'All differences' table scrolls sideways at 1366 and 375 with dollar amounts shown without $ or cents, and the 62,000 px page links none of its agency sources.",
+  "rubric": {
+    "U1": {
+      "result": "FAIL",
+      "note": "First screen at 1366 (sample1-1366-light-first-screen) gives the title, a lede ('Where the figures come from, how they were checked, and how each measure is calculated'), two pill buttons and the On this page list. It never says why the methods matter or who reads them (no named reader such as clinic finance staff, journalists or a state association checking a figure).",
+      "fix": [
+        "src/pages/methods/index.astro, PageHead lede: add one sentence naming the readers and the reason, e.g. that clinic finance staff, state associations and reporters use this page to check any ClinX figure back to the agency file and to see what was not changed."
+      ]
+    },
+    "U2": {
+      "result": "N/A",
+      "note": "Methods is a documentation page, not a data page: it explains sources and rules. The one data table (all differences, 258 rows) belongs to the filing pages, which each link back here; the table's usability is scored under T1/T2/U5."
+    },
+    "U3": {
+      "result": "FAIL",
+      "note": "The page names its sources but does not link them: 0 external links in .doc-page (measured, 278 links all internal). Five agency addresses are printed as plain text in angle brackets, e.g. '<https://gmcboard.vermont.gov/node/24841>', '<https://www.health.mn.gov/data/340b/docs/2025report.pdf>', '<https://mhdo.maine.gov/_pdf/340B_Annual_Report_260402.pdf>' (section 1. Sources). The source is not one click away.",
+      "fix": [
+        "src/lib/markdown.ts (renderSections/renderInline): turn CommonMark autolinks '<https://…>' in methodsMarkdown into <a href> links, or write them as [title](url) in the methods markdown, so each of the five agency documents in 1. Sources is one click from its mention.",
+        "In 'All differences, by filing', give each row a link to the agency document of that filing (the PDF or workbook) next to the ClinX page link."
+      ]
+    },
+    "U4": {
+      "result": "N/A",
+      "note": "Not a data page (methods documentation); no headline findings are expected. Recomputation not applicable."
+    },
+    "U5": {
+      "result": "FAIL",
+      "note": "The page is 62,374 px tall at 1366 and 97,594 px at 375: the whole methods markdown rendered as one column of long paragraphs (sample1-1366-light). Section 4 holds two tables with the same caption '4. Sums and comparisons' that says nothing about what each shows, and 'All differences, by filing' is a 258-row, 7-column table with only a count sentence above it: no point is drawn from it (which rules break most, which states). Reads as a dump.",
+      "fix": [
+        "src/pages/methods/index.astro and the methods markdown: give each table a caption saying what it shows (the two captioned only '4. Sums and comparisons' especially).",
+        "'All differences, by filing': lead with two or three sentences of what the differences show (count by state and by rule, the largest), then put the 258 rows in closed <details> groups by state or by rule so the page is not a wall.",
+        "Close the long state-by-state source paragraphs of 1. Sources into one short paragraph per state with the details in a <details> block, or a per-state source table (state, document, date retrieved, link)."
+      ]
+    },
+    "S1": {
+      "result": "PASS",
+      "note": "Measured in the browser at 1366 and 375 (children of .doc-page): table-wrap to next paragraph 16 px x13; paragraph to h2 56 px x8; table-wrap to h2 56 px x1; part label (p.doc-part) to h2 8 px x3. Each kind is equal; 16 and 56 are --s4 and --s7."
+    },
+    "S2": {
+      "result": "PASS",
+      "note": "Notes under tables: every table-wrap is followed by its paragraph at 16 px (13 of 13, both widths); shoot.mjs noteGaps empty; no note closer than another."
+    },
+    "S3": {
+      "result": "FAIL",
+      "note": "Part breaks draw two rules of different lengths stacked: a short rule (about 585 px, ending at x=708) above the part label '340B SCORECARD' / 'HEALTH CENTERS' and a full-width 1120 px rule right under it (sample1-1366-light at y~880-900; hc section shot). In 'All differences' rows are 120-170 px tall holding one line in most cells because the off-screen Note column wraps, leaving large empty cell areas (diff-1366). The prose column is 860 px with the right 380 px empty for the whole 62,000 px page while tables jump to 1118 px.",
+      "fix": [
+        "src/styles (the .doc-part and h2 border rules used by .doc-page): keep one rule per part break, one length (the content width), with the label under it.",
+        "Fix the differences table layout (see T2) so rows are one or two lines tall."
+      ]
+    },
+    "T1": {
+      "result": "FAIL",
+      "note": "At 1366 the 'All differences' table (div.table-wrap.wide.all-differences) scrolls sideways: scrollWidth 1857 vs clientWidth 1118; the Difference and Note columns sit off screen (diff-1366). At 375 the same table is 1642 wide in 341, and the tables '2. What is transcribed: Rules for amounts' and '…Further rules for Vermont's amounts' are 401 wide in 341 (both scroll). Page scrollWidth itself is 375 (OK) but three tables scroll on their own.",
+      "fix": [
+        "src/pages/methods/index.astro, all-differences table: drop the wrapper's sideways scroll (class 'wide', aria-label 'a table that scrolls sideways'); move the Note out of a column into a line under each row (a second <tr> with colspan or a <p> in the row header cell) and show the Rule as a short label with the full formula in a key, so it fits 1118 px.",
+        "At max-width 600px render each difference as a list of lines (name, rule, expected / filed / difference stacked) instead of a table.",
+        "The two section-2 amount tables: let the code cells wrap (overflow-wrap:anywhere on code in .table-wrap) or stack the three columns at 375 so they fit 341 px."
+      ]
+    },
+    "T2": {
+      "result": "FAIL",
+      "note": "All differences: 7 columns, value columns Expected 240 px, Filed 215 px, Difference 240 px (unequal, measured th widths 240/215/240); the Rule column shows raw formula strings like 'administered_payments_total.other_third_party=actual+estimated' as code (435 px) with no key; Basis shows code words 'form'/'comparison'. Figures are right-aligned with tabular-nums (checked). At 375 this 6-value-column table is squeezed into a scroller, not restructured.",
+      "fix": [
+        "Give Expected, Filed and Difference one width (e.g. table-layout:fixed with a shared col width).",
+        "Replace the Rule formula with a short plain heading-style label (e.g. 'Administered total, other payers') and put the formulas in a key beside the table; show Basis as words, not code.",
+        "At 375 restructure as a list of lines (see T1)."
+      ]
+    },
+    "D1": {
+      "result": "FAIL",
+      "note": "In the differences table, dollar amounts print without a $ sign and with cents only sometimes: '310', '2,715,063', '3,955,586', '477,702' beside '1,746.34' (diff-1366, first rows). A reader cannot tell dollars from counts ('4,406' rows) in the same column. The '$764,691' and '($397,702)' items (no cents) are examples of printed text in the Vermont rules table and are fine as illustrations.",
+      "fix": [
+        "src/lib/data.ts formatFigure (as called in methods/index.astro for d.expected/d.filed/d.difference): when unit is usd, print $ and two decimals ($2,715,063.00, $1,746.34), and print the unit word for counts; add one line above the table that downloads keep figures as filed."
+      ]
+    },
+    "D2": {
+      "result": "PASS",
+      "note": "jsOff: text length 139,691 with JS and 139,691 without; figuresMissingWithoutJs empty. Every table, figure and link is in the HTML."
+    },
+    "D3": {
+      "result": "PASS",
+      "note": "Methods is in the main nav (top bar 'Methods', shown active) and the footer 'Data and tools' list; one click from the home page (home links /methods/). Top-level page, so no section side panel is expected; it has the sticky On this page bar ('10 of 12 State laws')."
+    },
+    "D4": {
+      "result": "N/A",
+      "note": "The page does not ask the reader to pick a state."
+    },
+    "Q1": {
+      "result": "FAIL",
+      "note": "Beside /registry/ and /writing/whose-pharmacies/ at 1366: the typography (Bricolage headings, numbered On this page grid) matches the site, but the page has no visual, no readout cards, no annotation and no hierarchy beyond h2/h3 over 62,000 px of text and code chips; the 258-row differences table scrolls sideways. It is plainly below both references.",
+      "fix": [
+        "Open the page with a short readout (sources counted by state, reports retrieved, differences found, the date checked) in the site's readout-card style.",
+        "Apply the U5, T1 and T2 fixes so the long sections and the differences table read as designed parts, not a document dump."
+      ]
+    },
+    "Q2": {
+      "result": "FAIL",
+      "note": "Radii in use at 1366: 6px (code, 945), 999px (11: the '340B methods' / 'Health centers methods' btn.ghost pills, active nav 'Methods' pill, skip link), 20px (16: nav panel, sticky page-nav pill, table cards), 14px (10), 50% (span.dot). 999px, 20px, 14px and the filled circle are outside 4/6/8/10.",
+      "fix": [
+        "src/styles/tokens.css: set --r-md 8px, --r-lg 10px, --r-xl 10px and replace --pill on buttons and nav with --r-sm (6px) (site-wide; affects every template).",
+        "src/styles/layout.css: the .btn.ghost and active .site-nav a pills and the sticky page-nav to 6px; replace the filled span.dot in the PageHead trail with a square 4px mark or none."
+      ]
+    },
+    "Q3": {
+      "result": "PASS",
+      "note": "Light and dark both checked (1366-dark full, 375-dark first screen): lowContrast 0 in all four views; code chips, table borders and the OnPage list take dark colours; no light box left in dark."
+    },
+    "Q4": {
+      "result": "FAIL",
+      "note": "The intro paragraph 'This document says where every figure in the dataset comes from, how it was checked, and how each measure is calculated' repeats the lede word for word in substance. The lede says 'The first part covers the 340B Scorecard, and the second covers the health centers pages', but there is a third part ('All ClinX data', How ClinX fetches public files). The pill buttons '340B methods' / 'Health centers methods' repeat the On this page list right under them.",
+      "fix": [
+        "methods markdown intro: drop the sentence that restates the lede; keep only 'It makes no statement about why a filer's figures are what they are.'",
+        "src/pages/methods/index.astro lede: name all three parts or drop the part count.",
+        "Remove the .btn-row with the two jump buttons; the On this page list already has both."
+      ]
+    }
+  },
+  "shots": {
+    "1366-light": {
+      "path": "templates/methods/index/6b090478f277/1366-light.jpg",
+      "sha256": "sha256:4e67ffd901094ef2d9c2b9dd30aaeb3c5ebbc4e0162fa79687875c08fcac09f7"
+    },
+    "1366-dark": {
+      "path": "templates/methods/index/6b090478f277/1366-dark.jpg",
+      "sha256": "sha256:902090bb842ddbefd42f1e59eeabe6f3db596ab520b269c5e362cdd3e7680783"
+    },
+    "375-light": {
+      "path": "templates/methods/index/6b090478f277/375-light.jpg",
+      "sha256": "sha256:cd0d3548f45eb677db0425d806a1d97e683e77ab74a6db4d408bb18e03eba0dd"
+    },
+    "375-dark": {
+      "path": "templates/methods/index/6b090478f277/375-dark.jpg",
+      "sha256": "sha256:371f53d750aac87903fd5324e697c0d381d146e3eb62301c53f25a9f85cb6172"
+    }
+  }
+}

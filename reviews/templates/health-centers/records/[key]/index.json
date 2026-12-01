@@ -1,0 +1,170 @@
+{
+  "template": "health-centers/records/[key]/index",
+  "hash": "sha256:2e609bb7ccf2b910efbbdcfd00897a95a4ae4207a397b5a860c786c8e3d595ce",
+  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 106a1f7) did not change; the screenshots moved outside the repository unchanged.",
+  "date": "2026-12-01",
+  "verdict": "FAIL",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-sweep-03",
+    "run": "ae4d1f5476b91e805",
+    "date": "2026-12-01"
+  },
+  "builder": {
+    "agent": "git:2ce198e"
+  },
+  "samples": [
+    "/health-centers/records/060940/",
+    "/health-centers/records/gu/",
+    "/health-centers/records/09e00003/"
+  ],
+  "fixSize": "L",
+  "summary": "The center pages are a faithful dump of 13 HRSA tables with no stated purpose, no findings, no year-to-year comparison and no side panel; dollars show no cents and table 8A carries three-line agency headings with no key.",
+  "rubric": {
+    "U1": {
+      "result": "FAIL",
+      "note": "First screen of /060940/ at 1366: title ARCARE, then 'The Uniform Data System report that this health center filed with HRSA for 2025, as HRSA published it. Each value is in HRSA's words...'. It says what the data is, never why it matters or who uses it (no named reader such as clinic finance staff, a PCA, a funder). /gu/ lede: 'HRSA's Uniform Data System files for 2021 to 2025 list 1 health center for Guam. Its reports are here' - same gap.",
+      "fix": [
+        "src/components/hc/RecordsCenterPage.astro, p.lede: add one plain sentence naming the readers and the use, e.g. who reads a UDS report (health center finance and quality staff, state primary care associations, funders) and what it lets them see (patients served, payer mix, costs).",
+        "src/components/hc/RecordsStatePage.astro, p.lede: same, for the state view (e.g. a PCA comparing its members)."
+      ]
+    },
+    "U2": {
+      "result": "FAIL",
+      "note": "Pick: a year switch (2025-2021) and, on state pages, the tile map for other states - present. Compare: nothing; a center is never set beside another or ranked, and the 'Read with care' list says 'No health center is ranked or compared with another here'. Change over time: the data has five years, but the year-switch note says 'ClinX shows no change from one year to the next' and each year is a separate page. State page /gu/ shows a bare list of names with year links.",
+      "fix": [
+        "RecordsCenterPage.astro 'At a glance' section: add a five-year view of the headline lines (total patients, visits, payer mix shares, total cost) from the years already built, with the caveat that line wording can change.",
+        "RecordsStatePage.astro: give the state list sortable columns of the headline figures (patients, visits, uninsured share) for the latest year so centers can be compared and ranked, with a state total labelled 'calculated by ClinX'."
+      ]
+    },
+    "U3": {
+      "result": "FAIL",
+      "note": "Good: every figure carries its cell address, and the Source section links the agency workbook (H80-2025.xlsx on data.hrsa.gov, retrieved 16 November 2026, 27.7 MB, SHA-256). But the download buttons 'This health center, all years (JSON)', 'All health centers listed (CSV)', 'Lines and columns of the report (CSV)' (center page) and 'All health centers listed (CSV)', 'Health centers by state and year (CSV)' (/gu/) carry no date, and the workbook link is at the foot of a 14,560-21,159 px page, not one click from a table: each table names 'sheet Table8A, row 1175' but does not link the file.",
+      "fix": [
+        "RecordsCenterPage.astro, ul.hcr-links and RecordsStatePage.astro download buttons: add the data date to each label, e.g. 'All health centers listed (CSV, HRSA file retrieved 16 Nov 2026)'.",
+        "RecordsCenterPage.astro, p.hcr-where inside each details.hcr-table: link 'HRSA's workbook' to the data.hrsa.gov file so the source is one click from every table."
+      ]
+    },
+    "U4": {
+      "result": "FAIL",
+      "note": "No headline findings. 'At a glance' shows four tiles (Total patients 125,836; Clinic visits 441,319; Virtual visits 22,059; Sites 116 on /060940/) and two bar tables: figures, not findings with a point. Recomputed: income lines 1-5 = 18,827+2,147+1,022+927+102,913 = 125,836, which matches the Total patients tile and line 6; and 102,913/125,836 = 82% of ARCARE's patients have unknown income - exactly the kind of finding the page could lead with and does not. /gu/ has no findings at all (five tiles each reading '1').",
+      "fix": [
+        "RecordsCenterPage.astro: above the tiles, add 2-5 generated findings from the shown figures (e.g. uninsured share of patients, Medicaid share, change in patients since 2021, cost per patient from 8A), each labelled 'calculated by ClinX' where ClinX divides or adds.",
+        "RecordsStatePage.astro: lead with 2-3 state findings (centers, total patients 'calculated by ClinX', largest center) instead of the five '20xx FILE 1' tiles."
+      ]
+    },
+    "U5": {
+      "result": "FAIL",
+      "note": "Every section and table has a heading (Table 3A ... Table HIT, Sites, Patients by ZIP code). But the words around them restate structure, never the point: 'The 13 tables of the 2025 report, in HRSA's order, with HRSA's table codes, line titles and column titles', 'Cells are in HRSA's workbook, sheet Table3A, row 780. The small code with each figure is its address there.' repeated in each of 13 tables. The 'report, table by table' section is the HRSA workbook transcribed (Table 7 alone 520 rows on /060940/).",
+      "fix": [
+        "RecordsCenterPage.astro, each details.hcr-table: replace the repeated 'Cells are in HRSA's workbook...' line with one sentence stating what the table shows for this center (e.g. 'Most patients are adults 25-64'), and state the cell-address convention once in the legend.",
+        "Move the full table-by-table transcription below the findings and comparison views, under a heading that says it is the full filed report."
+      ]
+    },
+    "S1": {
+      "result": "FAIL",
+      "note": "Measured in the browser on /09e00003/ at 1366 (computed top-bottom of siblings): details.hcr-table -> details.hcr-table 32 px (x12), div.hcr-legend -> details 32 px, but ul.hcr-tiles -> div.hcr-glance (the two bar cards) 16 px, p -> div.table-wrap (Sites) 16 px, p -> details (ZIP table) 16 px, dl.facts.panel -> ul.hcr-links 12 px, header.page-head -> nav.onpage 8 px. Card-to-card gaps are 32 in the report section and 16 in At a glance: two values for the same kind of gap.",
+      "fix": [
+        "src/styles/hc-records.css: .hcr-table margin-top 2rem -> var(--s4) (or set every card stack to var(--s6)); give .hcr-glance, .hcr-legend and the Sites .table-wrap the same token so every card-to-card gap on the page is one step.",
+        "Set dl.facts.panel -> .hcr-links and header -> nav.onpage gaps from the same scale step used between other blocks."
+      ]
+    },
+    "S2": {
+      "result": "FAIL",
+      "note": "Two notes under blocks on /09e00003/: 'In each table the bars share one scale...' sits 12 px under div.hcr-glance; 'The report covers 2021, 2022, 2023, 2024 and 2025. This page shows 2025.' sits 0 px under the download buttons ul.hcr-links (ul margin-bottom 0, p margin-top 0) - touching, the 1 Dec defect. Seen in the browser at the Source section.",
+      "fix": [
+        "src/styles/hc-records.css: add `.hcr-source .hcr-links + p { margin-top: var(--s3); }` (12 px, matching the glance note), or drop the sentence, which repeats the year switch."
+      ]
+    },
+    "S3": {
+      "result": "FAIL",
+      "note": "Center pages (/060940/, /09e00003/) have no side panel (asideNav false): content is held to ~790 px with the right ~450 px of the 1366 first screen empty, while the state page /gu/ in the same template has the law-aside panel with the tile map. The two page kinds of one section differ in form. /gu/ at 1366 leaves ~580 px of empty left column under the one-row table while the side panel runs on. Boxes inside boxes: the bar tables sit in .hcr-card inside a bordered .hcr-glance region, and each details.hcr-table holds a bordered .hcr-key / .hcr-pieces block.",
+      "fix": [
+        "RecordsCenterPage.astro: use the same two-column layout as RecordsStatePage.astro with an aside (way back to the state list, other years, other centers in the state, the tile map) so center and state pages share one form.",
+        "hc-records.css: remove the inner border/background of .hcr-key and .hcr-pieces blocks inside .hcr-table so there is one card surface.",
+        "RecordsStatePage.astro: for small states, fill the left column with the state findings/comparison table (see U2/U4) instead of leaving it empty."
+      ]
+    },
+    "T1": {
+      "result": "PASS",
+      "note": "375 px: pageScrollWidth 375 on all three samples, no table scroller (measure scrollers []). Tables restack as line lists (sample3-375-light). The 'tooWide' spans flagged by the measure are inside visually-hidden captions (checked in the browser: CAPTION.visually-hidden 'Table 3A ... continued', right 1440 at 1366) and the .cited code spans clipped inside them; nothing visible overflows. 1366: scrollWidth 1366, no table scrolls, all tables <= 1118 px."
+    },
+    "T2": {
+      "result": "FAIL",
+      "note": "Good: figures right-aligned in tabular-nums (computed on td), Table 3B shortens its 10 column headings with a key of HRSA's full titles, value columns share one width (8A: 168 px each). Failing: Table 8A (financial costs) prints HRSA's full headings in the header row - 'Allocation of Facility and Non-Clinical Support Services (b)', 'Total Cost After Allocation of Facility and Non-Clinical Support Services (c)' - wrapping to 3-4 lines, with no key (no .hcr-key in that table), and an empty 'Others' column on every line; Line column 446 px against 168 px value columns. Table 7 on /060940/ is one 520-row table.",
+      "fix": [
+        "src/lib/hc-records.ts (heading shortening) / RecordsTable.astro: give Table 8A short headings (Accrued, Allocated, Total) with HRSA's full titles in an .hcr-key, as Table 3B does.",
+        "RecordsTable.astro: drop columns that are empty on every line (8A 'Others') or move them to a note.",
+        "Split Table 7 by HRSA's own sections (hypertension, diabetes, birth outcomes) as separate pieces."
+      ]
+    },
+    "D1": {
+      "result": "FAIL",
+      "note": "Table 8A on /09e00003/ (opened in the browser): '$35,308,700', '$8,488,883', '$43,797,583', '$115,996' - dollar figures shown without cents, and the page does not say HRSA files whole dollars. (The measure reported 0 dollar figures because 8A is a closed details on load.) No long decimal tails.",
+      "fix": [
+        "src/lib/money.ts formatter used by RecordsTable.astro: show dollar cells to the cent ($35,308,700.00), or keep whole dollars and add one line in the 8A/9D/9E table notes: 'HRSA's file reports whole dollars; figures are as filed.'"
+      ]
+    },
+    "D2": {
+      "result": "PASS",
+      "note": "measure jsOff: text length with JS = without JS on all three samples (34,505 / 1,223 / 22,173 chars), figuresMissingWithoutJs []. Tables are in closed <details> in the HTML, readable with no script; source links are plain anchors."
+    },
+    "D3": {
+      "result": "FAIL",
+      "note": "Reachable: menu Health centers > Records > state tile > center (home -> Records in the menu, map, center: 3 clicks for a center page, 2 for a state page). State page /gu/ has the right side panel with the way back and the tile map of other states. Center pages have no right-side panel (asideNav false on /060940/ and /09e00003/): the way back is only the breadcrumb and a pager at the foot, and sibling centers in the state are reached only by the prev/next pager at the bottom of a 14,560-21,159 px page.",
+      "fix": [
+        "RecordsCenterPage.astro: add the section's right-side aside (as in RecordsStatePage.astro, aside.law-aside) with the way back to the state list, the year choices, and the list of other centers in the state."
+      ]
+    },
+    "D4": {
+      "result": "PASS",
+      "note": "The template does not ask the reader to pick a state on center pages; on state pages (/gu/) the choice of another state is the site's tile map (StateMap strip, the 340B tile design, GU highlighted) with 'All states and territories' as the list way in. Checked in sample2-1366-light and sample2-375-dark."
+    },
+    "Q1": {
+      "result": "FAIL",
+      "note": "Beside /registry/ and /writing/whose-pharmacies/ at 1366: the page matches them in typography (same display face for H1 and tiles) and the At a glance readout tiles and bar tables are competent. It is plainly below them in hierarchy and point: no lead finding, no annotation, no visual that carries a point (the bars only restate rows), then 13 transcribed tables; /gu/ is five tiles reading '1', a one-row table and an empty column. The references lead with a sourced conclusion; this page leads with a description of a workbook.",
+      "fix": [
+        "After the U1/U2/U4 fixes, add one annotated hero visual on the center page (e.g. five-year patients and payer mix with labelled change) and compare the 1366 shots side by side with /registry/ before resubmitting."
+      ]
+    },
+    "Q2": {
+      "result": "FAIL",
+      "note": "Computed radii on /060940/ at 1366: 999px x37 (year switch pill and its buttons, CSV/JSON download buttons, pager), 20px x21 (.hcr-table and .hcr-card via --r-lg), 14px x11 (--r-md: legend, OnPage, aside cards), 50% x1 (span.dot in the kicker, a filled circle), 6px x1,876. Allowed set is 4/6/8/10. The year switch and download buttons are pills and differ in height from the OnPage rows.",
+      "fix": [
+        "src/styles/tokens.css: --r-md 14px -> 8px, --r-lg 20px -> 10px (affects every template; coordinate) or override in hc-records.css for .hcr-table, .hcr-card, .hcr-legend.",
+        "RecordsYearSwitch.astro / hc-records.css .year-switch and its links: radius 6px, not a pill; make the download links in .hcr-links and the state-page CSV buttons 6px-radius buttons of one control height.",
+        "layout.css .kicker .dot: square 4px-radius marker or remove."
+      ]
+    },
+    "Q3": {
+      "result": "PASS",
+      "note": "Looked at sample1/2/3 1366-dark and 375-dark: text readable, lowContrast count 0 in both themes on all samples; bars, tiles, tile map (GU outlined) and cell codes recolour to the dark palette; no light box left in dark (sample1-1366-dark full page, sample2-375-dark)."
+    },
+    "Q4": {
+      "result": "FAIL",
+      "note": "Sentences that only explain how the page works: 'A table that opens shows its lines; the others open when selected.' (report intro), 'Select a name to open the latest report, or a year to open that year's.' (/gu/), 'Point at a tile to see how many health centers it has.' (/gu/ aside), 'The small code with each figure is its address there.' repeated in all 13 tables. Said twice: the source note 'This page shows 2025' repeats the year switch; 'Each value is in HRSA's words and has the address of its cell' (lede) repeats the per-table line.",
+      "fix": [
+        "RecordsCenterPage.astro: delete the 'A table that opens...' sentence and the 'This page shows {year}' note; state the cell-address convention once in the legend and remove it from each table's p.hcr-where.",
+        "RecordsStatePage.astro: delete 'Select a name to open...' and the 'Point at a tile...' rest note."
+      ]
+    }
+  },
+  "shots": {
+    "1366-light": {
+      "path": "templates/health-centers/records/[key]/index/2e609bb7ccf2/1366-light.jpg",
+      "sha256": "sha256:3f4626f23b999fdbd974a1297d5f50b63d4ccd83c639302f2c3aa906e031f007"
+    },
+    "1366-dark": {
+      "path": "templates/health-centers/records/[key]/index/2e609bb7ccf2/1366-dark.jpg",
+      "sha256": "sha256:bd7dd475e497475b401e3866838effbe61f479763e1190aac3e544f76e52a9cc"
+    },
+    "375-light": {
+      "path": "templates/health-centers/records/[key]/index/2e609bb7ccf2/375-light.jpg",
+      "sha256": "sha256:58c86bf756ba21711486aeab2a38986262ba382860d7b9bd67f36a72f12f3930"
+    },
+    "375-dark": {
+      "path": "templates/health-centers/records/[key]/index/2e609bb7ccf2/375-dark.jpg",
+      "sha256": "sha256:58599d03a1f7d33742a78eaa85efecba17ea7edeff8689aeeeceb63cd493ac92"
+    }
+  }
+}

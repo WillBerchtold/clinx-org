@@ -1,0 +1,156 @@
+{
+  "template": "scorecard/[state]/[slug]/drugs",
+  "hash": "sha256:651a710aeefdd823832b16eb005eec6ea61f425483c575c9e5ad4feb0a9b36a2",
+  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 106a1f7) did not change; the screenshots moved outside the repository unchanged.",
+  "date": "2026-12-01",
+  "verdict": "FAIL",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-sweep-10",
+    "run": "a74b1260f4424575e",
+    "date": "2026-12-01"
+  },
+  "builder": {
+    "agent": "git:91dfcac"
+  },
+  "samples": [
+    "/scorecard/ri/rhode-island-hospital/drugs/",
+    "/scorecard/ri/wellone/drugs/",
+    "/scorecard/ri/wood-river/drugs/"
+  ],
+  "fixSize": "L",
+  "summary": "A 973-row list under count tiles: no reader, no findings, no lead visual, no side panel, pill controls, and whole-dollar amounts without cents.",
+  "rubric": {
+    "U1": {
+      "result": "FAIL",
+      "note": "First screen at 1366 (sample1-1366-light-first-screen, /scorecard/ri/rhode-island-hospital/drugs/): title, two ledes that describe Schedule G and how amounts were filed ('Every amount links to its page of the filing'), then four count tiles. Nothing says why a filer's drug list matters or who reads it (no named reader such as 340B program staff, state legislators, or health center finance staff).",
+      "fix": [
+        "src/pages/scorecard/[state]/[slug]/drugs.astro header lede: replace the first p.lede with one sentence naming the reader and the use, e.g. which drugs carry a filer's 340B claims, for state legislators and clinic 340B staff checking where the program's dollars go; move the 'how amounts were filed' sentence to the methods note."
+      ]
+    },
+    "U2": {
+      "result": "PASS",
+      "note": "Pick: search box (name, ingredient, labeler) and filter chips All rows / Counts shown / Fewer than 6; compare by rank: Order select offers Amount largest/smallest first, Claims largest first, Name A to Z (lines 115-121); previous/next filer pager and a link to the across-filers page. Data is one year (2025 Schedule G), so no change over time is owed."
+    },
+    "U3": {
+      "result": "FAIL",
+      "note": "Every amount carries a dotted link to its page of the filing PDF, and the Source card gives the filing PDF link, SHA-256, retrieved 11 November 2026 and pages used (sample2). But the page offers no download for this filer's rows while its own note says 'the filing and the download keep each figure as typed' (line 230); the only CSV is on /scorecard/ri/drugs/.",
+      "fix": [
+        "src/pages/scorecard/[state]/[slug]/drugs.astro Source section (dl.facts.panel after h2#source): add a named, dated download link for this filer's Schedule G rows (e.g. ri-wellone-schedule-g-2025.csv, retrieved date beside it), or link the state CSV filtered by filer and say so."
+      ]
+    },
+    "U4": {
+      "result": "FAIL",
+      "note": "The four tiles are counts (973 drugs listed, $357,096,076.09 total as filed, 982,072 claims, 109 'fewer than 6'), not findings. Recomputed WellOne: rows 273,031 + 3,379,842 = 3,652,873, matching the printed total; that a single line (Wellpartner) is 92.5% of the total is the kind of finding the page never states. No headline finding anywhere (e.g. Rhode Island Hospital's top drug Keytruda, 32,042,093.78, is 9.0% of 357,096,076.09).",
+      "fix": [
+        "src/pages/scorecard/[state]/[slug]/drugs.astro between header.page-head and ul.stats: add 2-5 computed findings (top drug and its share of the total, top 10 drugs' share, the largest drug class), each labelled 'calculated by ClinX from the rows below'.",
+        "src/pages/scorecard/[state]/[slug]/drugs.astro ul.stats.drug-stats: keep at most the total and claims as readouts; move '109 rows show fewer than 6' into the table note."
+      ]
+    },
+    "U5": {
+      "result": "FAIL",
+      "note": "Section heading 'All 973 drug rows' (h2#drug-rows-title) and caption 'Schedule G as filed, for Rhode Island Hospital: 973 drugs, in the order filed' restate the row count; the words around the table explain method (foot rows, comma formatting) rather than giving a point. The 973-row table runs about 100,000 px at 1366 with no grouping, which reads as a dump.",
+      "fix": [
+        "src/pages/scorecard/[state]/[slug]/drugs.astro h2#drug-rows-title: name what the table shows ('Drugs by amount claimed, Rhode Island Hospital 2025') and add one sentence of point under it from the findings.",
+        "src/pages/scorecard/[state]/[slug]/drugs.astro drug table: default the order to amount-desc and show the top 25 with the rest in a closed <details> (still in the HTML), so the page does not open as a 973-row list."
+      ]
+    },
+    "S1": {
+      "result": "PASS",
+      "note": "Measured in the browser at 1024/1366 on /scorecard/ri/wellone/drugs/: section to section 56 px (stats -> prose, note -> Source h2, prose -> pager); h2 -> next block 12 px; toolbar (div.drug-sticky) -> table 12 px; table -> note 12 px; header children 16 px. Each kind is equal; gap histogram on rhode-island-hospital shows only 3/5 px inline span gaps inside drug cells besides these."
+    },
+    "S2": {
+      "result": "PASS",
+      "note": "One note under a table per page: p.small.muted sits 12 px below div.table-wrap.drug-wrap on all three samples at 1366 and 375 (measure.json noteGaps: 12, 12, 12). The info callout (div.note) sits 24 px below that note, a different kind of block. No note touches its card."
+    },
+    "S3": {
+      "result": "FAIL",
+      "note": "measure.json asideNav=false on all samples: there is no right-side panel, while the sibling filing page /scorecard/ri/wellone/ carries an 'On this page' side nav (nav.onpage.filing-nav). The way back is two pill buttons under the lede instead of the panel. Toolbar card and table card are two stacked bordered boxes for one table; on the 2-row WellOne page (sample2) the table card is followed by a note, a large callout box and a Source box, so boxes outnumber data.",
+      "fix": [
+        "src/pages/scorecard/[state]/[slug]/drugs.astro: use the filing page's layout with the right-side panel (back to the filing, the across-filers page, the list of other Rhode Island filers' drug pages) and drop the 'Back to the filing' / 'Drugs across all filers' buttons from div.btn-row.",
+        "src/styles/drugs.css .drug-bar / .drug-sticky: merge the toolbar into the table card's top edge so one table is one box."
+      ]
+    },
+    "T1": {
+      "result": "PASS",
+      "note": "375 px: document scrollWidth 375 on all three samples, measure scrollers []. tooWide lists th.num.c-claims right 416, but that th sits inside the visually hidden thead (drugs.css line 527, clip-path inset(50%)), so nothing shows or scrolls. At 1366 the table is 1118 px in a 1120 column with no cut cells (sample1-1366-light)."
+    },
+    "T2": {
+      "result": "FAIL",
+      "note": "Headings are short (Line, Drug, Amount as filed, Claims as filed) and figures are right-aligned in tabular numerals, but the value columns differ in width: Amount about 185 px (x 878-1062) and Claims about 120 px (x 1100-1222) at 1366 (sample2-1366-dark), and the Line column holds a 1-3 digit number in about 80 px. Amount cells carry no $ and the heading no unit. At 375 the table becomes a list of lines (good).",
+      "fix": [
+        "src/styles/drugs.css .drug-table .c-amt and .c-claims (lines 387-390): give both value columns one width (e.g. 11rem each) and narrow the Line column to 3.5rem.",
+        "src/pages/scorecard/[state]/[slug]/drugs.astro thead: 'Amount as filed ($)'."
+      ]
+    },
+    "D1": {
+      "result": "FAIL",
+      "note": "Amounts from whole-dollar filers show no cents: WellOne total $3,652,873 and rows 273,031 / 3,379,842 (sample2); Wood River total $1,677,990 (sample3). Rhode Island Hospital shows cents ($357,096,076.09). The page does say the filing and download keep each figure as typed (line 230).",
+      "fix": [
+        "src/lib/money.ts / src/lib/filed-drug-display.ts: write every displayed amount with two decimals (3,652,873.00), keeping the as-filed text for the download only; the existing 'kept as typed' sentence covers it."
+      ]
+    },
+    "D2": {
+      "result": "PASS",
+      "note": "measure.json jsOff on all three samples: figuresMissingWithoutJs [] (text 205,772 chars with JS vs 205,466 without on rhode-island-hospital). All rows, totals, source links are in the HTML; only the search, filters and sort need JS."
+    },
+    "D3": {
+      "result": "FAIL",
+      "note": "Reach: home has no link to drug pages; path is 340B menu -> Scorecard -> Rhode Island -> filer -> Drugs, four clicks or more. The page has no right-side panel (asideNav false) with the way back and sibling filers; siblings are reachable only by previous/next pager. The filer's drugs are also a section of the filing page (/scorecard/ri/wellone/ has a Drugs section), so one filing's data is split over two pages.",
+      "fix": [
+        "src/pages/scorecard/[state]/[slug]/drugs.astro: add the right-side panel listing every Rhode Island filer's drug page plus the way back to the filing and the state drug page.",
+        "src/pages/scorecard/[state]/[slug].astro Drugs section: either hold the full drug table there, or make the section a one-line link here, so the drug list lives on one page (tell the editor before choosing)."
+      ]
+    },
+    "D4": {
+      "result": "N/A",
+      "note": "The page is one filer's drug list; it does not ask the reader to pick a state."
+    },
+    "Q1": {
+      "result": "FAIL",
+      "note": "Beside /registry/ (refs/registry sample1-1366-light-first-screen): the registry opens with a dark hero, a 232,731 display figure, readouts with labels and a numbered chapter bar, then scroll charts. This page opens with a title, two method paragraphs, pill buttons and four plain count tiles, then a 973-row list with thin amount bars. Typography and the bar column are on a par; hierarchy, annotation and a visual that carries a point are plainly below the reference.",
+      "fix": [
+        "src/pages/scorecard/[state]/[slug]/drugs.astro: add a lead visual of where the filer's amount goes (top 10 drugs as an annotated bar chart with share of total, or drug classes as a stacked bar), with one annotated finding, above the table."
+      ]
+    },
+    "Q2": {
+      "result": "FAIL",
+      "note": "Radii in use (measure.json): 999px x1,100 on rhode-island-hospital (filter chips All rows / Counts shown / Fewer than 6, Order select .drug-sel select, back buttons, .drug-pill 'fewer than 6' badges, .track bars), 20px (var(--r-lg) on .drug-bar and the table card), 14px (var(--r-md)), 50% (span.dot in the kicker). Only 4/6/8/10 px are allowed and pills only for a switch or radio.",
+      "fix": [
+        "src/styles/drugs.css lines 115, 145, 279, 422, 454, 468, 837: replace var(--pill) with 6px (controls) or 4px (badges, bar tracks).",
+        "src/styles/drugs.css line 73 and 655 (.drug-bar, table card): var(--r-lg) 20px -> 10px; any var(--r-md) 14px -> 8px.",
+        "src/components/PageHead.astro kicker span.dot: square 4px marker instead of a circle; buttons in div.btn-row to 6px."
+      ]
+    },
+    "Q3": {
+      "result": "PASS",
+      "note": "Light and dark at 1366 and 375 looked at for all samples (sample1/2/3 *-dark.png): text readable, lowContrastCount 0 in both themes, amount bars switch from amber (light) to violet (dark) and keep length, callout and Source boxes use dark surfaces, no light-theme box left in dark."
+    },
+    "Q4": {
+      "result": "FAIL",
+      "note": "Sentences that only explain how the page works: 'Every amount links to its page of the filing', 'The rows at the foot of the table are always shown. The sum above does not include them.', 'Methods says more.' The formatting note (commas, one decimal written with two) repeats word for word on /scorecard/ri/drugs/. The note refers to 'the download' that this page does not offer (line 230). The schedule's printed title is quoted in full in the lede and again as the table's foot row.",
+      "fix": [
+        "src/pages/scorecard/[state]/[slug]/drugs.astro header: drop 'Every amount links to its page of the filing' and the second p.lede (the printed title is already the table's foot row).",
+        "src/pages/scorecard/[state]/[slug]/drugs.astro p.small.muted under the table and div.note paragraphs (lines 228-236): cut to one line pointing to Methods; remove the reference to 'the download' unless U3's download is added."
+      ]
+    }
+  },
+  "shots": {
+    "1366-light": {
+      "path": "templates/scorecard/[state]/[slug]/drugs/651a710aeefd/1366-light.jpg",
+      "sha256": "sha256:12b5b31f35a23e1c86f2a47fc53df9ce0bd5eea34a0795ae73016fc2fd903202"
+    },
+    "1366-dark": {
+      "path": "templates/scorecard/[state]/[slug]/drugs/651a710aeefd/1366-dark.jpg",
+      "sha256": "sha256:9af00fb29aa9c001f3fa415f0b5e8073efb57d4b4d6efc237b30bbf2d6d01f43"
+    },
+    "375-light": {
+      "path": "templates/scorecard/[state]/[slug]/drugs/651a710aeefd/375-light.jpg",
+      "sha256": "sha256:7ca1bef9822a1fc2a31c2bdb995e69daa726cd6da977b096b8993eaa293c39e5"
+    },
+    "375-dark": {
+      "path": "templates/scorecard/[state]/[slug]/drugs/651a710aeefd/375-dark.jpg",
+      "sha256": "sha256:a493feba91319685f286c85cf38581fa87f3ba0abae0cadc1a34d7123aee3be4"
+    }
+  }
+}

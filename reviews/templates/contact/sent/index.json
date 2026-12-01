@@ -1,0 +1,118 @@
+{
+  "template": "contact/sent/index",
+  "hash": "sha256:856abea81d6708ab1547c0bd64baab57c85ae6b149593b2062fb8f961ef733ee",
+  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 106a1f7) did not change; the screenshots moved outside the repository unchanged.",
+  "date": "2026-12-01",
+  "verdict": "FAIL",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-sweep-27",
+    "run": "a77d494060c784ad8",
+    "date": "2026-12-01"
+  },
+  "builder": {
+    "agent": "git:f1057a9"
+  },
+  "samples": [
+    "/contact/sent/"
+  ],
+  "fixSize": "S",
+  "summary": "A short, correct confirmation page whose only fault is the site's shared shape: pill buttons, 14/20 px radii and a filled circle in the trail.",
+  "rubric": {
+    "U1": {
+      "result": "PASS",
+      "note": "1366 first screen (sample1-1366-light-first-screen.png): H1 'Message sent' and lede 'Your message is on its way to will@clinx.org, and a reply will come from that address' tell the sender what happened and where the reply comes from; form status page, not a data page."
+    },
+    "U2": {
+      "result": "N/A",
+      "note": "Not a data page: the contact form's confirmation page."
+    },
+    "U3": {
+      "result": "PASS",
+      "note": "No figures on the page (dollars 0, tables []); nothing needs a source."
+    },
+    "U4": {
+      "result": "N/A",
+      "note": "Not a data page; no findings to lead with."
+    },
+    "U5": {
+      "result": "PASS",
+      "note": "One heading and one sentence; no sections or tables that could read as a dump."
+    },
+    "S1": {
+      "result": "PASS",
+      "note": "Gap histogram at both widths: 16x2, 40x1. Trail-to-H1 and H1-to-lede 16 px (PageHead), lede to .sent-actions 40 px (PageHead lede margin plus var(--s5)); one of each kind, so nothing unequal. Buttons 10 px apart in the row."
+    },
+    "S2": {
+      "result": "PASS",
+      "note": "noteGaps [] at both widths: no note, caption or source line on the page."
+    },
+    "S3": {
+      "result": "PASS",
+      "note": "Same PageHead form as /contact/ and the rest of the site (trail 'ClinX / Contact' as the way back, H1, lede, button row). No boxes at all, so no box inside a box; the empty area below the buttons at 1366 (sample1-1366-light.png) is the page simply ending before the footer, not a gap in a layout."
+    },
+    "T1": {
+      "result": "PASS",
+      "note": "375 px: scrollWidth 375 in light and dark, scrollers [] and tooWide []; both buttons fit on one row (sample1-375-dark.png). 1366: scrollWidth 1366."
+    },
+    "T2": {
+      "result": "N/A",
+      "note": "No table on the page (tables: [])."
+    },
+    "D1": {
+      "result": "PASS",
+      "note": "No dollar figures (withCents 0, noCents [], longTails [])."
+    },
+    "D2": {
+      "result": "PASS",
+      "note": "Scripts off vs on: text length 152 vs 152, figuresMissingWithoutJs []; the page loads no script of its own."
+    },
+    "D3": {
+      "result": "PASS",
+      "note": "Unlisted on purpose (Base unlisted): reached only as the form's redirect (worker/contact.ts SENT_PAGE). Trail links back to /contact/ (menu and footer, one click from home); buttons offer the scorecard and home as next steps."
+    },
+    "D4": {
+      "result": "N/A",
+      "note": "The page does not ask the reader to pick a state."
+    },
+    "Q1": {
+      "result": "PASS",
+      "note": "Beside /registry/ 1366 first screen: same display H1 at the same size and weight, same lede type and measure, same trail and left edge; primary/ghost button pair matches the site's controls. Nothing on it is plainly below the reference pages apart from the shared radius issue scored under Q2."
+    },
+    "Q2": {
+      "result": "FAIL",
+      "note": "Radii in use at 1366: 999px x11 (.btn 'Open the scorecard' and 'Home', current-page nav 'Contact', skip link), 20px x2 (nav panel), 14px x10 (menu links), 50% x1 (filled span.dot in the trail); 375 adds 10px and the pill Menu button. Pills, 14 and 20 px are outside 4/6/8/10. Both buttons are 48 px tall (.btn min-height 3rem), one family.",
+      "fix": [
+        "src/styles/tokens.css: --r-md 14px -> 8px, --r-lg 20px -> 10px (and --r-xl 28px -> 10px), so every radius comes from 4/6/8/10.",
+        "src/styles/layout.css .btn (line ~949): border-radius var(--pill) -> var(--r-sm) (6px); same for the current-page nav item (.site-nav a[aria-current='page']) and the 375 px Menu button; keep 999px only for a switch.",
+        "src/styles/layout.css .kicker .dot (span.dot in the PageHead trail): drop the filled 50% circle; use a 2px-radius square mark like the one on /registry/."
+      ]
+    },
+    "Q3": {
+      "result": "PASS",
+      "note": "lowContrast 0 in light and dark at both widths; sample1-375-dark.png and sample1-1366-dark-first-screen.png: primary button inverts to light, ghost button border and text switch, trail dot and footer switch; nothing left in light colours."
+    },
+    "Q4": {
+      "result": "PASS",
+      "note": "Two sentences: 'Thank you.' and where the reply comes from. Nothing explains how the page works, nothing repeats, no contrast pair; the address shown (will@clinx.org from src/lib/site.ts CONTACT_EMAIL) is current."
+    }
+  },
+  "shots": {
+    "1366-light": {
+      "path": "templates/contact/sent/index/856abea81d67/1366-light.jpg",
+      "sha256": "sha256:27c8c62cb33ada4b82f1e0dbee89553c49d40018ad3a60486e9656899b34f19f"
+    },
+    "1366-dark": {
+      "path": "templates/contact/sent/index/856abea81d67/1366-dark.jpg",
+      "sha256": "sha256:fd7992107842827773f04b7f1b2d1fb0769b378ab7058057d8f03a913e7c8b62"
+    },
+    "375-light": {
+      "path": "templates/contact/sent/index/856abea81d67/375-light.jpg",
+      "sha256": "sha256:f9735e07d8b3309cfb82842ea41f5f67c0f33786e7af9ccc96a9e71d7fb5ebf6"
+    },
+    "375-dark": {
+      "path": "templates/contact/sent/index/856abea81d67/375-dark.jpg",
+      "sha256": "sha256:082346ae1153c81066326a0fbde3740eee4e78b9e7b8320c811998c3da912ecb"
+    }
+  }
+}

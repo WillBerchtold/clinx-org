@@ -1,0 +1,146 @@
+{
+  "template": "bills/index",
+  "hash": "sha256:a1b335888aa53f5087a9c3e3c13b9086fd5538618f6ff6d541546bfba2adcf72",
+  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 106a1f7) did not change; the screenshots moved outside the repository unchanged.",
+  "date": "2026-12-01",
+  "verdict": "FAIL",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-sweep-11",
+    "run": "ac6ad46ea61460f9d",
+    "date": "2026-12-01"
+  },
+  "builder": {
+    "agent": "git:241169a"
+  },
+  "samples": [
+    "/bills/"
+  ],
+  "fixSize": "M",
+  "summary": "The bills home is a has/none map and a latest-steps list: no reason-why, no findings, no way to compare states, no list of states, and pill/20 px shapes.",
+  "rubric": {
+    "U1": {
+      "result": "FAIL",
+      "note": "First screen at 1366 (sample1-1366-light): h1 '340B bills' and the lede '42 bills in Congress and 222 in 43 state legislatures name the 340B program… Pick Congress or a state to see…'. Counts and an instruction; nothing on why the bills matter or who uses this page.",
+      "fix": [
+        "src/pages/bills/index.astro `.lede`: add a sentence naming the reader and the stake (e.g. what contract-pharmacy and rebate bills change for covered entities; health center finance and policy staff and state associations track them)."
+      ]
+    },
+    "U2": {
+      "result": "FAIL",
+      "note": "Pick: yes (tile map, Congress card). Compare: no. The map is binary ('Has a 340B bill' / 'No bill listed'); per-state counts are only in hover cards, so states cannot be ranked or compared at a glance and not at all on a phone. No stage or kind breakdown across states, and no change over time (sessions 2025 and 2026 are not shown apart).",
+      "fix": [
+        "src/lib/bills.ts billsMapSvg: shade tiles by bill count (or by furthest stage reached) with a stepped legend, instead of has/none.",
+        "src/pages/bills/index.astro: add a ranked list of states by bill count with the number reached at each stage (step bars), visible without hover, and a per-year count (2025 vs 2026)."
+      ]
+    },
+    "U3": {
+      "result": "FAIL",
+      "note": "Each 'Latest steps' row links to its bill card, one click to the legislature (OK). But the download is 'Get the data' to /data/#bills: the file is not named and not dated on this page, and the lede totals (42, 222, 43, 33) give no source or 'counted by ClinX' label.",
+      "fix": [
+        "src/pages/bills/index.astro `.law-use`: name the file and its date on the button or beside it (e.g. 'bills.csv, retrieved 30 Nov 2026'), linking straight to the file or its row on /data/.",
+        "Label the lede/advice totals as counted by ClinX from the bills table, with the retrieved date."
+      ]
+    },
+    "U4": {
+      "result": "FAIL",
+      "note": "No headline findings; only counts. Recomputed: 42 + 222 = 264 bills; Congress card '12 are about 340B itself. 2 became law' matches /bills/congress/ (12 'About 340B' role chips, 2 'Became law'). The '33 of the state bills here became law' total is not labelled as calculated by ClinX, and nothing says what the bills add up to (which states are most active, which kinds dominate, how many passed a chamber).",
+      "fix": [
+        "src/pages/bills/index.astro: add a readout row of two to five findings computed from getBills() (most bills by state, share that passed one chamber, top kind, laws enacted in 2025 vs 2026), each labelled 'counted by ClinX'."
+      ]
+    },
+    "U5": {
+      "result": "FAIL",
+      "note": "The map, the page's main block, has no heading saying what it shows (only the legend 'Has a 340B bill / No bill listed'). 'Latest steps' and 'How the list is put together' are headed, but 'Latest steps' gives no point beyond the rows.",
+      "fix": [
+        "src/pages/bills/index.astro `.law-map`: add an h2 such as 'Where 340B bills were filed, 2025-2026' with a one-line takeaway (e.g. 'N states; most in …')."
+      ]
+    },
+    "S1": {
+      "result": "PASS",
+      "note": "Measured at 1366 and 375: page head -> top block 0 (page-head padding), .law-top -> .bill-how 56 px, .bill-how -> .law-use 56 px (section gap, equal); inside .law-index: door card -> label 14, label -> list 14, list -> note 14; at 375 the stacked .law-top blocks (map -> index -> advice) 32 px and 32 px. Gaps of one kind equal."
+    },
+    "S2": {
+      "result": "PASS",
+      "note": "The one caption note, 'Each step is in the legislature’s own words.', sits 14 px under the Latest steps list at both widths; the map's legend/hover note sits 14 px under the tiles; the advice note 32 px under the map block. No note touches its block; measure.json noteGaps empty."
+    },
+    "S3": {
+      "result": "FAIL",
+      "note": "At 1366 (sample1-1366-light) the left column (map, rest note, advice note) ends at about y=1077 while the right column (Congress card, Latest steps) runs to about y=1295, leaving a ~220 px empty area under the advice note. The hover-note box ('Point at a state…') is a filled box stacked over a second filled box (advice note), two boxes in a row of the same column.",
+      "fix": [
+        "src/pages/bills/index.astro: move the advice note out of the map column to a full-width row under .law-top, or give the left column the U2 ranked list so both columns end together.",
+        "Remove the empty 'rest' note box under the map (see Q4) so the map and legend stand alone."
+      ]
+    },
+    "T1": {
+      "result": "PASS",
+      "note": "375 px: scrollWidth 375, no scrolling block (overflow.scrollers []). 1366 px: scrollWidth 1366; no tables, latest-step titles clamp to two lines without cutting text mid-glyph."
+    },
+    "T2": {
+      "result": "N/A",
+      "note": "No table on the page (measure.json tables []): map, a card and a link list only."
+    },
+    "D1": {
+      "result": "PASS",
+      "note": "No dollar figures on the page (dollars withCents 0, longTails [], noCents []); counts and dates only."
+    },
+    "D2": {
+      "result": "PASS",
+      "note": "JS off vs on: text length 3,104 = 3,104, figuresMissingWithoutJs []. The 44 per-state hover cards (statemap-card c-xx) and tile links (/bills/<code>/ with aria-label 'RI, Rhode Island: 3 bills') are in the HTML."
+    },
+    "D3": {
+      "result": "PASS",
+      "note": "'Bills' is in the 340B menu and the footer (one click from home); each state's page and Congress one more click. A section home: it has no side panel, which matches the /laws/ section home form."
+    },
+    "D4": {
+      "result": "FAIL",
+      "note": "The page asks the reader to pick a state and leads with the site tile map (good), but there is no list of states as the second way in: the 44 states are reachable only as tiles (grep of the HTML: 44 tile links, no list). On a phone (375) the hover counts cannot be read.",
+      "fix": [
+        "src/pages/bills/index.astro: under the map add a list (or a closed <details> A to Z) of the states with a bill, each with its count, linking to its page, the way /laws/ and the Scorecard give the list as the second way in."
+      ]
+    },
+    "Q1": {
+      "result": "FAIL",
+      "note": "Beside /registry/ and /writing/whose-pharmacies/ at 1366: typography, the tile map and the 'How the list is put together' four-point row are at that level, and the Congress door card is a readout card. But the map only says has/none, there are no findings or annotation, and no visual carries a point; the page is a way-in index, plainly below the references' readout-and-annotation craft.",
+      "fix": [
+        "Make the map carry the point (shade by count or by furthest stage, annotate the top states) and add the U4 readout row beside it, styled like the registry readout cards."
+      ]
+    },
+    "Q2": {
+      "result": "FAIL",
+      "note": "Radii in use (measure.json 1366): 999px x11 (buttons .btn, nav pill, chips), 20px x5 (.law-score door card, .kind-index list box, .law-use card via --r-lg), 14px x12 (map tiles/latest rows via --r-md), 50% x1 (kicker dot). 20, 14, 999 and 50% are outside 4/6/8/10; 'Get the data' and 'See the laws already passed' are pills.",
+      "fix": [
+        "src/styles/tokens.css or the bills/laws rules used here: .btn radius --pill -> 6px; .law-score, .kind-index, .law-use --r-lg (20px) -> 8px; tiles and rows --r-md (14px) -> 6px."
+      ]
+    },
+    "Q3": {
+      "result": "PASS",
+      "note": "Light and dark at both widths: lowContrast 0 in every view; in dark (sample1-1366-dark-first-screen, sample1-375-dark) tiles switch to light-violet 'has' and dark 'none' with readable labels, cards and notes use the dark surface; no light box left in dark."
+    },
+    "Q4": {
+      "result": "FAIL",
+      "note": "'Point at a state to see how many bills name 340B there.' and 'Pick Congress or a state to see what each bill is…' only explain how the page works. 'Each step is in the legislature’s own words.' is said under Latest steps and again in point 3 'Steps are the legislature’s… shown in its own words'.",
+      "fix": [
+        "src/pages/bills/index.astro: cut the 'Pick Congress or a state…' sentence from the lede and the StateMap rest.note; drop the 'Each step is in the legislature’s own words.' note (point 3 already says it)."
+      ]
+    }
+  },
+  "shots": {
+    "1366-light": {
+      "path": "templates/bills/index/a1b335888aa5/1366-light.jpg",
+      "sha256": "sha256:ef1a991c03ed1eb66669eff46b630a1072d73d9d94c196b469d26a1524822fd5"
+    },
+    "1366-dark": {
+      "path": "templates/bills/index/a1b335888aa5/1366-dark.jpg",
+      "sha256": "sha256:ea26a323186c43588287978a7658de5e40d1ec6bdfe443dfe254f05c7dc0786c"
+    },
+    "375-light": {
+      "path": "templates/bills/index/a1b335888aa5/375-light.jpg",
+      "sha256": "sha256:6da394c782a1ca2dfc4b34f67c78d0051b1b7d524e8c65fef311cdf95986af5a"
+    },
+    "375-dark": {
+      "path": "templates/bills/index/a1b335888aa5/375-dark.jpg",
+      "sha256": "sha256:9bbce50b85fed6c6263b5f1438a62bca21ce822ece7058464eac5aa8818304e6"
+    }
+  }
+}

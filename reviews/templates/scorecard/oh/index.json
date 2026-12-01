@@ -1,0 +1,161 @@
+{
+  "template": "scorecard/oh/index",
+  "hash": "sha256:c98da7683e8590a3d9b5cc74a7672f20664ae6bf6bc5c9b15225849013596d7b",
+  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 106a1f7) did not change; the screenshots moved outside the repository unchanged.",
+  "date": "2026-12-01",
+  "verdict": "FAIL",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-sweep-07",
+    "run": "a8d69eb6403be986e",
+    "date": "2026-12-01"
+  },
+  "builder": {
+    "agent": "git:0597334"
+  },
+  "samples": [
+    "/scorecard/oh/"
+  ],
+  "fixSize": "L",
+  "summary": "A long stack of totals tables and caveats with no statement of why Ohio's 340B figures matter, no headline findings, no side panel, a filer table that scrolls sideways at 1366 px and whole-dollar figures mixed with cents.",
+  "rubric": {
+    "U1": {
+      "result": "FAIL",
+      "note": "First screen at 1366 (sample1-1366-light-first-screen.png): title, a lede saying the department posts 241 workbooks and how filers are named, the contents list, then 'Totals'. No sentence says why these figures matter or who uses them (no named reader such as hospital 340B managers, legislators or state associations).",
+      "fix": [
+        "src/components/WorkbookStatePage.astro, the lede under the h1: replace the how-the-names-were-read sentence with one or two plain sentences on why Ohio's reports matter (ORC 3701.88, first year of reporting) and who uses them (named readers, e.g. 340B program managers, legislators, the Ohio Hospital Association). Move the HRSA-naming detail to 'Read it with care'."
+      ]
+    },
+    "U2": {
+      "result": "PASS",
+      "note": "Filter by name or 340B ID and by kind of entity, and sort the 241-row filer table by in-house acquisition cost, contract pharmacy acquisition cost or contract pharmacy count (headings say 'Select a column heading to sort'); payer bars compare the six payers. Only calendar year 2025 is posted, so no change over time is possible."
+    },
+    "U3": {
+      "result": "FAIL",
+      "note": "The only link to the department's collection and to ORC 3701.88 is in 'Where the workbooks come from' at the foot of a 23,748 px page; the totals and payer tables carry no source link, and a filer's figure reaches its workbook in two steps (row -> filer page -> 'Open the workbook'). No named, dated download of the Ohio totals or filer table is offered on the page (no .csv/.zip href in the HTML).",
+      "fix": [
+        "WorkbookStatePage.astro / WorkbookTotals.astro: put a source line under the tiles and under each totals table linking the department's collection (collection.cloudinary.com/stateofohio/...) with the retrieval date (16 November 2026).",
+        "Add a named, dated download (e.g. 'ohio-340b-2025-workbooks-totals.csv, retrieved 16 Nov 2026') beside 'The filers' table, and a per-row link straight to each workbook file next to the filer page link."
+      ]
+    },
+    "U4": {
+      "result": "FAIL",
+      "note": "No headline findings: the page opens with four tiles (239 filers, $5.40B, $10.80B, 241 workbooks) and no sentence drawing a point from them. Recomputed: acquisition 1,516,782,949.97 + 659,810,958.20 + 3,228,090,538.30 = $5,404,684,446.47 (tile $5.40B, correct); payments 3,086,455,404.05 + 1,216,154,659.22 + 6,493,016,277.32 = $10,795,626,340.59 (tile $10.80B, correct). The totals are labelled 'Calculated by ClinX'. A finding such as 'payments received were about twice the acquisition cost' is never stated.",
+      "fix": [
+        "WorkbookStatePage.astro, above the tiles: add two to five findings drawn from the totals (e.g. payments received $10.80B against $5.40B acquisition cost; administered drugs are 60% of acquisition cost; commercial insurance is the largest payer at $2.57B; 41 community health centers among 239 filers), each labelled as calculated by ClinX."
+      ]
+    },
+    "U5": {
+      "result": "FAIL",
+      "note": "Headings exist ('By how the drug reached the patient', 'By payer', 'Filers by kind of entity'), but the words around them describe method, not a point: 'Each figure adds one cell from each workbook...', 'These bars add each payer's cells...', 'This is a count of filers.' The 'Cells' column of the payer tables repeats 'Calculated by ClinX. Adds 696 cells from 239 workbooks...' on all 12 rows.",
+      "fix": [
+        "WorkbookTotals.astro: replace each intro paragraph with the point of its table (which way the money leans, which payer dominates).",
+        "Move the per-row 'Calculated by ClinX. Adds N cells...' text out of the payer tables into one note under each table (or a hover/details), so the rows read as figures."
+      ]
+    },
+    "S1": {
+      "result": "FAIL",
+      "note": "Gaps between sibling blocks at 1366 (measure.json gapHistogram): 56 px between sections (5), but 16, 24, 28 and 32 px between blocks of one kind inside Totals; the h3 'By how the drug reached the patient' sits about 8 px under the note above it (sample1-1366-light.png), while 'By payer' sits about 16 px under its note.",
+      "fix": [
+        "src/styles/workbook.css: give every block inside .wb-totals one gap token (var(--s6), 32 px) via a flex/grid gap on the section, and give each h3 sub-heading the same margin-top (var(--s6))."
+      ]
+    },
+    "S2": {
+      "result": "FAIL",
+      "note": "Note distances (noteGaps): note under the tiles ul.stats.wb-tiles 24 px; notes under the four table-wrap blocks 16 px. Not equal.",
+      "fix": [
+        "src/styles/workbook.css: set the margin-top of p.small.muted after .wb-tiles to the same 16 px (var(--s4)) used under .table-wrap, or both to one token."
+      ]
+    },
+    "S3": {
+      "result": "FAIL",
+      "note": "No right-side panel (asideNav false): the 'Ohio on ClinX' links sit at the foot of the page instead. The hero leaves the right 40% of the first screen empty and the contents list fills only 735 of 1,118 px, with column 2 holding two items against three. Payer tables are a bordered card inside the section with a second column of boxed text, close to a box in a box.",
+      "fix": [
+        "WorkbookStatePage.astro: add the section's right-side panel (way back to the Scorecard, other states with reports, Ohio laws/bills/calendar) as on the health-center state pages, and remove the foot-of-page 'Ohio on ClinX' block.",
+        "Use the empty right of the hero for the findings or a visual; let the contents list run full width in three columns or as one column."
+      ]
+    },
+    "T1": {
+      "result": "FAIL",
+      "note": "375 px: scrollWidth 375, no scrolling block (pass). 1366 px: the filer table's div.table-wrap.wide scrolls sideways, scrollWidth 1176 against clientWidth 1118 (measure.json overflow.scrollers).",
+      "fix": [
+        "src/styles/workbook.css: let the filer table fit 1118 px: table-layout: fixed with set widths (name 30%, ID 12%, kind 18%, three value columns 13% each), allow the 340B ID cell to wrap, and shorten 'In-house acquisition cost' / 'Contract pharmacy acquisition cost' headings."
+      ]
+    },
+    "T2": {
+      "result": "FAIL",
+      "note": "Filer table (sample1-1366-light.png): the three value columns differ in width (about 85, 95 and 55 px), headings wrap to two lines with sort icons, and amounts mix whole dollars and cents in one column ($14,012,475 above $162,730.79), so figures do not line up on the decimal. At 375 the 6-column table is restructured to stacked lines (good); kind-of-entity table is fine.",
+      "fix": [
+        "workbook.css: give the three value columns of the filer table one width and font-variant-numeric: tabular-nums; right-align headings over them.",
+        "src/lib/money.ts (or the filer-table formatter in WorkbookStatePage.astro): always print two decimals so the column aligns."
+      ]
+    },
+    "D1": {
+      "result": "FAIL",
+      "note": "measure.json dollars: 203 with cents, 0 long tails. The filer table mixes whole-dollar and cent figures in the same columns: $14,012,475, $78,328, $4,913, $7,321 beside $162,730.79, $9,764.99, $5,736,083.64. The tiles round to billions ($5.40B) and say the table below gives each to the cent, which is acceptable; the filer table is not.",
+      "fix": [
+        "Format every dollar on the page with two decimals ($14,012,475.00) via src/lib/money.ts, keeping the one note that downloads keep figures as filed."
+      ]
+    },
+    "D2": {
+      "result": "PASS",
+      "note": "jsOff: text length 33,392 with scripts, 32,990 without (the difference is the filter count line and sort controls); figuresMissingWithoutJs is empty. All 241 rows, tiles and payer tables are in the HTML (checked with curl)."
+    },
+    "D3": {
+      "result": "FAIL",
+      "note": "Reachable from home in one click (href=\"/scorecard/oh/\" on / and on /scorecard/). But the page has no right-side panel with the way back and the sibling choices (other states' reports): asideNav false on both widths; siblings are only in the foot block.",
+      "fix": [
+        "WorkbookStatePage.astro: add the right-side panel with 'Back to the 340B Scorecard' and the other states with reports (RI, VT, MN, ID, ...), matching the section's panel on other state pages."
+      ]
+    },
+    "D4": {
+      "result": "N/A",
+      "note": "The page is Ohio's own report; it does not ask the reader to pick a state."
+    },
+    "Q1": {
+      "result": "FAIL",
+      "note": "Beside /registry/ (sample1-1366-light-first-screen.png in refs): the registry opens with a dark hero, one huge figure (232,731) and four readout cards, and a numbered chapter bar. Ohio opens with a grey lede and a plain contents list; its tiles have no annotation, the only visuals are thin bar tracks in tables, and the page runs 23,748 px of tables. Typography (Bricolage headings) matches; hierarchy, annotation and a point-carrying visual are plainly below.",
+      "fix": [
+        "Rebuild the top of WorkbookStatePage.astro as a hero with one lead figure (payments vs acquisition cost) and annotated readout cards, followed by one visual that carries the point (e.g. stacked payer bars for acquisition vs payments), before the tables."
+      ]
+    },
+    "Q2": {
+      "result": "FAIL",
+      "note": "Radii in use (measure.json): 999px on 29 elements (340B nav button, pager-style links, skip link), 20px on 8 (ul.nav-panel, cards), 14px on 11 (contents summaries, links), 50% on span.dot, plus 8px and 6px. The select controls lose their chevron (console: CSP refuses the data: SVG background image), so the 'Kind of entity' select and the text input do not read as one control family.",
+      "fix": [
+        "src/styles/tokens.css :root: move --r-md (14px) to 8px and --r-lg (20px) to 10px, or point workbook.css/scorecard.css cards (.wb-tiles, table cards, ul.nav-panel, the 'On this page' summary) at 8-10px values.",
+        "Replace var(--pill) (999px) on the pager's 'All Ohio workbooks' link, the 340B nav button and the skip link with 6px; drop the filled 50% span.dot before the breadcrumb.",
+        "src/styles/workbook.css (filter select): replace the data: SVG background chevron with an inline element or a 'self'-hosted image, since CSP img-src 'self' blocks it; give the input and select one height."
+      ]
+    },
+    "Q3": {
+      "result": "PASS",
+      "note": "Light and dark at 1366 and 375 (sample1-*-dark.png): lowContrastCount 0 in both themes; bar tracks, tables and tiles switch to dark surfaces; no box left in light colours."
+    },
+    "Q4": {
+      "result": "FAIL",
+      "note": "Said more than once: 'The figures are what the filers reported, and ClinX has not audited them' (Totals) repeated in 'Read it with care'; 'shown to the cent' in the lede and again under the tiles; the per-row 'Calculated by ClinX. Adds N cells...' is repeated 12 times. Sentences that only explain the page: 'Select a column heading to sort', 'The table below gives each one to the cent', 'The full width of a track is the sum of the rows in the table' (twice).",
+      "fix": [
+        "WorkbookStatePage.astro / WorkbookTotals.astro: keep the not-audited line once (Totals), the to-the-cent line once (note under the first table), drop the 'full width of a track' notes and the 'Select a column heading' line (use a visible sort affordance)."
+      ]
+    }
+  },
+  "shots": {
+    "1366-light": {
+      "path": "templates/scorecard/oh/index/c98da7683e85/1366-light.jpg",
+      "sha256": "sha256:34e3d669ca4f71c78ca1d5e8f7abd6498da80a9d60f84a06b2ed5f0406b67070"
+    },
+    "1366-dark": {
+      "path": "templates/scorecard/oh/index/c98da7683e85/1366-dark.jpg",
+      "sha256": "sha256:458cc60cf79e4a64ea48255b24fd6b81be754ddc39bb60243cd694d7c5bed1da"
+    },
+    "375-light": {
+      "path": "templates/scorecard/oh/index/c98da7683e85/375-light.jpg",
+      "sha256": "sha256:0ee9f49f3de0b598f096461a42afcbc9e67840e16e6c91b2d6af72ff81e3d32d"
+    },
+    "375-dark": {
+      "path": "templates/scorecard/oh/index/c98da7683e85/375-dark.jpg",
+      "sha256": "sha256:a2e4b6e6092c7745fcb51464e83071dcd4bb1bd7af028104daf7f653a3c93a91"
+    }
+  }
+}

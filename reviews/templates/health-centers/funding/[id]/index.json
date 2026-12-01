@@ -1,0 +1,167 @@
+{
+  "template": "health-centers/funding/[id]/index",
+  "hash": "sha256:d1de37470b684cbdbb2010f73fab0970bde1f4ca08b217590ec8ef24f30dcb9a",
+  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 106a1f7) did not change; the screenshots moved outside the repository unchanged.",
+  "date": "2026-12-01",
+  "verdict": "FAIL",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-sweep-06",
+    "run": "aa907e0dee00f2e00",
+    "date": "2026-12-01"
+  },
+  "builder": {
+    "agent": "git:72be615"
+  },
+  "samples": [
+    "/health-centers/funding/363111/",
+    "/health-centers/funding/363159/",
+    "/health-centers/funding/363409/"
+  ],
+  "fixSize": "L",
+  "summary": "A transcription of one Grants.gov record with no reader, no findings and no comparison: it opens on a key-value box and a 12-row date table, sits far below /registry/, and uses pills and 20 px cards outside the radius scale.",
+  "rubric": {
+    "U1": {
+      "result": "FAIL",
+      "note": "First screen at 1366 (sample1-1366-light-first-screen): title, then 'Posted opportunity HRSA-27-017 of the Health Resources and Services Administration, on Grants.gov... Everything below is as HRSA published it'. It says what the record is and where it came from; it never says why it matters or who uses it (no named reader such as a health center grants manager or a PCA). Same on 363159 and 363409.",
+      "fix": [
+        "src/pages/health-centers/funding/[id]/index.astro, p.lede: replace the provenance sentence with one or two plain sentences naming the reader and the stake, e.g. 'For health center grants and finance staff deciding whether to apply: HRSA expects 12 awards of up to $2,880,000, due 11 December 2026.' Move the 'as published in the file of 16 November' line to the Source section."
+      ]
+    },
+    "U2": {
+      "result": "FAIL",
+      "note": "Data page (dates, money, eligibility). The reader can only page prev/next by id (Pager). Nothing compares this opportunity with others (award size, due date, number of awards against the other 48 HRSA opportunities) and nothing shows change over time, although the record carries an 'Earlier forecast' series (363111: forecast application due 29 Sep 2026 moved to 11 Dec 2026) and programs such as THCGME recur yearly.",
+      "fix": [
+        "index.astro, Money section: add a ranked strip or bar placing this opportunity's estimated funding and award ceiling among all opportunities on the calendar (from getFunding), labelled as calculated by ClinX.",
+        "index.astro, Dates section: show the forecast-to-posted shift as a small timeline (estimated vs firm date for notice and application due) instead of only table rows.",
+        "Where the same program appears in earlier cycles (same listing number), list them with their award figures so the reader sees change over time."
+      ]
+    },
+    "U3": {
+      "result": "PASS",
+      "note": "At 1366 the Grants.gov page of each opportunity is one click from the hero button (a.btn, href grantsGovUrl) and again from the Source panel; the Source panel names the downloads opportunities.json and opportunities.csv (/data/health-centers/funding/) and dates them ('Day of the file 16 November 2026'). Checked on all three samples."
+    },
+    "U4": {
+      "result": "FAIL",
+      "note": "No headline findings on any sample: the page goes from the lede straight to the key-value panel. Recomputed from 363111's own figures to show what a finding could be: 12 awards x $2,880,000 ceiling = $34,560,000, more than the $20,960,000 estimated funding, so the average award is $20,960,000 / 12 = $1,746,666.67; the application due date moved from the forecast 29 September 2026 to 11 December 2026 (73 days later).",
+      "fix": [
+        "index.astro, after the lede: add two to four readout cards computed per opportunity (average award = estimated funding / number of awards, labelled 'calculated by ClinX'; days until the application due date; whether the due date moved from the forecast and by how much; whether it names health centers)."
+      ]
+    },
+    "U5": {
+      "result": "FAIL",
+      "note": "Headings name the field type only ('Dates', 'Money', 'Who can apply') and the words around them describe mechanics, not the point: the Dates table caption 'Every date the record of HRSA-27-017 gives, as published' restates the rows; its 'As published' column repeats the Day column as a raw stamp ('Jul 08, 2026 12:00:00 AM EDT'). On 363409 'Who can apply' is 16 bullets ending in 'Unrestricted', followed by 'Additional information on eligibility... N/A'. The about panel has no heading (visually hidden h2). Reads as a record dump.",
+      "fix": [
+        "index.astro: give each section a heading that states the point (e.g. 'Applications close 11 December 2026', '12 awards of up to $2.88 million') with the field name as a kicker.",
+        "Dates table: drop the 'As published' column from the page (keep it in the downloads) and lead with the three dates a reader acts on (posted, application due, award expected); fold archive/last-changed into the Source panel.",
+        "Who can apply: when the list contains 'Unrestricted', say 'Open to any type of applicant' and collapse the list; hide 'Additional information' when HRSA's text is 'N/A'."
+      ]
+    },
+    "S1": {
+      "result": "FAIL",
+      "note": "Measured in the browser at 1366 on 363111: gap between the On-this-page block (.onpage) and the about panel (section.panel) is 0 px (the panel's top border touches the last OnPage row; visible in sample1-1366-light-first-screen). Section gaps (block to next h2) are all 56 px; h2 to first block is 16 px under 'Dates' (h2 -> div.table-wrap) but 12 px under every other h2; blocks within a section 16 px; h3 above sub-lists 32 px.",
+      "fix": [
+        "src/styles/hc-funding.css (or the page's section.panel): add margin-top: var(--s5) to the about panel so it clears the OnPage list like the sections below it.",
+        "Give h2 + .table-wrap in .prose the same 12 px spacing as h2 + dl/ul (or set all h2 -> block gaps to one token)."
+      ]
+    },
+    "S2": {
+      "result": "PASS",
+      "note": "Every note (p.fund-small) measured at 1366 and 375 on 363111 and 363409: 16 px under the Dates table, 16 px under the Money dl, 16 px under the Description text, 16 px under the flags list. The only other value is 12 px for the attachments intro line, which sits under its h3 heading, not under a card. No note touches a card."
+    },
+    "S3": {
+      "result": "FAIL",
+      "note": "Placement is not careful at 1366: the about panel (section.panel) spans 1118 px holding a 2-column list that ends at about x=470, leaving two thirds of the box empty; the Money dl puts labels at x=123 and figures right-aligned at x=1082, a 750 px gulf with nothing between; the OnPage grid stops at x=860 leaving a stray strip beside it; the hero title wraps at 715 px with the right half of the first screen empty. No right-side panel, unlike the section pages that carry one (see D3).",
+      "fix": [
+        "index.astro: put the about panel facts (number, status, category, instrument, cost sharing) into a compact facts row or the right-side panel instead of a full-width card.",
+        "hc-funding.css .fund-kv in the Money section: cap the dl at about 32rem or render the four money figures as readout cards in one row.",
+        "Use the right column beside the hero/OnPage for the side panel or key facts so the first screen is balanced."
+      ]
+    },
+    "T1": {
+      "result": "PASS",
+      "note": "measure.json at 375 px: pageScrollWidth 375 on all three samples, scrollers [] and tooWide []; the Dates table restacks into cards (table 341 px wide). At 1366 both tables are 1118 px, no scroller, no cut cell in the full-page shots."
+    },
+    "T2": {
+      "result": "FAIL",
+      "note": "Dates table (363111, 1366): value columns are 231 / 320 / 180 px (Day, As published, Estimated or firm), not one width; the 'As published' column is a monospace raw stamp duplicating Day. Application packages table: 530 / 294 / 294 px and its dates are ISO ('2026-10-29') while every other date on the page is '29 October 2026'. Money figures are right-aligned and tabular but sit under no heading. Headings are short; no key is needed.",
+      "fix": [
+        "hc-funding.css .fund-table: set equal widths on the value columns (e.g. table-layout: fixed with col widths) after removing the 'As published' column.",
+        "index.astro packages table: format Opens/Closes with dayText() like the Dates table.",
+        "Money section: either a two-column table with a 'Amount' heading over the right-aligned figures, or readout cards (see U4)."
+      ]
+    },
+    "D1": {
+      "result": "FAIL",
+      "note": "measure.json dollars: withCents 0 on every sample; figures shown as '$20,960,000', '$2,880,000', '$320,000' (363111), '$75,000,000', '$10,000,000', '$0' (363159), '$5,149,000' (363409). The rubric asks for cents; the page says once 'Amounts are in US dollars, as HRSA published them', which covers the downloads but not the missing cents.",
+      "fix": [
+        "src/lib/hc-funding.ts moneyText(): format with two decimals ($20,960,000.00) as the other ClinX money pages do via src/lib/money.ts, or switch the readout cards to a stated short form ('$20.96 million') with the exact figure beside it."
+      ]
+    },
+    "D2": {
+      "result": "PASS",
+      "note": "jsOff on all three samples: text length with JS = without JS (4941/4941, 3089/3089, 4416/4416), figuresMissingWithoutJs []. The OnPage list, both tables, money figures and source links are in the HTML."
+    },
+    "D3": {
+      "result": "FAIL",
+      "note": "Reachable in two clicks (home main has a link to /health-centers/funding/, which links 190 opportunity pages; the Health centers menu also lists Funding). But the page has no right-side panel (asideNav false at both widths; document has no aside): the way back is a breadcrumb and a 'The funding calendar' pill in the bottom Pager, and sibling choice is only prev/next by id. On 363111 the Next link reads 'Teaching Health Center Graduate Medical Education (THCGME) Program', the same title as the page itself (it goes to 363324), so it looks like a link to itself.",
+      "fix": [
+        "index.astro: add the section's right-side panel (as on the health center state pages) with the way back to the funding calendar and the sibling choices: other opportunities due in the same month, and the other records of the same program.",
+        "src/components/Pager.astro use on this page: show the opportunity number (HRSA-27-0xx) with the title in prev/next so same-named programs are told apart."
+      ]
+    },
+    "D4": {
+      "result": "N/A",
+      "note": "The page is one funding opportunity and never asks the reader to pick a state."
+    },
+    "Q1": {
+      "result": "FAIL",
+      "note": "Beside refs/registry/sample1-1366-light-first-screen (dark hero band, a 232,731 headline number with four readout figures, chips to six chapters) and whose-pharmacies, this page matches them only in typography (same display face and h1 scale, breadcrumb). It has no readout cards, no visual, no annotation and no hierarchy beyond h2 per field; the first screen is a title, a provenance paragraph and an OnPage list, then a key-value box. Plainly below both references.",
+      "fix": [
+        "index.astro: build a hero readout band like /registry/ (estimated funding, number of awards, average award calculated by ClinX, days to due date) under the title.",
+        "Add one visual that carries the point: a date timeline showing forecast vs firm dates, or a bar placing the award among the calendar's other opportunities (see U2)."
+      ]
+    },
+    "Q2": {
+      "result": "FAIL",
+      "note": "Computed radii in main at 1366: 999px pills on the Firm/Estimated chips (span.fund-chip, border-radius 999px), the hero button a.btn and the Pager's 'The funding calendar' link; 20px on the about panel, the Dates table card and the Source panel (outside 4/6/8/10); 50% on the breadcrumb span.dot (a filled circle); 14px on the OnPage items at 375; the active nav item is a filled pill.",
+      "fix": [
+        "hc-funding.css .fund-chip: border-radius var(--r-sm) (4 px) instead of var(--pill).",
+        "Page cards (section.panel, .table-wrap.fund-table, dl.facts.panel): use 10 px at most (override --r-lg here or change the token in tokens.css).",
+        "a.btn and the Pager up-link: 6-8 px radius, same height as other controls.",
+        "Breadcrumb span.dot: remove or make it a 4 px square."
+      ]
+    },
+    "Q3": {
+      "result": "PASS",
+      "note": "Looked at 1366 and 375 dark shots of 363159 and 363409 and light shots of all three: lowContrastCount 0 in both themes on every view; panels, table card and Source panel switch to dark surfaces; Firm (green) and Estimated (amber) chips keep their meaning and are readable on dark; no light box left in dark or the reverse."
+    },
+    "Q4": {
+      "result": "FAIL",
+      "note": "Sentences that only explain the page or repeat provenance: 'Everything below is as HRSA published it in the file of 16 November 2026' (lede), 'Every date the record... gives, as published' (table caption), 'Amounts are in US dollars, as HRSA published them', 'The description is HRSA's own text, printed as HRSA published it with its markup removed', 'The names of the files attached on Grants.gov. The files themselves are there.', 'A flag sorts and filters the calendar. It is a match on words or on a number and says nothing about who may take part.' The 'as published' point is said five times. Lede on 363111 says 'on Grants.gov' twice in two sentences.",
+      "fix": [
+        "index.astro: say once, in the Source section, that figures and text are as HRSA published them; delete the repeats in the lede, Dates caption, Money note and Description note.",
+        "Delete the attachments intro line and the 'A flag sorts and filters the calendar' explanation (the calendar page can explain its own filter).",
+        "Lede: one mention of Grants.gov."
+      ]
+    }
+  },
+  "shots": {
+    "1366-light": {
+      "path": "templates/health-centers/funding/[id]/index/d1de37470b68/1366-light.jpg",
+      "sha256": "sha256:0c1023d68ce0f357a1ca02c2d73b3eda4ddda1effeb608a602a1f38381717924"
+    },
+    "1366-dark": {
+      "path": "templates/health-centers/funding/[id]/index/d1de37470b68/1366-dark.jpg",
+      "sha256": "sha256:f4ea5eb22346563ec138db02b667496b93079f80d0ab277c330539a06881c8bd"
+    },
+    "375-light": {
+      "path": "templates/health-centers/funding/[id]/index/d1de37470b68/375-light.jpg",
+      "sha256": "sha256:26f4cfedd912d4ce57046c51270b48569dd14c6062f90186ce5a092f7cfcbe14"
+    },
+    "375-dark": {
+      "path": "templates/health-centers/funding/[id]/index/d1de37470b68/375-dark.jpg",
+      "sha256": "sha256:612c34a4853e9f4254f28c479a1b0c966527813e907f59dcc780d9e0e48ee990"
+    }
+  }
+}

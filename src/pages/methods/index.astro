@@ -12,10 +12,17 @@ import { HC_HOME } from '../../lib/site';
 import { recordsSource } from '../../lib/hc-records';
 import { FUNDING_HOME } from '../../lib/hc-funding';
 import { AREAS_PATH } from '../../lib/hc-areas';
-import { medicaidCounts } from '../../lib/hc-medicare';
+import { medicaidByState, medicaidCounts } from '../../lib/hc-medicare';
 
 const medicaid = medicaidCounts();
 const medicaidStates = medicaid.states.map((s) => stateName(s)).join(' and ');
+const lower = (label: string): string => label.charAt(0).toLowerCase() + label.slice(1);
+const medicaidConfirmed = medicaidByState()
+  .map((s) => {
+    const done = s.fields.filter((f) => f.confirmed).map((f) => lower(f.label));
+    return done.length === 0 ? `${stateName(s.state)} has no field confirmed yet` : `${stateName(s.state)} has ${done.length} of ${s.fields.length} confirmed: ${done.join('; ')}`;
+  })
+  .join('. ');
 const data = getDataset();
 const views = buildViews(data);
 const byFiling = new Map(views.map((v) => [v.filing.filingId, v]));
@@ -174,7 +181,7 @@ const comparisonCount = differences.length - formCount;
     The cost reports come from CMS's file of health center cost reports (Form CMS-224-14). ClinX keeps the reports of Rhode Island and Massachusetts health centers and the worksheet cells on a written list, each number as filed. The names of the people who sign a report are not kept, and no number is added to another. A report is tied to a health center in only two ways: its grant number field holds that health center's exact grant number, or a check written down with its reason ties it. That check needs the same Medicare number's other reports to hold the exact grant number, and the report's street number and ZIP code to match the health center's HRSA record. A report that fits neither way reads not_tied and counts toward no health center.
   </p>
   <p>
-    For each state read so far ({medicaidStates}), ClinX lists {medicaid.fields / Math.max(medicaid.states.length, 1)} fields of how its Medicaid program pays health centers. A field gets a value only when its words are quoted from a saved copy of the state's own document, the quote is found in that copy, and a separate checker agrees that the value says no more than the quote. Until then the field reads not confirmed and holds no value. {medicaid.confirmed === 0 ? 'No field is confirmed yet.' : `${medicaid.confirmed} of ${medicaid.fields} fields are confirmed.`}
+    For each state read so far ({medicaidStates}), ClinX lists {medicaid.fields / Math.max(medicaid.states.length, 1)} fields of how its Medicaid program pays health centers. A field gets a value only when its words are quoted from a saved copy of the state's own document, the quote is found in that copy, and a separate checker agrees that the value says no more than the quote. Until then the field reads not confirmed and holds no value. {medicaid.confirmed === 0 ? 'No field is confirmed yet.' : `${medicaidConfirmed}. The other fields read not confirmed.`} The fields are shown on <a href={`${HC_HOME}#medicaid-heading`}>the health centers page</a>.
   </p>
 
   <p class="doc-part" id="part-all">All ClinX data</p>

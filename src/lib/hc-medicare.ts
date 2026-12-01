@@ -40,6 +40,72 @@ export function medicaidCounts(): { states: string[]; fields: number; confirmed:
   };
 }
 
+/** The seven Medicaid fields, in the table's order, each in plain words. */
+export const MEDICAID_FIELDS: Record<string, string> = {
+  method: 'How the state pays',
+  base_rate: 'How each base rate was set',
+  yearly_update: 'The yearly update',
+  scope_change: 'When services change',
+  managed_care: 'When a managed care plan pays less',
+  billable_visit: 'What counts as a visit',
+  published_rates: 'Where the rates are published',
+};
+
+export interface MedicaidQuote {
+  text: string;
+  page: string;
+}
+
+export interface MedicaidField {
+  field: string;
+  label: string;
+  confirmed: boolean;
+  value: string;
+  quotes: MedicaidQuote[];
+  document: string;
+  url: string;
+  effective: string;
+  verified: string;
+}
+
+/** The stored quote, '"words" (page) | "words" (page)', split back into its parts. */
+export function splitQuotes(stored: string): MedicaidQuote[] {
+  if (stored.trim() === '') return [];
+  return stored.split(/(?<=\)) \| (?=")/).map((part) => {
+    const t = part.trim();
+    const cut = t.lastIndexOf('" (');
+    if (!t.startsWith('"') || cut < 1 || !t.endsWith(')')) throw new Error(`medicaid.csv: a quote is not "words" (page): ${t.slice(0, 60)}`);
+    return { text: t.slice(1, cut), page: t.slice(cut + 3, -1) };
+  });
+}
+
+/** Each state's Medicaid fields, in the order of MEDICAID_FIELDS. A field not confirmed carries no value, quote or source. */
+export function medicaidByState(): { state: string; fields: MedicaidField[] }[] {
+  const rows = parseCsv(text('medicaid.csv'));
+  const states = [...new Set(rows.map((r) => r['state']!))].sort();
+  const order = Object.keys(MEDICAID_FIELDS);
+  return states.map((state) => ({
+    state,
+    fields: rows
+      .filter((r) => r['state'] === state)
+      .sort((x, y) => order.indexOf(x['field']!) - order.indexOf(y['field']!))
+      .map((r) => {
+        const confirmed = r['status'] === 'confirmed';
+        return {
+          field: r['field']!,
+          label: MEDICAID_FIELDS[r['field']!] ?? r['field']!,
+          confirmed,
+          value: confirmed ? r['value']! : '',
+          quotes: confirmed ? splitQuotes(r['quote']!) : [],
+          document: confirmed ? r['document']! : '',
+          url: confirmed ? r['source_url']! : '',
+          effective: confirmed ? r['effective_date']! : '',
+          verified: confirmed ? r['last_verified']! : '',
+        };
+      }),
+  }));
+}
+
 /** The JSON files the ClinX assistant server reads, built from the same copies. */
 export const MEDICARE_JSON = ['rate', 'cost-reports', 'medicaid'] as const;
 

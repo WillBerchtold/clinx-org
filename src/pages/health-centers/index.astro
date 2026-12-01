@@ -10,6 +10,7 @@ import Arrow from '../../components/Arrow.astro';
 import PageHead from '../../components/PageHead.astro';
 import Base from '../../layouts/Base.astro';
 import MedicareRate from '../../components/hc/MedicareRate.astro';
+import MedicaidFields from '../../components/hc/MedicaidFields.astro';
 import { fileGroups, partCards, partDays, sizeOf } from '../../lib/hc-hub';
 import { HC_HOME, HC_NAME } from '../../lib/site';
 import { costReportSource } from '../../lib/hc-medicare';
@@ -22,7 +23,7 @@ const groups = fileGroups();
 <Base
   title={HC_NAME}
   crumbs={[{ name: HC_NAME, path: HC_HOME }]}
-  description="Public information about federally funded health centers, packaged from the agencies' own files: what each health center reported to HRSA, HRSA's funding opportunities and Federal Register dates on one calendar, the shortage areas HRSA designates, and Medicare's per-visit rate and the cost reports health centers file with CMS. Every page links to the file it came from."
+  description="Public information about federally funded health centers, packaged from the agencies' own files: what each health center reported to HRSA, HRSA's funding opportunities and Federal Register dates on one calendar, the shortage areas HRSA designates, Medicare's per-visit rate and the cost reports health centers file with CMS, and how Medicaid pays health centers in Rhode Island and Massachusetts. Every page links to the file it came from."
 >
   <PageHead title={HC_NAME} trail={[{ label: 'ClinX' }]}>
     <p class="lede">Public information about federally funded health centers, packaged from the files that federal agencies publish. Each page links to the file it came from.</p>
@@ -56,6 +57,8 @@ const groups = fileGroups();
   <p class="small muted">Each count is a count of rows in the agencies' files on the day shown above.</p>
 
   <MedicareRate />
+
+  <MedicaidFields />
 
   <section class="section" aria-labelledby="made-heading">
     <div class="section-head">

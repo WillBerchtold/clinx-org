@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { MEDICARE_FILES, csvRows, medicareProblems } from '../scripts/hc/medicare.mjs';
 import {
   COST_REPORT_STATES,
+  MEDICAID_FIELDS,
   MEDICARE_DOWNLOADS,
   areaFactors,
   costReportsOf,
@@ -17,6 +18,8 @@ import {
   medicareJson,
   rateLine,
   signed,
+  medicaidByState,
+  splitQuotes,
 } from '../src/lib/hc-medicare';
 import moneyComponent from '../src/components/hc/MedicareCostReports.astro?raw';
 import rateComponent from '../src/components/hc/MedicareRate.astro?raw';
@@ -60,8 +63,33 @@ describe('the copy of the Medicare tables', () => {
 describe('the Medicaid fields', () => {
   it('refuses a field not confirmed that holds a value', () => {
     const files = copies();
-    files['medicaid.csv'] = files['medicaid.csv']!.replace('MA,base_rate,not_confirmed,,', 'MA,base_rate,not_confirmed,a guess,');
-    expect(medicareProblems(files)).toContain('medicaid.csv MA base_rate: not confirmed, yet holds a value or a source');
+    files['medicaid.csv'] = files['medicaid.csv']!.replace('MA,billable_visit,not_confirmed,,', 'MA,billable_visit,not_confirmed,a guess,');
+    expect(medicareProblems(files)).toContain('medicaid.csv MA billable_visit: not confirmed, yet holds a value or a source');
+  });
+
+  it('shows a confirmed field with its document and quotes, and a field not confirmed with nothing at all', () => {
+    for (const s of medicaidByState()) {
+      expect(s.fields.map((f) => f.field)).toEqual(Object.keys(MEDICAID_FIELDS));
+      for (const f of s.fields) {
+        if (f.confirmed) {
+          expect(f.value).not.toBe('');
+          expect(f.quotes.length).toBeGreaterThan(0);
+          for (const q of f.quotes) expect(q.text).not.toBe(''), expect(q.page).not.toBe('');
+          expect(f.url.startsWith('https://')).toBe(true);
+          expect(f.effective).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+        } else {
+          expect([f.value, f.document, f.url, f.effective, f.quotes.length]).toEqual(['', '', '', '', 0]);
+        }
+      }
+    }
+  });
+
+  it('splits a stored quote at its page marks, even when a page mark holds brackets', () => {
+    expect(splitQuotes('"One. Two" (page 2 (PDF page 4)) | "Three" (footer)')).toEqual([
+      { text: 'One. Two', page: 'page 2 (PDF page 4)' },
+      { text: 'Three', page: 'footer' },
+    ]);
+    expect(() => splitQuotes('no quote marks')).toThrow();
   });
 
   it('lists Rhode Island and Massachusetts, every field without a value until confirmed', () => {

@@ -1,0 +1,70 @@
+---
+/**
+ * How each state's Medicaid program pays health centers, field by field, for the states read so far.
+ * A confirmed field shows the state's own words, the document and the quotes it rests on. A field not
+ * confirmed shows only that: no value, no source, and no reason that could read as a value.
+ * Shown on the front page of the health centers section, under Medicare.
+ */
+import Arrow from '../Arrow.astro';
+import { MEDICARE_DATA, medicaidByState } from '../../lib/hc-medicare';
+import { formatDay } from '../../lib/hc-records';
+import { stateName } from '../../lib/states';
+
+const states = medicaidByState();
+---
+
+<section class="section hc-medicaid" aria-labelledby="medicaid-heading">
+  <div class="section-head">
+    <h2 id="medicaid-heading">How Medicaid pays health centers</h2>
+    <p>Each state’s Medicaid program pays health centers its own way. ClinX has read {states.map((s) => stateName(s.state)).join(' and ')} so far. A field shows what the state’s own document says, with the quote beside it. A field reads Not confirmed until its quote has been found in a saved copy of the document and a separate check agrees.</p>
+  </div>
+
+  {
+    states.map((s) => (
+      <div class="table-wrap stack">
+        <table role="table">
+          <caption><span>{stateName(s.state)}: Medicaid payment to health centers, {s.fields.filter((f) => f.confirmed).length} of {s.fields.length} fields confirmed</span></caption>
+          <thead role="rowgroup">
+            <tr role="row">
+              <th role="columnheader" scope="col">Field</th>
+              <th role="columnheader" scope="col">What the state’s document says</th>
+              <th role="columnheader" scope="col">Source</th>
+            </tr>
+          </thead>
+          <tbody role="rowgroup">
+            {s.fields.map((f) => (
+              <tr role="row" data-status={f.confirmed ? 'confirmed' : 'not_confirmed'}>
+                <th role="rowheader" scope="row">{f.label}</th>
+                <td role="cell" class="wide-cell" data-label="What the state’s document says">
+                  {f.confirmed ? (
+                    <>
+                      <p>{f.value}</p>
+                      <details class="hc-quote">
+                        <summary>The document’s own words</summary>
+                        {f.quotes.map((q) => (
+                          <blockquote>“{q.text}” <span class="small muted">({q.page})</span></blockquote>
+                        ))}
+                        <p class="small muted">Checked against the saved copy on {formatDay(f.verified)}.</p>
+                      </details>
+                    </>
+                  ) : (
+                    <span class="muted">Not confirmed</span>
+                  )}
+                </td>
+                <td role="cell" class="wide-cell" data-label="Source">
+                  {f.confirmed ? (
+                    <span><a href={f.url}>{f.document}</a>, effective {formatDay(f.effective)}</span>
+                  ) : (
+                    <span class="muted">None yet</span>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    ))
+  }
+  <p class="small muted">Public information about how Medicaid pays health centers. Not billing, coding or legal advice. A state not shown has not been read.</p>
+  <div class="btn-row"><a class="btn ghost" href={`${MEDICARE_DATA}medicaid.csv`} download>The Medicaid fields (CSV) <Arrow /></a></div>
+</section>

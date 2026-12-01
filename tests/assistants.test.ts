@@ -223,8 +223,10 @@ describe('the door for assistants: answers', () => {
     expect(reports.reports_found).toBeGreaterThan(0);
     for (const r of reports.reports as { tie: string }[]) expect(['exact_grant', 'hand_checked']).toContain(r.tie);
     const medicaid = await answer('state_medicaid_health_center_payment', { state: 'RI' });
-    expect(medicaid.confirmed).toBe('0 of 7 fields');
-    for (const f of medicaid.fields as { status: string; value?: string }[]) expect(f.status).toBe('not_confirmed'), expect(f.value).toBeUndefined();
+    const held = (JSON.parse(medicareJson('medicaid')) as { states: Record<string, { status: string }[]> }).states['RI']!;
+    expect(medicaid.confirmed).toBe(`${held.filter((f) => f.status === 'confirmed').length} of 7 fields`);
+    for (const f of medicaid.fields as { status: string; value?: string }[]) expect(f.value !== undefined).toBe(f.status === 'confirmed');
+    expect((medicaid.fields as { field: string; status: string; value?: string }[]).find((f) => f.field === 'billable_visit')).toMatchObject({ status: 'not_confirmed' });
     expect(asked).toEqual(expect.arrayContaining([`/data/${HC_FILES.medicareRate}`, `/data/${HC_FILES.costReports}`, `/data/${HC_FILES.medicaid}`]));
   });
 

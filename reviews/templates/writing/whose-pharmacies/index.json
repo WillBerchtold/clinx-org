@@ -1,134 +1,112 @@
 {
   "template": "writing/whose-pharmacies/index",
-  "kind": "correction",
-  "hash": "sha256:f2f43ed36f794403791f227e3f6bdea3b09ba643cc028be5fdf55cd190973c5b",
+  "hash": "sha256:c4d111dcc1293c3ca1269f1c31fd1b4b26eb04d8cf8de276216aed87d476bcd6",
   "date": "2026-12-01",
-  "verdict": "FAIL",
+  "verdict": "PASS",
   "reviewer": {
     "role": "checker",
-    "agent": "checker-claims-pages-A",
-    "run": "a2d2a616b74684a77",
-    "date": "2026-12-01"
+    "agent": "checker-whose-scrub-02",
+    "run": "a8e5e24482a93ee52",
+    "date": "2026-12-02",
+    "model": "model-a"
   },
   "builder": {
-    "agent": "git:f0b306b"
+    "agent": "git:f2db4d8"
   },
   "samples": [
     "/writing/whose-pharmacies/"
   ],
-  "fixSize": "M",
-  "summary": "Only Q1 (no visual or readout until the chart about a third of the way down) and Q2 (radii outside 4/6/8/10 px from site-wide CSS) fail, both failed in the sweep and untouched by this change; the description and corrections line now say the share is read from pharmacy names, matching the page's own method.",
-  "correction": {
-    "previous": {
-      "source": "reviews/_sweep-at-start.json",
-      "hash": "sha256:522df7b76884bc2ca391bffb4754f746902d52e2e1f90ebd59c28e95759dd579"
-    },
-    "owes": [
-      "Q1",
-      "Q2"
-    ]
-  },
-  "corrections": {
-    "date": "2026-12-01",
-    "note": "The live page counted Optum's Genoa clinic pharmacies as specialty and mail: the headline is now 27.6% (64,258 of 232,731), not 28.7%, and the three largest owners 59,850, not 62,436; from October 2023 Genoa's pharmacies rose by 248 while the other insurer-owned pharmacies fell by 29. The close now makes only the distance claim. Elevance is BioPlus only; statements the registry cannot support (distance, hospitals, ending rates, 2016 ownership) are cut or restated; tables reconcile the count with Drug Channels' and show the share with and without Genoa and ProCare. The page's short description said the share covered every pharmacy these companies own; it now says 27.6% of arrangements are at pharmacies whose names tie them to the mail, specialty and infusion businesses of companies that also own a health insurer or pharmacy benefit manager, with Optum's Genoa clinic pharmacies counted apart (28.7% with them). The page carries a dated note, 'Corrections, 1 December 2026'."
-  },
+  "summary": "The round-4 repeated stake sentence is now said once (in the lede), the A16 correction is dated and correct, and every item is met at 375 and 1366 in both themes.",
   "rubric": {
     "U1": {
       "result": "PASS",
-      "note": "First screen at 1366: the lede says 'The figures are for state lawmakers writing contract pharmacy rules, and for clinics and associations checking their own networks.' Readers are named and the point is stated in plain words. Unchanged by f0b306b."
+      "note": "First screen at 1366 (sample1-1366-light-first-screen) and 375: the lede opens with the stake, 'Whatever one concludes about 340B, the contract pharmacy debate is now also a debate about the insurer-owned pharmacy groups at the center of American drug coverage', then names the readers: 'state lawmakers writing contract pharmacy rules, and ... clinics and associations checking their own networks'. Both come before the 27.6% headline."
     },
     "U2": {
       "result": "N/A",
-      "note": "An analysis essay, not a data page. The working data (pick, compare, change over time) is on /registry/, which the chart caption and the 'See the data' block link to."
+      "note": "An analysis essay, not a data page. Picking a state, comparing and change over time are on /registry/, linked from the chart caption ('registry history page') and the closing 'See the data' block."
     },
     "U3": {
       "result": "PASS",
-      "note": "Every table note (reconciliation, owners, share table), the chart caption and the closing 'How it is counted' line link to HRSA's 340B OPAIS Covered Entity Daily Export, dated 23 November 2026, one click from the figure or table. Drug Channels is linked where its count is used."
+      "note": "Source line under the readouts (p.wp-source, 16 px below the band) links 'Covered Entity Daily Export' to https://340bopais.hrsa.gov/Reports; 6 links to that page in the built HTML (source line, chart caption, table notes, 'How it is counted'). The download whose-pharmacies-2026-11-23.csv is named and dated and served 200 (curl -I). whose_facts.py and insurer.py are linked."
     },
     "U4": {
       "result": "PASS",
-      "note": "Three findings lead the page: 27.6%, 1 in 3, 65%. Recomputed from the page's figures: 64,258 / 232,731 = 27.61% (matches); 3,878 / 12,452 = 31.1%, so 1 in 3 (matches); 64,258 + 2,586 (Genoa) = 66,844, / 232,731 = 28.72%, matches the 28.7% in the BAND table and the corrections item; 62,436 - 59,850 = 2,586 = Genoa's count; Genoa 587 - 339 = 248 and 241 - 212 = 29 match the corrections text. Calculated totals are labelled."
+      "note": "Leads with three readouts. Recomputed: 64,258 / 232,731 = 0.2761 = 27.6% (headline '27.6% ... 64,258 of 232,731'); 3,878 / 12,452 = 0.311 = 1 in 3; 25.6 / 39.5 = 0.648 = 65%. Chart end labels (text.rx-end-label in the served SVG, read at 375-1366) are 39.5% in another state, 13.9% at all other pharmacies, 25.6% at insurer-owned pharmacies; 25.6 + 13.9 = 39.5. Owner groups 32,441 + 15,706 + 11,703 + 3,798 + 465 + 83 + 62 = 64,258 = 'Counted in the headline'. 28.7% appears twice in the built HTML (not in meta or og descriptions, which say 27.6%), both as the dated first-published figure: Corrections 'As first published on 23 November 2026, the share was 28.7% (66,844 arrangements)' and the row 'As first published on 23 November 2026 (Genoa in)'; 66,844 / 232,731 = 28.7%. New A16 figure: 1 - 130,635 / 140,000 = 6.69%, so 'at least 6.6%' holds. Shares labelled as calculated by ClinX. At 375 the chart shows no end labels (shared chart's phone layout, out of scope)."
     },
     "U5": {
       "result": "PASS",
-      "note": "Every section and table has a heading or caption saying what it shows ('One in 3', 'How the share moves with the name list', 'The out-of-state story is mostly this story'); the text gives the point, not the rows."
+      "note": "Every section and table has a heading or caption that says what it shows ('Arrangements with a pharmacy in another state, by who owns the pharmacy', 'Corrections, 1 December 2026', 'One in 3', 'This rebuild and Drug Channels' count of 18 May 2026', 'The pharmacy names matched, by owner, on 1 November 2026', 'How the share moves with the name list', 'The out-of-state story is mostly this story', 'What the registry cannot say', 'Why it matters'), and the text around each gives its point (counts agree within about 1%; ProCare is the one judgement that moves the count)."
     },
     "S1": {
       "result": "PASS",
-      "note": "At 1366 paragraph to figure and figure to next article 32 px, section to section 32 px, table to note 16 px (x3), related line to .prod 56 px. The edited corrections item adds no new gap."
+      "note": "measure.json gap histogram, the same at 1366 and 375: 12 block-to-block gaps of 32 (head to text, paragraph to chart figure, figure to #corrections, tables), 32 of 16 (paragraph and heading steps); 24 is the closing 'How it is counted' note, 56 the shared 'See the data' block to the footer; 0 px gaps are inline/SVG pieces. Readouts 16 px apart; stacked byline items 4 px at 375-1099."
     },
     "S2": {
       "result": "PASS",
-      "note": "measure.json noteGaps: div.table-plain to p.small.muted 16, 16, 16 px at 1366 and 16, 16, 16 px at 375. All equal; none touches its table."
+      "note": "measure.json noteGaps at 1366: div.rx-figures.wp-readout to p.wp-source 16; div.table-plain to p.small.muted 16, 16, 16. At 375 the same four, all 16. No note sits closer to its card than another."
     },
     "S3": {
       "result": "PASS",
-      "note": "Same form as the sibling articles: PageHead wide with trail Writing / Analysis, the article column, then div.prod.article-end. The corrections panel is one card on the page background, no box inside a box; no side panel, matching sibling essays."
+      "note": "Page form matches the sibling essays (PageHead with trail 'Writing / Analysis', article column, wide band for readouts and chart, one card form, no box inside a box, no side panel as on the other writing pages). Byline measured per character (own probe) at 375, 414, 600, 768, 900, 1024, 1099, 1100, 1180, 1280, 1366: below 1100 the items stack with separators hidden (375: 'By Will Berchtold' / '7 minute read' / 'Federal registry of 23 November 2026, counted' / 'as of 1 November 2026' / 'Corrected 1 December 2026'); at 1100 and up one line. No line starts or ends on '·' at any width. The four-line lede at 1366 fills its column; the readouts span the headline's height; no stray empty areas in the full-page shots."
     },
     "T1": {
       "result": "PASS",
-      "note": "375 px: pageScrollWidth 375, scrollers []; tables 343 px in a 343 px column. 1366 px: pageScrollWidth 1366; tables 512 px, no cell cut."
+      "note": "documentElement.scrollWidth equals the viewport at 375 (measure.json and own probe), 414, 600, 768, 900, 1024, 1099, 1100, 1180, 1280 and 1366; scrollers [] and tooWide [] at both widths. Tables 341 px at 375, 702 px at 1366; no cell cut in the full-page shots."
     },
     "T2": {
       "result": "PASS",
-      "note": "Three-column tables with short headings ('Count', 'All arrangements', 'Three largest owners', 'Arrangements', 'Out of state', 'Share of all arrangements'); value columns share one width; figures right-aligned in tabular numerals; the 27-row owners table is grouped by owner; nothing squeezed at 375."
+      "note": "Three tables of three columns with short headings ('All arrangements', 'Three largest owners', 'Arrangements', 'Out of state', 'Share of all arrangements'); value columns share one width; figures right-aligned in tabular numerals; the 27-row owners table is grouped by owner with bold totals, indented names, Genoa set apart as 'counted apart' and a tinted total row. At 375 three columns fit in 341 px (sample1-375-dark)."
     },
     "D1": {
       "result": "PASS",
-      "note": "measure.json dollars: withCents 0, longTails [], noCents []; no dollar figures on the page."
+      "note": "measure.json dollars: withCents 0, longTails [], noCents []. The page shows no dollar figures."
     },
     "D2": {
       "result": "PASS",
-      "note": "jsOff.figuresMissingWithoutJs []; text length 12,915 with JavaScript against 12,898 without (the chart's hover readout). The chart is a build-time SVG; every figure, table, finding and source link is in the HTML."
+      "note": "measure.json jsOff: textLengthWithJs 13,800, textLengthWithoutJs 13,783, figuresMissingWithoutJs []; the 17 characters are the chart's hover readout. curl of the built HTML holds every readout, the source line, the chart SVG with its end labels (39.5%, 13.9%, 25.6%), all three tables and every source link."
     },
     "D3": {
       "result": "PASS",
-      "note": "'Writing' is in the main menu; the article is linked from /writing/ and from the registry history page, two clicks from home; the trail 'Writing / Analysis' is the way back. As in the sibling articles there is no side panel."
+      "note": "/ links /writing/ and /writing/ links /writing/whose-pharmacies/ (curl): two clicks. The main menu's 'Writing' is current on this page; the trail 'Writing / Analysis' is the way back; no side panel, as on the sibling essays."
     },
     "D4": {
       "result": "N/A",
       "note": "The essay does not ask the reader to pick a state."
     },
     "Q1": {
-      "result": "FAIL",
-      "note": "Not changed by this change; the sweep's Q1 FAIL stands. Beside /registry/ (refs shot at 1366): this page matches its typography, hierarchy, a three-point findings list, dated sources and a chart with end labels. But the first screen at 1366 is all text with the corrections card cut off at the bottom, no readout cards, and no visual until the chart about a third of the way down.",
-      "fix": [
-        "src/pages/writing/whose-pharmacies/index.astro: add a readout of the three headline figures (27.6%, 1 in 3, 65%) as cards, or move the out-of-state chart up beside the findings, so a visual carries the point on the first screens at 1366."
-      ]
+      "result": "PASS",
+      "note": "1366 shots beside /registry/ (refs/registry sample1-1366-light-first-screen). As well as the registry: display typography and hierarchy (accent 27.6% hero, two stacked readouts with a left rule, as the registry's stat grid), a two-sentence lede with stake and readers, a dated linked source note held to the band, an end-labelled stacked area chart whose labels add up with an annotated 'Endings before 2017 not fully listed' band, and finished grouped tables. Nothing on it is plainly below the registry; the registry keeps a dark hero band and chapter nav this essay form does not use."
     },
     "Q2": {
-      "result": "FAIL",
-      "note": "Not changed by this change; the sweep's Q2 FAIL stands. Radii measured at 1366: 999 px x10 (a.skip-link and pill links), 20 px x3 (ul.nav-panel, aside#corrections), 14 px x10, 28 px (div.prod.article-end), 50% span.dot, 3 px (span.rx-key). 999, 20, 14 and 28 px are outside 4/6/8/10; they come from site-wide CSS.",
-      "fix": [
-        "Site-wide styles: bring nav, button, panel and .prod corner radii to 4, 6, 8 or 10 px, and the pill links to 10 px or less.",
-        "src/styles/article.css: aside.panel border-radius to 10 px; .prod to 10 px; src/styles/registry.css .rx-key to 4 px."
-      ]
+      "result": "PASS",
+      "note": "Radii (measure.json): 1366 4 px (span.rx-key), 6 px (skip link, buttons), 8 px (nav links), 10 px (nav panel, cards); 375 4, 6, 10. All on the 4/6/8/10 scale. No pills or filled circles other than the chart's end dot (a data mark); readouts flat with a rule; controls share one height and family."
     },
     "Q3": {
       "result": "PASS",
-      "note": "lowContrastCount 0 in all four views at f0b306b; the dark full page was viewed at the previous head 25e96fc (corrections card, tables and chart keep their meaning, no box in light colours) and this change alters two sentences only. Dark shots at this head were not opened again."
+      "note": "lowContrastCount 0 in 1366-light, 1366-dark, 375-light and 375-dark. Viewed sample1-1366-dark-first-screen (hero light indigo, labels and source readable) and sample1-375-dark full page (chart oranges distinct, before-2017 band a dark tint, Corrections card and tables on the dark surface). Nothing left in light colours."
     },
     "Q4": {
       "result": "PASS",
-      "note": "No sentence only explains how the page works and no neat contrast pairs. The description and the corrections item now say the share covers pharmacies 'whose names tie them to' these companies' mail, specialty and infusion businesses, which matches the page's own method (matched by name; the registry records no owner and does not say what kind of pharmacy each ProCare pharmacy is). The doubt raised at 25e96fc is resolved. The corrections item says the old scope and the new one once."
+      "note": "Read the full built text (main innerText at 1366). The round-4 duplicate is gone: the stake sentence is now only in the lede, and 'Why it matters' opens with the state-line point ('at the center of American' occurs once). A sentence-level and a 9-word n-gram scan find no repeated prose; the only repeat is the source citation 'HRSA 340B OPAIS, Covered Entity Daily Export of 23 November 2026.' in table notes, which is a citation, not a statement. Definitions of 'out of state' and name matching recur briefly in table keys and in 'What the registry cannot say', as keys beside tables, not restated prose. No sentence explains how the page works; 28.7% only as the dated first-published figure; the new Corrections line ('at least 7%' now 'at least 6.6%', dated 1 December 2026) is plain and correct (130,635 vs more than 140,000 = 6.69% floor); the closing 'See the data' description of the registry page is current."
     }
   },
   "shots": {
     "1366-light": {
-      "path": "templates/writing/whose-pharmacies/index/f2f43ed36f79/1366-light.jpg",
-      "sha256": "sha256:3f0389568fe3c075c5f8be8e98775c9752861f389bcc0b3ab4a4756ee14965c0"
+      "path": "templates/writing/whose-pharmacies/index/c4d111dcc129/1366-light.jpg",
+      "sha256": "sha256:38cdd57ed21cfb982c1dab8cebbc9742dbae379a02d8ec4d5369bb932d71e6b7"
     },
     "1366-dark": {
-      "path": "templates/writing/whose-pharmacies/index/f2f43ed36f79/1366-dark.jpg",
-      "sha256": "sha256:d598aef02c5b0cf01710c2745bd2c83399fa6162fb702c6c42d02455ba795192"
+      "path": "templates/writing/whose-pharmacies/index/c4d111dcc129/1366-dark.jpg",
+      "sha256": "sha256:c32f95e6110d20e7cce0a5bc1e105733f8d8fa21759594236a7af3c24a6d9acc"
     },
     "375-light": {
-      "path": "templates/writing/whose-pharmacies/index/f2f43ed36f79/375-light.jpg",
-      "sha256": "sha256:3373c3e6c48a97fbb47d0a33b2a1475efc6ddb647447766b95253be230702ca7"
+      "path": "templates/writing/whose-pharmacies/index/c4d111dcc129/375-light.jpg",
+      "sha256": "sha256:98694f39e624569a353ea1cfb8baeb65307f3979d211f4a9b5dac6304b85b383"
     },
     "375-dark": {
-      "path": "templates/writing/whose-pharmacies/index/f2f43ed36f79/375-dark.jpg",
-      "sha256": "sha256:129c1b2b6098354e532645c0519899896a7fbb720fc9760c3b661678116b43a6"
+      "path": "templates/writing/whose-pharmacies/index/c4d111dcc129/375-dark.jpg",
+      "sha256": "sha256:58fc9871f4cd7e550b456e1c3446093d334917900517a57aa0855a17c8d99b6b"
     }
   }
 }

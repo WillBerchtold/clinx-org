@@ -1,143 +1,50 @@
 {
   "template": "index",
-  "hash": "sha256:3aebb2a19ec72645d4f37639b5e06cb7a7d750975dc31276b4c6a79856f17d79",
-  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 106a1f7) did not change; the screenshots moved outside the repository unchanged. Re-keyed on 1 Dec 2026 when the hash was split from the shared unit (was sha256:44fbaa543e86f3bddfa6f7d03be6aa14851ed15de0cca4141f563b74fa96019b); the review and screenshots are unchanged.",
-  "date": "2026-12-01",
-  "verdict": "FAIL",
-  "reviewer": {
-    "role": "checker",
-    "agent": "checker-sweep-15",
-    "run": "a7987f2d1d0639b61",
-    "date": "2026-12-01"
-  },
-  "builder": {
-    "agent": "git:106a1f7"
-  },
-  "samples": [
-    "/"
-  ],
-  "fixSize": "M",
-  "summary": "The home page nests boxes inside boxes (map card holding a readout box and four bordered link cards), leaves its hero figures unlinked, and uses pill and 14-28 px radii throughout.",
+  "hash": "sha256:e45b6c2c76465c1cc48d704340cca8f15748759f6e0a01d774b5110d3577c21b",
+  "date": "2026-12-02",
+  "verdict": "PASS",
+  "reviewer": { "role": "checker", "agent": "checker-standard-index-fixcheck", "run": "a772c356d19fc8ef7", "date": "2026-12-02" },
+  "builder": { "agent": "git:ef48f9e" },
+  "samples": ["/"],
+  "summary": "Second check after the capped delta, at the editor's request: F1 and F2 are fixed in the diff and on the built page; all 37 claims rows hold, the new and changed rows (C31, C35, C36, C37) verified against their sources; one low (F3) on C35's source.",
   "rubric": {
-    "U1": {
-      "result": "PASS",
-      "note": "1366 first screen (sample1-1366-light-first-screen.png): H1 'ClinX puts healthcare tools and data within reach of every clinic' and lede 'the most capable tools are gated behind six-figure contracts... out of reach for most clinics' name the reader (clinics of any size) and why it matters."
-    },
-    "U2": {
-      "result": "N/A",
-      "note": "Home page is a landing page that routes to the data sections (scorecard, health centers, tools); it is not a data page, so pick/compare/change is owed by the section pages."
-    },
-    "U3": {
-      "result": "FAIL",
-      "note": "The four hero figures (6 states, 264 bills, 3 tools, 0 cookies) are plain <li> with no link (checked in the browser: 4 of 4 'nolink'); the reader cannot get from '264 340B bills' to the bill list or from '6 states' to the scorecard in one click. Map tiles link only for the 6 scorecard states.",
-      "fix": [
-        "src/pages/index.astro ul.hero-now: wrap each <li>'s content in an <a>: 6 -> /scorecard/, 264 -> /bills/, 3 -> /tools/, 0 -> /privacy/; add a hover/focus border in src/styles/home.css .hero-now a."
-      ]
-    },
-    "U4": {
-      "result": "N/A",
-      "note": "Not a data page. The figures it shows were recomputed anyway: 6 states in the scorecard = filled tiles ME, VT, RI, ID, MN, OH; 'of eleven with a reporting law' = 3+1+4+3 states in the four groups listed (OH/RI/VT; MN; HI/ID/IN/ME; CO/IL/WA) = 11, consistent."
-    },
-    "U5": {
-      "result": "PASS",
-      "note": "Every band has a heading (What ClinX does., Public filings..., Public information about federally funded health centers., Small tools..., How the work is done., Built by someone who does the work.) and each row's text gives the point (what states publish, what ClinX copies) rather than restating the lists."
-    },
-    "S1": {
-      "result": "FAIL",
-      "note": "Measured in the browser at 1366: band padding 72/72 px (uniform), band-head -> body 32 px, work-row -> work-row 68 px (clamp(2.5rem,5vw,4.5rem), not a scale step), ways cards -> zeros strip 18 px (1.125rem, not a step), maker -> ReferralFinderX band 40 px (2.5rem, not a step). At 375: work rows 40, ways->zeros 18, maker->prod 40. Sibling blocks inside a band use four different gaps (32/68/18/40), three off the --s scale.",
-      "fix": [
-        "src/styles/home.css .work: gap -> var(--s7) (56 px) at all widths (or var(--s6) under 900 px).",
-        ".zeros: margin-top 1.125rem -> var(--s6) (32 px, same as .band-body).",
-        ".maker + .prod: margin-top 2.5rem -> var(--s6).",
-        ".band-body margin-top 2rem -> var(--s6) (token, same value)."
-      ]
-    },
-    "S2": {
-      "result": "PASS",
-      "note": "measure.json noteGaps empty. The one note under a block, .work-note under the map legend, sits 16 px below it, and the list under the note 16 px (both var(--s4) via .work-show gap); the 'Point at a state' readout sits 16 px under the legend. No note touches its card."
-    },
-    "S3": {
-      "result": "FAIL",
-      "note": "Box inside a box: the 340B .work-show card (1px border, 20 px radius) contains the map readout box and four .work-kinds link cards each with their own inset border and 14 px radius; the Tools card nests the big '0' block over a list. Stray empty space: at 1366 the 'What ClinX does.' heading sits alone at left with the lede on the right, and the 'Open data' copy is vertically centred (align-items:center) against the 600 px tall map card, leaving about 170 px of empty column above it (sample1-1366-light.png y~540-700 at display scale).",
-      "fix": [
-        "src/styles/home.css .work-kinds a: remove box-shadow border, background and radius; render the four reporting groups as rows divided by 1px var(--line) rules like .work-tools.",
-        "src/components/StateMap.astro readout inside .work-show: drop its own filled box; show the hover text as a plain line under the legend.",
-        ".work-row: align-items center -> start so the copy tops align with the card top."
-      ]
-    },
-    "T1": {
-      "result": "PASS",
-      "note": "375 px: documentElement.scrollWidth 375 (light and dark), no scrolling blocks (scrollers []). 1366: scrollWidth 1366, no table on page."
-    },
-    "T2": {
-      "result": "N/A",
-      "note": "No table on the page (measure tables: [])."
-    },
-    "D1": {
-      "result": "PASS",
-      "note": "No dollar figures on the page (withCents 0, noCents [], longTails [])."
-    },
-    "D2": {
-      "result": "PASS",
-      "note": "Scripts off vs on: text length 5376 vs 5376, figuresMissingWithoutJs []. The map hover readout is JS comfort; the same state groups are in the HTML list under the map."
-    },
-    "D3": {
-      "result": "PASS",
-      "note": "It is the home page: the full menu (340B, Health centers, Data, Methods, Tools, Writing, About, Contact) and footer reach every section in one click; each work row links straight to its section and the health center row to its four pages."
-    },
-    "D4": {
-      "result": "PASS",
-      "note": "The 340B row leads with the site's one tile map (StateMap component, the scorecard design) with legend, and the list of reporting groups with state names (linking /scorecard/#group) is the second way in."
-    },
-    "Q1": {
-      "result": "FAIL",
-      "note": "Beside /registry/ (1366 first screen): the hero matches it in type scale and the 2x2 readout grid works as readout cards. Below the fold it falls under: registry uses one dark hero band, ruled readouts and chapter chips, while the home page stacks three white rounded cards with nested rounded cards inside, and at 375 the tile map shrinks to tiles about 18 px wide with unreadable labels (sample1-375-dark.png), a visual that no longer carries the point.",
-      "fix": [
-        "Apply the S3 de-nesting fixes so the work rows read as ruled lists, as /registry/ does.",
-        "src/styles/home.css / state-map.css: under 640 px give the home map tiles at least 28 px (let the map span the full content width with no .work-show padding) or show the reporting-group list first and the map below it."
-      ]
-    },
-    "Q2": {
-      "result": "FAIL",
-      "note": "Radii in use (measure, 1366): 999px x19 (all .btn, nav current item, skip link), 20px x11 (cards, nav panel, hero-now), 14px x15 (work-kinds, links), 28px x1 (div.prod), 50% x1 (filled kicker dot), 4px x3. Only 4px is on the 4/6/8/10 scale; pill buttons and a filled circle are used outside switches/radios. Control height uniform (all 10 .btn 48 px).",
-      "fix": [
-        "src/styles/tokens.css: set --r-md 14px -> 8px, --r-lg 20px -> 10px, --r-xl 28px -> 10px, and replace --pill 999px on buttons with --r-sm (6px); keep 999px only for a switch.",
-        "src/styles/layout.css .btn (line ~949): border-radius var(--pill) -> var(--r-sm); .site-nav a[aria-current='page'] (line ~243) pill -> var(--r-sm).",
-        "src/styles/layout.css/.kicker .dot and .nav-menu a[aria-current]::after: drop the filled 50% circle; use a 4px-radius square mark or a plain accent text label.",
-        "src/styles/home.css .prod (ReferralFinderX band): radius var(--r-xl) -> 10px."
-      ]
-    },
-    "Q3": {
-      "result": "PASS",
-      "note": "Low-contrast text count 0 in light and dark at both widths. Dark shots (sample1-1366-dark.png, 375-dark): map tiles, legend, cards and ReferralFinderX band all take dark surfaces; no light-theme box or border left behind."
-    },
+    "U1": { "result": "PASS", "note": "carried, untouched by the diff (carried from ae85b5cd0974c98a3). The first screen in 1366-light and 1366-dark is unchanged." },
+    "U2": { "result": "PASS", "note": "carried, untouched by the diff. Check closing line this run: 'check-standard: 10 kit page(s) from 2 template(s), 52 templates typed, text and browser. All checks pass.'" },
+    "U3": { "result": "PASS", "note": "carried, untouched by the diff. Check closing line: 'All checks pass.'" },
+    "U4": { "result": "PASS", "note": "carried, untouched by the diff. Recomputed this run for the new row C37: statesWith('live') gives ID, ME, MN, OH, RI, VT (6) and statesWith('law') gives CO, HI, IL, IN, WA (5), 11 in all, which matches the map caption and the 6 filled and 5 outlined tiles." },
+    "U5": { "result": "PASS", "note": "carried, untouched by the diff. Check closing line: 'All checks pass.'" },
+    "S1": { "result": "PASS", "note": "carried, untouched by the diff. Check closing line: 'All checks pass.'" },
+    "S2": { "result": "PASS", "note": "carried, untouched by the diff. Check closing line: 'All checks pass.'" },
+    "S3": { "result": "PASS", "note": "carried, untouched by the diff. Still no side panel (hub type, alone)." },
+    "T1": { "result": "PASS", "note": "carried, untouched by the diff in layout terms. measure.json 375: pageScrollWidth 375, tooWide []. The kept 375 JPEGs end at 4000 px of a 6848 px page and do not show the changed blocks, so I cropped the scratch full-page 375 PNGs (light and dark): the tools paragraph wraps across 4 lines and 'Analysis is signed' across 4 lines with its About link, with no overlap and nothing cut off." },
+    "T2": { "result": "N/A", "note": "carried, untouched by the diff. The page has no table." },
+    "D1": { "result": "PASS", "note": "carried, untouched by the diff. No dollar figure on the page." },
+    "D2": { "result": "PASS", "note": "carried, untouched by the diff. Check passes with scripts off; measure.json jsOff: text length 4354 with and without JS, figuresMissingWithoutJs []. The check still lists the state-map block as not yet on the kit and skips it." },
+    "D3": { "result": "PASS", "note": "carried, untouched by the diff." },
+    "D4": { "result": "PASS", "note": "carried, untouched by the diff." },
+    "Q1": { "result": "PASS", "note": "carried, untouched by the diff. Both changed blocks seen in 1366-light and 1366-dark: the tools paragraph runs 3 lines beside the tool list and the 'Analysis is signed' row runs 2 lines; same finish as the rest of the page." },
+    "Q2": { "result": "PASS", "note": "carried, untouched by the diff. Check closing line: 'All checks pass.' measure.json: lowContrast [] in all four views." },
+    "Q3": { "result": "PASS", "note": "carried, untouched by the diff. Check closing line: 'All checks pass.' consoleErrors [] in all four views." },
     "Q4": {
-      "result": "FAIL",
-      "note": "Said more than once: zero cookies/trackers/sign-ins appears in the hero tile, again in the .zeros strip ('0 cookies 0 trackers 0 sign-ins'), and again in the footer. The Tools card shows a big '0 requests since you chose a file' on a page where no file can be chosen (a mock readout). 'Each card links to the page that explains one of them' only explains how the page works. 'No grades, and views signed' reads as a neat contrast pair. 'Everything is free to use' repeats About's line.",
-      "fix": [
-        "src/pages/index.astro: delete the a.zeros strip (keep the hero tile, linked to /privacy/).",
-        "Replace p.work-zero with a plain sentence ('Each tool counts the requests its page makes and shows you the count.') or remove it.",
-        "Cut the ways lede's second sentence ('Each card links...').",
-        "Retitle the About card 'Analysis is signed' (one claim)."
-      ]
+      "result": "PASS",
+      "note": "Re-scored. Claims table reviews/claims-tables/index.json has 37 rows. C1 to C30 and C32 to C34 were verified in the earlier record; the diff did not touch those rows, and their page text is unchanged. C31: built page text is 'with a name on it and links to the data it uses', the same as the about page rule in #rules ('it links to the data it uses'); all 7 built Writing articles carry a byline. C35: second half is row C22 (public/_headers /* sets connect-src 'none'; only /contact/ overrides it, and keeps connect-src 'none'); src/pages/tools/index.astro says the pages cannot open a connection; first half is a hedged purpose statement ('can hold'), see low F3. C36: fileGroups() in src/lib/hc-hub.ts returns the records, funding, shortage-area and Medicare/Medicaid file groups, which src/pages/data/index.astro lists under #health-centers. C37: 6 live + 5 law = 11, recomputed from src/lib/states.ts. Earlier F1 and F2 fixed. The --phrases lines for / are the two the earlier review accepted ('in congress and the states', 'from the files of 16'). Lows: F3."
     }
   },
-  "shots": {
-    "1366-light": {
-      "path": "templates/index/3aebb2a19ec7/1366-light.jpg",
-      "sha256": "sha256:60f6167a35e6c142da8604ab7a09556131eaacfdfdf429f9b095a5c400e011df"
-    },
-    "1366-dark": {
-      "path": "templates/index/3aebb2a19ec7/1366-dark.jpg",
-      "sha256": "sha256:c601ac3cec6d83e150a9802df6e36f5d6be407e8db579708255ee34f93a87bc8"
-    },
-    "375-light": {
-      "path": "templates/index/3aebb2a19ec7/375-light.jpg",
-      "sha256": "sha256:043dba6c3fee24870f8944211bbdc0fdb79c3301bb94400cce45b3ec651ea8fc"
-    },
-    "375-dark": {
-      "path": "templates/index/3aebb2a19ec7/375-dark.jpg",
-      "sha256": "sha256:3683e55765dc6091d4b281c1dedd116c6230b9c5b9704d548f89deaf00683b7d"
+  "findings": [
+    {
+      "id": "F3",
+      "item": "Q4",
+      "level": "low",
+      "where": "claims row C35",
+      "what": "The first half ('A clinic's reports can hold patient details') rests only on the editor's statement of purpose. It is hedged and plainly reasonable, so it is not unsupported, but repository files already back it: the cleaner-copy page's sample is described as a workbook with invented patients, and the no-phi demo asks people not to load real patient data.",
+      "fix": "Optionally add src/pages/tools/cleaner-copy/index.astro and src/pages/writing/no-phi/demo.astro to C35's source."
     }
-  }
+  ],
+  "shots": {
+    "1366-light": { "path": "templates/index/e45b6c2c7646/1366-light.jpg", "sha256": "sha256:818fc84ad450d68c0af010f62639c8bb53ee172c7ac8c27e1c9e2a0c8733f6a2" },
+    "1366-dark": { "path": "templates/index/e45b6c2c7646/1366-dark.jpg", "sha256": "sha256:391bda507ba878aaf960a22bb1a0f9d3db104324ed6446a66ba7906b84854630" },
+    "375-light": { "path": "templates/index/e45b6c2c7646/375-light.jpg", "sha256": "sha256:c3edbdfd6363303af9b2165c24768424fe14186b4d70fcc9504407c2e0543bff" },
+    "375-dark": { "path": "templates/index/e45b6c2c7646/375-dark.jpg", "sha256": "sha256:f7af1573c29424aeca855be8c23e7bf9de26c63587cd8d41b0a9ca4ee76834c1" }
+  },
+  "delta": { "of": "sha256:a12e7458db40e62ee267979d9c278e2f4200b86863ceeb5340b64319dcf4666f", "run": "ae85b5cd0974c98a3", "diff": "7d11d3f..ef48f9e", "fixed": ["F1", "F2"] }
 }

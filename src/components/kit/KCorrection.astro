@@ -1,0 +1,15 @@
+---
+/** A correction: the day, what the page said and what it says now. Corrections stay on the page. */
+interface Props {
+  /** The day of the correction, as shown: "1 December 2026". */
+  date: string;
+  /** The same day as YYYY-MM-DD. */
+  iso: string;
+}
+const { date, iso } = Astro.props;
+---
+
+<aside class="k-correction" aria-label={`Correction of ${date}`} data-k-part="correction">
+  <p class="k-label">Correction, <time datetime={iso}>{date}</time></p>
+  <p><slot /></p>
+</aside>

@@ -1,0 +1,29 @@
+---
+/**
+ * A ruled list of links: the doors of a hub, the pieces of a section, the records of a directory.
+ * Rows, not boxes, so a list never becomes a box inside a box (rubric S3).
+ */
+import Arrow from '../Arrow.astro';
+import type { LinkRow } from '../../lib/kit';
+
+interface Props {
+  rows: readonly LinkRow[];
+  /** The id a KFilter narrows this list by. */
+  id?: string;
+  label?: string;
+}
+const { rows, id, label } = Astro.props;
+---
+
+<ul class="k-rows" id={id} aria-label={label} data-k-part="links">
+  {
+    rows.map((r) => (
+      <li data-k-item>
+        <a class="k-row" href={r.href}>
+          <span class="k-row-main"><strong>{r.title}</strong>{r.say && <span>{r.say}</span>}</span>
+          <span class="k-row-meta">{r.meta}<Arrow /></span>
+        </a>
+      </li>
+    ))
+  }
+</ul>

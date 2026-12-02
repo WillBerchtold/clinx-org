@@ -1,0 +1,134 @@
+// The text rules of the design standard (scripts/standard/rules.mjs), each held to an example, and the
+// type map held to the templates on disk.
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import { claimsTableProblems, declarationsOf, dollarsWithoutCents, dropLegacy, flat, pageProblems, repeatedPhrases, repeatedSentences, siblingProblems, tokenProblems, typeMap, typeTable, PAGE_TYPES as RULE_TYPES } from '../scripts/standard/rules.mjs';
+import { PAGE_TYPES } from '../src/lib/kit';
+import { TEMPLATE_TYPES, TYPE_WORDS } from '../src/lib/kit-types';
+
+const templates = Object.keys(import.meta.glob('../src/pages/**/*.astro'))
+  .map((p) => p.replace('../src/pages/', '').replace(/\.astro$/, ''))
+  .filter((p) => !/(^|\/)_/.test(p));
+const read = (path: string): string => readFileSync(join(dirname(fileURLToPath(import.meta.url)), path), 'utf8');
+const sources: Record<string, string> = Object.fromEntries(['../STANDARD.md', '../src/lib/kit-types.ts', '../src/styles/kit.css'].map((p) => [p, read(p)]));
+
+const page = (inner: string, type = 'hub'): string =>
+  `<main><div data-k-type="${type}"><header data-k-part="head"><h1>T</h1><p class="k-why" data-k-why>Why it matters.</p><p data-k-reader><b>Clinic staff</b> use it.</p></header>${inner}</div></main>`;
+
+describe('the page types', () => {
+  it('are the same in the kit and in the checks', () => {
+    expect([...RULE_TYPES].sort()).toEqual([...PAGE_TYPES].sort());
+    expect(Object.keys(TYPE_WORDS).sort()).toEqual([...PAGE_TYPES].sort());
+  });
+  it('are given for every template, and for nothing else', () => {
+    expect(Object.keys(TEMPLATE_TYPES).sort()).toEqual([...templates].sort());
+  });
+  it('are read the same from the source and from STANDARD.md', () => {
+    expect(typeMap(sources['../src/lib/kit-types.ts']!)).toEqual(TEMPLATE_TYPES);
+    expect(typeTable(sources['../STANDARD.md']!)).toEqual(TEMPLATE_TYPES);
+  });
+});
+
+describe('tokens only', () => {
+  it('the kit stylesheet passes', () => {
+    expect(declarationsOf(sources['../src/styles/kit.css']!).length).toBeGreaterThan(300);
+    expect(tokenProblems(sources['../src/styles/kit.css']!, 'kit.css')).toEqual([]);
+  });
+  it('refuses a raw spacing, a raw radius and a raw colour', () => {
+    const css = '.a { padding: 12px var(--s2); }\n.b { border-radius: 9px; }\n@media (max-width: 600px) { .c { color: #fff; gap: 0.5rem } }\n.d { margin: 0 auto; padding: 0; border-radius: var(--r-sm); color: var(--ink); width: 12rem; border: 1px solid var(--line) }';
+    const found = tokenProblems(css, 'x.css');
+    expect(found).toHaveLength(4);
+    expect(found[0]).toContain('12px');
+    expect(found[1]).toContain('corner radius');
+    expect(found.join('\n')).toContain('#fff');
+    expect(found.join('\n')).toContain('0.5rem');
+  });
+});
+
+describe('dollar figures', () => {
+  it('need cents, unless the figure names its unit', () => {
+    expect(dollarsWithoutCents('It is $213.12, up from $173.50, of $4.2 million and $3 billion.')).toEqual([]);
+    expect(dollarsWithoutCents('It is $213 or $9,764.98509 or $1,200.5.')).toEqual(['$213', '$9,764.98509', '$1,200.5']);
+  });
+});
+
+describe('a sentence said twice', () => {
+  it('is found in running text', () => {
+    expect(repeatedSentences('<p>Every figure links to its source record. More.</p><h2>Other</h2><p>Every figure links to its source record.</p>')).toEqual(['Every figure links to its source record.']);
+  });
+  it('is not a row of a list, a table cell, a short label or a source line', () => {
+    const html = '<ul><li><p>One state report with totals only today.</p></li><li><p>One state report with totals only today.</p></li></ul><p>First year listed.</p><p>First year listed.</p><p>Source: the rate file of 1 December 2026.</p><p>Source: the rate file of 1 December 2026.</p>';
+    expect(repeatedSentences(html)).toEqual([]);
+  });
+  it('lists words a page uses in more than one place, for the reviewer of Q4', () => {
+    const html = '<main><p>Tools for the reports and schedules a clinic keeps.</p><h2>Other</h2><p>The tools work on the reports and schedules a clinic keeps, in the browser.</p><p>Source: the reports and schedules a clinic keeps.</p></main>';
+    expect(repeatedPhrases(html)).toEqual(['the reports and schedules a']);
+    expect(repeatedPhrases('<main><p>One thing said here.</p><p>Another thing said there.</p></main>')).toEqual([]);
+  });
+  it('skips parts not yet on the kit', () => {
+    expect(dropLegacy('<p>a</p><div data-k-legacy="map"><div><p>x</p></div></div><p>b</p>')).toBe('<p>a</p><p>b</p>');
+  });
+});
+
+describe('a built kit page', () => {
+  it('passes with its head', () => {
+    expect(pageProblems(page('<p>Body.</p>'))).toEqual([]);
+  });
+  it('fails without a reader, with a bare table, a typed style or a report without findings', () => {
+    expect(pageProblems(page('').replace('<b>Clinic staff</b> use it.', ''))).toContain('the head names no reader');
+    expect(pageProblems(page('<table><tr><td>1</td></tr></table>')).join(' ')).toContain('not drawn by KTable');
+    expect(pageProblems(page('<p style="margin:3px">x</p>')).join(' ')).toContain('style of their own');
+    expect(pageProblems(page('', 'report')).join(' ')).toContain('leads with its findings');
+    expect(pageProblems(page('', 'poster')).join(' ')).toContain('is not a page type');
+  });
+  it('fails a finding with no source link', () => {
+    const findings = '<section data-k-part="findings"><ul><li class="k-finding"><p><a href="/a/">6</a></p></li><li class="k-finding"><p>7</p></li></ul></section>';
+    expect(pageProblems(page(findings))).toEqual(['finding 2 has no link to its source']);
+  });
+});
+
+describe('the same words in three places (Q4, repetition)', () => {
+  const said = (n: number) => '<main>' + Array.from({ length: n }, (_, i) => `<p>Part ${'abcdefgh'[i]}: the file you choose stays on your computer always.</p>`).join('') + '</main>';
+  it('is allowed twice and is a fault the third time', () => {
+    expect(repeatedPhrases(said(2), 5, 3)).toEqual([]);
+    expect(repeatedPhrases(said(3), 5, 3).length).toBeGreaterThan(0);
+  });
+  it('does not count a label many rows share, a table or the side panel', () => {
+    const label = '<li>One state report with totals only</li>';
+    const html = `<main><ul>${label}${label}${label}${label}</ul><table><tr><td>the rule of the year two thousand</td></tr><tr><td>the rule of the year two thousand</td></tr><tr><td>the rule of the year two thousand</td></tr></table></main>`;
+    expect(repeatedPhrases(html, 5, 3)).toEqual([]);
+  });
+});
+
+describe('pages of one section agree on the side panel (S3, D3)', () => {
+  it('fails a page without the panel when a sibling has it, hubs aside', () => {
+    const pages = [
+      { url: '/preview/standard/', type: 'hub', side: false },
+      { url: '/preview/standard/report/', type: 'report', side: true },
+      { url: '/preview/standard/tool/', type: 'tool', side: false },
+      { url: '/', type: 'hub', side: false },
+    ];
+    const found = siblingProblems(pages);
+    expect(found).toHaveLength(1);
+    expect(found[0]).toContain('/preview/standard/tool/');
+  });
+});
+
+describe('the claims table (Q4, accuracy)', () => {
+  const html = '<main><section data-k-part="findings"><ul><li class="k-finding"><p class="k-fig">6</p><p class="k-fig-say">States in the scorecard.</p></li></ul></section><p>The rate is $213.12 for 2027.</p></main>';
+  const row = (text: string, id = 'C1') => ({ id, page: '/x/', text, source: 'rate.csv', check: 'last row' });
+  it('passes when every row is on the page and every finding has a row', () => {
+    expect(claimsTableProblems({ claims: [row('States in the scorecard.'), row('The rate is $207.72 for 2026.', 'C2')] }, [{ url: '/x/', html }])).toEqual([]);
+  });
+  it('compares with digits blanked, so a refreshed figure still matches', () => {
+    expect(flat('$213.12 for 2027')).toBe(flat('$207.72 for 2026'));
+  });
+  it('fails a row that is not on the page, a finding without a row, and a row without a source', () => {
+    const found = claimsTableProblems({ claims: [{ ...row('The rate fell.'), source: '' }] }, [{ url: '/x/', html }]).join(' | ');
+    expect(found).toContain('does not say "The rate fell."');
+    expect(found).toContain('has no row in the claims table');
+    expect(found).toContain('"source" is missing');
+  });
+});

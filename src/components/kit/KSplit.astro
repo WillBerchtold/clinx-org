@@ -1,0 +1,24 @@
+---
+/**
+ * Two columns: the words on the left, what they point at on the right (a list of doors, a map, a
+ * figure). Both columns start at the top, so neither leaves an empty area above the other (rubric S3).
+ */
+interface Props {
+  id: string;
+  label?: string;
+  title: string;
+  /** 3 when the split sits inside a KSection, whose heading is the level above. */
+  level?: 2 | 3;
+}
+const { id, label, title, level = 2 } = Astro.props;
+const H = `h${level}` as 'h2' | 'h3';
+---
+
+<section class="k-split k-ruled" aria-labelledby={`${id}-h`} id={id} data-k-part="split">
+  <div class="k-split-say">
+    {label && <p class="k-label">{label}</p>}
+    <H id={`${id}-h`}>{title}</H>
+    <slot name="say" />
+  </div>
+  <div class="k-split-show"><slot /></div>
+</section>

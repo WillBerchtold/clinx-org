@@ -1,0 +1,946 @@
+/*
+  The ClinX kit: the parts every page is composed from (STANDARD.md).
+
+  Rules of this file, checked by scripts/check-standard.mjs:
+  - spacing (margin, padding, gap, inset) is a token from tokens.css or one of the kit's own names below;
+  - corners are --r-xs, --r-sm, --r-md or --r-lg;
+  - colours are tokens; no colour value is written here;
+  - no margin sets the distance between two blocks. A parent's gap does, so every gap of one kind is equal.
+*/
+
+.k-page {
+  /* The four gaps of a page. Each kind of gap has one value. */
+  --k-gap-section: var(--s7); /* between the sections of a page */
+  --k-gap-block: var(--s6); /* between the blocks of a section */
+  --k-gap-part: var(--s4); /* between the parts of a block: its heading, its body */
+  --k-gap-note: var(--s3); /* between a block and the note, key or source line under it */
+  --k-gap-line: var(--s2); /* between lines of one text group */
+  --k-pad: var(--s5); /* inside a framed surface */
+  --k-side: 15rem; /* the side panel's width */
+  --k-col: 8.5rem; /* one value column of a table */
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--k-gap-section);
+  padding-block: var(--s6) var(--s8);
+}
+
+/* ---------- The frame: content, with the side panel on the right ---------- */
+
+.k-frame {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--k-gap-section);
+  align-items: start;
+}
+.k-frame.has-side {
+  grid-template-columns: minmax(0, 1fr) var(--k-side);
+}
+.k-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--k-gap-section);
+  min-width: 0;
+}
+/* A story is read in one column; a tool is used in one. */
+.k-type-story .k-main > .k-section > .k-prose,
+.k-type-story .k-main > .k-prose {
+  max-width: var(--measure);
+}
+.k-type-tool .k-frame {
+  max-width: 56rem;
+}
+
+/* ---------- A section, a block, a noted block ---------- */
+
+.k-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--k-gap-block);
+  min-width: 0;
+}
+.k-section + .k-section,
+.k-main > .k-section:not(:first-child),
+.k-ruled {
+  padding-top: var(--k-gap-block);
+  border-top: 1px solid var(--line);
+}
+.k-section-head,
+.k-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--k-gap-part);
+  min-width: 0;
+}
+.k-section-head h2 {
+  max-width: 28ch;
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  line-height: 1.12;
+}
+.k-point {
+  max-width: var(--measure);
+  color: var(--muted);
+}
+.k-noted {
+  display: flex;
+  flex-direction: column;
+  gap: var(--k-gap-note);
+  min-width: 0;
+}
+.k-note {
+  max-width: var(--measure);
+  color: var(--muted);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+.k-label {
+  color: var(--accent);
+  font-weight: 700;
+  font-size: var(--text-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.k-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--s2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xs);
+  background: var(--surface);
+  color: var(--ink);
+  font: 600 var(--text-xs) / 1.6 var(--body);
+  white-space: nowrap;
+}
+.k-tag.is-calc {
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  background: var(--accent-wash);
+}
+
+/* The shared button and trail, set on the scale inside a kit page. */
+.k-page .btn {
+  gap: var(--s2);
+  padding: 0 var(--s5);
+}
+.k-page .btn-row {
+  gap: var(--s3);
+}
+.k-page .kicker {
+  gap: var(--s2);
+}
+
+/* ---------- Page head: where you are, the title, why it matters, who it is for, date and source ---------- */
+
+.k-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--k-gap-part);
+  min-width: 0;
+}
+.k-head h1 {
+  max-width: 22ch;
+  font-size: clamp(2.125rem, 4.4vw, 3.5rem);
+  line-height: 1.02;
+}
+.k-head.is-hero h1 {
+  max-width: 20ch;
+  font-size: clamp(2.5rem, 5.4vw, 4.5rem);
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+}
+.k-head h1 span {
+  color: var(--accent);
+}
+.k-why {
+  max-width: 62ch;
+  color: var(--ink);
+  font-size: var(--text-lg);
+  line-height: 1.4;
+}
+.k-reader {
+  max-width: 62ch;
+  color: var(--muted);
+}
+.k-reader b {
+  color: var(--ink);
+}
+.k-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s5);
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.k-meta b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* ---------- Headline findings: two to five figures, each with its source ---------- */
+
+.k-findings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--k-gap-note);
+}
+.k-findings ul {
+  display: grid;
+  grid-template-columns: repeat(var(--k-n), minmax(0, 1fr));
+  padding: 0;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--line);
+  list-style: none;
+}
+.k-findings.n-2 { --k-n: 2; }
+.k-findings.n-3 { --k-n: 3; }
+.k-findings.n-4 { --k-n: 4; }
+.k-findings.n-5 { --k-n: 5; }
+.k-finding {
+  display: flex;
+  flex-direction: column;
+  gap: var(--k-gap-line);
+  padding: var(--s5) var(--s5) var(--s5) 0;
+  min-width: 0;
+}
+.k-finding + .k-finding {
+  padding-left: var(--s5);
+  border-left: 1px solid var(--line);
+}
+.k-finding:last-child {
+  padding-right: 0;
+}
+.k-fig {
+  font: 800 clamp(1.875rem, 3.2vw, 2.75rem) / 1 var(--display);
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.k-fig a {
+  color: inherit;
+  text-decoration: none;
+}
+.k-fig a:hover {
+  color: var(--accent);
+}
+.k-fig-say {
+  color: var(--ink);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+.k-fig-src {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1) var(--s2);
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
+/* ---------- The lead figure: a framed surface for a chart, a map or a picture ---------- */
+
+.k-figure-frame {
+  padding: var(--k-pad);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  min-width: 0;
+}
+.k-figure-frame > svg,
+.k-figure-frame > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.k-figure-head h3,
+.k-table-head h3 {
+  font-size: var(--text-lg);
+  line-height: 1.25;
+}
+
+/* Ranked bars: a name, a bar, a figure. Drawn on the server. */
+.k-bars {
+  display: grid;
+  grid-template-columns: minmax(0, 14rem) minmax(0, 1fr) max-content;
+  gap: var(--s3) var(--s4);
+  align-items: center;
+  padding: 0;
+  list-style: none;
+}
+.k-bars li {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  align-items: center;
+}
+.k-bar-name {
+  font-weight: 600;
+  font-size: var(--text-sm);
+  line-height: 1.3;
+}
+.k-bars svg {
+  display: block;
+  width: 100%;
+  height: var(--s3);
+}
+.k-bars .k-bar-track {
+  fill: var(--surface-2);
+}
+.k-bars .k-bar-fill {
+  fill: var(--accent);
+}
+.k-bar-value {
+  font-weight: 700;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* A line over time: the plot is a drawing, the labels are text. */
+.k-trend {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--s2) var(--s3);
+}
+.k-trend-y {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.k-trend-plot {
+  position: relative;
+  min-width: 0;
+}
+.k-trend svg {
+  display: block;
+  width: 100%;
+  height: 12rem;
+  overflow: visible;
+}
+.k-trend .k-trend-grid {
+  stroke: var(--line);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.k-trend .k-trend-area {
+  fill: var(--accent-wash);
+}
+.k-trend .k-trend-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.k-trend-x {
+  grid-column: 2;
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 600px) {
+  /* On a phone the years between the first and the last would run together. */
+  .k-trend-x .k-trend-mid {
+    display: none;
+  }
+}
+.k-trend-ends {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--s2) var(--s5);
+  padding-top: var(--s3);
+  border-top: 1px solid var(--line);
+  font-size: var(--text-sm);
+}
+.k-trend-base {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.k-trend-ends b {
+  font: 800 var(--text-lg) / 1.2 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- The data table: short headings, a key, figures right-aligned, a source line ---------- */
+
+.k-table table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+.k-table col.k-col-num {
+  width: var(--k-col);
+}
+.k-table.cols-narrow {
+  --k-col: 6.5rem;
+}
+.k-table.cols-wide {
+  --k-col: 11rem;
+}
+.k-table th,
+.k-table td {
+  padding: var(--s3) var(--s4) var(--s3) 0;
+  border-top: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.k-table th:last-child,
+.k-table td:last-child {
+  padding-right: 0;
+}
+.k-table thead th {
+  padding-block: var(--s2);
+  border-top: 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-weight: 600;
+  font-size: var(--text-xs);
+  white-space: normal;
+  vertical-align: bottom;
+}
+.k-table tbody tr:first-child > * {
+  border-top: 0;
+}
+.k-table tbody th {
+  font-weight: 650;
+}
+.k-table .k-num {
+  text-align: right;
+  white-space: nowrap;
+}
+.k-table td a,
+.k-table tbody th a {
+  text-decoration-style: dotted;
+}
+.k-table .k-sub {
+  display: block;
+  color: var(--muted);
+  font-weight: 400;
+  font-size: var(--text-xs);
+}
+/* The key: each short heading with the agency's full title. */
+.k-key {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--s1) var(--s4);
+  max-width: var(--measure);
+  color: var(--muted);
+  font-size: var(--text-xs);
+  line-height: 1.45;
+}
+.k-key dt {
+  color: var(--ink);
+  font-weight: 700;
+}
+.k-key dd {
+  margin: 0;
+}
+
+/* ---------- The side panel: the way back, the sibling choices, the parts of this page ---------- */
+
+.k-side {
+  position: sticky;
+  top: var(--s5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s5);
+  max-height: calc(100vh - var(--s7));
+  padding-left: var(--s5);
+  border-left: 1px solid var(--line);
+  overflow-y: auto;
+  font-size: var(--text-sm);
+}
+.k-side-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+.k-side ul {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  list-style: none;
+}
+.k-side a {
+  display: flex;
+  align-items: center;
+  min-height: var(--s6);
+  color: var(--muted);
+  font-weight: 600;
+  text-decoration: none;
+}
+.k-side a:hover {
+  color: var(--ink);
+}
+.k-side a[aria-current] {
+  color: var(--ink);
+  font-weight: 700;
+  box-shadow: inset 2px 0 0 var(--accent);
+  padding-left: var(--s3);
+}
+.k-side .k-back {
+  gap: var(--s2);
+  color: var(--ink);
+  font-weight: 700;
+}
+.k-side .k-back svg {
+  flex: none;
+  transform: rotate(180deg);
+  color: var(--accent);
+}
+
+/* ---------- The bar of controls: one family, one height ---------- */
+
+.k-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--s3) var(--s5);
+}
+.k-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  min-width: 0;
+}
+.k-field > span,
+.k-field > label {
+  color: var(--muted);
+  font-weight: 600;
+  font-size: var(--text-xs);
+}
+.k-control {
+  box-sizing: border-box;
+  height: var(--control);
+  min-width: 0;
+  max-width: 100%;
+  padding: 0 var(--s3);
+  border: 1px solid var(--choice-edge);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: 500 var(--text-sm) / 1.2 var(--body);
+}
+input.k-control {
+  width: 18rem;
+}
+.k-seg {
+  display: inline-flex;
+  box-sizing: border-box;
+  gap: var(--s1);
+  height: var(--control);
+  max-width: 100%;
+  padding: var(--s1);
+  border: 1px solid var(--choice-edge);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  list-style: none;
+}
+.k-seg li {
+  display: flex;
+}
+.k-seg a {
+  display: flex;
+  align-items: center;
+  padding: 0 var(--s3);
+  border-radius: var(--r-xs);
+  color: var(--muted);
+  font: 600 var(--text-sm) / 1.2 var(--body);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.k-seg a:hover {
+  color: var(--ink);
+}
+.k-seg a[aria-current] {
+  background: var(--choice-on);
+  color: var(--choice-on-ink);
+}
+.k-count {
+  display: flex;
+  align-items: center;
+  min-height: var(--control);
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+/* ---------- Rows: a ruled list of links, files or records ---------- */
+
+.k-rows {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--line);
+  list-style: none;
+}
+.k-rows > li + li {
+  border-top: 1px solid var(--line);
+}
+.k-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  gap: var(--s1) var(--s5);
+  align-items: center;
+  padding: var(--s4) 0;
+  color: inherit;
+  text-decoration: none;
+}
+.k-row-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  min-width: 0;
+}
+.k-row-main strong {
+  font: 700 var(--text-lg) / 1.2 var(--display);
+  letter-spacing: -0.015em;
+}
+.k-row-main span {
+  max-width: var(--measure);
+  color: var(--muted);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+.k-row-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.k-row-meta svg {
+  flex: none;
+  color: var(--accent);
+  transition: transform 0.2s;
+}
+a.k-row:hover strong {
+  color: var(--accent);
+}
+a.k-row:hover .k-row-meta svg {
+  transform: translateX(4px);
+}
+.k-rows.is-files .k-row-main strong {
+  font: 600 var(--text-sm) / 1.3 var(--mono);
+  letter-spacing: 0;
+}
+
+/* ---------- Two columns: the words on one side, what they point at on the other ---------- */
+
+.k-split {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: var(--k-gap-block) var(--s7);
+  align-items: start;
+}
+.k-split-say {
+  display: flex;
+  flex-direction: column;
+  gap: var(--k-gap-part);
+  min-width: 0;
+}
+.k-split-say h2,
+.k-split-say h3 {
+  max-width: 20ch;
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+.k-split-say > p:not(.k-label) {
+  max-width: 54ch;
+  color: var(--muted);
+}
+.k-split-show {
+  display: flex;
+  flex-direction: column;
+  gap: var(--k-gap-part);
+  min-width: 0;
+}
+
+@media (min-width: 901px) {
+  /* The words stay beside what they point at while a taller column scrolls past, so no column ends in an empty area. */
+  .k-split-say {
+    position: sticky;
+    top: var(--s6);
+  }
+}
+
+/* ---------- Running text ---------- */
+
+.k-prose {
+  display: flex;
+  flex-direction: column;
+  gap: var(--k-gap-part);
+  min-width: 0;
+}
+.k-prose > p,
+.k-prose > ul,
+.k-prose > ol {
+  max-width: var(--measure);
+}
+.k-prose ul,
+.k-prose ol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--k-gap-line);
+  padding: 0 0 0 var(--s5);
+}
+.k-prose li::marker {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* ---------- A quotation from a source ---------- */
+
+.k-quote {
+  max-width: var(--measure);
+  margin: 0;
+  padding: 0 0 0 var(--s5);
+  border-left: 2px solid var(--accent);
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+/* ---------- Facts: a label and its value ---------- */
+
+.k-facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--s2) var(--s6);
+  padding: var(--s4) 0;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+.k-facts dt {
+  color: var(--muted);
+  font-weight: 600;
+  font-size: var(--text-sm);
+}
+.k-facts dd {
+  margin: 0;
+  font-weight: 600;
+  min-width: 0;
+}
+
+/* ---------- A correction: dated, and open about what changed ---------- */
+
+.k-correction {
+  display: flex;
+  flex-direction: column;
+  gap: var(--k-gap-line);
+  max-width: var(--measure);
+  padding-left: var(--s4);
+  border-left: var(--s1) solid var(--warn);
+  font-size: var(--text-sm);
+}
+.k-correction .k-label {
+  color: var(--warn);
+}
+
+/* ---------- Narrow windows ---------- */
+
+@media (max-width: 1000px) {
+  .k-frame.has-side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .k-side {
+    position: static;
+    max-height: none;
+    padding: var(--k-gap-block) 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    overflow: visible;
+  }
+  .k-side ul {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0 var(--s5);
+  }
+  .k-side a {
+    min-height: var(--control);
+  }
+}
+@media (max-width: 900px) {
+  .k-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .k-findings.n-4 {
+    --k-n: 2;
+  }
+  .k-findings.n-4 .k-finding:nth-child(3) {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .k-findings.n-4 .k-finding:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+  .k-findings.n-5 {
+    --k-n: 1;
+  }
+}
+@media (max-width: 600px) {
+  .k-page {
+    --k-gap-section: var(--s6);
+    --k-gap-block: var(--s5);
+    padding-block: var(--s5) var(--s7);
+  }
+  .k-findings {
+    --k-n: 1;
+  }
+  .k-findings.n-2,
+  .k-findings.n-3,
+  .k-findings.n-4 {
+    --k-n: 1;
+  }
+}
+/* One column of findings: the figure on the left, the words beside it. */
+@media (max-width: 600px) {
+  .k-finding,
+  .k-finding + .k-finding,
+  .k-findings.n-4 .k-finding:nth-child(3) {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: var(--s1) var(--s4);
+    padding: var(--s4) 0;
+    border-left: 0;
+  }
+  .k-finding + .k-finding {
+    border-top: 1px solid var(--line);
+  }
+  .k-fig {
+    grid-row: 1 / span 2;
+    font-size: 1.75rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .k-fig-say,
+  .k-fig-src {
+    grid-column: 2;
+  }
+  .k-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .k-row-meta {
+    text-align: left;
+  }
+  .k-bars {
+    grid-template-columns: minmax(0, 1fr) max-content;
+  }
+  .k-bars .k-bar-name {
+    grid-column: 1 / -1;
+  }
+  .k-facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s1);
+  }
+  .k-facts dd + dt {
+    padding-top: var(--s2);
+  }
+  input.k-control,
+  select.k-control,
+  .k-field {
+    width: 100%;
+  }
+  /* A table of more than two value columns becomes a list of lines: the row's name, then each
+     figure with its heading beside it. Nothing scrolls sideways. */
+  .k-table.is-stack table,
+  .k-table.is-stack tbody,
+  .k-table.is-stack tr,
+  .k-table.is-stack th,
+  .k-table.is-stack td {
+    display: block;
+  }
+  .k-table.is-stack colgroup {
+    display: none;
+  }
+  .k-table.is-stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .k-table.is-stack tbody tr {
+    padding: var(--s3) 0;
+    border-top: 1px solid var(--line);
+  }
+  .k-table.is-stack tbody tr:first-child {
+    border-top: 0;
+  }
+  .k-table.is-stack tbody th,
+  .k-table.is-stack tbody td {
+    padding: var(--s1) 0;
+    border: 0;
+  }
+  .k-table.is-stack tbody td {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s4);
+    text-align: right;
+    white-space: normal;
+  }
+  /* Words go under their label; only figures sit across from it. */
+  .k-table.is-stack tbody td:not(.k-num) {
+    flex-direction: column;
+    gap: 0;
+    text-align: left;
+  }
+  .k-table.is-stack tbody td::before {
+    content: attr(data-label);
+    flex: none;
+    max-width: 55%;
+    color: var(--muted);
+    font-size: var(--text-xs);
+    text-align: left;
+  }
+  .k-table:not(.is-stack) {
+    --k-col: 6rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .k-row-meta svg {
+    transition: none;
+  }
+}
+
+/* ---------- The state map, until it moves onto the kit ---------- */
+
+/* Its line under the legend is a plain line, not a box (rubric S3: no box inside a block). */
+.k-page [data-k-legacy='state-map'] .statemap-strip .statemap-panel {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+/* In a full-width slot the map keeps the size it has beside a column of words. */
+.k-page [data-k-legacy='state-map'] {
+  max-width: 34rem;
+}
+/* On a phone the map runs the full width of the screen, so a tile stays large enough to read and tap. */
+@media (max-width: 600px) {
+  .k-page [data-k-legacy='state-map'] .statemap-svg {
+    width: calc(100% + 2 * var(--gutter));
+    max-width: none;
+    margin-inline: calc(-1 * var(--gutter));
+  }
+  .k-page [data-k-legacy='state-map'] .tilemap .abbr {
+    font-size: 1rem;
+  }
+}

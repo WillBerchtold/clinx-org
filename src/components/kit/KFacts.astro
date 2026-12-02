@@ -1,0 +1,18 @@
+---
+/** The facts of one record: a label and its value, in rows. For the top of a record page. */
+interface Props {
+  rows: readonly { label: string; value: string; href?: string }[];
+}
+const { rows } = Astro.props;
+---
+
+<dl class="k-facts" data-k-part="facts">
+  {
+    rows.map((r) => (
+      <>
+        <dt>{r.label}</dt>
+        <dd>{r.href ? <a href={r.href}>{r.value}</a> : r.value}</dd>
+      </>
+    ))
+  }
+</dl>

@@ -1,0 +1,71 @@
+/**
+ * Which page type each template is (STANDARD.md, "Page types"). One line for every file under
+ * src/pages that draws a page. `npm run check:standard` fails when a template is missing here, when a
+ * line names a template that is gone, or when the table in STANDARD.md says something else.
+ */
+import type { PageType } from './kit';
+
+export const TEMPLATE_TYPES: Readonly<Record<string, PageType>> = {
+  '404': 'story',
+  'about/index': 'story',
+  'bills/[slug]/index': 'record',
+  'bills/index': 'directory',
+  'calendar/[slug]/index': 'record',
+  'calendar/index': 'directory',
+  'contact/index': 'tool',
+  'contact/problem/index': 'story',
+  'contact/sent/index': 'story',
+  'data/assistants/index': 'story',
+  'data/index': 'hub',
+  'health-centers/funding/[id]/index': 'record',
+  'health-centers/funding/index': 'directory',
+  'health-centers/index': 'hub',
+  'health-centers/records/[key]/[year]/index': 'report',
+  'health-centers/records/[key]/index': 'report',
+  'health-centers/records/index': 'directory',
+  'health-centers/shortage-areas/[st]/index': 'report',
+  'health-centers/shortage-areas/index': 'hub',
+  index: 'hub',
+  'laws/[slug]/index': 'record',
+  'laws/index': 'directory',
+  'methods/index': 'story',
+  'notices/index': 'directory',
+  'preview/court-map-dy1tfv40/index': 'story',
+  'preview/standard/[...type]': 'hub',
+  'privacy/index': 'story',
+  'products/index': 'hub',
+  'rebate-pilot/index': 'story',
+  'registry/index': 'directory',
+  'scorecard/[state]/[slug]': 'report',
+  'scorecard/[state]/[slug]/drugs': 'report',
+  'scorecard/[state]/[year]': 'report',
+  'scorecard/[state]/drugs': 'report',
+  'scorecard/[state]/index': 'report',
+  'scorecard/index': 'hub',
+  'scorecard/oh/[slug]': 'report',
+  'scorecard/oh/index': 'report',
+  'terms/index': 'story',
+  'tools/cleaner-copy/index': 'tool',
+  'tools/file-check/index': 'tool',
+  'tools/index': 'hub',
+  'tools/schedule-designer/index': 'tool',
+  'writing/check-a-page/index': 'story',
+  'writing/cleaner-copy/index': 'story',
+  'writing/index': 'hub',
+  'writing/inside-a-workbook/index': 'story',
+  'writing/no-phi/demo': 'tool',
+  'writing/no-phi/index': 'story',
+  'writing/saved-as-a-workbook/index': 'story',
+  'writing/what-are-we-renting/index': 'story',
+  'writing/whose-pharmacies/index': 'story',
+};
+
+/** What each type is for, in a line. The reference page and STANDARD.md both print these. */
+export const TYPE_WORDS: Readonly<Record<PageType, { name: string; say: string }>> = {
+  hub: { name: 'Hub', say: 'The front page of the site or of a section: what is here, the few figures that matter, and the doors in.' },
+  report: { name: 'Report', say: 'The figures of one state, one filer or one measure: findings first, then the chart, the tables and the files.' },
+  record: { name: 'Record', say: 'One thing in full: a bill, a law, a notice, a date, a grant, one year of a measure.' },
+  directory: { name: 'Directory', say: 'A long list to search and pick from: bills, laws, notices, health centers, states.' },
+  story: { name: 'Story', say: 'Words in a reading column: an article, a method, a policy, a short message.' },
+  tool: { name: 'Tool', say: 'Something the reader works: a form, a checker, a look-up.' },
+};

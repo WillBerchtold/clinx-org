@@ -1,0 +1,31 @@
+---
+/**
+ * The frame for a lead figure: a chart, a map or a picture, with a heading that says what it shows,
+ * and under it a note and the source, always one gap away (rubric S2, U3).
+ */
+import type { Source } from '../../lib/kit';
+
+interface Props {
+  title: string;
+  /** The point of the figure, in a sentence. */
+  point?: string;
+  source: Source;
+  /** True when the figure needs no frame of its own (a table-like list, or a drawing with its own ground). */
+  bare?: boolean;
+}
+const { title, point, source, bare = false } = Astro.props;
+---
+
+<figure class="k-figure k-noted" data-k-part="figure">
+  <div class="k-block">
+    <figcaption class="k-figure-head k-block">
+      <h3>{title}</h3>
+      {point && <p class="k-point">{point}</p>}
+    </figcaption>
+    <div class:list={{ 'k-figure-frame': !bare }}><slot /></div>
+  </div>
+  <p class="k-note" data-k-note>
+    <slot name="note" />
+    Source: <a href={source.href}>{source.label}</a>{source.date ? `, ${source.date}` : ''}.
+  </p>
+</figure>

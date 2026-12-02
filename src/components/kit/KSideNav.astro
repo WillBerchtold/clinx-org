@@ -1,0 +1,32 @@
+---
+/**
+ * The side panel of a page inside a section (rubric D3, S3): the way back, the sibling choices (other
+ * states, other years, the other pieces), and the parts of this page. On a narrow window it follows the content.
+ */
+import Arrow from '../Arrow.astro';
+
+interface Group {
+  label: string;
+  links: readonly { href: string; label: string; current?: boolean }[];
+}
+interface Props {
+  /** The way back: the section's front page. */
+  back: { href: string; label: string };
+  groups: readonly Group[];
+}
+const { back, groups } = Astro.props;
+---
+
+<aside class="k-side" aria-label="In this section" data-k-part="side">
+  <a class="k-back" href={back.href}><Arrow />{back.label}</a>
+  {
+    groups.map((g) => (
+      <nav class="k-side-group" aria-label={g.label}>
+        <p class="k-label">{g.label}</p>
+        <ul>
+          {g.links.map((l) => <li><a href={l.href} aria-current={l.current ? 'page' : undefined}>{l.label}</a></li>)}
+        </ul>
+      </nav>
+    ))
+  }
+</aside>

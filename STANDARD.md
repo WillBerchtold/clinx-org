@@ -1,0 +1,220 @@
+# The ClinX design standard
+
+One kit, six page types, one set of automatic checks. A page is composed from the kit, the checks hold
+what a script can measure, and a review judges only what needs a person: U1, U2, U4, D4, Q1 and Q4 of
+`reviews/RUBRIC.md`.
+
+See every part and type with real data at `/preview/standard/` (not listed, not in the menu).
+
+## How a page pass runs
+
+1. **Pick the type** of the template from the table below (`src/lib/kit-types.ts` holds the same map).
+2. **Compose from the kit**: `<KPage type="…">` with `KHead`, then the parts the type needs. Copy the
+   reference page of that type. Write no page stylesheet; if the page needs a part the kit lacks, stop
+   and add the part to the kit (that is design work for the model that keeps the standard).
+3. **Write the claims table**: every factual statement on the page with its source, in
+   `reviews/claims-tables/` (see "The claims table").
+4. **Run the checks**: `npm run build`, then
+   `node scripts/check-standard.mjs --phrases --browser "<folder with playwright-core>" --only /your/path/`.
+   Fix until it prints "All checks pass". A missing part, a page without the side panel its section's
+   pages carry, the same words in three places, and a claims-table row that is not on the page all
+   fail here, before anyone reviews.
+5. **One full review**: a checker on a different model follows `reviews/CHECKER-BRIEF.md`, confirms
+   the checks pass, checks the claims table and the page against each other, judges U1, U2, U4, D4 and Q1,
+   and reports every finding in one pass, each marked blocking or low.
+6. **At most one delta review**, and only when the full review had a blocking finding (see "How a
+   review runs").
+
+## The claims table
+
+A reviewer does not hunt a page for statements that say more than is true. The builder lists them,
+and the reviewer checks the list and the page against each other.
+
+`reviews/claims-tables/<name>.json` holds, for one template:
+
+```json
+{
+  "template": "health-centers/index",
+  "covers": ["/health-centers/"],
+  "pages": ["/health-centers/"],
+  "claims": [
+    { "id": "C1", "page": "/health-centers/", "text": "the statement, as the page words it",
+      "source": "the file, column or document it comes from", "check": "how to verify it in a minute" }
+  ]
+}
+```
+
+- `covers` is the built pages the table speaks for: a path, or a path ending in `*` for everything
+  under it. Every kit page must be covered by exactly one table.
+- `pages` is the pages its rows are checked against: every page of a small template, or the sample
+  pages of a template that builds many.
+- A row is one factual statement: a figure, a count, a date, a name, what something does, what a
+  rule is. A row for a table or a chart quotes its title or key and says how its cells are checked.
+  Purpose and opinion get a row too, with the source "ClinX's statement" and no figure.
+- `text` is quoted from the page. The check compares it with digits blanked, so a data refresh that
+  changes a figure does not break it. Quote up to a date, not through it, where the date refreshes.
+- The check fails when a row's words are not on its page, when a finding on a page has no row, and
+  when a kit page has no table. A statement on the page with no row is the reviewer's to find, and
+  it is blocking when it is a factual claim.
+
+## How a review runs
+
+Review rule, 2 December 2026, after the home page took five review rounds: structure and
+repetition are for scripts, accuracy is checked against a table, and a review is one pass.
+
+1. **One full review.** The reviewer reports every finding in a single pass, in the record's
+   `findings` list. Each is marked `blocking` or `low`.
+2. **Only four things block**: a false or unsupported claim; a broken layout (overlap, cut-off or
+   unreadable content, sideways scroll, a part out of its place); an accessibility fault (contrast,
+   keyboard, a missing name or caption, content lost with scripts off); a required part that is
+   missing or does not work. Everything else is `low`: wording taste, a sentence that could be
+   shorter, a preference between two sound layouts. A rubric item is FAIL only when it has a
+   blocking finding, and the verdict is FAIL only when an item is. Lows are listed and do not block.
+3. **The fixer shows `git diff` for every fix** before asking for a re-review, in the brief the
+   reviewer gets. A fix that is not in the diff was not made.
+4. **A re-review is a delta review.** It confirms each earlier blocking finding is fixed and reviews
+   only the lines the diff changed. A new finding on unchanged text is `low`, unless it is a false
+   claim. Items untouched by the diff keep their result from the full review.
+5. **The cap is one full review and at most one delta review.** After that the editor decides from the
+   records; no third review is run.
+
+Accuracy stays blocking throughout. The rubric's item names (U1 to Q4) do not change.
+
+## Page types
+
+Each type fixes where the parts sit. `KPage` stops the build when a required part is missing. The
+side panel is required on every type but a hub; a page outside every section says `alone`, and the
+check then fails if other pages of its section carry the panel.
+
+| Type | For | Required | Usual parts |
+|---|---|---|---|
+| hub | The home page, a section's front page | head | findings, KSplit with KLinks, the state map |
+| report | One state, one filer, one measure | head, findings, side panel | lead figure, tables, downloads, corrections |
+| record | One bill, law, notice, date, grant, year | head, side panel | KFacts, a picker of siblings, sections |
+| directory | A long list to search | head, side panel | KBar with KFilter, KLinks or KTable, the state map |
+| story | An article, a method, a policy, a message | head, side panel | lead figure, `k-prose`, corrections |
+| tool | A form, a checker, a look-up | head, side panel | KBar, the tool, one section of plain words |
+
+A page outside every section (the home page, a page that is not listed) passes `alone` and needs no side panel.
+
+## The kit
+
+Parts are in `src/components/kit/`, styles in `src/styles/kit.css`, types and helpers in `src/lib/kit.ts`.
+
+| Part | Holds |
+|---|---|
+| `KPage` | The frame: head, findings, controls, lead figure, sections, downloads, corrections, side panel |
+| `KHead` | The trail, the title, why it matters, the named reader and what they use the page for, date, source |
+| `KFindings` | Two to five figures, each linked to its source; "Calculated by ClinX" where ClinX did the sum |
+| `KSection` | A heading that says what the section shows, and its point in a sentence |
+| `KFigure`, `KTrend`, `KBars` | The lead chart in its frame, drawn on the server, with a note and source line |
+| `KTable` | Short headings, the agency's full titles in a key, one width for value columns, right-aligned tabular figures, a source line; on a phone, more than two value columns become a list of lines |
+| `KSideNav` | The way back, the sibling pages, the parts of the page |
+| `KBar`, `KPicker`, `KFilter` | The controls: one family, one height. A picker is links to pages; the filter is drawn only when its script runs |
+| `KNoted` | Any block with a note one fixed gap below it |
+| `KDownloads` | Named, dated files, and one sentence that the files keep figures as filed |
+| `KCorrection` | A dated correction that stays on the page |
+| `KLinks`, `KSplit`, `KFacts` | Ruled rows of links; words beside what they point at; the facts of one record |
+
+Rules of the kit:
+
+- Spacing, radii and colours are tokens only (`src/styles/tokens.css`). Blocks have no margins; the
+  parent sets the gap. Five gaps exist: section `--s7`, block `--s6`, part `--s4`, note `--s3`, line `--s2`.
+- No `style=` on a tag (the site's content policy refuses it) and no page stylesheet on a kit page.
+- Dollar figures are drawn with `usd()` from `src/lib/kit.ts`, so every one shows cents.
+- A part of the site not yet on the kit may sit in a kit page inside `<div data-k-legacy="name">`. The
+  browser checks skip inside it and print it as owed. Today that is the state map (`StateMap`).
+
+## Rubric item by item
+
+"Kit" means the part does it and the build fails without it. "Check" means `scripts/check-standard.mjs`
+fails. "Eye" means the reviewer judges it.
+
+| Item | What holds it | How a builder proves it |
+|---|---|---|
+| U1 why and who | Kit: `KHead` requires `why`, `reader`, `use`. **Eye**: are they the right words | Build passes; the review reads the first screen |
+| U2 work the data | Kit: `KPicker`, `KFilter`, `KTrend`, `KBars`; the type's reference page shows which a data page carries. **Eye**: does the page carry the ones its data needs; no part or check makes it | The page has a picker or filter, a ranked or side-by-side view, and a trend where there is more than one year |
+| U3 source one step away | Kit: findings, figures, tables and downloads each require a source or a date. Check: every finding has a link, every table a source line | Check passes |
+| U4 findings lead | Kit: a report cannot build without `KFindings` (two to five). **Eye**: are they the findings that matter, and does one recompute | Build passes; the review recomputes one |
+| U5 no dump | Kit: `KSection`, `KTable` and `KFigure` require a title and take a `point` | Every section and table has its point filled in |
+| S1 one spacing scale | Kit: gaps come from the five gap tokens. Check: tokens only in kit styles; computed paddings, gaps and vertical margins are steps of the scale | Check passes |
+| S2 notes sit evenly | Kit: every note is drawn by a part, one `--k-gap-note` below its block. Check: all note gaps on the page are equal | Check passes |
+| S3 one page form | Kit: `KPage` places every part; lists are ruled rows, not boxes; `KSplit` columns start at the top | The page uses no layout of its own |
+| T1 no sideways scroll | Check: `scrollWidth` is no wider than the window at 375 and 1366 px, and no block scrolls on its own | Check passes |
+| T2 designed tables | Kit: `KTable` | Every table is a `KTable` (the check fails on a bare `<table>`) |
+| D1 cents | Kit: `usd()`. Check: no dollar figure without cents unless it names its unit ("$4.2 million") | Check passes |
+| D2 works with scripts off | Kit: charts are drawn on the server, pickers are links, the filter appears only with its script. Check: every figure is there with scripts off | Check passes |
+| D3 shallow navigation | Kit: every page but a hub cannot build without `KSideNav`, unless it stands `alone`. Check: when one page of a section has the side panel, every page of it that is not a hub has it | Build and check pass |
+| D4 the state map | The site's one map, `StateMap`, inside `data-k-legacy` until it moves onto tokens; the checks skip it. **Eye**: does a page that asks for a state lead with it | A page that asks for a state leads with it |
+| Q1 visual quality | **Eye**. The kit sets the floor; the reviewer compares with the reference pages | The review |
+| Q2 sober shapes | Check: corner radii are 4, 6, 8 or 10 px; every control is 44 px high | Check passes |
+| Q3 light and dark | Kit: token colours only. Check: contrast at least 4.5:1 (3:1 large text) in both schemes | Check passes |
+| Q4 few plain words | Check (repetition): no sentence said twice, and no run of five words in three or more places. Check (table): every claims-table row is on the page, and every finding has a row. **Reviewer** (accuracy): each row is true and its source says so, and no factual statement on the page lacks a row | Check passes; the review checks the table and the page against each other |
+
+## Which type each template is
+
+| Template | Type |
+|---|---|
+| `404` | story |
+| `about/index` | story |
+| `bills/[slug]/index` | record |
+| `bills/index` | directory |
+| `calendar/[slug]/index` | record |
+| `calendar/index` | directory |
+| `contact/index` | tool |
+| `contact/problem/index` | story |
+| `contact/sent/index` | story |
+| `data/assistants/index` | story |
+| `data/index` | hub |
+| `health-centers/funding/[id]/index` | record |
+| `health-centers/funding/index` | directory |
+| `health-centers/index` | hub |
+| `health-centers/records/[key]/[year]/index` | report |
+| `health-centers/records/[key]/index` | report |
+| `health-centers/records/index` | directory |
+| `health-centers/shortage-areas/[st]/index` | report |
+| `health-centers/shortage-areas/index` | hub |
+| `index` | hub |
+| `laws/[slug]/index` | record |
+| `laws/index` | directory |
+| `methods/index` | story |
+| `notices/index` | directory |
+| `preview/court-map-dy1tfv40/index` | story |
+| `preview/standard/[...type]` | hub |
+| `privacy/index` | story |
+| `products/index` | hub |
+| `rebate-pilot/index` | story |
+| `registry/index` | directory |
+| `scorecard/[state]/[slug]` | report |
+| `scorecard/[state]/[slug]/drugs` | report |
+| `scorecard/[state]/[year]` | report |
+| `scorecard/[state]/drugs` | report |
+| `scorecard/[state]/index` | report |
+| `scorecard/index` | hub |
+| `scorecard/oh/[slug]` | report |
+| `scorecard/oh/index` | report |
+| `terms/index` | story |
+| `tools/cleaner-copy/index` | tool |
+| `tools/file-check/index` | tool |
+| `tools/index` | hub |
+| `tools/schedule-designer/index` | tool |
+| `writing/check-a-page/index` | story |
+| `writing/cleaner-copy/index` | story |
+| `writing/index` | hub |
+| `writing/inside-a-workbook/index` | story |
+| `writing/no-phi/demo` | tool |
+| `writing/no-phi/index` | story |
+| `writing/saved-as-a-workbook/index` | story |
+| `writing/what-are-we-renting/index` | story |
+| `writing/whose-pharmacies/index` | story |
+
+## Keeping the standard
+
+- A new part or a change to a part is design work: it goes through a page review of the reference
+  template (`preview/standard/[...type]`), which shows every part.
+- The kit's files are in the review hash of each template that uses them. Once more than 25 templates
+  use them, the gate's own test asks for them to be listed in `SHARED_FILES`
+  (`scripts/check-page-reviews.mjs`); from then on a change to the kit is a shared-unit review.
+- Owed, outside this standard for now: `src/styles/state-map.css` and the shared `.btn`, `.seg` and
+  chip styles in `src/styles/layout.css` still carry spacing that is not on the scale. The kit sets
+  them right inside a kit page; moving the fix into the shared files is one shared-unit review.

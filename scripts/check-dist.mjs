@@ -490,7 +490,9 @@ checkStandalone();
 // either the private preview (every crawler turned away, every page unlisted, no sitemap), or the
 // public site (crawlers let in, only the pages in ALWAYS_UNLISTED unlisted, the sitemap naming every other page).
 // The draft court-map story is shared by link for early feedback and kept out of every list.
-const ALWAYS_UNLISTED = ['/404.html', `${SITE}/contact/sent/`, `${SITE}/contact/problem/`, `${SITE}/preview/court-map-dy1tfv40/`];
+// The reference pages of the design standard (STANDARD.md) are for builders and reviewers, never listed.
+const STANDARD_PAGES = ['', 'report/', 'record/', 'record/2026/', 'record/2025/', 'record/2024/', 'directory/', 'story/', 'tool/'].map((p) => `${SITE}/preview/standard/${p}`);
+const ALWAYS_UNLISTED = ['/404.html', `${SITE}/contact/sent/`, `${SITE}/contact/problem/`, `${SITE}/preview/court-map-dy1tfv40/`, ...STANDARD_PAGES];
 const robotsPath = join(dist, 'robots.txt');
 const sitemapPath = join(dist, 'sitemap.xml');
 let mode = 'missing';

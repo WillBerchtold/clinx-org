@@ -1,0 +1,53 @@
+---
+/**
+ * The one frame of a kit page (STANDARD.md, "Page types"). It puts the head, the findings, the lead
+ * figure, the content, the downloads, the corrections and the side panel where they sit on every page
+ * of the same type, and it stops the build when a required part is missing.
+ *
+ * Slots, in the order they are drawn:
+ *   head         KHead (required)
+ *   findings     KFindings (required on a report, expected on a hub and a data story)
+ *   bar          KBar: the pickers and filters
+ *   lead         KFigure: the visual that carries the point
+ *   (default)    KSection after KSection
+ *   downloads    KDownloads
+ *   corrections  KCorrection
+ *   aside        KSideNav (required on every type but a hub, unless the page stands alone)
+ */
+import '../../styles/kit.css';
+import Base from '../../layouts/Base.astro';
+import { NEEDS_SIDE, PAGE_TYPES, must, type PageType } from '../../lib/kit';
+import type { ComponentProps } from 'astro/types';
+
+type BaseProps = Omit<ComponentProps<typeof Base>, 'bleed'>;
+interface Props extends BaseProps {
+  type: PageType;
+  /** True on a page that stands outside every section (the home page, a page that is not listed): no side panel is asked for. */
+  alone?: boolean;
+}
+const { type, alone = false, ...base } = Astro.props;
+must(PAGE_TYPES.includes(type), `"${type}" is not a page type`);
+// A slot filled from a condition counts as present even when it draws nothing, so each is drawn to see.
+const drawn = async (name: string): Promise<boolean> => Astro.slots.has(name) && (await Astro.slots.render(name)).trim() !== '';
+must(await drawn('head'), `${Astro.url.pathname}: a kit page needs its head (KHead in the "head" slot)`);
+const side = await drawn('aside');
+must(side || alone || !NEEDS_SIDE.includes(type), `${Astro.url.pathname}: a ${type} page needs the side panel (KSideNav in the "aside" slot)`);
+must(type !== 'report' || (await drawn('findings')), `${Astro.url.pathname}: a report page leads with its findings (KFindings in the "findings" slot)`);
+---
+
+<Base bleed {...base}>
+  <div class:list={['wrap', 'k-page', `k-type-${type}`]} data-k-type={type}>
+    <slot name="head" />
+    <div class:list={['k-frame', { 'has-side': side }]}>
+      <div class="k-main">
+        <slot name="findings" />
+        <slot name="bar" />
+        <slot name="lead" />
+        <slot />
+        <slot name="downloads" />
+        <slot name="corrections" />
+      </div>
+      {side && <slot name="aside" />}
+    </div>
+  </div>
+</Base>

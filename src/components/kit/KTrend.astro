@@ -1,0 +1,47 @@
+---
+/**
+ * One measure over time, as a line. The plot is a drawing; the scale, the years and the first and last
+ * values are text, so they stay readable on a phone. Drawn on the server. Put it inside KFigure, and
+ * keep the table of the same values on the page as the second way in.
+ */
+interface Props {
+  points: readonly { at: string; value: number; shown: string }[];
+  /** What the measure is, for a screen reader: "Medicare's per-visit rate". */
+  label: string;
+  /** How the scale's lowest and highest values are shown. */
+  scale: (value: number) => string;
+}
+const { points, label, scale } = Astro.props;
+const W = 600;
+const H = 200;
+const values = points.map((p) => p.value);
+const low = Math.min(...values);
+const high = Math.max(...values);
+// The scale runs between round values, so its two labels are figures a reader can use.
+const step = 10 ** Math.floor(Math.log10(high - low || 1));
+const y0 = Math.floor(low / step) * step;
+const y1 = Math.ceil(high / step) * step > y0 ? Math.ceil(high / step) * step : y0 + step;
+const x = (i: number): number => (points.length > 1 ? (i / (points.length - 1)) * W : W / 2);
+const y = (v: number): number => H - ((v - y0) / (y1 - y0)) * H;
+const line = points.map((p, i) => `${i === 0 ? 'M' : 'L'}${x(i).toFixed(1)} ${y(p.value).toFixed(1)}`).join(' ');
+const area = `${line} L${W} ${H} L0 ${H} Z`;
+const first = points[0]!;
+const last = points[points.length - 1]!;
+const alt = `${label}, ${first.at} to ${last.at}: ${first.shown} to ${last.shown}.`;
+---
+
+<div class="k-trend">
+  <div class="k-trend-y" aria-hidden="true"><span>{scale(y1)}</span><span>{scale(y0)}</span></div>
+  <div class="k-trend-plot">
+    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={alt}>
+      <line class="k-trend-grid" x1="0" y1="0" x2={W} y2="0" />
+      <line class="k-trend-grid" x1="0" y1={H / 2} x2={W} y2={H / 2} />
+      <line class="k-trend-grid" x1="0" y1={H} x2={W} y2={H} />
+      <path class="k-trend-area" d={area} />
+      <path class="k-trend-line" d={line} />
+    </svg>
+  </div>
+  <div class="k-trend-x" aria-hidden="true">{points.map((p, i) => <span class:list={{ 'k-trend-mid': i > 0 && i < points.length - 1 }}>{p.at}</span>)}</div>
+  <p class="k-trend-ends"><span>{first.at}: <b>{first.shown}</b></span><span>{last.at}: <b>{last.shown}</b></span></p>
+  {y0 > 0 && <p class="k-trend-base">The scale starts at {scale(y0)}, not at zero.</p>}
+</div>

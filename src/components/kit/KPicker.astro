@@ -1,0 +1,21 @@
+---
+/**
+ * A pick of one from a few: a year, a view, a state among neighbours. Each option is a link to a page
+ * that exists, so the pick works with scripts off. More than six options belong in KSideNav or a map.
+ */
+import { must } from '../../lib/kit';
+
+interface Props {
+  label: string;
+  options: readonly { href: string; label: string; current?: boolean }[];
+}
+const { label, options } = Astro.props;
+must(options.length >= 2 && options.length <= 6, `${Astro.url.pathname}: a picker holds two to six options, not ${options.length}`);
+---
+
+<nav class="k-field" aria-label={label}>
+  <span>{label}</span>
+  <ul class="k-seg" data-k-control>
+    {options.map((o) => <li><a href={o.href} aria-current={o.current ? 'page' : undefined}>{o.label}</a></li>)}
+  </ul>
+</nav>

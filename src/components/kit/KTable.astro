@@ -1,0 +1,94 @@
+---
+/**
+ * The data table (rubric T1, T2, U3, D1): a heading that says what the table shows, short column
+ * headings with the agency's full titles in a key, value columns of one width, figures right-aligned
+ * in tabular numerals, and a source line. On a phone a table of more than two value columns becomes a
+ * list of lines, each figure with its heading beside it, so nothing scrolls sideways.
+ */
+import { must, type Cell, type Column, type Source } from '../../lib/kit';
+
+interface Props {
+  id: string;
+  title: string;
+  /** The point of the table, in a sentence. */
+  point?: string;
+  /** The first column names the row. */
+  columns: readonly Column[];
+  rows: readonly Record<string, Cell>[];
+  source: Source;
+  /** The width of a value column: narrow for short figures, wide for long amounts. */
+  width?: 'narrow' | 'normal' | 'wide';
+}
+const { id, title, point, columns, rows, source, width = 'normal' } = Astro.props;
+must(columns.length >= 2, `${Astro.url.pathname}: table "${id}" needs a name column and at least one value column`);
+const [nameCol, ...valueCols] = columns as [Column, ...Column[]];
+const key = columns.filter((c) => c.full);
+const isFigure = (c: Column): boolean => (c.kind ?? 'figure') === 'figure';
+// A phone has room for a name and two short figures. More columns, or a column of words, become lines.
+const stack = valueCols.length > 2 || (valueCols.length > 1 && valueCols.some((c) => !isFigure(c)));
+const cell = (c: Cell | undefined): { text: string; sub?: string; href?: string } => (typeof c === 'string' ? { text: c } : c ?? { text: '' });
+---
+
+<figure class:list={['k-table', 'k-noted', { 'is-stack': stack, 'cols-narrow': width === 'narrow', 'cols-wide': width === 'wide' }]} id={id} data-k-part="table">
+  <div class="k-block">
+    <figcaption class="k-table-head k-block">
+      <h3 id={`${id}-h`}>{title}</h3>
+      {point && <p class="k-point">{point}</p>}
+    </figcaption>
+    <table>
+      <caption class="visually-hidden">{title}</caption>
+      <colgroup>
+        <col />
+        {valueCols.map((c) => <col class:list={{ 'k-col-num': isFigure(c) }} />)}
+      </colgroup>
+      <thead>
+        <tr>
+          <th scope="col">{nameCol.label}</th>
+          {valueCols.map((c) => <th scope="col" class:list={{ 'k-num': isFigure(c) }}>{c.label}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {
+          rows.map((row) => {
+            const name = cell(row[nameCol.key]);
+            return (
+              <tr>
+                <th scope="row">
+                  {name.href ? <a href={name.href}>{name.text}</a> : name.text}
+                  {name.sub && <span class="k-sub">{name.sub}</span>}
+                </th>
+                {valueCols.map((c) => {
+                  const v = cell(row[c.key]);
+                  return (
+                    <td class:list={{ 'k-num': isFigure(c) }} data-label={c.label}>
+                      <span>
+                        {v.href ? <a href={v.href}>{v.text}</a> : v.text}
+                        {v.sub && <span class="k-sub">{v.sub}</span>}
+                      </span>
+                    </td>
+                  );
+                })}
+              </tr>
+            );
+          })
+        }
+      </tbody>
+    </table>
+  </div>
+  {
+    key.length > 0 && (
+      <dl class="k-key" data-k-note aria-label="Key to the column headings">
+        {key.map((c) => (
+          <>
+            <dt>{c.label}</dt>
+            <dd>{c.full}</dd>
+          </>
+        ))}
+      </dl>
+    )
+  }
+  <p class="k-note" data-k-note data-k-source>
+    <slot name="note" />
+    Source: <a href={source.href}>{source.label}</a>{source.date ? `, ${source.date}` : ''}.
+  </p>
+</figure>

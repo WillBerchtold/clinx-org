@@ -1,0 +1,500 @@
+---
+/**
+ * The reference pages of the design standard (STANDARD.md): one real page of each page type, built
+ * only from the kit, with ClinX's own data. Not in the menu and not listed (scripts/check-dist.mjs).
+ * A builder opens the type they need, copies its shape, and `npm run check:standard` holds both to
+ * the same rules.
+ */
+import KPage from '../../../components/kit/KPage.astro';
+import KHead from '../../../components/kit/KHead.astro';
+import KFindings from '../../../components/kit/KFindings.astro';
+import KSection from '../../../components/kit/KSection.astro';
+import KFigure from '../../../components/kit/KFigure.astro';
+import KBars from '../../../components/kit/KBars.astro';
+import KTrend from '../../../components/kit/KTrend.astro';
+import KTable from '../../../components/kit/KTable.astro';
+import KSideNav from '../../../components/kit/KSideNav.astro';
+import KBar from '../../../components/kit/KBar.astro';
+import KPicker from '../../../components/kit/KPicker.astro';
+import KFilter from '../../../components/kit/KFilter.astro';
+import KNoted from '../../../components/kit/KNoted.astro';
+import KDownloads from '../../../components/kit/KDownloads.astro';
+import KCorrection from '../../../components/kit/KCorrection.astro';
+import KLinks from '../../../components/kit/KLinks.astro';
+import KSplit from '../../../components/kit/KSplit.astro';
+import KFacts from '../../../components/kit/KFacts.astro';
+import StateMap from '../../../components/StateMap.astro';
+import { PAGE_TYPES, percent, usd, type Download, type Finding, type LinkRow, type PageType, type Source } from '../../../lib/kit';
+import { TEMPLATE_TYPES, TYPE_WORDS } from '../../../lib/kit-types';
+import { MEDICARE_DATA, MEDICARE_DOWNLOADS, areaFactors, localityName, medicareFile, rateLine, signed } from '../../../lib/hc-medicare';
+import { formatDay } from '../../../lib/hc-records';
+import { parseCsv } from '../../../lib/csv';
+import { parseCents } from '../../../lib/money';
+import { REGISTRY_READ_ON, REPORTING_GROUPS, STATE_REGISTRY, stateName, statesWith, tileMapSvg } from '../../../lib/states';
+import { REPOSITORIES, numberWordCap } from '../../../lib/site';
+import sweep from '../../../../reviews/_sweep-at-start.json';
+import standard from '../../../../STANDARD.md?raw';
+
+const ROOT = '/preview/standard/';
+/** The years that have a record page, newest first. The newest is the record page itself. */
+const RECORD_YEARS = [2027, 2026, 2025, 2024];
+
+export function getStaticPaths() {
+  const years = [2026, 2025, 2024];
+  return [
+    { params: { type: undefined }, props: { view: 'hub' as const } },
+    ...(['report', 'record', 'directory', 'story', 'tool'] as const).map((view) => ({ params: { type: view }, props: { view } })),
+    ...years.map((year) => ({ params: { type: `record/${year}` }, props: { view: 'record' as const, year } })),
+  ];
+}
+
+interface Props {
+  view: PageType;
+  year?: number;
+}
+const { view, year = RECORD_YEARS[0]! } = Astro.props;
+
+const pathOf = (t: PageType): string => (t === 'hub' ? ROOT : `${ROOT}${t}/`);
+const recordPath = (y: number): string => (y === RECORD_YEARS[0] ? pathOf('record') : `${ROOT}record/${y}/`);
+const typeLinks = PAGE_TYPES.map((t) => ({ href: pathOf(t), label: TYPE_WORDS[t].name, current: t === view }));
+/** A file of the site's own repository, where a reader can open it. */
+const repoFile = (path: string): Source => ({ href: `${REPOSITORIES.site}/blob/main/${path}`, label: path });
+const trail = (label: string) => [{ label: 'Design standard', href: ROOT }, { label }];
+const READER = 'People who build and review ClinX pages';
+
+// ---- The data the pages show -------------------------------------------------------------------
+const rates = rateLine();
+const cents = (r: { rate: string }): number => {
+  const c = parseCents(r.rate);
+  if (c === null) throw new Error(`Not an amount: ${r.rate}`);
+  return c;
+};
+const first = rates[0]!;
+const last = rates[rates.length - 1]!;
+const biggest = rates.filter((r) => r.change !== '').reduce((a, b) => (Number(b.change) > Number(a.change) ? b : a));
+const rise = (cents(last) - cents(first)) / cents(first);
+const rateRead = formatDay(parseCsv(medicareFile('rate.csv'))[0]!['retrieved_on']!);
+const gafRead = formatDay(parseCsv(medicareFile('gaf.csv'))[0]!['retrieved_on']!);
+const rateFile: Source = { href: `${MEDICARE_DATA}rate.csv`, label: 'rate.csv', date: rateRead };
+const docOf = (r: (typeof rates)[number]): Source => ({ href: r.url, label: r.document.split(/ \(|;/)[0]!, date: formatDay(r.date) });
+
+const reportFindings: Finding[] = [
+  { figure: usd(cents(last)), say: `Medicare's base rate for one health center visit in ${last.year}, before the area factor.`, source: docOf(last) },
+  { figure: signed(last.change), say: `The update CMS states for ${last.year}, over the ${last.year - 1} rate of ${usd(cents(rates[rates.length - 2]!))}.`, source: docOf(last) },
+  { figure: percent(rise), say: `How much the base rate rose from ${first.year} (${usd(cents(first))}) to ${last.year}.`, source: rateFile, calculated: true },
+];
+
+const factors = areaFactors();
+const localities = [...new Set(factors.map((f) => `${f.state}|${f.locality}`))];
+const factorRows = localities.map((id) => {
+  const [state, locality] = id.split('|') as [string, string];
+  const of = (y: number) => factors.find((f) => f.state === state && f.locality === locality && f.year === y);
+  return {
+    name: { text: localityName(locality), sub: stateName(state) },
+    y2020: of(2020) ? { text: of(2020)!.gaf, href: of(2020)!.url } : '',
+    y2027: of(2027) ? { text: of(2027)!.gaf, href: of(2027)!.url } : '',
+  };
+});
+
+const rateDownloads: Download[] = MEDICARE_DOWNLOADS.slice(0, 2).map((d) => ({
+  href: `${MEDICARE_DATA}${d.name}`,
+  file: d.name,
+  holds: d.what,
+  date: d.name === 'gaf.csv' ? gafRead : rateRead,
+  size: `${parseCsv(medicareFile(d.name)).length} rows`,
+}));
+
+const record = rates.find((r) => r.year === year)!;
+const before = rates.find((r) => r.year === year - 1);
+
+// The states with a reporting law, A to Z.
+const lawStates = [...statesWith('live'), ...statesWith('law')].sort((a, b) => a.name.localeCompare(b.name, 'en'));
+const stateRows: LinkRow[] = lawStates.map((s) => {
+  const e = STATE_REGISTRY[s.code]!;
+  return {
+    href: e.href ?? e.sources?.[0]?.href ?? '/registry/',
+    title: s.name,
+    // A state whose first report is still to come must not read as if the report were out.
+    say: e.visibility === 'planned' ? 'One state report with totals only, not out yet' : (REPORTING_GROUPS.find((g) => g.id === e.group)?.label ?? ''),
+    meta: e.status === 'live' ? 'In the scorecard' : 'Not in the scorecard',
+  };
+});
+const liveCount = statesWith('live').length;
+const liveNames = new Intl.ListFormat('en', { type: 'conjunction' }).format(statesWith('live').map((s) => s.name).sort((a, b) => a.localeCompare(b, 'en')));
+const registrySource = { href: '/registry/', label: 'The ClinX registry of reporting states' };
+const stateFindings: Finding[] = [
+  { figure: String(lawStates.length), say: 'States with a law under which hospitals or health centers report on 340B.', source: registrySource },
+  { figure: String(liveCount), say: 'Of them, states in the scorecard.', source: { href: '/scorecard/', label: 'The 340B Scorecard' } },
+  { figure: String(lawStates.length - liveCount), say: 'States with such a law that are not in the scorecard.', source: registrySource, calculated: true },
+];
+
+// The first sweep: how many of the templates failed each rubric item.
+const swept = Object.values(sweep.templates as Record<string, { failed: string[] }>);
+const sweepDay = formatDay(sweep.date);
+const ITEM_WORDS: Record<string, string> = {
+  U1: 'U1 The point and the reader',
+  U2: 'U2 Work the data',
+  U3: 'U3 Source one step away',
+  U4: 'U4 Findings lead',
+  U5: 'U5 Nothing reads as a dump',
+  S1: 'S1 One spacing token',
+  S2: 'S2 Notes sit evenly',
+  S3: 'S3 One page form',
+  T1: 'T1 No sideways scroll',
+  T2: 'T2 Designed tables',
+  D1: 'D1 Cents on dollars',
+  D2: 'D2 Data without scripts',
+  D3: 'D3 Shallow navigation',
+  D4: 'D4 The state map',
+  Q1: 'Q1 Visual quality',
+  Q2: 'Q2 Sober shapes',
+  Q3: 'Q3 Light and dark',
+  Q4: 'Q4 Few words',
+};
+const failCounts = Object.entries(
+  swept.flatMap((t) => t.failed).reduce<Record<string, number>>((n, item) => ({ ...n, [item]: (n[item] ?? 0) + 1 }), {}),
+).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+const sweepSource: Source = { ...repoFile('reviews/SWEEP.md'), date: sweepDay };
+
+// The rubric items the standard leaves to a reviewer, read from STANDARD.md's own table ("Rubric item
+// by item"): the rows whose "What holds it" cell is marked Eye or Reviewer.
+const rubricRows = [...standard.matchAll(/^\| ([USTDQ]\d) [^|]*\|([^|]*)\|/gm)].map((m) => ({ item: m[1]!, holds: m[2]! }));
+if (rubricRows.length !== 18) throw new Error(`STANDARD.md lists ${rubricRows.length} rubric items, not 18`);
+const byEye = rubricRows.filter((r) => /\*\*(Eye|Reviewer)\*\*/.test(r.holds)).map((r) => r.item);
+const EYE_WORDS: Record<string, string> = {
+  U1: 'is the point of the page clear to the reader it names?',
+  U2: 'can the reader pick, compare and see the trend where the data has them?',
+  U4: 'are the findings the ones that matter?',
+  D4: 'does a page that asks for a state lead with the map?',
+  Q1: 'does the page look finished?',
+  Q4: "are the words few, and is every statement true? The statements are checked against the page's claims table.",
+};
+for (const item of byEye) if (!EYE_WORDS[item]) throw new Error(`No question written for ${item}`);
+const eyeList = new Intl.ListFormat('en-GB', { type: 'conjunction' }).format(byEye);
+
+// Every template and its type, for the look-up.
+const templates = Object.entries(TEMPLATE_TYPES).sort((a, b) => a[0].localeCompare(b[0]));
+const templateRows: LinkRow[] = templates.map(([name, t]) => ({ href: pathOf(t), title: name, meta: TYPE_WORDS[t].name }));
+const typeCount = (t: PageType): number => templates.filter(([, x]) => x === t).length;
+
+const TITLES: Record<PageType, string> = {
+  hub: 'The ClinX design standard',
+  report: "Medicare's per\u2011visit rate for health centers",
+  record: `Medicare's per\u2011visit rate for ${year}`,
+  directory: 'States with a 340B reporting law',
+  story: 'What the first review of every page found',
+  tool: 'Which page type is a template?',
+};
+const DESCRIPTIONS: Record<PageType, string> = {
+  hub: 'The parts and page types of the ClinX design standard, shown with real data.',
+  report: 'The report page type of the ClinX design standard, shown with the Medicare per-visit rate.',
+  record: 'The record page type of the ClinX design standard, shown with one year of the Medicare per-visit rate.',
+  directory: 'The directory page type of the ClinX design standard, shown with the states that have a 340B reporting law.',
+  story: 'The story page type of the ClinX design standard, shown with the results of the first page review.',
+  tool: 'The tool page type of the ClinX design standard: look up the page type of any template.',
+};
+const side = { back: { href: ROOT, label: 'Design standard' }, groups: [{ label: 'Page types', links: typeLinks }] };
+---
+
+<KPage type={view} title={TITLES[view]} description={DESCRIPTIONS[view]} unlisted alone={view === 'hub'}>
+  {
+    view === 'hub' && (
+      <KHead
+        slot="head"
+        title={TITLES.hub}
+        why="A ClinX page built from these parts has the same head, the same tables and the same controls as every other page built from them."
+        reader={READER}
+        use="use this page to pick a page type and see each part with real data before they compose a page."
+        source={repoFile('STANDARD.md')}
+      />
+    )
+  }
+  {
+    view === 'hub' && (
+      <KFindings
+        slot="findings"
+        items={[
+          { figure: String(PAGE_TYPES.length), say: 'Page types. Every template is one of them.', source: { href: '#types', label: 'The page types' } },
+          { figure: String(templates.length), say: 'Templates, each mapped to its type.', source: { href: pathOf('tool'), label: 'Look up a template' } },
+          { figure: String(byEye.length), say: `Of the ${rubricRows.length} rubric items, the ones the standard leaves to a reviewer's judgement: ${eyeList}.`, source: repoFile('STANDARD.md') },
+        ]}
+      />
+    )
+  }
+  {
+    view === 'hub' && (
+      <>
+        <KSplit id="types" label="Start here" title="Pick the page type">
+          <Fragment slot="say">
+            <p>A page type fixes where the head, the findings, the lead figure, the tables, the downloads and the side panel sit.</p>
+          </Fragment>
+          <KLinks rows={PAGE_TYPES.map((t) => ({ href: pathOf(t), title: TYPE_WORDS[t].name, say: TYPE_WORDS[t].say, meta: `${typeCount(t)} templates` }))} label="The page types" />
+        </KSplit>
+        <KSection id="parts" title="The parts, and where to see each one">
+          <KTable
+            id="parts-table"
+            title="Kit parts by page"
+            columns={[
+              { key: 'part', label: 'Part' },
+              { key: 'does', label: 'What it holds', kind: 'words' },
+              { key: 'see', label: 'Shown on', kind: 'words' },
+            ]}
+            rows={[
+              { part: 'KHead', does: 'Title, why it matters, the named reader and the source', see: { text: 'Every page here', href: pathOf('report') } },
+              { part: 'KFindings', does: 'Two to five figures, each linked to its source', see: { text: 'Report', href: pathOf('report') } },
+              { part: 'KFigure, KTrend, KBars', does: 'The lead chart in its frame, with note and source', see: { text: 'Report, Story', href: pathOf('story') } },
+              { part: 'KTable', does: 'A table with its key and source line', see: { text: 'Report', href: pathOf('report') } },
+              { part: 'KSideNav', does: 'The way back and the sibling pages', see: { text: 'Record', href: pathOf('record') } },
+              { part: 'KBar, KPicker, KFilter', does: 'Pickers and the search box, one family, one height', see: { text: 'Record, Directory', href: pathOf('directory') } },
+              { part: 'KNoted', does: 'Any block with its note one gap below', see: { text: 'Directory', href: pathOf('directory') } },
+              { part: 'KDownloads', does: 'Named, dated files', see: { text: 'Report', href: `${pathOf('report')}#downloads` } },
+              { part: 'KCorrection', does: 'A dated correction that stays on the page', see: { text: 'Story', href: pathOf('story') } },
+              { part: 'KLinks, KSplit', does: 'Ruled rows of links; words beside what they point at', see: { text: 'This page', href: '#types' } },
+              { part: 'KFacts', does: 'The facts of one record, label and value', see: { text: 'Record', href: pathOf('record') } },
+            ]}
+            source={repoFile('STANDARD.md')}
+          />
+        </KSection>
+      </>
+    )
+  }
+
+  {
+    view === 'report' && (
+      <KHead
+        slot="head"
+        title={TITLES.report}
+        trail={trail('Report')}
+        why={`Medicare sets one national base rate for a health center visit each year and adjusts it for each area. The base rate is ${usd(cents(last))} for ${last.year}.`}
+        reader="Health center finance and billing staff"
+        use="use this page to check the rate for a year and find the CMS document that states it."
+        updated={rateRead}
+        source={docOf(last)}
+      />
+    )
+  }
+  {view === 'report' && <KFindings slot="findings" items={reportFindings} />}
+  {
+    view === 'report' && (
+      <KFigure slot="lead" title={`The base rate rose every year from ${first.year} to ${last.year}`} point="One rate for the whole country, before each area's factor is applied." source={rateFile}>
+        <KTrend points={rates.map((r) => ({ at: String(r.year), value: cents(r), shown: usd(cents(r)) }))} label="Medicare's base rate for a health center visit" scale={(v) => usd(Math.round(v))} />
+      </KFigure>
+    )
+  }
+  {
+    view === 'report' && (
+      <>
+        <KSection id="years" title="The rate, year by year" point={`The largest yearly rise, ${signed(biggest.change)}, was for ${biggest.year}.`}>
+          <KTable
+            id="rate-table"
+            title={`Base rate for one visit, ${first.year} to ${last.year}`}
+            columns={[
+              { key: 'year', label: 'Year' },
+              { key: 'rate', label: 'Rate', full: 'FQHC PPS base payment rate for the calendar year, in dollars' },
+              { key: 'change', label: 'Change', full: 'Percent change from the year before, as CMS states it' },
+              { key: 'doc', label: 'Stated in', kind: 'words' },
+            ]}
+            rows={[...rates].reverse().map((r) => ({
+              year: String(r.year),
+              rate: RECORD_YEARS.includes(r.year) ? { text: usd(cents(r)), href: recordPath(r.year) } : usd(cents(r)),
+              change: r.change === '' ? 'First year listed' : signed(r.change),
+              doc: { text: docOf(r).label, sub: formatDay(r.date), href: r.url },
+            }))}
+            source={rateFile}
+          />
+        </KSection>
+        <KSection id="areas" title="The area factors" point="Medicare adjusts the base rate for geographic differences in cost. These are the factors CMS publishes for three areas.">
+          <KTable
+            id="factor-table"
+            title="Area factors for Massachusetts and Rhode Island, 2020 and 2027"
+            width="narrow"
+            columns={[
+              { key: 'name', label: 'Area' },
+              { key: 'y2020', label: '2020', full: 'FQHC geographic adjustment factor in effect for 2020' },
+              { key: 'y2027', label: '2027', full: 'FQHC geographic adjustment factor in effect for 2027' },
+            ]}
+            rows={factorRows}
+            source={{ href: `${MEDICARE_DATA}gaf.csv`, label: 'gaf.csv', date: gafRead }}
+          />
+        </KSection>
+      </>
+    )
+  }
+  {view === 'report' && <KDownloads slot="downloads" files={rateDownloads} asFiled point="The rate table and the area factors as files, to open in a spreadsheet." />}
+
+  {
+    view === 'record' && (
+      <KHead
+        slot="head"
+        title={TITLES.record}
+        trail={[{ label: 'Design standard', href: ROOT }, { label: 'Report', href: pathOf('report') }, { label: String(year) }]}
+        why={`For visits in ${year}, Medicare's base rate for a health center is ${usd(cents(record))}. CMS states it in the document linked here.`}
+        reader="Health center finance and billing staff"
+        use="use this page to quote the rate with its source."
+        updated={rateRead}
+        source={docOf(record)}
+      />
+    )
+  }
+  {
+    view === 'record' && (
+      <KBar slot="bar" label="Pick a year">
+        <KPicker label="Year" options={[...RECORD_YEARS].reverse().map((y) => ({ href: recordPath(y), label: String(y), current: y === year }))} />
+      </KBar>
+    )
+  }
+  {
+    view === 'record' && (
+      <>
+        <KSection id="facts" title="The rate and where it is stated">
+          <KFacts
+            rows={[
+              { label: 'Calendar year', value: String(year) },
+              { label: 'Base rate for one visit', value: usd(cents(record)) },
+              { label: 'Change from the year before', value: before ? `${signed(record.change)}, from ${usd(cents(before))}` : 'First year listed' },
+              { label: 'Stated in', value: docOf(record).label, href: record.url },
+              { label: 'Document dated', value: formatDay(record.date) },
+            ]}
+          />
+        </KSection>
+        <KSection id="words" title="CMS's own words" point="Quoted exactly from the document, so the rate and the change can be checked against it.">
+          <KNoted>
+            <blockquote class="k-quote">
+              {record.quote}
+              {record.updateQuote && record.updateQuote !== record.quote && ` ${record.updateQuote}`}
+            </blockquote>
+            <Fragment slot="note">
+              Source: <a href={record.url}>{docOf(record).label}</a>, {formatDay(record.date)}.
+            </Fragment>
+          </KNoted>
+        </KSection>
+      </>
+    )
+  }
+
+  {
+    view === 'directory' && (
+      <KHead
+        slot="head"
+        title={TITLES.directory}
+        trail={trail('Directory')}
+        why={`${lawStates.length} states have a law under which hospitals or health centers report on 340B. What each one makes public differs, from every filer's own report to nothing yet.`}
+        reader="Policy staff and reporters"
+        use="use this page to find a state and see what it publishes."
+        updated={formatDay(REGISTRY_READ_ON)}
+        source={{ href: '/registry/', label: 'The ClinX registry of reporting states' }}
+      />
+    )
+  }
+  {view === 'directory' && <KFindings slot="findings" items={stateFindings} />}
+  {
+    view === 'directory' && (
+      <KSplit id="map" label="Pick a state" title="Where the reporting laws are">
+        <Fragment slot="say">
+          <p>A filled tile is a state in the scorecard. An outlined tile is a state with a reporting law and no report under that law in the scorecard.</p>
+        </Fragment>
+        <KNoted>
+          <div data-k-legacy="state-map">
+          <StateMap
+              strip
+              svg={tileMapSvg('standard-map')}
+              legend={[{ tone: 'has', label: 'In the scorecard' }, { tone: 'next', label: 'Has a 340B reporting law' }, { tone: 'none', label: 'Not in the registry' }]}
+              rest={{ note: `In the scorecard: ${liveNames}.` }}
+          />
+          </div>
+          <Fragment slot="note">Source: <a href="/registry/">the ClinX registry of reporting states</a>.</Fragment>
+        </KNoted>
+      </KSplit>
+    )
+  }
+  {
+    view === 'directory' && (
+      <KSection id="states" title="The states, A to Z">
+        <KBar label="Narrow the list">
+          <KFilter list="state-list" label="Find a state" placeholder="Name or kind of reporting" things="states" />
+        </KBar>
+        <KLinks id="state-list" rows={stateRows} label="States with a 340B reporting law" />
+      </KSection>
+    )
+  }
+
+  {
+    view === 'story' && (
+      <KHead
+        slot="head"
+        title={TITLES.story}
+        trail={trail('Story')}
+        why={`On ${sweepDay} every one of the ${swept.length} page templates the site then had was read against one rubric, and every one failed at least one item. The same few items failed almost everywhere.`}
+        reader={READER}
+        use="use this page to see which faults the kit removes and which a reviewer still has to judge."
+        updated={sweepDay}
+        source={sweepSource}
+      />
+    )
+  }
+  {
+    view === 'story' && (
+      <KFigure slot="lead" title="Shapes failed on every template, finish and wording on most" point={`Templates that failed each rubric item, of ${swept.length}.`} source={sweepSource}>
+        <KBars rows={failCounts.map(([item, n]) => ({ name: ITEM_WORDS[item] ?? item, value: n, shown: String(n) }))} max={swept.length} />
+      </KFigure>
+    )
+  }
+  {
+    view === 'story' && (
+      <>
+        <KSection id="shared" title="Why the kit sets spacing, controls and notes once">
+          <div class="k-prose">
+            <p>Spacing, the height of a control and the gap under a note are set once and used by many pages. Fixing them page by page means the same fix many times over, and a review round for each.</p>
+            <p>The kit moves those rules into the parts. A table draws its own key and source line. A note sits one fixed gap under whatever it explains. Every control is one height. The automatic checks then measure each of these on the built page.</p>
+          </div>
+        </KSection>
+        <KSection id="left" title="What is left for a reviewer">
+          <div class="k-prose">
+            <p>{numberWordCap(byEye.length)} items need a person's judgement:</p>
+            <ul>
+              {byEye.map((item) => <li>{item}: {EYE_WORDS[item]}</li>)}
+            </ul>
+            <p>A review of a page built on the kit reads for those, after the checks have passed.</p>
+          </div>
+        </KSection>
+      </>
+    )
+  }
+  {
+    view === 'story' && (
+      <KCorrection slot="corrections" date={sweepDay} iso={sweep.date}>
+        No figure on this page has been corrected.
+      </KCorrection>
+    )
+  }
+
+  {
+    view === 'tool' && (
+      <KHead
+        slot="head"
+        title={TITLES.tool}
+        trail={trail('Tool')}
+        why={`Each of the ${templates.length} templates is one page type. The type decides which parts the page must carry.`}
+        reader={READER}
+        use="use this page to look up a template before they rebuild it."
+        source={repoFile('src/lib/kit-types.ts')}
+      />
+    )
+  }
+  {
+    view === 'tool' && (
+      <KBar slot="bar" label="Look up a template">
+        <KFilter list="template-list" label="Template or type" placeholder="scorecard, record, tools" things="templates" />
+      </KBar>
+    )
+  }
+  {
+    view === 'tool' && (
+      <KSection id="templates" title="Every template and its type">
+        <KLinks id="template-list" rows={templateRows} label="Templates and their page types" />
+      </KSection>
+    )
+  }
+
+  {view !== 'hub' && <KSideNav slot="aside" back={side.back} groups={side.groups} />}
+</KPage>

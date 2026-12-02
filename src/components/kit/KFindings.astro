@@ -1,0 +1,34 @@
+---
+/**
+ * The headline findings: two to five figures drawn from the page's own data, each one click from its
+ * source (rubric U3, U4). A figure ClinX worked out is labelled "Calculated by ClinX".
+ */
+import { must, type Finding } from '../../lib/kit';
+
+interface Props {
+  items: readonly Finding[];
+  /** What the row is, for a screen reader. */
+  label?: string;
+}
+const { items, label = 'Headline findings' } = Astro.props;
+must(items.length >= 2 && items.length <= 5, `${Astro.url.pathname}: a findings row holds two to five figures, not ${items.length}`);
+---
+
+<section class:list={['k-findings', `n-${items.length}`]} aria-label={label} data-k-part="findings">
+  <ul>
+    {
+      items.map((f) => (
+        <li class="k-finding">
+          <p class="k-fig"><a href={f.source.href}>{f.figure}</a></p>
+          <p class="k-fig-say">{f.say}</p>
+          <p class="k-fig-src">
+            <a href={f.source.href}>{f.source.label}</a>
+            {f.source.date && <span>{f.source.date}</span>}
+            {f.calculated && <span class="k-tag is-calc">Calculated by ClinX</span>}
+          </p>
+        </li>
+      ))
+    }
+  </ul>
+  {Astro.slots.has('note') && <p class="k-note" data-k-note><slot name="note" /></p>}
+</section>

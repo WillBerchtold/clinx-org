@@ -1,0 +1,23 @@
+---
+/**
+ * A section of a page. Its heading says what it shows and `point` gives the point of it in a sentence,
+ * so nothing reads as a dump (rubric U5). The blocks inside sit one gap apart.
+ */
+interface Props {
+  id: string;
+  title: string;
+  point?: string;
+  /** A small label over the heading: the kind of thing this is. */
+  label?: string;
+}
+const { id, title, point, label } = Astro.props;
+---
+
+<section class="k-section" aria-labelledby={`${id}-h`} id={id} data-k-part="section">
+  <div class="k-section-head">
+    {label && <p class="k-label">{label}</p>}
+    <h2 id={`${id}-h`}>{title}</h2>
+    {point && <p class="k-point">{point}</p>}
+  </div>
+  <slot />
+</section>

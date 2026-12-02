@@ -1,0 +1,39 @@
+---
+/**
+ * The downloads of a page: each file named and dated (rubric U3). `asFiled` says, once, that the files
+ * keep each figure as the agency published it (rubric D1).
+ */
+import { must, type Download } from '../../lib/kit';
+import KSection from './KSection.astro';
+
+interface Props {
+  id?: string;
+  title?: string;
+  point?: string;
+  files: readonly Download[];
+  asFiled?: boolean;
+}
+const { id = 'downloads', title = 'Downloads', point, files, asFiled = false } = Astro.props;
+must(files.every((f) => f.date && f.file && f.holds), `${Astro.url.pathname}: every download needs its file name, what it holds and its date`);
+---
+
+<KSection id={id} title={title} {...(point ? { point } : {})}>
+  <div class="k-noted" data-k-part="downloads">
+    <ul class="k-rows is-files">
+      {
+        files.map((f) => (
+          <li>
+            <a class="k-row" href={f.href} download>
+              <span class="k-row-main"><strong>{f.file}</strong><span>{f.holds}</span></span>
+              <span class="k-row-meta" data-k-dated>{f.size ? `${f.size} · ` : ''}{f.date}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="k-note" data-k-note>
+      {asFiled && 'The files keep each figure as the agency published it. '}
+      <slot name="note">Free to reuse under CC BY 4.0.</slot>
+    </p>
+  </div>
+</KSection>

@@ -1,0 +1,366 @@
+{
+  "template": "preview/standard/[...type]",
+  "covers": [
+    "/preview/standard/*"
+  ],
+  "pages": [
+    "/preview/standard/",
+    "/preview/standard/report/",
+    "/preview/standard/record/",
+    "/preview/standard/directory/",
+    "/preview/standard/story/",
+    "/preview/standard/tool/"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "page": "/preview/standard/",
+      "text": "A ClinX page built from these parts has the same head, the same tables and the same controls as every other page built from them.",
+      "source": "src/components/kit/ (KHead, KTable, KBar, KPicker, KFilter), src/styles/kit.css",
+      "check": "Each part draws its own markup and styles; a page passes content only."
+    },
+    {
+      "id": "C2",
+      "page": "/preview/standard/",
+      "text": "Page types. Every template is one of them.",
+      "source": "src/lib/kit.ts (PAGE_TYPES), src/lib/kit-types.ts",
+      "check": "Count PAGE_TYPES; every .astro file under src/pages has a line in TEMPLATE_TYPES (check-standard fails otherwise)."
+    },
+    {
+      "id": "C3",
+      "page": "/preview/standard/",
+      "text": "Templates, each mapped to its type.",
+      "source": "src/lib/kit-types.ts",
+      "check": "Count the lines of TEMPLATE_TYPES; it equals the .astro files under src/pages."
+    },
+    {
+      "id": "C4",
+      "page": "/preview/standard/",
+      "text": "Of the 18 rubric items, the ones the standard leaves to a reviewer's judgement: U1, U2, U4, D4, Q1 and Q4.",
+      "source": "STANDARD.md, 'Rubric item by item' (the page reads the table itself at build time)",
+      "check": "The table has 18 rows; the six named are the rows whose 'What holds it' cell is marked Eye or Reviewer."
+    },
+    {
+      "id": "C5",
+      "page": "/preview/standard/",
+      "text": "Kit parts by page",
+      "source": "src/components/kit/ (each part's own file) and src/pages/preview/standard/[...type].astro",
+      "check": "Each row's 'What it holds' matches the part's props, and each 'Shown on' page uses that part. KHead: all six pages' heads carry title, why, reader and a source."
+    },
+    {
+      "id": "C6",
+      "page": "/preview/standard/",
+      "text": "A page type fixes where the head, the findings, the lead figure, the tables, the downloads and the side panel sit.",
+      "source": "src/components/kit/KPage.astro",
+      "check": "KPage draws its slots in one order for every page."
+    },
+    {
+      "id": "C7",
+      "page": "/preview/standard/",
+      "text": "17 templates",
+      "source": "src/lib/kit-types.ts",
+      "check": "The six counts on the rows (one per type) each match TEMPLATE_TYPES and add up to the template count."
+    },
+    {
+      "id": "C8",
+      "page": "/preview/standard/report/",
+      "text": "Medicare sets one national base rate for a health center visit each year and adjusts it for each area. The base rate is $213.12 for 2027.",
+      "source": "src/data/health-centers/medicare/rate.csv (2027 row, CMS's sentence); 42 CFR 405.2462(e)(1) for the adjustment",
+      "check": "rate.csv's 2027 quote states the base rate amount of $213.12. 42 CFR 405.2462(e) says the rate 'is adjusted for' geographic differences in cost (read on 2 December 2026 from Cornell LII's copy of the regulation; the eCFR page did not load)."
+    },
+    {
+      "id": "C9",
+      "page": "/preview/standard/report/",
+      "text": "Medicare's base rate for one health center visit in 2027, before the area factor.",
+      "source": "src/data/health-centers/medicare/rate.csv (read by src/lib/hc-medicare.ts, rateLine)",
+      "check": "The figure above the line is the last row's base_rate_usd; the rate is multiplied by the area factor (gaf.csv) for payment."
+    },
+    {
+      "id": "C10",
+      "page": "/preview/standard/report/",
+      "text": "The update CMS states for 2027, over the 2026 rate of $207.72.",
+      "source": "src/data/health-centers/medicare/rate.csv (read by src/lib/hc-medicare.ts, rateLine), column update_percent_stated and the quote",
+      "check": "The last row's stated update and the row before it's rate; the CMS quote in the row says both."
+    },
+    {
+      "id": "C11",
+      "page": "/preview/standard/report/",
+      "text": "How much the base rate rose from 2020 ($173.50) to 2027.",
+      "source": "src/data/health-centers/medicare/rate.csv (read by src/lib/hc-medicare.ts, rateLine)",
+      "check": "Calculated by ClinX: last rate / first rate - 1, to one decimal."
+    },
+    {
+      "id": "C12",
+      "page": "/preview/standard/report/",
+      "text": "The base rate rose every year from 2020 to 2027",
+      "source": "src/data/health-centers/medicare/rate.csv (read by src/lib/hc-medicare.ts, rateLine)",
+      "check": "Every row after the first has a positive change."
+    },
+    {
+      "id": "C13",
+      "page": "/preview/standard/report/",
+      "text": "One rate for the whole country, before each area's factor is applied.",
+      "source": "src/data/health-centers/medicare/rate.csv (read by src/lib/hc-medicare.ts, rateLine); src/data/health-centers/medicare/gaf.csv",
+      "check": "The rate is national; the factor differs by area."
+    },
+    {
+      "id": "C14",
+      "page": "/preview/standard/report/",
+      "text": "The scale starts at $170.00, not at zero.",
+      "source": "src/components/kit/KTrend.astro",
+      "check": "The chart's lowest axis label."
+    },
+    {
+      "id": "C15",
+      "page": "/preview/standard/report/",
+      "text": "The largest yearly rise, +4.7%, was for 2024.",
+      "source": "src/data/health-centers/medicare/rate.csv (read by src/lib/hc-medicare.ts, rateLine)",
+      "check": "The largest value in change_percent and its year."
+    },
+    {
+      "id": "C16",
+      "page": "/preview/standard/report/",
+      "text": "FQHC PPS base payment rate for the calendar year, in dollars",
+      "source": "src/data/health-centers/medicare/rate.csv (read by src/lib/hc-medicare.ts, rateLine)",
+      "check": "Each table row's year, rate, change and document match its csv row; each 'Stated in' link is the row's source_url."
+    },
+    {
+      "id": "C17",
+      "page": "/preview/standard/report/",
+      "text": "Percent change from the year before, as CMS states it",
+      "source": "src/data/health-centers/medicare/rate.csv (read by src/lib/hc-medicare.ts, rateLine)",
+      "check": "change_percent equals update_percent_stated in every row that has one."
+    },
+    {
+      "id": "C18",
+      "page": "/preview/standard/report/",
+      "text": "Medicare adjusts the base rate for geographic differences in cost. These are the factors CMS publishes for three areas.",
+      "source": "42 CFR 405.2462(e)(1); src/data/health-centers/medicare/gaf.csv",
+      "check": "The regulation's words are 'adjusted for ... geographic differences in cost' (read on 2 December 2026 from Cornell LII's copy; the eCFR page did not load). It does not say 'multiplied', so the page does not. gaf.csv holds three localities, each linked to CMS's factor file."
+    },
+    {
+      "id": "C19",
+      "page": "/preview/standard/report/",
+      "text": "Area factors for Massachusetts and Rhode Island, 2020 and 2027",
+      "source": "src/data/health-centers/medicare/gaf.csv",
+      "check": "Each table cell matches the csv row for that locality and year."
+    },
+    {
+      "id": "C20",
+      "page": "/preview/standard/report/",
+      "text": "8 rows",
+      "source": "src/data/health-centers/medicare/rate.csv and gaf.csv; src/lib/hc-medicare.ts MEDICARE_DOWNLOADS",
+      "check": "rate.csv has 8 data rows and gaf.csv has 6. Each file's description on the page is the MEDICARE_DOWNLOADS text and matches the file's columns."
+    },
+    {
+      "id": "C21",
+      "page": "/preview/standard/report/",
+      "text": "The files keep each figure as the agency published it. Free to reuse under CC BY 4.0.",
+      "source": "README.md, 'Licences'; src/pages/data/index.astro (licence line); the csv files' quote and source_url columns",
+      "check": "README.md: 'The data is under Creative Commons Attribution 4.0.' The /data/ page, which lists these files, says the same. LICENSE (MIT) covers code only. Each csv row carries the agency's document link."
+    },
+    {
+      "id": "C22",
+      "page": "/preview/standard/record/",
+      "text": "For visits in 2027, Medicare's base rate for a health center is $213.12. CMS states it in the document linked here.",
+      "source": "src/data/health-centers/medicare/rate.csv (read by src/lib/hc-medicare.ts, rateLine)",
+      "check": "The row for the page's year: rate and source_url."
+    },
+    {
+      "id": "C23",
+      "page": "/preview/standard/record/",
+      "text": "+2.6%, from $207.72",
+      "source": "src/data/health-centers/medicare/rate.csv (read by src/lib/hc-medicare.ts, rateLine)",
+      "check": "The row's change and the rate of the row before."
+    },
+    {
+      "id": "C24",
+      "page": "/preview/standard/record/",
+      "text": "CY 2027 PFS final rule, 91 FR 70992",
+      "source": "src/data/health-centers/medicare/rate.csv (read by src/lib/hc-medicare.ts, rateLine), columns document, date, source_url",
+      "check": "Document name, its date and its link match the row."
+    },
+    {
+      "id": "C25",
+      "page": "/preview/standard/record/",
+      "text": "Multiplying the CY 2026 FQHC PPS base rate amount of $207.72 by the final CY 2027 FQHC market basket update of 2.6 percent ($207.72 x 1.026) results in a final CY 2027 FQHC PPS base rate amount of $213.12.",
+      "source": "src/data/health-centers/medicare/rate.csv (read by src/lib/hc-medicare.ts, rateLine), column quote",
+      "check": "The sentence is the row's quote, word for word."
+    },
+    {
+      "id": "C26",
+      "page": "/preview/standard/record/",
+      "text": "Quoted exactly from the document, so the rate and the change can be checked against it.",
+      "source": "src/data/health-centers/medicare/rate.csv (quote and update_quote columns)",
+      "check": "The page prints the quote column, and the update_quote column after it where that is a different sentence (2024 to 2026). For 2027 the one sentence states both."
+    },
+    {
+      "id": "C27",
+      "page": "/preview/standard/directory/",
+      "text": "11 states have a law under which hospitals or health centers report on 340B.",
+      "source": "src/lib/states.ts (STATE_REGISTRY, statesWith)",
+      "check": "Six live plus five law entries. 'Have a law under which ... report', not 'require': Vermont's entry says its law asks."
+    },
+    {
+      "id": "C28",
+      "page": "/preview/standard/directory/",
+      "text": "What each one makes public differs, from every filer's own report to nothing yet.",
+      "source": "src/lib/states.ts (STATE_REGISTRY, statesWith) and the registry data it imports (REPORTING_GROUPS)",
+      "check": "The rows' labels run from 'Each filer's own report is posted' to 'Reports are required, none is public yet'."
+    },
+    {
+      "id": "C29",
+      "page": "/preview/standard/directory/",
+      "text": "States with a law under which hospitals or health centers report on 340B.",
+      "source": "src/lib/states.ts (STATE_REGISTRY, statesWith)",
+      "check": "Eleven entries, each live or law."
+    },
+    {
+      "id": "C30",
+      "page": "/preview/standard/directory/",
+      "text": "Of them, states in the scorecard.",
+      "source": "src/lib/states.ts statesWith('live')",
+      "check": "Six entries have status live and a page under /scorecard/. The page does not say whose filings: for Idaho, Maine and Minnesota the scorecard holds the state's own report."
+    },
+    {
+      "id": "C31",
+      "page": "/preview/standard/directory/",
+      "text": "States with such a law that are not in the scorecard.",
+      "source": "src/lib/states.ts statesWith('law')",
+      "check": "11 minus 6 is 5; labelled calculated."
+    },
+    {
+      "id": "C32",
+      "page": "/preview/standard/directory/",
+      "text": "A filled tile is a state in the scorecard. An outlined tile is a state with a reporting law and no report under that law in the scorecard.",
+      "source": "src/lib/states.ts (scorecardTile, tileMapSvg)",
+      "check": "Filled tiles are the six live states; outlined tiles are the five law states, none of which has a page in the scorecard."
+    },
+    {
+      "id": "C33",
+      "page": "/preview/standard/directory/",
+      "text": "Reports are required, none is public yet",
+      "source": "src/lib/states.ts (STATE_REGISTRY, statesWith) and the registry data it imports",
+      "check": "Each row's label is its registry group and its right-hand label its status or visibility."
+    },
+    {
+      "id": "C34",
+      "page": "/preview/standard/story/",
+      "text": "every one of the 51 page templates the site then had was read against one rubric, and every one failed at least one item.",
+      "source": "reviews/_sweep-at-start.json",
+      "check": "Count the templates in the file; none has an empty 'failed' list."
+    },
+    {
+      "id": "C35",
+      "page": "/preview/standard/story/",
+      "text": "The same few items failed almost everywhere.",
+      "source": "reviews/_sweep-at-start.json",
+      "check": "Q2 failed on all, Q4 and Q1 on more than four in five."
+    },
+    {
+      "id": "C36",
+      "page": "/preview/standard/story/",
+      "text": "Shapes failed on every template, finish and wording on most",
+      "source": "reviews/_sweep-at-start.json",
+      "check": "Q2 failed on 51 of 51, Q1 on 44, Q4 on 47."
+    },
+    {
+      "id": "C37",
+      "page": "/preview/standard/story/",
+      "text": "Templates that failed each rubric item, of 51.",
+      "source": "reviews/_sweep-at-start.json",
+      "check": "Each bar is the number of templates whose 'failed' list holds that item."
+    },
+    {
+      "id": "C38",
+      "page": "/preview/standard/story/",
+      "text": "Spacing, the height of a control and the gap under a note are set once and used by many pages.",
+      "source": "src/styles/tokens.css (--control, the spacing scale); src/styles/kit.css (the gap tokens, --k-gap-note)",
+      "check": "The tokens are defined once and the kit's parts use them."
+    },
+    {
+      "id": "C39",
+      "page": "/preview/standard/story/",
+      "text": "A table draws its own key and source line.",
+      "source": "src/components/kit/KTable.astro",
+      "check": "KTable requires a source and draws the key from its columns."
+    },
+    {
+      "id": "C40",
+      "page": "/preview/standard/story/",
+      "text": "A note sits one fixed gap under whatever it explains.",
+      "source": "src/components/kit/KNoted.astro, src/styles/kit.css (--k-gap-note)",
+      "check": "One token sets the gap."
+    },
+    {
+      "id": "C41",
+      "page": "/preview/standard/story/",
+      "text": "The automatic checks then measure each of these on the built page.",
+      "source": "scripts/check-standard.mjs (rules 5 and 6)",
+      "check": "The browser checks measure control height, spacing and note gaps."
+    },
+    {
+      "id": "C42",
+      "page": "/preview/standard/story/",
+      "text": "Six items need a person's judgement:",
+      "source": "STANDARD.md, 'Rubric item by item'",
+      "check": "The six rows marked Eye or Reviewer: U1, U2, U4, D4, Q1, Q4. The page builds the list from that table."
+    },
+    {
+      "id": "C43",
+      "page": "/preview/standard/story/",
+      "text": "No figure on this page has been corrected.",
+      "source": "git log of src/pages/preview/standard/[...type].astro",
+      "check": "The page is new; no published figure has changed."
+    },
+    {
+      "id": "C44",
+      "page": "/preview/standard/tool/",
+      "text": "Each of the 52 templates is one page type. The type decides which parts the page must carry.",
+      "source": "src/lib/kit-types.ts; src/components/kit/KPage.astro",
+      "check": "Count TEMPLATE_TYPES; KPage stops the build when a type's required part is missing. Each row's type matches TEMPLATE_TYPES."
+    },
+    {
+      "id": "C45",
+      "page": "/preview/standard/report/",
+      "text": "The rate table and the area factors as files, to open in a spreadsheet.",
+      "source": "src/data/health-centers/medicare/rate.csv, gaf.csv",
+      "check": "rate.csv holds the eight rows of the rate table; gaf.csv holds the six factors of the area table. No other file is offered."
+    },
+    {
+      "id": "C46",
+      "page": "/preview/standard/directory/",
+      "text": "One state report with totals only, not out yet",
+      "source": "src/lib/states.ts (Hawaii and Indiana entries: visibility planned, publicNow)",
+      "check": "Hawaii: nothing yet, first report due by 1 October 2027. Indiana: nothing posted; the department's page said 'Coming soon' when read. No other entry has visibility planned."
+    },
+    {
+      "id": "C47",
+      "page": "/preview/standard/directory/",
+      "text": "Not in the registry",
+      "source": "src/lib/states.ts (STATE_REGISTRY)",
+      "check": "The plain tiles are the places with no registry entry. The registry does not record a checked 'no law' for them, so the legend does not say so."
+    },
+    {
+      "id": "C48",
+      "page": "/preview/standard/story/",
+      "text": "Every control is one height.",
+      "source": "scripts/check-standard.mjs (browser check on controls); src/styles/tokens.css (--control)",
+      "check": "The browser check fails a kit control that is not the control height."
+    },
+    {
+      "id": "C49",
+      "page": "/preview/standard/story/",
+      "text": "A review of a page built on the kit reads for those, after the checks have passed.",
+      "source": "STANDARD.md, 'How a page pass runs', steps 4 and 5",
+      "check": "Step 4 runs the checks until they pass; step 5 is the review, which judges U1, U2, U4, D4 and Q1 and checks the claims table (Q4)."
+    },
+    {
+      "id": "C50",
+      "page": "/preview/standard/tool/",
+      "text": "52 templates",
+      "source": "src/lib/kit-types.ts",
+      "check": "TEMPLATE_TYPES has 52 lines, one per template under src/pages."
+    }
+  ]
+}

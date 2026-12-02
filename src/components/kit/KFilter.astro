@@ -1,0 +1,30 @@
+---
+/**
+ * A search box that narrows a long list on the page. The list is whole in the page; the box is drawn
+ * only once its script runs (src/scripts/kit-filter.ts), so with scripts off nothing is missing and
+ * nothing is offered that cannot work (rubric D2).
+ *
+ * The list: an element with the id given in `list`, whose items carry data-k-item. An item is matched
+ * on its own text, or on data-k-search when it has one.
+ */
+interface Props {
+  /** The id of the list this box narrows. */
+  list: string;
+  label: string;
+  placeholder?: string;
+  /** What is counted: "files", "notices". */
+  things: string;
+}
+const { list, label, placeholder, things } = Astro.props;
+const id = `${list}-find`;
+---
+
+<div class="k-field" data-k-filter={list} data-k-things={things} hidden>
+  <label for={id}>{label}</label>
+  <input class="k-control" id={id} type="search" placeholder={placeholder} autocomplete="off" spellcheck="false" data-k-control />
+</div>
+<p class="k-count" data-k-count={list} role="status" hidden></p>
+
+<script>
+  import '../../scripts/kit-filter';
+</script>

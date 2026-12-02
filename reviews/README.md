@@ -23,8 +23,8 @@ publishes nothing unless it passes), and as a warning on pull requests in `ci.ym
 | `templates/<template>.json` | One review record per template: `src/pages/health-centers/index.astro` → `templates/health-centers/index.json`, `src/pages/scorecard/[state]/[slug].astro` → `templates/scorecard/[state]/[slug].json`. |
 | `claims/<template>.json` | One claims record per template that states figures or claims (see "The claims gate"). |
 | `endpoints/<endpoint>.json` | One review record per endpoint: `src/pages/data/[file].csv.ts` → `endpoints/data/[file].csv.json`. |
-| `_templates-at-start.json` | Each template's and endpoint's hash when the gate started (main at 106a1f7). **Not a pass**: it only tells an unchanged file from a changed one. Frozen: the gate holds its sha256 and blocks if it changes. |
-| `_sweep-at-start.json` | The first sweep, frozen (main at 10a1e23): each template's hash and failed items then, and the sha256 of every file it used. A correction is measured against it (see "Corrections"). The gate holds its sha256 (`SWEEP_PIN`) and blocks if it changes. Written once by `tools/sweep-baseline.mjs`. |
+| `_templates-at-start.json` | Each template's and endpoint's hash when the gate started (main at 133b71e). **Not a pass**: it only tells an unchanged file from a changed one. Frozen: the gate holds its sha256 and blocks if it changes. |
+| `_sweep-at-start.json` | The first sweep, frozen (main at c94f2dd): each template's hash and failed items then, and the sha256 of every file it used. A correction is measured against it (see "Corrections"). The gate holds its sha256 (`SWEEP_PIN`) and blocks if it changes. Written once by `tools/sweep-baseline.mjs`. |
 | `SWEEP.md` | The first sweep: every template's verdict, failed items and fix size. The first batch (the pages outreach sends visitors to) comes first, with its fix lists. |
 | `tools/shoot.mjs` | The reviewer's camera and ruler (see below). |
 | `tools/sweep-table.mjs` | Writes `SWEEP.md` from the records. |
@@ -107,7 +107,7 @@ its own review record, `shared/site.json`:
 
   The build digest is the sha256 of every file in the built folder, by path and contents (`buildDigest`);
   the two must differ. The gate checks `before.commit` with read-only git (`provenanceProblems`):
-  - it is the sweep base (`SWEEP_BASE`: main at 10a1e23, when the gate landed) or later;
+  - it is the sweep base (`SWEEP_BASE`: main at c94f2dd, when the gate landed) or later;
   - it is on main (`origin/main`). Main is squash-merged, so a branch's own commits are never on it;
   - it is in the history of the commit being checked, and is not that commit;
   - it is current. On a branch: no commit on main between it and where the branch left main changed a
@@ -180,7 +180,7 @@ hash, so a fixed template blocks until its new version has a PASS: a fix cannot 
   "date": "2026-12-01",
   "verdict": "FAIL",
   "reviewer": { "role": "checker", "agent": "checker-sweep-01", "run": "aa5bb4973536754b5", "date": "2026-12-01" },
-  "builder": { "agent": "git:106a1f7" },
+  "builder": { "agent": "git:133b71e" },
   "samples": ["/health-centers/"],
   "rubric": {
     "U1": { "result": "PASS", "note": "First screen: 'Clinic finance staff use these rates to…'" },

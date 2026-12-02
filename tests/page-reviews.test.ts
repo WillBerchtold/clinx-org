@@ -804,7 +804,7 @@ describe('the repository wiring', () => {
   });
 
   it('pins the sweep base to main after the gate landed, and checks out the history the gate needs', () => {
-    expect(SWEEP_BASE).toBe('10a1e231bf687d37b7872d78e33e1090f76afa63');
+    expect(SWEEP_BASE).toBe('c94f2ddb8d9deb3d2c5b67ca2dc0dbb9ee0c3edb');
     expect(gitAncestry(repo, SWEEP_BASE, 'HEAD')).toBe(true);
     for (const yml of [publishYml, ciYml, refreshYml, billsRefreshYml]) {
       const first = yml.slice(yml.indexOf('actions/checkout@'), yml.indexOf('check:reviews'));

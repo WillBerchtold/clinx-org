@@ -63,7 +63,7 @@ export const OWES_REVIEW_EXEMPTION = true;
 
 /** The sha256 of reviews/_templates-at-start.json as written when the gate started. It is frozen: it only
  *  tells "unchanged since the gate started" from "changed", and never counts as a pass. */
-export const START_PIN = 'sha256:05c83b281689154ca952afd4865d79259c2e11076be34c2a86f9c018864e3615';
+export const START_PIN = 'sha256:bd20afac03fdc2e4dd8640956b121697df5cd576ebf3c7b0dab1e5b5dd530d54';
 
 export const SHOT_KEYS = ['1366-light', '1366-dark', '375-light', '375-dark'];
 /** Files a template's output depends on that it does not import (the saved single-file copy of the tool). */
@@ -118,14 +118,14 @@ const CSS_TEXT = /(?<![-\w])content\s*:\s*([^;}]*)/gi;
 export const LOOK_ONLY = /\.(css|scss|sass|less|woff2?|ttf|otf|eot)$/i;
 // The shared review's "before" screenshots must come from main: from a commit on the history of the
 // commit being published, at or after the sweep (SWEEP_BASE).
-export const SWEEP_BASE = '10a1e231bf687d37b7872d78e33e1090f76afa63';
+export const SWEEP_BASE = 'c94f2ddb8d9deb3d2c5b67ca2dc0dbb9ee0c3edb';
 export const SHARED_SAMPLES = ['/', '/registry/', '/scorecard/mn/', '/health-centers/', '/writing/whose-pharmacies/', '/tools/file-check/'];
 export const sampleSlug = (route) => route.replace(/^\/|\/$/g, '').replace(/\//g, '_') || 'home';
 
 // The frozen first sweep that a correction is measured against: each template's hash and failed items
 // then, and the sha256 of every file it used (reviews/_sweep-at-start.json, written by
-// reviews/tools/sweep-baseline.mjs from main at 10a1e23).
-export const SWEEP_PIN = 'sha256:b7450dbb5160e93ca354e7094a0ba5a6c1ca268a383db63d982ed96596120b87';
+// reviews/tools/sweep-baseline.mjs from main at c94f2dd).
+export const SWEEP_PIN = 'sha256:124af687cbd3a9ecb870c1d232edfedfd0e535606385f1c733d8a5e7b74977ce';
 export const SWEEP_BASELINE = '_sweep-at-start.json';
 
 // Files a correction may not change: they hold the page's look, not its text or data.

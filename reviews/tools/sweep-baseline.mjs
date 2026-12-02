@@ -1,8 +1,8 @@
 // Writes reviews/_sweep-at-start.json, the frozen first sweep a correction is measured against: for each
 // template whose review matches its hash and the start list, the hash, the failed items and the digest of
-// every file it used. Run once, on main after the sweep merged (10a1e23); then put the printed sha256 in
+// every file it used. Run once, on main after the sweep merged (c94f2dd); then put the printed sha256 in
 // SWEEP_PIN in scripts/check-page-reviews.mjs. It refuses to overwrite the frozen file.
-// Usage: node reviews/tools/sweep-baseline.mjs --source "main at 10a1e23" [--date 2026-12-01]
+// Usage: node reviews/tools/sweep-baseline.mjs --source "main at c94f2dd" [--date 2026-12-01]
 import { existsSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, join, resolve } from 'node:path';

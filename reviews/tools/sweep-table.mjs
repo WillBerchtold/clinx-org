@@ -20,7 +20,7 @@ const sharedState = checkReviews({ root, reviewsDir: reviews }).find((r) => r.ki
 const endpoints = listEndpoints(root);
 const endpointsReviewed = endpoints.filter((id) => existsSync(join(reviews, recordPathOf(id, 'endpoint'))));
 const SIZE = { L: 3, M: 2, S: 1 };
-// Where outreach sends analysts, reporters and associations first (hub, 1 Dec 2026). The payment page
+// Where outreach sends analysts, reporters and associations first (1 Dec 2026). The payment page
 // joins automatically once its template exists.
 const FIRST_BATCH = [
   'writing/whose-pharmacies/index',

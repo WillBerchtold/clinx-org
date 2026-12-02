@@ -48,7 +48,8 @@ export function noRegressionProblems(
 export const CLAIMS: RegExp[];
 export function isClaimsTemplate(id: string): boolean;
 export const ATTACK_FAMILIES: string[];
-export const ATTACK_PATH: RegExp;
+export const ATTACK_ID: RegExp;
+export function attackFile(id: string): string;
 export const SUBSTITUTE_FAMILY: string;
 export const SUBSTITUTE_MODELS: string[];
 export const EMPTY_RUNS_NEEDED: number;

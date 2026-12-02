@@ -30,7 +30,6 @@ export const TEMPLATE_TYPES: Readonly<Record<string, PageType>> = {
   'laws/index': 'directory',
   'methods/index': 'story',
   'notices/index': 'directory',
-  'preview/court-map-dy1tfv40/index': 'story',
   'preview/standard/[...type]': 'hub',
   'privacy/index': 'story',
   'products/index': 'hub',

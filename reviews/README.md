@@ -26,7 +26,6 @@ publishes nothing unless it passes), and as a warning on pull requests in `ci.ym
 | `_templates-at-start.json` | Each template's and endpoint's hash when the gate started (main at 106a1f7). **Not a pass**: it only tells an unchanged file from a changed one. Frozen: the gate holds its sha256 and blocks if it changes. |
 | `_sweep-at-start.json` | The first sweep, frozen (main at 10a1e23): each template's hash and failed items then, and the sha256 of every file it used. A correction is measured against it (see "Corrections"). The gate holds its sha256 (`SWEEP_PIN`) and blocks if it changes. Written once by `tools/sweep-baseline.mjs`. |
 | `SWEEP.md` | The first sweep: every template's verdict, failed items and fix size. The first batch (the pages outreach sends visitors to) comes first, with its fix lists. |
-| `CHECKER-BRIEF.md` | The brief a `checker` agent follows to review a template or endpoint. |
 | `tools/shoot.mjs` | The reviewer's camera and ruler (see below). |
 | `tools/sweep-table.mjs` | Writes `SWEEP.md` from the records. |
 
@@ -158,7 +157,7 @@ hash, so a fixed template blocks until its new version has a PASS: a fix cannot 
 1. The builder finishes the work and builds the site (`npm run build`). The builder never reviews its own
    template.
 2. An independent `checker` agent, with no part in the build, reviews the template, following
-   [CHECKER-BRIEF.md](CHECKER-BRIEF.md):
+   the review brief (kept with the team's notes, outside this repository):
    - serves the build (`npx astro preview --port 4321`) and runs
      `node reviews/tools/shoot.mjs <template> --out <scratch folder> --keep`. For each sample page it saves
      screenshots at 1366 and 375 px in light and dark (full page and first screen) and a `measure.json`:
@@ -200,7 +199,7 @@ hash, so a fixed template blocks until its new version has a PASS: a fix cannot 
 
 - `role` is `"checker"`;
 - `agent` is the checker's name (for example `checker-sweep-01`);
-- `run` is the id of that agent's run (the agent id Claude Code gives the run, for example
+- `run` is the id of that agent's run (the id the agent tool gives the run, for example
   `aa5bb4973536754b5`), so the review can be traced to the transcript that produced it;
 - `date` is the day of the run.
 

@@ -44,7 +44,7 @@
 //   node scripts/check-page-reviews.mjs --plan    JSON: every template, its hash, its built pages and
 //                                                 a review sample (needs dist/; for reviewers)
 // Options: --root <repo folder>, --dist <folder>, --reviews <folder>, --team <folder> (the folder holding
-// team/results/, where the claims attacks are kept; default $REVIEW_TEAM_DIR; checked against each
+// results/, where the claims attacks are kept; default $REVIEW_TEAM_DIR; checked against each
 // claims record's sha256 when present), --shots <folder> (where the
 // screenshots are kept, outside the repository; default $REVIEW_SHOTS_DIR. When the folder exists,
 // each record's screenshots must be in it and match their sha256; in CI it does not, and only the
@@ -757,7 +757,7 @@ export function substituteProblems(attack, { teamDir = null, doer = [] } = {}) {
     if (seen.has(r.raw)) p.push(`${label} names the same raw output as another run`);
     seen.add(r.raw);
     if (teamDir && existsSync(teamDir)) {
-      const file = join(teamDir, ...r.raw.split('/').slice(1));
+      const file = join(teamDir, ...rawFile(r.raw).split('/'));
       if (!existsSync(file)) p.push(`${label}: the raw output ${r.raw} is not in ${teamDir}`);
       else if (sha(readFileSync(file)) !== r.sha256) p.push(`${label}: the raw output ${r.raw} does not match its sha256`);
     }
@@ -767,7 +767,7 @@ export function substituteProblems(attack, { teamDir = null, doer = [] } = {}) {
 
 /** Problems that make a claims record unusable for this template at this hash. `wasLive` is true when the
  *  template was already live when the gate started (it is in the start list): then a dated correction note
- *  is required. `teamDir`, when it exists, is the folder that holds team/results/ (checked against sha256). */
+ *  is required. `teamDir`, when it exists, is the folder that holds results/ (checked against sha256). */
 export function claimsProblems(record, { id, hash, wasLive, field = 'template', teamDir = null, today = new Date().toISOString().slice(0, 10) }) {
   const p = [];
   if (!record || typeof record !== 'object') return ['the record is not a JSON object'];
@@ -780,14 +780,14 @@ export function claimsProblems(record, { id, hash, wasLive, field = 'template', 
   const doer = [builder.agent, builder.run].filter(nonEmpty).map(sameName);
 
   const attack = record.attack ?? {};
-  if (!nonEmpty(attack.path) || !ATTACK_PATH.test(attack.path)) p.push('attack.path must name the adversarial review, team/results/<name>-attack.md');
+  if (!nonEmpty(attack.id) || !ATTACK_ID.test(attack.id)) p.push('attack.id must name the adversarial review, attack-<date>-<slug>');
   if (attack.substitute !== undefined) p.push(...substituteProblems(attack, { teamDir, doer: [...doer, ...[record.verify?.checker?.agent, record.verify?.checker?.run].filter(nonEmpty).map(sameName)] }));
   else if (!ATTACK_FAMILIES.includes(attack.family)) p.push(`attack.family must be a model family other than the builder's and the checker's (${ATTACK_FAMILIES.join(', ')})`);
   if (!/^sha256:[0-9a-f]{64}$/.test(attack.sha256 ?? '')) p.push('attack.sha256 is missing');
-  else if (teamDir && existsSync(teamDir) && nonEmpty(attack.path) && ATTACK_PATH.test(attack.path)) {
-    const file = join(teamDir, ...attack.path.split('/').slice(1));
-    if (!existsSync(file)) p.push(`the attack ${attack.path} is not in ${teamDir}`);
-    else if (sha(readFileSync(file)) !== attack.sha256) p.push(`the attack ${attack.path} does not match its sha256`);
+  else if (teamDir && existsSync(teamDir) && nonEmpty(attack.id) && ATTACK_ID.test(attack.id)) {
+    const file = join(teamDir, ...attackFile(attack.id).split('/'));
+    if (!existsSync(file)) p.push(`the attack ${attack.id} is not in ${teamDir}`);
+    else if (sha(readFileSync(file)) !== attack.sha256) p.push(`the attack ${attack.id} does not match its sha256`);
   }
 
   const verify = record.verify ?? {};

@@ -593,9 +593,9 @@ describe('the claims gate', () => {
   it('needs the attack from another model family, at its path, matching its sha256', () => {
     const pin = freeze();
     src('src/pages/registry/index.astro', '<h1>New</h1>');
-    claimsRecord('registry/index', { attack: { path: 'notes/attack.md', family: 'claude', sha256: 'x' } });
+    claimsRecord('registry/index', { attack: { path: 'notes/attack.md', family: 'anthropic', sha256: 'x' } });
     const text = claimsWhy(pin, 'registry/index');
-    expect(text).toMatch(/attack.path must name/);
+    expect(text).toMatch(/attack.id must name/);
     expect(text).toMatch(/attack.family must be a model family other/);
     expect(text).toMatch(/attack.sha256 is missing/);
     claimsRecord('registry/index');
@@ -1166,7 +1166,7 @@ describe('the claims gate: an anthropic attack standing in after two empty runs 
     // Named but not kept in the team folder, or changed since.
     claimsRecord('registry/index', { attack: substitute() });
     rmSync(join(teamDir, 'results', '2026-12-01-registry-narrow-attack.raw.json'));
-    expect(claimsWhy(pin, 'registry/index')).toMatch(/raw output .*narrow-attack.raw.json is not in/);
+    expect(claimsWhy(pin, 'registry/index')).toMatch(/raw output raw-2026-12-01-registry-narrow-attack is not in/);
     write(join(teamDir, 'results', '2026-12-01-registry-narrow-attack.raw.json'), 'edited');
     expect(claimsWhy(pin, 'registry/index')).toMatch(/does not match its sha256/);
   });
@@ -1190,7 +1190,7 @@ describe('the claims gate: an anthropic attack standing in after two empty runs 
     // An xai attack cannot carry a substitute block: the substitute path is for anthropic only.
     claimsRecord('registry/index', { attack: substitute({ family: 'xai' }) });
     expect(claimsState(pin)['registry/index']).toBe('block');
-    expect(claimsWhy(pin, 'registry/index')).toMatch(/must have attack.family "claude"/);
+    expect(claimsWhy(pin, 'registry/index')).toMatch(/must have attack.family "anthropic"/);
   });
 
   it('a normal attack from the other family works as before, and still needs no substitute fields', () => {

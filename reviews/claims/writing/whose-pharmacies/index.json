@@ -1,9 +1,9 @@
 {
   "template": "writing/whose-pharmacies/index",
-  "hash": "sha256:c4d111dcc1293c3ca1269f1c31fd1b4b26eb04d8cf8de276216aed87d476bcd6",
-  "date": "2026-12-01",
+  "hash": "sha256:818a6d57cf8cba236e2effc676f0f7b4bf4e0aee222fb2a1cef27dea15002978",
+  "date": "2026-12-02",
   "builder": {
-    "agent": "git:f2db4d8"
+    "agent": "git:c16ce2b"
   },
   "attack": {
     "id": "attack-2026-12-02-whose-scrub-claims",
@@ -13,124 +13,48 @@
   "verify": {
     "checker": {
       "role": "checker",
-      "agent": "claims-verify-whose-restore",
-      "run": "af656e9cf20170701",
-      "date": "2026-12-01"
+      "agent": "checker-claims-whose-scrub-01",
+      "run": "ae64b2f82d146910b",
+      "date": "2026-12-02"
     },
     "verdict": "PASS",
     "points": [
       {
         "id": "A1",
-        "claim": "The headline share is 27.6%, not 28.7%; the three largest owners hold 59,850, not 62,436.",
+        "claim": "The rule that matches each pharmacy to its parent company (corrected 1 December 2026) is in the registry repository.",
         "finding": "upheld",
         "fixed": true,
-        "note": "Numbers check: 64,258/232,731 = 0.276104 (27.6%); band.first_published 66,844/232,731 = 0.287216 (28.7%), big3 62,436; band.headline.big3 59,850. The first-published values also match the site's history: git show 2c593e1:src/data/registry/whose-2026-11.json gives insurer 66,844, and its owners give 32,441 + 15,706 + 14,289 = 62,436. The defect is the house rule. 28.7% and 62,436 are printed here w Fixed: The Corrections item gives 27.6% (64,258 of 232,731) and 59,850 as the current figures and 28.7% only as first published on 23 November 2026."
+        "note": "Registry origin/main tools/insurer.py (804181d, committed 1 Dec 2026): brand_of and other_owned_of return an owner only when a name or address line hits a listed pattern, so most pharmacies match nothing, and 'Blue plans (Prime Therapeutics)' is not one parent company. File, date and link (REGISTRY_REPO/blob/main/tools/insurer.py) were right. Fixed in c16ce2b: source and built page now read 'The name rule that matches pharmacies to their owners (corrected 1 December 2026) is in tools/insurer.py in the registry history repository.', same link; 'parent company' no longer on the built page."
       },
       {
         "id": "A2",
-        "claim": "It covers the pharmacies whose names tie them to these companies' mail, specialty and infusion businesses; with Genoa's clinic pharmacies the share would be 28.7%.",
+        "claim": "Cystic Fibrosis Services in Frisco, Texas, is not counted: its registry name reads 'Walgreens Specialty Pharmacy'.",
         "finding": "upheld",
         "fixed": true,
-        "note": "band.with_genoa equals band.first_published (66,844; 0.287216), so the number is right. But it is written as a present conditional ('would be'), not as the dated first-published figure, so it breaks the house rule. 'Clinic pharmacies' rests on the same unsupported setting claim as A9, so the replacement drops 'clinic'. Fixed: The third Corrections item no longer gives 28.7% as a current alternative; the first version's share is the first row of the table below."
+        "note": "Snapshot US-2026-11-23.json, pharmacy_id 110069 (Frisco, TX): name 'CYSTIC FIBROSIS SERVICES, LLC', address line1 'DBA WALGREENS SPECIALTY PHARMACY #16280'. The 'not counted' half is right (no owner pattern matches). Fixed in c16ce2b: source and built page now read 'its address line in the registry reads 'DBA Walgreens Specialty Pharmacy''."
       },
       {
         "id": "A3",
-        "claim": "As first published on 23 November (Genoa in) | 28.7% | 62,436",
-        "finding": "upheld",
-        "fixed": true,
-        "note": "Values check (band.first_published: 0.287216, 62,436). The row is plainly the first version, but the year is missing. dayMonth is the helper for lines where the year is already present, and it is not present here. The caption below (line 218) dates the count day, 1 November 2026, not the publication. Under a strict reading of the house rule the row should carry 23 November 2026. In the source, use Fixed: The table row reads \"As first published on 23 November 2026 (Genoa in)\"."
-      },
-      {
-        "id": "A4",
-        "claim": "share band,as first published 23 Nov 2026 (Genoa in),,,,66844,,0.2872,2026-11-01 / share band, three largest owners,as first published 23 Nov 2026 (Genoa in),,,,62436,,,2026-11-01",
+        "claim": "Elevance is now BioPlus only.",
         "finding": "dismissed",
-        "note": "Rejected: Both rows carry the dated label 'as first published 23 Nov 2026'. 66,844/232,731 = 0.28722, which prints as 0.2872. 62,436 matches the first-published owners in the site's history (2c593e1). The rows comply with the house rule. The public CSV and the dist copy are byte-identical (cmp)."
+        "note": "The sentence is about what is counted. whose-2026-11.json: Elevance (BioPlus) 3,798, all of brand BioPlus; the CSV rows 7 and 23 agree; no CarelonRx or IngenioRx row. The CarelonRx and IngenioRx patterns left in insurer.py match nothing counted, and the file's comment explains them."
       },
       {
         "id": "A4",
         "claim": "The built page still says the first version 'is in the site's public history' and links 2c593e1, one edit behind the source.",
         "finding": "dismissed",
-        "note": "Note only, not a defect: insurer.json, Nov 2026: 91,911/232,731 = 39.49%, insurer_out 59,522/232,731 = 25.58%, and others 32,389/232,731 = 13.92%. Each label is correctly rounded to a whole percent. 26 + 14 = 40 against 39 is a rounding artifact, not a wrong figure, and the prose prints 39.5%. Showing one decimal on these labels would be cosmetic. It would also change the shared chart code that the registry page uses. The chart end labels now read 39.5%, 25.6% and 13.9% (one decimal, page-only rewrite)."
+        "note": "Resolved before this check: dist was rebuilt after 2eb30ea and again at c16ce2b; the page served at 127.0.0.1:4391 is byte-identical to dist/writing/whose-pharmacies/index.html, which has no 2c593e1 and no 'public history'."
       },
       {
-        "id": "A14",
-        "claim": "The safety net's contract pharmacy networks now run through the insurers' own pharmacies.",
+        "id": "R1",
+        "claim": "The Corrections box linked the first version at clinx-org 2c593e1, which readers can no longer open (page review checker-whose-scrub-01).",
         "finding": "upheld",
         "fixed": true,
-        "note": "'Run through' implies that most of the networks pass through these pharmacies. The page measures 27.6% of arrangements (64,258 of 232,731) and 3,878 of 12,452 entities with a contract pharmacy (31.1%). That is a large minority, not the network. The lede overstates the headline. Fixed: The lede's \"run through\" sentence is gone; the lede opens with the page's own \"Why it matters\" sentence and no figure, and a dated Corrections line records the change."
-      },
-      {
-        "id": "A15",
-        "claim": "The rest is most likely records that have since left the public file; that is not shown.",
-        "finding": "upheld",
-        "fixed": true,
-        "note": "The gap is 239,905 - 237,482 = 2,423 (1.0%), and for the three owners about 300 (62,000 - 61,678 = 322). The sentence names a likely cause and then says the cause is not shown. Nothing in whose-2026-11.json or the snapshot measures removed records. The third row is also an upper bound, so the remainder is not even a measured leftover. Fixed: The bridge note says \"What makes up the rest is not shown.\"; a dated Corrections line records the change."
-      },
-      {
-        "id": "A16",
-        "claim": "2.5% to at least 7% fewer in the years checked (2016, 2017 and 2021 to 2026; 2018 to 2020 were not checked)",
-        "finding": "upheld",
-        "fixed": true,
-        "note": "First ruled rejected: the recompute (verify-a16b.json; benchmarks.csv against national.csv) supported the range over 2016, 2017 and 2021 to 2026. A later independent check found \"at least 7%\" rounds up the 2021 gap, a floor of 6.689% (130,635 rebuilt against \"more than 140,000\" published). Now \"2.5% to at least 6.6% fewer\", floored, with a dated Corrections line (f26b655, f2db4d8); rechecked by the round-5 claims check."
-      },
-      {
-        "id": "A17",
-        "claim": "The rise of contract pharmacies across state lines is one of the most cited facts in the 340B argument, and several state laws now draw their lines by distance or by state. The registry shows how much of that distance belongs to one kind of pharmacy.",
-        "finding": "upheld",
-        "fixed": true,
-        "note": "The page gives no citation for what state laws provide. The stored law list (history.json /laws) holds titles, dates and 'kinds' tags (contract-pharmacy, payer-nondiscrimination, study), not provisions, so nothing in the files shows a law drawing a line by distance or by state. 'That distance' also refers to something the registry does not measure: it measures state lines. Either cite the specific Fixed: The unsupported clause on what state laws provide is cut."
-      },
-      {
-        "id": "A18",
-        "claim": "Drug Channels counted about 62,000 ... from HRSA's report of 18 May 2026, and 14,000 in 2020; table row 'Drug Channels, HRSA report of 18 May 2026: 239,905 | about 62,000'",
-        "finding": "dismissed",
-        "note": "Note only, not a defect: These are external figures, not registry counts, so they cannot be recomputed from the files. The attribution is clear: the sentence opens 'Drug Channels counted' with a link to the June 2026 article, the table row is labeled 'Drug Channels', and the note lists Drug Channels as a source. The ClinX figures beside them check: big3_2020 11,018; bridge 227,009 + 10,473 = 237,482; 58,455 + 3,223 = 61,678; 2,423 / 239,905 = 1.0%."
-      },
-      {
-        "id": "A19",
-        "claim": "Drug makers began limiting 340B prices at contract pharmacies in July 2020.",
-        "finding": "dismissed",
-        "note": "Note only, not a defect: This is an external context date, not in the registry data. It matches the public record: the first manufacturer contract-pharmacy restriction took effect in July 2020. The page gives no source for it, so the attribution is not clear. The ending rates beside it check (2020 9.2%, 2021 7.7%, the minimum of 2017-2026, 2024 12.5%, 2025 11.2%). Adding a citation would help but is optional."
-      },
-      {
-        "id": "A20",
-        "claim": "peaked in October 2023 at 32,580, the month Rite Aid first filed for bankruptcy ... as the chain filed for bankruptcy a second time in May 2025 and closed its last stores in October 2025",
-        "finding": "dismissed",
-        "note": "Note only, not a defect: The registry figures check: pharmacy_peak 2023-10 at 32,580; 30,983 now (net -1,597); Rite Aid 1,449 to 249 (-1,200); Walgreens -364; CVS +176; 397 without Rite Aid. The three bankruptcy and closure dates are external events (Chapter 11 on 15 Oct 2023, a second filing on 5 May 2025, last stores closed by early October 2025), and they match the public record as I know it. They are stated as fact with no source on the page, so the attribution is not clear. Citing a source is advisable but optional."
-      }
-    ],
-    "rechecks": [
-      {
-        "agent": "claims-recheck-whose-restore-r2",
-        "run": "abb2af4278578b00b",
-        "commit": "9e0b53e",
-        "verdict": "FAIL",
-        "note": "All 12 upheld points fixed; two new defects in the readouts (label dropped 'with any contract pharmacy'; source line credited ClinX with shares only). Fixed in round 3."
-      },
-      {
-        "agent": "claims-recheck-whose-restore-r3",
-        "run": "a4a99bf0361b1e6de",
-        "commit": "e5d3251",
-        "verdict": "PASS",
-        "note": "Both defects fixed; the headline reads on its own; every figure recomputed."
-      },
-      {
-        "agent": "claims-recheck-whose-restore-r4",
-        "run": "adb65ab44cea44de8",
-        "commit": "19c5328",
-        "verdict": "PASS",
-        "note": "Stake sentence and split readout sound; 3,878 of 12,452 recomputed."
-      },
-      {
-        "agent": "claims-recheck-whose-restore-r5",
-        "run": "a6013d63d69d0b52e",
-        "commit": "f2db4d8",
-        "verdict": "PASS",
-        "note": "Stake sentence moved unchanged; A16 floored to 6.6% and its Corrections line true; per-year gaps recomputed; 28.7% only twice, both dated."
+        "note": "Fixed in 2eb30ea: the link is gone and the box says 'The first version was published on 23 November 2026.' True: WHOSE_ARTICLE_PUBLISHED = '2026-11-23' (src/lib/site.ts line 193) and 2c593e1 added the page on 2026-11-23. Built page at c16ce2b: 0 occurrences of 2c593e1."
       }
     ]
   },
-  "fixes_commit": "f2db4d8",
+  "fixes_commit": "c16ce2b",
   "corrections": {
     "date": "2026-12-02",
     "note": "The live page linked its first version in the site's history, a link readers could not open; it now gives the first version's date, 23 November 2026. It said the rule that matches each pharmacy to its parent company is in the registry repository; it now says the name rule that matches pharmacies to their owners is in tools/insurer.py in the registry history repository. It said the Frisco pharmacy's registry name reads 'Walgreens Specialty Pharmacy'; it now says its address line reads 'DBA Walgreens Specialty Pharmacy'. The figures did not change."

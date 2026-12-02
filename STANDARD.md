@@ -19,7 +19,7 @@ See every part and type with real data at `/preview/standard/` (not listed, not 
    Fix until it prints "All checks pass". A missing part, a page without the side panel its section's
    pages carry, the same words in three places, and a claims-table row that is not on the page all
    fail here, before anyone reviews.
-5. **One full review**: a checker on a different model follows `reviews/CHECKER-BRIEF.md`, confirms
+5. **One full review**: a checker on a different model follows the review brief, confirms
    the checks pass, checks the claims table and the page against each other, judges U1, U2, U4, D4 and Q1,
    and reports every finding in one pass, each marked blocking or low.
 6. **At most one delta review**, and only when the full review had a blocking finding (see "How a
@@ -179,7 +179,6 @@ fails. "Eye" means the reviewer judges it.
 | `laws/index` | directory |
 | `methods/index` | story |
 | `notices/index` | directory |
-| `preview/court-map-dy1tfv40/index` | story |
 | `preview/standard/[...type]` | hub |
 | `privacy/index` | story |
 | `products/index` | hub |

@@ -14,7 +14,7 @@ import Draft from '../../../components/Draft.astro';
 import PageHead from '../../../components/PageHead.astro';
 import F from '../../../data/registry/whose-2026-11.json';
 import { FULL_RECORD_FROM, INSURER, REGISTRY_HOME, REGISTRY_REPO, fmt, lineChart, monthLong, pct } from '../../../lib/registry';
-import { REPOSITORIES, WHOSE_ARTICLE_PUBLISHED, WHOSE_ARTICLE_TITLE } from '../../../lib/site';
+import { WHOSE_ARTICLE_PUBLISHED, WHOSE_ARTICLE_TITLE } from '../../../lib/site';
 import { articleNode, founderNode } from '../../../lib/structured-data';
 
 const path = '/writing/whose-pharmacies/';
@@ -33,8 +33,6 @@ const OPAIS_REPORTS = 'https://340bopais.hrsa.gov/Reports';
 /** The figures in the page's tables as one dated file (public/writing/whose-pharmacies/). */
 const CSV_NAME = `whose-pharmacies-${F.snapshot}.csv`;
 const CSV_PATH = `/writing/whose-pharmacies/${CSV_NAME}`;
-/** The page as first published, in the site's public history. */
-const FIRST_VERSION = `${REPOSITORIES.site}/blob/2c593e1/src/pages/writing/whose-pharmacies/index.astro`;
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 function monthYear(m: string): string {
   return `${MONTHS[Number(m.slice(5, 7)) - 1]} ${m.slice(0, 4)}`;
@@ -243,7 +241,7 @@ const description = `What the federal 340B registry shows about who owns the con
           </tfoot>
         </table>
       </div>
-      <p class="small muted">Names only: a pharmacy counts when its name or address lines in the registry carry one of these names, because the registry records no owner. Cystic Fibrosis Services in Frisco, Texas, is not counted: its registry name reads 'Walgreens Specialty Pharmacy'. Arrangements: registered pairs of a 340B entity and a pharmacy in force on {nowDay}. Out of state: the pharmacy's address is in another state than the entity's street address. Source: HRSA 340B OPAIS, <a href={OPAIS_REPORTS}>Covered Entity Daily Export</a> of {snapDay}. The figures in these tables as a file: <a href={CSV_PATH} download>{CSV_NAME}</a>.</p>
+      <p class="small muted">Names only: a pharmacy counts when its name or address lines in the registry carry one of these names, because the registry records no owner. Cystic Fibrosis Services in Frisco, Texas, is not counted: its address line in the registry reads 'DBA Walgreens Specialty Pharmacy'. Arrangements: registered pairs of a 340B entity and a pharmacy in force on {nowDay}. Out of state: the pharmacy's address is in another state than the entity's street address. Source: HRSA 340B OPAIS, <a href={OPAIS_REPORTS}>Covered Entity Daily Export</a> of {snapDay}. The figures in these tables as a file: <a href={CSV_PATH} download>{CSV_NAME}</a>.</p>
       <p>The one judgement that moves the count much is ProCare: {fmt(F.procare.arrangements)} arrangements at {fmt(F.procare.pharmacies)} CVS pharmacies, most of them at three sites in Monroeville, Pennsylvania, Birmingham, Alabama and Columbia, South Carolina. The registry does not say what kind of pharmacy each is.</p>
       <div class="table-plain">
         <table>

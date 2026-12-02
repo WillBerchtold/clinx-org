@@ -73,7 +73,7 @@ What the program will not do:
 - **It stores nothing** and logs nothing a visitor typed.
 - **It can write to one address only.** That address is fixed in `wrangler.jsonc`, not taken from the form.
 - **It refuses a post** that does not come from this site or is not a plain form post.
-- **It drops automated posts quietly.** Two tests: a hidden box no person would fill, and a form sent the moment it opened. Such a post gets the same answer as a real one and is not sent.
+- **It drops automated posts quietly.** Two tests: a hidden box no person would fill, and a form sent less than 3 seconds after it opened. The time is stamped by the page's script, so a post without it (scripts off) is sent as usual. A dropped post gets the same answer as a real one, is not sent, and leaves one log line with the reason only.
 - **It sets limits and says so.** A post over 16 KB, or more than 5 posts a minute from one visitor, is not sent, and the reader is told why.
 - **It stops text shaped like a patient's details**, such as a Social Security number, and says why. Nobody should send those to a public data site. This is a safety net, not a guarantee.
 

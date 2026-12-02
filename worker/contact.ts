@@ -39,7 +39,21 @@ export type Problem = 'missing' | 'email' | 'too-long' | 'patient-details' | 'to
 /** The largest post the program reads, in bytes. A full form is well under this. */
 export const MAX_BODY_BYTES = 16 * 1024;
 /** A form sent sooner than this after it opened was not filled in by a person. */
-export const MIN_OPEN_MS = 2500;
+export const MIN_OPEN_MS = 3000;
+
+/** Why an automated post was dropped: the hidden box was filled, or the form was sent too soon. */
+export type Dropped = 'trap' | 'too-fast';
+
+/**
+ * Tells an automated post from a person's. The time test needs the page's script, so a post with no
+ * time (scripts off, or an older copy of the page) is treated as a person's, never refused.
+ */
+export function automated(fields: URLSearchParams): Dropped | null {
+  if ((fields.get('website') ?? '').trim() !== '') return 'trap';
+  const openFor = fields.get('open_ms');
+  if (openFor !== null && openFor.trim() !== '' && !(Number(openFor) >= MIN_OPEN_MS)) return 'too-fast';
+  return null;
+}
 
 const SENT_PAGE = '/contact/sent/';
 const PROBLEM_PAGE = '/contact/problem/';
@@ -137,8 +151,12 @@ export async function handleContact(request: Request, env: ContactEnv): Promise<
   const fields = new URLSearchParams(body);
   // Two quiet tests for automated posts: a field people cannot see, and a form sent the moment it opened.
   // Such a post gets the same answer as a real one and is not sent.
-  const openFor = fields.get('open_ms');
-  if ((fields.get('website') ?? '') !== '' || (openFor !== null && openFor !== '' && !(Number(openFor) >= MIN_OPEN_MS))) return goTo(SENT_PAGE);
+  const dropped = automated(fields);
+  if (dropped !== null) {
+    // One count line with the reason only, never anything the post carried.
+    console.log('contact: dropped 1 automated post', dropped);
+    return goTo(SENT_PAGE);
+  }
 
   const message = readMessage(fields);
   if (typeof message === 'string') return goTo(`${PROBLEM_PAGE}#${message}`);

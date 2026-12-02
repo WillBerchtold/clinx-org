@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { composeMail, fromThisSite, handleContact, looksLikeEmail, looksLikePatientDetails, manyLines, MAX_BODY_BYTES, oneLine, readMessage, type ContactEnv, type OutgoingMail } from '../worker/contact';
+import { automated, composeMail, fromThisSite, handleContact, looksLikeEmail, looksLikePatientDetails, manyLines, MAX_BODY_BYTES, MIN_OPEN_MS, oneLine, readMessage, type ContactEnv, type OutgoingMail } from '../worker/contact';
 import worker from '../worker/index';
 import { CONTACT_LIMITS, CONTACT_TOPICS } from '../src/lib/contact-topics';
 
@@ -105,14 +105,54 @@ describe('contact form: the request', () => {
     expect(sent).toHaveLength(0);
   });
 
-  it('quietly drops automated posts and gives them the usual answer', async () => {
-    const { env, sent } = makeEnv();
-    expect(where(await handleContact(post({ ...good, website: 'https://spam.example' }), env))).toBe('/contact/sent/');
-    expect(where(await handleContact(post({ ...good, open_ms: '300' }), env))).toBe('/contact/sent/');
-    expect(where(await handleContact(post({ ...good, open_ms: 'abc' }), env))).toBe('/contact/sent/');
-    expect(sent).toHaveLength(0);
-    expect(where(await handleContact(post({ ...good, open_ms: '9000' }), env))).toBe('/contact/sent/');
-    expect(sent).toHaveLength(1);
+  describe('the spam trap', () => {
+    const quiet = () => vi.spyOn(console, 'log').mockImplementation(() => {});
+
+    it('drops a post with the hidden box filled, with the usual answer and no email', async () => {
+      const log = quiet();
+      const { env, sent } = makeEnv();
+      const response = await handleContact(post({ ...good, website: 'https://spam.example', open_ms: '9000' }), env);
+      expect(where(response)).toBe('/contact/sent/');
+      expect(response.status).toBe(303);
+      expect(sent).toHaveLength(0);
+      expect(automated(new URLSearchParams({ ...good, website: '  x ' }))).toBe('trap');
+      log.mockRestore();
+    });
+
+    it('drops a post sent too soon after the form opened', async () => {
+      const log = quiet();
+      const { env, sent } = makeEnv();
+      for (const openFor of ['300', String(MIN_OPEN_MS - 1), 'abc', '-5']) expect(where(await handleContact(post({ ...good, open_ms: openFor }), env))).toBe('/contact/sent/');
+      expect(sent).toHaveLength(0);
+      expect(MIN_OPEN_MS).toBe(3000);
+      log.mockRestore();
+    });
+
+    it('sends a person’s post with scripts off, when the page could not stamp the time', async () => {
+      const { env, sent } = makeEnv();
+      expect(where(await handleContact(post({ ...good, website: '', open_ms: '' }), env))).toBe('/contact/sent/');
+      expect(where(await handleContact(post(good), env))).toBe('/contact/sent/');
+      expect(sent).toHaveLength(2);
+    });
+
+    it('sends a person’s post with scripts on, after the form was open a while', async () => {
+      const { env, sent } = makeEnv();
+      expect(where(await handleContact(post({ ...good, website: '', open_ms: String(MIN_OPEN_MS) }), env))).toBe('/contact/sent/');
+      expect(where(await handleContact(post({ ...good, website: '', open_ms: '45000' }), env))).toBe('/contact/sent/');
+      expect(sent).toHaveLength(2);
+    });
+
+    it('logs a count and the reason, never anything the post carried', async () => {
+      const log = quiet();
+      const { env } = makeEnv();
+      await handleContact(post({ ...good, website: 'https://spam.example' }), env);
+      await handleContact(post({ ...good, open_ms: '200' }), env);
+      expect(log.mock.calls).toEqual([
+        ['contact: dropped 1 automated post', 'trap'],
+        ['contact: dropped 1 automated post', 'too-fast'],
+      ]);
+      log.mockRestore();
+    });
   });
 
   it('sends each problem to its section of the problem page', async () => {

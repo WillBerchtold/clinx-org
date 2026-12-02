@@ -1,91 +1,88 @@
 {
   "template": "preview/standard/[...type]",
-  "hash": "sha256:c67169511fded283b8a2166ff9223525b97d8dae8caeb744c47c1e396001d02a",
+  "hash": "sha256:f949b58acafd552290b655ed8cd70a8fda4db80f1e737bd6933225deeab3e330",
   "date": "2026-12-02",
   "verdict": "PASS",
-  "reviewer": { "role": "checker", "agent": "checker-reference-directory-delta", "run": "a06ea0bd9175ff2f2", "date": "2026-12-02" },
-  "builder": { "agent": "git:ec2a536" },
+  "reviewer": { "role": "checker", "agent": "checker-reference-rebase-delta", "run": "a073cd287c3ec0d70", "date": "2026-12-02" },
+  "builder": { "agent": "git:218c3d1" },
   "samples": [
-    "/preview/standard/",
-    "/preview/standard/report/",
+    "/preview/standard/tool/",
     "/preview/standard/record/",
-    "/preview/standard/directory/",
-    "/preview/standard/story/",
-    "/preview/standard/tool/"
+    "/preview/standard/report/"
   ],
-  "summary": "Delta review of d1b9156..ec2a536. The diff has one purpose: on the Directory reference page every source that called /registry/ 'the ClinX registry of reporting states' now reads 'The list of states in the 340B Scorecard' and links to /scorecard/ (head source, finding 1, finding 3, the map note); a state row with no link of its own falls back to /scorecard/; the map legend's third key reads 'Neither'; claims row C47 follows. Checked on the built page and on dist/scorecard/index.html: /scorecard/ shows a state grid with 'In the scorecard: Idaho, Maine, Minnesota, Ohio, Rhode Island, Vermont' and 'With a 340B reporting law, not in the scorecard yet: Colorado, Hawaii, Illinois, Indiana, Washington', and says 'Eleven states, four kinds of reporting', so every changed source now describes its destination truly. /registry/ is now linked on the Directory page only from the shared menu and footer, labelled 'Registry history', which matches that page. No blocking finding. Two new lows (F28, F29). Items the diff did not touch keep their earlier result.",
+  "summary": "Delta review of d9cdde0..218c3d1 after the rebase: the template's own file did not change, and the diff has two parts. The review brief is no longer named by path, 'ClinX's statement', 'Review rule' and 'the editor decides' are wording changes in STANDARD.md, and one removed preview page left the type table and src/lib/kit-types.ts. The built Tool page now says 'Each of the 51 templates' (was 52) and lists 51, and the removed page's route is not in the build. check-standard prints 'All checks pass.' Layout and contrast are unchanged. No blocking finding, no new finding. The shoot tool picked three samples (tool, record, report); the directory and hub pages were covered by the check-standard run and carried from the current record. Items untouched by the diff keep their result.",
   "rubric": {
     "U1": {
       "result": "PASS",
-      "note": "Re-read because the diff changed the Directory head's source. measure.json firstScreenText at 1366 (directory): '11 states have a law under which hospitals or health centers report on 340B. What each one makes public differs, from every filer's own report to nothing yet.' for 'Policy staff and reporters', with 'Source The list of states in the 340B Scorecard'. The point and the reader are clear. Other heads carried from the record at e227a90; untouched by the diff."
+      "note": "Re-read the first screen of /preview/standard/tool/ at 1366 and 375 (sample1 first-screen shots): 'Each of the 51 templates is one page type. The type decides which parts the page must carry.' for 'People who build and review ClinX pages'. The count now matches the shorter list. Other heads carried, untouched by the diff."
     },
     "U2": {
       "result": "PASS",
-      "note": "Carried from the record at e227a90; untouched by the diff. Confirmed again in the directory shots: a find box over the 11 states and the state map. check-standard closing line: '10 kit page(s) from 2 template(s), 52 templates typed, text and browser. All checks pass.'"
+      "note": "Carried, untouched by the diff. The find box ('Template or type', '51 templates') still filters the list; check-standard closing line: '10 kit page(s) from 2 template(s), 51 templates typed, text and browser. All checks pass.'"
     },
     "U3": {
       "result": "PASS",
-      "note": "Re-scored for the changed sources. Each of the four source links on the Directory page (head, finding 1, finding 3, map note) is one step to /scorecard/, labelled by what it is, and the page it opens lists the states. The date 'Data as of 16 November 2026' is kept. check-standard: 'All checks pass.' Other source links carried; untouched by the diff. Low F22 carried."
+      "note": "Carried, untouched by the diff. Source link 'src/lib/kit-types.ts' is present on the Tool page (sample1 shot). check-standard: 'All checks pass.' Low F22 carried."
     },
     "U4": {
       "result": "PASS",
-      "note": "Recomputed on the built Directory page: 11 = 6 in the scorecard + 5 with a law and not in the scorecard; /scorecard/ lists the same six and five states and says 'Eleven states'. The third finding stays labelled 'Calculated by ClinX'. Other findings carried; untouched by the diff."
+      "note": "Recomputed: the Tool page says 51 templates, the list is the table in src/lib/kit-types.ts, and the diff removed exactly one entry from that table and one row from STANDARD.md's table, so 52 - 1 = 51. Other findings carried, untouched by the diff."
     },
     "U5": {
       "result": "PASS",
-      "note": "check-standard: 'All checks pass.' The changed map note reads 'Source: the list of states in the 340B Scorecard.' under the map and its two-line explanation, which read as points. Other sections carried; untouched by the diff."
+      "note": "Carried, untouched by the diff. check-standard: 'All checks pass.'"
     },
     "S1": {
       "result": "PASS",
-      "note": "check-standard: 'All checks pass.' In sample4-1366-light the findings row, the map section and the state rows sit on the same section and block gaps as before; the longer source labels wrap inside their cells without moving a gap."
+      "note": "check-standard: 'All checks pass.' The Tool page's gap histogram has the same steps (4, 8, 16, 24, 32, 56) as the scale; the section and row gaps in sample1-1366-light are even."
     },
     "S2": {
       "result": "PASS",
-      "note": "check-standard: 'All checks pass.' measure.json noteGaps [] on all six samples at 1366 and 375. The map's source line sits one normal gap under the legend and the 'In the scorecard' sentence."
+      "note": "check-standard: 'All checks pass.' measure.json noteGaps [] on all three samples at 1366 and 375."
     },
     "S3": {
       "result": "PASS",
-      "note": "Carried from the record at e227a90; untouched by the diff. Confirmed in the directory shots: the right-hand panel at 1366 (way back 'Design standard', six types, Directory marked) and the same list under the content at 375. Low F17 carried."
+      "note": "Carried, untouched by the diff. Confirmed in sample1-1366-light: the right-hand panel (way back 'Design standard', six types, Tool marked) and the same list under the content at 375. Low F17 carried."
     },
     "T1": {
       "result": "PASS",
-      "note": "check-standard: 'All checks pass.' measure.json overflow pageScrollWidth 1366 at 1366 and 375 at 375 on all six samples, scrollers [] and tooWide []. The longer source labels wrap at 375 (sample4-375-dark) without sideways scroll."
+      "note": "check-standard: 'All checks pass.' measure.json pageScrollWidth 1366 at 1366 and 375 at 375 on all three samples, scrollers []. The 375 first screen (sample1-375-dark) wraps without sideways scroll."
     },
     "T2": {
       "result": "PASS",
-      "note": "Carried from the record at e227a90; untouched by the diff. check-standard: 'All checks pass.'"
+      "note": "Carried, untouched by the diff. check-standard: 'All checks pass.'"
     },
     "D1": {
       "result": "PASS",
-      "note": "Carried from the record at e227a90; untouched by the diff. check-standard: 'All checks pass.'"
+      "note": "Carried, untouched by the diff. check-standard: 'All checks pass.'"
     },
     "D2": {
       "result": "PASS",
-      "note": "check-standard: 'All checks pass.' (scripts off included). The changed labels and links are plain text in the built HTML, so they are present without scripts; the map's legend 'Neither' and the sentence 'In the scorecard: Idaho, Maine, Minnesota, Ohio, Rhode Island, and Vermont.' are in dist/preview/standard/directory/index.html."
+      "note": "check-standard: 'All checks pass.' (scripts off included). The template list and the count are plain text in the built HTML of the Tool page."
     },
     "D3": {
       "result": "PASS",
-      "note": "Carried from the record at e227a90; untouched by the diff. check-standard: 'All checks pass.'"
+      "note": "Carried, untouched by the diff. check-standard: 'All checks pass.'"
     },
     "D4": {
       "result": "PASS",
-      "note": "Carried for the page: the map still leads the Directory after the findings ('Pick a state', 'Where the reporting laws are'), the A-to-Z list second (sample4-1366-light). The diff changed the legend's third key to 'Neither', checked under Q4 (C47). check-standard still prints 'Not yet on the kit, skipped: state-map.' Low F18 carried."
+      "note": "Carried, untouched by the diff. The Directory reference page still leads with its map; check-standard still prints 'Not yet on the kit, skipped: state-map.' Low F18 carried."
     },
     "Q1": {
       "result": "PASS",
-      "note": "Looked at the changed blocks in sample4 at 1366 and 375, light and dark: the findings row of three, the source labels (the longer label wraps to two lines under finding 1 and finding 3 and stays aligned), the legend with 'Neither' (on its own line at 375, still aligned with the other keys) and the map note. Nothing is below the reference pages. Lows F17, F14 carried; F28 new."
+      "note": "Looked at the Tool page first screen at 1366 light and 375 dark: head, source line, find box, list and side panel are aligned and nothing sits below the reference pages. Lows F27, F14, F17 and F29 carried, untouched by the diff."
     },
     "Q2": {
       "result": "PASS",
-      "note": "Carried from the record at e227a90; untouched by the diff. check-standard: 'All checks pass.' measure.json radii 4, 6, 8, 10 px only."
+      "note": "Carried, untouched by the diff. check-standard: 'All checks pass.' measure.json radii 6, 8, 10 px only on the Tool page."
     },
     "Q3": {
       "result": "PASS",
-      "note": "check-standard: 'All checks pass' (both schemes). measure.json lowContrastCount 0 on all 24 views. 'Neither' key and the source links read clearly in dark at 375 (sample4-375-dark). Low F18 carried."
+      "note": "check-standard: 'All checks pass' (both schemes). measure.json lowContrastCount 0 on all 12 views. The dark 375 first screen reads clearly. Low F18 carried."
     },
     "Q4": {
       "result": "PASS",
-      "note": "Re-scored. check-standard --phrases passes; its note 'uses \"the list of states in ...\" in more than one place' on the Directory page is the allowed repeat of one source label (head, findings 1 and 3, map note). Accuracy of every changed text, against its destination: (1) head source and finding 1, 'The list of states in the 340B Scorecard' to /scorecard/: the built /scorecard/ page lists six states in the scorecard and five with a reporting law not yet in it, and says 'Eleven states', which supports '11 states have a law' (C27, C29). (2) Finding 3 (C31) and the map note: same destination, same 5 = 11 - 6. (3) Row fallback to /scorecard/: the diff changes only the last fallback; every row on the built page keeps its own link, so no row is affected, and the fallback target is a true page for any state in the list. (4) Legend 'Neither' (C47, text now 'Neither'): the plain tiles in the built map are the 40 places with neither a scorecard entry nor a law in src/lib/states.ts; the legend claims no checked 'no law'. The earlier misdescription ('registry of reporting states') is gone from the Directory page; the only /registry/ links left there are the menu and footer entries 'Registry history', whose own description on /scorecard/ ('Contract pharmacies, month by month since 2010') is true. Row C47 text and check match the page. Lows F24, F25, F26, F28 and F29; claims rows outside C47 carried from the record at e227a90; untouched by the diff. Not verified by me: the regulation cited in C8 and C18 (no web access)."
+      "note": "Re-scored for the diff. The pages render no sentence from the changed STANDARD.md wording; the only changed fact on a built page is the template count, 51, which matches the list (see U4). No page or claims row refers to the removed page's route (searched src and STANDARD.md). check-standard closing line includes 'All checks pass.' so every claims row is still on its page. Lows F23, F24, F25, F26, F28 carried, untouched by the diff. Not verified by me: the regulation cited in C8 and C18 (no web access)."
     }
   },
   "findings": [
@@ -94,7 +91,7 @@
       "item": "U3",
       "level": "low",
       "where": "all repository-file source links (overview, story, tool pages)",
-      "what": "Carried from the record at e227a90; untouched by the diff. The links point to the main branch, so files that are only on the build branch fail until it merges; the account spelling in the site constant was not confirmed (no web access).",
+      "what": "Carried, untouched by the diff. The links point to the main branch, so files that are only on the build branch fail until it merges; the account spelling in the site constant was not confirmed (no web access).",
       "fix": "Confirm the spelling once and that the files are on main when the branch lands."
     },
     {
@@ -102,7 +99,7 @@
       "item": "Q4",
       "level": "low",
       "where": "/preview/standard/record/ 'CMS's own words'; C26",
-      "what": "Carried from the record at e227a90; untouched by the diff. Two sentences of the document are joined into one quotation; adjacency in each transmittal was not confirmed.",
+      "what": "Carried, untouched by the diff. Two sentences of the document are joined into one quotation; adjacency in each transmittal was not confirmed.",
       "fix": "Confirm adjacency, or set the two sentences as two quotations."
     },
     {
@@ -110,15 +107,15 @@
       "item": "Q4",
       "level": "low",
       "where": "/preview/standard/directory/ head and finding 1; C27, C29",
-      "what": "'11 states have a law under which...' counts the world from a list that holds only the states ClinX has read, and records no checked 'no law' for the rest. The new source label, 'The list of states in the 340B Scorecard', now says what the list is, which narrows this, but the count is still a count of the world; if a twelfth state has such a law it becomes false. Not checkable here.",
+      "what": "Carried, untouched by the diff. '11 states have a law under which...' counts the world from a list that holds only the states ClinX has read; if a twelfth state has such a law it becomes false. Not checkable here.",
       "fix": "Optional: '11 states in the scorecard's list have a law under which...'."
     },
     {
       "id": "F25",
       "item": "Q4",
       "level": "low",
-      "where": "claims row C9 (unchanged)",
-      "what": "Carried from the record at e227a90; untouched by the diff. C9's check says 'multiplied by the area factor' while C18 reasons that the regulation does not say 'multiplied'. The page text is fine; the table disagrees with itself.",
+      "where": "claims row C9",
+      "what": "Carried, untouched by the diff. C9's check says 'multiplied by the area factor' while C18 reasons that the regulation does not say 'multiplied'. The page text is fine; the table disagrees with itself.",
       "fix": "Align C9's check with C18."
     },
     {
@@ -126,7 +123,7 @@
       "item": "Q4",
       "level": "low",
       "where": "/preview/standard/report/ 'The area factors' point; C18",
-      "what": "Carried from the record at e227a90; untouched by the diff. 'These are the factors CMS publishes for three areas' can be read as CMS publishing factors for only three areas.",
+      "what": "Carried, untouched by the diff. 'These are the factors CMS publishes for three areas' can be read as CMS publishing factors for only three areas.",
       "fix": "For example: 'Here are CMS's factors for three of its areas.'"
     },
     {
@@ -134,7 +131,7 @@
       "item": "Q1",
       "level": "low",
       "where": "/preview/standard/ findings row",
-      "what": "Carried from the record at e227a90; untouched by the diff. Two figures '6' sit side by side and the third label wraps to three lines at 1366.",
+      "what": "Carried, untouched by the diff. Two figures '6' sit side by side and the third label wraps to three lines at 1366.",
       "fix": "Taste: reorder the findings or shorten the third label."
     },
     {
@@ -142,7 +139,7 @@
       "item": "Q1",
       "level": "low",
       "where": "/preview/standard/story/ correction block",
-      "what": "Carried from the record at e227a90; untouched by the diff.",
+      "what": "Carried, untouched by the diff.",
       "fix": "As before."
     },
     {
@@ -150,7 +147,7 @@
       "item": "Q1",
       "level": "low",
       "where": "/preview/standard/ 'Pick the page type' left column",
-      "what": "Carried from the record at e227a90; untouched by the diff (about 450 px empty beside the type rows).",
+      "what": "Carried, untouched by the diff (about 450 px empty beside the type rows).",
       "fix": "As before."
     },
     {
@@ -158,7 +155,7 @@
       "item": "Q3",
       "level": "low",
       "where": "/preview/standard/directory/ state map",
-      "what": "Carried from the record at e227a90; untouched by the diff. The browser checks still skip the map ('Not yet on the kit, skipped: state-map'), so the legend change was confirmed by eye and from the built HTML, not by the check.",
+      "what": "Carried, untouched by the diff. The browser checks still skip the map ('Not yet on the kit, skipped: state-map').",
       "fix": "As before: bring the map onto the kit so the checks cover it."
     },
     {
@@ -166,7 +163,7 @@
       "item": "Q4",
       "level": "low",
       "where": "claims row C33, check text",
-      "what": "The check says 'registry group' for the row labels. That is the name of the data table in src/lib/states.ts, but the page no longer uses the word, so a reader of the table could think the page still calls the list a registry.",
+      "what": "Carried, untouched by the diff. The check says 'registry group' for the row labels, the name of the data table in src/lib/states.ts, which the page no longer uses.",
       "fix": "Say 'reporting group in src/lib/states.ts'."
     },
     {
@@ -174,32 +171,32 @@
       "item": "Q1",
       "level": "low",
       "where": "/preview/standard/directory/ findings 1 and 3",
-      "what": "The same source label, 'The list of states in the 340B Scorecard', now sits under two findings, in the head and in the map note (four places). The check allows it, but it reads as repetition; finding 2's shorter 'The 340B Scorecard' reads better.",
+      "what": "Carried, untouched by the diff. The same long source label sits in four places; the check allows it, but it reads as repetition.",
       "fix": "Taste: use the short label under the findings and keep the long one in the head."
     }
   ],
   "shots": {
     "1366-light": {
-      "path": "templates/preview/standard/[...type]/c67169511fde/1366-light.jpg",
-      "sha256": "sha256:c04ce867ecc5c75842be5140d9d107b485c6ce620cb32ee7852d49eb2f1fc23c"
+      "path": "templates/preview/standard/[...type]/f949b58acafd/1366-light.jpg",
+      "sha256": "sha256:c404b878664f32257df6a477761f1ff086719746a303227ec6c77a05c9121c9a"
     },
     "1366-dark": {
-      "path": "templates/preview/standard/[...type]/c67169511fde/1366-dark.jpg",
-      "sha256": "sha256:c6a7627c1ce0541d4d9e5afa32482f2891c7960214ed423eee2985a44ad96388"
+      "path": "templates/preview/standard/[...type]/f949b58acafd/1366-dark.jpg",
+      "sha256": "sha256:56a5b20d3a6199af160035b4164d10d622b4e616efb3e9b1013fbf67bd6b4bb7"
     },
     "375-light": {
-      "path": "templates/preview/standard/[...type]/c67169511fde/375-light.jpg",
-      "sha256": "sha256:35f7aea0823efccb816a32bfb9d7039682de3c324a8dd60a2ddac4c033fda429"
+      "path": "templates/preview/standard/[...type]/f949b58acafd/375-light.jpg",
+      "sha256": "sha256:b2dc840548ea18e2648d4cd17df6d258f3526ea1dca99011e4a708392e2d4d03"
     },
     "375-dark": {
-      "path": "templates/preview/standard/[...type]/c67169511fde/375-dark.jpg",
-      "sha256": "sha256:577480910fab7a0ee9b74962b2bea0d8b32b98a2e68eb3f1d99861bcb0001793"
+      "path": "templates/preview/standard/[...type]/f949b58acafd/375-dark.jpg",
+      "sha256": "sha256:1d866779bde657fbfe9972c357e6e8efc089047b8ac7de16f23631555a768008"
     }
   },
   "delta": {
-    "of": "sha256:c85c8a955ecfa4cbb44ed5705142969dd3fac9df1a378e52f24270a521e2d165",
-    "run": "the record at e227a90",
-    "diff": "d1b9156..ec2a536",
+    "of": "sha256:c67169511fded283b8a2166ff9223525b97d8dae8caeb744c47c1e396001d02a",
+    "run": "a06ea0bd9175ff2f2",
+    "diff": "d9cdde0..218c3d1 (STANDARD.md, src/lib/kit-types.ts)",
     "fixed": []
   }
 }

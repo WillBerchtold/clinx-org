@@ -76,10 +76,26 @@ export const FS_READS = { 'src/lib/hc-records.ts': ['src/data/health-centers/rec
 /** Templates that state figures or claims, and so also need a claims review (reviews/claims/<template>.json). */
 export const CLAIMS = [/^writing\//, /^registry\//, /^scorecard\//, /^health-centers\//, /^data\//, /^laws\//];
 export const isClaimsTemplate = (id) => CLAIMS.some((re) => re.test(id));
-/** Model families whose attack counts: it must come from a family other than the builder's and the checker's
- *  (Claude). For now the xAI model (1 Dec 2026). */
+/** Model families, named by the company that makes them, whose attack counts: it must come from a family other
+ *  than the builder's and the checker's (anthropic). Since 1 Dec 2026. Records name models only by neutral
+ *  labels (model-a, model-b, …), never by product name. */
 export const ATTACK_FAMILIES = ['xai'];
-export const ATTACK_PATH = /^team\/results\/[^/]+-attack\.md$/;
+/** A record names its attack by a neutral id, attack-<date>-<slug>; the file is results/<date>-<slug>-attack.md
+ *  in the team folder (--team), checked against its sha256 when that folder is present. */
+export const ATTACK_ID = /^attack-(\d{4}-\d{2}-\d{2}-[a-z0-9][a-z0-9-]*)$/;
+export const attackFile = (id) => `results/${ATTACK_ID.exec(id)[1]}-attack.md`;
+/** When the other family's attack came back empty twice (the first run and one narrower retry, each under
+ *  gtimeout 1800 with the result file written first), a hostile expert attack by an anthropic model other than
+ *  the builder's may stand in. The record names it as a substitute, says why the other family was unavailable and keeps both
+ *  empty runs' raw output (raw-<name>, the file results/<name>.raw.json, with sha256). */
+export const SUBSTITUTE_FAMILY = 'anthropic';
+/** The neutral model labels a substitute may name: the anthropic models other than the builder's. */
+export const SUBSTITUTE_MODELS = ['model-a', 'model-b', 'model-d'];
+export const EMPTY_RUNS_NEEDED = 2;
+export const ATTACK_TIMEOUT = 1800;
+export const RAW_ID = /^raw-([a-z0-9][a-z0-9-]*)$/;
+export const rawFile = (id) => `results/${RAW_ID.exec(id)[1]}.raw.json`;
+export const BRIEF_ID = /^brief-[a-z0-9][a-z0-9-]*$/;
 
 /** Built pages whose address does not follow their template's route. */
 // The shared unit. A template's hash covers its own file and its page-specific imports; the files every
@@ -714,6 +730,41 @@ export function recordProblems(record, { id, hash, rubric, kind = 'template', sh
 
 export const recordPathOf = (id, kind = 'template') => join({ endpoint: 'endpoints', claims: 'claims', template: 'templates', shared: 'shared' }[kind], ...id.split('/')) + '.json';
 
+/** Problems with a substitute attack: an anthropic attack, by a model other than the builder's and by a run
+ *  that is neither the builder nor the checker, standing in only after two recorded empty runs of the other family, each
+ *  under gtimeout 1800 with the result file written first, whose raw output is kept. `doer` holds the
+ *  builder's and the checker's names and runs (lower case). */
+export function substituteProblems(attack, { teamDir = null, doer = [] } = {}) {
+  const p = [];
+  const why = 'the substitute attack';
+  if (attack.family !== SUBSTITUTE_FAMILY) p.push(`${why} must have attack.family "${SUBSTITUTE_FAMILY}"`);
+  const sub = attack.substitute;
+  if (!sub || typeof sub !== 'object') return [...p, `${why} must be an object: attack.substitute with why the other family was unavailable and its two empty runs`];
+  if (!nonEmpty(attack.model) || !SUBSTITUTE_MODELS.includes(attack.model)) p.push(`${why} must name its model (attack.model) by its neutral label, an anthropic model other than the builder's (${SUBSTITUTE_MODELS.join(', ')})`);
+  if (!nonEmpty(attack.agent) || !nonEmpty(attack.run)) p.push(`${why} must name the attacking agent run (attack.agent, attack.run)`);
+  else if ([attack.agent, attack.run].some((x) => doer.includes(sameName(x)))) p.push(`${why} must not be by the builder or the checker`);
+  if (!nonEmpty(sub.why)) p.push(`${why} must say why the other family was unavailable (attack.substitute.why)`);
+  const runs = Array.isArray(sub.emptyRuns) ? sub.emptyRuns : [];
+  if (runs.length < EMPTY_RUNS_NEEDED) p.push(`${why} needs ${EMPTY_RUNS_NEEDED} recorded empty runs of the other family (the first and one narrower retry); it has ${runs.length}`);
+  const seen = new Set();
+  runs.forEach((r, i) => {
+    const label = `attack.substitute.emptyRuns[${i}]`;
+    if (r?.result !== 'empty') p.push(`${label} must be an empty run (result "empty")`);
+    if (r?.timeout !== ATTACK_TIMEOUT) p.push(`${label} must have run under gtimeout ${ATTACK_TIMEOUT} (timeout ${ATTACK_TIMEOUT})`);
+    if (r?.resultFileFirst !== true) p.push(`${label} must have told the attacker to write the result file first (resultFileFirst true)`);
+    if (!nonEmpty(r?.brief) || !BRIEF_ID.test(r.brief)) p.push(`${label} must name its brief by id, brief-<name>`);
+    if (!nonEmpty(r?.raw) || !RAW_ID.test(r.raw) || !/^sha256:[0-9a-f]{64}$/.test(r?.sha256 ?? '')) { p.push(`${label} must keep its raw output: raw (raw-<name>) and its sha256`); return; }
+    if (seen.has(r.raw)) p.push(`${label} names the same raw output as another run`);
+    seen.add(r.raw);
+    if (teamDir && existsSync(teamDir)) {
+      const file = join(teamDir, ...r.raw.split('/').slice(1));
+      if (!existsSync(file)) p.push(`${label}: the raw output ${r.raw} is not in ${teamDir}`);
+      else if (sha(readFileSync(file)) !== r.sha256) p.push(`${label}: the raw output ${r.raw} does not match its sha256`);
+    }
+  });
+  return p;
+}
+
 /** Problems that make a claims record unusable for this template at this hash. `wasLive` is true when the
  *  template was already live when the gate started (it is in the start list): then a dated correction note
  *  is required. `teamDir`, when it exists, is the folder that holds team/results/ (checked against sha256). */
@@ -730,7 +781,8 @@ export function claimsProblems(record, { id, hash, wasLive, field = 'template', 
 
   const attack = record.attack ?? {};
   if (!nonEmpty(attack.path) || !ATTACK_PATH.test(attack.path)) p.push('attack.path must name the adversarial review, team/results/<name>-attack.md');
-  if (!ATTACK_FAMILIES.includes(attack.family)) p.push(`attack.family must be a model family other than the builder's and the checker's (${ATTACK_FAMILIES.join(', ')})`);
+  if (attack.substitute !== undefined) p.push(...substituteProblems(attack, { teamDir, doer: [...doer, ...[record.verify?.checker?.agent, record.verify?.checker?.run].filter(nonEmpty).map(sameName)] }));
+  else if (!ATTACK_FAMILIES.includes(attack.family)) p.push(`attack.family must be a model family other than the builder's and the checker's (${ATTACK_FAMILIES.join(', ')})`);
   if (!/^sha256:[0-9a-f]{64}$/.test(attack.sha256 ?? '')) p.push('attack.sha256 is missing');
   else if (teamDir && existsSync(teamDir) && nonEmpty(attack.path) && ATTACK_PATH.test(attack.path)) {
     const file = join(teamDir, ...attack.path.split('/').slice(1));

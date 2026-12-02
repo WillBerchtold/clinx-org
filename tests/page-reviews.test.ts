@@ -1105,3 +1105,99 @@ describe('shared "before" on a branch: the landed reviewed commit', () => {
     expect(sharedWhy(pin)).toMatch(/is out of date: 1 later commit\(s\) on main changed the shared files; shoot "before" again from the commit before the change/);
   });
 });
+
+describe('the claims gate: an anthropic attack standing in after two empty runs of the other family', () => {
+  const RAW1 = 'raw-2026-12-01-registry-attack';
+  const RAW2 = 'raw-2026-12-01-registry-narrow-attack';
+  /** Keeps the two empty runs' raw output in the team folder and returns the substitute attack. */
+  const substitute = (over: Record<string, unknown> = {}, runs?: unknown[]): Record<string, unknown> => {
+    write(join(teamDir, 'results', '2026-12-01-registry-attack.raw.json'), '');
+    write(join(teamDir, 'results', '2026-12-01-registry-narrow-attack.raw.json'), '{"text":""}');
+    const emptyRuns = runs ?? [
+      { brief: 'brief-2026-12-01-registry-attack', raw: RAW1, sha256: sha(''), timeout: 1800, resultFileFirst: true, result: 'empty' },
+      { brief: 'brief-2026-12-01-registry-narrow-attack', raw: RAW2, sha256: sha('{"text":""}'), timeout: 1800, resultFileFirst: true, result: 'empty' },
+    ];
+    return {
+      id: ATTACK, family: 'anthropic', model: 'model-a', agent: 'attacker-registry-01', run: 'a9f8e7d6c5b4a3921',
+      sha256: sha('# Attack\n1. The 28.7% share counts closed sites.\n'),
+      substitute: { why: 'The other family came back empty twice: no result file after 1800 s, both runs.', emptyRuns },
+      ...over,
+    };
+  };
+  const changed = (): string => {
+    const pin = freeze();
+    src('src/pages/registry/index.astro', '<h1>28.7% cross a state line</h1>');
+    return pin;
+  };
+
+  it('accepts a substitute with two recorded empty runs and their raw output', () => {
+    const pin = changed();
+    claimsRecord('registry/index', { attack: substitute() });
+    expect(claimsWhy(pin, 'registry/index')).toBe('');
+    expect(claimsState(pin)['registry/index']).toBe('pass');
+  });
+
+  it('refuses a substitute with fewer than two empty runs', () => {
+    const pin = changed();
+    const one = substitute().substitute as { emptyRuns: unknown[] };
+    claimsRecord('registry/index', { attack: substitute({}, one.emptyRuns.slice(0, 1)) });
+    expect(claimsState(pin)['registry/index']).toBe('block');
+    expect(claimsWhy(pin, 'registry/index')).toMatch(/needs 2 recorded empty runs of the other family .* it has 1/);
+    claimsRecord('registry/index', { attack: substitute({}, []) });
+    expect(claimsWhy(pin, 'registry/index')).toMatch(/it has 0/);
+    // A run that was not empty, not under gtimeout 1800, or not told to write its result first does not count.
+    const [a, b] = one.emptyRuns as Record<string, unknown>[];
+    claimsRecord('registry/index', { attack: substitute({}, [a, { ...b, result: 'findings', timeout: 3600, resultFileFirst: false }]) });
+    const why = claimsWhy(pin, 'registry/index');
+    expect(why).toMatch(/must be an empty run/);
+    expect(why).toMatch(/under gtimeout 1800/);
+    expect(why).toMatch(/write the result file first/);
+    // The same run twice is not two runs.
+    claimsRecord('registry/index', { attack: substitute({}, [a, a]) });
+    expect(claimsWhy(pin, 'registry/index')).toMatch(/names the same raw output as another run/);
+  });
+
+  it('refuses a substitute without the empty runs\' raw output', () => {
+    const pin = changed();
+    const [a, b] = (substitute().substitute as { emptyRuns: Record<string, unknown>[] }).emptyRuns;
+    claimsRecord('registry/index', { attack: substitute({}, [a, { ...b, raw: undefined, sha256: undefined }]) });
+    expect(claimsState(pin)['registry/index']).toBe('block');
+    expect(claimsWhy(pin, 'registry/index')).toMatch(/must keep its raw output/);
+    // Named but not kept in the team folder, or changed since.
+    claimsRecord('registry/index', { attack: substitute() });
+    rmSync(join(teamDir, 'results', '2026-12-01-registry-narrow-attack.raw.json'));
+    expect(claimsWhy(pin, 'registry/index')).toMatch(/raw output .*narrow-attack.raw.json is not in/);
+    write(join(teamDir, 'results', '2026-12-01-registry-narrow-attack.raw.json'), 'edited');
+    expect(claimsWhy(pin, 'registry/index')).toMatch(/does not match its sha256/);
+  });
+
+  it('refuses a substitute that does not say so, gives no reason, is by the builder model, or is by the checker', () => {
+    const pin = changed();
+    claimsRecord('registry/index', { attack: { ...substitute(), substitute: undefined } });
+    expect(claimsWhy(pin, 'registry/index')).toMatch(/attack.family must be a model family other/);
+    claimsRecord('registry/index', { attack: substitute({ substitute: { why: '', emptyRuns: (substitute().substitute as { emptyRuns: unknown[] }).emptyRuns } }) });
+    expect(claimsWhy(pin, 'registry/index')).toMatch(/why the other family was unavailable/);
+    claimsRecord('registry/index', { attack: substitute({ model: 'model-c' }) });
+    expect(claimsWhy(pin, 'registry/index')).toMatch(/an anthropic model other than the builder's/);
+    claimsRecord('registry/index', { attack: substitute({ model: 'some-other-model' }) });
+    expect(claimsWhy(pin, 'registry/index')).toMatch(/an anthropic model other than the builder's/);
+    claimsRecord('registry/index', { attack: substitute({ model: 'model-b' }) });
+    expect(claimsWhy(pin, 'registry/index')).toBe('');
+    claimsRecord('registry/index', { attack: substitute({ agent: run.agent }) });
+    expect(claimsWhy(pin, 'registry/index')).toMatch(/must not be by the builder or the checker/);
+    claimsRecord('registry/index', { attack: substitute({ family: 'gemini' }) });
+    expect(claimsWhy(pin, 'registry/index')).toMatch(/must have attack.family "anthropic"/);
+    // An xai attack cannot carry a substitute block: the substitute path is for anthropic only.
+    claimsRecord('registry/index', { attack: substitute({ family: 'xai' }) });
+    expect(claimsState(pin)['registry/index']).toBe('block');
+    expect(claimsWhy(pin, 'registry/index')).toMatch(/must have attack.family "claude"/);
+  });
+
+  it('a normal attack from the other family works as before, and still needs no substitute fields', () => {
+    const pin = changed();
+    claimsRecord('registry/index');
+    expect(claimsState(pin)['registry/index']).toBe('pass');
+    claimsRecord('registry/index', { attack: { id: ATTACK, family: 'anthropic', sha256: sha('# Attack\n1. The 28.7% share counts closed sites.\n') } });
+    expect(claimsWhy(pin, 'registry/index')).toMatch(/attack.family must be a model family other than the builder's and the checker's \(xai\)/);
+  });
+});

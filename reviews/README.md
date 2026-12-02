@@ -253,8 +253,16 @@ The record is `claims/<template>.json`:
   change to the page's code, words or data shape needs a new claims review. A data refresh that only
   changes values does not; the claims about how a figure is made are reviewed, not each refresh's values.
 - **attack** is the hostile expert's review, from a model family other than the builder's and the
-  checker's (Claude): written to `team/results/<name>-attack.md` in the team folder
-  (a folder outside this repository, outside this repository), with its sha256. One round.
+  checker's (anthropic), named by a neutral id (`attack-<date>-<slug>`) and kept in a team folder outside this
+  repository, with its sha256. One round.
+  **A substitute when the other family is unavailable**: when a page's attack from the other family comes back
+  empty twice (the first run and one narrower retry, each under `gtimeout 1800` with the result file
+  written first), a hostile expert attack by an anthropic model other than the builder's may stand in. The record
+  says so: `"family": "anthropic"`, `model` (a neutral label: `model-a`, `model-b` or `model-d`), the attacking `agent` and `run` (neither the builder nor the
+  checker), and `substitute`: `why` the other family was unavailable and `emptyRuns`, one entry per empty run with its
+  `brief` (an id, `brief-<name>`), its kept `raw` output (an id, `raw-<name>`) and that file's `sha256`, `"timeout": 1800`,
+  `"resultFileFirst": true` and `"result": "empty"`. Fewer than two such runs, or a run without its raw
+  output, and the gate refuses it. Every other claims check is unchanged.
 - **verify** is an independent `checker` agent's verdict on every point of the attack: `upheld` (the
   attack is right; the point must be fixed) or `dismissed` (with the evidence). The checker names its run
   (agent, run id, date) and must not be the builder. `verdict` is PASS only when every upheld point is fixed.

@@ -10,7 +10,7 @@ export const LOOK_ONLY: RegExp;
 export const SWEEP_BASE: string;
 export function gitAncestry(root: string, a: string, b: string): boolean | null;
 export function buildDigest(dir: string): string;
-export function provenanceProblems(root: string, commit: string, opts?: { sweepBase?: string; mainRef?: string; paths?: string[] }): string[];
+export function provenanceProblems(root: string, commit: string, opts?: { sweepBase?: string; mainRef?: string; paths?: string[]; recordPath?: string | null }): string[];
 export const SHARED_UNIT: string;
 export const SHARED_MIN: number;
 export const SHARED_DIRS: RegExp[];
@@ -66,7 +66,7 @@ export function sampleOf(pages: { route: string; size: number; file: string }[])
 export function readRubric(text: string): RubricItem[];
 export function recordProblems(
   record: unknown,
-  ctx: { id: string; hash: string; rubric: RubricItem[]; kind?: Kind; shotsDir?: string | null; root?: string; sweepBase?: string; mainRef?: string; sharedPaths?: string[]; today?: string },
+  ctx: { id: string; hash: string; rubric: RubricItem[]; kind?: Kind; shotsDir?: string | null; root?: string; sweepBase?: string; mainRef?: string; sharedPaths?: string[]; recordPath?: string | null; today?: string },
 ): string[];
 export function recordPathOf(id: string, kind?: Kind): string;
 export function checkReviews(opts: { root: string; reviewsDir: string; pin?: string; sweepPin?: string; sweepBase?: string; mainRef?: string; exemption?: boolean; today?: string; shotsDir?: string | null; teamDir?: string | null }): {

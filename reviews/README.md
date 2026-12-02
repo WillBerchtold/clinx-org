@@ -112,7 +112,9 @@ its own review record, `shared/site.json`:
   - it is on main (`origin/main`). Main is squash-merged, so a branch's own commits are never on it;
   - it is in the history of the commit being checked, and is not that commit;
   - it is current. On a branch: no commit on main between it and where the branch left main changed a
-    shared file. On main: only one did, the change under review.
+    shared file, except the landed reviewed change itself: the only such commit, it
+    carried `shared/site.json`, and neither the shared files nor that record changed from it to the
+    commit being checked. On main: only one did, the change under review.
 
   Without the history to check (a shallow clone, or no `origin/main`) it blocks: the workflows check out
   with `fetch-depth: 0` and `filter: blob:none` (commits and trees, no old file contents). The build

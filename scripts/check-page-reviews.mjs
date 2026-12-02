@@ -365,9 +365,9 @@ export function gitAncestry(root, a, b) {
 
 /** Problems with where a shared review's "before" screenshots came from. They must be from main: a commit
  *  at or after the sweep base, on main (`mainRef`), and current: on a branch, no commit on main between it
- *  and where the branch left main changed a shared file; on main itself, only the one change under
- *  review did. Read-only git; fails closed when the history is not there. */
-export function provenanceProblems(root, commit, { sweepBase = SWEEP_BASE, mainRef = 'origin/main', paths = [] } = {}) {
+ *  and where the branch left main changed a shared file, except the landed reviewed change itself; on main
+ *  itself, only the one change under review did. Read-only git; fails closed when the history is not there. */
+export function provenanceProblems(root, commit, { sweepBase = SWEEP_BASE, mainRef = 'origin/main', paths = [], recordPath = null } = {}) {
   const short = commit.slice(0, 12);
   const git = (...args) => { try { return execFileSync('git', ['-C', root, ...args], { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { return null; } };
   const noHistory = `cannot confirm that before.commit ${short} is on main: the repository's history or ${mainRef} is not here (check out with fetch-depth 0)`;
@@ -385,7 +385,14 @@ export function provenanceProblems(root, commit, { sweepBase = SWEEP_BASE, mainR
   const touched = upTo === null ? null : git('log', '--format=%H', `${commit}..${upTo}`, '--', ...paths);
   if (touched === null) return [noHistory];
   const n = touched ? touched.split('\n').length : 0;
-  if (n > (onMain ? 1 : 0)) return [`before.commit ${short} is out of date: ${onMain ? n - 1 : n} later commit(s) on main changed the shared files; shoot "before" again from ${onMain ? 'the commit before the change' : 'where this branch left main'}`];
+  // On a branch, the one shared commit main allows is accepted too when it is the landed, reviewed one:
+  // the only shared change on main since before.commit, it carried the shared review
+  // record, and neither the shared files nor that record changed from it to the commit being checked.
+  // Fails closed.
+  const landed = !onMain && n === 1 && nonEmpty(recordPath)
+    && nonEmpty(git('log', '-1', '--format=%H', `${touched}^!`, '--', recordPath))
+    && git('diff', '--name-only', touched, head, '--', ...paths, recordPath) === '';
+  if (n > (onMain ? 1 : 0) && !landed) return [`before.commit ${short} is out of date: ${onMain ? n - 1 : n} later commit(s) on main changed the shared files; shoot "before" again from ${onMain ? 'the commit before the change' : 'where this branch left main'}`];
   return [];
 }
 
@@ -636,7 +643,7 @@ const sameName = (s) => s.trim().toLowerCase();
 
 /** Problems that make a record unusable as a review of this template or endpoint at this hash (whatever
  *  its verdict). `rubric` is the items of the record's class; `kind` is "template" or "endpoint". */
-export function recordProblems(record, { id, hash, rubric, kind = 'template', shotsDir = null, root = '.', sweepBase = SWEEP_BASE, mainRef = 'origin/main', sharedPaths = [], today = new Date().toISOString().slice(0, 10) }) {
+export function recordProblems(record, { id, hash, rubric, kind = 'template', shotsDir = null, root = '.', sweepBase = SWEEP_BASE, mainRef = 'origin/main', sharedPaths = [], recordPath = null, today = new Date().toISOString().slice(0, 10) }) {
   const p = [];
   if (!record || typeof record !== 'object') return ['the record is not a JSON object'];
   if (record.baseline !== undefined) p.push('a review record may not say "baseline"');
@@ -659,7 +666,7 @@ export function recordProblems(record, { id, hash, rubric, kind = 'template', sh
     const before = record.before ?? {};
     const after = record.after ?? {};
     if (!/^[0-9a-f]{40}$/.test(before.commit ?? '') || !/^sha256:[0-9a-f]{64}$/.test(before.build ?? '')) p.push('before must name the main commit the "before" screenshots were built from (all 40 hex digits) and the sha256 of that build (shoot.mjs --phase before --commit … --build …)');
-    else p.push(...provenanceProblems(root, before.commit, { sweepBase, mainRef, paths: sharedPaths }));
+    else p.push(...provenanceProblems(root, before.commit, { sweepBase, mainRef, paths: sharedPaths, recordPath }));
     if (!/^sha256:[0-9a-f]{64}$/.test(after.build ?? '')) p.push('after must name the sha256 of the build the "after" screenshots were taken from (shoot.mjs --phase after --build …)');
     else if (after.build === before.build) p.push('before and after name the same build: the "before" screenshots must be of main, not of the change');
     if (JSON.stringify(record.samples) !== JSON.stringify(SHARED_SAMPLES)) p.push(`samples must be the fixed sample of the shared review: ${SHARED_SAMPLES.join(', ')}`);
@@ -800,7 +807,7 @@ export function checkReviews({ root, reviewsDir, pin = START_PIN, sweepPin = SWE
     let problems = [];
     if (existsSync(recordPath)) {
       try { record = JSON.parse(readFileSync(recordPath, 'utf8')); } catch { problems = ['the record is not valid JSON']; }
-      if (record) problems = recordProblems(record, { id, hash, rubric: rubricOf[kind], kind, shotsDir, root, sweepBase, mainRef, sharedPaths: inputs.files, today });
+      if (record) problems = recordProblems(record, { id, hash, rubric: rubricOf[kind], kind, shotsDir, root, sweepBase, mainRef, sharedPaths: inputs.files, recordPath: posix(relative(root, recordPath)), today });
     }
     const was = start[kind][id];
     const unchanged = was === hash;

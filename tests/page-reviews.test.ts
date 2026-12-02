@@ -1048,3 +1048,60 @@ describe('the shared "no regression vs sweep" path', () => {
     expect(r.problems.join(' ')).toMatch(/the "no regression vs sweep" path is only for the shared unit "site", not a template/);
   });
 });
+
+describe('shared "before" on a branch: the landed reviewed commit', () => {
+  /** Main at the sweep ("before"), then the reviewed shared change squash-merged to main with its review
+   *  record. Returns the landed commit. */
+  const landReviewedChange = (): string => {
+    repoOnce();
+    commit('wip');
+    git('checkout', '-q', 'main');
+    src('src/styles/tokens.css', ':root{--space:8px}');
+    sharedRecord();
+    return commit('the reviewed shared change and its record, squash-merged');
+  };
+  const branchFromMain = (name: string): void => {
+    git('checkout', '-q', '-b', name, 'main');
+    src('src/pages/about.astro', '<p>About</p>');
+    commit('a page change on the branch');
+  };
+
+  it('a branch from main after the landed reviewed commit passes on the record whose "before" is from before it', () => {
+    const pin = freeze();
+    landReviewedChange();
+    branchFromMain('next');
+    sharedRecord();
+    expect(sharedState(pin)).toBe('pass');
+  });
+
+  it('that commit plus one more unreviewed shared commit on main still blocks the branch', () => {
+    const pin = freeze();
+    landReviewedChange();
+    src('src/layouts/Base.astro', "---\nimport '../styles/tokens.css';\n---\n<header>ClinX</header><slot />");
+    commit('an unreviewed shared change on main');
+    branchFromMain('next');
+    sharedRecord();
+    expect(sharedWhy(pin)).toMatch(/is out of date: 2 later commit\(s\) on main changed the shared files; shoot "before" again from where this branch left main/);
+  });
+
+  it('a branch that changes a shared file on top of the landed commit still blocks', () => {
+    const pin = freeze();
+    landReviewedChange();
+    branchFromMain('next');
+    src('src/styles/tokens.css', ':root{--space:12px}');
+    commit('a shared change on the branch');
+    sharedRecord();
+    expect(sharedWhy(pin)).toMatch(/is out of date: 1 later commit\(s\) on main changed the shared files/);
+  });
+
+  it('main is unchanged: the landed commit alone passes, one more shared commit blocks', () => {
+    const pin = freeze();
+    landReviewedChange();
+    sharedRecord();
+    expect(sharedState(pin)).toBe('pass');
+    src('src/layouts/Base.astro', "---\nimport '../styles/tokens.css';\n---\n<header>ClinX</header><slot />");
+    commit('an unreviewed shared change on main');
+    sharedRecord();
+    expect(sharedWhy(pin)).toMatch(/is out of date: 1 later commit\(s\) on main changed the shared files; shoot "before" again from the commit before the change/);
+  });
+});

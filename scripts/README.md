@@ -19,6 +19,7 @@ None of these ship to a reader's browser. They run when the site is built, check
 | `single-file.mjs` | By hand, after a build: `node scripts/single-file.mjs file-check` | Packs a tool page into one file that holds the whole tool and can open no connection. With `--version`, `--made` and `--write` it makes the saved copy in `public/` and records its fingerprint in `src/lib/saved-copies.json`. Without them it says whether the copy on record is what the build gives now. The copy is not remade by a build, so it stays the same until someone replaces it on purpose |
 | `security-txt.mjs` | Used by `check-dist.mjs` | The rule for the file that says where to report a security problem: it is there, names a contact, and its end date is at least 30 days away |
 | `check-drug-pages.mjs` | `npm run check:dist` | The same, for the drug pages: no small claim count, rows match the download |
+| `check-table-head.mjs` | `npm run check:dist`; with `--browser <folder with playwright-core>`, by hand | Fails if the header cells of a table that can be sorted and of one that cannot would differ in size, weight or colour. From the stylesheets of two built pages; with `--browser` it also compares what a browser computes, in the light and the dark scheme |
 | `refresh/` | Once a month | Pulls the federal registry export and the FDA directory, compares, rebuilds |
 | `reference/build-fda-ndc.mjs` | Once a month, or by hand | Rebuilds the drug names file from the FDA directory |
 | `deploy/publish.sh` | Only when a person publishes | Publishes `dist/` with one pinned tool |

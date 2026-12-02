@@ -49,6 +49,8 @@
 
 `scripts/check-drug-pages.mjs` reads every built drug page. It fails if a page shows a claim count of 1 to 5, if its rows do not match its download, or if the search tools are not hidden for readers without scripts.
 
+`scripts/check-table-head.mjs` reads the stylesheets of two built pages, one whose tables cannot be sorted and one with a table that can. It fails if the header cells would not share one type: small, weight 600, muted. Run by hand with `--browser <folder with playwright-core>`, it also opens both pages in a browser, light and dark, and compares what the browser computes.
+
 ## Checks that are run by hand
 
 Before a release the pages are also put through Lighthouse and axe-core (accessibility and speed, light and dark, phone and desktop), walked through with a keyboard, and opened in Firefox and in Safari's engine. These need a browser, so they are not part of the build.

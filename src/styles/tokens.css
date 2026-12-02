@@ -65,12 +65,25 @@
   --s7: 3.5rem;
   --s8: 5rem;
 
-  /* Shape */
+  /* Shape: corners come from 4, 6, 8 and 10 px and nothing else. Controls take --r-sm.
+     A mark of 8 px or less stays square: any radius on the scale would turn it into a circle.
+     The old pill name is no longer defined. Page stylesheets still ask for it in 60 places;
+     layout.css sets the shape of each of those, and each page's own pass takes its leftover lines out. */
+  --r-xs: 4px;
   --r-sm: 6px;
-  --r-md: 14px;
-  --r-lg: 20px;
-  --r-xl: 28px;
-  --pill: 999px;
+  --r-md: 8px;
+  --r-lg: 10px;
+  --r-xl: 10px;
+
+  /* Controls: one height for the menu, the page bar, the round-trip links and every button */
+  --control: 2.75rem;
+
+  /* Choice controls (switches, segmented controls, radio groups; layout.css, "Choice controls").
+     The edge and the fill are at least 3 to 1 on every surface, and the ink on the fill at least 4.5 to 1. */
+  --choice-edge: var(--muted);
+  --choice-on: var(--accent);
+  --choice-on-ink: #ffffff;
+  --choice-frame: var(--ink);
 
   /* Layout */
   --page: 75rem;
@@ -97,6 +110,7 @@
     --cta: #f1f2fb;
     --cta-ink: #080a1a;
     --focus: #b9bdff;
+    --choice-on-ink: #080a1a;
     --band: #151936;
     --band-ink: #f1f2fb;
     --band-muted: #b6bad9;

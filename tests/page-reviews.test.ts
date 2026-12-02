@@ -15,6 +15,7 @@ import {
   buildDigest,
   gitAncestry,
   SHARED_FILES,
+  NO_REGRESSION_LABEL,
   SHARED_SAMPLES,
   checkReviews,
   sampleSlug,
@@ -844,5 +845,206 @@ describe('the repository wiring', () => {
       expect(r.shots['1366-light'].sha256).toMatch(/^sha256:[0-9a-f]{64}$/);
       expect(r.reviewer.run).toMatch(/^a[0-9a-f]{16}$/);
     }
+  });
+});
+
+describe('the shared "no regression vs sweep" path', () => {
+  // The sweep: the registry failed U1, the home page passed it. Then a shared stylesheet changes, and the
+  // shared review fails U1 on /registry/ (failed at the sweep) and on / (not in the sweep: needs a measure).
+  const failU1 = { U1: { result: 'FAIL', note: 'Leads name no reader.', fix: ['Name the reader.'], scope: 'page', vsBefore: { all: 'same' } }, T2: { result: 'N/A', note: 'No table.' } };
+  const CHECK = { role: 'checker', agent: 'checker-site-confirm', run: 'c0ffee1234567890a', date: TODAY, model: 'model-b', verdict: 'UPHELD' };
+  const MEASURED = { main: [348, 341], change: [348, 341], unit: 'px (scrollWidth/clientWidth of the inner scroller at 375)', vsMain: 'same', confirmedBy: CHECK.run };
+  const nr = (over: Record<string, unknown> = {}) => ({
+    targets: [{ target: 'Header type on tables that cannot be sorted', fixed: true, evidence: 'thead th rule equals main; shots show muted 13 px headers.' }],
+    fails: { U1: { scope: 'page', vsMain: 'same', pages: { '/registry/': { template: 'registry/index' }, '/': { template: 'index', measured: MEASURED } } } },
+    owes: { index: ['U1'] },
+    check: CHECK,
+    ...over,
+  });
+  let pin: string;
+  let base: string;
+  const setup = (): void => {
+    pin = freeze();
+    record('registry/index', { verdict: 'FAIL', rubric: { U1: failU1.U1, T2: failU1.T2 }, fixSize: 'M', summary: 'No reader.' });
+    const text = JSON.stringify(sweepBaseline(root, reviews, { date: TODAY, source: 'test' }), null, 1) + '\n';
+    write(join(reviews, '_sweep-at-start.json'), text);
+    base = sha(text);
+    src('src/styles/tokens.css', ':root{--space:4px}');
+  };
+  const shared = (noRegression: unknown, over: Record<string, unknown> = {}): void =>
+    sharedRecord({ verdict: 'FAIL', rubric: failU1, reviewer: { ...run, model: 'model-a' }, noRegression, ...over });
+  const result = (sweepPin = base) =>
+    checkReviews({ root, reviewsDir: reviews, pin, sweepPin, exemption: true, today: TODAY, shotsDir, teamDir, sweepBase: sweepBase ?? '0'.repeat(40), mainRef: 'main' }).find((r) => r.kind === 'shared')!;
+  const why = (): string => result().problems.join(' | ');
+
+  it('passes a failing shared review whose FAILs failed at the sweep or are measured no worse, labelled and leaving the measured item owed', () => {
+    setup();
+    shared(nr());
+    const r = result();
+    expect(r.state).toBe('pass');
+    expect(r.label).toBe('pass (shared; no regression vs sweep)');
+    expect(r.label).toBe(NO_REGRESSION_LABEL);
+    expect(r.owes).toEqual({ index: ['U1'] });
+  });
+
+  it('passes with nothing owed when every FAIL page failed at the sweep', () => {
+    setup();
+    shared(nr({ fails: { U1: { scope: 'page', vsMain: 'same', pages: { '/registry/': { template: 'registry/index' } } } }, owes: {} }));
+    expect(result().state).toBe('pass');
+    expect(result().owes).toEqual({});
+  });
+
+  it('without the path, the same failing review still blocks', () => {
+    setup();
+    shared(undefined);
+    expect(result().state).toBe('block');
+    expect(why()).toMatch(/review verdict FAIL \(U1\)/);
+  });
+
+  it('(a) blocks without a targets list, and with a target not fixed or without evidence', () => {
+    setup();
+    shared(nr({ targets: undefined }));
+    expect(result().state).toBe('block');
+    expect(why()).toMatch(/\(a\) noRegression.targets must list every target/);
+    shared(nr({ targets: [] }));
+    expect(why()).toMatch(/\(a\) noRegression.targets must list/);
+    shared(nr({ targets: [{ target: 'Sort buttons 44 px', fixed: false, evidence: 'still 26.8 px' }] }));
+    expect(why()).toMatch(/\(a\) target "Sort buttons 44 px" is not fixed/);
+    shared(nr({ targets: [{ target: 'Sort buttons 44 px', fixed: true }] }));
+    expect(why()).toMatch(/has no evidence/);
+  });
+
+  it('(b) blocks a failed item with no row, a row for an item that did not fail, and a missing fails list', () => {
+    setup();
+    shared(nr({ fails: {} }));
+    expect(result().state).toBe('block');
+    expect(why()).toMatch(/failed item U1 has no row/);
+    shared(nr({ fails: { ...nr().fails, T2: { scope: 'page', vsMain: 'same', pages: { '/': { template: 'index' } } } } }));
+    expect(why()).toMatch(/row for T2, which did not fail/);
+    shared(nr({ fails: undefined }));
+    expect(why()).toMatch(/noRegression.fails must hold a row/);
+  });
+
+  it('(b) blocks a shared-scoped FAIL, in the row or in the rubric', () => {
+    setup();
+    shared(nr({ fails: { U1: { ...nr().fails.U1, scope: 'both' } } }));
+    expect(result().state).toBe('block');
+    expect(why()).toMatch(/U1 is not page-scoped \(scope "both"\): a shared-scoped FAIL blocks/);
+    shared(nr(), { rubric: { ...failU1, U1: { ...failU1.U1, scope: 'shared' } } });
+    expect(why()).toMatch(/U1 is not page-scoped/);
+  });
+
+  it('(b) blocks a row worse than main, in the row or in the review\'s before-and-after', () => {
+    setup();
+    shared(nr({ fails: { U1: { ...nr().fails.U1, vsMain: 'worse' } } }));
+    expect(result().state).toBe('block');
+    expect(why()).toMatch(/U1 is worse than main/);
+    shared(nr({ fails: { U1: { ...nr().fails.U1, vsMain: undefined } } }));
+    expect(why()).toMatch(/not shown to be the same as main or better/);
+    shared(nr(), { rubric: { ...failU1, U1: { ...failU1.U1, vsBefore: { '/registry/': 'worse (a new 2 px corner)' } } } });
+    expect(why()).toMatch(/review says it is worse than before/);
+  });
+
+  it('(b) blocks a row with no pages, and a page under the wrong template', () => {
+    setup();
+    shared(nr({ fails: { U1: { scope: 'page', vsMain: 'same', pages: {} } } }));
+    expect(why()).toMatch(/U1 must name the pages it fails on/);
+    shared(nr({ fails: { U1: { scope: 'page', vsMain: 'same', pages: { '/': { template: 'registry/index' } } } } }));
+    expect(why()).toMatch(/U1 on \/: names template "registry\/index", but the page is built by "index"/);
+  });
+
+  it('(b) blocks a page whose template did not fail the item in the sweep and that has no measure', () => {
+    setup();
+    shared(nr({ fails: { U1: { scope: 'page', vsMain: 'same', pages: { '/': { template: 'index' } } } }, owes: {} }));
+    expect(result().state).toBe('block');
+    expect(why()).toMatch(/U1 on \/: index did not fail U1 in the sweep, and the page has no measured main-vs-change comparison/);
+  });
+
+  it('(b) blocks when the sweep baseline is missing or changed', () => {
+    setup();
+    shared(nr());
+    expect(result(sha('another sweep')).state).toBe('block');
+    rmSync(join(reviews, '_sweep-at-start.json'));
+    expect(why()).toMatch(/frozen sweep baseline .* is missing or changed/);
+  });
+
+  it('(2) blocks a measure without numbers or a unit', () => {
+    setup();
+    shared(nr({ fails: { U1: { ...nr().fails.U1, pages: { '/': { template: 'index', measured: { ...MEASURED, main: 'same as main', change: 'same' } } } } } }));
+    expect(result().state).toBe('block');
+    expect(why()).toMatch(/U1 on \/: the measure needs numbers for main and the change \(same count\) and a unit/);
+    shared(nr({ fails: { U1: { ...nr().fails.U1, pages: { '/': { template: 'index', measured: { ...MEASURED, unit: undefined } } } } } }));
+    expect(why()).toMatch(/needs numbers .* and a unit/);
+    shared(nr({ fails: { U1: { ...nr().fails.U1, pages: { '/': { template: 'index', measured: { ...MEASURED, change: [348] } } } } } }));
+    expect(why()).toMatch(/same count/);
+  });
+
+  it('(2) blocks a measure worse than main, or one whose numbers do not bear out its word', () => {
+    setup();
+    shared(nr({ fails: { U1: { ...nr().fails.U1, pages: { '/': { template: 'index', measured: { ...MEASURED, change: [378, 341], vsMain: 'worse' } } } } } }));
+    expect(result().state).toBe('block');
+    expect(why()).toMatch(/U1 on \/: measured worse than main/);
+    shared(nr({ fails: { U1: { ...nr().fails.U1, pages: { '/': { template: 'index', measured: { ...MEASURED, change: [378, 341] } } } } } }));
+    expect(why()).toMatch(/measured "same" but main 348\/341 and the change 378\/341 differ/);
+    shared(nr({ fails: { U1: { ...nr().fails.U1, pages: { '/': { template: 'index', measured: { ...MEASURED, vsMain: 'better' } } } } } }));
+    expect(why()).toMatch(/measured "better" but main and the change are equal/);
+  });
+
+  it('(2) blocks a measure the independent check did not confirm', () => {
+    setup();
+    shared(nr({ fails: { U1: { ...nr().fails.U1, pages: { '/': { template: 'index', measured: { ...MEASURED, confirmedBy: undefined } } } } } }));
+    expect(result().state).toBe('block');
+    expect(why()).toMatch(/U1 on \/: the measure is not confirmed by the independent check/);
+    shared(nr({ fails: { U1: { ...nr().fails.U1, pages: { '/': { template: 'index', measured: { ...MEASURED, confirmedBy: run.run } } } } } }));
+    expect(why()).toMatch(/not confirmed by the independent check/);
+  });
+
+  it('(2) blocks when the measured item is not added to its template\'s owed list', () => {
+    setup();
+    shared(nr({ owes: undefined }));
+    expect(result().state).toBe('block');
+    expect(why()).toMatch(/noRegression.owes.index must list U1/);
+    shared(nr({ owes: { index: ['U1'], 'registry/index': ['U1'] } }));
+    expect(why()).toMatch(/noRegression.owes.registry\/index must list nothing/);
+  });
+
+  it('(c) blocks without an independent check, or one that did not uphold, ran on the reviewer\'s model, or is the reviewer or builder', () => {
+    setup();
+    shared(nr({ check: undefined }));
+    expect(result().state).toBe('block');
+    expect(why()).toMatch(/\(c\) noRegression.check must name the independent check/);
+    shared(nr({ check: { ...CHECK, verdict: 'DISPUTED' } }));
+    expect(why()).toMatch(/\(c\) the independent check did not uphold the review \(verdict "DISPUTED"/);
+    shared(nr({ check: { ...CHECK, model: 'model-a' } }));
+    expect(why()).toMatch(/ran on the reviewer's model \(model-a\)/);
+    shared(nr({ check: { ...CHECK, model: undefined } }));
+    expect(why()).toMatch(/must name the independent check: role "checker", agent, run, date and model/);
+    shared(nr(), { reviewer: run });
+    expect(why()).toMatch(/reviewer.model is missing/);
+    shared(nr({ check: { ...CHECK, agent: run.agent } }));
+    expect(why()).toMatch(/the independent check is the reviewer or the builder/);
+    shared(nr({ check: { ...CHECK, run: 'git:abc1234' } }));
+    expect(why()).toMatch(/the independent check is the reviewer or the builder/);
+    shared(nr({ check: { ...CHECK, date: '2099-01-01' } }));
+    expect(why()).toMatch(/check.date is in the future/);
+  });
+
+  it('refuses a passing review (it needs no path) and a record that is not a valid review', () => {
+    setup();
+    shared(nr(), { verdict: 'PASS', rubric: pass });
+    expect(result().state).toBe('block');
+    expect(why()).toMatch(/a PASS needs none/);
+    shared(nr(), { shots: {} });
+    expect(result().state).toBe('block');
+    expect(why()).toMatch(/screenshot .* is missing/);
+  });
+
+  it('is not for a page template: a page review cannot use the path', () => {
+    setup();
+    src('src/pages/registry/index.astro', "---\nimport Base from '../../layouts/Base.astro';\nimport { rows } from '../../lib/rows';\n---\n<Base><h1>Registry</h1>{rows}</Base>");
+    record('registry/index', { verdict: 'FAIL', rubric: failU1, reviewer: { ...run, model: 'model-a' }, noRegression: nr({ fails: { U1: { scope: 'page', vsMain: 'same', pages: { '/registry/': { template: 'registry/index' } } } }, owes: {} }) });
+    const r = checkReviews({ root, reviewsDir: reviews, pin, sweepPin: base, exemption: true, today: TODAY, shotsDir, teamDir }).find((x) => x.id === 'registry/index' && x.kind === 'template')!;
+    expect(r.state).toBe('block');
+    expect(r.problems.join(' ')).toMatch(/the "no regression vs sweep" path is only for the shared unit "site", not a template/);
   });
 });

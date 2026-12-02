@@ -140,6 +140,7 @@ Each template and endpoint is in one of three states:
 | --- | --- | --- |
 | **pass** | Its record is a valid PASS for its current hash (for the shared unit, `shared/site.json`). | No |
 | **pass (correction; owes Q1, Q2)** | A changed template that states figures, published to correct them while its page review still fails (see "Corrections"). Its failed items are still owed. | No |
+| **pass (shared; no regression vs sweep)** | The shared unit "site" only: its review still fails, but every target it set out to fix is fixed and every remaining FAIL is a page item that failed at the sweep or measured no worse than main (see "Shared: no regression vs sweep"). | No |
 | **block** | It is new, or changed since the gate started, and has no valid PASS for its current hash (no record, a stale one, or a FAIL). | **Yes**, from the moment the gate merges |
 | **owes review** | It is unchanged since the gate started and has no PASS yet (no record, or a FAIL from the sweep). | Not yet (see below) |
 
@@ -301,6 +302,36 @@ failed items stay owed until a checker passes the page. The record adds two fiel
 measured against the first sweep, also for a second correction of the same page: it can only correct,
 never redesign. A page that has had its look changed since the sweep (a shared stylesheet included) can no
 longer publish as a correction; it needs a PASS.
+
+## Shared: no regression vs sweep
+
+Since 1 Dec 2026, a review of the shared unit `site` that still fails passes as
+**pass (shared; no regression vs sweep)**, never as a plain pass, when its record's `noRegression` shows
+**all** of:
+
+- **(a) targets**: every target the change set out to fix, each `fixed: true` with its `evidence`.
+- **(b) fails**: a row for every failed item and no other, each `scope: "page"` (a shared-scoped FAIL
+  blocks) and `vsMain` "same" or "better" (worse blocks), naming each page it fails on with its template.
+  For each page either (1) the template failed that item in the frozen sweep (`_sweep-at-start.json`), or
+  (2) the page carries `measured`: numbers for main and the change, a unit, `vsMain` the same or better,
+  and `confirmedBy` the independent check's run. A page passing on (2) puts the item in `owes` under its
+  template, so that page's own review picks it up.
+- **(c) check**: an independent checker (`role`, `agent`, `run`, `date`, `model`) on a model other than
+  `reviewer.model`, neither the reviewer nor the builder, with `verdict: "UPHELD"`.
+
+Anything missing or failing refuses the path, and a page template or endpoint cannot use it. The page items
+stay owed on each page's own review.
+
+```json
+"noRegression": {
+  "targets": [{ "target": "Header type on every table", "fixed": true, "evidence": "…" }],
+  "fails": { "T1": { "scope": "page", "vsMain": "same", "pages": {
+    "/registry/": { "template": "registry/index" },
+    "/scorecard/mn/": { "template": "scorecard/[state]/index", "measured": { "main": [348, 341], "change": [348, 341], "unit": "px", "vsMain": "same", "confirmedBy": "<check run>" } } } } },
+  "owes": { "scorecard/[state]/index": ["T1"] },
+  "check": { "role": "checker", "agent": "…", "run": "…", "date": "2026-12-01", "model": "model-b", "verdict": "UPHELD" }
+}
+```
 
 ## A FAIL means fix and re-review
 

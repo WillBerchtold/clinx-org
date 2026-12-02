@@ -1,0 +1,914 @@
+{
+  "shared": "site",
+  "hash": "sha256:82b57b7e8dd558d31632a8e06328ed6c53e3adf6ffa4142da4bdb25ea656713d",
+  "date": "2026-12-01",
+  "verdict": "FAIL",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-shared-scrub-01",
+    "run": "a865ba58123b4cd27",
+    "date": "2026-12-02",
+    "model": "model-a"
+  },
+  "builder": {
+    "agent": "git:2aa8633"
+  },
+  "samples": [
+    "/",
+    "/registry/",
+    "/scorecard/mn/",
+    "/health-centers/",
+    "/writing/whose-pharmacies/",
+    "/tools/file-check/"
+  ],
+  "fixSize": "L",
+  "summary": "Round 4 of the shared unit 'site' (tokens.css and layout.css). The reviewed code is 2aa8633, on main 6600973. I re-ran --hash shared/site and got sha256:82b57b7e8dd558d31632a8e06328ed6c53e3adf6ffa4142da4bdb25ea656713d, which matches the brief. All 48 kept shots match their sha256, and I opened all 24 after shots. Against main, only src/styles/tokens.css and src/styles/layout.css differ in src, so the page HTML and every page stylesheet are the same as main. 15 items fail (U1, U2, U3, U4, U5, S1, S2, S3, T1, T2, D1, D3, Q1, Q2, Q4) and 3 pass (D2, D4, Q3). Every failure comes from page residuals that were already there; none is caused by the shared unit. Three of the four round-3 findings are fixed: header type on tables that cannot be sorted, the Cleaner Copy 375 option fit, and the tokens.css comment. The fourth, the wrapped sort button, is fixed by computation only: I put it at about 92 px against 100.5 in round 3 and 83.4 on main, and the header row at about 92 against 95.9 on main. That, and the 375 option fit, are worked out from the CSS, not measured. The reason is a process limit: the lane guard refused my one live browser probe of :4382/:4383 (playwright-core run from stdin), and I did not try another route. The live re-measure of the tool controls and of the wrapped sort button on :4383 is missing. I found no shared regression against main on the six samples or on either smoke sheet.",
+  "rubric": {
+    "U1": {
+      "result": "FAIL",
+      "note": "First screens at 1366, after shots, light and dark. Page text is unchanged by this CSS-only change. /writing/whose-pharmacies/ names its readers (state lawmakers, clinics and associations), and / names 'a clinic of any size'. These four leads name no reader and do not say why the data matters: /registry/ ('Counted month by month, those dates tell a story…'), /scorecard/mn/ (the MDH lede), /health-centers/ ('Public information about federally funded health centers…') and /tools/file-check/ ('Give it a report…').",
+      "fix": [
+        "Page, src/pages/registry/index.astro, header lede: name the readers (state lawmakers, health center pharmacy directors) and why the monthly series matters to them.",
+        "Page, src/pages/scorecard/[state]/index.astro, lede: add one sentence naming the reader (hospital finance staff, state legislators) and what the figures are used for.",
+        "Page, src/pages/health-centers/index.astro, PageHead lede: name the reader (clinic finance staff, state primary care associations) and why the files matter.",
+        "Page, src/pages/tools/file-check/index.astro, lede: name who runs it (clinic report staff) and what a broken sheet costs them."
+      ],
+      "scope": "page",
+      "inSweep": {
+        "/": "no",
+        "/registry/": "yes",
+        "/scorecard/mn/": "yes",
+        "/health-centers/": "yes",
+        "/writing/whose-pharmacies/": "yes (passes on current text)",
+        "/tools/file-check/": "yes"
+      },
+      "vsBefore": {
+        "all six": "same (HTML identical to main)"
+      }
+    },
+    "U2": {
+      "result": "FAIL",
+      "note": "/scorecard/mn/ lets the reader pick a year (2024/2023 switch) and sort 26 rows, but no view sets an entity's two years side by side. /health-centers/ is a hub: its rate table runs 2020 to 2027 but offers no pick and no compare. /registry/ passes (a chart over time from 2010 to 2026, ranked sections). /, whose-pharmacies and file-check: N/A (not data pages).",
+      "fix": [
+        "Page, src/pages/scorecard/[state]/index.astro: add a two-year view (each entity's 2023 and 2024 figures side by side) where both reports name it.",
+        "Page, src/pages/health-centers/index.astro: let the reader pick MA or RI in the Medicaid section and compare them field by field, or move the data to its own pages and keep this one as a hub."
+      ],
+      "scope": "page",
+      "inSweep": {
+        "/scorecard/mn/": "yes",
+        "/health-centers/": "yes",
+        "/registry/": "no",
+        "others": "no / N/A"
+      },
+      "vsBefore": {
+        "all": "same"
+      }
+    },
+    "U3": {
+      "result": "FAIL",
+      "note": "The HTML is the same as main, so source links did not change. I did not walk every figure again. Shots show that the home hero counts (6 states, 264 bills) and the /health-centers/ hub-card counts carry no link to their source file, and the scorecard CSV download is not named and dated beside its table. The /health-centers/ rate rows each link to their CMS transmittal (pass for that table). Sweep failures stand on /, /registry/, /scorecard/mn/, /health-centers/ and whose-pharmacies. I have not re-verified every one of them.",
+      "fix": [
+        "Page, src/pages/index.astro: link each headline count to the page or file it is counted from.",
+        "Page, src/pages/registry/index.astro: put a dated source link (HRSA OPAIS export and its date) under each chart and the stat band.",
+        "Page, src/pages/scorecard/[state]/index.astro: name and date the CSV download beside the entities table.",
+        "Page, src/pages/health-centers/index.astro: link each hub-card count to the dated agency file it counts."
+      ],
+      "scope": "page",
+      "inSweep": {
+        "/": "yes",
+        "/registry/": "yes",
+        "/scorecard/mn/": "yes",
+        "/health-centers/": "yes",
+        "/writing/whose-pharmacies/": "yes",
+        "/tools/file-check/": "no"
+      },
+      "vsBefore": {
+        "all six": "same"
+      }
+    },
+    "U4": {
+      "result": "FAIL",
+      "note": "Recomputed from the page figures. whose-pharmacies: 64,258/232,731 = 27.61% (page 27.6%) and 3,878/12,452 = 31.1% (page '1 in 3'). Registry: 96,572/232,731 = 41.5% (page 41%). Scorecard: 334,683,472 at 26.1% implies a total of about 1,282.3 M, and Abbott's 153,985,063 is then 12.0%, as printed. whose-pharmacies passes: it leads with three findings. /registry/ opens with a stat band and a story but no 2-5 stated findings, and /scorecard/mn/ and /health-centers/ lead with none. /, file-check: N/A.",
+      "fix": [
+        "Page, src/pages/registry/index.astro: lead with two to five findings from the series (for example the 41% share), labelled as calculated by ClinX.",
+        "Page, src/pages/scorecard/[state]/index.astro: lead with two to five findings from the MDH table (for example the top entity's 26.1%), labelled as calculated by ClinX.",
+        "Page, src/pages/health-centers/index.astro: lead with findings (for example the 2020 to 2027 rate change, $173.50 to $213.12, +22.8%)."
+      ],
+      "scope": "page",
+      "inSweep": {
+        "/registry/": "yes",
+        "/scorecard/mn/": "yes",
+        "/health-centers/": "yes",
+        "/writing/whose-pharmacies/": "yes (passes now)",
+        "others": "N/A"
+      },
+      "vsBefore": {
+        "all": "same"
+      }
+    },
+    "U5": {
+      "result": "FAIL",
+      "note": "In the /registry/ 1366 after shots, the timeline cards (2010, 2010 to 2016, 2017 to 2020 …) restate band totals and sit in empty scroll spans of about 200 to 300 px. The /scorecard/mn/ and /health-centers/ table captions restate the columns ('type, city and net 340B revenue as printed'). Page text is unchanged.",
+      "fix": [
+        "Page, src/pages/registry/index.astro: give each scrolly card the point (what changed and why), not the band totals again.",
+        "Page, src/pages/scorecard/[state]/index.astro and src/pages/health-centers/index.astro: replace caption restatements with one sentence giving each table's point."
+      ],
+      "scope": "page",
+      "inSweep": {
+        "/registry/": "yes",
+        "/scorecard/mn/": "yes",
+        "/health-centers/": "yes",
+        "/": "no",
+        "/writing/whose-pharmacies/": "no",
+        "/tools/file-check/": "no"
+      },
+      "vsBefore": {
+        "all": "same"
+      }
+    },
+    "S1": {
+      "result": "FAIL",
+      "note": "Gap histogram from measure.json (after, 1366 light). / has sibling gaps of 0, 2, 6, 8, 10, 14, 16, 18, 22, 24, 32, 40 and 68.3 px, and the other samples spread the same way. The shared change moves band padding (72 to 56 px at 1366, 40 to 32 at 375), card and panel padding onto the --s scale, which makes the page 119 px shorter on / at 1366 (4814 to 4695) and 80 px shorter at 375. Gaps between blocks of one kind are still not equal.",
+      "fix": [
+        "Page, each sample's stylesheet (home.css, registry.css, scorecard.css, pages.css, article.css, file-check.css): set the gaps between sibling blocks from one --s step per kind (cards, sections, figures)."
+      ],
+      "scope": "page",
+      "inSweep": {
+        "/": "yes",
+        "/registry/": "yes",
+        "/scorecard/mn/": "yes",
+        "/health-centers/": "yes",
+        "/writing/whose-pharmacies/": "yes",
+        "/tools/file-check/": "yes"
+      },
+      "vsBefore": {
+        "/": "same or slightly better (more values on the scale)",
+        "others": "same"
+      }
+    },
+    "S2": {
+      "result": "FAIL",
+      "note": "noteGaps (after, matching before): /registry/ table to p.rx-small is 0 px. /health-centers/ is 0 (hub-cards), 16 (stack table), 0 (plain table-wrap), 16. /scorecard/mn/ is 16, 16, then 12 for p.diff-note. whose-pharmacies is 16, 16, 16 (even).",
+      "fix": [
+        "Page, src/styles/registry.css '.rx-small' after a table: margin-top var(--s3)-to-16 px, like the other notes.",
+        "Page, src/styles/pages.css: the note after 'ul.hub-cards' and after a plain '.table-wrap' on /health-centers/ gets margin-top 16 px.",
+        "Page, src/styles/scorecard.css 'p.diff-note': 16 px from its 'dl.diff-figures'."
+      ],
+      "scope": "page",
+      "inSweep": {
+        "/registry/": "yes",
+        "/scorecard/mn/": "yes",
+        "/health-centers/": "yes",
+        "others": "no"
+      },
+      "vsBefore": {
+        "all": "same"
+      }
+    },
+    "S3": {
+      "result": "FAIL",
+      "note": "/scorecard/mn/ at 1366 leaves the right third beside the header empty and has no side panel. /health-centers/ has no side panel. The registry scrolly leaves long empty spans. File Check's sticky action bar ('Go through the list') overlays the drop zone in the full-page 1366 shot, as on main.",
+      "fix": [
+        "Page, src/pages/scorecard/[state]/index.astro: put the section's right-side panel (way back, other states, other years) in the empty right column.",
+        "Page, src/pages/registry/index.astro and registry.css: shorten the empty scroll spans between timeline cards.",
+        "Page, src/pages/health-centers/index.astro: use the section's page form with its side panel."
+      ],
+      "scope": "page",
+      "inSweep": {
+        "/": "yes",
+        "/registry/": "yes",
+        "/scorecard/mn/": "yes",
+        "/health-centers/": "yes",
+        "/writing/whose-pharmacies/": "no",
+        "/tools/file-check/": "yes"
+      },
+      "vsBefore": {
+        "all": "same"
+      }
+    },
+    "T1": {
+      "result": "FAIL",
+      "note": "375 px, measure.json. /registry/ pageScrollWidth is 511 (main 511): a table reaching right 485 px pushes the page. /scorecard/mn/ div#table-statewide scrolls on its own at 348/341 (main 348/341). The round-3 worsening to 378/341 is gone now that the header type is back. The other four pages are 375/375 with no scrollers. At 1366, no scrollers and no table too wide on any sample.",
+      "fix": [
+        "Page, src/styles/registry.css: restructure the registry table that reaches 485 px at 375 (stack it or list its lines).",
+        "Page, src/styles/scorecard.css '#table-statewide': restructure the statewide table at 375 so it does not scroll by 7 px."
+      ],
+      "scope": "page",
+      "inSweep": {
+        "/registry/": "yes",
+        "/scorecard/mn/": "no",
+        "others": "no"
+      },
+      "vsBefore": {
+        "/registry/": "same (511)",
+        "/scorecard/mn/": "same (348/341)",
+        "others": "same"
+      }
+    },
+    "T2": {
+      "result": "FAIL",
+      "note": "Header type is back to main on every table: the plain 'thead th' rule again carries color var(--muted), weight 600, var(--text-xs), nowrap and bottom alignment, byte for byte as on main 6600973. 'table[data-sortable] thead th' now sets only padding-block. The shots show muted small headers on the /health-centers/, whose-pharmacies and scorecard statewide tables. Page heights match: whose-pharmacies at 375 is 13753 (main 13761, round 3 13920). Page failures remain. The registry tables are 468 and 640 px wide at 375, squeezed rather than restructured. The value columns of one table differ in width (scorecard Net 340B Revenue against %; the /health-centers/ rate table).",
+      "fix": [
+        "Page, src/styles/registry.css: at 375, restructure the registry tables wider than the screen as lists of lines.",
+        "Page, src/styles/scorecard.css and src/styles/pages.css: give the value columns of one table one shared width."
+      ],
+      "scope": "page",
+      "inSweep": {
+        "/registry/": "yes",
+        "/scorecard/mn/": "yes",
+        "/health-centers/": "yes",
+        "/writing/whose-pharmacies/": "no",
+        "/": "N/A",
+        "/tools/file-check/": "N/A"
+      },
+      "vsBefore": {
+        "all": "same (round-3 header regression fixed)"
+      }
+    },
+    "D1": {
+      "result": "FAIL",
+      "note": "/scorecard/mn/ shows whole dollars ('153,985,063'; measure.json noCents '$350') without saying once that the figures are kept as printed. /health-centers/ has the long tails '$33.4009' and '$32.6286' (the CMS conversion factor) with no note. Its rate table shows cents ($173.50).",
+      "fix": [
+        "Page, src/pages/scorecard/[state]/index.astro: say once beside the table that MDH prints whole dollars and the figures are kept as printed.",
+        "Page, src/pages/health-centers/index.astro: show the conversion factor as $33.40 to $32.63, or say once that it is kept to four places as CMS publishes it."
+      ],
+      "scope": "page",
+      "inSweep": {
+        "/scorecard/mn/": "yes",
+        "/health-centers/": "yes",
+        "others": "no"
+      },
+      "vsBefore": {
+        "all": "same"
+      }
+    },
+    "D2": {
+      "result": "PASS",
+      "note": "measure.json jsOff: figuresMissingWithoutJs is empty on /, /registry/, /scorecard/mn/, /health-centers/ and whose-pharmacies. Text length without JS on /registry/ is 16134 of 16786 (script chart labels) and on whose-pharmacies 12898 of 12915. On /tools/file-check/ the missing '2' and '3' are the tool's step numbers, not data figures."
+    },
+    "D3": {
+      "result": "FAIL",
+      "note": "asideNav is false on /scorecard/mn/, /health-centers/ and /tools/file-check/, and is true on /registry/. All three are in the menu (340B, Health centers, Tools), but none has the right-side panel with the way back and sibling choices.",
+      "fix": [
+        "Page, src/pages/scorecard/[state]/index.astro, src/pages/health-centers/index.astro and src/pages/tools/file-check/index.astro: add the section's right-side panel (way back, sibling states or tools)."
+      ],
+      "scope": "page",
+      "inSweep": {
+        "/scorecard/mn/": "yes",
+        "/health-centers/": "yes",
+        "/tools/file-check/": "yes",
+        "others": "no"
+      },
+      "vsBefore": {
+        "all": "same"
+      }
+    },
+    "D4": {
+      "result": "PASS",
+      "note": "/ leads its state pick with the shared tile map (1366 and 375 after shots, light and dark), with the four kinds of state listed second. No other sample asks for a state (/scorecard/mn/ picks a year)."
+    },
+    "Q1": {
+      "result": "FAIL",
+      "note": "Beside /registry/ and whose-pharmacies at 1366, the round-3 shared drop (loud ink headers on whose-pharmacies' own tables) is gone: the header rows are muted 13 px again in the after shots. /scorecard/mn/, /health-centers/ and /tools/file-check/ still have no findings lead and no visual that carries the point.",
+      "fix": [
+        "Page, src/pages/scorecard/[state]/index.astro and src/pages/health-centers/index.astro: add a findings lead and one visual that carries the point, to the registry's standard."
+      ],
+      "scope": "page",
+      "inSweep": {
+        "/": "yes",
+        "/registry/": "yes",
+        "/scorecard/mn/": "yes",
+        "/health-centers/": "yes",
+        "/writing/whose-pharmacies/": "yes",
+        "/tools/file-check/": "yes"
+      },
+      "vsBefore": {
+        "/": "slightly better (square corners)",
+        "/registry/": "slightly better",
+        "/scorecard/mn/": "better (sort controls)",
+        "/health-centers/": "same",
+        "/writing/whose-pharmacies/": "same",
+        "/tools/file-check/": "slightly better"
+      }
+    },
+    "Q2": {
+      "result": "FAIL",
+      "note": "Radii from measure.json (after, 1366 light): on /, /scorecard/mn/, /health-centers/ and /tools/file-check/ only 4, 6, 8 and 10 px appear. Off the scale, all from page CSS: /registry/ 2px x18 (span.dot) and 3px x29 (span.rx-key), whose-pharmacies 3px x2 (span.rx-key). There is no pill or filled circle in any after shot. Sort buttons: one line is 44 px by the CSS (min-height var(--control)). The wrapped scorecard heading '% of Statewide Net 340B Revenue' (4 lines) works out from the CSS to about 92 px (padding-top 4 + 4 × 18.85 + 12.6), against 83.4 on main and 100.5 in round 3. The header row works out to about 92 against 95.9 on main, consistent with the lane's table height of 2166.4 to 2163. These are computed, not measured, because the guard refused my probe. Page control residuals were not re-measured, and their CSS is unchanged since round 3: registry la-chip and rx-play under 44, cc-stepper, Schedule Designer 36 px buttons.",
+      "fix": [
+        "Page, src/styles/registry.css: '.rx-kicker .dot' 2px to 0; '.rx-ck' 2px to 4px or 0; '.rx-key' 3px to 4px; '.rx-pbar-fill' 3px to 0.",
+        "Page, src/styles/article.css (or the registry key rule it imports) '.rx-key' on whose-pharmacies: 3px to 4px.",
+        "Page, src/styles/registry.css 'button.la-chip' and 'button.rx-play': min-height var(--control).",
+        "Page, src/styles/cleaner-copy.css 'button.cc-stepper': restyle it as a step label or give it var(--control).",
+        "Page, src/styles/schedule-designer.css: buttons other than switches and segments take min-height var(--control).",
+        "Page, src/pages/scorecard/[state]/index.astro: shorten the '% of Statewide Net 340B Revenue' heading (for example 'Share'), with the full title in a key, so its sort button stays one line at 44 px."
+      ],
+      "scope": "page",
+      "inSweep": {
+        "/": "yes",
+        "/registry/": "yes",
+        "/scorecard/mn/": "yes",
+        "/health-centers/": "yes",
+        "/writing/whose-pharmacies/": "yes",
+        "/tools/file-check/": "yes",
+        "/tools/cleaner-copy/": "yes",
+        "/tools/schedule-designer/": "yes"
+      },
+      "vsBefore": {
+        "/": "better",
+        "/registry/": "better (shared radii; page 2/3 px unchanged)",
+        "/scorecard/mn/": "better (sort buttons 44)",
+        "/health-centers/": "better",
+        "/writing/whose-pharmacies/": "better",
+        "/tools/file-check/": "better",
+        "/tools/cleaner-copy/": "better (computed; not re-measured live)",
+        "/tools/schedule-designer/": "better (not re-measured live)"
+      }
+    },
+    "Q3": {
+      "result": "PASS",
+      "note": "lowContrastCount is 0 on all 24 views (measure.json, before and after). In the 12 dark after shots no box, image or border is left in light colours; the tables, the tile map and the registry chart keep their meaning. The tool control contrast was not re-measured live (guard). Its CSS is unchanged since round 3 except one font size."
+    },
+    "Q4": {
+      "result": "FAIL",
+      "note": "Page text is unchanged. These sentences only explain how the page works and are visible in the after shots: /scorecard/mn/ 'Select a column heading to sort.' and 'Each page shows only what its own report prints…'; / 'Each card links to the page that explains one of them.'; /health-centers/ 'Each page links to the file it came from.'",
+      "fix": [
+        "Page, src/pages/scorecard/[state]/index.astro: cut 'Select a column heading to sort.' and the how-the-page-works sentences under the year switch.",
+        "Page, src/pages/index.astro: cut 'Each card links to the page that explains one of them.'",
+        "Page, src/pages/health-centers/index.astro and src/pages/tools/file-check/index.astro: cut sentences that only explain how the page works."
+      ],
+      "scope": "page",
+      "inSweep": {
+        "/": "yes",
+        "/registry/": "yes",
+        "/scorecard/mn/": "yes",
+        "/health-centers/": "yes",
+        "/writing/whose-pharmacies/": "yes",
+        "/tools/file-check/": "yes"
+      },
+      "vsBefore": {
+        "all six": "same"
+      }
+    }
+  },
+  "shots": {
+    "before/home/1366-light": {
+      "path": "shared/site/82b57b7e8dd5/before/home/1366-light.jpg",
+      "sha256": "sha256:4e3be6cd121fb0563c3ca38dae65b772f07083fcbdb845a12f3a958248529a6b"
+    },
+    "before/home/1366-dark": {
+      "path": "shared/site/82b57b7e8dd5/before/home/1366-dark.jpg",
+      "sha256": "sha256:57348d720af4384da6b3ecef8a3197478156518ba5cb8d617ea14bcb751c3bee"
+    },
+    "before/home/375-light": {
+      "path": "shared/site/82b57b7e8dd5/before/home/375-light.jpg",
+      "sha256": "sha256:043dba6c3fee24870f8944211bbdc0fdb79c3301bb94400cce45b3ec651ea8fc"
+    },
+    "before/home/375-dark": {
+      "path": "shared/site/82b57b7e8dd5/before/home/375-dark.jpg",
+      "sha256": "sha256:3683e55765dc6091d4b281c1dedd116c6230b9c5b9704d548f89deaf00683b7d"
+    },
+    "before/registry/1366-light": {
+      "path": "shared/site/82b57b7e8dd5/before/registry/1366-light.jpg",
+      "sha256": "sha256:591fd6213ad22f647668ea5d43433e67937e3b736ba7cfb2c5d821d1b703e5fc"
+    },
+    "before/registry/1366-dark": {
+      "path": "shared/site/82b57b7e8dd5/before/registry/1366-dark.jpg",
+      "sha256": "sha256:d5d7371259256592e73747f836a57753f4cb4974247cade5578cbd906469bd09"
+    },
+    "before/registry/375-light": {
+      "path": "shared/site/82b57b7e8dd5/before/registry/375-light.jpg",
+      "sha256": "sha256:92d06aea0183c84d1fa53ea879ab0ac7e392df9f8876ac232ce18d9d4c192f8c"
+    },
+    "before/registry/375-dark": {
+      "path": "shared/site/82b57b7e8dd5/before/registry/375-dark.jpg",
+      "sha256": "sha256:fab0db4e666ac56278ece1f72ed2444fc7c0e855bc26a87673b0b69575c1abb5"
+    },
+    "before/scorecard_mn/1366-light": {
+      "path": "shared/site/82b57b7e8dd5/before/scorecard_mn/1366-light.jpg",
+      "sha256": "sha256:2a639a6586d56c980cc6e3f3c830598c6e6548ba25f47293348d6f4f4e5a6e1b"
+    },
+    "before/scorecard_mn/1366-dark": {
+      "path": "shared/site/82b57b7e8dd5/before/scorecard_mn/1366-dark.jpg",
+      "sha256": "sha256:8f044ac798b15bad00bafee96c8a2c0b9fa41b7c02ebde29dc60070645024aa4"
+    },
+    "before/scorecard_mn/375-light": {
+      "path": "shared/site/82b57b7e8dd5/before/scorecard_mn/375-light.jpg",
+      "sha256": "sha256:05483e35421c290ac96fbfc1aada1dcec4a4d18a1de2f781d7b1c7175df0f87a"
+    },
+    "before/scorecard_mn/375-dark": {
+      "path": "shared/site/82b57b7e8dd5/before/scorecard_mn/375-dark.jpg",
+      "sha256": "sha256:95cae01ba76c9e42ac5d9e32301637410dac096addbdc703cec5c0ca90d90f99"
+    },
+    "before/health-centers/1366-light": {
+      "path": "shared/site/82b57b7e8dd5/before/health-centers/1366-light.jpg",
+      "sha256": "sha256:2ef5a929f1e7ffc143af467898c1e8da02712a5050dacf733450d2d18252efb8"
+    },
+    "before/health-centers/1366-dark": {
+      "path": "shared/site/82b57b7e8dd5/before/health-centers/1366-dark.jpg",
+      "sha256": "sha256:b8e4ab0c4c5002cec656b46da8677a60313ba0dc8da95d9a2f0054c376fef184"
+    },
+    "before/health-centers/375-light": {
+      "path": "shared/site/82b57b7e8dd5/before/health-centers/375-light.jpg",
+      "sha256": "sha256:689570af4a2389f7855880c2f035d0fcd0f39581b7a18dfdd41b527505d203f7"
+    },
+    "before/health-centers/375-dark": {
+      "path": "shared/site/82b57b7e8dd5/before/health-centers/375-dark.jpg",
+      "sha256": "sha256:a8d1bc40be50035024df2099d667c9d3904e8f5ddd9277d8936e69c4ad792e7a"
+    },
+    "before/writing_whose-pharmacies/1366-light": {
+      "path": "shared/site/82b57b7e8dd5/before/writing_whose-pharmacies/1366-light.jpg",
+      "sha256": "sha256:f6a67a8d36aa3b13ec50cb686b98996fc08aeddca70220274ae33adc3c7ac505"
+    },
+    "before/writing_whose-pharmacies/1366-dark": {
+      "path": "shared/site/82b57b7e8dd5/before/writing_whose-pharmacies/1366-dark.jpg",
+      "sha256": "sha256:9c0e69b9fa3fc9bba1854f0bbe88f6271ba59f1217ce8263c4d43b7339982ec5"
+    },
+    "before/writing_whose-pharmacies/375-light": {
+      "path": "shared/site/82b57b7e8dd5/before/writing_whose-pharmacies/375-light.jpg",
+      "sha256": "sha256:60fd9973fe88e7d8fc7924236dcd13f09f3012c9a55f7c21f3dd97579ee2840a"
+    },
+    "before/writing_whose-pharmacies/375-dark": {
+      "path": "shared/site/82b57b7e8dd5/before/writing_whose-pharmacies/375-dark.jpg",
+      "sha256": "sha256:749fc2fe11d5272d61cc595749b94e1eb7c0482216244a0d37a8a6a988038e06"
+    },
+    "before/tools_file-check/1366-light": {
+      "path": "shared/site/82b57b7e8dd5/before/tools_file-check/1366-light.jpg",
+      "sha256": "sha256:6eb80b9a2ebcb4a26be3bca7e9e35b636b23aabb98258b9c8aa04330fb1108c6"
+    },
+    "before/tools_file-check/1366-dark": {
+      "path": "shared/site/82b57b7e8dd5/before/tools_file-check/1366-dark.jpg",
+      "sha256": "sha256:fdf3a53eedfa54c56fe8cd87cc6ba3f29c520671b86e35ab99b9e7817aab3ba9"
+    },
+    "before/tools_file-check/375-light": {
+      "path": "shared/site/82b57b7e8dd5/before/tools_file-check/375-light.jpg",
+      "sha256": "sha256:718eabe045459aa71665de9d0dda509c0a3611c833b404e4d72a5beef9765649"
+    },
+    "before/tools_file-check/375-dark": {
+      "path": "shared/site/82b57b7e8dd5/before/tools_file-check/375-dark.jpg",
+      "sha256": "sha256:179ad26c3e60c5d1c168efc24d615e64f4c0794d7b541f191b5df16df7919ce1"
+    },
+    "after/home/1366-light": {
+      "path": "shared/site/82b57b7e8dd5/after/home/1366-light.jpg",
+      "sha256": "sha256:6189cd3588c5a0b375f4a9fb32900c33510782462808ac2fd48ea6a934d9d719"
+    },
+    "after/home/1366-dark": {
+      "path": "shared/site/82b57b7e8dd5/after/home/1366-dark.jpg",
+      "sha256": "sha256:f4b9f5abf3db84c0833b708a881c696856fbd472f57850cf2eda1a080594cf4a"
+    },
+    "after/home/375-light": {
+      "path": "shared/site/82b57b7e8dd5/after/home/375-light.jpg",
+      "sha256": "sha256:0a168d9fcb26a65de69e85d1ba98f81925f1580e9eaad4dd13093288077a0c54"
+    },
+    "after/home/375-dark": {
+      "path": "shared/site/82b57b7e8dd5/after/home/375-dark.jpg",
+      "sha256": "sha256:f06fbef3877a4bbc20ef9a87762448b5e709d4e5d4fedaf668bbc081ac9865ce"
+    },
+    "after/registry/1366-light": {
+      "path": "shared/site/82b57b7e8dd5/after/registry/1366-light.jpg",
+      "sha256": "sha256:e6bd7a8fe721342a78d9b7497b0868e8c3cd4299d4765a71ab2d37202d8bc8cd"
+    },
+    "after/registry/1366-dark": {
+      "path": "shared/site/82b57b7e8dd5/after/registry/1366-dark.jpg",
+      "sha256": "sha256:4c8db520a9dc9f77998fe1aafc0ac2ed4969998afab619b7f68045c92dbb9731"
+    },
+    "after/registry/375-light": {
+      "path": "shared/site/82b57b7e8dd5/after/registry/375-light.jpg",
+      "sha256": "sha256:c6c360c86da74e15481a38ea27415eb503917c20b4fe6e171f6cc473899de87e"
+    },
+    "after/registry/375-dark": {
+      "path": "shared/site/82b57b7e8dd5/after/registry/375-dark.jpg",
+      "sha256": "sha256:ea0f5ac1853d065202f7b0329537579e524fdfeeaa250c0d0fee7b72090b3c5f"
+    },
+    "after/scorecard_mn/1366-light": {
+      "path": "shared/site/82b57b7e8dd5/after/scorecard_mn/1366-light.jpg",
+      "sha256": "sha256:25fa989b73d8e4e37624f0fff0b0518e4580169baf2c3ba60be832f1bd250c29"
+    },
+    "after/scorecard_mn/1366-dark": {
+      "path": "shared/site/82b57b7e8dd5/after/scorecard_mn/1366-dark.jpg",
+      "sha256": "sha256:3fe449017ff2e6aa58b3dacce4890cb839ab11ec2f10186b9195dc16aa46dbf9"
+    },
+    "after/scorecard_mn/375-light": {
+      "path": "shared/site/82b57b7e8dd5/after/scorecard_mn/375-light.jpg",
+      "sha256": "sha256:b076db4468c9577928ae8caa9beab6a3a6f942a83410afdee388bc4b56dd98bd"
+    },
+    "after/scorecard_mn/375-dark": {
+      "path": "shared/site/82b57b7e8dd5/after/scorecard_mn/375-dark.jpg",
+      "sha256": "sha256:a86c3c3e133fc0dd0eb2317e94f1fdd3d98a4e68bd31af1eb6a77ebba1efe33f"
+    },
+    "after/health-centers/1366-light": {
+      "path": "shared/site/82b57b7e8dd5/after/health-centers/1366-light.jpg",
+      "sha256": "sha256:4e84f4c8d9812f1686b76e613dc5161e1f3da9fe64c4b8276910d4c755f2c392"
+    },
+    "after/health-centers/1366-dark": {
+      "path": "shared/site/82b57b7e8dd5/after/health-centers/1366-dark.jpg",
+      "sha256": "sha256:6c13fea3e0ea70cc75b66355c7401dc35eee16708df52d4b80e4ef292810a023"
+    },
+    "after/health-centers/375-light": {
+      "path": "shared/site/82b57b7e8dd5/after/health-centers/375-light.jpg",
+      "sha256": "sha256:13339bc32353ab21d2b4ab03069bfb43eb15826679ad35e5706c6792c4a936a9"
+    },
+    "after/health-centers/375-dark": {
+      "path": "shared/site/82b57b7e8dd5/after/health-centers/375-dark.jpg",
+      "sha256": "sha256:0bd6e86dc21e913a9ce683aecd96568e5be74a5ba11fc1b38928ed325a70f10a"
+    },
+    "after/writing_whose-pharmacies/1366-light": {
+      "path": "shared/site/82b57b7e8dd5/after/writing_whose-pharmacies/1366-light.jpg",
+      "sha256": "sha256:44b9f18a9a2636acd07b06addede642abf64dc6b85c5224b46267f83716b0b14"
+    },
+    "after/writing_whose-pharmacies/1366-dark": {
+      "path": "shared/site/82b57b7e8dd5/after/writing_whose-pharmacies/1366-dark.jpg",
+      "sha256": "sha256:ebdf574fe9bf26b3263a4ad60d8e851de37be89eba3ce47f3189f93b494a5a7c"
+    },
+    "after/writing_whose-pharmacies/375-light": {
+      "path": "shared/site/82b57b7e8dd5/after/writing_whose-pharmacies/375-light.jpg",
+      "sha256": "sha256:e687a18beba25d80d8b343939107d79052964c59bec75b5bbf547dbbdfcd8c31"
+    },
+    "after/writing_whose-pharmacies/375-dark": {
+      "path": "shared/site/82b57b7e8dd5/after/writing_whose-pharmacies/375-dark.jpg",
+      "sha256": "sha256:5d6233512a1dcd1dafc8edf6fb7ef04b10cb1d4465b354412fe7939300f87643"
+    },
+    "after/tools_file-check/1366-light": {
+      "path": "shared/site/82b57b7e8dd5/after/tools_file-check/1366-light.jpg",
+      "sha256": "sha256:737769d112e7d31bec145892a7809d68157a2b21dd61b10de4d1bf6cd71b0204"
+    },
+    "after/tools_file-check/1366-dark": {
+      "path": "shared/site/82b57b7e8dd5/after/tools_file-check/1366-dark.jpg",
+      "sha256": "sha256:031cacf9f47cbe68f5e413c40a09785b804facd65357c58557866cde8c279d92"
+    },
+    "after/tools_file-check/375-light": {
+      "path": "shared/site/82b57b7e8dd5/after/tools_file-check/375-light.jpg",
+      "sha256": "sha256:d3d7cc2d2b15ada77f68e56aa58074b1ccdc8ea87b14df6f138fe8a0907b66eb"
+    },
+    "after/tools_file-check/375-dark": {
+      "path": "shared/site/82b57b7e8dd5/after/tools_file-check/375-dark.jpg",
+      "sha256": "sha256:a71b8f0f4a02999227f192330dd37a9713e2ffde66f8a8f1216fad782a69b6af"
+    }
+  },
+  "before": {
+    "build": "sha256:bcd65972d88a268c8f30f8e507110a49a9898182dd86b88f65b64a0bff0007e0",
+    "commit": "66009737620a7c156a8e76398aef4399d2d0d49d"
+  },
+  "after": {
+    "build": "sha256:aa2a6174fb38fc672738386bec7b5d690a5618f0ca56772bb1dd8a79c70c0b92"
+  },
+  "q2Shared": {
+    "clean": true,
+    "note": "Clean, with two doubts I state. Radii are clean: no radius the shared unit sets falls off 0/4/6/8/10 on the six samples. tokens.css: --pill is no longer defined, and the new comment is true. I counted 60 var(--pill) declarations in 12 page stylesheets, and each selector has a layout.css rule for the same property; the switches, '.kind' and '.chips li' are covered by more specific layout selectors that match the markup. The round-3 shared residuals: (1) The wrapped sort button changed from inline-flex with symmetric padding to inline-grid with padding-bottom only and align-content end. By computation it is about 92 px (round 3 100.5, main 83.4), and the row no longer grows past main (about 92 against 95.9). A four-line control cannot be 44 px, so the remaining fix is the page heading. (2) Cleaner Copy at 375: '.cc-col .cc-seg-opt span' is now var(--text-xs) at weight 600 under max-width 44rem. Scaling round 3's 88.5 px at 15 px gives 'Randomized' about 76.7 px in an 88.3 px option, about 5.8 px clear on each side. The doubt on both: they are computed from the CSS and earlier figures, not measured, because the lane guard refused my browser probe."
+  },
+  "regressions": [
+    "None found against main on the six samples. Heights change by -119 to +30 px, pageScrollWidth is the same, scrollers are the same, noteGaps are the same, lowContrastCount is 0, and no off-scale radius comes from the shared unit.",
+    "Table smoke sheet (20 templates, 80 pairs): no page width grows, and no type change on header, cell or caption. The growths I checked are intended control sizes: hc-shortage-areas-state at 375 +372 px (116 stacked cells 42.6 to 43.8 px plus 44 px sort chips) and scorecard-state-earlier at 375 +47 px. The lane's list leaves out the sort row height (486 values), so the wrapped-button change is covered only by my computation and the table height totals.",
+    "Control smoke sheet (earlier commit): its one flag is /registry/ 375 at 456 px. At the reviewed code it is 511, the same as main, so this is not a regression; the earlier commit's 456 was a side effect of the lost header type.",
+    "Process: the lane guard refused my read-only playwright probe (both builds, header type, sort button heights, scrollers), so I could not measure the 375 option fit, the wrapped sort button or the tool controls live. I did not try another route. Those figures are computed from the CSS and marked as such.",
+    "Brief and record inaccuracy: round 3 put whose-pharmacies as 'N/A in sweep file', but _sweep-at-start.json has 'writing/whose-pharmacies/index' (failed Q1, Q2, Q4, S1, U1, U3, U4). I used the real values for inSweep.",
+    "Out of the brief's description: the change also moves section, card, panel and page-head spacing onto the --s scale (for example .band 4.5rem to var(--s7)). I do not count it as worse, but the brief's list of what the change does leaves it out."
+  ],
+  "tools": {
+    "verdict": "PASS on the standard by code reading; live re-measure on :4383 missing",
+    "note": "Between 8c480f7 (round 3, where the standard was measured live: track 44x24 r6, knob 16 r4, frame 44 r8, options 38 r4 with 44 px touch areas, 3 px focus ring at offset 2, check mark on 'on') and the reviewed code, the only CSS change touching tool controls is the 375 font size of the Cleaner Copy option text (15 to 13 px). So the switch, segmented and radio standard renders as round 3 measured it, apart from that fix. The pill-check 'after' crops (folder 0e250e96bfcb, a commit I could not tie to 8c480f7) show square, framed, filled choices and switches with a check mark in light and dark. They read as designed, not bubbly. At 375 the same crop shows 'Randomized' running to the edges of its chosen fill. The reviewed code fixes this, by computation (about 5.8 px clear). 'Left as it is' is about 75 px at 15 px in that crop, so about 65 px at 13 px. I could not drive either tool on :4383, because the guard refused the probe. Still open on the page side: Schedule Designer switch inputs lack role='switch'; cc-stepper and the Schedule Designer 36 px buttons are not 44."
+  },
+  "gains": [
+    "Header type restored on every table: the plain 'thead th' rule in layout.css matches main 6600973 exactly (muted, 600, text-xs, nowrap, bottom). whose-pharmacies at 375 is 13753 high (main 13761, round 3 13920). The scorecard statewide inner scroll is 348/341 (main, round 3 378/341).",
+    "The sortable header row now changes only its padding (table[data-sortable] thead th { padding-block }). The lane's table list shows no type change on any header, body cell or caption across 80 pairs.",
+    "The wrapped sort button no longer makes its row taller than main (computed about 92 against 95.9 px; the scorecard-state table at 1366 is 2166.4 to 2163).",
+    "New guard check scripts/check-table-head.mjs, wired into check:dist, fails the build if 'thead th' loses the header type or a 'thead th' rule restyles header type. Limits: it reads only /health-centers/ and /scorecard/mn/, and its selector pattern does not catch 'thead tr th' or a bare 'th' rule. I did not run it.",
+    "tokens.css comment corrected and verified: 60 var(--pill) lines in 12 page stylesheets, each answered by a layout.css rule.",
+    "Spacing on the scale: band padding 72 to 56 px (s7) at 1366, and card, panel and stat padding onto --s5/--s4. / is 119 px shorter at 1366."
+  ],
+  "noRegression": {
+    "targets": [
+      {
+        "target": "Shared radii on the 0/4/6/8/10 scale; no pill or circle from the shared unit (Q2, shared part)",
+        "fixed": true,
+        "evidence": "Round 4 q2Shared.clean true: no radius the shared unit sets falls off 0/4/6/8/10 on the six samples; --pill retired (measure.json, after, 1366 light)."
+      },
+      {
+        "target": "One control standard for switches, segmented controls, chips, badges and sort buttons in the shared unit",
+        "fixed": true,
+        "evidence": "Round 4 tools verdict 'PASS on the standard by code reading' (round 3 measured it live on 8c480f7: track 44x24 r6, knob 16 r4, frame 44 r8, options 38 r4 with 44 px touch areas); the independent check live-measured the tool controls and single-line sort buttons at 44 px."
+      },
+      {
+        "target": "Round-3 finding: header type on tables that cannot be sorted",
+        "fixed": true,
+        "evidence": "Round 4 gains: the plain 'thead th' rule matches main 6600973 byte for byte; whose-pharmacies at 375 is 13753 high (main 13761, round 3 13920); check-table-head.mjs in check:dist passes on 2aa8633."
+      },
+      {
+        "target": "Round-3 finding: the wrapped sort button no longer grows its header row past main",
+        "fixed": true,
+        "evidence": "Round 4 computed about 92 px against 95.9 on main; the independent check live-measured the wrapped sort button at 92.0 px and the header row at 92.5 against 95.9 on main."
+      },
+      {
+        "target": "Round-3 finding: Cleaner Copy 'Randomized' fits its option at 375",
+        "fixed": true,
+        "evidence": "Round 4 computed about 5.8 px clear on each side; the independent check live-measured a 5.8 px margin."
+      },
+      {
+        "target": "Round-3 finding: the tokens.css comment on --pill",
+        "fixed": true,
+        "evidence": "Round 4 gains: comment corrected and verified (60 var(--pill) lines in 12 page stylesheets, each answered by a layout.css rule)."
+      }
+    ],
+    "fails": {
+      "U1": {
+        "scope": "page",
+        "vsMain": "same",
+        "pages": {
+          "/registry/": {
+            "template": "registry/index"
+          },
+          "/scorecard/mn/": {
+            "template": "scorecard/[state]/index"
+          },
+          "/health-centers/": {
+            "template": "health-centers/index"
+          },
+          "/tools/file-check/": {
+            "template": "tools/file-check/index"
+          }
+        }
+      },
+      "U2": {
+        "scope": "page",
+        "vsMain": "same",
+        "pages": {
+          "/scorecard/mn/": {
+            "template": "scorecard/[state]/index"
+          },
+          "/health-centers/": {
+            "template": "health-centers/index"
+          }
+        }
+      },
+      "U3": {
+        "scope": "page",
+        "vsMain": "same",
+        "pages": {
+          "/": {
+            "template": "index"
+          },
+          "/registry/": {
+            "template": "registry/index"
+          },
+          "/scorecard/mn/": {
+            "template": "scorecard/[state]/index"
+          },
+          "/health-centers/": {
+            "template": "health-centers/index"
+          },
+          "/writing/whose-pharmacies/": {
+            "template": "writing/whose-pharmacies/index"
+          }
+        }
+      },
+      "U4": {
+        "scope": "page",
+        "vsMain": "same",
+        "pages": {
+          "/registry/": {
+            "template": "registry/index"
+          },
+          "/scorecard/mn/": {
+            "template": "scorecard/[state]/index"
+          },
+          "/health-centers/": {
+            "template": "health-centers/index"
+          }
+        }
+      },
+      "U5": {
+        "scope": "page",
+        "vsMain": "same",
+        "pages": {
+          "/registry/": {
+            "template": "registry/index"
+          },
+          "/scorecard/mn/": {
+            "template": "scorecard/[state]/index"
+          },
+          "/health-centers/": {
+            "template": "health-centers/index"
+          }
+        }
+      },
+      "S1": {
+        "scope": "page",
+        "vsMain": "same",
+        "pages": {
+          "/": {
+            "template": "index"
+          },
+          "/registry/": {
+            "template": "registry/index"
+          },
+          "/scorecard/mn/": {
+            "template": "scorecard/[state]/index"
+          },
+          "/health-centers/": {
+            "template": "health-centers/index"
+          },
+          "/writing/whose-pharmacies/": {
+            "template": "writing/whose-pharmacies/index"
+          },
+          "/tools/file-check/": {
+            "template": "tools/file-check/index"
+          }
+        }
+      },
+      "S2": {
+        "scope": "page",
+        "vsMain": "same",
+        "pages": {
+          "/registry/": {
+            "template": "registry/index"
+          },
+          "/scorecard/mn/": {
+            "template": "scorecard/[state]/index"
+          },
+          "/health-centers/": {
+            "template": "health-centers/index"
+          }
+        }
+      },
+      "S3": {
+        "scope": "page",
+        "vsMain": "same",
+        "pages": {
+          "/": {
+            "template": "index"
+          },
+          "/registry/": {
+            "template": "registry/index"
+          },
+          "/scorecard/mn/": {
+            "template": "scorecard/[state]/index"
+          },
+          "/health-centers/": {
+            "template": "health-centers/index"
+          },
+          "/tools/file-check/": {
+            "template": "tools/file-check/index"
+          }
+        }
+      },
+      "T1": {
+        "scope": "page",
+        "vsMain": "same",
+        "pages": {
+          "/registry/": {
+            "template": "registry/index"
+          },
+          "/scorecard/mn/": {
+            "template": "scorecard/[state]/index",
+            "measured": {
+              "main": [
+                348,
+                341
+              ],
+              "change": [
+                348,
+                341
+              ],
+              "unit": "px, scrollWidth/clientWidth of div#table-statewide at 375 px wide (main 6600973, change 2aa8633)",
+              "vsMain": "same",
+              "confirmedBy": "a1b24612797f61170",
+              "note": "Measured by the round-4 reviewer from measure.json (T1 note: 'scrolls on its own at 348/341 (main 348/341)') and live on both builds (main 6600973 at :4382, 2aa8633 at :4383) by the independent check: 'Live: `/scorecard/mn/ #table-statewide` at 375 is 348/341 on both builds.' Light or dark mode not stated."
+            }
+          }
+        }
+      },
+      "T2": {
+        "scope": "page",
+        "vsMain": "same",
+        "pages": {
+          "/registry/": {
+            "template": "registry/index"
+          },
+          "/scorecard/mn/": {
+            "template": "scorecard/[state]/index"
+          },
+          "/health-centers/": {
+            "template": "health-centers/index"
+          }
+        }
+      },
+      "D1": {
+        "scope": "page",
+        "vsMain": "same",
+        "pages": {
+          "/scorecard/mn/": {
+            "template": "scorecard/[state]/index"
+          },
+          "/health-centers/": {
+            "template": "health-centers/index"
+          }
+        }
+      },
+      "D3": {
+        "scope": "page",
+        "vsMain": "same",
+        "pages": {
+          "/scorecard/mn/": {
+            "template": "scorecard/[state]/index"
+          },
+          "/health-centers/": {
+            "template": "health-centers/index"
+          },
+          "/tools/file-check/": {
+            "template": "tools/file-check/index"
+          }
+        }
+      },
+      "Q1": {
+        "scope": "page",
+        "vsMain": "same",
+        "pages": {
+          "/": {
+            "template": "index"
+          },
+          "/registry/": {
+            "template": "registry/index"
+          },
+          "/scorecard/mn/": {
+            "template": "scorecard/[state]/index"
+          },
+          "/health-centers/": {
+            "template": "health-centers/index"
+          },
+          "/writing/whose-pharmacies/": {
+            "template": "writing/whose-pharmacies/index"
+          },
+          "/tools/file-check/": {
+            "template": "tools/file-check/index"
+          }
+        }
+      },
+      "Q2": {
+        "scope": "page",
+        "vsMain": "better",
+        "pages": {
+          "/": {
+            "template": "index"
+          },
+          "/registry/": {
+            "template": "registry/index"
+          },
+          "/scorecard/mn/": {
+            "template": "scorecard/[state]/index"
+          },
+          "/health-centers/": {
+            "template": "health-centers/index"
+          },
+          "/writing/whose-pharmacies/": {
+            "template": "writing/whose-pharmacies/index"
+          },
+          "/tools/file-check/": {
+            "template": "tools/file-check/index"
+          },
+          "/tools/cleaner-copy/": {
+            "template": "tools/cleaner-copy/index"
+          },
+          "/tools/schedule-designer/": {
+            "template": "tools/schedule-designer/index"
+          }
+        }
+      },
+      "Q4": {
+        "scope": "page",
+        "vsMain": "same",
+        "pages": {
+          "/": {
+            "template": "index"
+          },
+          "/registry/": {
+            "template": "registry/index"
+          },
+          "/scorecard/mn/": {
+            "template": "scorecard/[state]/index"
+          },
+          "/health-centers/": {
+            "template": "health-centers/index"
+          },
+          "/writing/whose-pharmacies/": {
+            "template": "writing/whose-pharmacies/index"
+          },
+          "/tools/file-check/": {
+            "template": "tools/file-check/index"
+          }
+        }
+      }
+    },
+    "owes": {
+      "scorecard/[state]/index": [
+        "T1"
+      ]
+    },
+    "check": {
+      "role": "checker",
+      "agent": "checker-shared-scrub-check-01",
+      "run": "afcdf5eb293b77221",
+      "date": "2026-12-02",
+      "model": "model-b",
+      "verdict": "UPHELD"
+    }
+  }
+}

@@ -39,6 +39,12 @@ export function correctionProblems(
   ctx: { id: string; root: string; inputs: { files: string[]; packages: string[]; hash: string }; base: SweepBaseline | null; claimsOk: boolean; today?: string },
 ): string[];
 export type Kind = 'template' | 'endpoint' | 'claims' | 'shared';
+export const NO_REGRESSION_LABEL: string;
+export function templateOfRoute(ids: string[], route: string): string | null;
+export function noRegressionProblems(
+  record: unknown,
+  ctx: { kind: Kind; id: string; root: string; base: SweepBaseline | null; rubric: RubricItem[]; today?: string },
+): { problems: string[]; owes: Record<string, string[]> };
 export const CLAIMS: RegExp[];
 export function isClaimsTemplate(id: string): boolean;
 export const ATTACK_FAMILIES: string[];
@@ -70,6 +76,8 @@ export function checkReviews(opts: { root: string; reviewsDir: string; pin?: str
   problems: string[];
   /** Set when a page passed as a correction: its failed items, still owed, and "pass (correction; owes …)". */
   correction?: boolean;
-  owes?: string[];
+  /** Set when the shared unit passed as "pass (shared; no regression vs sweep)"; its owes is then per template. */
+  noRegression?: boolean;
+  owes?: string[] | Record<string, string[]>;
   label?: string;
 }[];

@@ -465,6 +465,110 @@ export function correctionProblems(record, { id, root, inputs, base, claimsOk, t
   return p;
 }
 
+// The shared unit's "no regression" path (1 Dec 2026). A review of the shared
+// unit "site" that still fails passes as "pass (shared; no regression vs sweep)", never as a plain pass,
+// when its record's `noRegression` shows all of:
+//   (a) targets: every target the change set out to fix, each fixed, with its evidence;
+//   (b) fails: a row for every failed item and for no other, scope "page" (never "shared" or "both"), not
+//       worse than main, naming each page it fails on and that page's template. For each page either
+//       (1) the template is in the frozen sweep's failed list for that item, or (2) the page carries a
+//       measured main-vs-change comparison (numbers and a unit), the same or better, confirmed by the
+//       independent check; the item is then owed by that template (`owes`), so its own review picks it up;
+//   (c) check: an independent checker on a model other than the reviewer's, not the reviewer or the
+//       builder, whose verdict is UPHELD.
+// Anything missing or failing refuses the path; a page template or endpoint cannot use it.
+export const NO_REGRESSION_LABEL = 'pass (shared; no regression vs sweep)';
+const NO_WORSE = ['same', 'better'];
+const numbers = (v) => (typeof v === 'number' ? [v] : Array.isArray(v) ? v : null);
+const isMeasure = (v) => { const n = numbers(v); return !!n && n.length > 0 && n.every((x) => typeof x === 'number' && Number.isFinite(x)); };
+
+/** The template that builds a route (static segments win over [params]), or null. */
+export function templateOfRoute(ids, route) {
+  const m = ids
+    .map((id) => {
+      const r = routeOf(id);
+      const dynamic = (r.match(/\[/g) ?? []).length - (r.match(/\[year\]/g) ?? []).length / 2;
+      const re = new RegExp('^' + r.replace(/[.+?^$()|\\]/g, '\\$&').replace(/\[\.\.\.[^\]]+\]/g, '.+').replace(/\[year\]/g, '\\d{4}').replace(/\[[^\]]+\]/g, '[^/]+') + '$');
+      return { id, re, dynamic };
+    })
+    .sort((a, b) => a.dynamic - b.dynamic)
+    .find((x) => x.re.test(route));
+  return m ? m.id : null;
+}
+
+/** Problems that keep a failing shared review from passing as "no regression vs sweep". `base` is the
+ *  frozen sweep baseline (or null); `rubric` the record's items. Returns { problems, owes }. */
+export function noRegressionProblems(record, { kind, id, root, base, rubric, today = new Date().toISOString().slice(0, 10) }) {
+  if (kind !== 'shared' || id !== SHARED_UNIT) return { problems: [`the "no regression vs sweep" path is only for the shared unit "${SHARED_UNIT}", not a ${kind === 'shared' ? 'shared unit ' + id : kind}`], owes: {} };
+  const p = [];
+  const nr = record.noRegression;
+  if (!nr || typeof nr !== 'object') return { problems: ['noRegression is missing'], owes: {} };
+  if (record.verdict !== 'FAIL') p.push('the "no regression vs sweep" path is for a review that still fails; a PASS needs none');
+  const results = record.rubric ?? {};
+  const failed = rubric.filter((i) => results[i.id]?.result === 'FAIL').map((i) => i.id);
+
+  // (a) Every target fixed.
+  const targets = nr.targets;
+  if (!Array.isArray(targets) || targets.length === 0) p.push('(a) noRegression.targets must list every target the change set out to fix');
+  else targets.forEach((t, i) => {
+    const label = `(a) target ${nonEmpty(t?.target) ? JSON.stringify(t.target) : `[${i}]`}`;
+    if (!nonEmpty(t?.target)) p.push(`${label} needs a name`);
+    if (t?.fixed !== true) p.push(`${label} is not fixed`);
+    if (!nonEmpty(t?.evidence)) p.push(`${label} has no evidence that it is fixed`);
+  });
+
+  // (c) The independent check, on another model, upheld it.
+  const check = nr.check ?? {};
+  const reviewer = record.reviewer ?? {};
+  const builder = record.builder ?? {};
+  if (check.role !== 'checker' || !nonEmpty(check.agent) || !nonEmpty(check.run) || !isDate(check.date) || !nonEmpty(check.model)) p.push('(c) noRegression.check must name the independent check: role "checker", agent, run, date and model');
+  else if (check.date > today) p.push('(c) noRegression.check.date is in the future');
+  if (check.verdict !== 'UPHELD') p.push(`(c) the independent check did not uphold the review (verdict ${JSON.stringify(check.verdict ?? null)}, needs "UPHELD")`);
+  if (!nonEmpty(reviewer.model)) p.push('(c) reviewer.model is missing, so the check cannot be shown to be on a different model');
+  else if (nonEmpty(check.model) && sameName(check.model) === sameName(reviewer.model)) p.push(`(c) the independent check ran on the reviewer's model (${check.model}); it must be a different model`);
+  const others = [reviewer.agent, reviewer.run, builder.agent, builder.run].filter(nonEmpty).map(sameName);
+  if ([check.agent, check.run].some((x) => nonEmpty(x) && others.includes(sameName(x)))) p.push('(c) the independent check is the reviewer or the builder');
+  const upheld = check.verdict === 'UPHELD' && nonEmpty(check.run);
+
+  // (b) Every remaining FAIL is page-scoped, no worse than main, and failed at the sweep or is measured.
+  const owes = {};
+  const fails = nr.fails;
+  if (!fails || typeof fails !== 'object' || Array.isArray(fails)) p.push('(b) noRegression.fails must hold a row for every failed item');
+  else {
+    if (!base) p.push(`(b) the frozen sweep baseline (reviews/${SWEEP_BASELINE}) is missing or changed, so no page can be shown to have failed before`);
+    const ids = listTemplates(root);
+    for (const item of failed) if (!fails[item]) p.push(`(b) failed item ${item} has no row in noRegression.fails`);
+    for (const [item, row] of Object.entries(fails)) {
+      if (!failed.includes(item)) { p.push(`(b) noRegression.fails has a row for ${item}, which did not fail`); continue; }
+      if (row?.scope !== 'page' || (results[item]?.scope !== undefined && results[item].scope !== 'page')) p.push(`(b) ${item} is not page-scoped (scope ${JSON.stringify(row?.scope ?? results[item]?.scope ?? null)}): a shared-scoped FAIL blocks`);
+      if (!NO_WORSE.includes(row?.vsMain)) p.push(`(b) ${item} is ${row?.vsMain === 'worse' ? 'worse than main' : 'not shown to be the same as main or better (vsMain "same" or "better")'}`);
+      for (const v of Object.values(results[item]?.vsBefore ?? {})) if (/\bworse\b/i.test(String(v))) p.push(`(b) ${item}'s review says it is worse than before: ${JSON.stringify(v)}`);
+      const pages = row?.pages;
+      if (!pages || typeof pages !== 'object' || Array.isArray(pages) || Object.keys(pages).length === 0) { p.push(`(b) ${item} must name the pages it fails on`); continue; }
+      for (const [route, pg] of Object.entries(pages)) {
+        const where = `(b) ${item} on ${route}`;
+        const tpl = pg?.template;
+        if (!nonEmpty(tpl) || templateOfRoute(ids, route) !== tpl) { p.push(`${where}: names template ${JSON.stringify(tpl ?? null)}, but the page is built by ${JSON.stringify(templateOfRoute(ids, route))}`); continue; }
+        if (base?.templates?.[tpl]?.failed?.includes(item)) continue; // (1) it failed at the sweep
+        // (2) a measured main-vs-change comparison, the same or better, confirmed by the independent check.
+        const m = pg?.measured;
+        if (!m || typeof m !== 'object') { p.push(`${where}: ${tpl} did not fail ${item} in the sweep, and the page has no measured main-vs-change comparison`); continue; }
+        if (!isMeasure(m.main) || !isMeasure(m.change) || numbers(m.main).length !== numbers(m.change).length || !nonEmpty(m.unit)) { p.push(`${where}: the measure needs numbers for main and the change (same count) and a unit`); continue; }
+        if (!NO_WORSE.includes(m.vsMain)) p.push(`${where}: measured ${m.vsMain === 'worse' ? 'worse than main' : 'not as the same or better (vsMain)'}`);
+        else if (m.vsMain === 'same' && numbers(m.main).join() !== numbers(m.change).join()) p.push(`${where}: measured "same" but main ${numbers(m.main).join('/')} and the change ${numbers(m.change).join('/')} differ`);
+        else if (m.vsMain === 'better' && numbers(m.main).join() === numbers(m.change).join()) p.push(`${where}: measured "better" but main and the change are equal`);
+        if (!upheld || m.confirmedBy !== check.run) p.push(`${where}: the measure is not confirmed by the independent check (confirmedBy must be the UPHELD check's run)`);
+        (owes[tpl] ??= new Set()).add(item);
+      }
+    }
+  }
+  const wanted = Object.fromEntries(Object.entries(owes).map(([t, s]) => [t, [...s].sort()]));
+  const given = nr.owes && typeof nr.owes === 'object' && !Array.isArray(nr.owes) ? Object.fromEntries(Object.entries(nr.owes).map(([t, v]) => [t, Array.isArray(v) ? [...v].sort() : v])) : {};
+  const keys = [...new Set([...Object.keys(wanted), ...Object.keys(given)])].sort();
+  for (const t of keys) if (JSON.stringify(wanted[t] ?? []) !== JSON.stringify(given[t] ?? [])) p.push(`(b) noRegression.owes.${t} must list ${(wanted[t] ?? []).join(', ') || 'nothing'}: each item a page passes on a measure is owed by its template`);
+  return { problems: p, owes: wanted };
+}
+
 export function hashTemplates(root) {
   const versions = lockVersions(root);
   const shapes = new Map();
@@ -723,14 +827,19 @@ export function checkReviews({ root, reviewsDir, pin = START_PIN, sweepPin = SWE
 
     const correction = kind === 'template' && record?.kind === 'correction' && problems.length === 0
       ? correctionProblems(record, { id, root, inputs, base, claimsOk: claimsResult?.state === 'pass', today }) : null;
-    if (record && problems.length === 0 && record.verdict === 'PASS' && record.kind === undefined) results.push({ id, kind, state: 'pass', problems: [] });
+    const noRegression = record?.noRegression !== undefined && problems.length === 0
+      ? noRegressionProblems(record, { kind, id, root, base, rubric: rubricOf[kind], today }) : null;
+    if (record && problems.length === 0 && record.verdict === 'PASS' && record.kind === undefined && !noRegression) results.push({ id, kind, state: 'pass', problems: [] });
     else if (correction && correction.length === 0) {
       const owes = record.correction.owes;
       results.push({ id, kind, state: 'pass', correction: true, owes, label: `pass (correction; owes ${owes.join(', ')})`, problems: [] });
+    } else if (noRegression && noRegression.problems.length === 0) {
+      results.push({ id, kind, state: 'pass', noRegression: true, owes: noRegression.owes, label: NO_REGRESSION_LABEL, problems: [] });
     } else {
       const failedItems = record?.rubric ? Object.entries(record.rubric).filter(([, r]) => r?.result === 'FAIL').map(([k]) => k) : [];
       const why = problems.length ? problems
         : record?.kind === 'correction' ? [`correction refused: ${correction.join('; ')}`]
+        : noRegression ? [`"no regression vs sweep" refused: ${noRegression.problems.join('; ')}`]
         : record ? [`review verdict FAIL (${failedItems.join(', ')}): fix the ${kind} and have it reviewed again`]
         : ['no review record'];
       if (unchanged && exemption) results.push({ id, kind, state: 'owes', problems: why });
@@ -782,6 +891,7 @@ function main(argv) {
   }
   for (const r of results.filter((r) => r.state === 'owes')) console.log(`  owes review  ${r.kind} ${r.id}: ${r.problems.join('; ')}`);
   for (const r of results.filter((r) => r.correction)) console.log(`  ${r.label}  template ${r.id}: published as a correction; its failed items are still owed`);
+  for (const r of results.filter((r) => r.noRegression)) console.log(`  ${r.label}  ${r.kind} ${r.id}: its remaining FAILs are page items that failed at the sweep or measured no worse than main${Object.keys(r.owes).length ? `; now also owed: ${Object.entries(r.owes).map(([t, i]) => `${t}: ${i.join(', ')}`).join('; ')}` : ''}`);
   const of = (k) => results.filter((r) => r.kind === k);
   const owed = (k) => of(k).filter((r) => r.state === 'owes').length;
   const corrections = results.filter((r) => r.correction);

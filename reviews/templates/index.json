@@ -1,49 +1,49 @@
 {
   "template": "index",
-  "hash": "sha256:54f7cfe7d771668b31ca3801a3ff966176a6f067e729f1d600b85361d5d3b8cf",
+  "hash": "sha256:58952fac8cb122d096b259a6fc050265a9f3b3a18eb72cacf68da2d396651f3d",
   "date": "2026-12-02",
-  "verdict": "FAIL",
-  "reviewer": { "role": "checker", "agent": "checker-home-pass-1", "run": "aa35d588034f9038d", "date": "2026-12-02" },
-  "builder": { "agent": "git:06c9ba0" },
+  "verdict": "PASS",
+  "reviewer": { "role": "checker", "agent": "checker-home-pass-1-delta", "run": "a673c24997d2248c5", "date": "2026-12-02" },
+  "builder": { "agent": "git:72730ab" },
   "samples": ["/"],
   "fixSize": "S",
-  "summary": "The source link under the state map calls /registry/ 'the ClinX registry of reporting states', but that page is the federal 340B registry's pharmacy-arrangement history since 2010, so the note's source is wrongly described and does not carry the six-of-eleven figure.",
+  "summary": "Delta review of 7a933d4..72730ab. The note under the state map now reads 'Source:' and links to /scorecard/ as 'the list of states in the 340B Scorecard'. That page shows the same tile map, says six states are in the scorecard, five more have a reporting law, and groups all eleven by what each makes public. F1 is fixed, and so is the low F2 (row C12 rewritten, new row C38 covers the source sentence). check-standard passes. No new finding. Lows F3 to F6 stay open.",
   "rubric": {
-    "U1": { "result": "PASS", "note": "First screen at 1366 px (sample1-1366-light-first-screen, dark): the headline, why (six-figure contracts, IT projects and compliance put tools out of reach), the named reader (clinic finance, compliance and operations staff) and what they use it for are all there, followed by four findings." },
-    "U2": { "result": "PASS", "note": "A hub, not a report. It carries the state map as the way to pick a state, and four ruled lists of the states by what each makes public. It links to the pages where states, years and filers are compared. A hub holds no table and no multi-year data, so no trend is owed here." },
-    "U3": { "result": "PASS", "note": "Each of the four findings has a source link (Scorecard, Bills, Tools, Privacy). The records, funding and shortage-area rows name HRSA and give a date. The map note's source link goes to the wrong page; that is F1, filed under Q4, because the fault is in the description of the destination." },
-    "U4": { "result": "PASS", "note": "Four findings: 6 states, 264 bills, 3 tools, 0 cookies. Recomputed from the repository: STATE_REGISTRY has 6 'live' entries and 5 'law' entries (eleven in all), the bills file holds 264 bills, src/pages/tools has 3 folders. The figure 0 has a source (the privacy page and the CSP in public/_headers)." },
-    "U5": { "result": "PASS", "note": "Every section and sub-part has a heading, and each has a point sentence. Sentences say what ClinX does, not what the rows are. The map and the lists carry labels." },
-    "S1": { "result": "PASS", "note": "check-standard closing line: 'check-standard: 10 kit page(s) from 2 template(s), 52 templates typed, text and browser. All checks pass.' Gap histogram from the measurement: 4, 8, 16, 32 and 56 px, all kit steps; the full-page shots show even section rhythm." },
-    "S2": { "result": "PASS", "note": "Check passes. In sample1-1366-light the map note, the tools note and the legend sit at one distance below their blocks. The measurement reports no uneven note gaps." },
-    "S3": { "result": "PASS", "note": "The hub has no side panel and passes alone, as the standard allows. KSplit columns start at the top, with no box in a box and no stray empty area. The map sits beside the copy at 1366 px and below it at 375 px." },
-    "T1": { "result": "PASS", "note": "pageScrollWidth is 1366 at 1366 px, with no scrollers and nothing too wide. The check passes at 375 px too; in sample1-375-dark the page has no sideways scroll." },
-    "T2": { "result": "N/A", "note": "The page has no table. The lists are ruled KLinks rows." },
-    "D1": { "result": "PASS", "note": "Check passes. The page carries no dollar figures; the Medicare line says 'per-visit rate' without a figure." },
-    "D2": { "result": "PASS", "note": "The check runs with scripts off and passes. Findings, lists, map note and source links are all in the server HTML. The map is server-drawn SVG with a title and desc." },
-    "D3": { "result": "PASS", "note": "A hub that passes alone. The main nav reaches every section in one click, and the lists link on to the sections." },
-    "D4": { "result": "PASS", "note": "The page asks the reader to pick a state and shows the site's tile map first in the data block (live states ringed or filled, links labelled 'open the scorecard'), with the four-group list as the second way in. The legend's third key 'Neither' appears at both widths." },
-    "Q1": { "result": "PASS", "note": "Beside /registry/ and /writing/whose-pharmacies/ the page matches on type scale and hierarchy: large two-tone headline, readout row, ruled lists and a map as the visual that carries the point. Nothing is plainly below them. Lows F3 and F4 noted." },
-    "Q2": { "result": "PASS", "note": "Radii measured: 4, 6, 8 and 10 px only. No pills or bubbles. Controls are 44 px high (check passes)." },
-    "Q3": { "result": "PASS", "note": "The check passes on contrast in both schemes. I looked at the light and dark first-screen and full-page shots: text is readable, the map keeps its meaning in dark (filled, ringed, grey) and no box is left in the other theme's colours." },
-    "Q4": {
-      "result": "FAIL",
-      "note": "36 of 37 claims-table rows are true and sourced (checked in code and data): 6 live and 5 law states; 264 bills; 3 tools; the group membership rows C13 to C16 match STATE_REGISTRY; the dates (records 7 May 2026, funding and areas 16 November 2026) match the data; the CSP has connect-src 'none'; rate.csv starts at 2020. The methods page supports the two-read rule. One row fails: the note under the map says 'Source: the ClinX registry of reporting states', linked to /registry/. That page is titled 'The 340B registry since 2010' and is about pharmacy arrangements in the federal registry; it does not hold the states' reporting laws or the six-of-eleven count. See F1. Lows F2, F5, F6.",
-      "fix": ["src/pages/index.astro, the KNoted 'note' slot under StateMap: link to a page that holds the reporting-state registry (for example /scorecard/ or /laws/), or cut the 'Source:' sentence; do not call /registry/ a registry of reporting states.", "reviews/claims-tables/index.json: update the source of row C12 to the page that carries the reporting-state status, and add a row for the 'Source:' sentence."]
-    }
+    "U1": { "result": "PASS", "note": "carried from aa35d588034f9038d; untouched by the diff. First screen at 1366 px still shows the headline, the why, the named reader and the four findings." },
+    "U2": { "result": "PASS", "note": "carried from aa35d588034f9038d; untouched by the diff. The hub is unchanged apart from the wording and link of one note." },
+    "U3": { "result": "PASS", "note": "Source links were rechecked on the changed note only. The map note's source link now goes to /scorecard/, which holds the states and the reporting-law list (F1 fixed). The other four finding links are carried from aa35d588034f9038d; untouched by the diff." },
+    "U4": { "result": "PASS", "note": "carried from aa35d588034f9038d; untouched by the diff. The four findings (6, 264, 3, 0) are unchanged. The scorecard page, read in the build, lists six states in the scorecard (Idaho, Maine, Minnesota, Ohio, Rhode Island, Vermont) and five with a law only (Colorado, Hawaii, Illinois, Indiana, Washington), under the heading 'Eleven states, four kinds of reporting'." },
+    "U5": { "result": "PASS", "note": "carried from aa35d588034f9038d; untouched by the diff. Headings and point sentences are unchanged. The edited note still says what ClinX does and where the reader can check it." },
+    "S1": { "result": "PASS", "note": "check-standard closing line: 'check-standard: 10 kit page(s) from 2 template(s), 52 templates typed, text and browser. All checks pass.' The gap histogram in the new measurement is 4, 8, 12, 14, 16, 32 and 56 px; the 12 and 14 px gaps come from the shared page chrome (nav and footer) and appear on every kit page. Rhythm is even in the new full-page shots." },
+    "S2": { "result": "PASS", "note": "The changed note sits at the same distance below the map legend and the 'six of eleven' line as before (sample1-1366-light, and sample1-375-light and dark, where it wraps to three lines with no overlap). The measurement reports no uneven note gaps (noteGaps empty)." },
+    "S3": { "result": "PASS", "note": "carried from aa35d588034f9038d; untouched by the diff. The layout is unchanged: map beside the copy at 1366 px and below it at 375 px." },
+    "T1": { "result": "PASS", "note": "New measurement: pageScrollWidth 1366 at 1366 px and 375 at 375 px, no scrollers, nothing too wide. The longer note text wraps inside its column at 375 px." },
+    "T2": { "result": "N/A", "note": "carried from aa35d588034f9038d; untouched by the diff. The page has no table." },
+    "D1": { "result": "PASS", "note": "carried from aa35d588034f9038d; untouched by the diff. No dollar figures on the page (dollars.withCents 0)." },
+    "D2": { "result": "PASS", "note": "The check runs with scripts off and passes. The edited note and its /scorecard/ link are in the server HTML of the built page (dist/index.html)." },
+    "D3": { "result": "PASS", "note": "carried from aa35d588034f9038d; untouched by the diff. The main nav and the section lists are unchanged. The edited link also gives the reader a one-click way to the full list of states." },
+    "D4": { "result": "PASS", "note": "carried from aa35d588034f9038d; untouched by the diff. The map is still the first way in, with the four-group list second. The legend shows all three keys at both widths in the new shots." },
+    "Q1": { "result": "PASS", "note": "carried from aa35d588034f9038d; untouched by the diff. The new shots look the same as the earlier ones apart from the note's words. Low F3 stays open." },
+    "Q2": { "result": "PASS", "note": "carried from aa35d588034f9038d; untouched by the diff. Radii measured again: 4, 6, 8 and 10 px only." },
+    "Q3": { "result": "PASS", "note": "New measurement: lowContrastCount 0 in the light and dark views at both widths. The edited note and its underlined link are readable in sample1-1366-light and sample1-375-dark." },
+    "Q4": { "result": "PASS", "note": "F1 is fixed. In the diff, index.astro now says 'Source:' and links /scorecard/ as 'the list of states in the 340B Scorecard'; dist/index.html carries the same. /scorecard/ in the build shows the tile map, 'In the scorecard' for six states and 'With a 340B reporting law, not in the scorecard yet' for five, so the note describes its destination and the six-of-eleven line has its source one click away. Claims row C38 covers the sentence, and its source (the scorecard page, tileMapSvg and REPORTING_GROUPS) matches what I read. Row C12 was rewritten to cite the methods page and states.ts, which fixes F2. Other rows are carried from aa35d588034f9038d; untouched by the diff. Lows F3 to F6 remain."}
   },
   "findings": [
-    { "id": "F1", "item": "Q4", "level": "blocking", "where": "/ section 'Public filings...', the note under the state map; claims rows C12 and C37", "what": "The note says 'Source: the ClinX registry of reporting states' and links to /registry/. That page is 'The 340B registry since 2010', the federal 340B registry's contract-pharmacy history. It does not list reporting states or reporting laws, so the destination is misdescribed and the six-of-eleven figure has no source one click away.", "fix": "Point the link at the page that does carry the state status (/scorecard/ or /laws/) and name it as that page, or remove the source sentence. Update row C12's source." },
-    { "id": "F2", "item": "Q4", "level": "low", "where": "claims row C12", "what": "The row's source and check columns look swapped: the page sentence is about copying and checking, but the check column points at states.ts. The methods page supports the sentence only indirectly (a new report is retrieved, read twice and entered).", "fix": "Put the methods page text that backs the sentence in the check column, and list states.ts as the source for the live status." },
-    { "id": "F3", "item": "Q1", "level": "low", "where": "/ at 375 px, the state map", "what": "The tile labels are very small on a phone (sample1-375-dark), though still tappable and labelled for assistive tools.", "fix": "Consider larger tiles or a taller map viewport at 375 px in StateMap." },
-    { "id": "F4", "item": "Q4", "level": "low", "where": "/ check-standard repetition notices", "what": "The phrases check prints notices for 'in congress and the states' and 'from the files of 16 ...'. Both are allowed (a finding label and the sentence that delivers it; two dated rows), and the check still passes.", "fix": "Optionally reword one of the 'Congress and the states' sentences." },
-    { "id": "F5", "item": "Q4", "level": "low", "where": "reviews/claims-tables/index.json row C1 source, STANDARD.md", "what": "The public repository's claims table and standard carry internal process wording in a source cell (row C1 credits a direct statement rather than ClinX's).", "fix": "Reword it to 'ClinX's statement of purpose' as row C35 already does." },
-    { "id": "F6", "item": "Q4", "level": "low", "where": "/ 'How the work is done', 'Every record is read twice'; claims row C28", "what": "'Every record is read twice' is true of the filings and workbooks on the methods page, but the same page also describes ClinX's own withholding rule for small counts and the pattern removal of emails. 'Nothing is corrected or estimated' still holds for values; the sentence is broad but supported.", "fix": "Optionally say 'Every filing is read twice'." }
+    { "id": "F3", "item": "Q1", "level": "low", "where": "/ at 375 px, the state map", "what": "Carried from aa35d588034f9038d; untouched by the diff. The tile labels are very small on a phone (sample1-375-dark), though still tappable and labelled for assistive tools.", "fix": "Consider larger tiles or a taller map viewport at 375 px in StateMap." },
+    { "id": "F4", "item": "Q4", "level": "low", "where": "/ check-standard repetition notices", "what": "Carried from aa35d588034f9038d; untouched by the diff. The phrases check prints notices for 'in congress and the states' and 'from the files of 16 ...'. Both are allowed and the check still passes.", "fix": "Optionally reword one of the 'Congress and the states' sentences." },
+    { "id": "F5", "item": "Q4", "level": "low", "where": "reviews/claims-tables/index.json row C1 source, STANDARD.md", "what": "Carried from aa35d588034f9038d; untouched by the diff. Row C1's source cell names a person's statement of why ClinX exists, which reads as internal process wording in a public repository; row C35 words the same kind of source as ClinX's own statement of purpose.", "fix": "Reword row C1's source the way row C35 does, naming ClinX's statement of purpose." },
+    { "id": "F6", "item": "Q4", "level": "low", "where": "/ 'How the work is done', 'Every record is read twice'; claims row C28", "what": "Carried from aa35d588034f9038d; untouched by the diff. The sentence is true of the filings and workbooks on the methods page, but the page also describes ClinX's own withholding rule for small counts and the removal of emails by pattern. It is broad but supported.", "fix": "Optionally say 'Every filing is read twice'." }
   ],
   "shots": {
-    "1366-light": { "path": "templates/index/54f7cfe7d771/1366-light.jpg", "sha256": "sha256:4e6f6806582b4badfd5bd67e124aa7ca9a71df13c598c237356ce8e53668d6c9" },
-    "1366-dark": { "path": "templates/index/54f7cfe7d771/1366-dark.jpg", "sha256": "sha256:26eb4789af9e25c6403543805228c817bed698621ff98418d9481749cf62ab62" },
-    "375-light": { "path": "templates/index/54f7cfe7d771/375-light.jpg", "sha256": "sha256:6cd89e65cd62c0ff682e0734855fff8ce659e5707af18e9ca3fbf37faa8209b4" },
-    "375-dark": { "path": "templates/index/54f7cfe7d771/375-dark.jpg", "sha256": "sha256:6701f33499da70cdb21efd802945178e07001ebfe580dd1af42d2ffa75448132" }
+    "1366-light": { "path": "templates/index/58952fac8cb1/1366-light.jpg", "sha256": "sha256:b2f0424fad863879ee1a8f6ce4097c6b9efc243332e8e3ff85eefe6da3929de7" },
+    "1366-dark": { "path": "templates/index/58952fac8cb1/1366-dark.jpg", "sha256": "sha256:5f46afa6db2b570a3e4d4bbb38f30f6c5268f46e284affe0e1bb8254a6fa9d86" },
+    "375-light": { "path": "templates/index/58952fac8cb1/375-light.jpg", "sha256": "sha256:67df8c7713c9e3f3257f9f7a31f26c66bda2dd3adcbd0fdd64c7ba384b0c7475" },
+    "375-dark": { "path": "templates/index/58952fac8cb1/375-dark.jpg", "sha256": "sha256:a94f241041e3811bdbc4abf992ab69b5b5338de5952fac7ecc442a0034256233" }
+  },
+  "delta": {
+    "of": "sha256:54f7cfe7d771668b31ca3801a3ff966176a6f067e729f1d600b85361d5d3b8cf",
+    "run": "aa35d588034f9038d",
+    "diff": "7a933d4..72730ab",
+    "fixed": ["F1", "F2"]
   }
 }

@@ -1,50 +1,49 @@
 {
   "template": "index",
-  "hash": "sha256:e45b6c2c76465c1cc48d704340cca8f15748759f6e0a01d774b5110d3577c21b",
+  "hash": "sha256:58952fac8cb122d096b259a6fc050265a9f3b3a18eb72cacf68da2d396651f3d",
   "date": "2026-12-02",
   "verdict": "PASS",
-  "reviewer": { "role": "checker", "agent": "checker-standard-index-fixcheck", "run": "a772c356d19fc8ef7", "date": "2026-12-02" },
-  "builder": { "agent": "git:2a6bb75" },
+  "reviewer": { "role": "checker", "agent": "checker-home-pass-1-delta", "run": "a673c24997d2248c5", "date": "2026-12-02" },
+  "builder": { "agent": "git:29d36e7" },
   "samples": ["/"],
-  "summary": "Second check after the capped delta, at the editor's request: F1 and F2 are fixed in the diff and on the built page; all 37 claims rows hold, the new and changed rows (C31, C35, C36, C37) verified against their sources; one low (F3) on C35's source.",
+  "fixSize": "S",
+  "summary": "Delta review of 15e0a9b..29d36e7. The note under the state map now reads 'Source:' and links to /scorecard/ as 'the list of states in the 340B Scorecard'. That page shows the same tile map, says six states are in the scorecard, five more have a reporting law, and groups all eleven by what each makes public. F1 is fixed, and so is the low F2 (row C12 rewritten, new row C38 covers the source sentence). check-standard passes. No new finding. Lows F3 to F6 stay open.",
   "rubric": {
-    "U1": { "result": "PASS", "note": "carried, untouched by the diff (carried from ae85b5cd0974c98a3). The first screen in 1366-light and 1366-dark is unchanged." },
-    "U2": { "result": "PASS", "note": "carried, untouched by the diff. Check closing line this run: 'check-standard: 10 kit page(s) from 2 template(s), 52 templates typed, text and browser. All checks pass.'" },
-    "U3": { "result": "PASS", "note": "carried, untouched by the diff. Check closing line: 'All checks pass.'" },
-    "U4": { "result": "PASS", "note": "carried, untouched by the diff. Recomputed this run for the new row C37: statesWith('live') gives ID, ME, MN, OH, RI, VT (6) and statesWith('law') gives CO, HI, IL, IN, WA (5), 11 in all, which matches the map caption and the 6 filled and 5 outlined tiles." },
-    "U5": { "result": "PASS", "note": "carried, untouched by the diff. Check closing line: 'All checks pass.'" },
-    "S1": { "result": "PASS", "note": "carried, untouched by the diff. Check closing line: 'All checks pass.'" },
-    "S2": { "result": "PASS", "note": "carried, untouched by the diff. Check closing line: 'All checks pass.'" },
-    "S3": { "result": "PASS", "note": "carried, untouched by the diff. Still no side panel (hub type, alone)." },
-    "T1": { "result": "PASS", "note": "carried, untouched by the diff in layout terms. measure.json 375: pageScrollWidth 375, tooWide []. The kept 375 JPEGs end at 4000 px of a 6848 px page and do not show the changed blocks, so I cropped the scratch full-page 375 PNGs (light and dark): the tools paragraph wraps across 4 lines and 'Analysis is signed' across 4 lines with its About link, with no overlap and nothing cut off." },
-    "T2": { "result": "N/A", "note": "carried, untouched by the diff. The page has no table." },
-    "D1": { "result": "PASS", "note": "carried, untouched by the diff. No dollar figure on the page." },
-    "D2": { "result": "PASS", "note": "carried, untouched by the diff. Check passes with scripts off; measure.json jsOff: text length 4354 with and without JS, figuresMissingWithoutJs []. The check still lists the state-map block as not yet on the kit and skips it." },
-    "D3": { "result": "PASS", "note": "carried, untouched by the diff." },
-    "D4": { "result": "PASS", "note": "carried, untouched by the diff." },
-    "Q1": { "result": "PASS", "note": "carried, untouched by the diff. Both changed blocks seen in 1366-light and 1366-dark: the tools paragraph runs 3 lines beside the tool list and the 'Analysis is signed' row runs 2 lines; same finish as the rest of the page." },
-    "Q2": { "result": "PASS", "note": "carried, untouched by the diff. Check closing line: 'All checks pass.' measure.json: lowContrast [] in all four views." },
-    "Q3": { "result": "PASS", "note": "carried, untouched by the diff. Check closing line: 'All checks pass.' consoleErrors [] in all four views." },
-    "Q4": {
-      "result": "PASS",
-      "note": "Re-scored. Claims table reviews/claims-tables/index.json has 37 rows. C1 to C30 and C32 to C34 were verified in the earlier record; the diff did not touch those rows, and their page text is unchanged. C31: built page text is 'with a name on it and links to the data it uses', the same as the about page rule in #rules ('it links to the data it uses'); all 7 built Writing articles carry a byline. C35: second half is row C22 (public/_headers /* sets connect-src 'none'; only /contact/ overrides it, and keeps connect-src 'none'); src/pages/tools/index.astro says the pages cannot open a connection; first half is a hedged purpose statement ('can hold'), see low F3. C36: fileGroups() in src/lib/hc-hub.ts returns the records, funding, shortage-area and Medicare/Medicaid file groups, which src/pages/data/index.astro lists under #health-centers. C37: 6 live + 5 law = 11, recomputed from src/lib/states.ts. Earlier F1 and F2 fixed. The --phrases lines for / are the two the earlier review accepted ('in congress and the states', 'from the files of 16'). Lows: F3."
-    }
+    "U1": { "result": "PASS", "note": "carried from aa35d588034f9038d; untouched by the diff. First screen at 1366 px still shows the headline, the why, the named reader and the four findings." },
+    "U2": { "result": "PASS", "note": "carried from aa35d588034f9038d; untouched by the diff. The hub is unchanged apart from the wording and link of one note." },
+    "U3": { "result": "PASS", "note": "Source links were rechecked on the changed note only. The map note's source link now goes to /scorecard/, which holds the states and the reporting-law list (F1 fixed). The other four finding links are carried from aa35d588034f9038d; untouched by the diff." },
+    "U4": { "result": "PASS", "note": "carried from aa35d588034f9038d; untouched by the diff. The four findings (6, 264, 3, 0) are unchanged. The scorecard page, read in the build, lists six states in the scorecard (Idaho, Maine, Minnesota, Ohio, Rhode Island, Vermont) and five with a law only (Colorado, Hawaii, Illinois, Indiana, Washington), under the heading 'Eleven states, four kinds of reporting'." },
+    "U5": { "result": "PASS", "note": "carried from aa35d588034f9038d; untouched by the diff. Headings and point sentences are unchanged. The edited note still says what ClinX does and where the reader can check it." },
+    "S1": { "result": "PASS", "note": "check-standard closing line: 'check-standard: 10 kit page(s) from 2 template(s), 52 templates typed, text and browser. All checks pass.' The gap histogram in the new measurement is 4, 8, 12, 14, 16, 32 and 56 px; the 12 and 14 px gaps come from the shared page chrome (nav and footer) and appear on every kit page. Rhythm is even in the new full-page shots." },
+    "S2": { "result": "PASS", "note": "The changed note sits at the same distance below the map legend and the 'six of eleven' line as before (sample1-1366-light, and sample1-375-light and dark, where it wraps to three lines with no overlap). The measurement reports no uneven note gaps (noteGaps empty)." },
+    "S3": { "result": "PASS", "note": "carried from aa35d588034f9038d; untouched by the diff. The layout is unchanged: map beside the copy at 1366 px and below it at 375 px." },
+    "T1": { "result": "PASS", "note": "New measurement: pageScrollWidth 1366 at 1366 px and 375 at 375 px, no scrollers, nothing too wide. The longer note text wraps inside its column at 375 px." },
+    "T2": { "result": "N/A", "note": "carried from aa35d588034f9038d; untouched by the diff. The page has no table." },
+    "D1": { "result": "PASS", "note": "carried from aa35d588034f9038d; untouched by the diff. No dollar figures on the page (dollars.withCents 0)." },
+    "D2": { "result": "PASS", "note": "The check runs with scripts off and passes. The edited note and its /scorecard/ link are in the server HTML of the built page (dist/index.html)." },
+    "D3": { "result": "PASS", "note": "carried from aa35d588034f9038d; untouched by the diff. The main nav and the section lists are unchanged. The edited link also gives the reader a one-click way to the full list of states." },
+    "D4": { "result": "PASS", "note": "carried from aa35d588034f9038d; untouched by the diff. The map is still the first way in, with the four-group list second. The legend shows all three keys at both widths in the new shots." },
+    "Q1": { "result": "PASS", "note": "carried from aa35d588034f9038d; untouched by the diff. The new shots look the same as the earlier ones apart from the note's words. Low F3 stays open." },
+    "Q2": { "result": "PASS", "note": "carried from aa35d588034f9038d; untouched by the diff. Radii measured again: 4, 6, 8 and 10 px only." },
+    "Q3": { "result": "PASS", "note": "New measurement: lowContrastCount 0 in the light and dark views at both widths. The edited note and its underlined link are readable in sample1-1366-light and sample1-375-dark." },
+    "Q4": { "result": "PASS", "note": "F1 is fixed. In the diff, index.astro now says 'Source:' and links /scorecard/ as 'the list of states in the 340B Scorecard'; dist/index.html carries the same. /scorecard/ in the build shows the tile map, 'In the scorecard' for six states and 'With a 340B reporting law, not in the scorecard yet' for five, so the note describes its destination and the six-of-eleven line has its source one click away. Claims row C38 covers the sentence, and its source (the scorecard page, tileMapSvg and REPORTING_GROUPS) matches what I read. Row C12 was rewritten to cite the methods page and states.ts, which fixes F2. Other rows are carried from aa35d588034f9038d; untouched by the diff. Lows F3 to F6 remain."}
   },
   "findings": [
-    {
-      "id": "F3",
-      "item": "Q4",
-      "level": "low",
-      "where": "claims row C35",
-      "what": "The first half ('A clinic's reports can hold patient details') rests only on the editor's statement of purpose. It is hedged and plainly reasonable, so it is not unsupported, but repository files already back it: the cleaner-copy page's sample is described as a workbook with invented patients, and the no-phi demo asks people not to load real patient data.",
-      "fix": "Optionally add src/pages/tools/cleaner-copy/index.astro and src/pages/writing/no-phi/demo.astro to C35's source."
-    }
+    { "id": "F3", "item": "Q1", "level": "low", "where": "/ at 375 px, the state map", "what": "Carried from aa35d588034f9038d; untouched by the diff. The tile labels are very small on a phone (sample1-375-dark), though still tappable and labelled for assistive tools.", "fix": "Consider larger tiles or a taller map viewport at 375 px in StateMap." },
+    { "id": "F4", "item": "Q4", "level": "low", "where": "/ check-standard repetition notices", "what": "Carried from aa35d588034f9038d; untouched by the diff. The phrases check prints notices for 'in congress and the states' and 'from the files of 16 ...'. Both are allowed and the check still passes.", "fix": "Optionally reword one of the 'Congress and the states' sentences." },
+    { "id": "F5", "item": "Q4", "level": "low", "where": "reviews/claims-tables/index.json row C1 source, STANDARD.md", "what": "Carried from aa35d588034f9038d; untouched by the diff. Row C1's source cell names a person's statement of why ClinX exists, which reads as internal process wording in a public repository; row C35 words the same kind of source as ClinX's own statement of purpose.", "fix": "Reword row C1's source the way row C35 does, naming ClinX's statement of purpose." },
+    { "id": "F6", "item": "Q4", "level": "low", "where": "/ 'How the work is done', 'Every record is read twice'; claims row C28", "what": "Carried from aa35d588034f9038d; untouched by the diff. The sentence is true of the filings and workbooks on the methods page, but the page also describes ClinX's own withholding rule for small counts and the removal of emails by pattern. It is broad but supported.", "fix": "Optionally say 'Every filing is read twice'." }
   ],
   "shots": {
-    "1366-light": { "path": "templates/index/e45b6c2c7646/1366-light.jpg", "sha256": "sha256:818fc84ad450d68c0af010f62639c8bb53ee172c7ac8c27e1c9e2a0c8733f6a2" },
-    "1366-dark": { "path": "templates/index/e45b6c2c7646/1366-dark.jpg", "sha256": "sha256:391bda507ba878aaf960a22bb1a0f9d3db104324ed6446a66ba7906b84854630" },
-    "375-light": { "path": "templates/index/e45b6c2c7646/375-light.jpg", "sha256": "sha256:c3edbdfd6363303af9b2165c24768424fe14186b4d70fcc9504407c2e0543bff" },
-    "375-dark": { "path": "templates/index/e45b6c2c7646/375-dark.jpg", "sha256": "sha256:f7af1573c29424aeca855be8c23e7bf9de26c63587cd8d41b0a9ca4ee76834c1" }
+    "1366-light": { "path": "templates/index/58952fac8cb1/1366-light.jpg", "sha256": "sha256:b2f0424fad863879ee1a8f6ce4097c6b9efc243332e8e3ff85eefe6da3929de7" },
+    "1366-dark": { "path": "templates/index/58952fac8cb1/1366-dark.jpg", "sha256": "sha256:5f46afa6db2b570a3e4d4bbb38f30f6c5268f46e284affe0e1bb8254a6fa9d86" },
+    "375-light": { "path": "templates/index/58952fac8cb1/375-light.jpg", "sha256": "sha256:67df8c7713c9e3f3257f9f7a31f26c66bda2dd3adcbd0fdd64c7ba384b0c7475" },
+    "375-dark": { "path": "templates/index/58952fac8cb1/375-dark.jpg", "sha256": "sha256:a94f241041e3811bdbc4abf992ab69b5b5338de5952fac7ecc442a0034256233" }
   },
-  "delta": { "of": "sha256:a12e7458db40e62ee267979d9c278e2f4200b86863ceeb5340b64319dcf4666f", "run": "ae85b5cd0974c98a3", "diff": "0fea0c7..2a6bb75", "fixed": ["F1", "F2"] }
+  "delta": {
+    "of": "sha256:54f7cfe7d771668b31ca3801a3ff966176a6f067e729f1d600b85361d5d3b8cf",
+    "run": "aa35d588034f9038d",
+    "diff": "15e0a9b..29d36e7",
+    "fixed": ["F1", "F2"]
+  }
 }

@@ -112,7 +112,7 @@ const lawStates = [...statesWith('live'), ...statesWith('law')].sort((a, b) => a
 const stateRows: LinkRow[] = lawStates.map((s) => {
   const e = STATE_REGISTRY[s.code]!;
   return {
-    href: e.href ?? e.sources?.[0]?.href ?? '/registry/',
+    href: e.href ?? e.sources?.[0]?.href ?? '/scorecard/',
     title: s.name,
     // A state whose first report is still to come must not read as if the report were out.
     say: e.visibility === 'planned' ? 'One state report with totals only, not out yet' : (REPORTING_GROUPS.find((g) => g.id === e.group)?.label ?? ''),
@@ -121,7 +121,7 @@ const stateRows: LinkRow[] = lawStates.map((s) => {
 });
 const liveCount = statesWith('live').length;
 const liveNames = new Intl.ListFormat('en', { type: 'conjunction' }).format(statesWith('live').map((s) => s.name).sort((a, b) => a.localeCompare(b, 'en')));
-const registrySource = { href: '/registry/', label: 'The ClinX registry of reporting states' };
+const registrySource = { href: '/scorecard/', label: 'The list of states in the 340B Scorecard' };
 const stateFindings: Finding[] = [
   { figure: String(lawStates.length), say: 'States with a law under which hospitals or health centers report on 340B.', source: registrySource },
   { figure: String(liveCount), say: 'Of them, states in the scorecard.', source: { href: '/scorecard/', label: 'The 340B Scorecard' } },
@@ -382,7 +382,7 @@ const side = { back: { href: ROOT, label: 'Design standard' }, groups: [{ label:
         reader="Policy staff and reporters"
         use="use this page to find a state and see what it publishes."
         updated={formatDay(REGISTRY_READ_ON)}
-        source={{ href: '/registry/', label: 'The ClinX registry of reporting states' }}
+        source={registrySource}
       />
     )
   }
@@ -398,11 +398,11 @@ const side = { back: { href: ROOT, label: 'Design standard' }, groups: [{ label:
           <StateMap
               strip
               svg={tileMapSvg('standard-map')}
-              legend={[{ tone: 'has', label: 'In the scorecard' }, { tone: 'next', label: 'Has a 340B reporting law' }, { tone: 'none', label: 'Not in the registry' }]}
+              legend={[{ tone: 'has', label: 'In the scorecard' }, { tone: 'next', label: 'Has a 340B reporting law' }, { tone: 'none', label: 'Neither' }]}
               rest={{ note: `In the scorecard: ${liveNames}.` }}
           />
           </div>
-          <Fragment slot="note">Source: <a href="/registry/">the ClinX registry of reporting states</a>.</Fragment>
+          <Fragment slot="note">Source: <a href="/scorecard/">the list of states in the 340B Scorecard</a>.</Fragment>
         </KNoted>
       </KSplit>
     )

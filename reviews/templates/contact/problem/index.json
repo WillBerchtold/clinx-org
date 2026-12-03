@@ -1,125 +1,136 @@
 {
-  "template": "contact/problem/index",
-  "hash": "sha256:16a9b0a561dc9ef9026c390293c08f08f88d50ce50d33fef54f43dec50482ab5",
-  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 133b71e) did not change; the screenshots moved outside the repository unchanged. Re-keyed on 1 Dec 2026 when the hash was split from the shared unit (was sha256:fad264d580f730320847e9b0ad96be50cbc5de56e6da66ce1018bec37a6204f9); the review and screenshots are unchanged.",
-  "date": "2026-12-01",
-  "verdict": "FAIL",
-  "reviewer": {
-    "role": "checker",
-    "agent": "checker-sweep-27",
-    "run": "a77d494060c784ad8",
-    "date": "2026-12-01"
+ "template": "contact/problem/index",
+ "hash": "sha256:2cdb84fae0f7dcb59b5c93de058fa2c96948a0e3dfd04dd35b641a5fceb6ab9a",
+ "date": "2026-12-03",
+ "verdict": "PASS",
+ "reviewer": {
+  "role": "checker",
+  "agent": "checker-rebase-0103",
+  "run": "aa7b9ebe8314f6448",
+  "date": "2026-12-03"
+ },
+ "builder": {
+  "agent": "git:f1870d8"
+ },
+ "samples": [
+  "/contact/problem/"
+ ],
+ "summary": "Delta for a hash move only: the branch was rebased onto a kit.css that gained parts the page does not use; page files and built HTML are unchanged and the shots match the earlier ones; lows F2 and F3 carried.",
+ "rubric": {
+  "U1": {
+   "result": "PASS",
+   "note": "carried from abea2d7aa5f461781; untouched by the diff. 1366 light first screen still names the reader and says nothing was sent or kept."
   },
-  "builder": {
-    "agent": "git:7193ba1"
+  "U2": {
+   "result": "N/A",
+   "note": "carried from abea2d7aa5f461781; untouched by the diff. Not a data page: a form-error page."
   },
-  "samples": [
-    "/contact/problem/"
-  ],
-  "fixSize": "S",
-  "summary": "A clear, well-spaced error page let down by the site's pill buttons and 14/20 px card radii, and a lede that promises the message is still in the form when the scripts-off Back link opens a blank form.",
-  "rubric": {
-    "U1": {
-      "result": "PASS",
-      "note": "1366 first screen (sample1-1366-light-first-screen.png): H1 'Your message was not sent' and lede 'Nothing was sent and nothing was kept' tell the one reader (the person who just used the contact form) what happened and what to do; this is a form status page, not a data page."
-    },
-    "U2": {
-      "result": "N/A",
-      "note": "Not a data page: the contact form's error page. It does narrow itself to the one reason given in the address (#missing, #email, #too-long, #patient-details, #too-many, #not-sent via .problems:has(:target) in contact.css), which worker/contact.ts sets on redirect."
-    },
-    "U3": {
-      "result": "PASS",
-      "note": "No figures on the page (dollars 0, tables []). The one limit it states (4,000 characters) comes from CONTACT_LIMITS in src/lib/contact-topics.ts, the same value the form enforces."
-    },
-    "U4": {
-      "result": "N/A",
-      "note": "Not a data page; no findings to lead with."
-    },
-    "U5": {
-      "result": "PASS",
-      "note": "Each of the six reasons is a section with an h2 that names the problem ('The message was too long') and one or two lines saying what to do; no table or dump."
-    },
-    "S1": {
-      "result": "PASS",
-      "note": "Measured gaps (1366 histogram 0x1, 8x6, 16x7, 24x1): .problems grid gap 16 px (var(--s4)) between all six cards, equal; 8 px h2-to-text inside each card (var(--s2)); 24 px (var(--s5)) above .problem-actions. 375 adds one 10 px gap between the stacked buttons (btn-row wrap). Same kinds are equal."
-    },
-    "S2": {
-      "result": "PASS",
-      "note": "noteGaps [] at both widths: no caption or source line under any card; the button row sits 24 px under the last card."
-    },
-    "S3": {
-      "result": "PASS",
-      "note": "Same PageHead form as /contact/ and every other page (trail 'ClinX / Contact' as the way back, display H1, lede). Cards sit in one 46rem column (max-width) with no box inside a box; no right panel, as /contact/ (the section's only other page) has none either. Direct visit shows all six; arriving from the form shows the one that applies."
-    },
-    "T1": {
-      "result": "PASS",
-      "note": "375 px: scrollWidth 375 in light and dark, scrollers [] and tooWide []; the long email and 'patient details' headings wrap (sample1-375-dark.png). 1366: scrollWidth 1366."
-    },
-    "T2": {
-      "result": "N/A",
-      "note": "No table on the page (tables: [])."
-    },
-    "D1": {
-      "result": "PASS",
-      "note": "No dollar figures (withCents 0, noCents [], longTails [])."
-    },
-    "D2": {
-      "result": "PASS",
-      "note": "Scripts off vs on: text length 952 vs 952, figuresMissingWithoutJs []. The one-reason view is CSS :target, not script, so it works with scripts off."
-    },
-    "D3": {
-      "result": "PASS",
-      "note": "Page is unlisted on purpose (Base unlisted): it is reached only as the form's redirect target (worker/contact.ts PROBLEM_PAGE). The trail links back to /contact/, which is in the menu and footer, one click from home."
-    },
-    "D4": {
-      "result": "N/A",
-      "note": "The page does not ask the reader to pick a state."
-    },
-    "Q1": {
-      "result": "PASS",
-      "note": "Beside /registry/ 1366 first screen (refs/registry/sample1-1366-light-first-screen.png): same display H1 and lede type, same trail and grid edge; the reason cards have clear h2-over-muted-text hierarchy, and the targeted card switches to the warn colour so the reader sees which problem applies. For an error page nothing on it is plainly below the reference pages apart from the shared radius issue scored under Q2."
-    },
-    "Q2": {
-      "result": "FAIL",
-      "note": "Radii in use at 1366: 999px x11 (.btn 'Back to your message' and 'will@clinx.org', current-page nav 'Contact', skip link), 20px x8 (each .problem card via --r-lg, nav panel), 14px x10, 50% x1 (filled span.dot in the trail). 375 adds 10px. Pills and 14/20 px are outside 4/6/8/10. Both buttons share 48 px height (.btn min-height 3rem).",
-      "fix": [
-        "src/styles/tokens.css: --r-md 14px -> 8px, --r-lg 20px -> 10px (and --r-xl 28px -> 10px), so every radius comes from 4/6/8/10.",
-        "src/styles/layout.css .btn (line ~949): border-radius var(--pill) -> var(--r-sm) (6px); same for the current-page nav item (.site-nav a[aria-current='page']) and the 375 px Menu button; keep 999px only for a switch.",
-        "src/styles/layout.css .kicker .dot (span.dot in the PageHead trail): drop the filled 50% circle; use a 2px-radius square mark like the one on /registry/.",
-        "src/styles/contact.css .problem: border-radius var(--r-lg) -> 8px (or the new --r-lg once it is 10px)."
-      ]
-    },
-    "Q3": {
-      "result": "PASS",
-      "note": "lowContrast 0 in light and dark at both widths; dark shots (sample1-1366-dark-first-screen.png, sample1-375-dark.png): cards, borders, primary button (inverted to light) and ghost button all switch; no light box left. The :target state has dark tokens (--warn #ffc670 on --warn-wash #2c2110 in tokens.css)."
-    },
-    "Q4": {
-      "result": "FAIL",
-      "note": "(1) The lede says 'Go back and your message should still be in the form' and the button reads 'Back to your message', but with scripts off the button is a plain link to /contact/ (history.back() is added only by src/scripts/contact-form.ts), so it opens an empty form; 'should' hedges a promise the page cannot keep. (2) Said twice: the lede's 'nothing was kept' and the #not-sent card's 'no copy of your message was kept'. (3) The #missing reason lists all four required fields, fine; the #patient-details card ends 'Nothing ClinX does needs patient details', a reassurance that repeats the stop reason.",
-      "fix": [
-        "src/pages/contact/problem/index.astro lede: 'Nothing was sent or kept. Use your browser's Back button to return to what you typed.' (true with scripts on or off).",
-        "Same file, button: label it 'Back to the form' (it is a link to /contact/ when scripts are off), or keep 'Back to your message' only when contact-form.ts has wired history.back() by setting the label from the script.",
-        "Same file, #not-sent text: 'Something went wrong on this site's side. Please write to will@clinx.org instead.' (drop the repeat of 'no copy was kept').",
-        "Same file, #patient-details text: cut 'Nothing ClinX does needs patient details.'"
-      ]
-    }
+  "U3": {
+   "result": "PASS",
+   "note": "carried from abea2d7aa5f461781; untouched by the diff. No figure needs a source other than the shared 4,000-character limit."
   },
-  "shots": {
-    "1366-light": {
-      "path": "templates/contact/problem/index/16a9b0a561dc/1366-light.jpg",
-      "sha256": "sha256:7ada9d02126c6619fdde9b0063420f7bc15a35889c775ee7a0dfd2556d07465e"
-    },
-    "1366-dark": {
-      "path": "templates/contact/problem/index/16a9b0a561dc/1366-dark.jpg",
-      "sha256": "sha256:42d61fa0c33b8fbdd1b5414d39abd0ffbf3bd08745c0592fb45cf2d0f3cd58f9"
-    },
-    "375-light": {
-      "path": "templates/contact/problem/index/16a9b0a561dc/375-light.jpg",
-      "sha256": "sha256:2887c21637eab0529f5f1a3efd6765d96a374a4813668cd368c818d64a6fc28b"
-    },
-    "375-dark": {
-      "path": "templates/contact/problem/index/16a9b0a561dc/375-dark.jpg",
-      "sha256": "sha256:d81be5a608dd2b5369f9cb86b76cd87743acb2f3cd49bf4ac3c3d75e748f64df"
-    }
+  "U4": {
+   "result": "N/A",
+   "note": "carried from abea2d7aa5f461781; untouched by the diff. Not a data page."
+  },
+  "U5": {
+   "result": "PASS",
+   "note": "carried from abea2d7aa5f461781; untouched by the diff. Each reason has a heading and one plain sentence; text identical in the built HTML before and after the rebase."
+  },
+  "S1": {
+   "result": "PASS",
+   "note": "Re-measured after the rebase. 1366 gap histogram 0 x5, 8 x6, 16 x3, 56 x2; 375 0 x5, 8 x6, 12 x1, 16 x3, 32 x2; the same list rhythm as the shots show. Built HTML identical to before the rebase."
+  },
+  "S2": {
+   "result": "PASS",
+   "note": "Re-measured: noteGaps empty at 1366 and 375. The page has no notes under cards or tables."
+  },
+  "S3": {
+   "result": "PASS",
+   "note": "Looked at first screens at 1366 light and 375 dark: breadcrumb, title, reader line and rule-separated reasons sit as before; no box inside a box. Low F3 carried."
+  },
+  "T1": {
+   "result": "PASS",
+   "note": "Re-measured: pageScrollWidth 1366 at 1366 and 375 at 375, no scrollers, nothing too wide."
+  },
+  "T2": {
+   "result": "N/A",
+   "note": "carried from abea2d7aa5f461781; untouched by the diff. No table (tables: [])."
+  },
+  "D1": {
+   "result": "PASS",
+   "note": "carried from abea2d7aa5f461781; untouched by the diff. No dollar figures (dollars: none)."
+  },
+  "D2": {
+   "result": "PASS",
+   "note": "Re-measured: text length 1062 with and without JavaScript, figuresMissingWithoutJs empty."
+  },
+  "D3": {
+   "result": "PASS",
+   "note": "carried from abea2d7aa5f461781; untouched by the diff. The page script and the Back-to-your-message fix are in unchanged page files; the served build is the same as before the rebase apart from hashed asset names."
+  },
+  "D4": {
+   "result": "N/A",
+   "note": "carried from abea2d7aa5f461781; untouched by the diff. The page does not ask for a state."
+  },
+  "Q1": {
+   "result": "PASS",
+   "note": "Looked at the new 1366 light and 375 dark first screens: type scale, head with a named reader and the rule-separated list are as in the earlier review, which compared them with /registry/ and /writing/whose-pharmacies/; nothing moved. Reference pages not re-shot in this delta."
+  },
+  "Q2": {
+   "result": "PASS",
+   "note": "Re-measured: radii 6, 8 and 10 px only at 1366 and 6 and 10 px at 375; no pills."
+  },
+  "Q3": {
+   "result": "PASS",
+   "note": "lowContrastCount 0 in all four views. 1366 light and 375 dark viewed; a pixel comparison with the earlier shots of all four views shows no more than 6 differing pixels (JPEG noise)."
+  },
+  "Q4": {
+   "result": "PASS",
+   "note": "carried from abea2d7aa5f461781; untouched by the diff. The page text and claims rows are identical in the built HTML before and after the rebase. Low F2 stays."
   }
+ },
+ "findings": [
+  {
+   "id": "F2",
+   "item": "Q4",
+   "level": "low",
+   "where": "claims row C5 and the 'too-long' reason",
+   "what": "#too-long is also sent for a too-long name, email or organization and for a body over 16 KB, but the page and C5 mention only the 4,000-character message. Carried from abea2d7aa5f461781.",
+   "fix": "Add a few words such as 'or another box held too much', or record the narrower claim in C5."
+  },
+  {
+   "id": "F3",
+   "item": "S3",
+   "level": "low",
+   "where": "/contact/problem/#too-long and #patient-details first screen",
+   "what": "The browser scrolls to the target reason, so the title and breadcrumb are above the first screen. Carried from abea2d7aa5f461781.",
+   "fix": "Give .k-reason a scroll-margin-top in the kit CSS, or keep the page at the top."
+  }
+ ],
+ "delta": {
+  "of": "sha256:db2f0d98e77a16fee9d8773fc55ebde487055d66c550633e96ea9d946f23c3b5",
+  "run": "abea2d7aa5f461781",
+  "diff": "7c4b85e..9480ba5",
+  "fixed": []
+ },
+ "checks": "Hash move from a rebase onto main 9480ba5. src/styles/kit.css gained 610 lines (one comment line deleted) for parts the page does not use; no page file changed against the reviewed commit; built HTML before and after is identical apart from hashed asset names. Shots from shoot.mjs --keep against the served build; compared with the earlier shots by pixel difference. Not run: check-standard and check-page-reviews. A scratch folder outside the repository was used.",
+ "shots": {
+  "1366-light": {
+   "path": "templates/contact/problem/index/2cdb84fae0f7/1366-light.jpg",
+   "sha256": "sha256:e58e1ec0671acca3052bea66ffe2c0b7faa3622be04388fa5b9ed78b616f5eb9"
+  },
+  "1366-dark": {
+   "path": "templates/contact/problem/index/2cdb84fae0f7/1366-dark.jpg",
+   "sha256": "sha256:7418bafb749a81f957a688161060a1135737ed8be6d2faf1f794c984a6155840"
+  },
+  "375-light": {
+   "path": "templates/contact/problem/index/2cdb84fae0f7/375-light.jpg",
+   "sha256": "sha256:5e57305940f63453f6ce9afc1feaa809709326cb3b08db256d7cfb85aca47241"
+  },
+  "375-dark": {
+   "path": "templates/contact/problem/index/2cdb84fae0f7/375-dark.jpg",
+   "sha256": "sha256:26ee994fa772cf259c3dfc76d11a28a3594c9c8349a51ec07e666586b6aa3965"
+  }
+ }
 }

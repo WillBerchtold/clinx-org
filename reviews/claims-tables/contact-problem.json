@@ -1,0 +1,81 @@
+{
+  "template": "contact/problem/index",
+  "covers": [
+    "/contact/problem/"
+  ],
+  "pages": [
+    "/contact/problem/"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "page": "/contact/problem/",
+      "text": "Nothing was sent and nothing was kept.",
+      "source": "worker/contact.ts (handleContact redirects here before sending; nothing is stored)",
+      "check": "Every path to this page returns before the mail is sent, and the worker keeps no copy."
+    },
+    {
+      "id": "C2",
+      "page": "/contact/problem/",
+      "text": "Go back and your message should still be in the form.",
+      "source": "This page's script (history.back on the back button) and the browser's form restore",
+      "check": "The back button goes back in history, where the browser restores the typed form."
+    },
+    {
+      "id": "C3",
+      "page": "/contact/problem/",
+      "text": "The form needs your name, your email, a subject and a message.",
+      "source": "worker/contact.ts (#missing) and src/pages/contact/index.astro (required fields)",
+      "check": "These four fields are required; a blank one sends the reader to #missing."
+    },
+    {
+      "id": "C4",
+      "page": "/contact/problem/",
+      "text": "Check it for a typo. It is used only to reply to you.",
+      "source": "worker/contact.ts (looksLikeEmail, #email) and /privacy/ (the contact form)",
+      "check": "A bad address sends the reader to #email; the privacy page says the address is used only to reply."
+    },
+    {
+      "id": "C5",
+      "page": "/contact/problem/",
+      "text": "A message can be up to 4,000 characters.",
+      "source": "src/lib/contact-topics.ts (CONTACT_LIMITS.message = 4000), shared with worker/contact.ts",
+      "check": "The limit is 4,000 in the one shared constant; a longer message goes to #too-long."
+    },
+    {
+      "id": "C6",
+      "page": "/contact/problem/",
+      "text": "It had something shaped like a Social Security number, a date of birth or a medical record number, so it was stopped.",
+      "source": "worker/contact.ts (looksLikePatientDetails, #patient-details)",
+      "check": "The patterns checked are those three kinds; a match sends the reader to #patient-details."
+    },
+    {
+      "id": "C7",
+      "page": "/contact/problem/",
+      "text": "Nothing ClinX does needs patient details.",
+      "source": "/privacy/ (the contact form; what is in the data)",
+      "check": "No ClinX page, tool or data asks for patient details."
+    },
+    {
+      "id": "C8",
+      "page": "/contact/problem/",
+      "text": "Wait a minute, then send it again.",
+      "source": "wrangler.jsonc (ratelimits) and worker/contact.ts (#too-many)",
+      "check": "The contact limit counts per minute; past it the reader goes to #too-many."
+    },
+    {
+      "id": "C9",
+      "page": "/contact/problem/",
+      "text": "Something went wrong on this site's side, and no copy of your message was kept.",
+      "source": "worker/contact.ts (#not-sent when the mail service fails)",
+      "check": "A failed send goes to #not-sent; the worker writes no copy and no log of the message."
+    },
+    {
+      "id": "C10",
+      "page": "/contact/problem/",
+      "text": "Please write to will@clinx.org instead.",
+      "source": "src/lib/site.ts (CONTACT_EMAIL) and wrangler.jsonc (CONTACT_TO, where the form's mail goes)",
+      "check": "The address shown is CONTACT_EMAIL, the same address the form sends to."
+    }
+  ]
+}

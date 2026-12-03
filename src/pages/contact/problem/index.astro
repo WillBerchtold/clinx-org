@@ -1,12 +1,13 @@
 ---
-import '../../../styles/contact.css';
-import Base from '../../../layouts/Base.astro';
-import Draft from '../../../components/Draft.astro';
-import PageHead from '../../../components/PageHead.astro';
+import KPage from '../../../components/kit/KPage.astro';
+import KHead from '../../../components/kit/KHead.astro';
+import KReasons from '../../../components/kit/KReasons.astro';
+import KActions from '../../../components/kit/KActions.astro';
 import { CONTACT_LIMITS } from '../../../lib/contact-topics';
 import { CONTACT_EMAIL } from '../../../lib/site';
 
 const limit = CONTACT_LIMITS.message.toLocaleString('en-US');
+// The form sends the reader here with the reason in the address (#too-long), so that one is shown alone.
 const problems = [
   { id: 'missing', title: 'Something was left blank', text: 'The form needs your name, your email, a subject and a message.' },
   { id: 'email', title: 'The email address did not look right', text: 'Check it for a typo. It is used only to reply to you.' },
@@ -21,29 +22,43 @@ const problems = [
 ];
 ---
 
-<Base title="Your message was not sent" description="The contact form could not send your message, and what to do about it." unlisted>
-  <PageHead title="Your message was not sent" trail={[{ label: 'ClinX' }, { label: 'Contact', href: '/contact/' }]}>
-    <p class="lede head-tag">
-      <span>Nothing was sent and nothing was kept. Go back and your message should still be in the form.</span>
-      <Draft />
-    </p>
-  </PageHead>
+<KPage type="story" alone unlisted title="Your message was not sent" description="The contact form could not send your message, and what to do about it.">
+  <KHead
+    slot="head"
+    title="Your message was not sent"
+    trail={[{ label: 'ClinX', href: '/' }, { label: 'Contact', href: '/contact/' }, { label: 'Not sent' }]}
+    why="Nothing was sent and nothing was kept. Go back and your message should still be in the form."
+    reader="Anyone whose message the contact form did not send,"
+    use="use this page to see why and what to do next."
+  />
 
-  <div class="problems">
-    {
-      problems.map((problem) => (
-        <section class="problem" id={problem.id} aria-labelledby={`${problem.id}-title`}>
-          <h2 id={`${problem.id}-title`}>{problem.title}</h2>
-          <p>{problem.text}</p>
-        </section>
-      ))
-    }
-  </div>
-  <div class="btn-row problem-actions">
-    <a class="btn" href="/contact/" data-back>Back to your message</a>
-    <a class="btn ghost" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
-  </div>
+  <KReasons id="reasons" flag="What happened" all="Show all six reasons" items={problems} />
+
+  <KActions
+    actions={[
+      { href: '/contact/', label: 'Back to your message' },
+      { href: `mailto:${CONTACT_EMAIL}`, label: CONTACT_EMAIL },
+    ]}
+  />
+
   <script>
-    import '../../../scripts/contact-form';
+    // Going back in the browser keeps what was typed in the form; a fresh load of /contact/ would not.
+    // Each link inside this page (a reason, "show all") adds a history entry, so every entry of this
+    // page is numbered and the button steps back past all of them to the form.
+    const depth = (): number | undefined => (history.state as { problemDepth?: number } | null)?.problemDepth;
+    let last = 0;
+    history.replaceState({ ...(history.state ?? {}), problemDepth: 0 }, '');
+    window.addEventListener('hashchange', () => {
+      const known = depth();
+      if (known === undefined) history.replaceState({ ...(history.state ?? {}), problemDepth: last + 1 }, '');
+      last = depth() ?? last;
+    });
+    const back = document.querySelector<HTMLAnchorElement>('.k-actions a[href="/contact/"]');
+    if (back && history.length > 1) {
+      back.addEventListener('click', (event) => {
+        event.preventDefault();
+        history.go(-((depth() ?? 0) + 1));
+      });
+    }
   </script>
-</Base>
+</KPage>

@@ -785,7 +785,18 @@ describe('the repository wiring', () => {
     const start = JSON.parse(readFileSync(join(repo, 'reviews', '_templates-at-start.json'), 'utf8'));
     expect(Object.keys(start.shared)).toEqual(['site']);
     expect(Object.keys(start.sharedText)).toEqual(['site']);
-    expect(start.endpoints['robots.txt']).toBe(templateInputs(repo, 'robots.txt').hash);
+    // The start list froze robots.txt as it stood when the gate landed. Hash its inputs from that commit, not
+    // from the working tree, so the freeze stays checked while src/lib/site.ts goes on changing.
+    const atGate = mkdtempSync(join(tmpdir(), 'gate-at-start-'));
+    try {
+      const tar = join(atGate, 'at-gate.tar');
+      execFileSync('git', ['-C', repo, 'archive', '-o', tar, SWEEP_BASE, 'src', 'package.json', 'package-lock.json']);
+      execFileSync('tar', ['-x', '-f', tar, '-C', atGate]);
+      expect(start.endpoints['robots.txt']).toBe(templateInputs(atGate, 'robots.txt').hash);
+      expect(templateInputs(atGate, 'robots.txt').files).toContain('src/lib/site.ts');
+    } finally {
+      rmSync(atGate, { recursive: true, force: true });
+    }
     expect(templateInputs(repo, 'robots.txt').files).toContain('src/lib/site.ts');
     expect(Object.keys(start.endpoints)).toContain('sitemap.xml');
   }, 120_000);
@@ -806,10 +817,13 @@ describe('the repository wiring', () => {
   it('pins the sweep base to main after the gate landed, and checks out the history the gate needs', () => {
     expect(SWEEP_BASE).toBe('c94f2ddb8d9deb3d2c5b67ca2dc0dbb9ee0c3edb');
     expect(gitAncestry(repo, SWEEP_BASE, 'HEAD')).toBe(true);
-    for (const yml of [publishYml, ciYml, refreshYml, billsRefreshYml]) {
-      const first = yml.slice(yml.indexOf('actions/checkout@'), yml.indexOf('check:reviews'));
-      expect(first.split('- uses:')[0]).toMatch(/fetch-depth: 0\n\s+filter: blob:none/);
-    }
+    const checkoutOf = (yml: string) => yml.slice(yml.indexOf('actions/checkout@'), yml.indexOf('check:reviews')).split('- uses:')[0]!;
+    for (const yml of [publishYml, refreshYml, billsRefreshYml]) expect(checkoutOf(yml)).toMatch(/fetch-depth: 0\n\s+filter: blob:none/);
+    // CI's tests read files from SWEEP_BASE, which a clone without file contents (and without credentials) cannot
+    // fetch: its checkout keeps full history with contents, no filter of any kind, and no stored credentials.
+    expect(checkoutOf(ciYml)).toMatch(/\n\s+fetch-depth: 0\n/);
+    expect(checkoutOf(ciYml)).toMatch(/\n\s+persist-credentials: false\n/);
+    expect(ciYml).not.toMatch(/^\s*filter:/m);
   });
 
   it('runs the gate before publishing, and as a warning on pull requests', () => {

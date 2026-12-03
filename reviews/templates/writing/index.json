@@ -1,136 +1,42 @@
 {
   "template": "writing/index",
-  "hash": "sha256:9205179d2eeffc464b1bd6545f0900703e33d83dfa102abb8cc815704b58c9f1",
-  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 133b71e) did not change; the screenshots moved outside the repository unchanged. Re-keyed on 1 Dec 2026 when the hash was split from the shared unit (was sha256:fb5ac80ea66d7c940f35ef5334c50dcabc9cf875500077570782bb6baf9ebdf8); the review and screenshots are unchanged.",
-  "date": "2026-12-01",
-  "verdict": "FAIL",
-  "reviewer": {
-    "role": "checker",
-    "agent": "checker-sweep-19",
-    "run": "a644ae7c5f7fc9980",
-    "date": "2026-12-01"
-  },
-  "builder": {
-    "agent": "git:2c48c44"
-  },
-  "samples": [
-    "/writing/"
-  ],
-  "fixSize": "M",
-  "summary": "A plain grid of seven same-looking bubbly cards (20 px corners, pill chips) with a lone last card and no lead piece, below the registry and Whose Pharmacies bar, and a lede that names no reader.",
+  "hash": "sha256:99b2d35100e447f02153341f7054ca73511d7a2009285430a133d1ef5f39e340",
+  "date": "2026-12-03",
+  "verdict": "PASS",
+  "reviewer": {"role": "checker", "agent": "checker-writing-04", "run": "acdff18e67680df1c", "date": "2026-12-03"},
+  "builder": {"agent": "git:22155e7"},
+  "delta": {"of": "sha256:5d4670d8a5f563eea69127029956adb32a5114e74b1c20d67ded10f630cf0e06", "run": "aa097355d36409876", "diff": "4813a38..22155e7", "fixed": []},
+  "samples": ["/writing/"],
+  "summary": "Passes: the seven lines now say what their pieces say, the new correction aside sits cleanly under the list at both widths and themes, and only Lows remain.",
   "rubric": {
-    "U1": {
-      "result": "FAIL",
-      "note": "First screen at 1366: kicker 'ClinX', h1 'Writing', lede 'Why the tools here work in the browser, how they are built, how to check each one for yourself, and what the 340B data shows', then four cards. It lists topics but does not say why the writing matters or who reads it (no named reader such as clinic IT, finance or 340B staff).",
-      "fix": [
-        "src/pages/writing/index.astro, p.lede: say who it is for and why, e.g. 'For clinic staff who handle patient files and 340B programs: why ClinX tools never see your data, how to check that, and what the federal 340B records show.'"
-      ]
-    },
-    "U2": {
-      "result": "N/A",
-      "note": "Not a data page: an index of seven articles with no figures to pick or compare."
-    },
-    "U3": {
-      "result": "PASS",
-      "note": "The page shows no figures; every card links in one click to its piece and to the tool, demo or data it goes with (15 links, 0 broken in the shoot). No downloads on the page."
-    },
-    "U4": {
-      "result": "N/A",
-      "note": "Not a data page: an index of articles with no data of its own."
-    },
-    "U5": {
-      "result": "PASS",
-      "note": "The page has one block, the list of pieces, under the h1 'Writing' with a lede saying what it holds; each card has a kind and reading time label, title and a one-sentence point (e.g. 'Pivot tables, saved formula answers... can hold data that is no longer on the screen.'), not a dump."
-    },
-    "S1": {
-      "result": "FAIL",
-      "note": "Measured gaps (1366 and 375): page head to grid 0 (head carries its own bottom space), card to card 18 px both ways (ul.pieces gap: 1.125rem), grid to note 32 px (var(--s6)). The 18 px card gap is not a step of the spacing scale (tokens.css: 16 px --s4, 24 px --s5).",
-      "fix": [
-        "src/styles/article.css .pieces: gap 1.125rem -> var(--s5) (or var(--s4)) so the card gap is a scale step"
-      ]
-    },
-    "S2": {
-      "result": "PASS",
-      "note": "One note on the page, p.pieces-note, 32 px under the card grid at both widths (margin-top var(--s6)); no note touches a card."
-    },
-    "S3": {
-      "result": "FAIL",
-      "note": "Page form matches the other section index pages (kicker, h1, lede, card grid; no side panel needed at the section top). No box inside a box. But the 2-column grid holds seven cards, so the last card 'Reading a sensitive file without receiving it' sits alone on its row with an empty half beside it (1366-light full page, y 1320-1620).",
-      "fix": [
-        "src/pages/writing/index.astro / article.css .pieces: give the lead piece (Whose pharmacies?) a full-width featured card so the other six fill three rows, or move the closing note into the empty cell's place; no lone card on a row"
-      ]
-    },
-    "T1": {
-      "result": "PASS",
-      "note": "document.documentElement.scrollWidth = 375 at 375 px and 1366 at 1366 (measure.json, no too-wide elements, no inner scrollers)."
-    },
-    "T2": {
-      "result": "N/A",
-      "note": "No table on the page."
-    },
-    "D1": {
-      "result": "PASS",
-      "note": "No dollar figures (measure.json dollars: none)."
-    },
-    "D2": {
-      "result": "PASS",
-      "note": "Text with JS 1,728 chars, without JS 1,728; figuresMissingWithoutJs empty; all cards and links are plain HTML."
-    },
-    "D3": {
-      "result": "PASS",
-      "note": "'Writing' is in the top menu (highlighted on this page) and in the footer under 'Data and tools': one click from the home page. Each card goes straight to its piece. As a section's top page it needs no side panel."
-    },
-    "D4": {
-      "result": "N/A",
-      "note": "The page does not ask for a state."
-    },
-    "Q1": {
-      "result": "FAIL",
-      "note": "1366 shots beside /registry/ and /writing/whose-pharmacies/: the head (kicker, display h1, lede) matches their typography. Below that the page is seven identical cards with pill chips and a lone last card; there is no hierarchy (the flagship analysis Whose pharmacies? looks the same as a 3-minute guide), no image or visual, no lead. Plainly below the reference pages' care.",
-      "fix": [
-        "index.astro: lead with Whose pharmacies? as a featured wide card (larger title, one figure from it such as '28.7% of contract pharmacy arrangements at insurer-owned pharmacies' with its date), then the rest",
-        "Group the six tool pieces under a small heading by the tool they go with (Cleaner Copy, Schedule Designer) instead of repeating the same pill five times"
-      ]
-    },
-    "Q2": {
-      "result": "FAIL",
-      "note": "Radii (measure.json): cards 20 px (var(--r-lg), layout.css .card), pill 999 px on every 'TOOL Cleaner Copy' chip and its inner label (.piece-with and .piece-with span, border-radius var(--pill)), the 'Writing' nav pill and the mobile Menu button, 14 px nav items, and a 50% filled circle (span.dot in the kicker). None of 20/14/999/50% is on the 4/6/8/10 scale; the pills and the filled dot are what the editor called bubbly.",
-      "fix": [
-        "src/styles/article.css .piece-with and .piece-with span: border-radius var(--pill) -> 6px",
-        "src/styles/layout.css .card: border-radius var(--r-lg) -> 10px (check other card users)",
-        "Kicker span.dot: a square 8 px mark with 2-4 px radius, as on the story pages",
-        "Nav active item and mobile Menu button: 999px -> 8px"
-      ]
-    },
-    "Q3": {
-      "result": "PASS",
-      "note": "Light and dark checked at 1366 and 375 (first screens and full pages): text readable, measure.json lowContrast 0 in all four views; cards, chips and borders take the dark surface (1366-dark-first-screen), nothing left in light colours."
-    },
-    "Q4": {
-      "result": "FAIL",
-      "note": "Card copy is short and plain. But the closing line 'Each piece ends at the tool, demo or data it describes. All of the tools are on the Tools page.' only explains how the page works, and 'Read the article/analysis/essay' repeats under every title that is already a link.",
-      "fix": [
-        "index.astro: cut p.pieces-note (the Tools page is in the menu) or replace it with a line that says something about the writing",
-        "Drop span.piece-go 'Read the ...' text (the title is the link) or keep it only as the arrow"
-      ]
-    }
+    "U1": {"result": "PASS", "note": "Re-read after the diff: the head's why ('one analysis of the 340B registry') and reader line ('reading about 340B contract pharmacies ... find the piece on it') now match the seven pieces listed below them (1366 light and 375 dark shots)."},
+    "U2": {"result": "N/A", "note": "carried from aa097355d36409876; untouched by the diff. A hub of articles, not a data page."},
+    "U3": {"result": "PASS", "note": "check-standard --phrases --only /writing/: 'All checks pass' (its phrase lines name /rebate-pilot/ and /terms/, not /writing/). The page's hub type and kit parts are as before."},
+    "U4": {"result": "N/A", "note": "carried from aa097355d36409876; untouched by the diff. Not a data page."},
+    "U5": {"result": "PASS", "note": "carried from aa097355d36409876; untouched by the diff apart from copy. Summaries are longer; the rows still read as one list."},
+    "S1": {"result": "PASS", "note": "Re-measured: 1366 gaps 0/4/8/16/32/56 px; the correction aside sits about 32 px under the last row's rule and about 56 px above the next section's divider, with no cramped or uneven gap. noteGaps empty. check-standard: 'All checks pass'."},
+    "S2": {"result": "PASS", "note": "Re-measured: no overflow at 375 or 1366 (tooWide empty, scrollWidth equals viewport). The aside is inside the pieces section, aligned to the same left edge as the list, below it, in light and dark at both widths."},
+    "S3": {"result": "PASS", "note": "carried from aa097355d36409876 for the arrows and meta; re-seen: row meta and arrows align at the right edge at 1366 and under each summary at 375 with the longer first-row summary (five lines at 375, no collision). The aside's label and body do not wrap awkwardly."},
+    "T1": {"result": "PASS", "note": "Re-measured: radii 6/8/10 px unchanged; the aside uses the kit's KCorrection style (amber left rule, small caps label). check-standard: 'All checks pass'."},
+    "T2": {"result": "N/A", "note": "carried from aa097355d36409876; untouched by the diff. No table on the page (tables: [])."},
+    "D1": {"result": "PASS", "note": "carried from aa097355d36409876; untouched by the diff. check-standard: 'All checks pass'."},
+    "D2": {"result": "PASS", "note": "carried from aa097355d36409876; untouched by the diff."},
+    "D3": {"result": "PASS", "note": "check-standard ran the page with scripts off and reported 'All checks pass'; the page is static HTML and console errors are none in all four views. I did not read a jsOff figure from measure.json (the field is absent for this page)."},
+    "D4": {"result": "N/A", "note": "carried from aa097355d36409876; untouched by the diff. The page does not ask for a state."},
+    "Q1": {"result": "PASS", "note": "Compared 1366 and 375 shots, light and dark, with the earlier layout: the same hub, with the correction aside as the one addition. No defect seen. F2 (reference pages not shot in the earlier full review) still stands and I did not shoot them either."},
+    "Q2": {"result": "PASS", "note": "Light and dark at 1366 and 375 read cleanly; lowContrast is empty in all four views, including the aside's amber label on both backgrounds."},
+    "Q3": {"result": "PASS", "note": "Console errors none in all four views; check-standard: 'All checks pass'."},
+    "Q4": {"result": "PASS", "note": "Worked from reviews/claims-tables/writing.json (C1 to C24). Rows C1, C3, C5, C7, C9, C11, C13 hold against each piece's description and body (the 'where this stops helping' and correction sections, schedule-designer.md lines 5 and 35, sends-nothing.md line 43, inside-a-workbook.md line 27); C2, C4, C6, C8, C10, C12, C14 match the bylines and trails (C12 now Article); C15 to C21 hold as counts of closing buttons; C23 holds against git show origin/main:src/pages/writing/index.astro; C24 holds. Lows F5 and F6 remain; no blocking finding."}
   },
+  "findings": [
+    {"id": "F2", "item": "Q1", "level": "low", "where": "review process", "what": "Carried: the registry and whose-pharmacies reference pages were not shot in the earlier full review, and not in this delta.", "fix": "A later pass can shoot the references and re-check Q1."},
+    {"id": "F5", "item": "Q4", "level": "low", "where": "/writing/ row 1 and C1", "what": "The new Whose pharmacies? line drops the piece's 'mail, specialty and infusion' qualifier and 'Genoa counted apart', so a reader could take it as every pharmacy these companies own, which the piece's 1 Dec correction warns against. It claims less than the old line and nothing false.", "fix": "Add the mail, specialty and infusion qualifier to the line and C1 in step."},
+    {"id": "F6", "item": "Q4", "level": "low", "where": "KCorrection under 'Every piece, newest first'; meta description", "what": "The correction names only the Whose pharmacies and Cleaner Copy lines and the Guide label, not the other lines changed in the same commit (Schedule Designer, file totals, checking, head, section point). The meta description has no claims row of its own.", "fix": "List each changed line in the correction, or say the others were shortened; add a row for the meta description."}
+  ],
   "shots": {
-    "1366-light": {
-      "path": "templates/writing/index/9205179d2eef/1366-light.jpg",
-      "sha256": "sha256:67d5b120be5b9375ec8c6fff96c1cf5b8a2ee6174729ba813e5f2bbc8b8f6465"
-    },
-    "1366-dark": {
-      "path": "templates/writing/index/9205179d2eef/1366-dark.jpg",
-      "sha256": "sha256:939c5f01d0efb8024b889633a3a42bede52cce9a2eb2480b020d0f016c145c8d"
-    },
-    "375-light": {
-      "path": "templates/writing/index/9205179d2eef/375-light.jpg",
-      "sha256": "sha256:3eb6a27224512117e7fea49a702682bf5970a6f80a51773ae62ac0bc5d0147e2"
-    },
-    "375-dark": {
-      "path": "templates/writing/index/9205179d2eef/375-dark.jpg",
-      "sha256": "sha256:f761313dff1e49260768472c34b02afa936ac4ae7c19ac5f1ea7b7355b3c35c5"
-    }
+    "1366-light": {"path": "templates/writing/index/99b2d35100e4/1366-light.jpg", "sha256": "sha256:2fcf8750e5485848b51e727862b7c9dc065607e596db94d4832567f427f5e2c9"},
+    "1366-dark": {"path": "templates/writing/index/99b2d35100e4/1366-dark.jpg", "sha256": "sha256:14de7815ed02b4a7eec7cc87eef0631c7e75235b6f9172c213f590fbd585f2c8"},
+    "375-light": {"path": "templates/writing/index/99b2d35100e4/375-light.jpg", "sha256": "sha256:ce6801c7484c676bcc81b151b7ac0d498c62ff2a149fd1ec47937e0067ee6f8e"},
+    "375-dark": {"path": "templates/writing/index/99b2d35100e4/375-dark.jpg", "sha256": "sha256:e31222ae1205cb9086630ead2fc2a0c8de8031b1f31f7e3a3c6c62e1c9e10897"}
   }
 }

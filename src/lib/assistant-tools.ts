@@ -41,7 +41,7 @@ export const TOOL_LINES: Readonly<Record<string, string>> = {
   get_filing: 'One filed report, line by line as filed, with the official file it was read from.',
   state_overview: 'The laws, bills, filed reports and next dates for one state, for Congress or for the federal agencies.',
   find_health_centers: 'The health centers whose yearly reports to HRSA are held, by state, name, city or year, in the order of their names.',
-  get_health_center_report: 'One health center’s report for a year, one table at a time, each value as HRSA published it.',
+  get_health_center_report: 'One health center’s report for a year, one table at a time, each value as HRSA published it apart from small patient counts and typed text.',
   find_funding_opportunities: 'HRSA’s funding opportunities on Grants.gov, forecast and posted, with each due date as published.',
   health_center_calendar: 'The days a funding notice is expected, applications are due and awards are expected, and the Federal Register dates for the Health Center Program.',
   shortage_area_changes: 'Shortage designations and health center sites in a state: the counts, what changed in the last 365 days, and designations proposed for withdrawal.',

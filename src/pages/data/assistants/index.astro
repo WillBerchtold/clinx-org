@@ -1,9 +1,13 @@
 ---
-import '../../../styles/pages.css';
-import Base from '../../../layouts/Base.astro';
-import Arrow from '../../../components/Arrow.astro';
-import OnPage from '../../../components/OnPage.astro';
-import PageHead from '../../../components/PageHead.astro';
+import KPage from '../../../components/kit/KPage.astro';
+import KHead from '../../../components/kit/KHead.astro';
+import KSection from '../../../components/kit/KSection.astro';
+import KSideNav from '../../../components/kit/KSideNav.astro';
+import KFacts from '../../../components/kit/KFacts.astro';
+import KCode from '../../../components/kit/KCode.astro';
+import KCorrection from '../../../components/kit/KCorrection.astro';
+import KTable from '../../../components/kit/KTable.astro';
+import KActions from '../../../components/kit/KActions.astro';
 import { ASSISTANTS_ADDRESS, CLAUDE_ADD_LINK, VSCODE_ADD_LINK, VSCODE_SETTINGS, assistantToolGroups } from '../../../lib/assistant-tools';
 import { EXAMPLE_YEAR, assistantExample, reportLinesNaming340b } from '../../../lib/assistant-example';
 import { PREVIEW, REPOSITORIES } from '../../../lib/site';
@@ -18,7 +22,7 @@ const questions: { label: string; items: string[] }[] = [
     label: '340B',
     items: [
       'What did Adena Regional Medical Center report to Ohio for 2025?',
-      'Which states have a contract pharmacy law, and when did each take effect?',
+      'Which states have a contract pharmacy law, and when did each take effect where the table gives a date?',
       'What is on the 340B calendar for Minnesota in January?',
       'Is a federal 340B notice open for comment right now?',
     ],
@@ -37,10 +41,30 @@ const questions: { label: string; items: string[] }[] = [
 const example = assistantExample();
 const first = example[0]!;
 // The page says HRSA's report has no line that names 340B. If a year's report gains one, the build stops so the sentence is rewritten.
+// A whole-dollar amount is shown with its cents, as on every kit page.
+const cents = (text: string): string => text.replace(/(\$[\d,]*\d)(?![\d.,])/g, '$1.00');
 if (reportLinesNaming340b() !== 0) throw new Error('A line of the HRSA report now names 340B: rewrite the worked example on the page for AI assistants');
+
+const PARTS = [
+  { id: 'address', title: 'The address' },
+  { id: 'add', title: 'How to add it' },
+  { id: 'answers', title: 'What it can answer' },
+  { id: 'questions', title: 'Questions to try' },
+  { id: 'example', title: 'A worked example' },
+  { id: 'keep-in-mind', title: 'What to keep in mind' },
+  { id: 'privacy', title: 'Privacy' },
+  { id: 'problem', title: 'Report a problem' },
+  { id: 'code', title: 'Code and licence' },
+] as const;
+const title = (id: (typeof PARTS)[number]['id']): string => PARTS.find((p) => p.id === id)!.title;
+const side = {
+  back: { href: '/data/', label: 'Data' },
+  groups: [{ label: 'AI assistants', links: PARTS.map((p) => ({ href: `#${p.id}`, label: p.title })) }],
+};
 ---
 
-<Base
+<KPage
+  type="story"
   title="Use ClinX with an AI assistant: 340B and health centers data"
   description="Add ClinX to Claude, ChatGPT, VS Code or another AI assistant and ask about 340B filings, laws, bills and notices, and about health centers and how Medicare pays them. Free, with no key and no account."
   crumbs={[
@@ -48,56 +72,42 @@ if (reportLinesNaming340b() !== 0) throw new Error('A line of the HRSA report no
     { name: 'AI assistants', path: '/data/assistants/' },
   ]}
 >
-  <PageHead title="Use ClinX with an AI assistant" trail={[{ label: 'ClinX' }, { label: 'Data', href: '/data/' }]}>
-    <p class="lede">
-      An AI assistant such as Claude or ChatGPT can look things up in the ClinX open data while you talk to it. You ask in plain words, and it reads the same files this site is built from and gives you the rows, each with its official link.
-    </p>
-    <OnPage
-      title="AI assistants"
-      items={[
-        { id: 'address', label: 'The address' },
-        { id: 'add', label: 'How to add it' },
-        { id: 'answers', label: 'What it can answer' },
-        { id: 'questions', label: 'Questions to try' },
-        { id: 'example', label: 'A worked example' },
-        { id: 'keep-in-mind', label: 'What to keep in mind' },
-        { id: 'privacy', label: 'Privacy' },
-        { id: 'problem', label: 'Report a problem' },
-        { id: 'code', label: 'Code and licence' },
+  <KHead
+    slot="head"
+    title="Use ClinX with an AI assistant"
+    trail={[{ label: 'ClinX', href: '/' }, { label: 'Data', href: '/data/' }, { label: 'AI assistants' }]}
+    why="An AI assistant such as Claude or ChatGPT can look things up in the ClinX open data while you talk to it. You ask in plain words, and it reads the same files this site is built from and gives you the rows and where each one came from."
+    reader="Clinic finance, compliance and 340B staff who already use an AI assistant,"
+    use="use this page to add ClinX to it and to see what it can answer."
+  />
+
+  <KSection id="address" title={title('address')}>
+    <KCode code={ASSISTANTS_ADDRESS} label="The address to add" />
+    <KFacts
+      rows={[
+        { label: 'What it reads', value: "340B: filings, state laws, bills, federal notices, the calendar. Health centers: the records, funding opportunities and their dates, shortage areas and sites, Medicare's rate and cost reports, and the Medicaid fields confirmed so far" },
+        { label: 'What it changes', value: 'Nothing. It only reads' },
+        { label: 'Cost', value: 'Free. No key and no account' },
       ]}
     />
-  </PageHead>
-
-  <section class="split" aria-labelledby="address">
-    <h2 id="address">The address</h2>
-    <div class="split-body">
-      <dl class="facts">
-        <dt>Address</dt>
-        <dd><span class="mono">{ASSISTANTS_ADDRESS}</span></dd>
-        <dt>What it reads</dt>
-        <dd>340B: filings, state laws, bills, federal notices, the calendar. Health centers: the records, funding opportunities and their dates, shortage areas and sites, Medicare's rate and cost reports, and the Medicaid fields confirmed so far</dd>
-        <dt>What it changes</dt>
-        <dd>Nothing. It only reads</dd>
-        <dt>Cost</dt>
-        <dd>Free. No key and no account</dd>
-      </dl>
+    <div class="k-prose">
       <p>The address is for an assistant. A browser that opens it is sent to this page.</p>
     </div>
-  </section>
+  </KSection>
 
-  <section class="split" aria-labelledby="add">
-    <h2 id="add">How to add it</h2>
-    <div class="split-body add-ways">
-      <p>Assistants call this a connector, or an MCP server. You add it once. After that the assistant uses it when a question calls for it.</p>
-
+  <KSection id="add" title={title('add')} point="Assistants call this a connector, or an MCP server. You add it once. After that the assistant can use it when a question needs it.">
+    <div class="k-prose">
+      <p>The steps below follow each product's own screens at the time of writing. A product can rename or move them.</p>
       <h3 id="add-claude">Claude</h3>
       <p>This link opens Claude with the name and the address filled in. You sign in to Claude and confirm.</p>
-      <div class="btn-row"><a class="btn" href={CLAUDE_ADD_LINK}>Add ClinX to Claude <Arrow /></a></div>
+    </div>
+    <KActions actions={[{ href: CLAUDE_ADD_LINK, label: 'Add ClinX to Claude' }]} />
+    <div class="k-prose">
       <p>The same steps by hand:</p>
       <ol>
         <li>In Claude, open Customize and then Connectors.</li>
         <li>Choose to add a custom connector.</li>
-        <li>Give it the name ClinX and the address <span class="mono">{ASSISTANTS_ADDRESS}</span>.</li>
+        <li>Give it the name ClinX and the address <code>{ASSISTANTS_ADDRESS}</code>.</li>
         <li>Confirm. ClinX is then in your list of connectors.</li>
       </ol>
 
@@ -106,7 +116,7 @@ if (reportLinesNaming340b() !== 0) throw new Error('A line of the HRSA report no
       <ol>
         <li>Go to <a href="https://chatgpt.com/plugins">chatgpt.com/plugins</a>.</li>
         <li>Press the plus button and choose to add a custom MCP server.</li>
-        <li>Give it the name ClinX and the address <span class="mono">{ASSISTANTS_ADDRESS}</span>.</li>
+        <li>Give it the name ClinX and the address <code>{ASSISTANTS_ADDRESS}</code>.</li>
         <li>Where it asks about authentication, choose no authentication.</li>
         <li>Read the warning ChatGPT shows for a custom server and accept it.</li>
         <li>Create it as a plugin, then install it from your personal plugins.</li>
@@ -115,137 +125,127 @@ if (reportLinesNaming340b() !== 0) throw new Error('A line of the HRSA report no
 
       <h3 id="add-vscode">VS Code</h3>
       <p>This link opens VS Code, which asks you before it adds the server.</p>
-      <div class="btn-row"><a class="btn ghost" href={VSCODE_ADD_LINK}>Add ClinX to VS Code <Arrow /></a></div>
-      <p>Or paste this into the file <span class="mono">.vscode/mcp.json</span> in your workspace:</p>
-      <pre class="snippet"><code>{VSCODE_SETTINGS}</code></pre>
-
-      <h3 id="add-other">Any other assistant</h3>
-      <p>Find where the assistant adds a connector or a remote MCP server, and give it the address <span class="mono">{ASSISTANTS_ADDRESS}</span>. It needs no key and no sign-in. If it asks for the kind of connection, choose HTTP, which some assistants call Streamable HTTP.</p>
     </div>
-  </section>
+    <KActions actions={[{ href: VSCODE_ADD_LINK, label: 'Add ClinX to VS Code', kind: 'ghost' }]} />
+    <KCode code={VSCODE_SETTINGS} label="Or paste this into the file .vscode/mcp.json in your workspace" />
+    <div class="k-prose">
+      <h3 id="add-other">Any other assistant</h3>
+      <p>Find where the assistant adds a connector or a remote MCP server, and give it the address <code>{ASSISTANTS_ADDRESS}</code>. It needs no key and no sign-in. If it asks for the kind of connection, choose HTTP, which some assistants call Streamable HTTP.</p>
+    </div>
+  </KSection>
 
-  <section class="split" aria-labelledby="answers">
-    <h2 id="answers">What it can answer</h2>
-    <div class="split-body">
-      <p>The assistant has {count} lookups to choose from. You ask your question and the assistant picks the lookup. Each one reads a table and changes nothing.</p>
+  <KSection id="answers" title={title('answers')} point={`The assistant has ${count} lookups to choose from. You ask your question and the assistant picks the lookup. Each one reads a table and changes nothing.`}>
+    <div class="k-prose">
       {
         groups.map((g) => (
-          <>
-            <h3 class="label here-label" id={`answers-${g.id}`}>{g.label}</h3>
-            <ul class="repos">
+          <Fragment>
+            <h3 id={`answers-${g.id}`}>{g.label}</h3>
+            <ul>
               {g.tools.map((t) => (
                 <li>
-                  <strong>{t.title}</strong>
-                  <span>{t.line}</span>
+                  <strong>{t.title}.</strong> {t.line}
                 </li>
               ))}
             </ul>
-          </>
+          </Fragment>
         ))
       }
     </div>
-  </section>
+  </KSection>
 
-  <section class="split" aria-labelledby="questions">
-    <h2 id="questions">Questions to try</h2>
-    <div class="split-body">
-      <p>Each of these can be answered from the tables as they stand today.</p>
+  <KSection id="questions" title={title('questions')} point="Each of these can be answered from the tables as they stand today.">
+    <div class="k-prose">
       {
         questions.map((q) => (
-          <>
-            <h3 class="label here-label">{q.label}</h3>
+          <Fragment>
+            <h3>{q.label}</h3>
             <ul>
-              {q.items.map((item) => <li>{item}</li>)}
+              {q.items.map((item) => (
+                <li>{item}</li>
+              ))}
             </ul>
-          </>
+          </Fragment>
         ))
       }
     </div>
-  </section>
+  </KSection>
 
-  <section class="split" aria-labelledby="example">
-    <h2 id="example">A worked example</h2>
-    <div class="split-body">
+  <KSection id="example" title={title('example')}>
+    <div class="k-prose">
       <p>A health center in Ohio files a 340B report with the state. It also sends HRSA a report each year, the Uniform Data System. The two records come from two agencies, and neither one points to the other. An assistant with ClinX added can read both for the same health center. It takes three questions.</p>
       <ol>
         <li>What did {first.name} report to Ohio about 340B for {EXAMPLE_YEAR}?</li>
         <li>What is on Table 9E, line 1g of the same health center's {EXAMPLE_YEAR} report to HRSA?</li>
         <li>And on Table 8A, line 8b?</li>
       </ol>
-      <p>The first answer is the filing, with the payments the health center received for 340B drugs. The second is the line for its Health Center Program grant. The third is what it spent on pharmaceuticals. These are the figures the three answers hold for two health centers.</p>
-      {
-        example.map((c) => (
-          <>
-            <h3 class="label here-label">
-              {c.name}, {c.city}
-            </h3>
-            <dl class="facts example-facts">
-              {c.filed.map((f) => (
-                <>
-                  <dt>{f.label}</dt>
-                  <dd>
-                    {f.text}
-                    <span class="example-from">Filed with Ohio, {f.where}</span>
-                  </dd>
-                </>
-              ))}
-              {c.reported.map((f) => (
-                <>
-                  <dt>{f.label}</dt>
-                  <dd>
-                    {f.text}
-                    <span class="example-from">Reported to HRSA, {f.where}</span>
-                  </dd>
-                </>
-              ))}
-            </dl>
-            <p class="example-links">
-              <a href={c.filingPath}>The filing with Ohio</a>
-              <a href={c.reportPath}>The report to HRSA</a>
-            </p>
-          </>
-        ))
-      }
+      <p>The first answer is the filing, with the payments the health center received for 340B drugs. The second is the line HRSA titles Total Health Center, the sum of its Health Center Program grant lines 1a to 1e. The third is its accrued cost of pharmaceuticals. These are the figures the three answers hold for two health centers.</p>
+    </div>
+    {
+      example.map((c, i) => (
+        <Fragment>
+          <KTable
+            id={`example-${i + 1}`}
+            title={`${c.name}, ${c.city}`}
+            columns={[
+              { key: 'figure', label: 'Figure' },
+              { key: 'value', label: 'Amount', kind: 'words' },
+              { key: 'from', label: 'Where it is', kind: 'words' },
+            ]}
+            rows={[
+              ...c.filed.map((f) => ({ figure: f.label, value: cents(f.text), from: `Filed with Ohio, ${f.where}` })),
+              ...c.reported.map((f) => ({ figure: f.label, value: cents(f.text), from: `Reported to HRSA, ${f.where}` })),
+            ]}
+            source={{ href: c.filingPath, label: `the filing with Ohio; the report to HRSA is linked below` }}
+          />
+          <KActions
+            actions={[
+              { href: c.filingPath, label: `The filing with Ohio, ${c.city}`, kind: 'ghost' },
+              { href: c.reportPath, label: `The report to HRSA, ${c.city}`, kind: 'ghost' },
+            ]}
+          />
+        </Fragment>
+      ))
+    }
+    <div class="k-prose">
       <p>HRSA's report has no line that names 340B. The payments a health center received for 340B drugs are in its filing with the state.</p>
       <p>Payments received are money that came in. The same filing gives what the drugs cost and what the program cost to run, on other lines. A grant is one of several sources of a health center's income. The figures are set side by side so the two records can be read together. ClinX draws no conclusion from them.</p>
-      <p>The assistant knows the two records are about the same place from the 340B ID. For most Ohio health centers the ID holds a number that HRSA's report also uses: the ID {first.id340b} belongs to health center {first.key}. A few do not match this way and need a search by name.</p>
+      <p>The assistant can match the two records by the 340B ID. For some Ohio health centers the ID holds the number HRSA's report uses: the ID {first.id340b} belongs to health center {first.key}. Many Ohio IDs do not hold it, and for those the assistant needs a search by name.</p>
       <p>For some health centers HRSA withholds the line for pharmaceuticals. The assistant then gives HRSA's mark and what it means, and no figure.</p>
     </div>
-  </section>
+  </KSection>
 
-  <section class="split" aria-labelledby="keep-in-mind">
-    <h2 id="keep-in-mind">What to keep in mind</h2>
-    <div class="split-body">
+  <KSection id="keep-in-mind" title={title('keep-in-mind')}>
+    <div class="k-prose">
       <p>An assistant can misread a row or leave one out. Ask it for the official link and read the source before you rely on an answer.</p>
-      <p>It reads one filer's report at a time, with the same small-number rule as the pages: a claim count of 1 to 5 is never given (<a href="/methods/#9-small-claim-counts">Methods, section 9</a>). A health center's report is given one table at a time, each value as HRSA published it and each of HRSA's marks with its meaning in words. It puts health centers in the order of their names, never of a figure. A Medicare cost report is given as filed, and only for the health center it is tied to. A state's Medicaid field is given only once it is confirmed against the state's own document; until then the assistant says it is not confirmed.</p>
+      <p>It reads one filer's report at a time, with the same small-number rule as the pages: a claim count of 1 to 5 is never given (<a href="/methods/#9-small-claim-counts">Methods, section 9</a>). A health center's report is given one table at a time, each value as HRSA published it, with two exceptions: in a column that counts patients, a number from 1 to 15 is not repeated, and words a health center typed are not kept. Each of HRSA's marks comes with its meaning in words. It puts health centers in the order of their names, never of a figure. A Medicare cost report is given as filed. Asked about a health center, the assistant gets only the reports tied to it; asked for a Medicare number, it can get a report tied to no health center, and each answer says how a report is tied. A state's Medicaid field is given only once it is confirmed against the state's own document; until then it is given as not confirmed, with no value, and a state not yet read is given as not read yet.</p>
       <p>The assistant reads the files as this site last published them. It can tell you the day each table was last brought up to date.</p>
-      <p>One internet address can send about 200 lookups a minute, and an assistant often makes several lookups for one question. Past that, the address is asked to wait a minute.</p>
+      <p>One internet address can send about 200 requests a minute, and an assistant often sends several for one question, counting the list of lookups. Past that, the address is asked to wait a minute.</p>
     </div>
-  </section>
+    <KCorrection date="3 December 2026" iso="2026-12-03">This page said a health center's figures come exactly as HRSA printed them, that most Ohio health-center IDs hold the number HRSA's report uses, and that a Medicare cost report is given only for its own health center. Small patient counts and typed text are not given, many Ohio IDs do not hold that number, and a report asked for by Medicare number can be tied to no health center.</KCorrection>
+  </KSection>
 
-  <section class="split" aria-labelledby="privacy">
-    <h2 id="privacy">Privacy</h2>
-    <div class="split-body">
+  <KSection id="privacy" title={title('privacy')}>
+    <div class="k-prose">
       <p>The site sees the lookup the assistant sends. It does not see what you typed to the assistant. It answers from its own files and keeps no copy of the lookup.</p>
       <p>The site counts lookups by kind, so the work goes to the tables people use. A count never holds the words searched for, an internet address, or anything that could tell one person from another.</p>
-      <div class="btn-row"><a class="btn ghost" href="/privacy/#assistants">What is counted <Arrow /></a></div>
     </div>
-  </section>
+    <KActions actions={[{ href: '/privacy/#assistants', label: 'What is counted', kind: 'ghost' }]} />
+  </KSection>
 
-  <section class="split" aria-labelledby="problem">
-    <h2 id="problem">Report a problem</h2>
-    <div class="split-body">
+  <KSection id="problem" title={title('problem')}>
+    <div class="k-prose">
       <p>If an answer does not match the official source, or your assistant cannot connect, use the contact form. The question you asked and the link the assistant gave are enough to find the row.</p>
-      <div class="btn-row"><a class="btn ghost" href="/contact/">Contact <Arrow /></a></div>
     </div>
-  </section>
+    <KActions actions={[{ href: '/contact/', label: 'Contact', kind: 'ghost' }]} />
+  </KSection>
 
-  <section class="split" aria-labelledby="code">
-    <h2 id="code">Code and licence</h2>
-    <div class="split-body">
+  <KSection id="code" title={title('code')}>
+    <div class="k-prose">
       <p>
         The program behind the address is open. {PREVIEW ? 'Its code' : <a href={REPOSITORIES.assistants}>Its code</a>} is free to use under the MIT licence. The data it reads is the data on the <a href="/data/">Data</a> page, free to use under Creative Commons Attribution 4.0 (CC BY 4.0).
       </p>
     </div>
-  </section>
-</Base>
+  </KSection>
+
+  <KSideNav slot="aside" back={side.back} groups={side.groups} />
+</KPage>

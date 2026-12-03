@@ -1,0 +1,382 @@
+{
+  "template": "data/assistants/index",
+  "covers": [
+    "/data/assistants/"
+  ],
+  "pages": [
+    "/data/assistants/"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "page": "/data/assistants/",
+      "text": "An AI assistant such as Claude or ChatGPT can look things up in the ClinX open data while you talk to it. You ask in plain words, and it reads the same files this site is built from and gives you the rows and where each one came from.",
+      "source": "worker/mcp/tools.js, health-center-tools.js (each answer names its source: an official link, or the ClinX page and file it was read from)",
+      "check": "Bills, laws, notices, filings and funding rows carry an official URL; health center and shortage rows carry the ClinX page and the HRSA file. Corrected 3 Dec 2026 from \"each with its official link\", which a health center search row does not carry."
+    },
+    {
+      "id": "C2",
+      "page": "/data/assistants/",
+      "text": "https://clinx.org/mcp",
+      "source": "src/lib/assistant-tools.ts (ASSISTANTS_ADDRESS); worker/index.ts (/mcp route)",
+      "check": "The address is the /mcp route the worker serves."
+    },
+    {
+      "id": "C3",
+      "page": "/data/assistants/",
+      "text": "340B: filings, state laws, bills, federal notices, the calendar. Health centers: the records, funding opportunities and their dates, shortage areas and sites, Medicare's rate and cost reports, and the Medicaid fields confirmed so far",
+      "source": "worker/mcp/tools.js, health-center-tools.js, medicare-tools.js",
+      "check": "Each part named has a lookup in the server's definitions; the Medicaid lookup gives only confirmed fields."
+    },
+    {
+      "id": "C4",
+      "page": "/data/assistants/",
+      "text": "Nothing. It only reads",
+      "source": "worker/mcp/tools.js, health-center-tools.js, medicare-tools.js",
+      "check": "Every lookup reads a table; none writes."
+    },
+    {
+      "id": "C5",
+      "page": "/data/assistants/",
+      "text": "Free. No key and no account",
+      "source": "worker/assistants.ts (no authentication on /mcp)",
+      "check": "The route asks for no key, token or sign-in."
+    },
+    {
+      "id": "C6",
+      "page": "/data/assistants/",
+      "text": "A browser that opens it is sent to this page.",
+      "source": "worker/assistants.ts (handleAssistants: GET with Accept text/html gets a 303 to the assistants page)",
+      "check": "A browser request is redirected to /data/assistants/."
+    },
+    {
+      "id": "C7",
+      "page": "/data/assistants/",
+      "text": "This link opens Claude with the name and the address filled in.",
+      "source": "src/lib/assistant-tools.ts (CLAUDE_ADD_LINK)",
+      "check": "The link carries the name ClinX and the address."
+    },
+    {
+      "id": "C8",
+      "page": "/data/assistants/",
+      "text": "ChatGPT can add a server by its address where your plan allows custom connectors.",
+      "source": "OpenAI's help article \"Connecting custom MCP servers in ChatGPT\" (help.openai.com/en/articles/12584461), read 3 Dec 2026",
+      "check": "Custom MCP servers are available on Business and Enterprise/Edu, and on Pro with read/fetch permissions; other plans cannot add one. The page says ChatGPT may word the steps differently."
+    },
+    {
+      "id": "C9",
+      "page": "/data/assistants/",
+      "text": "This link opens VS Code, which asks you before it adds the server.",
+      "source": "src/lib/assistant-tools.ts (VSCODE_ADD_LINK)",
+      "check": "The vscode: install link opens VS Code's own confirmation."
+    },
+    {
+      "id": "C10",
+      "page": "/data/assistants/",
+      "text": "It needs no key and no sign-in. If it asks for the kind of connection, choose HTTP, which some assistants call Streamable HTTP.",
+      "source": "worker/mcp/http.js (Streamable HTTP transport); worker/assistants.ts",
+      "check": "The server speaks MCP over Streamable HTTP and needs no key."
+    },
+    {
+      "id": "C11",
+      "page": "/data/assistants/",
+      "text": "The assistant has 20 lookups to choose from.",
+      "source": "worker/mcp/tools.js, health-center-tools.js, medicare-tools.js (read by assistantToolGroups)",
+      "check": "The page counts the lookups from the server's own definitions at build time: 20."
+    },
+    {
+      "id": "C12",
+      "page": "/data/assistants/",
+      "text": "Each one reads a table and changes nothing.",
+      "source": "worker/mcp/tools.js, health-center-tools.js, medicare-tools.js",
+      "check": "No lookup writes."
+    },
+    {
+      "id": "C13",
+      "page": "/data/assistants/",
+      "text": "Each of these can be answered from the tables as they stand today.",
+      "source": "src/data (filings, laws, calendar, notices, health center records, funding, shortage areas)",
+      "check": "Each question maps to data held on 3 Dec 2026. The contract pharmacy question asks for the date only where the laws table gives one: nine states with a contract pharmacy law have no effective date in 340b-state-laws.json."
+    },
+    {
+      "id": "C14",
+      "page": "/data/assistants/",
+      "text": "A health center in Ohio files a 340B report with the state. It also sends HRSA a report each year, the Uniform Data System. The two records come from two agencies, and neither one points to the other.",
+      "source": "src/lib/assistant-example.ts; Ohio filings in the dataset; HRSA UDS workbooks",
+      "check": "The Ohio filing and the UDS report are separate records with no cross-reference."
+    },
+    {
+      "id": "C15",
+      "page": "/data/assistants/",
+      "text": "These are the figures the three answers hold for two health centers.",
+      "source": "src/lib/assistant-example.ts (assistantExample, read from the dataset and the UDS files at build time)",
+      "check": "The table values are read from the two records; whole dollars shown with cents."
+    },
+    {
+      "id": "C16",
+      "page": "/data/assistants/",
+      "text": "$12,708,722.27",
+      "source": "Ohio filing, Family Health Services of Darke County, cell H18",
+      "check": "As filed."
+    },
+    {
+      "id": "C17",
+      "page": "/data/assistants/",
+      "text": "$11,276,445.01",
+      "source": "Ohio filing, Family Health Services of Darke County, cell I27",
+      "check": "As filed."
+    },
+    {
+      "id": "C18",
+      "page": "/data/assistants/",
+      "text": "$2,756,624.00",
+      "source": "HRSA UDS 2025, health center 050640, Table 9E line 1g",
+      "check": "As published, whole dollars. The line is HRSA's \"Total Health Center (Sum of Lines 1a through 1e)\", column a, shown as \"Total Health Center (Program grant lines 1a to 1e)\"."
+    },
+    {
+      "id": "C19",
+      "page": "/data/assistants/",
+      "text": "$9,158,548.00",
+      "source": "HRSA UDS 2025, health center 050640, Table 8A line 8b",
+      "check": "As published, whole dollars. Line \"Pharmaceuticals\", column a, Accrued Cost."
+    },
+    {
+      "id": "C20",
+      "page": "/data/assistants/",
+      "text": "$1,953,266.14",
+      "source": "Ohio filing, Ohio North East Health Systems, cell H18",
+      "check": "As filed."
+    },
+    {
+      "id": "C21",
+      "page": "/data/assistants/",
+      "text": "$1,345,125.22",
+      "source": "Ohio filing, Ohio North East Health Systems, cell I27",
+      "check": "As filed."
+    },
+    {
+      "id": "C22",
+      "page": "/data/assistants/",
+      "text": "$4,713,678.00",
+      "source": "HRSA UDS 2025, Ohio North East Health Systems, Table 9E line 1g",
+      "check": "As published, whole dollars. The line is HRSA's \"Total Health Center (Sum of Lines 1a through 1e)\", column a, shown as \"Total Health Center (Program grant lines 1a to 1e)\"."
+    },
+    {
+      "id": "C23",
+      "page": "/data/assistants/",
+      "text": "$2,187,088.00",
+      "source": "HRSA UDS 2025, Ohio North East Health Systems, Table 8A line 8b",
+      "check": "As published, whole dollars. Line \"Pharmaceuticals\", column a, Accrued Cost."
+    },
+    {
+      "id": "C24",
+      "page": "/data/assistants/",
+      "text": "HRSA's report has no line that names 340B.",
+      "source": "src/lib/assistant-example.ts (reportLinesNaming340b; the build stops if a line names 340B)",
+      "check": "No UDS line, column or table title of the example year names 340B."
+    },
+    {
+      "id": "C25",
+      "page": "/data/assistants/",
+      "text": "The same filing gives what the drugs cost and what the program cost to run, on other lines.",
+      "source": "Ohio 340B filing form (the dataset's Ohio rows)",
+      "check": "The Ohio form has acquisition cost and program cost lines."
+    },
+    {
+      "id": "C26",
+      "page": "/data/assistants/",
+      "text": "the ID CH050640 belongs to health center 050640. Many Ohio IDs do not hold it, and for those the assistant needs a search by name.",
+      "source": "src/lib/assistant-example.ts (id340b, key); the dataset's Ohio entities",
+      "check": "entity oh-ch050640 has hrsa_id_spelling CH050640; key 050640 is an Ohio health center in the 2025 records. Of the 41 Ohio 2025 health-center 340B IDs (18 CH, 23 CHC), 15 hold an Ohio key (13 CH plus a six-digit key; CH0516380 and CH0537630 hold the seven-character keys 0516380 and 0537630) and 26 do not (CH05157BC, CH05182C, CH051831A and the 23 CHC IDs). Corrected 3 Dec 2026 from \"most ... a few\"."
+    },
+    {
+      "id": "C27",
+      "page": "/data/assistants/",
+      "text": "For some health centers HRSA withholds the line for pharmaceuticals. The assistant then gives HRSA's mark and what it means, and no figure.",
+      "source": "worker/mcp/health-center-tools.js (HRSA marks with their meanings)",
+      "check": "A withheld cell is returned as the mark and its words, never a figure."
+    },
+    {
+      "id": "C28",
+      "page": "/data/assistants/",
+      "text": "a claim count of 1 to 5 is never given",
+      "source": "worker/mcp/core.js (instructions); /methods/#9-small-claim-counts",
+      "check": "The server applies the same small-number rule as the pages."
+    },
+    {
+      "id": "C29",
+      "page": "/data/assistants/",
+      "text": "A health center's report is given one table at a time, each value as HRSA published it, with two exceptions: in a column that counts patients, a number from 1 to 15 is not repeated, and words a health center typed are not kept.",
+      "source": "worker/mcp/health-center-tools.js",
+      "check": "worker/mcp/health-center-tools.js: with no table named, the answer lists tables; isSmallPatientCount withholds 1 to 15 in a patients column (NO_VALUE.clinx); typed text is not kept (NO_VALUE.typed); MARKS gives each mark with its words. Corrected 3 Dec 2026."
+    },
+    {
+      "id": "C30",
+      "page": "/data/assistants/",
+      "text": "A Medicare cost report is given as filed. Asked about a health center, the assistant gets only the reports tied to it; asked for a Medicare number, it can get a report tied to no health center, and each answer says how a report is tied.",
+      "source": "worker/mcp/medicare-tools.js",
+      "check": "worker/mcp/medicare-tools.js get_health_center_cost_report: by health center, book.byCenter/byGrant (tied reports only); by CCN, book.byCcn (any report with that number, including not_tied, as the ccn description warns); each report gives its tie. Figures copied as stored. Corrected 3 Dec 2026."
+    },
+    {
+      "id": "C31",
+      "page": "/data/assistants/",
+      "text": "A state's Medicaid field is given only once it is confirmed against the state's own document; until then it is given as not confirmed, with no value, and a state not yet read is given as not read yet.",
+      "source": "worker/mcp/medicare-tools.js; src/data/health-centers/medicare/medicaid.csv",
+      "check": "worker/mcp/medicare-tools.js: confirmed fields carry value; not_confirmed carries status and why only; a state absent from medicaid.csv returns not_read_yet."
+    },
+    {
+      "id": "C32",
+      "page": "/data/assistants/",
+      "text": "It can tell you the day each table was last brought up to date.",
+      "source": "worker/mcp/tools.js (About the data: when each part was last read)",
+      "check": "The about-the-data lookup gives each part's day."
+    },
+    {
+      "id": "C33",
+      "page": "/data/assistants/",
+      "text": "One internet address can send about 200 requests a minute",
+      "source": "wrangler.jsonc (MCP_LIMIT: limit 200, period 60); worker/assistants.ts (WAIT_SECONDS 60)",
+      "check": "MCP_LIMIT counts every POST to the address (tools/list as well as tools/call): limit 200, period 60; the host counts approximately. Past it, 429 with Retry-After 60."
+    },
+    {
+      "id": "C34",
+      "page": "/data/assistants/",
+      "text": "The site sees the lookup the assistant sends. It does not see what you typed to the assistant. It answers from its own files and keeps no copy of the lookup.",
+      "source": "worker/assistants.ts; worker/mcp/usage.js",
+      "check": "The request holds only the lookup; the server keeps nothing."
+    },
+    {
+      "id": "C35",
+      "page": "/data/assistants/",
+      "text": "A count never holds the words searched for, an internet address, or anything that could tell one person from another.",
+      "source": "worker/mcp/usage.js; wrangler.jsonc (MCP_USAGE)",
+      "check": "Counts keep fixed-list values and public row ids only."
+    },
+    {
+      "id": "C36",
+      "page": "/data/assistants/",
+      "text": "The program behind the address is open. Its code is free to use under the MIT licence. The data it reads is the data on the Data page, free to use under Creative Commons Attribution 4.0 (CC BY 4.0).",
+      "source": "LICENSE; src/lib/site.ts (REPOSITORIES.assistants)",
+      "check": "Code MIT, data CC BY 4.0, as in the footer and the repositories."
+    },
+    {
+      "id": "C37",
+      "page": "/data/assistants/",
+      "text": "$0.00",
+      "source": "Ohio filing oh-2025-ch050640 (Family Health Services of Darke County), cell I38; src/data/dataset/line_items.csv administered_payments_total, line total",
+      "check": "As filed: amount 0, source_cell I38, verification two_file_reads. Shown in the row \"Payments received, drugs it administered\"."
+    },
+    {
+      "id": "C38",
+      "page": "/data/assistants/",
+      "text": "$0.00",
+      "source": "Ohio filing oh-2025-ch056440 (Ohio North East Health Systems), cell I38; src/data/dataset/line_items.csv administered_payments_total, line total",
+      "check": "As filed: amount 0, source_cell I38, verification two_file_reads. Shown in the row \"Payments received, drugs it administered\"."
+    },
+    {
+      "id": "C39",
+      "page": "/data/assistants/",
+      "text": "chatgpt.com/plugins",
+      "source": "OpenAI's help article \"Connecting custom MCP servers in ChatGPT\" (help.openai.com/en/articles/12584461) and developer guide \"Add custom MCP server\" (developers.openai.com/api/docs/guides/developer-mode), read 3 Dec 2026",
+      "check": "The help article and guide give: ChatGPT Plugins at chatgpt.com/plugins; \"Select the plus button, then Add custom MCP server\"; a name and the Server URL; authentication options including No authentication; \"Review the risk warning\"; \"Create as a plugin\", then find it in your personal plugins; in a chat type @ and select the installed plugin. Custom servers are for Business and Enterprise/Edu, with Pro limited to read/fetch, which the page covers with \"where your plan allows custom connectors\". The page says ChatGPT may word the steps differently."
+    },
+    {
+      "id": "C40",
+      "page": "/data/assistants/",
+      "text": "Press the plus button and choose to add a custom MCP server.",
+      "source": "OpenAI's help article \"Connecting custom MCP servers in ChatGPT\" (help.openai.com/en/articles/12584461) and developer guide \"Add custom MCP server\" (developers.openai.com/api/docs/guides/developer-mode), read 3 Dec 2026",
+      "check": "The help article and guide give: ChatGPT Plugins at chatgpt.com/plugins; \"Select the plus button, then Add custom MCP server\"; a name and the Server URL; authentication options including No authentication; \"Review the risk warning\"; \"Create as a plugin\", then find it in your personal plugins; in a chat type @ and select the installed plugin. Custom servers are for Business and Enterprise/Edu, with Pro limited to read/fetch, which the page covers with \"where your plan allows custom connectors\". The page says ChatGPT may word the steps differently."
+    },
+    {
+      "id": "C41",
+      "page": "/data/assistants/",
+      "text": "Where it asks about authentication, choose no authentication.",
+      "source": "OpenAI's help article \"Connecting custom MCP servers in ChatGPT\" (help.openai.com/en/articles/12584461) and developer guide \"Add custom MCP server\" (developers.openai.com/api/docs/guides/developer-mode), read 3 Dec 2026",
+      "check": "The help article and guide give: ChatGPT Plugins at chatgpt.com/plugins; \"Select the plus button, then Add custom MCP server\"; a name and the Server URL; authentication options including No authentication; \"Review the risk warning\"; \"Create as a plugin\", then find it in your personal plugins; in a chat type @ and select the installed plugin. Custom servers are for Business and Enterprise/Edu, with Pro limited to read/fetch, which the page covers with \"where your plan allows custom connectors\". The page says ChatGPT may word the steps differently."
+    },
+    {
+      "id": "C42",
+      "page": "/data/assistants/",
+      "text": "Read the warning ChatGPT shows for a custom server and accept it.",
+      "source": "OpenAI's help article \"Connecting custom MCP servers in ChatGPT\" (help.openai.com/en/articles/12584461) and developer guide \"Add custom MCP server\" (developers.openai.com/api/docs/guides/developer-mode), read 3 Dec 2026",
+      "check": "The help article and guide give: ChatGPT Plugins at chatgpt.com/plugins; \"Select the plus button, then Add custom MCP server\"; a name and the Server URL; authentication options including No authentication; \"Review the risk warning\"; \"Create as a plugin\", then find it in your personal plugins; in a chat type @ and select the installed plugin. Custom servers are for Business and Enterprise/Edu, with Pro limited to read/fetch, which the page covers with \"where your plan allows custom connectors\". The page says ChatGPT may word the steps differently."
+    },
+    {
+      "id": "C43",
+      "page": "/data/assistants/",
+      "text": "Create it as a plugin, then install it from your personal plugins.",
+      "source": "OpenAI's help article \"Connecting custom MCP servers in ChatGPT\" (help.openai.com/en/articles/12584461) and developer guide \"Add custom MCP server\" (developers.openai.com/api/docs/guides/developer-mode), read 3 Dec 2026",
+      "check": "The help article and guide give: ChatGPT Plugins at chatgpt.com/plugins; \"Select the plus button, then Add custom MCP server\"; a name and the Server URL; authentication options including No authentication; \"Review the risk warning\"; \"Create as a plugin\", then find it in your personal plugins; in a chat type @ and select the installed plugin. Custom servers are for Business and Enterprise/Edu, with Pro limited to read/fetch, which the page covers with \"where your plan allows custom connectors\". The page says ChatGPT may word the steps differently."
+    },
+    {
+      "id": "C44",
+      "page": "/data/assistants/",
+      "text": "In a chat, type @ and the name to use it.",
+      "source": "OpenAI's help article \"Connecting custom MCP servers in ChatGPT\" (help.openai.com/en/articles/12584461) and developer guide \"Add custom MCP server\" (developers.openai.com/api/docs/guides/developer-mode), read 3 Dec 2026",
+      "check": "The help article and guide give: ChatGPT Plugins at chatgpt.com/plugins; \"Select the plus button, then Add custom MCP server\"; a name and the Server URL; authentication options including No authentication; \"Review the risk warning\"; \"Create as a plugin\", then find it in your personal plugins; in a chat type @ and select the installed plugin. Custom servers are for Business and Enterprise/Edu, with Pro limited to read/fetch, which the page covers with \"where your plan allows custom connectors\". The page says ChatGPT may word the steps differently."
+    },
+    {
+      "id": "C45",
+      "page": "/data/assistants/",
+      "text": "The steps below follow each product's own screens at the time of writing.",
+      "source": "each product's own help (Claude, OpenAI, VS Code), read 3 Dec 2026 for ChatGPT",
+      "check": "A hedge: the steps are the products', not ClinX's."
+    },
+    {
+      "id": "C46",
+      "page": "/data/assistants/",
+      "text": "The second is the line HRSA titles Total Health Center, the sum of its Health Center Program grant lines 1a to 1e. The third is its accrued cost of pharmaceuticals.",
+      "source": "src/data/health-centers lines.csv for 2025: Table 9E L1g, Table 8A L8b",
+      "check": "L1g title \"Total Health Center (Sum of Lines 1a through 1e)\"; lines 1a-1e are the Health Center Program grants. L8b \"Pharmaceuticals\", column a \"Accrued Cost\"."
+    },
+    {
+      "id": "C47",
+      "page": "/data/assistants/",
+      "text": "The assistant can match the two records by the 340B ID.",
+      "source": "worker/mcp/tools.js find_filings (340B ID), health-center-tools.js (key)",
+      "check": "The server does not join the records; the assistant takes the key from the ID. The page says \"can match\"."
+    },
+    {
+      "id": "C48",
+      "page": "/data/assistants/",
+      "text": "Total Health Center (Program grant lines 1a to 1e)",
+      "source": "src/lib/assistant-example.ts REPORTED_LINES",
+      "check": "The label of Table 9E line 1g, HRSA's title shortened."
+    },
+    {
+      "id": "C49",
+      "page": "/data/assistants/",
+      "text": "This page said a health center's figures come exactly as HRSA printed them, that most Ohio health-center IDs hold the number HRSA's report uses, and that a Medicare cost report is given only for its own health center.",
+      "source": "git show origin/main:src/pages/data/assistants/index.astro",
+      "check": "Those three statements were on the page before 3 Dec 2026."
+    },
+    {
+      "id": "C50",
+      "page": "/data/assistants/",
+      "text": "Small patient counts and typed text are not given, many Ohio IDs do not hold that number, and a report asked for by Medicare number can be tied to no health center.",
+      "source": "see C26, C29, C30",
+      "check": "As those rows."
+    },
+    {
+      "id": "C51",
+      "page": "/data/assistants/",
+      "text": "It puts health centers in the order of their names, never of a figure.",
+      "source": "worker/mcp/health-center-tools.js (find_health_centers sort)",
+      "check": "Rows are sorted by name, then key; no sort by a figure is offered."
+    },
+    {
+      "id": "C52",
+      "page": "/data/assistants/",
+      "text": "The assistant reads the files as this site last published them.",
+      "source": "worker/mcp/tables.js",
+      "check": "The server reads the tables the site publishes; each table carries the day it was last brought up to date."
+    },
+    {
+      "id": "C53",
+      "page": "/data/assistants/",
+      "text": "A grant is one of several sources of a health center's income.",
+      "source": "HRSA UDS Table 9E",
+      "check": "Table 9E lists the Health Center Program grants beside other federal grants, state and local grants and other revenue."
+    }
+  ]
+}

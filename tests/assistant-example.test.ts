@@ -58,7 +58,7 @@ describe('the worked example for AI assistants', () => {
   });
 
   it('types no figure into the page and draws no conclusion', () => {
-    const section = page.slice(page.indexOf('<h2 id="example">'), page.indexOf('<h2 id="keep-in-mind">'));
+    const section = page.slice(page.indexOf('<KSection id="example"'), page.indexOf('<KSection id="keep-in-mind"'));
     expect(section).not.toMatch(/\$\d/);
     expect(section).toContain('ClinX draws no conclusion from them.');
     expect(section).not.toMatch(/\b(best|highest|lowest|worst|more than|less than|larger|smaller|exceeds?)\b|\btop /i);

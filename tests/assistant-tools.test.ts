@@ -67,7 +67,7 @@ describe('the assistants page', () => {
 
   it('builds its list from the definitions and writes no lookup by hand', () => {
     expect(page).toContain('assistantToolGroups()');
-    expect(page).toContain('<strong>{t.title}</strong>');
+    expect(page).toContain('<strong>{t.title}.</strong> {t.line}');
     for (const t of TOOLS) expect(page).not.toContain(`<strong>${t.title}`);
   });
 
@@ -80,15 +80,15 @@ describe('the assistants page', () => {
   });
 
   it('has its parts in order', () => {
-    const ids = [...page.matchAll(/<h2 id="([a-z-]+)"/g)].map((m) => m[1]);
+    const ids = [...page.matchAll(/<KSection id="([a-z-]+)"/g)].map((m) => m[1]);
     expect(ids).toEqual(['address', 'add', 'answers', 'questions', 'example', 'keep-in-mind', 'privacy', 'problem', 'code']);
-    expect(page).toContain('href="/privacy/#assistants"');
-    expect(page).toContain('href="/contact/"');
+    expect(page).toContain("href: '/privacy/#assistants'");
+    expect(page).toContain("href: '/contact/'");
     expect(page).toContain('REPOSITORIES.assistants');
   });
 
   it('has at least three questions to try for 340B and three for health centers', () => {
-    const block = page.slice(page.indexOf('const questions'), page.indexOf('---', page.indexOf('const questions')));
+    const block = page.slice(page.indexOf('const questions'), page.indexOf('];', page.indexOf('const questions')));
     const parts = block.split("label: '").slice(1);
     expect(parts.length).toBe(2);
     for (const part of parts) expect((part.match(/\?',/g) ?? []).length).toBeGreaterThanOrEqual(3);

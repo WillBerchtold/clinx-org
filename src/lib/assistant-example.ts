@@ -29,7 +29,7 @@ const FILED_LINES: readonly { schedule: string; label: string }[] = [
 
 /** The two lines of HRSA's report the example asks for. */
 const REPORTED_LINES: readonly { table: string; line: string; where: string; label: string }[] = [
-  { table: 'Table 9E', line: 'L1g', where: 'Table 9E, line 1g', label: 'Health Center Program grant' },
+  { table: 'Table 9E', line: 'L1g', where: 'Table 9E, line 1g', label: 'Total Health Center (Program grant lines 1a to 1e)' },
   { table: 'Table 8A', line: 'L8b', where: 'Table 8A, line 8b', label: 'Cost of pharmaceuticals' },
 ];
 

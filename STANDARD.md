@@ -130,6 +130,7 @@ Parts are in `src/components/kit/`, styles in `src/styles/kit.css`, types and he
 | `KCallout` | One figure met part way down a page, set large, with the sentence it supports and its source. No box |
 | `KMultiples` | Small multiples: the same small line chart for each of many things on one grid, drawn on the server. Each has its name, a short fact, an optional marked point, its largest value, the two ends of its scale in words and one line under it. The part says whether the charts share a scale and what the mark means |
 | `KPager` | At the end of a record: the record before and the record after, each named, and a link to the list they belong to. At the first or last record that side stays empty |
+| `KDoc` | An outside document in its own words: a section of a markdown file ClinX publishes unchanged. Paragraphs, sub-headings and lists are running text; each markdown table is a `KTable` whose title is spoken, not shown (`quiet`), because the document's own line leads into it, and whose source line names the document. The part carries the file's path (`data-k-doc`), and the page says once, above the first of them, whose document it is |
 | `KImage`, `KPerson` | A picture in a fixed shape (square, portrait, wide) with required alt text, its stored size and `srcset`; a logo is shown `whole`, at one small size (`size="mark"`) and, when it is drawn in light colours, on a ground that is dark in both themes (`ground="dark"`); a person as one ruled block: portrait, role and name, one to four facts, one to three actions |
 
 Rules of the kit:
@@ -142,6 +143,19 @@ Rules of the kit:
   never the meaning alone. A page that uses more than one tag says what each means in a `KTagKey`.
 - A picture has alt text that says what it shows; a button row has one main button at most; a
   disclosure never holds the only copy of a headline finding.
+- An outside document shown in its own words is drawn by `KDoc`, which marks it with the path of its
+  file (`data-k-doc="src/data/…/NAME.md"`). Inside that part, and nowhere else, two rules are left aside,
+  because the words are the document's: a dollar figure stands as the document printed it, and the
+  document's repeated phrases and sentences are not counted. In return a guard in the check compares
+  the text `KDoc` writes with the file and fails on drift it can see: a paragraph, heading or list
+  item that is not one of the file's, a table row that is not one whole row of the file, or pieces
+  out of the file's order; a picture, a form control or an attribute that could carry words; a part
+  that names no such file. The guard is not a proof, and no page says it is. It does not compare
+  case, punctuation or symbols; it skips empty cells; it lets a part leave pieces out and does not
+  hold a table of the part to one table of the file; it reads the markup and not the drawn page;
+  it leaves out every caption and every paragraph marked as a source line; and it finds the part's
+  end by counting `div` tags. What a page may say of the part is that it is drawn from the file
+  when the site is built.
 - A part of the site not yet on the kit may sit in a kit page inside `<div data-k-legacy="name">`. The
   browser checks skip inside it and print it as owed. Today that is the older state map (`StateMap`) on
   pages not yet moved to `KMap`.
@@ -163,14 +177,14 @@ fails. "Eye" means the reviewer judges it.
 | S3 one page form | Kit: `KPage` places every part; lists are ruled rows, not boxes; `KSplit` columns start at the top | The page uses no layout of its own |
 | T1 no sideways scroll | Check: `scrollWidth` is no wider than the window at 375 and 1366 px, and no block scrolls on its own | Check passes |
 | T2 designed tables | Kit: `KTable` | Every table is a `KTable` (the check fails on a bare `<table>`) |
-| D1 cents | Kit: `usd()`. Check: no dollar figure without cents unless it names its unit ("$4.2 million") | Check passes |
+| D1 cents | Kit: `usd()`. Check: no dollar figure without cents unless it names its unit ("$4.2 million"), or stands inside an outside document (`KDoc`) as that document printed it | Check passes |
 | D2 works with scripts off | Kit: charts are drawn on the server, pickers are links, the filter appears only with its script. Check: every figure is there with scripts off | Check passes |
 | D3 shallow navigation | Kit: every page but a hub cannot build without `KSideNav`, unless it stands `alone`. Check: when one page of a section has the side panel, every page of it that is not a hub has it | Build and check pass |
 | D4 the state map | Kit: `KMap`, the site's one map, on the kit's tokens. A page not yet moved keeps the older `StateMap` inside `data-k-legacy`, where the checks skip it and list it as owed. **Eye**: does a page that asks for a state lead with it | A page that asks for a state leads with it |
 | Q1 visual quality | **Eye**. The kit sets the floor; the reviewer compares with the reference pages | The review |
 | Q2 sober shapes | Check: corner radii are 4, 6, 8 or 10 px; every control is 44 px high | Check passes |
 | Q3 light and dark | Kit: token colours only. Check: contrast at least 4.5:1 (3:1 large text) in both schemes | Check passes |
-| Q4 few plain words | Check (repetition): no sentence said twice, and no run of five words in three or more places. Check (table): every claims-table row is on the page, and every finding has a row. **Reviewer** (accuracy): each row is true and its source says so, and no factual statement on the page lacks a row | Check passes; the review checks the table and the page against each other |
+| Q4 few plain words | Check (repetition): no sentence said twice, and no run of five words in three or more places. The words of an outside document (`KDoc`) are not counted; a guard compares them with their file Check (table): every claims-table row is on the page, and every finding has a row. **Reviewer** (accuracy): each row is true and its source says so, and no factual statement on the page lacks a row | Check passes; the review checks the table and the page against each other |
 
 ## Which type each template is
 

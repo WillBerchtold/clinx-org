@@ -151,6 +151,8 @@ export type Cell =
       value?: number;
       /** A tag after the text: a link and its status in one cell. */
       tag?: Tag;
+      /** The text with a document's own inline marks (code, bold) as HTML. Set by KDoc only, from text it escaped itself. */
+      marked?: string;
     };
 
 /** One event of a dated list (KEvents): the day, what kind of event it is, and the official words. */

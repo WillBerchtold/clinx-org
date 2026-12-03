@@ -111,25 +111,226 @@ export function dollarsWithoutCents(text) {
   return out;
 }
 
-/** A page without its parts that are not yet on the kit (inside a div marked data-k-legacy). */
-export function dropLegacy(html) {
-  let out = html;
-  for (;;) {
-    const start = out.search(/<div\b[^>]*\bdata-k-legacy\b/);
-    if (start === -1) return out;
+/** The start and end of every outermost div that carries `attr`, in order. */
+function markedDivs(html, attr) {
+  const open = new RegExp(`<div\\b[^>]*\\b${attr}\\b`, 'g');
+  const out = [];
+  for (let m = open.exec(html); m; m = open.exec(html)) {
     const tag = /<\/?div\b/g;
-    tag.lastIndex = start;
+    tag.lastIndex = m.index;
     let depth = 0;
-    let end = out.length;
-    for (let m = tag.exec(out); m; m = tag.exec(out)) {
-      depth += m[0] === '<div' ? 1 : -1;
+    let end = html.length;
+    for (let t = tag.exec(html); t; t = tag.exec(html)) {
+      depth += t[0] === '<div' ? 1 : -1;
       if (depth === 0) {
-        end = out.indexOf('>', m.index) + 1;
+        end = html.indexOf('>', t.index) + 1;
         break;
       }
     }
-    out = out.slice(0, start) + out.slice(end);
+    out.push({ start: m.index, end });
+    open.lastIndex = end;
   }
+  return out;
+}
+const dropMarked = (html, attr) => markedDivs(html, attr).reduceRight((out, d) => out.slice(0, d.start) + out.slice(d.end), html);
+
+/** A page without its parts that are not yet on the kit (inside a div marked data-k-legacy). */
+export const dropLegacy = (html) => dropMarked(html, 'data-k-legacy');
+
+/**
+ * A page without the outside documents it shows (KDoc: a div marked data-k-doc with the file's path).
+ * A document's words are the document's: a figure stands as it printed it, and its repeated phrases
+ * are not the page's. Nothing else is left aside inside one, and `docProblems` is a guard that compares the part with its file.
+ */
+export const dropDocs = (html) => dropMarked(html, 'data-k-doc');
+
+/** The outside documents a page shows: [{ file, html }]. */
+export function docsOf(html) {
+  return markedDivs(html, 'data-k-doc').map((d) => {
+    const block = html.slice(d.start, d.end);
+    return { file: /^<div\b[^>]*\bdata-k-doc="([^"]*)"/.exec(block)?.[1] ?? '', html: block };
+  });
+}
+
+/**
+ * What an outside document on a page must be: named by the path of a markdown file under src/data/,
+ * and made of that file's own pieces. A piece is a paragraph, a heading, a list item or a table cell.
+ * Every paragraph, heading and list item of the part must be one of the file's pieces that is not a
+ * cell, whole; a table row must be one whole row of the file, first cell to last; and all must come
+ * in the file's order. So a dropped word, two halves joined, a row cut short, a cell paired with
+ * another row's and an added sentence are caught. The part is text and tables in plain markup with
+ * every tag closed: a picture, a form control or an attribute that could carry words fails. A part
+ * may show less than the whole file. `read(path)` returns the file's text, or null when there is no
+ * such file. Returns one sentence for each fault.
+ *
+ * This is a guard against drift, not a proof, and no page says more of it. What it does not hold,
+ * some of it in the markup KDoc itself writes:
+ * - case, punctuation and symbols are not compared (`exact`): "=" may become "≠";
+ * - empty cells are skipped on both sides, so a value may move across an empty cell of its row;
+ * - a part may leave any piece out, and rows of two tables of the file may stand in one table;
+ * - every caption and every paragraph marked data-k-source is left out, however many there are;
+ * - the text is read from the markup: a word a class hides is read, what a class adds is not seen;
+ * - the part's end is found by counting div tags, comments included; loose text is compared after
+ *   the elements beside it; a paragraph inside another is not refused.
+ */
+/**
+ * Text made comparable for a document: like `flat`, but a digit stays itself, so a changed figure is a
+ * changed word, and a mark set on a letter stays too (an s with a tilde is not an s).
+ */
+const exact = (text) =>
+  text
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/&nbsp;| /g, ' ')
+    .replace(/[‐-―−]/g, '-')
+    .replace(/[^\p{L}\p{M}\p{N}$%.\- ]+/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+/** What a part that shows a document may be built from: text and tables, nothing that carries words out of sight. */
+const DOC_TAGS = new Set(['div', 'p', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'li', 'strong', 'em', 'code', 'span', 'br', 'a', 'figure', 'table', 'caption', 'colgroup', 'col', 'thead', 'tbody', 'tr', 'th', 'td']);
+const DOC_ATTRIBUTES = /^(class|id|scope|href|data-label|data-k-[a-z-]+)$/;
+/** Tags whose closing tag HTML lets a writer leave out; a part closes each one, so its rows and cells are what they look like. */
+const DOC_CLOSED = ['p', 'li', 'tr', 'th', 'td', 'caption'];
+
+/** The cells of one line of a markdown table. A bar inside a code span or after a backslash is not a divider. */
+function cellsOf(line) {
+  const cells = [];
+  let cell = '';
+  let code = false;
+  const inner = line.trim().replace(/^\|/, '').replace(/\|$/, '');
+  for (let i = 0; i < inner.length; i += 1) {
+    const ch = inner[i];
+    if (ch === '`') code = !code;
+    if (ch === '|' && !code && inner[i - 1] !== '\\') {
+      cells.push(cell);
+      cell = '';
+    } else cell += ch;
+  }
+  cells.push(cell);
+  return cells;
+}
+
+/**
+ * The pieces of a markdown file, in order: paragraphs (their lines joined), headings, list items and
+ * table cells. The list also knows its table rows (`rowOf`, not counted among its items): for each
+ * piece, the number of the row it is a cell of, or null for a piece that is not a cell.
+ */
+export function docPieces(markdown) {
+  const pieces = [];
+  const rows = []; // beside `pieces`: the row a cell belongs to
+  let row = 0;
+  const add = (text, of = null) => {
+    const piece = exact(text);
+    if (piece === '') return;
+    pieces.push(piece);
+    rows.push(of);
+  };
+  let open = null; // the paragraph or list item that the next plain line continues
+  const close = () => {
+    if (open !== null) add(open);
+    open = null;
+  };
+  for (const raw of markdown.replace(/\r\n/g, '\n').replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1').split('\n')) {
+    const line = raw.trim();
+    if (line === '') close();
+    else if (/^#{1,6}\s/.test(line)) {
+      close();
+      add(line.replace(/^#{1,6}\s+/, ''));
+    } else if (line.startsWith('|')) {
+      close();
+      if (!/^\|[\s:|-]+\|?$/.test(line)) {
+        row += 1;
+        for (const cell of cellsOf(line)) add(cell, row);
+      }
+    } else if (/^([-*+]|\d+[.)])\s+/.test(line)) {
+      close();
+      open = line.replace(/^([-*+]|\d+[.)])\s+/, '');
+    } else open = open === null ? line : `${open} ${line}`;
+  }
+  close();
+  Object.defineProperty(pieces, 'rowOf', { value: rows });
+  return pieces;
+}
+
+export function docProblems(html, read) {
+  const problems = [];
+  const files = new Map();
+  for (const doc of docsOf(mainOf(html))) {
+    if (!/^src\/data\/[\w./-]+\.md$/.test(doc.file) || doc.file.includes('..')) {
+      problems.push(`an outside document names its file as "${doc.file}"; it names a markdown file by its path under src/data/`);
+      continue;
+    }
+    if (!files.has(doc.file)) {
+      const text = read(doc.file);
+      files.set(doc.file, text === null ? null : docPieces(text));
+    }
+    const file = files.get(doc.file);
+    if (file === null) {
+      problems.push(`an outside document names ${doc.file}, and there is no such file`);
+      continue;
+    }
+    // The part is text and tables in plain markup: no picture, control or label that holds words the comparison cannot see.
+    const odd = new Set();
+    for (const m of doc.html.matchAll(/<([a-zA-Z][\w-]*)\b((?:"[^"]*"|'[^']*'|[^>"'])*)>/g)) {
+      const tag = m[1].toLowerCase();
+      if (!DOC_TAGS.has(tag)) odd.add(`<${tag}>`);
+      for (const a of m[2].replace(/"[^"]*"|'[^']*'/g, '""').matchAll(/([^\s=/"]+)(?==|\s|$)/g)) if (!DOC_ATTRIBUTES.test(a[1].toLowerCase())) odd.add(`${a[1]} on <${tag}>`);
+    }
+    for (const tag of DOC_CLOSED) {
+      const opened = (doc.html.match(new RegExp(`<${tag}\\b`, 'gi')) ?? []).length;
+      const closed = (doc.html.match(new RegExp(`</${tag}>`, 'gi')) ?? []).length;
+      if (opened !== closed) odd.add(`a <${tag}> without its closing tag`);
+    }
+    if (odd.size > 0) {
+      problems.push(`an outside document (${doc.file}) holds ${[...odd].slice(0, 4).join(', ')}; the part is text and tables in plain markup, every tag closed`);
+      continue;
+    }
+    // A cell's label for a phone is its column's heading: one of the file's pieces, like the rest.
+    const labels = [...doc.html.matchAll(/\sdata-label="([^"]*)"/g)].map((m) => exact(decode(m[1]))).filter((label) => label !== '' && !file.includes(label));
+    if (labels.length > 0) problems.push(`an outside document (${doc.file}) labels a cell "${labels[0]}", which its file does not say`);
+    // Left out of the comparison: a table's spoken title and the source line, which the part adds (data-k-source as an attribute of its own).
+    const own = doc.html
+      .replace(/<caption\b[\s\S]*?<\/caption>/gi, ' ')
+      .replace(/<p\b((?:"[^"]*"|[^>"])*)>[\s\S]*?<\/p>/gi, (whole, attrs) => (/\sdata-k-source(?=[\s=]|$)/.test(attrs.replace(/"[^"]*"/g, '""')) ? ' ' : whole));
+    // The part's pieces in order, each with its inline marks removed; the cells of one table row are one run.
+    const said = [];
+    const text = (inner) => exact(textOf(inner).replace(/\n/g, ' '));
+    const rest = own.replace(/<tr\b[^>]*>([\s\S]*?)<\/tr>|<(p|h[1-6]|li)\b[^>]*>([\s\S]*?)<\/\2>/gi, (_, row, _tag, inner) => {
+      if (row === undefined) said.push([text(inner)]);
+      else {
+        const cells = [];
+        const left = row.replace(/<(th|td)\b[^>]*>([\s\S]*?)<\/\1>/gi, (_m, _t, cell) => (cells.push(text(cell)), ' '));
+        said.push(Object.assign(cells, { row: true }), ...textOf(left).split('\n').map((s) => [exact(s)]));
+      }
+      return ' ';
+    });
+    said.push(...textOf(rest).split('\n').map((s) => [exact(s)]));
+    const added = [];
+    let at = 0;
+    let moved = null;
+    for (const { row, cells } of said.map((r) => ({ row: r.row === true, cells: r.filter((s) => s !== '') })).filter((r) => r.cells.length > 0)) {
+      const run = cells;
+      // Where the whole run stands in the file, at or after the last one found. A table row of the part
+      // is one whole row of the file, first cell to last; any other piece is a piece that is not a cell.
+      const whole = (i) => {
+        const of = file.rowOf[i];
+        if (!row) return of === null;
+        return of !== null && file.rowOf[i - 1] !== of && file.rowOf[i + run.length - 1] === of && file.rowOf[i + run.length] !== of;
+      };
+      const stands = (from) => {
+        for (let i = file.indexOf(run[0], from); i !== -1; i = file.indexOf(run[0], i + 1)) if (whole(i) && run.every((piece, k) => file[i + k] === piece)) return i;
+        return -1;
+      };
+      const found = stands(at);
+      if (found !== -1) at = found + run.length;
+      else if (stands(0) !== -1) moved ??= run[0];
+      else added.push(run.join(' | '));
+    }
+    if (added.length > 0) problems.push(`an outside document (${doc.file}) says what its file does not: "${added[0]}"${added.length > 1 ? ` (and ${added.length - 1} more)` : ''}; the part shows the file's paragraphs, list items and table rows whole`);
+    if (moved !== null) problems.push(`an outside document (${doc.file}) is out of its file's order at "${moved}"; the part keeps the file's order`);
+  }
+  return problems;
 }
 
 /** The sentences of the running text of a page: paragraphs, headings and captions, not rows of a list or cells of a table. */
@@ -163,7 +364,7 @@ export function repeatedSentences(html) {
 
 /**
  * Runs of five words that a page uses in `min` or more places (rubric Q4, nothing said three times).
- * Left out: legacy parts, tables, the list of figures that differ (KDiffs: rows of records, like a
+ * Left out: legacy parts, outside documents (KDoc), tables, the list of figures that differ (KDiffs: rows of records, like a
  * table), the side panel and other navigation, source lines, and quotations (a source's own words
  * are data, and an agency repeats its phrases from year to year), which are a blockquote or a
  * paragraph marked `data-k-quoted` (an official title, which two bills may share). A label that
@@ -175,7 +376,7 @@ export function repeatedSentences(html) {
  * delivers it, and nowhere else.
  */
 export function repeatedPhrases(html, size = 5, min = 2) {
-  const prose = dropLegacy(mainOf(html))
+  const prose = dropDocs(dropLegacy(mainOf(html)))
     .replace(/<(table|nav|aside|blockquote)\b[\s\S]*?<\/\1>/gi, '\n')
     .replace(/<p\b(?:\s+[\w-]+(?:="[^"]*")?)*?\s+data-k-quoted(?=[\s>=/])[^>]*>[\s\S]*?<\/p>/gi, '\n')
     .replace(/<ol\b[^>]*\bclass="k-diffs"[\s\S]*?<\/ol>/gi, '\n');
@@ -252,9 +453,10 @@ export function pageProblems(html) {
   // "Calculated by ClinX" is the findings' own tag and says what it means.
   tags.delete('Calculated by ClinX');
   if (tags.size > 1 && !keyed) problems.push(`uses ${tags.size} different tags and has no legend; say what each means in a KTagKey`);
-  const noCents = dollarsWithoutCents(textOf(main));
+  // An outside document's figures stand as it printed them; every figure of the page's own shows cents.
+  const noCents = dollarsWithoutCents(textOf(dropDocs(main)));
   if (noCents.length > 0) problems.push(`dollar figures without cents: ${[...new Set(noCents)].slice(0, 6).join(', ')}`);
-  const twice = repeatedSentences(dropLegacy(main));
+  const twice = repeatedSentences(dropDocs(dropLegacy(main)));
   if (twice.length > 0) problems.push(`says the same sentence twice: "${twice[0]}"${twice.length > 1 ? ` (and ${twice.length - 1} more)` : ''}`);
   const thrice = repeatedPhrases(html, 5, 3);
   if (thrice.length > 0) problems.push(`uses the same words in three or more places: "${thrice[0]} ..."${thrice.length > 1 ? ` (and ${thrice.length - 1} more)` : ''}; say a claim in the head or a finding and in the section that delivers it, nowhere else`);

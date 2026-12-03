@@ -1,0 +1,73 @@
+---
+/**
+ * An outside document, shown in its own words (rubric T2, Q4): a section of a markdown file that ClinX
+ * publishes unchanged, such as the dataset's METHODS.md. Paragraphs, sub-headings and lists are drawn as
+ * running text; each markdown table is drawn by KTable, with a source line that names the document.
+ *
+ * The part is marked with the path of the file it shows (`data-k-doc`). Inside it, and nowhere else,
+ * the checks leave two rules aside, because the words are the document's and not the page's: a dollar
+ * figure stands as the document printed it, and the document's repeated phrases are not counted. In
+ * return a guard in the check compares the text this part writes with the file (`docProblems`, which
+ * lists what it sees and what it does not). It is a guard against drift, not a proof: a page says of
+ * this part only that it is drawn from the file when the site is built.
+ *
+ * The page says once, above the first of these, whose document it is.
+ */
+import KTable from './KTable.astro';
+import { must, type Cell, type Column, type Source } from '../../lib/kit';
+import { plainText } from '../../lib/markdown';
+import { inlineHtml, type Block } from '../../lib/doc-blocks';
+
+interface Props {
+  /** Starts the ids of the tables: `<id>-table-1`, `<id>-table-2`. */
+  id: string;
+  /** The blocks of one section, from `parseSections`. */
+  blocks: readonly Block[];
+  /** The path of the file in this repository, as the check reads it: "src/data/dataset/METHODS.md". */
+  file: string;
+  /** Where a reader finds the document itself. It is the source line of every table. */
+  source: Source;
+}
+const { id, blocks, file, source } = Astro.props;
+const where = `${Astro.url.pathname}: document "${id}"`;
+must(/^src\/data\/[\w./-]+\.md$/.test(file) && !file.includes('..'), `${where} names its file by its path under src/data/, ending .md, not "${file}"`);
+must(blocks.length > 0, `${where} has nothing to show`);
+
+/** A cell that is one code and nothing else is set as a code; any other keeps the document's inline marks. */
+const cellOf = (text: string): Cell => {
+  const code = /^\x60([^\x60]+)\x60$/.exec(text);
+  if (code) return { text: code[1]!, mono: true };
+  return /[\x60*\[]/.test(text) ? { text: plainText(text), marked: inlineHtml(text) } : text;
+};
+let tables = 0;
+const drawn = blocks.map((block) => {
+  if (block.kind !== 'table') return { block, table: null };
+  tables += 1;
+  must(block.head.length >= 2, `${where}: table ${tables} needs two columns or more`);
+  const columns: Column[] = block.head.map((label, i) => ({ key: `c${i}`, label: plainText(label), kind: 'words' }));
+  const rows = block.rows.map((cells) => Object.fromEntries(columns.map((c, i) => [c.key, cellOf(cells[i] ?? '')])));
+  // A table whose first column is all codes gives that column a code's width.
+  const codes = rows.every((row) => { const first = row.c0; return typeof first === 'object' && first.mono === true; });
+  return { block, table: { id: `${id}-table-${tables}`, columns, rows, codes } };
+});
+---
+
+<div class="k-prose k-doc" data-k-part="doc" data-k-doc={file}>
+  {
+    drawn.map(({ block, table }) =>
+      block.kind === 'p' ? (
+        <p set:html={inlineHtml(block.text)} />
+      ) : block.kind === 'h3' ? (
+        <h3 id={block.id} set:html={inlineHtml(block.text)} />
+      ) : block.kind === 'list' ? (
+        <ul>
+          {block.items.map((item) => (
+            <li set:html={inlineHtml(item)} />
+          ))}
+        </ul>
+      ) : (
+        table && <KTable id={table.id} title={block.caption} columns={table.columns} rows={table.rows} source={source} quiet names={table.codes ? 'code' : undefined} />
+      ),
+    )
+  }
+</div>

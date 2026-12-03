@@ -43,6 +43,7 @@ import KMap from '../../../components/kit/KMap.astro';
 import KStory from '../../../components/kit/KStory.astro';
 import KCallout from '../../../components/kit/KCallout.astro';
 import KMultiples from '../../../components/kit/KMultiples.astro';
+import KDoc from '../../../components/kit/KDoc.astro';
 import { PAGE_TYPES, percent, usd, type Diff, type DownloadGroup, type Finding, type LinkRow, type PageType, type Source } from '../../../lib/kit';
 import { TEMPLATE_TYPES, TYPE_WORDS } from '../../../lib/kit-types';
 import { MEDICARE_DATA, MEDICARE_DOWNLOADS, areaFactors, localityName, medicareFile, rateLine, signed } from '../../../lib/hc-medicare';
@@ -51,6 +52,7 @@ import { parseCsv } from '../../../lib/csv';
 import { CONTACT_LIMITS, CONTACT_TOPICS } from '../../../lib/contact-topics';
 import { byMonth, getCalendar, latestSteps, CALENDAR_HOME } from '../../../lib/calendar';
 import { datedEvents } from '../../../lib/kit-calendar';
+import { parseSections } from '../../../lib/doc-blocks';
 import { noticeEntries, noticeTagKey } from '../../../lib/kit-notices';
 import { NOTICES_HOME, PILOT_NOTICE, getNotices } from '../../../lib/notices';
 import { drawFiguresInText, parseCents } from '../../../lib/money';
@@ -87,6 +89,12 @@ const typeLinks = PAGE_TYPES.map((t) => ({ href: pathOf(t), label: TYPE_WORDS[t]
 // A dated list for the hub page: the newest month of the 340B calendar's latest steps.
 const newestMonth = byMonth(latestSteps(getCalendar(), 5))[0];
 if (!newestMonth) throw new Error('The calendar has no step to show');
+// A passage of an outside document for the hub page: the line that leads into the table of checks, and the table.
+const DOC_FILE = 'src/data/dataset/METHODS.md';
+const docBlocks = parseSections(getDataset().methodsMarkdown).flatMap((section) => section.blocks);
+const docAt = docBlocks.findIndex((b, i) => b.kind === 'p' && docBlocks[i + 1]?.kind === 'table' && b.text.startsWith('The `verification` column'));
+if (docAt === -1) throw new Error('METHODS.md: the passage on the verification column was not found');
+const docPassage = docBlocks.slice(docAt, docAt + 2);
 // Three documents that between them show every piece of an entry: the newest one, the newest final
 // rule with a part on 340B, and the notice that opened the rebate pilot.
 const noticesData = getNotices();
@@ -366,6 +374,7 @@ const side = { back: { href: ROOT, label: 'Design standard' }, groups: [{ label:
               { part: 'KForm, KField, KTrap', does: 'A form that posts to this site: labelled fields, one button', see: { text: 'This page', href: '#form' } },
               { part: 'KPager', does: 'The record before and the record after, and the list they belong to', see: { text: 'Record', href: pathOf('record') } },
               { part: 'KEvents', does: 'A dated list: the day, the kind, the links, the official words', see: { text: 'This page', href: '#events' } },
+              { part: 'KDoc', does: 'An outside document in its own words, its tables as kit tables', see: { text: 'This page', href: '#doc' } },
               { part: 'KEntries', does: 'A list of documents: the number, the official title, a sentence, the facts, where to read it', see: { text: 'This page', href: '#entries' } },
               { part: 'KMore, KMoreList', does: 'Detail a reader opens, there with scripts off', see: { text: 'Record', href: `${pathOf('record')}#years` } },
               { part: 'KHead, with a lead', does: 'The findings in the head: one figure large, two to four beside it', see: { text: 'Report', href: pathOf('report') } },
@@ -468,6 +477,9 @@ const side = { back: { href: ROOT, label: 'Design standard' }, groups: [{ label:
           <div class="k-prose">
             <p>The charts show what the registry records month by month. They do not show what any law caused.</p>
           </div>
+        </KSection>
+        <KSection id="doc" title="An outside document, in its own words" point="A passage of the 340B dataset's methods file, drawn from the file as it stands.">
+          <KDoc id="doc-passage" blocks={docPassage} file={DOC_FILE} source={{ href: `${REPOSITORIES.dataset}/blob/main/METHODS.md`, label: 'METHODS.md in the dataset repository' }} />
         </KSection>
         <KPerson
           id="founder"

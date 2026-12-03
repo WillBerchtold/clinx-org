@@ -9,6 +9,9 @@
  * (`sort`): the server draws one order and says which (`sorted`); the script (src/scripts/kit-table.ts)
  * turns the headings into buttons that re-sort the rows. With scripts off the table reads whole, in
  * the order drawn. A KFilter narrows the rows by the id `<id>-rows`.
+ *
+ * `quiet` keeps the title for a screen reader only: for a table inside an outside document (KDoc),
+ * where the document's own line leads into the table and a second heading would say it twice.
  */
 import KTag from './KTag.astro';
 import { facetAttributes, must, type Cell, type Column, type Facets, type Sorted, type Source } from '../../lib/kit';
@@ -28,10 +31,15 @@ interface Props {
   sorted?: Sorted;
   /** What each row is filed under, in the order of `rows`, for a filter's choices. */
   facets?: readonly Facets[];
+  /** The title is spoken, not shown. */
+  quiet?: boolean;
+  /** The name column holds short codes: it is as wide as a code, and the words beside it take the rest. */
+  names?: 'code' | undefined;
 }
-const { id, title, point, columns, rows, source, width = 'normal', sorted, facets } = Astro.props;
+const { id, title, point, columns, rows, source, width = 'normal', sorted, facets, quiet = false, names } = Astro.props;
 const where = `${Astro.url.pathname}: table "${id}"`;
 must(columns.length >= 2, `${where} needs a name column and at least one value column`);
+must(!quiet || point === undefined, `${where}: a quiet table shows no title, so it takes no point`);
 const [nameCol, ...valueCols] = columns as [Column, ...Column[]];
 const key = columns.filter((c) => c.full);
 const isFigure = (c: Column): boolean => (c.kind ?? 'figure') === 'figure';
@@ -84,12 +92,16 @@ const ariaSort = (c: Column): 'ascending' | 'descending' | 'none' | undefined =>
 const sortValue = (c: Column, v: Full): string | undefined => (!c.sort ? undefined : typeof v.value === 'number' ? String(v.value) : sortKind(c) === 'text' ? v.text : undefined);
 ---
 
-<figure class:list={['k-table', 'k-noted', { 'is-stack': stack, 'cols-narrow': width === 'narrow', 'cols-wide': width === 'wide' }]} id={id} data-k-part="table">
+<figure class:list={['k-table', 'k-noted', { 'is-stack': stack, 'cols-narrow': width === 'narrow', 'cols-wide': width === 'wide', 'names-code': names === 'code' }]} id={id} data-k-part="table">
   <div class="k-block">
-    <figcaption class="k-table-head k-block">
-      <h3 id={`${id}-h`}>{title}</h3>
-      {point && <p class="k-point">{point}</p>}
-    </figcaption>
+    {
+      !quiet && (
+        <figcaption class="k-table-head k-block">
+          <h3 id={`${id}-h`}>{title}</h3>
+          {point && <p class="k-point">{point}</p>}
+        </figcaption>
+      )
+    }
     <table data-k-sortable={sortable.length > 0 ? '' : undefined}>
       <caption class="visually-hidden">{title}</caption>
       <colgroup>
@@ -116,7 +128,7 @@ const sortValue = (c: Column, v: Full): string | undefined => (!c.sort ? undefin
               <tr data-k-item {...facetAttributes(facets?.[i])}>
                 <th scope="row" data-k-v={sortValue(nameCol, name)}>
                   <span class:list={{ 'k-cell-tagged': Boolean(name.tag) }}>
-                    {name.href ? <a href={name.href}>{name.text}</a> : name.mono ? <code>{name.text}</code> : name.text}
+                    {name.marked !== undefined ? <Fragment set:html={name.marked} /> : name.href ? <a href={name.href}>{name.text}</a> : name.mono ? <code>{name.text}</code> : name.text}
                     {name.tag && <KTag label={name.tag.label} tone={name.tag.tone ?? 'plain'} />}
                   </span>
                   {name.sub && <span class="k-sub">{name.sub}</span>}
@@ -136,7 +148,7 @@ const sortValue = (c: Column, v: Full): string | undefined => (!c.sort ? undefin
                         {/* A cell with no value keeps the bar's place, so its words stay in the figure's column. */}
                         {c.bar && bar === null && <i />}
                         <span>
-                          {v.href ? <a href={v.href}>{v.text}</a> : v.mono ? <code>{v.text}</code> : v.text}
+                          {v.marked !== undefined ? <Fragment set:html={v.marked} /> : v.href ? <a href={v.href}>{v.text}</a> : v.mono ? <code>{v.text}</code> : v.text}
                           {v.sub && <span class="k-sub">{v.sub}</span>}
                         </span>
                         {v.tag && <KTag label={v.tag.label} tone={v.tag.tone ?? 'plain'} />}

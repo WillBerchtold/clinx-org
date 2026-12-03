@@ -12,6 +12,8 @@
 //        of five words in three or more places, and no style typed into a tag. Pages of one section
 //        agree on the side panel. Every kit page is covered by a claims table
 //        (reviews/claims-tables/*.json) whose rows are on the page and cover every finding.
+//        An outside document on a page (KDoc, marked data-k-doc with its file's path) keeps its own
+//        figures and phrases; a guard compares its text with the file (docProblems: what it sees and what it does not).
 //     --phrases also lists the runs of five words a page uses in two places (allowed; for the builder).
 //   node scripts/check-standard.mjs --browser <folder with playwright-core> [--only <path>] [--all] [dist-folder]
 //     Also opens kit pages in a browser, from the dist folder on disk, at 375 and 1366 px in the light
@@ -31,7 +33,7 @@ import { homedir } from 'node:os';
 import { createRequire } from 'node:module';
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CONTROL_PX, PAGE_TYPES, RADII_PX, SPACING_PX, claimsTableProblems, hasSidePanel, pageProblems, siblingProblems, tokenProblems, typeMap, typeTable, repeatedPhrases } from './standard/rules.mjs';
+import { CONTROL_PX, PAGE_TYPES, RADII_PX, SPACING_PX, claimsTableProblems, docProblems, hasSidePanel, pageProblems, siblingProblems, tokenProblems, typeMap, typeTable, repeatedPhrases } from './standard/rules.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -114,6 +116,8 @@ for (const file of walk(dist, (p) => p.endsWith('.html')).sort()) {
   const url = '/' + relative(dist, file).replace(/index\.html$/, '');
   pages.push({ url, type, side: hasSidePanel(html) });
   for (const message of pageProblems(html)) fail(url, message);
+  // An outside document is held to its file: the two rules it is spared apply to the file's own words only.
+  for (const message of docProblems(html, (file) => (existsSync(join(root, file)) ? readFileSync(join(root, file), 'utf8') : null))) fail(url, message);
   const mine = coveredBy(url);
   if (mine.length === 0) fail(url, 'no claims table covers this page; list its factual statements and their sources in reviews/claims-tables/ (STANDARD.md, "The claims table")');
   if (mine.length > 1) fail(url, `covered by more than one claims table (${mine.map((t) => t.name).join(', ')})`);

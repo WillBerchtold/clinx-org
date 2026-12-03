@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { claimsTableProblems, declarationsOf, dollarsWithoutCents, dropLegacy, flat, pageProblems, repeatedPhrases, repeatedSentences, siblingProblems, tokenProblems, typeMap, typeTable, PAGE_TYPES as RULE_TYPES } from '../scripts/standard/rules.mjs';
+import { claimsTableProblems, declarationsOf, docProblems, dollarsWithoutCents, dropDocs, dropLegacy, flat, pageProblems, repeatedPhrases, repeatedSentences, siblingProblems, tokenProblems, typeMap, typeTable, PAGE_TYPES as RULE_TYPES } from '../scripts/standard/rules.mjs';
 import { PAGE_TYPES } from '../src/lib/kit';
 import { TEMPLATE_TYPES, TYPE_WORDS } from '../src/lib/kit-types';
 
@@ -186,5 +186,87 @@ describe('the claims table (Q4, accuracy)', () => {
     expect(found).toContain('does not say "The rate fell."');
     expect(found).toContain('has no row in the claims table');
     expect(found).toContain('"source" is missing');
+  });
+});
+
+describe('an outside document on a page (KDoc)', () => {
+  const file = '# Methods\n\nThe program paid **$812.9M** in 2024, as the report prints it.\n\n| Value | Meaning |\n|---|---|\n| `both` | The two reads agree |\n';
+  const read = (path: string): string | null => (path === 'src/data/dataset/METHODS.md' ? file : null);
+  const doc = (inside: string, path = 'src/data/dataset/METHODS.md'): string => `<div class="k-prose k-doc" data-k-part="doc" data-k-doc="${path}">${inside}</div>`;
+  const words = '<p>The program paid <strong>$812.9M</strong> in 2024, as the report prints it.</p>';
+  const table = '<figure data-k-part="table"><div><table><caption>Methods: a table</caption><tr><th>Value</th><th>Meaning</th></tr><tr><th><code>both</code></th><td>The two reads agree</td></tr></table></div><p data-k-note data-k-source>Source: <a href="/x">METHODS.md</a>.</p></figure>';
+  const page = (body: string): string =>
+    `<html><body data-k-type="story"><main><header data-k-part="head"><p data-k-why>Why it matters.</p><p data-k-reader>For a reader.</p></header>${body}</main></body></html>`;
+
+  it('drops the part and nothing around it', () => {
+    expect(dropDocs(`<p>a</p>${doc('<div><p>x</p></div>')}<p>b</p>`)).toBe('<p>a</p><p>b</p>');
+  });
+  it('lets a figure stand as the document printed it, and only inside the part', () => {
+    expect(pageProblems(page(doc(words))).join(' | ')).not.toContain('without cents');
+    expect(pageProblems(page(`${doc(words)}<p>The page adds $812.9M of its own.</p>`)).join(' | ')).toContain('dollar figures without cents: $812.9');
+  });
+  it('does not count the document\u2019s repeated words, and still counts the page\u2019s own', () => {
+    const said = '<p>The reader was given only the page images of that filing.</p>';
+    expect(pageProblems(page(doc(said + said + said))).join(' | ')).not.toMatch(/same sentence|same words/);
+    expect(pageProblems(page(said + said + said)).join(' | ')).toMatch(/same sentence/);
+  });
+  it('passes a part made of its file\u2019s words, with its tables\u2019 spoken titles and source lines', () => {
+    expect(docProblems(page(doc(words + table)), read)).toEqual([]);
+  });
+  it('fails a part that says what the file does not, changes a figure, or names no file', () => {
+    expect(docProblems(page(doc(`${words}<p>ClinX thinks this is high.</p>`)), read).join(' | ')).toContain('says what its file does not: "clinx thinks this is high."');
+    expect(docProblems(page(doc(words.replace('812.9', '912.9'))), read).join(' | ')).toContain('says what its file does not');
+    expect(docProblems(page(doc(words, 'src/data/dataset/OTHER.md')), read).join(' | ')).toContain('there is no such file');
+    expect(docProblems(page(doc(words, '../secrets.md')), read).join(' | ')).toContain('names a markdown file by its path under src/data/');
+    expect(docProblems(page(doc(words, '')), read).join(' | ')).toContain('names a markdown file by its path under src/data/');
+  });
+  it('holds each paragraph and cell to the file whole, and the part to the file\u2019s order', () => {
+    const two = `${file}| \`one\` | Only one read was made |\n\nNo row was read by a person.\n`;
+    const reads = (path: string): string | null => (path === 'src/data/dataset/METHODS.md' ? two : null);
+    const cells = (a: string, b: string, c: string, d: string): string => `<table><tr><th><code>${a}</code></th><td>${b}</td></tr><tr><th><code>${c}</code></th><td>${d}</td></tr></table>`;
+    expect(docProblems(page(doc(cells('both', 'The two reads agree', 'one', 'Only one read was made'))), reads)).toEqual([]);
+    // A meaning moved to another value.
+    expect(docProblems(page(doc(cells('both', 'Only one read was made', 'one', 'The two reads agree'))), reads).join(' | ')).toContain('says what its file does not: "both | only one read was made"');
+    // A true row shown after a later one.
+    expect(docProblems(page(doc(cells('one', 'Only one read was made', 'both', 'The two reads agree'))), reads).join(' | ')).toContain('out of its file');
+    // A word dropped from the start, a piece cut from the middle, and marks that split a sentence into true halves.
+    expect(docProblems(page(doc('<p>row was read by a person.</p>')), reads).join(' | ')).toContain('says what its file does not');
+    expect(docProblems(page(doc('<p>am paid</p>')), reads).join(' | ')).toContain('says what its file does not');
+    expect(docProblems(page(doc('<p><strong>row was</strong> read by <strong>a person</strong>.</p>')), reads).join(' | ')).toContain('says what its file does not');
+    // Words carried where the comparison cannot see them, a tag left open, and a lookalike character.
+    expect(docProblems(page(doc(`${words}<img alt="ClinX adds this">`)), reads).join(' | ')).toContain('holds <img>');
+    expect(docProblems(page(doc(`${words}<p title="more">No row was read by a person.</p>`)), reads).join(' | ')).toContain('title on <p>');
+    expect(docProblems(page(doc('<table><tr><th><code>both</code><tr><td>Only one read was made</td></tr></table>')), reads).join(' | ')).toContain('without its closing tag');
+    expect(docProblems(page(doc(words.replace('$812.9M', '$\uff11812.9M'))), reads).join(' | ')).toContain('says what its file does not');
+    expect(docProblems(page(doc(words.replace('2024', '\u22122024'))), reads).join(' | ')).toContain('says what its file does not');
+    expect(docProblems(page(doc(`${words}<p class="data-k-source">ClinX adds this.</p>`)), reads).join(' | ')).toContain('says what its file does not');
+    expect(docProblems(page(doc('<table><tr><th>Value</th><th>Meaning</th></tr><tr><th><code>both</code></th><td data-label="Verdict">The two reads agree</td></tr></table>')), reads).join(' | ')).toContain('labels a cell "verdict"');
+    // Text outside any paragraph or cell.
+    expect(docProblems(page(doc(`${words}<div>ClinX adds this.</div>`)), reads).join(' | ')).toContain('says what its file does not: "clinx adds this."');
+  });
+  it('holds a table row to one whole row of the file, and a paragraph to a piece that is not a cell', () => {
+    const two = `${file}| \`one\` | Only one read was made |\n\nNo row was read by a person.\n`;
+    const reads = (path: string): string | null => (path === 'src/data/dataset/METHODS.md' ? two : null);
+    const rows = (...of: string[][]): string => `<table>${of.map((cells) => `<tr>${cells.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
+    expect(docProblems(page(doc(rows(['both', 'The two reads agree'], ['one', 'Only one read was made']))), reads)).toEqual([]);
+    // A row cut to its value, and a row cut to its meaning.
+    expect(docProblems(page(doc(rows(['both']))), reads).join(' | ')).toContain('says what its file does not: "both"');
+    expect(docProblems(page(doc(rows(['The two reads agree']))), reads).join(' | ')).toContain('says what its file does not: "the two reads agree"');
+    // The same cells in the file's order, grouped across its rows: a meaning beside the next row's value.
+    expect(docProblems(page(doc(rows(['both'], ['The two reads agree', 'one'], ['Only one read was made']))), reads).join(' | ')).toContain('says what its file does not');
+    // Two rows of the file run together as one, and a cell set as a paragraph.
+    expect(docProblems(page(doc(rows(['both', 'The two reads agree', 'one', 'Only one read was made']))), reads).join(' | ')).toContain('says what its file does not');
+    expect(docProblems(page(doc('<p>The two reads agree</p>')), reads).join(' | ')).toContain('says what its file does not');
+    // A paragraph of the file set as a table row.
+    expect(docProblems(page(doc(rows(['No row was read by a person.']))), reads).join(' | ')).toContain('says what its file does not');
+  });
+  it('sees a mark set on a letter', () => {
+    const reads = (path: string): string | null => (path === 'src/data/dataset/METHODS.md' ? 'No rows were read by a person.\n' : null);
+    expect(docProblems(page(doc('<p>No rows were read by a person.</p>')), reads)).toEqual([]);
+    // An s with a tilde above has no single character of its own, so it stays a letter and a mark.
+    expect(docProblems(page(doc('<p>No rows\u0303 were read by a person.</p>')), reads).join(' | ')).toContain('says what its file does not');
+    // A letter and its mark that do have one character compare equal to it, as before.
+    const cafe = (path: string): string | null => (path === 'src/data/dataset/METHODS.md' ? 'The caf\u00e9 was read.\n' : null);
+    expect(docProblems(page(doc('<p>The cafe\u0301 was read.</p>')), cafe)).toEqual([]);
   });
 });

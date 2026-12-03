@@ -1,0 +1,17 @@
+---
+/**
+ * A box people never see or reach, inside a KForm. Automated senders fill it in, and the server drops
+ * what they send. It is hidden from screen readers and skipped by the Tab key.
+ */
+interface Props {
+  id: string;
+  /** The name the server looks for. */
+  name: string;
+}
+const { id, name } = Astro.props;
+---
+
+<div class="k-trap" aria-hidden="true">
+  <label for={id}>Leave this box empty</label>
+  <input class="k-control" id={id} name={name} type="text" tabindex="-1" autocomplete="off" />
+</div>

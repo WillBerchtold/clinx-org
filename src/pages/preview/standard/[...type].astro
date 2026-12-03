@@ -29,6 +29,9 @@ import KCode from '../../../components/kit/KCode.astro';
 import KMore from '../../../components/kit/KMore.astro';
 import KMoreList from '../../../components/kit/KMoreList.astro';
 import KPerson from '../../../components/kit/KPerson.astro';
+import KForm from '../../../components/kit/KForm.astro';
+import KField from '../../../components/kit/KField.astro';
+import KTrap from '../../../components/kit/KTrap.astro';
 import KEvents from '../../../components/kit/KEvents.astro';
 import KImage from '../../../components/kit/KImage.astro';
 import KDiffs from '../../../components/kit/KDiffs.astro';
@@ -44,6 +47,7 @@ import { TEMPLATE_TYPES, TYPE_WORDS } from '../../../lib/kit-types';
 import { MEDICARE_DATA, MEDICARE_DOWNLOADS, areaFactors, localityName, medicareFile, rateLine, signed } from '../../../lib/hc-medicare';
 import { formatDay } from '../../../lib/hc-records';
 import { parseCsv } from '../../../lib/csv';
+import { CONTACT_LIMITS, CONTACT_TOPICS } from '../../../lib/contact-topics';
 import { byMonth, getCalendar, latestSteps, CALENDAR_HOME } from '../../../lib/calendar';
 import { datedEvents } from '../../../lib/kit-calendar';
 import { drawFiguresInText, parseCents } from '../../../lib/money';
@@ -350,6 +354,7 @@ const side = { back: { href: ROOT, label: 'Design standard' }, groups: [{ label:
               { part: 'KActions', does: 'One to three links drawn as buttons', see: { text: 'This page, under the title', href: ROOT } },
               { part: 'KTag, KTagKey', does: 'A small label on a thing, and the line that says what each label means', see: { text: 'Directory', href: `${pathOf('directory')}#states` } },
               { part: 'KCode', does: 'An address or a command to copy', see: { text: 'This page', href: '#checks' } },
+              { part: 'KForm, KField, KTrap', does: 'A form that posts to this site: labelled fields, one button', see: { text: 'This page', href: '#form' } },
               { part: 'KPager', does: 'The record before and the record after, and the list they belong to', see: { text: 'Record', href: pathOf('record') } },
               { part: 'KEvents', does: 'A dated list: the day, the kind, the links, the official words', see: { text: 'This page', href: '#events' } },
               { part: 'KMore, KMoreList', does: 'Detail a reader opens, there with scripts off', see: { text: 'Record', href: `${pathOf('record')}#years` } },
@@ -386,6 +391,17 @@ const side = { back: { href: ROOT, label: 'Design standard' }, groups: [{ label:
           <div class="k-prose">
             <p>With <code>--browser</code> and the folder that holds the browser library, the same command also opens the kit pages at two widths, in the light and the dark scheme, and with scripts off.</p>
           </div>
+        </KSection>
+        <KSection id="form" title="A form: fields, one button" point="The fields of the contact form, as a sample. A field that is not required says so in its label.">
+          <KForm id="sample-form" label="A sample of the contact form" action="/api/contact" send="Send message" sample>
+            <KField id="f-name" name="name" label="Your name" autocomplete="name" maxlength={CONTACT_LIMITS.name} width="half" />
+            <KField id="f-email" name="email" label="Your email" kind="email" autocomplete="email" maxlength={CONTACT_LIMITS.email} hint="Used only to reply to you." width="half" />
+            <KField id="f-org" name="organization" label="Organization" autocomplete="organization" maxlength={CONTACT_LIMITS.organization} optional width="half" />
+            <KField id="f-topic" name="topic" label="Subject" kind="select" options={CONTACT_TOPICS} choose="Choose a subject" width="half" />
+            <KField id="f-message" name="message" label="Your message" kind="textarea" maxlength={CONTACT_LIMITS.message} hint="Please leave out patient details. Nothing here needs them." count />
+            <KTrap id="f-website" name="website" />
+            <Fragment slot="note">This sample sends nothing. The form that does is on <a href="/contact/">the contact page</a>.</Fragment>
+          </KForm>
         </KSection>
         <KSection id="events" title="A dated list, a day on the left" point="The newest steps on the 340B calendar. A row holds the kind of step, its links, the official words and the official page.">
           <KEvents id="events-newest" title={newestMonth.label} events={datedEvents(newestMonth.events, { showPlace: true })} />

@@ -1,0 +1,69 @@
+---
+/**
+ * One field of a KForm: its label above it, the control at the one control height, and a hint under
+ * it. A field that is not required says "optional" in its label, so nothing depends on a mark or a
+ * colour. A field the browser finds wrong after the reader has used it gets a warning edge; the
+ * browser's own message says what is wrong.
+ *
+ * `count` shows how much of a long text's limit is used, once its script runs.
+ */
+import { must } from '../../lib/kit';
+
+interface Props {
+  id: string;
+  /** The name the value is posted under. */
+  name: string;
+  label: string;
+  /** A line of text, an address, a choice from a list, or a long text. */
+  kind?: 'text' | 'email' | 'select' | 'textarea';
+  /** Left out, the field is required. */
+  optional?: boolean;
+  /** One line under the control. */
+  hint?: string;
+  maxlength?: number;
+  /** What the browser may fill in: "name", "email", "organization". */
+  autocomplete?: 'name' | 'email' | 'organization' | 'off';
+  /** The choices of a select, and the words shown before one is chosen. */
+  options?: readonly { value: string; label: string }[];
+  choose?: string;
+  /** The height of a long text, in lines. */
+  rows?: number;
+  /** Show how many characters of `maxlength` are used. */
+  count?: boolean;
+  /** Half fields sit two to a row on a wide screen. */
+  width?: 'half' | 'full';
+}
+const { id, name, label, kind = 'text', optional = false, hint, maxlength, autocomplete, options = [], choose, rows = 8, count = false, width = 'full' } = Astro.props;
+const where = `${Astro.url.pathname}: field "${id}"`;
+must(kind !== 'select' || (options.length >= 2 && choose !== undefined), `${where}: a select needs its choices and the words shown before one is chosen`);
+must(!count || (kind === 'textarea' && maxlength !== undefined), `${where}: a count belongs to a long text with a limit`);
+const hintId = hint || count ? `${id}-hint` : undefined;
+---
+
+<div class:list={['k-form-field', { 'is-half': width === 'half' }]}>
+  <label for={id}>{label}{optional && <span class="k-form-optional"> optional</span>}</label>
+  {
+    kind === 'select' ? (
+      <select class="k-control" id={id} name={name} required={!optional} aria-describedby={hintId}>
+        <option value="" selected disabled>{choose}</option>
+        {options.map((o) => <option value={o.value}>{o.label}</option>)}
+      </select>
+    ) : kind === 'textarea' ? (
+      <textarea class="k-control" id={id} name={name} rows={rows} maxlength={maxlength} required={!optional} aria-describedby={hintId}></textarea>
+    ) : (
+      <input class="k-control" id={id} name={name} type={kind} inputmode={kind === 'email' ? 'email' : undefined} autocomplete={autocomplete} maxlength={maxlength} required={!optional} aria-describedby={hintId} />
+    )
+  }
+  {
+    hintId && (
+      <p class="k-form-hint" id={hintId}>
+        {hint && <span>{hint}</span>}
+        {count && (
+          <span class="k-form-count" data-k-count={id} hidden>
+            <span data-k-count-now>0</span> of {maxlength!.toLocaleString('en-US')}
+          </span>
+        )}
+      </p>
+    )
+  }
+</div>

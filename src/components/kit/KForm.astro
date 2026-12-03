@@ -1,0 +1,57 @@
+---
+/**
+ * A form that posts to this site (rubric U3, S3): fields on a two-column grid, one Send button, and
+ * one line beside it that says where what is typed goes. It works with scripts off: it is an ordinary
+ * form, and the browser checks the required fields. No box around it; the fields are the shape.
+ *
+ * A page that posts a form says so on KPage (`postsForm`), which lets the browser send it.
+ * `sample` draws the form for a reference page: a group of fields that is not a form element, with the
+ * button off, and a note that says it sends nothing.
+ * Slots: (default) KField after KField, and a KTrap where the form has one; `hidden` the hidden
+ * fields a page's own script fills in; `note` the line beside the button.
+ */
+import { must } from '../../lib/kit';
+
+interface Props {
+  id: string;
+  /** What the form is, for a screen reader: "Send a message to ClinX". */
+  label: string;
+  /** Where the form posts: a path on this site. */
+  action: string;
+  /** The words on the button. */
+  send: string;
+  /** A data attribute the page's own script finds the form by: "data-contact-form". */
+  hook?: `data-${string}`;
+  /** A form shown as an example: it sends nothing. */
+  sample?: boolean;
+}
+const { id, label, action, send, hook, sample = false } = Astro.props;
+must(action.startsWith('/') && !action.startsWith('//'), `${Astro.url.pathname}: form "${id}" posts to a path on this site, not "${action}"`);
+must(!sample || Astro.slots.has('note'), `${Astro.url.pathname}: a sample form says in its note that it sends nothing`);
+---
+
+{
+  /* A sample is not a form element: only the contact page may hold one (scripts/check-dist.mjs). */
+  sample ? (
+    <div class="k-form k-block" id={id} role="group" aria-label={label} data-k-part="form">
+      <div class="k-form-fields"><slot /></div>
+      <div class="k-form-send">
+        <button class="btn accent" type="button" disabled>{send}</button>
+        <p class="k-note"><slot name="note" /></p>
+      </div>
+    </div>
+  ) : (
+    <form class="k-form k-block" id={id} method="post" action={action} aria-label={label} data-k-part="form" {...(hook ? { [hook]: '' } : {})}>
+      <div class="k-form-fields"><slot /></div>
+      <slot name="hidden" />
+      <div class="k-form-send">
+        <button class="btn accent" type="submit">{send}</button>
+        {Astro.slots.has('note') && <p class="k-note"><slot name="note" /></p>}
+      </div>
+    </form>
+  )
+}
+
+<script>
+  import '../../scripts/kit-form';
+</script>

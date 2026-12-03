@@ -210,7 +210,7 @@ const download = async (name: string) => {
 const rateDownloads: DownloadGroup[] =
   view === 'report'
     ? [
-        { title: 'The rate and the area factors', note: 'The two files this page is drawn from.', files: [await download('rate.csv'), await download('gaf.csv')] },
+        { title: 'The rate and the area factors', id: 'rate-files', href: pathOf('record'), note: 'The two files this page is drawn from.', files: [{ ...(await download('rate.csv')), id: 'rate-csv' }, await download('gaf.csv')] },
         { title: 'The physician fee schedule', note: 'The fee schedule\u2019s own factors, in a file of their own.', files: [await download('fee-schedule.csv')] },
       ]
     : [];

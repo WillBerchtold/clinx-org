@@ -3,7 +3,9 @@
  * The downloads of a page: each file named and dated (rubric U3). `asFiled` says, once, that the files
  * keep each figure as the agency published it (rubric D1). A file may carry its SHA-256, shown as one
  * fixed-width line under it, so a reader can confirm a copy. A long list is split into `groups`, each
- * under its own heading with a sentence on what its files have in common.
+ * under its own heading with a sentence on what its files have in common. A file's row and a group's
+ * heading may carry an address (`id`) that another page links to; a row reached by its address is
+ * marked. A group's heading may link to the page that tells more of its files (`href`).
  */
 import { must, type Download, type DownloadGroup } from '../../lib/kit';
 import KSection from './KSection.astro';
@@ -21,12 +23,18 @@ interface Props {
 const { id = 'downloads', title = 'Downloads', point, files, groups, asFiled = false } = Astro.props;
 const where = Astro.url.pathname;
 must((files !== undefined) !== (groups !== undefined), `${where}: downloads take a list of files or groups of files, one of the two`);
-const lists: readonly { title?: string; note?: string; files: readonly Download[] }[] = groups ?? [{ files: files ?? [] }];
+const lists: readonly { title?: string; id?: string; href?: string; note?: string; files: readonly Download[] }[] = groups ?? [{ files: files ?? [] }];
 const every = lists.flatMap((g) => g.files);
 must(every.length > 0 && lists.every((g) => g.files.length > 0), `${where}: a list of downloads holds at least one file`);
 must(every.every((f) => f.date && f.file && f.holds), `${where}: every download needs its file name, what it holds and its date`);
 must(every.every((f) => f.sha256 === undefined || /^[0-9a-f]{64}$/.test(f.sha256)), `${where}: a download's sha256 is 64 hex characters in lower case`);
 const hashed = every.some((f) => f.sha256);
+// The addresses of the part: the ones the page gives, and a number for a group that has none.
+const heads = lists.map((g, n) => g.id ?? `${id}-g${n + 1}`);
+const given = [...lists.flatMap((g) => (g.id === undefined ? [] : [g.id])), ...every.flatMap((f) => (f.id === undefined ? [] : [f.id]))];
+must(given.every((a) => /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(a)), `${where}: an address in the downloads is lower-case words joined by hyphens`);
+must(new Set([id, ...heads, ...given]).size === 1 + heads.length + every.filter((f) => f.id !== undefined).length, `${where}: every address in the downloads is used once`);
+must(lists.every((g) => g.href === undefined || /^\/(?!\/)/.test(g.href)), `${where}: a group of downloads links to a page of this site, by its path`);
 ---
 
 <KSection id={id} title={title} {...(point ? { point } : {})}>
@@ -37,13 +45,13 @@ const hashed = every.some((f) => f.sha256);
           <div class="k-block">
             {g.title && (
               <div class="k-table-head k-block">
-                <h3 id={`${id}-g${n + 1}`}>{g.title}</h3>
+                <h3 id={heads[n]}>{g.href ? <a href={g.href}>{g.title}</a> : g.title}</h3>
                 {g.note && <p class="k-point">{g.note}</p>}
               </div>
             )}
-            <ul class="k-rows is-files" aria-labelledby={g.title ? `${id}-g${n + 1}` : undefined}>
+            <ul class="k-rows is-files" aria-labelledby={g.title ? heads[n] : undefined}>
               {g.files.map((f) => (
-                <li class:list={{ 'has-hash': f.sha256 }}>
+                <li id={f.id} class:list={{ 'has-hash': f.sha256 }}>
                   <a class="k-row" href={f.href} download>
                     <span class="k-row-main"><strong>{f.file}</strong><span>{f.holds}</span></span>
                     <span class="k-row-meta" data-k-dated>{f.size ? `${f.size} · ` : ''}{f.date}</span>

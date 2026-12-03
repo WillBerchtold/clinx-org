@@ -1,29 +1,183 @@
-{"template":"data/assistants/index","hash":"sha256:468496bcea9832904386ae6442ff613b7059694f10676f94d770fe688d92bfd0","date":"2026-12-03","verdict":"PASS","delta":{"of":"sha256:5e5b205606b92b2409d665a07d922b7f95f61ab3295c27565b67ac80949f3c84","run":"ab9aa7f040fac8688","diff":"0324d52..5718b02","fixed":["F1","F2","F6"]},"reviewer":{"role":"checker","agent":"checker-assistants-02","run":"a1c61b5c9fdac169e","date":"2026-12-03"},"builder":{"agent":"git:5718b02"},"samples":["/data/assistants/"],"summary":"F1, F2 and the new F6 are fixed: the $0.00 rows, the ChatGPT steps and the Ohio ID counts all have correct rows; only lows remain.","rubric":{
-"U1":{"result":"PASS","note":"Carried from ab9aa7f040fac8688; the diff changed only the lede's closing words ('the rows and where each one came from'); the head still names the reader and the use. Low F5 carried."},
-"U2":{"result":"N/A","note":"Carried from ab9aa7f040fac8688; untouched by the diff. A how-to and reference page, no data to pick."},
-"U3":{"result":"PASS","note":"check-standard: All checks pass (re-run at 5718b02). Carried from ab9aa7f040fac8688; the table sources and buttons are unchanged. The new correction aside sits inside What to keep in mind, which keeps its heading."},
-"U4":{"result":"N/A","note":"Carried N/A. Recomputed again: H18, I27, I38, Table 9E 1g and 8A 8b for 050640 and 056440 match the page (12708722.27, 11276445.01, 0, 2756624, 9158548; 1953266.14, 1345125.22, 0, 4713678, 2187088)."},
-"U5":{"result":"PASS","note":"check-standard: All checks pass. Every section keeps its heading; the table title changed only in the Table 9E label."},
-"S1":{"result":"PASS","note":"check-standard: All checks pass. Gap histogram at 1366 light: 8, 12, 16, 24, 32, 56 px and 0.5 px thead gaps; the 375 and 1366 dark views measured the same page."},
-"S2":{"result":"PASS","note":"check-standard: All checks pass. noteGaps is empty at 375 and 1366. The correction aside has a clear gap above and below it in the 375 light and 1366 dark crops of What to keep in mind."},
-"S3":{"result":"PASS","note":"Carried from ab9aa7f040fac8688; untouched by the diff. Side panel and way back to Data present."},
-"T1":{"result":"PASS","note":"Page scroll width 375 at 375 px and 1366 at 1366 px (measure.json and my own crops). The label 'Total Health Center (Program grant lines 1a to 1e)' wraps to two lines in the first-column cell of both tables; no table scroller."},
-"T2":{"result":"PASS","note":"Carried; the two tables still have 3 columns. The longer Table 9E label wraps to two lines and stays within the cell. Low F3 carried (amounts left-aligned as words)."},
-"D1":{"result":"PASS","note":"Ten dollar figures with cents; whole dollars are shown as .00 (cents step on the page). The $0.00 rows read $0.00."},
-"D2":{"result":"PASS","note":"Carried; check-standard checks the built page with scripts off: All checks pass. The correction text is plain HTML."},
-"D3":{"result":"PASS","note":"Carried from ab9aa7f040fac8688; untouched by the diff."},
-"D4":{"result":"N/A","note":"Carried; the page does not ask for a state."},
-"Q1":{"result":"PASS","note":"Beside the registry and whose-pharmacies references, the correction aside (amber rule, small-caps date, text under 400 px wide) sits at the end of What to keep in mind in the 375 light and 1366 dark crops with no clash. The first screen and the long What it can answer lists (shots seen) read at the same standard."},
-"Q2":{"result":"PASS","note":"Carried; radii 4, 6, 8 and 10 px only."},
-"Q3":{"result":"PASS","note":"lowContrastCount 0 at 375 and 1366, light and dark. I looked at the 1366 light and 375 dark full-page shots (cut at 6000 px) and the 375 light and 1366 dark crops of the correction section. I did not view the 1366 light and 375 dark crops of that section, nor the part of the full-page shots below 6000 px."},
-"Q4":{"result":"PASS","note":"F1, F2 and F6 fixed; only lows F7 and F8 remain. C26 now says 15 and 26, matching my recount (13 CH plus six digits; CH0516380 and CH0537630 hold the seven-character keys; 26 do not). C51 (name order: health-center-tools.js line 168), C52 (tables.js reads the published files) and C53 (HRSA Table 9E lists grants beside other revenue) hold against their sources. C37 to C44 cover the $0.00 rows and the ChatGPT steps. All other rows were checked against the code and files; the example figures are right. The dated correction matches origin/main's three old statements."}},
-"findings":[
-{"id":"F1","item":"Q4","level":"blocking","where":"/data/assistants/ worked example, both tables, row 'Payments received, drugs it administered'","what":"FIXED. Rows C37 and C38 carry the two $0.00 cells with source (oh-2025-ch050640 and oh-2025-ch056440, cell I38, administered_payments_total = 0 in line_items.csv). Checked.","fix":"none"},
-{"id":"F2","item":"Q4","level":"blocking","where":"/data/assistants/ How to add it, ChatGPT steps 1 to 7","what":"FIXED. Rows C39 to C44 name OpenAI's help article and developer guide read 3 Dec 2026, one row per step, and the page says ChatGPT may word them differently. I could not open the OpenAI pages (no web access), so the vendor facts rest on the builder's row text.","fix":"none"},
-{"id":"F3","item":"T2","level":"low","where":"worked-example tables, Amount column","what":"Carried: amounts are left-aligned as words, not right-aligned figures. Untouched by the diff.","fix":"Use a numeric column kind."},
-{"id":"F4","item":"Q4","level":"low","where":"label for Table 9E line 1g","what":"Fixed: the label is now 'Total Health Center (Program grant lines 1a to 1e)', HRSA's title shortened (C48, C46). L1g Total Health Center (Sum of Lines 1a through 1e) confirmed in lines.csv.","fix":"none"},
-{"id":"F5","item":"U1","level":"low","where":"KHead reader/use line, 1366 px","what":"Carried: the use clause wraps narrower than the lead. Untouched by the diff.","fix":"Widen the line's measure."},
-{"id":"F6","item":"Q4","level":"blocking","where":"claims row C26, check text","what":"FIXED at 5718b02. The check said 13 and 28; it now says 15 hold an Ohio key (13 CH plus six digits, CH0516380 and CH0537630 with seven-character keys) and 26 do not, which matches my recount of entities.csv and filings.csv against the 51 Ohio keys.","fix":"none"},
-{"id":"F7","item":"Q4","level":"low","where":"claims row C45 and the Claude and VS Code steps","what":"C45 names Claude, OpenAI and VS Code help but gives a read date only for ChatGPT. The Claude click path (Customize, Connectors, add a custom connector) and VS Code's confirmation, the .vscode/mcp.json path and the JSON shape have no vendor source row. Untouched by the diff.","fix":"Add a row per product naming the vendor help page read and its date, or soften the steps."},
-{"id":"F8","item":"Q4","level":"low","where":"KCorrection aside and claims row C49","what":"Partly fixed: C51 to C53 now cover name order, 'reads the files as this site last published them' and 'a grant is one of several sources of income'. Still open: the aside says 'exactly as HRSA printed them', stronger than the old page's 'as HRSA published it', and it does not list the other edited lines (official link, about 200 lookups, laws date question).","fix":"Say 'as HRSA published them' in the aside and C49; optionally name the other edited lines."}],
-"shots":{"1366-light":{"path":"templates/data/assistants/index/468496bcea98/1366-light.jpg","sha256":"sha256:f0b7366d66a7919720c1dbd50e57ea2daaee79dcba2f01620265ff0c6e157bd8"},"1366-dark":{"path":"templates/data/assistants/index/468496bcea98/1366-dark.jpg","sha256":"sha256:afdb796fa03d9e7493f6a3d0715545b7bb39952edb663dc37dbf51cdc0ba7679"},"375-light":{"path":"templates/data/assistants/index/468496bcea98/375-light.jpg","sha256":"sha256:51c08cde72cc3d4cd806af930b40834d86ad768b054133ecb978f3a7a377a619"},"375-dark":{"path":"templates/data/assistants/index/468496bcea98/375-dark.jpg","sha256":"sha256:795570a38748b5d1dbe44c6611c55aa1ac9aadf254074742615486f725e93a03"}}}
+{
+ "template": "data/assistants/index",
+ "hash": "sha256:ea6fb828b3f1dac124c299ff145b63a526c06b18cbac83da62ec8d30e1d0459a",
+ "date": "2026-12-03",
+ "verdict": "PASS",
+ "delta": {
+  "of": "sha256:c5b22d266f930ced7360ea9d7751d119de2f717b5bfda0c51397f16a22e807ce",
+  "run": "aa78ad96d8869d35b",
+  "diff": "ce64852..3b21863: src/pages/data/assistants/index.astro line 224, one sentence appended to the dated correction note in 'What to keep in mind' (dist built from 1444999); claims rows C1 and C49 edited and C54 added",
+  "fixed": []
+ },
+ "reviewer": {
+  "role": "checker",
+  "agent": "checker-kit-downloads-anchors",
+  "run": "aa78ad96d8869d35b",
+  "date": "2026-12-03"
+ },
+ "builder": {
+  "agent": "git:3b21863"
+ },
+ "samples": [
+  "/data/assistants/"
+ ],
+ "summary": "Delta for one sentence appended to the dated correction note. In the four close-ups the note wraps cleanly at a narrower measure, reads clearly in light and dark, and keeps the section's spacing at 375 and 1366. Nothing else on the page moved. check-standard passes; the C49 mismatch seen at 09a3ab9 is gone (C49 and the new C54 each quote the page word for word). Lows F3, F5, F7 and F8 carried. Claims not reviewed. Vitest run not made here.",
+ "rubric": {
+  "U1": {
+   "result": "PASS",
+   "note": "Head unchanged (first-screen text identical to the last state). Low F5 carried."
+  },
+  "U2": {
+   "result": "N/A",
+   "note": "Carried: a how-to and reference page."
+  },
+  "U3": {
+   "result": "PASS",
+   "note": "Links 26, 3 external, unchanged; check-standard passes; the note stays inside What to keep in mind."
+  },
+  "U4": {
+   "result": "N/A",
+   "note": "Carried."
+  },
+  "U5": {
+   "result": "PASS",
+   "note": "Section headings unchanged; the section still ends at the note and the rule before Privacy (close-ups)."
+  },
+  "S1": {
+   "result": "PASS",
+   "note": "Re-measured: gap histograms at 1366 and 375 identical to the last state."
+  },
+  "S2": {
+   "result": "PASS",
+   "note": "Re-measured: noteGaps [] at both widths. In the four close-ups the note's gap above matches the gaps between paragraphs, with a clear gap before the closing rule."
+  },
+  "S3": {
+   "result": "PASS",
+   "note": "Carried; side panel present (asideNav true)."
+  },
+  "T1": {
+   "result": "PASS",
+   "note": "Re-measured: page scroll width equals the viewport at 375 and 1366; no scrollers, nothing too wide. The note sits inside the column in all close-ups."
+  },
+  "T2": {
+   "result": "PASS",
+   "note": "Two 3-column tables, 824 px and 343 px, unchanged. Low F3 carried."
+  },
+  "D1": {
+   "result": "PASS",
+   "note": "10 figures with cents, unchanged; check-standard passes."
+  },
+  "D2": {
+   "result": "PASS",
+   "note": "Re-measured: 12307 characters with scripts, 12297 without; nothing missing."
+  },
+  "D3": {
+   "result": "PASS",
+   "note": "Carried; untouched by the diff."
+  },
+  "D4": {
+   "result": "N/A",
+   "note": "Carried."
+  },
+  "Q1": {
+   "result": "PASS",
+   "note": "Looked at all four close-ups of What to keep in mind: the note runs 6 lines at 1366 and 13 at 375, narrower than the body text, with even wrapping (a one-word last line at 375). The amber rule and small-caps date read the same as before. First screens unchanged."
+  },
+  "Q2": {
+   "result": "PASS",
+   "note": "Re-measured: radii 4, 6, 8 and 10 px at 1366; 4, 6 and 10 px at 375."
+  },
+  "Q3": {
+   "result": "PASS",
+   "note": "Re-measured: lowContrastCount 0 in all four views; the note's label and text are legible in light and dark in the close-ups."
+  },
+  "Q4": {
+   "result": "PASS",
+   "note": "check-standard passes; C49 and C54 quote the page word for word. Claims C1, C49 and C54 not reviewed here. Lows F7 and F8 carried."
+  }
+ },
+ "findings": [
+  {
+   "id": "F1",
+   "item": "Q4",
+   "level": "blocking",
+   "where": "/data/assistants/ worked example, both tables, row 'Payments received, drugs it administered'",
+   "what": "FIXED. Rows C37 and C38 carry the two $0.00 cells with source (oh-2025-ch050640 and oh-2025-ch056440, cell I38, administered_payments_total = 0 in line_items.csv). Checked.",
+   "fix": "none"
+  },
+  {
+   "id": "F2",
+   "item": "Q4",
+   "level": "blocking",
+   "where": "/data/assistants/ How to add it, ChatGPT steps 1 to 7",
+   "what": "FIXED. Rows C39 to C44 name OpenAI's help article and developer guide read 3 Dec 2026, one row per step, and the page says ChatGPT may word them differently. I could not open the OpenAI pages (no web access), so the vendor facts rest on the builder's row text.",
+   "fix": "none"
+  },
+  {
+   "id": "F3",
+   "item": "T2",
+   "level": "low",
+   "where": "worked-example tables, Amount column",
+   "what": "Carried: amounts are left-aligned as words, not right-aligned figures. Untouched by the diff.",
+   "fix": "Use a numeric column kind."
+  },
+  {
+   "id": "F4",
+   "item": "Q4",
+   "level": "low",
+   "where": "label for Table 9E line 1g",
+   "what": "Fixed: the label is now 'Total Health Center (Program grant lines 1a to 1e)', HRSA's title shortened (C48, C46). L1g Total Health Center (Sum of Lines 1a through 1e) confirmed in lines.csv.",
+   "fix": "none"
+  },
+  {
+   "id": "F5",
+   "item": "U1",
+   "level": "low",
+   "where": "KHead reader/use line, 1366 px",
+   "what": "Carried: the use clause wraps narrower than the lead. Untouched by the diff.",
+   "fix": "Widen the line's measure."
+  },
+  {
+   "id": "F6",
+   "item": "Q4",
+   "level": "blocking",
+   "where": "claims row C26, check text",
+   "what": "FIXED at 5718b02. The check said 13 and 28; it now says 15 hold an Ohio key (13 CH plus six digits, CH0516380 and CH0537630 with seven-character keys) and 26 do not, which matches my recount of entities.csv and filings.csv against the 51 Ohio keys.",
+   "fix": "none"
+  },
+  {
+   "id": "F7",
+   "item": "Q4",
+   "level": "low",
+   "where": "claims row C45 and the Claude and VS Code steps",
+   "what": "Carried: C45 gives a read date only for ChatGPT; the Claude and VS Code steps have no vendor source row. Untouched by the diff.",
+   "fix": "Add a row per product naming the vendor help page read and its date, or soften the steps."
+  },
+  {
+   "id": "F8",
+   "item": "Q4",
+   "level": "low",
+   "where": "KCorrection aside and claims row C49",
+   "what": "Partly addressed: the note now names the official-link line (C54). Still open: it says 'exactly as HRSA printed them', and does not name the other edited lines (about 200 lookups, laws date question).",
+   "fix": "Say 'as HRSA published them' in the aside and C49; optionally name the other edited lines."
+  }
+ ],
+ "shots": {
+  "1366-light": {
+   "path": "templates/data/assistants/index/ea6fb828b3f1/1366-light.jpg",
+   "sha256": "sha256:089b0ff47264737eac053bb7b7e7db4ae4bf4c3f6dc77cdd0e4efbf29cc5ed32"
+  },
+  "1366-dark": {
+   "path": "templates/data/assistants/index/ea6fb828b3f1/1366-dark.jpg",
+   "sha256": "sha256:650355b8801b8db8cd2533455ff3f465ee59751776bd02d25d59801895a3d5bc"
+  },
+  "375-light": {
+   "path": "templates/data/assistants/index/ea6fb828b3f1/375-light.jpg",
+   "sha256": "sha256:b48b77058e84b056eb150b1ccbd49c3ff9563ebc89da732e6a08730644f88169"
+  },
+  "375-dark": {
+   "path": "templates/data/assistants/index/ea6fb828b3f1/375-dark.jpg",
+   "sha256": "sha256:7d7d78a4e1f33f54ac6f75185990622c3ec5e6b214143f741633ee0ad577bee4"
+  }
+ }
+}

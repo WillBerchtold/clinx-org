@@ -1,151 +1,363 @@
 {
-  "template": "health-centers/medicare-medicaid/index",
-  "hash": "sha256:cdef2410789383899df73441c3f210e6f05492686f2a6cc81d044dc120386b58",
+ "template": "health-centers/medicare-medicaid/index",
+ "hash": "sha256:ff8b4fb074c416e92b5d1dfc30e3d5f5070c209c0e8caef387d1932f023be19a",
+ "date": "2026-12-03",
+ "builder": {
+  "agent": "git:0720258"
+ },
+ "attack": {
+  "id": "attack-2026-12-03-medicare-medicaid-kit",
+  "family": "xai",
+  "sha256": "sha256:e88ad70bfc01206e52fb01d49ab2d496f15dc3b839952b4d42619a4dac50fc85"
+ },
+ "verify": {
+  "checker": {
+   "role": "checker",
+   "agent": "checker-claims-medicare-02",
+   "run": "a3d8d41623536bb88",
+   "date": "2026-12-03"
+  },
+  "verdict": "PASS",
+  "points": [
+   {
+    "id": "A1",
+    "claim": "$213.12 national base rate 2027",
+    "finding": "dismissed",
+    "note": "rate.csv 2027 holds 213.12; 207.72 x 1.026 = 213.1207; the stored rule quote states $213.12; built head matches. Agency page not checkable here."
+   },
+   {
+    "id": "A2",
+    "claim": "+2.6% from 2026",
+    "finding": "dismissed",
+    "note": "(213.12-207.72)/207.72 = 2.5997%; change_percent and update_percent_stated both 2.6; quote contains '2.6 percent'."
+   },
+   {
+    "id": "A3",
+    "claim": "-2.31% conversion factor, nonqualifying",
+    "finding": "dismissed",
+    "note": "(32.6286-33.4009)/33.4009 = -2.3122%; fee-schedule.csv 2027 nonqualifying row stores -2.31; sentence names which clinicians."
+   },
+   {
+    "id": "A4",
+    "claim": "9 of 14 Medicaid fields confirmed",
+    "finding": "dismissed",
+    "note": "medicaid.csv 14 rows; MA 5 + RI 4 confirmed; the five not_confirmed rows are empty and show Not confirmed / None yet. The doubled 'of' is clumsy but not false."
+   },
+   {
+    "id": "A5",
+    "claim": "Head sentence: a visit is paid by Medicare or by Medicaid",
+    "finding": "upheld",
+    "level": "low",
+    "fixed": true,
+    "note": "Commit 0720258 changes index.astro line 108 to 'When Medicare or Medicaid pays for a health center visit, each pays under its own rules: ...'. The built page has the new sentence once and the old one nowhere, and claims row C16 has the same text, found in the built text. The new sentence no longer says every visit is paid by one of the two; it is true and adds nothing false. The tribal-rate and Medicaid-floor parts of the point stay suggestions."
+   },
+   {
+    "id": "A6",
+    "claim": "Reader line overstates coverage",
+    "finding": "dismissed",
+    "note": "The head's own lead names Massachusetts and Rhode Island; the area table shows its two years; the Medicaid section says only MA and RI have been read and a state not shown has not been read. Not misleading. The suggested fuller wording can be kept as a suggestion."
+   },
+   {
+    "id": "A7",
+    "claim": "2020 $173.50, no change",
+    "finding": "dismissed",
+    "note": "rate.csv line 2; quote states $173.50; built cell shows a dash."
+   },
+   {
+    "id": "A8",
+    "claim": "2021 $176.45 +1.7%",
+    "finding": "dismissed",
+    "note": "173.50 x 1.017 = 176.4495; ratio 1.7003%; quote has rate and '1.7 percent'."
+   },
+   {
+    "id": "A9",
+    "claim": "2022 $180.16 +2.1%",
+    "finding": "dismissed",
+    "note": "176.45 x 1.021 = 180.1554; ratio 2.1026%; quotes match."
+   },
+   {
+    "id": "A10",
+    "claim": "2023 $187.19 +3.9%",
+    "finding": "dismissed",
+    "note": "180.16 x 1.039 = 187.1862; ratio 3.9021%; quotes match."
+   },
+   {
+    "id": "A11",
+    "claim": "2024 $195.99 +4.7%",
+    "finding": "dismissed",
+    "note": "187.19 x 1.047 = 195.9879; ratio 4.7011%; quotes match."
+   },
+   {
+    "id": "A12",
+    "claim": "2025 $202.65 +3.4%",
+    "finding": "dismissed",
+    "note": "195.99 x 1.034 = 202.6537; ratio 3.3981%; quotes match."
+   },
+   {
+    "id": "A13",
+    "claim": "2026 $207.72 +2.5%",
+    "finding": "dismissed",
+    "note": "202.65 x 1.025 = 207.7162; ratio 2.5019%; quotes match; the 2027 rule quote also states $207.72."
+   },
+   {
+    "id": "A14",
+    "claim": "2027 $213.12 +2.6%",
+    "finding": "dismissed",
+    "note": "As A1 and A2; built row source reads 'CY 2027 PFS final rule, 91 FR 70992', 9 November 2026."
+   },
+   {
+    "id": "A15",
+    "claim": "Each change matches the update CMS states",
+    "finding": "dismissed",
+    "note": "change_percent equals update_percent_stated on every row from 2021 to 2027, and each equals the rounded ratio."
+   },
+   {
+    "id": "A16",
+    "claim": "C7 check says the build stops on a mismatch",
+    "finding": "upheld",
+    "level": "medium",
+    "fixed": true,
+    "note": "Commit 0720258 changes C7's check to say tests/hc-medicare.test.ts fails if a change differs from the stated update by more than a tenth of a point, and that the build does not compare them. True of the code: test line 127 allows a difference of up to 0.1; medicareProblems() in scripts/hc/medicare.mjs has no such comparison; the build script and astro.config.mjs run neither. C7's text and every other row are unchanged."
+   },
+   {
+    "id": "A17",
+    "claim": "Metropolitan Boston 1.104 / 1.113",
+    "finding": "dismissed",
+    "note": "gaf.csv lines 2 and 5; built table matches. CMS zips are not in the repository; not re-read."
+   },
+   {
+    "id": "A18",
+    "claim": "Rest of Massachusetts 1.038 / 1.029",
+    "finding": "dismissed",
+    "note": "gaf.csv lines 3 and 6; built table matches. CMS file not checkable here."
+   },
+   {
+    "id": "A19",
+    "claim": "Rhode Island 1.034 / 1.020",
+    "finding": "dismissed",
+    "note": "gaf.csv lines 4 and 7; built table matches. CMS file not checkable here."
+   },
+   {
+    "id": "A23",
+    "claim": "Files CMS names as carrying the 1.0 work floor",
+    "finding": "dismissed",
+    "note": "Links are the two gaf.csv addresses; the 2027 file name has GAF_w_Floor; the 2020 source_file note '(with 1.0 work floor column)' is a ClinX annotation, not printed. Per the attack the 2020 column inside the file is headed with the floor. Not false as worded; files not checkable here."
+   },
+   {
+    "id": "A24",
+    "claim": "2027 floor extended only through 31 Jan 2027",
+    "finding": "dismissed",
+    "note": "Not in the repository; could not check. Given what the files hold, the page's sentence is true. Doubt: if CMS's file does limit the floor to January, an end date under the table would help; kept as a suggestion for a check against CMS's file."
+   },
+   {
+    "id": "A25",
+    "claim": "'a price for each service' then a conversion factor",
+    "finding": "dismissed",
+    "note": "The sentence calls $33.40 and $32.63 the conversion factor by name, not a price; a reader in health center finance would not take it as a service fee. Explaining RVUs x factor x area is a suggestion."
+   },
+   {
+    "id": "A26",
+    "claim": "Four-decimal factors and 'projects'",
+    "finding": "dismissed",
+    "note": "fee-schedule.csv lines 2-3 hold 33.4009 and 32.6286, each in its quote; toFixed(2) gives $33.40 and $32.63; difference 0.7723."
+   },
+   {
+    "id": "A27",
+    "claim": "Qualifying APM factor left out",
+    "finding": "dismissed",
+    "note": "The page says the factor shown is the nonqualifying one and the lead says the same, so it does not claim to be the only factor. Recomputed: -1.8253% and 0.6127 for the qualifying pair (lines 4-5). Showing both factors is a suggestion."
+   },
+   {
+    "id": "A28",
+    "claim": "MA how the state pays",
+    "finding": "dismissed",
+    "note": "Cell follows the two quotes; APM abbreviation only."
+   },
+   {
+    "id": "A29",
+    "claim": "MA base rate",
+    "finding": "dismissed",
+    "note": "Cell follows the three quotes, drops 'Further'."
+   },
+   {
+    "id": "A30",
+    "claim": "MA yearly update vs APM",
+    "finding": "dismissed",
+    "note": "Cell says 'PPS rates', the quote's subject; it states nothing about the APM. A note that the APM update is not stated is a suggestion."
+   },
+   {
+    "id": "A31",
+    "claim": "MA scope change",
+    "finding": "dismissed",
+    "note": "Cell stays inside the quotes; the omitted list is in the quote list."
+   },
+   {
+    "id": "A32",
+    "claim": "MA managed care",
+    "finding": "dismissed",
+    "note": "Two quote halves joined; no word added."
+   },
+   {
+    "id": "A33",
+    "claim": "MA what counts as a visit",
+    "finding": "dismissed",
+    "note": "not_confirmed, empty; built cell Not confirmed / None yet."
+   },
+   {
+    "id": "A34",
+    "claim": "MA where rates are published",
+    "finding": "dismissed",
+    "note": "not_confirmed, empty; built cell matches."
+   },
+   {
+    "id": "A35",
+    "claim": "RI how the state pays",
+    "finding": "dismissed",
+    "note": "Cell follows the two operative quotes; 'becomes' for 'will become'."
+   },
+   {
+    "id": "A36",
+    "claim": "RI base rate",
+    "finding": "dismissed",
+    "note": "not_confirmed, empty; built cell matches."
+   },
+   {
+    "id": "A37",
+    "claim": "RI yearly update source line 'effective 1 July 2022'",
+    "finding": "dismissed",
+    "note": "The source line dates the document (signature quote); the cell itself says 'effective July 1, 2018 and on each July 1st thereafter' and the note under the table says the update from 1 July 2018. Not misleading; clearer source wording is a suggestion."
+   },
+   {
+    "id": "A38",
+    "claim": "RI scope change",
+    "finding": "dismissed",
+    "note": "Cell follows the three quotes (5%, six months, 60 days)."
+   },
+   {
+    "id": "A39",
+    "claim": "RI managed care",
+    "finding": "dismissed",
+    "note": "Cell drops a repeated clause and the typo; 80% / 1 December in quote and cell."
+   },
+   {
+    "id": "A40",
+    "claim": "RI what counts as a visit",
+    "finding": "dismissed",
+    "note": "not_confirmed, empty; built cell matches."
+   },
+   {
+    "id": "A41",
+    "claim": "RI where rates are published",
+    "finding": "dismissed",
+    "note": "not_confirmed, empty; built cell matches."
+   },
+   {
+    "id": "A42",
+    "claim": "5 of 7, 4 of 7, 12 quotes each",
+    "finding": "dismissed",
+    "note": "Recounted: MA 5, RI 4; distinct quote texts MA 12, RI 12 (the repeated footer and signature sentence counted once)."
+   },
+   {
+    "id": "A43",
+    "claim": "Quotes checked on 1 December 2026",
+    "finding": "dismissed",
+    "note": "Every confirmed row last_verified 2026-12-01; saved PDFs not reopened."
+   },
+   {
+    "id": "A44",
+    "claim": "541 / 433 tied / 108 not tied",
+    "finding": "dismissed",
+    "note": "Recounted: 541 rows, MA 420, RI 121, years 2014-2025, exact_grant 392 + hand_checked 41 = 433, not_tied 108, 38 centers; tie and center key always agree; RecordsCenterPage line 91 and MedicareCostReports line 46 confirmed, and each center page states how each report is tied. 'Tied' does not claim a grant match. Splitting 392/41 on this page is a suggestion."
+   },
+   {
+    "id": "A45",
+    "claim": "rate.csv 3 KB, 9 November 2026",
+    "finding": "dismissed",
+    "note": "2862 bytes; date is the 2027 rule's source_date; sha matches SOURCE.json."
+   },
+   {
+    "id": "A46",
+    "claim": "gaf.csv 1 KB, 1 December 2026",
+    "finding": "dismissed",
+    "note": "1271 bytes; date is retrieved_on; sha matches."
+   },
+   {
+    "id": "A47",
+    "claim": "fee-schedule.csv 1 KB, 9 November 2026",
+    "finding": "dismissed",
+    "note": "1213 bytes; 4 rows, both factors for 2026 and 2027; sha matches."
+   },
+   {
+    "id": "A48",
+    "claim": "cost-reports.csv 187 KB, 1 December 2026",
+    "finding": "dismissed",
+    "note": "191070 bytes = 186.6 KB; 541 rows; date is index.json retrieved_utc; sha matches. The national zip was not recounted."
+   },
+   {
+    "id": "A49",
+    "claim": "measures.csv 4 KB",
+    "finding": "dismissed",
+    "note": "3674 bytes; 30 rows each with worksheet, line, column, label; sha matches."
+   },
+   {
+    "id": "A50",
+    "claim": "medicaid.csv 16 KB",
+    "finding": "dismissed",
+    "note": "16582 bytes; 14 rows; date is latest last_verified; sha matches."
+   },
+   {
+    "id": "A51",
+    "claim": "No SHA-256 line on the page",
+    "finding": "dismissed",
+    "note": "Page passes no sha256; nothing false is shown. Adding hashes is a suggestion."
+   },
+   {
+    "id": "A52",
+    "claim": "Kit change altered nothing drawn here",
+    "finding": "dismissed",
+    "note": "The diff adds optional id on a file, optional id and href on a group, and the address check. This page passes a flat list with neither. The built markup shows a plain ul, six li with no id, no h3, no hash, the six /data/health-centers/medicare/ targets in source order; the CC BY note is the kit's earlier default. The kit files are unchanged since. Confirmed."
+   },
+   {
+    "id": "A53",
+    "claim": "Stale 'transmittal not out yet' clause; transmittal's $207.12",
+    "finding": "dismissed",
+    "note": "shortDoc strips the clause, so the page does not show it; the page's $207.72 and $213.12 agree with the stored rule quote. The transmittal is not in the repository; could not check. Doubt: the clause remains in the downloadable rate.csv and may be out of date; it should be rechecked at the next data sync."
+   },
+   {
+    "id": "A54",
+    "claim": "Name the other adjustments",
+    "finding": "dismissed",
+    "note": "The rate section's point already says the amount depends on the kind of visit and the center's own charge. The 34.16 percent figure and the tribal rate are not in the repository; asks for more. Kept as a suggestion."
+   },
+   {
+    "id": "A55",
+    "claim": "measures labels 'in the form's own words'",
+    "finding": "dismissed",
+    "note": "Lines 2-3 add a locating parenthesis; worksheet, line and column are exact on every row; the blank form is not in the repository. Minor; adjusting those two labels is a suggestion."
+   },
+   {
+    "id": "A56",
+    "claim": "'Data as of 1 December 2026'",
+    "finding": "dismissed",
+    "note": "It is the cost-report retrieval day; each table carries its own dated source. Not misleading."
+   },
+   {
+    "id": "A57",
+    "claim": "CC BY line under downloads",
+    "finding": "dismissed",
+    "note": "Kit default, placed under ClinX's own files; the downloads point says the Medicaid fields are ClinX's reading. Not misleading."
+   },
+   {
+    "id": "A58",
+    "claim": "Claims-table coverage",
+    "finding": "dismissed",
+    "note": "After 0720258 all 36 claim texts are found in the built text; field by field against 0d1af8b, only C7's check and C16's text changed. Rows that are missing state nothing false."
+   }
+  ]
+ },
+ "fixes_commit": "0720258",
+ "corrections": {
   "date": "2026-12-03",
-  "builder": {
-    "agent": "git:80850eb"
-  },
-  "attack": {
-    "id": "attack-2026-12-03-medicare-medicaid-page",
-    "family": "xai",
-    "sha256": "sha256:f3d5155cbc18050a74054690675c4e873b086de4c603f03a9965f2f85648e3fd"
-  },
-  "verify": {
-    "checker": {
-      "role": "checker",
-      "agent": "checker-claims-medicare-01",
-      "run": "aa76c6e836fc1bb08",
-      "date": "2026-12-03"
-    },
-    "verdict": "PASS",
-    "points": [
-      {
-        "id": "A1",
-        "claim": "Lead -2.31% is 'the change CMS projects for the doctors' fee schedule'",
-        "finding": "upheld",
-        "level": "medium",
-        "fixed": true,
-        "note": "Lead now reads 'physician fee schedule's conversion factor in 2027, for clinicians outside qualifying payment models'. 'Doctors' fee' has zero hits in dist. C3 matches."
-      },
-      {
-        "id": "A2",
-        "claim": "'9 of 14 of the Medicaid fields' wording",
-        "finding": "dismissed",
-        "note": "The count is right: MA 5 and RI 4 confirmed, 14 rows. The joined phrase is awkward but not misleading."
-      },
-      {
-        "id": "A3",
-        "claim": "$213.12 lead lacks 'base rate, not the amount paid'",
-        "finding": "upheld",
-        "level": "low",
-        "fixed": true,
-        "note": "Lead now says 'national base rate per visit ... before the area factor and the other adjustments on a claim'. It is in dist and C1 matches."
-      },
-      {
-        "id": "A4",
-        "claim": "Head sentence: payment 'starts from two sets of rules'",
-        "finding": "upheld",
-        "level": "low",
-        "fixed": true,
-        "note": "Head now reads 'paid by Medicare or by Medicaid, each under its own rules ... national base rate'. C16 matches."
-      },
-      {
-        "id": "A5",
-        "claim": "Area-factor note: work floor and missing middle years",
-        "finding": "upheld",
-        "level": "low",
-        "fixed": true,
-        "note": "Note now says the files are those CMS names as carrying the 1.0 work floor, and C32 records the file names. Slight doubt: the 2020 name says 'with 1.0 work floor column', and I did not open the CMS zips. The wording follows the file names."
-      },
-      {
-        "id": "A6",
-        "claim": "Qualifying-APM conversion factor left out of the fee paragraph",
-        "finding": "dismissed",
-        "note": "The paragraph labels the factor as the one for clinicians outside qualifying payment models, and the lead now does too."
-      },
-      {
-        "id": "A7",
-        "claim": "RI method cell 'paid under' the APM",
-        "finding": "dismissed",
-        "note": "'Set out' fairly paraphrases 'set forth', and a careful reader is not misled. Changing the cell would need a data change: out of this pass."
-      },
-      {
-        "id": "A8",
-        "claim": "RI yearly-update cell stacks the past MEI sentence on the current market-basket rule",
-        "finding": "upheld",
-        "level": "medium",
-        "fixed": true,
-        "note": "A note under the Rhode Island table now says the MEI sentence is on printed page 1 in the past tense ('was then to be adjusted') and the yearly update from 1 July 2018 is the market-basket increase on printed page 3. It is in dist, and C29 covers it. The cell value is unchanged, as required (needs a data change: out of this pass); the note fixes what the reader sees."
-      },
-      {
-        "id": "A9",
-        "claim": "Footer and agreement quotes 'back' fields whose substance they do not state",
-        "finding": "upheld",
-        "level": "low",
-        "fixed": true,
-        "note": "Cites now read 'cited for'. 'backs ' has zero hits in dist and 'cited for' has 24."
-      },
-      {
-        "id": "A10",
-        "claim": "Cost reports: each center's page lists its own",
-        "finding": "upheld",
-        "level": "medium",
-        "fixed": true,
-        "note": "Now says 541 reports, file years 2014 to 2025, 433 tied and listed on the center's page, 108 not tied to any center yet. A center with none tied says so. The counts are computed from cost-reports.csv, and C30 and C31 cover it."
-      },
-      {
-        "id": "A11",
-        "claim": "Formula under the lead: 'one national rate per visit, times a factor for its area'",
-        "finding": "upheld",
-        "level": "medium",
-        "fixed": true,
-        "note": "Section point now says payment starts from one national base rate times an area factor, and the amount on a claim also depends on the kind of visit and the center's own charge. C5 matches."
-      },
-      {
-        "id": "A12",
-        "claim": "2027 transmittal caveat stripped from the source label",
-        "finding": "dismissed",
-        "note": "The page cites the final rule, which states the final base rate. The note about a later transmittal does not change what the cited source says."
-      },
-      {
-        "id": "A13",
-        "claim": "'Data as of 9 November 2026' and the gaf.csv date",
-        "finding": "upheld",
-        "level": "medium",
-        "fixed": true,
-        "note": "gaf.csv is now dated from its retrieved_on column, 1 December 2026 in dist. The head 'Data as of' is the cost-report retrieval day, 1 December 2026, and the rule's own date stays in the source line."
-      },
-      {
-        "id": "A14",
-        "claim": "'With the quote beside it' sentence and the column name",
-        "finding": "upheld",
-        "level": "low",
-        "fixed": true,
-        "note": "Sentence now reads 'a short reading of the state's own document; its exact words are in the list under the table'. Column renamed 'Reading of the state's document' (16 hits in dist). C27 and C28 cover it."
-      },
-      {
-        "id": "A15",
-        "claim": "Front page still carries the old Medicare and Medicaid sections",
-        "finding": "dismissed",
-        "note": "Out of PR 1 scope. The old sections are removed in PR 2."
-      },
-      {
-        "id": "A16",
-        "claim": "'The files keep each figure as the agency published it'",
-        "finding": "upheld",
-        "level": "low",
-        "fixed": true,
-        "note": "asFiled is replaced by a point sentence passed to KDownloads, which supports a point prop. It limits the claim to the rate, area factors, conversion factors and cost-report numbers, and says the Medicaid fields are ClinX's reading. It is in dist, and 'as it published' has zero hits. C33 covers it."
-      },
-      {
-        "id": "A17",
-        "claim": "2020 source label; missing-but-true claims rows",
-        "finding": "upheld",
-        "level": "low",
-        "fixed": true,
-        "note": "The label part was dismissed. The claims table now has 36 rows. C27 to C36 cover the reading sentence, the column name, the MEI note, the tied and untied counts, the no-report line, the work-floor note, the as-published sentence, the 'same rule' clause, the 'Doctors' offices' heading and the 2020 pointer. The 'base' qualifier is in the C1 text. I did not check any other rows."
-      }
-    ]
-  },
-  "fixes_commit": "80850eb"
+  "note": "The head sentence said a health center visit is paid by Medicare or by Medicaid; it now speaks of the visits those two pay for, since other payers pay for visits too. No figure changed. The claims table's row for the rate changes now says that a test, not the build, compares each change with the update CMS states."
+ }
 }

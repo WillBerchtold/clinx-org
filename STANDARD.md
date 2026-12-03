@@ -112,7 +112,7 @@ Parts are in `src/components/kit/`, styles in `src/styles/kit.css`, types and he
 | `KSideNav` | The way back, the sibling pages, the parts of the page |
 | `KBar`, `KPicker`, `KFilter` | The controls: one family, one height. A picker is links to pages. The filter is a search box, up to two selects or one group of radio buttons (two to four choices beside "All"), a Clear button and a live count ("Showing 42 of 310 files"); it narrows a `KLinks` list or the rows of a `KTable` by their text and their `facets`, and is drawn only when its script runs |
 | `KNoted` | Any block with a note one fixed gap below it |
-| `KDownloads` | Named, dated files, and one sentence that the files keep figures as filed. A file may carry its `sha256`, shown as one fixed-width line under it; a long list is split into `groups`, each with a heading and a note |
+| `KDownloads` | Named, dated files, and one sentence that the files keep figures as filed. A file may carry its `sha256`, shown as one fixed-width line under it; a long list is split into `groups`, each with a heading and a note. A file's row and a group's heading may carry an address (`id`) for links from other pages, each used once on the page; a row reached by its address is marked with an edge. A group's heading may link to the page of this site that tells more of its files (`href`) |
 | `KCorrection` | A dated correction that stays on the page |
 | `KLinks`, `KSplit`, `KFacts` | Ruled rows of links; words beside what they point at; the facts of one record |
 | `KActions` | One to three links drawn as buttons, the first the main one. One height; on a phone each takes the row |

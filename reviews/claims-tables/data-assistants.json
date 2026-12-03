@@ -11,8 +11,8 @@
       "id": "C1",
       "page": "/data/assistants/",
       "text": "An AI assistant such as Claude or ChatGPT can look things up in the ClinX open data while you talk to it. You ask in plain words, and it reads the same files this site is built from and gives you the rows and where each one came from.",
-      "source": "worker/mcp/tools.js, health-center-tools.js (each answer names its source: an official link, or the ClinX page and file it was read from)",
-      "check": "Bills, laws, notices, filings and funding rows carry an official URL; health center and shortage rows carry the ClinX page and the HRSA file. Corrected 3 Dec 2026 from \"each with its official link\", which a health center search row does not carry."
+      "source": "worker/mcp/tools.js, health-center-tools.js (each answer names its source: an official link, or its ClinX page)",
+      "check": "Bills, laws, notices, filings and funding rows carry an official URL; health center and shortage rows carry their ClinX page; one health center's report and one state's shortage answer also carry the file they were read from. Corrected 3 Dec 2026 from \"each with its official link\", which a health center search row does not carry."
     },
     {
       "id": "C2",
@@ -250,7 +250,7 @@
       "page": "/data/assistants/",
       "text": "A count never holds the words searched for, an internet address, or anything that could tell one person from another.",
       "source": "worker/mcp/usage.js; wrangler.jsonc (MCP_USAGE)",
-      "check": "Counts keep fixed-list values and public row ids only."
+      "check": "Counts keep fixed-list values, public row ids, the protocol version, and the name the client program gives itself, cut to 40 plain characters; never search words or an address."
     },
     {
       "id": "C36",
@@ -347,7 +347,7 @@
       "id": "C49",
       "page": "/data/assistants/",
       "text": "This page said a health center's figures come exactly as HRSA printed them, that most Ohio health-center IDs hold the number HRSA's report uses, and that a Medicare cost report is given only for its own health center.",
-      "source": "git show origin/main:src/pages/data/assistants/index.astro",
+      "source": "git show 4e21ad0^:src/pages/data/assistants/index.astro",
       "check": "Those three statements were on the page before 3 Dec 2026."
     },
     {
@@ -377,6 +377,13 @@
       "text": "A grant is one of several sources of a health center's income.",
       "source": "HRSA UDS Table 9E",
       "check": "Table 9E lists the Health Center Program grants beside other federal grants, state and local grants and other revenue."
+    },
+    {
+      "id": "C54",
+      "page": "/data/assistants/",
+      "text": "It also said every row comes with its official link; a health center or shortage area row comes with its page on this site.",
+      "source": "git show 4e21ad0^:src/pages/data/assistants/index.astro (line 53); worker/mcp/health-center-tools.js",
+      "check": "The page said 'gives you the rows, each with its official link' before 3 Dec 2026. Every health center and shortage answer carries a clinx_page; a search row carries no official link and no file."
     }
   ]
 }

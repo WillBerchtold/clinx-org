@@ -1,0 +1,191 @@
+{
+  "template": "health-centers/index",
+  "hash": "sha256:b1a0668a2b9773246b01424633cdd9bca86c311e6a00a346033dd98d69068820",
+  "date": "2026-12-03",
+  "builder": {
+    "agent": "git:88afa44"
+  },
+  "attack": {
+    "id": "attack-2026-12-03-hc-hub-claims",
+    "family": "xai",
+    "sha256": "sha256:fe73b85da542461737388c6b5d392cd1fdbcdf385fa2b5dd59af6de1349e3bf5"
+  },
+  "verify": {
+    "checker": {
+      "role": "checker",
+      "agent": "checker-claims-hc-hub-01",
+      "run": "a086b8d9e3516acfe",
+      "date": "2026-12-03"
+    },
+    "verdict": "PASS",
+    "points": [
+      {
+        "id": "A1",
+        "claim": "'Each count is a count of rows in the agencies' files' is false for the designation counts (7,890 and 1,015 are designations, not the 22,217 and 9,976 file rows) and the Medicaid figure",
+        "finding": "upheld",
+        "level": "high",
+        "fixed": true,
+        "note": "Page at 88afa44 (dist/health-centers/index.html, src/pages/health-centers/index.astro line 'The four parts') now says 'Each figure is read from ClinX's dated copy of the files; the day is shown with each part.' C4 rewritten to match."
+      },
+      {
+        "id": "A2",
+        "claim": "The 'Agency files' rule and the section point 'same four rules hold for every part' leave out CMS and the state documents and say every value is printed as published",
+        "finding": "upheld",
+        "level": "high",
+        "fixed": true,
+        "note": "index.astro 'How this is made': bullet now names CMS's rules and files, each state's own documents, and says a Medicaid field is ClinX's short reading and the records withhold some small patient counts; the point is 'What every part of this section is built from, and what the copies leave out.' C22 and C26 rewritten."
+      },
+      {
+        "id": "A3",
+        "claim": "The shortage sentence 'what changed in the last year, and the health center sites it lists' says more than the page shows",
+        "finding": "upheld",
+        "level": "high",
+        "fixed": true,
+        "note": "index.astro AREAS_SAY override: 'what HRSA's own dates say happened in the last 365 days, and the health center sites added to scope in that time', matching the shortage page lede and sites-recent.csv. hc-hub.ts unchanged, page overrides. C14 rewritten."
+      },
+      {
+        "id": "A4",
+        "claim": "The use line overstates 'a shortage designation' and 'how a visit is paid', and 'the agency file behind each'",
+        "finding": "upheld",
+        "level": "high",
+        "fixed": true,
+        "note": "KHead use now reads 'a state's shortage counts, or Medicare's base rate and the Medicaid fields read so far, and the files behind each'; C3 rewritten."
+      },
+      {
+        "id": "A5",
+        "claim": "One retrieval day (1 December 2026) and the cost-report note are stamped on all six Medicare and Medicaid downloads",
+        "finding": "upheld",
+        "level": "high",
+        "fixed": true,
+        "note": "index.astro medicareDay map and groupNote: rate.csv and fee-schedule.csv 9 November 2026, gaf.csv, cost-reports.csv, measures.csv, medicaid.csv 1 December 2026, the same map as medicare-medicaid/index.astro lines 57-64; group titled 'Medicare and Medicaid' with a note naming each source. Built page shows these days."
+      },
+      {
+        "id": "A6",
+        "claim": "The fourth part's sentence and title ('How health centers are paid', 'cost reports as filed', 'how Medicaid pays') overshoot the Medicare and Medicaid page",
+        "finding": "upheld",
+        "level": "medium",
+        "fixed": true,
+        "note": "Built page: title 'Medicare's rate, cost reports and Medicaid'; sentence 'Medicare's national base rate per visit since 2020, the Rhode Island and Massachusetts cost reports CMS publishes, and the Medicaid payment fields read so far in both states.' C18 and C28 updated."
+      },
+      {
+        "id": "A7",
+        "claim": "The label 'Base rate per visit, 2027' drops 'national'",
+        "finding": "upheld",
+        "level": "medium",
+        "fixed": true,
+        "note": "Built page label is 'National base rate per visit, 2027' ($213.12 = rate.csv row 2027); C19 updated."
+      },
+      {
+        "id": "A8",
+        "claim": "'Dates ahead' (138) reads as ahead of today; the code counts from the 16 November 2026 snapshot day and C11 names the build day",
+        "finding": "upheld",
+        "level": "medium",
+        "fixed": true,
+        "note": "Built page label 'Dates on or after 16 November 2026'; C11 now names the files' day."
+      },
+      {
+        "id": "A9",
+        "claim": "49 opportunities and 32 Federal Register documents need the funding page's qualifiers (11 name health centers; 32 from two phrase searches)",
+        "finding": "dismissed",
+        "note": "'HRSA opportunities 49 (47 forecast, 2 posted)' is exactly opportunities.json (47 forecasted, 2 posted, all HRSA); the sentence's 'documents that name health centers' is the funding page's and methods' own wording, and the two searches are described on the funding page. A reader is not misled by the hub count."
+      },
+      {
+        "id": "A10",
+        "claim": "'Health centers, 59 states and territories' 1,377 does not say 21 centers are absent from the 2025 file",
+        "finding": "upheld",
+        "level": "low",
+        "fixed": true,
+        "note": "Built label 'Health centers in the records, 59 states and territories' beside 'Report years 2021 to 2025'; C6 updated. The number itself was right."
+      },
+      {
+        "id": "A11",
+        "claim": "7 May 2026 is stamped on the three records files that hold five years",
+        "finding": "upheld",
+        "level": "medium",
+        "fixed": true,
+        "note": "Group note now 'Report years 2021 to 2025. HRSA's latest file was refreshed on 7 May 2026.' (index.astro groupNote.records); C29 added."
+      },
+      {
+        "id": "A12",
+        "claim": "'Every page links to the agency's own file' is false for the cost-report section (no CMS file link), repeated in the why line and meta description",
+        "finding": "upheld",
+        "level": "medium",
+        "fixed": true,
+        "note": "Why line, meta description and the link bullet now say 'Each part links to the files it came from' and list each part's sources, ending 'a health center's cost reports to CMS's file' (MedicareCostReports.astro line 130 links CMS_FILE_PAGE). C1 and C24 updated."
+      },
+      {
+        "id": "A13",
+        "claim": "opportunities.json description 'every date, amount and text as published ... same text as HRSA wrote it' while contact details are removed",
+        "finding": "dismissed",
+        "note": "The description is of the file's fields ('as published' and '_as_published' fields exist in opportunities.json: description_as_published, title_as_published, etc.); methods line 196 discloses that emails and phones in free text are removed, and the page's own 'No personal names' rule says so. The attack itself counts 4 of 49 descriptions differing by a few characters. A reader is not misled on anything that matters; not changed by this pass (hc-funding.ts untouched)."
+      },
+      {
+        "id": "A14",
+        "claim": "measures.csv 'in the form's own words' while three labels carry a parenthetical gloss",
+        "finding": "dismissed",
+        "note": "Low wording difference on 3 of 30 labels; the glosses are the form's line descriptions, no reader is misled about the number or source."
+      },
+      {
+        "id": "A15",
+        "claim": "changes.csv 'Changes between ClinX's copies' is a header-only file in this first copy",
+        "finding": "dismissed",
+        "note": "The description says what the file will hold; the shortage page says this is the first copy. A header-only 1 KB file shown beside a 16 November 2026 date is not misleading."
+      },
+      {
+        "id": "A16",
+        "claim": "states.json 'every state and territory' omits the XX no-state row",
+        "finding": "dismissed",
+        "note": "The shortage page lists the XX rows on their own line; the hub description is not misleading for a reader."
+      },
+      {
+        "id": "A17",
+        "claim": "coverage.csv description omits the verification column",
+        "finding": "dismissed",
+        "note": "An omitted column in a description is not a false statement."
+      },
+      {
+        "id": "A18",
+        "claim": "Methods and the Data page still point to #medicaid-heading on the hub, which now wraps the fourth part's facts",
+        "finding": "dismissed",
+        "note": "Out of this template (src/pages/methods, src/pages/data). The anchors medicare-heading and medicaid-heading are in dist/health-centers/index.html and land on the fourth part, which carries the Medicaid count and the button to the page; report to the Methods review."
+      },
+      {
+        "id": "A19",
+        "claim": "The records sentence does not say some staffing, cost and revenue tables are withheld",
+        "finding": "dismissed",
+        "note": "The sentence says what the records page is; the withholding is stated on the records page and the 'How this is made' bullet now says the records withhold some small patient counts."
+      },
+      {
+        "id": "A20",
+        "claim": "Rows whose checks do not hold: C3, C4, C11, C14, C18, C21, C22, C24, C26",
+        "finding": "upheld",
+        "level": "medium",
+        "fixed": true,
+        "note": "reviews/claims-tables/health-centers.json at 88afa44: each of the nine rows rewritten with its new text and a check naming the day or source (C11 now 'the files' day, 16 November 2026'; C21 per-file days)."
+      },
+      {
+        "id": "A21",
+        "claim": "'Same words as before' rows C5, C9, C23, C25, C27 could not be confirmed (no older page on origin/main)",
+        "finding": "dismissed",
+        "note": "git show db577b8^:src/pages/health-centers/index.astro has the same hub-say, 'ClinX keeps a copy of each file. Every page says the day of the file it shows', the No personal names text and 'The files behind these pages, free to download and reuse'; C5 and C9 come from hc-hub.ts partCards(), unchanged in this pass."
+      },
+      {
+        "id": "A22",
+        "claim": "Statements on the page with no claims row (meta description, titles, download descriptions, group notes)",
+        "finding": "dismissed",
+        "note": "Titles (C28) and group notes (C29, C30) now have rows; the meta description repeats C1, C18 and C24's claims in the same words ('Every part links to the files it came from'); the download descriptions come from hc-hub.ts and hc-medicare.ts, which the attack found matching the files apart from A13 to A17, dismissed above."
+      },
+      {
+        "id": "A23",
+        "claim": "'No personal names' (C25) check is a citation, not a scan",
+        "finding": "dismissed",
+        "note": "The attack's own scan of cost-reports.csv columns, medicaid.csv, the download files, 1,377 center files and the opportunity keys found no email, phone or signer field; the statement holds."
+      }
+    ]
+  },
+  "fixes_commit": "88afa44",
+  "corrections": {
+    "date": "2026-12-03",
+    "note": "The live page said 'Each count is a count of rows in the agencies' files on the day shown above.' It now says 'Each figure is read from ClinX's dated copy of the files; the day is shown with each part.' (the designation counts are designations, not file rows). It said 'Each part starts from files an agency publishes: HRSA's yearly workbooks and daily files, the opportunity records on Grants.gov and the documents of the Federal Register. A value is printed as the agency published it.' It now also names CMS's rules and files and each state's own documents, and says a Medicaid field is ClinX's short reading and the records withhold some small patient counts. It said 'Every page links to the agency's own file or page.' It now says each part links to the agency's own files or pages and lists them. The shortage sentence now says 'what HRSA's own dates say happened in the last 365 days, and the health center sites added to scope in that time'. The Medicare download files each carry their own day. The figures are unchanged."
+  }
+}

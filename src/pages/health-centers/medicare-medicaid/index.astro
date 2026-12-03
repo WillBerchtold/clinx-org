@@ -1,0 +1,258 @@
+---
+/**
+ * How Medicare and Medicaid pay health centers: Medicare's per-visit rate each year from 2020 with CMS's
+ * own sentence for it, the area factors for Rhode Island and Massachusetts, the physician fee schedule
+ * beside it, each state's Medicaid payment field by field for the states read so far, where the cost
+ * reports are, and the files. Everything shown comes from the copies in src/lib/hc-medicare.ts.
+ */
+import KPage from '../../../components/kit/KPage.astro';
+import KHead from '../../../components/kit/KHead.astro';
+import KSection from '../../../components/kit/KSection.astro';
+import KTable from '../../../components/kit/KTable.astro';
+import KNoted from '../../../components/kit/KNoted.astro';
+import KMore from '../../../components/kit/KMore.astro';
+import KMoreList from '../../../components/kit/KMoreList.astro';
+import KDownloads from '../../../components/kit/KDownloads.astro';
+import KSideNav from '../../../components/kit/KSideNav.astro';
+import { MEDICARE_DATA, MEDICARE_DOWNLOADS, areaFactors, costReportSource, feeSchedule, localityName, medicaidByState, medicareFile, rateLine, signed } from '../../../lib/hc-medicare';
+import { sizeOf } from '../../../lib/hc-hub';
+import { RECORDS_PATH, formatDay } from '../../../lib/hc-records';
+import { AREAS_PATH } from '../../../lib/hc-areas';
+import { FUNDING_HOME } from '../../../lib/hc-funding';
+import { HC_HOME, HC_NAME } from '../../../lib/site';
+import { stateName } from '../../../lib/states';
+import { parseCsv } from '../../../lib/csv';
+
+const here = '/health-centers/medicare-medicaid/';
+const rates = rateLine();
+const first = rates[0]!;
+const last = rates[rates.length - 1]!;
+const shortDoc = (doc: string): string => doc.replace(/ \(.*$/, '').replace(/;.*$/, '');
+const rateSource = { href: last.url, label: shortDoc(last.document), date: formatDay(last.date) };
+
+const factors = areaFactors();
+const factorYears = [...new Set(factors.map((f) => f.year))].sort((a, b) => a - b);
+const places = [...new Map(factors.map((f) => [`${f.state} ${f.locality}`, f])).values()];
+const factorUrl = (y: number): string => factors.find((f) => f.year === y)!.url;
+const gafRows = parseCsv(medicareFile('gaf.csv'));
+const gafDay = formatDay(gafRows.map((r) => r['retrieved_on']!).sort().pop()!);
+
+const fee = feeSchedule().filter((f) => f.which === 'nonqualifying APM');
+const feeNew = fee.find((f) => f.year === last.year);
+const feeOld = fee.find((f) => f.year === last.year - 1);
+
+const states = medicaidByState();
+const stateWords = states.map((s) => stateName(s.state)).join(' and ');
+const fields = states.flatMap((s) => s.fields);
+const confirmed = fields.filter((f) => f.confirmed).length;
+const verifiedDays = fields.filter((f) => f.confirmed).map((f) => f.verified).sort();
+const lastVerified = verifiedDays.length > 0 ? formatDay(verifiedDays[verifiedDays.length - 1]!) : '';
+const medicaidSource = { href: `${MEDICARE_DATA}medicaid.csv`, label: 'The Medicaid fields (medicaid.csv)', date: lastVerified };
+
+const costDay = costReportSource().day;
+const costRows = parseCsv(medicareFile('cost-reports.csv'));
+const untied = costRows.filter((r) => r['tie'] === 'not_tied').length;
+const tied = costRows.length - untied;
+const costYears = costRows.map((r) => Number(r['file_year'])).sort((a, b) => a - b);
+const fileDay: Record<string, string> = {
+  'rate.csv': formatDay(last.date),
+  'gaf.csv': gafDay,
+  'fee-schedule.csv': formatDay(last.date),
+  'cost-reports.csv': costDay,
+  'measures.csv': costDay,
+  'medicaid.csv': lastVerified || costDay,
+};
+const files = MEDICARE_DOWNLOADS.map((d) => ({ href: `${MEDICARE_DATA}${d.name}`, file: d.name, holds: d.what, date: fileDay[d.name] ?? costDay, size: sizeOf(medicareFile(d.name)) }));
+
+// Each of CMS’s sentences is shown once; a year it also states points back to it.
+const quotedAt = new Map<string, string>();
+const firstQuote = (text: string, where: string): string | undefined => {
+  const before = quotedAt.get(text);
+  if (before === undefined) quotedAt.set(text, where);
+  return before;
+};
+// A state's quotes, each shown once, with the page it is on and every field it is cited for.
+type Field = ReturnType<typeof medicaidByState>[number]['fields'][number];
+const quotesOf = (list: readonly Field[]) => {
+  const quotes = new Map<string, { text: string; page: string; fields: string[] }>();
+  for (const f of list.filter((x) => x.confirmed)) {
+    for (const q of f.quotes) {
+      const kept = quotes.get(q.text) ?? { text: q.text, page: q.page, fields: [] };
+      if (!kept.fields.includes(f.label)) kept.fields.push(f.label);
+      quotes.set(q.text, kept);
+    }
+  }
+  return [...quotes.values()];
+};
+const feeCents = (factor: string): string => `$${Number(factor).toFixed(2)}`;
+
+const lead = {
+  main: { figure: `$${last.rate}`, say: `is Medicare’s national base rate per visit for health centers in ${last.year}, before the area factor and the other adjustments on a claim.`, source: rateSource },
+  rest: [
+    { figure: signed(last.change), say: `from ${last.year - 1}, the update CMS states.`, source: rateSource },
+    ...(feeNew ? [{ figure: signed(feeNew.change), say: `is the change CMS projects for the physician fee schedule’s conversion factor in ${feeNew.year}, for clinicians outside qualifying payment models.`, source: { href: feeNew.url, label: shortDoc(feeNew.document), date: formatDay(last.date) } }] : []),
+    { figure: `${confirmed} of ${fields.length}`, say: `of the Medicaid fields for ${stateWords} are confirmed in each state’s own words.`, source: medicaidSource },
+  ],
+};
+---
+
+<KPage
+  type="report"
+  title="Medicare and Medicaid payment to health centers"
+  description={`Medicare’s per-visit rate for health centers each year from ${first.year} to ${last.year}, with CMS’s own sentence for each, the area factors for Rhode Island and Massachusetts, and how Medicaid pays health centers in ${stateWords}, field by field.`}
+>
+  <KHead
+    slot="head"
+    title="Medicare and Medicaid"
+    trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: 'Medicare and Medicaid' }]}
+    why="A health center visit is paid by Medicare or by Medicaid, each under its own rules: Medicare’s start from a national base rate that CMS updates every year, and each state writes its own rules for Medicaid."
+    reader="Health center finance and billing staff, and anyone following how health centers are paid,"
+    use="use this page to see the rate each year in CMS’s own words, the area factors, and what each state’s Medicaid documents say."
+    updated={costDay}
+    source={rateSource}
+    lead={lead}
+  />
+
+  <KSection id="rate" title="Medicare’s rate per visit" point="Medicare’s payment for a health center visit starts from one national base rate, times a factor for the area. CMS sets the base rate each year. The amount on a claim also depends on the kind of visit and the health center’s own charge.">
+    <KNoted>
+      <KTable
+        id="rate-line"
+        title={`Medicare’s national per-visit rate for health centers (FQHC PPS base rate), ${first.year} to ${last.year}`}
+        width="narrow"
+        columns={[
+          { key: 'year', label: 'Year' },
+          { key: 'rate', label: 'Rate' },
+          { key: 'change', label: 'Change' },
+          { key: 'source', label: 'Source', kind: 'words' },
+        ]}
+        rows={rates.map((r) => ({
+          year: String(r.year),
+          rate: `$${r.rate}`,
+          change: signed(r.change) || '—',
+          source: { text: shortDoc(r.document), href: r.url, sub: formatDay(r.date) },
+        }))}
+        source={{ href: `${MEDICARE_DATA}rate.csv`, label: 'The rate line (rate.csv)', date: formatDay(last.date) }}
+      />
+      <Fragment slot="note">The change is from the year before; the first year shown has none. Each matches the update CMS states for that year.</Fragment>
+    </KNoted>
+    <KMoreList label="CMS’s own words, year by year">
+      {
+        [...rates].reverse().map((r) => (
+          <KMore title={String(r.year)} meta={formatDay(r.date)}>
+            {[r.quote, ...(r.updateQuote && r.updateQuote !== r.quote ? [r.updateQuote] : [])].map((text) => {
+              const before = firstQuote(text, String(r.year));
+              return before === undefined ? <blockquote class="k-quote">“{text}”</blockquote> : <p class="k-note">The {r.year} rate is stated in the words shown for {before}.</p>;
+            })}
+          </KMore>
+        ))
+      }
+    </KMoreList>
+  </KSection>
+
+  <KSection id="area" title="The area factor">
+    <KNoted>
+      <KTable
+        id="area-factors"
+        title="Area factor (FQHC geographic adjustment factor)"
+        width="narrow"
+        columns={[{ key: 'area', label: 'Area' }, ...factorYears.map((y) => ({ key: String(y), label: String(y) }))]}
+        rows={places.map((p) => ({
+          area: `${localityName(p.locality)}`,
+          ...Object.fromEntries(factorYears.map((y) => [String(y), factors.find((f) => f.year === y && f.state === p.state && f.locality === p.locality)?.gaf ?? 'Not listed'])),
+        }))}
+        source={{ href: `${MEDICARE_DATA}gaf.csv`, label: 'The area factors (gaf.csv)' }}
+      />
+      <Fragment slot="note">From CMS’s factor files for <a href={factorUrl(factorYears[0]!)}>{factorYears[0]}</a> and <a href={factorUrl(factorYears[factorYears.length - 1]!)}>{factorYears[factorYears.length - 1]}</a>, the files CMS names as carrying the 1.0 work floor.</Fragment>
+    </KNoted>
+  </KSection>
+
+  {
+    feeNew && feeOld && (
+      <KSection id="fee-schedule" title="Doctors’ offices are paid another way">
+        <div class="k-prose">
+          <p>A doctor’s office is paid by the physician fee schedule, a price for each service. In the same rule that sets the {last.year} health center rate, CMS projects the fee schedule’s conversion factor to change {signed(feeNew.change)}, from {feeCents(feeOld.factor)} to {feeCents(feeNew.factor)} (CMS states it to four decimal places: {feeOld.factor} and {feeNew.factor}).</p>
+          <p><a href={feeNew.url}>{feeNew.document}</a>. The factor shown is the one for clinicians outside qualifying payment models.</p>
+        </div>
+      </KSection>
+    )
+  }
+
+  <KSection
+    id="medicaid"
+    title="How Medicaid pays health centers"
+    point={`Each state’s Medicaid program pays health centers its own way. ClinX has read ${stateWords} so far. A field is a short reading of the state’s own document; its exact words are in the list under the table. A field reads Not confirmed until its quote has been found in a saved copy of the document and a separate check agrees.`}
+  >
+    {
+      states.map((s) => (
+        <>
+          <KTable
+            id={`medicaid-${s.state.toLowerCase()}`}
+            title={`${stateName(s.state)}: ${s.fields.filter((f) => f.confirmed).length} of ${s.fields.length} fields confirmed`}
+            columns={[
+              { key: 'field', label: 'Field' },
+              { key: 'says', label: 'Reading of the state’s document', kind: 'words' },
+              { key: 'source', label: 'Source', kind: 'words' },
+            ]}
+            rows={s.fields.map((f) => ({
+              field: f.label,
+              says: f.confirmed ? f.value : 'Not confirmed',
+              source: f.confirmed ? { text: f.document, href: f.url, sub: `effective ${formatDay(f.effective)}` } : 'None yet',
+            }))}
+            source={medicaidSource}
+          />
+          {s.state === 'RI' && (
+            <p class="k-note">In Rhode Island’s document the sentence on the Medicare Economic Index is on printed page 1, in the past tense (“was then to be adjusted”). The yearly update from 1 July 2018 on is the market basket increase on printed page 3.</p>
+          )}
+          <KMoreList label={`${stateName(s.state)}: the documents’ own words`}>
+            <KMore title={`${stateName(s.state)}: the documents’ own words`} meta={`${quotesOf(s.fields).length} quotes`}>
+              {quotesOf(s.fields).map((q) => (
+                <blockquote class="k-quote">
+                  “{q.text}” <cite>({q.page}; cited for {q.fields.join(', ').toLowerCase()})</cite>
+                </blockquote>
+              ))}
+            </KMore>
+          </KMoreList>
+        </>
+      ))
+    }
+    <div class="k-prose">
+      <p>Each quote was checked against the saved copy of the state’s document on {[...new Set(verifiedDays)].map(formatDay).join(' and ')}.</p>
+      <p>Public information about how Medicaid pays health centers. Not billing, coding or legal advice. A state not shown has not been read.</p>
+    </div>
+  </KSection>
+
+  <KSection id="cost-reports" title="Cost reports">
+    <div class="k-prose">
+      <p>So far ClinX holds the Medicare cost reports CMS publishes for Massachusetts and Rhode Island: {costRows.length} reports, file years {costYears[0]} to {costYears[costYears.length - 1]}. {tied} are tied to a health center and listed on its page; {untied} are not tied to any center yet. A center with no tied report says so on its page. Find a health center in <a href={RECORDS_PATH}>the records</a>.</p>
+    </div>
+  </KSection>
+
+  <KDownloads id="files" title="Downloads" files={files} point="The rate, the area factors, the conversion factors and the cost report numbers are kept as CMS published them or as each center filed them. The Medicaid fields are ClinX’s reading of each state’s document." />
+
+  <KSideNav
+    slot="aside"
+    back={{ href: HC_HOME, label: HC_NAME }}
+    groups={[
+      {
+        label: 'On this page',
+        links: [
+          { href: '#rate', label: 'Medicare’s rate per visit' },
+          { href: '#area', label: 'The area factor' },
+          ...(feeNew && feeOld ? [{ href: '#fee-schedule', label: 'The fee schedule' }] : []),
+          { href: '#medicaid', label: 'How Medicaid pays' },
+          { href: '#cost-reports', label: 'Cost reports' },
+          { href: '#files', label: 'Downloads' },
+        ],
+      },
+      {
+        label: HC_NAME,
+        links: [
+          { href: RECORDS_PATH, label: 'Records' },
+          { href: FUNDING_HOME, label: 'Funding' },
+          { href: AREAS_PATH, label: 'Shortage areas' },
+          { href: here, label: 'Medicare and Medicaid', current: true },
+        ],
+      },
+    ]}
+  />
+</KPage>

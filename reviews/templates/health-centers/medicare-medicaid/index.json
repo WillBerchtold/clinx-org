@@ -1,0 +1,52 @@
+{
+  "template": "health-centers/medicare-medicaid/index",
+  "hash": "sha256:cdef2410789383899df73441c3f210e6f05492686f2a6cc81d044dc120386b58",
+  "date": "2026-12-03",
+  "verdict": "PASS",
+  "reviewer": { "role": "checker", "agent": "checker-medicare-01", "run": "a176092c983a604e6", "date": "2026-12-03" },
+  "builder": { "agent": "git:4209bf1" },
+  "samples": ["/health-centers/medicare-medicaid/"],
+  "summary": "Hash-only delta over the record at 54c4a4b7d258: the merge of main's KDoc change (KTable.astro, kit.css, kit.ts, doc-blocks.ts) moved the hash; the page file, its data and its claims table are unchanged, the visible text is the same length (11779 characters with and without scripts), and every re-measured item equals the earlier record; no blocking finding.",
+  "rubric": {
+    "U1": { "result": "PASS", "note": "Carried from the record at 54c4a4b7d258; untouched by the diff (page file unchanged since 80850eb). Low L4 carried." },
+    "U2": { "result": "PASS", "note": "Carried from the record at 54c4a4b7d258; untouched by the diff." },
+    "U3": { "result": "PASS", "note": "Carried from the record at 54c4a4b7d258; untouched by the diff. Links 53 total, 27 external, as before." },
+    "U4": { "result": "PASS", "note": "Carried from the record at 54c4a4b7d258; untouched by the diff (figures and counts come from the same data files, unchanged)." },
+    "U5": { "result": "PASS", "note": "Carried from the record at 54c4a4b7d258; untouched by the diff." },
+    "S1": { "result": "PASS", "note": "Re-measured: check-standard (text and browser) 'All checks pass'. Gap histogram at 1366 light equals the earlier record: 0:51, 1:17, 4:9, 8:10, 12:7, 16:42, 24:2, 32:12, 56:6, 0.5:4." },
+    "S2": { "result": "PASS", "note": "Re-measured: noteGaps 12 px (rate line), 12 px (area factors), 32 px (the Rhode Island note, low L5), the same as before the merge." },
+    "S3": { "result": "PASS", "note": "Carried from the record at 54c4a4b7d258; untouched by the diff. Page height 8301 px at 1366 and 13158 px at 375." },
+    "T1": { "result": "PASS", "note": "Re-measured: pageScrollWidth 1366 at 1366 and 375 at 375; scrollers [] and tooWide [] in both." },
+    "T2": { "result": "PASS", "note": "Re-measured after main's KTable change. In #rate-line the 2020 Change cell spans x 535 to 639 and its text '—' spans 610 to 623 at 1366; at 375 the dash sits at 346 to 359 inside a 343 px cell. Column widths at 1366: rate line 308/104/104/308, area factors 616/104/104, both Medicaid tables 275/275/275; each table 824 px wide with scrollWidth 824; no cut cell. At 375 every table is 343 px with no cut cell (the five cells that report scrollWidth above clientWidth are the visually hidden stacked-layout header cells). The new KTable options (quiet, names, marked) are not used on this page." },
+    "D1": { "result": "PASS", "note": "Re-measured: dollars withCents 11, longTails [], noCents []." },
+    "D2": { "result": "PASS", "note": "Re-measured: jsOff textLengthWithJs 11779, textLengthWithoutJs 11779, figuresMissingWithoutJs []." },
+    "D3": { "result": "PASS", "note": "Carried from the record at 54c4a4b7d258; untouched by the diff. The home row links here (200). Low L2 carried." },
+    "D4": { "result": "N/A", "note": "The page does not ask the reader to pick a state; it shows the two states read so far, one table each." },
+    "Q1": { "result": "PASS", "note": "Carried from the record at 54c4a4b7d258; the new shots look the same in layout. Lows L1 and L5 carried." },
+    "Q2": { "result": "PASS", "note": "Re-measured: radii 6, 8 and 10 px at 1366 and 6 and 10 px at 375." },
+    "Q3": { "result": "PASS", "note": "Re-measured: lowContrastCount 0 in all four views." },
+    "Q4": { "result": "PASS", "note": "Carried from the record at 54c4a4b7d258; untouched by the diff (page file, data and claims table unchanged since 80850eb; check-standard text and browser 'All checks pass'). Lows L1, L4 and L6 carried." }
+  },
+  "findings": [
+    { "id": "F1", "item": "Q4", "level": "low", "where": "/health-centers/medicare-medicaid/ claims table", "what": "SETTLED in 5854eda (carried as recorded): rows C17 to C26 cover the quote-check day, the states read, the fee-schedule sentence and the download descriptions.", "fix": "None." },
+    { "id": "F2", "item": "T2", "level": "low", "where": "/health-centers/medicare-medicaid/ #rate-line, 2020 row, Change cell", "what": "SETTLED in 420e24b (carried as recorded) and re-measured after the merge: the dash fits its cell.", "fix": "None." },
+    { "id": "L1", "item": "Q1", "level": "low", "where": "/health-centers/medicare-medicaid/ Massachusetts quotes, 'When a managed care plan pays less'", "what": "Carried; untouched by the diff. One sentence is shown as two quotation blocks, split after 'than what the'.", "fix": "Join the two quote rows of one sentence into one block, with both page references in the citation." },
+    { "id": "L2", "item": "D3", "level": "low", "where": "site menu, Health centers list", "what": "Carried; untouched by the diff. The top menu does not list Medicare and Medicaid; the home row and the side panel reach it.", "fix": "Add it to the menu list when the section's menu is next changed, or leave as is." },
+    { "id": "L3", "item": "Q4", "level": "low", "where": "/health-centers/medicare-medicaid/ year-by-year quotes, 2020", "what": "SETTLED in 80850eb (carried as recorded): claims row C36.", "fix": "None." },
+    { "id": "L4", "item": "U1", "level": "low", "where": "/health-centers/medicare-medicaid/ head, why line; lead '9 of 14 ... confirmed in each state's own words'", "what": "Carried; untouched by the diff. 'A health center visit is paid by Medicare or by Medicaid' reads as exclusive; the lead says 'own words' while the column is a reading.", "fix": "Say 'paid by Medicare or by Medicaid is paid under its own rules', and word the lead 'confirmed against each state's own words'." },
+    { "id": "L5", "item": "S2", "level": "low", "where": "/health-centers/medicare-medicaid/ #medicaid-ri, the note after the Rhode Island table", "what": "Carried; untouched by the diff. The note sits 32 px under its table, the other two notes 12 px.", "fix": "Put the note in a KNoted slot with the Rhode Island table so it sits 12 px below." },
+    { "id": "L6", "item": "Q4", "level": "low", "where": "reviews/claims-tables/health-centers-medicare-medicaid.json", "what": "Carried; untouched by the diff. Rows C17 to C36 are not in page order.", "fix": "Optional: order the rows by their place on the page." }
+  ],
+  "shots": {
+    "1366-light": { "path": "templates/health-centers/medicare-medicaid/index/cdef24107893/1366-light.jpg", "sha256": "sha256:9f0dc649c21ef6e35e29914d4d0f9a5f06b10ac4798d0ffb7d3693a1afd84727" },
+    "1366-dark": { "path": "templates/health-centers/medicare-medicaid/index/cdef24107893/1366-dark.jpg", "sha256": "sha256:030627a134cff07b60cc033254310552e0dc59f21a24abd05f2cdf92ea087ed3" },
+    "375-light": { "path": "templates/health-centers/medicare-medicaid/index/cdef24107893/375-light.jpg", "sha256": "sha256:866a2995be94e1a978523029ca8604e11e1d3dbe7bb1e530764d4c67f4c3f380" },
+    "375-dark": { "path": "templates/health-centers/medicare-medicaid/index/cdef24107893/375-dark.jpg", "sha256": "sha256:fb3855c1209ce8e1dc66c706891880e274b85e7cdf6ee7f550f05ff085237eb9" }
+  },
+  "delta": {
+    "of": "sha256:54c4a4b7d2584b4b7f2bf9093faf4c41aa45605273c82798b63a8ddb03eb6b5d",
+    "run": "a176092c983a604e6",
+    "diff": "80850eb..4209bf1: merge of origin/main a0b458a (KDoc: KTable.astro, kit.css, kit.ts, doc-blocks.ts, KDoc.astro); no change to the page file, its data or its claims table",
+    "fixed": []
+  }
+}

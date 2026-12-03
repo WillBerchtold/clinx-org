@@ -205,6 +205,7 @@ fails. "Eye" means the reviewer judges it.
 | `health-centers/funding/[id]/index` | record |
 | `health-centers/funding/index` | directory |
 | `health-centers/index` | hub |
+| `health-centers/medicare-medicaid/index` | report |
 | `health-centers/records/[key]/[year]/index` | report |
 | `health-centers/records/[key]/index` | report |
 | `health-centers/records/index` | directory |

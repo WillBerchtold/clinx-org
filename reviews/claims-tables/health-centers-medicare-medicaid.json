@@ -1,0 +1,263 @@
+{
+  "template": "health-centers/medicare-medicaid/index",
+  "covers": [
+    "/health-centers/medicare-medicaid/"
+  ],
+  "pages": [
+    "/health-centers/medicare-medicaid/"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "page": "/health-centers/medicare-medicaid/",
+      "text": "is Medicare’s national base rate per visit for health centers in 2027, before the area factor and the other adjustments on a claim.",
+      "source": "data/ rate.csv row 2027 (src/lib/hc-medicare.ts rateLine); CY 2027 PFS final rule, 91 FR 70992",
+      "check": "Figure $213.12: rate.csv base_rate_usd for 2027 ($207.72 x 1.026), which the rule calls the final CY 2027 FQHC PPS base rate amount. The area factor (gaf.csv) and the other adjustments (a new patient or initial Medicare visit, the lesser of the center’s charge) come after it."
+    },
+    {
+      "id": "C2",
+      "page": "/health-centers/medicare-medicaid/",
+      "text": "from 2026, the update CMS states.",
+      "source": "data/ rate.csv row 2027, change_percent and update_percent_stated",
+      "check": "Figure +2.6%: 207.72 x 1.026 = 213.12; the rule states the 2.6 percent market basket update."
+    },
+    {
+      "id": "C3",
+      "page": "/health-centers/medicare-medicaid/",
+      "text": "is the change CMS projects for the physician fee schedule’s conversion factor in 2027, for clinicians outside qualifying payment models.",
+      "source": "data/ fee-schedule.csv, nonqualifying APM rows (src/lib/hc-medicare.ts feeSchedule)",
+      "check": "Figure −2.31%: change_percent_stated for 2027 on the nonqualifying APM row, quoted from the CY 2027 PFS final rule (\"a projected decrease of $0.77 (−2.31 percent)\"); (32.6286 − 33.4009) / 33.4009 = −2.312%. The qualifying APM factor (−1.83%) is not shown and the sentence names which factor it is."
+    },
+    {
+      "id": "C4",
+      "page": "/health-centers/medicare-medicaid/",
+      "text": "of the Medicaid fields for Massachusetts and Rhode Island are confirmed in each state’s own words.",
+      "source": "data/ medicaid.csv (src/lib/hc-medicare.ts medicaidByState)",
+      "check": "Figure 9 of 14: rows with status confirmed (Massachusetts 5, Rhode Island 4) of all 14 rows."
+    },
+    {
+      "id": "C5",
+      "page": "/health-centers/medicare-medicaid/",
+      "text": "Medicare’s payment for a health center visit starts from one national base rate, times a factor for the area. CMS sets the base rate each year. The amount on a claim also depends on the kind of visit and the health center’s own charge.",
+      "source": "42 CFR 405.2462 and 405.2464; the rule and transmittals in rate.csv; gaf.csv; worker/mcp/medicare-tools.js (the same caveat in the assistant tool)",
+      "check": "Each rate.csv quote calls the figure the FQHC PPS base payment rate; CMS adjusts it by the FQHC GAF, for a new patient or an initial Medicare visit, and pays the lesser of the center’s charge and the PPS amount; it updates the base rate each calendar year."
+    },
+    {
+      "id": "C6",
+      "page": "/health-centers/medicare-medicaid/",
+      "text": "Each state’s Medicaid program pays health centers its own way.",
+      "source": "Social Security Act section 1902(bb); the state documents in medicaid.csv",
+      "check": "States pay by the PPS or an approved alternative method, each in its own state plan."
+    },
+    {
+      "id": "C7",
+      "page": "/health-centers/medicare-medicaid/",
+      "text": "Medicare’s national per-visit rate for health centers (FQHC PPS base rate), 2020 to 2027",
+      "source": "data/ rate.csv; each row's CMS transmittal or rule, linked in the Source column",
+      "check": "Rates $173.50, $176.45, $180.16, $187.19, $195.99, $202.65, $207.72, $213.12 and changes +1.7%, +2.1%, +3.9%, +4.7%, +3.4%, +2.5%, +2.6% match the quote kept for each year; the build stops if a change differs from the stated update."
+    },
+    {
+      "id": "C8",
+      "page": "/health-centers/medicare-medicaid/",
+      "text": "The change is from the year before; the first year shown has none. Each matches the update CMS states for that year.",
+      "source": "data/ rate.csv change_percent and update_percent_stated",
+      "check": "change_percent equals update_percent_stated on every row from 2021; the 2020 row has no change_percent and its cell shows a dash."
+    },
+    {
+      "id": "C9",
+      "page": "/health-centers/medicare-medicaid/",
+      "text": "Area factor (FQHC geographic adjustment factor)",
+      "source": "data/ gaf.csv; CMS’s FQHC GAF files for 2020 and 2027, linked under the table",
+      "check": "Metropolitan Boston, Rest of Massachusetts and Rhode Island, 2020 and 2027: each value matches its locality row in CMS’s file for that year."
+    },
+    {
+      "id": "C10",
+      "page": "/health-centers/medicare-medicaid/",
+      "text": "CMS projects the fee schedule’s conversion factor to change −2.31%, from $33.40 to $32.63 (CMS states it to four decimal places: 33.4009 and 32.6286).",
+      "source": "data/ fee-schedule.csv; CY 2027 PFS final rule, 91 FR 70992 (FR Doc. 2026-22743)",
+      "check": "The rule's nonqualifying APM conversion factors for 2026 and 2027 and the stated change, as quoted in the file."
+    },
+    {
+      "id": "C11",
+      "page": "/health-centers/medicare-medicaid/",
+      "text": "The factor shown is the one for clinicians outside qualifying payment models.",
+      "source": "data/ fee-schedule.csv, column which = nonqualifying APM",
+      "check": "The page filters to the nonqualifying APM rows."
+    },
+    {
+      "id": "C12",
+      "page": "/health-centers/medicare-medicaid/",
+      "text": "A field reads Not confirmed until its quote has been found in a saved copy of the document and a separate check agrees.",
+      "source": "data/ medicaid.csv status and last_verified; src/lib/hc-medicare.ts medicaidByState",
+      "check": "A not_confirmed row is shown with no value, quote or source."
+    },
+    {
+      "id": "C13",
+      "page": "/health-centers/medicare-medicaid/",
+      "text": "Massachusetts: 5 of 7 fields confirmed",
+      "source": "data/ medicaid.csv",
+      "check": "Count of status confirmed for MA, of seven fields."
+    },
+    {
+      "id": "C14",
+      "page": "/health-centers/medicare-medicaid/",
+      "text": "So far ClinX holds the Medicare cost reports CMS publishes for Massachusetts and Rhode Island: 541 reports, file years 2014 to 2025.",
+      "source": "src/lib/hc-medicare.ts COST_REPORT_STATES; data/ cost-reports.csv; src/components/hc/MedicareCostReports.astro on the records pages",
+      "check": "cost-reports.csv: 541 rows, MA 420 and RI 121, file_year 2014 to 2025; index.json gives the same count and years."
+    },
+    {
+      "id": "C15",
+      "page": "/health-centers/medicare-medicaid/",
+      "text": "Rhode Island: 4 of 7 fields confirmed",
+      "source": "data/ medicaid.csv",
+      "check": "Count of status confirmed for RI, of seven fields."
+    },
+    {
+      "id": "C16",
+      "page": "/health-centers/medicare-medicaid/",
+      "text": "A health center visit is paid by Medicare or by Medicaid, each under its own rules: Medicare’s start from a national base rate that CMS updates every year, and each state writes its own rules for Medicaid.",
+      "source": "42 CFR 405.2462–405.2467; Social Security Act section 1902(bb); rate.csv and medicaid.csv",
+      "check": "Medicare pays FQHCs under the PPS from a national base rate updated each calendar year; each state plan sets its own FQHC payment method under section 1902(bb). A visit is billed to the patient’s payer."
+    },
+    {
+      "id": "C17",
+      "page": "/health-centers/medicare-medicaid/",
+      "text": "Each quote was checked against the saved copy of the state’s document on 1 December 2026.",
+      "source": "data/ medicaid.csv last_verified",
+      "check": "Every confirmed row has last_verified 2026-12-01; the page joins the distinct days."
+    },
+    {
+      "id": "C18",
+      "page": "/health-centers/medicare-medicaid/",
+      "text": "ClinX has read Massachusetts and Rhode Island so far.",
+      "source": "data/ medicaid.csv state column",
+      "check": "The table holds rows for MA and RI only."
+    },
+    {
+      "id": "C19",
+      "page": "/health-centers/medicare-medicaid/",
+      "text": "A state not shown has not been read.",
+      "source": "data/ medicaid.csv; src/lib/hc-medicare.ts medicaidByState",
+      "check": "Every state with a row is shown; no other state has rows."
+    },
+    {
+      "id": "C20",
+      "page": "/health-centers/medicare-medicaid/",
+      "text": "A doctor’s office is paid by the physician fee schedule, a price for each service.",
+      "source": "CY 2027 PFS final rule, 91 FR 70992 (FR Doc. 2026-22743); 42 CFR 414 subpart B",
+      "check": "Medicare pays physicians and practitioners by the fee schedule, a payment amount per service (RVUs × conversion factor × GPCI)."
+    },
+    {
+      "id": "C21",
+      "page": "/health-centers/medicare-medicaid/",
+      "text": "Medicare’s per-visit rate for health centers each year from 2020, with the change from the year before and CMS’s own sentence that states it",
+      "source": "data/ rate.csv",
+      "check": "Rows 2020–2027 with change_percent and quote."
+    },
+    {
+      "id": "C22",
+      "page": "/health-centers/medicare-medicaid/",
+      "text": "The area factors for Rhode Island and Massachusetts in 2020 and 2027, from CMS’s factor files",
+      "source": "data/ gaf.csv",
+      "check": "Rows for MA (two localities) and RI, years 2020 and 2027, source_url CMS GAF files."
+    },
+    {
+      "id": "C23",
+      "page": "/health-centers/medicare-medicaid/",
+      "text": "The physician fee schedule’s conversion factors for 2026 and 2027, quoted from the 2027 rule",
+      "source": "data/ fee-schedule.csv",
+      "check": "Rows 2026 and 2027 (qualifying and nonqualifying APM), quote column, source 91 FR 70992."
+    },
+    {
+      "id": "C24",
+      "page": "/health-centers/medicare-medicaid/",
+      "text": "Every Rhode Island and Massachusetts health center cost report CMS publishes, one row each, the kept numbers as filed",
+      "source": "data/ cost-reports.csv; src/lib/hc-medicare.ts costReportSource (CMS FQHC 224-14 file)",
+      "check": "541 rows, states MA and RI only, from CMS’s file retrieved on the day in index.json; a report not tied to a center reads not_tied."
+    },
+    {
+      "id": "C25",
+      "page": "/health-centers/medicare-medicaid/",
+      "text": "The worksheet, line and column of each number in cost-reports.csv, in the form’s own words",
+      "source": "data/ measures.csv",
+      "check": "One row per kept measure with worksheet, line, column and label."
+    },
+    {
+      "id": "C26",
+      "page": "/health-centers/medicare-medicaid/",
+      "text": "Each state’s Medicaid payment to health centers, field by field, for Rhode Island and Massachusetts so far",
+      "source": "data/ medicaid.csv",
+      "check": "Seven fields each for MA and RI; not_confirmed rows hold no value."
+    },
+    {
+      "id": "C27",
+      "page": "/health-centers/medicare-medicaid/",
+      "text": "A field is a short reading of the state’s own document; its exact words are in the list under the table.",
+      "source": "src/pages/health-centers/medicare-medicaid/index.astro (the Medicaid tables and the quote lists)",
+      "check": "The cell shows medicaid.csv value, ClinX’s wording; the quotes are in the closed list under each state’s table."
+    },
+    {
+      "id": "C28",
+      "page": "/health-centers/medicare-medicaid/",
+      "text": "Reading of the state’s document",
+      "source": "data/ medicaid.csv value column",
+      "check": "The column holds the value column, ClinX’s reading of the quotes; not the document’s exact words."
+    },
+    {
+      "id": "C29",
+      "page": "/health-centers/medicare-medicaid/",
+      "text": "In Rhode Island’s document the sentence on the Medicare Economic Index is on printed page 1, in the past tense (“was then to be adjusted”). The yearly update from 1 July 2018 on is the market basket increase on printed page 3.",
+      "source": "data/ medicaid.csv, RI yearly_update quotes",
+      "check": "The MEI quote is cited \"printed page 1; PDF page 4\" and reads \"was then to be adjusted\"; the market basket quote is cited \"printed page 3; PDF page 6\" and starts \"effective July 1, 2018 and on each July 1st thereafter\"."
+    },
+    {
+      "id": "C30",
+      "page": "/health-centers/medicare-medicaid/",
+      "text": "433 are tied to a health center and listed on its page; 108 are not tied to any center yet.",
+      "source": "data/ cost-reports.csv tie column; src/components/hc/MedicareCostReports.astro",
+      "check": "tie: exact_grant 392 + hand_checked 41 = 433 tied, not_tied 108; a center page lists the reports tied to it."
+    },
+    {
+      "id": "C31",
+      "page": "/health-centers/medicare-medicaid/",
+      "text": "A center with no tied report says so on its page.",
+      "source": "src/components/hc/MedicareCostReports.astro",
+      "check": "With no tied report the section reads \"No Medicare cost report in CMS’s file is tied to this health center yet.\""
+    },
+    {
+      "id": "C32",
+      "page": "/health-centers/medicare-medicaid/",
+      "text": "From CMS’s factor files for 2020 and 2027, the files CMS names as carrying the 1.0 work floor.",
+      "source": "data/ gaf.csv source_file and source_url",
+      "check": "source_file for 2020 reads \"with 1.0 work floor column\"; for 2027 it reads \"GAF_w_Floor\"."
+    },
+    {
+      "id": "C33",
+      "page": "/health-centers/medicare-medicaid/",
+      "text": "The rate, the area factors, the conversion factors and the cost report numbers are kept as CMS published them or as each center filed them. The Medicaid fields are ClinX’s reading of each state’s document.",
+      "source": "data/ rate.csv, gaf.csv, fee-schedule.csv, cost-reports.csv, medicaid.csv",
+      "check": "rate, gaf, factor and cost-report values are copied unchanged from CMS files and the reports as filed; change_percent is computed and equals CMS’s stated update; medicaid.csv value is ClinX’s wording."
+    },
+    {
+      "id": "C34",
+      "page": "/health-centers/medicare-medicaid/",
+      "text": "In the same rule that sets the 2027 health center rate",
+      "source": "data/ rate.csv row 2027 and fee-schedule.csv (both FR Doc. 2026-22743)",
+      "check": "Both rows cite the CY 2027 PFS final rule, 91 FR 70992, whose quote gives the final CY 2027 FQHC PPS base rate amount of $213.12."
+    },
+    {
+      "id": "C35",
+      "page": "/health-centers/medicare-medicaid/",
+      "text": "Doctors’ offices are paid another way",
+      "source": "CY 2027 PFS final rule; 42 CFR 414 subpart B",
+      "check": "Physicians and practitioners are paid by the physician fee schedule, not the FQHC PPS."
+    },
+    {
+      "id": "C36",
+      "page": "/health-centers/medicare-medicaid/",
+      "text": "The 2020 rate is stated in the words shown for 2021.",
+      "source": "data/ rate.csv rows 2020 and 2021",
+      "check": "The 2020 quote is the same sentence as the 2021 update quote, which states the 2020 rate of $173.50."
+    }
+  ]
+}

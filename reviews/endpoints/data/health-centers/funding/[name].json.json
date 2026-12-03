@@ -1,0 +1,35 @@
+{
+  "endpoint": "data/health-centers/funding/[name].json",
+  "hash": "sha256:88eae1d9cc375bddfcb568ad164541be1069ef7d024ad601e5a9f2c343f7e9f0",
+  "date": "2026-12-03",
+  "verdict": "PASS",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-nav-endpoints-01",
+    "run": "aa9cf989263bee425",
+    "date": "2026-12-03"
+  },
+  "builder": {
+    "agent": "git:d25ef90"
+  },
+  "samples": [
+    "/data/health-centers/funding/opportunities.json",
+    "/data/health-centers/funding/deadlines.json",
+    "/data/health-centers/funding/register.json"
+  ],
+  "summary": "Re-reviewed at the new hash. Output unchanged (49, 151 and 32 objects). The whole-dollar amounts are the agency's figures as published, which the E2 rule allows.",
+  "rubric": {
+    "E1": {
+      "result": "PASS",
+      "note": "curl -I on deadlines.json: 200, Content-Type: application/json. The charset rule does not apply to JSON."
+    },
+    "E2": {
+      "result": "PASS",
+      "note": "Rule cited: the E2 money sentence in reviews/RUBRIC.md. The 147 amount objects each hold as_published and value that agree, with no decimals as published; ClinX works out no money. Keys are consistent; no undefined, NaN, [object Object] or 'null' text. DOUBT: /data/ lists no keys for these files, and Grants.gov was not fetched."
+    },
+    "E3": {
+      "result": "PASS",
+      "note": "json.load parses all three."
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "endpoint": "data/health-centers/records/lines.json",
+  "hash": "sha256:6898afece654f3a1eef6689f99b53dea4fd365746adb0478a5f3a4bfd256e668",
+  "date": "2026-12-03",
+  "verdict": "PASS",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-nav-endpoints-01",
+    "run": "aa9cf989263bee425",
+    "date": "2026-12-03"
+  },
+  "builder": {
+    "agent": "git:d25ef90"
+  },
+  "samples": [
+    "/data/health-centers/records/lines.json"
+  ],
+  "summary": "Re-reviewed at the new hash. Output unchanged; served as application/json and parses.",
+  "rubric": {
+    "E1": {
+      "result": "PASS",
+      "note": "curl -I: 200, Content-Type: application/json."
+    },
+    "E2": {
+      "result": "PASS",
+      "note": "Keys about, columns, text_columns, table_labels, texts, years; the file's own columns list is uiid, table, sheet, line, line_title, column, column_title, kind. Sibling lines.csv names the second column table_name and adds kind_rule; that difference is undocumented on /data/ (doubt, not a fail). No bad text."
+    },
+    "E3": {
+      "result": "PASS",
+      "note": "json.load parses it."
+    }
+  }
+}

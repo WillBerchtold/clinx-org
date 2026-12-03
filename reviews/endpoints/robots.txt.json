@@ -1,0 +1,33 @@
+{
+  "endpoint": "robots.txt",
+  "hash": "sha256:145e12a69c13add07d2ec9dcbd79117c376e53c2ddc42dc579f878e9d1d1a219",
+  "date": "2026-12-03",
+  "verdict": "PASS",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-nav-endpoints-01",
+    "run": "aa9cf989263bee425",
+    "date": "2026-12-03"
+  },
+  "builder": {
+    "agent": "git:d25ef90"
+  },
+  "samples": [
+    "/robots.txt"
+  ],
+  "summary": "Re-reviewed at the new hash. Output unchanged: one user-agent block and a Sitemap line, served as text/plain. The sitemap URL now returns 200 on the preview.",
+  "rubric": {
+    "E1": {
+      "result": "PASS",
+      "note": "curl -I: 200, Content-Type: text/plain (the rubric names text/plain without a charset). File name is the standard robots.txt."
+    },
+    "E2": {
+      "result": "PASS",
+      "note": "Lines are User-agent: *, Allow: /, Disallow: /api/, Disallow: /mcp and a Sitemap line. No linking page documents it, so it was compared only with the robots format. No bad text."
+    },
+    "E3": {
+      "result": "PASS",
+      "note": "Read by hand: every line is a valid field: value pair or blank; one rule group then the Sitemap line. A HEAD request to /sitemap.xml on the preview returned 200; its content was not parsed."
+    }
+  }
+}

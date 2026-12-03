@@ -1,0 +1,33 @@
+{
+  "endpoint": "data/340b-reporting-states.json",
+  "hash": "sha256:a4323f1f55ba4df71eb81554c1edf0f543676837423f6b2e71ddb0732f5122f0",
+  "date": "2026-12-03",
+  "verdict": "PASS",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-nav-endpoints-01",
+    "run": "aa9cf989263bee425",
+    "date": "2026-12-03"
+  },
+  "builder": {
+    "agent": "git:d25ef90"
+  },
+  "samples": [
+    "/data/340b-reporting-states.json"
+  ],
+  "summary": "Re-reviewed at the new hash. Output unchanged: keys about, updated, groups, states (11 states, 4 groups); its SHA-256 on /data/ still matches.",
+  "rubric": {
+    "E1": {
+      "result": "PASS",
+      "note": "curl -I: 200, Content-Type: application/json. File name says what it holds."
+    },
+    "E2": {
+      "result": "PASS",
+      "note": "Matches the /data/ description: 4 group ids and 11 state objects with state, name, group, on_clinx, what_is_public and where_it_stands. Real JSON nulls only, no null, undefined, NaN or [object Object] text."
+    },
+    "E3": {
+      "result": "PASS",
+      "note": "json.load parses the whole file."
+    }
+  }
+}

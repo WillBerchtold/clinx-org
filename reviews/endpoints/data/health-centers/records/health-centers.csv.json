@@ -1,0 +1,33 @@
+{
+  "endpoint": "data/health-centers/records/health-centers.csv",
+  "hash": "sha256:cab580040dbf4cdcfebe9e0bf5771fba2adaae6ad48e6d650d0d991130971031",
+  "date": "2026-12-03",
+  "verdict": "PASS",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-nav-endpoints-01",
+    "run": "aa9cf989263bee425",
+    "date": "2026-12-03"
+  },
+  "builder": {
+    "agent": "git:d25ef90"
+  },
+  "samples": [
+    "/data/health-centers/records/health-centers.csv"
+  ],
+  "summary": "Re-reviewed at the new hash. Output unchanged (6,821 rows, 19 columns; SHA-256 matches /data/). E1 now passes on the new _headers rule.",
+  "rubric": {
+    "E1": {
+      "result": "PASS",
+      "note": "public/_headers has /data/health-centers/*.csv with Content-Type: text/csv; charset=utf-8, as for bill-links. The preview sends text/csv without charset because it ignores _headers. DOUBT: Cloudflare's * across the slash is taken from the coordinator, not tested; live header unchecked."
+    },
+    "E2": {
+      "result": "PASS",
+      "note": "One row per grant number and year (6,821 distinct pairs, 1,377 centers); fits /data/'s 'name, address, funding flags and number of sites'. Sparse columns are empty only in some rows. No bad text, no money. DOUBT: /data/ lists no column names."
+    },
+    "E3": {
+      "result": "PASS",
+      "note": "Python csv module: one header and 6,821 rows of 19 fields."
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "endpoint": "data/health-centers/medicare/[name].csv",
+  "hash": "sha256:556c8c99a763412e344ef66aba5c44e618a2b56470f6b00c52219c340474ec32",
+  "date": "2026-12-03",
+  "verdict": "PASS",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-nav-endpoints-01",
+    "run": "aa9cf989263bee425",
+    "date": "2026-12-03"
+  },
+  "builder": {
+    "agent": "git:d25ef90"
+  },
+  "samples": [
+    "/data/health-centers/medicare/cost-reports.csv",
+    "/data/health-centers/medicare/fee-schedule.csv",
+    "/data/health-centers/medicare/medicaid.csv",
+    "/data/health-centers/medicare/rate.csv"
+  ],
+  "summary": "Re-reviewed at the new hash. Output unchanged (cost-reports 541 rows, 46 columns). E1 now passes on the new _headers rule; E2 stands as ruled.",
+  "rubric": {
+    "E1": {
+      "result": "PASS",
+      "note": "public/_headers now has /data/health-centers/*.csv with Content-Type: text/csv; charset=utf-8, in the bill-links rule form. The preview still sends text/csv without charset because it ignores _headers. DOUBT: Cloudflare's * covering the medicare/ subfolder is taken from the coordinator, not tested; live header unchecked."
+    },
+    "E2": {
+      "result": "PASS",
+      "note": "Rule cited: the E2 money sentence in reviews/RUBRIC.md. The 8,775 money cells in cost-reports are whole-dollar CMS cells as filed, one named worksheet cell each per measures.csv, with no ClinX arithmetic; the JSON twin agrees cell for cell. rate.csv base_rate_usd has two decimals and equals CMS's quoted figures; change_percent matches CMS's stated update. DOUBT: the CMS zip is not in the worktree, so values were checked against the carried copy and its recorded hash; /data/ lists no column names."
+    },
+    "E3": {
+      "result": "PASS",
+      "note": "Python csv module: one header and a constant field count in each file (cost-reports 46, fee-schedule 9, medicaid 15, rate 10)."
+    }
+  }
+}

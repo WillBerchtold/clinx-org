@@ -1,0 +1,33 @@
+{
+  "endpoint": "calendar/340b.ics",
+  "hash": "sha256:0e70f64603aa1643400225aa68008dbb35601387103366c954ad370462adbff3",
+  "date": "2026-12-03",
+  "verdict": "PASS",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-nav-endpoints-01",
+    "run": "aa9cf989263bee425",
+    "date": "2026-12-03"
+  },
+  "builder": {
+    "agent": "git:d25ef90"
+  },
+  "samples": [
+    "/calendar/340b.ics"
+  ],
+  "summary": "Re-reviewed at the new hash. The output is unchanged from the first review: 99 events, each with UID, DTSTAMP and DTSTART, served as text/calendar. The menu and CSS change reach no data file.",
+  "rubric": {
+    "E1": {
+      "result": "PASS",
+      "note": "curl -I on the preview: 200, Content-Type: text/calendar. The rubric names no charset for calendars. File name says what it holds."
+    },
+    "E2": {
+      "result": "PASS",
+      "note": "99 VEVENTs, each with SUMMARY and an all-day DTSTART;VALUE=DATE in YYYYMMDD form, 99 unique UIDs. No undefined, NaN, [object Object] or null text."
+    },
+    "E3": {
+      "result": "PASS",
+      "note": "Read as bytes: 1 BEGIN and 1 END:VCALENDAR, VERSION and PRODID present, 99 VEVENT pairs, 99 UID (unique), 99 DTSTAMP, 99 DTSTART, CRLF throughout, longest line 75 bytes."
+    }
+  }
+}

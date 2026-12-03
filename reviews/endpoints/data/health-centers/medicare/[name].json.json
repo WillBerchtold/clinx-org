@@ -1,0 +1,35 @@
+{
+  "endpoint": "data/health-centers/medicare/[name].json",
+  "hash": "sha256:8b92ce57e1fc739023d2d0276f9719d4dbe6bc106760ba6da027a1204067a13c",
+  "date": "2026-12-03",
+  "verdict": "PASS",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-nav-endpoints-01",
+    "run": "aa9cf989263bee425",
+    "date": "2026-12-03"
+  },
+  "builder": {
+    "agent": "git:d25ef90"
+  },
+  "samples": [
+    "/data/health-centers/medicare/cost-reports.json",
+    "/data/health-centers/medicare/rate.json",
+    "/data/health-centers/medicare/medicaid.json"
+  ],
+  "summary": "Re-reviewed at the new hash. Output unchanged; whole-dollar cost-report amounts are CMS's figures as filed, which the E2 rule allows.",
+  "rubric": {
+    "E1": {
+      "result": "PASS",
+      "note": "curl -I on rate.json style path: application/json. The charset rule does not apply to JSON."
+    },
+    "E2": {
+      "result": "PASS",
+      "note": "Rule cited: the E2 money sentence in reviews/RUBRIC.md. cost-reports.json cells equal the CSV twin, each money column is one named CMS cell, 'Numbers are as filed'; rate.json rates have two decimals and equal CMS's quote. No undefined, NaN, [object Object] or 'null' text. DOUBT: the CMS zip is not in the worktree; /data/ lists no keys."
+    },
+    "E3": {
+      "result": "PASS",
+      "note": "json.load parses all three."
+    }
+  }
+}

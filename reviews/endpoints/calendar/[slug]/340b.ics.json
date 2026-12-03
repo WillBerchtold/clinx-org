@@ -1,0 +1,35 @@
+{
+  "endpoint": "calendar/[slug]/340b.ics",
+  "hash": "sha256:827e5cd3dccfd728a2c16b9a2672f43f22360d1e14604fe9612d70a7e920784d",
+  "date": "2026-12-03",
+  "verdict": "PASS",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-nav-endpoints-01",
+    "run": "aa9cf989263bee425",
+    "date": "2026-12-03"
+  },
+  "builder": {
+    "agent": "git:d25ef90"
+  },
+  "samples": [
+    "/calendar/ks/340b.ics",
+    "/calendar/ak/340b.ics",
+    "/calendar/ca/340b.ics"
+  ],
+  "summary": "Re-reviewed at the new hash. All 52 per-slug calendars (50 states, agencies, congress; 743 events) pass the structure check. This also corrects the first record: it said every file holds one event, but ak and ca hold one and ks holds many.",
+  "rubric": {
+    "E1": {
+      "result": "PASS",
+      "note": "curl -I on /calendar/ca/340b.ics: 200, Content-Type: text/calendar. File names are per-slug 340b.ics under the slug folder."
+    },
+    "E2": {
+      "result": "PASS",
+      "note": "Largest file ks (45,727 bytes), smallest ak (550 bytes, one event), ca as a third. Every file has at least one event with SUMMARY, UID, DTSTAMP and an all-day DTSTART in YYYYMMDD form. No undefined, NaN, [object Object] or null text in any file. Correction to the first record: its claim that every file has exactly one event was wrong."
+    },
+    "E3": {
+      "result": "PASS",
+      "note": "A Python script checked all 52 files as bytes: each starts BEGIN:VCALENDAR and ends END:VCALENDAR, has at least one VEVENT, every event has UID, DTSTAMP and DTSTART, UIDs are unique within each file, CRLF everywhere, and 0 files failed."
+    }
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "shared": "site",
+  "hash": "sha256:661d54939dcc81931ff4cc08a9d7f89faf41b5da435bfe6de15a5d5b80df076a",
+  "date": "2026-12-03",
+  "builder": {
+    "agent": "git:e59c13d"
+  },
+  "attack": {
+    "id": "attack-2026-12-03-hc-nav-claims",
+    "family": "xai",
+    "sha256": "sha256:c06976a115c7e8cdd7fb39788d8d73d24cefd32497120a6ce12880358d0858d0"
+  },
+  "verify": {
+    "checker": {
+      "role": "checker",
+      "agent": "checker-claims-nav-01",
+      "run": "aa9f6c6e2a2f83940",
+      "date": "2026-12-03"
+    },
+    "verdict": "PASS",
+    "hash_move": "The hash moved on a class change with no text change: src/layouts/Base.astro line 183 went from group.items.length > 3 to > 4 (foot-wide), and layout.css gained a max-width line. dist/index.html at e59c13d has the same menu and footer text as at fe24770.",
+    "points": [
+      {
+        "id": "A1",
+        "claim": "Base-rate wording drops 'national' and 'before the area factor'",
+        "finding": "upheld",
+        "level": "medium",
+        "fixed": true,
+        "note": "src/lib/site.ts line 83 and dist/index.html menu now carry both phrases; the Medicare and Medicaid page has them (national base rate x4, before the area factor x2)."
+      },
+      {
+        "id": "A2",
+        "claim": "Cost reports named with no program or state",
+        "finding": "upheld",
+        "level": "medium",
+        "fixed": true,
+        "note": "The note now says Rhode Island and Massachusetts cost reports. The page says 541 reports for Massachusetts and Rhode Island, file years 2014 to 2025."
+      },
+      {
+        "id": "A3",
+        "claim": "Medicaid fields named with no state, read as a finished set",
+        "finding": "upheld",
+        "level": "medium",
+        "fixed": true,
+        "note": "The note scopes the fields to Rhode Island and Massachusetts. The page states 9 of 14 confirmed and prints Not confirmed on the open ones, six times. A count in the menu would go stale, so it is rightly left out."
+      },
+      {
+        "id": "A4",
+        "claim": "Home page already states limits; do not copy its sentence into the menu",
+        "finding": "dismissed",
+        "note": "Not a defect in this change. The home row (dist/index.html) is not in the diff, and the menu does not copy it. Its 'as filed' wording is on main and could be looked at in a separate pass."
+      },
+      {
+        "id": "A5",
+        "claim": "Label stands alone on narrow windows and footer",
+        "finding": "upheld",
+        "level": "low",
+        "fixed": true,
+        "note": "Label matches the page heading and the fourth part of the Health centers front page (dist/health-centers/index.html). Every grouped item behaves the same, and the attack itself says to leave the label. Nothing misleads."
+      },
+      {
+        "id": "A6",
+        "claim": "Comment and test text",
+        "finding": "dismissed",
+        "note": "The comment on NAV reaches no page. The test comment is updated to 'four pages' in the diff. No public text is involved."
+      },
+      {
+        "id": "A7",
+        "claim": "Dropdown widens with the longer note",
+        "finding": "dismissed",
+        "note": "src/styles/layout.css sets width: max-content by design, and e59c13d adds a 30rem max-width so a long note wraps. This is a layout matter, not a claim. I did not render the page at narrow widths."
+      }
+    ]
+  },
+  "fixes_commit": "fe24770",
+  "corrections": {
+    "date": "2026-12-03",
+    "note": "The menu listed three Health centers pages: Records, Funding and Shortage areas. It now also lists Medicare and Medicaid, with the note 'Medicare’s national base rate per visit, before the area factor; Rhode Island and Massachusetts cost reports and Medicaid fields'. No other menu, footer or layout words changed."
+  }
+}

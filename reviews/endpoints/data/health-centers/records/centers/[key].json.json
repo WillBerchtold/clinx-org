@@ -1,0 +1,35 @@
+{
+  "endpoint": "data/health-centers/records/centers/[key].json",
+  "hash": "sha256:de768b3788dd59601809e5c76d365f2eeae8411a8feace4a53ae7cd9565f0f15",
+  "date": "2026-12-03",
+  "verdict": "PASS",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-nav-endpoints-01",
+    "run": "aa9cf989263bee425",
+    "date": "2026-12-03"
+  },
+  "builder": {
+    "agent": "git:d25ef90"
+  },
+  "samples": [
+    "/data/health-centers/records/centers/021510.json",
+    "/data/health-centers/records/centers/02e01399.json",
+    "/data/health-centers/records/centers/091880.json"
+  ],
+  "summary": "Re-reviewed at the new hash. Output unchanged: all 1,377 files parse, keys grant_number, key, marks, years.",
+  "rubric": {
+    "E1": {
+      "result": "PASS",
+      "note": "curl -I on a centers file: 200, application/json. Names are the center's number as /data/ says."
+    },
+    "E2": {
+      "result": "PASS",
+      "note": "Largest 021510.json (1.2 MB), smallest 02e01399.json (29 KB). Keys grant_number, key, marks, years match /data/'s description; no undefined, NaN, [object Object] or 'null' text."
+    },
+    "E3": {
+      "result": "PASS",
+      "note": "json.load on all 1,377 files, no failures."
+    }
+  }
+}

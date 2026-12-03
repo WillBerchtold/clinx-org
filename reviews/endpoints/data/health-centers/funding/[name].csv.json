@@ -1,0 +1,35 @@
+{
+  "endpoint": "data/health-centers/funding/[name].csv",
+  "hash": "sha256:64d8e938a3ec435c805e671146ff383117ace0c625b19fd07663b8a5a8347cfa",
+  "date": "2026-12-03",
+  "verdict": "PASS",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-nav-endpoints-01",
+    "run": "aa9cf989263bee425",
+    "date": "2026-12-03"
+  },
+  "builder": {
+    "agent": "git:d25ef90"
+  },
+  "samples": [
+    "/data/health-centers/funding/opportunities.csv",
+    "/data/health-centers/funding/deadlines.csv",
+    "/data/health-centers/funding/register.csv"
+  ],
+  "summary": "Re-reviewed at the new hash. Output unchanged (49, 151 and 32 rows; 74, 9 and 19 columns). E1 now passes on the new _headers rule for /data/health-centers/*.csv, judged as for bill-links; E2 stands as ruled.",
+  "rubric": {
+    "E1": {
+      "result": "PASS",
+      "note": "public/_headers now has /data/health-centers/*.csv with Content-Type: text/csv; charset=utf-8, matching the bill-links rule form. The local preview still sends text/csv without charset because it ignores _headers. DOUBT: that Cloudflare's * covers the subfolder funding/ path is taken from the coordinator, not tested, and the live header is unchecked. File names say what they hold."
+    },
+    "E2": {
+      "result": "PASS",
+      "note": "Rule cited: the E2 money sentence in reviews/RUBRIC.md, money copied from an agency's file keeps the agency's figure as published, so whole dollars are right. award_ceiling, award_floor and estimated_funding equal the *_as_published columns and the JSON value in every row; ClinX works out no money here. Dates YYYY-MM-DD, no bad text, no all-empty column. DOUBT: /data/ gives no column list, so order was checked only against the descriptions; Grants.gov itself was not fetched."
+    },
+    "E3": {
+      "result": "PASS",
+      "note": "Python csv module: one header and a constant field count in all three files (9, 19, 74 fields); no ragged lines."
+    }
+  }
+}

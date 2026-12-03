@@ -1,17 +1,17 @@
 {
   "shared": "site",
-  "hash": "sha256:82b57b7e8dd558d31632a8e06328ed6c53e3adf6ffa4142da4bdb25ea656713d",
-  "date": "2026-12-02",
+  "hash": "sha256:56cced9680e798838bfe8dddbd0813d6f1a7a062c84f231b41695ee7f8ab24cb",
+  "date": "2026-12-03",
   "verdict": "FAIL",
   "reviewer": {
     "role": "checker",
-    "agent": "checker-shared-reshoot-02",
-    "run": "a8364b1da0ccca13d",
-    "date": "2026-12-02",
+    "agent": "checker-shared-nav-01",
+    "run": "a36c3bd624a83042f",
+    "date": "2026-12-03",
     "model": "model-a"
   },
   "builder": {
-    "agent": "git:ebbb1de"
+    "agent": "git:e59c13d"
   },
   "samples": [
     "/",
@@ -22,147 +22,136 @@
     "/tools/file-check/"
   ],
   "fixSize": "L",
-  "summary": "The shared files are unchanged against main and no page moved; the unit still fails page items that every one of its sample templates failed at the sweep (worst: /registry/ is 511 px wide at 375).",
+  "summary": "The Medicare and Medicaid item is in the menu on all six samples. Its note wraps inside a 480 px panel (whole note readable from 1001 to 1366 px). With the footer fix the footer is identical to main at 768, 899, 901 and 1366; at 375 it is 23 px taller because 'Medicare and Medicaid' wraps to two lines in a half-width column. /, /health-centers/ (kit hub) and /writing/whose-pharmacies/ pass every item; the remaining page fails are on /registry/, /scorecard/mn/ and /tools/file-check/ and equal main.",
   "rubric": {
     "U1": {
       "result": "FAIL",
-      "note": "First screens at 1366, after shots. / names 'Clinic finance, compliance and operations staff' and whose-pharmacies names 'state lawmakers ... clinics and associations'. /registry/ ('Counted month by month, those dates tell a story...'), /scorecard/mn/ (the MDH lede), /health-centers/ ('Public information about federally funded health centers...') and /tools/file-check/ ('Give it a report...') name no reader and do not say why the data matters. Same as main: the shared files are byte-identical to f2106716 and ebbb1de and the before/after shots of this page match.",
+      "note": "First screens at 1366, after shots. PASS: / ('Clinic finance, compliance and operations staff'), /writing/whose-pharmacies/ ('state lawmakers ... clinics and associations') and /health-centers/ ('Health center finance, grants and operations staff, and the state associations that work with health centers, use this page to reach ...'; the page now on the kit hub, template record PASS). FAIL: /registry/ (lede ends 'those dates tell a story no single day of the registry shows', no reader), /scorecard/mn/ (the MDH lede, no reader) and /tools/file-check/ ('Give it a report...', no reader). Same as main: only the menu and its footer link changed; this page's body is unchanged against main (71c35d9).",
       "fix": [
-        "registry/index, scorecard/[state]/index, health-centers/index, tools/file-check/index: add one plain sentence to each page's lede naming its reader (for example clinic finance staff, a state health center association) and why the figures matter to them."
+        "registry/index, scorecard/[state]/index, tools/file-check/index: add one plain sentence to each page's lede naming its reader and why the figures matter to them."
       ],
       "scope": "page"
     },
     "U2": {
       "result": "FAIL",
-      "note": "/scorecard/mn/ lets the reader pick a year (2024/2023 switch) and sort 26 rows, but no view sets an entity's two years side by side. /health-centers/ shows the Medicare rate 2020 to 2027 but offers no pick or compare; its section cards are counts only. /registry/ passes (monthly chart 2010 to 2026, ranked sections). /, whose-pharmacies and file-check: not data pages for this item. Same as main: the shared files are byte-identical to f2106716 and ebbb1de and the before/after shots of this page match.",
+      "note": "/scorecard/mn/ lets the reader sort 26 rows and switch 2024/2023 but no view sets an entity's two years side by side. /registry/ passes (monthly chart 2010 to 2026, ranked sections). /health-centers/ is now a hub that routes to part pages that pick, compare and trend (its template record: N/A). /, whose-pharmacies, file-check: not data pages for this item. Same as main: only the menu and its footer link changed; this page's body is unchanged against main (71c35d9).",
       "fix": [
-        "scorecard/[state]/index: add a view that sets each entity's 2023 and 2024 figures side by side where both reports name it.",
-        "health-centers/index: let the reader pick a state for the Medicaid and area-factor panels and compare two side by side."
+        "scorecard/[state]/index: add a view that sets each entity's 2023 and 2024 figures side by side where both reports name it."
       ],
       "scope": "page"
     },
     "U3": {
       "result": "FAIL",
-      "note": "Shots and HTML. / hero counts (6 states, 264 bills) link to ClinX pages, not to the source file. /registry/ stat band figures (232,731; 30,983; 65,429) carry no link to the HRSA export at the figure. /scorecard/mn/ table rows link to the report page, but the page's CSV download is not named and dated beside the table. /health-centers/ section-card counts ('Each count is a count of rows in the agencies' files') have no link to those files at the card. whose-pharmacies: the readout source line links the HRSA export, but the 'One in 3' table figures are a scroll away from the CSV. /tools/file-check/ has no figures. Same as main: the shared files are byte-identical to f2106716 and ebbb1de and the before/after shots of this page match.",
+      "note": "/registry/: footer.rx-source names the 23 November 2026 OPAIS export but links only to repository notes; the stat band figures (232,731; 30,983; 65,429) carry no link at the figure. /scorecard/mn/: rows link to the report page, but the page's CSV download is not named and dated beside the table. /, /health-centers/ and /writing/whose-pharmacies/ pass: the front page's Downloads list names every file with its size and date and each part says where it links (links 27, template record PASS; low F2: no count links straight to the agency file); whose-pharmacies links the Covered Entity Daily Export and its dated CSV. Same as main: only the menu and its footer link changed; this page's body is unchanged against main (71c35d9).",
       "fix": [
-        "index: link each hero count to the dataset file it is counted from.",
-        "registry/index: put the OPAIS export link under the stat band.",
-        "scorecard/[state]/index: name and date the CSV download beside the entities table.",
-        "health-centers/index: link each section-card count to its agency file.",
-        "writing/whose-pharmacies/index: put the dated CSV link under each table."
+        "registry/index: link the OPAIS export at the stat band and the chart captions.",
+        "scorecard/[state]/index: name and date the CSV download beside the entities table."
       ],
       "scope": "page"
     },
     "U4": {
       "result": "FAIL",
-      "note": "Recomputed from the after pages: whose-pharmacies 64,258 / 232,731 = 27.61% (page 27.6%); 3,878 / 12,452 = 31.1% (page '1 in 3'); scorecard /scorecard/mn/ Abbott 153,985,063 / 1,276,243,781 (Total, unadjusted) = 12.07% (page 12.0%); Top 25 1,152,403,307 + Remaining 123,840,474 = 1,276,243,781 (as printed). whose-pharmacies and / lead with findings. /registry/ opens with a stat band and a narrative, not two to five findings; /scorecard/mn/ opens with a method note and 'On this page', no findings; /health-centers/ is a set of count cards with no finding. Same as main: the shared files are byte-identical to f2106716 and ebbb1de and the before/after shots of this page match.",
+      "note": "Recomputed from the after pages: whose-pharmacies 64,258 / 232,731 = 27.61% (page 27.6%); 3,878 / 12,452 = 31.1% ('1 in 3'); /scorecard/mn/ Abbott 153,985,063 / 1,276,243,781 = 12.07% (page 12.0%); /health-centers/ 47 + 2 = 49 opportunities (page '49 (47 forecast, 2 posted)'). /registry/ opens with a stat band and a narrative, not two to five findings; /scorecard/mn/ opens with a method note and 'On this page'. /health-centers/ is a routing hub showing counts per part (template record PASS with low F1: no findings block); I follow that record and state the doubt that a hub of counts is not a findings lead. Same as main: only the menu and its footer link changed; this page's body is unchanged against main (71c35d9).",
       "fix": [
-        "registry/index: lead with two to five findings drawn from the chart (for example the share in another state, the 2016 to 2026 growth).",
-        "scorecard/[state]/index: add a findings block above the tables (top entity's share, top-25 share 90.3%).",
-        "health-centers/index: add two to three findings from the rate table (for example 2020 to 2027 change in the Medicare rate)."
+        "registry/index: lead with two to five findings drawn from the chart.",
+        "scorecard/[state]/index: add a findings block above the tables (top entity's share, top-25 share 90.3%)."
       ],
       "scope": "page"
     },
     "U5": {
       "result": "FAIL",
-      "note": "/registry/ after shots (375 and 1366): the timeline cards (2010, 2010 to 2016, 2017 to 2020, 2021 to 2023, Today) restate the chart's bands and sit in empty scroll spans (gaps 174.7 to 405 px at 1366, 183 to 235 px at 375). /scorecard/mn/ and /health-centers/ table captions restate the columns ('type, city and net 340B revenue as printed'). Same as main: the shared files are byte-identical to f2106716 and ebbb1de and the before/after shots of this page match.",
+      "note": "/registry/ after shots: timeline cards restate the chart's bands and sit in empty scroll spans (gaps 174.7 to 405 px at 1366, 183 to 235 px at 375); part 5 restates the chart's end values. /scorecard/mn/ table captions restate the columns ('type, city and net 340B revenue as printed'). /health-centers/ passes: each of the four parts gives a point and the section line 'Each figure is read from ClinX's dated copy of the files' is a point. Same as main: only the menu and its footer link changed; this page's body is unchanged against main (71c35d9).",
       "fix": [
-        "registry/index: give each timeline card the point of its period, not the band totals, and close the empty scroll spans.",
-        "scorecard/[state]/index and health-centers/index: make each table's caption state what the table shows, not its columns."
+        "registry/index: give each timeline card the point of its period and close the empty scroll spans.",
+        "scorecard/[state]/index: make each table's caption state what the table shows."
       ],
       "scope": "page"
     },
     "S1": {
       "result": "FAIL",
-      "note": "Sibling gap kinds from measure.json (after, 1366 light): / 0, 4, 8, 12, 14, 16, 32, 56; /registry/ 38 distinct values from 0 to 405 (scrolly spans 174.7 to 405); /scorecard/mn/ 0, 4, 8, 12, 16, 24, 32, 56; /health-centers/ 0, 2, 4, 6, 8, 12, 16, 24, 32, 40, 48.6, 56; whose-pharmacies 0 to 304.9 incl. 7.4, 15.6, 164.7; /tools/file-check/ 0, 2, 4, 8, 12, 16, 24, 56, 80. Sections use 56 on every page, but blocks of one kind still take several values (for example /health-centers/ 40 and 48.6 between section parts, file-check 80 above the 'Keep a copy' card). Histograms equal main's on all 12 light views except / 375 (one gap -0.6 on main, -0.7 on the change, sub-pixel); whose-pharmacies gap histograms are equal, its 1366 height is 8786 on main and 8811 on the change (its own template text).",
+      "note": "Gaps from measure.json, after, 1366 light: /registry/ 38 distinct values 0 to 405 (scrolly spans 174.7 to 405); /scorecard/mn/ 0, 4, 8, 12, 16, 24, 32, 56 at 1366 and 4.1, 6, 10 added at 375; /tools/file-check/ 0, 2, 4, 8, 12, 16, 24, 56, 80 (80 above the 'Keep a copy' card against 56 for the sibling section). Pass: /health-centers/ 0, 4, 8, 12, 16, 32, 56 (the 40 and 48.6 px gaps of the old hub are gone); / 0, 4, 8, 12, 14, 16, 32, 56 and /writing/whose-pharmacies/ follow their own PASS records re-measured at this hash (the 14 on / and the 164.7 and 304.9 spans on whose-pharmacies are a doubt I did not re-open). Same as main: only the menu and its footer link changed; this page's body is unchanged against main (71c35d9).",
       "fix": [
         "registry/index: one gap token between scrolly steps instead of 174.7 to 405 px.",
-        "health-centers/index: replace the 40 and 48.6 px section-part gaps with the section token.",
-        "tools/file-check/index: replace the 80 px gap above the copy card with the section token.",
-        "index, scorecard/[state]/index, writing/whose-pharmacies/index: align same-kind block gaps (12/14/16 and 7.4/15.6) on one --s step."
+        "scorecard/[state]/index: align same-kind block gaps (4.1, 6, 10 at 375; 12 and 16) on one --s step.",
+        "tools/file-check/index: replace the 80 px gap above the copy card with the section token."
       ],
       "scope": "page"
     },
     "S2": {
       "result": "FAIL",
-      "note": "noteGaps (after, matching before exactly): /registry/ table to its note 0 px; /health-centers/ 0 (ul.section-cards), 16 (table-wrap.stack), 0 (plain table-wrap), 16; /scorecard/mn/ 16, 16, then 12 under each of 7 dl.diff-figures; whose-pharmacies 16, 16, 16, 16 (even). /, file-check: no notes.",
+      "note": "noteGaps after (equal to before): /registry/ table to p.rx-small 0 px; /scorecard/mn/ 16, 16, then 12 under each of 7 dl.diff-figures; /writing/whose-pharmacies/ 16, 16, 16, 16 (even); /health-centers/, /, /tools/file-check/ have no notes to measure (noteGaps empty).",
       "fix": [
         "registry/index: give the note under the table the 16 px note gap.",
-        "health-centers/index: 16 px under ul.section-cards and the plain div.table-wrap.",
         "scorecard/[state]/index: 16 px under dl.diff-figures, as under its tables."
       ],
       "scope": "page"
     },
     "S3": {
       "result": "FAIL",
-      "note": "After shots at 1366: /scorecard/mn/ leaves the right third empty beside the head and 'On this page' block and has no side panel; /health-centers/ has no side panel; /registry/ scrolly leaves long empty spans (375 shot); /tools/file-check/ sticky action bar ('Go through the list') sits over the drop zone in the full-page shot, and the 'Keep a copy' card is a box beside a box (meta panel inside the card); / ends 'Built by someone' with a lone ReferralFinderX row. Same as main: the shared files are byte-identical to f2106716 and ebbb1de and the before/after shots of this page match.",
+      "note": "Menu panel (one-off script, light, all six samples, after build e59c13d): the Health centers panel is 480 px wide (main: 460 px with three items), the Medicare and Medicaid note wraps to three lines inside it ('Medicare’s national base rate per visit, before the area factor; / Rhode Island and Massachusetts cost reports and Medicaid / fields'), no text is clipped (no element wider than its box), and the panel sits inside the screen: left 652, right 1132 at 1366; left 569, right 1049 at 1200; left 370, right 850 at 1001 (the narrowest width with the desktop menu; the phone menu starts at 1000). The 340B panel is 397 px at all three widths, left 569/486/287, identical to main, and every sample gives the same numbers. Page scroll width equals the viewport on all six at 1366, 1200 and 1001 (panel-1001.png from my earlier run; evidence/change-e59c13d_1001-*_panel-health-centers.json agrees: 480 px, 370 to 850, three-line note, no clipped note). Page items: /registry/ scrolly spans leave long empty areas; /scorecard/mn/ has no side panel and an empty right third; /tools/file-check/ sticky bar sits over the drop zone and boxes sit inside boxes. /, /health-centers/ (four kit parts aligned, no stray area) and /writing/whose-pharmacies/ pass. Footer (reviews/shared/evidence, main 71c35d9 on 4421 against change e59c13d on 4423, light and dark equal; my shots of e59c13d on 4420 give the same page heights): the Health centers group now has four links and, since e59c13d (`items.length > 4`), stays half-width like main; only 340B (7 links) is full width. 768, 899, 901 and 1366: footer height, group boxes and page heights identical to main (769.4, 769.4, 434.4 and 394.5 px; ClinX and Other products stay a pair; no scroll). 375: footer 876.3 to 899.5 px (+23.2); the Health centers and Data and tools row grows 140 to 163 px because 'Medicare and Medicaid' wraps to two lines in the 155.5 px column; every page is 23 px taller at 375 (/ 6892 to 6915, /registry/ 25926 to 25950, /scorecard/mn/ 18533 to 18556, /health-centers/ 8638 to 8661, whose-pharmacies 14217 to 14240, file-check 3854 to 3877). ClinX and Other products stay on one row. My earlier +78 px at 375 was the full-width layout (items.length > 3) plus this wrap; that layout is fixed. Whether one wrapped label in a half-width column counts as a layout fail is my judgment: I score it as the same kind of footer wrapping main already shows in the 340B group ('Federal notices', 'Registry history'), not a new item failure, and leave it to the independent check. Same as main: only the menu and its footer link changed; this page's body is unchanged against main (71c35d9).",
       "fix": [
-        "scorecard/[state]/index and health-centers/index: add the section's right-side panel and fill the head's empty column.",
         "registry/index: shorten the empty scroll spans.",
-        "tools/file-check/index: keep the action bar from covering the drop zone; drop the inner box in the copy card.",
-        "index: give the lone ReferralFinderX row a reason or pair it."
+        "scorecard/[state]/index: add the section's right-side panel and fill the head's empty column.",
+        "tools/file-check/index: keep the action bar from covering the drop zone; drop the inner boxes."
       ],
       "scope": "page"
     },
     "T1": {
       "result": "FAIL",
-      "note": "375 px, measured on both builds (light and dark): /registry/ documentElement.scrollWidth 511 on main and the change (measure.json tooWide 10 in both). /scorecard/mn/ div#table-statewide scrolls on its own: scrollWidth/clientWidth 348/341 in both builds. Other four pages 375 with no scrollers. At 1366 no scroller and no table too wide on any sample.",
+      "note": "375 px, both builds, light and dark: /registry/ documentElement.scrollWidth 511 (tooWide 10 in both). /scorecard/mn/ div#table-statewide scrolls on its own, scrollWidth/clientWidth 348/341 in both. /, /health-centers/ (no table), /writing/whose-pharmacies/ and /tools/file-check/ are 375 with no scrollers. At 1366 no scroller and no table too wide on any sample.",
       "fix": [
         "registry/index: restructure the wide registry tables at 375 so the page is 375 wide.",
-        "scorecard/[state]/index: fit #table-statewide in 341 px at 375 (shorter headers or a list layout)."
+        "scorecard/[state]/index: fit #table-statewide in 341 px at 375."
       ],
       "scope": "page"
     },
     "T2": {
       "result": "FAIL",
-      "note": "After shots: /registry/ tables keep long agency headings in the header row with no key; /scorecard/mn/ entities table at 375 keeps five value columns squeezed (Name, Type, City, Revenue with bar, %) and its header 'Net 340B Revenue ($)' / '% of Statewide Net 340B Revenue' are long; /health-centers/ Medicaid tables at 375 run long quoted text in cells. whose-pharmacies tables are right-aligned tabular with short headers (pass). Same as main: the shared files are byte-identical to f2106716 and ebbb1de and the before/after shots of this page match.",
+      "note": "/registry/: tables keep long agency headings with no key ('Other arrangements in another state'), one cell mixes a count and a share, 4-column tables run to 640 px at 375. /scorecard/mn/: entities table at 375 squeezes five value columns, headers 'Net 340B Revenue ($)' and '% of Statewide Net 340B Revenue' are long. /health-centers/ has no table now (tables 0 in measure.json) and passes; whose-pharmacies tables are right-aligned tabular with short headers; / and file-check have no table. Same as main: only the menu and its footer link changed; this page's body is unchanged against main (71c35d9).",
       "fix": [
-        "scorecard/[state]/index: short headers with a key for the report's titles; restructure the entities table at 375 as a list of lines.",
-        "registry/index: short headers with the full titles in a key.",
-        "health-centers/index: show the Medicaid field tables as lines at 375."
+        "registry/index: short headers with the full titles in a key; restructure the 4-column tables at 375.",
+        "scorecard/[state]/index: short headers with a key; restructure the entities table at 375 as a list of lines."
       ],
       "scope": "page"
     },
     "D1": {
       "result": "FAIL",
-      "note": "measure.json dollars (after, same as before): /scorecard/mn/ shows whole dollars (153,985,063; noCents '$350' in the bar note) without saying once that the report prints whole dollars; /health-centers/ long tails '$33.4009' and '$32.6286' (CMS conversion factor) with no note. Other pages: no dollar figures, or cents shown (/health-centers/ rate table $173.50).",
+      "note": "measure.json dollars after: /scorecard/mn/ shows whole dollars (153,985,063; noCents '$350') without saying once that the report prints whole dollars. /health-centers/ passes now: its only dollar figure is $213.12 with cents, no long tails (withCents 1, longTails [], noCents []). /registry/, /, whose-pharmacies and file-check show no dollar figures. Same as main: only the menu and its footer link changed; this page's body is unchanged against main (71c35d9).",
       "fix": [
-        "scorecard/[state]/index: say once that figures are whole dollars as printed in the report.",
-        "health-centers/index: show the conversion factor to cents or say it is CMS's four-decimal factor as published."
+        "scorecard/[state]/index: say once that figures are whole dollars as printed in the report."
       ],
       "scope": "page"
     },
     "D2": {
       "result": "PASS",
-      "note": "measure.json jsOff (after): figuresMissingWithoutJs empty on /, /registry/, /scorecard/mn/, /health-centers/, whose-pharmacies. Text length with/without JS: / 4354/4354, /scorecard/mn/ 17477/17477, /health-centers/ 10539/10539, /registry/ 16786/16134 (chart labels drawn by script), whose-pharmacies 13829/13812. /tools/file-check/ missing '2' and '3' are the step numbers of the tool, not data figures."
+      "note": "measure.json jsOff (after): figuresMissingWithoutJs empty on /, /registry/, /scorecard/mn/, /health-centers/, whose-pharmacies. Text with/without JS: / 4405/4405, /scorecard/mn/ 17477/17477, /health-centers/ 6592/6592, /registry/ 16786/16134 (chart labels drawn by script), whose-pharmacies 13848/13831. /tools/file-check/ missing '2' and '3' are step numbers of the tool, not data. The new menu link is plain HTML on every page."
     },
     "D3": {
       "result": "FAIL",
-      "note": "measure.json asideNav: false on /scorecard/mn/, /health-centers/ and /tools/file-check/ (true on /registry/). All three are in the menu (340B, Health centers, Tools), but none has the right-side panel with the way back and sibling choices (other states, other years, other tools). Same as main: the shared files are byte-identical to f2106716 and ebbb1de and the before/after shots of this page match.",
+      "note": "measure.json asideNav false on /scorecard/mn/ and /tools/file-check/ (true on /registry/); neither has the right-side panel with the way back and sibling choices. /health-centers/ is the section's front page and sits in the menu and footer (template record PASS); its Medicare and Medicaid part is now in the menu, footer and the hub. /, /registry/ and whose-pharmacies pass (reached from home, in the menu). Same as main: only the menu and its footer link changed; this page's body is unchanged against main (71c35d9).",
       "fix": [
         "scorecard/[state]/index: add the right-side panel with the way back to the scorecard and the other states and years.",
-        "health-centers/index: add the section panel (Records, Funding, Shortage areas, Medicare).",
         "tools/file-check/index: add the panel with the way back to Tools and the sibling tools."
       ],
       "scope": "page"
     },
     "D4": {
       "result": "PASS",
-      "note": "/ leads its state pick with the shared tile map (1366 and 375 after shots, light and dark), with the four kinds of state listed second. No other sample asks the reader to pick a state (/scorecard/mn/ picks a year; /health-centers/ links to section pages)."
+      "note": "/ leads its state pick with the shared tile map (1366 and 375 after shots, light and dark), with the list second. No other sample asks the reader to pick a state."
     },
     "Q1": {
       "result": "FAIL",
-      "note": "1366 after shots beside /registry/ and /writing/whose-pharmacies/ (themselves sweep FAILs for Q1): / matches them (display type, stat band, tile map). /scorecard/mn/ opens with a method note and a table, no readout or visual that carries the point; /health-centers/ is a grid of count cards and tables; /tools/file-check/ has the action bar over the drop zone. These three are below the reference pages. Same as main: the shared files are byte-identical to f2106716 and ebbb1de and the before/after shots of this page match.",
+      "note": "1366 after shots beside /registry/ and /writing/whose-pharmacies/: / and /health-centers/ (kit hub, template record PASS, low F3: text-only head) hold up; /writing/whose-pharmacies/ passes (display type, 27.6% hero, ruled readouts, end-labelled chart). /registry/ is below whose-pharmacies on its opening (no reader, no findings) and on small screens (511 px at 375). /scorecard/mn/ opens with a method note and a table, no readout or visual that carries the point. /tools/file-check/ has the action bar over the drop zone. Same as main: only the menu and its footer link changed; this page's body is unchanged against main (71c35d9).",
       "fix": [
+        "registry/index: name a reader and lead with findings; make it 375 wide.",
         "scorecard/[state]/index: add a readout of the state's headline figures and a visual of the entity shares.",
-        "health-centers/index: lead with findings and a visual of the rate over time.",
-        "tools/file-check/index: fix the action bar overlap and give the page a hierarchy at least at the reference level."
+        "tools/file-check/index: fix the action bar overlap and give the page a hierarchy at the reference level."
       ],
       "scope": "page"
     },
     "Q2": {
       "result": "FAIL",
-      "note": "Radii (measure.json, after): /, /scorecard/mn/, /health-centers/, whose-pharmacies and /tools/file-check/ use only 4, 6, 8 and 10 px. /registry/ has 2px x18 (span.dot) and 3px x29 (span.rx-key), both from registry page CSS, same as main. No pill or filled circle in any after shot; the registry chapter buttons and file-check step squares are rectangles.",
+      "note": "Radii after (measure.json): /registry/ has 2 px x18 (span.dot) and 3 px x29 (span.rx-key), registry page CSS, same as main. /, /scorecard/mn/, /health-centers/, whose-pharmacies and /tools/file-check/ use only 4, 6, 8 and 10 px at 1366 and 375 (the new menu item adds one 8 px link); file-check's own template record lists 999 px and 28 px rounds that this build does not show, a doubt I did not resolve. No pill or filled circle in any after shot.",
       "fix": [
         "registry/index: move span.dot to 0 or 4 px and span.rx-key to 4 px."
       ],
@@ -170,231 +159,238 @@
     },
     "Q3": {
       "result": "PASS",
-      "note": "lowContrastCount 0 on all 24 after views (and on main). Dark after shots read: / 375 dark, /health-centers/ 1366 dark, whose-pharmacies 375 dark; no box, image or border left in light colours; the tile map, the registry chart and the area chart keep their colours and meaning."
+      "note": "lowContrastCount 0 on all 24 after views (and on main), dark included. Dark after shots read; no box, image or border left in light colours."
     },
     "Q4": {
       "result": "FAIL",
-      "note": "Sentences that only explain how the page works, in the served after HTML and shots: /scorecard/mn/ 'Select a column heading to sort.'; /health-centers/ 'Each page links to the file it came from.'; / 'Each tool counts the requests its page makes while it works, and shows you the count.' (tools card). Same as main: the shared files are byte-identical to f2106716 and ebbb1de and the before/after shots of this page match.",
+      "note": "Sentences that only explain how the page works, in the after HTML and shots: /scorecard/mn/ 'Select a column heading to sort.'; /registry/ ends part 5 by restating the chart's end values and its page text is unchanged against its record (Q4 FAIL there); /tools/file-check/ says 'Changes nothing in the file' three ways and 'It is a good first run.' (its record). /, /health-centers/ and /writing/whose-pharmacies/ pass their own records at this hash (lows only). Same as main: only the menu and its footer link changed; this page's body is unchanged against main (71c35d9).",
       "fix": [
+        "registry/index: cut the restated end values and the sentences that explain how the page works.",
         "scorecard/[state]/index: cut 'Select a column heading to sort.'",
-        "health-centers/index: cut 'Each page links to the file it came from.'",
-        "index: cut or turn into a claim the 'Each tool counts the requests...' line."
+        "tools/file-check/index: say 'changes nothing in the file' once; cut 'It is a good first run.'"
       ],
       "scope": "page"
     }
   },
   "shots": {
     "before/home/1366-light": {
-      "path": "shared/site/82b57b7e8dd5/before/home/1366-light.jpg",
-      "sha256": "sha256:d62d38555a4a527a00ba48a9611b50e399784bd01bdc77cb0297e01c0834acaf"
+      "path": "shared/site/56cced9680e7/before/home/1366-light.jpg",
+      "sha256": "sha256:e7af5039c885926e34cb6146f6d1e786d412d1ff99f56492405746ab68a53f51"
     },
     "before/home/1366-dark": {
-      "path": "shared/site/82b57b7e8dd5/before/home/1366-dark.jpg",
-      "sha256": "sha256:7f80aa8c5125f55167647296aa5c3362b31e7f305f90d1fda2deef05cec34b28"
+      "path": "shared/site/56cced9680e7/before/home/1366-dark.jpg",
+      "sha256": "sha256:b54242c96af848a3c55ed58fc3de982c235596e10333b2dfa1ccbd41745fe92c"
     },
     "before/home/375-light": {
-      "path": "shared/site/82b57b7e8dd5/before/home/375-light.jpg",
-      "sha256": "sha256:0b6957290c5b3163e35766251b66e8faec78885caad3c19c09d3a6240d86cd7e"
+      "path": "shared/site/56cced9680e7/before/home/375-light.jpg",
+      "sha256": "sha256:8b5b5ed425903beea5e8b1b1c0f61c470df5bfce51e93e51c329eb969f20e560"
     },
     "before/home/375-dark": {
-      "path": "shared/site/82b57b7e8dd5/before/home/375-dark.jpg",
-      "sha256": "sha256:9b3db32cc81a4cc40746d7a80a511e08cf07cc9894157642723399cf6c05a5cc"
+      "path": "shared/site/56cced9680e7/before/home/375-dark.jpg",
+      "sha256": "sha256:ef063c2807afcec9a9e7deb85294030363501c6259ba878530507d5d085b5d8a"
     },
     "before/registry/1366-light": {
-      "path": "shared/site/82b57b7e8dd5/before/registry/1366-light.jpg",
-      "sha256": "sha256:83e96f03696f69c319d592662e21af8d960341739d6dc021acaccd6d468179c6"
+      "path": "shared/site/56cced9680e7/before/registry/1366-light.jpg",
+      "sha256": "sha256:e57a36d064711a2a26a88ef0d43e76c162d42595e8db7b65074f038d21baba55"
     },
     "before/registry/1366-dark": {
-      "path": "shared/site/82b57b7e8dd5/before/registry/1366-dark.jpg",
-      "sha256": "sha256:7e18d71b0460a6786cd9cd1a96754a581d40ddf1003cf1134b71011f0752f190"
+      "path": "shared/site/56cced9680e7/before/registry/1366-dark.jpg",
+      "sha256": "sha256:fee0f0cb4041cbb40a5f7002f823c06e244bdbf3cbb6b1554cb8efaa16ec9898"
     },
     "before/registry/375-light": {
-      "path": "shared/site/82b57b7e8dd5/before/registry/375-light.jpg",
+      "path": "shared/site/56cced9680e7/before/registry/375-light.jpg",
       "sha256": "sha256:425d4bcb0b845bbda7808ddf86bb4ee89c63c6e873a1f9a39431e716a8f86dd9"
     },
     "before/registry/375-dark": {
-      "path": "shared/site/82b57b7e8dd5/before/registry/375-dark.jpg",
-      "sha256": "sha256:81ef457f85fad9f043c5ba08c761894be46af3b3a356d83f6f1c0e795349965f"
+      "path": "shared/site/56cced9680e7/before/registry/375-dark.jpg",
+      "sha256": "sha256:db0100170a54e4ca6fbfa7d9c801e9422728c7b2d7cfd95bba7074deca5d2e2b"
     },
     "before/scorecard_mn/1366-light": {
-      "path": "shared/site/82b57b7e8dd5/before/scorecard_mn/1366-light.jpg",
-      "sha256": "sha256:1f2b6080d55cca7b2e5a708c72c1e5c512b38bfe4e929686fb28f46dbfad23f4"
+      "path": "shared/site/56cced9680e7/before/scorecard_mn/1366-light.jpg",
+      "sha256": "sha256:c13d7f39e4f67830c15f00c897ebfa8bc246255b66cdf0b9cca011eaf9d337d5"
     },
     "before/scorecard_mn/1366-dark": {
-      "path": "shared/site/82b57b7e8dd5/before/scorecard_mn/1366-dark.jpg",
-      "sha256": "sha256:3fe449017ff2e6aa58b3dacce4890cb839ab11ec2f10186b9195dc16aa46dbf9"
+      "path": "shared/site/56cced9680e7/before/scorecard_mn/1366-dark.jpg",
+      "sha256": "sha256:f3aa7f420182254d6c9231b771fda429f18bb7622758d6beb79653156602e0cc"
     },
     "before/scorecard_mn/375-light": {
-      "path": "shared/site/82b57b7e8dd5/before/scorecard_mn/375-light.jpg",
-      "sha256": "sha256:1bfc7f88f9425d02851c959c33e5f429cf053909c8b150f80011468d6fd82ff7"
+      "path": "shared/site/56cced9680e7/before/scorecard_mn/375-light.jpg",
+      "sha256": "sha256:8b9e6dc069c5b46520ec6b1f8d37c2a6682218be7f478548831f9a6b573c5732"
     },
     "before/scorecard_mn/375-dark": {
-      "path": "shared/site/82b57b7e8dd5/before/scorecard_mn/375-dark.jpg",
-      "sha256": "sha256:faf2c96f169c6ace2454143277c9c5c0e7a1fd03f14b1da082b87b7a1d7e582d"
+      "path": "shared/site/56cced9680e7/before/scorecard_mn/375-dark.jpg",
+      "sha256": "sha256:d9330396e1c657c8e9832058716dff1600e985f14c5d1fe8fe4246b7738f8a8c"
     },
     "before/health-centers/1366-light": {
-      "path": "shared/site/82b57b7e8dd5/before/health-centers/1366-light.jpg",
-      "sha256": "sha256:7d2fc29857fbcfed9603c5ac9b0594f3a42873e3c8cfc63365ed0dc65beb0712"
+      "path": "shared/site/56cced9680e7/before/health-centers/1366-light.jpg",
+      "sha256": "sha256:9e9e7146af96e741db4dce348ee66c0bc279a1b92dc598bca9f8ecf6ed494051"
     },
     "before/health-centers/1366-dark": {
-      "path": "shared/site/82b57b7e8dd5/before/health-centers/1366-dark.jpg",
-      "sha256": "sha256:eabe131dd54ff6c2654d6b8c6a445455b9cc92ad8b8d3951683346d1eb9379e3"
+      "path": "shared/site/56cced9680e7/before/health-centers/1366-dark.jpg",
+      "sha256": "sha256:e2126a78cc656581a284df5e01fc56a6e29f0176d8dc5190d2700473597d9bae"
     },
     "before/health-centers/375-light": {
-      "path": "shared/site/82b57b7e8dd5/before/health-centers/375-light.jpg",
-      "sha256": "sha256:c6d6963cc24531740b1d7baf21ce282271b3b40ba0cf99a59a3016e664548f33"
+      "path": "shared/site/56cced9680e7/before/health-centers/375-light.jpg",
+      "sha256": "sha256:f06fb98c4ec0025eb096d28833bd8e24b0b0f33da9a646d59ed81688d864da0a"
     },
     "before/health-centers/375-dark": {
-      "path": "shared/site/82b57b7e8dd5/before/health-centers/375-dark.jpg",
-      "sha256": "sha256:2cf6cdb435526fcff29afd20fb9050f06b1383a85da656776cc81513afbdb32e"
+      "path": "shared/site/56cced9680e7/before/health-centers/375-dark.jpg",
+      "sha256": "sha256:d30ddc71d24b8801cf71742cc06aabf7b2f32b437c7111a3ad93bf9fad8693be"
     },
     "before/writing_whose-pharmacies/1366-light": {
-      "path": "shared/site/82b57b7e8dd5/before/writing_whose-pharmacies/1366-light.jpg",
-      "sha256": "sha256:73d6be9b831d68073d75d06fe27b7a3e77e833dbb5b65cb0cc32e8206cda9aba"
+      "path": "shared/site/56cced9680e7/before/writing_whose-pharmacies/1366-light.jpg",
+      "sha256": "sha256:92e7f5e0775feeb6746838e294f4c3e1674743114436ec95f8acc6f5a03d4b09"
     },
     "before/writing_whose-pharmacies/1366-dark": {
-      "path": "shared/site/82b57b7e8dd5/before/writing_whose-pharmacies/1366-dark.jpg",
-      "sha256": "sha256:6691cdf919896a9bb8f6b31d284b5b8033509b280eddad2af8a2a9440447ba8e"
+      "path": "shared/site/56cced9680e7/before/writing_whose-pharmacies/1366-dark.jpg",
+      "sha256": "sha256:b948c700199bd191127d99927f0aaab1dd00df432c808cf1c85e91f5d0731c69"
     },
     "before/writing_whose-pharmacies/375-light": {
-      "path": "shared/site/82b57b7e8dd5/before/writing_whose-pharmacies/375-light.jpg",
+      "path": "shared/site/56cced9680e7/before/writing_whose-pharmacies/375-light.jpg",
       "sha256": "sha256:0b9698af553a1c4df4b8d34953561d826742b9612bb295a32bf98797dfacdabe"
     },
     "before/writing_whose-pharmacies/375-dark": {
-      "path": "shared/site/82b57b7e8dd5/before/writing_whose-pharmacies/375-dark.jpg",
-      "sha256": "sha256:5a6be163f58b9c3d0e0d21f80d2bc8df2fd26ff0487a7c95cddf8c9b1d61aaf2"
+      "path": "shared/site/56cced9680e7/before/writing_whose-pharmacies/375-dark.jpg",
+      "sha256": "sha256:307de1cb7dcad01b0b7e32b4ef6026e5e2ffb0f67001d0ba463480155966d77e"
     },
     "before/tools_file-check/1366-light": {
-      "path": "shared/site/82b57b7e8dd5/before/tools_file-check/1366-light.jpg",
-      "sha256": "sha256:8f177e50f9dc49521ecd13b9ace65383710bcfd88d79ab8b4a251c953d4141e7"
+      "path": "shared/site/56cced9680e7/before/tools_file-check/1366-light.jpg",
+      "sha256": "sha256:737769d112e7d31bec145892a7809d68157a2b21dd61b10de4d1bf6cd71b0204"
     },
     "before/tools_file-check/1366-dark": {
-      "path": "shared/site/82b57b7e8dd5/before/tools_file-check/1366-dark.jpg",
-      "sha256": "sha256:f028179c5a1c7963fb9da92554c5598980a3419d383dedc31cbb6db4a5b2d031"
+      "path": "shared/site/56cced9680e7/before/tools_file-check/1366-dark.jpg",
+      "sha256": "sha256:a5e1d66ed3d5655657bc17e5dbb21bf73c2da5372b1cbb8ea8b7543d63e0068e"
     },
     "before/tools_file-check/375-light": {
-      "path": "shared/site/82b57b7e8dd5/before/tools_file-check/375-light.jpg",
-      "sha256": "sha256:9c05a605c0078024c4e948611e53e9da6a239777363ba9d91a1b3fb2520ed901"
+      "path": "shared/site/56cced9680e7/before/tools_file-check/375-light.jpg",
+      "sha256": "sha256:d3d7cc2d2b15ada77f68e56aa58074b1ccdc8ea87b14df6f138fe8a0907b66eb"
     },
     "before/tools_file-check/375-dark": {
-      "path": "shared/site/82b57b7e8dd5/before/tools_file-check/375-dark.jpg",
-      "sha256": "sha256:b5e54c04f18645a178601b87e07fb4d977384e843a1e46aee2546be95a6e415e"
+      "path": "shared/site/56cced9680e7/before/tools_file-check/375-dark.jpg",
+      "sha256": "sha256:05c2a106866737e4fffb1f2159d152051c88b2391b3e9c408618acd2eb8ba573"
     },
     "after/home/1366-light": {
-      "path": "shared/site/82b57b7e8dd5/after/home/1366-light.jpg",
-      "sha256": "sha256:903729a42b4c9da8394f70a786aedb79ee1f97ac5fc8c33f633dd608daaa1adb"
+      "path": "shared/site/56cced9680e7/after/home/1366-light.jpg",
+      "sha256": "sha256:67a78a27e7ecfed0757ec1d44c1d47da5dd30f9becca7468e8f4846649d3cd8a"
     },
     "after/home/1366-dark": {
-      "path": "shared/site/82b57b7e8dd5/after/home/1366-dark.jpg",
-      "sha256": "sha256:7f80aa8c5125f55167647296aa5c3362b31e7f305f90d1fda2deef05cec34b28"
+      "path": "shared/site/56cced9680e7/after/home/1366-dark.jpg",
+      "sha256": "sha256:e590f534199535ef2e396905cc3d2373510719dcb2c399fa430b6c2934bb9119"
     },
     "after/home/375-light": {
-      "path": "shared/site/82b57b7e8dd5/after/home/375-light.jpg",
-      "sha256": "sha256:53da45b12ac62dce5e6773a93c520f16b7c5fd093fa410deee21f5ecf0948b3e"
+      "path": "shared/site/56cced9680e7/after/home/375-light.jpg",
+      "sha256": "sha256:586a2e6eca3c87802eda1a77b91e54b7cea28b3f88c4433ecf03ee0944d8c0ce"
     },
     "after/home/375-dark": {
-      "path": "shared/site/82b57b7e8dd5/after/home/375-dark.jpg",
-      "sha256": "sha256:9b3db32cc81a4cc40746d7a80a511e08cf07cc9894157642723399cf6c05a5cc"
+      "path": "shared/site/56cced9680e7/after/home/375-dark.jpg",
+      "sha256": "sha256:ef063c2807afcec9a9e7deb85294030363501c6259ba878530507d5d085b5d8a"
     },
     "after/registry/1366-light": {
-      "path": "shared/site/82b57b7e8dd5/after/registry/1366-light.jpg",
-      "sha256": "sha256:71345de0db8c564c58da795ae6f32edfa6555b70e5968a3309e4f60f61585a29"
+      "path": "shared/site/56cced9680e7/after/registry/1366-light.jpg",
+      "sha256": "sha256:e57a36d064711a2a26a88ef0d43e76c162d42595e8db7b65074f038d21baba55"
     },
     "after/registry/1366-dark": {
-      "path": "shared/site/82b57b7e8dd5/after/registry/1366-dark.jpg",
-      "sha256": "sha256:4ae4b3f156db284a55070b8778aee78b59502a85a734c8bc9c01f716653ce0e7"
+      "path": "shared/site/56cced9680e7/after/registry/1366-dark.jpg",
+      "sha256": "sha256:5bd6fef4acc00d27defab5e25e5ed1ce6410a680cc0e31ace15b118731690e3c"
     },
     "after/registry/375-light": {
-      "path": "shared/site/82b57b7e8dd5/after/registry/375-light.jpg",
-      "sha256": "sha256:4353936a191f2afbc6d09c9fedc4801fa90e3721c635b1631185c121a7167db9"
+      "path": "shared/site/56cced9680e7/after/registry/375-light.jpg",
+      "sha256": "sha256:46b64ea39acbb5b42372e7b7852bdeb61c9f64305398ed506be1bad173b0e833"
     },
     "after/registry/375-dark": {
-      "path": "shared/site/82b57b7e8dd5/after/registry/375-dark.jpg",
-      "sha256": "sha256:ede28d8b5227b0d64b6d081514009376a9acd0974cb9b1d02ca99603eb827805"
+      "path": "shared/site/56cced9680e7/after/registry/375-dark.jpg",
+      "sha256": "sha256:8e1b728c6688206b37f4cf4a12ecf0b2297074d79283213d788b25a6ccb43171"
     },
     "after/scorecard_mn/1366-light": {
-      "path": "shared/site/82b57b7e8dd5/after/scorecard_mn/1366-light.jpg",
-      "sha256": "sha256:0df3bfe2ebd659d62968f9c27965d9967f0566057eb48ec2eb88a4c8abc6b6da"
+      "path": "shared/site/56cced9680e7/after/scorecard_mn/1366-light.jpg",
+      "sha256": "sha256:c13d7f39e4f67830c15f00c897ebfa8bc246255b66cdf0b9cca011eaf9d337d5"
     },
     "after/scorecard_mn/1366-dark": {
-      "path": "shared/site/82b57b7e8dd5/after/scorecard_mn/1366-dark.jpg",
-      "sha256": "sha256:e2f71209be24a6cb5f88139c885005bb27446e07a2e674ffaa86a5ba82577900"
+      "path": "shared/site/56cced9680e7/after/scorecard_mn/1366-dark.jpg",
+      "sha256": "sha256:3645946141f85d6435590413ee10ee889ddb342126b8431b5a4638cd76ef5290"
     },
     "after/scorecard_mn/375-light": {
-      "path": "shared/site/82b57b7e8dd5/after/scorecard_mn/375-light.jpg",
-      "sha256": "sha256:79b2a302f495f987a267899db799578d4f9be3e5659b2f8cd7bc7d8944a836f0"
+      "path": "shared/site/56cced9680e7/after/scorecard_mn/375-light.jpg",
+      "sha256": "sha256:52f75ee269029a7b70ee02d31c7735617e662671247ce83eeb5d81130a6876dc"
     },
     "after/scorecard_mn/375-dark": {
-      "path": "shared/site/82b57b7e8dd5/after/scorecard_mn/375-dark.jpg",
-      "sha256": "sha256:faf2c96f169c6ace2454143277c9c5c0e7a1fd03f14b1da082b87b7a1d7e582d"
+      "path": "shared/site/56cced9680e7/after/scorecard_mn/375-dark.jpg",
+      "sha256": "sha256:84514b2d9e088c4b2bfe6c0777616100f960491d78773f46bb9a45c251c59b12"
     },
     "after/health-centers/1366-light": {
-      "path": "shared/site/82b57b7e8dd5/after/health-centers/1366-light.jpg",
-      "sha256": "sha256:200849f13b78c07d5c4bf6b9b1dc403b99de7ae736d59c46e2c2a2bea474784d"
+      "path": "shared/site/56cced9680e7/after/health-centers/1366-light.jpg",
+      "sha256": "sha256:d4ba1e9c98b16ba82072c6bf60ee1f3630888859afcd851472ab4eb5a7523a15"
     },
     "after/health-centers/1366-dark": {
-      "path": "shared/site/82b57b7e8dd5/after/health-centers/1366-dark.jpg",
-      "sha256": "sha256:91bddba8ebfbc60d5f6c806fbfc4966ad1a3b03df437c2c71f98d8dc41f8f5f2"
+      "path": "shared/site/56cced9680e7/after/health-centers/1366-dark.jpg",
+      "sha256": "sha256:163b058b44e0f037f1e2044435030259362e0d548f3e28b233c21c8164056ac3"
     },
     "after/health-centers/375-light": {
-      "path": "shared/site/82b57b7e8dd5/after/health-centers/375-light.jpg",
-      "sha256": "sha256:3c2c90f7bff578be9cc2f128a1d5b7bfde74096159899ca025d8dcfd80ed648c"
+      "path": "shared/site/56cced9680e7/after/health-centers/375-light.jpg",
+      "sha256": "sha256:189d9f3857e52db7a7eadb2a5c5bed2b5f29c546d7e748ab0b464866ab701ad6"
     },
     "after/health-centers/375-dark": {
-      "path": "shared/site/82b57b7e8dd5/after/health-centers/375-dark.jpg",
-      "sha256": "sha256:0bd6e86dc21e913a9ce683aecd96568e5be74a5ba11fc1b38928ed325a70f10a"
+      "path": "shared/site/56cced9680e7/after/health-centers/375-dark.jpg",
+      "sha256": "sha256:d8e78598b1c31edd1fdc7cdeed872e19e37fff17341cf7a02ef58110d7bc5234"
     },
     "after/writing_whose-pharmacies/1366-light": {
-      "path": "shared/site/82b57b7e8dd5/after/writing_whose-pharmacies/1366-light.jpg",
-      "sha256": "sha256:afca7d3b4350840b283ff1b3c717537a8c2163d4bfa55204c720c2c4645fa684"
+      "path": "shared/site/56cced9680e7/after/writing_whose-pharmacies/1366-light.jpg",
+      "sha256": "sha256:fafe4a7dec2c771547a1f462ee8e1c42ff7bcfbf23c9050f66cc6c1e1f6dd0d3"
     },
     "after/writing_whose-pharmacies/1366-dark": {
-      "path": "shared/site/82b57b7e8dd5/after/writing_whose-pharmacies/1366-dark.jpg",
-      "sha256": "sha256:b948c700199bd191127d99927f0aaab1dd00df432c808cf1c85e91f5d0731c69"
+      "path": "shared/site/56cced9680e7/after/writing_whose-pharmacies/1366-dark.jpg",
+      "sha256": "sha256:2992267d704c47ffdc8c1d8c53c6dbc24e11961e293a58e5d0385cc83f6fee59"
     },
     "after/writing_whose-pharmacies/375-light": {
-      "path": "shared/site/82b57b7e8dd5/after/writing_whose-pharmacies/375-light.jpg",
-      "sha256": "sha256:7401452dc8812b2005034809c4f6a4bbdcba863013501e9dbed8f36e5c6febcd"
+      "path": "shared/site/56cced9680e7/after/writing_whose-pharmacies/375-light.jpg",
+      "sha256": "sha256:b635025fc3cb02200ce25b627ebb25319678221603bfb175f16a5ebb2bc01476"
     },
     "after/writing_whose-pharmacies/375-dark": {
-      "path": "shared/site/82b57b7e8dd5/after/writing_whose-pharmacies/375-dark.jpg",
-      "sha256": "sha256:5a6be163f58b9c3d0e0d21f80d2bc8df2fd26ff0487a7c95cddf8c9b1d61aaf2"
+      "path": "shared/site/56cced9680e7/after/writing_whose-pharmacies/375-dark.jpg",
+      "sha256": "sha256:0b543f46d8e7b3e682dc4305eeb13933d910379b42ea5834753bd548668e6af3"
     },
     "after/tools_file-check/1366-light": {
-      "path": "shared/site/82b57b7e8dd5/after/tools_file-check/1366-light.jpg",
-      "sha256": "sha256:a8949f1a434d3fb1d4cd513012841182bae008c3241a2124e2442503a7cb4203"
+      "path": "shared/site/56cced9680e7/after/tools_file-check/1366-light.jpg",
+      "sha256": "sha256:3b02e87feb7d5268c2b12f82899bc97b036271cc344845a31707737f277652d4"
     },
     "after/tools_file-check/1366-dark": {
-      "path": "shared/site/82b57b7e8dd5/after/tools_file-check/1366-dark.jpg",
-      "sha256": "sha256:b4f475838f2011614dc3cf52416ace78ef51237d8033b07e17d5b9ae2bd28e23"
+      "path": "shared/site/56cced9680e7/after/tools_file-check/1366-dark.jpg",
+      "sha256": "sha256:23d1278a907f8118d777f4ea46cd72fc56e7633fa186ef120a8c7ac5a043780f"
     },
     "after/tools_file-check/375-light": {
-      "path": "shared/site/82b57b7e8dd5/after/tools_file-check/375-light.jpg",
-      "sha256": "sha256:537bc4752cdb013e831c4a2746071aceaf735e753e0a1956478e5c3597c9f47f"
+      "path": "shared/site/56cced9680e7/after/tools_file-check/375-light.jpg",
+      "sha256": "sha256:ef6b8620f5af54f8d632eaca696cfb4f151caa8b07563264705827727a3514bd"
     },
     "after/tools_file-check/375-dark": {
-      "path": "shared/site/82b57b7e8dd5/after/tools_file-check/375-dark.jpg",
-      "sha256": "sha256:b5e54c04f18645a178601b87e07fb4d977384e843a1e46aee2546be95a6e415e"
+      "path": "shared/site/56cced9680e7/after/tools_file-check/375-dark.jpg",
+      "sha256": "sha256:70f0d4cadd908cf4f0815ae46bacb59d2cf07170e2d3d8726dd1faa051e16198"
     }
   },
   "before": {
-    "build": "sha256:3b1ab1facbca6def8ab6bc3b6f4364403b34a08a2d93d527f6f38b1565fa0b4b",
-    "commit": "f2106716eb5996729a978d6d2cbde486edc7122b"
+    "build": "sha256:a11f6f2a7fb57c4c108e06a8111980e92d8f3a3d1d85c44042764a9483bdf1b7",
+    "commit": "71c35d999ef602fcd3325742ee687967cf30c6ce"
   },
   "after": {
-    "build": "sha256:ebb77702f2547a6974d448067165d83f5c0917585de08916d648980d51baa255"
+    "build": "sha256:e1a26bc0ca5b5971bffcee6e6f433cdccbdac23a7573eeda2e5a66c20a4faa3c"
   },
   "regressions": [
-    "None. git diff f2106716 ebbb1de over src/layouts, src/lib/site.ts, src/styles and src/components is empty; the shared hash is the same in both runs.",
-    "measure.json before vs after, light views at 1366 and 375: page heights equal on 11 of 12 (whose-pharmacies 1366: 8786 to 8811, its own template's text, not a shared file), pageScrollWidth equal, scrollers equal, note gaps equal, radii equal, low-contrast count 0 in both, no console errors, figures missing with scripts off the same.",
-    "Gap histograms equal on 11 of 12 light views; / 375 differs by one sub-pixel gap (-0.6 on main, -0.7 on the change). No visible change in the after shots against main's at either width or theme."
+    "None on the rubric items. git diff 71c35d9 e59c13d over the shared files is src/lib/site.ts (one menu entry, its note, one comment), src/styles/layout.css (one line, max-width 30rem on the menu panel) and src/layouts/Base.astro (footer foot-wide at items.length > 4, was > 3 on main); public/_headers and the tests are not in the shared unit. reviews/RUBRIC.md gained a line.",
+    "Evidence heads: raw measurements are in reviews/shared/evidence (measure-nav.mjs): main-71c35d9 on 4421 and change-e59c13d on 4423, a separate build of e59c13d. The earlier round is evidence/round1-d25ef90 (d25ef90 on 4422). My shots were taken on 4420 (dist built from e59c13d, Base.astro without foot-wide on Health centers, page heights equal to the evidence). I could not re-check the 4420 server by request: the guard refused a curl to it.",
+    "Menu panels, evidence 1001, 1200, 1366, light and dark, equal to my own measures: Health centers 460 px on main, 480 px on the change (left 370/569/652, right 850/1049/1132, note on three lines, no clipped note in the 66 notes measured, scroll width equals the viewport); 340B 396 px on both, same position, height 517. Below 1001 there is no panel, only the phone menu: 295 x 44 px at 375.",
+    "Footer, against main: 768, 899, 901 and 1366 identical (footer height, every group's box, page height, scroll width), light and dark. 375: footer +23.2 px, every page +23 px, cause the 'Medicare and Medicaid' label wrapping to two lines in a half-width column (Health centers and Data and tools row 140 to 163 px); ClinX and Other products still share a row. The earlier +78 px at 375 and +55 px at 768 and 899 came from the Health centers group taking the full-width layout (items.length > 3) and are gone.",
+    "measure.json before vs after, light views at 1366 and 375: 1366 page heights equal on all six; pageScrollWidth equal (1366, 375, registry 511); scrollers equal (scorecard #table-statewide 348/341, evidence t1-scorecard-mn equal on both builds, light and dark); tooWide equal (registry 10); note gaps equal; low-contrast count 0 in all 24 views of both builds; no console errors; one more 8 px radius link on every page (the new item), no new radius value."
   ],
   "noRegression": {
     "targets": [
       {
-        "target": "Shared files unchanged against main; no page moved",
+        "target": "The Health centers menu lists the Medicare and Medicaid page with a note",
         "fixed": true,
-        "evidence": "git diff f2106716 ebbb1de over src/layouts, src/lib/site.ts, src/styles and src/components is empty; shared hash sha256:82b57b7e8dd558d31632a8e06328ed6c53e3adf6ffa4142da4bdb25ea656713d in both runs. Before (main f2106716, build sha256:3b1ab1facbca6def8ab6bc3b6f4364403b34a08a2d93d527f6f38b1565fa0b4b) and after (build sha256:ebb77702f2547a6974d448067165d83f5c0917585de08916d648980d51baa255) measure.json match on page widths, scrollers, note gaps, radii and contrast for all six pages, and on heights except whose-pharmacies at 1366 (8786 to 8811, its own template's text). Measured 375: /registry/ 511 and /scorecard/mn/ #table-statewide 348/341 on both builds."
+        "evidence": "Served HTML after, all six samples: a[href=/health-centers/medicare-medicaid/] with label 'Medicare and Medicaid' and the note 'Medicare’s national base rate per visit, before the area factor; Rhode Island and Massachusetts cost reports and Medicaid fields' in the desktop menu, the label in the phone menu (295 x 44 px at 375) and the footer. Main (4421) has no such menu link on any of the six. Footer: the link is in the Health centers group and the footer matches main at 768, 899, 901 and 1366; at 375 it is 23 px taller (label wraps)."
+      },
+      {
+        "target": "The new menu note is readable whole inside the screen from 1001 px up",
+        "fixed": true,
+        "evidence": "Health centers panel 480 px wide, note on three lines, no clipped note; left/right 652/1132 at 1366, 569/1049 at 1200, 370/850 at 1001 (light and dark; evidence change-e59c13d on 4423 and my own run agree); main's panel is 460 px; 340B panel 396 px, identical to main. Below 1001 there is no panel."
       }
     ],
     "fails": {
@@ -408,9 +404,6 @@
           "/scorecard/mn/": {
             "template": "scorecard/[state]/index"
           },
-          "/health-centers/": {
-            "template": "health-centers/index"
-          },
           "/tools/file-check/": {
             "template": "tools/file-check/index"
           }
@@ -422,9 +415,6 @@
         "pages": {
           "/scorecard/mn/": {
             "template": "scorecard/[state]/index"
-          },
-          "/health-centers/": {
-            "template": "health-centers/index"
           }
         }
       },
@@ -432,20 +422,11 @@
         "scope": "page",
         "vsMain": "same",
         "pages": {
-          "/": {
-            "template": "index"
-          },
           "/registry/": {
             "template": "registry/index"
           },
           "/scorecard/mn/": {
             "template": "scorecard/[state]/index"
-          },
-          "/health-centers/": {
-            "template": "health-centers/index"
-          },
-          "/writing/whose-pharmacies/": {
-            "template": "writing/whose-pharmacies/index"
           }
         }
       },
@@ -458,9 +439,6 @@
           },
           "/scorecard/mn/": {
             "template": "scorecard/[state]/index"
-          },
-          "/health-centers/": {
-            "template": "health-centers/index"
           }
         }
       },
@@ -473,9 +451,6 @@
           },
           "/scorecard/mn/": {
             "template": "scorecard/[state]/index"
-          },
-          "/health-centers/": {
-            "template": "health-centers/index"
           }
         }
       },
@@ -483,20 +458,11 @@
         "scope": "page",
         "vsMain": "same",
         "pages": {
-          "/": {
-            "template": "index"
-          },
           "/registry/": {
             "template": "registry/index"
           },
           "/scorecard/mn/": {
             "template": "scorecard/[state]/index"
-          },
-          "/health-centers/": {
-            "template": "health-centers/index"
-          },
-          "/writing/whose-pharmacies/": {
-            "template": "writing/whose-pharmacies/index"
           },
           "/tools/file-check/": {
             "template": "tools/file-check/index"
@@ -512,9 +478,6 @@
           },
           "/scorecard/mn/": {
             "template": "scorecard/[state]/index"
-          },
-          "/health-centers/": {
-            "template": "health-centers/index"
           }
         }
       },
@@ -522,17 +485,11 @@
         "scope": "page",
         "vsMain": "same",
         "pages": {
-          "/": {
-            "template": "index"
-          },
           "/registry/": {
             "template": "registry/index"
           },
           "/scorecard/mn/": {
             "template": "scorecard/[state]/index"
-          },
-          "/health-centers/": {
-            "template": "health-centers/index"
           },
           "/tools/file-check/": {
             "template": "tools/file-check/index"
@@ -557,10 +514,10 @@
                 348,
                 341
               ],
-              "unit": "px, scrollWidth/clientWidth of div#table-statewide at 375 px wide, light and dark (main f2106716, change ebbb1de)",
+              "unit": "px, scrollWidth/clientWidth of div#table-statewide at 375 px wide, light and dark (main 71c35d9, change e59c13d)",
               "vsMain": "same",
               "note": "Measured on both builds by the reviewer; confirmedBy is added by the independent check after it re-measures.",
-              "confirmedBy": "a4ff756fbe29703b4"
+              "confirmedBy": "a7e912fe0594ee6aa"
             }
           }
         }
@@ -574,9 +531,6 @@
           },
           "/scorecard/mn/": {
             "template": "scorecard/[state]/index"
-          },
-          "/health-centers/": {
-            "template": "health-centers/index"
           }
         }
       },
@@ -586,9 +540,6 @@
         "pages": {
           "/scorecard/mn/": {
             "template": "scorecard/[state]/index"
-          },
-          "/health-centers/": {
-            "template": "health-centers/index"
           }
         }
       },
@@ -599,9 +550,6 @@
           "/scorecard/mn/": {
             "template": "scorecard/[state]/index"
           },
-          "/health-centers/": {
-            "template": "health-centers/index"
-          },
           "/tools/file-check/": {
             "template": "tools/file-check/index"
           }
@@ -611,11 +559,11 @@
         "scope": "page",
         "vsMain": "same",
         "pages": {
+          "/registry/": {
+            "template": "registry/index"
+          },
           "/scorecard/mn/": {
             "template": "scorecard/[state]/index"
-          },
-          "/health-centers/": {
-            "template": "health-centers/index"
           },
           "/tools/file-check/": {
             "template": "tools/file-check/index"
@@ -635,14 +583,14 @@
         "scope": "page",
         "vsMain": "same",
         "pages": {
-          "/": {
-            "template": "index"
+          "/registry/": {
+            "template": "registry/index"
           },
           "/scorecard/mn/": {
             "template": "scorecard/[state]/index"
           },
-          "/health-centers/": {
-            "template": "health-centers/index"
+          "/tools/file-check/": {
+            "template": "tools/file-check/index"
           }
         }
       }
@@ -654,11 +602,15 @@
     },
     "check": {
       "role": "checker",
-      "agent": "checker-shared-reshoot-check",
-      "run": "a4ff756fbe29703b4",
-      "date": "2026-12-02",
+      "agent": "checker-shared-nav-final",
+      "run": "a7e912fe0594ee6aa",
+      "date": "2026-12-03",
       "model": "model-b",
       "verdict": "UPHELD"
     }
+  },
+  "delta": {
+    "of_run": "a36c3bd624a83042f",
+    "fixes_commit": "e59c13d"
   }
 }

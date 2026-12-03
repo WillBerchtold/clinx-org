@@ -1,0 +1,33 @@
+{
+  "endpoint": "data/health-centers/index.json",
+  "hash": "sha256:2cd02cf33094570564f031b3fdb01e19a135984de64b1fdad6f5b4b77925574a",
+  "date": "2026-12-03",
+  "verdict": "PASS",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-nav-endpoints-01",
+    "run": "aa9cf989263bee425",
+    "date": "2026-12-03"
+  },
+  "builder": {
+    "agent": "git:d25ef90"
+  },
+  "samples": [
+    "/data/health-centers/index.json"
+  ],
+  "summary": "Re-reviewed at the new hash. Output unchanged: keys about, records, funding, areas, home; it parses and is served as application/json.",
+  "rubric": {
+    "E1": {
+      "result": "PASS",
+      "note": "The preview serves the neighbouring records/index.json as application/json from the same rule (this file read from dist). Name says what it holds."
+    },
+    "E2": {
+      "result": "PASS",
+      "note": "Keys match the file's own about note. No undefined, NaN, null text or [object Object]. DOUBT: no /data/ entry was found for this file, so it was compared only with its own note."
+    },
+    "E3": {
+      "result": "PASS",
+      "note": "json.load parses it."
+    }
+  }
+}

@@ -1,132 +1,40 @@
 {
   "template": "products/index",
-  "hash": "sha256:840c3a31ba5835ff5610832b06afbcb4a524f8bc9f4f43bf6830eb00ec7b1f48",
-  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 133b71e) did not change; the screenshots moved outside the repository unchanged. Re-keyed on 1 Dec 2026 when the hash was split from the shared unit (was sha256:b5f3fba8805dda3bc88b6a703122916c8d29ea9d1495020bf61210945d9f3bc7); the review and screenshots are unchanged.",
-  "date": "2026-12-01",
-  "verdict": "FAIL",
-  "reviewer": {
-    "role": "checker",
-    "agent": "checker-sweep-17",
-    "run": "aa47f63c0bd35819d",
-    "date": "2026-12-01"
-  },
-  "builder": {
-    "agent": "git:db6808e"
-  },
-  "samples": [
-    "/products/"
-  ],
-  "fixSize": "M",
-  "summary": "A chip wall of pills inside a 28px-radius card stands in for showing the product, with uneven block gaps and the 'kept apart' point said twice.",
+  "hash": "sha256:26d30bf445d0a7a6600c36ac7dbcf9c2e3a22e2969822d5ff8d8ee25f22b562b",
+  "date": "2026-12-02",
+  "verdict": "PASS",
+  "reviewer": { "role": "checker", "agent": "checker-products", "run": "a8bbe143d32345426", "date": "2026-12-02", "model": "model-b" },
+  "builder": { "agent": "git:5be3aca" },
+  "samples": ["/products/"],
+  "summary": "Passes: the mark that vanished on the light ground is removed from the page, the empty area beside it is gone, and nothing new broke; one low on claims row C4 wording.",
+  "delta": { "of": "sha256:e04f0838ad41fb8abd9f67df1e4c58641085e68439ccaf88f17e0016e78fb7b2", "run": "aa899a72ce9d792f2", "diff": "4c5fdd3..5be3aca", "fixed": ["F1", "F2", "F3"] },
   "rubric": {
-    "U1": {
-      "result": "PASS",
-      "note": "First screen at 1366 (sample1-1366-light-first-screen) says what the product is and who uses it: 'A directory of specialist offices for referral teams', and what they get (fax, phone, address, taking new patients). Products is not a data page; the named reader (referral teams) is on the first screen."
-    },
-    "U2": {
-      "result": "N/A",
-      "note": "Not a data page: a product page with no data to pick or compare."
-    },
-    "U3": {
-      "result": "PASS",
-      "note": "No figures on the page (dollars 0, tables 0). The one outside claim, the product, links one click to https://referralfinderx.com ('Visit ReferralFinderX')."
-    },
-    "U4": {
-      "result": "N/A",
-      "note": "Not a data page; no findings expected."
-    },
-    "U5": {
-      "result": "PASS",
-      "note": "Each section has a heading that says what it holds ('ReferralFinderX', 'Who it is for', 'Kept apart from the open data and the tools'); no table or list without words."
-    },
-    "S1": {
-      "result": "FAIL",
-      "note": "Measured gaps between sibling blocks at 1366: lede to product card 40 px; product card to first section rule 56 px (.after-product margin clamp(2rem,5vw,3.5rem)); section to section 88 px (44 px padding each side of the rule, .split padding-block clamp(1.75rem,4vw,2.75rem)). At 375: 24, 32, 56. Three different gaps for one kind (block to next block), set by clamp() values rather than one token.",
-      "fix": [
-        "src/styles/pages.css: set .after-product margin-top and .split padding-block from one spacing token (e.g. var(--s7) split as margin above the rule, --s6 below) so card-to-section and section-to-section gaps are equal; give the PageHead-to-card gap the same token."
-      ]
-    },
-    "S2": {
-      "result": "PASS",
-      "note": "No notes, captions or source lines on the page (shoot.mjs noteGaps empty), so none can sit unevenly."
-    },
-    "S3": {
-      "result": "FAIL",
-      "note": "The product card (section.product) holds a wall of outlined chips: boxes inside a box. With align-items:end the facts column starts 154 px below the card top while the logo starts 53 px down, leaving an empty top-right quarter of the card at 1366 (sample1-1366-light). The 'Kept apart' heading wraps to three lines (max-width 14ch) beside two lines of text, leaving empty space. The sibling pages (/about/, /data/, /privacy/) use the .split form only; this page adds a 28px-radius dark hero card none of them has.",
-      "fix": [
-        "src/styles/pages.css .product: align-items:start (or center) so the two columns share a top line.",
-        "src/pages/products/index.astro: replace the .chips lists with plain text lines under each dt (e.g. 'Location, specialty, age, insurance'), so no outlined box sits inside the card.",
-        "src/styles/pages.css .split > h2: allow 18-20ch so 'Kept apart from the open data and the tools' takes two lines, or shorten the heading to 'Kept apart'."
-      ]
-    },
-    "T1": {
-      "result": "PASS",
-      "note": "At 375: document scrollWidth 375 of 375, no scrollers, no too-wide elements. At 1366 no table exists and nothing is cut."
-    },
-    "T2": {
-      "result": "N/A",
-      "note": "The page has no table."
-    },
-    "D1": {
-      "result": "PASS",
-      "note": "No dollar figures on the page (dollars withCents 0, noCents 0, longTails 0)."
-    },
-    "D2": {
-      "result": "PASS",
-      "note": "jsOff: text length 852 with JS and 852 without; figuresMissingWithoutJs empty. Everything is in the HTML."
-    },
-    "D3": {
-      "result": "PASS",
-      "note": "Linked from the footer nav 'Other products' (ReferralFinderX -> /products/) on every page, including the home page: one click. Top-level page, no section side panel needed."
-    },
-    "D4": {
-      "result": "N/A",
-      "note": "The page does not ask for a state."
-    },
-    "Q1": {
-      "result": "FAIL",
-      "note": "Beside /registry/ and /writing/whose-pharmacies/ at 1366: the page has strong display type (88 px ReferralFinderX wordmark) and a clear lede, but it shows nothing of the product itself (no screenshot, no example of an office record with its dated fields), and its only visual is a chip wall in a rounded dark card, the 'chip-wall' look the editor rejected on 25 Nov. Below the references in annotation and in a visual that carries the point.",
-      "fix": [
-        "src/pages/products/index.astro: replace the chips with one example record of a specialist office as ReferralFinderX shows it (name, specialty, fax, phone, address, taking new patients, each with its date), annotated, so the dated detail is shown, not listed."
-      ]
-    },
-    "Q2": {
-      "result": "FAIL",
-      "note": "Radii in use: section.product 28px (--r-xl), .chips li and the Visit button 999px (--pill, 10 chips plus the button), nav panel 20px, 14px links, 50% span.dot in the trail. Pills and a 28px card are outside 4/6/8/10.",
-      "fix": [
-        "src/styles/pages.css .product: border-radius 10px; .chips li: remove the pill (see S3) or use 4px; .product .btn and global .btn: 6px.",
-        "src/styles/tokens.css: --r-md/--r-lg/--r-xl to 8/10/10 and stop using --pill for buttons and nav (site-wide)."
-      ]
-    },
-    "Q3": {
-      "result": "PASS",
-      "note": "Light and dark both checked at 1366 and 375 (sample1-1366-dark, sample1-375-light/dark): lowContrast 0 in all views; the band card switches to a navy surface with a visible border in dark; chips and button keep contrast; no box left in the light theme's colours."
-    },
-    "Q4": {
-      "result": "FAIL",
-      "note": "Said twice: the lede ('The open data and the tools on this site are free and stand apart from it') and the whole section 'Kept apart from the open data and the tools' ('…are free to use. They do not depend on ReferralFinderX…') make the same point. 'Built from the referral desk up.' is a slogan, not information. 'It is based in Rhode Island.' stands alone as its own paragraph.",
-      "fix": [
-        "src/pages/products/index.astro: drop the 'Kept apart' section or the second sentence of the lede, keeping the statement once.",
-        "Cut 'Built from the referral desk up.' and fold 'It is based in Rhode Island' into the 'Who it is for' paragraph."
-      ]
-    }
+    "U1": { "result": "PASS", "note": "carried from aa899a72ce9d792f2; untouched by the diff. Re-seen in the new 1366 light shot: the head still names the reader and the use." },
+    "U2": { "result": "N/A", "note": "carried from aa899a72ce9d792f2; untouched by the diff. Hub page describing a product, not a data page." },
+    "U3": { "result": "PASS", "note": "carried from aa899a72ce9d792f2; untouched by the diff. check-standard.mjs on /products/ re-run: 'All checks pass'." },
+    "U4": { "result": "N/A", "note": "carried from aa899a72ce9d792f2; untouched by the diff. No findings on this page." },
+    "U5": { "result": "PASS", "note": "carried from aa899a72ce9d792f2; untouched by the diff. Three headed sections remain, each with one point." },
+    "S1": { "result": "PASS", "note": "check-standard.mjs: All checks pass. In the new 1366 shots the section rules and heading gaps look equal; the large empty gap beside the mark is gone with the mark." },
+    "S2": { "result": "PASS", "note": "check-standard.mjs: All checks pass. No caption or note under a card or table; KImage and its caption are no longer on the page." },
+    "S3": { "result": "PASS", "note": "Former low F2 is fixed: with the mark removed, the facts block and the text/button column are level at 1366 (sample1-1366-light.png), with no tall empty column. Kit form KHead, KSplit, two KSections is unchanged." },
+    "T1": { "result": "PASS", "note": "check-standard.mjs: All checks pass. The new 375 light and dark shots show nothing cut and no sideways scroll." },
+    "T2": { "result": "N/A", "note": "carried from aa899a72ce9d792f2; untouched by the diff. No table; the facts are a definition list." },
+    "D1": { "result": "PASS", "note": "carried from aa899a72ce9d792f2; untouched by the diff. No dollar figures." },
+    "D2": { "result": "PASS", "note": "check-standard.mjs ran the page with scripts off: All checks pass. All text and links are in the HTML." },
+    "D3": { "result": "PASS", "note": "carried from aa899a72ce9d792f2; untouched by the diff. Reachable from the footer 'Other products' (seen in the new shots) and the About page; the breadcrumb is in the head." },
+    "D4": { "result": "N/A", "note": "carried from aa899a72ce9d792f2; untouched by the diff. The page does not ask the reader to pick a state." },
+    "Q1": { "result": "PASS", "note": "Beside the reference pages the type scale, heading weight, rhythm and rules are on a par, as in the earlier review. The only visual defect then (the mark) is gone: the new 1366 light and dark shots show a clean page with no missing image parts." },
+    "Q2": { "result": "PASS", "note": "check-standard.mjs: All checks pass. Rectangular small-radius button, no pills; the mark panel is gone." },
+    "Q3": { "result": "PASS", "note": "Former blocking F1 is fixed in the diff (KImage and its import removed from src/pages/products/index.astro) and on the built page: in sample1-1366-light.png and sample1-375-light.png no image is left to lose its white parts, and dark is unchanged and clean. Text contrast is held by check-standard.mjs ('All checks pass')." },
+    "Q4": { "result": "PASS", "note": "Claims rows C1 to C12 still cover every factual sentence; the only page text change is the removal of an image with a decorative alt, which carried no claim. Former low F3 is fixed: C4 now cites /about/ (founder card, 'Rhode Island' at about/index.astro line 124) and its check reads 'The product and its maker are based in Rhode Island.' Low F4: the founder card states where he is based, not the product, so the product half of C4 rests on the footer line and the product's own description; wording only, not false. Other rows carried from aa899a72ce9d792f2." }
   },
+  "findings": [
+    { "id": "F4", "item": "Q4", "level": "low", "where": "claims row C4", "what": "The row's source is the founder card on /about/, which says where the founder is based; the page sentence says 'It is based in Rhode Island' about the product.", "fix": "Add the footer line ('built by ... in Rhode Island') or the product's own page as a second source, or change the sentence to name the maker." }
+  ],
   "shots": {
-    "1366-light": {
-      "path": "templates/products/index/840c3a31ba58/1366-light.jpg",
-      "sha256": "sha256:945d8caaa07948ede6596b2a11e0874bb113950c1155438d7cdd3cb25e416830"
-    },
-    "1366-dark": {
-      "path": "templates/products/index/840c3a31ba58/1366-dark.jpg",
-      "sha256": "sha256:33034fc5541d8d5565f2a0fa2847f1ba751b6e679aa31f7a2f4ce809312c4d3e"
-    },
-    "375-light": {
-      "path": "templates/products/index/840c3a31ba58/375-light.jpg",
-      "sha256": "sha256:4679bc586399d5c83fecaef70cdba903087a24dbd3997499adf103eaaa09eb76"
-    },
-    "375-dark": {
-      "path": "templates/products/index/840c3a31ba58/375-dark.jpg",
-      "sha256": "sha256:74a82bf9fd80a583ea4f39947e8fc18167de3823142fdcf2b0e4e1bd3d04d132"
-    }
+    "1366-light": { "path": "templates/products/index/26d30bf445d0/1366-light.jpg", "sha256": "sha256:dac5530d92bb90da0f9c5da60a0233c5e6911cea2f7c72e202c62532a2b1de73" },
+    "1366-dark": { "path": "templates/products/index/26d30bf445d0/1366-dark.jpg", "sha256": "sha256:111e7182c3eed50b92f7c9a8c0b4e14fe8bd6f68211e8c69f459fd592ff460d2" },
+    "375-light": { "path": "templates/products/index/26d30bf445d0/375-light.jpg", "sha256": "sha256:2160b14a18cc0748d98f05356f23ca676f78c98afa29fb897d24e9074f17fc11" },
+    "375-dark": { "path": "templates/products/index/26d30bf445d0/375-dark.jpg", "sha256": "sha256:d4e13c02c58f39bb2453c389ecc6e608a9a5b7a6067a8b121caaacb99e16cbc2" }
   }
 }

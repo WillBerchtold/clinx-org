@@ -1,9 +1,12 @@
 ---
-import '../../styles/pages.css';
-import Base from '../../layouts/Base.astro';
-import Arrow from '../../components/Arrow.astro';
-import Draft from '../../components/Draft.astro';
-import PageHead from '../../components/PageHead.astro';
+import KPage from '../../components/kit/KPage.astro';
+import KHead from '../../components/kit/KHead.astro';
+import KSection from '../../components/kit/KSection.astro';
+import KSideNav from '../../components/kit/KSideNav.astro';
+import KLinks from '../../components/kit/KLinks.astro';
+import KActions from '../../components/kit/KActions.astro';
+import KPerson from '../../components/kit/KPerson.astro';
+import KCode from '../../components/kit/KCode.astro';
 import { CITE_SITE, LINKEDIN_URL, MAKER_NAME, NAV, REPOSITORIES, TOOL_LINKS, X_URL, citeLine, type NavGroup } from '../../lib/site';
 import { aboutPageNode, founderNode, organizationNode } from '../../lib/structured-data';
 
@@ -18,190 +21,152 @@ const groups: { label: string; home: string | undefined; items: readonly { href:
 // A tool page with no line in TOOL_LINKS stops the build here.
 const toolPages = Object.keys(import.meta.glob('../tools/*/index.astro')).length;
 if (toolPages !== TOOL_LINKS.length) throw new Error(`The site has ${toolPages} tool pages but TOOL_LINKS in src/lib/site.ts lists ${TOOL_LINKS.length}`);
+
+const PARTS = [
+  { id: 'why', title: 'Why it exists' },
+  { id: 'here', title: 'What is here' },
+  { id: 'rules', title: 'How it works' },
+  { id: 'founder-name', title: 'Founder' },
+  { id: 'independence', title: 'Independence' },
+  { id: 'corrections', title: 'Report a correction' },
+  { id: 'licences', title: 'Licences' },
+  { id: 'cite', title: 'How to cite' },
+] as const;
+const title = (id: (typeof PARTS)[number]['id']): string => PARTS.find((p) => p.id === id)!.title;
+const side = {
+  back: { href: '/', label: 'ClinX' },
+  groups: [{ label: 'On this page', links: PARTS.map((p) => ({ href: `#${p.id}`, label: p.title })) }],
+};
 ---
 
-<Base
+<KPage
+  type="story"
   title="About ClinX and its founder, Will Berchtold"
   description="Why ClinX exists, what it publishes, how it works and who builds it: Will Berchtold, founder of ClinX and ReferralFinderX. How it stays independent and how to report a correction."
   crumbs={[{ name: 'About', path: '/about/' }]}
   about={[aboutPageNode(), organizationNode(), founderNode()]}
 >
-  <PageHead title="About ClinX" trail={[{ label: 'ClinX' }]}>
-    <p class="lede">
-      ClinX exists to put capable healthcare tools and data within reach of every clinic, whatever its size or budget.
-    </p>
-  </PageHead>
+  <KHead
+    slot="head"
+    title="About ClinX"
+    trail={[{ label: 'ClinX', href: '/' }, { label: 'About' }]}
+    why="ClinX exists to put capable healthcare tools and data within reach of every clinic, whatever its size or budget."
+    reader="Anyone deciding whether to rely on ClinX's data and tools,"
+    use="use this page to see why it exists, how it works, who builds it and how to report a correction."
+  />
 
-  <section class="split" aria-labelledby="why">
-    <h2 id="why">Why it exists</h2>
-    <div class="split-body">
-      <p class="head-tag"><Draft /></p>
+  <KSection id="why" title={title('why')}>
+    <div class="k-prose">
       <p>
         In healthcare, the most capable tools are gated behind six-figure contracts, complex IT projects and compliance burdens. A large health system can take those on. Most clinics cannot, so they go without resources that would help them get better outcomes for their patients.
       </p>
-      <p>
-        ClinX is built to close that gap: open data that anyone can check and reuse, and tools a clinic can adopt without a large contract or a long project.
-      </p>
+      <p>ClinX is built to close that gap: open data that anyone can check and reuse, and tools a clinic can adopt without a large contract or a long project.</p>
     </div>
-  </section>
+  </KSection>
 
-  <section class="split" aria-labelledby="here">
-    <h2 id="here">What is here</h2>
-    <div class="split-body">
-      <p>
-        So far the data covers the federal 340B drug program and the federally funded health centers, and the tools work on the reports a clinic already has. Everything on this site is free to use.
-      </p>
-      {
-        groups.map((g) => (
-          <>
-            <h3 class="label here-label">{g.home ? <a href={g.home}>{g.label}</a> : g.label}</h3>
-            <ul class="repos">
-              {g.items.map((item) => (
-                <li>
-                  <strong><a href={item.href}>{item.label}</a></strong>
-                  <span>{item.note}</span>
-                </li>
-              ))}
-            </ul>
-          </>
-        ))
-      }
+  <KSection
+    id="here"
+    title={title('here')}
+    point="So far the data covers the federal 340B drug program and the federally funded health centers, and the tools work on the reports a clinic already has. Everything on this site is free to use."
+  >
+    {
+      groups.map((g) => (
+        <div class="k-block">
+          <h3 class="k-label">{g.home ? <a href={g.home}>{g.label}</a> : g.label}</h3>
+          <KLinks label={g.label} rows={g.items.map((item) => ({ href: item.href, title: item.label, ...(item.note ? { say: item.note } : {}) }))} />
+        </div>
+      ))
+    }
+    <div class="k-prose">
       <p>Every table can be downloaded from the <a href="/data/">Data</a> page, and an AI assistant can <a href="/data/assistants/">read the same tables</a>. The articles and guides are under <a href="/writing/">Writing</a>.</p>
     </div>
-  </section>
+  </KSection>
 
-  <section class="split" aria-labelledby="rules">
-    <h2 id="rules">How it works</h2>
-    <div class="split-body">
-      <ol class="rules">
-        <li>
-          <strong>As filed</strong>
-          <p>Every figure is copied from a public record and links to the page or file it came from. Nothing is corrected or estimated. Where a filing's own figures differ, both are shown.</p>
-        </li>
-        <li>
-          <strong>No grades</strong>
-          <p>The data pages say what was filed and how each measure is calculated, and grade no filer. A piece that reads meaning into the figures is a signed analysis under <a href="/writing/">Writing</a>, and it links to the data it uses.</p>
-        </li>
-        <li>
-          <strong>Open</strong>
-          <p>The data and the code can be checked and reused under the licences below.</p>
-        </li>
+  <KSection id="rules" title={title('rules')}>
+    <div class="k-prose">
+      <ol>
+        <li><strong>As filed.</strong> Every figure is copied from a public record and links to the page or file it came from. Nothing is corrected or estimated. Where a filing's own figures differ, both are shown.</li>
+        <li><strong>No grades.</strong> The data pages say what was filed and how each measure is calculated, and grade no filer. A piece that reads meaning into the figures is a signed analysis under <a href="/writing/">Writing</a>, and it links to the data it uses.</li>
+        <li><strong>Open.</strong> The data and the code can be checked and reused under the licences below.</li>
       </ol>
-      <div class="btn-row"><a class="btn ghost" href="/methods/">Read the methods <Arrow /></a></div>
     </div>
-  </section>
+    <KActions actions={[{ href: '/methods/', label: 'Read the methods', kind: 'ghost' }]} />
+  </KSection>
 
-  <section class="founder" aria-labelledby="founder-name">
-    <div class="founder-id">
-      <div class="founder-top">
-        <picture class="founder-photo">
-          <source type="image/webp" srcset="/founder/will-berchtold-480.webp 480w, /founder/will-berchtold-960.webp 960w" sizes="136px" />
-          <img
-            src="/founder/will-berchtold-480.jpg"
-            srcset="/founder/will-berchtold-480.jpg 480w, /founder/will-berchtold-960.jpg 960w"
-            sizes="136px"
-            width="480"
-            height="596"
-            alt="Portrait of Will Berchtold."
-          />
-        </picture>
-        <div>
-          <p class="label">Founder</p>
-          <h2 id="founder-name">Will Berchtold</h2>
-        </div>
-      </div>
-      <dl>
-        <div>
-          <dt>Founder of</dt>
-          <dd>ClinX and <a href="/products/">ReferralFinderX</a></dd>
-        </div>
-        <div>
-          <dt>Works in</dt>
-          <dd>Community health</dd>
-        </div>
-        <div>
-          <dt>Based in</dt>
-          <dd>Rhode Island</dd>
-        </div>
-      </dl>
-      <div class="btn-row">
-        <a class="btn" href={LINKEDIN_URL}>LinkedIn</a>
-        <a class="btn" href={X_URL}>X</a>
-        <a class="btn" href="https://willberchtold.com">willberchtold.com</a>
-      </div>
-    </div>
-    <div class="founder-say">
+  <KPerson
+    id="founder-name"
+    name={MAKER_NAME}
+    role="Founder"
+    picture={{
+      src: '/founder/will-berchtold-480.jpg',
+      srcset: '/founder/will-berchtold-480.jpg 480w, /founder/will-berchtold-960.jpg 960w',
+      webp: '/founder/will-berchtold-480.webp 480w, /founder/will-berchtold-960.webp 960w',
+      alt: 'Portrait of Will Berchtold.',
+      width: 480,
+      height: 596,
+    }}
+    facts={[
+      { label: 'Founder of', value: 'ClinX and ReferralFinderX' },
+      { label: 'Works in', value: 'Community health' },
+      { label: 'Based in', value: 'Rhode Island' },
+    ]}
+    actions={[
+      { href: LINKEDIN_URL, label: 'LinkedIn', kind: 'ghost' },
+      { href: X_URL, label: 'X', kind: 'ghost' },
+      { href: 'https://willberchtold.com', label: 'willberchtold.com', kind: 'ghost' },
+    ]}
+  >
+    <div class="k-prose">
       <p>ClinX is built by Will Berchtold, alongside his work in community health.</p>
       <p>
         He trained in computer architecture and programming, and built his career in operations. At McKesson he supervised inventory quality control and coordinated pharmacy and hospital inventory changeovers across the eastern United States. He also spent more than a decade in restaurants, from the kitchen to sushi chef to manager.
       </p>
       <p>
-        Since 2022 he has worked in community health in Rhode Island, in health informatics, on the referral desk and in patient access. He is also the founder of ReferralFinderX, a directory of specialist offices for referral teams.
+        Since 2022 he has worked in community health in Rhode Island, in health informatics, on the referral desk and in patient access. He is also the founder of <a href="/products/">ReferralFinderX</a>, a directory of specialist offices for referral teams.
       </p>
-      <p class="head-tag"><Draft /></p>
     </div>
-  </section>
+  </KPerson>
 
-  <section class="split" aria-labelledby="independence">
-    <h2 id="independence">Independence</h2>
-    <div class="split-body">
-      <p class="head-tag"><Draft /></p>
+  <KSection id="independence" title={title('independence')}>
+    <div class="k-prose">
       <p>
         Will works at a Rhode Island community health center, and health centers are among the organizations whose public reports are shown here. ClinX is his own project. It is not connected to a workplace and does not speak for it.
       </p>
       <p>Every organization's figures are shown the same way: as filed or as published, with a link to the source.</p>
       <p>The open data and the tools on this site stand apart from anything ClinX sells. They do not depend on <a href="/products/">ReferralFinderX</a>, and ReferralFinderX does not depend on them.</p>
     </div>
-  </section>
+  </KSection>
 
-  <section class="split" aria-labelledby="corrections">
-    <h2 id="corrections">Report a correction</h2>
-    <div class="split-body">
+  <KSection id="corrections" title={title('corrections')}>
+    <div class="k-prose">
       <p>If a figure here does not match the source it cites, please report it.</p>
       <ol>
         <li>Name the page on ClinX and the figure. For a 340B filing, name the schedule and the line.</li>
         <li>Say what the site shows and what the source prints.</li>
       </ol>
       <p>The source governs. A confirmed correction is released as a new version of the data and listed in its changelog.</p>
-      <p class="head-tag"><span>Corrections go through <a href={`${REPOSITORIES.dataset}/issues`}>the 340B dataset's public issue list</a>, or the <a href="/contact/">contact form</a>.</span> <Draft /></p>
+      <p>Corrections go through <a href={`${REPOSITORIES.dataset}/issues`}>the 340B dataset's public issue list</a>, or the <a href="/contact/">contact form</a>.</p>
     </div>
-  </section>
+  </KSection>
 
-  <section class="split" aria-labelledby="licences">
-    <h2 id="licences">Licences</h2>
-    <div class="split-body">
+  <KSection id="licences" title={title('licences')}>
+    <div class="k-prose">
       <p>
         The code is under the MIT licence. The data is under Creative Commons Attribution 4.0 (CC BY 4.0). The filings and files themselves are public records of the state or federal agency that published them.
       </p>
       <p>The names ClinX and ReferralFinderX and their logos are not covered by those licences.</p>
     </div>
-  </section>
+  </KSection>
 
-  <section class="split" aria-labelledby="cite">
-    <h2 id="cite">How to cite</h2>
-    <div class="split-body">
-      <p class="head-tag"><span>ClinX is built and maintained by {MAKER_NAME}. Cite the site as:</span> <Draft /></p>
-      <p class="panel">{citeLine(CITE_SITE, '/')}</p>
+  <KSection id="cite" title={title('cite')}>
+    <div class="k-prose">
+      <p>ClinX is built and maintained by {MAKER_NAME}. Cite the site as:</p>
+    </div>
+    <KCode code={citeLine(CITE_SITE, '/')} label="How to cite the site" />
+    <div class="k-prose">
       <p>To cite the data, use <a href="/data/#cite">the line on the Data page</a>.</p>
     </div>
-  </section>
-</Base>
+  </KSection>
 
-<style>
-  /* One spacing step between the sections of this page (rubric S1), and the founder card's buttons at the
-     height of every other control on the site (rubric Q2). Tokens only. */
-  section.split,
-  section.founder {
-    padding-block: var(--s6);
-  }
-  section.split:last-child {
-    padding-bottom: 0;
-  }
-  .founder-id {
-    gap: var(--s5);
-    padding: var(--s6);
-  }
-  .founder-id .btn {
-    min-height: var(--control);
-  }
-</style>
+  <KSideNav slot="aside" back={side.back} groups={side.groups} />
+</KPage>

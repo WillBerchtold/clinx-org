@@ -1,139 +1,43 @@
 {
   "template": "about/index",
-  "hash": "sha256:1a3a707604e723f3b2098ffce19af51abd1d8103159dc0135785d41b9f60b717",
+  "hash": "sha256:f349eaacdc0a9ae085c7a3f02d8f0f9243eb7fdf26f77852fb0dd6c2a03faffe",
   "date": "2026-12-02",
   "verdict": "PASS",
-  "reviewer": {
-    "role": "checker",
-    "agent": "checker-about-01",
-    "run": "afe2b3789483fd1cf",
-    "date": "2026-12-02",
-    "model": "model-b"
-  },
-  "builder": {
-    "agent": "git:ebf79f1"
-  },
-  "samples": [
-    "/about/"
-  ],
-  "summary": "A clean description page: the three fix items from the earlier FAIL (S1, Q2, Q4) are now addressed, the new willberchtold.com button fits the card and no sideways scroll or contrast fault shows in either theme, so I found only low-severity points.",
-  "rubric": {
-    "U1": {
-      "result": "PASS",
-      "note": "The 1366 first screen (sample1-1366-light-first-screen.png) has the lede 'ClinX exists to put capable healthcare tools and data within reach of every clinic'. Below it, 'Why it exists' says clinics cannot afford six-figure contracts or long IT projects. The reader (clinics) and the reason are named."
-    },
-    "U2": {
-      "result": "N/A",
-      "note": "This is a description page, not a data page."
-    },
-    "U3": {
-      "result": "PASS",
-      "note": "The page states no data figures. 'What is here' links to every section and tool, corrections link to the dataset issue list, and the data citation links to /data/#cite."
-    },
-    "U4": {
-      "result": "N/A",
-      "note": "This is not a data page and has no headline findings."
-    },
-    "U5": {
-      "result": "PASS",
-      "note": "Every section has an h2 that says what it holds (Why it exists, What is here, How it works, Independence, Report a correction, Licences, How to cite). The 'What is here' list sits under 340B, Health centers and Tools labels, each row with a one-line note."
-    },
-    "S1": {
-      "result": "PASS",
-      "note": "The previous off-scale padding is gone. The page style now sets padding-block var(--s6) on both section.split and section.founder, so the gap between sections is the same in the 1366 screenshots. The founder card uses var(--s6) padding and var(--s5) gap. Inside the text columns, gaps between paragraphs are 16 px (15 in the histogram) and 32 px above group labels. The uneven samples in measure.json are small sub-element gaps (strong to p 4 px, dt to dd 2 px, strong to span 2 px) that repeat identically within each kind. I could not run my own browser script (playwright chromium missing), so this rests on measure.json and the screenshots."
-    },
-    "S2": {
-      "result": "PASS",
-      "note": "measure.json noteGaps is empty at both widths. The only note-like block is the cite panel, which sits 16 px above and below like every other block in its column."
-    },
-    "S3": {
-      "result": "PASS",
-      "note": "Every section uses the heading-left, text-right split form of the sibling text pages. The founder card is one dark surface with no box inside a box. A top-level page owes no side panel. The empty space under the founder text beside the card is the card being taller than the text, not a stray area. In the 375 screenshots the three buttons wrap to two rows, with willberchtold.com alone on the second row. That is a natural wrap, so I rate it low."
-    },
-    "T1": {
-      "result": "PASS",
-      "note": "measure.json at 375 px: pageScrollWidth 375, scrollers [] and tooWide [] in light and dark. At 1366: pageScrollWidth 1366. The 375 screenshots show nothing cut."
-    },
-    "T2": {
-      "result": "N/A",
-      "note": "The page has no table (tables: [])."
-    },
-    "D1": {
-      "result": "PASS",
-      "note": "The page has no dollar figures (withCents 0, longTails [], noCents [])."
-    },
-    "D2": {
-      "result": "PASS",
-      "note": "The page is static HTML with no script-built content. The list is built at build time from NAV and TOOL_LINKS. I did not run a scripts-off comparison; I rely on the template and the captured scripts-off text."
-    },
-    "D3": {
-      "result": "PASS",
-      "note": "'About' is in the main menu (shown current in the screenshots) and the footer, one click from home. Everything about ClinX is on this one page."
-    },
-    "D4": {
-      "result": "N/A",
-      "note": "The page does not ask the reader to pick a state."
-    },
-    "Q1": {
-      "result": "PASS",
-      "note": "I compared the 1366 shots only against the recorded earlier comparison, not the two pages' own screenshots, which I did not open. For a text page it keeps the same type system as the sibling pages: display H1, large lede, display h2s and a clear hierarchy. It has numbered accent figures in 'How it works', a dark founder readout card with a photo and a definition list, and a bordered cite panel. Nothing on it is plainly below those pages. I rate that comparison as partial evidence."
-    },
-    "Q2": {
-      "result": "PASS",
-      "note": "The earlier failure is cleared. Radii on the page are only 6, 8 and 10 px (measure.json 1366: 6px x13, 8px x10, 10px x5; 375: 6 and 10). There are no pills or filled circles. The founder card buttons now use min-height var(--control), and in the screenshots LinkedIn, X, willberchtold.com and 'Read the methods' look the same height. I did not measure button heights directly, so that is by eye."
-    },
-    "Q3": {
-      "result": "PASS",
-      "note": "lowContrastCount is 0 in light and dark at both widths. In sample1-1366-dark.png and sample1-375-dark.png the founder card, cite panel, list rules, accent numerals and buttons all switch to the dark theme, and no light box remains."
-    },
-    "Q4": {
-      "result": "PASS",
-      "note": "The three earlier fixes are applied: 'free' is said once (What is here); rule 3 now reads 'can be checked and reused under the licences below'; rule 2 is retitled 'No grades'; the Independence clause 'free and' is gone; the cite lead-in is now 'Cite the site as:'. The site description is current because the list is built from NAV and TOOL_LINKS. Two small repeats remain and are low. Independence says 'as filed or as published, with a link to the source', which repeats rule 1. The card's 'Founder of' line and the later 'He is also the founder of ReferralFinderX' repeat each other."
-    }
-  },
+  "reviewer": { "role": "checker", "agent": "checker", "run": "af274cd92db820c69", "date": "2026-12-02", "model": "model-b" },
+  "builder": { "agent": "git:a922a24" },
+  "samples": ["/about/"],
+  "summary": "Delta review of a type-only fix (the KLinks row omits say when a menu item has no note); the built /about/ HTML is byte-identical, sha256 73f63dbb3a8c6d3e0610c0d2eb97599ee0c6e5aabea593052d0996c6291a6100 (measured on the current dist/about/index.html, matching the builder's before and after value), and check-standard passes.",
+  "delta": { "of": "sha256:fdf18cc0142d0ee3626620f620cbe1b56b5ac352ed64571d0a90bd08548c0297", "run": "a075fdffe84305bf7", "diff": "019cd7f..a922a24", "fixed": [] },
   "findings": [
-    {
-      "item": "Q4",
-      "severity": "low",
-      "note": "The Independence line 'figures are shown the same way: as filed or as published, with a link to the source' repeats rule 1 'As filed'. The founder card's 'Founder of ReferralFinderX' repeats the last founder paragraph."
-    },
-    {
-      "item": "Q4",
-      "severity": "low",
-      "note": "The rule 2 text 'A piece that reads meaning into the figures is a signed analysis' is long for a rule line; it could be shorter."
-    },
-    {
-      "item": "S3",
-      "severity": "low",
-      "note": "At 375 px the willberchtold.com button wraps alone onto a second row under LinkedIn and X."
-    },
-    {
-      "item": "U3",
-      "severity": "low",
-      "note": "The external founder-site link (willberchtold.com) is hard-coded in the template and not held with LINKEDIN_URL and X_URL in src/lib/site.ts. I could not check from the page that the destination is the founder's own site."
-    },
-    {
-      "item": "Q2",
-      "severity": "low",
-      "note": "My own browser measurement of control heights failed because the playwright chromium build is missing. Button height equality is judged from the screenshots and the min-height token, not measured."
-    }
+    { "id": "F1", "item": "Q4", "level": "blocking", "where": "/about/ Independence, Founder, What is here, Why it exists, Licences, How it works; reviews/claims-tables/about.json", "what": "Earlier finding: factual statements (a) to (i) had no claims row. FIXED earlier: rows C19 to C42 cover them and each source supports its text. The diff in this delta changes no text.", "fix": "None. Fixed in git:e4355e1." },
+    { "id": "F2", "item": "S1", "level": "low", "where": "/about/ How to cite, figcaption.k-code-label above div.k-code-frame", "what": "A 4 px gap between the code label and its frame; smaller than the 8 px step used under other labels. Carried.", "fix": "None required. If the editor wants one step, set the KCode label gap to the 8 px token." },
+    { "id": "F3", "item": "Q4", "level": "low", "where": "/about/ Independence; claims row C16", "what": "The C16 check was looser than the page's sentence. FIXED earlier in git:e4355e1.", "fix": "None." },
+    { "id": "F4", "item": "Q4", "level": "low", "where": "/about/ Why it exists, Independence, What is here; claims table", "what": "Three small statements are still without their own row text (the rest of the C28 paragraph, the second half of the C16 sentence, and the pointer to Writing). None is false and each is supported or framed by an existing row or source. Carried.", "fix": "When next touched, extend the C28 and C16 row texts to quote the full sentences, and add a row for the Writing pointer (source: the menu in src/lib/site.ts)." }
   ],
+  "rubric": {
+    "U1": { "result": "PASS", "note": "carried from a075fdffe84305bf7; untouched by the diff. First screen names the reader and the purpose. Delta: re-shot at 1366 and 375, light and dark; the 1366 light and 375 dark full-page shots show the same layout, with each link list row carrying its note." },
+    "U2": { "result": "N/A", "note": "carried from a075fdffe84305bf7; untouched by the diff. Story page about the site, not a data page." },
+    "U3": { "result": "PASS", "note": "carried from a075fdffe84305bf7; untouched by the diff. Claim-bearing statements link to the pages that carry them. Delta: check-standard on /about/ prints 'All checks pass' (15 kit pages from 7 templates); the link rows in the shots still show titles, notes and arrows." },
+    "U4": { "result": "N/A", "note": "carried from a075fdffe84305bf7; untouched by the diff. Story page, no figures." },
+    "U5": { "result": "PASS", "note": "carried from a075fdffe84305bf7; untouched by the diff. Every section has a heading that says what it holds." },
+    "S1": { "result": "PASS", "note": "carried from a075fdffe84305bf7; untouched by the diff. Spacing steps are consistent; one 4 px label gap is low (F2)." },
+    "S2": { "result": "PASS", "note": "carried from a075fdffe84305bf7; untouched by the diff. No notes under cards or tables." },
+    "S3": { "result": "PASS", "note": "carried from a075fdffe84305bf7; untouched by the diff. Parts sit where the sibling kit pages put them." },
+    "T1": { "result": "PASS", "note": "carried from a075fdffe84305bf7; untouched by the diff. No sideways scroll at 1366 or 375; the new shots show none." },
+    "T2": { "result": "N/A", "note": "carried from a075fdffe84305bf7; untouched by the diff. No table on the page." },
+    "D1": { "result": "PASS", "note": "carried from a075fdffe84305bf7; untouched by the diff. No dollar figures on the page." },
+    "D2": { "result": "PASS", "note": "carried from a075fdffe84305bf7; untouched by the diff. All text, lists and links are in the built HTML; the HTML is byte-identical to the build before the fix." },
+    "D3": { "result": "PASS", "note": "carried from a075fdffe84305bf7; untouched by the diff. About is in the main menu and the footer; the side panel has the way back." },
+    "D4": { "result": "N/A", "note": "carried from a075fdffe84305bf7; untouched by the diff. The page does not ask for a state." },
+    "Q1": { "result": "PASS", "note": "carried from a075fdffe84305bf7; untouched by the diff. Matches the kit typography and layout in the saved shots; the reference pages were not shot in this delta." },
+    "Q2": { "result": "PASS", "note": "carried from a075fdffe84305bf7; untouched by the diff. Radii 6, 8 and 10 px only; one button family." },
+    "Q3": { "result": "PASS", "note": "carried from a075fdffe84305bf7; untouched by the diff. No low-contrast text in either theme." },
+    "Q4": { "result": "PASS", "note": "carried from a075fdffe84305bf7; untouched by the diff. The diff changes no text: dist/about/index.html hashes to 73f63dbb3a8c6d3e0610c0d2eb97599ee0c6e5aabea593052d0996c6291a6100, the builder's before and after value. Low F4 remains." }
+  },
   "shots": {
-    "1366-light": {
-      "path": "templates/about/index/1a3a707604e7/1366-light.jpg",
-      "sha256": "sha256:8dce2a874b5dd70e2c76951fc9959d792a01fcb492cdfc8549d3bc2feb4f936f"
-    },
-    "1366-dark": {
-      "path": "templates/about/index/1a3a707604e7/1366-dark.jpg",
-      "sha256": "sha256:f5cb49f1cec8f2a8a9327f856f59fcd971b81e0d1228c827bd43ca24804f9004"
-    },
-    "375-light": {
-      "path": "templates/about/index/1a3a707604e7/375-light.jpg",
-      "sha256": "sha256:70f5d1499894b6f36398ad7fc837c33002887c8141d3b451516588088057350c"
-    },
-    "375-dark": {
-      "path": "templates/about/index/1a3a707604e7/375-dark.jpg",
-      "sha256": "sha256:819bff6706601bdf50ab50b48a62bb0b33762c031cfad7805da4b8c55add6cd6"
-    }
+    "1366-light": { "path": "templates/about/index/f349eaacdc0a/1366-light.jpg", "sha256": "sha256:14a50854649f4a69c148afbf71845732a6f7df7fa29d0316d4abd228c928445b" },
+    "1366-dark": { "path": "templates/about/index/f349eaacdc0a/1366-dark.jpg", "sha256": "sha256:c687007822e37bcdf50cafff845c6f428714cf16b3cb6c697b15b50c17aa95c8" },
+    "375-light": { "path": "templates/about/index/f349eaacdc0a/375-light.jpg", "sha256": "sha256:85a85be24be55ba9c7e18ac84fa0255bb417e4673ef888d28843495dc7f874f8" },
+    "375-dark": { "path": "templates/about/index/f349eaacdc0a/375-dark.jpg", "sha256": "sha256:03726b2ef3c246cd80a945534ab26a14e4d6a36a1a245ccf1d364d409612b76c" }
   }
 }

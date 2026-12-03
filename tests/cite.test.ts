@@ -28,7 +28,8 @@ describe('the line to cite ClinX', () => {
 describe('the pages that show it', () => {
   it('About says who builds and maintains ClinX and gives the line for the site', () => {
     expect(MAKER_NAME).toBe('Will Berchtold');
-    expect(aboutPage).toContain('<h2 id="cite">How to cite</h2>');
+    expect(aboutPage).toContain("{ id: 'cite', title: 'How to cite' }");
+    expect(aboutPage).toContain('<KSection id="cite" ');
     expect(aboutPage).toContain('ClinX is built and maintained by {MAKER_NAME}.');
     expect(aboutPage).toContain("{citeLine(CITE_SITE, '/')}");
     expect(aboutPage).toContain('href="/data/#cite"');

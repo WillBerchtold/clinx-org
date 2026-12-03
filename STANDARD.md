@@ -104,7 +104,7 @@ Parts are in `src/components/kit/`, styles in `src/styles/kit.css`, types and he
 | Part | Holds |
 |---|---|
 | `KPage` | The frame: head, findings, controls, lead figure, sections, downloads, corrections, side panel |
-| `KHead` | The trail, the title, why it matters, the named reader and what they use the page for, date, source |
+| `KHead` | The trail, the title, why it matters, the named reader and what they use the page for, date, source. It may hold the page's findings as a `lead`: one figure large, two to four beside it, each with its sentence and source. A page with a lead has no `KFindings` |
 | `KFindings` | Two to five figures, each linked to its source; "Calculated by ClinX" where ClinX did the sum |
 | `KSection` | A heading that says what the section shows, and its point in a sentence |
 | `KFigure`, `KTrend`, `KBars` | The lead chart in its frame, drawn on the server, with a note and source line |
@@ -119,7 +119,10 @@ Parts are in `src/components/kit/`, styles in `src/styles/kit.css`, types and he
 | `KTag`, `KTagKey` | A small label on a thing ("Draft", "Estimated", "Firm", a bill's status) in one of four tones, and the one line that says what each tag on the page means. A row of `KLinks` and a value of `KFacts` take a `tag` |
 | `KCode` | An address, a command or a snippet to copy: fixed-width, wraps inside its frame, labelled. The Copy button is drawn only when its script runs. A word or two of code in a sentence or a cell is `<code>` (a table cell says `mono`) |
 | `KMore`, `KMoreList` | Detail a reader opens, in the row style. The browser's own `<details>`: the content is in the page with scripts off, and with its script every one opens for printing |
-| `KImage`, `KPerson` | A picture in a fixed shape (square, portrait, wide) with required alt text, its stored size and `srcset`; a person as one ruled block: portrait, role and name, one to four facts, one to three actions |
+| `KDiffs` | Pairs of figures that differ: what was compared, both figures as printed and the gap side by side, a note, whether the source itself says they agree, and the rule that found the pair. With nothing to list, one sentence says so |
+| `KReasons` | Cases a link can name. All are shown until the address names one (`#id`); then that one is shown alone and marked, with a link back to all. Styles only: with scripts off it works the same |
+| `KPager` | At the end of a record: the record before and the record after, each named, and a link to the list they belong to. At the first or last record that side stays empty |
+| `KImage`, `KPerson` | A picture in a fixed shape (square, portrait, wide) with required alt text, its stored size and `srcset`; a logo is shown `whole`, at one small size (`size="mark"`) and, when it is drawn in light colours, on a ground that is dark in both themes (`ground="dark"`); a person as one ruled block: portrait, role and name, one to four facts, one to three actions |
 
 Rules of the kit:
 
@@ -144,7 +147,7 @@ fails. "Eye" means the reviewer judges it.
 | U1 why and who | Kit: `KHead` requires `why`, `reader`, `use`. **Eye**: are they the right words | Build passes; the review reads the first screen |
 | U2 work the data | Kit: `KPicker`, `KFilter`, `KTrend`, `KBars`; the type's reference page shows which a data page carries. **Eye**: does the page carry the ones its data needs; no part or check makes it | The page has a picker or filter, a ranked or side-by-side view, and a trend where there is more than one year |
 | U3 source one step away | Kit: findings, figures, tables and downloads each require a source or a date. Check: every finding has a link, every table a source line | Check passes |
-| U4 findings lead | Kit: a report cannot build without `KFindings` (two to five). **Eye**: are they the findings that matter, and does one recompute | Build passes; the review recomputes one |
+| U4 findings lead | Kit: a report cannot build without its findings, as `KFindings` (two to five) or as the head's `lead` (three to five), never both. **Eye**: are they the findings that matter, and does one recompute | Build passes; the review recomputes one |
 | U5 no dump | Kit: `KSection`, `KTable` and `KFigure` require a title and take a `point` | Every section and table has its point filled in |
 | S1 one spacing scale | Kit: gaps come from the five gap tokens. Check: tokens only in kit styles; computed paddings, gaps and vertical margins are steps of the scale | Check passes |
 | S2 notes sit evenly | Kit: every note is drawn by a part, one `--k-gap-note` below its block. Check: all note gaps on the page are equal | Check passes |

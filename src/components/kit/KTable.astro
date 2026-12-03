@@ -80,7 +80,8 @@ if (sortable.length > 0) {
 }
 must(facets === undefined || facets.length === rows.length, `${where}: facets has one entry for each row`);
 const ariaSort = (c: Column): 'ascending' | 'descending' | 'none' | undefined => (c.sort ? (sorted?.key === c.key ? sorted.dir : 'none') : undefined);
-const sortValue = (c: Column, v: Full): string | undefined => (c.sort && typeof v.value === 'number' ? String(v.value) : undefined);
+// What a sortable cell sorts by: its number, or its own words without its tag and second line.
+const sortValue = (c: Column, v: Full): string | undefined => (!c.sort ? undefined : typeof v.value === 'number' ? String(v.value) : sortKind(c) === 'text' ? v.text : undefined);
 ---
 
 <figure class:list={['k-table', 'k-noted', { 'is-stack': stack, 'cols-narrow': width === 'narrow', 'cols-wide': width === 'wide' }]} id={id} data-k-part="table">

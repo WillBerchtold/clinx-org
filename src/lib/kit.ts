@@ -35,6 +35,32 @@ export interface Finding {
   calculated?: boolean;
 }
 
+/** The lead of a page head: one figure drawn large, beside two to four more. Each is a finding, with its source. */
+export interface Lead {
+  main: Finding;
+  rest: readonly Finding[];
+}
+
+/** One place where two figures of one source differ. */
+export interface Diff {
+  /** What is compared: "The payer rows added together beside the table's TOTAL row". */
+  title: string;
+  /** Whose figures they are, when one list holds several owners'. */
+  owner?: string;
+  /** The first figure with its label: "Expected", "The rows add up to". */
+  a: { label: string; value: string };
+  /** The second figure with its label: "As printed", "As filed". */
+  b: { label: string; value: string };
+  /** The gap between the two. The label is "Difference" unless given. */
+  gap: { label?: string; value: string };
+  /** The note that goes with the pair, in the dataset's own words. */
+  note?: string;
+  /** One sentence: whether the source itself says the two figures agree. */
+  basis: string;
+  /** The rule the pair is checked against, and where it is written down. */
+  rule?: { code: string; href: string; where: string };
+}
+
 /** One column of a data table. The first column names the row; the rest hold values. */
 export interface Column {
   key: string;

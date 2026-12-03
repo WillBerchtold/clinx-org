@@ -1,0 +1,40 @@
+---
+/**
+ * A short list of cases, each with an id, where a link may name the one that applies: the reasons a
+ * form was not sent, the outcomes of a check. With no case named in the address, and with styles or
+ * scripts off, every case is shown. When the address names one (`#too-long`), that case is shown alone
+ * and marked, by the stylesheet's :target and no script, with a link that brings the others back.
+ */
+import { must } from '../../lib/kit';
+
+interface Props {
+  /** The id of the list itself. The "show all" link points here. */
+  id: string;
+  items: readonly { id: string; title: string; text: string }[];
+  /** The words over the case the address names: "What happened". */
+  flag: string;
+  /** The words of the link that brings the other cases back: "Show all six reasons". */
+  all: string;
+  /** The heading level of a case: 2 on a page with no sections, 3 inside a KSection. */
+  level?: 2 | 3;
+}
+const { id, items, flag, all, level = 2 } = Astro.props;
+const where = Astro.url.pathname;
+must(items.length >= 2, `${where}: a list of cases holds at least two`);
+must(new Set([id, ...items.map((i) => i.id)]).size === items.length + 1 && items.every((i) => /^[a-z][a-z0-9-]*$/.test(i.id)), `${where}: every case has its own id, in lower case`);
+must(items.every((i) => i.title.trim() && i.text.trim()) && flag.trim().length > 0 && all.trim().length > 0, `${where}: every case has a title and a sentence, and the list has its two labels`);
+const H = `h${level}` as 'h2' | 'h3';
+---
+
+<div class="k-reasons" id={id} data-k-part="reasons">
+  {
+    items.map((item) => (
+      <section class="k-reason" id={item.id} aria-labelledby={`${item.id}-title`}>
+        <p class="k-label k-reason-flag">{flag}</p>
+        <H id={`${item.id}-title`}>{item.title}</H>
+        <p>{item.text}</p>
+      </section>
+    ))
+  }
+  <p class="k-reasons-all"><a href={`#${id}`}>{all}</a></p>
+</div>

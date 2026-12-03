@@ -6,7 +6,7 @@
  *
  * Slots, in the order they are drawn:
  *   head         KHead (required)
- *   findings     KFindings (required on a report, expected on a hub and a data story)
+ *   findings     KFindings (required on a report, expected on a hub and a data story), unless the head carries a lead
  *   bar          KBar: the pickers and filters
  *   lead         KFigure: the visual that carries the point
  *   (default)    KSection after KSection
@@ -32,7 +32,11 @@ const drawn = async (name: string): Promise<boolean> => Astro.slots.has(name) &&
 must(await drawn('head'), `${Astro.url.pathname}: a kit page needs its head (KHead in the "head" slot)`);
 const side = await drawn('aside');
 must(side || alone || !NEEDS_SIDE.includes(type), `${Astro.url.pathname}: a ${type} page needs the side panel (KSideNav in the "aside" slot)`);
-must(type !== 'report' || (await drawn('findings')), `${Astro.url.pathname}: a report page leads with its findings (KFindings in the "findings" slot)`);
+// The findings sit in their own slot, or in the head as its lead; never both.
+const led = (await Astro.slots.render('head')).includes('data-k-part="findings"');
+const found = await drawn('findings');
+must(type !== 'report' || found || led, `${Astro.url.pathname}: a report page leads with its findings (KFindings in the "findings" slot, or a lead in KHead)`);
+must(!(found && led), `${Astro.url.pathname}: the head's lead is the page's findings, so the page has no KFindings as well`);
 ---
 
 <Base bleed {...base}>

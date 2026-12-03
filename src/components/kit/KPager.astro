@@ -1,0 +1,53 @@
+---
+/**
+ * The way to the record before and the record after, at the end of a record: the earlier year, the
+ * next filer. Each side says which way it goes and names the record it opens; the middle names the
+ * list the records belong to and opens it. At the first or last record that side stays empty, so the
+ * other side keeps its place.
+ */
+import { must } from '../../lib/kit';
+
+interface Link {
+  href: string;
+  label: string;
+}
+
+interface Props {
+  /** What the pager moves through, for a screen reader: "Years of the base rate". */
+  label: string;
+  /** The record before this one, and the words over it: "Earlier year". */
+  prev?: Link & { say: string } | undefined;
+  /** The record after this one, and the words over it: "Later year". */
+  next?: Link & { say: string } | undefined;
+  /** The whole list: "All years". */
+  all: Link;
+}
+const { label, prev, next, all } = Astro.props;
+const where = Astro.url.pathname;
+must(label.trim().length > 0 && all.href.length > 0 && all.label.trim().length > 0, `${where}: a pager names its list and links to it`);
+must(prev !== undefined || next !== undefined, `${where}: a pager has a record before or a record after`);
+---
+
+<nav class="k-pager" aria-label={label} data-k-part="pager">
+  {
+    prev ? (
+      <a class="k-pager-side is-prev" href={prev.href} rel="prev">
+        <span class="k-pager-say">{prev.say}</span>
+        <span class="k-pager-name">{prev.label}</span>
+      </a>
+    ) : (
+      <span class="k-pager-side is-prev" aria-hidden="true" />
+    )
+  }
+  <a class="k-pager-all" href={all.href}>{all.label}</a>
+  {
+    next ? (
+      <a class="k-pager-side is-next" href={next.href} rel="next">
+        <span class="k-pager-say">{next.say}</span>
+        <span class="k-pager-name">{next.label}</span>
+      </a>
+    ) : (
+      <span class="k-pager-side is-next" aria-hidden="true" />
+    )
+  }
+</nav>

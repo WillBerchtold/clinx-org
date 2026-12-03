@@ -12,18 +12,23 @@ interface Props {
   shape?: 'square' | 'portrait' | 'wide';
   /** True for a logo or a drawing: shown whole on a plain ground, never cropped. */
   whole?: boolean;
+  /** The ground under a whole picture: `dark` for a mark drawn in light colours, which is dark in both themes. */
+  ground?: 'plain' | 'dark';
+  /** `mark` shows a logo at one small fixed size, however wide its column. */
+  size?: 'fill' | 'mark';
   /** The width it is shown at, for the browser's choice of file: "136px", "(max-width: 600px) 100vw, 40rem". */
   sizes: string;
   caption?: string;
   /** True for a picture on the first screen. Others load when the reader nears them. */
   eager?: boolean;
 }
-const { picture, shape = 'square', whole = false, sizes, caption, eager = false } = Astro.props;
+const { picture, shape = 'square', whole = false, ground = 'plain', size = 'fill', sizes, caption, eager = false } = Astro.props;
+must(whole || (ground === 'plain' && size === 'fill'), `${Astro.url.pathname}: a dark ground and the mark size belong to a whole picture (${picture.src})`);
 must(picture.alt.trim().length > 0, `${Astro.url.pathname}: a picture needs alt text that says what it shows (${picture.src})`);
 must(picture.width > 0 && picture.height > 0, `${Astro.url.pathname}: a picture needs its stored width and height (${picture.src})`);
 ---
 
-<figure class:list={['k-image', 'k-noted', `is-${shape}`, { 'is-whole': whole }]} data-k-part="image">
+<figure class:list={['k-image', 'k-noted', `is-${shape}`, { 'is-whole': whole, 'is-dark': ground === 'dark', 'is-mark': size === 'mark' }]} data-k-part="image">
   <picture>
     {picture.webp && <source type="image/webp" srcset={picture.webp} sizes={sizes} />}
     <img src={picture.src} srcset={picture.srcset} sizes={sizes} width={picture.width} height={picture.height} alt={picture.alt} loading={eager ? 'eager' : 'lazy'} decoding="async" />

@@ -3,7 +3,7 @@
  * The page head: where you are, the title, why the page matters, who uses it, and its date and source.
  * `why` and `reader` are required, so no kit page can open on a title and a table alone (rubric U1).
  */
-import { must, type Source } from '../../lib/kit';
+import { must, type Lead, type Source } from '../../lib/kit';
 
 interface Props {
   title: string;
@@ -21,8 +21,14 @@ interface Props {
   source?: Source;
   /** The home page's larger title. */
   hero?: boolean;
+  /**
+   * The page's headline findings drawn in the head: one figure large, two to four beside it. A page
+   * whose head has a lead has no KFindings; the lead is its findings.
+   */
+  lead?: Lead;
 }
-const { title, trail = [], why, reader, use, updated, source, hero = false } = Astro.props;
+const { title, trail = [], why, reader, use, updated, source, hero = false, lead } = Astro.props;
+must(lead === undefined || (lead.rest.length >= 2 && lead.rest.length <= 4), `${Astro.url.pathname}: a lead holds one large figure and two to four beside it`);
 must(why.trim().length > 0 && reader.trim().length > 0 && use.trim().length > 0, `${Astro.url.pathname}: the head needs why, reader and use`);
 ---
 
@@ -49,6 +55,36 @@ must(why.trim().length > 0 && reader.trim().length > 0 && use.trim().length > 0,
         {updated && <li><b>Data as of</b> {updated}</li>}
         {source && <li><b>Source</b> <a href={source.href}>{source.label}</a>{source.date ? `, ${source.date}` : ''}</li>}
       </ul>
+    )
+  }
+  {
+    lead && (
+      <section class="k-lead" aria-label="Headline findings" data-k-part="findings">
+        <div class="k-lead-main">
+          <div class="k-finding">
+            <p class="k-fig"><a href={lead.main.source.href}>{lead.main.figure}</a></p>
+            <p class="k-fig-say">{lead.main.say}</p>
+            <p class="k-fig-src">
+              <a href={lead.main.source.href}>{lead.main.source.label}</a>
+              {lead.main.source.date && <span>{lead.main.source.date}</span>}
+              {lead.main.calculated && <span class="k-tag is-calc">Calculated by ClinX</span>}
+            </p>
+          </div>
+        </div>
+        <ul class:list={['k-lead-rest', `n-${lead.rest.length}`]}>
+          {lead.rest.map((f) => (
+            <li class="k-finding">
+              <p class="k-fig"><a href={f.source.href}>{f.figure}</a></p>
+              <p class="k-fig-say">{f.say}</p>
+              <p class="k-fig-src">
+                <a href={f.source.href}>{f.source.label}</a>
+                {f.source.date && <span>{f.source.date}</span>}
+                {f.calculated && <span class="k-tag is-calc">Calculated by ClinX</span>}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
     )
   }
   <slot />

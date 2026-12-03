@@ -66,6 +66,9 @@ describe('a sentence said twice', () => {
     const html = '<main><p>Tools for the reports and schedules a clinic keeps.</p><h2>Other</h2><p>The tools work on the reports and schedules a clinic keeps, in the browser.</p><p>Source: the reports and schedules a clinic keeps.</p></main>';
     expect(repeatedPhrases(html)).toEqual(['the reports and schedules a']);
     expect(repeatedPhrases('<main><p>One thing said here.</p><p>Another thing said there.</p></main>')).toEqual([]);
+    // The rows of a list of figures that differ are records, like the rows of a table.
+    const row = '<li><h3>The rows added together beside the total row of it</h3></li>';
+    expect(repeatedPhrases(`<main><ol class="k-diffs">${row}${row.replace('The', 'All the')}${row.replace('The', 'So the')}</ol></main>`, 5, 3)).toEqual([]);
   });
   it('skips parts not yet on the kit', () => {
     expect(dropLegacy('<p>a</p><div data-k-legacy="map"><div><p>x</p></div></div><p>b</p>')).toBe('<p>a</p><p>b</p>');

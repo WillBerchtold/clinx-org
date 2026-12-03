@@ -296,6 +296,184 @@
   font-size: var(--text-xs);
 }
 
+/* ---------- The lead of a head: one finding drawn large, two to four beside it ---------- */
+
+.k-lead {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--s5) var(--s6);
+  align-items: end;
+  padding-top: var(--s5);
+  border-top: 1px solid var(--ink);
+}
+.k-lead .k-finding,
+.k-lead .k-finding + .k-finding {
+  padding: 0;
+  border: 0;
+}
+.k-lead-main .k-fig {
+  color: var(--accent);
+  font-size: clamp(3.25rem, 8vw, 6rem);
+  line-height: 0.95;
+}
+.k-lead-main .k-fig-say {
+  max-width: 34ch;
+  font-size: var(--text-base);
+}
+.k-lead-rest {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s5);
+  padding: 0;
+  list-style: none;
+}
+.k-lead-rest.n-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.k-lead-rest .k-finding,
+.k-lead-rest .k-finding + .k-finding {
+  padding-left: var(--s4);
+  border-left: 1px solid var(--line);
+}
+.k-lead-rest .k-fig {
+  font-size: 1.75rem;
+}
+
+/* ---------- Figures that differ: a numbered list, each pair with its gap ---------- */
+
+.k-diffs {
+  padding: 0;
+  border-top: 1px solid var(--ink);
+  list-style: none;
+  counter-reset: k-diff;
+}
+.k-diff {
+  display: grid;
+  grid-template-columns: var(--s6) minmax(0, 1fr) minmax(0, 18rem);
+  gap: var(--s3) var(--s5);
+  padding: var(--s5) 0;
+  border-bottom: 1px solid var(--line);
+  counter-increment: k-diff;
+}
+.k-diff::before {
+  content: counter(k-diff);
+  color: var(--muted);
+  font: 700 var(--text-lg) / 1.25 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+.k-diff-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  min-width: 0;
+}
+.k-diff-main h3 {
+  font-size: var(--text-lg);
+  line-height: 1.25;
+}
+.k-diff-owner {
+  color: var(--muted);
+  font-weight: 600;
+  font-size: var(--text-xs);
+}
+.k-diff-note {
+  max-width: var(--measure);
+  color: var(--ink);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+.k-diff-rule {
+  max-width: var(--measure);
+  color: var(--muted);
+  font-size: var(--text-xs);
+  line-height: 1.45;
+}
+/* The three figures are a short ledger: label on the left, figure on the right, one rule between rows. */
+.k-diff-figs {
+  display: flex;
+  flex-direction: column;
+  align-self: start;
+}
+.k-diff-figs > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--s4);
+  padding: var(--s2) 0;
+  border-top: 1px solid var(--line);
+}
+.k-diff-figs dt {
+  color: var(--muted);
+  font-weight: 600;
+  font-size: var(--text-xs);
+}
+.k-diff-figs dd {
+  font-weight: 700;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+/* The gap is the point of the row: its rule and its label take the warning colour, its figure stays ink. */
+.k-diff-figs > .is-gap {
+  border-top-color: var(--warn);
+}
+.k-diff-figs > .is-gap dt {
+  color: var(--warn);
+}
+.k-diffs-none {
+  max-width: var(--measure);
+  color: var(--muted);
+}
+
+/* ---------- Cases a link may name: all shown, or the named one alone ---------- */
+
+.k-reasons {
+  display: flex;
+  flex-direction: column;
+  max-width: var(--measure);
+  border-top: 1px solid var(--ink);
+}
+.k-reason {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  padding: var(--s4) 0;
+  border-bottom: 1px solid var(--line);
+}
+.k-reason h2,
+.k-reason h3 {
+  font: 700 var(--text-lg) / 1.25 var(--display);
+}
+.k-reason > p:not(.k-label) {
+  color: var(--muted);
+}
+.k-reason-flag,
+.k-reasons-all {
+  display: none;
+}
+/* The address names one case: it is shown alone, marked, with the way back to the rest. */
+.k-reasons:has(.k-reason:target) .k-reason:not(:target) {
+  display: none;
+}
+.k-reason:target {
+  padding-left: var(--s4);
+  border-left: var(--s1) solid var(--warn);
+}
+.k-reason:target .k-reason-flag {
+  display: block;
+  color: var(--warn);
+}
+.k-reason:target > p:not(.k-label) {
+  color: var(--ink);
+}
+.k-reasons:has(.k-reason:target) .k-reasons-all {
+  display: flex;
+  align-items: center;
+  min-height: var(--control);
+  font-size: var(--text-sm);
+}
+
 /* ---------- The lead figure: a framed surface for a chart, a map or a picture ---------- */
 
 .k-figure-frame {
@@ -545,10 +723,18 @@
   opacity: 1;
   visibility: hidden;
 }
-/* A heading a reader can sort by shows a quiet mark; the column the rows are sorted by shows it in full. */
+/* A heading a reader can sort by shows a quiet two-way mark; the column the rows are sorted by shows
+   its one-way mark in full. */
 .k-table .k-sort::after {
   opacity: 0.4;
   visibility: visible;
+}
+.k-table th[aria-sort='none'] .k-sort::after {
+  width: 0.5rem;
+  height: 0.75rem;
+  border: 0;
+  background: currentColor;
+  clip-path: polygon(50% 0, 100% 40%, 0 40%, 50% 0, 50% 100%, 0 60%, 100% 60%, 50% 100%);
 }
 .k-table th[aria-sort='ascending'] .k-sort::after,
 .k-table th[aria-sort='descending'] .k-sort::after,
@@ -978,7 +1164,7 @@ a.k-row:hover .k-row-meta svg {
   --k-copy: 5.5rem; /* the Copy button's width, held so "Copied" does not move the text */
   display: flex;
   flex-direction: column;
-  gap: var(--s1);
+  gap: var(--s2);
   min-width: 0;
   max-width: var(--measure);
 }
@@ -1133,6 +1319,60 @@ a.k-row:hover .k-row-meta svg {
   max-width: var(--measure);
 }
 
+/* ---------- The record before and the record after ---------- */
+
+.k-pager {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
+  align-items: stretch;
+  gap: var(--s5);
+  padding-block: var(--s4);
+  border-block: 1px solid var(--line);
+}
+.k-pager-side {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--s1);
+  min-width: 0;
+  min-height: var(--control);
+  color: var(--ink);
+  text-decoration: none;
+}
+.k-pager-side.is-next {
+  align-items: flex-end;
+  text-align: right;
+}
+.k-pager-say {
+  color: var(--muted);
+  font-weight: 600;
+  font-size: var(--text-xs);
+}
+.k-pager-name {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: var(--text-lg);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+a.k-pager-side:hover .k-pager-name {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.k-pager-all {
+  display: flex;
+  align-items: center;
+  min-height: var(--control);
+  font-weight: 600;
+  font-size: var(--text-sm);
+}
+.k-pager a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--r-sm);
+}
+
 /* ---------- A picture in a fixed shape; a person ---------- */
 
 .k-image picture {
@@ -1164,6 +1404,17 @@ a.k-row:hover .k-row-meta svg {
 }
 .k-image.is-whole img {
   object-fit: contain;
+}
+/* A mark drawn in light colours sits on the band's ground, which is dark in both themes. */
+.k-image.is-dark picture {
+  border-color: var(--band-line);
+  background: var(--band);
+}
+.k-image.is-mark picture {
+  width: var(--k-mark);
+}
+.k-image.is-mark {
+  --k-mark: 6rem;
 }
 .k-person {
   display: grid;
@@ -1469,5 +1720,64 @@ a.k-row:hover .k-row-meta svg {
   }
   .k-page [data-k-legacy='state-map'] .tilemap .abbr {
     font-size: 1rem;
+  }
+}
+
+/* ---------- Narrow windows: the lead, the differences ---------- */
+
+@media (max-width: 900px) {
+  .k-lead {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+  .k-diff {
+    grid-template-columns: var(--s6) minmax(0, 1fr);
+  }
+  .k-diff-figs {
+    grid-column: 2;
+  }
+}
+@media (max-width: 600px) {
+  .k-lead-rest,
+  .k-lead-rest.n-3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .k-lead-main .k-finding {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+  }
+  .k-lead-rest {
+    gap: 0;
+  }
+  .k-lead-rest .k-finding,
+  .k-lead-rest .k-finding + .k-finding {
+    padding: var(--s4) 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .k-diff {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .k-diff-figs {
+    grid-column: 1;
+  }
+}
+
+/* The pager on a phone: the two records side by side, the list under them. */
+@media (max-width: 600px) {
+  .k-pager {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--s3) var(--s4);
+  }
+  .k-pager-all {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: center;
+    border-top: 1px solid var(--line);
+    padding-top: var(--s3);
+  }
+  .k-pager-name {
+    font-size: var(--text-base);
   }
 }

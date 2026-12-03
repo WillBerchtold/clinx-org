@@ -1,0 +1,71 @@
+---
+/**
+ * The places where two figures of one source differ: a numbered, ruled list. Each item says what is
+ * compared, shows the two figures and the gap between them in one row of three, gives the note that
+ * goes with it, and says whether the source itself holds the two to agree, with the rule the pair is
+ * checked against. Nothing is explained away: both figures are shown as they stand.
+ *
+ * With no items, `none` says so in a sentence, so a reader can tell "checked, nothing found" from
+ * "not checked".
+ */
+import { must, type Diff } from '../../lib/kit';
+
+interface Props {
+  id?: string;
+  items: readonly Diff[];
+  /** What the list is, for a screen reader: "Differences found within the Idaho report". */
+  label: string;
+  /** The sentence to draw when there are no items. */
+  none?: string;
+}
+const { id, items, label, none } = Astro.props;
+const where = Astro.url.pathname;
+must(items.length > 0 || Boolean(none?.trim()), `${where}: a list of differences with no items says so (none)`);
+must(
+  items.every((d) => d.title.trim() && d.a.label && d.a.value && d.b.label && d.b.value && d.gap.value && d.basis.trim()),
+  `${where}: every difference names what is compared, both figures, the gap and whether the source holds them to agree`,
+);
+---
+
+{
+  items.length === 0 ? (
+    <p class="k-diffs-none" id={id} data-k-part="diffs">{none}</p>
+  ) : (
+    <div class="k-noted" id={id} data-k-part="diffs">
+      <ol class="k-diffs" aria-label={label}>
+        {items.map((d) => (
+          <li class="k-diff">
+            <div class="k-diff-main">
+              {d.owner && <p class="k-diff-owner">{d.owner}</p>}
+              <h3>{d.title}</h3>
+              {d.note && <p class="k-diff-note">{d.note}</p>}
+              <p class="k-diff-rule">
+                {d.basis}
+                {d.rule && (
+                  <>
+                    {' '}Rule <code>{d.rule.code}</code> in <a href={d.rule.href}>{d.rule.where}</a>.
+                  </>
+                )}
+              </p>
+            </div>
+            <dl class="k-diff-figs">
+              <div>
+                <dt>{d.a.label}</dt>
+                <dd>{d.a.value}</dd>
+              </div>
+              <div>
+                <dt>{d.b.label}</dt>
+                <dd>{d.b.value}</dd>
+              </div>
+              <div class="is-gap">
+                <dt>{d.gap.label ?? 'Difference'}</dt>
+                <dd>{d.gap.value}</dd>
+              </div>
+            </dl>
+          </li>
+        ))}
+      </ol>
+      {Astro.slots.has('note') && <p class="k-note" data-k-note><slot name="note" /></p>}
+    </div>
+  )
+}

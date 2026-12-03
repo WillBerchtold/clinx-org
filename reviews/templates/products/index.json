@@ -1,68 +1,68 @@
 {
  "template": "products/index",
- "hash": "sha256:7a72768324ea54695936f602eaf56ee20156be3a2b5a89b3b24548bc4bd649d3",
+ "hash": "sha256:a37bd4cbefb36f26162a075350280b5d31b3d5e815a22948293080085d8b54fa",
  "date": "2026-12-02",
  "verdict": "PASS",
  "reviewer": {
   "role": "checker",
-  "agent": "checker-kit-parts-b3",
-  "run": "a475920b1fc140597",
+  "agent": "checker-kit-parts-c3",
+  "run": "ab23645ecc95319ce",
   "date": "2026-12-02",
   "model": "model-b"
  },
  "builder": {
-  "agent": "git:ee07fc6"
+  "agent": "git:f64f9ca"
  },
  "samples": [
   "/products/"
  ],
- "summary": "Delta review of the kit change (kit.css, kit.ts) on kit-parts-b: the page uses no rule or type that changed, and the new shots match the record's (the 375 dark shot is byte-identical; the others differ only in the trail's square mark). Nothing moved or broke. One low (F4, claims row C4 wording) carried.",
+ "summary": "Delta review of the kit-parts-c kit changes (kit.css, kit.ts, KHead, KPage, KImage, KTable, new KDiffs, KReasons, KPager, kit-table.ts) under an unchanged products template. The page uses two changed parts, KHead and KPage, and neither changes what it draws here. KHead gained an optional lead; the page passes none, so no .k-lead markup is built. KPage gained a check that the findings sit in the slot or the head's lead, never both; this hub page has neither, and the build passed. kit.ts only adds the Lead and Diff types. None of the new kit.css rules matches an element in dist/products/index.html (no k-lead, k-finding, k-diff, k-reason, k-pager, k-image, k-code, k-table or k-tag), and the page loads no kit-table script. The new measure.json matches the record's in every view: gap histograms, radii, contrast, width and JS-off text. The 375 dark kept JPEG is byte-identical to the record's. The other three kept JPEGs have the same sizes and look the same beside the record's 7a72768324ea shots; I had no image-diff tool, so the byte difference was not localized. Nothing moved or broke. One low (F4, claims row C4 wording) carried.",
  "delta": {
-  "of": "sha256:26d30bf445d0a7a6600c36ac7dbcf9c2e3a22e2969822d5ff8d8ee25f22b562b",
-  "run": "a8bbe143d32345426",
-  "diff": "origin/main (091fceb)..ee07fc6. Of the page's hashed files only src/styles/kit.css and src/lib/kit.ts changed; KPage, KHead, KSplit, KSection, KFacts, KActions, KTag, money.ts and src/pages/products/index.astro did not. The kit.css changes are KTable rules (bars, sortable headings, rule moved from border-top to border-bottom, hidden rows), the cell tag, KFilter, select controls, .k-seg radio labels, .k-bar > .k-count, a grid .k-tag-key, .k-code pre span, and phone rules for .k-row-meta:has(.k-tag), .k-tag-key, .k-code-frame and .k-copy. kit.ts adds Column.bar/sort, Sorted, Facets, facetAttributes, FilterChoice, Cell.value/tag and LinkRow.facets. dist/products/index.html has no element with any of these classes (no k-table, k-tag, k-filter, k-seg, k-count, k-code, k-copy or k-row-meta) and loads no kit-table or kit-filter script, so no rule the page uses changed.",
+  "of": "sha256:7a72768324ea54695936f602eaf56ee20156be3a2b5a89b3b24548bc4bd649d3",
+  "run": "a475920b1fc140597",
+  "diff": "kit-parts-b..f64f9ca (kit-parts-c), git diff kit-parts-b..HEAD -- src/styles/kit.css src/lib/kit.ts src/components/kit src/scripts. Of the page's hashed files, KHead.astro (optional lead prop), KPage.astro (findings-or-lead check), src/lib/kit.ts (Lead and Diff types) and src/styles/kit.css changed. The kit.css changes: rules for .k-lead, .k-diffs/.k-diff, .k-reasons/.k-reason, .k-pager, .k-image.is-dark and .is-mark, the two-way sort mark on .k-table th[aria-sort='none'], the .k-code gap from --s1 to --s2, and phone rules for the lead, diffs and pager. KDiffs, KReasons and KPager are new files, and KImage, KTable and kit-table.ts changed; the page imports none of these. KSplit, KSection, KFacts, KActions, KTag, money.ts and src/pages/products/index.astro did not change. The page passes no lead, and dist/products/index.html has no element any changed rule selects.",
   "fixed": []
  },
  "rubric": {
   "U1": {
    "result": "PASS",
-   "note": "carried from a8bbe143d32345426; untouched by the diff. firstScreenText at 1366 and 375 still names the reader and the use."
+   "note": "Checked for KHead, which changed. With no lead passed, the head draws as before: trail, title, why, reader and use. measure.json firstScreenText at 1366 and 375 still names the reader and the use."
   },
   "U2": {
    "result": "N/A",
-   "note": "carried from a8bbe143d32345426; untouched by the diff. Hub page describing a product, not a data page."
+   "note": "carried from a475920b1fc140597; untouched by the diff. Hub page describing a product, not a data page."
   },
   "U3": {
    "result": "PASS",
-   "note": "carried from a8bbe143d32345426; untouched by the diff. Not re-run here: check-standard.mjs was not run in this delta."
+   "note": "carried from a475920b1fc140597; untouched by the diff. check-standard.mjs was not run in this delta."
   },
   "U4": {
    "result": "N/A",
-   "note": "carried from a8bbe143d32345426; untouched by the diff. No findings block on this page."
+   "note": "carried from a475920b1fc140597; untouched by the diff. No findings block on this page and no head lead: the new KPage check passes with neither."
   },
   "U5": {
    "result": "PASS",
-   "note": "carried from a8bbe143d32345426; untouched by the diff. Three headed sections remain, each with one point (new shots)."
+   "note": "carried from a475920b1fc140597; untouched by the diff. Three headed sections remain, each with one point (new shots)."
   },
   "S1": {
    "result": "PASS",
-   "note": "carried; the changed kit rules match nothing on the page. measure.json gap histogram at 1366: 16 x6, 32 x2, 56 x3. At 375: 4 x5, 16 x6, 24 x3, 32 x3. The 4 px gaps are the KFacts dt/dd lines (KFacts and its rules are unchanged). The section rules and heading gaps in the new shots match the record's 26d30bf445d0 shots."
+   "note": "Re-measured. No changed kit rule matches anything on the page. measure.json gap histogram at 1366: 16 x6, 32 x2, 56 x3. At 375: 4 x5, 16 x6, 24 x3, 32 x3. These are the same as the record's. The 4 px gaps are the KFacts dt/dd lines (unchanged)."
   },
   "S2": {
    "result": "PASS",
-   "note": "carried; untouched by the diff. measure.json noteGaps is empty at 1366 and 375; there are no notes under blocks."
+   "note": "carried; untouched by the diff. measure.json noteGaps is empty at 1366 and 375."
   },
   "S3": {
    "result": "PASS",
-   "note": "carried; untouched by the diff. In the new 1366 shot the KSplit facts block and the text/button column are still level at the top with no tall empty column, the same as the record's shot."
+   "note": "carried; untouched by the diff. In the new 1366 shot the KSplit facts block and the text/button column are still level at the top, as in the record's shot."
   },
   "T1": {
    "result": "PASS",
-   "note": "measure.json: pageScrollWidth 1366 = viewport 1366 and 375 = viewport 375, with no scrollers and nothing too wide. The new 375 light and dark shots show nothing cut."
+   "note": "Re-measured. pageScrollWidth is 1366 at 1366 and 375 at 375, with no scrollers and nothing too wide. The new 375 light and dark shots show nothing cut."
   },
   "T2": {
    "result": "N/A",
-   "note": "carried from a8bbe143d32345426. There is still no table (measure.json tables: []), so the KTable changes do not reach this page."
+   "note": "carried from a475920b1fc140597. No table (measure.json tables: []), so the KTable and kit-table.ts changes do not reach this page."
   },
   "D1": {
    "result": "PASS",
@@ -70,31 +70,31 @@
   },
   "D2": {
    "result": "PASS",
-   "note": "measure.json jsOff: text length 996 with and without JavaScript, no figures missing. The page loads neither kit-table.ts nor kit-filter.ts."
+   "note": "Re-measured. measure.json jsOff text length is 996 with and without JavaScript, with no figures missing. The page loads only the Base script."
   },
   "D3": {
    "result": "PASS",
-   "note": "carried from a8bbe143d32345426; untouched by the diff. The footer still shows 'Other products' > ReferralFinderX in the new shots, and the trail is in the head."
+   "note": "carried from a475920b1fc140597; untouched by the diff. The footer still shows 'Other products' > ReferralFinderX in the new shots, and the trail is in the head."
   },
   "D4": {
    "result": "N/A",
-   "note": "carried from a8bbe143d32345426; untouched by the diff. The page does not ask the reader to pick a state."
+   "note": "carried from a475920b1fc140597; untouched by the diff. The page does not ask the reader to pick a state."
   },
   "Q1": {
    "result": "PASS",
-   "note": "carried. I looked at the new 1366 and 375 shots in light and dark beside the record's 26d30bf445d0 shots. The layout, type and rules are the same, and the only visible difference is the shade of the trail's square mark (not a kit.css rule)."
+   "note": "Checked against the record's 7a72768324ea shots. I looked at the new 1366 and 375 shots, light and dark, beside them: the head, layout, type and rules are the same. The reference pages were not shot in this delta."
   },
   "Q2": {
    "result": "PASS",
-   "note": "measure.json radii: 6, 8 and 10 px only, at 1366 and 375. The button is still rectangular with a small radius."
+   "note": "Re-measured. measure.json radii are 6, 8 and 10 px only at 1366 and 375. The button is unchanged."
   },
   "Q3": {
    "result": "PASS",
-   "note": "measure.json lowContrast is 0 in all four views. The 375 dark JPEG is byte-identical to the record's (same sha256), and 1366 dark looks clean."
+   "note": "Re-measured. measure.json lowContrastCount is 0 in all four views. The 375 dark JPEG is byte-identical to the record's, and 1366 dark looks clean."
   },
   "Q4": {
    "result": "PASS",
-   "note": "carried from a8bbe143d32345426; the page text and its claims table did not change on this branch (the only claims-table change is preview-standard.json). Low F4 stays open."
+   "note": "carried from a475920b1fc140597. The page text did not change on this branch, and the only claims-table change is preview-standard.json. Low F4 stays open."
   }
  },
  "findings": [
@@ -103,25 +103,25 @@
    "item": "Q4",
    "level": "low",
    "where": "claims row C4",
-   "what": "Carried from a8bbe143d32345426. The row's source is the founder card on /about/, which says where the founder is based, while the page sentence 'It is based in Rhode Island' is about the product.",
+   "what": "Carried from a8bbe143d32345426 via a475920b1fc140597. The row's source is the founder card on /about/, which says where the founder is based. The page sentence 'It is based in Rhode Island' is about the product.",
    "fix": "Add the footer line or the product's own page as a second source, or change the sentence to name the maker."
   }
  ],
  "shots": {
   "1366-light": {
-   "path": "templates/products/index/7a72768324ea/1366-light.jpg",
-   "sha256": "sha256:6a7767456805cabd321fb35c958f9a20708bc0540197d731faf61c11a6481be0"
+   "path": "templates/products/index/a37bd4cbefb3/1366-light.jpg",
+   "sha256": "sha256:708267231eba5cbf26e10a0d60ffacedfe01cf4cb6837d83b1d698e3d77ebe86"
   },
   "1366-dark": {
-   "path": "templates/products/index/7a72768324ea/1366-dark.jpg",
-   "sha256": "sha256:1fd313c10da29025518a32db5e31e1bea9c4642179593b2e28185896954692d5"
+   "path": "templates/products/index/a37bd4cbefb3/1366-dark.jpg",
+   "sha256": "sha256:21da3ac3824c947c515110e3bf51c7cd4b2accc99ed3c522b2852f05032e871f"
   },
   "375-light": {
-   "path": "templates/products/index/7a72768324ea/375-light.jpg",
-   "sha256": "sha256:32c68087ab834fb1307be4db3b6c531b168a574bc211e82601b72194422c7e97"
+   "path": "templates/products/index/a37bd4cbefb3/375-light.jpg",
+   "sha256": "sha256:b536f12e8fd0b65f5ab51656ec62349c332d62d744eeae63b386830095818a44"
   },
   "375-dark": {
-   "path": "templates/products/index/7a72768324ea/375-dark.jpg",
+   "path": "templates/products/index/a37bd4cbefb3/375-dark.jpg",
    "sha256": "sha256:d4e13c02c58f39bb2453c389ecc6e608a9a5b7a6067a8b121caaacb99e16cbc2"
   }
  }

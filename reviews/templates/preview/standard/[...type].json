@@ -1,123 +1,172 @@
 {
  "template": "preview/standard/[...type]",
- "hash": "sha256:d844d047ff3ccb73d601fab63cf899bb9dcbbc70a0ec188235fb81b29763f803",
+ "hash": "sha256:1d35499c3b76b537b77930537e97af558147c8f9b351d8ba4fccbf9783995997",
  "date": "2026-12-02",
  "verdict": "PASS",
  "reviewer": {
   "role": "checker",
-  "agent": "checker-kit-parts-b2",
-  "run": "af1cabe1b9bca9bc1",
+  "agent": "checker-kit-parts-c",
+  "run": "af90c656f44108520",
   "date": "2026-12-02"
  },
  "builder": {
-  "agent": "git:f1fb7a5"
+  "agent": "git:288c601"
  },
  "samples": [
   "/preview/standard/tool/",
   "/preview/standard/record/",
   "/preview/standard/report/",
-  "/preview/standard/directory/",
-  "/preview/standard/"
+  "/preview/standard/",
+  "/preview/standard/record/2025/",
+  "/preview/standard/record/2024/"
  ],
- "summary": "Delta review of a2dc079..f1fb7a5, checking the one fix commit and the lines it changed. The built bundle dist/_astro/KTable...nppGGLfF.js contains the new valueOf. F41 is fixed. I drove #rate-table and printed the result on the page (parts/chg*, rate*, yearasc*). Change, largest first: 4.7, 3.9, 3.4, 2.6, 2.5, 2.1, 1.7, then 2020 'First year listed'. Smallest first: 1.7 ... 4.7, then 2020 again last. Rate sorts correctly both ways. Year sorts correctly largest first (the shot named yearasc is in fact Year, largest first). Every row keeps its 4 cells. aria-sort, the status line and the phone select update on every click, at 1366 and 375, light and dark. F43 to F50 are fixed (see delta.fixed). The only other pages that use the changed rules are the hub (#parts row text; its 4-item tone key was already a grid) and directory (2-item tag key is now a grid; count line). Record, report (apart from the sort marks) and story use none of them. Measurements for record and report equal the full review's. Tool is 56 px taller at 1366 because the count has its own line. check-standard closing line: 'check-standard: 13 kit page(s) from 5 template(s), 51 templates typed, text. All checks pass.' I did not run browser mode. Doubts: tool text length dropped by 1 character with and without scripts (2284 to 2283, 2188 to 2187), and I did not trace it. The lane guard refused one heredoc that wrote a helper script into scratch. I did not route around it and read measure.json inline instead.",
+ "summary": "Full review of kit-parts-b..288c601, at HEAD. The served build (astro preview from kit-parts-c, port 4395) is dist built at 21:58. The last commit (22:01) only commits files whose working copies were dated before that build. I read the full diff of KDiffs, KHead (lead), KPage, KPager, KReasons, KImage, KTable, kit.ts, kit-table.ts, kit.css, rules.mjs, the test, the template, STANDARD.md and claims rows C71 to C79. shoot.mjs sampled tool, record and report. I also took element shots of #diffs, #cases, #no-findings, #mark, #checks, the pager on the 2027 and 2025 records (with keyboard focus), the report head, and #rate-table and #type-table before and after a sort, at 1366 and 375 in light and dark. Page width with scripts on, from scrollWidth: hub 1366/1366 and 375/375; hub with #no-findings 375; record 2025 375. Closing line of check-standard: 'check-standard: 14 kit page(s) from 6 template(s), 51 templates typed, text. All checks pass.' I did not run browser mode or the test suite, so the new repeatedPhrases test is not run-proven. F51 is closed: an unsorted sortable heading now shows a two-way mark (rate-1366-light, typesorted-1366-light). F52 is closed: a text column carries data-k-v with its own words ('Tool' and not 'Tool This page'), and after the Type sort the order is Directory, Hub, Record, Report, Story, Tool. Doubts: (1) The kept 375-dark JPEG matches the B record's byte for byte. The sample is the tool page, whose phone view shows no heading marks, so I read this as expected. (2) Opening a case from its link was tested with a direct #no-findings load, not with a click inside the page. (3) I found no instruction in any page or file.",
  "rubric": {
   "U1": {
    "result": "PASS",
-   "note": "Re-measured: tool firstScreenText still reads why, reader and source. It now shows one row fewer above the fold because the count has its own line."
+   "note": "Report first screen at 1366 (sample3-1366-light-first-screen): the why sentence, the reader 'Health center finance and billing staff' and their use, the date and the source, all above the lead. The firstScreenText of tool and record is unchanged."
   },
   "U2": {
    "result": "PASS",
-   "note": "F41 fixed. Driven in the browser: Change, largest first and smallest first both put 2020 'First year listed' last. Rate and Year sort correctly, rows stay whole (4 cells each), and aria-sort, the status line and the select value update (chgdesc-1366-light, chgasc-1366-dark, chgasc-375-light, rateasc-1366-light, ratedesc-375-dark). Filter set to Tool: 'Showing 5 of 51 templates'. Low F42 is still open."
+   "note": "Rate and type tables sort (ratesorted, typesorted). Rows stay whole and the heading marks follow aria-sort. The record carries a KPicker of years and now a KPager (2024 has no earlier side, 2027 no later side, 2025 has both). Low F42 is carried."
   },
   "U3": {
    "result": "PASS",
-   "note": "carried from ad14a1c22f4108b00; untouched by the diff. Low F22 is carried."
+   "note": "Each lead figure links to its source, with a date. Every KDiffs item names its rule with a link to /methods/#4-sums-and-comparisons, and the list's source line links to /scorecard/id/ and /data/. dist/data/index.html lists discrepancies.csv. Lows F22 (carried) and F58."
   },
   "U4": {
    "result": "PASS",
-   "note": "Re-checked the type table in dist. The bar is now on Share, with widths 31.4, 19.6, 17.6, 13.7, 9.8 and 7.8, equal to each share of 100. The count's data-k-v is now the count (16, 10, 9, 7, 5, 4). The stated order (Templates, descending) is true. Rate-table bars are unchanged."
+   "note": "The report's findings are now the head's lead (1 + 2), and KFindings is gone. KPage requires the findings slot or a lead, and refuses both. Recomputed: 213.12/173.50 - 1 = 22.84%, shown as 22.8%; 213.12/207.72 - 1 = 2.60%, shown as +2.6%. Diff gaps: 1,916,995 - 1,916,602 = 393; 430,646,950.35 - 430,646,947.35 = 3.00; 430,646,950.35 - 413,709,636.77 = 16,937,313.58. All match the page."
   },
   "U5": {
    "result": "PASS",
-   "note": "F48 fixed: the bar sits on Share, and the note 'The bar is the type's share of all 51 templates' matches it. F50 fixed: #parts has one KFilter row and 'KBar, KPicker' (parts-1366-light)."
+   "note": "#diffs, #cases and #mark each have a title and a point that gives the point and does not restate the rows. The parts table has rows for KPager, KHead with a lead, KDiffs, KReasons and KImage as a mark."
   },
   "S1": {
    "result": "PASS",
-   "note": "check-standard text passes. Record and report gap histograms equal the full review's. Tool at 1366 has one more 12 px gap, from the count's own line."
+   "note": "check-standard text passes. Gap histograms: report 1366 {0,1,4,8,12,16,24,32,56,151.7,0.5}. The 151.7 and 0.5 gaps were already in the B run (checkB2), and one 56 and one 4 left with KFindings. Record 1366 adds one 4 px say/name gap inside the pager. All new kit.css spacing uses --s tokens."
   },
   "S2": {
    "result": "PASS",
-   "note": "Re-measured: noteGaps [] on tool, record and report at both widths."
+   "note": "noteGaps [] on tool, record and report at 1366 and 375. The KDiffs source line is a k-note inside k-noted, like the other parts."
   },
   "S3": {
    "result": "PASS",
-   "note": "F43 fixed: the count stays on its own line under the controls, with Clear absent (toolbar-1366-light, toolbar-375-dark) and present (toolbarset-1366-dark, toolbarset-375-light). F44 fixed: the directory's 2-item tag key is a grid, and the meanings start at one x at 1366 and 375 (dirstates-1366-dark, dirstates-375-light)."
+   "note": "The report's head and lead sit above the side panel, as the head does on sibling pages. KDiffs is a ruled numbered list, not boxes. The pager keeps the empty side's place (2027: 'Earlier year 2026' left, 'All years' centred, right empty). Lows F56 and F57."
   },
   "T1": {
    "result": "PASS",
-   "note": "Re-measured: pageScrollWidth 1366/375, scrollers [] and tooWide [] on all samples. The type table is 343 px at 375."
+   "note": "pageScrollWidth 1366/375 on all three samples, scrollers [] and tooWide []. Hub 375/375 and 1366/1366, also with #no-findings. Long figures such as 430,646,950.35 fit the ledger at 375 (diffs-375-dark)."
   },
   "T2": {
    "result": "PASS",
-   "note": "F49 fixed: KTable.astro's build check now uses numeric:true like kit-table.ts. In the type table, figures stay right-aligned with the bar beside Share (types-1366-light, typesasc-375-dark). New low F52."
+   "note": "Rate and type tables: figures right-aligned in tabular numerals. Bars are honest: 2.6/4.7 = 55% against about 80/144 px drawn, and 31.4% of 100 against about 45/144 px. The figure column of KDiffs is a dl ledger with right-aligned tabular figures, not a table, which suits three pairs. F52 closed."
   },
   "D1": {
    "result": "PASS",
-   "note": "Re-measured: withCents report 17, record 13; noCents [] and longTails []."
+   "note": "Report withCents 17, record 13, noCents [] and longTails []. The dollar diffs show cents (430,646,947.35, 3.00). They carry no $ sign because formatFigure gives the same output as the live scorecard table."
   },
   "D2": {
    "result": "PASS",
-   "note": "Re-measured: figuresMissingWithoutJs [] on all three samples. Tool 2283/2187 (the filter and count exist only with scripts); report 3739/3733; record 1235/1235. The quiet sort mark is set on .k-sort, which only the script creates."
+   "note": "jsOff: tool 2283/2187 (filter and count exist only with scripts), record 1263/1263, report 3739/3733; figuresMissingWithoutJs [] on all three. In dist/preview/standard/index.html the KDiffs items and all three KReasons cases are in the HTML, and the Copy button is rendered with the hidden attribute. There are no .k-sort buttons in the static report or tool HTML, so no sort mark shows with scripts off. KReasons works with CSS :target and no script."
   },
   "D3": {
    "result": "PASS",
-   "note": "Re-measured: asideNav true on tool, record and report."
+   "note": "asideNav true on tool, record and report. The pager adds earlier, later and all between records; every link resolves in dist (record/2024 to 2026, record/, report/#rate-table)."
   },
   "D4": {
    "result": "PASS",
-   "note": "carried from ad14a1c22f4108b00; the directory map is untouched by the diff. Low F18 is carried."
+   "note": "carried; the directory's state map is untouched by the diff. Low F18 is carried."
   },
   "Q1": {
    "result": "PASS",
-   "note": "Looked at all element shots at 1366 and 375, light and dark. F43, F44 and F45 are fixed: every sortable heading shows a dimmed mark and the sorted one shows it in full (chgdesc-1366-light, types-1366-light). New low F51. F14, F17, F27 and F29 are carried."
+   "note": "Looked at the report head at 1366 and 375 in both themes. It reads as one block: a rule over it, $213.12 large and accent-coloured on the left, two findings with left rules on the right, bottoms aligned within about 3 px. KDiffs reads as a sober ledger: numbered rows, the gap row ruled and labelled in warn, the figure in ink. Cases, mark and pager are even and sober. The page compares well with the registry's ruled lists and figure rows. Lows F53, F56, F57; F14, F17, F27, F29 carried."
   },
   "Q2": {
    "result": "PASS",
-   "note": "Re-measured: radii 4, 6, 8 and 10 px only. Not measured in browser mode."
+   "note": "Radii 4, 6, 8 and 10 px only on all samples. The mark's frame uses --r-md; the pager focus ring uses --r-sm. 'All years' and the pager sides are at least --control high. Browser mode, which also checks control heights, was not run."
   },
   "Q3": {
    "result": "PASS",
-   "note": "Re-measured: lowContrastCount 0 on every view. The dimmed sort mark (opacity 0.4) is a decorative pseudo-element beside a named heading, so I did not contrast-check it. I did not run check-standard browser mode."
+   "note": "lowContrastCount 0 on every view. Computed: --warn on --bg is 6.31:1 in light and 12.69:1 in dark. The mark #8f96ff on --band is 7.27:1 in light and 6.51:1 in dark, so the band is dark in both themes as C78 says. The gap row says 'Difference' in words, so meaning is not carried by colour alone."
   },
   "Q4": {
    "result": "PASS",
-   "note": "F46 fixed: C44 and C50 say 51, TEMPLATE_TYPES has 51 entries, and src/pages has 51 .astro files. F47 fixed: STANDARD now reads 'two to four choices beside \"All\"', which matches KFilter.astro line 31. F23-F26 and F28 are carried."
+   "note": "C71 to C79 checked. discrepancies.csv has 3 id-2025-statewide rows, 2 with basis form and 1 with basis comparison. The C72 sentence equals DifferencesTable.astro's for a report. C73 is in row 1's note. C74 and C75 match the KPage and KHead must() calls (see F55). C76: KTable requires source and rules.mjs line 219 reports 'a table has no source line'. C77 matches kit.css :has(:target) and was driven with #no-findings. C78: --band is #0b0d24 in light and #151936 in dark. C79 checked against the built pagers. Lows F53, F54, F55; F23 to F26 and F28 carried."
   }
  },
  "findings": [
   {
-   "id": "F42",
-   "item": "U2",
-   "level": "low",
-   "where": "/preview/standard/ reference pages; STANDARD.md KFilter and KTable rows",
-   "what": "Still open, as the builder says. No reference page filters a KTable's rows or shows row facets.",
-   "fix": "Put the tool page's select over the type table, or add a small faceted KTable with a filter."
-  },
-  {
    "id": "F51",
    "item": "Q1",
    "level": "low",
-   "where": "kit.css .k-table .k-sort::after (new quiet mark); #rate-table, #type-table",
-   "what": "The quiet mark on an unsorted heading has the same down-pointing triangle as a descending sort, only dimmer. A reader may take Rate or Share as already sorted largest first. F45's fix asked for a two-way mark.",
-   "fix": "Use a two-way (up/down) glyph for unsorted sortable headings."
+   "where": "kit.css .k-table th[aria-sort='none'] .k-sort::after",
+   "what": "Closed: unsorted sortable headings now show a two-way mark; the sorted one shows its one-way mark in full (rate-1366-light, ratesorted-1366-dark, typesorted-1366-light).",
+   "fix": "None."
   },
   {
    "id": "F52",
    "item": "T2",
    "level": "low",
-   "where": "src/scripts/kit-table.ts valueOf, text branch (changed line) vs KTable.astro build check",
-   "what": "For a text column the script sorts by the cell's whole textContent, including tag and sub words (for example 'ToolThis page'). The build check compares cell.text. A tagged or sub-lined text column could pass the build in one order and re-sort to another. No present table shows it.",
-   "fix": "Sort text by the same value the build checks (for example, emit the cell's text as data-k-v for text columns)."
+   "where": "KTable.astro sortValue, kit-table.ts valueOf",
+   "what": "Closed: a sortable text cell carries its own words as data-k-v (the Tool row is 'Tool', not 'Tool This page'), and the script sorts by data-k-v.",
+   "fix": "None."
+  },
+  {
+   "id": "F53",
+   "item": "Q4",
+   "level": "low",
+   "where": "/preview/standard/#diffs item 3; scripts/standard/rules.mjs repeatedPhrases",
+   "what": "Item 3 says the same thing twice: the dataset note opens by saying the report does not say the two figures agree, and the basis sentence under it says it again. The repetition check now skips the whole k-diffs list, so it cannot catch this inside a row.",
+   "fix": "Drop the basis sentence when the note already says it, or shorten the note in the dataset. Optionally skip only the rows' shared labels, not their prose."
+  },
+  {
+   "id": "F54",
+   "item": "Q4",
+   "level": "low",
+   "where": "/preview/standard/#diffs item 3 (basis comparison), label 'Expected'",
+   "what": "For a comparison row the first figure is labelled 'Expected' (413,709,636.77), while the sentence beside it says the report does not say the two agree. The label is the one the live scorecard table uses, so this is not new, but it pulls against the basis sentence.",
+   "fix": "For basis comparison use a label such as 'Computed' or 'Payments less cost'; keep 'Expected' for form rows."
+  },
+  {
+   "id": "F55",
+   "item": "Q4",
+   "level": "low",
+   "where": "claims row C74; KHead.astro",
+   "what": "The page says a kit page does not build without its head, then lists 'the title' with why and who. The build's must() checks only why, reader and use. The title is enforced by the type check (astro check in CI and publish), not by astro build. The row's own check text leaves the title out. I read this as an imprecision, not a false claim, but I state the doubt.",
+   "fix": "Add must(title.trim()) to KHead, or reword C74 and its line to name only what the build checks."
+  },
+  {
+   "id": "F56",
+   "item": "Q1",
+   "level": "low",
+   "where": "/preview/standard/report/ head lead",
+   "what": "At 1366 the two side findings break their source lines differently: one puts the date on its own line, the other keeps it inline and adds a tag. At 375 the main finding stacks while the side ones go figure-left and text-right, so one block uses two layouts. It still reads as balanced.",
+   "fix": "Optional: keep the date on its own line in every lead finding, and stack the side findings at 375 like the main one, or say why they differ."
+  },
+  {
+   "id": "F57",
+   "item": "Q1",
+   "level": "low",
+   "where": "kit.css @media (max-width: 600px) .k-diff",
+   "what": "On a phone the item number (::before) becomes its own grid row above the title, so each item opens with a lone number and about 30 px of extra height (diffs-375-dark).",
+   "fix": "Optional: keep a narrow number column at 375, or put the number inline before the h3."
+  },
+  {
+   "id": "F58",
+   "item": "U3",
+   "level": "low",
+   "where": "KDiffs.astro <ol class=\"k-diffs\">; /preview/standard/#diffs source line",
+   "what": "list-style: none on the ol can drop list semantics in Safari with VoiceOver. The list keeps its aria-label but may lose the item count. The source link goes to /scorecard/id/ and not to that page's #differences.",
+   "fix": "Add role=\"list\" to the ol; link to /scorecard/id/#differences."
+  },
+  {
+   "id": "F42",
+   "item": "U2",
+   "level": "low",
+   "where": "/preview/standard/ reference pages; STANDARD.md KFilter and KTable rows",
+   "what": "Carried; untouched by the diff.",
+   "fix": "As before."
   },
   {
    "id": "F22",
@@ -210,36 +259,20 @@
  ],
  "shots": {
   "1366-light": {
-   "path": "templates/preview/standard/[...type]/d844d047ff3c/1366-light.jpg",
-   "sha256": "sha256:b5f5c25e54270f6fdd1ff220165f5df4e79f186c34a15aa68a75856c29f870c6"
+   "path": "templates/preview/standard/[...type]/1d35499c3b76/1366-light.jpg",
+   "sha256": "sha256:a04124d344251ee524d200a635c36a705719e95beb563f23dfddbf0927994ca7"
   },
   "1366-dark": {
-   "path": "templates/preview/standard/[...type]/d844d047ff3c/1366-dark.jpg",
-   "sha256": "sha256:59505468e67c1c6107674991f2589b55b4e30d5d0a14da56b5e1d05c0976b6e9"
+   "path": "templates/preview/standard/[...type]/1d35499c3b76/1366-dark.jpg",
+   "sha256": "sha256:d5413be95a2d0cde41bc4419aaaa754886238ab27928475e3e81134fc7c66b12"
   },
   "375-light": {
-   "path": "templates/preview/standard/[...type]/d844d047ff3c/375-light.jpg",
-   "sha256": "sha256:3f7127ade76edb2f4a42a18e54adf15534c8dea83473c3a2d01da7aaf3eb1535"
+   "path": "templates/preview/standard/[...type]/1d35499c3b76/375-light.jpg",
+   "sha256": "sha256:3e0a8d7fbae68c8743dc069f71598bb0028d6a9f4087ac14478ce2c2f86db61d"
   },
   "375-dark": {
-   "path": "templates/preview/standard/[...type]/d844d047ff3c/375-dark.jpg",
+   "path": "templates/preview/standard/[...type]/1d35499c3b76/375-dark.jpg",
    "sha256": "sha256:bb59a20c6dbe1cc464ceee691dfaced9c7c14ff38b042587403d31cdc0a01325"
   }
- },
- "delta": {
-  "of": "sha256:a11f205a2c6115328642bea5a387781d20654d4214d2d0b789fad36899f172ef",
-  "run": "ad14a1c22f4108b00",
-  "diff": "a2dc079..f1fb7a5 -- src/scripts/kit-table.ts (valueOf by kind: a number cell without a finite data-k-v sorts as empty), src/components/kit/KTable.astro (numeric collator), src/components/kit/KTagKey.astro (grid from 2 items), src/styles/kit.css (quiet .k-sort mark; .k-bar > .k-count on its own line), src/pages/preview/standard/[...type].astro (parts rows merged; type table bar on Share, count value = count), STANDARD.md (radio wording), reviews/claims-tables/preview-standard.json (C44, C50 = 51)",
-  "fixed": [
-   "F41",
-   "F43",
-   "F44",
-   "F45",
-   "F46",
-   "F47",
-   "F48",
-   "F49",
-   "F50"
-  ]
  }
 }

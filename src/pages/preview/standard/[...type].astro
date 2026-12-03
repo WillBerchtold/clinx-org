@@ -29,13 +29,18 @@ import KCode from '../../../components/kit/KCode.astro';
 import KMore from '../../../components/kit/KMore.astro';
 import KMoreList from '../../../components/kit/KMoreList.astro';
 import KPerson from '../../../components/kit/KPerson.astro';
+import KImage from '../../../components/kit/KImage.astro';
+import KDiffs from '../../../components/kit/KDiffs.astro';
+import KPager from '../../../components/kit/KPager.astro';
+import KReasons from '../../../components/kit/KReasons.astro';
 import StateMap from '../../../components/StateMap.astro';
-import { PAGE_TYPES, percent, usd, type DownloadGroup, type Finding, type LinkRow, type PageType, type Source } from '../../../lib/kit';
+import { PAGE_TYPES, percent, usd, type Diff, type DownloadGroup, type Finding, type LinkRow, type PageType, type Source } from '../../../lib/kit';
 import { TEMPLATE_TYPES, TYPE_WORDS } from '../../../lib/kit-types';
 import { MEDICARE_DATA, MEDICARE_DOWNLOADS, areaFactors, localityName, medicareFile, rateLine, signed } from '../../../lib/hc-medicare';
 import { formatDay } from '../../../lib/hc-records';
 import { parseCsv } from '../../../lib/csv';
-import { parseCents } from '../../../lib/money';
+import { drawFiguresInText, parseCents } from '../../../lib/money';
+import { formatFigure, getDataset } from '../../../lib/data';
 import { REGISTRY_READ_ON, REPORTING_GROUPS, STATE_REGISTRY, stateName, statesWith, tileMapSvg } from '../../../lib/states';
 import { LINKEDIN_URL, REPOSITORIES, X_URL, numberWordCap } from '../../../lib/site';
 import sweep from '../../../../reviews/_sweep-at-start.json';
@@ -89,6 +94,27 @@ const reportFindings: Finding[] = [
   { figure: signed(last.change), say: `The update CMS states for ${last.year}, over the ${last.year - 1} rate of ${usd(cents(rates[rates.length - 2]!))}.`, source: docOf(last) },
   { figure: percent(rise), say: `How much the base rate rose from ${first.year} (${usd(cents(first))}) to ${last.year}.`, source: rateFile, calculated: true },
 ];
+
+/** The differences the scorecard records inside one state report, for the list of figures that differ. */
+const DIFF_FILING = 'id-2025-statewide';
+const DIFF_BASIS = {
+  form: 'The report itself says the two figures agree.',
+  comparison: 'The report does not say the two figures agree. They describe related things and are shown together.',
+} as const;
+const diffs: Diff[] =
+  view === 'hub'
+    ? getDataset()
+        .discrepancies.filter((d) => d.filingId === DIFF_FILING)
+        .map((d) => ({
+          title: d.description,
+          a: { label: 'Expected', value: formatFigure(d.expected, d.unit) },
+          b: { label: 'As printed', value: formatFigure(d.filed, d.unit) },
+          gap: { value: formatFigure(d.difference, d.unit, true) },
+          note: drawFiguresInText(d.note),
+          basis: DIFF_BASIS[d.basis],
+          rule: { code: d.rule, href: '/methods/#4-sums-and-comparisons', where: 'Methods' },
+        }))
+    : [];
 
 const factors = areaFactors();
 const localities = [...new Set(factors.map((f) => `${f.state}|${f.locality}`))];
@@ -280,10 +306,15 @@ const side = { back: { href: ROOT, label: 'Design standard' }, groups: [{ label:
               { part: 'KActions', does: 'One to three links drawn as buttons', see: { text: 'This page, under the title', href: ROOT } },
               { part: 'KTag, KTagKey', does: 'A small label on a thing, and the line that says what each label means', see: { text: 'Directory', href: `${pathOf('directory')}#states` } },
               { part: 'KCode', does: 'An address or a command to copy', see: { text: 'This page', href: '#checks' } },
+              { part: 'KPager', does: 'The record before and the record after, and the list they belong to', see: { text: 'Record', href: pathOf('record') } },
               { part: 'KMore, KMoreList', does: 'Detail a reader opens, there with scripts off', see: { text: 'Record', href: `${pathOf('record')}#years` } },
+              { part: 'KHead, with a lead', does: 'The findings in the head: one figure large, two to four beside it', see: { text: 'Report', href: pathOf('report') } },
+              { part: 'KDiffs', does: 'Pairs of figures that differ, each with its gap, note and rule', see: { text: 'This page', href: '#diffs' } },
+              { part: 'KReasons', does: 'Cases a link can name: all shown, or the named one alone', see: { text: 'This page', href: '#cases' } },
               { part: 'KTable, sorted', does: 'A bar beside a figure; columns a reader can sort', see: { text: 'Report, Tool', href: pathOf('report') } },
               { part: 'KFilter', does: 'Search, a select or radio buttons, Clear and a live count', see: { text: 'Tool, Directory', href: pathOf('tool') } },
               { part: 'KPerson, KImage', does: 'A portrait or a logo in a fixed shape; a person with facts and links', see: { text: 'This page', href: '#founder' } },
+              { part: 'KImage, as a mark', does: 'A logo at one small size, on a plain or a dark ground', see: { text: 'This page', href: '#mark' } },
             ]}
             source={repoFile('STANDARD.md')}
           />
@@ -304,6 +335,27 @@ const side = { back: { href: ROOT, label: 'Design standard' }, groups: [{ label:
           <KCode label="Run in the site's folder, after a build" code="node scripts/check-standard.mjs --phrases" />
           <div class="k-prose">
             <p>With <code>--browser</code> and the folder that holds the browser library, the same command also opens the kit pages at two widths, in the light and the dark scheme, and with scripts off.</p>
+          </div>
+        </KSection>
+        <KSection id="diffs" title="Two figures that differ sit side by side" point={`Idaho's report for 2025 has ${numberWordCap(diffs.length).toLowerCase()} places where two of its figures differ. Both are kept as printed.`}>
+          <KDiffs items={diffs} label="Differences found within Idaho's 2025 report">
+            <Fragment slot="note">Source: <a href="/scorecard/id/">Idaho in the 340B Scorecard</a>, from the file discrepancies.csv in <a href="/data/">the data files</a>.</Fragment>
+          </KDiffs>
+        </KSection>
+        <KSection id="cases" title="A link can name one case of several" point="All the cases are shown until the address names one. Then that one is shown alone and marked.">
+          <KReasons
+            id="case-list"
+            flag="The case this link names"
+            all="Show all three cases"
+            level={3}
+            items={[
+              { id: 'no-head', title: 'The page has no head', text: 'A kit page does not build without its head: the title, why the page matters and who uses it.' },
+              { id: 'no-findings', title: 'A report has no findings', text: 'A report page does not build without its findings, in a row of their own or as the lead of its head.' },
+              { id: 'no-source', title: 'A table has no source', text: 'A table in the kit takes its source, and the check stops a page that draws a table without a source line.' },
+            ]}
+          />
+          <div class="k-prose">
+            <p>Try it: <a href="#no-findings">open the second case alone</a>.</p>
           </div>
         </KSection>
         <KPerson
@@ -329,6 +381,9 @@ const side = { back: { href: ROOT, label: 'Design standard' }, groups: [{ label:
             { href: X_URL, label: 'X' },
           ]}
         />
+        <KSection id="mark" title="A logo keeps one small size" point="A mark drawn in light colours sits on a dark ground in both themes.">
+          <KImage picture={{ src: '/brand/clinx-mark-on-dark.svg', alt: 'The ClinX mark.', width: 512, height: 512 }} whole ground="dark" size="mark" sizes="96px" />
+        </KSection>
       </>
     )
   }
@@ -344,10 +399,10 @@ const side = { back: { href: ROOT, label: 'Design standard' }, groups: [{ label:
         use="use this page to check the rate for a year and find the CMS document that states it."
         updated={rateRead}
         source={docOf(last)}
+        lead={{ main: reportFindings[0]!, rest: reportFindings.slice(1) }}
       />
     )
   }
-  {view === 'report' && <KFindings slot="findings" items={reportFindings} />}
   {
     view === 'report' && (
       <KFigure slot="lead" title={`The base rate rose every year from ${first.year} to ${last.year}`} point="One rate for the whole country, before each area's factor is applied." source={rateFile}>
@@ -455,6 +510,12 @@ const side = { back: { href: ROOT, label: 'Design standard' }, groups: [{ label:
             ))}
           </KMoreList>
         </KSection>
+        <KPager
+          label="Years of the base rate"
+          prev={RECORD_YEARS.includes(year - 1) ? { href: recordPath(year - 1), label: String(year - 1), say: 'Earlier year' } : undefined}
+          next={RECORD_YEARS.includes(year + 1) ? { href: recordPath(year + 1), label: String(year + 1), say: 'Later year' } : undefined}
+          all={{ href: `${pathOf('report')}#rate-table`, label: 'All years' }}
+        />
       </>
     )
   }

@@ -501,6 +501,69 @@
       "text": "The fee schedule’s own factors, in a file of their own.",
       "source": "src/lib/hc-medicare.ts (MEDICARE_DOWNLOADS, fee-schedule.csv)",
       "check": "The second group holds one file, fee-schedule.csv, which holds the physician fee schedule's conversion factors and nothing from the other two files."
+    },
+    {
+      "id": "C71",
+      "page": "/preview/standard/",
+      "text": "Idaho's report for 2025 has three places where two of its figures differ. Both are kept as printed.",
+      "source": "src/data/dataset/discrepancies.csv (rows with filing_id id-2025-statewide)",
+      "check": "The file has three rows for id-2025-statewide; each keeps the expected and the filed figure."
+    },
+    {
+      "id": "C72",
+      "page": "/preview/standard/",
+      "text": "The report itself says the two figures agree.",
+      "source": "src/data/dataset/discrepancies.csv (column basis); src/components/DifferencesTable.astro",
+      "check": "Two of the three rows have basis form and one has basis comparison; the sentences are the ones the scorecard's own table uses for each basis."
+    },
+    {
+      "id": "C73",
+      "page": "/preview/standard/",
+      "text": "The table's TOTAL row prints 1,916,995",
+      "source": "src/data/dataset/discrepancies.csv (rows with filing_id id-2025-statewide)",
+      "check": "Each figure and sentence shown matches the row's description, expected, filed, difference, note and rule columns."
+    },
+    {
+      "id": "C74",
+      "page": "/preview/standard/",
+      "text": "A kit page does not build without its head: the title, why the page matters and who uses it.",
+      "source": "src/components/kit/KPage.astro; src/components/kit/KHead.astro",
+      "check": "KPage stops the build when the head slot is empty; KHead stops it when why, reader or use is empty."
+    },
+    {
+      "id": "C75",
+      "page": "/preview/standard/",
+      "text": "A report page does not build without its findings, in a row of their own or as the lead of its head.",
+      "source": "src/components/kit/KPage.astro",
+      "check": "KPage stops the build of a report page that has neither KFindings nor a lead in its head."
+    },
+    {
+      "id": "C76",
+      "page": "/preview/standard/",
+      "text": "A table in the kit takes its source, and the check stops a page that draws a table without a source line.",
+      "source": "src/components/kit/KTable.astro (source is required); scripts/standard/rules.mjs",
+      "check": "KTable's source property is required, and the page check reports 'a table has no source line'."
+    },
+    {
+      "id": "C77",
+      "page": "/preview/standard/",
+      "text": "All the cases are shown until the address names one. Then that one is shown alone and marked.",
+      "source": "src/styles/kit.css (.k-reasons:has(.k-reason:target))",
+      "check": "With no fragment all three cases show; with #no-findings only that case shows, with its flag and the link back to all."
+    },
+    {
+      "id": "C78",
+      "page": "/preview/standard/",
+      "text": "A mark drawn in light colours sits on a dark ground in both themes.",
+      "source": "src/styles/kit.css (.k-image.is-dark); src/styles/tokens.css (--band)",
+      "check": "The ground is the band colour, which is a dark colour in the light theme and in the dark theme."
+    },
+    {
+      "id": "C79",
+      "page": "/preview/standard/record/",
+      "text": "All years",
+      "source": "src/pages/preview/standard/[...type].astro (RECORD_YEARS)",
+      "check": "The pager's earlier and later links open the record pages of the year before and the year after, where the reference has one; All years opens the rate table on the report page."
     }
   ]
 }

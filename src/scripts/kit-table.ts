@@ -25,7 +25,7 @@ function valueOf(cell: HTMLTableCellElement | undefined, kind: Kind): string {
     const v = cell.dataset['kV'];
     return v !== undefined && v.trim() !== '' && Number.isFinite(Number(v)) ? v : '';
   }
-  return cell.textContent?.trim() ?? '';
+  return (cell.dataset['kV'] ?? cell.textContent ?? '').trim();
 }
 
 function enhance(table: HTMLTableElement, index: number): void {

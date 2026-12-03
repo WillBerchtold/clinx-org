@@ -29,7 +29,7 @@ vi.setConfig({ testTimeout: 60_000 });
 /**
  * The front page of the health centers section, its place in the menu and the trail of its pages, and the one
  * allowance in scripts/check-dist.mjs for the agencies' own published words. What these tests hold fixed: every
- * number on the front page is read from the copies, the menu names the three pages, every trail links to the
+ * number on the front page is read from the copies, the menu names the four pages, every trail links to the
  * front page, and the allowance covers the agencies' words only, never the site's own sentences.
  */
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

@@ -1,67 +1,67 @@
 {
   "template": "data/index",
   "kind": "correction",
-  "hash": "sha256:326d05b89516028f42d1bd4aa515b468ffc8c0eedddf0a8edbc1738a8051992e",
-  "date": "2026-12-01",
+  "hash": "sha256:3e27ad607feb71b86730dfe54b4ae51198ff46d2a75ec0e1953eb087ac29264a",
+  "date": "2026-12-03",
   "verdict": "FAIL",
   "reviewer": {
     "role": "checker",
-    "agent": "checker-claims-pages-A",
-    "run": "a2d2a616b74684a77",
-    "date": "2026-12-01"
+    "agent": "checker-data-bills-correction-03",
+    "run": "a78ed355312d95316",
+    "date": "2026-12-03"
   },
   "builder": {
-    "agent": "git:f1a481f"
+    "agent": "git:7439308"
   },
   "samples": [
     "/data/"
   ],
   "fixSize": "L",
-  "summary": "The line_items key tables scroll sideways even at 1366 px (922 and 1,485 px tables in a 707 px box) inside a 35,693 px page, and the first screen names no reader; the branch changed neither.",
+  "summary": "A dated correction for the bills counts is added and matches the built data, and the version line now dates the federal notices on their own; the page still owes a named reader, its key tables and its spacing.",
   "rubric": {
     "U1": {
       "result": "FAIL",
-      "note": "First screen 1366 (sample1-1366-light-first-screen.png): title 'Data', a lede on how figures are kept (now with the withheld-cells and 2025-onward caveats), two buttons, On this page. No named reader (finance staff, associations, researchers, reporters) and no reason these files matter. The branch rewrote the lede for accuracy only: reader still missing, untouched by the change.",
+      "note": "Owed. sample1-1366-light-first-screen.png (retaken 03:39 against 4398, byte size unchanged from before) shows the title 'Data', the lede on how the figures are kept, two buttons and the On this page list. No reader is named. The change does not touch the first screen.",
       "fix": [
-        "src/pages/data/index.astro lede: open with who uses the files and for what, then the as-filed caveats."
+        "src/pages/data/index.astro lede: open with who uses the files and for what, then give the as-filed caveats."
       ]
     },
     "U2": {
       "result": "N/A",
-      "note": "Not a data page: a downloads hub (file list, version, citation, data dictionary); no figures to pick or compare."
+      "note": "This is not a data page. It is a downloads hub with nothing to pick or compare."
     },
     "U3": {
       "result": "FAIL",
-      "note": "Each file has a Download link and SHA-256, and health centers groups carry a date, but the 21 files in the 340B downloads list carry no date at the list; retrieval dates sit in the Version section far below. The branch added dates to the lede (2025 onward) but not per file: untouched by the change.",
+      "note": "Owed. The 340B downloads list still gives no date on each file's line (sample1-1366-light.png). The bills date and count appear only in the Version section, which reads 248 bills on the served page at 4398, matching SOURCE.json. The change does not touch the files list.",
       "fix": [
         "src/pages/data/index.astro files list: show the retrieval date and source page on each file's line."
       ]
     },
     "U4": {
       "result": "N/A",
-      "note": "Not a data page: files, versions and field definitions only; no figures to draw findings from."
+      "note": "This is not a data page. It has no figures to draw findings from."
     },
     "U5": {
       "result": "FAIL",
-      "note": "Section 07 Data dictionary is a very long run of 16 open tables and many paragraphs (page height 35,693 px at 1366, 55,050 at 375) with no words on how a reader would use it. The branch's new Corrections section is short and headed; the dump is untouched by the change.",
+      "note": "Owed. The data dictionary is still a long run of open tables. measure.json gives a page height of 36,111 px at 1366 and 55,906 at 375. The corrections section has a heading and states its point.",
       "fix": [
-        "Close each dictionary file in a details element or split the dictionary onto its own page; add a one-line point per file."
+        "Close each dictionary file in a details element or move the dictionary to its own page, and add a one-line point per file."
       ]
     },
     "S1": {
       "result": "FAIL",
-      "note": "gapHistogram at 1366: block gaps of 16 px in split-body sections, 28, 32 and 48 px elsewhere, and 73.9, 50.8, 97.1, 120.3 px in the dictionary; one kind of gap varies by far more than 2 px. The new #corrections section copies the existing .split pattern, so adds none. Untouched by the change.",
+      "note": "Owed. The 1366 gapHistogram still has 16, 28, 32 and 48 px gaps, plus 73.9, 50.8, 97.1 and 120.3 px in the dictionary. At 375 the gaps are 16, 28, 32 and 48 px plus 91.1 to 243.4 px. Both histograms are the same as the 03:32 measure. The edit changes only the text of an existing .split-body prose paragraph, so it adds no new kind of gap.",
       "fix": [
-        "data CSS: one spacing token between sibling blocks in .split-body and the dictionary prose."
+        "data CSS: use one spacing token between sibling blocks in .split-body and in the dictionary prose."
       ]
     },
     "S2": {
       "result": "PASS",
-      "note": "measure.json noteGaps is empty at 1366 and 375; the SHA lines under files sit 2 px under their strong name consistently. The branch added no note."
+      "note": "noteGaps is empty at 1366 and at 375 (measure.json, 03:39). The edit adds no note under a card or table."
     },
     "S3": {
       "result": "FAIL",
-      "note": "Page form matches its sibling /data/assistants/ (PageHead with trail, On this page, .split sections), but the '340B data' and 'Health centers data' buttons repeat items 01 and 02 of On this page directly below them (sample1-1366-light-first-screen.png), and the left column beside the dictionary sits empty for thousands of px. Untouched by the change.",
+      "note": "Owed. In sample1-1366-light-first-screen.png and the dark version, the '340B data' and 'Health centers data' buttons still repeat On this page items 01 and 02. The empty left column beside the dictionary is unchanged.",
       "fix": [
         "Remove the two buttons or the first two On this page items.",
         "Give the dictionary the full width or a side key."
@@ -69,29 +69,29 @@
     },
     "T1": {
       "result": "FAIL",
-      "note": "1366: two div.table-wrap boxes scroll sideways (tables 922 and 1,485 px in a 707 px box). 375: seven dictionary div.table-wrap boxes scroll on their own (scrollWidth 384, 360, 420, 344, 374, 798, 1,283 in 341). Page scrollWidth is 375 at 375 px. Untouched by the change.",
+      "note": "Owed. At 1366, two div.table-wrap boxes scroll sideways (922 and 1,485 px in a 707 px box). At 375, seven scroll (384, 360, 420, 344, 374, 798 and 1,283 px in 341). pageScrollWidth is 375 at 375 and 1366 at 1366 (measure.json, 03:39), so the edited note causes no page-wide scroll.",
       "fix": [
-        "data CSS: restructure the line_items key tables (stack as field lines) so no table wrap scrolls at 1366 or 375."
+        "data CSS: restructure the line_items key tables (stack them as field lines) so no table wrap scrolls at 1366 or 375."
       ]
     },
     "T2": {
       "result": "FAIL",
-      "note": "16 tables, all in the dictionary. 2-column Column/Meaning tables are fine. The line_items key tables use raw field names as headings with no key, reorder their headings from table to table, and are 4 columns at 1,485 px. Untouched by the change.",
+      "note": "Owed. These are the same dictionary tables as before. The line_items key tables still use raw field names as headings, and one is 1,485 px wide (measure.json tables). The change does not touch them.",
       "fix": [
-        "Use short plain headings with the field name in a key; keep one column order across the key tables; split the wide table by section."
+        "Use short plain headings with the field name in a key, keep one column order across the key tables, and split the wide table by section."
       ]
     },
     "D1": {
       "result": "PASS",
-      "note": "measure.json dollars: only '$5' without cents, a fee in prose, not a data figure; no long tails."
+      "note": "measure.json dollars at 1366 and 375: the only dollar figure without cents is '$5', a fee in prose, and there are no long tails."
     },
     "D2": {
       "result": "PASS",
-      "note": "jsOff: text length 46,895 with and without JS; figuresMissingWithoutJs empty; downloads, hashes and links are in the HTML."
+      "note": "measure.json (03:39, against 4398) jsOff: text length is 48,093 with and without JS, and figuresMissingWithoutJs is empty. That is +73 over the 03:32 measure (48,020), exactly the note's text growth (1,076 to 1,149 characters), so this measure is of the new page. On http://127.0.0.1:4398/data/ (pid 89160, cwd wt/bills-correction) the corrections-bills section is plain HTML with no script. The served file's sha256 (3238ec35...) equals this worktree's dist/data/index.html."
     },
     "D3": {
       "result": "PASS",
-      "note": "Data is in the top menu (one click from home) and has the On this page list; the files are on this one page."
+      "note": "Data is in the top menu (sample1-1366-light-first-screen.png, and sample1-375-dark-first-screen.png has the Menu button) and has the On this page list. links: 64 total, 6 external, unchanged. The note's /bills/ link is unchanged."
     },
     "D4": {
       "result": "N/A",
@@ -99,49 +99,46 @@
     },
     "Q1": {
       "result": "FAIL",
-      "note": "Beside /registry/ and /writing/whose-pharmacies/ first screens: /data/ matches them in type (title, lede, numbered On this page list) and colour but has no readout cards (files, rows, states, years, last refresh), no named reader and no annotation; and its tables scroll sideways at 1366. Plainly below the floor. Untouched by the change.",
+      "note": "Owed. sample1-1366-light-first-screen.png and the dark one match /registry/ in type and hierarchy. There are still no readout cards and no named reader, and tables scroll at 1366.",
       "fix": [
         "Add a readout row (files, rows, states, last refresh) and name the readers.",
         "Fix the table overflow (T1)."
       ]
     },
     "Q2": {
-      "result": "FAIL",
-      "note": "Radii: 999 px x51 (a.btn, a.btn.ghost, summary, skip-link), 20 px x24 (ul.files, p.panel, div.table-wrap, nav), 14 px x10, 50% span.dot, 6 px on 755 code elements. Pills and 14/20 px are outside 4/6/8/10. Untouched by the change.",
-      "fix": [
-        "Buttons and summaries radius 6 px; ul.files, p.panel, div.table-wrap radius 10 px; span.dot square or 4 px."
-      ]
+      "result": "PASS",
+      "note": "measure.json radii at 1366 are 6 px x51, 10 px x24, 8 px x10 and 4 px x755. At 375 they are 6, 10 and 4 px. The dark views count 4 and 3 radii. There are no pills or circles, and the buttons in sample1-1366-light-first-screen.png share one height."
     },
     "Q3": {
       "result": "PASS",
-      "note": "lowContrastCount 0 in all four views; sample1-1366-dark-first-screen.png viewed in the earlier run at 05ad25e (text readable, hashes and lists keep their meaning in dark); the re-shot at f1a481f has the same measures."
+      "note": "lowContrastCount is 0 in all four views and consoleErrors is empty (measure.json, 03:39). sample1-1366-dark-first-screen.png and sample1-375-dark-first-screen.png read well."
     },
     "Q4": {
       "result": "FAIL",
-      "note": "Untouched: the meta description still says only 'Download the 340B state filings dataset as CSV and JSON files...' though the page also serves the health centers files and AI assistants (not current); the SHA-256 explanation 'so you can confirm your copy matches' appears twice. Caused by this branch: the new Corrections section re-explains, at length, the lede changes (withheld cells, measures calculated, 2025 onward) now already in the lede, so each is said twice on the page. The 'opening' wording change does not affect this.",
+      "note": "Owed. On 4398 the meta description still covers only the 340B state filings dataset, and 'so you can confirm your copy matches' appears twice. The served corrections-bills text matches the source word for word: 206 in 42, South Carolina no longer, 'two-year legislatures', ten measures, and Senate resolution S 639. 340b-bills.json agrees: 206 non-US bills in 42 jurisdictions, 36 at 'Became law', and no SC rows. The served page shows 248 and no 249. The note is plain but grew to 1,149 characters, so the owed 'keep each correction short' fix stands. Earlier doubt resolved: port 4397 (another worktree's preview) no longer answers. The stored shots in clinx/work/review-shots/templates/data/index/3e27ad607feb/ (written 03:39) match keptShots' sha256 values. The note sits below the 6,000 px cut of the full shots, so no image shows it; the text check above stands in for that.",
       "fix": [
         "Update the meta description to cover the health centers files.",
         "Say the SHA-256 explanation once.",
-        "Cut the Corrections paragraph to a dated one-line list that does not restate the lede."
+        "Keep each dated correction short."
       ]
     }
   },
   "shots": {
     "1366-light": {
-      "path": "templates/data/index/326d05b89516/1366-light.jpg",
-      "sha256": "sha256:01680e8be9dc1d93f7c82c3b196d94b7c453543ae2ed778363b32626e3729693"
+      "path": "templates/data/index/3e27ad607feb/1366-light.jpg",
+      "sha256": "sha256:548dfc21247dc2b37c755b212121230a71d459cc2fbb6b70da9a2e70a58906f9"
     },
     "1366-dark": {
-      "path": "templates/data/index/326d05b89516/1366-dark.jpg",
-      "sha256": "sha256:20770f412787461799fd6719afa1654d868d9c906636b50b22daf6a92303651d"
+      "path": "templates/data/index/3e27ad607feb/1366-dark.jpg",
+      "sha256": "sha256:954366e4de828513f991c97f37c0aff57352749e70ca478a5e6cb6723a3931bd"
     },
     "375-light": {
-      "path": "templates/data/index/326d05b89516/375-light.jpg",
-      "sha256": "sha256:f9a8e1cc5f3370d217a0cd85c73ce46ecaf2c9d4b68cb6fab0ef209e4af1c377"
+      "path": "templates/data/index/3e27ad607feb/375-light.jpg",
+      "sha256": "sha256:7c5ede7e9ffa5cdd4d5981c466d14ef797a50217e44dd83ba2230af7b377351e"
     },
     "375-dark": {
-      "path": "templates/data/index/326d05b89516/375-dark.jpg",
-      "sha256": "sha256:32a2597c3968f5a1d084c515193b024dd228c9edea00c8bcf6030aefb8b84051"
+      "path": "templates/data/index/3e27ad607feb/375-dark.jpg",
+      "sha256": "sha256:ac6f791181d91990549d7dbafd5b2c773a8b8ad93adf1fbc819293d544a142b9"
     }
   },
   "correction": {
@@ -150,20 +147,19 @@
       "hash": "sha256:06f4aec5688fa9f51839444021d8359d32ad1c933a66934283882aab54ada08a"
     },
     "owes": [
-      "Q1",
-      "Q2",
-      "Q4",
+      "U1",
+      "U3",
+      "U5",
       "S1",
       "S3",
       "T1",
       "T2",
-      "U1",
-      "U3",
-      "U5"
+      "Q1",
+      "Q4"
     ]
   },
   "corrections": {
-    "date": "2026-12-01",
-    "note": "The lede now says withheld cells (claim and prescription counts, and percentages) are blank, measures are calculated, and bills and notices cover 2025 onward."
+    "date": "2026-12-03",
+    "note": "A new dated entry says the bills pages counted 222 state bills in 43 legislatures and now count 206 in 42 (Virginia in, Louisiana and South Carolina out), with 36 state laws, not 33, and why: bills of Hawaii's and Oklahoma's two-year legislatures listed once per year, ten measures that are not bills (named by number), two missed laws (Oregon HB 3409, Virginia HB 30), and Oklahoma HB 2048 now law after a veto override. The version line now gives the federal notices their own retrieval date (2 December 2026) instead of the bills date."
   }
 }

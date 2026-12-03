@@ -7,6 +7,7 @@ import OnPage from '../../components/OnPage.astro';
 import PageHead from '../../components/PageHead.astro';
 import { buildStateDrugViews, formatDate, getDataset, stateDrugCsv } from '../../lib/data';
 import { getBillsRecord } from '../../lib/bills';
+import { getNotices } from '../../lib/notices';
 import { stateName, statesFileText } from '../../lib/states';
 import { CITE_DATA, HC_HOME, MAKER_NAME, PREVIEW, REPOSITORIES, SITE_URL, citeLine } from '../../lib/site';
 import { renderSections } from '../../lib/markdown';
@@ -33,6 +34,7 @@ const repositories = [
 ];
 // The bills table is a second set of files, kept beside the dataset's.
 const billsRecord = getBillsRecord();
+const noticesRetrieved = getNotices().retrieved;
 const billFiles = [
   { name: 'bills.csv', id: 'bills', what: 'One row per bill in Congress or a state legislature that names the 340B program: what it is, how far it has got, its latest step, the passage that names 340B and its official links' },
   { name: '340b-bills.json', what: 'The bills table in one document, with the roles and kinds it uses' },
@@ -209,8 +211,10 @@ const describe: Record<string, string> = {
         <dd><span class="mono">{data.commit}</span></dd>
         <dt>Filings and reports retrieved up to</dt>
         <dd>{formatDate(data.dataDate)}</dd>
-        <dt>Bills and federal notices retrieved</dt>
-        <dd>{formatDate(billsRecord.retrieved)} ({billsRecord.bills} bills, {billsRecord.notices} federal notices, {billsRecord.events.toLocaleString('en-US')} calendar dates)</dd>
+        <dt>Bills retrieved</dt>
+        <dd>{formatDate(billsRecord.retrieved)} ({billsRecord.bills} bills, {billsRecord.events.toLocaleString('en-US')} calendar dates)</dd>
+        <dt>Federal notices retrieved</dt>
+        <dd>{formatDate(noticesRetrieved)} ({billsRecord.notices} federal notices)</dd>
         <dt>Health centers files</dt>
         <dd>Records: HRSA refreshed its latest file on {hcDays.records}. Funding: files of {hcDays.funding}. Shortage areas: files of {hcDays.areas}. Medicare: CMS's cost report file retrieved on {costReportSource().day}.</dd>
         <dt>Licence</dt>
@@ -259,6 +263,13 @@ const describe: Record<string, string> = {
           </>
         ))
       }
+    </div>
+  </section>
+
+  <section class="split" aria-labelledby="corrections-bills">
+    <h2 id="corrections-bills">Corrections, 3 Dec 2026</h2>
+    <div class="split-body prose doc">
+      <p>The <a href="/bills/">bills pages</a> counted 222 state bills in 43 legislatures; they now count 206 in 42, with Virginia now among the 42 and Louisiana and South Carolina no longer, and 36 of the state bills became law, not 33. Hawaii and Oklahoma have two-year legislatures, and some of their bills were listed once for each year: Hawaii had 11 bills, now 6, and Oklahoma 7, now 4. Ten measures that are not bills were listed, as their numbers or titles show: Assembly resolution K 718 and Senate resolution R 1722 in New York (20, now 18), House resolutions HR 158 in Illinois (17, now 16) and HR 368 in Louisiana (1, now no bill listed; its 2023 law is unchanged), Senate resolution S 639 in South Carolina (1, now no bill listed), amendments S 3103 and S 3140 and House docket HD 1139 in Massachusetts (18, now 15), and requests for a bill to be drafted, BDR 52-511 in Nevada (3, now 2) and LC 472 in Montana (2, now 1). Two laws the search had missed are added: Oregon HB 3409 (5 bills, now 6) and Virginia HB 30, the budget (none, now 1). Oklahoma HB 2048 was shown as sent to the governor; both chambers overrode the governor&rsquo;s veto on 29 May 2025, and it is law.</p>
     </div>
   </section>
 

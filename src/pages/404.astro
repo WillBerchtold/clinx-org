@@ -1,17 +1,20 @@
 ---
-import '../styles/home.css';
-import '../styles/pages.css';
-import Base from '../layouts/Base.astro';
+import KPage from '../components/kit/KPage.astro';
+import KHead from '../components/kit/KHead.astro';
 import Arrow from '../components/Arrow.astro';
 ---
 
-<Base title="Page not found" description="This page does not exist." unlisted>
-  <div class="lost">
-    <p class="bignum" aria-hidden="true">404</p>
-    <h1>There is no page at this address.</h1>
+<KPage type="story" alone unlisted title="Page not found" description="This page does not exist.">
+  <KHead
+    slot="head"
+    title="There is no page at this address."
+    why="The link may be old, or the address may have a typing mistake in it."
+    reader="Anyone who followed a link here"
+    use="use this page to get back to the home page or the data."
+  >
     <div class="btn-row">
       <a class="btn" href="/">Go to the home page <Arrow /></a>
       <a class="btn ghost" href="/data/">See the data</a>
     </div>
-  </div>
-</Base>
+  </KHead>
+</KPage>

@@ -24,18 +24,18 @@ describe('the Terms of use page', () => {
 
   it('shows the day its wording last changed, written as a day', () => {
     expect(TERMS_CHANGED).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    expect(termsPage).toContain('Last changed {formatDate(TERMS_CHANGED)}.');
+    expect(termsPage).toContain('Last changed ${formatDate(TERMS_CHANGED)}.');
   });
 
   it('has each part a reader would look for, under its own heading', () => {
     for (const id of ['who', 'agreeing', 'data', 'advice', 'accuracy', 'tools', 'connector', 'fair-use', 'links', 'send', 'copyright', 'warranty', 'liability', 'claims', 'changes', 'law', 'rest']) {
-      expect(termsPage, id).toContain(`<h2 id="${id}">`);
+      expect(termsPage, id).toContain(`<KSection id="${id}" `);
     }
   });
 
   it('sets the two disclaimers in bold, so they stand out from the text around them', () => {
-    expect(termsPage).toMatch(/<h2 id="warranty">[\s\S]*?<p><strong>ClinX is provided "as is" and "as available"/);
-    expect(termsPage).toMatch(/<h2 id="liability">[\s\S]*?<p><strong>To the fullest extent the law allows, ClinX is not liable/);
+    expect(termsPage).toMatch(/<KSection id="warranty" [\s\S]*?<p><strong>ClinX is provided "as is" and "as available"/);
+    expect(termsPage).toMatch(/<KSection id="liability" [\s\S]*?<p><strong>To the fullest extent the law allows, ClinX is not liable/);
   });
 
   it('never calls a file safe, and names no pricing beyond saying the site costs nothing', () => {

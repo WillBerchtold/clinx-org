@@ -1,0 +1,340 @@
+{
+  "template": "privacy/index",
+  "covers": [
+    "/privacy/"
+  ],
+  "pages": [
+    "/privacy/"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "page": "/privacy/",
+      "text": "This site keeps nothing about you.",
+      "source": "worker/index.ts, worker/contact.ts, worker/assistants.ts; public/_headers",
+      "check": "The program has no database or file store; pages set no cookies (see C6 to C9)."
+    },
+    {
+      "id": "C2",
+      "page": "/privacy/",
+      "text": "There is nothing to sign in to.",
+      "source": "src/pages (no sign-in page); worker/index.ts (routes /api/contact and /mcp only)",
+      "check": "No page or route asks for a password or account."
+    },
+    {
+      "id": "C3",
+      "page": "/privacy/",
+      "text": "It receives two things only: a message you choose to send through the contact form, and a lookup an AI assistant sends to the open tables, which is answered and not kept.",
+      "source": "wrangler.jsonc (run_worker_first: /api/*, /mcp); worker/index.ts",
+      "check": "Only /api/contact and /mcp reach the program; every other request is answered from static files."
+    },
+    {
+      "id": "C4",
+      "page": "/privacy/",
+      "text": "Cookies set by the pages.",
+      "source": "public/_headers; worker/*.ts (no Set-Cookie); src/ (no document.cookie)",
+      "check": "grep the worker and src for Set-Cookie and document.cookie: none."
+    },
+    {
+      "id": "C5",
+      "page": "/privacy/",
+      "text": "Trackers or visit counters on the pages.",
+      "source": "public/_headers (the Content-Security-Policy line for /*)",
+      "check": "script-src 'self' and connect-src 'none' leave no way to load or call a tracker; src/ loads none."
+    },
+    {
+      "id": "C6",
+      "page": "/privacy/",
+      "text": "Accounts or sign-ins.",
+      "source": "src/pages; worker/index.ts",
+      "check": "No sign-in page or route exists."
+    },
+    {
+      "id": "C7",
+      "page": "/privacy/",
+      "text": "Requests the pages make to other sites.",
+      "source": "public/_headers (the Content-Security-Policy line for /*)",
+      "check": "default-src 'none' with only 'self' sources and connect-src 'none': a page can load nothing from another site."
+    },
+    {
+      "id": "C8",
+      "page": "/privacy/",
+      "text": "The pages set no cookies, store nothing in your browser and load nothing from any other site: no fonts, no scripts, no images, no counters.",
+      "source": "public/_headers (the Content-Security-Policy line for /*); src/ (no localStorage, sessionStorage or cookie writes)",
+      "check": "Read the policy line; grep src for localStorage and sessionStorage writes."
+    },
+    {
+      "id": "C9",
+      "page": "/privacy/",
+      "text": "Reading a page or downloading a file is not counted by the site.",
+      "source": "wrangler.jsonc (run_worker_first); worker/assistants.ts",
+      "check": "Static files are served by the host without the program; the only count is of /mcp lookups."
+    },
+    {
+      "id": "C10",
+      "page": "/privacy/",
+      "text": "The service that hosts these pages sees the internet address each request comes from, as every web host does.",
+      "source": "How any web host works (Cloudflare serves the site: wrangler.jsonc)",
+      "check": "General fact about web hosting."
+    },
+    {
+      "id": "C11",
+      "page": "/privacy/",
+      "text": "The site itself adds nothing more.",
+      "source": "worker/index.ts; public/_headers",
+      "check": "No logging or analytics of page requests in the program."
+    },
+    {
+      "id": "C12",
+      "page": "/privacy/",
+      "text": "is the one place where the site receives anything.",
+      "source": "worker/index.ts; wrangler.jsonc",
+      "check": "Besides /mcp lookups (said in the head), /api/contact is the only route that takes input."
+    },
+    {
+      "id": "C13",
+      "page": "/privacy/",
+      "text": "What you type is turned into an email and sent to",
+      "source": "worker/contact.ts; wrangler.jsonc (send_email, CONTACT_TO)",
+      "check": "The form handler builds an email to CONTACT_TO, the address shown."
+    },
+    {
+      "id": "C14",
+      "page": "/privacy/",
+      "text": "through the mail service of the company that hosts the site.",
+      "source": "wrangler.jsonc (send_email binding)",
+      "check": "The EMAIL binding is the host's email sending."
+    },
+    {
+      "id": "C15",
+      "page": "/privacy/",
+      "text": "The site keeps no copy and writes none of it to a log.",
+      "source": "worker/contact.ts (header comment; console lines log only counts and error names)",
+      "check": "Read the two console calls: neither logs what the visitor wrote."
+    },
+    {
+      "id": "C16",
+      "page": "/privacy/",
+      "text": "Your email address is used to reply to you and for nothing else.",
+      "source": "ClinX's statement",
+      "check": "A commitment; worker/contact.ts puts the address only in the email's replyTo."
+    },
+    {
+      "id": "C17",
+      "page": "/privacy/",
+      "text": "the form stops a message that looks like it holds them.",
+      "source": "worker/contact.ts (looksLikePatientDetails, readMessage returns 'patient-details')",
+      "check": "A Social Security number, date of birth or record number pattern is refused."
+    },
+    {
+      "id": "C18",
+      "page": "/privacy/",
+      "text": "An AI assistant can look things up in the open tables of laws, bills, federal notices and dates, and in the health centers files",
+      "source": "worker/mcp/ (the tools it serves)",
+      "check": "List the tools: laws, bills, notices, calendar and health center tools."
+    },
+    {
+      "id": "C19",
+      "page": "/privacy/",
+      "text": "The site sees the lookup the assistant sends, not what you typed to the assistant.",
+      "source": "worker/assistants.ts; the MCP protocol (the assistant sends a tool call, not the chat)",
+      "check": "The request body is a tool call with its arguments."
+    },
+    {
+      "id": "C20",
+      "page": "/privacy/",
+      "text": "It answers from its own files and keeps no copy of the lookup.",
+      "source": "worker/assistants.ts (reads ASSETS); wrangler.jsonc (ASSETS binding)",
+      "check": "No store is written apart from the counts in C21."
+    },
+    {
+      "id": "C21",
+      "page": "/privacy/",
+      "text": "The site does count lookups by kind, so the work goes to the tables people use.",
+      "source": "worker/assistants.ts (MCP_USAGE.writeDataPoint)",
+      "check": "One data point per lookup."
+    },
+    {
+      "id": "C22",
+      "page": "/privacy/",
+      "text": "which lookup it was, such as finding bills or opening one law;",
+      "source": "worker/assistants.ts COUNT_COLUMNS (method, tool)",
+      "check": "The columns."
+    },
+    {
+      "id": "C23",
+      "page": "/privacy/",
+      "text": "the state asked about, and which filters were set;",
+      "source": "worker/assistants.ts COUNT_COLUMNS (place, filters)",
+      "check": "The columns."
+    },
+    {
+      "id": "C24",
+      "page": "/privacy/",
+      "text": "whether an answer was found, and the public law, bill or notice that was opened;",
+      "source": "worker/assistants.ts COUNT_COLUMNS (outcome, looked_up)",
+      "check": "The columns."
+    },
+    {
+      "id": "C25",
+      "page": "/privacy/",
+      "text": "the name the assistant program gives itself;",
+      "source": "worker/assistants.ts COUNT_COLUMNS (client); worker/mcp/usage.js (clientInfo name)",
+      "check": "The column."
+    },
+    {
+      "id": "C26",
+      "page": "/privacy/",
+      "text": "A lookup about health centers is counted the same way, and the count does not hold which health center was asked about.",
+      "source": "worker/mcp/usage.js describeRequest: looked_up is read only from a bill, law, notice or filing id in the answer",
+      "check": "Read the lookedUp line: a health center answer carries none of those ids, so the column stays empty."
+    },
+    {
+      "id": "C27",
+      "page": "/privacy/",
+      "text": "A count never holds the words searched for, a date or anything else typed in, an internet address, or anything that could tell one person from another.",
+      "source": "worker/mcp/usage.js describeRequest and filtersOf; worker/assistants.ts COUNT_COLUMNS",
+      "check": "place is a state code only; a filter value is kept only when it is one of the tool's listed choices; no column holds an address or typed text."
+    },
+    {
+      "id": "C28",
+      "page": "/privacy/",
+      "text": "The host keeps the counts for three months and then drops them.",
+      "source": "wrangler.jsonc (analytics_engine_datasets comment); the host's documented retention for its analytics engine",
+      "check": "Retention of the host's analytics engine data is three months."
+    },
+    {
+      "id": "C29",
+      "page": "/privacy/",
+      "text": "the host counts how many lookups an internet address sends in a minute and asks it to wait past",
+      "source": "wrangler.jsonc (MCP_LIMIT: limit 200, period 60)",
+      "check": "The figure on the page is the limit."
+    },
+    {
+      "id": "C30",
+      "page": "/privacy/",
+      "text": "The site keeps none of that.",
+      "source": "worker/assistants.ts (a limited lookup is counted as outcome 'limited' without the address)",
+      "check": "No address is stored."
+    },
+    {
+      "id": "C31",
+      "page": "/privacy/",
+      "text": "Any tool here that reads a file reads it inside your browser, on your own computer. The file is not uploaded.",
+      "source": "src/pages/tools/ (file reading is client-side, FileReader); public/_headers (the Content-Security-Policy line for /*)",
+      "check": "connect-src 'none' and form-action 'none' block any upload."
+    },
+    {
+      "id": "C32",
+      "page": "/privacy/",
+      "text": "A page that reads a file is not allowed to connect to anything or to post a form",
+      "source": "public/_headers (connect-src 'none'; form-action 'none' on every page but /contact/)",
+      "check": "Read the two policy lines."
+    },
+    {
+      "id": "C33",
+      "page": "/privacy/",
+      "text": "The demo counts every request the page makes and shows the count while it reads a file.",
+      "source": "src/pages/writing/no-phi/demo",
+      "check": "Open the demo; the count is shown."
+    },
+    {
+      "id": "C34",
+      "page": "/privacy/",
+      "text": "Every page is a finished file.",
+      "source": "astro.config.mjs (static output); wrangler.jsonc (assets)",
+      "check": "The build writes HTML files."
+    },
+    {
+      "id": "C35",
+      "page": "/privacy/",
+      "text": "There is no sign-in, and no store of anything about a reader.",
+      "source": "worker/; src/pages",
+      "check": "As C2 and C1."
+    },
+    {
+      "id": "C36",
+      "page": "/privacy/",
+      "text": "One small program runs, only when the contact form is sent or an AI assistant sends a lookup.",
+      "source": "wrangler.jsonc (run_worker_first: /api/*, /mcp)",
+      "check": "Read the line."
+    },
+    {
+      "id": "C37",
+      "page": "/privacy/",
+      "text": "It keeps no message and no lookup, only the counts by kind described above.",
+      "source": "worker/contact.ts; worker/assistants.ts",
+      "check": "As C15 and C20."
+    },
+    {
+      "id": "C38",
+      "page": "/privacy/",
+      "text": "Each page tells your browser to refuse any script, style, image or font that does not come from this site.",
+      "source": "public/_headers (the Content-Security-Policy line for /*)",
+      "check": "script-src, style-src, img-src and font-src are 'self'."
+    },
+    {
+      "id": "C39",
+      "page": "/privacy/",
+      "text": "Each page also tells your browser to refuse every outgoing connection the page tries to make.",
+      "source": "public/_headers (the Content-Security-Policy line for /*)",
+      "check": "connect-src 'none'."
+    },
+    {
+      "id": "C40",
+      "page": "/privacy/",
+      "text": "Only the contact page may post a form, and only to this site.",
+      "source": "public/_headers (/contact/ form-action 'self'; all others form-action 'none')",
+      "check": "Read the /contact/ block."
+    },
+    {
+      "id": "C41",
+      "page": "/privacy/",
+      "text": "Other sites cannot show these pages inside their own.",
+      "source": "public/_headers (the Content-Security-Policy line for /*)",
+      "check": "frame-ancestors 'none'."
+    },
+    {
+      "id": "C42",
+      "page": "/privacy/",
+      "text": "The data comes from public filings that hospitals and health centers make to their states.",
+      "source": "/data/ and /methods/ (sources of each dataset)",
+      "check": "Each dataset names its public source."
+    },
+    {
+      "id": "C43",
+      "page": "/privacy/",
+      "text": "The filings report totals for an organization. Nothing here describes a patient.",
+      "source": "The data files under public/data and src/data",
+      "check": "Rows are per organization or per filing; no patient-level field."
+    },
+    {
+      "id": "C44",
+      "page": "/privacy/",
+      "text": "Filed figures are never changed.",
+      "source": "ClinX's statement; /methods/",
+      "check": "Methods states the rule."
+    },
+    {
+      "id": "C45",
+      "page": "/privacy/",
+      "text": "Where two figures in one filing differ, both are kept and the difference is listed in",
+      "source": "/methods/#all-differences",
+      "check": "The section lists the differences."
+    },
+    {
+      "id": "C46",
+      "page": "/privacy/",
+      "text": "If you find a security problem with this site, please write to",
+      "source": "public/.well-known/security.txt (Contact and Policy lines)",
+      "check": "security.txt points here and to the same address."
+    },
+    {
+      "id": "C47",
+      "page": "/privacy/",
+      "text": "the version of the connector protocol it says it uses.",
+      "source": "worker/assistants.ts COUNT_COLUMNS (version); worker/mcp/usage.js describeRequest (version is a listed protocol version or 'other')",
+      "check": "The column holds only a known protocol version string or 'other'."
+    }
+  ]
+}

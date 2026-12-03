@@ -1,129 +1,41 @@
 {
   "template": "privacy/index",
-  "hash": "sha256:444df5eaf18a7b7fd201f6aee0c6de6355554e1b8a757a946632168aec78d089",
-  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 133b71e) did not change; the screenshots moved outside the repository unchanged. Re-keyed on 1 Dec 2026 when the hash was split from the shared unit (was sha256:5491cb02b1c8116bf2d482f881c1ccb0108719b278d5ada9b76e37953c8bec3d); the review and screenshots are unchanged.",
-  "date": "2026-12-01",
-  "verdict": "FAIL",
-  "reviewer": {
-    "role": "checker",
-    "agent": "checker-sweep-25",
-    "run": "a68c5b5f861fc96fd",
-    "date": "2026-12-01"
-  },
-  "builder": {
-    "agent": "git:02b28f4"
-  },
-  "samples": [
-    "/privacy/"
+  "hash": "sha256:73376f60e205976282ecb9fa0d8622c4ec931caeadfaae1e829e424f67d8aa4c",
+  "date": "2026-12-02",
+  "verdict": "PASS",
+  "reviewer": { "role": "checker", "agent": "checker-policy-pass-1-delta", "run": "aad1929a024531c17", "date": "2026-12-02" },
+  "builder": { "agent": "git:5920e25" },
+  "samples": ["/privacy/"],
+  "summary": "The earlier blocking finding is fixed: the list of what one count holds now names the protocol version, matching all eight stored columns; two lows remain.",
+  "findings": [
+    { "id": "F2", "item": "Q4", "level": "low", "where": "claims row C28", "what": "The three-month retention is sourced to a comment in wrangler.jsonc and the host's documentation, not to a setting in the repository the page can be checked against.", "fix": "Name the host documentation page in the row's source, with the date it was read." },
+    { "id": "F3", "item": "Q4", "level": "low", "where": "/privacy/ head (why)", "what": "'This site keeps nothing about you' is followed by two kinds of record the page itself describes (the host sees addresses; counts by kind are kept). The sections explain this, so the head is only blunt.", "fix": "Optional: 'keeps nothing that identifies you'." }
   ],
-  "fixSize": "S",
-  "summary": "Q4: the page's own description of the site is out of date ('data comes from public filings ... to their states' though the site now holds federal registry, notices, bills, laws and Medicare data) and the lede contradicts the lookup counts kept for three months; plus pill buttons and 14/20 px radii, no named reader, and zeros not linked to their proof.",
   "rubric": {
-    "U1": {
-      "result": "FAIL",
-      "note": "1366 first screen (sample1-1366-light-first-screen): title, lede 'This site keeps nothing about you...' and the 0/0/0/0 strip. It says what the site keeps but names no reader: only 'you'. The people who rely on this page (clinic privacy and compliance officers, IT staff deciding whether staff may open a patient file in a ClinX tool) are never named, and why it matters to them (a file with patient data never leaves the computer, so no vendor review is needed) is not said on the first screen.",
-      "fix": [
-        "src/pages/privacy/index.astro PageHead lede: add one sentence naming the reader and the stake, e.g. 'For a clinic's privacy officer or IT lead deciding whether staff may open a report in a ClinX tool: files stay on the computer, and the site keeps nothing about the person reading.'"
-      ]
-    },
-    "U2": {
-      "result": "N/A",
-      "note": "Not a data page: a policy page about what the site collects. Nothing to pick, compare or track over time."
-    },
-    "U3": {
-      "result": "FAIL",
-      "note": "The only figures are the four zeros in ul.stats (0 cookies, 0 trackers, 0 accounts, 0 requests to other sites). None links to its evidence: the proof (the request-counting demo /writing/no-phi/demo/ and the guide /writing/check-a-page/) sits four sections lower in 'Files you open stay with you', and /writing/check-a-page/ is not linked anywhere on the page.",
-      "fix": [
-        "src/pages/privacy/index.astro ul.stats: add one line under the strip, 'Check these yourself: how to check that a page sends nothing' linking /writing/check-a-page/, or make the '0 requests to other sites' cell link to /writing/no-phi/demo/."
-      ]
-    },
-    "U4": {
-      "result": "N/A",
-      "note": "Not a data page: a policy page. Its four zeros are statements about the site, not findings drawn from data."
-    },
-    "U5": {
-      "result": "PASS",
-      "note": "Seven sections, each with an h2 that says what it covers ('What the site collects', 'The contact form', 'Lookups from AI assistants', 'Files you open stay with you', 'How the site is protected', 'What is in the data', 'Report a problem'); the text under each gives the rule, not a list of rows. No tables."
-    },
-    "S1": {
-      "result": "PASS",
-      "note": "Measured in the browser: ul.stats bottom 512 -> .after-product top 568 = 56 px at 1366 (32 px at 375); every section.split has 44/44 px padding around its rule at 1366 (28/28 at 375), sibling sections touch (0 px, the rule is the divider), last section padding-bottom 0 then 80 px to the footer. Paragraph gaps inside sections 16 px (13 of 13). All gaps of one kind are equal."
-    },
-    "S2": {
-      "result": "PASS",
-      "note": "No caption, note or source line sits under a card or table on this page (measure.json noteGaps empty at 1366 and 375). The stat strip has no note under it; the first rule sits 56 px below it."
-    },
-    "S3": {
-      "result": "PASS",
-      "note": "Same page form as the other top-level ClinX pages (About, Terms): PageHead with kicker 'ClinX', h1 and lede on the left edge, one stat strip at full width, then split sections (heading left, body right) at 1366 that stack at 375. Top-level page outside any section, so no side panel is expected. No box inside a box; the left column is empty under long headings by design of the split layout, matched across sections."
-    },
-    "T1": {
-      "result": "PASS",
-      "note": "375 px: document scrollWidth 375 = viewport, no scrollers, no element too wide (measure.json). 1366: scrollWidth 1366. No tables."
-    },
-    "T2": {
-      "result": "N/A",
-      "note": "No table on the page (measure.json tables: [])."
-    },
-    "D1": {
-      "result": "PASS",
-      "note": "No dollar figures on the page (dollars withCents 0, noCents [], longTails [])."
-    },
-    "D2": {
-      "result": "PASS",
-      "note": "Scripts off vs on: page text length 3,979 vs 3,979 characters, figuresMissingWithoutJs []. The stat strip, all seven sections and all eight links are in the HTML."
-    },
-    "D3": {
-      "result": "PASS",
-      "note": "One click from home: the home page's '0 cookies / 0 trackers...' block links /privacy/, and 'Privacy and security' is in the footer of every page (Base.astro footSite). Everything about privacy is on this one page. Not inside a section, so no right-side panel applies."
-    },
-    "D4": {
-      "result": "N/A",
-      "note": "The page does not ask the reader to pick a state."
-    },
-    "Q1": {
-      "result": "PASS",
-      "note": "Beside /registry/ and /writing/whose-pharmacies/ at 1366: same display h1, kicker and lede; a readout strip of four large figures (the zeros) carries the page's point at a glance, as the registry's readout cards do; split sections give clear hierarchy, with bold run-in labels in 'How the site is protected'. For a policy page nothing here is plainly below the references: type, spacing and hierarchy match."
-    },
-    "Q2": {
-      "result": "FAIL",
-      "note": "Computed radii at 1366: 999px on a.btn.ghost 'Open the demo' and 'How it works' (pill buttons), summary (Menu at 375), a.to-top, a.skip-link; 20px on ul.stats (the zero strip) and ul.nav-panel; 14px on links/summary; 50% on span.dot (filled circle in the 'ClinX' kicker). Pills, a filled circle and 14/20 px corners are outside the 4/6/8/10 scale.",
-      "fix": [
-        "src/styles/tokens.css: bring the radius scale onto 4/6/8/10 px: --r-md 14px -> 8px, --r-lg 20px -> 10px, --r-xl 28px -> 10px (shared; every template using them gets re-reviewed).",
-        "src/styles/layout.css .btn (line ~949): border-radius var(--pill) -> var(--r-sm) (6px); same for the active nav item, summary (Menu) button and a.to-top that use var(--pill).",
-        "src/styles/layout.css span.dot in the PageHead kicker (border-radius 50%, line ~450/522): drop the filled circle or make it a 2 px square/bar."
-      ]
-    },
-    "Q3": {
-      "result": "PASS",
-      "note": "Looked at 1366 and 375 in light and dark (sample1-*-dark.png): text readable in both, lowContrastCount 0 in all four views; the stat strip, rules and ghost buttons take the dark surface and border colours; no box left in the light theme's colours."
-    },
-    "Q4": {
-      "result": "FAIL",
-      "note": "Two descriptions of the site are not current or contradict the page: (1) 'What is in the data' says 'The data comes from public filings that hospitals and health centers make to their states', but the site also publishes the federal 340B registry, federal notices, bills and laws, and Medicare cost reports and HRSA records for health centers. (2) The lede says an AI lookup 'is answered and not kept', while 'Lookups from AI assistants' says the host keeps counts of each lookup (kind, state, filters, the law or bill opened, the assistant's name) for three months. Also said twice: 'It keeps no message and no lookup, only the counts by kind described above' in 'How the site is protected' repeats the previous two sections.",
-      "fix": [
-        "src/pages/privacy/index.astro section#data: rewrite the first sentence to name the sources the site holds now (state filings, the federal 340B registry, federal notices, bills and laws, Medicare cost reports and federal health center records), or say 'public records published by state and federal agencies'.",
-        "src/pages/privacy/index.astro PageHead lede: change 'which is answered and not kept' to 'which is answered and counted by kind, never kept'.",
-        "src/pages/privacy/index.astro 'Plain pages.' bullet: cut the last sentence ('It keeps no message and no lookup, only the counts by kind described above.')."
-      ]
-    }
+    "U1": { "result": "PASS", "note": "carried from a2885eddc92f50158; untouched by the diff" },
+    "U2": { "result": "N/A", "note": "carried from a2885eddc92f50158; untouched by the diff. A policy page, not a data page." },
+    "U3": { "result": "PASS", "note": "carried from a2885eddc92f50158; untouched by the diff. Re-run: check-standard 'All checks pass.'" },
+    "U4": { "result": "PASS", "note": "carried from a2885eddc92f50158; untouched by the diff" },
+    "U5": { "result": "PASS", "note": "carried from a2885eddc92f50158; untouched by the diff" },
+    "S1": { "result": "PASS", "note": "carried from a2885eddc92f50158; untouched by the diff. Re-run: check-standard 'All checks pass.'" },
+    "S2": { "result": "PASS", "note": "carried from a2885eddc92f50158; untouched by the diff. Re-run: check-standard 'All checks pass.'" },
+    "S3": { "result": "PASS", "note": "carried from a2885eddc92f50158; untouched by the diff. The new fifth bullet sits in the same list with the same spacing (1366-light shot)." },
+    "T1": { "result": "PASS", "note": "carried from a2885eddc92f50158; untouched by the diff. Re-run: check-standard 'All checks pass.'" },
+    "T2": { "result": "N/A", "note": "carried from a2885eddc92f50158; untouched by the diff. No table on the page." },
+    "D1": { "result": "PASS", "note": "carried from a2885eddc92f50158; untouched by the diff" },
+    "D2": { "result": "PASS", "note": "carried from a2885eddc92f50158; untouched by the diff. Re-run: check-standard 'All checks pass.' with scripts off." },
+    "D3": { "result": "PASS", "note": "carried from a2885eddc92f50158; untouched by the diff" },
+    "D4": { "result": "N/A", "note": "carried from a2885eddc92f50158; untouched by the diff. The page does not ask for a state." },
+    "Q1": { "result": "PASS", "note": "carried from a2885eddc92f50158; untouched by the diff. The 1366-light shot shows no change beyond the one added bullet." },
+    "Q2": { "result": "PASS", "note": "carried from a2885eddc92f50158; untouched by the diff. Re-run: check-standard 'All checks pass.'" },
+    "Q3": { "result": "PASS", "note": "carried from a2885eddc92f50158; untouched by the diff. Re-run: check-standard 'All checks pass.'" },
+    "Q4": { "result": "PASS", "note": "F1 is fixed. The list after 'One count holds only this:' now names the protocol version. worker/assistants.ts COUNT_COLUMNS holds eight columns (method, tool, outcome, place, filters, looked_up, client, version), and each is named by one of the five bullets. worker/mcp/usage.js sets version to a listed protocol version or 'other', which matches new row C47 and its check. Row C25's text change (full stop to semicolon) matches the page. Repetition: the check passes and the one repeated phrase is allowed. Lows F2 and F3 stay open." }
   },
   "shots": {
-    "1366-light": {
-      "path": "templates/privacy/index/444df5eaf18a/1366-light.jpg",
-      "sha256": "sha256:ca2e3b399710ca45fa377b2c50f91beb649bba991458520c8ec8b7519c9de964"
-    },
-    "1366-dark": {
-      "path": "templates/privacy/index/444df5eaf18a/1366-dark.jpg",
-      "sha256": "sha256:af4455be9d8890d5cd4c8ede3b1b66d09b65288e4d2b01955edc80d9d94b9c84"
-    },
-    "375-light": {
-      "path": "templates/privacy/index/444df5eaf18a/375-light.jpg",
-      "sha256": "sha256:bde6362f75407e9bc11200bdaa9667721623b896cc3eca90ebb19946b915a88b"
-    },
-    "375-dark": {
-      "path": "templates/privacy/index/444df5eaf18a/375-dark.jpg",
-      "sha256": "sha256:4feb0abe0bd125ed18616e02091335f9acdd568385d200ec97b1f326dcf9c03a"
-    }
-  }
+    "1366-light": { "path": "templates/privacy/index/73376f60e205/1366-light.jpg", "sha256": "sha256:6d2f678a5daeac19a9197e40c5cb19da18b6f0e9da2458a0b9ba16a90131ab51" },
+    "1366-dark": { "path": "templates/privacy/index/73376f60e205/1366-dark.jpg", "sha256": "sha256:94914be80172c4aceda643fba7a22fbc3f0c5c089f6ec9c1f2c879f8b62f09e0" },
+    "375-light": { "path": "templates/privacy/index/73376f60e205/375-light.jpg", "sha256": "sha256:3482bbddff0aa3058055ea2f67e6f86a658a365c9b07cd24ead9a802748953d9" },
+    "375-dark": { "path": "templates/privacy/index/73376f60e205/375-dark.jpg", "sha256": "sha256:04c20229fa8410863b36466d98936824e66c96691767d9ac56fcfd8c3af50d18" }
+  },
+  "delta": { "of": "sha256:8f16b4f83987497fd12fe876c71a8835dcb959eff1ca60ba18310e0723cad1f6", "run": "a2885eddc92f50158", "diff": "0141fc5..5920e25", "fixed": ["F1"] }
 }

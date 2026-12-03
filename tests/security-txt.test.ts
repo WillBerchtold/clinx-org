@@ -40,7 +40,8 @@ describe('the site\'s own security.txt', () => {
     expect(values('canonical')).toEqual([`${SITE_URL}${SECURITY_TXT_PATH}`]);
     expect(values('preferred-languages')).toEqual(['en']);
     expect(values('policy')).toEqual([`${SITE_URL}/privacy/#report`]);
-    expect(privacyPage).toContain('<h2 id="report">Report a problem</h2>');
+    expect(privacyPage).toContain("{ id: 'report', title: 'Report a problem' }");
+    expect(privacyPage).toContain('<KSection id="report" ');
     expect(securityTxtSiteLinks(file, SITE_URL)).toEqual(['/contact/', '/privacy/#report']);
   });
 

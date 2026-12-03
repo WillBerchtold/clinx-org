@@ -1,114 +1,124 @@
 ---
-import '../../styles/pages.css';
-import Base from '../../layouts/Base.astro';
+import KPage from '../../components/kit/KPage.astro';
+import KHead from '../../components/kit/KHead.astro';
+import KFindings from '../../components/kit/KFindings.astro';
+import KSection from '../../components/kit/KSection.astro';
+import KSideNav from '../../components/kit/KSideNav.astro';
 import Arrow from '../../components/Arrow.astro';
-import Draft from '../../components/Draft.astro';
-import PageHead from '../../components/PageHead.astro';
 import { CONTACT_EMAIL } from '../../lib/site';
+import { policySide } from '../../lib/policy-pages';
+
+const PARTS = [
+  { id: 'collects', title: 'What the site collects' },
+  { id: 'contact-form', title: 'The contact form' },
+  { id: 'assistants', title: 'Lookups from AI assistants' },
+  { id: 'files', title: 'Files you open stay with you' },
+  { id: 'protected', title: 'How the site is protected' },
+  { id: 'data', title: 'What is in the data' },
+  { id: 'report', title: 'Report a problem' },
+] as const;
+const title = (id: (typeof PARTS)[number]['id']): string => PARTS.find((p) => p.id === id)!.title;
+const collects = { href: '#collects', label: title('collects') };
+const protectedBy = { href: '#protected', label: title('protected') };
+const side = policySide('/privacy/', PARTS);
 ---
 
-<Base title="Privacy and security" crumbs={[{ name: 'Privacy and security', path: '/privacy/' }]} description="What this site collects, how files you open stay on your computer, and how the site is protected.">
-  <PageHead title="Privacy and security" trail={[{ label: 'ClinX' }]} wide>
-    <p class="lede head-tag">
-      <span>This site keeps nothing about you. There is nothing to sign in to. It receives two things only: a message you choose to send through the contact form, and a lookup an AI assistant sends to the open tables, which is answered and not kept.</span>
-      <Draft />
-    </p>
-  </PageHead>
+<KPage
+  type="story"
+  title="Privacy and security"
+  crumbs={[{ name: 'Privacy and security', path: '/privacy/' }]}
+  description="What this site collects, how files you open stay on your computer, and how the site is protected."
+>
+  <KHead
+    slot="head"
+    title="Privacy and security"
+    trail={[{ label: 'ClinX', href: '/' }, { label: 'Privacy and security' }]}
+    why="This site keeps nothing about you. There is nothing to sign in to. It receives two things only: a message you choose to send through the contact form, and a lookup an AI assistant sends to the open tables, which is answered and not kept."
+    reader="Clinic staff, and anyone who opens a file in a ClinX tool,"
+    use="use this page to see what the site receives before they send a message or open a file."
+  />
 
-  <ul class="stats" aria-label="What this site uses">
-    <li><strong>0</strong><span>cookies</span></li>
-    <li><strong>0</strong><span>trackers</span></li>
-    <li><strong>0</strong><span>accounts or sign-ins</span></li>
-    <li><strong>0</strong><span>requests to other sites</span></li>
-  </ul>
+  <KFindings
+    slot="findings"
+    label="What this site uses"
+    items={[
+      { figure: '0', say: 'Cookies set by the pages.', source: collects },
+      { figure: '0', say: 'Trackers or visit counters on the pages.', source: collects },
+      { figure: '0', say: 'Accounts or sign-ins.', source: protectedBy },
+      { figure: '0', say: 'Requests the pages make to other sites.', source: collects },
+    ]}
+  />
 
-  <div class="after-product">
-    <section class="split" aria-labelledby="collects">
-      <h2 id="collects">What the site collects</h2>
-      <div class="split-body">
-        <p>Nothing about you. The pages set no cookies, store nothing in your browser and load nothing from any other site: no fonts, no scripts, no images, no counters. Reading a page or downloading a file is not counted by the site.</p>
-        <p class="head-tag">
-          <span>The service that hosts these pages sees the internet address each request comes from, as every web host does. The site itself adds nothing more.</span>
-          <Draft />
-        </p>
-      </div>
-    </section>
+  <KSection id="collects" title={title('collects')}>
+    <div class="k-prose">
+      <p>Nothing about you. The pages set no cookies, store nothing in your browser and load nothing from any other site: no fonts, no scripts, no images, no counters. Reading a page or downloading a file is not counted by the site.</p>
+      <p>The service that hosts these pages sees the internet address each request comes from, as every web host does. The site itself adds nothing more.</p>
+    </div>
+  </KSection>
 
-    <section class="split" aria-labelledby="contact-form">
-      <h2 id="contact-form">The contact form</h2>
-      <div class="split-body">
-        <p class="head-tag">
-          <span>The <a href="/contact/">contact form</a> is the one place where the site receives anything. What you type is turned into an email and sent to {CONTACT_EMAIL} through the mail service of the company that hosts the site. The site keeps no copy and writes none of it to a log.</span>
-          <Draft />
-        </p>
-        <p>Your email address is used to reply to you and for nothing else. Please leave patient details out of a message; the form stops a message that looks like it holds them.</p>
-      </div>
-    </section>
+  <KSection id="contact-form" title={title('contact-form')}>
+    <div class="k-prose">
+      <p>The <a href="/contact/">contact form</a> is the one place where the site receives anything. What you type is turned into an email and sent to {CONTACT_EMAIL} through the mail service of the company that hosts the site. The site keeps no copy and writes none of it to a log.</p>
+      <p>Your email address is used to reply to you and for nothing else. Please leave patient details out of a message; the form stops a message that looks like it holds them.</p>
+    </div>
+  </KSection>
 
-    <section class="split" aria-labelledby="assistants">
-      <h2 id="assistants">Lookups from AI assistants</h2>
-      <div class="split-body">
-        <p>
-          An AI assistant can look things up in the open tables of laws, bills, federal notices and dates, and in the health centers files (<a href="/data/assistants/">how</a>). The site sees the lookup the assistant sends, not what you typed to the assistant. It answers from its own files and keeps no copy of the lookup.
-        </p>
-        <p>The site does count lookups by kind, so the work goes to the tables people use. One count holds only this:</p>
-        <ul>
-          <li>which lookup it was, such as finding bills or opening one law;</li>
-          <li>the state asked about, and which filters were set;</li>
-          <li>whether an answer was found, and the public law, bill or notice that was opened;</li>
-          <li>the name the assistant program gives itself.</li>
-        </ul>
-        <p>A lookup about health centers is counted the same way, and the count does not hold which health center was asked about.</p>
-        <p>A count never holds the words searched for, a date or anything else typed in, an internet address, or anything that could tell one person from another. The host keeps the counts for three months and then drops them.</p>
-        <p>To keep one sender from flooding the service, the host counts how many lookups an internet address sends in a minute and asks it to wait past 200. The site keeps none of that.</p>
-      </div>
-    </section>
+  <KSection id="assistants" title={title('assistants')}>
+    <div class="k-prose">
+      <p>
+        An AI assistant can look things up in the open tables of laws, bills, federal notices and dates, and in the health centers files (<a href="/data/assistants/">how</a>). The site sees the lookup the assistant sends, not what you typed to the assistant. It answers from its own files and keeps no copy of the lookup.
+      </p>
+      <p>The site does count lookups by kind, so the work goes to the tables people use. One count holds only this:</p>
+      <ul>
+        <li>which lookup it was, such as finding bills or opening one law;</li>
+        <li>the state asked about, and which filters were set;</li>
+        <li>whether an answer was found, and the public law, bill or notice that was opened;</li>
+        <li>the name the assistant program gives itself;</li>
+        <li>the version of the connector protocol it says it uses.</li>
+      </ul>
+      <p>A lookup about health centers is counted the same way, and the count does not hold which health center was asked about.</p>
+      <p>A count never holds the words searched for, a date or anything else typed in, an internet address, or anything that could tell one person from another. The host keeps the counts for three months and then drops them.</p>
+      <p>To keep one sender from flooding the service, the host counts how many lookups an internet address sends in a minute and asks it to wait past 200. The site keeps none of that.</p>
+    </div>
+  </KSection>
 
-    <section class="split" aria-labelledby="files">
-      <h2 id="files">Files you open stay with you</h2>
-      <div class="split-body">
-        <p>
-          Any tool here that reads a file reads it inside your browser, on your own computer. The file is not uploaded. A page that reads a file is not allowed to connect to anything or to post a form, so it has no way to send the file or anything worked out from it.
-        </p>
-        <p>You can check this yourself. The demo counts every request the page makes and shows the count while it reads a file.</p>
-        <div class="btn-row">
-          <a class="btn ghost" href="/writing/no-phi/demo/">Open the demo <Arrow /></a>
-          <a class="btn ghost" href="/writing/no-phi/">How it works</a>
-        </div>
-      </div>
-    </section>
+  <KSection id="files" title={title('files')}>
+    <div class="k-prose">
+      <p>
+        Any tool here that reads a file reads it inside your browser, on your own computer. The file is not uploaded. A page that reads a file is not allowed to connect to anything or to post a form, so it has no way to send the file or anything worked out from it.
+      </p>
+      <p>You can check this yourself. The demo counts every request the page makes and shows the count while it reads a file.</p>
+    </div>
+    <div class="btn-row">
+      <a class="btn ghost" href="/writing/no-phi/demo/">Open the demo <Arrow /></a>
+      <a class="btn ghost" href="/writing/no-phi/">How it works</a>
+    </div>
+  </KSection>
 
-    <section class="split" aria-labelledby="protected">
-      <h2 id="protected">How the site is protected</h2>
-      <div class="split-body">
-        <ul>
-          <li><strong>Plain pages.</strong> Every page is a finished file. There is no sign-in, and no store of anything about a reader. One small program runs, only when the contact form is sent or an AI assistant sends a lookup. It keeps no message and no lookup, only the counts by kind described above.</li>
-          <li><strong>Only its own code runs.</strong> Each page tells your browser to refuse any script, style, image or font that does not come from this site.</li>
-          <li><strong>No way out.</strong> Each page also tells your browser to refuse every outgoing connection the page tries to make. Only the contact page may post a form, and only to this site.</li>
-          <li><strong>No framing.</strong> Other sites cannot show these pages inside their own.</li>
-        </ul>
-      </div>
-    </section>
+  <KSection id="protected" title={title('protected')}>
+    <div class="k-prose">
+      <ul>
+        <li><strong>Plain pages.</strong> Every page is a finished file. There is no sign-in, and no store of anything about a reader. One small program runs, only when the contact form is sent or an AI assistant sends a lookup. It keeps no message and no lookup, only the counts by kind described above.</li>
+        <li><strong>Only its own code runs.</strong> Each page tells your browser to refuse any script, style, image or font that does not come from this site.</li>
+        <li><strong>No way out.</strong> Each page also tells your browser to refuse every outgoing connection the page tries to make. Only the contact page may post a form, and only to this site.</li>
+        <li><strong>No framing.</strong> Other sites cannot show these pages inside their own.</li>
+      </ul>
+    </div>
+  </KSection>
 
-    <section class="split" aria-labelledby="data">
-      <h2 id="data">What is in the data</h2>
-      <div class="split-body">
-        <p>
-          The data comes from public filings that hospitals and health centers make to their states. The filings report totals for an organization. Nothing here describes a patient.
-        </p>
-        <p>Filed figures are never changed. Where two figures in one filing differ, both are kept and the difference is listed in <a href="/methods/#all-differences">Methods</a>.</p>
-      </div>
-    </section>
+  <KSection id="data" title={title('data')}>
+    <div class="k-prose">
+      <p>The data comes from public filings that hospitals and health centers make to their states. The filings report totals for an organization. Nothing here describes a patient.</p>
+      <p>Filed figures are never changed. Where two figures in one filing differ, both are kept and the difference is listed in <a href="/methods/#all-differences">Methods</a>.</p>
+    </div>
+  </KSection>
 
-    <section class="split" aria-labelledby="report">
-      <h2 id="report">Report a problem</h2>
-      <div class="split-body">
-        <p class="head-tag">
-          <span>If you find a security problem with this site, please write to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> or use the <a href="/contact/">contact form</a> before telling anyone else.</span>
-          <Draft />
-        </p>
-        <p>For a figure that looks wrong, see <a href="/about/#corrections">how to report a correction</a>.</p>
-      </div>
-    </section>
-  </div>
-</Base>
+  <KSection id="report" title={title('report')}>
+    <div class="k-prose">
+      <p>If you find a security problem with this site, please write to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> or use the <a href="/contact/">contact form</a> before telling anyone else.</p>
+      <p>For a figure that looks wrong, see <a href="/about/#corrections">how to report a correction</a>.</p>
+    </div>
+  </KSection>
+
+  <KSideNav slot="aside" back={side.back} groups={side.groups} />
+</KPage>

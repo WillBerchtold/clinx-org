@@ -1,133 +1,158 @@
 {
   "template": "contact/index",
-  "hash": "sha256:b7a59eac2aa3bbe8c05f8b6be3a140319b4b3f6bab127a80a0d816482c532c68",
-  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 133b71e) did not change; the screenshots moved outside the repository unchanged. Re-keyed on 1 Dec 2026 when the hash was split from the shared unit (was sha256:47469d960db09ccf247ae67410047bfcfcfcb728c5b57ed7429fb8ab5e3835ad); the review and screenshots are unchanged.",
-  "date": "2026-12-01",
-  "verdict": "FAIL",
+  "hash": "sha256:3d3ed47dd59467825b33a6a9e94fc90cb7d4c290f48a79fcc18b67ceeb249040",
+  "date": "2026-12-03",
+  "verdict": "PASS",
   "reviewer": {
     "role": "checker",
-    "agent": "checker-sweep-26",
-    "run": "a44829da77cd0e49a",
-    "date": "2026-12-01"
+    "agent": "checker",
+    "run": "a5e2528e11b8e0a22",
+    "date": "2026-12-03"
   },
   "builder": {
-    "agent": "git:81e586a"
+    "agent": "git:036da40"
   },
   "samples": [
     "/contact/"
   ],
-  "fixSize": "S",
-  "summary": "A clear contact form in a bubbly 28 px card with a pill Send button, off-scale 64 px and 36 px spacing, an uneven hint gap at 375, and the one-inbox point made three times.",
+  "summary": "Passes: the one blocking claim (C10) is now limited to 340B filing figures and carried by its source; three lows remain open.",
+  "delta": {
+    "of": "sha256:480d9dd64e2dcdb020f707fb29ae5e39ddb14d383ca7d58f6b5576210729b087",
+    "run": "a5e2528e11b8e0a22",
+    "diff": "9af9f74..036da40",
+    "fixed": [
+      "F1"
+    ]
+  },
+  "deltaNote": "Delta of the first review. The diff changes one sentence in src/pages/contact/index.astro and claims row C10. F1 is fixed in the diff and on the built page. check-standard (with the browser) closed with 'All checks pass' on the new build. Measurements are unchanged except that the paragraph is one line longer (page about 26 px taller): gap histograms, radii, overflow (1366 and 375), contrast (0) and console errors (none) match the first run. Items the diff did not touch carry their earlier result, untouched by the diff. Q1 is now a real side-by-side with /registry/ and /writing/whose-pharmacies/ shot on this base.",
   "rubric": {
     "U1": {
       "result": "PASS",
-      "note": "1366 first screen: lede 'A question, a figure that looks wrong, or a tool your clinic needs: send it here. Every message goes to Will Berchtold, who builds ClinX.' Names the reader (a clinic) and what the page is for; the form and the three side notes are all above the fold."
+      "note": "Carried from a5e2528e11b8e0a22; untouched by the diff. The first screen names the reader ('Anyone with a question, a correction or a request for ClinX') and the point (send it here; it goes to Will Berchtold)."
     },
     "U2": {
       "result": "N/A",
-      "note": "Not a data page: a contact form."
+      "note": "A tool step: a contact form with no data to pick, compare or trend."
     },
     "U3": {
       "result": "PASS",
-      "note": "No figures; the side links go one click to /about/#corrections and /privacy/."
+      "note": "Carried from a5e2528e11b8e0a22; untouched by the diff. check-standard 'All checks pass'. The page has no figures; its source links (/about/#corrections, /privacy/) are one click away."
     },
     "U4": {
       "result": "N/A",
-      "note": "Not a data page."
+      "note": "Not a data page: no findings are needed."
     },
     "U5": {
       "result": "PASS",
-      "note": "Side panel sections are headed 'By email', 'A figure looks wrong', 'A security problem'; each form field has a visible label. No tables."
+      "note": "Carried from a5e2528e11b8e0a22; untouched by the diff. Both sections carry headings that say what they hold; the h3 groups are short and plain."
     },
     "S1": {
-      "result": "FAIL",
-      "note": "Measured at 1366: form fields stack 24 px apart (.contact-form gap --s5; rows 376-478, 502-578, 602-879, 903-959) and side sections 24 px padding each side (--s5) - both on scale. Off scale: .contact column gap clamp(2rem,5vw,4rem) = 64 px (4rem; --s7 is 56), .contact-form padding clamp(1.25rem,3.2vw,2.25rem) = 36 px at 1366 and 20 px at 375 (neither a step), lede to form 40 px at 1366 / 24 px at 375 while /terms/ (same PageHead) puts 96 / 56 px between lede and content.",
-      "fix": [
-        "src/styles/contact.css .contact: gap clamp(2rem, 5vw, 4rem) -> clamp(var(--s6), 5vw, var(--s7)).",
-        "src/styles/contact.css .contact-form: padding clamp(1.25rem, 3.2vw, 2.25rem) -> clamp(var(--s4), 3.2vw, var(--s6)).",
-        "Give the space between the PageHead and the first block one token on all PageHead pages: wrap .contact in the same .after-product spacing as /terms/ (margin-top var(--s7)), or set both to one shared value."
-      ]
+      "result": "PASS",
+      "note": "Re-measured on the new build: gap histogram at 1366 is 8 x7, 16 x11, 32 x2, 56 x2 (plus a 3.3 px label-to-hidden-trap gap nobody sees); at 375 it is 4, 8, 12, 16, 24, 32. Same as the first run. check-standard 'All checks pass'."
     },
     "S2": {
-      "result": "FAIL",
-      "note": "Hints under controls: 'Used only to reply to you.' sits 8 px under the email input, 'Please leave out patient details...' 8 px under the textarea, but at 375 'Your message is emailed to will@clinx.org...' sits 12 px under the Send button (.send-row row-gap --s3) - a note closer/further than its siblings. At 1366 that hint sits beside the button (no gap).",
-      "fix": [
-        "src/styles/contact.css .send-row: gap var(--s3) var(--s5) -> var(--s2) var(--s5) so the wrapped hint sits 8 px under the button, like the other hints."
-      ]
+      "result": "PASS",
+      "note": "Re-measured: noteGaps is empty. The hint under the textarea sits the same distance below it as before; the lengthened paragraph does not touch it. check-standard 'All checks pass'."
     },
     "S3": {
       "result": "PASS",
-      "note": "Same PageHead (kicker, h1, lede) and content edge as /terms/ and /privacy/; form on the left, an aside of three ruled sections on the right (stacked under the form at 375). The inputs inside the form card are controls, not nested cards. No lone grid item: Name/Email and Organization/Subject pair evenly, message spans both."
+      "note": "Carried from a5e2528e11b8e0a22; untouched by the diff. Same page form as /contact/sent/ and /contact/problem/ (tool, alone); no box in a box, no stray areas in the new 1366 shot."
     },
     "T1": {
       "result": "PASS",
-      "note": "375: scrollWidth 375 in light and dark, scrollers []; field pairs stack to one column. 1366: 1366. The hidden spam trap (.trap, absolute at left -200vw, 1x1 px, overflow hidden) is visually hidden, not overflow."
+      "note": "Re-measured: scrollWidth 1366 at 1366 px and 375 at 375 px, scrollers empty. check-standard 'All checks pass'."
     },
     "T2": {
       "result": "N/A",
-      "note": "No table."
+      "note": "No table on the page (measure.json tables is empty)."
     },
     "D1": {
       "result": "PASS",
-      "note": "No dollar figures."
+      "note": "No dollar figures (withCents 0, longTails 0). check-standard 'All checks pass'."
     },
     "D2": {
       "result": "PASS",
-      "note": "Scripts off vs on: text 976 vs 987 characters; the only things missing are '0 of 4,000', the live character counter (hidden attribute until the script runs). It is a typing aid, not data: textarea maxlength 4000 still enforces the limit and the form posts to /api/contact with method=post without JavaScript."
+      "note": "Carried from a5e2528e11b8e0a22; untouched by the diff. check-standard ran with scripts off and passes. The changed sentence is plain HTML. Only the character count and the open_ms timer need script."
     },
     "D3": {
       "result": "PASS",
-      "note": "'Contact' is in the main menu and the footer on every page, one click from home; everything about reaching ClinX is on this page."
+      "note": "Carried from a5e2528e11b8e0a22; untouched by the diff. Contact is in the top menu and the footer (one click from home); an 'alone' tool page has no side panel by design."
     },
     "D4": {
       "result": "N/A",
-      "note": "Does not ask for a state."
+      "note": "The page does not ask for a state."
     },
     "Q1": {
       "result": "PASS",
-      "note": "Beside /registry/ and /writing/whose-pharmacies/ 1366 shots: same type system and head form as Whose pharmacies (kicker, display h1, muted lede); clear two-column hierarchy with labelled fields and short display-face side headings. Nothing here is plainly below them apart from the shape issues scored in Q2."
+      "note": "Shot /registry/ and /writing/whose-pharmacies/ on this base and set the 1366 light first screens beside the new contact shot. Those two are data pages (dark hero or byline, big readout figures, a chart); Contact is a tool page with no data, so it carries none of those and is not held to them. Beside them it matches the same typeface, title weight and size, lead and reader-line hierarchy, left edge at 123 px, section headings and spacing rhythm, with a clear primary button and plain annotation. Nothing on it is plainly below them. Lows F2, F3, F4 stay open."
     },
     "Q2": {
-      "result": "FAIL",
-      "note": "Radii (1366): form.contact-form 28px (--r-xl, reads bubbly), every input/select/textarea 14px, Send message button 999px pill, nav current 'Contact' a filled black pill, 20px nav panel, 50% filled kicker dot. Controls share one height (all inputs, select and button 48 px) and one family - that part passes.",
-      "fix": [
-        "src/styles/contact.css .contact-form: border-radius var(--r-xl) -> 10px (or --r-lg once it is 10px); .field input/select/textarea: var(--r-md) -> var(--r-sm) (6px).",
-        "src/styles/layout.css .btn (Send message, accent): border-radius var(--pill) -> var(--r-sm).",
-        "src/styles/tokens.css: --r-md 14px -> 8px, --r-lg 20px -> 10px, --r-xl 28px -> 10px; stop using --pill (999px) on buttons and links (keep it only for a switch).",
-        "src/styles/layout.css: .btn, the Menu toggle, the skip link and .site-nav a[aria-current='page'] -> border-radius var(--r-sm) (6px).",
-        "src/styles/layout.css .kicker .dot: drop the filled 50% circle (use a 4px-radius square mark like the /registry/ kicker, or no mark)."
-      ]
+      "result": "PASS",
+      "note": "Re-measured: radii 6, 8 and 10 px only; no pills; inputs, select, textarea and button share the 44 px kit control family. check-standard 'All checks pass'. Look question F2 (44 px, 6 px, native arrow against the old 48 px, 8 px, drawn chevron) is a kit decision."
     },
     "Q3": {
       "result": "PASS",
-      "note": "Low-contrast text 0 in both themes at both widths. Dark (sample1-1366-dark.png): form card, inputs (darker well), select chevron, Send button (light accent with dark text), side rules and email link all switch; no light box left."
+      "note": "Re-measured: lowContrastCount 0 in all four views, no console errors. Dark shots show dark-theme fields and button; light shots show no dark leftovers."
     },
     "Q4": {
-      "result": "FAIL",
-      "note": "The 'one inbox' point is said three times: lede 'Every message goes to Will Berchtold', side 'The form and the address reach the same inbox.', and the send hint 'Your message is emailed to will@clinx.org.' The 'A figure looks wrong' note says 'Every figure on the site links to its page of the filing' - not current for figures that do not come from filings (laws, federal notices, the health-center payment pages built from Medicare cost reports and Medicaid documents).",
-      "fix": [
-        "src/pages/contact/index.astro aside 'By email': cut 'The form and the address reach the same inbox.' (the address alone is enough).",
-        "Send hint: 'Your message is emailed to {CONTACT_EMAIL}. The site keeps no copy.' -> 'The site keeps no copy.'",
-        "'A figure looks wrong': 'Every figure on the site links to its page of the filing' -> 'Every figure on the site links to its source'."
-      ]
+      "result": "PASS",
+      "note": "F1 fixed: the sentence now reads 'Every figure from a 340B filing links to the page of the filing it was read from…', and row C10 names FilingStatePage.astro, whose own lede says the same. The other 11 rows were true and carried in the first run, and the diff does not touch them. Read the page once against the table: no factual statement without a row. Open lows: F4 (the 'same inbox' sentence)."
     }
   },
+  "findings": [
+    {
+      "id": "F1",
+      "item": "Q4",
+      "level": "blocking",
+      "status": "fixed",
+      "where": "/contact/ 'A figure looks wrong' paragraph; claims row C10",
+      "what": "'Every figure on the site links to its page of the filing' covered the whole site; the source covered only the 340B filing pages.",
+      "fix": "Limited to 'Every figure from a 340B filing', with row C10 text, source and check updated. Confirmed in the diff and on the built page."
+    },
+    {
+      "id": "F2",
+      "item": "Q2",
+      "level": "low",
+      "status": "open",
+      "where": "KField select and the kit's control styles",
+      "what": "Look question: the kit controls (44 px, 6 px radius, native arrow) are at the live look's level, not above it. The live 48 px, 8 px and drawn chevron were slightly roomier; the native arrow sits close to the right edge. The live look should not become the standard.",
+      "fix": "Kit decision only: no change to this page. The coordinator will pass it to the kit's builder."
+    },
+    {
+      "id": "F3",
+      "item": "Q1",
+      "level": "low",
+      "status": "open",
+      "where": "/contact/ #other-ways, h3 groups",
+      "what": "The h3 sits about 24 px under the previous paragraph or link and about 16 px above its own text, so it reads slightly attached to the block above.",
+      "fix": "Kit prose: more space above h3 within .k-prose. For the kit's builder."
+    },
+    {
+      "id": "F4",
+      "item": "Q4",
+      "level": "low",
+      "status": "open",
+      "where": "/contact/ 'By email' group",
+      "what": "'The form and the address reach the same inbox.' says nothing the reader needs; the form's own note already names the address.",
+      "fix": "Cut the sentence and claims row C9."
+    }
+  ],
   "shots": {
     "1366-light": {
-      "path": "templates/contact/index/b7a59eac2aa3/1366-light.jpg",
-      "sha256": "sha256:a2611a08b7c039fad930a72643e4f29544635bf49d5836950ea782f46806f948"
+      "path": "templates/contact/index/3d3ed47dd594/1366-light.jpg",
+      "sha256": "sha256:8da6d021e44d11d67cf70e22431e67e7bbb6fd2dc8a8a14b40794c18ebcfa9c8"
     },
     "1366-dark": {
-      "path": "templates/contact/index/b7a59eac2aa3/1366-dark.jpg",
-      "sha256": "sha256:5541e5e0923acabe092eafb4a9af1dea15095f3745fe5fd23298a136b1c9fd5f"
+      "path": "templates/contact/index/3d3ed47dd594/1366-dark.jpg",
+      "sha256": "sha256:480910938e5d448c6c485a150106f460f692138028b59e9bec1030e8ee2600c7"
     },
     "375-light": {
-      "path": "templates/contact/index/b7a59eac2aa3/375-light.jpg",
-      "sha256": "sha256:ae52f721d552e7259ac5e30874df0e6864ee3bba1519dbd1c75ed1c89606f248"
+      "path": "templates/contact/index/3d3ed47dd594/375-light.jpg",
+      "sha256": "sha256:74a5815fcc5114471f267366c017ec4e70da4af6ed661221643446e8e75acaf4"
     },
     "375-dark": {
-      "path": "templates/contact/index/b7a59eac2aa3/375-dark.jpg",
-      "sha256": "sha256:52c71d6145bb6b5ca8d030075428db30f28b5b637a6ae201c5caef13b63bf37d"
+      "path": "templates/contact/index/3d3ed47dd594/375-dark.jpg",
+      "sha256": "sha256:35f45380aaf412a74dd00aac129930e316dbae007a57b7ba4b48ba42aee2da5b"
     }
   }
 }

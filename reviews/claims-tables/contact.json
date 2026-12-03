@@ -1,0 +1,95 @@
+{
+  "template": "contact/index",
+  "covers": [
+    "/contact/"
+  ],
+  "pages": [
+    "/contact/"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "page": "/contact/",
+      "text": "Every message goes to Will Berchtold, who builds ClinX.",
+      "source": "src/lib/site.ts (CONTACT_EMAIL) and wrangler.jsonc",
+      "check": "The worker sends each message to CONTACT_EMAIL, the builder's address."
+    },
+    {
+      "id": "C2",
+      "page": "/contact/",
+      "text": "A question, a figure that looks wrong, or a tool your clinic needs: send it here.",
+      "source": "ClinX's statement",
+      "check": "What the form is for; matches the subjects in src/lib/contact-topics.ts."
+    },
+    {
+      "id": "C3",
+      "page": "/contact/",
+      "text": "Used only to reply to you.",
+      "source": "/privacy/ and worker/contact.ts",
+      "check": "The address goes only into the reply-to of the sent message; the privacy page says the same."
+    },
+    {
+      "id": "C4",
+      "page": "/contact/",
+      "text": "Choose a subject",
+      "source": "src/lib/contact-topics.ts (CONTACT_TOPICS)",
+      "check": "The select lists the six subjects the worker accepts."
+    },
+    {
+      "id": "C5",
+      "page": "/contact/",
+      "text": "Please leave out patient details. Nothing here needs them.",
+      "source": "worker/contact.ts (the patient-details screen)",
+      "check": "The worker stops a message that looks like it holds patient details (the problem page's patient-details reason)."
+    },
+    {
+      "id": "C6",
+      "page": "/contact/",
+      "text": "of 4,000",
+      "source": "src/lib/contact-topics.ts (CONTACT_LIMITS.message)",
+      "check": "The message limit is 4000 characters."
+    },
+    {
+      "id": "C7",
+      "page": "/contact/",
+      "text": "Your message is emailed to will@clinx.org.",
+      "source": "src/lib/site.ts (CONTACT_EMAIL)",
+      "check": "CONTACT_EMAIL is will@clinx.org."
+    },
+    {
+      "id": "C8",
+      "page": "/contact/",
+      "text": "The site keeps no copy.",
+      "source": "worker/contact.ts and /privacy/",
+      "check": "The worker stores nothing; it sends the email and redirects."
+    },
+    {
+      "id": "C9",
+      "page": "/contact/",
+      "text": "The form and the address reach the same inbox.",
+      "source": "src/lib/site.ts (CONTACT_EMAIL)",
+      "check": "Both go to CONTACT_EMAIL."
+    },
+    {
+      "id": "C10",
+      "page": "/contact/",
+      "text": "Every figure from a 340B filing links to the page of the filing it was read from, so a correction can be checked against the source.",
+      "source": "src/components/FilingStatePage.astro (the 340B filing pages under /scorecard/)",
+      "check": "Each figure on a state filing page links to the page of the filing or report it was read from (FilingStatePage says so in its own lede)."
+    },
+    {
+      "id": "C11",
+      "page": "/contact/",
+      "text": "Please write before telling anyone else.",
+      "source": "/privacy/ (reporting a security problem)",
+      "check": "The privacy page asks for the same."
+    },
+    {
+      "id": "C12",
+      "page": "/contact/",
+      "text": "sets out how the site is protected.",
+      "source": "/privacy/",
+      "check": "The privacy page has the security section."
+    }
+  ]
+}

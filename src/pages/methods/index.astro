@@ -1,14 +1,17 @@
 ---
-import '../../styles/pages.css';
-import Base from '../../layouts/Base.astro';
-import OnPage from '../../components/OnPage.astro';
-import PageHead from '../../components/PageHead.astro';
-import { buildViews, buildWorkbookViews, comparabilityFollowOns, comparabilityParagraph, compareNames, formatFigure, getDataset } from '../../lib/data';
+import KPage from '../../components/kit/KPage.astro';
+import KHead from '../../components/kit/KHead.astro';
+import KSection from '../../components/kit/KSection.astro';
+import KSideNav from '../../components/kit/KSideNav.astro';
+import KTable from '../../components/kit/KTable.astro';
+import KActions from '../../components/kit/KActions.astro';
+import KDoc from '../../components/kit/KDoc.astro';
+import { buildViews, buildWorkbookViews, compareNames, formatFigure, getDataset } from '../../lib/data';
 import { anyFormSpec } from '../../lib/forms';
-import { renderInline, renderSections } from '../../lib/markdown';
+import { parseSections, type Block } from '../../lib/doc-blocks';
 import { drawFiguresInText } from '../../lib/money';
 import { stateName } from '../../lib/states';
-import { HC_HOME } from '../../lib/site';
+import { HC_HOME, REPOSITORIES } from '../../lib/site';
 import { recordsSource } from '../../lib/hc-records';
 import { FUNDING_HOME } from '../../lib/hc-funding';
 import { AREAS_PATH } from '../../lib/hc-areas';
@@ -48,12 +51,15 @@ const whose = (filingId: string): { name: string; href: string } | null => {
   return { name: f.recordKind === 'state_report_totals' ? totals : e.nameAsFiled, href: `${where}#differences` };
 };
 
-// The comparability paragraph gets its own heading below, so it is taken out of section 5 here.
-const paragraph = comparabilityParagraph(data);
-const followOns = comparabilityFollowOns(data);
-const sections = renderSections(followOns.reduce((text, p) => text.replace(p, ''), data.methodsMarkdown.replace(paragraph, '')));
+// The first part is the dataset's methods file, drawn from the file section by section (KDoc).
+const DOC_FILE = 'src/data/dataset/METHODS.md';
+const docSource = { href: `${REPOSITORIES.dataset}/blob/main/METHODS.md`, label: 'METHODS.md in the dataset repository' };
+const sections = parseSections(data.methodsMarkdown);
 const intro = sections.find((s) => s.title === '');
 const numbered = sections.filter((s) => s.title !== '');
+// Other pages link to the paragraph on why two filers' shares are not directly comparable (#not-comparable).
+const notComparable = (blocks: Block[]): number => blocks.findIndex((b) => b.kind === 'p' && b.text.startsWith("**Why two filers' shares are not directly comparable.**"));
+if (!numbered.some((s) => notComparable(s.blocks) > 0)) throw new Error('METHODS.md: the paragraph on why two filers\' shares are not directly comparable was not found');
 
 const differences = [...data.discrepancies].sort((a, b) => {
   const nameA = whose(a.filingId)?.name ?? a.filingId;
@@ -65,135 +71,164 @@ const recordYears = `${records.years[0]} to ${records.latest_year}`;
 const readTwice = Object.values(records.workbooks).every((w) => w.reads === 'two_reads');
 const formCount = differences.filter((d) => d.basis === 'form').length;
 const comparisonCount = differences.length - formCount;
+
+// The table of every difference, as kit rows: the filing or report row links to where it is shown.
+const differenceRows = differences.map((d) => {
+  const owner = whose(d.filingId);
+  return {
+    owner: owner ? { text: owner.name, href: owner.href } : { text: d.filingId, mono: true },
+    rule: { text: d.rule, mono: true },
+    basis: { text: d.basis, mono: true },
+    expected: formatFigure(d.expected, d.unit),
+    filed: formatFigure(d.filed, d.unit),
+    difference: formatFigure(d.difference, d.unit, true),
+    note: drawFiguresInText(d.note),
+  };
+});
+const filingCount = new Set(differences.map((d) => d.filingId)).size;
+const title = (s: { title: string }): string => s.title.replace(/^\d+\.\s*/, '');
+const side = {
+  back: { href: '/', label: 'ClinX' },
+  groups: [
+    { label: '340B Scorecard', links: numbered.map((s) => ({ href: `#${s.id}`, label: title(s) })) },
+    {
+      label: 'Health centers',
+      links: [
+        { href: '#health-centers', label: 'How the pages are made' },
+        { href: '#health-centers-records', label: 'The records' },
+        { href: '#health-centers-funding', label: 'The funding calendar' },
+        { href: '#health-centers-areas', label: 'The shortage areas' },
+        { href: '#health-centers-medicare', label: 'Medicare and Medicaid' },
+      ],
+    },
+    { label: 'All ClinX data', links: [{ href: '#fetching', label: 'How ClinX fetches public files' }] },
+  ],
+};
 ---
 
-<Base
+<KPage
+  type="story"
   title="Methods: how ClinX sources and checks its data"
   crumbs={[{ name: 'Methods', path: '/methods/' }]}
   description="Where the figures come from, how they were checked, how each measure is calculated, every difference found between the figures of one filing or report, and how the health centers pages are made."
 >
-  <PageHead title="Methods" trail={[{ label: 'ClinX' }]}>
-    <p class="lede">Where the figures come from, how they were checked, and how each measure is calculated. The first part covers the 340B Scorecard, and the second covers the health centers pages.</p>
-    <p class="btn-row">
-      {numbered[0] && <a class="btn ghost" href={`#${numbered[0].id}`}>340B methods</a>}
-      <a class="btn ghost" href="#health-centers">Health centers methods</a>
+  <KHead
+    slot="head"
+    title="Methods"
+    trail={[{ label: 'ClinX', href: '/' }, { label: 'Methods' }]}
+    why="Where the figures come from, how they were checked, and how each measure is calculated. The first part covers the 340B Scorecard, and the second covers the health centers pages."
+    reader="Anyone checking a figure on ClinX,"
+    use="use this page to see where it came from and how it was worked out."
+  >
+    <KActions
+      actions={[
+        ...(numbered[0] ? [{ href: `#${numbered[0].id}`, label: '340B methods', kind: 'ghost' as const }] : []),
+        { href: '#health-centers', label: 'Health centers methods', kind: 'ghost' },
+      ]}
+    />
+  </KHead>
+
+  <div class="k-prose">
+    <p>
+      The first part of this page is the 340B dataset's methods file, drawn from <a href={docSource.href}>{docSource.label}</a> when the site is built. Its words are the dataset's. The second part says how the health centers pages are made.
     </p>
-    <OnPage title="Methods" items={[...numbered.map((s) => ({ id: s.id, label: s.title.replace(/^\d+\.\s*/, '') })), { id: 'health-centers', label: 'Health centers' }, { id: 'fetching', label: 'How ClinX fetches public files' }]} />
-  </PageHead>
+  </div>
+  {intro && <KDoc id="doc-intro" blocks={intro.blocks} file={DOC_FILE} source={docSource} />}
 
-  <div class="prose doc-page">
-  {intro && <Fragment set:html={intro.html} />}
-
-  <p class="doc-part" id="part-340b">340B Scorecard</p>
   {
-    numbered.map((s) => (
-      <>
-        <h2 id={s.id}>{s.title}</h2>
-        <Fragment set:html={s.html} />
+    numbered.map((s, i) => (
+      <KSection id={s.id} title={s.title} {...(i === 0 ? { label: '340B Scorecard' } : {})}>
+        {notComparable(s.blocks) > 0 ? (
+          <Fragment>
+            <KDoc id={`doc-${s.id}`} blocks={s.blocks.slice(0, notComparable(s.blocks))} file={DOC_FILE} source={docSource} />
+            <div id="not-comparable">
+              <KDoc id="doc-not-comparable" blocks={s.blocks.slice(notComparable(s.blocks))} file={DOC_FILE} source={docSource} />
+            </div>
+          </Fragment>
+        ) : (
+          <KDoc id={`doc-${s.id}`} blocks={s.blocks} file={DOC_FILE} source={docSource} />
+        )}
 
         {s.title.startsWith('4.') && (
-          <>
-            <h3 id="all-differences">All differences, by filing</h3>
-            <p>
-              {differences.length} differences across {new Set(differences.map((d) => d.filingId)).size} filings, reports and report rows: {formCount} under a <code>form</code> rule and {comparisonCount} under a <code>comparison</code> rule. Nothing was changed; both figures are kept as filed.
-            </p>
-            <div class="table-wrap wide all-differences" tabindex="0" role="group" aria-label="All differences, a table that scrolls sideways">
-              <table>
-                <caption><span>Every difference found between two figures in one filing or report</span></caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Filing or report row</th>
-                    <th scope="col">Rule</th>
-                    <th scope="col">Basis</th>
-                    <th scope="col" class="num">Expected</th>
-                    <th scope="col" class="num">Filed</th>
-                    <th scope="col" class="num">Difference</th>
-                    <th scope="col">Note</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {differences.map((d) => {
-                    const owner = whose(d.filingId);
-                    return (
-                      <tr>
-                        <th scope="row">{owner ? <a href={owner.href}>{owner.name}</a> : d.filingId}</th>
-                        <td><code>{d.rule.split('=').map((part, i) => (i === 0 ? part : <>=<wbr />{part}</>))}</code></td>
-                        <td><code>{d.basis}</code></td>
-                        <td class="num">{formatFigure(d.expected, d.unit)}</td>
-                        <td class="num">{formatFigure(d.filed, d.unit)}</td>
-                        <td class="num">{formatFigure(d.difference, d.unit, true)}</td>
-                        <td>{drawFiguresInText(d.note)}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </>
+          <KTable
+            id="all-differences"
+            title="All differences, by filing"
+            point={`${differences.length} differences across ${filingCount} filings, reports and report rows: ${formCount} under a form rule and ${comparisonCount} under a comparison rule. Nothing was changed; both figures are kept as filed.`}
+            columns={[
+              { key: 'owner', label: 'Filing or report row' },
+              { key: 'rule', label: 'Rule', kind: 'words' },
+              { key: 'basis', label: 'Basis', kind: 'words' },
+              { key: 'expected', label: 'Expected' },
+              { key: 'filed', label: 'Filed' },
+              { key: 'difference', label: 'Difference' },
+              { key: 'note', label: 'Note', kind: 'words' },
+            ]}
+            rows={differenceRows}
+            source={{ href: '/scorecard/', label: 'the filings and reports on the 340B Scorecard, each linked from its row' }}
+            width="wide"
+          />
         )}
 
-        {s.title.startsWith('5.') && (
-          <>
-            <h3 id="not-comparable">Why two filers' shares are not directly comparable</h3>
-            <p set:html={renderInline(paragraph.replace("**Why two filers' shares are not directly comparable.**", '').trim())} />
-            {followOns.map((p) => <p set:html={renderInline(p)} />)}
-          </>
-        )}
-      </>
+      </KSection>
     ))
   }
 
-  <p class="doc-part" id="part-health-centers">Health centers</p>
-  <h2 id="health-centers">How the health centers pages are made</h2>
-  <p>
-    The <a href={HC_HOME}>health centers pages</a> are built from files that federal agencies offer for download. A separate program saves each file unchanged, keeps only the fields on a written list for each part, and writes plain tables from what it kept. A field that is not on the list is dropped when the file is read, so nothing that names a person is kept. Each part has a check that rebuilds its tables from the kept files and compares them with the tables on file.
-  </p>
-  <p>
-    A published value is printed as the agency published it. If ClinX calculates a number, the page says it was calculated by ClinX. Every page states the day of the file it shows and links to the agency's own file or page. A count is a count of rows in the agency's file on that day. No health center, area or state is ranked or compared with another.
-  </p>
-  <h3 id="health-centers-records">The records</h3>
-  <p>
-    The <a href={`${HC_HOME}records/`}>records</a> come from HRSA's yearly Uniform Data System workbooks for {recordYears}. ClinX keeps the rows of the listed health centers and the columns it knows. A value is the text HRSA published. HRSA's three marks are kept and shown in words: no entry, withheld because the number is small, and withheld to protect confidentiality. Text a health center typed into an "other" or "specify" column is not kept.
-  </p>
-  <p>
-    ClinX has one rule of its own. In a column that counts patients, a published whole number from 1 to 15 is withheld, and the page says "Withheld by ClinX".{readTwice ? ' Each workbook is read a second time after LibreOffice converts it to a CSV file, and the two reads are compared cell by cell. They agree on every cell.' : ''}
-  </p>
-  <h3 id="health-centers-funding">The funding calendar</h3>
-  <p>
-    The <a href={FUNDING_HOME}>funding calendar</a> reads two public services. Grants.gov gives a record for each HRSA opportunity that is forecast or posted. The Federal Register gives the documents of the last twelve months that answer two questions: documents from HRSA that contain the phrase "health center", and documents from any agency that contain the phrase "federally qualified health center".
-  </p>
-  <p>
-    A date is kept as the agency wrote it, and the day it names is stored without converting a time zone. A date that HRSA labels as estimated is marked Estimated everywhere. The name, phone number and email address of the agency contact on a Grants.gov record are not kept, and email addresses and phone numbers inside a free text are removed by pattern.
-  </p>
-  <h3 id="health-centers-areas">The shortage areas</h3>
-  <p>
-    The <a href={AREAS_PATH}>shortage areas</a> come from five files that HRSA publishes at data.hrsa.gov and refreshes daily: shortage areas for primary care, dental health and mental health, medically underserved areas and populations, and health center sites. ClinX saves each file with its address, the time it was retrieved and its SHA-256. HRSA publishes one row for each county, county subdivision or census tract of a designation. ClinX counts those rows and does not copy them.
-  </p>
-  <p>
-    The telephone number, web address and billing numbers of a site, and the members of Congress named in the file, are dropped when the file is read. Each new copy is compared with the one before, and the differences are added to a table of changes. A date in HRSA's file may be earlier than the day a copy first shows the change. The files do not say why a designation changed.
-  </p>
+  <KSection id="health-centers" title="How the health centers pages are made" label="Health centers">
+    <div class="k-prose">
+      <p>
+        The <a href={HC_HOME}>health centers pages</a> are built from files that federal agencies offer for download. A separate program saves each file unchanged, keeps only the fields on a written list for each part, and writes plain tables from what it kept. A field that is not on the list is dropped when the file is read, so nothing that names a person is kept. Each part has a check that rebuilds its tables from the kept files and compares them with the tables on file.
+      </p>
+      <p>
+        A published value is printed as the agency published it. If ClinX calculates a number, the page says it was calculated by ClinX. Every page states the day of the file it shows and links to the agency's own file or page. A count is a count of rows in the agency's file on that day. No health center, area or state is ranked or compared with another.
+      </p>
+      <h3 id="health-centers-records">The records</h3>
+      <p>
+        The <a href={`${HC_HOME}records/`}>records</a> come from HRSA's yearly Uniform Data System workbooks for {recordYears}. ClinX keeps the rows of the listed health centers and the columns it knows. A value is the text HRSA published. HRSA's three marks are kept and shown in words: no entry, withheld because the number is small, and withheld to protect confidentiality. Text a health center typed into an "other" or "specify" column is not kept.
+      </p>
+      <p>
+        ClinX has one rule of its own. In a column that counts patients, a published whole number from 1 to 15 is withheld, and the page says "Withheld by ClinX".{readTwice ? ' Each workbook is read a second time after LibreOffice converts it to a CSV file, and the two reads are compared cell by cell. They agree on every cell.' : ''}
+      </p>
+      <h3 id="health-centers-funding">The funding calendar</h3>
+      <p>
+        The <a href={FUNDING_HOME}>funding calendar</a> reads two public services. Grants.gov gives a record for each HRSA opportunity that is forecast or posted. The Federal Register gives the documents of the last twelve months that answer two questions: documents from HRSA that contain the phrase "health center", and documents from any agency that contain the phrase "federally qualified health center".
+      </p>
+      <p>
+        A date is kept as the agency wrote it, and the day it names is stored without converting a time zone. A date that HRSA labels as estimated is marked Estimated everywhere. The name, phone number and email address of the agency contact on a Grants.gov record are not kept, and email addresses and phone numbers inside a free text are removed by pattern.
+      </p>
+      <h3 id="health-centers-areas">The shortage areas</h3>
+      <p>
+        The <a href={AREAS_PATH}>shortage areas</a> come from five files that HRSA publishes at data.hrsa.gov and refreshes daily: shortage areas for primary care, dental health and mental health, medically underserved areas and populations, and health center sites. ClinX saves each file with its address, the time it was retrieved and its SHA-256. HRSA publishes one row for each county, county subdivision or census tract of a designation. ClinX counts those rows and does not copy them.
+      </p>
+      <p>
+        The telephone number, web address and billing numbers of a site, and the members of Congress named in the file, are dropped when the file is read. Each new copy is compared with the one before, and the differences are added to a table of changes. A date in HRSA's file may be earlier than the day a copy first shows the change. The files do not say why a designation changed.
+      </p>
 
-  <h3 id="health-centers-medicare">Medicare and Medicaid</h3>
-  <p>
-    <a href={`${HC_HOME}#medicare-heading`}>Medicare's per-visit rate</a> comes from CMS's own transmittals and rules. Each year's rate is shown with the sentence from CMS that states it. The change from the year before is ClinX's arithmetic, and the build stops unless it matches the update CMS states, quoted in CMS's own words. The area factors come from CMS's factor files.
-  </p>
-  <p>
-    The cost reports come from CMS's file of health center cost reports (Form CMS-224-14). ClinX keeps the reports of Rhode Island and Massachusetts health centers and the worksheet cells on a written list, each number as filed. The names of the people who sign a report are not kept, and no number is added to another. A report is tied to a health center in only two ways: its grant number field holds that health center's exact grant number, or a check written down with its reason ties it. That check needs the same Medicare number's other reports to hold the exact grant number, and the report's street number and ZIP code to match the health center's HRSA record. A report that fits neither way reads not_tied and counts toward no health center.
-  </p>
-  <p>
-    For each state read so far ({medicaidStates}), ClinX lists {medicaid.fields / Math.max(medicaid.states.length, 1)} fields of how its Medicaid program pays health centers. A field gets a value only when its words are quoted from a saved copy of the state's own document, the quote is found in that copy, and a separate checker agrees that the value says no more than the quote. Until then the field reads not confirmed and holds no value. {medicaid.confirmed === 0 ? 'No field is confirmed yet.' : `${medicaidConfirmed}. The other fields read not confirmed.`} The fields are shown on <a href={`${HC_HOME}#medicaid-heading`}>the health centers page</a>.
-  </p>
+      <h3 id="health-centers-medicare">Medicare and Medicaid</h3>
+      <p>
+        <a href={`${HC_HOME}#medicare-heading`}>Medicare's per-visit rate</a> comes from CMS's own transmittals and rules. Each year's rate is shown with the sentence from CMS that states it. The change from the year before is ClinX's arithmetic, and the build stops unless it matches the update CMS states, quoted in CMS's own words. The area factors come from CMS's factor files.
+      </p>
+      <p>
+        The cost reports come from CMS's file of health center cost reports (Form CMS-224-14). ClinX keeps the reports of Rhode Island and Massachusetts health centers and the worksheet cells on a written list, each number as filed. The names of the people who sign a report are not kept, and no number is added to another. A report is tied to a health center in only two ways: its grant number field holds that health center's exact grant number, or a check written down with its reason ties it. That check needs the same Medicare number's other reports to hold the exact grant number, and the report's street number and ZIP code to match the health center's HRSA record. A report that fits neither way reads not_tied and counts toward no health center.
+      </p>
+      <p>
+        For each state read so far ({medicaidStates}), ClinX lists {medicaid.fields / Math.max(medicaid.states.length, 1)} fields of how its Medicaid program pays health centers. A field gets a value only when its words are quoted from a saved copy of the state's own document, the quote is found in that copy, and a separate checker agrees that the value says no more than the quote. Until then the field reads not confirmed and holds no value. {medicaid.confirmed === 0 ? 'No field is confirmed yet.' : `${medicaidConfirmed}. The other fields read not confirmed.`} The fields are shown on <a href={`${HC_HOME}#medicaid-heading`}>the health centers page</a>.
+      </p>
+    </div>
+  </KSection>
 
-  <p class="doc-part" id="part-all">All ClinX data</p>
-  <h2 id="fetching">How ClinX fetches public files</h2>
-  <p>
-    Small programs fetch many of the public files ClinX uses. Each of them introduces itself by name, <code>ClinX Open Data Reader (+https://clinx.org/methods/)</code>, with a link back to this page, so the people who run a site can see who is asking and why.
-  </p>
-  <p>
-    A program asks for one file at a time. It saves each official file unchanged and records the address it came from, the file's size and its SHA-256, so anyone can check that a saved copy matches what the state published.
-  </p>
-  <p>
-    If a site shows a robot check, the program stops there. It never answers the check and never works past it. Where a site turns programs away, Claude opens the page in a browser and reads it.
-  </p>
-  </div>
-</Base>
+  <KSection id="fetching" title="How ClinX fetches public files" label="All ClinX data">
+    <div class="k-prose">
+      <p>
+        Small programs fetch many of the public files ClinX uses. Each of them introduces itself by name, <code>ClinX Open Data Reader (+https://clinx.org/methods/)</code>, with a link back to this page, so the people who run a site can see who is asking and why.
+      </p>
+      <p>
+        A program asks for one file at a time. It saves each official file unchanged and records the address it came from, the file's size and its SHA-256, so anyone can check that a saved copy matches what the state published.
+      </p>
+      <p>
+        If a site shows a robot check, the program stops there. It never answers the check and never works past it. Where a site turns programs away, Claude opens the page in a browser and reads it.
+      </p>
+    </div>
+  </KSection>
+
+  <KSideNav slot="aside" back={side.back} groups={side.groups} />
+</KPage>

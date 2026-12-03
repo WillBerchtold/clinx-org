@@ -1,150 +1,159 @@
 ---
 /**
  * Federal rules and notices that name the 340B program: the dates still ahead, then every document
- * since January 2025, the ones about 340B first, then the ones with a part on it, then a short list
- * of the ones that only mention it.
+ * since January 2025 in one list, the ones about 340B first, then the ones with a part on it, then
+ * the ones that only mention it, each group newest first. A filter narrows the list by kind and role.
  * Everything shown comes from the notices table (src/lib/notices.ts) and the calendar made from it.
  */
-import '../../styles/scorecard.css';
-import '../../styles/laws.css';
-import '../../styles/bills.css';
-import '../../styles/calendar.css';
-import '../../styles/notices.css';
-import Base from '../../layouts/Base.astro';
-import CalendarRows from '../../components/CalendarRows.astro';
-import NoticeCard from '../../components/NoticeCard.astro';
-import PageHead from '../../components/PageHead.astro';
+import KPage from '../../components/kit/KPage.astro';
+import KHead from '../../components/kit/KHead.astro';
+import KSection from '../../components/kit/KSection.astro';
+import KEvents from '../../components/kit/KEvents.astro';
+import KEntries from '../../components/kit/KEntries.astro';
+import KFilter from '../../components/kit/KFilter.astro';
+import KTagKey from '../../components/kit/KTagKey.astro';
+import KNoted from '../../components/kit/KNoted.astro';
+import KFacts from '../../components/kit/KFacts.astro';
+import KActions from '../../components/kit/KActions.astro';
+import KSideNav from '../../components/kit/KSideNav.astro';
 import { formatDate } from '../../lib/data';
-import { byMonth, calendarFilePath, calendarPath, comingUp, eventsOf, getCalendar } from '../../lib/calendar';
-import { AGENCIES, NOTICES_HOME, NOTICE_TYPES, TYPE_NOTES, getNotices, pilotStart, rankOf, typeLabel } from '../../lib/notices';
+import { BILLS_HOME } from '../../lib/bills';
+import { CALENDAR_HOME, byMonth, calendarFilePath, calendarPath, comingUp, eventsOf, getCalendar } from '../../lib/calendar';
+import type { CalendarEvent } from '../../lib/calendar';
+import { datedEvents } from '../../lib/kit-calendar';
+import { noticeEntries, noticeTagKey } from '../../lib/kit-notices';
+import { AGENCIES, NOTICE_TYPES, TYPE_NOTES, getNotices, openForComment, pilotStart, typeLabel } from '../../lib/notices';
 import { PILOT_HOME } from '../../lib/pilot';
 import { numberWordCap } from '../../lib/site';
 
 const data = getNotices();
 const calendar = getCalendar();
 const ahead = comingUp(eventsOf(calendar, AGENCIES), calendar.retrieved);
-const about = data.notices.filter((n) => rankOf(n) === 0);
-const part = data.notices.filter((n) => rankOf(n) === 1);
-const mentions = data.notices.filter((n) => rankOf(n) === 2);
 const pilotDay = pilotStart(data);
 const first = data.notices[data.notices.length - 1]!;
 const since = formatDate(first.published).replace(/^\d+ /, '');
-const count = (n: number): string => `${n} ${n === 1 ? 'document' : 'documents'}`;
-const groups = [
-  { id: 'about', title: 'About 340B', notices: about },
-  { id: 'part', title: 'With a part on 340B', notices: part },
-].filter((g) => g.notices.length > 0);
+const read = formatDate(data.retrieved);
+const source = { href: '/data/#notices', label: 'The 340B notices table (notices.csv)', date: read };
+
+// One list: the documents about 340B, then those with a part on it, then those that mention it, then any
+// not yet sorted (published since ClinX last read the list); each group newest first.
+const GROUPS = ['main', 'part', 'mention', 'unread'] as const;
+type Group = (typeof GROUPS)[number];
+const groupOf = (n: (typeof data.notices)[number]): Group => (n.role === '' ? 'unread' : n.role);
+const groupLabel = (g: Group): string => (g === 'unread' ? 'Not yet sorted' : data.roleLabels.get(g)!);
+const ordered = [...data.notices].sort((a, b) => GROUPS.indexOf(groupOf(a)) - GROUPS.indexOf(groupOf(b)));
+const entries = noticeEntries(ordered, data).map((entry, i) => ({ ...entry, facets: { ...entry.facets, role: groupOf(ordered[i]!) } }));
+const inGroup = (g: Group) => data.notices.filter((n) => groupOf(n) === g).length;
+const groupsShown = GROUPS.filter((g) => inGroup(g) > 0);
+const open = data.notices.filter((n) => openForComment(n, data.retrieved)).length;
+const typesShown = NOTICE_TYPES.filter((type) => data.notices.some((n) => n.type === type));
+const docs = (n: number): string => `${n === 1 ? 'document' : 'documents'}`;
+const unread = inGroup('unread');
+const order = `The ${inGroup('main')} ${docs(inGroup('main'))} about 340B come first, then the ${inGroup('part')} with a part on it, then the ${inGroup('mention')} that mention it${unread > 0 ? `, then ${unread === 1 ? 'one' : unread} published since ClinX last sorted the list` : ''}; each group newest first.`;
+
+const lead = {
+  main: { figure: String(data.notices.length), say: `rules, proposed rules and notices in the Federal Register since ${since} name the 340B program.`, source },
+  rest: [
+    { figure: String(inGroup('main')), say: `${inGroup('main') === 1 ? 'is' : 'are'} about the program itself.`, source },
+    { figure: String(inGroup('part')), say: `${inGroup('part') === 1 ? 'has' : 'have'} a part on it.`, source },
+    { figure: String(inGroup('mention')), say: `${inGroup('mention') === 1 ? 'mentions' : 'mention'} it in passing.`, source },
+    ...(open > 0 ? [{ figure: String(open), say: `${open === 1 ? 'is' : 'are'} still open for comment.`, source }] : []),
+  ],
+};
+
+// A document's title is shown on its first row in the dates ahead only; later rows name it by its link.
+const titled = new Set<string>();
+const rowsOf = (list: readonly CalendarEvent[]) =>
+  datedEvents(list).map((row, i) => {
+    const key = list[i]!.noticeId;
+    if (row.title === undefined || key === '') return row;
+    if (titled.has(key)) {
+      const { title: _shown, ...rest } = row;
+      return rest;
+    }
+    titled.add(key);
+    return row;
+  });
 ---
 
-<Base
+<KPage
+  type="directory"
   title="Federal rules and notices on 340B"
-  crumbs={[{ name: 'Federal notices', path: NOTICES_HOME }]}
   description={`${data.notices.length} rules, proposed rules and notices in the Federal Register since ${since} that name the 340B program: what each one does in a sentence, its comment deadline and the day it takes effect.`}
 >
-  <PageHead title="Federal rules and notices on 340B" trail={[{ label: '340B' }]}>
-    <p class="lede">
-      {numberWordCap(data.notices.length)} rules, proposed rules and notices published in the Federal Register since {since} name the 340B program. Here is what each one does about 340B, the day comments close, the day it takes effect, and where to read it.
-    </p>
-  </PageHead>
+  <KHead
+    slot="head"
+    title="Federal rules and notices on 340B"
+    trail={[{ label: 'ClinX', href: '/' }, { label: 'Federal notices' }]}
+    why={`${numberWordCap(data.notices.length)} rules, proposed rules and notices published in the Federal Register since ${since} name the 340B program. A rule can change what a covered entity is paid or how it buys drugs, and a proposed rule can be commented on until its deadline.`}
+    reader="340B program staff at covered entities, and anyone following federal 340B rules,"
+    use="use this page to see what each document does about 340B, when comments close, when it takes effect, and where to read it."
+    updated={read}
+    source={source}
+    lead={lead}
+  />
 
-  <div class="law-layout">
-    <div class="law-list">
-      {
-        ahead.length > 0 && (
-          <section class="cal-section" id="ahead" aria-labelledby="ahead-title">
-            <h2 id="ahead-title">Dates ahead</h2>
-            {byMonth(ahead).map((group) => (
-              <div class="cal-month">
-                <h3 class="label">{group.label}</h3>
-                <CalendarRows events={group.events} />
-              </div>
-            ))}
-          </section>
-        )
-      }
+  {
+    ahead.length > 0 && (
+      <KSection id="ahead" title="Dates ahead" point="Comment deadlines and the days rules take effect, for the documents about 340B or with a part on it, from the federal agencies calendar. Every document’s own dates are in its entry below.">
+        {byMonth(ahead).map((group) => (
+          <KEvents id={`ahead-${group.month}`} title={group.label} events={rowsOf(group.events)} />
+        ))}
+      </KSection>
+    )
+  }
 
-      {
-        groups.map((group) => (
-          <section class="bill-session" id={group.id} aria-labelledby={`${group.id}-title`}>
-            <header class="bill-session-head">
-              <h2 id={`${group.id}-title`}>{group.title}</h2>
-              <p>{count(group.notices.length)}, newest first</p>
-            </header>
-            {group.notices.map((notice) => (
-              <NoticeCard notice={notice} data={data} />
-            ))}
-          </section>
-        ))
-      }
+  <KSection id="documents" title="Every document" point={order}>
+    <KFilter
+      list="documents"
+      label="Search the documents"
+      placeholder="A citation, a word of the title, an agency"
+      things="documents"
+      selects={[
+        { key: 'role', label: 'How it treats 340B', all: 'All documents', options: groupsShown.map((g) => ({ value: g, label: groupLabel(g) })) },
+        { key: 'type', label: 'Kind', all: 'All kinds', options: typesShown.map((type) => ({ value: type.toLowerCase().replaceAll(' ', '-'), label: typeLabel(type) })) },
+      ]}
+    />
+    <KNoted>
+      <KEntries id="documents" label="Federal Register documents that name 340B" entries={entries} />
+      <Fragment slot="note"><KTagKey items={noticeTagKey(entries, data)} /></Fragment>
+    </KNoted>
+  </KSection>
 
-      {
-        mentions.length > 0 && (
-          <section class="bill-session" id="mentions" aria-labelledby="mentions-title">
-            <header class="bill-session-head">
-              <h2 id="mentions-title">Mention 340B in passing</h2>
-              <p>{count(mentions.length)}</p>
-            </header>
-            <ul class="law-rows notice-rows">
-              {mentions.map((notice) => (
-                <li id={notice.noticeId}>
-                  <a href={notice.noticeUrl}>
-                    <strong>{notice.citation}</strong>
-                    <span class="law-row-name">{notice.title}</span>
-                    <span class="law-row-year">
-                      {typeLabel(notice.type)}, {formatDate(notice.published)}
-                    </span>
-                    <span class="law-row-what">{notice.summary}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )
-      }
+  <KSection id="kinds" title="Kinds of document">
+    <KFacts rows={typesShown.map((type) => ({ label: typeLabel(type), value: TYPE_NOTES[type] }))} />
+  </KSection>
 
-      <div class="note law-advice">
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" stroke="currentColor" stroke-width="2" /><path d="M10 9v5M10 6v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
-        <div>
-          <p><strong>The Federal Register is the authority.</strong> The sentence on each document is ours, written after reading it, and covers only what it does about 340B. Titles, agencies and dates are the Federal Register&rsquo;s own. Read the document before you rely on it.</p>
-          <p>See something missing or out of date? <a href="/contact/">Tell us</a>.</p>
-        </div>
-      </div>
+  <KSection id="authority" title="The Federal Register is the authority">
+    <div class="k-prose">
+      <p>The sentence on each document is ours, written after reading it, and covers only what it does about 340B. Titles, agencies and dates are the Federal Register’s own. Read the document before you rely on it.</p>
+      <p>See something missing or out of date? <a href="/contact/">Tell us</a>.</p>
     </div>
+  </KSection>
 
-    <aside class="law-aside" aria-label="More about federal notices">
-      <a class="law-score" href={PILOT_HOME}>
-        <span class="label">{pilotDay ? `From ${formatDate(pilotDay)}` : 'Explained'}</span>
-        <strong>The 340B rebate pilot</strong>
-        <span>What changes, for which drugs, and the deadlines</span>
-      </a>
-      <a class="law-score" href={calendarPath(AGENCIES)}>
-        <span class="label">Every date</span>
-        <strong>The federal agencies calendar</strong>
-        <span>Published, comments close, takes effect, month by month</span>
-      </a>
-      <div class="cal-file">
-        <h2 class="label">In your own calendar</h2>
-        <p>One file with the federal dates from the last year and everything ahead. Open it in your calendar app, or subscribe to it.</p>
-        <a href={calendarFilePath(AGENCIES)}>Calendar file (.ics)</a>
-      </div>
-      <div class="bill-key notice-key">
-        <h2 class="label">Kinds of document</h2>
-        <dl>
-          {
-            NOTICE_TYPES.map((type) => (
-              <div>
-                <dt>{typeLabel(type)}</dt>
-                <dd>{TYPE_NOTES[type]}</dd>
-              </div>
-            ))
-          }
-        </dl>
-      </div>
-      <div class="cal-file">
-        <h2 class="label">The table behind this page</h2>
-        <p>Every document here, with its dates and the sentence on it, is one open file you can download, check or build on.</p>
-        <a href="/data/#notices">Get the data</a>
-      </div>
-    </aside>
-  </div>
-</Base>
+  <KSection id="use" title="In your own calendar" point="One file with the federal dates from the last year and everything ahead. Open it in your calendar app, or subscribe to it. Every document here, with its dates and the sentence on it, is one open file you can download, check or build on.">
+    <KActions
+      actions={[
+        { href: calendarFilePath(AGENCIES), label: 'Calendar file (.ics)' },
+        { href: '/data/#notices', label: 'Get the data' },
+      ]}
+    />
+  </KSection>
+
+  <KSideNav
+    slot="aside"
+    back={{ href: '/', label: 'ClinX' }}
+    groups={[
+      { label: 'On this page', links: [...(ahead.length > 0 ? [{ href: '#ahead', label: 'Dates ahead' }] : []), { href: '#documents', label: 'Every document' }, { href: '#kinds', label: 'Kinds of document' }, { href: '#use', label: 'In your own calendar' }] },
+      {
+        label: 'Related',
+        links: [
+          { href: PILOT_HOME, label: pilotDay ? `The 340B rebate pilot, from ${formatDate(pilotDay)}` : 'The 340B rebate pilot' },
+          { href: calendarPath(AGENCIES), label: 'The federal agencies calendar' },
+          { href: CALENDAR_HOME, label: 'The whole 340B calendar' },
+          { href: BILLS_HOME, label: '340B bills' },
+        ],
+      },
+    ]}
+  />
+</KPage>

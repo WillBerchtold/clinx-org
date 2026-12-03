@@ -1,0 +1,144 @@
+{
+  "template": "notices/index",
+  "covers": [
+    "/notices/"
+  ],
+  "pages": [
+    "/notices/"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "page": "/notices/",
+      "text": "39 rules, proposed rules and notices published in the Federal Register since January 2025 name the 340B program",
+      "source": "data/ notices.csv (src/lib/notices.ts getNotices)",
+      "check": "Count the rows of the notices table; the oldest row's published date is in January 2025."
+    },
+    {
+      "id": "C19",
+      "page": "/notices/",
+      "text": "rules, proposed rules and notices in the Federal Register since January 2025 name the 340B program.",
+      "source": "data/ notices.csv (src/lib/notices.ts getNotices)",
+      "check": "Figure 39: the rows of the notices table, the oldest published in January 2025."
+    },
+    {
+      "id": "C2",
+      "page": "/notices/",
+      "text": "A rule can change what a covered entity is paid or how it buys drugs, and a proposed rule can be commented on until its deadline",
+      "source": "The entries on this page: 91 FR 70284 (the hospital outpatient payment rule and its 340B remedy offset), 91 FR 48883 (the rebate pilot); TYPE_NOTES in src/lib/notices.ts",
+      "check": "Payment: the outpatient rule's 340B offset; buying: the rebate pilot; comments: each proposed rule's comments-close date."
+    },
+    {
+      "id": "C3",
+      "page": "/notices/",
+      "text": "are about the program itself.",
+      "source": "data/ notices.csv (src/lib/notices.ts getNotices)",
+      "check": "Figure 12: Count the rows whose role is main (rankOf 0)."
+    },
+    {
+      "id": "C4",
+      "page": "/notices/",
+      "text": "have a part on it.",
+      "source": "data/ notices.csv (src/lib/notices.ts getNotices)",
+      "check": "Figure 15: count the rows whose role is part."
+    },
+    {
+      "id": "C5",
+      "page": "/notices/",
+      "text": "mention it in passing.",
+      "source": "data/ notices.csv (src/lib/notices.ts getNotices)",
+      "check": "Figure 11: count the rows whose role is mention; 12 + 15 + 11 + the 1 not yet sorted = 39."
+    },
+    {
+      "id": "C6",
+      "page": "/notices/",
+      "text": "are still open for comment.",
+      "source": "data/ notices.csv (src/lib/notices.ts getNotices)",
+      "check": "Figure 3: count the rows whose comments-close date is on or after the read date (openForComment): 91 FR 66408, 91 FR 70284 and the unsorted 91 FR 76314."
+    },
+    {
+      "id": "C7",
+      "page": "/notices/",
+      "text": "Comment deadlines and the days rules take effect, for the documents about 340B or with a part on it, from the federal agencies calendar",
+      "source": "data/ events.csv, place FED (src/lib/calendar.ts comingUp)",
+      "check": "The calendar lists federal dates only for documents whose role is main or part (as /calendar/ says); the rows ahead of its read date."
+    },
+    {
+      "id": "C8",
+      "page": "/notices/",
+      "text": "The 12 documents about 340B come first, then the 15 with a part on it, then the 11 that mention it, then one published since ClinX last sorted the list; each group newest first",
+      "source": "data/ notices.csv (src/lib/notices.ts getNotices)",
+      "check": "Group by role (main, part, mention, then the row with no role yet), then by published date, newest first. The unsorted row is 91 FR 76314, published 25 November 2026, with no role and no summary in the table."
+    },
+    {
+      "id": "C9",
+      "page": "/notices/",
+      "text": "About 340B the program is its subject",
+      "source": "notices.csv role column; ROLE_MEANS in src/lib/kit-notices.ts",
+      "check": "The role labels are the table's own; the meanings are how ClinX sorts on reading."
+    },
+    {
+      "id": "C10",
+      "page": "/notices/",
+      "text": "Open for comment the last day for comments has not passed",
+      "source": "src/lib/notices.ts openForComment",
+      "check": "commentsClose on or after the read date."
+    },
+    {
+      "id": "C11",
+      "page": "/notices/",
+      "text": "A decision with the force of law. It applies from the day it takes effect",
+      "source": "Federal Register document types; TYPE_NOTES in src/lib/notices.ts",
+      "check": "The Federal Register's own description of a final rule."
+    },
+    {
+      "id": "C12",
+      "page": "/notices/",
+      "text": "A draft of a rule, published so the public can comment before the agency decides",
+      "source": "Federal Register document types; TYPE_NOTES",
+      "check": "The Federal Register's own description of a proposed rule."
+    },
+    {
+      "id": "C13",
+      "page": "/notices/",
+      "text": "An announcement: a program an agency is opening, a form it wants approved, a request for views",
+      "source": "Federal Register document types; TYPE_NOTES",
+      "check": "The kinds of notice on this page: the rebate pilot, information collections, requests for information."
+    },
+    {
+      "id": "C14",
+      "page": "/notices/",
+      "text": "An order or proclamation signed by the President",
+      "source": "Federal Register document types; TYPE_NOTES",
+      "check": "The Presidential Document on this page."
+    },
+    {
+      "id": "C15",
+      "page": "/notices/",
+      "text": "The sentence on each document is ours, written after reading it, and covers only what it does about 340B",
+      "source": "notices.csv summary column",
+      "check": "Each summary is ClinX's own sentence; the title, agency and dates columns are copied from the Federal Register."
+    },
+    {
+      "id": "C16",
+      "page": "/notices/",
+      "text": "Titles, agencies and dates are the Federal Register’s own",
+      "source": "notices.csv; the Federal Register API",
+      "check": "Each entry links to its federalregister.gov page, where the title, agency and dates can be compared."
+    },
+    {
+      "id": "C17",
+      "page": "/notices/",
+      "text": "One file with the federal dates from the last year and everything ahead",
+      "source": "src/pages/calendar/[slug]/340b.ics.ts for FED (src/lib/calendar.ts)",
+      "check": "The agencies .ics file holds the dates from a year before the read date onward."
+    },
+    {
+      "id": "C18",
+      "page": "/notices/",
+      "text": "Every document here, with its dates and the sentence on it, is one open file you can download, check or build on",
+      "source": "/data/#notices (notices.csv)",
+      "check": "The data page links the notices table with every column shown here."
+    }
+  ]
+}

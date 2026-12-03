@@ -4,7 +4,7 @@
  * KCode: shows the Copy button (hidden in the markup) and copies the block's text. Without this
  * script the text is selected and copied by hand, as on any page.
  *
- * KMore: before printing, opens every disclosure so the paper holds what the page holds, and closes
+ * KMore and the passage of a KEntries entry: before printing, opens every disclosure so the paper holds what the page holds, and closes
  * the ones it opened afterwards.
  */
 
@@ -42,7 +42,7 @@ if (!marked.hasAttribute('data-k-more')) {
 
   let opened: HTMLDetailsElement[] = [];
   window.addEventListener('beforeprint', () => {
-    opened = Array.from(document.querySelectorAll<HTMLDetailsElement>('details.k-more:not([open])'));
+    opened = Array.from(document.querySelectorAll<HTMLDetailsElement>('details:is(.k-more, .k-entry-more):not([open])'));
     opened.forEach((d) => (d.open = true));
   });
   window.addEventListener('afterprint', () => {

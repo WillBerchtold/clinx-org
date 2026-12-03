@@ -1,71 +1,71 @@
 {
  "template": "preview/standard/[...type]",
- "hash": "sha256:474a5f6ac1e2f457c6adf02355177c0f2926e9b668f304b075b98eb493763e42",
+ "hash": "sha256:c5ff9da25d628ddde0f111a393fbfd66f92e419195d69aaff23e351a8e7f3567",
  "date": "2026-12-03",
  "verdict": "PASS",
  "reviewer": {
   "role": "checker",
-  "agent": "checker-kit-event-titles",
-  "run": "a62b15cadff9ac8df",
+  "agent": "checker-kit-docentry",
+  "run": "ae2958035df1928ca",
   "date": "2026-12-03"
  },
  "builder": {
-  "agent": "git:de81512"
+  "agent": "git:2c3ab30"
  },
  "samples": [
   "/preview/standard/tool/",
   "/preview/standard/record/",
   "/preview/standard/report/"
  ],
- "summary": "Delta review of origin/main..de81512 (8077fdf plus a merge of main). git diff origin/main..HEAD is four files and 15 insertions, as the brief says. KEvents.astro adds data-k-quoted to the title paragraph and two lines of doc comment. rules.mjs adds one replace to repeatedPhrases and its doc comment. standard.test.ts adds one test. STANDARD.md rewrites the KEvents row. The worktree is clean, and dist was built at 00:53, after HEAD at 00:52. The hash and keptShots come from the coordinator's measure.json in checkH. I did not run the shoot tool myself and did not check the kept JPEGs against their sha256. The previous run's measure.json (checkG) holds the record's hash 05b986d8... and the same files list. For all three sampled pages, every measurement except the screenshot paths is equal to this run's. The built hub has data-k-quoted on its 3 k-event-title paragraphs and nowhere else on the page. Each row's other markup matches what the unchanged KEvents code draws. I looked at events-1366-light and events-375-dark beside checkF's events-1366-light: the rows have the same line breaks, muted title colour and spacing. Only the crop differs, because checkF's shot included the section heading and the button. I did not look at events-1366-dark or events-375-light, or at the sweep's full-page screenshots. Their bytes differ from checkG's, which is expected between runs, and their measurements are equal. check-standard closing line: 'check-standard: 16 kit page(s) from 8 template(s), 51 templates typed, text. All checks pass.' I did not run the vitest file: my standing rules forbid running test suites, so that run is missing. Instead I read the test and tried the new regular expression in memory on nine sample strings. It skips the marked paragraph. It does not skip a paragraph that only mentions the attribute name in its text, a <pre>, or a tag where a '>' inside a quoted value comes before the attribute. It does skip a data-k-quoted-* attribute and a class value word with that name, and with an unclosed <p> it runs on to the next </p> (new low F80). The titles come from the bills' and notices' own titles (kit-calendar.ts), so reading them as the source's words is right for this caller. The exemption applies to any title, though, and the Dated.title doc in kit.ts does not say a title must be the source's words (new low F81). No blocking finding. Every open low is carried. Samples are measure.json's three pages; the previous record also listed the hub.",
+ "summary": "Delta from the record at 53fe5bd (run ad540cbb2f9873f2a). The diff is the merge of origin/main (b6745f0: contact/problem and products page files and their records, none of this template's files) and 2c3ab30 (KEntries.astro: the hidden citation in the passage summary now starts with ', '; kit-notices.ts header comment rewritten). git diff 53fe5bd HEAD shows no change to src/pages/preview, src/styles, src/scripts or src/lib/kit.ts, and the only markup change is text inside a visually hidden span. Nothing drawn changed, so the checkI element shots (entries-*) still stand. The worktree is clean. dist/preview/standard/index.html has the two summaries as 'Where it names 340B' + ', 91 FR 76314' + 'Once' and 'Where it names 340B' + ', 91 FR 70992' + '800 times'. --hash prints the measure.json hash. The measure.json values for tool, record and report equal checkI's in every value except paths and hash; files grows from 72 to 75 only against checkH. check-standard (text mode), closing line: 'check-standard: 17 kit page(s) from 9 template(s), 51 templates typed, text. All checks pass.' (one more template than last time, the problem page from main). The vitest run is missing. F82 is partly settled: the pause before the citation is there, but the count still follows the citation with no separator. F85 narrows: the doc comment no longer claims the page has always shown this. No blocking finding.",
  "rubric": {
   "U1": {
    "result": "PASS",
-   "note": "Carried: the diff adds an attribute and does not touch the head. The tool page's firstScreenText in measure.json is equal to checkG's."
+   "note": "Carried; untouched by the diff. firstScreenText for tool, record and report equals checkI's."
   },
   "U2": {
    "result": "PASS",
-   "note": "Carried: untouched by the diff."
+   "note": "Carried; untouched by the diff."
   },
   "U3": {
    "result": "PASS",
-   "note": "Carried: the diff does not change any link or source line in the events rows; the built HTML has the same official links. Lows F22, F58, F69, F71 carried."
+   "note": "Carried; the links and their hidden ', <citation>' are unchanged in the built HTML. Low F85 narrowed (the doc comment part is settled; the lost host, caption, title-in-heading and pilot label remain). Lows F22, F58, F69, F71 carried."
   },
   "U4": {
    "result": "PASS",
-   "note": "Carried: untouched by the diff."
+   "note": "Carried; untouched by the diff."
   },
   "U5": {
    "result": "PASS",
-   "note": "Carried: the #events section keeps its h2 'A dated list, a day on the left' and its point (built HTML)."
+   "note": "Carried; the #entries heading, point and legend are unchanged."
   },
   "S1": {
    "result": "PASS",
-   "note": "gapHistograms on tool, record and report at both widths are equal to checkG's (the previous record's run). In events-1366-light and events-375-dark the row spacing looks the same as in checkF's events shot. An attribute selector is not used in kit.css for this, and the diff changes no stylesheet."
+   "note": "Carried; kit.css unchanged since 53fe5bd. gapHistograms for tool, record and report equal checkI's. Lows F78, F83 carried."
   },
   "S2": {
    "result": "PASS",
-   "note": "noteGaps [] on tool, record and report at both widths, equal to checkG."
+   "note": "noteGaps [] on tool, record and report, equal to checkI's. The legend under #entries is not measured by the tool (F77); nothing drawn changed."
   },
   "S3": {
    "result": "PASS",
-   "note": "Events element shots (1366 light, 375 dark): day on the left, kind and links, muted title, official words, details. Same order and placement as checkF's shot. Lows F77, F79 carried."
+   "note": "Carried; no drawn change. The checkI element shots still stand (entries-open-375-light looked at again). Lows F77, F79 carried."
   },
   "T1": {
    "result": "PASS",
-   "note": "pageScrollWidth 1366/375, scrollers [] and tooWide [] on tool, record and report, equal to checkG. events-375-dark is 686 px wide at 2x, inside 375 CSS px."
+   "note": "pageScrollWidth 1366/375, scrollers [] and tooWide [] on tool, record and report, equal to checkI's. Doubt as before: #entries sits on the reference pages' opening page, which the tool does not measure (F77)."
   },
   "T2": {
    "result": "PASS",
-   "note": "Carried: untouched by the diff."
+   "note": "Carried; untouched by the diff."
   },
   "D1": {
    "result": "PASS",
-   "note": "dollars on tool, record and report are equal to checkG (record withCents 13, noCents [], longTails [])."
+   "note": "dollars on the three samples equal checkI's."
   },
   "D2": {
    "result": "PASS",
-   "note": "jsOff and figuresMissingWithoutJs on the three samples are equal to checkG. The attribute is in the server HTML and needs no script."
+   "note": "jsOff and figuresMissingWithoutJs equal checkI's. In dist the hidden citation in each passage summary now starts with ', ', so the summary reads 'Where it names 340B, 91 FR 76314' with a pause. The count span follows with no separator ('…76314Once'), so F82 stays open, narrowed. Low F88 carried."
   },
   "D3": {
    "result": "PASS",
@@ -73,44 +73,114 @@
   },
   "D4": {
    "result": "PASS",
-   "note": "Carried: untouched by the diff. Lows F63, F64, F70 carried."
+   "note": "Carried; untouched by the diff. Lows F63, F64, F70 carried."
   },
   "Q1": {
    "result": "PASS",
-   "note": "I looked at events-1366-light and events-375-dark beside checkF's events-1366-light: same muted title line and the same line breaks. The attribute draws nothing (no CSS uses it). I did not look at events-1366-dark or events-375-light. Lows F62, F65, F66, F72, F76, F78 and the others carried; F72 (the repeated SB 476 title) is unchanged by this diff."
+   "note": "Carried; no drawn change. Lows F14, F17, F27, F29, F56, F57, F62, F65, F66, F72, F76, F86 carried."
   },
   "Q2": {
    "result": "PASS",
-   "note": "radii on the three samples are equal to checkG (4, 6, 8, 10 px only)."
+   "note": "radii on the three samples equal checkI's (4, 6, 8, 10 px). Low F87 carried."
   },
   "Q3": {
    "result": "PASS",
-   "note": "lowContrastCount 0 in all four views of tool, record and report, equal to checkG. The diff changes no colour. Low F18 carried."
+   "note": "lowContrastCount 0 in all views of the three samples, equal to checkI's. Low F18 carried."
   },
   "Q4": {
    "result": "PASS",
-   "note": "The rule change is sound for this caller. The titles are the bills' and notices' own titles (kit-calendar.ts: bills.title, notice.title), so leaving them out of repeatedPhrases as source words matches how blockquotes are treated. The STANDARD row and the KEvents comment describe the code correctly. check-standard closing line: 'check-standard: 16 kit page(s) from 8 template(s), 51 templates typed, text. All checks pass.' Doubt: I did not run the vitest file (my rules forbid running test suites), so that run is missing. The new test, as read, checks both directions: marked gives [], unmarked gives a non-empty result. New lows F80, F81."
+   "note": "Claims rows unchanged by the diff (C93 as judged last time). The new kit-notices.ts header comment matches the code: noticeEntries carries the citation, type tag, title, summary, dates, days, passage and links, the KEntries h3 is e.cite, and the title paragraph carries data-k-quoted. check-standard closing line: 'check-standard: 17 kit page(s) from 9 template(s), 51 templates typed, text. All checks pass.' The vitest run is missing. Lows F84, F85 (narrowed) and the others carried."
   }
  },
  "findings": [
   {
+   "id": "F82",
+   "item": "D2",
+   "level": "low",
+   "where": "src/components/kit/KEntries.astro, the passage summary",
+   "what": "PARTLY SETTLED in 2c3ab30. The hidden citation now starts with ', ', so 'Where it names 340B, 91 FR 76314' has its pause (dist checked, both summaries). Still true: the visible count follows the hidden citation with no separator, so the summary's text is '…, 91 FR 76314Once' and '…, 91 FR 70992800 times'. The second run joins two numbers. Whether a screen reader breaks between the inline-flex items is untested.",
+   "fix": [
+    "End the hidden span with a separator too (for example ', 91 FR 70992, ') or put one before the count."
+   ]
+  },
+  {
+   "id": "F83",
+   "item": "S1",
+   "level": "low",
+   "where": "kit.css .k-entry-more > summary (padding var(--s2) 0); .k-entry-passage margin",
+   "what": "Carried; untouched by the diff.",
+   "fix": [
+    "Optional: take the summary's vertical padding out of the gap or accept it."
+   ]
+  },
+  {
+   "id": "F84",
+   "item": "Q4",
+   "level": "low",
+   "where": "src/lib/kit-notices.ts noticeTagKey; STANDARD.md KEntries and tag rule",
+   "what": "Carried; noticeTagKey is unchanged. The legend still has lines only for the toned tags.",
+   "fix": [
+    "Either say in STANDARD that a plain tag whose words carry its meaning needs no line, or add the type tags to the legend."
+   ]
+  },
+  {
+   "id": "F85",
+   "item": "U3",
+   "level": "low",
+   "where": "KEntries / noticeEntries vs src/components/NoticeCard.astro",
+   "what": "NARROWED in 2c3ab30. The kit-notices.ts header no longer claims this is what the notices page has always shown. It now says the heading is the citation and the title sits under it. Still true against NoticeCard: (1) no host is shown under each link (NoticeCard prints hostOf for both URLs); (2) no caption says whose words the passage is, only a bare count; (3) the h3 holds only the citation, so heading navigation hears numbers (now documented, still a change for /notices/); (4) the pilot link has no 'Step by step' label.",
+   "fix": [
+    "Before /notices/ moves onto KEntries, decide on items 1 to 4 (show the host, keep a caption, title in the heading or accept numbers-only headings, the pilot label)."
+   ]
+  },
+  {
+   "id": "F86",
+   "item": "Q1",
+   "level": "low",
+   "where": "/preview/standard/#entries sample",
+   "what": "Carried; still no shot of an entry with a title over 60 words.",
+   "fix": [
+    "Take an element shot of an entry with the longest title, or let the sample include one."
+   ]
+  },
+  {
+   "id": "F87",
+   "item": "Q2",
+   "level": "low",
+   "where": "kit.css .k-entry-more > summary",
+   "what": "Carried; untouched by the diff.",
+   "fix": [
+    "Optional: give the summary the 44 px control height, or say in STANDARD that a disclosure summary is not a control."
+   ]
+  },
+  {
+   "id": "F88",
+   "item": "D2",
+   "level": "low",
+   "where": "KEntries.astro facts (dd)",
+   "what": "Carried; untouched by the diff.",
+   "fix": [
+    "Optional: let a fact carry a datetime and draw it as <time>."
+   ]
+  },
+  {
    "id": "F80",
    "item": "Q4",
    "level": "low",
-   "where": "scripts/standard/rules.mjs repeatedPhrases, the data-k-quoted replace; tests/standard.test.ts",
-   "what": "NEW. The pattern ends the attribute name with \\b, so a data-k-quoted-* attribute also counts as marked. Because it looks only for a space before the name inside the tag, a class value word of that name counts as marked too. With a <p data-k-quoted> that has no </p>, it removes everything up to the next </p>. It does not skip a paragraph that only mentions the name in its text, and it does not skip a <pre>. KEvents always closes the paragraph, so the page is unaffected today. The test does not cover these cases.",
+   "where": "scripts/standard/rules.mjs repeatedPhrases; tests/standard.test.ts",
+   "what": "SETTLED in ef34f63 (carried as recorded).",
    "fix": [
-    "Match the attribute as a whole name, for example (?=[\\s>=/]) after it instead of \\b, and add test cases for a text mention and for a following paragraph that must still count."
+    "None."
    ]
   },
   {
    "id": "F81",
    "item": "Q4",
    "level": "low",
-   "where": "src/lib/kit.ts Dated.title; src/components/kit/KEvents.astro",
-   "what": "NEW. Every title is now left out of the repeated-words check, whoever writes it. The Dated.title doc still says only 'The title of the bill or the document, one quieter line'. It does not say the title must be the source's own words, as the STANDARD row now does. A future caller that passed its own words would skip Q4 without anyone noticing.",
+   "where": "src/lib/kit.ts Dated.title",
+   "what": "SETTLED in ef34f63 (carried as recorded).",
    "fix": [
-    "Say in the Dated.title doc comment that the title is the source's own title, word for word, and is left out of the repeated-words check."
+    "None."
    ]
   },
   {
@@ -118,7 +188,7 @@
    "item": "Q4",
    "level": "low",
    "where": "src/components/kit/KForm.astro (hidden slot); STANDARD.md KForm row",
-   "what": "SETTLED in ce27201. KForm now has a 'hidden' slot, outside the fields grid, for hidden fields a page's script fills in (the contact page's open_ms), and the STANDARD row says so. The sample does not use it, which is right for a group that sends nothing.",
+   "what": "SETTLED in ce27201 (carried as recorded).",
    "fix": [
     "None."
    ]
@@ -128,7 +198,7 @@
    "item": "Q1",
    "level": "low",
    "where": "/preview/standard/#form vs /contact/",
-   "what": "CHANGED, still open in part. Settled: Send is now 'btn accent', the live page's button. Still different from the live contact form: the select uses the browser's own arrow rather than the drawn chevron, and the controls are 44 px with a 6 px radius and a 1 px edge rather than 48 px (3rem) with an 8 px radius and an inset shadow. Field names, limits, subjects and trap name are the same.",
+   "what": "Carried; untouched by the diff.",
    "fix": [
     "Decide which control look is the standard before /contact/ moves onto KForm, and note it in the STANDARD row."
    ]
@@ -138,9 +208,9 @@
    "item": "S3",
    "level": "low",
    "where": "scripts/check-page-reviews.mjs --plan samples for preview/standard/[...type]",
-   "what": "The plan samples tool, record and report, not the hub /preview/standard/ where #form sits. The shoot tool's page measurements (scroll width, contrast, gaps) never cover the new part; only element shots do.",
+   "what": "Still open. The plan samples tool, record and report, not the reference pages' opening page where #entries sits, and check-standard in text mode measures no layout. The part is judged from element shots only.",
    "fix": [
-    "Add the hub to the template's sample, or ask for element shots of each new hub section in every brief."
+    "Add the reference pages' opening page to the template's sample, or ask for element shots of each new section there in every brief."
    ]
   },
   {
@@ -148,7 +218,7 @@
    "item": "S1",
    "level": "low",
    "where": "/preview/standard/#form, first row at 1366",
-   "what": "Only the email field has a hint, so the first grid row is taller. Under the name field there is about 55 CSS px to the next label, against about 33 px under the organization field. The row edges still align; the left column's spacing is uneven to the eye.",
+   "what": "Carried; untouched by the diff.",
    "fix": [
     "Optional: accept it, or move the email hint into the label line."
    ]
@@ -157,8 +227,8 @@
    "id": "F79",
    "item": "S3",
    "level": "low",
-   "where": "/preview/standard/#form at 375 (form-typed-375-dark)",
-   "what": "The site's fixed back-to-top button covers the end of the Send row's note ('The form that d…') at that scroll position. The button is site-wide and floats over whatever is under it, and the diff does not change it. Doubt: I count it low, because scrolling moves it off the text.",
+   "where": "site-wide fixed back-to-top button; /preview/standard/#form and #entries at 375",
+   "what": "Carried; untouched by the diff.",
    "fix": [
     "None for this diff."
    ]
@@ -168,7 +238,7 @@
    "item": "U3",
    "level": "low",
    "where": "/preview/standard/#events, the official links (kit-calendar.ts label)",
-   "what": "The link names do not tell the targets apart. 'Official page' appears three times: twice for SB 476 (same address) and once for HB 703 (a different address). 'Federal Register' appears twice, for two different notices. Read in its list item, each link is clear, because the item names the bill or notice first, so it meets link purpose in context. In a screen reader's list of links they cannot be told apart. Doubt: I count this as low, not as a missing name.",
+   "what": "Carried; untouched by the diff.",
    "fix": "Name the target in the link, for example a visually-hidden 'for SB 476' or the citation after 'Official page' and 'Federal Register'."
   },
   {
@@ -176,7 +246,7 @@
    "item": "Q1",
    "level": "low",
    "where": "/preview/standard/#events, 23 November (two SB 476 rows)",
-   "what": "The two same-day rows for one bill repeat the kind, both links and the four-line muted bill title word for word. Only the official words differ ('Filed' and 'Received by the Secretary of the Senate'). In bill rows the long muted title outweighs the short official words in ink. In notice rows the official words are the title in ink. The weight of a row therefore varies by kind.",
+   "what": "Carried; untouched by the diff.",
    "fix": "When a row has the same bill as the row above on the same day, leave out the repeated head and title, or set the bill title after the official words."
   },
   {
@@ -184,16 +254,16 @@
    "item": "Q4",
    "level": "low",
    "where": "/preview/standard/#events heading 'November 2026'; [...type].astro latestSteps(…, 5)",
-   "what": "The list is cut at the five latest steps, so the November list leaves out a sixth November step in the data (5 Nov, MA H 5700, vote on passage). The point ('The newest steps') and C82's check are true. The month heading alone can read as the whole month.",
+   "what": "Carried; untouched by the diff.",
    "fix": "Show every step of the newest month, or word the heading as the latest steps, with the month."
   },
   {
    "id": "F74",
    "item": "Q4",
    "level": "low",
-   "where": "src/pages/preview/standard/[...type].astro, above newestMonth",
-   "what": "The new lines went in between repoFile's doc comment ('A file of the site's own repository...') and repoFile itself, so that comment now sits above the newestMonth code.",
-   "fix": "Move the newestMonth lines above that doc comment."
+   "where": "src/pages/preview/standard/[...type].astro, between the repoFile doc comment and repoFile",
+   "what": "Carried; the file is unchanged since 53fe5bd.",
+   "fix": "Move the newestMonth and sample-notices lines above that doc comment."
   },
   {
    "id": "F62",
@@ -414,26 +484,26 @@
  ],
  "shots": {
   "1366-light": {
-   "path": "templates/preview/standard/[...type]/474a5f6ac1e2/1366-light.jpg",
-   "sha256": "sha256:d606289a2c13273e85b87180c54e9f7d1c2942b71dcd164711c6eae8e7ef998f"
+   "path": "templates/preview/standard/[...type]/c5ff9da25d62/1366-light.jpg",
+   "sha256": "sha256:60be47aa9cafc63aa5161fcc73d7d2ef58aafe3d1cc8dbc601972aba5c93982b"
   },
   "1366-dark": {
-   "path": "templates/preview/standard/[...type]/474a5f6ac1e2/1366-dark.jpg",
-   "sha256": "sha256:13d35c32c4c8fce25792ac121514146e0f0224b902e250d28a776b1b79b2e201"
+   "path": "templates/preview/standard/[...type]/c5ff9da25d62/1366-dark.jpg",
+   "sha256": "sha256:5213caf83e79be45a5381eef7ee5f4dbf6d9a26b8703d47e2c0a99a4fb383117"
   },
   "375-light": {
-   "path": "templates/preview/standard/[...type]/474a5f6ac1e2/375-light.jpg",
-   "sha256": "sha256:3f7127ade76edb2f4a42a18e54adf15534c8dea83473c3a2d01da7aaf3eb1535"
+   "path": "templates/preview/standard/[...type]/c5ff9da25d62/375-light.jpg",
+   "sha256": "sha256:ea741f1931fd82f6370a21a4629b30dead05e14c497c2bbfb32b8a54509f3a25"
   },
   "375-dark": {
-   "path": "templates/preview/standard/[...type]/474a5f6ac1e2/375-dark.jpg",
-   "sha256": "sha256:65a4795815120d851de90776da4dc5affed5fec555c7eb997f42920ccaa56d8a"
+   "path": "templates/preview/standard/[...type]/c5ff9da25d62/375-dark.jpg",
+   "sha256": "sha256:cd8266f0849f6a5883eb85700ce54d0a5fefe13a84d7861f959ec0200b304975"
   }
  },
  "delta": {
-  "of": "sha256:05b986d80e5dfb94346f6b65b2b082c13be4bce1e1856949c602c6ed37718205",
-  "run": "a2dedd947c692af56",
-  "diff": "origin/main..de81512 (commit 8077fdf): KEvents.astro marks the title paragraph data-k-quoted; rules.mjs repeatedPhrases leaves out a paragraph marked data-k-quoted, as it does a blockquote; standard.test.ts adds one test for marked and unmarked titles; STANDARD.md KEvents row says the title is the source's own title and is marked as quoted.",
+  "of": "sha256:9f5095e1766c93515d75b890a158083217a70738862014e66b34331197629921",
+  "run": "ad540cbb2f9873f2a",
+  "diff": "53fe5bd..2c3ab30 (merge b6745f0 of origin/main dce9045, touching none of this template's files; 2c3ab30: KEntries.astro hidden citation separator, kit-notices.ts header comment)",
   "fixed": []
  }
 }

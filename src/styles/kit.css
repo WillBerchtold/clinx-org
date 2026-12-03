@@ -1449,6 +1449,157 @@ blockquote.k-event-say {
   color: var(--muted);
 }
 
+/* ---------- A list of documents: number, title, a sentence, facts, where to read it (KEntries) ---------- */
+
+.k-entries {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--line);
+  list-style: none;
+}
+/* A rule between two entries that show, so a narrowed list never opens with two rules. */
+.k-entries > li:not([hidden]) ~ li:not([hidden]) {
+  border-top: 1px solid var(--line);
+}
+.k-entry {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  min-width: 0;
+  padding: var(--s5) 0;
+  scroll-margin-top: var(--s7);
+}
+.k-entry-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s1) var(--s3);
+}
+.k-entry-head h3 {
+  font: 650 var(--text-sm) / 1.6 var(--body);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+.k-entry-title {
+  max-width: var(--measure);
+  font-weight: 650;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.k-entry-ours {
+  max-width: var(--measure);
+}
+/* The facts sit on four columns of one width, so the same fact starts at the same place in every entry. */
+.k-entry-facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--s3) var(--s5);
+  margin: 0;
+}
+.k-entry-facts dt,
+.k-entry-sub,
+.k-entry-more-meta {
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1.5;
+}
+.k-entry-facts dd,
+.k-entry-days time {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.k-entry-days ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* The day takes the width of one fact column, so it stands under the first fact. */
+.k-entry-days li {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0 var(--s5);
+  align-items: baseline;
+}
+.k-entry-days li > span {
+  grid-column: 2 / -1;
+  max-width: var(--measure);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+.k-entry-more > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s2) 0;
+  font-size: var(--text-sm);
+  font-weight: 650;
+  line-height: 1.5;
+  list-style: none;
+  cursor: pointer;
+}
+.k-entry-more > summary::-webkit-details-marker {
+  display: none;
+}
+.k-entry-more > summary:hover > span:first-child {
+  color: var(--accent);
+}
+.k-entry-more > summary svg {
+  flex: none;
+  color: var(--accent);
+  transition: transform 0.2s;
+}
+.k-entry-more[open] > summary svg {
+  transform: rotate(180deg);
+}
+.k-entry-passage {
+  max-width: var(--measure);
+  margin: var(--s1) 0 var(--s2);
+  padding: 0 0 0 var(--s4);
+  border-left: 2px solid var(--accent);
+  color: var(--muted);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.k-entry-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s5);
+  font-size: var(--text-sm);
+  font-weight: 650;
+  line-height: 1.5;
+}
+@media (max-width: 600px) {
+  .k-entry-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .k-entry-days li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .k-entry-days li > span {
+    grid-column: 1;
+  }
+  .k-entry-days ul {
+    gap: var(--s2);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .k-entry-more > summary svg {
+    transition: none;
+  }
+}
+
 /* ---------- Running text ---------- */
 
 .k-prose {

@@ -1,0 +1,106 @@
+---
+/**
+ * A list of documents (rubric S3, T1): rules, notices, filings. One entry holds what a row of links
+ * cannot: the document's own number, its tags, its official title, one sentence in ClinX's words, a
+ * few facts, the other days it sets, a passage a reader can open, and up to three links. Rows, not
+ * boxes: the entries are ruled as one list, newest first or in the order given.
+ *
+ * The heading of an entry is the document's number, which is short. The title is
+ * the source's own, word for word, and is marked as quoted (`data-k-quoted`), so the checks read it
+ * as the source's words: two documents may share most of a title. The passage is a quotation, in the
+ * browser's own <details>, so it opens with scripts off and is in the page for a search.
+ *
+ * A KFilter narrows the entries by the list's id.
+ */
+import KTag from './KTag.astro';
+import { facetAttributes, must, type Entry } from '../../lib/kit';
+
+interface Props {
+  id: string;
+  /** What the list holds, for a screen reader: "Documents about 340B, newest first". */
+  label: string;
+  entries: readonly Entry[];
+}
+const { id, label, entries } = Astro.props;
+const where = `${Astro.url.pathname}: list of documents "${id}"`;
+must(entries.length > 0, `${where} has no entry; leave the list out`);
+const long = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const dayOf = (iso: string): string => {
+  must(/^\d{4}-\d{2}-\d{2}$/.test(iso), `${where}: a day is written as 2026-11-09, not "${iso}"`);
+  return long.format(new Date(`${iso}T00:00:00Z`));
+};
+const ids = new Set<string>();
+for (const e of entries) {
+  must(/^[a-z][a-z0-9-]*$/.test(e.id) && !ids.has(e.id), `${where}: every entry has an id of its own, in lower-case letters, digits and hyphens ("${e.id}")`);
+  ids.add(e.id);
+  must(e.cite.trim() !== '' && e.title.trim() !== '', `${where}: an entry has its number and its official title (${e.id})`);
+  must((e.tags?.length ?? 0) <= 3, `${where}: an entry takes three tags at most (${e.cite})`);
+  must(e.facts.length >= 1 && e.facts.length <= 6, `${where}: an entry takes one to six facts (${e.cite})`);
+  must(e.links.length >= 1 && e.links.length <= 3, `${where}: an entry takes one to three links, the official page first (${e.cite})`);
+  must(e.days === undefined || e.days.rows.length > 0, `${where}: leave the days out when there are none (${e.cite})`);
+  must(e.passage === undefined || e.passage.text.trim() !== '', `${where}: leave the passage out when there is none (${e.cite})`);
+}
+---
+
+<ol class="k-entries" id={id} aria-label={label} data-k-part="entries">
+  {
+    entries.map((e) => (
+      <li data-k-item {...facetAttributes(e.facets)}>
+        <article class="k-entry" id={e.id} aria-labelledby={`${e.id}-h ${e.id}-t`}>
+          <header class="k-entry-head">
+            <h3 id={`${e.id}-h`}>{e.cite}</h3>
+            {e.tags?.map((t) => <KTag label={t.label} tone={t.tone ?? 'plain'} />)}
+          </header>
+          <p class="k-entry-title" id={`${e.id}-t`} data-k-quoted>{e.title}</p>
+          {e.ours && <p class="k-entry-ours">{e.ours}</p>}
+          <dl class="k-entry-facts">
+            {e.facts.map((f) => (
+              <div>
+                <dt>{f.label}</dt>
+                <dd>{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+          {e.days && (
+            <div class="k-entry-days">
+              <p class="k-entry-sub" id={`${e.id}-d`}>{e.days.label}</p>
+              <ul aria-labelledby={`${e.id}-d`}>
+                {e.days.rows.map((d) => (
+                  <li>
+                    <time datetime={d.day}>{dayOf(d.day)}</time>
+                    <span>{d.what}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {e.passage && (
+            <details class="k-entry-more" open={e.passage.open}>
+              <summary>
+                <span>{e.passage.summary}</span>
+                <span class="visually-hidden">, {e.cite}</span>
+                {e.passage.meta && <span class="k-entry-more-meta">{e.passage.meta}</span>}
+                <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true" focusable="false"><path d="M4 7l5 5 5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+              </summary>
+              <blockquote class="k-entry-passage">
+                <p>{e.passage.text}</p>
+              </blockquote>
+            </details>
+          )}
+          <p class="k-entry-links">
+            {e.links.map((l) => (
+              <a href={l.href}>
+                {l.label}
+                <span class="visually-hidden">, {e.cite}</span>
+              </a>
+            ))}
+          </p>
+        </article>
+      </li>
+    ))
+  }
+</ol>
+
+<script>
+  import '../../scripts/kit-more';
+</script>

@@ -175,7 +175,7 @@ export function repeatedSentences(html) {
 export function repeatedPhrases(html, size = 5, min = 2) {
   const prose = dropLegacy(mainOf(html))
     .replace(/<(table|nav|aside|blockquote)\b[\s\S]*?<\/\1>/gi, '\n')
-    .replace(/<p\b[^>]*\sdata-k-quoted\b[^>]*>[\s\S]*?<\/p>/gi, '\n')
+    .replace(/<p\b(?:\s+[\w-]+(?:="[^"]*")?)*?\s+data-k-quoted(?=[\s>=/])[^>]*>[\s\S]*?<\/p>/gi, '\n')
     .replace(/<ol\b[^>]*\bclass="k-diffs"[\s\S]*?<\/ol>/gi, '\n');
   const chunks = [...new Set(textOf(dropMapCards(prose)).split('\n').map((c) => c.trim()).filter((c) => c && !/^Source: /.test(c)))];
   const seen = new Map();

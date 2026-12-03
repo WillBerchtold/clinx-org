@@ -33,6 +33,7 @@ import KForm from '../../../components/kit/KForm.astro';
 import KField from '../../../components/kit/KField.astro';
 import KTrap from '../../../components/kit/KTrap.astro';
 import KEvents from '../../../components/kit/KEvents.astro';
+import KEntries from '../../../components/kit/KEntries.astro';
 import KImage from '../../../components/kit/KImage.astro';
 import KDiffs from '../../../components/kit/KDiffs.astro';
 import KPager from '../../../components/kit/KPager.astro';
@@ -50,6 +51,8 @@ import { parseCsv } from '../../../lib/csv';
 import { CONTACT_LIMITS, CONTACT_TOPICS } from '../../../lib/contact-topics';
 import { byMonth, getCalendar, latestSteps, CALENDAR_HOME } from '../../../lib/calendar';
 import { datedEvents } from '../../../lib/kit-calendar';
+import { noticeEntries, noticeTagKey } from '../../../lib/kit-notices';
+import { NOTICES_HOME, PILOT_NOTICE, getNotices } from '../../../lib/notices';
 import { drawFiguresInText, parseCents } from '../../../lib/money';
 import { formatFigure, getDataset } from '../../../lib/data';
 import { REGISTRY_READ_ON, REPORTING_GROUPS, STATE_REGISTRY, scorecardMapCards, stateName, statesWith, tileMapSvg } from '../../../lib/states';
@@ -84,6 +87,12 @@ const typeLinks = PAGE_TYPES.map((t) => ({ href: pathOf(t), label: TYPE_WORDS[t]
 // A dated list for the hub page: the newest month of the 340B calendar's latest steps.
 const newestMonth = byMonth(latestSteps(getCalendar(), 5))[0];
 if (!newestMonth) throw new Error('The calendar has no step to show');
+// Three documents that between them show every piece of an entry: the newest one, the newest final
+// rule with a part on 340B, and the notice that opened the rebate pilot.
+const noticesData = getNotices();
+const sampleNotices = [noticesData.notices[0], noticesData.notices.find((n) => n.role === 'part' && n.type === 'Rule'), noticesData.notices.find((n) => n.noticeId === PILOT_NOTICE)].filter((n) => n !== undefined);
+if (new Set(sampleNotices).size !== 3) throw new Error('The notices table no longer has the three sample documents');
+const sampleEntries = noticeEntries(sampleNotices, noticesData);
 const repoFile = (path: string): Source => ({ href: `${REPOSITORIES.site}/blob/main/${path}`, label: path });
 const trail = (label: string) => [{ label: 'Design standard', href: ROOT }, { label }];
 const READER = 'People who build and review ClinX pages';
@@ -357,6 +366,7 @@ const side = { back: { href: ROOT, label: 'Design standard' }, groups: [{ label:
               { part: 'KForm, KField, KTrap', does: 'A form that posts to this site: labelled fields, one button', see: { text: 'This page', href: '#form' } },
               { part: 'KPager', does: 'The record before and the record after, and the list they belong to', see: { text: 'Record', href: pathOf('record') } },
               { part: 'KEvents', does: 'A dated list: the day, the kind, the links, the official words', see: { text: 'This page', href: '#events' } },
+              { part: 'KEntries', does: 'A list of documents: the number, the official title, a sentence, the facts, where to read it', see: { text: 'This page', href: '#entries' } },
               { part: 'KMore, KMoreList', does: 'Detail a reader opens, there with scripts off', see: { text: 'Record', href: `${pathOf('record')}#years` } },
               { part: 'KHead, with a lead', does: 'The findings in the head: one figure large, two to four beside it', see: { text: 'Report', href: pathOf('report') } },
               { part: 'KDiffs', does: 'Pairs of figures that differ, each with its gap, note and rule', see: { text: 'This page', href: '#diffs' } },
@@ -406,6 +416,13 @@ const side = { back: { href: ROOT, label: 'Design standard' }, groups: [{ label:
         <KSection id="events" title="A dated list, a day on the left" point="The newest steps on the 340B calendar. A row holds the kind of step, its links, the official words and the official page.">
           <KEvents id="events-newest" title={newestMonth.label} events={datedEvents(newestMonth.events, { showPlace: true })} />
           <KActions actions={[{ href: CALENDAR_HOME, label: 'The whole calendar', kind: 'ghost' }]} />
+        </KSection>
+        <KSection id="entries" title="A list of documents, one entry each" point="Three Federal Register documents that name 340B: the newest, the newest final rule with a part on it, and the notice that opened the rebate pilot.">
+          <KNoted>
+            <KEntries id="entries-sample" label="Three Federal Register documents that name 340B" entries={sampleEntries} />
+            <Fragment slot="note"><KTagKey items={noticeTagKey(sampleEntries, noticesData)} /></Fragment>
+          </KNoted>
+          <KActions actions={[{ href: NOTICES_HOME, label: 'Every federal document', kind: 'ghost' }]} />
         </KSection>
         <KSection id="diffs" title="Two figures that differ sit side by side" point={`Idaho's report for 2025 has ${numberWordCap(diffs.length).toLowerCase()} places where two of its figures differ. Both are kept as printed.`}>
           <KDiffs items={diffs} label="Differences found within Idaho's 2025 report">

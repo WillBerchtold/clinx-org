@@ -1,159 +1,138 @@
 {
-  "template": "calendar/index",
-  "hash": "sha256:97d753f23eb679d53f0f14ff8deb54842436d136e2264f971996be0b2f5eec3b",
-  "date": "2026-12-03",
-  "verdict": "PASS",
-  "reviewer": {
-    "role": "checker",
-    "agent": "checker-calendar",
-    "run": "afea4f324aadecd92",
-    "date": "2026-12-03"
+ "template": "calendar/index",
+ "hash": "sha256:31d679b3a0e5783237a113091c1a8b823195c418cb7d9c156c8588254bad3646",
+ "date": "2026-12-03",
+ "verdict": "PASS",
+ "reviewer": {
+  "role": "checker",
+  "agent": "checker-kit-docentry",
+  "run": "a24eb660452add8a5",
+  "date": "2026-12-03"
+ },
+ "builder": {
+  "agent": "git:c1aca1c"
+ },
+ "samples": [
+  "/calendar/"
+ ],
+ "summary": "Passes: the page file and claims table equal origin/main; the hash moved only through the kit additions under it (KEntries rules in kit.css, the Entry type and a doc comment in kit.ts), none of which the built page uses; only the two open lows remain.",
+ "delta": {
+  "of": "sha256:97d753f23eb679d53f0f14ff8deb54842436d136e2264f971996be0b2f5eec3b",
+  "run": "afea4f324aadecd92",
+  "diff": "git diff origin/main..c1aca1c -- src/styles/kit.css src/lib/kit.ts src/scripts/kit-more.ts src/lib/kit-notices.ts scripts/standard/rules.mjs: .k-entries/.k-entry* rules, the Entry type, a doc comment on Dated.title, details.k-entry-more in the print selector, and the data-k-quoted skip pattern reading the attribute's whole name",
+  "fixed": []
+ },
+ "deltaNote": "Re-checked: src/pages/calendar/index.astro and reviews/claims-tables/calendar.json equal origin/main (git diff --quiet). Current hash from check-page-reviews --hash equals measure.json. Of the changed files the page reaches kit.css and kit.ts only (measure.json files); kit-notices.ts and kit-more.ts are not reached, and the page loads only the Base script. dist/calendar/index.html holds no k-entry class, so the added rules match nothing. Its 8 title lines marked data-k-quoted are matched identically by the old and the new pattern (same 8 matches); check-standard --only /calendar/ in text mode closes: 'All checks pass'. Since the earlier record, main's bill correction (#42) came in with the merge: the head now reads '1,023 dated steps of 247 of the 248 bills', recomputed from dist/data/events.csv (1,023 non-hearing bill steps on 247 bills) and bills.csv (248 rows, equal to src data and to /bills/). That change is in values only and does not come from this diff. Shots 1366 light first screen and 375 dark first screen looked at: layout as recorded.",
+ "findings": [
+  {
+   "id": "F3",
+   "item": "U1",
+   "level": "low",
+   "status": "open",
+   "where": "KHead reader",
+   "what": "'Anyone following 340B bills and rules' names no reader.",
+   "fix": "Name one, e.g. clinic compliance staff and state health center associations."
   },
-  "builder": {
-    "agent": "git:6063205"
-  },
-  "samples": [
-    "/calendar/"
-  ],
-  "summary": "Passes after the delta: the head now says 258 of the 264 bills, the figure /bills/ shows; only lows remain.",
-  "delta": {
-    "of": "sha256:0afbb5c2fb5eb0e44a3c092937df7e212c0e864cb596d129bea252dd515bdd31",
-    "run": "afea4f324aadecd92",
-    "diff": "fd54da1..6063205",
-    "fixed": [
-      "F1",
-      "F2"
-    ]
-  },
-  "deltaNote": "Re-checked: the diff of src/pages/calendar/index.astro (head why, description, the #use heading) and the claims row C1; hash matches; check-standard 'All checks pass'; re-shot at 1366 and 375 in both themes. 264 equals the row count of dist/data/bills.csv and the /bills/ figure; 1,045 and 258 are unchanged. Gap histograms, radii, note gaps, overflow and contrast are identical to the full review. Items the diff did not touch carry their earlier result.",
-  "findings": [
-    {
-      "id": "F1",
-      "item": "Q4",
-      "level": "blocking",
-      "status": "fixed",
-      "where": "/calendar/ head 'why', meta description, claims row C1",
-      "what": "Said 258 bills name the 340B program; /bills/ says 264.",
-      "fix": "Now reads '1,045 dated steps of 258 of the 264 bills that name the 340B program'; C1 updated. Confirmed in the diff and in the built head."
-    },
-    {
-      "id": "F2",
-      "item": "S3",
-      "level": "low",
-      "status": "fixed",
-      "where": "#use heading vs side panel",
-      "what": "Heading said 'Put it in your own calendar'; the panel said 'In your own calendar'.",
-      "fix": "The heading is now 'In your own calendar'. Confirmed in the diff and the shot."
-    },
-    {
-      "id": "F3",
-      "item": "U1",
-      "level": "low",
-      "status": "open",
-      "where": "KHead reader",
-      "what": "'Anyone following 340B bills and rules' names no reader.",
-      "fix": "Name one, e.g. clinic compliance staff and state health center associations."
-    },
-    {
-      "id": "F4",
-      "item": "Q1",
-      "level": "low",
-      "status": "open",
-      "where": "first screen at 1366",
-      "what": "No lead figure; the area right of the head is empty above the side panel.",
-      "fix": "Optional: a lead figure in the head."
-    }
-  ],
-  "rubric": {
-    "U1": {
-      "result": "PASS",
-      "note": "Carried from afea4f324aadecd92; untouched by the diff except the head count, now '258 of the 264 bills' (first-screen shot checked). Reader still generic, F3 (low)."
-    },
-    "U2": {
-      "result": "PASS",
-      "note": "Carried from afea4f324aadecd92; untouched by the diff. Map pick, door links and month lists as before. F4 (low)."
-    },
-    "U3": {
-      "result": "PASS",
-      "note": "Carried from afea4f324aadecd92; untouched by the diff. Check-standard 'All checks pass' re-run."
-    },
-    "U4": {
-      "result": "PASS",
-      "note": "Carried from afea4f324aadecd92; untouched by the diff. Figures 52, 59, 9 and 3 January 2027 unchanged on the page. Recomputed again: 1,045 steps on 258 bills in events.csv, 264 rows in bills.csv. F4 (low)."
-    },
-    "U5": {
-      "result": "PASS",
-      "note": "Carried from afea4f324aadecd92; untouched by the diff."
-    },
-    "S1": {
-      "result": "PASS",
-      "note": "Check-standard 'All checks pass'; gap histogram at 1366 and 375 identical to the full review (4, 16, 32, 56 px steps)."
-    },
-    "S2": {
-      "result": "PASS",
-      "note": "noteGaps [] again; map source line one note gap below the map."
-    },
-    "S3": {
-      "result": "PASS",
-      "note": "Heading and panel label now agree ('In your own calendar'); F2 fixed. Layout unchanged in the 1366 first-screen shot."
-    },
-    "T1": {
-      "result": "PASS",
-      "note": "measure.json: pageScrollWidth 1366 and 375 at the two widths; scrollers [] and tooWide []."
-    },
-    "T2": {
-      "result": "N/A",
-      "note": "No table on the page (tables [])."
-    },
-    "D1": {
-      "result": "PASS",
-      "note": "No dollar figures on the page; check-standard passes."
-    },
-    "D2": {
-      "result": "PASS",
-      "note": "Carried from afea4f324aadecd92; untouched by the diff; check-standard scripts-off pass re-run."
-    },
-    "D3": {
-      "result": "PASS",
-      "note": "Carried from afea4f324aadecd92; untouched by the diff; side panel visible in the new first-screen shot."
-    },
-    "D4": {
-      "result": "PASS",
-      "note": "Carried from afea4f324aadecd92; the state map still leads the 'Pick a place' split in the new first-screen shot."
-    },
-    "Q1": {
-      "result": "PASS",
-      "note": "Carried from afea4f324aadecd92; untouched by the diff. Matches /registry/ on type, hierarchy and ruled lists; F4 (low)."
-    },
-    "Q2": {
-      "result": "PASS",
-      "note": "measure.json radii 4, 6, 8 and 10 px only; unchanged."
-    },
-    "Q3": {
-      "result": "PASS",
-      "note": "lowContrastCount 0; check-standard contrast passes in both schemes; dark shots re-taken."
-    },
-    "Q4": {
-      "result": "PASS",
-      "note": "F1 fixed: the head's '258 of the 264' agrees with bills.csv (264 rows) and /bills/. C1 (new text, source and check) checked: 1,045 steps, 258 bills with steps, 264 bills in all. C2 to C16 untouched and true as in the full review. F3 and F4 are not Q4."
-    }
-  },
-  "shots": {
-    "1366-light": {
-      "path": "templates/calendar/index/97d753f23eb6/1366-light.jpg",
-      "sha256": "sha256:6914c37a02f3b7bf4451e42199ded9664d79f2046fdc68645716fbb7de6ec47e"
-    },
-    "1366-dark": {
-      "path": "templates/calendar/index/97d753f23eb6/1366-dark.jpg",
-      "sha256": "sha256:572225ecb8204d79fbd4d204af30d9a9c9ce1969e99b35d7bca48be95a731fe7"
-    },
-    "375-light": {
-      "path": "templates/calendar/index/97d753f23eb6/375-light.jpg",
-      "sha256": "sha256:b75da10f8e5ec7778980fd20cbca91106ca52b0492904e9fd5214de243c94229"
-    },
-    "375-dark": {
-      "path": "templates/calendar/index/97d753f23eb6/375-dark.jpg",
-      "sha256": "sha256:00c2e486172c175fdef8c830dccf9620b05604d51ee18bc78fab8b9d5a2efa9e"
-    }
+  {
+   "id": "F4",
+   "item": "Q1",
+   "level": "low",
+   "status": "open",
+   "where": "first screen at 1366",
+   "what": "No lead figure; the area right of the head is empty above the side panel.",
+   "fix": "Optional: a lead figure in the head."
   }
+ ],
+ "rubric": {
+  "U1": {
+   "result": "PASS",
+   "note": "Carried from afea4f324aadecd92; untouched by the diff. First screen (1366 light shot) has why, reader and use; reader still generic, F3 (low)."
+  },
+  "U2": {
+   "result": "PASS",
+   "note": "Carried from afea4f324aadecd92; untouched by the diff. Map pick and place links as before in the 1366 shot. F4 (low)."
+  },
+  "U3": {
+   "result": "PASS",
+   "note": "Carried from afea4f324aadecd92; untouched by the diff. Source line under the head links events.csv; check-standard text mode 'All checks pass'."
+  },
+  "U4": {
+   "result": "PASS",
+   "note": "Carried from afea4f324aadecd92; untouched by the diff. Values moved with main's bill correction, not this diff. Recomputed: 1,023 steps (hearing excluded, as isBillStep does) on 247 bills, 248 bills in bills.csv; Congress 52 steps on 42 bills; federal 59 dates on 27 notices."
+  },
+  "U5": {
+   "result": "PASS",
+   "note": "Carried from afea4f324aadecd92; untouched by the diff."
+  },
+  "S1": {
+   "result": "PASS",
+   "note": "No added rule applies to the page (no k-entry element in dist/calendar/index.html). Check-standard text mode passes. Gap histogram 0, 4, 8, 12, 16, 24, 32, 56 px, all on the scale; the earlier note lists only 4, 16, 32, 56 and its measure.json was not available to compare, so stated as doubt, not a finding."
+  },
+  "S2": {
+   "result": "PASS",
+   "note": "measure.json noteGaps [] at 1366 and 375."
+  },
+  "S3": {
+   "result": "PASS",
+   "note": "Carried from afea4f324aadecd92; layout unchanged in the 1366 light and 375 dark first-screen shots."
+  },
+  "T1": {
+   "result": "PASS",
+   "note": "measure.json pageScrollWidth 1366 and 375 at the two widths; scrollers [] and tooWide []."
+  },
+  "T2": {
+   "result": "N/A",
+   "note": "No table on the page (tables [])."
+  },
+  "D1": {
+   "result": "PASS",
+   "note": "No dollar figures (dollars noCents [], withCents 0)."
+  },
+  "D2": {
+   "result": "PASS",
+   "note": "Carried from afea4f324aadecd92; untouched by the diff. The page loads no kit-more script, so the changed print selector does not reach it. Browser scripts-off run not re-run in this pass."
+  },
+  "D3": {
+   "result": "PASS",
+   "note": "Carried from afea4f324aadecd92; side panel visible in the 1366 shot; asideNav true."
+  },
+  "D4": {
+   "result": "PASS",
+   "note": "Carried from afea4f324aadecd92; the state map leads the 'Pick a place' split in the 1366 first-screen shot."
+  },
+  "Q1": {
+   "result": "PASS",
+   "note": "Carried from afea4f324aadecd92; untouched by the diff. Shots match the recorded look; F4 (low)."
+  },
+  "Q2": {
+   "result": "PASS",
+   "note": "measure.json radii 4, 6, 8 and 10 px only."
+  },
+  "Q3": {
+   "result": "PASS",
+   "note": "lowContrastCount 0 in light and dark at both widths; 375 dark shot looked at."
+  },
+  "Q4": {
+   "result": "PASS",
+   "note": "Claims table equals origin/main; claims check passes in check-standard. The 8 KEvents title lines (data-k-quoted) are still left out of the repeat count: old and new patterns give identical matches. C1's figures moved with the data only and were recomputed true."
+  }
+ },
+ "shots": {
+  "1366-light": {
+   "path": "templates/calendar/index/31d679b3a0e5/1366-light.jpg",
+   "sha256": "sha256:7fbe49f58aac3177d3c917b0c9249be4fb922a23a77a464d4fed895b202d6748"
+  },
+  "1366-dark": {
+   "path": "templates/calendar/index/31d679b3a0e5/1366-dark.jpg",
+   "sha256": "sha256:8e96f451ff8f25e2627cdc7af656b6ada183db968d53a587d6a5f5385307fbfa"
+  },
+  "375-light": {
+   "path": "templates/calendar/index/31d679b3a0e5/375-light.jpg",
+   "sha256": "sha256:3e5cb6a8f04b94e6603b635d1ee357b0e74e4ed4fe895e562079b7121bd7d628"
+  },
+  "375-dark": {
+   "path": "templates/calendar/index/31d679b3a0e5/375-dark.jpg",
+   "sha256": "sha256:90d3bc63bf086598d21bcfdf967c5b97c2492612ff67ca67dfdf6ce8afa0370c"
+  }
+ }
 }

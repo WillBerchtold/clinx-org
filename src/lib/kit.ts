@@ -163,7 +163,7 @@ export interface Dated {
   frame?: boolean;
   /** Up to two links beside the kind: the place, then the bill or the notice. */
   links?: readonly { href: string; label: string }[];
-  /** The title of the bill or the document, one quieter line. */
+  /** The official title of the bill or the document, word for word as the source has it, one quieter line. Never ClinX's own wording: the checks read it as the source's. */
   title?: string;
   /** The official words: the step as recorded, the hearing's name. */
   say: string;
@@ -173,6 +173,33 @@ export interface Dated {
   more?: readonly string[];
   /** The official page of the event. Every event has one. */
   official: { href: string; label: string };
+}
+
+/**
+ * One document of a list of documents (KEntries): a rule, a notice, a filing. Its number, its official
+ * title, a sentence of ours, a few facts, and where to read it.
+ */
+export interface Entry {
+  /** The id of the entry on the page, for a link to it: "fr-2026-15633". */
+  id: string;
+  /** The document's own number or citation, the heading of the entry: "91 FR 48883". */
+  cite: string;
+  /** The official title, word for word as the source has it. Never ClinX's own wording: the checks read it as the source's. */
+  title: string;
+  /** Up to three tags: the document's role, its type, a status. A page with more than one tag says what each means (KTagKey). */
+  tags?: readonly Tag[];
+  /** One sentence in ClinX's words on what the document does. */
+  ours?: string;
+  /** One to six short facts: the agency, the dates, the docket. */
+  facts: readonly { label: string; value: string }[];
+  /** Other days the document sets, under a label: "Other days it sets". */
+  days?: { label: string; rows: readonly { day: string; what: string }[] };
+  /** A passage of the document a reader can open, in the source's words. `meta` is a short count beside the summary: "3 times". */
+  passage?: { summary: string; text: string; meta?: string; open?: boolean };
+  /** One to three links, the official page first. */
+  links: readonly { href: string; label: string }[];
+  /** What the entry is filed under, for a filter's choices. */
+  facets?: Facets;
 }
 
 /** One download: a named, dated file. */

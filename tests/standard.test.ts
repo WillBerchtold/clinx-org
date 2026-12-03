@@ -126,6 +126,18 @@ describe('the same words in three places (Q4, repetition)', () => {
     expect(repeatedPhrases(three(' data-k-quoted'), 5, 3)).toEqual([]);
     expect(repeatedPhrases(three(''), 5, 3).length).toBeGreaterThan(0);
   });
+  it('reads the mark as a whole attribute name, on the paragraph that carries it', () => {
+    const line = (open: string, n: number) => `${open}An Act to protect the providers of the drug discount program (H ${n})</p>`;
+    const three = (open: string) => `<main>${[1, 2, 3].map((n) => line(open, n)).join('')}</main>`;
+    expect(repeatedPhrases(three('<p class="t" id="a" data-k-quoted>'), 5, 3)).toEqual([]);
+    // A longer attribute name, a class of that name and a mention in the text are not the mark.
+    expect(repeatedPhrases(three('<p data-k-quoted-no>'), 5, 3).length).toBeGreaterThan(0);
+    expect(repeatedPhrases(three('<p class="x data-k-quoted">'), 5, 3).length).toBeGreaterThan(0);
+    expect(repeatedPhrases(three('<p>data-k-quoted: '), 5, 3).length).toBeGreaterThan(0);
+    // A marked paragraph does not take the next paragraph with it.
+    const after = (n: number) => `<p data-k-quoted>A title</p><p>The file you choose stays on your computer always (${n}).</p>`;
+    expect(repeatedPhrases(`<main>${after(1)}${after(2)}${after(3)}</main>`, 5, 3).length).toBeGreaterThan(0);
+  });
   it('does not count a label many rows share, a table or the side panel', () => {
     const label = '<li>One state report with totals only</li>';
     const html = `<main><ul>${label}${label}${label}${label}</ul><table><tr><td>the rule of the year two thousand</td></tr><tr><td>the rule of the year two thousand</td></tr><tr><td>the rule of the year two thousand</td></tr></table></main>`;

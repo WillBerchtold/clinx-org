@@ -1,151 +1,140 @@
 {
-  "template": "calendar/[slug]/index",
-  "hash": "sha256:01695c3e5099b73ff405d952f14d936e70db71861df8212fd30ec23701ce60d0",
-  "date": "2026-12-03",
-  "verdict": "PASS",
-  "reviewer": {
-    "role": "checker",
-    "agent": "checker-calendar",
-    "run": "afea4f324aadecd92",
-    "date": "2026-12-03"
+ "template": "calendar/[slug]/index",
+ "hash": "sha256:b26fdf15665088a4e5dabfa3fe33d3e087314d0d37a7dd246e1286ededacaf1e",
+ "date": "2026-12-03",
+ "verdict": "PASS",
+ "reviewer": {
+  "role": "checker",
+  "agent": "checker-kit-docentry",
+  "run": "a24eb660452add8a5",
+  "date": "2026-12-03"
+ },
+ "builder": {
+  "agent": "git:c1aca1c"
+ },
+ "samples": [
+  "/calendar/ks/",
+  "/calendar/ak/",
+  "/calendar/co/"
+ ],
+ "summary": "Passes: the page file and claims table equal origin/main; the hash moved only through the kit additions under it (KEntries rules, the Entry type, the print selector in kit-more), none of which changes what these pages show or do; only the two open lows remain.",
+ "delta": {
+  "of": "sha256:01695c3e5099b73ff405d952f14d936e70db71861df8212fd30ec23701ce60d0",
+  "run": "afea4f324aadecd92",
+  "diff": "git diff origin/main..c1aca1c -- src/styles/kit.css src/lib/kit.ts src/scripts/kit-more.ts src/lib/kit-notices.ts scripts/standard/rules.mjs: .k-entries/.k-entry* rules, the Entry type, a doc comment on Dated.title, details.k-entry-more in the print selector, and the data-k-quoted skip pattern reading the attribute's whole name",
+  "fixed": []
+ },
+ "deltaNote": "Re-checked: src/pages/calendar/[slug]/index.astro and reviews/claims-tables/calendar.json equal origin/main. Current hash from check-page-reviews --hash equals measure.json. The pages reach kit.css, kit.ts and kit-more.ts (via KMore); kit-notices.ts is not reached. The built kit-more bundle now selects details:is(.k-more, .k-entry-more):not([open]) before printing. These pages hold two details.k-more and no k-entry element, so the selector picks the same disclosures as before. No k-entry class in the built ks, ak or co pages. Title lines marked data-k-quoted: ks 10, co 2, ak 0, matched identically by the old and the new pattern. check-standard --only /calendar/ in text mode closes: 'All checks pass'. The sample set is now ks, ak, co (the earlier record has mi): it moved with main's bill correction, not this diff. Counts recomputed from dist/data/events.csv: KS 111 steps on 10 bills, CO 14 on 2, AK none; they agree with each head. Shots ks 1366 dark first screen and ak 375 light full page looked at: layout as recorded.",
+ "findings": [
+  {
+   "id": "F2",
+   "item": "S3",
+   "level": "low",
+   "status": "open",
+   "where": "'Other states' map at 1366",
+   "what": "The map is about 530 px wide and left-aligned in an 824 px column, leaving the right third of that block empty.",
+   "fix": "Optional: let the map fill the column."
   },
-  "builder": {
-    "agent": "git:6063205"
-  },
-  "samples": [
-    "/calendar/ks/",
-    "/calendar/ak/",
-    "/calendar/mi/"
-  ],
-  "summary": "Passes: the place pages carry the kit's record form, their counts match events.csv and bills.csv, and only low findings remain.",
-  "delta": {
-    "of": "sha256:3e75792bc259ba6f7bf1c23408acb7d1726078d24a168dfda134e4e5c21b9f51",
-    "run": "afea4f324aadecd92",
-    "diff": "fd54da1..6063205",
-    "fixed": [
-      "F1"
-    ]
-  },
-  "deltaNote": "Re-checked: the one-line diff in src/pages/calendar/[slug]/index.astro ('Each step' or 'Each date', by billCount); hash matches; check-standard 'All checks pass'; re-shot ks, ak and mi at 1366 and 375 in both themes. /calendar/ak/ now reads 'Each date is in the legislature's own words' (375 dark shot); ks and mi keep 'Each step'. Gap histograms, radii, note gaps, overflow and contrast identical to the full review on all three samples. Items the diff did not touch carry their earlier result.",
-  "findings": [
-    {
-      "id": "F1",
-      "item": "Q4",
-      "level": "low",
-      "status": "fixed",
-      "where": "'Dates can move', places with no bill, e.g. /calendar/ak/",
-      "what": "Said 'Each step' on a page with only session days.",
-      "fix": "Now 'Each date' where billCount is 0. Confirmed in the diff and the ak shot."
-    },
-    {
-      "id": "F2",
-      "item": "S3",
-      "level": "low",
-      "status": "open",
-      "where": "'Other states' map at 1366",
-      "what": "The map is about 530 px wide and left-aligned in an 824 px column, leaving the right third of that block empty.",
-      "fix": "Optional: let the map fill the column."
-    },
-    {
-      "id": "F3",
-      "item": "U1",
-      "level": "low",
-      "status": "open",
-      "where": "KHead reader",
-      "what": "'Anyone following 340B bills' names no reader.",
-      "fix": "Name one, e.g. clinic compliance staff and state health center associations."
-    }
-  ],
-  "rubric": {
-    "U1": {
-      "result": "PASS",
-      "note": "Carried from afea4f324aadecd92; untouched by the diff. Ledes unchanged on ks, ak and mi (measure.json first screen). Reader generic, F3 (low)."
-    },
-    "U2": {
-      "result": "PASS",
-      "note": "Carried from afea4f324aadecd92; untouched by the diff. Other-calendars panel links, 'Other states' map and year folds as before."
-    },
-    "U3": {
-      "result": "PASS",
-      "note": "Carried from afea4f324aadecd92; untouched by the diff. Check-standard 'All checks pass' re-run."
-    },
-    "U4": {
-      "result": "PASS",
-      "note": "Carried from afea4f324aadecd92; untouched by the diff. Counts rechecked against events.csv and bills.csv: KS 111 and 10, MI 15 and 4, RI 22 and 3, US 52 and 42, FED 59 on 27 notices. All match."
-    },
-    "U5": {
-      "result": "PASS",
-      "note": "Carried from afea4f324aadecd92; untouched by the diff."
-    },
-    "S1": {
-      "result": "PASS",
-      "note": "Check-standard 'All checks pass'; gap histograms on ks, ak and mi identical to the full review."
-    },
-    "S2": {
-      "result": "PASS",
-      "note": "noteGaps [] on all three samples; map source line one note gap under the map in the ak 375 dark shot."
-    },
-    "S3": {
-      "result": "PASS",
-      "note": "Carried from afea4f324aadecd92; untouched by the diff. Layout identical in the new shots. F2 (low)."
-    },
-    "T1": {
-      "result": "PASS",
-      "note": "measure.json: pageScrollWidth 1366 and 375 on ks, ak, mi; scrollers [] and tooWide []."
-    },
-    "T2": {
-      "result": "N/A",
-      "note": "No table on these pages (tables [])."
-    },
-    "D1": {
-      "result": "PASS",
-      "note": "No dollar figures on the pages."
-    },
-    "D2": {
-      "result": "PASS",
-      "note": "Carried from afea4f324aadecd92; untouched by the diff; check-standard scripts-off pass re-run."
-    },
-    "D3": {
-      "result": "PASS",
-      "note": "Carried from afea4f324aadecd92; untouched by the diff. Side panel with the way back and siblings below the content at 375 (ak 375 dark shot)."
-    },
-    "D4": {
-      "result": "N/A",
-      "note": "A page for one place does not ask the reader to pick a state; its 'Other states' map is a secondary way to move on."
-    },
-    "Q1": {
-      "result": "PASS",
-      "note": "Carried from afea4f324aadecd92; untouched by the diff. Matches /registry/ on title scale, head hierarchy and ruled date lists; F2 (low)."
-    },
-    "Q2": {
-      "result": "PASS",
-      "note": "measure.json radii 4, 6, 8 and 10 px only; unchanged."
-    },
-    "Q3": {
-      "result": "PASS",
-      "note": "lowContrastCount 0 on all samples; check-standard contrast passes in both schemes; dark shots re-taken (ak 375 dark checked)."
-    },
-    "Q4": {
-      "result": "PASS",
-      "note": "F1 fixed and confirmed. Claims rows C17 to C26 untouched and still true as in the full review. 'Each step' remains on places with a bill (ks, mi). The 'Each date' branch tests billCount > 0, so a place with bills but no steps would still say 'Each step'. Wording, low."
-    }
-  },
-  "shots": {
-    "1366-light": {
-      "path": "templates/calendar/[slug]/index/01695c3e5099/1366-light.jpg",
-      "sha256": "sha256:1c842774da1866a73dc89839c48708b925ffc791b8f6678cbe0d3dcb0bedff64"
-    },
-    "1366-dark": {
-      "path": "templates/calendar/[slug]/index/01695c3e5099/1366-dark.jpg",
-      "sha256": "sha256:d7e473413bc8165d216f64e2ee62651af93726d58ca734449f8cf82eef4a8a81"
-    },
-    "375-light": {
-      "path": "templates/calendar/[slug]/index/01695c3e5099/375-light.jpg",
-      "sha256": "sha256:c7e675137a8386d7bb399fdb212a17f6dd945c64ed59a71f6136512e9f2e2e5e"
-    },
-    "375-dark": {
-      "path": "templates/calendar/[slug]/index/01695c3e5099/375-dark.jpg",
-      "sha256": "sha256:2e4ce47a332819cdf070fce0e19dc72b8032b72dffca9bc8befdcd5b1d969a29"
-    }
+  {
+   "id": "F3",
+   "item": "U1",
+   "level": "low",
+   "status": "open",
+   "where": "KHead reader",
+   "what": "'Anyone following 340B bills' names no reader.",
+   "fix": "Name one, e.g. clinic compliance staff and state health center associations."
   }
+ ],
+ "rubric": {
+  "U1": {
+   "result": "PASS",
+   "note": "Carried from afea4f324aadecd92; untouched by the diff. Ledes on ks, ak, co in measure.json first-screen text; reader generic, F3 (low)."
+  },
+  "U2": {
+   "result": "PASS",
+   "note": "Carried from afea4f324aadecd92; untouched by the diff. Other-calendars links, 'Other states' map and year folds seen in the ak 375 shot."
+  },
+  "U3": {
+   "result": "PASS",
+   "note": "Carried from afea4f324aadecd92; untouched by the diff. Source line links events.csv; check-standard text mode 'All checks pass'."
+  },
+  "U4": {
+   "result": "PASS",
+   "note": "Carried from afea4f324aadecd92; untouched by the diff. Recomputed from events.csv: KS 111 and 10, CO 14 and 2, AK no bill steps, US 52 and 42, federal 59 on 27 notices; all match the pages."
+  },
+  "U5": {
+   "result": "PASS",
+   "note": "Carried from afea4f324aadecd92; untouched by the diff."
+  },
+  "S1": {
+   "result": "PASS",
+   "note": "No added rule applies (no k-entry element on the samples). Check-standard text mode passes; gap histograms on ks, ak, co use 0, 4, 8, 12, 16, 24, 32, 56 px only."
+  },
+  "S2": {
+   "result": "PASS",
+   "note": "noteGaps [] on all three samples; map source line one note gap under the map in the ak 375 shot."
+  },
+  "S3": {
+   "result": "PASS",
+   "note": "Carried from afea4f324aadecd92; untouched by the diff. Layout as recorded in the new shots. F2 (low)."
+  },
+  "T1": {
+   "result": "PASS",
+   "note": "measure.json pageScrollWidth 1366 and 375 on ks, ak, co; scrollers [] and tooWide []."
+  },
+  "T2": {
+   "result": "N/A",
+   "note": "No table on these pages (tables [])."
+  },
+  "D1": {
+   "result": "PASS",
+   "note": "No dollar figures on the samples."
+  },
+  "D2": {
+   "result": "PASS",
+   "note": "Carried from afea4f324aadecd92. The year folds are the browser's own details and work with scripts off; the print selector change adds .k-entry-more, absent here, so printing opens the same k-more folds as before. Browser scripts-off run not re-run in this pass."
+  },
+  "D3": {
+   "result": "PASS",
+   "note": "Carried from afea4f324aadecd92; side panel in the ks 1366 shot and below the content in the ak 375 shot; asideNav true."
+  },
+  "D4": {
+   "result": "N/A",
+   "note": "Carried: a page for one place does not ask the reader to pick a state; its 'Other states' map is a secondary way on."
+  },
+  "Q1": {
+   "result": "PASS",
+   "note": "Carried from afea4f324aadecd92; untouched by the diff. Shots match the recorded look; F2 (low)."
+  },
+  "Q2": {
+   "result": "PASS",
+   "note": "measure.json radii 4, 6, 8 and 10 px only."
+  },
+  "Q3": {
+   "result": "PASS",
+   "note": "lowContrastCount 0 in light and dark at both widths on all samples; ks 1366 dark shot looked at."
+  },
+  "Q4": {
+   "result": "PASS",
+   "note": "Claims table equals origin/main; claims check passes. KEvents title lines (data-k-quoted) still skipped by the repeat check: identical matches under the old and new pattern on ks, co, ak. The earlier wording low on the 'Each step' branch (billCount test) is untouched by this diff and stays as recorded."
+  }
+ },
+ "shots": {
+  "1366-light": {
+   "path": "templates/calendar/[slug]/index/b26fdf156650/1366-light.jpg",
+   "sha256": "sha256:baa6ae0d8e86c8c9d6da6bb58e027c296b0a01b63e19f1b69349ca42ab187cd3"
+  },
+  "1366-dark": {
+   "path": "templates/calendar/[slug]/index/b26fdf156650/1366-dark.jpg",
+   "sha256": "sha256:5eba2e3e24c64858ce9158f3ea83877028f24223866f29eb6178f680df91438a"
+  },
+  "375-light": {
+   "path": "templates/calendar/[slug]/index/b26fdf156650/375-light.jpg",
+   "sha256": "sha256:020771e885fc58f3fff6fd721ca3e5e1087bde103b460d9b4be5711b86fa5d49"
+  },
+  "375-dark": {
+   "path": "templates/calendar/[slug]/index/b26fdf156650/375-dark.jpg",
+   "sha256": "sha256:671712cce3b10345874486d39745661fe23b64713f20e7728c041dbf3b626e98"
+  }
+ }
 }

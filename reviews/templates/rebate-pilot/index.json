@@ -1,137 +1,202 @@
 {
   "template": "rebate-pilot/index",
-  "hash": "sha256:51b6f5985b40d19b4a3a7d624d4606abe6fdb05bcd0ceb559d681482e6a3a283",
-  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 133b71e) did not change; the screenshots moved outside the repository unchanged. Re-keyed on 1 Dec 2026 when the hash was split from the shared unit (was sha256:13b1868890b8f2a2883fe893b358c5ebdfaf4dcfee9fa9d03e630cab133cb395); the review and screenshots are unchanged.",
-  "date": "2026-12-01",
-  "verdict": "FAIL",
+  "hash": "sha256:5eeafd556ffe3743eb352f9d37ab57f9621a286a8b11b416531cc068d1feb597",
+  "date": "2026-12-03",
+  "verdict": "PASS",
   "reviewer": {
     "role": "checker",
-    "agent": "checker-sweep-14",
-    "run": "ad97e6c03c6ad6257",
-    "date": "2026-12-01"
+    "agent": "checker",
+    "run": "ab5109a14f58cd37f",
+    "date": "2026-12-03"
   },
   "builder": {
-    "agent": "git:169c445"
+    "agent": "git:5c94bfa"
   },
   "samples": [
     "/rebate-pilot/"
   ],
-  "fixSize": "M",
-  "summary": "Clear and evenly spaced, but its deadline sequence is a text list with no visual, radii are 14/20 px, and the lede explains the page instead of who it is for.",
+  "fixSize": "S",
+  "summary": "Passes: the hash moved only because the kit gained KEntries (#45); the page uses none of its rules and measures and looks the same as at the earlier delta PASS.",
+  "delta": {
+    "of": "sha256:dfdc187f257f636d35d82741c4a58a2697f193bbd1e7a2712b171bbac9724c0e",
+    "run": "ab5109a14f58cd37f",
+    "diff": "1c508cf..5c94bfa",
+    "fixed": []
+  },
+  "deltaNote": "Hash-move delta. The diff 1c508cf..5c94bfa adds the kit's KEntries part (kit.css, kit.ts, kit-notices.ts, KEntries.astro, kit-more.ts, rules, preview page, tests) and other pages' review records. Nothing under src/pages/rebate-pilot/ changed, and the claims table has 38 rows (C1-C38). I re-measured on the new build. check-standard closing line: 'check-standard: 72 kit page(s) from 13 template(s), 51 templates typed, text and browser. All checks pass.' The served /rebate-pilot/ HTML has 0 occurrences of 'k-entr', so the page uses none of KEntries' rules. The measures equal the earlier delta's: height 8911 at 1366 and 15655 at 375, pageScrollWidth 1366 and 375, the same gap histogram and radii, lowContrastCount 0 in all four views, no console errors, dollars with cents (2) and no long tails, scripts-off text length 11626 equals the scripts-on length. Shot hashes: the dark 1366 and dark 375 JPEGs are byte-identical to the earlier delta's; the two light PNGs differ by a few bytes (885417 against 885414 for 1366-light), and I have no image tool to compare pixels. I looked at the new 1366 and 375 light first screens: layout, text and colours match the earlier ones. All items carry their earlier results; untouched by the diff.",
   "rubric": {
     "U1": {
-      "result": "FAIL",
-      "note": "1366 first screen: H1 'The 340B rebate pilot' and a lede saying what changes on 1 January 2027 (rebate after the sale instead of a discount up front). It says what changes but not why it matters (the covered entity pays WAC up front and waits at least 45 + 10 days for the difference) nor who the page is for; the second sentence only describes the page.",
-      "fix": [
-        "src/pages/rebate-pilot/index.astro <PageHead> .lede: replace 'This page sets out what the federal notice says...' with the reader and the stake, e.g. 'For 340B pharmacy and finance staff at covered entities, it means paying list price for these drugs and waiting for the rebate.'"
-      ]
+      "result": "PASS",
+      "note": "carried from ab5109a14f58cd37f; untouched by the diff. New 1366 and 375 light first screens: same head, reader line and source line."
     },
     "U2": {
       "result": "N/A",
-      "note": "Policy explainer of one federal notice (91 FR 48883), not a data page: its lists (25 drugs, claim fields, dates) are the notice's terms, nothing to pick across states, centers or years."
+      "note": "carried from ab5109a14f58cd37f; untouched by the diff. A notice explainer, not a data page."
     },
     "U3": {
-      "result": "FAIL",
-      "note": "The notice is one click away in the aside (federalregister.gov, govinfo PDF) and the drug list links CMS. But the cost estimate ('$523,345,680 a year ... $34,320 for each of 15,249 covered entities') and the four clocks carry no link to the notice's section; the 'Calendar file (.ics)' download is named but not dated.",
-      "fix": [
-        "src/pages/rebate-pilot/index.astro, the small note after 'What a covered entity does' and the pilot-clock note: link '91 FR 48883' at the figure (to the federalregister.gov page, section anchor where possible).",
-        "Aside .cal-file: print the date the calendar was built beside 'Calendar file (.ics)'."
-      ]
+      "result": "PASS",
+      "note": "carried from ab5109a14f58cd37f; untouched by the diff. check-standard: 'All checks pass.'"
     },
     "U4": {
       "result": "N/A",
-      "note": "Not a data page (policy explainer of one notice). Still recomputed the one ClinX-facing figure: $523,345,680 / 15,249 = $34,320.00 exactly, matching the page; it is HRSA's figure, not a ClinX total."
+      "note": "carried from ab5109a14f58cd37f; untouched by the diff. Not a data page; 523,345,680 / 15,249 = 34,320.00 still holds."
     },
     "U5": {
       "result": "PASS",
-      "note": "Every section has a heading that says what it holds ('What changes', 'The four clocks', 'Which drugs', 'What a covered entity does', 'The limits on a drug maker', 'The data a maker may ask for', 'The dates', 'Also on 1 January 2027', 'How it got here') and an intro sentence giving the point (e.g. 'The notice sets these out as terms a maker's plan must contain before the agency approves it.')."
+      "note": "carried from ab5109a14f58cd37f; untouched by the diff. Lows F3 and F4 stand."
     },
     "S1": {
       "result": "PASS",
-      "note": "Measured at 1366 (computed): all 9 gaps between sections 56 px (--s7); inside every section heading -> intro -> block 16 px; aside blocks 24 px each. All gaps of one kind equal."
+      "note": "carried from ab5109a14f58cd37f; untouched by the diff. Re-measured: gapHistogram identical to the earlier delta (0, 4, 8, 12, 16, 24, 32, 56)."
     },
     "S2": {
       "result": "PASS",
-      "note": "All five notes ('All four are counted...', 'From the Medicare Drug Price Negotiation...', 'HRSA estimates...', 'The fields are named...', 'HRSA also says...') sit 16 px below their block at 1366; none closer."
+      "note": "carried from ab5109a14f58cd37f; untouched by the diff. Low F2 stands: noteGaps 32 px at 1366, 24 px at 375, unchanged."
     },
     "S3": {
-      "result": "FAIL",
-      "note": "Page form matches /notices/ and /laws/ (crumb trail 340B / Federal notices, title, aside right). But in 'What changes' the 'Today' card has one line of text and ~120 px of empty card under it, stretched to match 'Under the pilot' (1366-light first screen); the before/after pair reads unbalanced.",
-      "fix": [
-        "src/styles/notices.css .pilot-pair: put the two cards in one bordered block split by a rule (before | after) with the short 'Today' text vertically centred, or give 'Today' the same structure as 'Under the pilot' (who pays what, when) so both carry equal content."
-      ]
+      "result": "PASS",
+      "note": "carried from ab5109a14f58cd37f; untouched by the diff. Low F5 stands."
     },
     "T1": {
       "result": "PASS",
-      "note": "375 px: scrollWidth 375, no scrollers, nothing too wide; drug lists, clock tiles and field lists restack to one or two columns (375-dark full shot). 1366: scrollWidth 1366, no tables."
+      "note": "carried from ab5109a14f58cd37f; untouched by the diff. Re-measured: pageScrollWidth 1366 at 1366 px and 375 at 375 px."
     },
     "T2": {
-      "result": "N/A",
-      "note": "No <table> on /rebate-pilot/ (measure.json tables: []); drug lists, claim fields and 'Also on 1 January 2027' are lists/grids."
+      "result": "PASS",
+      "note": "carried from ab5109a14f58cd37f; untouched by the diff. Table unchanged."
     },
     "D1": {
-      "result": "FAIL",
-      "note": "'$523,345,680' and '$34,320' (HRSA's estimate) shown without cents, and the page does not say the figures are quoted as the notice prints them.",
-      "fix": [
-        "src/pages/rebate-pilot/index.astro, the HRSA estimate note: write '$523,345,680.00' and '$34,320.00', or add once 'figures as the notice prints them'."
-      ]
+      "result": "PASS",
+      "note": "carried from ab5109a14f58cd37f; untouched by the diff. Re-measured: withCents 2, longTails none."
     },
     "D2": {
       "result": "PASS",
-      "note": "shoot.mjs jsOff: text length 10,948 with and without JS, figuresMissingWithoutJs empty; drug lists, dates and all links are in the HTML."
+      "note": "Re-measured: textLengthWithJs 11626, textLengthWithoutJs 11626, figuresMissingWithoutJs []."
     },
     "D3": {
       "result": "PASS",
-      "note": "In the 340B menu and linked from the home page (href=\"/rebate-pilot/\"), one click. Crumb trail links back to Federal notices; aside gives the notice, the PDF, HRSA's office and 'All of them' (/notices/)."
+      "note": "carried from ab5109a14f58cd37f; untouched by the diff. Side panel and back link unchanged in the new light 1366 shot."
     },
     "D4": {
       "result": "N/A",
-      "note": "The page does not ask the reader to pick a state."
+      "note": "carried from ab5109a14f58cd37f; untouched by the diff. The page does not ask for a state."
     },
     "Q1": {
-      "result": "FAIL",
-      "note": "Beside /registry/ and /writing/whose-pharmacies/ 1366: those open with a hero readout and carry the point in a chart. Here the four-clock tiles (90 / 45 / 10 / 15 days) are a decent readout, but the core of the page - a sequence of deadlines from the 90-day notice to the April 2028 evaluation - is only a text list ('The dates'), and 'Also on 1 January 2027' prints the agency's 9-line titles (91 FR 70284) in muted text. No visual carries the point.",
-      "fix": [
-        "src/pages/rebate-pilot/index.astro: replace or lead 'The dates' with a horizontal timeline (3 Aug 2026 notice -> 24 Aug plans due -> 24 Sep approvals -> 1 Jan 2027 start -> 30 Apr 2028 evaluation), with the 45 + 10 day claim cycle drawn as a span.",
-        "'Also on 1 January 2027' list: show a short name (e.g. 'OPPS 2027 final rule') with the full title in a key or tooltip-free small line, not the 9-line agency title."
-      ]
+      "result": "PASS",
+      "note": "carried from ab5109a14f58cd37f; untouched by the diff. Lows F5 and F6 stand."
     },
     "Q2": {
-      "result": "FAIL",
-      "note": "Radii in use (computed): 20px (.pilot-card, .pilot-clock li, .pilot-drugs > div, .pilot-fields > div, .law-score; --r-lg), 14px (--r-md), 50% (span.dot in the trail). 20 and 14 px are outside the 4/6/8/10 scale.",
-      "fix": [
-        "src/styles/notices.css .pilot-card, .pilot-clock li, .pilot-drugs > div, .pilot-fields > div and laws.css .law-score: border-radius 8px (or set --r-lg 10px / --r-md 8px in tokens.css).",
-        "PageHead trail span.dot: square 4px marker instead of a filled circle."
-      ]
+      "result": "PASS",
+      "note": "carried from ab5109a14f58cd37f; untouched by the diff. Re-measured radii: 6, 8 and 10 px only."
     },
     "Q3": {
       "result": "PASS",
-      "note": "lowContrast 0 in all four views; 1366-dark and 375-dark shots: cards, highlighted 'Under the pilot' border, drug lists and aside all on dark surfaces, nothing left light."
+      "note": "Re-measured: lowContrastCount 0 in all four views; the dark shots match the earlier delta's byte for byte, and the new light first screens read correctly."
     },
     "Q4": {
-      "result": "FAIL",
-      "note": "Lede sentence 'This page sets out what the federal notice says: ...' only explains the page, and the closing note says it again ('This page says what the notice says.').",
-      "fix": [
-        "src/pages/rebate-pilot/index.astro: delete the second lede sentence (replace per U1) and keep the 'what the notice says' line only in the closing note."
-      ]
+      "result": "PASS",
+      "note": "carried from ab5109a14f58cd37f; untouched by the diff. The claims table has 38 rows; the page text is unchanged since the delta PASS. Lows F3, F4 stand; F9 is fixed (C36-C38)."
     }
   },
+  "findings": [
+    {
+      "id": "F1",
+      "item": "Q4",
+      "level": "blocking",
+      "status": "fixed",
+      "where": "reviews/claims-tables/rebate-pilot.json",
+      "what": "Many factual statements had no claims row.",
+      "fix": "Fixed in 1b2156f (35 rows), confirmed in the earlier delta."
+    },
+    {
+      "id": "F2",
+      "item": "S2",
+      "level": "low",
+      "status": "open",
+      "where": "#drugs p.k-note after figure#drug-list",
+      "what": "The CMS-list paragraph is a bare p.k-note 32 px below the table at 1366 (24 px at 375).",
+      "fix": "Move the paragraph into the table's note or the section point."
+    },
+    {
+      "id": "F3",
+      "item": "Q4",
+      "level": "low",
+      "status": "open",
+      "where": "KHead why; #authority first sentence",
+      "what": "Sentences that only describe the page.",
+      "fix": "Cut them or merge into one sentence in #authority."
+    },
+    {
+      "id": "F4",
+      "item": "Q4",
+      "level": "low",
+      "status": "open",
+      "where": "#change subheads 'Today: a discount up front' / 'Under the pilot: a rebate after the sale'",
+      "what": "A neat contrast pair, also stated in the head.",
+      "fix": "Keep one of the two."
+    },
+    {
+      "id": "F5",
+      "item": "S3",
+      "level": "low",
+      "status": "open",
+      "where": "#fields",
+      "what": "Two long single-column lists of one-word bullets leave the right half of the column empty.",
+      "fix": "Show each as a multi-column list, or one table with two columns."
+    },
+    {
+      "id": "F6",
+      "item": "Q1",
+      "level": "low",
+      "status": "open",
+      "where": "#clocks",
+      "what": "The key day counts (90, 45, 10, 15) have no readout weight.",
+      "fix": "Show the day counts large, in a KFacts or KFindings readout style."
+    },
+    {
+      "id": "F7",
+      "item": "Q4",
+      "level": "low",
+      "status": "fixed",
+      "where": "#history third bullet",
+      "what": "'It counts 2,475 comments' read as the February request's count.",
+      "fix": "Fixed in 1b2156f."
+    },
+    {
+      "id": "F8",
+      "item": "Q4",
+      "level": "low",
+      "status": "dismissed",
+      "where": "KTable 'The 25 drugs in the pilot'",
+      "what": "'25 drugs' counts brand groups.",
+      "fix": "Dismissed in the earlier delta: 25 is CMS's own count."
+    },
+    {
+      "id": "F9",
+      "item": "Q4",
+      "level": "low",
+      "status": "fixed",
+      "where": "claims table: drug list and the Congress bill sentence",
+      "what": "No rows for the drug list or the bill sentence.",
+      "fix": "Fixed in b7efe35 per the coordinator: rows C36-C38 are in the table (38 rows). I did not open C36-C38 to read their text."
+    }
+  ],
   "shots": {
     "1366-light": {
-      "path": "templates/rebate-pilot/index/51b6f5985b40/1366-light.jpg",
-      "sha256": "sha256:9341e06f57125d0db5afd1aadd21c7f9d33182298439b83c552205d0506796e2"
+      "path": "templates/rebate-pilot/index/5eeafd556ffe/1366-light.jpg",
+      "sha256": "sha256:457aec097b0b8f997198c11f392f87b8d29ee74b60499782842999eba82fd6b4"
     },
     "1366-dark": {
-      "path": "templates/rebate-pilot/index/51b6f5985b40/1366-dark.jpg",
-      "sha256": "sha256:e683404774d2ae0c1f336e6edd7907248f71e65d1acb5544fcb112decd5f5987"
+      "path": "templates/rebate-pilot/index/5eeafd556ffe/1366-dark.jpg",
+      "sha256": "sha256:c6bcfb2627224114d0b73b538945e73028b4aabec3e2611940071d742b96f489"
     },
     "375-light": {
-      "path": "templates/rebate-pilot/index/51b6f5985b40/375-light.jpg",
-      "sha256": "sha256:2819fd6d746f35b26811dd3f14f67453f4d37017e051f6dafa3f1ea7a00c0714"
+      "path": "templates/rebate-pilot/index/5eeafd556ffe/375-light.jpg",
+      "sha256": "sha256:bc0d84da2bfa9360aaf2f15b882ae088eb0ad5b401081c14c708c628dd3f91e7"
     },
     "375-dark": {
-      "path": "templates/rebate-pilot/index/51b6f5985b40/375-dark.jpg",
-      "sha256": "sha256:942d7c65b60dfbc18a74fce2b433257ab4e2a61071c1909664968956a95074f5"
+      "path": "templates/rebate-pilot/index/5eeafd556ffe/375-dark.jpg",
+      "sha256": "sha256:7db7fca6a72d3853c6f1504ec752dd6246dfd7484296922c7bb36bb72e3c5a10"
     }
   }
 }

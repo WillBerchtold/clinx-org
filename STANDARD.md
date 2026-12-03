@@ -149,13 +149,21 @@ Rules of the kit:
   document's repeated phrases and sentences are not counted. In return a guard in the check compares
   the text `KDoc` writes with the file and fails on drift it can see: a paragraph, heading or list
   item that is not one of the file's, a table row that is not one whole row of the file, or pieces
-  out of the file's order; a picture, a form control or an attribute that could carry words; a part
-  that names no such file. The guard is not a proof, and no page says it is. It does not compare
-  case, punctuation or symbols; it skips empty cells; it lets a part leave pieces out and does not
-  hold a table of the part to one table of the file; it reads the markup and not the drawn page;
-  it leaves out every caption and every paragraph marked as a source line; and it finds the part's
-  end by counting `div` tags. What a page may say of the part is that it is drawn from the file
-  when the site is built.
+  out of the file's order; a tag outside the few the part is made of (a picture, a form control, a
+  script) or an attribute outside a short list; a tag left unclosed; a part that names no such file.
+  One tag inside a part is set aside: the build puts the table's own script where a page first draws
+  a table, and on a page whose first table is a document's that is inside the part. It is set aside
+  only in that exact form, the build's file for `KTable` with nothing between its tags; any other
+  script fails. The guard is not a proof, and no page says it is. It does not compare case,
+  punctuation or symbols; it skips empty cells; it lets a part leave pieces out and does not hold a
+  table of the part to one table of the file; it reads the markup and not the drawn page; it leaves
+  out every caption and every paragraph marked as a source line; it finds the part's end by counting
+  `div` tags, those inside a comment included, and takes `data-k-doc` written inside another
+  attribute's value for a part; it compares loose text after the elements beside it and does not
+  refuse a paragraph inside another; and among the attributes it allows, it does not read the words
+  of a `data-k-` attribute, and holds a cell's phone label to any piece of the file, not to its own
+  column's heading. What a page may say of the part is that it is drawn from the file when the site
+  is built.
 - A part of the site not yet on the kit may sit in a kit page inside `<div data-k-legacy="name">`. The
   browser checks skip inside it and print it as owed. Today that is the older state map (`StateMap`) on
   pages not yet moved to `KMap`.
@@ -184,7 +192,7 @@ fails. "Eye" means the reviewer judges it.
 | Q1 visual quality | **Eye**. The kit sets the floor; the reviewer compares with the reference pages | The review |
 | Q2 sober shapes | Check: corner radii are 4, 6, 8 or 10 px; every control is 44 px high | Check passes |
 | Q3 light and dark | Kit: token colours only. Check: contrast at least 4.5:1 (3:1 large text) in both schemes | Check passes |
-| Q4 few plain words | Check (repetition): no sentence said twice, and no run of five words in three or more places. The words of an outside document (`KDoc`) are not counted; a guard compares them with their file Check (table): every claims-table row is on the page, and every finding has a row. **Reviewer** (accuracy): each row is true and its source says so, and no factual statement on the page lacks a row | Check passes; the review checks the table and the page against each other |
+| Q4 few plain words | Check (repetition): no sentence said twice, and no run of five words in three or more places. The words of an outside document (`KDoc`) are not counted; a guard compares them with their file. Check (table): every claims-table row is on the page, and every finding has a row. **Reviewer** (accuracy): each row is true and its source says so, and no factual statement on the page lacks a row | Check passes; the review checks the table and the page against each other |
 
 ## Which type each template is
 

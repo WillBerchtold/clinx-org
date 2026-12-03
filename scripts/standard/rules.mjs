@@ -159,7 +159,9 @@ export function docsOf(html) {
  * cell, whole; a table row must be one whole row of the file, first cell to last; and all must come
  * in the file's order. So a dropped word, two halves joined, a row cut short, a cell paired with
  * another row's and an added sentence are caught. The part is text and tables in plain markup with
- * every tag closed: a picture, a form control or an attribute that could carry words fails. A part
+ * every tag closed: a tag outside DOC_TAGS (a picture, a form control, a script) or an attribute
+ * outside DOC_ATTRIBUTES fails. One tag is set aside first, in one exact form: the table's own script
+ * where the build put it (KIT_TABLE_SCRIPT). A part
  * may show less than the whole file. `read(path)` returns the file's text, or null when there is no
  * such file. Returns one sentence for each fault.
  *
@@ -172,6 +174,9 @@ export function docsOf(html) {
  * - the text is read from the markup: a word a class hides is read, what a class adds is not seen;
  * - the part's end is found by counting div tags, comments included; loose text is compared after
  *   the elements beside it; a paragraph inside another is not refused.
+ * - data-k-doc written inside another attribute's value is taken for a part;
+ * - the words of a data-k- attribute are not read, and a cell's data-label is held to any piece of
+ *   the file, not to its own column's heading.
  */
 /**
  * Text made comparable for a document: like `flat`, but a digit stays itself, so a changed figure is a
@@ -190,6 +195,13 @@ const exact = (text) =>
 /** What a part that shows a document may be built from: text and tables, nothing that carries words out of sight. */
 const DOC_TAGS = new Set(['div', 'p', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'li', 'strong', 'em', 'code', 'span', 'br', 'a', 'figure', 'table', 'caption', 'colgroup', 'col', 'thead', 'tbody', 'tr', 'th', 'td']);
 const DOC_ATTRIBUTES = /^(class|id|scope|href|data-label|data-k-[a-z-]+)$/;
+/**
+ * The one tag inside a part that is not the part's: the build sets a component's script where the page
+ * first draws that component, so a page whose first table is a document's table gets the table's script
+ * there. It is taken out only in this exact form: a module script, the build's own file for `KTable`,
+ * and nothing between its tags. Any other script is still refused.
+ */
+const KIT_TABLE_SCRIPT = /<script type="module" src="\/_astro\/KTable\.astro_astro_type_script_index_\d+_lang\.[\w-]+\.js"><\/script>/g;
 /** Tags whose closing tag HTML lets a writer leave out; a part closes each one, so its rows and cells are what they look like. */
 const DOC_CLOSED = ['p', 'li', 'tr', 'th', 'td', 'caption'];
 
@@ -256,7 +268,8 @@ export function docPieces(markdown) {
 export function docProblems(html, read) {
   const problems = [];
   const files = new Map();
-  for (const doc of docsOf(mainOf(html))) {
+  for (const found of docsOf(mainOf(html))) {
+    const doc = { ...found, html: found.html.replace(KIT_TABLE_SCRIPT, '') };
     if (!/^src\/data\/[\w./-]+\.md$/.test(doc.file) || doc.file.includes('..')) {
       problems.push(`an outside document names its file as "${doc.file}"; it names a markdown file by its path under src/data/`);
       continue;

@@ -213,6 +213,18 @@ describe('an outside document on a page (KDoc)', () => {
   it('passes a part made of its file\u2019s words, with its tables\u2019 spoken titles and source lines', () => {
     expect(docProblems(page(doc(words + table)), read)).toEqual([]);
   });
+  it('sets aside the table\u2019s own script where the build put it inside a part, and refuses any other script', () => {
+    const kit = '<script type="module" src="/_astro/KTable.astro_astro_type_script_index_0_lang.C4PFwDqd.js"></script>';
+    expect(docProblems(page(doc(words + kit + table)), read)).toEqual([]);
+    expect(docProblems(page(doc(`${words}${kit}<p>ClinX thinks this is high.</p>`)), read).join(' | ')).toContain('says what its file does not');
+    for (const other of [
+      kit.replace('></script>', '>document.title = 1</script>'),
+      kit.replace('KTable.astro', 'Other.astro'),
+      kit.replace('/_astro/', 'https://example.com/_astro/'),
+      kit.replace(' src=', ' async src='),
+      '<script>1</script>',
+    ]) expect(docProblems(page(doc(words + other + table)), read).join(' | ')).toContain('holds <script>');
+  });
   it('fails a part that says what the file does not, changes a figure, or names no file', () => {
     expect(docProblems(page(doc(`${words}<p>ClinX thinks this is high.</p>`)), read).join(' | ')).toContain('says what its file does not: "clinx thinks this is high."');
     expect(docProblems(page(doc(words.replace('812.9', '912.9'))), read).join(' | ')).toContain('says what its file does not');

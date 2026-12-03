@@ -1,118 +1,42 @@
 {
   "template": "contact/sent/index",
-  "hash": "sha256:8cf7581301c0f0209b6192d69bf4cb2596796d8bce1884255d8491eeb8eed9b5",
-  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 133b71e) did not change; the screenshots moved outside the repository unchanged. Re-keyed on 1 Dec 2026 when the hash was split from the shared unit (was sha256:856abea81d6708ab1547c0bd64baab57c85ae6b149593b2062fb8f961ef733ee); the review and screenshots are unchanged.",
-  "date": "2026-12-01",
-  "verdict": "FAIL",
-  "reviewer": {
-    "role": "checker",
-    "agent": "checker-sweep-27",
-    "run": "a77d494060c784ad8",
-    "date": "2026-12-01"
-  },
-  "builder": {
-    "agent": "git:7193ba1"
-  },
-  "samples": [
-    "/contact/sent/"
+  "hash": "sha256:ac7d462861ae3947119b4ad77d518852020dfd7ffc15fc12e0cc488276087bad",
+  "date": "2026-12-02",
+  "verdict": "PASS",
+  "reviewer": { "role": "checker", "agent": "checker-contact-sent-1", "run": "a88df870d89adf324", "date": "2026-12-02" },
+  "builder": { "agent": "git:6a206ba" },
+  "samples": ["/contact/sent/"],
+  "summary": "Passes: a small, correct kit story page that stands alone, with an accurate address and two ways on; only low wording and spacing points remain.",
+  "findings": [
+    { "id": "F1", "item": "U1", "level": "low", "where": "/contact/sent/ head, reader and use line", "what": "The line renders as 'Anyone who has just sent a message through the contact form use this page to know it went through...'. The verb does not agree with 'Anyone'.", "fix": "Optional: make the reader and use words read as one sentence with the verb 'uses', or reword the use line in src/pages/contact/sent/index.astro." },
+    { "id": "F2", "item": "Q4", "level": "low", "where": "claims row C1", "what": "The page says the message 'is on its way' to every visitor. Row C1 already notes that a post caught by the two automated-post tests also lands here and is not sent, so the page never promises more than a person's post gets. The source line is accurate; the page could not say otherwise to those posts without revealing the tests.", "fix": "None needed; the claims row already records it." },
+    { "id": "F3", "item": "Q4", "level": "low", "where": "claims row C2", "what": "'A reply will come from that address' is a commitment. worker/contact.ts sends from form@clinx.org with replyTo set to the visitor, so the code only fixes the incoming side. The source 'ClinX's statement' is acceptable for a commitment.", "fix": "Optional: none." },
+    { "id": "F4", "item": "Q1", "level": "low", "where": "/contact/sent/ at 1366", "what": "Content ends at about 400 px and an empty band of about 140 px sits above the footer, as on /404.html.", "fix": "Optional: none for a confirmation page." }
   ],
-  "fixSize": "S",
-  "summary": "A short, correct confirmation page whose only fault is the site's shared shape: pill buttons, 14/20 px radii and a filled circle in the trail.",
   "rubric": {
-    "U1": {
-      "result": "PASS",
-      "note": "1366 first screen (sample1-1366-light-first-screen.png): H1 'Message sent' and lede 'Your message is on its way to will@clinx.org, and a reply will come from that address' tell the sender what happened and where the reply comes from; form status page, not a data page."
-    },
-    "U2": {
-      "result": "N/A",
-      "note": "Not a data page: the contact form's confirmation page."
-    },
-    "U3": {
-      "result": "PASS",
-      "note": "No figures on the page (dollars 0, tables []); nothing needs a source."
-    },
-    "U4": {
-      "result": "N/A",
-      "note": "Not a data page; no findings to lead with."
-    },
-    "U5": {
-      "result": "PASS",
-      "note": "One heading and one sentence; no sections or tables that could read as a dump."
-    },
-    "S1": {
-      "result": "PASS",
-      "note": "Gap histogram at both widths: 16x2, 40x1. Trail-to-H1 and H1-to-lede 16 px (PageHead), lede to .sent-actions 40 px (PageHead lede margin plus var(--s5)); one of each kind, so nothing unequal. Buttons 10 px apart in the row."
-    },
-    "S2": {
-      "result": "PASS",
-      "note": "noteGaps [] at both widths: no note, caption or source line on the page."
-    },
-    "S3": {
-      "result": "PASS",
-      "note": "Same PageHead form as /contact/ and the rest of the site (trail 'ClinX / Contact' as the way back, H1, lede, button row). No boxes at all, so no box inside a box; the empty area below the buttons at 1366 (sample1-1366-light.png) is the page simply ending before the footer, not a gap in a layout."
-    },
-    "T1": {
-      "result": "PASS",
-      "note": "375 px: scrollWidth 375 in light and dark, scrollers [] and tooWide []; both buttons fit on one row (sample1-375-dark.png). 1366: scrollWidth 1366."
-    },
-    "T2": {
-      "result": "N/A",
-      "note": "No table on the page (tables: [])."
-    },
-    "D1": {
-      "result": "PASS",
-      "note": "No dollar figures (withCents 0, noCents [], longTails [])."
-    },
-    "D2": {
-      "result": "PASS",
-      "note": "Scripts off vs on: text length 152 vs 152, figuresMissingWithoutJs []; the page loads no script of its own."
-    },
-    "D3": {
-      "result": "PASS",
-      "note": "Unlisted on purpose (Base unlisted): reached only as the form's redirect (worker/contact.ts SENT_PAGE). Trail links back to /contact/ (menu and footer, one click from home); buttons offer the scorecard and home as next steps."
-    },
-    "D4": {
-      "result": "N/A",
-      "note": "The page does not ask the reader to pick a state."
-    },
-    "Q1": {
-      "result": "PASS",
-      "note": "Beside /registry/ 1366 first screen: same display H1 at the same size and weight, same lede type and measure, same trail and left edge; primary/ghost button pair matches the site's controls. Nothing on it is plainly below the reference pages apart from the shared radius issue scored under Q2."
-    },
-    "Q2": {
-      "result": "FAIL",
-      "note": "Radii in use at 1366: 999px x11 (.btn 'Open the scorecard' and 'Home', current-page nav 'Contact', skip link), 20px x2 (nav panel), 14px x10 (menu links), 50% x1 (filled span.dot in the trail); 375 adds 10px and the pill Menu button. Pills, 14 and 20 px are outside 4/6/8/10. Both buttons are 48 px tall (.btn min-height 3rem), one family.",
-      "fix": [
-        "src/styles/tokens.css: --r-md 14px -> 8px, --r-lg 20px -> 10px (and --r-xl 28px -> 10px), so every radius comes from 4/6/8/10.",
-        "src/styles/layout.css .btn (line ~949): border-radius var(--pill) -> var(--r-sm) (6px); same for the current-page nav item (.site-nav a[aria-current='page']) and the 375 px Menu button; keep 999px only for a switch.",
-        "src/styles/layout.css .kicker .dot (span.dot in the PageHead trail): drop the filled 50% circle; use a 2px-radius square mark like the one on /registry/."
-      ]
-    },
-    "Q3": {
-      "result": "PASS",
-      "note": "lowContrast 0 in light and dark at both widths; sample1-375-dark.png and sample1-1366-dark-first-screen.png: primary button inverts to light, ghost button border and text switch, trail dot and footer switch; nothing left in light colours."
-    },
-    "Q4": {
-      "result": "PASS",
-      "note": "Two sentences: 'Thank you.' and where the reply comes from. Nothing explains how the page works, nothing repeats, no contrast pair; the address shown (will@clinx.org from src/lib/site.ts CONTACT_EMAIL) is current."
-    }
+    "U1": { "result": "PASS", "note": "The first screen says the message is sent, to which address (will@clinx.org), and that the reply comes from it. It names the reader (anyone who has just used the form) and the use. The 1366 light shot confirms this. Low F1 is the verb agreement in the reader line." },
+    "U2": { "result": "N/A", "note": "Not a data page: no picker, comparison or trend is needed." },
+    "U3": { "result": "PASS", "note": "check-standard 'All checks pass.' The page has no figures; all 4 links work (/, /contact/, /scorecard/, and the home button)." },
+    "U4": { "result": "N/A", "note": "No findings or data on the page." },
+    "U5": { "result": "PASS", "note": "check-standard 'All checks pass.' One head, one line of cause and two actions; nothing to dump." },
+    "S1": { "result": "PASS", "note": "check-standard 'All checks pass.' measure.json gap histogram is 16 px only (4 gaps) at both widths; the shots show even spacing." },
+    "S2": { "result": "PASS", "note": "check-standard 'All checks pass.' There are no notes (noteGaps empty)." },
+    "S3": { "result": "PASS", "note": "The page stands alone (alone, unlisted), so no side panel is owed, as on /404.html. asideNav is false. Title, trail and buttons sit as on the kit head." },
+    "T1": { "result": "PASS", "note": "check-standard 'All checks pass.' pageScrollWidth 1366 at 1366 and 375 at 375, no scrollers. The 375 dark shot shows no sideways scroll and wrapped text reads cleanly." },
+    "T2": { "result": "N/A", "note": "No table on the page." },
+    "D1": { "result": "PASS", "note": "check-standard 'All checks pass.' No dollar figures." },
+    "D2": { "result": "PASS", "note": "check-standard 'All checks pass.' Static HTML. With scripts off the text length is 302 both with and without scripts, and no figures go missing." },
+    "D3": { "result": "PASS", "note": "A page outside every section, as with /404.html. The trail (ClinX / Contact / Message sent) leads back to the contact page, and the menu and footer show on the page. The buttons lead to the scorecard and home." },
+    "D4": { "result": "N/A", "note": "The page does not ask for a state." },
+    "Q1": { "result": "PASS", "note": "Beside the 404 kit record and the story pages, the heading, one-line cause, reader line and two sized buttons (44 px) are at the same standard. I checked the 1366 light and 375 dark shots. Low F4 is the empty band under the content." },
+    "Q2": { "result": "PASS", "note": "check-standard 'All checks pass.' Radii are 6, 8 and 10 px only, and the buttons are 44 px tall." },
+    "Q3": { "result": "PASS", "note": "check-standard 'All checks pass.' lowContrastCount is 0 in all four views. The 375 dark shot reads cleanly and the primary button is correctly inverted." },
+    "Q4": { "result": "PASS", "note": "Repetition: the check passes. Claims: both rows checked. C1 matches the code. handleContact goes to /contact/sent/ only after EMAIL.send succeeds, apart from the two automated-post drops the row records. The address on the page is CONTACT_EMAIL ('will@clinx.org' in src/lib/site.ts), equal to CONTACT_TO in wrangler.jsonc and the send_email destination. C2 is a commitment, not a checkable fact. I found no unrowed factual statement on the page; the trail and the button labels are navigation. Lows F2 and F3 only." }
   },
   "shots": {
-    "1366-light": {
-      "path": "templates/contact/sent/index/8cf7581301c0/1366-light.jpg",
-      "sha256": "sha256:27c8c62cb33ada4b82f1e0dbee89553c49d40018ad3a60486e9656899b34f19f"
-    },
-    "1366-dark": {
-      "path": "templates/contact/sent/index/8cf7581301c0/1366-dark.jpg",
-      "sha256": "sha256:fd7992107842827773f04b7f1b2d1fb0769b378ab7058057d8f03a913e7c8b62"
-    },
-    "375-light": {
-      "path": "templates/contact/sent/index/8cf7581301c0/375-light.jpg",
-      "sha256": "sha256:f9735e07d8b3309cfb82842ea41f5f67c0f33786e7af9ccc96a9e71d7fb5ebf6"
-    },
-    "375-dark": {
-      "path": "templates/contact/sent/index/8cf7581301c0/375-dark.jpg",
-      "sha256": "sha256:082346ae1153c81066326a0fbde3740eee4e78b9e7b8320c811998c3da912ecb"
-    }
+    "1366-light": { "path": "templates/contact/sent/index/ac7d462861ae/1366-light.jpg", "sha256": "sha256:c01bc00925e4dea1e5e6706395df13133c27c2da484e32f28ccf43ed2e054efd" },
+    "1366-dark": { "path": "templates/contact/sent/index/ac7d462861ae/1366-dark.jpg", "sha256": "sha256:709a4370ef550d18381fef7bfeb8d7bfa721eafd41a912ef8099f980cc3a510d" },
+    "375-light": { "path": "templates/contact/sent/index/ac7d462861ae/375-light.jpg", "sha256": "sha256:4dbeb244fc8eb83fa89ff20d78489244a1e47ae0a7141beb06fa9c9b1398864d" },
+    "375-dark": { "path": "templates/contact/sent/index/ac7d462861ae/375-dark.jpg", "sha256": "sha256:fe2f1cd0d91dcbf1ecf37376ece2d9edf5b7f7774c60da68c8a60546f2ab198f" }
   }
 }

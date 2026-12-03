@@ -1,0 +1,25 @@
+{
+  "template": "contact/sent/index",
+  "covers": [
+    "/contact/sent/"
+  ],
+  "pages": [
+    "/contact/sent/"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "page": "/contact/sent/",
+      "text": "Your message is on its way to",
+      "source": "worker/contact.ts handleContact: a message reaches this page only after EMAIL.send succeeds (a post caught by the two automated-post tests also lands here, by design, and is not sent); wrangler.jsonc send_email destination and CONTACT_TO; src/lib/site.ts CONTACT_EMAIL",
+      "check": "Read the last lines of handleContact: goTo(SENT_PAGE) follows a successful send; the address on the page is CONTACT_EMAIL, the same as CONTACT_TO."
+    },
+    {
+      "id": "C2",
+      "page": "/contact/sent/",
+      "text": "and a reply will come from that address.",
+      "source": "ClinX's statement",
+      "check": "A commitment; replies are written from the contact address."
+    }
+  ]
+}

@@ -1,7 +1,10 @@
 ---
-/** The facts of one record: a label and its value, in rows. For the top of a record page. */
+/** The facts of one record: a label and its value, in rows. For the top of a record page. A value may carry a tag ("Estimated", "Firm"). */
+import KTag from './KTag.astro';
+import type { Tag } from '../../lib/kit';
+
 interface Props {
-  rows: readonly { label: string; value: string; href?: string }[];
+  rows: readonly { label: string; value: string; href?: string; tag?: Tag }[];
 }
 const { rows } = Astro.props;
 ---
@@ -11,7 +14,7 @@ const { rows } = Astro.props;
     rows.map((r) => (
       <>
         <dt>{r.label}</dt>
-        <dd>{r.href ? <a href={r.href}>{r.value}</a> : r.value}</dd>
+        <dd>{r.href ? <a href={r.href}>{r.value}</a> : r.value}{r.tag && <> <KTag label={r.tag.label} tone={r.tag.tone ?? 'plain'} /></>}</dd>
       </>
     ))
   }

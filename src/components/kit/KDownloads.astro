@@ -1,38 +1,64 @@
 ---
 /**
  * The downloads of a page: each file named and dated (rubric U3). `asFiled` says, once, that the files
- * keep each figure as the agency published it (rubric D1).
+ * keep each figure as the agency published it (rubric D1). A file may carry its SHA-256, shown as one
+ * fixed-width line under it, so a reader can confirm a copy. A long list is split into `groups`, each
+ * under its own heading with a sentence on what its files have in common.
  */
-import { must, type Download } from '../../lib/kit';
+import { must, type Download, type DownloadGroup } from '../../lib/kit';
 import KSection from './KSection.astro';
 
 interface Props {
   id?: string;
   title?: string;
   point?: string;
-  files: readonly Download[];
+  /** The files, as one list. Give this or `groups`. */
+  files?: readonly Download[];
+  /** The files under headings. Give this or `files`. */
+  groups?: readonly DownloadGroup[];
   asFiled?: boolean;
 }
-const { id = 'downloads', title = 'Downloads', point, files, asFiled = false } = Astro.props;
-must(files.every((f) => f.date && f.file && f.holds), `${Astro.url.pathname}: every download needs its file name, what it holds and its date`);
+const { id = 'downloads', title = 'Downloads', point, files, groups, asFiled = false } = Astro.props;
+const where = Astro.url.pathname;
+must((files !== undefined) !== (groups !== undefined), `${where}: downloads take a list of files or groups of files, one of the two`);
+const lists: readonly { title?: string; note?: string; files: readonly Download[] }[] = groups ?? [{ files: files ?? [] }];
+const every = lists.flatMap((g) => g.files);
+must(every.length > 0 && lists.every((g) => g.files.length > 0), `${where}: a list of downloads holds at least one file`);
+must(every.every((f) => f.date && f.file && f.holds), `${where}: every download needs its file name, what it holds and its date`);
+must(every.every((f) => f.sha256 === undefined || /^[0-9a-f]{64}$/.test(f.sha256)), `${where}: a download's sha256 is 64 hex characters in lower case`);
+const hashed = every.some((f) => f.sha256);
 ---
 
 <KSection id={id} title={title} {...(point ? { point } : {})}>
   <div class="k-noted" data-k-part="downloads">
-    <ul class="k-rows is-files">
+    <div class="k-file-groups">
       {
-        files.map((f) => (
-          <li>
-            <a class="k-row" href={f.href} download>
-              <span class="k-row-main"><strong>{f.file}</strong><span>{f.holds}</span></span>
-              <span class="k-row-meta" data-k-dated>{f.size ? `${f.size} · ` : ''}{f.date}</span>
-            </a>
-          </li>
+        lists.map((g, n) => (
+          <div class="k-block">
+            {g.title && (
+              <div class="k-table-head k-block">
+                <h3 id={`${id}-g${n + 1}`}>{g.title}</h3>
+                {g.note && <p class="k-point">{g.note}</p>}
+              </div>
+            )}
+            <ul class="k-rows is-files" aria-labelledby={g.title ? `${id}-g${n + 1}` : undefined}>
+              {g.files.map((f) => (
+                <li class:list={{ 'has-hash': f.sha256 }}>
+                  <a class="k-row" href={f.href} download>
+                    <span class="k-row-main"><strong>{f.file}</strong><span>{f.holds}</span></span>
+                    <span class="k-row-meta" data-k-dated>{f.size ? `${f.size} · ` : ''}{f.date}</span>
+                  </a>
+                  {f.sha256 && <p class="k-hash"><span>SHA-256</span> <code>{f.sha256}</code></p>}
+                </li>
+              ))}
+            </ul>
+          </div>
         ))
       }
-    </ul>
+    </div>
     <p class="k-note" data-k-note>
       {asFiled && 'The files keep each figure as the agency published it. '}
+      {hashed && 'The line under a file is its SHA-256, to confirm that a copy matches. '}
       <slot name="note">Free to reuse under CC BY 4.0.</slot>
     </p>
   </div>

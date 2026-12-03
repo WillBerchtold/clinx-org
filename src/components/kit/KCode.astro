@@ -1,0 +1,31 @@
+---
+/**
+ * A block to copy: an address, a command, a settings snippet, a SHA-256. Fixed-width, wraps inside
+ * its frame (no sideways scroll on a phone), and selectable as it stands. The Copy button is drawn
+ * only once its script runs (src/scripts/kit-more.ts), so with scripts off nothing is offered that
+ * cannot work. For a word or two of code inside a sentence or a cell, use <code>.
+ */
+import { must } from '../../lib/kit';
+
+interface Props {
+  /** The text to show and to copy, exactly. */
+  code: string;
+  /** What it is, in a few words: "The address to add", "Run in the site's folder". Read out with the Copy button. */
+  label: string;
+}
+const { code, label } = Astro.props;
+must(code.trim().length > 0 && label.trim().length > 0, `${Astro.url.pathname}: a code block needs its text and a label that says what it is`);
+---
+
+<figure class="k-code" data-k-part="code">
+  <figcaption class="k-code-label">{label}</figcaption>
+  <div class="k-code-frame">
+    <pre><code>{code}</code></pre>
+    <button class="k-copy" type="button" hidden data-k-copy data-k-control aria-label={`Copy: ${label}`}>Copy</button>
+  </div>
+  <span class="visually-hidden" role="status" data-k-copied></span>
+</figure>
+
+<script>
+  import '../../scripts/kit-more';
+</script>

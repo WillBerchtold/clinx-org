@@ -1,49 +1,152 @@
 {
-  "template": "index",
-  "hash": "sha256:58952fac8cb122d096b259a6fc050265a9f3b3a18eb72cacf68da2d396651f3d",
-  "date": "2026-12-02",
-  "verdict": "PASS",
-  "reviewer": { "role": "checker", "agent": "checker-home-pass-1-delta", "run": "a673c24997d2248c5", "date": "2026-12-02" },
-  "builder": { "agent": "git:29d36e7" },
-  "samples": ["/"],
-  "fixSize": "S",
-  "summary": "Delta review of 15e0a9b..29d36e7. The note under the state map now reads 'Source:' and links to /scorecard/ as 'the list of states in the 340B Scorecard'. That page shows the same tile map, says six states are in the scorecard, five more have a reporting law, and groups all eleven by what each makes public. F1 is fixed, and so is the low F2 (row C12 rewritten, new row C38 covers the source sentence). check-standard passes. No new finding. Lows F3 to F6 stay open.",
-  "rubric": {
-    "U1": { "result": "PASS", "note": "carried from aa35d588034f9038d; untouched by the diff. First screen at 1366 px still shows the headline, the why, the named reader and the four findings." },
-    "U2": { "result": "PASS", "note": "carried from aa35d588034f9038d; untouched by the diff. The hub is unchanged apart from the wording and link of one note." },
-    "U3": { "result": "PASS", "note": "Source links were rechecked on the changed note only. The map note's source link now goes to /scorecard/, which holds the states and the reporting-law list (F1 fixed). The other four finding links are carried from aa35d588034f9038d; untouched by the diff." },
-    "U4": { "result": "PASS", "note": "carried from aa35d588034f9038d; untouched by the diff. The four findings (6, 264, 3, 0) are unchanged. The scorecard page, read in the build, lists six states in the scorecard (Idaho, Maine, Minnesota, Ohio, Rhode Island, Vermont) and five with a law only (Colorado, Hawaii, Illinois, Indiana, Washington), under the heading 'Eleven states, four kinds of reporting'." },
-    "U5": { "result": "PASS", "note": "carried from aa35d588034f9038d; untouched by the diff. Headings and point sentences are unchanged. The edited note still says what ClinX does and where the reader can check it." },
-    "S1": { "result": "PASS", "note": "check-standard closing line: 'check-standard: 10 kit page(s) from 2 template(s), 52 templates typed, text and browser. All checks pass.' The gap histogram in the new measurement is 4, 8, 12, 14, 16, 32 and 56 px; the 12 and 14 px gaps come from the shared page chrome (nav and footer) and appear on every kit page. Rhythm is even in the new full-page shots." },
-    "S2": { "result": "PASS", "note": "The changed note sits at the same distance below the map legend and the 'six of eleven' line as before (sample1-1366-light, and sample1-375-light and dark, where it wraps to three lines with no overlap). The measurement reports no uneven note gaps (noteGaps empty)." },
-    "S3": { "result": "PASS", "note": "carried from aa35d588034f9038d; untouched by the diff. The layout is unchanged: map beside the copy at 1366 px and below it at 375 px." },
-    "T1": { "result": "PASS", "note": "New measurement: pageScrollWidth 1366 at 1366 px and 375 at 375 px, no scrollers, nothing too wide. The longer note text wraps inside its column at 375 px." },
-    "T2": { "result": "N/A", "note": "carried from aa35d588034f9038d; untouched by the diff. The page has no table." },
-    "D1": { "result": "PASS", "note": "carried from aa35d588034f9038d; untouched by the diff. No dollar figures on the page (dollars.withCents 0)." },
-    "D2": { "result": "PASS", "note": "The check runs with scripts off and passes. The edited note and its /scorecard/ link are in the server HTML of the built page (dist/index.html)." },
-    "D3": { "result": "PASS", "note": "carried from aa35d588034f9038d; untouched by the diff. The main nav and the section lists are unchanged. The edited link also gives the reader a one-click way to the full list of states." },
-    "D4": { "result": "PASS", "note": "carried from aa35d588034f9038d; untouched by the diff. The map is still the first way in, with the four-group list second. The legend shows all three keys at both widths in the new shots." },
-    "Q1": { "result": "PASS", "note": "carried from aa35d588034f9038d; untouched by the diff. The new shots look the same as the earlier ones apart from the note's words. Low F3 stays open." },
-    "Q2": { "result": "PASS", "note": "carried from aa35d588034f9038d; untouched by the diff. Radii measured again: 4, 6, 8 and 10 px only." },
-    "Q3": { "result": "PASS", "note": "New measurement: lowContrastCount 0 in the light and dark views at both widths. The edited note and its underlined link are readable in sample1-1366-light and sample1-375-dark." },
-    "Q4": { "result": "PASS", "note": "F1 is fixed. In the diff, index.astro now says 'Source:' and links /scorecard/ as 'the list of states in the 340B Scorecard'; dist/index.html carries the same. /scorecard/ in the build shows the tile map, 'In the scorecard' for six states and 'With a 340B reporting law, not in the scorecard yet' for five, so the note describes its destination and the six-of-eleven line has its source one click away. Claims row C38 covers the sentence, and its source (the scorecard page, tileMapSvg and REPORTING_GROUPS) matches what I read. Row C12 was rewritten to cite the methods page and states.ts, which fixes F2. Other rows are carried from aa35d588034f9038d; untouched by the diff. Lows F3 to F6 remain."}
+ "template": "index",
+ "hash": "sha256:d486525e1a92519587e4e20a610019f23762c027db743007ec4474bb56c9ab5b",
+ "date": "2026-12-02",
+ "verdict": "PASS",
+ "reviewer": {
+  "role": "checker",
+  "agent": "checker-kit-parts-a",
+  "run": "a4e8949a198c168e0",
+  "date": "2026-12-02"
+ },
+ "builder": {
+  "agent": "git:fd83006"
+ },
+ "samples": [
+  "/"
+ ],
+ "fixSize": "S",
+ "summary": "Delta review of origin/main..fd83006. src/pages/index.astro did not change. The hash moved because the template imports src/styles/kit.css and src/lib/kit.ts, and the diff touches both. The built home page (dist/index.html) uses none of the touched or new selectors: 0 occurrences of class=\"k-tag, k-facts, <code, k-actions, k-tag-key, k-code, k-more, k-person, k-image, k-hash or k-file-groups. Its 14 .btn links are not inside a .k-actions row, and the .k-page .btn rule did not change. The new shots (sample1-1366-light, sample1-375-dark first screen) show the same layout as the record notes: headline, why, reader, two buttons, four findings (6, 264, 3, 0), map beside the copy, ruled rows, founder block. Nothing moved. check-standard (text) passes. No new finding; lows F3 to F6 stay open. The guard refused `curl` to the local server; I did not route around it, and the review did not need it.",
+ "rubric": {
+  "U1": {
+   "result": "PASS",
+   "note": "carried from a673c24997d2248c5; untouched by the diff. sample1-375-dark-first-screen and the 1366 shot still show the headline, the why, the named reader and the two buttons."
   },
-  "findings": [
-    { "id": "F3", "item": "Q1", "level": "low", "where": "/ at 375 px, the state map", "what": "Carried from aa35d588034f9038d; untouched by the diff. The tile labels are very small on a phone (sample1-375-dark), though still tappable and labelled for assistive tools.", "fix": "Consider larger tiles or a taller map viewport at 375 px in StateMap." },
-    { "id": "F4", "item": "Q4", "level": "low", "where": "/ check-standard repetition notices", "what": "Carried from aa35d588034f9038d; untouched by the diff. The phrases check prints notices for 'in congress and the states' and 'from the files of 16 ...'. Both are allowed and the check still passes.", "fix": "Optionally reword one of the 'Congress and the states' sentences." },
-    { "id": "F5", "item": "Q4", "level": "low", "where": "reviews/claims-tables/index.json row C1 source, STANDARD.md", "what": "Carried from aa35d588034f9038d; untouched by the diff. Row C1's source cell names a person's statement of why ClinX exists, which reads as internal process wording in a public repository; row C35 words the same kind of source as ClinX's own statement of purpose.", "fix": "Reword row C1's source the way row C35 does, naming ClinX's statement of purpose." },
-    { "id": "F6", "item": "Q4", "level": "low", "where": "/ 'How the work is done', 'Every record is read twice'; claims row C28", "what": "Carried from aa35d588034f9038d; untouched by the diff. The sentence is true of the filings and workbooks on the methods page, but the page also describes ClinX's own withholding rule for small counts and the removal of emails by pattern. It is broad but supported.", "fix": "Optionally say 'Every filing is read twice'." }
-  ],
-  "shots": {
-    "1366-light": { "path": "templates/index/58952fac8cb1/1366-light.jpg", "sha256": "sha256:b2f0424fad863879ee1a8f6ce4097c6b9efc243332e8e3ff85eefe6da3929de7" },
-    "1366-dark": { "path": "templates/index/58952fac8cb1/1366-dark.jpg", "sha256": "sha256:5f46afa6db2b570a3e4d4bbb38f30f6c5268f46e284affe0e1bb8254a6fa9d86" },
-    "375-light": { "path": "templates/index/58952fac8cb1/375-light.jpg", "sha256": "sha256:67df8c7713c9e3f3257f9f7a31f26c66bda2dd3adcbd0fdd64c7ba384b0c7475" },
-    "375-dark": { "path": "templates/index/58952fac8cb1/375-dark.jpg", "sha256": "sha256:a94f241041e3811bdbc4abf992ab69b5b5338de5952fac7ecc442a0034256233" }
+  "U2": {
+   "result": "PASS",
+   "note": "carried from a673c24997d2248c5; untouched by the diff."
   },
-  "delta": {
-    "of": "sha256:54f7cfe7d771668b31ca3801a3ff966176a6f067e729f1d600b85361d5d3b8cf",
-    "run": "aa35d588034f9038d",
-    "diff": "15e0a9b..29d36e7",
-    "fixed": ["F1", "F2"]
+  "U3": {
+   "result": "PASS",
+   "note": "carried from a673c24997d2248c5; untouched by the diff. Finding links (The 340B Scorecard, Bills, Tools, Privacy and security) and the map note's source link are present in the new 1366 shot."
+  },
+  "U4": {
+   "result": "PASS",
+   "note": "carried from a673c24997d2248c5; untouched by the diff. The findings read 6, 264, 3, 0 in the new measurement (firstScreenText)."
+  },
+  "U5": {
+   "result": "PASS",
+   "note": "carried from a673c24997d2248c5; untouched by the diff."
+  },
+  "S1": {
+   "result": "PASS",
+   "note": "check-standard closing line: 'check-standard: 10 kit page(s) from 2 template(s), 51 templates typed, text. All checks pass.' The new gap histogram has 0, 4, 8, 12, 14, 16, 32, 56 px, the same steps as the record's. The diff's .k-actions, .k-tag, .k-facts dd and .k-page code rules match nothing on the page."
+  },
+  "S2": {
+   "result": "PASS",
+   "note": "New measurement noteGaps []. The map notes sit as before in sample1-1366-light."
+  },
+  "S3": {
+   "result": "PASS",
+   "note": "carried from a673c24997d2248c5; untouched by the diff. The map is beside the copy at 1366 px and below it at 375 px in the new shots."
+  },
+  "T1": {
+   "result": "PASS",
+   "note": "New measurement: pageScrollWidth 1366 at 1366 and 375 at 375, scrollers [] and tooWide []."
+  },
+  "T2": {
+   "result": "N/A",
+   "note": "carried from a673c24997d2248c5; the page has no table (tables [])."
+  },
+  "D1": {
+   "result": "PASS",
+   "note": "carried from a673c24997d2248c5; no dollar figures (withCents 0, noCents [])."
+  },
+  "D2": {
+   "result": "PASS",
+   "note": "New measurement jsOff: text length 4405 with and without scripts, figuresMissingWithoutJs []."
+  },
+  "D3": {
+   "result": "PASS",
+   "note": "carried from a673c24997d2248c5; untouched by the diff."
+  },
+  "D4": {
+   "result": "PASS",
+   "note": "carried from a673c24997d2248c5; untouched by the diff. The map is still the first way in, with the four-group list second and the three-key legend, in sample1-1366-light."
+  },
+  "Q1": {
+   "result": "PASS",
+   "note": "carried from a673c24997d2248c5; untouched by the diff. The new full 1366 light shot and the 375 dark first screen match the record's description; nothing moved. Low F3 stays open."
+  },
+  "Q2": {
+   "result": "PASS",
+   "note": "New measurement: radii 4, 6, 8 and 10 px only."
+  },
+  "Q3": {
+   "result": "PASS",
+   "note": "New measurement: lowContrastCount 0 in light and dark at both widths. The page has no color-mix tag, so the shoot tool's color-mix fault (preview record F39) does not affect it."
+  },
+  "Q4": {
+   "result": "PASS",
+   "note": "carried from a673c24997d2248c5; untouched by the diff. The page text is unchanged (the template file is not in the diff), and check-standard text mode passes, so every claims row is still on the page. Lows F4 to F6 remain."
   }
+ },
+ "findings": [
+  {
+   "id": "F3",
+   "item": "Q1",
+   "level": "low",
+   "where": "/ at 375 px, the state map",
+   "what": "Carried; untouched by the diff. The tile labels are very small on a phone, though still tappable and labelled for assistive tools.",
+   "fix": "Consider larger tiles or a taller map viewport at 375 px in StateMap."
+  },
+  {
+   "id": "F4",
+   "item": "Q4",
+   "level": "low",
+   "where": "/ check-standard repetition notices",
+   "what": "Carried; untouched by the diff. The phrases check prints notices for 'in congress and the states' and 'from the files of 16 ...'. Both are allowed and the check still passes.",
+   "fix": "Optionally reword one of the 'Congress and the states' sentences."
+  },
+  {
+   "id": "F5",
+   "item": "Q4",
+   "level": "low",
+   "where": "reviews/claims-tables/index.json row C1 source, STANDARD.md",
+   "what": "Carried; untouched by the diff. Row C1's source cell names a person's statement of why ClinX exists, which reads as internal process wording in a public repository.",
+   "fix": "Reword row C1's source the way row C35 does, naming ClinX's statement of purpose."
+  },
+  {
+   "id": "F6",
+   "item": "Q4",
+   "level": "low",
+   "where": "/ 'How the work is done', 'Every record is read twice'; claims row C28",
+   "what": "Carried; untouched by the diff. Broad but supported.",
+   "fix": "Optionally say 'Every filing is read twice'."
+  }
+ ],
+ "shots": {
+  "1366-light": {
+   "path": "templates/index/d486525e1a92/1366-light.jpg",
+   "sha256": "sha256:25ce875904b75c04a892517c45a86088f737f68abf3fbcd5a175e00767e524fd"
+  },
+  "1366-dark": {
+   "path": "templates/index/d486525e1a92/1366-dark.jpg",
+   "sha256": "sha256:b1879d80fbb7e1e15ce1190a00215eda9b952278024640101817c5d8cdc1f44e"
+  },
+  "375-light": {
+   "path": "templates/index/d486525e1a92/375-light.jpg",
+   "sha256": "sha256:b1cc84d7b2a2fc84e1d09d807a8ddf9faf3e7e3ce49f1c23ffb07003d080342d"
+  },
+  "375-dark": {
+   "path": "templates/index/d486525e1a92/375-dark.jpg",
+   "sha256": "sha256:cb7ff4ac97de222af232cdc9d76df7e67759436718710891c13a878ec97169fd"
+  }
+ },
+ "delta": {
+  "of": "sha256:58952fac8cb122d096b259a6fc050265a9f3b3a18eb72cacf68da2d396651f3d",
+  "run": "a673c24997d2248c5",
+  "diff": "origin/main..fd83006: kit parts in src/styles/kit.css, src/lib/kit.ts and src/components/kit/*; src/pages/index.astro unchanged, and the home page uses none of the touched selectors",
+  "fixed": []
+ }
 }

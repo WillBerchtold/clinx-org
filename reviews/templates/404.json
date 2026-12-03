@@ -1,39 +1,127 @@
 {
-  "template": "404",
-  "hash": "sha256:99627dd79856350596fb80e2dbda7601e97fb3a1fcbb6f2cef1c0c0eab038b58",
-  "date": "2026-12-02",
-  "verdict": "PASS",
-  "reviewer": { "role": "checker", "agent": "checker-policy-pass-1", "run": "a2885eddc92f50158", "date": "2026-12-02" },
-  "builder": { "agent": "git:0141fc5" },
-  "samples": ["/404.html"],
-  "summary": "Passes: a small, correct not-found page with two ways on and no defects found.",
-  "findings": [
-    { "id": "F1", "item": "Q1", "level": "low", "where": "/404.html at 1366", "what": "The content stops at about 370 px and a large empty area sits above the footer.", "fix": "Optional: none needed for a not-found page." }
-  ],
-  "rubric": {
-    "U1": { "result": "PASS", "note": "The first screen says there is no page here, why (an old link or a typing mistake), and names the reader (anyone who followed a link here) with the way on." },
-    "U2": { "result": "N/A", "note": "Not a data page." },
-    "U3": { "result": "PASS", "note": "check-standard 'All checks pass.' The page has no figures; both links work (/ and /data/)." },
-    "U4": { "result": "N/A", "note": "Not a data page." },
-    "U5": { "result": "PASS", "note": "One head and two actions; nothing to dump." },
-    "S1": { "result": "PASS", "note": "check-standard 'All checks pass.' measure.json gap histogram is 16 px only (three gaps)." },
-    "S2": { "result": "PASS", "note": "check-standard 'All checks pass.' No notes on the page." },
-    "S3": { "result": "PASS", "note": "The page stands alone (`alone`, `unlisted`), so no side panel is owed; the check confirms no section sibling carries one. Title and buttons sit as on the kit's head." },
-    "T1": { "result": "PASS", "note": "check-standard 'All checks pass.' pageScrollWidth 1366 and no scrollers; the 375 dark shot has no sideways scroll." },
-    "T2": { "result": "N/A", "note": "No table on the page." },
-    "D1": { "result": "PASS", "note": "check-standard 'All checks pass.' No dollar figures." },
-    "D2": { "result": "PASS", "note": "check-standard 'All checks pass.' Static HTML with two plain links." },
-    "D3": { "result": "PASS", "note": "A page outside every section; two links lead to the home page and the Data page, and the menu and footer show on the page." },
-    "D4": { "result": "N/A", "note": "The page does not ask for a state." },
-    "Q1": { "result": "PASS", "note": "The 1366 shot shows a clear heading, one line of cause and two sized buttons, matching the kit head used on the story pages. Low F1 is the empty area under the content." },
-    "Q2": { "result": "PASS", "note": "check-standard 'All checks pass.' Radii are 6, 8 and 10 px; the buttons are 44 px." },
-    "Q3": { "result": "PASS", "note": "check-standard 'All checks pass.' Contrast count 0 in both themes; the 375 dark shot reads cleanly and the primary button is inverted correctly." },
-    "Q4": { "result": "PASS", "note": "Repetition: the check passes. Claims: both rows checked. C1 matches not_found_handling '404-page' in wrangler.jsonc; C2 is a statement of purpose, not a fact. No unrowed factual statement. Low F1 only." }
-  },
-  "shots": {
-    "1366-light": { "path": "templates/404/99627dd79856/1366-light.jpg", "sha256": "sha256:00df7c4da681d5a1589caaffcd8509e14977af53d82bc8cf5def4ea5d54599be" },
-    "1366-dark": { "path": "templates/404/99627dd79856/1366-dark.jpg", "sha256": "sha256:4e14b6ccb168326e38a732d5bf4b50f7f3e0df7edc142a2f2a7c4d223fb16255" },
-    "375-light": { "path": "templates/404/99627dd79856/375-light.jpg", "sha256": "sha256:3765c0d8ce6a1d97c33af3bb36ff58c6002efe60403ad41fb149b3693a1e16ea" },
-    "375-dark": { "path": "templates/404/99627dd79856/375-dark.jpg", "sha256": "sha256:08b1d72db6a96777f238617253339648b587e1fb65bbbb1990cc7dd89c485f3c" }
+ "template": "404",
+ "hash": "sha256:34666d2958bd9d9e2c123cfdc28f8bf506eff699f16f2c7577f3a089de12a0e5",
+ "date": "2026-12-02",
+ "verdict": "PASS",
+ "reviewer": {
+  "role": "checker",
+  "agent": "checker-kit-parts-a2",
+  "run": "ad57435de6ac8d57c",
+  "date": "2026-12-02"
+ },
+ "builder": {
+  "agent": "git:6ec5e2d"
+ },
+ "samples": [
+  "/404.html"
+ ],
+ "summary": "Delta review after the kit stylesheet and library change: the page uses none of the changed or new rules (no k-tag, k-facts, code, k-actions or new parts in dist/404.html; its buttons sit in .btn-row, which is unchanged). The four kept screenshots are byte-identical to the previous record's (same sha256), measurements are clean, and low F1 is carried.",
+ "findings": [
+  {
+   "id": "F1",
+   "item": "Q1",
+   "level": "low",
+   "where": "/404.html at 1366",
+   "what": "The content stops at about 370 px and a large empty area sits above the footer (carried).",
+   "fix": "Optional: none needed for a not-found page."
   }
+ ],
+ "rubric": {
+  "U1": {
+   "result": "PASS",
+   "note": "carried from a2885eddc92f50158; untouched by the diff. firstScreenText unchanged: heading, cause line, reader line."
+  },
+  "U2": {
+   "result": "N/A",
+   "note": "carried; not a data page."
+  },
+  "U3": {
+   "result": "PASS",
+   "note": "carried from a2885eddc92f50158; untouched by the diff. Both links (/ and /data/) still in the built HTML; links total 2."
+  },
+  "U4": {
+   "result": "N/A",
+   "note": "carried; not a data page."
+  },
+  "U5": {
+   "result": "PASS",
+   "note": "carried from a2885eddc92f50158; untouched by the diff."
+  },
+  "S1": {
+   "result": "PASS",
+   "note": "Re-measured: gap histogram 16 px x3 at 1366; 12 and 16 px at 375; no uneven gaps. No diffed rule in use."
+  },
+  "S2": {
+   "result": "PASS",
+   "note": "Re-measured: noteGaps empty; no notes on the page."
+  },
+  "S3": {
+   "result": "PASS",
+   "note": "carried; the 1366 light and dark shots are byte-identical to the previous record's, so head and buttons sit as before. The buttons use .btn-row, not the new .k-actions."
+  },
+  "T1": {
+   "result": "PASS",
+   "note": "Re-measured: pageScrollWidth 1366/1366 and 375/375, no scrollers, nothing too wide."
+  },
+  "T2": {
+   "result": "N/A",
+   "note": "carried; no table on the page."
+  },
+  "D1": {
+   "result": "PASS",
+   "note": "Re-measured: no dollar figures."
+  },
+  "D2": {
+   "result": "PASS",
+   "note": "Re-measured: text length 226 with and without JavaScript; no figure missing."
+  },
+  "D3": {
+   "result": "PASS",
+   "note": "carried from a2885eddc92f50158; untouched by the diff. Menu and footer show in all four shots."
+  },
+  "D4": {
+   "result": "N/A",
+   "note": "carried; the page does not ask for a state."
+  },
+  "Q1": {
+   "result": "PASS",
+   "note": "carried; all four shots looked at and byte-identical to the previous record's (same sha256). Low F1 carried."
+  },
+  "Q2": {
+   "result": "PASS",
+   "note": "Re-measured: radii 6, 8 and 10 px only."
+  },
+  "Q3": {
+   "result": "PASS",
+   "note": "Re-measured: low-contrast count 0 in light and dark; the 375 dark shot reads cleanly and the primary button is inverted correctly."
+  },
+  "Q4": {
+   "result": "PASS",
+   "note": "carried from a2885eddc92f50158; untouched by the diff (page text unchanged). Low F1 only."
+  }
+ },
+ "shots": {
+  "1366-light": {
+   "path": "templates/404/34666d2958bd/1366-light.jpg",
+   "sha256": "sha256:00df7c4da681d5a1589caaffcd8509e14977af53d82bc8cf5def4ea5d54599be"
+  },
+  "1366-dark": {
+   "path": "templates/404/34666d2958bd/1366-dark.jpg",
+   "sha256": "sha256:4e14b6ccb168326e38a732d5bf4b50f7f3e0df7edc142a2f2a7c4d223fb16255"
+  },
+  "375-light": {
+   "path": "templates/404/34666d2958bd/375-light.jpg",
+   "sha256": "sha256:3765c0d8ce6a1d97c33af3bb36ff58c6002efe60403ad41fb149b3693a1e16ea"
+  },
+  "375-dark": {
+   "path": "templates/404/34666d2958bd/375-dark.jpg",
+   "sha256": "sha256:08b1d72db6a96777f238617253339648b587e1fb65bbbb1990cc7dd89c485f3c"
+  }
+ },
+ "delta": {
+  "of": "sha256:99627dd79856350596fb80e2dbda7601e97fb3a1fcbb6f2cef1c0c0eab038b58",
+  "run": "a2885eddc92f50158",
+  "diff": "origin/main..6ec5e2d -- src/styles/kit.css src/lib/kit.ts src/components/kit (new parts KActions, KTag, KTagKey, KCode, KMore, KImage, KPerson, grouped downloads; .k-tag, .k-facts dd, .k-page code, .k-actions); template itself unchanged",
+  "fixed": []
+ }
 }

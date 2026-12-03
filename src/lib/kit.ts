@@ -46,8 +46,36 @@ export interface Column {
   kind?: 'figure' | 'words';
 }
 
-/** A cell: what it shows, a quieter second line, and the link to its source or its own page. */
-export type Cell = string | { text: string; sub?: string; href?: string };
+/**
+ * A tag's tone. The words always say what the tag means; the tone only groups tags of one kind, with a
+ * small square mark and an edge, so nothing is told by colour alone.
+ */
+export const TAG_TONES = ['plain', 'accent', 'ok', 'warn'] as const;
+export type TagTone = (typeof TAG_TONES)[number];
+
+/** A small label on a thing: "Draft", "Estimated", "Firm", "Open for comment", a bill's status. */
+export interface Tag {
+  label: string;
+  tone?: TagTone;
+}
+
+/** One line of a tag legend: the tag, and what it means in a few words. */
+export interface TagMeaning extends Tag {
+  means: string;
+}
+
+/** A link drawn as a button. The first of a row is the main one; the rest are quieter. */
+export interface Action {
+  href: string;
+  label: string;
+  /** Left out: the first action of a row is `primary`, the others `ghost`. */
+  kind?: 'primary' | 'ghost';
+  /** True when the link saves a file. */
+  download?: boolean;
+}
+
+/** A cell: what it shows, a quieter second line, and the link to its source or its own page. `mono` sets an address, a file name or a code in the fixed-width face. */
+export type Cell = string | { text: string; sub?: string; href?: string; mono?: boolean };
 
 /** One download: a named, dated file. */
 export interface Download {
@@ -60,6 +88,16 @@ export interface Download {
   date: string;
   /** Its size or row count, as shown: "8 rows", "1.2 MB". */
   size?: string;
+  /** The SHA-256 of the file as the site serves it, 64 hex characters, so a reader can confirm a copy. */
+  sha256?: string;
+}
+
+/** A group of downloads under its own heading: the files of one part of the site, or of one year. */
+export interface DownloadGroup {
+  title: string;
+  /** One sentence on what the group's files have in common. */
+  note?: string;
+  files: readonly Download[];
 }
 
 /** A row of a ruled list of links. */
@@ -70,6 +108,23 @@ export interface LinkRow {
   say?: string;
   /** A short figure or date at the right: "264 bills", "7 May 2026". */
   meta?: string;
+  /** A tag at the right, before the figure or date: a status, "Draft", "Estimated". */
+  tag?: Tag;
+}
+
+/** A picture: a portrait, a logo, a photograph. Its place on the page is held before it loads. */
+export interface Picture {
+  /** The fallback file (JPEG or PNG). */
+  src: string;
+  /** The same picture at other widths: "/a-480.jpg 480w, /a-960.jpg 960w". */
+  srcset?: string;
+  /** The WebP copies, in the same form as `srcset`. */
+  webp?: string;
+  /** What the picture shows, for a reader who cannot see it. Required; never the file name. */
+  alt: string;
+  /** The stored width and height of `src`, in px. */
+  width: number;
+  height: number;
 }
 
 /** Whole cents as dollars with cents: 21312 -> "$213.12". */

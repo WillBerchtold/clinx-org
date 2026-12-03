@@ -1,41 +1,135 @@
 {
-  "template": "privacy/index",
-  "hash": "sha256:73376f60e205976282ecb9fa0d8622c4ec931caeadfaae1e829e424f67d8aa4c",
-  "date": "2026-12-02",
-  "verdict": "PASS",
-  "reviewer": { "role": "checker", "agent": "checker-policy-pass-1-delta", "run": "aad1929a024531c17", "date": "2026-12-02" },
-  "builder": { "agent": "git:5920e25" },
-  "samples": ["/privacy/"],
-  "summary": "The earlier blocking finding is fixed: the list of what one count holds now names the protocol version, matching all eight stored columns; two lows remain.",
-  "findings": [
-    { "id": "F2", "item": "Q4", "level": "low", "where": "claims row C28", "what": "The three-month retention is sourced to a comment in wrangler.jsonc and the host's documentation, not to a setting in the repository the page can be checked against.", "fix": "Name the host documentation page in the row's source, with the date it was read." },
-    { "id": "F3", "item": "Q4", "level": "low", "where": "/privacy/ head (why)", "what": "'This site keeps nothing about you' is followed by two kinds of record the page itself describes (the host sees addresses; counts by kind are kept). The sections explain this, so the head is only blunt.", "fix": "Optional: 'keeps nothing that identifies you'." }
-  ],
-  "rubric": {
-    "U1": { "result": "PASS", "note": "carried from a2885eddc92f50158; untouched by the diff" },
-    "U2": { "result": "N/A", "note": "carried from a2885eddc92f50158; untouched by the diff. A policy page, not a data page." },
-    "U3": { "result": "PASS", "note": "carried from a2885eddc92f50158; untouched by the diff. Re-run: check-standard 'All checks pass.'" },
-    "U4": { "result": "PASS", "note": "carried from a2885eddc92f50158; untouched by the diff" },
-    "U5": { "result": "PASS", "note": "carried from a2885eddc92f50158; untouched by the diff" },
-    "S1": { "result": "PASS", "note": "carried from a2885eddc92f50158; untouched by the diff. Re-run: check-standard 'All checks pass.'" },
-    "S2": { "result": "PASS", "note": "carried from a2885eddc92f50158; untouched by the diff. Re-run: check-standard 'All checks pass.'" },
-    "S3": { "result": "PASS", "note": "carried from a2885eddc92f50158; untouched by the diff. The new fifth bullet sits in the same list with the same spacing (1366-light shot)." },
-    "T1": { "result": "PASS", "note": "carried from a2885eddc92f50158; untouched by the diff. Re-run: check-standard 'All checks pass.'" },
-    "T2": { "result": "N/A", "note": "carried from a2885eddc92f50158; untouched by the diff. No table on the page." },
-    "D1": { "result": "PASS", "note": "carried from a2885eddc92f50158; untouched by the diff" },
-    "D2": { "result": "PASS", "note": "carried from a2885eddc92f50158; untouched by the diff. Re-run: check-standard 'All checks pass.' with scripts off." },
-    "D3": { "result": "PASS", "note": "carried from a2885eddc92f50158; untouched by the diff" },
-    "D4": { "result": "N/A", "note": "carried from a2885eddc92f50158; untouched by the diff. The page does not ask for a state." },
-    "Q1": { "result": "PASS", "note": "carried from a2885eddc92f50158; untouched by the diff. The 1366-light shot shows no change beyond the one added bullet." },
-    "Q2": { "result": "PASS", "note": "carried from a2885eddc92f50158; untouched by the diff. Re-run: check-standard 'All checks pass.'" },
-    "Q3": { "result": "PASS", "note": "carried from a2885eddc92f50158; untouched by the diff. Re-run: check-standard 'All checks pass.'" },
-    "Q4": { "result": "PASS", "note": "F1 is fixed. The list after 'One count holds only this:' now names the protocol version. worker/assistants.ts COUNT_COLUMNS holds eight columns (method, tool, outcome, place, filters, looked_up, client, version), and each is named by one of the five bullets. worker/mcp/usage.js sets version to a listed protocol version or 'other', which matches new row C47 and its check. Row C25's text change (full stop to semicolon) matches the page. Repetition: the check passes and the one repeated phrase is allowed. Lows F2 and F3 stay open." }
+ "template": "privacy/index",
+ "hash": "sha256:e73a84b1bbe1952ee9643de8a5f11dfc8d1d66c68f65e87f58dfcd9462016607",
+ "date": "2026-12-02",
+ "verdict": "PASS",
+ "reviewer": {
+  "role": "checker",
+  "agent": "checker-kit-parts-a2",
+  "run": "ad57435de6ac8d57c",
+  "date": "2026-12-02"
+ },
+ "builder": {
+  "agent": "git:6ec5e2d"
+ },
+ "samples": [
+  "/privacy/"
+ ],
+ "summary": "Delta review after the kit stylesheet and library change: the page uses none of the changed or new rules (no k-tag, k-facts, code, k-actions, k-row or new parts in dist/privacy/index.html; its buttons sit in .btn-row). All four new shots match the previous record's visually, measurements are clean, and lows F2 and F3 are carried. Doubt: this is the template's second delta review; STANDARD.md caps reviews at one full and one delta, though this delta covers a new change, not the earlier fix.",
+ "findings": [
+  {
+   "id": "F2",
+   "item": "Q4",
+   "level": "low",
+   "where": "claims row C28",
+   "what": "The three-month retention is sourced to a comment in wrangler.jsonc and the host's documentation, not to a setting in the repository the page can be checked against (carried).",
+   "fix": "Name the host documentation page in the row's source, with the date it was read."
   },
-  "shots": {
-    "1366-light": { "path": "templates/privacy/index/73376f60e205/1366-light.jpg", "sha256": "sha256:6d2f678a5daeac19a9197e40c5cb19da18b6f0e9da2458a0b9ba16a90131ab51" },
-    "1366-dark": { "path": "templates/privacy/index/73376f60e205/1366-dark.jpg", "sha256": "sha256:94914be80172c4aceda643fba7a22fbc3f0c5c089f6ec9c1f2c879f8b62f09e0" },
-    "375-light": { "path": "templates/privacy/index/73376f60e205/375-light.jpg", "sha256": "sha256:3482bbddff0aa3058055ea2f67e6f86a658a365c9b07cd24ead9a802748953d9" },
-    "375-dark": { "path": "templates/privacy/index/73376f60e205/375-dark.jpg", "sha256": "sha256:04c20229fa8410863b36466d98936824e66c96691767d9ac56fcfd8c3af50d18" }
+  {
+   "id": "F3",
+   "item": "Q4",
+   "level": "low",
+   "where": "/privacy/ head (why)",
+   "what": "'This site keeps nothing about you' is followed by two kinds of record the page itself describes; the sections explain this, so the head is only blunt (carried).",
+   "fix": "Optional: 'keeps nothing that identifies you'."
+  }
+ ],
+ "rubric": {
+  "U1": {
+   "result": "PASS",
+   "note": "carried from aad1929a024531c17; untouched by the diff. First screen text unchanged."
   },
-  "delta": { "of": "sha256:8f16b4f83987497fd12fe876c71a8835dcb959eff1ca60ba18310e0723cad1f6", "run": "a2885eddc92f50158", "diff": "0141fc5..5920e25", "fixed": ["F1"] }
+  "U2": {
+   "result": "N/A",
+   "note": "carried; a policy page, not a data page."
+  },
+  "U3": {
+   "result": "PASS",
+   "note": "carried from aad1929a024531c17; untouched by the diff. Links total 27, none external."
+  },
+  "U4": {
+   "result": "PASS",
+   "note": "carried from aad1929a024531c17; untouched by the diff."
+  },
+  "U5": {
+   "result": "PASS",
+   "note": "carried from aad1929a024531c17; untouched by the diff."
+  },
+  "S1": {
+   "result": "PASS",
+   "note": "Re-measured: 1366 gaps 0, 8, 16, 24, 32, 56 px, none uneven. At 375 the tool lists four 4 px gaps between p.k-fig-say and p.k-fig-src inside the findings strip; KFindings and the .k-fig rules are not in the diff, and the 375 shots look as before, so the earlier result is carried."
+  },
+  "S2": {
+   "result": "PASS",
+   "note": "Re-measured: noteGaps empty."
+  },
+  "S3": {
+   "result": "PASS",
+   "note": "The 1366-light shot beside the previous record's 1366-light: head, findings strip, sections, side panel and the two ghost buttons sit in the same places. The buttons use .btn-row, not the new .k-actions."
+  },
+  "T1": {
+   "result": "PASS",
+   "note": "Re-measured: pageScrollWidth 1366/1366 and 375/375, no scrollers, nothing too wide."
+  },
+  "T2": {
+   "result": "N/A",
+   "note": "carried; no table on the page."
+  },
+  "D1": {
+   "result": "PASS",
+   "note": "Re-measured: no dollar figures."
+  },
+  "D2": {
+   "result": "PASS",
+   "note": "Re-measured: text length 4604 with and without JavaScript; no figure missing."
+  },
+  "D3": {
+   "result": "PASS",
+   "note": "carried from aad1929a024531c17; untouched by the diff. Side panel with back link, policies and parts shows at 1366 light and dark."
+  },
+  "D4": {
+   "result": "N/A",
+   "note": "carried; the page does not ask for a state."
+  },
+  "Q1": {
+   "result": "PASS",
+   "note": "All four new shots looked at; no change from the previous record's 1366-light shot, and the 375 light and dark shots show the stacked findings and sections cleanly."
+  },
+  "Q2": {
+   "result": "PASS",
+   "note": "Re-measured: radii 6, 8 and 10 px only."
+  },
+  "Q3": {
+   "result": "PASS",
+   "note": "Re-measured: low-contrast count 0 in light and dark at both widths; the dark shots read cleanly, side panel included."
+  },
+  "Q4": {
+   "result": "PASS",
+   "note": "carried from aad1929a024531c17; untouched by the diff (page text unchanged). Lows F2 and F3 stay open."
+  }
+ },
+ "shots": {
+  "1366-light": {
+   "path": "templates/privacy/index/e73a84b1bbe1/1366-light.jpg",
+   "sha256": "sha256:6af82eddc9f3d28c85430c0d091aacbfc2375a3e6e640699f0f504baf64a2e01"
+  },
+  "1366-dark": {
+   "path": "templates/privacy/index/e73a84b1bbe1/1366-dark.jpg",
+   "sha256": "sha256:8ba808cb1968884534a9101cb49d6eaf36d076048d9386022a97d022345e93e1"
+  },
+  "375-light": {
+   "path": "templates/privacy/index/e73a84b1bbe1/375-light.jpg",
+   "sha256": "sha256:43f606eed2cde6526c19662fe83963ea767de6216584b62356cc1d378b5bf4fe"
+  },
+  "375-dark": {
+   "path": "templates/privacy/index/e73a84b1bbe1/375-dark.jpg",
+   "sha256": "sha256:9fbb7669cbe3a1daca30f83a3082f3ff93ba6d853eda533b59a6e68fca97139c"
+  }
+ },
+ "delta": {
+  "of": "sha256:73376f60e205976282ecb9fa0d8622c4ec931caeadfaae1e829e424f67d8aa4c",
+  "run": "aad1929a024531c17",
+  "diff": "origin/main..6ec5e2d -- src/styles/kit.css src/lib/kit.ts src/components/kit (new parts KActions, KTag, KTagKey, KCode, KMore, KImage, KPerson, grouped downloads; .k-tag, .k-facts dd, .k-page code, .k-actions); template itself unchanged",
+  "fixed": []
+ }
 }

@@ -1,0 +1,31 @@
+---
+/**
+ * A row of one to three links drawn as buttons: the next step from here. The first is the main one,
+ * the rest are quieter. Every button is one height; on a phone each takes the full width, so the row
+ * reads as a short list. More than three choices is a list of links (KLinks), not a row of buttons.
+ */
+import Arrow from '../Arrow.astro';
+import { must, type Action } from '../../lib/kit';
+
+interface Props {
+  actions: readonly Action[];
+  /** What the row is, for a screen reader: "Next steps". Left out when a heading beside it says so. */
+  label?: string;
+}
+const { actions, label } = Astro.props;
+must(actions.length >= 1 && actions.length <= 3, `${Astro.url.pathname}: a row of actions holds one to three buttons, not ${actions.length}`);
+must(actions.every((a) => a.href && a.label.trim()), `${Astro.url.pathname}: every action needs its link and its words`);
+const kind = (a: Action, i: number): 'primary' | 'ghost' => a.kind ?? (i === 0 ? 'primary' : 'ghost');
+must(actions.filter((a, i) => kind(a, i) === 'primary').length <= 1, `${Astro.url.pathname}: a row of actions has one main button at most`);
+---
+
+<p class="k-actions" role={label ? 'group' : undefined} aria-label={label} data-k-part="actions">
+  {
+    actions.map((a, i) => (
+      <a class:list={['btn', { ghost: kind(a, i) === 'ghost' }]} href={a.href} download={a.download}>
+        {a.label}
+        {kind(a, i) === 'primary' && !a.download && <Arrow />}
+      </a>
+    ))
+  }
+</p>

@@ -1,0 +1,32 @@
+---
+/**
+ * A picture in a fixed shape: a portrait, a logo, a photograph. The shape is held before the file
+ * loads, so nothing below it moves. `alt` is required. A caption, when given, sits one note-gap under
+ * the picture like every other note.
+ */
+import { must, type Picture } from '../../lib/kit';
+
+interface Props {
+  picture: Picture;
+  /** The shape it is shown in. A photograph is cropped to it from the centre; a logo is fitted inside it. */
+  shape?: 'square' | 'portrait' | 'wide';
+  /** True for a logo or a drawing: shown whole on a plain ground, never cropped. */
+  whole?: boolean;
+  /** The width it is shown at, for the browser's choice of file: "136px", "(max-width: 600px) 100vw, 40rem". */
+  sizes: string;
+  caption?: string;
+  /** True for a picture on the first screen. Others load when the reader nears them. */
+  eager?: boolean;
+}
+const { picture, shape = 'square', whole = false, sizes, caption, eager = false } = Astro.props;
+must(picture.alt.trim().length > 0, `${Astro.url.pathname}: a picture needs alt text that says what it shows (${picture.src})`);
+must(picture.width > 0 && picture.height > 0, `${Astro.url.pathname}: a picture needs its stored width and height (${picture.src})`);
+---
+
+<figure class:list={['k-image', 'k-noted', `is-${shape}`, { 'is-whole': whole }]} data-k-part="image">
+  <picture>
+    {picture.webp && <source type="image/webp" srcset={picture.webp} sizes={sizes} />}
+    <img src={picture.src} srcset={picture.srcset} sizes={sizes} width={picture.width} height={picture.height} alt={picture.alt} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+  </picture>
+  {caption && <figcaption class="k-note" data-k-note>{caption}</figcaption>}
+</figure>

@@ -1,0 +1,38 @@
+---
+/**
+ * A person: the portrait, the name and role, up to four facts, and one to three links. One ruled
+ * block, the portrait at the left of the words, never a card inside a card.
+ */
+import KActions from './KActions.astro';
+import KFacts from './KFacts.astro';
+import KImage from './KImage.astro';
+import { must, type Action, type Picture } from '../../lib/kit';
+
+interface Props {
+  id: string;
+  name: string;
+  /** The small label over the name: "Founder", "Editor". */
+  role: string;
+  picture: Picture;
+  facts: readonly { label: string; value: string; href?: string }[];
+  actions?: readonly Action[];
+  /** 3 when the block sits inside a KSection. */
+  level?: 2 | 3;
+}
+const { id, name, role, picture, facts, actions = [], level = 2 } = Astro.props;
+must(facts.length >= 1 && facts.length <= 4, `${Astro.url.pathname}: a person shows one to four facts, not ${facts.length}`);
+const H = `h${level}` as 'h2' | 'h3';
+---
+
+<section class="k-person" aria-labelledby={`${id}-h`} id={id} data-k-part="person">
+  <KImage picture={picture} shape="portrait" sizes="(max-width: 600px) 96px, 136px" />
+  <div class="k-person-say k-block">
+    <div class="k-person-name">
+      <p class="k-label">{role}</p>
+      <H id={`${id}-h`}>{name}</H>
+    </div>
+    <KFacts rows={facts} />
+    <slot />
+    {actions.length > 0 && <KActions actions={actions} label={`Where to find ${name}`} />}
+  </div>
+</section>

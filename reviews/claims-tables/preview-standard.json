@@ -155,9 +155,9 @@
     {
       "id": "C21",
       "page": "/preview/standard/report/",
-      "text": "The files keep each figure as the agency published it. Free to reuse under CC BY 4.0.",
+      "text": "The files keep each figure as the agency published it. The line under a file is its SHA-256, to confirm that a copy matches. Free to reuse under CC BY 4.0.",
       "source": "README.md, 'Licences'; src/pages/data/index.astro (licence line); the csv files' quote and source_url columns",
-      "check": "README.md: 'The data is under Creative Commons Attribution 4.0.' The /data/ page, which lists these files, says the same. LICENSE (MIT) covers code only. Each csv row carries the agency's document link."
+      "check": "README.md: 'The data is under Creative Commons Attribution 4.0.' The /data/ page, which lists these files, says the same. LICENSE (MIT) covers code only. Each csv row carries the agency's document link. SHA-256: run `shasum -a 256` on a downloaded file and compare with the line under it (the template hashes the same text the download endpoint serves)."
     },
     {
       "id": "C22",
@@ -323,9 +323,9 @@
     {
       "id": "C45",
       "page": "/preview/standard/report/",
-      "text": "The rate table and the area factors as files, to open in a spreadsheet.",
-      "source": "src/data/health-centers/medicare/rate.csv, gaf.csv",
-      "check": "rate.csv holds the eight rows of the rate table; gaf.csv holds the six factors of the area table. No other file is offered."
+      "text": "The rate table, the area factors and the fee schedule's factors as files, to open in a spreadsheet.",
+      "source": "src/data/health-centers/medicare/rate.csv, gaf.csv, fee-schedule.csv",
+      "check": "rate.csv holds the rows of the rate table; gaf.csv holds the factors of the area table; fee-schedule.csv holds the physician fee schedule's conversion factors. No other file is offered."
     },
     {
       "id": "C46",
@@ -361,6 +361,104 @@
       "text": "52 templates",
       "source": "src/lib/kit-types.ts",
       "check": "TEMPLATE_TYPES has 52 lines, one per template under src/pages."
+    },
+    {
+      "id": "C51",
+      "page": "/preview/standard/",
+      "text": "A tag has one of four tones",
+      "source": "src/lib/kit.ts (TAG_TONES); src/styles/kit.css (.k-tag)",
+      "check": "TAG_TONES lists plain, accent, ok and warn; KTag refuses any other tone at build."
+    },
+    {
+      "id": "C52",
+      "page": "/preview/standard/",
+      "text": "The words of a tag say what it means. The tone adds a square mark and an edge.",
+      "source": "src/components/kit/KTag.astro; src/styles/kit.css (.k-tag i, .k-tag.is-*)",
+      "check": "Each toned tag draws a square <i> mark and a toned border; the plain tag has neither. The label is always text."
+    },
+    {
+      "id": "C53",
+      "page": "/preview/standard/",
+      "text": "plain, for a status with no weight.",
+      "source": "STANDARD.md, 'The kit' (KTag, the tones)",
+      "check": "ClinX's statement of how the kit uses the plain tone."
+    },
+    {
+      "id": "C54",
+      "page": "/preview/standard/",
+      "text": "accent, for what ClinX worked out or points at.",
+      "source": "STANDARD.md; src/components/kit/KFindings.astro ('Calculated by ClinX' uses the accent tone)",
+      "check": "ClinX's statement of how the kit uses the accent tone."
+    },
+    {
+      "id": "C55",
+      "page": "/preview/standard/",
+      "text": "settled, for a date an agency has set or a law in force.",
+      "source": "STANDARD.md, 'The kit' (KTag, the tones)",
+      "check": "ClinX's statement of how the kit uses the ok tone."
+    },
+    {
+      "id": "C56",
+      "page": "/preview/standard/",
+      "text": "not settled, for a draft, an estimate or a date that may move.",
+      "source": "STANDARD.md, 'The kit' (KTag, the tones)",
+      "check": "ClinX's statement of how the kit uses the warn tone."
+    },
+    {
+      "id": "C57",
+      "page": "/preview/standard/",
+      "text": "A page is ready for its review when the checks print All checks pass.",
+      "source": "STANDARD.md, 'How a page pass runs', step 4; scripts/check-standard.mjs (last line)",
+      "check": "The script's final line is '... All checks pass.' and STANDARD.md says to fix until it prints that before the review."
+    },
+    {
+      "id": "C58",
+      "page": "/preview/standard/",
+      "text": "With --browser and the folder that holds the browser library, the same command also opens each kit page at two widths, in the light and the dark scheme, and with scripts off.",
+      "source": "scripts/check-standard.mjs (the --browser branch)",
+      "check": "The loop opens each chosen page at 1366 and 375 px in light and dark, then once with javaScriptEnabled false. Without --only or --all it opens every reference page and up to three pages of each other section and type."
+    },
+    {
+      "id": "C59",
+      "page": "/preview/standard/",
+      "text": "Founder of ClinX and ReferralFinderX",
+      "source": "src/pages/about/index.astro (the founder block)",
+      "check": "The About page states the same three facts: founder of ClinX and ReferralFinderX, works in community health, based in Rhode Island."
+    },
+    {
+      "id": "C60",
+      "page": "/preview/standard/report/",
+      "text": "The two files this page is drawn from.",
+      "source": "src/pages/preview/standard/[...type].astro (rateLine, areaFactors)",
+      "check": "The page's figures, chart and tables read rate.csv (rateLine) and gaf.csv (areaFactors) and nothing else."
+    },
+    {
+      "id": "C61",
+      "page": "/preview/standard/record/",
+      "text": "Stated by CMS",
+      "source": "src/data/health-centers/medicare/rate.csv (base_rate_usd, quote, source_url)",
+      "check": "The rate on the page is the base_rate_usd of the year's row, and the row's quote from the CMS document states it."
+    },
+    {
+      "id": "C62",
+      "page": "/preview/standard/record/",
+      "text": "Open a year to read the sentence CMS states its rate in.",
+      "source": "src/data/health-centers/medicare/rate.csv (quote, source_url, source_date)",
+      "check": "Each row under the heading shows a year, its rate, and that row's quote with the link to its CMS document."
+    },
+    {
+      "id": "C63",
+      "page": "/preview/standard/directory/",
+      "text": "the state has a page in the 340B Scorecard.",
+      "source": "src/lib/states.ts (STATE_REGISTRY, status 'live')",
+      "check": "Every state tagged 'In the scorecard' has status live; open its row and it leads to its /scorecard/ page."
+    },
+    {
+      "id": "C64",
+      "page": "/preview/standard/directory/",
+      "text": "the state has a reporting law and no page in the scorecard.",
+      "source": "src/lib/states.ts (STATE_REGISTRY, status 'law')",
+      "check": "Every state tagged 'Law only' has status law; its row links to the state's own source or to /scorecard/."
     }
   ]
 }

@@ -26,7 +26,7 @@ const key = columns.filter((c) => c.full);
 const isFigure = (c: Column): boolean => (c.kind ?? 'figure') === 'figure';
 // A phone has room for a name and two short figures. More columns, or a column of words, become lines.
 const stack = valueCols.length > 2 || (valueCols.length > 1 && valueCols.some((c) => !isFigure(c)));
-const cell = (c: Cell | undefined): { text: string; sub?: string; href?: string } => (typeof c === 'string' ? { text: c } : c ?? { text: '' });
+const cell = (c: Cell | undefined): { text: string; sub?: string; href?: string; mono?: boolean } => (typeof c === 'string' ? { text: c } : c ?? { text: '' });
 ---
 
 <figure class:list={['k-table', 'k-noted', { 'is-stack': stack, 'cols-narrow': width === 'narrow', 'cols-wide': width === 'wide' }]} id={id} data-k-part="table">
@@ -54,7 +54,7 @@ const cell = (c: Cell | undefined): { text: string; sub?: string; href?: string 
             return (
               <tr>
                 <th scope="row">
-                  {name.href ? <a href={name.href}>{name.text}</a> : name.text}
+                  {name.href ? <a href={name.href}>{name.text}</a> : name.mono ? <code>{name.text}</code> : name.text}
                   {name.sub && <span class="k-sub">{name.sub}</span>}
                 </th>
                 {valueCols.map((c) => {
@@ -62,7 +62,7 @@ const cell = (c: Cell | undefined): { text: string; sub?: string; href?: string 
                   return (
                     <td class:list={{ 'k-num': isFigure(c) }} data-label={c.label}>
                       <span>
-                        {v.href ? <a href={v.href}>{v.text}</a> : v.text}
+                        {v.href ? <a href={v.href}>{v.text}</a> : v.mono ? <code>{v.text}</code> : v.text}
                         {v.sub && <span class="k-sub">{v.sub}</span>}
                       </span>
                     </td>

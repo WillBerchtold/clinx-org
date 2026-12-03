@@ -157,14 +157,15 @@ export function repeatedSentences(html) {
 
 /**
  * Runs of five words that a page uses in `min` or more places (rubric Q4, nothing said three times).
- * Left out: legacy parts, tables, the side panel and other navigation, and source lines. A label that
+ * Left out: legacy parts, tables, the side panel and other navigation, source lines, and quotations
+ * (a source's own words are data, and an agency repeats its phrases from year to year). A label that
  * many rows of a list share word for word ("One state report with totals only") is data and counts
  * as one place. With `min` 2 this is the list a builder reads; with `min` 3 it is a fault
  * (pageProblems), because a claim may stand in the head or a finding and in the section that
  * delivers it, and nowhere else.
  */
 export function repeatedPhrases(html, size = 5, min = 2) {
-  const prose = dropLegacy(mainOf(html)).replace(/<(table|nav|aside)\b[\s\S]*?<\/\1>/gi, '\n');
+  const prose = dropLegacy(mainOf(html)).replace(/<(table|nav|aside|blockquote)\b[\s\S]*?<\/\1>/gi, '\n');
   const chunks = [...new Set(textOf(prose).split('\n').map((c) => c.trim()).filter((c) => c && !/^Source: /.test(c)))];
   const seen = new Map();
   chunks.forEach((chunk, at) => {
@@ -215,6 +216,19 @@ export function pageProblems(html) {
   if (sources < kitTables) problems.push('a table has no source line');
   const styled = main.match(/<[a-z][^>]*\sstyle="[^"]*"/gi) ?? [];
   if (styled.length > 0) problems.push(`${styled.length} tag(s) carry a style of their own, e.g. ${styled[0].slice(0, 80)}`);
+  const kitMain = dropLegacy(main);
+  const noAlt = (kitMain.match(/<img\b[^>]*>/gi) ?? []).filter((tag) => !/\salt="[^"]*\S[^"]*"/.test(tag));
+  if (noAlt.length > 0) problems.push(`${noAlt.length} picture(s) have no alt text, e.g. ${noAlt[0].slice(0, 80)}`);
+  for (const row of kitMain.match(/<p\b[^>]*data-k-part="actions"[\s\S]*?<\/p>/g) ?? []) {
+    const buttons = row.match(/<a\b[^>]*class="[^"]*\bbtn\b[^"]*"/g) ?? [];
+    if (buttons.length < 1 || buttons.length > 3) problems.push(`a row of actions holds ${buttons.length} buttons; it holds one to three`);
+    if (buttons.filter((b) => !/\bghost\b/.test(b)).length > 1) problems.push('a row of actions has more than one main button');
+  }
+  const tags = new Set([...kitMain.matchAll(/<span\b[^>]*data-k-tag[^>]*>([\s\S]*?)<\/span>/g)].map((m) => textOf(m[1])));
+  const keyed = /data-k-part="tag-key"/.test(kitMain);
+  // "Calculated by ClinX" is the findings' own tag and says what it means.
+  tags.delete('Calculated by ClinX');
+  if (tags.size > 1 && !keyed) problems.push(`uses ${tags.size} different tags and has no legend; say what each means in a KTagKey`);
   const noCents = dollarsWithoutCents(textOf(main));
   if (noCents.length > 0) problems.push(`dollar figures without cents: ${[...new Set(noCents)].slice(0, 6).join(', ')}`);
   const twice = repeatedSentences(dropLegacy(main));

@@ -23,15 +23,21 @@ import KCorrection from '../../../components/kit/KCorrection.astro';
 import KLinks from '../../../components/kit/KLinks.astro';
 import KSplit from '../../../components/kit/KSplit.astro';
 import KFacts from '../../../components/kit/KFacts.astro';
+import KActions from '../../../components/kit/KActions.astro';
+import KTagKey from '../../../components/kit/KTagKey.astro';
+import KCode from '../../../components/kit/KCode.astro';
+import KMore from '../../../components/kit/KMore.astro';
+import KMoreList from '../../../components/kit/KMoreList.astro';
+import KPerson from '../../../components/kit/KPerson.astro';
 import StateMap from '../../../components/StateMap.astro';
-import { PAGE_TYPES, percent, usd, type Download, type Finding, type LinkRow, type PageType, type Source } from '../../../lib/kit';
+import { PAGE_TYPES, percent, usd, type DownloadGroup, type Finding, type LinkRow, type PageType, type Source } from '../../../lib/kit';
 import { TEMPLATE_TYPES, TYPE_WORDS } from '../../../lib/kit-types';
 import { MEDICARE_DATA, MEDICARE_DOWNLOADS, areaFactors, localityName, medicareFile, rateLine, signed } from '../../../lib/hc-medicare';
 import { formatDay } from '../../../lib/hc-records';
 import { parseCsv } from '../../../lib/csv';
 import { parseCents } from '../../../lib/money';
 import { REGISTRY_READ_ON, REPORTING_GROUPS, STATE_REGISTRY, stateName, statesWith, tileMapSvg } from '../../../lib/states';
-import { REPOSITORIES, numberWordCap } from '../../../lib/site';
+import { LINKEDIN_URL, REPOSITORIES, X_URL, numberWordCap } from '../../../lib/site';
 import sweep from '../../../../reviews/_sweep-at-start.json';
 import standard from '../../../../STANDARD.md?raw';
 
@@ -96,13 +102,27 @@ const factorRows = localities.map((id) => {
   };
 });
 
-const rateDownloads: Download[] = MEDICARE_DOWNLOADS.slice(0, 2).map((d) => ({
-  href: `${MEDICARE_DATA}${d.name}`,
-  file: d.name,
-  holds: d.what,
-  date: d.name === 'gaf.csv' ? gafRead : rateRead,
-  size: `${parseCsv(medicareFile(d.name)).length} rows`,
-}));
+// The SHA-256 of a file as the site serves it.
+const sha256 = async (text: string): Promise<string> =>
+  Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))), (b) => b.toString(16).padStart(2, '0')).join('');
+const download = async (name: string) => {
+  const rows = parseCsv(medicareFile(name));
+  return {
+    href: `${MEDICARE_DATA}${name}`,
+    file: name,
+    holds: MEDICARE_DOWNLOADS.find((d) => d.name === name)!.what,
+    date: formatDay(rows[0]!['retrieved_on']!),
+    size: `${rows.length} rows`,
+    sha256: await sha256(medicareFile(name)),
+  };
+};
+const rateDownloads: DownloadGroup[] =
+  view === 'report'
+    ? [
+        { title: 'The rate and the area factors', note: 'The two files this page is drawn from.', files: [await download('rate.csv'), await download('gaf.csv')] },
+        { title: 'The physician fee schedule', files: [await download('fee-schedule.csv')] },
+      ]
+    : [];
 
 const record = rates.find((r) => r.year === year)!;
 const before = rates.find((r) => r.year === year - 1);
@@ -116,7 +136,7 @@ const stateRows: LinkRow[] = lawStates.map((s) => {
     title: s.name,
     // A state whose first report is still to come must not read as if the report were out.
     say: e.visibility === 'planned' ? 'One state report with totals only, not out yet' : (REPORTING_GROUPS.find((g) => g.id === e.group)?.label ?? ''),
-    meta: e.status === 'live' ? 'In the scorecard' : 'Not in the scorecard',
+    tag: e.status === 'live' ? { label: 'In the scorecard', tone: 'accent' as const } : { label: 'Law only' },
   };
 });
 const liveCount = statesWith('live').length;
@@ -206,7 +226,9 @@ const side = { back: { href: ROOT, label: 'Design standard' }, groups: [{ label:
         reader={READER}
         use="use this page to pick a page type and see each part with real data before they compose a page."
         source={repoFile('STANDARD.md')}
-      />
+      >
+        <KActions actions={[{ href: '#types', label: 'Pick a page type' }, { href: repoFile('STANDARD.md').href, label: 'Read the standard' }]} />
+      </KHead>
     )
   }
   {
@@ -251,10 +273,57 @@ const side = { back: { href: ROOT, label: 'Design standard' }, groups: [{ label:
               { part: 'KCorrection', does: 'A dated correction that stays on the page', see: { text: 'Story', href: pathOf('story') } },
               { part: 'KLinks, KSplit', does: 'Ruled rows of links; words beside what they point at', see: { text: 'This page', href: '#types' } },
               { part: 'KFacts', does: 'The facts of one record, label and value', see: { text: 'Record', href: pathOf('record') } },
+              { part: 'KActions', does: 'One to three links drawn as buttons', see: { text: 'This page, under the title', href: ROOT } },
+              { part: 'KTag, KTagKey', does: 'A small label on a thing, and the line that says what each label means', see: { text: 'Directory', href: `${pathOf('directory')}#states` } },
+              { part: 'KCode', does: 'An address or a command to copy', see: { text: 'This page', href: '#checks' } },
+              { part: 'KDownloads', does: 'Files under headings, each with its SHA-256', see: { text: 'Report', href: `${pathOf('report')}#downloads` } },
+              { part: 'KMore, KMoreList', does: 'Detail a reader opens, there with scripts off', see: { text: 'Record', href: `${pathOf('record')}#years` } },
+              { part: 'KPerson, KImage', does: 'A portrait or a logo in a fixed shape; a person with facts and links', see: { text: 'This page', href: '#founder' } },
             ]}
             source={repoFile('STANDARD.md')}
           />
         </KSection>
+        <KSection id="tones" title="A tag has one of four tones" point="The words of a tag say what it means. The tone adds a square mark and an edge.">
+          <p>
+            <KTagKey
+              items={[
+                { label: 'Introduced', means: 'plain, for a status with no weight.' },
+                { label: 'Pointed at', tone: 'accent', means: 'accent, for what ClinX worked out or points at.' },
+                { label: 'Firm', tone: 'ok', means: 'settled, for a date an agency has set or a law in force.' },
+                { label: 'Estimated', tone: 'warn', means: 'not settled, for a draft, an estimate or a date that may move.' },
+              ]}
+            />
+          </p>
+        </KSection>
+        <KSection id="checks" title="Run the checks before a review" point="A page is ready for its review when the checks print All checks pass.">
+          <KCode label="Run in the site's folder, after a build" code="node scripts/check-standard.mjs --phrases" />
+          <div class="k-prose">
+            <p>With <code>--browser</code> and the folder that holds the browser library, the same command also opens each kit page at two widths, in the light and the dark scheme, and with scripts off.</p>
+          </div>
+        </KSection>
+        <KPerson
+          id="founder"
+          name="Will Berchtold"
+          role="Founder"
+          picture={{
+            src: '/founder/will-berchtold-480.jpg',
+            srcset: '/founder/will-berchtold-480.jpg 480w, /founder/will-berchtold-960.jpg 960w',
+            webp: '/founder/will-berchtold-480.webp 480w, /founder/will-berchtold-960.webp 960w',
+            alt: 'Portrait of Will Berchtold.',
+            width: 480,
+            height: 596,
+          }}
+          facts={[
+            { label: 'Founder of', value: 'ClinX and ReferralFinderX' },
+            { label: 'Works in', value: 'Community health' },
+            { label: 'Based in', value: 'Rhode Island' },
+          ]}
+          actions={[
+            { href: '/about/', label: 'About ClinX' },
+            { href: LINKEDIN_URL, label: 'LinkedIn' },
+            { href: X_URL, label: 'X' },
+          ]}
+        />
       </>
     )
   }
@@ -320,7 +389,7 @@ const side = { back: { href: ROOT, label: 'Design standard' }, groups: [{ label:
       </>
     )
   }
-  {view === 'report' && <KDownloads slot="downloads" files={rateDownloads} asFiled point="The rate table and the area factors as files, to open in a spreadsheet." />}
+  {view === 'report' && <KDownloads slot="downloads" groups={rateDownloads} asFiled point="The rate table, the area factors and the fee schedule's factors as files, to open in a spreadsheet." />}
 
   {
     view === 'record' && (
@@ -350,7 +419,7 @@ const side = { back: { href: ROOT, label: 'Design standard' }, groups: [{ label:
           <KFacts
             rows={[
               { label: 'Calendar year', value: String(year) },
-              { label: 'Base rate for one visit', value: usd(cents(record)) },
+              { label: 'Base rate for one visit', value: usd(cents(record)), tag: { label: 'Stated by CMS', tone: 'ok' } },
               { label: 'Change from the year before', value: before ? `${signed(record.change)}, from ${usd(cents(before))}` : 'First year listed' },
               { label: 'Stated in', value: docOf(record).label, href: record.url },
               { label: 'Document dated', value: formatDay(record.date) },
@@ -367,6 +436,16 @@ const side = { back: { href: ROOT, label: 'Design standard' }, groups: [{ label:
               Source: <a href={record.url}>{docOf(record).label}</a>, {formatDay(record.date)}.
             </Fragment>
           </KNoted>
+        </KSection>
+        <KSection id="years" title="The sentence for each other year" point="Open a year to read the sentence CMS states its rate in.">
+          <KMoreList label="Other years">
+            {[...rates].reverse().filter((r) => r.year !== year).map((r) => (
+              <KMore title={String(r.year)} meta={usd(cents(r))}>
+                <blockquote class="k-quote">{r.quote}</blockquote>
+                <p class="k-note">Source: <a href={r.url}>{docOf(r).label}</a>, {formatDay(r.date)}.</p>
+              </KMore>
+            ))}
+          </KMoreList>
         </KSection>
       </>
     )
@@ -413,7 +492,17 @@ const side = { back: { href: ROOT, label: 'Design standard' }, groups: [{ label:
         <KBar label="Narrow the list">
           <KFilter list="state-list" label="Find a state" placeholder="Name or kind of reporting" things="states" />
         </KBar>
-        <KLinks id="state-list" rows={stateRows} label="States with a 340B reporting law" />
+        <KNoted>
+          <KLinks id="state-list" rows={stateRows} label="States with a 340B reporting law" />
+          <Fragment slot="note">
+            <KTagKey
+              items={[
+                { label: 'In the scorecard', tone: 'accent', means: 'the state has a page in the 340B Scorecard.' },
+                { label: 'Law only', means: 'the state has a reporting law and no page in the scorecard.' },
+              ]}
+            />
+          </Fragment>
+        </KNoted>
       </KSection>
     )
   }

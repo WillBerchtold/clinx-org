@@ -1,41 +1,143 @@
 {
-  "template": "terms/index",
-  "hash": "sha256:780ce9fd281940227101b9672160a3196534df7a2472a2157c3e872ebea9fc73",
-  "date": "2026-12-02",
-  "verdict": "PASS",
-  "reviewer": { "role": "checker", "agent": "checker-policy-pass-1", "run": "a2885eddc92f50158", "date": "2026-12-02" },
-  "builder": { "agent": "git:0141fc5" },
-  "samples": ["/terms/"],
-  "summary": "Passes: all 25 claims rows hold and the layout is clean; three low wording points are listed.",
-  "findings": [
-    { "id": "F1", "item": "Q4", "level": "low", "where": "/terms/ section 'Changes'", "what": "It says 'the date under the title shows when they last did', but the date now sits inside the head's first sentence.", "fix": "Say 'the date at the top of this page'." },
-    { "id": "F2", "item": "Q4", "level": "low", "where": "claims row C5", "what": "The row's source says /about/ describes one person running ClinX, but the About page text has no 'not a company' statement; the row rests on ClinX's own statement.", "fix": "Set the source to 'ClinX's statement' only." },
-    { "id": "F3", "item": "Q4", "level": "low", "where": "claims row C3 / src/lib/site.ts TERMS_CHANGED", "what": "The date still reads 16 November 2026 although this pass reworded the liability cap to show cents (same amount).", "fix": "Leave as is if the editor counts it as no change in meaning; otherwise move TERMS_CHANGED." }
-  ],
-  "rubric": {
-    "U1": { "result": "PASS", "note": "The 1366 first screen says the page is free to use, what the terms cover and the date, and names the reader (anyone who uses the data, tools or connector) and what they do with the page." },
-    "U2": { "result": "N/A", "note": "A legal text, not a data page." },
-    "U3": { "result": "PASS", "note": "check-standard 'All checks pass.' The links to /data/#cite, /about/#licences, /about/#corrections and /privacy/#report all resolve to existing ids." },
-    "U4": { "result": "N/A", "note": "Not a data page; the type needs no findings." },
-    "U5": { "result": "PASS", "note": "Seventeen sections, each headed by what it covers, with short prose; the long text is split into parts the side panel lists." },
-    "S1": { "result": "PASS", "note": "check-standard 'All checks pass.' Gap histogram in measure.json is 0, 8, 16, 24, 32 and 56 px only." },
-    "S2": { "result": "PASS", "note": "check-standard 'All checks pass.' No notes on the page (noteGaps is empty)." },
-    "S3": { "result": "PASS", "note": "Head, sections and side panel sit as on the other kit story pages (1366-dark first screen). Long part titles wrap inside the panel without cut-off." },
-    "T1": { "result": "PASS", "note": "check-standard 'All checks pass.' pageScrollWidth 1366, no scrollers; the 375 shots show no sideways scroll." },
-    "T2": { "result": "N/A", "note": "No table on the page." },
-    "D1": { "result": "PASS", "note": "check-standard 'All checks pass.' measure.json shows 1 dollar figure with cents (US$100.00) and no long tails." },
-    "D2": { "result": "PASS", "note": "check-standard 'All checks pass.' Static HTML; the check ran with scripts off." },
-    "D3": { "result": "PASS", "note": "The side panel has the way back, both policies with Terms marked, and the 17 parts; the page is linked from the footer." },
-    "D4": { "result": "N/A", "note": "The page does not ask for a state." },
-    "Q1": { "result": "PASS", "note": "At 1366 the hierarchy, the readable prose column and the separators between parts match the kit's other story pages, and nothing is plainly below the registry and whose-pharmacies pages. Low-contrast count is 0." },
-    "Q2": { "result": "PASS", "note": "check-standard 'All checks pass.' Radii in measure.json are 6, 8 and 10 px only." },
-    "Q3": { "result": "PASS", "note": "check-standard 'All checks pass.' Contrast count 0; the dark first-screen shot is readable, including the side panel." },
-    "Q4": { "result": "PASS", "note": "Repetition: the check passes and the repeated phrases are allowed (the licence paragraphs, the liability wording). Claims: all 25 rows checked. The licence rows (C8, C12, C13) match LICENSE and NOTICE.md; the 200 requests a minute figure matches MCP_LIMIT in wrangler.jsonc; the US$100.00 cap matches the text; anchors resolve. The rest are terms, which are statements and not facts. Lows F1 to F3 only; no blocking finding. The legal wording was not judged." }
+ "template": "terms/index",
+ "hash": "sha256:8f746ac11a031f266499050675f0b40f28cfa3f9faf56cae0f5db564e6a1dcb8",
+ "date": "2026-12-02",
+ "verdict": "PASS",
+ "reviewer": {
+  "role": "checker",
+  "agent": "checker-kit-parts-a2",
+  "run": "ad57435de6ac8d57c",
+  "date": "2026-12-02"
+ },
+ "builder": {
+  "agent": "git:6ec5e2d"
+ },
+ "samples": [
+  "/terms/"
+ ],
+ "summary": "Delta review after the kit stylesheet and library change: the page uses none of the changed or new rules (no k-tag, k-facts, code, k-actions, k-row or new parts in dist/terms/index.html). All four new shots look as before, measurements match the previous record (same gap set, radii, one dollar figure with cents, contrast 0), and lows F1 to F3 are carried.",
+ "findings": [
+  {
+   "id": "F1",
+   "item": "Q4",
+   "level": "low",
+   "where": "/terms/ section 'Changes'",
+   "what": "It says 'the date under the title shows when they last did', but the date sits inside the head's first sentence (carried).",
+   "fix": "Say 'the date at the top of this page'."
   },
-  "shots": {
-    "1366-light": { "path": "templates/terms/index/780ce9fd2819/1366-light.jpg", "sha256": "sha256:2856f1c8ec72bc7c9dfb4c0e2579d5b621d35f7d8f11014299c763a4d1ca434c" },
-    "1366-dark": { "path": "templates/terms/index/780ce9fd2819/1366-dark.jpg", "sha256": "sha256:329487b9a7bc8d55e6b5824ce8d7d55ce326fe267a6e4d48dbf6c036d0b88681" },
-    "375-light": { "path": "templates/terms/index/780ce9fd2819/375-light.jpg", "sha256": "sha256:d19e8a0bcb5455354a220a1f04210718b693e823e580e0644f75c4124e1833b6" },
-    "375-dark": { "path": "templates/terms/index/780ce9fd2819/375-dark.jpg", "sha256": "sha256:b0918dc6a65004b55c200d0bad21fa672e8e7e104c7b0bb02d6f036f8810210f" }
+  {
+   "id": "F2",
+   "item": "Q4",
+   "level": "low",
+   "where": "claims row C5",
+   "what": "The row's source says /about/ describes one person running ClinX, but the About page has no 'not a company' statement; the row rests on ClinX's own statement (carried).",
+   "fix": "Set the source to 'ClinX's statement' only."
+  },
+  {
+   "id": "F3",
+   "item": "Q4",
+   "level": "low",
+   "where": "claims row C3 / src/lib/site.ts TERMS_CHANGED",
+   "what": "The date still reads 16 November 2026 although an earlier pass reworded the liability cap to show cents (same amount) (carried).",
+   "fix": "Leave as is if the editor counts it as no change in meaning; otherwise move TERMS_CHANGED."
   }
+ ],
+ "rubric": {
+  "U1": {
+   "result": "PASS",
+   "note": "carried from a2885eddc92f50158; untouched by the diff. First screen text unchanged, date 16 November 2026."
+  },
+  "U2": {
+   "result": "N/A",
+   "note": "carried; a legal text, not a data page."
+  },
+  "U3": {
+   "result": "PASS",
+   "note": "carried from a2885eddc92f50158; untouched by the diff. Links total 31, none external."
+  },
+  "U4": {
+   "result": "N/A",
+   "note": "carried; not a data page."
+  },
+  "U5": {
+   "result": "PASS",
+   "note": "carried from a2885eddc92f50158; untouched by the diff. Seventeen sections."
+  },
+  "S1": {
+   "result": "PASS",
+   "note": "Re-measured: 1366 gaps 0, 8, 16, 24, 32, 56 px (the same set as the previous record); 375 gaps 0, 8, 16, 24, 32 px; no uneven gaps."
+  },
+  "S2": {
+   "result": "PASS",
+   "note": "Re-measured: noteGaps empty."
+  },
+  "S3": {
+   "result": "PASS",
+   "note": "The 1366 light and dark shots show the head, sections and side panel in place; long part titles still wrap inside the panel without cut-off."
+  },
+  "T1": {
+   "result": "PASS",
+   "note": "Re-measured: pageScrollWidth 1366/1366 and 375/375, no scrollers, nothing too wide."
+  },
+  "T2": {
+   "result": "N/A",
+   "note": "carried; no table on the page."
+  },
+  "D1": {
+   "result": "PASS",
+   "note": "Re-measured: 1 dollar figure with cents (US$100.00), no long tails, none without cents."
+  },
+  "D2": {
+   "result": "PASS",
+   "note": "Re-measured: text length 6757 with and without JavaScript; no figure missing."
+  },
+  "D3": {
+   "result": "PASS",
+   "note": "carried from a2885eddc92f50158; untouched by the diff. Side panel with back link, both policies (Terms marked) and the 17 parts."
+  },
+  "D4": {
+   "result": "N/A",
+   "note": "carried; the page does not ask for a state."
+  },
+  "Q1": {
+   "result": "PASS",
+   "note": "All four new shots looked at (cut at 4,000 px); hierarchy, prose column and separators as in the previous record; no shift seen."
+  },
+  "Q2": {
+   "result": "PASS",
+   "note": "Re-measured: radii 6, 8 and 10 px only."
+  },
+  "Q3": {
+   "result": "PASS",
+   "note": "Re-measured: low-contrast count 0 in light and dark at both widths; the dark shots read cleanly, side panel included."
+  },
+  "Q4": {
+   "result": "PASS",
+   "note": "carried from a2885eddc92f50158; untouched by the diff (page text unchanged). Lows F1 to F3 only."
+  }
+ },
+ "shots": {
+  "1366-light": {
+   "path": "templates/terms/index/8f746ac11a03/1366-light.jpg",
+   "sha256": "sha256:9912fd6ad0b0770aa1e4009570d85bd3bdab2cb8e9a60e542fc285aca39af49b"
+  },
+  "1366-dark": {
+   "path": "templates/terms/index/8f746ac11a03/1366-dark.jpg",
+   "sha256": "sha256:aff2304a6b90ac4718d19bb39114fb57319fa9d8e210316ec721236ab2b4cc73"
+  },
+  "375-light": {
+   "path": "templates/terms/index/8f746ac11a03/375-light.jpg",
+   "sha256": "sha256:99170b30843cdacb095086f7d7852e509b8f39853afd80300bb8a8fb72ae78ad"
+  },
+  "375-dark": {
+   "path": "templates/terms/index/8f746ac11a03/375-dark.jpg",
+   "sha256": "sha256:5febd8cfb525802b94908a675bb88dd697f5a12a2c14e6e41e7d78d8b89abc3c"
+  }
+ },
+ "delta": {
+  "of": "sha256:780ce9fd281940227101b9672160a3196534df7a2472a2157c3e872ebea9fc73",
+  "run": "a2885eddc92f50158",
+  "diff": "origin/main..6ec5e2d -- src/styles/kit.css src/lib/kit.ts src/components/kit (new parts KActions, KTag, KTagKey, KCode, KMore, KImage, KPerson, grouped downloads; .k-tag, .k-facts dd, .k-page code, .k-actions); template itself unchanged",
+  "fixed": []
+ }
 }

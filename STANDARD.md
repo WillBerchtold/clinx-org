@@ -112,9 +112,14 @@ Parts are in `src/components/kit/`, styles in `src/styles/kit.css`, types and he
 | `KSideNav` | The way back, the sibling pages, the parts of the page |
 | `KBar`, `KPicker`, `KFilter` | The controls: one family, one height. A picker is links to pages; the filter is drawn only when its script runs |
 | `KNoted` | Any block with a note one fixed gap below it |
-| `KDownloads` | Named, dated files, and one sentence that the files keep figures as filed |
+| `KDownloads` | Named, dated files, and one sentence that the files keep figures as filed. A file may carry its `sha256`, shown as one fixed-width line under it; a long list is split into `groups`, each with a heading and a note |
 | `KCorrection` | A dated correction that stays on the page |
 | `KLinks`, `KSplit`, `KFacts` | Ruled rows of links; words beside what they point at; the facts of one record |
+| `KActions` | One to three links drawn as buttons, the first the main one. One height; on a phone each takes the row |
+| `KTag`, `KTagKey` | A small label on a thing ("Draft", "Estimated", "Firm", a bill's status) in one of four tones, and the one line that says what each tag on the page means. A row of `KLinks` and a value of `KFacts` take a `tag` |
+| `KCode` | An address, a command or a snippet to copy: fixed-width, wraps inside its frame, labelled. The Copy button is drawn only when its script runs. A word or two of code in a sentence or a cell is `<code>` (a table cell says `mono`) |
+| `KMore`, `KMoreList` | Detail a reader opens, in the row style. The browser's own `<details>`: the content is in the page with scripts off, and every one opens for printing |
+| `KImage`, `KPerson` | A picture in a fixed shape (square, portrait, wide) with required alt text, its stored size and `srcset`; a person as one ruled block: portrait, role and name, one to four facts, one to three actions |
 
 Rules of the kit:
 
@@ -122,6 +127,10 @@ Rules of the kit:
   parent sets the gap. Five gaps exist: section `--s7`, block `--s6`, part `--s4`, note `--s3`, line `--s2`.
 - No `style=` on a tag (the site's content policy refuses it) and no page stylesheet on a kit page.
 - Dollar figures are drawn with `usd()` from `src/lib/kit.ts`, so every one shows cents.
+- A tag's words carry its meaning. The tone (plain, accent, ok, warn) adds a square mark and an edge,
+  never the meaning alone. A page that uses more than one tag says what each means in a `KTagKey`.
+- A picture has alt text that says what it shows; a button row has one main button at most; a
+  disclosure never holds the only copy of a headline finding.
 - A part of the site not yet on the kit may sit in a kit page inside `<div data-k-legacy="name">`. The
   browser checks skip inside it and print it as owed. Today that is the state map (`StateMap`).
 

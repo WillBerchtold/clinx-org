@@ -83,6 +83,18 @@ describe('a built kit page', () => {
     expect(pageProblems(page('', 'report')).join(' ')).toContain('leads with its findings');
     expect(pageProblems(page('', 'poster')).join(' ')).toContain('is not a page type');
   });
+  it('fails a picture without alt text, a crowded row of actions and tags without a legend', () => {
+    expect(pageProblems(page('<img src="/a.jpg" alt="">')).join(' ')).toContain('no alt text');
+    expect(pageProblems(page('<img src="/a.jpg" alt="Portrait of the founder." width="4" height="5">'))).toEqual([]);
+    const btn = (ghost = false) => `<a class="btn${ghost ? ' ghost' : ''}" href="/x/">Go</a>`;
+    expect(pageProblems(page(`<p class="k-actions" data-k-part="actions">${btn()}${btn(true)}</p>`))).toEqual([]);
+    expect(pageProblems(page(`<p class="k-actions" data-k-part="actions">${btn()}${btn()}</p>`)).join(' ')).toContain('more than one main button');
+    expect(pageProblems(page(`<p class="k-actions" data-k-part="actions">${btn()}${btn(true)}${btn(true)}${btn(true)}</p>`)).join(' ')).toContain('holds 4 buttons');
+    const tag = (words: string) => `<span class="k-tag" data-k-tag>${words}</span>`;
+    expect(pageProblems(page(`<p>${tag('Draft')}</p><p>${tag('Draft')} ${tag('Calculated by ClinX')}</p>`))).toEqual([]);
+    expect(pageProblems(page(`<p>${tag('Draft')} ${tag('Firm')}</p>`)).join(' ')).toContain('no legend');
+    expect(pageProblems(page(`<p>${tag('Draft')} ${tag('Firm')}</p><span class="k-tag-key" data-k-part="tag-key">${tag('Draft')} not final</span>`))).toEqual([]);
+  });
   it('fails a finding with no source link', () => {
     const findings = '<section data-k-part="findings"><ul><li class="k-finding"><p><a href="/a/">6</a></p></li><li class="k-finding"><p>7</p></li></ul></section>';
     expect(pageProblems(page(findings))).toEqual(['finding 2 has no link to its source']);
@@ -94,6 +106,10 @@ describe('the same words in three places (Q4, repetition)', () => {
   it('is allowed twice and is a fault the third time', () => {
     expect(repeatedPhrases(said(2), 5, 3)).toEqual([]);
     expect(repeatedPhrases(said(3), 5, 3).length).toBeGreaterThan(0);
+  });
+  it('does not count the words of a quotation', () => {
+    const quote = '<blockquote>the base payment rate reflects a market basket update</blockquote>';
+    expect(repeatedPhrases(`<main>${quote}${quote}${quote}</main>`, 5, 3)).toEqual([]);
   });
   it('does not count a label many rows share, a table or the side panel', () => {
     const label = '<li>One state report with totals only</li>';

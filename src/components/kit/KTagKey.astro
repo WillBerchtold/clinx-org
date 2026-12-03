@@ -1,0 +1,18 @@
+---
+/**
+ * The legend of a page's tags, as one line: each tag with what it means. It is text inside a note, so
+ * put it in the `note` slot of the block the tags sit in (KNoted, KTable, KFigure, KFindings).
+ */
+import KTag from './KTag.astro';
+import { must, type TagMeaning } from '../../lib/kit';
+
+interface Props {
+  items: readonly TagMeaning[];
+}
+const { items } = Astro.props;
+must(items.length >= 1 && items.every((t) => t.means.trim()), `${Astro.url.pathname}: every tag in a legend says what it means`);
+---
+
+<span class="k-tag-key" data-k-part="tag-key">
+  {items.map((t) => <span><KTag label={t.label} tone={t.tone ?? 'plain'} /> {t.means}</span>)}
+</span>

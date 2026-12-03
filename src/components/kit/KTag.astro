@@ -1,0 +1,17 @@
+---
+/**
+ * A small label on a thing: "Draft", "Estimated", "Firm", "Open for comment", a bill's status. The
+ * words carry the meaning. The tone adds a square mark and an edge, so tags of one kind look alike,
+ * and nothing is told by colour alone. Where a page uses more than one tag, KTagKey says what each means.
+ */
+import { TAG_TONES, must, type TagTone } from '../../lib/kit';
+
+interface Props {
+  label: string;
+  tone?: TagTone;
+}
+const { label, tone = 'plain' } = Astro.props;
+must(label.trim().length > 0 && TAG_TONES.includes(tone), `${Astro.url.pathname}: a tag needs its words and one of the tones ${TAG_TONES.join(', ')}`);
+---
+
+<span class:list={['k-tag', `is-${tone}`]} data-k-tag>{tone !== 'plain' && <i aria-hidden="true" />}{label}</span>

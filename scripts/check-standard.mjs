@@ -197,16 +197,25 @@ const MEASURE = ({ spacing, radii, control }) => {
   if (gaps.length > 1) out.notes.push(`notes sit ${gaps.join(', ')} px under what they explain; they sit one gap under it everywhere (${noteGaps.find((n) => n.gap !== noteGaps[0].gap).el})`);
   else if (gaps.length === 1 && !near(gaps[0], spacing.filter((x) => x > 0))) out.notes.push(`notes sit ${gaps[0]} px under what they explain, which is not a step of the scale`);
 
+  // A computed colour may be rgb() or, from color-mix(), color(srgb ...) in fractions: the canvas reads either as 0 to 255.
+  const pen = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  pen.canvas.width = pen.canvas.height = 1;
+  const rgba = (c) => {
+    pen.clearRect(0, 0, 1, 1);
+    pen.fillStyle = c;
+    pen.fillRect(0, 0, 1, 1);
+    const d = pen.getImageData(0, 0, 1, 1).data;
+    return [d[0], d[1], d[2], d[3] / 255];
+  };
   const lum = (c) => {
-    const m = c.match(/[\d.]+/g)?.map(Number) ?? [0, 0, 0];
+    const m = rgba(c);
     const f = (v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
     return 0.2126 * f(m[0]) + 0.7152 * f(m[1]) + 0.0722 * f(m[2]);
   };
   const bgOf = (el) => {
     for (let e = el; e; e = e.parentElement) {
       const b = getComputedStyle(e).backgroundColor;
-      const a = b.match(/[\d.]+/g);
-      if (a && (a.length < 4 || Number(a[3]) > 0.5)) return b;
+      if (rgba(b)[3] > 0.5) return b;
     }
     return 'rgb(255, 255, 255)';
   };

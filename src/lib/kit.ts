@@ -217,11 +217,17 @@ export interface Download {
   size?: string;
   /** The SHA-256 of the file as the site serves it, 64 hex characters, so a reader can confirm a copy. */
   sha256?: string;
+  /** An address for the file's row, for a link from another page: "bills" makes `#bills`. */
+  id?: string;
 }
 
 /** A group of downloads under its own heading: the files of one part of the site, or of one year. */
 export interface DownloadGroup {
   title: string;
+  /** An address for the group's heading, for a link from another page. Without one the part numbers it. */
+  id?: string;
+  /** The page of this site that tells more of the group's files, by its path; the heading links to it. */
+  href?: string;
   /** One sentence on what the group's files have in common. */
   note?: string;
   files: readonly Download[];

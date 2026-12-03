@@ -1,33 +1,535 @@
-{"template":"data/assistants/index","hash":"sha256:468496bcea9832904386ae6442ff613b7059694f10676f94d770fe688d92bfd0","date":"2026-12-03","builder":{"agent":"git:5718b02"},"attack":{"id":"attack-2026-12-03-data-assistants-claims","family":"xai","sha256":"sha256:52c12bb1741fb824b926d8fc65e223d115924778e1fa70854550cf034e3ec559"},"verify":{"checker":{"role":"checker","agent":"checker-assistants-claims-01","run":"a1c61b5c9fdac169e","date":"2026-12-03"},"verdict":"PASS","points":[
-{"id":"A1","claim":"It only reads; nothing is changed","finding":"dismissed","fixed":false,"note":"True: every lookup carries the read-only annotation in worker/mcp/tools.js; no lookup writes a table."},
-{"id":"A2","claim":"No key and no account","finding":"dismissed","fixed":false,"note":"True: handleAssistants in worker/assistants.ts reads no token, cookie or sign-in."},
-{"id":"A3","claim":"A browser that opens the address is sent to this page","finding":"dismissed","fixed":false,"note":"True: a GET with Accept text/html gets a 303 to /data/assistants/."},
-{"id":"A4","claim":"About 200 lookups a minute (listing the lookups also counts)","finding":"upheld","fixed":true,"note":"The limit counts every POST including tools/list (wrangler.jsonc MCP_LIMIT 200 per 60). The page now says 'about 200 requests a minute ... counting the list of lookups' and C33 says the same."},
-{"id":"A5","claim":"The site keeps no copy of the lookup","finding":"dismissed","fixed":false,"note":"True of what the program stores: usage.js describeRequest keeps method, tool, outcome, place, filter names, public id, client and version, never the body."},
-{"id":"A6","claim":"A count never holds anything that could tell one person from another (client name caveat)","finding":"dismissed","fixed":false,"note":"usage.js programName lowercases the client program's own name, strips to [a-z0-9._ -] and cuts to 40 letters. That is a program name, not a person. The attack rates it Low; it is not a defect on this page."},
-{"id":"A7","claim":"A claim count of 1 to 5 is never given","finding":"dismissed","fixed":false,"note":"True: the rule is in worker/mcp/split.js and core.js; the methods anchor #9-small-claim-counts exists."},
-{"id":"A8","claim":"A health center report is given one table at a time","finding":"dismissed","fixed":false,"note":"True: health-center-tools.js with no table returns the list of tables and counts, not cells."},
-{"id":"A9","claim":"Health centers come back in name order","finding":"dismissed","fixed":false,"note":"True: sorted by name then key at health-center-tools.js line 168. The sentence now has row C51."},
-{"id":"A10","claim":"A Medicare cost report is given only for the health center it is tied to","finding":"upheld","fixed":true,"note":"medicare-tools.js line 187: a lookup by Medicare number uses book.byCcn, which includes not_tied reports. The page now says: asked about a health center only tied reports, asked for a Medicare number it can get a report tied to no health center, and each answer says how it is tied (C30; the tie field exists at line 153)."},
-{"id":"A11","claim":"Medicaid field: until confirmed the assistant says it is not confirmed (state not read gives not_read_yet)","finding":"upheld","fixed":true,"note":"Low wording gap. medicare-tools.js: not_confirmed carries status and why only; an absent state returns not_read_yet (lines 249 to 276). Page and C31 now say 'not confirmed, with no value, and a state not yet read is given as not read yet'."},
-{"id":"A12","claim":"Each value as HRSA published it","finding":"upheld","fixed":true,"note":"health-center-tools.js isSmallPatientCount withholds a whole number 1 to 15 in a patients column (NO_VALUE.clinx) and typed text is not kept (NO_VALUE.typed). The keep-in-mind paragraph now states the two exceptions, the tool line get_health_center_report in src/lib/assistant-tools.ts says 'apart from small patient counts and typed text', and C29 matches. HRSA marks are still given as the mark with its words."},
-{"id":"A13","claim":"The assistant has 20 lookups","finding":"dismissed","fixed":false,"note":"True: 11 + 5 + 3 + 1 = 20, counted from the server definitions at build; the built page says 20."},
-{"id":"A14","claim":"Worked example figures, cities and links for 050640 and 056440","finding":"dismissed","fixed":false,"note":"Recomputed from line_items.csv and the centers JSON: H18 12708722.27 and 1953266.14, I27 11276445.01 and 1345125.22, I38 0 and 0, Table 9E L1g Ca 2756624 and 4713678, Table 8A L8b Ca 9158548 and 2187088. All match the page and rows C16 to C23."},
-{"id":"A15","claim":"The two $0.00 administered-payment cells have no claims row","finding":"upheld","fixed":true,"note":"Rows C37 and C38 cite oh-2025-ch050640 and oh-2025-ch056440, cell I38, administered_payments_total, amount 0 in line_items.csv. Checked."},
-{"id":"A16","claim":"HRSA's report has no line that names 340B","finding":"dismissed","fixed":false,"note":"True: the build throws if reportLinesNaming340b() is not 0, and the 2025 titles in lines.csv hold no 340B."},
-{"id":"A17","claim":"The ID CH050640 belongs to health center 050640","finding":"dismissed","fixed":false,"note":"True: entity oh-ch050640 has hrsa_id_spelling CH050640 and key 050640 is an Ohio health center in the 2025 records."},
-{"id":"A18","claim":"For most Ohio health centers the ID holds the number HRSA's report uses; a few do not","finding":"upheld","fixed":true,"note":"The page now says 'For some Ohio health centers the ID holds the number ... Many Ohio IDs do not hold it', which is true. My recount of the 41 Ohio 2025 CH and CHC IDs against the 51 Ohio keys: 15 embed a key (13 CH plus six digits, plus CH0516380 and CH0537630 with the seven-character keys 0516380 and 0537630) and 26 do not. Row C26's check at 5718b02 says exactly 15 and 26 and names the exceptions. The earlier figure of 13 and 28 is corrected."},
-{"id":"A19","claim":"'Health Center Program grant' as the name of Table 9E line 1g","finding":"upheld","fixed":true,"note":"lines.csv 2025: L1g is 'Total Health Center (Sum of Lines 1a through 1e)'; 1a, 1b, 1c and 1e are the four program funding streams. The page text, the table label (assistant-example.ts) and rows C46 and C48 now use HRSA's title."},
-{"id":"A20","claim":"'What it spent on pharmaceuticals' for Table 8A line 8b","finding":"upheld","fixed":true,"note":"Low. L8b column Ca is 'Accrued Cost (a)'. The page now says 'its accrued cost of pharmaceuticals' (C46)."},
-{"id":"A21","claim":"The same filing gives what the drugs cost and what the program cost to run","finding":"dismissed","fixed":false,"note":"True for these filings (acquisition cost cells and program cost lines in line_items.csv); row C25."},
-{"id":"A22","claim":"The assistant knows the two records are about the same place from the 340B ID","finding":"upheld","fixed":true,"note":"The server does not join the records. The page now says 'The assistant can match the two records by the 340B ID' (C47)."},
-{"id":"A23","claim":"First question (Adena Regional Medical Center) is answerable","finding":"dismissed","fixed":false,"note":"Low. Answerable; a search by the first word returns more than one filing, which is a property of search, not a false statement."},
-{"id":"A24","claim":"Contract pharmacy law question: when did each take effect","finding":"upheld","fixed":true,"note":"340b-state-laws.json: 23 contract-pharmacy laws in 22 states; AR ME MN ND NE OR SD TN VT have no effective date (reproduced). The question now reads 'where the table gives a date'; C13 states the nine."},
-{"id":"A25","claim":"Minnesota calendar in January names no year","finding":"dismissed","fixed":false,"note":"Low. Answerable for any January; the question does not claim a single year."},
-{"id":"A26","claim":"Claude link and click path stated as fact the checkout cannot support","finding":"upheld","fixed":true,"note":"The page now opens the section with 'The steps below follow each product's own screens at the time of writing. A product can rename or move them.' (C45). Doubt: C45 names a read date only for ChatGPT; I could not open Claude's help."},
-{"id":"A27","claim":"ChatGPT steps (chatgpt.com/plugins, plus, no authentication, warning, plugin, @) have only C8 and its source is outside the checkout","finding":"upheld","fixed":true,"note":"Rows C39 to C44 name OpenAI's help article and developer guide, read 3 Dec 2026, one row per step, and the page says ChatGPT may word the steps differently. Doubt: I have no web access, so I could not open the OpenAI pages and took the vendor facts from the row text."},
-{"id":"A28","claim":"VS Code confirmation, the .vscode/mcp.json path and JSON shape have no row or local source","finding":"upheld","fixed":true,"note":"Hedged by the section sentence (C45) and C9 states the confirmation; the JSON text is the repo constant VSCODE_SETTINGS. Doubt: no VS Code help page is cited for the path or the confirmation; carried as a low in the template review (F7)."},
-{"id":"A29","claim":"Choose HTTP, which some assistants call Streamable HTTP","finding":"dismissed","fixed":false,"note":"Already hedged and true: worker/mcp/http.js answers one JSON POST; row C10."},
-{"id":"A30","claim":"Each with its official link (C1, header why line)","finding":"upheld","fixed":true,"note":"Health center search and shortage rows carry a ClinX page and the HRSA file, not an official URL. The head now says 'the rows and where each one came from' and C1 records the correction."},
-{"id":"A31","claim":"After that the assistant uses it when a question calls for it","finding":"upheld","fixed":true,"note":"Low. The server cannot make the assistant call a lookup. The page now says the assistant 'can use it when a question needs it'."}
-]},"fixes_commit":"5718b02","corrections":{"date":"2026-12-03","note":"Changed lines: 'each value as HRSA published it' (tool line and keep-in-mind) now names the two exceptions, small patient counts 1 to 15 and typed text. 'For most Ohio health centers the ID holds a number ... A few do not' now reads 'For some Ohio health centers ... Many Ohio IDs do not hold it'. 'Only for the health center it is tied to' now covers a Medicare number lookup that can return a report tied to no health center. 'The line for its Health Center Program grant' now uses HRSA's title Total Health Center, the sum of lines 1a to 1e. 'What it spent on pharmaceuticals' now says accrued cost. 'The assistant knows the two records are about the same place' now says it can match them. 'About 200 lookups a minute' now says requests, counting the list of lookups. 'Each with its official link' now says where each row came from. 'When did each take effect' now adds 'where the table gives a date'. The Medicaid wording adds 'with no value' and the not read yet state. A dated correction aside was added. Claims table at 5718b02: row C26's counts now say 15 of 41 Ohio health-center IDs hold an Ohio key and 26 do not (they said 13 and 28); rows C51 to C53 added for name order, 'reads the files as this site last published them', and 'a grant is one of several sources of income'."}}
+{
+ "template": "data/assistants/index",
+ "hash": "sha256:ea6fb828b3f1dac124c299ff145b63a526c06b18cbac83da62ec8d30e1d0459a",
+ "date": "2026-12-03",
+ "builder": {
+  "agent": "git:3b21863"
+ },
+ "attack": {
+  "id": "attack-2026-12-03-data-assistants-kit",
+  "family": "xai",
+  "sha256": "sha256:6eca06c50bd515a1e89f3a7053f52bae28197fb564cc96ba4101256c2fdc6b92"
+ },
+ "verify": {
+  "checker": {
+   "role": "checker",
+   "agent": "checker-claims-assistants-02",
+   "run": "a4d050c9c391c7a26",
+   "date": "2026-12-03"
+  },
+  "verdict": "PASS",
+  "points": [
+   {
+    "id": "A1",
+    "claim": "rows and where each came from",
+    "finding": "dismissed",
+    "note": "True. 340B, funding and calendar rows carry official URLs; health-center and shortage answers carry clinx_page; the single report and the per-state shortage answer also carry whole_file. C1 now matches."
+   },
+   {
+    "id": "A2",
+    "claim": "Nothing. It only reads",
+    "finding": "dismissed",
+    "note": "READ_ONLY annotations on all 20 tools; none writes."
+   },
+   {
+    "id": "A3",
+    "claim": "Free, no key, no account",
+    "finding": "dismissed",
+    "note": "handleAssistants checks no key or token."
+   },
+   {
+    "id": "A4",
+    "claim": "browser sent to this page",
+    "finding": "dismissed",
+    "note": "GET with Accept text/html returns 303 to /data/assistants/."
+   },
+   {
+    "id": "A5",
+    "claim": "20 lookups",
+    "finding": "dismissed",
+    "note": "TOOLS.length is 20, recomputed with node; the built page contains '20 lookups'."
+   },
+   {
+    "id": "A6",
+    "claim": "find_bills by words in the title",
+    "finding": "dismissed",
+    "note": "True; the search also covers number and summary. Suggestion only."
+   },
+   {
+    "id": "A7",
+    "claim": "get_bill contents",
+    "finding": "dismissed",
+    "note": "Returns the full bill row plus dated_steps."
+   },
+   {
+    "id": "A8",
+    "claim": "find_laws by state or kind",
+    "finding": "dismissed",
+    "note": "Matches tools.js:305-316."
+   },
+   {
+    "id": "A9",
+    "claim": "get_law contents",
+    "finding": "dismissed",
+    "note": "Full row minus source text and hashes, with source_url."
+   },
+   {
+    "id": "A10",
+    "claim": "notices since January 2025",
+    "finding": "dismissed",
+    "note": "39 notices, earliest 2025-01-15, 3 open on 2026-12-03, 1 Presidential Document."
+   },
+   {
+    "id": "A11",
+    "claim": "get_notice contents",
+    "finding": "dismissed",
+    "note": "Matches tools.js:365-389."
+   },
+   {
+    "id": "A12",
+    "claim": "calendar",
+    "finding": "dismissed",
+    "note": "Minnesota January holds 2025-01-14 and 2027-01-12 session starts."
+   },
+   {
+    "id": "A13",
+    "claim": "reporting_states",
+    "finding": "dismissed",
+    "note": "Groups by what the public can see."
+   },
+   {
+    "id": "A14",
+    "claim": "find_filings filters",
+    "finding": "dismissed",
+    "note": "True; it has more filters too. Suggestion only."
+   },
+   {
+    "id": "A15",
+    "claim": "get_filing line by line",
+    "finding": "dismissed",
+    "note": "Default 100, at most 150 lines, with an offset for the next part; the example filings have 163 and 166 lines. Suggestion to name the parts."
+   },
+   {
+    "id": "A16",
+    "claim": "state_overview for state, Congress or agencies",
+    "finding": "dismissed",
+    "note": "FED returns notices and dates; Congress returns laws, bills and dates. Not false. Suggestion."
+   },
+   {
+    "id": "A17",
+    "claim": "find_health_centers in name order",
+    "finding": "dismissed",
+    "note": "Sorted by name, then key."
+   },
+   {
+    "id": "A18",
+    "claim": "report per table, exceptions",
+    "finding": "dismissed",
+    "note": "cellOf matches. 833 nulls, all in patient columns; no stored 1-15 patient digits."
+   },
+   {
+    "id": "A19",
+    "claim": "funding opportunities",
+    "finding": "dismissed",
+    "note": "49 rows: 2 posted, 47 forecast."
+   },
+   {
+    "id": "A20",
+    "claim": "health_center_calendar kinds",
+    "finding": "dismissed",
+    "note": "Also gives comments close and takes effect. Suggestion only."
+   },
+   {
+    "id": "A21",
+    "claim": "last 365 days",
+    "finding": "dismissed",
+    "note": "The window is 2025-11-16 to 2026-11-16, given in every answer. Suggestion to name the window. Some doubt, stated."
+   },
+   {
+    "id": "A22",
+    "claim": "rate with area factors for RI and MA",
+    "finding": "dismissed",
+    "note": "Factors held for 2020 and 2027 only; for other years the answer says so. Suggestion. Some doubt, stated."
+   },
+   {
+    "id": "A23",
+    "claim": "cost reports as filed, how tied",
+    "finding": "dismissed",
+    "note": "Each report states its tie; Massachusetts 420, Rhode Island 121."
+   },
+   {
+    "id": "A24",
+    "claim": "Medicaid confirmed fields only",
+    "finding": "dismissed",
+    "note": "9 confirmed, 5 not_confirmed with no value; any other state is not_read_yet."
+   },
+   {
+    "id": "A25",
+    "claim": "about_the_data",
+    "finding": "dismissed",
+    "note": "Returns counts, dates, sources and the licence."
+   },
+   {
+    "id": "A26",
+    "claim": "claim count 1 to 5 never given",
+    "finding": "dismissed",
+    "note": "WITHHELD_WHY covers all three reasons; the methods anchor exists."
+   },
+   {
+    "id": "A27",
+    "claim": "two exceptions; marks with meaning",
+    "finding": "dismissed",
+    "note": "Matches cellOf, NO_VALUE and MARKS."
+   },
+   {
+    "id": "A28",
+    "claim": "order of names",
+    "finding": "dismissed",
+    "note": "As A17."
+   },
+   {
+    "id": "A29",
+    "claim": "cost report tie paths",
+    "finding": "dismissed",
+    "note": "108 not_tied, none with a health center."
+   },
+   {
+    "id": "A30",
+    "claim": "Medicaid statuses",
+    "finding": "dismissed",
+    "note": "As A24."
+   },
+   {
+    "id": "A31",
+    "claim": "about 200 requests a minute",
+    "finding": "dismissed",
+    "note": "200 per 60 seconds on POST; 429 with Retry-After 60."
+   },
+   {
+    "id": "A32",
+    "claim": "no key; HTTP",
+    "finding": "dismissed",
+    "note": "No authentication; HTTP transport."
+   },
+   {
+    "id": "A33",
+    "claim": "server instructions wording",
+    "finding": "dismissed",
+    "note": "core.js text is not on the page. Kept as a suggestion."
+   },
+   {
+    "id": "A34",
+    "claim": "20 lookups figure",
+    "finding": "dismissed",
+    "note": "As A5."
+   },
+   {
+    "id": "A35",
+    "claim": "about 200",
+    "finding": "dismissed",
+    "note": "The host counts approximately."
+   },
+   {
+    "id": "A36",
+    "claim": "example amounts vs stored",
+    "finding": "dismissed",
+    "note": "Stored values round to the page's figures to the cent."
+   },
+   {
+    "id": "A37",
+    "claim": "some Ohio IDs hold the number; many do not",
+    "finding": "dismissed",
+    "note": "41 IDs: 15 hold an Ohio 2025 key, 26 do not."
+   },
+   {
+    "id": "A38",
+    "claim": "365 days figure",
+    "finding": "dismissed",
+    "note": "As A21."
+   },
+   {
+    "id": "A39",
+    "claim": "whole dollars shown with .00",
+    "finding": "dismissed",
+    "note": "Same value; not misleading."
+   },
+   {
+    "id": "A40",
+    "claim": "example drawn from files",
+    "finding": "dismissed",
+    "note": "Read at build time; the cities match the 2025 headers."
+   },
+   {
+    "id": "A41",
+    "claim": "figures the three answers hold",
+    "finding": "dismissed",
+    "note": "Same values shown as dollars and cents. Suggestion."
+   },
+   {
+    "id": "A42",
+    "claim": "drug cost and program cost on other lines",
+    "finding": "dismissed",
+    "note": "Cost schedules present; costs from line 111."
+   },
+   {
+    "id": "A43",
+    "claim": "CH050640 belongs to 050640",
+    "finding": "dismissed",
+    "note": "Confirmed in the entity and center files."
+   },
+   {
+    "id": "A44",
+    "claim": "neither record points to the other",
+    "finding": "dismissed",
+    "note": "Neither source record cites the other."
+   },
+   {
+    "id": "A45",
+    "claim": "no HRSA line names 340B",
+    "finding": "dismissed",
+    "note": "Guarded at build."
+   },
+   {
+    "id": "A46",
+    "claim": "Total Health Center, grant lines 1a to 1e",
+    "finding": "dismissed",
+    "note": "Mirrors HRSA's own title."
+   },
+   {
+    "id": "A47",
+    "claim": "grant one of several income sources",
+    "finding": "dismissed",
+    "note": "Table 9E has other lines."
+   },
+   {
+    "id": "A48",
+    "claim": "8b withheld gives mark",
+    "finding": "dismissed",
+    "note": "675 '---' and 61 '-'; the mark is returned with its words."
+   },
+   {
+    "id": "A49",
+    "claim": "questions answerable today",
+    "finding": "dismissed",
+    "note": "Each question has rows in the data."
+   },
+   {
+    "id": "A50",
+    "claim": "files as last published; day per table",
+    "finding": "dismissed",
+    "note": "Reads the site's own files; dates are given."
+   },
+   {
+    "id": "A51",
+    "claim": "CMS's own words for each rate",
+    "finding": "dismissed",
+    "note": "Each rate row carries quote and source."
+   },
+   {
+    "id": "A52",
+    "claim": "Claude steps by hand",
+    "finding": "dismissed",
+    "note": "Not checkable without web; hedged. Doubt stated."
+   },
+   {
+    "id": "A53",
+    "claim": "ChatGPT wording",
+    "finding": "dismissed",
+    "note": "Not checkable without web; hedged. Doubt stated."
+   },
+   {
+    "id": "A54",
+    "claim": "VS Code link",
+    "finding": "dismissed",
+    "note": "vscode:mcp/install link with type http."
+   },
+   {
+    "id": "A55",
+    "claim": "MIT and CC BY 4.0",
+    "finding": "dismissed",
+    "note": "LICENSE is MIT; the data licence is CC-BY-4.0."
+   },
+   {
+    "id": "A56",
+    "claim": "site does not see what you typed",
+    "finding": "dismissed",
+    "note": "The page says the site sees the lookup. Suggestion."
+   },
+   {
+    "id": "A57",
+    "claim": "keeps no copy of the lookup",
+    "finding": "dismissed",
+    "note": "The body is not stored; the count row is disclosed."
+   },
+   {
+    "id": "A58",
+    "claim": "count holds nothing identifying",
+    "finding": "dismissed",
+    "note": "The program name names a program and is listed on the privacy page. Some doubt, stated; suggestion."
+   },
+   {
+    "id": "A59",
+    "claim": "privacy page details and retention",
+    "finding": "dismissed",
+    "note": "Concerns /privacy/; suggestion."
+   },
+   {
+    "id": "A60",
+    "claim": "note's first clause",
+    "finding": "dismissed",
+    "note": "Fair paraphrase of the old 'each value as HRSA published it'."
+   },
+   {
+    "id": "A61",
+    "claim": "note omits withdrawn official-link claim",
+    "finding": "upheld",
+    "level": "medium",
+    "fixed": true,
+    "note": "The built note now says the page said every row comes with its official link (true: 4e21ad0^ line 53) and that a health center or shortage area row comes with its page on this site. True for every such answer: search rows :114 and :185; report :258-259, :306, :384; shortage :653, :673, :698, :715."
+   },
+   {
+    "id": "A62",
+    "claim": "every claims text on page",
+    "finding": "dismissed",
+    "note": "C49 and C54 are word for word on the built page."
+   },
+   {
+    "id": "A63",
+    "claim": "statements without claims rows",
+    "finding": "dismissed",
+    "note": "Suggestion. The new sentence now has row C54."
+   },
+   {
+    "id": "A64",
+    "claim": "C35 check false",
+    "finding": "upheld",
+    "level": "medium",
+    "fixed": true,
+    "note": "The C35 check matches usage.js (confirmed at 09a3ab9; unchanged since)."
+   },
+   {
+    "id": "A65",
+    "claim": "C49 source does not hold",
+    "finding": "upheld",
+    "level": "low",
+    "fixed": true,
+    "note": "Source 4e21ad0^ holds the three statements (lines 211, 220); the text matches the note's first sentence."
+   },
+   {
+    "id": "A66",
+    "claim": "C16-C23, C37-C38 wording",
+    "finding": "dismissed",
+    "note": "Values agree to the cent. Suggestion: 'rounded to cents'."
+   },
+   {
+    "id": "A67",
+    "claim": "C39-C44 cite both OpenAI pages",
+    "finding": "dismissed",
+    "note": "Not checkable without web. Doubt stated."
+   },
+   {
+    "id": "A68",
+    "claim": "C14 'no cross-reference'",
+    "finding": "dismissed",
+    "note": "The source records do not cite each other."
+   },
+   {
+    "id": "A69",
+    "claim": "C34 'server keeps nothing'",
+    "finding": "dismissed",
+    "note": "The service keeps nothing; host counts are covered by C35. Suggestion."
+   },
+   {
+    "id": "A70",
+    "claim": "kit change altered nothing",
+    "finding": "dismissed",
+    "note": "Still no downloads part on the rebuilt page."
+   },
+   {
+    "id": "A71",
+    "claim": "replacement for A41",
+    "finding": "dismissed",
+    "note": "As A41."
+   },
+   {
+    "id": "A72",
+    "claim": "replacement rate line",
+    "finding": "dismissed",
+    "note": "As A22."
+   },
+   {
+    "id": "A73",
+    "claim": "replacement overview line",
+    "finding": "dismissed",
+    "note": "As A16."
+   },
+   {
+    "id": "A74",
+    "claim": "replacement 365-day line",
+    "finding": "dismissed",
+    "note": "As A21."
+   },
+   {
+    "id": "A75",
+    "claim": "replacement get_filing line",
+    "finding": "dismissed",
+    "note": "As A15."
+   },
+   {
+    "id": "A76",
+    "claim": "replacement privacy wording",
+    "finding": "dismissed",
+    "note": "As A56 and A58."
+   },
+   {
+    "id": "A77",
+    "claim": "correction note as written",
+    "finding": "upheld",
+    "level": "medium",
+    "fixed": true,
+    "note": "Same as A61: the withdrawal is disclosed and the replacement clause is true of every health-center and shortage answer. C54's check (search row has no official link and no file) matches briefCenter."
+   },
+   {
+    "id": "A78",
+    "claim": "Claude last step",
+    "finding": "dismissed",
+    "note": "As A52."
+   },
+   {
+    "id": "A79",
+    "claim": "ChatGPT steps",
+    "finding": "dismissed",
+    "note": "As A53."
+   },
+   {
+    "id": "A80",
+    "claim": "ask it for the official link",
+    "finding": "dismissed",
+    "note": "Most answers carry one. Suggestion: 'ask where the row came from'."
+   },
+   {
+    "id": "A81",
+    "claim": "lines 1a to 1e",
+    "finding": "dismissed",
+    "note": "As A46."
+   },
+   {
+    "id": "A82",
+    "claim": "words in the title",
+    "finding": "dismissed",
+    "note": "As A6."
+   },
+   {
+    "id": "A83",
+    "claim": "health center calendar line",
+    "finding": "dismissed",
+    "note": "As A20."
+   }
+  ]
+ },
+ "fixes_commit": "3b21863",
+ "corrections": {
+  "date": "2026-12-03",
+  "note": "The dated note on the page now also says the page used to state that every row comes with its official link, and that a health center or shortage area row comes with its page on this site. Claims rows C1, C35 and C49 were brought into line with the code and the earlier page, and row C54 covers the new sentence. Nothing else on the page changed. The kit change under the page (the downloads part) altered nothing the page draws."
+ }
+}

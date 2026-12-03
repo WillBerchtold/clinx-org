@@ -59,7 +59,7 @@ export interface NavGroup {
   home?: string;
 }
 
-/** The main menu. 340B is a group: the Scorecard, the state laws, the bills, the federal notices, the calendar and the rebate pilot sit side by side under it. Health centers is the second group: the records, the funding calendar and the shortage areas. */
+/** The main menu. 340B is a group: the Scorecard, the state laws, the bills, the federal notices, the calendar and the rebate pilot sit side by side under it. Health centers is the second group: the records, the funding calendar, the shortage areas, and Medicare and Medicaid. */
 export const NAV: readonly (NavLink | NavGroup)[] = [
   {
     label: '340B',
@@ -80,6 +80,7 @@ export const NAV: readonly (NavLink | NavGroup)[] = [
       { href: '/health-centers/records/', label: 'Records', note: 'What each health center reported to HRSA' },
       { href: '/health-centers/funding/', label: 'Funding', note: 'HRSA opportunities and Federal Register dates' },
       { href: '/health-centers/shortage-areas/', label: 'Shortage areas', note: 'What HRSA designates, proposes to withdraw and changes' },
+      { href: '/health-centers/medicare-medicaid/', label: 'Medicare and Medicaid', note: 'Medicare’s base rate per visit, cost reports and Medicaid fields' },
     ],
   },
   { href: '/data/', label: 'Data' },

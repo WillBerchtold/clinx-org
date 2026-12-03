@@ -1,43 +1,152 @@
 {
-  "template": "about/index",
-  "hash": "sha256:f349eaacdc0a9ae085c7a3f02d8f0f9243eb7fdf26f77852fb0dd6c2a03faffe",
+ "template": "about/index",
+ "hash": "sha256:21db7cebb871555b9faaf83630338cbe504108dda4dac02719533e62ec6a9b9d",
+ "date": "2026-12-02",
+ "verdict": "PASS",
+ "reviewer": {
+  "role": "checker",
+  "agent": "checker-kit-parts-b4",
+  "run": "a5a08f2d3778e6b01",
   "date": "2026-12-02",
-  "verdict": "PASS",
-  "reviewer": { "role": "checker", "agent": "checker", "run": "af274cd92db820c69", "date": "2026-12-02", "model": "model-b" },
-  "builder": { "agent": "git:a922a24" },
-  "samples": ["/about/"],
-  "summary": "Delta review of a type-only fix (the KLinks row omits say when a menu item has no note); the built /about/ HTML is byte-identical, sha256 73f63dbb3a8c6d3e0610c0d2eb97599ee0c6e5aabea593052d0996c6291a6100 (measured on the current dist/about/index.html, matching the builder's before and after value), and check-standard passes.",
-  "delta": { "of": "sha256:fdf18cc0142d0ee3626620f620cbe1b56b5ac352ed64571d0a90bd08548c0297", "run": "a075fdffe84305bf7", "diff": "019cd7f..a922a24", "fixed": [] },
-  "findings": [
-    { "id": "F1", "item": "Q4", "level": "blocking", "where": "/about/ Independence, Founder, What is here, Why it exists, Licences, How it works; reviews/claims-tables/about.json", "what": "Earlier finding: factual statements (a) to (i) had no claims row. FIXED earlier: rows C19 to C42 cover them and each source supports its text. The diff in this delta changes no text.", "fix": "None. Fixed in git:e4355e1." },
-    { "id": "F2", "item": "S1", "level": "low", "where": "/about/ How to cite, figcaption.k-code-label above div.k-code-frame", "what": "A 4 px gap between the code label and its frame; smaller than the 8 px step used under other labels. Carried.", "fix": "None required. If the editor wants one step, set the KCode label gap to the 8 px token." },
-    { "id": "F3", "item": "Q4", "level": "low", "where": "/about/ Independence; claims row C16", "what": "The C16 check was looser than the page's sentence. FIXED earlier in git:e4355e1.", "fix": "None." },
-    { "id": "F4", "item": "Q4", "level": "low", "where": "/about/ Why it exists, Independence, What is here; claims table", "what": "Three small statements are still without their own row text (the rest of the C28 paragraph, the second half of the C16 sentence, and the pointer to Writing). None is false and each is supported or framed by an existing row or source. Carried.", "fix": "When next touched, extend the C28 and C16 row texts to quote the full sentences, and add a row for the Writing pointer (source: the menu in src/lib/site.ts)." }
-  ],
-  "rubric": {
-    "U1": { "result": "PASS", "note": "carried from a075fdffe84305bf7; untouched by the diff. First screen names the reader and the purpose. Delta: re-shot at 1366 and 375, light and dark; the 1366 light and 375 dark full-page shots show the same layout, with each link list row carrying its note." },
-    "U2": { "result": "N/A", "note": "carried from a075fdffe84305bf7; untouched by the diff. Story page about the site, not a data page." },
-    "U3": { "result": "PASS", "note": "carried from a075fdffe84305bf7; untouched by the diff. Claim-bearing statements link to the pages that carry them. Delta: check-standard on /about/ prints 'All checks pass' (15 kit pages from 7 templates); the link rows in the shots still show titles, notes and arrows." },
-    "U4": { "result": "N/A", "note": "carried from a075fdffe84305bf7; untouched by the diff. Story page, no figures." },
-    "U5": { "result": "PASS", "note": "carried from a075fdffe84305bf7; untouched by the diff. Every section has a heading that says what it holds." },
-    "S1": { "result": "PASS", "note": "carried from a075fdffe84305bf7; untouched by the diff. Spacing steps are consistent; one 4 px label gap is low (F2)." },
-    "S2": { "result": "PASS", "note": "carried from a075fdffe84305bf7; untouched by the diff. No notes under cards or tables." },
-    "S3": { "result": "PASS", "note": "carried from a075fdffe84305bf7; untouched by the diff. Parts sit where the sibling kit pages put them." },
-    "T1": { "result": "PASS", "note": "carried from a075fdffe84305bf7; untouched by the diff. No sideways scroll at 1366 or 375; the new shots show none." },
-    "T2": { "result": "N/A", "note": "carried from a075fdffe84305bf7; untouched by the diff. No table on the page." },
-    "D1": { "result": "PASS", "note": "carried from a075fdffe84305bf7; untouched by the diff. No dollar figures on the page." },
-    "D2": { "result": "PASS", "note": "carried from a075fdffe84305bf7; untouched by the diff. All text, lists and links are in the built HTML; the HTML is byte-identical to the build before the fix." },
-    "D3": { "result": "PASS", "note": "carried from a075fdffe84305bf7; untouched by the diff. About is in the main menu and the footer; the side panel has the way back." },
-    "D4": { "result": "N/A", "note": "carried from a075fdffe84305bf7; untouched by the diff. The page does not ask for a state." },
-    "Q1": { "result": "PASS", "note": "carried from a075fdffe84305bf7; untouched by the diff. Matches the kit typography and layout in the saved shots; the reference pages were not shot in this delta." },
-    "Q2": { "result": "PASS", "note": "carried from a075fdffe84305bf7; untouched by the diff. Radii 6, 8 and 10 px only; one button family." },
-    "Q3": { "result": "PASS", "note": "carried from a075fdffe84305bf7; untouched by the diff. No low-contrast text in either theme." },
-    "Q4": { "result": "PASS", "note": "carried from a075fdffe84305bf7; untouched by the diff. The diff changes no text: dist/about/index.html hashes to 73f63dbb3a8c6d3e0610c0d2eb97599ee0c6e5aabea593052d0996c6291a6100, the builder's before and after value. Low F4 remains." }
+  "model": "model-b"
+ },
+ "builder": {
+  "agent": "git:e0ace38"
+ },
+ "samples": [
+  "/about/"
+ ],
+ "summary": "Delta review of the kit-parts-b kit changes under an unchanged about template (src/pages/about and its record are not in the diff). The page uses three changed parts. (1) KCode now wraps each word of the code in a span, and the new rule '.k-code pre span' (inline-block, max-width 100%) applies; on phones '.k-code-frame' drops to one column and '.k-copy' becomes a full-width ruled strip under the text. (2) KLinks now spreads facetAttributes(r.facets); the about rows have no facets, so the built rows carry no new attributes. (3) The phone rule '.k-row-meta:has(.k-tag)' does not match, because no row on the page has a tag. KTable, KFilter, KTagKey, .k-seg, .k-control and the sort and bar rules are not on the page, and src/scripts/kit-more.ts (the Copy script) is unchanged. Separate measurements of the code block with scripts on: at 1366 light and dark the frame is 747x66, the text 657 px with scrollWidth equal to clientWidth, and the Copy button 88x44 beside it. At 375 light and dark the frame is 343x150, the text 341 px on 5 lines with scrollWidth equal to clientWidth, and the Copy button 341x44 on its own line. No word span runs past the text box, and the page scrollWidth equals the viewport at both widths. The copied text (textContent) is the full citation with its spaces. measure.json: no sideways scroll, no low contrast in any view, radii 6, 8 and 10 px only, no console errors, JS-off text 4786 of 4791 chars with no missing figures.",
+ "delta": {
+  "of": "sha256:f349eaacdc0a9ae085c7a3f02d8f0f9243eb7fdf26f77852fb0dd6c2a03faffe",
+  "run": "af274cd92db820c69",
+  "diff": "origin/main (2082b81)..e0ace38 on kit-parts-b: src/styles/kit.css, src/lib/kit.ts, src/components/kit (KCode, KLinks, KTable, KFilter, KTagKey), src/scripts (kit-filter, kit-table). For this page: the per-word spans in KCode with the '.k-code pre span' rule, the phone rules for '.k-code-frame' and '.k-copy', and the facet attributes on KLinks rows (none here).",
+  "fixed": []
+ },
+ "findings": [
+  {
+   "id": "F1",
+   "item": "Q4",
+   "level": "blocking",
+   "where": "/about/ Independence, Founder, What is here, Why it exists, Licences, How it works; reviews/claims-tables/about.json",
+   "what": "Earlier finding: factual statements (a) to (i) had no claims row. FIXED earlier: rows C19 to C42 cover them and each source supports its text. The kit diff in this delta changes no words: the code block's text, the link rows and the prose read the same.",
+   "fix": "None. Fixed in git:e4355e1."
   },
-  "shots": {
-    "1366-light": { "path": "templates/about/index/f349eaacdc0a/1366-light.jpg", "sha256": "sha256:14a50854649f4a69c148afbf71845732a6f7df7fa29d0316d4abd228c928445b" },
-    "1366-dark": { "path": "templates/about/index/f349eaacdc0a/1366-dark.jpg", "sha256": "sha256:c687007822e37bcdf50cafff845c6f428714cf16b3cb6c697b15b50c17aa95c8" },
-    "375-light": { "path": "templates/about/index/f349eaacdc0a/375-light.jpg", "sha256": "sha256:85a85be24be55ba9c7e18ac84fa0255bb417e4673ef888d28843495dc7f874f8" },
-    "375-dark": { "path": "templates/about/index/f349eaacdc0a/375-dark.jpg", "sha256": "sha256:03726b2ef3c246cd80a945534ab26a14e4d6a36a1a245ccf1d364d409612b76c" }
+  {
+   "id": "F2",
+   "item": "S1",
+   "level": "low",
+   "where": "/about/ How to cite, figcaption.k-code-label above div.k-code-frame",
+   "what": "A 4 px gap between the code label and its frame, smaller than the 8 px step under other labels. It is still measured at 1366 (y 4457), and the .k-code gap (--s1) is not in the diff. Carried.",
+   "fix": "None required. If the editor wants one step, set the KCode label gap to the 8 px token."
+  },
+  {
+   "id": "F3",
+   "item": "Q4",
+   "level": "low",
+   "where": "/about/ Independence; claims row C16",
+   "what": "The C16 check was looser than the page's sentence. FIXED earlier in git:e4355e1.",
+   "fix": "None."
+  },
+  {
+   "id": "F4",
+   "item": "Q4",
+   "level": "low",
+   "where": "/about/ Why it exists, Independence, What is here; claims table",
+   "what": "Three small statements are still without their own row text (the rest of the C28 paragraph, the second half of the C16 sentence, and the pointer to Writing). None is false and each is supported or framed by an existing row or source. Carried.",
+   "fix": "When next touched, extend the C28 and C16 row texts to quote the full sentences, and add a row for the Writing pointer (source: the menu in src/lib/site.ts)."
   }
+ ],
+ "rubric": {
+  "U1": {
+   "result": "PASS",
+   "note": "carried from af274cd92db820c69; untouched by the diff. The first screen at 1366 and 375 still names the reader and the purpose (measure.json firstScreenText)."
+  },
+  "U2": {
+   "result": "N/A",
+   "note": "carried from af274cd92db820c69; untouched by the diff. Story page about the site, not a data page."
+  },
+  "U3": {
+   "result": "PASS",
+   "note": "carried from af274cd92db820c69; untouched by the diff. The KLinks rows still show title, note and arrow in all four new shots; 38 links, 4 external, as before. check-standard was not re-run in this delta."
+  },
+  "U4": {
+   "result": "N/A",
+   "note": "carried from af274cd92db820c69; untouched by the diff. Story page, no figures."
+  },
+  "U5": {
+   "result": "PASS",
+   "note": "carried from af274cd92db820c69; untouched by the diff. Every section has a heading that says what it holds."
+  },
+  "S1": {
+   "result": "PASS",
+   "note": "Checked for the changed parts. The 375 code block now has its text above a full-width Copy strip ruled off by a line. Its padding is unchanged and the gap below it is the usual block gap. The 4 px label gap (F2) is carried, as is the 4 px strong/span and row-main/row-meta line gap in KLinks, which the diff does not touch (no tag on the page, so the new .k-row-meta:has(.k-tag) rule does not apply)."
+  },
+  "S2": {
+   "result": "PASS",
+   "note": "carried from af274cd92db820c69; untouched by the diff. No notes under cards or tables (noteGaps empty)."
+  },
+  "S3": {
+   "result": "PASS",
+   "note": "Checked for KCode. At 1366 the Copy button sits in its strip to the right of the text. At 375 it is under the text across the frame's full width, which is what the new phone rule sets. The other parts are where the earlier record put them."
+  },
+  "T1": {
+   "result": "PASS",
+   "note": "Re-measured. Page scrollWidth is 1366 at 1366 and 375 at 375, with no scrollers and nothing too wide. The code text has scrollWidth equal to clientWidth (657 px at 1366, 341 px at 375), and no word span runs past the text box in light or dark."
+  },
+  "T2": {
+   "result": "N/A",
+   "note": "carried from af274cd92db820c69. No table on the page (measure.json tables empty), so the KTable changes do not apply."
+  },
+  "D1": {
+   "result": "PASS",
+   "note": "carried from af274cd92db820c69; untouched by the diff. No dollar figures (dollars all zero)."
+  },
+  "D2": {
+   "result": "PASS",
+   "note": "Re-measured. JS-off text is 4786 chars against 4791 with JS on (the 5 is the 'Copy' label), with no figures missing. The citation is in the built HTML as word spans with the spaces between them, so it reads and copies whole (textContent checked)."
+  },
+  "D3": {
+   "result": "PASS",
+   "note": "carried from af274cd92db820c69; untouched by the diff. About is in the main menu and the footer, and the side panel has the way back (asideNav true)."
+  },
+  "D4": {
+   "result": "N/A",
+   "note": "carried from af274cd92db820c69; untouched by the diff. The page does not ask for a state."
+  },
+  "Q1": {
+   "result": "PASS",
+   "note": "carried from af274cd92db820c69. The new 1366 shots match the kit typography and layout, and the code block keeps the fixed-width face. The reference pages were not shot in this delta."
+  },
+  "Q2": {
+   "result": "PASS",
+   "note": "Re-measured: radii 6, 8 and 10 px only at 1366 and 375. The phone Copy strip has radius 0 inside the 6 px frame, and there is one button family."
+  },
+  "Q3": {
+   "result": "PASS",
+   "note": "Re-measured: lowContrastCount 0 in all four views. The Copy label is rgb(11,13,36) on rgb(233,235,248) in light and rgb(241,242,251) on rgb(24,28,58) in dark at 375. Close-up shots of the code block in light and dark show it clearly readable."
+  },
+  "Q4": {
+   "result": "PASS",
+   "note": "carried from af274cd92db820c69. The diff changes no words. The citation text is the same, now split into word spans. Low F4 remains."
+  }
+ },
+ "shots": {
+  "1366-light": {
+   "path": "templates/about/index/21db7cebb871/1366-light.jpg",
+   "sha256": "sha256:60cf5cba2266d3a2cd4ad6e023f167b0989899d608f234ac884cd0763e219a69"
+  },
+  "1366-dark": {
+   "path": "templates/about/index/21db7cebb871/1366-dark.jpg",
+   "sha256": "sha256:05d8dacd954424281bfa2fa6ed797737bfa48a5423178f7b4b9a6ba2ec61e210"
+  },
+  "375-light": {
+   "path": "templates/about/index/21db7cebb871/375-light.jpg",
+   "sha256": "sha256:7cbf8e1cc8936c24741e1c26e812a495f11ad498c517477b3868afa448038b88"
+  },
+  "375-dark": {
+   "path": "templates/about/index/21db7cebb871/375-dark.jpg",
+   "sha256": "sha256:ba73f3591f84db4fda68b67c7c7c4cf02cf71dd42eda223925af696c7e8454b3"
+  }
+ }
 }

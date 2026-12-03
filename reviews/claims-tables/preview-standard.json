@@ -316,7 +316,7 @@
     {
       "id": "C44",
       "page": "/preview/standard/tool/",
-      "text": "Each of the 52 templates is one page type. The type decides which parts the page must carry.",
+      "text": "Each of the 51 templates is one page type. The type decides which parts the page must carry.",
       "source": "src/lib/kit-types.ts; src/components/kit/KPage.astro",
       "check": "Count TEMPLATE_TYPES; KPage stops the build when a type's required part is missing. Each row's type matches TEMPLATE_TYPES."
     },
@@ -358,9 +358,9 @@
     {
       "id": "C50",
       "page": "/preview/standard/tool/",
-      "text": "52 templates",
+      "text": "51 templates",
       "source": "src/lib/kit-types.ts",
-      "check": "TEMPLATE_TYPES has 52 lines, one per template under src/pages."
+      "check": "TEMPLATE_TYPES has 51 lines, one per template under src/pages."
     },
     {
       "id": "C51",
@@ -414,7 +414,7 @@
     {
       "id": "C58",
       "page": "/preview/standard/",
-      "text": "With --browser and the folder that holds the browser library, the same command also opens each kit page at two widths, in the light and the dark scheme, and with scripts off.",
+      "text": "With --browser and the folder that holds the browser library, the same command also opens the kit pages at two widths, in the light and the dark scheme, and with scripts off.",
       "source": "scripts/check-standard.mjs (the --browser branch)",
       "check": "The loop opens each chosen page at 1366 and 375 px in light and dark, then once with javaScriptEnabled false. Without --only or --all it opens every reference page and up to three pages of each other section and type."
     },
@@ -423,7 +423,7 @@
       "page": "/preview/standard/",
       "text": "Founder of ClinX and ReferralFinderX",
       "source": "src/pages/about/index.astro (the founder block)",
-      "check": "The About page states the same three facts: founder of ClinX and ReferralFinderX, works in community health, based in Rhode Island."
+      "check": "The About page states the same: founder of ClinX and ReferralFinderX."
     },
     {
       "id": "C60",
@@ -459,6 +459,48 @@
       "text": "the state has a reporting law and no page in the scorecard.",
       "source": "src/lib/states.ts (STATE_REGISTRY, status 'law')",
       "check": "Every state tagged 'Law only' has status law; its row links to the state's own source or to /scorecard/."
+    },
+    {
+      "id": "C65",
+      "page": "/preview/standard/tool/",
+      "text": "Story pages are the most common: 16 of the 51 templates.",
+      "source": "src/lib/kit-types.ts (TEMPLATE_TYPES)",
+      "check": "Count the lines of TEMPLATE_TYPES by type: story has the most, and the two numbers are that count and the count of all lines."
+    },
+    {
+      "id": "C66",
+      "page": "/preview/standard/tool/",
+      "text": "The bar is the type's share of all 51 templates. Calculated by ClinX.",
+      "source": "src/lib/kit-types.ts (TEMPLATE_TYPES)",
+      "check": "Each row's count divided by the count of all templates is the share shown beside it; the six counts add up to the total."
+    },
+    {
+      "id": "C67",
+      "page": "/preview/standard/report/",
+      "text": "The bar is each year's change as a share of the largest.",
+      "source": "src/data/health-centers/medicare/rate.csv (change)",
+      "check": "The year with the largest change has a full bar; every other bar is its change divided by that one."
+    },
+    {
+      "id": "C68",
+      "page": "/preview/standard/",
+      "text": "Community health",
+      "source": "src/pages/about/index.astro (the founder block)",
+      "check": "The About page says the founder works in community health."
+    },
+    {
+      "id": "C69",
+      "page": "/preview/standard/",
+      "text": "Rhode Island",
+      "source": "src/pages/about/index.astro (the founder block)",
+      "check": "The About page says the founder is based in Rhode Island."
+    },
+    {
+      "id": "C70",
+      "page": "/preview/standard/report/",
+      "text": "The fee schedule’s own factors, in a file of their own.",
+      "source": "src/lib/hc-medicare.ts (MEDICARE_DOWNLOADS, fee-schedule.csv)",
+      "check": "The second group holds one file, fee-schedule.csv, which holds the physician fee schedule's conversion factors and nothing from the other two files."
     }
   ]
 }

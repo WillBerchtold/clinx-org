@@ -14,13 +14,15 @@ interface Props {
   label: string;
 }
 const { code, label } = Astro.props;
+// Each word is kept whole where the line has room for it, so a command breaks at its spaces and not at a hyphen.
+const pieces = code.split(/(\s+)/).filter((p) => p !== '');
 must(code.trim().length > 0 && label.trim().length > 0, `${Astro.url.pathname}: a code block needs its text and a label that says what it is`);
 ---
 
 <figure class="k-code" data-k-part="code">
   <figcaption class="k-code-label">{label}</figcaption>
   <div class="k-code-frame">
-    <pre><code>{code}</code></pre>
+    <pre><code>{pieces.map((p) => (/^\s+$/.test(p) ? p : <span>{p}</span>))}</code></pre>
     <button class="k-copy" type="button" hidden data-k-copy data-k-control aria-label={`Copy: ${label}`}>Copy</button>
   </div>
   <span class="visually-hidden" role="status" data-k-copied></span>

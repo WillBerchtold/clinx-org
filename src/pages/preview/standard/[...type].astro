@@ -120,7 +120,7 @@ const rateDownloads: DownloadGroup[] =
   view === 'report'
     ? [
         { title: 'The rate and the area factors', note: 'The two files this page is drawn from.', files: [await download('rate.csv'), await download('gaf.csv')] },
-        { title: 'The physician fee schedule', files: [await download('fee-schedule.csv')] },
+        { title: 'The physician fee schedule', note: 'The fee schedule\u2019s own factors, in a file of their own.', files: [await download('fee-schedule.csv')] },
       ]
     : [];
 
@@ -137,6 +137,7 @@ const stateRows: LinkRow[] = lawStates.map((s) => {
     // A state whose first report is still to come must not read as if the report were out.
     say: e.visibility === 'planned' ? 'One state report with totals only, not out yet' : (REPORTING_GROUPS.find((g) => g.id === e.group)?.label ?? ''),
     tag: e.status === 'live' ? { label: 'In the scorecard', tone: 'accent' as const } : { label: 'Law only' },
+    facets: { status: e.status === 'live' ? 'live' : 'law' },
   };
 });
 const liveCount = statesWith('live').length;
@@ -194,8 +195,11 @@ const eyeList = new Intl.ListFormat('en-GB', { type: 'conjunction' }).format(byE
 
 // Every template and its type, for the look-up.
 const templates = Object.entries(TEMPLATE_TYPES).sort((a, b) => a[0].localeCompare(b[0]));
-const templateRows: LinkRow[] = templates.map(([name, t]) => ({ href: pathOf(t), title: name, meta: TYPE_WORDS[t].name }));
+const templateRows: LinkRow[] = templates.map(([name, t]) => ({ href: pathOf(t), title: name, meta: TYPE_WORDS[t].name, facets: { type: t } }));
 const typeCount = (t: PageType): number => templates.filter(([, x]) => x === t).length;
+// The types, the one with the most templates first.
+const typesByCount = [...PAGE_TYPES].sort((a, b) => typeCount(b) - typeCount(a) || TYPE_WORDS[a].name.localeCompare(TYPE_WORDS[b].name, 'en'));
+const topType = typesByCount[0]!;
 
 const TITLES: Record<PageType, string> = {
   hub: 'The ClinX design standard',
@@ -267,17 +271,18 @@ const side = { back: { href: ROOT, label: 'Design standard' }, groups: [{ label:
               { part: 'KFigure, KTrend, KBars', does: 'The lead chart in its frame, with note and source', see: { text: 'Report, Story', href: pathOf('story') } },
               { part: 'KTable', does: 'A table with its key and source line', see: { text: 'Report', href: pathOf('report') } },
               { part: 'KSideNav', does: 'The way back and the sibling pages', see: { text: 'Record', href: pathOf('record') } },
-              { part: 'KBar, KPicker, KFilter', does: 'Pickers and the search box, one family, one height', see: { text: 'Record, Directory', href: pathOf('directory') } },
+              { part: 'KBar, KPicker', does: 'The bar of controls and its pickers, one family, one height', see: { text: 'Record, Directory', href: pathOf('directory') } },
               { part: 'KNoted', does: 'Any block with its note one gap below', see: { text: 'Directory', href: pathOf('directory') } },
-              { part: 'KDownloads', does: 'Named, dated files', see: { text: 'Report', href: `${pathOf('report')}#downloads` } },
+              { part: 'KDownloads', does: 'Named, dated files, under headings, each with its SHA-256', see: { text: 'Report', href: `${pathOf('report')}#downloads` } },
               { part: 'KCorrection', does: 'A dated correction that stays on the page', see: { text: 'Story', href: pathOf('story') } },
               { part: 'KLinks, KSplit', does: 'Ruled rows of links; words beside what they point at', see: { text: 'This page', href: '#types' } },
               { part: 'KFacts', does: 'The facts of one record, label and value', see: { text: 'Record', href: pathOf('record') } },
               { part: 'KActions', does: 'One to three links drawn as buttons', see: { text: 'This page, under the title', href: ROOT } },
               { part: 'KTag, KTagKey', does: 'A small label on a thing, and the line that says what each label means', see: { text: 'Directory', href: `${pathOf('directory')}#states` } },
               { part: 'KCode', does: 'An address or a command to copy', see: { text: 'This page', href: '#checks' } },
-              { part: 'KDownloads', does: 'Files under headings, each with its SHA-256', see: { text: 'Report', href: `${pathOf('report')}#downloads` } },
               { part: 'KMore, KMoreList', does: 'Detail a reader opens, there with scripts off', see: { text: 'Record', href: `${pathOf('record')}#years` } },
+              { part: 'KTable, sorted', does: 'A bar beside a figure; columns a reader can sort', see: { text: 'Report, Tool', href: pathOf('report') } },
+              { part: 'KFilter', does: 'Search, a select or radio buttons, Clear and a live count', see: { text: 'Tool, Directory', href: pathOf('tool') } },
               { part: 'KPerson, KImage', does: 'A portrait or a logo in a fixed shape; a person with facts and links', see: { text: 'This page', href: '#founder' } },
             ]}
             source={repoFile('STANDARD.md')}
@@ -298,7 +303,7 @@ const side = { back: { href: ROOT, label: 'Design standard' }, groups: [{ label:
         <KSection id="checks" title="Run the checks before a review" point="A page is ready for its review when the checks print All checks pass.">
           <KCode label="Run in the site's folder, after a build" code="node scripts/check-standard.mjs --phrases" />
           <div class="k-prose">
-            <p>With <code>--browser</code> and the folder that holds the browser library, the same command also opens each kit page at two widths, in the light and the dark scheme, and with scripts off.</p>
+            <p>With <code>--browser</code> and the folder that holds the browser library, the same command also opens the kit pages at two widths, in the light and the dark scheme, and with scripts off.</p>
           </div>
         </KSection>
         <KPerson
@@ -311,7 +316,7 @@ const side = { back: { href: ROOT, label: 'Design standard' }, groups: [{ label:
             webp: '/founder/will-berchtold-480.webp 480w, /founder/will-berchtold-960.webp 960w',
             alt: 'Portrait of Will Berchtold.',
             width: 480,
-            height: 596,
+            height: 595,
           }}
           facts={[
             { label: 'Founder of', value: 'ClinX and ReferralFinderX' },
@@ -358,19 +363,22 @@ const side = { back: { href: ROOT, label: 'Design standard' }, groups: [{ label:
             id="rate-table"
             title={`Base rate for one visit, ${first.year} to ${last.year}`}
             columns={[
-              { key: 'year', label: 'Year' },
-              { key: 'rate', label: 'Rate', full: 'FQHC PPS base payment rate for the calendar year, in dollars' },
-              { key: 'change', label: 'Change', full: 'Percent change from the year before, as CMS states it' },
+              { key: 'year', label: 'Year', sort: true },
+              { key: 'rate', label: 'Rate', full: 'FQHC PPS base payment rate for the calendar year, in dollars', sort: true },
+              { key: 'change', label: 'Change', full: 'Percent change from the year before, as CMS states it', sort: true, bar: 'max' },
               { key: 'doc', label: 'Stated in', kind: 'words' },
             ]}
             rows={[...rates].reverse().map((r) => ({
-              year: String(r.year),
-              rate: RECORD_YEARS.includes(r.year) ? { text: usd(cents(r)), href: recordPath(r.year) } : usd(cents(r)),
-              change: r.change === '' ? 'First year listed' : signed(r.change),
+              year: { text: String(r.year), value: r.year },
+              rate: { text: usd(cents(r)), value: cents(r), ...(RECORD_YEARS.includes(r.year) ? { href: recordPath(r.year) } : {}) },
+              change: r.change === '' ? 'First year listed' : { text: signed(r.change), value: Number(r.change) },
               doc: { text: docOf(r).label, sub: formatDay(r.date), href: r.url },
             }))}
             source={rateFile}
-          />
+            sorted={{ key: 'year', dir: 'descending' }}
+          >
+            <Fragment slot="note">The bar is each year's change as a share of the largest. </Fragment>
+          </KTable>
         </KSection>
         <KSection id="areas" title="The area factors" point="Medicare adjusts the base rate for geographic differences in cost. These are the factors CMS publishes for three areas.">
           <KTable
@@ -477,7 +485,7 @@ const side = { back: { href: ROOT, label: 'Design standard' }, groups: [{ label:
           <StateMap
               strip
               svg={tileMapSvg('standard-map')}
-              legend={[{ tone: 'has', label: 'In the scorecard' }, { tone: 'next', label: 'Has a 340B reporting law' }, { tone: 'none', label: 'Neither' }]}
+              legend={[{ tone: 'has', label: 'In the scorecard' }, { tone: 'next', label: 'Law only' }, { tone: 'none', label: 'Neither' }]}
               rest={{ note: `In the scorecard: ${liveNames}.` }}
           />
           </div>
@@ -490,7 +498,13 @@ const side = { back: { href: ROOT, label: 'Design standard' }, groups: [{ label:
     view === 'directory' && (
       <KSection id="states" title="The states, A to Z">
         <KBar label="Narrow the list">
-          <KFilter list="state-list" label="Find a state" placeholder="Name or kind of reporting" things="states" />
+          <KFilter
+            list="state-list"
+            label="Find a state"
+            placeholder="Name or kind of reporting"
+            things="states"
+            radio={{ key: 'status', label: 'Show', all: 'All', options: [{ value: 'live', label: 'In the scorecard' }, { value: 'law', label: 'Law only' }] }}
+          />
         </KBar>
         <KNoted>
           <KLinks id="state-list" rows={stateRows} label="States with a 340B reporting law" />
@@ -573,15 +587,47 @@ const side = { back: { href: ROOT, label: 'Design standard' }, groups: [{ label:
   {
     view === 'tool' && (
       <KBar slot="bar" label="Look up a template">
-        <KFilter list="template-list" label="Template or type" placeholder="scorecard, record, tools" things="templates" />
+        <KFilter
+          list="template-list"
+          label="Template or type"
+          placeholder="scorecard, record, tools"
+          things="templates"
+          selects={[{ key: 'type', label: 'Page type', all: 'All types', options: PAGE_TYPES.map((t) => ({ value: t, label: TYPE_WORDS[t].name })) }]}
+        />
       </KBar>
     )
   }
   {
     view === 'tool' && (
-      <KSection id="templates" title="Every template and its type">
-        <KLinks id="template-list" rows={templateRows} label="Templates and their page types" />
-      </KSection>
+      <>
+        <KSection id="templates" title="Every template and its type">
+          <KLinks id="template-list" rows={templateRows} label="Templates and their page types" />
+        </KSection>
+        <KSection id="by-type" title="How many templates each type has" point={`${TYPE_WORDS[topType].name} pages are the most common: ${typeCount(topType)} of the ${templates.length} templates.`}>
+          <KTable
+            id="type-table"
+            title="Templates by page type"
+            width="narrow"
+            columns={[
+              { key: 'type', label: 'Type', sort: true },
+              { key: 'count', label: 'Templates', sort: true },
+              { key: 'share', label: 'Share', sort: true, bar: 'share' },
+            ]}
+            rows={typesByCount.map((t) => {
+              const share = (typeCount(t) / templates.length) * 100;
+              return {
+                type: { text: TYPE_WORDS[t].name, href: pathOf(t), ...(t === 'tool' ? { tag: { label: 'This page', tone: 'accent' as const } } : {}) },
+                count: { text: String(typeCount(t)), value: typeCount(t) },
+                share: { text: percent(typeCount(t) / templates.length), value: share },
+              };
+            })}
+            source={repoFile('src/lib/kit-types.ts')}
+            sorted={{ key: 'count', dir: 'descending' }}
+          >
+            <Fragment slot="note">The bar is the type's share of all {templates.length} templates. Calculated by ClinX. </Fragment>
+          </KTable>
+        </KSection>
+      </>
     )
   }
 

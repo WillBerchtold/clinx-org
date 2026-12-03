@@ -150,6 +150,18 @@
   align-items: baseline;
   gap: var(--s2);
 }
+.k-tag-key.is-grid {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--s2) var(--s3);
+}
+.k-tag-key.is-grid > span {
+  display: contents;
+}
+.k-tag-key .k-tag {
+  justify-self: start;
+}
 
 /* The shared button and trail, set on the scale inside a kit page. */
 .k-page .btn {
@@ -424,13 +436,20 @@
   table-layout: fixed;
   border-collapse: collapse;
   border-top: 1px solid var(--ink);
-  border-bottom: 1px solid var(--line);
   font-size: var(--text-sm);
   line-height: 1.4;
   font-variant-numeric: tabular-nums;
 }
 .k-table col.k-col-num {
   width: var(--k-col);
+}
+/* A column with a bar is wider by the bar and its gap. */
+.k-table {
+  --k-cell-bar: 4.5rem;
+  --k-cell-fig: 4rem;
+}
+.k-table col.k-col-bar {
+  width: calc(var(--k-col) + var(--k-cell-bar) + var(--s3));
 }
 .k-table.cols-narrow {
   --k-col: 6.5rem;
@@ -441,7 +460,7 @@
 .k-table th,
 .k-table td {
   padding: var(--s3) var(--s4) var(--s3) 0;
-  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
   text-align: left;
   vertical-align: top;
   overflow-wrap: anywhere;
@@ -452,16 +471,15 @@
 }
 .k-table thead th {
   padding-block: var(--s2);
-  border-top: 0;
-  border-bottom: 1px solid var(--line);
   color: var(--muted);
   font-weight: 600;
   font-size: var(--text-xs);
   white-space: normal;
   vertical-align: bottom;
 }
-.k-table tbody tr:first-child > * {
-  border-top: 0;
+/* A row a filter has put away. */
+.k-table tr[hidden] {
+  display: none;
 }
 .k-table tbody th {
   font-weight: 650;
@@ -479,6 +497,127 @@
   color: var(--muted);
   font-weight: 400;
   font-size: var(--text-xs);
+}
+/* A bar beside a figure: the pair sits at the column's right edge, the track one width and the figure
+   in a place of one width, so the bars of a column start and end together. */
+.k-cell-bar {
+  display: grid;
+  grid-template-columns: var(--k-cell-bar) minmax(var(--k-cell-fig), max-content);
+  justify-content: end;
+  gap: var(--s3);
+  align-items: center;
+}
+.k-cell-bar svg {
+  display: block;
+  width: 100%;
+  height: var(--s2);
+}
+.k-table .k-bar-track {
+  fill: var(--surface-2);
+}
+.k-table .k-bar-fill {
+  fill: var(--accent);
+}
+/* A link and its tag in one cell. */
+.k-cell-tagged {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s1) var(--s2);
+}
+/* Sorting. The heading of the column the rows are sorted by is darker and carries a mark: it points
+   down for largest first or Z to A, up for the other way. The script turns the heading into a button. */
+.k-table th[aria-sort='ascending'],
+.k-table th[aria-sort='descending'] {
+  color: var(--ink);
+}
+.k-table th[aria-sort]:not(.has-sort):not(.k-num)::after,
+.k-table th.k-num[aria-sort]:not(.has-sort)::before,
+.k-table .k-sort::after {
+  content: '';
+  display: inline-block;
+  flex: none;
+  border-inline: 0.25rem solid transparent;
+  border-top: 0.3125rem solid currentColor;
+  vertical-align: 0.0625rem;
+  letter-spacing: 0;
+  color: inherit;
+  opacity: 1;
+  visibility: hidden;
+}
+/* A heading a reader can sort by shows a quiet mark; the column the rows are sorted by shows it in full. */
+.k-table .k-sort::after {
+  opacity: 0.4;
+  visibility: visible;
+}
+.k-table th[aria-sort='ascending'] .k-sort::after,
+.k-table th[aria-sort='descending'] .k-sort::after,
+.k-table .k-sort:hover::after,
+.k-table .k-sort:focus-visible::after {
+  opacity: 1;
+}
+.k-table th[aria-sort]:not(.has-sort):not(.k-num)::after {
+  margin-inline-start: var(--s1);
+}
+/* Over a column of figures the mark sits before the words, so the words keep the figures' right edge. */
+.k-table th.k-num[aria-sort]:not(.has-sort)::before {
+  margin-inline-end: var(--s1);
+}
+.k-table th.k-num .k-sort {
+  flex-direction: row-reverse;
+}
+.k-table th[aria-sort='ascending']:not(.has-sort)::after,
+.k-table th[aria-sort='ascending']:not(.has-sort)::before,
+.k-table th[aria-sort='ascending'] .k-sort::after {
+  transform: rotate(180deg);
+}
+.k-table th[aria-sort='ascending']:not(.has-sort)::after,
+.k-table th[aria-sort='descending']:not(.has-sort)::after,
+.k-table th[aria-sort='ascending']:not(.has-sort)::before,
+.k-table th[aria-sort='descending']:not(.has-sort)::before,
+.k-table th[aria-sort='ascending'] .k-sort::after,
+.k-table th[aria-sort='descending'] .k-sort::after,
+.k-table .k-sort:hover::after,
+.k-table .k-sort:focus-visible::after {
+  visibility: visible;
+}
+/* Every heading of a table that can be sorted is as tall as a control, with scripts on or off, so the
+   headings share a line and nothing moves when the buttons are drawn. */
+.k-table table[data-k-sortable] thead th {
+  height: var(--control);
+  padding-block: 0;
+  vertical-align: middle;
+}
+/* The site's older tables style every button in a heading; the kit's button states all of its own. */
+.k-table .k-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  height: var(--control);
+  min-height: 0;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  vertical-align: baseline;
+  cursor: pointer;
+  transition: none;
+}
+.k-table .k-sort:hover {
+  background: none;
+  color: var(--ink);
+}
+.k-table .k-sort:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.k-table .k-table-sort {
+  display: none;
 }
 /* The key: each short heading with the agency's full title. */
 .k-key {
@@ -586,6 +725,20 @@
 input.k-control {
   width: 18rem;
 }
+select.k-control {
+  min-width: 10rem;
+}
+/* The filter: its fields sit in the bar like any other control. */
+.k-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--s3) var(--s5);
+  min-width: 0;
+}
+.k-filter[hidden] {
+  display: none;
+}
 .k-seg {
   display: inline-flex;
   box-sizing: border-box;
@@ -598,10 +751,15 @@ input.k-control {
   background: var(--surface-2);
   list-style: none;
 }
-.k-seg li {
+.k-seg li,
+.k-seg label {
   display: flex;
 }
-.k-seg a {
+.k-seg label {
+  cursor: pointer;
+}
+.k-seg a,
+.k-seg label > span {
   display: flex;
   align-items: center;
   padding: 0 var(--s3);
@@ -611,12 +769,21 @@ input.k-control {
   text-decoration: none;
   white-space: nowrap;
 }
-.k-seg a:hover {
+.k-seg a:hover,
+.k-seg label:hover > span {
   color: var(--ink);
 }
-.k-seg a[aria-current] {
+.k-seg a[aria-current],
+.k-seg input:checked + span {
   background: var(--choice-on);
   color: var(--choice-on-ink);
+}
+.k-seg input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.k-bar > .k-count {
+  flex: 1 0 100%; /* a line of its own, so it does not move when Clear is drawn */
 }
 .k-count {
   display: flex;
@@ -842,6 +1009,11 @@ a.k-row:hover .k-row-meta svg {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   tab-size: 2;
+}
+.k-code pre span {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: top;
 }
 .k-code pre code,
 .k-hash code {
@@ -1142,6 +1314,19 @@ a.k-row:hover .k-row-meta svg {
   .k-row-meta {
     text-align: left;
   }
+  /* Under a tag the arrow keeps the row's right edge, so the arrows of a list stay in one column. */
+  .k-row-meta:has(.k-tag) svg {
+    margin-inline-start: auto;
+  }
+  .k-tag-key {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--s2) var(--s3);
+  }
+  .k-tag-key > span {
+    display: contents;
+  }
   .k-bars {
     grid-template-columns: minmax(0, 1fr) max-content;
   }
@@ -1181,10 +1366,33 @@ a.k-row:hover .k-row-meta svg {
   }
   .k-table.is-stack tbody tr {
     padding: var(--s3) 0;
-    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
   }
-  .k-table.is-stack tbody tr:first-child {
-    border-top: 0;
+  .k-table.is-stack tr[hidden] {
+    display: none;
+  }
+  /* A table drawn as lines has no heading row, so one select sorts it. */
+  .k-table.is-stack .k-table-sort {
+    display: flex;
+  }
+  .k-table.is-stack .k-cell-bar {
+    --k-cell-bar: var(--s7);
+    --k-cell-fig: 5.5rem;
+  }
+  .k-seg:has(input) {
+    display: flex;
+    width: 100%;
+  }
+  .k-seg label {
+    flex: 1;
+  }
+  .k-seg label > span {
+    flex: 1;
+    justify-content: center;
+    padding: 0 var(--s1);
+  }
+  .k-filter {
+    width: 100%;
   }
   .k-table.is-stack tbody th,
   .k-table.is-stack tbody td {
@@ -1214,6 +1422,23 @@ a.k-row:hover .k-row-meta svg {
   }
   .k-table:not(.is-stack) {
     --k-col: 6rem;
+    --k-cell-bar: var(--s6);
+    --k-cell-fig: 2.5rem;
+  }
+  .k-table:not(.is-stack) col.k-col-bar {
+    width: calc(var(--k-cell-fig) + var(--k-cell-bar) + var(--s3) + var(--s4));
+  }
+  /* On a phone the Copy button takes a line of its own under the text, so a command keeps the full width. */
+  .k-code-frame {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .k-code-frame:has(.k-copy:not([hidden])) {
+    background: var(--surface);
+  }
+  .k-copy {
+    width: 100%;
+    border-top: 1px solid var(--line);
+    background: var(--surface-2);
   }
 }
 

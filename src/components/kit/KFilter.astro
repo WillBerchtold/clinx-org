@@ -1,27 +1,70 @@
 ---
 /**
- * A search box that narrows a long list on the page. The list is whole in the page; the box is drawn
- * only once its script runs (src/scripts/kit-filter.ts), so with scripts off nothing is missing and
- * nothing is offered that cannot work (rubric D2).
+ * The filter of a long list or table: a search box, up to two selects or one group of radio buttons,
+ * a Clear button and a live count ("Showing 42 of 310 files"). The list is whole in the page; the
+ * filter is drawn only once its script runs (src/scripts/kit-filter.ts), so with scripts off nothing
+ * is missing and nothing is offered that cannot work (rubric D2).
  *
- * The list: an element with the id given in `list`, whose items carry data-k-item. An item is matched
- * on its own text, or on data-k-search when it has one.
+ * The list: an element with the id given in `list`, whose items carry data-k-item (KLinks and the
+ * rows of a KTable do; a table's id is `<table id>-rows`). An item is matched on its own text, or on
+ * data-k-search when it has one, and on its facets (`facets` of a row) for a select or the radio group.
  */
+import { must, type FilterChoice } from '../../lib/kit';
+
 interface Props {
-  /** The id of the list this box narrows. */
+  /** The id of the list this filter narrows. */
   list: string;
+  /** The label of the search box. */
   label: string;
   placeholder?: string;
   /** What is counted: "files", "notices". */
   things: string;
+  /** Up to two selects, each narrowing by one facet. */
+  selects?: readonly FilterChoice[];
+  /** One group of two to four radio buttons, narrowing by one facet. */
+  radio?: FilterChoice;
 }
-const { list, label, placeholder, things } = Astro.props;
+const { list, label, placeholder, things, selects = [], radio } = Astro.props;
+const where = `${Astro.url.pathname}: the filter of "${list}"`;
+must(selects.length <= 2, `${where} holds at most two selects`);
+must(!(selects.length > 0 && radio), `${where} holds selects or a radio group, not both`);
+must(!radio || (radio.options.length >= 2 && radio.options.length <= 4), `${where}: a radio group holds two to four options beside "${radio?.all}"`);
+for (const s of selects) must(s.options.length >= 2, `${where}: the select "${s.label}" needs at least two options`);
 const id = `${list}-find`;
 ---
 
-<div class="k-field" data-k-filter={list} data-k-things={things} hidden>
-  <label for={id}>{label}</label>
-  <input class="k-control" id={id} type="search" placeholder={placeholder} autocomplete="off" spellcheck="false" data-k-control />
+<div class="k-filter" data-k-filter={list} data-k-things={things} hidden>
+  <div class="k-field">
+    <label for={id}>{label}</label>
+    <input class="k-control" id={id} type="search" placeholder={placeholder} autocomplete="off" spellcheck="false" data-k-control />
+  </div>
+  {
+    selects.map((s) => (
+      <div class="k-field">
+        <label for={`${list}-by-${s.key}`}>{s.label}</label>
+        <select class="k-control" id={`${list}-by-${s.key}`} data-k-by={s.key} data-k-control>
+          <option value="">{s.all}</option>
+          {s.options.map((o) => <option value={o.value}>{o.label}</option>)}
+        </select>
+      </div>
+    ))
+  }
+  {
+    radio && (
+      <div class="k-field" role="radiogroup" aria-labelledby={`${list}-by-${radio.key}`}>
+        <span id={`${list}-by-${radio.key}`}>{radio.label}</span>
+        <div class="k-seg" data-k-control>
+          {[{ value: '', label: radio.all }, ...radio.options].map((o, i) => (
+            <label>
+              <input class="visually-hidden" type="radio" name={`${list}-by-${radio.key}`} value={o.value} data-k-by={radio.key} checked={i === 0} />
+              <span>{o.label}</span>
+            </label>
+          ))}
+        </div>
+      </div>
+    )
+  }
+  <button class="btn ghost k-clear" type="button" data-k-clear hidden>Clear</button>
 </div>
 <p class="k-count" data-k-count={list} role="status" hidden></p>
 

@@ -1,6 +1,6 @@
 {
  "template": "contact/sent/index",
- "hash": "sha256:bb0d39ac8e212335f547991be41c116b8074ecd7ce9a3d3d768a5ce409e2afc7",
+ "hash": "sha256:0c5109576ea7fe1df5ce51d319c963a0c4323761fb3b7d1ab077b67df42ad249",
  "date": "2026-12-02",
  "verdict": "PASS",
  "reviewer": {
@@ -10,12 +10,12 @@
   "date": "2026-12-02"
  },
  "builder": {
-  "agent": "git:1a5f833"
+  "agent": "git:389b387"
  },
  "samples": [
   "/contact/sent/"
  ],
- "summary": "Delta passes: the kit changes on this branch do not reach anything the page renders. Its measurements match the main review's measure.json on every value, and its screenshots show no visible change. The four open lows are carried. check-standard was not re-run in this lane, so items that cite it are carried, not re-measured.",
+ "summary": "Delta passes: the larger kit change on this branch (table sorting and bars, filter radios, tags, code, more, image, person) does not reach anything the page renders. Its measurements match main's measure.json and branch A's on every value, and its screenshots show no visible change. The four open lows are carried. check-standard was not re-run in this lane, so items that cite it are carried, not re-measured.",
  "findings": [
   {
    "id": "F1",
@@ -89,7 +89,7 @@
   },
   "T2": {
    "result": "N/A",
-   "note": "Carried: no table (tables is []; no k-table in dist/contact/sent/index.html)."
+   "note": "Carried: no table (tables is []). Neither k-table nor k-sort is in dist/contact/sent/index.html, so this branch's table changes do not apply."
   },
   "D1": {
    "result": "PASS",
@@ -97,7 +97,7 @@
   },
   "D2": {
    "result": "PASS",
-   "note": "Carried; check-standard was not re-run here. With scripts off the text length is 302 both with and without scripts, and no figures go missing."
+   "note": "Carried; check-standard was not re-run here. With scripts off the text length is 302 both with and without scripts, and no figures go missing. The page has no k-filter, k-table or k-more, so the branch's changed client scripts (kit-filter.ts, kit-table.ts, kit-more.ts) do not run on it."
   },
   "D3": {
    "result": "PASS",
@@ -109,7 +109,7 @@
   },
   "Q1": {
    "result": "PASS",
-   "note": "Carried: the 1366 and 375 shots in both themes look the same as the main record's shots (I compared 375 light directly). Low F4 is still open."
+   "note": "Carried: the 1366 and 375 shots in both themes look the same as the main record's and branch A's shots. Low F4 is still open."
   },
   "Q2": {
    "result": "PASS",
@@ -126,26 +126,26 @@
  },
  "shots": {
   "1366-light": {
-   "path": "templates/contact/sent/index/bb0d39ac8e21/1366-light.jpg",
-   "sha256": "sha256:2b90193e9709de078941b1fb2b91219025ee4842a1d43557b8c6ac68f02831e8"
+   "path": "templates/contact/sent/index/0c5109576ea7/1366-light.jpg",
+   "sha256": "sha256:804c33c3da5c6db2188cf194573892b783b5af715a1cdc00d8fca9d7e0ec001c"
   },
   "1366-dark": {
-   "path": "templates/contact/sent/index/bb0d39ac8e21/1366-dark.jpg",
-   "sha256": "sha256:709a4370ef550d18381fef7bfeb8d7bfa721eafd41a912ef8099f980cc3a510d"
+   "path": "templates/contact/sent/index/0c5109576ea7/1366-dark.jpg",
+   "sha256": "sha256:331f2665df134816e61329155816724a7636f2828f57a11e2a1b8e5155592c83"
   },
   "375-light": {
-   "path": "templates/contact/sent/index/bb0d39ac8e21/375-light.jpg",
-   "sha256": "sha256:5ac66d222e73bd4c06c620821ebda8d42b1d43d189b3c4ebcb448ad4ccb895e6"
+   "path": "templates/contact/sent/index/0c5109576ea7/375-light.jpg",
+   "sha256": "sha256:4dbeb244fc8eb83fa89ff20d78489244a1e47ae0a7141beb06fa9c9b1398864d"
   },
   "375-dark": {
-   "path": "templates/contact/sent/index/bb0d39ac8e21/375-dark.jpg",
-   "sha256": "sha256:0f4c46c98d5e20550c64b315fac197aa8204f5f1954253f6343ce313ac07b160"
+   "path": "templates/contact/sent/index/0c5109576ea7/375-dark.jpg",
+   "sha256": "sha256:876388096e6a264333019c765f2a36b008a3d12c673a80125ed46fd844d8f476"
   }
  },
  "delta": {
   "of": "sha256:ac7d462861ae3947119b4ad77d518852020dfd7ffc15fc12e0cc488276087bad",
   "run": "a88df870d89adf324",
-  "diff": "git diff origin/main..HEAD --stat -- src at 1a5f833 changes 16 files (779 lines added, 41 removed). The page's hash moves only through src/styles/kit.css and src/lib/kit.ts. Its own file, KPage and KHead are unchanged. The added or changed CSS rules are k-tag, k-tag-key, k-actions, k-code, k-copy, k-hash, k-file-groups, k-more, k-image, k-person and '.k-page code'. kit.ts adds tag, action, download-group and picture types and a mono flag on Cell; NEEDS_SIDE, PAGE_TYPES and must are unchanged. The built page uses only k-page, k-frame, k-main, k-type-story, k-head, k-why and k-reader, plus a plain btn-row; none of the brief's listed classes and no <code> element is on it. Nothing moved: measure.json equals main's on every value except the screenshot paths.",
+  "diff": "git diff origin/main..HEAD --stat -- src at 389b387 changes 19 files (1431 lines added, 104 removed). The page's hash moves only through src/styles/kit.css and src/lib/kit.ts. Its own file, KPage and KHead are unchanged. The added or changed CSS rules are k-tag, k-tag-key, k-actions, k-table (borders, bars, sort marks, tr[hidden], stacked phone view), k-sort, k-table-sort, select.k-control, k-filter, k-seg (links to radio labels), k-count, k-code, k-copy, k-hash, k-file-groups, k-more, k-image, k-person, k-row-meta (print) and '.k-page code'. kit.ts adds Sorted, Facets, facetAttributes, FilterChoice, tag, action, download-group and picture types and a wider Cell type; NEEDS_SIDE, PAGE_TYPES and must are unchanged. The built page uses only k-page, k-frame, k-main, k-type-story, k-head, k-why and k-reader, plus a plain btn-row; none of the brief's listed classes and no <code> element is on it. The built HTML differs from A's only in the stylesheet link. Nothing moved: measure.json equals main's and A's on every value except the screenshot paths.",
   "fixed": []
  }
 }

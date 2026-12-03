@@ -108,9 +108,9 @@ Parts are in `src/components/kit/`, styles in `src/styles/kit.css`, types and he
 | `KFindings` | Two to five figures, each linked to its source; "Calculated by ClinX" where ClinX did the sum |
 | `KSection` | A heading that says what the section shows, and its point in a sentence |
 | `KFigure`, `KTrend`, `KBars` | The lead chart in its frame, drawn on the server, with a note and source line |
-| `KTable` | Short headings, the agency's full titles in a key, one width for value columns, right-aligned tabular figures, a source line; on a phone, more than two value columns become a list of lines |
+| `KTable` | Short headings, the agency's full titles in a key, one width for value columns, right-aligned tabular figures, a source line; on a phone, more than two value columns become a list of lines. A column may draw a bar beside each figure (`bar`: the cell's share of the column's largest value, or of 100), on the server. A column may be sortable (`sort`): the server draws one order, the table says which (`sorted`, checked against the rows at build time, shown as `aria-sort` and a mark on the heading), and the script turns the headings into buttons; on a phone, where a wide table has no heading row, one select sorts it. A cell may hold a link and a tag |
 | `KSideNav` | The way back, the sibling pages, the parts of the page |
-| `KBar`, `KPicker`, `KFilter` | The controls: one family, one height. A picker is links to pages; the filter is drawn only when its script runs |
+| `KBar`, `KPicker`, `KFilter` | The controls: one family, one height. A picker is links to pages. The filter is a search box, up to two selects or one group of radio buttons (two to four choices beside "All"), a Clear button and a live count ("Showing 42 of 310 files"); it narrows a `KLinks` list or the rows of a `KTable` by their text and their `facets`, and is drawn only when its script runs |
 | `KNoted` | Any block with a note one fixed gap below it |
 | `KDownloads` | Named, dated files, and one sentence that the files keep figures as filed. A file may carry its `sha256`, shown as one fixed-width line under it; a long list is split into `groups`, each with a heading and a note |
 | `KCorrection` | A dated correction that stays on the page |
@@ -118,7 +118,7 @@ Parts are in `src/components/kit/`, styles in `src/styles/kit.css`, types and he
 | `KActions` | One to three links drawn as buttons, the first the main one. One height; on a phone each takes the row |
 | `KTag`, `KTagKey` | A small label on a thing ("Draft", "Estimated", "Firm", a bill's status) in one of four tones, and the one line that says what each tag on the page means. A row of `KLinks` and a value of `KFacts` take a `tag` |
 | `KCode` | An address, a command or a snippet to copy: fixed-width, wraps inside its frame, labelled. The Copy button is drawn only when its script runs. A word or two of code in a sentence or a cell is `<code>` (a table cell says `mono`) |
-| `KMore`, `KMoreList` | Detail a reader opens, in the row style. The browser's own `<details>`: the content is in the page with scripts off, and every one opens for printing |
+| `KMore`, `KMoreList` | Detail a reader opens, in the row style. The browser's own `<details>`: the content is in the page with scripts off, and with its script every one opens for printing |
 | `KImage`, `KPerson` | A picture in a fixed shape (square, portrait, wide) with required alt text, its stored size and `srcset`; a person as one ruled block: portrait, role and name, one to four facts, one to three actions |
 
 Rules of the kit:

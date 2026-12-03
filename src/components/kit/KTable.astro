@@ -4,8 +4,14 @@
  * headings with the agency's full titles in a key, value columns of one width, figures right-aligned
  * in tabular numerals, and a source line. On a phone a table of more than two value columns becomes a
  * list of lines, each figure with its heading beside it, so nothing scrolls sideways.
+ *
+ * A column may draw a bar beside each figure (`bar`), on the server. A column may be sortable
+ * (`sort`): the server draws one order and says which (`sorted`); the script (src/scripts/kit-table.ts)
+ * turns the headings into buttons that re-sort the rows. With scripts off the table reads whole, in
+ * the order drawn. A KFilter narrows the rows by the id `<id>-rows`.
  */
-import { must, type Cell, type Column, type Source } from '../../lib/kit';
+import KTag from './KTag.astro';
+import { facetAttributes, must, type Cell, type Column, type Facets, type Sorted, type Source } from '../../lib/kit';
 
 interface Props {
   id: string;
@@ -18,15 +24,63 @@ interface Props {
   source: Source;
   /** The width of a value column: narrow for short figures, wide for long amounts. */
   width?: 'narrow' | 'normal' | 'wide';
+  /** The order the rows are drawn in. Required when a column can be sorted. */
+  sorted?: Sorted;
+  /** What each row is filed under, in the order of `rows`, for a filter's choices. */
+  facets?: readonly Facets[];
 }
-const { id, title, point, columns, rows, source, width = 'normal' } = Astro.props;
-must(columns.length >= 2, `${Astro.url.pathname}: table "${id}" needs a name column and at least one value column`);
+const { id, title, point, columns, rows, source, width = 'normal', sorted, facets } = Astro.props;
+const where = `${Astro.url.pathname}: table "${id}"`;
+must(columns.length >= 2, `${where} needs a name column and at least one value column`);
 const [nameCol, ...valueCols] = columns as [Column, ...Column[]];
 const key = columns.filter((c) => c.full);
 const isFigure = (c: Column): boolean => (c.kind ?? 'figure') === 'figure';
 // A phone has room for a name and two short figures. More columns, or a column of words, become lines.
 const stack = valueCols.length > 2 || (valueCols.length > 1 && valueCols.some((c) => !isFigure(c)));
-const cell = (c: Cell | undefined): { text: string; sub?: string; href?: string; mono?: boolean } => (typeof c === 'string' ? { text: c } : c ?? { text: '' });
+type Full = Exclude<Cell, string>;
+const cell = (c: Cell | undefined): Full => (typeof c === 'string' ? { text: c } : c ?? { text: '' });
+
+// ---- Bars: each cell's share of the column's largest value, or of 100 ----
+const numbers = (c: Column): number[] => rows.map((r) => cell(r[c.key]).value).filter((v): v is number => typeof v === 'number');
+const barTop = new Map<string, number>();
+for (const c of valueCols.filter((x) => x.bar)) {
+  must(isFigure(c), `${where}: a bar belongs to a column of figures, not "${c.label}"`);
+  const values = numbers(c);
+  must(values.length > 0 && values.every((v) => v >= 0), `${where}: column "${c.label}" draws a bar, so its cells carry a value of zero or more`);
+  const top = c.bar === 'share' ? 100 : Math.max(...values);
+  must(c.bar !== 'share' || values.every((v) => v <= 100), `${where}: column "${c.label}" is a share, so no value is over 100`);
+  barTop.set(c.key, top);
+}
+/** The bar's length out of 100, to one decimal. A value above zero always shows. */
+const barOf = (c: Column, v: Full): number | null => {
+  const top = barTop.get(c.key);
+  if (top === undefined || typeof v.value !== 'number') return null;
+  if (top === 0 || v.value === 0) return 0;
+  return Math.max(1, Math.round((v.value / top) * 1000) / 10);
+};
+
+// ---- Sorting: the server draws one order and says which ----
+const sortable = columns.filter((c) => c.sort);
+const sortKind = (c: Column): 'number' | 'text' => (numbers(c).length > 0 ? 'number' : 'text');
+if (sortable.length > 0) {
+  must(sorted !== undefined, `${where} has a sortable column, so it says the order its rows are drawn in (sorted)`);
+  const by = columns.find((c) => c.key === sorted!.key);
+  must(by !== undefined && by.sort === true, `${where}: sorted names "${sorted!.key}", which is not a sortable column`);
+  // The order the table says must be the order it is in.
+  const kind = sortKind(by!);
+  const sign = sorted!.dir === 'ascending' ? 1 : -1;
+  const of = (r: Record<string, Cell>): number | string => (kind === 'number' ? (cell(r[by!.key]).value ?? Number.NaN) : cell(r[by!.key]).text);
+  const listed = rows.filter((r) => (kind === 'number' ? !Number.isNaN(of(r) as number) : of(r) !== ''));
+  for (let i = 1; i < listed.length; i += 1) {
+    const a = of(listed[i - 1]!);
+    const b = of(listed[i]!);
+    const order = kind === 'number' ? (a as number) - (b as number) : (a as string).localeCompare(b as string, 'en', { sensitivity: 'base', numeric: true });
+    must(order * sign <= 0, `${where} says it is sorted by "${by!.label}", ${sorted!.dir}, but row ${i + 1} is out of order`);
+  }
+}
+must(facets === undefined || facets.length === rows.length, `${where}: facets has one entry for each row`);
+const ariaSort = (c: Column): 'ascending' | 'descending' | 'none' | undefined => (c.sort ? (sorted?.key === c.key ? sorted.dir : 'none') : undefined);
+const sortValue = (c: Column, v: Full): string | undefined => (c.sort && typeof v.value === 'number' ? String(v.value) : undefined);
 ---
 
 <figure class:list={['k-table', 'k-noted', { 'is-stack': stack, 'cols-narrow': width === 'narrow', 'cols-wide': width === 'wide' }]} id={id} data-k-part="table">
@@ -35,35 +89,56 @@ const cell = (c: Cell | undefined): { text: string; sub?: string; href?: string;
       <h3 id={`${id}-h`}>{title}</h3>
       {point && <p class="k-point">{point}</p>}
     </figcaption>
-    <table>
+    <table data-k-sortable={sortable.length > 0 ? '' : undefined}>
       <caption class="visually-hidden">{title}</caption>
       <colgroup>
         <col />
-        {valueCols.map((c) => <col class:list={{ 'k-col-num': isFigure(c) }} />)}
+        {valueCols.map((c) => <col class:list={{ 'k-col-num': isFigure(c), 'k-col-bar': Boolean(c.bar) }} />)}
       </colgroup>
       <thead>
         <tr>
-          <th scope="col">{nameCol.label}</th>
-          {valueCols.map((c) => <th scope="col" class:list={{ 'k-num': isFigure(c) }}>{c.label}</th>)}
+          <th scope="col" aria-sort={ariaSort(nameCol)} data-k-sort={nameCol.sort ? sortKind(nameCol) : undefined}>{nameCol.label}</th>
+          {
+            valueCols.map((c) => (
+              <th scope="col" class:list={{ 'k-num': isFigure(c) }} aria-sort={ariaSort(c)} data-k-sort={c.sort ? sortKind(c) : undefined}>
+                {c.label}
+              </th>
+            ))
+          }
         </tr>
       </thead>
-      <tbody>
+      <tbody id={`${id}-rows`}>
         {
-          rows.map((row) => {
+          rows.map((row, i) => {
             const name = cell(row[nameCol.key]);
             return (
-              <tr>
-                <th scope="row">
-                  {name.href ? <a href={name.href}>{name.text}</a> : name.mono ? <code>{name.text}</code> : name.text}
+              <tr data-k-item {...facetAttributes(facets?.[i])}>
+                <th scope="row" data-k-v={sortValue(nameCol, name)}>
+                  <span class:list={{ 'k-cell-tagged': Boolean(name.tag) }}>
+                    {name.href ? <a href={name.href}>{name.text}</a> : name.mono ? <code>{name.text}</code> : name.text}
+                    {name.tag && <KTag label={name.tag.label} tone={name.tag.tone ?? 'plain'} />}
+                  </span>
                   {name.sub && <span class="k-sub">{name.sub}</span>}
                 </th>
                 {valueCols.map((c) => {
                   const v = cell(row[c.key]);
+                  const bar = barOf(c, v);
                   return (
-                    <td class:list={{ 'k-num': isFigure(c) }} data-label={c.label}>
-                      <span>
-                        {v.href ? <a href={v.href}>{v.text}</a> : v.mono ? <code>{v.text}</code> : v.text}
-                        {v.sub && <span class="k-sub">{v.sub}</span>}
+                    <td class:list={{ 'k-num': isFigure(c), 'has-bar': Boolean(c.bar) }} data-label={c.label} data-k-v={sortValue(c, v)}>
+                      <span class:list={{ 'k-cell-bar': Boolean(c.bar), 'k-cell-tagged': Boolean(v.tag) }}>
+                        {bar !== null && (
+                          <svg viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                            <rect class="k-bar-track" width="100" height="4" />
+                            <rect class="k-bar-fill" width={bar} height="4" />
+                          </svg>
+                        )}
+                        {/* A cell with no value keeps the bar's place, so its words stay in the figure's column. */}
+                        {c.bar && bar === null && <i />}
+                        <span>
+                          {v.href ? <a href={v.href}>{v.text}</a> : v.mono ? <code>{v.text}</code> : v.text}
+                          {v.sub && <span class="k-sub">{v.sub}</span>}
+                        </span>
+                        {v.tag && <KTag label={v.tag.label} tone={v.tag.tone ?? 'plain'} />}
                       </span>
                     </td>
                   );
@@ -92,3 +167,7 @@ const cell = (c: Cell | undefined): { text: string; sub?: string; href?: string;
     Source: <a href={source.href}>{source.label}</a>{source.date ? `, ${source.date}` : ''}.
   </p>
 </figure>
+
+<script>
+  import '../../scripts/kit-table';
+</script>

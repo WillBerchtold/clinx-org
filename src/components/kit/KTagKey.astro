@@ -1,6 +1,7 @@
 ---
 /**
- * The legend of a page's tags, as one line: each tag with what it means. It is text inside a note, so
+ * The legend of a page's tags: each tag with what it means. Two sit on one line; more are set in two
+ * columns, the tags in one and the meanings in the other, so the meanings share a left edge. It is text inside a note, so
  * put it in the `note` slot of the block the tags sit in (KNoted, KTable, KFigure, KFindings).
  */
 import KTag from './KTag.astro';
@@ -13,6 +14,6 @@ const { items } = Astro.props;
 must(items.length >= 1 && items.every((t) => t.means.trim()), `${Astro.url.pathname}: every tag in a legend says what it means`);
 ---
 
-<span class="k-tag-key" data-k-part="tag-key">
-  {items.map((t) => <span><KTag label={t.label} tone={t.tone ?? 'plain'} /> {t.means}</span>)}
+<span class:list={['k-tag-key', { 'is-grid': items.length > 1 }]} data-k-part="tag-key">
+  {items.map((t) => <span><KTag label={t.label} tone={t.tone ?? 'plain'} /> <span>{t.means}</span></span>)}
 </span>

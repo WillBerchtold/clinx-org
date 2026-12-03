@@ -44,6 +44,45 @@ export interface Column {
   full?: string;
   /** Figures are right-aligned in tabular numerals; words are left-aligned. */
   kind?: 'figure' | 'words';
+  /**
+   * Draws a bar beside each figure of the column, on the server: `max` is the cell's share of the
+   * column's largest value, `share` its share of 100. Each cell of the column carries its `value`.
+   */
+  bar?: 'max' | 'share';
+  /**
+   * A reader may sort the table by this column once the script runs. Cells sort by `value` when they
+   * carry one, else by their text. The server draws one order and the table says which (`sorted`).
+   */
+  sort?: boolean;
+}
+
+/** The order a table's rows are drawn in: by which column, and which way. */
+export interface Sorted {
+  key: string;
+  dir: 'ascending' | 'descending';
+}
+
+/** What a list item or a table row is filed under, for KFilter's choices: `{ type: 'hub', state: 'RI' }`. */
+export type Facets = Readonly<Record<string, string>>;
+
+/** The data attributes that carry an item's facets to the filter script. */
+export function facetAttributes(facets: Facets | undefined): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [key, value] of Object.entries(facets ?? {})) {
+    must(/^[a-z][a-z0-9]*$/.test(key), `A facet's key is lower-case letters and digits, not "${key}"`);
+    out[`data-k-f-${key}`] = value;
+  }
+  return out;
+}
+
+/** One choice of a filter: a select of up to two, or the one group of radio buttons. */
+export interface FilterChoice {
+  /** The facet it narrows by. */
+  key: string;
+  label: string;
+  /** The words of the choice that narrows nothing: "All types". */
+  all: string;
+  options: readonly { value: string; label: string }[];
 }
 
 /**
@@ -75,7 +114,18 @@ export interface Action {
 }
 
 /** A cell: what it shows, a quieter second line, and the link to its source or its own page. `mono` sets an address, a file name or a code in the fixed-width face. */
-export type Cell = string | { text: string; sub?: string; href?: string; mono?: boolean };
+export type Cell =
+  | string
+  | {
+      text: string;
+      sub?: string;
+      href?: string;
+      mono?: boolean;
+      /** The number behind the text, for a bar and for sorting: cents, a count, a percent. */
+      value?: number;
+      /** A tag after the text: a link and its status in one cell. */
+      tag?: Tag;
+    };
 
 /** One download: a named, dated file. */
 export interface Download {
@@ -110,6 +160,8 @@ export interface LinkRow {
   meta?: string;
   /** A tag at the right, before the figure or date: a status, "Draft", "Estimated". */
   tag?: Tag;
+  /** What the row is filed under, for a filter's choices. */
+  facets?: Facets;
 }
 
 /** A picture: a portrait, a logo, a photograph. Its place on the page is held before it loads. */

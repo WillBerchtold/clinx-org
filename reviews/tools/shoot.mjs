@@ -118,8 +118,12 @@ const MEASURE = () => {
     if (r && r !== '0px') (radii[r] ??= { count: 0, example: sel(el) }).count++;
   }
   // Contrast
-  const lum = (c) => { const m = c.match(/[\d.]+/g)?.map(Number) ?? [0, 0, 0]; const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(m[0]) + 0.7152 * f(m[1]) + 0.0722 * f(m[2]); };
-  const bgOf = (el) => { for (let e = el; e; e = e.parentElement) { const b = getComputedStyle(e).backgroundColor; const a = b.match(/[\d.]+/g); if (a && (a.length < 4 || Number(a[3]) > 0.5)) return b; } return getComputedStyle(doc).backgroundColor || 'rgb(255,255,255)'; };
+  // A computed colour may be rgb() or, from color-mix(), color(srgb ...) in fractions: the canvas reads either as 0 to 255.
+  const pen = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  pen.canvas.width = pen.canvas.height = 1;
+  const rgba = (c) => { pen.clearRect(0, 0, 1, 1); pen.fillStyle = c; pen.fillRect(0, 0, 1, 1); const d = pen.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; };
+  const lum = (c) => { const m = rgba(c); const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(m[0]) + 0.7152 * f(m[1]) + 0.0722 * f(m[2]); };
+  const bgOf = (el) => { for (let e = el; e; e = e.parentElement) { const b = getComputedStyle(e).backgroundColor; if (rgba(b)[3] > 0.5) return b; } return getComputedStyle(doc).backgroundColor || 'rgb(255,255,255)'; };
   const low = [];
   for (const el of main.querySelectorAll('p, li, td, th, span, a, h1, h2, h3, h4, small, figcaption, dd, dt, label, strong')) {
     if (!visible(el) || ![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;

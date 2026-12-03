@@ -70,6 +70,11 @@ describe('a sentence said twice', () => {
     const row = '<li><h3>The rows added together beside the total row of it</h3></li>';
     expect(repeatedPhrases(`<main><ol class="k-diffs">${row}${row.replace('The', 'All the')}${row.replace('The', 'So the')}</ol></main>`, 5, 3)).toEqual([]);
   });
+  it('leaves out the lines of a state map, one for each state', () => {
+    const line = (name: string) => `<p class="k-map-card c-xx" aria-hidden="true"><b>${name}</b> Has a reporting law and is not in the scorecard yet.</p>`;
+    expect(repeatedPhrases(`<main><div class="k-map">${line('Ohio')}${line('Utah')}${line('Iowa')}</div></main>`, 5, 3)).toEqual([]);
+    expect(repeatedSentences(`<main><div class="k-map">${line('Ohio')}${line('Utah')}</div></main>`)).toEqual([]);
+  });
   it('skips parts not yet on the kit', () => {
     expect(dropLegacy('<p>a</p><div data-k-legacy="map"><div><p>x</p></div></div><p>b</p>')).toBe('<p>a</p><p>b</p>');
   });

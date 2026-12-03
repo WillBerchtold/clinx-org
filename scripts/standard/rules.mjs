@@ -143,10 +143,16 @@ export function proseSentences(html) {
   return out;
 }
 
-/** Sentences that a page says twice. Short ones (under six words) are labels, not sentences. */
+/** A state's card under the map: one line for each state, hidden from readers of the page's text. */
+const dropMapCards = (html) => html.replace(/<p\b[^>]*\bclass="k-map-card\b[\s\S]*?<\/p>/gi, '\n');
+
+/**
+ * Sentences that a page says twice. Short ones (under six words) are labels, not sentences. A map's
+ * cards are rows of records, one for each state, and are left out.
+ */
 export function repeatedSentences(html) {
   const seen = new Map();
-  for (const s of proseSentences(html)) {
+  for (const s of proseSentences(dropMapCards(html))) {
     // A source line is repeated wherever two blocks share a source; that is the rule, not filler.
     if (s.split(/\s+/).length < 6 || /^Source: /.test(s)) continue;
     const key = s.toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
@@ -169,7 +175,7 @@ export function repeatedPhrases(html, size = 5, min = 2) {
   const prose = dropLegacy(mainOf(html))
     .replace(/<(table|nav|aside|blockquote)\b[\s\S]*?<\/\1>/gi, '\n')
     .replace(/<ol\b[^>]*\bclass="k-diffs"[\s\S]*?<\/ol>/gi, '\n');
-  const chunks = [...new Set(textOf(prose).split('\n').map((c) => c.trim()).filter((c) => c && !/^Source: /.test(c)))];
+  const chunks = [...new Set(textOf(dropMapCards(prose)).split('\n').map((c) => c.trim()).filter((c) => c && !/^Source: /.test(c)))];
   const seen = new Map();
   chunks.forEach((chunk, at) => {
     const words = chunk.toLowerCase().replace(/[^a-z0-9$%. ]/g, ' ').replace(/\.(?!\d)/g, ' ').split(/\s+/).filter(Boolean);

@@ -1,0 +1,48 @@
+---
+/**
+ * A time-lapse control (rubric U2): a slider over named frames (years, months) and a Play button.
+ * It belongs to one block on the page (`for`: that block's id). The frame in play is written on the
+ * block as `data-k-at`, parts inside it that carry `data-k-at` are marked `is-on` (and `is-past`
+ * before it), and the block gets a `k-step` event, the same contract as KStory, so a chart that a
+ * story can light can also be played.
+ *
+ * Drawn only when its script runs (src/scripts/kit-lapse.ts). With scripts off the block shows the
+ * frame the server drew, and the values of every frame stay in a table or a file on the page.
+ * For a reader who asked for less motion there is no Play button; the slider stays.
+ */
+import { must } from '../../lib/kit';
+
+interface Props {
+  /** The id of the block the frames belong to. */
+  for: string;
+  /** What the slider sets, for a screen reader: "Year of the chart". */
+  label: string;
+  /** Two or more frames, in order. `at` is the value parts carry in `data-k-at`; `label` is read out. */
+  frames: readonly { at: string; label: string }[];
+  /** The frame the server drew. The first, when not given. */
+  start?: string;
+}
+const { for: target, label, frames, start } = Astro.props;
+const where = `${Astro.url.pathname}: time-lapse for "${target}"`;
+must(frames.length >= 2, `${where} needs two frames or more`);
+must(new Set(frames.map((f) => f.at)).size === frames.length, `${where}: each frame has a value of its own (at)`);
+const at = start === undefined ? 0 : frames.findIndex((f) => f.at === start);
+must(at >= 0, `${where}: start names "${start}", which is not a frame`);
+const first = frames[0]!;
+const last = frames[frames.length - 1]!;
+---
+
+<div class="k-lapse" hidden data-k-part="lapse" data-k-lapse={target} data-k-frames={JSON.stringify(frames)}>
+  <button type="button" class="btn k-lapse-play" data-k-play>Play</button>
+  <label class="k-lapse-range">
+    <span class="visually-hidden">{label}</span>
+    <span aria-hidden="true">{first.label}</span>
+    <input type="range" min="0" max={frames.length - 1} step="1" value={at} aria-valuetext={frames[at]!.label} />
+    <span aria-hidden="true">{last.label}</span>
+  </label>
+  <p class="k-count k-lapse-now" aria-live="polite" data-k-now>{frames[at]!.label}</p>
+</div>
+
+<script>
+  import '../../scripts/kit-lapse';
+</script>

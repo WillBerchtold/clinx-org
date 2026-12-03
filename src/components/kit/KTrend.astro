@@ -3,6 +3,9 @@
  * One measure over time, as a line. The plot is a drawing; the scale, the years and the first and last
  * values are text, so they stay readable on a phone. Drawn on the server. Put it inside KFigure, and
  * keep the table of the same values on the page as the second way in.
+ *
+ * With `marks`, each point carries its `at`, and a KStory around the figure lights the point of the
+ * step in play: an upright line from the point to the base, and its label on the scale.
  */
 interface Props {
   points: readonly { at: string; value: number; shown: string }[];
@@ -10,8 +13,10 @@ interface Props {
   label: string;
   /** How the scale's lowest and highest values are shown. */
   scale: (value: number) => string;
+  /** Mark each point with its `at` (`data-k-at`), so a KStory can light the point its step is about. */
+  marks?: boolean;
 }
-const { points, label, scale } = Astro.props;
+const { points, label, scale, marks = false } = Astro.props;
 const W = 600;
 const H = 200;
 const values = points.map((p) => p.value);
@@ -39,9 +44,10 @@ const alt = `${label}, ${first.at} to ${last.at}: ${first.shown} to ${last.shown
       <line class="k-trend-grid" x1="0" y1={H} x2={W} y2={H} />
       <path class="k-trend-area" d={area} />
       <path class="k-trend-line" d={line} />
+      {marks && points.map((p, i) => <line class="k-trend-at" data-k-at={p.at} x1={x(i)} x2={x(i)} y1={y(p.value)} y2={H} />)}
     </svg>
   </div>
-  <div class="k-trend-x" aria-hidden="true">{points.map((p, i) => <span class:list={{ 'k-trend-mid': i > 0 && i < points.length - 1 }}>{p.at}</span>)}</div>
+  <div class="k-trend-x" aria-hidden="true">{points.map((p, i) => <span class:list={{ 'k-trend-mid': i > 0 && i < points.length - 1 }} data-k-at={marks ? p.at : undefined}>{p.at}</span>)}</div>
   <p class="k-trend-ends"><span>{first.at}: <b>{first.shown}</b></span><span>{last.at}: <b>{last.shown}</b></span></p>
   {y0 > 0 && <p class="k-trend-base">The scale starts at {scale(y0)}, not at zero.</p>}
 </div>

@@ -1,0 +1,30 @@
+---
+/**
+ * One figure a section turns on, set large, with the sentence it supports (rubric D2). Used inside
+ * a section of a data story, between two charts. A page's headline figures belong in its findings
+ * or its head; this is for a figure met part way down. No box: a rule above and below.
+ */
+import { must, type Source } from '../../lib/kit';
+
+interface Props {
+  /** The figure as shown: "1,204", "22.8%". */
+  figure: string;
+  /** One plain sentence that starts where the figure stops: "pharmacies now hold half of all arrangements." */
+  say: string;
+  source: Source;
+  /** True when ClinX added, divided or compared to get the figure. */
+  calculated?: boolean;
+}
+const { figure, say, source, calculated = false } = Astro.props;
+must(figure.trim() !== '' && say.trim() !== '', `${Astro.url.pathname}: a callout needs its figure and its sentence`);
+---
+
+<div class="k-callout k-noted" data-k-part="callout">
+  <p class="k-callout-main">
+    <strong class="k-callout-figure">{figure}</strong>
+    <span class="k-callout-say">{say}</span>
+  </p>
+  <p class="k-note" data-k-note data-k-source>
+    {calculated && 'Calculated by ClinX. '}Source: <a href={source.href}>{source.label}</a>{source.date ? `, ${source.date}` : ''}.
+  </p>
+</div>

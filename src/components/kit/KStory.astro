@@ -1,0 +1,46 @@
+---
+/**
+ * A scroll story (rubric U5, D2): one figure that stays in view while the steps of the story pass
+ * under it, each step lighting its part of the figure. The steps are an ordered list of plain
+ * sentences, so the story reads whole with scripts off: the figure, then the list.
+ *
+ * With its script (src/scripts/kit-story.ts) the figure is pinned and the step in play is marked.
+ * Anything inside the figure that carries `data-k-at` with a step's value is marked `is-on` while
+ * that step is in play and `is-past` after it; KTrend's `marks` draws such a part for each point.
+ * A page's own script can listen for the `k-step` event on the story.
+ *
+ * Slot: the figure (a KFigure). Keep the table of the same values on the page as the second way in.
+ */
+import { must } from '../../lib/kit';
+
+interface Props {
+  id: string;
+  /** What the steps are, for a screen reader: "The rate, year by year". */
+  label: string;
+  /** Three to nine steps, in order. `at` is the value the figure's parts carry in `data-k-at`. */
+  steps: readonly { at: string; when: string; say: string }[];
+}
+const { id, label, steps } = Astro.props;
+const where = `${Astro.url.pathname}: story "${id}"`;
+must(steps.length >= 3 && steps.length <= 9, `${where} has ${steps.length} steps; a story has three to nine`);
+must(new Set(steps.map((s) => s.at)).size === steps.length, `${where}: each step has a value of its own (at)`);
+must(Astro.slots.has('default'), `${where} needs its figure`);
+---
+
+<div class="k-story k-block" id={id} data-k-part="story" data-k-story>
+  <div class="k-story-pin" data-k-story-pin><slot /></div>
+  <ol class="k-story-steps" aria-label={label}>
+    {
+      steps.map((s) => (
+        <li class="k-story-step" data-k-step={s.at}>
+          <p class="k-story-when">{s.when}</p>
+          <p class="k-story-say">{s.say}</p>
+        </li>
+      ))
+    }
+  </ol>
+</div>
+
+<script>
+  import '../../scripts/kit-story';
+</script>

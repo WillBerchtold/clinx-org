@@ -1,0 +1,50 @@
+---
+/**
+ * The state map (rubric D4): the site's one way to pick a state. A grid of tiles, one for each state
+ * and the District of Columbia, a key that says what each way of drawing a tile means, and one line
+ * under it. The line opens with a sentence about the whole map; while the pointer or the keyboard is
+ * on a tile it gives that state's name and a sentence about it.
+ *
+ * No script is involved. A touch screen has no pointer to rest on a tile, so the line keeps its
+ * opening sentence and a tap opens the state. The lines for the states repeat what a tile's own label
+ * says, so they are kept from screen readers.
+ *
+ * The picture comes from stateMapSvg (src/lib/state-map.ts) or a section's own function built on it.
+ */
+import { must } from '../../lib/kit';
+import type { MapCard, TileTone } from '../../lib/state-map';
+
+interface Props {
+  /** The picture, from stateMapSvg. */
+  svg: string;
+  /** What each way of drawing a tile means on this map, in the order to list them. */
+  legend: readonly { tone: TileTone; label: string }[];
+  /** The sentence the line opens with, about the whole map. */
+  rest: string;
+  /** One line for each tile that has something to say: the state's name and a sentence. */
+  cards?: readonly Pick<MapCard, 'code' | 'name' | 'note'>[];
+}
+const { svg, legend, rest, cards = [] } = Astro.props;
+const where = `${Astro.url.pathname}: the state map`;
+must(legend.length >= 1 && legend.length <= 3, `${where} has a key of one to three entries`);
+must(new Set(legend.map((l) => l.tone)).size === legend.length, `${where} lists each way of drawing a tile once in its key`);
+must(rest.trim().length > 0, `${where} opens its line with a sentence about the whole map`);
+for (const card of cards) must(/^[A-Z]{2}$/.test(card.code) && Boolean(card.note), `${where}: the line for "${card.name}" needs a two-letter code and a sentence`);
+---
+
+<div class="k-map k-block" data-k-part="map">
+  <Fragment set:html={svg} />
+  <ul class="k-map-key" aria-label="What the tiles mean">
+    {legend.map((item) => <li><i class={`is-${item.tone}`} aria-hidden="true"></i>{item.label}</li>)}
+  </ul>
+  <div class="k-map-line">
+    <p class="k-map-rest">{rest}</p>
+    {
+      cards.map((card) => (
+        <p class:list={['k-map-card', `c-${card.code.toLowerCase()}`]} aria-hidden="true">
+          <b>{card.name}</b> {card.note}
+        </p>
+      ))
+    }
+  </div>
+</div>

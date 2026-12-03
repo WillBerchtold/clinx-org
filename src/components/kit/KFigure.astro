@@ -6,6 +6,8 @@
 import type { Source } from '../../lib/kit';
 
 interface Props {
+  /** Needed when a control on the page (a KLapse) belongs to this figure. */
+  id?: string;
   title: string;
   /** The point of the figure, in a sentence. */
   point?: string;
@@ -13,10 +15,10 @@ interface Props {
   /** True when the figure needs no frame of its own (a table-like list, or a drawing with its own ground). */
   bare?: boolean;
 }
-const { title, point, source, bare = false } = Astro.props;
+const { id, title, point, source, bare = false } = Astro.props;
 ---
 
-<figure class="k-figure k-noted" data-k-part="figure">
+<figure class="k-figure k-noted" id={id} data-k-part="figure">
   <div class="k-block">
     <figcaption class="k-figure-head k-block">
       <h3>{title}</h3>

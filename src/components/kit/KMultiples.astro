@@ -1,0 +1,94 @@
+---
+/**
+ * Small multiples (rubric D2, S3): the same small chart for each of many things, on one grid, so
+ * a reader compares shapes at a glance. Each chart is a line drawn on the server from its own
+ * values, with its name, a short fact beside the name, an optional marked point, and one line under
+ * it. Every chart says in words what it shows (its alt text), and the values stay in a table or a
+ * file on the page as the second way in.
+ *
+ * `scale`: "own" gives each chart its own height, for comparing shapes; "shared" sets all on one
+ * scale, for comparing sizes. The part says which under the grid.
+ */
+import { must, type Source } from '../../lib/kit';
+
+interface Item {
+  name: string;
+  /** The page of the thing, when it has one. */
+  href?: string;
+  /** A short fact beside the name: a date, a count. */
+  meta?: string;
+  /** The values, oldest first. Two or more. */
+  values: readonly number[];
+  /** The largest value as shown ("1,204"), set at the chart's top right. Give it to all charts or none. */
+  peak?: string;
+  /** The index of a point to mark, such as the month a law took effect. */
+  mark?: number;
+  /** One line under the chart. */
+  note: string;
+  /** What the chart shows, in a sentence, for a screen reader. */
+  alt: string;
+}
+interface Props {
+  id: string;
+  /** What the charts are, for a screen reader: "Arrangements by state". */
+  label: string;
+  items: readonly Item[];
+  scale?: 'own' | 'shared';
+  /** What the mark means: "the month the law took effect". Required when an item is marked. */
+  markMeans?: string;
+  /** What the first and the last value stand at: ["2018", "2026"]. Shown under every chart. */
+  ends: readonly [string, string];
+  source: Source;
+}
+const { id, label, items, scale = 'own', markMeans, ends, source } = Astro.props;
+const where = `${Astro.url.pathname}: small multiples "${id}"`;
+must(items.length >= 2, `${where} needs two charts or more`);
+must(items.every((it) => it.values.length >= 2 && it.values.every((v) => Number.isFinite(v) && v >= 0)), `${where}: every chart has two or more values of zero or more`);
+must(!items.some((it) => it.mark !== undefined) || Boolean(markMeans), `${where}: a marked point needs its meaning (markMeans)`);
+const peaks = items.filter((it) => it.peak !== undefined).length;
+must(peaks === 0 || peaks === items.length, `${where}: give every chart its largest value (peak), or none`);
+const W = 240;
+const H = 80;
+const all = Math.max(1, ...items.flatMap((it) => it.values));
+const draw = (it: Item): { line: string; area: string; x: number | null } => {
+  const top = scale === 'shared' ? all : Math.max(1, ...it.values);
+  const n = it.values.length;
+  const x = (i: number): number => (i / (n - 1)) * W;
+  const y = (v: number): number => H - (v / top) * H;
+  const line = it.values.map((v, i) => `${i === 0 ? 'M' : 'L'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(' ');
+  return { line, area: `${line} L${W} ${H} L0 ${H} Z`, x: it.mark !== undefined && it.mark >= 0 && it.mark < n ? x(it.mark) : null };
+};
+---
+
+<div class="k-multiples k-noted" id={id} data-k-part="multiples">
+  <ul aria-label={label}>
+    {
+      items.map((it) => {
+        const d = draw(it);
+        return (
+          <li>
+            <p class="k-multiple-name">
+              {it.href ? <a href={it.href}>{it.name}</a> : <span>{it.name}</span>}
+              {it.meta && <span class="k-multiple-meta">{it.meta}</span>}
+            </p>
+            {it.peak && <p class="k-multiple-peak">{it.peak}</p>}
+            <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={it.alt}>
+              <path class="k-multiple-area" d={d.area} />
+              <path class="k-multiple-line" d={d.line} />
+              {d.x !== null && <line class="k-multiple-mark" x1={d.x} x2={d.x} y1="0" y2={H} />}
+              <line class="k-multiple-base" x1="0" x2={W} y1={H} y2={H} />
+            </svg>
+            <p class="k-multiple-ends" aria-hidden="true"><span>{ends[0]}</span><span>{ends[1]}</span></p>
+            <p class="k-multiple-note">{it.note}</p>
+          </li>
+        );
+      })
+    }
+  </ul>
+  <p class="k-note" data-k-note data-k-source>
+    {scale === 'own' ? 'Each chart has its own scale. ' : 'All charts share one scale. '}
+    {peaks > 0 && 'The figure above each chart is its largest value. '}
+    {markMeans && `The upright line marks ${markMeans}. `}
+    Source: <a href={source.href}>{source.label}</a>{source.date ? `, ${source.date}` : ''}.
+  </p>
+</div>

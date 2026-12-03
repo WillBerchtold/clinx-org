@@ -121,6 +121,11 @@ Parts are in `src/components/kit/`, styles in `src/styles/kit.css`, types and he
 | `KMore`, `KMoreList` | Detail a reader opens, in the row style. The browser's own `<details>`: the content is in the page with scripts off, and with its script every one opens for printing |
 | `KDiffs` | Pairs of figures that differ: what was compared, both figures as printed and the gap side by side, a note, whether the source itself says they agree, and the rule that found the pair. With nothing to list, one sentence says so |
 | `KReasons` | Cases a link can name. All are shown until the address names one (`#id`); then that one is shown alone and marked, with a link back to all. Styles only: with scripts off it works the same |
+| `KStory` | A scroll story: one figure and three to nine steps, an ordered list of plain sentences. With its script the figure stays in view while the steps pass, the step in play is marked, and the part of the figure that carries the step's value (`data-k-at`; `KTrend` with `marks`) is lit. With scripts off it is the figure and then the list |
+| `KLapse` | A time-lapse control for one block: a slider over named frames (years, months), a Play button and the frame in play in words. It marks the block's parts the way `KStory` does. Drawn only when its script runs; with scripts off the block shows the frame the server drew, and every frame's values stay in a table or a file on the page. A reader who asked for less motion gets the slider without Play |
+| `KMap` | The state map: a grid of tiles for the states and the District of Columbia (a row of territories when a section asks), a key of one to three entries that says what each way of drawing a tile means, and one line under it. The line opens with a sentence about the whole map; while the pointer or the keyboard is on a tile it gives that state's name and a sentence, with no script. A touch screen keeps the opening sentence. The tiles stand still. On a phone the map runs the full width of the screen. The lines for the states repeat each tile's label, so a screen reader skips them and the repeat check does not count them |
+| `KCallout` | One figure met part way down a page, set large, with the sentence it supports and its source. No box |
+| `KMultiples` | Small multiples: the same small line chart for each of many things on one grid, drawn on the server. Each has its name, a short fact, an optional marked point, its largest value, the two ends of its scale in words and one line under it. The part says whether the charts share a scale and what the mark means |
 | `KPager` | At the end of a record: the record before and the record after, each named, and a link to the list they belong to. At the first or last record that side stays empty |
 | `KImage`, `KPerson` | A picture in a fixed shape (square, portrait, wide) with required alt text, its stored size and `srcset`; a logo is shown `whole`, at one small size (`size="mark"`) and, when it is drawn in light colours, on a ground that is dark in both themes (`ground="dark"`); a person as one ruled block: portrait, role and name, one to four facts, one to three actions |
 
@@ -135,7 +140,8 @@ Rules of the kit:
 - A picture has alt text that says what it shows; a button row has one main button at most; a
   disclosure never holds the only copy of a headline finding.
 - A part of the site not yet on the kit may sit in a kit page inside `<div data-k-legacy="name">`. The
-  browser checks skip inside it and print it as owed. Today that is the state map (`StateMap`).
+  browser checks skip inside it and print it as owed. Today that is the older state map (`StateMap`) on
+  pages not yet moved to `KMap`.
 
 ## Rubric item by item
 
@@ -157,7 +163,7 @@ fails. "Eye" means the reviewer judges it.
 | D1 cents | Kit: `usd()`. Check: no dollar figure without cents unless it names its unit ("$4.2 million") | Check passes |
 | D2 works with scripts off | Kit: charts are drawn on the server, pickers are links, the filter appears only with its script. Check: every figure is there with scripts off | Check passes |
 | D3 shallow navigation | Kit: every page but a hub cannot build without `KSideNav`, unless it stands `alone`. Check: when one page of a section has the side panel, every page of it that is not a hub has it | Build and check pass |
-| D4 the state map | The site's one map, `StateMap`, inside `data-k-legacy` until it moves onto tokens; the checks skip it. **Eye**: does a page that asks for a state lead with it | A page that asks for a state leads with it |
+| D4 the state map | Kit: `KMap`, the site's one map, on the kit's tokens. A page not yet moved keeps the older `StateMap` inside `data-k-legacy`, where the checks skip it and list it as owed. **Eye**: does a page that asks for a state lead with it | A page that asks for a state leads with it |
 | Q1 visual quality | **Eye**. The kit sets the floor; the reviewer compares with the reference pages | The review |
 | Q2 sober shapes | Check: corner radii are 4, 6, 8 or 10 px; every control is 44 px high | Check passes |
 | Q3 light and dark | Kit: token colours only. Check: contrast at least 4.5:1 (3:1 large text) in both schemes | Check passes |

@@ -1,0 +1,196 @@
+{
+  "template": "calendar/index and calendar/[slug]/index",
+  "covers": [
+    "/calendar/*"
+  ],
+  "pages": [
+    "/calendar/",
+    "/calendar/congress/",
+    "/calendar/agencies/",
+    "/calendar/ri/"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "page": "/calendar/",
+      "text": "1,023 dated steps of 247 of the 248 bills that name the 340B program, in Congress and the state legislatures, with the days each session starts and ends and the dates of federal rules and notices.",
+      "source": "data/ events.csv and bills.csv (src/lib/calendar.ts getCalendar, src/lib/bills.ts getBills)",
+      "check": "Count the bill-step rows (isBillStep) and their distinct bill ids in the calendar table; count every bill in the bills table (as on /bills/)."
+    },
+    {
+      "id": "C2",
+      "page": "/calendar/",
+      "text": "52 dated steps of its 340B bills.",
+      "source": "data/ events.csv (the calendar table, src/lib/calendar.ts getCalendar)",
+      "check": "Count Congress (US) rows that are not session days."
+    },
+    {
+      "id": "C3",
+      "page": "/calendar/",
+      "text": "The 119th Congress ends on",
+      "source": "data/ events.csv (the calendar table, src/lib/calendar.ts getCalendar)",
+      "check": "The US row of kind 'session ends': its words and day."
+    },
+    {
+      "id": "C4",
+      "page": "/calendar/",
+      "text": "59 dates of federal rules and notices.",
+      "source": "data/ events.csv (the calendar table, src/lib/calendar.ts getCalendar)",
+      "check": "Count the FED rows."
+    },
+    {
+      "id": "C5",
+      "page": "/calendar/",
+      "text": "9 still ahead: comment deadlines and the days rules take effect.",
+      "source": "data/ events.csv (the calendar table, src/lib/calendar.ts getCalendar)",
+      "check": "Count FED rows on or after the table's retrieved day."
+    },
+    {
+      "id": "C6",
+      "page": "/calendar/",
+      "text": "Has dates on the calendar",
+      "source": "data/ events.csv (the calendar table, src/lib/calendar.ts getCalendar)",
+      "check": "The map's key: a filled tile is a state with at least one row in the table (calendarMapSvg)."
+    },
+    {
+      "id": "C7",
+      "page": "/calendar/",
+      "text": "Point at a state to see how many dates it has.",
+      "source": "ClinX's statement",
+      "check": "How the map works; each tile's line gives that state's count (calendarMapCards)."
+    },
+    {
+      "id": "C8",
+      "page": "/calendar/",
+      "text": "Coming up",
+      "source": "data/ events.csv (the calendar table, src/lib/calendar.ts getCalendar)",
+      "check": "Each dated list under Coming up holds the rows on or after the retrieved day, by month; each row's kind, bill or notice, official words, details and official link come from its table row (datedEvents)."
+    },
+    {
+      "id": "C9",
+      "page": "/calendar/",
+      "text": "The newest steps of 340B bills anywhere, in each legislature’s own words, and the newest federal rules and notices.",
+      "source": "data/ events.csv (the calendar table, src/lib/calendar.ts getCalendar)",
+      "check": "latestSteps: the 12 newest bill steps and notice publications up to the retrieved day."
+    },
+    {
+      "id": "C10",
+      "page": "/calendar/",
+      "text": "Every earlier date is on the calendar of its state, of Congress or of federal agencies.",
+      "source": "ClinX's statement",
+      "check": "Each place with a row has its own page (placesWithEvents)."
+    },
+    {
+      "id": "C11",
+      "page": "/calendar/",
+      "text": "A legislature can change the day a session starts or ends, and a hearing can be moved or called off.",
+      "source": "ClinX's statement",
+      "check": "General advice; no figure."
+    },
+    {
+      "id": "C12",
+      "page": "/calendar/",
+      "text": "Check the legislature’s own page, linked from every date, before you plan around one.",
+      "source": "data/ events.csv (the calendar table, src/lib/calendar.ts getCalendar)",
+      "check": "Every row carries its official link (the link column)."
+    },
+    {
+      "id": "C13",
+      "page": "/calendar/",
+      "text": "A hearing is listed when a committee posts an agenda that names one of the bills",
+      "source": "The calendar table's build rules (the bills, notices and calendar repository)",
+      "check": "The hearing rows come from committee agendas that name a listed bill."
+    },
+    {
+      "id": "C14",
+      "page": "/calendar/",
+      "text": "A federal date is listed for a rule or notice that is about 340B or has a part on it.",
+      "source": "The notices table (src/lib/notices.ts)",
+      "check": "FED rows come from the listed notices only."
+    },
+    {
+      "id": "C15",
+      "page": "/calendar/",
+      "text": "The dates are one open file your calendar app can open or subscribe to, and one open table you can download, check or build on.",
+      "source": "/calendar/340b.ics and /data/#calendar",
+      "check": "The .ics file and events.csv exist at those links."
+    },
+    {
+      "id": "C16",
+      "page": "/calendar/",
+      "text": "Each state’s page has a file of its own.",
+      "source": "src/pages/calendar/[slug]/340b.ics.ts",
+      "check": "One .ics per place page."
+    },
+    {
+      "id": "C17",
+      "page": "/calendar/congress/",
+      "text": "52 dated steps of the 42 bills in Congress that name the 340B program, with the day this Congress ends.",
+      "source": "data/ events.csv (the calendar table, src/lib/calendar.ts getCalendar) and the bills table",
+      "check": "Count US non-session rows; count US bills in the bills table."
+    },
+    {
+      "id": "C18",
+      "page": "/calendar/agencies/",
+      "text": "59 dates of the 27 federal rules and notices that are about the 340B program or have a part on it: the day each was published, the day comments close, the day it takes effect, and other days it sets.",
+      "source": "data/ events.csv (the calendar table, src/lib/calendar.ts getCalendar)",
+      "check": "Count FED rows and their distinct notice ids."
+    },
+    {
+      "id": "C19",
+      "page": "/calendar/ri/",
+      "text": "22 dated steps of the 3 bills in the Rhode Island legislature that name the 340B program, with the days its sessions start and end.",
+      "source": "data/ events.csv (the calendar table, src/lib/calendar.ts getCalendar) and the bills table",
+      "check": "Count RI non-session rows; count RI bills in the bills table."
+    },
+    {
+      "id": "C20",
+      "page": "/calendar/ri/",
+      "text": "2025",
+      "source": "data/ events.csv (the calendar table, src/lib/calendar.ts getCalendar)",
+      "check": "What has happened: each year's disclosure counts that year's rows before the retrieved day (byYear); the newest year opens."
+    },
+    {
+      "id": "C21",
+      "page": "/calendar/ri/",
+      "text": "Each step is in the legislature’s own words, with a link to its own page.",
+      "source": "data/ events.csv (the calendar table, src/lib/calendar.ts getCalendar)",
+      "check": "The step's words are the what column; the link is the link column."
+    },
+    {
+      "id": "C22",
+      "page": "/calendar/agencies/",
+      "text": "An agency can extend a comment period, delay a rule or correct a notice.",
+      "source": "ClinX's statement",
+      "check": "General advice; no figure."
+    },
+    {
+      "id": "C23",
+      "page": "/calendar/agencies/",
+      "text": "Every date links to its page in the Federal Register.",
+      "source": "data/ events.csv (the calendar table, src/lib/calendar.ts getCalendar)",
+      "check": "FED rows link to federalregister.gov."
+    },
+    {
+      "id": "C24",
+      "page": "/calendar/ri/",
+      "text": "One file with Rhode Island’s dates from the last year and everything ahead.",
+      "source": "src/lib/calendar.ts (the .ics window)",
+      "check": "The place file holds the last year's rows and every row ahead."
+    },
+    {
+      "id": "C25",
+      "page": "/calendar/agencies/",
+      "text": "The 340B rebate pilot, from 1 January 2027",
+      "source": "The notices table (pilotStart in src/lib/notices.ts)",
+      "check": "The pilot's start day as the notice sets it."
+    },
+    {
+      "id": "C26",
+      "page": "/calendar/ri/",
+      "text": "Rhode Island on ClinX",
+      "source": "src/lib/state-pages.ts",
+      "check": "The state's other pages that exist."
+    }
+  ]
+}

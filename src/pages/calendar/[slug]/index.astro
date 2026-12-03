@@ -1,19 +1,203 @@
 ---
 /**
- * One calendar page for Congress (/calendar/congress/), one for federal agencies
- * (/calendar/agencies/) and one per state with a date on the calendar (/calendar/ri/). The layout lives in src/components.
+ * One calendar page for Congress (/calendar/congress/), one for federal agencies (/calendar/agencies/)
+ * and one per state with a date on the calendar (/calendar/ri/). What is coming up comes first; what
+ * has happened follows, the newest month first, with earlier years folded away.
+ * Everything shown comes from the calendar table (src/lib/calendar.ts).
  */
-import CalendarPlace from '../../../components/CalendarPlace.astro';
-import { calendarSlug, getCalendar, placesWithEvents } from '../../../lib/calendar';
+import KPage from '../../../components/kit/KPage.astro';
+import KHead from '../../../components/kit/KHead.astro';
+import KSection from '../../../components/kit/KSection.astro';
+import KEvents from '../../../components/kit/KEvents.astro';
+import KMore from '../../../components/kit/KMore.astro';
+import KMoreList from '../../../components/kit/KMoreList.astro';
+import KMap from '../../../components/kit/KMap.astro';
+import KNoted from '../../../components/kit/KNoted.astro';
+import KActions from '../../../components/kit/KActions.astro';
+import KSideNav from '../../../components/kit/KSideNav.astro';
+import { CONGRESS, billsPath, getBills } from '../../../lib/bills';
+import {
+  CALENDAR_HOME,
+  byMonth,
+  byYear,
+  calendarFilePath,
+  calendarMapCards,
+  calendarMapSvg,
+  calendarPath,
+  calendarPlaceName,
+  calendarSlug,
+  comingUp,
+  eventsOf,
+  getCalendar,
+  isSessionDay,
+  legislatureName,
+  past,
+  placesWithEvents,
+} from '../../../lib/calendar';
+import type { CalendarEvent } from '../../../lib/calendar';
+import { datedEvents } from '../../../lib/kit-calendar';
+import { getLaws, lawsOf, lawsPath } from '../../../lib/laws';
+import { formatDate } from '../../../lib/data';
+import { AGENCIES, NOTICES_HOME, getNotices, pilotStart } from '../../../lib/notices';
+import { PILOT_HOME } from '../../../lib/pilot';
+import { statePages } from '../../../lib/state-pages';
+import { nameOf } from '../../../lib/hc-areas';
+import { numberWordCap } from '../../../lib/site';
 
 export function getStaticPaths() {
   return placesWithEvents(getCalendar()).map((place) => ({ params: { slug: calendarSlug(place) }, props: { place } }));
 }
 
 interface Props {
+  /** "US" for Congress, "FED" for federal agencies, else a state's two letters. */
   place: string;
 }
 const { place } = Astro.props;
+const data = getCalendar();
+const events = eventsOf(data, place);
+const name = calendarPlaceName(place);
+const federal = place === CONGRESS;
+// Federal agencies write rules and notices; they have no bills, no sessions and no state laws.
+const agencies = place === AGENCIES;
+const national = federal || agencies;
+const steps = events.filter((e) => !isSessionDay(e));
+const billCount = getBills().bills.filter((b) => b.place === place).length;
+const stateLaws = national ? [] : lawsOf(getLaws(), place);
+const ahead = comingUp(events, data.retrieved);
+const years = byYear(past(events, data.retrieved));
+const documents = new Set(events.map((e) => e.noticeId)).size;
+const pilotDay = agencies ? pilotStart(getNotices()) : '';
+const title = national ? `340B calendar for ${federal ? 'Congress' : 'federal agencies'}` : `${name} 340B calendar`;
+// The window's title says what the dates are, in the words a search uses.
+const fullTitle = national ? title : billCount > 0 ? `${title}: bill steps, hearings and session dates` : `${title}: session dates`;
+const sessionWords = federal ? 'the day this Congress ends' : 'the days its sessions start and end';
+const lede = agencies
+  ? `${numberWordCap(events.length)} dates of the ${documents} federal rules and notices that are about the 340B program or have a part on it: the day each was published, the day comments close, the day it takes effect, and other days it sets.`
+  : billCount > 0
+    ? `${numberWordCap(steps.length)} dated ${steps.length === 1 ? 'step' : 'steps'} of the ${billCount === 1 ? 'one bill' : `${billCount} bills`} in ${legislatureName(place)} that ${billCount === 1 ? 'names' : 'name'} the 340B program, with ${sessionWords}.`
+    : `The days ${legislatureName(place)} starts and ends its sessions. None of its bills on the list names the 340B program.`;
+const description = agencies
+  ? 'Every date of the federal rules and notices on the 340B program: published, comments close, takes effect, and the deadlines each one sets, with links to the Federal Register.'
+  : billCount > 0
+    ? `Every dated step of the 340B bills in ${legislatureName(place)}, in its own words, with ${sessionWords}.`
+    : `The days ${legislatureName(place)} starts and ends its sessions.`;
+const read = formatDate(data.retrieved);
+const source = { href: '/data/#calendar', label: 'The 340B calendar table (events.csv)', date: read };
+const owner = federal ? 'Congress’s' : agencies ? 'the federal agencies’' : `${name}’s`;
+
+// The side panel: the other calendars, this place's other pages on ClinX, and the parts of this page.
+const others = [
+  ...(federal ? [] : [{ href: calendarPath(CONGRESS), label: 'Congress' }]),
+  ...(agencies ? [] : [{ href: calendarPath(AGENCIES), label: 'Federal agencies' }]),
+  { href: CALENDAR_HOME, label: 'Whole calendar' },
+];
+const here = Astro.url.pathname;
+const statesPages = national ? [] : statePages(place);
+// A state's bills and laws are listed with its other pages on ClinX when it has them.
+const listed = statesPages.length > 1;
+const related = [
+  ...(agencies
+    ? [
+        { href: NOTICES_HOME, label: 'Federal rules and notices on 340B' },
+        { href: PILOT_HOME, label: pilotDay ? `The 340B rebate pilot, from ${formatDate(pilotDay)}` : 'The 340B rebate pilot' },
+      ]
+    : []),
+  ...(billCount > 0 && !listed ? [{ href: billsPath(place), label: federal ? '340B bills in Congress' : `${name}’s 340B bills` }] : []),
+  ...(stateLaws.length > 0 && !listed ? [{ href: lawsPath(place), label: `${name}’s 340B laws` }] : []),
+];
+const parts = [
+  ...(ahead.length > 0 ? [{ href: '#coming', label: 'Coming up' }] : []),
+  ...(years.length > 0 ? [{ href: '#past', label: 'What has happened' }] : []),
+  { href: '#use', label: 'In your own calendar' },
+  { href: '#states', label: national ? 'Calendars of the states' : 'Other states' },
+];
+const groups = [
+  { label: 'On this page', links: parts },
+  { label: 'Other calendars', links: others },
+  ...(related.length > 0 ? [{ label: 'See also', links: related }] : []),
+  ...(listed ? [{ label: `${nameOf(place)} on ClinX`, links: statesPages.map((p) => ({ href: p.href, label: p.label, current: p.href === here })) }] : []),
+];
+// A bill's or a document's title is shown on its first row on the page only; later rows name it by its link.
+const titled = new Set<string>();
+const rowsOf = (list: readonly CalendarEvent[], options: { showPlace?: boolean } = {}) =>
+  datedEvents(list, options).map((row, i) => {
+    const key = list[i]!.billId || list[i]!.noticeId;
+    if (row.title === undefined || key === '') return row;
+    if (titled.has(key)) {
+      const { title: _shown, ...rest } = row;
+      return rest;
+    }
+    titled.add(key);
+    return row;
+  });
 ---
 
-<CalendarPlace place={place} />
+<KPage type="record" title={fullTitle} description={description}>
+  <KHead
+    slot="head"
+    title={title}
+    trail={[{ label: 'ClinX', href: '/' }, { label: 'Calendar', href: CALENDAR_HOME }, { label: name }]}
+    why={lede}
+    reader={agencies ? 'Anyone following 340B rules and notices,' : 'Anyone following 340B bills,'}
+    use={`use this page to see ${owner} dates ahead and what has happened.`}
+    updated={read}
+    source={source}
+  />
+
+  {
+    ahead.length > 0 && (
+      <KSection id="coming" title="Coming up">
+        {byMonth(ahead).map((group) => (
+          <KEvents id={`coming-${group.month}`} title={group.label} events={rowsOf(group.events)} />
+        ))}
+      </KSection>
+    )
+  }
+
+  {
+    years.length > 0 && (
+      <KSection id="past" title="What has happened" point="The newest month first. Open a year to see its dates.">
+        <KMoreList label="Years">
+          {years.map((year, i) => (
+            <KMore title={year.year} meta={`${year.count} ${year.count === 1 ? 'date' : 'dates'}`} open={i === 0}>
+              {year.months.map((group) => (
+                <KEvents id={`past-${group.month}`} title={group.label} events={rowsOf(group.events)} />
+              ))}
+            </KMore>
+          ))}
+        </KMoreList>
+      </KSection>
+    )
+  }
+
+  <KSection id="dates-move" title="Dates can move">
+    <div class="k-prose">
+      {
+        agencies ? (
+          <p>An agency can extend a comment period, delay a rule or correct a notice. Every date links to its page in the Federal Register. Check that page before you plan around a date.</p>
+        ) : (
+          <p>{billCount > 0 ? 'Each step' : 'Each date'} is in the legislature’s own words, with a link to its own page. Check that page before you plan around a date.</p>
+        )
+      }
+      <p>See something missing or out of date? <a href="/contact/">Tell us</a>.</p>
+    </div>
+  </KSection>
+
+  <KSection id="use" title="In your own calendar" point={`One file with ${owner} dates from the last year and everything ahead. Open it in your calendar app, or subscribe to it.`}>
+    <KActions actions={[{ href: calendarFilePath(place), label: 'Calendar file (.ics)' }]} />
+  </KSection>
+
+  <KSection id="states" title={national ? 'Calendars of the states' : 'Other states'}>
+    <KNoted>
+      <KMap
+        svg={calendarMapSvg(data, 'place-calendar-map', national ? {} : { current: place })}
+        legend={[{ tone: 'has', label: 'Has dates on the calendar' }, { tone: 'none', label: 'No dates listed' }]}
+        rest="Point at a state to see how many dates it has."
+        cards={calendarMapCards(data)}
+      />
+      <Fragment slot="note">Source: <a href={source.href}>{source.label}</a>, read {read}.</Fragment>
+    </KNoted>
+  </KSection>
+
+  <KSideNav slot="aside" back={{ href: CALENDAR_HOME, label: 'Calendar' }} groups={groups} />
+</KPage>

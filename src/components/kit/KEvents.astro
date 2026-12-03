@@ -5,7 +5,9 @@
  * up to two links (the place, the bill or the notice), the official words, short details, and a link
  * to the official page. A second event on the same day sits under the first, and the day is shown once
  * and still read out for each. The official words are a quotation, so the checks read them as the
- * source's words and not the page's; a line in ClinX's words (`ours`) is a plain paragraph.
+ * source's words and not the page's; a line in ClinX's words (`ours`) is a plain paragraph. The title
+ * is the source's own title of the bill or the document, and is marked as quoted (`data-k-quoted`):
+ * two bills may carry one title.
  *
  * The events are drawn in the order given. Each list has a heading (a month, "Coming up").
  */
@@ -51,7 +53,7 @@ for (const e of events) {
                 <span class:list={['k-event-kind', { 'is-frame': e.frame }]}>{e.kind}</span>
                 {e.links?.map((l) => <a href={l.href}>{l.label}</a>)}
               </p>
-              {e.title && <p class="k-event-title">{e.title}</p>}
+              {e.title && <p class="k-event-title" data-k-quoted>{e.title}</p>}
               {e.ours ? <p class="k-event-say">{e.say}</p> : <blockquote class="k-event-say">{e.say}</blockquote>}
               <p class="k-event-more">
                 {e.more?.filter((part) => part !== '').map((part) => <span>{part}</span>)}

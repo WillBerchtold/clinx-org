@@ -165,7 +165,8 @@ export function repeatedSentences(html) {
  * Runs of five words that a page uses in `min` or more places (rubric Q4, nothing said three times).
  * Left out: legacy parts, tables, the list of figures that differ (KDiffs: rows of records, like a
  * table), the side panel and other navigation, source lines, and quotations (a source's own words
- * are data, and an agency repeats its phrases from year to year). A label that
+ * are data, and an agency repeats its phrases from year to year), which are a blockquote or a
+ * paragraph marked `data-k-quoted` (an official title, which two bills may share). A label that
  * many rows of a list share word for word ("One state report with totals only") is data and counts
  * as one place. With `min` 2 this is the list a builder reads; with `min` 3 it is a fault
  * (pageProblems), because a claim may stand in the head or a finding and in the section that
@@ -174,6 +175,7 @@ export function repeatedSentences(html) {
 export function repeatedPhrases(html, size = 5, min = 2) {
   const prose = dropLegacy(mainOf(html))
     .replace(/<(table|nav|aside|blockquote)\b[\s\S]*?<\/\1>/gi, '\n')
+    .replace(/<p\b[^>]*\sdata-k-quoted\b[^>]*>[\s\S]*?<\/p>/gi, '\n')
     .replace(/<ol\b[^>]*\bclass="k-diffs"[\s\S]*?<\/ol>/gi, '\n');
   const chunks = [...new Set(textOf(dropMapCards(prose)).split('\n').map((c) => c.trim()).filter((c) => c && !/^Source: /.test(c)))];
   const seen = new Map();

@@ -1,99 +1,118 @@
 {
  "template": "preview/standard/[...type]",
- "hash": "sha256:05b986d80e5dfb94346f6b65b2b082c13be4bce1e1856949c602c6ed37718205",
+ "hash": "sha256:474a5f6ac1e2f457c6adf02355177c0f2926e9b668f304b075b98eb493763e42",
  "date": "2026-12-03",
  "verdict": "PASS",
  "reviewer": {
   "role": "checker",
-  "agent": "checker-kit-form",
-  "run": "a2dedd947c692af56",
+  "agent": "checker-kit-event-titles",
+  "run": "a62b15cadff9ac8df",
   "date": "2026-12-03"
  },
  "builder": {
-  "agent": "git:ce27201"
+  "agent": "git:de81512"
  },
  "samples": [
   "/preview/standard/tool/",
   "/preview/standard/record/",
-  "/preview/standard/report/",
-  "/preview/standard/"
+  "/preview/standard/report/"
  ],
- "summary": "Full review of kit-events..ce27201 (KForm, KField, KTrap, kit-form.ts, the .k-form/.k-trap rules in kit.css, the #form section and parts row, the STANDARD row, claims C83 and C84; ce27201 makes Send 'btn accent' and adds a 'hidden' slot). The precondition held. Hash and kept shots come from the coordinator's measure.json (shoot run made for this checker), whose hash equals check-page-reviews --plan at ce27201; the four kept JPEGs match their sha256. The sampled pages' measurements equal the checkF run's. Hub form judged from 8 of the 12 element shots (at rest: all four; keyboard focus on email: 1366 light and dark; 3,700 characters typed: 1366 light, 375 dark) and the built HTML: every label for matches its id, hints use aria-describedby, required is on name, email, topic and message, 'optional' is in the organization label, the trap has aria-hidden and tabindex -1, and the count is hidden until the script runs. C83 and C84 are true; check-standard passes. F75 settled; F76 changed and narrowed, still open as a low; three new lows. No blocking finding.",
+ "summary": "Delta review of origin/main..de81512 (8077fdf plus a merge of main). git diff origin/main..HEAD is four files and 15 insertions, as the brief says. KEvents.astro adds data-k-quoted to the title paragraph and two lines of doc comment. rules.mjs adds one replace to repeatedPhrases and its doc comment. standard.test.ts adds one test. STANDARD.md rewrites the KEvents row. The worktree is clean, and dist was built at 00:53, after HEAD at 00:52. The hash and keptShots come from the coordinator's measure.json in checkH. I did not run the shoot tool myself and did not check the kept JPEGs against their sha256. The previous run's measure.json (checkG) holds the record's hash 05b986d8... and the same files list. For all three sampled pages, every measurement except the screenshot paths is equal to this run's. The built hub has data-k-quoted on its 3 k-event-title paragraphs and nowhere else on the page. Each row's other markup matches what the unchanged KEvents code draws. I looked at events-1366-light and events-375-dark beside checkF's events-1366-light: the rows have the same line breaks, muted title colour and spacing. Only the crop differs, because checkF's shot included the section heading and the button. I did not look at events-1366-dark or events-375-light, or at the sweep's full-page screenshots. Their bytes differ from checkG's, which is expected between runs, and their measurements are equal. check-standard closing line: 'check-standard: 16 kit page(s) from 8 template(s), 51 templates typed, text. All checks pass.' I did not run the vitest file: my standing rules forbid running test suites, so that run is missing. Instead I read the test and tried the new regular expression in memory on nine sample strings. It skips the marked paragraph. It does not skip a paragraph that only mentions the attribute name in its text, a <pre>, or a tag where a '>' inside a quoted value comes before the attribute. It does skip a data-k-quoted-* attribute and a class value word with that name, and with an unclosed <p> it runs on to the next </p> (new low F80). The titles come from the bills' and notices' own titles (kit-calendar.ts), so reading them as the source's words is right for this caller. The exemption applies to any title, though, and the Dated.title doc in kit.ts does not say a title must be the source's words (new low F81). No blocking finding. Every open low is carried. Samples are measure.json's three pages; the previous record also listed the hub.",
  "rubric": {
   "U1": {
    "result": "PASS",
-   "note": "Carried: the diff touches only the #form section, the parts-table row and imports in [...type].astro; this item's content did not change. The tool page's firstScreenText in measure.json still holds the why line and the reader line ('People who build and review ClinX pages...')."
+   "note": "Carried: the diff adds an attribute and does not touch the head. The tool page's firstScreenText in measure.json is equal to checkG's."
   },
   "U2": {
    "result": "PASS",
-   "note": "Carried: the diff touches only the #form section, the parts-table row and imports in [...type].astro; this item's content did not change."
+   "note": "Carried: untouched by the diff."
   },
   "U3": {
    "result": "PASS",
-   "note": "Carried: the diff touches only the #form section, the parts-table row and imports in [...type].astro; this item's content did not change. The form section shows no figure; its note links /contact/. Lows F22, F58, F69, F71 carried."
+   "note": "Carried: the diff does not change any link or source line in the events rows; the built HTML has the same official links. Lows F22, F58, F69, F71 carried."
   },
   "U4": {
    "result": "PASS",
-   "note": "Carried: the diff touches only the #form section, the parts-table row and imports in [...type].astro; this item's content did not change. The form sample is a kit example, not a finding."
+   "note": "Carried: untouched by the diff."
   },
   "U5": {
    "result": "PASS",
-   "note": "Built HTML: section#form has h2#form-h 'A form: fields, one button' and the point 'The fields of the contact form, as a sample...'; the group is named by aria-label 'A sample of the contact form'."
+   "note": "Carried: the #events section keeps its h2 'A dated list, a day on the left' and its point (built HTML)."
   },
   "S1": {
    "result": "PASS",
-   "note": "Shots and measure.json were made by the coordinator, not by this checker; I read them, checked the four kept JPEGs against their sha256, and confirmed the served hub carries ce27201's 'btn accent' button. Tool, record and report gapHistograms equal the checkF run's at both widths. In the form shots (2x) the grid row gap and the label-to-control gap are constant: labels 307/551 px, controls 342-430 and 586-674 px in both columns; check-standard text passes. Low F78: the hint under the email leaves more air under the name field than under the organization field."
+   "note": "gapHistograms on tool, record and report at both widths are equal to checkG's (the previous record's run). In events-1366-light and events-375-dark the row spacing looks the same as in checkF's events shot. An attribute selector is not used in kit.css for this, and the diff changes no stylesheet."
   },
   "S2": {
    "result": "PASS",
-   "note": "noteGaps [] on tool, record and report at both widths (equal to checkF). The form's note sits beside the button, vertically centred on it (form-1366-light: button 1312-1400 px, note baseline about 1356 px), not under a card."
+   "note": "noteGaps [] on tool, record and report at both widths, equal to checkG."
   },
   "S3": {
    "result": "PASS",
-   "note": "form-1366-light/dark: no box around the form; equal columns (name 0-687 px, email 720-1407 px at 2x); half fields share top and bottom control edges (342/430 and 586/674), also with the hint under only the email; labels on one line above their fields; the Send button starts at x 0, the fields' left edge. form-375-*: one column, controls full width, the count wraps under the hint. Low F79 on the site's back-to-top button over the note at 375."
+   "note": "Events element shots (1366 light, 375 dark): day on the left, kind and links, muted title, official words, details. Same order and placement as checkF's shot. Lows F77, F79 carried."
   },
   "T1": {
    "result": "PASS",
-   "note": "pageScrollWidth 1366/375, scrollers [] and tooWide [] on tool, record and report (equal to checkF). The hub is not in the sample: form-375-* is 686 px wide at 2x, 343 CSS px, inside 375, and the trap sits off the start edge (left -200vw), which does not add sideways scroll."
+   "note": "pageScrollWidth 1366/375, scrollers [] and tooWide [] on tool, record and report, equal to checkG. events-375-dark is 686 px wide at 2x, inside 375 CSS px."
   },
   "T2": {
    "result": "PASS",
-   "note": "Carried: the diff touches only the #form section, the parts-table row and imports in [...type].astro; this item's content did not change."
+   "note": "Carried: untouched by the diff."
   },
   "D1": {
    "result": "PASS",
-   "note": "Report withCents 20, record 13, noCents [] and longTails [] (equal to checkF). The form section has no dollar figures."
+   "note": "dollars on tool, record and report are equal to checkG (record withCents 13, noCents [], longTails [])."
   },
   "D2": {
    "result": "PASS",
-   "note": "jsOff tool 2283/2187, record 1263/1263, report 3813/3733, figuresMissingWithoutJs [] (equal to checkF). The hub has no scripts-off shot; its built HTML (what scripts-off shows) holds every label, field, hint, option and the note. The only script unhides the '0 of 4,000' count, which carries hidden and a [hidden]{display:none} rule; there is no Copy button in the part. Nothing is told by colour alone: the near-limit count is bold as well as --warn (form-typed-*)."
+   "note": "jsOff and figuresMissingWithoutJs on the three samples are equal to checkG. The attribute is in the server HTML and needs no script."
   },
   "D3": {
    "result": "PASS",
-   "note": "asideNav true on tool, record and report; did not change."
+   "note": "asideNav true on tool, record and report; unchanged."
   },
   "D4": {
    "result": "PASS",
-   "note": "Carried: the diff touches only the #form section, the parts-table row and imports in [...type].astro; this item's content did not change. Lows F63, F64, F70 carried."
+   "note": "Carried: untouched by the diff. Lows F63, F64, F70 carried."
   },
   "Q1": {
    "result": "PASS",
-   "note": "form-*-light/dark at 1366 and 375: an even two-column grid, bold labels, a muted 'optional' and muted hints, controls in the site's control style, and the main-button look on Send. It reads as an interface, not prose, and fits the kit's other parts. Focus (form-focus-*): a 3 px --focus ring with offset clearly marks the email field in both themes. Typed (form-typed-*): the count moves to '3,700 of 4,000' in bold --warn. Doubt: the element shots end at the field edge, so the ring's outer left edge is cropped in the shot, not judged on the page. Lows F76, F78, F79."
+   "note": "I looked at events-1366-light and events-375-dark beside checkF's events-1366-light: same muted title line and the same line breaks. The attribute draws nothing (no CSS uses it). I did not look at events-1366-dark or events-375-light. Lows F62, F65, F66, F72, F76, F78 and the others carried; F72 (the repeated SB 476 title) is unchanged by this diff."
   },
   "Q2": {
    "result": "PASS",
-   "note": "Radii 4, 6, 8, 10 px only on tool, record and report. The form's controls take --r-sm (6px), and the shots show no pill. Control height equals button height: name control 342-430 px and Send 1312-1400 px at 2x, 44 CSS px each (var(--control) 2.75rem)."
+   "note": "radii on the three samples are equal to checkG (4, 6, 8, 10 px only)."
   },
   "Q3": {
    "result": "PASS",
-   "note": "lowContrastCount 0 in all four views of tool, record and report. The hub is not measured; computed from the tokens the form uses: --muted on --surface 7.09:1 light and 8.25:1 dark, --warn count 6.22:1 light and 12.69:1 dark. The shots show no box left in the other theme's colours. The disabled Send button is faint by design (opacity 0.45), and disabled controls are exempt from the contrast rule."
+   "note": "lowContrastCount 0 in all four views of tool, record and report, equal to checkG. The diff changes no colour. Low F18 carried."
   },
   "Q4": {
    "result": "PASS",
-   "note": "C83 true: name, email, organization, topic, message; maxlength 120/320/200/4000 from CONTACT_LIMITS; six subjects from CONTACT_TOPICS; trap name website; labels and hints match src/pages/contact/index.astro word for word. C84 true at ce27201: div role=group (no <form>), button type=button disabled, and the KPage call sets no postsForm. The STANDARD row is true of the code, including the new 'hidden' slot sentence (non-sample branch only) and postsForm through KPage's BaseProps. check-standard closing line: 'check-standard: 16 kit page(s) from 8 template(s), 51 templates typed, text. All checks pass.'"
+   "note": "The rule change is sound for this caller. The titles are the bills' and notices' own titles (kit-calendar.ts: bills.title, notice.title), so leaving them out of repeatedPhrases as source words matches how blockquotes are treated. The STANDARD row and the KEvents comment describe the code correctly. check-standard closing line: 'check-standard: 16 kit page(s) from 8 template(s), 51 templates typed, text. All checks pass.' Doubt: I did not run the vitest file (my rules forbid running test suites), so that run is missing. The new test, as read, checks both directions: marked gives [], unmarked gives a non-empty result. New lows F80, F81."
   }
  },
  "findings": [
+  {
+   "id": "F80",
+   "item": "Q4",
+   "level": "low",
+   "where": "scripts/standard/rules.mjs repeatedPhrases, the data-k-quoted replace; tests/standard.test.ts",
+   "what": "NEW. The pattern ends the attribute name with \\b, so a data-k-quoted-* attribute also counts as marked. Because it looks only for a space before the name inside the tag, a class value word of that name counts as marked too. With a <p data-k-quoted> that has no </p>, it removes everything up to the next </p>. It does not skip a paragraph that only mentions the name in its text, and it does not skip a <pre>. KEvents always closes the paragraph, so the page is unaffected today. The test does not cover these cases.",
+   "fix": [
+    "Match the attribute as a whole name, for example (?=[\\s>=/]) after it instead of \\b, and add test cases for a text mention and for a following paragraph that must still count."
+   ]
+  },
+  {
+   "id": "F81",
+   "item": "Q4",
+   "level": "low",
+   "where": "src/lib/kit.ts Dated.title; src/components/kit/KEvents.astro",
+   "what": "NEW. Every title is now left out of the repeated-words check, whoever writes it. The Dated.title doc still says only 'The title of the bill or the document, one quieter line'. It does not say the title must be the source's own words, as the STANDARD row now does. A future caller that passed its own words would skip Q4 without anyone noticing.",
+   "fix": [
+    "Say in the Dated.title doc comment that the title is the source's own title, word for word, and is left out of the repeated-words check."
+   ]
+  },
   {
    "id": "F75",
    "item": "Q4",
@@ -395,20 +414,26 @@
  ],
  "shots": {
   "1366-light": {
-   "path": "templates/preview/standard/[...type]/05b986d80e5d/1366-light.jpg",
-   "sha256": "sha256:8af36cd81cfe9dd2a6465b8a7dc049ae2743c490f2a3e6bf2e8bbc8b5d9d214f"
+   "path": "templates/preview/standard/[...type]/474a5f6ac1e2/1366-light.jpg",
+   "sha256": "sha256:d606289a2c13273e85b87180c54e9f7d1c2942b71dcd164711c6eae8e7ef998f"
   },
   "1366-dark": {
-   "path": "templates/preview/standard/[...type]/05b986d80e5d/1366-dark.jpg",
-   "sha256": "sha256:4de16b1145a4c5d4d2e07cc211e7279b766748d41a99780f6cf9d760113be022"
+   "path": "templates/preview/standard/[...type]/474a5f6ac1e2/1366-dark.jpg",
+   "sha256": "sha256:13d35c32c4c8fce25792ac121514146e0f0224b902e250d28a776b1b79b2e201"
   },
   "375-light": {
-   "path": "templates/preview/standard/[...type]/05b986d80e5d/375-light.jpg",
-   "sha256": "sha256:3369a56198c581eefda3c2c1e182d9f3c2d766a626efae4b9e6445474584be00"
+   "path": "templates/preview/standard/[...type]/474a5f6ac1e2/375-light.jpg",
+   "sha256": "sha256:3f7127ade76edb2f4a42a18e54adf15534c8dea83473c3a2d01da7aaf3eb1535"
   },
   "375-dark": {
-   "path": "templates/preview/standard/[...type]/05b986d80e5d/375-dark.jpg",
-   "sha256": "sha256:5ce220881e4e28622f28200b5192e6f4d00489518edb07fabce9e54afdc6eea1"
+   "path": "templates/preview/standard/[...type]/474a5f6ac1e2/375-dark.jpg",
+   "sha256": "sha256:65a4795815120d851de90776da4dc5affed5fec555c7eb997f42920ccaa56d8a"
   }
+ },
+ "delta": {
+  "of": "sha256:05b986d80e5dfb94346f6b65b2b082c13be4bce1e1856949c602c6ed37718205",
+  "run": "a2dedd947c692af56",
+  "diff": "origin/main..de81512 (commit 8077fdf): KEvents.astro marks the title paragraph data-k-quoted; rules.mjs repeatedPhrases leaves out a paragraph marked data-k-quoted, as it does a blockquote; standard.test.ts adds one test for marked and unmarked titles; STANDARD.md KEvents row says the title is the source's own title and is marked as quoted.",
+  "fixed": []
  }
 }

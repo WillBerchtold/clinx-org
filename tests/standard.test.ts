@@ -119,6 +119,13 @@ describe('the same words in three places (Q4, repetition)', () => {
     const quote = '<blockquote>the base payment rate reflects a market basket update</blockquote>';
     expect(repeatedPhrases(`<main>${quote}${quote}${quote}</main>`, 5, 3)).toEqual([]);
   });
+  it('does not count an official title marked as quoted, and still counts an unmarked line', () => {
+    // The same title on three bills, each with its own number, as a legislature writes them.
+    const title = (mark: string, n: number) => `<p class="k-event-title"${mark}>An Act to protect the providers of the drug discount program (H ${n})</p>`;
+    const three = (mark: string) => `<main>${[1, 2, 3].map((n) => title(mark, n)).join('')}</main>`;
+    expect(repeatedPhrases(three(' data-k-quoted'), 5, 3)).toEqual([]);
+    expect(repeatedPhrases(three(''), 5, 3).length).toBeGreaterThan(0);
+  });
   it('does not count a label many rows share, a table or the side panel', () => {
     const label = '<li>One state report with totals only</li>';
     const html = `<main><ul>${label}${label}${label}${label}</ul><table><tr><td>the rule of the year two thousand</td></tr><tr><td>the rule of the year two thousand</td></tr><tr><td>the rule of the year two thousand</td></tr></table></main>`;

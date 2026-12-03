@@ -1,0 +1,221 @@
+{
+  "template": "health-centers/index",
+  "covers": [
+    "/health-centers/"
+  ],
+  "pages": [
+    "/health-centers/"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "page": "/health-centers/",
+      "text": "Public information about federally funded health centers, packaged from the files that federal agencies and states publish. Each part links to the files it came from.",
+      "source": "src/pages/health-centers/** and each part's pages",
+      "check": "The four parts are built from HRSA, Grants.gov, Federal Register and CMS files and the RI and MA Medicaid documents (medicaid.csv source_url). Each part links its sources: center pages the HRSA workbook, funding pages Grants.gov or the Federal Register, shortage pages HRSA’s files, rate rows CMS or the Federal Register, Medicaid rows the state document, a tied center’s cost reports CMS’s file (MedicareCostReports.astro). Corrected 3 Dec 2026 from \"federal agencies ... Each page links to the file\" (attack: the Medicare cost-report section links no CMS file)."
+    },
+    {
+      "id": "C2",
+      "page": "/health-centers/",
+      "text": "Health center finance, grants and operations staff, and the state associations that work with health centers,",
+      "source": "the four parts",
+      "check": "Reader named for the kit head (new). The parts hold health center reports to HRSA, HRSA funding dates, shortage designations and payment rates: material for finance, grants and operations work."
+    },
+    {
+      "id": "C3",
+      "page": "/health-centers/",
+      "text": "use this page to reach a health center’s report, a funding date, a state’s shortage counts, or Medicare’s base rate and the Medicaid fields read so far, and the files behind each.",
+      "source": "the four parts and the downloads",
+      "check": "Records list, funding calendar, shortage pages (counts and designations proposed for withdrawal by state), and the Medicare and Medicaid page (the national base rate before the area factor; the Medicaid fields, 9 of 14 confirmed) are each one button away; each part’s files are in the downloads. Corrected 3 Dec 2026 from \"a shortage designation or how a visit is paid\" (overstated)."
+    },
+    {
+      "id": "C4",
+      "page": "/health-centers/",
+      "text": "Each figure is read from ClinX’s dated copy of the files; the day is shown with each part.",
+      "source": "src/lib/hc-hub.ts partCards(), partDays(); src/lib/hc-medicare.ts rateLine(), medicaidCounts(), costReportSource()",
+      "check": "Every figure is computed at build from the copies (listRows, getFunding, ahead, getIndex, stateCodes, rateLine, medicaidCounts). Each part shows its day: records \"HRSA refreshed the latest file\", funding and areas \"Files of\", Medicare \"Cost report file retrieved\". Corrected 3 Dec 2026 from \"Each count is a count of rows\", which was false for the designation counts (designations, not file rows) and the Medicaid count."
+    },
+    {
+      "id": "C5",
+      "page": "/health-centers/",
+      "text": "Each health center’s yearly report to HRSA, line by line in HRSA’s own words: patients, services, staff, costs and revenue.",
+      "source": "src/lib/hc-hub.ts partCards() records",
+      "check": "Same words as before."
+    },
+    {
+      "id": "C6",
+      "page": "/health-centers/",
+      "text": "1,377",
+      "source": "data/health-centers/records via listRows()",
+      "check": "num(listRows().length): distinct health centers in the copies, across report years 2021 to 2025 (6,821 center-year rows); label \"Health centers in the records, 59 states and territories\" (relabelled 3 Dec 2026 from \"Health centers, ...\" since 21 are not in the 2025 file)."
+    },
+    {
+      "id": "C7",
+      "page": "/health-centers/",
+      "text": "2021 to 2025",
+      "source": "recordsSource().years",
+      "check": "source.years[0] to source.latest_year."
+    },
+    {
+      "id": "C8",
+      "page": "/health-centers/",
+      "text": "7 May 2026",
+      "source": "recordsSource().workbooks[latest].report_last_refreshed",
+      "check": "refreshDay() of the latest workbook's refresh date; the same day labels the records downloads."
+    },
+    {
+      "id": "C9",
+      "page": "/health-centers/",
+      "text": "The dates of HRSA’s funding opportunities and of the Federal Register documents that name health centers, in date order, with a calendar file.",
+      "source": "src/lib/hc-hub.ts partCards() funding",
+      "check": "Same words as before."
+    },
+    {
+      "id": "C10",
+      "page": "/health-centers/",
+      "text": "49 (47 forecast, 2 posted)",
+      "source": "getFunding().opportunities",
+      "check": "opportunities.json: 49 objects, every one HRSA; status forecasted 47, posted 2. Label \"HRSA opportunities\" (relabelled 3 Dec 2026 from \"Opportunities\")."
+    },
+    {
+      "id": "C11",
+      "page": "/health-centers/",
+      "text": "138",
+      "source": "ahead(getFunding())",
+      "check": "ahead(getFunding()): 138 of 151 dated events on or after the files’ day, 16 November 2026, as the funding page measures \"ahead\". Label \"Dates on or after 16 November 2026\" (relabelled 3 Dec 2026 from \"Dates ahead\", which read as ahead of today)."
+    },
+    {
+      "id": "C12",
+      "page": "/health-centers/",
+      "text": "32",
+      "source": "getFunding().register",
+      "check": "Count of Federal Register documents held."
+    },
+    {
+      "id": "C13",
+      "page": "/health-centers/",
+      "text": "16 November 2026",
+      "source": "getFunding().day and getIndex().snapshot_day",
+      "check": "dayText(funding.day) and areasDay(snapshot_day); both copies are of 16 November 2026. Before the kit pass these days were in a list under the title; now each part shows its own as 'Files of'."
+    },
+    {
+      "id": "C14",
+      "page": "/health-centers/",
+      "text": "Shortage areas and underserved areas that HRSA has designated, the designations it proposes to withdraw, what HRSA’s own dates say happened in the last 365 days, and the health center sites added to scope in that time.",
+      "source": "src/pages/health-centers/shortage-areas/index.astro lede and sections; recent.csv; sites-recent.csv",
+      "check": "The shortage page shows designated and Proposed For Withdrawal counts by state, \"what HRSA’s own dates say happened in the last 365 days\" (its lede), and sites-recent.csv lists sites added to scope in the last 365 days. Corrected 3 Dec 2026 from \"what changed in the last year, and the health center sites it lists\" (said more than the page shows)."
+    },
+    {
+      "id": "C15",
+      "page": "/health-centers/",
+      "text": "59",
+      "source": "stateCodes()",
+      "check": "States and territories: stateCodes() less XX."
+    },
+    {
+      "id": "C16",
+      "page": "/health-centers/",
+      "text": "7,890",
+      "source": "getIndex().national_counts.designations['hpsa-pc'].Designated.designations",
+      "check": "Primary care HPSA designations with status Designated."
+    },
+    {
+      "id": "C17",
+      "page": "/health-centers/",
+      "text": "1,015",
+      "source": "getIndex().national_counts.designations['hpsa-pc']['Proposed For Withdrawal'].designations",
+      "check": "Primary care HPSA designations Proposed For Withdrawal."
+    },
+    {
+      "id": "C18",
+      "page": "/health-centers/",
+      "text": "Medicare’s national base rate per visit since 2020, the Rhode Island and Massachusetts cost reports CMS publishes, and the Medicaid payment fields read so far in both states.",
+      "source": "/health-centers/medicare-medicaid/",
+      "check": "The Medicare and Medicaid page: the national base rate 2020 to 2027 (rate.csv first and last rows), the count of RI and MA cost reports held from CMS’s file with a pointer to each tied center’s page, and the Medicaid fields for RI and MA, 9 of 14 confirmed. Year read from rate.csv. Corrected 3 Dec 2026 from \"Medicare’s per-visit rate ... cost reports as filed, and how Medicaid pays\" (overstated)."
+    },
+    {
+      "id": "C19",
+      "page": "/health-centers/",
+      "text": "$213.12",
+      "source": "data/health-centers/medicare/rate.csv",
+      "check": "Last row of rateLine(): 2027, base_rate_usd 213.12, the national base rate before the area factor. Label \"National base rate per visit, 2027\", as the Medicare and Medicaid page names it."
+    },
+    {
+      "id": "C20",
+      "page": "/health-centers/",
+      "text": "9 of 14",
+      "source": "data/health-centers/medicare/medicaid.csv",
+      "check": "medicaidCounts(): confirmed fields of all fields, two states of seven fields each."
+    },
+    {
+      "id": "C21",
+      "page": "/health-centers/",
+      "text": "1 December 2026",
+      "source": "data/health-centers/medicare/index.json (costReportSource().day); medicaid.csv last_verified; gaf.csv retrieved_on",
+      "check": "Fact \"Cost report file retrieved\": index.json retrieved_utc 2026-12-01. In the downloads each Medicare file carries the day the Medicare and Medicaid page gives it: rate.csv and fee-schedule.csv 9 November 2026 (latest source date); gaf.csv 1 December 2026 (retrieved_on); cost-reports.csv and measures.csv the cost report retrieval; medicaid.csv the latest last_verified, 1 December 2026. Corrected 3 Dec 2026 from one day stamped on all six files."
+    },
+    {
+      "id": "C22",
+      "page": "/health-centers/",
+      "text": "The records, the funding calendar and the shortage areas start from HRSA's yearly workbooks and daily files, the opportunity records on Grants.gov and the documents of the Federal Register. Medicare's rate, area factors and cost reports start from CMS's rules and files, and the Medicaid fields from each state's own documents. A figure is printed as the file gives it, except where a page says otherwise: a Medicaid field is ClinX's short reading of the state's words, and the records withhold some small patient counts.",
+      "source": "each part’s SOURCE files; rate.csv, gaf.csv, medicare/index.json; medicaid.csv; methods (records withholding)",
+      "check": "Sources per part as listed. Medicaid values are ClinX’s reading (Medicare and Medicaid page, downloads point). Records show \"Withheld by ClinX\" for some small patient counts (hc-records.ts CLINX_WORDS; methods). Corrected 3 Dec 2026: the old rule named only HRSA, Grants.gov and the Federal Register and said every value was printed as published."
+    },
+    {
+      "id": "C23",
+      "page": "/health-centers/",
+      "text": "ClinX keeps a copy of each file. Every page says the day of the file it shows.",
+      "source": "src/data/health-centers/**",
+      "check": "Same words as before."
+    },
+    {
+      "id": "C24",
+      "page": "/health-centers/",
+      "text": "Each part links to the agency's own files or pages: the records to HRSA's workbooks, the funding dates to Grants.gov and the Federal Register, the shortage areas to HRSA's files, the rates to CMS's transmittals and rules, the Medicaid fields to each state's document, and a health center's cost reports to CMS's file.",
+      "source": "each part's pages",
+      "check": "Center pages link the HRSA workbook; funding pages Grants.gov or the Federal Register; shortage pages HRSA’s DD_Files (hc-areas.ts); rate rows the CMS transmittal or Federal Register rule URL; confirmed Medicaid rows the state document; MedicareCostReports.astro links CMS_FILE_PAGE. Corrected 3 Dec 2026 from \"Every page links to the agency’s own file or page\"."
+    },
+    {
+      "id": "C25",
+      "page": "/health-centers/",
+      "text": "The copies hold no name, phone number or email address of a person. They hold the names and addresses of organizations and their sites, which are public.",
+      "source": "the copies",
+      "check": "Same words as before; the cost report copy drops the signer names (methods)."
+    },
+    {
+      "id": "C26",
+      "page": "/health-centers/",
+      "text": "What every part of this section is built from, and what the copies leave out.",
+      "source": "the four rules above",
+      "check": "Point of the section: the four bullets say where each part’s files come from, how they are dated and linked, and that the copies hold no personal names and withhold some small counts."
+    },
+    {
+      "id": "C27",
+      "page": "/health-centers/",
+      "text": "The files behind these pages, free to download and reuse.",
+      "source": "fileGroups()",
+      "check": "Same words as before; the licence line under the list says CC BY 4.0."
+    },
+    {
+      "id": "C28",
+      "page": "/health-centers/",
+      "text": "Medicare’s rate, cost reports and Medicaid",
+      "source": "/health-centers/medicare-medicaid/",
+      "check": "The fourth part’s title: the page holds the rate, the cost report count and pointer, and the Medicaid fields. Replaces \"How health centers are paid\" (3 Dec 2026)."
+    },
+    {
+      "id": "C29",
+      "page": "/health-centers/",
+      "text": "Report years 2021 to 2025. HRSA’s latest file was refreshed on 7 May 2026.",
+      "source": "records SOURCE.json",
+      "check": "The records files hold report years 2021 to 2025; the latest workbook (2025) was refreshed 7 May 2026, the day shown beside each records file."
+    },
+    {
+      "id": "C30",
+      "page": "/health-centers/",
+      "text": "The rate and the factors from CMS’s rules and files, the cost reports from CMS’s file retrieved on 1 December 2026, and the Medicaid fields read from each state’s own documents. Each file is dated as the Medicare and Medicaid page dates it.",
+      "source": "rate.csv, gaf.csv, medicare/index.json, medicaid.csv; src/pages/health-centers/medicare-medicaid/index.astro fileDay",
+      "check": "Sources per file as listed; the per-file days use the same rule as the Medicare and Medicaid page’s fileDay map."
+    }
+  ]
+}

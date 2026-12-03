@@ -3,7 +3,7 @@
 //
 // Usage:
 //   node scripts/check-table-head.mjs [dist-folder]
-//     Reads the stylesheets of two built pages, one whose tables cannot be sorted (/health-centers/)
+//     Reads the stylesheets of two built pages, one whose tables cannot be sorted (/health-centers/medicare-medicaid/)
 //     and one with a table that can (/scorecard/mn/). No dependency. Runs with `npm run check:dist`.
 //   node scripts/check-table-head.mjs --browser <folder with playwright-core> [dist-folder]
 //     Also opens both pages in a browser, in the light and the dark scheme, and compares what the
@@ -34,7 +34,7 @@ if (!existsSync(dist)) {
 }
 
 const PAGES = [
-  { url: '/health-centers/', sortable: false },
+  { url: '/health-centers/medicare-medicaid/', sortable: false },
   { url: '/scorecard/mn/', sortable: true },
 ];
 // The header type, as the shared stylesheet must state it and as the tokens name it.

@@ -1,107 +1,138 @@
 ---
 /**
- * The front page of the health centers section: what the section is, three even cards for its three parts,
- * Medicare's per-visit rate, how it is made, and its downloads. Every number comes from the copies of the three parts (src/lib/hc-hub.ts).
+ * The front page of the health centers section, on the kit: what the section is, its four parts side by
+ * side with their counts and the day of their files, how it is made, and its downloads. Medicare's rate and
+ * the Medicaid fields have their own page; the fourth part keeps the old anchors (#medicare-heading,
+ * #medicaid-heading) so links to them still land on it. Every number comes from the copies of the parts
+ * (src/lib/hc-hub.ts, src/lib/hc-medicare.ts).
  */
-import '../../styles/scorecard.css';
-import '../../styles/tools.css';
-import '../../styles/hc-hub.css';
-import Arrow from '../../components/Arrow.astro';
-import PageHead from '../../components/PageHead.astro';
-import Base from '../../layouts/Base.astro';
-import MedicareRate from '../../components/hc/MedicareRate.astro';
-import MedicaidFields from '../../components/hc/MedicaidFields.astro';
+import KPage from '../../components/kit/KPage.astro';
+import KHead from '../../components/kit/KHead.astro';
+import KSection from '../../components/kit/KSection.astro';
+import KSplit from '../../components/kit/KSplit.astro';
+import KFacts from '../../components/kit/KFacts.astro';
+import KActions from '../../components/kit/KActions.astro';
+import KDownloads from '../../components/kit/KDownloads.astro';
 import { fileGroups, partCards, partDays, sizeOf } from '../../lib/hc-hub';
 import { HC_HOME, HC_NAME } from '../../lib/site';
-import { costReportSource } from '../../lib/hc-medicare';
+import { MEDICARE_DOWNLOADS, costReportSource, medicaidByState, medicaidCounts, medicareFile, rateLine } from '../../lib/hc-medicare';
+import { formatDay } from '../../lib/hc-records';
+import { parseCsv } from '../../lib/csv';
 
-const cards = partCards();
 const days = partDays();
-const groups = fileGroups();
+const costDay = costReportSource().day;
+const rates = rateLine();
+const latest = rates[rates.length - 1]!;
+const medicaid = medicaidCounts();
+const MEDICARE_PAGE = `${HC_HOME}medicare-medicaid/`;
+
+/** The four parts: the three the library describes, then Medicare and Medicaid, read from their copies. */
+/** Where this page words a part more closely than the library's card, so the sentence says no more than the part's page. */
+const AREAS_SAY = 'Shortage areas and underserved areas that HRSA has designated, the designations it proposes to withdraw, what HRSA’s own dates say happened in the last 365 days, and the health center sites added to scope in that time.';
+const relabel = (label: string): string =>
+  label === 'Dates ahead' ? `Dates on or after ${days.funding}` : label === 'Opportunities' ? 'HRSA opportunities' : label.replace(/^Health centers, /, 'Health centers in the records, ');
+const parts = [
+  ...partCards().map((c) => {
+    const facts = c.facts.map((f) => ({ ...f, label: relabel(f.label) }));
+    return {
+      ...c,
+      anchor: c.id,
+      say: c.id === 'areas' ? AREAS_SAY : c.say,
+      facts: c.id === 'funding' ? [...facts, { label: 'Files of', value: days.funding }] : c.id === 'areas' ? [...facts, { label: 'Files of', value: days.areas }] : facts,
+    };
+  }),
+  {
+    id: 'medicare',
+    anchor: 'medicare-heading',
+    label: 'Medicare and Medicaid',
+    title: 'Medicare’s rate, cost reports and Medicaid',
+    say: `Medicare’s national base rate per visit since ${rates[0]!.year}, the Rhode Island and Massachusetts cost reports CMS publishes, and the Medicaid payment fields read so far in both states.`,
+    facts: [
+      { label: `National base rate per visit, ${latest.year}`, value: `$${latest.rate}` },
+      { label: 'Medicaid fields confirmed', value: `${medicaid.confirmed} of ${medicaid.fields}` },
+      { label: 'Cost report file retrieved', value: costDay },
+    ],
+    href: MEDICARE_PAGE,
+    go: 'Open Medicare and Medicaid',
+  },
+];
+
+/** The day each file's contents are from: one day for each of the first three parts, and for Medicare and Medicaid
+ *  the same day per file as the Medicare and Medicaid page gives. */
+const verified = medicaidByState().flatMap((st) => st.fields).filter((f) => f.confirmed).map((f) => f.verified).sort();
+const medicareDay: Record<string, string> = {
+  'rate.csv': formatDay(latest.date),
+  'gaf.csv': formatDay(parseCsv(medicareFile('gaf.csv')).map((r) => r['retrieved_on']!).sort().pop()!),
+  'fee-schedule.csv': formatDay(latest.date),
+  'cost-reports.csv': costDay,
+  'measures.csv': costDay,
+  'medicaid.csv': verified.length > 0 ? formatDay(verified[verified.length - 1]!) : costDay,
+};
+const groupDay: Record<string, string> = { records: days.records, funding: days.funding, areas: days.areas };
+const groupNote: Record<string, string> = {
+  records: `Report years ${partCards()[0]!.facts[1]!.value}. HRSA’s latest file was refreshed on ${days.records}.`,
+  medicare: `The rate and the factors from CMS’s rules and files, the cost reports from CMS’s file retrieved on ${costDay}, and the Medicaid fields read from each state’s own documents. Each file is dated as the Medicare and Medicaid page dates it.`,
+};
+const downloads = fileGroups().map((g) => ({
+  title: g.id === 'medicare' ? 'Medicare and Medicaid' : g.title,
+  note: groupNote[g.id] ?? `${g.day}.`,
+  files: g.files.map((f) => ({ href: f.href, file: f.name, holds: f.what, date: g.id === 'medicare' ? (medicareDay[f.name] ?? costDay) : groupDay[g.id]!, size: sizeOf(f.text) })),
+}));
+// Every Medicare file must have its own day.
+if (MEDICARE_DOWNLOADS.some((d) => !medicareDay[d.name])) throw new Error('A Medicare download has no day on the health centers page');
 ---
 
-<Base
+<KPage
+  type="hub"
   title={HC_NAME}
   crumbs={[{ name: HC_NAME, path: HC_HOME }]}
-  description="Public information about federally funded health centers, packaged from the agencies' own files: what each health center reported to HRSA, HRSA's funding opportunities and Federal Register dates on one calendar, the shortage areas HRSA designates, Medicare's per-visit rate and the cost reports health centers file with CMS, and how Medicaid pays health centers in Rhode Island and Massachusetts. Every page links to the file it came from."
+  description="Public information about federally funded health centers, packaged from the agencies' own files: what each health center reported to HRSA, HRSA's funding opportunities and Federal Register dates on one calendar, the shortage areas HRSA designates, Medicare's per-visit rate and the cost reports health centers file with CMS, and how Medicaid pays health centers in Rhode Island and Massachusetts. Every part links to the files it came from."
 >
-  <PageHead title={HC_NAME} trail={[{ label: 'ClinX' }]}>
-    <p class="lede">Public information about federally funded health centers, packaged from the files that federal agencies publish. Each page links to the file it came from.</p>
-    <ul class="hub-day" aria-label="The day of each part's files">
-      <li><strong>Records</strong> HRSA refreshed its latest file on {days.records}</li>
-      <li><strong>Funding</strong> files of {days.funding}</li>
-      <li><strong>Shortage areas</strong> files of {days.areas}</li>
-      <li><strong>Medicare</strong> CMS’s cost report file retrieved on {costReportSource().day}</li>
-    </ul>
-  </PageHead>
+  <KHead
+    slot="head"
+    title={HC_NAME}
+    trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME }]}
+    why="Public information about federally funded health centers, packaged from the files that federal agencies and states publish. Each part links to the files it came from."
+    reader="Health center finance, grants and operations staff, and the state associations that work with health centers,"
+    use="use this page to reach a health center’s report, a funding date, a state’s shortage counts, or Medicare’s base rate and the Medicaid fields read so far, and the files behind each."
+  />
 
-  <ul class="hub-cards" aria-label="The three parts of this section">
+  <KSection id="parts" title="The four parts" point="Each figure is read from ClinX’s dated copy of the files; the day is shown with each part.">
     {
-      cards.map((c) => (
-        <li>
-          <a class="card" href={c.href}>
-            <div class="hub-head">
-              <span class="label">{c.label}</span>
-              <h2>{c.title}</h2>
+      parts.map((p) => (
+        <KSplit id={p.anchor} level={3} label={p.label} title={p.title}>
+          <Fragment slot="say">
+            <p>{p.say}</p>
+            <KActions actions={[{ href: p.href, label: p.go }]} />
+          </Fragment>
+          {p.id === 'medicare' ? (
+            <div id="medicaid-heading">
+              <KFacts rows={p.facts} />
             </div>
-            <p class="hub-say">{c.say}</p>
-            <dl class="hub-facts">
-              {c.facts.map((f) => <div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
-            </dl>
-            <span class="tool-go">{c.go} <Arrow /></span>
-          </a>
-        </li>
+          ) : (
+            <KFacts rows={p.facts} />
+          )}
+        </KSplit>
       ))
     }
-  </ul>
-  <p class="small muted">Each count is a count of rows in the agencies' files on the day shown above.</p>
+  </KSection>
 
-  <MedicareRate />
-
-  <MedicaidFields />
-
-  <section class="section" aria-labelledby="made-heading">
-    <div class="section-head">
-      <h2 id="made-heading">How this is made</h2>
+  <KSection id="made" title="How this is made" point="What every part of this section is built from, and what the copies leave out.">
+    <div class="k-prose">
+      <ul>
+        <li><strong>Agency files.</strong> The records, the funding calendar and the shortage areas start from HRSA's yearly workbooks and daily files, the opportunity records on Grants.gov and the documents of the Federal Register. Medicare's rate, area factors and cost reports start from CMS's rules and files, and the Medicaid fields from each state's own documents. A figure is printed as the file gives it, except where a page says otherwise: a Medicaid field is ClinX's short reading of the state's words, and the records withhold some small patient counts.</li>
+        <li><strong>Dated copies.</strong> ClinX keeps a copy of each file. Every page says the day of the file it shows.</li>
+        <li><strong>A link to the source.</strong> Each part links to the agency's own files or pages: the records to HRSA's workbooks, the funding dates to Grants.gov and the Federal Register, the shortage areas to HRSA's files, the rates to CMS's transmittals and rules, the Medicaid fields to each state's document, and a health center's cost reports to CMS's file.</li>
+        <li><strong>No personal names.</strong> The copies hold no name, phone number or email address of a person. They hold the names and addresses of organizations and their sites, which are public.</li>
+      </ul>
     </div>
-    <ul class="hub-how">
-      <li>
-        <strong>Agency files</strong>
-        <p>Each part starts from files an agency publishes: HRSA's yearly workbooks and daily files, the opportunity records on Grants.gov and the documents of the Federal Register. A value is printed as the agency published it.</p>
-      </li>
-      <li>
-        <strong>Dated copies</strong>
-        <p>ClinX keeps a copy of each file. Every page says the day of the file it shows.</p>
-      </li>
-      <li>
-        <strong>A link to the source</strong>
-        <p>Every page links to the agency's own file or page.</p>
-      </li>
-      <li>
-        <strong>No personal names</strong>
-        <p>The copies hold no name, phone number or email address of a person. They hold the names and addresses of organizations and their sites, which are public.</p>
-      </li>
-    </ul>
-    <div class="btn-row"><a class="btn ghost" href="/methods/#health-centers">How each part is made <Arrow /></a></div>
-  </section>
+    <KActions
+      actions={[
+        { href: '/methods/#health-centers', label: 'How each part is made', kind: 'ghost' },
+        { href: '/data/#health-centers', label: 'The Data page describes each file', kind: 'ghost' },
+      ]}
+    />
+  </KSection>
 
-  <section class="section" aria-labelledby="files-heading">
-    <div class="section-head">
-      <h2 id="files-heading">Downloads</h2>
-      <p>The files behind these pages, free to download and reuse. The <a href="/data/#health-centers">Data page</a> describes each one.</p>
-    </div>
-    <div class="hub-files">
-      {
-        groups.map((g) => (
-          <section aria-labelledby={`files-${g.id}`}>
-            <h3 id={`files-${g.id}`}>{g.title}</h3>
-            <p class="hub-files-day">{g.day}</p>
-            <ul>
-              {g.files.map((f) => <li><a href={f.href} download>{f.name}</a><span>{sizeOf(f.text)}</span></li>)}
-            </ul>
-          </section>
-        ))
-      }
-    </div>
-  </section>
-</Base>
+  <KDownloads slot="downloads" point="The files behind these pages, free to download and reuse." groups={downloads} />
+</KPage>

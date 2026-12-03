@@ -70,6 +70,19 @@ describe('a sentence said twice', () => {
     const row = '<li><h3>The rows added together beside the total row of it</h3></li>';
     expect(repeatedPhrases(`<main><ol class="k-diffs">${row}${row.replace('The', 'All the')}${row.replace('The', 'So the')}</ol></main>`, 5, 3)).toEqual([]);
   });
+  it('reads a list of documents as one place: its entries are records', () => {
+    const entry = (n: number) => `<li><article class="k-entry"><h3>2026-${n}</h3><p class="k-entry-ours">Asks for comment on the plan to collect claim data from every site, part ${n}.</p><dl><div><dt>Agency</dt><dd>Centers for Medicare and Medicaid Services of the department</dd></div></dl></article></li>`;
+    const list = `<ol class="k-entries" id="docs" aria-label="Documents">${entry(1)}${entry(2)}${entry(3)}${entry(4)}</ol>`;
+    expect(repeatedPhrases(`<main>${list}</main>`, 5, 3)).toEqual([]);
+    expect(repeatedPhrases(`<main>${list}</main>`)).toEqual([]);
+    // Words the list shares with the rest of the page still count: the list is one place, not none.
+    const said = '<p>The plan to collect claim data from every site is open.</p>';
+    expect(repeatedPhrases(`<main>${said}${list}</main>`, 5, 3)).toEqual([]);
+    expect(repeatedPhrases(`<main>${said}<h2>Next</h2><p>Read the plan to collect claim data from every site first.</p>${list}</main>`, 5, 3)).toEqual(['the plan to collect claim']);
+    // Two lists are two places, and only a list of documents is read this way.
+    expect(repeatedPhrases(`<main>${said}${list}${list.replace('id="docs"', 'id="more"')}</main>`, 5, 3).length).toBeGreaterThan(0);
+    expect(repeatedPhrases(`<main>${list.replace('class="k-entries"', 'class="other"')}</main>`, 5, 3).length).toBeGreaterThan(0);
+  });
   it('leaves out the lines of a state map, one for each state', () => {
     const line = (name: string) => `<p class="k-map-card c-xx" aria-hidden="true"><b>${name}</b> Has a reporting law and is not in the scorecard yet.</p>`;
     expect(repeatedPhrases(`<main><div class="k-map">${line('Ohio')}${line('Utah')}${line('Iowa')}</div></main>`, 5, 3)).toEqual([]);

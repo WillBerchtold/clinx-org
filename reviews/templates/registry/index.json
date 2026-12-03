@@ -1,179 +1,43 @@
 {
   "template": "registry/index",
   "kind": "correction",
-  "hash": "sha256:6e9610b695ad84f207c350bdae3ddb007e05015f1be7e1d833cd9a772c5fcd3e",
-  "date": "2026-12-01",
+  "hash": "sha256:80762b56c1835fef19ddc2a40c907df7330357daa7409659fa1cafb3640514e0",
+  "date": "2026-12-02",
   "verdict": "FAIL",
-  "reviewer": {
-    "role": "checker",
-    "agent": "checker-claims-pages-A",
-    "run": "a2d2a616b74684a77",
-    "date": "2026-12-01"
-  },
-  "builder": {
-    "agent": "git:eaf7aaa"
-  },
-  "samples": [
-    "/registry/"
-  ],
+  "reviewer": { "role": "checker", "agent": "checker-titles-cx8-02", "run": "a2b370a127aa80636", "date": "2026-12-02" },
+  "builder": { "agent": "git:a8a08d5" },
+  "samples": ["/registry/"],
   "fixSize": "L",
-  "summary": "At 375 px the page scrolls sideways (scrollWidth 511) and opens on four counts with no named reader or finding; the branch's corrections text did not touch either.",
+  "summary": "The new title and description are true and now carry the lower bound, but at 375 px the page still scrolls sideways (scrollWidth 511), a note touches its table, and the page opens on counts with no named reader or findings.",
   "rubric": {
-    "U1": {
-      "result": "FAIL",
-      "note": "First screen 1366 (sample1-1366-light-first-screen.png): kicker, H1 'How 340B reached the pharmacy counter', a lede on what the registry keeps, 232,731 plus four stat cells. No reader is named (legislators, clinic staff, researchers) and no stated reason it matters. Lede untouched by the branch (diff touches only the story steps, #count text, figcaption, #laws text, a new corrections section and the footer).",
-      "fix": [
-        "src/pages/registry/index.astro .rx-head lede: name the reader and why the count matters (e.g. state lawmakers and clinic staff checking how contract pharmacy ties grew).",
-        "Replace 'tell a story no single day of the registry shows' with a finding."
-      ]
-    },
-    "U2": {
-      "result": "PASS",
-      "note": "Reader can compare and see change over time: monthly cohort area chart with scroll story, cohort legend, ranked owner and state lists, per-state share map, law-year map, mini tables. Seen in sample1-1366-light.png and sample1-375-light.png."
-    },
-    "U3": {
-      "result": "FAIL",
-      "note": "Footer.rx-source names the HRSA 340B OPAIS Covered Entity Daily Export of 23 November 2026 but gives no link to it; its only link goes to the GitHub repository notes. The one hrsa.gov/opa/340b-opais link sits inside the 2017 event row. The branch edited the footer text but added no link: untouched by the change.",
-      "fix": [
-        "src/pages/registry/index.astro footer.rx-source: link the dated export (or its OPAIS page) beside the source line and beside each chart caption.",
-        "Name any downloadable file with its date."
-      ]
-    },
-    "U4": {
-      "result": "FAIL",
-      "note": "Page leads with counts (232,731; 30,983; 65,429; 39%; 1,352 in Jan 2010), not two to five findings. Recomputed from the page: 232,731 / 30,983 = 7.51 per pharmacy, matches the 7.5 printed. Findings sit in sections 2 to 6. Untouched by the change.",
-      "fix": [
-        "Add two to five headline findings under the lede, each from the page's own figures, with ClinX-calculated totals labelled."
-      ]
-    },
-    "U5": {
-      "result": "FAIL",
-      "note": "Sections and tables have headings, but part 5 (#holders .rx-text) restates the end values printed on the chart without giving the point it shows. Branch edits to #count and #laws text do not affect this: untouched by the change.",
-      "fix": [
-        "src/pages/registry/index.astro #holders .rx-text: state the point (which owner group grew or fell and when) instead of repeating the end values."
-      ]
-    },
-    "S1": {
-      "result": "FAIL",
-      "note": "gapHistogram at 1366 shows sibling-block gaps of 12, 16, 24, 32, 56, 90 and 225 px in sections, more than one spacing step for one kind of gap (e.g. p.rx-text to figure 32, rx-pair to rx-callout 56, figure to table.rx-mini 24). The new #corrections section reuses .rx-section so adds no new step. Untouched by the change.",
-      "fix": [
-        "registry.css: set one gap token for block-to-block spacing inside .rx-section .wrap and use it for figure, table, callout and list gaps."
-      ]
-    },
-    "S2": {
-      "result": "FAIL",
-      "note": "measure.json noteGaps at 1366 and 375: table above p.rx-small, 0 px (y 7509 / 10800), the insurer-owned note in #distance touching its table; figcaption under ul.rx-legend 12 px; under p.rx-cohort-note 16 px. Notes sit at different distances. The branch did not edit these blocks: untouched by the change.",
-      "fix": [
-        "registry.css .rx-small and figcaption: one margin-top token (for example 12 px) for every note under a card or table; fix the 0 px note in #distance."
-      ]
-    },
-    "S3": {
-      "result": "FAIL",
-      "note": "Page uses the full-bleed header.rx-head band; its 340B siblings /scorecard/ and /laws/ use PageHead, so title and way back sit differently. The added corrections block is a plain .rx-section, no box in box. Untouched by the change.",
-      "fix": [
-        "Move the title and trail to PageHead as on /scorecard/ and /laws/, or document registry as the one hero page and align the way back with the siblings."
-      ]
-    },
-    "T1": {
-      "result": "FAIL",
-      "note": "At 375 px document.documentElement.scrollWidth = 511 with details closed (measure.json 375-light overflow.pageScrollWidth 511); tables measured 468, 640, 368 and 495 px wide at 375 (rx-mail in #chains 495). 1366: 1366, no scroller. Untouched by the change (no table edit in the diff).",
-      "fix": [
-        "registry.css: at 375 px restructure .rx-mail, #count table and the #distance table (stack rows as lines) so scrollWidth stays at most 375."
-      ]
-    },
-    "T2": {
-      "result": "FAIL",
-      "note": "Figures are right-aligned in tabular numerals, but the #distance table has long headings ('Other arrangements in another state') with no key, one cell mixes a count and a share, and value columns of .rx-mail differ in width; at 375 the tables are squeezed past the viewport. Untouched by the change.",
-      "fix": [
-        "Shorten the headings and add a key; split count and share into two columns; equalise value column widths; restructure at 375 px."
-      ]
-    },
-    "D1": {
-      "result": "PASS",
-      "note": "measure.json dollars: withCents 0, no long tails, no dollar figures on the page; nothing to display with cents."
-    },
-    "D2": {
-      "result": "PASS",
-      "note": "jsOff.figuresMissingWithoutJs is empty (text length 16,786 with JS, 16,134 without; the difference is the scroll-story chrome). Figures, tables, findings and source links present without scripts."
-    },
-    "D3": {
-      "result": "PASS",
-      "note": "Reachable from the 340B menu and footer 'Registry history' (two clicks from home); the page holds everything about the registry history in one place."
-    },
-    "D4": {
-      "result": "N/A",
-      "note": "The page does not ask the reader to pick a state; its two tile maps are displays of share by state and law year."
-    },
-    "Q1": {
-      "result": "FAIL",
-      "note": "Beside refs/whose-pharmacies (sample1-1366-light-first-screen.png): registry matches or beats it on the dark hero, readout figure, annotated chart, and direct labels. It is plainly below it on the opening: whose-pharmacies names its readers (state lawmakers, clinics and associations) and leads with three findings and a dated corrections box; registry names no reader, leads with counts, and breaks at 375 px (scrollWidth 511). Untouched by the change.",
-      "fix": [
-        "Name the readers and lead with findings as /writing/whose-pharmacies/ does.",
-        "Fix the 375 px overflow (T1)."
-      ]
-    },
-    "Q2": {
-      "result": "FAIL",
-      "note": "Computed radii: 2, 3, 6 px (pass); 14 px x13 (details.rx-table, div.rx-lapse), 20 px (ul.nav-panel), 999 px x9 (a.skip-link and the filled dark '340B' header pill in sample1-1366-light-first-screen.png). Pills and 14/20 px radii are outside 4/6/8/10. Untouched by the change.",
-      "fix": [
-        "registry.css details.rx-table, .rx-lapse: radius 10 px.",
-        "Shared nav pill (shared unit): shape from the 4/6/8/10 scale."
-      ]
-    },
-    "Q3": {
-      "result": "PASS",
-      "note": "measure.json lowContrast empty in 1366-light, 1366-dark, 375-light and 375-dark; the hero is dark in both themes, charts keep their meaning. I did not open the dark shots visually, so this is a measured pass only."
-    },
-    "Q4": {
-      "result": "FAIL",
-      "note": "The lede ends on a slogan ('those dates tell a story no single day of the registry shows') and 'Fewer pharmacies, more ties' is a neat contrast pair (untouched). Caused by this branch: the July 2020 limit (one maker, one product, widened in autumn, others followed) is said four times on one page: story step '2021 to 2023', #laws .rx-text, the 2020 event row, and the Corrections section; the 5 April 2010 / 5 March publication date is also said in the story step, #count, the 2010 event row and the corrections. At eaf7aaa the Corrections paragraph is still one long block; its last sentence ('The shading and the footer use January 2017, the later of the two') is accurate but repeats the shading date already in the figcaption.",
-      "fix": [
-        "Cut the repeated July 2020 and April 2010 sentences to one place each (keep the event rows and the corrections).",
-        "Split the Corrections paragraph into one short item per correction.",
-        "Replace the lede slogan with a finding."
-      ]
-    }
+    "U1": { "result": "FAIL", "note": "First screen at 1366 (sample1-1366-light-first-screen.png): H1 'How 340B reached the pharmacy counter', a lede on what the registry keeps, then 232,731 and four readout cells. No reader is named and no reason it matters is given. The lede ends 'those dates tell a story no single day of the registry shows'. a8a08d5 changed only the head.", "fix": ["src/pages/registry/index.astro p.rx-lede: name the readers (e.g. state lawmakers, health center and clinic pharmacy staff) and why the count matters to them.", "Replace 'tell a story no single day of the registry shows' with a finding."] },
+    "U2": { "result": "PASS", "note": "Pick, compare and change over time are all present: the cohort area chart with its scroll story, section chips, the distinct-pharmacies and per-pharmacy trend charts, the share-by-holding-size chart, the then-and-now state maps with a year slider, ranked receiving states and state pairs, the law-aligned chart with state chips, and per-state small multiples (sample1-1366-dark.png, source lines 316 to 606)." },
+    "U3": { "result": "FAIL", "note": "footer.rx-source (line 618) names the 340B OPAIS Covered Entity Daily Export of 23 November 2026 but links only to the repository's notes, not to the export. The event rows link their sources; the headline counts and chart captions have no one-step link to the dataset.", "fix": ["src/pages/registry/index.astro footer.rx-source: link the dated OPAIS export (or its OPAIS page) beside the source line and beside each chart caption.", "Name any downloadable file with its date."] },
+    "U4": { "result": "FAIL", "note": "The page leads with counts (232,731; 30,983; 65,429; 39%; 1,352), not two to five findings; the findings sit in parts 1 to 6. Recomputed from history.json: 91,911 / 232,731 = 39.5%, shown as 39%. From the page: 96,572 / 232,731 = 41.5%, shown as 41%; 232,731 / 30,983 = 7.51, shown as 7.5. All match.", "fix": ["Add two to five headline findings under the lede, each from the page's own figures, with ClinX-calculated totals labelled as such."] },
+    "U5": { "result": "FAIL", "note": "Sections and tables have headings, but part 5 (#holders .rx-text, line 545) restates the end values the chart prints instead of stating the point.", "fix": ["src/pages/registry/index.astro #holders .rx-text: state the point (which holder group grew or fell, and when) instead of repeating the end values."] },
+    "S1": { "result": "FAIL", "note": "1366 gapHistogram between blocks inside sections includes 12, 16, 24, 32, 56, 90 and 225 px (e.g. p.rx-text to figure 32, rx-pair to rx-callout 56, figure to table.rx-mini 24). 375 adds 203 and 221 px story spacing. More than one step for one kind of gap. registry.css is unchanged since the sweep.", "fix": ["src/styles/registry.css: set one gap token for block-to-block spacing inside .rx-section .wrap and use it for figure, table, callout and list gaps."] },
+    "S2": { "result": "FAIL", "note": "measure noteGaps: table then p.rx-small at 0 px (y 7506 at 1366, y 10796 at 375). This is the insurer-owned note in #distance (line 441) touching its table. Other notes sit 12 px (figcaption) or 16 px (p.rx-cohort-note) from their blocks.", "fix": ["src/styles/registry.css .rx-small and figcaption: one margin-top token (e.g. 12 px) for every note under a card or table; fix the 0 px note in #distance."] },
+    "S3": { "result": "FAIL", "note": "The page uses the full-bleed header.rx-head band (line 290), while its 340B siblings /scorecard/ and /laws/ use PageHead, so the title and the way back sit differently (compare sample1-1366-light-first-screen.png with the laws shot).", "fix": ["Move the title and trail to PageHead as on /scorecard/ and /laws/, or align the rx-head trail and way back with the siblings."] },
+    "T1": { "result": "FAIL", "note": "375: pageScrollWidth 511 (tooWide: table, caption and rows to right 485). Table widths at 375: 468, 640, 368 and 495 px. 1366: 1366, no scrollers.", "fix": ["src/styles/registry.css: at 375 px restructure .rx-mail, the #count table and the #distance table (stack rows as lines) so scrollWidth stays at or under 375."] },
+    "T2": { "result": "FAIL", "note": "Figures are right-aligned in tabular numerals. But the #distance table has long headings ('Other arrangements in another state') with no key. One cell mixes a count and a share (line 158). Value columns in .rx-mail differ in width. At 375 the 4-column tables are squeezed past the viewport (640 px).", "fix": ["Shorten the #distance headings and add a key; split count and share into two columns; give value columns one width; restructure at 375 px."] },
+    "D1": { "result": "PASS", "note": "No dollar figures (withCents 0, noCents [], longTails [])." },
+    "D2": { "result": "PASS", "note": "jsOff: text length 16,786 with scripts and 16,134 without; figuresMissingWithoutJs []. The difference is the scroll-story and slider chrome." },
+    "D3": { "result": "PASS", "note": "In the 340B menu and the footer 'Registry history', within two clicks of home. Everything about the registry history is on this one page; asideNav true." },
+    "D4": { "result": "N/A", "note": "The page does not ask the reader to pick a state; its tile maps display share by state and law year." },
+    "Q1": { "result": "FAIL", "note": "This page is itself a Q1 reference, compared here with /writing/whose-pharmacies/ (refs shot). It matches that page on the dark hero, readout figures, annotated cohort chart and direct end labels (sample1-1366-dark.png). It is plainly below it on the opening (no named reader, no findings) and on small screens (375 px scrollWidth 511).", "fix": ["Name the readers and lead with findings as /writing/whose-pharmacies/ does (U1, U4).", "Fix the 375 px overflow (T1)."] },
+    "Q2": { "result": "FAIL", "note": "Computed radii at 1366: 2 px x18 (span.dot), 3 px x29 (span.rx-key), 6 px x60, 8 px x13, 10 px x2. At 375 the same 2 and 3 px sets. The 2 and 3 px radii are outside 4/6/8/10.", "fix": ["src/styles/registry.css span.dot and .rx-key: radius 4 px, or 0 for line keys."] },
+    "Q3": { "result": "PASS", "note": "lowContrastCount 0 in 1366-light, 1366-dark, 375-light and 375-dark. In sample1-1366-dark.png the hero, cohort chart, callout '83', share chart and events list keep their meaning on dark surfaces, and no light box is left over. Doubt, not settled: story cards not in focus are dimmed to opacity 0.55 (registry.css line 1161), and in the full-page dark shot every card is in that state and reads dim. The contrast measure does not count opacity, and I did not compute the effective contrast. Each card returns to opacity 1 when it scrolls into focus (line 1163)." },
+    "Q4": { "result": "FAIL", "note": "New head checked against the page: the title '340B contract pharmacy arrangements since 2010, month by month' and the description's 'month by month since January 2010', '232,731 on 1 November 2026', '39% with the pharmacy in another state' and 'Counts before January 2017 are a lower bound' all match history.json, the hero and the footer. The earlier two-colon sentence is gone. Unchanged page text: the lede ends on a slogan ('a story no single day of the registry shows'). 'Fewer pharmacies, more ties' is a neat contrast pair. The July 2020 limit is told in the 2021-2023 story step, #laws, the 2020 event row and the Corrections section. The Corrections section is one long paragraph.", "fix": ["Replace the lede slogan with a finding.", "Cut the repeated July 2020 and April 2010 sentences to one place each.", "Split the Corrections paragraph into one short item per correction."] }
   },
   "shots": {
-    "1366-light": {
-      "path": "templates/registry/index/6e9610b695ad/1366-light.jpg",
-      "sha256": "sha256:591fd6213ad22f647668ea5d43433e67937e3b736ba7cfb2c5d821d1b703e5fc"
-    },
-    "1366-dark": {
-      "path": "templates/registry/index/6e9610b695ad/1366-dark.jpg",
-      "sha256": "sha256:1da58d23d175fdfc54c8b6f37527c337dd0644381d0d5fac2e23f63bcb583b22"
-    },
-    "375-light": {
-      "path": "templates/registry/index/6e9610b695ad/375-light.jpg",
-      "sha256": "sha256:88de7cc2e84c95f5db0c1b4cc28b62af15aba07b50b5561e682915a54d5d72dc"
-    },
-    "375-dark": {
-      "path": "templates/registry/index/6e9610b695ad/375-dark.jpg",
-      "sha256": "sha256:6035d478993fa967b7fcb112fbe44710dcc973e1931bf29883d50decaa09d950"
-    }
+    "1366-light": { "path": "templates/registry/index/80762b56c183/1366-light.jpg", "sha256": "sha256:9ac97cf9a925fad93e17a15bbf91917d9acb31181da97fcb84b5874ae2c8802f" },
+    "1366-dark": { "path": "templates/registry/index/80762b56c183/1366-dark.jpg", "sha256": "sha256:641c3169fd7401c945f789d01fc46441cb534bc17d22e083feb7ed037cf078cf" },
+    "375-light": { "path": "templates/registry/index/80762b56c183/375-light.jpg", "sha256": "sha256:4353936a191f2afbc6d09c9fedc4801fa90e3721c635b1631185c121a7167db9" },
+    "375-dark": { "path": "templates/registry/index/80762b56c183/375-dark.jpg", "sha256": "sha256:81ef457f85fad9f043c5ba08c761894be46af3b3a356d83f6f1c0e795349965f" }
   },
   "correction": {
-    "previous": {
-      "source": "reviews/_sweep-at-start.json",
-      "hash": "sha256:757e70296e03e77d984f3e2638ad0f246f7c6fbf2bb6ecc1cca4605bc7b0e7cd"
-    },
-    "owes": [
-      "Q1",
-      "Q2",
-      "Q4",
-      "S1",
-      "S2",
-      "S3",
-      "T1",
-      "T2",
-      "U1",
-      "U3",
-      "U4",
-      "U5"
-    ]
+    "previous": { "source": "reviews/_sweep-at-start.json", "hash": "sha256:757e70296e03e77d984f3e2638ad0f246f7c6fbf2bb6ecc1cca4605bc7b0e7cd" },
+    "owes": ["Q1", "Q2", "Q4", "S1", "S2", "S3", "T1", "T2", "U1", "U3", "U4", "U5"]
   },
-  "corrections": {
-    "date": "2026-12-01",
-    "note": "The many-pharmacies change is dated 5 April 2010 (published 5 March) with its written-contract condition; July 2020 is one maker and one product; the chart caption and the events list give the two dates the record of endings starts, and the shading and footer use the later one."
-  }
+  "corrections": { "date": "2026-12-02", "note": "The page title said 'The 340B registry since 2010' and now says '340B contract pharmacy arrangements since 2010, month by month'. The description said 'Contract pharmacy arrangements in the federal 340B registry, month by month since January 2010: 232,731 on 1 November 2026, 39% with a pharmacy in another state. Rebuilt from the dates the registry records.' It now says 'Contract pharmacy arrangements in the federal 340B registry, month by month since January 2010. 232,731 on 1 November 2026, 39% with the pharmacy in another state. Counts before January 2017 are a lower bound. Rebuilt from the dates the registry records.'" }
 }

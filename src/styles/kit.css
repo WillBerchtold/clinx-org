@@ -1275,6 +1275,90 @@ a.k-row:hover .k-row-meta svg {
   }
 }
 
+/* ---------- A dated list: a day on the left, what happened on the right (KEvents) ---------- */
+
+.k-events > ol {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--line);
+  list-style: none;
+}
+.k-events li {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  gap: 0 var(--s5);
+  align-items: start;
+  padding: var(--s4) 0;
+}
+.k-events li + li {
+  border-top: 1px solid var(--line);
+}
+/* A second event on the same day sits under the first. The day is drawn once and read out for each. */
+.k-events li.is-same {
+  padding-top: 0;
+  border-top: 0;
+}
+.k-events li.is-same .k-event-day > [aria-hidden] {
+  visibility: hidden;
+}
+.k-event-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s1);
+}
+.k-event-day > span {
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+.k-event-day strong {
+  font: 750 1.5rem/1 var(--display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.k-event {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  min-width: 0;
+}
+.k-event-head,
+.k-event-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--s3);
+}
+.k-event-kind,
+.k-event-head a,
+.k-event-more a {
+  font-weight: 650;
+}
+blockquote.k-event-say {
+  margin: 0;
+}
+.k-event-kind.is-frame {
+  color: var(--accent);
+}
+.k-event-say,
+.k-event-title,
+.k-event-more {
+  max-width: var(--measure);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.k-event-title,
+.k-event-more {
+  color: var(--muted);
+}
+
 /* ---------- Running text ---------- */
 
 .k-prose {
@@ -2116,6 +2200,16 @@ a.k-pager-side:hover .k-pager-name {
   }
   .k-page [data-k-legacy='state-map'] .tilemap .abbr {
     font-size: 1rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .k-events li {
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    gap: 0 var(--s4);
+  }
+  .k-event-day strong {
+    font-size: 1.25rem;
   }
 }
 

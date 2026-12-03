@@ -29,6 +29,7 @@ import KCode from '../../../components/kit/KCode.astro';
 import KMore from '../../../components/kit/KMore.astro';
 import KMoreList from '../../../components/kit/KMoreList.astro';
 import KPerson from '../../../components/kit/KPerson.astro';
+import KEvents from '../../../components/kit/KEvents.astro';
 import KImage from '../../../components/kit/KImage.astro';
 import KDiffs from '../../../components/kit/KDiffs.astro';
 import KPager from '../../../components/kit/KPager.astro';
@@ -43,6 +44,8 @@ import { TEMPLATE_TYPES, TYPE_WORDS } from '../../../lib/kit-types';
 import { MEDICARE_DATA, MEDICARE_DOWNLOADS, areaFactors, localityName, medicareFile, rateLine, signed } from '../../../lib/hc-medicare';
 import { formatDay } from '../../../lib/hc-records';
 import { parseCsv } from '../../../lib/csv';
+import { byMonth, getCalendar, latestSteps, CALENDAR_HOME } from '../../../lib/calendar';
+import { datedEvents } from '../../../lib/kit-calendar';
 import { drawFiguresInText, parseCents } from '../../../lib/money';
 import { formatFigure, getDataset } from '../../../lib/data';
 import { REGISTRY_READ_ON, REPORTING_GROUPS, STATE_REGISTRY, scorecardMapCards, stateName, statesWith, tileMapSvg } from '../../../lib/states';
@@ -74,6 +77,9 @@ const pathOf = (t: PageType): string => (t === 'hub' ? ROOT : `${ROOT}${t}/`);
 const recordPath = (y: number): string => (y === RECORD_YEARS[0] ? pathOf('record') : `${ROOT}record/${y}/`);
 const typeLinks = PAGE_TYPES.map((t) => ({ href: pathOf(t), label: TYPE_WORDS[t].name, current: t === view }));
 /** A file of the site's own repository, where a reader can open it. */
+// A dated list for the hub page: the newest month of the 340B calendar's latest steps.
+const newestMonth = byMonth(latestSteps(getCalendar(), 5))[0];
+if (!newestMonth) throw new Error('The calendar has no step to show');
 const repoFile = (path: string): Source => ({ href: `${REPOSITORIES.site}/blob/main/${path}`, label: path });
 const trail = (label: string) => [{ label: 'Design standard', href: ROOT }, { label }];
 const READER = 'People who build and review ClinX pages';
@@ -345,6 +351,7 @@ const side = { back: { href: ROOT, label: 'Design standard' }, groups: [{ label:
               { part: 'KTag, KTagKey', does: 'A small label on a thing, and the line that says what each label means', see: { text: 'Directory', href: `${pathOf('directory')}#states` } },
               { part: 'KCode', does: 'An address or a command to copy', see: { text: 'This page', href: '#checks' } },
               { part: 'KPager', does: 'The record before and the record after, and the list they belong to', see: { text: 'Record', href: pathOf('record') } },
+              { part: 'KEvents', does: 'A dated list: the day, the kind, the links, the official words', see: { text: 'This page', href: '#events' } },
               { part: 'KMore, KMoreList', does: 'Detail a reader opens, there with scripts off', see: { text: 'Record', href: `${pathOf('record')}#years` } },
               { part: 'KHead, with a lead', does: 'The findings in the head: one figure large, two to four beside it', see: { text: 'Report', href: pathOf('report') } },
               { part: 'KDiffs', does: 'Pairs of figures that differ, each with its gap, note and rule', see: { text: 'This page', href: '#diffs' } },
@@ -379,6 +386,10 @@ const side = { back: { href: ROOT, label: 'Design standard' }, groups: [{ label:
           <div class="k-prose">
             <p>With <code>--browser</code> and the folder that holds the browser library, the same command also opens the kit pages at two widths, in the light and the dark scheme, and with scripts off.</p>
           </div>
+        </KSection>
+        <KSection id="events" title="A dated list, a day on the left" point="The newest steps on the 340B calendar. A row holds the kind of step, its links, the official words and the official page.">
+          <KEvents id="events-newest" title={newestMonth.label} events={datedEvents(newestMonth.events, { showPlace: true })} />
+          <KActions actions={[{ href: CALENDAR_HOME, label: 'The whole calendar', kind: 'ghost' }]} />
         </KSection>
         <KSection id="diffs" title="Two figures that differ sit side by side" point={`Idaho's report for 2025 has ${numberWordCap(diffs.length).toLowerCase()} places where two of its figures differ. Both are kept as printed.`}>
           <KDiffs items={diffs} label="Differences found within Idaho's 2025 report">

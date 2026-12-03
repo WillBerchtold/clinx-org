@@ -1,0 +1,66 @@
+---
+/**
+ * A dated list (rubric S3, T1): the events of one month or one record, a day on the left and what
+ * happened on the right. Rows, not boxes. A row holds what a table cell cannot: the kind of event,
+ * up to two links (the place, the bill or the notice), the official words, short details, and a link
+ * to the official page. A second event on the same day sits under the first, and the day is shown once
+ * and still read out for each. The official words are a quotation, so the checks read them as the
+ * source's words and not the page's; a line in ClinX's words (`ours`) is a plain paragraph.
+ *
+ * The events are drawn in the order given. Each list has a heading (a month, "Coming up").
+ */
+import { must, type Dated } from '../../lib/kit';
+
+interface Props {
+  id: string;
+  /** The heading of the list: "November 2026". */
+  title: string;
+  events: readonly Dated[];
+}
+const { id, title, events } = Astro.props;
+const where = `${Astro.url.pathname}: dated list "${id}"`;
+must(events.length > 0, `${where} has no event; leave the list out`);
+const dayOf = (iso: string): Date => {
+  must(/^\d{4}-\d{2}-\d{2}$/.test(iso), `${where}: a day is written as 2026-11-09, not "${iso}"`);
+  return new Date(`${iso}T00:00:00Z`);
+};
+const short = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'UTC' });
+const long = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+for (const e of events) {
+  must((e.links?.length ?? 0) <= 2, `${where}: an event takes two links at most beside its kind ("${e.kind}", ${e.day})`);
+  must(e.say.trim() !== '' && e.official.href !== '', `${where}: every event has its official words and its official page (${e.kind}, ${e.day})`);
+}
+---
+
+<div class="k-events k-block" id={id} data-k-part="events">
+  <h3 class="k-label" id={`${id}-h`}>{title}</h3>
+  <ol aria-labelledby={`${id}-h`}>
+    {
+      events.map((e, i) => {
+        const date = dayOf(e.day);
+        const same = i > 0 && events[i - 1]!.day === e.day;
+        return (
+          <li class:list={{ 'is-same': same }}>
+            <time class="k-event-day" datetime={e.day}>
+              <span aria-hidden="true">{short.format(date)}</span>
+              <strong aria-hidden="true">{date.getUTCDate()}</strong>
+              <span class="visually-hidden">{long.format(date)}</span>
+            </time>
+            <div class="k-event">
+              <p class="k-event-head">
+                <span class:list={['k-event-kind', { 'is-frame': e.frame }]}>{e.kind}</span>
+                {e.links?.map((l) => <a href={l.href}>{l.label}</a>)}
+              </p>
+              {e.title && <p class="k-event-title">{e.title}</p>}
+              {e.ours ? <p class="k-event-say">{e.say}</p> : <blockquote class="k-event-say">{e.say}</blockquote>}
+              <p class="k-event-more">
+                {e.more?.filter((part) => part !== '').map((part) => <span>{part}</span>)}
+                <a href={e.official.href}>{e.official.label}</a>
+              </p>
+            </div>
+          </li>
+        );
+      })
+    }
+  </ol>
+</div>

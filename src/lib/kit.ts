@@ -153,6 +153,28 @@ export type Cell =
       tag?: Tag;
     };
 
+/** One event of a dated list (KEvents): the day, what kind of event it is, and the official words. */
+export interface Dated {
+  /** The day, ISO: "2026-11-09". */
+  day: string;
+  /** The kind of event, in a word or two: "Hearing", "Comment deadline". */
+  kind: string;
+  /** True for a kind that frames the others, such as a session's first or last day. It is set in the accent colour. */
+  frame?: boolean;
+  /** Up to two links beside the kind: the place, then the bill or the notice. */
+  links?: readonly { href: string; label: string }[];
+  /** The title of the bill or the document, one quieter line. */
+  title?: string;
+  /** The official words: the step as recorded, the hearing's name. */
+  say: string;
+  /** True when `say` is in ClinX's words, not the source's. It is then not drawn as a quotation. */
+  ours?: boolean;
+  /** Short details in the source's words: the time, the committee, the room. */
+  more?: readonly string[];
+  /** The official page of the event. Every event has one. */
+  official: { href: string; label: string };
+}
+
 /** One download: a named, dated file. */
 export interface Download {
   href: string;

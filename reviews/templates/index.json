@@ -1,45 +1,45 @@
 {
  "template": "index",
- "hash": "sha256:319c354cbe0c18e8221f4b51517519f1c22ab49045cb42caf1864557b3c0a700",
- "date": "2026-12-02",
+ "hash": "sha256:7339bb72132c11e834181eb8ffa19b046e6421bbd5c7ade83f7ba3d523f5fc08",
+ "date": "2026-12-03",
  "verdict": "PASS",
  "reviewer": {
   "role": "checker",
-  "agent": "checker-kit-parts-d",
-  "run": "ad6ef5c5bd4e7a9d0",
-  "date": "2026-12-02"
+  "agent": "checker-kit-events",
+  "run": "a243a11ecf8884485",
+  "date": "2026-12-03"
  },
  "builder": {
-  "agent": "git:56c1ced"
+  "agent": "git:4ebe40c"
  },
  "samples": [
   "/"
  ],
- "summary": "Delta review of kit-parts-c..56c1ced. src/pages/index.astro is unchanged; the hash moved through kit.css and the kit's library. The page uses none of the new or changed classes: no k-story, k-callout, k-multiples, k-lapse, k-map, k-trend or k-figure in dist/index.html. It draws the older state map inside data-k-legacy='state-map' with statemap-strip. Under 'The older state map' the diff changes only the heading comment, and the new .k-map rules are scoped to .k-map. Every measure.json value, jsOff included, equals the C run's (checkC/sweep/index). The 375-light kept shot is byte-identical to the record's. I looked at the 1366 light first screen (head, two buttons, the 6/264/3/0 strip) and the 375 dark page (map strip as before). Nothing moved. Shot against 127.0.0.1:4398, the kit-parts-d preview, because BASE 4397 serves another worktree (see the preview record). Doubt: a further delta past the review cap. Lows F3 to F6 carried.",
+ "summary": "Delta review of kit-parts-d..4ebe40c. src/pages/index.astro did not change. Its hash moved through kit.css (new .k-events and .k-event-* rules, plus one rule under 600px) and kit.ts (the Dated type). The page uses none of them: dist/index.html has no 'k-event'. All the new selectors are scoped to .k-events or the new .k-event-* classes. Every measure.json value equals the group D run's (checkD/sweep/index), except one sub-pixel overlap in the 375-light gap histogram (-0.6 then, -0.7 now). The four first-screen PNGs are byte-identical to that run's. The full-page PNGs differ in bytes, but I put the 1366 light full pages side by side and saw no difference. Nothing moved. Not run: browser-mode checks and the test suite.",
  "rubric": {
   "U1": {
    "result": "PASS",
-   "note": "carried; the 1366 light first screen shows the same why, reader and buttons."
+   "note": "Carried; the first-screen PNGs are byte-identical to the D run's."
   },
   "U2": {
    "result": "PASS",
-   "note": "carried; untouched by the diff."
+   "note": "Carried; untouched by the diff."
   },
   "U3": {
    "result": "PASS",
-   "note": "carried; links as measured before."
+   "note": "Carried; the link counts are unchanged in measure.json."
   },
   "U4": {
    "result": "PASS",
-   "note": "carried; the 6 / 264 / 3 / 0 strip is unchanged in the first screen."
+   "note": "Carried; the 6 / 264 / 3 / 0 strip is unchanged in the 1366 light shot."
   },
   "U5": {
    "result": "PASS",
-   "note": "carried; untouched by the diff."
+   "note": "Carried; untouched by the diff."
   },
   "S1": {
    "result": "PASS",
-   "note": "Re-measured: gap histograms equal the C run's at both widths. check-standard text passes."
+   "note": "Re-measured: the gap histograms equal the D run's, except one -0.6 to -0.7 px sub-pixel value at 375 light. check-standard text passes."
   },
   "S2": {
    "result": "PASS",
@@ -47,7 +47,7 @@
   },
   "S3": {
    "result": "PASS",
-   "note": "carried; no changed rule is in use and the page looks as before."
+   "note": "Carried; no changed rule is in use, and the full page at 1366 light looks as before."
   },
   "T1": {
    "result": "PASS",
@@ -55,7 +55,7 @@
   },
   "T2": {
    "result": "N/A",
-   "note": "carried; no table."
+   "note": "Carried; no table."
   },
   "D1": {
    "result": "PASS",
@@ -63,23 +63,23 @@
   },
   "D2": {
    "result": "PASS",
-   "note": "Re-measured: jsOff values equal the C run's, figuresMissingWithoutJs []."
+   "note": "Re-measured: jsOff 4405/4405, figuresMissingWithoutJs []."
   },
   "D3": {
    "result": "PASS",
-   "note": "carried; untouched by the diff."
+   "note": "Carried; untouched by the diff."
   },
   "D4": {
    "result": "PASS",
-   "note": "carried; the legacy map is unchanged (its rules only gained a new heading comment)."
+   "note": "Carried; the legacy map and its rules did not change."
   },
   "Q1": {
    "result": "PASS",
-   "note": "carried; measurements identical, first screen and 375 dark page looked at. Low F3 stays open."
+   "note": "Carried; the 1366 light full page compared with the D run's looks the same. Low F3 stays open."
   },
   "Q2": {
    "result": "PASS",
-   "note": "Re-measured: radii equal the C run's (4, 6, 8, 10 px only)."
+   "note": "Re-measured: radii 4, 6, 8 and 10 px only."
   },
   "Q3": {
    "result": "PASS",
@@ -87,7 +87,7 @@
   },
   "Q4": {
    "result": "PASS",
-   "note": "carried; page text unchanged. Lows F4 to F6 remain."
+   "note": "Carried; the page text did not change. Lows F4 to F6 remain."
   }
  },
  "findings": [
@@ -126,26 +126,26 @@
  ],
  "shots": {
   "1366-light": {
-   "path": "templates/index/319c354cbe0c/1366-light.jpg",
-   "sha256": "sha256:3e8565b4f93e8bb9ea5e4a0447d3220f78f753ee68b044e46a53a3014a21d367"
+   "path": "templates/index/7339bb72132c/1366-light.jpg",
+   "sha256": "sha256:b56146cf1830a0c81943d8e1264f4dd70150ef8e17eea1e6cbdb304886006448"
   },
   "1366-dark": {
-   "path": "templates/index/319c354cbe0c/1366-dark.jpg",
-   "sha256": "sha256:52cb7fd0f7844302ef87ff287a8ed14cbffbde623dde0cdebd391a32a9934cb8"
+   "path": "templates/index/7339bb72132c/1366-dark.jpg",
+   "sha256": "sha256:5f46afa6db2b570a3e4d4bbb38f30f6c5268f46e284affe0e1bb8254a6fa9d86"
   },
   "375-light": {
-   "path": "templates/index/319c354cbe0c/375-light.jpg",
-   "sha256": "sha256:98de4bff1e4b583dc49ac662b6235dddcb13c0fbba6fdaa19d490de4aaa67cd0"
+   "path": "templates/index/7339bb72132c/375-light.jpg",
+   "sha256": "sha256:cf8eed1210a19baa6e1ad9d7abd0f41ee03d369a30f63de67f426599bf88f435"
   },
   "375-dark": {
-   "path": "templates/index/319c354cbe0c/375-dark.jpg",
-   "sha256": "sha256:57b3f3f8bc6d19e0c2ac6785d7c2d038768f413557c1e529475235f0b241aee3"
+   "path": "templates/index/7339bb72132c/375-dark.jpg",
+   "sha256": "sha256:cb7ff4ac97de222af232cdc9d76df7e67759436718710891c13a878ec97169fd"
   }
  },
  "delta": {
-  "of": "sha256:7fba0b5a5b39f5d6abc618f8c19c85391e308ab189bff424f9b57f3adcd7fda5",
-  "run": "af90c656f44108520",
-  "diff": "kit-parts-c..56c1ced -- src/styles/kit.css (new k-story, k-lapse, k-callout, k-multiples, k-map rules; k-trend-at marks; only the heading comment of 'The older state map'), KTrend marks, KFigure id, new KStory/KLapse/KMap/KCallout/KMultiples, kit-story.ts, kit-lapse.ts; index.astro unchanged; the page uses none of the changed rules",
+  "of": "sha256:319c354cbe0c18e8221f4b51517519f1c22ab49045cb42caf1864557b3c0a700",
+  "run": "ad6ef5c5bd4e7a9d0",
+  "diff": "kit-parts-d..4ebe40c -- src/styles/kit.css (new .k-events and .k-event-* rules and one @media (max-width: 600px) block for them), src/lib/kit.ts (Dated type), new KEvents.astro and kit-calendar.ts, [...type].astro, STANDARD.md, the preview claims table; index.astro unchanged; the page uses none of the new rules",
   "fixed": []
  }
 }

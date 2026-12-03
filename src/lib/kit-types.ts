@@ -9,6 +9,7 @@ export const TEMPLATE_TYPES: Readonly<Record<string, PageType>> = {
   '404': 'story',
   'about/index': 'story',
   'bills/[slug]/index': 'record',
+  'bills/family/index': 'story',
   'bills/index': 'directory',
   'calendar/[slug]/index': 'record',
   'calendar/index': 'directory',

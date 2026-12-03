@@ -1,117 +1,305 @@
 ---
 /**
- * Bills that name 340B, the way in: a map (pick a state), Congress, and the newest steps anywhere.
+ * Bills that name 340B, the way in. Page type: directory (STANDARD.md). The frame, head, findings,
+ * sections, table, downloads and side panel are the kit's; the state map is the site's (data-k-legacy).
  * The bills themselves are on each place's page (src/pages/bills/[slug]).
  * Everything shown comes from the bills table (src/lib/bills.ts).
  */
-import StateMap from '../../components/StateMap.astro';
-import '../../styles/scorecard.css';
-import '../../styles/laws.css';
-import '../../styles/bills.css';
-import Base from '../../layouts/Base.astro';
-import PageHead from '../../components/PageHead.astro';
+import KPage from '../../components/kit/KPage.astro';
+import KHead from '../../components/kit/KHead.astro';
+import KFindings from '../../components/kit/KFindings.astro';
+import KSection from '../../components/kit/KSection.astro';
+import KSplit from '../../components/kit/KSplit.astro';
+import KNoted from '../../components/kit/KNoted.astro';
+import KLinks from '../../components/kit/KLinks.astro';
+import KTable from '../../components/kit/KTable.astro';
+import KDownloads from '../../components/kit/KDownloads.astro';
+import KSideNav from '../../components/kit/KSideNav.astro';
+import KMap from '../../components/kit/KMap.astro';
+import KCorrection from '../../components/kit/KCorrection.astro';
+import { STATES, stateMapSvg } from '../../lib/state-map';
+import { count, type Download, type Finding, type LinkRow, type Source } from '../../lib/kit';
 import { formatDate } from '../../lib/data';
-import { BILLS_HOME, CONGRESS, billHref, billsMapSvg, billsPath, getBills, latestSteps, placeName, statesWithBills, stepOf, billsMapCards } from '../../lib/bills';
-import { LAWS_HOME } from '../../lib/laws';
+import { stateName } from '../../lib/states';
+import { BILLS_HOME, CONGRESS, billHref, billsPath, getBills, latestSteps, placeName, statesWithBills, stepOf } from '../../lib/bills';
+import { LAWS_HOME, LAW_KINDS, getLaws } from '../../lib/laws';
+import { getCalendar } from '../../lib/calendar';
+import { FAMILY_HOME, getFamily } from '../../lib/bill-family';
+import { REPOSITORIES } from '../../lib/site';
 
 const data = getBills();
+const retrieved = formatDate(data.retrieved);
 const states = statesWithBills(data);
 const federal = data.bills.filter((b) => b.place === CONGRESS);
-const inStates = data.bills.length - federal.length;
+const stateBills = data.bills.filter((b) => b.place !== CONGRESS);
 const about = federal.filter((b) => b.role === 'main').length;
-const federalLaws = federal.filter((b) => stepOf(b) === 5).length;
-const stateLaws = data.bills.filter((b) => b.place !== CONGRESS && stepOf(b) === 5).length;
-const newest = latestSteps(data, 6);
-const arrow = 'M3 9h12M10 4l5 5-5 5';
-/** A long official title, cut at a word so a row stays short. The whole title is on the bill's card. */
-const short = (title: string): string => (title.length <= 96 ? title : `${title.slice(0, 96).replace(/\s+\S*$/, '')}…`);
+const federalLawBills = federal.filter((b) => stepOf(b) === 5);
+const federalLaws = federalLawBills.length;
+const federalLawsPart = federalLawBills.filter((b) => b.role === 'part').length;
+const laws = getLaws();
+const lawPageStates = new Set(laws.laws.map((l) => l.state));
+// A bill whose last recorded stage is a death still passed a chamber if a passing vote is recorded for it.
+const passedVote = new Set(
+  getCalendar()
+    .events.filter((e) => e.kind === 'vote on passage' && /\bpassed\b/i.test(e.what) && !/fail/i.test(e.what))
+    .map((e) => e.billId),
+);
+const passedChamber = (b: (typeof data.bills)[number]): boolean => stepOf(b) >= 3 || (b.stage === 'Did not pass' && passedVote.has(b.billId));
+const words = (n: number, one: string, many: string): string => `${count(n)} ${n === 1 ? one : many}`;
+
+// Each state: its bills, how many passed at least one chamber, how many became law.
+const byState = [...new Set(stateBills.map((b) => b.place))].map((code) => {
+  const bills = stateBills.filter((b) => b.place === code);
+  return {
+    code,
+    name: stateName(code),
+    bills: bills.length,
+    chamber: bills.filter(passedChamber).length,
+    law: bills.filter((b) => stepOf(b) === 5).length,
+  };
+});
+byState.sort((a, b) => b.bills - a.bills || b.law - a.law || a.name.localeCompare(b.name));
+const top = byState[0]!;
+const topTied = byState.filter((s) => s.bills === top.bills);
+const stateLaws = stateBills.filter((b) => stepOf(b) === 5);
+const lawStates = new Set(stateLaws.map((b) => b.place));
+const passedOne = stateBills.filter(passedChamber).length;
+const cp = stateBills.filter((b) => b.kinds.includes('contract-pharmacy'));
+// Laws whose text as passed no longer names 340B: earlier text did, the law names it only in its title.
+const mentionLaws = stateLaws.filter((b) => b.role === 'mention');
+const titleOnlyLaws = stateLaws.filter((b) => b.role === 'mention' && b.namedIn.includes('earlier text') && !b.namedIn.includes('text') && !b.namedIn.includes('summary'));
+const unread = stateBills.filter((b) => b.role === '');
+const unreadCp = unread.filter((b) => /contract/i.test(b.title) && /pharmac/i.test(b.title));
+const federalEarlierOnly = federalLawBills.filter((b) => !b.namedIn.includes('text') && !b.namedIn.includes('summary') && !b.namedIn.includes('title'));
+const names = (xs: readonly string[]): string => (xs.length < 2 ? (xs[0] ?? '') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+
+const table: Source = { href: '/data/#bills', label: 'The ClinX bills table', date: `retrieved ${retrieved}` };
+const stateOrigin: Source = { href: `${REPOSITORIES.bills}#what-works-today`, label: 'The ClinX bills data, found with Open States and read on the legislatures’ own pages', date: `retrieved ${retrieved}` };
+const federalOrigin: Source = { href: 'https://www.govinfo.gov/bulkdata/BILLSTATUS', label: 'GPO bill status files', date: `retrieved ${retrieved}` };
+const findings: Finding[] = [
+  { figure: count(states.length), say: `states have a bill listed here that names 340B, in sessions from 2025 on`, source: stateOrigin, calculated: true },
+  { figure: count(stateLaws.length), say: `of the ${count(stateBills.length)} state bills listed here became law, in ${words(lawStates.size, 'state', 'states')}`, source: stateOrigin, calculated: true },
+  { figure: count(cp.length), say: `of the ${count(stateBills.length - unread.length)} state bills read so far deal with contract pharmacies, more than any other kind`, source: table, calculated: true },
+  { figure: count(federal.length), say: `bills in the ${federal[0]?.session ?? 'Congress'} listed here name or named 340B`, source: federalOrigin, calculated: true },
+];
+
+const kindLabel = new Map(laws.kinds.map((k) => [k.kind, k.label]));
+const kindRows = LAW_KINDS.map((k) => {
+  const bills = stateBills.filter((b) => b.kinds.includes(k));
+  return { kind: k, n: bills.length, states: new Set(bills.map((b) => b.place)).size, law: bills.filter((b) => stepOf(b) === 5).length };
+})
+  .filter((k) => k.n > 0)
+  .sort((a, b) => b.n - a.n)
+  .map((k) => ({ name: kindLabel.get(k.kind) ?? k.kind, bills: { text: String(k.n), value: k.n }, states: String(k.states), law: String(k.law) }));
+const lawKinds = [...kindRows].sort((a, b) => Number(b.law) - Number(a.law));
+const mentionOnly = stateBills.filter((b) => b.role === 'mention' && b.kinds.length === 0).length;
+
+const stateRows = byState.map((s) => ({
+  name: { text: s.name, href: billsPath(s.code) },
+  bills: { text: String(s.bills), value: s.bills },
+  chamber: String(s.chamber),
+  law: String(s.law),
+}));
+
+const newest: LinkRow[] = latestSteps(data, 6).map((bill) => ({
+  href: bill.billUrl || billHref(bill),
+  title: `${placeName(bill.place)} ${bill.bill}`,
+  say: bill.latestAction,
+  meta: formatDate(bill.latestActionDate),
+}));
+
+const monthBack = new Date(`${data.retrieved}T00:00:00Z`);
+monthBack.setUTCMonth(monthBack.getUTCMonth() - 1);
+const stepsInMonth = latestSteps(data, 6).filter((b) => b.latestActionDate >= monthBack.toISOString().slice(0, 10)).length;
+const family = getFamily();
+const famBills = [...family.members.values()].filter((m) => m.type === 'bill').length;
+
+const doors: LinkRow[] = [
+  { href: billsPath(CONGRESS), title: 'Congress', say: `The bills listed for the ${federal[0]?.session ?? ''} that name 340B: what each does or would do, and where to read it. ${count(about)} are about the program itself${federalLaws === 0 ? '.' : `; ${federalLawsPart === federalLaws ? `the ${count(federalLaws)} that became law are not about the program as a whole` : `${count(federalLaws)} became law`}${federalEarlierOnly.length ? `; ${names(federalEarlierOnly.map((b) => b.bill))} named 340B only in earlier text, and the law as passed does not` : ''}.`}` },
+  { href: FAMILY_HOME, title: 'The bill family tree', say: 'Many state bills on contract pharmacies share whole passages, word for word: which ones, and which became law.' },
+  { href: LAWS_HOME, title: 'State laws', say: 'The 340B laws states already have, by kind.' },
+];
+
+// The map: a filled tile is a state where a bill became law; an outlined one, a state with bills and no law from them.
+const lawCount = new Map(byState.map((s) => [s.code, s]));
+const mapSvg = stateMapSvg({
+  id: 'bills-map',
+  title: 'States with a bill that names 340B',
+  desc: `A grid of the 50 states and the District of Columbia. A bill became law in: ${byState.filter((s) => s.law > 0).map((s) => s.name).sort().join(', ')}. Bills, none became law: ${byState.filter((s) => s.law === 0).map((s) => s.name).sort().join(', ')}.`,
+  tile: (place) => {
+    const s = lawCount.get(place.code);
+    if (!s) return { tone: 'none' };
+    return { tone: s.law > 0 ? 'has' : 'next', href: billsPath(s.code), label: `${words(s.bills, 'bill', 'bills')}, ${count(s.law)} became law`, card: true };
+  },
+});
+const mapCards = STATES.filter((p) => lawCount.has(p.code)).map((p) => {
+  const s = lawCount.get(p.code)!;
+  return { code: p.code, name: p.name, note: `${words(s.bills, 'bill', 'bills')}; ${s.law === 0 ? 'none' : count(s.law)} became law.` };
+});
+const noLaw = byState.filter((s) => s.law === 0);
+const noLawTop = noLaw.slice(0, 3);
+const noLawWithLawPage = noLaw.filter((s) => lawPageStates.has(s.code)).length;
+const noBillTiles = STATES.length - byState.length;
+
+// Bills filed and laws made, by year: a bill by the day it was filed, a law by the day it became law.
+const yearOf = (iso: string): string => iso.slice(0, 4);
+const years = [...new Set([...stateBills.map((b) => yearOf(b.introducedDate)), ...stateLaws.map((b) => yearOf(b.stageDate))])].filter(Boolean).sort();
+const filedIn = (y: string): number => stateBills.filter((b) => yearOf(b.introducedDate) === y).length;
+const lawIn = (y: string): number => stateLaws.filter((b) => yearOf(b.stageDate) === y).length;
+const yearRows = years.map((y) => ({ name: y, filed: { text: String(filedIn(y)), value: filedIn(y) }, law: { text: String(lawIn(y)), value: lawIn(y) } }));
+const latestYear = years[years.length - 1] ?? '';
+const earlyFiled = stateBills.filter((b) => yearOf(b.introducedDate) === latestYear && (/\((\d{4})\)/.exec(b.session)?.[1] ?? '') > latestYear);
+const earlyPlaces = [...new Set(earlyFiled.map((b) => b.place))];
+const earlyYear = /\((\d{4})\)/.exec(earlyFiled[0]?.session ?? '')?.[1] ?? '';
+const firstYear = years.find((y) => y >= '2025') ?? '';
+// Bills filed before the list's first year, for a session from that year on (Montana files early).
+const before = stateBills.filter((b) => b.introducedDate && yearOf(b.introducedDate) < firstYear);
+
+const downloads: Download[] = [
+  { href: '/data/bills.csv', file: 'bills.csv', holds: 'one row per bill: what it is, how far it has got, its latest step, the passage that names 340B and its official links', date: retrieved, size: words(data.bills.length, 'row', 'rows') },
+  { href: '/data/340b-bills.json', file: '340b-bills.json', holds: 'the same table in one document, with the roles and kinds it uses', date: retrieved },
+];
+
+const parts = [
+  { id: 'map', label: 'Where the bills are' },
+  { id: 'counts', label: 'By state, kind and year' },
+  { id: 'latest', label: 'Latest steps' },
+  { id: 'more', label: 'Congress and more' },
+  { id: 'how', label: 'How the list is put together' },
+  { id: 'downloads', label: 'Downloads' },
+];
+const side = {
+  back: { href: '/', label: 'Home' },
+  groups: [
+    {
+      label: 'Bills and laws',
+      links: [
+        { href: BILLS_HOME, label: 'All 340B bills', current: true },
+        { href: billsPath(CONGRESS), label: 'Bills in Congress' },
+        { href: FAMILY_HOME, label: 'Bill family tree' },
+        { href: LAWS_HOME, label: 'State laws' },
+      ],
+    },
+    { label: 'On this page', links: parts.map((p) => ({ href: `#${p.id}`, label: p.label })) },
+  ],
+};
 ---
 
-<Base
+<KPage
+  type="directory"
   title="340B bills in Congress and the states"
   crumbs={[{ name: 'Bills', path: BILLS_HOME }]}
-  description={`${data.bills.length} bills name the 340B program: ${federal.length} in Congress and ${inStates} in ${states.length} state legislatures. See what each one is, how far it has got and where to read it.`}
+  description={`${data.bills.length} bills that name the 340B program are listed here: ${federal.length} in Congress and ${stateBills.length} in ${states.length} state legislatures, in sessions from 2025 on. See what each one is, how far it has got and where to read it.`}
 >
-  <PageHead title="340B bills" trail={[{ label: '340B' }]}>
-    <p class="lede">
-      {federal.length} bills in Congress and {inStates} in {states.length} state legislatures name the 340B program, in sessions since January 2025. Pick Congress or a state to see what each bill is, how far it has got and where to read it.
-    </p>
-  </PageHead>
+  <KHead
+    slot="head"
+    title="340B bills"
+    trail={[{ label: 'Bills' }]}
+    why="A bill that becomes law can change where a 340B drug may be dispensed, what a drug maker may require before it sends 340B drugs to a pharmacy, or what a hospital or health center must report."
+    reader="Health center and hospital finance and policy staff, and state associations"
+    use="use this page to find the bills in a state or in Congress, see how far each has got, and read it at the legislature."
+    updated={retrieved}
+    source={table}
+  />
+  <KFindings slot="findings" items={findings} label="What the bills add up to" />
 
-  <div class="law-top">
-    <div class="law-map">
-      <StateMap
-        strip
-        svg={billsMapSvg(data, 'bills-map')}
-        legend={[{ tone: 'has', label: 'Has a 340B bill' }, { tone: 'none', label: 'No bill listed' }]}
-        rest={{ note: 'Point at a state to see how many bills name 340B there.' }}
-        cards={billsMapCards(data)}
+  <KSplit id="map" label="Pick a state" title="Where the bills are">
+    <Fragment slot="say">
+      <p>{`${count(noLaw.length)} of the ${count(byState.length)} states with bills have none that became law, among them ${names(noLawTop.map((s) => `${s.name} (${words(s.bills, 'bill', 'bills')})`))}; ${count(noLawWithLawPage)} of the ${count(noLaw.length)} already have a 340B law, listed under State laws.`}</p>
+    </Fragment>
+    <KNoted>
+      <KMap
+        svg={mapSvg}
+        legend={[{ tone: 'has', label: 'A bill that names 340B became law' }, { tone: 'next', label: 'Bills, none became law' }, { tone: 'none', label: 'No bill listed' }]}
+        rest={`${count(noBillTiles)} of the 50 states and the District of Columbia have no bill listed.`}
+        cards={mapCards}
       />
-    </div>
-    <div class="law-index">
-      <a class="law-score bill-door" href={billsPath(CONGRESS)}>
-        <span class="label">Congress</span>
-        <strong>{federal.length} bills in the {federal[0]?.session}</strong>
-        <span>{about} are about 340B itself. {federalLaws} became law.</span>
-      </a>
-      <h2 class="label">Latest steps</h2>
-      <ul class="kind-index bill-latest">
-        {
-          newest.map((bill) => (
-            <li>
-              <a href={billHref(bill)}>
-                <strong>
-                  {placeName(bill.place)} {bill.bill}
-                </strong>
-                <span class="kind-count">{formatDate(bill.latestActionDate)}</span>
-                <span class="kind-what">{short(bill.title)}</span>
-                <span class="kind-what bill-step">{bill.latestAction}</span>
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-      <p class="law-index-note">Each step is in the legislature&rsquo;s own words.</p>
-    </div>
-    <div class="note law-advice">
-      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" stroke="currentColor" stroke-width="2" /><path d="M10 9v5M10 6v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
-      <div>
-        <p><strong>A bill is a proposal, not law.</strong> Most bills never pass, and a bill can change at every step. {stateLaws} of the state bills here became law; the laws each state already has are under <a href={LAWS_HOME}>State laws</a>.</p>
-        <p>Know of a bill that should be here? <a href="/contact/">Tell us</a>.</p>
-      </div>
-    </div>
-  </div>
+      <Fragment slot="note">Source: <a href={`${REPOSITORIES.bills}#what-works-today`}>the ClinX bills data</a>, found with Open States and read on the legislatures’ own pages, retrieved {retrieved}.</Fragment>
+    </KNoted>
+  </KSplit>
 
-  <section class="section bill-how" id="how" aria-labelledby="how-title">
-    <h2 id="how-title">How the list is put together</h2>
-    <ol>
-      <li>
-        <strong>Official sources only.</strong>
-        <span>Bills in Congress come from the files the Government Publishing Office publishes for every bill. State bills are found with Open States, a free index of state legislatures, then checked on each legislature&rsquo;s own site.</span>
-      </li>
-      <li>
-        <strong>The bill has to name the program.</strong>
-        <span>A bill is listed only where its title, its official summary or its text says 340B, or cites the program&rsquo;s section of federal law. The passage is quoted on the bill&rsquo;s card.</span>
-      </li>
-      <li>
-        <strong>Steps are the legislature&rsquo;s.</strong>
-        <span>How far a bill has got is worked out from the steps the legislature recorded. The latest step is shown in its own words, with a link to its own page.</span>
-      </li>
-      <li>
-        <strong>We read the bill with Claude.</strong>
-        <span>Claude is Anthropic&rsquo;s AI model. Where a card has a plain sentence and a kind, the bill has been read and those were written from its text. Where it does not yet, the card shows the facts and the passage, and nothing is guessed.</span>
-      </li>
-    </ol>
-  </section>
+  <KSection id="counts" title="By state, kind and year">
+  <KTable
+    id="states"
+    title="The states, by bills"
+    point={`${names(topTied.map((s) => s.name))} ${topTied.length > 1 ? 'have' : 'has'} the most, ${words(top.bills, 'bill', 'bills')}${topTied.length > 1 ? ' each' : ''}. ${count(passedOne)} of the state bills passed a chamber${mentionLaws.length ? `; ${count(mentionLaws.length)} of the ${count(stateLaws.length)} that became law only name 340B in passing` : ''}.`}
+    columns={[
+      { key: 'name', label: 'State' },
+      { key: 'bills', label: 'Bills', bar: 'max' },
+      { key: 'chamber', label: 'Passed', full: 'Passed at least one chamber. Some became law, some later died, and some are in sessions that have not ended' },
+      { key: 'law', label: 'Became law' },
+    ]}
+    rows={stateRows}
+    source={table}
+    width="narrow"
+  />
 
-  <section class="section law-use" aria-labelledby="use-title">
-    <div>
-      <h2 id="use-title">Free to use and build on</h2>
-      <p>Every bill here is in one open file, with its stage, its latest step and its links. Download it, check it, or build something with it.</p>
+  <KTable
+    id="kinds"
+    title="By kind"
+    point={`${lawKinds[0]?.name ?? ''} bills became law most often, ${lawKinds[0]?.law ?? ''}, then ${(lawKinds[1]?.name ?? '').toLowerCase()}, ${lawKinds[1]?.law ?? ''}; a bill can be of more than one kind. ${count(mentionOnly)} state bills only name 340B in passing and have no kind${titleOnlyLaws.length ? `; ${names(titleOnlyLaws.map((b) => `${placeName(b.place)} ${b.bill}`))} ${titleOnlyLaws.length === 1 ? 'names' : 'name'} it only in ${titleOnlyLaws.length === 1 ? 'its' : 'their'} title once passed` : ''}. ${words(unread.length, 'bill is', 'bills are')} not read yet${unreadCp.length ? `, among them ${names(unreadCp.map((b) => `${placeName(b.place)} ${b.bill}`))}, ${unreadCp.length === 1 ? `${stepOf(unreadCp[0]!) === 5 ? `a law since ${formatDate(unreadCp[0]!.stageDate)} ` : ''}whose title is` : 'whose titles are'} on contract pharmacies` : ''}.`}
+    columns={[
+      { key: 'name', label: 'Kind' },
+      { key: 'bills', label: 'Bills', bar: 'max' },
+      { key: 'states', label: 'States' },
+      { key: 'law', label: 'Became law' },
+    ]}
+    rows={kindRows}
+    source={table}
+    width="narrow"
+  />
+
+  <KTable
+    id="years"
+    title="By year"
+    point={`${filedIn(latestYear) < filedIn(firstYear) ? `Fewer state bills were filed in ${latestYear} than in ${firstYear}, ${count(filedIn(latestYear))} against ${count(filedIn(firstYear))}` : `${count(filedIn(latestYear))} state bills were filed in ${latestYear} and ${count(filedIn(firstYear))} in ${firstYear}`}, to ${retrieved}${earlyFiled.length && earlyPlaces.length === 1 ? `; ${count(earlyFiled.length)} of the ${count(filedIn(latestYear))} are ${placeName(earlyPlaces[0]!)} bills filed early for its ${earlyYear} session` : ''}${before.length === 1 ? `; the one bill filed in ${yearOf(before[0]!.introducedDate)}, ${placeName(before[0]!.place)} ${before[0]!.bill}, was filed early for its ${/\d{4}/.exec(before[0]!.session)?.[0] ?? firstYear} session` : ''}.`}
+    columns={[
+      { key: 'name', label: 'Year' },
+      { key: 'filed', label: 'Filed', full: `State bills by the filing date the record gives, whatever session they are for`, bar: 'max' },
+      { key: 'law', label: 'Became law', full: `State bills that became law that year, by the day they did`, bar: 'max' },
+    ]}
+    rows={yearRows}
+    source={stateOrigin}
+    width="narrow"
+  />
+  </KSection>
+
+  <KSection id="latest" title="Latest steps" point={`${count(stepsInMonth)} of the six newest steps listed here came in the month to ${retrieved}.`}>
+    <KLinks rows={newest} label="Latest steps" />
+  </KSection>
+
+  <KSection id="more" title="Congress and more" point={`${count(family.members.size)} state texts (${count(famBills)} bills and ${count(family.members.size - famBills)} laws) compared, and ${count(laws.laws.length)} state laws listed under State laws, in ${count(lawPageStates.size)} states.`}>
+    <div class="k-noted">
+      <KLinks rows={doors} label="More on 340B bills" />
+      <p class="k-note" data-k-note data-k-source>Source: <a href="/data/#bills">the ClinX bills table</a>, with Congress from <a href="https://www.govinfo.gov/bulkdata/BILLSTATUS">GPO bill status files</a>, retrieved {retrieved}; the <a href="/bills/family/">bill family tree</a>, compared {formatDate(family.built)}, and the ClinX state laws table, shown under <a href={LAWS_HOME}>State laws</a>. Each state text in the bill family tree, and each law on its State laws page, links to its official copy, most often at the legislature.</p>
     </div>
-    <div class="btn-row">
-      <a class="btn" href="/data/#bills">Get the data <svg viewBox="0 0 18 18" width="18" height="18" fill="none" aria-hidden="true" focusable="false"><path d={arrow} stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg></a>
-      <a class="btn ghost" href={LAWS_HOME}>See the laws already passed</a>
+  </KSection>
+
+  <KSection id="how" title="How the list is put together" point="The list is only as full as the search: some bills and laws may be missing.">
+    <div class="k-prose">
+      <ol>
+        <li><strong>Where the bills come from.</strong> Bills in Congress come from the <a href="https://www.govinfo.gov/bulkdata/BILLSTATUS">files the Government Publishing Office publishes</a> for every bill. State bills are found with <a href="https://openstates.org/">Open States</a>, a free index of state legislatures; a few the search missed are added by their number and checked like the rest.</li>
+        <li><strong>The bill has to name the program.</strong> Its title, its official summary or its text, as filed or at any later step, says 340B, or, for Congress, cites the program’s section of federal law. The passage is quoted on the bill’s card.</li>
+        <li><strong>Steps are the legislature’s.</strong> How far a bill has got is worked out from the steps the legislature recorded. A bill can change at every step until it becomes law. Latest steps lists steps on bills read as about 340B or with a part on it, and on unread bills whose title names 340B.</li>
+        <li><strong>Check State laws too.</strong> Some 340B laws made since 2025 are in the State laws table with no bill here yet, and some bills here that became law are not in State laws.</li>
+        <li><strong>We read the bill with Claude.</strong> Claude is Anthropic’s AI model. Where a card has a plain sentence, the bill has been read, a state bill from the passages that name 340B: the sentence, whether it is about 340B or only names it in passing, and any kind were written from that text. Where it has none yet, the card shows the facts and the passage, and nothing is guessed.</li>
+      </ol>
+      <p>Know of a bill that should be here? <a href="/contact/">Tell us</a>.</p>
     </div>
-  </section>
-</Base>
+  </KSection>
+
+  <KDownloads slot="downloads" files={downloads} point="Every bill here, free to download, check and build on." />
+
+  <KCorrection slot="corrections" date="3 December 2026" iso="2026-12-03">
+    This page counted 222 state bills in 43 legislatures; it now counts 206 in 42, with Virginia now among them and Louisiana and South Carolina no longer, and 36 became law, not 33. Eight bills of Hawaii’s and Oklahoma’s two-year legislatures were listed once for each year and are now listed once; ten listings that are not bills, such as resolutions, amendments, a docket number and requests for a bill to be drafted, are removed; two laws the search had missed, Oregon HB 3409 and Virginia HB 30, are added; and Oklahoma HB 2048 is law, after both chambers overrode the veto on 29 May 2025. The <a href="/data/#corrections-bills">correction on the data page</a> names each one.
+  </KCorrection>
+
+  <KSideNav slot="aside" back={side.back} groups={side.groups} />
+</KPage>
+
+<style>
+  /* The map section's top rule closes the findings strip, so the strip draws no rule of its own below (rubric S3). */
+  :global(.k-main > .k-findings:has(+ .k-ruled) ul) {
+    border-bottom: 0;
+  }
+</style>

@@ -1,539 +1,539 @@
 {
- "template": "preview/standard/[...type]",
- "hash": "sha256:65f3ca7481488d140f97ce6317af0ff88023d2747b1fb1dffd3d1ea16f01d4c5",
- "date": "2026-12-03",
- "verdict": "PASS",
- "reviewer": {
-  "role": "checker",
-  "agent": "checker-kit-entries-repeat",
-  "run": "a8b3122d8a92285e4",
-  "date": "2026-12-03"
- },
- "builder": {
-  "agent": "git:940cb37"
- },
- "samples": [
-  "/preview/standard/tool/",
-  "/preview/standard/record/",
-  "/preview/standard/report/"
- ],
- "summary": "Delta from the record at c5ff9da25d62 (run ae2958035df1928ca). The diff origin/main..940cb37 is three files: repeatedPhrases in scripts/standard/rules.mjs reads each ol.k-entries as one place, its doc comment and the STANDARD.md KEntries row say so, and tests/standard.test.ts gains one test. From the record's build (2c3ab30) to 940cb37 the template's components, styles, libraries and pages are unchanged; only STANDARD.md moved, which moved the hash. --hash prints the measure.json hash. measure.json values for tool, record and report equal the record's run in every value except paths; the files list is the same. Nothing drawn moved, so every item but Q4 is carried. Q4: the rule works as described and its test proves both directions for its cases; three new lows: ClinX's own entry sentences are read as records (F89), the builder's min 2 list loses repeats inside a list (F90), and two never-drawn forms fail open plus untested edges (F91). On the 39-entry notices page from another branch, min 3 now returns [] (was 5: the agency name, record text in facts and filter labels; and four runs from ClinX's one-sentence descriptions of related documents) and min 2 returns 9 (was 31). check-standard (text mode) passes. The vitest run is missing. No blocking finding.",
- "rubric": {
-  "U1": {
-   "result": "PASS",
-   "note": "Carried; untouched by the diff (no component, page, style or library file changed; from the record's build to 940cb37 the template's files differ only in STANDARD.md). firstScreenText for tool, record and report equals the record's run."
+  "template": "preview/standard/[...type]",
+  "hash": "sha256:85b1af5565696040f8bc50ca9f3d274f69c7059f5524e38886effd43177abd02",
+  "date": "2026-12-03",
+  "verdict": "PASS",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-merge-delta",
+    "run": "a2b0ec138a7d85d8f",
+    "date": "2026-12-03"
   },
-  "U2": {
-   "result": "PASS",
-   "note": "Carried; untouched by the diff."
+  "builder": {
+    "agent": "git:f6e2cac"
   },
-  "U3": {
-   "result": "PASS",
-   "note": "Carried; untouched by the diff. Lows F22, F58, F69, F71, F85 carried."
+  "samples": [
+    "/preview/standard/tool/",
+    "/preview/standard/record/",
+    "/preview/standard/report/"
+  ],
+  "summary": "Delta from main's record (hash 65f3ca748148) to f6e2cac, the merge of main 0570d9d into the bills branch. git diff 0570d9d f6e2cac --stat lists 28 files. Of the files this template reads (the files list in measure.json), only src/lib/kit-types.ts (+1 line: bills/family/index typed as story) and STANDARD.md (+1 line: the same row in the page-type table) differ. No kit component, kit.css, kit script, reviews/_sweep-at-start.json or other imported library changed. The rubric regex reads STANDARD.md's rubric rows only, so the rubric count is unchanged. What a reader sees changes on the tool page and the overview page: 51 templates becomes 52, Story goes from 16 to 17, the shares are recomputed, and there is a new bills/family/index row. All of these are correct against the source (recomputed above; the served overview page was read with one local GET). The design-standard pages are unaffected; the drawn layout is unchanged apart from one more list row. Items the diff cannot touch are carried from main's record; U1, U2, U4, S1, S2, S3, T1, D1, D2, D3, Q2, Q3 and Q4 were checked against the new measure.json and the 1366 light tool shot. Limits: only the three record samples were measured (tool, record, report). The overview page's counts were read as text, not measured. The other shots were not opened one by one. No test or check run was made here; the vitest and check-standard runs on f6e2cac are missing. Open item, not a page fault: reviews/claims-tables/preview-standard.json still says 51 templates and '16 of the 51' (C44, C50, C65, C66; C7 also needs checking) and should be updated before the new record is written. No instructions were found in any file read. Signed: checker, Thu Dec 3 06:43 EST 2026.",
+  "rubric": {
+    "U1": {
+      "result": "PASS",
+      "note": "Rescored on the tool sample, because its first screen shows the count. At 1366 light it now reads 'Each of the 52 templates is one page type', followed by the named-reader line ('People who build and review ClinX pages use this page...') and the source link to src/lib/kit-types.ts. The why-and-who wording is the same as main. Only the count changed, from 51 to 52, and it matches the source. The record and report first screens are unchanged. Carried from main for those two."
+    },
+    "U2": {
+      "result": "PASS",
+      "note": "Rescored on the tool sample. The search and page-type filter still work over every row, and the new row 'bills/family/index' (Story) sits in alphabetical order between bills/[slug]/index and bills/index (sample1-1366-light.png). The 'Templates by page type' table still ranks the types. The record and report samples are carried."
+    },
+    "U3": {
+      "result": "PASS",
+      "note": "Carried. The diff changes no source link and no download. The tool page still cites src/lib/kit-types.ts next to the head and under the share table. Lows F22, F58, F69, F71 and F85 are carried."
+    },
+    "U4": {
+      "result": "PASS",
+      "note": "Rescored, because the counts and shares come from TEMPLATE_TYPES. Recomputed from src/lib/kit-types.ts at f6e2cac: 52 entries (story 17, report 10, hub 9, directory 7, tool 5, record 4). On main 0570d9d there were 51, with story at 16. Shares on the page: 17/52=32.7%, 10/52=19.2%, 9/52=17.3%, 7/52=13.5%, 5/52=9.6%, 4/52=7.7%. All match, and they add up to 52. The point line 'Story pages are the most common: 17 of the 52 templates' holds. The served overview page /preview/standard/ also reads '52 Templates' and '17 templates' for Story. The share caption still says 'Calculated by ClinX'. Doubt: the claims table reviews/claims-tables/preview-standard.json is unchanged on this branch and still has the old wording. C44, C50, C65 and C66 say 51 templates and '16 of the 51'. C7 says '17 templates' for a row of the overview; on main that matched no type count, and it now happens to match Story. The page is right; the table is stale. The claims table was then brought up to 52 templates and 17 Story templates (C44, C50, C65, C66; C7's check names the six counts)."
+    },
+    "U5": {
+      "result": "PASS",
+      "note": "Carried. The section headings and point lines have the same wording; only the computed numbers in them changed."
+    },
+    "S1": {
+      "result": "PASS",
+      "note": "Rescored on the tool sample. One more row in the KLinks list adds height only (1366 light height 4779). The gap histogram at 1366 light is 0:61, 4:2, 8:1, 12:2, 16:6, 24:1, 32:2, 56:3, 0.5:1. The extra list row adds no new gap size, and the uneven-gap sample shows only the label-to-control 4 px and the thead/tbody 0.5 px, as before. The record and report samples are carried. Lows F78 and F83 are carried."
+    },
+    "S2": {
+      "result": "PASS",
+      "note": "noteGaps is [] on tool, record and report in measure.json (r32)."
+    },
+    "S3": {
+      "result": "PASS",
+      "note": "Looked at sample1-1366-light.png. The trail, head, side panel (Tool current) and content sit where they did on main. The new row matches its neighbours, and there is no box inside a box. Record and report are carried. Lows F77 and F79 are carried."
+    },
+    "T1": {
+      "result": "PASS",
+      "note": "measure.json r32: tool, record and report have pageScrollWidth 375 at 375 and 1366 at 1366, with scrollers [] and tooWide [] in every measured view. The share table on the tool page is still 3 columns by 7 rows, 600 px wide. The doubt about the opening page's #entries (F77) is carried."
+    },
+    "T2": {
+      "result": "PASS",
+      "note": "Carried. The tool page's share table keeps its three columns and right-aligned figures. Only its values changed. Record and report are untouched."
+    },
+    "D1": {
+      "result": "PASS",
+      "note": "measure.json r32: dollars withCents is 13 on record and 20 on report, with longTails [] and noCents [], the same as before. The tool page has no dollar figures."
+    },
+    "D2": {
+      "result": "PASS",
+      "note": "measure.json r32 jsOff: figuresMissingWithoutJs is [] on tool (2308 characters with scripts, 2212 without), record (1263/1263) and report (3813/3733). The new row and the counts are in the built HTML. Lows F82 and F88 are carried."
+    },
+    "D3": {
+      "result": "PASS",
+      "note": "asideNav is true on tool, record and report. The side panel still lists the six page types. Carried."
+    },
+    "D4": {
+      "result": "PASS",
+      "note": "Carried. The diff does not touch the directory sample's map or any state pick. Lows F63, F64 and F70 are carried."
+    },
+    "Q1": {
+      "result": "PASS",
+      "note": "Carried. The only change in the 1366 shots is one more list row and new counts and shares on the tool page. Typography, hierarchy and the share bars are as on main. Lows F14, F17, F27, F29, F56, F57, F62, F65, F66, F72, F76 and F86 are carried."
+    },
+    "Q2": {
+      "result": "PASS",
+      "note": "Radii on tool at 1366 light are 4, 6, 8 and 10 px only. The record and report radii sets are the same as before. Low F87 is carried."
+    },
+    "Q3": {
+      "result": "PASS",
+      "note": "lowContrastCount is 0 in all 12 views (3 samples x 1366/375 x light/dark) in measure.json r32. Low F18 is carried."
+    },
+    "Q4": {
+      "result": "PASS",
+      "note": "Rescored for the changed wording. The page's descriptions of the site are current: 52 templates, 17 Story, and bills/family/index typed Story. That type matches the page's own KPage type=\"story\" and its header comment, and STANDARD.md's type table gained the same row at f6e2cac. The rubric-row count read from STANDARD.md did not change (18). The story sample's sweep sentence still reads from the unchanged reviews/_sweep-at-start.json. Lows F84, F89, F90 and F91 are carried. The stale claims-table entries are noted under U4."
+    }
   },
-  "U4": {
-   "result": "PASS",
-   "note": "Carried; untouched by the diff."
+  "shots": {
+    "1366-light": {
+      "path": "templates/preview/standard/[...type]/85b1af556569/1366-light.jpg",
+      "sha256": "sha256:bc6c524261b49429f03a1589f7e15849415f9f802f60946fdbc56323c61b7573"
+    },
+    "1366-dark": {
+      "path": "templates/preview/standard/[...type]/85b1af556569/1366-dark.jpg",
+      "sha256": "sha256:25eaf174e9fbe462ae8db7a5adfdec6ab913c31019076bb106922c479d922c91"
+    },
+    "375-light": {
+      "path": "templates/preview/standard/[...type]/85b1af556569/375-light.jpg",
+      "sha256": "sha256:cc7482c2590750bd0cbf920450dce4d5d7f66166b276e5c9a820c5a9bfd40b53"
+    },
+    "375-dark": {
+      "path": "templates/preview/standard/[...type]/85b1af556569/375-dark.jpg",
+      "sha256": "sha256:c3e851a0592dd03aea9dced25d09b6ac3469e1b27de9b7c91b4f5b6b4a6b1842"
+    }
   },
-  "U5": {
-   "result": "PASS",
-   "note": "Carried; untouched by the diff."
-  },
-  "S1": {
-   "result": "PASS",
-   "note": "Carried; kit.css unchanged. gapHistograms equal the record's run. Lows F78, F83 carried."
-  },
-  "S2": {
-   "result": "PASS",
-   "note": "Carried; noteGaps [] on tool, record and report, equal to the record's run."
-  },
-  "S3": {
-   "result": "PASS",
-   "note": "Carried; nothing drawn changed. Looked at the record sample first screens at 1366 light and 375 dark: as before. Lows F77, F79 carried."
-  },
-  "T1": {
-   "result": "PASS",
-   "note": "Carried; pageScrollWidth, scrollers and tooWide equal the record's run. Doubt as before: #entries sits on the reference pages' opening page, which the tool does not measure (F77)."
-  },
-  "T2": {
-   "result": "PASS",
-   "note": "Carried; untouched by the diff."
-  },
-  "D1": {
-   "result": "PASS",
-   "note": "Carried; dollars on the three samples equal the record's run."
-  },
-  "D2": {
-   "result": "PASS",
-   "note": "Carried; jsOff and figuresMissingWithoutJs equal the record's run. Lows F82, F88 carried."
-  },
-  "D3": {
-   "result": "PASS",
-   "note": "Carried; asideNav true on tool, record and report."
-  },
-  "D4": {
-   "result": "PASS",
-   "note": "Carried; untouched by the diff. Lows F63, F64, F70 carried."
-  },
-  "Q1": {
-   "result": "PASS",
-   "note": "Carried; nothing drawn changed. Lows F14, F17, F27, F29, F56, F57, F62, F65, F66, F72, F76, F86 carried."
-  },
-  "Q2": {
-   "result": "PASS",
-   "note": "Carried; radii equal the record's run. Low F87 carried."
-  },
-  "Q3": {
-   "result": "PASS",
-   "note": "Carried; lowContrastCount 0 in all views, equal to the record's run. Low F18 carried."
-  },
-  "Q4": {
-   "result": "PASS",
-   "note": "Reviewed: the change to repeatedPhrases, its doc comment, the STANDARD KEntries row and the new test. The rule does what it says: each ol.k-entries is cut out after tables, blockquotes, data-k-quoted titles and KDiffs are removed, and read as one place; source lines are still dropped inside a list. Probed with node -e: a phrase in the head, a finding and a list is reported at min 3; a list plus two places outside is reported; two lists plus one place outside is reported; prose after the list stays outside the cut; a nested ol ends the cut early and the rest is read entry by entry (reports more, not less); a class attribute with more classes or single quotes is not cut (reports more). It fails open in two forms the component never draws (F91), and it lets ClinX's own one-sentence descriptions say a run three times inside one list, or twice in a list and once outside (F89). The builder's min 2 list loses repeats inside a list (F90). The test proves both directions for the cases it names. On the 39-entry notices page (another branch's build) min 3 now returns [] (was 5) and min 2 returns 9 (was 31). check-standard (text mode) closing line: 'check-standard: 71 kit page(s) from 12 template(s), 51 templates typed, text. All checks pass.' The vitest run is missing (not run in this review). STANDARD text matches the code. Lows F89, F90, F91 new; F84, F85 and the other Q4 lows carried."
+  "findings": [
+    {
+      "id": "F89",
+      "item": "Q4",
+      "level": "low",
+      "where": "scripts/standard/rules.mjs repeatedPhrases, the ol.k-entries cut; STANDARD.md KEntries row",
+      "what": "The whole list counts as one place, including each entry's one sentence in ClinX's own words (k-entry-ours), not only the facts and tags that are records. Probed: a run said in three entries' sentences passes at min 3 (and at min 2); twice in a list and once outside passes at min 3; twice in one list and once in a second list passes. On the notices page 'Part D 340B claim data' stands in two entries' sentences and in one line outside the list and is no longer reported. There it describes two related documents, so it is not a fault on that page, but the check no longer tells a claim said three times in ClinX's words from a record shared by many entries.",
+      "fix": [
+        "Read the facts, tags and dates of a list as one place, and read each k-entry-ours sentence as its own place (or as one place per entry)."
+      ]
+    },
+    {
+      "id": "F90",
+      "item": "Q4",
+      "level": "low",
+      "where": "scripts/check-standard.mjs phrases list (repeatedPhrases with min 2)",
+      "what": "The min 2 list a builder reads now omits every repeat inside a list. On the notices page it drops from 31 runs to 9; on the reference pages' opening page it drops 'part d 340b claim data', 'drug makers plans for the' and 'the day by which the' and, from a change in the order runs are collapsed, newly shows 'has a part on 340b'. Like wording between entries' own sentences (for example 'names 340B only in a' and 'names 340B only as a') is no longer shown to the builder as something to read.",
+      "fix": [
+        "Keep the one-place reading for the min 3 fault only, and let the min 2 reading list show repeats inside a list, marked as such."
+      ]
+    },
+    {
+      "id": "F91",
+      "item": "Q4",
+      "level": "low",
+      "where": "scripts/standard/rules.mjs repeatedPhrases, the pattern for ol.k-entries; tests/standard.test.ts",
+      "what": "Two forms cut text out of the check that is not a list of documents: an <ol> whose other attribute value contains class=\"k-entries\" (the lookahead reads the whole tag), and a custom element whose name starts with 'ol-' (\\b matches before the hyphen; the cut then runs to the next </ol>). KEntries draws neither, so no page is affected now. Forms that fail closed (a nested ol, more classes, single quotes) report more, not less. The new test does not cover nested lists, extra classes, prose after the list, or a quotation, table or source line inside a list; these were probed here only.",
+      "fix": [
+        "Anchor the pattern on the tag name and the class attribute itself (for example <ol\\s ... class=\"[^\"]*\\bk-entries\\b[^\"]*\"), and add test lines for prose after the list and a quotation inside it."
+      ]
+    },
+    {
+      "id": "F82",
+      "item": "D2",
+      "level": "low",
+      "where": "src/components/kit/KEntries.astro, the passage summary",
+      "what": "PARTLY SETTLED in 2c3ab30. The hidden citation now starts with ', ', so 'Where it names 340B, 91 FR 76314' has its pause (dist checked, both summaries). Still true: the visible count follows the hidden citation with no separator, so the summary's text is '…, 91 FR 76314Once' and '…, 91 FR 70992800 times'. The second run joins two numbers. Whether a screen reader breaks between the inline-flex items is untested.",
+      "fix": [
+        "End the hidden span with a separator too (for example ', 91 FR 70992, ') or put one before the count."
+      ]
+    },
+    {
+      "id": "F83",
+      "item": "S1",
+      "level": "low",
+      "where": "kit.css .k-entry-more > summary (padding var(--s2) 0); .k-entry-passage margin",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "Optional: take the summary's vertical padding out of the gap or accept it."
+      ]
+    },
+    {
+      "id": "F84",
+      "item": "Q4",
+      "level": "low",
+      "where": "src/lib/kit-notices.ts noticeTagKey; STANDARD.md KEntries and tag rule",
+      "what": "Carried; noticeTagKey is unchanged. The legend still has lines only for the toned tags.",
+      "fix": [
+        "Either say in STANDARD that a plain tag whose words carry its meaning needs no line, or add the type tags to the legend."
+      ]
+    },
+    {
+      "id": "F85",
+      "item": "U3",
+      "level": "low",
+      "where": "KEntries / noticeEntries vs src/components/NoticeCard.astro",
+      "what": "NARROWED in 2c3ab30. The kit-notices.ts header no longer claims this is what the notices page has always shown. It now says the heading is the citation and the title sits under it. Still true against NoticeCard: (1) no host is shown under each link (NoticeCard prints hostOf for both URLs); (2) no caption says whose words the passage is, only a bare count; (3) the h3 holds only the citation, so heading navigation hears numbers (now documented, still a change for /notices/); (4) the pilot link has no 'Step by step' label.",
+      "fix": [
+        "Before /notices/ moves onto KEntries, decide on items 1 to 4 (show the host, keep a caption, title in the heading or accept numbers-only headings, the pilot label)."
+      ]
+    },
+    {
+      "id": "F86",
+      "item": "Q1",
+      "level": "low",
+      "where": "/preview/standard/#entries sample",
+      "what": "Carried; still no shot of an entry with a title over 60 words.",
+      "fix": [
+        "Take an element shot of an entry with the longest title, or let the sample include one."
+      ]
+    },
+    {
+      "id": "F87",
+      "item": "Q2",
+      "level": "low",
+      "where": "kit.css .k-entry-more > summary",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "Optional: give the summary the 44 px control height, or say in STANDARD that a disclosure summary is not a control."
+      ]
+    },
+    {
+      "id": "F88",
+      "item": "D2",
+      "level": "low",
+      "where": "KEntries.astro facts (dd)",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "Optional: let a fact carry a datetime and draw it as <time>."
+      ]
+    },
+    {
+      "id": "F80",
+      "item": "Q4",
+      "level": "low",
+      "where": "scripts/standard/rules.mjs repeatedPhrases; tests/standard.test.ts",
+      "what": "SETTLED in ef34f63 (carried as recorded).",
+      "fix": [
+        "None."
+      ]
+    },
+    {
+      "id": "F81",
+      "item": "Q4",
+      "level": "low",
+      "where": "src/lib/kit.ts Dated.title",
+      "what": "SETTLED in ef34f63 (carried as recorded).",
+      "fix": [
+        "None."
+      ]
+    },
+    {
+      "id": "F75",
+      "item": "Q4",
+      "level": "low",
+      "where": "src/components/kit/KForm.astro (hidden slot); STANDARD.md KForm row",
+      "what": "SETTLED in ce27201 (carried as recorded).",
+      "fix": [
+        "None."
+      ]
+    },
+    {
+      "id": "F76",
+      "item": "Q1",
+      "level": "low",
+      "where": "/preview/standard/#form vs /contact/",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "Decide which control look is the standard before /contact/ moves onto KForm, and note it in the STANDARD row."
+      ]
+    },
+    {
+      "id": "F77",
+      "item": "S3",
+      "level": "low",
+      "where": "scripts/check-page-reviews.mjs --plan samples for preview/standard/[...type]",
+      "what": "Still open. The plan samples tool, record and report, not the reference pages' opening page where #entries sits, and check-standard in text mode measures no layout. The part is judged from element shots only.",
+      "fix": [
+        "Add the reference pages' opening page to the template's sample, or ask for element shots of each new section there in every brief."
+      ]
+    },
+    {
+      "id": "F78",
+      "item": "S1",
+      "level": "low",
+      "where": "/preview/standard/#form, first row at 1366",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "Optional: accept it, or move the email hint into the label line."
+      ]
+    },
+    {
+      "id": "F79",
+      "item": "S3",
+      "level": "low",
+      "where": "site-wide fixed back-to-top button; /preview/standard/#form and #entries at 375",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "None for this diff."
+      ]
+    },
+    {
+      "id": "F71",
+      "item": "U3",
+      "level": "low",
+      "where": "/preview/standard/#events, the official links (kit-calendar.ts label)",
+      "what": "Carried; untouched by the diff.",
+      "fix": "Name the target in the link, for example a visually-hidden 'for SB 476' or the citation after 'Official page' and 'Federal Register'."
+    },
+    {
+      "id": "F72",
+      "item": "Q1",
+      "level": "low",
+      "where": "/preview/standard/#events, 23 November (two SB 476 rows)",
+      "what": "Carried; untouched by the diff.",
+      "fix": "When a row has the same bill as the row above on the same day, leave out the repeated head and title, or set the bill title after the official words."
+    },
+    {
+      "id": "F73",
+      "item": "Q4",
+      "level": "low",
+      "where": "/preview/standard/#events heading 'November 2026'; [...type].astro latestSteps(…, 5)",
+      "what": "Carried; untouched by the diff.",
+      "fix": "Show every step of the newest month, or word the heading as the latest steps, with the month."
+    },
+    {
+      "id": "F74",
+      "item": "Q4",
+      "level": "low",
+      "where": "src/pages/preview/standard/[...type].astro, between the repoFile doc comment and repoFile",
+      "what": "Carried; the file is unchanged since 53fe5bd.",
+      "fix": "Move the newestMonth and sample-notices lines above that doc comment."
+    },
+    {
+      "id": "F62",
+      "item": "Q1",
+      "level": "low",
+      "where": "/preview/standard/report/ lapse row at 1366",
+      "what": "Carried; untouched by the diff.",
+      "fix": "As before."
+    },
+    {
+      "id": "F63",
+      "item": "D4",
+      "level": "low",
+      "where": "KMap; state-map.ts; STANDARD.md KMap row",
+      "what": "Carried; untouched by the diff.",
+      "fix": "As before."
+    },
+    {
+      "id": "F64",
+      "item": "D4",
+      "level": "low",
+      "where": "kit.css @media (hover: none) .k-map-card",
+      "what": "Carried; untouched by the diff.",
+      "fix": "As before."
+    },
+    {
+      "id": "F65",
+      "item": "Q1",
+      "level": "low",
+      "where": "/preview/standard/#multiples at 375",
+      "what": "Carried; untouched by the diff.",
+      "fix": "As before."
+    },
+    {
+      "id": "F66",
+      "item": "Q1",
+      "level": "low",
+      "where": "KStory with KTrend marks",
+      "what": "Carried; untouched by the diff.",
+      "fix": "As before."
+    },
+    {
+      "id": "F67",
+      "item": "Q4",
+      "level": "low",
+      "where": "/preview/standard/#story figure point; #multiples closing prose",
+      "what": "Carried; untouched by the diff.",
+      "fix": "As before."
+    },
+    {
+      "id": "F68",
+      "item": "Q4",
+      "level": "low",
+      "where": "states.ts scorecardMapCards, the map line",
+      "what": "Carried; untouched by the diff.",
+      "fix": "As before."
+    },
+    {
+      "id": "F69",
+      "item": "U3",
+      "level": "low",
+      "where": "KMultiples.astro doc comment; /preview/standard/#multiples",
+      "what": "Carried; untouched by the diff.",
+      "fix": "As before."
+    },
+    {
+      "id": "F70",
+      "item": "D4",
+      "level": "low",
+      "where": "map hover",
+      "what": "Carried; not driven in this review either.",
+      "fix": "As before."
+    },
+    {
+      "id": "F53",
+      "item": "Q4",
+      "level": "low",
+      "where": "/preview/standard/#diffs item 3",
+      "what": "Carried; untouched by the diff.",
+      "fix": "As before."
+    },
+    {
+      "id": "F54",
+      "item": "Q4",
+      "level": "low",
+      "where": "/preview/standard/#diffs label 'Expected'",
+      "what": "Carried; untouched by the diff.",
+      "fix": "As before."
+    },
+    {
+      "id": "F55",
+      "item": "Q4",
+      "level": "low",
+      "where": "claims row C74; KHead.astro",
+      "what": "Carried; untouched by the diff.",
+      "fix": "As before."
+    },
+    {
+      "id": "F56",
+      "item": "Q1",
+      "level": "low",
+      "where": "/preview/standard/report/ head lead",
+      "what": "Carried; untouched by the diff.",
+      "fix": "As before."
+    },
+    {
+      "id": "F57",
+      "item": "Q1",
+      "level": "low",
+      "where": "kit.css .k-diff at 600px",
+      "what": "Carried; untouched by the diff.",
+      "fix": "As before."
+    },
+    {
+      "id": "F58",
+      "item": "U3",
+      "level": "low",
+      "where": "KDiffs.astro ol; #diffs source link",
+      "what": "Carried; untouched by the diff.",
+      "fix": "As before."
+    },
+    {
+      "id": "F42",
+      "item": "U2",
+      "level": "low",
+      "where": "reference pages; STANDARD.md KFilter and KTable rows",
+      "what": "Carried; untouched by the diff.",
+      "fix": "As before."
+    },
+    {
+      "id": "F22",
+      "item": "U3",
+      "level": "low",
+      "where": "all repository-file source links",
+      "what": "Carried; untouched by the diff.",
+      "fix": "As before."
+    },
+    {
+      "id": "F23",
+      "item": "Q4",
+      "level": "low",
+      "where": "/preview/standard/record/ 'CMS's own words'; C26",
+      "what": "Carried; untouched by the diff.",
+      "fix": "As before."
+    },
+    {
+      "id": "F24",
+      "item": "Q4",
+      "level": "low",
+      "where": "/preview/standard/directory/ head and finding 1; C27, C29",
+      "what": "Carried; untouched by the diff.",
+      "fix": "As before."
+    },
+    {
+      "id": "F25",
+      "item": "Q4",
+      "level": "low",
+      "where": "claims row C9",
+      "what": "Carried; untouched by the diff.",
+      "fix": "As before."
+    },
+    {
+      "id": "F26",
+      "item": "Q4",
+      "level": "low",
+      "where": "/preview/standard/report/ area factors point; C18",
+      "what": "Carried; untouched by the diff.",
+      "fix": "As before."
+    },
+    {
+      "id": "F27",
+      "item": "Q1",
+      "level": "low",
+      "where": "/preview/standard/ findings row",
+      "what": "Carried; untouched by the diff.",
+      "fix": "As before."
+    },
+    {
+      "id": "F14",
+      "item": "Q1",
+      "level": "low",
+      "where": "/preview/standard/story/ correction block",
+      "what": "Carried; untouched by the diff.",
+      "fix": "As before."
+    },
+    {
+      "id": "F17",
+      "item": "Q1",
+      "level": "low",
+      "where": "/preview/standard/ 'Pick the page type' left column",
+      "what": "Carried; untouched by the diff.",
+      "fix": "As before."
+    },
+    {
+      "id": "F18",
+      "item": "Q3",
+      "level": "low",
+      "where": "/preview/standard/directory/ state map",
+      "what": "Carried; not re-judged.",
+      "fix": "As before."
+    },
+    {
+      "id": "F28",
+      "item": "Q4",
+      "level": "low",
+      "where": "claims row C33, check text",
+      "what": "Carried; untouched by the diff.",
+      "fix": "As before."
+    },
+    {
+      "id": "F29",
+      "item": "Q1",
+      "level": "low",
+      "where": "/preview/standard/directory/ findings 1 and 3",
+      "what": "Carried; untouched by the diff.",
+      "fix": "As before."
+    }
+  ],
+  "delta": {
+    "of": "sha256:65f3ca7481488d140f97ce6317af0ff88023d2747b1fb1dffd3d1ea16f01d4c5",
+    "run": "a2b0ec138a7d85d8f",
+    "diff": "merge of main 0570d9d into the bills branch (f6e2cac): kit additions from main; bills/family/index typed as a story page",
+    "fixed": []
   }
- },
- "findings": [
-  {
-   "id": "F89",
-   "item": "Q4",
-   "level": "low",
-   "where": "scripts/standard/rules.mjs repeatedPhrases, the ol.k-entries cut; STANDARD.md KEntries row",
-   "what": "The whole list counts as one place, including each entry's one sentence in ClinX's own words (k-entry-ours), not only the facts and tags that are records. Probed: a run said in three entries' sentences passes at min 3 (and at min 2); twice in a list and once outside passes at min 3; twice in one list and once in a second list passes. On the notices page 'Part D 340B claim data' stands in two entries' sentences and in one line outside the list and is no longer reported. There it describes two related documents, so it is not a fault on that page, but the check no longer tells a claim said three times in ClinX's words from a record shared by many entries.",
-   "fix": [
-    "Read the facts, tags and dates of a list as one place, and read each k-entry-ours sentence as its own place (or as one place per entry)."
-   ]
-  },
-  {
-   "id": "F90",
-   "item": "Q4",
-   "level": "low",
-   "where": "scripts/check-standard.mjs phrases list (repeatedPhrases with min 2)",
-   "what": "The min 2 list a builder reads now omits every repeat inside a list. On the notices page it drops from 31 runs to 9; on the reference pages' opening page it drops 'part d 340b claim data', 'drug makers plans for the' and 'the day by which the' and, from a change in the order runs are collapsed, newly shows 'has a part on 340b'. Like wording between entries' own sentences (for example 'names 340B only in a' and 'names 340B only as a') is no longer shown to the builder as something to read.",
-   "fix": [
-    "Keep the one-place reading for the min 3 fault only, and let the min 2 reading list show repeats inside a list, marked as such."
-   ]
-  },
-  {
-   "id": "F91",
-   "item": "Q4",
-   "level": "low",
-   "where": "scripts/standard/rules.mjs repeatedPhrases, the pattern for ol.k-entries; tests/standard.test.ts",
-   "what": "Two forms cut text out of the check that is not a list of documents: an <ol> whose other attribute value contains class=\"k-entries\" (the lookahead reads the whole tag), and a custom element whose name starts with 'ol-' (\\b matches before the hyphen; the cut then runs to the next </ol>). KEntries draws neither, so no page is affected now. Forms that fail closed (a nested ol, more classes, single quotes) report more, not less. The new test does not cover nested lists, extra classes, prose after the list, or a quotation, table or source line inside a list; these were probed here only.",
-   "fix": [
-    "Anchor the pattern on the tag name and the class attribute itself (for example <ol\\s ... class=\"[^\"]*\\bk-entries\\b[^\"]*\"), and add test lines for prose after the list and a quotation inside it."
-   ]
-  },
-  {
-   "id": "F82",
-   "item": "D2",
-   "level": "low",
-   "where": "src/components/kit/KEntries.astro, the passage summary",
-   "what": "PARTLY SETTLED in 2c3ab30. The hidden citation now starts with ', ', so 'Where it names 340B, 91 FR 76314' has its pause (dist checked, both summaries). Still true: the visible count follows the hidden citation with no separator, so the summary's text is '…, 91 FR 76314Once' and '…, 91 FR 70992800 times'. The second run joins two numbers. Whether a screen reader breaks between the inline-flex items is untested.",
-   "fix": [
-    "End the hidden span with a separator too (for example ', 91 FR 70992, ') or put one before the count."
-   ]
-  },
-  {
-   "id": "F83",
-   "item": "S1",
-   "level": "low",
-   "where": "kit.css .k-entry-more > summary (padding var(--s2) 0); .k-entry-passage margin",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "Optional: take the summary's vertical padding out of the gap or accept it."
-   ]
-  },
-  {
-   "id": "F84",
-   "item": "Q4",
-   "level": "low",
-   "where": "src/lib/kit-notices.ts noticeTagKey; STANDARD.md KEntries and tag rule",
-   "what": "Carried; noticeTagKey is unchanged. The legend still has lines only for the toned tags.",
-   "fix": [
-    "Either say in STANDARD that a plain tag whose words carry its meaning needs no line, or add the type tags to the legend."
-   ]
-  },
-  {
-   "id": "F85",
-   "item": "U3",
-   "level": "low",
-   "where": "KEntries / noticeEntries vs src/components/NoticeCard.astro",
-   "what": "NARROWED in 2c3ab30. The kit-notices.ts header no longer claims this is what the notices page has always shown. It now says the heading is the citation and the title sits under it. Still true against NoticeCard: (1) no host is shown under each link (NoticeCard prints hostOf for both URLs); (2) no caption says whose words the passage is, only a bare count; (3) the h3 holds only the citation, so heading navigation hears numbers (now documented, still a change for /notices/); (4) the pilot link has no 'Step by step' label.",
-   "fix": [
-    "Before /notices/ moves onto KEntries, decide on items 1 to 4 (show the host, keep a caption, title in the heading or accept numbers-only headings, the pilot label)."
-   ]
-  },
-  {
-   "id": "F86",
-   "item": "Q1",
-   "level": "low",
-   "where": "/preview/standard/#entries sample",
-   "what": "Carried; still no shot of an entry with a title over 60 words.",
-   "fix": [
-    "Take an element shot of an entry with the longest title, or let the sample include one."
-   ]
-  },
-  {
-   "id": "F87",
-   "item": "Q2",
-   "level": "low",
-   "where": "kit.css .k-entry-more > summary",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "Optional: give the summary the 44 px control height, or say in STANDARD that a disclosure summary is not a control."
-   ]
-  },
-  {
-   "id": "F88",
-   "item": "D2",
-   "level": "low",
-   "where": "KEntries.astro facts (dd)",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "Optional: let a fact carry a datetime and draw it as <time>."
-   ]
-  },
-  {
-   "id": "F80",
-   "item": "Q4",
-   "level": "low",
-   "where": "scripts/standard/rules.mjs repeatedPhrases; tests/standard.test.ts",
-   "what": "SETTLED in ef34f63 (carried as recorded).",
-   "fix": [
-    "None."
-   ]
-  },
-  {
-   "id": "F81",
-   "item": "Q4",
-   "level": "low",
-   "where": "src/lib/kit.ts Dated.title",
-   "what": "SETTLED in ef34f63 (carried as recorded).",
-   "fix": [
-    "None."
-   ]
-  },
-  {
-   "id": "F75",
-   "item": "Q4",
-   "level": "low",
-   "where": "src/components/kit/KForm.astro (hidden slot); STANDARD.md KForm row",
-   "what": "SETTLED in ce27201 (carried as recorded).",
-   "fix": [
-    "None."
-   ]
-  },
-  {
-   "id": "F76",
-   "item": "Q1",
-   "level": "low",
-   "where": "/preview/standard/#form vs /contact/",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "Decide which control look is the standard before /contact/ moves onto KForm, and note it in the STANDARD row."
-   ]
-  },
-  {
-   "id": "F77",
-   "item": "S3",
-   "level": "low",
-   "where": "scripts/check-page-reviews.mjs --plan samples for preview/standard/[...type]",
-   "what": "Still open. The plan samples tool, record and report, not the reference pages' opening page where #entries sits, and check-standard in text mode measures no layout. The part is judged from element shots only.",
-   "fix": [
-    "Add the reference pages' opening page to the template's sample, or ask for element shots of each new section there in every brief."
-   ]
-  },
-  {
-   "id": "F78",
-   "item": "S1",
-   "level": "low",
-   "where": "/preview/standard/#form, first row at 1366",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "Optional: accept it, or move the email hint into the label line."
-   ]
-  },
-  {
-   "id": "F79",
-   "item": "S3",
-   "level": "low",
-   "where": "site-wide fixed back-to-top button; /preview/standard/#form and #entries at 375",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "None for this diff."
-   ]
-  },
-  {
-   "id": "F71",
-   "item": "U3",
-   "level": "low",
-   "where": "/preview/standard/#events, the official links (kit-calendar.ts label)",
-   "what": "Carried; untouched by the diff.",
-   "fix": "Name the target in the link, for example a visually-hidden 'for SB 476' or the citation after 'Official page' and 'Federal Register'."
-  },
-  {
-   "id": "F72",
-   "item": "Q1",
-   "level": "low",
-   "where": "/preview/standard/#events, 23 November (two SB 476 rows)",
-   "what": "Carried; untouched by the diff.",
-   "fix": "When a row has the same bill as the row above on the same day, leave out the repeated head and title, or set the bill title after the official words."
-  },
-  {
-   "id": "F73",
-   "item": "Q4",
-   "level": "low",
-   "where": "/preview/standard/#events heading 'November 2026'; [...type].astro latestSteps(…, 5)",
-   "what": "Carried; untouched by the diff.",
-   "fix": "Show every step of the newest month, or word the heading as the latest steps, with the month."
-  },
-  {
-   "id": "F74",
-   "item": "Q4",
-   "level": "low",
-   "where": "src/pages/preview/standard/[...type].astro, between the repoFile doc comment and repoFile",
-   "what": "Carried; the file is unchanged since 53fe5bd.",
-   "fix": "Move the newestMonth and sample-notices lines above that doc comment."
-  },
-  {
-   "id": "F62",
-   "item": "Q1",
-   "level": "low",
-   "where": "/preview/standard/report/ lapse row at 1366",
-   "what": "Carried; untouched by the diff.",
-   "fix": "As before."
-  },
-  {
-   "id": "F63",
-   "item": "D4",
-   "level": "low",
-   "where": "KMap; state-map.ts; STANDARD.md KMap row",
-   "what": "Carried; untouched by the diff.",
-   "fix": "As before."
-  },
-  {
-   "id": "F64",
-   "item": "D4",
-   "level": "low",
-   "where": "kit.css @media (hover: none) .k-map-card",
-   "what": "Carried; untouched by the diff.",
-   "fix": "As before."
-  },
-  {
-   "id": "F65",
-   "item": "Q1",
-   "level": "low",
-   "where": "/preview/standard/#multiples at 375",
-   "what": "Carried; untouched by the diff.",
-   "fix": "As before."
-  },
-  {
-   "id": "F66",
-   "item": "Q1",
-   "level": "low",
-   "where": "KStory with KTrend marks",
-   "what": "Carried; untouched by the diff.",
-   "fix": "As before."
-  },
-  {
-   "id": "F67",
-   "item": "Q4",
-   "level": "low",
-   "where": "/preview/standard/#story figure point; #multiples closing prose",
-   "what": "Carried; untouched by the diff.",
-   "fix": "As before."
-  },
-  {
-   "id": "F68",
-   "item": "Q4",
-   "level": "low",
-   "where": "states.ts scorecardMapCards, the map line",
-   "what": "Carried; untouched by the diff.",
-   "fix": "As before."
-  },
-  {
-   "id": "F69",
-   "item": "U3",
-   "level": "low",
-   "where": "KMultiples.astro doc comment; /preview/standard/#multiples",
-   "what": "Carried; untouched by the diff.",
-   "fix": "As before."
-  },
-  {
-   "id": "F70",
-   "item": "D4",
-   "level": "low",
-   "where": "map hover",
-   "what": "Carried; not driven in this review either.",
-   "fix": "As before."
-  },
-  {
-   "id": "F53",
-   "item": "Q4",
-   "level": "low",
-   "where": "/preview/standard/#diffs item 3",
-   "what": "Carried; untouched by the diff.",
-   "fix": "As before."
-  },
-  {
-   "id": "F54",
-   "item": "Q4",
-   "level": "low",
-   "where": "/preview/standard/#diffs label 'Expected'",
-   "what": "Carried; untouched by the diff.",
-   "fix": "As before."
-  },
-  {
-   "id": "F55",
-   "item": "Q4",
-   "level": "low",
-   "where": "claims row C74; KHead.astro",
-   "what": "Carried; untouched by the diff.",
-   "fix": "As before."
-  },
-  {
-   "id": "F56",
-   "item": "Q1",
-   "level": "low",
-   "where": "/preview/standard/report/ head lead",
-   "what": "Carried; untouched by the diff.",
-   "fix": "As before."
-  },
-  {
-   "id": "F57",
-   "item": "Q1",
-   "level": "low",
-   "where": "kit.css .k-diff at 600px",
-   "what": "Carried; untouched by the diff.",
-   "fix": "As before."
-  },
-  {
-   "id": "F58",
-   "item": "U3",
-   "level": "low",
-   "where": "KDiffs.astro ol; #diffs source link",
-   "what": "Carried; untouched by the diff.",
-   "fix": "As before."
-  },
-  {
-   "id": "F42",
-   "item": "U2",
-   "level": "low",
-   "where": "reference pages; STANDARD.md KFilter and KTable rows",
-   "what": "Carried; untouched by the diff.",
-   "fix": "As before."
-  },
-  {
-   "id": "F22",
-   "item": "U3",
-   "level": "low",
-   "where": "all repository-file source links",
-   "what": "Carried; untouched by the diff.",
-   "fix": "As before."
-  },
-  {
-   "id": "F23",
-   "item": "Q4",
-   "level": "low",
-   "where": "/preview/standard/record/ 'CMS's own words'; C26",
-   "what": "Carried; untouched by the diff.",
-   "fix": "As before."
-  },
-  {
-   "id": "F24",
-   "item": "Q4",
-   "level": "low",
-   "where": "/preview/standard/directory/ head and finding 1; C27, C29",
-   "what": "Carried; untouched by the diff.",
-   "fix": "As before."
-  },
-  {
-   "id": "F25",
-   "item": "Q4",
-   "level": "low",
-   "where": "claims row C9",
-   "what": "Carried; untouched by the diff.",
-   "fix": "As before."
-  },
-  {
-   "id": "F26",
-   "item": "Q4",
-   "level": "low",
-   "where": "/preview/standard/report/ area factors point; C18",
-   "what": "Carried; untouched by the diff.",
-   "fix": "As before."
-  },
-  {
-   "id": "F27",
-   "item": "Q1",
-   "level": "low",
-   "where": "/preview/standard/ findings row",
-   "what": "Carried; untouched by the diff.",
-   "fix": "As before."
-  },
-  {
-   "id": "F14",
-   "item": "Q1",
-   "level": "low",
-   "where": "/preview/standard/story/ correction block",
-   "what": "Carried; untouched by the diff.",
-   "fix": "As before."
-  },
-  {
-   "id": "F17",
-   "item": "Q1",
-   "level": "low",
-   "where": "/preview/standard/ 'Pick the page type' left column",
-   "what": "Carried; untouched by the diff.",
-   "fix": "As before."
-  },
-  {
-   "id": "F18",
-   "item": "Q3",
-   "level": "low",
-   "where": "/preview/standard/directory/ state map",
-   "what": "Carried; not re-judged.",
-   "fix": "As before."
-  },
-  {
-   "id": "F28",
-   "item": "Q4",
-   "level": "low",
-   "where": "claims row C33, check text",
-   "what": "Carried; untouched by the diff.",
-   "fix": "As before."
-  },
-  {
-   "id": "F29",
-   "item": "Q1",
-   "level": "low",
-   "where": "/preview/standard/directory/ findings 1 and 3",
-   "what": "Carried; untouched by the diff.",
-   "fix": "As before."
-  }
- ],
- "shots": {
-  "1366-light": {
-   "path": "templates/preview/standard/[...type]/65f3ca748148/1366-light.jpg",
-   "sha256": "sha256:784adfba17486cf4399c098ae784acd7a55a6c9dbef466ef0b0b27f77074eac5"
-  },
-  "1366-dark": {
-   "path": "templates/preview/standard/[...type]/65f3ca748148/1366-dark.jpg",
-   "sha256": "sha256:bd6077f1c79261f431679f6adae0c40cab51baab8668fc3174b84240c58be06a"
-  },
-  "375-light": {
-   "path": "templates/preview/standard/[...type]/65f3ca748148/375-light.jpg",
-   "sha256": "sha256:917544cd58d7dbb4a81546d8b083bbb863842b5eceb712db51c3d4fddccde048"
-  },
-  "375-dark": {
-   "path": "templates/preview/standard/[...type]/65f3ca748148/375-dark.jpg",
-   "sha256": "sha256:f8a924e55d122ee3460a8afd59fceb2510ecd7a39f30aea444deb0506400fcd4"
-  }
- },
- "delta": {
-  "of": "sha256:c5ff9da25d628ddde0f111a393fbfd66f92e419195d69aaff23e351a8e7f3567",
-  "run": "ae2958035df1928ca",
-  "diff": "origin/main..940cb37 (scripts/standard/rules.mjs repeatedPhrases reads each ol.k-entries as one place; STANDARD.md KEntries row; tests/standard.test.ts one test). From 2c3ab30 the template's files differ only in STANDARD.md.",
-  "fixed": []
- }
 }

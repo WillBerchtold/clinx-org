@@ -1,0 +1,343 @@
+---
+/**
+ * Page type: story (STANDARD.md). The frame, head, findings, sections, downloads and side panel are the kit's;
+ * the map story, the clause, the tree and the small families are not yet kit parts and sit in data-k-legacy.
+ *
+ * The bill family tree: state contract pharmacy bills and laws, each under the earlier text it shares the
+ * most words with. The tree is built by scripts/bill-family.mjs from the official texts; this page tells it
+ * on the site's tile map, with an arc to each text from its closest earlier text in another state, then as a
+ * tree laid out by d3-hierarchy (src/lib/bill-family-pictures.ts). Both are drawn at build time, and every
+ * link is printed with its shared words, so the page reads in full with scripts off. The month scrubber, the
+ * scroll story, the readout cards and the folding branches are src/scripts/bill-family.ts.
+ */
+import KPage from '../../../components/kit/KPage.astro';
+import KHead from '../../../components/kit/KHead.astro';
+import KFindings from '../../../components/kit/KFindings.astro';
+import KSection from '../../../components/kit/KSection.astro';
+import KLinks from '../../../components/kit/KLinks.astro';
+import KDownloads from '../../../components/kit/KDownloads.astro';
+import KSideNav from '../../../components/kit/KSideNav.astro';
+import FamilyMapStory from '../../../components/bill-family/FamilyMapStory.astro';
+import FamilyClause from '../../../components/bill-family/FamilyClause.astro';
+import FamilyExplorer from '../../../components/bill-family/FamilyExplorer.astro';
+import FamilyMultiples from '../../../components/bill-family/FamilyMultiples.astro';
+import { formatDate } from '../../../lib/data';
+import { BILLS_HOME, CONGRESS, billsPath, getBills } from '../../../lib/bills';
+import { LAWS_HOME } from '../../../lib/laws';
+import { stateName } from '../../../lib/states';
+import { FAMILY_HOME, childrenOf, fmt, fullName, getFamily, isLaw, memberHref, panelData, parentLink, statusOf, travellingPassage, yearOf, type Member } from '../../../lib/bill-family';
+import { familyMap, familyTreeSvg, markPassage } from '../../../lib/bill-family-pictures';
+
+const data = getFamily();
+const M = (id: string): Member => data.members.get(id)!;
+const members = [...data.members.values()];
+const big = data.families[0]!;
+const bigM = big.members.map(M);
+const acrossKids = bigM.filter((m) => m.parent && M(m.parent).state !== m.state).length;
+const homeKids = bigM.filter((m) => m.parent && M(m.parent).state === m.state).length;
+const byYear = new Map<string, number>();
+for (const m of bigM) byYear.set(m.order.slice(0, 4), (byYear.get(m.order.slice(0, 4)) ?? 0) + 1);
+const [peakYear, peakCount] = [...byYear].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]!;
+const small = data.families.slice(1);
+const root = M(big.root);
+const states = new Set(members.map((m) => m.state));
+const acrossPairs = data.links.filter((l) => l.kind === 'across-states').length;
+const onePassage = data.links.filter((l) => l.kind === 'across-states' && l.longestWords * 2 > l.sharedWords).length;
+const laws = members.filter(isLaw).length;
+const bigLawStates = new Set(bigM.filter(isLaw).map((m) => m.state)).size;
+const placed = members.filter((m) => m.parent).length;
+const words = (n: number, one: string, many: string): string => `${fmt(n)} ${n === 1 ? one : many}`;
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const monthYear = (iso: string): string => `${MONTHS[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`;
+const names = (codes: Iterable<string>): string => {
+  const list = [...new Set(codes)].map(stateName);
+  return list.length < 2 ? list.join('') : `${list.slice(0, -1).join(', ')} and ${list.at(-1)}`;
+};
+const rootName = isLaw(root) && root.lawName ? `${stateName(root.state)}'s ${root.lawName}` : fullName(root);
+
+// Bills about contract pharmacies listed in the bills table since the tree was last built: not compared yet.
+const inTree = new Set(members.flatMap((m) => [m.id, ...m.listings]));
+const newer = getBills().bills.filter((b) => b.place !== 'US' && b.kinds.includes('contract-pharmacy') && !inTree.has(b.billId));
+
+// ---------- 1. The story: the family on the map, month by month ----------
+const descendants = (id: string): string[] => [id, ...childrenOf(data, id).flatMap((k) => descendants(k.id))];
+// A text's earlier rivals: links with as many shared words as the one it sits under.
+const tieWith = (m: Member) => {
+  const own = parentLink(data, m.id);
+  return own ? data.links.filter((l) => l.b === m.id && l.a !== m.parent && l.sharedWords === own.sharedWords && M(l.a).order <= m.order) : [];
+};
+const tieBreak = (ms: Member[]) => (ms.every((m) => tieWith(m).every((l) => l.longestWords === parentLink(data, m.id)!.longestWords)) ? 'by the order of their ids in the links table' : 'by the longer passage');
+// The second branch: the text, other than the earliest, with the most texts directly under it.
+const hub = bigM.filter((m) => m.parent).sort((a, b) => childrenOf(data, b.id).length - childrenOf(data, a.id).length)[0]!;
+const hubKids = childrenOf(data, hub.id);
+const hubAcross = hubKids.filter((k) => k.state !== hub.state);
+const hubTied = hubKids.filter((k) => tieWith(k).length > 0);
+const hubRivals = [...new Set(hubTied.flatMap((k) => tieWith(k).map((l) => l.a)))].map(M);
+// A child in another state whose link is within a quarter of the threshold.
+// Texts filed before the text they sit under (a law's date is the day it became law).
+const filedFirst = members.filter((m) => m.parent && (m.date || m.order) < (M(m.parent).date || M(m.parent).order)).length;
+const hubThin = hubAcross.filter((k) => parentLink(data, k.id)!.sharedWords < data.rules.minShared * 1.25);
+const lastDay = bigM.map((m) => m.order).sort().at(-1)!;
+const yearAfter = `${Number(root.order.slice(0, 4)) + 1}-12-31`;
+const inYear1 = bigM.filter((m) => m.order > root.order && m.order <= yearAfter);
+// Texts whose place under the root rests on a tie in shared words with another earlier text.
+const tiedAt1 = inYear1.filter((m) => tieWith(m).length > 0);
+const waveTo = `${lastDay.slice(0, 4) > '2025' ? '2025' : lastDay.slice(0, 4)}-03-31`;
+const wave = bigM.filter((m) => m.order > yearAfter && m.order <= waveTo);
+// Filed in the wave's months but dated later by the text compared (a law, or a later printing).
+const filedInWave = bigM.filter((m) => m.date > yearAfter && m.date <= waveTo && m.order > waveTo);
+const after = bigM.filter((m) => m.order > waveTo);
+// How long before each early-wave text the one it sits under was filed.
+const gapDays = (m: Member) => (Date.parse(m.order) - Date.parse(M(m.parent).order)) / 86400000;
+const waveRoot = wave.filter((m) => m.parent === root.id);
+const waveSame = wave.filter((m) => m.parent !== root.id && gapDays(m) === 0);
+const waveSameState = waveSame.every((m) => M(m.parent!).state === m.state);
+const waveRest = wave.filter((m) => m.parent !== root.id && gapDays(m) > 0).map(gapDays).sort((a, b) => a - b);
+const span = (d: number) => (d < 60 ? words(Math.round(d / 7) || 1, 'week', 'weeks') : words(Math.round(d / 30.4), 'month', 'months'));
+const waveSay = [
+  `${fmt(waveRoot.length)} sit straight under ${stateName(root.state)}`,
+  waveSame.length ? `${fmt(waveSame.length)} under a text dated the same day${waveSameState ? ' in the same state' : ''}` : '',
+  waveRest.length ? `${fmt(waveRest.length)} under a text dated ${waveRest.length > 1 ? `${span(waveRest[0]!)} to ${span(waveRest.at(-1)!)}` : span(waveRest[0]!)} before` : '',
+].filter(Boolean).join('; ') + '.';
+const olderName = (m: Member) => `${isLaw(m) && m.lawName ? `${stateName(m.state)}'s ${m.lawName}` : fullName(m)}${isLaw(m) && m.lawName.includes(String(yearOf(m))) ? '' : `, from ${yearOf(m)},`}`;
+// The bills table follows bills from this year on; before it, the record holds only laws that passed.
+// Bills whose compared text has no date of its own: dated by the furthest step the bill reached.
+const stepDated = members.filter((m) => m.orderBasis === 'furthest-step').length;
+const firstBillYear = Math.min(...members.filter((m) => m.type === 'bill').map((m) => Number(m.order.slice(0, 4))));
+const steps = [
+  {
+    month: root.order.slice(0, 7),
+    label: monthYear(root.order),
+    text: `${rootName} ${isLaw(root) ? (root.lawDateKind === 'effective' ? 'takes effect' : 'is law') : `is ${statusOf(root).toLowerCase()}`}. Every text drawn here shares a passage of ${data.rules.minLongest} words or more with it, or with a text that does.`,
+  },
+  {
+    month: yearAfter.slice(0, 7),
+    label: `To ${yearAfter.slice(0, 4)}`,
+    text: `${words(inYear1.length, 'text follows', 'texts follow')} in ${yearAfter.slice(0, 4)}, ${((n) => (n === inYear1.length && n > 1 ? 'all of them law' : `${n} of them law`))(inYear1.filter(isLaw).length)}: ${names(inYear1.map((m) => m.state))}. ${inYear1.every((m) => m.parent === root.id) ? `Each sits under ${stateName(root.state)}'s text${tiedAt1.length ? `, ${names(tiedAt1.map((m) => m.state))}'s on a tie in shared words with ${names([...new Set(tiedAt1.flatMap((m) => tieWith(m).map((l) => l.a)))].map((id) => M(id).state))}, broken ${tieBreak(tiedAt1)}` : ''}.` : ''}`,
+  },
+  {
+    month: waveTo.slice(0, 7),
+    label: `Early ${waveTo.slice(0, 4)}`,
+    text: `The ${waveTo.slice(0, 4)} sessions open. In three months, ${words(wave.length, 'text', 'texts')} in ${new Set(wave.map((m) => m.state)).size} states join the family, counted by the date of the text compared. ${waveSay}${filedInWave.length ? ` ${words(filedInWave.length, 'more text', 'more texts')} filed in those months ${filedInWave.length === 1 ? 'is' : 'are'} dated later, as ${filedInWave.every(isLaw) ? (filedInWave.length === 1 ? 'a law' : 'laws') : 'laws or later printings'}.` : ''}`,
+  },
+  {
+    month: lastDay.slice(0, 7),
+    label: `A second branch`,
+    focus: descendants(hub.id).join(' '),
+    text: `${fullName(hub)}, from ${monthYear(hub.order)}, becomes the closest wording for ${words(hubKids.length, 'text', 'texts')} dated with it or after, ${hubAcross.length === hubKids.length ? (hubKids.length === 2 ? 'both' : 'all') : `${hubAcross.length} of them`} in other states: ${names(hubAcross.map((m) => m.state))}.${hubTied.length ? ` For ${words(hubTied.length, 'of them', 'of them').replace(/^1 of them$/, 'one of them')}, ${hubRivals.length === 1 ? fullName(hubRivals[0]!) : 'another text'} is just as close, and ${fullName(hub)} wins ${tieBreak(hubTied)}.` : ''}${hubThin.length ? ` ${names(hubThin.map((m) => m.state))}${hubThin.length === 1 ? "'s link is" : "'s links are"} thin: ${hubThin.map((m) => fmt(parentLink(data, m.id)!.sharedWords)).join(' and ')} shared words, near the ${data.rules.minShared} a link needs.` : ''}`,
+  },
+  {
+    month: lastDay.slice(0, 7),
+    label: 'Today',
+    text: `The newest text is ${fullName(M(bigM.filter((m) => m.order === lastDay).at(-1)!.id))}, from ${monthYear(lastDay)}. ${words(after.length, 'text is', 'texts are')} dated after ${monthYear(waveTo)}.`,
+  },
+];
+const P = travellingPassage(data, big);
+// Which day each state's fill comes from: the day its law passed, else the day it took effect, else none.
+const bigLawTexts = bigM.filter(isLaw);
+const effectiveStates = [...new Set(bigLawTexts.filter((m) => m.lawDateKind === 'effective').map((m) => m.state))];
+const undatedLaws = bigLawTexts.filter((m) => !m.lawDate);
+const fillSay = [
+  'It fills in the month a text in the family becomes law there: the month the law was signed, approved or filed as law.',
+  effectiveStates.length ? `${names(effectiveStates)} ${effectiveStates.length > 1 ? 'fill' : 'fills'} from the day the law took effect, the only day the record gives.` : '',
+  undatedLaws.length ? `${names(undatedLaws.map((m) => m.state))}'s law has no day on record and fills at the end of ${yearOf(undatedLaws[0]!)}.` : '',
+].filter(Boolean).join(' ');
+const map = familyMap(data, big, {
+  id: 'bf-map',
+  title: `The largest family on the map: ${big.members.length} bills and laws in ${big.states.length} states, ${yearOf(root)} to ${lastDay.slice(0, 4)}`,
+  desc: `A text appears in the month of the text compared: for a law, the month it became law, or took effect where that is the only day on record. A filled state has a text in the family that is law; an outlined state has bills only. Where a text's closest earlier text is in another state, an arc runs from it, thicker the longer the passage they share. The list under the tree gives each text's link to the text above it, with the longest passage they share.`,
+  mark: P.words,
+});
+const mapJson = JSON.stringify({ months: map.months, cards: map.cards });
+// ---------- 2. The words that travel ----------
+const firstHolder = [...P.links].sort((a, b) => M(a.b).order.localeCompare(M(b.b).order))[0];
+const quoteParts = markPassage(firstHolder?.longestPassage ?? '', P.words);
+// The phrase as the build script found it in the whole saved texts; it must be the phrase the page marks.
+const squash = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+if (squash(data.phrase.words) !== squash(P.words)) throw new Error(`Bill family: the build's phrase "${data.phrase.words}" is not the page's "${P.words}"; re-run scripts/bill-family.mjs`);
+const phraseIn = bigM.filter((m) => data.phrase.texts.has(m.id));
+const phraseStates = [...new Set(phraseIn.map((m) => m.state))].sort((a, b) => stateName(a).localeCompare(stateName(b)));
+const phraseOut = members.filter((m) => data.phrase.texts.has(m.id) && !bigM.includes(m));
+const phraseAll = new Set(members.filter((m) => data.phrase.texts.has(m.id)).map((m) => m.state));
+const travelMap = familyMap(data, big, {
+  id: 'bf-travel',
+  title: `The ${phraseIn.length} texts in the family that hold these words, in ${phraseStates.length} states`,
+  desc: `The states with a text in the family that holds these words, filled where one of them is law. An arc runs to a text that holds the words from its closest earlier text, where that text is in another state and holds them too.`,
+  only: new Set(phraseIn.map((m) => m.id)),
+  arcsInto: new Set(phraseIn.filter((m) => data.phrase.texts.has(m.parent)).map((m) => m.id)),
+  class: 'fm-still',
+  counts: ['text in the family that holds these words', 'texts in the family that hold these words'],
+});
+
+// ---------- 3. Every text in the family ----------
+const treeTitle = `Every text in the largest family, ${yearOf(root)} to ${lastDay.slice(0, 4)}`;
+const treeDesc = `${big.members.length} bills and laws in ${big.states.length} states. Each text sits under the text dated before it, or the same day, that it shares the most words with, the earliest on the left; a filled square is law; an orange line crosses a state line, thicker the longer the passage shared. Each text leads to its place in the list after the picture, which prints the words.`;
+const treeWide = familyTreeSvg(data, big, { id: 'bf-tree', title: treeTitle, desc: treeDesc, layout: 'tidy', fold: true });
+const treeNarrow = familyTreeSvg(data, big, { id: 'bf-tree-p', title: treeTitle, desc: treeDesc, layout: 'indent', fold: true });
+const panel = panelData(data, big);
+const chips = big.states
+  .map((s) => ({ code: s, name: stateName(s), n: bigM.filter((m) => m.state === s).length }))
+  .sort((a, b) => a.name.localeCompare(b.name));
+
+// ---------- 4. Smaller families ----------
+const smallCards = small.map((f) => {
+  const fm = f.members.map(M);
+  const y = [...new Set(fm.map(yearOf))].sort();
+  return {
+    root: f.root,
+    title: f.states.map(stateName).join(' and '),
+    sub: `${words(fm.length, 'text', 'texts')}, ${y.length > 1 ? `${y[0]} to ${y.at(-1)}` : y[0]}${fm.some(isLaw) ? `, ${words(fm.filter(isLaw).length, 'law', 'laws')}` : ''}`,
+    svg: familyTreeSvg(data, f, {
+      id: `bf-f${f.family}`,
+      layout: 'indent',
+      title: `${f.states.map(stateName).join(' and ')}: ${fm.length} texts`,
+      desc: `Each text sits under the text dated before it, or the same day, that it shares the most words with; a filled square is law.`,
+    }),
+  };
+});
+const homeOnly = small.filter((f) => f.states.length === 1).length;
+
+const apartKin = data.alone.map(M).filter((m) => m.relatives > 0);
+const apartPhrase = data.alone.map(M).filter((m) => m.relatives === 0 && data.phrase.texts.has(m.id));
+const aloneRows = data.alone.map((id) => {
+  const m = M(id);
+  return {
+    href: memberHref(m),
+    title: `${stateName(m.state)} ${m.type === 'bill' ? m.number : m.lawName}`,
+    say: `${statusOf(m)}, ${yearOf(m)}`,
+    meta: m.relatives > 0 ? `Shares words with ${words(m.relatives, 'later text', 'later texts')}` : 'No link to another text',
+  };
+});
+
+// ---------- The frame ----------
+const compared = formatDate(data.built);
+const texts = { href: '#how', label: 'Official bill and law texts', date: `compared ${compared}` };
+const csv = { href: '/data/340b-bill-links.csv', label: 'The links table', date: `compared ${compared}` };
+const findings = [
+  { figure: String(big.states.length), say: `states hold a bill or law in the largest family`, source: { ...texts, href: '#family', label: 'Every text in the family' }, calculated: true },
+  { figure: String(bigLawStates), say: `of those states have a text in it that is law`, source: { ...texts, href: '#spread', label: 'The family on the map' }, calculated: true },
+  { figure: fmt(acrossPairs), say: `pairs of texts in different states share enough wording to link`, source: csv, calculated: true },
+  { figure: fmt(members.length), say: `bills and laws compared, in ${states.size} states`, source: texts, calculated: true },
+];
+const parts = [
+  { id: 'spread', label: 'The family, month by month' },
+  { id: 'words', label: 'The phrase that recurs' },
+  { id: 'family', label: 'Every text in the family' },
+  { id: 'home', label: 'Smaller families' },
+  { id: 'apart', label: 'Texts that stand apart' },
+  { id: 'how', label: 'How the links are found' },
+  { id: 'downloads', label: 'Download the links' },
+];
+const side = {
+  back: { href: BILLS_HOME, label: 'Bills' },
+  groups: [
+    {
+      label: 'Bills and laws',
+      links: [
+        { href: BILLS_HOME, label: 'All 340B bills' },
+        { href: billsPath(CONGRESS), label: 'Bills in Congress' },
+        { href: FAMILY_HOME, label: 'Bill family tree', current: true },
+        { href: LAWS_HOME, label: 'State laws' },
+      ],
+    },
+    { label: 'On this page', links: parts.map((p) => ({ href: `#${p.id}`, label: p.label })) },
+  ],
+};
+---
+
+<KPage
+  type="story"
+  title="The 340B bill family tree"
+  crumbs={[{ name: 'Bills', path: BILLS_HOME }, { name: 'Family tree', path: FAMILY_HOME }]}
+  description={`${fmt(members.length)} state texts on 340B contract pharmacies, compared word for word. ${fmt(big.members.length)} in ${big.states.length} states form one family, with ${fullName(root)} at the root of its tree. Each link shows the words.`}
+>
+  <KHead
+    slot="head"
+    title="The 340B bill family tree"
+    trail={[{ label: 'Bills', href: BILLS_HOME }, { label: 'Family tree' }]}
+    why={`Many state bills on 340B contract pharmacies share whole passages, word for word. Compared side by side, ${fmt(big.members.length)} bills and laws form one family, with ${rootName} at the root of its tree: the earliest text in the family, not the first bill filed, as the record holds bills only from the ${firstBillYear} sessions on, and earlier years only as laws that passed. A shared passage does not show who wrote a text or who copied whom: two texts can both draw on a draft from outside this record.`}
+    reader="People who read, draft or testify on a state contract pharmacy bill"
+    use="use this page to see which other states hold the same passages, and which of those texts became law."
+    updated={compared}
+    source={{ href: BILLS_HOME, label: 'the official texts, as saved by the ClinX bills and laws tables', date: `retrieved ${formatDate(data.billsRetrieved)}` }}
+  />
+  <KFindings slot="findings" items={findings} label="What the comparison found" />
+
+  <KSection id="spread" title="The family, month by month" point={`From ${stateName(root.state)}'s text in ${yearOf(root)}, the family grows most in ${peakYear}: ${fmt(peakCount)} of its ${fmt(bigM.length)} texts are dated that year.`}>
+    <div data-k-legacy="family-map">
+      <FamilyMapStory
+        svg={map.svg}
+        json={mapJson}
+        first={monthYear(map.months[0]!)}
+        firstYear={map.months[0]!.slice(0, 4)}
+        lastYear={map.months.at(-1)!.slice(0, 4)}
+        now={`${fmt(big.members.length)} texts, ${big.states.length} states, ${bigLawStates} with a law`}
+        source={`${fillSay} Source: the official bill and law texts; links found by ClinX, compared ${compared}.`}
+        steps={steps}
+      />
+    </div>
+  </KSection>
+
+  <KSection id="words" title="The phrase that recurs" point={`One phrase turns up again and again: \u201c${P.words}\u201d. Some texts use it to bar a drug maker from denying or restricting delivery to a contract pharmacy; others, to bar it from requiring claims data as a condition of acquisition or delivery. Some reach further than drug makers, to any person or to distributors. ${fmt(phraseIn.length)} of the ${fmt(big.members.length)} texts in this family hold it word for word somewhere in their saved text, in ${phraseStates.length} states${phraseOut.length ? `, and so ${phraseOut.length === 1 ? 'does one text' : `do ${fmt(phraseOut.length)} texts`} outside it, in ${names(phraseOut.map((m) => m.state).sort((a, b) => stateName(a).localeCompare(stateName(b))))}` : ''}. In all, ${fmt(phraseIn.length + phraseOut.length)} texts in ${phraseAll.size} states hold it.`}>
+    <div data-k-legacy="family-clause">
+      <FamilyClause
+        quote={[quoteParts[0] ?? '', quoteParts[1] ?? '', quoteParts[2] ?? '']}
+        cite={firstHolder ? `As the saved text of ${fullName(M(firstHolder.a))} prints it. Marked: the phrase.` : ''}
+        states={phraseStates.map(stateName)}
+        svg={travelMap.svg}
+        caption={`The states with a text in the family that holds these words, and the arcs between them. Source: the official texts; links found by ClinX.`}
+      />
+    </div>
+  </KSection>
+
+  <KSection id="family" title="Every text in the family" point={`Each text sits under its closest earlier wording, and ${fmt(acrossKids)} of the ${fmt(bigM.length)} sit under a text from another state; the other ${fmt(homeKids)} below the root sit under one from their own.`}>
+    <div data-k-legacy="family-tree">
+      <FamilyExplorer data={data} root={big.root} panel={panel} chips={chips} wide={treeWide} narrow={treeNarrow} />
+    </div>
+  </KSection>
+
+  <KSection id="home" title="Smaller families" point={`${small.length} smaller families, ${homeOnly === small.length ? (small.length === 2 ? 'both' : 'all') : `${homeOnly} of them`} inside one state: most often companion bills in both chambers; others join separate bills on the same subject${homeOnly < small.length ? ', in one state or two' : ''}.`}>
+    <div data-k-legacy="family-multiples">
+      <FamilyMultiples data={data} cards={smallCards} />
+    </div>
+  </KSection>
+
+  <KSection id="apart" title="Texts that stand apart" point={`${fmt(data.alone.length)} texts have no link to an earlier text (${data.rules.minShared} shared words, one run of ${data.rules.minLongest}), and no later text sits under them. ${apartKin.length ? `${apartKin.length === 1 ? 'One' : fmt(apartKin.length)}, ${apartKin.map((m) => olderName(m).replace(/,$/, '')).join(' and ')}, ${apartKin.length > 1 ? 'share' : 'shares'} words with later texts that each sit under a closer one. ` : ''}${apartPhrase.length ? `${apartPhrase.length === 1 ? 'One more text' : apartPhrase.length < 10 ? `${['Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'][apartPhrase.length - 2]} more texts` : `${fmt(apartPhrase.length)} more texts`} ${apartPhrase.length === 1 ? 'holds' : 'hold'} the phrase above but ${apartPhrase.length === 1 ? 'shares' : 'share'} too few other words to link: ${apartPhrase.map((m) => olderName(m).replace(/,$/, '')).join('; and ')}.` : ''}`}>
+    <KLinks rows={aloneRows} label="Texts that stand apart" />
+  </KSection>
+
+  <KSection id="how" title="How the links are found" point="A link means two official texts hold the same long passages, word for word.">
+    <div class="k-prose">
+      <ol>
+        <li><strong>The official texts.</strong> Every state bill on contract pharmacies in the <a href={BILLS_HOME}>bills table</a>, in the text the bills table saved for it, and every state contract pharmacy law in the <a href="/laws/contract-pharmacy/">laws table</a>; {fmt(laws)} of the texts compared are law. A bill is compared in the version the bills table saved, which for a bill that passed is often its final or enacted text. A law the bills table also lists is compared in that bill's saved text, or in the law's own text where the saved one is not the enacted version; a law it does not list, in the text the laws table holds. A text counts as law when the laws table holds it or the bills table records that it became law.</li>
+        <li><strong>Word for word.</strong> A shared passage is a run of at least {data.rules.minRun} words in the same order in both texts. It counts only if it holds one of these words: {data.rules.subjectWords.join(', ')}. That leaves out the common frame of any bill (dates, severability, definitions of health records), but not every piece of boilerplate: a severability or preemption clause that names a drug or a pharmacy still counts, and so do clauses on health insurers and pharmacy benefit managers, which some of the longest links share, and definitions quoted from federal law.</li>
+        <li><strong>Enough to link.</strong> Two texts are linked when they share {data.rules.minShared} words or more and one passage runs {data.rules.minLongest} words or more. Links inside one state get a name: a companion bill is in the same session, from the other chamber, with {Math.round(data.rules.twinShare * 100)}% or more of one text in a shared passage; a bill filed again is in a later session, with {Math.round(data.rules.againShare * 100)}% or more.</li>
+        <li><strong>Where a text sits.</strong> Under the earlier text that it shares the most words with. That is the closest wording in this record. {fmt(placed)} of the {fmt(members.length)} texts sit under an earlier one. Earlier means by the date of the text compared. For a bill compared as filed, that is the day it was introduced; as enacted, the day it became law; in another printing, that printing's date where the record gives one, else the day of the furthest step its bill reached (its latest action, where the record shows no step past filing), a late bound for that printing ({fmt(stepDated)} {stepDated === 1 ? 'text' : 'texts'}). For a law, the day the laws table says it was signed; else the day the bills table gives for the governor's approval, for its becoming law, or for its filing as law; else the day it took effect. A law with none sits at 31 December of its year. The year printed beside each text is the year it was filed, or for a text that is law, the year it became law; it is not always the date that places it. Texts with the same date are ordered by their id, so of two linked bills filed the same day, one sits under the other. Where two earlier texts share as many words, the one with the longer single passage wins, then the one whose id sorts first in the links table.</li>
+      </ol>
+      <p>What this does not show:</p>
+      <ul>
+        <li>A clean text in every case. The saved texts are as the legislatures publish them: some Illinois bills open with the drafting office's synopsis, some law texts are the code section the laws table saved rather than the whole act, and some pages keep line numbers or site headers. A bill that amends a law reprints the section it changes, so the words it shares may be the existing law, or words it strikes, rather than new wording. Where a law's text is the saved code page, it is the section as it reads today, which may hold later amendments. A shared passage that holds a subject word counts wherever it falls.</li>
+        <li>How much rests on one passage. On {fmt(onePassage)} of the {fmt(acrossPairs)} pairs of texts in different states, a single passage holds more than half the words they share; such a passage can be a clause that many texts carry for other reasons.</li>
+        <li>How firm each place is. Where a text's closest wording is a near tie, or two texts share a date, the place it takes depends on the rules above; the links table gives every pair so a reader can see the alternatives.</li>
+        <li>Which words came first. Except for a law's code page, the dates above are never earlier than the compared words existed, and can be weeks or months later. So a text placed under another may have been filed before it, with an earlier draft of the same words: {fmt(filedFirst)} texts here were filed before the text they sit under.</li>
+        <li>Where each bill stands. A bill's step is the furthest the bills table records; a bill shown as passing one chamber may since have died.</li>
+        {newer.length > 0 && <li>{words(newer.length, 'bill', 'bills')} on contract pharmacies joined the bills table after the texts were compared on {compared}, and are not in the tree yet: {newer.map((b) => `${stateName(b.place)} ${b.bill}`).join(', ')}.</li>}
+      </ul>
+    </div>
+  </KSection>
+
+  <KDownloads
+    slot="downloads"
+    files={[{ href: '/data/340b-bill-links.csv', file: '340b-bill-links.csv', holds: 'Every linked pair of texts, with its kind, its shared words and its longest passage', date: compared }]}
+  >
+    <Fragment slot="note">
+      The columns: <b>a</b> and <b>b</b>, the two texts, <b>a</b> the earlier; <b>a_date</b> and <b>b_date</b>, the date each is placed by (see how a text is dated, above); <b>kind</b>, how they are tied (across-states, same-state, twins or filed-again); <b>shared_words</b>, the words that stand in a shared passage in both texts, each counted once; <b>share_a</b> and <b>share_b</b>, the part of each text that sits in a shared passage; <b>longest_words</b>, the length of the longest shared run, and <b>longest_passage</b>, its first {data.rules.showWords} words as printed (&hellip; marks a cut); <b>same_number</b>, <b>same_sponsor</b> and <b>same_law</b>, the facts from the bills and laws tables that tie them (blank or false when none). A word is a run of letters and digits, so <b>256b</b> or the <b>a</b> of <b>(a)</b> counts as one. Free to reuse under CC BY 4.0.
+    </Fragment>
+  </KDownloads>
+
+  <KSideNav slot="aside" back={side.back} groups={side.groups} />
+</KPage>
+
+<script>
+  import '../../../scripts/bill-family';
+</script>

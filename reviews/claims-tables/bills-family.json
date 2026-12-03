@@ -1,0 +1,326 @@
+{
+ "template": "bills/family/index",
+ "covers": [
+  "/bills/family/"
+ ],
+ "pages": [
+  "/bills/family/"
+ ],
+ "claims": [
+  {
+   "id": "C1",
+   "page": "/bills/family/",
+   "text": "Many state bills on 340B contract pharmacies share whole passages, word for word.",
+   "source": "src/data/bill-family/340b-bill-family.json, links (longest_words of 20 or more on every link)",
+   "check": "Open any link in the list under the tree: its longest shared passage is printed with its length in words."
+  },
+  {
+   "id": "C2",
+   "page": "/bills/family/",
+   "text": "Compared side by side, 40 bills and laws form one family, with Louisiana's Act 358 of 2023 at the root of its tree",
+   "source": "src/data/bill-family/340b-bill-family.json, families[0] (members, root)",
+   "check": "Count families[0].members (40); its root is the Louisiana law (laws dataset, Act 358 of 2023), the member with the earliest order date among them."
+  },
+  {
+   "id": "C3",
+   "page": "/bills/family/",
+   "text": "retrieved 3 December 2026",
+   "source": "src/data/bill-family/340b-bill-family.json, sources.bills.retrieved",
+   "check": "sources.bills.retrieved is 2026-12-03 (bills data commit 2ec99d2)."
+  },
+  {
+   "id": "C4",
+   "page": "/bills/family/",
+   "text": "Data as of 3 December 2026",
+   "source": "src/data/bill-family/340b-bill-family.json, built",
+   "check": "built is 2026-12-03."
+  },
+  {
+   "id": "C5",
+   "page": "/bills/family/",
+   "text": "states hold a bill or law in the largest family",
+   "source": "families[0].states",
+   "check": "Count the distinct states of families[0].members (19)."
+  },
+  {
+   "id": "C6",
+   "page": "/bills/family/",
+   "text": "of those states have a text in it that is law",
+   "source": "families[0].members with type law or a law_id",
+   "check": "Distinct states among the family's members that are laws or became law (12)."
+  },
+  {
+   "id": "C7",
+   "page": "/bills/family/",
+   "text": "pairs of texts in different states share enough wording to link",
+   "source": "/data/340b-bill-links.csv, kind",
+   "check": "Count rows with kind across-states (267)."
+  },
+  {
+   "id": "C8",
+   "page": "/bills/family/",
+   "text": "bills and laws compared, in 35 states",
+   "source": "src/data/bill-family/340b-bill-family.json, members",
+   "check": "Count members (72) and their distinct states (35)."
+  },
+  {
+   "id": "C9",
+   "page": "/bills/family/",
+   "text": "It fills in the month a text in the family becomes law there: the month the law was signed, approved or filed as law.",
+   "source": "src/lib/bill-family-pictures.ts familyMap (lawMonth from law_date); scripts/bill-family.mjs lawDay",
+   "check": "law_date is the laws table's signed_date; else the bills table's latest action where it records the governor's approval or signature (the day its words give, else latest_action_date); else the bills table's Became-law stage_date; else its latest_action_date where latest_action records filing as law (Oklahoma HB 2048: Filed with Secretary of State, 2025-05-29); else the law's effective_date, kind 'effective'. The fill month is law_date's month; a law with none fills from its order date."
+  },
+  {
+   "id": "C11",
+   "page": "/bills/family/",
+   "text": "40 texts, 19 states, 12 with a law",
+   "source": "families[0]",
+   "check": "Same counts as C2, C5 and C6."
+  },
+  {
+   "id": "C12",
+   "page": "/bills/family/",
+   "text": "Every text drawn here shares a passage of 20 words or more with it, or with a text that does.",
+   "source": "src/data/bill-family/340b-bill-family.json, rules.min_longest; links with a = ar-2021-hb1881",
+   "check": "Every family member reaches the root through parent links, each with longest_words >= 20. The Arkansas law (ar-2021-hb1881) links to ok-2025-hb2048 (155 words) and ok-2025-sb1030 (168 words), whose parents share more words."
+  },
+  {
+   "id": "C13",
+   "page": "/bills/family/",
+   "text": "3 texts follow in 2024, all of them law: West Virginia, Mississippi and Missouri.",
+   "source": "families[0].members with order in 2024",
+   "check": "List members ordered after the root up to 2024-12-31: West Virginia Acts 2024 ch. 93, Mississippi Laws 2024 ch. 319, Missouri SB 751."
+  },
+  {
+   "id": "C14",
+   "page": "/bills/family/",
+   "text": "Each sits under Louisiana's text, Missouri's on a tie in shared words with Mississippi, broken by the order of their ids in the links table.",
+   "source": "members' parent field",
+   "check": "The parent of each 2024 member (WV, MS, MO) is la-2023-hb548. Missouri SB 751 shares 60 words and a 25-word longest passage with both Louisiana and Mississippi, so the id decides."
+  },
+  {
+   "id": "C15",
+   "page": "/bills/family/",
+   "text": "In three months, 16 texts in 8 states join the family, counted by the date of the text compared.",
+   "source": "families[0].members with order from 2025-01-01 to 2025-03-31",
+   "check": "Members of families[0] with order 2025-01-01 to 2025-03-31: 16, in 8 states (FL, ID, IL, KS, MA, MS, OK, TN). Order is the date of the version compared (order_basis)."
+  },
+  {
+   "id": "C16",
+   "page": "/bills/family/",
+   "text": "4 sit straight under Louisiana; 5 under a text dated the same day in the same state; 7 under a text dated 3 weeks to 11 months before. 7 more texts filed in those months are dated later, as laws.",
+   "source": "members' parent field and order dates",
+   "check": "Of the 16: 4 have the root as parent; 5 have a parent with the same order date (all same state); 7 have a parent 21 to 343 days earlier. Filed (date) 2025-01-01..03-31 but order after 2025-03-31: nm-2025-hb78, tn-114-sb1414, ok-2025-hb2048, il-104th-hb2371, vt-20252026-h266, ri-2025-hb5634, ri-2025-sb114 = 7, all law."
+  },
+  {
+   "id": "C17",
+   "page": "/bills/family/",
+   "text": "Massachusetts H 1107, from February 2025, becomes the closest wording for 5 texts dated with it or after, 2 of them in other states: Kansas and Ohio. For 3 of them, Massachusetts S 819 is just as close, and Massachusetts H 1107 wins by the order of their ids in the links table. Kansas's link is thin: 41 shared words, near the 40 a link needs.",
+   "source": "members whose parent is Massachusetts H 1107",
+   "check": "Children of ma-194th-h1107: ma-194th-s819, ma-194th-s868, ks-20252026-sb284, oh-136-sb198, ma-194th-h4490 (KS and OH in other states). KS SB 284, OH SB 198 and MA S 868 share the same words and longest passage with MA S 819 (41/29, 69/23, 167/20); H 1107 sorts first. KS SB 284's link to H 1107 is 41 shared words. S 819 and S 868 share H 1107's date (2025-02-27); the other three are dated later."
+  },
+  {
+   "id": "C18",
+   "page": "/bills/family/",
+   "text": "The newest text is Pennsylvania SB 1486, from October 2026.",
+   "source": "families[0].members",
+   "check": "Count law members (law type, law_id, or stage 'Became law') in families[0]: 14; newest order date is pa SB 1486, 2026-10-13."
+  },
+  {
+   "id": "C19",
+   "page": "/bills/family/",
+   "text": "20 texts are dated after March 2025.",
+   "source": "families[0].members with order after 2025-03-31",
+   "check": "Members of families[0] with order after 2025-03-31: 20."
+  },
+  {
+   "id": "C20",
+   "page": "/bills/family/",
+   "text": "Some texts use it to bar a drug maker from denying or restricting delivery to a contract pharmacy; others, to bar it from requiring claims data as a condition of acquisition or delivery.",
+   "source": "the longest shared passages printed in the list under the tree",
+   "check": "Missouri SB 751's passage (from Louisiana) is in a deny, restrict or interfere clause; New Mexico HB 78's (under Tennessee HB 1242) is in a claims-data clause."
+  },
+  {
+   "id": "C21",
+   "page": "/bills/family/",
+   "text": "34 of the 40 texts in this family hold it word for word somewhere in their saved text, in 16 states, and so do 6 texts outside it",
+   "source": "scripts/bill-family.mjs recurringPhrase and holdsPhrase over the whole saved texts; 340b-bill-family.json phrase.texts",
+   "check": "Search every saved text (words as runs of letters and digits, case ignored) for the phrase: 40 texts hold it, 34 of them in families[0] (16 states), 6 outside (CO SB 25-071, CO SB 25-124, TX HB 3265, UT HB 519, UT SB 69, MD 2024 law). The build fails if the script's phrase differs from the one the page marks."
+  },
+  {
+   "id": "C22",
+   "page": "/bills/family/",
+   "text": "As the saved text of Louisiana Act 358 of 2023 prints it.",
+   "source": "the longest_passage of the earliest link holding the marked words",
+   "check": "The quotation is that passage as printed in the links table."
+  },
+  {
+   "id": "C23",
+   "page": "/bills/family/",
+   "text": "most often companion bills in both chambers; others join separate bills on the same subject.",
+   "source": "families[1..]",
+   "check": "families[1..9]: 9 smaller families, all in one state. Their tree links: 7 twins, 5 same-state, 1 filed-again (Hawaii SB 480 to HB 712)."
+  },
+  {
+   "id": "C24",
+   "page": "/bills/family/",
+   "text": "10 texts have no link to an earlier text (40 shared words, one run of 20), and no later text sits under them.",
+   "source": "alone",
+   "check": "Count alone (10); none has a parent and none is a parent."
+  },
+  {
+   "id": "C25",
+   "page": "/bills/family/",
+   "text": "One, Arkansas's Act 1103 of 2021, shares words with later texts that each sit under a closer one.",
+   "source": "members' relatives field",
+   "check": "Of the texts that stand apart only Arkansas Act 1103 has relatives > 0 (2 links to later texts whose parents share more)."
+  },
+  {
+   "id": "C26",
+   "page": "/bills/family/",
+   "text": "Every state bill on contract pharmacies in the bills table, in the text the bills table saved for it, and every state contract pharmacy law in the laws table; 25 of the texts compared are law. A bill is compared in the version the bills table saved, which for a bill that passed is often its final or enacted text. A law the bills table also lists is compared in that bill's saved text, or in the law's own text where the saved one is not the enacted version; a law it does not list, in the text the laws table holds. A text counts as law when the laws table holds it or the bills table records that it became law.",
+   "source": "src/data/bill-family/340b-bill-family.json, members; scripts/bill-family.mjs (oneBill, billsOfLaw)",
+   "check": "72 members in 35 states; law members 25 (includes Vermont H 611, stage 'Became law' in the bills table, no laws-dataset record; excludes Tennessee HB 1242, whose law is matched to SB 1414, the enacted bill; SB 1414's saved text is the filed bill, so it is compared in Public Chapter 404, the law's own text)."
+  },
+  {
+   "id": "C27",
+   "page": "/bills/family/",
+   "text": "A shared passage is a run of at least 12 words in the same order in both texts.",
+   "source": "rules.min_run; scripts/bill-family.mjs",
+   "check": "min_run is 12."
+  },
+  {
+   "id": "C28",
+   "page": "/bills/family/",
+   "text": "It counts only if it holds one of these words: 340b, pharmacy, pharmacies, manufacturer, manufacturers, drug, drugs, covered, 256b. That leaves out the common frame of any bill (dates, severability, definitions of health records), but not every piece of boilerplate: a severability or preemption clause that names a drug or a pharmacy still counts, and so do clauses on health insurers and pharmacy benefit managers, which some of the longest links share, and definitions quoted from federal law.",
+   "source": "src/data/bill-family/340b-bill-family.json, rules.subject_words; scripts/bill-family.mjs SUBJECT",
+   "check": "rules.subject_words lists exactly these nine words. Louisiana-Mississippi (798 words) and Louisiana-Oklahoma (714) are largely payer clauses."
+  },
+  {
+   "id": "C29",
+   "page": "/bills/family/",
+   "text": "Two texts are linked when they share 40 words or more and one passage runs 20 words or more.",
+   "source": "rules.min_shared, rules.min_longest",
+   "check": "40 and 20."
+  },
+  {
+   "id": "C31",
+   "page": "/bills/family/",
+   "text": "Under the earlier text that it shares the most words with.",
+   "source": "scripts/bill-family.mjs (members order; parents sort)",
+   "check": "Parents sort by shared_words desc, longest_words desc, a asc among links to earlier members by order."
+  },
+  {
+   "id": "C32",
+   "page": "/bills/family/",
+   "text": "52 of the 72 texts sit under an earlier one.",
+   "source": "members with a parent",
+   "check": "Members with a parent: 52."
+  },
+  {
+   "id": "C34",
+   "page": "/bills/family/",
+   "text": "Except for a law's code page, the dates above are never earlier than the compared words existed, and can be weeks or months later. So a text placed under another may have been filed before it, with an earlier draft of the same words: 6 texts here were filed before the text they sit under.",
+   "source": "ClinX's statement (the newest version of each text is compared)",
+   "check": "order_basis 'law' uses law_date; 'furthest-step' uses stage_date, or latest_action_date where stage_date is not after the filing day (WA HB 2145 only): 7 texts, KS SB 284, KY SB 14, MI SB 94, MS HB 1455, TN HB 1242, TX HB 3265, WA HB 2145. Filed before the text they sit under (member date < parent date): co SB 25-071, il HB 2371, nm HB 78, ri SB 114, ut SB 69, vt H 266 = 6."
+  },
+  {
+   "id": "C36",
+   "page": "/bills/family/",
+   "text": "Every linked pair of texts, with its kind, its shared words and its longest passage",
+   "source": "src/pages/data/340b-bill-links.csv.ts",
+   "check": "dist/data/340b-bill-links.csv: 321 rows, one per link in the JSON."
+  },
+  {
+   "id": "C37",
+   "page": "/bills/family/",
+   "text": "A word is a run of letters and digits, so 256b or the a of (a) counts as one.",
+   "source": "scripts/bill-family.mjs (tokenizer)",
+   "check": "The tokenizer splits on anything but letters and digits."
+  },
+  {
+   "id": "C38",
+   "page": "/bills/family/",
+   "text": "A shared passage does not show who wrote a text or who copied whom: two texts can both draw on a draft from outside this record.",
+   "source": "the method (#how)",
+   "check": "No field in the data records authorship or copying."
+  },
+  {
+   "id": "C40",
+   "page": "/bills/family/",
+   "text": "Earlier means by the date of the text compared. For a bill compared as filed, that is the day it was introduced; as enacted, the day it became law; in another printing, that printing's date where the record gives one, else the day of the furthest step its bill reached (its latest action, where the record shows no step past filing), a late bound for that printing (7 texts). For a law, the day the laws table says it was signed; else the day the bills table gives for the governor's approval, for its becoming law, or for its filing as law; else the day it took effect. A law with none sits at 31 December of its year. The year printed beside each text is the year it was filed, or for a text that is law, the year it became law; it is not always the date that places it.",
+   "source": "scripts/bill-family.mjs (members order; parents sort)",
+   "check": "order_basis counts: introduced 38, law 23, furthest-step 7, printing 3, year-end 1. Law days: laws signed_date first (TN SB 1414 2025-05-13, NE LB 168 2025-04-09); else the governor's approval in the bills table's latest action, with the day its words give (VT H 611: 'approved bill on June 8, 2026' -> 2026-06-08); else the Became-law stage date; else effective_date. Year beside a text: yearOf = law_date's year for a text that is law (e.g. il-104th-hb2371, filed 2025-01-31, law 2026-08-07, shows 2026), else the filing date's year; a law with no day shows its order year."
+  },
+  {
+   "id": "C41",
+   "page": "/bills/family/",
+   "text": "the earliest text in the family, not the first bill filed, as the record holds bills only from the 2025 sessions on, and earlier years only as laws that passed",
+   "source": "members by type and order year",
+   "check": "Every member dated before 2025 is a law record (AR 2021, LA 2023, MD, MN, MO, MS, WV 2024); the earliest bill member is 2025; Louisiana Act 358 (2023-08-01) is the earliest member of the largest family."
+  },
+  {
+   "id": "C44",
+   "page": "/bills/family/",
+   "text": "Some reach further than drug makers, to any person or to distributors.",
+   "source": "parent-link passages holding the phrase",
+   "check": "Mississippi: 'manufacturer or distributor'; Illinois HB 3350: 'no person, including a pharmaceutical manufacturer'."
+  },
+  {
+   "id": "C45",
+   "page": "/bills/family/",
+   "text": "Louisiana, Mississippi and Missouri fill from the day the law took effect, the only day the record gives.",
+   "source": "340b-state-laws.json signed_date / effective_date; member law_date_kind",
+   "check": "la-2023-hb548, ms-2024-hb728, mo-2024-sb751 have no signed_date and no bills-table entry; law_date = effective_date (2023-08-01, 2024-07-01, 2024-08-28), kind 'effective'."
+  },
+  {
+   "id": "C46",
+   "page": "/bills/family/",
+   "text": "Maine's law has no day on record and fills at the end of 2025.",
+   "source": "340b-state-laws.json me-2025-pl388-part-p",
+   "check": "me-2025-pl388-part-p: signed_date and effective_date are blank and the law names no bill; law_date blank; order and fill fall back to 2025-12-31."
+  },
+  {
+   "id": "C48",
+   "page": "/bills/family/",
+   "text": "On 85 of the 267 pairs of texts in different states, a single passage holds more than half the words they share",
+   "source": "/data/340b-bill-links.csv kind, shared_words, longest_words",
+   "check": "Count across-states rows with longest_words * 2 > shared_words (85 of 267)."
+  },
+  {
+   "id": "C49",
+   "page": "/bills/family/",
+   "text": "In all, 40 texts in 20 states hold it.",
+   "source": "340b-bill-family.json phrase.texts",
+   "check": "Count phrase.texts (40) and their states (20)."
+  },
+  {
+   "id": "C50",
+   "page": "/bills/family/",
+   "text": "Two more texts hold the phrase above but share too few other words to link: Maryland's Chapter 962, Acts of 2024; and Texas HB 3265, from 2025.",
+   "source": "alone list, relatives, phrase.texts",
+   "check": "Of the alone texts with relatives 0, md-2024-hb1056 and tx-89r-hb3265 are in phrase.texts."
+  },
+  {
+   "id": "C52",
+   "page": "/bills/family/",
+   "text": "a companion bill is in the same session, from the other chamber, with 60% or more of one text in a shared passage; a bill filed again is in a later session, with 50% or more.",
+   "source": "scripts/bill-family.mjs TWIN, AGAIN and link kinds",
+   "check": "kind twins: same session, chamber differs, max(share_a, share_b) >= 0.6; filed-again: different session, >= 0.5."
+  },
+  {
+   "id": "C53",
+   "page": "/bills/family/",
+   "text": "From Louisiana's text in 2023, the family grows most in 2025: 27 of its 40 texts are dated that year.",
+   "source": "src/data/bill-family/340b-bill-family.json families[0] (root, states); the map's last month",
+   "check": "families[0] members by order date: 2023 1, 2024 3, 2025 27, 2026 9 (40). The root is Louisiana's Act 358 of 2023."
+  },
+  {
+   "id": "C54",
+   "page": "/bills/family/",
+   "text": "Each text sits under its closest earlier wording, and 20 of the 40 sit under a text from another state; the other 19 below the root sit under one from their own.",
+   "source": "src/data/bill-family/340b-bill-family.json families[0].members, each member's parent and state",
+   "check": "39 of the 40 members have a parent (all but the root, Louisiana's Act 358 of 2023); 20 parents are in another state, 19 in the same state."
+  }
+ ]
+}

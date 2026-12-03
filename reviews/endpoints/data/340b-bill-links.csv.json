@@ -1,0 +1,33 @@
+{
+  "endpoint": "data/340b-bill-links.csv",
+  "hash": "sha256:b7cf14467df8f09db32c72d7f5c2cbc8c7832dc4093ea793e00546324db01af2",
+  "date": "2026-12-02",
+  "verdict": "PASS",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-bill-links-endpoint",
+    "run": "ae908e629cac59b21",
+    "date": "2026-12-02"
+  },
+  "builder": {
+    "agent": "git:f6be694"
+  },
+  "samples": [
+    "/data/340b-bill-links.csv"
+  ],
+  "summary": "The file parses cleanly (321 rows, 13 fields on every line), its columns match the page's note in the same order, and dates are YYYY-MM-DD. The local static server sends Content-Type: text/csv with no charset because it does not apply the host's header rules; public/_headers adds a rule for this exact path setting text/csv; charset=utf-8, in the same form as the existing rule for /.well-known/security.txt. The live header is to be checked on the deployed file after release.",
+  "rubric": {
+    "E1": {
+      "result": "PASS",
+      "note": "Local curl -I returns 200 with Content-Type: text/csv and no charset, as expected from a plain static server. public/_headers has a rule for /data/340b-bill-links.csv setting Content-Type: text/csv; charset=utf-8, in the same format as the existing /.well-known/security.txt rule (text/plain; charset=utf-8). The live check of the host was not run by the reviewer; the pass rests on the rule file. The file name 340b-bill-links.csv says what it holds; it is not a dated extract, and the page shows the date beside the link."
+    },
+    "E2": {
+      "result": "PASS",
+      "note": "Header is a, b, a_date, b_date, kind, shared_words, share_a, share_b, longest_words, longest_passage, same_number, same_sponsor, same_law, documented in the same order on the page. One row per linked pair. Every column is non-empty in at least one row; same_sponsor is filled in 7 of 321 rows and the page says it is blank when there is no tie. a_date and b_date are all YYYY-MM-DD. kind takes only the documented values. No undefined, NaN, null or [object Object]. No money column."
+    },
+    "E3": {
+      "result": "PASS",
+      "note": "Parsed with Python's csv module (UTF-8, RFC 4180 quoting): 1 header row plus 321 data rows, every record exactly 13 fields. Quoted passages with commas and quote marks parse without breaking the field count."
+    }
+  }
+}

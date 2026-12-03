@@ -1,0 +1,71 @@
+---
+/**
+ * The bill family tree's map story (not yet on the kit: it sits in a kit page inside data-k-legacy). The
+ * largest family on the site's tile map, with a month scrubber and a scroll story; the map and every step
+ * are drawn at build time, so the page reads in full with scripts off. Its script is src/scripts/bill-family.ts.
+ */
+import '../../styles/registry.css';
+import '../../styles/state-map.css';
+import '../../styles/bill-family.css';
+
+interface Step {
+  month: string;
+  label: string;
+  text: string;
+  focus?: string;
+}
+interface Props {
+  svg: string;
+  json: string;
+  first: string;
+  firstYear: string;
+  lastYear: string;
+  now: string;
+  source: string;
+  steps: readonly Step[];
+}
+const { svg, json, first, firstYear, lastYear, now, source, steps } = Astro.props;
+---
+
+<div class="rx-story rx-story-map bf-mapstory" data-story data-fm data-fm-json={json}>
+  <div class="rx-story-pin">
+    <div class="rx-lapse" hidden data-lapse-controls>
+      <button type="button" class="rx-play" data-play aria-label={`Play the family from ${first}`}><span class="rx-play-icon" aria-hidden="true"></span><span data-play-label>Play</span></button>
+      <label class="rx-range">
+        <span class="visually-hidden">Month shown on the map</span>
+        <span class="rx-range-end" aria-hidden="true">{firstYear}</span>
+        <input type="range" min="0" step="1" data-year-range />
+        <span class="rx-range-end" aria-hidden="true">{lastYear}</span>
+      </label>
+    </div>
+    <div class="bf-mapbox">
+      <figure class="rx-map bf-map">
+        <p class="rx-map-year"><span class="bf-when" data-fm-when>Today</span> <span data-fm-count>{now}</span></p>
+        <Fragment set:html={svg} />
+        <figcaption class="bf-src">{source}</figcaption>
+      </figure>
+      <aside class="bf-card bf-scard" hidden data-fm-card aria-live="polite">
+        <p class="bf-c-kicker" data-fm-kicker></p>
+        <p class="bf-c-name" data-fm-name></p>
+        <ol class="bf-s-texts" data-fm-texts></ol>
+        <p class="bf-c-go"><button type="button" class="bf-c-close" data-fm-close>Close</button></p>
+      </aside>
+    </div>
+    <ul class="rx-legend bf-key">
+      <li><span class="bf-k-tile has" aria-hidden="true"></span>A text is law</li>
+      <li><span class="bf-k-tile" aria-hidden="true"></span>Bills only</li>
+      <li><span class="bf-k-arc" aria-hidden="true"><svg viewBox="0 0 22 10" width="22" height="10"><path d="M1.5 9.5 Q11 -2 20.5 9.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" /></svg></span>Shares a passage with an earlier text there</li>
+      <li><span class="bf-k-w" aria-hidden="true"><span></span><span></span><span></span></span>Thicker: a longer passage</li>
+    </ul>
+  </div>
+  <ol class="rx-story-steps">
+    {
+      steps.map((s) => (
+        <li class="rx-story-step" data-month={s.month} data-focus={s.focus}>
+          <p class="rx-story-year">{s.label}</p>
+          <p class="rx-story-text">{s.text}</p>
+        </li>
+      ))
+    }
+  </ol>
+</div>

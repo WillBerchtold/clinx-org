@@ -179,6 +179,7 @@ fails. "Eye" means the reviewer judges it.
 | `404` | story |
 | `about/index` | story |
 | `bills/[slug]/index` | record |
+| `bills/family/index` | story |
 | `bills/index` | directory |
 | `calendar/[slug]/index` | record |
 | `calendar/index` | directory |

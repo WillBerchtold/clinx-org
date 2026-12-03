@@ -1,0 +1,71 @@
+---
+/**
+ * The largest family of the bill family tree as a tree you can explore: state buttons, the tree (wide and
+ * narrow layouts, both drawn at build time), its key, the readout card, and the full list of links with
+ * their words, open with scripts off (not yet on the kit: it sits in a kit page inside data-k-legacy).
+ */
+import '../../styles/registry.css';
+import '../../styles/bill-family.css';
+import FamilyNode from '../FamilyNode.astro';
+import type { FamilyData } from '../../lib/bill-family';
+
+interface Props {
+  data: FamilyData;
+  root: string;
+  panel: string;
+  chips: readonly { code: string; name: string; n: number }[];
+  wide: string;
+  narrow: string;
+}
+const { data, root, panel, chips, wide, narrow } = Astro.props;
+---
+
+<div class="bf-explore" data-bf data-bf-json={panel}>
+  <div class="bf-explore-main">
+    <ul class="bf-chips" data-bf-chips aria-label="Texts in the family, by state">
+      {
+        chips.map((c) => (
+          <li>
+            <button type="button" class="bf-chip" data-state={c.code} aria-pressed="false">
+              {c.name} <span>{c.n}</span>
+            </button>
+          </li>
+        ))
+      }
+    </ul>
+    <figure class="rx-figure bf-explore-fig">
+      <Fragment set:html={wide} />
+      <Fragment set:html={narrow} />
+    </figure>
+    <ul class="rx-legend bf-key bf-tree-key">
+      <li><span class="bf-k-dot law" aria-hidden="true"></span>Law, or became law</li>
+      <li><span class="bf-k-dot" aria-hidden="true"></span>Bill</li>
+      <li><span class="bf-k-line across" aria-hidden="true"></span>Shares text across a state line</li>
+      <li><span class="bf-k-line" aria-hidden="true"></span>Same state</li>
+    </ul>
+    <aside class="bf-card" hidden data-bf-panel aria-live="polite">
+      <div data-bf-card hidden>
+        <p class="bf-c-kicker"><span data-f="state"></span> · <span data-f="year"></span> · <span data-f="status"></span></p>
+        <p class="bf-c-name" data-f="name"></p>
+        <p class="bf-c-title" data-f="title"></p>
+        <div data-bf-link>
+          <p class="bf-c-with">Closest earlier text: <strong data-f="parent"></strong> <span class="bf-c-kind" data-f="kind"></span></p>
+          <dl class="bf-c-figs">
+            <div><dt>Words shared</dt><dd data-f="shared"></dd></div>
+            <div><dt>Longest run</dt><dd data-f="longest"></dd></div>
+          </dl>
+          <svg class="bf-c-meter" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="bg" x="0" y="0" width="100" height="6"></rect><rect class="fg" data-f-meter x="0" y="0" width="0" height="6"></rect></svg>
+          <blockquote class="bf-c-quote" data-f="passage"></blockquote>
+        </div>
+        <p class="bf-c-root" data-bf-root>At the root of this tree: no earlier text in it.</p>
+        <p class="bf-c-go"><a data-f-href href="#">Open its page</a> <span data-f="kids"></span> <button type="button" class="bf-c-close" data-bf-close>Close</button></p>
+      </div>
+    </aside>
+  </div>
+</div>
+<details class="rx-table bf-list">
+  <summary>Each text's link to the text above it, with the words</summary>
+  <ol class="bf-outline">
+    <FamilyNode data={data} id={root} />
+  </ol>
+</details>

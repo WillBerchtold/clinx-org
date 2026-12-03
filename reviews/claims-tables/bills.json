@@ -1,0 +1,214 @@
+{
+  "template": "bills/index",
+  "covers": [
+    "/bills/"
+  ],
+  "pages": [
+    "/bills/"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "page": "/bills/",
+      "text": "A bill that becomes law can change where a 340B drug may be dispensed, what a drug maker may require before it sends 340B drugs to a pharmacy, or what a hospital or health center must report.",
+      "source": "ClinX's statement; the bill kinds in the bills table (contract-pharmacy, payer-nondiscrimination, reporting)",
+      "check": "The kinds list in 340b-bills.json includes contract pharmacy, payer and reporting bills. Contract-pharmacy bills limit conditions drug makers put on sending 340B drugs to contract pharmacies (kind contract-pharmacy, 63 bills)."
+    },
+    {
+      "id": "C3",
+      "page": "/bills/",
+      "text": "Health center and hospital finance and policy staff, and state associations",
+      "source": "ClinX's statement",
+      "check": "Purpose; no figure."
+    },
+    {
+      "id": "C4",
+      "page": "/bills/",
+      "text": "states have a bill listed here that names 340B, in sessions from 2025 on",
+      "source": "src/data/bills/340b-bills.json (bills; jurisdiction, stage, role, kinds); src/lib/bills.ts stepOf",
+      "check": "Distinct non-US jurisdictions: 42. Every non-US session is a 2025, 2026 or 2027 session; the one bill filed in 2024 (mt-2025-hb740, 2024-12-08) is for the 2025 session. Source line links the bills data repository README, section \"What works today\" (state bills are found with Open States and read on the legislatures' own pages)."
+    },
+    {
+      "id": "C5",
+      "page": "/bills/",
+      "text": "of the 206 state bills listed here became law, in 25 states",
+      "source": "src/data/bills/340b-bills.json (bills; jurisdiction, stage, role, kinds); src/lib/bills.ts stepOf",
+      "check": "Non-US bills with stage 'Became law': 36, in 25 distinct jurisdictions."
+    },
+    {
+      "id": "C6",
+      "page": "/bills/",
+      "text": "of the 202 state bills read so far deal with contract pharmacies, more than any other kind",
+      "source": "src/data/bills/340b-bills.json (bills; jurisdiction, stage, role, kinds); src/lib/bills.ts stepOf",
+      "check": "Non-US bills whose kinds include contract-pharmacy: 63, the largest kind (next reporting 41). Read state bills: 206 non-US minus 4 with no role = 202."
+    },
+    {
+      "id": "C7",
+      "page": "/bills/",
+      "text": "bills in the 119th Congress listed here name or named 340B",
+      "source": "src/data/bills/340b-bills.json (bills; jurisdiction, stage, role, kinds); src/lib/bills.ts stepOf",
+      "check": "US bills: 42, all session 119th Congress. 'or named': us-119-hr1 names_program_in ['earlier text'] only. Source line links https://www.govinfo.gov/bulkdata/BILLSTATUS."
+    },
+    {
+      "id": "C8",
+      "page": "/bills/",
+      "text": "New York has the most, 18 bills.",
+      "source": "src/data/bills/340b-bills.json (bills; jurisdiction, stage, role, kinds); src/lib/bills.ts stepOf",
+      "check": "Count non-US bills by jurisdiction; NY 18 is the largest (Minnesota 17 next), with no tie."
+    },
+    {
+      "id": "C9",
+      "page": "/bills/",
+      "text": "56 of the state bills passed a chamber; 6 of the 36 that became law only name 340B in passing.",
+      "source": "src/data/bills/340b-bills.json (bills; jurisdiction, stage, role, kinds); src/lib/bills.ts stepOf; src/data/bills/340b-events.json (vote on passage)",
+      "check": "Non-US bills with stepOf >= 3: 55, plus CO SB 25-124 (stage 'Did not pass'), whose events record 'Senate Third Reading Passed' and 'House Third Reading Passed': 56. passedChamber in src/pages/bills/index.astro. Of the 36 'Became law', role 'mention': me-132-ld180, ms-2025-hb856, mt-2025-hb740, or-2025r1-hb3226, ut-2025-hb257, ut-2026-hb527 (6)."
+    },
+    {
+      "id": "C10",
+      "page": "/bills/",
+      "text": "9 of the 50 states and the District of Columbia have no bill listed.",
+      "source": "src/data/bills/340b-bills.json (bills; jurisdiction, stage, role, kinds); src/lib/bills.ts stepOf; src/lib/state-map.ts STATES (51 places)",
+      "check": "STATES has 51 places; 42 have a non-US bill; 51 - 42 = 9."
+    },
+    {
+      "id": "C11",
+      "page": "/bills/",
+      "text": "The states, by bills",
+      "source": "src/data/bills/340b-bills.json (bills; jurisdiction, stage, role, kinds); src/lib/bills.ts stepOf",
+      "check": "Table: one row per state with a bill, sorted by bills, then laws, then name. Bills = count of its bills; Passed = passedChamber (stepOf >= 3, or 'Did not pass' with a recorded passing vote); Became law = stepOf 5. Each row links to the state's bills page."
+    },
+    {
+      "id": "C12",
+      "page": "/bills/",
+      "text": "Fewer state bills were filed in 2026 than in 2025, 64 against 141, to 3 December 2026; 2 of the 64 are Texas bills filed early for its 2027 session; the one bill filed in 2024, Montana HB 740, was filed early for its 2025 session.",
+      "source": "src/data/bills/340b-bills.json (bills; jurisdiction, stage, role, kinds); src/lib/bills.ts stepOf",
+      "check": "Non-US bills filed by the year of introduced_date: 2024 1 (mt-2025-hb740, 2024-12-08), 2025 141, 2026 64; retrieved 2026-12-03. Became law by the year of stage_date: 2025 25, 2026 11. Filed in 2026 for a session named for a later year: TX HB 703 (2026-11-09) and TX SB 476 (2026-11-23), session '90th Legislature (2027)'. The one 2024 bill: mt-2025-hb740, bill 'HB 740', introduced_date 2024-12-08, session '2025 Regular Session'."
+    },
+    {
+      "id": "C13",
+      "page": "/bills/",
+      "text": "2 of the six newest steps listed here came in the month to 3 December 2026.",
+      "source": "src/lib/bills.ts latestSteps; latest_action",
+      "check": "latestSteps(data, 6) keeps role main or part, or an unread bill with 340B in its title, sorted by latest_action_date; of the six, latest_action_date >= 2026-11-03: ma H 5700 (2026-11-16) and tx HB 703 (2026-11-09). Each row's link is the bill's bill_url (the legislature's or congress.gov page)."
+    },
+    {
+      "id": "C14",
+      "page": "/bills/",
+      "text": "The bills listed for the 119th Congress that name 340B: what each does or would do, and where to read it. 12 are about the program itself; the 2 that became law are not about the program as a whole; H.R. 1 named 340B only in earlier text, and the law as passed does not.",
+      "source": "src/data/bills/340b-bills.json (bills; jurisdiction, stage, role, kinds); src/lib/bills.ts stepOf",
+      "check": "US bills all have session '119th Congress'; role 'main': 12. 'Became law': us-119-hr1 and us-119-hr7148, both role 'part'. us-119-hr1 names_program_in ['earlier text']; its summary: 'The text that became law does not name the program.'"
+    },
+    {
+      "id": "C15",
+      "page": "/bills/",
+      "text": "Many state bills on contract pharmacies share whole passages, word for word: which ones, and which became law.",
+      "source": "the bill family tree (/bills/family/)",
+      "check": "The tree's largest family holds 40 texts that share passages."
+    },
+    {
+      "id": "C16",
+      "page": "/bills/",
+      "text": "The 340B laws states already have, by kind.",
+      "source": "the laws table (/laws/)",
+      "check": "The laws page lists state laws by kind."
+    },
+    {
+      "id": "C17",
+      "page": "/bills/",
+      "text": "Bills in Congress come from the files the Government Publishing Office publishes for every bill. State bills are found with Open States, a free index of state legislatures; a few the search missed are added by their number and checked like the rest.",
+      "source": "the bills table's method (its repository README)",
+      "check": "The bills method (clinx-340b-bills README at 4f043fa): Congress from GPO bill status files; state bills from Open States, with bills the search missed added from a hand-kept list read at the legislatures (or-2025r1-hb3409, va-2026s1-hb30). Links: https://www.govinfo.gov/bulkdata/BILLSTATUS and https://openstates.org/. Bills the search missed: README \"Bills the search does not return\" (known-bills.csv, asked of Open States by number, checked like any other)."
+    },
+    {
+      "id": "C18",
+      "page": "/bills/",
+      "text": "Its title, its official summary or its text, as filed or at any later step, says 340B, or, for Congress, cites the program’s section of federal law. The passage is quoted on the bill’s card.",
+      "source": "names_program_in and quote fields",
+      "check": "Every bill has a non-empty names_program_in and quote; us-119-hr1, il-104th-sb1390 and il-104th-sb709 qualify through 'earlier text' only. Congress: tools/federal.py NAMES_PROGRAM matches 340B or 42 U.S.C. 256b; states: tools/find_state.py searches the phrase 340B (bills data repo)."
+    },
+    {
+      "id": "C19",
+      "page": "/bills/",
+      "text": "How far a bill has got is worked out from the steps the legislature recorded. A bill can change at every step until it becomes law. Latest steps lists steps on bills read as about 340B or with a part on it, and on unread bills whose title names 340B.",
+      "source": "stage, latest_action; src/lib/bills.ts latestSteps",
+      "check": "stage is derived from the recorded actions (src/lib/bills.ts stepOf). latestSteps(data, 6) keeps role main or part, or an unread bill (no role) whose title names 340B."
+    },
+    {
+      "id": "C20",
+      "page": "/bills/",
+      "text": "Claude is Anthropic’s AI model. Where a card has a plain sentence, the bill has been read, a state bill from the passages that name 340B: the sentence, whether it is about 340B or only names it in passing, and any kind were written from that text. Where it has none yet, the card shows the facts and the passage, and nothing is guessed.",
+      "source": "role, summary, kinds fields",
+      "check": "Bills with an empty role have empty summary and kinds (4 bills). Method: bills data repo README (state bills read from the passages that name 340B)."
+    },
+    {
+      "id": "C21",
+      "page": "/bills/",
+      "text": "Every bill here, free to download, check and build on.",
+      "source": "/data/bills.csv, /data/340b-bills.json",
+      "check": "Both files are linked and hold all 248 bills."
+    },
+    {
+      "id": "C22",
+      "page": "/bills/",
+      "text": "This page counted 222 state bills in 43 legislatures; it now counts 206 in 42, with Virginia now among them and Louisiana and South Carolina no longer, and 36 became law, not 33.",
+      "source": "git show origin/main:src/data/bills/340b-bills.json (before) and src/data/bills/340b-bills.json (now)",
+      "check": "Before (origin/main before the correction): 222 non-US bills in 43 jurisdictions, 33 'Became law'. Now: 206 in 42, 36. Louisiana's only bill (la-2026-hr368) and South Carolina's (sc-20252026-s639) left; Virginia's va-2026s1-hb30 joined. Removed: 5 Hawaii and 3 Oklahoma second-year listings, 10 measures that are not bills; added or-2025r1-hb3409 and va-2026s1-hb30; ok-2025-hb2048 now 'Became law', 2025-05-29."
+    },
+    {
+      "id": "C23",
+      "page": "/bills/",
+      "text": "17 of the 42 states with bills have none that became law, among them New York (18 bills), Minnesota (17 bills) and Massachusetts (15 bills); 11 of the 17 already have a 340B law, listed under State laws.",
+      "source": "src/data/bills/340b-bills.json (bills; jurisdiction, stage, role, kinds); src/lib/bills.ts stepOf; src/data/dataset/340b-state-laws.json (laws; state)",
+      "check": "States with no 'Became law' bill: AZ CA FL GA IA KY MA MI MN NH NJ NY PA TX WI WV WY (17); the top three by bills NY 18, MN 17, MA 15. Of the 17, those with a law in the laws table: AZ CA GA IA KY MI MN NH PA TX WV (11)."
+    },
+    {
+      "id": "C24",
+      "page": "/bills/",
+      "text": "Contract pharmacy access bills became law most often, 16, then reporting, 11; a bill can be of more than one kind. 41 state bills only name 340B in passing and have no kind; Maine LD 180 names it only in its title once passed. 4 bills are not read yet, among them South Dakota SB 154, a law since 13 March 2025 whose title is on contract pharmacies.",
+      "source": "src/data/bills/340b-bills.json (bills; jurisdiction, stage, role, kinds); src/lib/bills.ts stepOf",
+      "check": "Became-law state bills by kind: contract-pharmacy 16, reporting 11, next 8. Non-US bills with no kinds: 45 = 41 with role 'mention' + 4 with no role (not read: ca AB 1460, nh SB 253, sd SB 154, tx SB 476). Became-law 'mention' bills whose names_program_in has 'earlier text' and neither 'text' nor 'summary': me-132-ld180 only. sd-2025-sb154 'Became law' 2025-03-13; the only unread bill whose title has contract and pharmac. Kinds table: contract-pharmacy 63/28/16; reporting 41/22/11; payer-nondiscrimination 40/15/6; other 32/15/8; medicaid 29/13/4; study 14/7/2; use-of-savings 6/5/0. me-132-ld180 names_program_in: title, earlier text."
+    },
+    {
+      "id": "C25",
+      "page": "/bills/",
+      "text": "By kind",
+      "source": "src/data/bills/340b-bills.json (bills; jurisdiction, stage, role, kinds); src/lib/bills.ts stepOf",
+      "check": "Table: one row per kind with at least one state bill, sorted by bills; Bills, States (distinct jurisdictions), Became law (stepOf 5)."
+    },
+    {
+      "id": "C26",
+      "page": "/bills/",
+      "text": "state texts (63 bills and 9 laws) compared, and 77 state laws listed under State laws, in 41 states.",
+      "source": "src/data/bills/340b-bills.json (bills; jurisdiction, stage, role, kinds); src/lib/bills.ts stepOf; src/data/bill-family/340b-bill-family.json (members); src/data/dataset/340b-state-laws.json (laws)",
+      "check": "Bill family members 72: 63 of type 'bill', 9 of type 'law'; laws 77 with 41 distinct states."
+    },
+    {
+      "id": "C27",
+      "page": "/bills/",
+      "text": "The list is only as full as the search: some bills and laws may be missing.",
+      "source": "bill_url, summary fields",
+      "check": "Purpose line for the How section; How item 4 and C28 give the cases (3 laws with no bill here; 13 bills that became law not in State laws). Every bill has a non-empty bill_url on a legislature host or congress.gov."
+    },
+    {
+      "id": "C28",
+      "page": "/bills/",
+      "text": "Some 340B laws made since 2025 are in the State laws table with no bill here yet, and some bills here that became law are not in State laws.",
+      "source": "src/data/dataset/340b-state-laws.json and src/data/bills/340b-bills.json",
+      "check": "Laws with session_year 2025 or 2026 whose bill is not in the bills table: in-2025-sb118, me-2025-pl388-part-p, va-2026-ch887. 'Became law' bills in neither laws nor not_listed of the laws table: 13, the 6 role 'mention' laws (me-132-ld180, ms-2025-hb856, mt-2025-hb740, or-2025r1-hb3226, ut-2025-hb257, ut-2026-hb527) and tn-114-sb1654, vt-20252026-h611, ks-20252026-hb2513, ar-2025-sb58, nv-83-sb389, wa-20252026-sb5167, wa-20252026-sb5998."
+    },
+    {
+      "id": "C29",
+      "page": "/bills/",
+      "text": "Passed at least one chamber. Some became law, some later died, and some are in sessions that have not ended",
+      "source": "src/data/bills/340b-bills.json (bills; jurisdiction, stage, role, kinds); src/lib/bills.ts stepOf; src/data/bills/340b-events.json",
+      "check": "The Passed key; 56 bills; 36 became law; CO SB 25-124 passed both chambers and died. Passed a chamber, not law, session not ended: e.g. NY S 1913, S 371, S 8257 and MI SB 94 (session_end 2026-12-31)."
+    },
+    {
+      "id": "C30",
+      "page": "/bills/",
+      "text": "Eight bills of Hawaii’s and Oklahoma’s two-year legislatures were listed once for each year and are now listed once; ten listings that are not bills, such as resolutions, amendments, a docket number and requests for a bill to be drafted, are removed; two laws the search had missed, Oregon HB 3409 and Virginia HB 30, are added; and Oklahoma HB 2048 is law, after both chambers overrode the veto on 29 May 2025.",
+      "source": "git show origin/main:src/data/bills/340b-bills.json (before) and src/data/bills/340b-bills.json (now); the data repository's not-bills.csv and state-bills-not-listed.csv",
+      "check": "Removed second-year listings: 5 Hawaii, 3 Oklahoma (8). not-bills.csv: 10 listed rows removed (NY 2 resolutions, IL HR, LA HR, SC S 639, MA 2 amendments and an HD docket, NV BDR, MT LC). Added or-2025r1-hb3409, va-2026s1-hb30 (both 'Became law'). ok-2025-hb2048 stage 'Became law', stage_date 2025-05-29."
+    }
+  ]
+}

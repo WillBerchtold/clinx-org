@@ -1,0 +1,36 @@
+---
+/**
+ * The clause most links of the bill family tree share: the passage as one text prints it, the words every
+ * one of those passages holds marked, and the states on a still tile map (not yet on the kit: it sits in a
+ * kit page inside data-k-legacy).
+ */
+import '../../styles/registry.css';
+import '../../styles/state-map.css';
+import '../../styles/bill-family.css';
+
+interface Props {
+  quote: readonly [string, string, string];
+  /** Which text the quotation is printed from, and what the marked words are. */
+  cite: string;
+  states: readonly string[];
+  svg: string;
+  caption: string;
+}
+const { quote, cite, states, svg, caption } = Astro.props;
+---
+
+<div class="bf-travel">
+  <figure class="bf-quote">
+    <blockquote>
+      <p>&hellip;{quote[0].replace(/^\s*(…|\.\.\.)\s*/, '')} <mark>{quote[1]}</mark> {quote[2].replace(/\s*(…|\.\.\.)\s*$/, '')}&hellip;</p>
+    </blockquote>
+    <figcaption>{cite}</figcaption>
+    <ul class="bf-chips bf-chips-static" aria-label="States with a text in the family that holds these words">
+      {states.map((s) => <li><span class="bf-chip">{s}</span></li>)}
+    </ul>
+  </figure>
+  <figure class="rx-map bf-travel-fig">
+    <Fragment set:html={svg} />
+    <figcaption>{caption}</figcaption>
+  </figure>
+</div>

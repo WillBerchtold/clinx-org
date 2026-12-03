@@ -1,0 +1,35 @@
+---
+/**
+ * The smaller families of the bill family tree, each as a small tree drawn at build time with its links
+ * listed under it (not yet on the kit: it sits in a kit page inside data-k-legacy).
+ */
+import '../../styles/registry.css';
+import '../../styles/bill-family.css';
+import FamilyNode from '../FamilyNode.astro';
+import type { FamilyData } from '../../lib/bill-family';
+
+interface Props {
+  data: FamilyData;
+  cards: readonly { root: string; title: string; sub: string; svg: string }[];
+}
+const { data, cards } = Astro.props;
+---
+
+<ul class="bf-multiples">
+  {
+    cards.map((c) => (
+      <li>
+        <p class="sm-name">
+          {c.title} <span>{c.sub}</span>
+        </p>
+        <Fragment set:html={c.svg} />
+        <details class="bf-mini-list">
+          <summary>The links</summary>
+          <ol class="bf-outline compact">
+            <FamilyNode data={data} id={c.root} />
+          </ol>
+        </details>
+      </li>
+    ))
+  }
+</ul>

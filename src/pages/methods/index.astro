@@ -54,7 +54,10 @@ const whose = (filingId: string): { name: string; href: string } | null => {
 // The first part is the dataset's methods file, drawn from the file section by section (KDoc).
 const DOC_FILE = 'src/data/dataset/METHODS.md';
 const docSource = { href: `${REPOSITORIES.dataset}/blob/main/METHODS.md`, label: 'METHODS.md in the dataset repository' };
-const sections = parseSections(data.methodsMarkdown);
+// The file writes some agency addresses as markdown autolinks, <https://…>. Each is handed to the parts
+// as a link written as its address, so the page shows the address and never the angle brackets.
+const methodsText = data.methodsMarkdown.replace(/<(https:\/\/[^<>\s]+)>/g, '[$1]($1)');
+const sections = parseSections(methodsText);
 const intro = sections.find((s) => s.title === '');
 const numbered = sections.filter((s) => s.title !== '');
 // Other pages link to the paragraph on why two filers' shares are not directly comparable (#not-comparable).
@@ -116,9 +119,9 @@ const side = {
     slot="head"
     title="Methods"
     trail={[{ label: 'ClinX', href: '/' }, { label: 'Methods' }]}
-    why="Where the figures come from, how they were checked, and how each measure is calculated. The first part covers the 340B Scorecard, and the second covers the health centers pages."
-    reader="Anyone checking a figure on ClinX,"
-    use="use this page to see where it came from and how it was worked out."
+    why="Where the figures come from, how they were checked, and how each measure is calculated."
+    reader="Clinic finance and 340B staff, state associations and reporters checking a figure on ClinX,"
+    use="use this page before you rely on the figure or quote it."
   >
     <KActions
       actions={[
@@ -130,7 +133,7 @@ const side = {
 
   <div class="k-prose">
     <p>
-      The first part of this page is the 340B dataset's methods file, drawn from <a href={docSource.href}>{docSource.label}</a> when the site is built. Its words are the dataset's. The second part says how the health centers pages are made.
+      This page has three parts. The first is the 340B dataset's methods file, drawn from <a href={docSource.href}>{docSource.label}</a> when the site is built; its words are the dataset's. The second says how the health centers pages are made, and the third how ClinX fetches public files.
     </p>
   </div>
   {intro && <KDoc id="doc-intro" blocks={intro.blocks} file={DOC_FILE} source={docSource} />}

@@ -1,159 +1,115 @@
 {
- "template": "methods/index",
- "hash": "sha256:5124b12c8e57d4e4a5e2608e49c495481922fb4879cb1a2a9ff74ca722a993d6",
- "date": "2026-12-03",
- "verdict": "PASS",
- "reviewer": {
-  "role": "checker",
-  "agent": "checker-kit-downloads-anchors",
-  "run": "aa78ad96d8869d35b",
-  "date": "2026-12-03"
- },
- "builder": {
-  "agent": "git:0720258"
- },
- "samples": [
-  "/methods/"
- ],
- "summary": "Delta over the record at 05a9d84fe772. src/pages/methods/index.astro and reviews/claims-tables/methods.json equal origin/main; the hash moved only through KDownloads.astro, kit.ts and kit.css. The built page draws no KDownloads: it has no data-k-part=\"downloads\", no file rows and no file groups, so neither new CSS rule matches it. Measures equal the record's notes. Looked at the 1366-light first screen. Every item and every low is carried. check-standard passes. Not run: vitest. No new finding.",
- "rubric": {
-  "U1": {
-   "result": "PASS",
-   "note": "Carried; the first screen at 1366 still names the reader (anyone checking a figure) and the use."
+  "template": "methods/index",
+  "hash": "sha256:ab369d316ee2f37d7089628838399b8205c4ad37da9f81ee6d12ec8623cb1ea1",
+  "date": "2026-12-04",
+  "verdict": "PASS",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-sync-091-delta",
+    "run": "abbc8412060b84115",
+    "date": "2026-12-04"
   },
-  "U2": {
-   "result": "N/A",
-   "note": "Carried: documentation page, not a data page."
+  "builder": {
+    "agent": "claude-sync-090"
   },
-  "U3": {
-   "result": "PASS",
-   "note": "Carried; links 299, 14 external. Low F1 carried."
+  "samples": [
+    "/methods/"
+  ],
+  "summary": "Review of /methods/ after the sync from dataset 0.8.0 (3338c8a) to 0.9.0 (ae3f598) and the Q4 fix. At c0e6ccdeb905 I made a full review, which failed Q4 only. After it, the only change is one sentence: the use line in the head of src/pages/methods/index.astro is now 'use this page before you rely on the figure or quote it.' This was checked as a change to the output only. The source diff against main is the three changes reviewed before, and only the use= text is new. dist/methods/index.html has the new sentence once and the old wording 0 times, and the file is 73 bytes smaller. Old and new measure.json differ only in that sentence, page height (-27 px at 1366, -52 px at 375, one line of the head), the y positions below it, and text length without scripts (141,775 to 141,702, -73, the length cut from the sentence). Gap histograms, corner radii, tables, overflow, contrast, dollar figures, links and jsOff gaps are the same. Q4 and U1 were rescored on sample1-1366-light-first-screen in shots-sync-methods-index3. The other items are carried unchanged from the full review at c0e6ccdeb905, on the coordinator's instruction and the wording-fix rule. They were not looked at again in a full pass; the README's rule for a FAIL is a fresh review with new screenshots. Doubts: I did not recompute the hash; the guard refused the hash command earlier, and I did not try another way. S1's 61, 87.4 and 166.4 px gaps were never assigned to a block kind with a browser measurement. Q1 was compared using the HTML of the comparison pages, not screenshots. Parts below the 6,000 px cut were checked in the HTML only. No test run was made, and tests/standard.test.ts changed. Every item that failed in the sweep now passes or is N/A, and no item that passed in the sweep fails. Re-pinned from dataset 0.9.0 to 0.9.1 (2482b6c): this record stands on the full review at sha256:6cad4bb0e8fc1e01c62ce7a4b65dbd54b4115671ae9c6058c941ce154f6ab1d3 (reviewer checker-sync-methods-2, run a78c7e3ed1e6fe101) plus a delta review by checker-sync-091-delta (run abbc8412060b84115, 2026-12-04) of what changed between a 0.9.0 reference build and the 0.9.1 build of the same commit (cdb3f1b). The checker confirmed: the 0.9.1 footer stamp; on /data/ the version, commit, every file hash against SOURCE.json and the bytes, and the A10 sentence; all 133 laws saved-text links at v0.9.1 (check-laws-links passes); no CSV differs; all new and old screenshots match their sha256 and no rubric score changes. The hunk list itself is builder-only, not independently produced: the guard refused the checker's two steps that would have made it and compared the sentences ('Refused by the build-lane guard: writing a guard, Claude settings, agent files, launchd files or git config from the shell.', twice), and the checker stopped there. The builder's hunks: footer stamp; /data/ version, commit, two JSON hashes and the Maine data dictionary sentence; /methods/ the Maine source, Maine attachments and 'The words in a row' passages; laws links v0.9.0 -> v0.9.1; dataset_version in the JSON downloads (325 files, nothing else differs). Closed by a live check after release. The branch was then rebased onto main d356eda (cdb3f1b became e963924); the hash above is unchanged by the rebase.",
+  "rubric": {
+    "U1": {
+      "result": "PASS",
+      "note": "Rescored at 6cad4bb0e8fc on sample1-1366-light-first-screen (shots-sync-methods-index3). The lede says what the page covers ('Where the figures come from, how they were checked, and how each measure is calculated.'). The reader line names 'Clinic finance and 340B staff, state associations and reporters checking a figure on ClinX' and says why the page matters to them: 'use this page before you rely on the figure or quote it.'"
+    },
+    "U2": {
+      "result": "N/A",
+      "note": "Carried from the full review at c0e6ccdeb905: a methods document, not a data page. Its one data table, 'All differences, by filing', lists every difference and links each row to its filing."
+    },
+    "U3": {
+      "result": "PASS",
+      "note": "Carried from the full review at c0e6ccdeb905, under the brief's ruling. The five agency addresses in section 1 are not links in sync-090 (0 hrefs to gmcboard, health.mn, transparent.idaho or mhdo). They are bare text now. In base-main/dist/methods/index.html the same five are non-links (0 hrefs), printed inside '&lt;…&gt;' (5 runs). The item fails identically on main, so it is logged as a finding: agency addresses in the dataset's methods file are not links; to be made links in doc-blocks in its own pass."
+    },
+    "U4": {
+      "result": "N/A",
+      "note": "Carried from the full review at c0e6ccdeb905: not a data page. The All differences table opens with its counts sentence, computed in KTable's point."
+    },
+    "U5": {
+      "result": "PASS",
+      "note": "Carried from the full review at c0e6ccdeb905: numbered h2s under '340B SCORECARD' labels; h3s in the Health centers part; the fetching part is its own section; KDoc tables carry the document's own lead-in lines."
+    },
+    "S1": {
+      "result": "PASS",
+      "note": "Carried from the full review at c0e6ccdeb905. The gap histogram is the same in shots-sync-methods-index3: 16 px x136, 32 x14, 56 x14, 8 x20, 12 x14, 24 x3. Doubt: the 61, 87.4 and 166.4 px gaps were not assigned to a block kind with a browser measurement."
+    },
+    "S2": {
+      "result": "PASS",
+      "note": "Carried from the full review at c0e6ccdeb905: noteGaps [] at 1366 and 375 (still [] in the new measure.json); the Source lines sit the same distance under their tables."
+    },
+    "S3": {
+      "result": "PASS",
+      "note": "Carried from the full review at c0e6ccdeb905: kit page form, side panel with the way back, no box inside a box. The new first screen shows the same form."
+    },
+    "T1": {
+      "result": "PASS",
+      "note": "Carried from the full review at c0e6ccdeb905: pageScrollWidth 375/1366, scrollers [] and tooWide [] (the same in the new measure.json)."
+    },
+    "T2": {
+      "result": "PASS",
+      "note": "Carried from the full review at c0e6ccdeb905: All differences has class is-stack (a list of lines at 375); KDoc tables have 2 to 3 short word columns."
+    },
+    "D1": {
+      "result": "PASS",
+      "note": "Carried from the full review at c0e6ccdeb905: withCents 0, longTails []; $764,691 and $397,702 are the Vermont examples as filed (the same in the new measure.json)."
+    },
+    "D2": {
+      "result": "PASS",
+      "note": "Carried from the full review at c0e6ccdeb905. Re-read in the new measure.json: 141,702 characters with and without scripts; figuresMissingWithoutJs []."
+    },
+    "D3": {
+      "result": "PASS",
+      "note": "Carried from the full review at c0e6ccdeb905: 'Methods' is in the main menu, marked current; the side panel has the way back and every section."
+    },
+    "D4": {
+      "result": "N/A",
+      "note": "Carried from the full review at c0e6ccdeb905: the page does not ask for a state."
+    },
+    "Q1": {
+      "result": "PASS",
+      "note": "Carried from the full review at c0e6ccdeb905: compared with the HTML of dist/registry and dist/writing/whose-pharmacies. Type, hierarchy, labelled sections, side panel and tables with source lines match them; no raw angle-bracket markup is left. Doubt: the comparison pages were read as HTML, not screenshots."
+    },
+    "Q2": {
+      "result": "PASS",
+      "note": "Carried from the full review at c0e6ccdeb905: radii 4/6/8/10 px only (the same in the new measure.json); no pills."
+    },
+    "Q3": {
+      "result": "PASS",
+      "note": "Carried from the full review at c0e6ccdeb905: lowContrastCount 0 in all four views (the same in the new measure.json); the dark shots keep dark-theme colours throughout."
+    },
+    "Q4": {
+      "result": "PASS",
+      "note": "Rescored at 6cad4bb0e8fc on sample1-1366-light-first-screen. The head says the point once: the lede says what the page covers, and the use line says only what the reader does ('before you rely on the figure or quote it'). The parts are named once, in the intro paragraph, and all three are named. Doubt: the dataset's own intro, just below, again says where figures come from, how they were checked and how measures are calculated. Those are METHODS.md's words, which the page shows exactly as written. The template's own words no longer repeat."
+    }
   },
-  "U4": {
-   "result": "N/A",
-   "note": "Carried: not a data page."
+  "shots": {
+    "1366-light": {
+      "path": "templates/methods/index/ab369d316ee2/1366-light.jpg",
+      "sha256": "sha256:c4da9c0b34d34e58b8e3050cc8483ec2b68791d224f6806c55d358952f0659db"
+    },
+    "1366-dark": {
+      "path": "templates/methods/index/ab369d316ee2/1366-dark.jpg",
+      "sha256": "sha256:9277fd972044d6209bb148cc5fab3b8f7d5e4ac9bc4e47006bc4318231c1cfc9"
+    },
+    "375-light": {
+      "path": "templates/methods/index/ab369d316ee2/375-light.jpg",
+      "sha256": "sha256:acc43027b5229f2b44dd53fbaedb44b00920c9fa0f8196bb708e6850c77ec854"
+    },
+    "375-dark": {
+      "path": "templates/methods/index/ab369d316ee2/375-dark.jpg",
+      "sha256": "sha256:8ce562550a8a120bfbae780c3e1f22ac4e306a95dd0b0f338c13010548848379"
+    }
   },
-  "U5": {
-   "result": "PASS",
-   "note": "Carried."
-  },
-  "S1": {
-   "result": "PASS",
-   "note": "Re-measured: no new gap size from this diff. The roughly 87 px gap after the intro is still there (low F5)."
-  },
-  "S2": {
-   "result": "PASS",
-   "note": "Re-measured: noteGaps [] at both widths."
-  },
-  "S3": {
-   "result": "PASS",
-   "note": "Carried; one kit frame and side panel in the 1366 shot."
-  },
-  "T1": {
-   "result": "PASS",
-   "note": "Re-measured: pageScrollWidth equals the viewport; scrollers [] and tooWide [] at both widths."
-  },
-  "T2": {
-   "result": "PASS",
-   "note": "Re-measured: 14 KTables, 13 from KDoc at 747 px and All differences 7x259 at 824 px at 1366; all 343 px at 375."
-  },
-  "D1": {
-   "result": "PASS",
-   "note": "Re-measured: the only figures without cents are $764,691 and $397,702, inside METHODS.md as printed; check-standard passes."
-  },
-  "D2": {
-   "result": "PASS",
-   "note": "Re-measured: 140,809 characters with and without scripts; figuresMissingWithoutJs []."
-  },
-  "D3": {
-   "result": "PASS",
-   "note": "Re-measured: asideNav true; Methods in the main menu (shot)."
-  },
-  "D4": {
-   "result": "N/A",
-   "note": "Carried: the page asks for no state."
-  },
-  "Q1": {
-   "result": "PASS",
-   "note": "Carried; the first screen is unchanged in form. Low F4 carried."
-  },
-  "Q2": {
-   "result": "PASS",
-   "note": "Re-measured: radii 4, 6, 8 and 10 px at 1366; 4, 6 and 10 px at 375."
-  },
-  "Q3": {
-   "result": "PASS",
-   "note": "Re-measured: lowContrastCount 0 in all four views."
-  },
-  "Q4": {
-   "result": "PASS",
-   "note": "Carried; page file and claims table equal origin/main; check-standard passes. Lows F2 and F3 carried."
+  "corrections": {
+    "date": "2026-12-04",
+    "note": "Maine: the live page said MHDO's report prints figures only for all hospitals together. It now says § 1728 has each hospital report to MHDO, and MHDO post those reports and a summary. It also says the report's tables name no hospital beside a dollar total, and the hospitals' own descriptions state figures, dollar amounts among them. Maine attachments: the reason a hospital is not an entity now adds that the figures in the descriptions are not transcribed. 'What is saved': it now describes the two [ClinX] header lines on a second page, taken off before dates are read, and says the fingerprint covers them. 'The words in a row': it said the summaries were written by hand; it now says they were written with Claude, Anthropic's AI model, each with its quote. The five agency addresses in section 1 were printed inside angle brackets; they are now bare addresses. Head: the lede said the first part covers the 340B Scorecard and the second the health centers pages; it now gives no count. The reader line said 'Anyone checking a figure on ClinX'; it now names clinic finance and 340B staff, state associations and reporters, who use the page before they rely on a figure or quote it. The intro paragraph names all three parts. Footer: 'Dataset version 0.8.0 (3338c8a)' is now '0.9.0 (ae3f598)'; 'Filings retrieved 16 November 2026' is unchanged."
   }
- },
- "findings": [
-  {
-   "id": "F1",
-   "item": "U3",
-   "level": "low",
-   "where": "/methods/ section 1 Sources (five addresses); src/lib/doc-blocks.ts inlineHtml",
-   "what": "Carried; untouched by the diff.",
-   "fix": "Let KDoc draw an autolink as a link, or add the addresses to the source line of the section."
-  },
-  {
-   "id": "F2",
-   "item": "Q4",
-   "level": "low",
-   "where": "head lede, intro paragraph (C1, C146)",
-   "what": "Carried; untouched by the diff.",
-   "fix": "Name all three parts or drop the count."
-  },
-  {
-   "id": "F3",
-   "item": "Q4",
-   "level": "low",
-   "where": "health centers part",
-   "what": "Carried; untouched by the diff.",
-   "fix": "Reword one side."
-  },
-  {
-   "id": "F4",
-   "item": "Q1",
-   "level": "low",
-   "where": "KDoc tables at 1366",
-   "what": "Carried; tables still 747 px in the frame.",
-   "fix": "Optional: use the full width; one source line per section."
-  },
-  {
-   "id": "F5",
-   "item": "S1",
-   "level": "low",
-   "where": "/methods/ first screen",
-   "what": "Carried; the gap after the page intro is unchanged.",
-   "fix": "Optional: set the page intro as the KDoc lead-in."
-  }
- ],
- "shots": {
-  "1366-light": {
-   "path": "templates/methods/index/5124b12c8e57/1366-light.jpg",
-   "sha256": "sha256:054e082a0897a02cd44862041b43708c8c3fe421dc3446966389b6aa1e7b60e2"
-  },
-  "1366-dark": {
-   "path": "templates/methods/index/5124b12c8e57/1366-dark.jpg",
-   "sha256": "sha256:fee1d2f388cbb443ddd975f72959dffd9d534571b9a90f6c8c47e4aef012cd86"
-  },
-  "375-light": {
-   "path": "templates/methods/index/5124b12c8e57/375-light.jpg",
-   "sha256": "sha256:3d94ee7c4ffa77ca4ac089071e08f568faee091e62bab1b2432378cef718d3aa"
-  },
-  "375-dark": {
-   "path": "templates/methods/index/5124b12c8e57/375-dark.jpg",
-   "sha256": "sha256:3c83c774aa94e8ea778592b6c00b862286e90ab6df3b69292bd5bbb32b0b49cf"
-  }
- },
- "delta": {
-  "of": "sha256:05a9d84fe77273e3af56ccda53401a3f6bcf444966ae1c628c603d689362e9e8",
-  "run": "a31f00fccf65d190e",
-  "diff": "origin/main..0720258: page source and claims table unchanged; hash moved through KDownloads.astro, kit.ts, kit.css (download addresses and a group link; the page draws no KDownloads)",
-  "fixed": []
- }
 }

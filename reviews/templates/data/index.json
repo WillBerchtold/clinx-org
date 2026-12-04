@@ -1,67 +1,66 @@
 {
   "template": "data/index",
   "kind": "correction",
-  "hash": "sha256:3e27ad607feb71b86730dfe54b4ae51198ff46d2a75ec0e1953eb087ac29264a",
-  "date": "2026-12-03",
+  "hash": "sha256:f85c941b19451d14d59db90234b73df45f2bb5c4d58a5333390aea32f954b584",
+  "date": "2026-12-04",
   "verdict": "FAIL",
   "reviewer": {
     "role": "checker",
-    "agent": "checker-data-bills-correction-03",
-    "run": "a78ed355312d95316",
-    "date": "2026-12-03"
+    "agent": "checker-sync-091-delta",
+    "run": "abbc8412060b84115",
+    "date": "2026-12-04"
   },
   "builder": {
-    "agent": "git:7439308"
+    "agent": "claude-sync-090"
   },
   "samples": [
     "/data/"
   ],
-  "fixSize": "L",
-  "summary": "A dated correction for the bills counts is added and matches the built data, and the version line now dates the federal notices on their own; the page still owes a named reader, its key tables and its spacing.",
+  "summary": "The 0.9.0 sync changes only values on /data/: dataset version, commit, three files' SHA-256 (each twice) and the footer stamp; all match SOURCE.json and the built files, and the served page equals dist. No item that passed in the sweep fails now; the page still owes U1, U3, U5, S1, S3, T1, T2, Q1 and Q4 from the sweep. Doubts: the claims record is still at the old hash 3e27..., so correction condition 1 is unmet until a claims PASS exists for afc2f...; the commit changes files under public/data/, which correction condition 4 names, and it is not shown whether the gate allows that for a dataset sync; the kept screenshots' folder was not found, so their sha256 values were not checked against the files. Re-pinned from dataset 0.9.0 to 0.9.1 (2482b6c): this record stands on the full review at sha256:afc2f04617b62e63453c8eb6e80293bbc41b1a6e8e0464f5cc2c71c9550dd899 (reviewer checker-sync-data, run a48d7f6a0f38b2ac5) plus a delta review by checker-sync-091-delta (run abbc8412060b84115, 2026-12-04) of what changed between a 0.9.0 reference build and the 0.9.1 build of the same commit (cdb3f1b). The checker confirmed: the 0.9.1 footer stamp; on /data/ the version, commit, every file hash against SOURCE.json and the bytes, and the A10 sentence; all 133 laws saved-text links at v0.9.1 (check-laws-links passes); no CSV differs; all new and old screenshots match their sha256 and no rubric score changes. The hunk list itself is builder-only, not independently produced: the guard refused the checker's two steps that would have made it and compared the sentences ('Refused by the build-lane guard: writing a guard, Claude settings, agent files, launchd files or git config from the shell.', twice), and the checker stopped there. The builder's hunks: footer stamp; /data/ version, commit, two JSON hashes and the Maine data dictionary sentence; /methods/ the Maine source, Maine attachments and 'The words in a row' passages; laws links v0.9.0 -> v0.9.1; dataset_version in the JSON downloads (325 files, nothing else differs). Closed by a live check after release. The branch was then rebased onto main d356eda (cdb3f1b became e963924); the hash above is unchanged by the rebase.",
   "rubric": {
     "U1": {
       "result": "FAIL",
-      "note": "Owed. sample1-1366-light-first-screen.png (retaken 03:39 against 4398, byte size unchanged from before) shows the title 'Data', the lede on how the figures are kept, two buttons and the On this page list. No reader is named. The change does not touch the first screen.",
+      "note": "sample1-1366-light-first-screen.png: the title 'Data', a lede on how figures are kept, two buttons and the On this page list. No reader is named. Unchanged by the sync.",
       "fix": [
         "src/pages/data/index.astro lede: open with who uses the files and for what, then give the as-filed caveats."
       ]
     },
     "U2": {
       "result": "N/A",
-      "note": "This is not a data page. It is a downloads hub with nothing to pick or compare."
+      "note": "Not a data page: a downloads hub with nothing to pick or compare (source lines 96-281)."
     },
     "U3": {
       "result": "FAIL",
-      "note": "Owed. The 340B downloads list still gives no date on each file's line (sample1-1366-light.png). The bills date and count appear only in the Version section, which reads 248 bills on the served page at 4398, matching SOURCE.json. The change does not touch the files list.",
+      "note": "In the 340B downloads list (sample1-1366-light.png), no file's line gives a date. Only the health centers groups carry a day line, and the bills date sits only in the Version section. Downloads are named.",
       "fix": [
-        "src/pages/data/index.astro files list: show the retrieval date and source page on each file's line."
+        "src/pages/data/index.astro files list: show the retrieval date and source page on each 340B file's line."
       ]
     },
     "U4": {
       "result": "N/A",
-      "note": "This is not a data page. It has no figures to draw findings from."
+      "note": "Not a data page; it states no findings, only file descriptions, sizes and checksums."
     },
     "U5": {
       "result": "FAIL",
-      "note": "Owed. The data dictionary is still a long run of open tables. measure.json gives a page height of 36,111 px at 1366 and 55,906 at 375. The corrections section has a heading and states its point.",
+      "note": "The data dictionary is a long run of open tables. measure.json gives a page height of 36,111 px at 1366 and 55,906 px at 375, the same as the 3 Dec measure.",
       "fix": [
         "Close each dictionary file in a details element or move the dictionary to its own page, and add a one-line point per file."
       ]
     },
     "S1": {
       "result": "FAIL",
-      "note": "Owed. The 1366 gapHistogram still has 16, 28, 32 and 48 px gaps, plus 73.9, 50.8, 97.1 and 120.3 px in the dictionary. At 375 the gaps are 16, 28, 32 and 48 px plus 91.1 to 243.4 px. Both histograms are the same as the 03:32 measure. The edit changes only the text of an existing .split-body prose paragraph, so it adds no new kind of gap.",
+      "note": "measure.json gapHistogram at 1366: 16 px (25), 28 (18), 32 (32) and 48 (18), plus 50.8, 73.9, 97.1 and 120.3 px in the dictionary. At 375: 16, 28, 32 and 48 plus 47.6 to 243.4 px. Gaps of one kind are not within 2 px.",
       "fix": [
         "data CSS: use one spacing token between sibling blocks in .split-body and in the dictionary prose."
       ]
     },
     "S2": {
       "result": "PASS",
-      "note": "noteGaps is empty at 1366 and at 375 (measure.json, 03:39). The edit adds no note under a card or table."
+      "note": "measure.json noteGaps is empty at 1366 and at 375. The 'Each file of the dataset…' note sits at the same distance under the file list in both themes (sample1-1366-light.png)."
     },
     "S3": {
       "result": "FAIL",
-      "note": "Owed. In sample1-1366-light-first-screen.png and the dark version, the '340B data' and 'Health centers data' buttons still repeat On this page items 01 and 02. The empty left column beside the dictionary is unchanged.",
+      "note": "sample1-1366-light-first-screen.png and the dark one: the '340B data' and 'Health centers data' buttons repeat On this page items 01 and 02. The left column beside each .split-body is empty below its h2 (sample1-1366-light.png, down the downloads and health centers sections).",
       "fix": [
         "Remove the two buttons or the first two On this page items.",
         "Give the dictionary the full width or a side key."
@@ -69,29 +68,29 @@
     },
     "T1": {
       "result": "FAIL",
-      "note": "Owed. At 1366, two div.table-wrap boxes scroll sideways (922 and 1,485 px in a 707 px box). At 375, seven scroll (384, 360, 420, 344, 374, 798 and 1,283 px in 341). pageScrollWidth is 375 at 375 and 1366 at 1366 (measure.json, 03:39), so the edited note causes no page-wide scroll.",
+      "note": "measure.json overflow: at 1366, two div.table-wrap scroll sideways (922 and 1,485 px in a 707 px box), and a table's right edge reaches 1,456 px. At 375, seven scroll (384, 360, 420, 344, 374, 798 and 1,283 px in 341). pageScrollWidth equals the viewport at both widths.",
       "fix": [
         "data CSS: restructure the line_items key tables (stack them as field lines) so no table wrap scrolls at 1366 or 375."
       ]
     },
     "T2": {
       "result": "FAIL",
-      "note": "Owed. These are the same dictionary tables as before. The line_items key tables still use raw field names as headings, and one is 1,485 px wide (measure.json tables). The change does not touch them.",
+      "note": "measure.json tables: 16 tables. The 4-column key tables are 922 and 1,485 px wide at 1366 and are squeezed at 375 (798 and 1,283 px). Headings are raw field names. Same dictionary tables as at the sweep.",
       "fix": [
         "Use short plain headings with the field name in a key, keep one column order across the key tables, and split the wide table by section."
       ]
     },
     "D1": {
       "result": "PASS",
-      "note": "measure.json dollars at 1366 and 375: the only dollar figure without cents is '$5', a fee in prose, and there are no long tails."
+      "note": "measure.json dollars at 1366 and 375: withCents 0, longTails empty, the only figure without cents is '$5', a fee in prose."
     },
     "D2": {
       "result": "PASS",
-      "note": "measure.json (03:39, against 4398) jsOff: text length is 48,093 with and without JS, and figuresMissingWithoutJs is empty. That is +73 over the 03:32 measure (48,020), exactly the note's text growth (1,076 to 1,149 characters), so this measure is of the new page. On http://127.0.0.1:4398/data/ (pid 89160, cwd wt/bills-correction) the corrections-bills section is plain HTML with no script. The served file's sha256 (3238ec35...) equals this worktree's dist/data/index.html."
+      "note": "measure.json jsOff: text length 48,093 with and without JS, figuresMissingWithoutJs empty. The version, commit and SHA-256 lines are plain HTML in dist/data/index.html."
     },
     "D3": {
       "result": "PASS",
-      "note": "Data is in the top menu (sample1-1366-light-first-screen.png, and sample1-375-dark-first-screen.png has the Menu button) and has the On this page list. links: 64 total, 6 external, unchanged. The note's /bills/ link is unchanged."
+      "note": "Data is a top-menu item, shown active in sample1-1366-light-first-screen.png; the 375 shots show the Menu button. The page has its On this page list. links: 64 total, 6 external."
     },
     "D4": {
       "result": "N/A",
@@ -99,7 +98,7 @@
     },
     "Q1": {
       "result": "FAIL",
-      "note": "Owed. sample1-1366-light-first-screen.png and the dark one match /registry/ in type and hierarchy. There are still no readout cards and no named reader, and tables scroll at 1366.",
+      "note": "sample1-1366-light/dark first screens match /registry/ in type and hierarchy (large title, muted lede, numbered On this page). There are no readout cards, no named reader and no visual carrying a point. The built /registry/ has 49 SVGs and /writing/whose-pharmacies/ 11, against 10 here, and tables scroll at 1366. Doubt: the two comparison pages were judged from their built HTML, not side-by-side screenshots.",
       "fix": [
         "Add a readout row (files, rows, states, last refresh) and name the readers.",
         "Fix the table overflow (T1)."
@@ -107,15 +106,15 @@
     },
     "Q2": {
       "result": "PASS",
-      "note": "measure.json radii at 1366 are 6 px x51, 10 px x24, 8 px x10 and 4 px x755. At 375 they are 6, 10 and 4 px. The dark views count 4 and 3 radii. There are no pills or circles, and the buttons in sample1-1366-light-first-screen.png share one height."
+      "note": "measure.json radii at 1366: 4 px x755, 6 px x51, 8 px x10, 10 px x24. At 375: 4, 6 and 10 px. Dark: 4 and 3 radii. No pills or circles; the Download and section buttons share one height in sample1-1366-light.png."
     },
     "Q3": {
       "result": "PASS",
-      "note": "lowContrastCount is 0 in all four views and consoleErrors is empty (measure.json, 03:39). sample1-1366-dark-first-screen.png and sample1-375-dark-first-screen.png read well."
+      "note": "lowContrastCount 0 in all four views, consoleErrors empty. sample1-1366-dark.png and sample1-375-dark.png: cards, hashes and buttons are in dark colours with no light-theme box left."
     },
     "Q4": {
       "result": "FAIL",
-      "note": "Owed. On 4398 the meta description still covers only the 340B state filings dataset, and 'so you can confirm your copy matches' appears twice. The served corrections-bills text matches the source word for word: 206 in 42, South Carolina no longer, 'two-year legislatures', ten measures, and Senate resolution S 639. 340b-bills.json agrees: 206 non-US bills in 42 jurisdictions, 36 at 'Became law', and no SC rows. The served page shows 248 and no 249. The note is plain but grew to 1,149 characters, so the owed 'keep each correction short' fix stands. Earlier doubt resolved: port 4397 (another worktree's preview) no longer answers. The stored shots in clinx/work/review-shots/templates/data/index/3e27ad607feb/ (written 03:39) match keptShots' sha256 values. The note sits below the 6,000 px cut of the full shots, so no image shows it; the text check above stands in for that.",
+      "note": "The meta description in dist/data/index.html covers only the 340B state filings dataset, not the health centers files. 'so you can confirm your copy matches' appears twice in the built page (source lines 148 and 156). The 3 Dec corrections paragraph is still long.",
       "fix": [
         "Update the meta description to cover the health centers files.",
         "Say the SHA-256 explanation once.",
@@ -125,20 +124,20 @@
   },
   "shots": {
     "1366-light": {
-      "path": "templates/data/index/3e27ad607feb/1366-light.jpg",
-      "sha256": "sha256:548dfc21247dc2b37c755b212121230a71d459cc2fbb6b70da9a2e70a58906f9"
+      "path": "templates/data/index/f85c941b1945/1366-light.jpg",
+      "sha256": "sha256:9d9501c8e27f234d1014159f2fcf3a1c26a62a6dbc3e82ebd5414abeb27526ff"
     },
     "1366-dark": {
-      "path": "templates/data/index/3e27ad607feb/1366-dark.jpg",
-      "sha256": "sha256:954366e4de828513f991c97f37c0aff57352749e70ca478a5e6cb6723a3931bd"
+      "path": "templates/data/index/f85c941b1945/1366-dark.jpg",
+      "sha256": "sha256:f50c9ac3090e806fff37e39b5ce6d5d5c3958ffbe84cebc87e2bb02ce967a6dd"
     },
     "375-light": {
-      "path": "templates/data/index/3e27ad607feb/375-light.jpg",
-      "sha256": "sha256:7c5ede7e9ffa5cdd4d5981c466d14ef797a50217e44dd83ba2230af7b377351e"
+      "path": "templates/data/index/f85c941b1945/375-light.jpg",
+      "sha256": "sha256:8079e153d7a9f7e3f9391c4300228e83f0d0c7069df1ded02c70421546da5960"
     },
     "375-dark": {
-      "path": "templates/data/index/3e27ad607feb/375-dark.jpg",
-      "sha256": "sha256:ac6f791181d91990549d7dbafd5b2c773a8b8ad93adf1fbc819293d544a142b9"
+      "path": "templates/data/index/f85c941b1945/375-dark.jpg",
+      "sha256": "sha256:189458b3dfca18822992552dbeaab86e25ef8ea4f82f3383c8fa982f5cbd0835"
     }
   },
   "correction": {
@@ -159,7 +158,7 @@
     ]
   },
   "corrections": {
-    "date": "2026-12-03",
-    "note": "A new dated entry says the bills pages counted 222 state bills in 43 legislatures and now count 206 in 42 (Virginia in, Louisiana and South Carolina out), with 36 state laws, not 33, and why: bills of Hawaii's and Oklahoma's two-year legislatures listed once per year, ten measures that are not bills (named by number), two missed laws (Oregon HB 3409, Virginia HB 30), and Oklahoma HB 2048 now law after a veto override. The version line now gives the federal notices their own retrieval date (2 December 2026) instead of the bills date."
+    "date": "2026-12-04",
+    "note": "The live page gave dataset version 0.8.0, commit 3338c8a, and the earlier SHA-256 of 340b-state-filings.json, 340b-state-laws.json and state-laws.csv. It now gives version 0.9.0, commit ae3f598, and those three files' new SHA-256, in the Version section, the downloads list, the structured data and the footer. 'Filings retrieved 16 November 2026' is unchanged."
   }
 }

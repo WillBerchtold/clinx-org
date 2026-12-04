@@ -10,7 +10,7 @@ Ohio's records are each covered entity's own report, posted by the Department of
 
 Idaho's one record is the State Controller's report of statewide totals; the entities' own filings are confidential and the report names none of them. For Idaho, "as filed" means as printed in that report.
 
-Maine's one record is the Maine Health Data Organization's first report, of statewide totals for the 27 hospitals that reported; it holds no hospital's own filing. For Maine, "as filed" means as printed in that report. Minnesota has two reports, one for 2023 data (the report dated 25 November 2024, whose tables are Appendix Tables 5 and 6) and one for 2024 data (Appendix Tables 6.1 and 6.2). Each has its own records and its own `reporting_year`.
+Maine's one record is the Maine Health Data Organization's first report, on the 27 hospitals that reported; it holds no hospital's own filing. Its drug-table figures are totals across the hospitals that named each drug, and a row's hospital count can be 1. For Maine, "as filed" means as printed in that report. Minnesota has two reports, one for 2023 data (the report dated 25 November 2024, whose tables are Appendix Tables 5 and 6) and one for 2024 data (Appendix Tables 6.1 and 6.2). Each has its own records and its own `reporting_year`.
 
 ## filings.csv
 

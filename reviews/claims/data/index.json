@@ -1,91 +1,42 @@
 {
   "template": "data/index",
-  "hash": "sha256:3e27ad607feb71b86730dfe54b4ae51198ff46d2a75ec0e1953eb087ac29264a",
-  "date": "2026-12-03",
+  "hash": "sha256:f85c941b19451d14d59db90234b73df45f2bb5c4d58a5333390aea32f954b584",
+  "date": "2026-12-04",
   "builder": {
-    "agent": "git:7439308"
+    "agent": "git:0694ea1"
   },
   "attack": {
-    "id": "attack-2026-12-03-data-bills-correction",
+    "id": "attack-2026-12-04-sync-090-claims",
     "family": "xai",
-    "sha256": "sha256:c2fa4b695fb5249e4bc2e3c0f42393e0ef95e97526078ade607da38d275cbf1f"
+    "sha256": "sha256:e6303ab352017533bac3f2b61fc9d1f25f1b3cdaa194bef289cdf078ec6dfa1a"
   },
   "verify": {
     "checker": {
       "role": "checker",
-      "agent": "checker-data-bills-recount-04",
-      "run": "a084eb5751e464816",
-      "date": "2026-12-03"
+      "agent": "checker-sync-090-claims",
+      "run": "a823d09ea64f8e9ad",
+      "date": "2026-12-04"
     },
     "verdict": "PASS",
     "points": [
       {
-        "id": "F1-F13",
-        "claim": "Figure rows: state bills 222→206, legislatures 43→42, laws 33→36, and each state's count",
-        "finding": "upheld",
-        "fixed": true,
-        "note": "A fresh recount of the old (origin/main) and new 340b-bills.json matches every figure, South Carolina 1→0 included; 222 − 18 + 2 = 206."
-      },
-      {
-        "id": "M1",
-        "claim": "\"In 42\" hides the Louisiana/South Carolina/Virginia changes",
-        "finding": "upheld",
-        "fixed": true,
-        "note": "The note says \"with Virginia now among the 42 and Louisiana and South Carolina no longer\". That matches the data."
-      },
-      {
-        "id": "M2",
-        "claim": "\"As their official numbers show\" fails for S 3103/S 3140",
-        "finding": "upheld",
-        "fixed": true,
-        "note": "The note now says \"as their numbers or titles show\". The two old rows' titles are \"Amendment S.3103\" and \"Amendment S.3140\"."
-      },
-      {
-        "id": "M3",
-        "claim": "\"Sit for two years\" and \"carried from the first year\" go past the records",
-        "finding": "upheld",
-        "fixed": true,
-        "note": "The note now says \"Hawaii and Oklahoma have two-year legislatures ... listed once for each year\", which makes no carry-over claim."
-      },
-      {
-        "id": "M4",
-        "claim": "\"Louisiana (1, now none)\" can be read as no law",
-        "finding": "upheld",
-        "fixed": true,
-        "note": "The note says \"now no bill listed; its 2023 law is unchanged\". The la-2023-hb548 row is at state-laws.csv line 23, and that file has no diff against origin/main."
-      },
-      {
-        "id": "N1-N3",
-        "claim": "The ten named left-out rows (South Carolina S 639 included), the two added laws, and HB 2048's override",
-        "finding": "upheld",
-        "fixed": true,
-        "note": "All ten are in the old data and absent now, each with a row in not-bills.csv at the data commit; the two laws and the override match."
-      },
-      {
-        "id": "L1",
-        "claim": "\"36 state laws\" has no year",
+        "id": "A7",
+        "claim": "/data/ shows dataset version, commit and a SHA-256 per CSV/JSON matching SOURCE.json",
         "finding": "dismissed",
-        "note": "The note claims no year, and \"36 of the state bills became law\" is accurate (25 in 2025, 11 in 2026)."
+        "note": "SOURCE.json lists 15 files, version 0.9.0, commit ae3f5982d900... Every listed hash matches the bytes in src/data/dataset, dist/data and public/data where present, and in the dataset repository at v0.9.0. The 11 CSV/JSON hashes, the version and the commit all appear in dist/data/index.html. The 4 hashes not shown are the two SVGs, METHODS.md and DATA_DICTIONARY.md. Tag v0.9.0 is ae3f5982d9006140eff4aecd4dbe6180d48adf19. After the re-pin to 0.9.1 (commit 2482b6c3bd1b2d8e363fdf0fd4123a9d0244e188) the builder re-ran the same check: all 15 listed hashes match the bytes in src/data/dataset, and the 11 CSV/JSON hashes, the version and the commit appear in dist/data/index.html (a value refresh; the claim is unchanged)."
       },
       {
-        "id": "M5",
-        "claim": "Calendar has no events for the two new laws",
+        "id": "A10",
+        "claim": "Maine's one record is ... of statewide totals for the 27 hospitals that reported (DATA_DICTIONARY.md l.13)",
         "finding": "upheld",
-        "fixed": true,
-        "note": "I rebuilt the 31 added events in memory with the events.py rules from the builder's scratchpad Open States records, and all 31 match. Those records are not committed. az-57th2ndregular-hb2965 still has no events (older gap)."
-      },
-      {
-        "id": "A6",
-        "claim": "Version line dates the notices on 3 Dec; notices file retrieved 2 Dec",
-        "finding": "upheld",
-        "fixed": true,
-        "note": "Fixed in 7439308, not in 5f19d10. I was wrong last time: 5f19d10 still has the combined line, and I had read an uncommitted copy of the fix. Notices now read from 340b-notices.json: 2 December 2026, 39."
+        "note": "The drug rows add up only the hospitals that named each drug, not all 27; 62 of 91 have a hospital count of 1. 'Holds no hospital's own filing' is true. Pre-existing: DATA_DICTIONARY.md is byte-identical in 0.8.0, and main shows the same words. Fixed in dataset 0.9.1 (DATA_DICTIONARY.md, Maine): the record is on the 27 hospitals that reported; its drug-table figures are totals across the hospitals that named each drug, and a row's hospital count can be 1. Checked against the report and the transcription by checker-091-delta (run a0d093f13acf505a9, 2026-12-04, D4).",
+        "fixed": true
       }
     ]
   },
-  "fixes_commit": "7439308",
+  "fixes_commit": "e96392458ea92b2022f9684cbb1ad70c5e51c0e1",
   "corrections": {
-    "date": "2026-12-03",
-    "note": "A dated entry, 'Corrections, 3 Dec 2026', says the bills pages counted 222 state bills in 43 legislatures and now count 206 in 42 (Virginia in, Louisiana and South Carolina out), 36 state laws, not 33, and why. The version line now dates the federal notices on 2 December 2026, their own retrieval date."
+    "date": "2026-12-04",
+    "note": "The dataset version moved from 0.8.0 (3338c8a) to 0.9.1 (2482b6c): the page's version, commit and each file's SHA-256 now match the 0.9.1 files. The live page described Maine's record as statewide totals for the 27 hospitals; it now says the drug-table figures are totals across the hospitals that named each drug, and a row's hospital count can be 1."
   }
 }

@@ -2003,6 +2003,29 @@ describe('carry-forward across a change readers cannot see, or see only as rewor
         expect(was.hash).toBe(sha('the old hash'));
       });
 
+      it('lets a correction at the covered template\'s current hash cover its pages, and nothing else that fails', () => {
+        syncOnly();
+        carryAll();
+        const reg = join(reviews, recordPathOf('registry/index'));
+        const passed = JSON.parse(readFileSync(reg, 'utf8'));
+        // A correction as a checker writes one: Q1 failed (as in the sweep), the rest as reviewed, a dated note.
+        const rubric = { ...passed.rubric, Q1: { result: 'FAIL', note: 'Reads apart from the reference pages.', fix: ['Match the reference spacing.'] } };
+        const correction = { ...passed, verdict: 'FAIL', kind: 'correction', rubric, correction: { previous: { source: 'reviews/_sweep-at-start.json', hash: sha('sweep') }, owes: ['Q1'] }, corrections: { date: TODAY, note: 'The live page said x; it now says y.' } };
+        write(reg, JSON.stringify(correction));
+        expect(sharedWhy()).not.toMatch(/covered names registry\/index/);
+        expect(check(pin).find((r) => r.kind === 'shared')!.state).toBe('pass');
+        // A failing record that is not a correction, a "correction" marked PASS, a correction at an old hash, or
+        // a record of another kind does not cover.
+        write(reg, JSON.stringify({ ...correction, kind: undefined }));
+        expect(sharedWhy()).toMatch(/covered names registry\/index, which has no review/);
+        write(reg, JSON.stringify({ ...correction, verdict: 'PASS' }));
+        expect(sharedWhy()).toMatch(/covered names registry\/index, which has no review/);
+        write(reg, JSON.stringify({ ...correction, hash: sha('the old hash') }));
+        expect(sharedWhy()).toMatch(/covered names registry\/index, which has no review/);
+        write(reg, JSON.stringify({ ...correction, kind: 'carry' }));
+        expect(sharedWhy()).toMatch(/covered names registry\/index, which has no review/);
+      });
+
       it('checks a shared carry\'s covered list and stamp from the commit that wrote it, in every later run', () => {
         syncOnly();
         carryAll();

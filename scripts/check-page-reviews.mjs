@@ -1018,7 +1018,7 @@ export function carryProblems(record, { kind, unitKind = kind, hashKind = unitKi
   // have their own review or reviewed hunks (carry.covered). Covered pages are left out only when the shared
   // code (everything but the synced dataset's data files) is as it was at carry.base, so no layout change
   // reaches them unreviewed. Each covered template must be re-keyed since carry.base, with a record at its hash
-  // there that is a review or a reworded carry, or a reworded carried start.
+  // there that is a review (a PASS, or a correction) or a reworded carry, or a reworded carried start.
   if (unitKind === 'shared') {
     const cov = c.covered;
     const ids = listTemplates(at);
@@ -1031,7 +1031,11 @@ export function carryProblems(record, { kind, unitKind = kind, hashKind = unitKi
       const read = (f) => { try { return JSON.parse(readFileSync(join(atReviews, f), 'utf8')); } catch { return null; } };
       const rec = read(recordPathOf(t, 'template'));
       const start = read(startCarryPathOf(t, 'template'));
-      const reviewed = rec?.hash === now && rec.verdict === 'PASS' && rec.kind === undefined && (rec.carry === undefined || hunksReviewed(rec.carry));
+      // A correction at the current hash is a full review too (its failed items all failed in the sweep); the
+      // template's own entry checks it as a correction. An invalid one blocks a template changed since the gate
+      // started; on a template unchanged since then it leaves the template owing a review, as a faulty PASS does.
+      const fullReview = (rec?.verdict === 'PASS' && rec.kind === undefined) || (rec?.kind === 'correction' && rec.verdict === 'FAIL');
+      const reviewed = rec?.hash === now && fullReview && (rec.carry === undefined || hunksReviewed(rec.carry));
       const startReworded = start?.hash === now && hunksReviewed(start.carry);
       if (!reviewed && !startReworded) return [`carry.covered names ${t}, which has no review, reworded carry or reworded carried start at its current hash: its pages count in the shared unit`];
       // The shared claims record's carried start needs the shared text identical on every page; a covered

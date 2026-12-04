@@ -402,7 +402,10 @@ identical are left out: each of those has its own full review or reviewed hunks.
 `carry.covered`. When any other shared file changed (the layout, a stylesheet, a component), `carry.covered`
 is empty and every page counts, since a layout change reaches the covered pages too. The gate checks each
 covered template: it must be a template, re-keyed since `base`, with a record at its current hash that is a
-PASS review or a reworded carry of one (not an identical carry, and not a correction), or a reworded carried start;
+PASS review, a correction (a page review that still fails only on items that failed in the first sweep; the
+template's own entry checks it as a correction, and an invalid one blocks a template changed since the gate
+started or leaves an unchanged one owing a review), a reworded carry of either (not an identical carry), or a
+reworded carried start;
 a reworded carry or carried start counts only with its hunks reviewed (the checker's PASS and claims verify on
 those hunks). Its claims record is keyed on
 its text hash.

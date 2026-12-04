@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { claimsTableProblems, declarationsOf, docProblems, dollarsWithLongDecimals, dropDocs, dropLegacy, dropQuotes, flat, pageProblems, quotedWords, repeatedPhrases, repeatedSentences, siblingProblems, tokenProblems, typeMap, typeTable, PAGE_TYPES as RULE_TYPES } from '../scripts/standard/rules.mjs';
+import { claimsTableProblems, declarationsOf, docPieces, docProblems, dollarsWithLongDecimals, dropDocs, dropLegacy, dropQuotes, flat, pageProblems, quotedWords, repeatedPhrases, repeatedSentences, siblingProblems, tokenProblems, typeMap, typeTable, PAGE_TYPES as RULE_TYPES } from '../scripts/standard/rules.mjs';
 import { PAGE_TYPES } from '../src/lib/kit';
 import { TEMPLATE_TYPES, TYPE_WORDS } from '../src/lib/kit-types';
 
@@ -241,6 +241,14 @@ describe('an outside document on a page (KDoc)', () => {
       kit.replace(' src=', ' async src='),
       '<script>1</script>',
     ]) expect(docProblems(page(doc(words + other + table)), read).join(' | ')).toContain('holds <script>');
+  });
+  it('reads an autolink as its address, the way the page draws it, and leaves any other <tag> as it was', () => {
+    expect(docPieces('From <https://x.example/r.pdf>. Then.')).toEqual(['from https x.example r.pdf. then.']);
+    expect(docPieces('See <tag>. Then.')).toEqual(['see tag . then.']);
+    const linked = '# Methods\n\nThe report is at <https://x.example/r.pdf>.\n';
+    const reads = (path: string): string | null => (path === 'src/data/dataset/METHODS.md' ? linked : null);
+    expect(docProblems(page(doc('<p>The report is at https://x.example/r.pdf.</p>')), reads)).toEqual([]);
+    expect(docProblems(page(doc('<p>The report is at https://x.example/s.pdf.</p>')), reads).join(' | ')).toContain('says what its file does not');
   });
   it('fails a part that says what the file does not, changes a figure, or names no file', () => {
     expect(docProblems(page(doc(`${words}<p>ClinX thinks this is high.</p>`)), read).join(' | ')).toContain('says what its file does not: "clinx thinks this is high."');

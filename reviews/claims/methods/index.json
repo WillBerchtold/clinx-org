@@ -1,0 +1,74 @@
+{
+  "template": "methods/index",
+  "hash": "sha256:ab369d316ee2f37d7089628838399b8205c4ad37da9f81ee6d12ec8623cb1ea1",
+  "date": "2026-12-04",
+  "builder": {
+    "agent": "git:0694ea1"
+  },
+  "attack": {
+    "id": "attack-2026-12-04-sync-090-claims",
+    "family": "xai",
+    "sha256": "sha256:e6303ab352017533bac3f2b61fc9d1f25f1b3cdaa194bef289cdf078ec6dfa1a"
+  },
+  "verify": {
+    "checker": {
+      "role": "checker",
+      "agent": "checker-sync-090-claims",
+      "run": "a823d09ea64f8e9ad",
+      "date": "2026-12-04"
+    },
+    "verdict": "PASS",
+    "points": [
+      {
+        "id": "A1",
+        "claim": "Maine paragraph: who reports, who posts, what the tables name, title/date/length/address",
+        "finding": "dismissed",
+        "note": "Statute me-2023-ld1395.txt l.24-25 (each hospital reports to MHDO; MHDO posts the report), l.28 para A (describe savings use), l.63 (MHDO summary). Report p.3 text: 27 hospitals, $409.9M, 60.0%, $325.8M. Report p.1 title. Report text l.1003-1014: oversight and FY2025 headings. 442052 occurs 0 times in data/line_items.csv."
+      },
+      {
+        "id": "A2",
+        "claim": "because the report's tables give no figure for any single hospital (METHODS.md l.99)",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "transcriptions/me/2024/me-2024-statewide.csv: 91 *_hospitals rows; 62 have count 1 (21 costly, 41 frequent), so each is one unnamed hospital's figure for that drug. Pre-existing: Main's build (dataset 0.8.0), dist/methods/index.html, shows 'the report gives no figure for any single hospital' (1 occurrence); 0.9.0 narrows it to the tables and is still wrong. Fixed in dataset 0.9.1 (METHODS.md, Maine attachments): the tables name no hospital; where a drug row's hospital count is 1, its acquisition cost and estimated savings are one hospital's figures for that drug, and the report does not say which. Checked against the report text pages 1-9 and the transcription by checker-091-delta (run a0d093f13acf505a9, 2026-12-04, D2: 62 of 91 recounted, 21 costly, 41 frequent)."
+      },
+      {
+        "id": "A3",
+        "claim": "What is public, and what this dataset holds, is MHDO's first report (METHODS.md l.35)",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "Statute l.25 and l.35: MHDO posts each hospital's report; l.63: and a summary. sources/me/2024/ holds only the summary. Pre-existing: Main's build (dataset 0.8.0), dist/methods/index.html, shows 'What is public, and what this dataset holds, is MHDO's first report' (1 occurrence). Fixed in dataset 0.9.1 (METHODS.md, Maine source): the paragraph now says this dataset holds MHDO's first summary report, not the hospitals' own reports. Checked against statute l.24-25, 35, 62-64 and the report by checker-091-delta (run a0d093f13acf505a9, 2026-12-04, D1)."
+      },
+      {
+        "id": "A4",
+        "claim": "What is saved: second page opens with two [ClinX] lines; fingerprint header included (l.321)",
+        "finding": "dismissed",
+        "note": "56 .more.txt files, 56 rows with more_text; each opens with two [ClinX] lines, a blank line and its law_id. All 77 source_sha256 and 56 more_sha256 values match the files. laws.py l.121-146 builds and strips the header before the date check."
+      },
+      {
+        "id": "A5",
+        "claim": "quote is in the saved text word for word and names the program (l.326)",
+        "finding": "dismissed",
+        "note": "All 77 quotes are non-empty, found in the single-spaced primary text, and match NAMES_PROGRAM (laws.py l.87)."
+      },
+      {
+        "id": "A6",
+        "claim": "each row's quote gives the words of the saved text it rests on (l.335)",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "ca-2024-prop34: the 98 percent rule is in the second saved page (l.28), outside the quote; va-2026-hb30: the aggregate-value report is at saved text l.977, outside the quote; vt-2022-h353: the 2029 repeal is in vt-2024-h233.txt l.174. New in 0.9.0 (0.8.0 had no quote clause). The words are the dataset's, shown as written; recorded as a known finding in the dataset text, fixed in a later dataset version. Fixed in dataset 0.9.1 (METHODS.md section 10): a row's quote is one passage that names the program, and the words can rest on other passages, the second saved page or another law's saved text. Checked against laws.csv and the saved texts of ca-2024-prop34, va-2026-hb30 and vt-2022-h353 by checker-091-delta (run a0d093f13acf505a9, 2026-12-04, D3)."
+      },
+      {
+        "id": "A9",
+        "claim": "Title 22, s.1728 sentence (l.35)",
+        "finding": "dismissed",
+        "note": "Each duty the sentence names is in the statute (l.24-25, 28, 63). It does not say it is complete; the omitted s.2-A report starts 1 July 2026, after the fiscal year 2024 data. Omission, not misstatement. Dataset 0.9.1 also adds the two omitted duties (subsection 2-A's second yearly report from July 1, 2026, and the three bodies MHDO submits its summary to), checked by checker-091-delta (run a0d093f13acf505a9, D1)."
+      }
+    ]
+  },
+  "fixes_commit": "e96392458ea92b2022f9684cbb1ad70c5e51c0e1",
+  "corrections": {
+    "date": "2026-12-04",
+    "note": "The page shows the dataset's methods file, now at 0.9.1 (from 0.8.0 on the live page). The live page said the Maine report gives no figure for any single hospital, and that what is public is MHDO's first report; it now says the tables name no hospital but a drug row with hospital count 1 is one hospital's figures, and that the dataset holds MHDO's summary report, not the hospitals' own reports. It adds the 2025 amendment's second hospital report and the three bodies MHDO submits its summary to, and says a law row's quote is one passage, not all its words rest on."
+  }
+}

@@ -291,7 +291,12 @@ export function docPieces(markdown) {
     if (open !== null) add(open);
     open = null;
   };
-  for (const raw of markdown.replace(/\r\n/g, '\n').replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1').split('\n')) {
+  // A link is read as its text, and an autolink (<https://…>) as its address, the way the page draws them.
+  for (const raw of markdown
+    .replace(/\r\n/g, '\n')
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1')
+    .replace(/<(https?:\/\/[^<>\s]+)>/g, '$1')
+    .split('\n')) {
     const line = raw.trim();
     if (line === '') close();
     else if (/^#{1,6}\s/.test(line)) {

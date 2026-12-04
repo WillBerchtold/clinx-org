@@ -1,0 +1,41 @@
+{
+  "template": "laws/[slug]/index",
+  "hash": "sha256:8c9bbf7a55ef57aea54fa5ee789ee0fafc77aad745f094a67871d2673348aa56",
+  "date": "2026-12-04",
+  "builder": {
+    "agent": "git:0694ea1"
+  },
+  "attack": {
+    "id": "attack-2026-12-04-sync-090-claims",
+    "family": "xai",
+    "sha256": "sha256:e6303ab352017533bac3f2b61fc9d1f25f1b3cdaa194bef289cdf078ec6dfa1a"
+  },
+  "verify": {
+    "checker": {
+      "role": "checker",
+      "agent": "checker-sync-090-a8-test",
+      "run": "a701247063bd29b3d",
+      "date": "2026-12-04"
+    },
+    "verdict": "PASS",
+    "points": [
+      {
+        "id": "A5",
+        "claim": "Each law's quote on the state page is the saved text's own words and names the program",
+        "finding": "dismissed",
+        "note": "Claims checker checker-sync-090-claims (run a823d09ea64f8e9ad): all 77 quotes are non-empty, found in the single-spaced primary saved text, and name the program (laws.py l.87)."
+      },
+      {
+        "id": "A8",
+        "claim": "Every saved-text link on /laws/<slug>/ is at v0.9.0, the links are the 133 saved texts the laws table names, and each file exists in the dataset at tag v0.9.0 (ae3f598)",
+        "finding": "dismissed",
+        "note": "Checked by code in this change: scripts/laws-links.mjs and scripts/check-laws-links.mjs, run by npm run check:dist after the build in CI, with tests/laws-links.test.ts (8 tests). It reports 48 laws pages linking 133 saved texts, all at v0.9.0. It fails when one link is changed: /laws/ri/ ri-2025-s114.more.txt set to v0.8.0 gave exit 1, and exit 0 once put back. Checker checker-sync-090-a8-test read the source only (src/, scripts/, tests/) and confirmed the check asserts all three parts and has no way to pass falsely on today's source. Builder-only, not independently checked: that the fixture scripts/dataset-saved-texts.txt equals the sources/laws tree at v0.9.0. The builder's git ls-tree at v0.9.0 matched its 133 paths. The checker's comparison was refused by the build-lane guard ('writing a guard, Claude settings, agent files, launchd files or git config from the shell'), and per the rules no other route was tried. Closed live after release: curl -I of every saved-text link on three laws pages, /laws/ri/ among them, expecting 200. Re-pinned to v0.9.1 (2482b6c): the fixture scripts/dataset-saved-texts.txt now names tag v0.9.1 and that commit, its 133 paths unchanged (git ls-tree of v0.9.1 sources/laws gives the same list), and check-laws-links passes: 48 laws pages link 133 saved texts, all at v0.9.1."
+      }
+    ]
+  },
+  "fixes_commit": null,
+  "corrections": {
+    "date": "2026-12-04",
+    "note": "The saved-text links on every laws page moved from tag v0.8.0 to v0.9.1, the dataset version the site now shows. No sentence or figure on the laws pages changed."
+  }
+}

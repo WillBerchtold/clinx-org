@@ -1,535 +1,562 @@
 {
- "template": "data/assistants/index",
- "hash": "sha256:ea6fb828b3f1dac124c299ff145b63a526c06b18cbac83da62ec8d30e1d0459a",
- "date": "2026-12-03",
- "builder": {
-  "agent": "git:3b21863"
- },
- "attack": {
-  "id": "attack-2026-12-03-data-assistants-kit",
-  "family": "xai",
-  "sha256": "sha256:6eca06c50bd515a1e89f3a7053f52bae28197fb564cc96ba4101256c2fdc6b92"
- },
- "verify": {
-  "checker": {
-   "role": "checker",
-   "agent": "checker-claims-assistants-02",
-   "run": "a4d050c9c391c7a26",
-   "date": "2026-12-03"
-  },
-  "verdict": "PASS",
-  "points": [
-   {
-    "id": "A1",
-    "claim": "rows and where each came from",
-    "finding": "dismissed",
-    "note": "True. 340B, funding and calendar rows carry official URLs; health-center and shortage answers carry clinx_page; the single report and the per-state shortage answer also carry whole_file. C1 now matches."
-   },
-   {
-    "id": "A2",
-    "claim": "Nothing. It only reads",
-    "finding": "dismissed",
-    "note": "READ_ONLY annotations on all 20 tools; none writes."
-   },
-   {
-    "id": "A3",
-    "claim": "Free, no key, no account",
-    "finding": "dismissed",
-    "note": "handleAssistants checks no key or token."
-   },
-   {
-    "id": "A4",
-    "claim": "browser sent to this page",
-    "finding": "dismissed",
-    "note": "GET with Accept text/html returns 303 to /data/assistants/."
-   },
-   {
-    "id": "A5",
-    "claim": "20 lookups",
-    "finding": "dismissed",
-    "note": "TOOLS.length is 20, recomputed with node; the built page contains '20 lookups'."
-   },
-   {
-    "id": "A6",
-    "claim": "find_bills by words in the title",
-    "finding": "dismissed",
-    "note": "True; the search also covers number and summary. Suggestion only."
-   },
-   {
-    "id": "A7",
-    "claim": "get_bill contents",
-    "finding": "dismissed",
-    "note": "Returns the full bill row plus dated_steps."
-   },
-   {
-    "id": "A8",
-    "claim": "find_laws by state or kind",
-    "finding": "dismissed",
-    "note": "Matches tools.js:305-316."
-   },
-   {
-    "id": "A9",
-    "claim": "get_law contents",
-    "finding": "dismissed",
-    "note": "Full row minus source text and hashes, with source_url."
-   },
-   {
-    "id": "A10",
-    "claim": "notices since January 2025",
-    "finding": "dismissed",
-    "note": "39 notices, earliest 2025-01-15, 3 open on 2026-12-03, 1 Presidential Document."
-   },
-   {
-    "id": "A11",
-    "claim": "get_notice contents",
-    "finding": "dismissed",
-    "note": "Matches tools.js:365-389."
-   },
-   {
-    "id": "A12",
-    "claim": "calendar",
-    "finding": "dismissed",
-    "note": "Minnesota January holds 2025-01-14 and 2027-01-12 session starts."
-   },
-   {
-    "id": "A13",
-    "claim": "reporting_states",
-    "finding": "dismissed",
-    "note": "Groups by what the public can see."
-   },
-   {
-    "id": "A14",
-    "claim": "find_filings filters",
-    "finding": "dismissed",
-    "note": "True; it has more filters too. Suggestion only."
-   },
-   {
-    "id": "A15",
-    "claim": "get_filing line by line",
-    "finding": "dismissed",
-    "note": "Default 100, at most 150 lines, with an offset for the next part; the example filings have 163 and 166 lines. Suggestion to name the parts."
-   },
-   {
-    "id": "A16",
-    "claim": "state_overview for state, Congress or agencies",
-    "finding": "dismissed",
-    "note": "FED returns notices and dates; Congress returns laws, bills and dates. Not false. Suggestion."
-   },
-   {
-    "id": "A17",
-    "claim": "find_health_centers in name order",
-    "finding": "dismissed",
-    "note": "Sorted by name, then key."
-   },
-   {
-    "id": "A18",
-    "claim": "report per table, exceptions",
-    "finding": "dismissed",
-    "note": "cellOf matches. 833 nulls, all in patient columns; no stored 1-15 patient digits."
-   },
-   {
-    "id": "A19",
-    "claim": "funding opportunities",
-    "finding": "dismissed",
-    "note": "49 rows: 2 posted, 47 forecast."
-   },
-   {
-    "id": "A20",
-    "claim": "health_center_calendar kinds",
-    "finding": "dismissed",
-    "note": "Also gives comments close and takes effect. Suggestion only."
-   },
-   {
-    "id": "A21",
-    "claim": "last 365 days",
-    "finding": "dismissed",
-    "note": "The window is 2025-11-16 to 2026-11-16, given in every answer. Suggestion to name the window. Some doubt, stated."
-   },
-   {
-    "id": "A22",
-    "claim": "rate with area factors for RI and MA",
-    "finding": "dismissed",
-    "note": "Factors held for 2020 and 2027 only; for other years the answer says so. Suggestion. Some doubt, stated."
-   },
-   {
-    "id": "A23",
-    "claim": "cost reports as filed, how tied",
-    "finding": "dismissed",
-    "note": "Each report states its tie; Massachusetts 420, Rhode Island 121."
-   },
-   {
-    "id": "A24",
-    "claim": "Medicaid confirmed fields only",
-    "finding": "dismissed",
-    "note": "9 confirmed, 5 not_confirmed with no value; any other state is not_read_yet."
-   },
-   {
-    "id": "A25",
-    "claim": "about_the_data",
-    "finding": "dismissed",
-    "note": "Returns counts, dates, sources and the licence."
-   },
-   {
-    "id": "A26",
-    "claim": "claim count 1 to 5 never given",
-    "finding": "dismissed",
-    "note": "WITHHELD_WHY covers all three reasons; the methods anchor exists."
-   },
-   {
-    "id": "A27",
-    "claim": "two exceptions; marks with meaning",
-    "finding": "dismissed",
-    "note": "Matches cellOf, NO_VALUE and MARKS."
-   },
-   {
-    "id": "A28",
-    "claim": "order of names",
-    "finding": "dismissed",
-    "note": "As A17."
-   },
-   {
-    "id": "A29",
-    "claim": "cost report tie paths",
-    "finding": "dismissed",
-    "note": "108 not_tied, none with a health center."
-   },
-   {
-    "id": "A30",
-    "claim": "Medicaid statuses",
-    "finding": "dismissed",
-    "note": "As A24."
-   },
-   {
-    "id": "A31",
-    "claim": "about 200 requests a minute",
-    "finding": "dismissed",
-    "note": "200 per 60 seconds on POST; 429 with Retry-After 60."
-   },
-   {
-    "id": "A32",
-    "claim": "no key; HTTP",
-    "finding": "dismissed",
-    "note": "No authentication; HTTP transport."
-   },
-   {
-    "id": "A33",
-    "claim": "server instructions wording",
-    "finding": "dismissed",
-    "note": "core.js text is not on the page. Kept as a suggestion."
-   },
-   {
-    "id": "A34",
-    "claim": "20 lookups figure",
-    "finding": "dismissed",
-    "note": "As A5."
-   },
-   {
-    "id": "A35",
-    "claim": "about 200",
-    "finding": "dismissed",
-    "note": "The host counts approximately."
-   },
-   {
-    "id": "A36",
-    "claim": "example amounts vs stored",
-    "finding": "dismissed",
-    "note": "Stored values round to the page's figures to the cent."
-   },
-   {
-    "id": "A37",
-    "claim": "some Ohio IDs hold the number; many do not",
-    "finding": "dismissed",
-    "note": "41 IDs: 15 hold an Ohio 2025 key, 26 do not."
-   },
-   {
-    "id": "A38",
-    "claim": "365 days figure",
-    "finding": "dismissed",
-    "note": "As A21."
-   },
-   {
-    "id": "A39",
-    "claim": "whole dollars shown with .00",
-    "finding": "dismissed",
-    "note": "Same value; not misleading."
-   },
-   {
-    "id": "A40",
-    "claim": "example drawn from files",
-    "finding": "dismissed",
-    "note": "Read at build time; the cities match the 2025 headers."
-   },
-   {
-    "id": "A41",
-    "claim": "figures the three answers hold",
-    "finding": "dismissed",
-    "note": "Same values shown as dollars and cents. Suggestion."
-   },
-   {
-    "id": "A42",
-    "claim": "drug cost and program cost on other lines",
-    "finding": "dismissed",
-    "note": "Cost schedules present; costs from line 111."
-   },
-   {
-    "id": "A43",
-    "claim": "CH050640 belongs to 050640",
-    "finding": "dismissed",
-    "note": "Confirmed in the entity and center files."
-   },
-   {
-    "id": "A44",
-    "claim": "neither record points to the other",
-    "finding": "dismissed",
-    "note": "Neither source record cites the other."
-   },
-   {
-    "id": "A45",
-    "claim": "no HRSA line names 340B",
-    "finding": "dismissed",
-    "note": "Guarded at build."
-   },
-   {
-    "id": "A46",
-    "claim": "Total Health Center, grant lines 1a to 1e",
-    "finding": "dismissed",
-    "note": "Mirrors HRSA's own title."
-   },
-   {
-    "id": "A47",
-    "claim": "grant one of several income sources",
-    "finding": "dismissed",
-    "note": "Table 9E has other lines."
-   },
-   {
-    "id": "A48",
-    "claim": "8b withheld gives mark",
-    "finding": "dismissed",
-    "note": "675 '---' and 61 '-'; the mark is returned with its words."
-   },
-   {
-    "id": "A49",
-    "claim": "questions answerable today",
-    "finding": "dismissed",
-    "note": "Each question has rows in the data."
-   },
-   {
-    "id": "A50",
-    "claim": "files as last published; day per table",
-    "finding": "dismissed",
-    "note": "Reads the site's own files; dates are given."
-   },
-   {
-    "id": "A51",
-    "claim": "CMS's own words for each rate",
-    "finding": "dismissed",
-    "note": "Each rate row carries quote and source."
-   },
-   {
-    "id": "A52",
-    "claim": "Claude steps by hand",
-    "finding": "dismissed",
-    "note": "Not checkable without web; hedged. Doubt stated."
-   },
-   {
-    "id": "A53",
-    "claim": "ChatGPT wording",
-    "finding": "dismissed",
-    "note": "Not checkable without web; hedged. Doubt stated."
-   },
-   {
-    "id": "A54",
-    "claim": "VS Code link",
-    "finding": "dismissed",
-    "note": "vscode:mcp/install link with type http."
-   },
-   {
-    "id": "A55",
-    "claim": "MIT and CC BY 4.0",
-    "finding": "dismissed",
-    "note": "LICENSE is MIT; the data licence is CC-BY-4.0."
-   },
-   {
-    "id": "A56",
-    "claim": "site does not see what you typed",
-    "finding": "dismissed",
-    "note": "The page says the site sees the lookup. Suggestion."
-   },
-   {
-    "id": "A57",
-    "claim": "keeps no copy of the lookup",
-    "finding": "dismissed",
-    "note": "The body is not stored; the count row is disclosed."
-   },
-   {
-    "id": "A58",
-    "claim": "count holds nothing identifying",
-    "finding": "dismissed",
-    "note": "The program name names a program and is listed on the privacy page. Some doubt, stated; suggestion."
-   },
-   {
-    "id": "A59",
-    "claim": "privacy page details and retention",
-    "finding": "dismissed",
-    "note": "Concerns /privacy/; suggestion."
-   },
-   {
-    "id": "A60",
-    "claim": "note's first clause",
-    "finding": "dismissed",
-    "note": "Fair paraphrase of the old 'each value as HRSA published it'."
-   },
-   {
-    "id": "A61",
-    "claim": "note omits withdrawn official-link claim",
-    "finding": "upheld",
-    "level": "medium",
-    "fixed": true,
-    "note": "The built note now says the page said every row comes with its official link (true: 4e21ad0^ line 53) and that a health center or shortage area row comes with its page on this site. True for every such answer: search rows :114 and :185; report :258-259, :306, :384; shortage :653, :673, :698, :715."
-   },
-   {
-    "id": "A62",
-    "claim": "every claims text on page",
-    "finding": "dismissed",
-    "note": "C49 and C54 are word for word on the built page."
-   },
-   {
-    "id": "A63",
-    "claim": "statements without claims rows",
-    "finding": "dismissed",
-    "note": "Suggestion. The new sentence now has row C54."
-   },
-   {
-    "id": "A64",
-    "claim": "C35 check false",
-    "finding": "upheld",
-    "level": "medium",
-    "fixed": true,
-    "note": "The C35 check matches usage.js (confirmed at 09a3ab9; unchanged since)."
-   },
-   {
-    "id": "A65",
-    "claim": "C49 source does not hold",
-    "finding": "upheld",
-    "level": "low",
-    "fixed": true,
-    "note": "Source 4e21ad0^ holds the three statements (lines 211, 220); the text matches the note's first sentence."
-   },
-   {
-    "id": "A66",
-    "claim": "C16-C23, C37-C38 wording",
-    "finding": "dismissed",
-    "note": "Values agree to the cent. Suggestion: 'rounded to cents'."
-   },
-   {
-    "id": "A67",
-    "claim": "C39-C44 cite both OpenAI pages",
-    "finding": "dismissed",
-    "note": "Not checkable without web. Doubt stated."
-   },
-   {
-    "id": "A68",
-    "claim": "C14 'no cross-reference'",
-    "finding": "dismissed",
-    "note": "The source records do not cite each other."
-   },
-   {
-    "id": "A69",
-    "claim": "C34 'server keeps nothing'",
-    "finding": "dismissed",
-    "note": "The service keeps nothing; host counts are covered by C35. Suggestion."
-   },
-   {
-    "id": "A70",
-    "claim": "kit change altered nothing",
-    "finding": "dismissed",
-    "note": "Still no downloads part on the rebuilt page."
-   },
-   {
-    "id": "A71",
-    "claim": "replacement for A41",
-    "finding": "dismissed",
-    "note": "As A41."
-   },
-   {
-    "id": "A72",
-    "claim": "replacement rate line",
-    "finding": "dismissed",
-    "note": "As A22."
-   },
-   {
-    "id": "A73",
-    "claim": "replacement overview line",
-    "finding": "dismissed",
-    "note": "As A16."
-   },
-   {
-    "id": "A74",
-    "claim": "replacement 365-day line",
-    "finding": "dismissed",
-    "note": "As A21."
-   },
-   {
-    "id": "A75",
-    "claim": "replacement get_filing line",
-    "finding": "dismissed",
-    "note": "As A15."
-   },
-   {
-    "id": "A76",
-    "claim": "replacement privacy wording",
-    "finding": "dismissed",
-    "note": "As A56 and A58."
-   },
-   {
-    "id": "A77",
-    "claim": "correction note as written",
-    "finding": "upheld",
-    "level": "medium",
-    "fixed": true,
-    "note": "Same as A61: the withdrawal is disclosed and the replacement clause is true of every health-center and shortage answer. C54's check (search row has no official link and no file) matches briefCenter."
-   },
-   {
-    "id": "A78",
-    "claim": "Claude last step",
-    "finding": "dismissed",
-    "note": "As A52."
-   },
-   {
-    "id": "A79",
-    "claim": "ChatGPT steps",
-    "finding": "dismissed",
-    "note": "As A53."
-   },
-   {
-    "id": "A80",
-    "claim": "ask it for the official link",
-    "finding": "dismissed",
-    "note": "Most answers carry one. Suggestion: 'ask where the row came from'."
-   },
-   {
-    "id": "A81",
-    "claim": "lines 1a to 1e",
-    "finding": "dismissed",
-    "note": "As A46."
-   },
-   {
-    "id": "A82",
-    "claim": "words in the title",
-    "finding": "dismissed",
-    "note": "As A6."
-   },
-   {
-    "id": "A83",
-    "claim": "health center calendar line",
-    "finding": "dismissed",
-    "note": "As A20."
-   }
-  ]
- },
- "fixes_commit": "3b21863",
- "corrections": {
+  "template": "data/assistants/index",
+  "hash": "sha256:b6b6bdfe2d9988c33ae4b7be72666e5e2df0c98a011789cea3d8ac3dbf000c7e",
   "date": "2026-12-03",
-  "note": "The dated note on the page now also says the page used to state that every row comes with its official link, and that a health center or shortage area row comes with its page on this site. Claims rows C1, C35 and C49 were brought into line with the code and the earlier page, and row C54 covers the new sentence. Nothing else on the page changed. The kit change under the page (the downloads part) altered nothing the page draws."
- }
+  "builder": {
+    "agent": "git:3b21863"
+  },
+  "attack": {
+    "id": "attack-2026-12-03-data-assistants-kit",
+    "family": "xai",
+    "sha256": "sha256:6eca06c50bd515a1e89f3a7053f52bae28197fb564cc96ba4101256c2fdc6b92"
+  },
+  "verify": {
+    "checker": {
+      "role": "checker",
+      "agent": "checker-claims-assistants-02",
+      "run": "a4d050c9c391c7a26",
+      "date": "2026-12-03"
+    },
+    "verdict": "PASS",
+    "points": [
+      {
+        "id": "A1",
+        "claim": "rows and where each came from",
+        "finding": "dismissed",
+        "note": "True. 340B, funding and calendar rows carry official URLs; health-center and shortage answers carry clinx_page; the single report and the per-state shortage answer also carry whole_file. C1 now matches."
+      },
+      {
+        "id": "A2",
+        "claim": "Nothing. It only reads",
+        "finding": "dismissed",
+        "note": "READ_ONLY annotations on all 20 tools; none writes."
+      },
+      {
+        "id": "A3",
+        "claim": "Free, no key, no account",
+        "finding": "dismissed",
+        "note": "handleAssistants checks no key or token."
+      },
+      {
+        "id": "A4",
+        "claim": "browser sent to this page",
+        "finding": "dismissed",
+        "note": "GET with Accept text/html returns 303 to /data/assistants/."
+      },
+      {
+        "id": "A5",
+        "claim": "20 lookups",
+        "finding": "dismissed",
+        "note": "TOOLS.length is 20, recomputed with node; the built page contains '20 lookups'."
+      },
+      {
+        "id": "A6",
+        "claim": "find_bills by words in the title",
+        "finding": "dismissed",
+        "note": "True; the search also covers number and summary. Suggestion only."
+      },
+      {
+        "id": "A7",
+        "claim": "get_bill contents",
+        "finding": "dismissed",
+        "note": "Returns the full bill row plus dated_steps."
+      },
+      {
+        "id": "A8",
+        "claim": "find_laws by state or kind",
+        "finding": "dismissed",
+        "note": "Matches tools.js:305-316."
+      },
+      {
+        "id": "A9",
+        "claim": "get_law contents",
+        "finding": "dismissed",
+        "note": "Full row minus source text and hashes, with source_url."
+      },
+      {
+        "id": "A10",
+        "claim": "notices since January 2025",
+        "finding": "dismissed",
+        "note": "39 notices, earliest 2025-01-15, 3 open on 2026-12-03, 1 Presidential Document."
+      },
+      {
+        "id": "A11",
+        "claim": "get_notice contents",
+        "finding": "dismissed",
+        "note": "Matches tools.js:365-389."
+      },
+      {
+        "id": "A12",
+        "claim": "calendar",
+        "finding": "dismissed",
+        "note": "Minnesota January holds 2025-01-14 and 2027-01-12 session starts."
+      },
+      {
+        "id": "A13",
+        "claim": "reporting_states",
+        "finding": "dismissed",
+        "note": "Groups by what the public can see."
+      },
+      {
+        "id": "A14",
+        "claim": "find_filings filters",
+        "finding": "dismissed",
+        "note": "True; it has more filters too. Suggestion only."
+      },
+      {
+        "id": "A15",
+        "claim": "get_filing line by line",
+        "finding": "dismissed",
+        "note": "Default 100, at most 150 lines, with an offset for the next part; the example filings have 163 and 166 lines. Suggestion to name the parts."
+      },
+      {
+        "id": "A16",
+        "claim": "state_overview for state, Congress or agencies",
+        "finding": "dismissed",
+        "note": "FED returns notices and dates; Congress returns laws, bills and dates. Not false. Suggestion."
+      },
+      {
+        "id": "A17",
+        "claim": "find_health_centers in name order",
+        "finding": "dismissed",
+        "note": "Sorted by name, then key."
+      },
+      {
+        "id": "A18",
+        "claim": "report per table, exceptions",
+        "finding": "dismissed",
+        "note": "cellOf matches. 833 nulls, all in patient columns; no stored 1-15 patient digits."
+      },
+      {
+        "id": "A19",
+        "claim": "funding opportunities",
+        "finding": "dismissed",
+        "note": "49 rows: 2 posted, 47 forecast."
+      },
+      {
+        "id": "A20",
+        "claim": "health_center_calendar kinds",
+        "finding": "dismissed",
+        "note": "Also gives comments close and takes effect. Suggestion only."
+      },
+      {
+        "id": "A21",
+        "claim": "last 365 days",
+        "finding": "dismissed",
+        "note": "The window is 2025-11-16 to 2026-11-16, given in every answer. Suggestion to name the window. Some doubt, stated."
+      },
+      {
+        "id": "A22",
+        "claim": "rate with area factors for RI and MA",
+        "finding": "dismissed",
+        "note": "Factors held for 2020 and 2027 only; for other years the answer says so. Suggestion. Some doubt, stated."
+      },
+      {
+        "id": "A23",
+        "claim": "cost reports as filed, how tied",
+        "finding": "dismissed",
+        "note": "Each report states its tie; Massachusetts 420, Rhode Island 121."
+      },
+      {
+        "id": "A24",
+        "claim": "Medicaid confirmed fields only",
+        "finding": "dismissed",
+        "note": "9 confirmed, 5 not_confirmed with no value; any other state is not_read_yet."
+      },
+      {
+        "id": "A25",
+        "claim": "about_the_data",
+        "finding": "dismissed",
+        "note": "Returns counts, dates, sources and the licence."
+      },
+      {
+        "id": "A26",
+        "claim": "claim count 1 to 5 never given",
+        "finding": "dismissed",
+        "note": "WITHHELD_WHY covers all three reasons; the methods anchor exists."
+      },
+      {
+        "id": "A27",
+        "claim": "two exceptions; marks with meaning",
+        "finding": "dismissed",
+        "note": "Matches cellOf, NO_VALUE and MARKS."
+      },
+      {
+        "id": "A28",
+        "claim": "order of names",
+        "finding": "dismissed",
+        "note": "As A17."
+      },
+      {
+        "id": "A29",
+        "claim": "cost report tie paths",
+        "finding": "dismissed",
+        "note": "108 not_tied, none with a health center."
+      },
+      {
+        "id": "A30",
+        "claim": "Medicaid statuses",
+        "finding": "dismissed",
+        "note": "As A24."
+      },
+      {
+        "id": "A31",
+        "claim": "about 200 requests a minute",
+        "finding": "dismissed",
+        "note": "200 per 60 seconds on POST; 429 with Retry-After 60."
+      },
+      {
+        "id": "A32",
+        "claim": "no key; HTTP",
+        "finding": "dismissed",
+        "note": "No authentication; HTTP transport."
+      },
+      {
+        "id": "A33",
+        "claim": "server instructions wording",
+        "finding": "dismissed",
+        "note": "core.js text is not on the page. Kept as a suggestion."
+      },
+      {
+        "id": "A34",
+        "claim": "20 lookups figure",
+        "finding": "dismissed",
+        "note": "As A5."
+      },
+      {
+        "id": "A35",
+        "claim": "about 200",
+        "finding": "dismissed",
+        "note": "The host counts approximately."
+      },
+      {
+        "id": "A36",
+        "claim": "example amounts vs stored",
+        "finding": "dismissed",
+        "note": "Stored values round to the page's figures to the cent."
+      },
+      {
+        "id": "A37",
+        "claim": "some Ohio IDs hold the number; many do not",
+        "finding": "dismissed",
+        "note": "41 IDs: 15 hold an Ohio 2025 key, 26 do not."
+      },
+      {
+        "id": "A38",
+        "claim": "365 days figure",
+        "finding": "dismissed",
+        "note": "As A21."
+      },
+      {
+        "id": "A39",
+        "claim": "whole dollars shown with .00",
+        "finding": "dismissed",
+        "note": "Same value; not misleading."
+      },
+      {
+        "id": "A40",
+        "claim": "example drawn from files",
+        "finding": "dismissed",
+        "note": "Read at build time; the cities match the 2025 headers."
+      },
+      {
+        "id": "A41",
+        "claim": "figures the three answers hold",
+        "finding": "dismissed",
+        "note": "Same values shown as dollars and cents. Suggestion."
+      },
+      {
+        "id": "A42",
+        "claim": "drug cost and program cost on other lines",
+        "finding": "dismissed",
+        "note": "Cost schedules present; costs from line 111."
+      },
+      {
+        "id": "A43",
+        "claim": "CH050640 belongs to 050640",
+        "finding": "dismissed",
+        "note": "Confirmed in the entity and center files."
+      },
+      {
+        "id": "A44",
+        "claim": "neither record points to the other",
+        "finding": "dismissed",
+        "note": "Neither source record cites the other."
+      },
+      {
+        "id": "A45",
+        "claim": "no HRSA line names 340B",
+        "finding": "dismissed",
+        "note": "Guarded at build."
+      },
+      {
+        "id": "A46",
+        "claim": "Total Health Center, grant lines 1a to 1e",
+        "finding": "dismissed",
+        "note": "Mirrors HRSA's own title."
+      },
+      {
+        "id": "A47",
+        "claim": "grant one of several income sources",
+        "finding": "dismissed",
+        "note": "Table 9E has other lines."
+      },
+      {
+        "id": "A48",
+        "claim": "8b withheld gives mark",
+        "finding": "dismissed",
+        "note": "675 '---' and 61 '-'; the mark is returned with its words."
+      },
+      {
+        "id": "A49",
+        "claim": "questions answerable today",
+        "finding": "dismissed",
+        "note": "Each question has rows in the data."
+      },
+      {
+        "id": "A50",
+        "claim": "files as last published; day per table",
+        "finding": "dismissed",
+        "note": "Reads the site's own files; dates are given."
+      },
+      {
+        "id": "A51",
+        "claim": "CMS's own words for each rate",
+        "finding": "dismissed",
+        "note": "Each rate row carries quote and source."
+      },
+      {
+        "id": "A52",
+        "claim": "Claude steps by hand",
+        "finding": "dismissed",
+        "note": "Not checkable without web; hedged. Doubt stated."
+      },
+      {
+        "id": "A53",
+        "claim": "ChatGPT wording",
+        "finding": "dismissed",
+        "note": "Not checkable without web; hedged. Doubt stated."
+      },
+      {
+        "id": "A54",
+        "claim": "VS Code link",
+        "finding": "dismissed",
+        "note": "vscode:mcp/install link with type http."
+      },
+      {
+        "id": "A55",
+        "claim": "MIT and CC BY 4.0",
+        "finding": "dismissed",
+        "note": "LICENSE is MIT; the data licence is CC-BY-4.0."
+      },
+      {
+        "id": "A56",
+        "claim": "site does not see what you typed",
+        "finding": "dismissed",
+        "note": "The page says the site sees the lookup. Suggestion."
+      },
+      {
+        "id": "A57",
+        "claim": "keeps no copy of the lookup",
+        "finding": "dismissed",
+        "note": "The body is not stored; the count row is disclosed."
+      },
+      {
+        "id": "A58",
+        "claim": "count holds nothing identifying",
+        "finding": "dismissed",
+        "note": "The program name names a program and is listed on the privacy page. Some doubt, stated; suggestion."
+      },
+      {
+        "id": "A59",
+        "claim": "privacy page details and retention",
+        "finding": "dismissed",
+        "note": "Concerns /privacy/; suggestion."
+      },
+      {
+        "id": "A60",
+        "claim": "note's first clause",
+        "finding": "dismissed",
+        "note": "Fair paraphrase of the old 'each value as HRSA published it'."
+      },
+      {
+        "id": "A61",
+        "claim": "note omits withdrawn official-link claim",
+        "finding": "upheld",
+        "level": "medium",
+        "fixed": true,
+        "note": "The built note now says the page said every row comes with its official link (true: 4e21ad0^ line 53) and that a health center or shortage area row comes with its page on this site. True for every such answer: search rows :114 and :185; report :258-259, :306, :384; shortage :653, :673, :698, :715."
+      },
+      {
+        "id": "A62",
+        "claim": "every claims text on page",
+        "finding": "dismissed",
+        "note": "C49 and C54 are word for word on the built page."
+      },
+      {
+        "id": "A63",
+        "claim": "statements without claims rows",
+        "finding": "dismissed",
+        "note": "Suggestion. The new sentence now has row C54."
+      },
+      {
+        "id": "A64",
+        "claim": "C35 check false",
+        "finding": "upheld",
+        "level": "medium",
+        "fixed": true,
+        "note": "The C35 check matches usage.js (confirmed at 09a3ab9; unchanged since)."
+      },
+      {
+        "id": "A65",
+        "claim": "C49 source does not hold",
+        "finding": "upheld",
+        "level": "low",
+        "fixed": true,
+        "note": "Source 4e21ad0^ holds the three statements (lines 211, 220); the text matches the note's first sentence."
+      },
+      {
+        "id": "A66",
+        "claim": "C16-C23, C37-C38 wording",
+        "finding": "dismissed",
+        "note": "Values agree to the cent. Suggestion: 'rounded to cents'."
+      },
+      {
+        "id": "A67",
+        "claim": "C39-C44 cite both OpenAI pages",
+        "finding": "dismissed",
+        "note": "Not checkable without web. Doubt stated."
+      },
+      {
+        "id": "A68",
+        "claim": "C14 'no cross-reference'",
+        "finding": "dismissed",
+        "note": "The source records do not cite each other."
+      },
+      {
+        "id": "A69",
+        "claim": "C34 'server keeps nothing'",
+        "finding": "dismissed",
+        "note": "The service keeps nothing; host counts are covered by C35. Suggestion."
+      },
+      {
+        "id": "A70",
+        "claim": "kit change altered nothing",
+        "finding": "dismissed",
+        "note": "Still no downloads part on the rebuilt page."
+      },
+      {
+        "id": "A71",
+        "claim": "replacement for A41",
+        "finding": "dismissed",
+        "note": "As A41."
+      },
+      {
+        "id": "A72",
+        "claim": "replacement rate line",
+        "finding": "dismissed",
+        "note": "As A22."
+      },
+      {
+        "id": "A73",
+        "claim": "replacement overview line",
+        "finding": "dismissed",
+        "note": "As A16."
+      },
+      {
+        "id": "A74",
+        "claim": "replacement 365-day line",
+        "finding": "dismissed",
+        "note": "As A21."
+      },
+      {
+        "id": "A75",
+        "claim": "replacement get_filing line",
+        "finding": "dismissed",
+        "note": "As A15."
+      },
+      {
+        "id": "A76",
+        "claim": "replacement privacy wording",
+        "finding": "dismissed",
+        "note": "As A56 and A58."
+      },
+      {
+        "id": "A77",
+        "claim": "correction note as written",
+        "finding": "upheld",
+        "level": "medium",
+        "fixed": true,
+        "note": "Same as A61: the withdrawal is disclosed and the replacement clause is true of every health-center and shortage answer. C54's check (search row has no official link and no file) matches briefCenter."
+      },
+      {
+        "id": "A78",
+        "claim": "Claude last step",
+        "finding": "dismissed",
+        "note": "As A52."
+      },
+      {
+        "id": "A79",
+        "claim": "ChatGPT steps",
+        "finding": "dismissed",
+        "note": "As A53."
+      },
+      {
+        "id": "A80",
+        "claim": "ask it for the official link",
+        "finding": "dismissed",
+        "note": "Most answers carry one. Suggestion: 'ask where the row came from'."
+      },
+      {
+        "id": "A81",
+        "claim": "lines 1a to 1e",
+        "finding": "dismissed",
+        "note": "As A46."
+      },
+      {
+        "id": "A82",
+        "claim": "words in the title",
+        "finding": "dismissed",
+        "note": "As A6."
+      },
+      {
+        "id": "A83",
+        "claim": "health center calendar line",
+        "finding": "dismissed",
+        "note": "As A20."
+      }
+    ]
+  },
+  "fixes_commit": "3b21863",
+  "corrections": {
+    "date": "2026-12-03",
+    "note": "The dated note on the page now also says the page used to state that every row comes with its official link, and that a health center or shortage area row comes with its page on this site. Claims rows C1, C35 and C49 were brought into line with the code and the earlier page, and row C54 covers the new sentence. Nothing else on the page changed. The kit change under the page (the downloads part) altered nothing the page draws."
+  },
+  "carry": {
+    "from": "sha256:ea6fb828b3f1dac124c299ff145b63a526c06b18cbac83da62ec8d30e1d0459a",
+    "reviewedAt": "sha256:ea6fb828b3f1dac124c299ff145b63a526c06b18cbac83da62ec8d30e1d0459a",
+    "base": "d356eda888766b3b79abba3ec69bff2de2abf47d",
+    "head": "8c910d155044a0204a59c6056e87063e2ec8b584",
+    "output": "identical",
+    "baseDigest": "sha256:81df711f5a1c8c4e5a19c3ef3de9439316ff6712da66b57cc25d86f1d17c4edf",
+    "digest": "sha256:c3159f732a29407934b011e260221e1e142256b99f195ba9eda4a99b556e54db",
+    "context": "sha256:402c48a910cd8d9d3d8855ccabbf3ce93eafb7a9f76bc2cb4cb09be9f1ac9f85",
+    "stamp": {
+      "from": {
+        "version": "0.8.0",
+        "commit": "3338c8a"
+      },
+      "to": {
+        "version": "0.9.1",
+        "commit": "2482b6c"
+      }
+    },
+    "rerun": {
+      "role": "checker",
+      "agent": "checker-sync-091-rerun",
+      "run": "abec20b5d96cab93c",
+      "date": "2026-12-04",
+      "outcome": "sha256:a1559f5bda4a40b3a9c54114bf3cbe20c452d61c8259d218a76bc2e313b0290d"
+    }
+  }
 }

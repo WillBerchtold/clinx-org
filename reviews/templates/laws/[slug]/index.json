@@ -1,156 +1,173 @@
 {
   "template": "laws/[slug]/index",
-  "hash": "sha256:09c8f708f1555238a126885844259aa1e91ef30b657584a7e9cf039cd87ff858",
-  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 133b71e) did not change; the screenshots moved outside the repository unchanged. Re-keyed on 1 Dec 2026 when the hash was split from the shared unit (was sha256:62965c0b215f1dbc5aebdec723d33993c8857146d4c9a571a57b80e4091247e6); the review and screenshots are unchanged.",
-  "date": "2026-12-01",
+  "hash": "sha256:8c9bbf7a55ef57aea54fa5ee789ee0fafc77aad745f094a67871d2673348aa56",
+  "date": "2026-12-04",
   "verdict": "FAIL",
+  "kind": "correction",
+  "correction": {
+    "previous": {
+      "source": "reviews/_sweep-at-start.json",
+      "hash": "sha256:09c8f708f1555238a126885844259aa1e91ef30b657584a7e9cf039cd87ff858"
+    },
+    "owes": [
+      "U1",
+      "U2",
+      "U3",
+      "U4",
+      "U5",
+      "S2",
+      "S3",
+      "D4",
+      "Q1",
+      "Q4"
+    ]
+  },
+  "corrections": {
+    "date": "2026-12-04",
+    "note": "The live pages linked each law's saved copy of the text to dataset tag v0.8.0, and the footer read 'Dataset version 0.8.0 (3338c8a)'. They now link to tag v0.9.0 (on /laws/mt/ v0.8.0 is found twice before and v0.9.0 twice after), and the footer reads 'Dataset version 0.9.0 (ae3f598)'. 'Filings retrieved 16 November 2026' did not change. Of the 49 files under dist/laws/, 48 are built by this template and differ between the builds; /laws/mt/ is 39,754 bytes in both builds. No other change to what is shown was found, but a word-level diff was refused by the guard, so this rests on diff -rq, grep counts and file sizes."
+  },
   "reviewer": {
     "role": "checker",
-    "agent": "checker-sweep-13",
-    "run": "ad4512106be0f3a16",
-    "date": "2026-12-01"
+    "agent": "checker-sync-091-delta",
+    "run": "abbc8412060b84115",
+    "date": "2026-12-04"
   },
   "builder": {
-    "agent": "git:9d9dd4d"
+    "agent": "claude-sync-090"
   },
   "samples": [
     "/laws/payer-nondiscrimination/",
     "/laws/use-of-savings/",
     "/laws/mt/"
   ],
-  "fixSize": "L",
-  "summary": "Kind pages are long unsorted text rows (48 on payer, 8,170 px) with no findings, no change over time and sources two clicks away; state cards nest boxes in boxes with pill chips and 14/20 px radii.",
+  "summary": "A dataset sync (0.8.0 to 0.9.0) with no site code change. On the laws pages it changes only the saved-copy links and the footer stamp. Against the rubric the template still fails 10 items, all of which also failed in the sweep: no named reader on the first screen, no sort, comparison or by-year view, the source two clicks away on kind pages, no findings, citation-only headings, uneven note gaps, boxes inside boxes, no state list beside the map, below the reference pages, and words that describe the page. Q2, a FAIL in the sweep, now passes: measured corners are only 4, 6, 8 and 10 px, and the kind chips are 4 px, after shared token changes made since the sweep. Doubt: the README says a page whose look changed since the sweep, a shared stylesheet included, can no longer publish as a correction, and the tokens.css corner changes may count as that. That is for the gate (LAYOUT) to decide. Also: measure.json says the template builds 48 pages, not the 49 in the brief; the guard refused four read-only commands (two build comparisons and two reads of the reference pages), and no other route was tried; the Q1 side-by-side used no screenshots of the reference pages. Re-pinned from dataset 0.9.0 to 0.9.1 (2482b6c): this record stands on the full review at sha256:1b58d8487bf1187199dcb163207a8286296f8cac406dc37d18b8718a56a78101 (reviewer checker-sync-laws-slug, run ae62ec2f27c3d22d9) plus a delta review by checker-sync-091-delta (run abbc8412060b84115, 2026-12-04) of what changed between a 0.9.0 reference build and the 0.9.1 build of the same commit (cdb3f1b). The checker confirmed: the 0.9.1 footer stamp; on /data/ the version, commit, every file hash against SOURCE.json and the bytes, and the A10 sentence; all 133 laws saved-text links at v0.9.1 (check-laws-links passes); no CSV differs; all new and old screenshots match their sha256 and no rubric score changes. The hunk list itself is builder-only, not independently produced: the guard refused the checker's two steps that would have made it and compared the sentences ('Refused by the build-lane guard: writing a guard, Claude settings, agent files, launchd files or git config from the shell.', twice), and the checker stopped there. The builder's hunks: footer stamp; /data/ version, commit, two JSON hashes and the Maine data dictionary sentence; /methods/ the Maine source, Maine attachments and 'The words in a row' passages; laws links v0.9.0 -> v0.9.1; dataset_version in the JSON downloads (325 files, nothing else differs). Closed by a live check after release. The branch was then rebased onto main d356eda (cdb3f1b became e963924); the hash above is unchanged by the rebase.",
   "rubric": {
     "U1": {
       "result": "FAIL",
-      "note": "First screen at 1366: /laws/mt/ lede 'Two Montana laws name the 340B program. Here is what each one does, who it applies to and where to read it.'; /laws/payer-nondiscrimination/ lede '48 laws in 37 states. A law of this kind limits what an insurer...'. Neither says why it matters or who uses it (no named reader).",
+      "note": "First screen at 1366 is the same text as in the sweep. On /laws/mt/ the lede is 'Two Montana laws name the 340B program. Here is what each one does...'. On /laws/payer-nondiscrimination/ it is '48 laws in 37 states. A law of this kind limits what an insurer...'. Neither page names a reader or says why the law matters to them (sample1-1366-light-first-screen.png, sample3-1366-light-first-screen.png).",
       "fix": [
-        "src/components/LawsState.astro and LawsKind.astro PageHead .lede: add one sentence on why the law matters to the named reader (e.g. 'what Montana PBMs may not do to a health center's contract pharmacy - for covered-entity pharmacy and compliance staff')"
+        "src/components/LawsState.astro and src/components/LawsKind.astro PageHead .lede: add one sentence naming the reader and why the law matters to them (for example covered-entity pharmacy and compliance staff checking what PBMs in the state may not do)."
       ]
     },
     "U2": {
       "result": "FAIL",
-      "note": "Kind page /laws/payer-nondiscrimination/ is 48 rows in alphabetical state order (8,170 px at 1366, 14,581 px at 375) with no sort, filter or grouping, and no view of change over time although each row has a year (2019-2025). State pages list laws with no comparison to other states.",
+      "note": "/laws/payer-nondiscrimination/ is 48 rows in alphabetical order by state: 8,163 px tall at 1366 and 14,577 px at 375. It has no sort, filter, grouping or comparison, and no view of change over time, though every row carries a session year from 2019 to 2026. State pages offer no comparison with other states.",
       "fix": [
-        "src/components/LawsKind.astro: add a by-year view (laws per session year) and a sort/group of .law-rows by year, with the server-rendered list kept",
-        "LawsKind.astro: group the rows or add a short state x feature comparison (e.g. which payer laws bar fees, network exclusion, claim modifiers)"
+        "src/components/LawsKind.astro: add a by-year view (laws per session year), with the server-rendered list kept.",
+        "src/components/LawsKind.astro: group the rows or add a short state-by-provision comparison (fees, network exclusion, claim modifiers)."
       ]
     },
     "U3": {
       "result": "FAIL",
-      "note": "State pages pass: each law has 'Read the law' to the legislature page, a saved copy and 'Last checked 15 November 2026'. Kind pages fail: the 48 rows on /laws/payer-nondiscrimination/ link only to the state page (anchor), so the agency source is two clicks away; the page has one external link (footer).",
+      "note": "State page /laws/mt/ has 4 external links: two 'Read the law' links to the Montana Legislature and two saved-copy links to the dataset at tag v0.9.0, plus 'Last checked 15 November 2026'. Kind pages have 0 external links (measure.json: payer 93 links, 0 external; use-of-savings 12 links, 0 external). Each row there opens the state page, so the agency source is two clicks away.",
       "fix": [
-        "LawsKind.astro .law-rows: add the 'Read the law' link (law.sourceUrl, owner name) to each row beside the citation"
+        "src/components/LawsKind.astro .law-rows: add a 'Read the law' link (law.sourceUrl and the name of the office that publishes it) to each row, beside the citation."
       ]
     },
     "U4": {
       "result": "FAIL",
-      "note": "No headline findings on any sample. Recomputed from the pages: /laws/payer-nondiscrimination/ '48 laws in 37 states' means 11 states have more than one such law; /laws/mt/ shows two laws, sessions 2019 and 2021, both payer/PBM. /laws/use-of-savings/: 2 laws (CA 2024, CO 2025). None is stated as a finding.",
+      "note": "No headline findings on any sample. Recomputed from the pages: on payer-nondiscrimination, 48 laws in 37 states means 11 laws are a state's second or third. The shot shows Michigan with 3 and Oregon with 3, among others. Use-of-savings has 2 laws (CA 2024, CO 2025). /laws/mt/ has 2 laws, sessions 2019 and 2021. None of this is stated as a finding.",
       "fix": [
-        "LawsKind.astro: add 2-3 findings under the lede (first and latest year, states with more than one law of this kind, the commonest provision), labelled as counted by ClinX",
-        "LawsState.astro: add a short readout (laws, years, kinds) for states with more than one law"
+        "src/components/LawsKind.astro: add 2 or 3 findings under the lede (first and latest session year, states with more than one law of this kind, the commonest provision), labelled as counted by ClinX.",
+        "src/components/LawsState.astro: add a short readout (laws, years, kinds) for states with more than one law."
       ]
     },
     "U5": {
       "result": "FAIL",
-      "note": "The law cards' h2 is the citation ('MCA 33-22-180', 'MCA 33-2-2410'), which does not say what the law does; the kind page's 48-row list has no heading at all (sample1-1366-light-first-screen.png).",
+      "note": "Each law card's h2 is only its citation ('MCA 33-22-180', 'MCA 33-2-2410'; sample3-1366-light.png), which does not say what the law does. The kind page's list of laws has no heading above it (sample1-1366-light-first-screen.png).",
       "fix": [
-        "LawsState.astro .law-head h2: lead with a short plain title of what the law does, with the citation as a sub-line",
-        "LawsKind.astro: add an h2 above ul.law-rows saying what the list is (e.g. 'The 48 laws, by state')"
+        "src/components/LawsState.astro .law-head h2: lead with a short plain title of what the law does, with the citation as a sub-line.",
+        "src/components/LawsKind.astro: add an h2 above ul.law-rows saying what the list is."
       ]
     },
     "S1": {
       "result": "PASS",
-      "note": "Article cards 24 px apart (.law-list gap var(--s5)), blocks inside each card 24 px (article.law gap var(--s5)), aside blocks 24 px (.law-aside gap var(--s5)); gapHistogram on /laws/mt/ 24:14. Kind-page rows are flush, border-separated."
+      "note": "/laws/mt/ at 1366: gapHistogram has 24 px x14. Article cards sit 24 px apart (.law-list gap var(--s5)), blocks inside a card 24 px apart (article.law gap var(--s5)), aside blocks 24 px apart (.law-aside gap var(--s5)). In sample3-1366-light.png the gap from card 1 to card 2 and from card 2 to the advice note is about 24 px each. Kind-page rows have no gap (0 px x54), separated by a border."
     },
     "S2": {
       "result": "FAIL",
-      "note": "Notes under blocks sit at three distances on /laws/mt/: figcaption 'From the law's text' 8 px under the quote (margin-top var(--s2)), 'Last checked ... Saved copy' 10 px under the source boxes (.law-links gap 0.625rem), map note 14 px under the legend (.law-map gap 0.875rem).",
+      "note": "laws.css did not change. On /laws/mt/ notes sit at three distances: the figcaption 'From the law's text' 8 px under the quote (margin-top var(--s2)), 'Last checked ... Saved copy' 10 px under the source boxes (.law-links gap 0.625rem), and the map note 14 px under the legend (.law-map gap 0.875rem). These come from the CSS. measure.json noteGaps is empty, so the tool did not measure them.",
       "fix": [
-        "src/styles/laws.css: give .law-quote figcaption margin-top and .law-links row gap the same 14px (0.875rem) as .law-map, or move all three to var(--s3)"
+        "src/styles/laws.css: give the .law-quote figcaption margin-top and the .law-links gap the same value as .law-map (0.875rem), or set all three to one spacing token."
       ]
     },
     "S3": {
       "result": "FAIL",
-      "note": "Boxes inside boxes: inside each bordered article.law card sit a bordered .law-facts box, a tinted .law-quote box and bordered .law-source link boxes (sample3-1366-light.png). /laws/use-of-savings/ at 1366 leaves a ~450 px empty area under its two rows beside the aside (sample2-1366-dark.png). The map note box has ~30 px empty padding below its two lines. At 375 the side panel (way back, other states, other kinds) falls after all 48 rows, 14,000 px down.",
+      "note": "Boxes inside boxes: each bordered article.law card holds a bordered .law-facts box, a tinted .law-quote box and bordered .law-source link boxes (sample3-1366-light.png). /laws/use-of-savings/ at 1366 leaves an empty area of about 420 px under its two rows, beside the aside (y about 690 to 1110, sample2-1366-light.png). The map's rest-note box has about 30 px of empty padding under its two lines. At 375 the kind page's side panel (way back, other kinds) comes after all 48 rows (page 14,577 px tall).",
       "fix": [
-        "src/styles/laws.css: drop the border/background of .law-facts (plain dl row with rules), drop the box on .law-source (a plain link line), keep the quote as a left rule without fill",
-        "LawsKind.astro / laws.css @media (max-width:900px): put a compact way back and kind switcher above .law-rows on small screens",
-        "src/components/StateMap.astro .statemap-panel: every hover card is stacked in the panel, so it is as tall as the longest card ('N laws of this kind. Select the tile to read them.') and the two-line rest note leaves empty space; shorten the cards to one line or let the rest card set the height"
+        "src/styles/laws.css: drop the border and background of .law-facts (a plain row with rules), drop the box on .law-source (a plain link line), and keep the quote as a left rule without fill.",
+        "src/components/LawsKind.astro and laws.css @media (max-width: 900px): put a compact way back and kind switcher above .law-rows on small screens.",
+        "src/components/StateMap.astro .statemap-panel (strip form): let the rest card set the panel's height, or shorten the hover cards to one line."
       ]
     },
     "T1": {
       "result": "PASS",
-      "note": "375 px: scrollWidth 375 on all three samples, scrollers and tooWide empty. 1366: no scrollers, no cut cells."
+      "note": "At 375: pageScrollWidth 375 on all three samples; scrollers and tooWide empty. At 1366: scrollers empty, no cut cells in any shot."
     },
     "T2": {
       "result": "N/A",
-      "note": "No table on any sample (measure tables: []); laws are cards and link rows."
+      "note": "No table on any sample (measure.json tables: []). Laws are shown as cards and link rows."
     },
     "D1": {
       "result": "PASS",
-      "note": "Only dollar figures: '$5,000' and '$100,000' in the Montana enforcement text (/laws/mt/), statutory fine amounts quoted as written in the law, not data figures; no long tails. Kind samples have none."
+      "note": "The only dollar figures are '$5,000' and '$100,000' in Montana's enforcement text on /laws/mt/. They are statutory fines as the law states them, not data figures. longTails and withCents are empty on all samples."
     },
     "D2": {
       "result": "PASS",
-      "note": "Text length with/without JS: payer 18135/18135, use-of-savings 1440/1440, mt 2560/2560; figuresMissingWithoutJs empty on all. Map counts are in tile aria-labels."
+      "note": "Page text length with and without JS: payer 18,135 / 18,135; use-of-savings 1,440 / 1,440; mt 2,559 / 2,559. figuresMissingWithoutJs is empty on all three."
     },
     "D3": {
       "result": "PASS",
-      "note": "Right side panel on every sample (asideNav true): 'All state laws' way back, the other-states map, and on kind pages 'Other kinds of law'; state pages add 'Montana on ClinX' siblings. Reached from home via 340B > State laws > state/kind: two clicks."
+      "note": "asideNav is true on all samples. Kind pages have 'All state laws' and 'Other kinds of law'; the state page has 'All state laws', the other-states map and a 'Montana on ClinX' list (340B bills, calendar, health center records, shortage areas). Breadcrumb trail 'State laws / ...'. Reached from home via the 340B menu, then State laws, then the state or kind: two clicks."
     },
     "D4": {
       "result": "FAIL",
-      "note": "The 'Other states' / 'Where these laws are' chooser is the shared tile map (correct), but there is no list as the second way in, and at 375 the tiles are about 18 px (sample3-375-dark.png), too small to tap.",
+      "note": "The state chooser is the site's tile map (correct), but there is still no list of states as a second way in on any sample. At 375 the tiles are about 23 to 25 px (sample3-375-light.png, sample2-375-light.png).",
       "fix": [
-        "LawsState.astro and LawsKind.astro .law-aside: add a compact list of the states with a law (closed <details> 'All states with a law') under the map"
+        "src/components/LawsState.astro and src/components/LawsKind.astro .law-aside: add a compact list of the states with a law (for example a closed details element, 'All states with a law') under the map."
       ]
     },
     "Q1": {
       "result": "FAIL",
-      "note": "Beside /registry/ and Whose Pharmacies: the law cards have good type hierarchy and the verbatim quote is an apt annotation, but there are no readout cards, no visual that carries a point (the kind page is 48 text rows), and nothing drawn from the data. Plainly below the reference.",
+      "note": "These pages match the references in typography and hierarchy: a strong display h1 and a clear lede, and the verbatim quote with its left rule is a good annotation. But they have no readout cards, no visual that carries a point (the kind page is 48 text rows; the map only shows presence), and no findings drawn from the data. They are plainly below /registry/ and /writing/whose-pharmacies/. Doubt: the guard refused the fetch of the two reference pages, so they were not put side by side as screenshots. This FAIL rests on what the laws pages lack.",
       "fix": [
-        "LawsKind.astro: lead with a readout band (laws, states, first year, latest year) and a year-by-state visual",
-        "LawsState.astro: a short readout of the state's laws (count, years, kinds) above the cards"
+        "src/components/LawsKind.astro: lead with a readout band (laws, states, first year, latest year) and a session-year by state visual.",
+        "src/components/LawsState.astro: add a short readout of the state's laws (count, years, kinds) above the cards."
       ]
     },
     "Q2": {
-      "result": "FAIL",
-      "note": "Radii: 999px on the .kind chips (border-radius var(--pill)) on every law card, 20px (.law-rows, article.law, .kind-index, .law-score), 14px (.law-facts, .law-source, .law-quote), 50% dot. Pills and 14/20 px are outside the rule.",
-      "fix": [
-        "src/styles/tokens.css or src/styles/laws.css: replace var(--r-lg) (20px) and var(--r-md) (14px) on .kind-index, .law-rows, .law-use, article.law, .law-score, .law-facts, .law-source, .law-quote with 8px / 6px (the 4-10 px scale)",
-        "src/styles/laws.css .kind: border-radius 4px instead of var(--pill)"
-      ]
+      "result": "PASS",
+      "note": "Computed radii on all three samples at 1366 and 375 are 4, 6, 8 and 10 px only. Kind chips (a.kind) are 4 px rectangles; legend keys are 4 px squares; dl.law-facts 8 px; the map panel 8 px; the nav panel 10 px. No pills. The circle in the advice note is a stroked SVG icon, not a filled circle. The only controls are the menu and nav buttons, one height and one family in the shots. This was a FAIL in the sweep and passes because of tokens.css changes made since then (--r-md 8px, --r-lg 10px, --pill no longer defined), not because of this change."
     },
     "Q3": {
       "result": "PASS",
-      "note": "lowContrastCount 0 in all four views of all three samples. Dark shots (sample2-1366-dark.png, sample3-375-dark.png): cards, quote fill and map tones use dark tokens; with-law vs none tiles stay distinct."
+      "note": "lowContrastCount 0 in all four views of all three samples. In the dark shots (sample1-1366-dark.png, sample2-375-dark.png, sample3-1366-dark.png) the cards, quote fill, facts box and map tiles use dark colours; 'has law' and 'none' tiles stay distinct; no box is left in light colours."
     },
     "Q4": {
       "result": "FAIL",
-      "note": "Lede 'Here is what each one does, who it applies to and where to read it.' and map note 'Point at a state to see how many laws it has.' only describe the page; the not-legal-advice box repeats the index's wording on every state page.",
+      "note": "Sentences that only explain the page: the state lede 'Here is what each one does, who it applies to and where to read it.' and the map note 'Point at a state to see how many laws it has.' (or '...of this kind it has.'). The map note is also wrong on touch screens, where nothing can be pointed at.",
       "fix": [
-        "LawsState.astro PageHead .lede: cut the 'Here is what...' sentence",
-        "LawsState.astro / LawsKind.astro StateMap rest.note: remove the pointing instruction"
+        "src/components/LawsState.astro PageHead .lede: cut the 'Here is what...' sentence.",
+        "src/components/LawsState.astro and src/components/LawsKind.astro StateMap rest.note: remove the pointing instruction."
       ]
     }
   },
   "shots": {
     "1366-light": {
-      "path": "templates/laws/[slug]/index/09c8f708f155/1366-light.jpg",
-      "sha256": "sha256:f22b3e867aefa6f38b6e367b8f8554f91f785fc452adccddb182812802b46fdc"
+      "path": "templates/laws/[slug]/index/8c9bbf7a55ef/1366-light.jpg",
+      "sha256": "sha256:dbd08920db65bd3b59eec56426e1b23e8f13bb1a71f9a7c1ed1eb663a339a41f"
     },
     "1366-dark": {
-      "path": "templates/laws/[slug]/index/09c8f708f155/1366-dark.jpg",
-      "sha256": "sha256:c0914a5b8c81c87fd0c1252b88d7bbf2abee1769322e794cb02eeccb00e496c9"
+      "path": "templates/laws/[slug]/index/8c9bbf7a55ef/1366-dark.jpg",
+      "sha256": "sha256:f7a09c75e417115a70469c28c28400b8c3f5e6a37ec5190a3329cefb3366751b"
     },
     "375-light": {
-      "path": "templates/laws/[slug]/index/09c8f708f155/375-light.jpg",
-      "sha256": "sha256:e7919177d4bf7c5649fb09f0eccbdd4a981d6259d4ce7f661bef4b0db2da3d5b"
+      "path": "templates/laws/[slug]/index/8c9bbf7a55ef/375-light.jpg",
+      "sha256": "sha256:5c3cf890a977e2c37b812ced777bffa81109568e795e1fd5e863bcf51d0b2325"
     },
     "375-dark": {
-      "path": "templates/laws/[slug]/index/09c8f708f155/375-dark.jpg",
-      "sha256": "sha256:10a6ffaee17fb945bf6dc7378e89cec1dfb27d25b7f495534ab3b96aa2b0bd2f"
+      "path": "templates/laws/[slug]/index/8c9bbf7a55ef/375-dark.jpg",
+      "sha256": "sha256:e4e54ecee09a6b0ec8b1e9cd851ced7f2e6573cb9840de1cdd3a94fbe20500c9"
     }
   }
 }

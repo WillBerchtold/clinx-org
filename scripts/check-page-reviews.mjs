@@ -51,7 +51,8 @@
 // record's paths and digests are checked).
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -412,6 +413,486 @@ export function provenanceProblems(root, commit, { sweepBase = SWEEP_BASE, mainR
   return [];
 }
 
+// ---------------------------------------------------------------------------
+// Carry-forward: a review that holds across a source change readers cannot see, or see only as reworded text.
+//
+// A change to a source file re-keys every template and endpoint that uses it, even when the page a reader gets
+// is the same. Such a unit may carry its record forward to the new hash when its built output shows it.
+// reviews/tools/output-delta.mjs compares two builds: one of the commit the record passed at (base, on main),
+// one of the change (head). It sorts each re-keyed unit into one of three outcomes:
+//   - "identical": every built file of the unit is byte-identical. The record carries forward as it is.
+//   - "reworded": the files differ only in words. The markup, tags, attributes, links and file list are the
+//     same. Only text runs changed: page text, a description, title, alt or aria-label value, a JSON string
+//     or a CSV text cell, and each changed run is a sentence on both sides. A number or date may change only
+//     inside such a sentence whose other words changed too. The record carries forward with those runs
+//     (`hunks`) and a `review` of the runs alone: an independent checker's PASS, always with the claims verify
+//     of those sentences and their figures against their cited sources (`review.claimsVerify`).
+//   - anything else (markup, a link, a figure, a file added or dropped, a missing build) needs a full review.
+// A carried record keeps everything of the review it carries (rubric, reviewer, screenshots, claims points)
+// and adds `carry`: { from, reviewedAt, base, head, output, baseDigest, digest, context, rerun, hunks?, review? }.
+// The gate cannot build the base commit, so `rerun` names an independent checker who re-ran the comparison
+// on the same two builds and got the same outcome.
+// The gate checks it against git and against the build. From git: `base` is on the history of the commit
+// being checked; the record there passed at `from`, and is this record apart from `hash` and `carry`; the
+// unit's hash at `base` is `from`; on main the record is still the one at `base`, or already this carry, so a
+// carry never replaces a newer review there. From the build in dist/: while the shared unit and the unit's data are as
+// they were where the record was written (`context`, checked against that commit), the unit's built files
+// digest to `digest`, and each hunk's new text is in its file. A later shared change or data refresh is governed by its own review, as for any record.
+// It fails closed when git history or dist/ is missing.
+
+export const CARRY_OUTPUTS = ['identical', 'reworded'];
+const HEX40 = /^[0-9a-f]{40}$/;
+const SHA256 = /^sha256:[0-9a-f]{64}$/;
+
+const routeRegex = (pattern) => new RegExp('^' + pattern.replace(/[.+?^$()|\\]/g, '\\$&').replace(/\[\.\.\.[^\]]+\]/g, '.+').replace(/\[[^\]]+\]/g, '[^/]+') + '$');
+
+/** The built files (paths inside the build folder) of every template ("template:<id>") and endpoint
+ *  ("endpoint:<id>"): a template's HTML pages, and the other files whose path an endpoint's id matches. */
+export function unitOutputs(root, dist) {
+  const templates = listTemplates(root);
+  const endpoints = listEndpoints(root);
+  const out = new Map();
+  const { pages } = pagesByTemplate(templates, dist);
+  for (const id of templates) out.set(`template:${id}`, pages.get(id).map((p) => posix(relative(dist, p.file))).sort());
+  const matchers = endpoints.map((id) => ({ id, re: routeRegex(id), dynamic: (id.match(/\[/g) ?? []).length })).sort((a, b) => a.dynamic - b.dynamic);
+  for (const id of endpoints) out.set(`endpoint:${id}`, []);
+  for (const f of walk(dist)) {
+    const rel = posix(relative(dist, f));
+    if (rel.endsWith('.html')) continue;
+    const m = matchers.find((x) => x.re.test(rel));
+    if (m) out.get(`endpoint:${m.id}`).push(rel);
+  }
+  for (const id of endpoints) out.get(`endpoint:${id}`).sort();
+  return out;
+}
+
+/** The sha256 of a unit's built files (path and content of each), or null when it built none. */
+export function outputDigest(dist, files) {
+  if (!files?.length) return null;
+  return sha([...files].sort().map((f) => `${f}\n${sha(readFileSync(join(dist, f)))}`).join('\n'));
+}
+
+// A figure: a run of digits with its separators, its sign or comparison before it and its unit or scale after
+// it; a month name; a scale word. Any change to one of these is a changed figure.
+const FIGURES = /(?:[-+\u2212<>\u2264\u2265~$\u20ac\u00a3]|&lt;|&gt;|&#\d+;)?\d+(?:[.,]\d+)*(?:\s?(?:%|[\p{L}\u00b5]+))?|\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|thousand|million|billion|trillion|percent|half|quarter|double|twice|none|no|zero|one|two|three|four|five|six|seven|eight|nine|ten|first|second|third|last|before|after|above|below|over|under|more|less|fewer|most|least|not)\b/giu;
+const figuresOf = (s) => (s.match(FIGURES) ?? []).map((x) => x.toLowerCase()).join(' ');
+// The words of a run, without its figures: a sentence that was reworded changes these too.
+const wordsOf = (s) => s.replace(FIGURES, ' ').match(/\p{L}[\p{L}'’-]*/gu) ?? [];
+/** True when a figure in the hunk changed (a number or date inside a reworded sentence). For the tools and
+ *  the reviewer: every reworded carry's review includes the claims verify, figure or not. */
+export const hunkHasFigure = (h) => figuresOf(h.old) !== figuresOf(h.new);
+// Attribute values that hold words a reader sees, which a rewording may change.
+const TEXT_ATTRS = new Set(['alt', 'title', 'aria-label']);
+const META_TEXT = /^(description|og:title|og:description|twitter:title|twitter:description)$/i;
+const MARKUP = /<script\b[^>]*>[\s\S]*?<\/script\s*>|<style\b[^>]*>[\s\S]*?<\/style\s*>|<!--[\s\S]*?-->|<[^>]*>/gi;
+const ATTR = /(\s)([^\s=/>]+)(\s*=\s*)("[^"]*"|'[^']*')/g;
+
+/** A tag with its text attribute values taken out: [the rest, the values]. */
+function splitTag(tag) {
+  const values = [];
+  const meta = /^<meta\b/i.test(tag) ? (/\s(?:name|property)\s*=\s*["']([^"']*)["']/i.exec(tag)?.[1] ?? '') : '';
+  const rest = tag.replace(ATTR, (all, sp, name, eq, value) => {
+    const n = name.toLowerCase();
+    if (TEXT_ATTRS.has(n) || (n === 'content' && META_TEXT.test(meta))) { values.push(value.slice(1, -1)); return `${sp}${name}${eq}\u0000`; }
+    return all;
+  });
+  return [rest, values];
+}
+
+/** One changed text run, or a refusal. A number or date may change only inside a reworded sentence (its words
+ *  changed too, at least four words on each side); it then goes to the claims verify with the rest of the hunk.
+ *  A figure that changes on its own (a value, count, total or table cell, or a CSV cell) is a computed figure:
+ *  a full review. */
+const URLISH = /^\s*(?:(?:https?|mailto|tel|ftp|data|javascript|file):|\/|#|\.\.?\/)|\b(?:https?:\/\/|www\.)/i;
+function textRun(file, a, b, hunks, { cell = false, value = false } = {}) {
+  if (a === b) return null;
+  // A changed run is a value (a code, a status, a name, a label, a link, a table cell) unless it is a sentence
+  // on both sides: four words or more besides its figures, and no link.
+  if ((URLISH.test(a) || URLISH.test(b) || wordsOf(a).length < 4 || wordsOf(b).length < 4)) return `a value changed in ${file} (not a sentence): "${a.trim().slice(0, 80)}" → "${b.trim().slice(0, 80)}"`;
+  if (figuresOf(a) !== figuresOf(b)) {
+    const wa = wordsOf(a);
+    const wb = wordsOf(b);
+    // A checksum or identifier (letters and digits in one token) is a computed value, never a sentence.
+    const ident = /(?=[\p{L}\d]*\d)(?=[\p{L}\d]*\p{L})[\p{L}\d]{7,}|\d{7,}/u;
+    const sentence = !cell && !ident.test(a) && !ident.test(b) && wa.length >= 4 && wb.length >= 4 && wa.join(' ') !== wb.join(' ');
+    if (!sentence) return `a figure changed in ${file}${cell ? ' (a table cell)' : ' outside a reworded sentence'}: "${a.trim().slice(0, 80)}" → "${b.trim().slice(0, 80)}"`;
+  }
+  hunks.push({ file, old: a, new: b });
+  return null;
+}
+
+function htmlRuns(file, a, b, hunks) {
+  const tokens = (s) => {
+    const out = [];
+    let last = 0;
+    for (const m of s.matchAll(MARKUP)) {
+      out.push({ text: s.slice(last, m.index) }, { tag: m[0] });
+      last = m.index + m[0].length;
+    }
+    out.push({ text: s.slice(last) });
+    return out;
+  };
+  const ta = tokens(a);
+  const tb = tokens(b);
+  if (ta.length !== tb.length) return `the markup of ${file} changed (${ta.length} → ${tb.length} parts)`;
+  for (let i = 0; i < ta.length; i++) {
+    if ('text' in ta[i]) { const why = textRun(file, ta[i].text, tb[i].text, hunks); if (why) return why; continue; }
+    if (ta[i].tag === tb[i].tag) continue;
+    const isLd = (t) => /^<script\b[^>]*\stype\s*=\s*["']application\/ld\+json["']/i.test(t);
+    if ([ta[i].tag, tb[i].tag].some((t) => /^<(?:script|style)\b/i.test(t)) && !(isLd(ta[i].tag) && isLd(tb[i].tag))) return `a script or style in ${file} changed`;
+    const ld = /^(<script\b[^>]*\stype\s*=\s*["']application\/ld\+json["'][^>]*>)([\s\S]*)(<\/script\s*>)$/i;
+    const la = ld.exec(ta[i].tag);
+    const lb = ld.exec(tb[i].tag);
+    if (la && lb && la[1] === lb[1]) { const why = jsonRuns(file, la[2], lb[2], hunks); if (why) return why; continue; }
+    const [ra, va] = splitTag(ta[i].tag);
+    const [rb, vb] = splitTag(tb[i].tag);
+    if (ra !== rb || va.length !== vb.length) return `the markup of ${file} changed: ${ta[i].tag.slice(0, 80)} → ${tb[i].tag.slice(0, 80)}`;
+    for (let k = 0; k < va.length; k++) { const why = textRun(file, va[k], vb[k], hunks); if (why) return why; }
+  }
+  return null;
+}
+
+function jsonRuns(file, a, b, hunks) {
+  let ja, jb;
+  try { ja = JSON.parse(a); jb = JSON.parse(b); } catch { return `${file} differs and is not JSON on both sides`; }
+  const before = hunks.length;
+  const walkJson = (x, y, path) => {
+    if (typeof x === 'string' && typeof y === 'string') return textRun(`${file} ${path}`, x, y, hunks, { value: true });
+    if (x === null || y === null || typeof x !== 'object' || typeof y !== 'object') return Object.is(x, y) ? null : `a value changed in ${file} at ${path}`;
+    if (Array.isArray(x) !== Array.isArray(y)) return `the shape of ${file} changed at ${path}`;
+    const kx = Object.keys(x);
+    const ky = Object.keys(y);
+    if (kx.join('\u0000') !== ky.join('\u0000')) return `the shape of ${file} changed at ${path}`;
+    for (const k of kx) { const why = walkJson(x[k], y[k], `${path}/${k}`); if (why) return why; }
+    return null;
+  };
+  const why = walkJson(ja, jb, '');
+  if (why) return why;
+  if (hunks.length === before) return `${file} changed only in its layout`;
+  // The text must be the same apart from the changed strings, written the same way.
+  let text = a;
+  let at = 0;
+  for (const h of hunks.slice(before)) {
+    const from = JSON.stringify(h.old).slice(1, -1);
+    const i = text.indexOf(from, at);
+    if (i < 0) return `${file} changed in more than its strings`;
+    const to = JSON.stringify(h.new).slice(1, -1);
+    text = text.slice(0, i) + to + text.slice(i + from.length);
+    at = i + to.length;
+  }
+  return text === b ? null : `${file} changed in more than its strings`;
+}
+
+function csvRows(text) {
+  const rows = [];
+  let row = [];
+  let cell = '';
+  let quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; } else if (c === '"') quoted = false; else cell += c;
+    } else if (c === '"') quoted = true;
+    else if (c === ',') { row.push(cell); cell = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += c;
+  }
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+
+function csvRuns(file, a, b, hunks) {
+  const before = hunks.length;
+  const why = csvCells(file, a, b, hunks);
+  if (why) return why;
+  if (hunks.length === before) return `${file} changed only in its layout (quoting or line endings)`;
+  // The bytes must be the same apart from the changed cells, written the same way.
+  let text = a;
+  let at = 0;
+  for (const h of hunks.slice(before)) {
+    const forms = [h.old, `"${h.old.replace(/"/g, '""')}"`];
+    const from = forms.map((f) => [f, text.indexOf(f, at)]).filter(([, i]) => i >= 0).sort((x, y) => x[1] - y[1])[0];
+    if (!from) return `${file} changed in more than its cells`;
+    const to = from[0].startsWith('"') && !h.old.startsWith('"') ? `"${h.new.replace(/"/g, '""')}"` : h.new;
+    text = text.slice(0, from[1]) + to + text.slice(from[1] + from[0].length);
+    at = from[1] + to.length;
+  }
+  return text === b ? null : `${file} changed in more than its cells`;
+}
+
+function csvCells(file, a, b, hunks) {
+  const ra = csvRows(a);
+  const rb = csvRows(b);
+  if (ra.length !== rb.length) return `the rows of ${file} changed (${ra.length} → ${rb.length})`;
+  for (let r = 0; r < ra.length; r++) {
+    if (ra[r].length !== rb[r].length) return `the columns of ${file} changed at row ${r + 1}`;
+    for (let c = 0; c < ra[r].length; c++) {
+      if (ra[r][c] === rb[r][c]) continue;
+      if (r === 0) return `the header of ${file} changed`;
+      const why = textRun(`${file} row ${r + 1} column ${c + 1}`, ra[r][c], rb[r][c], hunks, { cell: true });
+      if (why) return why;
+    }
+  }
+  return null;
+}
+
+/** Compares one unit's built files in two builds: { output: 'identical' }, { output: 'reworded', hunks }, or
+ *  { output: 'full', why }. */
+export function compareOutputs(baseDist, headDist, baseFiles, headFiles) {
+  if (!baseFiles?.length || !headFiles?.length) return { output: 'full', why: 'no built files to compare (a missing build means a full review)' };
+  if (baseFiles.join('\n') !== headFiles.join('\n')) return { output: 'full', why: 'the unit builds a different set of files' };
+  const hunks = [];
+  for (const f of headFiles) {
+    const a = readFileSync(join(baseDist, f));
+    const b = readFileSync(join(headDist, f));
+    if (a.equals(b)) continue;
+    const ta = a.toString('utf8');
+    const tb = b.toString('utf8');
+    const why = /\.html$/i.test(f) ? htmlRuns(f, ta, tb, hunks)
+      : /\.json$/i.test(f) ? jsonRuns(f, ta, tb, hunks)
+      : /\.csv$/i.test(f) ? csvRuns(f, ta, tb, hunks)
+      : `${f} differs, and only HTML, JSON and CSV files can be reworded`;
+    if (why) return { output: 'full', why };
+  }
+  return hunks.length ? { output: 'reworded', hunks } : { output: 'identical' };
+}
+
+/** What an independent re-run of the comparison attests for one unit: its output, both digests and the hunks. */
+export const carryOutcome = (c) => sha(JSON.stringify({ output: c?.output, baseDigest: c?.baseDigest, digest: c?.digest, hunks: c?.hunks ?? [] }));
+
+/** Whether a hunk's new text is in the built file, as written there (raw, JSON-escaped or CSV-quoted). */
+export function hunkInFile(dist, hunk) {
+  const path = join(dist, hunk.file.split(' ')[0]);
+  if (!existsSync(path)) return false;
+  const text = readFileSync(path, 'utf8');
+  return [hunk.new, JSON.stringify(hunk.new).slice(1, -1), hunk.new.replace(/"/g, '""')].some((v) => text.includes(v));
+}
+
+const canonical = (v) => (Array.isArray(v) ? v.map(canonical) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, canonical(v[k])])) : v);
+/** A record without its hash and carry: what a carry must keep as it was. */
+export const carriedPart = (record) => { const { hash, carry, ...rest } = record ?? {}; return JSON.stringify(canonical(rest)); };
+
+/** What a carried record depends on besides its own hash: the shared unit's hash and the content of the
+ *  unit's data files (which count by shape in its hash). */
+export function carryContext(root, inputs, versions = lockVersions(root), shapes = new Map()) {
+  const data = inputs.dataFiles.map((f) => `${f}\n${sha(readFileSync(join(root, f)))}`).join('\n');
+  return sha(`${sharedInputs(root, versions, shapes).hash}\n${sha(data)}`);
+}
+
+/** Read-only access to commits for the carry checks: a file's text at a commit, and a unit's hash at a commit
+ *  (from an extracted copy of the commit's whole tracked tree: a unit's inputs reach outside src/, e.g.
+ *  reference/ and STANDARD.md). Call done() to remove the copies. */
+export function gitCommits(root) {
+  const copies = new Map();
+  const git = (args, opts = {}) => { try { return execFileSync('git', ['-C', root, ...args], { stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 30, ...opts }); } catch { return null; } };
+  const copyOf = (commit) => {
+    if (copies.has(commit)) return copies.get(commit);
+    let dir = null;
+    if (git(['cat-file', '-e', `${commit}^{commit}`]) !== null) {
+      dir = mkdtempSync(join(tmpdir(), 'carry-'));
+      try { execFileSync('bash', ['-c', 'set -o pipefail; git -C "$1" archive "$2" | tar -x -C "$0"', dir, root, commit], { stdio: 'ignore' }); }
+      catch { rmSync(dir, { recursive: true, force: true }); dir = null; }
+    }
+    copies.set(commit, dir);
+    return dir;
+  };
+  return {
+    show: (commit, path) => git(['show', `${commit}:${path}`])?.toString('utf8') ?? null,
+    hashAt: (commit, id, kind) => {
+      const dir = copyOf(commit);
+      if (!dir || kind === 'shared' || !sourceOf(dir, id)) return null;
+      return templateInputs(dir, id).hash;
+    },
+    contextAt: (commit, id, kind) => {
+      const dir = copyOf(commit);
+      if (!dir || kind === 'shared' || !sourceOf(dir, id)) return null;
+      return carryContext(dir, templateInputs(dir, id));
+    },
+    lastChange: (path) => git(['log', '-1', '--format=%H', 'HEAD', '--', path])?.toString('utf8').trim() || null,
+    done: () => { for (const dir of copies.values()) if (dir) rmSync(dir, { recursive: true, force: true }); copies.clear(); },
+  };
+}
+
+/** Problems with a record's `carry` (see "Carry-forward" above). `kind` is the record's class: template,
+ *  endpoint or claims (for claims, `unitKind` is template); `recordRel` its path in the repository. */
+export function carryProblems(record, { kind, unitKind = kind, id, hash, root, recordRel, dist, outputs, context, commits, mode = 'record', startHash, mainRef = 'origin/main', today = new Date().toISOString().slice(0, 10) }) {
+  const c = record.carry;
+  if (!c || typeof c !== 'object' || Array.isArray(c)) return ['carry must be an object'];
+  if (kind === 'shared') return ['the shared review cannot be carried forward'];
+  const p = [];
+  if (mode === 'start') {
+    if (record[unitKind] !== id) p.push(`the carried start names ${unitKind} ${JSON.stringify(record[unitKind])}, not ${id}`);
+    if (record.hash !== hash) p.push(`the carried start is for ${String(record.hash).slice(0, 19)}…, not the current hash ${hash.slice(0, 19)}…`);
+    if (!nonEmpty(record.builder?.agent)) p.push('builder.agent (who made the change) is missing');
+    if (!SHA256.test(c.from ?? '')) p.push('carry.from must be a sha256 hash');
+  } else if (!SHA256.test(c.from ?? '') || !SHA256.test(c.reviewedAt ?? '')) p.push('carry.from and carry.reviewedAt must be sha256 hashes');
+  if (!HEX40.test(c.base ?? '') || !HEX40.test(c.head ?? '')) p.push('carry.base and carry.head must be commits (all 40 hex digits)');
+  if (!CARRY_OUTPUTS.includes(c.output)) p.push(`carry.output must be ${CARRY_OUTPUTS.join(' or ')}`);
+  if (!SHA256.test(c.digest ?? '') || !SHA256.test(c.baseDigest ?? '') || !SHA256.test(c.context ?? '')) p.push('carry.digest, carry.baseDigest and carry.context must be sha256 hashes');
+  if (c.from === hash) p.push('carry.from is the current hash: nothing to carry');
+  // The gate cannot build the base commit, so an independent checker re-runs the comparison on the same two
+  // builds and gets the same outcome, as a checker vouches for a review today.
+  const rr = c.rerun ?? {};
+  if (rr.role !== 'checker' || !nonEmpty(rr.agent) || !nonEmpty(rr.run)) p.push('carry.rerun must name the independent checker who re-ran reviews/tools/output-delta.mjs on the same builds (role "checker", agent, run)');
+  else if (rr.outcome !== carryOutcome(c)) p.push('carry.rerun.outcome must be the outcome the checker\'s own run printed for this unit (the sha256 of its output, digests and hunks)');
+  else if (!isDate(rr.date) || rr.date > today) p.push('carry.rerun.date is missing, not YYYY-MM-DD, or in the future');
+  else if ([rr.agent, rr.run].some((x) => [record.builder?.agent, record.builder?.run].filter(nonEmpty).map(sameName).includes(sameName(x)))) p.push('the comparison was re-run by the agent that built the change');
+  if (p.length) return p;
+
+  if (c.output === 'identical') {
+    if (c.baseDigest !== c.digest) p.push('an identical carry has the same output digest at base and head');
+    if (c.hunks !== undefined || c.review !== undefined) p.push('an identical carry has no hunks and no review');
+  } else {
+    if (c.baseDigest === c.digest) p.push('a reworded carry has a different output at base and head');
+    if (!Array.isArray(c.hunks) || !c.hunks.length || !c.hunks.every((h) => h && nonEmpty(h.file) && typeof h.old === 'string' && typeof h.new === 'string' && h.old !== h.new)) p.push('carry.hunks must list each changed text run: { file, old, new }');
+    else {
+      const r = c.review ?? {};
+      if (r.role !== 'checker' || !nonEmpty(r.agent) || !nonEmpty(r.run)) p.push(`carry.review must be an independent checker's ${kind === 'claims' ? 'claims verify' : 'review'} of the hunks (role "checker", agent, run)`);
+      if (!isDate(r.date)) p.push('carry.review.date is missing or not YYYY-MM-DD');
+      else if (r.date > today) p.push('carry.review.date is in the future');
+      if (r.verdict !== 'PASS') p.push('carry.review.verdict must be PASS');
+      if (!nonEmpty(r.note)) p.push('carry.review.note must say what was checked');
+      // Every reworded sentence is claims-verified against its cited source, with any figure in it.
+      {
+        const cv = r.claimsVerify ?? {};
+        if (cv.verdict !== 'PASS' || !nonEmpty(cv.sources) || !nonEmpty(cv.note)) p.push('carry.review.claimsVerify must check the reworded sentences (and any figure in them) against their cited sources ({ verdict: "PASS", sources, note })');
+      }
+      if (r.hunks !== sha(JSON.stringify(c.hunks))) p.push('carry.review.hunks must be the sha256 of carry.hunks as reviewed');
+      const doer = [record.builder?.agent, record.builder?.run].filter(nonEmpty).map(sameName);
+      if ([r.agent, r.run].some((x) => nonEmpty(x) && doer.includes(sameName(x)))) p.push('the hunks were reviewed by the agent that built the change');
+    }
+  }
+  if (p.length) return p;
+
+  // Git: the record passed at base, on the history of what is being checked, and only its hash and carry changed.
+  const onHistory = gitAncestry(root, c.base, 'HEAD');
+  if (onHistory !== true) return [onHistory === null ? `cannot confirm carry.base ${c.base.slice(0, 12)}: the repository's history is not here (check out with fetch-depth 0)` : `carry.base ${c.base.slice(0, 12)} is not in the history of the commit being checked`];
+  // The base is on main, where every record was gated: a commit earlier in the same change is not a base.
+  const onMain = gitAncestry(root, c.base, mainRef);
+  if (onMain !== true) return [onMain === null ? `cannot confirm that carry.base ${c.base.slice(0, 12)} is on main: ${mainRef} is not here (check out with fetch-depth 0)` : `carry.base ${c.base.slice(0, 12)} is not on main (${mainRef}): carry from the commit on main the change starts from`];
+  const baseText = commits.show(c.base, recordRel);
+  let baseRecord = null;
+  try { baseRecord = baseText === null ? null : JSON.parse(baseText); } catch { /* reported below */ }
+  if (mode === 'start') {
+    // At base the unit was unchanged since the gate started: its hash there is the start list's, or a carried
+    // start on main named it.
+    if (c.from !== startHash && baseRecord?.hash !== c.from) p.push(`at carry.base the ${unitKind} had already changed since the gate started (carry.from is neither its start-list hash nor a carried start there): it needs its review`);
+  } else {
+    if (!baseRecord) return [`there is no record at ${recordRel} in carry.base ${c.base.slice(0, 12)} to carry`];
+    if (baseRecord.hash !== c.from) p.push(`the record at carry.base is for ${String(baseRecord.hash).slice(0, 19)}…, not carry.from`);
+    if (c.reviewedAt !== (baseRecord.carry?.reviewedAt ?? baseRecord.hash)) p.push('carry.reviewedAt must be the hash the review was made at (the base record\'s own, or its carry.reviewedAt)');
+    if (carriedPart(baseRecord) !== carriedPart(record)) p.push('the record changed more than its hash and carry: a carry keeps the review exactly as it was');
+  }
+  const atBase = commits.hashAt(c.base, id, unitKind);
+  if (atBase === null) p.push(`cannot work out the ${unitKind}'s hash at carry.base ${c.base.slice(0, 12)}`);
+  else if (atBase !== c.from) p.push(`the ${unitKind}'s hash at carry.base is ${atBase.slice(0, 19)}…, not carry.from`);
+  if (p.length) return p;
+
+  // carry.context is what the unit depended on besides its hash where the record was written: the working tree
+  // when the record is not committed yet, else the last commit that changed the record.
+  const committed = commits.show('HEAD', recordRel);
+  const written = committed !== null && existsSync(join(root, recordRel)) && readFileSync(join(root, recordRel), 'utf8') === committed ? commits.lastChange(recordRel) : null;
+  // On main, the unit's record (or carried start) is still the one at carry.base (the same JSON), or already
+  // this carry: a carry never replaces a newer review on main, whether the change rebased onto it or merged it.
+  const onMainText = commits.show(mainRef, recordRel);
+  let onMainRecord = null;
+  try { onMainRecord = onMainText === null ? null : JSON.parse(onMainText); } catch { onMainRecord = undefined; }
+  const same = (x, y) => x !== undefined && y !== undefined && JSON.stringify(x) === JSON.stringify(y);
+  const mainOk = onMainRecord === null
+    ? mode === 'start' && c.from === startHash && baseRecord === null
+    : same(onMainRecord, baseRecord) || same(onMainRecord, record);
+  if (!mainOk) return [`on main (${mainRef}), ${recordRel} is ${onMainRecord === undefined ? 'not readable' : onMainRecord === null ? 'not there' : 'neither the record at carry.base nor this carry'}: carry from the record on main, and never over a newer review there`];
+  const contextThen = written ? commits.contextAt(written, id, unitKind) : context;
+  if (contextThen === null) return [`cannot work out the ${unitKind}'s context where its carried record was written`];
+  if (c.context !== contextThen) return ['carry.context is not what the unit depended on where the carried record was written (the shared unit and its data)'];
+  // The build: while nothing else it depends on changed, its output must be the one carried.
+  if (!dist || !existsSync(dist)) return ['a carried record needs the build (dist/) to confirm its output: run npm run build first'];
+  if (context !== c.context) {
+    // Once the carry is on main, what it depends on may change as for any record (a data refresh, a shared
+    // change, each under its own checks); within the change that wrote the carry, the output must be the one
+    // carried.
+    if (!written || gitAncestry(root, written, mainRef) !== true) return ['what the unit depends on changed after its carried record was written in this change: compare the builds again with reviews/tools/output-delta.mjs'];
+    return [];
+  }
+  const files = outputs.get(`${unitKind}:${id}`) ?? [];
+  if (outputDigest(dist, files) !== c.digest) return [`the ${unitKind}'s built output is not the output carried (carry.digest): compare the builds again with reviews/tools/output-delta.mjs`];
+  if (c.output === 'reworded') for (const h of c.hunks) if (!hunkInFile(dist, h)) p.push(`the reworded text "${h.new.trim().slice(0, 60)}" is not in ${h.file.split(' ')[0]}`);
+  return p;
+}
+
+/** For reviews/tools/output-delta.mjs: every template and endpoint whose hash changed since `base`, with what
+ *  its two builds show (identical, reworded with its hunks, or full with the reason) and its records at base. */
+export function planCarry({ root, reviewsDir = join(root, 'reviews'), base, baseDist, headDist }) {
+  const commits = gitCommits(root);
+  try {
+    const versions = lockVersions(root);
+    const shapes = new Map();
+    const baseOut = baseDist && existsSync(baseDist) ? unitOutputs(root, baseDist) : null;
+    const headOut = headDist && existsSync(headDist) ? unitOutputs(root, headDist) : null;
+    const rel = posix(relative(root, reviewsDir));
+    let startList = {};
+    try { const s = JSON.parse(readFileSync(join(reviewsDir, '_templates-at-start.json'), 'utf8')); startList = { template: s.templates ?? {}, endpoint: s.endpoints ?? {} }; } catch { startList = { template: {}, endpoint: {} }; }
+    const plan = [];
+    for (const [kind, id] of [...listTemplates(root).map((id) => ['template', id]), ...listEndpoints(root).map((id) => ['endpoint', id])]) {
+      const inputs = templateInputs(root, id, versions, shapes);
+      const from = commits.hashAt(base, id, kind);
+      if (from === null || from === inputs.hash) continue;
+      const key = `${kind}:${id}`;
+      const entry = { kind, id, from, hash: inputs.hash, ...(baseOut && headOut ? compareOutputs(baseDist, headDist, baseOut.get(key), headOut.get(key)) : { output: 'full', why: 'a build is missing (a missing build means a full review)' }), records: [] };
+      const atBase = (path) => { try { return JSON.parse(commits.show(base, `${rel}/${path}`) ?? 'null'); } catch { return null; } };
+      let owed = false;
+      for (const rk of [kind, ...(kind === 'template' && isClaimsTemplate(id) ? ['claims'] : [])]) {
+        const path = posix(recordPathOf(id, rk));
+        const rec = atBase(path);
+        // A record carries when it passed at base, as a PASS or (a page review) as a correction; the gate checks it again.
+        const passing = rec && rec.hash === from && (rk === 'claims' ? rec.verify?.verdict === 'PASS' : (rec.verdict === 'PASS' && rec.kind === undefined) || rec.kind === 'correction');
+        if (passing) entry.records.push({ kind: rk, path, base: rec });
+        else owed = true;
+      }
+      // A unit that owes a review keeps owing it, not blocking, when it was unchanged since the gate started at base.
+      if (owed) {
+        const startPath = posix(startCarryPathOf(id, kind));
+        const unchanged = startList[kind]?.[id] === from || atBase(startPath)?.hash === from;
+        if (unchanged) entry.start = startPath;
+        else if (entry.output !== 'full') Object.assign(entry, { output: 'full', why: `it owes a review and had changed since the gate started at base (${from.slice(0, 19)}…): nothing to carry` });
+      }
+      if (entry.output !== 'full') Object.assign(entry, { baseDigest: outputDigest(baseDist, baseOut.get(key)), digest: outputDigest(headDist, headOut.get(key)), context: carryContext(root, inputs, versions, shapes) });
+      plan.push(entry);
+    }
+    return plan;
+  } finally { commits.done(); }
+}
+
+/** Where a carried start is kept: reviews/carried/templates/<id>.json or reviews/carried/endpoints/<id>.json. */
+export const startCarryPathOf = (id, kind = 'template') => join('carried', kind === 'endpoint' ? 'endpoints' : 'templates', ...id.split('/')) + '.json';
+
+/** A carried start: the unit still counts as unchanged since the gate started (so an owed review stays owed, not
+ *  blocking) at the plan entry's hash. */
+export function carriedStart(entry, { base, head, builder }) {
+  const { carry } = carriedRecord(entry, { hash: entry.from }, { base, head });
+  delete carry.reviewedAt;
+  return { [entry.kind]: entry.id, hash: entry.hash, builder, carry };
+}
+
+/** A base record carried forward to the plan entry's hash (a reworded carry still needs its review). */
+export function carriedRecord(entry, baseRecord, { base, head }) {
+  return {
+    ...baseRecord,
+    hash: entry.hash,
+    carry: {
+      from: entry.from,
+      reviewedAt: baseRecord.carry?.reviewedAt ?? baseRecord.hash,
+      base,
+      head,
+      output: entry.output,
+      baseDigest: entry.baseDigest,
+      digest: entry.digest,
+      context: entry.context,
+      ...(entry.output === 'reworded' ? { hunks: entry.hunks } : {}),
+    },
+  };
+}
+
 /** The sha256 of a build folder: every file's path and sha256, in order. */
 export function buildDigest(dir) {
   const files = walk(dir).map((f) => posix(relative(dir, f))).sort();
@@ -659,7 +1140,7 @@ const sameName = (s) => s.trim().toLowerCase();
 
 /** Problems that make a record unusable as a review of this template or endpoint at this hash (whatever
  *  its verdict). `rubric` is the items of the record's class; `kind` is "template" or "endpoint". */
-export function recordProblems(record, { id, hash, rubric, kind = 'template', shotsDir = null, root = '.', sweepBase = SWEEP_BASE, mainRef = 'origin/main', sharedPaths = [], recordPath = null, today = new Date().toISOString().slice(0, 10) }) {
+export function recordProblems(record, { id, hash, rubric, kind = 'template', shotsHash = hash, shotsDir = null, root = '.', sweepBase = SWEEP_BASE, mainRef = 'origin/main', sharedPaths = [], recordPath = null, today = new Date().toISOString().slice(0, 10) }) {
   const p = [];
   if (!record || typeof record !== 'object') return ['the record is not a JSON object'];
   if (record.baseline !== undefined) p.push('a review record may not say "baseline"');
@@ -710,7 +1191,7 @@ export function recordProblems(record, { id, hash, rubric, kind = 'template', sh
   // Screenshots are kept outside the repository; the record holds each one's path and sha256. A shared
   // review has one for every view of every sample page, before the change and after it.
   const shots = record.shots ?? {};
-  const hash12 = hash.slice(7, 19);
+  const hash12 = shotsHash.slice(7, 19);
   const wanted = kind === 'shared'
     ? ['before', 'after'].flatMap((phase) => SHARED_SAMPLES.flatMap((route) => SHOT_KEYS.map((k) => [`${phase}/${sampleSlug(route)}/${k}`, `shared/${id}/${hash12}/${phase}/${sampleSlug(route)}/${k}.jpg`])))
     : SHOT_KEYS.map((k) => [k, `templates/${id}/${hash12}/${k}.jpg`]);
@@ -823,7 +1304,12 @@ export function claimsProblems(record, { id, hash, wasLive, field = 'template', 
  *   owes     unchanged since the gate started and no PASS yet (does not block while the exemption is on)
  *   block    new or changed, with no valid PASS for its current hash (or the exemption is off)
  */
-export function checkReviews({ root, reviewsDir, pin = START_PIN, sweepPin = SWEEP_PIN, sweepBase = SWEEP_BASE, mainRef = 'origin/main', exemption = OWES_REVIEW_EXEMPTION, today, shotsDir = process.env.REVIEW_SHOTS_DIR || null, teamDir = process.env.REVIEW_TEAM_DIR || null }) {
+export function checkReviews({ root, reviewsDir, pin = START_PIN, sweepPin = SWEEP_PIN, sweepBase = SWEEP_BASE, mainRef = 'origin/main', exemption = OWES_REVIEW_EXEMPTION, today, shotsDir = process.env.REVIEW_SHOTS_DIR || null, teamDir = process.env.REVIEW_TEAM_DIR || null, dist = join(root, 'dist') }) {
+  const commits = gitCommits(root);
+  try { return checkAll({ root, reviewsDir, pin, sweepPin, sweepBase, mainRef, exemption, today, shotsDir, teamDir, dist, commits }); } finally { commits.done(); }
+}
+
+function checkAll({ root, reviewsDir, pin, sweepPin, sweepBase, mainRef, exemption, today, shotsDir, teamDir, dist, commits }) {
   const results = [];
   const blocking = (target, problems) => results.push({ id: target, state: 'block', problems });
   let start = { template: {}, endpoint: {}, shared: {}, sharedText: {} };
@@ -850,6 +1336,13 @@ export function checkReviews({ root, reviewsDir, pin = START_PIN, sweepPin = SWE
 
   const versions = lockVersions(root);
   const shapes = new Map();
+  // Carried records (see "Carry-forward"): the build's files per unit, read once when a carry needs them.
+  let outputs = null;
+  const carry = (rec, { kind, unitKind, id, hash, inputs, recordPath }) => {
+    if (rec?.carry === undefined) return [];
+    if (outputs === null) outputs = dist && existsSync(dist) ? unitOutputs(root, dist) : new Map();
+    return carryProblems(rec, { kind, unitKind, id, hash, root, recordRel: posix(relative(root, recordPath)), dist, outputs, context: kind === 'shared' ? null : carryContext(root, inputs, versions, shapes), commits, mainRef, today });
+  };
   const all = [['shared', SHARED_UNIT], ...listTemplates(root).map((id) => ['template', id]), ...listEndpoints(root).map((id) => ['endpoint', id])];
   for (const [kind, id] of all) {
     const inputs = kind === 'shared' ? sharedInputs(root, versions, shapes) : templateInputs(root, id, versions, shapes);
@@ -859,10 +1352,26 @@ export function checkReviews({ root, reviewsDir, pin = START_PIN, sweepPin = SWE
     let problems = [];
     if (existsSync(recordPath)) {
       try { record = JSON.parse(readFileSync(recordPath, 'utf8')); } catch { problems = ['the record is not valid JSON']; }
-      if (record) problems = recordProblems(record, { id, hash, rubric: rubricOf[kind], kind, shotsDir, root, sweepBase, mainRef, sharedPaths: inputs.files, recordPath: posix(relative(root, recordPath)), today });
+      if (record) {
+        const shotsHash = /^sha256:[0-9a-f]{64}$/.test(record.carry?.reviewedAt ?? '') ? record.carry.reviewedAt : hash;
+        problems = recordProblems(record, { id, hash, rubric: rubricOf[kind], kind, shotsHash, shotsDir, root, sweepBase, mainRef, sharedPaths: inputs.files, recordPath: posix(relative(root, recordPath)), today });
+        if (problems.length === 0) problems = carry(record, { kind, unitKind: kind, id, hash, inputs, recordPath });
+      }
     }
     const was = start[kind][id];
-    const unchanged = was === hash;
+    // A carried start (reviews/carried/…) keeps a unit that owes its review "unchanged since the gate started"
+    // across a change readers cannot see, or see only as reworded text checked on its own.
+    let startCarried = false;
+    let startProblems = [];
+    const startFile = kind === 'shared' ? null : join(reviewsDir, startCarryPathOf(id, kind));
+    if (was !== hash && startFile && existsSync(startFile)) {
+      let sc = null;
+      try { sc = JSON.parse(readFileSync(startFile, 'utf8')); } catch { /* reported below */ }
+      const scProblems = sc === null ? ['the carried start is not valid JSON'] : carryProblems(sc, { kind, unitKind: kind, id, hash, root, recordRel: posix(relative(root, startFile)), dist, outputs: (outputs ??= dist && existsSync(dist) ? unitOutputs(root, dist) : new Map()), context: carryContext(root, inputs, versions, shapes), commits, mode: 'start', startHash: was, mainRef, today });
+      if (scProblems.length === 0) startCarried = true;
+      else startProblems = scProblems.map((x) => `carried start: ${x}`);
+    }
+    const unchanged = was === hash || startCarried;
 
     // The claims review of the same template, on the same hash. The shared unit has one too, keyed on its
     // text: its files without the stylesheets and fonts (a change to the look alone needs none).
@@ -871,24 +1380,25 @@ export function checkReviews({ root, reviewsDir, pin = START_PIN, sweepPin = SWE
       const claimsId = kind === 'shared' ? `shared/${id}` : id;
       const claimsHash = kind === 'shared' ? inputs.textHash : hash;
       const claimsWas = kind === 'shared' ? start.sharedText[id] : was;
-      const claimsUnchanged = claimsWas === claimsHash;
+      const claimsUnchanged = claimsWas === claimsHash || (kind === 'template' && startCarried);
       const claimsPath = join(reviewsDir, recordPathOf(claimsId, 'claims'));
       let claims = null;
       let claimProblems = ['no claims record'];
       if (existsSync(claimsPath)) {
         try { claims = JSON.parse(readFileSync(claimsPath, 'utf8')); } catch { claimProblems = ['the claims record is not valid JSON']; }
         if (claims) claimProblems = claimsProblems(claims, { id, hash: claimsHash, wasLive: claimsWas !== undefined, field: kind === 'shared' ? 'shared' : 'template', teamDir, today });
+        if (claims && claimProblems.length === 0) claimProblems = carry(claims, { kind: kind === 'shared' ? 'shared' : 'claims', unitKind: kind, id, hash: claimsHash, inputs, recordPath: claimsPath });
       }
-      if (claimProblems.length === 0) claimsResult = { id: claimsId, kind: 'claims', state: 'pass', problems: [] };
+      if (claimProblems.length === 0) claimsResult = { id: claimsId, kind: 'claims', state: 'pass', ...(claims.carry ? { carried: claims.carry.output } : {}), problems: [] };
       else if (claimsUnchanged && exemption) claimsResult = { id: claimsId, kind: 'claims', state: 'owes', problems: claimProblems };
-      else claimsResult = { id: claimsId, kind: 'claims', state: 'block', problems: claimsUnchanged ? claimProblems : [claimsWas ? 'changed since the gate started' : `new ${kind}`, ...claimProblems] };
+      else claimsResult = { id: claimsId, kind: 'claims', state: 'block', problems: claimsUnchanged ? claimProblems : [claimsWas ? 'changed since the gate started' : `new ${kind}`, ...(kind === 'template' ? startProblems : []), ...claimProblems] };
     }
 
     const correction = kind === 'template' && record?.kind === 'correction' && problems.length === 0
       ? correctionProblems(record, { id, root, inputs, base, claimsOk: claimsResult?.state === 'pass', today }) : null;
     const noRegression = record?.noRegression !== undefined && problems.length === 0
       ? noRegressionProblems(record, { kind, id, root, base, rubric: rubricOf[kind], today }) : null;
-    if (record && problems.length === 0 && record.verdict === 'PASS' && record.kind === undefined && !noRegression) results.push({ id, kind, state: 'pass', problems: [] });
+    if (record && problems.length === 0 && record.verdict === 'PASS' && record.kind === undefined && !noRegression) results.push({ id, kind, state: 'pass', ...(record.carry ? { carried: record.carry.output } : {}), problems: [] });
     else if (correction && correction.length === 0) {
       const owes = record.correction.owes;
       results.push({ id, kind, state: 'pass', correction: true, owes, label: `pass (correction; owes ${owes.join(', ')})`, problems: [] });
@@ -902,7 +1412,7 @@ export function checkReviews({ root, reviewsDir, pin = START_PIN, sweepPin = SWE
         : record ? [`review verdict FAIL (${failedItems.join(', ')}): fix the ${kind} and have it reviewed again`]
         : ['no review record'];
       if (unchanged && exemption) results.push({ id, kind, state: 'owes', problems: why });
-      else results.push({ id, kind, state: 'block', problems: unchanged ? why : [was ? 'changed since the gate started' : `new ${kind}`, ...why] });
+      else results.push({ id, kind, state: 'block', problems: unchanged ? why : [was ? 'changed since the gate started' : `new ${kind}`, ...startProblems, ...why] });
     }
     if (claimsResult) results.push(claimsResult);
   }
@@ -942,13 +1452,14 @@ function main(argv) {
     return 0;
   }
   const warn = argv.includes('--warn');
-  const results = checkReviews({ root, reviewsDir, shotsDir: opt('--shots', process.env.REVIEW_SHOTS_DIR || null), teamDir: opt('--team', process.env.REVIEW_TEAM_DIR || null) });
+  const results = checkReviews({ root, reviewsDir, dist: resolve(opt('--dist', join(root, 'dist'))), shotsDir: opt('--shots', process.env.REVIEW_SHOTS_DIR || null), teamDir: opt('--team', process.env.REVIEW_TEAM_DIR || null) });
   const count = (s) => results.filter((r) => r.state === s).length;
   for (const r of results.filter((r) => r.state === 'block')) {
     const line = `${r.kind ?? 'file'} ${r.id}: ${r.problems.join('; ')}`;
     console.log(warn ? `::warning title=Review needed before publishing::${line}` : `  BLOCKS  ${line}`);
   }
   for (const r of results.filter((r) => r.state === 'owes')) console.log(`  owes review  ${r.kind} ${r.id}: ${r.problems.join('; ')}`);
+  for (const r of results.filter((r) => r.carried)) console.log(`  pass (carried, output ${r.carried})  ${r.kind} ${r.id}: its review carries forward across a change readers ${r.carried === 'identical' ? 'cannot see' : 'see only as reworded text, checked on its own'}`);
   for (const r of results.filter((r) => r.correction)) console.log(`  ${r.label}  template ${r.id}: published as a correction; its failed items are still owed`);
   for (const r of results.filter((r) => r.noRegression)) console.log(`  ${r.label}  ${r.kind} ${r.id}: its remaining FAILs are page items that failed at the sweep or measured no worse than main${Object.keys(r.owes).length ? `; now also owed: ${Object.entries(r.owes).map(([t, i]) => `${t}: ${i.join(', ')}`).join('; ')}` : ''}`);
   const of = (k) => results.filter((r) => r.kind === k);

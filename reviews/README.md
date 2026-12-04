@@ -141,6 +141,7 @@ Each template and endpoint is in one of three states:
 | --- | --- | --- |
 | **pass** | Its record is a valid PASS for its current hash (for the shared unit, `shared/site.json`). | No |
 | **pass (correction; owes Q1, Q2)** | A changed template that states figures, published to correct them while its page review still fails (see "Corrections"). Its failed items are still owed. | No |
+| **pass (carried, output identical)** / **pass (carried, output reworded)** | A template or endpoint re-keyed by a change that its built output shows readers cannot see, or see only as reworded text checked on its own (see "Wording changes: carry-forward"). | No |
 | **pass (shared; no regression vs sweep)** | The shared unit "site" only: its review still fails, but every target it set out to fix is fixed and every remaining FAIL is a page item that failed at the sweep or measured no worse than main (see "Shared: no regression vs sweep"). | No |
 | **block** | It is new, or changed since the gate started, and has no valid PASS for its current hash (no record, a stale one, or a FAIL). | **Yes**, from the moment the gate merges |
 | **owes review** | It is unchanged since the gate started and has no PASS yet (no record, or a FAIL from the sweep). | Not yet (see below) |
@@ -312,6 +313,103 @@ failed items stay owed until a checker passes the page. The record adds two fiel
 measured against the first sweep, also for a second correction of the same page: it can only correct,
 never redesign. A page that has had its look changed since the sweep (a shared stylesheet included) can no
 longer publish as a correction; it needs a PASS.
+
+## Wording changes: carry-forward
+
+A change to one source file re-keys every template and endpoint that uses it, even when the reader sees
+the same page. A reworded sentence in `src/lib/states.ts` or `METHODS.md` re-keys about 50 units. **A
+wording fix never triggers a whole-page review.** The builds decide instead:
+
+1. Build the base, which is the commit on main where the records passed, in a worktree
+   (`npm run build`). Then build the change here.
+2. Run `node reviews/tools/output-delta.mjs --base <commit> --base-dist <base worktree>/dist --out plan.json`.
+   For every template and endpoint whose hash changed since the base, it compares the unit's built files
+   (a template's HTML pages, an endpoint's files) in the two builds:
+   - **identical**: every file is byte-identical. Nothing a reader sees changed, so nothing is reviewed.
+   - **reworded**: the files differ only in words, and every changed run is its own hunk. The markup,
+     tags and attributes, links and file list are the same. Only these can change:
+     - page text;
+     - a `description`, `og:`/`twitter:` title or description, `title`, `alt` or `aria-label` value;
+     - a JSON string, including JSON-LD in a page;
+     - a CSV text cell.
+
+     Each changed run must be a sentence on both sides: four words or more besides its figures, and no
+     link. A shorter run (a label, a heading, a table cell, a code or status, a name) is a value: a full
+     review. So is any change inside a `<script>` or `<style>` other than JSON-LD.
+
+     A figure is a number with its sign, comparison, unit or scale (`-12%`, `5 mg`, `$1.2 million`), a
+     month, a number word, or a word such as "not", "more" or "before". A figure may change only inside a
+     reworded sentence, one whose other words changed too; the claims verify then checks it against its
+     cited source (`review.claimsVerify`: `{ "verdict": "PASS", "sources": "…", "note": "…" }`). A figure that
+     changes on its own is a computed figure (a dataset value, count, total or table cell, a CSV cell,
+     a checksum) and needs a full review.
+   - **full**: anything else: markup, a link, a figure, a file added or dropped, a JSON or CSV shape,
+     or a missing build. It needs a full review, as before.
+3. `--write` carries each identical and reworded unit's records forward to the new hash. That covers the
+   page or endpoint record and, for a claims template, its claims record. Everything in the review stays
+   as it was: rubric, reviewer, screenshots, claims points. The record gains `carry`:
+
+   ```json
+   "carry": {
+     "from": "sha256:…the hash the record passed at…",
+     "reviewedAt": "sha256:…the hash the review and screenshots were made at…",
+     "base": "…40-hex commit on main…", "head": "…the change's commit…",
+     "output": "reworded",
+     "baseDigest": "sha256:…", "digest": "sha256:…", "context": "sha256:…",
+     "rerun": { "role": "checker", "agent": "…", "run": "…", "date": "2026-12-04", "outcome": "sha256:…" },
+     "hunks": [{ "file": "scorecard/me/index.html", "old": "…", "new": "…" }],
+     "review": { "role": "checker", "agent": "…", "run": "…", "date": "2026-12-04", "verdict": "PASS",
+                 "note": "…what was checked…", "hunks": "sha256:…of carry.hunks…",
+                 "claimsVerify": { "verdict": "PASS", "sources": "…", "note": "…" } }
+   }
+   ```
+4. An independent checker re-runs the tool on the same two builds and gets the same outcome. That is
+   `rerun`, on every carried record: the gate cannot build the base commit itself. `rerun.outcome` is the
+   `outcome` the checker's own run printed for the unit (the sha256 of its output, both digests and the
+   hunks). The gate recomputes it from the carry, so the checker's attestation is bound to those exact
+   values. The gate still cannot see the base build: the base digest and the list of hunks rest on that
+   checker's re-run, as a review rests on its reviewer.
+5. For each **reworded** unit, a checker reviews the hunks alone: the changed sentences on the pages that
+   print them. That is `review`. It always includes the claims verify of those sentences, and of any
+   figure in them, against their cited sources: `review.claimsVerify`. Every other part of the page keeps its PASS.
+   A unit whose output is identical keeps its PASS untouched.
+
+The gate then shows the unit as **pass (carried, output identical)** or **pass (carried, output
+reworded)**. It checks the carry against git and against the build, and fails closed when either is
+missing:
+- `base` is on main and in the history of the commit being checked, and the record there passed at `from`.
+- On main, the record is still the same record (as JSON) as the one at `base`, or already this carry: a carry never
+  replaces a newer review on main, even one at the same hash, whether the change rebased onto main or
+  merged it.
+- The record at `base` is this record apart from `hash` and `carry`.
+- The unit's hash at `base` is `from`.
+- `context` is the shared unit's hash and the content of the unit's data files where the record was
+  written (the working tree, or the last commit that changed the record).
+- `dist/` is there. While those are unchanged, the unit's files in it digest to `digest`, and each hunk's
+  new text is in its file. If they changed in the same change that wrote the carry, it blocks: compare the
+  builds again. Once the carry is on main, what it depends on may change as for any record, under its own
+  checks.
+
+A later data refresh or shared change is then governed by its own checks, as for any record. A carry can
+be carried again; `reviewedAt` keeps pointing at the review and its screenshots. The shared unit `site`
+is not carried: a shared change has its own review.
+
+**A unit that still owes its review** (unchanged since the gate started, under the sweep exemption) has
+no passing record to carry. A correction record carries like a PASS. When such a unit was unchanged since
+the gate started at `base`, `--write --builder <agent>` gives it a **carried start** instead, at
+`reviews/carried/templates/<id>.json` or `reviews/carried/endpoints/<id>.json`:
+
+```json
+{ "template": "scorecard/[state]/index", "hash": "sha256:…the new hash…",
+  "builder": { "agent": "…who made the change…" },
+  "carry": { "from": "…", "base": "…", "head": "…", "output": "reworded", "baseDigest": "…", "digest": "…",
+             "context": "…", "rerun": { … }, "hunks": [ … ], "review": { … } } }
+```
+
+It has the same `rerun` and, when reworded, the same `review` of the hunks; for a claims template that
+review includes the claims verify of those sentences. The gate checks it as above, except that `from` must
+be the unit's hash in the start list or in the carried start at `base`. The unit then keeps owing its
+review, not blocking, and a carried start on main is the start for the next change.
 
 ## Shared: no regression vs sweep
 

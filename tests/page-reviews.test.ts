@@ -13,7 +13,13 @@ import {
   SWEEP_PIN,
   SWEEP_BASE,
   buildDigest,
+  carriedRecord,
+  carriedStart,
+  carryOutcome,
+  compareOutputs,
   gitAncestry,
+  planCarry,
+  startCarryPathOf,
   SHARED_FILES,
   NO_REGRESSION_LABEL,
   SHARED_SAMPLES,
@@ -108,6 +114,18 @@ const commit = (message = 'c'): string => {
   git('add', '-A');
   git('commit', '-q', '--allow-empty', '-m', message);
   return git('rev-parse', 'HEAD');
+};
+/** A commit on top of `parent` that changes one file, made in a second worktree so the change's own
+ *  working tree is left as it is. */
+const onMainBeside = (parent: string, rel: string, content: string): string => {
+  const dir = `${root}-beside`;
+  git('worktree', 'add', '-q', '--detach', dir, parent);
+  writeFileSync(join(dir, rel), content);
+  const there = (...args: string[]): string => execFileSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null', ...args], { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
+  there('commit', '-q', '-am', 'beside');
+  const made = there('rev-parse', 'HEAD');
+  git('worktree', 'remove', '--force', dir);
+  return made;
 };
 let sweepBase: string | undefined;
 /** On first use: commits the fixture as it stands as the sweep on main, then starts the change on a branch. */
@@ -1216,5 +1234,382 @@ describe('the claims gate: an anthropic attack standing in after two empty runs 
     expect(claimsState(pin)['registry/index']).toBe('pass');
     claimsRecord('registry/index', { attack: { id: ATTACK, family: 'anthropic', sha256: sha('# Attack\n1. The 28.7% share counts closed sites.\n') } });
     expect(claimsWhy(pin, 'registry/index')).toMatch(/attack.family must be a model family other than the builder's and the checker's \(xai\)/);
+  });
+});
+
+describe('carry-forward across a change readers cannot see, or see only as reworded text', () => {
+  let baseDist: string;
+  let headDist: string;
+  const page = (dist: string, path: string, html: string): void => write(join(dist, path), html);
+  const PAGE = (words: string, extra = ''): string => `<!doctype html><html><head><title>Registry</title><meta name="description" content="Who reports."></head><body><main><h1>Registry</h1><p>${words}</p><p>28.7% cross a state line.</p>${extra}</main></body></html>`;
+  const compare = (a: string, b: string, file = 'registry/index.html') => {
+    page(baseDist, file, a);
+    page(headDist, file, b);
+    return compareOutputs(baseDist, headDist, [file], [file]);
+  };
+
+  beforeEach(() => {
+    baseDist = join(root, 'base-dist');
+    headDist = join(root, 'dist');
+  });
+
+  describe('comparing two builds', () => {
+    it('finds identical output identical', () => {
+      expect(compare(PAGE('Maine posts a summary.'), PAGE('Maine posts a summary.'))).toEqual({ output: 'identical' });
+    });
+    it('finds a sentence reworded inside the same markup reworded, with the changed run as its hunk', () => {
+      const r = compare(PAGE('Maine posts a summary.'), PAGE('Maine posts each report and a summary.'));
+      expect(r).toEqual({ output: 'reworded', hunks: [{ file: 'registry/index.html', old: 'Maine posts a summary.', new: 'Maine posts each report and a summary.' }] });
+    });
+    it('treats a reworded meta description, title, alt or aria-label as text', () => {
+      const r = compare(PAGE('x').replace('Who reports.', 'Which states ask clinics to report.'), PAGE('x').replace('Who reports.', 'Which states ask clinics and hospitals to report.'));
+      expect(r.output).toBe('reworded');
+      expect(compare(PAGE('x', '<td>Medicare</td>'), PAGE('x', '<td>Medicaid</td>')).output).toBe('full');
+      expect(compare(PAGE('x').replace('Who reports.', 'Who files.'), PAGE('x').replace('Who reports.', 'Who reports.')).output).toBe('full');
+    });
+    it('sends a markup change to a full review', () => {
+      expect(compare(PAGE('Maine posts a summary.'), PAGE('Maine posts <a href="/me/">a summary</a>.')).output).toBe('full');
+      expect(compare(PAGE('a', '<a href="/me/">Maine</a>'), PAGE('a', '<a href="/vt/">Maine</a>')).output).toBe('full');
+    });
+    it('lets a number or date change inside a reworded sentence (the claims verify checks it); a figure that changes on its own is full', () => {
+      expect(compare(PAGE('The law is repealed in 2030.'), PAGE('The law is repealed effective January 1, 2031.')).output).toBe('reworded');
+      const same = compare(PAGE('The law is repealed in 2030.'), PAGE('The law is repealed in 2031.'));
+      expect(same.output).toBe('full');
+      expect(same.why).toMatch(/a figure changed .* outside a reworded sentence/);
+      expect(compare(PAGE('x', '<td>28.7%</td>'), PAGE('x', '<td>27.9%</td>')).output).toBe('full');
+      expect(compare(PAGE('Repealed in 2030.'), PAGE('Repealed effective 2031.')).output).toBe('full');
+      expect(compare(PAGE('The file checksum is c5dceda38058001f here.'), PAGE('The file checksum now reads 2bc4d97d7acfb5ee here.')).output).toBe('full');
+      expect(compare('state,note\nvt,"The law is repealed in 2030."\n', 'state,note\nvt,"The law is repealed effective January 1, 2031."\n', 'data/s.csv').output).toBe('full');
+      expect(compare('{"vt":"The law is repealed in 2030."}', '{"vt":"The law is repealed effective January 1, 2031."}', 'data/s.json').output).toBe('reworded');
+    });
+    it('sends a missing build, or a file added or dropped, to a full review', () => {
+      expect(compareOutputs(baseDist, headDist, [], ['registry/index.html']).output).toBe('full');
+      page(baseDist, 'a.html', 'x');
+      page(headDist, 'a.html', 'x');
+      page(headDist, 'b.html', 'x');
+      expect(compareOutputs(baseDist, headDist, ['a.html'], ['a.html', 'b.html']).output).toBe('full');
+    });
+    it('compares JSON by its strings: a reworded string is reworded; a number, a key or the layout is full', () => {
+      expect(compare('{"me":{"stands":"Maine posts a summary report.","n":3}}', '{"me":{"stands":"Maine posts each report and a summary.","n":3}}', 'data/s.json')).toEqual({ output: 'reworded', hunks: [{ file: 'data/s.json /me/stands', old: 'Maine posts a summary report.', new: 'Maine posts each report and a summary.' }] });
+      expect(compare('{"status":"open"}', '{"status":"closed"}', 'data/s.json').output).toBe('full');
+      expect(compare('{"url":"https://a.example/x posted each year here"}', '{"url":"https://a.example/y posted each year here"}', 'data/s.json').output).toBe('full');
+      expect(compare('{"n":3}', '{"n":4}', 'data/s.json').output).toBe('full');
+      expect(compare('{"a":"x"}', '{"b":"x"}', 'data/s.json').output).toBe('full');
+      expect(compare('{"a":"x"}', '{ "a": "x" }', 'data/s.json').output).toBe('full');
+    });
+    it('compares CSV by its cells: a reworded text cell is reworded; a header, a row or a figure is full', () => {
+      expect(compare('state,note\nme,"Maine posts, in short, a summary."\n', 'state,note\nme,"Maine posts each report, and a summary."\n', 'data/s.csv').output).toBe('reworded');
+      expect(compare('state,note\nme,RI\n', 'state,note\nme,MA\n', 'data/s.csv').output).toBe('full');
+      expect(compare('state,note\nme,-12%\n', 'state,note\nme,12%\n', 'data/s.csv').output).toBe('full');
+      expect(compare('state,note\nme,"a b c d e"\n', 'state,note\nme,"a b c d e"\r\n', 'data/s.csv').output).toBe('full');
+      expect(compare('state,note\nme,a\n', 'state,notes\nme,a\n', 'data/s.csv').output).toBe('full');
+      expect(compare('state,n\nme,3\n', 'state,n\nme,4\n', 'data/s.csv').output).toBe('full');
+      expect(compare('state,n\nme,3\n', 'state,n\nme,3\nvt,4\n', 'data/s.csv').output).toBe('full');
+    });
+    it('compares structured data in a page (JSON-LD) by its strings', () => {
+      const ld = (d: string) => PAGE('x', `<script type="application/ld+json">{"description":"${d}"}</script>`);
+      expect(compare(ld('Maine posts a summary report.'), ld('Maine posts each report and a summary.')).output).toBe('reworded');
+    });
+    it('treats a sign, unit, scale or month beside a figure as part of it, and a changed script as markup', () => {
+      expect(compare(PAGE('x', '<td>5 mg</td>'), PAGE('x', '<td>5 g</td>')).output).toBe('full');
+      expect(compare(PAGE('x', '<td>$1.2 million</td>'), PAGE('x', '<td>$1.2 billion</td>')).output).toBe('full');
+      expect(compare(PAGE('x', '<td>-12%</td>'), PAGE('x', '<td>12%</td>')).output).toBe('full');
+      expect(compare(PAGE('Reports are due December 1.'), PAGE('Reports are due November 1.')).output).toBe('full');
+      expect(compare(PAGE('x', '<script>var title = "a";</script>'), PAGE('x', '<script>var title = "b";</script>')).output).toBe('full');
+    });
+  });
+
+  describe('the gate', () => {
+    let pin: string;
+    let base: string;
+    /** Main: both templates use src/lib/words.ts and pass (the registry with its claims). Then the change
+     *  rewords one sentence of words.ts, which only the registry prints. */
+    const setUp = ({ owed = false } = {}): void => {
+      src('src/lib/words.ts', "export const STANDS = 'Maine posts a summary.';\nexport const NAME = 'Maine';\n");
+      src('src/pages/registry/index.astro', "---\nimport Base from '../../layouts/Base.astro';\nimport { rows } from '../../lib/rows';\nimport { STANDS } from '../../lib/words';\n---\n<Base>{rows}{STANDS}</Base>");
+      src('src/pages/index.astro', "---\nimport Base from '../layouts/Base.astro';\nimport { NAME } from '../lib/words';\n---\n<Base>{NAME}</Base>");
+      sharedRecord();
+      claimsRecord('shared/site');
+      record('index', { samples: ['/'] });
+      if (!owed) {
+        record('registry/index');
+        claimsRecord('registry/index');
+      }
+      endpointRecord('data/rows.csv');
+      pin = freeze();
+      base = commit('main with passing records');
+      git('update-ref', 'refs/heads/main', base);
+      page(baseDist, 'index.html', '<p>Maine</p>');
+      page(baseDist, 'registry/index.html', PAGE('Maine posts a summary.'));
+      page(baseDist, 'data/rows.csv', 'a\n1\n');
+      src('src/lib/words.ts', "export const STANDS = 'Maine posts each report and a summary.';\nexport const NAME = 'Maine';\n");
+      page(headDist, 'index.html', '<p>Maine</p>');
+      page(headDist, 'registry/index.html', PAGE('Maine posts each report and a summary.'));
+      page(headDist, 'data/rows.csv', 'a\n1\n');
+    };
+    const CV = { verdict: 'PASS', sources: '22 M.R.S. 1728(2-A)', note: 'Each reworded sentence matches the statute.' };
+    const plan = () => planCarry({ root, reviewsDir: reviews, base, baseDist, headDist });
+    const carryAll = (review = true): void => {
+      for (const e of plan().filter((x) => x.output !== 'full'))
+        for (const r of e.records) {
+          const rec = carriedRecord(e, r.base, { base, head: base });
+          rec.carry.rerun = { role: 'checker', agent: 'checker-3', run: 'c3d4e5f6a7b8c9d0e', date: TODAY, outcome: carryOutcome(rec.carry) };
+          if (e.output === 'reworded' && review) rec.carry.review = { role: 'checker', agent: 'checker-2', run: 'b2c3d4e5f6a7b8c9d', date: TODAY, verdict: 'PASS', note: 'Read the reworded sentence against the statute; no figure.', hunks: sha(JSON.stringify(e.hunks)), claimsVerify: CV };
+          write(join(reviews, r.path), JSON.stringify(rec));
+        }
+    };
+    /** Writes the carried starts of the plan, re-run and (when reworded) reviewed by checkers. */
+    const carryStarts = (review = true): void => {
+      for (const e of plan().filter((x) => x.output !== 'full' && x.start)) {
+        const rec = carriedStart(e, { base, head: base, builder: { agent: 'git:abc1234' } });
+        rec.carry.rerun = { role: 'checker', agent: 'checker-3', run: 'c3d4e5f6a7b8c9d0e', date: TODAY, outcome: carryOutcome(rec.carry) };
+        if (e.output === 'reworded' && review) rec.carry.review = { role: 'checker', agent: 'checker-2', run: 'b2c3d4e5f6a7b8c9d', date: TODAY, verdict: 'PASS', note: 'Read the reworded sentence and ran the claims verify on it; no figure.', hunks: sha(JSON.stringify(e.hunks)), claimsVerify: CV };
+        write(join(reviews, e.start!), JSON.stringify(rec));
+      }
+    };
+    const results = () => check(pin).filter((r) => ['index', 'registry/index'].includes(r.id));
+    const stateOf = (id: string, kind = 'template') => check(pin).find((r) => r.id === id && (r.kind ?? 'template') === kind)!;
+
+    it('without a carry, the reworded sentence re-keys both templates and they block', () => {
+      setUp();
+      expect(results().map((r) => r.state)).toEqual(['block', 'block', 'block']);
+    });
+
+    it('plans an identical carry for the template that does not print the sentence, and a reworded one for the one that does', () => {
+      setUp();
+      const p = plan();
+      expect(p.map((e) => [e.id, e.output])).toEqual([['index', 'identical'], ['registry/index', 'reworded']]);
+      expect(p[1]!.hunks).toEqual([{ file: 'registry/index.html', old: 'Maine posts a summary.', new: 'Maine posts each report and a summary.' }]);
+      expect(p[1]!.records.map((r) => r.kind)).toEqual(['template', 'claims']);
+    });
+
+    it('passes the identical carry as it is, and the reworded carry once its hunks are reviewed', () => {
+      setUp();
+      carryAll();
+      expect(results().map((r) => [r.id, r.kind, r.state, r.carried])).toEqual([
+        ['index', 'template', 'pass', 'identical'],
+        ['registry/index', 'template', 'pass', 'reworded'],
+        ['registry/index', 'claims', 'pass', 'reworded'],
+      ]);
+    });
+
+    it('blocks a reworded carry with no review of its hunks, or a review of other hunks, or one by the builder', () => {
+      setUp();
+      carryAll(false);
+      expect(stateOf('registry/index').state).toBe('block');
+      expect(stateOf('registry/index').problems.join(' ')).toMatch(/carry.review must be an independent checker/);
+      carryAll();
+      const path = join(reviews, recordPathOf('registry/index'));
+      const rec = JSON.parse(readFileSync(path, 'utf8'));
+      write(path, JSON.stringify({ ...rec, carry: { ...rec.carry, review: { ...rec.carry.review, hunks: sha('other') } } }));
+      expect(stateOf('registry/index').problems.join(' ')).toMatch(/sha256 of carry.hunks/);
+      write(path, JSON.stringify({ ...rec, carry: { ...rec.carry, review: { ...rec.carry.review, agent: 'git:abc1234' } } }));
+      expect(stateOf('registry/index').problems.join(' ')).toMatch(/reviewed by the agent that built/);
+    });
+
+    it('sends a structural change to a full review: the plan says full, and the record stays blocked', () => {
+      setUp();
+      page(headDist, 'registry/index.html', PAGE('Maine posts <a href="/me/">a summary</a>.'));
+      expect(plan().find((e) => e.id === 'registry/index')!.output).toBe('full');
+      carryAll();
+      expect(stateOf('registry/index').state).toBe('block');
+      expect(stateOf('index').state).toBe('pass');
+    });
+
+    it('blocks a carry that claims an output other than the build\'s, or that names another context to skip the build check', () => {
+      setUp();
+      carryAll();
+      const path = join(reviews, recordPathOf('registry/index'));
+      const rec = JSON.parse(readFileSync(path, 'utf8'));
+      const baseDigest = rec.carry.baseDigest;
+      const forged = { ...rec.carry, output: 'identical', digest: baseDigest, hunks: undefined, review: undefined };
+      write(path, JSON.stringify({ ...rec, carry: forged }));
+      expect(stateOf('registry/index').problems.join(' ')).toMatch(/carry.rerun.outcome must be the outcome/);
+      write(path, JSON.stringify({ ...rec, carry: { ...forged, rerun: { ...forged.rerun, outcome: carryOutcome(forged) } } }));
+      expect(stateOf('registry/index').problems.join(' ')).toMatch(/not the output carried/);
+      write(path, JSON.stringify({ ...rec, carry: { ...forged, rerun: { ...forged.rerun, outcome: carryOutcome(forged) }, context: sha('elsewhere') } }));
+      expect(stateOf('registry/index').problems.join(' ')).toMatch(/carry.context is not what the unit depended on/);
+    });
+
+    it('needs the claims verify against the cited source when a figure changed inside the reworded sentence', () => {
+      setUp();
+      src('src/lib/words.ts', "export const STANDS = 'Maine posts each report and a summary from 2027.';\nexport const NAME = 'Maine';\n");
+      page(headDist, 'registry/index.html', PAGE('Maine posts each report and a summary from 2027.'));
+      expect(plan().find((e) => e.id === 'registry/index')!.output).toBe('reworded');
+      carryAll();
+      expect(stateOf('registry/index').state).toBe('pass');
+      const path = join(reviews, recordPathOf('registry/index'));
+      const rec = JSON.parse(readFileSync(path, 'utf8'));
+      write(path, JSON.stringify({ ...rec, carry: { ...rec.carry, review: { ...rec.carry.review, claimsVerify: undefined } } }));
+      expect(stateOf('registry/index').problems.join(' ')).toMatch(/carry.review.claimsVerify must check the reworded sentences/);
+    });
+
+    it('blocks a carry that no independent checker re-ran', () => {
+      setUp();
+      carryAll();
+      const path = join(reviews, recordPathOf('index'));
+      const rec = JSON.parse(readFileSync(path, 'utf8'));
+      write(path, JSON.stringify({ ...rec, carry: { ...rec.carry, rerun: undefined } }));
+      expect(stateOf('index').problems.join(' ')).toMatch(/carry.rerun must name/);
+    });
+
+    it('blocks a carry when the build is missing', () => {
+      setUp();
+      carryAll();
+      rmSync(headDist, { recursive: true, force: true });
+      expect(stateOf('index').problems.join(' ')).toMatch(/needs the build \(dist\/\)/);
+    });
+
+    it('blocks a carried record that changed its review, or whose base is not in the history, or whose hash at base differs', () => {
+      setUp();
+      carryAll();
+      const path = join(reviews, recordPathOf('index'));
+      const rec = JSON.parse(readFileSync(path, 'utf8'));
+      write(path, JSON.stringify({ ...rec, rubric: { ...rec.rubric, U1: { result: 'PASS', note: 'Changed.' } } }));
+      expect(stateOf('index').problems.join(' ')).toMatch(/keeps the review exactly as it was/);
+      write(path, JSON.stringify({ ...rec, carry: { ...rec.carry, base: 'f'.repeat(40) } }));
+      expect(stateOf('index').problems.join(' ')).toMatch(/is not in the history|history is not here/);
+      write(path, JSON.stringify({ ...rec, carry: { ...rec.carry, from: sha('other') } }));
+      expect(stateOf('index').problems.join(' ')).toMatch(/not carry.from/);
+    });
+
+    it('blocks a carry whose built output changed after it was carried, while nothing else it depends on changed', () => {
+      setUp();
+      carryAll();
+      page(headDist, 'index.html', '<p>Maine.</p>');
+      expect(stateOf('index').problems.join(' ')).toMatch(/not the output carried/);
+      commit('the change, with its carried records');
+      expect(stateOf('index').problems.join(' ')).toMatch(/not the output carried/);
+    });
+
+    describe('a unit that still owes its review', () => {
+      it('blocks once re-keyed, with no carried start', () => {
+        setUp({ owed: true });
+        expect(stateOf('registry/index').state).toBe('block');
+        expect(stateOf('registry/index', 'claims').state).toBe('block');
+      });
+
+      it('plans a carried start for it, and keeps it owing (not blocking) once the start is re-run and its hunks reviewed', () => {
+        setUp({ owed: true });
+        const e = plan().find((x) => x.id === 'registry/index')!;
+        expect([e.output, e.start, e.records.length]).toEqual(['reworded', 'carried/templates/registry/index.json', 0]);
+        carryStarts(false);
+        expect(stateOf('registry/index').problems.join(' ')).toMatch(/carried start: carry.review must be an independent checker/);
+        carryStarts();
+        expect(stateOf('registry/index').state).toBe('owes');
+        expect(stateOf('registry/index', 'claims').state).toBe('owes');
+        commit('the change, with its carried start');
+        expect(stateOf('registry/index').state).toBe('owes');
+      });
+
+      it('blocks a carried start whose unit had already changed since the gate started at base, or that names another hash or unit', () => {
+        setUp({ owed: true });
+        carryStarts();
+        const path = join(reviews, startCarryPathOf('registry/index'));
+        const rec = JSON.parse(readFileSync(path, 'utf8'));
+        write(path, JSON.stringify({ ...rec, carry: { ...rec.carry, from: sha('other') } }));
+        expect(stateOf('registry/index').problems.join(' ')).toMatch(/already changed since the gate started/);
+        write(path, JSON.stringify({ ...rec, hash: sha('other') }));
+        expect(stateOf('registry/index').problems.join(' ')).toMatch(/not the current hash/);
+        write(path, JSON.stringify({ ...rec, template: 'index' }));
+        expect(stateOf('registry/index').problems.join(' ')).toMatch(/names template "index"/);
+      });
+
+      it('blocks a carried start whose output is not the build\'s', () => {
+        setUp({ owed: true });
+        carryStarts();
+        page(headDist, 'registry/index.html', PAGE('Maine posts every report and a summary.'));
+        expect(stateOf('registry/index').problems.join(' ')).toMatch(/not the output carried/);
+      });
+
+      it('chains: a carried start on main counts as the start at the next base', () => {
+        setUp({ owed: true });
+        carryStarts();
+        base = commit('main: the change, with its carried start');
+        git('update-ref', 'refs/heads/main', base);
+        for (const f of ['index.html', 'registry/index.html', 'data/rows.csv']) page(baseDist, f, readFileSync(join(headDist, f), 'utf8'));
+        src('src/lib/words.ts', "export const STANDS = 'Maine posts each report and its summary.';\nexport const NAME = 'Maine';\n");
+        page(headDist, 'registry/index.html', PAGE('Maine posts each report and its summary.'));
+        const e = plan().find((x) => x.id === 'registry/index')!;
+        expect([e.output, e.start]).toEqual(['reworded', 'carried/templates/registry/index.json']);
+        carryStarts();
+        expect(stateOf('registry/index').state).toBe('owes');
+      });
+    });
+
+    it('lets a later data refresh change the output, as for any record (the data counts by shape)', () => {
+      setUp();
+      carryAll();
+      const landed = commit('the change, with its carried records');
+      src('src/data/rows/a.json', '{"amount": 2.5}');
+      page(headDist, 'registry/index.html', PAGE('Maine posts each report and a summary.').replace('28.7%', '27.9%'));
+      expect(stateOf('registry/index').problems.join(' ')).toMatch(/changed after its carried record was written in this change/);
+      git('update-ref', 'refs/heads/main', landed);
+      expect(stateOf('registry/index').state).toBe('pass');
+    });
+
+    it('blocks a carry that would replace a newer review than the one at its base', () => {
+      setUp();
+      const path = join(reviews, recordPathOf('index'));
+      const newer = JSON.parse(readFileSync(path, 'utf8'));
+      write(path, JSON.stringify({ ...newer, hash: sha('a newer review on main') }));
+      git('update-ref', 'refs/heads/main', onMainBeside(base, path.slice(root.length + 1), readFileSync(path, 'utf8')));
+      write(path, JSON.stringify(newer));
+      carryAll();
+      expect(stateOf('index').problems.join(' ')).toMatch(/never over a newer review/);
+    });
+
+    it('blocks a carry over a newer review on main at the same hash (another review, not the one at base)', () => {
+      setUp();
+      const path = join(reviews, recordPathOf('index'));
+      const was = JSON.parse(readFileSync(path, 'utf8'));
+      write(path, JSON.stringify({ ...was, note: 'a later re-review on main' }));
+      git('update-ref', 'refs/heads/main', commit('a later review at the same hash'));
+      carryAll();
+      expect(stateOf('index').problems.join(' ')).toMatch(/never over a newer review/);
+    });
+
+    it('blocks a carry over a newer review on main already at the new hash', () => {
+      setUp();
+      const path = join(reviews, recordPathOf('index'));
+      const was = readFileSync(path, 'utf8');
+      carryAll();
+      const atNew = JSON.parse(readFileSync(path, 'utf8')).hash;
+      write(path, JSON.stringify({ ...JSON.parse(was), hash: atNew, note: 'a full review at the new hash' }));
+      git('update-ref', 'refs/heads/main', commit('a full review at the new hash'));
+      carryAll();
+      expect(stateOf('index').problems.join(' ')).toMatch(/never over a newer review/);
+    });
+
+    it('passes a carry written again within the change (main still holds the record at base)', () => {
+      setUp();
+      carryAll();
+      commit('the carry');
+      carryAll();
+      const path = join(reviews, recordPathOf('registry/index'));
+      const rec = JSON.parse(readFileSync(path, 'utf8'));
+      rec.carry.review.note = 'Read the reworded sentence again against the statute; no figure.';
+      write(path, JSON.stringify(rec));
+      commit('the carry again');
+      expect(stateOf('registry/index').state).toBe('pass');
+    });
+
+    it('blocks a carry over a newer review on main that the change merged rather than rebased onto', () => {
+      setUp();
+      const path = join(reviews, recordPathOf('index'));
+      const was = JSON.parse(readFileSync(path, 'utf8'));
+      // A newer review lands on main beside the change (the change's own work stays out of it).
+      git('update-ref', 'refs/heads/main', onMainBeside(base, path.slice(root.length + 1), JSON.stringify({ ...was, note: 'a later re-review on main' })));
+      carryAll();
+      commit('the carry');
+      expect(stateOf('index').problems.join(' ')).toMatch(/never over a newer review/);
+    });
+
+    it('blocks a carry whose base is a commit of the change itself, not main', () => {
+      setUp();
+      git('update-ref', 'refs/heads/main', git('rev-parse', `${base}~1`));
+      carryAll();
+      expect(stateOf('index').problems.join(' ')).toMatch(/is not on main/);
+    });
   });
 });

@@ -75,10 +75,10 @@ export function sampleOf(pages: { route: string; size: number; file: string }[])
 export function readRubric(text: string): RubricItem[];
 export function recordProblems(
   record: unknown,
-  ctx: { id: string; hash: string; rubric: RubricItem[]; kind?: Kind; shotsDir?: string | null; root?: string; sweepBase?: string; mainRef?: string; sharedPaths?: string[]; recordPath?: string | null; today?: string },
+  ctx: { id: string; hash: string; rubric: RubricItem[]; kind?: Kind; shotsHash?: string; shotsDir?: string | null; root?: string; sweepBase?: string; mainRef?: string; sharedPaths?: string[]; recordPath?: string | null; today?: string },
 ): string[];
 export function recordPathOf(id: string, kind?: Kind): string;
-export function checkReviews(opts: { root: string; reviewsDir: string; pin?: string; sweepPin?: string; sweepBase?: string; mainRef?: string; exemption?: boolean; today?: string; shotsDir?: string | null; teamDir?: string | null }): {
+export function checkReviews(opts: { root: string; reviewsDir: string; pin?: string; sweepPin?: string; sweepBase?: string; mainRef?: string; exemption?: boolean; today?: string; shotsDir?: string | null; teamDir?: string | null; dist?: string }): {
   id: string;
   kind: Kind;
   state: 'pass' | 'owes' | 'block';
@@ -89,4 +89,40 @@ export function checkReviews(opts: { root: string; reviewsDir: string; pin?: str
   noRegression?: boolean;
   owes?: string[] | Record<string, string[]>;
   label?: string;
+  /** Set when the record was carried forward across a change (see "Carry-forward"). */
+  carried?: CarryOutput;
 }[];
+
+export type CarryOutput = 'identical' | 'reworded';
+export interface Hunk { file: string; old: string; new: string }
+export type Comparison = { output: 'identical' } | { output: 'reworded'; hunks: Hunk[] } | { output: 'full'; why: string };
+export const CARRY_OUTPUTS: CarryOutput[];
+export function unitOutputs(root: string, dist: string): Map<string, string[]>;
+export function outputDigest(dist: string, files: string[] | undefined): string | null;
+export function compareOutputs(baseDist: string, headDist: string, baseFiles: string[] | undefined, headFiles: string[] | undefined): Comparison & { hunks?: Hunk[]; why?: string };
+export function hunkHasFigure(hunk: Hunk): boolean;
+export function hunkInFile(dist: string, hunk: Hunk): boolean;
+export function carriedPart(record: unknown): string;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function carryOutcome(carry: Record<string, any>): string;
+export interface CarryPlanEntry {
+  kind: 'template' | 'endpoint';
+  id: string;
+  from: string;
+  hash: string;
+  output: CarryOutput | 'full';
+  why?: string;
+  hunks?: Hunk[];
+  baseDigest?: string;
+  digest?: string;
+  context?: string;
+  records: { kind: Kind; path: string; base: Record<string, unknown> | null }[];
+  /** Set when the unit owes its review and gets a carried start at this path (under reviews/). */
+  start?: string;
+}
+export function planCarry(opts: { root: string; reviewsDir?: string; base: string; baseDist: string; headDist: string }): CarryPlanEntry[];
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function carriedRecord(entry: CarryPlanEntry, baseRecord: Record<string, any> | null, opts: { base: string; head: string }): Record<string, any> & { carry: Record<string, any> };
+export function startCarryPathOf(id: string, kind?: 'template' | 'endpoint'): string;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function carriedStart(entry: CarryPlanEntry, opts: { base: string; head: string; builder: { agent: string | null } }): Record<string, any> & { carry: Record<string, any> };

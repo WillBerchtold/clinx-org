@@ -4,6 +4,16 @@ The bar every new or changed ClinX page is scored against before it may be publi
 It comes from the ClinX page standards (16 Nov to 1 Dec 2026). Each item is checked on the
 built page, at 1366 px and 375 px wide, in light and dark.
 
+**A wording fix never triggers a whole-page review.** A change to shared text, such as a sentence in
+`src/lib/states.ts` or `METHODS.md`, re-keys every page that uses that file. The two builds decide what
+follows (`tools/output-delta.mjs`; README.md, "Wording changes: carry-forward"):
+- A page whose built output is byte-identical keeps its review as it is.
+- A page where only the words of some text runs changed keeps its review. Only those runs get a checker
+  pass and, for a claims page, the claims verify. A number or date inside a reworded sentence is checked
+  against its cited source in that claims verify.
+- Any change to markup, a link, a computed figure (a dataset value, count, total or table cell) or the file
+  list means a full review, as before.
+
 How to score:
 
 - Each item gets **PASS**, **FAIL** or, only where the item says so, **N/A**, with a note that says

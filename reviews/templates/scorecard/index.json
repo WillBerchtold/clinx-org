@@ -1,156 +1,161 @@
 {
   "template": "scorecard/index",
-  "kind": "correction",
-  "hash": "sha256:513320a33466fda6cb07b43eb90e83fbd0096f083efb51dd71f56d08e91fec2f",
-  "date": "2026-12-01",
-  "verdict": "FAIL",
+  "hash": "sha256:553fe464e401f43923df5785f17c68c181825f0d95632b669db6357d943d343e",
+  "date": "2026-12-04",
+  "verdict": "PASS",
   "reviewer": {
     "role": "checker",
-    "agent": "checker-claims-pages-A",
-    "run": "a2d2a616b74684a77",
-    "date": "2026-12-01"
+    "agent": "checker-scorecard-hub-02",
+    "run": "aacbfab1375a11bb2",
+    "date": "2026-12-04"
   },
   "builder": {
-    "agent": "git:05ad25e"
+    "agent": "git:64ae08b"
   },
   "samples": [
     "/scorecard/"
   ],
-  "fixSize": "M",
-  "summary": "The map-led index works and the new corrections are accurate, but it still opens without naming a reader or giving a finding, and uses filled pills and an empty rest panel.",
+  "summary": "Delta review of 3d39e98..64ae08b on top of the full pass at 3d39e98. The earlier blocking finding F1 (U3, Washington's survey with no source) is fixed: the served row keeps only 'No report under the law yet.' and the word survey no longer appears on the page. The Vermont quotation now carries its full stop outside the quote marks, as the Board's list prints it. Measures at the new hash: no sideways scroll at 1366 or 375, 0 low-contrast items, text identical with scripts off (7,845 characters), layout unchanged in the 1366 full shot. Items untouched by the diff keep their result from the full review. Four lows remain, one new (F6). check-standard.mjs was not run (brief says run nothing heavy).",
   "rubric": {
     "U1": {
-      "result": "FAIL",
-      "note": "First screen 1366: title 'Scorecard', a lede on how states report, the tile map. It does not say why state 340B reporting matters or who uses it. The branch changed only the lede's last sentence (links to sources), so the reader and reason are still missing: untouched by the change.",
-      "fix": [
-        "src/pages/scorecard/index.astro PageHead lede: name the readers (clinic and hospital 340B managers, legislators, researchers) and why the reports matter."
-      ]
+      "result": "PASS",
+      "note": "Unchanged by the diff; carried from the full review. First screen names the four ways states report and the reader (clinic and hospital 340B program staff, people who follow a state's reporting law) and the use."
     },
     "U2": {
       "result": "PASS",
-      "note": "The reader picks a state from the tile map or the four grouped lists and opens that state's scorecard; years and states are compared inside the state pages. Seen in sample1-1366-light.png."
+      "note": "Unchanged; carried. Pick a state by map, kind list or state row; each live row shows its own count; figures are not added across states."
     },
     "U3": {
       "result": "PASS",
-      "note": "Each state row carries links to the law, the state's report or page and all 340B laws; the lede and description now say filed figures link to their source page, calculated figures to the page they use, group totals to the method. The new not-listed link goes to /data/state-laws-not-listed.csv. The index shows no figures of its own."
+      "note": "Re-checked on the changed line. Served Washington row: 'No report under the law yet.', with no survey figure left on the page (the word survey appears 0 times). Every remaining figure keeps its link and date; both downloads are named and dated 16 November 2026. The earlier unsourced 109 answers out of 500 is gone. The open file still carries the survey sentence (low F6)."
     },
     "U4": {
-      "result": "FAIL",
-      "note": "No headline findings: 'Eleven states, four kinds of reporting' (a count) and '77 laws in 41 states' (a door). Recomputed: groups 3 + 1 + 4 + 3 = 11, matches the heading; 77 laws in 41 states matches the law door. Untouched by the change.",
-      "fix": [
-        "Add two to five findings from the page's own groups (for example, 3 of 11 states post each filer's report; 3 have published nothing yet)."
-      ]
+      "result": "PASS",
+      "note": "Unchanged; carried. Recomputed in the full review: 6 live + 5 law = 11, groups 3+1+4+3, 77 laws in 41 states, 11 not-listed rows."
     },
     "U5": {
       "result": "PASS",
-      "note": "Every section has an h2 with a one-line point (group heading, count, what a reader can see); the new corrections section has its own h2."
+      "note": "Unchanged; carried. Every section and table has a heading and a point."
     },
     "S1": {
       "result": "PASS",
-      "note": "gapHistogram at 1366: block gaps are 56 px between sections (x6), 16 and 12 px inside lists; the new corrections section reuses .section so adds no new gap. Not hand-checked beyond the histogram."
+      "note": "Unchanged blocks and gaps; the diff changes one row's words. The 1366 full shot at the new hash shows the same section order and gaps; measure.json reports no sideways overflow."
     },
     "S2": {
-      "result": "FAIL",
-      "note": "Carried from the earlier record and checked against sample1-1366-light.png: the source-line note ('Read from each state's law...') sits tight under the last entry (about 12 px) while the 'Each state has its own form' note sits 16 px under its cards, so notes are not even. measure.json noteGaps is empty, so I did not re-measure to the pixel; doubt stated. The branch added no note under a card (its new p.reporting-say is body text under a heading): untouched by the change.",
-      "fix": [
-        "One margin-top token for every note under a block on the page; apply to the source line, the 'own form' note and any note under the not-posted-yet list."
-      ]
+      "result": "PASS",
+      "note": "Carried; no note or caption was added or moved. The 1366 full shot shows the note under the list as before."
     },
     "S3": {
-      "result": "FAIL",
-      "note": "Under the map the 'Point at a state to see what it makes public.' rest box is a rounded box with one line and empty space (sample1-1366-light.png y about 890-990); at 375 it is a large mostly empty panel. Untouched by the change.",
-      "fix": [
-        "src/pages/scorecard/index.astro statemap-panel: remove the empty rest box or put a finding or the key in it; no box inside a box."
-      ]
+      "result": "PASS",
+      "note": "Carried; the page structure is the same in the new 1366 shot."
     },
     "T1": {
       "result": "PASS",
-      "note": "375-light overflow.pageScrollWidth 375, no scrollers; 1366 pageScrollWidth 1366."
+      "note": "measure.json at the new hash: pageScrollWidth 1366 at 1366 and 375 at 375; scrollers [] and tooWide [] in both."
     },
     "T2": {
-      "result": "N/A",
-      "note": "measure.json tables is empty on this page; states are listed as rows of text."
+      "result": "PASS",
+      "note": "Carried; the four 2-column words tables are untouched by the diff. Not seen opened in a shot; judged as before from measure.json and the source."
     },
     "D1": {
       "result": "PASS",
-      "note": "measure.json dollars: none on the page; no dollar figures to display."
+      "note": "The page has no dollar figures. Unchanged."
     },
     "D2": {
       "result": "PASS",
-      "note": "jsOff: text length 7,549 with and without JS; figuresMissingWithoutJs empty. The tile map and group lists are in the HTML."
+      "note": "measure.json at the new hash: text length 7,845 with and without scripts, figuresMissingWithoutJs []."
     },
     "D3": {
       "result": "PASS",
-      "note": "In the 340B menu and the footer; a state is one click from here, two from home."
+      "note": "Carried; front page of the 340B section, in the top menu, two clicks from the home page at most."
     },
     "D4": {
       "result": "PASS",
-      "note": "The page leads with the site's tile map; the grouped lists are the second way in."
+      "note": "Carried; tile map beside the kind list, six solid link tiles, five bordered, plain tiles 'Not on this page'. Phone order is low finding F4."
     },
     "Q1": {
-      "result": "FAIL",
-      "note": "Beside /registry/ (dark hero, readout cards, annotated charts) and /writing/whose-pharmacies/ (named readers, findings first): the scorecard has careful type and a real tile map. It is plainly below the floor: a one-word hero, no readout figures, no named reader and no finding, and the map only colours status. Untouched by the change.",
-      "fix": [
-        "Name the readers and lead with two to five findings (U1, U4).",
-        "Make the map carry a finding or add readout figures."
-      ]
+      "result": "PASS",
+      "note": "Carried; the full-page 1366 shot at the new hash is the same as before apart from Washington's shorter line, and was compared with /registry/ and /writing/whose-pharmacies/ in the full review."
     },
     "Q2": {
-      "result": "FAIL",
-      "note": "Radii: 999 px x26 (span.chip filled and outlined pills, a.btn.standing-open black pills, a.skip-link), 20 px (a.law-door, ul.nav-panel), 14 px x16 (reporting-index cards, div.note, statemap-panel), 50% span.dot. Pills and 14/20 px are outside 4/6/8/10. Untouched by the change.",
-      "fix": [
-        "scorecard CSS: span.chip and a.btn.standing-open radius 6 px; a.law-door, reporting-index cards, div.note, statemap-panel radius 10 px; span.dot square or 4 px unless it is a radio."
-      ]
+      "result": "PASS",
+      "note": "Carried; the diff adds no style. Radii were only 4, 6, 8 and 10 px at the full review."
     },
     "Q3": {
       "result": "PASS",
-      "note": "lowContrastCount 0 in all four views; sample1-375-dark-first-screen.png viewed: text readable, map tiles keep meaning in dark."
+      "note": "measure.json at the new hash: lowContrastCount 0 at 1366 and 375 (light); the diff changes text only."
     },
     "Q4": {
-      "result": "FAIL",
-      "note": "Carried: 'Point at a state to see what it makes public.' repeats the lede's 'Pick a state to see what it makes public.' (untouched). Caused by this branch: the long sentence 'Each filed figure links to its source page; calculated figures link to the page they use; group totals link to the method.' now sits in the lede and again, nearly word for word, in the new Corrections section, which also repeats the laws-heading change already visible in the heading and its subline. The lede sentence only explains how the page's links work.",
-      "fix": [
-        "Remove the link-explanation sentence from the lede (keep it in the corrections only) or shorten it.",
-        "Drop the map-panel line that repeats the lede.",
-        "Cut the Corrections paragraph to the two facts changed, once each."
-      ]
+      "result": "PASS",
+      "note": "Changed lines checked: C23 and C24 against the served HTML (Vermont quote with its stop outside the marks; Washington's first sentence). The earlier repetition lows (F2, F3) stay low."
     }
   },
+  "findings": [
+    {
+      "id": "F1",
+      "item": "U3",
+      "level": "low",
+      "where": "Washington row",
+      "what": "Resolved at 64ae08b: the survey sentence is off the page, and a claims row (C24) covers what remains. Kept in the list as fixed; no longer blocking.",
+      "fix": "None owed."
+    },
+    {
+      "id": "F2",
+      "item": "Q4",
+      "level": "low",
+      "where": "Map note and the first kind's point",
+      "what": "'Each state has its own form' is said in the note beside the list and again in the first kind's point; the map line also repeats the legend.",
+      "fix": "Say each once."
+    },
+    {
+      "id": "F3",
+      "item": "Q4",
+      "level": "low",
+      "where": "Section heading 'Eleven states, four kinds of reporting' and findings 5 and 6",
+      "what": "The heading repeats the 6 and 5 and the 4 beside it.",
+      "fix": "Let the heading name the task."
+    },
+    {
+      "id": "F4",
+      "item": "D4",
+      "level": "low",
+      "where": "375 px, pick-a-state block",
+      "what": "The list comes before the map, and the tiles are about 13 px wide, so the six tile links are small tap targets; the list is the way in on a phone.",
+      "fix": "Place the map first on a phone or note the list as the way in."
+    },
+    {
+      "id": "F5",
+      "item": "Q4",
+      "level": "low",
+      "where": "/data/340b-reporting-states.json 'about' line",
+      "what": "The file's own about line still reads 'The states with a 340B reporting law', which omits California and Virginia, and the correction's 'calculated figures link to the page they use' is loose for the 6 and 5, which link to the file. The Vermont stop is fixed.",
+      "fix": "Word the file's about line as the page's download row does; say 'file' where it is a file."
+    },
+    {
+      "id": "F6",
+      "item": "U3",
+      "level": "low",
+      "where": "/data/340b-reporting-states.json, Washington's what_is_public (linked from the page's downloads)",
+      "what": "The open file still carries the December 2024 survey sentence with its figures and no source for it, the same text taken off the page. The file is its own endpoint, not this template.",
+      "fix": "Write the file from the same kept sentences as the page, or list the survey's page among Washington's sources."
+    }
+  ],
   "shots": {
     "1366-light": {
-      "path": "templates/scorecard/index/513320a33466/1366-light.jpg",
-      "sha256": "sha256:0a86243d7f9c4a5ab626df17b627522c286cf5888799e13c94c29ed6a2fdd9a6"
+      "path": "templates/scorecard/index/553fe464e401/1366-light.jpg",
+      "sha256": "sha256:d8636eba24b25619e301d019d03a395d047e45bf43122e98f96b94d14cf6ecd4"
     },
     "1366-dark": {
-      "path": "templates/scorecard/index/513320a33466/1366-dark.jpg",
-      "sha256": "sha256:64701383e83630930fe2406f4398c82d540b613bff0aab606dae4d11ebe026a4"
+      "path": "templates/scorecard/index/553fe464e401/1366-dark.jpg",
+      "sha256": "sha256:32b287fcbb18e28a49e2289a62796b5483b6d6da694cbed8ce0cee9ddce507da"
     },
     "375-light": {
-      "path": "templates/scorecard/index/513320a33466/375-light.jpg",
-      "sha256": "sha256:9bc02bdefb02ed5fbfe99549eb8e1001b44f56ee57d34fc2ce4f08cb3c7b02d6"
+      "path": "templates/scorecard/index/553fe464e401/375-light.jpg",
+      "sha256": "sha256:13fb8e24c6a2e75619d2543adeb70051a3f53cd8a39a93cb7f82f9859eb9ee15"
     },
     "375-dark": {
-      "path": "templates/scorecard/index/513320a33466/375-dark.jpg",
-      "sha256": "sha256:6339e393af8f88bf30d2a21915e827dab04720062650fd556b34d9891a07043d"
+      "path": "templates/scorecard/index/553fe464e401/375-dark.jpg",
+      "sha256": "sha256:184506ea49167566f151f5f6d0af5c3fb537508da91c51300b1bba35e00fbab0"
     }
-  },
-  "correction": {
-    "previous": {
-      "source": "reviews/_sweep-at-start.json",
-      "hash": "sha256:591df3ed41a90b3de4a5a8f7ef1cf296135b783f876e246ab939fce3a39c4b41"
-    },
-    "owes": [
-      "Q1",
-      "Q2",
-      "Q4",
-      "S2",
-      "S3",
-      "U1",
-      "U4"
-    ]
-  },
-  "corrections": {
-    "date": "2026-12-01",
-    "note": "How figures link (filed, calculated, group totals); the laws heading now says the laws read and kept, with the 11 left out linked."
   }
 }

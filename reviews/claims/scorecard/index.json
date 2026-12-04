@@ -1,43 +1,143 @@
 {
   "template": "scorecard/index",
-  "hash": "sha256:513320a33466fda6cb07b43eb90e83fbd0096f083efb51dd71f56d08e91fec2f",
-  "date": "2026-12-01",
+  "hash": "sha256:553fe464e401f43923df5785f17c68c181825f0d95632b669db6357d943d343e",
+  "date": "2026-12-04",
   "builder": {
-    "agent": "git:ae406dd"
+    "agent": "git:64ae08b"
   },
   "attack": {
-    "id": "attack-2026-12-01-clinx-pieces",
+    "id": "attack-2026-12-04-scorecard-hub-claims",
     "family": "xai",
-    "sha256": "sha256:fac001ef5ea2c0d3fa6c84e82350ec3a16446fd33f88bb1704f2a2967b45e0f3"
+    "sha256": "sha256:1075cbccf1da8ca76f4f18121c4746bc876b7ec22b66e3f9e576b0a68d6e5c8a"
   },
   "verify": {
     "checker": {
       "role": "checker",
-      "agent": "checker-claims-01",
-      "run": "a1c04b4e3b5218719",
-      "date": "2026-12-01"
+      "agent": "checker-claims-scorecard-hub-02",
+      "run": "aacbfab1375a11bb2",
+      "date": "2026-12-04"
     },
     "verdict": "PASS",
     "points": [
       {
-        "id": "Scorecard 1",
-        "claim": "Every state law that names 340B",
-        "finding": "upheld",
-        "fixed": true,
-        "note": "CONFIRMED: 77 listed and 11 not listed; two laws cite only 42 U.S.C. 256b. Heading now 'Every state law we read and kept on 340B' with a link to the not-listed file (scorecard/index.astro:101-102); checker-claims-01: FIXED."
+        "id": "A1",
+        "claim": "Counts the page prints (6, 5, 4, 77, 41 states, eleven, per-kind counts)",
+        "finding": "dismissed",
+        "note": "Attack says it holds. Recomputed: 77 laws in 41 states (jq), 6 live + 5 law = 11, groups 3+1+4+3. Not touched by 64ae08b."
       },
       {
-        "id": "Scorecard 2",
-        "claim": "Every figure links to the public file it came from",
+        "id": "A2",
+        "claim": "The 5 and 'Neither yet' omit California and Virginia reporting laws",
         "finding": "upheld",
         "fixed": true,
-        "note": "PARTLY: group totals link to the method. Description and lede fixed (:43,45); checker-claims-01: FIXED."
+        "note": "Page says 'States on this page', legend 'Not on this page', and the map line and description name California and Virginia. The open file's about line is unchanged (low F5). Not touched by 64ae08b."
+      },
+      {
+        "id": "A3",
+        "claim": "'11 more mentions of 340B' is not true of every not-listed row",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "Served page, download and correction say 'items'; 11 matches the CSV. Unchanged at 64ae08b."
+      },
+      {
+        "id": "A4",
+        "claim": "Idaho's '62 submissions' reads as 62 filings",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "Row reads 'In the scorecard: 62 submissions · 2025 data · statewide totals, from the state's report'. Unchanged at 64ae08b."
+      },
+      {
+        "id": "A5",
+        "claim": "Washington's label reads as figures to open now, and the survey in the row has no link",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "At 64ae08b: label is 'Some figures by filer, set by law; none posted yet', and the served row text is only 'No report under the law yet.' (the word survey appears 0 times on the page). The attack's second option (drop the survey until its URL is among the sources) was taken; claims row C24 added. Remaining: the open file still carries the survey sentence (low F6, a separate endpoint)."
+      },
+      {
+        "id": "A6",
+        "claim": "Minnesota's '26 rows in two years' reads as 26 in total",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "Wording kept; the summary after it ('2024 data and 2023 data · one figure per entity') names both years. Each year has 26 rows. Reduced, not removed. Unchanged at 64ae08b."
+      },
+      {
+        "id": "A7",
+        "claim": "Maine's '27 hospitals' reads as 27 hospital reports",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "Row carries 'Fiscal year 2024 · statewide totals and drug lists, from the state's report' after the count. Unchanged at 64ae08b."
+      },
+      {
+        "id": "A8",
+        "claim": "'A filled tile opens that state' is false: all tiles are filled",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "Line reads 'A solid tile opens that state in the scorecard. A tile with a border has a reporting law and does not open.' The new full shot still shows six solid tiles and five bordered."
+      },
+      {
+        "id": "A9",
+        "claim": "Indiana (and Colorado) row opens the bill, not the page the sentence quotes",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "Law-only rows open the last official source: the department's pages for Indiana and Colorado. Unchanged at 64ae08b."
+      },
+      {
+        "id": "A10",
+        "claim": "'Every state law on 340B' source label; section point has no claims row",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "Source label is 'The laws we read and kept'; claims row C20 covers the section point. Unchanged."
+      },
+      {
+        "id": "A11",
+        "claim": "Meta description promises a filer report or state publication for any state",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "Description reads 'Pick a state to see what it makes public.' Unchanged."
+      },
+      {
+        "id": "A12",
+        "claim": "The head is not overstated",
+        "finding": "dismissed",
+        "note": "Attack says it holds; four kinds each have a state."
+      },
+      {
+        "id": "A13",
+        "claim": "Legend labels and the six links hold (with A2, A8)",
+        "finding": "dismissed",
+        "note": "Nothing separate to fix; A2 and A8 are ruled above."
+      },
+      {
+        "id": "A14",
+        "claim": "Download dates are fair read-by dates",
+        "finding": "dismissed",
+        "note": "Attack says it holds. REGISTRY_READ_ON and the latest laws 'retrieved' are both 2026-11-16."
+      },
+      {
+        "id": "A15",
+        "claim": "The 1 December correction is true, except 'mentions'; 'page' loose for the 6 and 5",
+        "finding": "dismissed",
+        "note": "'Mentions' is now 'items' (A3). The 6 and 5 link to the open file they were counted from; the loose word is a low finding (F5), not a false claim."
+      },
+      {
+        "id": "A16",
+        "claim": "Claims-table rows miss the sentences above; no rows for description, label, section point",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "C4, C9, C12, C15, C17 and C18 rewritten; C19-C23 added earlier; C24 now covers Washington's remaining sentence, so no stated Washington fact lacks a row. C23 updated to the quote with its stop outside the marks, and it matches the served text."
+      },
+      {
+        "id": "VT",
+        "claim": "Vermont's 'each hospital's one-page detail' omits that one hospital did not report",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "Served row quotes the Board's list: 'Brattleboro Memorial Hospital - did not report in 2026 for FY 2025”.' The stop sits outside the quotation marks, as in the registry quote; claims row C23 matches."
       }
     ]
   },
-  "fixes_commit": "ae406dd",
+  "fixes_commit": "64ae08b",
   "corrections": {
-    "date": "2026-12-01",
-    "note": "How figures link (filed, calculated, group totals); the laws heading now says the laws read and kept, with the 11 left out linked."
+    "date": "2026-12-04",
+    "note": "Each live state's figure again carries the state's summary, said once (Idaho's 62 submissions and Maine's 27 hospitals read as totals in the state's report). The map line says a solid tile opens a state and a bordered one does not; plain tiles read 'Not on this page', and the page names California and Virginia, whose laws the laws table tags as reporting. Washington's label says none is posted yet, and its row drops a survey the page did not link. Indiana and Colorado open the department pages their rows describe. Vermont's row quotes the Board's note on the hospital that did not report. The 11 left-out rows are called items, also in the correction. The laws link and the description no longer overstate."
   }
 }

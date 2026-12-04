@@ -1,17 +1,27 @@
 ---
-import StateMap from '../../components/StateMap.astro';
-import '../../styles/home.css';
-import '../../styles/scorecard.css';
-import '../../styles/laws.css';
-import Base from '../../layouts/Base.astro';
-import PageHead from '../../components/PageHead.astro';
-import Arrow from '../../components/Arrow.astro';
-import Draft from '../../components/Draft.astro';
-import StateStandings from '../../components/StateStandings.astro';
+/**
+ * The 340B Scorecard hub, on the kit: why states cannot be added together, who uses the page, the
+ * counts the page already holds, the map beside the four kinds of reporting, one section per kind
+ * with a row per state, the laws list, the two open files and the correction. Every fact is typed once
+ * in the registry (src/lib/states.ts) or read from the laws table (src/lib/laws.ts).
+ */
+import KPage from '../../components/kit/KPage.astro';
+import KHead from '../../components/kit/KHead.astro';
+import KFindings from '../../components/kit/KFindings.astro';
+import KSplit from '../../components/kit/KSplit.astro';
+import KSection from '../../components/kit/KSection.astro';
+import KLinks from '../../components/kit/KLinks.astro';
+import KNoted from '../../components/kit/KNoted.astro';
+import KMap from '../../components/kit/KMap.astro';
+import KMore from '../../components/kit/KMore.astro';
+import KTable from '../../components/kit/KTable.astro';
+import KDownloads from '../../components/kit/KDownloads.astro';
+import KCorrection from '../../components/kit/KCorrection.astro';
+import type { Finding, LinkRow } from '../../lib/kit';
 import { buildDrugReportViews, buildReportViews, buildTotalsViews, buildViews, buildWorkbookViews, countPhrase, getDataset } from '../../lib/data';
-import { LAWS_HOME, getLaws, statesByLaws } from '../../lib/laws';
+import { LAWS_HOME, getLaws, lawsOf, lawsPath, statesByLaws } from '../../lib/laws';
 import { numberWord, numberWordCap } from '../../lib/site';
-import { REPORTING_GROUPS, REGISTRY_READ_ON, statesInGroup, statesWith, tileMapSvg, scorecardMapCards } from '../../lib/states';
+import { REPORTING_GROUPS, REGISTRY_READ_ON, STATE_REGISTRY, VISIBILITY_LABEL, stateName, statesInGroup, statesWith, tileMapSvg, scorecardMapCards } from '../../lib/states';
 
 const data = getDataset();
 const views = buildViews(data);
@@ -23,7 +33,6 @@ const live = statesWith('live');
 const law = statesWith('law');
 const laws = getLaws();
 const lawStates = statesByLaws(laws).withLaws.length;
-const counts: Record<string, string> = {};
 const countIn = (code: string): string => {
   const report = reports.find((r) => r.state === code);
   if (report) return report.years.length > 1 ? `${report.entities.length} rows in ${numberWord(report.years.length)} years` : `${report.entities.length} rows`;
@@ -35,83 +44,127 @@ const countIn = (code: string): string => {
   if (books.length > 0) return `${books.length} ${books.length === 1 ? books[0]!.spec.noun : books[0]!.spec.nounPlural}`;
   return countPhrase(views.filter((v) => v.entity.state === code));
 };
-for (const s of live) counts[s.code] = countIn(s.code);
 const groups = REPORTING_GROUPS.map((g) => ({ ...g, states: statesInGroup(g.id) }));
-const readOn = new Date(`${REGISTRY_READ_ON}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+// The four kinds hold every state the page counts, each once.
+if (groups.reduce((n, g) => n + g.states.length, 0) !== live.length + law.length) throw new Error('The four kinds of reporting do not hold the states the scorecard counts');
+const day = (iso: string): string => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const readOn = day(REGISTRY_READ_ON);
+const lawsReadOn = day([...laws.laws.map((l) => l.retrieved)].sort().pop()!);
+// States whose laws the laws table tags as reporting but that this page does not cover yet (the registry
+// has no entry for them). The map draws them as plain tiles, so the page says so in words.
+const reportingElsewhere = [...new Set(laws.laws.filter((l) => l.kinds.includes('reporting')).map((l) => l.state))]
+  .filter((code) => !STATE_REGISTRY[code])
+  .map(stateName)
+  .sort((a, b) => a.localeCompare(b, 'en'));
+const listNames = (names: string[]): string => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);
+const elsewhereLine = reportingElsewhere.length > 0
+  ? `The laws table also tags laws in ${listNames(reportingElsewhere)} as reporting. This page does not cover ${reportingElsewhere.length === 1 ? 'that state' : 'those states'} yet.`
+  : '';
+const mapSvg = elsewhereLine ? tileMapSvg('scorecard-map').replace('</desc>', ` ${elsewhereLine}</desc>`) : tileMapSvg('scorecard-map');
+// A law-only row's label. 'partial' is said in full here, so it does not read as figures a reader can open now.
+const lawLabel = (v: keyof typeof VISIBILITY_LABEL): string => (v === 'partial' ? 'Some figures by filer, set by law; none posted yet' : VISIBILITY_LABEL[v]);
+const UNTIL_SOURCED: Readonly<Record<string, number>> = { WA: 1 };
+const registryFile = { href: '/data/340b-reporting-states.json', label: 'The open file 340b-reporting-states.json', date: readOn };
+
+const findings: Finding[] = [
+  { figure: String(live.length), say: 'States whose filed 340B figures, or whose own report of them, are in the scorecard.', source: registryFile, calculated: true },
+  { figure: String(law.length), say: 'States on this page with a 340B reporting law and nothing in the scorecard yet.', source: registryFile, calculated: true },
+  { figure: String(groups.length), say: 'Kinds of reporting, from each filer’s own report to nothing public yet.', source: { href: '#kinds', label: 'The four kinds of reporting' } },
+  { figure: String(laws.laws.length), say: `State laws on 340B read and kept, in ${lawStates} states; reporting is one kind among them.`, source: { href: LAWS_HOME, label: 'The laws we read and kept' }, calculated: true },
+];
+
+/** One row per state of a kind: its scorecard page when it is live, else the first official source. */
+const stateRows = (g: (typeof groups)[number]): LinkRow[] =>
+  g.states.map((s) => {
+    const e = STATE_REGISTRY[s.code];
+    if (!e?.visibility || !e.stands || !e.sources) throw new Error(`State ${s.code} is missing its details`);
+    const count = e.status === 'live' ? countIn(s.code) : '';
+    // The registry's summary, less any part that repeats the count (Ohio's summary names its workbooks).
+    const summary = (e.summary ?? '').split(' · ').filter((part) => part && part !== count).join(' · ');
+    const held = e.status === 'live' ? `In the scorecard: ${count}${summary ? ` · ${summary}` : ''}` : lawLabel(e.visibility);
+    // A live state opens its scorecard page. A law-only state opens the last official source: the page where
+    // its reports are to appear when the registry lists one (Colorado, Indiana), else the law.
+    const href = e.status === 'live' && e.href ? e.href : e.sources[e.sources.length - 1]!.href;
+    // Where the state's own list says a filer did not report, the row says so beside what is posted.
+    // A row keeps only the sentences its listed sources back: Washington's survey is not among its sources yet,
+    // so its row stops after the first sentence until the survey's page is listed.
+    const kept = UNTIL_SOURCED[s.code] ? e.publicNow.split(/(?<=\.)\s+/).slice(0, UNTIL_SOURCED[s.code]).join(' ') : e.publicNow;
+    const say = e.listingNote ? `${kept} ${e.listingNote.label}: “${e.listingNote.quote}”.` : kept;
+    return { href, title: s.name, say, meta: held };
+  });
+/** The official sources of a kind's states, and the state's laws page where it has one. */
+const sourceRows = (g: (typeof groups)[number]): LinkRow[] =>
+  g.states.flatMap((s) => {
+    const own = (STATE_REGISTRY[s.code]!.sources ?? []).map((src) => ({ href: src.href, title: src.label, say: s.name }));
+    return lawsOf(laws, s.code).length > 0 ? [...own, { href: lawsPath(s.code), title: 'All 340B laws', say: s.name }] : own;
+  });
 ---
 
-<Base title="340B Scorecard: filings by state" crumbs={[{ name: 'Scorecard', path: '/scorecard/' }]} description="The 340B Scorecard and the states with a reporting law, grouped by what each state makes public. Pick a state to see what its filers reported, or what the state published about them. Each filed figure links to its source page; calculated figures link to the page they use; group totals link to the method.">
-  <PageHead title="Scorecard" trail={[{ label: '340B Scorecard' }]}>
-    <p class="lede">States report 340B figures in different ways. Some post each filer's report, some publish one report of their own, some publish totals only, and some have a law and nothing public yet. Pick a state to see what it makes public. Each filed figure links to its source page; calculated figures link to the page they use; group totals link to the method.</p>
-  </PageHead>
+<KPage
+  type="hub"
+  title="340B Scorecard: filings by state"
+  crumbs={[{ name: 'Scorecard', path: '/scorecard/' }]}
+  description="The 340B Scorecard and the states with a reporting law, grouped by what each state makes public. Pick a state to see what it makes public."
+>
+  <KHead
+    slot="head"
+    title="Scorecard"
+    trail={[{ label: 'ClinX', href: '/' }, { label: '340B Scorecard' }]}
+    why="States report 340B figures in different ways. Some post each filer’s report, some publish one report of their own, some publish totals only, and some have a law and nothing public yet."
+    reader="Clinic and hospital 340B program staff, and people who follow a state’s reporting law,"
+    use="use this page to open a state and see what it makes public."
+  />
 
-  <div class="states">
-    <div class="hero-map">
-      <StateMap
-        strip
-        svg={tileMapSvg('scorecard-map')}
-        legend={[{ tone: 'has', label: 'In the scorecard' }, { tone: 'next', label: 'Has a 340B reporting law' }, { tone: 'none', label: 'Neither yet' }]}
-        rest={{ note: 'Point at a state to see what it makes public.' }}
-        cards={scorecardMapCards()}
-      />
-    </div>
-    <nav class="reporting-index" aria-label="Kinds of state reporting">
-      <h2 class="label">{numberWordCap(live.length + law.length)} states, four kinds of reporting</h2>
-      <ol>
-        {
-          groups.map((g) => (
-            <li>
-              <a href={`#${g.id}`}>
-                <strong>{g.label}</strong>
-                <span class="reporting-index-states">{g.states.map((s) => s.name).join(', ')}</span>
-                <Arrow />
-              </a>
-            </li>
-          ))
-        }
-      </ol>
-      <div class="note">
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" stroke="currentColor" stroke-width="2" /><path d="M10 9v5M10 6v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
-        <div>
-          <p><strong>Each state has its own form.</strong> Figures are shown in each state's own terms and are not added up across states.</p>
-        </div>
-      </div>
-    </nav>
-  </div>
+  <KFindings slot="findings" items={findings} />
+
+  <KSplit id="kinds" label="Pick a state" title={`${numberWordCap(live.length + law.length)} states, four kinds of reporting`}>
+    <Fragment slot="say">
+      <KNoted>
+        <KLinks label="Kinds of state reporting" rows={groups.map((g) => ({ href: `#${g.id}`, title: g.label, say: g.states.map((s) => s.name).join(', ') }))} />
+        <Fragment slot="note"><strong>Each state has its own form.</strong> Figures are shown in each state's own terms and are not added up across states.</Fragment>
+      </KNoted>
+    </Fragment>
+    <KMap
+      svg={mapSvg}
+      legend={[{ tone: 'has', label: 'In the scorecard' }, { tone: 'next', label: 'Has a 340B reporting law' }, { tone: 'none', label: 'Not on this page' }]}
+      rest={`A solid tile opens that state in the scorecard. A tile with a border has a reporting law and does not open.${elsewhereLine ? ` ${elsewhereLine}` : ''}`}
+      cards={scorecardMapCards()}
+    />
+  </KSplit>
 
   {
     groups.map((g) => (
-      <section class="section reporting-kind" id={g.id} aria-labelledby={`${g.id}-title`}>
-        <div class="section-head">
-          <h2 id={`${g.id}-title`}>{g.label}</h2>
-          <p>{numberWordCap(g.states.length)} {g.states.length === 1 ? 'state' : 'states'}</p>
-        </div>
-        <p class="reporting-say">{g.description}</p>
-        <StateStandings group={g.id} counts={counts} />
-      </section>
+      <KSection id={g.id} title={g.label} point={g.description} label={`${numberWordCap(g.states.length)} ${g.states.length === 1 ? 'state' : 'states'}`}>
+        <KLinks label={`States: ${g.label}`} rows={stateRows(g)} />
+        <KMore title={`Where each law stands: ${g.states.map((s) => s.name).join(', ')}`}>
+          <KTable
+            id={`${g.id}-law`}
+            title={`The law in each state: ${g.label}`}
+            quiet
+            columns={[{ key: 'state', label: 'State', kind: 'words' }, { key: 'stands', label: 'Who reports, to whom, and what is published', kind: 'words' }]}
+            rows={g.states.map((s) => ({ state: s.name, stands: STATE_REGISTRY[s.code]!.stands! }))}
+            source={registryFile}
+          />
+        </KMore>
+        <KLinks label={`Official sources: ${g.label}`} rows={sourceRows(g)} />
+      </KSection>
     ))
   }
-  <p class="scale-note standings-note">
-    <span>Read from each state's law and the state's own pages between 11 and {readOn}. The same facts are in the open file <a href="/data/340b-reporting-states.json">340b-reporting-states.json</a>.</span>
-    <Draft />
-  </p>
 
-  <section class="section" aria-labelledby="laws-title">
-    <div class="section-head">
-      <h2 id="laws-title">Every state law we read and kept on 340B</h2>
-      <p>Reporting is one kind of law. Contract pharmacy, payer and Medicaid laws are listed too. {laws.notListed.length} more mentions are in the <a href="/data/state-laws-not-listed.csv">not-listed file</a>, each with the reason it was left out.</p>
-    </div>
-    <a class="law-door" href={LAWS_HOME}>
-      <strong>{laws.laws.length} laws in {lawStates} states</strong>
-      <span>What each law does, who it applies to and where to read it.</span>
-      <svg viewBox="0 0 18 18" fill="none" aria-hidden="true" focusable="false"><path d="M3 9h12M10 4l5 5-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
-    </a>
-  </section>
+  <KSection id="laws" title="Every state law we read and kept on 340B" point="Reporting is one kind of law. Contract pharmacy, payer and Medicaid laws are listed too.">
+    <KLinks rows={[{ href: LAWS_HOME, title: `${laws.laws.length} laws in ${lawStates} states`, say: `What each law does, who it applies to and where to read it. ${laws.notListed.length} more items are in the not-listed file below, each with the reason it was left out.` }]} />
+  </KSection>
 
-  <section class="section" aria-labelledby="corrections-title">
-    <div class="section-head">
-      <h2 id="corrections-title">Corrections, 1 Dec 2026</h2>
-    </div>
-    <p class="reporting-say">This page said every figure links to the public file it came from. Filed figures do; calculated figures link to the page they use, and group totals link to the method. The laws heading said every state law that names 340B. It lists the laws we read and kept, and now points to the {laws.notListed.length} mentions left out, with the reason for each.</p>
-  </section>
-</Base>
+  <KDownloads
+    slot="downloads"
+    point={`The states were read from each state's law and the state's own pages between 11 and ${readOn}.`}
+    files={[
+      { href: '/data/340b-reporting-states.json', file: '340b-reporting-states.json', holds: 'The states on this page: kind of reporting, what is public now, and the official sources', date: readOn },
+      { href: '/data/state-laws-not-listed.csv', file: 'state-laws-not-listed.csv', holds: `The ${laws.notListed.length} items left out of the laws list, each with the reason`, date: lawsReadOn },
+    ]}
+  />
+
+  <KCorrection slot="corrections" date="1 December 2026" iso="2026-12-01">
+    This page said every figure links to the public file it came from. Filed figures do; calculated figures link to the page they use, and group totals link to the method. The laws heading said every state law that names 340B. It lists the laws we read and kept, and now points to the {laws.notListed.length} items left out, with the reason for each.
+  </KCorrection>
+</KPage>

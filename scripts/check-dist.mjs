@@ -562,6 +562,15 @@ else {
     if (JSON.stringify(groupIds) !== JSON.stringify(REPORTING_GROUP_IDS)) fail(where, `the groups are not ${REPORTING_GROUP_IDS.join(', ')}`);
     for (const g of doc.groups ?? []) if (!text(g.label) || !text(g.description)) fail(where, `group ${g.id} has no label or description`);
     const scorecard = existsSync(join(dist, 'scorecard', 'index.html')) ? readFileSync(join(dist, 'scorecard', 'index.html'), 'utf8') : '';
+    // The page's kind sections: <section id="<group>"> holds one row per state, its title the state's name.
+    const unescape = (t) => t.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+    const kindRows = new Map();
+    for (const m of scorecard.matchAll(/<section\b[^>]*\bid="([a-z-]+)"[^>]*>([\s\S]*?)<\/section>/g)) {
+      if (!REPORTING_GROUP_IDS.includes(m[1])) continue;
+      const rows = /<ul class="k-rows"[^>]*>([\s\S]*?)<\/ul>/.exec(m[2])?.[1] ?? '';
+      kindRows.set(m[1], [...rows.matchAll(/<span class="k-row-main"><strong>([^<]+)<\/strong>/g)].map((r) => unescape(r[1])));
+    }
+    if (scorecard && kindRows.size !== REPORTING_GROUP_IDS.length) fail(where, `the Scorecard page has ${kindRows.size} kind sections, not ${REPORTING_GROUP_IDS.length}`);
     const seenStates = new Set();
     for (const st of doc.states ?? []) {
       const at = `${where}: ${st.state}`;
@@ -577,10 +586,10 @@ else {
         else if (!existsSync(join(dist, 'scorecard', st.state.toLowerCase(), 'index.html'))) fail(at, 'scorecard_url names a page that is not built');
       } else if (st.scorecard_url !== null) fail(at, 'scorecard_url must be null where the Scorecard holds no figures');
       if (!Array.isArray(st.sources) || st.sources.length === 0 || st.sources.some((x) => !text(x.label) || !/^https:\/\/\S+$/.test(x.url ?? ''))) fail(at, 'sources need a label and an https address');
-      if (!scorecard.includes(`id="state-${(st.state ?? '').toLowerCase()}"`)) fail(at, 'is not shown on the Scorecard page');
+      if (!(kindRows.get(st.group) ?? []).includes(st.name)) fail(at, `is not shown on the Scorecard page under its kind (${st.group})`);
     }
-    // The other way: every state the Scorecard page shows under a kind is in the file.
-    for (const m of scorecard.matchAll(/class="standing [^"]*" id="state-([a-z]{2})"/g)) if (!seenStates.has(m[1].toUpperCase())) fail(where, `${m[1].toUpperCase()} is on the Scorecard page but not in the file`);
+    // The other way: every state the Scorecard page shows under a kind is in the file, under that kind.
+    for (const [group, names] of kindRows) for (const name of names) if (!(doc.states ?? []).some((st) => st.name === name && st.group === group)) fail(where, `${name} is on the Scorecard page under ${group} but not in the file under it`);
   }
 }
 

@@ -11,7 +11,8 @@ import { escapeXml, plainText, slugify } from './markdown';
 
 // A web address as escaped text: http or https, up to a space, a quote or an angle bracket.
 const WEB = 'https?://(?:(?!&gt;|&lt;|&quot;)[^\\s<>"])+';
-const LINK = new RegExp(`\\[([^\\]]+)\\]\\((${WEB})\\)`, 'g');
+// In [text](address) the address ends at the first ")", so a link inside parentheses keeps the closing one as text.
+const LINK = new RegExp(`\\[([^\\]]+)\\]\\((https?://(?:(?!&gt;|&lt;|&quot;)[^\\s<>"()])+)\\)`, 'g');
 const AUTOLINK = new RegExp(`&lt;(${WEB})&gt;`, 'g');
 
 /** One line's marks as HTML. All text is escaped first, so a link's address is escaped as its href. */

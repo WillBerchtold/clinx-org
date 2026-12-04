@@ -44,4 +44,7 @@ describe('inlineHtml', () => {
     const line = 'a <b> & `c` **d** [e](f)';
     expect(inlineHtml(line)).toBe(renderInline(line));
   });
+  it('ends a link\'s address at its own closing parenthesis, inside parentheses', () => {
+    expect(inlineHtml('website ([https://a.example/x](https://a.example/x)) and')).toBe('website (<a href="https://a.example/x">https://a.example/x</a>) and');
+  });
 });

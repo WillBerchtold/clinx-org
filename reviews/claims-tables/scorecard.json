@@ -19,7 +19,7 @@
       "page": "/scorecard/",
       "text": "Clinic and hospital 340B program staff, and people who follow a state’s reporting law, use this page to open a state and see what it makes public.",
       "source": "The page's own statement of its reader and use; not a measured figure.",
-      "check": "Every state on the page links to its scorecard page (live) or an official source (law only), and each row says what the state makes public (publicNow)."
+      "check": "Every state on the page links to its scorecard page (live) or an official source (law only). The map's sentence for a state says what it makes public; the state's row has its name, its count line or label, and its link."
     },
     {
       "id": "C3",
@@ -66,16 +66,16 @@
     {
       "id": "C9",
       "page": "/scorecard/",
-      "text": "A solid tile opens that state in the scorecard. A tile with a border has a reporting law and does not open.",
-      "source": "src/lib/states.ts (scorecardTile: a live state's tile has tone 'has' and links to its page)",
-      "check": "scorecardTile makes a link only for a live state with an href; those tiles are solid accent (kit.css map tones). Law-only tiles are drawn with a wash and an accent border and are not links."
+      "text": "The states in the scorecard are Idaho, Maine, Minnesota, Ohio, Rhode Island and Vermont.",
+      "source": "src/lib/states.ts (STATE_REGISTRY: status of each state); src/pages/scorecard/index.astro (inScorecardLine)",
+      "check": "Named from the registry: the states with status 'live' are Idaho, Maine, Minnesota, Ohio, Rhode Island and Vermont. The same six are the map's links and the rows marked 'In the scorecard'."
     },
     {
       "id": "C10",
       "page": "/scorecard/",
       "text": "In the scorecard",
-      "source": "src/lib/states.ts (tileMapSvg, scorecardMapCards)",
-      "check": "One of the map's legend labels; the legend and each state's line come from tileMapSvg and scorecardMapCards, unchanged from the old page. Unchanged from the old page: same function, same legend labels."
+      "source": "src/pages/scorecard/index.astro (the count line of a state's row)",
+      "check": "Opens the count line in each live state's row; the page writes it only for a state whose registry status is live."
     },
     {
       "id": "C11",
@@ -83,13 +83,6 @@
       "text": "The state puts the figures in one report of its own and names the entities in it.",
       "source": "src/lib/states.ts (REPORTING_GROUPS label and description)",
       "check": "Sample of the four group descriptions (REPORTING_GROUPS), printed as typed; the other three are checked the same way. Printed as typed in the registry, unchanged."
-    },
-    {
-      "id": "C12",
-      "page": "/scorecard/",
-      "text": "Nothing yet. On the Department of Health's page, the part for these reports says \"Coming soon!\" and holds no file. It was read on November 16, 2026.",
-      "source": "src/lib/states.ts (publicNow, VISIBILITY_LABEL); src/lib/data.ts (the same count the old page built in countIn)",
-      "check": "Sample of a state row's say (publicNow, here Indiana), printed as typed. Each live row's figure is the old page's line: 'In the scorecard: <count> · <summary>', the same count function (countIn) and the registry's summary, so a count inside a state's own report (Idaho's 62 submissions, Maine's 27 hospitals) is read with its summary. A law-only row's figure is VISIBILITY_LABEL. A law-only row opens the last official source the registry lists: the department's page for Colorado and Indiana, where the reports are to appear, else the law. Washington's 'partial' label is printed as 'Some figures by filer, set by law; none posted yet', which is what its row says. A live row's summary drops any part that repeats the count (Ohio)."
     },
     {
       "id": "C13",
@@ -136,9 +129,9 @@
     {
       "id": "C19",
       "page": "/scorecard/",
-      "text": "In the scorecard: 62 submissions · 2025 data · statewide totals, from the state's report",
-      "source": "src/lib/data.ts and src/lib/forms.ts (countIn: Idaho's received_count cell, line_items.csv); src/lib/states.ts (Idaho summary)",
-      "check": "Sample of a live row's figure (here Idaho). Recomputed for all six: Ohio 241 workbooks (filings.csv), Rhode Island 14 filings, Vermont 13 reports, Minnesota 26 rows in two years (2024 view, 2 report years), Idaho 62 submissions and Maine 27 hospitals (summary cells in line_items.csv). Each is followed by the registry summary, as on the old page."
+      "text": "In the scorecard: 62 submissions",
+      "source": "src/lib/data.ts and src/lib/forms.ts (countIn: Idaho's received_count cell, line_items.csv)",
+      "check": "Sample of a live row's figure (here Idaho). Recomputed for all six: Ohio 241 workbooks (filings.csv), Rhode Island 14 filings, Vermont 13 reports, Minnesota 26 rows in the latest year (the 2024 view; filings.csv holds 26 rows for each of 2024 and 2023, and the line counts the latest year only), Idaho 62 submissions and Maine 27 hospitals (summary cells in line_items.csv). The year and the kind of report are in the state's sentence on the map."
     },
     {
       "id": "C20",
@@ -152,28 +145,133 @@
       "page": "/scorecard/",
       "text": "The laws table also tags laws in California and Virginia as reporting. This page does not cover those states yet.",
       "source": "src/data/dataset/340b-state-laws.json (laws whose kinds include reporting); src/lib/states.ts (STATE_REGISTRY)",
-      "check": "Computed at build: the states of laws tagged reporting (CA, CO, HI, ID, IL, IN, ME, MN, OH, RI, VA, VT, WA) less the registry's 11 leave California (ca-2024-prop34) and Virginia (va-2026-hb30). The same sentence is added to the map's screen-reader text, and the legend's plain tiles read 'Not on this page'."
+      "check": "Computed at build: the states of laws tagged reporting (CA, CO, HI, ID, IL, IN, ME, MN, OH, RI, VA, VT, WA) less the registry's 11 leave California (ca-2024-prop34) and Virginia (va-2026-hb30). The same sentence is added to the map's screen-reader text, and the key's plain states read 'Not on this page'."
     },
     {
       "id": "C22",
       "page": "/scorecard/",
       "text": "Not on this page",
-      "source": "src/lib/states.ts (scorecardTile: tone 'none' for every state outside the registry)",
-      "check": "The plain tiles are the states with no registry entry. It says only that they are not on this page; C21 names the two with a reporting law in the laws table."
+      "source": "src/lib/scorecard-map.ts (scorecardTile: tone 'none' for every state outside the registry)",
+      "check": "The plain states are the states with no registry entry. It says only that they are not on this page; C21 names the two with a reporting law in the laws table."
     },
     {
       "id": "C23",
       "page": "/scorecard/",
       "text": "The Board's list of the reports: “Brattleboro Memorial Hospital - did not report in 2026 for FY 2025”.",
       "source": "src/lib/states.ts (Vermont listingNote: the Board's list, quoted)",
-      "check": "The quote and its label are the registry's, as the Vermont scorecard page shows them; added to Vermont's row so 'Each hospital's one-page financial detail' is read beside the one that did not report."
+      "check": "The quote and its label are the registry's, as the Vermont scorecard page shows them; kept on Vermont's row so 'Each hospital's one-page financial detail' is read beside the one that did not report."
     },
     {
       "id": "C24",
       "page": "/scorecard/",
-      "text": "No report under the law yet.",
-      "source": "src/lib/states.ts (Washington publicNow, first sentence); Chapter 227, Laws of 2026 (the row's link)",
-      "check": "Washington's row keeps the first sentence of the registry's text. The registry's sentence about a December 2024 survey is left off this page until the survey's own page is among Washington's sources, so no figure stands without a source."
+      "text": "No report under the law yet. The law took effect on June 11, 2026.",
+      "source": "src/lib/scorecard-hub.ts (MAP_NOTES.WA); src/lib/states.ts (Washington publicNow, first sentence); Chapter 227, Laws of 2026 (the row's link)",
+      "check": "Washington's row has its name, its label and its link, and no line of its own: its sentence on the map holds the first sentence of the registry's text. The registry's sentence about a December 2024 survey is left off this page until the survey's own page is among Washington's sources, so no figure stands without a source."
+    },
+    {
+      "id": "C25",
+      "page": "/scorecard/",
+      "text": "Every filer's report posted",
+      "source": "src/lib/scorecard-map.ts (SCORECARD_MAP_KEY, scorecardTile); src/lib/states.ts (REPORTING_GROUPS)",
+      "check": "Key label for the solid ink: the live states of the group own-reports (OH, RI, VT), whose group label is \"Each filer's own report is posted\"."
+    },
+    {
+      "id": "C26",
+      "page": "/scorecard/",
+      "text": "A figure per named entity",
+      "source": "src/lib/scorecard-map.ts (SCORECARD_MAP_KEY, scorecardTile); src/lib/states.ts (REPORTING_GROUPS)",
+      "check": "Key label for the ink in lines: the live state of the group named-in-state-report (MN), 'One state report with a figure for each named entity'."
+    },
+    {
+      "id": "C27",
+      "page": "/scorecard/",
+      "text": "Statewide totals",
+      "source": "src/lib/scorecard-map.ts (SCORECARD_MAP_KEY, scorecardTile); src/lib/states.ts (REPORTING_GROUPS)",
+      "check": "Key label for the ink in dots: the live states of the group state-totals (ID, ME). Hawaii and Indiana are in that group by law but have no report, so they are drawn with the dashed edge, not in dots."
+    },
+    {
+      "id": "C28",
+      "page": "/scorecard/",
+      "text": "A reporting law, no report in the scorecard",
+      "source": "src/lib/scorecard-map.ts (SCORECARD_MAP_KEY, scorecardTile)",
+      "check": "Key label for the dashed edge: the five states whose registry status is law (CO, HI, IL, IN, WA); none has a page in the scorecard."
+    },
+    {
+      "id": "C29",
+      "page": "/scorecard/",
+      "text": "Each covered entity's report for calendar year 2025, posted as a workbook.",
+      "source": "src/lib/scorecard-hub.ts (MAP_NOTES.OH); src/lib/states.ts (STATE_REGISTRY.OH: publicNow, stands)",
+      "check": "Shorter form of Ohio's publicNow: 'the Department of Health has posted each covered entity's report: 241 Excel workbooks for calendar year 2025'. The count of workbooks is on Ohio's row."
+    },
+    {
+      "id": "C30",
+      "page": "/scorecard/",
+      "text": "Each covered entity's own report for calendar year 2025, with every schedule.",
+      "source": "src/lib/scorecard-hub.ts (MAP_NOTES.RI); src/lib/states.ts (STATE_REGISTRY.RI: publicNow, stands)",
+      "check": "Shorter form of Rhode Island's publicNow: 'Each covered entity's own report for calendar year 2025, as a PDF on the state's Form RIOAG-340B, with every schedule.'"
+    },
+    {
+      "id": "C31",
+      "page": "/scorecard/",
+      "text": "Each reporting hospital's one-page financial detail for its 2025 fiscal year. The state marks it draft.",
+      "source": "src/lib/scorecard-hub.ts (MAP_NOTES.VT); src/lib/states.ts (STATE_REGISTRY.VT: publicNow, stands)",
+      "check": "Shorter form of Vermont's publicNow: 'Each hospital's one-page financial detail for fiscal year 2025, marked draft by the state'."
+    },
+    {
+      "id": "C32",
+      "page": "/scorecard/",
+      "text": "One net 340B revenue figure for each entity the state's reports name, for 2024 and for 2023.",
+      "source": "src/lib/scorecard-hub.ts (MAP_NOTES.MN); src/lib/states.ts (STATE_REGISTRY.MN: publicNow, stands)",
+      "check": "Shorter form of Minnesota's publicNow: 'one net 340B revenue figure for each entity it names … ClinX shows two years: the report for 2024 data and the earlier one … for 2023 data.'"
+    },
+    {
+      "id": "C33",
+      "page": "/scorecard/",
+      "text": "One report for 2025 from the State Controller: all covered entities added together.",
+      "source": "src/lib/scorecard-hub.ts (MAP_NOTES.ID); src/lib/states.ts (STATE_REGISTRY.ID: publicNow, stands)",
+      "check": "Idaho's publicNow: 'The State Controller's report for 2025, with the figures of all covered entities added together.'"
+    },
+    {
+      "id": "C34",
+      "page": "/scorecard/",
+      "text": "Four totals for the hospitals added together, and two lists of drugs, for fiscal year 2024.",
+      "source": "src/lib/scorecard-hub.ts (MAP_NOTES.ME); src/lib/states.ts (STATE_REGISTRY.ME: publicNow, stands)",
+      "check": "Maine's publicNow: the first annual report 'for fiscal year 2024 … gives four totals for the 27 hospitals added together, a list of the most costly drugs and a list of the most frequently dispensed drugs'. The count of hospitals is on Maine's row."
+    },
+    {
+      "id": "C35",
+      "page": "/scorecard/",
+      "text": "Nothing yet. The first yearly report is due no later than October 1, 2027.",
+      "source": "src/lib/scorecard-hub.ts (MAP_NOTES.HI); src/lib/states.ts (STATE_REGISTRY.HI: publicNow, stands)",
+      "check": "Hawaii's publicNow: 'Nothing yet. The first yearly report of the figures added together is due no later than October 1, 2027.'"
+    },
+    {
+      "id": "C36",
+      "page": "/scorecard/",
+      "text": "The state's page for these reports held a report file on December 4, 2026.",
+      "source": "src/lib/scorecard-hub.ts (MAP_NOTES.IN); the Indiana Department of Health's page, https://www.in.gov/health/cshcr/reports-on-healthcare-facilities/, read on December 4, 2026",
+      "check": "Read on December 4, 2026: under '340B Drug Pricing Program Reports (State Form 9900387)' the page links one file, 'IDOH 340B Report FINAL 11-15-26.pdf'. The sentence says only that a file is there; it gives no figure from the file. The registry's text for Indiana (publicNow and stands in src/lib/states.ts) was read on November 16, 2026 and still says none has been posted; it is owed a correction of its own."
+    },
+    {
+      "id": "C37",
+      "page": "/scorecard/",
+      "text": "No 340B figure is known to be public. The first figures were due to the state on July 1, 2026.",
+      "source": "src/lib/scorecard-hub.ts (MAP_NOTES.CO); src/lib/states.ts (STATE_REGISTRY.CO: publicNow, stands)",
+      "check": "Colorado's publicNow: 'No 340B figure is known to be public. The first figures were due to the state on July 1, 2026, for fiscal year 2024.' It says due, not sent."
+    },
+    {
+      "id": "C38",
+      "page": "/scorecard/",
+      "text": "Nothing is public yet. The first reports can be expected by August 1, 2027.",
+      "source": "src/lib/scorecard-hub.ts (MAP_NOTES.IL); src/lib/states.ts (STATE_REGISTRY.IL: publicNow, stands)",
+      "check": "Illinois's publicNow, word for word but for 'to the General Assembly', which this page leaves to Illinois's line under 'Where each law stands'. The date is a reading of the act's dates, as Illinois's line under 'Where each law stands' on this page says in full."
+    },
+    {
+      "id": "C39",
+      "page": "/scorecard/",
+      "text": "No report under the law yet. The law took effect on June 11, 2026.",
+      "source": "src/lib/scorecard-hub.ts (MAP_NOTES.WA); src/lib/states.ts (STATE_REGISTRY.WA: publicNow, stands)",
+      "check": "Washington's publicNow opens 'No report under the law yet.'; its stands gives 'a law that took effect on June 11, 2026'."
     }
   ]
 }

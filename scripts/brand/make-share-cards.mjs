@@ -27,6 +27,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = resolve(here, '../../public/brand/share');
 const list = JSON.parse(readFileSync(join(here, 'share-cards.json'), 'utf8'));
+// The outlines of the states, read from the same file the site's map is drawn from.
+const shapes = Object.fromEntries([...readFileSync(resolve(here, '../../src/lib/state-shapes.ts'), 'utf8').matchAll(/^  ([A-Z]{2}): \{ d: '([^']+)'/gm)].map(([, code, d]) => [code, d]));
+if (Object.keys(shapes).length !== 51) throw new Error('src/lib/state-shapes.ts should hold 51 outlines');
 const [toolsFolder, ...only] = process.argv.slice(2);
 if (!toolsFolder) {
   console.error('Give the folder where playwright-core is installed. See the top of this file.');
@@ -50,7 +53,7 @@ try {
     if (only.length > 0 && !only.includes(card.id)) continue;
     // A fresh page for each card, so the card handed in is the one the page draws.
     const page = await browser.newPage({ viewport: { width: list.width, height: list.height }, deviceScaleFactor: 1 });
-    await page.addInitScript((c) => { window.CARD = c; }, { ...card, bright: list.bright, where: card.id === 'home' ? 'clinx.org' : `clinx.org${card.paths[0]}` });
+    await page.addInitScript((c) => { window.CARD = c; }, { ...card, bright: list.bright, shapes, where: card.id === 'home' ? 'clinx.org' : `clinx.org${card.paths[0]}` });
     await page.goto(pathToFileURL(join(here, 'share-cards.html')).href, { waitUntil: 'load' });
     await page.evaluate(() => document.fonts.ready);
     const file = join(out, `${card.id}.png`);

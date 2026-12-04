@@ -97,4 +97,16 @@ describe('kinds of reporting', () => {
     // No person's name, address or number goes in the file.
     expect(statesFileText('https://clinx.org')).not.toMatch(/@[a-z0-9-]+\.|\b\d{3}[-. ]\d{3}[-. ]\d{4}\b/i);
   });
+
+  it('draws every state from its outline on the outline map', async () => {
+    const { atlasMapSvg } = await import('../src/lib/atlas-map');
+    const { STATE_SHAPES } = await import('../src/lib/state-shapes');
+    for (const s of STATES) {
+      expect(STATE_SHAPES[s.code]?.d, s.code).toMatch(/^M/);
+      expect(STATE_SHAPES[s.code]?.at.every((n) => Number.isFinite(n)), s.code).toBe(true);
+    }
+    expect(Object.keys(STATE_SHAPES).length).toBe(51);
+    const svg = atlasMapSvg({ id: 't', title: 'T', desc: 'D', tile: () => ({ tone: 'none' }) });
+    expect(svg.split('class="land"').length - 1).toBe(51);
+  });
 });

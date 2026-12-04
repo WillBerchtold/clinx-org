@@ -15,9 +15,10 @@ import KLinks from '../../components/kit/KLinks.astro';
 import KTable from '../../components/kit/KTable.astro';
 import KDownloads from '../../components/kit/KDownloads.astro';
 import KSideNav from '../../components/kit/KSideNav.astro';
-import KMap from '../../components/kit/KMap.astro';
+import KAtlasMap from '../../components/kit/KAtlasMap.astro';
 import KCorrection from '../../components/kit/KCorrection.astro';
-import { STATES, stateMapSvg } from '../../lib/state-map';
+import { atlasMapSvg } from '../../lib/atlas-map';
+import { STATES } from '../../lib/state-map';
 import { count, type Download, type Finding, type LinkRow, type Source } from '../../lib/kit';
 import { formatDate } from '../../lib/data';
 import { stateName } from '../../lib/states';
@@ -122,10 +123,10 @@ const doors: LinkRow[] = [
 
 // The map: a filled tile is a state where a bill became law; an outlined one, a state with bills and no law from them.
 const lawCount = new Map(byState.map((s) => [s.code, s]));
-const mapSvg = stateMapSvg({
+const mapSvg = atlasMapSvg({
   id: 'bills-map',
   title: 'States with a bill that names 340B',
-  desc: `A grid of the 50 states and the District of Columbia. A bill became law in: ${byState.filter((s) => s.law > 0).map((s) => s.name).sort().join(', ')}. Bills, none became law: ${byState.filter((s) => s.law === 0).map((s) => s.name).sort().join(', ')}.`,
+  desc: `A map of the 50 states and the District of Columbia. A bill became law in: ${byState.filter((s) => s.law > 0).map((s) => s.name).sort().join(', ')}. Bills, none became law: ${byState.filter((s) => s.law === 0).map((s) => s.name).sort().join(', ')}.`,
   tile: (place) => {
     const s = lawCount.get(place.code);
     if (!s) return { tone: 'none' };
@@ -208,7 +209,7 @@ const side = {
       <p>{`${count(noLaw.length)} of the ${count(byState.length)} states with bills have none that became law, among them ${names(noLawTop.map((s) => `${s.name} (${words(s.bills, 'bill', 'bills')})`))}; ${count(noLawWithLawPage)} of the ${count(noLaw.length)} already have a 340B law, listed under State laws.`}</p>
     </Fragment>
     <KNoted>
-      <KMap
+      <KAtlasMap
         svg={mapSvg}
         legend={[{ tone: 'has', label: 'A bill that names 340B became law' }, { tone: 'next', label: 'Bills, none became law' }, { tone: 'none', label: 'No bill listed' }]}
         rest={`${count(noBillTiles)} of the 50 states and the District of Columbia have no bill listed.`}
@@ -291,7 +292,7 @@ const side = {
   <KDownloads slot="downloads" files={downloads} point="Every bill here, free to download, check and build on." />
 
   <KCorrection slot="corrections" date="3 December 2026" iso="2026-12-03">
-    This page counted 222 state bills in 43 legislatures; it now counts 206 in 42, with Virginia now among them and Louisiana and South Carolina no longer, and 36 became law, not 33. Eight bills of Hawaii’s and Oklahoma’s two-year legislatures were listed once for each year and are now listed once; ten listings that are not bills, such as resolutions, amendments, a docket number and requests for a bill to be drafted, are removed; two laws the search had missed, Oregon HB 3409 and Virginia HB 30, are added; and Oklahoma HB 2048 is law, after both chambers overrode the veto on 29 May 2025. The <a href="/data/#corrections-bills">correction on the data page</a> names each one.
+    This page counted 222 state bills in 43 legislatures; after the correction it counted 206 in 42, with Virginia among them and Louisiana and South Carolina no longer, and 36 that became law, not 33. Eight bills of Hawaii’s and Oklahoma’s two-year legislatures were listed once for each year and are now listed once; ten listings that are not bills, such as resolutions, amendments, a docket number and requests for a bill to be drafted, are removed; two laws the search had missed, Oregon HB 3409 and Virginia HB 30, are added; and Oklahoma HB 2048 is law, after both chambers overrode the veto on 29 May 2025. The <a href="/data/#corrections-bills">correction on the data page</a> names each one.
   </KCorrection>
 
   <KSideNav slot="aside" back={side.back} groups={side.groups} />

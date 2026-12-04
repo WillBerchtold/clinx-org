@@ -1,159 +1,128 @@
 {
- "template": "index",
- "hash": "sha256:87b1ec6881d96993262c7b5725ae55fb20eac51fca6a405a09bf51f0ed03c118",
- "date": "2026-12-03",
- "verdict": "PASS",
- "reviewer": {
-  "role": "checker",
-  "agent": "checker-kit-downloads-anchors",
-  "run": "aa78ad96d8869d35b",
-  "date": "2026-12-03"
- },
- "builder": {
-  "agent": "git:a08213f"
- },
- "samples": [
-  "/"
- ],
- "summary": "Delta: page source equal to origin/main; hash moved through KDownloads.astro, kit.ts and kit.css. The page draws no KDownloads. Measures equal the record. Looked at the 1366-light first screen. No new finding.",
- "rubric": {
-  "U1": {
-   "result": "PASS",
-   "note": "Carried; head unchanged in the shot."
+  "template": "index",
+  "hash": "sha256:ade7b2ffc2f9bcb39701f98a2b2ce4a375b226a141954a77e604f20ed88422a7",
+  "date": "2026-12-04",
+  "verdict": "PASS",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-atlas-home-08",
+    "run": "aecc9f58d635b4532",
+    "date": "2026-12-04"
   },
-  "U2": {
-   "result": "PASS",
-   "note": "Carried."
+  "builder": {
+    "agent": "git:f757183"
   },
-  "U3": {
-   "result": "PASS",
-   "note": "Carried; links 40 in total, 1 external, as recorded."
+  "samples": [
+    "/"
+  ],
+  "summary": "On the home page the only change is the state map. It is now drawn from state outlines through scorecardMapSvg, and the page loads atlas-map.css. I took the map's SVG out of both served pages and compared the rest of the HTML with main's: the only extra line is the added stylesheet link, so the hero, findings, list of kinds, note and all other text are main's. I read the map in all four views at 1366 and 375 px, light and dark, and cropped it to look closely. Every code is readable and nothing overlaps or is cut off. The codes of the small north-eastern states sit beside the map with a line to their state. The key matches the fills: solid ink for the six scorecard states, a dashed edge for the five states with a law, and the grey land colour for Neither. Map text contrast works out at 5.25:1 or better in both themes. Two low findings: when the pointer is on one of the eleven marked states the line under the map goes blank, which also happens on main, and Hawaii's dashed edge is hard to see at this scale.",
+  "rubric": {
+    "U1": {
+      "result": "PASS",
+      "note": "First screen at 1366 light (sample1-1366-light-first-screen.png) names the reader: 'Clinic finance, compliance and operations staff use ClinX to look up what was filed in public...', after a why-it-matters paragraph. The text is the same as main's (HTML compared with the map SVG taken out; the only difference is one stylesheet link)."
+    },
+    "U2": {
+      "result": "N/A",
+      "note": "The home page is a hub, not a data page. It shows no dataset, years or rows to work. What it does let a reader do: pick a state (6 map links to /scorecard/<state>/) and pick a kind of reporting (4 list rows to /scorecard/#<kind>). Both are the same counts as on main's build."
+    },
+    "U3": {
+      "result": "PASS",
+      "note": "Each of the four findings has its own source link (/scorecard/, /bills/, /tools/, /privacy/). The map's note ends 'Source: the list of states in the 340B Scorecard' and links to /scorecard/. Each scorecard state on the map is one click from its scorecard page. Unchanged from main apart from the map's drawing."
+    },
+    "U4": {
+      "result": "PASS",
+      "note": "Four headline figures lead the page. I recomputed the first from the page's own content. The 6 states in the scorecard match the 6 map links (id, me, mn, oh, ri, vt from curl) and the list rows: own reports OH, RI, VT (3) + MN (1) + ID and ME of the totals-only row (2) = 6. The map line 'of eleven with a reporting law' also checks: the four list rows name 3+1+4+3 = 11 states, and that is 6 + 5 law states (CO, HI, IL, IN, WA, as the map's desc lists them). The figure 251 is the same text on both builds."
+    },
+    "U5": {
+      "result": "PASS",
+      "note": "Every section has a heading that says what it shows ('Public filings, in a form anyone can check', 'Public information about federally funded health centers', 'Small tools for the files a clinic keeps', 'How the work is done'), and each list has a label. The words beside each give the point. Same text as main."
+    },
+    "S1": {
+      "result": "PASS",
+      "note": "I relied on the builder's measurement, taken in its shell on the served build: the vertical margins, paddings and row gaps in main outside the SVG are 4, 6, 8, 12, 14, 16, 24, 32, 56, 80 px at 1366 and the same set without 80 at 375, identical to main's sets. measure.json gapHistogram at 1366: 16 px x18, 32 x4, 56 x4, 14 x2 (map to key, as on main). The fractional entries at 375 (2.7, 7.5, 1.4, 2.8) are between shapes inside the SVG, not between blocks."
+    },
+    "S2": {
+      "result": "PASS",
+      "note": "measure.json noteGaps is empty at both widths. Under the map, the legend, the line and the note sit 14 px and 6 px apart, the same values as main's map block (builder's gap measurement, and what the screenshots show). The tools note under its list is unchanged from main."
+    },
+    "S3": {
+      "result": "PASS",
+      "note": "Same page form as main's 1366 shot (review-shots/templates/index/87b1ec6881d9/1366-light.jpg): hero, a row of four findings, then split sections with text on the left and map, list or links on the right. The map takes the grid's place in the same column, about the same width (about 620 px), with no box around it. The space under the left column's buttons in 'Open data' is there on main too."
+    },
+    "T1": {
+      "result": "PASS",
+      "note": "At 375 px measure.json gives pageScrollWidth 375 (viewport 375) with scrollers [] and tooWide [] in light. At 1366 it is 1366 with scrollers []. In the 375 crop the right-most code 'RI' and Maine's outline sit fully inside the frame (viewBox 0 0 1000 610; RI is drawn from x=948)."
+    },
+    "T2": {
+      "result": "N/A",
+      "note": "The page has no table: measure.json tables [] at 1366 and 375."
+    },
+    "D1": {
+      "result": "PASS",
+      "note": "The page has no dollar figure: measure.json dollars has withCents 0, longTails [] and noCents [] at both widths. Nothing breaks the rule."
+    },
+    "D2": {
+      "result": "PASS",
+      "note": "measure.json jsOff: text length 4405 with scripts and 4405 without, figuresMissingWithoutJs []. The map is inline SVG in the served HTML (curl): role=group with a title and a desc that names all 6 scorecard states and the 5 law states, 51 state codes as text, and 6 <a> elements with labels such as 'ID, Idaho: open the scorecard'. The list's 4 links to /scorecard/#<kind> are in the HTML, the same 4 as on main."
+    },
+    "D3": {
+      "result": "PASS",
+      "note": "This is the home page (/). Its menu is unchanged (the HTML matches main apart from the map and one stylesheet link), and the page links to /scorecard/, /bills/, /tools/, /data/ and the health center pages in one click."
+    },
+    "D4": {
+      "result": "PASS",
+      "note": "The state choice leads with the Scorecard's own map (scorecardMapSvg, from the same scorecard-map.ts the Scorecard hub uses), and main's list of kinds follows it as the second way in. curl on localhost:4599 counts each of /scorecard/id|me|mn|oh|ri|vt/ once (in the map), the same as main on 127.0.0.1:4598, and 4 list links to /scorecard/#own-reports|named-in-state-report|state-totals|not-posted-yet, the same as main. For keyboard reach (Tab reaches 6 of 6 map links at 1366 and 375, with a 3 px solid outline and 3 px offset) I relied on the builder's measure.mjs run, because I did not start a browser. The CSS backs it: .atlas-map a:focus-visible sets outline 3px solid var(--ink) and outline-offset 3px."
+    },
+    "Q1": {
+      "result": "PASS",
+      "note": "I put the 1366 light shot beside /registry/ (7846843b0cdc/1366-light.jpg) and /writing/whose-pharmacies/ (fed0773c8eb8/1366-light.jpg). The page matches them on: a display-type hero with an accent second line; a row of four readout figures, each with its label and source link; labelled sections with a heading and a point. The map now carries the point as a picture of the country, like the registry's chart, rather than a grid of squares: real state outlines, solid ink for scorecard states, a dashed edge for law states, and small-state codes set beside the map with lines. Nothing on the page is plainly below the two pages."
+    },
+    "Q2": {
+      "result": "PASS",
+      "note": "measure.json radii in use: 4, 6, 8 and 10 px only, in all views (4 px on the key swatches span.key, 6 px on links and buttons, 8 px on the panel, 10 px on the menu). No pills and no filled circles: the map has no circles in this narrow form. Buttons keep main's single height and family."
+    },
+    "Q3": {
+      "result": "PASS",
+      "note": "lowContrastCount 0 in all four views. I computed the map's own text contrast from the tokens. Muted codes on the land fill: 5.25:1 light, 7.31:1 dark. Ink codes on bg and bg codes on ink: 17.6:1. The accent ring against the land: 5.48:1 and 6.10:1. In the dark crops the scorecard states turn light, the law states keep a dashed light edge on a dark fill, and the key's swatches turn with them. No light-theme colour is left over. Hawaii is noted in F2."
+    },
+    "Q4": {
+      "result": "PASS",
+      "note": "The visible words are main's: the HTML with the map SVG taken out differs only by one stylesheet link. The map's new screen-reader text reads 'A map of the 50 states and the District of Columbia. In the scorecard: ... With a 340B reporting law, not in the scorecard yet: ...'. It is plain and current, gives the same counts as the visible line and list, and nothing is said twice on screen."
+    }
   },
-  "U4": {
-   "result": "PASS",
-   "note": "Carried."
+  "findings": [
+    {
+      "id": "F1",
+      "item": "Q4",
+      "level": "low",
+      "where": "/ , map line under the map ('Six states are in the scorecard, of eleven with a reporting law.')",
+      "what": "Same on main. All 11 marked states carry the class 'tip', but the home map passes no state cards. So while the pointer or keyboard is on any of them, the rule '.statemap:has(.tip:is(:hover, :focus-visible)) .statemap-rest { visibility: hidden }' hides the line and nothing replaces it. Main's HTML (127.0.0.1:4598) also has 11 'tip' classes and 0 'statemap-card' elements. A pointed-at law state also gets the accent hover outline although it is not a link (the same .tip hover rule exists on main's grid)."
+    },
+    {
+      "id": "F2",
+      "item": "Q3",
+      "level": "low",
+      "where": "/ , map, Hawaii, at 1366 and 375, light and dark",
+      "what": "Hawaii is a law state, but at the outline map's scale its islands are a few pixels across. Its dashed edge, which is the key's sign for a law state, can be seen only with effort. What mostly tells the reader its tone is the bold 'HI' code, and the desc text and the list name it as well. On main it was a full-size dashed square. This does not fail an item, but a larger inset or a dashed box around the HI code would carry the key better."
+    }
+  ],
+  "shots": {
+    "1366-light": {
+      "path": "templates/index/ade7b2ffc2f9/1366-light.jpg",
+      "sha256": "sha256:dde3380ee16d9697d2dc7324db9f92315251dbae97c96ac99d40c3ca6af12618"
+    },
+    "1366-dark": {
+      "path": "templates/index/ade7b2ffc2f9/1366-dark.jpg",
+      "sha256": "sha256:727aa6a5f5dd796322118b599ce551d2075af0313f7730076b90ba0f99a858d6"
+    },
+    "375-light": {
+      "path": "templates/index/ade7b2ffc2f9/375-light.jpg",
+      "sha256": "sha256:840d25ebc565f47ee5c8491311ed83b2528767b8788510054ef7daee278f5313"
+    },
+    "375-dark": {
+      "path": "templates/index/ade7b2ffc2f9/375-dark.jpg",
+      "sha256": "sha256:1f54b666a0fb81575ae0cbfc2443b396fb06e3cf79979f5aec339b26d49aeb05"
+    }
   },
-  "U5": {
-   "result": "PASS",
-   "note": "Carried."
-  },
-  "S1": {
-   "result": "PASS",
-   "note": "Re-measured: gap histogram at 1366 light 0:11, 4:16, 8:8, 12:2, 14:2, 16:18, 32:4, 56:4, as recorded."
-  },
-  "S2": {
-   "result": "PASS",
-   "note": "Re-measured: noteGaps [] at 1366 and 375."
-  },
-  "S3": {
-   "result": "PASS",
-   "note": "Carried; page height 4096 px at 1366 and 6892 px at 375, as recorded."
-  },
-  "T1": {
-   "result": "PASS",
-   "note": "Re-measured: pageScrollWidth equals the viewport; scrollers [] and tooWide [] in both."
-  },
-  "T2": {
-   "result": "N/A",
-   "note": "Carried; the page has no table."
-  },
-  "D1": {
-   "result": "PASS",
-   "note": "Re-measured: withCents 0, longTails [], noCents []."
-  },
-  "D2": {
-   "result": "PASS",
-   "note": "Re-measured: 4405 characters with and without scripts; figuresMissingWithoutJs []."
-  },
-  "D3": {
-   "result": "PASS",
-   "note": "Carried."
-  },
-  "D4": {
-   "result": "PASS",
-   "note": "Carried."
-  },
-  "Q1": {
-   "result": "PASS",
-   "note": "Carried. Low F3 carried."
-  },
-  "Q2": {
-   "result": "PASS",
-   "note": "Re-measured: radii 4, 6, 8 and 10 px only at 1366 and 375."
-  },
-  "Q3": {
-   "result": "PASS",
-   "note": "Re-measured: lowContrastCount 0 in all four views."
-  },
-  "Q4": {
-   "result": "PASS",
-   "note": "Carried; page text and claims table unchanged. Lows F4 to F6 carried."
-  }
- },
- "findings": [
-  {
-   "id": "F3",
-   "item": "Q1",
-   "level": "low",
-   "where": "as recorded",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F4",
-   "item": "Q4",
-   "level": "low",
-   "where": "as recorded",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F5",
-   "item": "Q4",
-   "level": "low",
-   "where": "as recorded",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F6",
-   "item": "Q4",
-   "level": "low",
-   "where": "as recorded",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  }
- ],
- "shots": {
-  "1366-light": {
-   "path": "templates/index/87b1ec6881d9/1366-light.jpg",
-   "sha256": "sha256:6ccd17270c35a2e4d0e3b6d5e8e233a6f6b13ef6c8b7a2521c9ea6cbdc3e5f6b"
-  },
-  "1366-dark": {
-   "path": "templates/index/87b1ec6881d9/1366-dark.jpg",
-   "sha256": "sha256:e979e381f19ca2d23be2cbdc7c08d642eef62b548eff2fd480ed0f6bb97e3f3d"
-  },
-  "375-light": {
-   "path": "templates/index/87b1ec6881d9/375-light.jpg",
-   "sha256": "sha256:929d78345e9e5733ff757f148396ca72cd06ae3ff0dc72fa6bcf013d0799e19c"
-  },
-  "375-dark": {
-   "path": "templates/index/87b1ec6881d9/375-dark.jpg",
-   "sha256": "sha256:c7231ee7195b0fd6fa5bc663d340a6f0178bdff47b772e1bf88aded84b05993a"
-  }
- },
- "delta": {
-  "of": "sha256:fb4db61ba32989c5fc9a075ac2dacb39a9edb85cc0a657e83545debfe481e4ae",
-  "run": "a176092c983a604e6",
-  "diff": "origin/main (c6a1471)..a08213f: page source unchanged; hash moved through KDownloads.astro, kit.ts, kit.css (the page draws no KDownloads)",
-  "fixed": []
- }
+  "signed": "checker checker-atlas-home-08, Fri Dec 4 14:03:20 EST 2026"
 }

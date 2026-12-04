@@ -1,161 +1,149 @@
 {
   "template": "scorecard/index",
-  "hash": "sha256:553fe464e401f43923df5785f17c68c181825f0d95632b669db6357d943d343e",
+  "hash": "sha256:690cda6f159c359d20f223c0c9f41b219040c02edf807f61d6d485e8d8c5c194",
   "date": "2026-12-04",
   "verdict": "PASS",
   "reviewer": {
     "role": "checker",
-    "agent": "checker-scorecard-hub-02",
-    "run": "aacbfab1375a11bb2",
+    "agent": "checker-atlas-scorecard-08",
+    "run": "aa8c6748818c42685",
     "date": "2026-12-04"
   },
   "builder": {
-    "agent": "git:64ae08b"
+    "agent": "git:4776be9"
   },
   "samples": [
     "/scorecard/"
   ],
-  "summary": "Delta review of 3d39e98..64ae08b on top of the full pass at 3d39e98. The earlier blocking finding F1 (U3, Washington's survey with no source) is fixed: the served row keeps only 'No report under the law yet.' and the word survey no longer appears on the page. The Vermont quotation now carries its full stop outside the quote marks, as the Board's list prints it. Measures at the new hash: no sideways scroll at 1366 or 375, 0 low-contrast items, text identical with scripts off (7,845 characters), layout unchanged in the 1366 full shot. Items untouched by the diff keep their result from the full review. Four lows remain, one new (F6). check-standard.mjs was not run (brief says run nothing heavy).",
+  "summary": "This record covers a full review of /scorecard/ at f757183, delta checks at 2c2818d, c9718e7, 945e350, a14a782 and 6c0abf0, and an identity check at 4776be9. `git diff 6c0abf0 4776be9 -- src` is one line: the unused import numberWord is removed from src/pages/scorecard/index.astro. The rest of that commit is review records, not page source. The output is byte-identical to the version reviewed at 6c0abf0: dist/scorecard/index.html and the copy kept from before both hash to sha256 d949207d…feeb2ed. That rests on the copy from before being the 6c0abf0 build, as the coordinator states; I did not rebuild 6c0abf0 to confirm it. Every rubric item keeps its result from 6c0abf0, and no item fails. F5 stays a logged finding. The hash and all four kept screenshots match.",
   "rubric": {
     "U1": {
       "result": "PASS",
-      "note": "Unchanged by the diff; carried from the full review. First screen names the four ways states report and the reader (clinic and hospital 340B program staff, people who follow a state's reporting law) and the use."
+      "note": "1366 light first screen: the opening says why (states report 340B figures in different ways) and names the readers: 'Clinic and hospital 340B program staff, and people who follow a state's reporting law, use this page to open a state and see what it makes public.' The four findings show above the fold. Output byte-identical at 4776be9."
     },
     "U2": {
       "result": "PASS",
-      "note": "Unchanged; carried. Pick a state by map, kind list or state row; each live row shows its own count; figures are not added across states."
+      "note": "Pick: 11 state links on the visible map at 1366 and at 375 (my playwright count, last repeated at 6c0abf0: 11 at both widths, light and dark). Compare: the four kinds side by side, and each live row keeps a count; Minnesota's counts the latest year only. The years are given per state in the map sentences (Minnesota 2024 and 2023)."
     },
     "U3": {
       "result": "PASS",
-      "note": "Re-checked on the changed line. Served Washington row: 'No report under the law yet.', with no survey figure left on the page (the word survey appears 0 times). Every remaining figure keeps its link and date; both downloads are named and dated 16 November 2026. The earlier unsourced 109 answers out of 500 is gone. The open file still carries the survey sentence (low F6)."
+      "note": "Each kind's section has an 'Official sources' list with the agency documents. On the map, each law-only state links to its official source. Both downloads are named and dated. I cannot open the Indiana page (no web tool), so the claim that it held a report file on 4 December 2026 rests on the builder's reading and the claims check."
     },
     "U4": {
       "result": "PASS",
-      "note": "Unchanged; carried. Recomputed in the full review: 6 live + 5 law = 11, groups 3+1+4+3, 77 laws in 41 states, 11 not-listed rows."
+      "note": "Recomputed from the page: map sentences for OH, RI, VT, MN, ID, ME (live) = 6 and HI, IN, CO, IL, WA (law only) = 5, total 11. This matches the findings 6 and 5 and the heading 'Eleven states'. Kinds list 3 + 1 + 4 + 3 = 11."
     },
     "U5": {
       "result": "PASS",
-      "note": "Unchanged; carried. Every section and table has a heading and a point."
+      "note": "Every section has a heading and a point. The rows carry name, count or label, and link, and each state's own sentence stands on the map."
     },
     "S1": {
       "result": "PASS",
-      "note": "Unchanged blocks and gaps; the diff changes one row's words. The 1366 full shot at the new hash shows the same section order and gaps; measure.json reports no sideways overflow."
+      "note": "Measured at f757183 in the browser, change vs main: #kinds head to map to list block 32/32 px at 1366 and 24/24 at 375; inside the map 12 px steps; section to section 56 px at 1366 and 32 px at 375, the same as main. The delta checks moved no block or gap, and the output at 4776be9 is byte-identical to 6c0abf0."
     },
     "S2": {
       "result": "PASS",
-      "note": "Carried; no note or caption was added or moved. The 1366 full shot shows the note under the list as before."
+      "note": "The note under the kinds list sits 12 px below it, and the line under the map 12 px below the key at both widths. measure.json noteGaps []. Not touched."
     },
     "S3": {
       "result": "PASS",
-      "note": "Carried; the page structure is the same in the new 1366 shot."
+      "note": "Same page form as main: crumb trail, H1, findings row, sections, side panel present. No box inside a box and no stray empty areas in the 1366 shot."
     },
     "T1": {
       "result": "PASS",
-      "note": "measure.json at the new hash: pageScrollWidth 1366 at 1366 and 375 at 375; scrollers [] and tooWide [] in both."
+      "note": "measure.json at f757183: pageScrollWidth 375 at 375 and 1366 at 1366; scrollers [] and tooWide [] in both. My measure at 6c0abf0: document scrollWidth 375 at 375 and 1366 at 1366; no map text outside the svg at either width."
     },
     "T2": {
       "result": "PASS",
-      "note": "Carried; the four 2-column words tables are untouched by the diff. Not seen opened in a shot; judged as before from measure.json and the source."
+      "note": "Four 2-column words tables in KMore, short headings, no value columns. Unchanged from main."
     },
     "D1": {
       "result": "PASS",
-      "note": "The page has no dollar figures. Unchanged."
+      "note": "The page has no dollar figure (measure.json dollars: withCents 0, longTails [], noCents []), so nothing breaks the rule."
     },
     "D2": {
       "result": "PASS",
-      "note": "measure.json at the new hash: text length 7,845 with and without scripts, figuresMissingWithoutJs []."
+      "note": "measure.json jsOff at f757183: text the same with and without scripts, figuresMissingWithoutJs []. Both maps are inline SVG with an a element per linked state; my count of the shown map is 11 at both widths (repeated at 6c0abf0). For the HTML link counts I relied on the builder's numbers because my grep was refused by the guard at f757183."
     },
     "D3": {
       "result": "PASS",
-      "note": "Carried; front page of the 340B section, in the top menu, two clicks from the home page at most."
+      "note": "Section front page of 340B, in the top menu, one click from home, side panel present. Unchanged."
     },
     "D4": {
       "result": "PASS",
-      "note": "Carried; tile map beside the kind list, six solid link tiles, five bordered, plain tiles 'Not on this page'. Phone order is low finding F4."
+      "note": "The map leads the section and the kinds list follows it as the second way in. 11 links in the shown map at 1366 and 375 (my measure, repeated at 6c0abf0). Tab reach of 11 with a 3 px focus outline is from the builder's numbers. The key matches the fills in both themes."
     },
     "Q1": {
       "result": "PASS",
-      "note": "Carried; the full-page 1366 shot at the new hash is the same as before apart from Washington's shorter line, and was compared with /registry/ and /writing/whose-pharmacies/ in the full review."
+      "note": "Compared the 1366 light shot with /registry/ (7846843b0cdc) and /writing/whose-pharmacies/ (fed0773c8eb8). The annotated map matches their annotation, type and hierarchy, and nothing is plainly below them."
     },
     "Q2": {
       "result": "PASS",
-      "note": "Carried; the diff adds no style. Radii were only 4, 6, 8 and 10 px at the full review."
+      "note": "measure.json radii: 4, 6, 8, 10 px only. No pills and no filled-circle controls. Unchanged."
     },
     "Q3": {
       "result": "PASS",
-      "note": "measure.json at the new hash: lowContrastCount 0 at 1366 and 375 (light); the diff changes text only."
+      "note": "lowContrastCount 0 in all four views at f757183. The delta changes are words only, with no style change. My 1366 dark recrop at 6c0abf0 is readable in the same colours."
     },
     "Q4": {
       "result": "PASS",
-      "note": "Changed lines checked: C23 and C24 against the served HTML (Vermont quote with its stop outside the marks; Washington's first sentence). The earlier repetition lows (F2, F3) stay low."
+      "note": "Delta check at 6c0abf0 of two phrases, after my full review at f757183 and delta checks at 2c2818d, c9718e7, 945e350 and a14a782; carried to 4776be9, whose output is byte-identical. (1) Vermont's map sentence, 'Each reporting hospital's one-page financial detail for its 2025 fiscal year. The state marks it draft.', narrows 'each' to the hospitals that reported. It does not restate Vermont's row quote: the sentence says what is posted, and the row says who is missing. It fits in three lines at 1366, with only the usual 11 name-to-own-sentence contacts in my overlap measure, and wraps cleanly at 375. (2) Minnesota's row line, 'In the scorecard: 26 rows in the latest year', is said nowhere else. The map sentence names the years 2024 and 2023 and the row counts the latest only. It is one line at both widths. Their truth rests on the claims check; I did not recount the data's rows per year."
     }
   },
   "findings": [
     {
       "id": "F1",
-      "item": "U3",
+      "item": "Q4",
       "level": "low",
-      "where": "Washington row",
-      "what": "Resolved at 64ae08b: the survey sentence is off the page, and a claims row (C24) covers what remains. Kept in the list as fixed; no longer blocking.",
-      "fix": "None owed."
+      "where": "375 px, the sentence list under the map",
+      "what": "Each entry reads name then code ('Ohio OH Each covered…'), so the code sits mid-sentence without a mark and reads as a stutter. It is new in this change."
     },
     {
       "id": "F2",
       "item": "Q4",
       "level": "low",
-      "where": "Map note and the first kind's point",
-      "what": "'Each state has its own form' is said in the note beside the list and again in the first kind's point; the map line also repeats the legend.",
-      "fix": "Say each once."
+      "where": "Note under the kinds list and the first kind's point",
+      "what": "'Each state has its own form' is said in the note and again in the first section's point. Logged on main's earlier record of this template. I could not quote main's HTML directly because my command was refused by the guard, so the 'same on main' evidence here is the earlier record and not my own reading of main's build."
     },
     {
       "id": "F3",
-      "item": "Q4",
+      "item": "D2",
       "level": "low",
-      "where": "Section heading 'Eleven states, four kinds of reporting' and findings 5 and 6",
-      "what": "The heading repeats the 6 and 5 and the 4 beside it.",
-      "fix": "Let the heading name the task."
+      "where": "Guard refusals during the full review at f757183",
+      "what": "Two read-only measuring commands were refused by the guard: a grep of the two built HTML files, and a browser text comparison against main. Per the brief I did not retry them; the HTML link counts and keyboard reach rest on the builder's numbers. No command was refused in the delta checks."
     },
     {
       "id": "F4",
-      "item": "D4",
+      "item": "U5",
       "level": "low",
-      "where": "375 px, pick-a-state block",
-      "what": "The list comes before the map, and the tiles are about 13 px wide, so the six tile links are small tap targets; the list is the way in on a phone.",
-      "fix": "Place the map first on a phone or note the list as the way in."
+      "where": "State rows, since c9718e7",
+      "what": "Some context that only the removed row lines gave is no longer on the hub: Washington's note that the December 2024 survey was not a report under the law, and Ohio's note on how filers are named. I did not check whether the Ohio state page carries the naming note. Washington has no state page, so its note now appears only in the open file."
     },
     {
       "id": "F5",
-      "item": "Q4",
-      "level": "low",
-      "where": "/data/340b-reporting-states.json 'about' line",
-      "what": "The file's own about line still reads 'The states with a 340B reporting law', which omits California and Virginia, and the correction's 'calculated figures link to the page they use' is loose for the 6 and 5, which link to the file. The Vermont stop is fixed.",
-      "fix": "Word the file's about line as the page's download row does; say 'file' where it is a file."
-    },
-    {
-      "id": "F6",
       "item": "U3",
       "level": "low",
-      "where": "/data/340b-reporting-states.json, Washington's what_is_public (linked from the page's downloads)",
-      "what": "The open file still carries the December 2024 survey sentence with its figures and no source for it, the same text taken off the page. The file is its own endpoint, not this template.",
-      "fix": "Write the file from the same kept sentences as the page, or list the survey's page among Washington's sources."
+      "where": "Indiana: its cell in 'The law in each state: One state report with totals only' (collapsed) and its row label",
+      "what": "Same on main. The cell prints the registry's 'None has been posted so far.' and the row label reads 'Posting set by law'. Main's built page has the same text: 'None has been posted so far.' found 1 time and 'Posting set by law' 2 times in base-main/dist/scorecard/index.html, and states.ts line 168 is the same at eeb5aff and at 945e350. With Indiana's map sentence, the page says both that the state's page held a report file and that none has been posted. The registry text is owed a correction of its own."
     }
   ],
   "shots": {
     "1366-light": {
-      "path": "templates/scorecard/index/553fe464e401/1366-light.jpg",
-      "sha256": "sha256:d8636eba24b25619e301d019d03a395d047e45bf43122e98f96b94d14cf6ecd4"
+      "path": "templates/scorecard/index/690cda6f159c/1366-light.jpg",
+      "sha256": "sha256:9b30d92d89a60ce7e8e2450fd229a80f0219d342083c1540280388d5f1a9226d"
     },
     "1366-dark": {
-      "path": "templates/scorecard/index/553fe464e401/1366-dark.jpg",
-      "sha256": "sha256:32b287fcbb18e28a49e2289a62796b5483b6d6da694cbed8ce0cee9ddce507da"
+      "path": "templates/scorecard/index/690cda6f159c/1366-dark.jpg",
+      "sha256": "sha256:1586cabe6cbbde988b31318b92b8a284d6090078568e48f867c99d672b400af8"
     },
     "375-light": {
-      "path": "templates/scorecard/index/553fe464e401/375-light.jpg",
-      "sha256": "sha256:13fb8e24c6a2e75619d2543adeb70051a3f53cd8a39a93cb7f82f9859eb9ee15"
+      "path": "templates/scorecard/index/690cda6f159c/375-light.jpg",
+      "sha256": "sha256:1a502dd0df820a668542e7b8a26f1d0bdcc431dff66be8be1178aeef6b667bcc"
     },
     "375-dark": {
-      "path": "templates/scorecard/index/553fe464e401/375-dark.jpg",
-      "sha256": "sha256:184506ea49167566f151f5f6d0af5c3fb537508da91c51300b1bba35e00fbab0"
+      "path": "templates/scorecard/index/690cda6f159c/375-dark.jpg",
+      "sha256": "sha256:ddbcd874613219c826ed8aa6cc91f84d02b36050d94091ae2bcdcc3c7d5ea6a4"
     }
-  }
+  },
+  "signed": "checker checker-atlas-scorecard-08, Fri Dec 4 15:18:36 EST 2026"
 }

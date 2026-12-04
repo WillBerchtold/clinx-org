@@ -8,11 +8,10 @@
 import KPage from '../../components/kit/KPage.astro';
 import KHead from '../../components/kit/KHead.astro';
 import KFindings from '../../components/kit/KFindings.astro';
-import KSplit from '../../components/kit/KSplit.astro';
 import KSection from '../../components/kit/KSection.astro';
 import KLinks from '../../components/kit/KLinks.astro';
 import KNoted from '../../components/kit/KNoted.astro';
-import KMap from '../../components/kit/KMap.astro';
+import KAtlasMap from '../../components/kit/KAtlasMap.astro';
 import KMore from '../../components/kit/KMore.astro';
 import KTable from '../../components/kit/KTable.astro';
 import KDownloads from '../../components/kit/KDownloads.astro';
@@ -20,8 +19,10 @@ import KCorrection from '../../components/kit/KCorrection.astro';
 import type { Finding, LinkRow } from '../../lib/kit';
 import { buildDrugReportViews, buildReportViews, buildTotalsViews, buildViews, buildWorkbookViews, countPhrase, getDataset } from '../../lib/data';
 import { LAWS_HOME, getLaws, lawsOf, lawsPath, statesByLaws } from '../../lib/laws';
-import { numberWord, numberWordCap } from '../../lib/site';
-import { REPORTING_GROUPS, REGISTRY_READ_ON, STATE_REGISTRY, VISIBILITY_LABEL, stateName, statesInGroup, statesWith, tileMapSvg, scorecardMapCards } from '../../lib/states';
+import { numberWordCap } from '../../lib/site';
+import { scorecardHubMapSvg, scorecardMapNotes, scorecardMapWideSvg } from '../../lib/scorecard-hub';
+import { SCORECARD_MAP_KEY } from '../../lib/scorecard-map';
+import { REPORTING_GROUPS, REGISTRY_READ_ON, STATE_REGISTRY, VISIBILITY_LABEL, stateName, statesInGroup, statesWith } from '../../lib/states';
 
 const data = getDataset();
 const views = buildViews(data);
@@ -35,7 +36,7 @@ const laws = getLaws();
 const lawStates = statesByLaws(laws).withLaws.length;
 const countIn = (code: string): string => {
   const report = reports.find((r) => r.state === code);
-  if (report) return report.years.length > 1 ? `${report.entities.length} rows in ${numberWord(report.years.length)} years` : `${report.entities.length} rows`;
+  if (report) return report.years.length > 1 ? `${report.entities.length} rows in the latest year` : `${report.entities.length} rows`;
   const drugs = drugReports.find((r) => r.state === code);
   if (drugs) return `${drugs.count} ${drugs.spec.countOf.noun}`;
   const totals = totalsReports.find((r) => r.state === code);
@@ -60,10 +61,14 @@ const listNames = (names: string[]): string => (names.length < 2 ? names.join(''
 const elsewhereLine = reportingElsewhere.length > 0
   ? `The laws table also tags laws in ${listNames(reportingElsewhere)} as reporting. This page does not cover ${reportingElsewhere.length === 1 ? 'that state' : 'those states'} yet.`
   : '';
-const mapSvg = elsewhereLine ? tileMapSvg('scorecard-map').replace('</desc>', ` ${elsewhereLine}</desc>`) : tileMapSvg('scorecard-map');
+/** The line under the map: which of the states on this page are in the scorecard, by name. */
+const liveNames = live.map((s) => s.name);
+const inScorecardLine = `The states in the scorecard are ${listNames(liveNames)}.`;
+const withElsewhere = (svg: string): string => (elsewhereLine ? svg.replace('</desc>', ` ${elsewhereLine}</desc>`) : svg);
+const mapSvg = withElsewhere(scorecardHubMapSvg('scorecard-map'));
+const mapWide = withElsewhere(scorecardMapWideSvg('scorecard-map-wide'));
 // A law-only row's label. 'partial' is said in full here, so it does not read as figures a reader can open now.
 const lawLabel = (v: keyof typeof VISIBILITY_LABEL): string => (v === 'partial' ? 'Some figures by filer, set by law; none posted yet' : VISIBILITY_LABEL[v]);
-const UNTIL_SOURCED: Readonly<Record<string, number>> = { WA: 1 };
 const registryFile = { href: '/data/340b-reporting-states.json', label: 'The open file 340b-reporting-states.json', date: readOn };
 
 const findings: Finding[] = [
@@ -79,18 +84,15 @@ const stateRows = (g: (typeof groups)[number]): LinkRow[] =>
     const e = STATE_REGISTRY[s.code];
     if (!e?.visibility || !e.stands || !e.sources) throw new Error(`State ${s.code} is missing its details`);
     const count = e.status === 'live' ? countIn(s.code) : '';
-    // The registry's summary, less any part that repeats the count (Ohio's summary names its workbooks).
-    const summary = (e.summary ?? '').split(' · ').filter((part) => part && part !== count).join(' · ');
-    const held = e.status === 'live' ? `In the scorecard: ${count}${summary ? ` · ${summary}` : ''}` : lawLabel(e.visibility);
+    // The row gives how many the scorecard holds. The year and the kind of report are in the state's sentence on the map.
+    const held = e.status === 'live' ? `In the scorecard: ${count}` : lawLabel(e.visibility);
     // A live state opens its scorecard page. A law-only state opens the last official source: the page where
     // its reports are to appear when the registry lists one (Colorado, Indiana), else the law.
     const href = e.status === 'live' && e.href ? e.href : e.sources[e.sources.length - 1]!.href;
-    // Where the state's own list says a filer did not report, the row says so beside what is posted.
-    // A row keeps only the sentences its listed sources back: Washington's survey is not among its sources yet,
-    // so its row stops after the first sentence until the survey's page is listed.
-    const kept = UNTIL_SOURCED[s.code] ? e.publicNow.split(/(?<=\.)\s+/).slice(0, UNTIL_SOURCED[s.code]).join(' ') : e.publicNow;
-    const say = e.listingNote ? `${kept} ${e.listingNote.label}: “${e.listingNote.quote}”.` : kept;
-    return { href, title: s.name, say, meta: held };
+    // The row adds no sentence: the state's sentence is on the map and its law is in the table below.
+    // Only where the state's own list says a filer did not report does the row say so.
+    const say = e.listingNote ? `${e.listingNote.label}: “${e.listingNote.quote}”.` : undefined;
+    return { href, title: s.name, ...(say ? { say } : {}), meta: held };
   });
 /** The official sources of a kind's states, and the state's laws page where it has one. */
 const sourceRows = (g: (typeof groups)[number]): LinkRow[] =>
@@ -117,20 +119,19 @@ const sourceRows = (g: (typeof groups)[number]): LinkRow[] =>
 
   <KFindings slot="findings" items={findings} />
 
-  <KSplit id="kinds" label="Pick a state" title={`${numberWordCap(live.length + law.length)} states, four kinds of reporting`}>
-    <Fragment slot="say">
-      <KNoted>
-        <KLinks label="Kinds of state reporting" rows={groups.map((g) => ({ href: `#${g.id}`, title: g.label, say: g.states.map((s) => s.name).join(', ') }))} />
-        <Fragment slot="note"><strong>Each state has its own form.</strong> Figures are shown in each state's own terms and are not added up across states.</Fragment>
-      </KNoted>
-    </Fragment>
-    <KMap
+  <KSection id="kinds" label="Pick a state" title={`${numberWordCap(live.length + law.length)} states, four kinds of reporting`}>
+    <KAtlasMap
       svg={mapSvg}
-      legend={[{ tone: 'has', label: 'In the scorecard' }, { tone: 'next', label: 'Has a 340B reporting law' }, { tone: 'none', label: 'Not on this page' }]}
-      rest={`A solid tile opens that state in the scorecard. A tile with a border has a reporting law and does not open.${elsewhereLine ? ` ${elsewhereLine}` : ''}`}
-      cards={scorecardMapCards()}
+      wide={mapWide}
+      legend={SCORECARD_MAP_KEY}
+      notes={scorecardMapNotes()}
+      rest={`${inScorecardLine}${elsewhereLine ? ` ${elsewhereLine}` : ''}`}
     />
-  </KSplit>
+    <KNoted>
+      <KLinks label="Kinds of state reporting" rows={groups.map((g) => ({ href: `#${g.id}`, title: g.label, say: g.states.map((s) => s.name).join(', ') }))} />
+      <Fragment slot="note"><strong>Each state has its own form.</strong> Figures are shown in each state's own terms and are not added up across states.</Fragment>
+    </KNoted>
+  </KSection>
 
   {
     groups.map((g) => (

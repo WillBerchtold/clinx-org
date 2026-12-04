@@ -1,0 +1,92 @@
+---
+/**
+ * The state map (rubric D4): the site's one way to pick a state. Each state and the District of
+ * Columbia in its own shape, a key that says what each way of drawing a state means, and one line
+ * under it. The line opens with a sentence about the whole map; while the pointer or the keyboard is
+ * on a state it gives that state's name and a sentence about it.
+ *
+ * A map may also carry a sentence for each of a few states (`notes`). Where the map has the width,
+ * the sentences stand around it, each joined to its state by a thin line (`wide`, the same picture
+ * drawn with them). Where it has not, as on a phone, the plain map is shown and the sentences follow
+ * it as a list, each with the state's two-letter code.
+ *
+ * No script is involved. A touch screen has no pointer to rest on a state, so the line keeps its
+ * opening sentence and a tap opens the state. The lines for the states repeat what a state's own
+ * label says, so they are kept from screen readers.
+ *
+ * The picture comes from atlasMapSvg (src/lib/atlas-map.ts) or a section's own function built on it.
+ */
+import '../../styles/atlas-map.css';
+import { must } from '../../lib/kit';
+import type { MapShade } from '../../lib/atlas-map';
+import type { MapCard, TileTone } from '../../lib/state-map';
+
+interface KeyEntry {
+  tone: TileTone;
+  /** A lighter kind of a state the map shows: drawn in lines or in dots. */
+  shade?: MapShade;
+  label: string;
+}
+interface Note extends KeyEntry {
+  code: string;
+  name: string;
+  /** The sentence: `label` is not used here. */
+  text: string;
+}
+interface Props {
+  /** The picture, from atlasMapSvg. */
+  svg: string;
+  /** The same picture with the sentences of `notes` drawn around it, from atlasMapSvg with `notes`. */
+  wide?: string;
+  /** What each way of drawing a state means on this map, in the order to list them. */
+  legend: readonly KeyEntry[];
+  /** The sentence the line opens with, about the whole map. */
+  rest: string;
+  /** One line for each state that has something to say: the state's name and a sentence. */
+  cards?: readonly Pick<MapCard, 'code' | 'name' | 'note'>[];
+  /** A sentence for each of a few states, twelve at most, in the order to list them. */
+  notes?: readonly Omit<Note, 'label'>[];
+}
+const { svg, wide, legend, rest, cards = [], notes = [] } = Astro.props;
+const where = `${Astro.url.pathname}: the state map`;
+const kind = (entry: { tone: TileTone; shade?: MapShade }) => (entry.tone === 'has' && entry.shade ? entry.shade : entry.tone);
+must(legend.length >= 1 && legend.length <= 5, `${where} has a key of one to five entries`);
+must(new Set(legend.map(kind)).size === legend.length, `${where} lists each way of drawing a state once in its key`);
+must(rest.trim().length > 0, `${where} opens its line with a sentence about the whole map`);
+must(notes.length <= 12, `${where} holds a sentence for at most twelve states`);
+must(!wide || notes.length > 0, `${where}: the wide picture needs the sentences it draws, as notes`);
+for (const card of cards) must(/^[A-Z]{2}$/.test(card.code) && Boolean(card.note), `${where}: the line for "${card.name}" needs a two-letter code and a sentence`);
+for (const note of notes) must(/^[A-Z]{2}$/.test(note.code) && Boolean(note.text), `${where}: the sentence for "${note.name}" needs a two-letter code and its words`);
+---
+
+<div class:list={['k-map', 'k-block', wide && 'has-wide']} data-k-part="map">
+  <Fragment set:html={svg} />
+  {wide && <Fragment set:html={wide} />}
+  <ul class="k-map-key" aria-label="What the map shows">
+    {legend.map((item) => <li><i class={`is-${kind(item)}`} aria-hidden="true"></i>{item.label}</li>)}
+  </ul>
+  {
+    notes.length > 0 && (
+      <ol class="k-map-notes" aria-label="State by state">
+        {notes.map((note) => (
+          <li>
+            <i class={`is-${kind(note)}`} aria-hidden="true" />
+            <span>
+              <b>{note.name}</b> <span class="k-map-code">{note.code}</span> {note.text}
+            </span>
+          </li>
+        ))}
+      </ol>
+    )
+  }
+  <div class="k-map-line">
+    <p class="k-map-rest">{rest}</p>
+    {
+      cards.map((card) => (
+        <p class:list={['k-map-card', `c-${card.code.toLowerCase()}`]} aria-hidden="true">
+          <b>{card.name}</b> {card.note}
+        </p>
+      ))
+    }
+  </div>
+</div>

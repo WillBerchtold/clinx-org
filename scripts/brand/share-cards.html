@@ -5,8 +5,9 @@
   scripts/brand/make-share-cards.mjs opens this file once for each card, passes the card in as
   window.CARD and saves a picture; you do not open this file by hand.
   The name at the top is the drawn wordmark (public/brand/clinx-wordmark-on-dark.svg, from build.mjs).
-  The tile pattern is the site's state map with no letters. The bright tiles are the states with a
-  340B reporting law, listed as "bright" in share-cards.json, and they are the same on every card.
+  The map is the site's state map with no letters, from the outlines in src/lib/state-shapes.ts. The
+  bright states are the ones with a 340B reporting law, listed as "bright" in share-cards.json, and
+  they are the same on every card.
   The look follows the home page in its dark setting: the same night colour, the same two typefaces,
   white words with the lilac accent.
 -->
@@ -32,7 +33,7 @@ h1 span { color: #8f96ff; }
 p { font: 500 28px/1.35 'Instrument Sans', sans-serif; color: #b6bad9; margin-top: 26px; max-width: 580px; }
 .where { margin-top: auto; padding-top: 24px; font: 600 24px/1 ui-monospace, 'SF Mono', Menlo, monospace; color: #f1f2fb; display: flex; align-items: center; gap: 14px; }
 .where i { width: 12px; height: 12px; border-radius: 50%; background: #8f96ff; box-shadow: 0 0 0 6px rgba(143, 150, 255, 0.22); }
-svg { position: absolute; right: 64px; top: 50%; translate: 0 -50%; width: 400px; height: auto; fill: #8f96ff; }
+svg { position: absolute; right: 48px; top: 50%; translate: 0 -50%; width: 440px; height: auto; fill: #8f96ff; stroke: #080a1a; stroke-width: 1.6; stroke-linejoin: round; }
 </style>
 </head>
 <body>
@@ -43,14 +44,14 @@ svg { position: absolute; right: 64px; top: 50%; translate: 0 -50%; width: 400px
   <p id="line"></p>
   <div class="where"><i></i><span id="where"></span></div>
 </div>
-<svg id="tiles" viewBox="0 0 472 340" aria-hidden="true"></svg>
+<svg id="map" viewBox="0 0 975 610" aria-hidden="true"></svg>
 <script>
 const card = window.CARD;
-const GRID = [["AK",0,0],["ME",10,0],["VT",9,1],["NH",10,1],["WA",0,2],["ID",1,2],["MT",2,2],["ND",3,2],["MN",4,2],["IL",5,2],["WI",6,2],["MI",7,2],["NY",8,2],["RI",9,2],["MA",10,2],["OR",0,3],["NV",1,3],["WY",2,3],["SD",3,3],["IA",4,3],["IN",5,3],["OH",6,3],["PA",7,3],["NJ",8,3],["CT",9,3],["CA",0,4],["UT",1,4],["CO",2,4],["NE",3,4],["MO",4,4],["KY",5,4],["WV",6,4],["VA",7,4],["MD",8,4],["DE",9,4],["AZ",1,5],["NM",2,5],["KS",3,5],["AR",4,5],["TN",5,5],["NC",6,5],["SC",7,5],["DC",8,5],["OK",3,6],["LA",4,6],["MS",5,6],["AL",6,6],["GA",7,6],["HI",0,7],["TX",3,7],["FL",8,7]];
 const bright = new Set(card.bright);
-const step = 42;
-document.getElementById('tiles').innerHTML = GRID.map(([code, c, r]) =>
-  `<rect x="${6 + c * step}" y="${6 + r * step}" width="36" height="36" rx="8" fill-opacity="${bright.has(code) ? 0.92 : 0.2}"/>`).join('');
+// The faint states first, so the edge of a bright one is never under a neighbour.
+document.getElementById('map').innerHTML = Object.entries(card.shapes)
+  .sort(([a], [b]) => Number(bright.has(a)) - Number(bright.has(b)))
+  .map(([code, d]) => `<path d="${d}" fill-opacity="${bright.has(code) ? 0.92 : 0.2}"/>`).join('');
 const title = document.getElementById('title');
 if (card.accent && card.title.endsWith(card.accent)) {
   title.append(card.title.slice(0, -card.accent.length));

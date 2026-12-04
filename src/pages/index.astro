@@ -17,7 +17,9 @@ import { getBills } from '../lib/bills';
 import { CLEANER_COPY, FILE_CHECK, HC_HOME, HC_NAME, REFERRALFINDERX_URL, SCHEDULE_DESIGNER, numberWord, numberWordCap } from '../lib/site';
 import { partDays } from '../lib/hc-hub';
 import { count } from '../lib/kit';
-import { REPORTING_GROUPS, statesInGroup, statesWith, tileMapSvg } from '../lib/states';
+import { scorecardMapSvg } from '../lib/scorecard-map';
+import { REPORTING_GROUPS, statesInGroup, statesWith } from '../lib/states';
+import '../styles/atlas-map.css';
 
 const live = statesWith('live');
 const law = statesWith('law');
@@ -82,7 +84,7 @@ const tools = Object.keys(import.meta.glob('./tools/*/index.astro')).length;
         <div data-k-legacy="state-map">
           <StateMap
             strip
-            svg={tileMapSvg('home-map')}
+            svg={scorecardMapSvg('home-map')}
             legend={[{ tone: 'has', label: 'In the scorecard' }, { tone: 'next', label: 'Has a 340B reporting law' }, { tone: 'none', label: 'Neither' }]}
             rest={{ note: `${numberWordCap(live.length)} states are in the scorecard, of ${numberWord(live.length + law.length)} with a reporting law.` }}
           />

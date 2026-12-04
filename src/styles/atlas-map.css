@@ -1,0 +1,271 @@
+/* The map of states, each state in its own shape (src/lib/atlas-map.ts), and what the kit's outline map (KAtlasMap) adds to it:
+   the wide form with its sentences, the list of sentences, the key. Loaded only by pages that draw the map. */
+
+.atlas-map {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--body);
+}
+.atlas-map .land {
+  fill: color-mix(in srgb, var(--tick) 55%, var(--bg));
+  stroke: var(--bg);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+.atlas-map .code {
+  fill: var(--muted);
+  font-size: 22px;
+  font-weight: 600;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+.atlas-map .lead {
+  stroke: var(--muted);
+  stroke-width: 0.9;
+}
+.atlas-map .reach {
+  fill: transparent;
+}
+/* The inks: solid for a state the section shows, lines and dots for a lighter kind of the same, a dashed edge for the next. */
+.atlas-map .ink-ground {
+  fill: var(--bg);
+}
+.atlas-map .ink-line {
+  stroke: var(--ink);
+  stroke-width: 2.2;
+}
+.atlas-map .ink-dot {
+  fill: var(--ink);
+}
+.atlas-map .shade {
+  stroke: var(--ink);
+  stroke-width: 1;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.atlas-map .has .land {
+  fill: var(--ink);
+}
+.atlas-map .has .code {
+  fill: var(--bg);
+  font-weight: 700;
+}
+.atlas-map .has:is(.shade-lines, .shade-dots) .code,
+.atlas-map .next .code {
+  fill: var(--ink);
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+.atlas-map .has .code.beside {
+  fill: var(--ink);
+}
+.atlas-map .next .land {
+  fill: var(--bg);
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  stroke-dasharray: 5 3;
+}
+.atlas-map .here .land {
+  fill: var(--accent);
+  stroke: var(--accent);
+  stroke-dasharray: none;
+}
+.atlas-map .here .code:not(.beside) {
+  fill: var(--bg);
+  stroke: none;
+}
+.atlas-map .here .shade {
+  display: none;
+}
+.atlas-map .terr .land {
+  stroke-width: 0;
+}
+.atlas-map .terr.next .land {
+  stroke-width: 1.6;
+}
+.atlas-map .terr .code {
+  font-size: 21px;
+}
+/* The wide form: a sentence beside the map for each of a few states. */
+.atlas-map .note-name {
+  fill: var(--ink);
+  font-family: var(--display);
+  font-size: 19px;
+  font-weight: 700;
+}
+.atlas-map .note-text {
+  fill: var(--muted);
+  font-size: 17.5px;
+}
+.atlas-map .note-lead {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 0.9;
+}
+.atlas-map .note-pin {
+  fill: var(--bg);
+  stroke: var(--ink);
+  stroke-width: 1.4;
+}
+/* Over a line of the wide form, a code keeps a clear edge in the colour it sits on. */
+.atlas-map .codes .code {
+  paint-order: stroke;
+  stroke: color-mix(in srgb, var(--tick) 55%, var(--bg));
+  stroke-width: 6px;
+  stroke-linejoin: round;
+}
+.atlas-map .codes .code.beside {
+  stroke: var(--bg);
+}
+/* On a phone only the states the map marks carry their codes, set larger. */
+@media (max-width: 600px) {
+  .atlas-map.is-few:not(.is-wide) .none:not(.terr) :is(.code, .lead) {
+    display: none;
+  }
+  .atlas-map.is-few:not(.is-wide) .tile-g:not(.terr) .code {
+    font-size: 32px;
+  }
+  .atlas-map:not(.is-few, .is-wide) .tile-g:not(.terr) .code {
+    font-size: 25px;
+  }
+}
+.atlas-map a:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+.atlas-map :is(a, .tip):hover :is(.land, .shade),
+.atlas-map a:focus-visible :is(.land, .shade) {
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-dasharray: none;
+}
+.atlas-map .tile-g {
+  animation: tile-in 0.5s var(--ease) backwards;
+}
+.atlas-map .r1 { animation-delay: 0.04s; }
+.atlas-map .r2 { animation-delay: 0.08s; }
+.atlas-map .r3 { animation-delay: 0.12s; }
+.atlas-map .r4 { animation-delay: 0.16s; }
+.atlas-map .r5 { animation-delay: 0.2s; }
+.atlas-map .r6 { animation-delay: 0.24s; }
+.atlas-map .r7 { animation-delay: 0.28s; }
+
+/* ---------- KAtlasMap: the wide form, the sentences, the key ---------- */
+
+.k-map {
+  container-type: inline-size;
+}
+.k-map.has-wide {
+  max-width: none;
+}
+/* The states stand still: no entrance, no ring. */
+.k-map .atlas-map .tile-g {
+  animation: none;
+}
+.k-map .ring {
+  display: none;
+}
+.k-map .terr-label {
+  fill: var(--muted);
+  font-size: 19px;
+  font-weight: 600;
+}
+/* The wide form shows where there is room for its sentences; below that, the plain map and the list. */
+.k-map .atlas-map.is-wide {
+  display: none;
+}
+@container (min-width: 60rem) {
+  .k-map.has-wide .atlas-map.is-wide {
+    display: block;
+  }
+  .k-map.has-wide .atlas-map:not(.is-wide) {
+    display: none;
+  }
+  /* The picture carries the sentences here, so the list stays for a screen reader only. */
+  .k-map.has-wide .k-map-notes {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+.k-map-notes {
+  display: grid;
+  gap: var(--s2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--muted);
+}
+.k-map-notes li {
+  display: grid;
+  grid-template-columns: 0.75rem minmax(0, 1fr);
+  gap: 0 var(--s3);
+  align-items: baseline;
+}
+.k-map-notes b {
+  color: var(--ink);
+  font-weight: 700;
+}
+.k-map :is(.k-map-key, .k-map-notes) i {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 0;
+  background: color-mix(in srgb, var(--tick) 55%, var(--bg));
+}
+.k-map i.is-has {
+  background: var(--ink);
+}
+.k-map i.is-lines {
+  background: repeating-linear-gradient(45deg, var(--ink) 0 1.5px, var(--bg) 1.5px 3.5px);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+.k-map i.is-dots {
+  background: radial-gradient(var(--ink) 1px, var(--bg) 1.2px) 0 0 / 4px 4px;
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+.k-map i.is-next {
+  background: var(--bg);
+  box-shadow: none;
+  border: 1.5px dashed var(--ink);
+}
+/* On a phone the map runs the full width of the screen, so a state stays large enough to read and tap. */
+@media (max-width: 600px) {
+  .k-map .atlas-map {
+    width: calc(100% + 2 * var(--gutter));
+    max-width: none;
+    margin-inline: calc(-1 * var(--gutter));
+  }
+}
+
+/* ---------- Inside the map with a panel (StateMap.astro, state-map.css) ---------- */
+
+.atlas-map .terr-label {
+  fill: var(--muted);
+  font-size: 19px;
+  font-weight: 600;
+}
+.atlas-map .r8 {
+  animation-delay: 0.32s;
+}
+.statemap:has(.atlas-map) .key.key-has {
+  background: var(--ink);
+}
+.statemap:has(.atlas-map) .key.key-next {
+  background: var(--bg);
+  border: 1.5px dashed var(--ink);
+  box-shadow: none;
+}
+.statemap:has(.atlas-map) .key.key-none {
+  background: color-mix(in srgb, var(--tick) 55%, var(--bg));
+  box-shadow: none;
+}

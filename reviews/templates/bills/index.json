@@ -1,121 +1,127 @@
 {
- "template": "bills/index",
- "hash": "sha256:5a5fb8b9c8a95af2f37435efec3483e61ecba70f633375e9f7f571fa7fb5105b",
- "date": "2026-12-03",
- "verdict": "PASS",
- "reviewer": {
-  "role": "checker",
-  "agent": "checker-kit-downloads-anchors",
-  "run": "aa78ad96d8869d35b",
-  "date": "2026-12-03"
- },
- "builder": {
-  "agent": "git:a08213f"
- },
- "samples": [
-  "/bills/"
- ],
- "summary": "Delta: page source equal to origin/main; hash moved through KDownloads.astro, kit.ts and kit.css. The page draws KDownloads as one list of two files: no group heading, no li id, a ul with no aria-labelledby. By the code, the markup equals what main draws, and neither new CSS rule matches it. The downloads lie past the 6,000 px cut of every shot, so they were judged from the markup; looked at the 1366-light first screen. Measures equal the record; the state-bill count now reads 208, a data change outside this diff. No new finding.",
- "rubric": {
-  "U1": {
-   "result": "PASS",
-   "note": "Carried; head unchanged in the 1366-light shot."
+  "template": "bills/index",
+  "hash": "sha256:ee48ea7516a6943f9284e770f7c3e21c93c0e3d27910323da605048853a98ab2",
+  "date": "2026-12-04",
+  "verdict": "PASS",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-atlas-bills-07",
+    "run": "a845f2286ee0a169d",
+    "date": "2026-12-04"
   },
-  "U2": {
-   "result": "PASS",
-   "note": "Carried; tile map and the three tables as recorded."
+  "builder": {
+    "agent": "git:89bfaf5"
   },
-  "U3": {
-   "result": "PASS",
-   "note": "Carried with the recorded doubt; the downloads keep their names and dates (markup)."
+  "samples": [
+    "/bills/"
+  ],
+  "summary": "The bills hub swaps the grid of squares for a map drawn from state outlines. The map's 42 state links are in the HTML and each one also appears in the state table, so a reader can reach every state twice. At 2x, in both themes and at both widths, every code is readable, the key matches the fills and nothing is clipped. Two small things are logged as low findings: the codes set beside the map end about 4 px from the right edge of a 375 px screen, and the VT and NH code boxes overlap slightly. I recomputed the page's headline from its own state table: 208 bills and 36 laws in 25 states. The verdict, a PASS, is signed checker checker-atlas-bills-07 at Fri 4 Dec 2026 13:49 EST.",
+  "rubric": {
+    "U1": {
+      "result": "PASS",
+      "note": "First screen at 1366 (sample1-1366-light-first-screen.png) has the why sentence (a bill that becomes law can change where a 340B drug may be dispensed...) and names the readers: health center and hospital finance and policy staff, and state associations. Unchanged from main."
+    },
+    "U2": {
+      "result": "PASS",
+      "note": "Pick: 42 state links on the map and 42 in the state table (curl: each /bills/<state>/ link appears twice). Compare: the states, kinds and years are ranked tables with bars. Change over time: the By year table covers 2024, 2025 and 2026 (filed and became law)."
+    },
+    "U3": {
+      "result": "PASS",
+      "note": "Each of the four findings links its source with a retrieval date (the bills data, the bills table, the GPO bill status files). Each table has a Source line under it. The map has a source note. The downloads are bills.csv and 340b-bills.json, both named and dated 4 December 2026."
+    },
+    "U4": {
+      "result": "PASS",
+      "note": "Four findings, each tagged Calculated by ClinX. Recomputed from the page's state table: the Bills column sums to 208 over 42 rows, and Became law sums to 36 over 25 states (IL 2, WA 3, UT 4, OR 3, TN 2, RI 2, VT 2 and 18 states with 1). This matches '36 of the 208 state bills ... in 25 states' and '42 states'. The By year table agrees: 1+141+66=208 filed and 0+25+11=36 became law."
+    },
+    "U5": {
+      "result": "PASS",
+      "note": "Every section and table has a heading that says what it shows: Where the bills are, The states by bills, By kind, By year, Latest steps, Congress and more, How the list is put together. Each opens with a point sentence, for example 'New York has the most, 18 bills. 56 of the state bills passed a chamber...', not a restatement of the rows."
+    },
+    "S1": {
+      "result": "PASS",
+      "note": "From measure.json, the gaps between blocks fall on the scale steps 4, 8, 12, 16, 24, 32 and 56 px at 1366 and on 4, 8, 12, 16, 24 and 32 px at 375. The fractional values (7.8, 7.5, 7 and similar) come from shapes inside the map's SVG (the sample names g.tile-g and a.tile-g). Doubt: the 78.5 px (1366) and 42.5/70.3 px (375) entries are not tied to an element in the sample. I take them to be SVG-internal, and the builder's browser spacing check over 86 kit pages passed. A further measuring command of mine was refused, so I relied on those numbers."
+    },
+    "S2": {
+      "result": "PASS",
+      "note": "Measured gaps between table blocks with notes (noteGaps): 32 and 32 px at 1366, 24 and 24 px at 375, so they are even. In the 2x map render, the line under the map and the source note sit below the key at the kit note spacing (KNoted is unchanged from main). No note touches the block above it in any of the four full-page shots."
+    },
+    "S3": {
+      "result": "PASS",
+      "note": "The title, the way back (Home) and the side panel (Bills and laws, On this page) sit as on the sibling bills pages. The findings strip is four columns and the map section is a split (text left, map right). There is no box inside a box. The map fills its column, 419 px wide at 1366, from x 528 to 947."
+    },
+    "T1": {
+      "result": "PASS",
+      "note": "At 375: scrollWidth 375, no element scrolls sideways and none is too wide. My own measurement: the SVG runs 0 to 375 px and all 51 visible codes lie inside the viewport. At 1366: scrollWidth 1366 and the three tables are 824 px with no scroll."
+    },
+    "T2": {
+      "result": "PASS",
+      "note": "The headings are short (Bills, Passed, Became law), and the full titles are in the key under the tables (Passed: 'Passed at least one chamber...'). Figures are right-aligned with bars. At 375 each row becomes a list of lines (State, then Bills, Passed, Became law), shown in sample1-375-light.png. The largest table has 3 value columns. Unchanged from main."
+    },
+    "D1": {
+      "result": "PASS",
+      "note": "The page shows no dollar figure, so no figure can break the rule. measure.json reports 0 figures with cents, 0 long decimal tails and 0 whole-dollar figures at 1366 and at 375. In the screenshots every figure is a count of bills, states or years. The downloads are not money tables, so no 'kept as filed' line is needed."
+    },
+    "D2": {
+      "result": "PASS",
+      "note": "With scripts off the text length is 8399 against 8399 with scripts on, and no figures go missing. The map's 42 states are each an <a> with an aria-label such as 'XX, Name: N bills, N became law' in the served HTML (curl: 42 labelled state links). The SVG title and desc name every state with a law and every state with bills and no law."
+    },
+    "D3": {
+      "result": "PASS",
+      "note": "The home page links /bills/ twice (curl count 2), one click away. The side panel has the way back (Home) and the sibling pages (Bills in Congress, Bill family tree, State laws), and asideNav is true at both widths."
+    },
+    "D4": {
+      "result": "PASS",
+      "note": "The page leads its 'Pick a state' section with the site's state map, and the state table follows as the second way in. Map links: 42 in the HTML. The builder measured that Tab reaches all 42 at 1366 and at 375, with a 3 px solid outline at a 3 px offset under :focus-visible. My repeat was refused, so I relied on those numbers. Each of the 42 /bills/<state>/ links appears twice (map and table), the same as main's 43x2 + 1x3 link distribution."
+    },
+    "Q1": {
+      "result": "PASS",
+      "note": "Beside /registry/ (7846843b0cdc) and /writing/whose-pharmacies/ (fed0773c8eb8) at 1366: the page has the same display type hierarchy, a readout strip of four large figures with dated sources, a visual that carries the point (the outline map with a three-way key), and tables with bars and annotated point sentences. Nothing on it is plainly below them. The map is smaller than their hero charts, logged as F2."
+    },
+    "Q2": {
+      "result": "PASS",
+      "note": "Radii in use: 4, 6, 8 and 10 px only (measure.json, 1366 and 375). The Calculated by ClinX tag is 4 px, not a pill. There are no filled circles and the key swatches are square (border-radius 0)."
+    },
+    "Q3": {
+      "result": "PASS",
+      "note": "lowContrastCount is 0 in light and in dark at both widths. In the dark 2x render the map inverts correctly: states with a law are light, states with bills and no law are dark with a dashed edge, and states with no bill are navy (IN, AL, LA, SC, AK, CT, DE, MD, DC). The key swatches match in both themes and the codes stay readable on every fill. No element keeps the light theme's colours."
+    },
+    "Q4": {
+      "result": "PASS",
+      "note": "There is no sentence about how the page works beyond the required reader line. The dated correction now reads 'after the correction it counted 206 in 42' in the past tense, which is consistent with today's 208 in 42. The description says 'A map of the 50 states and the District of Columbia', which is current for the outline map. Nothing is said twice."
+    }
   },
-  "U4": {
-   "result": "PASS",
-   "note": "Carried; the shot shows 42, 36 of 208, 63 of 202, 42 (the 208 is the data, not this diff)."
-  },
-  "U5": {
-   "result": "PASS",
-   "note": "Carried."
-  },
-  "S1": {
-   "result": "PASS",
-   "note": "Gap histogram at 1366 matches the record (56 x8, 32 x7)."
-  },
-  "S2": {
-   "result": "PASS",
-   "note": "Note gaps as recorded (12 px x10 in the histogram)."
-  },
-  "S3": {
-   "result": "PASS",
-   "note": "Same frame and side panel in the 1366-light shot."
-  },
-  "T1": {
-   "result": "PASS",
-   "note": "pageScrollWidth = viewport, scrollers [] and tooWide [] at both widths."
-  },
-  "T2": {
-   "result": "PASS",
-   "note": "Tables 4x43, 4x8, 3x4 at 824 px (343 px at 375), as recorded."
-  },
-  "D1": {
-   "result": "PASS",
-   "note": "withCents 0, noCents []."
-  },
-  "D2": {
-   "result": "PASS",
-   "note": "figuresMissingWithoutJs []."
-  },
-  "D3": {
-   "result": "PASS",
-   "note": "Carried; side panel in the shot."
-  },
-  "D4": {
-   "result": "PASS",
-   "note": "Carried; the page still leads with the tile map."
-  },
-  "Q1": {
-   "result": "PASS",
-   "note": "Carried with the record's doubts."
-  },
-  "Q2": {
-   "result": "PASS",
-   "note": "Radii 4, 6, 8, 10 px at 1366; 4, 6, 10 px at 375."
-  },
-  "Q3": {
-   "result": "PASS",
-   "note": "lowContrastCount 0 in all four views."
-  },
-  "Q4": {
-   "result": "PASS",
-   "note": "Carried; words come from unchanged source."
+  "findings": [
+    {
+      "id": "F1",
+      "item": "T1",
+      "level": "low",
+      "where": "/bills/ map at 375 px",
+      "what": "The codes beside the map (MA, RI, CT, NJ, DE, MD, DC) start at x 948 of a 1000-unit frame. On a full-bleed 375 px map, DC starts at about 355 px and ends about 4 px from the screen edge. Nothing is clipped (measured), but there is almost no margin. This is new with the change."
+    },
+    {
+      "id": "F2",
+      "item": "Q1",
+      "level": "low",
+      "where": "/bills/ map, 1366 and 375 px",
+      "what": "State codes render at about 9.2 px (1366, 419 px map) and 9.4 px (375) on screen, and the VT and NH code boxes overlap by a few px at both widths. The glyphs do not touch in the 2x render, but the codes are small. I could not compare this with the grid on main because my measuring command against main was refused."
+    }
+  ],
+  "shots": {
+    "1366-light": {
+      "path": "templates/bills/index/ee48ea7516a6/1366-light.jpg",
+      "sha256": "sha256:631f8b1c69e00b46acd5f4d3a80ab0b301dfb1db34bfc499442f8cf3d9609ba1"
+    },
+    "1366-dark": {
+      "path": "templates/bills/index/ee48ea7516a6/1366-dark.jpg",
+      "sha256": "sha256:003c5c35ca8d65772df966ae75517437974e60e0eb6cd6fd89d6fb9e9363c16e"
+    },
+    "375-light": {
+      "path": "templates/bills/index/ee48ea7516a6/375-light.jpg",
+      "sha256": "sha256:f7bb4b1549081e2b3f3f9351f31f5ed60f32131da9b3acb9890406e071d290ea"
+    },
+    "375-dark": {
+      "path": "templates/bills/index/ee48ea7516a6/375-dark.jpg",
+      "sha256": "sha256:323474b9b92cc5365078c9b57fdc3e46f16556c6e7ff84552cc8922a32dd07d3"
+    }
   }
- },
- "shots": {
-  "1366-light": {
-   "path": "templates/bills/index/5a5fb8b9c8a9/1366-light.jpg",
-   "sha256": "sha256:5fa13a03699a1ea9186b691d105bb54ee02dc66252691e886ede6ffd82d5fcee"
-  },
-  "1366-dark": {
-   "path": "templates/bills/index/5a5fb8b9c8a9/1366-dark.jpg",
-   "sha256": "sha256:48fea767800d7156808c11f9e14c34af50ebdeb3885ba7480d8832a1ed60b1a7"
-  },
-  "375-light": {
-   "path": "templates/bills/index/5a5fb8b9c8a9/375-light.jpg",
-   "sha256": "sha256:f227dd47b74987c1cd6fe66d661d1a4bd7caa2559cf9fd2e65698bca500bbbac"
-  },
-  "375-dark": {
-   "path": "templates/bills/index/5a5fb8b9c8a9/375-dark.jpg",
-   "sha256": "sha256:729943ba5d2015797ea37ab3fb12fec1ed944350c1e7eb537dce87bc0d653d2d"
-  }
- },
- "corrections": {
-  "date": "2026-12-03",
-  "note": "The page counted 222 state bills in 43 legislatures and 33 laws; it now counts 206 in 42, with Virginia added and Louisiana and South Carolina out, and 36 laws. Carried-over bills of two-year legislatures are listed once, listings that are not bills are removed, two missed laws are added, and one bill is law after a veto override."
- },
- "delta": {
-  "of": "sha256:a7c4280a2c9f213315d09d59984f72bb1e0ee24d4c5faf58575a28f60c4de164",
-  "run": "af03a2a1f174b76d2",
-  "diff": "origin/main (c6a1471)..a08213f: page source unchanged; hash moved through KDownloads.astro, kit.ts, kit.css (download addresses and a group link; this page sets none)",
-  "fixed": []
- }
 }

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { claimsTableProblems, declarationsOf, docProblems, dollarsWithoutCents, dropDocs, dropLegacy, flat, pageProblems, repeatedPhrases, repeatedSentences, siblingProblems, tokenProblems, typeMap, typeTable, PAGE_TYPES as RULE_TYPES } from '../scripts/standard/rules.mjs';
+import { claimsTableProblems, declarationsOf, docProblems, dollarsWithLongDecimals, dropDocs, dropLegacy, dropQuotes, flat, pageProblems, quotedWords, repeatedPhrases, repeatedSentences, siblingProblems, tokenProblems, typeMap, typeTable, PAGE_TYPES as RULE_TYPES } from '../scripts/standard/rules.mjs';
 import { PAGE_TYPES } from '../src/lib/kit';
 import { TEMPLATE_TYPES, TYPE_WORDS } from '../src/lib/kit-types';
 
@@ -48,9 +48,24 @@ describe('tokens only', () => {
 });
 
 describe('dollar figures', () => {
-  it('need cents, unless the figure names its unit', () => {
-    expect(dollarsWithoutCents('It is $213.12, up from $173.50, of $4.2 million and $3 billion.')).toEqual([]);
-    expect(dollarsWithoutCents('It is $213 or $9,764.98509 or $1,200.5.')).toEqual(['$213', '$9,764.98509', '$1,200.5']);
+  it('pass as filed: whole dollars, one decimal or two, with or without a unit', () => {
+    expect(dollarsWithLongDecimals('It is $1,234 or $213, and $14,012,475 in all.')).toEqual([]);
+    expect(dollarsWithLongDecimals('It is $1,234.5, then $1,234.56, up from $173.50 and $28,553,467.00.')).toEqual([]);
+    expect(dollarsWithLongDecimals('It is $409.9M, of $4.2 million and $3 billion, or $5.40B.')).toEqual([]);
+  });
+  it('fail with more than two decimals', () => {
+    expect(dollarsWithLongDecimals('It is $9,764.98509282327 or $12.345.')).toEqual(['$9,764.98509282327', '$12.345']);
+    expect(dollarsWithLongDecimals('It is $213 or $9,764.98509 or $1,200.5.')).toEqual(['$9,764.98509']);
+    expect(dollarsWithLongDecimals('The factor is $33.4009, or $33.4009 million.')).toEqual(['$33.4009', '$33.4009']);
+  });
+  it('are not misread at the end of a sentence or beside other numbers', () => {
+    expect(dollarsWithLongDecimals('It cost $1,234.56. In all, 9.87654 percent of 1,234.5678 units, and $12.34.')).toEqual([]);
+  });
+  it('are a page problem only with a long decimal tail', () => {
+    const page = (body: string): string =>
+      `<html><body data-k-type="story"><main><header data-k-part="head"><p data-k-why>Why it matters.</p><p data-k-reader>For a reader.</p></header>${body}</main></body></html>`;
+    expect(pageProblems(page('<p>The state reported $1,234, then $1,234.5 and $1,234.56.</p>')).join(' | ')).not.toContain('dollar figures');
+    expect(pageProblems(page('<p>The state reported $9,764.98509282327 in one cell and $9,764.98509282327 in the next.</p>')).join(' | ')).toContain('dollar figures with more than two decimals: $9,764.98509282327');
   });
 });
 
@@ -202,8 +217,10 @@ describe('an outside document on a page (KDoc)', () => {
     expect(dropDocs(`<p>a</p>${doc('<div><p>x</p></div>')}<p>b</p>`)).toBe('<p>a</p><p>b</p>');
   });
   it('lets a figure stand as the document printed it, and only inside the part', () => {
-    expect(pageProblems(page(doc(words))).join(' | ')).not.toContain('without cents');
-    expect(pageProblems(page(`${doc(words)}<p>The page adds $812.9M of its own.</p>`)).join(' | ')).toContain('dollar figures without cents: $812.9');
+    const tail = '<p>The factor is <strong>$33.4009</strong>, as the notice prints it.</p>';
+    expect(pageProblems(page(doc(tail))).join(' | ')).not.toContain('more than two decimals');
+    expect(pageProblems(page(`${doc(tail)}<p>The page adds $32.6286 of its own.</p>`)).join(' | ')).toContain('dollar figures with more than two decimals: $32.6286');
+    expect(pageProblems(page(`${doc(words)}<p>The page adds $812.9M of its own.</p>`)).join(' | ')).not.toContain('dollar figures');
   });
   it('does not count the document\u2019s repeated words, and still counts the page\u2019s own', () => {
     const said = '<p>The reader was given only the page images of that filing.</p>';
@@ -280,5 +297,84 @@ describe('an outside document on a page (KDoc)', () => {
     // A letter and its mark that do have one character compare equal to it, as before.
     const cafe = (path: string): string | null => (path === 'src/data/dataset/METHODS.md' ? 'The caf\u00e9 was read.\n' : null);
     expect(docProblems(page(doc('<p>The cafe\u0301 was read.</p>')), cafe)).toEqual([]);
+  });
+});
+
+describe('a quotation from an outside document (KQuote)', () => {
+  const line = (text: string): string => `<p class="k-note" data-k-note>Source: <a href="/files/report.pdf">${text}</a>, page 4, 1 March 2026.</p>`;
+  const quote = (words: string, source = line('The annual report'), open = '<div class="k-quote-part k-noted" data-k-part="quote" data-k-quote="/files/report.pdf">'): string =>
+    `${open}<blockquote class="k-quote" cite="/files/report.pdf">${words}</blockquote>${source}</div>`;
+  const words = '<p>The program reported $409.98765 in net revenue for the year.</p>';
+  const page = (body: string): string =>
+    `<html><body data-k-type="story"><main><header data-k-part="head"><p data-k-why>Why it matters.</p><p data-k-reader>For a reader.</p></header>${body}</main></body></html>`;
+  const found = (body: string): string => pageProblems(page(body)).join(' | ');
+
+  it('drops the quoted words and keeps the rest of the part and the page', () => {
+    expect(dropQuotes(`<p>a</p>${quote(words)}<p>b</p>`)).toBe(`<p>a</p>${quote(words).replace(/<blockquote[\s\S]*<\/blockquote>/, '')}<p>b</p>`);
+    expect(dropQuotes(`<p>a</p>${quote(words)}<p>b</p>`)).toContain('Source: <a href="/files/report.pdf">The annual report</a>, page 4, 1 March 2026.');
+    expect(quotedWords(quote(words) + quote(words)).length).toBe(2);
+  });
+  it('lets a figure stand as the document printed it inside the quoted words', () => {
+    expect(found(quote(words))).toBe('');
+  });
+  it('still checks the same figure in the source line of the part', () => {
+    expect(found(quote(words, line('The annual report on $409.98765 of revenue')))).toContain('dollar figures with more than two decimals: $409.98765');
+    // Other text of the part, beside the quoted words, is the page's own too.
+    expect(found(quote(words, `<p>The page adds $409.98765 here.</p>${line('The annual report')}`))).toContain('dollar figures with more than two decimals: $409.98765');
+    expect(found(quote(words, `<blockquote><p>A second passage of $409.98765.</p></blockquote>${line('The annual report')}`))).toContain('dollar figures with more than two decimals: $409.98765');
+  });
+  it('still checks the same figure outside any quotation', () => {
+    expect(found(`${quote(words)}<p>The page adds $409.98765 of its own.</p>`)).toContain('dollar figures with more than two decimals: $409.98765');
+    expect(found(`<blockquote>${words}</blockquote>`)).toContain('dollar figures with more than two decimals: $409.98765');
+    expect(found(`<p>The page says $409.98765 first.</p>${quote(words)}`)).toContain('dollar figures with more than two decimals: $409.98765');
+  });
+  it('does not take a marker inside another attribute\u2019s value, or a longer name, for a part', () => {
+    for (const open of [
+      '<div class="data-k-quote">',
+      '<div class="k-noted data-k-quote k-quote-part">',
+      '<div title="x data-k-quote=&quot;/files/report.pdf&quot;">',
+      '<div title=\'a data-k-quote="/files/report.pdf" b\'>',
+      '<div data-k-quote-no="/files/report.pdf">',
+      '<div data-note="> data-k-quote">',
+      '<section data-k-quote="/files/report.pdf">',
+    ]) {
+      expect(quotedWords(quote(words, undefined, open).replace(/<\/div>$/, open.startsWith('<section') ? '</section>' : '</div>'))).toEqual([]);
+      expect(found(quote(words, undefined, open))).toContain('dollar figures with more than two decimals: $409.98765');
+    }
+    // The mark with no value, and after other attributes, is still the mark.
+    expect(found(quote(words, undefined, '<div class="k-quote-part" title="a > b" data-k-quote>'))).toBe('');
+  });
+  it('holds a part to divs and a blockquote that close, and to the blockquote that opens it', () => {
+    // Divs nested in the quoted words and beside them: the part ends at its own closing tag.
+    expect(found(quote(`<div>${words}</div>`, `<div>${line('The annual report')}</div>`))).toBe('');
+    expect(found(`${quote(`<div>${words}</div>`)}<p>The page adds $409.98765 of its own.</p>`)).toContain('dollar figures with more than two decimals: $409.98765');
+    // A part that never closes, or whose blockquote never closes, leaves nothing aside.
+    expect(found(quote(words).replace(/<\/div>$/, ''))).toContain('dollar figures with more than two decimals: $409.98765');
+    expect(found(quote(words).replace('</blockquote>', ''))).toContain('dollar figures with more than two decimals: $409.98765');
+    expect(found(`${quote(words).replace('</blockquote>', '')}<blockquote><p>Later words.</p></blockquote>`)).toContain('dollar figures with more than two decimals: $409.98765');
+    // An extra opening div inside does not stretch the part over the page that follows.
+    expect(found(`${quote(`<div>${words}`)}<p>The page adds $409.98765 of its own.</p></div>`)).toContain('dollar figures with more than two decimals: $409.98765');
+    // A blockquote that is not the first thing in the part is not its quoted words.
+    expect(found(quote(words).replace('<blockquote', '<p>Before.</p><blockquote'))).toContain('dollar figures with more than two decimals: $409.98765');
+    // A quotation inside the quoted words is part of them, and does not end them early.
+    expect(found(quote(`<blockquote>${words}</blockquote>${words}`))).toBe('');
+  });
+  it('does not count the document\u2019s repeated words, and still counts the page\u2019s own', () => {
+    const said = '<p>The reader was given only the page images of that filing.</p>';
+    expect(found(quote(said + said + said))).not.toMatch(/same sentence|same words/);
+    expect(found(quote(said) + quote(said) + quote(said))).not.toMatch(/same sentence|same words/);
+    expect(found(quote(words, said + said + said))).toMatch(/same sentence/);
+    expect(found(`<blockquote>${said}${said}</blockquote>`)).toMatch(/same sentence/);
+    expect(repeatedSentences(dropQuotes(quote(said + said)))).toEqual([]);
+    // Five words in three places: the quoted words are no place, the source line and the page's own text are.
+    const own = (n: number): string => `<p>Part ${n}: the reader was given only the page images.</p>`;
+    expect(repeatedPhrases(page(quote(own(1)) + quote(own(2)) + own(3) + own(4)), 5, 3)).toEqual([]);
+    expect(repeatedPhrases(page(quote(words, own(1)) + quote(words, own(2)) + own(3)), 5, 3).length).toBeGreaterThan(0);
+  });
+  it('leaves an outside document (KDoc) as it was', () => {
+    const doc = '<div class="k-prose k-doc" data-k-part="doc" data-k-doc="src/data/dataset/METHODS.md"><p>The program paid $812.9M in 2024.</p></div>';
+    expect(dropQuotes(doc)).toBe(doc);
+    expect(dropDocs(doc + quote(words))).toBe(quote(words));
+    expect(found(doc + quote(words))).toBe('');
   });
 });

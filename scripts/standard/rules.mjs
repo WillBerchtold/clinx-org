@@ -97,17 +97,13 @@ export function mainOf(html) {
 }
 
 /**
- * Dollar figures that do not show cents. A figure with a spelled-out unit ("$4.2 million") is a
- * rounded figure that says so, and passes.
+ * Dollar figures with more than two decimals ("$9,764.98509282327"). A figure is shown as its source
+ * filed it: whole dollars, one decimal or two all pass, with or without a unit ("$1,234", "$409.9M",
+ * "$4.2 million"). Only a longer decimal tail is a problem.
  */
-export function dollarsWithoutCents(text) {
+export function dollarsWithLongDecimals(text) {
   const out = [];
-  for (const m of text.matchAll(/\$\d[\d,]*(\.\d+)?/g)) {
-    const after = text.slice(m.index + m[0].length, m.index + m[0].length + 12);
-    if (/^\s?(thousand|million|billion|trillion)\b/i.test(after)) continue;
-    const decimals = m[1] ? m[1].length - 1 : 0;
-    if (decimals !== 2) out.push(m[0]);
-  }
+  for (const m of text.matchAll(/\$\d[\d,]*\.\d{3,}/g)) out.push(m[0]);
   return out;
 }
 
@@ -143,6 +139,58 @@ export const dropLegacy = (html) => dropMarked(html, 'data-k-legacy');
  * are not the page's. Nothing else is left aside inside one, and `docProblems` is a guard that compares the part with its file.
  */
 export const dropDocs = (html) => dropMarked(html, 'data-k-doc');
+
+/** An opening tag's attributes (the text after its name) with every quoted value emptied: what is left is the attributes' names. */
+const namesOf = (attrs) => attrs.replace(/"[^"]*"|'[^']*'/g, '""');
+/** Where the element that opens at `from` ends (just past its closing tag), counting the same elements inside it; -1 when it never closes. */
+function closeOf(html, name, from) {
+  const tag = new RegExp(`<(/?)${name}(?=[\\s>/])`, 'gi');
+  tag.lastIndex = from;
+  let depth = 0;
+  for (let t = tag.exec(html); t; t = tag.exec(html)) {
+    depth += t[1] === '/' ? -1 : 1;
+    if (depth === 0) return html.indexOf('>', t.index) + 1;
+  }
+  return -1;
+}
+
+/**
+ * The quoted words of every quotation on a page (KQuote), in order: [{ start, end }], each the
+ * `<blockquote>` that opens a div marked data-k-quote. Read narrowly, so that what is not a quotation
+ * stays checked:
+ * - the mark is an attribute of the div's own: `data-k-quote` written inside another attribute's value
+ *   (a class, a title) or as part of a longer name is not the mark;
+ * - the div must close, counting the divs inside it, and so must the blockquote, counting the
+ *   blockquotes inside it; a part left open is no part, and nothing of it is left aside;
+ * - only the blockquote that opens the part counts, and it must end inside the part. The source line
+ *   under it, anything else in the part and a second blockquote are the page's own text.
+ * What it does not hold: the words are not compared with the document (the checks cannot read it), and
+ * the ends are found by counting tags, those inside a comment included.
+ */
+export function quotedWords(html) {
+  const out = [];
+  const open = /<div(?=[\s>/])((?:"[^"]*"|'[^']*'|[^>"'])*)>/gi;
+  for (let m = open.exec(html); m; m = open.exec(html)) {
+    if (!/\sdata-k-quote(?=[\s=/]|$)/.test(namesOf(m[1]))) continue;
+    const inside = open.lastIndex;
+    const end = closeOf(html, 'div', m.index);
+    const first = /^\s*<blockquote(?=[\s>/])(?:"[^"]*"|'[^']*'|[^>"'])*>/i.exec(html.slice(inside));
+    if (end === -1 || !first) continue;
+    const start = inside + first[0].length - first[0].trimStart().length;
+    const stop = closeOf(html, 'blockquote', start);
+    if (stop === -1 || stop > end) continue;
+    out.push({ start, end: stop });
+    open.lastIndex = end;
+  }
+  return out;
+}
+
+/**
+ * A page without the quoted words of its quotations (KQuote). A quotation's words are the document's:
+ * a figure stands as it printed it, and its repeated sentences and phrases are not the page's. The rest
+ * of the part, its source line included, stays.
+ */
+export const dropQuotes = (html) => quotedWords(html).reduceRight((out, q) => out.slice(0, q.start) + out.slice(q.end), html);
 
 /** The outside documents a page shows: [{ file, html }]. */
 export function docsOf(html) {
@@ -377,7 +425,7 @@ export function repeatedSentences(html) {
 
 /**
  * Runs of five words that a page uses in `min` or more places (rubric Q4, nothing said three times).
- * Left out: legacy parts, outside documents (KDoc), tables, the list of figures that differ (KDiffs: rows of records, like a
+ * Left out: legacy parts, outside documents (KDoc), the quoted words of a quotation (KQuote), tables, the list of figures that differ (KDiffs: rows of records, like a
  * table), the side panel and other navigation, source lines, and quotations (a source's own words
  * are data, and an agency repeats its phrases from year to year), which are a blockquote or a
  * paragraph marked `data-k-quoted` (an official title, which two bills may share). A label that
@@ -389,7 +437,7 @@ export function repeatedSentences(html) {
  * delivers it, and nowhere else.
  */
 export function repeatedPhrases(html, size = 5, min = 2) {
-  const prose = dropDocs(dropLegacy(mainOf(html)))
+  const prose = dropQuotes(dropDocs(dropLegacy(mainOf(html))))
     .replace(/<(table|nav|aside|blockquote)\b[\s\S]*?<\/\1>/gi, '\n')
     .replace(/<p\b(?:\s+[\w-]+(?:="[^"]*")?)*?\s+data-k-quoted(?=[\s>=/])[^>]*>[\s\S]*?<\/p>/gi, '\n')
     .replace(/<ol\b[^>]*\bclass="k-diffs"[\s\S]*?<\/ol>/gi, '\n');
@@ -466,10 +514,11 @@ export function pageProblems(html) {
   // "Calculated by ClinX" is the findings' own tag and says what it means.
   tags.delete('Calculated by ClinX');
   if (tags.size > 1 && !keyed) problems.push(`uses ${tags.size} different tags and has no legend; say what each means in a KTagKey`);
-  // An outside document's figures stand as it printed them; every figure of the page's own shows cents.
-  const noCents = dollarsWithoutCents(textOf(dropDocs(main)));
-  if (noCents.length > 0) problems.push(`dollar figures without cents: ${[...new Set(noCents)].slice(0, 6).join(', ')}`);
-  const twice = repeatedSentences(dropDocs(dropLegacy(main)));
+  // An outside document's figures, and those in a quotation's quoted words, stand as printed; no figure
+  // of the page's own has more than two decimals, the source line under a quotation included.
+  const longDecimals = dollarsWithLongDecimals(textOf(dropQuotes(dropDocs(main))));
+  if (longDecimals.length > 0) problems.push(`dollar figures with more than two decimals: ${[...new Set(longDecimals)].slice(0, 6).join(', ')}`);
+  const twice = repeatedSentences(dropQuotes(dropDocs(dropLegacy(main))));
   if (twice.length > 0) problems.push(`says the same sentence twice: "${twice[0]}"${twice.length > 1 ? ` (and ${twice.length - 1} more)` : ''}`);
   const thrice = repeatedPhrases(html, 5, 3);
   if (thrice.length > 0) problems.push(`uses the same words in three or more places: "${thrice[0]} ..."${thrice.length > 1 ? ` (and ${thrice.length - 1} more)` : ''}; say a claim in the head or a finding and in the section that delivers it, nowhere else`);

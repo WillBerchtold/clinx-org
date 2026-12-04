@@ -131,6 +131,7 @@ Parts are in `src/components/kit/`, styles in `src/styles/kit.css`, types and he
 | `KMultiples` | Small multiples: the same small line chart for each of many things on one grid, drawn on the server. Each has its name, a short fact, an optional marked point, its largest value, the two ends of its scale in words and one line under it. The part says whether the charts share a scale and what the mark means |
 | `KPager` | At the end of a record: the record before and the record after, each named, and a link to the list they belong to. At the first or last record that side stays empty |
 | `KDoc` | An outside document in its own words: a section of a markdown file ClinX publishes unchanged. Paragraphs, sub-headings and lists are running text; each markdown table is a `KTable` whose title is spoken, not shown (`quiet`), because the document's own line leads into it, and whose source line names the document. The part carries the file's path (`data-k-doc`), and the page says once, above the first of them, whose document it is |
+| `KQuote` | A quotation from an outside document: its words exactly as it printed them, one paragraph for each of the document's, set behind a rule with no quotation marks of the page's own and no box; a line the document sets as a title is set strong. Under the words, one gap below, the source line: the document's name as a link to it (a PDF or a page), where in it the words stand when the page says so (a page number, a section), and the document's date. The part carries the document's address (`data-k-quote`). The words are a `<blockquote>`, and the source line is the page's own text |
 | `KImage`, `KPerson` | A picture in a fixed shape (square, portrait, wide) with required alt text, its stored size and `srcset`; a logo is shown `whole`, at one small size (`size="mark"`) and, when it is drawn in light colours, on a ground that is dark in both themes (`ground="dark"`); a person as one ruled block: portrait, role and name, one to four facts, one to three actions |
 
 Rules of the kit:
@@ -138,7 +139,9 @@ Rules of the kit:
 - Spacing, radii and colours are tokens only (`src/styles/tokens.css`). Blocks have no margins; the
   parent sets the gap. Five gaps exist: section `--s7`, block `--s6`, part `--s4`, note `--s3`, line `--s2`.
 - No `style=` on a tag (the site's content policy refuses it) and no page stylesheet on a kit page.
-- Dollar figures are drawn with `usd()` from `src/lib/kit.ts`, so every one shows cents.
+- A dollar figure is shown as its source filed it: a whole-dollar or rounded figure stays as filed, and
+  a figure filed with more than two decimals is rounded to two. No figure on a page has a longer decimal
+  tail. `usd()` from `src/lib/kit.ts` is the helper for the figures ClinX computes.
 - A tag's words carry its meaning. The tone (plain, accent, ok, warn) adds a square mark and an edge,
   never the meaning alone. A page that uses more than one tag says what each means in a `KTagKey`.
 - A picture has alt text that says what it shows; a button row has one main button at most; a
@@ -164,6 +167,19 @@ Rules of the kit:
   of a `data-k-` attribute, and holds a cell's phone label to any piece of the file, not to its own
   column's heading. What a page may say of the part is that it is drawn from the file when the site
   is built.
+- A quotation from an outside document is drawn by `KQuote`, which marks it with the document's
+  address (`data-k-quote="…"`). Inside its quoted words, and nowhere else, the rule on decimals
+  (D1) and the rules on repeated sentences and phrases are left aside, because the words stand as the
+  document printed them: a figure it prints as "$9,764.985" is shown as "$9,764.985". The quoted words are the
+  `<blockquote>` that opens the part. The source line under them is the page's own text and stays
+  checked, as does anything else in the part and everything outside it. The check reads the mark
+  narrowly: `data-k-quote` must be an attribute of the part's own `div`, so the same letters inside
+  another attribute's value (a class, a title) or in a longer name are not the mark; the `div` and
+  the `<blockquote>` must each close, counting the ones nested inside them, and a part left open has
+  nothing left aside; a second `<blockquote>` in a part is checked. Nothing compares the quoted words
+  with the document, because the check cannot read it: the builder copies them from the document and
+  the reviewer reads them against it. The check finds the ends by counting tags, those inside a
+  comment included.
 - A part of the site not yet on the kit may sit in a kit page inside `<div data-k-legacy="name">`. The
   browser checks skip inside it and print it as owed. Today that is the older state map (`StateMap`) on
   pages not yet moved to `KMap`.
@@ -185,14 +201,14 @@ fails. "Eye" means the reviewer judges it.
 | S3 one page form | Kit: `KPage` places every part; lists are ruled rows, not boxes; `KSplit` columns start at the top | The page uses no layout of its own |
 | T1 no sideways scroll | Check: `scrollWidth` is no wider than the window at 375 and 1366 px, and no block scrolls on its own | Check passes |
 | T2 designed tables | Kit: `KTable` | Every table is a `KTable` (the check fails on a bare `<table>`) |
-| D1 cents | Kit: `usd()`. Check: no dollar figure without cents unless it names its unit ("$4.2 million"), or stands inside an outside document (`KDoc`) as that document printed it | Check passes |
+| D1 dollar figures as filed | Kit: `usd()` for the figures ClinX computes; a filed figure is shown as filed. Check: no dollar figure with more than two decimals ("$9,764.98509282327"), unless it stands inside an outside document (`KDoc`) or the quoted words of a quotation (`KQuote`) as that document printed it. The source line of a quotation is checked | Check passes |
 | D2 works with scripts off | Kit: charts are drawn on the server, pickers are links, the filter appears only with its script. Check: every figure is there with scripts off | Check passes |
 | D3 shallow navigation | Kit: every page but a hub cannot build without `KSideNav`, unless it stands `alone`. Check: when one page of a section has the side panel, every page of it that is not a hub has it | Build and check pass |
 | D4 the state map | Kit: `KMap`, the site's one map, on the kit's tokens. A page not yet moved keeps the older `StateMap` inside `data-k-legacy`, where the checks skip it and list it as owed. **Eye**: does a page that asks for a state lead with it | A page that asks for a state leads with it |
 | Q1 visual quality | **Eye**. The kit sets the floor; the reviewer compares with the reference pages | The review |
 | Q2 sober shapes | Check: corner radii are 4, 6, 8 or 10 px; every control is 44 px high | Check passes |
 | Q3 light and dark | Kit: token colours only. Check: contrast at least 4.5:1 (3:1 large text) in both schemes | Check passes |
-| Q4 few plain words | Check (repetition): no sentence said twice, and no run of five words in three or more places. The words of an outside document (`KDoc`) are not counted; a guard compares them with their file. Check (table): every claims-table row is on the page, and every finding has a row. **Reviewer** (accuracy): each row is true and its source says so, and no factual statement on the page lacks a row | Check passes; the review checks the table and the page against each other |
+| Q4 few plain words | Check (repetition): no sentence said twice, and no run of five words in three or more places. The words of an outside document (`KDoc`) are not counted; a guard compares them with their file. The quoted words of a quotation (`KQuote`) are not counted either; its source line is. Check (table): every claims-table row is on the page, and every finding has a row. **Reviewer** (accuracy): each row is true and its source says so, and no factual statement on the page lacks a row | Check passes; the review checks the table and the page against each other |
 
 ## Which type each template is
 

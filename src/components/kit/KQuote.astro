@@ -1,0 +1,54 @@
+---
+/**
+ * A quotation from an outside document (rubric U3, D1, Q4): the document's words exactly as it printed
+ * them, and under them the line that says whose words they are: the document's name with a link to it,
+ * where in it the words stand, and its date. The words are set behind a rule, with no quotation marks
+ * of the page's own; a paragraph the document sets as a title is set strong.
+ *
+ * The part is marked with the address of the document (`data-k-quote`). Inside its quoted words (the
+ * `<blockquote>` that opens the part), and nowhere else, the checks leave two rules aside, because the
+ * words are the document's and not the page's: a dollar figure stands as the document printed it
+ * ("$409.9M"), and the document's repeated sentences and phrases are not counted. The source line is the
+ * page's own text and stays checked. The checks cannot read the document, so nothing compares the quoted
+ * words with it: whoever builds the page copies them from the document, and a reviewer reads them
+ * against it.
+ *
+ * The part has no styles of its own: the rule is the kit's quotation (`k-quote`), the gap between
+ * paragraphs is running text's (`k-prose`), and the source line sits one note gap below (`k-noted`).
+ */
+import { must, type Source } from '../../lib/kit';
+
+/** The document a quotation is taken from: a source with its date, and where in it the words stand. */
+export interface QuoteSource extends Source {
+  /** The day of the document, as shown: "9 November 2026". A quotation always carries it. */
+  date: string;
+  /** Where in the document the words stand, as shown: "page 12", "section 3.2". */
+  at?: string;
+}
+
+/** One paragraph of a quotation, exactly as the document prints it. `title` marks a line the document sets as a title. */
+export type QuotePart = string | { text: string; title?: boolean };
+
+interface Props {
+  /** The quoted words, one entry for each paragraph, exactly as the document prints them. */
+  words: readonly QuotePart[];
+  /** The document: its name, the link to it (a PDF or a page), its date, and where in it the words stand. */
+  source: QuoteSource;
+}
+const { words, source } = Astro.props;
+const where = `${Astro.url.pathname}: a quotation`;
+const parts = words.map((w) => (typeof w === 'string' ? { text: w, title: false } : { text: w.text, title: w.title === true }));
+must(parts.length > 0 && parts.every((p) => p.text.trim() !== ''), `${where} needs its words, and no empty paragraph`);
+must(source.href.trim() !== '' && source.label.trim() !== '', `${where} needs its document's name and a link to it`);
+must(source.date.trim() !== '', `${where} needs its document's date`);
+must(source.at === undefined || source.at.trim() !== '', `${where} names a page or a section, or leaves it out`);
+---
+
+<div class="k-noted" data-k-part="quote" data-k-quote={source.href}>
+  <blockquote class="k-quote k-prose" cite={source.href}>
+    {parts.map((p) => <p>{p.title ? <strong>{p.text}</strong> : p.text}</p>)}
+  </blockquote>
+  <p class="k-note" data-k-note>
+    Source: <a href={source.href}>{source.label}</a>{source.at ? `, ${source.at}` : ''}, {source.date}.
+  </p>
+</div>

@@ -8,12 +8,15 @@
 //        spacing, corner radii and colours.
 //     2. Every template has its page type in src/lib/kit-types.ts, and STANDARD.md's table agrees.
 //     3. Every built kit page has its head (why, named reader), its findings where its type needs
-//        them, a source line on each table, cents on dollar figures, no sentence said twice, no run
-//        of five words in three or more places, and no style typed into a tag. Pages of one section
+//        them, a source line on each table, no dollar figure with more than two decimals, no sentence said
+//        twice, no run of five words in three or more places, and no style typed into a tag. Pages of one section
 //        agree on the side panel. Every kit page is covered by a claims table
 //        (reviews/claims-tables/*.json) whose rows are on the page and cover every finding.
 //        An outside document on a page (KDoc, marked data-k-doc with its file's path) keeps its own
 //        figures and phrases; a guard compares its text with the file (docProblems: what it sees and what it does not).
+//        A quotation (KQuote, marked data-k-quote with its document's address) keeps its own figures,
+//        sentences and phrases inside its quoted words, the blockquote that opens the part, and nowhere
+//        else: the source line under them is the page's own text and is checked (quotedWords).
 //     --phrases also lists the runs of five words a page uses in two places (allowed; for the builder).
 //   node scripts/check-standard.mjs --browser <folder with playwright-core> [--only <path>] [--all] [dist-folder]
 //     Also opens kit pages in a browser, from the dist folder on disk, at 375 and 1366 px in the light

@@ -1,842 +1,861 @@
 {
- "template": "preview/standard/[...type]",
- "hash": "sha256:67c20b6bf16bc27d810a9a01d68e8a25e7a493cdaf0912c35137f6b877910445",
- "date": "2026-12-03",
- "verdict": "PASS",
- "reviewer": {
-  "role": "checker",
-  "agent": "checker-kit-downloads-anchors",
-  "run": "aa78ad96d8869d35b",
-  "date": "2026-12-03"
- },
- "builder": {
-  "agent": "git:a08213f"
- },
- "samples": [
-  "/preview/standard/tool/",
-  "/preview/standard/record/",
-  "/preview/standard/report/"
- ],
- "summary": "Delta over the record at 5c1fc6db4810 (run ab71932a8e2cba269). The diff changes five files. Download.id and DownloadGroup.id give a file's row and a group's heading an address, and DownloadGroup.href links a group's heading to a page of this site. KDownloads draws them and stops the build on a malformed address, on an address used twice in the part, and on a link that is not a path. kit.css adds a scroll margin and an accent edge on a row that is the address's target. The report sample uses all three, and the STANDARD row says so. Built report page: <h3 id=\"rate-files\"> holds the link to /preview/standard/record/, <li id=\"rate-csv\"> is there, the second group keeps downloads-g2, each list's aria-labelledby names its own heading, and none of the page's 18 ids is used twice. Judged all eight element shots: the linked heading keeps the heading's size and ink and takes the kit's link underline; the marked row has the same s1 edge and s4 indent as .k-reason:target, fits at 375, and its edge contrasts 6.81:1 in light and 7.46:1 in dark. The addresses are plain ids and CSS, so they need no script. The build checks hold for every case tried but two, both low: the section heading's id (<id>-h) is not reserved, and the check covers the part, not the page (F122); a files-only part reserves an undrawn downloads-g1, and an empty group title drops its address silently (F123). check-standard --only /preview/standard/ passes. Measures equal the record. No blocking finding. Not run: vitest. Not measured: the reference pages' opening page (F77), and the page bar's clearance over a reached row.",
- "rubric": {
-  "U1": {
-   "result": "PASS",
-   "note": "Carried; the report sample's first screen is unchanged (sample3-375-dark-first-screen)."
+  "template": "preview/standard/[...type]",
+  "hash": "sha256:9f2c1923a6ca82c512734305376c103bf55a697249ce815ac0e735e648e12081",
+  "date": "2026-12-04",
+  "verdict": "PASS",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-kit-kquote-01",
+    "run": "a00c0f363e0ada90e",
+    "date": "2026-12-04"
   },
-  "U2": {
-   "result": "PASS",
-   "note": "Carried; untouched by the diff. Low F42 carried."
+  "builder": {
+    "agent": "git:a2b6cd8"
   },
-  "U3": {
-   "result": "PASS",
-   "note": "The new heading link is a path of this site and resolves to a built page (/preview/standard/record/). Files still carry their names, dates and SHA-256. Lows F22, F58, F69, F71, F85 carried."
+  "samples": [
+    "/preview/standard/tool/",
+    "/preview/standard/record/",
+    "/preview/standard/report/"
+  ],
+  "summary": "Delta over the record at 5c1fc6db4810, covering two changes in one branch. (1) KQuote: a quotation as the document printed it (a blockquote with cite, and a source line naming the document, the page and the date), one sample section (id quote) and a parts-list row on the opening page /preview/standard/, STANDARD.md text, rules.mjs quotedWords and dropQuotes (quoted words skipped by the decimals rule and the two repeat rules), tests, and claims row C94. The section point says 'A made-up passage that shows the part. No document says these words.'; the source line links back to the section itself; C94 matches the page. The rule change reaches only the blockquote that opens a div carrying data-k-quote as an attribute name. (2) D1 corrected to dollar figures as filed: dollarsWithLongDecimals replaces dollarsWithoutCents and flags only a dollar figure with three or more decimals; whole dollars, one or two decimals, and unit forms ($409.9M, $4.2 million) pass; no '.00' is added and no cents are forced; the KDoc and KQuote exemptions stay and a quotation's source line is still checked. STANDARD.md, RUBRIC.md, the README measure line and the reference page's D1 label (now 'D1 Dollar figures as filed') match the rule; the old label and the word 'cents' are on no built page of /preview/standard. vitest tests/standard.test.ts passes (45 of 45), including a whole-dollar figure passing and $9,764.98509282327 failing as a page problem. check-standard --only /preview/standard/ passed on the earlier commit; the coordinator reports the build and check-standard --browser pass on 80 kit pages at a2b6cd8 (not re-run here). Samples re-measured from the new shots: no overflow, no scrollers, lowContrast 0 in 12 views, longTails [] and noCents [] on tool, record and report (withCents 0, 13, 20, equal to the record). The quote section was shot and measured on the opening page in four views (extra shots, not template samples): a 2 px accent rule, bold title line, the source line 12 px below, scrollWidth equals the viewport at 1366 and 375, nothing past the right edge; contrast from the computed colours is 17.60:1 and 17.16:1 for the words, 6.52:1 and 8.72:1 for the source line, 6.81:1 and 7.27:1 for the rule (light, dark). No blocking finding. Open, low: the opening page is not one of the template's samples (F124); the measure keys still read withCents and noCents (F125).",
+  "rubric": {
+    "U1": {
+      "result": "PASS",
+      "note": "Carried; the report sample's first screen is unchanged."
+    },
+    "U2": {
+      "result": "PASS",
+      "note": "Carried; untouched by the diff. Low F42 carried."
+    },
+    "U3": {
+      "result": "PASS",
+      "note": "The new part's source line names the document, the page and the date, and its link is a fragment of the same page, which a made-up sample may use. The new parts-list row links to #quote, which exists. Lows F22, F58, F69, F71, F85 carried."
+    },
+    "U4": {
+      "result": "PASS",
+      "note": "Carried; the report sample still leads with $213.12 and +2.6%."
+    },
+    "U5": {
+      "result": "PASS",
+      "note": "Carried; each group keeps its heading and its note."
+    },
+    "S1": {
+      "result": "PASS",
+      "note": "Carried. The new part adds no CSS and uses the kit's quotation, prose and note classes; the quote shots show the same rule, text size (18 px) and note size (15 px) in all four views. Lows F78, F83 carried."
+    },
+    "S2": {
+      "result": "PASS",
+      "note": "Measured on the opening page in four views: the gap from the quote to its source line is 12 px at 1366 and 375, light and dark, the kit's note gap. The samples' note gaps carried."
+    },
+    "S3": {
+      "result": "PASS",
+      "note": "Judged from the quote shots and measures: the quote is a section of the page like its neighbours, with the heading and point above and the rule, words and source line in one block; at 375 it fills the column (16 to 359 px). Lows F77, F79, F112 carried."
+    },
+    "T1": {
+      "result": "PASS",
+      "note": "Re-measured from the new shots: pageScrollWidth equals the viewport and scrollers and tooWide are [] on tool, record and report at 1366 and 375. The quote on the opening page: scrollWidth equals the viewport at 1366 and 375 in light and dark, and 'over' is []."
+    },
+    "T2": {
+      "result": "PASS",
+      "note": "Carried; neither change adds a table."
+    },
+    "D1": {
+      "result": "PASS",
+      "note": "Rule read against the corrected D1 (4 December): D1 prevents long decimal strings and does not force cents. dollarsWithLongDecimals matches only $ then digits, a point and three or more digits: whole dollars, one or two decimals and unit forms pass, no '.00' is added, and a long tail fails with or without a unit. KDoc words and a quotation's quoted words are exempt; the source line of a quotation is checked. The rule text agrees in STANDARD.md (rules of the kit and the D1 row), RUBRIC.md and the README measure line. The reference page's label reads 'D1 Dollar figures as filed'; no built page of /preview/standard carries the old label or the word 'cents', and no claims row says cents, so no page claims cents for whole dollars. Re-measured: longTails [] and noCents [] on tool, record and report (withCents 0, 13, 20). usd() still draws cents for the figures ClinX computes, which the rule allows. Low F102 carried; new low F125."
+    },
+    "D2": {
+      "result": "PASS",
+      "note": "The quote is plain server-drawn HTML with no script (markup read). Lows F82, F88 carried."
+    },
+    "D3": {
+      "result": "PASS",
+      "note": "Carried; asideNav true on all samples."
+    },
+    "D4": {
+      "result": "PASS",
+      "note": "Carried; untouched. Lows F63, F64, F70 carried."
+    },
+    "Q1": {
+      "result": "PASS",
+      "note": "Judged the four quote shots of the opening page (1366 and 375, light and dark; re-taken after the rule change, same measures). The quote reads as a quotation: a 2 px accent rule, a bold title line, the body paragraph, and the source line one gap below with the document's name as a link. Nothing is cut, crowded or doubled, and the made-up marking is in the section point under the heading. The three samples show no change from the correction. Lows F14, F17, F27, F29, F56, F57, F62, F65, F66, F72, F76, F86, F111 carried."
+    },
+    "Q2": {
+      "result": "PASS",
+      "note": "Carried; neither change adds a radius or a control."
+    },
+    "Q3": {
+      "result": "PASS",
+      "note": "Re-measured on the samples: lowContrastCount 0 in all 12 views. Computed for the quote from the computed colours on the page ground (light #f4f5fc, dark #0b0d24): words 17.60:1 light and 17.16:1 dark (18 px); source line 6.52:1 and 8.72:1 (15 px); rule 6.81:1 and 7.27:1. All pass 4.5:1. Low F18 carried."
+    },
+    "Q4": {
+      "result": "PASS",
+      "note": "Read both diffs. STANDARD.md's KQuote entry and rule paragraph match KQuote.astro and rules.mjs: the quoted words are the blockquote that opens the part; the mark must be an attribute name of the part's div; an unclosed div or blockquote, a blockquote not first, and a second blockquote leave nothing aside; the source line stays checked. The KQuote entry now says the decimals rule (D1) is left aside inside the quoted words, as the rule does. Claims row C94 is true against the built page. The correction changes the check and its words only; the page text makes no claim about cents. vitest tests/standard.test.ts: 45 passed. Lows F23-F26, F28, F53-F55, F67, F68, F73, F74, F84, F89-F91, F102-F110, F113-F115, F120-F123 carried."
+    }
   },
-  "U4": {
-   "result": "PASS",
-   "note": "Carried; the report sample still leads with $213.12 and +2.6% (sample3-375-dark-first-screen)."
+  "findings": [
+    {
+      "id": "F125",
+      "item": "D1",
+      "level": "low",
+      "where": "reviews/tools/shoot.mjs measure output (keys withCents, noCents)",
+      "what": "NEW. After the correction the measure still reports the keys withCents and noCents, which read as if cents were required; their meaning is now 'two decimals' and 'whole dollars for the reviewer to read'. The comment and the README say so, but the keys do not.",
+      "fix": [
+        "Rename the keys, or say beside them what they count."
+      ]
+    },
+    {
+      "id": "F124",
+      "item": "Q1",
+      "level": "low",
+      "where": "/preview/standard/#quote (the new KQuote sample); the template's samples",
+      "what": "NEW. The quote sample is on the opening page, which is not one of the template's three samples. It was shot and measured there in four views (extra shots, judged: no fault, contrast 6.52:1 or more), but those shots are not among the record's kept shots, so the record's own shots do not show it. Extends F77.",
+      "fix": [
+        "Add the opening page to the samples so its shots are kept, or put the sample on a sampled page."
+      ]
+    },
+    {
+      "id": "F122",
+      "item": "Q4",
+      "level": "low",
+      "where": "src/components/kit/KDownloads.astro (the used-once check); STANDARD.md KDownloads row",
+      "what": "Carried; untouched by the diff. The used-once set holds the section id, the group heading ids and the given ids, but not `${id}-h`; the check covers the part, not the page.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F123",
+      "item": "Q4",
+      "level": "low",
+      "where": "src/components/kit/KDownloads.astro heads and the h3 condition",
+      "what": "Carried; untouched by the diff. A files-only part reserves an undrawn downloads-g1; an empty group title drops its id and href.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F120",
+      "item": "Q4",
+      "level": "low",
+      "where": "scripts/standard/rules.mjs KIT_TABLE_SCRIPT and docProblems",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F121",
+      "item": "Q4",
+      "level": "low",
+      "where": "STANDARD.md rule paragraph ('a tag left unclosed'); rules.mjs docProblems",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F100",
+      "item": "Q4",
+      "level": "blocking",
+      "where": "scripts/standard/rules.mjs docPieces (rowOf), docProblems (whole)",
+      "what": "SETTLED in 6df978b (carried as recorded).",
+      "fix": [
+        "None."
+      ]
+    },
+    {
+      "id": "F101",
+      "item": "Q4",
+      "level": "blocking",
+      "where": "rules.mjs exact (\\p{M} kept)",
+      "what": "SETTLED in 6df978b (carried as recorded).",
+      "fix": [
+        "None."
+      ]
+    },
+    {
+      "id": "F102",
+      "item": "Q4",
+      "level": "low",
+      "where": "rules.mjs docProblems ('own'); STANDARD rule paragraph",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F103",
+      "item": "Q4",
+      "level": "low",
+      "where": "rules.mjs DOC_ATTRIBUTES (class)",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F104",
+      "item": "Q4",
+      "level": "low",
+      "where": "rules.mjs markedDivs",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F105",
+      "item": "Q4",
+      "level": "low",
+      "where": "rules.mjs docProblems ('rest', DOC_CLOSED)",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F106",
+      "item": "Q4",
+      "level": "low",
+      "where": "rules.mjs exact",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F107",
+      "item": "Q4",
+      "level": "low",
+      "where": "rules.mjs data-label check; DOC_ATTRIBUTES data-k-*",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F108",
+      "item": "Q4",
+      "level": "low",
+      "where": "rules.mjs docsOf/markedDivs",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F109",
+      "item": "Q4",
+      "level": "low",
+      "where": "rules.mjs docPieces vs src/lib/doc-blocks.ts parseSections",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F110",
+      "item": "Q4",
+      "level": "low",
+      "where": "src/lib/kit.ts Cell.marked; KTable.astro set:html",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F111",
+      "item": "Q1",
+      "level": "low",
+      "where": "/preview/standard/#doc at 1366",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F112",
+      "item": "S3",
+      "level": "low",
+      "where": "/preview/standard/#doc at 375",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F113",
+      "item": "Q4",
+      "level": "low",
+      "where": "rules.mjs exact",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F114",
+      "item": "Q4",
+      "level": "low",
+      "where": "rules.mjs docPieces add() and docProblems",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F115",
+      "item": "Q4",
+      "level": "low",
+      "where": "rules.mjs docProblems",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F116",
+      "item": "Q4",
+      "level": "low",
+      "where": "as recorded",
+      "what": "SETTLED in 93fefe1 (carried as recorded).",
+      "fix": [
+        "None."
+      ]
+    },
+    {
+      "id": "F117",
+      "item": "Q4",
+      "level": "low",
+      "where": "as recorded",
+      "what": "SETTLED in 93fefe1 (carried as recorded).",
+      "fix": [
+        "None."
+      ]
+    },
+    {
+      "id": "F118",
+      "item": "Q4",
+      "level": "low",
+      "where": "as recorded",
+      "what": "SETTLED in d21d77e (carried as recorded).",
+      "fix": [
+        "None."
+      ]
+    },
+    {
+      "id": "F119",
+      "item": "Q4",
+      "level": "low",
+      "where": "as recorded",
+      "what": "SETTLED in d21d77e (carried as recorded).",
+      "fix": [
+        "None."
+      ]
+    },
+    {
+      "id": "F89",
+      "item": "Q4",
+      "level": "low",
+      "where": "as in run a2b0ec138a7d85d8f",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F90",
+      "item": "Q4",
+      "level": "low",
+      "where": "as in run a2b0ec138a7d85d8f (the repeat list)",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F91",
+      "item": "Q4",
+      "level": "low",
+      "where": "as in run a2b0ec138a7d85d8f (the repeat list forms)",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F82",
+      "item": "D2",
+      "level": "low",
+      "where": "as recorded",
+      "what": "PARTLY SETTLED as recorded; carried.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F83",
+      "item": "S1",
+      "level": "low",
+      "where": "as recorded",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F84",
+      "item": "Q4",
+      "level": "low",
+      "where": "as recorded",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F85",
+      "item": "U3",
+      "level": "low",
+      "where": "as recorded",
+      "what": "NARROWED as recorded; carried.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F86",
+      "item": "Q1",
+      "level": "low",
+      "where": "as recorded",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F87",
+      "item": "Q2",
+      "level": "low",
+      "where": "as recorded",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F88",
+      "item": "D2",
+      "level": "low",
+      "where": "as recorded",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F80",
+      "item": "Q4",
+      "level": "low",
+      "where": "as recorded",
+      "what": "SETTLED in ef34f63 (carried as recorded).",
+      "fix": [
+        "None."
+      ]
+    },
+    {
+      "id": "F81",
+      "item": "Q4",
+      "level": "low",
+      "where": "as recorded",
+      "what": "SETTLED in ef34f63 (carried as recorded).",
+      "fix": [
+        "None."
+      ]
+    },
+    {
+      "id": "F75",
+      "item": "Q4",
+      "level": "low",
+      "where": "as recorded",
+      "what": "SETTLED in ce27201 (carried as recorded).",
+      "fix": [
+        "None."
+      ]
+    },
+    {
+      "id": "F76",
+      "item": "Q1",
+      "level": "low",
+      "where": "as recorded",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F77",
+      "item": "S3",
+      "level": "low",
+      "where": "the reference pages' opening page (#entries, #doc, now #quote)",
+      "what": "Still open: the sample is tool, record and report, not the opening page that also holds #doc and the new #quote.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F78",
+      "item": "S1",
+      "level": "low",
+      "where": "as recorded",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F79",
+      "item": "S3",
+      "level": "low",
+      "where": "as recorded",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F71",
+      "item": "U3",
+      "level": "low",
+      "where": "as recorded",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F72",
+      "item": "Q1",
+      "level": "low",
+      "where": "as recorded",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F73",
+      "item": "Q4",
+      "level": "low",
+      "where": "as recorded",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F74",
+      "item": "Q4",
+      "level": "low",
+      "where": "as recorded",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F62",
+      "item": "Q1",
+      "level": "low",
+      "where": "as recorded",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F63",
+      "item": "D4",
+      "level": "low",
+      "where": "as recorded",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F64",
+      "item": "D4",
+      "level": "low",
+      "where": "as recorded",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F65",
+      "item": "Q1",
+      "level": "low",
+      "where": "as recorded",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F66",
+      "item": "Q1",
+      "level": "low",
+      "where": "as recorded",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F67",
+      "item": "Q4",
+      "level": "low",
+      "where": "as recorded",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F68",
+      "item": "Q4",
+      "level": "low",
+      "where": "as recorded",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F69",
+      "item": "U3",
+      "level": "low",
+      "where": "as recorded",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F70",
+      "item": "D4",
+      "level": "low",
+      "where": "as recorded",
+      "what": "Carried; not driven in this review either.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F53",
+      "item": "Q4",
+      "level": "low",
+      "where": "as recorded",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F54",
+      "item": "Q4",
+      "level": "low",
+      "where": "as recorded",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F55",
+      "item": "Q4",
+      "level": "low",
+      "where": "as recorded",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F56",
+      "item": "Q1",
+      "level": "low",
+      "where": "as recorded",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F57",
+      "item": "Q1",
+      "level": "low",
+      "where": "as recorded",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F58",
+      "item": "U3",
+      "level": "low",
+      "where": "as recorded",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F42",
+      "item": "U2",
+      "level": "low",
+      "where": "as recorded",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F22",
+      "item": "U3",
+      "level": "low",
+      "where": "as recorded",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F23",
+      "item": "Q4",
+      "level": "low",
+      "where": "as recorded",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F24",
+      "item": "Q4",
+      "level": "low",
+      "where": "as recorded",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F25",
+      "item": "Q4",
+      "level": "low",
+      "where": "as recorded",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F26",
+      "item": "Q4",
+      "level": "low",
+      "where": "as recorded",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F27",
+      "item": "Q1",
+      "level": "low",
+      "where": "as recorded",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F14",
+      "item": "Q1",
+      "level": "low",
+      "where": "as recorded",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F17",
+      "item": "Q1",
+      "level": "low",
+      "where": "as recorded",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F18",
+      "item": "Q3",
+      "level": "low",
+      "where": "as recorded",
+      "what": "Carried; not re-judged.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F28",
+      "item": "Q4",
+      "level": "low",
+      "where": "as recorded",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    },
+    {
+      "id": "F29",
+      "item": "Q1",
+      "level": "low",
+      "where": "as recorded",
+      "what": "Carried; untouched by the diff.",
+      "fix": [
+        "As recorded."
+      ]
+    }
+  ],
+  "shots": {
+    "1366-light": {
+      "path": "templates/preview/standard/[...type]/9f2c1923a6ca/1366-light.jpg",
+      "sha256": "sha256:8d6f4f884c70a6e3da6b525302f3eb50e75f127c16a77e090a09c5e0dd565b84"
+    },
+    "1366-dark": {
+      "path": "templates/preview/standard/[...type]/9f2c1923a6ca/1366-dark.jpg",
+      "sha256": "sha256:3efcd242c24e89028960c9be067c2608d70b94e8e233664ed0e33138fa35dac4"
+    },
+    "375-light": {
+      "path": "templates/preview/standard/[...type]/9f2c1923a6ca/375-light.jpg",
+      "sha256": "sha256:febba6dfe3f2093eed21ae8304a8e434bd86efca902c3defab99a94b4c2f994a"
+    },
+    "375-dark": {
+      "path": "templates/preview/standard/[...type]/9f2c1923a6ca/375-dark.jpg",
+      "sha256": "sha256:b998aa6bcbfe9e3ea90a0d02f8556422fa01db9cb276c7b698ee9d49539d81d0"
+    }
   },
-  "U5": {
-   "result": "PASS",
-   "note": "Carried; each group keeps its heading and its note."
-  },
-  "S1": {
-   "result": "PASS",
-   "note": "Re-measured: the tool sample's 1366 histogram is 0:62, 4:2, 8:1, 12:2, 16:6, 24:1, 32:2, 56:3, 0.5:1, the same as the record. The new rules use only the s1, s4 and s7 tokens. Lows F78, F83 carried."
-  },
-  "S2": {
-   "result": "PASS",
-   "note": "Re-measured: noteGaps [] on tool, record and report at 1366 and 375."
-  },
-  "S3": {
-   "result": "PASS",
-   "note": "The marked row indents by s4 plus its s1 edge, as .k-reason:target does. The edge runs between the row's own rules, and the other rows stay flush (dl-target-1366/375). Lows F77, F79, F112 carried."
-  },
-  "T1": {
-   "result": "PASS",
-   "note": "Re-measured: pageScrollWidth equals the viewport and scrollers and tooWide are [] on all three samples. At 375 the marked row's text and hash wrap inside the column (dl-target-375-light). Doubt: the opening page holding #doc is not measured (F77)."
-  },
-  "T2": {
-   "result": "PASS",
-   "note": "Re-measured: tool 3x7 (600 px at 1366, 343 at 375); report 4x9 and 3x4 (824 px at 1366, 343 at 375), the same as the record."
-  },
-  "D1": {
-   "result": "PASS",
-   "note": "Re-measured: withCents is 0 on tool, 13 on record and 20 on report; longTails and noCents are []. F102 carried."
-  },
-  "D2": {
-   "result": "PASS",
-   "note": "Re-measured: figuresMissingWithoutJs [] on all three samples. The addresses are plain id attributes, and the mark is a CSS :target rule, so they work with scripts off (markup read). Lows F82, F88 carried."
-  },
-  "D3": {
-   "result": "PASS",
-   "note": "Re-measured: asideNav true on all samples."
-  },
-  "D4": {
-   "result": "PASS",
-   "note": "Carried; untouched. Lows F63, F64, F70 carried."
-  },
-  "Q1": {
-   "result": "PASS",
-   "note": "Judged the eight element shots of the downloads part (light and dark, 375 and 1366, as opened and at #rate-csv). The linked heading reads as a heading with the kit's link underline. The marked row is even with the kit's other target mark, in the accent tone rather than warn. Nothing is cut or crowded. Lows F14, F17, F27, F29, F56, F57, F62, F65, F66, F72, F76, F86, F111 carried."
-  },
-  "Q2": {
-   "result": "PASS",
-   "note": "Re-measured: radii are 4, 6, 8 and 10 px at 1366 and 4, 6 and 10 px at 375 on every sample. The edge has no radius. Low F87 carried."
-  },
-  "Q3": {
-   "result": "PASS",
-   "note": "Re-measured: lowContrastCount 0 in all 12 views. Computed: the edge contrasts 6.81:1 in light and 7.46:1 in dark. The heading link's underline is the site's base link style (accent mixed at 55%, 2.70:1 in light and 2.97:1 in dark), the same as every link; its text is in ink. Low F18 carried."
-  },
-  "Q4": {
-   "result": "PASS",
-   "note": "Build checks read in KDownloads.astro. The build stops on: a file or group id equal to the section id; two files with one id; a group id equal to another group's number (downloads-g2); upper case, a space, a leading digit, a trailing hyphen or an empty id; an href of //host or https://. It passes href /a, and check-dist then fails a link that does not resolve. The used-once count is right with some groups addressed and some not, and with files and no groups. Two lows: F122 (the section heading's id is not reserved; the check covers the part, not the page) and F123 (a files-only part reserves an undrawn downloads-g1; an empty title drops a group's id and href). The STANDARD row is plain and true but for F122's 'on the page'. The reference page's KDownloads parts row ('Named, dated files, under headings, each with its SHA-256') stays true. check-standard --only /preview/standard/ closes with: 'All checks pass.' The vitest run is missing from this check. Lows F23-F26, F28, F53-F55, F67, F68, F73, F74, F84, F89-F91, F102-F110, F113-F115, F120, F121 carried."
+  "delta": {
+    "of": "sha256:5c1fc6db4810e590714707990440ebc998f4a33dfab333bcb648fdfee2a82336",
+    "run": "a00c0f363e0ada90e",
+    "diff": "origin/main (858aaa3)..a2b6cd8: adds the KQuote kit part, its sample section and parts-list row, STANDARD.md KQuote text, rules.mjs quotedWords/dropQuotes and tests, claims row C94; then corrects D1 to dollar figures as filed (dollarsWithLongDecimals flags only a figure with three or more decimals; STANDARD.md, RUBRIC.md, README, shoot.mjs and check-standard.mjs comments, the reference page's D1 label, and tests updated)",
+    "fixed": []
   }
- },
- "findings": [
-  {
-   "id": "F122",
-   "item": "Q4",
-   "level": "low",
-   "where": "src/components/kit/KDownloads.astro (the used-once check); STANDARD.md KDownloads row",
-   "what": "NEW. The used-once set holds the section id, the group heading ids and the given ids, but not `${id}-h`, the id KSection gives the section's h2. A file or group id 'downloads-h' (or '<id>-h') builds and draws that id twice; a group so named would be labelled by the h2. Nothing outside the part is checked either, and no build or check-dist test finds a repeated id on a page. STANDARD says each address is 'used once on the page'. No page sets such an id today.",
-   "fix": [
-    "Add `${id}-h` to the set and to the count.",
-    "Or say in the STANDARD row that the build checks the part only, or add a check for a repeated id on a built page."
-   ]
-  },
-  {
-   "id": "F123",
-   "item": "Q4",
-   "level": "low",
-   "where": "src/components/kit/KDownloads.astro heads and the h3 condition",
-   "what": "NEW. With files and no groups, heads still holds '<id>-g1', which is never drawn, so a file id of 'downloads-g1' is refused for no reason. A group whose title is empty (the type allows '') draws no h3, so its id and href are silently not on the page.",
-   "fix": [
-    "Build heads only for groups that draw a heading, and require a group's title to be non-empty."
-   ]
-  },
-  {
-   "id": "F120",
-   "item": "Q4",
-   "level": "low",
-   "where": "scripts/standard/rules.mjs KIT_TABLE_SCRIPT and docProblems",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F121",
-   "item": "Q4",
-   "level": "low",
-   "where": "STANDARD.md rule paragraph ('a tag left unclosed'); rules.mjs docProblems",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F100",
-   "item": "Q4",
-   "level": "blocking",
-   "where": "scripts/standard/rules.mjs docPieces (rowOf), docProblems (whole)",
-   "what": "SETTLED in 6df978b (carried as recorded).",
-   "fix": [
-    "None."
-   ]
-  },
-  {
-   "id": "F101",
-   "item": "Q4",
-   "level": "blocking",
-   "where": "rules.mjs exact (\\p{M} kept)",
-   "what": "SETTLED in 6df978b (carried as recorded).",
-   "fix": [
-    "None."
-   ]
-  },
-  {
-   "id": "F102",
-   "item": "Q4",
-   "level": "low",
-   "where": "rules.mjs docProblems ('own'); STANDARD rule paragraph",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F103",
-   "item": "Q4",
-   "level": "low",
-   "where": "rules.mjs DOC_ATTRIBUTES (class)",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F104",
-   "item": "Q4",
-   "level": "low",
-   "where": "rules.mjs markedDivs",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F105",
-   "item": "Q4",
-   "level": "low",
-   "where": "rules.mjs docProblems ('rest', DOC_CLOSED)",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F106",
-   "item": "Q4",
-   "level": "low",
-   "where": "rules.mjs exact",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F107",
-   "item": "Q4",
-   "level": "low",
-   "where": "rules.mjs data-label check; DOC_ATTRIBUTES data-k-*",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F108",
-   "item": "Q4",
-   "level": "low",
-   "where": "rules.mjs docsOf/markedDivs",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F109",
-   "item": "Q4",
-   "level": "low",
-   "where": "rules.mjs docPieces vs src/lib/doc-blocks.ts parseSections",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F110",
-   "item": "Q4",
-   "level": "low",
-   "where": "src/lib/kit.ts Cell.marked; KTable.astro set:html",
-   "what": "Carried; the diff touches kit.ts only in Download and DownloadGroup.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F111",
-   "item": "Q1",
-   "level": "low",
-   "where": "/preview/standard/#doc at 1366",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F112",
-   "item": "S3",
-   "level": "low",
-   "where": "/preview/standard/#doc at 375",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F113",
-   "item": "Q4",
-   "level": "low",
-   "where": "rules.mjs exact",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F114",
-   "item": "Q4",
-   "level": "low",
-   "where": "rules.mjs docPieces add() and docProblems",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F115",
-   "item": "Q4",
-   "level": "low",
-   "where": "rules.mjs docProblems",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F116",
-   "item": "Q4",
-   "level": "low",
-   "where": "as recorded",
-   "what": "SETTLED in 93fefe1 (carried as recorded).",
-   "fix": [
-    "None."
-   ]
-  },
-  {
-   "id": "F117",
-   "item": "Q4",
-   "level": "low",
-   "where": "as recorded",
-   "what": "SETTLED in 93fefe1 (carried as recorded).",
-   "fix": [
-    "None."
-   ]
-  },
-  {
-   "id": "F118",
-   "item": "Q4",
-   "level": "low",
-   "where": "as recorded",
-   "what": "SETTLED in d21d77e (carried as recorded).",
-   "fix": [
-    "None."
-   ]
-  },
-  {
-   "id": "F119",
-   "item": "Q4",
-   "level": "low",
-   "where": "as recorded",
-   "what": "SETTLED in d21d77e (carried as recorded).",
-   "fix": [
-    "None."
-   ]
-  },
-  {
-   "id": "F89",
-   "item": "Q4",
-   "level": "low",
-   "where": "as in run a2b0ec138a7d85d8f",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F90",
-   "item": "Q4",
-   "level": "low",
-   "where": "as in run a2b0ec138a7d85d8f (the repeat list)",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F91",
-   "item": "Q4",
-   "level": "low",
-   "where": "as in run a2b0ec138a7d85d8f (the repeat list forms)",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F82",
-   "item": "D2",
-   "level": "low",
-   "where": "as recorded",
-   "what": "PARTLY SETTLED as recorded; carried.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F83",
-   "item": "S1",
-   "level": "low",
-   "where": "as recorded",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F84",
-   "item": "Q4",
-   "level": "low",
-   "where": "as recorded",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F85",
-   "item": "U3",
-   "level": "low",
-   "where": "as recorded",
-   "what": "NARROWED as recorded; carried.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F86",
-   "item": "Q1",
-   "level": "low",
-   "where": "as recorded",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F87",
-   "item": "Q2",
-   "level": "low",
-   "where": "as recorded",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F88",
-   "item": "D2",
-   "level": "low",
-   "where": "as recorded",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F80",
-   "item": "Q4",
-   "level": "low",
-   "where": "as recorded",
-   "what": "SETTLED in ef34f63 (carried as recorded).",
-   "fix": [
-    "None."
-   ]
-  },
-  {
-   "id": "F81",
-   "item": "Q4",
-   "level": "low",
-   "where": "as recorded",
-   "what": "SETTLED in ef34f63 (carried as recorded).",
-   "fix": [
-    "None."
-   ]
-  },
-  {
-   "id": "F75",
-   "item": "Q4",
-   "level": "low",
-   "where": "as recorded",
-   "what": "SETTLED in ce27201 (carried as recorded).",
-   "fix": [
-    "None."
-   ]
-  },
-  {
-   "id": "F76",
-   "item": "Q1",
-   "level": "low",
-   "where": "as recorded",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F77",
-   "item": "S3",
-   "level": "low",
-   "where": "the reference pages' opening page (#entries, #doc)",
-   "what": "Still open: the sample is tool, record and report, not the opening page that also holds #doc.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F78",
-   "item": "S1",
-   "level": "low",
-   "where": "as recorded",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F79",
-   "item": "S3",
-   "level": "low",
-   "where": "as recorded",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F71",
-   "item": "U3",
-   "level": "low",
-   "where": "as recorded",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F72",
-   "item": "Q1",
-   "level": "low",
-   "where": "as recorded",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F73",
-   "item": "Q4",
-   "level": "low",
-   "where": "as recorded",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F74",
-   "item": "Q4",
-   "level": "low",
-   "where": "as recorded",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F62",
-   "item": "Q1",
-   "level": "low",
-   "where": "as recorded",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F63",
-   "item": "D4",
-   "level": "low",
-   "where": "as recorded",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F64",
-   "item": "D4",
-   "level": "low",
-   "where": "as recorded",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F65",
-   "item": "Q1",
-   "level": "low",
-   "where": "as recorded",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F66",
-   "item": "Q1",
-   "level": "low",
-   "where": "as recorded",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F67",
-   "item": "Q4",
-   "level": "low",
-   "where": "as recorded",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F68",
-   "item": "Q4",
-   "level": "low",
-   "where": "as recorded",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F69",
-   "item": "U3",
-   "level": "low",
-   "where": "as recorded",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F70",
-   "item": "D4",
-   "level": "low",
-   "where": "as recorded",
-   "what": "Carried; not driven in this review either.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F53",
-   "item": "Q4",
-   "level": "low",
-   "where": "as recorded",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F54",
-   "item": "Q4",
-   "level": "low",
-   "where": "as recorded",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F55",
-   "item": "Q4",
-   "level": "low",
-   "where": "as recorded",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F56",
-   "item": "Q1",
-   "level": "low",
-   "where": "as recorded",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F57",
-   "item": "Q1",
-   "level": "low",
-   "where": "as recorded",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F58",
-   "item": "U3",
-   "level": "low",
-   "where": "as recorded",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F42",
-   "item": "U2",
-   "level": "low",
-   "where": "as recorded",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F22",
-   "item": "U3",
-   "level": "low",
-   "where": "as recorded",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F23",
-   "item": "Q4",
-   "level": "low",
-   "where": "as recorded",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F24",
-   "item": "Q4",
-   "level": "low",
-   "where": "as recorded",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F25",
-   "item": "Q4",
-   "level": "low",
-   "where": "as recorded",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F26",
-   "item": "Q4",
-   "level": "low",
-   "where": "as recorded",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F27",
-   "item": "Q1",
-   "level": "low",
-   "where": "as recorded",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F14",
-   "item": "Q1",
-   "level": "low",
-   "where": "as recorded",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F17",
-   "item": "Q1",
-   "level": "low",
-   "where": "as recorded",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F18",
-   "item": "Q3",
-   "level": "low",
-   "where": "as recorded",
-   "what": "Carried; not re-judged.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F28",
-   "item": "Q4",
-   "level": "low",
-   "where": "as recorded",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  },
-  {
-   "id": "F29",
-   "item": "Q1",
-   "level": "low",
-   "where": "as recorded",
-   "what": "Carried; untouched by the diff.",
-   "fix": [
-    "As recorded."
-   ]
-  }
- ],
- "shots": {
-  "1366-light": {
-   "path": "templates/preview/standard/[...type]/67c20b6bf16b/1366-light.jpg",
-   "sha256": "sha256:e5ab19fd54f0c6f4b65baea4e8ba8c482236c99bd39758bb98462de251bd17c2"
-  },
-  "1366-dark": {
-   "path": "templates/preview/standard/[...type]/67c20b6bf16b/1366-dark.jpg",
-   "sha256": "sha256:e626dbc51b50963d78140ba2f0bcc7a1df36bd8aaa67d84dac7a978354b75df9"
-  },
-  "375-light": {
-   "path": "templates/preview/standard/[...type]/67c20b6bf16b/375-light.jpg",
-   "sha256": "sha256:1538669884dca60a9f36244af1d0b49a0b465c6fac0431e99a0cda508453e706"
-  },
-  "375-dark": {
-   "path": "templates/preview/standard/[...type]/67c20b6bf16b/375-dark.jpg",
-   "sha256": "sha256:925e508c396ccac84786e75b1b184bbb2d65d4b17919ef74b6e587dfcdc757c4"
-  }
- },
- "delta": {
-  "of": "sha256:5c1fc6db4810e590714707990440ebc998f4a33dfab333bcb648fdfee2a82336",
-  "run": "ab71932a8e2cba269",
-  "diff": "origin/main (c6a1471)..a08213f: src/lib/kit.ts adds Download.id, DownloadGroup.id and DownloadGroup.href; KDownloads.astro draws them and adds three build checks (address form, used once in the part, a path of this site); kit.css adds a scroll margin and a target edge for a file row; the report sample sets rate-files (with a link to the record sample) and rate-csv; STANDARD.md's KDownloads row says so",
-  "fixed": []
- }
 }

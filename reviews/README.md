@@ -162,7 +162,8 @@ hash, so a fixed template blocks until its new version has a PASS: a fix cannot 
      `node reviews/tools/shoot.mjs <template> --out <scratch folder> --keep`. For each sample page it saves
      screenshots at 1366 and 375 px in light and dark (full page and first screen) and a `measure.json`:
      page and table widths at 375 px, gaps between stacked blocks and under notes, corner radii in use,
-     low-contrast text, dollar figures without cents or with long tails, and figures that disappear with
+     low-contrast text, dollar figures (those with more than two decimals, and the whole-dollar ones for
+     the reviewer to read), and figures that disappear with
      JavaScript off. `--keep` also saves the record's four screenshots in the screenshot folder (outside the
      repository) and writes their paths and sha256 to `measure.json` → `keptShots`;
    - the **sample** is the template's largest page, its smallest, and one with "Not confirmed" or empty

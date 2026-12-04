@@ -44,6 +44,7 @@ import KStory from '../../../components/kit/KStory.astro';
 import KCallout from '../../../components/kit/KCallout.astro';
 import KMultiples from '../../../components/kit/KMultiples.astro';
 import KDoc from '../../../components/kit/KDoc.astro';
+import KQuote from '../../../components/kit/KQuote.astro';
 import { PAGE_TYPES, percent, usd, type Diff, type DownloadGroup, type Finding, type LinkRow, type PageType, type Source } from '../../../lib/kit';
 import { TEMPLATE_TYPES, TYPE_WORDS } from '../../../lib/kit-types';
 import { MEDICARE_DATA, MEDICARE_DOWNLOADS, areaFactors, localityName, medicareFile, rateLine, signed } from '../../../lib/hc-medicare';
@@ -254,7 +255,7 @@ const ITEM_WORDS: Record<string, string> = {
   S3: 'S3 One page form',
   T1: 'T1 No sideways scroll',
   T2: 'T2 Designed tables',
-  D1: 'D1 Cents on dollars',
+  D1: 'D1 Dollar figures as filed',
   D2: 'D2 Data without scripts',
   D3: 'D3 Shallow navigation',
   D4: 'D4 The state map',
@@ -375,6 +376,7 @@ const side = { back: { href: ROOT, label: 'Design standard' }, groups: [{ label:
               { part: 'KPager', does: 'The record before and the record after, and the list they belong to', see: { text: 'Record', href: pathOf('record') } },
               { part: 'KEvents', does: 'A dated list: the day, the kind, the links, the official words', see: { text: 'This page', href: '#events' } },
               { part: 'KDoc', does: 'An outside document in its own words, its tables as kit tables', see: { text: 'This page', href: '#doc' } },
+              { part: 'KQuote', does: 'A quotation as the document printed it, with the line that names the document', see: { text: 'This page', href: '#quote' } },
               { part: 'KEntries', does: 'A list of documents: the number, the official title, a sentence, the facts, where to read it', see: { text: 'This page', href: '#entries' } },
               { part: 'KMore, KMoreList', does: 'Detail a reader opens, there with scripts off', see: { text: 'Record', href: `${pathOf('record')}#years` } },
               { part: 'KHead, with a lead', does: 'The findings in the head: one figure large, two to four beside it', see: { text: 'Report', href: pathOf('report') } },
@@ -480,6 +482,15 @@ const side = { back: { href: ROOT, label: 'Design standard' }, groups: [{ label:
         </KSection>
         <KSection id="doc" title="An outside document, in its own words" point="A passage of the 340B dataset's methods file, drawn from the file as it stands.">
           <KDoc id="doc-passage" blocks={docPassage} file={DOC_FILE} source={{ href: `${REPOSITORIES.dataset}/blob/main/METHODS.md`, label: 'METHODS.md in the dataset repository' }} />
+        </KSection>
+        <KSection id="quote" title="A quotation, as the document printed it" point="A made-up passage that shows the part. No document says these words.">
+          <KQuote
+            words={[
+              { text: 'Table 2. Net revenue of the sample program', title: true },
+              'The sample program reported $409.9M in net revenue for the year. The figure is not adjusted.',
+            ]}
+            source={{ href: '#quote', label: 'Sample report, made up for this page', at: 'page 4', date: '1 January 2026' }}
+          />
         </KSection>
         <KPerson
           id="founder"

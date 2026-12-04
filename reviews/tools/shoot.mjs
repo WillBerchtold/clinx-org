@@ -146,6 +146,8 @@ const MEASURE = () => {
     radii,
     lowContrast: low.slice(0, 15),
     lowContrastCount: low.length,
+    // Only `longTails` (more than two decimals) is a problem. `withCents` and `noCents` are for the reviewer to read:
+    // a whole-dollar figure is fine as filed, and is listed so one rounded to thousands without saying so can be seen.
     dollars: { withCents: (text.match(/\$[\d,]+\.\d{2}(?!\d)/g) ?? []).length, longTails: (text.match(/\$[\d,]+\.\d{3,}/g) ?? []).slice(0, 5), noCents: (text.match(/\$[\d,]+(?![.\d])/g) ?? []).slice(0, 10) },
     tables: [...main.querySelectorAll('table')].map((tb) => ({ cols: tb.rows[0]?.cells.length ?? 0, rows: tb.rows.length, width: Math.round(tb.getBoundingClientRect().width) })),
     links: { total: main.querySelectorAll('a').length, external: [...main.querySelectorAll('a[href^="http"]')].length },

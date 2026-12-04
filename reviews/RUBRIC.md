@@ -33,7 +33,7 @@ How to score:
 
 ## Data display and access
 
-- **D1.** Dollar figures show cents, as a person expects to see them (no long decimal tails such as $9,764.98509282327, no figures rounded to thousands without saying so). Where downloads keep figures as filed, the page says so once.
+- **D1.** Dollar figures are shown as filed, with no more than two decimals: a whole-dollar or rounded figure that the source filed stays as filed, and a figure filed with more than two decimals is rounded to two (no long decimal tails such as $9,764.98509282327, no figures rounded to thousands without saying so). Where downloads keep figures as filed, the page says so once.
 - **D2.** The data does not depend on JavaScript: with JavaScript switched off, every figure, table, finding and source link on the page is in the HTML and readable. The reviewer compares the page with scripts off against the page with scripts on and lists anything missing (nothing may be).
 - **D3.** Shallow navigation: the page is in the menu or its section's side panel and reachable from the home page in two clicks or fewer; everything about one thing is on its one page; a page inside a section has the right-side panel with the way back and the sibling choices (other states, other years).
 - **D4.** Where the page asks the reader to pick a state, it leads with the site's one tile map (the 340B Scorecard design), with the list as the second way in. *N/A allowed* for a page that does not ask for a state.

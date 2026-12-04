@@ -1,0 +1,36 @@
+---
+/**
+ * The side panel of every Scorecard page about one state: the way back to the Scorecard, the states it
+ * shows, the other pages ClinX has for this state, and the parts of the page being read.
+ */
+import KSideNav from '../kit/KSideNav.astro';
+import { STATE_REGISTRY, stateName } from '../../lib/states';
+import { statePages } from '../../lib/state-pages';
+
+interface Props {
+  /** The state's two-letter code. */
+  code: string;
+  /** The parts of the page, by anchor, in the order they are drawn. */
+  parts: readonly { id: string; label: string }[];
+  /** The path of the page being read. Left out: the state's own Scorecard page. */
+  current?: string;
+}
+const { code, parts, current } = Astro.props;
+const here = current ?? `/scorecard/${code.toLowerCase()}/`;
+const live = Object.entries(STATE_REGISTRY)
+  .filter(([, entry]) => entry.status === 'live' && entry.href)
+  .map(([c, entry]) => ({ code: c, href: entry.href!, name: stateName(c) }))
+  .sort((a, b) => a.name.localeCompare(b.name, 'en'));
+// The state's report is named as these pages title it ("340B report"); the shared list still says "340B hospital
+// report" until the other sections' pages move to the new title in their own passes.
+const pages = statePages(code).map((p) => (p.href === STATE_REGISTRY[code]?.href ? { ...p, label: '340B report' } : p));
+---
+
+<KSideNav
+  back={{ href: '/scorecard/', label: '340B Scorecard' }}
+  groups={[
+    { label: 'States in the Scorecard', links: live.map((s) => ({ href: s.href, label: s.name, current: s.code === code })) },
+    { label: `${stateName(code)} pages`, links: pages.map((p) => ({ href: p.href, label: p.label, current: p.href === here })) },
+    { label: 'On this page', links: parts.map((p) => ({ href: `#${p.id}`, label: p.label })) },
+  ]}
+/>

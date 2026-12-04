@@ -1,14 +1,19 @@
 ---
-import '../styles/home.css';
-import '../styles/scorecard.css';
-import Base from '../layouts/Base.astro';
-import Cited from './Cited.astro';
-import DifferencesTable from './DifferencesTable.astro';
-import OnPage from './OnPage.astro';
-import PageHead from './PageHead.astro';
-import { stateReportTitle } from '../lib/state-pages';
-import StatePages from './StatePages.astro';
-import { drugReportViewFor, formatDate, getDataset, pdfHref } from '../lib/data';
+import KPage from './kit/KPage.astro';
+import KHead from './kit/KHead.astro';
+import KSection from './kit/KSection.astro';
+import KTable from './kit/KTable.astro';
+import KNoted from './kit/KNoted.astro';
+import KLinks from './kit/KLinks.astro';
+import KFacts from './kit/KFacts.astro';
+import KDownloads from './kit/KDownloads.astro';
+import ReportDiffs from './scorecard/ReportDiffs.astro';
+import ReportQuote from './scorecard/ReportQuote.astro';
+import ScorecardSide from './scorecard/ScorecardSide.astro';
+import { stateReportTitle } from '../lib/state-report-title';
+import { drugReportViewFor, formatDate, getDataset, pdfHref, type DrugListRow } from '../lib/data';
+import { type Cell, type Finding, type Sorted } from '../lib/kit';
+import { filedUsd } from '../lib/filed-usd';
 import { numberWord, numberWordCap } from '../lib/site';
 import { STATE_REGISTRY, stateName } from '../lib/states';
 
@@ -39,180 +44,200 @@ if (!issued) throw new Error(`${code}: the report's title does not end with its 
 // The summary's sentences, each once, in the order printed (two figures share one sentence).
 const sentences = [...new Set(summary.map((s) => s.sentence))].map((text) => ({ text, page: summary.find((s) => s.sentence === text)!.row.page }));
 const summaryPage = sentences[0]!.page;
-const dollars = (text: string): string => `$${text}`;
 const anchor = (schedule: string): string => schedule.replaceAll('_', '-');
 const pagesText = (first: number, last: number): string => (first === last ? `page ${first}` : `pages ${first} to ${last}`);
 const [costly, frequent] = lists;
 if (!costly || !frequent) throw new Error(`${code}: the page expects two lists of drugs`);
+
+// A figure the report prints with a letter for its unit ("$409.9M") is spelled with the unit's word.
+const spelled = (printed: string): { text: string; rounded: boolean } => {
+  const m = /^\$([\d,.]+)([MB])$/.exec(printed.trim());
+  return m ? { text: `$${m[1]} ${m[2] === 'M' ? 'million' : 'billion'}`, rounded: true } : { text: printed, rounded: false };
+};
+// The registry's short caption for the drug-spend share leaves out what the share is of; the report's
+// sentence says it is 340B purchases as a share of all drug spending, so the page says that.
+// What the law has the state post. The registry's sentence for Maine says the organization does not post
+// each hospital's report; 22 M.R.S. 1728 subsections 2 and 2-A say it shall, and subsection 3 adds a
+// summary. This page says what the section says until the registry is corrected in its own review.
+const STANDS: Record<string, string> = {
+  ME: "Hospitals report each year to the Maine Health Data Organization. The law has the organization post each hospital's report, and also produce and post a report that summarizes what the hospitals sent. The report linked here is that summary.",
+};
+const stands = STANDS[code] ?? entry?.stands;
+const CAPTION: Record<string, string> = { pct_of_drug_spend: "Spent under 340B as a share of the hospitals' spending on all drugs" };
+const lead = summary.map((s): Finding => {
+  const f = spelled(s.printed);
+  const caption = CAPTION[s.figure.line] ?? s.figure.caption;
+  return { figure: f.text, say: f.rounded ? `${caption}, as the report rounds it.` : `${caption}, as the report prints it.`, source: { href: pdf(s.row.page), label: pageLabel(s.row.page) } };
+});
+
+const parts = [
+  { id: 'headline', label: 'Four totals' },
+  { id: anchor(costly.spec.schedule), label: 'Most costly drugs' },
+  { id: anchor(frequent.spec.schedule), label: 'Most frequently dispensed drugs' },
+  { id: 'hospitals', label: 'The hospitals' },
+  ...(differences.length > 0 ? [{ id: 'differences', label: 'Differences' }] : []),
+  { id: 'read-with-care', label: 'Read it with care' },
+  { id: 'sources', label: 'Where the figures come from' },
+  { id: 'downloads', label: 'Downloads' },
+];
+
+// The column the report's order follows, if it follows one: the table says so, and a reader may re-sort it.
+const orderings: { key: string; of: (r: DrugListRow) => number | null }[] = [
+  { key: 'cost', of: (r) => r.cost.amountCents },
+  { key: 'savings', of: (r) => r.savings.amountCents },
+  { key: 'hospitals', of: (r) => r.hospitalCount },
+];
+const orderOf = (rows: readonly DrugListRow[]): Sorted | undefined => {
+  for (const o of orderings) {
+    for (const dir of ['descending', 'ascending'] as const) {
+      const sign = dir === 'ascending' ? 1 : -1;
+      const values = rows.map(o.of);
+      if (values.every((v) => v !== null) && values.every((v, i) => i === 0 || sign * ((values[i - 1] as number) - (v as number)) <= 0)) return { key: o.key, dir };
+    }
+  }
+  return undefined;
+};
+const dollars = (item: { amountCents: number | null; amountAsFiled: string }): string => (item.amountCents !== null ? filedUsd(item.amountAsFiled) : item.amountAsFiled);
 ---
 
-<Base
+<KPage
+  type="report"
   title={`${stateReportTitle(name)}: fiscal year ${year}, totals and drug lists`}
   crumbs={[{ name: 'Scorecard', path: '/scorecard/' }, { name, path: `/scorecard/${code.toLowerCase()}/` }]}
   description={`What the ${spec.agency} printed in its 340B report for fiscal year ${year}: four totals for ${count} hospitals added together, two lists of drugs with their costs and savings, and the hospitals named. Every figure links to its page of the report.`}
 >
-  <PageHead title={stateReportTitle(name)} trail={[{ label: 'Scorecard', href: '/scorecard/' }, { label: `Fiscal year ${year}, state report` }]}>
-    <p class="lede">
-      The {spec.agency} published its 340B report of {issued}, as Maine's law requires. It covers fiscal year {year} and adds together what {numberWord(count)} hospitals sent. It prints no figure for any single hospital, so no figure here belongs to one.
-    </p>
-    <OnPage
-      title={name}
-      items={[
-        { id: 'headline', label: 'Four totals' },
-        { id: anchor(costly.spec.schedule), label: 'Most costly drugs' },
-        { id: anchor(frequent.spec.schedule), label: 'Most frequently dispensed drugs' },
-        { id: 'hospitals', label: 'The hospitals' },
-        ...(differences.length > 0 ? [{ id: 'differences', label: 'Differences' }] : []),
-        { id: 'read-with-care', label: 'Read it with care' },
-        { id: 'sources', label: 'Where the figures come from' },
+  <KHead
+    slot="head"
+    title={stateReportTitle(name)}
+    trail={[{ label: '340B Scorecard', href: '/scorecard/' }, { label: `Fiscal year ${year}, state report` }]}
+    why={`${name}'s law has the state publish a 340B report in its own form. Its tables add up what ${numberWord(count)} hospitals sent and name no hospital beside a dollar total. ClinX shows the report as printed and does not add it to any other state's.`}
+    reader={`Clinic and hospital 340B program staff, and people who follow ${name}'s reporting law,`}
+    use={`use this page to read the state's report of ${issued} for fiscal year ${year}, with its two lists of drugs, and to open the page of the report that any figure comes from.`}
+    updated={formatDate(filing.retrievedAt)}
+    lead={{ main: lead[0]!, rest: lead.slice(1) }}
+  />
+
+  <KSection
+    id="headline"
+    title="The four totals"
+    point={`The report's summary, headed "${report.summaryTitle.labelAsFiled}", gives these four figures for all ${numberWord(count)} hospitals together. The two dollar totals are rounded in the report to a tenth of a million, and they are shown here as the report prints them.`}
+  >
+    <ReportQuote
+      paragraphs={sentences.map((s) => ({ text: s.text }))}
+      filing={filing}
+      at="in the report's summary"
+      link={{ href: pdf(summaryPage), label: pageLabel(summaryPage) }}
+    />
+  </KSection>
+
+  <KSection
+    id="drug-lists"
+    title="The report's two lists of drugs"
+    point="Below the totals the report lists drugs, in two tables. Each hospital named its three most costly drugs and its three most frequently dispensed drugs. A drug is in a table when at least one hospital named it, and the figures beside it are the report's totals for that drug's NDC. The last column is the number of hospitals that named the drug."
+  >
+    {
+      lists.map((list, i) => {
+        const sorted = orderOf(list.rows);
+        const sort = sorted !== undefined;
+        return (
+          <>
+            <p id={anchor(list.spec.schedule)}>
+              <strong>{i === 0 ? 'Most costly drugs.' : 'Most frequently dispensed drugs.'}</strong> The report's title for this table is "{list.title.labelAsFiled}". It lists {numberWord(list.rows.length)} drugs on {pagesText(list.pages.first, list.pages.last)} of the report.
+            </p>
+            <ReportQuote
+              paragraphs={[{ text: list.share.labelAsFiled }]}
+              filing={filing}
+              at="above the table"
+              link={{ href: pdf(list.share.page), label: pageLabel(list.share.page) }}
+            />
+            <KTable
+              id={`table-${anchor(list.spec.schedule)}`}
+              title={`${list.subtitle.labelAsFiled}: ${numberWord(list.rows.length)} drugs as ${spec.asWord}`}
+              columns={[
+                { key: 'drug', label: 'Drug', full: `Drug and class as ${spec.asWord}` },
+                { key: 'ndc', label: 'NDC', kind: 'words' },
+                { key: 'cost', label: 'Cost', full: 'Total acquisition cost', sort },
+                { key: 'savings', label: 'Savings', full: 'Total estimated savings', sort },
+                { key: 'hospitals', label: 'Hospitals', full: 'Hospitals that named it', sort },
+              ]}
+              {...(sorted ? { sorted } : {})}
+              rows={list.rows.map((r): Record<string, Cell> => ({
+                drug: { text: r.drug, sub: r.drugClass },
+                ndc: { text: r.ndc, mono: true },
+                cost: { text: dollars(r.cost), href: pdf(r.page), ...(r.cost.amountCents !== null ? { value: r.cost.amountCents } : {}) },
+                savings: { text: dollars(r.savings), href: pdf(r.page), ...(r.savings.amountCents !== null ? { value: r.savings.amountCents } : {}) },
+                hospitals: { text: r.hospitals.amountAsFiled, href: pdf(r.page), value: r.hospitalCount },
+              }))}
+              source={{ href: pdf(list.pages.first), label: pageLabel(list.pages.first) }}
+            >
+              <Fragment slot="note">
+                {i === 0 && "Drug names, classes and NDCs in both tables are the report's own words. The report printed the dollar amounts of both tables as whole dollars, and the PDF keeps them."}
+                {i === 1 && (
+                  <>
+                    {' '}The report says, on <a href={pdf(list.share.page)} title={pageLabel(list.share.page)}>page {list.share.page}</a>: “This list is limited to prescription drugs dispensed by hospitals and may not include prescription drugs that were most administered by the hospital.”
+                  </>
+                )}{' '}
+              </Fragment>
+            </KTable>
+          </>
+        );
+      })
+    }
+  </KSection>
+
+  <KSection
+    id="hospitals"
+    title="The hospitals"
+    point={`The report names the ${numberWord(hospitals.length)} hospitals that sent data. On pages ${descriptions.firstPage} to ${descriptions.lastPage} each one describes, in its own words, the programs and services its 340B savings fund. ClinX lists the hospitals and links to those pages. It does not transcribe the descriptions. Some of them state figures about that hospital, dollar amounts among them.`}
+  >
+    <div data-k-legacy="hospital-names">
+      <ul aria-label={`The ${hospitals.length} hospitals the report names`}>
+        {hospitals.map((h) => <li>{h}</li>)}
+      </ul>
+      <p>The hospitals are in the order the report's pages print them.</p>
+    </div>
+    <KLinks rows={[{ href: pdf(descriptions.firstPage), title: `Read the descriptions, pages ${descriptions.firstPage} to ${descriptions.lastPage}` }]} />
+  </KSection>
+
+  {
+    differences.length > 0 && (
+      <ReportDiffs
+        differences={differences}
+        name={name}
+        spec={spec}
+        lead={`${numberWordCap(differences.length)} ${differences.length === 1 ? 'place' : 'places'} where two figures of the report differ. Nothing was changed; both figures are kept as ${spec.asWord}.`}
+      />
+    )
+  }
+
+  <KSection id="read-with-care" title="Read it with care">
+    <KNoted>
+      <p>These are totals the state published, and the two dollar totals are rounded as the report prints them. The report is the State's summary of what the hospitals sent. The hospitals' own filings are not in this dataset, so the totals cannot be checked against them.</p>
+      <p>A drug appears in a table only when some hospital named it among its three. The tables are not a list of every drug the hospitals bought or dispensed. A drug that no hospital placed among its three is not listed.</p>
+      <Fragment slot="note">
+        No measure is calculated for {name}. The other states' measures are worked out for each filer, and this report has one set of figures for the whole state. So {name}'s figures are shown as the state printed them, and the states are not added together or compared. <a href="/methods/#5-measures">Methods</a> sets out each calculation.{' '}
+      </Fragment>
+    </KNoted>
+  </KSection>
+
+  <KSection id="sources" title="Where the figures come from" {...(stands ? { point: stands } : {})}>
+    {entry?.sources && <KLinks rows={entry.sources.map((src) => ({ href: src.href, title: src.label }))} />}
+    <KFacts
+      rows={[
+        { label: 'Title', value: filing.formRevision },
+        { label: 'Period', value: filing.periodAsFiled },
+        { label: 'Pages used', value: `${report.pages.first} to ${descriptions.lastPage} of ${filing.pageCount}` },
       ]}
     />
-  </PageHead>
+  </KSection>
 
-  <div class="prose">
-    <h2 id="headline">Four totals</h2>
-    <p>
-      The report's summary, headed "{report.summaryTitle.labelAsFiled}", gives these four figures for all {numberWord(count)} hospitals together. The two dollar totals are rounded in the report to a tenth of a million, and they are shown here as the report prints them.
-    </p>
-    <ul class="stats report-tiles">
-      {
-        summary.map((s) => (
-          <li>
-            <strong><Cited value={s.printed} href={pdf(s.row.page)} label={s.cite} /></strong>
-            <span>{s.figure.caption}</span>
-          </li>
-        ))
-      }
-    </ul>
-    <figure class="page-quote">
-      <blockquote>
-        {sentences.map((s) => <p>{s.text}</p>)}
-      </blockquote>
-      <figcaption>
-        The {sentences.length === 1 ? 'sentence' : `${numberWord(sentences.length)} sentences`} the report prints these figures in, word for word.{' '}
-        <Cited value="Open the page" href={pdf(summaryPage)} label={pageLabel(summaryPage)} />
-      </figcaption>
-    </figure>
+  <KDownloads
+    slot="downloads"
+    asFiled
+    files={[{ href: pdfHref(filing, 1), file: filing.sourceFile, holds: `Open the report on the ${spec.publisher}`, date: formatDate(filing.retrievedAt), sha256: filing.pdfSha256 }]}
+  >
+    <Fragment slot="note">The link opens the state's own file at the agency.{' '}</Fragment>
+  </KDownloads>
 
-    <p>
-      Below the totals the report lists drugs, in two tables. Each hospital named its three most costly drugs and its three most frequently dispensed drugs. A drug is in a table when at least one hospital named it, and the figures beside it are the report's totals for that drug's NDC. The last column is the number of hospitals that named the drug.
-    </p>
-
-    {
-      lists.map((list, i) => (
-        <>
-          <h2 id={anchor(list.spec.schedule)}>{i === 0 ? 'Most costly drugs' : 'Most frequently dispensed drugs'}</h2>
-          <p>
-            The report's title for this table is "{list.title.labelAsFiled}". It lists {numberWord(list.rows.length)} drugs on {pagesText(list.pages.first, list.pages.last)} of the report.{' '}
-            {i === 1 && (
-              <>
-                {' '}The report says this table is limited to drugs the hospitals dispensed, and may leave out drugs they administered (<Cited value="page 7" href={pdf(list.share.page)} label={pageLabel(list.share.page)} />).
-              </>
-            )}
-          </p>
-          <figure class="page-quote">
-            <blockquote>
-              <p>{list.share.labelAsFiled}</p>
-            </blockquote>
-            <figcaption>
-              The sentence the report prints above the table, word for word.{' '}
-              <Cited value="Open the page" href={pdf(list.share.page)} label={pageLabel(list.share.page)} />
-            </figcaption>
-          </figure>
-          <div class="table-wrap wide stack drug-list" id={`table-${anchor(list.spec.schedule)}`}>
-            <table data-sortable role="table">
-              <caption><span>{list.subtitle.labelAsFiled}: {numberWord(list.rows.length)} drugs as {spec.asWord}</span></caption>
-              <thead role="rowgroup">
-                <tr role="row">
-                  <th role="columnheader" scope="col" data-sort="text">Drug and class as {spec.asWord}</th>
-                  <th role="columnheader" scope="col" data-sort="text">NDC</th>
-                  <th role="columnheader" scope="col" class="num" data-sort="number">Total acquisition cost</th>
-                  <th role="columnheader" scope="col" class="num" data-sort="number">Total estimated savings</th>
-                  <th role="columnheader" scope="col" class="num" data-sort="number">Hospitals that named it</th>
-                </tr>
-              </thead>
-              <tbody role="rowgroup">
-                {
-                  list.rows.map((r) => (
-                    <tr role="row" class="tone-plain">
-                      <th role="rowheader" scope="row">
-                        {r.drug}
-                        <span class="sub">{r.drugClass}</span>
-                      </th>
-                      <td role="cell" class="mono ndc" data-label="NDC">{r.ndc}</td>
-                      <td role="cell" class="num" data-label="Total acquisition cost" data-value={r.cost.amountCents ?? ''}>
-                        <Cited value={dollars(r.cost.amountAsFiled)} href={pdf(r.page)} label={`Total acquisition cost of ${r.drug}, page ${r.page} of the report PDF`} />
-                      </td>
-                      <td role="cell" class="num" data-label="Total estimated savings" data-value={r.savings.amountCents ?? ''}>
-                        <Cited value={dollars(r.savings.amountAsFiled)} href={pdf(r.page)} label={`Total estimated savings of ${r.drug}, page ${r.page} of the report PDF`} />
-                      </td>
-                      <td role="cell" class="num" data-label="Hospitals that named it" data-value={r.hospitalCount}>
-                        <Cited value={r.hospitals.amountAsFiled} href={pdf(r.page)} label={`Hospitals that named ${r.drug}, page ${r.page} of the report PDF`} />
-                      </td>
-                    </tr>
-                  ))
-                }
-              </tbody>
-            </table>
-          </div>
-          <p class="small muted">
-            Drug names, classes and NDCs are the report's own words. Select a column heading to sort. <a href="#top">Back to top</a>
-          </p>
-        </>
-      ))
-    }
-
-    <h2 id="hospitals">The hospitals</h2>
-    <p>
-      The report names the {numberWord(hospitals.length)} hospitals that sent data. On pages {descriptions.firstPage} to {descriptions.lastPage} each one describes, in its own words, the programs and services its 340B savings fund. ClinX lists the hospitals and links to those pages. It does not transcribe the descriptions, which also state figures about each hospital.
-    </p>
-    <ul class="name-list" aria-label={`The ${hospitals.length} hospitals the report names`}>
-      {hospitals.map((h) => <li>{h}</li>)}
-    </ul>
-    <p>
-      <a class="btn ghost" href={pdf(descriptions.firstPage)}>Read the descriptions, pages {descriptions.firstPage} to {descriptions.lastPage}</a>
-    </p>
-    <p class="small muted">The hospitals are in the order the report's pages print them.</p>
-
-    {
-      differences.length > 0 && (
-        <DifferencesTable
-          differences={differences}
-          name={name}
-          spec={spec}
-          lead={`${numberWordCap(differences.length)} ${differences.length === 1 ? 'place' : 'places'} where two figures of the report differ. Nothing was changed; both figures are kept as ${spec.asWord}.`}
-        />
-      )
-    }
-
-    <section aria-labelledby="read-with-care">
-      <div class="note">
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" stroke="currentColor" stroke-width="2"></circle><path d="M10 9v5M10 6v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
-        <div>
-          <p><strong id="read-with-care">Read it with care.</strong> These are totals the state published, and the two dollar totals are rounded as the report prints them. The report is the State's summary of what the hospitals sent. The hospitals' own filings are not in this dataset, so the totals cannot be checked against them.</p>
-          <p>A drug appears in a table only when some hospital named it among its three. The tables are not a list of every drug the hospitals bought or dispensed. A drug that no hospital placed among its three is not listed.</p>
-          <p>No measure is calculated for {name}. The other states' measures are worked out for each filer, and this report has one set of figures for the whole state. So {name}'s figures are shown as the state printed them, and the states are not added together or compared. <a href="/methods/#5-measures">Methods</a> sets out each calculation.</p>
-        </div>
-      </div>
-    </section>
-
-    <h2 id="sources">Where the figures come from</h2>
-    {entry?.stands && <p>{entry.stands}</p>}
-    {entry?.sources && <div class="btn-row">{entry.sources.map((src) => <a class="btn ghost" href={src.href}>{src.label}</a>)}</div>}
-    <dl class="facts panel">
-      <dt>Report PDF</dt>
-      <dd><a href={pdfHref(filing, 1)}>Open the report on the {spec.publisher}</a></dd>
-      <dt>Title</dt>
-      <dd>{filing.formRevision}</dd>
-      <dt>Period</dt>
-      <dd>{filing.periodAsFiled}</dd>
-      <dt>SHA-256</dt>
-      <dd><span class="mono">{filing.pdfSha256}</span></dd>
-      <dt>Retrieved</dt>
-      <dd>{formatDate(filing.retrievedAt)}</dd>
-      <dt>Pages used</dt>
-      <dd>{report.pages.first} to {descriptions.lastPage} of {filing.pageCount}</dd>
-    </dl>
-  </div>
-  <StatePages code={code} class="state-pages-foot" />
-</Base>
+  <ScorecardSide slot="aside" code={code} parts={parts} />
+</KPage>

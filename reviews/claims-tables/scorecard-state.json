@@ -1,0 +1,859 @@
+{
+  "template": "scorecard/[state]/index",
+  "covers": [
+    "/scorecard/ri/",
+    "/scorecard/vt/",
+    "/scorecard/mn/",
+    "/scorecard/id/",
+    "/scorecard/me/"
+  ],
+  "pages": [
+    "/scorecard/ri/",
+    "/scorecard/vt/",
+    "/scorecard/mn/",
+    "/scorecard/id/",
+    "/scorecard/me/"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "page": "/scorecard/ri/",
+      "text": "Rhode Island publishes its 340B figures in its own form. ClinX shows them as the state made them public and does not add them to any other state's.",
+      "source": "ClinX's statement",
+      "check": "Each state page is built from that state’s own rows (src/lib/data.ts buildViews, one state at a time); no page sums two states."
+    },
+    {
+      "id": "C2",
+      "page": "/scorecard/ri/",
+      "text": "Clinic and hospital 340B program staff, and people who follow Rhode Island's reporting law, use this page to read the filings Rhode Island made public for calendar year 2025, one for each filer, and to open the page of the filing that any figure was read from.",
+      "source": "ClinX's statement",
+      "check": "Reader named for the kit head. Each figure cell links to the page of the filing PDF it was read from (pdfHref)."
+    },
+    {
+      "id": "C3",
+      "page": "/scorecard/ri/",
+      "text": "Data as of 11 November 2026",
+      "source": "src/components/FilingStatePage.astro; filings.csv retrieved_at",
+      "check": "The latest retrieved_at of the Rhode Island filings, as a US East Coast day (retrievalSpan)."
+    },
+    {
+      "id": "C4",
+      "page": "/scorecard/ri/",
+      "text": "340B filings for calendar year 2025, on Form RIOAG-340B (Revised January 2026).",
+      "source": "public/data/filings.csv, state RI, reporting_year 2025",
+      "check": "Count the rows for RI 2025: 14. The form_revision column reads Form RIOAG-340B (Revised January 2026)."
+    },
+    {
+      "id": "C5",
+      "page": "/scorecard/ri/",
+      "text": "is external cost as a share of gross margin, all seven health centers together.",
+      "source": "src/components/FilingStatePage.astro (groupTotals); public/data/line_items.csv and public/data/filings.csv",
+      "check": "Calculated: the seven health-center filings’ external cost added together (Schedule A) divided by their gross margin added together = $17,597,724.04 / $47,827,686.11 = 36.8%. Methods section 5."
+    },
+    {
+      "id": "C6",
+      "page": "/scorecard/ri/",
+      "text": "is external cost as a share of gross margin, all seven hospitals together.",
+      "source": "src/components/FilingStatePage.astro (groupTotals); public/data/line_items.csv and public/data/filings.csv",
+      "check": "Calculated: the seven hospital filings’ external cost added together divided by their gross margin added together = $70,622,850.16 / $549,296,833.85 = 12.9%. Methods section 5."
+    },
+    {
+      "id": "C7",
+      "page": "/scorecard/ri/",
+      "text": "Payments to contract pharmacies and outside vendors as a share of 340B margin, by group",
+      "source": "ClinX's statement",
+      "check": "The figure’s title; its two bars are the two shares in the findings (shareMicro / 10,000 on a 0 to 50 scale)."
+    },
+    {
+      "id": "C8",
+      "page": "/scorecard/ri/",
+      "text": "Bars are drawn to one scale: the full width is 50%. The groups are not ranked.",
+      "source": "src/components/FilingStatePage.astro (KBars max 50)",
+      "check": "KBars max is 50; the build stops if a share is above 50. The two groups are listed in fixed order (health centers, hospitals), not by size."
+    },
+    {
+      "id": "C9",
+      "page": "/scorecard/ri/",
+      "text": "Calculated by ClinX from the filings below.",
+      "source": "ClinX's statement",
+      "check": "The shares are sums of the rows in the two tables divided as the Methods page sets out."
+    },
+    {
+      "id": "C10",
+      "page": "/scorecard/ri/",
+      "text": "Seven filings of health centers, A to Z by name as filed.",
+      "source": "src/components/FilingStatePage.astro; filings.csv",
+      "check": "Seven health-center filings for RI 2025; names are nameAsFiled, sorted A to Z."
+    },
+    {
+      "id": "C11",
+      "page": "/scorecard/ri/",
+      "text": "Seven filings of hospitals, A to Z by name as filed.",
+      "source": "src/components/FilingStatePage.astro; filings.csv",
+      "check": "Seven hospital filings for RI 2025; names are nameAsFiled, sorted A to Z."
+    },
+    {
+      "id": "C12",
+      "page": "/scorecard/ri/",
+      "text": "Health centers, 2025: gross margin, external cost and share, calculated from Schedule A",
+      "source": "public/data/line_items.csv and public/data/filings.csv",
+      "check": "Table key and cells: margin and external cost are Schedule A amounts on the page each cell links to; the share is external cost divided by margin. Each cell links to its page of the PDF."
+    },
+    {
+      "id": "C13",
+      "page": "/scorecard/ri/",
+      "text": "Hospitals, 2025: gross margin, external cost and share, calculated from Schedule A",
+      "source": "public/data/line_items.csv and public/data/filings.csv",
+      "check": "As the health-center table above, for the seven hospital filings."
+    },
+    {
+      "id": "C14",
+      "page": "/scorecard/ri/",
+      "text": "All seven together, calculated by ClinX from the rows above (Methods): gross margin $47,827,686.11, external cost $17,597,724.04, share 36.8%.",
+      "source": "src/components/FilingStatePage.astro (groupTotals)",
+      "check": "Add the seven gross margins and the seven external costs from the table; divide. Methods section 5."
+    },
+    {
+      "id": "C15",
+      "page": "/scorecard/ri/",
+      "text": "All seven together, calculated by ClinX from the rows above (Methods): gross margin $549,296,833.85, external cost $70,622,850.16, share 12.9%.",
+      "source": "src/components/FilingStatePage.astro (groupTotals)",
+      "check": "Add the seven gross margins and the seven external costs from the table; divide. Methods section 5."
+    },
+    {
+      "id": "C16",
+      "page": "/scorecard/ri/",
+      "text": "A filer that dispenses through its own pharmacy carries the cost of dispensing in its own staffing and expenses. A filer that relies on contract pharmacies pays for dispensing on Schedule A line 3.",
+      "source": "METHODS.md, why two filers’ shares are not directly comparable",
+      "check": "The paragraph is the first of the comparability paragraph in METHODS.md, word for word (comparabilityParagraph)."
+    },
+    {
+      "id": "C17",
+      "page": "/scorecard/ri/",
+      "text": "For these reasons the dataset lists filings alphabetically within health centers and hospitals and does not rank them.",
+      "source": "METHODS.md",
+      "check": "Last sentence of the comparability paragraph in METHODS.md."
+    },
+    {
+      "id": "C18",
+      "page": "/scorecard/ri/",
+      "text": "Each table keeps one group together. The shares-by-group chart draws the two groups' shares on one scale; a filer's share is not ranked against a filer in the other group.",
+      "source": "METHODS.md; the tables above",
+      "check": "Each table holds one group (health centers, then hospitals); the shares chart draws the two group shares, 36.8% and 12.9%, on one 0 to 50% scale; no table sets a health center's row beside a hospital's. Reworded after the claims attack (A5): the old sentence said the groups were compared only within a group while the chart sets them on one scale."
+    },
+    {
+      "id": "C19",
+      "page": "/scorecard/ri/",
+      "text": "2,364 rows from 14 filings.",
+      "source": "public/data/drug-rows-ri-2025.csv (stateDrugViewFor)",
+      "check": "Count the data rows of the CSV: 2,364; the rows come from the 14 filings."
+    },
+    {
+      "id": "C20",
+      "page": "/scorecard/ri/",
+      "text": "Schedule G of each filing lists drugs, with an amount and a number of claims for each.",
+      "source": "Form RIOAG-340B, Schedule G",
+      "check": "Open any RI filing PDF at its Schedule G page: drug lines with an amount and claims."
+    },
+    {
+      "id": "C21",
+      "page": "/scorecard/ri/",
+      "text": "Rhode Island's law has each covered entity report by April 1 each year to the Governor, the Speaker of the House, the Senate President and the Auditor General. The Auditor General posts each report on its website.",
+      "source": "R.I. Gen. Laws 5-19.3 (src/lib/states.ts, RI stands)",
+      "check": "Read the statute linked below the sentence; the registry was read on 16 November 2026."
+    },
+    {
+      "id": "C22",
+      "page": "/scorecard/ri/",
+      "text": "The drug rows of all 14 filings, one row for each line of the drug schedule",
+      "source": "public/data/drug-rows-ri-2025.csv",
+      "check": "The CSV has one row per drug-schedule line of each of the 14 filings (DRUG_CSV_HEADER)."
+    },
+    {
+      "id": "C23",
+      "page": "/scorecard/ri/",
+      "text": "The files keep each figure as the agency published it. Free to reuse under CC BY 4.0.",
+      "source": "/data/ (data index page)",
+      "check": "amount_as_filed keeps the printed amount; the data page states CC BY 4.0 for the data."
+    },
+    {
+      "id": "C24",
+      "page": "/scorecard/vt/",
+      "text": "Vermont publishes its 340B figures in its own form. ClinX shows them as the state made them public and does not add them to any other state's.",
+      "source": "ClinX's statement",
+      "check": "Each state page is built from that state’s own rows; no page sums two states."
+    },
+    {
+      "id": "C25",
+      "page": "/scorecard/vt/",
+      "text": "Clinic and hospital 340B program staff, and people who follow Vermont's reporting law, use this page to read the reports Vermont made public for fiscal year 2025, one for each filer, and to open the page of the report that any figure was read from.",
+      "source": "ClinX's statement",
+      "check": "Reader named for the kit head. Each figure cell links to the page of the report it was read from."
+    },
+    {
+      "id": "C26",
+      "page": "/scorecard/vt/",
+      "text": "Data as of 11 November 2026",
+      "source": "src/components/FilingStatePage.astro; filings.csv retrieved_at",
+      "check": "The latest retrieved_at of the Vermont reports, as a US East Coast day."
+    },
+    {
+      "id": "C27",
+      "page": "/scorecard/vt/",
+      "text": "hospital reports for fiscal year 2025, as submitted to the Green Mountain Care Board in 2026.",
+      "source": "public/data/filings.csv, state VT; submission_as_filed",
+      "check": "Count the VT rows: 13. Each prints \"as submitted to the Green Mountain Care Board in 2026\" (the build stops if one does not)."
+    },
+    {
+      "id": "C28",
+      "page": "/scorecard/vt/",
+      "text": "is external cost as a share of gross margin, all 13 hospitals together.",
+      "source": "src/components/FilingStatePage.astro (groupTotals); public/data/line_items.csv and public/data/filings.csv",
+      "check": "Calculated: the 13 reports’ external cost added together divided by their gross margin added together = $20,836,972.00 / $427,614,752.00 = 4.9%. Methods section 5."
+    },
+    {
+      "id": "C31",
+      "page": "/scorecard/vt/",
+      "text": "Payments to contract pharmacies and outside vendors as a share of 340B margin, by group",
+      "source": "ClinX's statement",
+      "check": "The figure’s title; its one bar is the share in the findings."
+    },
+    {
+      "id": "C32",
+      "page": "/scorecard/vt/",
+      "text": "Bars are drawn to one scale: the full width is 50%. The groups are not ranked.",
+      "source": "src/components/FilingStatePage.astro (KBars max 50)",
+      "check": "KBars max is 50; one group is shown."
+    },
+    {
+      "id": "C33",
+      "page": "/scorecard/vt/",
+      "text": "Calculated by ClinX from the reports below.",
+      "source": "ClinX's statement",
+      "check": "The share is the sum of the table’s external cost over the sum of its gross margin. The noun is the page's own (Vermont: reports; Rhode Island: filings), from spec.nounPlural (claims attack A7)."
+    },
+    {
+      "id": "C34",
+      "page": "/scorecard/vt/",
+      "text": "The state marks these reports as draft. Every page prints:",
+      "source": "Each Vermont report page, as printed",
+      "check": "Open any report PDF: the status line reads draft and prints the note quoted below."
+    },
+    {
+      "id": "C35",
+      "page": "/scorecard/vt/",
+      "text": "“NOTE: This is draft and may be adjusted for accuracy in the final GMCB dashboard publication.”",
+      "source": "statusNoticeAsFiled on each Vermont report",
+      "check": "The state’s sentence, word for word, from filings.csv status_notice_as_filed (every report prints it)."
+    },
+    {
+      "id": "C36",
+      "page": "/scorecard/vt/",
+      "text": "The figures here are shown as they stood on the Board's website on 11 November 2026.",
+      "source": "filings.csv retrieved_at",
+      "check": "retrieved_at of the 13 reports is one day."
+    },
+    {
+      "id": "C37",
+      "page": "/scorecard/vt/",
+      "text": "13 reports of hospitals, A to Z by name as printed.",
+      "source": "src/components/FilingStatePage.astro; filings.csv",
+      "check": "13 Vermont hospital reports; names are nameAsFiled, sorted A to Z."
+    },
+    {
+      "id": "C38",
+      "page": "/scorecard/vt/",
+      "text": "Hospitals, fiscal year 2025: gross margin, external cost and share, calculated from the figures on each report's page",
+      "source": "public/data/line_items.csv and public/data/filings.csv",
+      "check": "Margin and external cost are the amounts on the page each cell links to; the share is external cost divided by margin."
+    },
+    {
+      "id": "C39",
+      "page": "/scorecard/vt/",
+      "text": "All 13 together, calculated by ClinX from the rows above (Methods): gross margin $427,614,752.00, external cost $20,836,972.00, share 4.9%.",
+      "source": "src/components/FilingStatePage.astro (groupTotals)",
+      "check": "Add the 13 gross margins and the 13 external costs from the table; divide. Methods section 5."
+    },
+    {
+      "id": "C40",
+      "page": "/scorecard/vt/",
+      "text": "The Board's list of the reports says: “Brattleboro Memorial Hospital - did not report in 2026 for FY 2025”",
+      "source": "The Board’s list of the reports (src/lib/states.ts, VT listingNote)",
+      "check": "Open the Board’s list linked in the sentence; the line is quoted word for word."
+    },
+    {
+      "id": "C41",
+      "page": "/scorecard/vt/",
+      "text": "Each hospital made its report in its own way, the page prints no reporting basis, and every report is marked draft. For these reasons the reports are listed A to Z and not ranked.",
+      "source": "ClinX's statement",
+      "check": "The reports carry no reporting-basis column and each prints the draft note; the table is A to Z."
+    },
+    {
+      "id": "C42",
+      "page": "/scorecard/vt/",
+      "text": "Vermont's page and Rhode Island's form ask for different things. The measures use each state's own rows, and the two states are not added together or compared.",
+      "source": "METHODS.md; the two forms",
+      "check": "Vermont’s page prints per-report figures; Rhode Island’s Form RIOAG-340B has schedules; no figure on either page is a sum of both."
+    },
+    {
+      "id": "C43",
+      "page": "/scorecard/vt/",
+      "text": "Vermont's law asks hospitals to report. Health centers and other clinics in the 340B program are not covered by it. Hospitals report to the Green Mountain Care Board by January 31 each year, and the Board posts each hospital's report. The section is repealed effective January 1, 2031.",
+      "source": "18 V.S.A. 9406 (src/lib/states.ts, VT stands)",
+      "check": "Read the statute and the Board’s page linked below the sentence. The statute page's heading reads '[Repealed effective January 1, 2031]' (2025, No. 55, § 3); the last sentence is added on this page (claims attack A10)."
+    },
+    {
+      "id": "C44",
+      "page": "/scorecard/mn/",
+      "text": "Minnesota publishes 340B figures in its own form. ClinX shows them as the state printed them and does not add them to any other state's.",
+      "source": "ClinX's statement",
+      "check": "The page shows only the state report’s rows; nothing is added to another state."
+    },
+    {
+      "id": "C45",
+      "page": "/scorecard/mn/",
+      "text": "Clinic and hospital 340B program staff, and people who follow Minnesota's reporting law, use this page to read the net 340B revenue the Minnesota Department of Health printed for each entity it names for 2024, with the state's totals, and to open the page of the report that any figure comes from.",
+      "source": "ClinX's statement",
+      "check": "Reader named for the kit head. Each figure cell links to its page of the report PDF."
+    },
+    {
+      "id": "C46",
+      "page": "/scorecard/mn/",
+      "text": "Data as of 11 November 2026",
+      "source": "src/components/ReportStatePage.astro; filings.csv retrieved_at",
+      "check": "retrieved_at of the statewide record for the 2024 data."
+    },
+    {
+      "id": "C48",
+      "page": "/scorecard/mn/",
+      "text": "is the report’s statewide \"Total, unadjusted\" row, as printed.",
+      "source": "public/data/line_items.csv (mn-2024 rows) and the report PDF",
+      "check": "Table 6.2, row Total, unadjusted, Net 340B Revenue: $1,276,243,781 (the report prints whole dollars; shown as printed). Page 44."
+    },
+    {
+      "id": "C49",
+      "page": "/scorecard/mn/",
+      "text": "is the report’s statewide \"Total, adjusted\" row, as printed.",
+      "source": "public/data/line_items.csv (mn-2024 rows) and the report PDF",
+      "check": "Table 6.2, row Total, adjusted, Net 340B Revenue: $1,340,270,964 (whole dollars; shown as printed). Page 45."
+    },
+    {
+      "id": "C50",
+      "page": "/scorecard/mn/",
+      "text": "The two reports do not print the same columns, and they may not cover the same thing. The 2023 report's table has a column, “Scope of Reported Data”, and marks 21 of its 26 rows “Dispensed Only” and 5 “Administered & Dispensed”.",
+      "source": "src/components/ReportStatePage.astro; the 2023 report’s Table 6.1",
+      "check": "Count the Scope of Reported Data cells of the 2023 table: 21 Dispensed Only, 5 Administered & Dispensed."
+    },
+    {
+      "id": "C51",
+      "page": "/scorecard/mn/",
+      "text": "The 2024 report's table has no such column; its paragraph above the table is quoted below. Each page shows only what its own report prints, and ClinX shows no change from one year to the other.",
+      "source": "The 2024 report, page 42",
+      "check": "The 2024 Table 6.1 has no scope column; no figure of one year is subtracted from the other’s."
+    },
+    {
+      "id": "C52",
+      "page": "/scorecard/mn/",
+      "text": "Listed A to Z by name as printed: 26 rows. The report says these net revenue figures are not adjusted; its own words are quoted here.",
+      "source": "public/data/line_items.csv (mn-2024 rows) and the report PDF",
+      "check": "The table has 26 rows A to Z; the title says unadjusted."
+    },
+    {
+      "id": "C53",
+      "page": "/scorecard/mn/",
+      "text": "Appendix Table 6.1: Top net 340B revenue by Covered Entity, unadjusted",
+      "source": "Report PDF page 42",
+      "check": "The report’s own title, word for word."
+    },
+    {
+      "id": "C54",
+      "page": "/scorecard/mn/",
+      "text": "MDH identified 25 Covered Entities that together generated the top 90% of statewide net 340B revenue in Minnesota in 2024.",
+      "source": "Report PDF page 42",
+      "check": "The report’s own sentence, word for word."
+    },
+    {
+      "id": "C55",
+      "page": "/scorecard/mn/",
+      "text": "Entities named in the report, 2024 data: type, city and net 340B revenue as printed",
+      "source": "public/data/line_items.csv (mn-2024 rows) and the report PDF",
+      "check": "Table key; cells are the report’s name, type, city, net revenue and percentage, each linked to its page. Net revenue is shown as the report prints it, in whole dollars."
+    },
+    {
+      "id": "C56",
+      "page": "/scorecard/mn/",
+      "text": "Bars are drawn to one scale: the full width is the largest net revenue in the table.",
+      "source": "src/components/kit/KTable.astro (bar max)",
+      "check": "A bar is the cell’s net revenue over the column’s largest value."
+    },
+    {
+      "id": "C57",
+      "page": "/scorecard/mn/",
+      "text": "The report's table prints 26 rows. The paragraph above it says 25 entities. Both are kept; see the differences below.",
+      "source": "public/data/line_items.csv (mn-2024 rows) and the report PDF",
+      "check": "Table 6.1 has 26 rows; the paragraph above says 25 Covered Entities (page 42)."
+    },
+    {
+      "id": "C58",
+      "page": "/scorecard/mn/",
+      "text": "The report's second table gives net 340B revenue for the whole state, as printed. Each group is printed twice, unadjusted and adjusted. The paragraph below says what the adjustment is.",
+      "source": "public/data/line_items.csv (mn-2024 rows) and the report PDF",
+      "check": "Table 6.2 (page 44) prints each group unadjusted and adjusted."
+    },
+    {
+      "id": "C59",
+      "page": "/scorecard/mn/",
+      "text": "Appendix Table 6.2: Top net 340B revenue, unadjusted and adjusted",
+      "source": "Report PDF page 44",
+      "check": "The report’s own title, word for word."
+    },
+    {
+      "id": "C60",
+      "page": "/scorecard/mn/",
+      "text": "Statewide totals as printed, 2024 data: unadjusted",
+      "source": "public/data/line_items.csv (mn-2024 rows) and the report PDF",
+      "check": "Table 6.2 rows with unadjusted figures, as printed."
+    },
+    {
+      "id": "C61",
+      "page": "/scorecard/mn/",
+      "text": "Statewide totals as printed, 2024 data: adjusted",
+      "source": "public/data/line_items.csv (mn-2024 rows) and the report PDF",
+      "check": "Table 6.2 rows with adjusted figures, as printed."
+    },
+    {
+      "id": "C62",
+      "page": "/scorecard/mn/",
+      "text": "The names of the rows are the report's own words.",
+      "source": "public/data/line_items.csv (mn-2024 rows) and the report PDF",
+      "check": "Row names are the report’s labels for Table 6.2."
+    },
+    {
+      "id": "C63",
+      "page": "/scorecard/mn/",
+      "text": "Seven places where two figures of the report differ. Nothing was changed; both figures are kept as printed. Three are about the statewide totals. Four are about one entity each, named above its entry.",
+      "source": "public/data/discrepancies.csv (the mn-2024 rows)",
+      "check": "Count the mn-2024 rows: 7; three belong to the statewide record, four to named entities."
+    },
+    {
+      "id": "C64",
+      "page": "/scorecard/mn/",
+      "text": "The paragraph above Table 6.1 states 25 Covered Entities. Table 6.1 prints 26 rows. Table 6.2 labels its first group Top 25.",
+      "source": "public/data/discrepancies.csv",
+      "check": "The note of rule table_6_1.rows=stated_entities."
+    },
+    {
+      "id": "C65",
+      "page": "/scorecard/mn/",
+      "text": "The report does not say which total its percentages use.",
+      "source": "public/data/discrepancies.csv",
+      "check": "The note of rule pct_of_statewide=net_revenue/total_unadjusted, on four entities."
+    },
+    {
+      "id": "C66",
+      "page": "/scorecard/mn/",
+      "text": "This is a table the state published, with one figure for each entity. It is not what the entities filed. The letter on page 3 of the report says that “reported data are not audited nor otherwise verifiable”.",
+      "source": "Report PDF page 3 (the letter after the title page)",
+      "check": "The quoted phrase is on page 3 of the 2024 report PDF, in the letter; the sentence now names and links the page (claims attack A8)."
+    },
+    {
+      "id": "C67",
+      "page": "/scorecard/mn/",
+      "text": "The other states' measures cannot be calculated from it: the report prints no acquisition cost and no payments to pharmacies or vendors. So Minnesota's figures are shown as the state printed them, and the states are not added together or compared.",
+      "source": "Report PDF; METHODS.md",
+      "check": "The report has no acquisition-cost or payments-to-vendor line; the dataset records no measure for MN."
+    },
+    {
+      "id": "C68",
+      "page": "/scorecard/mn/",
+      "text": "Minnesota's law has the Department of Health collect data from covered entities and report on it each year to the legislature. The entities' own reports to the department are not public. What is public is the department's report, which prints one net 340B revenue figure for each entity it names.",
+      "source": "Minn. Stat. 62J.461 (src/lib/states.ts, MN stands)",
+      "check": "Read the statute linked below the sentence."
+    },
+    {
+      "id": "C69",
+      "page": "/scorecard/mn/",
+      "text": "Pages used 42 to 45 of 51",
+      "source": "filings.csv page_count; line_items.csv page",
+      "check": "The report PDF has 51 pages; the lowest and highest page of a row used is 42 and 45."
+    },
+    {
+      "id": "C70",
+      "page": "/scorecard/mn/",
+      "text": "Open the report on the Minnesota Department of Health's website",
+      "source": "filings.csv source_url, source_file, pdf_sha256",
+      "check": "The link is the report’s URL; the SHA-256 shown is pdf_sha256 for it."
+    },
+    {
+      "id": "C71",
+      "page": "/scorecard/mn/",
+      "text": "The files keep each figure as the agency published it. The line under a file is its SHA-256, to confirm that a copy matches. The link opens the state's own file at the agency.",
+      "source": "ClinX's statement",
+      "check": "The row’s href is the agency’s own URL, not a copy."
+    },
+    {
+      "id": "C72",
+      "page": "/scorecard/id/",
+      "text": "Idaho publishes 340B figures in its own form: statewide totals only, so no figure here belongs to any one entity. ClinX shows them as the state printed them and does not add them to any other state's.",
+      "source": "ClinX's statement",
+      "check": "The report prints statewide totals only; no row names an entity."
+    },
+    {
+      "id": "C73",
+      "page": "/scorecard/id/",
+      "text": "Clinic and hospital 340B program staff, and people who follow Idaho's reporting law, use this page to read the totals the Idaho State Controller's Office printed for 2025, which add together what covered entities reported, and to open the page of the report that any figure comes from.",
+      "source": "ClinX's statement",
+      "check": "Reader named for the kit head. Each figure links to its page of the report PDF."
+    },
+    {
+      "id": "C74",
+      "page": "/scorecard/id/",
+      "text": "Data as of 15 November 2026",
+      "source": "src/components/TotalsStatePage.astro; filings.csv retrieved_at",
+      "check": "retrieved_at of the statewide record."
+    },
+    {
+      "id": "C75",
+      "page": "/scorecard/id/",
+      "text": "Total Claims Dispensed, as the report prints it.",
+      "source": "public/data/line_items.csv (id-2025-statewide) and the report PDF",
+      "check": "KEY HIGHLIGHTS tile, page 3: 1,916,995."
+    },
+    {
+      "id": "C76",
+      "page": "/scorecard/id/",
+      "text": "Aggregate Payments Received, as the report rounds it.",
+      "source": "public/data/line_items.csv (id-2025-statewide) and the report PDF",
+      "check": "KEY HIGHLIGHTS tile, page 3: $812.9M as printed; shown as $812.9 million."
+    },
+    {
+      "id": "C77",
+      "page": "/scorecard/id/",
+      "text": "340B Savings to Community, as the report rounds it.",
+      "source": "public/data/line_items.csv (id-2025-statewide) and the report PDF",
+      "check": "KEY HIGHLIGHTS tile, page 3: $430.6M as printed; shown as $430.6 million."
+    },
+    {
+      "id": "C78",
+      "page": "/scorecard/id/",
+      "text": "Unique Covered Entities, as the report prints it.",
+      "source": "public/data/line_items.csv (id-2025-statewide) and the report PDF",
+      "check": "KEY HIGHLIGHTS tile, page 3: 62."
+    },
+    {
+      "id": "C79",
+      "page": "/scorecard/id/",
+      "text": "The report opens with four figures under its own heading, KEY HIGHLIGHTS. Where the report rounds a figure, it is shown here the way the report rounds it. The tables further down give the full amounts.",
+      "source": "public/data/line_items.csv (id-2025-statewide) and the report PDF",
+      "check": "Page 3 has four highlight figures under KEY HIGHLIGHTS; the two dollar ones are printed with M."
+    },
+    {
+      "id": "C80",
+      "page": "/scorecard/id/",
+      "text": "CY2025 Key Financial Metrics (All Covered Entities): the labels of the report's chart, as printed",
+      "source": "public/data/line_items.csv (id-2025-statewide) and the report PDF",
+      "check": "Chart title and labels on page 3; amounts are the chart’s whole-dollar labels, shown as printed."
+    },
+    {
+      "id": "C81",
+      "page": "/scorecard/id/",
+      "text": "The report draws these four amounts as a chart, in whole dollars. The bars here are drawn to one scale: the full width is the largest amount.",
+      "source": "public/data/line_items.csv (id-2025-statewide) and the report PDF",
+      "check": "The chart labels on page 3 have no cents; the largest amount is $812,855,945."
+    },
+    {
+      "id": "C82",
+      "page": "/scorecard/id/",
+      "text": "Total aggregate payments received ($812.9 million) exceed aggregate acquisition costs ($399.1 million), yielding a gross program margin of approximately $413.7 million.",
+      "source": "Report PDF page 2, quoted word for word",
+      "check": "The report’s own summary sentence."
+    },
+    {
+      "id": "C83",
+      "page": "/scorecard/id/",
+      "text": "The report says how many submissions it adds together. It does not name the entities that sent them.",
+      "source": "public/data/line_items.csv (id-2025-statewide) and the report PDF",
+      "check": "Page 4 gives counts of submissions and names no entity."
+    },
+    {
+      "id": "C84",
+      "page": "/scorecard/id/",
+      "text": "Submissions as printed, 2025 data",
+      "source": "public/data/line_items.csv (id-2025-statewide) and the report PDF",
+      "check": "The submissions table on page 4: counts, a percentage and notes as printed."
+    },
+    {
+      "id": "C85",
+      "page": "/scorecard/id/",
+      "text": "The report splits four totals by who paid. Each table is shown as printed, under the report's own heading. In each table the bars are drawn to one scale: the full width is the table's TOTAL row.",
+      "source": "public/data/line_items.csv (id-2025-statewide) and the report PDF",
+      "check": "Four payer tables on pages 5 and 6, each with a TOTAL row that is the largest value of its column."
+    },
+    {
+      "id": "C86",
+      "page": "/scorecard/id/",
+      "text": "Aggregate Acquisition Cost as printed, 2025 data",
+      "source": "public/data/line_items.csv (id-2025-statewide) and the report PDF",
+      "check": "Page 5 table; amounts as printed with cents."
+    },
+    {
+      "id": "C87",
+      "page": "/scorecard/id/",
+      "text": "Aggregate Payments Received as printed, 2025 data",
+      "source": "public/data/line_items.csv (id-2025-statewide) and the report PDF",
+      "check": "Page 5 table; amounts as printed with cents."
+    },
+    {
+      "id": "C88",
+      "page": "/scorecard/id/",
+      "text": "Aggregate Payments to Contract Pharmacies as printed, 2025 data",
+      "source": "public/data/line_items.csv (id-2025-statewide) and the report PDF",
+      "check": "Page 6 table; amounts as printed with cents."
+    },
+    {
+      "id": "C89",
+      "page": "/scorecard/id/",
+      "text": "Number of Claims by Payer Type as printed, 2025 data",
+      "source": "public/data/line_items.csv (id-2025-statewide) and the report PDF",
+      "check": "Page 6 table; counts as printed."
+    },
+    {
+      "id": "C90",
+      "page": "/scorecard/id/",
+      "text": "The report's last table gives the amount of 340B savings applied to each use, as printed. The names of the uses are the report's own words.",
+      "source": "public/data/line_items.csv (id-2025-statewide) and the report PDF",
+      "check": "Page 7 table 340B Savings Utilization."
+    },
+    {
+      "id": "C91",
+      "page": "/scorecard/id/",
+      "text": "340B Savings Utilization as printed, 2025 data",
+      "source": "public/data/line_items.csv (id-2025-statewide) and the report PDF",
+      "check": "Page 7 table; amounts as printed with cents."
+    },
+    {
+      "id": "C92",
+      "page": "/scorecard/id/",
+      "text": "Three places where two figures of the report differ. Nothing was changed; both figures are kept as printed.",
+      "source": "public/data/discrepancies.csv (the id-2025 rows)",
+      "check": "Count the id-2025 rows: 3."
+    },
+    {
+      "id": "C93",
+      "page": "/scorecard/id/",
+      "text": "These are totals the state published. They are not what any one entity filed, and no figure here can be traced to an entity. The entities’ own filings are not in this dataset, so the totals cannot be checked against them.",
+      "source": "ClinX's statement",
+      "check": "No entity filing for Idaho is in filings.csv."
+    },
+    {
+      "id": "C94",
+      "page": "/scorecard/id/",
+      "text": "No measure is calculated for Idaho. The other states' measures are worked out for each filer, and this report has one set of figures for the whole state. So Idaho's figures are shown as the state printed them, and the states are not added together or compared.",
+      "source": "METHODS.md",
+      "check": "measures.csv has no Idaho row."
+    },
+    {
+      "id": "C95",
+      "page": "/scorecard/id/",
+      "text": "Idaho's law has covered entities report by April 1 each year and keeps those filings confidential. Before November 15 each year the State Controller publishes a report of the figures added together. What is public is that report.",
+      "source": "Idaho Code 41-351 (src/lib/states.ts, ID stands)",
+      "check": "Read the statute linked below the sentence."
+    },
+    {
+      "id": "C96",
+      "page": "/scorecard/id/",
+      "text": "Pages used 2 to 7 of 7",
+      "source": "filings.csv page_count; line_items.csv page",
+      "check": "The report PDF has 7 pages; rows are on pages 2 to 7."
+    },
+    {
+      "id": "C97",
+      "page": "/scorecard/id/",
+      "text": "Open the report on the Idaho State Controller's Office file store",
+      "source": "filings.csv source_url, source_file, pdf_sha256",
+      "check": "The link is the report’s URL; the SHA-256 shown is pdf_sha256 for it."
+    },
+    {
+      "id": "C98",
+      "page": "/scorecard/id/",
+      "text": "The files keep each figure as the agency published it. The line under a file is its SHA-256, to confirm that a copy matches. The link opens the state's own file at the agency.",
+      "source": "ClinX's statement",
+      "check": "The href is the agency’s own URL."
+    },
+    {
+      "id": "C99",
+      "page": "/scorecard/me/",
+      "text": "Maine's law has the state publish a 340B report in its own form. Its tables add up what 27 hospitals sent and name no hospital beside a dollar total. ClinX shows the report as printed and does not add it to any other state's.",
+      "source": "The report PDF (tables on pages 3 to 9; hospital descriptions on pages 10 to 25)",
+      "check": "The summary and the two drug tables are totals over the 27 hospitals and put no hospital's name beside a dollar figure. Some hospital descriptions (pages 10 to 25) do state figures about that hospital, e.g. dollar amounts on page 12; the old sentence ('prints no figure for any single hospital') was false and is replaced (claims attack A1)."
+    },
+    {
+      "id": "C100",
+      "page": "/scorecard/me/",
+      "text": "Clinic and hospital 340B program staff, and people who follow Maine's reporting law, use this page to read the state's report of April 2, 2026 for fiscal year 2024, with its two lists of drugs, and to open the page of the report that any figure comes from.",
+      "source": "ClinX's statement",
+      "check": "The report title ends with April 2, 2026; each figure links to its page."
+    },
+    {
+      "id": "C101",
+      "page": "/scorecard/me/",
+      "text": "Data as of 16 November 2026",
+      "source": "src/components/DrugListsStatePage.astro; filings.csv retrieved_at",
+      "check": "retrieved_at of the statewide record."
+    },
+    {
+      "id": "C102",
+      "page": "/scorecard/me/",
+      "text": "Hospitals that sent data, as the report prints it.",
+      "source": "public/data/line_items.csv (me-2024-statewide) and the report PDF",
+      "check": "Summary, page 3: 27 hospitals."
+    },
+    {
+      "id": "C103",
+      "page": "/scorecard/me/",
+      "text": "Spent to acquire drugs under 340B, as the report rounds it.",
+      "source": "public/data/line_items.csv (me-2024-statewide) and the report PDF",
+      "check": "Summary, page 3: $409.9M as printed; shown as $409.9 million."
+    },
+    {
+      "id": "C104",
+      "page": "/scorecard/me/",
+      "text": "Spent under 340B as a share of the hospitals' spending on all drugs, as the report prints it.",
+      "source": "public/data/line_items.csv (me-2024-statewide) and the report PDF",
+      "check": "Summary, page 3: 60.0%, the report's sentence: representing 60.0% of the total amount spent for all drugs by the hospitals (included those purchased under 340B)."
+    },
+    {
+      "id": "C105",
+      "page": "/scorecard/me/",
+      "text": "Estimated savings, as the report rounds it.",
+      "source": "public/data/line_items.csv (me-2024-statewide) and the report PDF",
+      "check": "Summary, page 3: $325.8M as printed; shown as $325.8 million."
+    },
+    {
+      "id": "C106",
+      "page": "/scorecard/me/",
+      "text": "The report’s summary, headed \"340B Drug Acquisition Costs and Estimated Savings\", gives these four figures for all 27 hospitals together. The two dollar totals are rounded in the report to a tenth of a million, and they are shown here as the report prints them.",
+      "source": "public/data/line_items.csv (me-2024-statewide) and the report PDF",
+      "check": "Page 3 heading and four figures; the two dollar figures end in M with one decimal."
+    },
+    {
+      "id": "C107",
+      "page": "/scorecard/me/",
+      "text": "A total of 27 hospitals submitted 340B Drug Program data sets to the MHDO for fiscal year 2024 per the requirements in 90-590 Chapter 340, Uniform Reporting System for Reporting 340B Drug Program Data Sets.",
+      "source": "Report PDF page 3, quoted word for word",
+      "check": "The report’s own sentence."
+    },
+    {
+      "id": "C108",
+      "page": "/scorecard/me/",
+      "text": "Below the totals the report lists drugs, in two tables. Each hospital named its three most costly drugs and its three most frequently dispensed drugs. A drug is in a table when at least one hospital named it, and the figures beside it are the report’s totals for that drug’s NDC. The last column is the number of hospitals that named the drug.",
+      "source": "public/data/line_items.csv (me-2024-statewide) and the report PDF",
+      "check": "Pages 5 to 9: two tables of top-3 drugs, with the number of hospitals that named each."
+    },
+    {
+      "id": "C109",
+      "page": "/scorecard/me/",
+      "text": "Most costly drugs. The report’s title for this table is \"Top 3 Most Costly 340B Prescription Drugs\". It lists 37 drugs on pages 5 to 6 of the report.",
+      "source": "public/data/line_items.csv (me-2024-statewide) and the report PDF",
+      "check": "Count the NDCs of schedule top3_costly: 37, on pages 5 and 6."
+    },
+    {
+      "id": "C110",
+      "page": "/scorecard/me/",
+      "text": "Most frequently dispensed drugs. The report’s title for this table is \"Top 3 Most Frequently Dispensed 340B Prescription Drugs\". It lists 54 drugs on pages 7 to 9 of the report.",
+      "source": "public/data/line_items.csv (me-2024-statewide) and the report PDF",
+      "check": "Count the NDCs of schedule top3_frequent: 54, on pages 7 to 9."
+    },
+    {
+      "id": "C111",
+      "page": "/scorecard/me/",
+      "text": "Drug names, classes and NDCs in both tables are the report’s own words. The report printed the dollar amounts of both tables as whole dollars, and the PDF keeps them.",
+      "source": "public/data/line_items.csv (me-2024-statewide) and the report PDF",
+      "check": "amount_as_filed of the drug rows has no cents (for example 28,553,467); the page shows each as printed."
+    },
+    {
+      "id": "C112",
+      "page": "/scorecard/me/",
+      "text": "The report says, on page 7: “This list is limited to prescription drugs dispensed by hospitals and may not include prescription drugs that were most administered by the hospital.”",
+      "source": "Report PDF page 7",
+      "check": "The quoted sentence is on page 7 of the report PDF, word for word (text extract of the PDF); it replaces a paraphrase that dropped 'prescription' and 'most' (claims attack A4)."
+    },
+    {
+      "id": "C113",
+      "page": "/scorecard/me/",
+      "text": "The report names the 27 hospitals that sent data. On pages 10 to 25 each one describes, in its own words, the programs and services its 340B savings fund. ClinX lists the hospitals and links to those pages. It does not transcribe the descriptions. Some of them state figures about that hospital, dollar amounts among them.",
+      "source": "public/data/attachments.csv (the me-2024 description pages)",
+      "check": "The attachment note lists the hospitals in page order; pages 10 to 25 hold the descriptions. 'Some', not 'each': pages 12, 15, 20, 24 and 25 print figures (page 12 dollar amounts), pages 11, 13, 18, 19, 21, 22 and 23 none (claims attack A3)."
+    },
+    {
+      "id": "C114",
+      "page": "/scorecard/me/",
+      "text": "The hospitals are in the order the report's pages print them.",
+      "source": "public/data/attachments.csv",
+      "check": "The list follows the attachment note’s order."
+    },
+    {
+      "id": "C115",
+      "page": "/scorecard/me/",
+      "text": "These are totals the state published, and the two dollar totals are rounded as the report prints them. The report is the State's summary of what the hospitals sent. The hospitals' own filings are not in this dataset, so the totals cannot be checked against them.",
+      "source": "ClinX's statement",
+      "check": "No Maine hospital filing is in filings.csv."
+    },
+    {
+      "id": "C116",
+      "page": "/scorecard/me/",
+      "text": "A drug appears in a table only when some hospital named it among its three. The tables are not a list of every drug the hospitals bought or dispensed. A drug that no hospital placed among its three is not listed.",
+      "source": "Report PDF page 5",
+      "check": "The report’s tables list drugs named in a hospital’s top 3."
+    },
+    {
+      "id": "C117",
+      "page": "/scorecard/me/",
+      "text": "No measure is calculated for Maine. The other states' measures are worked out for each filer, and this report has one set of figures for the whole state. So Maine's figures are shown as the state printed them, and the states are not added together or compared.",
+      "source": "METHODS.md",
+      "check": "measures.csv has no Maine row."
+    },
+    {
+      "id": "C118",
+      "page": "/scorecard/me/",
+      "text": "Hospitals report each year to the Maine Health Data Organization. The law has the organization post each hospital's report, and also produce and post a report that summarizes what the hospitals sent. The report linked here is that summary.",
+      "source": "22 M.R.S. 1728, subsections 2, 2-A and 3 (page-local text in DrugListsStatePage; the registry's ME stands is owed the same correction)",
+      "check": "Subsections 2 and 2-A: 'The Maine Health Data Organization shall post the report on its publicly accessible website' (each hospital's report). Subsection 3: it 'shall produce and post' a report with 'a summary of the aggregate information'. The linked PDF is that summary. Replaces a sentence that said the law does not have each hospital's report posted (claims attack A2)."
+    },
+    {
+      "id": "C119",
+      "page": "/scorecard/me/",
+      "text": "Pages used 3 to 25 of 26",
+      "source": "filings.csv page_count; line_items.csv page; attachments.csv",
+      "check": "The report PDF has 26 pages; rows are on pages 3 to 9 and the descriptions to page 25."
+    },
+    {
+      "id": "C120",
+      "page": "/scorecard/me/",
+      "text": "Open the report on the Maine Health Data Organization's website",
+      "source": "filings.csv source_url, source_file, pdf_sha256",
+      "check": "The link is the report’s URL; the SHA-256 shown is pdf_sha256 for it."
+    },
+    {
+      "id": "C121",
+      "page": "/scorecard/me/",
+      "text": "The files keep each figure as the agency published it. The line under a file is its SHA-256, to confirm that a copy matches. The link opens the state's own file at the agency.",
+      "source": "ClinX's statement",
+      "check": "The href is the agency’s own URL."
+    },
+    {
+      "id": "C122",
+      "page": "/scorecard/mn/",
+      "text": "Page 45 of the report PDF",
+      "source": "public/data/line_items.csv (mn-2024 adjusted rows)",
+      "check": "The adjusted statewide table's source line names the page of its Total, adjusted row (page 45), where the adjusted amounts are printed; the unadjusted table keeps page 44 (claims attack A9)."
+    },
+    {
+      "id": "C123",
+      "page": "/scorecard/ri/",
+      "text": "Rhode Island 340B report",
+      "source": "src/lib/state-report-title.ts; public/data/filings (RI 2025: seven hospitals, seven health centers)",
+      "check": "Each state page's title, heading and side-panel link say \"<State> 340B report\", without \"hospital\": Rhode Island's filers include health centers (claims attack A6). The page's title and og title start with it; check-dist holds the heading to it on every state page except Ohio, which keeps the older title until its own pass."
+    }
+  ]
+}

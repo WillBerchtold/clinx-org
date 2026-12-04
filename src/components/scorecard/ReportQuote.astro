@@ -1,0 +1,22 @@
+---
+import KQuote from '../kit/KQuote.astro';
+import { formatDate, type Filing } from '../../lib/data';
+
+/**
+ * A state's own sentences, word for word, drawn by the kit's quotation. The source line names the page of
+ * the report PDF, where on it the words stood, and the day the copy was read.
+ */
+interface Props {
+  paragraphs: readonly { text: string; strong?: boolean }[];
+  filing: Filing;
+  /** Where the words stood in the report, as shown: "above the table". */
+  at: string;
+  link: { href: string; label: string };
+}
+const { paragraphs, filing, at, link } = Astro.props;
+---
+
+<KQuote
+  words={paragraphs.map((p) => ({ text: p.text, title: p.strong === true }))}
+  source={{ href: link.href, label: link.label, at, date: formatDate(filing.retrievedAt) }}
+/>

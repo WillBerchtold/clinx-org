@@ -1,21 +1,25 @@
 ---
-import '../styles/home.css';
-import '../styles/scorecard.css';
-import Base from '../layouts/Base.astro';
-import Arrow from './Arrow.astro';
+import KPage from './kit/KPage.astro';
+import KHead from './kit/KHead.astro';
+import KFindings from './kit/KFindings.astro';
+import KFigure from './kit/KFigure.astro';
+import KBars from './kit/KBars.astro';
+import KSection from './kit/KSection.astro';
+import KTable from './kit/KTable.astro';
+import KNoted from './kit/KNoted.astro';
+import KTag from './kit/KTag.astro';
+import KLinks from './kit/KLinks.astro';
+import KDownloads from './kit/KDownloads.astro';
 import Draft from './Draft.astro';
-import Meter from './Meter.astro';
-import OnPage from './OnPage.astro';
-import PageHead from './PageHead.astro';
-import StatePages from './StatePages.astro';
-import ShareTable from './ShareTable.astro';
-import { GROUP_LABEL, GROUP_ORDER, buildViews, comparabilityParagraph, formatDate, getDataset, groupTotals, retrievalSpan, sharedValue, stateDrugViewFor, viewsInGroup } from '../lib/data';
+import ScorecardSide from './scorecard/ScorecardSide.astro';
+import { GROUP_LABEL, GROUP_ORDER, buildViews, comparabilityParagraph, dayOf, formatDate, getDataset, groupTotals, retrievalSpan, sharedValue, stateDrugViewFor, viewsInGroup, pdfHref } from '../lib/data';
 import { renderInline } from '../lib/markdown';
-import { formatUsdMillions } from '../lib/money';
+import { formatPercentMicro } from '../lib/money';
+import { usd, type Cell, type Finding } from '../lib/kit';
 import { groupId, numberWord, numberWordCap } from '../lib/site';
 import { STATE_REGISTRY, stateName } from '../lib/states';
 import { formSpec } from '../lib/forms';
-import { stateReportTitle } from '../lib/state-pages';
+import { stateReportTitle } from '../lib/state-report-title';
 
 interface Props {
   code: string;
@@ -35,150 +39,188 @@ const entry = STATE_REGISTRY[code];
 // A notice the state's pages print on every report (blank for a form that prints none).
 const notice = sharedValue(views.map((v) => v.filing.statusNoticeAsFiled), `${name}: status notice`);
 const submission = sharedValue(views.map((v) => v.filing.submissionAsFiled), `${name}: submission line`);
-if (onePage && submission.toLowerCase() !== 'as submitted to the green mountain care board in 2026') throw new Error(`${name}: the submission line is not the one the lede quotes`);
+if (onePage && submission.toLowerCase() !== 'as submitted to the green mountain care board in 2026') throw new Error(`${name}: the submission line is not the one the page quotes`);
 const posted = retrievalSpan(views);
 const postedText = posted.first === posted.last ? `on ${formatDate(posted.first)}` : `between ${formatDate(posted.first)} and ${formatDate(posted.last)}`;
 const calcFrom = onePage ? "the figures on each report's page" : 'Schedule A';
 const caveat = renderInline(comparabilityParagraph(data).replace("**Why two filers' shares are not directly comparable.**", '').trim());
-const tone = { health_center: 'hc', hospital: 'hosp' } as const;
 // Every filer's drug rows side by side, when the state's form has a drug schedule.
 const drugs = stateDrugViewFor(data, code);
 const groups = GROUP_ORDER.map((g) => ({ g, list: viewsInGroup(views, g), totals: groupTotals(viewsInGroup(views, g)) })).filter((x) => x.list.length > 0);
+const slug = (g: string): string => g.replace('_', '-');
+const share = (micro: number | null): string => (micro === null ? 'Not calculated' : formatPercentMicro(micro, 1));
+const lower = (text: string): string => text.charAt(0).toLowerCase() + text.slice(1);
+const methodsSource = { href: '/methods/#5-measures', label: 'Methods: how each measure is calculated' };
+const dataSource = { href: '/data/line_items.csv', label: `The line items of the ${name} filings (line_items.csv)` };
+
+// The scale of the group bars is 0 to 50%, in percent.
+const SCALE = 50;
+const bars = groups.flatMap(({ g, list, totals }) => (totals.shareMicro === null ? [] : [{ name: `${GROUP_LABEL[g]}, ${list.length} ${spec.nounPlural}`, value: totals.shareMicro / 10_000, shown: share(totals.shareMicro) }]));
+if (bars.some((b) => b.value > SCALE)) throw new Error(`${name}: a share is above the ${SCALE}% the bars are drawn to`);
+
+const findings: Finding[] = [
+  {
+    figure: String(views.length),
+    say: onePage ? `hospital ${spec.nounPlural} for ${spec.periodWord} ${year}, as submitted to the Green Mountain Care Board in 2026.` : `340B filings for calendar year ${year}, on ${forms.join(' and ')}.`,
+    source: { href: `#${slug(groups[0]!.g)}`, label: `The ${spec.nounPlural} below` },
+  },
+  ...groups.flatMap(({ g, list, totals }): Finding[] =>
+    totals.shareMicro === null
+      ? []
+      : [{ figure: share(totals.shareMicro), say: `is external cost as a share of gross margin, all ${numberWord(list.length)} ${lower(GROUP_LABEL[g])} together.`, source: methodsSource, calculated: true }],
+  ),
+];
+// Long dollar sums do not fit a findings column at desktop width (the figure does not wrap), so the
+// group's totals stay in the note under its table, where they are printed in full.
+
+// Vermont: 18 V.S.A. 9406 is headed 'Repealed effective January 1, 2031'; the registry's sentence leaves
+// that out, so this page adds it until the registry is corrected in its own review.
+const stands = code === 'VT' && entry?.stands ? `${entry.stands} The section is repealed effective January 1, 2031.` : entry?.stands;
+const parts = [
+  { id: 'shares', label: 'Shares by group' },
+  ...(notice !== '' ? [{ id: 'draft', label: 'Marked as draft' }] : []),
+  ...groups.map(({ g }) => ({ id: slug(g), label: GROUP_LABEL[g] })),
+  { id: 'read-with-care', label: 'Read it with care' },
+  ...(drugs ? [{ id: 'drugs', label: 'Drugs across all filers' }] : []),
+  ...(entry?.sources ? [{ id: 'sources', label: `Where the ${spec.nounPlural} come from` }] : []),
+  ...(drugs ? [{ id: 'downloads', label: 'Downloads' }] : []),
+];
+const columns = (showsBasis: boolean) => [
+  { key: 'name', label: 'Name', full: showsBasis ? `Name and reporting basis as ${spec.asWord}` : `Name as ${spec.asWord}`, sort: true },
+  { key: 'margin', label: 'Margin', full: 'Gross margin', sort: true },
+  { key: 'external', label: 'External cost', sort: true },
+  { key: 'share', label: 'Share', full: 'Share of margin', sort: true },
+];
+const asc = (a: string, b: string): number => a.localeCompare(b, 'en', { sensitivity: 'base', numeric: true });
 ---
 
-<Base
+<KPage
+  type="report"
   title={onePage ? `${stateReportTitle(name)}: ${spec.periodWord} ${year}` : `${stateReportTitle(name)}: ${year} filings`}
-  crumbs={[{ name: 'Scorecard', path: '/scorecard/' }, { name, path: `/scorecard/${code.toLowerCase()}/` }]}
   description={
     onePage
       ? `Gross margin, external cost and share for each ${name} hospital 340B report for ${spec.periodWord} ${year}, as submitted to the state and marked draft by it. Every figure links to the page of the report it was read from.`
       : `Gross margin, external cost and share for each ${name} 340B filing for ${year}, grouped by type of filer. Every figure links to the page of the filing it was read from.`
   }
+  crumbs={[{ name: 'Scorecard', path: '/scorecard/' }, { name, path: `/scorecard/${code.toLowerCase()}/` }]}
 >
-  <PageHead title={stateReportTitle(name)} trail={[{ label: 'Scorecard', href: '/scorecard/' }, { label: onePage ? `${spec.periodWord[0]!.toUpperCase()}${spec.periodWord.slice(1)} ${year} ${spec.nounPlural}` : `${year} filings` }]}>
-    {
-      onePage ? (
-        <p class="lede">
-          The {numberWord(views.length)} hospital {spec.nounPlural} for {spec.periodWord} {year}, as submitted to the Green Mountain Care Board in 2026. Reports are listed A to Z by name as {spec.asWord}. Each figure links to the page of the report it was read from.
-        </p>
-      ) : (
-        <p class="lede">
-          The {numberWord(views.length)} 340B filings for calendar year {year}, on {forms.join(' and ')}. Filings are listed A to Z by name as filed. Each figure links to the page of the filing it was read from.
-        </p>
-      )
-    }
-    <OnPage
-      title={name}
-      items={[
-        ...groups.map(({ g }) => ({ id: `${g.replace('_', '-')}-heading`, label: GROUP_LABEL[g] })),
-        { id: 'read-with-care', label: 'Read it with care' },
-        ...(drugs ? [{ id: 'drugs-heading', label: 'Drugs across all filers' }] : []),
-        ...(entry?.sources ? [{ id: 'sources-heading', label: `Where the ${spec.nounPlural} come from` }] : []),
-      ]}
-    />
-  </PageHead>
+  <KHead
+    slot="head"
+    title={stateReportTitle(name)}
+    trail={[{ label: '340B Scorecard', href: '/scorecard/' }, { label: onePage ? `${spec.periodWord[0]!.toUpperCase()}${spec.periodWord.slice(1)} ${year} ${spec.nounPlural}` : `${year} filings` }]}
+    why={`${name} publishes its 340B figures in its own form. ClinX shows them as the state made them public and does not add them to any other state's.`}
+    reader={`Clinic and hospital 340B program staff, and people who follow ${name}'s reporting law,`}
+    use={`use this page to read the ${spec.nounPlural} ${name} made public for ${onePage ? `${spec.periodWord} ${year}` : `calendar year ${year}`}, one for each filer, and to open the page of the ${spec.noun} that any figure was read from.`}
+    updated={formatDate(posted.last)}
+  />
+
+  <KFindings slot="findings" items={findings} />
+
+  <KFigure
+    slot="lead"
+    id="shares"
+    title="Payments to contract pharmacies and outside vendors as a share of 340B margin, by group"
+    point={`Bars are drawn to one scale: the full width is ${SCALE}%. The groups are not ranked.`}
+    source={methodsSource}
+  >
+    <KBars rows={bars} max={SCALE} />
+    <Fragment slot="note">Calculated by ClinX from the {spec.nounPlural} below.{' '}</Fragment>
+  </KFigure>
 
   {
     notice !== '' && (
-      <section class="section draft-notice" aria-label="Draft notice">
-        <div class="note">
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" stroke="currentColor" stroke-width="2"></circle><path d="M10 9v5M10 6v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
-          <div>
-            <p><strong>The state marks these {spec.nounPlural} as draft.</strong> Every page prints: &ldquo;{notice}&rdquo;</p>
-            <p>The figures here are shown as they stood on the Board's website {postedText}.</p>
-          </div>
-        </div>
-      </section>
+      <KSection id="draft" title="Marked as draft by the state">
+        <KNoted>
+          <p>
+            <KTag label="Draft" tone="warn" /> The state marks these {spec.nounPlural} as draft. Every page prints:
+          </p>
+          <blockquote class="k-quote">“{notice}”</blockquote>
+          <Fragment slot="note">The figures here are shown as they stood on the Board's website {postedText}.{' '}</Fragment>
+        </KNoted>
+      </KSection>
     )
   }
 
-  <Meter
-    id="state-meter"
-    label="Payments to contract pharmacies and outside vendors as a share of 340B margin, by group"
-    rows={groups.map(({ g, totals }) => ({
-      label: GROUP_LABEL[g],
-      detail: `${totals.count} ${spec.nounPlural} · ${formatUsdMillions(totals.externalCostCents)} of ${formatUsdMillions(totals.grossMarginCents)}`,
-      shareMicro: totals.shareMicro,
-      tone: tone[g],
-    }))}
-  />
-
-  <section class="section" aria-labelledby="read-with-care">
-    <div class="note">
-      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" stroke="currentColor" stroke-width="2"></circle><path d="M10 9v5M10 6v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
-      <div>
-        {
-          onePage ? (
-            <>
-              <p><strong id="read-with-care">Read it with care.</strong> Each hospital made its report in its own way, the page prints no reporting basis, and every report is marked draft. For these reasons the reports are listed A to Z and not ranked.</p>
-              <p>Vermont's page and Rhode Island's form ask for different things. The measures use each state's own rows, and the two states are not added together or compared. <a href="/methods/#5-measures">Methods</a> sets out each calculation and <a href="/methods/#not-comparable">why two filers' shares are not directly comparable</a>.</p>
-            </>
-          ) : (
-            <>
-              <p><strong id="read-with-care">Read it with care.</strong> <Fragment set:html={caveat} /></p>
-              <p>Health centers are compared only with health centers, and hospitals only with hospitals. <a href="/methods/">Methods</a> sets out each calculation.</p>
-            </>
-          )
-        }
-      </div>
-    </div>
-  </section>
-
   {
     groups.map(({ g, list, totals }) => (
-      <section class:list={['section', `tone-${tone[g]}`]} aria-labelledby={`${g.replace('_', '-')}-heading`}>
-        <div class="section-head">
-          <h2 id={`${g.replace('_', '-')}-heading`}>
-            <span class="swatch" aria-hidden="true" />
-            {GROUP_LABEL[g]}
-          </h2>
-          <p>{numberWordCap(list.length)} {spec.nounPlural}. Select a column heading to sort.</p>
-        </div>
-        <ShareTable
-          views={list}
+      <KSection id={slug(g)} title={GROUP_LABEL[g]} point={`${numberWordCap(list.length)} ${spec.nounPlural} of ${lower(GROUP_LABEL[g])}, A to Z by name as ${spec.asWord}.`}>
+        <KTable
           id={groupId(g)}
-          tone={tone[g]}
-          caption={`${GROUP_LABEL[g]}, ${onePage ? `${spec.periodWord} ${year}` : year}: gross margin, external cost and share, calculated from ${calcFrom}`}
-          totals={{ label: `All ${numberWord(list.length)} together`, value: totals, href: '/methods/#5-measures' }}
-        />
-        {entry?.listingNote && (
-          <p class="small muted">
-            <a href={entry.listingNote.href}>{entry.listingNote.label}</a> says: &ldquo;{entry.listingNote.quote}&rdquo;
-          </p>
-        )}
-      </section>
+          title={`${GROUP_LABEL[g]}, ${onePage ? `${spec.periodWord} ${year}` : year}: gross margin, external cost and share, calculated from ${calcFrom}`}
+          columns={columns(spec.layout === 'schedules')}
+          sorted={{ key: 'name', dir: 'ascending' }}
+          rows={[...list]
+            .sort((a, b) => asc(a.entity.nameAsFiled, b.entity.nameAsFiled))
+            .map((v): Record<string, Cell> => ({
+              name: { text: v.entity.nameAsFiled, href: v.entity.path, ...(spec.layout === 'schedules' ? { sub: v.filing.reportingBasisAsFiled || 'No basis printed' } : {}) },
+              margin: { text: usd(v.grossMarginCents), href: pdfHref(v.filing, v.marginPage), value: v.grossMarginCents },
+              external: { text: usd(v.externalCostCents), href: pdfHref(v.filing, v.externalPage), value: v.externalCostCents },
+              share: { text: share(v.shareMicro), href: pdfHref(v.filing, v.sharePage), ...(v.shareMicro === null ? { sub: 'Margin not above zero' } : { value: v.shareMicro }) },
+            }))}
+          source={dataSource}
+        >
+          <Fragment slot="note">
+            All {numberWord(list.length)} together, calculated by ClinX from the rows above (<a href="/methods/#5-measures">Methods</a>): gross margin {usd(totals.grossMarginCents)}, external cost {usd(totals.externalCostCents)}, share {share(totals.shareMicro)}.
+            {entry?.listingNote && (
+              <>
+                {' '}<a href={entry.listingNote.href}>{entry.listingNote.label}</a> says: “{entry.listingNote.quote}”
+              </>
+            )}{' '}
+          </Fragment>
+        </KTable>
+      </KSection>
     ))
   }
-  <p class="scale-note">Bars in the tables are drawn to one scale: the full width is 50%.</p>
+
+  <KSection id="read-with-care" title="Read it with care">
+    <KNoted>
+      {
+        onePage ? (
+          <p>Each hospital made its report in its own way, the page prints no reporting basis, and every report is marked draft. For these reasons the reports are listed A to Z and not ranked.</p>
+        ) : (
+          <p><Fragment set:html={caveat} /></p>
+        )
+      }
+      <Fragment slot="note">
+        {
+          onePage ? (
+            <>Vermont's page and Rhode Island's form ask for different things. The measures use each state's own rows, and the two states are not added together or compared. <a href="/methods/#5-measures">Methods</a> sets out each calculation and <a href="/methods/#not-comparable">why two filers' shares are not directly comparable</a>.</>
+          ) : (
+            <>Each table keeps one group together. The shares-by-group chart draws the two groups' shares on one scale; a filer's share is not ranked against a filer in the other group. <a href="/methods/">Methods</a> sets out each calculation.</>
+          )
+        }{' '}
+      </Fragment>
+    </KNoted>
+  </KSection>
 
   {
     drugs && (
-      <section class="section" aria-labelledby="drugs-heading">
-        <div class="section-head">
-          <h2 id="drugs-heading">Drugs across all filers</h2>
-          <p>{drugs.rowCount.toLocaleString('en-US')} rows from {drugs.views.length} filings. <Draft /></p>
-        </div>
-        <p>{drugs.drug.scheduleName} of each filing lists drugs, with an amount and a number of claims for each. One page sets the rows of all {drugs.views.length} filings side by side, by drug code, so one drug can be read across filers. The rows can also be downloaded as one file.</p>
-        <div class="btn-row">
-          <a class="btn" href={drugs.path}>See drugs across all filers <Arrow /></a>
-          <a class="btn ghost" href={drugs.csvPath} download>Download the rows (CSV)</a>
-        </div>
-      </section>
+      <KSection id="drugs" title="Drugs across all filers" point={`${drugs.rowCount.toLocaleString('en-US')} rows from ${drugs.views.length} filings.`}>
+        <p>
+          {drugs.drug.scheduleName} of each filing lists drugs, with an amount and a number of claims for each. One page sets the rows of all {drugs.views.length} filings side by side, by drug code, so one drug can be read across filers. The rows can also be downloaded as one file. <Draft />
+        </p>
+        <KLinks rows={[{ href: drugs.path, title: 'See drugs across all filers' }]} />
+      </KSection>
     )
   }
 
   {
     entry?.sources && entry.stands && (
-      <section class="section" aria-labelledby="sources-heading">
-        <div class="section-head">
-          <h2 id="sources-heading">Where the {spec.nounPlural} come from</h2>
-        </div>
-        <p>{entry.stands}</p>
-        <div class="btn-row">
-          {entry.sources.map((src) => <a class="btn ghost" href={src.href}>{src.label}</a>)}
-        </div>
-      </section>
+      <KSection id="sources" title={`Where the ${spec.nounPlural} come from`} {...(stands ? { point: stands } : {})}>
+        <KLinks rows={entry.sources.map((src) => ({ href: src.href, title: src.label }))} />
+      </KSection>
     )
   }
-  <StatePages code={code} class="state-pages-foot" />
-</Base>
+
+  {
+    drugs && (
+      <KDownloads
+        slot="downloads"
+        asFiled
+        files={[{ href: drugs.csvPath, file: drugs.csvName, holds: `The drug rows of all ${drugs.views.length} filings, one row for each line of the drug schedule`, date: formatDate(drugs.views.map((v) => dayOf(v.filing.retrievedAt)).sort().at(-1)!), size: `${drugs.rowCount.toLocaleString('en-US')} rows` }]}
+      />
+    )
+  }
+
+  <ScorecardSide slot="aside" code={code} parts={parts} />
+</KPage>

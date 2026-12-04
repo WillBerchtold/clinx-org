@@ -593,7 +593,7 @@ else {
   }
 }
 
-// A state with more than one year of a report has a year switch on every one of its year pages: one link for each year,
+// A state with more than one year of a report has a year switch (or the kit's year picker) on every one of its year pages: one link for each year,
 // the page being read marked with aria-current, and the state address showing the latest year.
 {
   const scorecardDir = join(dist, 'scorecard');
@@ -608,7 +608,8 @@ else {
           continue;
         }
         const html = readFileSync(file, 'utf8');
-        const block = /<nav class="year-switch"[\s\S]*?<\/nav>/.exec(html)?.[0] ?? '';
+        // The older pages draw a nav.year-switch; a page on the kit draws the kit's picker (KPicker, nav.k-field).
+        const block = [...html.matchAll(/<nav class="(?:year-switch|k-field)"[\s\S]*?<\/nav>/g)].map((m) => m[0]).find((b) => /\d{4} data<\/a>/.test(b)) ?? '';
         const found = [...block.matchAll(/<a href="([^"]+)"([^>]*)>(\d{4}) data<\/a>/g)];
         const current = found.filter((m) => /aria-current/.test(m[2]));
         if (found.length < 2) fail(page, 'has no year switch with a link for each year');
@@ -708,7 +709,8 @@ for (const f of files) if (statSync(f).size > MAX_FILE_BYTES) fail(urlOf(f), `is
 }
 
 // Every state's 340B report page in the Scorecard (/scorecard/<two letters>/) is titled the same way, in the window's
-// title and in its heading: "<State> 340B hospital report" (src/lib/state-pages.ts). A state added later is held to it too.
+// title and in its heading: "<State> 340B report" (src/lib/state-report-title.ts). A state added later is held to it too.
+// Ohio's page (the workbook layout) keeps "<State> 340B hospital report" until its own page pass moves it.
 {
   const decode = (text) => text.replace(/&#39;|&#x27;/g, "'").replace(/&amp;/g, '&').replace(/<[^>]+>/g, '').trim();
   const dir = join(dist, 'scorecard');
@@ -720,7 +722,8 @@ for (const f of files) if (statSync(f).size > MAX_FILE_BYTES) fail(urlOf(f), `is
     const title = decode(html.match(/<title>([^<]*)<\/title>/)?.[1] ?? '');
     const h1 = decode(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? '');
     const where = `/scorecard/${st}/`;
-    if (!/^[A-Z][A-Za-z .]+ 340B hospital report$/.test(h1)) fail(where, `the heading must be "<State> 340B hospital report", not "${h1}"`);
+    const titled = st === 'oh' ? /^[A-Z][A-Za-z .]+ 340B hospital report$/ : /^[A-Z][A-Za-z .]+ 340B report$/;
+    if (!titled.test(h1)) fail(where, `the heading must be "<State> ${st === 'oh' ? '340B hospital report' : '340B report'}", not "${h1}"`);
     else if (!title.startsWith(h1)) fail(where, `the window's title must start with "${h1}", not "${title}"`);
   }
 }

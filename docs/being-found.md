@@ -24,7 +24,7 @@ Pages a search engine may not list ("Page not found" and the contact form's two 
 
 A page's title is the line a search result shows. Each one says what the page holds in the words a person would type.
 
-- A state's 340B report page in the Scorecard: "<State> 340B hospital report" in the title and in the heading, then the year ("Minnesota 340B hospital report: 2024 data by entity"). `stateReportTitle` in `src/lib/state-pages.ts` writes it for every layout, so a state added later gets it too, and `npm run check:dist` fails a `/scorecard/<st>/` page without it.
+- A state's 340B report page in the Scorecard: "<State> 340B report" in the title and in the heading, then the year ("Minnesota 340B report: 2024 data by entity"). `stateReportTitle` in `src/lib/state-report-title.ts` writes it for the state page layouts, so a state added later gets it too, and `npm run check:dist` fails a `/scorecard/<st>/` page without it. Ohio's workbook page and Minnesota's earlier-year page still use the older "<State> 340B hospital report" from `src/lib/state-pages.ts`, as does the link label to a state's report on its other pages; each moves to the new title in its own page pass.
 - A state's other pages: "Rhode Island 340B laws: contract pharmacy, PBMs and reporting" (the kinds of law it has), "Rhode Island 340B legislation: 4 bills", "Rhode Island 340B calendar: bill steps, hearings and session dates", "Rhode Island shortage areas (HPSA, MUA) and health center sites", "Rhode Island health center UDS reports, 2021 to 2025". Each is built from the page's data.
 - A state page's side panel (or its foot, where it has no panel) lists that state's pages in the other sections ("Rhode Island on ClinX"), from `statePages` in the same file.
 

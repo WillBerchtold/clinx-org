@@ -1,16 +1,21 @@
 ---
-import '../styles/home.css';
-import '../styles/scorecard.css';
-import Base from '../layouts/Base.astro';
-import Cited from './Cited.astro';
-import DifferencesTable from './DifferencesTable.astro';
-import OnPage from './OnPage.astro';
-import PageHead from './PageHead.astro';
-import { stateReportTitle } from '../lib/state-pages';
-import StatePages from './StatePages.astro';
-import YearSwitch from './YearSwitch.astro';
-import { formatDate, getDataset, pdfHref, reportViewFor, type Discrepancy, type LineItem } from '../lib/data';
-import { barPercentOfScale } from '../lib/meter';
+import KPage from './kit/KPage.astro';
+import KHead from './kit/KHead.astro';
+import KFindings from './kit/KFindings.astro';
+import KSection from './kit/KSection.astro';
+import KTable from './kit/KTable.astro';
+import KNoted from './kit/KNoted.astro';
+import KPicker from './kit/KPicker.astro';
+import KLinks from './kit/KLinks.astro';
+import KFacts from './kit/KFacts.astro';
+import KDownloads from './kit/KDownloads.astro';
+import ReportDiffs from './scorecard/ReportDiffs.astro';
+import ReportQuote from './scorecard/ReportQuote.astro';
+import ScorecardSide from './scorecard/ScorecardSide.astro';
+import { stateReportTitle } from '../lib/state-report-title';
+import { earlierReportViewFor, formatDate, getDataset, pdfHref, reportViewFor, type Discrepancy, type LineItem } from '../lib/data';
+import { type Cell, type Finding } from '../lib/kit';
+import { filedUsd } from '../lib/filed-usd';
 import { numberWord, numberWordCap } from '../lib/site';
 import { STATE_REGISTRY, stateName } from '../lib/states';
 
@@ -33,7 +38,7 @@ const entry = STATE_REGISTRY[code];
 const year = filing.reportingYear;
 const pdf = (page: number) => pdfHref(filing, page);
 const pageLabel = (page: number) => `Page ${page} of the report PDF`;
-const reportTitle = filing.formRevision;
+const pageSource = (page: number) => ({ href: pdf(page), label: pageLabel(page) });
 
 // The count the paragraph above the table states, from the dataset's own difference record.
 const rowsRule = report.differences.find((x) => x.difference.rule === 'table_6_1.rows=stated_entities')?.difference;
@@ -41,16 +46,6 @@ const statedCount = rowsRule?.filed ?? null;
 const statewideDiffs = report.differences.filter((x) => x.owner === null).length;
 const entityDiffs = report.differences.length - statewideDiffs;
 const owners = new Map<Discrepancy, string | null>(report.differences.map((x) => [x.difference, x.owner]));
-
-// Bars: one scale for the whole table, a round number of millions above every figure.
-const MILLION_CENTS = 100_000_000;
-const STEP_CENTS = 50 * MILLION_CENTS;
-const figures = entities.map((e) => e.netCents).filter((c): c is number => c !== null);
-const scaleCents = Math.max(STEP_CENTS, Math.ceil(Math.max(...figures) / STEP_CENTS) * STEP_CENTS);
-const scaleMillions = (scaleCents / MILLION_CENTS).toLocaleString('en-US');
-// The two marks the site already has: the hospital colour, and the other colour for any other printed type.
-const toneOf = (type: string): 'hosp' | 'hc' => (spec.typeFor(type) === 'hospital' ? 'hosp' : 'hc');
-const otherTypes = [...new Set(entities.filter((e) => toneOf(e.typeAsPrinted) === 'hc').map((e) => e.typeAsPrinted))];
 
 // The pages of the report PDF that the figures come from.
 const reportRecords = new Set(data.filings.filter((f) => f.state === code && f.recordKind !== 'filing' && f.reportingYear === year).map((f) => f.filingId));
@@ -61,189 +56,199 @@ const lastPage = pagesUsed[pagesUsed.length - 1]!;
 const unadjusted = totals.filter((t) => !t.group.adjusted);
 const adjusted = totals.filter((t) => t.group.adjusted);
 const cell = (r: LineItem): string => (r.amountAsFiled === '' ? 'blank' : r.amountAsFiled);
+const escape = (text: string): string => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+// The earlier year, when the dataset holds one: the picker and the one sentence on the two reports.
+const earlier = report.years.length > 1 ? earlierReportViewFor(data, code) : null;
+const scopes = earlier ? [...new Set(earlier.entities.map((e) => e.scope.answerAsFiled))] : [];
+const scopeCount = (word: string): number => earlier?.entities.filter((e) => e.scope.answerAsFiled === word).length ?? 0;
+const quoted = (word: string): string => `“${word}”`;
+const latestYear = report.years[0]?.year;
+const isEarlier = earlier !== null && year === earlier.year;
+
+const totalRows = [unadjusted, adjusted].map((group) => group.find((t) => t.group.kind === 'total'));
+const findings: Finding[] = [
+  // The entity count is left to the table and its heading: a third column leaves the long statewide
+  // figures too narrow to print at desktop width.
+  ...totalRows.flatMap((t): Finding[] => (t && t.netCents !== null ? [{ figure: filedUsd(t.net.amountAsFiled), say: `is the report's statewide "${t.group.label}" row, as ${spec.asWord}.`, source: pageSource(t.net.page) }] : [])),
+];
+
+const parts = [
+  { id: 'entities', label: 'The entities' },
+  { id: 'statewide', label: 'Statewide totals' },
+  { id: 'differences', label: 'Differences' },
+  { id: 'read-with-care', label: 'Read it with care' },
+  { id: 'sources', label: 'Where the figures come from' },
+  { id: 'downloads', label: 'Downloads' },
+];
+const totalsColumns = [
+  { key: 'row', label: 'Row', full: `Row as ${spec.asWord}` },
+  { key: 'net', label: 'Net revenue', full: spec.totalsTable.netHeading },
+  { key: 'pct', label: 'Percent', full: spec.totalsTable.pctHeading },
+];
+const totalsRows = (group: typeof totals): Record<string, Cell>[] =>
+  group.map((t) => ({
+    row: t.group.label,
+    net: { text: t.netCents !== null ? filedUsd(t.net.amountAsFiled) : cell(t.net), href: pdf(t.net.page) },
+    pct: { text: cell(t.pct), href: pdf(t.pct.page) },
+  }));
 ---
 
-<Base
+<KPage
+  type="report"
   title={`${stateReportTitle(name)}: ${year} data by entity`}
   crumbs={[{ name: 'Scorecard', path: '/scorecard/' }, { name, path: `/scorecard/${code.toLowerCase()}/` }]}
   description={`Net 340B revenue for the ${entities.length} entities named in the ${spec.agency.startsWith(name) ? spec.agency : `${name} ${spec.agency}`} report, ${year} data, as the state printed it, with the state's totals and the places where its figures differ. Every figure links to its page of the report.`}
 >
-  <PageHead title={stateReportTitle(name)} trail={[{ label: 'Scorecard', href: '/scorecard/' }, { label: `${year} data, state report` }]}>
-    <p class="lede">
-      The {spec.agency}'s own report names these entities and prints one net 340B revenue figure for each, for {year}. The entities' own filings are not public. Every figure below is the state's, as printed, and links to its page of the report.
-    </p>
-    {
-      statedCount !== null && (
-        <p class="lede">
-          The report's table prints {numberWord(entities.length)} rows. The paragraph above it says {statedCount} entities. Both are kept; see the differences below.
-        </p>
-      )
-    }
-    <YearSwitch code={code} years={report.years} current={year} />
-    <OnPage
-      title={name}
-      items={[
-        { id: 'entities', label: 'The entities' },
-        { id: 'statewide', label: 'Statewide totals' },
-        { id: 'differences', label: 'Differences' },
-        { id: 'read-with-care', label: 'Read it with care' },
-        { id: 'sources', label: 'Where the figures come from' },
+  <KHead
+    slot="head"
+    title={stateReportTitle(name)}
+    trail={[{ label: '340B Scorecard', href: '/scorecard/' }, { label: `${year} data, state report` }]}
+    why={`${name} publishes 340B figures in its own form. ClinX shows them as the state printed them and does not add them to any other state's.`}
+    reader={`Clinic and hospital 340B program staff, and people who follow ${name}'s reporting law,`}
+    use={`use this page to read the net 340B revenue the ${spec.agency} printed for each entity it names for ${year}, with the state's totals, and to open the page of the report that any figure comes from.`}
+    updated={formatDate(filing.retrievedAt)}
+  />
+
+  <KFindings slot="findings" items={findings} />
+
+  {
+    earlier && (
+      <KNoted slot="bar">
+        <KPicker label="Year of data" options={report.years.map((y) => ({ href: y.path, label: `${y.year} data`, current: y.year === year }))} />
+        <Fragment slot="note">
+          The two reports do not print the same columns, and they may not cover the same thing. The {earlier.year} report's table has a column, {quoted(earlier.earlier.entityTable.scope.heading)}, and marks{' '}
+          {scopes.map((w, i) => `${scopeCount(w)}${i === 0 ? ` of its ${earlier.entities.length} rows` : ''} ${quoted(w)}${i < scopes.length - 1 ? ' and ' : ''}`).join('')}. The {latestYear} report's table has no such column{isEarlier ? <>; <a href={report.years[0]!.path}>the {latestYear} page</a> quotes the paragraph the report prints above it</> : <>; its paragraph above the table is quoted below</>}. Each page shows only what its own report prints, and ClinX shows no change from one year to the other.{' '}
+        </Fragment>
+      </KNoted>
+    )
+  }
+
+  <KSection id="entities" title="The entities in the report" point={`Listed A to Z by name as ${spec.asWord}: ${numberWord(entities.length)} rows. The report says these net revenue figures are not adjusted; its own words are quoted here.`}>
+    <ReportQuote
+      paragraphs={[{ text: notes.entityTableTitle.labelAsFiled, strong: true }, { text: notes.aboveEntityTable.labelAsFiled }]}
+      filing={filing}
+      at="the title and paragraph above the table"
+      link={{ href: pdf(notes.aboveEntityTable.page), label: pageLabel(notes.aboveEntityTable.page) }}
+    />
+    <KTable
+      id="table-entities"
+      title={`Entities named in the report, ${year} data: type, city and net 340B revenue as ${spec.asWord}`}
+      columns={[
+        { key: 'name', label: 'Name', full: `Name as ${spec.asWord}`, sort: true },
+        { key: 'type', label: 'Type', full: `Type as ${spec.asWord}`, kind: 'words' },
+        { key: 'city', label: 'City', full: `City as ${spec.asWord}`, kind: 'words' },
+        { key: 'net', label: 'Net revenue', full: spec.entityTable.netHeading, bar: 'max', sort: true },
+        { key: 'pct', label: 'Percent', full: spec.entityTable.pctHeading, sort: true },
+      ]}
+      sorted={{ key: 'name', dir: 'ascending' }}
+      rows={entities.map((e): Record<string, Cell> => ({
+        name: {
+          text: e.name,
+          marked: `<span id="${escape(e.anchor)}"></span>${escape(e.name)}${e.otherYear ? ` <a class="k-sub" href="${escape(e.otherYear.href)}">Also named in the ${escape(e.otherYear.year)} data</a>` : ''}`,
+        },
+        type: e.typeAsPrinted,
+        city: e.cityAsPrinted,
+        net: { text: e.netCents !== null ? filedUsd(e.net.amountAsFiled) : cell(e.net), href: pdf(e.net.page), ...(e.netCents !== null ? { value: e.netCents } : {}) },
+        pct: { text: cell(e.pct), href: pdf(e.pct.page), ...(e.pctValue !== '' ? { value: Number(e.pctValue) } : {}) },
+      }))}
+      source={pageSource(notes.aboveEntityTable.page)}
+    >
+      <Fragment slot="note">
+        Bars are drawn to one scale: the full width is the largest net revenue in the table.
+        {statedCount !== null && ` The report's table prints ${numberWord(entities.length)} rows. The paragraph above it says ${statedCount} entities. Both are kept; see the differences below.`}{' '}
+      </Fragment>
+    </KTable>
+    <ReportQuote
+      paragraphs={[{ text: notes.entityTableSource.labelAsFiled }]}
+      filing={filing}
+      at="the line under the table"
+      link={{ href: pdf(notes.entityTableSource.page), label: pageLabel(notes.entityTableSource.page) }}
+    />
+  </KSection>
+
+  <KSection id="statewide" title="Statewide totals" point="The report's second table gives net 340B revenue for the whole state, as printed. Each group is printed twice, unadjusted and adjusted. The paragraph below says what the adjustment is.">
+    <ReportQuote
+      paragraphs={[{ text: notes.totalsTableTitle.labelAsFiled, strong: true }, { text: notes.aboveTotalsTable.labelAsFiled }]}
+      filing={filing}
+      at="the title and paragraph above the table"
+      link={{ href: pdf(notes.aboveTotalsTable.page), label: pageLabel(notes.aboveTotalsTable.page) }}
+    />
+    <KTable
+      id="table-statewide"
+      title={`Statewide totals as ${spec.asWord}, ${year} data: unadjusted`}
+      columns={totalsColumns}
+      rows={totalsRows(unadjusted)}
+      source={pageSource(notes.aboveTotalsTable.page)}
+    >
+      <Fragment slot="note">The names of the rows are the report's own words.{' '}</Fragment>
+    </KTable>
+    <KTable
+      id="table-statewide-adjusted"
+      title={`Statewide totals as ${spec.asWord}, ${year} data: adjusted`}
+      columns={totalsColumns}
+      rows={totalsRows(adjusted)}
+      source={pageSource(adjusted.find((t) => t.group.kind === 'total')?.net.page ?? notes.aboveTotalsTable.page)}
+    />
+    <ReportQuote
+      paragraphs={[{ text: notes.totalsTableSource.labelAsFiled }]}
+      filing={filing}
+      at="the line under the table"
+      link={{ href: pdf(notes.totalsTableSource.page), label: pageLabel(notes.totalsTableSource.page) }}
+    />
+  </KSection>
+
+  <ReportDiffs
+    differences={report.differences.map((x) => x.difference)}
+    name={name}
+    spec={spec}
+    owners={owners}
+    lead={`${numberWordCap(report.differences.length)} places where two figures of the report differ. Nothing was changed; both figures are kept as ${spec.asWord}. ${numberWordCap(statewideDiffs)} are about the statewide totals. ${numberWordCap(entityDiffs)} are about one entity each, named above its entry.`}
+  />
+
+  <KSection id="read-with-care" title="Read it with care">
+    <KNoted>
+      <p>This is a table the state published, with one figure for each entity. It is not what the entities filed. The letter on <a href={pdf(3)} title={pageLabel(3)}>page 3 of the report</a> says that “reported data are not audited nor otherwise verifiable”.</p>
+      <Fragment slot="note">
+        The other states' measures cannot be calculated from it: the report prints no acquisition cost and no payments to pharmacies or vendors. So {name}'s figures are shown as the state printed them, and the states are not added together or compared. <a href="/methods/#5-measures">Methods</a> sets out each calculation.{' '}
+      </Fragment>
+    </KNoted>
+  </KSection>
+
+  <KSection id="sources" title="Where the figures come from" {...(entry?.stands ? { point: entry.stands } : {})}>
+    {entry?.sources && <KLinks rows={entry.sources.map((src) => ({ href: src.href, title: src.label }))} />}
+    <KFacts
+      rows={[
+        { label: 'Title', value: filing.formRevision },
+        { label: 'Pages used', value: `${firstPage} to ${lastPage} of ${filing.pageCount}` },
       ]}
     />
-  </PageHead>
+  </KSection>
 
-  <div class="prose">
-    <h2 id="entities">The entities in the report</h2>
-    <p>
-      Listed A to Z by name as {spec.asWord}: {numberWord(entities.length)} rows. Select a column heading to sort. The report says these net revenue figures are not adjusted; its own words are quoted here.
-    </p>
-    <figure class="page-quote">
-      <blockquote>
-        <p><strong>{notes.entityTableTitle.labelAsFiled}</strong></p>
-        <p>{notes.aboveEntityTable.labelAsFiled}</p>
-      </blockquote>
-      <figcaption>
-        The title and the paragraph the report prints above the table, word for word.{' '}
-        <Cited value="Open the page" href={pdf(notes.aboveEntityTable.page)} label={pageLabel(notes.aboveEntityTable.page)} />
-      </figcaption>
-    </figure>
+  <KDownloads
+    slot="downloads"
+    asFiled
+    files={[{ href: pdfHref(filing, 1), file: filing.sourceFile, holds: `Open the report on the ${spec.publisher}`, date: formatDate(filing.retrievedAt), sha256: filing.pdfSha256 }]}
+  >
+    <Fragment slot="note">The link opens the state's own file at the agency.{' '}</Fragment>
+  </KDownloads>
 
-    <div class="table-wrap wide stack report-entities" id="table-entities">
-      <table data-sortable role="table">
-        <caption><span>Entities named in the report, {year} data: type, city and net 340B revenue as {spec.asWord}</span></caption>
-        <thead role="rowgroup">
-          <tr role="row">
-            <th role="columnheader" scope="col" data-sort="text">Name as {spec.asWord}</th>
-            <th role="columnheader" scope="col" data-sort="text">Type as {spec.asWord}</th>
-            <th role="columnheader" scope="col" data-sort="text">City as {spec.asWord}</th>
-            <th role="columnheader" scope="col" class="num" data-sort="number">{spec.entityTable.netHeading}</th>
-            <th role="columnheader" scope="col" class="num" data-sort="number">{spec.entityTable.pctHeading}</th>
-          </tr>
-        </thead>
-        <tbody role="rowgroup">
-          {
-            entities.map((e) => (
-              <tr role="row" id={e.anchor} class={`tone-${toneOf(e.typeAsPrinted)}`}>
-                <th role="rowheader" scope="row">
-                  {e.name}
-                  {e.otherYear && <a class="sub other-year" href={e.otherYear.href}>Also named in the {e.otherYear.year} data</a>}
-                </th>
-                <td role="cell" data-label={`Type as ${spec.asWord}`}>{e.typeAsPrinted}</td>
-                <td role="cell" data-label={`City as ${spec.asWord}`}>{e.cityAsPrinted}</td>
-                <td role="cell" class="num share" data-label={spec.entityTable.netHeading} data-value={e.netCents ?? ''}>
-                  <span class="rail">
-                    <span class="rail-track">
-                      {e.netCents !== null && <svg class="bar" width={`${barPercentOfScale(e.netCents, scaleCents)}%`} height="10" aria-hidden="true" focusable="false" />}
-                    </span>
-                    <Cited value={cell(e.net)} href={pdf(e.net.page)} label={e.cite.net} />
-                  </span>
-                </td>
-                <td role="cell" class="num wide-cell" data-label={spec.entityTable.pctHeading} data-value={e.pctValue}>
-                  <Cited value={cell(e.pct)} href={pdf(e.pct.page)} label={e.cite.pct} />
-                </td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
-    </div>
-    <p class="small muted">
-      Bars are drawn to one scale: the full width is ${scaleMillions} million.{' '}
-      {otherTypes.length > 0 ? `A bar in the hospital colour is a row whose printed type contains the word Hospital. A bar in the other colour is a row with another printed type: ${otherTypes.join(', ')}.` : ''}
-    </p>
-    <figure class="page-quote">
-      <blockquote>
-        <p>{notes.entityTableSource.labelAsFiled}</p>
-      </blockquote>
-      <figcaption>
-        The line the report prints under the table, word for word.{' '}
-        <Cited value="Open the page" href={pdf(notes.entityTableSource.page)} label={pageLabel(notes.entityTableSource.page)} />
-      </figcaption>
-    </figure>
+  <ScorecardSide slot="aside" code={code} parts={parts} />
+</KPage>
 
-    <h2 id="statewide">Statewide totals</h2>
-    <p>
-      The report's second table gives net 340B revenue for the whole state, as printed. Each group is printed twice, unadjusted and adjusted. The paragraph below says what the adjustment is.
-    </p>
-    <figure class="page-quote">
-      <blockquote>
-        <p><strong>{notes.totalsTableTitle.labelAsFiled}</strong></p>
-        <p>{notes.aboveTotalsTable.labelAsFiled}</p>
-      </blockquote>
-      <figcaption>
-        The title and the paragraph the report prints above the table, word for word.{' '}
-        <Cited value="Open the page" href={pdf(notes.aboveTotalsTable.page)} label={pageLabel(notes.aboveTotalsTable.page)} />
-      </figcaption>
-    </figure>
-    <div class="table-wrap wide printed" id="table-statewide">
-      <table>
-        <caption><span>Statewide net 340B revenue as {spec.asWord}, {year} data: unadjusted, then adjusted</span></caption>
-        <thead>
-          <tr>
-            <th scope="col">Row as {spec.asWord}</th>
-            <th scope="col" class="num">{spec.totalsTable.netHeading}</th>
-            <th scope="col" class="num">{spec.totalsTable.pctHeading}</th>
-          </tr>
-        </thead>
-        {
-          [unadjusted, adjusted].map((group) => (
-            <tbody>
-              {group.map((t) => (
-                <tr class:list={{ 'is-total': t.group.kind === 'total' }}>
-                  <th scope="row">{t.group.label}</th>
-                  <td class="num"><Cited value={cell(t.net)} href={pdf(t.net.page)} label={t.cite.net} /></td>
-                  <td class="num"><Cited value={cell(t.pct)} href={pdf(t.pct.page)} label={t.cite.pct} /></td>
-                </tr>
-              ))}
-            </tbody>
-          ))
-        }
-      </table>
-    </div>
-    <p class="small muted">The names of the rows are the report's own words.</p>
-    <figure class="page-quote">
-      <blockquote>
-        <p>{notes.totalsTableSource.labelAsFiled}</p>
-      </blockquote>
-      <figcaption>
-        The line the report prints under the table, word for word.{' '}
-        <Cited value="Open the page" href={pdf(notes.totalsTableSource.page)} label={pageLabel(notes.totalsTableSource.page)} />
-      </figcaption>
-    </figure>
-
-    <DifferencesTable
-      differences={report.differences.map((x) => x.difference)}
-      name={name}
-      spec={spec}
-      owners={owners}
-      lead={`${numberWordCap(report.differences.length)} places where two figures of the report differ. Nothing was changed; both figures are kept as ${spec.asWord}. ${numberWordCap(statewideDiffs)} are about the statewide totals. ${numberWordCap(entityDiffs)} are about one entity each, named above its entry.`}
-    />
-
-    <section aria-labelledby="read-with-care">
-      <div class="note">
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" stroke="currentColor" stroke-width="2"></circle><path d="M10 9v5M10 6v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
-        <div>
-          <p><strong id="read-with-care">Read it with care.</strong> This is a table the state published, with one figure for each entity. It is not what the entities filed. The report's cover letter says that &ldquo;reported data are not audited nor otherwise verifiable&rdquo;.</p>
-          <p>The other states' measures cannot be calculated from it: the report prints no acquisition cost and no payments to pharmacies or vendors. So {name}'s figures are shown as the state printed them, and the states are not added together or compared. <a href="/methods/#5-measures">Methods</a> sets out each calculation.</p>
-        </div>
-      </div>
-    </section>
-
-    <h2 id="sources">Where the figures come from</h2>
-    {entry?.stands && <p>{entry.stands}</p>}
-    {entry?.sources && <div class="btn-row">{entry.sources.map((src) => <a class="btn ghost" href={src.href}>{src.label}</a>)}</div>}
-    <dl class="facts panel">
-      <dt>Report PDF</dt>
-      <dd><a href={pdfHref(filing, 1)}>Open the report on the {spec.publisher}</a></dd>
-      <dt>Title</dt>
-      <dd>{reportTitle}</dd>
-      <dt>SHA-256</dt>
-      <dd><span class="mono">{filing.pdfSha256}</span></dd>
-      <dt>Retrieved</dt>
-      <dd>{formatDate(filing.retrievedAt)}</dd>
-      <dt>Pages used</dt>
-      <dd>{firstPage} to {lastPage} of {filing.pageCount}</dd>
-    </dl>
-  </div>
-  <StatePages code={code} class="state-pages-foot" />
-</Base>
+<style>
+  /* On a phone the kit sets a finding's figure in a narrow column beside its words, where a state's
+     statewide total ("$1,276,243,781") breaks mid-number. Here each finding stacks: the figure on its
+     own line, unbroken, the words under it. */
+  @media (max-width: 600px) {
+    :global(.k-findings.n-2 .k-finding) {
+      display: flex;
+      flex-direction: column;
+      gap: var(--s1);
+    }
+    :global(.k-findings.n-2 .k-fig) {
+      white-space: nowrap;
+      overflow-wrap: normal;
+    }
+  }
+</style>

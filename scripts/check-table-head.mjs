@@ -87,8 +87,10 @@ for (const page of PAGES) {
   }
   const html = readFileSync(file, 'utf8');
   pageHtml[page.url] = html;
-  const tables = html.match(/<table\b[^>]*>/g) ?? [];
-  const sortable = tables.filter((t) => /\sdata-sortable\b/.test(t)).length;
+  // A table can be sorted when it says so (data-sortable), or, for a kit table (KTable), when a header
+  // cell carries a sort (data-k-sort).
+  const tables = html.match(/<table\b[\s\S]*?<\/table>/g) ?? [];
+  const sortable = tables.filter((t) => /^<table\b[^>]*\sdata-sortable\b/.test(t) || /<th\b[^>]*\sdata-k-sort\b/.test(t)).length;
   if (page.sortable && sortable === 0) fail(page.url, 'no table that can be sorted is on the page, so the check has nothing to compare');
   if (!page.sortable && (tables.length === 0 || sortable > 0)) fail(page.url, 'the page should hold tables, none of which can be sorted');
 
@@ -160,7 +162,7 @@ if (toolsFolder) {
             const th = [...table.querySelectorAll('thead th')].find((cell) => cell.getBoundingClientRect().width > 0);
             if (!th) continue;
             const style = getComputedStyle(th);
-            cells.push({ sortable: table.hasAttribute('data-sortable'), words: th.textContent.trim().slice(0, 30), color: style.color, 'font-size': style.fontSize, 'font-weight': style.fontWeight });
+            cells.push({ sortable: table.hasAttribute('data-sortable') || table.querySelector('th[data-k-sort]') !== null, words: th.textContent.trim().slice(0, 30), color: style.color, 'font-size': style.fontSize, 'font-weight': style.fontWeight });
           }
           return { token, cells };
         });

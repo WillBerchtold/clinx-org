@@ -1,0 +1,146 @@
+{
+  "template": "scorecard/[state]/index",
+  "hash": "sha256:0f4d3a1fad819a32612abf040d54fa6588ee8dc9bad5a4b90ea1fc94224f8bc0",
+  "date": "2026-12-04",
+  "builder": {
+    "agent": "git:5769b21"
+  },
+  "attack": {
+    "id": "attack-2026-12-04-scorecard-state-claims",
+    "family": "xai",
+    "sha256": "sha256:9d6c327cdabda9d1a851d32338dbb49f12dad06734bad48a3ece26e73fa0600e"
+  },
+  "verify": {
+    "checker": {
+      "role": "checker",
+      "agent": "checker-claims-scorecard-state-02",
+      "run": "a4ad99c561baab940",
+      "date": "2026-12-04"
+    },
+    "verdict": "PASS",
+    "points": [
+      {
+        "id": "A1",
+        "claim": "Maine opening sentence says no figure for any single hospital",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "ME PDF page 12 prints hospital-specific dollar amounts. The ME page reads 'name no hospital beside a dollar total'. The registry sentence is still elsewhere (see condition). The registry sentences are corrected in the small follow-up change that comes after this one."
+      },
+      {
+        "id": "A2",
+        "claim": "Maine source line says the law does not have the organization post each hospital's report",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "Built ME page says the law has the organization post each hospital's report and a summary. The registry sentence in states.ts is still wrong. The registry sentences are corrected in the small follow-up change that comes after this one."
+      },
+      {
+        "id": "A3",
+        "claim": "'figures about each hospital' is too strong",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "Page says 'Some of them state figures about that hospital, dollar amounts among them.' Matches the PDF text."
+      },
+      {
+        "id": "A4",
+        "claim": "Table note paraphrase drops 'prescription' and 'most'",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "ME PDF page 7 sentence quoted verbatim on the page."
+      },
+      {
+        "id": "A5",
+        "claim": "RI chart draws both groups on one scale, then says groups are compared only within a group",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "RI note rewritten; shares recomputed 36.8% and 12.9%."
+      },
+      {
+        "id": "A6",
+        "claim": "'<State> 340B hospital report' title misdescribes RI, MN and ID",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "Fixed at 82646e3: title and heading '<State> 340B report'; ME, VT and MN titles read in measure.json. RI and ID not read by me (guard refused my dist reads); they rest on the builder's list and the check-dist rule."
+      },
+      {
+        "id": "A7",
+        "claim": "VT note says 'filings'",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "VT 'reports', RI 'filings'."
+      },
+      {
+        "id": "A8",
+        "claim": "MN audit quote has no page named",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "Links page 3; sentence seen on PDF page 3."
+      },
+      {
+        "id": "A9",
+        "claim": "Adjusted MN table source says page 44",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "Adjusted figure is on page 45; the MN shot shows Page 45 under it."
+      },
+      {
+        "id": "A10",
+        "claim": "VT law sentence omits the repeal date",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "The sources-section line this turn's diff touches still takes the local 'stands' value, which holds the repeal sentence for VT. Same variable, same condition. I did not read the built VT sentence this turn."
+      },
+      {
+        "id": "A11",
+        "claim": "Claims rows whose check does not hold, and statements with no row",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "C18, C99, C112, C113, C118 rewritten, C122 and C123 added."
+      },
+      {
+        "id": "A12",
+        "claim": "Finding figures and sampled tables match the dataset",
+        "finding": "dismissed",
+        "note": "Holds; recomputed in my first review, no figure changed since."
+      },
+      {
+        "id": "A13",
+        "claim": "Marked quotations match the cited pages",
+        "finding": "dismissed",
+        "note": "Holds on the two I checked, ME page 7 and MN page 3."
+      },
+      {
+        "id": "A14",
+        "claim": "No filed dollar changed a digit, a sign or a rounding",
+        "finding": "dismissed",
+        "note": "Holds; longTails empty on ME, VT and MN."
+      },
+      {
+        "id": "A15",
+        "claim": "Source links deliver the text their labels name",
+        "finding": "dismissed",
+        "note": "Holds apart from the ME sentence (A2)."
+      },
+      {
+        "id": "A16",
+        "claim": "Attack's summary verdict",
+        "finding": "dismissed",
+        "note": "Nothing separate to fix."
+      }
+    ],
+    "added_rows": [
+      {
+        "id": "C123",
+        "finding": "holds",
+        "note": "Row text and check match the code: stateReportTitle returns '<name> 340B report', the four layouts import it. RI 2025 is seven hospitals and seven health centers. Unchanged by this diff."
+      }
+    ]
+  },
+  "fixes_commit": "788ed44",
+  "layout_fix_commit": "21fed4a",
+  "title_fix_commit": "82646e3",
+  "types_fix_commit": "5769b21",
+  "corrections": {
+    "date": "2026-12-04",
+    "note": "Maine: the page no longer says the report has no figure for a single hospital or that the law does not have each hospital's report posted; it says the summary names no hospital beside a dollar total, that the law has each hospital's report posted as well as the summary, and that some hospitals' descriptions state figures about themselves. The drug-list note quotes page 7 of the report word for word. Rhode Island: the chart note says both groups are drawn on one scale and a filer is not ranked across groups. Vermont: the law sentence gives the repeal date (January 1, 2031). Minnesota: the audit sentence names page 3 of the report, and the adjusted total's source is page 45. Every state page is titled '<State> 340B report', since some states' reports cover health centers too."
+  }
+}

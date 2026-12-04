@@ -1,0 +1,68 @@
+---
+import KTable from '../kit/KTable.astro';
+import ReportQuote from './ReportQuote.astro';
+import { pdfHref, type Filing, type LineItem, type TotalsCell, type TotalsTableView } from '../../lib/data';
+import type { TotalsFormSpec } from '../../lib/forms';
+import { type Cell } from '../../lib/kit';
+import { filedUsd } from '../../lib/filed-usd';
+
+/**
+ * One table of a statewide report that prints totals only: the sentences the report prints above it, the
+ * table with its rows and its total, and the note the report prints below it. The bars are drawn to the
+ * table's own total row, which is the largest figure in its column.
+ */
+interface Props {
+  table: TotalsTableView;
+  filing: Filing;
+  spec: Pick<TotalsFormSpec, 'asWord'>;
+  year: string;
+  /** The short name of the first column and of the figure column. */
+  short: { row: string; figure: string; pct: string };
+}
+const { table: t, filing, spec, year, short } = Astro.props;
+const pdf = (page: number) => pdfHref(filing, page);
+const pageLabel = (page: number) => `Page ${page} of the report PDF`;
+const samePage = (rows: readonly LineItem[]): number => {
+  const pages = [...new Set(rows.map((r) => r.page))];
+  if (pages.length !== 1) throw new Error(`${filing.filingId}: sentences quoted together are on ${pages.length} pages`);
+  return pages[0]!;
+};
+const figure = (c: TotalsCell): Cell => ({
+  text: t.spec.figureUnit === 'usd' ? filedUsd(c.printed) : c.printed,
+  href: pdf(c.row.page),
+  ...(c.value !== null ? { value: c.value } : {}),
+});
+const pct = (c: TotalsCell): Cell => ({ text: c.printed, href: pdf(c.row.page) });
+const total = t.rows.at(-1)!;
+const rows = [...t.rows.slice(0, -1), total].map((r) => ({ name: r.row.label, figure: figure(r.figure), pct: pct(r.pct) }));
+---
+
+<div id={t.spec.schedule.replaceAll('_', '-')}>
+<ReportQuote
+  paragraphs={t.above.map((r) => ({ text: r.labelAsFiled }))}
+  filing={filing}
+  at="above the table"
+  link={{ href: pdf(samePage(t.above)), label: pageLabel(samePage(t.above)) }}
+/>
+</div>
+<KTable
+  id={`table-${t.spec.schedule.replaceAll('_', '-')}`}
+  title={`${t.spec.heading} as ${spec.asWord}, ${year} data`}
+  columns={[
+    { key: 'name', label: short.row, full: t.spec.rowHeading },
+    { key: 'figure', label: short.figure, full: t.spec.figureHeading, bar: 'max' },
+    { key: 'pct', label: short.pct, full: t.spec.pctHeading },
+  ]}
+  rows={rows}
+  source={{ href: pdf(t.page), label: pageLabel(t.page) }}
+/>
+{
+  t.below.length > 0 && (
+    <ReportQuote
+      paragraphs={t.below.map((r) => ({ text: r.labelAsFiled }))}
+      filing={filing}
+      at="the note under the table"
+      link={{ href: pdf(samePage(t.below)), label: pageLabel(samePage(t.below)) }}
+    />
+  )
+}

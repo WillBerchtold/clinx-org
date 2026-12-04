@@ -19,6 +19,10 @@ import {
   compareOutputs,
   gitAncestry,
   planCarry,
+  provenanceProblems,
+  carryProblems,
+  datasetStamp,
+  stampProblems,
   startCarryPathOf,
   SHARED_FILES,
   NO_REGRESSION_LABEL,
@@ -27,6 +31,8 @@ import {
   sampleSlug,
   sharedCandidates,
   sharedInputs,
+  gitCommits,
+  sharedCodeHash,
   sweepBaseline,
   hashEndpoints,
   isClaimsTemplate,
@@ -152,7 +158,9 @@ const sharedRecord = (over: Record<string, unknown> = {}): void => {
   const rec = { shared: 'site', hash, date: TODAY, verdict: 'PASS', reviewer: run, builder: { agent: 'git:abc1234' }, samples: SHARED_SAMPLES, rubric: pass, shots: shotsOf, before: { commit: sweepBase, build: sha('before build') }, after: { build: sha('after build') }, ...over };
   write(join(reviews, recordPathOf('site', 'shared')), JSON.stringify(rec));
 };
-const check = (pin: string, exemption = true) => checkReviews({ root, reviewsDir: reviews, pin, exemption, today: TODAY, shotsDir, teamDir, sweepBase: sweepBase ?? '0'.repeat(40), mainRef: 'main' });
+// The fixtures' dataset is a stand-in, so the shape check of the stamp is a stand-in too (a test may swap it).
+let shapeCheck: (files: Record<string, string>) => string[] = () => [];
+const check = (pin: string, exemption = true) => checkReviews({ root, reviewsDir: reviews, pin, exemption, today: TODAY, shotsDir, teamDir, sweepBase: sweepBase ?? '0'.repeat(40), mainRef: 'main', datasetShape: (files) => shapeCheck(files) });
 const sharedWhy = (pin: string): string => check(pin).find((r) => r.kind === 'shared')!.problems.join(' | ');
 const state = (pin: string, exemption = true): Record<string, string> =>
   Object.fromEntries(check(pin, exemption).filter((r) => r.kind === 'template' || r.kind === 'endpoint' || r.kind === undefined).map((r) => [r.id, r.state]));
@@ -1282,6 +1290,42 @@ describe('carry-forward across a change readers cannot see, or see only as rewor
       expect(compare('state,note\nvt,"The law is repealed in 2030."\n', 'state,note\nvt,"The law is repealed effective January 1, 2031."\n', 'data/s.csv').output).toBe('full');
       expect(compare('{"vt":"The law is repealed in 2030."}', '{"vt":"The law is repealed effective January 1, 2031."}', 'data/s.json').output).toBe('reworded');
     });
+    it('lets the dataset stamp change from the dataset at base to the one synced now, and nothing else about it', () => {
+      const from = { version: '0.8.0', commit: '3338c8a' };
+      const to = { version: '0.9.0', commit: 'ae3f598' };
+      const at = (st: { version: string; commit: string }, words = 'Maine posts a summary.') => PAGE(words, `<footer><span>${datasetStamp(st)}. Filings retrieved 16 November 2026.</span></footer>`);
+      const cmp = (a: string, b: string, stamp: { from: typeof from; to: typeof to } | null) => {
+        page(baseDist, 'registry/index.html', a);
+        page(headDist, 'registry/index.html', b);
+        return compareOutputs(baseDist, headDist, ['registry/index.html'], ['registry/index.html'], { stamp });
+      };
+      expect(cmp(at(from), at(to), { from, to })).toEqual({ output: 'identical', stamp: { from, to } });
+      // Without a sync (no stamp to allow), or to a dataset other than the one synced, it is a value change: full.
+      expect(cmp(at(from), at(to), null).output).toBe('full');
+      expect(cmp(at(from), at({ version: '0.9.0', commit: 'bbbbbbb' }), { from, to }).output).toBe('full');
+      expect(cmp(at(from), at({ version: '0.9.1', commit: 'ae3f598' }), { from, to }).output).toBe('full');
+      // From a stamp other than base's dataset: full.
+      expect(cmp(at({ version: '0.7.0', commit: '1111111' }), at(to), { from, to }).output).toBe('full');
+      // A reworded sentence beside the stamp is still reworded, with the stamp.
+      const r = cmp(at(from), at(to, 'Maine posts each report and a summary.'), { from, to });
+      expect(r.output).toBe('reworded');
+      expect(r.stamp).toEqual({ from, to });
+    });
+    it('allows the stamp only once per page, inside the footer', () => {
+      const from = { version: '0.8.0', commit: '3338c8a' };
+      const to = { version: '0.9.0', commit: 'ae3f598' };
+      const cmp = (a: string, b: string) => {
+        page(baseDist, 'registry/index.html', a);
+        page(headDist, 'registry/index.html', b);
+        return compareOutputs(baseDist, headDist, ['registry/index.html'], ['registry/index.html'], { stamp: { from, to } }).output;
+      };
+      const foot = (st: typeof from) => `<footer>${datasetStamp(st)}.</footer>`;
+      // In the body, where an article could pin its figures to a dataset: a full review.
+      expect(cmp(PAGE(`Figures as of ${datasetStamp(from)}.`, foot(from)), PAGE(`Figures as of ${datasetStamp(to)}.`, foot(to)))).toBe('full');
+      expect(cmp(PAGE('Maine posts a summary.', `<div>${datasetStamp(from)}</div>`), PAGE('Maine posts a summary.', `<div>${datasetStamp(to)}</div>`))).toBe('full');
+      expect(cmp(PAGE('Maine posts a summary.', foot(from)), PAGE('Maine posts a summary.', foot(to)))).toBe('identical');
+    });
+
     it('sends a missing build, or a file added or dropped, to a full review', () => {
       expect(compareOutputs(baseDist, headDist, [], ['registry/index.html']).output).toBe('full');
       page(baseDist, 'a.html', 'x');
@@ -1324,12 +1368,12 @@ describe('carry-forward across a change readers cannot see, or see only as rewor
     let base: string;
     /** Main: both templates use src/lib/words.ts and pass (the registry with its claims). Then the change
      *  rewords one sentence of words.ts, which only the registry prints. */
-    const setUp = ({ owed = false } = {}): void => {
+    const setUp = ({ owed = false, sharedClaimsOwed = false } = {}): void => {
       src('src/lib/words.ts', "export const STANDS = 'Maine posts a summary.';\nexport const NAME = 'Maine';\n");
       src('src/pages/registry/index.astro', "---\nimport Base from '../../layouts/Base.astro';\nimport { rows } from '../../lib/rows';\nimport { STANDS } from '../../lib/words';\n---\n<Base>{rows}{STANDS}</Base>");
       src('src/pages/index.astro', "---\nimport Base from '../layouts/Base.astro';\nimport { NAME } from '../lib/words';\n---\n<Base>{NAME}</Base>");
       sharedRecord();
-      claimsRecord('shared/site');
+      if (!sharedClaimsOwed) claimsRecord('shared/site');
       record('index', { samples: ['/'] });
       if (!owed) {
         record('registry/index');
@@ -1603,6 +1647,587 @@ describe('carry-forward across a change readers cannot see, or see only as rewor
       carryAll();
       commit('the carry');
       expect(stateOf('index').problems.join(' ')).toMatch(/never over a newer review/);
+    });
+
+    describe('the dataset stamp and the shared unit', () => {
+      const A = 'a'.repeat(40);
+      const B = 'b'.repeat(40);
+      const STAMP = (version: string, commit: string) => `<footer>${datasetStamp({ version, commit })}. Filings retrieved 16 November 2026.</footer>`;
+      const hex = (t: string) => createHash('sha256').update(t).digest('hex');
+      const dataset = (version: string, commit: string, rows: string, methods?: string): void => {
+        src('src/data/dataset/rows.csv', rows);
+        src('public/data/rows.csv', rows);
+        if (methods !== undefined) src('src/data/dataset/METHODS.md', methods);
+        src('src/data/dataset/SOURCE.json', JSON.stringify({ dataset_version: version, dataset_commit: commit, files: { 'rows.csv': hex(rows), ...(methods !== undefined ? { 'METHODS.md': hex(methods) } : {}) } }));
+      };
+      /** Main synced dataset 0.8.0 and every page prints its stamp; the change syncs 0.9.0 (and rewords the sentence). */
+      const synced = (): void => {
+        dataset('0.8.0', A, 'a\n1\n');
+        setUp();
+        // setUp committed main; amend it so the stamped pages and dataset are part of base.
+        page(baseDist, 'index.html', `<p>Maine</p>${STAMP('0.8.0', A)}`);
+        page(baseDist, 'registry/index.html', PAGE('Maine posts a summary.', STAMP('0.8.0', A)));
+        dataset('0.9.0', B, 'a\n2\n');
+        page(headDist, 'index.html', `<p>Maine</p>${STAMP('0.9.0', B)}`);
+        page(headDist, 'registry/index.html', PAGE('Maine posts each report and a summary.', STAMP('0.9.0', B)));
+      };
+      const forge = (path: string, f: (c: Record<string, unknown>) => void): void => {
+        const rec = JSON.parse(readFileSync(path, 'utf8'));
+        f(rec.carry);
+        rec.carry.rerun.outcome = carryOutcome(rec.carry);
+        write(path, JSON.stringify(rec));
+      };
+
+      it('carries every page whose only change is the stamp of the dataset synced now', () => {
+        synced();
+        const p = plan();
+        expect(p.map((e) => [e.id, e.output, !!e.stamp])).toEqual([['index', 'identical', true], ['registry/index', 'reworded', true]]);
+        carryAll();
+        expect(results().map((r) => r.state)).toEqual(['pass', 'pass', 'pass']);
+      });
+
+      it('blocks a stamp that is not the dataset in SOURCE.json (a forged commit)', () => {
+        synced();
+        carryAll();
+        forge(join(reviews, recordPathOf('index')), (c) => { (c.stamp as { to: { commit: string } }).to.commit = 'ccccccc'; });
+        expect(stateOf('index').problems.join(' ')).toMatch(/carry\.stamp\.to .* is not the dataset in src\/data\/dataset\/SOURCE\.json/);
+      });
+
+      it('blocks a stamp whose dataset files do not match SOURCE.json (check:data would fail)', () => {
+        synced();
+        carryAll();
+        src('public/data/rows.csv', 'a\n3\n');
+        expect(stateOf('index').problems.join(' ')).toMatch(/dataset files do not match/);
+      });
+
+      it('plans a full review for a stamp change with no SOURCE.json change, and blocks a carry that claims one', () => {
+        synced();
+        dataset('0.8.0', A, 'a\n1\n');
+        expect(plan().find((e) => e.id === 'index')!.output).toBe('full');
+        dataset('0.9.0', B, 'a\n2\n');
+        carryAll();
+        // The stamp's from must be the dataset at base, and differ from the one now.
+        forge(join(reviews, recordPathOf('index')), (c) => { (c.stamp as { from: unknown; to: unknown }).from = (c.stamp as { to: unknown }).to; });
+        expect(stateOf('index').problems.join(' ')).toMatch(/carry\.stamp\.from is not the dataset/);
+      });
+
+      /** A page no template builds (it counts only in the shared unit) says a sentence; the change may reword it. */
+      const home = (dist: string, words: string): void => page(dist, 'about/index.html', `<p>${words}</p>`);
+
+      it('keeps a landed stamp carry passing through the next sync', () => {
+        // As on the site, the layout reads the dataset (src/lib/data.ts), so a sync changes what pages depend on.
+        src('src/layouts/Base.astro', "---\nimport '../styles/tokens.css';\nimport data from '../data/dataset/SOURCE.json';\n---\n<slot />");
+        synced();
+        carryAll();
+        git('update-ref', 'refs/heads/main', commit('the 0.9.0 sync, carried'));
+        // The next sync: no template re-keyed by it, so nothing is carried again; the landed carries still pass.
+        dataset('1.0.0', 'c'.repeat(40), 'a\n4\n');
+        page(headDist, 'index.html', `<p>Maine</p>${STAMP('1.0.0', 'c'.repeat(40))}`);
+        // The stamp is checked against the tree where the carry was written, so it still holds, committed or not.
+        expect(results().map((r) => r.state)).toEqual(['pass', 'pass', 'pass']);
+        commit('the 1.0.0 sync');
+        expect(results().map((r) => r.state)).toEqual(['pass', 'pass', 'pass']);
+      });
+
+      it('blocks a stamp whose dataset copy fails the shape and value checks', () => {
+        synced();
+        carryAll();
+        expect(stateOf('index').state).toBe('pass');
+        shapeCheck = () => ['filings.csv: F1 names the form "X", which this site does not know'];
+        try { expect(stateOf('index').problems.join(' ')).toMatch(/fails the shape and value checks .*names the form "X"/); } finally { shapeCheck = () => []; }
+      });
+
+      it('blocks a stamp when the dataset copy would fail check:data (an unlisted file, a stale download, an uncommitted copy)', () => {
+        synced();
+        carryAll();
+        const why = () => stateOf('index').problems.join(' ');
+        src('src/data/dataset/extra.csv', 'x\n');
+        expect(why()).toMatch(/dataset files do not match .*extra\.csv \(not listed\)/);
+        rmSync(join(root, 'src/data/dataset/extra.csv'));
+        src('public/data/extra.json', '{}');
+        expect(why()).toMatch(/public\/data\/extra\.json \(not listed\)/);
+        rmSync(join(root, 'public/data/extra.json'));
+        expect(stateOf('index').state).toBe('pass');
+        const source = JSON.parse(readFileSync(join(root, 'src/data/dataset/SOURCE.json'), 'utf8'));
+        src('src/data/dataset/SOURCE.json', JSON.stringify({ ...source, dataset_commit_had_uncommitted_changes: true }));
+        expect(why()).toMatch(/copied with changes that were not committed/);
+      });
+
+      it('blocks a stamp whose from and to are the same dataset (SOURCE.json did not change)', () => {
+        synced();
+        const synced9 = commit('main already synced 0.9.0');
+        const to = { version: '0.9.0', commit: B.slice(0, 7) };
+        const commits = gitCommits(root);
+        try {
+          const datasetShape = () => [];
+          expect(stampProblems({ from: to, to }, { root, base: synced9, commits, datasetShape })).toEqual(['carry.stamp: the dataset stamp changed but SOURCE.json did not: a full review']);
+          expect(stampProblems({ from: { version: '0.8.0', commit: A.slice(0, 7) }, to }, { root, base: base, commits, datasetShape })).toEqual([]);
+          // By default the shape and value checks are check:data's own, which this stand-in dataset fails.
+          expect(stampProblems({ from: { version: '0.8.0', commit: A.slice(0, 7) }, to }, { root, base: base, commits })[0]).toMatch(/fails the shape and value checks of npm run check:data .*rows\.csv: not a file this site expects/);
+        } finally { commits.done(); }
+      });
+
+      it('gives the shared claims record its carried start across a sync, with the stamp', () => {
+        dataset('0.8.0', A, 'a\n1\n');
+        setUp({ sharedClaimsOwed: true });
+        src('src/lib/words.ts', "export const STANDS = 'Maine posts a summary.';\nexport const NAME = 'Maine';\n");
+        page(baseDist, 'index.html', `<p>Maine</p>${STAMP('0.8.0', A)}`);
+        page(baseDist, 'registry/index.html', PAGE('Maine posts a summary.', STAMP('0.8.0', A)));
+        dataset('0.9.0', B, 'a\n2\n');
+        src('src/layouts/Base.astro', "---\nimport '../styles/tokens.css';\nconst note = 'a comment';\n---\n<slot />");
+        page(headDist, 'index.html', `<p>Maine</p>${STAMP('0.9.0', B)}`);
+        page(headDist, 'registry/index.html', PAGE('Maine posts a summary.', STAMP('0.9.0', B)));
+        const entry = plan().find((e) => e.kind === 'shared' && e.claims)!;
+        expect([entry.output, entry.start, !!entry.stamp]).toEqual(['identical', 'carried/claims/shared/site.json', true]);
+        carryAll();
+        carryStarts();
+        expect(check(pin).find((r) => r.id === 'shared/site')!.state).toBe('owes');
+      });
+
+      it('carries the shared unit and its claims record when its pages changed only in words', () => {
+        setUp();
+        home(baseDist, 'Maine posts a summary of the reports.');
+        src('src/layouts/Base.astro', "---\nimport '../styles/tokens.css';\n// a comment\n---\n<slot />");
+        home(headDist, 'Maine posts each report and a summary.');
+        const p = plan();
+        // The layout changed (Base.astro), so every page counts in the shared unit, the registry's too.
+        expect(p.filter((e) => e.kind === 'shared').map((e) => [e.claims ?? false, e.output, e.covered])).toEqual([[false, 'reworded', []], [true, 'reworded', []]]);
+        // index is re-keyed (it reads words.ts) but built the same: it is carried as identical and stays in.
+        expect(check(pin).find((r) => r.kind === 'shared')!.state).toBe('block');
+        carryAll();
+        const shared = check(pin).filter((r) => r.id === 'site' || r.id === 'shared/site');
+        expect(shared.map((r) => [r.kind, r.state])).toEqual([['shared', 'pass'], ['claims', 'pass']]);
+        expect(results().map((r) => r.state)).toEqual(['pass', 'pass', 'pass']);
+      });
+
+      it('compares every page for the shared unit, not only the pages its review samples', () => {
+        setUp();
+        src('src/layouts/Base.astro', "---\nimport '../styles/tokens.css';\n// a comment\n---\n<slot />");
+        // A page outside SHARED_SAMPLES, of a template this change does not re-key, gains a banner.
+        page(baseDist, 'about/index.html', '<p>About the data.</p>');
+        page(headDist, 'about/index.html', '<p><b>New</b> About the data.</p>');
+        expect(plan().filter((e) => e.kind === 'shared').map((e) => e.output)).toEqual(['full', 'full']);
+      });
+
+      /** As on the site, the layout prints the dataset's methods text, so a sync re-keys the shared unit while its
+       *  code stays as it was. Main synced 0.8.0; the change syncs 0.9.0 and rewords the registry's sentence. */
+      const LAYOUT = "---\nimport '../styles/tokens.css';\nimport methods from '../data/dataset/METHODS.md?raw';\n---\n<slot />";
+      const syncOnly = ({ sharedClaimsOwed = false, extra = false } = {}): void => {
+        src('src/pages/about/index.astro', "---\nimport Base from '../../layouts/Base.astro';\n---\n<Base>About</Base>");
+        // With extra, the layout also reads a data file of its own that the sync does not touch.
+        if (extra) src('src/data/extra.json', '{"a": 1}\n');
+        src('src/layouts/Base.astro', extra ? LAYOUT.replace("---\n<slot />", "import extra from '../data/extra.json';\n---\n<slot />") : LAYOUT);
+        dataset('0.8.0', A, 'a\n1\n', 'Methods, first edition.\n');
+        setUp({ sharedClaimsOwed });
+        for (const [dist, v, c] of [[baseDist, '0.8.0', A], [headDist, '0.9.0', B]] as const) {
+          page(dist, 'index.html', `<p>Maine</p>${STAMP(v, c)}`);
+          page(dist, 'about/index.html', `<p>About</p>${STAMP(v, c)}`);
+        }
+        page(baseDist, 'registry/index.html', PAGE('Maine posts a summary.', STAMP('0.8.0', A)));
+        page(headDist, 'registry/index.html', PAGE('Maine posts each report and a summary.', STAMP('0.9.0', B)));
+        dataset('0.9.0', B, 'a\n2\n', 'Methods, second edition.\n');
+      };
+      const sharedPath = () => join(reviews, recordPathOf('site', 'shared'));
+      const sharedWhy = () => check(pin).find((r) => r.kind === 'shared')!.problems.join(' ');
+
+      it('leaves the pages of a re-keyed, reviewed template out of the shared unit only when the shared code is as at base', () => {
+        syncOnly();
+        const shared = plan().find((e) => e.kind === 'shared' && !e.claims)!;
+        expect([shared.output, shared.covered, !!shared.stamp]).toEqual(['identical', ['registry/index'], true]);
+        carryAll();
+        expect(check(pin).find((r) => r.kind === 'shared')!.state).toBe('pass');
+        // A layout change on top (the hazard: it would reach the covered pages unreviewed): every page counts.
+        src('src/layouts/Base.astro', LAYOUT.replace('<slot />', '<div class="x"><slot /></div>'));
+        expect(plan().find((e) => e.kind === 'shared' && !e.claims)!.covered).toEqual([]);
+        carryAll();
+        expect(check(pin).find((r) => r.kind === 'shared')!.state).toBe('pass');
+        forge(sharedPath(), (c) => { c.covered = ['registry/index']; });
+        expect(sharedWhy()).toMatch(/carry\.covered leaves pages out, but the shared code changed since carry\.base/);
+      });
+
+      it('lets a covered template stand in for the shared claims carried start only with a claims review at its current hash', () => {
+        syncOnly({ sharedClaimsOwed: true });
+        const entry = plan().find((e) => e.kind === 'shared' && e.claims)!;
+        expect([entry.output, entry.start, entry.covered]).toEqual(['identical', 'carried/claims/shared/site.json', ['registry/index']]);
+        carryAll();
+        carryStarts();
+        expect(sharedClaims().state).toBe('owes');
+        // The registry's claims review left at its old hash (or failing): its pages count, and the start blocks.
+        const path = join(reviews, recordPathOf('registry/index', 'claims'));
+        const was = readFileSync(path, 'utf8');
+        write(path, JSON.stringify({ ...JSON.parse(was), hash: sha('the old hash') }));
+        expect(sharedClaims().problems.join(' ')).toMatch(/covered names registry\/index, which has no claims review \(verify PASS\) at its current hash/);
+        write(path, JSON.stringify({ ...JSON.parse(was), verify: { ...JSON.parse(was).verify, verdict: 'FAIL' } }));
+        expect(sharedClaims().problems.join(' ')).toMatch(/covered names registry\/index, which has no claims review/);
+        rmSync(path);
+        expect(sharedClaims().problems.join(' ')).toMatch(/covered names registry\/index, which has no claims review .*there is none/);
+      });
+
+      it('blocks a shared carry whose covered list names a template not re-keyed, carried as identical, without a review at its hash, or not a template', () => {
+        syncOnly();
+        carryAll();
+        expect(check(pin).find((r) => r.kind === 'shared')!.state).toBe('pass');
+        forge(sharedPath(), (c) => { c.covered = ['about/index', 'registry/index']; });
+        expect(sharedWhy()).toMatch(/covered names about\/index, which this change did not re-key/);
+        forge(sharedPath(), (c) => { c.covered = ['index', 'registry/index']; });
+        expect(sharedWhy()).toMatch(/covered names index, which has no review, reworded carry or reworded carried start at its current hash/);
+        forge(sharedPath(), (c) => { c.covered = ['registry/index', 'registry/index']; });
+        expect(sharedWhy()).toMatch(/carry\.covered must list template ids, sorted, once each/);
+        forge(sharedPath(), (c) => { c.covered = ['nowhere/index']; });
+        expect(sharedWhy()).toMatch(/covered names nowhere\/index, which is not a template/);
+        // The registry's own record left at its old hash (no carry, no review): its pages count again.
+        forge(sharedPath(), (c) => { c.covered = ['registry/index']; });
+        expect(check(pin).find((r) => r.kind === 'shared')!.state).toBe('pass');
+        const reg = join(reviews, recordPathOf('registry/index'));
+        write(reg, JSON.stringify({ ...JSON.parse(readFileSync(reg, 'utf8')), hash: sha('the old hash') }));
+        expect(sharedWhy()).toMatch(/covered names registry\/index, which has no review/);
+        // A record at its hash that is not a PASS does not cover its pages either.
+        const was = JSON.parse(readFileSync(reg, 'utf8'));
+        carryAll();
+        write(reg, JSON.stringify({ ...JSON.parse(readFileSync(reg, 'utf8')), verdict: 'FAIL' }));
+        expect(sharedWhy()).toMatch(/covered names registry\/index, which has no review/);
+        expect(was.hash).toBe(sha('the old hash'));
+      });
+
+      it('checks a shared carry\'s covered list and stamp from the commit that wrote it, in every later run', () => {
+        syncOnly();
+        carryAll();
+        forge(sharedPath(), (c) => { c.covered = ['index', 'registry/index']; });
+        // Squashed onto main: HEAD is the landing commit, and main holds this very carry.
+        const landing = commit('the 0.9.0 sync, squashed');
+        git('update-ref', 'refs/heads/main', landing);
+        expect(sharedWhy()).toMatch(/covered names index, which has no review/);
+        // Later commits on main (publish is started by hand, maybe after them): still checked, still blocked.
+        src('notes.txt', 'later\n');
+        git('update-ref', 'refs/heads/main', commit('a later change'));
+        expect(sharedWhy()).toMatch(/covered names index, which has no review/);
+        src('notes.txt', 'later still\n');
+        git('update-ref', 'refs/heads/main', commit('another later change'));
+        expect(sharedWhy()).toMatch(/covered names index, which has no review/);
+      });
+
+      it('checks a stamp forged in a commit before the branch tip, after a rebase-merge and later commits', () => {
+        syncOnly();
+        carryAll();
+        forge(join(reviews, recordPathOf('index')), (c) => { (c.stamp as { to: { commit: string } }).to.commit = 'ccccccc'; });
+        commit('the sync, with its carries');
+        src('notes.txt', 'tip\n');
+        // Rebased onto main as is: the record's commit is not the tip, and later commits follow it.
+        git('update-ref', 'refs/heads/main', commit('the branch tip'));
+        src('notes.txt', 'later\n');
+        git('update-ref', 'refs/heads/main', commit('a later change'));
+        expect(stateOf('index').problems.join(' ')).toMatch(/carry\.stamp\.to .* is not the dataset/);
+      });
+
+      it('blocks a shared carry when files change after it was written in the change', () => {
+        syncOnly();
+        carryAll();
+        commit('the sync, with its carries');
+        expect(check(pin).find((r) => r.kind === 'shared')!.state).toBe('pass');
+        src('notes.txt', 'a later edit in the same change\n');
+        commit('a later edit');
+        expect(sharedWhy()).toMatch(/files changed after the shared carry was written in this change/);
+      });
+
+      it('counts code put in the dataset folder as shared code, and only the dataset\'s data and text as dataset', () => {
+        syncOnly();
+        src('src/data/dataset/Banner.astro', '<p>Banner</p>');
+        src('src/layouts/Base.astro', LAYOUT.replace("---\n<slot />", "import Banner from '../data/dataset/Banner.astro';\n---\n<Banner /><slot />"));
+        const was = sharedCodeHash(root);
+        src('src/data/dataset/METHODS.md', 'Methods, third edition.\n');
+        expect(sharedCodeHash(root)).toBe(was);
+        src('src/data/dataset/Banner.astro', '<p>A new banner on every page</p>');
+        expect(sharedCodeHash(root)).not.toBe(was);
+      });
+
+      it('blocks a shared carry merged with a merge commit after main had moved on, once later commits follow', () => {
+        syncOnly();
+        carryAll();
+        const branchTip = commit('the 0.9.0 sync, carried');
+        // Meanwhile main gained a change outside reviews/ (a new page, say) that the compared builds did not have.
+        git('checkout', '-q', '--detach', base);
+        src('notes.txt', 'a change on main\n');
+        const moved = commit('main moved on');
+        git('merge', '-q', '--no-ff', '-m', 'merge the sync', branchTip);
+        git('update-ref', 'refs/heads/main', git('rev-parse', 'HEAD').trim());
+        src('notes2.txt', 'later\n');
+        git('update-ref', 'refs/heads/main', commit('a later change'));
+        expect(sharedWhy()).toMatch(/main changed outside reviews\/ between carry\.base .* and the commit that landed the shared carry/);
+        expect(moved).not.toBe(base);
+      });
+
+      it('blocks a shared carry whose merge commit changed files beyond the merge', () => {
+        syncOnly();
+        carryAll();
+        const branchTip = commit('the 0.9.0 sync, carried');
+        git('checkout', '-q', '--detach', base);
+        git('merge', '-q', '--no-ff', '--no-commit', branchTip);
+        src('notes.txt', 'slipped into the merge\n');
+        git('add', '-A');
+        git('commit', '-q', '-m', 'merge the sync, edited');
+        git('update-ref', 'refs/heads/main', git('rev-parse', 'HEAD').trim());
+        src('notes2.txt', 'later\n');
+        git('update-ref', 'refs/heads/main', commit('a later change'));
+        expect(sharedWhy()).toMatch(/the commit that landed the shared carry differs outside reviews\/ from the commit it was written on/);
+      });
+
+      it('passes a shared carry merged with a merge commit while main had not moved, after later commits', () => {
+        syncOnly();
+        carryAll();
+        const branchTip = commit('the 0.9.0 sync, carried');
+        git('checkout', '-q', '--detach', base);
+        git('merge', '-q', '--no-ff', '-m', 'merge the sync', branchTip);
+        git('update-ref', 'refs/heads/main', git('rev-parse', 'HEAD').trim());
+        src('notes.txt', 'later\n');
+        git('update-ref', 'refs/heads/main', commit('a later change'));
+        expect(check(pin).find((r) => r.kind === 'shared')!.state).toBe('pass');
+      });
+
+      it('blocks a shared carry rebase-merged with earlier commits outside reviews/ before it', () => {
+        syncOnly();
+        src('notes.txt', 'an earlier commit in the change\n');
+        commit('earlier in the change');
+        carryAll();
+        commit('the carries');
+        git('update-ref', 'refs/heads/main', git('rev-parse', 'HEAD').trim());
+        src('notes.txt', 'later\n');
+        git('update-ref', 'refs/heads/main', commit('a later change'));
+        expect(sharedWhy()).toMatch(/main changed outside reviews\/ between carry\.base/);
+      });
+
+      it('does not reopen a landed shared carry when a later commit changes a page', () => {
+        syncOnly();
+        carryAll();
+        const landing = commit('the 0.9.0 sync, carried');
+        git('update-ref', 'refs/heads/main', landing);
+        expect(check(pin).find((r) => r.kind === 'shared')!.state).toBe('pass');
+        // The next change rewords the about page (its own checks govern it); the shared carry stays passed.
+        src('src/pages/about/index.astro', "---\nimport Base from '../../layouts/Base.astro';\n---\n<Base>About us</Base>");
+        page(headDist, 'about/index.html', `<p>About us</p>${STAMP('0.9.0', B)}`);
+        commit('reword the about page');
+        expect(check(pin).find((r) => r.kind === 'shared')!.state).toBe('pass');
+      });
+
+      it('checks the landing of a shared carry merged after main moved on, even when what the pages depend on changed', () => {
+        syncOnly({ extra: true });
+        carryAll();
+        const branchTip = commit('the 0.9.0 sync, carried');
+        // Main moved on with a change to a value every page depends on (the shared context), then the sync merged.
+        git('checkout', '-q', '--detach', base);
+        src('src/data/extra.json', '{"a": 2}\n');
+        commit('main moved on: the look');
+        git('merge', '-q', '--no-ff', '-m', 'merge the sync', branchTip);
+        git('update-ref', 'refs/heads/main', git('rev-parse', 'HEAD').trim());
+        expect(sharedWhy()).toMatch(/main changed outside reviews\/ between carry\.base .* and the commit that landed the shared carry/);
+      });
+
+      it('covers a template only with reviewed hunks, and stands a carried claims record in only for the same change', () => {
+        syncOnly({ sharedClaimsOwed: true });
+        carryAll();
+        carryStarts();
+        const reg = join(reviews, recordPathOf('registry/index'));
+        const regWas = readFileSync(reg, 'utf8');
+        expect(JSON.parse(regWas).carry?.output).toBe('reworded');
+        forge(reg, (c) => { delete (c.review as Record<string, unknown>).claimsVerify; });
+        expect(sharedWhy()).toMatch(/covered names registry\/index, which has no review, reworded carry or reworded carried start/);
+        write(reg, regWas);
+        const claims = join(reviews, recordPathOf('registry/index', 'claims'));
+        const claimsWas = JSON.parse(readFileSync(claims, 'utf8'));
+        expect(claimsWas.carry?.output).toBe('reworded');
+        expect(sharedClaims().state).toBe('owes');
+        forge(claims, (c) => {
+          c.hunks = [{ file: 'registry/index.html', old: 'Maine posts a summary.', new: 'Maine posts something else.' }];
+          (c.review as Record<string, unknown>).hunks = sha(JSON.stringify(c.hunks));
+        });
+        expect(sharedClaims().problems.join(' ')).toMatch(/covered names registry\/index, which has no claims review .*carried without a claims verify of the hunks the template's own carry shows/);
+      });
+
+      it('checks a carried shared record\'s "before" provenance where it passed, at carry.base', () => {
+        syncOnly();
+        // Main's top is a landed shared review: it changed a shared file and the shared record.
+        dataset('0.8.0', A, 'a\n1\n', 'Methods, first edition.\n');
+        src('src/styles/tokens.css', ':root { --reviewed: 1; }\n');
+        sharedRecord();
+        base = commit('a reviewed shared change, landed');
+        git('update-ref', 'refs/heads/main', base);
+        dataset('0.9.0', B, 'a\n2\n', 'Methods, second edition.\n');
+        expect(check(pin).find((r) => r.kind === 'shared')!.problems.join(' ')).toMatch(/no review record|changed since|hash/);
+        carryAll();
+        commit('the 0.9.0 sync, carried');
+        expect(check(pin).find((r) => r.kind === 'shared')!.state).toBe('pass');
+        // Checked at HEAD, the carry's own change (shared files and record) would put "before" out of date.
+        const rec = JSON.parse(readFileSync(sharedPath(), 'utf8'));
+        expect(provenanceProblems(root, rec.before.commit, { mainRef: 'main', sweepBase: rec.before.commit, paths: sharedInputs(root).files, recordPath: 'reviews/shared/site.json' }).join(' ')).toMatch(/out of date/);
+        expect(provenanceProblems(root, rec.before.commit, { mainRef: 'main', sweepBase: rec.before.commit, paths: sharedInputs(root).files, recordPath: 'reviews/shared/site.json', at: base })).toEqual([]);
+      });
+
+      it('checks a carried shared record\'s provenance over the shared files at carry.base as well as here', () => {
+        syncOnly();
+        src('src/lib/note.ts', 'export const NOTE = 1;\n');
+        src('src/layouts/Base.astro', LAYOUT.replace('---\n<slot />', "import { NOTE } from '../lib/note';\n---\n<slot />"));
+        dataset('0.8.0', A, 'a\n1\n', 'Methods, first edition.\n');
+        sharedRecord();
+        git('update-ref', 'refs/heads/main', commit('a reviewed shared change, landed'));
+        // Later on main a shared file changes and changes back (the unit's hash holds): "before" is out of date.
+        src('src/lib/note.ts', 'export const NOTE = 2;\n');
+        commit('main: a note');
+        src('src/lib/note.ts', 'export const NOTE = 1;\n');
+        base = commit('main: the note back');
+        git('update-ref', 'refs/heads/main', base);
+        dataset('0.9.0', B, 'a\n2\n', 'Methods, second edition.\n');
+        // The change drops that file, so it is not a shared file here: it still counts, being one at base.
+        src('src/layouts/Base.astro', LAYOUT);
+        rmSync(join(root, 'src/lib/note.ts'));
+        carryAll();
+        commit('the 0.9.0 sync, carried');
+        const shared = check(pin).find((r) => r.kind === 'shared')!;
+        expect(shared.problems.join(' ')).toMatch(/out of date: 2 later commit/);
+      });
+
+      it('blocks a shared carry, before it lands, whose base is not main\'s top apart from reviews/', () => {
+        syncOnly();
+        carryAll();
+        commit('the 0.9.0 sync, carried');
+        expect(check(pin).find((r) => r.kind === 'shared')!.state).toBe('pass');
+        // Main moves on outside reviews/ (no page changes): rebased without carrying again, it would land red.
+        const tip = git('rev-parse', 'HEAD').trim();
+        git('checkout', '-q', '--detach', base);
+        src('scripts/tool.mjs', 'export {};\n');
+        git('update-ref', 'refs/heads/main', commit('main moved on: a script'));
+        git('checkout', '-q', '--detach', tip);
+        git('merge', '-q', '--no-edit', 'main');
+        expect(sharedWhy()).toMatch(/files changed after the shared carry was written|is not main's top/);
+        git('reset', '-q', '--hard', tip);
+        git('rebase', '-q', 'main');
+        expect(sharedWhy()).toMatch(/carry\.base .* is not main's top \(main\) apart from reviews\//);
+      });
+
+      it('marks a failed carry this change adds so that it fails even a --warn run, and not one already on main or a record\'s own checks', () => {
+        syncOnly();
+        carryAll();
+        expect(check(pin).filter((r) => r.carryFailed)).toEqual([]);
+        forge(sharedPath(), (c) => { c.digest = sha('another build'); });
+        expect(check(pin).filter((r) => r.carryFailed).map((r) => [r.kind, r.id, r.state])).toEqual([['shared', 'site', 'block']]);
+        carryAll();
+        forge(join(reviews, recordPathOf('registry/index', 'claims')), (c) => { c.digest = sha('not the build'); });
+        expect(check(pin).filter((r) => r.carryFailed).map((r) => [r.kind, r.id])).toEqual([['claims', 'registry/index']]);
+        // A carried record that fails its own checks is not marked: its fault may sit on main, and the record's own
+        // problems block it as before. A carried start that is not valid JSON is marked.
+        carryAll();
+        const shared = JSON.parse(readFileSync(sharedPath(), 'utf8'));
+        write(sharedPath(), JSON.stringify({ ...shared, reviewer: { ...shared.reviewer, agent: '' } }));
+        const blank = check(pin).find((r) => r.kind === 'shared')!;
+        expect([blank.state, blank.carryFailed]).toEqual(['block', undefined]);
+        write(sharedPath(), JSON.stringify(shared));
+        write(join(reviews, startCarryPathOf('registry/index')), '{ not json');
+        expect(check(pin).filter((r) => r.carryFailed).map((r) => [r.kind, r.id])).toEqual([['template', 'registry/index'], ['claims', 'registry/index']]);
+        rmSync(join(reviews, startCarryPathOf('registry/index')));
+        // Landed on main, a later build that differs (a package bump, say) is governed as before: not marked.
+        carryAll();
+        git('update-ref', 'refs/heads/main', commit('the 0.9.0 sync, squashed'));
+        page(headDist, 'registry/index.html', PAGE('Maine posts each report and a summary, built anew.', STAMP('0.9.0', B)));
+        const r = check(pin).find((x) => x.kind === 'template' && x.id === 'registry/index')!;
+        expect([r.state, r.carryFailed]).toEqual(['block', undefined]);
+      });
+
+      it('marks the claims review too when a claims template\'s carried start fails, even with its page record passing', () => {
+        syncOnly();
+        carryAll();
+        carryStarts();
+        const startPath = join(reviews, startCarryPathOf('registry/index'));
+        const reg = join(reviews, recordPathOf('registry/index'));
+        // The page has a passing record; the carried start (which keeps the claims review owed) is forged.
+        const rec = JSON.parse(readFileSync(reg, 'utf8'));
+        write(startPath, JSON.stringify({ template: 'registry/index', hash: rec.hash, builder: rec.builder ?? { agent: 'builder' }, carry: { ...rec.carry, from: rec.carry.from, digest: sha('not the build') } }));
+        const marked = check(pin).filter((r) => r.carryFailed).map((r) => [r.kind ?? 'template', r.id]);
+        expect(marked).toContainEqual(['claims', 'registry/index']);
+      });
+
+      it('hashes the shared unit at base with its fonts, which live in node_modules and not in git', () => {
+        setUp();
+        src('.gitignore', 'node_modules/\n');
+        src('src/layouts/Base.astro', "---\nimport '../styles/tokens.css';\nimport face from '../../node_modules/face/files/face.woff2?url';\n---\n<slot />");
+        src('node_modules/face/files/face.woff2', 'font bytes');
+        const at = commit('the look, with a font');
+        expect(sharedInputs(root).files).toContain('node_modules/face/files/face.woff2');
+        const commits = gitCommits(root);
+        try { expect(commits.hashAt(at, 'site', 'shared')).toBe(sharedInputs(root).hash); } finally { commits.done(); }
+        // Removing the base copy removes its link, never the checkout's packages.
+        expect(readFileSync(join(root, 'node_modules/face/files/face.woff2'), 'utf8')).toBe('font bytes');
+      });
+
+      /** Main owes the shared claims review; the change alters the shared text but builds the sampled pages the same. */
+      const sharedTextOnly = (): void => {
+        setUp({ sharedClaimsOwed: true });
+        src('src/lib/words.ts', "export const STANDS = 'Maine posts a summary.';\nexport const NAME = 'Maine';\n");
+        page(headDist, 'registry/index.html', PAGE('Maine posts a summary.'));
+        src('src/layouts/Base.astro', "---\nimport '../styles/tokens.css';\nconst note = 'a comment';\n---\n<slot />");
+      };
+      const sharedClaims = () => check(pin).find((r) => r.id === 'shared/site')!;
+
+      it('lets the shared claims record, which owes its review, keep owing it when the sampled pages are identical', () => {
+        sharedTextOnly();
+        const entry = plan().find((e) => e.kind === 'shared' && e.claims)!;
+        expect([entry.output, entry.start]).toEqual(['identical', 'carried/claims/shared/site.json']);
+        expect(sharedClaims().state).toBe('block');
+        expect(sharedClaims().problems[0]).toBe('changed since the gate started');
+        carryAll();
+        carryStarts();
+        expect(sharedClaims().state).toBe('owes');
+        // It still owes its review: with the sweep's exemption off, it blocks.
+        expect(check(pin, false).find((r) => r.id === 'shared/site')!.state).toBe('block');
+      });
+
+      it('gives the shared claims record no carried start when its pages were reworded', () => {
+        setUp({ sharedClaimsOwed: true });
+        home(baseDist, 'Maine posts a summary of the reports.');
+        src('src/layouts/Base.astro', "---\nimport '../styles/tokens.css';\nconst note = 'a comment';\n---\n<slot />");
+        home(headDist, 'Maine posts each report and a summary.');
+        const entry = plan().find((e) => e.kind === 'shared' && e.claims)!;
+        expect(entry.output).toBe('full');
+        expect(entry.why).toMatch(/reworded: it needs its claims review/);
+        expect(entry.start).toBeUndefined();
+      });
+
+      it('blocks a carried start of the shared claims record that is not identical', () => {
+        sharedTextOnly();
+        carryAll();
+        carryStarts();
+        forge(join(reviews, 'carried/claims/shared/site.json'), (c) => { c.output = 'reworded'; c.hunks = [{ file: 'registry/index.html', old: 'a', new: 'b' }]; });
+        expect(sharedClaims().state).toBe('block');
+        expect(sharedClaims().problems.join(' ')).toMatch(/a carried start of the shared claims record needs the pages identical/);
+      });
+
+      it('never gives the shared record itself a carried start', () => {
+        sharedTextOnly();
+        carryAll();
+        carryStarts();
+        const rec = JSON.parse(readFileSync(join(reviews, 'carried/claims/shared/site.json'), 'utf8'));
+        const r = carryProblems(rec, { kind: 'shared', id: 'site', hash: sharedInputs(root).hash, root, recordRel: 'reviews/carried/claims/shared/site.json', dist: headDist, outputs: new Map(), context: '', commits: null as never, mode: 'start', startHash: '' });
+        expect(r[0]).toMatch(/only its claims record as a carried start/);
+      });
+
+      it('reads record paths with [slug] in them literally from git', () => {
+        setUp();
+        src('reviews/carried/templates/bills/[slug]/index.json', '{"template":"bills/[slug]/index"}');
+        const at = commit('a carried start under a [slug] folder');
+        src('reviews/carried/templates/bills/s/index.json', '{}');
+        commit('a folder the glob [slug] would match');
+        const commits = gitCommits(root);
+        try {
+          // A path that is not at a commit is null, never the commit text git prints when it reads it as a pathspec.
+          expect(commits.show(base, 'reviews/carried/templates/bills/[slug]/index.json')).toBeNull();
+          expect(commits.show(at, 'reviews/carried/templates/bills/[slug]/index.json')).toBe('{"template":"bills/[slug]/index"}');
+          expect(commits.lastChange('reviews/carried/templates/bills/[slug]/index.json')).toBe(at);
+        } finally { commits.done(); }
+      });
+
+      it('sends the shared unit to a full review when a page it samples changed beyond words', () => {
+        setUp();
+        src('src/layouts/Base.astro', "---\nimport '../styles/tokens.css';\n// a comment\n---\n<slot />");
+        page(headDist, 'index.html', '<p><b>Maine</b></p>');
+        expect(plan().filter((e) => e.kind === 'shared').map((e) => e.output)).toEqual(['full', 'full']);
+      });
     });
 
     it('blocks a carry whose base is a commit of the change itself, not main', () => {

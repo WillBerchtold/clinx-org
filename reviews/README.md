@@ -141,7 +141,7 @@ Each template and endpoint is in one of three states:
 | --- | --- | --- |
 | **pass** | Its record is a valid PASS for its current hash (for the shared unit, `shared/site.json`). | No |
 | **pass (correction; owes Q1, Q2)** | A changed template that states figures, published to correct them while its page review still fails (see "Corrections"). Its failed items are still owed. | No |
-| **pass (carried, output identical)** / **pass (carried, output reworded)** | A template or endpoint re-keyed by a change that its built output shows readers cannot see, or see only as reworded text checked on its own (see "Wording changes: carry-forward"). | No |
+| **pass (carried, output identical)** / **pass (carried, output reworded)** | A template, endpoint or the shared unit re-keyed by a change that its built output shows readers cannot see, or see only as reworded text checked on its own (see "Wording changes: carry-forward"). | No |
 | **pass (shared; no regression vs sweep)** | The shared unit "site" only: its review still fails, but every target it set out to fix is fixed and every remaining FAIL is a page item that failed at the sweep or measured no worse than main (see "Shared: no regression vs sweep"). | No |
 | **block** | It is new, or changed since the gate started, and has no valid PASS for its current hash (no record, a stale one, or a FAIL). | **Yes**, from the moment the gate merges |
 | **owes review** | It is unchanged since the gate started and has no PASS yet (no record, or a FAIL from the sweep). | Not yet (see below) |
@@ -323,8 +323,9 @@ wording fix never triggers a whole-page review.** The builds decide instead:
 1. Build the base, which is the commit on main where the records passed, in a worktree
    (`npm run build`). Then build the change here.
 2. Run `node reviews/tools/output-delta.mjs --base <commit> --base-dist <base worktree>/dist --out plan.json`.
-   For every template and endpoint whose hash changed since the base, it compares the unit's built files
-   (a template's HTML pages, an endpoint's files) in the two builds:
+   For every template and endpoint whose hash changed since the base, and the shared unit, it compares the
+   unit's built files (a template's HTML pages, an endpoint's files, the shared unit's pages: every HTML
+   page, see below) in the two builds:
    - **identical**: every file is byte-identical. Nothing a reader sees changed, so nothing is reviewed.
    - **reworded**: the files differ only in words, and every changed run is its own hunk. The markup,
      tags and attributes, links and file list are the same. Only these can change:
@@ -388,11 +389,90 @@ missing:
 - `dist/` is there. While those are unchanged, the unit's files in it digest to `digest`, and each hunk's
   new text is in its file. If they changed in the same change that wrote the carry, it blocks: compare the
   builds again. Once the carry is on main, what it depends on may change as for any record, under its own
-  checks.
+  checks (a shared carry still gets its landing check, below).
 
 A later data refresh or shared change is then governed by its own checks, as for any record. A carry can
-be carried again; `reviewedAt` keeps pointing at the review and its screenshots. The shared unit `site`
-is not carried: a shared change has its own review.
+be carried again; `reviewedAt` keeps pointing at the review and its screenshots.
+
+**The shared unit `site`** takes the same path. Its layout is on every page, so its built files are every
+HTML page. When the shared code is as it was at `base` (only the synced dataset's data and text files in
+`src/data/dataset/` changed, its CSV, JSON, Markdown and SVG files, with the same packages and data shapes;
+any other file there counts as code), the pages of the templates this change re-keys that are not
+identical are left out: each of those has its own full review or reviewed hunks. They are listed in
+`carry.covered`. When any other shared file changed (the layout, a stylesheet, a component), `carry.covered`
+is empty and every page counts, since a layout change reaches the covered pages too. The gate checks each
+covered template: it must be a template, re-keyed since `base`, with a record at its current hash that is a
+PASS review or a reworded carry of one (not an identical carry, and not a correction), or a reworded carried start;
+a reworded carry or carried start counts only with its hunks reviewed (the checker's PASS and claims verify on
+those hunks). Its claims record is keyed on
+its text hash.
+When the pages are identical or only reworded, `--write` carries `shared/site.json` and
+`claims/shared/site.json` forward like any record, with the same `rerun`, `review` and claims verify. A shared
+change that alters what any page shows beyond words still needs its own review. A carried shared record
+keeps its "before" screenshots, so once another shared change lands on main after them, the shared
+review is due again (see "Shared: no regression vs sweep"). Their provenance is checked at `carry.base`,
+where the record passed on main, over the shared files there and here: the carry's own change touches the
+shared files and the record. A second carry moves `base` past the review, so that check fails and the shared
+review is due; the gate reports the provenance failure, not the second carry, as the cause.
+
+**The dataset stamp.** Every page's footer prints the dataset version and commit
+(`Dataset version 0.9.0 (ae3f598)`). A dataset sync changes that stamp on every page. So the comparison
+allows one change to it, on pages that show it once and inside `<footer>`. The change must go from the
+dataset in `src/data/dataset/SOURCE.json` at `base` to the one in `SOURCE.json` now. The record then
+carries `carry.stamp`:
+`{ "from": { "version": "0.8.0", "commit": "3338c8a" }, "to": { "version": "0.9.0", "commit": "ae3f598" } }`.
+The gate allows it only when:
+- `to` is the version and commit in `SOURCE.json` now;
+- `from` is the version and commit in `SOURCE.json` at `base`, and the two differ;
+- in the same check:reviews run, the dataset copy passes the dataset checks `npm run check:data` makes,
+  run by the gate itself on the tree where the carry was written (below):
+  - every file `SOURCE.json` lists matches its sha256 in `src/data/dataset/`, and nothing unlisted is there;
+  - every file in `public/data/` is listed and has the same sha256, apart from the bills table and the
+    health center folder, which have their own records;
+  - each CSV and JSON file is there;
+  - the shape and value checks (`shapeProblems` and `valueProblems` in `scripts/dataset-shape.mjs`): the
+    files, the columns, the forms and the units.
+
+The gate also checks, beyond `npm run check:data`, that the copy was not taken with uncommitted changes.
+The publish job also runs `npm run check:data` on the commit it publishes, before `check:reviews`.
+
+Any other change to the stamp, or a stamp change with no change to `SOURCE.json`, is a value change: a full
+review. So is the stamp anywhere else on a page. The rule covers the footer stamp only, never a version inside
+a link. The footer's "Filings retrieved" date beside it is a value too: a sync that moves it sends the pages
+to a full review.
+
+The stamp and `carry.covered` are checked against the tree where the carried record was written: the
+working tree while the record is not committed, else the last commit that changed it, read from git. So they
+hold in every later run, on a branch or on main, after any number of later commits.
+
+The shared unit's all-pages output is compared with the build while no tracked file outside `reviews/` has
+changed since the record was written. Within the change, any later edit means comparing the builds again.
+Once the carry is on main, the gate checks instead that the pages compared are the pages main got: the
+commit that landed the carry (the last commit on `HEAD`'s first-parent line that changed the record) must
+come straight after `base`, apart from `reviews/`, and hold the same files as the commit the carry was
+written on. So land a shared carry by squash or by a merge commit, from a branch whose `base` is main's top
+at the time. When another change lands on main first, or the change is rebase-merged with earlier commits
+before the carry, rebase onto main, rebuild and carry again. The landing check runs whenever the carry is on
+main, also after what the pages depend on changed.
+
+**A failed carry fails the pull request run.** `check:reviews --warn` (the pull request run) reports owed
+and missing reviews as warnings. But a carried record (one with `carry`) or a carried start that this change
+adds or changes (its file differs from main's) and whose carry fails its checks (or a carried start that is
+not valid JSON) makes it exit 1, as the blocking runs do. A carried record that fails only its own record
+checks (its reviewer, its claims verify, its correction) is reported as before, a warning here and blocking
+in the publish run: that fault may sit on main, where the record was first written. A template's carried start counts for its claims review too. A pull request's run
+builds the merge with main's top, the pages main will get, so a carry is confirmed against them before it
+can land with the checks green; the landing check above then ties what main got to that tree. Before it
+lands, a shared carry's `base` must also be main's top apart from `reviews/`, as the landing check will
+require: when main moves on, rebase, rebuild and carry again. A carry
+already on main is governed as before: a warning in the pull request run, blocking in the publish run.
+(Run locally on a branch that merged main in, the landing check reads the branch's own merge commit: rebase
+instead.)
+
+The `base` check holds in the run that tested it. If main moves on after that run and the change is merged
+without a new run, the landing check in the publish run fails (main got a tree the carry was not written on)
+and publishing stops until the carry is redone. So before merging a pull request that carries the shared
+unit, re-run its checks, or rebase it, whenever main has moved since they ran.
 
 **A unit that still owes its review** (unchanged since the gate started, under the sweep exemption) has
 no passing record to carry. A correction record carries like a PASS. When such a unit was unchanged since
@@ -410,6 +490,16 @@ It has the same `rerun` and, when reworded, the same `review` of the hunks; for 
 review includes the claims verify of those sentences. The gate checks it as above, except that `from` must
 be the unit's hash in the start list or in the carried start at `base`. The unit then keeps owing its
 review, not blocking, and a carried start on main is the start for the next change.
+
+The shared unit's claims record can owe its review in the same way. It gets a carried start at
+`reviews/carried/claims/shared/site.json` (`"shared": "site"`, its text hash) only when its pages (above) are
+**identical**, apart from the dataset stamp. A covered template's pages stand in for this comparison only
+when that template has a claims review at its current hash (`reviews/claims/<id>.json`, with its attack and a
+verify PASS, checked as any claims record), even a template that otherwise needs none: so changed shared
+text on its pages always gets a claims check. A claims record carried to that hash stands in only when its
+hunks have their claims verify and are the hunks of the template's own carry or carried start. When the pages were reworded, the
+claims review is due. The shared review record itself never gets a carried start. The claims record still
+owes its review in the sweep: with the exemption off, it blocks.
 
 ## Shared: no regression vs sweep
 

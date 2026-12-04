@@ -8,9 +8,10 @@ export const EXTRA_ROUTES: Record<string, string>;
 export const EXTRA_ENDPOINTS: Record<string, string>;
 export const LOOK_ONLY: RegExp;
 export const SWEEP_BASE: string;
+export function gitCommits(root: string): { show(commit: string, path: string): string | null; hashAt(commit: string, id: string, kind: string): string | null; contextAt(commit: string, id: string, kind: string): string | null; treeAt(commit: string): string | null; differs(a: string, b: string): boolean | null; landing(path: string): string | null; changedSince(commit: string): boolean; lastChange(path: string): string | null; done(): void };
 export function gitAncestry(root: string, a: string, b: string): boolean | null;
 export function buildDigest(dir: string): string;
-export function provenanceProblems(root: string, commit: string, opts?: { sweepBase?: string; mainRef?: string; paths?: string[]; recordPath?: string | null }): string[];
+export function provenanceProblems(root: string, commit: string, opts?: { sweepBase?: string; mainRef?: string; paths?: string[]; recordPath?: string | null; at?: string }): string[];
 export const SHARED_UNIT: string;
 export const SHARED_MIN: number;
 export const SHARED_DIRS: RegExp[];
@@ -78,7 +79,7 @@ export function recordProblems(
   ctx: { id: string; hash: string; rubric: RubricItem[]; kind?: Kind; shotsHash?: string; shotsDir?: string | null; root?: string; sweepBase?: string; mainRef?: string; sharedPaths?: string[]; recordPath?: string | null; today?: string },
 ): string[];
 export function recordPathOf(id: string, kind?: Kind): string;
-export function checkReviews(opts: { root: string; reviewsDir: string; pin?: string; sweepPin?: string; sweepBase?: string; mainRef?: string; exemption?: boolean; today?: string; shotsDir?: string | null; teamDir?: string | null; dist?: string }): {
+export function checkReviews(opts: { root: string; reviewsDir: string; pin?: string; sweepPin?: string; sweepBase?: string; mainRef?: string; exemption?: boolean; today?: string; shotsDir?: string | null; teamDir?: string | null; dist?: string; datasetShape?: (files: Record<string, string>) => string[] }): {
   id: string;
   kind: Kind;
   state: 'pass' | 'owes' | 'block';
@@ -91,6 +92,8 @@ export function checkReviews(opts: { root: string; reviewsDir: string; pin?: str
   label?: string;
   /** Set when the record was carried forward across a change (see "Carry-forward"). */
   carried?: CarryOutput;
+  /** A carried record or carried start (for its current hash) that this change adds or changes fails its checks: fails every run, --warn included. */
+  carryFailed?: boolean;
 }[];
 
 export type CarryOutput = 'identical' | 'reworded';
@@ -99,14 +102,26 @@ export type Comparison = { output: 'identical' } | { output: 'reworded'; hunks: 
 export const CARRY_OUTPUTS: CarryOutput[];
 export function unitOutputs(root: string, dist: string): Map<string, string[]>;
 export function outputDigest(dist: string, files: string[] | undefined): string | null;
-export function compareOutputs(baseDist: string, headDist: string, baseFiles: string[] | undefined, headFiles: string[] | undefined): Comparison & { hunks?: Hunk[]; why?: string };
+export interface DatasetStamp { version: string; commit: string }
+export function datasetStamp(s: DatasetStamp): string;
+export function stampOf(sourceText: string): DatasetStamp | null;
+export function stampProblems(stamp: unknown, opts: { root: string; base: string; commits: { show: (commit: string, path: string) => string | null }; datasetShape?: (files: Record<string, string>) => string[] }): string[];
+export function compareOutputs(baseDist: string, headDist: string, baseFiles: string[] | undefined, headFiles: string[] | undefined, opts?: { stamp?: { from: DatasetStamp; to: DatasetStamp } | null }): Comparison & { hunks?: Hunk[]; why?: string; stamp?: { from: DatasetStamp; to: DatasetStamp } };
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function carryProblems(record: Record<string, any>, opts: { kind: Kind; unitKind?: Kind; hashKind?: string; id: string; hash: string; root: string; recordRel: string; dist?: string; outputs?: Map<string, string[]>; context?: string; commits: unknown; mode?: 'record' | 'start'; startHash?: string; mainRef?: string; reviewsDir?: string; datasetShape?: (files: Record<string, string>) => string[]; teamDir?: string | null; today?: string }): string[];
+export function sharedOutputs(outputs: Map<string, string[]>, covered: string[]): string[];
+export function sharedCodeHash(root: string, versions?: Record<string, string>, shapes?: Map<string, string>): string;
 export function hunkHasFigure(hunk: Hunk): boolean;
 export function hunkInFile(dist: string, hunk: Hunk): boolean;
 export function carriedPart(record: unknown): string;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function carryOutcome(carry: Record<string, any>): string;
 export interface CarryPlanEntry {
-  kind: 'template' | 'endpoint';
+  kind: 'template' | 'endpoint' | 'shared';
+  /** Set on the shared unit's claims entry (keyed on its text hash). */
+  claims?: boolean;
+  /** Set when the footer's dataset stamp changed from the dataset synced at base to the one synced now. */
+  stamp?: { from: DatasetStamp; to: DatasetStamp };
   id: string;
   from: string;
   hash: string;
@@ -116,6 +131,8 @@ export interface CarryPlanEntry {
   baseDigest?: string;
   digest?: string;
   context?: string;
+  /** The shared unit: templates re-keyed by this change with their own review or reviewed hunks; their pages are left out. */
+  covered?: string[];
   records: { kind: Kind; path: string; base: Record<string, unknown> | null }[];
   /** Set when the unit owes its review and gets a carried start at this path (under reviews/). */
   start?: string;
@@ -126,3 +143,4 @@ export function carriedRecord(entry: CarryPlanEntry, baseRecord: Record<string, 
 export function startCarryPathOf(id: string, kind?: 'template' | 'endpoint'): string;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function carriedStart(entry: CarryPlanEntry, opts: { base: string; head: string; builder: { agent: string | null } }): Record<string, any> & { carry: Record<string, any> };
+export const datasetShapeProblems: (files: Record<string, string>) => string[];

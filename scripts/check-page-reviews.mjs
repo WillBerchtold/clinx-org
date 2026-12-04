@@ -38,7 +38,9 @@
 //
 // Usage:
 //   node scripts/check-page-reviews.mjs           the gate (exit 1 on a blocking template)
-//   node scripts/check-page-reviews.mjs --warn    same report as GitHub warnings, exit 0 (pull requests)
+//   node scripts/check-page-reviews.mjs --warn    same report as GitHub warnings, exit 0 (pull requests),
+//                                                 except that a carried record that fails its checks
+//                                                 still fails the run (exit 1)
 //   node scripts/check-page-reviews.mjs --hash health-centers/index   (or --hash data/[file].csv)
 //                                                 print one template's or endpoint's current hash
 //   node scripts/check-page-reviews.mjs --plan    JSON: every template, its hash, its built pages and
@@ -51,10 +53,11 @@
 // record's paths and digests are checked).
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, realpathSync, statSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { shapeProblems, valueProblems } from './dataset-shape.mjs';
 
 const here = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -359,6 +362,17 @@ export function sharedInputs(root, versions = lockVersions(root), shapes = new M
   return walkInputs(root, sharedFiles(root).map((f) => join(root, f)), { split: false, versions, shapes });
 }
 
+/** The shared unit's code: its input files outside the synced dataset (src/data/dataset/), by content, with its
+ *  packages and its data shapes. When this is the same at two commits, a change between them reached every page
+ *  only through the dataset (and the stamp), not through the layout. */
+export function sharedCodeHash(root, versions = lockVersions(root), shapes = new Map()) {
+  const s = sharedInputs(root, versions, shapes);
+  // Only the dataset's data and text files are the dataset; code put in its folder is code.
+  const code = s.files.filter((f) => !(f.startsWith('src/data/dataset/') && /\.(csv|json|md|svg)$/i.test(f)));
+  const shapeSet = [...new Set(s.dataFiles.map((f) => dataShape(join(root, f), shapes)))].sort();
+  return sha([...code.map((f) => `${f}\n${sha(readFileSync(join(root, f)))}`), 'data shapes', ...shapeSet, 'packages', ...s.packages].join('\n'));
+}
+
 /** The files under SHARED_DIRS that more than SHARED_MIN templates use (what SHARED_FILES must list). */
 export function sharedCandidates(root) {
   const versions = lockVersions(root);
@@ -384,11 +398,11 @@ export function gitAncestry(root, a, b) {
  *  at or after the sweep base, on main (`mainRef`), and current: on a branch, no commit on main between it
  *  and where the branch left main changed a shared file, except the landed reviewed change itself; on main
  *  itself, only the one change under review did. Read-only git; fails closed when the history is not there. */
-export function provenanceProblems(root, commit, { sweepBase = SWEEP_BASE, mainRef = 'origin/main', paths = [], recordPath = null } = {}) {
+export function provenanceProblems(root, commit, { sweepBase = SWEEP_BASE, mainRef = 'origin/main', paths = [], recordPath = null, at = 'HEAD' } = {}) {
   const short = commit.slice(0, 12);
   const git = (...args) => { try { return execFileSync('git', ['-C', root, ...args], { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { return null; } };
   const noHistory = `cannot confirm that before.commit ${short} is on main: the repository's history or ${mainRef} is not here (check out with fetch-depth 0)`;
-  const head = git('rev-parse', '--verify', 'HEAD^{commit}');
+  const head = git('rev-parse', '--verify', `${at}^{commit}`);
   const main = git('rev-parse', '--verify', `${mainRef}^{commit}`);
   if (!head || !main) return [noHistory];
   const checks = [[sweepBase, commit, `before.commit ${short} is not at or after the sweep (${sweepBase.slice(0, 12)})`], [commit, main, `before.commit ${short} is not on main (${mainRef})`], [commit, head, `before.commit ${short} is not in the history of the commit being checked`]];
@@ -463,6 +477,8 @@ export function unitOutputs(root, dist) {
     if (m) out.get(`endpoint:${m.id}`).push(rel);
   }
   for (const id of endpoints) out.get(`endpoint:${id}`).sort();
+  // The shared unit: every page (each page is also its own template's unit). Its layout is on all of them.
+  out.set(`shared:${SHARED_UNIT}`, walk(dist).map((f) => posix(relative(dist, f))).filter((f) => f.endsWith('.html')).sort());
   return out;
 }
 
@@ -636,29 +652,109 @@ function csvCells(file, a, b, hunks) {
   return null;
 }
 
+/** The dataset stamp every page's footer prints: "Dataset version 0.9.0 (ae3f598)". */
+export const datasetStamp = ({ version, commit }) => `Dataset version ${version} (<span class="mono">${String(commit).slice(0, 7)}</span>)`;
+const DATASET_SOURCE = 'src/data/dataset/SOURCE.json';
+/** The dataset version and commit a SOURCE.json text records, or null. */
+export function stampOf(sourceText) {
+  try {
+    const s = JSON.parse(sourceText);
+    return typeof s.dataset_version === 'string' && /^[0-9a-f]{40}$/.test(s.dataset_commit ?? '') ? { version: s.dataset_version, commit: s.dataset_commit.slice(0, 7) } : null;
+  } catch { return null; }
+}
+
+/** The shape and value checks npm run check:data makes on the dataset copy (files: name -> text). */
+export const datasetShapeProblems = (files) => { const p = shapeProblems(files); return p.length ? p : valueProblems(files); };
+
+/** Problems with a carry's dataset stamp change ({ from, to }), checked in this run: `to` is the version and
+ *  commit in src/data/dataset/SOURCE.json now, every file it lists matches its sha256 (what check:data checks),
+ *  `from` is SOURCE.json's at carry.base, and the two differ. */
+export function stampProblems(stamp, { root, base, commits, datasetShape = datasetShapeProblems }) {
+  const ok = (x) => x && typeof x === 'object' && typeof x.version === 'string' && /^[0-9a-f]{7}$/.test(x.commit ?? '');
+  if (!ok(stamp?.from) || !ok(stamp?.to)) return ['carry.stamp must be { from: { version, commit }, to: { version, commit } } (commit: 7 hex digits)'];
+  const sourcePath = join(root, DATASET_SOURCE);
+  const nowText = existsSync(sourcePath) ? readFileSync(sourcePath, 'utf8') : null;
+  const now = nowText === null ? null : stampOf(nowText);
+  if (!now) return [`carry.stamp: ${DATASET_SOURCE} is missing or names no dataset version and commit`];
+  if (now.version !== stamp.to.version || now.commit !== stamp.to.commit) return [`carry.stamp.to (${stamp.to.version}, ${stamp.to.commit}) is not the dataset in ${DATASET_SOURCE} (${now.version}, ${now.commit}): a full review`];
+  const record = JSON.parse(nowText);
+  const files = record.files ?? {};
+  const dir = dirname(sourcePath);
+  const hexOf = (path) => createHash('sha256').update(readFileSync(path)).digest('hex');
+  const pub = join(root, 'public', 'data');
+  // The dataset checks of scripts/check-data.mjs: every listed file in the source tree, nothing unlisted there,
+  // and every download in public/data listed and the same bytes (the bills table and the health center
+  // folder have their own records), each CSV and JSON file there.
+  let billFiles = [];
+  try { billFiles = Object.keys(JSON.parse(readFileSync(join(root, 'src', 'data', 'bills', 'SOURCE.json'), 'utf8')).files ?? {}); } catch { /* none */ }
+  const bad = Object.entries(files).filter(([name, hex]) => !existsSync(join(dir, name)) || hexOf(join(dir, name)) !== hex
+    || (/\.(csv|json)$/.test(name) && !existsSync(join(pub, name)))).map(([name]) => name);
+  for (const name of readdirSync(dir)) if (name !== 'SOURCE.json' && !(name in files)) bad.push(`${name} (not listed)`);
+  for (const name of existsSync(pub) ? readdirSync(pub) : []) {
+    if (billFiles.includes(name) || name === 'health-centers') continue;
+    if (!(name in files)) bad.push(`public/data/${name} (not listed)`);
+    else if (hexOf(join(pub, name)) !== files[name]) bad.push(`public/data/${name}`);
+  }
+  if (!Object.keys(files).length || bad.length) return [`carry.stamp: the dataset files do not match ${DATASET_SOURCE}${bad.length ? ` (${bad.slice(0, 3).join(', ')})` : ''}: run npm run check:data`];
+  const texts = Object.fromEntries(Object.keys(files).filter((n) => /\.(csv|json|svg)$/.test(n)).map((n) => [n, readFileSync(join(dir, n), 'utf8')]));
+  const shape = datasetShape(texts);
+  if (shape.length) return [`carry.stamp: the dataset copy fails the shape and value checks of npm run check:data (${shape.slice(0, 2).join('; ')})`];
+  if (record.dataset_commit_had_uncommitted_changes) return [`carry.stamp: ${DATASET_SOURCE} says the dataset was copied with changes that were not committed: a full review`];
+  const then = stampOf(commits.show(base, DATASET_SOURCE) ?? '');
+  if (!then || then.version !== stamp.from.version || then.commit !== stamp.from.commit) return [`carry.stamp.from is not the dataset in ${DATASET_SOURCE} at carry.base: a full review`];
+  if (then.version === now.version && then.commit === now.commit) return ['carry.stamp: the dataset stamp changed but SOURCE.json did not: a full review'];
+  return [];
+}
+
 /** Compares one unit's built files in two builds: { output: 'identical' }, { output: 'reworded', hunks }, or
- *  { output: 'full', why }. */
-export function compareOutputs(baseDist, headDist, baseFiles, headFiles) {
+ *  { output: 'full', why }. With `stamp` ({ from, to }: the dataset synced at base and now), the footer's
+ *  dataset stamp (one per page, inside <footer>) may change from `from` to `to`; the result then has `stamp`. */
+export function compareOutputs(baseDist, headDist, baseFiles, headFiles, { stamp = null } = {}) {
   if (!baseFiles?.length || !headFiles?.length) return { output: 'full', why: 'no built files to compare (a missing build means a full review)' };
   if (baseFiles.join('\n') !== headFiles.join('\n')) return { output: 'full', why: 'the unit builds a different set of files' };
   const hunks = [];
+  let stamped = false;
+  const MARK = '\u0000dataset-stamp\u0000';
   for (const f of headFiles) {
     const a = readFileSync(join(baseDist, f));
     const b = readFileSync(join(headDist, f));
     if (a.equals(b)) continue;
-    const ta = a.toString('utf8');
-    const tb = b.toString('utf8');
+    let ta = a.toString('utf8');
+    let tb = b.toString('utf8');
+    if (stamp && /\.html$/i.test(f)) {
+      const sa = datasetStamp(stamp.from);
+      const sb = datasetStamp(stamp.to);
+      // One stamp on each side, in the page's footer, from the base dataset to this one.
+      const inFooter = (t, x) => { const i = t.indexOf(x); return t.lastIndexOf('<footer', i) > t.lastIndexOf('</footer>', i) && t.indexOf('</footer>', i) > i; };
+      if (ta.split(sa).length === 2 && tb.split(sb).length === 2 && inFooter(ta, sa) && inFooter(tb, sb)) {
+        ta = ta.split(sa).join(MARK);
+        tb = tb.split(sb).join(MARK);
+        stamped = true;
+        if (ta === tb) continue;
+      }
+    }
     const why = /\.html$/i.test(f) ? htmlRuns(f, ta, tb, hunks)
       : /\.json$/i.test(f) ? jsonRuns(f, ta, tb, hunks)
       : /\.csv$/i.test(f) ? csvRuns(f, ta, tb, hunks)
       : `${f} differs, and only HTML, JSON and CSV files can be reworded`;
     if (why) return { output: 'full', why };
   }
-  return hunks.length ? { output: 'reworded', hunks } : { output: 'identical' };
+  const st = stamped ? { stamp } : {};
+  return hunks.length ? { output: 'reworded', hunks, ...st } : { output: 'identical', ...st };
 }
 
 /** What an independent re-run of the comparison attests for one unit: its output, both digests and the hunks. */
-export const carryOutcome = (c) => sha(JSON.stringify({ output: c?.output, baseDigest: c?.baseDigest, digest: c?.digest, hunks: c?.hunks ?? [] }));
+export const carryOutcome = (c) => sha(JSON.stringify({ output: c?.output, baseDigest: c?.baseDigest, digest: c?.digest, hunks: c?.hunks ?? [], ...(c?.stamp ? { stamp: c.stamp } : {}), ...(c?.covered ? { covered: c.covered } : {}) }));
+
+/** The shared unit's built files: every page, less the pages of the templates in `covered`. */
+export function sharedOutputs(outputs, covered) {
+  const out = new Set(outputs.get(`shared:${SHARED_UNIT}`) ?? []);
+  for (const t of covered) for (const f of outputs.get(`template:${t}`) ?? []) out.delete(f);
+  return [...out].sort();
+}
+
+/** Whether a reworded carry's hunks have their checker's review and claims verify (PASS, on these hunks). */
+const hunksReviewed = (c) => c?.output === 'reworded' && Array.isArray(c.hunks) && c.hunks.length > 0 && c.review?.role === 'checker' && c.review.verdict === 'PASS' && c.review.hunks === sha(JSON.stringify(c.hunks)) && c.review.claimsVerify?.verdict === 'PASS';
 
 /** Whether a hunk's new text is in the built file, as written there (raw, JSON-escaped or CSV-quoted). */
 export function hunkInFile(dist, hunk) {
@@ -692,39 +788,68 @@ export function gitCommits(root) {
       dir = mkdtempSync(join(tmpdir(), 'carry-'));
       try { execFileSync('bash', ['-c', 'set -o pipefail; git -C "$1" archive "$2" | tar -x -C "$0"', dir, root, commit], { stdio: 'ignore' }); }
       catch { rmSync(dir, { recursive: true, force: true }); dir = null; }
+      // Fonts and other package files are read from node_modules, which git does not hold. The lock at that
+      // commit is in the hash, so lending this checkout's packages can only make a hash differ (fail closed).
+      if (dir && existsSync(join(root, 'node_modules'))) symlinkSync(realpathSync(join(root, 'node_modules')), join(dir, 'node_modules'), 'dir');
     }
     copies.set(commit, dir);
     return dir;
   };
   return {
-    show: (commit, path) => git(['show', `${commit}:${path}`])?.toString('utf8') ?? null,
+    // `cat-file blob`, not `show`: for a path that is not there, `show` reads "<rev>:<path>" with [slug] in it as
+    // a pathspec and prints a commit instead of failing. Paths are literal ([slug] is a folder, not a glob).
+    show: (commit, path) => git(['cat-file', 'blob', `${commit}:${path}`])?.toString('utf8') ?? null,
+    /** `kind` 'shared' is the shared unit's hash, 'shared-text' its text hash (its claims review's). */
     hashAt: (commit, id, kind) => {
       const dir = copyOf(commit);
-      if (!dir || kind === 'shared' || !sourceOf(dir, id)) return null;
+      if (!dir) return null;
+      if (kind === 'shared-code') return id === SHARED_UNIT ? sharedCodeHash(dir) : null;
+      if (kind === 'shared' || kind === 'shared-text') return id === SHARED_UNIT ? sharedInputs(dir)[kind === 'shared' ? 'hash' : 'textHash'] : null;
+      if (!sourceOf(dir, id)) return null;
       return templateInputs(dir, id).hash;
     },
     contextAt: (commit, id, kind) => {
       const dir = copyOf(commit);
-      if (!dir || kind === 'shared' || !sourceOf(dir, id)) return null;
+      if (!dir) return null;
+      if (kind === 'shared' || kind === 'shared-text') return id === SHARED_UNIT ? carryContext(dir, sharedInputs(dir)) : null;
+      if (!sourceOf(dir, id)) return null;
       return carryContext(dir, templateInputs(dir, id));
     },
-    lastChange: (path) => git(['log', '-1', '--format=%H', 'HEAD', '--', path])?.toString('utf8').trim() || null,
+    /** The commit's tracked tree, extracted (with this checkout's node_modules lent), or null. */
+    treeAt: (commit) => copyOf(commit),
+    /** Whether a tracked file outside reviews/ differs between the commit and the working tree (false when git
+     *  cannot say: the output is then compared, which fails closed). */
+    changedSince: (commit) => {
+      try { execFileSync('git', ['-C', root, 'diff', '--quiet', commit, '--', '.', ':(exclude)reviews'], { stdio: 'ignore' }); return false; }
+      catch (e) { return e?.status === 1; }
+    },
+    /** Whether the tracked trees of two commits differ outside reviews/: true, false, or null when git cannot say. */
+    differs: (a, b) => {
+      try { execFileSync('git', ['-C', root, 'diff', '--quiet', a, b, '--', '.', ':(exclude)reviews'], { stdio: 'ignore' }); return false; }
+      catch (e) { return e?.status === 1 ? true : null; }
+    },
+    /** The last commit on HEAD's first-parent line that changed the path (the one that landed it on main). */
+    landing: (path) => git(['--literal-pathspecs', 'log', '--first-parent', '-1', '--format=%H', 'HEAD', '--', path])?.toString('utf8').trim() || null,
+    lastChange: (path) => git(['--literal-pathspecs', 'log', '-1', '--format=%H', 'HEAD', '--', path])?.toString('utf8').trim() || null,
     done: () => { for (const dir of copies.values()) if (dir) rmSync(dir, { recursive: true, force: true }); copies.clear(); },
   };
 }
 
 /** Problems with a record's `carry` (see "Carry-forward" above). `kind` is the record's class: template,
  *  endpoint or claims (for claims, `unitKind` is template); `recordRel` its path in the repository. */
-export function carryProblems(record, { kind, unitKind = kind, id, hash, root, recordRel, dist, outputs, context, commits, mode = 'record', startHash, mainRef = 'origin/main', today = new Date().toISOString().slice(0, 10) }) {
+export function carryProblems(record, { kind, unitKind = kind, hashKind = unitKind, id, hash, root, recordRel, dist, outputs, context, commits, mode = 'record', startHash, mainRef = 'origin/main', reviewsDir = join(root, 'reviews'), datasetShape = datasetShapeProblems, teamDir = null, today = new Date().toISOString().slice(0, 10) }) {
   const c = record.carry;
   if (!c || typeof c !== 'object' || Array.isArray(c)) return ['carry must be an object'];
-  if (kind === 'shared') return ['the shared review cannot be carried forward'];
+  if (unitKind === 'shared' && (id !== SHARED_UNIT || (mode === 'start' && kind !== 'claims'))) return [`only the shared unit "${SHARED_UNIT}" and its claims record can be carried as shared, and only its claims record as a carried start`];
   const p = [];
   if (mode === 'start') {
     if (record[unitKind] !== id) p.push(`the carried start names ${unitKind} ${JSON.stringify(record[unitKind])}, not ${id}`);
     if (record.hash !== hash) p.push(`the carried start is for ${String(record.hash).slice(0, 19)}…, not the current hash ${hash.slice(0, 19)}…`);
     if (!nonEmpty(record.builder?.agent)) p.push('builder.agent (who made the change) is missing');
     if (!SHA256.test(c.from ?? '')) p.push('carry.from must be a sha256 hash');
+    // The shared unit's claims record owes its review in the sweep; it keeps owing it across a change only
+    // while its pages are built the same, apart from the dataset stamp of a sync.
+    if (unitKind === 'shared' && c.output !== 'identical') p.push('a carried start of the shared claims record needs the pages identical (apart from the dataset stamp): a reworded shared change needs its claims review');
   } else if (!SHA256.test(c.from ?? '') || !SHA256.test(c.reviewedAt ?? '')) p.push('carry.from and carry.reviewedAt must be sha256 hashes');
   if (!HEX40.test(c.base ?? '') || !HEX40.test(c.head ?? '')) p.push('carry.base and carry.head must be commits (all 40 hex digits)');
   if (!CARRY_OUTPUTS.includes(c.output)) p.push(`carry.output must be ${CARRY_OUTPUTS.join(' or ')}`);
@@ -740,7 +865,7 @@ export function carryProblems(record, { kind, unitKind = kind, id, hash, root, r
   if (p.length) return p;
 
   if (c.output === 'identical') {
-    if (c.baseDigest !== c.digest) p.push('an identical carry has the same output digest at base and head');
+    if (c.baseDigest === c.digest ? c.stamp !== undefined : c.stamp === undefined) p.push('an identical carry has the same output digest at base and head (or differs only by the dataset stamp, carry.stamp)');
     if (c.hunks !== undefined || c.review !== undefined) p.push('an identical carry has no hunks and no review');
   } else {
     if (c.baseDigest === c.digest) p.push('a reworded carry has a different output at base and head');
@@ -783,7 +908,7 @@ export function carryProblems(record, { kind, unitKind = kind, id, hash, root, r
     if (c.reviewedAt !== (baseRecord.carry?.reviewedAt ?? baseRecord.hash)) p.push('carry.reviewedAt must be the hash the review was made at (the base record\'s own, or its carry.reviewedAt)');
     if (carriedPart(baseRecord) !== carriedPart(record)) p.push('the record changed more than its hash and carry: a carry keeps the review exactly as it was');
   }
-  const atBase = commits.hashAt(c.base, id, unitKind);
+  const atBase = commits.hashAt(c.base, id, hashKind);
   if (atBase === null) p.push(`cannot work out the ${unitKind}'s hash at carry.base ${c.base.slice(0, 12)}`);
   else if (atBase !== c.from) p.push(`the ${unitKind}'s hash at carry.base is ${atBase.slice(0, 19)}…, not carry.from`);
   if (p.length) return p;
@@ -802,19 +927,89 @@ export function carryProblems(record, { kind, unitKind = kind, id, hash, root, r
     ? mode === 'start' && c.from === startHash && baseRecord === null
     : same(onMainRecord, baseRecord) || same(onMainRecord, record);
   if (!mainOk) return [`on main (${mainRef}), ${recordRel} is ${onMainRecord === undefined ? 'not readable' : onMainRecord === null ? 'not there' : 'neither the record at carry.base nor this carry'}: carry from the record on main, and never over a newer review there`];
-  const contextThen = written ? commits.contextAt(written, id, unitKind) : context;
+  // The stamp and carry.covered are checked against the tree where the carried record was written (the working
+  // tree while it is not committed, else the last commit that changed it), read from git: so they hold in every
+  // later run, whichever commit is checked, and need no run on the landing commit.
+  const at = written ? commits.treeAt(written) : root;
+  if (at === null) return [`cannot read the commit ${String(written).slice(0, 12)} where the carried record was written`];
+  const atReviews = join(at, relative(root, reviewsDir));
+  // The dataset stamp: it may change only to the dataset synced there (SOURCE.json, whose files check out
+  // there, as npm run check:data checks them) from the one synced at base, and only when the sync changed it.
+  if (c.stamp !== undefined) {
+    const sp = stampProblems(c.stamp, { root: at, base: c.base, commits, datasetShape });
+    if (sp.length) return sp;
+  }
+  // The shared unit: its output is every built page except those of the templates this change re-keyed that
+  // have their own review or reviewed hunks (carry.covered). Covered pages are left out only when the shared
+  // code (everything but the synced dataset's data files) is as it was at carry.base, so no layout change
+  // reaches them unreviewed. Each covered template must be re-keyed since carry.base, with a record at its hash
+  // there that is a review or a reworded carry, or a reworded carried start.
+  if (unitKind === 'shared') {
+    const cov = c.covered;
+    const ids = listTemplates(at);
+    if (!Array.isArray(cov) || cov.some((x) => typeof x !== 'string') || JSON.stringify([...new Set(cov)].sort()) !== JSON.stringify(cov)) return ['carry.covered must list template ids, sorted, once each'];
+    if (cov.length && commits.hashAt(c.base, SHARED_UNIT, 'shared-code') !== sharedCodeHash(at)) return ['carry.covered leaves pages out, but the shared code changed since carry.base (not only the dataset): every page counts in the shared unit'];
+    for (const t of cov) {
+      if (!ids.includes(t)) return [`carry.covered names ${t}, which is not a template`];
+      const now = templateInputs(at, t).hash;
+      if (commits.hashAt(c.base, t, 'template') === now) return [`carry.covered names ${t}, which this change did not re-key: its pages count in the shared unit`];
+      const read = (f) => { try { return JSON.parse(readFileSync(join(atReviews, f), 'utf8')); } catch { return null; } };
+      const rec = read(recordPathOf(t, 'template'));
+      const start = read(startCarryPathOf(t, 'template'));
+      const reviewed = rec?.hash === now && rec.verdict === 'PASS' && rec.kind === undefined && (rec.carry === undefined || hunksReviewed(rec.carry));
+      const startReworded = start?.hash === now && hunksReviewed(start.carry);
+      if (!reviewed && !startReworded) return [`carry.covered names ${t}, which has no review, reworded carry or reworded carried start at its current hash: its pages count in the shared unit`];
+      // The shared claims record's carried start needs the shared text identical on every page; a covered
+      // template's pages stand in only with a claims review (attack and verify PASS) at its current hash, so
+      // changed shared text on them always gets a claims check.
+      if (mode === 'start' && kind === 'claims') {
+        const cr = read(recordPathOf(t, 'claims'));
+        // A claims record carried to this hash stands in only with its hunks claims-verified, and only for the
+        // change the template's own carry or carried start describes (the same hunks and output).
+        const own = reviewed && rec.carry ? rec.carry : startReworded ? start.carry : null;
+        const sameChange = (x) => own !== null && hunksReviewed(x) && x.digest === own.digest && JSON.stringify(x.hunks) === JSON.stringify(own.hunks);
+        const cp = !cr ? ['there is none'] : cr.carry !== undefined && !sameChange(cr.carry) ? ['it is carried without a claims verify of the hunks the template\'s own carry shows'] : claimsProblems(cr, { id: t, hash: now, wasLive: false, field: 'template', teamDir, today });
+        if (cp.length) return [`carry.covered names ${t}, which has no claims review (verify PASS) at its current hash for the shared claims record's carried start to stand on (reviews/${posix(recordPathOf(t, 'claims'))}: ${cp[0]}): its pages count in the shared claims comparison`];
+      }
+    }
+  } else if (unitKind !== 'shared' && c.covered !== undefined) return ['carry.covered is for the shared unit only'];
+  const contextThen = written ? commits.contextAt(written, id, hashKind) : context;
   if (contextThen === null) return [`cannot work out the ${unitKind}'s context where its carried record was written`];
   if (c.context !== contextThen) return ['carry.context is not what the unit depended on where the carried record was written (the shared unit and its data)'];
   // The build: while nothing else it depends on changed, its output must be the one carried.
   if (!dist || !existsSync(dist)) return ['a carried record needs the build (dist/) to confirm its output: run npm run build first'];
+  const onMainNow = written && gitAncestry(root, written, mainRef) === true;
+  // A shared carry on main: the pages compared must be the pages main got. The commit that landed the carry (the
+  // last commit on HEAD's first-parent line that changed the record) came straight after carry.base, apart from
+  // reviews/, and holds what the carry was written on. A merge with main moved on, or a rebase-merge of earlier
+  // commits, fails here: rebase, rebuild and carry again.
+  const landed = () => {
+    const landing = commits.landing(recordRel);
+    const ok = (a, b) => commits.differs(a, b) === false;
+    if (!landing || !ok(c.base, `${landing}^1`)) return [`main changed outside reviews/ between carry.base ${c.base.slice(0, 12)} and the commit that landed the shared carry: its pages were not the pages compared (rebase onto main, rebuild and carry again; land it by squash or a merge commit)`];
+    if (!ok(written, landing)) return ['the commit that landed the shared carry differs outside reviews/ from the commit it was written on: its pages were not the pages compared'];
+    return [];
+  };
   if (context !== c.context) {
     // Once the carry is on main, what it depends on may change as for any record (a data refresh, a shared
     // change, each under its own checks); within the change that wrote the carry, the output must be the one
     // carried.
-    if (!written || gitAncestry(root, written, mainRef) !== true) return ['what the unit depends on changed after its carried record was written in this change: compare the builds again with reviews/tools/output-delta.mjs'];
-    return [];
+    if (!onMainNow) return ['what the unit depends on changed after its carried record was written in this change: compare the builds again with reviews/tools/output-delta.mjs'];
+    return unitKind === 'shared' ? landed() : [];
   }
-  const files = outputs.get(`${unitKind}:${id}`) ?? [];
+  const files = unitKind === 'shared' ? sharedOutputs(outputs, c.covered ?? []) : outputs.get(`${unitKind}:${id}`) ?? [];
+  // A shared carry spans every page. Its whole output is compared while nothing outside reviews/ changed since
+  // the record was written. Within the change, a later change to anything means comparing the builds again: the
+  // pull request's run, which builds the merge with main's top, confirms the carry before it can land (a failed
+  // carry fails that run). Once the carry is on main, the landing check ties what main got to that tree, and a
+  // later commit (under its own checks) does not reopen it.
+  if (unitKind === 'shared' && written && commits.changedSince(written)) {
+    if (!onMainNow) return ['files changed after the shared carry was written in this change: compare the builds again with reviews/tools/output-delta.mjs'];
+    return landed();
+  }
+  // Before it lands, a shared carry is carried from main's top (apart from reviews/), as the landing check will
+  // require once it is on main: so a carry that passes here does not turn red after landing.
+  if (unitKind === 'shared' && !onMainNow && commits.differs(c.base, mainRef) !== false) return [`carry.base ${c.base.slice(0, 12)} is not main's top (${mainRef}) apart from reviews/: rebase onto main, rebuild and carry again`];
   if (outputDigest(dist, files) !== c.digest) return [`the ${unitKind}'s built output is not the output carried (carry.digest): compare the builds again with reviews/tools/output-delta.mjs`];
   if (c.output === 'reworded') for (const h of c.hunks) if (!hunkInFile(dist, h)) p.push(`the reworded text "${h.new.trim().slice(0, 60)}" is not in ${h.file.split(' ')[0]}`);
   return p;
@@ -831,15 +1026,20 @@ export function planCarry({ root, reviewsDir = join(root, 'reviews'), base, base
     const headOut = headDist && existsSync(headDist) ? unitOutputs(root, headDist) : null;
     const rel = posix(relative(root, reviewsDir));
     let startList = {};
-    try { const s = JSON.parse(readFileSync(join(reviewsDir, '_templates-at-start.json'), 'utf8')); startList = { template: s.templates ?? {}, endpoint: s.endpoints ?? {} }; } catch { startList = { template: {}, endpoint: {} }; }
+    try { const s = JSON.parse(readFileSync(join(reviewsDir, '_templates-at-start.json'), 'utf8')); startList = { template: s.templates ?? {}, endpoint: s.endpoints ?? {}, sharedText: s.sharedText ?? {} }; } catch { startList = { template: {}, endpoint: {}, sharedText: {} }; }
     const plan = [];
+    // The dataset stamp may change when the change syncs a new dataset (SOURCE.json differs from base's).
+    const stampFrom = stampOf(commits.show(base, DATASET_SOURCE) ?? '');
+    const stampTo = existsSync(join(root, DATASET_SOURCE)) ? stampOf(readFileSync(join(root, DATASET_SOURCE), 'utf8')) : null;
+    const stamp = stampFrom && stampTo && (stampFrom.version !== stampTo.version || stampFrom.commit !== stampTo.commit) ? { from: stampFrom, to: stampTo } : null;
+    const compare = (key) => (baseOut && headOut ? compareOutputs(baseDist, headDist, baseOut.get(key), headOut.get(key), { stamp }) : { output: 'full', why: 'a build is missing (a missing build means a full review)' });
+    const atBase = (path) => { try { return JSON.parse(commits.show(base, `${rel}/${path}`) ?? 'null'); } catch { return null; } };
     for (const [kind, id] of [...listTemplates(root).map((id) => ['template', id]), ...listEndpoints(root).map((id) => ['endpoint', id])]) {
       const inputs = templateInputs(root, id, versions, shapes);
       const from = commits.hashAt(base, id, kind);
       if (from === null || from === inputs.hash) continue;
       const key = `${kind}:${id}`;
-      const entry = { kind, id, from, hash: inputs.hash, ...(baseOut && headOut ? compareOutputs(baseDist, headDist, baseOut.get(key), headOut.get(key)) : { output: 'full', why: 'a build is missing (a missing build means a full review)' }), records: [] };
-      const atBase = (path) => { try { return JSON.parse(commits.show(base, `${rel}/${path}`) ?? 'null'); } catch { return null; } };
+      const entry = { kind, id, from, hash: inputs.hash, ...compare(key), records: [] };
       let owed = false;
       for (const rk of [kind, ...(kind === 'template' && isClaimsTemplate(id) ? ['claims'] : [])]) {
         const path = posix(recordPathOf(id, rk));
@@ -859,12 +1059,41 @@ export function planCarry({ root, reviewsDir = join(root, 'reviews'), base, base
       if (entry.output !== 'full') Object.assign(entry, { baseDigest: outputDigest(baseDist, baseOut.get(key)), digest: outputDigest(headDist, headOut.get(key)), context: carryContext(root, inputs, versions, shapes) });
       plan.push(entry);
     }
+    // The shared unit and its claims record: carried when every page is identical (or reworded), apart from the
+    // pages of the templates re-keyed above that have their own review or reviewed hunks (covered).
+    {
+      // Pages are left out only when the shared code is as it was at base (a dataset sync): a layout change
+      // reaches every page, so then every page counts.
+      const codeSame = commits.hashAt(base, SHARED_UNIT, 'shared-code') === sharedCodeHash(root, versions, shapes);
+      const covered = codeSame ? plan.filter((e) => e.kind === 'template' && e.output !== 'identical').map((e) => e.id).sort() : [];
+      const shared = [];
+      const inputs = sharedInputs(root, versions, shapes);
+      const files = (out) => sharedOutputs(out, covered);
+      const cmp = baseOut && headOut ? compareOutputs(baseDist, headDist, files(baseOut), files(headOut), { stamp }) : { output: 'full', why: 'a build is missing (a missing build means a full review)' };
+      for (const [hashKind, rk, path, field] of [['shared', 'shared', recordPathOf(SHARED_UNIT, 'shared'), 'hash'], ['shared-text', 'claims', recordPathOf(`shared/${SHARED_UNIT}`, 'claims'), 'textHash']]) {
+        const from = commits.hashAt(base, SHARED_UNIT, hashKind);
+        if (from === null || from === inputs[field]) continue;
+        const entry = { kind: 'shared', id: SHARED_UNIT, ...(rk === 'claims' ? { claims: true } : {}), from, hash: inputs[field], ...cmp, ...(cmp.output !== 'full' ? { covered } : {}), records: [] };
+        const rec = atBase(posix(path));
+        // The shared record passes as "no regression vs sweep" (the gate checks it again); a claims record by its verify.
+        if (rec && rec.hash === from && (rk === 'claims' ? rec.verify?.verdict === 'PASS' : true)) entry.records.push({ kind: rk, path: posix(path), base: rec });
+        else if (rk === 'claims' && entry.output === 'identical' && (startList.sharedText?.[SHARED_UNIT] === from || atBase(posix(startCarryPathOf(`shared/${SHARED_UNIT}`, 'claims')))?.hash === from)) {
+          // It owes its claims review in the sweep and was unchanged since the gate started at base: a carried start.
+          entry.start = posix(startCarryPathOf(`shared/${SHARED_UNIT}`, 'claims'));
+        } else if (entry.output !== 'full') Object.assign(entry, { output: 'full', why: rk === 'claims' && entry.output === 'reworded' ? 'the shared claims record owes its review and pages were reworded: it needs its claims review' : `no ${rk === 'claims' ? 'claims ' : ''}record of the shared unit passed at base to carry` });
+        if (entry.output !== 'full') Object.assign(entry, { baseDigest: outputDigest(baseDist, files(baseOut)), digest: outputDigest(headDist, files(headOut)), context: carryContext(root, inputs, versions, shapes) });
+        else delete entry.covered;
+        shared.push(entry);
+      }
+      plan.unshift(...shared);
+    }
     return plan;
   } finally { commits.done(); }
 }
 
-/** Where a carried start is kept: reviews/carried/templates/<id>.json or reviews/carried/endpoints/<id>.json. */
-export const startCarryPathOf = (id, kind = 'template') => join('carried', kind === 'endpoint' ? 'endpoints' : 'templates', ...id.split('/')) + '.json';
+/** Where a carried start is kept: reviews/carried/templates/<id>.json, reviews/carried/endpoints/<id>.json, or
+ *  (the shared unit's claims record) reviews/carried/claims/shared/site.json. */
+export const startCarryPathOf = (id, kind = 'template') => join('carried', { endpoint: 'endpoints', claims: 'claims', template: 'templates' }[kind], ...id.split('/')) + '.json';
 
 /** A carried start: the unit still counts as unchanged since the gate started (so an owed review stays owed, not
  *  blocking) at the plan entry's hash. */
@@ -889,6 +1118,8 @@ export function carriedRecord(entry, baseRecord, { base, head }) {
       digest: entry.digest,
       context: entry.context,
       ...(entry.output === 'reworded' ? { hunks: entry.hunks } : {}),
+      ...(entry.stamp ? { stamp: entry.stamp } : {}),
+      ...(entry.covered ? { covered: entry.covered } : {}),
     },
   };
 }
@@ -1163,7 +1394,10 @@ export function recordProblems(record, { id, hash, rubric, kind = 'template', sh
     const before = record.before ?? {};
     const after = record.after ?? {};
     if (!/^[0-9a-f]{40}$/.test(before.commit ?? '') || !/^sha256:[0-9a-f]{64}$/.test(before.build ?? '')) p.push('before must name the main commit the "before" screenshots were built from (all 40 hex digits) and the sha256 of that build (shoot.mjs --phase before --commit … --build …)');
-    else p.push(...provenanceProblems(root, before.commit, { sweepBase, mainRef, paths: sharedPaths, recordPath }));
+    // A carried shared record keeps the review and its "before" screenshots as they passed at carry.base, on
+    // main (the carry checks confirm that record there): their provenance is checked there. The carry's own
+    // change touches the shared files and the record, so checked at HEAD it would always be out of date.
+    else p.push(...provenanceProblems(root, before.commit, { sweepBase, mainRef, paths: sharedPaths, recordPath, ...(HEX40.test(record.carry?.base ?? '') ? { at: record.carry.base } : {}) }));
     if (!/^sha256:[0-9a-f]{64}$/.test(after.build ?? '')) p.push('after must name the sha256 of the build the "after" screenshots were taken from (shoot.mjs --phase after --build …)');
     else if (after.build === before.build) p.push('before and after name the same build: the "before" screenshots must be of main, not of the change');
     if (JSON.stringify(record.samples) !== JSON.stringify(SHARED_SAMPLES)) p.push(`samples must be the fixed sample of the shared review: ${SHARED_SAMPLES.join(', ')}`);
@@ -1304,12 +1538,12 @@ export function claimsProblems(record, { id, hash, wasLive, field = 'template', 
  *   owes     unchanged since the gate started and no PASS yet (does not block while the exemption is on)
  *   block    new or changed, with no valid PASS for its current hash (or the exemption is off)
  */
-export function checkReviews({ root, reviewsDir, pin = START_PIN, sweepPin = SWEEP_PIN, sweepBase = SWEEP_BASE, mainRef = 'origin/main', exemption = OWES_REVIEW_EXEMPTION, today, shotsDir = process.env.REVIEW_SHOTS_DIR || null, teamDir = process.env.REVIEW_TEAM_DIR || null, dist = join(root, 'dist') }) {
+export function checkReviews({ root, reviewsDir, pin = START_PIN, sweepPin = SWEEP_PIN, sweepBase = SWEEP_BASE, mainRef = 'origin/main', exemption = OWES_REVIEW_EXEMPTION, today, shotsDir = process.env.REVIEW_SHOTS_DIR || null, teamDir = process.env.REVIEW_TEAM_DIR || null, dist = join(root, 'dist'), datasetShape = datasetShapeProblems }) {
   const commits = gitCommits(root);
-  try { return checkAll({ root, reviewsDir, pin, sweepPin, sweepBase, mainRef, exemption, today, shotsDir, teamDir, dist, commits }); } finally { commits.done(); }
+  try { return checkAll({ root, reviewsDir, pin, sweepPin, sweepBase, mainRef, exemption, today, shotsDir, teamDir, dist, commits, datasetShape }); } finally { commits.done(); }
 }
 
-function checkAll({ root, reviewsDir, pin, sweepPin, sweepBase, mainRef, exemption, today, shotsDir, teamDir, dist, commits }) {
+function checkAll({ root, reviewsDir, pin, sweepPin, sweepBase, mainRef, exemption, today, shotsDir, teamDir, dist, commits, datasetShape }) {
   const results = [];
   const blocking = (target, problems) => results.push({ id: target, state: 'block', problems });
   let start = { template: {}, endpoint: {}, shared: {}, sharedText: {} };
@@ -1338,10 +1572,24 @@ function checkAll({ root, reviewsDir, pin, sweepPin, sweepBase, mainRef, exempti
   const shapes = new Map();
   // Carried records (see "Carry-forward"): the build's files per unit, read once when a carry needs them.
   let outputs = null;
-  const carry = (rec, { kind, unitKind, id, hash, inputs, recordPath }) => {
+  // Units whose carried record or carried start fails its checks: these block in every run, --warn included
+  // (a pull request's run checks the pages main will get, so a carry is confirmed before it can land).
+  // Only a carry this change adds or changes (its file differs from main's) fails the run this way: one already
+  // on main is governed as before (a warning in --warn, blocking in the blocking runs).
+  const carryFailed = new Set();
+  const fromMain = (path) => { const rel = posix(relative(root, path)); const now = existsSync(path) ? readFileSync(path, 'utf8') : null; return now !== null && commits.show(mainRef, rel) !== now; };
+  const failed = (keys, path, p) => { if (p.length && fromMain(path)) for (const k of keys) carryFailed.add(k); return p; };
+  const carry = (rec, { kind, unitKind, hashKind = unitKind, id, hash, inputs, recordPath }) => {
     if (rec?.carry === undefined) return [];
     if (outputs === null) outputs = dist && existsSync(dist) ? unitOutputs(root, dist) : new Map();
-    return carryProblems(rec, { kind, unitKind, id, hash, root, recordRel: posix(relative(root, recordPath)), dist, outputs, context: kind === 'shared' ? null : carryContext(root, inputs, versions, shapes), commits, mainRef, today });
+    return failed([`${kind === 'claims' ? 'claims' : kind}|${kind === 'claims' && unitKind === 'shared' ? `shared/${id}` : id}`], recordPath, carryProblems(rec, { kind, unitKind, hashKind, id, hash, root, recordRel: posix(relative(root, recordPath)), dist, outputs, context: carryContext(root, inputs, versions, shapes), commits, mainRef, reviewsDir, datasetShape, teamDir, today }));
+  };
+  // A carried shared record's provenance is checked at carry.base, so its paths are the shared files there as well
+  // as here: a shared file the carry removed or added still counts.
+  const provenancePaths = (kind, record, inputs) => {
+    if (kind !== 'shared' || !HEX40.test(record?.carry?.base ?? '')) return inputs.files;
+    const dir = commits.treeAt(record.carry.base);
+    return dir ? [...new Set([...inputs.files, ...sharedInputs(dir).files])].sort() : inputs.files;
   };
   const all = [['shared', SHARED_UNIT], ...listTemplates(root).map((id) => ['template', id]), ...listEndpoints(root).map((id) => ['endpoint', id])];
   for (const [kind, id] of all) {
@@ -1354,7 +1602,7 @@ function checkAll({ root, reviewsDir, pin, sweepPin, sweepBase, mainRef, exempti
       try { record = JSON.parse(readFileSync(recordPath, 'utf8')); } catch { problems = ['the record is not valid JSON']; }
       if (record) {
         const shotsHash = /^sha256:[0-9a-f]{64}$/.test(record.carry?.reviewedAt ?? '') ? record.carry.reviewedAt : hash;
-        problems = recordProblems(record, { id, hash, rubric: rubricOf[kind], kind, shotsHash, shotsDir, root, sweepBase, mainRef, sharedPaths: inputs.files, recordPath: posix(relative(root, recordPath)), today });
+        problems = recordProblems(record, { id, hash, rubric: rubricOf[kind], kind, shotsHash, shotsDir, root, sweepBase, mainRef, sharedPaths: provenancePaths(kind, record, inputs), recordPath: posix(relative(root, recordPath)), today });
         if (problems.length === 0) problems = carry(record, { kind, unitKind: kind, id, hash, inputs, recordPath });
       }
     }
@@ -1367,7 +1615,9 @@ function checkAll({ root, reviewsDir, pin, sweepPin, sweepBase, mainRef, exempti
     if (was !== hash && startFile && existsSync(startFile)) {
       let sc = null;
       try { sc = JSON.parse(readFileSync(startFile, 'utf8')); } catch { /* reported below */ }
-      const scProblems = sc === null ? ['the carried start is not valid JSON'] : carryProblems(sc, { kind, unitKind: kind, id, hash, root, recordRel: posix(relative(root, startFile)), dist, outputs: (outputs ??= dist && existsSync(dist) ? unitOutputs(root, dist) : new Map()), context: carryContext(root, inputs, versions, shapes), commits, mode: 'start', startHash: was, mainRef, today });
+      // A template's carried start also keeps its claims review unchanged since the gate started: both count.
+      // One left on main from an earlier hash is stale: its file is main's, so it is not marked.
+      const scProblems = failed([`${kind}|${id}`, `claims|${id}`], startFile, sc === null ? ['the carried start is not valid JSON'] : carryProblems(sc, { kind, unitKind: kind, id, hash, root, recordRel: posix(relative(root, startFile)), dist, outputs: (outputs ??= dist && existsSync(dist) ? unitOutputs(root, dist) : new Map()), context: carryContext(root, inputs, versions, shapes), commits, mode: 'start', startHash: was, mainRef, reviewsDir, datasetShape, teamDir, today }));
       if (scProblems.length === 0) startCarried = true;
       else startProblems = scProblems.map((x) => `carried start: ${x}`);
     }
@@ -1380,18 +1630,28 @@ function checkAll({ root, reviewsDir, pin, sweepPin, sweepBase, mainRef, exempti
       const claimsId = kind === 'shared' ? `shared/${id}` : id;
       const claimsHash = kind === 'shared' ? inputs.textHash : hash;
       const claimsWas = kind === 'shared' ? start.sharedText[id] : was;
-      const claimsUnchanged = claimsWas === claimsHash || (kind === 'template' && startCarried);
+      let claimsStartCarried = false;
+      let claimsStartProblems = [];
+      const claimsStartFile = kind === 'shared' ? join(reviewsDir, startCarryPathOf(claimsId, 'claims')) : null;
+      if (claimsWas !== claimsHash && claimsStartFile && existsSync(claimsStartFile)) {
+        let sc = null;
+        try { sc = JSON.parse(readFileSync(claimsStartFile, 'utf8')); } catch { /* reported below */ }
+        const scProblems = failed([`claims|${claimsId}`], claimsStartFile, sc === null ? ['the carried start is not valid JSON'] : carryProblems(sc, { kind: 'claims', unitKind: 'shared', hashKind: 'shared-text', id, hash: claimsHash, root, recordRel: posix(relative(root, claimsStartFile)), dist, outputs: (outputs ??= dist && existsSync(dist) ? unitOutputs(root, dist) : new Map()), context: carryContext(root, inputs, versions, shapes), commits, mode: 'start', startHash: claimsWas, mainRef, reviewsDir, datasetShape, teamDir, today }));
+        if (scProblems.length === 0) claimsStartCarried = true;
+        else claimsStartProblems = scProblems.map((x) => `carried start: ${x}`);
+      }
+      const claimsUnchanged = claimsWas === claimsHash || (kind === 'template' && startCarried) || claimsStartCarried;
       const claimsPath = join(reviewsDir, recordPathOf(claimsId, 'claims'));
       let claims = null;
       let claimProblems = ['no claims record'];
       if (existsSync(claimsPath)) {
         try { claims = JSON.parse(readFileSync(claimsPath, 'utf8')); } catch { claimProblems = ['the claims record is not valid JSON']; }
         if (claims) claimProblems = claimsProblems(claims, { id, hash: claimsHash, wasLive: claimsWas !== undefined, field: kind === 'shared' ? 'shared' : 'template', teamDir, today });
-        if (claims && claimProblems.length === 0) claimProblems = carry(claims, { kind: kind === 'shared' ? 'shared' : 'claims', unitKind: kind, id, hash: claimsHash, inputs, recordPath: claimsPath });
+        if (claims && claimProblems.length === 0) claimProblems = carry(claims, { kind: 'claims', unitKind: kind, hashKind: kind === 'shared' ? 'shared-text' : kind, id, hash: claimsHash, inputs, recordPath: claimsPath });
       }
       if (claimProblems.length === 0) claimsResult = { id: claimsId, kind: 'claims', state: 'pass', ...(claims.carry ? { carried: claims.carry.output } : {}), problems: [] };
       else if (claimsUnchanged && exemption) claimsResult = { id: claimsId, kind: 'claims', state: 'owes', problems: claimProblems };
-      else claimsResult = { id: claimsId, kind: 'claims', state: 'block', problems: claimsUnchanged ? claimProblems : [claimsWas ? 'changed since the gate started' : `new ${kind}`, ...(kind === 'template' ? startProblems : []), ...claimProblems] };
+      else claimsResult = { id: claimsId, kind: 'claims', state: 'block', problems: claimsUnchanged ? claimProblems : [claimsWas ? 'changed since the gate started' : `new ${kind}`, ...(kind === 'template' ? startProblems : claimsStartProblems), ...claimProblems] };
     }
 
     const correction = kind === 'template' && record?.kind === 'correction' && problems.length === 0
@@ -1416,6 +1676,7 @@ function checkAll({ root, reviewsDir, pin, sweepPin, sweepBase, mainRef, exempti
     }
     if (claimsResult) results.push(claimsResult);
   }
+  for (const r of results) if (carryFailed.has(`${r.kind}|${r.id}`)) r.carryFailed = true;
   return results;
 }
 
@@ -1466,7 +1727,9 @@ function main(argv) {
   const owed = (k) => of(k).filter((r) => r.state === 'owes').length;
   const corrections = results.filter((r) => r.correction);
   console.log(`check-page-reviews: ${count('pass')} passed${corrections.length ? ` (${corrections.length} as a correction, still owing ${corrections.map((r) => `${r.id}: ${r.owes.join(', ')}`).join('; ')})` : ''}, ${count('owes')} owe a review (not blocking until the sweep ends), ${count('block')} block publishing. Owed: ${owed('shared')} of ${of('shared').length} shared review, ${owed('template')} of ${of('template').length} page reviews, ${owed('endpoint')} of ${of('endpoint').length} endpoint reviews, ${owed('claims')} of ${of('claims').length} claims reviews. See reviews/README.md.`);
-  return count('block') && !warn ? 1 : 0;
+  const carryFails = results.filter((r) => r.carryFailed);
+  for (const r of carryFails) console.log(`${warn ? '::error title=A carried record fails its checks::' : '  CARRY FAILS  '}${r.kind} ${r.id}: ${r.problems.join('; ')}`);
+  return (count('block') && !warn) || carryFails.length ? 1 : 0;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = main(process.argv.slice(2));

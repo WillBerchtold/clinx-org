@@ -45,10 +45,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          # The page-review gate checks that the shared review's "before" screenshots came from main, which
-          # needs the commit history (no file contents: blob:none).
+          # The page-review gate needs the commit history, and its tests (npm test) read files from the commit
+          # where the gate started, so the checkout keeps full history with file contents.
           fetch-depth: 0
-          filter: blob:none
       - name: Check out the OPAIS library
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

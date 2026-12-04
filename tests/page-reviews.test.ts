@@ -817,13 +817,16 @@ describe('the repository wiring', () => {
   it('pins the sweep base to main after the gate landed, and checks out the history the gate needs', () => {
     expect(SWEEP_BASE).toBe('c94f2ddb8d9deb3d2c5b67ca2dc0dbb9ee0c3edb');
     expect(gitAncestry(repo, SWEEP_BASE, 'HEAD')).toBe(true);
-    const checkoutOf = (yml: string) => yml.slice(yml.indexOf('actions/checkout@'), yml.indexOf('check:reviews')).split('- uses:')[0]!;
-    for (const yml of [publishYml, refreshYml, billsRefreshYml]) expect(checkoutOf(yml)).toMatch(/fetch-depth: 0\n\s+filter: blob:none/);
-    // CI's tests read files from SWEEP_BASE, which a clone without file contents (and without credentials) cannot
-    // fetch: its checkout keeps full history with contents, no filter of any kind, and no stored credentials.
-    expect(checkoutOf(ciYml)).toMatch(/\n\s+fetch-depth: 0\n/);
-    expect(checkoutOf(ciYml)).toMatch(/\n\s+persist-credentials: false\n/);
-    expect(ciYml).not.toMatch(/^\s*filter:/m);
+    // The first checkout step alone: up to the next step, whether that step starts with `- uses:` or `- name:`.
+    const checkoutOf = (yml: string) => yml.slice(yml.indexOf('actions/checkout@')).split(/\n\s+- (?:uses|name):/)[0]!;
+    // The tests read files from SWEEP_BASE (git archive), which a clone without file contents (and without
+    // credentials) cannot fetch. Every workflow that runs them (CI, publishing, and both refreshes, which run
+    // npm test) checks out full history with contents, no filter of any kind, and no stored credentials.
+    for (const yml of [ciYml, publishYml, refreshYml, billsRefreshYml]) {
+      expect(checkoutOf(yml)).toMatch(/\n\s+fetch-depth: 0$/m);
+      expect(checkoutOf(yml)).toMatch(/\n\s+persist-credentials: false$/m);
+      expect(yml).not.toMatch(/^\s*filter:/m);
+    }
   });
 
   it('runs the gate before publishing, and as a warning on pull requests', () => {

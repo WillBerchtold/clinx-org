@@ -1,13 +1,20 @@
 /**
  * An outside document as blocks, for the kit part that draws each block itself (KDoc): the dataset's
  * own markdown files (METHODS.md, DATA_DICTIONARY.md). It reads what they use: headings, paragraphs,
- * bullet lists and tables; bold, code and links inside a line (a link is written as its text).
+ * bullet lists and tables; bold, code and links inside a line (a link to a web address, written
+ * [text](https://…) or <https://…>, is drawn as a link, an autolink keeping its angle brackets as the
+ * document shows them; any other link is written as its text).
  * The text of a block is kept as the document wrote it. The pages that are not on the kit yet draw
  * the same files with src/lib/markdown.ts; this file takes over as they move.
  */
 import { escapeXml, plainText, slugify } from './markdown';
 
-/** One line's marks as HTML. All text is escaped first. */
+// A web address as escaped text: http or https, up to a space, a quote or an angle bracket.
+const WEB = 'https?://(?:(?!&gt;|&lt;|&quot;)[^\\s<>"])+';
+const LINK = new RegExp(`\\[([^\\]]+)\\]\\((${WEB})\\)`, 'g');
+const AUTOLINK = new RegExp(`&lt;(${WEB})&gt;`, 'g');
+
+/** One line's marks as HTML. All text is escaped first, so a link's address is escaped as its href. */
 export function inlineHtml(text: string): string {
   // Code spans first, and nothing inside one is read as a mark, so a tag never crosses another.
   return escapeXml(text)
@@ -15,7 +22,13 @@ export function inlineHtml(text: string): string {
     .map((part) =>
       /^`[^`]+`$/.test(part)
         ? `<code>${part.slice(1, -1)}</code>`
-        : part.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>'),
+        : part
+            // A link to a web address ([text](https://…)) and an autolink (<https://…>) are drawn as links, the
+            // autolink's angle brackets kept as the document shows them; any other link is written as its text.
+            .replace(LINK, '<a href="$2">$1</a>')
+            .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1')
+            .replace(AUTOLINK, '&lt;<a href="$1">$1</a>&gt;')
+            .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>'),
     )
     .join('');
 }

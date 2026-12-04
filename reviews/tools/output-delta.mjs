@@ -38,7 +38,7 @@ const plan = planCarry({ root, reviewsDir, base, baseDist: resolve(baseDist), he
 const sha = (s) => 'sha256:' + createHash('sha256').update(s).digest('hex');
 for (const e of plan) {
   if (e.output !== 'full') e.outcome = carryOutcome(e);
-  console.log(`${e.output.padEnd(9)} ${e.kind} ${e.id}${e.claims ? ' (claims)' : ''}${e.stamp ? ` (dataset stamp ${e.stamp.from.version} → ${e.stamp.to.version})` : ''}${e.outcome ? ` outcome ${e.outcome}` : ''}${e.start && e.output !== 'full' ? ' (carried start: it owes its review)' : ''}${e.output === 'full' ? `: ${e.why}` : e.output === 'reworded' ? `: ${e.hunks.length} hunk(s), hunks ${sha(JSON.stringify(e.hunks))}` : ''}`);
+  console.log(`${e.output.padEnd(9)} ${e.kind} ${e.id}${e.claims ? ' (claims)' : ''}${e.stamp ? ` (dataset stamp ${e.stamp.from.version} → ${e.stamp.to.version})` : ''}${e.checksums ? ` (derived checksums: ${e.checksums.map((c) => c.of).join(', ')})` : ''}${e.outcome ? ` outcome ${e.outcome}` : ''}${e.start && e.output !== 'full' ? ' (carried start: it owes its review)' : ''}${e.output === 'full' ? `: ${e.why}` : e.output === 'reworded' ? `: ${e.hunks.length} hunk(s), hunks ${sha(JSON.stringify(e.hunks))}` : ''}`);
   if (e.output === 'reworded') for (const h of e.hunks) console.log(`            ${h.file}\n              - ${h.old.trim()}\n              + ${h.new.trim()}`);
 }
 const count = (o) => plan.filter((e) => e.output === o).length;

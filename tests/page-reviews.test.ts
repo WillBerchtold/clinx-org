@@ -1326,6 +1326,35 @@ describe('carry-forward across a change readers cannot see, or see only as rewor
       expect(cmp(PAGE('Maine posts a summary.', foot(from)), PAGE('Maine posts a summary.', foot(to)))).toBe('identical');
     });
 
+    describe('a derived checksum (a linked file\'s sha256 printed on the page)', () => {
+      const hex = (t: string): string => createHash('sha256').update(t).digest('hex');
+      const DL = (h: string, href = '/data/rows.csv') => `<li><a href="${href}" download>Download</a><span class="hash">${h}</span></li>`;
+      const files = (a: string, b: string, path = 'data/rows.csv') => { write(join(baseDist, path), a); write(join(headDist, path), b); };
+      it('lets the checksum change to the linked file\'s sha256 in this build, computed from the two built files', () => {
+        files('a\n1\n', 'a\n2\n');
+        expect(compare(PAGE('Maine posts a summary.', DL(hex('a\n1\n'))), PAGE('Maine posts a summary.', DL(hex('a\n2\n')))))
+          .toEqual({ output: 'identical', checksums: [{ file: 'registry/index.html', of: 'data/rows.csv', old: hex('a\n1\n'), new: hex('a\n2\n') }] });
+      });
+      it('sends a checksum that is not the built file\'s sha256 (either side), or has no link to its file, to a full review', () => {
+        files('a\n1\n', 'a\n2\n');
+        expect(compare(PAGE('x', DL(hex('a\n1\n'))), PAGE('x', DL(hex('a\n3\n')))).output).toBe('full');
+        expect(compare(PAGE('x', DL(hex('a\n0\n'))), PAGE('x', DL(hex('a\n2\n')))).output).toBe('full');
+        expect(compare(PAGE('x', `<span>${hex('a\n1\n')}</span>`), PAGE('x', `<span>${hex('a\n2\n')}</span>`)).output).toBe('full');
+        // A link that leaves the build folder is never followed.
+        expect(compare(PAGE('x', DL(hex('a\n1\n'), '/../base-dist/data/rows.csv')), PAGE('x', DL(hex('a\n2\n'), '/../base-dist/data/rows.csv'))).output).toBe('full');
+      });
+      it('keeps every other change on the page: a reworded sentence is still a hunk, a changed value still full', () => {
+        files('a\n1\n', 'a\n2\n');
+        const r = compare(PAGE('Maine posts a summary.', DL(hex('a\n1\n'))), PAGE('Maine posts each report and a summary.', DL(hex('a\n2\n'))));
+        expect(r.output).toBe('reworded');
+        expect(r.hunks).toEqual([{ file: 'registry/index.html', old: 'Maine posts a summary.', new: 'Maine posts each report and a summary.' }]);
+        expect(r.checksums).toHaveLength(1);
+        expect(compare(PAGE('x', DL(hex('a\n1\n')) + '<td>12</td>'), PAGE('x', DL(hex('a\n2\n')) + '<td>13</td>')).output).toBe('full');
+        // The old checksum printed a second time, elsewhere, as a value: not derived.
+        expect(compare(PAGE('x', DL(hex('a\n1\n')) + `<p>${hex('a\n1\n')}</p>`), PAGE('x', DL(hex('a\n2\n')) + `<p>${hex('a\n1\n')}</p>`)).output).toBe('full');
+      });
+    });
+
     it('sends a missing build, or a file added or dropped, to a full review', () => {
       expect(compareOutputs(baseDist, headDist, [], ['registry/index.html']).output).toBe('full');
       page(baseDist, 'a.html', 'x');
@@ -1524,6 +1553,91 @@ describe('carry-forward across a change readers cannot see, or see only as rewor
       expect(stateOf('index').problems.join(' ')).toMatch(/not the output carried/);
       commit('the change, with its carried records');
       expect(stateOf('index').problems.join(' ')).toMatch(/not the output carried/);
+    });
+
+    describe('a derived checksum on a page', () => {
+      const hex = (t: string): string => createHash('sha256').update(t).digest('hex');
+      const DL = (h: string, href = '/data/rows.csv') => `<p>Maine</p><a href="${href}" download>Download</a><span class="hash">${h}</span>`;
+      /** The home page prints the sha256 of /data/rows.csv; the change's build of that file differs. */
+      const withChecksum = ({ href = '/data/rows.csv', file = 'data/rows.csv', words = '' } = {}): void => {
+        setUp();
+        write(join(baseDist, file), 'a\n1\n');
+        write(join(headDist, file), 'a\n2\n');
+        page(baseDist, 'index.html', DL(hex('a\n1\n'), href));
+        page(headDist, 'index.html', DL(hex('a\n2\n'), href) + words);
+      };
+      const forge = (mut: (c: Record<string, unknown>) => void): void => {
+        const path = join(reviews, recordPathOf('index'));
+        const rec = JSON.parse(readFileSync(path, 'utf8'));
+        mut(rec.carry);
+        rec.carry.rerun.outcome = carryOutcome(rec.carry);
+        write(path, JSON.stringify(rec));
+      };
+
+      it('carries the page as identical, with the checksum, while the file\'s endpoint passes at its current hash', () => {
+        withChecksum();
+        const e = plan().find((x) => x.id === 'index')!;
+        expect([e.output, e.checksums]).toEqual(['identical', [{ file: 'index.html', of: 'data/rows.csv', old: hex('a\n1\n'), new: hex('a\n2\n') }]]);
+        carryAll();
+        expect([stateOf('index').state, stateOf('index').carried]).toEqual(['pass', 'identical']);
+      });
+
+      it('blocks a checksum that is not the built file\'s sha256 (the gate hashes the file itself)', () => {
+        withChecksum();
+        carryAll();
+        forge((c) => { (c.checksums as { new: string }[])[0]!.new = hex('a\n3\n'); });
+        expect(stateOf('index').state).toBe('block');
+        expect(stateOf('index').problems.join(' ')).toMatch(/is not the sha256 of the built file data\/rows\.csv/);
+      });
+
+      it('blocks a checksum said to be on a page that is not the unit\'s own', () => {
+        withChecksum();
+        carryAll();
+        forge((c) => { (c.checksums as { file: string }[])[0]!.file = 'other/index.html'; });
+        expect(stateOf('index').state).toBe('block');
+        expect(stateOf('index').problems.join(' ')).toMatch(/names the page other\/index\.html, which is not one of this unit's built files/);
+      });
+
+      it('blocks a carry whose checksums are not a list, without throwing', () => {
+        withChecksum();
+        carryAll();
+        forge((c) => { c.checksums = 7; });
+        expect(stateOf('index').state).toBe('block');
+        expect(stateOf('index').problems.join(' ')).toMatch(/carry\.checksums must list each derived checksum/);
+      });
+
+      it('blocks when no endpoint unit builds the checksummed file', () => {
+        withChecksum({ href: '/files/rows.bin', file: 'files/rows.bin' });
+        expect(plan().find((x) => x.id === 'index')!.checksums?.[0]?.of).toBe('files/rows.bin');
+        carryAll();
+        expect(stateOf('index').state).toBe('block');
+        expect(stateOf('index').problems.join(' ')).toMatch(/no endpoint unit builds files\/rows\.bin/);
+      });
+
+      it('blocks when the file\'s endpoint has no passing review at its current hash: none, or a FAIL', () => {
+        withChecksum();
+        carryAll();
+        rmSync(join(reviews, recordPathOf('data/rows.csv', 'endpoint')));
+        expect(stateOf('index').state).toBe('block');
+        expect(stateOf('index').problems.join(' ')).toMatch(/derived only while its endpoint data\/rows\.csv passes at its current hash, and it does not \(owes\)/);
+        endpointRecord('data/rows.csv', { verdict: 'FAIL', rubric: { E1: { result: 'FAIL', note: 'Served as text/plain.', fix: ['Serve text/csv.'] } } });
+        expect(stateOf('index').state).toBe('block');
+        expect(stateOf('index').problems.join(' ')).toMatch(/and it does not \(owes\)|and it does not \(block\)/);
+        endpointRecord('data/rows.csv');
+        expect(stateOf('index').state).toBe('pass');
+      });
+
+      it('still needs the review of any other change on the same page', () => {
+        withChecksum({ words: '<p>Maine posts each report and a summary.</p>' });
+        page(baseDist, 'index.html', DL(hex('a\n1\n')) + '<p>Maine posts a summary.</p>');
+        const e = plan().find((x) => x.id === 'index')!;
+        expect([e.output, e.hunks, e.checksums?.length]).toEqual(['reworded', [{ file: 'index.html', old: 'Maine posts a summary.', new: 'Maine posts each report and a summary.' }], 1]);
+        carryAll(false);
+        expect(stateOf('index').state).toBe('block');
+        expect(stateOf('index').problems.join(' ')).toMatch(/carry.review must be an independent checker/);
+        carryAll();
+        expect([stateOf('index').state, stateOf('index').carried]).toEqual(['pass', 'reworded']);
+      });
     });
 
     describe('a unit that still owes its review', () => {

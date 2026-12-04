@@ -441,6 +441,30 @@ review. So is the stamp anywhere else on a page. The rule covers the footer stam
 a link. The footer's "Filings retrieved" date beside it is a value too: a sync that moves it sends the pages
 to a full review.
 
+**Derived checksums.** A page that links to a file and prints its sha256 (each download on `/data/`) prints a
+new checksum whenever that file changes, even when only a sentence in it changed. Such a checksum is
+derived, not a value. The comparison allows it when all of these hold:
+- the page links to the file (`href="/…"`, the same link in both builds, inside the build folder). The
+  checksum may be anywhere on the page, not only next to the link: what counts is that it is the file's true
+  sha256;
+- the old checksum is the sha256 of that file in the base build, and the new one is its sha256 in this
+  build. The tool computes both from the built files; a printed hex string is never taken on trust;
+- each appears the same number of times on its side, so a checksum cannot stand in for a value printed
+  elsewhere.
+
+Each one is replaced by the same mark on both sides, and the rest of the page is compared as before. Any
+other change on the page stays a hunk to review, or a full review. The record carries
+`carry.checksums: [{ "file": "data/index.html", "of": "data/340b-reporting-states.json", "old": "…", "new": "…" }]`,
+which is part of the outcome the checker's re-run attests. The gate then checks, on the build:
+- `new` is the sha256 the gate computes from the built file `of`, and the page prints it;
+- an endpoint unit builds `of`;
+- that endpoint passes (a review, or a valid carry) at its current hash. A changed file is reviewed as its
+  own endpoint; the checksum of it is derived only from a reviewed file.
+
+If any of these fails, the unit blocks, and so does a carry this change adds. A page whose only change is
+such a checksum carries as identical with `checksums`, as the dataset stamp does. That also holds for the shared
+unit's pages, and for the shared claims record's carried start.
+
 The stamp and `carry.covered` are checked against the tree where the carried record was written: the
 working tree while the record is not committed, else the last commit that changed it, read from git. So they
 hold in every later run, on a branch or on main, after any number of later commits.

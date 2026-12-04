@@ -98,6 +98,8 @@ export function checkReviews(opts: { root: string; reviewsDir: string; pin?: str
 
 export type CarryOutput = 'identical' | 'reworded';
 export interface Hunk { file: string; old: string; new: string }
+/** A linked file's sha256 printed on a page, changed from its sha256 in the base build to this build's. */
+export type DerivedChecksum = { file: string; of: string; old: string; new: string };
 export type Comparison = { output: 'identical' } | { output: 'reworded'; hunks: Hunk[] } | { output: 'full'; why: string };
 export const CARRY_OUTPUTS: CarryOutput[];
 export function unitOutputs(root: string, dist: string): Map<string, string[]>;
@@ -106,7 +108,9 @@ export interface DatasetStamp { version: string; commit: string }
 export function datasetStamp(s: DatasetStamp): string;
 export function stampOf(sourceText: string): DatasetStamp | null;
 export function stampProblems(stamp: unknown, opts: { root: string; base: string; commits: { show: (commit: string, path: string) => string | null }; datasetShape?: (files: Record<string, string>) => string[] }): string[];
-export function compareOutputs(baseDist: string, headDist: string, baseFiles: string[] | undefined, headFiles: string[] | undefined, opts?: { stamp?: { from: DatasetStamp; to: DatasetStamp } | null }): Comparison & { hunks?: Hunk[]; why?: string; stamp?: { from: DatasetStamp; to: DatasetStamp } };
+export function compareOutputs(baseDist: string, headDist: string, baseFiles: string[] | undefined, headFiles: string[] | undefined, opts?: { stamp?: { from: DatasetStamp; to: DatasetStamp } | null }): Comparison & { hunks?: Hunk[]; why?: string; stamp?: { from: DatasetStamp; to: DatasetStamp }; checksums?: DerivedChecksum[] };
+export function endpointOf(outputs: Map<string, string[]> | null, file: string): string | null;
+export function checksumProblems(list: unknown, opts: { dist: string; outputs: Map<string, string[]> | null; files?: string[] | null }): string[];
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function carryProblems(record: Record<string, any>, opts: { kind: Kind; unitKind?: Kind; hashKind?: string; id: string; hash: string; root: string; recordRel: string; dist?: string; outputs?: Map<string, string[]>; context?: string; commits: unknown; mode?: 'record' | 'start'; startHash?: string; mainRef?: string; reviewsDir?: string; datasetShape?: (files: Record<string, string>) => string[]; teamDir?: string | null; today?: string }): string[];
 export function sharedOutputs(outputs: Map<string, string[]>, covered: string[]): string[];
@@ -122,6 +126,8 @@ export interface CarryPlanEntry {
   claims?: boolean;
   /** Set when the footer's dataset stamp changed from the dataset synced at base to the one synced now. */
   stamp?: { from: DatasetStamp; to: DatasetStamp };
+  /** Set when a page's printed sha256 of a linked file changed to that file's sha256 in this build. */
+  checksums?: DerivedChecksum[];
   id: string;
   from: string;
   hash: string;

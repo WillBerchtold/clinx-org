@@ -706,13 +706,53 @@ export function stampProblems(stamp, { root, base, commits, datasetShape = datas
   return [];
 }
 
+const HEX64 = /\b[0-9a-f]{64}\b/g;
+const hexOf = (buf) => createHash('sha256').update(buf).digest('hex');
+
+/** A page that links to a file and prints its sha256 (the downloads on /data/) changes that checksum whenever
+ *  the file changes. Such a checksum is derived, not a value: it changed from the sha256 of the linked file in
+ *  the base build to the sha256 of the same file in this build, as computed here from the two built files.
+ *  Each one found is swapped for the same mark on both sides (so the rest of the page is compared as before)
+ *  and listed as { file, of, old, new }. Anything else that differs stays a normal hunk or a full review. */
+function derivedChecksums(file, ta, tb, baseDist, headDist) {
+  const found = [];
+  const inA = new Set(ta.match(HEX64) ?? []);
+  const inB = new Set(tb.match(HEX64) ?? []);
+  const gone = new Set([...inA].filter((h) => !inB.has(h)));
+  const came = new Set([...inB].filter((h) => !inA.has(h)));
+  if (!gone.size || !came.size) return { ta, tb, found };
+  const links = (t) => new Set([...t.matchAll(/\shref\s*=\s*"(\/[^"#?]+)"/gi)].map((m) => m[1]).filter((h) => !h.endsWith('/') && !/\.html?$/i.test(h)));
+  const linkedA = links(ta);
+  for (const href of [...links(tb)].filter((h) => linkedA.has(h)).sort()) {
+    let rel;
+    try { rel = decodeURIComponent(href.slice(1)); } catch { continue; }
+    if (rel.split('/').some((x) => x === '..' || x === '.' || x === '')) continue;
+    const a = join(baseDist, rel);
+    const b = join(headDist, rel);
+    if (!existsSync(a) || !existsSync(b) || !statSync(a).isFile() || !statSync(b).isFile()) continue;
+    const oldHex = hexOf(readFileSync(a));
+    const newHex = hexOf(readFileSync(b));
+    if (oldHex === newHex || !gone.has(oldHex) || !came.has(newHex)) continue;
+    // The same number of times on each side, so a checksum cannot stand in for a value printed elsewhere.
+    if (ta.split(oldHex).length !== tb.split(newHex).length) continue;
+    const mark = `\u0000checksum:${rel}\u0000`;
+    ta = ta.split(oldHex).join(mark);
+    tb = tb.split(newHex).join(mark);
+    found.push({ file, of: rel, old: oldHex, new: newHex });
+  }
+  return { ta, tb, found };
+}
+
 /** Compares one unit's built files in two builds: { output: 'identical' }, { output: 'reworded', hunks }, or
  *  { output: 'full', why }. With `stamp` ({ from, to }: the dataset synced at base and now), the footer's
- *  dataset stamp (one per page, inside <footer>) may change from `from` to `to`; the result then has `stamp`. */
+ *  dataset stamp (one per page, inside <footer>) may change from `from` to `to`; the result then has `stamp`.
+ *  A linked file's sha256 printed on the page may change to that file's sha256 in this build (a derived checksum,
+ *  see derivedChecksums); the result then has `checksums`. */
 export function compareOutputs(baseDist, headDist, baseFiles, headFiles, { stamp = null } = {}) {
   if (!baseFiles?.length || !headFiles?.length) return { output: 'full', why: 'no built files to compare (a missing build means a full review)' };
   if (baseFiles.join('\n') !== headFiles.join('\n')) return { output: 'full', why: 'the unit builds a different set of files' };
   const hunks = [];
+  const checksums = [];
   let stamped = false;
   const MARK = '\u0000dataset-stamp\u0000';
   for (const f of headFiles) {
@@ -733,18 +773,52 @@ export function compareOutputs(baseDist, headDist, baseFiles, headFiles, { stamp
         if (ta === tb) continue;
       }
     }
+    if (/\.html$/i.test(f)) {
+      const d = derivedChecksums(f, ta, tb, baseDist, headDist);
+      if (d.found.length) {
+        ({ ta, tb } = d);
+        checksums.push(...d.found);
+        if (ta === tb) continue;
+      }
+    }
     const why = /\.html$/i.test(f) ? htmlRuns(f, ta, tb, hunks)
       : /\.json$/i.test(f) ? jsonRuns(f, ta, tb, hunks)
       : /\.csv$/i.test(f) ? csvRuns(f, ta, tb, hunks)
       : `${f} differs, and only HTML, JSON and CSV files can be reworded`;
     if (why) return { output: 'full', why };
   }
-  const st = stamped ? { stamp } : {};
+  const st = { ...(stamped ? { stamp } : {}), ...(checksums.length ? { checksums } : {}) };
   return hunks.length ? { output: 'reworded', hunks, ...st } : { output: 'identical', ...st };
 }
 
 /** What an independent re-run of the comparison attests for one unit: its output, both digests and the hunks. */
-export const carryOutcome = (c) => sha(JSON.stringify({ output: c?.output, baseDigest: c?.baseDigest, digest: c?.digest, hunks: c?.hunks ?? [], ...(c?.stamp ? { stamp: c.stamp } : {}), ...(c?.covered ? { covered: c.covered } : {}) }));
+export const carryOutcome = (c) => sha(JSON.stringify({ output: c?.output, baseDigest: c?.baseDigest, digest: c?.digest, hunks: c?.hunks ?? [], ...(c?.stamp ? { stamp: c.stamp } : {}), ...(c?.checksums ? { checksums: c.checksums } : {}), ...(c?.covered ? { covered: c.covered } : {}) }));
+
+/** The endpoint unit that builds a file (its id), or null. */
+export function endpointOf(outputs, file) {
+  for (const [key, files] of outputs ?? []) if (key.startsWith('endpoint:') && files.includes(file)) return key.slice('endpoint:'.length);
+  return null;
+}
+
+/** Problems with a carry's derived checksums (see derivedChecksums), checked on this build: each is the sha256
+ *  the gate computes from the built file it names, it is printed on its page, and an endpoint unit builds that
+ *  file. That the endpoint passes at its current hash is checked once every unit's state is known (checkAll). */
+export function checksumProblems(list, { dist, outputs, files = null }) {
+  const HEX = /^[0-9a-f]{64}$/;
+  if (!Array.isArray(list) || !list.length || !list.every((x) => x && nonEmpty(x.file) && nonEmpty(x.of) && HEX.test(x.old ?? '') && HEX.test(x.new ?? '') && x.old !== x.new)) return ['carry.checksums must list each derived checksum: { file, of, old, new } (64 hex digits each, old and new different)'];
+  const p = [];
+  for (const c of list) {
+    const label = `the checksum ${c.new.slice(0, 12)}… on ${c.file}`;
+    if (c.of.split('/').some((x) => x === '..' || x === '.' || x === '')) { p.push(`${label} names ${c.of}, which is not a file in the build`); continue; }
+    if (c.file.split('/').some((x) => x === '..' || x === '.' || x === '') || (files && !files.includes(c.file))) { p.push(`${label} names the page ${c.file}, which is not one of this unit's built files`); continue; }
+    const file = join(dist, c.of);
+    if (!existsSync(file) || !statSync(file).isFile() || hexOf(readFileSync(file)) !== c.new) { p.push(`${label} is not the sha256 of the built file ${c.of}: a full review`); continue; }
+    const page = join(dist, c.file);
+    if (!existsSync(page) || !readFileSync(page, 'utf8').includes(c.new)) p.push(`${label} is not printed on that page in the build`);
+    if (!endpointOf(outputs, c.of)) p.push(`no endpoint unit builds ${c.of}, so ${label} is not derived from a reviewed file: a full review`);
+  }
+  return p;
+}
 
 /** The shared unit's built files: every page, less the pages of the templates in `covered`. */
 export function sharedOutputs(outputs, covered) {
@@ -865,7 +939,8 @@ export function carryProblems(record, { kind, unitKind = kind, hashKind = unitKi
   if (p.length) return p;
 
   if (c.output === 'identical') {
-    if (c.baseDigest === c.digest ? c.stamp !== undefined : c.stamp === undefined) p.push('an identical carry has the same output digest at base and head (or differs only by the dataset stamp, carry.stamp)');
+    const allowed = c.stamp !== undefined || c.checksums !== undefined;
+    if (c.baseDigest === c.digest ? allowed : !allowed) p.push('an identical carry has the same output digest at base and head (or differs only by the dataset stamp, carry.stamp, or derived checksums, carry.checksums)');
     if (c.hunks !== undefined || c.review !== undefined) p.push('an identical carry has no hunks and no review');
   } else {
     if (c.baseDigest === c.digest) p.push('a reworded carry has a different output at base and head');
@@ -1011,6 +1086,7 @@ export function carryProblems(record, { kind, unitKind = kind, hashKind = unitKi
   // require once it is on main: so a carry that passes here does not turn red after landing.
   if (unitKind === 'shared' && !onMainNow && commits.differs(c.base, mainRef) !== false) return [`carry.base ${c.base.slice(0, 12)} is not main's top (${mainRef}) apart from reviews/: rebase onto main, rebuild and carry again`];
   if (outputDigest(dist, files) !== c.digest) return [`the ${unitKind}'s built output is not the output carried (carry.digest): compare the builds again with reviews/tools/output-delta.mjs`];
+  if (c.checksums !== undefined) p.push(...checksumProblems(c.checksums, { dist, outputs, files }));
   if (c.output === 'reworded') for (const h of c.hunks) if (!hunkInFile(dist, h)) p.push(`the reworded text "${h.new.trim().slice(0, 60)}" is not in ${h.file.split(' ')[0]}`);
   return p;
 }
@@ -1119,6 +1195,7 @@ export function carriedRecord(entry, baseRecord, { base, head }) {
       context: entry.context,
       ...(entry.output === 'reworded' ? { hunks: entry.hunks } : {}),
       ...(entry.stamp ? { stamp: entry.stamp } : {}),
+      ...(entry.checksums ? { checksums: entry.checksums } : {}),
       ...(entry.covered ? { covered: entry.covered } : {}),
     },
   };
@@ -1579,10 +1656,22 @@ function checkAll({ root, reviewsDir, pin, sweepPin, sweepBase, mainRef, exempti
   const carryFailed = new Set();
   const fromMain = (path) => { const rel = posix(relative(root, path)); const now = existsSync(path) ? readFileSync(path, 'utf8') : null; return now !== null && commits.show(mainRef, rel) !== now; };
   const failed = (keys, path, p) => { if (p.length && fromMain(path)) for (const k of keys) carryFailed.add(k); return p; };
+  // A carry with derived checksums stands only while each checksummed file's endpoint passes at its current hash:
+  // checked once every unit's state is known, below.
+  const derived = [];
+  const needs = (keys, rec, p, path) => {
+    const list = rec?.carry?.checksums;
+    if (p.length || list === undefined) return p;
+    // Checked in full by checksumProblems; a carry already on main whose context moved skips that, so the shape is checked here too.
+    if (!Array.isArray(list) || !list.every((x) => x && nonEmpty(x.file) && nonEmpty(x.of))) return ['carry.checksums must list each derived checksum: { file, of, old, new }'];
+    derived.push({ keys, checksums: list, path });
+    return p;
+  };
   const carry = (rec, { kind, unitKind, hashKind = unitKind, id, hash, inputs, recordPath }) => {
     if (rec?.carry === undefined) return [];
     if (outputs === null) outputs = dist && existsSync(dist) ? unitOutputs(root, dist) : new Map();
-    return failed([`${kind === 'claims' ? 'claims' : kind}|${kind === 'claims' && unitKind === 'shared' ? `shared/${id}` : id}`], recordPath, carryProblems(rec, { kind, unitKind, hashKind, id, hash, root, recordRel: posix(relative(root, recordPath)), dist, outputs, context: carryContext(root, inputs, versions, shapes), commits, mainRef, reviewsDir, datasetShape, teamDir, today }));
+    const keys = [`${kind === 'claims' ? 'claims' : kind}|${kind === 'claims' && unitKind === 'shared' ? `shared/${id}` : id}`];
+    return needs(keys, rec, failed(keys, recordPath, carryProblems(rec, { kind, unitKind, hashKind, id, hash, root, recordRel: posix(relative(root, recordPath)), dist, outputs, context: carryContext(root, inputs, versions, shapes), commits, mainRef, reviewsDir, datasetShape, teamDir, today })), recordPath);
   };
   // A carried shared record's provenance is checked at carry.base, so its paths are the shared files there as well
   // as here: a shared file the carry removed or added still counts.
@@ -1617,7 +1706,7 @@ function checkAll({ root, reviewsDir, pin, sweepPin, sweepBase, mainRef, exempti
       try { sc = JSON.parse(readFileSync(startFile, 'utf8')); } catch { /* reported below */ }
       // A template's carried start also keeps its claims review unchanged since the gate started: both count.
       // One left on main from an earlier hash is stale: its file is main's, so it is not marked.
-      const scProblems = failed([`${kind}|${id}`, `claims|${id}`], startFile, sc === null ? ['the carried start is not valid JSON'] : carryProblems(sc, { kind, unitKind: kind, id, hash, root, recordRel: posix(relative(root, startFile)), dist, outputs: (outputs ??= dist && existsSync(dist) ? unitOutputs(root, dist) : new Map()), context: carryContext(root, inputs, versions, shapes), commits, mode: 'start', startHash: was, mainRef, reviewsDir, datasetShape, teamDir, today }));
+      const scProblems = needs([`${kind}|${id}`, `claims|${id}`], sc, failed([`${kind}|${id}`, `claims|${id}`], startFile, sc === null ? ['the carried start is not valid JSON'] : carryProblems(sc, { kind, unitKind: kind, id, hash, root, recordRel: posix(relative(root, startFile)), dist, outputs: (outputs ??= dist && existsSync(dist) ? unitOutputs(root, dist) : new Map()), context: carryContext(root, inputs, versions, shapes), commits, mode: 'start', startHash: was, mainRef, reviewsDir, datasetShape, teamDir, today })), startFile);
       if (scProblems.length === 0) startCarried = true;
       else startProblems = scProblems.map((x) => `carried start: ${x}`);
     }
@@ -1636,7 +1725,7 @@ function checkAll({ root, reviewsDir, pin, sweepPin, sweepBase, mainRef, exempti
       if (claimsWas !== claimsHash && claimsStartFile && existsSync(claimsStartFile)) {
         let sc = null;
         try { sc = JSON.parse(readFileSync(claimsStartFile, 'utf8')); } catch { /* reported below */ }
-        const scProblems = failed([`claims|${claimsId}`], claimsStartFile, sc === null ? ['the carried start is not valid JSON'] : carryProblems(sc, { kind: 'claims', unitKind: 'shared', hashKind: 'shared-text', id, hash: claimsHash, root, recordRel: posix(relative(root, claimsStartFile)), dist, outputs: (outputs ??= dist && existsSync(dist) ? unitOutputs(root, dist) : new Map()), context: carryContext(root, inputs, versions, shapes), commits, mode: 'start', startHash: claimsWas, mainRef, reviewsDir, datasetShape, teamDir, today }));
+        const scProblems = needs([`claims|${claimsId}`], sc, failed([`claims|${claimsId}`], claimsStartFile, sc === null ? ['the carried start is not valid JSON'] : carryProblems(sc, { kind: 'claims', unitKind: 'shared', hashKind: 'shared-text', id, hash: claimsHash, root, recordRel: posix(relative(root, claimsStartFile)), dist, outputs: (outputs ??= dist && existsSync(dist) ? unitOutputs(root, dist) : new Map()), context: carryContext(root, inputs, versions, shapes), commits, mode: 'start', startHash: claimsWas, mainRef, reviewsDir, datasetShape, teamDir, today })), claimsStartFile);
         if (scProblems.length === 0) claimsStartCarried = true;
         else claimsStartProblems = scProblems.map((x) => `carried start: ${x}`);
       }
@@ -1675,6 +1764,20 @@ function checkAll({ root, reviewsDir, pin, sweepPin, sweepBase, mainRef, exempti
       else results.push({ id, kind, state: 'block', problems: unchanged ? why : [was ? 'changed since the gate started' : `new ${kind}`, ...startProblems, ...why] });
     }
     if (claimsResult) results.push(claimsResult);
+  }
+  // Derived checksums: each checksummed file's endpoint must pass (a review, a correction, or a valid carry) at
+  // its current hash. Otherwise the units whose carry rests on it block.
+  const endpointState = new Map(results.filter((r) => r.kind === 'endpoint').map((r) => [r.id, r.state]));
+  for (const d of derived) {
+    const why = [];
+    for (const c of d.checksums) {
+      const e = endpointOf(outputs, c.of);
+      if (e && endpointState.get(e) !== 'pass') why.push(`the checksum of ${c.of} on ${c.file} is derived only while its endpoint ${e} passes at its current hash, and it does not (${endpointState.get(e) ?? 'no state'}): review the endpoint`);
+    }
+    if (!why.length) continue;
+    // A carry this change adds or changes fails the run, as any failed carry does.
+    if (fromMain(d.path)) for (const k of d.keys) carryFailed.add(k);
+    for (const r of results) if (d.keys.includes(`${r.kind}|${r.id}`)) { r.state = 'block'; r.problems = [...r.problems, ...why]; delete r.carried; }
   }
   for (const r of results) if (carryFailed.has(`${r.kind}|${r.id}`)) r.carryFailed = true;
   return results;

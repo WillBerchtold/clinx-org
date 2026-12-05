@@ -1,0 +1,33 @@
+{
+  "endpoint": "data/340b-reporting-states.json",
+  "hash": "sha256:6b5ffe0f15aaf0eb31f4de8d21ed74091875a01f1ab01c3f817b017657439534",
+  "date": "2026-12-04",
+  "verdict": "PASS",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-me-c",
+    "run": "ad0908a1ea7a3677d",
+    "date": "2026-12-04"
+  },
+  "builder": {
+    "agent": "git:0374b6d"
+  },
+  "samples": [
+    "/data/340b-reporting-states.json"
+  ],
+  "summary": "One file, so largest and smallest are the same. It parses, its keys are exactly the ones the Data page's entry now names, in the same order, with one object per state (11) and no placeholder text. The only null is the documented scorecard_url. Live header not checked.",
+  "rubric": {
+    "E1": {
+      "result": "PASS",
+      "note": "curl -I on the served build returns 200 with Content-Type: application/json, the type the rubric names for JSON. The preview server ignores the host's header rules, and public/_headers has no rule for this file (its only /data/ rule is for CSV), so the live header is unchecked. The name says what it holds. It is not a dated extract; the file carries its own updated date (2026-11-16)."
+    },
+    "E2": {
+      "result": "PASS",
+      "note": "The keys the /data/ entry documents are about, updated, groups (id, label, description) and states (state, name, group, on_clinx, what_is_public, where_it_stands, scorecard_url, sources with label and url). The file has exactly those at those levels, in that order. 11 states with unique codes, all 8 state keys on every object. Every group id used by a state exists in groups (4). scorecard_url is a real JSON null in 5 of 11 objects (HI, IN, CO, IL, WA, exactly the states with on_clinx false) and filled in the other 6, so no column is empty in every row, and null is documented on the page. No undefined, NaN, [object Object] or string 'null'. updated is YYYY-MM-DD. No money column. Maine's where_it_stands carries the new sentence."
+    },
+    "E3": {
+      "result": "PASS",
+      "note": "Fetched with curl from the served build and parsed with Python's json module: it parses, with 4 top-level keys, 4 groups and 11 states. Every source has a label and an https url. The file ends with a newline."
+    }
+  }
+}

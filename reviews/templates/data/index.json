@@ -1,61 +1,62 @@
 {
   "template": "data/index",
   "kind": "correction",
-  "hash": "sha256:5e716c9ed300c13c646b2096c63f91c1a4885c824202089fab5f079dd4e3d788",
+  "hash": "sha256:74458671efcaeec380aaaf19839f18669d558ae399a02b0dd1a7bf451deda6b0",
   "date": "2026-12-04",
   "verdict": "FAIL",
   "reviewer": {
     "role": "checker",
-    "agent": "checker-corr-rb-b",
-    "run": "a32edd94e59c714ff",
-    "date": "2026-12-04"
+    "agent": "checker-me-c",
+    "run": "ad0908a1ea7a3677d",
+    "date": "2026-12-04",
+    "model": "model-b"
   },
   "builder": {
-    "agent": "git:2ef5f1d"
+    "agent": "git:0374b6d"
   },
   "samples": [
     "/data/"
   ],
-  "summary": "Delta over main's correction record (hash f85c941b..., run abbc8412060b84115, the review of the dataset 0.9.1 sync). The diff removes the page's two correction sections ('Corrections, 3 Dec 2026' on the bills counts and 'Corrections, 1 Dec 2026' on the opening) and rewords the 'Ask through an AI assistant' paragraph. The Dataset JSON-LD description (structured-data.ts) now matches the visible lede. Both removed corrections are in the log at /corrections/ (two entries under /data/ dated 2026-12-01; the bills entries under /bills/). No item that passed now fails, and the nine owed items still fail as on main; Q4 loses only its corrections-length point. Doubts: the claims record for data/index is still at the old-base hash 70fa5a40..., not 5e716c9e..., so correction condition 1 is not met until a claims verify exists at the new hash; the guard refused my read-only diff of the two built pages, so 'nothing else moved' rests on the source diff, greps and the measurements.",
+  "summary": "Delta over main's correction record. The diff adds two sentences to the entry for 340b-reporting-states.json naming the file's keys; every key named exists at the level said, none is left out, and the null rule is true. The page fails the same nine items as on main; none newly fails.",
   "delta": {
-    "of": "sha256:f85c941b19451d14d59db90234b73df45f2bb5c4d58a5333390aea32f954b584",
-    "run": "abbc8412060b84115",
-    "diff": "03059b3..2ef5f1d",
+    "of": "sha256:5e716c9ed300c13c646b2096c63f91c1a4885c824202089fab5f079dd4e3d788",
+    "run": "a32edd94e59c714ff",
+    "diff": "90d85b2..0374b6d",
     "fixed": []
   },
   "rubric": {
     "U1": {
       "result": "FAIL",
-      "note": "carried from abbc8412060b84115; untouched by the diff. sample1-1366-dark-first-screen.png: title 'Data', the lede on how figures are kept, two buttons and the On this page list; no reader is named.",
+      "note": "carried from a32edd94e59c714ff; untouched by the diff. The lede still names no reader.",
       "fix": [
         "src/pages/data/index.astro lede: open with who uses the files and for what, then give the as-filed caveats."
       ]
     },
     "U2": {
       "result": "N/A",
-      "note": "Not a data page: a downloads hub with nothing to pick or compare."
+      "note": "carried from a32edd94e59c714ff; untouched by the diff. Not a data page: a downloads hub with nothing to pick or compare."
     },
     "U3": {
       "result": "FAIL",
-      "note": "carried from abbc8412060b84115; untouched by the diff. The 340B downloads list gives no date on any file's line.",
+      "note": "carried from a32edd94e59c714ff; untouched by the diff. The 340B downloads list gives no retrieval date on any file's line.",
       "fix": [
         "src/pages/data/index.astro files list: show the retrieval date and source page on each 340B file's line."
       ]
     },
     "U4": {
       "result": "N/A",
-      "note": "Not a data page; it states no findings, only file descriptions, sizes and checksums."
+      "note": "carried from a32edd94e59c714ff; untouched by the diff. Not a data page; it states no findings."
     },
     "U5": {
       "result": "FAIL",
-      "note": "carried from abbc8412060b84115. Re-measured: page height 35,529 px at 1366 and 54,868 px at 375 (36,111 and 55,906 on main; the drop is the two removed sections). The data dictionary is still a long run of open tables.",
+      "note": "Re-measured: page height 35,622 px at 1366 and 55,030 at 375 (main 35,529 and 54,868; the rise is the two added sentences). The data dictionary is still a long run of open tables.",
       "fix": [
         "Close each dictionary file in a details element or move the dictionary to its own page, and add a one-line point per file."
       ]
     },
     "S1": {
       "result": "FAIL",
-      "note": "Re-measured, the same as main: gapHistogram at 1366 has 16 px (25), 28 (18), 32 (32) and 48 (18), plus 50.8, 73.9, 97.1 and 120.3 px in the dictionary; at 375 also 47.6 to 243.4 px.",
+      "note": "Re-measured, the same set as main: 1366 gapHistogram has 16 px (25), 28 (18), 32 (32), 48 (18) plus 50.8, 73.9, 97.1 and 120.3 px in the dictionary; at 375 also 47.6 and 91.1 px.",
       "fix": [
         "data CSS: use one spacing token between sibling blocks in .split-body and in the dictionary prose."
       ]
@@ -66,7 +67,7 @@
     },
     "S3": {
       "result": "FAIL",
-      "note": "carried from abbc8412060b84115; untouched by the diff. The '340B data' and 'Health centers data' buttons still repeat On this page items 01 and 02 (sample1-1366-dark-first-screen.png). On this page lists 01-07 with no corrections entry on either build, so nothing is left pointing at a removed section.",
+      "note": "carried from a32edd94e59c714ff; untouched by the diff. The '340B data' and 'Health centers data' buttons still repeat On this page items 01 and 02.",
       "fix": [
         "Remove the two buttons or the first two On this page items.",
         "Give the dictionary the full width or a side key."
@@ -74,14 +75,14 @@
     },
     "T1": {
       "result": "FAIL",
-      "note": "Re-measured, the same as main: at 1366 two div.table-wrap scroll (922 and 1,485 px in 707), and a table reaches 1,456 px; at 375 seven scroll (384, 360, 420, 344, 374, 798 and 1,283 px in 341). pageScrollWidth equals the viewport.",
+      "note": "Re-measured, the same as main: at 1366 two div.table-wrap scroll (922 and 1,485 px in 707) and a table reaches 1,456 px; at 375 seven scroll (384, 360, 420, 344, 374, 798 and 1,283 px in 341). pageScrollWidth equals the viewport. The new key sentences wrap inside the entry at 375 and 1366 with no overflow (entry crops, light and dark).",
       "fix": [
         "data CSS: restructure the line_items key tables (stack them as field lines) so no table wrap scrolls at 1366 or 375."
       ]
     },
     "T2": {
       "result": "FAIL",
-      "note": "Re-measured: 16 tables, the same dictionary tables as on main; headings are raw field names, and the wide key tables are squeezed at 375.",
+      "note": "Re-measured: 16 tables, the same dictionary tables as on main; headings are raw field names and the wide key tables are squeezed at 375.",
       "fix": [
         "Use short plain headings with the field name in a key, keep one column order across the key tables, and split the wide table by section."
       ]
@@ -92,19 +93,19 @@
     },
     "D2": {
       "result": "PASS",
-      "note": "Re-measured: jsOff 46,636 characters with and without scripts; figuresMissingWithoutJs []. Main's record had 48,093; the difference is in line with the two removed sections less the longer assistants sentence."
+      "note": "Re-measured: 46,926 characters with and without scripts; figuresMissingWithoutJs []. Main had 46,636; the 290 more are the two added sentences."
     },
     "D3": {
       "result": "PASS",
-      "note": "carried from abbc8412060b84115; Data is active in the top menu (sample1-1366-dark-first-screen.png). Links 63, 6 external."
+      "note": "carried from a32edd94e59c714ff; untouched by the diff. Data is active in the top menu. Links 63, 6 external, as on main."
     },
     "D4": {
       "result": "N/A",
-      "note": "The page does not ask the reader to pick a state."
+      "note": "carried from a32edd94e59c714ff; untouched by the diff. The page does not ask the reader to pick a state."
     },
     "Q1": {
       "result": "FAIL",
-      "note": "carried from abbc8412060b84115; untouched by the diff. Still no readout cards, no named reader, and tables that scroll at 1366.",
+      "note": "carried from a32edd94e59c714ff; untouched by the diff. Still no readout cards, no named reader, and tables that scroll at 1366.",
       "fix": [
         "Add a readout row (files, rows, states, last refresh) and name the readers.",
         "Fix the table overflow (T1)."
@@ -112,15 +113,15 @@
     },
     "Q2": {
       "result": "PASS",
-      "note": "Re-measured: radii 4 px (755), 6, 8 and 10 px at 1366; 4, 6 and 10 px at 375. No pills or circles."
+      "note": "Re-measured: radii 4, 6, 8 and 10 px at 1366; 4, 6 and 10 px at 375. No pills or circles."
     },
     "Q3": {
       "result": "PASS",
-      "note": "Re-measured: lowContrastCount 0 in all four views; consoleErrors []."
+      "note": "Re-measured: lowContrastCount 0 in all four views; consoleErrors []. The entry reads correctly in light and dark at 375 and 1366."
     },
     "Q4": {
       "result": "FAIL",
-      "note": "The new assistants sentence ('A health center comes with its page on this site, and a list of shortage areas with its state's page; ask for the official source and read it before you rely on an answer.') is supported: worker/mcp/health-center-tools.js gives each health center row a clinx_page (line 114) and a state's shortage list its state page (line 668). The Dataset JSON-LD description now says filed figures are kept as filed, withheld cells are left blank, and measures are calculated (once in dist/data/index.html), matching the lede. 'Nothing is corrected or estimated' is gone. The corrections-length point of main's record no longer applies: the page carries no correction. Still failing, untouched by the diff: the meta description covers only the 340B state filings dataset, not the health centers files; 'so you can confirm your copy matches' appears twice on the built page (grep: 2).",
+      "note": "The new key sentences are accurate (checked against the built file) and say nothing twice. Still failing, untouched by the diff: the meta description covers only the 340B state filings dataset, not the health centers files; the SHA-256 explanation is repeated.",
       "fix": [
         "Update the meta description to cover the health centers files.",
         "Say the SHA-256 explanation once."
@@ -129,20 +130,20 @@
   },
   "shots": {
     "1366-light": {
-      "path": "templates/data/index/5e716c9ed300/1366-light.jpg",
-      "sha256": "sha256:796de13e0702b260cb80e73293ada9bf06d225a27c9fbd1b2953931dc330d47e"
+      "path": "templates/data/index/74458671efca/1366-light.jpg",
+      "sha256": "sha256:6e9bed1a6373d7c702d927744dbdecd9ee0411efe52170fe1bb42f4e8688a07b"
     },
     "1366-dark": {
-      "path": "templates/data/index/5e716c9ed300/1366-dark.jpg",
-      "sha256": "sha256:cfad42b367ad509fbfbc27fc0a808e4694c51d3510559febedd68d34d19d92b2"
+      "path": "templates/data/index/74458671efca/1366-dark.jpg",
+      "sha256": "sha256:9cee2d87a99cdcd79848c867d615c9f2c2d93bd992a0125cd2c55f9b434ffbd5"
     },
     "375-light": {
-      "path": "templates/data/index/5e716c9ed300/375-light.jpg",
-      "sha256": "sha256:8079e153d7a9f7e3f9391c4300228e83f0d0c7069df1ded02c70421546da5960"
+      "path": "templates/data/index/74458671efca/375-light.jpg",
+      "sha256": "sha256:adf441f3117b782365dc51310827c82718766e293d160fc7a04a109cfaa2af51"
     },
     "375-dark": {
-      "path": "templates/data/index/5e716c9ed300/375-dark.jpg",
-      "sha256": "sha256:e49782d9f2d6c033993ec5bf7454cd0bb24c6afa8ec1c72a2b68555d7003cabd"
+      "path": "templates/data/index/74458671efca/375-dark.jpg",
+      "sha256": "sha256:02a9a3b0c0a15bd9d9911b977799725402d49f2ae1b66da6392f741f5409b097"
     }
   },
   "correction": {
@@ -164,7 +165,6 @@
   },
   "corrections": {
     "date": "2026-12-04",
-    "note": "The live page ended with two dated corrections, 'Corrections, 3 Dec 2026' (the bills counts) and 'Corrections, 1 Dec 2026' (the opening and the bills years). They now sit in the corrections log at /corrections/, under /bills/ and /data/. The AI assistant paragraph said the assistant gives you the rows, each with its official link. It now says a health center comes with its page on this site and a list of shortage areas with its state's page, and asks you to read the official source. The Dataset description that search engines read said 'Nothing is corrected or estimated'. It now says withheld cells are left blank and measures are calculated from the filed figures."
-  },
-  "signed": "checker checker-corr-rb-b, Fri Dec 4 19:54:37 EST 2026"
+    "note": "The live page ended with two dated corrections, 'Corrections, 3 Dec 2026' (the bills counts) and 'Corrections, 1 Dec 2026' (the opening and the bills years). They now sit in the corrections log at /corrections/, under /bills/ and /data/. The AI assistant paragraph said the assistant gives you the rows, each with its official link. It now says a health center comes with its page on this site and a list of shortage areas with its state's page, and asks you to read the official source. The Dataset description that search engines read said 'Nothing is corrected or estimated'. It now says withheld cells are left blank and measures are calculated from the filed figures. The Data page's entry for 340b-reporting-states.json now names the file's keys."
+  }
 }

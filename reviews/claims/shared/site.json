@@ -1,9 +1,9 @@
 {
   "shared": "site",
-  "hash": "sha256:b3219db695fd9165292157a0799430a948d6c3e1b9786c26ee462e6bb9a50842",
+  "hash": "sha256:ce97567d1ca1b5b02205e7951d97198ebde8cba98122e087b2cd8b64bbdf4cb5",
   "date": "2026-12-04",
   "builder": {
-    "agent": "git:2ef5f1d"
+    "agent": "git:6f97d44"
   },
   "attack": {
     "id": "attack-2026-12-04-corrections-log-claims",
@@ -13,8 +13,8 @@
   "verify": {
     "checker": {
       "role": "checker",
-      "agent": "checker-corr-rb-d",
-      "run": "a542057abab741f5d",
+      "agent": "checker-me-a",
+      "run": "a423c7dc5c070ec4e",
       "date": "2026-12-04"
     },
     "verdict": "PASS",
@@ -38,12 +38,24 @@
         "claim": "Attack section 4: the footer link to /corrections/ (src/layouts/Base.astro line 41) as the design STANDARD.md lines 100-103 describes.",
         "finding": "dismissed",
         "note": "The attack raises no fault here. Base.astro line 41 at 2ef5f1d adds { href: '/corrections/', label: 'Corrections' } to the footer's ClinX group; the after build serves /corrections/ (HTTP 200; main 404) and the after shots show the link at 1366 and 375 in both themes. The attack's points on the corrections page itself (report-a-mistake path, meta description) belong to the corrections/index template, not the shared unit."
+      },
+      {
+        "id": "C52",
+        "claim": "Corrections log entry scorecard-2026-12-04-maine-law (/scorecard/): Maine's row in the where-each-law-stands table said the law has the Maine Health Data Organization post a summary report, and does not have it post each hospital's report; it now says the law has the organization post each hospital's report, and also produce and post a report that summarizes what the hospitals sent. Source 22 M.R.S. 1728, subsections 2, 2-A and 3.",
+        "finding": "dismissed",
+        "note": "No fault: the entry is accurate. Said: main's built /scorecard/ (base build, Maine's cell) prints 'The law has the organization post a summary report. It does not have the organization post each hospital&#39;s report.', faithfully paraphrased. Now: this build's /scorecard/ prints 'The law has the organization post each hospital&#39;s report, and also produce and post a report that summarizes what the hospitals sent.', as the entry quotes. Source: saved text of 22 M.R.S. 1728 sub-2 and sub-2-A each say 'The Maine Health Data Organization shall post the report on its publicly accessible website'; sub-3 says 'shall produce and post on its publicly accessible website a report that includes a summary of the aggregate information received from hospitals'. The link is the Revisor's page for section 1728 and its label names the three subsections that carry the claim. Rendered on /corrections/ (after build) under 340B, Scorecard, December 2026, dated Friday 4 December 2026, first in its group. Doubt: the live statute page was not fetched (saved text extracted 10/05/2026). Re-checked at 68b4adb, where the said text names the state's health data organization instead of its full name: still a true account of the old sentence, and the row matches the page (checker-me-d, run a7df58a55a1130e55)."
+      },
+      {
+        "id": "C53",
+        "claim": "Corrections log entry data-2026-12-04-maine-law (/data/): in the file 340b-reporting-states.json, Maine's where_it_stands said the law has the Maine Health Data Organization post a summary report, and does not have it post each hospital's report; it now says the law has the organization post each hospital's report, and also produce and post a report that summarizes what the hospitals sent. Source 22 M.R.S. 1728, subsections 2, 2-A and 3.",
+        "finding": "dismissed",
+        "note": "No fault: the entry is accurate. Said: main's served /data/340b-reporting-states.json, states[7] (ME) where_it_stands, reads 'The law has the organization post a summary report. It does not have the organization post each hospital's report.' Now: this build's file reads 'The law has the organization post each hospital's report, and also produce and post a report that summarizes what the hospitals sent.'; a parsed field-by-field comparison finds no other difference. The file is linked from /data/ (its printed sha256 moves with it, the only other change on that page). Source as C52: sub-2, sub-2-A ('shall post the report') and sub-3 ('produce and post ... a summary of the aggregate information received'). Rendered on /corrections/ under Data, December 2026, first in its group; the earlier 4 Dec Data entry now shares its date marker. Doubt: the live statute page was not fetched. Re-checked at 68b4adb, where the said text names the state's health data organization instead of its full name: still a true account of the old sentence, and the row matches the page (checker-me-d, run a7df58a55a1130e55)."
       }
     ]
   },
   "fixes_commit": "5deb15b",
   "corrections": {
     "date": "2026-12-04",
-    "note": "Every page's footer now links to /corrections/. The site description that search engines read said every figure links to the public file it came from; it now says a filed figure links to the public file it was read from, a calculated figure to the page it uses, and a group total to the method. The dataset description said nothing is corrected or estimated; it now says cells withheld to protect small numbers are left blank, not estimated, and measures are calculated from the filed figures."
+    "note": "Every page's footer now links to /corrections/. The site description that search engines read said every figure links to the public file it came from; it now says a filed figure links to the public file it was read from, a calculated figure to the page it uses, and a group total to the method. The dataset description said nothing is corrected or estimated; it now says cells withheld to protect small numbers are left blank, not estimated, and measures are calculated from the filed figures. Maine's sentence in the table of where each law stands, and in the reporting-states file, said the law has the Maine Health Data Organization post a summary report and not each hospital's report; it now says the law has the organization post each hospital's report, and also a summary report (22 M.R.S. 1728, subsections 2, 2-A and 3)."
   }
 }

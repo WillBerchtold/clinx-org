@@ -179,7 +179,7 @@ export const STATE_REGISTRY: Readonly<Record<string, StateEntry>> = {
     visibility: 'totals',
     publicNow:
       "The Maine Health Data Organization's first annual 340B report, dated April 2, 2026, for fiscal year 2024. It gives four totals for the 27 hospitals added together, a list of the most costly drugs and a list of the most frequently dispensed drugs, and each hospital's own description of how it uses the program. It has no dollar figure for a single hospital. ClinX shows the totals and both lists, and lists the hospitals' descriptions without copying them.",
-    stands: 'Hospitals report each year to the Maine Health Data Organization. The law has the organization post a summary report. It does not have the organization post each hospital\'s report.',
+    stands: "Hospitals report each year to the Maine Health Data Organization. The law has the organization post each hospital's report, and also produce and post a report that summarizes what the hospitals sent.",
     sources: [
       { label: '22 M.R.S. 1728', href: 'https://legislature.maine.gov/statutes/22/title22sec1728.html' },
       { label: "The organization's first annual report (PDF)", href: 'https://mhdo.maine.gov/_pdf/340B_Annual_Report_260402.pdf' },

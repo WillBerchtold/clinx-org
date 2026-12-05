@@ -1,0 +1,44 @@
+{
+  "endpoint": "data/340b-reporting-states.json",
+  "hash": "sha256:6b5ffe0f15aaf0eb31f4de8d21ed74091875a01f1ab01c3f817b017657439534",
+  "builder": {
+    "agent": "git:b0c4cf26b6e7c93d76ebcea6a11effca4ffb461a"
+  },
+  "carry": {
+    "from": "sha256:6ff4ffc11c8a1292d565ce468434b1518b3edf9a7d6bd1571d2bcef9b555133d",
+    "base": "4b638f8a4f3921b1f1c16649dbd5f10e1349f246",
+    "head": "91c07bf827e01e21932f239d7c9691c2fc64970c",
+    "output": "reworded",
+    "baseDigest": "sha256:f808d56ca524a85dfaacc86a4982b9e2c6cd064c2c143f96c83271d463b0bf6d",
+    "digest": "sha256:639a303632bc4e9439c022f5958373756b0fc2800a3bfb49c089ca35718466f9",
+    "context": "sha256:c0a39c11d1298e0b4455399ae0ae6487153f22cbb450c813b7abe3483cf3bff4",
+    "hunks": [
+      {
+        "file": "data/340b-reporting-states.json /states/7/where_it_stands",
+        "old": "Hospitals report each year to the Maine Health Data Organization. The law has the organization post a summary report. It does not have the organization post each hospital's report.",
+        "new": "Hospitals report each year to the Maine Health Data Organization. The law has the organization post each hospital's report, and also produce and post a report that summarizes what the hospitals sent."
+      }
+    ],
+    "review": {
+      "role": "checker",
+      "agent": "checker-me-a",
+      "run": "a423c7dc5c070ec4e",
+      "date": "2026-12-04",
+      "verdict": "PASS",
+      "note": "Re-run matches this carried start on from, baseDigest, digest, context and the one hunk at /states/7/where_it_stands. Fetched /data/340b-reporting-states.json from both served builds (application/json, 200) and parsed both with json. A field-by-field walk finds one difference, /states/7/where_it_stands (state ME). Keys, order and every other value are the same. The new string reads well as a JSON field: two sentences, a plain apostrophe, no markup.",
+      "hunks": "sha256:8db7c4fa59f2d645a499eb4678467309368fe7b4f2a9d554cc74a3643cf497e5",
+      "claimsVerify": {
+        "verdict": "PASS",
+        "sources": "22 M.R.S. 1728 subsections 2, 2-A and 3, saved text sources/laws/me/me-2023-ld1395.txt and .more.txt",
+        "note": "Same sentence as on /scorecard/. Sub-2 and sub-2-A have the organization post each hospital's report ('shall post the report on its publicly accessible website'); sub-3 has it produce and post a summary report ('a report that includes a summary of the aggregate information received from hospitals'). True. Doubt: the live statute page was not fetched."
+      }
+    },
+    "rerun": {
+      "role": "checker",
+      "agent": "checker-me-e",
+      "run": "a3caacf2c70085b33",
+      "date": "2026-12-04",
+      "outcome": "sha256:527ff17c9e04b40adbf62d747f90b40a130628e00d0aad9a94d21146b45d8510"
+    }
+  }
+}

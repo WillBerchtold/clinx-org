@@ -1,43 +1,180 @@
 {
   "template": "laws/index",
   "kind": "correction",
-  "hash": "sha256:39a5972d33c57badec9676ff125909457be146ec47989016518202a9209fe1c7",
+  "hash": "sha256:cad6d3d6f055f1c33b0c4326f95e7ca2dfad9166e814a1cfd1afa45166e83288",
   "date": "2026-12-02",
   "verdict": "FAIL",
-  "reviewer": { "role": "checker", "agent": "checker-titles-cx8-03", "run": "af905d8ee00f9d740", "date": "2026-12-02" },
-  "builder": { "agent": "git:99574cd" },
-  "samples": ["/laws/"],
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-titles-cx8-03",
+    "run": "af905d8ee00f9d740",
+    "date": "2026-12-02"
+  },
+  "builder": {
+    "agent": "git:99574cd"
+  },
+  "samples": [
+    "/laws/"
+  ],
   "fixSize": "L",
   "summary": "The opening sentence no longer states a census and links to the laws left out, but the page is still a map and a list of kinds, with no named reader, findings, comparison, trend or readout.",
   "rubric": {
-    "U1": { "result": "FAIL", "note": "First screen at 1366 (sample1-1366-light-first-screen.png): H1 'State 340B laws', then '41 states have a 340B law in this table, 77 laws. Laws that were found and left out are listed, with the reason, in the not-listed file. Pick a state to see what its laws do...'. No reader is named and no reason the laws matter is given. 99574cd changed only the counts and the not-listed sentence.", "fix": ["src/pages/laws/index.astro, PageHead p.lede: open with why the laws matter (what they let or stop drug makers and PBMs doing to a covered entity's 340B savings) and name the readers (covered-entity pharmacy and compliance staff, state primary care associations), then give the count."] },
-    "U2": { "result": "FAIL", "note": "The reader can pick a state (tile map, 41 linked tiles) or one of 7 kinds. Nothing compares or ranks states. Nothing shows change over time, although each law row has a session year. Unchanged by 99574cd.", "fix": ["src/pages/laws/index.astro: add a chart of laws passed per session year, stacked by kind, from the laws table's session_year.", "Add a ranked or state-by-kind view so states can be compared side by side."] },
-    "U3": { "result": "FAIL", "note": "New at 99574cd: the opening sentence links to /data/state-laws-not-listed.csv. The file is in the served folder (cx8/dist/data), with 11 rows and a reason column; it was not fetched over HTTP because the tool guard refused curl. The 41 and 77 and the kind counts still have no link to the kept-laws file. 'Get the data' goes to the general /data/ page, not to state-laws.csv by name and date. The footer's dataset version line is not a link (sample1-1366-dark.png). The not-listed link names neither the file's format nor its date.", "fix": ["src/pages/laws/index.astro section.law-use: link straight to state-laws.csv and state-laws-not-listed.csv, each named, with the dataset version and date.", "Label the 41/77 counts as counted by ClinX from state-laws.csv and link them to it."] },
-    "U4": { "result": "FAIL", "note": "No headline findings. Recomputed: 41 linked tiles and 10 grey (AK, WI, NY, MA, WY, NJ, KS, SC, DC, FL), matching the 41 distinct states among the 77 rows of 340b-state-laws.json. Kind counts are 48+23+14+9+6+3+2 = 105 for 77 laws, because a law is counted under each kind. None of this is stated as a finding.", "fix": ["src/pages/laws/index.astro: add 2 to 5 findings under the lede (for example: payer and PBM is the most common kind, 48 laws; the session year with the most laws; the 10 places with none), each labelled as counted by ClinX."] },
-    "U5": { "result": "FAIL", "note": "The map has no heading, only its legend ('Has a 340B law', 'No law listed'). The kinds list heading 'Or pick a kind of law' is an instruction, not what the list shows. Unchanged.", "fix": ["src/pages/laws/index.astro .law-map: add a heading such as 'States with a 340B law in the table'.", "Rename h2.label 'Or pick a kind of law' to what the list holds, for example 'Laws by what they do'."] },
-    "S1": { "result": "PASS", "note": "1366 gapHistogram {0:7, 8:2, 14:4, 16:2, 56:1}. 375 gapHistogram {0:8, 8:2, 12:1, 14:4, 16:2, 20:1, 32:2, 56:1}. Both are identical to the a8a08d5 measure; the diff is text only. Blocks between siblings: the map panel, kinds note and advice card are 32 px apart at 375. .law-top to section.law-use is 56 px at both widths. Kind rows are border-separated at 0 px. The 8 to 20 px entries are inside blocks." },
-    "S2": { "result": "PASS", "note": "noteGaps is empty at 1366 and 375. In sample1-1366-dark.png, 'A law that does two things is counted under both.' sits 14 px under the kinds list, and the map's rest panel sits 14 px under the legend. The two are equal and neither touches." },
-    "S3": { "result": "PASS", "note": "PageHead form (dot, trail '340B', h1, lede) as on the other 340B section homes. At 1366 the map and advice card are on the left and the kinds list on the right (sample1-1366-dark.png). At 375 it is one column (sample1-375-dark.png). No box inside a box. The longer lede (three lines at 1366, eight at 375) adds no empty area." },
-    "T1": { "result": "PASS", "note": "375: pageScrollWidth 375, scrollers [], tooWide []. 1366: pageScrollWidth 1366, scrollers []. No tables." },
-    "T2": { "result": "N/A", "note": "No table on the page (measure tables [] at 1366 and 375)." },
-    "D1": { "result": "PASS", "note": "No dollar figures (withCents 0, noCents [], longTails [])." },
-    "D2": { "result": "PASS", "note": "jsOff: textLengthWithJs 1865 = textLengthWithoutJs 1865; figuresMissingWithoutJs []. The new lede and its link are in the static HTML (dist/laws/index.html)." },
-    "D3": { "result": "PASS", "note": "In the 340B menu and in the footer under 340B > 'State laws' (sample1-1366-dark.png), one click from home. It is the section home; state and kind pages are one click from it." },
-    "D4": { "result": "FAIL", "note": "The page leads with the site's tile map, as it should, but there is no list of states as the second way in; the only list is of kinds. At 375 the tiles are about 25 px wide (sample1-375-light-first-screen.png), with no list to fall back on. Unchanged.", "fix": ["src/pages/laws/index.astro: under the map, add a list of the 41 states with their law counts (compact columns or a closed details element), as the Scorecard has."] },
-    "Q1": { "result": "FAIL", "note": "Beside /registry/ (dark hero, a 232,731 readout, an annotated cohort chart, a chaptered story) and /writing/whose-pharmacies/ (named readers, findings), /laws/ is a tile map, a link list and a call-to-action card (sample1-1366-dark.png). Type, map and cards match the site. There is no readout, no annotation and no visual that makes a point, so it is plainly below both. Reference shots were not re-shot in this run; the comparison uses the served /registry/ head and the reference descriptions in the earlier record, so this item rests partly on the earlier run.", "fix": ["src/pages/laws/index.astro: add a readout band under the lede (states with a law, laws in the table, most common kind, newest session year), styled like /registry/'s readout.", "Add one annotated visual that makes a point, for example laws passed per year by kind, with a callout on the peak year."] },
-    "Q2": { "result": "PASS", "note": "Radii at 1366: 4 px x2, 6 px x11, 8 px x12, 10 px x4. At 375: 4 px x2, 6 px x22, 8 px x2, 10 px x3. Nothing outside 4, 6, 8 and 10. 'Get the data' and 'How the list is put together' are buttons of one height and one family (sample1-1366-dark.png). The only circle is the outlined info icon (an SVG stroke), not a filled shape." },
-    "Q3": { "result": "PASS", "note": "lowContrastCount 0 in 1366-light, 1366-dark, 375-light and 375-dark. In sample1-1366-dark.png and sample1-375-dark.png the tiles with a law (lavender) and without (navy) stay distinct. The lede link is underlined in both themes. No light box is left in dark." },
-    "Q4": { "result": "FAIL", "note": "Fixed at 99574cd: the census ('77 laws in all') is gone. The lede now says '41 states have a 340B law in this table, 77 laws', which matches the table (77 rows, 41 states), and it points to the 11 laws left out, each with a reason in the file. Still failing: the map rest note 'Point at a state to see how many laws it has.' only explains how the page works and does nothing on touch. The lede's 'Pick a state to see...' is also an instruction. New in the lede: 'in this table' names a table the page does not show (the page has a map and a list), so a reader is left asking which table. Outside this template: the shared menu blurb and the share-card alt text on this page still say 'The 340B laws each state has passed', which the corrected head no longer claims.", "fix": ["src/pages/laws/index.astro StateMap rest.note: remove 'Point at a state to see how many laws it has.' or replace it with default card content (for example the count of states and laws).", "src/pages/laws/index.astro p.lede: replace 'in this table' with words the page bears out, for example '41 states have a 340B law in the ClinX laws table (the open file below), 77 laws.'", "Cut the lede's 'Pick a state to see...' sentence and use the space for why the laws matter (see U1)."] }
+    "U1": {
+      "result": "FAIL",
+      "note": "First screen at 1366 (sample1-1366-light-first-screen.png): H1 'State 340B laws', then '41 states have a 340B law in this table, 77 laws. Laws that were found and left out are listed, with the reason, in the not-listed file. Pick a state to see what its laws do...'. No reader is named and no reason the laws matter is given. 99574cd changed only the counts and the not-listed sentence.",
+      "fix": [
+        "src/pages/laws/index.astro, PageHead p.lede: open with why the laws matter (what they let or stop drug makers and PBMs doing to a covered entity's 340B savings) and name the readers (covered-entity pharmacy and compliance staff, state primary care associations), then give the count."
+      ]
+    },
+    "U2": {
+      "result": "FAIL",
+      "note": "The reader can pick a state (tile map, 41 linked tiles) or one of 7 kinds. Nothing compares or ranks states. Nothing shows change over time, although each law row has a session year. Unchanged by 99574cd.",
+      "fix": [
+        "src/pages/laws/index.astro: add a chart of laws passed per session year, stacked by kind, from the laws table's session_year.",
+        "Add a ranked or state-by-kind view so states can be compared side by side."
+      ]
+    },
+    "U3": {
+      "result": "FAIL",
+      "note": "New at 99574cd: the opening sentence links to /data/state-laws-not-listed.csv. The file is in the served folder (cx8/dist/data), with 11 rows and a reason column; it was not fetched over HTTP because the tool guard refused curl. The 41 and 77 and the kind counts still have no link to the kept-laws file. 'Get the data' goes to the general /data/ page, not to state-laws.csv by name and date. The footer's dataset version line is not a link (sample1-1366-dark.png). The not-listed link names neither the file's format nor its date.",
+      "fix": [
+        "src/pages/laws/index.astro section.law-use: link straight to state-laws.csv and state-laws-not-listed.csv, each named, with the dataset version and date.",
+        "Label the 41/77 counts as counted by ClinX from state-laws.csv and link them to it."
+      ]
+    },
+    "U4": {
+      "result": "FAIL",
+      "note": "No headline findings. Recomputed: 41 linked tiles and 10 grey (AK, WI, NY, MA, WY, NJ, KS, SC, DC, FL), matching the 41 distinct states among the 77 rows of 340b-state-laws.json. Kind counts are 48+23+14+9+6+3+2 = 105 for 77 laws, because a law is counted under each kind. None of this is stated as a finding.",
+      "fix": [
+        "src/pages/laws/index.astro: add 2 to 5 findings under the lede (for example: payer and PBM is the most common kind, 48 laws; the session year with the most laws; the 10 places with none), each labelled as counted by ClinX."
+      ]
+    },
+    "U5": {
+      "result": "FAIL",
+      "note": "The map has no heading, only its legend ('Has a 340B law', 'No law listed'). The kinds list heading 'Or pick a kind of law' is an instruction, not what the list shows. Unchanged.",
+      "fix": [
+        "src/pages/laws/index.astro .law-map: add a heading such as 'States with a 340B law in the table'.",
+        "Rename h2.label 'Or pick a kind of law' to what the list holds, for example 'Laws by what they do'."
+      ]
+    },
+    "S1": {
+      "result": "PASS",
+      "note": "1366 gapHistogram {0:7, 8:2, 14:4, 16:2, 56:1}. 375 gapHistogram {0:8, 8:2, 12:1, 14:4, 16:2, 20:1, 32:2, 56:1}. Both are identical to the a8a08d5 measure; the diff is text only. Blocks between siblings: the map panel, kinds note and advice card are 32 px apart at 375. .law-top to section.law-use is 56 px at both widths. Kind rows are border-separated at 0 px. The 8 to 20 px entries are inside blocks."
+    },
+    "S2": {
+      "result": "PASS",
+      "note": "noteGaps is empty at 1366 and 375. In sample1-1366-dark.png, 'A law that does two things is counted under both.' sits 14 px under the kinds list, and the map's rest panel sits 14 px under the legend. The two are equal and neither touches."
+    },
+    "S3": {
+      "result": "PASS",
+      "note": "PageHead form (dot, trail '340B', h1, lede) as on the other 340B section homes. At 1366 the map and advice card are on the left and the kinds list on the right (sample1-1366-dark.png). At 375 it is one column (sample1-375-dark.png). No box inside a box. The longer lede (three lines at 1366, eight at 375) adds no empty area."
+    },
+    "T1": {
+      "result": "PASS",
+      "note": "375: pageScrollWidth 375, scrollers [], tooWide []. 1366: pageScrollWidth 1366, scrollers []. No tables."
+    },
+    "T2": {
+      "result": "N/A",
+      "note": "No table on the page (measure tables [] at 1366 and 375)."
+    },
+    "D1": {
+      "result": "PASS",
+      "note": "No dollar figures (withCents 0, noCents [], longTails [])."
+    },
+    "D2": {
+      "result": "PASS",
+      "note": "jsOff: textLengthWithJs 1865 = textLengthWithoutJs 1865; figuresMissingWithoutJs []. The new lede and its link are in the static HTML (dist/laws/index.html)."
+    },
+    "D3": {
+      "result": "PASS",
+      "note": "In the 340B menu and in the footer under 340B > 'State laws' (sample1-1366-dark.png), one click from home. It is the section home; state and kind pages are one click from it."
+    },
+    "D4": {
+      "result": "FAIL",
+      "note": "The page leads with the site's tile map, as it should, but there is no list of states as the second way in; the only list is of kinds. At 375 the tiles are about 25 px wide (sample1-375-light-first-screen.png), with no list to fall back on. Unchanged.",
+      "fix": [
+        "src/pages/laws/index.astro: under the map, add a list of the 41 states with their law counts (compact columns or a closed details element), as the Scorecard has."
+      ]
+    },
+    "Q1": {
+      "result": "FAIL",
+      "note": "Beside /registry/ (dark hero, a 232,731 readout, an annotated cohort chart, a chaptered story) and /writing/whose-pharmacies/ (named readers, findings), /laws/ is a tile map, a link list and a call-to-action card (sample1-1366-dark.png). Type, map and cards match the site. There is no readout, no annotation and no visual that makes a point, so it is plainly below both. Reference shots were not re-shot in this run; the comparison uses the served /registry/ head and the reference descriptions in the earlier record, so this item rests partly on the earlier run.",
+      "fix": [
+        "src/pages/laws/index.astro: add a readout band under the lede (states with a law, laws in the table, most common kind, newest session year), styled like /registry/'s readout.",
+        "Add one annotated visual that makes a point, for example laws passed per year by kind, with a callout on the peak year."
+      ]
+    },
+    "Q2": {
+      "result": "PASS",
+      "note": "Radii at 1366: 4 px x2, 6 px x11, 8 px x12, 10 px x4. At 375: 4 px x2, 6 px x22, 8 px x2, 10 px x3. Nothing outside 4, 6, 8 and 10. 'Get the data' and 'How the list is put together' are buttons of one height and one family (sample1-1366-dark.png). The only circle is the outlined info icon (an SVG stroke), not a filled shape."
+    },
+    "Q3": {
+      "result": "PASS",
+      "note": "lowContrastCount 0 in 1366-light, 1366-dark, 375-light and 375-dark. In sample1-1366-dark.png and sample1-375-dark.png the tiles with a law (lavender) and without (navy) stay distinct. The lede link is underlined in both themes. No light box is left in dark."
+    },
+    "Q4": {
+      "result": "FAIL",
+      "note": "Fixed at 99574cd: the census ('77 laws in all') is gone. The lede now says '41 states have a 340B law in this table, 77 laws', which matches the table (77 rows, 41 states), and it points to the 11 laws left out, each with a reason in the file. Still failing: the map rest note 'Point at a state to see how many laws it has.' only explains how the page works and does nothing on touch. The lede's 'Pick a state to see...' is also an instruction. New in the lede: 'in this table' names a table the page does not show (the page has a map and a list), so a reader is left asking which table. Outside this template: the shared menu blurb and the share-card alt text on this page still say 'The 340B laws each state has passed', which the corrected head no longer claims.",
+      "fix": [
+        "src/pages/laws/index.astro StateMap rest.note: remove 'Point at a state to see how many laws it has.' or replace it with default card content (for example the count of states and laws).",
+        "src/pages/laws/index.astro p.lede: replace 'in this table' with words the page bears out, for example '41 states have a 340B law in the ClinX laws table (the open file below), 77 laws.'",
+        "Cut the lede's 'Pick a state to see...' sentence and use the space for why the laws matter (see U1)."
+      ]
+    }
   },
   "shots": {
-    "1366-light": { "path": "templates/laws/index/39a5972d33c5/1366-light.jpg", "sha256": "sha256:af63ce475f154c3a66f4abf91900d49ad5faf388aec9d8072a97708d37883586" },
-    "1366-dark": { "path": "templates/laws/index/39a5972d33c5/1366-dark.jpg", "sha256": "sha256:4264520421ec6eba70d1d2ea930669ca18b9497bff627fc73613a4572e9e5709" },
-    "375-light": { "path": "templates/laws/index/39a5972d33c5/375-light.jpg", "sha256": "sha256:804322ea6809a4a8aec1153c96e6cb68799121f86bfedb6ebae76d40413bcfb7" },
-    "375-dark": { "path": "templates/laws/index/39a5972d33c5/375-dark.jpg", "sha256": "sha256:85a785bb143d618f03b7894ca6cd45a61a40a97c82375a73aa703567b035f88c" }
+    "1366-light": {
+      "path": "templates/laws/index/39a5972d33c5/1366-light.jpg",
+      "sha256": "sha256:af63ce475f154c3a66f4abf91900d49ad5faf388aec9d8072a97708d37883586"
+    },
+    "1366-dark": {
+      "path": "templates/laws/index/39a5972d33c5/1366-dark.jpg",
+      "sha256": "sha256:4264520421ec6eba70d1d2ea930669ca18b9497bff627fc73613a4572e9e5709"
+    },
+    "375-light": {
+      "path": "templates/laws/index/39a5972d33c5/375-light.jpg",
+      "sha256": "sha256:804322ea6809a4a8aec1153c96e6cb68799121f86bfedb6ebae76d40413bcfb7"
+    },
+    "375-dark": {
+      "path": "templates/laws/index/39a5972d33c5/375-dark.jpg",
+      "sha256": "sha256:85a785bb143d618f03b7894ca6cd45a61a40a97c82375a73aa703567b035f88c"
+    }
   },
   "correction": {
-    "previous": { "source": "reviews/_sweep-at-start.json", "hash": "sha256:70b9ea48c06251cdbfba323a769e5d7f6e3d6cd790de16987b35df5dd368afd7" },
-    "owes": ["D4", "Q1", "Q4", "U1", "U2", "U3", "U4", "U5"]
+    "previous": {
+      "source": "reviews/_sweep-at-start.json",
+      "hash": "sha256:70b9ea48c06251cdbfba323a769e5d7f6e3d6cd790de16987b35df5dd368afd7"
+    },
+    "owes": [
+      "D4",
+      "Q1",
+      "Q4",
+      "U1",
+      "U2",
+      "U3",
+      "U4",
+      "U5"
+    ]
   },
-  "corrections": { "date": "2026-12-02", "note": "The page title said 'State 340B laws: what each state has passed' and now says 'State 340B laws: a map of contract pharmacy and other laws'. The description said '41 states have passed laws about the 340B program, 77 laws in all. Pick a state to see what each law does, who it applies to and where to read it.' It now says '41 states have a 340B law in this table, 77 laws, including contract pharmacy access, payer and PBM, and reporting laws. Pick a state on the map to see what each law does, who it applies to and where to read it.' The opening sentence said '41 states have passed laws about the 340B program, 77 laws in all.' It now says '41 states have a 340B law in this table, 77 laws. Laws that were found and left out are listed, with the reason, in the not-listed file', with a link to that file." }
+  "corrections": {
+    "date": "2026-12-02",
+    "note": "The page title said 'State 340B laws: what each state has passed' and now says 'State 340B laws: a map of contract pharmacy and other laws'. The description said '41 states have passed laws about the 340B program, 77 laws in all. Pick a state to see what each law does, who it applies to and where to read it.' It now says '41 states have a 340B law in this table, 77 laws, including contract pharmacy access, payer and PBM, and reporting laws. Pick a state on the map to see what each law does, who it applies to and where to read it.' The opening sentence said '41 states have passed laws about the 340B program, 77 laws in all.' It now says '41 states have a 340B law in this table, 77 laws. Laws that were found and left out are listed, with the reason, in the not-listed file', with a link to that file."
+  },
+  "carry": {
+    "from": "sha256:39a5972d33c57badec9676ff125909457be146ec47989016518202a9209fe1c7",
+    "reviewedAt": "sha256:39a5972d33c57badec9676ff125909457be146ec47989016518202a9209fe1c7",
+    "base": "4b638f8a4f3921b1f1c16649dbd5f10e1349f246",
+    "head": "91c07bf827e01e21932f239d7c9691c2fc64970c",
+    "output": "identical",
+    "baseDigest": "sha256:79284f15c5a200f4b0b0fd118cbb7d3311a7fcae6b6f8d40c4345fe8ff7d12bc",
+    "digest": "sha256:79284f15c5a200f4b0b0fd118cbb7d3311a7fcae6b6f8d40c4345fe8ff7d12bc",
+    "context": "sha256:3e1699f273119e3eff8c508a16ed5dcae89392092427ee764bdd3b91acea363e",
+    "rerun": {
+      "role": "checker",
+      "agent": "checker-me-e",
+      "run": "a3caacf2c70085b33",
+      "date": "2026-12-04",
+      "outcome": "sha256:70a59e5bd2f01992356266c30eebd6487cebecd80cf92d857d3e002a82bb6ae3"
+    }
+  }
 }

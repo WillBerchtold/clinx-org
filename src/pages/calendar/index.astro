@@ -9,15 +9,16 @@ import KHead from '../../components/kit/KHead.astro';
 import KSplit from '../../components/kit/KSplit.astro';
 import KSection from '../../components/kit/KSection.astro';
 import KLinks from '../../components/kit/KLinks.astro';
-import KMap from '../../components/kit/KMap.astro';
+import KAtlasMap from '../../components/kit/KAtlasMap.astro';
 import KNoted from '../../components/kit/KNoted.astro';
 import KEvents from '../../components/kit/KEvents.astro';
 import KActions from '../../components/kit/KActions.astro';
 import KSideNav from '../../components/kit/KSideNav.astro';
 import { formatDate } from '../../lib/data';
 import { BILLS_HOME, CONGRESS, getBills } from '../../lib/bills';
-import { byMonth, calendarFilePath, calendarMapCards, calendarMapSvg, calendarPath, comingUp, eventsOf, getCalendar, isBillStep, isSessionDay, latestSteps } from '../../lib/calendar';
+import { byMonth, calendarFilePath, calendarPath, comingUp, eventsOf, getCalendar, isBillStep, isSessionDay, latestSteps } from '../../lib/calendar';
 import type { CalendarEvent } from '../../lib/calendar';
+import { calendarAtlasCards, calendarAtlasSvg } from '../../lib/calendar-map';
 import { datedEvents } from '../../lib/kit-calendar';
 import { AGENCIES, NOTICES_HOME } from '../../lib/notices';
 import { PILOT_HOME } from '../../lib/pilot';
@@ -89,11 +90,11 @@ const rowsOf = (list: readonly CalendarEvent[], options: { showPlace?: boolean }
       <KLinks rows={doors} label="National calendars" />
     </Fragment>
     <KNoted>
-      <KMap
-        svg={calendarMapSvg(data, 'calendar-map')}
+      <KAtlasMap
+        svg={calendarAtlasSvg(data, 'calendar-map')}
         legend={[{ tone: 'has', label: 'Has dates on the calendar' }, { tone: 'none', label: 'No dates listed' }]}
-        rest="Point at a state to see how many dates it has."
-        cards={calendarMapCards(data)}
+        rest="Point at a state to see how many dated steps it has."
+        cards={calendarAtlasCards(data)}
       />
       <Fragment slot="note">Source: <a href={source.href}>{source.label}</a>, read {read}.</Fragment>
     </KNoted>

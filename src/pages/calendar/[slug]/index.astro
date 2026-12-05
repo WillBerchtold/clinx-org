@@ -11,7 +11,7 @@ import KSection from '../../../components/kit/KSection.astro';
 import KEvents from '../../../components/kit/KEvents.astro';
 import KMore from '../../../components/kit/KMore.astro';
 import KMoreList from '../../../components/kit/KMoreList.astro';
-import KMap from '../../../components/kit/KMap.astro';
+import KAtlasMap from '../../../components/kit/KAtlasMap.astro';
 import KNoted from '../../../components/kit/KNoted.astro';
 import KActions from '../../../components/kit/KActions.astro';
 import KSideNav from '../../../components/kit/KSideNav.astro';
@@ -21,8 +21,6 @@ import {
   byMonth,
   byYear,
   calendarFilePath,
-  calendarMapCards,
-  calendarMapSvg,
   calendarPath,
   calendarPlaceName,
   calendarSlug,
@@ -35,6 +33,7 @@ import {
   placesWithEvents,
 } from '../../../lib/calendar';
 import type { CalendarEvent } from '../../../lib/calendar';
+import { calendarAtlasCards, calendarAtlasSvg } from '../../../lib/calendar-map';
 import { datedEvents } from '../../../lib/kit-calendar';
 import { getLaws, lawsOf, lawsPath } from '../../../lib/laws';
 import { formatDate } from '../../../lib/data';
@@ -189,11 +188,11 @@ const rowsOf = (list: readonly CalendarEvent[], options: { showPlace?: boolean }
 
   <KSection id="states" title={national ? 'Calendars of the states' : 'Other states'}>
     <KNoted>
-      <KMap
-        svg={calendarMapSvg(data, 'place-calendar-map', national ? {} : { current: place })}
+      <KAtlasMap
+        svg={calendarAtlasSvg(data, 'place-calendar-map', national ? {} : { current: place })}
         legend={[{ tone: 'has', label: 'Has dates on the calendar' }, { tone: 'none', label: 'No dates listed' }]}
-        rest="Point at a state to see how many dates it has."
-        cards={calendarMapCards(data)}
+        rest="Point at a state to see how many dated steps it has."
+        cards={calendarAtlasCards(data)}
       />
       <Fragment slot="note">Source: <a href={source.href}>{source.label}</a>, read {read}.</Fragment>
     </KNoted>

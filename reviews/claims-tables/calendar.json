@@ -13,16 +13,16 @@
     {
       "id": "C1",
       "page": "/calendar/",
-      "text": "1,023 dated steps of 247 of the 248 bills that name the 340B program, in Congress and the state legislatures, with the days each session starts and ends and the dates of federal rules and notices.",
+      "text": "1,024 dated steps of 248 of the 251 bills that name the 340B program, in Congress and the state legislatures, with the days each session starts and ends and the dates of federal rules and notices.",
       "source": "data/ events.csv and bills.csv (src/lib/calendar.ts getCalendar, src/lib/bills.ts getBills)",
-      "check": "Count the bill-step rows (isBillStep) and their distinct bill ids in the calendar table; count every bill in the bills table (as on /bills/)."
+      "check": "Count the bill-step rows (isBillStep) and their distinct bill ids in the calendar table; count every bill in the bills table (as on /bills/). On 4 December 2026: 1,024 bill-step rows from 248 bill ids; 251 bills in the bills table."
     },
     {
       "id": "C2",
       "page": "/calendar/",
-      "text": "52 dated steps of its 340B bills.",
+      "text": "53 dated steps of its 340B bills.",
       "source": "data/ events.csv (the calendar table, src/lib/calendar.ts getCalendar)",
-      "check": "Count Congress (US) rows that are not session days."
+      "check": "Count Congress (US) rows that are not session days: 53 on 4 December 2026."
     },
     {
       "id": "C3",
@@ -50,14 +50,14 @@
       "page": "/calendar/",
       "text": "Has dates on the calendar",
       "source": "data/ events.csv (the calendar table, src/lib/calendar.ts getCalendar)",
-      "check": "The map's key: a filled tile is a state with at least one row in the table (calendarMapSvg)."
+      "check": "The map's key: a state is filled when it has at least one row in the calendar table (calendarAtlasSvg, src/lib/calendar-map.ts); DC is the one place with none on 4 December 2026. The map's description (svg desc) names the same 50 states."
     },
     {
       "id": "C7",
       "page": "/calendar/",
-      "text": "Point at a state to see how many dates it has.",
+      "text": "Point at a state to see how many dated steps it has.",
       "source": "ClinX's statement",
-      "check": "How the map works; each tile's line gives that state's count (calendarMapCards)."
+      "check": "How the map works: each filled state's line gives its count of rows that are not session days (calendarAtlasCards, src/lib/calendar-map.ts), the same count as the head of its own page."
     },
     {
       "id": "C8",
@@ -125,9 +125,9 @@
     {
       "id": "C17",
       "page": "/calendar/congress/",
-      "text": "52 dated steps of the 42 bills in Congress that name the 340B program, with the day this Congress ends.",
+      "text": "53 dated steps of the 43 bills in Congress that name the 340B program, with the day this Congress ends.",
       "source": "data/ events.csv (the calendar table, src/lib/calendar.ts getCalendar) and the bills table",
-      "check": "Count US non-session rows; count US bills in the bills table."
+      "check": "Count US rows that are not session days (53); count US bills in the bills table (43)."
     },
     {
       "id": "C18",
@@ -191,6 +191,27 @@
       "text": "Rhode Island on ClinX",
       "source": "src/lib/state-pages.ts",
       "check": "The state's other pages that exist."
+    },
+    {
+      "id": "C27",
+      "page": "/calendar/",
+      "text": "Rhode Island 22 dated steps of its 340B bills on the calendar. Select the state to see them.",
+      "source": "data/ events.csv (the calendar table, src/lib/calendar.ts getCalendar)",
+      "check": "RI rows that are not session days: 22, the figure in the head of /calendar/ri/ (C19). Every state's line is made the same way (calendarAtlasCards)."
+    },
+    {
+      "id": "C28",
+      "page": "/calendar/",
+      "text": "Kansas 111 dated steps of its 340B bills on the calendar. Select the state to see them.",
+      "source": "data/ events.csv (the calendar table, src/lib/calendar.ts getCalendar)",
+      "check": "KS rows that are not session days."
+    },
+    {
+      "id": "C29",
+      "page": "/calendar/ri/",
+      "text": "The days its sessions start and end are on the calendar. Select the state to see them.",
+      "source": "data/ events.csv (the calendar table, src/lib/calendar.ts getCalendar)",
+      "check": "The line of a state with session days but no dated step: Alaska on 4 December 2026 (2 rows, both session days). calendarAtlasCards."
     }
   ]
 }

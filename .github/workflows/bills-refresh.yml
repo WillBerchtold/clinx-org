@@ -129,6 +129,9 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Another commit can land while this run goes on. Replaying this step's commit needs that history.
+          fetch-depth: 0
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: site
@@ -143,7 +146,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add src/data/bills public/data/bills.csv public/data/notices.csv public/data/events.csv public/data/340b-bills.json public/data/340b-notices.json public/data/340b-events.json
           git diff --cached --quiet || git commit -m "Bills, notices and calendar tables: $LINE"
-          git push
+          sh scripts/refresh/record-push.sh
 
   report-failure:
     needs: [refresh, publish, record]

@@ -22,6 +22,7 @@ import type { Finding, LinkRow } from '../../lib/kit';
 import { buildDrugReportViews, buildReportViews, buildTotalsViews, buildViews, buildWorkbookViews, countPhrase, formatDate, getDataset } from '../../lib/data';
 import { LAWS_HOME, getLaws, lawsOf, lawsPath, statesByLaws } from '../../lib/laws';
 import { numberWordCap } from '../../lib/site';
+import { LAWS_COMPARED_PATH } from '../../lib/laws-compared';
 import { scorecardHubMapSvg, scorecardMapNotes, scorecardMapWideSvg } from '../../lib/scorecard-hub';
 import { SCORECARD_MAP_KEY } from '../../lib/scorecard-map';
 import { REPORTING_GROUPS, REGISTRY_READ_ON, STATE_REGISTRY, VISIBILITY_LABEL, stateName, statesInGroup, statesWith } from '../../lib/states';
@@ -177,7 +178,12 @@ const sourceRows = (g: (typeof groups)[number]): LinkRow[] =>
   }
 
   <KSection id="laws" title="Every state law we read and kept on 340B" point="Reporting is one kind of law. Contract pharmacy, payer and Medicaid laws are listed too.">
-    <KLinks rows={[{ href: LAWS_HOME, title: `${laws.laws.length} laws in ${lawStates} states`, say: `What each law does, who it applies to and where to read it. ${laws.notListed.length} more items are in the not-listed file below, each with the reason it was left out.` }]} />
+    <KLinks
+      rows={[
+        { href: LAWS_COMPARED_PATH, title: 'Reporting laws compared', say: 'The reporting laws side by side: what each asks for, who files, who receives it, how often, and what it makes public.' },
+        { href: LAWS_HOME, title: `${laws.laws.length} laws in ${lawStates} states`, say: `What each law does, who it applies to and where to read it. ${laws.notListed.length} more items are in the not-listed file below, each with the reason it was left out.` },
+      ]}
+    />
   </KSection>
 
   <KDownloads

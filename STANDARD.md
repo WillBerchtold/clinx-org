@@ -256,6 +256,7 @@ fails. "Eye" means the reviewer judges it.
 | `scorecard/[state]/drugs` | report |
 | `scorecard/[state]/index` | report |
 | `scorecard/index` | hub |
+| `scorecard/laws-compared/index` | report |
 | `scorecard/oh/[slug]` | report |
 | `scorecard/oh/index` | report |
 | `terms/index` | story |

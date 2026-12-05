@@ -1,9 +1,9 @@
 {
   "template": "scorecard/index",
-  "hash": "sha256:94c399b29b1697e1ec98cae36628046c942888ebcc9c6d05203dbd23be276220",
+  "hash": "sha256:14aa6cc1c41c53772c8a993991b2aa320a8ec57ed47451bcbac7382dd8104b10",
   "date": "2026-12-04",
   "builder": {
-    "agent": "git:519f337"
+    "agent": "git:dde17d6"
   },
   "attack": {
     "id": "attack-2026-12-04-scorecard-map-b",
@@ -13,8 +13,8 @@
   "verify": {
     "checker": {
       "role": "checker",
-      "agent": "checker-map-b-scorecard-03",
-      "run": "aa4cb658ccd07dabe",
+      "agent": "checker-lc-r4",
+      "run": "a7ddd675ec1c27946",
       "date": "2026-12-04"
     },
     "verdict": "PASS",
@@ -69,6 +69,25 @@
         "claim": "California and Virginia also have 340B reporting laws, but neither law has the reports posted: California's go to state agencies, which keep the drug prices in them confidential and make total revenue figures public on request; Virginia's go to the state Medicaid agency and are kept confidential, with a yearly total of the discounts sent to the state budget director and the chairs of two budget committees. There are no posted figures to show.",
         "finding": "dismissed",
         "note": "The built sentence (line under the map, and the desc of both maps) is word for word claims row C21's text. California, Welf. & Inst. Code 14124.45 in the saved Proposition 34 text: (a)(1) the yearly accounting goes to the Attorney General, the Board of Pharmacy, the Department of Managed Health Care or the Department of Public Health by licence; (d)(1)(A) and (B) specific prices are confidential and exempt from public disclosure; (d)(2)(B) total aggregated statewide and nationwide gross and net revenues are made publicly available upon request. Nothing there has the accountings posted. Virginia, Appropriation Act, Item 291, paragraph UUUUU in the saved HB30 text: UUUUU.1 quarterly reports to DMAS; UUUUU.4 the data is confidential; UUUUU.2(iii) DMAS reports the aggregate value of the 340B discounts to the Director of Planning and Budget and the Chairs of House Appropriations and Senate Finance and Appropriations by December 1 each year. The dataset tags both laws 'reporting' (ca-2024-prop34, va-2026-hb30) and the registry has neither state, so the line is built for exactly these two. The accounting duty in California binds only the entities the act calls price manipulators, which the sentence does not say; 'also have 340B reporting laws' holds as the dataset tags it."
+      },
+      {
+        "id": "C57",
+        "claim": "Reporting laws compared: the reporting laws side by side: what each asks for, who files, who receives it, how often, and what it makes public.",
+        "finding": "dismissed",
+        "note": "Checked at 0acb52c. The built Scorecard page prints the title and sentence exactly as row C57 and links /scorecard/laws-compared/; it is the only byte difference from main's build. The linked page has the three tables the sentence names: what each law makes public, what is reported, and who files, who receives it and how often. It has one row per state with a law the laws table tags as reporting (13; src/lib/laws-compared.ts stops the build on a mismatch). The linked page's own claims record is PASS this round."
+      },
+      {
+        "id": "V1",
+        "claim": "Round 2: the new link joins two pages that said opposite things about Maine's law",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "Fixed on main in be8f32a (src/lib/states.ts:182), carried here by the rebase. The Scorecard page's Maine row now reads 'The law has the organization post each hospital's report, and also produce and post a report that summarizes what the hospitals sent.' That agrees with the comparison page's Maine cell and count C3, and with 22 M.R.S. 1728 sub-2, sub-2-A and sub-3 (me-2023-ld1395.txt lines 25, 35, 63). Seen in a browser shot of the Scorecard page's opened 'Where each law stands: Hawaii, Idaho, Indiana, Maine' table, and in dist/data/340b-reporting-states.json. Low, not a contradiction: the Scorecard page still groups Maine under 'One state report with totals only', by what has been posted."
+      },
+      {
+        "id": "R4",
+        "claim": "The rebase onto main b908506 (608d568..dde17d6) changes this page only by Minnesota's 'Where each law stands' sentence, which is main's reviewed text",
+        "finding": "dismissed",
+        "note": "Holds. Run: a word diff (git diff --no-index --text --word-diff=porcelain) of the 608d568 build round 3 reviewed (sha256 401d88bd…, as recorded) against dist/scorecard/index.html. Every changed word is in Minnesota's sentence: the new text says the department sends the report to the chairs and ranking minority members of the health committees, 'The law does not say the report is posted', and that the department posts it on its website in practice. Also run: sizes, cmp, and grep -c (the new sentence is in this build and in main's b908506 build; Maine's changed publicNow text is on neither). Main reviewed the sentence at b908506 (reviews/claims/scorecard/index.json there: the only change on this page is Minnesota's cell). It agrees with the comparison page's Minnesota cell and count C5. Not run: the word diff and line counts against main b908506's build; the guard refused them and they were not retried. They would corroborate only, since round 3 found the 608d568 build equal to main be8f32a's build plus the laws-compared row. Doubt: the filter hides changed words that begin with '-' or '+', and the word diff may not show changes that are only whitespace."
       }
     ]
   },
@@ -76,43 +95,5 @@
   "corrections": {
     "date": "2026-12-04",
     "note": "The section on when state reports are due is new; the live page did not carry it, so nothing on the live page needed correcting. The rest of the page is unchanged by this review. The sentence on the Scorecard about California and Virginia was reworded in a separate change and is checked here as R1."
-  },
-  "carry": {
-    "from": "sha256:665d5fca251e16292c1274a77b4039961a304eb3526001c22f846f83f04a9f5d",
-    "reviewedAt": "sha256:3923550f9ed0ce2ad473485f1d26ec7ed3fe65daf8364fbf9e5de5a935dce95b",
-    "base": "be8f32a93ef2a8dafb5380fff3ddfba3d0f648a8",
-    "head": "dcaa3c080cf853318eb3c8907b222b192911c790",
-    "output": "reworded",
-    "baseDigest": "sha256:0c6f405d4606180490d84e4d01fa1f64423089a70fb05e5c197db26e199072b3",
-    "digest": "sha256:6fa4cd2840c3c651ee0469d199724c024fbc29a99e2b8769b96a596b77f76871",
-    "context": "sha256:dff007b002d211bdf4ca0cc29c05e78116a72514941e2a576257953e516bae38",
-    "hunks": [
-      {
-        "file": "scorecard/index.html",
-        "old": "Minnesota&#39;s law has the Department of Health collect data from covered entities and report on it each year to the legislature. The entities&#39; own reports to the department are not public. What is public is the department&#39;s report, which prints one net 340B revenue figure for each entity it names.",
-        "new": "Minnesota&#39;s law has the Department of Health collect data from covered entities each year, keeps the data the entities send nonpublic, and has the department send a yearly report to the chairs and ranking minority members of the legislative committees on health care finance and policy. The law does not say the report is posted. In practice, the department posts the report on its website, where ClinX found both years&#39; reports; each prints one net 340B revenue figure for each entity it names."
-      }
-    ],
-    "review": {
-      "role": "checker",
-      "agent": "checker-mn-a",
-      "run": "a8663240523902e58",
-      "date": "2026-12-04",
-      "verdict": "PASS",
-      "note": "Re-ran output-delta on d6b6279 vs d67db38 without --write: reworded, one hunk in scorecard/index.html, the same as this carry. A recursive diff of the two builds lists only six changed files; on this page the only change is Minnesota's cell in the 'Where each law stands' table. Shot in place with the table opened, at 1366 and 375: it reads clearly in the 'Who reports, to whom, and what is published' column; no sideways scroll (table 343 of 343 px at 375). Low: the table's source line still gives the file's date as 16 November 2026, because the file's updated field is the day its sources were read (REGISTRY_READ_ON), not the day the wording changed.",
-      "hunks": "sha256:ef706fdf8bcd0df531c6bf9654c50ab858c3145d8ddd0845d620e876b923eea7",
-      "claimsVerify": {
-        "verdict": "PASS",
-        "sources": "Minn. Stat. 62J.461, saved text sources/laws/mn-2024-hf5247.txt (subd. 2, 3(c), 5); sources/mn/2024/manifest.csv and sources/mn/2023/manifest.csv; report text sources/mn/2024/text and sources/mn/2023/text; claims row C68",
-        "note": "'collect data ... each year': subd. 3(a), report 'by April 1 of each year'. 'keeps the data the entities send nonpublic': subd. 3(c), 'Data submitted ... are classified as nonpublic data'. True of the yearly data; low: the registration data under subd. 2 is also sent by the entities and is not classified, so 'the data' should be read as the yearly data. 'send a yearly report to the chairs and ranking minority members of the legislative committees on health care finance and policy': subd. 5, 'by November 15 of each year ... submit to the chairs and ranking minority members of the legislative committees with jurisdiction over health care finance and policy'. True. 'The law does not say the report is posted': the section has no post, website or publish wording; the only 'public' is 'nonpublic' in 3(c). True. 'the department posts the report on its website, where ClinX found both years' reports': both manifests give source URLs on health.mn.gov/data/340b/docs/ (2025report.pdf, 2024report.pdf). True. 'each prints one net 340B revenue figure for each entity it names': 2025 report Appendix Table 6.1 and 2024 report Appendix Table 5. True. Doubts: live statute page not fetched; for the per-entity figure I checked table titles, not every row."
-      }
-    },
-    "rerun": {
-      "role": "checker",
-      "agent": "checker-mn-b",
-      "run": "a0c5f75ec876022b4",
-      "date": "2026-12-04",
-      "outcome": "sha256:1184f427188e21ce3b5c38a1689de1880dc6aa8af2eb3328c23d5d38b97e34ed"
-    }
   }
 }

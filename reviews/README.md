@@ -6,7 +6,7 @@ and scored against [RUBRIC.md](RUBRIC.md):
 | Class | What | Rubric | Screenshots |
 | --- | --- | --- | --- |
 | **Page template** | each `.astro` file (51 on 1 Dec 2026, building about 7,460 pages) | the page items U1–Q4, on a sample of the pages it builds | four, kept outside the repository |
-| **Shared unit** `site` | the files every page shares: `src/layouts/*`, `src/lib/site.ts`, and the stylesheets and components more than 25 templates use (see "The shared unit") | the page items, on a fixed sample of six pages | before and after, every view of every sample page |
+| **Shared unit** `site` | the files every page shares: `src/layouts/*`, `src/lib/site.ts`, and the stylesheets and components more than 29 templates use (see "The shared unit") | the page items, on a fixed sample of six pages | before and after, every view of every sample page |
 | **Endpoint** | each `.ts` or `.js` file: the ICS, JSON and CSV files and `robots.txt` the site serves (25 on 1 Dec 2026) | the endpoint items E1–E3: headers and shape only, no visual items | none |
 
 Templates that state figures or claims also need a **claims review** (see "The claims gate" below).
@@ -79,7 +79,7 @@ its own review record, `shared/site.json`:
 
 - **Which files:** everything under `src/layouts/`, `src/lib/site.ts` (always, whether or not a layout
   imports it), and the stylesheets and components
-  (`src/styles/`, `src/components/`) that more than 25 templates use (`SHARED_MIN`; listed in
+  (`src/styles/`, `src/components/`) that more than 29 templates use (`SHARED_MIN`, 25 until 4 Dec 2026; listed in
   `SHARED_FILES` in the script: `tokens.css`, `layout.css`, `Arrow`, `PageHead`, `Wordmark`; a test fails when
   the list no longer matches the usage). With them goes everything reached only through them (the menu's
   libraries, client scripts and fonts). Section stylesheets used by fewer pages (`scorecard.css`,

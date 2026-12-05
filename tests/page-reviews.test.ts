@@ -28,6 +28,7 @@ import {
   stampProblems,
   startCarryPathOf,
   SHARED_FILES,
+  SHARED_MIN,
   NO_REGRESSION_LABEL,
   SHARED_SAMPLES,
   checkReviews,
@@ -829,6 +830,28 @@ describe('the repository wiring', () => {
     }
     expect(templateInputs(repo, 'robots.txt').files).toContain('src/lib/site.ts');
     expect(Object.keys(start.endpoints)).toContain('sitemap.xml');
+  }, 120_000);
+
+  it('keeps a file used by more than 25 but at most SHARED_MIN templates in each template\'s own review', () => {
+    // The kit's own files are used by 26 templates. They are not shared, so every template that uses them
+    // has them in its review hash: a change to one re-keys each of those templates for its own review.
+    expect(SHARED_MIN).toBe(29);
+    // Every template that reaches a file at all (the full reach, shared files included) against the templates
+    // whose review hash holds it: for a file used by 26 to SHARED_MIN templates the two lists must be the same.
+    const uses = new Map<string, string[]>();
+    const hashed = new Map<string, string[]>();
+    for (const id of listTemplates(repo)) {
+      for (const f of templateInputs(repo, id, undefined, new Map(), { split: false }).files) uses.set(f, [...(uses.get(f) ?? []), id]);
+      for (const f of templateInputs(repo, id).files) hashed.set(f, [...(hashed.get(f) ?? []), id]);
+    }
+    const middle = [...uses].filter(([f, ids]) => /^src\/(styles|components)\//.test(f) && ids.length > 25 && ids.length <= SHARED_MIN);
+    expect(middle.map(([f]) => f)).toEqual(expect.arrayContaining(['src/components/kit/KHead.astro', 'src/components/kit/KPage.astro', 'src/styles/kit.css']));
+    for (const [f, ids] of middle) {
+      expect(SHARED_FILES).not.toContain(f);
+      expect(ids.length).toBeGreaterThan(25);
+      expect(ids).toContain('scorecard/laws-compared/index');
+      expect(hashed.get(f)).toEqual(ids);
+    }
   }, 120_000);
 
   it('keeps the sweep baseline frozen, with every template the sweep reviewed', () => {

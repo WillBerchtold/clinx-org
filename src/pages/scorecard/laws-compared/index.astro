@@ -1,0 +1,123 @@
+---
+/**
+ * The state reporting laws side by side (src/lib/laws-compared.ts): one row per state with a law the
+ * laws table tags as reporting, and what each law has reported, who files, who receives it, how often,
+ * and what the law makes public. The table reads the laws, not the states' pages: what is posted now is
+ * on each state's own Scorecard page.
+ */
+import KPage from '../../../components/kit/KPage.astro';
+import KHead from '../../../components/kit/KHead.astro';
+import KFindings from '../../../components/kit/KFindings.astro';
+import KSection from '../../../components/kit/KSection.astro';
+import KSideNav from '../../../components/kit/KSideNav.astro';
+import KTable from '../../../components/kit/KTable.astro';
+import KNoted from '../../../components/kit/KNoted.astro';
+import type { Finding } from '../../../lib/kit';
+import { LAWS_HOME, kindPath, lawsPath } from '../../../lib/laws';
+import { COMPARED_READ_ON, LAWS_COMPARED_PATH, PUBLIC_FORM_LABEL, lawsCompared, type PublicForm } from '../../../lib/laws-compared';
+import { STATE_REGISTRY, stateName } from '../../../lib/states';
+
+const rows = lawsCompared();
+const day = (iso: string): string => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const readOn = day(COMPARED_READ_ON);
+const listNames = (names: readonly string[]): string => (names.length <= 1 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`);
+const withForm = (...forms: PublicForm[]): string[] => rows.filter((r) => forms.includes(r.form)).map((r) => r.name);
+const lawsName = (r: (typeof rows)[number]): string => r.laws.map((l) => l.citation || `${l.bill} (${l.act})`).join('; ');
+
+const posted = withForm('posted', 'set-by-law');
+const combined = withForm('combined', 'some-by-filer');
+const unposted = withForm('named', 'on-request', 'private', 'not-said');
+const tableSource = { href: kindPath('reporting'), label: "Each law's text, as saved in the laws table", date: readOn };
+const findings: Finding[] = [
+  { figure: String(rows.length), say: `States with a law the laws table tags as reporting: ${listNames(rows.map((r) => r.name))}.`, source: { href: kindPath('reporting'), label: 'Reporting laws' }, calculated: true },
+  { figure: String(posted.length), say: `States whose law has each filer's own report posted: ${listNames(posted)}.`, source: { href: '#public', label: 'What each law makes public' }, calculated: true },
+  { figure: String(combined.length), say: `States whose law has a report posted, but not each filer's own report: ${listNames(combined)}.`, source: { href: '#public', label: 'What each law makes public' }, calculated: true },
+  { figure: String(unposted.length), say: `States whose law does not say that a report is posted: ${listNames(unposted)}.`, source: { href: '#public', label: 'What each law makes public' }, calculated: true },
+];
+const stateCell = (r: (typeof rows)[number]) => ({ text: r.name, href: lawsPath(r.state), sub: lawsName(r) });
+const parts = [
+  { id: 'public', label: 'What each law makes public' },
+  { id: 'reported', label: 'What is reported' },
+  { id: 'who', label: 'Who files, receives, how often' },
+  { id: 'read-with-care', label: 'Read it with care' },
+];
+const inScorecard = Object.entries(STATE_REGISTRY)
+  .filter(([, entry]) => entry.status === 'live' && entry.href)
+  .map(([code, entry]) => ({ href: entry.href!, label: stateName(code) }))
+  .sort((a, b) => a.label.localeCompare(b.label, 'en'));
+---
+
+<KPage
+  type="report"
+  title="State 340B reporting laws compared: what each makes public"
+  crumbs={[{ name: 'Scorecard', path: '/scorecard/' }, { name: 'Reporting laws compared', path: LAWS_COMPARED_PATH }]}
+  description={`The ${rows.length} state laws that have 340B covered entities report, side by side: what is reported, who files, who receives it, how often, and what each law makes public.`}
+>
+  <KHead
+    slot="head"
+    title="Reporting laws compared"
+    trail={[{ label: 'ClinX', href: '/' }, { label: '340B Scorecard', href: '/scorecard/' }, { label: 'Reporting laws compared' }]}
+    why="Each state's reporting law asks for different figures, sends them to a different office, and says something different, or nothing, about what is made public. Read side by side, the laws show what each state collects and what it makes public."
+    reader="Clinic and hospital 340B program staff, and people who follow a state's reporting law,"
+    use="use this page to see what each law asks for and what it makes public."
+  />
+
+  <KFindings slot="findings" items={findings} />
+
+  <KSection id="public" title="What each law makes public" point={`Each row reads one state's law, from the text saved on ${readOn}. Where a law is silent, the row says so. The state's name opens its laws page, which links to the official text.`}>
+    <KTable
+      id="laws-public"
+      title="What the law makes public, by state"
+      columns={[
+        { key: 'state', label: 'State', kind: 'words' },
+        { key: 'public', label: 'What the law makes public', kind: 'words' },
+      ]}
+      rows={rows.map((r) => ({ state: stateCell(r), public: { text: PUBLIC_FORM_LABEL[r.form], sub: r.public } }))}
+      source={tableSource}
+    />
+  </KSection>
+
+  <KSection id="reported" title="What each law has reported">
+    <KTable
+      id="laws-reported"
+      title="What filers report, by state"
+      columns={[
+        { key: 'state', label: 'State', kind: 'words' },
+        { key: 'what', label: 'What is reported', kind: 'words' },
+      ]}
+      rows={rows.map((r) => ({ state: stateCell(r), what: r.what }))}
+      source={tableSource}
+    />
+  </KSection>
+
+  <KSection id="who" title="Who files, who receives it, and how often">
+    <KTable
+      id="laws-who"
+      title="Who files, who receives it and how often, by state"
+      columns={[
+        { key: 'state', label: 'State', kind: 'words' },
+        { key: 'files', label: 'Who files', kind: 'words' },
+        { key: 'receives', label: 'Who receives it', kind: 'words' },
+        { key: 'often', label: 'How often', kind: 'words' },
+      ]}
+      rows={rows.map((r) => ({ state: stateCell(r), files: r.files, receives: r.receives, often: r.often }))}
+      source={tableSource}
+    />
+  </KSection>
+
+  <KSection id="read-with-care" title="Read it with care">
+    <KNoted>
+      <p>These tables read what each law says. They do not say what a state has posted so far, and some laws set a first date that has not come yet. For the states in the Scorecard, listed in the side panel, each state's own page reads the reports the state has made public so far.</p>
+      <Fragment slot="note">Reporting is one kind of 340B law among several. <a href={LAWS_HOME}>State laws</a> lists every law in the table.</Fragment>
+    </KNoted>
+  </KSection>
+
+  <KSideNav
+    slot="aside"
+    back={{ href: '/scorecard/', label: '340B Scorecard' }}
+    groups={[
+      { label: 'States in the Scorecard', links: inScorecard },
+      { label: 'On this page', links: parts.map((p) => ({ href: `#${p.id}`, label: p.label })) },
+    ]}
+  />
+</KPage>

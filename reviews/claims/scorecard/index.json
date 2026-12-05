@@ -1,134 +1,80 @@
 {
   "template": "scorecard/index",
-  "hash": "sha256:4a23efe4d86658670ff658e94a1a3d158dcec828675c33d358c6716679d89ecf",
+  "hash": "sha256:3923550f9ed0ce2ad473485f1d26ec7ed3fe65daf8364fbf9e5de5a935dce95b",
   "date": "2026-12-04",
   "builder": {
-    "agent": "git:2ef5f1d"
+    "agent": "git:519f337"
   },
   "attack": {
-    "id": "attack-2026-12-04-scorecard-atlas-map",
+    "id": "attack-2026-12-04-scorecard-map-b",
     "family": "xai",
-    "sha256": "sha256:5fd81afcb783493c8358fd698db4d81b307e1f49f517d7ce77c97b5297b46c9c"
+    "sha256": "sha256:5caa3bdeeb76aeea24b0bc8810e0a5c42cdac4735911ecb34c09d938d33e12e3"
   },
   "verify": {
     "checker": {
       "role": "checker",
-      "agent": "checker-corr-rb-c",
-      "run": "addd19f7891fb17f2",
+      "agent": "checker-map-b-scorecard-03",
+      "run": "aa4cb658ccd07dabe",
       "date": "2026-12-04"
     },
     "verdict": "PASS",
     "points": [
       {
         "id": "A1",
-        "claim": "Indiana's map sentence says nothing is posted",
+        "claim": "The calendar's section point says 'each day a state law sets' without 'as listed on the 340B calendar'",
         "finding": "upheld",
         "fixed": true,
-        "note": "dist/scorecard/ at 2ef5f1d: 'The state's page for these reports held a report file on December 4, 2026.' This is the same as main, and the diff does not touch src/lib/scorecard-hub.ts or states.ts. Doubt carried from main: I could not open the state page."
+        "note": "src/pages/calendar/index.astro had no limiter, and Idaho Code 41-351(2) ('Before April 1 of each year') and Indiana's quoted law set days the table lacks. Fixed in 8ed804f: the point now ends 'as listed on this calendar.' (calendar claim C27). The Scorecard's point already said 'as listed on the 340B calendar' (C40)."
       },
       {
         "id": "A2",
-        "claim": "Solid key 'Every filer's report posted' does not fit Vermont",
+        "claim": "Idaho, Indiana and Washington set report days in the span with no 'report due' row, so they should not be in the dashed list",
         "finding": "dismissed",
-        "note": "Unchanged at 2ef5f1d (key 'Every filer's report posted', group 'Each filer's own report is posted'). A hospital that did not report filed nothing, so it is not a filer; clinics outside the law are not filers."
+        "note": "The facts hold (Idaho Code 41-351(2) and (5); 340b-state-laws.json quotes for Indiana and Washington; no ID, IN or WA rows in 340b-events.json). But the dashed list says 'no due day on the 340B calendar' and the key 'no due day on the calendar': both true as written and said of the table (C49). Adding the rows is a data change, not a page change."
       },
       {
         "id": "A3",
-        "claim": "Vermont 'Each hospital's' when one did not report",
-        "finding": "upheld",
-        "fixed": true,
-        "note": "dist at 2ef5f1d: 'Each reporting hospital's one-page financial detail for its 2025 fiscal year. The state marks it draft.' The row still prints the Board's line about the one hospital that did not report."
+        "claim": "The five-name sentence could be read as 'these laws set no date'",
+        "finding": "dismissed",
+        "note": "The list is the registry's reporting states minus those with a row in the span (CO, ID, IN, ME, WA), and the sentence is limited to 'the 340B calendar'. Maine 22 MRS 1728 gives start dates and no day of the year."
       },
       {
         "id": "A4",
-        "claim": "Minnesota '26 rows in two years' reads as 26 in all",
-        "finding": "upheld",
-        "fixed": true,
-        "note": "dist at 2ef5f1d: 'In the scorecard: 26 rows in the latest year'. filings.csv is untouched by the diff (26 Minnesota rows for 2024)."
+        "claim": "Cutting the words at ', under ' drops Hawaii's scope and Illinois's exempt kinds",
+        "finding": "dismissed",
+        "note": "HRS 481N-6(a): each covered entity 'shall report to the hospital trade association operating in the State', so the page's words are exact. Illinois keeps 'Some kinds of entity report from 2029', matching the row's source (exempt until 1 January 2029)."
       },
       {
         "id": "A5",
-        "claim": "Colorado sentence drops fiscal year 2024",
-        "finding": "dismissed",
-        "note": "Unchanged at 2ef5f1d ('The first figures were due to the state on July 1, 2026.'). An omission, not an error; logged for the page's later pass, as on main."
+        "claim": "Month lines are true of the table but read as true of the laws ('No report due' in March 2027; April and November lines)",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "Idaho and Indiana set a day before 1 April and before 15 November that the table has no row for. Fixed in 8ed804f: a month with no row now reads 'None on the calendar' (the first month 'None on the calendar from 4 December'), and the section points on both pages say the dates are those listed on the calendar. C50 and C37 now say the lines are of the table. The checker's suggested 'No report due on the calendar' was shortened because the site's standard forbids the same five words in three places; the meaning is the same under the month's name."
       },
       {
         "id": "A6",
-        "claim": "Ohio sentence drops 'ID and no name'",
-        "finding": "dismissed",
-        "note": "Unchanged at 2ef5f1d. An omission; 'posted as a workbook' is soft but not false."
+        "claim": "The map key and the screen-reader description have no claims row",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "Fixed in 8ed804f: rows for 'Due in the month shown', 'A report due in these months' and 'A reporting law, no due day on the calendar' in both claims tables. The description sits in the map's SVG desc, outside the text the table check reads, so the rows that state the same facts (the key's solid fill and the dashed-list line) quote it in their checks."
       },
       {
         "id": "A7",
-        "claim": "Rhode Island 'with every schedule' overstates",
+        "claim": "The eight dates match their laws; extensions and Virginia's 1 December row are not on the page",
         "finding": "dismissed",
-        "note": "Unchanged at 2ef5f1d; the words describe what the state posts and come from the registry's publicNow. Logged, as on main."
-      },
-      {
-        "id": "A8",
-        "claim": "Illinois date is a reading",
-        "finding": "dismissed",
-        "note": "Unchanged at 2ef5f1d; matches publicNow, and 'stands' says it is a reading. Low; the act page still needs re-reading."
+        "note": "The attack finds no error. Row sources quote VT 'January 31', MN 'April 1' and 'November 15', RI 'April 1', HI 'July 1' and 1 October, OH 'first day of July', IL 'each August 1 thereafter'. The span starts on the table's day, 4 December 2026, so Virginia's 1 December row is before it, and the first month now says 'from 4 December'."
       },
       {
         "id": "R1",
-        "claim": "Removed: the 1 December 2026 correction note (every figure links to its file; the laws heading)",
+        "claim": "California and Virginia also have 340B reporting laws, but neither law has the reports posted: California's go to state agencies, which keep the drug prices in them confidential and make total revenue figures public on request; Virginia's go to the state Medicaid agency and are kept confidential, with a yearly total of the discounts sent to the state budget director and the chairs of two budget committees. There are no posted figures to show.",
         "finding": "dismissed",
-        "note": "Not a new claim. The note is in log entries scorecard-2026-12-01-links and -laws. -laws matches the note (11 items, the left-out file). The 'now' of -links differs from the note: it says the sentence is gone and each count links to what it is counted from. That is true of dist/scorecard/: the 6 and 5 link to 340b-reporting-states.json, the 4 to #kinds and the 77 to /laws/, and 'every figure' does not appear on the page. Claims row C18 (the note) is removed. The only other source change is a doc comment."
+        "note": "The built sentence (line under the map, and the desc of both maps) is word for word claims row C21's text. California, Welf. & Inst. Code 14124.45 in the saved Proposition 34 text: (a)(1) the yearly accounting goes to the Attorney General, the Board of Pharmacy, the Department of Managed Health Care or the Department of Public Health by licence; (d)(1)(A) and (B) specific prices are confidential and exempt from public disclosure; (d)(2)(B) total aggregated statewide and nationwide gross and net revenues are made publicly available upon request. Nothing there has the accountings posted. Virginia, Appropriation Act, Item 291, paragraph UUUUU in the saved HB30 text: UUUUU.1 quarterly reports to DMAS; UUUUU.4 the data is confidential; UUUUU.2(iii) DMAS reports the aggregate value of the 340B discounts to the Director of Planning and Budget and the Chairs of House Appropriations and Senate Finance and Appropriations by December 1 each year. The dataset tags both laws 'reporting' (ca-2024-prop34, va-2026-hb30) and the registry has neither state, so the line is built for exactly these two. The accounting duty in California binds only the entities the act calls price manipulators, which the sentence does not say; 'also have 340B reporting laws' holds as the dataset tags it."
       }
     ]
   },
-  "fixes_commit": "6c0abf0",
+  "fixes_commit": "8ed804f",
   "corrections": {
     "date": "2026-12-04",
-    "note": "Indiana's sentence on the map said nothing was posted; the state's page held a report file when read on December 4, 2026, and the sentence now says so. Vermont's sentence says each reporting hospital, since the state's list names one that did not report. Minnesota's count line says 26 rows in the latest year, where it said 26 rows in two years. The registry's own text for Indiana still says none has been posted and is owed a correction of its own."
-  },
-  "carry": {
-    "from": "sha256:47b088a873bfb5d7b525bfead4b0e6e2ab9dcd3a45272198d261dd8d5ff1228c",
-    "reviewedAt": "sha256:47b088a873bfb5d7b525bfead4b0e6e2ab9dcd3a45272198d261dd8d5ff1228c",
-    "base": "6053bd699c0af8c36dca1e89feb6e5e1a7ebe5dd",
-    "head": "6d92d05e208f0402f251fa52a6c37b10e5036c12",
-    "output": "reworded",
-    "baseDigest": "sha256:f05afa371f1c366e2356029ee61b27e86e9fa48be528910d8d5f49f183eb8d70",
-    "digest": "sha256:4860916970426eb7d90212c375b8f9951c4c483052a5ccd32eb6094d0a1fb44c",
-    "context": "sha256:649fe34cc81abdf66eb7149f980162ba8697287277be09195f9dcac8529f2052",
-    "hunks": [
-      {
-        "file": "scorecard/index.html",
-        "old": "A map of the 50 states and the District of Columbia. In the scorecard: Idaho, Maine, Minnesota, Ohio, Rhode Island, Vermont. With a 340B reporting law, not in the scorecard yet: Colorado, Hawaii, Illinois, Indiana, Washington. The laws table also tags laws in California and Virginia as reporting. This page does not cover those states yet.",
-        "new": "A map of the 50 states and the District of Columbia. In the scorecard: Idaho, Maine, Minnesota, Ohio, Rhode Island, Vermont. With a 340B reporting law, not in the scorecard yet: Colorado, Hawaii, Illinois, Indiana, Washington. California and Virginia also have 340B reporting laws, but neither law has the reports posted: California's go to state agencies, which keep the drug prices in them confidential and make total revenue figures public on request; Virginia's go to the state Medicaid agency and are kept confidential, with a yearly total of the discounts sent to the state budget director and the chairs of two budget committees. There are no posted figures to show."
-      },
-      {
-        "file": "scorecard/index.html",
-        "old": "A map of the 50 states and the District of Columbia. In the scorecard: Idaho, Maine, Minnesota, Ohio, Rhode Island, Vermont. With a 340B reporting law, not in the scorecard yet: Colorado, Hawaii, Illinois, Indiana, Washington. The laws table also tags laws in California and Virginia as reporting. This page does not cover those states yet.",
-        "new": "A map of the 50 states and the District of Columbia. In the scorecard: Idaho, Maine, Minnesota, Ohio, Rhode Island, Vermont. With a 340B reporting law, not in the scorecard yet: Colorado, Hawaii, Illinois, Indiana, Washington. California and Virginia also have 340B reporting laws, but neither law has the reports posted: California's go to state agencies, which keep the drug prices in them confidential and make total revenue figures public on request; Virginia's go to the state Medicaid agency and are kept confidential, with a yearly total of the discounts sent to the state budget director and the chairs of two budget committees. There are no posted figures to show."
-      },
-      {
-        "file": "scorecard/index.html",
-        "old": "The states in the scorecard are Idaho, Maine, Minnesota, Ohio, Rhode Island and Vermont. The laws table also tags laws in California and Virginia as reporting. This page does not cover those states yet.",
-        "new": "The states in the scorecard are Idaho, Maine, Minnesota, Ohio, Rhode Island and Vermont. California and Virginia also have 340B reporting laws, but neither law has the reports posted: California&#39;s go to state agencies, which keep the drug prices in them confidential and make total revenue figures public on request; Virginia&#39;s go to the state Medicaid agency and are kept confidential, with a yearly total of the discounts sent to the state budget director and the chairs of two budget committees. There are no posted figures to show."
-      }
-    ],
-    "rerun": {
-      "role": "checker",
-      "agent": "checker-cava-01",
-      "run": "a6bfd0335fbc26712",
-      "date": "2026-12-04",
-      "outcome": "sha256:2d0ed28859292ac4c812dce789f4410e62205ffc1d76e92ce8fc5139eadcd358"
-    },
-    "review": {
-      "role": "checker",
-      "agent": "checker-cava-01",
-      "run": "a6bfd0335fbc26712",
-      "date": "2026-12-04",
-      "verdict": "PASS",
-      "note": "Reran output-delta.mjs (no --write) on base 6053bd6 with ../base-main/dist against head 4cfec0d with its dist: 1 template re-keyed, scorecard/index, reworded, 3 hunks, all in scorecard/index.html. My run matches the working-tree carry in reviews/templates/scorecard/index.json exactly on from, output, baseDigest (f05afa37...), digest (48609169...), context (649fe34c...) and all three hunks, and that carry is identical to the one in reviews/claims/scorecard/index.json. The carry's base and head are the full commits 6053bd699c0a... and 4cfec0db.... Reviewed the three hunks: the two screen-reader map texts and the line under the map, each with the sentences before it in the run. The new sentence follows correctly after 'not in the scorecard yet: Colorado ... Washington.' and after 'The states in the scorecard are ... Vermont.' It is plain English with no ranking words, no blame and no process or internal text. The apostrophe is &#39; in the visible line and a plain apostrophe in the screen-reader text, as the build prints it. The sentence is long (about 70 words, with a colon and two semicolons), and 'neither law has the reports posted' is a little awkward, but it reads correctly. Not checked: I did not look at the sentence inside the built markup myself, because the lane guard refused that shell read. The hunks I reviewed come from the tool's own read of dist.",
-      "hunks": "sha256:3bffecfe5ae06e9d01be85604390463baf9fb6f8ffc2479b7757c741921b01d0",
-      "claimsVerify": {
-        "verdict": "PASS",
-        "sources": "clinx-340b/sources/laws/ca/ca-2024-prop34.more.txt (Welf. & Inst. Code 14124.45 (a)(1)(A)-(D), (d)(1)(A)-(B), (d)(2)(A)-(B)); ca-2024-prop34.txt (14124.48); clinx-340b/sources/laws/va/va-2026-hb30.txt (Item 291, paragraph UUUUU.1-4); src/data/dataset/state-laws.csv rows ca-2024-prop34 and va-2026-hb30 (saved-text sha256 values match the files); reviews/claims-tables/scorecard.json C21 (and C4)",
-        "note": "'California and Virginia also have 340B reporting laws': both rows have kinds that include reporting, and neither state is in the registry. 'California's go to state agencies': 14124.45(a)(1)(A)-(D) names the Attorney General, the Board of Pharmacy, DMHC and CDPH, by licence held. True. 'keep the drug prices in them confidential': (d)(1) makes confidential only the specific prices or amounts for specific drugs. The sentence limits this to prices, which is correct and not overstated. The rest of the accounting (statewide and nationwide revenues and how they were spent) is not called confidential, and the sentence does not say it is. 'make total revenue figures public on request': (d)(2)(B) says total aggregated statewide and nationwide gross and net revenue figures are publicly available upon request. True. 'Virginia's go to the state Medicaid agency': UUUUU.1 says quarterly to DMAS. True. 'are kept confidential': UUUUU.4. True. 'a yearly total of the discounts sent to the state budget director and the chairs of two budget committees': UUUUU.2(iii) says the aggregate value of 340B discounts on drugs dispensed to Medicaid enrollees goes to the Director, Department of Planning and Budget, and the Chairs of House Appropriations and Senate Finance and Appropriations by December 1 each year. True, though it simplifies by dropping 'dispensed to Medicaid enrollees' (the Medicaid context comes just before it). 'neither law has the reports posted': no section of 14124.45 or of UUUUU requires posting. True of both texts. 'There are no posted figures to show': fair as the conclusion of the law texts. DOUBT: as a fact about the world it is not checked. Virginia's first December 1 aggregate report may have been due on 1 Dec 2026, and whether any version of it has been made public was not checked (no web access). C21 states the same clauses, with the right sections."
-      }
-    }
+    "note": "The section on when state reports are due is new; the live page did not carry it, so nothing on the live page needed correcting. The rest of the page is unchanged by this review. The sentence on the Scorecard about California and Virginia was reworded in a separate change and is checked here as R1."
   }
 }

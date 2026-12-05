@@ -15,8 +15,11 @@ import KAtlasMap from '../../components/kit/KAtlasMap.astro';
 import KMore from '../../components/kit/KMore.astro';
 import KTable from '../../components/kit/KTable.astro';
 import KDownloads from '../../components/kit/KDownloads.astro';
+import ReportYear from '../../components/ReportYear.astro';
+import { CALENDAR_HOME, getCalendar } from '../../lib/calendar';
+import { reportYear } from '../../lib/report-year';
 import type { Finding, LinkRow } from '../../lib/kit';
-import { buildDrugReportViews, buildReportViews, buildTotalsViews, buildViews, buildWorkbookViews, countPhrase, getDataset } from '../../lib/data';
+import { buildDrugReportViews, buildReportViews, buildTotalsViews, buildViews, buildWorkbookViews, countPhrase, formatDate, getDataset } from '../../lib/data';
 import { LAWS_HOME, getLaws, lawsOf, lawsPath, statesByLaws } from '../../lib/laws';
 import { numberWordCap } from '../../lib/site';
 import { scorecardHubMapSvg, scorecardMapNotes, scorecardMapWideSvg } from '../../lib/scorecard-hub';
@@ -80,6 +83,9 @@ const mapSvg = withElsewhere(scorecardHubMapSvg('scorecard-map'));
 const mapWide = withElsewhere(scorecardMapWideSvg('scorecard-map-wide'));
 // A law-only row's label. 'partial' is said in full here, so it does not read as figures a reader can open now.
 const lawLabel = (v: keyof typeof VISIBILITY_LABEL): string => (v === 'partial' ? 'Some figures by filer, set by law; none posted yet' : VISIBILITY_LABEL[v]);
+// The year of reports: each due day the calendar table lists for a state, from the day it was put together to the end of the twelfth month.
+const dueYear = reportYear(getCalendar());
+const dueHref = (code: string): string | undefined => (STATE_REGISTRY[code]?.status === 'live' ? STATE_REGISTRY[code]!.href : undefined);
 const registryFile = { href: '/data/340b-reporting-states.json', label: 'The open file 340b-reporting-states.json', date: readOn };
 
 const findings: Finding[] = [
@@ -141,6 +147,13 @@ const sourceRows = (g: (typeof groups)[number]): LinkRow[] =>
     <KNoted>
       <KLinks label="Kinds of state reporting" rows={groups.map((g) => ({ href: `#${g.id}`, title: g.label, say: g.states.map((s) => s.name).join(', ') }))} />
       <Fragment slot="note"><strong>Each state has its own form.</strong> Figures are shown in each state's own terms and are not added up across states.</Fragment>
+    </KNoted>
+  </KSection>
+
+  <KSection id="due" title="When state reports are due" point={`Each day a state law sets for a 340B report, from ${formatDate(dueYear.from)} to ${formatDate(dueYear.to)}, as listed on the 340B calendar.`}>
+    <KNoted>
+      <ReportYear id="due-year" year={dueYear} stateHref={dueHref} />
+      <Fragment slot="note">Source: <a href={CALENDAR_HOME}>The 340B calendar</a>, read {formatDate(dueYear.from)}.</Fragment>
     </KNoted>
   </KSection>
 

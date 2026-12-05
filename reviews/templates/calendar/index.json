@@ -1,155 +1,163 @@
 {
  "template": "calendar/index",
- "hash": "sha256:5a11e95b0ce22a189874b34fadeb62b08739258cb7cf9d9c53681ac237b86d92",
+ "hash": "sha256:904f8f427b00cdd31cf24f8b592961fff0746e7342cc536b03a26713ac16c8e6",
  "date": "2026-12-04",
  "verdict": "PASS",
  "reviewer": {
   "role": "checker",
-  "agent": "checker-legacy-calendar-02",
-  "run": "a52ba663107cdb3b3",
+  "agent": "checker-map-b-calendar-04",
+  "run": "acbe0107f417d8351",
   "date": "2026-12-04"
  },
  "builder": {
-  "agent": "git:187909b"
+  "agent": "git:483fdcb"
  },
  "samples": [
   "/calendar/"
  ],
- "summary": "F1 and F2 are fixed: the claims table matches events.csv and bills.csv and all 50 per-state map lines match the state pages' heads; every item passes.",
+ "summary": "The new \"State reports due, month by month\" section sits after \"Pick a place\" without touching the first screen or the first map; the two maps differ in meaning, key and look, ids are unique, spacing between them is the section gap (56 px at 1366, 32 px at 375), and it reads whole with scripts off. Every item passes; five lows remain.",
  "rubric": {
   "U1": {
    "result": "PASS",
-   "note": "First screen at 1366 names the reader and the use (\"Anyone following 340B bills and rules, use this page to see what is coming up and to pick Congress, federal agencies or a state\"), with the count in the head. Seen in the first-screen shot. Delta: reshot 4 December 2026; diff touched only the rest line, card text and claims table; 0 console errors, no overflow at 375, 0 low-contrast, nothing lost with scripts off."
+   "note": "First screen at 1366 is unchanged by the new section: title, the count (1,024 dated steps of 248 of the 251 bills), the reader and use (\"Anyone following 340B bills and rules, use this page to see what is coming up and to pick Congress, federal agencies or a state\"), then the \"Pick a place\" map starting at y 467. The reports section sits below it (y 957 to 2482), off the first screen. Seen in sample1-1366-light-first-screen.png."
   },
   "U2": {
    "result": "PASS",
-   "note": "Picker: the state map with keyboard, hover and focus lines, plus Congress and Federal agencies doors; month grouping and the latest-steps list give change over time. No ranked or side-by-side comparison of states exists (F5, low: the map key marks 50 of 51 places the same, so it does not help compare). Delta: reshot 4 December 2026; diff touched only the rest line, card text and claims table; 0 console errors, no overflow at 375, 0 low-contrast, nothing lost with scripts off."
+   "note": "The state map picks a state; the new section adds a month slider with Play, which moves the map and the strip month by month (set to April 2027: the status line reads \"Minnesota and Rhode Island, 1 April\", MN and RI turn blue, the April column is shaded in every row). Change over time is in the twelve-month strip and the dated list. No ranked comparison of states exists (F5, low)."
   },
   "U3": {
    "result": "PASS",
-   "note": "check-standard (--only /calendar/ and /calendar/ri/, with --phrases, 4 December 2026): \"87 kit page(s) from 23 template(s), 54 templates typed, text and browser. All checks pass.\" Source line under the map and in the head links events.csv with its date (4 December 2026); each event row has an official link."
+   "note": "Each of the 8 report days has a \"The law\" link to the statute or act (VT act PDF, revisor.mn.gov 62J.461 twice, RI public law 25-288, and the others); the six state names link to /calendar/<state>/ pages. The page head and the map source line link events.csv with its date (4 December 2026)."
   },
   "U4": {
    "result": "PASS",
-   "note": "Recomputed from events.csv and bills.csv: 1,024 bill steps of 248 of 251 bills; Congress 53 steps of 43 bills; RI 22 and KS 111 dated steps, AK 2 rows both session days. All match the page heads and map lines; the claims table now matches (F1 fixed)."
+   "note": "Recomputed from events.csv: rows of kind \"report due\" from 4 December 2026 to 30 November 2027 are 8 (VT 1, MN 2, RI 1, HI 2, OH 1, IL 1), in 6 states. The section lists exactly those 8 under those 6 states. Virginia's two earlier report days (1 November and 1 December 2026) fall before the window and are correctly absent. The line under the list names Colorado, Idaho, Indiana, Maine and Washington (5 states with a law and no row), as the dashed outlines on the map do. The section heading says \"as listed on this calendar\"."
   },
   "U5": {
    "result": "PASS",
-   "note": "check-standard (--only /calendar/ and /calendar/ri/, with --phrases, 4 December 2026): \"87 kit page(s) from 23 template(s), 54 templates typed, text and browser. All checks pass.\" Every section has a title and a point; the map section is headed \"Pick a place\" and gives its source."
+   "note": "The new section has a title and a point sentence (\"Each day a state law sets for a 340B report, from 4 December 2026 to 30 November 2027, as listed on this calendar.\"), a key of three entries, a month axis, one row per state and a closing line. The two map sections are headed \"Pick a place\" and \"State reports due, month by month\", so each says what it shows."
   },
   "S1": {
    "result": "PASS",
-   "note": "check-standard (--only /calendar/ and /calendar/ri/, with --phrases, 4 December 2026): \"87 kit page(s) from 23 template(s), 54 templates typed, text and browser. All checks pass.\" Gaps come from the kit tokens; measure.json gap histogram shows only 4, 8, 12, 16, 24, 32, 56 px steps (plus fractional heading-line gaps)."
+   "note": "Gaps between blocks inside #reports-due at 1366: heading to point 16, point to slider 12, slider to map 24, map to strip 24, map to key 12, axis to list 12, list to closing line 12, row title to ticks to text 8 and 4. At 375 the same (section head to point 24 where the head wraps). All steps are 4, 8, 12, 16, 24 (kit tokens). Between sections: #places to #reports-due 56 px at 1366, 32 px at 375; #reports-due to #coming 56 and 32, the same as every other pair of sections. Page gap histogram has only 0, 4, 8, 12, 16, 24, 32, 56 steps plus fractional values from SVG tile geometry."
   },
   "S2": {
    "result": "PASS",
-   "note": "check-standard (--only /calendar/ and /calendar/ri/, with --phrases, 4 December 2026): \"87 kit page(s) from 23 template(s), 54 templates typed, text and browser. All checks pass.\" noteGaps empty; the map source note sits one note gap below the key and the \"Point at a state\" line, as on the other kit pages."
+   "note": "noteGaps empty at both widths. Source line under the first map sits one note gap below its key and \"Point at a state\" line (about 24 px, seen in the first-screen shot). The new section's closing line sits 12 px under the list, the same as the list sits under the axis, and its key sits 12 px under its map; no note touches its block."
   },
   "S3": {
    "result": "PASS",
-   "note": "carried from af9ef5f89527f364c; untouched by the diff. KPage places head, side panel and content as on the other kit pages: title and way back top left, side panel right (\"ON THIS PAGE\", \"RELATED\"). Map is in a KNoted block, no box in a box. At 375 the map runs edge to edge of the screen (svg x 0 to 375 inside a 16 to 359 column) by the kit atlas design, as on the Scorecard; not a defect."
+   "note": "Title, way back and side panel are where they are on the other kit pages; the side panel gained one link, \"State reports due\" (#reports-due), between \"Pick a place\" and \"Coming up\", in page order. Two maps are on the page, far apart (the first ends y 901, the second starts y 957, with 56 px between them and nothing overlapping): they differ in meaning and look (first: dark fill = has dates, pick a place; second: lavender field, dark = report due in the months shown, blue = the month shown, dashed edge = law without a day) and each has its own key. No box in a box. At 375 the new map fits the 343 px column (svg 343 x 209)."
   },
   "T1": {
    "result": "PASS",
-   "note": "check-standard (--only /calendar/ and /calendar/ri/, with --phrases, 4 December 2026): \"87 kit page(s) from 23 template(s), 54 templates typed, text and browser. All checks pass.\" Measured: scrollWidth 375 at 375 px and 1366 at 1366 px, no scrollers; the map svg is 375 px wide at 375 px (inside the viewport), its callout labels end at x=371."
+   "note": "scrollWidth 375 at 375 and 1366 at 1366, no scrollers, nothing too wide (measure.json), also with scripts off and in dark in the section runs. The strip's twelve columns fit 287 px at 375; list text wraps inside 343 px."
   },
   "T2": {
    "result": "N/A",
-   "note": "carried from af9ef5f89527f364c; untouched by the diff. The page has no table: events are KEvents rows and the map carries a key, not a table. check-standard: \"All checks pass.\""
+   "note": "The page has no table: the section is a map, a strip of twelve months and a dated list of lines, and the first map has a key. Nothing to restructure at 375."
   },
   "D1": {
    "result": "PASS",
-   "note": "carried from af9ef5f89527f364c; untouched by the diff. No dollar figures on the page (measure.json: 0 with cents, 0 long tails)."
+   "note": "No dollar figures on the page (measure.json: 0 with cents, 0 long tails)."
   },
   "D2": {
    "result": "PASS",
-   "note": "check-standard (--only /calendar/ and /calendar/ri/, with --phrases, 4 December 2026): \"87 kit page(s) from 23 template(s), 54 templates typed, text and browser. All checks pass.\" Low F6 stays: counts show on pointer or focus only; the rest line now says \"dated steps\"."
+   "note": "With scripts off the section still reads whole: heading, point, map (with all report states and dashed laws), key, month axis, all 6 state rows with 8 dated lines and law links, and the closing line (1,337 characters of text at 375 against 1,470 with scripts on). Only the Play button and slider, the \"Month shown\" status and the shaded month column are missing (they are controls, not data). The first map's counts still show only on pointer or focus (F6, low). measure.json jsOff shows nothing else lost."
   },
   "D3": {
    "result": "PASS",
-   "note": "carried from af9ef5f89527f364c; untouched by the diff. In the 340B menu and the side panel (back to ClinX, on-page links, related pages). Two clicks from home: 340B menu, Calendar."
+   "note": "Reached from the 340B menu, Calendar (two clicks from home); the side panel has the way back to ClinX, the on-page links including the new \"State reports due\", and related pages. The section's states link to their calendar pages."
   },
   "D4": {
    "result": "PASS",
-   "note": "The index leads with the state map in the first screen (map beside the Congress and Federal agencies doors), drawn from state outlines like the Scorecard and /bills/. Keyboard: tabbed to NM, 3 px focus ring outlines the state and shows \"New Mexico's line on the calendar. Select the state to see them.\" (1366 dark and 375 light). Callout targets for 7 northeast codes are small, see F4 (low). Current-state mark: see F3 (low). Delta: reshot 4 December 2026; diff touched only the rest line, card text and claims table; 0 console errors, no overflow at 375, 0 low-contrast, nothing lost with scripts off."
+   "note": "The page still leads with the one state map in the first screen under \"Pick a place\" (beside the Congress and Federal agencies doors), drawn from state outlines like the Scorecard. The second map comes after it, is headed differently, is not a picker (its state names in the list are the links) and does not compete with the first. Ids are unique (67 ids, 67 distinct; no duplicate between the two maps or the key). Callout codes (MA, RI, CT, NJ, DE, MD, DC) sit in the same place on both maps."
   },
   "Q1": {
    "result": "PASS",
-   "note": "Beside /registry/ and /writing/whose-pharmacies/ at 1366: matches the kit floor (type scale, hierarchy, side panel, restrained colour, a map as the visual that carries the pick). Neither reference's large readout figure is here, which is a choice for a list page, not below the floor. The new map is a clear gain over the tile grid and equals the Scorecard map. Lows F3, F4, F5. Delta: reshot 4 December 2026; diff touched only the rest line, card text and claims table; 0 console errors, no overflow at 375, 0 low-contrast, nothing lost with scripts off."
+   "note": "Beside /registry/ and /writing/whose-pharmacies/ at 1366: matches the floor in type scale, hierarchy and restrained colour, and the new section is a visual that carries its point (the month moving across the map and strip, with tick marks 4 px wide on the due day). Nothing is plainly below them. Lows: F4 and F5 on the first map; F8 on the new strip."
   },
   "Q2": {
    "result": "PASS",
-   "note": "check-standard (--only /calendar/ and /calendar/ri/, with --phrases, 4 December 2026): \"87 kit page(s) from 23 template(s), 54 templates typed, text and browser. All checks pass.\" Radii found: 6, 8 and 10 px only (measure.json); controls are 44 px; the map has no pills."
+   "note": "Radii in the section: 6 px only (the Play button); page radii 6, 8 and 10 px (measure.json). Play button 44 px high, range 44 px high, the same as other kit controls; no pills or filled circles other than the range thumb of the slider."
   },
   "Q3": {
    "result": "PASS",
-   "note": "check-standard (--only /calendar/ and /calendar/ri/, with --phrases, 4 December 2026): \"87 kit page(s) from 23 template(s), 54 templates typed, text and browser. All checks pass.\" Dark checked on the map at 375 and 1366: states fill light (241,242,251) with dark codes, the \"no dates\" DC is dim but readable, focus ring shows on the dark background; legend swatches follow the theme."
+   "note": "Light and dark both checked on the new section at 1366 and 375. Contrast measured from computed colours: light state codes (81,86,122) on the lavender field (about 5.5:1), codes on dark due states (244,245,252 on 11,13,36) about 17:1, on the blue current state (244,245,252 on 52,55,230) about 6.4:1; dark: (169,173,207) on (27,31,60) about 6:1, (8,10,26) on (143,150,255) about 8:1, (241,242,251) on the dark field high. measure.json: 0 low-contrast at 1366 and 375 in both themes. Ticks are white in dark and ink in light, the month column and dashed outlines follow the theme; no light box left in dark."
   },
   "Q4": {
    "result": "PASS",
-   "note": "F1 fixed: C1 (1,024 steps, 248 of 251 bills), C2 and C17 (53 US steps, 43 US bills) recomputed from events.csv and bills.csv. F2 fixed: C6, C7 rewritten; new C27 (RI 22), C28 (KS 111), C29 (Alaska has 2 rows, both session days; DC none) recomputed true. All 50 map lines on built /calendar/ match events.csv non-session counts (41 counts, 9 session-days lines); svg description lists the 50 states. F7 fixed: RI line and head both 22. Lows carried. check-standard (--only /calendar/ and /calendar/ri/, with --phrases, 4 December 2026): \"87 kit page(s) from 23 template(s), 54 templates typed, text and browser. All checks pass.\""
+   "note": "The point sentence says what the section lists and the window, and nothing else; the closing line names the five states. No sentence that only explains how the page works. Minor: the first month shows twice beside the slider (\"December 2026\" next to Play and again as the slider's left end; F9, low)."
   }
  },
  "findings": [
   {
-   "id": "F3",
-   "item": "D4",
+   "id": "F8",
+   "item": "Q1",
    "level": "low",
-   "where": "/calendar/ri/ map, current state mark",
-   "what": "Rhode Island is about 3 px wide at 1366 and 375, so aria-current gives a blue fleck in a field of dark states and its callout code \"RI\" looks like the other codes. A reader cannot see which state they are on. (carried)",
-   "fix": "In src/lib/atlas-map.ts, for a current state drawn with a callout, mark its code (underline or a box in the current colour) as well as the shape."
+   "where": "#reports-due month strip at 375",
+   "what": "The strip's labels shrink to single letters (D J F M A M J J A S O N): M, A and J each appear more than once, so a reader cannot tell March from May without counting. At 1366 the labels are three letters.",
+   "fix": [
+    "At 375 show the three-letter months on the active month only, or two letters (Ja, Fe, Mr), or keep the letters and add the full name of the month shown under the strip."
+   ]
+  },
+  {
+   "id": "F9",
+   "item": "Q4",
+   "level": "low",
+   "where": "#reports-due slider row at 1366",
+   "what": "\"December 2026\" shows twice in one row: as the status beside Play and as the slider's left end label.",
+   "fix": [
+    "Drop the status text from the row (the line under it already names the month's states), or drop the end labels."
+   ]
   },
   {
    "id": "F4",
    "item": "Q1",
    "level": "low",
-   "where": "all map views, src/lib/atlas-map.ts",
-   "what": "State codes render at about 9 px at 375 (25 units x 0.375) and on /calendar/ at 1366 (22 x 0.42). The seven northeast callouts have tap areas of 17 x 12 px at 375 and 24 x 17 px at 1366. (carried)",
-   "fix": "Raise the code size in the viewBox for the phone, and give the callout reach areas at least 24 x 24 px (shared with the Scorecard)."
+   "where": "both maps, src/lib/atlas-map.ts",
+   "what": "State codes draw at about 9 px at 375 and the seven northeast callouts have small tap areas. Seen again on the first map and on the new map (the new map has no tap targets on states). (carried, confirmed on the built page)",
+   "fix": [
+    "Raise the code size for the phone and give callouts reach areas of at least 24 x 24 px."
+   ]
   },
   {
    "id": "F5",
    "item": "U2",
    "level": "low",
-   "where": "/calendar/ map and key",
-   "what": "50 of 51 places are \"Has dates on the calendar\" (only DC is not), so the map's two tones tell nothing; it works as a picker only. The count is known and could show. (carried)",
-   "fix": "Shade each state by its number of dates (the key then has steps), or add a ranked list of states by dates beside the map."
+   "where": "/calendar/ first map and key",
+   "what": "Only DC is shown as \"No dates listed\", so the map's two tones tell little; it works as a picker only. (carried, confirmed in the 1366 shot)",
+   "fix": [
+    "Shade each state by its number of dates, or add a ranked list of states by dates."
+   ]
   },
   {
    "id": "F6",
    "item": "D2",
    "level": "low",
-   "where": "all map views",
-   "what": "The per-state counts show only while a state is pointed at or focused. On a phone a tap opens the state, so a touch reader never sees the counts, and the sentence \"Point at a state to see how many dated steps it has\" does not apply to them. (carried)",
-   "fix": "Put the count in the state's accessible label and title, or list the counts; reword the line for touch."
+   "where": "first map",
+   "what": "The per-state counts show only on pointer or focus; the line \"Point at a state to see how many dated steps it has\" does not apply to touch. (carried, confirmed in the 375 shot)",
+   "fix": [
+    "Put the count in the state's label and title, or list the counts."
+   ]
   }
  ],
  "shots": {
   "1366-light": {
-   "path": "templates/calendar/index/5a11e95b0ce2/1366-light.jpg",
-   "sha256": "sha256:9a7ebffe63d9849279b713a5e10b512727abf249d12ca57df494719cb5aa56fe"
+   "path": "templates/calendar/index/904f8f427b00/1366-light.jpg",
+   "sha256": "sha256:d9624228ef5335003341fa996edffd282e94365fa95fc0475fee76728e994f1d"
   },
   "1366-dark": {
-   "path": "templates/calendar/index/5a11e95b0ce2/1366-dark.jpg",
-   "sha256": "sha256:daa56e67ba8d2bd41f1591a87420aa368215d3d5f971b73074ccd5195345dac7"
+   "path": "templates/calendar/index/904f8f427b00/1366-dark.jpg",
+   "sha256": "sha256:ce4970da1e4e8acf7b362cfe7a13ffc8397f6ced6b714750cdc5ca43116abe15"
   },
   "375-light": {
-   "path": "templates/calendar/index/5a11e95b0ce2/375-light.jpg",
-   "sha256": "sha256:215190f6cb3761de24d63579b5b8be5c6e665f48f8d76e63e0ad2759ba38b087"
+   "path": "templates/calendar/index/904f8f427b00/375-light.jpg",
+   "sha256": "sha256:417fe5f590719e5fbb838d390f1cd22b2e2a0dfcdea0db2bd20d6588dac6bb3d"
   },
   "375-dark": {
-   "path": "templates/calendar/index/5a11e95b0ce2/375-dark.jpg",
-   "sha256": "sha256:634c1422b3c6399d8741f6a01ba385737f888b58014e26c1abdfedfd4a41b6cc"
+   "path": "templates/calendar/index/904f8f427b00/375-dark.jpg",
+   "sha256": "sha256:3002f96b87d4e1bd161ae0d896222c0fcc8aa6a0d0260a3e208051dc7005c382"
   }
- },
- "delta": {
-  "of": "sha256:5dc033cc7ce7db3cbf3436e628b7c96b3ef83aee7ed3bb89ae10098b201262b0",
-  "run": "af9ef5f89527f364c",
-  "diff": "744c99d..187909b",
-  "fixed": [
-   "F1",
-   "F2",
-   "F7"
-  ]
  }
 }

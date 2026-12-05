@@ -22,6 +22,8 @@ import { calendarAtlasCards, calendarAtlasSvg } from '../../lib/calendar-map';
 import { datedEvents } from '../../lib/kit-calendar';
 import { AGENCIES, NOTICES_HOME } from '../../lib/notices';
 import { PILOT_HOME } from '../../lib/pilot';
+import ReportYear from '../../components/ReportYear.astro';
+import { reportYear } from '../../lib/report-year';
 
 const data = getCalendar();
 const steps = data.events.filter(isBillStep);
@@ -36,6 +38,7 @@ const federalEnd = federal.find((e) => e.kind === 'session ends');
 const agencyDates = eventsOf(data, AGENCIES);
 const agencyAhead = comingUp(agencyDates, data.retrieved).length;
 const read = formatDate(data.retrieved);
+const dueYear = reportYear(data);
 const source = { href: '/data/#calendar', label: 'The 340B calendar table (events.csv)', date: read };
 
 const doors = [
@@ -100,6 +103,10 @@ const rowsOf = (list: readonly CalendarEvent[], options: { showPlace?: boolean }
     </KNoted>
   </KSplit>
 
+  <KSection id="reports-due" title="State reports due, month by month" point={`Each day a state law sets for a 340B report, from ${read} to ${formatDate(dueYear.to)}, as listed on this calendar.`}>
+    <ReportYear id="due-year" year={dueYear} stateHref={(code) => calendarPath(code)} />
+  </KSection>
+
   <KSection id="coming" title="Coming up">
     {byMonth(ahead).map((group) => <KEvents id={`coming-${group.month}`} title={group.label} events={rowsOf(group.events, { showPlace: true })} />)}
   </KSection>
@@ -128,7 +135,7 @@ const rowsOf = (list: readonly CalendarEvent[], options: { showPlace?: boolean }
     slot="aside"
     back={{ href: '/', label: 'ClinX' }}
     groups={[
-      { label: 'On this page', links: [{ href: '#places', label: 'Pick a place' }, { href: '#coming', label: 'Coming up' }, { href: '#latest', label: 'Latest steps' }, { href: '#use', label: 'In your own calendar' }] },
+      { label: 'On this page', links: [{ href: '#places', label: 'Pick a place' }, { href: '#reports-due', label: 'State reports due' }, { href: '#coming', label: 'Coming up' }, { href: '#latest', label: 'Latest steps' }, { href: '#use', label: 'In your own calendar' }] },
       { label: 'Related', links: [{ href: BILLS_HOME, label: '340B bills' }, { href: NOTICES_HOME, label: 'Federal rules and notices' }, { href: PILOT_HOME, label: 'The 340B rebate pilot' }] },
     ]}
   />

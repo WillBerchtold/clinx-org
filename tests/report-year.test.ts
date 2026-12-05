@@ -1,0 +1,110 @@
+import { describe, expect, it } from 'vitest';
+import { parseEvents, type CalendarData, type CalendarEvent, type EventKind } from '../src/lib/calendar';
+import { reportWords, reportYear, reportYearMapSvg } from '../src/lib/report-year';
+import { statesWith } from '../src/lib/states';
+
+const modules = import.meta.glob('../src/data/bills/340b-events.json', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const real = parseEvents(Object.values(modules)[0]!);
+
+let n = 0;
+const event = (day: string, place: string, what: string, kind: EventKind = 'report due'): CalendarEvent => ({
+  eventId: `t-${n++}`,
+  day,
+  time: '',
+  place,
+  kind,
+  billId: '',
+  bill: '',
+  noticeId: '',
+  what,
+  body: '',
+  where: '',
+  link: `https://example.org/${place.toLowerCase()}`,
+  source: '',
+});
+const table = (retrieved: string, events: CalendarEvent[]): CalendarData => ({ retrieved, kindNotes: new Map(), events });
+
+describe('the words of a report', () => {
+  it('drops the law it is under and keeps a sentence after it', () => {
+    expect(reportWords("Each participating hospital's yearly report to the Green Mountain Care Board, under 18 V.S.A. 9406")).toBe(
+      "Each participating hospital's yearly report to the Green Mountain Care Board",
+    );
+    expect(reportWords("Each 340B covered entity's yearly report to the General Assembly, under the Patient Access to Pharmacy Protection Act (HB 2371). Some kinds of entity report from 2029")).toBe(
+      "Each 340B covered entity's yearly report to the General Assembly. Some kinds of entity report from 2029",
+    );
+    // A citation's own full stops do not start a sentence.
+    expect(reportWords('A report, under 18 V.S.A. 9406. The board posts it.')).toBe('A report. The board posts it');
+    expect(reportWords('A report with no law named')).toBe('A report with no law named');
+  });
+});
+
+describe('the twelve months of reports', () => {
+  const data = table('2026-12-04', [
+    event('2026-12-01', 'VA', 'Before the table was made, under a law'),
+    event('2026-12-04', 'OH', 'On the day the table was made, under a law'),
+    event('2027-04-01', 'RI', 'Rhode Island, under a law'),
+    event('2027-04-01', 'MN', 'Minnesota first, under a law'),
+    event('2027-11-15', 'MN', 'Minnesota second, under a law'),
+    event('2027-11-30', 'HI', 'The last day of the twelfth month, under a law'),
+    event('2027-12-01', 'IL', 'The first day of the thirteenth month, under a law'),
+    event('2027-02-01', 'VT', 'A hearing, not a report', 'hearing'),
+    event('2027-03-01', 'US', 'Congress, under a law'),
+  ]);
+  const year = reportYear(data);
+
+  it('runs from the table’s own day to the end of the twelfth month, and keeps only report due days of states in it', () => {
+    expect(year.from).toBe('2026-12-04');
+    expect(year.to).toBe('2027-11-30');
+    expect(year.months.map((m) => m.month)).toEqual(['2026-12', '2027-01', '2027-02', '2027-03', '2027-04', '2027-05', '2027-06', '2027-07', '2027-08', '2027-09', '2027-10', '2027-11']);
+    expect(year.states.map((s) => s.code)).toEqual(['OH', 'MN', 'RI', 'HI']);
+    expect(year.states.flatMap((s) => s.days.map((d) => d.day)).sort()).toEqual(['2026-12-04', '2027-04-01', '2027-04-01', '2027-11-15', '2027-11-30']);
+  });
+
+  it('writes each date as the site does and places it in its month', () => {
+    const mn = year.states.find((s) => s.code === 'MN')!;
+    expect(mn.days.map((d) => [d.date, d.month, d.index, d.dayOfMonth, d.report])).toEqual([
+      ['1 April 2027', '2027-04', 4, 1, 'Minnesota first'],
+      ['15 November 2027', '2027-11', 11, 15, 'Minnesota second'],
+    ]);
+    expect(year.months[4]!.frame).toBe('Minnesota and Rhode Island, 1 April');
+    expect(year.months[1]!.frame).toBe('None on the calendar');
+    expect(year.months[0]!.frame).toBe('Ohio, 4 December');
+    expect(year.months[0]!.year).toBe('2026');
+    expect(year.months[1]!.year).toBe('2027');
+    expect(year.months[2]!.year).toBe('');
+  });
+
+  it('names every reporting state with no due day in the twelve months', () => {
+    const reporting = [...statesWith('live'), ...statesWith('law')].map((s) => s.code);
+    const shown = new Set(year.states.map((s) => s.code));
+    expect(year.without.map((s) => s.code).sort()).toEqual(reporting.filter((c) => !shown.has(c)).sort());
+  });
+
+  it('draws one lit mark for each state and month, and does not draw a code over a state whose code sits off it', () => {
+    const svg = reportYearMapSvg(year, 'test');
+    expect(svg.match(/class="ry-due"/g)).toHaveLength(5);
+    expect(svg).toContain('data-k-at="2027-11"');
+    expect(svg).not.toMatch(/ry-code[^>]*>RI</);
+    expect(svg).not.toMatch(/ry-code[^>]*>HI</);
+    expect(svg).toMatch(/ry-code[^>]*>OH</);
+    expect(svg.endsWith('</svg>')).toBe(true);
+  });
+});
+
+describe('the twelve months of the real calendar table', () => {
+  it('takes every date from a report due row of the table, as the table writes it', () => {
+    const year = reportYear(real);
+    const rows = new Map(real.events.filter((e) => e.kind === 'report due').map((e) => [`${e.place} ${e.day}`, e]));
+    for (const state of year.states) {
+      for (const day of state.days) {
+        const row = rows.get(`${state.code} ${day.day}`);
+        expect(row, `${state.code} ${day.day}`).toBeDefined();
+        expect(day.what).toBe(row!.what);
+        expect(day.link).toBe(row!.link);
+        expect(day.day >= year.from && day.day <= year.to).toBe(true);
+      }
+    }
+    // A first month with no row from the table's day says so from that day, not of the whole month.
+    if (year.months[0]!.frame.startsWith('None')) expect(year.months[0]!.frame).toBe(`None on the calendar from ${Number(year.from.slice(8, 10))} ${year.months[0]!.label.split(' ')[0]}`);
+  });
+});

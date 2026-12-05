@@ -1,0 +1,85 @@
+---
+/**
+ * The year of state reports: the map of state outlines with each state that has a 340B report due
+ * from the calendar table's date to the end of the twelfth month, a strip of those twelve months with a mark on each due day, and, for
+ * each state, every due day written out with the report and a link to the law (src/lib/report-year.ts).
+ *
+ * With scripts on, a time-lapse (KLapse) shows the months one at a time: the states with a report
+ * due in the month shown are lit on the map and on the strip. With scripts off, or for a screen
+ * reader, the list reads whole: the strip and the lit marks are pictures of the same dates.
+ *
+ * Drawn on the Scorecard and on the calendar only.
+ */
+import '../styles/atlas-map.css';
+import '../styles/report-year.css';
+import KLapse from './kit/KLapse.astro';
+import { must } from '../lib/kit';
+import { reportYearMapSvg, type ReportYear } from '../lib/report-year';
+import { formatDate } from '../lib/data';
+
+interface Props {
+  /** A unique id on the page. */
+  id: string;
+  year: ReportYear;
+  /** Where a state's name leads, if anywhere. */
+  stateHref?: (code: string) => string | undefined;
+}
+const { id, year, stateHref = () => undefined } = Astro.props;
+const where = `${Astro.url.pathname}: the year of reports`;
+must(year.months.length === 12, `${where} has twelve months`);
+must(year.states.length > 0, `${where} has a state with a report due`);
+const svg = reportYearMapSvg(year, `${id}-map`);
+const withoutNames = year.without.map((s) => s.name);
+const listed = (names: readonly string[]): string => (names.length <= 1 ? names.join('') : `${names.slice(0, -1).join(', ')}${names.length > 2 ? ',' : ''} and ${names[names.length - 1]}`);
+---
+
+<div class="ry" id={id} data-k-part="report-year">
+  <KLapse for={id} label="Month shown on the map" frames={year.months.map((m) => ({ at: m.month, label: m.label }))} />
+  <div class="ry-frames" aria-hidden="true">
+    {year.months.map((m) => <p class="ry-frame" data-k-at={m.month}>{m.frame}</p>)}
+  </div>
+  <div class="ry-figure">
+    <Fragment set:html={svg} />
+    <ul class="k-map-key ry-key" aria-label="What the map shows">
+      <li class="ry-key-on" aria-hidden="true"><i class="is-on"></i>Due in the month shown</li>
+      <li><i class="is-has" aria-hidden="true"></i>A report due in these months</li>
+      {year.without.length > 0 && <li><i class="is-next" aria-hidden="true"></i>A reporting law, no due day on the calendar</li>}
+    </ul>
+  </div>
+
+  <div class="ry-strip">
+    <div class="ry-axis" aria-hidden="true">
+      <span class="ry-who"></span>
+      <span class="ry-track">
+        {year.months.map((m) => <span class="ry-month" data-k-at={m.month}>{m.short}<span class="ry-year">{m.year}</span></span>)}
+      </span>
+    </div>
+    <ol class="k-entries" aria-label={`Reports due from ${formatDate(year.from)} to ${formatDate(year.to)}`}>
+      {
+        year.states.map((s) => {
+          const href = stateHref(s.code);
+          return (
+            <li class="ry-row">
+              <span class="ry-who">{href ? <a href={href}>{s.name}</a> : <b>{s.name}</b>}</span>
+              <span class="ry-track" aria-hidden="true">
+                {year.months.map((m, i) => (
+                  <span class="ry-cell" data-k-at={m.month}>
+                    {s.days.filter((d) => d.index === i).map((d) => <i class={`ry-mark d${d.dayOfMonth}`} data-k-at={m.month} />)}
+                  </span>
+                ))}
+              </span>
+              <ul class="ry-what">
+                {s.days.map((d) => (
+                  <li data-k-at={d.month}>
+                    <time datetime={d.day}>{d.date}</time> <span>{d.report}.</span> <a href={d.link}>The law</a>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          );
+        })
+      }
+    </ol>
+    {year.without.length > 0 && <p class="ry-without">{listed(withoutNames)} {year.without.length === 1 ? 'has' : 'have'} a reporting law and no due day on the 340B calendar in these months.</p>}
+  </div>
+</div>

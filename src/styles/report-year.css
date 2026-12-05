@@ -1,0 +1,276 @@
+/* The year of state reports (src/components/ReportYear.astro): the map of outlines with the states
+   that have a 340B report due, a strip of twelve months, and each due day written out. The month in
+   play (KLapse) lights its states and its column; with scripts off nothing is lit and all reads whole. */
+
+.ry {
+  display: grid;
+  gap: var(--s5);
+}
+.ry-figure {
+  display: grid;
+  gap: var(--s3);
+  max-width: 46rem;
+}
+
+/* The slider: the month in play is read before the track, as on a phone, so it never sits beside the last month's name. */
+@media (min-width: 601px) {
+  .ry .k-lapse {
+    grid-template-columns: max-content minmax(9.5rem, max-content) minmax(0, 1fr);
+  }
+  .ry .k-lapse-now {
+    grid-column: 2;
+    grid-row: 1;
+    text-align: left;
+  }
+  .ry .k-lapse-range {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}
+
+/* The sentence for the month in play, under the slider: none shows with scripts off. */
+.ry-frames {
+  margin-top: calc(-1 * var(--s3));
+  min-height: 1.5em;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.ry-frame {
+  display: none;
+}
+.ry-frame.is-on {
+  display: block;
+}
+.ry:not([data-k-at]) .ry-frames {
+  display: none;
+}
+
+/* The map: states with a report due in solid ink, a law with no due day in a dashed edge. */
+.ry-map .ry-due {
+  display: none;
+  pointer-events: none;
+}
+.ry-map .ry-due path {
+  fill: var(--accent);
+  stroke: var(--bg);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+.ry-map .ry-due .ry-code {
+  fill: var(--bg);
+  font-weight: 700;
+}
+.ry-map .ry-due.is-on {
+  display: inline;
+}
+@media (max-width: 600px) {
+  .ry-map .ry-code {
+    font-size: 32px;
+  }
+}
+
+/* The key: the swatch for the month in play shows only while the time-lapse runs. */
+.ry-key i {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 0;
+  background: color-mix(in srgb, var(--tick) 55%, var(--bg));
+}
+.ry-key i.is-has {
+  background: var(--ink);
+}
+.ry-key i.is-next {
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+  outline: 1px dashed var(--bg);
+  outline-offset: -1.5px;
+}
+.ry-key i.is-on {
+  background: var(--accent);
+}
+.ry:not([data-k-at]) .ry-key-on {
+  display: none;
+}
+
+/* The strip: a row for each state, twelve columns, a mark on each due day. */
+.ry-strip {
+  display: grid;
+  gap: var(--s3);
+}
+.ry-axis,
+.ry-row {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  column-gap: var(--s4);
+  align-items: center;
+}
+.ry-track {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  height: 1.75rem;
+}
+.ry-axis .ry-track {
+  height: auto;
+}
+/* The page's back-to-top button floats at the right edge: the months end short of it. */
+.ry-axis .ry-track,
+.ry-row .ry-track {
+  margin-right: 9rem;
+}
+.ry-month {
+  padding-left: var(--s1);
+  border-left: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.ry-year {
+  display: block;
+  min-height: 1.2em;
+  font-weight: 400;
+}
+.ry-strip > .k-entries {
+  /* The list of states is a list of entries (read as one place by the standard), drawn as rows. */
+  display: grid;
+  border-top: 1px solid var(--line);
+  border-bottom: 0;
+}
+.ry-strip > .k-entries > li:not([hidden]) ~ li:not([hidden]) {
+  border-top: 0;
+}
+.ry-row {
+  row-gap: var(--s2);
+  padding-block: var(--s3);
+  border-bottom: 1px solid var(--line);
+}
+.ry-who {
+  font-weight: 600;
+}
+.ry-who b {
+  font-weight: 600;
+}
+.ry-row .ry-track {
+  background: linear-gradient(var(--tick), var(--tick)) 0 50% / 100% 1px no-repeat;
+  border-right: 1px solid var(--line);
+}
+.ry-cell {
+  position: relative;
+  height: 100%;
+  border-left: 1px solid var(--line);
+}
+.ry-mark {
+  position: absolute;
+  top: 50%;
+  /* A tick, not a dot: a 4 px bar the height of the row's track, set on its day. */
+  width: 0.25rem;
+  height: 1rem;
+  translate: 0.25rem -50%;
+  background: var(--ink);
+}
+.ry-mark.d1 { left: calc(0.0% - 0.375rem); }
+.ry-mark.d2 { left: calc(3.23% - 0.375rem); }
+.ry-mark.d3 { left: calc(6.45% - 0.375rem); }
+.ry-mark.d4 { left: calc(9.68% - 0.375rem); }
+.ry-mark.d5 { left: calc(12.9% - 0.375rem); }
+.ry-mark.d6 { left: calc(16.13% - 0.375rem); }
+.ry-mark.d7 { left: calc(19.35% - 0.375rem); }
+.ry-mark.d8 { left: calc(22.58% - 0.375rem); }
+.ry-mark.d9 { left: calc(25.81% - 0.375rem); }
+.ry-mark.d10 { left: calc(29.03% - 0.375rem); }
+.ry-mark.d11 { left: calc(32.26% - 0.375rem); }
+.ry-mark.d12 { left: calc(35.48% - 0.375rem); }
+.ry-mark.d13 { left: calc(38.71% - 0.375rem); }
+.ry-mark.d14 { left: calc(41.94% - 0.375rem); }
+.ry-mark.d15 { left: calc(45.16% - 0.375rem); }
+.ry-mark.d16 { left: calc(48.39% - 0.375rem); }
+.ry-mark.d17 { left: calc(51.61% - 0.375rem); }
+.ry-mark.d18 { left: calc(54.84% - 0.375rem); }
+.ry-mark.d19 { left: calc(58.06% - 0.375rem); }
+.ry-mark.d20 { left: calc(61.29% - 0.375rem); }
+.ry-mark.d21 { left: calc(64.52% - 0.375rem); }
+.ry-mark.d22 { left: calc(67.74% - 0.375rem); }
+.ry-mark.d23 { left: calc(70.97% - 0.375rem); }
+.ry-mark.d24 { left: calc(74.19% - 0.375rem); }
+.ry-mark.d25 { left: calc(77.42% - 0.375rem); }
+.ry-mark.d26 { left: calc(80.65% - 0.375rem); }
+.ry-mark.d27 { left: calc(83.87% - 0.375rem); }
+.ry-mark.d28 { left: calc(87.1% - 0.375rem); }
+.ry-mark.d29 { left: calc(90.32% - 0.375rem); }
+.ry-mark.d30 { left: calc(93.55% - 0.375rem); }
+.ry-mark.d31 { left: calc(96.77% - 0.375rem); }
+.ry-what {
+  grid-column: 2;
+  display: grid;
+  gap: var(--s1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  max-width: var(--measure);
+}
+.ry-what time {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ry-without {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  max-width: var(--measure);
+}
+
+/* The month in play: its column is washed, its marks and its dates take the accent. */
+.ry-month.is-on {
+  color: var(--ink);
+  font-weight: 700;
+  border-left-color: var(--accent);
+}
+.ry-cell.is-on {
+  background: var(--accent-wash);
+  border-left-color: var(--accent);
+}
+.ry-mark.is-on {
+  background: var(--accent);
+}
+.ry-what li.is-on time {
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ry-cell,
+  .ry-mark {
+    transition: background-color 0.2s var(--ease);
+  }
+}
+
+/* A phone: the name above its row, the months by their first letter. */
+@media (max-width: 600px) {
+  .ry-axis,
+  .ry-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ry-axis .ry-who {
+    display: none;
+  }
+  .ry-what {
+    grid-column: 1;
+  }
+  .ry-axis .ry-track,
+  .ry-row .ry-track {
+    margin-right: calc(var(--control) + 0.75rem);
+  }
+  .ry-month {
+    font-size: 0;
+    padding-left: var(--s1);
+  }
+  .ry-month::first-letter {
+    font-size: var(--text-xs);
+  }
+  .ry-year {
+    display: none;
+  }
+}

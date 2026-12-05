@@ -32,6 +32,7 @@ import {
   sharedCandidates,
   sharedInputs,
   gitCommits,
+  dataShape,
   sharedCodeHash,
   sweepBaseline,
   hashEndpoints,
@@ -1879,6 +1880,41 @@ describe('carry-forward across a change readers cannot see, or see only as rewor
           // By default the shape and value checks are check:data's own, which this stand-in dataset fails.
           expect(stampProblems({ from: { version: '0.8.0', commit: A.slice(0, 7) }, to }, { root, base: base, commits })[0]).toMatch(/fails the shape and value checks of npm run check:data .*rows\.csv: not a file this site expects/);
         } finally { commits.done(); }
+      });
+
+      it('computes a unit at a commit once per run, the same as a fresh computation', () => {
+        synced();
+        const at = commit('synced 0.9.0');
+        const commits = gitCommits(root);
+        try {
+          const tree = commits.treeAt(at)!;
+          const fresh = templateInputs(tree, 'index').hash;
+          expect(commits.hashAt(at, 'index', 'template')).toBe(fresh);
+          expect(commits.hashAt(at, 'index', 'template')).toBe(fresh);
+          expect(commits.hashAt(at, 'site', 'shared')).toBe(sharedInputs(tree).hash);
+          expect(commits.hashAt(at, 'site', 'shared-code')).toBe(sharedCodeHash(tree));
+          const [versions, shapes] = commits.cachesFor(tree);
+          expect(commits.cachesFor(tree)[1]).toBe(shapes);
+          expect(templateInputs(tree, 'index', versions, shapes).hash).toBe(fresh);
+          let runs = 0;
+          expect(commits.memo('k', () => ++runs)).toBe(1);
+          expect(commits.memo('k', () => ++runs)).toBe(1);
+          expect(runs).toBe(1);
+        } finally { commits.done(); }
+      });
+
+      it('parses a data file once by its text, and still tells different files apart', () => {
+        const a = join(root, 'shape-a.json');
+        const b = join(root, 'shape-b.json');
+        const c = join(root, 'shape-c.json');
+        writeFileSync(a, '{"name": "x", "rows": [1]}');
+        writeFileSync(b, '{"name": "x", "rows": [1]}');
+        writeFileSync(c, '{"name": "x", "rows": [1], "added": true}');
+        expect(dataShape(b)).toBe(dataShape(a));
+        expect(dataShape(c)).not.toBe(dataShape(a));
+        writeFileSync(join(root, 'shape-d.json'), 'not json');
+        writeFileSync(join(root, 'shape-e.json'), 'not json either');
+        expect(dataShape(join(root, 'shape-d.json'))).not.toBe(dataShape(join(root, 'shape-e.json')));
       });
 
       it('gives the shared claims record its carried start across a sync, with the stamp', () => {

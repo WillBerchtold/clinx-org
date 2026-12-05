@@ -8,7 +8,7 @@ export const EXTRA_ROUTES: Record<string, string>;
 export const EXTRA_ENDPOINTS: Record<string, string>;
 export const LOOK_ONLY: RegExp;
 export const SWEEP_BASE: string;
-export function gitCommits(root: string): { show(commit: string, path: string): string | null; hashAt(commit: string, id: string, kind: string): string | null; contextAt(commit: string, id: string, kind: string): string | null; treeAt(commit: string): string | null; differs(a: string, b: string): boolean | null; landing(path: string): string | null; changedSince(commit: string): boolean; lastChange(path: string): string | null; done(): void };
+export function gitCommits(root: string): { show(commit: string, path: string): string | null; hashAt(commit: string, id: string, kind: string): string | null; contextAt(commit: string, id: string, kind: string): string | null; treeAt(commit: string): string | null; differs(a: string, b: string): boolean | null; landing(path: string): string | null; changedSince(commit: string): boolean; lastChange(path: string): string | null; memo<T>(key: string, fn: () => T): T; cachesFor(dir: string): [Record<string, string>, Map<string, string>]; done(): void };
 export function gitAncestry(root: string, a: string, b: string): boolean | null;
 export function buildDigest(dir: string): string;
 export function provenanceProblems(root: string, commit: string, opts?: { sweepBase?: string; mainRef?: string; paths?: string[]; recordPath?: string | null; at?: string }): string[];

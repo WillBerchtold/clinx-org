@@ -223,12 +223,27 @@ export function dataShape(abs, cache = new Map()) {
     let shape;
     if (/\.(csv|tsv)$/i.test(abs)) shape = 'columns:' + text.replace(/^\uFEFF/, '').split(/\r?\n/, 1)[0];
     else {
-      try { shape = sha(shapeOf(JSON.parse(text))); } catch { shape = 'unparsed:' + sha(text); }
+      // A shape depends only on the text, so the same file in another tree (a commit's copy) is parsed once.
+      const key = sha(text);
+      if (!SHAPE_BY_TEXT.has(key)) {
+        let parsed;
+        try { parsed = sha(shapeOf(JSON.parse(text))); } catch { parsed = 'unparsed:' + key; }
+        SHAPE_BY_TEXT.set(key, parsed);
+      }
+      shape = SHAPE_BY_TEXT.get(key);
     }
     cache.set(abs, shape);
   }
   return cache.get(abs);
 }
+const SHAPE_BY_TEXT = new Map();
+/** A file's sha256, kept in a run's cache (the same Map as its data shapes, under its own key). */
+const fileSha = (abs, cache) => {
+  if (!cache) return sha(readFileSync(abs));
+  const key = '\0sha\0' + abs;
+  if (!cache.has(key)) cache.set(key, sha(readFileSync(abs)));
+  return cache.get(key);
+};
 
 const SPEC = [
   /\bimport\s+(?:[\w*{}\s,]+?\s+from\s+)?['"]([^'"]+)['"]/g, // import x from '…', import '…'
@@ -845,7 +860,7 @@ export const carriedPart = (record) => { const { hash, carry, ...rest } = record
 /** What a carried record depends on besides its own hash: the shared unit's hash and the content of the
  *  unit's data files (which count by shape in its hash). */
 export function carryContext(root, inputs, versions = lockVersions(root), shapes = new Map()) {
-  const data = inputs.dataFiles.map((f) => `${f}\n${sha(readFileSync(join(root, f)))}`).join('\n');
+  const data = inputs.dataFiles.map((f) => `${f}\n${fileSha(join(root, f), shapes)}`).join('\n');
   return sha(`${sharedInputs(root, versions, shapes).hash}\n${sha(data)}`);
 }
 
@@ -854,6 +869,19 @@ export function carryContext(root, inputs, versions = lockVersions(root), shapes
  *  reference/ and STANDARD.md). Call done() to remove the copies. */
 export function gitCommits(root) {
   const copies = new Map();
+  // One run's caches. A commit's extracted tree never changes, so a unit's hash or context there is computed
+  // once per run, and its package versions and data shapes are read once per tree, however many carried
+  // records ask (each data file's shape is a full parse: repeating it per record made the gate take minutes).
+  const caches = new Map();
+  const cacheOf = (dir) => {
+    if (!caches.has(dir)) caches.set(dir, { versions: lockVersions(dir), shapes: new Map() });
+    return caches.get(dir);
+  };
+  const results = new Map();
+  const memo = (key, fn) => {
+    if (!results.has(key)) results.set(key, fn());
+    return results.get(key);
+  };
   const git = (args, opts = {}) => { try { return execFileSync('git', ['-C', root, ...args], { stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 30, ...opts }); } catch { return null; } };
   const copyOf = (commit) => {
     if (copies.has(commit)) return copies.get(commit);
@@ -874,21 +902,27 @@ export function gitCommits(root) {
     // a pathspec and prints a commit instead of failing. Paths are literal ([slug] is a folder, not a glob).
     show: (commit, path) => git(['cat-file', 'blob', `${commit}:${path}`])?.toString('utf8') ?? null,
     /** `kind` 'shared' is the shared unit's hash, 'shared-text' its text hash (its claims review's). */
-    hashAt: (commit, id, kind) => {
+    hashAt: (commit, id, kind) => memo(`hash\0${commit}\0${id}\0${kind}`, () => {
       const dir = copyOf(commit);
       if (!dir) return null;
-      if (kind === 'shared-code') return id === SHARED_UNIT ? sharedCodeHash(dir) : null;
-      if (kind === 'shared' || kind === 'shared-text') return id === SHARED_UNIT ? sharedInputs(dir)[kind === 'shared' ? 'hash' : 'textHash'] : null;
+      const { versions, shapes } = cacheOf(dir);
+      if (kind === 'shared-code') return id === SHARED_UNIT ? sharedCodeHash(dir, versions, shapes) : null;
+      if (kind === 'shared' || kind === 'shared-text') return id === SHARED_UNIT ? sharedInputs(dir, versions, shapes)[kind === 'shared' ? 'hash' : 'textHash'] : null;
       if (!sourceOf(dir, id)) return null;
-      return templateInputs(dir, id).hash;
-    },
-    contextAt: (commit, id, kind) => {
+      return templateInputs(dir, id, versions, shapes).hash;
+    }),
+    contextAt: (commit, id, kind) => memo(`context\0${commit}\0${id}\0${kind}`, () => {
       const dir = copyOf(commit);
       if (!dir) return null;
-      if (kind === 'shared' || kind === 'shared-text') return id === SHARED_UNIT ? carryContext(dir, sharedInputs(dir)) : null;
+      const { versions, shapes } = cacheOf(dir);
+      if (kind === 'shared' || kind === 'shared-text') return id === SHARED_UNIT ? carryContext(dir, sharedInputs(dir, versions, shapes), versions, shapes) : null;
       if (!sourceOf(dir, id)) return null;
-      return carryContext(dir, templateInputs(dir, id));
-    },
+      return carryContext(dir, templateInputs(dir, id, versions, shapes), versions, shapes);
+    }),
+    /** A value computed once per run for a key (the same check asked by many carried records). */
+    memo,
+    /** The run's package versions and data shapes for a tree ([versions, shapes], for templateInputs and the like). */
+    cachesFor: (dir) => { const c = cacheOf(dir); return [c.versions, c.shapes]; },
     /** The commit's tracked tree, extracted (with this checkout's node_modules lent), or null. */
     treeAt: (commit) => copyOf(commit),
     /** Whether a tracked file outside reviews/ differs between the commit and the working tree (false when git
@@ -905,7 +939,7 @@ export function gitCommits(root) {
     /** The last commit on HEAD's first-parent line that changed the path (the one that landed it on main). */
     landing: (path) => git(['--literal-pathspecs', 'log', '--first-parent', '-1', '--format=%H', 'HEAD', '--', path])?.toString('utf8').trim() || null,
     lastChange: (path) => git(['--literal-pathspecs', 'log', '-1', '--format=%H', 'HEAD', '--', path])?.toString('utf8').trim() || null,
-    done: () => { for (const dir of copies.values()) if (dir) rmSync(dir, { recursive: true, force: true }); copies.clear(); },
+    done: () => { for (const dir of copies.values()) if (dir) rmSync(dir, { recursive: true, force: true }); copies.clear(); caches.clear(); results.clear(); },
   };
 }
 
@@ -1011,7 +1045,9 @@ export function carryProblems(record, { kind, unitKind = kind, hashKind = unitKi
   // The dataset stamp: it may change only to the dataset synced there (SOURCE.json, whose files check out
   // there, as npm run check:data checks them) from the one synced at base, and only when the sync changed it.
   if (c.stamp !== undefined) {
-    const sp = stampProblems(c.stamp, { root: at, base: c.base, commits, datasetShape });
+    const runStamp = () => stampProblems(c.stamp, { root: at, base: c.base, commits, datasetShape });
+    // Only a tree read from git is unchanging within the run; the working tree is checked each time.
+    const sp = written && commits.memo && datasetShape === datasetShapeProblems ? commits.memo(`stamp\0${written}\0${c.base}\0${JSON.stringify(c.stamp)}`, runStamp) : runStamp();
     if (sp.length) return sp;
   }
   // The shared unit: its output is every built page except those of the templates this change re-keyed that
@@ -1022,11 +1058,12 @@ export function carryProblems(record, { kind, unitKind = kind, hashKind = unitKi
   if (unitKind === 'shared') {
     const cov = c.covered;
     const ids = listTemplates(at);
+    const atCaches = commits.cachesFor?.(at) ?? [];
     if (!Array.isArray(cov) || cov.some((x) => typeof x !== 'string') || JSON.stringify([...new Set(cov)].sort()) !== JSON.stringify(cov)) return ['carry.covered must list template ids, sorted, once each'];
-    if (cov.length && commits.hashAt(c.base, SHARED_UNIT, 'shared-code') !== sharedCodeHash(at)) return ['carry.covered leaves pages out, but the shared code changed since carry.base (not only the dataset): every page counts in the shared unit'];
+    if (cov.length && commits.hashAt(c.base, SHARED_UNIT, 'shared-code') !== (written && commits.memo ? commits.memo(`shared-code\0${written}`, () => sharedCodeHash(at, ...atCaches)) : sharedCodeHash(at, ...atCaches))) return ['carry.covered leaves pages out, but the shared code changed since carry.base (not only the dataset): every page counts in the shared unit'];
     for (const t of cov) {
       if (!ids.includes(t)) return [`carry.covered names ${t}, which is not a template`];
-      const now = templateInputs(at, t).hash;
+      const now = templateInputs(at, t, ...atCaches).hash;
       if (commits.hashAt(c.base, t, 'template') === now) return [`carry.covered names ${t}, which this change did not re-key: its pages count in the shared unit`];
       const read = (f) => { try { return JSON.parse(readFileSync(join(atReviews, f), 'utf8')); } catch { return null; } };
       const rec = read(recordPathOf(t, 'template'));
@@ -1682,7 +1719,7 @@ function checkAll({ root, reviewsDir, pin, sweepPin, sweepBase, mainRef, exempti
   const provenancePaths = (kind, record, inputs) => {
     if (kind !== 'shared' || !HEX40.test(record?.carry?.base ?? '')) return inputs.files;
     const dir = commits.treeAt(record.carry.base);
-    return dir ? [...new Set([...inputs.files, ...sharedInputs(dir).files])].sort() : inputs.files;
+    return dir ? [...new Set([...inputs.files, ...sharedInputs(dir, ...(commits.cachesFor?.(dir) ?? [])).files])].sort() : inputs.files;
   };
   const all = [['shared', SHARED_UNIT], ...listTemplates(root).map((id) => ['template', id]), ...listEndpoints(root).map((id) => ['endpoint', id])];
   for (const [kind, id] of all) {

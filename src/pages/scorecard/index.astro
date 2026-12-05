@@ -50,16 +50,28 @@ if (groups.reduce((n, g) => n + g.states.length, 0) !== live.length + law.length
 const day = (iso: string): string => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const readOn = day(REGISTRY_READ_ON);
 const lawsReadOn = day([...laws.laws.map((l) => l.retrieved)].sort().pop()!);
-// States whose laws the laws table tags as reporting but that this page does not cover yet (the registry
-// has no entry for them). The map draws them as plain tiles, so the page says so in words.
-const reportingElsewhere = [...new Set(laws.laws.filter((l) => l.kinds.includes('reporting')).map((l) => l.state))]
+// States whose laws the laws table tags as reporting but that this page does not cover (the registry
+// has no entry for them). The map draws them as plain tiles, so the page says so in words. A state whose
+// law keeps its reports from the public gets the reason, read from the law's saved text; any other gets
+// the plain sentence.
+const reportingElsewhereCodes = [...new Set(laws.laws.filter((l) => l.kinds.includes('reporting')).map((l) => l.state))]
   .filter((code) => !STATE_REGISTRY[code])
-  .map(stateName)
-  .sort((a, b) => a.localeCompare(b, 'en'));
+  .sort((a, b) => stateName(a).localeCompare(stateName(b), 'en'));
 const listNames = (names: string[]): string => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);
-const elsewhereLine = reportingElsewhere.length > 0
-  ? `The laws table also tags laws in ${listNames(reportingElsewhere)} as reporting. This page does not cover ${reportingElsewhere.length === 1 ? 'that state' : 'those states'} yet.`
+// Why there are no figures to show, by state (ca-2024-prop34: Welf. & Inst. Code 14124.45; va-2026-hb30: Item 291, paragraph UUUUU).
+const PRIVATE_REPORTS: Record<string, string> = {
+  CA: "California's go to state agencies, which keep the drug prices in them confidential and make total revenue figures public on request",
+  VA: "Virginia's go to the state Medicaid agency and are kept confidential, with a yearly total of the discounts sent to the state budget director and the chairs of two budget committees",
+};
+const privateCodes = reportingElsewhereCodes.filter((code) => PRIVATE_REPORTS[code]);
+const otherNames = reportingElsewhereCodes.filter((code) => !PRIVATE_REPORTS[code]).map(stateName);
+const privateLine = privateCodes.length > 0
+  ? `${listNames(privateCodes.map(stateName))} also ${privateCodes.length === 1 ? 'has a 340B reporting law' : 'have 340B reporting laws'}, but ${privateCodes.length === 1 ? 'the law does not have' : privateCodes.length === 2 ? 'neither law has' : 'none of the laws has'} the reports posted: ${privateCodes.map((code) => PRIVATE_REPORTS[code]).join('; ')}. There are no posted figures to show.`
   : '';
+const otherLine = otherNames.length > 0
+  ? `The laws table also tags laws in ${listNames(otherNames)} as reporting. This page does not cover ${otherNames.length === 1 ? 'that state' : 'those states'} yet.`
+  : '';
+const elsewhereLine = [privateLine, otherLine].filter(Boolean).join(' ');
 /** The line under the map: which of the states on this page are in the scorecard, by name. */
 const liveNames = live.map((s) => s.name);
 const inScorecardLine = `The states in the scorecard are ${listNames(liveNames)}.`;

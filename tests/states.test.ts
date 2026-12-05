@@ -43,6 +43,20 @@ describe('states', () => {
       'https://transparent.idaho.gov/featured-resources',
     ]);
   });
+  it('says who Minnesota\'s law sends the report to, apart from where it is posted in practice', () => {
+    const mn = STATE_REGISTRY['MN']!;
+    expect(mn.stands).toContain('chairs and ranking minority members');
+    expect(mn.stands).toContain('The law does not say the report is posted.');
+    expect(mn.stands).toContain('In practice, the department posts the report on its website');
+    expect(mn.stands).not.toContain('What is public is');
+    expect(mn.sources?.map((x) => x.href)).toContain('https://www.health.mn.gov/data/340b/docs/2025report.pdf');
+  });
+  it('does not say Maine\'s report has no dollar figure for a single hospital', () => {
+    const me = STATE_REGISTRY['ME']!;
+    expect(me.publicNow).not.toMatch(/no dollar figure for a single hospital/);
+    expect(me.publicNow).toContain('a drug row with a hospital count of 1');
+    expect(me.publicNow).toContain("One hospital's own description also gives dollar figures, such as the free care it gave.");
+  });
   it('draws every state, links the live ones and carries no style attribute', () => {
     const svg = tileMapSvg('t');
     expect(svg.split('class="tile"').length - 1).toBe(51);

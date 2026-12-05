@@ -1,23 +1,44 @@
 {
   "template": "scorecard/[state]/[year]",
-  "hash": "sha256:e4ecaee706decf42103141e56ba0311f05303c38cee05b56818cab5ac4d40468",
+  "hash": "sha256:c916941cd8bc1a6d9743f7a98ae27d79d204855ca896d72bb23657d5aaa28ba2",
   "builder": {
-    "agent": "git:b0c4cf26b6e7c93d76ebcea6a11effca4ffb461a"
+    "agent": "git:dcaa3c080cf853318eb3c8907b222b192911c790"
   },
   "carry": {
-    "from": "sha256:ea2b04246132481ad6732d4341f48ddd250a1a7ca3e569ed1df7b0ed9083a43f",
-    "base": "4b638f8a4f3921b1f1c16649dbd5f10e1349f246",
-    "head": "91c07bf827e01e21932f239d7c9691c2fc64970c",
-    "output": "identical",
+    "from": "sha256:e4ecaee706decf42103141e56ba0311f05303c38cee05b56818cab5ac4d40468",
+    "base": "be8f32a93ef2a8dafb5380fff3ddfba3d0f648a8",
+    "head": "dcaa3c080cf853318eb3c8907b222b192911c790",
+    "output": "reworded",
     "baseDigest": "sha256:5897ca1d894479fdc2c8ab8dfb86957886f688db042d1e6d1951a8dd6cb7e028",
-    "digest": "sha256:5897ca1d894479fdc2c8ab8dfb86957886f688db042d1e6d1951a8dd6cb7e028",
-    "context": "sha256:677641ba0e783d758a09afcb582a026b4975918dd57653edc641d5e76374aef5",
+    "digest": "sha256:c54461a5f7d55b026529934059004d25c19aff67e6c7b59dbd58fabdd4b5b319",
+    "context": "sha256:8239b5e27060eaf94f6ae48ca455fbb7f2377e85eccf3c43283d6d4df039b68a",
+    "hunks": [
+      {
+        "file": "scorecard/mn/2023/index.html",
+        "old": "Minnesota&#39;s law has the Department of Health collect data from covered entities and report on it each year to the legislature. The entities&#39; own reports to the department are not public. What is public is the department&#39;s report, which prints one net 340B revenue figure for each entity it names.",
+        "new": "Minnesota&#39;s law has the Department of Health collect data from covered entities each year, keeps the data the entities send nonpublic, and has the department send a yearly report to the chairs and ranking minority members of the legislative committees on health care finance and policy. The law does not say the report is posted. In practice, the department posts the report on its website, where ClinX found both years&#39; reports; each prints one net 340B revenue figure for each entity it names."
+      }
+    ],
+    "review": {
+      "role": "checker",
+      "agent": "checker-mn-a",
+      "run": "a8663240523902e58",
+      "date": "2026-12-04",
+      "verdict": "PASS",
+      "note": "Reworded, one hunk in scorecard/mn/2023/index.html, the same as this carry start. The page differs only in the paragraph under the 'Where the figures come from' heading. Section shots at 1366 and 375 in light and dark: it reads well above the source buttons and the report card. Before and after: only page height changes (1366 light 8393 to 8445; 375 light 20716 to 20848); everything else measured is equal, nothing missing with scripts off. On this page 'both years' reports' stays true: the 2023 report card links the department's PDF.",
+      "hunks": "sha256:2742a5c3ac0d41b178d5fa923c42115a87a12c102d4ef36c067cc512fc91cc59",
+      "claimsVerify": {
+        "verdict": "PASS",
+        "sources": "Minn. Stat. 62J.461, saved text sources/laws/mn-2024-hf5247.txt; sources/mn/2023/manifest.csv (2024report.pdf on health.mn.gov); 2024 report text Appendix Table 5",
+        "note": "As for scorecard/[state]/index: subd. 3(c), subd. 5 and no posting wording check out; the 2023-data report is at health.mn.gov/data/340b/docs/2024report.pdf; Appendix Table 5 'Net 340B revenue by select entities, 2023' gives one figure per named entity. Low: 'the data the entities send' also covers subd. 2 registration data. Doubt: live statute page not fetched."
+      }
+    },
     "rerun": {
       "role": "checker",
-      "agent": "checker-me-e",
-      "run": "a3caacf2c70085b33",
+      "agent": "checker-mn-b",
+      "run": "a0c5f75ec876022b4",
       "date": "2026-12-04",
-      "outcome": "sha256:ae7bfa252733c7aa838a491e410275418ee76b642c1d45e225ae70a96039942b"
+      "outcome": "sha256:001967706a574f38460f49cebbce832d31ad9f65e3df27e6ae516fa3bb176c19"
     }
   }
 }

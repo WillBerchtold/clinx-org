@@ -1,9 +1,9 @@
 {
   "shared": "site",
-  "hash": "sha256:ce97567d1ca1b5b02205e7951d97198ebde8cba98122e087b2cd8b64bbdf4cb5",
+  "hash": "sha256:90070a383f0178735aab2407212beeb881ce872c08ff5361ed1f77bb8a10c071",
   "date": "2026-12-04",
   "builder": {
-    "agent": "git:6f97d44"
+    "agent": "git:dcaa3c0"
   },
   "attack": {
     "id": "attack-2026-12-04-corrections-log-claims",
@@ -13,8 +13,8 @@
   "verify": {
     "checker": {
       "role": "checker",
-      "agent": "checker-me-a",
-      "run": "a423c7dc5c070ec4e",
+      "agent": "checker-mn-b",
+      "run": "a0c5f75ec876022b4",
       "date": "2026-12-04"
     },
     "verdict": "PASS",
@@ -50,12 +50,30 @@
         "claim": "Corrections log entry data-2026-12-04-maine-law (/data/): in the file 340b-reporting-states.json, Maine's where_it_stands said the law has the Maine Health Data Organization post a summary report, and does not have it post each hospital's report; it now says the law has the organization post each hospital's report, and also produce and post a report that summarizes what the hospitals sent. Source 22 M.R.S. 1728, subsections 2, 2-A and 3.",
         "finding": "dismissed",
         "note": "No fault: the entry is accurate. Said: main's served /data/340b-reporting-states.json, states[7] (ME) where_it_stands, reads 'The law has the organization post a summary report. It does not have the organization post each hospital's report.' Now: this build's file reads 'The law has the organization post each hospital's report, and also produce and post a report that summarizes what the hospitals sent.'; a parsed field-by-field comparison finds no other difference. The file is linked from /data/ (its printed sha256 moves with it, the only other change on that page). Source as C52: sub-2, sub-2-A ('shall post the report') and sub-3 ('produce and post ... a summary of the aggregate information received'). Rendered on /corrections/ under Data, December 2026, first in its group; the earlier 4 Dec Data entry now shares its date marker. Doubt: the live statute page was not fetched. Re-checked at 68b4adb, where the said text names the state's health data organization instead of its full name: still a true account of the old sentence, and the row matches the page (checker-me-d, run a7df58a55a1130e55)."
+      },
+      {
+        "id": "C54",
+        "claim": "Corrections log entry data-2026-12-04-maine-public (/data/): Maine's what_is_public said the report has no dollar figure for a single hospital; it now says the tables name no hospital, though a drug row with a hospital count of 1 gives one hospital's figures for that drug, and one hospital's own description gives dollar figures, such as free care. Source: the report PDF, pages 5 and 12.",
+        "finding": "dismissed",
+        "note": "No fault: the entry is accurate. Said: be8f32a src/lib/states.ts ME publicNow, 'It has no dollar figure for a single hospital.' Now: this build's data/340b-reporting-states.json /states/7/what_is_public carries the new sentences, and nothing else in the file changed. Source: page 5 table names no hospital, and the Elexacaftor row (NDC 51167033101) has 1 in the hospital-count column. Page 12, MaineGeneral Medical Center's charity-care entry: 'a total of $442,052 in free care'. I viewed all of pages 10 to 25 and searched their text: dollar figures appear only in that hospital's description (pages 11 to 13). The link goes to the MHDO PDF named in the source manifest, and the local copy's sha256 matches the manifest. Shown on /corrections/ under Data, Friday 4 December 2026, in both themes at 1366 and 375. Low: the description's hospital heading is on page 11, and page 12 alone does not name the hospital."
+      },
+      {
+        "id": "C55",
+        "claim": "Corrections log entry scorecard-2026-12-04-minnesota-law (/scorecard/): Minnesota's row said the department reports to the legislature, and what is public is the department's report; now it says the law sends the report to the chairs and ranking minority members of the committees on health care finance and policy and does not say it is posted, and separately that the department posts it on its website. Source Minn. Stat. 62J.461, subdivisions 3 and 5.",
+        "finding": "dismissed",
+        "note": "No fault: the entry is accurate. Said: be8f32a MN stands ('report on it each year to the legislature ... What is public is the department's report'), a fair paraphrase. Now: matches the new sentence, which this build prints on /scorecard/, /scorecard/mn/ and /scorecard/mn/2023/ and nowhere else. Source: subd. 3(c) 'classified as nonpublic data'; subd. 5 names 'the chairs and ranking minority members of the legislative committees with jurisdiction over health care finance and policy'; nothing in 62J.461 mentions posting. The department posts both reports on its website: the manifests show 2025report.pdf and 2024report.pdf at health.mn.gov. The link goes to the Revisor's page for 62J.461, labelled 'subdivisions 3 and 5'. Shown on /corrections/ second under Scorecard, Friday 4 December 2026. Low: the posting-in-practice part rests on the department's own pages, which the entry does not link (the Scorecard page links them). Doubt: live pages not fetched."
+      },
+      {
+        "id": "C56",
+        "claim": "Corrections log entry data-2026-12-04-minnesota-law (/data/): Minnesota's where_it_stands, same change as C55 for 340b-reporting-states.json.",
+        "finding": "dismissed",
+        "note": "No fault: the entry is accurate. Said: be8f32a MN stands, which this build's JSON prints as /states/3/where_it_stands. Now: the new sentence is in that field, and a parsed comparison finds only this field and ME what_is_public changed. Source as C55. Shown on /corrections/ under Data, Friday 4 December 2026, after the Maine entry, with the statute link."
       }
     ]
   },
   "fixes_commit": "5deb15b",
   "corrections": {
     "date": "2026-12-04",
-    "note": "Every page's footer now links to /corrections/. The site description that search engines read said every figure links to the public file it came from; it now says a filed figure links to the public file it was read from, a calculated figure to the page it uses, and a group total to the method. The dataset description said nothing is corrected or estimated; it now says cells withheld to protect small numbers are left blank, not estimated, and measures are calculated from the filed figures. Maine's sentence in the table of where each law stands, and in the reporting-states file, said the law has the Maine Health Data Organization post a summary report and not each hospital's report; it now says the law has the organization post each hospital's report, and also a summary report (22 M.R.S. 1728, subsections 2, 2-A and 3)."
+    "note": "Every page's footer now links to /corrections/. The site description that search engines read said every figure links to the public file it came from; it now says a filed figure links to the public file it was read from, a calculated figure to the page it uses, and a group total to the method. The dataset description said nothing is corrected or estimated; it now says cells withheld to protect small numbers are left blank, not estimated, and measures are calculated from the filed figures. Maine's sentence in the table of where each law stands, and in the reporting-states file, said the law has the Maine Health Data Organization post a summary report and not each hospital's report; it now says the law has the organization post each hospital's report, and also a summary report (22 M.R.S. 1728, subsections 2, 2-A and 3). Maine's sentence on what is public, in the reporting-states file, said the state's report has no dollar figure for a single hospital; it now says a drug row with a hospital count of 1 gives one hospital's figures, and one hospital's own description gives dollar figures. Minnesota's sentence now says the law sends the report to the chairs and ranking minority members of the health care finance and policy committees and does not say it is posted, and separately that the department posts it on its website (Minn. Stat. 62J.461, subdivisions 3 and 5)."
   }
 }

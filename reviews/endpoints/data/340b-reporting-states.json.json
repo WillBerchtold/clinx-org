@@ -1,6 +1,6 @@
 {
   "endpoint": "data/340b-reporting-states.json",
-  "hash": "sha256:6b5ffe0f15aaf0eb31f4de8d21ed74091875a01f1ab01c3f817b017657439534",
+  "hash": "sha256:474dbb300b60d9264e693d0dd51837e5be82b43d82d3300dd619acb9807b2b61",
   "date": "2026-12-04",
   "verdict": "PASS",
   "reviewer": {
@@ -28,6 +28,49 @@
     "E3": {
       "result": "PASS",
       "note": "Fetched with curl from the served build and parsed with Python's json module: it parses, with 4 top-level keys, 4 groups and 11 states. Every source has a label and an https url. The file ends with a newline."
+    }
+  },
+  "carry": {
+    "from": "sha256:6b5ffe0f15aaf0eb31f4de8d21ed74091875a01f1ab01c3f817b017657439534",
+    "reviewedAt": "sha256:6b5ffe0f15aaf0eb31f4de8d21ed74091875a01f1ab01c3f817b017657439534",
+    "base": "be8f32a93ef2a8dafb5380fff3ddfba3d0f648a8",
+    "head": "dcaa3c080cf853318eb3c8907b222b192911c790",
+    "output": "reworded",
+    "baseDigest": "sha256:639a303632bc4e9439c022f5958373756b0fc2800a3bfb49c089ca35718466f9",
+    "digest": "sha256:7ebed6baab1a5f2afed14000d56aceb4baeeb7965e0d362e4579c63e3f6995fd",
+    "context": "sha256:e1c5c9d8c8915cf24c5f324aa9b9618a1a9b9ddc0961bd6d741e758549c2d7fe",
+    "hunks": [
+      {
+        "file": "data/340b-reporting-states.json /states/3/where_it_stands",
+        "old": "Minnesota's law has the Department of Health collect data from covered entities and report on it each year to the legislature. The entities' own reports to the department are not public. What is public is the department's report, which prints one net 340B revenue figure for each entity it names.",
+        "new": "Minnesota's law has the Department of Health collect data from covered entities each year, keeps the data the entities send nonpublic, and has the department send a yearly report to the chairs and ranking minority members of the legislative committees on health care finance and policy. The law does not say the report is posted. In practice, the department posts the report on its website, where ClinX found both years' reports; each prints one net 340B revenue figure for each entity it names."
+      },
+      {
+        "file": "data/340b-reporting-states.json /states/7/what_is_public",
+        "old": "The Maine Health Data Organization's first annual 340B report, dated April 2, 2026, for fiscal year 2024. It gives four totals for the 27 hospitals added together, a list of the most costly drugs and a list of the most frequently dispensed drugs, and each hospital's own description of how it uses the program. It has no dollar figure for a single hospital. ClinX shows the totals and both lists, and lists the hospitals' descriptions without copying them.",
+        "new": "The Maine Health Data Organization's first annual 340B report, dated April 2, 2026, for fiscal year 2024. It gives four totals for the 27 hospitals added together, a list of the most costly drugs and a list of the most frequently dispensed drugs, and each hospital's own description of how it uses the program. Its tables name no hospital, though a drug row with a hospital count of 1 gives one hospital's figures for that drug. One hospital's own description also gives dollar figures, such as the free care it gave. ClinX shows the totals and both lists, and lists the hospitals' descriptions without copying them."
+      }
+    ],
+    "review": {
+      "role": "checker",
+      "agent": "checker-mn-b",
+      "run": "a0c5f75ec876022b4",
+      "date": "2026-12-04",
+      "verdict": "PASS",
+      "note": "carry.hunks holds two hunks, /states/3/where_it_stands (MN) and /states/7/what_is_public (ME). A parsed field-by-field comparison of data/340b-reporting-states.json in the two builds finds exactly those two differences: same keys, same order, 11 states. Both are whole sentences of words. The only figure is 'hospital count of 1', checked below. The re-run of output-delta gives the same hunks hash as the builder's run.",
+      "hunks": "sha256:045fcb1d80244991d1885dabe4882503e0146f14b3b22e790b75e16d8a50bf84",
+      "claimsVerify": {
+        "verdict": "PASS",
+        "sources": "sources/me/2024/340B_Annual_Report_260402.pdf (manifest sha256 5129748f…, matches the file) and its text; sources/laws/mn/mn-2024-hf5247.txt (Minn. Stat. 62J.461); sources/mn/2024/manifest.csv and sources/mn/2023/manifest.csv",
+        "note": "Maine. The tables on pages 5 to 9 name no hospital; a search for hospital names on pages 1 to 9 finds none in any table. Page 5: the Elexacaftor-Tezacaftor-Ivacaftor row (NDC 51167033101) shows $11,958,418, $3,759,963 and 1 under '# of Hospitals with NDC in Top 3'; other rows also show 1. Pages 10 to 25 (the descriptions), checked in the text and by viewing all 16 PDF pages: dollar figures appear only in MaineGeneral Medical Center's description. Its Charity Care Program entry starts at the foot of page 11, and page 12 reads 'provided a total of $442,052 in free care', with $419,633, $22,419, and $55,627 under Kennebec Valley Access to Care. Other numbers on pages 15, 20, 24 and 25 are counts or percentages, not dollars. So 'One hospital's own description also gives dollar figures' holds, for one hospital only. Minnesota. Subd. 3(c): 'classified as nonpublic data'. Subd. 5: the commissioner submits the report 'to the chairs and ranking minority members of the legislative committees with jurisdiction over health care finance and policy', by November 15 each year. No posting, website or publishing wording appears anywhere in the section. The manifests show 2025report.pdf and 2024report.pdf, both at health.mn.gov/data/340b/docs/. Each report's appendix table prints one net 340B revenue figure per named entity (2025 report Appendix Table 6.1; 2024 report Appendix Table 5). Doubt: the live statute and department pages were not fetched; I used the saved copies."
+      }
+    },
+    "rerun": {
+      "role": "checker",
+      "agent": "checker-mn-b",
+      "run": "a0c5f75ec876022b4",
+      "date": "2026-12-04",
+      "outcome": "sha256:eab8eef87a75babbff19301fa74ce544d9082a2f35af7c11e7dea372d8309fb6"
     }
   }
 }

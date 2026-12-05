@@ -1,17 +1,17 @@
 {
   "shared": "site",
-  "hash": "sha256:952751e20529fe0f54a1c52bc708eaba36b55940cdca19fdb84eaba53c19c4e9",
+  "hash": "sha256:9705a48d885b3bbabf9ce40861433578df149303632ae3b952e93a86293c9c60",
   "date": "2026-12-04",
   "verdict": "FAIL",
   "reviewer": {
     "role": "checker",
-    "agent": "checker-me-a",
-    "run": "a423c7dc5c070ec4e",
+    "agent": "checker-mn-b",
+    "run": "a0c5f75ec876022b4",
     "date": "2026-12-04",
     "model": "model-a"
   },
   "builder": {
-    "agent": "git:6f97d44"
+    "agent": "git:dcaa3c0"
   },
   "samples": [
     "/",
@@ -22,18 +22,18 @@
     "/tools/file-check/"
   ],
   "fixSize": "L",
-  "summary": "The change (Maine's where-the-law-stands sentence in the shared src/lib/states.ts, and two corrections-log entries) leaves all six sample pages byte-identical to main; the unit still fails the page items its sample templates failed at the sweep (worst: /registry/ is 511 px wide at 375).",
+  "summary": "The change (Maine's what-is-public sentence and Minnesota's where-the-law-stands sentence in src/lib/states.ts, and three corrections-log entries) changes six built files. The only one in the shared sample is /scorecard/mn/, by one sentence. The unit still fails the page items its sample templates failed at the sweep (worst: /registry/ is 511 px wide at 375).",
   "delta": {
-    "of": "sha256:603cdf9b198c7ffbb6f78aefca76bfb016c164828fe65df20227f838ab564d89",
-    "run": "a542057abab741f5d",
-    "diff": "90d85b2..6f97d44",
+    "of": "sha256:952751e20529fe0f54a1c52bc708eaba36b55940cdca19fdb84eaba53c19c4e9",
+    "run": "a423c7dc5c070ec4e",
+    "diff": "be8f32a..dcaa3c0",
     "fixed": []
   },
   "rubric": {
     "U1": {
       "result": "FAIL",
       "scope": "page",
-      "note": "Carried from a542057abab741f5d; untouched by the diff. All six sample pages are byte-identical in the two builds; after measure.json firstScreenText equals before on every page.",
+      "note": "Carried from a423c7dc5c070ec4e; untouched by the diff. After measure.json firstScreenText equals before on all six samples; /scorecard/mn/'s sentence is below the first screen.",
       "fix": [
         "registry/index, tools/file-check/index: add one plain sentence to the lede naming the reader and why the figures matter to them."
       ]
@@ -41,7 +41,7 @@
     "U2": {
       "result": "FAIL",
       "scope": "page",
-      "note": "Carried from a542057abab741f5d; untouched by the diff (sample pages byte-identical).",
+      "note": "Carried from a423c7dc5c070ec4e; untouched by the diff (no control or table changed; /scorecard/mn/ differs by one sentence of text).",
       "fix": [
         "scorecard/[state]/index: set each entity's 2023 and 2024 figures side by side where both reports name it.",
         "health-centers/index: let the reader pick a state for the Medicaid and area-factor panels and compare two."
@@ -50,7 +50,7 @@
     "U3": {
       "result": "FAIL",
       "scope": "page",
-      "note": "Carried from a542057abab741f5d; untouched by the diff (sample pages byte-identical).",
+      "note": "Carried from a423c7dc5c070ec4e; untouched by the diff (no link changed on any sample page).",
       "fix": [
         "index: link each hero count to the dataset file it is counted from.",
         "registry/index: put the OPAIS export link under the stat band.",
@@ -62,7 +62,7 @@
     "U4": {
       "result": "FAIL",
       "scope": "page",
-      "note": "Carried from a542057abab741f5d; untouched by the diff (sample pages byte-identical).",
+      "note": "Carried from a423c7dc5c070ec4e; untouched by the diff.",
       "fix": [
         "registry/index: lead with two to five findings from the chart.",
         "scorecard/[state]/index: add a findings block (top entity's share, top-25 share).",
@@ -72,7 +72,7 @@
     "U5": {
       "result": "FAIL",
       "scope": "page",
-      "note": "Carried from a542057abab741f5d; untouched by the diff. After /registry/ 375 light shot: the timeline cards still sit in long empty scroll spans, as before.",
+      "note": "Carried from a423c7dc5c070ec4e; the diff touches only the p.k-point sentence on /scorecard/mn/, which still gives the point of its section (who gets the report, and that it is posted in practice).",
       "fix": [
         "registry/index: give each timeline card the point of its period and close the empty scroll spans.",
         "scorecard/[state]/index and health-centers/index: make each table caption say what the table shows, not its columns."
@@ -81,7 +81,7 @@
     "S1": {
       "result": "FAIL",
       "scope": "page",
-      "note": "Carried from a542057abab741f5d; untouched by the diff. After vs before measure.json: gap histograms equal on /registry/, /scorecard/mn/, /health-centers/, whose-pharmacies and /tools/file-check/; on / two sub-pixel values move (33.3 to 33.2, 102.4 to 102.2 at 1366; 7.5 to 7.6 at 375) on byte-identical HTML, render jitter. /corrections/ (not a sample) after: gaps 0 x39, 4 x118, 8, 16 x19, 24, 32 x17, 56 x6 at 1366, i.e. only more 0 and 4 px gaps inside the two new entries, no new gap kind.",
+      "note": "Carried from a423c7dc5c070ec4e. After vs before measure.json: gap histograms equal on /registry/, /scorecard/mn/ (both widths), /health-centers/, whose-pharmacies and /tools/file-check/. On / at 375, 7.5 becomes 7.6 on byte-identical HTML: render jitter. /scorecard/mn/ is 53 px taller at 1366 (9432 to 9485) and 132 px at 375 (17174 to 17306), from the longer sentence only. /corrections/ (not a sample) after: only more 0 and 4 px gaps (1366: 0 x39 to x42, 4 x118 to x124), no new gap kind.",
       "fix": [
         "registry/index: one gap token between scrolly steps.",
         "tools/file-check/index: section token instead of 80 px above the copy card.",
@@ -91,7 +91,7 @@
     "S2": {
       "result": "FAIL",
       "scope": "page",
-      "note": "Carried from a542057abab741f5d; untouched by the diff. noteGaps after equal to before on every sample; /corrections/ after has no note gaps measured.",
+      "note": "Carried from a423c7dc5c070ec4e; untouched by the diff. noteGaps after equal to before on all six samples; none measured on /corrections/.",
       "fix": [
         "registry/index: give the note under the table the 16 px note gap."
       ]
@@ -99,7 +99,7 @@
     "S3": {
       "result": "FAIL",
       "scope": "page",
-      "note": "Carried from a542057abab741f5d; untouched by the diff. /corrections/ after at 1366 and 375 (light and dark): the two new entries sit first in their groups, Scorecard 4 Dec above the 1 Dec pair and Data 4 Dec above the earlier 4 Dec entries, which now share its date marker (is-same), as the log groups same-day entries elsewhere.",
+      "note": "Carried from a423c7dc5c070ec4e. /corrections/ after, 1366 and 375 light and dark: the Scorecard 4 Dec entry sits second under its date marker, below the Maine law entry. The two Data 4 Dec entries sit fourth and fifth in that day's group. All take the log's form. HTML diff: insertions only.",
       "fix": [
         "tools/file-check/index: keep the action bar off the drop zone; drop the inner box in the copy card.",
         "registry/index: shorten the empty scroll spans.",
@@ -110,7 +110,7 @@
     "T1": {
       "result": "FAIL",
       "scope": "page",
-      "note": "Carried from a542057abab741f5d; untouched by the diff. 375 after: /registry/ scrollWidth 511, same as before; the other five 375, no scrollers. /corrections/ after: 375 at 375, no scrollers, nothing too wide.",
+      "note": "Carried from a423c7dc5c070ec4e. 375 after: /registry/ scrollWidth 511, same as before; the other five are 375 wide with no scrollers; /corrections/ after is 375 wide with no scrollers.",
       "fix": [
         "registry/index: restructure the wide tables at 375 so the page is 375 wide."
       ]
@@ -118,7 +118,7 @@
     "T2": {
       "result": "FAIL",
       "scope": "page",
-      "note": "Carried from a542057abab741f5d; untouched by the diff (no table markup changed on any page; the one table cell that changed, Maine on /scorecard/, is words only).",
+      "note": "Carried from a423c7dc5c070ec4e; untouched by the diff (no table markup changed).",
       "fix": [
         "registry/index: short headers with full titles in a key.",
         "scorecard/[state]/index: short headers with a key; entities table as lines at 375.",
@@ -127,16 +127,16 @@
     },
     "D1": {
       "result": "PASS",
-      "note": "Carried from a542057abab741f5d; untouched by the diff. After measure.json dollars equal to before on all six samples; the new log entries hold no dollar figure."
+      "note": "Carried from a423c7dc5c070ec4e. The new sentences and log entries hold no dollar figure; /corrections/ after has no dollar figures (withCents 0, no long tails)."
     },
     "D2": {
       "result": "PASS",
-      "note": "Carried from a542057abab741f5d; untouched by the diff. jsOff after equal to before on all six samples (file-check '2','3' are step numbers). /corrections/ after: text 17331/17331 with and without JS, nothing missing."
+      "note": "Carried from a423c7dc5c070ec4e. /scorecard/mn/ jsOff 13205/13199 with and without JS, nothing missing; /corrections/ after 18671/18671. Other samples equal to before."
     },
     "D3": {
       "result": "FAIL",
       "scope": "page",
-      "note": "Carried from a542057abab741f5d; untouched by the diff (sample pages byte-identical).",
+      "note": "Carried from a423c7dc5c070ec4e; untouched by the diff.",
       "fix": [
         "health-centers/index: add the section panel (Records, Funding, Shortage areas, Medicare).",
         "tools/file-check/index: add the panel with the way back to Tools and the sibling tools."
@@ -144,12 +144,12 @@
     },
     "D4": {
       "result": "PASS",
-      "note": "Carried from a542057abab741f5d; untouched by the diff. After / 1366 light shot: the tile map leads the state pick, identical to the before shot."
+      "note": "Carried from a423c7dc5c070ec4e; untouched by the diff (/ byte-identical)."
     },
     "Q1": {
       "result": "FAIL",
       "scope": "page",
-      "note": "Carried from a542057abab741f5d; untouched by the diff. Looked at after and before / 1366 light: identical. /corrections/ after 1366: the new entries take the log's existing form (day, kind, page link, sentence, source link).",
+      "note": "Carried from a423c7dc5c070ec4e. Looked at after scorecard_mn/1366-light (unchanged above the cut) and /corrections/ after 1366 and 375 in both themes: the new entries take the log's existing form.",
       "fix": [
         "tools/file-check/index: fix the action bar overlap.",
         "health-centers/index: lead with findings and a visual of the rate over time."
@@ -158,19 +158,19 @@
     "Q2": {
       "result": "FAIL",
       "scope": "page",
-      "note": "Carried from a542057abab741f5d; untouched by the diff. /corrections/ after radii 6, 8, 10 px only.",
+      "note": "Carried from a423c7dc5c070ec4e; untouched by the diff (no style changed).",
       "fix": [
         "registry/index: span.dot to 0 or 4 px, span.rx-key to 4 px."
       ]
     },
     "Q3": {
       "result": "PASS",
-      "note": "Carried from a542057abab741f5d; untouched by the diff. lowContrastCount 0 on all 24 after and 24 before views; /corrections/ after 0 in light and dark; 375 dark shot of /corrections/ shows the new entries in the theme's colours."
+      "note": "Carried from a423c7dc5c070ec4e. lowContrastCount 0 on all 24 after views and on /corrections/ in light and dark. In the 1366-dark and 375-dark shots of /corrections/ the new entries are in the dark theme's colours."
     },
     "Q4": {
       "result": "FAIL",
       "scope": "page",
-      "note": "Carried from a542057abab741f5d; untouched by the diff. The changed text (Maine's sentence; the two log entries) is current and not repeated within its page; its accuracy is in the claims records.",
+      "note": "Carried from a423c7dc5c070ec4e. The changed sentence on /scorecard/mn/ is current and accurate (see the claims records) and appears once on the page.",
       "fix": [
         "index: cut or turn into a claim the 'Each tool counts the requests...' line.",
         "scorecard/[state]/index: cut 'Select a column heading to sort.' if still present.",
@@ -179,21 +179,21 @@
     }
   },
   "before": {
-    "commit": "90d85b28fc3559a9f69d4610779ee587c32e5d8b",
-    "build": "sha256:ed7ba90b20923da3bf5ac2a89d25e20a9eb483156f6f6d4fba312717d1c96c6f"
+    "commit": "be8f32a93ef2a8dafb5380fff3ddfba3d0f648a8",
+    "build": "sha256:c7bfac6cee86481ac747413b5667c80355576619f7b29f837e3e88615877958a"
   },
   "after": {
-    "build": "sha256:7d79f1ca1a23e625849c3534a77297096f22be9eed1fb15aea3bac0ce7f7ec2f"
+    "build": "sha256:1f250d5979326665bad74afe0cc4d2062ac80ceb71ee66f4cd4862f3209ca68e"
   },
   "regressions": [
-    "None. diff -rq of the two builds: four files differ (scorecard/index.html: the Maine sentence only, checked byte by byte; data/340b-reporting-states.json: /states/7/where_it_stands only; data/index.html: 60 bytes, all inside the printed sha256 of that JSON file; corrections/index.html: the two new entries, and the earlier 4 Dec Data entry gains class is-same under the new same-day entry). All six sample pages are byte-identical; their jpeg differences are render noise (sub-pixel gaps on /)."
+    "None. A file-by-file sha256 comparison of the two builds (9,436 files each, same list) finds six differing files. scorecard/index.html, scorecard/mn/index.html and scorecard/mn/2023/index.html differ by Minnesota's sentence only. data/340b-reporting-states.json differs only at /states/3/where_it_stands and /states/7/what_is_public. data/index.html differs only by the printed sha256 of that file (8f97d200… to a242f7fa…, each the file's true sha256). corrections/index.html gains the three entries (insertions only). The five other samples are byte-identical; their JPEG differences are render noise."
   ],
   "noRegression": {
     "targets": [
       {
-        "target": "Two dated entries on the corrections log; Maine's where-the-law-stands sentence; nothing else on a page moves",
+        "target": "Three dated entries on the corrections log; Maine's what-is-public sentence and Minnesota's where-the-law-stands sentence; nothing else on a page moves",
         "fixed": true,
-        "evidence": "Built HTML of /corrections/ (both builds, read in full) shows the Scorecard and Data entries dated 4 December 2026 with their law link; /scorecard/ differs only by the sentence; the JSON only by Maine's where_it_stands; /data/ only by that file's checksum; every other file of 9,433 is byte-identical, including the six sample pages."
+        "evidence": "Build comparison as in regressions: six files differ, each only as named; /corrections/ shows the three 4 December 2026 entries with their source links (statute, report PDF) in both themes at 1366 and 375."
       }
     ],
     "fails": {
@@ -393,206 +393,206 @@
     "owes": {},
     "check": {
       "role": "checker",
-      "agent": "checker-me-d",
-      "run": "a7df58a55a1130e55",
+      "agent": "checker-mn-c",
+      "run": "abf6b8409dc773b51",
       "date": "2026-12-04",
       "model": "model-b",
       "verdict": "UPHELD",
-      "note": "(a) A recursive diff of the two dist folders lists exactly four files: corrections/index.html, data/340b-reporting-states.json, data/index.html and scorecard/index.html. The output-delta shows Maine's sentence on /scorecard/ and in the JSON (states/7/where_it_stands only), and the key sentences on /data/. The six shared sample pages are not among the differing files. I did not byte-check the /data/ checksum swap or the /corrections/ entries, and I did not re-check the shared hash against site.json. (b) The 14 failed rubric items match the 14 noRegression.fails rows, with none missing. Every row is scope page and vsMain same. All 37 item/page pairs are in the failed list of their template in the frozen sweep. The record's own text (regressions, evidence) says /data/ moved only by the checksum; the key sentences are not named there, so that wording is stale. A scripted check of the pairs was refused by the guard, so I checked them by hand."
+      "note": "I checked (a), (b) and (c) and found no fault. One doubt is outside the brief. (a) The before tree equals main outside reviews/ (the diff check printed 'same'). Exactly six built files differ, and the three Scorecard pages and the JSON file are the only ones where Maine or Minnesota text changes. The three Scorecard pages (/scorecard/, /scorecard/mn/, /scorecard/mn/2023/) each grow by the same 195 bytes. The new Minnesota sentence appears once in each and not at all in the before build. The JSON file differs at exactly two lines, Minnesota where_it_stands and Maine what_is_public. On /data/ the 62 changed bytes are one contiguous run, and the new printed checksum matches the real sha256 of the after JSON file (a242f7fa...). The before JSON file hashes to 8f97d200..., which matches the review. On /corrections/ the count of '4 December 2026' goes from 11 to 14, so three entries were added. I did not compare the corrections HTML line by line, because the guard refused the process-substitution diff and the pipeline forms I tried next. The other five shared sample pages are not in the differing list, so they are byte-identical. (b) The rubric has 14 FAIL items and the noRegression.fails keys are the same 14 (no difference either way). Every row is scope page and 'same'. Every item/page pair in those rows was a failure for that page's template in _sweep-at-start.json, and no template is missing. (c) before.commit is be8f32a93ef2a8dafb5380fff3ddfba3d0f648a8. All 48 listed shots exist in the screenshot folder (24 before, 24 after). The sha256 of all 48 matches, which is more than the eight asked for. The record holds no private paths or model names beyond 'model-a'. Doubt, not a failure of the brief: the sweep records failures that the record does not carry. Examples are D1, D3, Q2 and S1 on /scorecard/mn/ and /health-centers/, and Q1 and Q2 on /. Some of these are marked PASS in the rubric, such as D1, which the sweep failed for the scorecard and health-centers templates. These are not regressions. I did not check why they are absent, so someone should confirm the improvements are real. I ran no test suite."
     }
   },
   "shots": {
-    "before/home/1366-light": {
-      "path": "shared/site/952751e20529/before/home/1366-light.jpg",
-      "sha256": "sha256:5bfec2fee68f322a992ae851aebbd8f5ba72f1945b4a14d240c13eae272ff7f8"
-    },
-    "before/home/1366-dark": {
-      "path": "shared/site/952751e20529/before/home/1366-dark.jpg",
-      "sha256": "sha256:3fbe473f17293c1bd901dd98b789b28c9d5087ac33d65fc215e908eeb64e704f"
-    },
-    "before/home/375-light": {
-      "path": "shared/site/952751e20529/before/home/375-light.jpg",
-      "sha256": "sha256:b1fa242f23aea6c10f6e2a38e67a7dccf96f21fb4652502979387e12b0d34170"
-    },
-    "before/home/375-dark": {
-      "path": "shared/site/952751e20529/before/home/375-dark.jpg",
-      "sha256": "sha256:b5ac6672f5295094ca00396948dd30e7e61d83da112260d5bdef93fcd831e82f"
-    },
-    "before/registry/1366-light": {
-      "path": "shared/site/952751e20529/before/registry/1366-light.jpg",
-      "sha256": "sha256:e6bd7a8fe721342a78d9b7497b0868e8c3cd4299d4765a71ab2d37202d8bc8cd"
-    },
-    "before/registry/1366-dark": {
-      "path": "shared/site/952751e20529/before/registry/1366-dark.jpg",
-      "sha256": "sha256:641c3169fd7401c945f789d01fc46441cb534bc17d22e083feb7ed037cf078cf"
-    },
-    "before/registry/375-light": {
-      "path": "shared/site/952751e20529/before/registry/375-light.jpg",
-      "sha256": "sha256:be7323ccd3cdc3ce58fa10ecc0fdb0044d03228e1693acfe4181d36e8ef457d1"
-    },
-    "before/registry/375-dark": {
-      "path": "shared/site/952751e20529/before/registry/375-dark.jpg",
-      "sha256": "sha256:ede28d8b5227b0d64b6d081514009376a9acd0974cb9b1d02ca99603eb827805"
-    },
-    "before/scorecard_mn/1366-light": {
-      "path": "shared/site/952751e20529/before/scorecard_mn/1366-light.jpg",
-      "sha256": "sha256:94c16486ec4a80e7269cfbd2ec85237aaeadb896688d94adaa970ff72451113c"
-    },
-    "before/scorecard_mn/1366-dark": {
-      "path": "shared/site/952751e20529/before/scorecard_mn/1366-dark.jpg",
-      "sha256": "sha256:a5796bd615b622fe0d90e63b7746569be2783e134cd3844dba329b29a6a84ecf"
-    },
-    "before/scorecard_mn/375-light": {
-      "path": "shared/site/952751e20529/before/scorecard_mn/375-light.jpg",
-      "sha256": "sha256:df90296ef3d8347e961dc3fad6cc82411ce67c50809133494b929d07bed36ada"
-    },
-    "before/scorecard_mn/375-dark": {
-      "path": "shared/site/952751e20529/before/scorecard_mn/375-dark.jpg",
-      "sha256": "sha256:0fa578d3480a66bd27ba2de4f0d0ecb3673c1b0c87806c37b93fde157b2051b9"
+    "before/health-centers/1366-dark": {
+      "path": "shared/site/9705a48d885b/before/health-centers/1366-dark.jpg",
+      "sha256": "sha256:9d4b4b47e1194cd16c7dd468926389464f2574db27d65a270ceb7981f0ecfb95"
     },
     "before/health-centers/1366-light": {
-      "path": "shared/site/952751e20529/before/health-centers/1366-light.jpg",
-      "sha256": "sha256:c59ee5851987e65c81f9d2acb844f2ee2928dc85e1531f0506b4c601f9a1071f"
-    },
-    "before/health-centers/1366-dark": {
-      "path": "shared/site/952751e20529/before/health-centers/1366-dark.jpg",
-      "sha256": "sha256:e8ba875bb0ac951f21d2a89ed4537e173dcf04ade548a3d633dad94ce7b78a46"
-    },
-    "before/health-centers/375-light": {
-      "path": "shared/site/952751e20529/before/health-centers/375-light.jpg",
-      "sha256": "sha256:731f53b00520bbd778d36c02bae91b53f9daaf6f65ad17621e97241fec43540e"
-    },
-    "before/health-centers/375-dark": {
-      "path": "shared/site/952751e20529/before/health-centers/375-dark.jpg",
-      "sha256": "sha256:8d074dfed534cb3df545b1a28d4bfcfe25e55099df5b7669400cea621e774c5d"
-    },
-    "before/writing_whose-pharmacies/1366-light": {
-      "path": "shared/site/952751e20529/before/writing_whose-pharmacies/1366-light.jpg",
-      "sha256": "sha256:2362353237fde7bf3b5b726afb2e528b8e1e2fb1a54ed2ebf08236f2a7dcd854"
-    },
-    "before/writing_whose-pharmacies/1366-dark": {
-      "path": "shared/site/952751e20529/before/writing_whose-pharmacies/1366-dark.jpg",
-      "sha256": "sha256:267eb47c09f37de6d62c535d233944d65c896713e73216cab7f14cec279cb674"
-    },
-    "before/writing_whose-pharmacies/375-light": {
-      "path": "shared/site/952751e20529/before/writing_whose-pharmacies/375-light.jpg",
-      "sha256": "sha256:d8cd5b1eb6e4af26e2774f5b025017ddf3dca5a734aebd0e53bdfc726e593f6d"
-    },
-    "before/writing_whose-pharmacies/375-dark": {
-      "path": "shared/site/952751e20529/before/writing_whose-pharmacies/375-dark.jpg",
-      "sha256": "sha256:9f5c18d04fa9fa880c5b7d09465cf2dadd5e1d1ca2cd38df2322e992a420eb50"
-    },
-    "before/tools_file-check/1366-light": {
-      "path": "shared/site/952751e20529/before/tools_file-check/1366-light.jpg",
-      "sha256": "sha256:b4f5c0eb16b274467338222924734db11326ede7f48d3a6dccf25d0a8e74f22f"
-    },
-    "before/tools_file-check/1366-dark": {
-      "path": "shared/site/952751e20529/before/tools_file-check/1366-dark.jpg",
-      "sha256": "sha256:e81afc22b6fbd9155112eadcb03f7880e54b074b17521346323707b35d016d30"
-    },
-    "before/tools_file-check/375-light": {
-      "path": "shared/site/952751e20529/before/tools_file-check/375-light.jpg",
-      "sha256": "sha256:73821e28666caf00d125254c1f60270cc97285a188cb6f6472fe49f63869be0e"
-    },
-    "before/tools_file-check/375-dark": {
-      "path": "shared/site/952751e20529/before/tools_file-check/375-dark.jpg",
-      "sha256": "sha256:b39bfb53ad5a517e09c0488e4798fa0f34cf5899d852b00fea27c980ad9d0d57"
-    },
-    "after/home/1366-light": {
-      "path": "shared/site/952751e20529/after/home/1366-light.jpg",
-      "sha256": "sha256:2d5ce3a057694c6a5b56eb54533733ac22f6dfff100bf362e72b3d647b182bce"
-    },
-    "after/home/1366-dark": {
-      "path": "shared/site/952751e20529/after/home/1366-dark.jpg",
-      "sha256": "sha256:8604d1648b845a7556a85fd9204007c545bd6de9f87e11dd459e05b49e84bed8"
-    },
-    "after/home/375-light": {
-      "path": "shared/site/952751e20529/after/home/375-light.jpg",
-      "sha256": "sha256:b8fc33dafb18c899155d335c7a587314070628235c4e98e60308912c117517a7"
-    },
-    "after/home/375-dark": {
-      "path": "shared/site/952751e20529/after/home/375-dark.jpg",
-      "sha256": "sha256:1f54b666a0fb81575ae0cbfc2443b396fb06e3cf79979f5aec339b26d49aeb05"
-    },
-    "after/registry/1366-light": {
-      "path": "shared/site/952751e20529/after/registry/1366-light.jpg",
-      "sha256": "sha256:460e968729391f8d6c9090a3c44258e85e485afab124396eb4b6b63b53d97fd3"
-    },
-    "after/registry/1366-dark": {
-      "path": "shared/site/952751e20529/after/registry/1366-dark.jpg",
-      "sha256": "sha256:8b80efb6dabd3d552e1739708a19e86af249f5caa48601cda837fc2563a7791c"
-    },
-    "after/registry/375-light": {
-      "path": "shared/site/952751e20529/after/registry/375-light.jpg",
-      "sha256": "sha256:4353936a191f2afbc6d09c9fedc4801fa90e3721c635b1631185c121a7167db9"
-    },
-    "after/registry/375-dark": {
-      "path": "shared/site/952751e20529/after/registry/375-dark.jpg",
-      "sha256": "sha256:81ef457f85fad9f043c5ba08c761894be46af3b3a356d83f6f1c0e795349965f"
-    },
-    "after/scorecard_mn/1366-light": {
-      "path": "shared/site/952751e20529/after/scorecard_mn/1366-light.jpg",
-      "sha256": "sha256:dfa6fa715bfe39363575669577281299d19ae7f8f685d3e1f860944deda5f6fd"
-    },
-    "after/scorecard_mn/1366-dark": {
-      "path": "shared/site/952751e20529/after/scorecard_mn/1366-dark.jpg",
-      "sha256": "sha256:f46a05fe5dbbd5d5457697211aea50b26b17d1ad09238fa0e2019cc0210d90cb"
-    },
-    "after/scorecard_mn/375-light": {
-      "path": "shared/site/952751e20529/after/scorecard_mn/375-light.jpg",
-      "sha256": "sha256:df90296ef3d8347e961dc3fad6cc82411ce67c50809133494b929d07bed36ada"
-    },
-    "after/scorecard_mn/375-dark": {
-      "path": "shared/site/952751e20529/after/scorecard_mn/375-dark.jpg",
-      "sha256": "sha256:bd9d156a1d8cdd24b2f0a3d78cab87d8aa5eb3d7d7697932e3d9bba69fae3a8f"
-    },
-    "after/health-centers/1366-light": {
-      "path": "shared/site/952751e20529/after/health-centers/1366-light.jpg",
+      "path": "shared/site/9705a48d885b/before/health-centers/1366-light.jpg",
       "sha256": "sha256:2e73bc9d550d9aaa9930237be92b6bd8ef11541e6f3cc06b50c1da0710dffc7b"
     },
-    "after/health-centers/1366-dark": {
-      "path": "shared/site/952751e20529/after/health-centers/1366-dark.jpg",
-      "sha256": "sha256:e8ba875bb0ac951f21d2a89ed4537e173dcf04ade548a3d633dad94ce7b78a46"
-    },
-    "after/health-centers/375-light": {
-      "path": "shared/site/952751e20529/after/health-centers/375-light.jpg",
-      "sha256": "sha256:731f53b00520bbd778d36c02bae91b53f9daaf6f65ad17621e97241fec43540e"
-    },
-    "after/health-centers/375-dark": {
-      "path": "shared/site/952751e20529/after/health-centers/375-dark.jpg",
+    "before/health-centers/375-dark": {
+      "path": "shared/site/9705a48d885b/before/health-centers/375-dark.jpg",
       "sha256": "sha256:35ede18de191387dc2676fa1adb991840cc139cf4ce1a4ab11374d4ce3154303"
     },
-    "after/writing_whose-pharmacies/1366-light": {
-      "path": "shared/site/952751e20529/after/writing_whose-pharmacies/1366-light.jpg",
-      "sha256": "sha256:2362353237fde7bf3b5b726afb2e528b8e1e2fb1a54ed2ebf08236f2a7dcd854"
+    "before/health-centers/375-light": {
+      "path": "shared/site/9705a48d885b/before/health-centers/375-light.jpg",
+      "sha256": "sha256:6312b0a652ba39fc54ac8e1c14ad0bee337f3880a60c8ebf809b1467313e2d21"
     },
-    "after/writing_whose-pharmacies/1366-dark": {
-      "path": "shared/site/952751e20529/after/writing_whose-pharmacies/1366-dark.jpg",
+    "before/home/1366-dark": {
+      "path": "shared/site/9705a48d885b/before/home/1366-dark.jpg",
+      "sha256": "sha256:44e273e98b808fb13b9cfb4d9590cbf592c58267b93353dd52920878bff04d0e"
+    },
+    "before/home/1366-light": {
+      "path": "shared/site/9705a48d885b/before/home/1366-light.jpg",
+      "sha256": "sha256:2d5ce3a057694c6a5b56eb54533733ac22f6dfff100bf362e72b3d647b182bce"
+    },
+    "before/home/375-dark": {
+      "path": "shared/site/9705a48d885b/before/home/375-dark.jpg",
+      "sha256": "sha256:7d42057da8800ce2a61f4c4d8179687773850623bb63db84e80d7aa9f9870d4c"
+    },
+    "before/home/375-light": {
+      "path": "shared/site/9705a48d885b/before/home/375-light.jpg",
+      "sha256": "sha256:b1fa242f23aea6c10f6e2a38e67a7dccf96f21fb4652502979387e12b0d34170"
+    },
+    "before/registry/1366-dark": {
+      "path": "shared/site/9705a48d885b/before/registry/1366-dark.jpg",
+      "sha256": "sha256:8b80efb6dabd3d552e1739708a19e86af249f5caa48601cda837fc2563a7791c"
+    },
+    "before/registry/1366-light": {
+      "path": "shared/site/9705a48d885b/before/registry/1366-light.jpg",
+      "sha256": "sha256:e6bd7a8fe721342a78d9b7497b0868e8c3cd4299d4765a71ab2d37202d8bc8cd"
+    },
+    "before/registry/375-dark": {
+      "path": "shared/site/9705a48d885b/before/registry/375-dark.jpg",
+      "sha256": "sha256:ed0dd7c263b214e6e6199aed0a481e1e05d878b3e5c498336f0319e56bae6d6f"
+    },
+    "before/registry/375-light": {
+      "path": "shared/site/9705a48d885b/before/registry/375-light.jpg",
+      "sha256": "sha256:4353936a191f2afbc6d09c9fedc4801fa90e3721c635b1631185c121a7167db9"
+    },
+    "before/scorecard_mn/1366-dark": {
+      "path": "shared/site/9705a48d885b/before/scorecard_mn/1366-dark.jpg",
+      "sha256": "sha256:48a07e60108b0342d5ded623eaf2dd43258c5d757cf85cf47de31d203a742d56"
+    },
+    "before/scorecard_mn/1366-light": {
+      "path": "shared/site/9705a48d885b/before/scorecard_mn/1366-light.jpg",
+      "sha256": "sha256:4d275e353913745d9b63c26bd9d599c71ce99aee16868967de4f0afd948a4d2c"
+    },
+    "before/scorecard_mn/375-dark": {
+      "path": "shared/site/9705a48d885b/before/scorecard_mn/375-dark.jpg",
+      "sha256": "sha256:c8bd2bf50ad242ca83beac81c0b18fc81c52068b337e874c76b2eafef49b31ca"
+    },
+    "before/scorecard_mn/375-light": {
+      "path": "shared/site/9705a48d885b/before/scorecard_mn/375-light.jpg",
+      "sha256": "sha256:6a989ef97571f9314cc60054466dc776368b97fe78b6f794abe1831f9071b35d"
+    },
+    "before/tools_file-check/1366-dark": {
+      "path": "shared/site/9705a48d885b/before/tools_file-check/1366-dark.jpg",
+      "sha256": "sha256:1c895bed51862d6bf1d860155963a200cda3b23ebadff25492f333cb63f18aaf"
+    },
+    "before/tools_file-check/1366-light": {
+      "path": "shared/site/9705a48d885b/before/tools_file-check/1366-light.jpg",
+      "sha256": "sha256:f3f9738c1c7f80d664d0cba569f19a2b1c9012215d169afbb40a354615df095f"
+    },
+    "before/tools_file-check/375-dark": {
+      "path": "shared/site/9705a48d885b/before/tools_file-check/375-dark.jpg",
+      "sha256": "sha256:97df4cc6d1738dd1a20af3213b1ec78a432c445f3b59890234429a09eeb07b30"
+    },
+    "before/tools_file-check/375-light": {
+      "path": "shared/site/9705a48d885b/before/tools_file-check/375-light.jpg",
+      "sha256": "sha256:b910ceb18139220aaa707959d05295181b96013a4754326913f0ba5560dc0170"
+    },
+    "before/writing_whose-pharmacies/1366-dark": {
+      "path": "shared/site/9705a48d885b/before/writing_whose-pharmacies/1366-dark.jpg",
       "sha256": "sha256:38c9871bd72077394971136a96265d41685b72a7477a539bb31300ec6fdfb19a"
     },
-    "after/writing_whose-pharmacies/375-light": {
-      "path": "shared/site/952751e20529/after/writing_whose-pharmacies/375-light.jpg",
-      "sha256": "sha256:ecb5e7a82d79bfd7910c38732fa9a94da4c391b3b2ed61eff675c59ee960cf0c"
+    "before/writing_whose-pharmacies/1366-light": {
+      "path": "shared/site/9705a48d885b/before/writing_whose-pharmacies/1366-light.jpg",
+      "sha256": "sha256:4f13265316123f25316f678d8afaa9eb7d308f0a5bf9dfc82fce7e2450b8998e"
     },
-    "after/writing_whose-pharmacies/375-dark": {
-      "path": "shared/site/952751e20529/after/writing_whose-pharmacies/375-dark.jpg",
-      "sha256": "sha256:9f5c18d04fa9fa880c5b7d09465cf2dadd5e1d1ca2cd38df2322e992a420eb50"
+    "before/writing_whose-pharmacies/375-dark": {
+      "path": "shared/site/9705a48d885b/before/writing_whose-pharmacies/375-dark.jpg",
+      "sha256": "sha256:055326b98cfb04faf239a4c90da6b2d4dc0017884d97ac9a9e73e4892d649f48"
     },
-    "after/tools_file-check/1366-light": {
-      "path": "shared/site/952751e20529/after/tools_file-check/1366-light.jpg",
-      "sha256": "sha256:483dea813668290a1eca20e07773670ee3378b4c3e1af2bcc9f99cc32711f9f8"
+    "before/writing_whose-pharmacies/375-light": {
+      "path": "shared/site/9705a48d885b/before/writing_whose-pharmacies/375-light.jpg",
+      "sha256": "sha256:7123fe0e86688ac11654c2f367968ec5c0b1e1f68c1876ca11424181b5c90be3"
+    },
+    "after/health-centers/1366-dark": {
+      "path": "shared/site/9705a48d885b/after/health-centers/1366-dark.jpg",
+      "sha256": "sha256:fdc21ac7ca0ed38222e5bdd9e808288fbeca66bc8db3f18a61dfb5657fd8fd52"
+    },
+    "after/health-centers/1366-light": {
+      "path": "shared/site/9705a48d885b/after/health-centers/1366-light.jpg",
+      "sha256": "sha256:2e73bc9d550d9aaa9930237be92b6bd8ef11541e6f3cc06b50c1da0710dffc7b"
+    },
+    "after/health-centers/375-dark": {
+      "path": "shared/site/9705a48d885b/after/health-centers/375-dark.jpg",
+      "sha256": "sha256:8d074dfed534cb3df545b1a28d4bfcfe25e55099df5b7669400cea621e774c5d"
+    },
+    "after/health-centers/375-light": {
+      "path": "shared/site/9705a48d885b/after/health-centers/375-light.jpg",
+      "sha256": "sha256:ff1e4dfecb4d59c2a6461c64a4363bc3b6d71093502d07c75bb4c79ec713a289"
+    },
+    "after/home/1366-dark": {
+      "path": "shared/site/9705a48d885b/after/home/1366-dark.jpg",
+      "sha256": "sha256:3fbe473f17293c1bd901dd98b789b28c9d5087ac33d65fc215e908eeb64e704f"
+    },
+    "after/home/1366-light": {
+      "path": "shared/site/9705a48d885b/after/home/1366-light.jpg",
+      "sha256": "sha256:75311869345669946661b1a9bcd6d7a2c219db7464845dc7ca0bce33a7fe356d"
+    },
+    "after/home/375-dark": {
+      "path": "shared/site/9705a48d885b/after/home/375-dark.jpg",
+      "sha256": "sha256:7d42057da8800ce2a61f4c4d8179687773850623bb63db84e80d7aa9f9870d4c"
+    },
+    "after/home/375-light": {
+      "path": "shared/site/9705a48d885b/after/home/375-light.jpg",
+      "sha256": "sha256:840d25ebc565f47ee5c8491311ed83b2528767b8788510054ef7daee278f5313"
+    },
+    "after/registry/1366-dark": {
+      "path": "shared/site/9705a48d885b/after/registry/1366-dark.jpg",
+      "sha256": "sha256:b04a0873df85d1f3e7025ad4430af039b23bd908f6d8916ca4e653557fd381f2"
+    },
+    "after/registry/1366-light": {
+      "path": "shared/site/9705a48d885b/after/registry/1366-light.jpg",
+      "sha256": "sha256:e6bd7a8fe721342a78d9b7497b0868e8c3cd4299d4765a71ab2d37202d8bc8cd"
+    },
+    "after/registry/375-dark": {
+      "path": "shared/site/9705a48d885b/after/registry/375-dark.jpg",
+      "sha256": "sha256:8e1b728c6688206b37f4cf4a12ecf0b2297074d79283213d788b25a6ccb43171"
+    },
+    "after/registry/375-light": {
+      "path": "shared/site/9705a48d885b/after/registry/375-light.jpg",
+      "sha256": "sha256:425d4bcb0b845bbda7808ddf86bb4ee89c63c6e873a1f9a39431e716a8f86dd9"
+    },
+    "after/scorecard_mn/1366-dark": {
+      "path": "shared/site/9705a48d885b/after/scorecard_mn/1366-dark.jpg",
+      "sha256": "sha256:aad669fa149afd1471dccf9be7346f40a74dc4db22ac8225ff5b3c97efbd9fe1"
+    },
+    "after/scorecard_mn/1366-light": {
+      "path": "shared/site/9705a48d885b/after/scorecard_mn/1366-light.jpg",
+      "sha256": "sha256:d2bb8bb3aaf32e524646e5643cfc7d748bc93bdb19b496fbb42552ca06222002"
+    },
+    "after/scorecard_mn/375-dark": {
+      "path": "shared/site/9705a48d885b/after/scorecard_mn/375-dark.jpg",
+      "sha256": "sha256:1f00452ca154624b9b5e579b0780135da16bf1a25eb6cf491ebe25827c96a2b3"
+    },
+    "after/scorecard_mn/375-light": {
+      "path": "shared/site/9705a48d885b/after/scorecard_mn/375-light.jpg",
+      "sha256": "sha256:a98c9f96e5673be51e1b8a5cc84bbee6c38ca9ef3b6741a8e4f56a934d97603b"
     },
     "after/tools_file-check/1366-dark": {
-      "path": "shared/site/952751e20529/after/tools_file-check/1366-dark.jpg",
+      "path": "shared/site/9705a48d885b/after/tools_file-check/1366-dark.jpg",
       "sha256": "sha256:e81afc22b6fbd9155112eadcb03f7880e54b074b17521346323707b35d016d30"
     },
-    "after/tools_file-check/375-light": {
-      "path": "shared/site/952751e20529/after/tools_file-check/375-light.jpg",
-      "sha256": "sha256:20734f04a68eac252c3d71fd30956e431f9b7b43da4dd083666d981d0f505ec2"
+    "after/tools_file-check/1366-light": {
+      "path": "shared/site/9705a48d885b/after/tools_file-check/1366-light.jpg",
+      "sha256": "sha256:f3f9738c1c7f80d664d0cba569f19a2b1c9012215d169afbb40a354615df095f"
     },
     "after/tools_file-check/375-dark": {
-      "path": "shared/site/952751e20529/after/tools_file-check/375-dark.jpg",
+      "path": "shared/site/9705a48d885b/after/tools_file-check/375-dark.jpg",
       "sha256": "sha256:97df4cc6d1738dd1a20af3213b1ec78a432c445f3b59890234429a09eeb07b30"
+    },
+    "after/tools_file-check/375-light": {
+      "path": "shared/site/9705a48d885b/after/tools_file-check/375-light.jpg",
+      "sha256": "sha256:73821e28666caf00d125254c1f60270cc97285a188cb6f6472fe49f63869be0e"
+    },
+    "after/writing_whose-pharmacies/1366-dark": {
+      "path": "shared/site/9705a48d885b/after/writing_whose-pharmacies/1366-dark.jpg",
+      "sha256": "sha256:80ddf7c05aa75212f2f3439e157869db295442715964e3574e78164397396a51"
+    },
+    "after/writing_whose-pharmacies/1366-light": {
+      "path": "shared/site/9705a48d885b/after/writing_whose-pharmacies/1366-light.jpg",
+      "sha256": "sha256:4f13265316123f25316f678d8afaa9eb7d308f0a5bf9dfc82fce7e2450b8998e"
+    },
+    "after/writing_whose-pharmacies/375-dark": {
+      "path": "shared/site/9705a48d885b/after/writing_whose-pharmacies/375-dark.jpg",
+      "sha256": "sha256:2eec014a874231d07f8cb6753d55ed6f9cfd895105e613f19ac6e108eaa6292e"
+    },
+    "after/writing_whose-pharmacies/375-light": {
+      "path": "shared/site/9705a48d885b/after/writing_whose-pharmacies/375-light.jpg",
+      "sha256": "sha256:7123fe0e86688ac11654c2f367968ec5c0b1e1f68c1876ca11424181b5c90be3"
     }
   }
 }

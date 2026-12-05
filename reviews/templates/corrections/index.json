@@ -1,0 +1,153 @@
+{
+  "template": "corrections/index",
+  "hash": "sha256:40d35ab83072fd9a8655fd29c04932faafb5461a96865b1e6adb5f17b5e4eb31",
+  "date": "2026-12-04",
+  "verdict": "PASS",
+  "reviewer": {
+    "role": "checker",
+    "agent": "checker-09",
+    "run": "a58d73d4656a0d390",
+    "date": "2026-12-04"
+  },
+  "builder": {
+    "agent": "git:b57bebf"
+  },
+  "samples": [
+    "/corrections/"
+  ],
+  "summary": "A new full review at this hash: the log is complete against its data (39 entries in 13 page groups under 3 sections), sourced entry by entry and built on the kit with all checks passing; only lows remain (said and now are not marked apart, the side panel lists sections only).",
+  "rubric": {
+    "U1": {
+      "result": "PASS",
+      "note": "1366-light first screen: the why line (corrected in place, listed with date, said, now and source) and the reader line ('Clinic staff, reporters and researchers who cite a ClinX figure or sentence use this log to see what changed on a page, and when, before relying on an older copy') sit above the fold at 1366 and 375."
+    },
+    "U2": {
+      "result": "N/A",
+      "note": "Not a data page: a story-type log of corrections, read by section and page through the side panel."
+    },
+    "U3": {
+      "result": "PASS",
+      "note": "check-standard --only /corrections/: '82 kit page(s) from 23 template(s), 54 templates typed, text and browser. All checks pass.' In the built HTML each of the 39 entries carries one source link in .k-event-more (agency PDFs, legislature pages, dataset files, repository notes, Methods section 9). Low F3: five entries cite the corrected page itself."
+    },
+    "U4": {
+      "result": "N/A",
+      "note": "Not a data page; no headline findings. One figure recomputed anyway: entry whose-2026-12-01-genoa, 64,258 / 232,731 = 27.61%, shown as 27.6%."
+    },
+    "U5": {
+      "result": "PASS",
+      "note": "Kit checks pass. Sections have h2 headings (340B, Data, Writing, Report a mistake) and each list has an h3 'Page, Month Year' label (e.g. 'Bills, December 2026'); the head says what the log is for. Sections with no entries (Health centers, Methods, Tools, About ClinX) are left out by the template, not shown empty."
+    },
+    "S1": {
+      "result": "PASS",
+      "note": "Kit checks pass. measure 1366-light gap histogram: 56 px between sections (4), 32 px between page lists (14), 16 px between events (16); 4 px and 0 px are inline pairs (day word over day number, event head over text). 375: 24 px and 32 px steps, consistent by kind. Shots show even rhythm."
+    },
+    "S2": {
+      "result": "PASS",
+      "note": "noteGaps empty at 1366 and 375; the source line under each entry sits 4 px under its text in every entry (k-event-say to k-event-more), the same everywhere; no note touches a card (rows, not cards)."
+    },
+    "S3": {
+      "result": "PASS",
+      "note": "Kit checks pass. Kit story form: breadcrumb, h1, why, reader, content column at left, side panel at right with back to ClinX and On this page, as on /about/. No box in a box. 1366 full shot: no stray empty areas."
+    },
+    "T1": {
+      "result": "PASS",
+      "note": "375: pageScrollWidth 375, no scrollers, nothing too wide; 1366: 1366, no scrollers. No tables."
+    },
+    "T2": {
+      "result": "N/A",
+      "note": "No table on the page (measure tables empty)."
+    },
+    "D1": {
+      "result": "PASS",
+      "note": "No dollar figures (withCents 0, longTails none, noCents none) at both widths."
+    },
+    "D2": {
+      "result": "PASS",
+      "note": "jsOff: 13,189 characters with and without scripts; figuresMissingWithoutJs empty. The kit's scripts-off check passes."
+    },
+    "D3": {
+      "result": "PASS",
+      "note": "Linked from the footer of every page (ClinX group: 'Corrections'), so one click from home; side panel has the way back to ClinX and the section links. Low F2: the side panel lists sections only."
+    },
+    "D4": {
+      "result": "N/A",
+      "note": "The page does not ask for a state."
+    },
+    "Q1": {
+      "result": "PASS",
+      "note": "1366 shots beside /registry/ and /writing/whose-pharmacies/: same kit type scale and head, a clear hierarchy (section h2, page-and-month label, day column, kind and page link, text, source), even rows. A log needs no hero visual; nothing on it is plainly below the references. Low F1: what the page said and what it says now run together in one paragraph."
+    },
+    "Q2": {
+      "result": "PASS",
+      "note": "Radii in use 6, 8 and 10 px (1366) and 6 and 10 px (375); no pills or filled circles; kit checks pass."
+    },
+    "Q3": {
+      "result": "PASS",
+      "note": "lowContrast 0 in 1366-light, 1366-dark, 375-light and 375-dark; dark shots show no light boxes, and the rules and link underlines switch with the theme."
+    },
+    "Q4": {
+      "result": "PASS",
+      "note": "Read the page against reviews/claims-tables/corrections.json: 42 rows = C1 and C2 (head), C3 (Report a mistake) and 39 rows for the 39 entries; no factual statement without a row. The rows' sources were verified separately; I did not re-open each one, and spot-checked C-row figures for the whose-pharmacies share (27.6%). /about/#corrections exists as the Report a mistake paragraph says. Lows F3, F4, F5."
+    }
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "item": "Q1",
+      "level": "low",
+      "where": "src/pages/corrections/index.astro toEvent, say = `${e.said} ${e.now}`",
+      "what": "What the page said and what it says now are one paragraph with no mark between them; in entries such as data-2026-12-01-as-filed the reader cannot tell where the old text ends.",
+      "fix": "Render said and now as two marked lines (a 'Said' and a 'Now' label, or a break) in KEvents or in the page."
+    },
+    {
+      "id": "F2",
+      "item": "D3",
+      "level": "low",
+      "where": "KSideNav groups in corrections/index.astro",
+      "what": "The side panel lists 3 sections and Report a mistake, while the page holds 13 page groups and is 7,840 px tall at 1366 and 11,795 px at 375.",
+      "fix": "Add the page groups (e.g. a second On this page group linking each page list id)."
+    },
+    {
+      "id": "F3",
+      "item": "U3",
+      "level": "low",
+      "where": "log.json entries scorecard-2026-12-01-links, renting-2026-12-01-links, renting-2026-12-01-record, no-phi-2026-12-01-files, cleaner-2026-12-01-dates",
+      "what": "The source link is the corrected page itself, so the reader checks the new text against itself.",
+      "fix": "Point these to the section that states the rule (Methods or the article's anchor), or label them as the corrected passage."
+    },
+    {
+      "id": "F4",
+      "item": "Q4",
+      "level": "low",
+      "where": "/about/ 'Report a correction' (outside this template)",
+      "what": "About describes corrections as a new data version and changelog and does not name this log, which the page sends readers to About for.",
+      "fix": "Name /corrections/ in About's correction paragraph."
+    },
+    {
+      "id": "F5",
+      "item": "Q4",
+      "level": "low",
+      "where": "entry assistants-2026-12-03-as-printed",
+      "what": "'a number from 1 to 15 is not repeated' is opaque; Methods calls it withheld and shows 'Withheld by ClinX'.",
+      "fix": "Say the number is withheld, as Methods does."
+    }
+  ],
+  "shots": {
+    "1366-light": {
+      "path": "templates/corrections/index/40d35ab83072/1366-light.jpg",
+      "sha256": "sha256:18fde7f95f1fe313d54e5f67d5874f97b9847c2d586662fafc7be314e09514b4"
+    },
+    "1366-dark": {
+      "path": "templates/corrections/index/40d35ab83072/1366-dark.jpg",
+      "sha256": "sha256:6b64afbcd1bdf3df17c371038f5bb3935e95656d74dd2d70b3918a6c7cddabb2"
+    },
+    "375-light": {
+      "path": "templates/corrections/index/40d35ab83072/375-light.jpg",
+      "sha256": "sha256:101eeb1a930296ce994b81e98df3898c7460a3a114eae3e973f312e0b1312290"
+    },
+    "375-dark": {
+      "path": "templates/corrections/index/40d35ab83072/375-dark.jpg",
+      "sha256": "sha256:b53712727eb7aa7ad80ecb37fd539b37f5707359bf8669747289b0f0d1f066ef"
+    }
+  }
+}

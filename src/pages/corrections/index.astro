@@ -1,0 +1,102 @@
+---
+/**
+ * The corrections log: every correction made to a page on the site, grouped by section and then by
+ * page, newest first within a page. The pages themselves carry only the corrected text (STANDARD.md).
+ * The entries live in src/data/corrections/log.json; a link to one of the public repositories is
+ * written there as `repo:<name>` and resolved here.
+ */
+import KPage from '../../components/kit/KPage.astro';
+import KHead from '../../components/kit/KHead.astro';
+import KSection from '../../components/kit/KSection.astro';
+import KEvents from '../../components/kit/KEvents.astro';
+import KSideNav from '../../components/kit/KSideNav.astro';
+import { REPOSITORIES } from '../../lib/site';
+import { must, type Dated } from '../../lib/kit';
+import log from '../../data/corrections/log.json';
+
+type Entry = (typeof log.entries)[number];
+
+const resolve = (href: string): string => {
+  const m = /^repo:([a-z]+)(.*)$/.exec(href);
+  if (!m) return href;
+  const base = REPOSITORIES[m[1] as keyof typeof REPOSITORIES];
+  must(base !== undefined, `corrections: no repository named "${m[1]}"`);
+  return `${base}${m[2]!.startsWith('#') ? '' : '/'}${m[2]!.replace(/^\//, '')}`;
+};
+const monthOf = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const month = (ym: string): string => monthOf.format(new Date(`${ym}-01T00:00:00Z`));
+
+for (const e of log.entries) {
+  must(log.pages.some((p) => p.path === e.page), `corrections: entry "${e.id}" names a page that is not listed (${e.page})`);
+  must(/^\d{4}-\d{2}-\d{2}$/.test(e.date), `corrections: entry "${e.id}" has no day`);
+}
+for (const p of log.pages) must(log.sections.some((s) => s.id === p.section), `corrections: page ${p.path} names no section`);
+
+const toEvent = (e: Entry, page: { path: string; name: string }): Dated => ({
+  day: e.date,
+  kind: e.kind,
+  links: [{ href: page.path, label: page.name }],
+  say: `${e.said} ${e.now}`,
+  ours: true,
+  official: { href: resolve(e.source.href), label: e.source.label },
+});
+
+// Section, then page in the listed order, then month and day, newest first.
+const sections = log.sections
+  .map((s) => ({
+    ...s,
+    pages: log.pages
+      .filter((p) => p.section === s.id)
+      .map((p) => {
+        const entries = log.entries.filter((e) => e.page === p.path).sort((a, b) => b.date.localeCompare(a.date));
+        const months = [...new Set(entries.map((e) => e.date.slice(0, 7)))];
+        return {
+          ...p,
+          lists: months.map((ym) => ({
+            id: `${p.path.replace(/^\/|\/$/g, '').replace(/\//g, '-')}-${ym}`,
+            title: `${p.name}, ${month(ym)}`,
+            events: entries.filter((e) => e.date.startsWith(ym)).map((e) => toEvent(e, p)),
+          })),
+        };
+      })
+      .filter((p) => p.lists.length > 0),
+  }))
+  .filter((s) => s.pages.length > 0);
+
+const side = {
+  back: { href: '/', label: 'ClinX' },
+  groups: [{ label: 'On this page', links: [...sections.map((s) => ({ href: `#${s.id}`, label: s.title })), { href: '#report', label: 'Report a mistake' }] }],
+};
+---
+
+<KPage
+  type="story"
+  title="Corrections"
+  crumbs={[{ name: 'Corrections', path: '/corrections/' }]}
+  description="Corrections to the pages of ClinX, by section and page, with the date, what the page said, what it says now and where to check it."
+>
+  <KHead
+    slot="head"
+    title="Corrections"
+    trail={[{ label: 'ClinX', href: '/' }, { label: 'Corrections' }]}
+    why="When a page on this site was wrong, it is corrected in place and the correction is listed here: the date, what the page said, what it says now, and the source to check it against. The pages carry only the corrected text."
+    reader="Clinic staff, reporters and researchers who cite a ClinX figure or sentence"
+    use="use this log to see what changed on a page, and when, before relying on an older copy."
+  />
+
+  {
+    sections.map((s) => (
+      <KSection id={s.id} title={s.title}>
+        {s.pages.flatMap((p) => p.lists.map((l) => <KEvents id={l.id} title={l.title} events={l.events} />))}
+      </KSection>
+    ))
+  }
+
+  <KSection id="report" title="Report a mistake">
+    <div class="k-prose">
+      <p>If something on a page is wrong, tell us the way <a href="/about/#corrections">About</a> describes. Once checked, the page is corrected and the correction is added here, dated. A correction to a dataset is also released as a new version and listed in that dataset's changelog.</p>
+    </div>
+  </KSection>
+
+  <KSideNav slot="aside" {...side} />
+</KPage>

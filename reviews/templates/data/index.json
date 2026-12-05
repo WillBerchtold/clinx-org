@@ -1,37 +1,43 @@
 {
   "template": "data/index",
   "kind": "correction",
-  "hash": "sha256:f85c941b19451d14d59db90234b73df45f2bb5c4d58a5333390aea32f954b584",
+  "hash": "sha256:5e716c9ed300c13c646b2096c63f91c1a4885c824202089fab5f079dd4e3d788",
   "date": "2026-12-04",
   "verdict": "FAIL",
   "reviewer": {
     "role": "checker",
-    "agent": "checker-sync-091-delta",
-    "run": "abbc8412060b84115",
+    "agent": "checker-corr-rb-b",
+    "run": "a32edd94e59c714ff",
     "date": "2026-12-04"
   },
   "builder": {
-    "agent": "claude-sync-090"
+    "agent": "git:2ef5f1d"
   },
   "samples": [
     "/data/"
   ],
-  "summary": "The 0.9.0 sync changes only values on /data/: dataset version, commit, three files' SHA-256 (each twice) and the footer stamp; all match SOURCE.json and the built files, and the served page equals dist. No item that passed in the sweep fails now; the page still owes U1, U3, U5, S1, S3, T1, T2, Q1 and Q4 from the sweep. Doubts: the claims record is still at the old hash 3e27..., so correction condition 1 is unmet until a claims PASS exists for afc2f...; the commit changes files under public/data/, which correction condition 4 names, and it is not shown whether the gate allows that for a dataset sync; the kept screenshots' folder was not found, so their sha256 values were not checked against the files. Re-pinned from dataset 0.9.0 to 0.9.1 (2482b6c): this record stands on the full review at sha256:afc2f04617b62e63453c8eb6e80293bbc41b1a6e8e0464f5cc2c71c9550dd899 (reviewer checker-sync-data, run a48d7f6a0f38b2ac5) plus a delta review by checker-sync-091-delta (run abbc8412060b84115, 2026-12-04) of what changed between a 0.9.0 reference build and the 0.9.1 build of the same commit (cdb3f1b). The checker confirmed: the 0.9.1 footer stamp; on /data/ the version, commit, every file hash against SOURCE.json and the bytes, and the A10 sentence; all 133 laws saved-text links at v0.9.1 (check-laws-links passes); no CSV differs; all new and old screenshots match their sha256 and no rubric score changes. The hunk list itself is builder-only, not independently produced: the guard refused the checker's two steps that would have made it and compared the sentences ('Refused by the build-lane guard: writing a guard, Claude settings, agent files, launchd files or git config from the shell.', twice), and the checker stopped there. The builder's hunks: footer stamp; /data/ version, commit, two JSON hashes and the Maine data dictionary sentence; /methods/ the Maine source, Maine attachments and 'The words in a row' passages; laws links v0.9.0 -> v0.9.1; dataset_version in the JSON downloads (325 files, nothing else differs). Closed by a live check after release. The branch was then rebased onto main d356eda (cdb3f1b became e963924); the hash above is unchanged by the rebase.",
+  "summary": "Delta over main's correction record (hash f85c941b..., run abbc8412060b84115, the review of the dataset 0.9.1 sync). The diff removes the page's two correction sections ('Corrections, 3 Dec 2026' on the bills counts and 'Corrections, 1 Dec 2026' on the opening) and rewords the 'Ask through an AI assistant' paragraph. The Dataset JSON-LD description (structured-data.ts) now matches the visible lede. Both removed corrections are in the log at /corrections/ (two entries under /data/ dated 2026-12-01; the bills entries under /bills/). No item that passed now fails, and the nine owed items still fail as on main; Q4 loses only its corrections-length point. Doubts: the claims record for data/index is still at the old-base hash 70fa5a40..., not 5e716c9e..., so correction condition 1 is not met until a claims verify exists at the new hash; the guard refused my read-only diff of the two built pages, so 'nothing else moved' rests on the source diff, greps and the measurements.",
+  "delta": {
+    "of": "sha256:f85c941b19451d14d59db90234b73df45f2bb5c4d58a5333390aea32f954b584",
+    "run": "abbc8412060b84115",
+    "diff": "03059b3..2ef5f1d",
+    "fixed": []
+  },
   "rubric": {
     "U1": {
       "result": "FAIL",
-      "note": "sample1-1366-light-first-screen.png: the title 'Data', a lede on how figures are kept, two buttons and the On this page list. No reader is named. Unchanged by the sync.",
+      "note": "carried from abbc8412060b84115; untouched by the diff. sample1-1366-dark-first-screen.png: title 'Data', the lede on how figures are kept, two buttons and the On this page list; no reader is named.",
       "fix": [
         "src/pages/data/index.astro lede: open with who uses the files and for what, then give the as-filed caveats."
       ]
     },
     "U2": {
       "result": "N/A",
-      "note": "Not a data page: a downloads hub with nothing to pick or compare (source lines 96-281)."
+      "note": "Not a data page: a downloads hub with nothing to pick or compare."
     },
     "U3": {
       "result": "FAIL",
-      "note": "In the 340B downloads list (sample1-1366-light.png), no file's line gives a date. Only the health centers groups carry a day line, and the bills date sits only in the Version section. Downloads are named.",
+      "note": "carried from abbc8412060b84115; untouched by the diff. The 340B downloads list gives no date on any file's line.",
       "fix": [
         "src/pages/data/index.astro files list: show the retrieval date and source page on each 340B file's line."
       ]
@@ -42,25 +48,25 @@
     },
     "U5": {
       "result": "FAIL",
-      "note": "The data dictionary is a long run of open tables. measure.json gives a page height of 36,111 px at 1366 and 55,906 px at 375, the same as the 3 Dec measure.",
+      "note": "carried from abbc8412060b84115. Re-measured: page height 35,529 px at 1366 and 54,868 px at 375 (36,111 and 55,906 on main; the drop is the two removed sections). The data dictionary is still a long run of open tables.",
       "fix": [
         "Close each dictionary file in a details element or move the dictionary to its own page, and add a one-line point per file."
       ]
     },
     "S1": {
       "result": "FAIL",
-      "note": "measure.json gapHistogram at 1366: 16 px (25), 28 (18), 32 (32) and 48 (18), plus 50.8, 73.9, 97.1 and 120.3 px in the dictionary. At 375: 16, 28, 32 and 48 plus 47.6 to 243.4 px. Gaps of one kind are not within 2 px.",
+      "note": "Re-measured, the same as main: gapHistogram at 1366 has 16 px (25), 28 (18), 32 (32) and 48 (18), plus 50.8, 73.9, 97.1 and 120.3 px in the dictionary; at 375 also 47.6 to 243.4 px.",
       "fix": [
         "data CSS: use one spacing token between sibling blocks in .split-body and in the dictionary prose."
       ]
     },
     "S2": {
       "result": "PASS",
-      "note": "measure.json noteGaps is empty at 1366 and at 375. The 'Each file of the dataset…' note sits at the same distance under the file list in both themes (sample1-1366-light.png)."
+      "note": "Re-measured: noteGaps [] at 1366 and 375."
     },
     "S3": {
       "result": "FAIL",
-      "note": "sample1-1366-light-first-screen.png and the dark one: the '340B data' and 'Health centers data' buttons repeat On this page items 01 and 02. The left column beside each .split-body is empty below its h2 (sample1-1366-light.png, down the downloads and health centers sections).",
+      "note": "carried from abbc8412060b84115; untouched by the diff. The '340B data' and 'Health centers data' buttons still repeat On this page items 01 and 02 (sample1-1366-dark-first-screen.png). On this page lists 01-07 with no corrections entry on either build, so nothing is left pointing at a removed section.",
       "fix": [
         "Remove the two buttons or the first two On this page items.",
         "Give the dictionary the full width or a side key."
@@ -68,29 +74,29 @@
     },
     "T1": {
       "result": "FAIL",
-      "note": "measure.json overflow: at 1366, two div.table-wrap scroll sideways (922 and 1,485 px in a 707 px box), and a table's right edge reaches 1,456 px. At 375, seven scroll (384, 360, 420, 344, 374, 798 and 1,283 px in 341). pageScrollWidth equals the viewport at both widths.",
+      "note": "Re-measured, the same as main: at 1366 two div.table-wrap scroll (922 and 1,485 px in 707), and a table reaches 1,456 px; at 375 seven scroll (384, 360, 420, 344, 374, 798 and 1,283 px in 341). pageScrollWidth equals the viewport.",
       "fix": [
         "data CSS: restructure the line_items key tables (stack them as field lines) so no table wrap scrolls at 1366 or 375."
       ]
     },
     "T2": {
       "result": "FAIL",
-      "note": "measure.json tables: 16 tables. The 4-column key tables are 922 and 1,485 px wide at 1366 and are squeezed at 375 (798 and 1,283 px). Headings are raw field names. Same dictionary tables as at the sweep.",
+      "note": "Re-measured: 16 tables, the same dictionary tables as on main; headings are raw field names, and the wide key tables are squeezed at 375.",
       "fix": [
         "Use short plain headings with the field name in a key, keep one column order across the key tables, and split the wide table by section."
       ]
     },
     "D1": {
       "result": "PASS",
-      "note": "measure.json dollars at 1366 and 375: withCents 0, longTails empty, the only figure without cents is '$5', a fee in prose."
+      "note": "Re-measured: withCents 0, longTails [], noCents ['$5'] (a fee in prose), at 1366 and 375."
     },
     "D2": {
       "result": "PASS",
-      "note": "measure.json jsOff: text length 48,093 with and without JS, figuresMissingWithoutJs empty. The version, commit and SHA-256 lines are plain HTML in dist/data/index.html."
+      "note": "Re-measured: jsOff 46,636 characters with and without scripts; figuresMissingWithoutJs []. Main's record had 48,093; the difference is in line with the two removed sections less the longer assistants sentence."
     },
     "D3": {
       "result": "PASS",
-      "note": "Data is a top-menu item, shown active in sample1-1366-light-first-screen.png; the 375 shots show the Menu button. The page has its On this page list. links: 64 total, 6 external."
+      "note": "carried from abbc8412060b84115; Data is active in the top menu (sample1-1366-dark-first-screen.png). Links 63, 6 external."
     },
     "D4": {
       "result": "N/A",
@@ -98,7 +104,7 @@
     },
     "Q1": {
       "result": "FAIL",
-      "note": "sample1-1366-light/dark first screens match /registry/ in type and hierarchy (large title, muted lede, numbered On this page). There are no readout cards, no named reader and no visual carrying a point. The built /registry/ has 49 SVGs and /writing/whose-pharmacies/ 11, against 10 here, and tables scroll at 1366. Doubt: the two comparison pages were judged from their built HTML, not side-by-side screenshots.",
+      "note": "carried from abbc8412060b84115; untouched by the diff. Still no readout cards, no named reader, and tables that scroll at 1366.",
       "fix": [
         "Add a readout row (files, rows, states, last refresh) and name the readers.",
         "Fix the table overflow (T1)."
@@ -106,38 +112,37 @@
     },
     "Q2": {
       "result": "PASS",
-      "note": "measure.json radii at 1366: 4 px x755, 6 px x51, 8 px x10, 10 px x24. At 375: 4, 6 and 10 px. Dark: 4 and 3 radii. No pills or circles; the Download and section buttons share one height in sample1-1366-light.png."
+      "note": "Re-measured: radii 4 px (755), 6, 8 and 10 px at 1366; 4, 6 and 10 px at 375. No pills or circles."
     },
     "Q3": {
       "result": "PASS",
-      "note": "lowContrastCount 0 in all four views, consoleErrors empty. sample1-1366-dark.png and sample1-375-dark.png: cards, hashes and buttons are in dark colours with no light-theme box left."
+      "note": "Re-measured: lowContrastCount 0 in all four views; consoleErrors []."
     },
     "Q4": {
       "result": "FAIL",
-      "note": "The meta description in dist/data/index.html covers only the 340B state filings dataset, not the health centers files. 'so you can confirm your copy matches' appears twice in the built page (source lines 148 and 156). The 3 Dec corrections paragraph is still long.",
+      "note": "The new assistants sentence ('A health center comes with its page on this site, and a list of shortage areas with its state's page; ask for the official source and read it before you rely on an answer.') is supported: worker/mcp/health-center-tools.js gives each health center row a clinx_page (line 114) and a state's shortage list its state page (line 668). The Dataset JSON-LD description now says filed figures are kept as filed, withheld cells are left blank, and measures are calculated (once in dist/data/index.html), matching the lede. 'Nothing is corrected or estimated' is gone. The corrections-length point of main's record no longer applies: the page carries no correction. Still failing, untouched by the diff: the meta description covers only the 340B state filings dataset, not the health centers files; 'so you can confirm your copy matches' appears twice on the built page (grep: 2).",
       "fix": [
         "Update the meta description to cover the health centers files.",
-        "Say the SHA-256 explanation once.",
-        "Keep each dated correction short."
+        "Say the SHA-256 explanation once."
       ]
     }
   },
   "shots": {
     "1366-light": {
-      "path": "templates/data/index/f85c941b1945/1366-light.jpg",
-      "sha256": "sha256:9d9501c8e27f234d1014159f2fcf3a1c26a62a6dbc3e82ebd5414abeb27526ff"
+      "path": "templates/data/index/5e716c9ed300/1366-light.jpg",
+      "sha256": "sha256:796de13e0702b260cb80e73293ada9bf06d225a27c9fbd1b2953931dc330d47e"
     },
     "1366-dark": {
-      "path": "templates/data/index/f85c941b1945/1366-dark.jpg",
-      "sha256": "sha256:f50c9ac3090e806fff37e39b5ce6d5d5c3958ffbe84cebc87e2bb02ce967a6dd"
+      "path": "templates/data/index/5e716c9ed300/1366-dark.jpg",
+      "sha256": "sha256:cfad42b367ad509fbfbc27fc0a808e4694c51d3510559febedd68d34d19d92b2"
     },
     "375-light": {
-      "path": "templates/data/index/f85c941b1945/375-light.jpg",
+      "path": "templates/data/index/5e716c9ed300/375-light.jpg",
       "sha256": "sha256:8079e153d7a9f7e3f9391c4300228e83f0d0c7069df1ded02c70421546da5960"
     },
     "375-dark": {
-      "path": "templates/data/index/f85c941b1945/375-dark.jpg",
-      "sha256": "sha256:189458b3dfca18822992552dbeaab86e25ef8ea4f82f3383c8fa982f5cbd0835"
+      "path": "templates/data/index/5e716c9ed300/375-dark.jpg",
+      "sha256": "sha256:e49782d9f2d6c033993ec5bf7454cd0bb24c6afa8ec1c72a2b68555d7003cabd"
     }
   },
   "correction": {
@@ -159,6 +164,7 @@
   },
   "corrections": {
     "date": "2026-12-04",
-    "note": "The live page gave dataset version 0.8.0, commit 3338c8a, and the earlier SHA-256 of 340b-state-filings.json, 340b-state-laws.json and state-laws.csv. It now gives version 0.9.0, commit ae3f598, and those three files' new SHA-256, in the Version section, the downloads list, the structured data and the footer. 'Filings retrieved 16 November 2026' is unchanged."
-  }
+    "note": "The live page ended with two dated corrections, 'Corrections, 3 Dec 2026' (the bills counts) and 'Corrections, 1 Dec 2026' (the opening and the bills years). They now sit in the corrections log at /corrections/, under /bills/ and /data/. The AI assistant paragraph said the assistant gives you the rows, each with its official link. It now says a health center comes with its page on this site and a list of shortage areas with its state's page, and asks you to read the official source. The Dataset description that search engines read said 'Nothing is corrected or estimated'. It now says withheld cells are left blank and measures are calculated from the filed figures."
+  },
+  "signed": "checker checker-corr-rb-b, Fri Dec 4 19:54:37 EST 2026"
 }

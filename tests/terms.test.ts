@@ -44,6 +44,6 @@ describe('the Terms of use page', () => {
   });
 
   it('is linked from the foot of every page, after Privacy and security', () => {
-    expect(base).toContain("{ href: '/privacy/', label: 'Privacy and security' }, { href: '/terms/', label: 'Terms of use' }];");
+    expect(base).toContain("{ href: '/privacy/', label: 'Privacy and security' }, { href: '/terms/', label: 'Terms of use' }, { href: '/corrections/', label: 'Corrections' }];");
   });
 });

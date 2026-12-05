@@ -89,13 +89,18 @@ check then fails if other pages of its section carry the panel.
 | Type | For | Required | Usual parts |
 |---|---|---|---|
 | hub | The home page, a section's front page | head | findings, KSplit with KLinks, the state map |
-| report | One state, one filer, one measure | head, findings, side panel | lead figure, tables, downloads, corrections |
+| report | One state, one filer, one measure | head, findings, side panel | lead figure, tables, downloads |
 | record | One bill, law, notice, date, grant, year | head, side panel | KFacts, a picker of siblings, sections |
 | directory | A long list to search | head, side panel | KBar with KFilter, KLinks or KTable, the state map |
-| story | An article, a method, a policy, a message | head, side panel | lead figure, `k-prose`, corrections |
+| story | An article, a method, a policy, a message | head, side panel | lead figure, `k-prose` |
 | tool | A form, a checker, a look-up | head, side panel | KBar, the tool, one section of plain words |
 
 A page outside every section (the home page, a page that is not listed) passes `alone` and needs no side panel.
+
+Corrections go in the log, never on the page. When a page is corrected, the page carries only the
+corrected text, and the correction is added to `src/data/corrections/log.json`, which `/corrections/`
+draws by section and page: the date, what the page said, what it says now, and the source to check it
+against. No page carries a correction note, a "Corrections" section or a link to its own entries.
 
 ## The kit
 
@@ -103,7 +108,7 @@ Parts are in `src/components/kit/`, styles in `src/styles/kit.css`, types and he
 
 | Part | Holds |
 |---|---|
-| `KPage` | The frame: head, findings, controls, lead figure, sections, downloads, corrections, side panel |
+| `KPage` | The frame: head, findings, controls, lead figure, sections, downloads, side panel |
 | `KHead` | The trail, the title, why it matters, the named reader and what they use the page for, date, source. It may hold the page's findings as a `lead`: one figure large, two to four beside it, each with its sentence and source. A page with a lead has no `KFindings` |
 | `KFindings` | Two to five figures, each linked to its source; "Calculated by ClinX" where ClinX did the sum |
 | `KSection` | A heading that says what the section shows, and its point in a sentence |
@@ -113,7 +118,6 @@ Parts are in `src/components/kit/`, styles in `src/styles/kit.css`, types and he
 | `KBar`, `KPicker`, `KFilter` | The controls: one family, one height. A picker is links to pages. The filter is a search box, up to two selects or one group of radio buttons (two to four choices beside "All"), a Clear button and a live count ("Showing 42 of 310 files"); it narrows a `KLinks` list or the rows of a `KTable` by their text and their `facets`, and is drawn only when its script runs |
 | `KNoted` | Any block with a note one fixed gap below it |
 | `KDownloads` | Named, dated files, and one sentence that the files keep figures as filed. A file may carry its `sha256`, shown as one fixed-width line under it; a long list is split into `groups`, each with a heading and a note. A file's row and a group's heading may carry an address (`id`) for links from other pages, each used once on the page; a row reached by its address is marked with an edge. A group's heading may link to the page of this site that tells more of its files (`href`) |
-| `KCorrection` | A dated correction that stays on the page |
 | `KLinks`, `KSplit`, `KFacts` | Ruled rows of links; words beside what they point at; the facts of one record |
 | `KActions` | One to three links drawn as buttons, the first the main one. One height; on a phone each takes the row |
 | `KTag`, `KTagKey` | A small label on a thing ("Draft", "Estimated", "Firm", a bill's status) in one of four tones, and the one line that says what each tag on the page means. A row of `KLinks` and a value of `KFacts` take a `tag` |
@@ -224,6 +228,7 @@ fails. "Eye" means the reviewer judges it.
 | `contact/index` | tool |
 | `contact/problem/index` | story |
 | `contact/sent/index` | story |
+| `corrections/index` | story |
 | `data/assistants/index` | story |
 | `data/index` | hub |
 | `health-centers/funding/[id]/index` | record |

@@ -25,7 +25,6 @@ describe('The essay "What are we renting?"', () => {
       'What is still worth paying for',
       'Three things to try this year',
       'One working example',
-      'Corrections, 1 Dec 2026',
     ]);
   });
 

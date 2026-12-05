@@ -32,7 +32,7 @@ export function siteNode(): Node {
     name: SITE_NAME,
     alternateName: ['ClinX.org', 'ClinX 340B Scorecard'],
     url: `${SITE_URL}/`,
-    description: 'What hospitals and health centers reported to their states about the 340B drug program, as open data. Every figure links to the public file it came from.',
+    description: 'What hospitals and health centers reported to their states about the 340B drug program, as open data. A filed figure links to the public file it was read from; a calculated figure links to the page it uses, and a group total to the method.',
     inLanguage: 'en-US',
     publisher: { '@id': ORG_ID },
   };
@@ -145,9 +145,8 @@ export function datasetNode(data: Dataset, extraFiles: readonly ExtraFile[] = []
     alternateName: ['ClinX 340B state filings dataset', 'clinx-340b'],
     description:
       `What hospitals and health centers reported to their states about the federal 340B drug program, as structured open data. ` +
-      `This version covers ${stateList}. Every figure is kept as filed or as the state printed it, and cites the page of the public PDF or the cell of the public workbook it was read from. ` +
-      `The files hold the filings, the entities, every printed row, the calculated measures with their formulas, each place where two figures of one filing differ, vendor names as filed, and attachments. ` +
-      `Nothing is corrected or estimated.`,
+      `This version covers ${stateList}. Filed figures are kept as filed or as the state printed them, and cite the page of the public PDF or the cell of the public workbook they were read from. Cells withheld to protect small numbers (claim and prescription counts, and percentages) are left blank, not estimated. Measures are calculated from the filed figures. ` +
+      `The files hold the filings, the entities, every printed row, the calculated measures with their formulas, each place where two figures of one filing differ, vendor names as filed, and attachments.`,
     url: `${SITE_URL}/data/`,
     sameAs: REPOSITORIES.dataset,
     identifier: REPOSITORIES.dataset,

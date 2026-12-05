@@ -1,0 +1,49 @@
+{
+  "shared": "site",
+  "hash": "sha256:b3219db695fd9165292157a0799430a948d6c3e1b9786c26ee462e6bb9a50842",
+  "date": "2026-12-04",
+  "builder": {
+    "agent": "git:2ef5f1d"
+  },
+  "attack": {
+    "id": "attack-2026-12-04-corrections-log-claims",
+    "family": "xai",
+    "sha256": "sha256:1bd1a9ff53c5ab10da4515f92c6366e162a6336cbbe6914e91340b3ab448f12d"
+  },
+  "verify": {
+    "checker": {
+      "role": "checker",
+      "agent": "checker-corr-rb-d",
+      "run": "a542057abab741f5d",
+      "date": "2026-12-04"
+    },
+    "verdict": "PASS",
+    "points": [
+      {
+        "id": "A15",
+        "claim": "Attack section 4 (High) and section 6: the sentence the scorecard withdrew, 'Every figure links to the public file it came from', is still the siteNode (WebSite) description in src/lib/structured-data.ts.",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "Right on the old base. At 2ef5f1d (commit 2c54881) siteNode reads 'A filed figure links to the public file it was read from; a calculated figure links to the page it uses, and a group total to the method.', close to the attack's own replacement. git grep at 2ef5f1d finds the old sentence nowhere in src/ or public/. Built HTML not searched: the lane guard refused that command. Low doubt: main's shared review (U3) records calculated figures with no link at the figure (/registry/ stat band, /health-centers/ counts); the new sentence holds if 'links to' covers a source line on the page."
+      },
+      {
+        "id": "A16",
+        "claim": "Attack section 4 (Medium) and section 6: 'Nothing is corrected or estimated' stays in the Dataset description (structured-data.ts datasetNode), against the data page's corrected lede.",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "Fixed in 5deb15b: datasetNode now says filed figures are kept as filed or as printed and cite their page or cell; cells withheld to protect small numbers (claim and prescription counts, and percentages) are left blank, not estimated; measures are calculated from the filed figures. Supported by src/data/dataset/METHODS.md at 2ef5f1d, section 9 (lines 285-287, claim counts 1 to 5 left empty) and lines 307-310 (Ohio counts and the percentage in the same column withheld, amount empty). git grep at 2ef5f1d finds 'Nothing is corrected or estimated' only in src/data/corrections/log.json as the quoted 'said' text; home and About no longer carry it."
+      },
+      {
+        "id": "A19",
+        "claim": "Attack section 4: the footer link to /corrections/ (src/layouts/Base.astro line 41) as the design STANDARD.md lines 100-103 describes.",
+        "finding": "dismissed",
+        "note": "The attack raises no fault here. Base.astro line 41 at 2ef5f1d adds { href: '/corrections/', label: 'Corrections' } to the footer's ClinX group; the after build serves /corrections/ (HTTP 200; main 404) and the after shots show the link at 1366 and 375 in both themes. The attack's points on the corrections page itself (report-a-mistake path, meta description) belong to the corrections/index template, not the shared unit."
+      }
+    ]
+  },
+  "fixes_commit": "5deb15b",
+  "corrections": {
+    "date": "2026-12-04",
+    "note": "Every page's footer now links to /corrections/. The site description that search engines read said every figure links to the public file it came from; it now says a filed figure links to the public file it was read from, a calculated figure to the page it uses, and a group total to the method. The dataset description said nothing is corrected or estimated; it now says cells withheld to protect small numbers are left blank, not estimated, and measures are calculated from the filed figures."
+  }
+}

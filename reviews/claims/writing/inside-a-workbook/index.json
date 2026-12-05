@@ -1,9 +1,9 @@
 {
   "template": "writing/inside-a-workbook/index",
-  "hash": "sha256:31ebdb2e62c2a705954e160260c8a8789ff39bd7cb43f3e5a87a9ce19cb410c6",
-  "date": "2026-12-01",
+  "hash": "sha256:93fa7bb0b57060ea8adbdba034b565e2d66f4471be4de12e85bf427192bcd631",
+  "date": "2026-12-04",
   "builder": {
-    "agent": "git:ae406dd"
+    "agent": "git:2ef5f1d"
   },
   "attack": {
     "id": "attack-2026-12-01-clinx-pieces",
@@ -13,9 +13,9 @@
   "verify": {
     "checker": {
       "role": "checker",
-      "agent": "checker-claims-01",
-      "run": "a1c04b4e3b5218719",
-      "date": "2026-12-01"
+      "agent": "checker-corr-rb-c",
+      "run": "addd19f7891fb17f2",
+      "date": "2026-12-04"
     },
     "verdict": "PASS",
     "points": [
@@ -24,19 +24,19 @@
         "claim": "Inspect Document removes comments, properties and hidden sheets; reports pivot tables, filters and links",
         "finding": "upheld",
         "fixed": true,
-        "note": "PARTLY: incomplete list. Checked against Microsoft's Document Inspector page (read 1 Dec 2026 through a page reader): Remove All also removes hidden rows and columns, headers and footers, custom XML and invisible content; macros, links, pivot tables and filters are reported, not removed. inside-a-workbook.md:51; checker-claims-01: FIXED (Microsoft page read by builder only)."
+        "note": "At 2ef5f1d, src/content/inside-a-workbook.md line 51 still names hidden rows and columns and headers and footers among what it removes, and macros among what it reports. Only the corrections section was removed. Log entry workbook-2026-12-01-inspect matches the note and links the Microsoft page the note named. Doubt carried from main: the Microsoft page was not re-read (no web)."
       },
       {
         "id": "Workbook 2",
         "claim": "A filter remembers which values were ticked",
         "finding": "dismissed",
-        "note": "REJECTED (low to moderate confidence): a plain .xlsx filter stores the ticked values; a cache of every distinct value belongs to pivot tables and slicers."
+        "note": "Text unchanged (line 23). An .xlsx autoFilter stores the ticked values in its filter elements, so the sentence is true. Low to moderate confidence, as on main, on the attack's claim about a cache of every distinct value."
       },
       {
         "id": "Workbook 3",
         "claim": "Eight values left behind inside colour rules",
         "finding": "dismissed",
-        "note": "REJECTED: the project's dated status notes record the eight values and the colour-rule cause, closed 15 Nov."
+        "note": "Text unchanged (line 25). Record: the project's dated status notes."
       }
     ]
   },
@@ -44,32 +44,5 @@
   "corrections": {
     "date": "2026-12-01",
     "note": "The list of what Inspect Document removes now names hidden rows and columns and headers and footers, and macros among what it reports and leaves."
-  },
-  "carry": {
-    "from": "sha256:65bb86cc850ea40fb96543d77a9fe56088b358ca6364be06e1af95dceb8446aa",
-    "reviewedAt": "sha256:65bb86cc850ea40fb96543d77a9fe56088b358ca6364be06e1af95dceb8446aa",
-    "base": "d356eda888766b3b79abba3ec69bff2de2abf47d",
-    "head": "8c910d155044a0204a59c6056e87063e2ec8b584",
-    "output": "identical",
-    "baseDigest": "sha256:9b97650b5190283745a8398d98588e3bff2edc05b0e132957bc178da37753b58",
-    "digest": "sha256:379a2a9d7574071abc4fee9c9dce5c8e8a9467300667cb66e124b09de0ce481d",
-    "context": "sha256:7e23ec37759707de67a43448505d205eae3817fd7e15708563307b6f6ff4c46f",
-    "stamp": {
-      "from": {
-        "version": "0.8.0",
-        "commit": "3338c8a"
-      },
-      "to": {
-        "version": "0.9.1",
-        "commit": "2482b6c"
-      }
-    },
-    "rerun": {
-      "role": "checker",
-      "agent": "checker-sync-091-rerun",
-      "run": "abec20b5d96cab93c",
-      "date": "2026-12-04",
-      "outcome": "sha256:7f75467ebe34d8b87b77fd0582b8e4fcc0baa4fac8df2b5c125a481962cb047c"
-    }
   }
 }

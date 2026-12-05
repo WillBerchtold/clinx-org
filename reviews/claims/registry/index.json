@@ -1,33 +1,42 @@
 {
   "template": "registry/index",
-  "hash": "sha256:80762b56c1835fef19ddc2a40c907df7330357daa7409659fa1cafb3640514e0",
-  "date": "2026-12-02",
-  "builder": { "agent": "git:99574cd" },
-  "attack": { "id": "attack-2026-12-02-search-titles", "family": "xai", "sha256": "sha256:d2044439e4b4978302c61b58067d389c9cf6e6f918032391f614a024f432cd9b" },
+  "hash": "sha256:7846843b0cdc229a60c212a41d5f46fc6f50f6d4d8b31633d52c3f9e488bf390",
+  "date": "2026-12-04",
+  "builder": {
+    "agent": "git:223da29"
+  },
+  "attack": {
+    "id": "attack-2026-12-04-corrections-log-claims",
+    "family": "xai",
+    "sha256": "sha256:1bd1a9ff53c5ab10da4515f92c6366e162a6336cbbe6914e91340b3ab448f12d"
+  },
   "verify": {
-    "checker": { "role": "checker", "agent": "checker-titles-cx8-03", "run": "af905d8ee00f9d740", "date": "2026-12-02" },
+    "checker": {
+      "role": "checker",
+      "agent": "checker-corr-08",
+      "run": "ade10a3ecf1f29497",
+      "date": "2026-12-04"
+    },
     "verdict": "PASS",
     "points": [
-      { "id": "A1", "claim": "llms.txt: every figure links to the public file it came from", "finding": "upheld", "fixed": true, "note": "llms.txt line 3 now gives the split: a filed figure, a calculated figure, and a group total each link to a different place. public/llms.txt and dist/llms.txt are identical. On the registry the charts are drawn in the page with one source footer (src/pages/registry/index.astro, footer.rx-source), so the old sentence was not true of it. Outside this template and not fixed: src/lib/structured-data.ts line 35 (the home page's structured data) still carries the withdrawn sentence." },
-      { "id": "A2", "claim": "Laws title: 'map and tracker of contract pharmacy and other laws'", "finding": "upheld", "fixed": true, "note": "Bears on the laws template and llms.txt line 7. 'Tracker' is gone from both. The served /laws/ title is 'State 340B laws: a map of contract pharmacy and other laws'." },
-      { "id": "A3", "claim": "Registry description: 'Which pharmacies 340B hospitals and clinics contract with'", "finding": "upheld", "fixed": true, "note": "The served title is '340B contract pharmacy arrangements since 2010, month by month', from dist/registry/index.html and source line 285. The description opens 'Contract pharmacy arrangements in the federal 340B registry, month by month since January 2010.' The page has no lookup by entity or pharmacy, and the 'which pharmacies' wording is gone from the head." },
-      { "id": "A4", "claim": "llms.txt: 'the 340B figures each state publishes'", "finding": "upheld", "fixed": true, "note": "llms.txt line 6 now separates the states with figures in the scorecard from those with a reporting law and nothing public. Not on this template." },
-      { "id": "A5", "claim": "llms.txt: 'what the federal 340B rebate pilot changes'", "finding": "upheld", "fixed": true, "note": "llms.txt line 12 now dates the notice and its 1 January 2027 effect, and says it follows the notice, not court cases. Not on this template." },
-      { "id": "A6", "claim": "Laws '77 laws in all' reads as a closed census", "finding": "upheld", "fixed": true, "note": "Re-judged at 99574cd. It bears on the laws template, where it is now fixed. The served /laws/ opening sentence reads '41 states have a 340B law in this table, 77 laws. Laws that were found and left out are listed, with the reason, in the not-listed file.' That is true against 340b-state-laws.json (77 laws, 41 states, 11 not_listed rows, each with a reason in dist/data/state-laws-not-listed.csv). The link's target is in the served folder; it was not fetched over HTTP because the tool guard refused curl. On the registry the matching sentence (section 'The states step in': 'The ClinX table of state laws holds ... such laws') is already scoped to the table." },
-      { "id": "A7", "claim": "llms.txt: bills, notices and calendar described as the whole set", "finding": "upheld", "fixed": true, "note": "llms.txt lines 8 to 10 now carry the January 2025 start, the kinds of document, and the hearing limit. Not on this template." },
-      { "id": "A8", "claim": "llms.txt: methods is 'how each dataset is built'", "finding": "upheld", "fixed": true, "note": "llms.txt line 26 now names only what /methods/ covers. The registry's method is in its repository notes, linked from the page footer." },
-      { "id": "A9", "claim": "llms.txt: 'download the datasets as CSV and JSON, with the data dictionary'", "finding": "upheld", "fixed": true, "note": "llms.txt line 25 lists the downloadable groups and the dictionary's reach, and no longer implies a registry download." },
-      { "id": "A10", "claim": "llms.txt: Cleaner Copy is 'for sending a sample to a vendor'", "finding": "upheld", "fixed": true, "note": "llms.txt line 21 now says 'so you can build a script or a layout'. Not on this template." },
-      { "id": "A11", "claim": "llms.txt: shortage areas show what HRSA 'changes'", "finding": "upheld", "fixed": true, "note": "llms.txt line 17 now says the dates do not say what changed. Not on this template." },
-      { "id": "A12", "claim": "llms.txt: 'HRSA funding opportunities and Federal Register dates'", "finding": "upheld", "fixed": true, "note": "llms.txt line 16 now carries the Grants.gov limit and the twelve-month, two-phrase limit. Not on this template." },
-      { "id": "A13", "claim": "Registry 'month by month since 2010' leaves out the lower bound", "finding": "upheld", "fixed": true, "note": "FULL_RECORD_FROM = '2017-01' (src/lib/registry.ts line 62). The served description says 'Counts before January 2017 are a lower bound', and the footer says the same. llms.txt line 11 matches. The served description shows 232,731 on 1 November 2026 and 39%. In this run the figures were read on the served page only. The recompute from history.json (232,731, of which 91,911 out of state, 39.49%) is carried from the earlier record and was not redone: the tool guard refused the read-only shell line. The template hash is unchanged since that record." },
-      { "id": "A14", "claim": "llms.txt: 'a clinic of any size can use'", "finding": "upheld", "fixed": true, "note": "llms.txt line 3 now says 'a clinic can use'. Outside this template: the home page's description still says 'of any size'." },
-      { "id": "A15", "claim": "llms.txt: 'Everything is free'", "finding": "upheld", "fixed": true, "note": "Line 3 now reads 'The data and the tools are free.'" },
-      { "id": "A16", "claim": "llms.txt: 'The data is under CC BY 4.0' without the public-records limit", "finding": "upheld", "fixed": true, "note": "Line 3 now says the filings and agency files themselves are public records." },
-      { "id": "A17", "claim": "llms.txt: Records show 'what each health center reported to HRSA'", "finding": "upheld", "fixed": true, "note": "llms.txt line 15 now names the UDS workbooks and what is left out. Not on this template." },
-      { "id": "A18", "claim": "Built Schedule Designer page shows a title the source dropped", "finding": "upheld", "fixed": true, "note": "The rebuilt dist page carries 'Schedule Designer: plan a clinic's template week'. The old phrase appears 0 times. Not on this template." }
+      {
+        "id": "A9",
+        "claim": "registry-2026-12-01-endings: the cited registry notes do not carry October 2016 / January 2017.",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "Fixed: source is now the public release https://github.com/VVillBerchtold/clinx-340b-registry/releases/tag/base-2026-11-23 (public repo; asset base-2026-11-23.json.gz, 22,954,091 bytes, body 'The whole registry as of the export of 2026-11-23'). Recomputed from the local copy of that asset (95,160 entities): earliest contract_pharmacies[].termination_date 2016-10-03 (167,821 dated), earliest entity termination_date 2017-01-01 (28,867 dated). These match ENDED_ARRANGEMENTS_FROM '2016-10' and ENDED_ENTITIES_FROM '2017-01' (src/pages/registry/index.astro lines 48-49) and the caption at line 346. On the built /corrections/."
+      },
+      {
+        "id": "A20",
+        "claim": "The registry shade label still reads 'Endings before 2017 not fully listed'.",
+        "finding": "dismissed",
+        "note": "src/lib/registry.ts line 175. True: entity endings are listed only from 2017-01-01 and arrangement endings from 2016-10-03 (recomputed from base-2026-11-23.json.gz), so endings before 2017 are not fully listed; the caption (registry/index.astro line 346) gives both dates and the log entry says the shading uses January 2017, the later of the two."
+      }
     ]
   },
-  "fixes_commit": "99574cd",
-  "corrections": { "date": "2026-12-02", "note": "The page title said 'The 340B registry since 2010' and now says '340B contract pharmacy arrangements since 2010, month by month'. The description said 'Contract pharmacy arrangements in the federal 340B registry, month by month since January 2010: 232,731 on 1 November 2026, 39% with a pharmacy in another state. Rebuilt from the dates the registry records.' It now says 'Contract pharmacy arrangements in the federal 340B registry, month by month since January 2010. 232,731 on 1 November 2026, 39% with the pharmacy in another state. Counts before January 2017 are a lower bound. Rebuilt from the dates the registry records.' The figures are unchanged." }
+  "fixes_commit": "223da29",
+  "corrections": {
+    "date": "2026-12-04",
+    "note": "The live page carried a dated correction note (2010 notice, 2020 restrictions, the dates endings start). It now sits in /corrections/, whose endings entry is sourced to the registry's full copy of 23 November 2026; the page text did not change in the fixes."
+  }
 }

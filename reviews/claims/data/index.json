@@ -1,9 +1,9 @@
 {
   "template": "data/index",
-  "hash": "sha256:f85c941b19451d14d59db90234b73df45f2bb5c4d58a5333390aea32f954b584",
+  "hash": "sha256:5e716c9ed300c13c646b2096c63f91c1a4885c824202089fab5f079dd4e3d788",
   "date": "2026-12-04",
   "builder": {
-    "agent": "git:0694ea1"
+    "agent": "git:2ef5f1d"
   },
   "attack": {
     "id": "attack-2026-12-04-sync-090-claims",
@@ -13,8 +13,8 @@
   "verify": {
     "checker": {
       "role": "checker",
-      "agent": "checker-sync-090-claims",
-      "run": "a823d09ea64f8e9ad",
+      "agent": "checker-corr-rb-c",
+      "run": "addd19f7891fb17f2",
       "date": "2026-12-04"
     },
     "verdict": "PASS",
@@ -23,14 +23,32 @@
         "id": "A7",
         "claim": "/data/ shows dataset version, commit and a SHA-256 per CSV/JSON matching SOURCE.json",
         "finding": "dismissed",
-        "note": "SOURCE.json lists 15 files, version 0.9.0, commit ae3f5982d900... Every listed hash matches the bytes in src/data/dataset, dist/data and public/data where present, and in the dataset repository at v0.9.0. The 11 CSV/JSON hashes, the version and the commit all appear in dist/data/index.html. The 4 hashes not shown are the two SVGs, METHODS.md and DATA_DICTIONARY.md. Tag v0.9.0 is ae3f5982d9006140eff4aecd4dbe6180d48adf19. After the re-pin to 0.9.1 (commit 2482b6c3bd1b2d8e363fdf0fd4123a9d0244e188) the builder re-ran the same check: all 15 listed hashes match the bytes in src/data/dataset, and the 11 CSV/JSON hashes, the version and the commit appear in dist/data/index.html (a value refresh; the claim is unchanged)."
+        "note": "Re-checked at 2ef5f1d: SOURCE.json gives 0.9.1 and 2482b6c3bd1b2d8e363fdf0fd4123a9d0244e188, and dist/data/index.html shows both. All 15 listed hashes match the bytes in src/data/dataset. The 11 CSV/JSON hashes are in dist/data/index.html; the two SVGs, METHODS.md and DATA_DICTIONARY.md are not shown, as before. The diff touches no dataset file."
       },
       {
         "id": "A10",
         "claim": "Maine's one record is ... of statewide totals for the 27 hospitals that reported (DATA_DICTIONARY.md l.13)",
         "finding": "upheld",
-        "note": "The drug rows add up only the hospitals that named each drug, not all 27; 62 of 91 have a hospital count of 1. 'Holds no hospital's own filing' is true. Pre-existing: DATA_DICTIONARY.md is byte-identical in 0.8.0, and main shows the same words. Fixed in dataset 0.9.1 (DATA_DICTIONARY.md, Maine): the record is on the 27 hospitals that reported; its drug-table figures are totals across the hospitals that named each drug, and a row's hospital count can be 1. Checked against the report and the transcription by checker-091-delta (run a0d093f13acf505a9, 2026-12-04, D4).",
-        "fixed": true
+        "fixed": true,
+        "note": "dist/data/ at 2ef5f1d prints the 0.9.1 sentence: 'on the 27 hospitals that reported ... Its drug-table figures are totals across the hospitals that named each drug, and a row's hospital count can be 1.' It matches git diff v0.9.0 v0.9.1 -- DATA_DICTIONARY.md in the 340b-v091 worktree. Log entry data-2026-12-04-maine-record records it."
+      },
+      {
+        "id": "R1",
+        "claim": "New on the page: 'A health center comes with its page on this site, and a list of shortage areas with its state's page; ask for the official source and read it before you rely on an answer.' ('each with its official link' removed)",
+        "finding": "dismissed",
+        "note": "Checker-raised: attack-2026-12-04-sync-090-claims does not cover this sentence. The change's own xai attack (attack-2026-12-04-corrections-log-claims, sha256 1bd1a9ff…, Medium point on index.astro line 187) raised it, and the new text is close to its replacement. True: worker/mcp/health-center-tools.js line 114 (clinx_page on each health-center row) and lines 668-669 (a state's shortage answer carries the state page). Matches /data/assistants/ row C54."
+      },
+      {
+        "id": "R2",
+        "claim": "Dataset description in the page's structured data now: filed figures kept as filed; cells withheld to protect small numbers (claim and prescription counts, and percentages) left blank, not estimated; measures calculated from the filed figures ('Nothing is corrected or estimated' removed)",
+        "finding": "dismissed",
+        "note": "Checker-raised: this record's attack does not cover it. The visible lede on the same built page says the same (dist/data/ 'except cells withheld to protect small numbers (claim and prescription counts, and percentages) ... Measures are calculated from them'). That lede went through attack-2026-12-01-clinx-pieces (Data 3). The change's own attack raised the old description (Medium). The new text says less than the old one; nothing in it overstates."
+      },
+      {
+        "id": "R3",
+        "claim": "Removed: the 'Corrections, 3 Dec 2026' (bills) and 'Corrections, 1 Dec 2026' sections",
+        "finding": "dismissed",
+        "note": "Not a new claim. Their content is in log entries bills-2026-12-03-counts, -two-year, -not-bills, -oregon, -virginia, -oklahoma, data-2026-12-01-as-filed and data-2026-12-01-bills-years. Each 'said' and 'now' matches the removed text. bills-2026-12-03-counts adds the later two-bill Missouri update (208 in 42); I did not recount that figure here."
       }
     ]
   },

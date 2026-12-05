@@ -1,94 +1,99 @@
 {
   "template": "about/index",
-  "hash": "sha256:15276328fe0c0ffb15d3fdd7248a6aee5ffbfee61fc6e6544868abcee4b9937c",
-  "date": "2026-12-03",
+  "hash": "sha256:e16672736747bdb3b9b078160f8e81b55b3f20ef9324c1a54227aff82c1fbf83",
+  "date": "2026-12-04",
   "verdict": "PASS",
   "reviewer": {
     "role": "checker",
-    "agent": "checker-kit-downloads-anchors",
-    "run": "aa78ad96d8869d35b",
-    "date": "2026-12-03",
-    "model": "model-b"
+    "agent": "checker-corr-rb-b",
+    "run": "a32edd94e59c714ff",
+    "date": "2026-12-04"
   },
   "builder": {
-    "agent": "git:a08213f"
+    "agent": "git:2ef5f1d"
   },
   "samples": [
     "/about/"
   ],
-  "summary": "Delta: page source equal to origin/main; hash moved through KDownloads.astro, kit.ts and kit.css. The page draws no KDownloads. Measures equal the record. Looked at the 1366-dark first screen. No new finding.",
+  "summary": "Delta over main's record (hash 15276328..., a carry of the review at af4c0666... by run aa78ad96d8869d35b). The diff rewords three passages of src/pages/about/index.astro: the 'As filed.' rule (line 88), the Independence sentence (line 135) and the correction sentences (line 147, now linking /corrections/). The shared footer gains a Corrections link. Each passage matches Methods, the Data page and the log, and nothing else moved. Doubt: the guard refused my read-only diff of the two built pages, so 'nothing else moved' rests on the source diff, targeted greps and the new shots.",
+  "delta": {
+    "of": "sha256:af4c066664d45c416c2b057caf95bd3f688121ae76bce4d1a2ec7b91fbcaca59",
+    "run": "aa78ad96d8869d35b",
+    "diff": "03059b3..2ef5f1d",
+    "fixed": []
+  },
   "rubric": {
     "U1": {
       "result": "PASS",
-      "note": "Carried; head unchanged (1366-dark first screen)."
+      "note": "carried from aa78ad96d8869d35b; untouched by the diff. The head and reader line are unchanged in the 1366-dark shot."
     },
     "U2": {
-      "result": "PASS",
-      "note": "Carried."
+      "result": "N/A",
+      "note": "Not a data page: the site's about page."
     },
     "U3": {
       "result": "PASS",
-      "note": "Carried."
+      "note": "check-standard --browser --only / (87 kit pages): 'All checks pass.' New links in the diff: /methods/ (from 'As filed.') and /corrections/ (from 'Report a correction'); both pages are built. /about/ links /corrections/ twice (body and footer)."
     },
     "U4": {
-      "result": "PASS",
-      "note": "Carried."
+      "result": "N/A",
+      "note": "Not a data page; no headline findings."
     },
     "U5": {
       "result": "PASS",
-      "note": "Carried."
+      "note": "carried from aa78ad96d8869d35b; untouched by the diff. Section headings unchanged (1366-dark shot)."
     },
     "S1": {
       "result": "PASS",
-      "note": "Gaps 0-56 px on the scale at 1366 (56 x8, 32 x13), as recorded."
+      "note": "check-standard passes. Re-measured at 1366: 56 px (8), 32 px (13), 16 px (19), as in the earlier record. At 375 the 164.4 px reading sits in the founder block (portrait beside the name), which the diff did not touch, and it was there on the old-base delta too."
     },
     "S2": {
       "result": "PASS",
-      "note": "noteGaps [] at both widths."
+      "note": "Re-measured: noteGaps [] at both widths."
     },
     "S3": {
       "result": "PASS",
-      "note": "Carried; layout unchanged in the shot."
+      "note": "carried from aa78ad96d8869d35b; untouched by the diff. The side panel and sections sit as before in the 1366-dark shot."
     },
     "T1": {
       "result": "PASS",
-      "note": "pageScrollWidth = viewport, scrollers [] at 375 and 1366."
+      "note": "Re-measured: pageScrollWidth equals the viewport at 375 and 1366; scrollers [] and tooWide []."
     },
     "T2": {
-      "result": "PASS",
-      "note": "No table."
+      "result": "N/A",
+      "note": "No table on the page."
     },
     "D1": {
       "result": "PASS",
-      "note": "noCents []."
+      "note": "Re-measured: no dollar figures."
     },
     "D2": {
       "result": "PASS",
-      "note": "figuresMissingWithoutJs []."
+      "note": "Re-measured: jsOff 5,031 with scripts and 5,026 without (the citation block's Copy button); figuresMissingWithoutJs []."
     },
     "D3": {
       "result": "PASS",
-      "note": "Carried; side panel in the shot."
+      "note": "carried from aa78ad96d8869d35b; asideNav true at both widths."
     },
     "D4": {
-      "result": "PASS",
-      "note": "Carried."
+      "result": "N/A",
+      "note": "The page does not ask for a state."
     },
     "Q1": {
       "result": "PASS",
-      "note": "Carried."
+      "note": "carried from aa78ad96d8869d35b; untouched by the diff. In the new 1366-dark shot the reworded rule wraps to four lines in the list, with nothing crowded."
     },
     "Q2": {
       "result": "PASS",
-      "note": "Radii 6, 8, 10 px only."
+      "note": "Re-measured: radii 6, 8, 10 px."
     },
     "Q3": {
       "result": "PASS",
-      "note": "lowContrastCount 0 in all four views."
+      "note": "Re-measured: lowContrastCount 0 in all four views. The new Methods and corrections-log links read in the 1366-dark shot."
     },
     "Q4": {
       "result": "PASS",
-      "note": "Carried; page and claims table unchanged. Low F4 carried."
+      "note": "Read the three reworded passages on the built page against claims rows C5, C6, C17, C43 and C20. 'A filed figure is kept as filed and links to the public file it was read from. A calculated figure links to the page it uses, and a group total to the method.' matches the WebSite description and the Scorecard log entry of 1 Dec. 'Nothing is estimated: a cell a state withheld stays blank, and in a column that counts patients a number from 1 to 15 is withheld' matches the Data lede and Methods line 192. 'A confirmed correction is made on the page and listed, dated, in the corrections log' matches /corrections/ (log.json, 49 entries by page and date). 'Every organization's figures are shown the same way, under the rules above.' points back to the rules section. structured-data.ts is in the hash, but neither of its two changed descriptions is on /about/ (grep: 0 and 0). Low F4 carried."
     }
   },
   "findings": [
@@ -127,7 +132,7 @@
       "item": "Q4",
       "level": "low",
       "where": "as recorded",
-      "what": "Carried; untouched by the diff.",
+      "what": "Carried from aa78ad96d8869d35b; untouched by the diff.",
       "fix": [
         "As recorded."
       ]
@@ -135,53 +140,21 @@
   ],
   "shots": {
     "1366-light": {
-      "path": "templates/about/index/af4c066664d4/1366-light.jpg",
-      "sha256": "sha256:8985d5ab676c52b91c03ba0f3cb3e3ebcad12abbc348f4127bf0ced793ec797c"
+      "path": "templates/about/index/e16672736747/1366-light.jpg",
+      "sha256": "sha256:c8cfbf14de6423707471c8e47895b9447929807c7882544cb8cfd4f024402a2d"
     },
     "1366-dark": {
-      "path": "templates/about/index/af4c066664d4/1366-dark.jpg",
-      "sha256": "sha256:f351059df9d9f9fef21f736229b28659bc4135ef8b345eceee03aa035962ce44"
+      "path": "templates/about/index/e16672736747/1366-dark.jpg",
+      "sha256": "sha256:9e87da8356dc246efccdc5f7af95815a200d5548626a873fdabcc72514360c07"
     },
     "375-light": {
-      "path": "templates/about/index/af4c066664d4/375-light.jpg",
-      "sha256": "sha256:6930614e3e65050ec180f9681bc1d98ff09cf726e5d82120868a0795918c08d0"
+      "path": "templates/about/index/e16672736747/375-light.jpg",
+      "sha256": "sha256:8452af854ff209be26cb542fbddb4d67184c3a37f320fb1063c5d477e05f8a2a"
     },
     "375-dark": {
-      "path": "templates/about/index/af4c066664d4/375-dark.jpg",
-      "sha256": "sha256:8795f6a9b198d425addd84bfc2068b449b83a944dc4d87f4f4a73dcbfba4acf0"
+      "path": "templates/about/index/e16672736747/375-dark.jpg",
+      "sha256": "sha256:d5bb143c24ddc06a2eff96d3c33fb14f28f751adf15faefe787e6c1878e40bf2"
     }
   },
-  "delta": {
-    "of": "sha256:46bead4f833ccf889e991ea0430716eeb441be1b6dd10a343716c58b77a8bad4",
-    "run": "af03a2a1f174b76d2",
-    "diff": "origin/main (c6a1471)..a08213f: page source unchanged; hash moved through KDownloads.astro, kit.ts, kit.css (the page draws no KDownloads)",
-    "fixed": []
-  },
-  "carry": {
-    "from": "sha256:af4c066664d45c416c2b057caf95bd3f688121ae76bce4d1a2ec7b91fbcaca59",
-    "reviewedAt": "sha256:af4c066664d45c416c2b057caf95bd3f688121ae76bce4d1a2ec7b91fbcaca59",
-    "base": "d356eda888766b3b79abba3ec69bff2de2abf47d",
-    "head": "8c910d155044a0204a59c6056e87063e2ec8b584",
-    "output": "identical",
-    "baseDigest": "sha256:d6ba5c27b3c33ec4184aeb057f96328ed487fab3de1a85de386c78385b40ed74",
-    "digest": "sha256:4743dfb7269708deeec07349dea4beb2b12e165a01bc8e12503d06a3af59f306",
-    "context": "sha256:2c3dfdce13fd39bfa3a8476f4df470f4f14464a6246e090d2d689e7d17ecb5ed",
-    "stamp": {
-      "from": {
-        "version": "0.8.0",
-        "commit": "3338c8a"
-      },
-      "to": {
-        "version": "0.9.1",
-        "commit": "2482b6c"
-      }
-    },
-    "rerun": {
-      "role": "checker",
-      "agent": "checker-sync-091-rerun",
-      "run": "abec20b5d96cab93c",
-      "date": "2026-12-04",
-      "outcome": "sha256:ae96a7faaffbacf27cb825db74bc5cb94c4cdc25a589966cd1d3a0c58916402b"
-    }
-  }
+  "signed": "checker checker-corr-rb-b, Fri Dec 4 19:54:37 EST 2026"
 }

@@ -53,7 +53,3 @@ Excel has a tool for part of this. Under File, then Info, then Check for Issues,
 When only a few cells need to go to someone, the plain method works well. Copy the cells, open a new workbook, and paste them as values. The new file has no pivot tables, no links and no formulas. It does carry your own name as its author.
 
 When the whole shape of the file is needed, to have a script written or a layout designed, Cleaner Copy looks in each of the places above. Its second step only reads the file and lists what it found, and that list can be useful even if you go no further. If you go on, it replaces or clears what it can outside the cells and lists what it has left alone, such as macros and saved connections.
-
-## Corrections, 1 Dec 2026
-
-The article listed only some of what Inspect Document removes. It now also names hidden rows and columns and headers and footers among what it removes, and macros among what it reports and leaves, checked against Microsoft's support page "Remove hidden data and personal information by inspecting documents, presentations, or workbooks".

@@ -1,132 +1,23 @@
 {
   "template": "writing/inside-a-workbook/index",
   "kind": "correction",
-  "hash": "sha256:31ebdb2e62c2a705954e160260c8a8789ff39bd7cb43f3e5a87a9ce19cb410c6",
-  "date": "2026-12-01",
+  "hash": "sha256:93fa7bb0b57060ea8adbdba034b565e2d66f4471be4de12e85bf427192bcd631",
+  "date": "2026-12-04",
   "verdict": "FAIL",
   "reviewer": {
     "role": "checker",
-    "agent": "checker-claims-pages-C",
-    "run": "af085a1c1c57a235e",
-    "date": "2026-12-01"
+    "agent": "checker-corr-rb-a",
+    "run": "ac2e018f32385ec01",
+    "date": "2026-12-04"
   },
   "builder": {
-    "agent": "git:3ffc560"
+    "agent": "git:2ef5f1d"
   },
   "samples": [
     "/writing/inside-a-workbook/"
   ],
   "fixSize": "M",
-  "summary": "The Corrections cite Microsoft's support page by title only, with no link, and the page has no named reader, side panel or sober corner radii.",
-  "rubric": {
-    "U1": {
-      "result": "FAIL",
-      "note": "1366 first screen: title, byline, then the zip-of-parts explanation and 'This matters when a workbook is about to be sent to someone'. The stake is given but no reader is named; RUBRIC U1 asks for a named reader, and whose-pharmacies has one. Differs from the sweep reviewer's pass. Untouched by this branch.",
-      "fix": [
-        "src/pages/writing/inside-a-workbook/index.astro: add a deck naming the reader (clinic staff who send workbooks outside the clinic) and the stake."
-      ]
-    },
-    "U2": {
-      "result": "N/A",
-      "note": "Article, not a data page. No tables, no figures."
-    },
-    "U3": {
-      "result": "FAIL",
-      "note": "The Corrections say the new Inspect Document list was 'checked against Microsoft's support page \"Remove hidden data and personal information by inspecting documents, presentations, or workbooks\"', now in plain text. measure.json links total 3, external 0; the served page has no Microsoft link anywhere. A sourced claim with no link one step away. Caused by this branch: it replaced the links the renderer drops (src/lib/markdown.ts line 32) with a title and no URL.",
-      "fix": [
-        "Render the Microsoft support link: either make src/lib/markdown.ts keep [text](url) as an anchor, or add the link in src/pages/writing/inside-a-workbook/index.astro (as the Related line now does on what-are-we-renting).",
-        "Rebuild and confirm one Microsoft link is served in the Corrections."
-      ]
-    },
-    "U4": {
-      "result": "N/A",
-      "note": "Article with no data figures."
-    },
-    "U5": {
-      "result": "PASS",
-      "note": "Each section is headed by what it covers; Corrections states the change in two sentences."
-    },
-    "S1": {
-      "result": "PASS",
-      "note": "gapHistogram 1366-light: 16 px x19, 32 px x11, single 20/24/56 px chrome gaps; same-kind gaps within 2 px."
-    },
-    "S2": {
-      "result": "PASS",
-      "note": "noteGaps is empty. The only note-like line is the Related links paragraph."
-    },
-    "S3": {
-      "result": "PASS",
-      "note": "RUBRIC S3: title, way back, side panel and content sit where they sit on the sibling Writing pages (same kicker, h1, byline, 760 px column and closing card as check-a-page, cleaner-copy, no-phi, whose-pharmacies). No box inside a box. The empty right column is the missing side panel, scored once under D3."
-    },
-    "T1": {
-      "result": "PASS",
-      "note": "pageScrollWidth 1366 at 1366 and 375 at 375; scrollers [] and tooWide [] in both."
-    },
-    "T2": {
-      "result": "N/A",
-      "note": "No table on the page."
-    },
-    "D1": {
-      "result": "PASS",
-      "note": "No dollar figures."
-    },
-    "D2": {
-      "result": "PASS",
-      "note": "jsOff: text length 5363 with and without JavaScript; figuresMissingWithoutJs []."
-    },
-    "D3": {
-      "result": "FAIL",
-      "note": "asideNav false at 1366: no right-side panel with the way back and sibling articles that RUBRIC D3 requires. Untouched by this branch.",
-      "fix": [
-        "Add the section side panel to src/pages/writing/inside-a-workbook/index.astro or the shared Writing article layout."
-      ]
-    },
-    "D4": {
-      "result": "N/A",
-      "note": "No state choice."
-    },
-    "Q1": {
-      "result": "FAIL",
-      "note": "Same type and heading hierarchy as whose-pharmacies, but no deck, no 'Corrected 1 December 2026' byline link and no boxed corrections; the correction is a plain last section. Placement caused by this branch; missing deck pre-existing.",
-      "fix": [
-        "Add a 'Corrected 1 December 2026' byline link to the Corrections section in src/pages/writing/inside-a-workbook/index.astro, or a top panel.",
-        "Add the deck (see U1)."
-      ]
-    },
-    "Q2": {
-      "result": "FAIL",
-      "note": "radii: 999px x10, 14px x10, 20px x2, 28px x1 (div.prod.article-end), 50% x1; only 4/6/8/10 px allowed and pills barred. Shared chrome; untouched by this branch.",
-      "fix": [
-        "src/styles/tokens.css and shared nav/button/CTA styles: bring --r-md, --r-lg, --r-xl and --pill to 4/6/8/10 px."
-      ]
-    },
-    "Q3": {
-      "result": "PASS",
-      "note": "lowContrastCount 0 in all four views; no console errors. Judged from measured contrast and my earlier reading of the light shots; I did not view the new dark shots."
-    },
-    "Q4": {
-      "result": "PASS",
-      "note": "Corrections is short and states the change once, now with the page title in quotes; nothing said twice; no contrast pairs; the Cleaner Copy callout is current."
-    }
-  },
-  "shots": {
-    "1366-light": {
-      "path": "templates/writing/inside-a-workbook/index/65bb86cc850e/1366-light.jpg",
-      "sha256": "sha256:bcd9b2bd7927d90ae50cd09711ecf03eb48b7cfa8d2d3860bad82c7439b6f174"
-    },
-    "1366-dark": {
-      "path": "templates/writing/inside-a-workbook/index/65bb86cc850e/1366-dark.jpg",
-      "sha256": "sha256:a63243732468fa435441d0fc940e4af3aebafac7ca6fc6efe3c8ba78d5414d0e"
-    },
-    "375-light": {
-      "path": "templates/writing/inside-a-workbook/index/65bb86cc850e/375-light.jpg",
-      "sha256": "sha256:89ca66c699b8ab930e70f998776741a5fda9244175d3dbd0a70fa2ee47b270b7"
-    },
-    "375-dark": {
-      "path": "templates/writing/inside-a-workbook/index/65bb86cc850e/375-dark.jpg",
-      "sha256": "sha256:7cd6230334ac2ed082fda83a53c0ec397798ca5220c0b3f2c437591c593233e5"
-    }
-  },
+  "summary": "With the Corrections section removed, the page now names no source at all for what Inspect Document removes; it also still has no named reader, side panel or visual.",
   "correction": {
     "previous": {
       "source": "reviews/_sweep-at-start.json",
@@ -141,34 +32,121 @@
     ]
   },
   "corrections": {
-    "date": "2026-12-01",
-    "note": "The list of what Inspect Document removes now names hidden rows and columns and headers and footers, and macros among what it reports and leaves."
+    "date": "2026-12-04",
+    "note": "The live page carried a dated 'Corrections, 1 Dec 2026' section at its end (Inspect Document's list widened to hidden rows and columns, headers and footers, and macros reported and left, citing Microsoft's support page by title). It now ends with the Related line; the widened list stays in 'What to do about it' and the entry is in the public log at /corrections/ (workbook-2026-12-01-inspect), linked from the footer."
   },
-  "carry": {
-    "from": "sha256:65bb86cc850ea40fb96543d77a9fe56088b358ca6364be06e1af95dceb8446aa",
-    "reviewedAt": "sha256:65bb86cc850ea40fb96543d77a9fe56088b358ca6364be06e1af95dceb8446aa",
-    "base": "d356eda888766b3b79abba3ec69bff2de2abf47d",
-    "head": "8c910d155044a0204a59c6056e87063e2ec8b584",
-    "output": "identical",
-    "baseDigest": "sha256:9b97650b5190283745a8398d98588e3bff2edc05b0e132957bc178da37753b58",
-    "digest": "sha256:379a2a9d7574071abc4fee9c9dce5c8e8a9467300667cb66e124b09de0ce481d",
-    "context": "sha256:7e23ec37759707de67a43448505d205eae3817fd7e15708563307b6f6ff4c46f",
-    "stamp": {
-      "from": {
-        "version": "0.8.0",
-        "commit": "3338c8a"
-      },
-      "to": {
-        "version": "0.9.1",
-        "commit": "2482b6c"
-      }
+  "delta": {
+    "of": "sha256:65bb86cc850ea40fb96543d77a9fe56088b358ca6364be06e1af95dceb8446aa",
+    "run": "af085a1c1c57a235e",
+    "diff": "03059b3..2ef5f1d",
+    "fixed": []
+  },
+  "rubric": {
+    "U1": {
+      "result": "FAIL",
+      "note": "carried from af085a1c1c57a235e; untouched by the diff. 375-dark full page: the opening still names no reader.",
+      "fix": [
+        "src/pages/writing/inside-a-workbook/index.astro: add a deck naming the reader (clinic staff who send workbooks outside the clinic) and the stake."
+      ]
     },
-    "rerun": {
-      "role": "checker",
-      "agent": "checker-sync-091-rerun",
-      "run": "abec20b5d96cab93c",
-      "date": "2026-12-04",
-      "outcome": "sha256:7f75467ebe34d8b87b77fd0582b8e4fcc0baa4fac8df2b5c125a481962cb047c"
+    "U2": {
+      "result": "N/A",
+      "note": "carried from af085a1c1c57a235e; untouched by the diff. Article, not a data page."
+    },
+    "U3": {
+      "result": "FAIL",
+      "note": "Re-scored because the diff removed the section that held the citation. The removed Corrections named Microsoft's support page by title only, with no link. Now the page names no source at all for 'What to do about it' (src/content/inside-a-workbook.md line 51: what Inspect Document removes, reports and leaves). Re-measured links.total 3, external 0.",
+      "fix": [
+        "src/content/inside-a-workbook.md, 'What to do about it': link 'Inspect Document' to Microsoft's support page 'Remove hidden data and personal information by inspecting documents, presentations, or workbooks'."
+      ]
+    },
+    "U4": {
+      "result": "N/A",
+      "note": "carried from af085a1c1c57a235e; untouched by the diff. No data figures."
+    },
+    "U5": {
+      "result": "PASS",
+      "note": "Re-checked at 93fa7bb0b570: each remaining section is headed by what it covers; the article closes on 'What to do about it' and the Related line."
+    },
+    "S1": {
+      "result": "PASS",
+      "note": "Re-measured at 1366 and 375: 16 px x18, 32 px x10, 24 px x2, 56 px x1; the 6 px gap is strong-to-p in the end card. Each kind is uniform."
+    },
+    "S2": {
+      "result": "PASS",
+      "note": "Re-measured: noteGaps [] at both widths."
+    },
+    "S3": {
+      "result": "PASS",
+      "note": "sample1-375-dark full page: last paragraph, Related line, end card, footer with Corrections. No orphaned heading or empty band where the section stood; same article form as the siblings."
+    },
+    "T1": {
+      "result": "PASS",
+      "note": "Re-measured: pageScrollWidth 1366 and 375; scrollers [] and tooWide []."
+    },
+    "T2": {
+      "result": "N/A",
+      "note": "carried from af085a1c1c57a235e; untouched by the diff. No tables."
+    },
+    "D1": {
+      "result": "PASS",
+      "note": "Re-measured: no dollar figures."
+    },
+    "D2": {
+      "result": "PASS",
+      "note": "Re-measured: jsOff 4,999 characters with and without scripts; figuresMissingWithoutJs []."
+    },
+    "D3": {
+      "result": "FAIL",
+      "note": "carried from af085a1c1c57a235e; untouched by the diff. Re-measured asideNav false.",
+      "fix": [
+        "Add the section side panel to src/pages/writing/inside-a-workbook/index.astro or the shared Writing article layout."
+      ]
+    },
+    "D4": {
+      "result": "N/A",
+      "note": "carried from af085a1c1c57a235e; untouched by the diff. No state choice."
+    },
+    "Q1": {
+      "result": "FAIL",
+      "note": "Re-judged because the diff removed the foot section the earlier note cited. The plain Corrections section is gone. Still below whose-pharmacies: no deck (U1), and a single text column with no figure of a workbook's hidden parts and the right 40 percent empty.",
+      "fix": [
+        "Add the deck (see U1).",
+        "src/pages/writing/inside-a-workbook/index.astro: add one figure of where a workbook keeps data outside its cells (pivot cache, formulas, links, names)."
+      ]
+    },
+    "Q2": {
+      "result": "FAIL",
+      "note": "carried from af085a1c1c57a235e; untouched by the diff; kept owed as on main per the brief. Doubt: re-measured at 93fa7bb0b570 the radii are 6, 8 and 10 px only; the shared unit on main changed them, not this diff.",
+      "fix": [
+        "No change needed on the current build (radii measured 6/8/10 px). Clear Q2 in this page's next full review."
+      ]
+    },
+    "Q3": {
+      "result": "PASS",
+      "note": "Re-measured: lowContrastCount 0 in all four views; consoleErrors []. Viewed sample1-375-dark full page: readable text and end card in the dark palette."
+    },
+    "Q4": {
+      "result": "PASS",
+      "note": "Built diff: only the Corrections section and the footer link change; remaining sentences are byte-identical. The widened Inspect Document list stands once in the body. The structured-data.ts changes are not rendered here."
+    }
+  },
+  "shots": {
+    "1366-light": {
+      "path": "templates/writing/inside-a-workbook/index/93fa7bb0b570/1366-light.jpg",
+      "sha256": "sha256:61ec1fbb9cdb04734ad4f484122214b1c33b80273fb652c4dc73b271f7c6a959"
+    },
+    "1366-dark": {
+      "path": "templates/writing/inside-a-workbook/index/93fa7bb0b570/1366-dark.jpg",
+      "sha256": "sha256:e50f8566956153bdbe2ba2672bf639bb75fa9f6997c1a2b2469ce74f27e49a82"
+    },
+    "375-light": {
+      "path": "templates/writing/inside-a-workbook/index/93fa7bb0b570/375-light.jpg",
+      "sha256": "sha256:0d0aef2e411c1f190930f86eea8a202c67a5d41edebd936f330201a4cc0e0aad"
+    },
+    "375-dark": {
+      "path": "templates/writing/inside-a-workbook/index/93fa7bb0b570/375-dark.jpg",
+      "sha256": "sha256:deff926e201ac68b7d25700707660f56c5cf7d13c70eded00363cd8bcbe4fc6a"
     }
   }
 }

@@ -1,9 +1,9 @@
 {
   "template": "writing/whose-pharmacies/index",
-  "hash": "sha256:3b9875864189a17b6981aaec15499886ad22f120295314ebcf1dafd9ffffb84f",
-  "date": "2026-12-02",
+  "hash": "sha256:329ed8ec7533f8eed088d3909e2547f71ec2aa3442218cf52d272f1d28e0c8e7",
+  "date": "2026-12-04",
   "builder": {
-    "agent": "git:3c6e1e0"
+    "agent": "git:2ef5f1d"
   },
   "attack": {
     "id": "attack-2026-12-02-whose-scrub-claims",
@@ -13,9 +13,9 @@
   "verify": {
     "checker": {
       "role": "checker",
-      "agent": "checker-claims-whose-scrub-01",
-      "run": "ae64b2f82d146910b",
-      "date": "2026-12-02"
+      "agent": "checker-corr-rb-c",
+      "run": "addd19f7891fb17f2",
+      "date": "2026-12-04"
     },
     "verdict": "PASS",
     "points": [
@@ -24,33 +24,33 @@
         "claim": "The rule that matches each pharmacy to its parent company (corrected 1 December 2026) is in the registry repository.",
         "finding": "upheld",
         "fixed": true,
-        "note": "Registry origin/main tools/insurer.py (804181d, committed 1 Dec 2026): brand_of and other_owned_of return an owner only when a name or address line hits a listed pattern, so most pharmacies match nothing, and 'Blue plans (Prime Therapeutics)' is not one parent company. File, date and link (REGISTRY_REPO/blob/main/tools/insurer.py) were right. Fixed in 3c6e1e0: source and built page now read 'The name rule that matches pharmacies to their owners (corrected 1 December 2026) is in tools/insurer.py in the registry history repository.', same link; 'parent company' no longer on the built page."
+        "note": "At 2ef5f1d the corrections box holding this sentence is removed, and 'parent company' is not on the built page. The page's remaining pointer is the 'How it is counted' line, untouched by the diff: it says the names of the companies that own pharmacies are in insurer.py, in the registry history repository, linked to REGISTRY_REPO/blob/main/tools/insurer.py. The 'Names only' note also says owners are matched by name. Log entries whose-2026-12-01-description and -elevance link the same file."
       },
       {
         "id": "A2",
         "claim": "Cystic Fibrosis Services in Frisco, Texas, is not counted: its registry name reads 'Walgreens Specialty Pharmacy'.",
         "finding": "upheld",
         "fixed": true,
-        "note": "Snapshot US-2026-11-23.json, pharmacy_id 110069 (Frisco, TX): name 'CYSTIC FIBROSIS SERVICES, LLC', address line1 'DBA WALGREENS SPECIALTY PHARMACY #16280'. The 'not counted' half is right (no owner pattern matches). Fixed in 3c6e1e0: source and built page now read 'its address line in the registry reads 'DBA Walgreens Specialty Pharmacy''."
+        "note": "Unchanged at 2ef5f1d: dist reads 'its address line in the registry reads 'DBA Walgreens Specialty Pharmacy''."
       },
       {
         "id": "A3",
         "claim": "Elevance is now BioPlus only.",
         "finding": "dismissed",
-        "note": "The sentence is about what is counted. whose-2026-11.json: Elevance (BioPlus) 3,798, all of brand BioPlus; the CSV rows 7 and 23 agree; no CarelonRx or IngenioRx row. The CarelonRx and IngenioRx patterns left in insurer.py match nothing counted, and the file's comment explains them."
+        "note": "The sentence left the page with the box; the owners table still reads 'Elevance (BioPlus)'. Log entry whose-2026-12-01-elevance checked against the first version: git show 2c48c44 has 'Elevance (CarelonRx and BioPlus)' in the article's sentence, and its whose-2026-11.json label is 'Elevance (CarelonRx, BioPlus)': 3798."
       },
       {
         "id": "A4",
         "claim": "The built page still says the first version 'is in the site's public history' and links 2c48c44, one edit behind the source.",
         "finding": "dismissed",
-        "note": "Resolved before this check: dist was rebuilt after fd40bec and again at 3c6e1e0; the page served at 127.0.0.1:4391 is byte-identical to dist/writing/whose-pharmacies/index.html, which has no 2c48c44 and no 'public history'."
+        "note": "At 2ef5f1d the built page has neither 'public history' nor a 2c48c44 link."
       },
       {
         "id": "R1",
         "claim": "The Corrections box linked the first version at clinx-org 2c48c44, which readers can no longer open (page review checker-whose-scrub-01).",
         "finding": "upheld",
         "fixed": true,
-        "note": "Fixed in fd40bec: the link is gone and the box says 'The first version was published on 23 November 2026.' True: WHOSE_ARTICLE_PUBLISHED = '2026-11-23' (src/lib/site.ts line 193) and 2c48c44 added the page on 2026-11-23. Built page at 3c6e1e0: 0 occurrences of 2c48c44."
+        "note": "The box and the byline's 'Corrected 1 December 2026' link are removed. The first version's date stays on the page in the comparison table ('As first published on 23 November 2026 (Genoa in)') and in log entry whose-2026-12-01-genoa. That entry's figures (28.7%, 66,844, 62,436; 27.6%, 64,258 of 232,731, 59,850; 248 and 29) match the removed box word for word. dateModified stays 2026-12-01."
       }
     ]
   },
@@ -58,32 +58,5 @@
   "corrections": {
     "date": "2026-12-02",
     "note": "The live page linked its first version in the site's history, a link readers could not open; it now gives the first version's date, 23 November 2026. It said the rule that matches each pharmacy to its parent company is in the registry repository; it now says the name rule that matches pharmacies to their owners is in tools/insurer.py in the registry history repository. It said the Frisco pharmacy's registry name reads 'Walgreens Specialty Pharmacy'; it now says its address line reads 'DBA Walgreens Specialty Pharmacy'. The figures did not change."
-  },
-  "carry": {
-    "from": "sha256:818a6d57cf8cba236e2effc676f0f7b4bf4e0aee222fb2a1cef27dea15002978",
-    "reviewedAt": "sha256:818a6d57cf8cba236e2effc676f0f7b4bf4e0aee222fb2a1cef27dea15002978",
-    "base": "d356eda888766b3b79abba3ec69bff2de2abf47d",
-    "head": "8c910d155044a0204a59c6056e87063e2ec8b584",
-    "output": "identical",
-    "baseDigest": "sha256:2184ac6dd22fa9ff08983abb4548efba90e15e22d695f208cdb2ed82a6f4afea",
-    "digest": "sha256:ff6122866533a40a9dd9b693a910eefc99011f0d2ff4f8068c9b69f93aa4c547",
-    "context": "sha256:101be9f335284e37412a5dd12fc2ef9e66fe3a168c0776951ebbfa55fef6c9f5",
-    "stamp": {
-      "from": {
-        "version": "0.8.0",
-        "commit": "3338c8a"
-      },
-      "to": {
-        "version": "0.9.1",
-        "commit": "2482b6c"
-      }
-    },
-    "rerun": {
-      "role": "checker",
-      "agent": "checker-sync-091-rerun",
-      "run": "abec20b5d96cab93c",
-      "date": "2026-12-04",
-      "outcome": "sha256:4734e6817f7bb9a28cc932cedc3e57aa83f70e0d80f557dc90b8029a847de851"
-    }
   }
 }

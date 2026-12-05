@@ -68,7 +68,3 @@ Part of the answer to the title is obvious: shared records, upkeep and accountab
 ## One working example
 
 ClinX is one example of this theory, built publicly by a single person. It publishes public records on the 340B program and on federally funded health centers, where each filed figure links to its source page, calculated figures link to the page they use, and group totals link to the method, so a person (or AI assistant) can check them. In addition to open data, there are tools that each do one narrow job on a clinic's own files while all the data remains on the clinic's computer. These cost nothing to use, and all code is public.
-
-## Corrections, 1 Dec 2026
-
-The essay said no copies are made anywhere. The file is not uploaded, but the browser does write a result on your computer, and the sentence now says that. It said the checks show where a file went; they show whether a page sends anything while you watch, and cannot prove it never will. It said each figure on ClinX is attached to its official link; calculated figures and group totals link to the page or the method they come from. The first item on the list of what browsers cannot do now says plainly that it means the shared record.

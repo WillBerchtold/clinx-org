@@ -16,6 +16,7 @@ export const TEMPLATE_TYPES: Readonly<Record<string, PageType>> = {
   'contact/index': 'tool',
   'contact/problem/index': 'story',
   'contact/sent/index': 'story',
+  'corrections/index': 'story',
   'data/assistants/index': 'story',
   'data/index': 'hub',
   'health-centers/funding/[id]/index': 'record',

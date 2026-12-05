@@ -45,7 +45,3 @@ The tool can also be downloaded as a single HTML file and opened with no network
 ## Try it with the sample
 
 The first step offers an invented clinic with two sites, eight providers and three support staff, and its week is already filled in. Open it, add a block, and save. Then open the workbook in Excel and look at both parts: the sheets written for people, and (after Unhide) the one written for the page.
-
-## Corrections, 1 Dec 2026
-
-The article said the Save dialog opens in Edge and Chrome and nowhere else. The page checks whether the browser offers the dialog, not which browser it is, and the article now says so.

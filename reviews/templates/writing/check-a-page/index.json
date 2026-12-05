@@ -1,129 +1,23 @@
 {
   "template": "writing/check-a-page/index",
   "kind": "correction",
-  "hash": "sha256:37cf0b98a84284dbe64c15835519842a29e1d8d6937e52759e676581672084cb",
-  "date": "2026-12-01",
+  "hash": "sha256:24dd05b9cecf467b5e12e95fbe2e1a160aec8abace6912c1377dda3d984cc06f",
+  "date": "2026-12-04",
   "verdict": "FAIL",
   "reviewer": {
     "role": "checker",
-    "agent": "checker-claims-pages-B",
-    "run": "a8da78273b4159cc5",
-    "date": "2026-12-01"
+    "agent": "checker-corr-rb-a",
+    "run": "ac2e018f32385ec01",
+    "date": "2026-12-04"
   },
   "builder": {
-    "agent": "git:05ad25e"
+    "agent": "git:2ef5f1d"
   },
   "samples": [
     "/writing/check-a-page/"
   ],
   "fixSize": "M",
-  "summary": "Plain-text article with no side panel, no named reader on the first screen and non-sober shared radii; nothing here was caused by the branch's text change.",
-  "rubric": {
-    "U1": {
-      "result": "FAIL",
-      "note": "First screen (sample1-1366-light-first-screen.png) says 'Some web tools say your file never leaves your computer... you do not need to be an engineer' but names no reader (clinic staff, a privacy officer); whose-pharmacies names lawmakers and clinics. Untouched by the change: the opening paragraph is not in the diff of src/content/sends-nothing.md.",
-      "fix": [
-        "src/content/sends-nothing.md, opening paragraph: name the reader (for example clinic staff or whoever approves a tool at a clinic) and why the check matters to them, in the first two sentences."
-      ]
-    },
-    "U2": {
-      "result": "N/A",
-      "note": "Article, not a data page; no figures or tables (measure: tables [], dollars 0)."
-    },
-    "U3": {
-      "result": "PASS",
-      "note": "The page states no figures. Its 3 links (measure links.total 3, external 0) go to the sibling article and the tool. Source access is not engaged."
-    },
-    "U4": {
-      "result": "N/A",
-      "note": "Article, not a data page; no findings to recompute."
-    },
-    "U5": {
-      "result": "PASS",
-      "note": "Every section heading says what it covers (Check 1/2/3, What ClinX tools show you, Questions to ask); body gives steps, not row restatements."
-    },
-    "S1": {
-      "result": "PASS",
-      "note": "gapHistogram: 16 px x21 (paragraph/section blocks), 12 px x6 (list items), 32 px x7 (section breaks), 56 px x1 (before the end card). Each kind is uniform. The one 6 px gap is strong-to-p inside the end card, an inline pairing, not a defect."
-    },
-    "S2": {
-      "result": "PASS",
-      "note": "noteGaps is empty. The only note line is 'Related:' under the final section, which sits at the normal 16 px paragraph gap (full-page shot)."
-    },
-    "S3": {
-      "result": "PASS",
-      "note": "Same form as its sibling articles: trail Writing / Article, title, byline, one 560 px reading column; no box in a box. The right 40 percent of the 1366 shot is empty, as it is on whose-pharmacies. Doubt: that empty area is only justified if the side panel is the fix (see D3)."
-    },
-    "T1": {
-      "result": "PASS",
-      "note": "scrollWidth 1366 at 1366 and 375 at 375; scrollers [] and tooWide []; no tables."
-    },
-    "T2": {
-      "result": "N/A",
-      "note": "No tables on the page (tables: [])."
-    },
-    "D1": {
-      "result": "PASS",
-      "note": "No dollar figures on the page (dollars withCents 0, longTails 0, noCents 0)."
-    },
-    "D2": {
-      "result": "PASS",
-      "note": "jsOff: text length 4639 with JS and 4639 without; figuresMissingWithoutJs is empty."
-    },
-    "D3": {
-      "result": "FAIL",
-      "note": "asideNav is false at 1366: no right-side panel with the way back and sibling choices (the other articles). The only way back is the breadcrumb trail. Writing is in the menu, so reach is two clicks. Untouched by the change: the template file is not in the diff.",
-      "fix": [
-        "src/pages/writing/check-a-page/index.astro: add the section's right-side panel (way back to Writing plus the sibling articles), the same component the data sections use."
-      ]
-    },
-    "D4": {
-      "result": "N/A",
-      "note": "The page does not ask the reader to pick a state."
-    },
-    "Q1": {
-      "result": "FAIL",
-      "note": "Beside registry and whose-pharmacies at 1366: it matches their typography and heading hierarchy, and its trail and title are as good. It has no visual that carries the point (no numbered-steps card, diagram or annotated screenshot of the Network panel), and the new 'Corrections, 1 Dec 2026' is a plain heading and paragraph at the foot, where whose-pharmacies has a linked 'Corrected' byline item and a boxed panel at the top. Nothing is broken, but it is below the reference in annotation.",
-      "fix": [
-        "src/pages/writing/check-a-page/index.astro: show the three checks as a numbered readout (three cards or a step list) near the top.",
-        "Same file: link 'Corrected 1 December 2026' from the byline to the corrections section, as whose-pharmacies does."
-      ]
-    },
-    "Q2": {
-      "result": "FAIL",
-      "note": "measure radii: 999px (a.skip-link and the nav pill, 10 elements), 20px (ul.nav-panel x2), 14px (a x10), 28px (div.prod.article-end, the end card), 50% (span.dot). All except 6px (code) lie outside 4/6/8/10 or are pills. Untouched by the change: the radii come from shared CSS and article.css, not the diff.",
-      "fix": [
-        "Shared unit (nav and skip-link styles): replace 999px and 14px/20px radii with 6 to 10 px.",
-        "src/styles/article.css .article-end: 28px to 10px."
-      ]
-    },
-    "Q3": {
-      "result": "PASS",
-      "note": "lowContrastCount 0 in both themes. The 1366-dark and 375-dark shots show readable text, a dark end card with a light button, and code chips that keep their meaning."
-    },
-    "Q4": {
-      "result": "PASS",
-      "note": "Plain wording. The new Check 3 sentences ('It cannot stop the page from sending the whole tab... This is why the second check still matters') add a real limit, not filler. The Corrections paragraph restates what the body now says, which is its purpose."
-    }
-  },
-  "shots": {
-    "1366-light": {
-      "path": "templates/writing/check-a-page/index/b760d527ad78/1366-light.jpg",
-      "sha256": "sha256:3adc121b42c5240938e3c53578db4a829380d973f9c1e0e04cce3d96c26ce2d1"
-    },
-    "1366-dark": {
-      "path": "templates/writing/check-a-page/index/b760d527ad78/1366-dark.jpg",
-      "sha256": "sha256:158b1873913f943abb1f97502505dc948854097d4de6a591b630754a49f9e5cf"
-    },
-    "375-light": {
-      "path": "templates/writing/check-a-page/index/b760d527ad78/375-light.jpg",
-      "sha256": "sha256:eb2a1f16be2eda525ac246d1f7142ee43f1bf9b089c2cc58526869cc016ebefa"
-    },
-    "375-dark": {
-      "path": "templates/writing/check-a-page/index/b760d527ad78/375-dark.jpg",
-      "sha256": "sha256:e4d932d8a88b28bc548ba1745920747fc5d4e21d81bf6667492cb6da67eead29"
-    }
-  },
+  "summary": "The diff only removes the trailing 'Corrections, 1 Dec 2026' section and adds the footer Corrections link; the article ends cleanly, but it still names no reader, has no side panel and no visual (owed as on main).",
   "correction": {
     "previous": {
       "source": "reviews/_sweep-at-start.json",
@@ -137,34 +31,117 @@
     ]
   },
   "corrections": {
-    "date": "2026-12-01",
-    "note": "Check 2 now says an empty list means no request while the panel was open. Check 3 now says connect-src 'none' blocks background connections but not the whole tab being sent elsewhere. The tool count is described the same way."
+    "date": "2026-12-04",
+    "note": "The live page carried a dated 'Corrections, 1 Dec 2026' section at its end (Check 2's empty-list wording, Check 3's connect-src 'none' wording, the tool count). It now ends with the Related line; the corrected sentences stay in the body and the entries are in the public log at /corrections/ (check-2026-12-01-empty-list, check-2026-12-01-connect-src), linked from the footer."
   },
-  "carry": {
-    "from": "sha256:b760d527ad788c11e031f1a1935fb062c552286a0215560a720c03a8c32e596b",
-    "reviewedAt": "sha256:b760d527ad788c11e031f1a1935fb062c552286a0215560a720c03a8c32e596b",
-    "base": "d356eda888766b3b79abba3ec69bff2de2abf47d",
-    "head": "8c910d155044a0204a59c6056e87063e2ec8b584",
-    "output": "identical",
-    "baseDigest": "sha256:e8297cd0646fc2f29c8ccc60768af22650e3264362188d8df25541e37d99e5d1",
-    "digest": "sha256:044e53486ac449bdad5f636c44bef838c48bd676724f6e640ca155fdcc0c9b8c",
-    "context": "sha256:7e23ec37759707de67a43448505d205eae3817fd7e15708563307b6f6ff4c46f",
-    "stamp": {
-      "from": {
-        "version": "0.8.0",
-        "commit": "3338c8a"
-      },
-      "to": {
-        "version": "0.9.1",
-        "commit": "2482b6c"
-      }
+  "delta": {
+    "of": "sha256:b760d527ad788c11e031f1a1935fb062c552286a0215560a720c03a8c32e596b",
+    "run": "a8da78273b4159cc5",
+    "diff": "03059b3..2ef5f1d",
+    "fixed": []
+  },
+  "rubric": {
+    "U1": {
+      "result": "FAIL",
+      "note": "carried from a8da78273b4159cc5; untouched by the diff. Re-checked in sample1-1366-light-first-screen: the opening ('Some web tools say your file never leaves your computer...') still names no reader.",
+      "fix": [
+        "src/content/sends-nothing.md, opening paragraph: name the reader (for example clinic staff or whoever approves a tool at a clinic) and why the check matters to them, in the first two sentences."
+      ]
     },
-    "rerun": {
-      "role": "checker",
-      "agent": "checker-sync-091-rerun",
-      "run": "abec20b5d96cab93c",
-      "date": "2026-12-04",
-      "outcome": "sha256:1a9e7c3e9f41e0c44f4c7c6e2320186df6664ab46a528cf482a5ef036c5d6cd0"
+    "U2": {
+      "result": "N/A",
+      "note": "carried from a8da78273b4159cc5; untouched by the diff. Article, not a data page (tables [], dollars 0 re-measured)."
+    },
+    "U3": {
+      "result": "PASS",
+      "note": "carried from a8da78273b4159cc5; untouched by the diff. Re-measured links.total 3, external 0; the page states no figures."
+    },
+    "U4": {
+      "result": "N/A",
+      "note": "carried from a8da78273b4159cc5; untouched by the diff. Article, not a data page."
+    },
+    "U5": {
+      "result": "PASS",
+      "note": "Re-checked at 24dd05b9cecf: every remaining section (What you are checking, Check 1/2/3, What ClinX tools show you, Questions to ask about any tool) is headed by what it covers; removing the Corrections section leaves no unheaded block."
+    },
+    "S1": {
+      "result": "PASS",
+      "note": "Re-measured at 24dd05b9cecf. Gaps at 1366: 16 px x20 (paragraphs), 12 px x6 (list items), 32 px x6 (sections), 24 px x2, 56 px x1 (end card); at 375 the same plus one 7.5 px code-to-code inline wrap. The 6 px gap is strong-to-p inside the end card (inline pairing). Each kind is uniform; no extra gap where the Corrections section stood."
+    },
+    "S2": {
+      "result": "PASS",
+      "note": "Re-measured: noteGaps [] at 1366 and 375. The only note-like line, 'Related:', sits at the paragraph step above the end card (sample1-1366-light full page)."
+    },
+    "S3": {
+      "result": "PASS",
+      "note": "Re-checked the article end in all four full-page shots: last section 'Questions to ask about any tool', Related line, end card, footer (now with Corrections under ClinX). No orphaned heading, empty band or in-page link to the removed section. Same article form as the siblings; the empty right column is the missing panel, scored under D3."
+    },
+    "T1": {
+      "result": "PASS",
+      "note": "Re-measured: pageScrollWidth 1366 at 1366 and 375 at 375; scrollers [] and tooWide []."
+    },
+    "T2": {
+      "result": "N/A",
+      "note": "carried from a8da78273b4159cc5; untouched by the diff. No tables (re-measured)."
+    },
+    "D1": {
+      "result": "PASS",
+      "note": "Re-measured: no dollar figures (withCents 0, longTails [], noCents [])."
+    },
+    "D2": {
+      "result": "PASS",
+      "note": "Re-measured: jsOff 4,218 characters with and without scripts; figuresMissingWithoutJs []."
+    },
+    "D3": {
+      "result": "FAIL",
+      "note": "carried from a8da78273b4159cc5; untouched by the diff. Re-measured asideNav false at 1366 and 375: no right-side panel with the way back and sibling articles. The diff only adds a footer link.",
+      "fix": [
+        "src/pages/writing/check-a-page/index.astro: add the section's right-side panel (way back to Writing plus the sibling articles), the same component the data sections use."
+      ]
+    },
+    "D4": {
+      "result": "N/A",
+      "note": "carried from a8da78273b4159cc5; untouched by the diff. No state choice."
+    },
+    "Q1": {
+      "result": "FAIL",
+      "note": "Re-judged because the diff removed the foot section the earlier note cited. 1366 shots beside whose-pharmacies: type and heading hierarchy match, and the plain Corrections section at the foot is gone (the correction now lives at /corrections/). Still below the reference: a single text column with no visual that carries the three checks, and the right 40 percent empty.",
+      "fix": [
+        "src/pages/writing/check-a-page/index.astro: show the three checks as a numbered readout (three cards or a step list) near the top."
+      ]
+    },
+    "Q2": {
+      "result": "FAIL",
+      "note": "carried from a8da78273b4159cc5; untouched by the diff; kept owed as on main per the brief. Doubt: re-measured at 24dd05b9cecf the radii are 6 px (x10), 8 px (x10), 10 px (x3) and 4 px (code x2) at 1366, and 6, 10, 4 px at 375. All are in 4/6/8/10, so the earlier 999/14/20/28 px and 50% are no longer served. The shared unit on main changed them, not this diff.",
+      "fix": [
+        "No change needed on the current build (radii measured 4/6/8/10 px). Clear Q2 in this page's next full review."
+      ]
+    },
+    "Q3": {
+      "result": "PASS",
+      "note": "Re-measured: lowContrastCount 0 in all four views; consoleErrors []. Viewed sample1-1366-dark and sample1-375-dark full pages: text, code chips, end card and footer on the dark surface, readable."
+    },
+    "Q4": {
+      "result": "PASS",
+      "note": "Built diff (base-main dist vs this dist): only the 'Corrections, 1 Dec 2026' section and the footer Corrections link change. Every remaining sentence is byte-identical, and the corrected Check 2 and Check 3 sentences stand once in the body. The src/lib/structured-data.ts changes (siteNode, datasetNode) are not rendered here: the JSON-LD holds Article, BreadcrumbList, Organization, Person and Place only. The removed note's points are in /corrections/ (the tool count is folded into check-2026-12-01-connect-src). /corrections/ answers 200."
+    }
+  },
+  "shots": {
+    "1366-light": {
+      "path": "templates/writing/check-a-page/index/24dd05b9cecf/1366-light.jpg",
+      "sha256": "sha256:1e8ea45f5c9ab742c9f1bd02bd79910bd23a71ddbf82c6b5f8229ae9c2dec16e"
+    },
+    "1366-dark": {
+      "path": "templates/writing/check-a-page/index/24dd05b9cecf/1366-dark.jpg",
+      "sha256": "sha256:4675a20fc1d3c2d78a6ffef58378b42fad61b161ddcac997e64808f8f0b51bda"
+    },
+    "375-light": {
+      "path": "templates/writing/check-a-page/index/24dd05b9cecf/375-light.jpg",
+      "sha256": "sha256:604d02c2223dfd121c98bf6eb89173e348fa0636fdd9c1df9a65c4eb890d35fb"
+    },
+    "375-dark": {
+      "path": "templates/writing/check-a-page/index/24dd05b9cecf/375-dark.jpg",
+      "sha256": "sha256:88a985f35baab6bcc20b9c6b883b047b9ae84ba9e722c3bb5efc73b9a6fab244"
     }
   }
 }

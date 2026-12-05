@@ -344,20 +344,6 @@
       "check": "The label of Table 9E line 1g, HRSA's title shortened."
     },
     {
-      "id": "C49",
-      "page": "/data/assistants/",
-      "text": "This page said a health center's figures come exactly as HRSA printed them, that most Ohio health-center IDs hold the number HRSA's report uses, and that a Medicare cost report is given only for its own health center.",
-      "source": "git show 4e21ad0^:src/pages/data/assistants/index.astro",
-      "check": "Those three statements were on the page before 3 Dec 2026."
-    },
-    {
-      "id": "C50",
-      "page": "/data/assistants/",
-      "text": "Small patient counts and typed text are not given, many Ohio IDs do not hold that number, and a report asked for by Medicare number can be tied to no health center.",
-      "source": "see C26, C29, C30",
-      "check": "As those rows."
-    },
-    {
       "id": "C51",
       "page": "/data/assistants/",
       "text": "It puts health centers in the order of their names, never of a figure.",
@@ -381,9 +367,9 @@
     {
       "id": "C54",
       "page": "/data/assistants/",
-      "text": "It also said every row comes with its official link; a health center or shortage area row comes with its page on this site.",
-      "source": "git show 4e21ad0^:src/pages/data/assistants/index.astro (line 53); worker/mcp/health-center-tools.js",
-      "check": "The page said 'gives you the rows, each with its official link' before 3 Dec 2026. Every health center and shortage answer carries a clinx_page; a search row carries no official link and no file."
+      "text": "A health center comes with its page on this site, and a list of shortage areas with its state's page.",
+      "source": "worker/mcp/health-center-tools.js (find_health_centers clinx_page) and the shortage-area tool; the live server at https://clinx.org/mcp",
+      "check": "find_health_centers returns clinx_page https://clinx.org/health-centers/records/<key>/ on each row; shortage_area_changes for a state returns clinx_page https://clinx.org/health-centers/shortage-areas/<st>/ (checked 4 Dec 2026, RI)."
     }
   ]
 }

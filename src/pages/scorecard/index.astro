@@ -2,7 +2,7 @@
 /**
  * The 340B Scorecard hub, on the kit: why states cannot be added together, who uses the page, the
  * counts the page already holds, the map beside the four kinds of reporting, one section per kind
- * with a row per state, the laws list, the two open files and the correction. Every fact is typed once
+ * with a row per state, the laws list, and the two open files. Every fact is typed once
  * in the registry (src/lib/states.ts) or read from the laws table (src/lib/laws.ts).
  */
 import KPage from '../../components/kit/KPage.astro';
@@ -15,7 +15,6 @@ import KAtlasMap from '../../components/kit/KAtlasMap.astro';
 import KMore from '../../components/kit/KMore.astro';
 import KTable from '../../components/kit/KTable.astro';
 import KDownloads from '../../components/kit/KDownloads.astro';
-import KCorrection from '../../components/kit/KCorrection.astro';
 import type { Finding, LinkRow } from '../../lib/kit';
 import { buildDrugReportViews, buildReportViews, buildTotalsViews, buildViews, buildWorkbookViews, countPhrase, getDataset } from '../../lib/data';
 import { LAWS_HOME, getLaws, lawsOf, lawsPath, statesByLaws } from '../../lib/laws';
@@ -164,8 +163,4 @@ const sourceRows = (g: (typeof groups)[number]): LinkRow[] =>
       { href: '/data/state-laws-not-listed.csv', file: 'state-laws-not-listed.csv', holds: `The ${laws.notListed.length} items left out of the laws list, each with the reason`, date: lawsReadOn },
     ]}
   />
-
-  <KCorrection slot="corrections" date="1 December 2026" iso="2026-12-01">
-    This page said every figure links to the public file it came from. Filed figures do; calculated figures link to the page they use, and group totals link to the method. The laws heading said every state law that names 340B. It lists the laws we read and kept, and now points to the {laws.notListed.length} items left out, with the reason for each.
-  </KCorrection>
 </KPage>

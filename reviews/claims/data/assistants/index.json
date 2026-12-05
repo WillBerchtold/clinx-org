@@ -1,9 +1,9 @@
 {
   "template": "data/assistants/index",
-  "hash": "sha256:b6b6bdfe2d9988c33ae4b7be72666e5e2df0c98a011789cea3d8ac3dbf000c7e",
-  "date": "2026-12-03",
+  "hash": "sha256:25543eb2054679c93e21bd3de5360cc4286f8a728033857a76373496ba78c12b",
+  "date": "2026-12-04",
   "builder": {
-    "agent": "git:3b21863"
+    "agent": "git:2ef5f1d"
   },
   "attack": {
     "id": "attack-2026-12-03-data-assistants-kit",
@@ -13,9 +13,9 @@
   "verify": {
     "checker": {
       "role": "checker",
-      "agent": "checker-claims-assistants-02",
-      "run": "a4d050c9c391c7a26",
-      "date": "2026-12-03"
+      "agent": "checker-corr-rb-c",
+      "run": "addd19f7891fb17f2",
+      "date": "2026-12-04"
     },
     "verdict": "PASS",
     "points": [
@@ -23,163 +23,163 @@
         "id": "A1",
         "claim": "rows and where each came from",
         "finding": "dismissed",
-        "note": "True. 340B, funding and calendar rows carry official URLs; health-center and shortage answers carry clinx_page; the single report and the per-state shortage answer also carry whole_file. C1 now matches."
+        "note": "Re-read at 2ef5f1d: worker/mcp/health-center-tools.js gives clinx_page on each health-center row (line 114) and on each state shortage answer (line 668, with whole_file at 669); the 340B, funding and calendar rows carry official URLs. No worker file changed in 03059b3..2ef5f1d."
       },
       {
         "id": "A2",
         "claim": "Nothing. It only reads",
         "finding": "dismissed",
-        "note": "READ_ONLY annotations on all 20 tools; none writes."
+        "note": "Unchanged at 2ef5f1d (no worker/ or page-text change here); READ_ONLY annotations on all 20 tools, as main's check found."
       },
       {
         "id": "A3",
         "claim": "Free, no key, no account",
         "finding": "dismissed",
-        "note": "handleAssistants checks no key or token."
+        "note": "Unchanged at 2ef5f1d; handleAssistants checks no key or token (main's evidence stands, code untouched)."
       },
       {
         "id": "A4",
         "claim": "browser sent to this page",
         "finding": "dismissed",
-        "note": "GET with Accept text/html returns 303 to /data/assistants/."
+        "note": "Unchanged at 2ef5f1d; the 303 to /data/assistants/ for Accept text/html is in untouched worker code."
       },
       {
         "id": "A5",
         "claim": "20 lookups",
         "finding": "dismissed",
-        "note": "TOOLS.length is 20, recomputed with node; the built page contains '20 lookups'."
+        "note": "Unchanged at 2ef5f1d; TOOLS.length 20, and the built page in dist still says '20 lookups'."
       },
       {
         "id": "A6",
         "claim": "find_bills by words in the title",
         "finding": "dismissed",
-        "note": "True; the search also covers number and summary. Suggestion only."
+        "note": "Unchanged at 2ef5f1d; true, the search also covers number and summary. Suggestion only."
       },
       {
         "id": "A7",
         "claim": "get_bill contents",
         "finding": "dismissed",
-        "note": "Returns the full bill row plus dated_steps."
+        "note": "Unchanged at 2ef5f1d; returns the full bill row plus dated_steps."
       },
       {
         "id": "A8",
         "claim": "find_laws by state or kind",
         "finding": "dismissed",
-        "note": "Matches tools.js:305-316."
+        "note": "Unchanged at 2ef5f1d; matches tools.js 305-316."
       },
       {
         "id": "A9",
         "claim": "get_law contents",
         "finding": "dismissed",
-        "note": "Full row minus source text and hashes, with source_url."
+        "note": "Unchanged at 2ef5f1d; full row minus source text and hashes, with source_url."
       },
       {
         "id": "A10",
         "claim": "notices since January 2025",
         "finding": "dismissed",
-        "note": "39 notices, earliest 2025-01-15, 3 open on 2026-12-03, 1 Presidential Document."
+        "note": "Unchanged at 2ef5f1d; 39 notices, earliest 2025-01-15 (main's count; notice data untouched by the diff)."
       },
       {
         "id": "A11",
         "claim": "get_notice contents",
         "finding": "dismissed",
-        "note": "Matches tools.js:365-389."
+        "note": "Unchanged at 2ef5f1d; matches tools.js 365-389."
       },
       {
         "id": "A12",
         "claim": "calendar",
         "finding": "dismissed",
-        "note": "Minnesota January holds 2025-01-14 and 2027-01-12 session starts."
+        "note": "Unchanged at 2ef5f1d; Minnesota January holds the 2025-01-14 and 2027-01-12 session starts."
       },
       {
         "id": "A13",
         "claim": "reporting_states",
         "finding": "dismissed",
-        "note": "Groups by what the public can see."
+        "note": "Unchanged at 2ef5f1d; groups by what the public can see."
       },
       {
         "id": "A14",
         "claim": "find_filings filters",
         "finding": "dismissed",
-        "note": "True; it has more filters too. Suggestion only."
+        "note": "Unchanged at 2ef5f1d; true, with more filters than named. Suggestion only."
       },
       {
         "id": "A15",
         "claim": "get_filing line by line",
         "finding": "dismissed",
-        "note": "Default 100, at most 150 lines, with an offset for the next part; the example filings have 163 and 166 lines. Suggestion to name the parts."
+        "note": "Unchanged at 2ef5f1d; default 100, at most 150 lines, with an offset for the next part. Suggestion to name the parts."
       },
       {
         "id": "A16",
         "claim": "state_overview for state, Congress or agencies",
         "finding": "dismissed",
-        "note": "FED returns notices and dates; Congress returns laws, bills and dates. Not false. Suggestion."
+        "note": "Unchanged at 2ef5f1d; FED returns notices and dates, Congress returns laws, bills and dates. Not false; suggestion."
       },
       {
         "id": "A17",
         "claim": "find_health_centers in name order",
         "finding": "dismissed",
-        "note": "Sorted by name, then key."
+        "note": "Unchanged at 2ef5f1d; sorted by name, then key."
       },
       {
         "id": "A18",
         "claim": "report per table, exceptions",
         "finding": "dismissed",
-        "note": "cellOf matches. 833 nulls, all in patient columns; no stored 1-15 patient digits."
+        "note": "Unchanged at 2ef5f1d; cellOf matches the two exceptions; no stored 1-15 patient digits (main's check)."
       },
       {
         "id": "A19",
         "claim": "funding opportunities",
         "finding": "dismissed",
-        "note": "49 rows: 2 posted, 47 forecast."
+        "note": "Unchanged at 2ef5f1d; 49 rows, 2 posted and 47 forecast."
       },
       {
         "id": "A20",
         "claim": "health_center_calendar kinds",
         "finding": "dismissed",
-        "note": "Also gives comments close and takes effect. Suggestion only."
+        "note": "Unchanged at 2ef5f1d; it also gives comments close and takes effect. Suggestion only."
       },
       {
         "id": "A21",
         "claim": "last 365 days",
         "finding": "dismissed",
-        "note": "The window is 2025-11-16 to 2026-11-16, given in every answer. Suggestion to name the window. Some doubt, stated."
+        "note": "Unchanged at 2ef5f1d; the window, 2025-11-16 to 2026-11-16, is given in every answer (window_start/window_end, health-center-tools.js 665-666). Some doubt, as on main: the page does not name the window."
       },
       {
         "id": "A22",
         "claim": "rate with area factors for RI and MA",
         "finding": "dismissed",
-        "note": "Factors held for 2020 and 2027 only; for other years the answer says so. Suggestion. Some doubt, stated."
+        "note": "Unchanged at 2ef5f1d; factors held for 2020 and 2027 only, and for other years the answer says so. Suggestion; some doubt, as on main."
       },
       {
         "id": "A23",
         "claim": "cost reports as filed, how tied",
         "finding": "dismissed",
-        "note": "Each report states its tie; Massachusetts 420, Rhode Island 121."
+        "note": "Unchanged at 2ef5f1d; each report states its tie."
       },
       {
         "id": "A24",
         "claim": "Medicaid confirmed fields only",
         "finding": "dismissed",
-        "note": "9 confirmed, 5 not_confirmed with no value; any other state is not_read_yet."
+        "note": "Unchanged at 2ef5f1d; 9 confirmed, 5 not_confirmed with no value, others not_read_yet."
       },
       {
         "id": "A25",
         "claim": "about_the_data",
         "finding": "dismissed",
-        "note": "Returns counts, dates, sources and the licence."
+        "note": "Unchanged at 2ef5f1d; returns counts, dates, sources and the licence."
       },
       {
         "id": "A26",
         "claim": "claim count 1 to 5 never given",
         "finding": "dismissed",
-        "note": "WITHHELD_WHY covers all three reasons; the methods anchor exists."
+        "note": "Unchanged at 2ef5f1d; WITHHELD_WHY covers all three reasons; the link to Methods section 9 is still on the built page."
       },
       {
         "id": "A27",
         "claim": "two exceptions; marks with meaning",
         "finding": "dismissed",
-        "note": "Matches cellOf, NO_VALUE and MARKS."
+        "note": "Unchanged at 2ef5f1d; matches cellOf, NO_VALUE and MARKS."
       },
       {
         "id": "A28",
@@ -191,7 +191,7 @@
         "id": "A29",
         "claim": "cost report tie paths",
         "finding": "dismissed",
-        "note": "108 not_tied, none with a health center."
+        "note": "Unchanged at 2ef5f1d; 108 not_tied, none with a health center (main's count; data untouched)."
       },
       {
         "id": "A30",
@@ -203,19 +203,19 @@
         "id": "A31",
         "claim": "about 200 requests a minute",
         "finding": "dismissed",
-        "note": "200 per 60 seconds on POST; 429 with Retry-After 60."
+        "note": "Unchanged at 2ef5f1d; 200 per 60 seconds on POST, 429 with Retry-After 60."
       },
       {
         "id": "A32",
         "claim": "no key; HTTP",
         "finding": "dismissed",
-        "note": "No authentication; HTTP transport."
+        "note": "Unchanged at 2ef5f1d; no authentication, HTTP transport."
       },
       {
         "id": "A33",
         "claim": "server instructions wording",
         "finding": "dismissed",
-        "note": "core.js text is not on the page. Kept as a suggestion."
+        "note": "Unchanged at 2ef5f1d; the core.js text is not on the page. Suggestion, as on main."
       },
       {
         "id": "A34",
@@ -227,19 +227,19 @@
         "id": "A35",
         "claim": "about 200",
         "finding": "dismissed",
-        "note": "The host counts approximately."
+        "note": "Unchanged at 2ef5f1d; the host counts approximately."
       },
       {
         "id": "A36",
         "claim": "example amounts vs stored",
         "finding": "dismissed",
-        "note": "Stored values round to the page's figures to the cent."
+        "note": "Unchanged at 2ef5f1d; stored values round to the page's figures to the cent."
       },
       {
         "id": "A37",
         "claim": "some Ohio IDs hold the number; many do not",
         "finding": "dismissed",
-        "note": "41 IDs: 15 hold an Ohio 2025 key, 26 do not."
+        "note": "Unchanged at 2ef5f1d; 41 IDs, 15 hold an Ohio 2025 key and 26 do not."
       },
       {
         "id": "A38",
@@ -251,133 +251,133 @@
         "id": "A39",
         "claim": "whole dollars shown with .00",
         "finding": "dismissed",
-        "note": "Same value; not misleading."
+        "note": "Unchanged at 2ef5f1d; same value, not misleading."
       },
       {
         "id": "A40",
         "claim": "example drawn from files",
         "finding": "dismissed",
-        "note": "Read at build time; the cities match the 2025 headers."
+        "note": "Unchanged at 2ef5f1d; read at build time."
       },
       {
         "id": "A41",
         "claim": "figures the three answers hold",
         "finding": "dismissed",
-        "note": "Same values shown as dollars and cents. Suggestion."
+        "note": "Unchanged at 2ef5f1d; the same values shown as dollars and cents. Suggestion."
       },
       {
         "id": "A42",
         "claim": "drug cost and program cost on other lines",
         "finding": "dismissed",
-        "note": "Cost schedules present; costs from line 111."
+        "note": "Unchanged at 2ef5f1d; the cost schedules are present."
       },
       {
         "id": "A43",
         "claim": "CH050640 belongs to 050640",
         "finding": "dismissed",
-        "note": "Confirmed in the entity and center files."
+        "note": "Unchanged at 2ef5f1d; confirmed in the entity and center files on main; files untouched."
       },
       {
         "id": "A44",
         "claim": "neither record points to the other",
         "finding": "dismissed",
-        "note": "Neither source record cites the other."
+        "note": "Unchanged at 2ef5f1d; neither source record cites the other."
       },
       {
         "id": "A45",
         "claim": "no HRSA line names 340B",
         "finding": "dismissed",
-        "note": "Guarded at build."
+        "note": "Unchanged at 2ef5f1d; guarded at build."
       },
       {
         "id": "A46",
         "claim": "Total Health Center, grant lines 1a to 1e",
         "finding": "dismissed",
-        "note": "Mirrors HRSA's own title."
+        "note": "Unchanged at 2ef5f1d; mirrors HRSA's own title."
       },
       {
         "id": "A47",
         "claim": "grant one of several income sources",
         "finding": "dismissed",
-        "note": "Table 9E has other lines."
+        "note": "Unchanged at 2ef5f1d; Table 9E has other lines."
       },
       {
         "id": "A48",
         "claim": "8b withheld gives mark",
         "finding": "dismissed",
-        "note": "675 '---' and 61 '-'; the mark is returned with its words."
+        "note": "Unchanged at 2ef5f1d; the mark is returned with its words."
       },
       {
         "id": "A49",
         "claim": "questions answerable today",
         "finding": "dismissed",
-        "note": "Each question has rows in the data."
+        "note": "Unchanged at 2ef5f1d; each question has rows in the data."
       },
       {
         "id": "A50",
         "claim": "files as last published; day per table",
         "finding": "dismissed",
-        "note": "Reads the site's own files; dates are given."
+        "note": "Unchanged at 2ef5f1d; reads the site's own files, and dates are given."
       },
       {
         "id": "A51",
         "claim": "CMS's own words for each rate",
         "finding": "dismissed",
-        "note": "Each rate row carries quote and source."
+        "note": "Unchanged at 2ef5f1d; each rate row carries a quote and a source."
       },
       {
         "id": "A52",
         "claim": "Claude steps by hand",
         "finding": "dismissed",
-        "note": "Not checkable without web; hedged. Doubt stated."
+        "note": "Unchanged at 2ef5f1d; cannot be checked without the web, and the page hedges. Doubt stated, as on main."
       },
       {
         "id": "A53",
         "claim": "ChatGPT wording",
         "finding": "dismissed",
-        "note": "Not checkable without web; hedged. Doubt stated."
+        "note": "Unchanged at 2ef5f1d; cannot be checked without the web, and the page hedges. Doubt stated, as on main."
       },
       {
         "id": "A54",
         "claim": "VS Code link",
         "finding": "dismissed",
-        "note": "vscode:mcp/install link with type http."
+        "note": "Unchanged at 2ef5f1d; a vscode:mcp/install link with type http."
       },
       {
         "id": "A55",
         "claim": "MIT and CC BY 4.0",
         "finding": "dismissed",
-        "note": "LICENSE is MIT; the data licence is CC-BY-4.0."
+        "note": "Unchanged at 2ef5f1d; LICENSE is MIT and the data licence is CC-BY-4.0."
       },
       {
         "id": "A56",
         "claim": "site does not see what you typed",
         "finding": "dismissed",
-        "note": "The page says the site sees the lookup. Suggestion."
+        "note": "Unchanged at 2ef5f1d; the page says the site sees the lookup. Suggestion."
       },
       {
         "id": "A57",
         "claim": "keeps no copy of the lookup",
         "finding": "dismissed",
-        "note": "The body is not stored; the count row is disclosed."
+        "note": "Unchanged at 2ef5f1d; the body is not stored, and the count row is disclosed."
       },
       {
         "id": "A58",
         "claim": "count holds nothing identifying",
         "finding": "dismissed",
-        "note": "The program name names a program and is listed on the privacy page. Some doubt, stated; suggestion."
+        "note": "Unchanged at 2ef5f1d; the program name is listed on the privacy page. Some doubt, as on main."
       },
       {
         "id": "A59",
         "claim": "privacy page details and retention",
         "finding": "dismissed",
-        "note": "Concerns /privacy/; suggestion."
+        "note": "Concerns /privacy/, untouched here. Suggestion."
       },
       {
         "id": "A60",
         "claim": "note's first clause",
         "finding": "dismissed",
-        "note": "Fair paraphrase of the old 'each value as HRSA published it'."
+        "note": "The note is no longer on the page (dist diff). Its first clause is now the 'said' of log entry assistants-2026-12-03-as-printed, word for word; a fair paraphrase of the old 'each value as HRSA published it', as on main."
       },
       {
         "id": "A61",
@@ -385,19 +385,19 @@
         "finding": "upheld",
         "level": "medium",
         "fixed": true,
-        "note": "The built note now says the page said every row comes with its official link (true: 4e21ad0^ line 53) and that a health center or shortage area row comes with its page on this site. True for every such answer: search rows :114 and :185; report :258-259, :306, :384; shortage :653, :673, :698, :715."
+        "note": "At 2ef5f1d the note is gone from the page. Its four statements are log entries assistants-2026-12-03-as-printed, -ohio, -medicare and -links, and -links discloses the withdrawn 'every row comes with its official link'. The page's keep-in-mind section now says: 'A health center comes with its page on this site, and a list of shortage areas with its state's page.' True: health-center-tools.js line 114 (each health-center row) and lines 668-669 (a state's shortage answer: the state page and whole_file); dist/health-centers/shortage-areas/<st>/ exists. The change's own attack (attack-2026-12-04-corrections-log-claims, xai) also checked this sentence."
       },
       {
         "id": "A62",
         "claim": "every claims text on page",
         "finding": "dismissed",
-        "note": "C49 and C54 are word for word on the built page."
+        "note": "Re-run at 2ef5f1d: all 52 /data/assistants/ rows of reviews/claims-tables/data-assistants.json appear word for word in the built page text, C54 (the new sentence) included. C49 and C50 (the note) are removed with the note."
       },
       {
         "id": "A63",
         "claim": "statements without claims rows",
         "finding": "dismissed",
-        "note": "Suggestion. The new sentence now has row C54."
+        "note": "Suggestion. The one new sentence has row C54."
       },
       {
         "id": "A64",
@@ -405,7 +405,7 @@
         "finding": "upheld",
         "level": "medium",
         "fixed": true,
-        "note": "The C35 check matches usage.js (confirmed at 09a3ab9; unchanged since)."
+        "note": "C35 and worker/mcp/usage.js are unchanged in 03059b3..2ef5f1d; the check still matches usage.js."
       },
       {
         "id": "A65",
@@ -413,37 +413,37 @@
         "finding": "upheld",
         "level": "low",
         "fixed": true,
-        "note": "Source 4e21ad0^ holds the three statements (lines 211, 220); the text matches the note's first sentence."
+        "note": "Row C49 (the note's first sentence) is removed with the note. Its statements are now the 'said' fields of the log entries in A61."
       },
       {
         "id": "A66",
         "claim": "C16-C23, C37-C38 wording",
         "finding": "dismissed",
-        "note": "Values agree to the cent. Suggestion: 'rounded to cents'."
+        "note": "Unchanged at 2ef5f1d; values agree to the cent. Suggestion."
       },
       {
         "id": "A67",
         "claim": "C39-C44 cite both OpenAI pages",
         "finding": "dismissed",
-        "note": "Not checkable without web. Doubt stated."
+        "note": "Unchanged at 2ef5f1d; cannot be checked without the web. Doubt stated."
       },
       {
         "id": "A68",
         "claim": "C14 'no cross-reference'",
         "finding": "dismissed",
-        "note": "The source records do not cite each other."
+        "note": "Unchanged at 2ef5f1d; the source records do not cite each other."
       },
       {
         "id": "A69",
         "claim": "C34 'server keeps nothing'",
         "finding": "dismissed",
-        "note": "The service keeps nothing; host counts are covered by C35. Suggestion."
+        "note": "Unchanged at 2ef5f1d; host counts are covered by C35. Suggestion."
       },
       {
         "id": "A70",
         "claim": "kit change altered nothing",
         "finding": "dismissed",
-        "note": "Still no downloads part on the rebuilt page."
+        "note": "At 2ef5f1d the kit change is KCorrection's removal. The built page differs from base-main only in the removed note, the C54 sentence and the footer's Corrections link; no other word, figure or link moved."
       },
       {
         "id": "A71",
@@ -487,7 +487,7 @@
         "finding": "upheld",
         "level": "medium",
         "fixed": true,
-        "note": "Same as A61: the withdrawal is disclosed and the replacement clause is true of every health-center and shortage answer. C54's check (search row has no official link and no file) matches briefCenter."
+        "note": "As A61: the note is replaced by log entries that say what it said. The replacement clause is now on the page, narrowed: a list of shortage areas comes with its state's page (line 668), not each shortage row with a page."
       },
       {
         "id": "A78",
@@ -505,7 +505,7 @@
         "id": "A80",
         "claim": "ask it for the official link",
         "finding": "dismissed",
-        "note": "Most answers carry one. Suggestion: 'ask where the row came from'."
+        "note": "The sentence stands. The new sentence after it now tells the reader what a health center and a shortage list come with, which meets part of the attack's replacement. Low: 'Ask it for the official link' still reads as if every row has one."
       },
       {
         "id": "A81",
@@ -531,32 +531,5 @@
   "corrections": {
     "date": "2026-12-03",
     "note": "The dated note on the page now also says the page used to state that every row comes with its official link, and that a health center or shortage area row comes with its page on this site. Claims rows C1, C35 and C49 were brought into line with the code and the earlier page, and row C54 covers the new sentence. Nothing else on the page changed. The kit change under the page (the downloads part) altered nothing the page draws."
-  },
-  "carry": {
-    "from": "sha256:ea6fb828b3f1dac124c299ff145b63a526c06b18cbac83da62ec8d30e1d0459a",
-    "reviewedAt": "sha256:ea6fb828b3f1dac124c299ff145b63a526c06b18cbac83da62ec8d30e1d0459a",
-    "base": "d356eda888766b3b79abba3ec69bff2de2abf47d",
-    "head": "8c910d155044a0204a59c6056e87063e2ec8b584",
-    "output": "identical",
-    "baseDigest": "sha256:81df711f5a1c8c4e5a19c3ef3de9439316ff6712da66b57cc25d86f1d17c4edf",
-    "digest": "sha256:c3159f732a29407934b011e260221e1e142256b99f195ba9eda4a99b556e54db",
-    "context": "sha256:402c48a910cd8d9d3d8855ccabbf3ce93eafb7a9f76bc2cb4cb09be9f1ac9f85",
-    "stamp": {
-      "from": {
-        "version": "0.8.0",
-        "commit": "3338c8a"
-      },
-      "to": {
-        "version": "0.9.1",
-        "commit": "2482b6c"
-      }
-    },
-    "rerun": {
-      "role": "checker",
-      "agent": "checker-sync-091-rerun",
-      "run": "abec20b5d96cab93c",
-      "date": "2026-12-04",
-      "outcome": "sha256:a1559f5bda4a40b3a9c54114bf3cbe20c452d61c8259d218a76bc2e313b0290d"
-    }
   }
 }

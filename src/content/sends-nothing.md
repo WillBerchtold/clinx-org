@@ -55,7 +55,3 @@ Cleaner Copy was tested the first way while it was being built. The page was ope
 - Can I see the requests it makes, and is the code public?
 
 A vendor that does this work in the browser can answer all three in one line.
-
-## Corrections, 1 Dec 2026
-
-Check 2 said an empty list means nothing was sent while you worked. It now says no request was made while the panel was open. Check 3 said `connect-src 'none'` means the page may open no connection at all. It blocks connections the page's code opens in the background, but not the whole tab being sent to another address, and the article now says so. The tool count is now described the same way.

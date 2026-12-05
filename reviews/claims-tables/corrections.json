@@ -1,0 +1,368 @@
+{
+  "template": "corrections/index",
+  "covers": [
+    "/corrections/"
+  ],
+  "pages": [
+    "/corrections/"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "page": "/corrections/",
+      "text": "When a page on this site was wrong, it is corrected in place and the correction is listed here: the date, what the page said, what it says now, and the source to check it against.",
+      "source": "ClinX's statement; STANDARD.md, Page types",
+      "check": "STANDARD.md says corrections go in the log, never on the page; no page in dist carries a correction note (grep for 'Corrections, ' headings and k-correction)."
+    },
+    {
+      "id": "C2",
+      "page": "/corrections/",
+      "text": "The pages carry only the corrected text.",
+      "source": "ClinX's statement",
+      "check": "The notes on /bills/, /data/, /data/assistants/, /scorecard/, /writing/, /registry/, /writing/whose-pharmacies/ and six articles were removed in this change."
+    },
+    {
+      "id": "C3",
+      "page": "/corrections/",
+      "text": "Once checked, the page is corrected and the correction is added here, dated. A correction to a dataset is also released as a new version and listed in that dataset's changelog.",
+      "source": "ClinX's statement; STANDARD.md; /about/#corrections",
+      "check": "STANDARD.md: corrections go in the log. /about/#corrections: a confirmed correction is released as a new version of the data and listed in its changelog; reports go through the dataset's issue list or the contact form, which the section links."
+    },
+    {
+      "id": "C4",
+      "page": "/corrections/",
+      "text": "This page said every figure links to the public file it came from. The sentence is gone. Each count on the page links to what it is counted from: the file of reporting states, the section on kinds of filing, or the laws page.",
+      "source": "The 340B Scorecard (/scorecard/); the note it replaces, git show origin/main:src/pages/scorecard/index.astro",
+      "check": "On /scorecard/ the two state counts link to /data/340b-reporting-states.json, the count of kinds to #kinds and the count of laws to the laws page (src/pages/scorecard/index.astro findings). The sentence 'every figure links to the public file it came from' is not on the page; the site's structured-data description now gives the three-way rule."
+    },
+    {
+      "id": "C5",
+      "page": "/corrections/",
+      "text": "The laws heading said the list held every state law that names 340B. It lists the laws ClinX read and kept, and points to the 11 items left out, with the reason for each.",
+      "source": "state-laws-not-listed.csv (/data/state-laws-not-listed.csv); the note it replaces, git show origin/main:src/pages/scorecard/index.astro",
+      "check": "public/data/state-laws-not-listed.csv has 11 rows (laws.notListed.length). The removed note on /scorecard/ said the same; the page now carries the corrected text."
+    },
+    {
+      "id": "C6",
+      "page": "/corrections/",
+      "text": "The bills pages counted 222 state bills in 43 legislatures, 33 of them law. After the correction they counted 206 in 42, 36 of them law, with Virginia among them and Louisiana and South Carolina no longer. An update the same day added two Missouri bills, so the pages now count 208 in 42, and 36 of the state bills became law.",
+      "source": "bills.csv (/data/bills.csv); src/data/bills/340b-bills.json at commit 78e8804 (the correction) and at 90e7f21 (before); the note it replaces, git show origin/main:src/pages/bills/index.astro",
+      "check": "Before (90e7f21): 222 non-US bills in 43 jurisdictions, 33 'Became law'. At the correction (78e8804): 206 in 42, 36 law; Louisiana's only bill (la-2026-hr368) and South Carolina's (sc-20252026-s639) left; va-2026s1-hb30 joined. The 3 Dec refresh (712b188) later added two, so the file now holds 208 in 42 (mo-2027-sb254 and mo-2027-sb480, both Introduced); the entry gives both, and the current bills.csv shows 208 state bills in 42 legislatures, 36 'Became law'."
+    },
+    {
+      "id": "C7",
+      "page": "/corrections/",
+      "text": "Hawaii and Oklahoma have two-year legislatures, and some of their bills were listed once for each year: Hawaii showed 11 bills and Oklahoma 7. Each of those bills is listed once: Hawaii has 6, Oklahoma 4.",
+      "source": "One row a bill, in bills.csv (/data/bills.csv); the note it replaces, git show origin/main:src/pages/bills/index.astro and src/pages/data/index.astro",
+      "check": "5 Hawaii and 3 Oklahoma second-year listings removed: Hawaii 11 to 6, Oklahoma 7 to 4 in 340b-bills.json. The removed note on /bills/ said the same; the page now carries the corrected text."
+    },
+    {
+      "id": "C8",
+      "page": "/corrections/",
+      "text": "Ten measures that are not bills were listed, as their numbers or titles show: Assembly resolution K 718 and Senate resolution R 1722 in New York, House resolutions HR 158 in Illinois and HR 368 in Louisiana, Senate resolution S 639 in South Carolina, amendments S 3103 and S 3140 and House docket HD 1139 in Massachusetts, and requests for a bill to be drafted, BDR 52-511 in Nevada and LC 472 in Montana. They are removed. New York had 20 bills, now 18; Illinois 17, now 16; Louisiana 1, now none, and its 2023 law is unchanged; South Carolina 1, now none; Massachusetts 18, now 15; Nevada 3, now 2; Montana 2, now 1.",
+      "source": "340b-bills.json (/data/340b-bills.json); the note it replaces, git show origin/main:src/pages/bills/index.astro and src/pages/data/index.astro",
+      "check": "The ten ids named are absent from 340b-bills.json; per-state counts before and after as listed. The removed note on /bills/ said the same; the page now carries the corrected text."
+    },
+    {
+      "id": "C9",
+      "page": "/corrections/",
+      "text": "Oregon HB 3409, a law, was missing: the search had not found it. It is added, and Oregon has 6 bills, not 5.",
+      "source": "Oregon Legislature, HB 3409 (https://olis.oregonlegislature.gov/liz/2025R1/Measures/Overview/HB3409); the note it replaces, git show origin/main:src/pages/bills/index.astro and src/pages/data/index.astro",
+      "check": "or-2025r1-hb3409 in 340b-bills.json, 'Became law'; Oregon has 6 rows. The removed note on /bills/ said the same; the page now carries the corrected text."
+    },
+    {
+      "id": "C10",
+      "page": "/corrections/",
+      "text": "Virginia HB 30, the budget, which became law, was missing. It is added, so Virginia has one bill here where it had none.",
+      "source": "Virginia's Legislative Information System, HB 30 (https://lis.virginia.gov/bill-details/20262/HB30); the note it replaces, git show origin/main:src/pages/bills/index.astro and src/pages/data/index.astro",
+      "check": "va-2026s1-hb30 in 340b-bills.json, 'Became law'; Virginia has 1 row. The removed note on /bills/ said the same; the page now carries the corrected text."
+    },
+    {
+      "id": "C11",
+      "page": "/corrections/",
+      "text": "Oklahoma HB 2048 was shown as sent to the governor. Both chambers overrode the governor's veto on 29 May 2025, and it is law.",
+      "source": "Oklahoma Legislature, HB 2048 (http://www.oklegislature.gov/BillInfo.aspx?Bill=HB2048&session=2500); the note it replaces, git show origin/main:src/pages/bills/index.astro and src/pages/data/index.astro",
+      "check": "ok-2025-hb2048 status 'Became law', 2025-05-29; the official page records both chambers' veto override that day. The removed note on /bills/ said the same; the page now carries the corrected text."
+    },
+    {
+      "id": "C12",
+      "page": "/corrections/",
+      "text": "This page dated the change that let a covered entity use many contract pharmacies to March 2010. The notice was published on 5 March 2010 and took effect on 5 April 2010, and it requires a written contract with each pharmacy; the page gives both dates and the contract.",
+      "source": "Federal Register notice of 5 March 2010 (https://www.govinfo.gov/content/pkg/FR-2010-03-05/pdf/2010-4755.pdf); the note it replaces, git show origin/main:src/pages/registry/index.astro",
+      "check": "The removed note on /registry/ said the same; the page now carries the corrected text."
+    },
+    {
+      "id": "C13",
+      "page": "/corrections/",
+      "text": "It said several drug makers limited the 340B price at contract pharmacies from July 2020. In July 2020 one maker limited one product; it widened the cutoff that autumn, and others followed.",
+      "source": "American Hospital Association letter of 16 October 2020 (https://www.aha.org/system/files/media/file/2020/10/aha-urges-hhs-stop-drug-companies-refusal-provide-required-340b-discounts-letter-10-16-20.pdf); the note it replaces, git show origin/main:src/pages/registry/index.astro",
+      "check": "Page 2 of the letter: Eli Lilly limited three formulations of Cialis at contract pharmacies from 1 July 2020; on 1 September it extended this to all its drugs, effective 1 October; AstraZeneca and Sanofi followed. The removed note on /registry/ said the same."
+    },
+    {
+      "id": "C14",
+      "page": "/corrections/",
+      "text": "The chart caption and the 2017 entry in the list of federal events said only that endings before 2017 were not fully listed, and that entry dated the start of that record to about September 2017. They give the two dates the registry's record of endings starts: ended arrangements from October 2016, ended entities from January 2017. The shading and the footer use January 2017, the later of the two.",
+      "source": "The registry's full copy of 23 November 2026 (https://github.com/VVillBerchtold/clinx-340b-registry/releases/tag/base-2026-11-23, base-2026-11-23.json.gz, sha256 c7d7b5d57e58…); src/pages/registry/index.astro ENDED_* constants; the note it replaces",
+      "check": "In the copy, the earliest termination_date of a contract pharmacy arrangement is 2016-10-03 (374 in October 2016) and of an entity 2017-01-01 (226 in January 2017); none earlier. Matches ENDED_ARRANGEMENTS_FROM 2016-10, ENDED_ENTITIES_FROM 2017-01, FULL_RECORD_FROM 2017-01."
+    },
+    {
+      "id": "C15",
+      "page": "/corrections/",
+      "text": "The opening of this page said every 340B figure is kept as filed and cites its PDF page. Cells withheld to protect small numbers (claim and prescription counts, and percentages) are left blank, and the measures are calculated from the filed figures; the opening says both.",
+      "source": "Methods, section 9 (/methods/#9-small-claim-counts); the note it replaces, git show origin/main:src/pages/data/index.astro",
+      "check": "The removed note on /data/ said the same; the page now carries the corrected text."
+    },
+    {
+      "id": "C16",
+      "page": "/corrections/",
+      "text": "It said the bills tables hold every bill and every federal rule or notice that names 340B. They cover bills from 2025 sessions onward and federal documents since January 2025, and the page gives those years.",
+      "source": "The bills dataset's notes (repo:bills#readme); the note it replaces, git show origin/main:src/pages/data/index.astro",
+      "check": "The removed note on /data/ said the same; the page now carries the corrected text."
+    },
+    {
+      "id": "C17",
+      "page": "/corrections/",
+      "text": "This page said a health center's figures come exactly as HRSA printed them. In a column that counts patients a number from 1 to 15 is not repeated, and words a health center typed are not kept.",
+      "source": "What to keep in mind (/data/assistants/#keep-in-mind); the note it replaces, git show origin/main:src/pages/data/assistants/index.astro",
+      "check": "The removed note on /data/assistants/ said the same; the page now carries the corrected text."
+    },
+    {
+      "id": "C18",
+      "page": "/corrections/",
+      "text": "It said most Ohio health-center IDs hold the number HRSA's report uses. Many Ohio IDs do not hold it, and for those the assistant needs a search by name.",
+      "source": "What the assistant reads (/data/assistants/); the note it replaces, git show origin/main:src/pages/data/assistants/index.astro",
+      "check": "/data/assistants/ now says many Ohio IDs do not hold the number HRSA's report uses and a search by name is needed for those. The removed note said the same."
+    },
+    {
+      "id": "C19",
+      "page": "/corrections/",
+      "text": "It said a Medicare cost report is given only for its own health center. A report asked for by its Medicare number can be tied to no health center, and each answer says how a report is tied.",
+      "source": "What to keep in mind (/data/assistants/#keep-in-mind); the note it replaces, git show origin/main:src/pages/data/assistants/index.astro",
+      "check": "The removed note on /data/assistants/ said the same; the page now carries the corrected text."
+    },
+    {
+      "id": "C20",
+      "page": "/corrections/",
+      "text": "It said every row comes with its official link. A health center comes with its page on this site, and a list of shortage areas with its state's page; the page now says so.",
+      "source": "What to keep in mind (/data/assistants/#keep-in-mind); the note it replaces, git show origin/main:src/pages/data/assistants/index.astro",
+      "check": "/data/assistants/#keep-in-mind now says: 'A health center comes with its page on this site, and a list of shortage areas with its state's page.' The live server: find_health_centers rows carry clinx_page …/health-centers/records/<key>/; shortage_area_changes carries clinx_page …/health-centers/shortage-areas/<st>/ (checked 4 Dec 2026). The removed note on /data/assistants/ said every row comes with its official link was wrong."
+    },
+    {
+      "id": "C21",
+      "page": "/corrections/",
+      "text": "This page said the registry shows the safety net's contract pharmacies moving to pharmacies owned by the largest insurers and PBMs. That said more than the piece does. Its line names the mail, specialty and infusion pharmacies the piece counts, with Genoa counted apart.",
+      "source": "Whose pharmacies? (/writing/whose-pharmacies/); the note it replaces, git show origin/main:src/pages/writing/index.astro",
+      "check": "The removed note on /writing/ said the same; the page now carries the corrected text."
+    },
+    {
+      "id": "C22",
+      "page": "/corrections/",
+      "text": "It said an assistant given a cleaner copy would never see a patient. That too went past the piece, whose line now ends with where the copy stops helping.",
+      "source": "Getting a clinic report ready for AI help (/writing/cleaner-copy/); the note it replaces, git show origin/main:src/pages/writing/index.astro",
+      "check": "The removed note on /writing/ said the same; the page now carries the corrected text."
+    },
+    {
+      "id": "C23",
+      "page": "/corrections/",
+      "text": "It listed the piece on checking a page as a guide. It is listed as an article, as it is on its own page.",
+      "source": "How to check that a page sends nothing (/writing/check-a-page/); the note it replaces, git show origin/main:src/pages/writing/index.astro",
+      "check": "The removed note on /writing/ said the same; the page now carries the corrected text."
+    },
+    {
+      "id": "C24",
+      "page": "/corrections/",
+      "text": "An outside review found that Optum's Genoa pharmacies were counted as specialty and mail pharmacies. As first published on 23 November 2026, the headline share was 28.7% (66,844 arrangements) and the three largest owners held 62,436. Every figure was recounted from the same registry file and checked by a second, independent count. The share is 27.6% (64,258 of 232,731), and the three largest owners hold 59,850. From October 2023 to November 2026, Genoa's pharmacies in the registry rose by 248 while the other insurer-owned pharmacies fell by 29.",
+      "source": "The piece's comparison table (/writing/whose-pharmacies/); the note it replaces, git show origin/main:src/pages/writing/whose-pharmacies/index.astro",
+      "check": "src/data/registry/whose-2026-11.json band: headline share 0.276 (64,258 of 232,731), big3 59,850; first_published 0.287 (66,844), big3 62,436; pharmacy counts Genoa +248 and other insurer-owned -29 from 2023-10 to 2026-11 (as the removed aside computed them). The removed note on /writing/whose-pharmacies/ said the same; the page now carries the corrected text."
+    },
+    {
+      "id": "C25",
+      "page": "/corrections/",
+      "text": "The page's short description, which search engines and AI assistants read, said the share covered every pharmacy these companies own. It covers the pharmacies whose names tie them to these companies' mail, specialty and infusion businesses, with Optum's Genoa pharmacies counted apart, and the description says so. The first version's share, with Genoa counted in, is the first row of the piece's comparison table.",
+      "source": "The owners each name is matched to (repo:registry/blob/main/tools/insurer.py); the note it replaces, git show origin/main:src/pages/writing/whose-pharmacies/index.astro",
+      "check": "The removed note on /writing/whose-pharmacies/ said the same; the page now carries the corrected text."
+    },
+    {
+      "id": "C26",
+      "page": "/corrections/",
+      "text": "The first published owners table, and the sentence under it, named CarelonRx beside BioPlus for Elevance. Elevance is BioPlus only, the pharmacies its row counts.",
+      "source": "tools/insurer.py (repo:registry/blob/main/tools/insurer.py); the note it replaces, git show origin/main:src/pages/writing/whose-pharmacies/index.astro",
+      "check": "The first published page (commit 2c48c44) used the key 'Elevance (CarelonRx, BioPlus)' and its sentence named CarelonRx and BioPlus; the removed note said 'Elevance is now BioPlus only'; the current page and whose-2026-11.json say 'Elevance (BioPlus)'."
+    },
+    {
+      "id": "C27",
+      "page": "/corrections/",
+      "text": "The close claimed more than the registry shows, and the first version made statements on distance, hospitals and ending rates that the registry cannot support. The close makes only the state-line claim, and the statements on distance, hospitals and ending rates that the registry could not support are cut. The figures the page still gives on hospitals and ending rates are counted from the registry's own dates.",
+      "source": "What the registry records (repo:registry#readme); the note it replaces, git show origin/main:src/pages/writing/whose-pharmacies/index.astro",
+      "check": "The close (Why it matters) makes only the state-line claim. The statements cut are those of the first version that the registry could not support; the page's remaining hospital counts and ending rates are computed from the registry's own begin and termination dates (src/data/registry/whose-2026-11.json, tools/whose_facts.py). The removed note said the statements on distance, hospitals and ending rates the registry cannot support are cut."
+    },
+    {
+      "id": "C28",
+      "page": "/corrections/",
+      "text": "The opening line said the networks run through these pharmacies, and the note that sets this rebuild beside Drug Channels' count named a cause for the remaining gap. Neither does any longer.",
+      "source": "Drug Channels, 2 June 2026 (https://www.drugchannels.net/2026/06/the-340b-contract-pharmacy-market-in.html); the note it replaces, git show origin/main:src/pages/writing/whose-pharmacies/index.astro",
+      "check": "The removed note on /writing/whose-pharmacies/ said the same; the page now carries the corrected text."
+    },
+    {
+      "id": "C29",
+      "page": "/corrections/",
+      "text": "The note on how far this rebuild falls short of counts made from the live file said \"at least 7%\". It says \"at least 6.6%\", as the registry history's notes do.",
+      "source": "The registry history's notes (repo:registry#readme: \"2.5 to at least 6.6% lower in the years checked\"); the note it replaces, git show origin/main:src/pages/writing/whose-pharmacies/index.astro",
+      "check": "The README says 'at least 6.6%'; the article's limits paragraph says '2.5% to at least 6.6% fewer'. The old note's further explanation (a published count of 'more than 140,000') is left out of the log: no public source for it was found."
+    },
+    {
+      "id": "C30",
+      "page": "/corrections/",
+      "text": "The essay said no copies are made anywhere. The file is not uploaded, but the browser does write a result on your computer, and the sentence says that.",
+      "source": "Schedule Designer (/tools/schedule-designer/); the note it replaces, git show origin/main:src/content/what-are-we-renting.md",
+      "check": "The removed note on /writing/what-are-we-renting/ said the same; the page now carries the corrected text."
+    },
+    {
+      "id": "C31",
+      "page": "/corrections/",
+      "text": "It said the checks show where a file went. They show whether a page sends anything while you watch, and cannot prove it never will.",
+      "source": "The three checks (/writing/check-a-page/); the note it replaces, git show origin/main:src/content/what-are-we-renting.md",
+      "check": "The removed note on /writing/what-are-we-renting/ said the same; the page now carries the corrected text."
+    },
+    {
+      "id": "C32",
+      "page": "/corrections/",
+      "text": "It said each figure on ClinX is attached to its official link. Calculated figures and group totals link to the page or the method they come from.",
+      "source": "What are we renting? (/writing/what-are-we-renting/); the note it replaces, git show origin/main:src/content/what-are-we-renting.md",
+      "check": "The removed note on /writing/what-are-we-renting/ said the same; the page now carries the corrected text."
+    },
+    {
+      "id": "C33",
+      "page": "/corrections/",
+      "text": "The first item on the list of what browsers cannot do left unsaid which record it meant. It says plainly that it means the shared record.",
+      "source": "The essay (/writing/what-are-we-renting/); the note it replaces, git show origin/main:src/content/what-are-we-renting.md",
+      "check": "The removed note on /writing/what-are-we-renting/ said the same; the page now carries the corrected text."
+    },
+    {
+      "id": "C34",
+      "page": "/corrections/",
+      "text": "Check 2 said an empty list means nothing was sent while you worked. It says an empty list means the page made no request while the panel was open.",
+      "source": "Chrome DevTools: the Network panel (https://developer.chrome.com/docs/devtools/network); the note it replaces, git show origin/main:src/content/sends-nothing.md",
+      "check": "The removed note on /writing/check-a-page/ said the same; the page now carries the corrected text."
+    },
+    {
+      "id": "C35",
+      "page": "/corrections/",
+      "text": "Check 3 said connect-src 'none' means the page may open no connection at all. It blocks connections the page's code opens in the background, but not the whole tab being sent to another address. The article says so, and describes the tool count the same way.",
+      "source": "MDN: connect-src (https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/connect-src); the note it replaces, git show origin/main:src/content/sends-nothing.md",
+      "check": "The removed note on /writing/check-a-page/ said the same; the page now carries the corrected text."
+    },
+    {
+      "id": "C36",
+      "page": "/corrections/",
+      "text": "The article said the policy refuses every connection the page's code tries to open. It refuses background connections; the limit on a redirect of the whole tab, stated further down, sits beside it.",
+      "source": "MDN: what connect-src covers (https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/connect-src); the note it replaces, git show origin/main:src/content/no-phi.md",
+      "check": "The removed note on /writing/no-phi/ said the same; the page now carries the corrected text."
+    },
+    {
+      "id": "C37",
+      "page": "/corrections/",
+      "text": "It said the eight unused columns are discarded. They are read with the row and dropped before the totals code runs.",
+      "source": "The demonstration page (/writing/no-phi/demo/); the note it replaces, git show origin/main:src/content/no-phi.md",
+      "check": "The removed note on /writing/no-phi/ said the same; the page now carries the corrected text."
+    },
+    {
+      "id": "C38",
+      "page": "/corrections/",
+      "text": "The heading of that part said the browser stops the page from sending anything. It speaks of opening connections.",
+      "source": "MDN: connect-src (https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/connect-src); the note it replaces, git show origin/main:src/content/no-phi.md",
+      "check": "The removed note on /writing/no-phi/ said the same; the page now carries the corrected text."
+    },
+    {
+      "id": "C39",
+      "page": "/corrections/",
+      "text": "It said everything that runs is in four files. The site's four layout scripts run too, and the article counts them.",
+      "source": "The article (/writing/no-phi/); the note it replaces, git show origin/main:src/content/no-phi.md",
+      "check": "The removed note on /writing/no-phi/ said the same; the page now carries the corrected text."
+    },
+    {
+      "id": "C40",
+      "page": "/corrections/",
+      "text": "The article said the check does not search for dates. It skips numbers, Excel dates and dates written like 2024-03-14; other dates typed as text are searched, and the article says so.",
+      "source": "The article (/writing/cleaner-copy/); the note it replaces, git show origin/main:src/content/cleaner-copy.md",
+      "check": "The removed note on /writing/cleaner-copy/ said the same; the page now carries the corrected text."
+    },
+    {
+      "id": "C41",
+      "page": "/corrections/",
+      "text": "The article listed only some of what Inspect Document removes. It also names hidden rows and columns and headers and footers among what it removes, and macros among what it reports and leaves.",
+      "source": "Microsoft: Remove hidden data and personal information by inspecting documents, presentations, or workbooks (https://support.microsoft.com/en-us/office/remove-hidden-data-and-personal-information-by-inspecting-documents-presentations-or-workbooks-356b7b5d-77af-44fe-a07f-9aa4d085966f); the note it replaces, git show origin/main:src/content/inside-a-workbook.md",
+      "check": "The removed note on /writing/inside-a-workbook/ said the same; the page now carries the corrected text."
+    },
+    {
+      "id": "C42",
+      "page": "/corrections/",
+      "text": "The article said the Save dialog opens in Edge and Chrome and nowhere else. The page checks whether the browser offers the dialog, not which browser it is, and the article now puts it that way.",
+      "source": "Schedule Designer (/tools/schedule-designer/); the note it replaces, git show origin/main:src/content/schedule-designer.md",
+      "check": "The removed note on /writing/saved-as-a-workbook/ said the same; the page now carries the corrected text."
+    },
+    {
+      "id": "C43",
+      "page": "/corrections/",
+      "text": "Under “Every figure has a source”, the home page said: “Nothing is corrected or estimated.” Filed figures are kept as filed and nothing is estimated. Measures are calculated from the filed figures, and small patient counts are withheld.",
+      "source": "src/pages/index.astro (How the work is done); /methods/",
+      "check": "git diff origin/main -- src/pages/index.astro shows the old and new sentence; Methods withholds patient counts from 1 to 15."
+    },
+    {
+      "id": "C44",
+      "page": "/corrections/",
+      "text": "This page said every figure is copied from a public record and links to the page or file it came from, that nothing is corrected or estimated, and that every organization's figures are shown as filed or as published. It now tells three kinds of figure apart: a filed one cites the public file it was read from, a calculated one the page it uses, and a group total the method. Nothing is estimated: a cell a state withheld stays blank, and in a column that counts patients a number from 1 to 15 is withheld.",
+      "source": "src/pages/about/index.astro (How it works, Independence); /methods/",
+      "check": "git diff origin/main -- src/pages/about/index.astro shows the old and new sentences; Methods withholds patient counts from 1 to 15; the Data page says withheld cells are left blank."
+    },
+    {
+      "id": "C45",
+      "page": "/corrections/",
+      "text": "The description of the 340B dataset that search engines read said every figure stays as filed, with no correction or estimate. It now matches the page: filed figures stay as filed, cells withheld to protect small numbers are left blank rather than estimated, and the measures come from the filed figures.",
+      "source": "src/lib/structured-data.ts datasetNode; /data/ lede",
+      "check": "git diff origin/main -- src/lib/structured-data.ts shows the old and new Dataset description; dist/data/index.html JSON-LD carries the new text, matching the page's lede."
+    },
+    {
+      "id": "C46",
+      "page": "/corrections/",
+      "text": "The description of ClinX that search engines read, on the home page, said every figure links to the public file it came from. It now names three cases: a filed figure links to the file it was read from, a calculated one to the page it uses, and a group total to the method.",
+      "source": "src/lib/structured-data.ts (WebSite description); /methods/; /data/",
+      "check": "git diff origin/main -- src/lib/structured-data.ts shows the old WebSite description ('Every figure links to the public file it came from') and the new one; the home page's JSON-LD (dist/index.html, siteNode in src/pages/index.astro) carries it; Methods and the Data page describe filed and calculated figures."
+    },
+    {
+      "id": "C47",
+      "page": "/corrections/",
+      "text": "The Maine source paragraph said that what is public, and what this dataset holds, is the Maine Health Data Organization's first report. The law also has that office post each hospital's own report; the paragraph now says this dataset holds the office's summary report, not the hospitals' own reports.",
+      "source": "METHODS.md, Maine source (dataset v0.9.0 vs v0.9.1); CHANGELOG.md 0.9.1",
+      "check": "git -C clinx-340b diff v0.9.0 v0.9.1 -- METHODS.md: 'What is public, and what this dataset holds, is MHDO's first report' becomes 'This dataset holds MHDO's first summary report, not the hospitals' own reports'; the same paragraph says § 1728 has MHDO post each hospital's report. /methods/ in dist renders the v0.9.1 text."
+    },
+    {
+      "id": "C48",
+      "page": "/corrections/",
+      "text": "The description of Title 22, § 1728 of the Maine statutes left out two of its parts. It now names the second yearly hospital report that begins on July 1, 2026, and the three bodies the summary report is submitted to.",
+      "source": "METHODS.md, Maine source (v0.9.0 vs v0.9.1); CHANGELOG.md 0.9.1",
+      "check": "The v0.9.1 paragraph adds the second yearly hospital report beginning July 1, 2026, and the three bodies MHDO submits its summary report to (Office of Affordable Health Care, Maine Prescription Drug Affordability Board, the joint standing committee); v0.9.0 had neither."
+    },
+    {
+      "id": "C49",
+      "page": "/corrections/",
+      "text": "It said the Maine report's tables give no figure for any single hospital. The tables name no hospital, but where a drug row's hospital count is 1, its acquisition cost and estimated savings are one hospital's figures for that drug, and the report does not say which hospital.",
+      "source": "METHODS.md, Maine attachments (v0.9.0 vs v0.9.1); CHANGELOG.md 0.9.1",
+      "check": "v0.9.0: 'the report's tables give no figure for any single hospital'; v0.9.1: tables 'name no hospital' and 'Where a drug row's hospital count is 1, its acquisition cost and estimated savings are one hospital's figures for that drug, and the report does not say which hospital.'"
+    },
+    {
+      "id": "C50",
+      "page": "/corrections/",
+      "text": "Section 10 said each law row's quote gives the words of the saved text the row rests on. A quote is one passage that names the program; a row's words can also rest on other passages, on the row's second saved page, or, where they name another law in the table, on that law's saved text, and the section says so.",
+      "source": "METHODS.md section 10, The words in a row (v0.9.0 vs v0.9.1); CHANGELOG.md 0.9.1",
+      "check": "v0.9.0: each row's quote 'gives the words of the saved text it rests on'; v0.9.1: the quote 'is one passage of the row's saved text that names the program', and the words can rest on other passages, the row's second saved page, or another law's saved text."
+    },
+    {
+      "id": "C51",
+      "page": "/corrections/",
+      "text": "Maine's one record was described as a report of statewide totals. Its drug-table figures are totals across the hospitals that named each drug, and a row's hospital count can be 1.",
+      "source": "DATA_DICTIONARY.md, Maine (v0.9.0 vs v0.9.1); CHANGELOG.md 0.9.1",
+      "check": "v0.9.0: MHDO's first report 'of statewide totals for' the 27 hospitals; v0.9.1: 'on' the 27 hospitals, adding 'Its drug-table figures are totals across the hospitals that named each drug, and a row's hospital count can be 1.' /data/ in dist renders the v0.9.1 sentence."
+    }
+  ]
+}

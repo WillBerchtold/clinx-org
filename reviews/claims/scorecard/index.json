@@ -1,9 +1,9 @@
 {
   "template": "scorecard/index",
-  "hash": "sha256:45435894252da90c8a3a7ea16d4de154d386febea230e693e67bcd0ef0cf9609",
+  "hash": "sha256:47b088a873bfb5d7b525bfead4b0e6e2ab9dcd3a45272198d261dd8d5ff1228c",
   "date": "2026-12-04",
   "builder": {
-    "agent": "git:4776be9"
+    "agent": "git:2ef5f1d"
   },
   "attack": {
     "id": "attack-2026-12-04-scorecard-atlas-map",
@@ -13,9 +13,9 @@
   "verify": {
     "checker": {
       "role": "checker",
-      "agent": "checker-claims-scorecard-atlas-03",
-      "date": "2026-12-04",
-      "run": "a497325dc6009e575"
+      "agent": "checker-corr-rb-c",
+      "run": "addd19f7891fb17f2",
+      "date": "2026-12-04"
     },
     "verdict": "PASS",
     "points": [
@@ -24,51 +24,57 @@
         "claim": "Indiana's map sentence says nothing is posted",
         "finding": "upheld",
         "fixed": true,
-        "note": "MAP_NOTES.IN at 6c0abf0 is still 'The state's page for these reports held a report file on December 4, 2026.' It says no more than the builder's reading supports, a linked file named as the 340B report with no figure quoted, and it fits Indiana's status 'law' and the key. I could not open the state page; the builder's reading and the attack's reading agree a file dated 11-15-26 is there."
+        "note": "dist/scorecard/ at 2ef5f1d: 'The state's page for these reports held a report file on December 4, 2026.' This is the same as main, and the diff does not touch src/lib/scorecard-hub.ts or states.ts. Doubt carried from main: I could not open the state page."
       },
       {
         "id": "A2",
         "claim": "Solid key 'Every filer's report posted' does not fit Vermont",
         "finding": "dismissed",
-        "note": "A hospital that did not report filed nothing, so it is not a filer. Clinics outside Vermont's law are not filers either. The key says the same as main's group heading \"Each filer's own report is posted\" (states.ts line 41, same on main)."
+        "note": "Unchanged at 2ef5f1d (key 'Every filer's report posted', group 'Each filer's own report is posted'). A hospital that did not report filed nothing, so it is not a filer; clinics outside the law are not filers."
       },
       {
         "id": "A3",
         "claim": "Vermont 'Each hospital's' when one did not report",
         "finding": "upheld",
         "fixed": true,
-        "note": "At 6c0abf0, MAP_NOTES.VT and C31 read \"Each reporting hospital's one-page financial detail for its 2025 fiscal year. The state marks it draft.\" That fits the registry's listingNote (one hospital did not report in 2026 for FY 2025), which the row still prints. The wording was the same on main before this fix."
+        "note": "dist at 2ef5f1d: 'Each reporting hospital's one-page financial detail for its 2025 fiscal year. The state marks it draft.' The row still prints the Board's line about the one hospital that did not report."
       },
       {
         "id": "A4",
         "claim": "Minnesota '26 rows in two years' reads as 26 in all",
         "finding": "upheld",
         "fixed": true,
-        "note": "public/data/filings.csv has 26 Minnesota state_report_row rows for 2024 and 26 for 2023. buildReportViews leaves out the earlier year, so the latest year is 2024 with 26 rows. countIn now prints '26 rows in the latest year', which is true, and C19 matches."
+        "note": "dist at 2ef5f1d: 'In the scorecard: 26 rows in the latest year'. filings.csv is untouched by the diff (26 Minnesota rows for 2024)."
       },
       {
         "id": "A5",
         "claim": "Colorado sentence drops fiscal year 2024",
         "finding": "dismissed",
-        "note": "This is an omission, not an error. The due date July 1, 2026 matches publicNow. The year is now only in the open file. Logged for the page's later pass."
+        "note": "Unchanged at 2ef5f1d ('The first figures were due to the state on July 1, 2026.'). An omission, not an error; logged for the page's later pass, as on main."
       },
       {
         "id": "A6",
         "claim": "Ohio sentence drops 'ID and no name'",
         "finding": "dismissed",
-        "note": "This is an omission. Calendar year 2025 and workbook match publicNow. 'As a workbook' is soft where a filer has two, but it is not false. Logged."
+        "note": "Unchanged at 2ef5f1d. An omission; 'posted as a workbook' is soft but not false."
       },
       {
         "id": "A7",
         "claim": "Rhode Island 'with every schedule' overstates",
         "finding": "dismissed",
-        "note": "The words come from the registry's publicNow and describe what the state posts, not what the scorecard loads. Main's row printed the same words (states.ts line 117, same on main). Logged."
+        "note": "Unchanged at 2ef5f1d; the words describe what the state posts and come from the registry's publicNow. Logged, as on main."
       },
       {
         "id": "A8",
         "claim": "Illinois date is a reading",
         "finding": "dismissed",
-        "note": "'Can be expected by August 1, 2027' matches publicNow, and stands says it is a reading of the dates. Main's row printed the same words. Low; the act page needs re-reading on the later pass."
+        "note": "Unchanged at 2ef5f1d; matches publicNow, and 'stands' says it is a reading. Low; the act page still needs re-reading."
+      },
+      {
+        "id": "R1",
+        "claim": "Removed: the 1 December 2026 correction note (every figure links to its file; the laws heading)",
+        "finding": "dismissed",
+        "note": "Not a new claim. The note is in log entries scorecard-2026-12-01-links and -laws. -laws matches the note (11 items, the left-out file). The 'now' of -links differs from the note: it says the sentence is gone and each count links to what it is counted from. That is true of dist/scorecard/: the 6 and 5 link to 340b-reporting-states.json, the 4 to #kinds and the 77 to /laws/, and 'every figure' does not appear on the page. Claims row C18 (the note) is removed. The only other source change is a doc comment."
       }
     ]
   },
@@ -76,32 +82,5 @@
   "corrections": {
     "date": "2026-12-04",
     "note": "Indiana's sentence on the map said nothing was posted; the state's page held a report file when read on December 4, 2026, and the sentence now says so. Vermont's sentence says each reporting hospital, since the state's list names one that did not report. Minnesota's count line says 26 rows in the latest year, where it said 26 rows in two years. The registry's own text for Indiana still says none has been posted and is owed a correction of its own."
-  },
-  "carry": {
-    "from": "sha256:690cda6f159c359d20f223c0c9f41b219040c02edf807f61d6d485e8d8c5c194",
-    "reviewedAt": "sha256:690cda6f159c359d20f223c0c9f41b219040c02edf807f61d6d485e8d8c5c194",
-    "base": "d356eda888766b3b79abba3ec69bff2de2abf47d",
-    "head": "8c910d155044a0204a59c6056e87063e2ec8b584",
-    "output": "identical",
-    "baseDigest": "sha256:cce340153163adaa3b2c76c1940767e484601a4d3c009853784ee19c77d2fc73",
-    "digest": "sha256:cad8a11fd09c19a29f39cb7d3b0c0615c078363d107449bd0070ab7701fa81b2",
-    "context": "sha256:7e23ec37759707de67a43448505d205eae3817fd7e15708563307b6f6ff4c46f",
-    "stamp": {
-      "from": {
-        "version": "0.8.0",
-        "commit": "3338c8a"
-      },
-      "to": {
-        "version": "0.9.1",
-        "commit": "2482b6c"
-      }
-    },
-    "rerun": {
-      "role": "checker",
-      "agent": "checker-sync-091-rerun",
-      "run": "abec20b5d96cab93c",
-      "date": "2026-12-04",
-      "outcome": "sha256:9fc4116bf88311ee7dcb05069155b749e60ac1fe1a079a8a8c1b70b188cef71e"
-    }
   }
 }

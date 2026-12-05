@@ -73,7 +73,3 @@ The copy is for building scripts and layouts. Its totals and trends are randomiz
 It does not protect a computer that is already compromised. Malware, or a browser extension with permission to read pages, can see the file however the page is built.
 
 This article describes how a tool works. Whether a copy may be given to an AI assistant, or to any outside service, is a decision for whoever is responsible for that at your organization. The tool reports what it replaced, what it listed and what it could not check, so that person has something to decide with.
-
-## Corrections, 1 Dec 2026
-
-The article said the check does not search for dates. It skips numbers, Excel dates and dates written like 2024-03-14; other dates typed as text are searched. The article now says so.

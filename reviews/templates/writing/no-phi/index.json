@@ -1,130 +1,23 @@
 {
   "template": "writing/no-phi/index",
   "kind": "correction",
-  "hash": "sha256:9f3bbdf22f3b9efd210c07edacdf66c6cc2f1575ba928e2c19b755d48a4ad59f",
-  "date": "2026-12-01",
+  "hash": "sha256:3df9220f08d23f2588981c957c9e6381898c027fa286ec477028ee59f81a34ec",
+  "date": "2026-12-04",
   "verdict": "FAIL",
   "reviewer": {
     "role": "checker",
-    "agent": "checker-claims-pages-B",
-    "run": "a8da78273b4159cc5",
-    "date": "2026-12-01"
+    "agent": "checker-corr-rb-a",
+    "run": "ac2e018f32385ec01",
+    "date": "2026-12-04"
   },
   "builder": {
-    "agent": "git:05ad25e"
+    "agent": "git:2ef5f1d"
   },
   "samples": [
     "/writing/no-phi/"
   ],
   "fixSize": "M",
-  "summary": "The article says the code is public ('all of them are public') but links to none of it, and it has no side panel and non-sober shared radii; none of the failures comes from the branch's text change.",
-  "rubric": {
-    "U1": {
-      "result": "PASS",
-      "note": "First screen: 'Your clinic has a complex pharmacy claims CSV export and needs simple questions answered', then the patient ID and date-of-birth risk. The reader is a clinic, and the problem is plain."
-    },
-    "U2": {
-      "result": "N/A",
-      "note": "Article, not a data page (tables [], dollars 0)."
-    },
-    "U3": {
-      "result": "FAIL",
-      "note": "The page says 'The source code is public for anyone who wants to read it' and 'all of them are public' (the branch-edited sentence about the four files plus the site's four layout scripts), but links.total is 2 and no link on the page leads to the code or to a named file list. The reader cannot reach what the article tells them to check. The missing link is untouched by the change; the changed sentence keeps the unsupported 'all public' claim.",
-      "fix": [
-        "src/content/no-phi.md, 'The demo also runs no outside code' paragraph and 'How to check it yourself': link the public repository (or list the four totals files and four layout scripts by name with links).",
-        "Same file: say once which repository path holds them."
-      ]
-    },
-    "U4": {
-      "result": "N/A",
-      "note": "Article, not a data page. The only figures are the five-column and thirteen-column counts in the text, which agree with each other (13 minus 5 = 8 'other eight')."
-    },
-    "U5": {
-      "result": "PASS",
-      "note": "Headings say what each part covers (Only five columns are used, The browser stops the page from opening connections, Where this stops helping)."
-    },
-    "S1": {
-      "result": "PASS",
-      "note": "gapHistogram: 16 px x21, 32 px x6, 56 px x1, 20 px x1 (end card); all of one kind are equal."
-    },
-    "S2": {
-      "result": "PASS",
-      "note": "noteGaps is empty; there is no note under a card or table."
-    },
-    "S3": {
-      "result": "PASS",
-      "note": "Same article form as siblings: trail, title, byline, one column, end card. Doubt: the right 40 percent is empty at 1366 (see D3)."
-    },
-    "T1": {
-      "result": "PASS",
-      "note": "scrollWidth 1366 at 1366 and 375 at 375; scrollers [] and tooWide []."
-    },
-    "T2": {
-      "result": "N/A",
-      "note": "No tables on the page."
-    },
-    "D1": {
-      "result": "PASS",
-      "note": "No dollar figures on the page (dollars all zero)."
-    },
-    "D2": {
-      "result": "PASS",
-      "note": "jsOff: 5541 characters with JS and 5541 without; figuresMissingWithoutJs is empty."
-    },
-    "D3": {
-      "result": "FAIL",
-      "note": "asideNav false: no right-side panel with way back and sibling choices. The demo link sits only in the end card. Untouched by the change.",
-      "fix": [
-        "src/pages/writing/no-phi/index.astro: add the section's right-side panel (way back to Writing plus sibling articles and the demo)."
-      ]
-    },
-    "D4": {
-      "result": "N/A",
-      "note": "The page does not ask the reader to pick a state."
-    },
-    "Q1": {
-      "result": "FAIL",
-      "note": "At 1366 it matches whose-pharmacies on typography and heading hierarchy but has no visual (for example a diagram of the five columns kept versus eight dropped). The new 'Corrections, 1 Dec 2026' is a plain paragraph at the foot with no byline link or panel, below the reference.",
-      "fix": [
-        "src/pages/writing/no-phi/index.astro: add a small readout of the 13 columns showing the five used and eight dropped.",
-        "Same file: link a 'Corrected 1 December 2026' byline item to the corrections section."
-      ]
-    },
-    "Q2": {
-      "result": "FAIL",
-      "note": "measure radii: 999px (skip-link and nav pill x10), 20px (nav-panel x2), 14px (a x10), 28px (.prod.article-end), 50% (dot); 6px for code is allowed. Untouched by the change: the radii are shared.",
-      "fix": [
-        "Shared unit (nav and skip-link styles): replace 999px, 14px and 20px radii with 6 to 10 px.",
-        "src/styles/article.css .article-end: 28px to 10px."
-      ]
-    },
-    "Q3": {
-      "result": "PASS",
-      "note": "lowContrastCount 0; the 1366-dark shot shows readable text, a legible code chip and an end card in the dark palette."
-    },
-    "Q4": {
-      "result": "PASS",
-      "note": "Wording is plain. The Corrections paragraph is long (five sentences, about 90 words) and restates the body changes, which is its purpose; not scored as a repeat. Doubt: the cross-reference 'see Where this stops helping below' adds a navigation sentence."
-    }
-  },
-  "shots": {
-    "1366-light": {
-      "path": "templates/writing/no-phi/index/2311d27e9fb6/1366-light.jpg",
-      "sha256": "sha256:623bc63cf7f8acb5e621da044378a72d06f4a1913a4c00e09f2f738904e5b854"
-    },
-    "1366-dark": {
-      "path": "templates/writing/no-phi/index/2311d27e9fb6/1366-dark.jpg",
-      "sha256": "sha256:7bb739077d49246f9b75c03438e5ae7daeb0b01eca2b8a8063ffd070f4dedd78"
-    },
-    "375-light": {
-      "path": "templates/writing/no-phi/index/2311d27e9fb6/375-light.jpg",
-      "sha256": "sha256:eaebff79003446daf6c957ee1872f0d47a5c5e1b19ba53037a43174a7863cc15"
-    },
-    "375-dark": {
-      "path": "templates/writing/no-phi/index/2311d27e9fb6/375-dark.jpg",
-      "sha256": "sha256:8ff38314ae5627b397815ff4bf70bc10184e63070870ff665fa593e47404fdce"
-    }
-  },
+  "summary": "The diff only removes the trailing Corrections section and adds the footer link; the article still claims public code without linking it, and has no side panel or visual.",
   "correction": {
     "previous": {
       "source": "reviews/_sweep-at-start.json",
@@ -138,34 +31,117 @@
     ]
   },
   "corrections": {
-    "date": "2026-12-01",
-    "note": "The policy sentence now says background connections and puts the redirect limit beside it; the heading says opening connections; unused columns are read and dropped; the four layout scripts are counted."
+    "date": "2026-12-04",
+    "note": "The live page carried a dated 'Corrections, 1 Dec 2026' section at its end (background connections, unused columns read and dropped, the heading, the four layout scripts). It now ends with 'Where this stops helping'; the corrected wording stays in the body and the four entries are in the public log at /corrections/ (no-phi-2026-12-01-policy, -columns, -heading, -files), linked from the footer."
   },
-  "carry": {
-    "from": "sha256:2311d27e9fb6a64e6bb9d91fb53b3aa9da16bf7da5c9803959a5e0b121b7e5e0",
-    "reviewedAt": "sha256:2311d27e9fb6a64e6bb9d91fb53b3aa9da16bf7da5c9803959a5e0b121b7e5e0",
-    "base": "d356eda888766b3b79abba3ec69bff2de2abf47d",
-    "head": "8c910d155044a0204a59c6056e87063e2ec8b584",
-    "output": "identical",
-    "baseDigest": "sha256:93d17cb2db0bbd566421b8de20318306f283f36ac9c1639fe197bbddcda55660",
-    "digest": "sha256:048fcada4b38aa4b5aed828f6309a2ad16c9adaf1690c701c6bfbbb82138dac8",
-    "context": "sha256:7e23ec37759707de67a43448505d205eae3817fd7e15708563307b6f6ff4c46f",
-    "stamp": {
-      "from": {
-        "version": "0.8.0",
-        "commit": "3338c8a"
-      },
-      "to": {
-        "version": "0.9.1",
-        "commit": "2482b6c"
-      }
+  "delta": {
+    "of": "sha256:2311d27e9fb6a64e6bb9d91fb53b3aa9da16bf7da5c9803959a5e0b121b7e5e0",
+    "run": "a8da78273b4159cc5",
+    "diff": "03059b3..2ef5f1d",
+    "fixed": []
+  },
+  "rubric": {
+    "U1": {
+      "result": "PASS",
+      "note": "carried from a8da78273b4159cc5; untouched by the diff. sample1-1366-light opens 'Your clinic has a complex pharmacy claims CSV export...'."
     },
-    "rerun": {
-      "role": "checker",
-      "agent": "checker-sync-091-rerun",
-      "run": "abec20b5d96cab93c",
-      "date": "2026-12-04",
-      "outcome": "sha256:27e67bea5ee5e0fa34889779092d50fcd126207686c7bf6f3e8ae875d33b04e9"
+    "U2": {
+      "result": "N/A",
+      "note": "carried from a8da78273b4159cc5; untouched by the diff. Article, not a data page."
+    },
+    "U3": {
+      "result": "FAIL",
+      "note": "carried from a8da78273b4159cc5; untouched by the diff. The page still says 'all of them are public' and 'The source code is public for anyone who wants to read it' but links to none of it (re-measured links.total 2, external 0).",
+      "fix": [
+        "src/content/no-phi.md, 'The demo also runs no outside code' paragraph and 'How to check it yourself': link the public repository, or name the four totals files and four layout scripts with links."
+      ]
+    },
+    "U4": {
+      "result": "N/A",
+      "note": "carried from a8da78273b4159cc5; untouched by the diff. Article, not a data page."
+    },
+    "U5": {
+      "result": "PASS",
+      "note": "Re-checked at 3df9220f08d2: headings say what each part covers; the article closes on 'Where this stops helping' with no restating section."
+    },
+    "S1": {
+      "result": "PASS",
+      "note": "Re-measured at 1366 and 375: 16 px x20, 32 px x5, 24 px x1, 56 px x1; the 6 px gap is strong-to-p in the end card. Each kind is uniform."
+    },
+    "S2": {
+      "result": "PASS",
+      "note": "Re-measured: noteGaps [] at both widths."
+    },
+    "S3": {
+      "result": "PASS",
+      "note": "sample1-1366-light full page: the article ends on '...responsible for that at your organization.', then the 'Try it' end card and the footer with Corrections. Nothing orphaned where the section stood; same article form as the siblings."
+    },
+    "T1": {
+      "result": "PASS",
+      "note": "Re-measured: pageScrollWidth 1366 and 375; scrollers [] and tooWide []."
+    },
+    "T2": {
+      "result": "N/A",
+      "note": "carried from a8da78273b4159cc5; untouched by the diff. No tables."
+    },
+    "D1": {
+      "result": "PASS",
+      "note": "Re-measured: no dollar figures."
+    },
+    "D2": {
+      "result": "PASS",
+      "note": "Re-measured: jsOff 4,964 characters with and without scripts; figuresMissingWithoutJs []."
+    },
+    "D3": {
+      "result": "FAIL",
+      "note": "carried from a8da78273b4159cc5; untouched by the diff. Re-measured asideNav false.",
+      "fix": [
+        "src/pages/writing/no-phi/index.astro: add the section's right-side panel (way back to Writing plus sibling articles and the demo)."
+      ]
+    },
+    "D4": {
+      "result": "N/A",
+      "note": "carried from a8da78273b4159cc5; untouched by the diff. No state choice."
+    },
+    "Q1": {
+      "result": "FAIL",
+      "note": "Re-judged because the diff removed the foot paragraph the earlier note cited. The plain Corrections paragraph is gone. Still below whose-pharmacies at 1366: one text column with the right 40 percent empty and no visual of the five columns used against the eight dropped.",
+      "fix": [
+        "src/pages/writing/no-phi/index.astro: add a small figure of the 13 columns showing the five used and eight dropped, beside 'Only five columns are used'."
+      ]
+    },
+    "Q2": {
+      "result": "FAIL",
+      "note": "carried from a8da78273b4159cc5; untouched by the diff; kept owed as on main per the brief. Doubt: re-measured at 3df9220f08d2 the radii are 4 (code), 6, 8 and 10 px only; the shared unit on main changed them, not this diff.",
+      "fix": [
+        "No change needed on the current build (radii measured 4/6/8/10 px). Clear Q2 in this page's next full review."
+      ]
+    },
+    "Q3": {
+      "result": "PASS",
+      "note": "Re-measured: lowContrastCount 0 in all four views; consoleErrors []. Of the shots I viewed sample1-1366-light full page; the dark views are judged from the measurement."
+    },
+    "Q4": {
+      "result": "PASS",
+      "note": "Built diff: only the Corrections section and the footer link change. The corrected sentences stand once in the body (seen in the 1366 shot: background connections, eight columns read with the row and dropped, heading 'The browser stops the page from opening connections', four files plus four layout scripts). Low, carried: the cross-reference '(see \"Where this stops helping\" below)' is a navigation phrase. The structured-data.ts changes are not rendered here."
+    }
+  },
+  "shots": {
+    "1366-light": {
+      "path": "templates/writing/no-phi/index/3df9220f08d2/1366-light.jpg",
+      "sha256": "sha256:7d7a059190c66665844b769e8ebadcfd0a6c5e19d60968ca1a57c11553d19590"
+    },
+    "1366-dark": {
+      "path": "templates/writing/no-phi/index/3df9220f08d2/1366-dark.jpg",
+      "sha256": "sha256:8ec94e9b49bca8f97339a7167ab7f96c97702d85a78d7fadaa5e88ffb5db0e5e"
+    },
+    "375-light": {
+      "path": "templates/writing/no-phi/index/3df9220f08d2/375-light.jpg",
+      "sha256": "sha256:7ea41053d0a942e3baf32deae536397241bc1327458014090550c8aebfd72741"
+    },
+    "375-dark": {
+      "path": "templates/writing/no-phi/index/3df9220f08d2/375-dark.jpg",
+      "sha256": "sha256:b38a2fddacfd75d0a6e9f34c4597af3f56f01f1fbe1ef8b0dfda112a94b5a698"
     }
   }
 }

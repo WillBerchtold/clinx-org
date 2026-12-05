@@ -1,93 +1,99 @@
 {
   "template": "bills/index",
-  "hash": "sha256:485840587058816d25355fe8aed03f38b67805a605358bc6333bc4a1c5add2a1",
+  "hash": "sha256:13021751fc8b9914643cf29ee063ef5554a06e2d5df1e6dc0eee0b0efd4b0444",
   "date": "2026-12-04",
   "verdict": "PASS",
   "reviewer": {
     "role": "checker",
-    "agent": "checker-atlas-bills-07",
-    "run": "a845f2286ee0a169d",
+    "agent": "checker-corr-rb-b",
+    "run": "a32edd94e59c714ff",
     "date": "2026-12-04"
   },
   "builder": {
-    "agent": "git:89bfaf5"
+    "agent": "git:2ef5f1d"
   },
   "samples": [
     "/bills/"
   ],
-  "summary": "The bills hub swaps the grid of squares for a map drawn from state outlines. The map's 42 state links are in the HTML and each one also appears in the state table, so a reader can reach every state twice. At 2x, in both themes and at both widths, every code is readable, the key matches the fills and nothing is clipped. Two small things are logged as low findings: the codes set beside the map end about 4 px from the right edge of a 375 px screen, and the VT and NH code boxes overlap slightly. I recomputed the page's headline from its own state table: 208 bills and 36 laws in 25 states. The verdict, a PASS, is signed checker checker-atlas-bills-07 at Fri 4 Dec 2026 13:49 EST.",
+  "summary": "Delta over main's record (hash 48584058..., a carry of the review at ee48ea75... by run a845f2286ee0a169d). The diff removes main's dated correction box of 3 December and its KCorrection import from src/pages/bills/index.astro, and keeps main's KAtlasMap, atlas-map and state-map imports. The box's content is in the log at /corrections/ under /bills/ (six entries dated 2026-12-03). The headline figures, map and tables are main's. Doubts: the guard refused my read-only diff of the two built pages, and the page's lower end, where the box stood, is below the shots' 6,000 px cut, so its removal rests on the source diff and greps of both builds (k-correction 1 on main, 0 here).",
+  "delta": {
+    "of": "sha256:ee48ea7516a6943f9284e770f7c3e21c93c0e3d27910323da605048853a98ab2",
+    "run": "a845f2286ee0a169d",
+    "diff": "03059b3..2ef5f1d",
+    "fixed": []
+  },
   "rubric": {
     "U1": {
       "result": "PASS",
-      "note": "First screen at 1366 (sample1-1366-light-first-screen.png) has the why sentence (a bill that becomes law can change where a 340B drug may be dispensed...) and names the readers: health center and hospital finance and policy staff, and state associations. Unchanged from main."
+      "note": "carried from a845f2286ee0a169d; untouched by the diff. The why sentence and reader line are on the first screen of the new 1366-light shot."
     },
     "U2": {
       "result": "PASS",
-      "note": "Pick: 42 state links on the map and 42 in the state table (curl: each /bills/<state>/ link appears twice). Compare: the states, kinds and years are ranked tables with bars. Change over time: the By year table covers 2024, 2025 and 2026 (filed and became law)."
+      "note": "carried from a845f2286ee0a169d; untouched by the diff. The map, state table, kinds and years tables are in the new shot."
     },
     "U3": {
       "result": "PASS",
-      "note": "Each of the four findings links its source with a retrieval date (the bills data, the bills table, the GPO bill status files). Each table has a Source line under it. The map has a source note. The downloads are bills.csv and 340b-bills.json, both named and dated 4 December 2026."
+      "note": "check-standard --browser --only / (87 kit pages): 'All checks pass.' The findings, tables and downloads keep their sources; the removed box's link to /data/#corrections-bills is gone, and no page on either build links that anchor now."
     },
     "U4": {
       "result": "PASS",
-      "note": "Four findings, each tagged Calculated by ClinX. Recomputed from the page's state table: the Bills column sums to 208 over 42 rows, and Became law sums to 36 over 25 states (IL 2, WA 3, UT 4, OR 3, TN 2, RI 2, VT 2 and 18 states with 1). This matches '36 of the 208 state bills ... in 25 states' and '42 states'. The By year table agrees: 1+141+66=208 filed and 0+25+11=36 became law."
+      "note": "carried from a845f2286ee0a169d; untouched by the diff. The new shot still reads 42 states, 36 of the 208 state bills in 25 states, 63 of 202, and 43 in Congress."
     },
     "U5": {
       "result": "PASS",
-      "note": "Every section and table has a heading that says what it shows: Where the bills are, The states by bills, By kind, By year, Latest steps, Congress and more, How the list is put together. Each opens with a point sentence, for example 'New York has the most, 18 bills. 56 of the state bills passed a chamber...', not a restatement of the rows."
+      "note": "carried from a845f2286ee0a169d; untouched by the diff."
     },
     "S1": {
       "result": "PASS",
-      "note": "From measure.json, the gaps between blocks fall on the scale steps 4, 8, 12, 16, 24, 32 and 56 px at 1366 and on 4, 8, 12, 16, 24 and 32 px at 375. The fractional values (7.8, 7.5, 7 and similar) come from shapes inside the map's SVG (the sample names g.tile-g and a.tile-g). Doubt: the 78.5 px (1366) and 42.5/70.3 px (375) entries are not tied to an element in the sample. I take them to be SVG-internal, and the builder's browser spacing check over 86 kit pages passed. A further measuring command of mine was refused, so I relied on those numbers."
+      "note": "check-standard passes. Re-measured: block gaps on 4, 8, 12, 16, 24, 32 and 56 px at 1366 and 4, 8, 12, 16, 24 and 32 px at 375, as in the earlier record; the same SVG-internal fractions (78.5 px at 1366; 42.5 and 70.3 px at 375)."
     },
     "S2": {
       "result": "PASS",
-      "note": "Measured gaps between table blocks with notes (noteGaps): 32 and 32 px at 1366, 24 and 24 px at 375, so they are even. In the 2x map render, the line under the map and the source note sit below the key at the kit note spacing (KNoted is unchanged from main). No note touches the block above it in any of the four full-page shots."
+      "note": "Re-measured: noteGaps 32 and 32 px at 1366, 24 and 24 px at 375, the same as the earlier record."
     },
     "S3": {
       "result": "PASS",
-      "note": "The title, the way back (Home) and the side panel (Bills and laws, On this page) sit as on the sibling bills pages. The findings strip is four columns and the map section is a split (text left, map right). There is no box inside a box. The map fills its column, 419 px wide at 1366, from x 528 to 947."
+      "note": "carried from a845f2286ee0a169d. KPage's corrections slot is now empty and draws no wrapper (KPage.astro line 52 is a bare slot), so the main column ends on the downloads. Doubt: that end of the page is below the 6,000 px cut of the shots."
     },
     "T1": {
       "result": "PASS",
-      "note": "At 375: scrollWidth 375, no element scrolls sideways and none is too wide. My own measurement: the SVG runs 0 to 375 px and all 51 visible codes lie inside the viewport. At 1366: scrollWidth 1366 and the three tables are 824 px with no scroll."
+      "note": "Re-measured: pageScrollWidth 1366 and 375; scrollers [] and tooWide []; the three tables are 824 px at 1366 and 343 px at 375."
     },
     "T2": {
       "result": "PASS",
-      "note": "The headings are short (Bills, Passed, Became law), and the full titles are in the key under the tables (Passed: 'Passed at least one chamber...'). Figures are right-aligned with bars. At 375 each row becomes a list of lines (State, then Bills, Passed, Became law), shown in sample1-375-light.png. The largest table has 3 value columns. Unchanged from main."
+      "note": "carried from a845f2286ee0a169d; untouched by the diff."
     },
     "D1": {
       "result": "PASS",
-      "note": "The page shows no dollar figure, so no figure can break the rule. measure.json reports 0 figures with cents, 0 long decimal tails and 0 whole-dollar figures at 1366 and at 375. In the screenshots every figure is a count of bills, states or years. The downloads are not money tables, so no 'kept as filed' line is needed."
+      "note": "Re-measured: no dollar figures (withCents 0, longTails [], noCents [])."
     },
     "D2": {
       "result": "PASS",
-      "note": "With scripts off the text length is 8399 against 8399 with scripts on, and no figures go missing. The map's 42 states are each an <a> with an aria-label such as 'XX, Name: N bills, N became law' in the served HTML (curl: 42 labelled state links). The SVG title and desc name every state with a law and every state with bills and no law."
+      "note": "Re-measured: jsOff 7,711 characters with and without scripts; figuresMissingWithoutJs []. The earlier record had 8,399. The difference is in line with the removed box (about 690 characters) less the new footer link."
     },
     "D3": {
       "result": "PASS",
-      "note": "The home page links /bills/ twice (curl count 2), one click away. The side panel has the way back (Home) and the sibling pages (Bills in Congress, Bill family tree, State laws), and asideNav is true at both widths."
+      "note": "carried from a845f2286ee0a169d; asideNav true at both widths."
     },
     "D4": {
       "result": "PASS",
-      "note": "The page leads its 'Pick a state' section with the site's state map, and the state table follows as the second way in. Map links: 42 in the HTML. The builder measured that Tab reaches all 42 at 1366 and at 375, with a 3 px solid outline at a 3 px offset under :focus-visible. My repeat was refused, so I relied on those numbers. Each of the 42 /bills/<state>/ links appears twice (map and table), the same as main's 43x2 + 1x3 link distribution."
+      "note": "carried from a845f2286ee0a169d; untouched by the diff. The map still leads 'Where the bills are' (1366-light shot); the atlas-map stylesheet is loaded on both builds."
     },
     "Q1": {
       "result": "PASS",
-      "note": "Beside /registry/ (7846843b0cdc) and /writing/whose-pharmacies/ (fed0773c8eb8) at 1366: the page has the same display type hierarchy, a readout strip of four large figures with dated sources, a visual that carries the point (the outline map with a three-way key), and tables with bars and annotated point sentences. Nothing on it is plainly below them. The map is smaller than their hero charts, logged as F2."
+      "note": "carried from a845f2286ee0a169d; untouched by the diff."
     },
     "Q2": {
       "result": "PASS",
-      "note": "Radii in use: 4, 6, 8 and 10 px only (measure.json, 1366 and 375). The Calculated by ClinX tag is 4 px, not a pill. There are no filled circles and the key swatches are square (border-radius 0)."
+      "note": "Re-measured: radii 4, 6, 8, 10 px only."
     },
     "Q3": {
       "result": "PASS",
-      "note": "lowContrastCount is 0 in light and in dark at both widths. In the dark 2x render the map inverts correctly: states with a law are light, states with bills and no law are dark with a dashed edge, and states with no bill are navy (IN, AL, LA, SC, AK, CT, DE, MD, DC). The key swatches match in both themes and the codes stay readable on every fill. No element keeps the light theme's colours."
+      "note": "Re-measured: lowContrastCount 0 in all four views."
     },
     "Q4": {
       "result": "PASS",
-      "note": "There is no sentence about how the page works beyond the required reader line. The dated correction now reads 'after the correction it counted 206 in 42' in the past tense, which is consistent with today's 208 in 42. The description says 'A map of the 50 states and the District of Columbia', which is current for the outline map. Nothing is said twice."
+      "note": "The earlier note judged the dated correction box ('after the correction it counted 206 in 42'); that box is gone from the page (grep 'Correction, ' 0, k-correction 0). Its content is in src/data/corrections/log.json under /bills/: six entries dated 2026-12-03 (the 222-in-43 count, the two-year legislatures, the ten non-bills, Oregon HB 3409, Virginia HB 30, Oklahoma HB 2048), which /corrections/ draws and which that template's own review covers. Claims rows for the box were removed from reviews/claims-tables/bills.json with it. Nothing else on the page changed in the source. Lows F1 and F2 carried."
     }
   },
   "findings": [
@@ -96,59 +102,33 @@
       "item": "T1",
       "level": "low",
       "where": "/bills/ map at 375 px",
-      "what": "The codes beside the map (MA, RI, CT, NJ, DE, MD, DC) start at x 948 of a 1000-unit frame. On a full-bleed 375 px map, DC starts at about 355 px and ends about 4 px from the screen edge. Nothing is clipped (measured), but there is almost no margin. This is new with the change."
+      "what": "Carried from a845f2286ee0a169d; untouched by the diff. The codes beside the map (MA, RI, CT, NJ, DE, MD, DC) start at x 948 of a 1000-unit frame; on a full-bleed 375 px map DC ends about 4 px from the screen edge. Nothing is clipped, but there is almost no margin."
     },
     {
       "id": "F2",
       "item": "Q1",
       "level": "low",
       "where": "/bills/ map, 1366 and 375 px",
-      "what": "State codes render at about 9.2 px (1366, 419 px map) and 9.4 px (375) on screen, and the VT and NH code boxes overlap by a few px at both widths. The glyphs do not touch in the 2x render, but the codes are small. I could not compare this with the grid on main because my measuring command against main was refused."
+      "what": "Carried from a845f2286ee0a169d; untouched by the diff. State codes render at about 9.2 px (1366) and 9.4 px (375), and the VT and NH code boxes overlap by a few px at both widths."
     }
   ],
   "shots": {
     "1366-light": {
-      "path": "templates/bills/index/ee48ea7516a6/1366-light.jpg",
-      "sha256": "sha256:631f8b1c69e00b46acd5f4d3a80ab0b301dfb1db34bfc499442f8cf3d9609ba1"
+      "path": "templates/bills/index/13021751fc8b/1366-light.jpg",
+      "sha256": "sha256:baa98d4c384831d18df9416072688dcb9ee3f40b8e65764f2fefd9b93e9e1e72"
     },
     "1366-dark": {
-      "path": "templates/bills/index/ee48ea7516a6/1366-dark.jpg",
-      "sha256": "sha256:003c5c35ca8d65772df966ae75517437974e60e0eb6cd6fd89d6fb9e9363c16e"
+      "path": "templates/bills/index/13021751fc8b/1366-dark.jpg",
+      "sha256": "sha256:6a5f574afe8d88f1702b8de8773a7b0599d9f3687d12e3ca00d48be707ec7bbc"
     },
     "375-light": {
-      "path": "templates/bills/index/ee48ea7516a6/375-light.jpg",
-      "sha256": "sha256:f7bb4b1549081e2b3f3f9351f31f5ed60f32131da9b3acb9890406e071d290ea"
+      "path": "templates/bills/index/13021751fc8b/375-light.jpg",
+      "sha256": "sha256:17a258301469bacefce43ec270a8937def1cc738cb7188f061a9a1d5847c0d8c"
     },
     "375-dark": {
-      "path": "templates/bills/index/ee48ea7516a6/375-dark.jpg",
-      "sha256": "sha256:323474b9b92cc5365078c9b57fdc3e46f16556c6e7ff84552cc8922a32dd07d3"
+      "path": "templates/bills/index/13021751fc8b/375-dark.jpg",
+      "sha256": "sha256:7bf04a9232e9faaa637c6866c6d502185f6032fffcc6b88b3307105171f9c870"
     }
   },
-  "carry": {
-    "from": "sha256:ee48ea7516a6943f9284e770f7c3e21c93c0e3d27910323da605048853a98ab2",
-    "reviewedAt": "sha256:ee48ea7516a6943f9284e770f7c3e21c93c0e3d27910323da605048853a98ab2",
-    "base": "d356eda888766b3b79abba3ec69bff2de2abf47d",
-    "head": "8c910d155044a0204a59c6056e87063e2ec8b584",
-    "output": "identical",
-    "baseDigest": "sha256:f22274f86de488fe2f5826352aeae3e7362c0c2a7f93b415d18ac8abe82bfcf0",
-    "digest": "sha256:a0b24381ba6381bf2523540c22aef96a656adf126bc0d72e187d025999cf3d09",
-    "context": "sha256:6f5128e4857cf0b80e69d92a0ba60fb02d56ac899522639e5fe47dd5d359a3a0",
-    "stamp": {
-      "from": {
-        "version": "0.8.0",
-        "commit": "3338c8a"
-      },
-      "to": {
-        "version": "0.9.1",
-        "commit": "2482b6c"
-      }
-    },
-    "rerun": {
-      "role": "checker",
-      "agent": "checker-sync-091-rerun",
-      "run": "abec20b5d96cab93c",
-      "date": "2026-12-04",
-      "outcome": "sha256:448846d7dcbf87b77ac773af0feb432af159bfe86e393207cd8be9383338d67b"
-    }
-  }
+  "signed": "checker checker-corr-rb-b, Fri Dec 4 19:54:37 EST 2026"
 }

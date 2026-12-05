@@ -1,98 +1,114 @@
 {
   "template": "preview/standard/[...type]",
-  "hash": "sha256:36efc1b453a64f40f80e6d43b915a01503346c09afca3df89c982e3c15af8cb6",
+  "hash": "sha256:a69d0da5312e79627e793e23eeb75aa54c3e73a7930d8402ea72c58467e6400a",
   "date": "2026-12-04",
   "verdict": "PASS",
   "reviewer": {
     "role": "checker",
-    "agent": "checker-kit-kquote-01",
-    "run": "a00c0f363e0ada90e",
+    "agent": "checker-corr-rb-b",
+    "run": "a32edd94e59c714ff",
     "date": "2026-12-04"
   },
   "builder": {
-    "agent": "git:a2b6cd8"
+    "agent": "git:2ef5f1d"
   },
   "samples": [
     "/preview/standard/tool/",
     "/preview/standard/record/",
     "/preview/standard/report/"
   ],
-  "summary": "Delta over the record at 5c1fc6db4810, covering two changes in one branch. (1) KQuote: a quotation as the document printed it (a blockquote with cite, and a source line naming the document, the page and the date), one sample section (id quote) and a parts-list row on the opening page /preview/standard/, STANDARD.md text, rules.mjs quotedWords and dropQuotes (quoted words skipped by the decimals rule and the two repeat rules), tests, and claims row C94. The section point says 'A made-up passage that shows the part. No document says these words.'; the source line links back to the section itself; C94 matches the page. The rule change reaches only the blockquote that opens a div carrying data-k-quote as an attribute name. (2) D1 corrected to dollar figures as filed: dollarsWithLongDecimals replaces dollarsWithoutCents and flags only a dollar figure with three or more decimals; whole dollars, one or two decimals, and unit forms ($409.9M, $4.2 million) pass; no '.00' is added and no cents are forced; the KDoc and KQuote exemptions stay and a quotation's source line is still checked. STANDARD.md, RUBRIC.md, the README measure line and the reference page's D1 label (now 'D1 Dollar figures as filed') match the rule; the old label and the word 'cents' are on no built page of /preview/standard. vitest tests/standard.test.ts passes (45 of 45), including a whole-dollar figure passing and $9,764.98509282327 failing as a page problem. check-standard --only /preview/standard/ passed on the earlier commit; the coordinator reports the build and check-standard --browser pass on 80 kit pages at a2b6cd8 (not re-run here). Samples re-measured from the new shots: no overflow, no scrollers, lowContrast 0 in 12 views, longTails [] and noCents [] on tool, record and report (withCents 0, 13, 20, equal to the record). The quote section was shot and measured on the opening page in four views (extra shots, not template samples): a 2 px accent rule, bold title line, the source line 12 px below, scrollWidth equals the viewport at 1366 and 375, nothing past the right edge; contrast from the computed colours is 17.60:1 and 17.16:1 for the words, 6.52:1 and 8.72:1 for the source line, 6.81:1 and 7.27:1 for the rule (light, dark). No blocking finding. Open, low: the opening page is not one of the template's samples (F124); the measure keys still read withCents and noCents (F125).",
+  "summary": "Delta over main's record (hash 36efc1b4..., a carry of the review at 9f2c1923... by run a00c0f363e0ada90e). The diff removes the KCorrection import, its parts-list row on the opening page and the story page's sample correction. STANDARD.md now says corrections go in the log, and kit-types.ts adds corrections/index as a story. The pages now say 54 templates and 18 stories, which matches TEMPLATE_TYPES (54 entries, hub 9); claims rows C7, C44, C50, C65 and C66 say the same, and C43 left with the sample. I shot the opening page and the story page as extras (not kept). Neither shows a gap or orphan, and the story page ends on 'What is left for a reviewer'. One new low: KPage still has the corrections slot. Doubt: the guard refused my read-only diff of the two built pages.",
+  "delta": {
+    "of": "sha256:9f2c1923a6ca82c512734305376c103bf55a697249ce815ac0e735e648e12081",
+    "run": "a00c0f363e0ada90e",
+    "diff": "03059b3..2ef5f1d",
+    "fixed": []
+  },
   "rubric": {
     "U1": {
       "result": "PASS",
-      "note": "Carried; the report sample's first screen is unchanged."
+      "note": "carried from a00c0f363e0ada90e; untouched by the diff."
     },
     "U2": {
       "result": "PASS",
-      "note": "Carried; untouched by the diff. Low F42 carried."
+      "note": "carried from a00c0f363e0ada90e; untouched by the diff. Low F42 carried."
     },
     "U3": {
       "result": "PASS",
-      "note": "The new part's source line names the document, the page and the date, and its link is a fragment of the same page, which a made-up sample may use. The new parts-list row links to #quote, which exists. Lows F22, F58, F69, F71, F85 carried."
+      "note": "check-standard --browser --only / (87 kit pages, the nine preview pages among them): 'All checks pass.' The removed parts-list row linked the story page; no link on the opening or story page now points at a removed part. Lows F22, F58, F69, F71, F85 carried."
     },
     "U4": {
       "result": "PASS",
-      "note": "Carried; the report sample still leads with $213.12 and +2.6%."
+      "note": "carried from a00c0f363e0ada90e; untouched by the diff."
     },
     "U5": {
       "result": "PASS",
-      "note": "Carried; each group keeps its heading and its note."
+      "note": "Extra shot of /preview/standard/story/ at 1366 light: the page ends on 'What is left for a reviewer' and its closing sentence, then the footer; each section keeps its heading and point."
     },
     "S1": {
       "result": "PASS",
-      "note": "Carried. The new part adds no CSS and uses the kit's quotation, prose and note classes; the quote shots show the same rule, text size (18 px) and note size (15 px) in all four views. Lows F78, F83 carried."
+      "note": "check-standard passes. Story page (extra, not kept): gaps 8, 12, 16, 24, 32, 56 px at 1366, on the kit scale; 56 px from the last section to the footer. Lows F78, F83 carried."
     },
     "S2": {
       "result": "PASS",
-      "note": "Measured on the opening page in four views: the gap from the quote to its source line is 12 px at 1366 and 375, light and dark, the kit's note gap. The samples' note gaps carried."
+      "note": "Re-measured: noteGaps [] on tool, record and report at 1366 and 375, and on the opening and story pages (extras)."
     },
     "S3": {
       "result": "PASS",
-      "note": "Judged from the quote shots and measures: the quote is a section of the page like its neighbours, with the heading and point above and the rule, words and source line in one block; at 375 it fills the column (16 to 359 px). Lows F77, F79, F112 carried."
+      "note": "Story page at 1366 light (extra): the main column ends on the last section, with no empty corrections block or stray rule; the side panel holds the six types. Lows F77, F79, F112 carried."
     },
     "T1": {
       "result": "PASS",
-      "note": "Re-measured from the new shots: pageScrollWidth equals the viewport and scrollers and tooWide are [] on tool, record and report at 1366 and 375. The quote on the opening page: scrollWidth equals the viewport at 1366 and 375 in light and dark, and 'over' is []."
+      "note": "Re-measured: pageScrollWidth equals the viewport and scrollers and tooWide are [] on tool, record, report, the opening page and the story page, at 1366 and 375."
     },
     "T2": {
       "result": "PASS",
-      "note": "Carried; neither change adds a table."
+      "note": "carried from a00c0f363e0ada90e; the diff adds no table."
     },
     "D1": {
       "result": "PASS",
-      "note": "Rule read against the corrected D1 (4 December): D1 prevents long decimal strings and does not force cents. dollarsWithLongDecimals matches only $ then digits, a point and three or more digits: whole dollars, one or two decimals and unit forms pass, no '.00' is added, and a long tail fails with or without a unit. KDoc words and a quotation's quoted words are exempt; the source line of a quotation is checked. The rule text agrees in STANDARD.md (rules of the kit and the D1 row), RUBRIC.md and the README measure line. The reference page's label reads 'D1 Dollar figures as filed'; no built page of /preview/standard carries the old label or the word 'cents', and no claims row says cents, so no page claims cents for whole dollars. Re-measured: longTails [] and noCents [] on tool, record and report (withCents 0, 13, 20). usd() still draws cents for the figures ClinX computes, which the rule allows. Low F102 carried; new low F125."
+      "note": "Re-measured: longTails [] and noCents [] on tool, record and report (withCents 0, 13, 20, equal to main's record). Low F102 carried; low F125 carried."
     },
     "D2": {
       "result": "PASS",
-      "note": "The quote is plain server-drawn HTML with no script (markup read). Lows F82, F88 carried."
+      "note": "Re-measured: figuresMissingWithoutJs [] on tool, record, report and story (story 2,097 characters with and without scripts). The opening page lists '0' and '4,000' without scripts (the filter's live count and its sample), as on the old-base delta. Lows F82, F88 carried."
     },
     "D3": {
       "result": "PASS",
-      "note": "Carried; asideNav true on all samples."
+      "note": "Re-measured: asideNav true on all samples."
     },
     "D4": {
       "result": "PASS",
-      "note": "Carried; untouched. Lows F63, F64, F70 carried."
+      "note": "carried from a00c0f363e0ada90e; untouched by the diff. Lows F63, F64, F70 carried."
     },
     "Q1": {
       "result": "PASS",
-      "note": "Judged the four quote shots of the opening page (1366 and 375, light and dark; re-taken after the rule change, same measures). The quote reads as a quotation: a 2 px accent rule, a bold title line, the body paragraph, and the source line one gap below with the document's name as a link. Nothing is cut, crowded or doubled, and the made-up marking is in the section point under the heading. The three samples show no change from the correction. Lows F14, F17, F27, F29, F56, F57, F62, F65, F66, F72, F76, F86, F111 carried."
+      "note": "Looked at the story page (extra, 1366 light) where the sample correction stood: nothing orphaned, no gap. No built page under /preview/standard/ names KCorrection or carries k-correction (grep on the opening, story and tool pages: 0). Lows F14, F17, F27, F29, F56, F57, F62, F65, F66, F72, F76, F86, F111, F124 carried."
     },
     "Q2": {
       "result": "PASS",
-      "note": "Carried; neither change adds a radius or a control."
+      "note": "carried from a00c0f363e0ada90e; the diff adds no radius or control."
     },
     "Q3": {
       "result": "PASS",
-      "note": "Re-measured on the samples: lowContrastCount 0 in all 12 views. Computed for the quote from the computed colours on the page ground (light #f4f5fc, dark #0b0d24): words 17.60:1 light and 17.16:1 dark (18 px); source line 6.52:1 and 8.72:1 (15 px); rule 6.81:1 and 7.27:1. All pass 4.5:1. Low F18 carried."
+      "note": "Re-measured: lowContrastCount 0 in all 12 sample views and in the opening and story pages' views; consoleErrors []. Low F18 carried."
     },
     "Q4": {
       "result": "PASS",
-      "note": "Read both diffs. STANDARD.md's KQuote entry and rule paragraph match KQuote.astro and rules.mjs: the quoted words are the blockquote that opens the part; the mark must be an attribute name of the part's div; an unclosed div or blockquote, a blockquote not first, and a second blockquote leave nothing aside; the source line stays checked. The KQuote entry now says the decimals rule (D1) is left aside inside the quoted words, as the rule does. Claims row C94 is true against the built page. The correction changes the check and its words only; the page text makes no claim about cents. vitest tests/standard.test.ts: 45 passed. Lows F23-F26, F28, F53-F55, F67, F68, F73, F74, F84, F89-F91, F102-F110, F113-F115, F120-F123 carried."
+      "note": "src/lib/kit-types.ts has 54 entries: story 18, report 11, hub 9, directory 7, tool 5, record 4. The tool page says 'Each of the 54 templates is one page type.' and '18 of the 54 templates.'; the opening page says '18 templates'. Claims rows C7, C44, C50, C65 and C66 now carry 54 and 18, and their checks say 54/18/9 and '54 lines'. Row C43 ('No figure on this page has been corrected.') left with the sample. STANDARD.md's new paragraph (corrections in the log, never on the page) agrees with the five page edits of this change. Lows F23-F26, F28, F53-F55, F67, F68, F73, F74, F84, F89-F91, F102-F110, F113-F115, F120-F123 carried; new low F126."
     }
   },
   "findings": [
+    {
+      "id": "F126",
+      "item": "Q1",
+      "level": "low",
+      "where": "src/components/kit/KPage.astro lines 4, 14 and 52; the .k-correction rules in the kit stylesheet (still in the built dist/_astro/KHead.*.css)",
+      "what": "NEW. KCorrection is deleted and STANDARD.md now says no page carries a correction, but KPage's doc comment still names 'the corrections' and 'corrections  KCorrection', it keeps a corrections slot, and the .k-correction rules still ship. Nothing is drawn (the slot is empty on every page).",
+      "fix": [
+        "Drop the corrections slot and its two comment mentions from KPage.astro, and the .k-correction block from the kit stylesheet."
+      ]
+    },
     {
       "id": "F125",
       "item": "D1",
@@ -498,7 +514,7 @@
       "item": "S3",
       "level": "low",
       "where": "the reference pages' opening page (#entries, #doc, now #quote)",
-      "what": "Still open: the sample is tool, record and report, not the opening page that also holds #doc and the new #quote.",
+      "what": "Still open: the sample is tool, record and report, not the opening page that also holds #doc and the new #quote. In this delta the opening and story pages were shot as extras, not kept.",
       "fix": [
         "As recorded."
       ]
@@ -836,53 +852,21 @@
   ],
   "shots": {
     "1366-light": {
-      "path": "templates/preview/standard/[...type]/9f2c1923a6ca/1366-light.jpg",
-      "sha256": "sha256:8d6f4f884c70a6e3da6b525302f3eb50e75f127c16a77e090a09c5e0dd565b84"
+      "path": "templates/preview/standard/[...type]/a69d0da5312e/1366-light.jpg",
+      "sha256": "sha256:95f4049f8d10dc17545a084e76c11418818afd29438f076bb613761be9d5f8f3"
     },
     "1366-dark": {
-      "path": "templates/preview/standard/[...type]/9f2c1923a6ca/1366-dark.jpg",
-      "sha256": "sha256:3efcd242c24e89028960c9be067c2608d70b94e8e233664ed0e33138fa35dac4"
+      "path": "templates/preview/standard/[...type]/a69d0da5312e/1366-dark.jpg",
+      "sha256": "sha256:3478777595cb2642c86ab1c7c4c7e383dfa93a7d3e2498f0da63cb0069a0f099"
     },
     "375-light": {
-      "path": "templates/preview/standard/[...type]/9f2c1923a6ca/375-light.jpg",
-      "sha256": "sha256:febba6dfe3f2093eed21ae8304a8e434bd86efca902c3defab99a94b4c2f994a"
+      "path": "templates/preview/standard/[...type]/a69d0da5312e/375-light.jpg",
+      "sha256": "sha256:78a4fe25e685374469c3abf233d463d2eb2d05c45372d4e6ce5baa6788b6bddf"
     },
     "375-dark": {
-      "path": "templates/preview/standard/[...type]/9f2c1923a6ca/375-dark.jpg",
-      "sha256": "sha256:b998aa6bcbfe9e3ea90a0d02f8556422fa01db9cb276c7b698ee9d49539d81d0"
+      "path": "templates/preview/standard/[...type]/a69d0da5312e/375-dark.jpg",
+      "sha256": "sha256:8fb2dc349660cc6fdca18deecce3a1347954abbe6bbeff5c1fdf07c819c94d00"
     }
   },
-  "delta": {
-    "of": "sha256:5c1fc6db4810e590714707990440ebc998f4a33dfab333bcb648fdfee2a82336",
-    "run": "a00c0f363e0ada90e",
-    "diff": "origin/main (858aaa3)..a2b6cd8: adds the KQuote kit part, its sample section and parts-list row, STANDARD.md KQuote text, rules.mjs quotedWords/dropQuotes and tests, claims row C94; then corrects D1 to dollar figures as filed (dollarsWithLongDecimals flags only a figure with three or more decimals; STANDARD.md, RUBRIC.md, README, shoot.mjs and check-standard.mjs comments, the reference page's D1 label, and tests updated)",
-    "fixed": []
-  },
-  "carry": {
-    "from": "sha256:9f2c1923a6ca82c512734305376c103bf55a697249ce815ac0e735e648e12081",
-    "reviewedAt": "sha256:9f2c1923a6ca82c512734305376c103bf55a697249ce815ac0e735e648e12081",
-    "base": "d356eda888766b3b79abba3ec69bff2de2abf47d",
-    "head": "8c910d155044a0204a59c6056e87063e2ec8b584",
-    "output": "identical",
-    "baseDigest": "sha256:19f642d9c00ec6615cdf80687eca51a8ad47c4285e34996fd00705931a7df45a",
-    "digest": "sha256:e38dec8d200b4380b8fe391746f47235a63d2e6e16cb2b025cc3879c2591dac2",
-    "context": "sha256:96c1b7587f308d3ee985bb6f2cc69a43f22e8dfe318ee3a24b449e4ebe037b41",
-    "stamp": {
-      "from": {
-        "version": "0.8.0",
-        "commit": "3338c8a"
-      },
-      "to": {
-        "version": "0.9.1",
-        "commit": "2482b6c"
-      }
-    },
-    "rerun": {
-      "role": "checker",
-      "agent": "checker-sync-091-rerun",
-      "run": "abec20b5d96cab93c",
-      "date": "2026-12-04",
-      "outcome": "sha256:528495736b2d241ff3047a2695cd94f83ca012043747f86c47802250543cee4f"
-    }
-  }
+  "signed": "checker checker-corr-rb-b, Fri Dec 4 19:54:37 EST 2026"
 }

@@ -47,7 +47,3 @@ A site can change. The page your clinic checks today may not be the page served 
 Totals are not automatically safe. If three patients filled a prescription for one drug in one month, a total for that drug and month describes those three people. Any real tool built this way must still decide how small a group is too small to show.
 
 This article describes how software can be built. Whether a tool like this meets a privacy law, a contract or your organization's policy is a decision for whoever is responsible for that at your organization.
-
-## Corrections, 1 Dec 2026
-
-The article said the policy refuses every connection the page's code tries to open. It refuses background connections; the limit on a redirect of the whole tab, stated further down, now sits beside it. It said the eight unused columns are discarded; they are read with the row and dropped before the totals code runs. The heading of that part said the browser stops the page from sending anything; it now says opening connections. It said everything that runs is in four files; the site's four layout scripts run too, and the article now counts them.

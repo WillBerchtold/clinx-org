@@ -18,7 +18,7 @@ import { WHOSE_ARTICLE_PUBLISHED, WHOSE_ARTICLE_TITLE } from '../../../lib/site'
 import { articleNode, founderNode } from '../../../lib/structured-data';
 
 const path = '/writing/whose-pharmacies/';
-/** The day of the open correction (the corrections note below). */
+/** The day the article was last corrected; the correction is in the log at /corrections/. */
 const WHOSE_ARTICLE_MODIFIED = '2026-12-01';
 
 // The only figures typed here. They are not the registry's: Drug Channels, "The 340B Contract Pharmacy
@@ -136,7 +136,7 @@ const description = `What the federal 340B registry shows about who owns the con
 >
   <PageHead wide title={WHOSE_ARTICLE_TITLE} trail={[{ label: 'Writing', href: '/writing/' }, { label: 'Analysis' }]}>
     <p class="lede">Whatever one concludes about 340B, the contract pharmacy debate is now also a debate about the insurer-owned pharmacy groups at the center of American drug coverage. The figures are for state lawmakers writing contract pharmacy rules, and for clinics and associations checking their own networks.</p>
-    <p class="byline">By Will Berchtold <span class="wp-bit"><span aria-hidden="true">·</span>7 minute read</span> <span class="wp-bit"><span aria-hidden="true">·</span>Federal registry of {snapDay}, counted as of {nowDay}</span> <span class="wp-bit"><span aria-hidden="true">·</span><a href="#corrections">Corrected {dayLong(WHOSE_ARTICLE_MODIFIED)}</a></span> <Draft /></p>
+    <p class="byline">By Will Berchtold <span class="wp-bit"><span aria-hidden="true">·</span>7 minute read</span> <span class="wp-bit"><span aria-hidden="true">·</span>Federal registry of {snapDay}, counted as of {nowDay}</span> <Draft /></p>
     <div class="rx-figures wp-readout">
       <div class="rx-hero-fig">
         <p class="rx-hero-value">{pct(F.insurer_share, 1)}</p>
@@ -170,23 +170,6 @@ const description = `What the federal 340B registry shows about who owns the con
   </div>
 
   <article class="article article-cont">
-    <section>
-      <aside id="corrections" class="panel small" aria-labelledby="corrections-h">
-        <section>
-        <h2 id="corrections-h">Corrections, {dayLong(WHOSE_ARTICLE_MODIFIED)}</h2>
-        <p>An outside review found two serious errors in the first version. Every figure was then recounted from the same registry file and checked by a second, independent count.</p>
-        <ul>
-          <li><strong>Optum's Genoa pharmacies were counted as specialty and mail pharmacies.</strong> The headline share is {pct(BAND.headline.share, 1)} ({fmt(BAND.headline.insurer)} of {fmt(F.arrangements)}), and the three largest owners hold {fmt(BAND.headline.big3)}. As first published on {dayLong(WHOSE_ARTICLE_PUBLISHED)}, the share was {pct(BAND.first_published.share, 1)} ({fmt(BAND.first_published.insurer)} arrangements) and the three largest owners held {fmt(BAND.first_published.big3)}. From {monthYear(F.pharmacy_peak[0] as string)} to {monthYear(F.now)}, Genoa's pharmacies in the registry rose by {fmt(P.Genoa[1]! - P.Genoa[0]!)} while the other insurer-owned pharmacies fell by {fmt(P['insurer-owned'][0]! - P['insurer-owned'][1]!)}.</li>
-          <li><strong>The close claimed more than the registry shows.</strong> It now makes only the state-line claim.</li>
-          <li><strong>The page's short description, which search engines and AI assistants read, said the share covered every pharmacy these companies own.</strong> It covers the pharmacies whose names tie them to these companies' mail, specialty and infusion businesses, and Optum's Genoa pharmacies are counted apart. The first version, of {dayLong(WHOSE_ARTICLE_PUBLISHED)}, counted them in; its share is the first row of the table below. The description now says so.</li>
-          <li><strong>Also changed on {dayLong(WHOSE_ARTICLE_MODIFIED)}.</strong> The opening line no longer says the networks run through these pharmacies. The note under the table that sets this rebuild beside Drug Channels' count no longer names a cause for the remaining gap.</li>
-          <li><strong>Also corrected on {dayLong(WHOSE_ARTICLE_MODIFIED)}.</strong> The note on how far this rebuild falls short of counts made from the live file said "at least 7%"; it now says "at least 6.6%". The largest gap, in 2021, has a floor of just under 6.7%, because the published count reads "more than 140,000", so the figure is floored, not rounded.</li>
-        </ul>
-        <p>Elevance is now BioPlus only, and statements the registry cannot support on distance, hospitals and ending rates are cut. The first version was published on {dayLong(WHOSE_ARTICLE_PUBLISHED)}. The name rule that matches pharmacies to their owners (corrected {dayLong(WHOSE_ARTICLE_MODIFIED)}) is in <a href={`${REGISTRY_REPO}/blob/main/tools/insurer.py`}>tools/insurer.py</a> in the registry history repository.</p>
-        </section>
-      </aside>
-    </section>
-
     <section>
       <p>For most of the 340B program's history, a contract pharmacy meant a drugstore down the road. A health center or a rural hospital that could not run its own pharmacy signed with the one its patients already used, so a person could fill a prescription near home at the discounted price.</p>
       <p>The federal registry tells a different story today. The insurer-owned pharmacies counted above belong to companies that also own a health insurer or a pharmacy benefit manager: CVS Health (Aetna and Caremark), Cigna (Express Scripts and Accredo), UnitedHealth (Optum), Elevance (BioPlus), Humana (CenterWell), Centene (AcariaHealth) and the Blue plans' Prime Therapeutics. Optum's Genoa pharmacies are counted apart: they add {fmt(F.genoa.arrangements)} arrangements, and only {pct(F.genoa.away_rate)} of them cross a state line.</p>

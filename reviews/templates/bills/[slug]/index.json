@@ -1,149 +1,167 @@
 {
   "template": "bills/[slug]/index",
-  "hash": "sha256:825425fca09266534a227af3eb0f7e8cad4883f11746027501caa0dd46f37639",
-  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 133b71e) did not change; the screenshots moved outside the repository unchanged. Re-keyed on 1 Dec 2026 when the hash was split from the shared unit (was sha256:242d646eb88f404da87fe831d0a1008398252e6186cc5a42eaccfacfa34ed15e); the review and screenshots are unchanged.",
-  "date": "2026-12-01",
-  "verdict": "FAIL",
+  "hash": "sha256:33448e7289905c3f67772d34fa6b373bb3a79db92c63304214ac07dedd04bf4b",
+  "date": "2026-12-04",
+  "verdict": "PASS",
   "reviewer": {
     "role": "checker",
-    "agent": "checker-sweep-11",
-    "run": "ac6ad46ea61460f9d",
-    "date": "2026-12-01"
+    "agent": "checker-legacy-bills-02",
+    "run": "a92a1f640e9f4b677",
+    "date": "2026-12-04"
   },
   "builder": {
-    "agent": "git:eafab59"
+    "agent": "git:cdcb5a5"
+  },
+  "delta": {
+    "of": "sha256:365d1e673f5d0f9ed724d4b228d5b4c97b606b841372b2dc5fb8d0f7ea31ab0c",
+    "run": "a4b40976ff8c992a6",
+    "diff": "25b0881..cdcb5a5",
+    "fixed": [
+      "F1",
+      "F2",
+      "F3",
+      "F6",
+      "F9"
+    ]
   },
   "samples": [
     "/bills/congress/",
-    "/bills/sc/",
-    "/bills/vt/"
+    "/bills/sd/",
+    "/bills/id/"
   ],
-  "fixSize": "L",
-  "summary": "A place's page is a long stream of bill cards (20,463 px for Congress) with no reason-why, no findings, no way to filter or compare, and pill/20 px shapes.",
+  "summary": "Both blocking findings are fixed: the head now says which bills named 340B only in an earlier version, and all 81 claims rows match the data; only lows remain.",
   "rubric": {
     "U1": {
-      "result": "FAIL",
-      "note": "First screen at 1366 (sample1-1366-light-first-screen, /bills/congress/) gives the h1 and the lede '42 bills in Congress name the 340B program. Two became law. Here is what each one is, how far it has got and where to read it.' then the first bill card. It says what is listed, never why these bills matter or who reads them (no named reader such as health center finance or policy staff, state primary care associations). Same on /bills/vt/ and /bills/sc/.",
-      "fix": [
-        "src/components/BillsPlace.astro, `lede`: add one plain sentence naming the reader and the stake, e.g. what a contract-pharmacy or rebate bill would change for a covered entity and who watches these (health center finance and policy staff, state associations)."
-      ]
+      "result": "PASS",
+      "note": "Head changed by the diff. /bills/congress/ 1366 first screen: '43 bills in Congress name or named the 340B program; H.R. 1 named it only in an earlier version. Two became law.' plus the named reader (health center and hospital finance and policy staff, and state associations) and what the page is for. F9 fixed: H.R. 10919 has no 'What it covers: Other' line. Low F10 (ME head)."
     },
     "U2": {
-      "result": "FAIL",
-      "note": "The reader cannot work the data. /bills/congress/ is 29 full cards plus 13 mention rows in one 20,463 px column (375 px: 29,128 px), in date order only: no filter by kind (contract pharmacy, rebate, PBM, reporting) or by stage, no sort, no 'On this page' list, no comparison of states or of stages, and no view of bills over time although sessions run 2025 to 2026. Picking another place is possible only through the aside map.",
-      "fix": [
-        "src/components/BillsPlace.astro: above the sessions, add a summary strip that counts the place's bills by stage (the five STEPS) and by kind, each count linking to the filtered cards; render it in HTML.",
-        "src/components/BillsPlace.astro + bills.css: add filter controls (kind, stage) that hide cards client-side, with the full list still in HTML (D2), and a compact one-line-per-bill index (number, short title, stage bar) at the top linking to each #billId so a 42-bill page is scannable.",
-        "Where a place has bills in more than one session or year, show the count per session/year side by side (small bar row) so change over time is visible."
-      ]
+      "result": "PASS",
+      "note": "Carried from a4b40976ff8c992a6; untouched by the diff. Pick via the state map and side panel; ranked list with stage and session per bill. Low F4 carried."
     },
     "U3": {
       "result": "PASS",
-      "note": "Every card has two one-click source links (sample1: 'Bill page congress.gov', 'Read the text govinfo.gov'; sample3: legislature.vermont.gov, '(PDF)' marked) and a dated 'Last checked 30 November 2026.' line; mention rows on /bills/sc/ link straight to the legislature's bill page. No figures on the page other than counts of the listed bills, each traceable to its card."
+      "note": "check-standard on /bills/congress/, /bills/me/, /bills/il/ and /bills/fl/: 'All checks pass'. Entry links to the bill page and the text, plus the head source link /data/#bills dated 4 December 2026, seen in the congress 1366 shot."
     },
     "U4": {
-      "result": "FAIL",
-      "note": "No headline findings: the only figures are the lede counts. Recomputed on /bills/congress/: 12 'About 340B' + 17 'Has a part on 340B' cards + 13 mention rows = 42, and 2 cards show 'Became law', matching the lede; /bills/vt/: 3 cards, 2 'Became law' (H 266, H 611), matching. These counts are ClinX's tally and are not labelled as calculated by ClinX. Nothing says what the bills add up to (e.g. how many reached a committee vote, which kinds dominate, which became law and what they do).",
-      "fix": [
-        "src/components/BillsPlace.astro: under the lede add two to five findings computed from `all` (e.g. 'N of 42 got past committee', 'most common kind: contract pharmacy access (N bills)', 'the two that became law: …'), each labelled 'counted by ClinX from the bills listed below'."
-      ]
+      "result": "PASS",
+      "note": "Recomputed from 340b-bills.json: jurisdiction US = 43 bills, 2 with stage 'Became law'; names_program_in only 'earlier text' for US = 1 (us-119-hr1); for IL = 2 (SB 709, SB 1390) of 16, matching the head's 'SB 709 and SB 1390'. The overstated wording of the earlier run (F1) is fixed."
     },
     "U5": {
-      "result": "FAIL",
-      "note": "Sections are headed only by the session name ('119th Congress', 'Runs to 3 January 2027'; '2025-2026 Regular Session'), and then cards follow with no words giving the point of the session's bills. On /bills/congress/ the 29 cards read as a dump of the bills table. 'Bills that mention 340B in passing' is the one heading that says what it shows.",
-      "fix": [
-        "src/components/BillsPlace.astro, `.bill-session-head`: add a one-sentence takeaway per session (how many bills, how far the furthest got, what kinds), computed from s.bills/s.mentions."
-      ]
+      "result": "PASS",
+      "note": "Carried from a4b40976ff8c992a6; untouched by the diff apart from the stage line wording. Sections headed (The bills, Before you rely on a bill, Other states); entries carry what the bill would do."
     },
     "S1": {
       "result": "PASS",
-      "note": "Measured in the browser at 1366 and 375 on /bills/congress/, /bills/vt/, /bills/sc/: session head -> card 24 px, card -> card 24 px (28 gaps on Congress, all 24), last session -> advice note 24 px, aside blocks (bill-key -> law-score -> law-score -> law-map -> state-pages) 24 px each; inside each card every child gap 24 px. One step (--s5)."
+      "note": "check-standard: 'All checks pass'. Carried from a4b40976ff8c992a6: the diff changed no layout; sample3 (id) and sample1 (congress) shots show the same block rhythm."
     },
     "S2": {
       "result": "PASS",
-      "note": "Notes measured: 'Last checked …' line sits 10 px under the source link boxes on every card (10,10,10 on each sample, both widths); the advice note sits 24 px under the last session on all three samples; statemap legend/note 14 px under the map; mention-list heading 12 px above its list. Every note of one kind at the same distance; none touches its block. measure.json noteGaps empty."
+      "note": "check-standard: 'All checks pass'. Carried from a4b40976ff8c992a6; untouched by the diff. Low F7 carried."
     },
     "S3": {
-      "result": "FAIL",
-      "note": "Box inside a box: each bill card (.law.bill, 20 px radius, bordered) holds bordered source boxes (.law-source, 14 px radius) and pill chips. /bills/sc/ at 1366 (sample2-1366-light): one mention row in its own bordered box and the advice note fill the left column to y~707, while the aside runs to y~1340, leaving a ~630 px empty area under the content. Title, way back and aside do sit where they do on /laws/ sibling pages.",
-      "fix": [
-        "src/styles/laws.css `.law-source` (as used in BillCard): drop the border/box and show source links as a plain link row (label + host) on the card surface.",
-        "src/components/BillsPlace.astro: on a place with one or two bills, put the step key and map under the content or give the left column the summary/findings block so the two columns balance; do not leave the left column mostly empty."
-      ]
+      "result": "PASS",
+      "note": "Carried from a4b40976ff8c992a6; untouched by the diff. Title, trail, side panel and content in the sibling kit places (congress 1366 shot). Low F7 carried."
     },
     "T1": {
       "result": "PASS",
-      "note": "375 px: scrollWidth 375 on all three samples, no scrolling blocks (measure.json overflow.scrollers []). 1366 px: scrollWidth 1366, no tables on the page, no cut cells seen in sample1/2/3 shots."
+      "note": "check-standard: 'All checks pass' at 375 and 1366. /bills/id/ 375 dark shot: no sideways scroll, the longer stage line wraps within the column."
     },
     "T2": {
       "result": "N/A",
-      "note": "No table on the page: measure.json tables [] for all samples; bills are cards and the mention list is a link list (.law-rows), not a table."
+      "note": "No table on the page (measure tables: 0 on all three samples). RUBRIC.md allows N/A for a page with no table."
     },
     "D1": {
       "result": "PASS",
-      "note": "No dollar figures on any sample (measure.json dollars: withCents 0, longTails [], noCents []); the page shows counts and dates only, so no rounding rule applies."
+      "note": "No dollar figures on the pages: measure dollars withCents 0, longTails [], noCents [] on congress, sd and id; and no '$' followed by a digit in the main content of /bills/congress/, /bills/ri/, /bills/ca/, /bills/me/, /bills/sd/ or /bills/id/ (0 matches each). Nothing to show as filed."
     },
     "D2": {
       "result": "PASS",
-      "note": "JS off vs on: text length 24,119 = 24,119 (/bills/congress/), 1,266 = 1,266 (/bills/sc/), 3,332 = 3,332 (/bills/vt/); figuresMissingWithoutJs [] on all. The quoted passages are in <details> in the HTML; map hover cards (statemap-card) are in the HTML."
+      "note": "check-standard scripts-off pass; measure jsOff.figuresMissingWithoutJs is [] on congress, sd and id."
     },
     "D3": {
       "result": "PASS",
-      "note": "In the 340B menu and the footer ('Bills'); home -> Bills -> state is two clicks. Right-side aside present on every sample (asideNav true): way back ('All bills', 'Bills in Congress'), sibling states via the map, and '<State> on ClinX' links to the state's other pages. Everything about one place's bills is on its one page."
+      "note": "check-standard: 'All checks pass'. Side panel with the way back (Bills), 'On this page', Bills and laws and See also, seen in the congress 1366 shot."
     },
     "D4": {
-      "result": "FAIL",
-      "note": "The aside asks the reader to pick another state ('Other states' / 'Bills in the states') with the site tile map, but there is no list of states as a second way in: picking a state on a phone or by keyboard/screen reader is only the 44 tiles (aria-labels only). Same on all samples.",
-      "fix": [
-        "src/components/BillsPlace.astro, `.law-map` in the aside: under the StateMap add a closed <details> 'All states with a bill' listing each state name with its bill count, linking to billsPath(code)."
-      ]
+      "result": "PASS",
+      "note": "Carried from a4b40976ff8c992a6; untouched by the diff. The site's one state map is in Other states. Low F5 carried."
     },
     "Q1": {
-      "result": "FAIL",
-      "note": "Beside /registry/ and /writing/whose-pharmacies/ at 1366: typography and hierarchy hold up (display h1, bill number above title, labelled facts), and the five-step progress bar is a compact visual. But there are no readout cards with findings, no annotation, and no visual that carries a point; /bills/congress/ is 20,463 px of identical white cards, which reads as the stacked data sheet the editor rejected on 25 Nov. Plainly below the references.",
-      "fix": [
-        "After the U2/U4 fixes, lead each place's page with a readout row (counts by stage with the step bars, the bills that became law) and one visual of where the place's bills stand (bills by stage x kind), styled like the registry readout cards; then the compact index, then the cards."
-      ]
+      "result": "PASS",
+      "note": "Carried from a4b40976ff8c992a6; untouched by the diff. Same kit type, hierarchy and annotation as /registry/ and /writing/whose-pharmacies/. F6 fixed: /bills/id/ stage lines read 'Introduced, 16 March 2026, in the 68th Legislature, 2nd Regular Session (2026)' with no nested brackets."
     },
     "Q2": {
-      "result": "FAIL",
-      "note": "Radii in use (measure.json, /bills/congress/ 1366): 999px x121 (kind chips .kind via --pill, buttons, nav), 20px x33 (.law.bill card, .bill-key via --r-lg), 14px x70 (.law-source via --r-md), 50% x1 (kicker dot), 2px x136 (step segments; first/last segment use --pill ends). 20, 14, 999 and 50% are outside 4/6/8/10; the kind tags are pills.",
-      "fix": [
-        "src/styles/laws.css `.kind`: border-radius var(--pill) -> 4px.",
-        "src/styles/laws.css `.law` and src/styles/bills.css `.bill-key`: --r-lg (20px) -> 8px or 10px.",
-        "src/styles/laws.css `.law-source`: --r-md (14px) -> 6px (or remove the box, see S3).",
-        "src/styles/bills.css `.steps i:first-child/:last-child`: replace var(--pill) ends with 2px so the bar is square-ended."
-      ]
+      "result": "PASS",
+      "note": "check-standard: 'All checks pass'. Radii counts 3 and 4 distinct values from the 4/6/8/10 scale; tags are 4 px rectangles (congress 1366 shot)."
     },
     "Q3": {
       "result": "PASS",
-      "note": "Light and dark checked for all three samples at both widths: lowContrast 0 in every view; dark cards, chips, step bars and map tiles switch to the dark palette (sample1-1366-dark-first-screen, sample3-375-dark), no light box left in dark; grey 'ended' step bars stay distinct from accent ones in both themes."
+      "note": "check-standard: 'All checks pass'. lowContrastCount 0 in light and dark at 1366 and 375 on congress, sd and id; /bills/id/ 375 dark shot readable."
     },
     "Q4": {
-      "result": "FAIL",
-      "note": "/bills/sc/ (one bill) reads 'One bill … names the 340B program. Here is what each one is, how far it has got and where to read it.' (wrong for one bill). 'Point at a state to see how many bills name 340B there.' only explains how the map works (and cannot be done on a phone). 'how far it has got' appears in the lede and again as the aside heading 'How far a bill has got'.",
-      "fix": [
-        "src/components/BillsPlace.astro `lede`: drop 'Here is what each one is…' (or for one bill say 'Here is what it is…'), and replace it with the U1 sentence.",
-        "src/components/BillsPlace.astro StateMap `rest.note`: remove the 'Point at a state…' instruction; show the place's own count instead."
-      ]
+      "result": "PASS",
+      "note": "F1 fixed in the diff (index.astro: earlier, why, nameWord, description) and on the built heads: congress 'name or named ... H.R. 1 named it only in an earlier version', IL 'SB 709 and SB 1390 named it only in an earlier version'. F2 fixed: the claims table has 81 rows (32 congress, 28 ri, 11 me, 10 ca) covering latest step, sponsor, summary first sentence, 'From ...' line, Last checked and the head counts; I recomputed every row from 340b-bills.json (dates, sponsors and cosponsors, text_mentions, names_program_in, summary first sentence) and found no mismatch, and each row's text is on its built page. F3 fixed: no 'Failed vote' line repeats the latest step on /bills/fl/. Lows: F10 (ME head), F8 carried."
     }
   },
+  "findings": [
+    {
+      "id": "F10",
+      "item": "Q4",
+      "level": "low",
+      "where": "/bills/me/ head and claims C65 vs C71",
+      "what": "The head says 'One bill in the Maine legislature names the 340B program. It became law.' while the entry says 'The newest version does not name 340B'. Only the title ('So-Called 340B Entities') names it, so the head is literally true, but the two statements read as opposed. TN HB 1648 and SB 1654 have the same pattern (title plus earlier text, but the text on the page does name it once).",
+      "fix": "For bills whose names_program_in is title plus earlier text, say 'names the 340B program in its title' in the head, or change the entry line to 'The newest text does not name 340B; its title does.'"
+    },
+    {
+      "id": "F4",
+      "item": "U2",
+      "level": "low",
+      "where": "/bills/congress/ The bills",
+      "what": "Carried from a4b40976ff8c992a6: 43 entries in one list with no filter or jump list.",
+      "fix": "Add a stage or 'What it covers' filter for long pages."
+    },
+    {
+      "id": "F5",
+      "item": "D4",
+      "level": "low",
+      "where": "/bills/congress/ Other states",
+      "what": "Carried from a4b40976ff8c992a6: the map is the last section on a long page.",
+      "fix": "Add a map link in the head."
+    },
+    {
+      "id": "F7",
+      "item": "S3",
+      "level": "low",
+      "where": "/bills/me/ The bills",
+      "what": "Carried from a4b40976ff8c992a6: two rules about 57 px apart under the opened KMore.",
+      "fix": "Drop the KMore's bottom rule when it is the last block of the section."
+    },
+    {
+      "id": "F8",
+      "item": "Q4",
+      "level": "low",
+      "where": "scripts/check-standard.mjs coveredBy",
+      "what": "Carried from a4b40976ff8c992a6: no test for exact-over-prefix claims table precedence.",
+      "fix": "Add a test with one exact and one prefix table for the same page."
+    }
+  ],
   "shots": {
     "1366-light": {
-      "path": "templates/bills/[slug]/index/825425fca092/1366-light.jpg",
-      "sha256": "sha256:d1019dafd2f70e7f10671a7191282112fabfc93d1727728ed4f02449f87ea809"
+      "path": "templates/bills/[slug]/index/33448e728990/1366-light.jpg",
+      "sha256": "sha256:a978dc97c10a440ae337b624ffba23509c344e59886055154298af5126e471b9"
     },
     "1366-dark": {
-      "path": "templates/bills/[slug]/index/825425fca092/1366-dark.jpg",
-      "sha256": "sha256:9a231ba80581aecea68ef47c266fbef7b7e52aa258b3dd68d6d5b4dff117fef4"
+      "path": "templates/bills/[slug]/index/33448e728990/1366-dark.jpg",
+      "sha256": "sha256:71ae403f3c6f562dd9ed230b388c1805df1250980282adcb8ce606542e4854a9"
     },
     "375-light": {
-      "path": "templates/bills/[slug]/index/825425fca092/375-light.jpg",
-      "sha256": "sha256:087ea7bd85362da2e90f9f12ba3935c8139dcfe446ed94b50e5c05f0429e154d"
+      "path": "templates/bills/[slug]/index/33448e728990/375-light.jpg",
+      "sha256": "sha256:71cc768528976cb98ba8cc46a3e9d65bbfde9fbef870a456b0ec1acfeaf84221"
     },
     "375-dark": {
-      "path": "templates/bills/[slug]/index/825425fca092/375-dark.jpg",
-      "sha256": "sha256:3788ec4666275dd585ff38304341135c7307a7403caca04114cedafa613ec65a"
+      "path": "templates/bills/[slug]/index/33448e728990/375-dark.jpg",
+      "sha256": "sha256:bdee28115917d802e6ab99461ab369e4cc6a41b4abf3d864c8b97a2d81f6ce85"
     }
   }
 }

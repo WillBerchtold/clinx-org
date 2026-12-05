@@ -111,7 +111,12 @@ const tables = (existsSync(tablesDir) ? readdirSync(tablesDir).filter((n) => n.e
     return { name, covers: [], pages: [], claims: [], kept: [] };
   }
 });
-const coveredBy = (url) => tables.filter((t) => (t.covers ?? []).some((c) => (c.endsWith('*') ? url.startsWith(c.slice(0, -1)) : url === c)));
+// A table that names the page exactly speaks for it over one that covers it by a prefix ("/bills/*"), so a
+// section's front page can keep its own table while one table covers every page under it.
+const coveredBy = (url) => {
+  const exact = tables.filter((t) => (t.covers ?? []).includes(url));
+  return exact.length > 0 ? exact : tables.filter((t) => (t.covers ?? []).some((c) => c.endsWith('*') && url.startsWith(c.slice(0, -1))));
+};
 for (const file of walk(dist, (p) => p.endsWith('.html')).sort()) {
   const html = readFileSync(file, 'utf8');
   const type = /data-k-type="([^"]*)"/.exec(html)?.[1];

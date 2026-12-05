@@ -1,10 +1,32 @@
 ---
 /**
  * One page for Congress (/bills/congress/) and one per state with a bill that names 340B
- * (/bills/ri/). A state with no listed bill has no page. The layout lives in src/components.
+ * (/bills/ri/). A state with no listed bill has no page. Page type: record (STANDARD.md). The bills
+ * are grouped by session, the newest session first. Within a session, bills about 340B come first;
+ * bills that only mention it are a short list at the end.
+ * Everything shown comes from the bills table (src/lib/bills.ts).
  */
-import BillsPlace from '../../../components/BillsPlace.astro';
-import { CONGRESS, getBills, statesWithBills } from '../../../lib/bills';
+import KPage from '../../../components/kit/KPage.astro';
+import KHead from '../../../components/kit/KHead.astro';
+import KSection from '../../../components/kit/KSection.astro';
+import KEntries from '../../../components/kit/KEntries.astro';
+import KTagKey from '../../../components/kit/KTagKey.astro';
+import KMore from '../../../components/kit/KMore.astro';
+import KNoted from '../../../components/kit/KNoted.astro';
+import KAtlasMap from '../../../components/kit/KAtlasMap.astro';
+import KSideNav from '../../../components/kit/KSideNav.astro';
+import { atlasMapSvg } from '../../../lib/atlas-map';
+import { STATES } from '../../../lib/state-map';
+import { formatDate } from '../../../lib/data';
+import { BILLS_HOME, CONGRESS, billsPath, getBills, placeName, sessionsOf, statesWithBills, stepOf } from '../../../lib/bills';
+import { billEntries, billTagKey } from '../../../lib/kit-bills';
+import { FAMILY_HOME } from '../../../lib/bill-family';
+import { calendarPath, getCalendar, placesWithEvents } from '../../../lib/calendar';
+import { LAWS_HOME, getLaws, lawsOf, lawsPath } from '../../../lib/laws';
+import { statePages } from '../../../lib/state-pages';
+import { STATE_REGISTRY } from '../../../lib/states';
+import { REPOSITORIES, numberWordCap } from '../../../lib/site';
+import { listWords } from '../../../lib/hc-records';
 
 export function getStaticPaths() {
   const data = getBills();
@@ -15,9 +37,155 @@ export function getStaticPaths() {
 }
 
 interface Props {
+  /** "US" for Congress, else a state's two letters. */
   place: string;
 }
 const { place } = Astro.props;
+const data = getBills();
+const laws = getLaws();
+const kindLabels = new Map(laws.kinds.map((k) => [k.kind, k.label]));
+const sessions = sessionsOf(data, place);
+const all = sessions.flatMap((s) => [...s.bills, ...s.mentions]);
+const name = placeName(place);
+const federal = place === CONGRESS;
+const one = all.length === 1;
+const becameLaw = all.filter((b) => stepOf(b) === 5).length;
+const title = federal ? '340B bills in Congress' : `${name} 340B bills`;
+// The window's title uses the word a search uses, with the count: "Rhode Island 340B legislation: 4 bills".
+const fullTitle = `${federal ? '340B legislation in Congress' : `${name} 340B legislation`}: ${all.length} ${one ? 'bill' : 'bills'}`;
+const where = federal ? 'Congress' : `the ${name} legislature`;
+// A bill whose newest text no longer names the program (it did in an earlier version) is counted, and said.
+const earlier = all.filter((b) => b.namedIn.length > 0 && b.namedIn.every((w) => w === 'earlier text'));
+const lawLine = becameLaw > 0 ? ` ${one ? 'It' : numberWordCap(becameLaw)} became law.` : '';
+const why =
+  earlier.length === 0
+    ? `${numberWordCap(all.length)} ${one ? 'bill' : 'bills'} in ${where} ${one ? 'names' : 'name'} the 340B program.${lawLine}`
+    : earlier.length === all.length
+      ? `${numberWordCap(all.length)} ${one ? 'bill' : 'bills'} in ${where} named the 340B program in an earlier version; ${one ? 'its' : 'their'} newest text does not.${lawLine}`
+      : `${numberWordCap(all.length)} bills in ${where} name or named the 340B program; ${listWords(earlier.map((b) => b.bill))} named it only in an earlier version.${lawLine}`;
+const nameWord = earlier.length === 0 ? (one ? 'names' : 'name') : earlier.length === all.length ? 'named' : 'name or named';
+const read = formatDate(data.retrieved);
+const source = { href: '/data/#bills', label: 'The 340B bills table (bills.csv)', date: read };
+
+// The map: a state with a listed bill is filled and leads to its page; this page's state is marked.
+const counts = new Map<string, number>();
+for (const bill of data.bills) counts.set(bill.place, (counts.get(bill.place) ?? 0) + 1);
+const filled = statesWithBills(data);
+const mapSvg = atlasMapSvg({
+  id: 'place-bills-map',
+  title: 'States with a bill that names 340B',
+  desc: `A map of the 50 states and the District of Columbia. With a bill that names 340B: ${filled.map((s) => s.name).join(', ')}.`,
+  tile: (s) => {
+    const n = counts.get(s.code) ?? 0;
+    if (n === 0) return { tone: 'none' };
+    return { tone: 'has', href: billsPath(s.code), label: `${n} ${n === 1 ? 'bill' : 'bills'}`, current: s.code === place, card: true };
+  },
+});
+const mapCards = STATES.filter((s) => counts.has(s.code)).map((s) => {
+  const n = counts.get(s.code)!;
+  return { code: s.code, name: s.name, note: `${n} ${n === 1 ? 'bill names' : 'bills name'} 340B. Select the state to read ${n === 1 ? 'it' : 'them'}.` };
+});
+
+// The entries: one list of the bills about 340B, newest session first, and one of the bills that only
+// mention it. Where the place has more than one session, each entry names its own. The legend sits once,
+// under the first list, and covers the tags of the whole page.
+const several = sessions.length > 1;
+const bills = billEntries(sessions.flatMap((s) => s.bills), data, kindLabels, { session: several });
+const mentions = billEntries(sessions.flatMap((s) => s.mentions), data, kindLabels, { session: several });
+const tagKey = billTagKey([...bills, ...mentions], data);
+const sessionWhen = (s: { session: string; sessionEnd: string }) => `${s.sessionEnd < data.retrieved ? 'ended' : 'runs to'} ${formatDate(s.sessionEnd)}`;
+const point = sessions.map((s) => `${s.session}, ${sessionWhen(s)}`).join('; ') + '.';
+
+// The side panel: the parts of this page, the other bills pages, and this state's other pages on ClinX.
+const here = Astro.url.pathname;
+const stateLaws = federal ? [] : lawsOf(laws, place);
+const entry = federal ? undefined : STATE_REGISTRY[place];
+const statesPages = federal ? [] : statePages(place);
+const listed = statesPages.length > 1;
+const parts = [
+  { href: '#bills', label: 'The bills' },
+  { href: '#rely', label: 'Before you rely on a bill' },
+  { href: '#states', label: federal ? 'Bills in the states' : 'Other states' },
+];
+const related = [
+  ...(federal && placesWithEvents(getCalendar()).includes(CONGRESS) ? [{ href: calendarPath(CONGRESS), label: 'Congress’s 340B calendar' }] : []),
+  ...(stateLaws.length > 0 && !listed ? [{ href: lawsPath(place), label: `${name}’s 340B laws` }] : []),
+  ...(entry?.status === 'live' && entry.href && !listed ? [{ href: entry.href, label: `${name}’s 340B figures` }] : []),
+];
+const side = [
+  { label: 'On this page', links: parts },
+  {
+    label: 'Bills and laws',
+    links: [
+      { href: BILLS_HOME, label: 'All 340B bills' },
+      ...(federal ? [] : [{ href: billsPath(CONGRESS), label: 'Bills in Congress' }]),
+      { href: FAMILY_HOME, label: 'Bill family tree' },
+      { href: LAWS_HOME, label: 'State laws' },
+    ],
+  },
+  ...(related.length > 0 ? [{ label: 'See also', links: related }] : []),
+  ...(listed ? [{ label: `${name} on ClinX`, links: statesPages.map((p) => ({ href: p.href, label: p.label, current: p.href === here })) }] : []),
+];
 ---
 
-<BillsPlace place={place} />
+<KPage
+  type="record"
+  title={fullTitle}
+  crumbs={[
+    { name: 'Bills', path: BILLS_HOME },
+    { name, path: billsPath(place) },
+  ]}
+  description={`${all.length} ${one ? 'bill' : 'bills'} in ${where} ${nameWord} the 340B program. See what each one is, how far it has got and where to read it on the legislature's own site.`}
+>
+  <KHead
+    slot="head"
+    title={title}
+    trail={[{ label: 'ClinX', href: '/' }, { label: 'Bills', href: BILLS_HOME }, { label: name }]}
+    why={why}
+    reader="Health center and hospital finance and policy staff, and state associations,"
+    use={`use this page to see what each bill in ${where} would do, where it stands and where to read it.`}
+    updated={read}
+    source={source}
+  />
+
+  <KSection id="bills" title="The bills" point={point}>
+    {bills.length > 0 && (
+      <KNoted>
+        <KEntries id="bills-about" label="Bills about 340B" entries={bills} />
+        <Fragment slot="note">
+          <KTagKey items={tagKey} />
+        </Fragment>
+      </KNoted>
+    )}
+    {mentions.length > 0 && (
+      <KMore title="Bills that mention 340B in passing" meta={`${mentions.length} ${mentions.length === 1 ? 'bill' : 'bills'}`} open={bills.length === 0}>
+        {bills.length === 0 ? (
+          <KNoted>
+            <KEntries id="bills-mention" label="Bills that mention 340B in passing" entries={mentions} />
+            <Fragment slot="note">
+              <KTagKey items={tagKey} />
+            </Fragment>
+          </KNoted>
+        ) : (
+          <KEntries id="bills-mention" label="Bills that mention 340B in passing" entries={mentions} />
+        )}
+      </KMore>
+    )}
+  </KSection>
+
+  <KSection id="rely" title="Before you rely on a bill">
+    <div class="k-prose">
+      <p>A bill is a proposal, not law. Most bills never pass, and a bill can change at every step. Read the legislature’s own page before you rely on one.</p>
+      <p>See something missing or out of date? <a href="/contact/">Tell us</a>.</p>
+    </div>
+  </KSection>
+
+  <KSection id="states" title={federal ? 'Bills in the states' : 'Other states'}>
+    <KNoted>
+      <KAtlasMap svg={mapSvg} legend={[{ tone: 'has', label: 'Has a 340B bill' }, { tone: 'none', label: 'No bill listed' }]} rest="Point at a state to see how many bills name 340B there." cards={mapCards} />
+      <Fragment slot="note">Source: <a href={`${REPOSITORIES.bills}#what-works-today`}>the ClinX bills data</a>, read {read}.</Fragment>
+    </KNoted>
+  </KSection>
+
+  <KSideNav slot="aside" back={{ href: BILLS_HOME, label: 'Bills' }} groups={side} />
+</KPage>

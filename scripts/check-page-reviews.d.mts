@@ -96,11 +96,27 @@ export function checkReviews(opts: { root: string; reviewsDir: string; pin?: str
   carryFailed?: boolean;
 }[];
 
-export type CarryOutput = 'identical' | 'reworded';
+export type CarryOutput = 'identical' | 'reworded' | 'display';
 export interface Hunk { file: string; old: string; new: string }
 /** A linked file's sha256 printed on a page, changed from its sha256 in the base build to this build's. */
 export type DerivedChecksum = { file: string; of: string; old: string; new: string };
-export type Comparison = { output: 'identical' } | { output: 'reworded'; hunks: Hunk[] } | { output: 'full'; why: string };
+export type Comparison = { output: 'identical' } | { output: 'reworded'; hunks: Hunk[] } | { output: 'display'; pattern: DisplayPattern; wraps: Wrap[] } | { output: 'full'; why: string };
+/** Display-only changes: a declared output pattern (reviews/README.md, "Display-only changes"). */
+export type DisplayPattern = 'link-wrap';
+export const DISPLAY_PATTERNS: DisplayPattern[];
+/** One link the link-wrap pattern added: its file, its form, and its text and href as written in the page. */
+export interface Wrap { file: string; form: 'url'; text: string; href: string }
+/** The whole-site comparison under a pattern, as a carry records it. */
+export interface DisplaySite { pattern: DisplayPattern; files: number; changed: number; count: number; wraps: string; baseDigest: string; digest: string }
+export function decodeHtml(s: string): string;
+/** A page as text and tags under the strict grammar (reviews/README.md), each text marked where a link may be added; null outside it. */
+export function displayTokens(s: string): Array<{ text: string; linkable: boolean } | { tag: string }> | null;
+export const SERVING: string[];
+export function servingFiles(root: string): string[];
+export function servingSame(root: string, base: string): boolean | null;
+export function displayListPathOf(wrapsSha: string): string;
+export function linkWrapRuns(file: string, a: string, b: string, wraps: Wrap[]): string | null;
+export function siteDisplay(baseDist: string, headDist: string, pattern: string): { ok: boolean; why?: string; wraps?: Wrap[]; files?: number; changed?: number };
 export const CARRY_OUTPUTS: CarryOutput[];
 export function unitOutputs(root: string, dist: string): Map<string, string[]>;
 export function outputDigest(dist: string, files: string[] | undefined): string | null;
@@ -108,7 +124,7 @@ export interface DatasetStamp { version: string; commit: string }
 export function datasetStamp(s: DatasetStamp): string;
 export function stampOf(sourceText: string): DatasetStamp | null;
 export function stampProblems(stamp: unknown, opts: { root: string; base: string; commits: { show: (commit: string, path: string) => string | null }; datasetShape?: (files: Record<string, string>) => string[] }): string[];
-export function compareOutputs(baseDist: string, headDist: string, baseFiles: string[] | undefined, headFiles: string[] | undefined, opts?: { stamp?: { from: DatasetStamp; to: DatasetStamp } | null }): Comparison & { hunks?: Hunk[]; why?: string; stamp?: { from: DatasetStamp; to: DatasetStamp }; checksums?: DerivedChecksum[] };
+export function compareOutputs(baseDist: string, headDist: string, baseFiles: string[] | undefined, headFiles: string[] | undefined, opts?: { stamp?: { from: DatasetStamp; to: DatasetStamp } | null; pattern?: string | null }): Comparison & { hunks?: Hunk[]; wraps?: Wrap[]; pattern?: DisplayPattern; why?: string; stamp?: { from: DatasetStamp; to: DatasetStamp }; checksums?: DerivedChecksum[] };
 export function endpointOf(outputs: Map<string, string[]> | null, file: string): string | null;
 export function checksumProblems(list: unknown, opts: { dist: string; outputs: Map<string, string[]> | null; files?: string[] | null }): string[];
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -134,6 +150,9 @@ export interface CarryPlanEntry {
   output: CarryOutput | 'full';
   why?: string;
   hunks?: Hunk[];
+  pattern?: DisplayPattern;
+  wraps?: Wrap[];
+  site?: DisplaySite;
   baseDigest?: string;
   digest?: string;
   context?: string;
@@ -143,7 +162,7 @@ export interface CarryPlanEntry {
   /** Set when the unit owes its review and gets a carried start at this path (under reviews/). */
   start?: string;
 }
-export function planCarry(opts: { root: string; reviewsDir?: string; base: string; baseDist: string; headDist: string }): CarryPlanEntry[];
+export function planCarry(opts: { root: string; reviewsDir?: string; base: string; baseDist: string; headDist: string; pattern?: string | null }): CarryPlanEntry[] & { display?: { pattern: string; ok: boolean; why?: string; site?: DisplaySite; wraps?: Wrap[] } };
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function carriedRecord(entry: CarryPlanEntry, baseRecord: Record<string, any> | null, opts: { base: string; head: string }): Record<string, any> & { carry: Record<string, any> };
 export function startCarryPathOf(id: string, kind?: 'template' | 'endpoint'): string;

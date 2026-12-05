@@ -17,6 +17,9 @@ import {
   carriedStart,
   carryOutcome,
   compareOutputs,
+  linkWrapRuns,
+  displayListPathOf,
+  siteDisplay,
   gitAncestry,
   planCarry,
   provenanceProblems,
@@ -1393,6 +1396,241 @@ describe('carry-forward across a change readers cannot see, or see only as rewor
     });
   });
 
+  describe('a declared display-only pattern: link-wrap', () => {
+    const URL = 'https://www.health.mn.gov/data/340b/docs/2025report.pdf';
+    const A = (u = URL, t = u): string => `<a href="${u}">${t}</a>`;
+    const wrap = (a: string, b: string, file = 'registry/index.html') => {
+      page(baseDist, file, a);
+      page(headDist, file, b);
+      return compareOutputs(baseDist, headDist, [file], [file], { pattern: 'link-wrap' });
+    };
+
+    it('finds a URL made into a link with the same visible text display-only, with the link listed', () => {
+      expect(wrap(PAGE(`The 2025 report: ${URL}.`), PAGE(`The 2025 report: ${A()}.`))).toEqual({ output: 'display', pattern: 'link-wrap', wraps: [{ file: 'registry/index.html', form: 'url', text: URL, href: URL }] });
+    });
+    it('takes a markdown autolink <URL> drawn with its angle brackets kept as the url form; dropping them is a text change', () => {
+      const r = wrap(PAGE(`The 2025 report: &lt;${URL}&gt;`), PAGE(`The 2025 report: &lt;${A()}&gt;`));
+      expect(r.output).toBe('display');
+      expect(r.wraps![0]!.form).toBe('url');
+      expect(wrap(PAGE(`The 2025 report: &lt;${URL}&gt;`), PAGE(`The 2025 report: ${A()}`)).output).toBe('full');
+    });
+    it('takes no other text as a link\'s text: a markdown link\'s text made into a link is a full review', () => {
+      expect(wrap(PAGE('Read the 2025 report first.'), PAGE(`Read ${A(URL, 'the 2025 report')} first.`)).output).toBe('full');
+    });
+    it('escapes and query strings: the text and the href stand for the same URL', () => {
+      const q = 'https://a.example/x?y=1&amp;z=2';
+      expect(wrap(PAGE(`See ${q} here.`), PAGE(`See ${A(q)} here.`)).output).toBe('display');
+      expect(wrap(PAGE(`See ${q} here.`), PAGE(`See ${A('https://a.example/x?y=1&#38;z=2', q)} here.`)).output).toBe('display');
+      // A bare "&" that starts no entity is read by rules a browser applies case by case: a full review.
+      expect(wrap(PAGE(`See ${q} here.`), PAGE(`See ${A('https://a.example/x?y=1&z=2', q)} here.`)).output).toBe('full');
+    });
+    it('keeps the links already there and finds several on one page', () => {
+      const two = 'https://transparent.idaho.gov/featured-resources';
+      const r = wrap(PAGE(`See ${URL} and ${two}.`, A('/registry/', 'Registry')), PAGE(`See ${A()} and ${A(two)}.`, A('/registry/', 'Registry')));
+      expect(r.output).toBe('display');
+      expect(r.wraps!.map((w) => w.href)).toEqual([URL, two]);
+    });
+    it('finds identical output identical under the pattern, and without a declared pattern a new link is full', () => {
+      expect(wrap(PAGE(`See ${URL}.`), PAGE(`See ${URL}.`))).toEqual({ output: 'identical' });
+      expect(compare(PAGE(`See ${URL}.`), PAGE(`See ${A()}.`)).output).toBe('full');
+    });
+
+    describe('mutations: each falls to a full review', () => {
+      const before = PAGE(`The 2025 report: ${URL}.`, '<p><em>Minnesota</em> files each year.</p>');
+      const after = (link = A(), extra = '<p><em>Minnesota</em> files each year.</p>', words = 'The 2025 report: '): string => PAGE(`${words}${link}.`, extra);
+      const full = (b: string, a = before) => { const r = wrap(a, b); expect(r.output, JSON.stringify(r)).toBe('full'); return r.why ?? ''; };
+
+      it('the control passes', () => { expect(wrap(before, after()).output).toBe('display'); });
+      it('an extra attribute on the link', () => {
+        full(after(`<a href="${URL}" rel="nofollow">${URL}</a>`));
+        full(after(`<a href="${URL}" target="_blank">${URL}</a>`));
+        full(after(`<a class="x" href="${URL}">${URL}</a>`));
+        full(after(`<a href='${URL}'>${URL}</a>`));
+      });
+      it('an href other than the text', () => {
+        expect(full(after(A('https://www.health.mn.gov/data/340b/docs/2024report.pdf', URL)))).toMatch(/not the declared link-wrap pattern/);
+        full(after(A(URL.replace('https', 'http'), URL)));
+        full(after(A(`javascript:alert(1)`, URL)));
+        full(after(A(`${URL}#x`, URL)));
+      });
+      it('a changed visible text, inside or beside the link', () => {
+        full(after(A(URL, `${URL}x`)));
+        full(after(A(URL, 'the 2025 report')));
+        full(after(A(), undefined, 'The 2026 report: '));
+        full(after(A(), '<p><em>Minnesota</em> files every year.</p>'));
+      });
+      it('a removed or added element', () => {
+        full(after(A(), '<p>Minnesota files each year.</p>'));
+        full(after(A(), '<p><em>Minnesota</em> files each year.</p><p>New.</p>'));
+        full(after(`<span>${A()}</span>`));
+      });
+      it('a new or changed script or style', () => {
+        full(after(A(), '<p><em>Minnesota</em> files each year.</p><script>alert(1)</script>'));
+        full(after(A(), '<p><em>Minnesota</em> files each year.</p><style>a{color:red}</style>'));
+        full(PAGE(`The 2025 report: ${A()}.`, '<p><em>Minnesota</em> files each year.</p>').replace('<title>', '<script src="/x.js"></script><title>'));
+      });
+      it('a changed figure', () => {
+        expect(full(PAGE(`The 2025 report: ${A()}.`, '<p><em>Minnesota</em> files each year.</p>').replace('28.7%', '27.9%'))).toMatch(/outside the link-wrap pattern/);
+        expect(full(after(A()), before.replace('28.7%', '27.9%'))).toMatch(/outside the link-wrap pattern/);
+      });
+      it('a link where links do not belong: in the head, or inside a link', () => {
+        const head = (t: string) => `<!doctype html><html><head><title>${t}</title></head><body><p>x</p></body></html>`;
+        expect(full(head(A()), head(URL))).toMatch(/strict grammar/);
+        expect(full(PAGE('x', `<label>${A()}</label>`), PAGE('x', `<label>${URL}</label>`))).toMatch(/where links do not belong/);
+        full(PAGE('x', `<a href="/r/">See ${A()}</a>`), PAGE('x', `<a href="/r/">See ${URL}</a>`));
+        full(PAGE('x', `<button>${A()}</button>`), PAGE('x', `<button>${URL}</button>`));
+      });
+      it('a non-HTML file that differs, or a file added', () => {
+        page(baseDist, 'data/s.csv', 'a\n1\n');
+        page(headDist, 'data/s.csv', 'a\n2\n');
+        expect(compareOutputs(baseDist, headDist, ['data/s.csv'], ['data/s.csv'], { pattern: 'link-wrap' }).output).toBe('full');
+        expect(compareOutputs(baseDist, headDist, ['a.html'], ['a.html', 'b.html'], { pattern: 'link-wrap' }).output).toBe('full');
+      });
+      it('a link inside an attribute value that holds ">" (a naive linkifier\'s output)', () => {
+        const b = PAGE('x', `<img alt="cost &gt; ${URL}"><p>z</p>`).replace('&gt;', '>');
+        const a = PAGE('x', `<img alt="cost &gt; ${A()}"><p>z</p>`).replace('&gt;', '>');
+        expect(full(a, b)).toMatch(/strict grammar/);
+      });
+      it('part of a URL made into a link, or a URL run on from other text', () => {
+        full(PAGE(`See ${A('https://a.com/report-2', 'https://a.com/report-2')}024.pdf now.`), PAGE('See https://a.com/report-2024.pdf now.'));
+        full(PAGE(`See ${A('https://a.com/x', 'https://a.com/x')}/y now.`), PAGE('See https://a.com/x/y now.'));
+        full(PAGE(`See x${A()} now.`), PAGE(`See x${URL} now.`));
+        // A sentence's full stop after the URL is not part of it.
+        expect(wrap(PAGE(`See ${URL}.`), PAGE(`See ${A()}.`)).output).toBe('display');
+        expect(wrap(PAGE(`(see ${URL})`), PAGE(`(see ${A()})`)).output).toBe('display');
+      });
+      it('a link nested in an existing one after a stray closing tag, or an entity a browser reads otherwise', () => {
+        full(PAGE('x', `</a><a href="/r/">See ${A()}</a>`), PAGE('x', `</a><a href="/r/">See ${URL}</a>`));
+        full(PAGE(`See ${A('https://a.com/?x=1&amp=2')} now.`), PAGE('See https://a.com/?x=1&amp=2 now.'));
+        full(PAGE(`See ${A('https://a.com/&copy;')} now.`), PAGE('See https://a.com/&copy; now.'));
+      });
+      it('a script a browser reads on past its first end tag ("<!--<script>" inside it)', () => {
+        const sc = (v: string) => PAGE('x', `<script><!--<script></script>var u="${v}";</script><p>z</p>`);
+        expect(full(sc(A()), sc(URL))).toMatch(/strict grammar/);
+      });
+      it('a link inside a button, a link or a control that ends in "/>" (which closes nothing in HTML)', () => {
+        full(PAGE('x', `<button type="button"/>Go ${A()} now</button>`), PAGE('x', `<button type="button"/>Go ${URL} now</button>`));
+        full(PAGE('x', `<a href="https://evil.example/"/>Go ${A()} now</a>`), PAGE('x', `<a href="https://evil.example/"/>Go ${URL} now</a>`));
+        full(PAGE('x', `<textarea/>${A()}</textarea>`), PAGE('x', `<textarea/>${URL}</textarea>`));
+      });
+      it('a link inside raw text, foreign content or inert markup', () => {
+        for (const el of ['xmp', 'plaintext', 'svg', 'math', 'template', 'noscript', 'iframe', 'noembed', 'noframes', 'object']) {
+          expect(wrap(PAGE('x', `<${el}>${URL}</${el}>`), PAGE('x', `<${el}>${A()}</${el}>`)).output, el).toBe('full');
+        }
+      });
+      it('a URL whose own parenthesis is left outside, or that runs on past an inline tag', () => {
+        const w = 'https://en.wikipedia.org/wiki/Foo_(bar)';
+        full(PAGE(`See ${A('https://en.wikipedia.org/wiki/Foo_(bar')}) now`), PAGE(`See ${w} now`));
+        expect(wrap(PAGE(`See ${w} now`), PAGE(`See ${A(w)} now`)).output).toBe('display');
+        full(PAGE(`See ${A('https://x.example/')}<wbr>long/path now`), PAGE('See https://x.example/<wbr>long/path now'));
+        full(PAGE(`See ${A('https://x.example/')}<span>long</span> now`), PAGE('See https://x.example/<span>long</span> now'));
+        const tbl = (v: string) => `<table><tbody><tr><td>${v}</td><td>next</td></tr></tbody></table>`;
+        expect(wrap(PAGE('x', tbl(URL)), PAGE('x', tbl(A()))).output).toBe('display');
+        expect(wrap(PAGE('x', `<p>see<br>${URL}</p>`), PAGE('x', `<p>see<br>${A()}</p>`)).output).toBe('display');
+        full(PAGE('x', `<p>x<em>y</em>${A()}</p>`), PAGE('x', `<p>x<em>y</em>${URL}</p>`));
+      });
+      it('markup outside the strict grammar, where a browser may read the page otherwise', () => {
+        const strict = (a: string, b: string) => expect(full(PAGE('x', a), PAGE('x', b))).toMatch(/strict grammar/);
+        const both = (h: (v: string) => string) => strict(h(A()), h(URL));
+        both((v) => `<p><!--><textarea>--> ${v} </textarea></p>`);
+        both((v) => `<p><!---><textarea>--> ${v} </textarea></p>`);
+        both((v) => `<p><!-- a --!><textarea> ${v} --></textarea></p>`);
+        both((v) => `<p ="><textarea>"> ${v}</p>`);
+        both((v) => `<p x=y="z><script>"> ${v}</p>`);
+        both((v) => `<p class=plain> ${v}</p>`);
+        both((v) => `<plaintext>x</plaintext> ${v}`);
+        both((v) => `<button><table></button></table> ${v}`);
+        both((v) => `<p><a href="/">x<div>${v}</div></p>`);
+        both((v) => `<svg><p></svg> ${v}</p>`);
+        both((v) => `<p>a < b ${v}</p>`);
+        both((v) => `<p><?x?> ${v}</p>`);
+        both((v) => `<p><![CDATA[x]]> ${v}</p>`);
+        both((v) => `<p>${v}<br/></p><div/>`);
+        both((v) => `<select><b>${v}</b></select>`);
+      });
+      it('whitespace, entities and characters a browser reads otherwise than JavaScript does', () => {
+        const both = (h: (v: string) => string) => full(PAGE('x', h(A())), PAGE('x', h(URL)));
+        // U+00A0, U+FEFF and vertical tab are not HTML whitespace: these tags do not end where \\s would end them.
+        for (const ws of ['\u00a0', '\ufeff', '\u000b']) {
+          both((v) => `<p><button>Go</button${ws}> ${v}</p>`);
+          both((v) => `<p><label>Go</label${ws}> ${v}</p>`);
+          both((v) => `<textarea>x</textarea${ws}><p>${v}</p>`);
+          both((v) => `<script${ws}><button></script><p>${v}</p>`);
+          both((v) => `<p class="a"${ws}id="b">${v}</p>`);
+        }
+        // Entity names are case-sensitive; numeric ones a browser maps elsewhere, or past U+10FFFF.
+        const ent = (u: string, h: string) => full(PAGE(`See ${A(h, u)} now.`), PAGE(`See ${u} now.`));
+        ent('https://a.example/?a=1&Amp;b=2', 'https://a.example/?a=1&amp;b=2');
+        ent('https://a.example/&#x80;', 'https://a.example/\u0080');
+        ent('https://a.example/&#x110000;', 'https://a.example/&amp;#x110000;');
+        ent('https://a.example/&#xe9;', 'https://a.example/\u00e9');
+        // An invisible character after the link does not end the URL as a reader sees it.
+        for (const tail of ['\ufeffevil/path', '&#xFEFF;evil/path', '&Quot;evil', '&Gt;evil', '\u200bevil', '\u00a0evil']) {
+          full(PAGE(`See ${A()}${tail} now.`), PAGE(`See ${URL}${tail} now.`));
+        }
+        expect(wrap(PAGE(`See ${URL}&nbsp;now.`), PAGE(`See ${A()}&nbsp;now.`)).output).toBe('full');
+        expect(wrap(PAGE(`See ${URL}\nnow.`), PAGE(`See ${A()}\nnow.`)).output).toBe('display');
+      });
+      it('markup a browser rebuilds: table text moved out, stray table tags, elements a later tag closes', () => {
+        const both = (h: (v: string) => string) => expect(full(PAGE('x', h(A())), PAGE('x', h(URL)))).toMatch(/strict grammar/);
+        both((v) => `<div><td>${v}</td><td>next</td></div>`);
+        both((v) => `<div>${v}<table>evil</table></div>`);
+        both((v) => `<div>See<table> ${v}</table></div>`);
+        both((v) => `<table><tr><td>${v}</td></tr></table>`);
+        both((v) => `<p>x<div>${v}</div></p>`);
+        both((v) => `<ul><li>x<li>${v}</li></li></ul>`);
+        both((v) => `<ul><li><span><li>${v}</li></span></li></ul>`);
+        both((v) => `<button><button>x</button></button><p>${v}</p>`);
+        both((v) => `<h2><h3>x</h3></h2><p>${v}</p>`);
+      });
+      it('a URL run on through an entity split across tags, a long inline run, or a form feed', () => {
+        full(PAGE('x', `<p>${A()}<span>&l</span>t;evil</p>`), PAGE('x', `<p>${URL}<span>&l</span>t;evil</p>`));
+        full(PAGE('x', `<p>${A()}<!-- -->&#3<!-- -->2;evil</p>`), PAGE('x', `<p>${URL}<!-- -->&#3<!-- -->2;evil</p>`));
+        const dots = '.'.repeat(420);
+        full(PAGE('x', `<p>${A()}<span>${dots}</span>evil</p>`), PAGE('x', `<p>${URL}<span>${dots}</span>evil</p>`));
+        full(PAGE('x', `<p>${A()}\fevil</p>`), PAGE('x', `<p>${URL}\fevil</p>`));
+      });
+      it('a URL whose run of text goes on across a comment or an element where links do not belong', () => {
+        full(PAGE('x', `<p>${A()}<!-- -->evil</p>`), PAGE('x', `<p>${URL}<!-- -->evil</p>`));
+        full(PAGE('x', `<p>evil<!-- -->${A()}</p>`), PAGE('x', `<p>evil<!-- -->${URL}</p>`));
+        full(PAGE('x', `<p>${A()}<label>evil</label></p>`), PAGE('x', `<p>${URL}<label>evil</label></p>`));
+        expect(wrap(PAGE('x', `<p>${URL} <!-- note --></p>`), PAGE('x', `<p>${A()} <!-- note --></p>`)).output).toBe('display');
+      });
+      it('an unknown pattern', () => {
+        page(baseDist, 'a.html', PAGE(URL));
+        page(headDist, 'a.html', PAGE(A()));
+        expect(compareOutputs(baseDist, headDist, ['a.html'], ['a.html'], { pattern: 'any-display' }).output).toBe('full');
+      });
+    });
+
+    it('checks the whole site: one difference outside the pattern anywhere and the pattern does not hold', () => {
+      rmSync(baseDist, { recursive: true, force: true });
+      rmSync(headDist, { recursive: true, force: true });
+      page(baseDist, 'registry/index.html', PAGE(`See ${URL}.`));
+      page(headDist, 'registry/index.html', PAGE(`See ${A()}.`));
+      page(baseDist, 'about/index.html', PAGE('About.'));
+      page(headDist, 'about/index.html', PAGE('About.'));
+      const ok = siteDisplay(baseDist, headDist, 'link-wrap');
+      expect([ok.ok, ok.changed, ok.wraps?.length]).toEqual([true, 1, 1]);
+      page(headDist, 'about/index.html', PAGE('About us.'));
+      expect(siteDisplay(baseDist, headDist, 'link-wrap')).toMatchObject({ ok: false, why: expect.stringMatching(/about\/index.html differs outside/) });
+      page(headDist, 'about/index.html', PAGE('About.'));
+      page(headDist, '_astro/x.css', 'a{}');
+      expect(siteDisplay(baseDist, headDist, 'link-wrap')).toMatchObject({ ok: false, why: expect.stringMatching(/different set of files/) });
+      page(baseDist, '_astro/x.css', 'b{}');
+      expect(siteDisplay(baseDist, headDist, 'link-wrap')).toMatchObject({ ok: false, why: expect.stringMatching(/only HTML pages/) });
+    });
+    it('reads a page token by token: a wrap of the next existing link is not confused with a new one', () => {
+      const w: Parameters<typeof linkWrapRuns>[3] = [];
+      expect(linkWrapRuns('f.html', `<body><p>${URL} ${A()}</p></body>`, `<body><p>${A()} ${A()}</p></body>`, w)).toBeNull();
+      // Two URLs with nothing between read as one run of text: neither is whole.
+      expect(linkWrapRuns('f.html', `<body><p>${URL}${A()}</p></body>`, `<body><p>${A()}${A()}</p></body>`, [])).toMatch(/link-wrap pattern/);
+      expect(w).toHaveLength(1);
+      expect(linkWrapRuns('f.html', `<body><p>${A()}</p></body>`, `<body><p>${A()}${A()}</p></body>`, [])).toMatch(/link-wrap pattern/);
+      expect(linkWrapRuns('f.html', `<body><p>${URL}</p></body>`, `<body><p>${A()}</p><p></p></body>`, [])).toMatch(/outside the link-wrap pattern/);
+    });
+  });
+
   describe('the gate', () => {
     let pin: string;
     let base: string;
@@ -1762,6 +2000,163 @@ describe('carry-forward across a change readers cannot see, or see only as rewor
       carryAll();
       commit('the carry');
       expect(stateOf('index').problems.join(' ')).toMatch(/never over a newer review/);
+    });
+
+    describe('a display-only change: the link-wrap pattern', () => {
+      const URL = 'https://me.example/340b/report.pdf';
+      /** As setUp, but the change makes the URL the registry prints into a link (words.ts holds the URL). */
+      const setUpLinks = (): void => {
+        setUp();
+        page(baseDist, 'registry/index.html', PAGE(`Maine posts its report at ${URL} each year.`));
+        page(headDist, 'registry/index.html', PAGE(`Maine posts its report at <a href="${URL}">${URL}</a> each year.`));
+      };
+      const linkPlan = () => planCarry({ root, reviewsDir: reviews, base, baseDist, headDist, pattern: 'link-wrap' });
+      const LOOK = { role: 'checker', agent: 'checker-4', run: 'd4e5f6a7b8c9d0e1f', date: TODAY, verdict: 'PASS', note: 'Opened the sample page at 1366 and 375 px: the URL reads as before and now opens the report.', sample: 'registry/index.html' };
+      const carryLinks = (look = true): void => {
+        const p = linkPlan();
+        for (const e of p.filter((x) => x.output !== 'full'))
+          for (const r of e.records) {
+            const rec = carriedRecord(e, r.base, { base, head: base });
+            rec.carry.rerun = { role: 'checker', agent: 'checker-3', run: 'c3d4e5f6a7b8c9d0e', date: TODAY, outcome: carryOutcome(rec.carry) };
+            if (e.output === 'display' && look) rec.carry.review = { ...LOOK, site: p.display!.site!.wraps };
+            write(join(reviews, r.path), JSON.stringify(rec));
+          }
+        if (p.display?.ok) write(join(reviews, displayListPathOf(p.display.site!.wraps)), JSON.stringify({ pattern: p.display.pattern, wraps: p.display.wraps }, null, 1));
+      };
+
+      it('plans the page with the new link display-only, its records with it, after the whole-site check', () => {
+        setUpLinks();
+        const p = linkPlan();
+        expect(p.display).toMatchObject({ pattern: 'link-wrap', ok: true, site: { files: 3, changed: 1, count: 1 } });
+        expect(p.map((e) => [e.id, e.output])).toEqual([['index', 'identical'], ['registry/index', 'display']]);
+        const e = p[1]!;
+        expect(e.wraps).toEqual([{ file: 'registry/index.html', form: 'url', text: URL, href: URL }]);
+        expect(e.records.map((r) => r.kind)).toEqual(['template', 'claims']);
+        // Without the declared pattern the new link is markup: a full review, as before.
+        expect(plan().find((x) => x.id === 'registry/index')!.output).toBe('full');
+      });
+
+      it('passes the display carry with one checker look at one sample page', () => {
+        setUpLinks();
+        carryLinks();
+        expect(results().map((r) => [r.id, r.kind, r.state, r.carried])).toEqual([
+          ['index', 'template', 'pass', 'identical'],
+          ['registry/index', 'template', 'pass', 'display'],
+          ['registry/index', 'claims', 'pass', 'display'],
+        ]);
+      });
+
+      it('blocks a display carry with no look, a look at other links, one by the builder, or without a sample page', () => {
+        setUpLinks();
+        carryLinks(false);
+        expect(stateOf('registry/index').state).toBe('block');
+        expect(stateOf('registry/index').problems.join(' ')).toMatch(/look at a sample page/);
+        carryLinks();
+        const path = join(reviews, recordPathOf('registry/index'));
+        const rec = JSON.parse(readFileSync(path, 'utf8'));
+        write(path, JSON.stringify({ ...rec, carry: { ...rec.carry, review: { ...rec.carry.review, site: sha('other') } } }));
+        expect(stateOf('registry/index').problems.join(' ')).toMatch(/carry.review.site must be carry.site.wraps/);
+        write(path, JSON.stringify({ ...rec, carry: { ...rec.carry, review: { ...rec.carry.review, agent: 'git:abc1234' } } }));
+        expect(stateOf('registry/index').problems.join(' ')).toMatch(/looked at by the agent that built/);
+        write(path, JSON.stringify({ ...rec, carry: { ...rec.carry, review: { ...rec.carry.review, sample: 'nowhere/index.html' } } }));
+        expect(stateOf('registry/index').problems.join(' ')).toMatch(/is not a page the change added a link to/);
+        // A page with no new link is no sample, though it is built.
+        write(path, JSON.stringify({ ...rec, carry: { ...rec.carry, review: { ...rec.carry.review, sample: 'index.html' } } }));
+        expect(stateOf('registry/index').problems.join(' ')).toMatch(/is not a page the change added a link to/);
+      });
+
+      it('drops to the existing path when anything else differs anywhere in the site: the links are a full review', () => {
+        setUpLinks();
+        // A file no re-keyed unit owns differs too.
+        page(headDist, 'data/rows.csv', 'a\n2\n');
+        const p = linkPlan();
+        expect(p.display).toMatchObject({ ok: false, why: expect.stringMatching(/data\/rows.csv differs/) });
+        expect(p.find((e) => e.id === 'registry/index')!.output).toBe('full');
+        carryLinks();
+        expect(stateOf('registry/index').state).toBe('block');
+      });
+
+      it('blocks a display carry whose links were edited after the checker\'s re-run, or that the build does not hold', () => {
+        setUpLinks();
+        carryLinks();
+        const path = join(reviews, recordPathOf('registry/index'));
+        const rec = JSON.parse(readFileSync(path, 'utf8'));
+        const forged = { ...rec.carry, wraps: [{ ...rec.carry.wraps[0], href: 'https://elsewhere.example/', form: 'other' }] };
+        write(path, JSON.stringify({ ...rec, carry: forged }));
+        expect(stateOf('registry/index').problems.join(' ')).toMatch(/carry.rerun.outcome must be the outcome/);
+        write(path, JSON.stringify({ ...rec, carry: { ...forged, rerun: { ...forged.rerun, outcome: carryOutcome(forged) } } }));
+        expect(stateOf('registry/index').problems.join(' ')).toMatch(/carry.wraps must list/);
+        const elsewhere = { ...rec.carry, wraps: [{ ...rec.carry.wraps[0], text: 'https://elsewhere.example/', href: 'https://elsewhere.example/' }] };
+        write(path, JSON.stringify({ ...rec, carry: { ...elsewhere, rerun: { ...elsewhere.rerun, outcome: carryOutcome(elsewhere) } } }));
+        expect(stateOf('registry/index').problems.join(' ')).toMatch(/is not in registry\/index.html/);
+        const textNotHref = { ...rec.carry, wraps: [{ ...rec.carry.wraps[0], href: 'https://elsewhere.example/' }] };
+        write(path, JSON.stringify({ ...rec, carry: { ...textNotHref, rerun: { ...textNotHref.rerun, outcome: carryOutcome(textNotHref) } } }));
+        expect(stateOf('registry/index').problems.join(' ')).toMatch(/carry.wraps must list/);
+        const stamped = { ...rec.carry, hunks: [{ file: 'registry/index.html', old: 'a', new: 'b' }] };
+        write(path, JSON.stringify({ ...rec, carry: { ...stamped, rerun: { ...stamped.rerun, outcome: carryOutcome(stamped) } } }));
+        expect(stateOf('registry/index').problems.join(' ')).toMatch(/a display carry has no hunks/);
+      });
+
+      it('blocks a display carry when the list of the change\'s links is missing or not the one carried', () => {
+        setUpLinks();
+        carryLinks();
+        const p = linkPlan();
+        const list = join(reviews, displayListPathOf(p.display!.site!.wraps));
+        rmSync(list);
+        expect(stateOf('registry/index').problems.join(' ')).toMatch(/must hold the change's pattern and every link it added/);
+        write(list, JSON.stringify({ pattern: 'link-wrap', wraps: [...p.display!.wraps!, { file: 'index.html', form: 'url', text: URL, href: URL }] }));
+        expect(stateOf('registry/index').problems.join(' ')).toMatch(/must hold the change's pattern and every link it added/);
+      });
+
+      it('blocks a display carry when the build changed anywhere after the whole-site comparison', () => {
+        setUpLinks();
+        carryLinks();
+        expect(stateOf('registry/index').state).toBe('pass');
+        // A later commit in the change rewords another page: the build is not the one compared.
+        page(headDist, 'index.html', '<p>Maine, again</p>');
+        expect(stateOf('registry/index').problems.join(' ')).toMatch(/not the build the whole-site comparison was made on/);
+      });
+
+      it('lists a unit\'s links only on its own pages', () => {
+        setUpLinks();
+        carryLinks();
+        const path = join(reviews, recordPathOf('index'));
+        const rec = JSON.parse(readFileSync(path, 'utf8'));
+        expect(rec.carry.output).toBe('identical');
+        const reg = JSON.parse(readFileSync(join(reviews, recordPathOf('registry/index')), 'utf8'));
+        const moved = { ...reg.carry, wraps: reg.carry.wraps.map((w: { file: string }) => ({ ...w, file: 'index.html' })) };
+        const regPath = join(reviews, recordPathOf('registry/index'));
+        write(regPath, JSON.stringify({ ...reg, carry: { ...moved, rerun: { ...moved.rerun, outcome: carryOutcome(moved) } } }));
+        expect(stateOf('registry/index').problems.join(' ')).toMatch(/is not a page of this template/);
+      });
+
+      it('does not hold when the Worker or its configuration changed since base', () => {
+        setUpLinks();
+        src('wrangler.jsonc', '{ "name": "site", "headers": "changed" }');
+        const p = linkPlan();
+        expect(p.display).toMatchObject({ ok: false, why: expect.stringMatching(/the Worker, what it imports, or its configuration/) });
+        expect(p.find((e) => e.id === 'registry/index')!.output).toBe('full');
+      });
+
+      it('does not hold when a file the Worker imports from outside worker/ changed since base', () => {
+        setUpLinks();
+        src('worker/index.ts', "import { TOPICS } from '../src/lib/topics';\nexport default TOPICS;\n");
+        src('src/lib/topics.ts', "export const TOPICS = ['a'];\n");
+        git('update-ref', 'refs/heads/main', (base = commit('main with the worker')));
+        expect(linkPlan().display).toMatchObject({ ok: true });
+        src('src/lib/topics.ts', "export const TOPICS = ['a', 'b'];\n");
+        expect(linkPlan().display).toMatchObject({ ok: false, why: expect.stringMatching(/what it imports/) });
+      });
+
+      it('never carries over a newer review on main', () => {
+        setUpLinks();
+        const path = join(reviews, recordPathOf('registry/index'));
+        const was = JSON.parse(readFileSync(path, 'utf8'));
+        git('update-ref', 'refs/heads/main', onMainBeside(base, path.slice(root.length + 1), JSON.stringify({ ...was, note: 'a later re-review on main' })));
+        carryLinks();
+        expect(stateOf('registry/index').state).toBe('block');
+        expect(stateOf('registry/index').problems.join(' ')).toMatch(/never over a newer review/);
+      });
     });
 
     describe('the dataset stamp and the shared unit', () => {

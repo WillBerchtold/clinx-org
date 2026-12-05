@@ -141,7 +141,7 @@ Each template and endpoint is in one of three states:
 | --- | --- | --- |
 | **pass** | Its record is a valid PASS for its current hash (for the shared unit, `shared/site.json`). | No |
 | **pass (correction; owes Q1, Q2)** | A changed template that states figures, published to correct them while its page review still fails (see "Corrections"). Its failed items are still owed. | No |
-| **pass (carried, output identical)** / **pass (carried, output reworded)** | A template, endpoint or the shared unit re-keyed by a change that its built output shows readers cannot see, or see only as reworded text checked on its own (see "Wording changes: carry-forward"). | No |
+| **pass (carried, output identical)** / **pass (carried, output reworded)** / **pass (carried, output display)** | A template, endpoint or the shared unit re-keyed by a change that its built output shows readers cannot see, or see only as reworded text checked on its own (see "Wording changes: carry-forward"), or only as text made into links under a declared pattern checked across every page (see "Display-only changes"). | No |
 | **pass (shared; no regression vs sweep)** | The shared unit "site" only: its review still fails, but every target it set out to fix is fixed and every remaining FAIL is a page item that failed at the sweep or measured no worse than main (see "Shared: no regression vs sweep"). | No |
 | **block** | It is new, or changed since the gate started, and has no valid PASS for its current hash (no record, a stale one, or a FAIL). | **Yes**, from the moment the gate merges |
 | **owes review** | It is unchanged since the gate started and has no PASS yet (no record, or a FAIL from the sweep). | Not yet (see below) |
@@ -527,6 +527,108 @@ text on its pages always gets a claims check. A claims record carried to that ha
 hunks have their claims verify and are the hunks of the template's own carry or carried start. When the pages were reworded, the
 claims review is due. The shared review record itself never gets a carried start. The claims record still
 owes its review in the sweep: with the exemption off, it blocks.
+
+## Display-only changes: a declared pattern
+
+Turning text into links changes markup, so the wording path sends it to a full review. A change that only
+alters how existing text is displayed may instead **declare the one pattern its output follows**, and the
+builds decide again, across the whole site.
+
+**The first pattern, `link-wrap`.** A whole `http` or `https` URL in a page's text becomes a link to itself,
+with the same visible text: `https://…` → `<a href="https://…">https://…</a>`.
+
+- The anchor is exactly `<a href="…">`: one attribute, double quotes, nothing else; its href is its text
+  once entities are read, and every `&` in either starts one of `&amp;`, `&lt;`, `&gt;`, `&quot;`,
+  `&apos;`, `&nbsp;` (exactly so: entity names are case-sensitive, `&Amp;` is none) or a numeric reference
+  to a code point a browser keeps as itself (not 0–31, 127–159, a surrogate or past U+10FFFF).
+- The URL is printable ASCII only (no space, quote, `<`, `>` or backtick, nothing invisible); a URL with any
+  other character is a full review.
+- It wraps the **whole** URL as a reader sees it: no URL character runs on before it, and after it at most
+  the punctuation that ends a sentence (a `)` only when the URL has no `(` of its own left open). The text
+  is read on across every tag, comment and script except block tags and `<br>` (so across `<wbr>`, `<span>`,
+  `<label>`, `<!-- -->`…): a URL that continues past one is a full review. Only HTML whitespace (space,
+  tab, line feed, form feed, carriage return) ends it: a no-break space, a zero-width or other invisible
+  character after it reads as part of it, so that too is a full review (and so does a form feed). Each
+  text between tags is read for entities by itself, as a browser does. The tool reads markup, not CSS: a
+  block tag ends the run as the default style shows it, and a stylesheet that makes one inline is not seen.
+- A markdown autolink `<https://…>` counts only with its angle brackets still shown
+  (`&lt;<a href="…">…</a>&gt;`): dropping them changes the visible text, so that is a full review. A
+  markdown link `[T](U)` drawn as `<a href="U">T</a>` is not this pattern either (its text is not its URL):
+  a full review.
+- No link is added in `<head>`, or inside a link, button, label, summary, select, option, textarea, title,
+  object or SVG.
+- **A strict grammar.** The tool does not imitate a browser's parser. It reads a page only if the page's
+  markup (base and change) fits the narrow grammar below, which leaves out the HTML parsing cases known to
+  move text, close elements or split tags otherwise than the tool reads them (the list is the tool's, not a
+  proof); any page outside it is a full review, whatever changed on it:
+  - every `<` in text begins `<!doctype html>`, a comment, a start tag or an end tag; a raw `<` in text is
+    outside it;
+  - a tag is `<name attr="…" attr='…' attr>` or `</name>`, the name letters, digits and `-`; every
+    attribute has a plain name (letters, digits, `-`, `_`, `:`, `.`, `@`) and a quoted value or none (no
+    unquoted values, no bare `=`); only HTML whitespace separates them; an end tag has no attributes;
+  - a comment is `<!-- … -->` with no `--` inside and not starting `>` or `->` (so never `<!-->`, `<!--->`
+    or `--!>`); `<?…>`, `<![CDATA[…]]>` and every other `<!…>` are outside it;
+  - tags nest strictly: each end tag closes the innermost open element, every element is closed
+    explicitly, void elements have no end tag, and `/>` appears only on void elements and inside SVG;
+  - no start tag a browser would let close an open element: no block element (`div`, `table`, `ul`, a
+    heading…) inside an open `<p>`; no `li` whose nearest list ancestor is an `li`; no `a`, `button`, `form`,
+    `nobr`, `dd` or `dt` inside another of its kind; no heading directly inside a heading;
+  - tables are whole: `table` holds only `caption`, `colgroup`, `thead`, `tbody` or `tfoot`; those hold
+    only `tr` (or `col`); `tr` holds only `td` or `th`; each sits only in its own parent; and no text but
+    whitespace sits directly in a table, section or row (a browser moves it out of the table);
+  - `script` and `style` appear only outside SVG, end at an exact `</script>` or `</style>`, and hold no
+    `<!--`; `title`, `textarea`, `option` and `desc` hold only text; `select` holds only options; inside SVG
+    no HTML tag that ends SVG in a browser (`<p>`, `<div>`, `<span>`, `<b>`…);
+  - MathML, `template`, `iframe`, `noscript`, `embed`, `applet`, `marquee`, `frameset`, `foreignObject`,
+    `optgroup`, `datalist` and the raw-text elements (`xmp`, `plaintext`, `noembed`, `noframes`,
+    `listing`) never appear.
+
+  The built site fits it today (every page of the build checked when the tier was added); a page that stops
+  fitting is a full review, never a looser reading.
+- Every other byte of the page is the same.
+
+1. Build the base (main) and the change, as for a wording change.
+2. Run `node reviews/tools/output-delta.mjs --base <commit> --base-dist <base worktree>/dist --pattern link-wrap --out plan.json`.
+   It first compares **the two whole builds**: the same files, every non-HTML file byte-identical, and every
+   difference on every HTML page the pattern; and what serves the site besides `dist/` as at base: the
+   Worker (`worker/`, `functions/`), every file it imports from elsewhere in the repository, its
+   configuration (`wrangler.jsonc`: headers, CSP, routes) and the deploy files (`deploy/`). If anything else differs anywhere (a reworded
+   sentence, a figure, an attribute, an element, a script or style, a file added, dropped or changed, the
+   dataset stamp, the Worker),
+   the pattern does not hold and the plan is made as without it: the links are markup, a full review.
+   When it holds, each re-keyed unit is **identical** or **display**, with the links on its pages
+   (`wraps`), and the whole-site comparison (`site`).
+3. `--write` carries each record forward as for a wording change. A display record's `carry` has
+   `output: "display"`, `pattern`, `wraps` (`{ file, form: "url", text, href }` for each link on the unit's pages)
+   and `site`: `{ pattern, files, changed, count, wraps: <sha256 of every link added across the site>,
+   baseDigest, digest }` (the two builds' digests). It has no `hunks` and no dataset `stamp`. `--write` also
+   writes the change's list of every link it added, `reviews/display/<sha256>.json` (`{ pattern, wraps }`,
+   named by `site.wraps`).
+4. An independent checker re-runs the tool, with the same `--pattern`, on the same two builds: `rerun`, as for
+   any carry. `rerun.outcome` binds the output, both digests, the pattern, the links and the whole-site
+   comparison.
+5. **One look.** An independent checker opens **one sample page** of the change (a page in the list of links) and
+   confirms the links read and go as declared. The same `review` goes on every display record of the change:
+
+   ```json
+   "review": { "role": "checker", "agent": "…", "run": "…", "date": "2026-12-04", "verdict": "PASS",
+               "note": "…what was looked at…", "sample": "methods/index.html", "site": "sha256:…carry.site.wraps…" }
+   ```
+
+   No claims verify: the visible text is unchanged, and a link's target is its own text.
+
+The gate shows the unit as **pass (carried, output display)** and checks it as any carry (base on main, the
+record at base, the hash at base, never over a newer review on main, the context, the unit's digest in
+`dist/`), and also: `pattern` is a declared one; the list of links is there and its sha256 is
+`carry.site.wraps`; each of the unit's links is in that list, on one of the unit's own pages, and in `dist/`
+exactly as `<a href="href">text</a>` with the same text and href; `review.site` is `carry.site.wraps`; the sample page is
+in the list and built; the reviewer is not the builder. Until the change lands on main, the whole build is
+the one compared (`dist/`'s digest is `carry.site.digest`, every listed link in place) and what serves the
+site besides `dist/` (the Worker, what it imports, its configuration and deploy files) is as at `carry.base`: a later commit that changes anything else needs the builds compared
+again. The text-only path and the
+dataset stamp rule are unchanged. A display carry counts as reviewed where the shared unit's `carry.covered`
+names its template, as a reworded carry with reviewed hunks does; the shared claims record's carried start
+still needs every page identical.
 
 ## Shared: no regression vs sweep
 

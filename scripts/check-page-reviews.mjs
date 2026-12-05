@@ -469,7 +469,7 @@ export function provenanceProblems(root, commit, { sweepBase = SWEEP_BASE, mainR
 // digest to `digest`, and each hunk's new text is in its file. A later shared change or data refresh is governed by its own review, as for any record.
 // It fails closed when git history or dist/ is missing.
 
-export const CARRY_OUTPUTS = ['identical', 'reworded'];
+export const CARRY_OUTPUTS = ['identical', 'reworded', 'display'];
 const HEX40 = /^[0-9a-f]{40}$/;
 const SHA256 = /^sha256:[0-9a-f]{64}$/;
 
@@ -667,6 +667,247 @@ function csvCells(file, a, b, hunks) {
   return null;
 }
 
+// Display-only changes (reviews/README.md, "Display-only changes"). A change may declare the one pattern its
+// output follows. The first, `link-wrap`: a whole http(s) URL in a page's text becomes a link to itself,
+//   S  → <a href="S">S</a>
+// with the same visible text. The anchor is exactly `<a href="…">`, no other attribute, in the body and outside
+// any element where a link does not belong. Every other byte of the page is the same. A page whose markup falls
+// outside a strict grammar (displayTokens) is a full review, as is anything else.
+export const DISPLAY_PATTERNS = ['link-wrap'];
+const LINK_OPEN = /^<a href="([^"<>]*)">$/;
+const LINK_CLOSE = /^<\/a>$/;
+// A URL of printable ASCII only (no space, quote, angle bracket or backtick): nothing invisible, nothing a browser
+// reads otherwise. A URL with any other character is a full review.
+const HTTP_URL = /^https?:\/\/[!#-&(-;=?-_a-~]+$/i;
+const WRAP_FORMS = ['url'];
+// Where a link may not be added: inside a link, a control, a title, an option or SVG.
+const NO_LINK_INSIDE = new Set(['a', 'button', 'textarea', 'option', 'select', 'title', 'label', 'summary', 'svg', 'object', 'desc']);
+// Tags that end a run of text (a URL never continues across them). Every other tag, comment or script may sit
+// inside a URL as the reader sees it (<wbr>, <span>, <!-- -->…), so a URL that meets one is read on past it.
+const TEXT_BREAK = new Set(['br', 'p', 'div', 'li', 'ul', 'ol', 'dl', 'dt', 'dd', 'td', 'th', 'tr', 'table', 'thead', 'tbody', 'tfoot', 'caption', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'section', 'article', 'header', 'footer', 'nav', 'main', 'aside', 'blockquote', 'pre', 'figure', 'figcaption', 'hr', 'body', 'html', 'details', 'form', 'fieldset', 'address']);
+// The strict grammar (displayTokens): elements it never admits, elements that hold only text, void elements, and
+// the HTML tags that end SVG in a browser.
+const NEVER = new Set(['plaintext', 'xmp', 'noembed', 'noframes', 'iframe', 'noscript', 'template', 'math', 'foreignobject', 'frameset', 'frame', 'listing', 'image', 'isindex', 'optgroup', 'datalist', 'embed', 'applet', 'marquee']);
+const TEXT_ONLY = new Set(['title', 'textarea', 'option', 'desc']);
+// Table structure: the only children each table element may have (anything else, and any text but whitespace,
+// a browser moves out of the table or wraps in elements of its own), and where each table element may sit.
+const TABLE_CHILDREN = { table: ['caption', 'colgroup', 'thead', 'tbody', 'tfoot', 'script', 'style'], thead: ['tr', 'script', 'style'], tbody: ['tr', 'script', 'style'], tfoot: ['tr', 'script', 'style'], tr: ['td', 'th', 'script', 'style'], colgroup: ['col'] };
+const TABLE_PARENT = { caption: ['table'], colgroup: ['table'], thead: ['table'], tbody: ['table'], tfoot: ['table'], tr: ['thead', 'tbody', 'tfoot'], td: ['tr'], th: ['tr'], col: ['colgroup'] };
+// Start tags that close an open <p> in a browser; elements a browser closes when the same one starts again.
+const CLOSES_P = new Set(['address', 'article', 'aside', 'blockquote', 'center', 'details', 'dialog', 'dir', 'div', 'dl', 'fieldset', 'figcaption', 'figure', 'footer', 'form', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'header', 'hgroup', 'hr', 'li', 'dd', 'dt', 'main', 'menu', 'nav', 'ol', 'p', 'pre', 'search', 'section', 'summary', 'table', 'ul']);
+const NO_NESTING = new Set(['a', 'button', 'form', 'nobr', 'dd', 'dt', 'html', 'head', 'body']);
+const HEADING = /^h[1-6]$/;
+const VOID = new Set(['area', 'base', 'br', 'col', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr', 'param', 'keygen']);
+const SVG_ENDS = new Set(['b', 'big', 'blockquote', 'body', 'br', 'center', 'code', 'dd', 'div', 'dl', 'dt', 'em', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'head', 'hr', 'i', 'img', 'li', 'menu', 'meta', 'nobr', 'ol', 'p', 'pre', 'ruby', 's', 'small', 'span', 'strong', 'strike', 'sub', 'sup', 'table', 'tt', 'u', 'ul', 'var', 'font', 'script', 'style']);
+const START_TAG = /<([a-zA-Z][a-zA-Z0-9-]*)((?:[\t\n\f\r ]+[a-zA-Z_:@][a-zA-Z0-9_:.@-]*(?:="[^"]*"|='[^']*')?)*)[\t\n\f\r ]*(\/?)>/y;
+const END_TAG = /<\/([a-zA-Z][a-zA-Z0-9-]*)[\t\n\f\r ]*>/y;
+const DOCTYPE = /<!doctype html>/iy;
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0' };
+// Entity names are case-sensitive in HTML (&amp; is one, &Amp; is not); a numeric one is read only where a browser
+// reads it as its own code point (not 0-31, 127-159, a surrogate or past U+10FFFF).
+const ENTITY = /&(#[xX][0-9a-fA-F]+|#\d+|[a-zA-Z]+);/g;
+const numeric = (e) => {
+  const n = e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+  return Number.isFinite(n) && n >= 0x20 && !(n >= 0x7f && n <= 0x9f) && !(n >= 0xd800 && n <= 0xdfff) && n <= 0x10ffff ? String.fromCodePoint(n) : null;
+};
+/** HTML text or an attribute value as the characters it stands for. */
+export const decodeHtml = (s) => s.replace(ENTITY, (all, e) => {
+  if (e[0] === '#') return numeric(e) ?? all;
+  return Object.hasOwn(ENTITIES, e) ? ENTITIES[e] : all;
+});
+// Text whose every "&" starts an entity decodeHtml knows, so a browser reads it as decodeHtml does.
+const plainEntities = (s) => !s.replace(ENTITY, (all, e) => ((e[0] === '#' ? numeric(e) !== null : Object.hasOwn(ENTITIES, e)) ? '' : all)).includes('&');
+/** A page as text and tags, read under a strict grammar where a browser cannot read it otherwise; null (a full
+ *  review) for any page outside it. Every "<" in text begins a doctype, a comment, a start tag or an end tag of
+ *  the forms below; an attribute has a name and a quoted value or none; comments are plain (never <!-->, <!--->,
+ *  "--" or "--!>" inside); tags nest strictly, each end tag closing the innermost open element and every element
+ *  closed (none implied); "/>" only on void elements and in SVG; script and style only outside SVG, closed by an
+ *  exact </script> or </style> and holding no "<!--"; title, textarea, option and desc hold only text; select
+ *  holds only options; MathML, template, iframe, noscript and the other raw or inert elements never. Each text
+ *  token carries whether a link may be added there: in the body, outside every element of NO_LINK_INSIDE. */
+export function displayTokens(s) {
+  const out = [];
+  const stack = [];
+  let text = '';
+  let body = false;
+  let textOnly = null;
+  let i = 0;
+  let outside = false;
+  const flush = () => {
+    if (TABLE_CHILDREN[stack[stack.length - 1]] && /[^\t\n\f\r ]/.test(text)) outside = true;
+    out.push({ text, linkable: body && !stack.some((n) => NO_LINK_INSIDE.has(n)) });
+    text = '';
+  };
+  const at = (re) => { re.lastIndex = i; return re.exec(s); };
+  while (i < s.length) {
+    const lt = s.indexOf('<', i);
+    if (lt < 0) { text += s.slice(i); break; }
+    text += s.slice(i, lt);
+    i = lt;
+    const end = at(END_TAG);
+    if (textOnly !== null && end?.[1].toLowerCase() !== textOnly) return null;
+    if (end) {
+      const name = end[1].toLowerCase();
+      if (stack[stack.length - 1] !== name) return null;
+      flush();
+      out.push({ tag: end[0] });
+      stack.pop();
+      if (name === 'body') body = false;
+      textOnly = null;
+      i += end[0].length;
+      continue;
+    }
+    if (s.startsWith('<!--', i)) {
+      const e = s.indexOf('-->', i + 4);
+      const inner = e < 0 ? '' : s.slice(i + 4, e);
+      if (e < 0 || /^-?>/.test(inner) || inner.includes('--') || inner.endsWith('-')) return null;
+      flush();
+      out.push({ tag: s.slice(i, e + 3) });
+      i = e + 3;
+      continue;
+    }
+    const doctype = at(DOCTYPE);
+    if (doctype) { flush(); out.push({ tag: doctype[0] }); i += doctype[0].length; continue; }
+    const start = at(START_TAG);
+    if (!start) return null;
+    const name = start[1].toLowerCase();
+    const inSvg = stack.includes('svg');
+    const selfClose = start[3] === '/';
+    const top = stack[stack.length - 1];
+    if (NEVER.has(name) || (inSvg && SVG_ENDS.has(name)) || (top === 'select' && name !== 'option')) return null;
+    if (!inSvg) {
+      if (TABLE_CHILDREN[top] && !TABLE_CHILDREN[top].includes(name)) return null;
+      if (TABLE_PARENT[name] && !TABLE_PARENT[name].includes(top)) return null;
+      if (CLOSES_P.has(name) && stack.includes('p')) return null;
+      if (NO_NESTING.has(name) && stack.includes(name)) return null;
+      if (HEADING.test(name) && HEADING.test(top ?? '')) return null;
+      if (name === 'li' && stack.findLast((n) => n === 'li' || n === 'ul' || n === 'ol' || n === 'menu') === 'li') return null;
+    }
+    flush();
+    i += start[0].length;
+    if (name === 'script' || name === 'style') {
+      const close = new RegExp(`</${name}`, 'ig');
+      close.lastIndex = i;
+      const c = close.exec(s);
+      if (!c || s[c.index + name.length + 2] !== '>' || s.slice(i, c.index).includes('<!--')) return null;
+      out.push({ tag: s.slice(lt, c.index + name.length + 3) });
+      i = c.index + name.length + 3;
+      continue;
+    }
+    out.push({ tag: start[0] });
+    if (inSvg || name === 'svg') { if (!selfClose) stack.push(name); }
+    else if (VOID.has(name)) { /* opens nothing */ }
+    else if (selfClose) return null;
+    else stack.push(name);
+    if (name === 'body') body = true;
+    if (TEXT_ONLY.has(name) && stack[stack.length - 1] === name) textOnly = name;
+  }
+  if (stack.length || textOnly !== null || outside) return null;
+  out.push({ text, linkable: false });
+  return out;
+}
+const tagName = (tag) => /^<\/?([a-zA-Z][\w-]*)/.exec(tag)?.[1].toLowerCase() ?? null;
+/** The text a reader sees from token `k` on (or back from it), read across every tag, comment and script but
+ *  those that break text. */
+function readOn(tokens, k, step) {
+  let s = '';
+  for (let m = k; m >= 0 && m < tokens.length; m += step) {
+    const x = tokens[m];
+    if ('tag' in x) {
+      if (TEXT_BREAK.has(tagName(x.tag))) break;
+      continue;
+    }
+    const t = decodeHtml(x.text);
+    s = step > 0 ? s + t : t + s;
+    if (/[\t\n\r ]/.test(t)) break;
+  }
+  return s;
+}
+// The punctuation that may end a sentence after a URL; ")" only when the URL has no "(" of its own left open.
+const URL_TAIL = /[.,;:!?\]}'"*]+$/;
+/** Whether the link wraps a whole URL of the page's text: `t` its text (decoded), `before` and `after` what a
+ *  reader sees around it. Nothing of the URL runs on before it, and after it at most the punctuation that ends a
+ *  sentence. */
+function wholeUrl(t, before, after) {
+  const prev = before.slice(-1);
+  if (prev !== '' && !/[\t\n\r <>"([{'*]/.test(prev)) return false;
+  const open = (t.match(/\(/g)?.length ?? 0) - (t.match(/\)/g)?.length ?? 0);
+  let more = /^[^\t\n\r <>"]*/.exec(after)[0];
+  for (let was = -1; was !== more.length;) {
+    was = more.length;
+    more = more.replace(URL_TAIL, '');
+    if (open <= 0) more = more.replace(/\)+$/, '');
+  }
+  return more === '';
+}
+/** One HTML file under the link-wrap pattern: null when every difference is a wrap (pushed to `wraps`), else why not. */
+export function linkWrapRuns(file, a, b, wraps) {
+  const ta = displayTokens(a);
+  const tb = displayTokens(b);
+  if (!ta || !tb) return `${file} holds markup outside the strict grammar the link-wrap check reads (reviews/README.md): a full review`;
+  const outside = (s) => `${file} differs outside the link-wrap pattern: "${String(s).trim().slice(0, 80)}"`;
+  let j = 0;
+  for (let i = 0; i < ta.length; i++) {
+    const x = ta[i];
+    if ('tag' in x) {
+      if (tb[j]?.tag !== x.tag) return `the markup of ${file} changed outside the link-wrap pattern: ${x.tag.slice(0, 80)} → ${String(tb[j]?.tag ?? tb[j]?.text ?? '(end)').slice(0, 80)}`;
+      j++;
+      continue;
+    }
+    let rest = x.text;
+    let seen = '';
+    for (;;) {
+      const piece = tb[j]?.text;
+      if (piece === undefined) return outside(rest);
+      const next = tb[j + 1];
+      const last = i + 1 >= ta.length;
+      if (rest === piece && (last ? j + 1 >= tb.length : next?.tag === ta[i + 1].tag)) { j++; break; }
+      const open = next?.tag !== undefined ? LINK_OPEN.exec(next.tag) : null;
+      if (!open || tb[j + 2]?.text === undefined || !LINK_CLOSE.test(tb[j + 3]?.tag ?? '') || tb[j + 4]?.text === undefined) return rest.startsWith(piece) ? outside(next?.tag ?? rest.slice(piece.length)) : outside(piece);
+      if (!rest.startsWith(piece)) return outside(piece);
+      const text = tb[j + 2].text;
+      const href = open[1];
+      if (!x.linkable) return `a link was added in ${file} where links do not belong (in the head, or inside a link, control, title, option or SVG): <a href="${href.slice(0, 60)}">`;
+      const after = rest.slice(piece.length);
+      const t = decodeHtml(text);
+      const ok = text !== '' && after.startsWith(text) && plainEntities(text) && plainEntities(href) && HTTP_URL.test(t) && t === decodeHtml(href)
+        && wholeUrl(t, readOn(ta, i - 1, -1).concat(decodeHtml(seen + piece)), decodeHtml(after.slice(text.length)).concat(readOn(ta, i + 1, 1)));
+      if (!ok) return `a link in ${file} is not the declared link-wrap pattern (its text is not the whole URL it links to, as the page showed it): <a href="${href.slice(0, 60)}">${text.slice(0, 60)}</a>`;
+      wraps.push({ file, form: 'url', text, href });
+      seen += piece + text;
+      rest = after.slice(text.length);
+      j += 4;
+    }
+  }
+  return j === tb.length ? null : outside(tb[j]?.tag ?? tb[j]?.text ?? '');
+}
+
+/** Two whole builds under a declared pattern: every file in both, each byte-identical or (an HTML page) different
+ *  only by the pattern. { ok: true, wraps, files, changed } or { ok: false, why }. */
+export function siteDisplay(baseDist, headDist, pattern) {
+  if (!DISPLAY_PATTERNS.includes(pattern)) return { ok: false, why: `unknown display pattern ${JSON.stringify(pattern)} (known: ${DISPLAY_PATTERNS.join(', ')})` };
+  if (!baseDist || !headDist || !existsSync(baseDist) || !existsSync(headDist)) return { ok: false, why: 'a build is missing' };
+  const list = (d) => walk(d).map((f) => posix(relative(d, f))).sort();
+  const fa = list(baseDist);
+  const fb = list(headDist);
+  if (fa.join('\n') !== fb.join('\n')) return { ok: false, why: 'the two builds hold a different set of files' };
+  const wraps = [];
+  let changed = 0;
+  for (const f of fb) {
+    const a = readFileSync(join(baseDist, f));
+    const b = readFileSync(join(headDist, f));
+    if (a.equals(b)) continue;
+    changed++;
+    if (!/\.html$/i.test(f)) return { ok: false, why: `${f} differs, and only HTML pages can follow the ${pattern} pattern` };
+    const before = wraps.length;
+    const why = linkWrapRuns(f, a.toString('utf8'), b.toString('utf8'), wraps);
+    if (why) return { ok: false, why };
+    if (wraps.length === before) return { ok: false, why: `${f} differs, but not by a link` };
+  }
+  if (!wraps.length) return { ok: false, why: `nothing on any page follows the ${pattern} pattern` };
+  return { ok: true, wraps, files: fb.length, changed };
+}
+
 /** The dataset stamp every page's footer prints: "Dataset version 0.9.0 (ae3f598)". */
 export const datasetStamp = ({ version, commit }) => `Dataset version ${version} (<span class="mono">${String(commit).slice(0, 7)}</span>)`;
 const DATASET_SOURCE = 'src/data/dataset/SOURCE.json';
@@ -763,9 +1004,25 @@ function derivedChecksums(file, ta, tb, baseDist, headDist) {
  *  dataset stamp (one per page, inside <footer>) may change from `from` to `to`; the result then has `stamp`.
  *  A linked file's sha256 printed on the page may change to that file's sha256 in this build (a derived checksum,
  *  see derivedChecksums); the result then has `checksums`. */
-export function compareOutputs(baseDist, headDist, baseFiles, headFiles, { stamp = null } = {}) {
+export function compareOutputs(baseDist, headDist, baseFiles, headFiles, { stamp = null, pattern = null } = {}) {
   if (!baseFiles?.length || !headFiles?.length) return { output: 'full', why: 'no built files to compare (a missing build means a full review)' };
   if (baseFiles.join('\n') !== headFiles.join('\n')) return { output: 'full', why: 'the unit builds a different set of files' };
+  // A declared display pattern: every difference is the pattern, or it is a full review (no rewording, no stamp).
+  if (pattern !== null) {
+    if (!DISPLAY_PATTERNS.includes(pattern)) return { output: 'full', why: `unknown display pattern ${JSON.stringify(pattern)}` };
+    const wraps = [];
+    for (const f of headFiles) {
+      const a = readFileSync(join(baseDist, f));
+      const b = readFileSync(join(headDist, f));
+      if (a.equals(b)) continue;
+      if (!/\.html$/i.test(f)) return { output: 'full', why: `${f} differs, and only HTML pages can follow the ${pattern} pattern` };
+      const before = wraps.length;
+      const why = linkWrapRuns(f, a.toString('utf8'), b.toString('utf8'), wraps);
+      if (why) return { output: 'full', why };
+      if (wraps.length === before) return { output: 'full', why: `${f} differs, but not by a link` };
+    }
+    return wraps.length ? { output: 'display', pattern, wraps } : { output: 'identical' };
+  }
   const hunks = [];
   const checksums = [];
   let stamped = false;
@@ -807,7 +1064,7 @@ export function compareOutputs(baseDist, headDist, baseFiles, headFiles, { stamp
 }
 
 /** What an independent re-run of the comparison attests for one unit: its output, both digests and the hunks. */
-export const carryOutcome = (c) => sha(JSON.stringify({ output: c?.output, baseDigest: c?.baseDigest, digest: c?.digest, hunks: c?.hunks ?? [], ...(c?.stamp ? { stamp: c.stamp } : {}), ...(c?.checksums ? { checksums: c.checksums } : {}), ...(c?.covered ? { covered: c.covered } : {}) }));
+export const carryOutcome = (c) => sha(JSON.stringify({ output: c?.output, baseDigest: c?.baseDigest, digest: c?.digest, hunks: c?.hunks ?? [], ...(c?.stamp ? { stamp: c.stamp } : {}), ...(c?.checksums ? { checksums: c.checksums } : {}), ...(c?.covered ? { covered: c.covered } : {}), ...(c?.output === 'display' ? { pattern: c.pattern, wraps: c.wraps, site: c.site } : {}) }));
 
 /** The endpoint unit that builds a file (its id), or null. */
 export function endpointOf(outputs, file) {
@@ -842,8 +1099,10 @@ export function sharedOutputs(outputs, covered) {
   return [...out].sort();
 }
 
-/** Whether a reworded carry's hunks have their checker's review and claims verify (PASS, on these hunks). */
-const hunksReviewed = (c) => c?.output === 'reworded' && Array.isArray(c.hunks) && c.hunks.length > 0 && c.review?.role === 'checker' && c.review.verdict === 'PASS' && c.review.hunks === sha(JSON.stringify(c.hunks)) && c.review.claimsVerify?.verdict === 'PASS';
+/** Whether a reworded carry's hunks have their checker's review and claims verify (PASS, on these hunks), or a
+ *  display carry its checker's look at a sample page (PASS, on this change's links). */
+const hunksReviewed = (c) => (c?.output === 'reworded' && Array.isArray(c.hunks) && c.hunks.length > 0 && c.review?.role === 'checker' && c.review.verdict === 'PASS' && c.review.hunks === sha(JSON.stringify(c.hunks)) && c.review.claimsVerify?.verdict === 'PASS')
+  || (c?.output === 'display' && Array.isArray(c.wraps) && c.wraps.length > 0 && c.review?.role === 'checker' && c.review.verdict === 'PASS' && SHA256.test(c.site?.wraps ?? '') && c.review.site === c.site.wraps);
 
 /** Whether a hunk's new text is in the built file, as written there (raw, JSON-escaped or CSV-quoted). */
 export function hunkInFile(dist, hunk) {
@@ -976,6 +1235,27 @@ export function carryProblems(record, { kind, unitKind = kind, hashKind = unitKi
     const allowed = c.stamp !== undefined || c.checksums !== undefined;
     if (c.baseDigest === c.digest ? allowed : !allowed) p.push('an identical carry has the same output digest at base and head (or differs only by the dataset stamp, carry.stamp, or derived checksums, carry.checksums)');
     if (c.hunks !== undefined || c.review !== undefined) p.push('an identical carry has no hunks and no review');
+  } else if (c.output === 'display') {
+    // A declared display-only pattern (see "Display-only changes"): every differing byte of every built page was
+    // the pattern, as the checker's re-run on the same two builds attests (carry.site, bound by rerun.outcome).
+    // One checker looks at one sample page; the review is the same on every record of the change.
+    if (!DISPLAY_PATTERNS.includes(c.pattern)) p.push(`carry.pattern must be a declared display pattern (${DISPLAY_PATTERNS.join(', ')})`);
+    if (c.baseDigest === c.digest) p.push('a display carry has a different output at base and head');
+    if (c.hunks !== undefined || c.stamp !== undefined) p.push('a display carry has no hunks and no dataset stamp: every difference is the pattern');
+    const wrapOk = (w) => w && nonEmpty(w.file) && /\.html$/i.test(w.file.split(' ')[0]) && WRAP_FORMS.includes(w.form) && nonEmpty(w.text) && typeof w.href === 'string' && !/["<>]/.test(w.href) && HTTP_URL.test(decodeHtml(w.href)) && decodeHtml(w.text) === decodeHtml(w.href);
+    if (!Array.isArray(c.wraps) || !c.wraps.length || !c.wraps.every(wrapOk)) p.push('carry.wraps must list each link the pattern added: { file, form: "url", text, href }, an http(s) href that is its text');
+    const s = c.site ?? {};
+    if (s.pattern !== c.pattern || !SHA256.test(s.baseDigest ?? '') || !SHA256.test(s.digest ?? '') || s.baseDigest === s.digest || !SHA256.test(s.wraps ?? '') || !Number.isInteger(s.count) || s.count < (c.wraps?.length ?? 1) || !Number.isInteger(s.files) || !Number.isInteger(s.changed) || s.changed < 1) p.push('carry.site must be the whole-site comparison under the pattern: { pattern, files, changed, count, wraps: sha256 of every link added, baseDigest, digest }');
+    const r = c.review ?? {};
+    if (r.role !== 'checker' || !nonEmpty(r.agent) || !nonEmpty(r.run)) p.push('carry.review must be an independent checker\'s look at a sample page of the change (role "checker", agent, run)');
+    if (!isDate(r.date)) p.push('carry.review.date is missing or not YYYY-MM-DD');
+    else if (r.date > today) p.push('carry.review.date is in the future');
+    if (r.verdict !== 'PASS') p.push('carry.review.verdict must be PASS');
+    if (!nonEmpty(r.note)) p.push('carry.review.note must say what was checked');
+    if (!nonEmpty(r.sample) || !/\.html$/i.test(r.sample)) p.push('carry.review.sample must name the built page the checker looked at');
+    if (r.site !== s.wraps) p.push('carry.review.site must be carry.site.wraps: the change\'s links as looked at');
+    const doer = [record.builder?.agent, record.builder?.run].filter(nonEmpty).map(sameName);
+    if ([r.agent, r.run].some((x) => nonEmpty(x) && doer.includes(sameName(x)))) p.push('the sample page was looked at by the agent that built the change');
   } else {
     if (c.baseDigest === c.digest) p.push('a reworded carry has a different output at base and head');
     if (!Array.isArray(c.hunks) || !c.hunks.length || !c.hunks.every((h) => h && nonEmpty(h.file) && typeof h.old === 'string' && typeof h.new === 'string' && h.old !== h.new)) p.push('carry.hunks must list each changed text run: { file, old, new }');
@@ -1074,7 +1354,7 @@ export function carryProblems(record, { kind, unitKind = kind, hashKind = unitKi
       const fullReview = (rec?.verdict === 'PASS' && rec.kind === undefined) || (rec?.kind === 'correction' && rec.verdict === 'FAIL');
       const reviewed = rec?.hash === now && fullReview && (rec.carry === undefined || hunksReviewed(rec.carry));
       const startReworded = start?.hash === now && hunksReviewed(start.carry);
-      if (!reviewed && !startReworded) return [`carry.covered names ${t}, which has no review, reworded carry or reworded carried start at its current hash: its pages count in the shared unit`];
+      if (!reviewed && !startReworded) return [`carry.covered names ${t}, which has no review, reworded carry or reworded carried start at its current hash: its pages count in the shared unit (a display carry or carried start with its look counts as reviewed)`];
       // The shared claims record's carried start needs the shared text identical on every page; a covered
       // template's pages stand in only with a claims review (attack and verify PASS) at its current hash, so
       // changed shared text on them always gets a claims check.
@@ -1083,7 +1363,7 @@ export function carryProblems(record, { kind, unitKind = kind, hashKind = unitKi
         // A claims record carried to this hash stands in only with its hunks claims-verified, and only for the
         // change the template's own carry or carried start describes (the same hunks and output).
         const own = reviewed && rec.carry ? rec.carry : startReworded ? start.carry : null;
-        const sameChange = (x) => own !== null && hunksReviewed(x) && x.digest === own.digest && JSON.stringify(x.hunks) === JSON.stringify(own.hunks);
+        const sameChange = (x) => own !== null && hunksReviewed(x) && x.output === own.output && x.digest === own.digest && JSON.stringify(x.hunks ?? x.wraps) === JSON.stringify(own.hunks ?? own.wraps);
         const cp = !cr ? ['there is none'] : cr.carry !== undefined && !sameChange(cr.carry) ? ['it is carried without a claims verify of the hunks the template\'s own carry shows'] : claimsProblems(cr, { id: t, hash: now, wasLive: false, field: 'template', teamDir, today });
         if (cp.length) return [`carry.covered names ${t}, which has no claims review (verify PASS) at its current hash for the shared claims record's carried start to stand on (reviews/${posix(recordPathOf(t, 'claims'))}: ${cp[0]}): its pages count in the shared claims comparison`];
       }
@@ -1129,12 +1409,77 @@ export function carryProblems(record, { kind, unitKind = kind, hashKind = unitKi
   if (outputDigest(dist, files) !== c.digest) return [`the ${unitKind}'s built output is not the output carried (carry.digest): compare the builds again with reviews/tools/output-delta.mjs`];
   if (c.checksums !== undefined) p.push(...checksumProblems(c.checksums, { dist, outputs, files }));
   if (c.output === 'reworded') for (const h of c.hunks) if (!hunkInFile(dist, h)) p.push(`the reworded text "${h.new.trim().slice(0, 60)}" is not in ${h.file.split(' ')[0]}`);
+  if (c.output === 'display') p.push(...displayProblems(c, { root, dist, files, reviewsDir, commits, unitKind, landed: onMainNow }));
+  return p;
+}
+
+// What the site serves besides dist/: the Worker, every file it imports, and its configuration and deploy files
+// (headers, CSP, routes, the wrangler version). A display-only change leaves them as they were at base.
+export const SERVING = ['worker', 'functions', 'wrangler.jsonc', 'wrangler.toml', 'deploy'];
+/** The serving files of a tree: SERVING, and every file the Worker imports from elsewhere in the repository. */
+export function servingFiles(root) {
+  const out = new Set(SERVING);
+  const queue = SERVING.filter((f) => existsSync(join(root, f)) && statSync(join(root, f)).isDirectory()).flatMap((d) => walk(join(root, d))).filter((f) => /\.(ts|js|mjs|cjs|json)$/.test(f) && !f.includes(`${sep}node_modules${sep}`));
+  const seen = new Set();
+  while (queue.length) {
+    const abs = queue.pop();
+    if (seen.has(abs)) continue;
+    seen.add(abs);
+    const rel = posix(relative(root, abs));
+    if (rel.startsWith('..')) continue;
+    out.add(rel);
+    let text = '';
+    try { text = readFileSync(abs, 'utf8'); } catch { continue; }
+    for (const re of SPEC) for (const m of text.matchAll(re)) if (m[1].startsWith('.')) { const t = resolveFile(abs, m[1]); if (t) queue.push(t); }
+  }
+  return [...out].sort();
+}
+/** Whether the serving files are the same in the working tree as at `base` (tracked and untracked): true, false, or null. */
+export function servingSame(root, base) {
+  const paths = servingFiles(root);
+  try { execFileSync('git', ['-C', root, 'diff', '--quiet', base, '--', ...paths], { stdio: 'ignore' }); }
+  catch (e) { return e?.status === 1 ? false : null; }
+  try { return execFileSync('git', ['-C', root, 'ls-files', '--others', '--exclude-standard', '--', ...paths]).toString().trim() === ''; }
+  catch { return null; }
+}
+/** Where a display change's list of every link it added is kept: reviews/display/<sha256 hex>.json, { pattern, wraps }. */
+export const displayListPathOf = (wrapsSha) => join('display', String(wrapsSha).replace(/^sha256:/, '') + '.json');
+const wrapKey = (w) => JSON.stringify([w.file, w.form, w.text, w.href]);
+const hasLink = (dist, w) => { const path = join(dist, w.file); return existsSync(path) && readFileSync(path, 'utf8').includes(`<a href="${w.href}">${w.text}</a>`); };
+/** A display carry against the build and the change's list of links (see "Display-only changes"). */
+function displayProblems(c, { root, dist, files, reviewsDir, commits, unitKind, landed }) {
+  const p = [];
+  const own = new Set(files);
+  for (const w of c.wraps) {
+    if (!own.has(w.file)) p.push(`carry.wraps lists ${w.file}, which is not a page of this ${unitKind}`);
+    else if (!hasLink(dist, w)) p.push(`the link <a href="${w.href.slice(0, 60)}"> is not in ${w.file}`);
+  }
+  // The list of every link the change added, bound to carry.site.wraps: the sample and this unit's links come from it.
+  let list = null;
+  try { list = JSON.parse(readFileSync(join(reviewsDir, displayListPathOf(c.site.wraps)), 'utf8')); } catch { /* reported below */ }
+  if (!list || list.pattern !== c.pattern || !Array.isArray(list.wraps) || sha(JSON.stringify(list.wraps)) !== c.site.wraps || list.wraps.length !== c.site.count) return [...p, `reviews/${posix(displayListPathOf(c.site.wraps))} must hold the change's pattern and every link it added ({ pattern, wraps }), whose sha256 is carry.site.wraps: write it with reviews/tools/output-delta.mjs --write`];
+  const all = new Set(list.wraps.map(wrapKey));
+  if (c.wraps.some((w) => !all.has(wrapKey(w)))) p.push('carry.wraps lists a link that is not in the change\'s list of links (carry.site.wraps)');
+  if (!list.wraps.some((w) => w.file === c.review.sample)) p.push(`carry.review.sample ${c.review.sample} is not a page the change added a link to`);
+  else if (!existsSync(join(dist, c.review.sample))) p.push(`carry.review.sample ${c.review.sample} is not a built page`);
+  // Until the change lands, the build is the one the whole-site comparison was made on, with every link in place,
+  // and what the site serves besides dist/ is as at base: anything else changed since is a full review.
+  if (!landed) {
+    if (buildDigest(dist) !== c.site.digest) p.push('the build (dist/) is not the build the whole-site comparison was made on (carry.site.digest): something else changed; compare the builds again with reviews/tools/output-delta.mjs --pattern');
+    else for (const w of list.wraps) if (!hasLink(dist, w)) { p.push(`the link <a href="${w.href.slice(0, 60)}"> is not in ${w.file}`); break; }
+    const same = servingSame(root, c.base);
+    if (same !== true) p.push(same === null ? 'cannot confirm that the Worker and its configuration are as at carry.base' : 'the Worker, what it imports, or its configuration or deploy files changed since carry.base: not a display-only change');
+  }
   return p;
 }
 
 /** For reviews/tools/output-delta.mjs: every template and endpoint whose hash changed since `base`, with what
- *  its two builds show (identical, reworded with its hunks, or full with the reason) and its records at base. */
-export function planCarry({ root, reviewsDir = join(root, 'reviews'), base, baseDist, headDist }) {
+ *  its two builds show (identical, reworded with its hunks, or full with the reason) and its records at base.
+ *  With a declared display `pattern`, the two whole builds are compared first: when every difference on every
+ *  page is the pattern, each unit is identical or `display` (with its links); when anything else differs
+ *  anywhere, the plan is made as without a pattern, so the links are a full review. The returned list has
+ *  `display`: { pattern, ok, why? , site? }. */
+export function planCarry({ root, reviewsDir = join(root, 'reviews'), base, baseDist, headDist, pattern = null }) {
   const commits = gitCommits(root);
   try {
     const versions = lockVersions(root);
@@ -1149,7 +1494,20 @@ export function planCarry({ root, reviewsDir = join(root, 'reviews'), base, base
     const stampFrom = stampOf(commits.show(base, DATASET_SOURCE) ?? '');
     const stampTo = existsSync(join(root, DATASET_SOURCE)) ? stampOf(readFileSync(join(root, DATASET_SOURCE), 'utf8')) : null;
     const stamp = stampFrom && stampTo && (stampFrom.version !== stampTo.version || stampFrom.commit !== stampTo.commit) ? { from: stampFrom, to: stampTo } : null;
-    const compare = (key) => (baseOut && headOut ? compareOutputs(baseDist, headDist, baseOut.get(key), headOut.get(key), { stamp }) : { output: 'full', why: 'a build is missing (a missing build means a full review)' });
+    // A declared display pattern holds only when the whole site follows it; else the existing path, as if undeclared.
+    let display = null;
+    let opts = { stamp };
+    if (pattern !== null) {
+      const same = servingSame(root, base);
+      const site = same !== true ? { ok: false, why: same === null ? 'cannot confirm that the Worker and its configuration are as at base' : 'the Worker, what it imports, or its configuration or deploy files changed since base' } : siteDisplay(baseDist, headDist, pattern);
+      if (site.ok) {
+        const summary = { pattern, files: site.files, changed: site.changed, count: site.wraps.length, wraps: sha(JSON.stringify(site.wraps)), baseDigest: buildDigest(baseDist), digest: buildDigest(headDist) };
+        display = { pattern, ok: true, site: summary, wraps: site.wraps };
+        opts = { pattern };
+      } else display = { pattern, ok: false, why: site.why };
+    }
+    const withSite = (r) => (r.output === 'display' ? { ...r, site: display.site } : r);
+    const compare = (key) => (baseOut && headOut ? withSite(compareOutputs(baseDist, headDist, baseOut.get(key), headOut.get(key), opts)) : { output: 'full', why: 'a build is missing (a missing build means a full review)' });
     const atBase = (path) => { try { return JSON.parse(commits.show(base, `${rel}/${path}`) ?? 'null'); } catch { return null; } };
     for (const [kind, id] of [...listTemplates(root).map((id) => ['template', id]), ...listEndpoints(root).map((id) => ['endpoint', id])]) {
       const inputs = templateInputs(root, id, versions, shapes);
@@ -1186,7 +1544,7 @@ export function planCarry({ root, reviewsDir = join(root, 'reviews'), base, base
       const shared = [];
       const inputs = sharedInputs(root, versions, shapes);
       const files = (out) => sharedOutputs(out, covered);
-      const cmp = baseOut && headOut ? compareOutputs(baseDist, headDist, files(baseOut), files(headOut), { stamp }) : { output: 'full', why: 'a build is missing (a missing build means a full review)' };
+      const cmp = baseOut && headOut ? withSite(compareOutputs(baseDist, headDist, files(baseOut), files(headOut), opts)) : { output: 'full', why: 'a build is missing (a missing build means a full review)' };
       for (const [hashKind, rk, path, field] of [['shared', 'shared', recordPathOf(SHARED_UNIT, 'shared'), 'hash'], ['shared-text', 'claims', recordPathOf(`shared/${SHARED_UNIT}`, 'claims'), 'textHash']]) {
         const from = commits.hashAt(base, SHARED_UNIT, hashKind);
         if (from === null || from === inputs[field]) continue;
@@ -1197,13 +1555,14 @@ export function planCarry({ root, reviewsDir = join(root, 'reviews'), base, base
         else if (rk === 'claims' && entry.output === 'identical' && (startList.sharedText?.[SHARED_UNIT] === from || atBase(posix(startCarryPathOf(`shared/${SHARED_UNIT}`, 'claims')))?.hash === from)) {
           // It owes its claims review in the sweep and was unchanged since the gate started at base: a carried start.
           entry.start = posix(startCarryPathOf(`shared/${SHARED_UNIT}`, 'claims'));
-        } else if (entry.output !== 'full') Object.assign(entry, { output: 'full', why: rk === 'claims' && entry.output === 'reworded' ? 'the shared claims record owes its review and pages were reworded: it needs its claims review' : `no ${rk === 'claims' ? 'claims ' : ''}record of the shared unit passed at base to carry` });
+        } else if (entry.output !== 'full') Object.assign(entry, { output: 'full', why: rk === 'claims' && entry.output !== 'identical' ? `the shared claims record owes its review and pages were ${entry.output === 'display' ? 'given links' : 'reworded'}: it needs its claims review` : `no ${rk === 'claims' ? 'claims ' : ''}record of the shared unit passed at base to carry` });
         if (entry.output !== 'full') Object.assign(entry, { baseDigest: outputDigest(baseDist, files(baseOut)), digest: outputDigest(headDist, files(headOut)), context: carryContext(root, inputs, versions, shapes) });
         else delete entry.covered;
         shared.push(entry);
       }
       plan.unshift(...shared);
     }
+    if (display) plan.display = display;
     return plan;
   } finally { commits.done(); }
 }
@@ -1235,6 +1594,7 @@ export function carriedRecord(entry, baseRecord, { base, head }) {
       digest: entry.digest,
       context: entry.context,
       ...(entry.output === 'reworded' ? { hunks: entry.hunks } : {}),
+      ...(entry.output === 'display' ? { pattern: entry.pattern, wraps: entry.wraps, site: entry.site } : {}),
       ...(entry.stamp ? { stamp: entry.stamp } : {}),
       ...(entry.checksums ? { checksums: entry.checksums } : {}),
       ...(entry.covered ? { covered: entry.covered } : {}),
@@ -1864,7 +2224,8 @@ function main(argv) {
     console.log(warn ? `::warning title=Review needed before publishing::${line}` : `  BLOCKS  ${line}`);
   }
   for (const r of results.filter((r) => r.state === 'owes')) console.log(`  owes review  ${r.kind} ${r.id}: ${r.problems.join('; ')}`);
-  for (const r of results.filter((r) => r.carried)) console.log(`  pass (carried, output ${r.carried})  ${r.kind} ${r.id}: its review carries forward across a change readers ${r.carried === 'identical' ? 'cannot see' : 'see only as reworded text, checked on its own'}`);
+  const across = { identical: 'cannot see', reworded: 'see only as reworded text, checked on its own', display: 'see only as text made into links (a declared display-only pattern, checked across every page)' };
+  for (const r of results.filter((r) => r.carried)) console.log(`  pass (carried, output ${r.carried})  ${r.kind} ${r.id}: its review carries forward across a change readers ${across[r.carried] ?? 'see'}`);
   for (const r of results.filter((r) => r.correction)) console.log(`  ${r.label}  template ${r.id}: published as a correction; its failed items are still owed`);
   for (const r of results.filter((r) => r.noRegression)) console.log(`  ${r.label}  ${r.kind} ${r.id}: its remaining FAILs are page items that failed at the sweep or measured no worse than main${Object.keys(r.owes).length ? `; now also owed: ${Object.entries(r.owes).map(([t, i]) => `${t}: ${i.join(', ')}`).join('; ')}` : ''}`);
   const of = (k) => results.filter((r) => r.kind === k);

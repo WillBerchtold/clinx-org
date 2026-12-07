@@ -12,6 +12,9 @@
 //   (keptShots), the values a review record names. The shots folder is outside the repository (the
 //   repository is public and must not grow with images): $REVIEW_SHOTS_DIR (required).
 //
+// A plain record (reviews/README.md, "Plain pages: the fast lane") holds two shots, 1366 light and 375 dark:
+// add --plain to shoot and keep just those (for shared/site it also limits the sample to / and /registry/).
+//
 // The shared review (reviews/README.md, "The shared unit"): use the id shared/site and --phase before or
 // after. It shoots the fixed sample pages; with --keep it saves every view of every sample to
 // <shots folder>/shared/site/<hash12>/<phase>/<page>/<view>.jpg. Shoot "before" against a build of main and
@@ -66,7 +69,11 @@ const t = sharedId ? { template: id, hash: plan.shared.hash, pages: null, sample
 if (!t) { console.error(`no template ${id}`); process.exit(1); }
 const slugOf = (route) => route.replace(/^\/|\/$/g, '').replace(/\//g, '_') || 'home';
 const keepPath = (si, route, key) => (sharedId ? `shared/${sharedId}/${hash12}/${phase}/${slugOf(route)}/${key}.jpg` : si === 0 ? `templates/${id}/${hash12}/${key}.jpg` : null);
-const samples = sharedId ? t.samples : opt('--samples', null)?.split(',') ?? t.samples;
+// --plain: the two views a plain record holds (1366 light and 375 dark). For the shared unit it also shoots
+// only the two sample pages a plain shared record names.
+const plain = argv.includes('--plain');
+const VIEWS = plain ? [[1366, 'light'], [375, 'dark']] : [[1366, 'light'], [1366, 'dark'], [375, 'light'], [375, 'dark']];
+const samples = sharedId ? (plain ? ['/', '/registry/'] : t.samples) : opt('--samples', null)?.split(',') ?? t.samples;
 const hash12 = t.hash.slice(7, 19);
 if (!process.env.REVIEW_SHOTS_DIR) { console.error('shoot: set REVIEW_SHOTS_DIR to the screenshot folder outside the repository'); process.exit(1); }
 const shotsRoot = resolve(process.env.REVIEW_SHOTS_DIR);
@@ -163,8 +170,8 @@ const report = { template: id, hash: t.hash, pagesBuilt: t.pages, samples, files
 for (const [si, route] of samples.entries()) {
   const slug = si === 0 ? 'sample1' : `sample${si + 1}`;
   const entry = { route, views: {} };
-  for (const width of [1366, 375]) {
-    for (const scheme of ['light', 'dark']) {
+  {
+    for (const [width, scheme] of VIEWS) {
       const ctx = await browser.newContext({ viewport: { width, height: width === 375 ? 812 : 900 }, colorScheme: scheme, deviceScaleFactor: 1 });
       const page = await ctx.newPage();
       const errors = [];
@@ -206,7 +213,7 @@ for (const [si, route] of samples.entries()) {
 }
 await browser.close();
 if (argv.includes('--keep')) {
-  const views = ['1366-light', '1366-dark', '375-light', '375-dark'];
+  const views = VIEWS.map(([w, c]) => `${w}-${c}`);
   const entries = sharedId ? samples.flatMap((route) => views.map((k) => [`${phase}/${slugOf(route)}/${k}`, keepPath(0, route, k)])) : views.map((k) => [k, keepPath(0, samples[0], k)]);
   report.keptShots = Object.fromEntries(entries.map(([k, path]) => [k, { path, sha256: 'sha256:' + createHash('sha256').update(readFileSync(join(shotsRoot, ...path.split('/')))).digest('hex') }]));
 }

@@ -55,7 +55,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, realpathSync, statSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, relative, resolve, sep } from 'node:path';
+import { dirname, join, relative, resolve, sep, posix as pathPosix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { shapeProblems, valueProblems } from './dataset-shape.mjs';
 
@@ -353,6 +353,7 @@ export function sourceOf(root, id) {
 function walkInputs(root, starts, { split, versions, shapes }) {
   const files = new Set();
   const data = new Set();
+  const ownData = new Set();
   const packages = new Set();
   const seen = new Set();
   const queue = starts.map((abs) => [abs, false]);
@@ -360,7 +361,7 @@ function walkInputs(root, starts, { split, versions, shapes }) {
     const [abs, viaShared] = queue.pop();
     const rel = posix(relative(root, abs));
     if (rel.startsWith('..')) continue;
-    if (isData(rel)) { data.add(rel); continue; }
+    if (isData(rel)) { data.add(rel); if (!(split && viaShared)) ownData.add(rel); continue; }
     const outside = split && (viaShared || isShared(rel));
     const key = (outside ? 'shared:' : 'own:') + rel;
     if (seen.has(key)) continue;
@@ -408,7 +409,7 @@ function walkInputs(root, starts, { split, versions, shapes }) {
     const words = [...readFileSync(join(root, list[i]), 'utf8').matchAll(CSS_TEXT)].map((m) => m[1].trim()).filter((v) => /[\p{L}\p{N}]/u.test(v));
     return words.length ? [`${list[i]}\ncss text ${sha(words.join('\n'))}`] : [];
   });
-  return { files: list, dataFiles: [...data].sort(), packages: [...packages].sort(), hash: sha(parts.join('\n')), textHash: sha(textParts.join('\n')) };
+  return { files: list, dataFiles: [...data].sort(), ownDataFiles: [...ownData].sort(), packages: [...packages].sort(), hash: sha(parts.join('\n')), textHash: sha(textParts.join('\n')) };
 }
 
 /** The files, data files and packages one template or endpoint depends on, and its hash. For a page
@@ -1911,7 +1912,7 @@ const sameName = (s) => s.trim().toLowerCase();
 
 /** Problems that make a record unusable as a review of this template or endpoint at this hash (whatever
  *  its verdict). `rubric` is the items of the record's class; `kind` is "template" or "endpoint". */
-export function recordProblems(record, { id, hash, rubric, kind = 'template', shotsHash = hash, shotsDir = null, root = '.', sweepBase = SWEEP_BASE, mainRef = 'origin/main', sharedPaths = [], recordPath = null, today = new Date().toISOString().slice(0, 10) }) {
+export function recordProblems(record, { id, hash, rubric, kind = 'template', shotsHash = hash, shotsDir = null, root = '.', sweepBase = SWEEP_BASE, mainRef = 'origin/main', sharedPaths = [], recordPath = null, provenanceAt = null, today = new Date().toISOString().slice(0, 10) }) {
   const p = [];
   if (!record || typeof record !== 'object') return ['the record is not a JSON object'];
   if (record.baseline !== undefined) p.push('a review record may not say "baseline"');
@@ -1937,7 +1938,7 @@ export function recordProblems(record, { id, hash, rubric, kind = 'template', sh
     // A carried shared record keeps the review and its "before" screenshots as they passed at carry.base, on
     // main (the carry checks confirm that record there): their provenance is checked there. The carry's own
     // change touches the shared files and the record, so checked at HEAD it would always be out of date.
-    else p.push(...provenanceProblems(root, before.commit, { sweepBase, mainRef, paths: sharedPaths, recordPath, ...(HEX40.test(record.carry?.base ?? '') ? { at: record.carry.base } : {}) }));
+    else p.push(...provenanceProblems(root, before.commit, { sweepBase, mainRef, paths: sharedPaths, recordPath, ...(HEX40.test(record.carry?.base ?? '') ? { at: record.carry.base } : provenanceAt ? { at: provenanceAt } : {}) }));
     if (!/^sha256:[0-9a-f]{64}$/.test(after.build ?? '')) p.push('after must name the sha256 of the build the "after" screenshots were taken from (shoot.mjs --phase after --build …)');
     else if (after.build === before.build) p.push('before and after name the same build: the "before" screenshots must be of main, not of the change');
     if (JSON.stringify(record.samples) !== JSON.stringify(SHARED_SAMPLES)) p.push(`samples must be the fixed sample of the shared review: ${SHARED_SAMPLES.join(', ')}`);
@@ -2072,6 +2073,338 @@ export function claimsProblems(record, { id, hash, wasLive, field = 'template', 
   return p;
 }
 
+// ---------------------------------------------------------------------------
+// Plain pages: the fast lane. A page that states no figure and cites no outside source, and a change to the
+// shared unit that only adds, renames or removes a link, pass on a light independent check: three items and
+// two screenshots instead of the full rubric, four screenshots and a claims review. Anything else keeps the
+// full process; a record that says "plain" and fails a condition below blocks, naming the condition.
+// The items are listed here, not in RUBRIC.md, so adding them leaves every other record as it is.
+
+export const PLAIN_LABEL = 'pass (plain)';
+export const PLAIN_SHOT_KEYS = ['1366-light', '375-dark'];
+export const PLAIN_SHARED_SAMPLES = ['/', '/registry/'];
+export const PLAIN_ITEMS = ['P1', 'P2', 'P3'];
+const PLAIN_SOURCE_ROOTS = /^(?:src|worker|public|scripts)\//;
+
+const posix_normalize = (p) => pathPosix.normalize(p);
+const PLAIN_NOTE_NAMES = /^[A-Z_][A-Z0-9_]*(?:, [A-Z_][A-Z0-9_]*)*$/;
+const PLAIN_NOTE_WORDS = /^[A-Za-z][A-Za-z ,'-]{0,60}$/;
+/** Whether a claim's source is ClinX's own statement or a file in this repository (not its data: a file under
+ *  src/data/ or public/data/ holds outside figures). After a path, one note in brackets is allowed: a list of
+ *  constant names such as "(SPONSOR_URL, OTHER_URL)", or a few plain words with no digit and no address.
+ *  Anything else is an outside source. */
+export function plainSourceOk(source, root) {
+  if (typeof source !== 'string') return false;
+  if (source === "ClinX's statement") return true;
+  const m = /^([A-Za-z0-9_./\[\]-]+?)(?: \(([^()]*)\))?$/.exec(source);
+  if (!m) return false;
+  const [, path, note] = m;
+  // The path must already be in its plainest form: no empty, "." or ".." segment, so no spelling can slip past
+  // the folder tests below while still naming the same file.
+  if (path.split('/').some((s) => s === '' || s === '.' || s === '..') || posix_normalize(path) !== path) return false;
+  if (!(PLAIN_SOURCE_ROOTS.test(path) || path === 'wrangler.jsonc')) return false;
+  if (/^(?:src\/data|public\/data|public\/writing)\//.test(path) || /\.(?:json|csv|tsv|geojson|xlsx?)$/i.test(path)) return false;
+  if (note !== undefined && !(PLAIN_NOTE_NAMES.test(note) || (PLAIN_NOTE_WORDS.test(note) && !/\b(?:https?|www)\b/i.test(note)))) return false;
+  try { return statSync(join(root, path)).isFile(); } catch { return false; }
+}
+
+const PLAIN_IMPORT_OK = /^src\/(?:components\/kit|layouts|lib)\//;
+/** Problems with what a plain template is made of: it imports only kit components, layouts and library
+ *  modules, has no style or script block and imports no stylesheet. */
+export function plainBuildProblems(root, id) {
+  const abs = sourceOf(root, id);
+  if (!abs) return [];
+  const text = readFileSync(abs, 'utf8');
+  const p = [];
+  if (/<style\b/i.test(text)) p.push('plain refused: the template has a <style> block; a page with its own styles needs the full review');
+  if (/<script\b/i.test(text)) p.push('plain refused: the template has a <script> block; a page with its own script needs the full review');
+  if (/import\.meta\.glob\b/.test(text)) p.push('plain refused: the template reads files with import.meta.glob');
+  if (/<link\b[^>]*\brel\s*=\s*["']?stylesheet/i.test(text)) p.push('plain refused: the template links a stylesheet');
+  if (/\sstyle\s*=/i.test(text)) p.push('plain refused: the template has an inline style attribute');
+  if (/set:html|set:text|\\u00?3c|\\x3c|&lt;|&#0*60;|&#x0*3c;|fromCharCode|String\.raw/i.test(text)) p.push('plain refused: the template writes raw or escaped markup (set:html, an escaped "<", fromCharCode); it needs the full review');
+  const specs = new Set();
+  for (const re of SPEC.slice(0, 3)) for (const m of text.matchAll(re)) specs.add(m[1]);
+  for (const spec of specs) {
+    if (/\.(css|scss|sass|less)$/i.test(spec)) { p.push(`plain refused: the template imports a stylesheet (${spec})`); continue; }
+    const rel = spec.startsWith('.') ? posix(relative(root, resolve(dirname(abs), spec))) : null;
+    if (!rel || !PLAIN_IMPORT_OK.test(rel)) { p.push(`plain refused: the template imports ${spec}; plain allows only src/components/kit/, src/layouts/ and src/lib/ modules`); continue; }
+    if (/^src\/components\/kit\/.+\.astro$/.test(rel) && existsSync(join(root, rel)) && /set:html/.test(readFileSync(join(root, rel), 'utf8'))) p.push(`plain refused: the template uses ${rel.split('/').pop()}, which writes raw markup from its props; it needs the full review`);
+  }
+  return p;
+}
+
+/** Problems with a plain template's closure (what the template imports, the shared unit aside): it reaches no
+ *  data file, and every file in it other than the page itself is as it was at `base`, a commit on main.
+ *  The one exception is a file that is new since base, sits under src/lib/, is code (not data), has no style
+ *  or script block and is imported by this template alone: it is part of this page, so it is covered by the
+ *  page's own review. A changed kit component or library, which re-keys other pages too, goes to the full
+ *  review. Read-only git; it fails closed when the history is not there. */
+export function plainClosureProblems(root, id, base, { inputs, commits, mainRef = 'origin/main', sweepBase = SWEEP_BASE }) {
+  if (!HEX40.test(base ?? '')) return ['plain refused: base must name a commit on main (all 40 hex digits)'];
+  const short = base.slice(0, 12);
+  const noHistory = `plain refused: cannot confirm base ${short}: the repository's history or ${mainRef} is not here (check out with fetch-depth 0)`;
+  const at = commitOf(base);
+  const head = (ref) => { try { return execFileSync('git', ['-C', root, 'rev-parse', '--verify', `${ref}^{commit}`], { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { return null; } };
+  if (!head(at) || !head(mainRef)) return [noHistory];
+  for (const [a, b, why] of [[sweepBase, base, `base ${short} is not at or after the sweep`], [base, mainRef, `base ${short} is not on main (${mainRef})`], [base, 'HEAD', `base ${short} is not in the history of the commit being checked`]]) {
+    const ok = gitAncestry(root, a, b);
+    if (ok !== true) return [ok === null ? noHistory : `plain refused: ${why}`];
+  }
+  const p = [];
+  for (const f of inputs.ownDataFiles ?? []) p.push(`plain refused: the template reaches the data file ${f}; a page that shows data needs the full review`);
+  const own = sourceOf(root, id);
+  const ownRel = own ? posix(relative(root, own)) : null;
+  const others = [];
+  const otherUses = (file) => {
+    if (!others.length) {
+      const versions = lockVersions(root);
+      const shapes = new Map();
+      others.push(sharedInputs(root, versions, shapes).files);
+      for (const t of [...listTemplates(root), ...listEndpoints(root)]) if (t !== id) others.push(templateInputs(root, t, versions, shapes).files);
+    }
+    return others.some((files) => files.includes(file));
+  };
+  for (const f of inputs.files) {
+    if (f === ownRel || f.startsWith('node_modules/')) continue;
+    const now = readFileSync(join(root, f), 'utf8');
+    const was = commits.show(base, f);
+    if (was === now) continue;
+    if (was !== null) { p.push(`plain refused: ${f} changed since base ${short}; a change to a file other pages use needs the full review`); continue; }
+    if (!/^src\/lib\/[^/]+\.(?:ts|js|mjs)$/.test(f) || isData(f)) p.push(`plain refused: ${f} is new since base ${short}; only a new script file (.ts, .js) directly under src/lib/ may be part of a plain page`);
+    else if (/<|\bstyle\b|set:html|\bimport\b|\brequire\s*\(/i.test(now)) p.push(`plain refused: the new file ${f} imports another file or holds markup or style; it needs the full review`);
+    else if (otherUses(f)) p.push(`plain refused: the new file ${f} is used by other pages as well as this one`);
+  }
+  if (inputs.packages.length && commits.show(base, 'package-lock.json') !== readFileSync(join(root, 'package-lock.json'), 'utf8')) p.push(`plain refused: package-lock.json changed since base ${short}, and the template uses packages`);
+  return p;
+}
+
+/** Problems common to both plain records: who reviewed, the three items, the screenshots. `wanted(hash12)`
+ *  lists the [key, path] pairs the record must hold, and no others. */
+function plainRecordProblems(record, { id, field, hash, wanted, shotsDir, today }) {
+  const p = [];
+  if (record.kind !== 'plain') p.push('the record\'s kind must be "plain"');
+  for (const k of ['baseline', 'carry', 'correction', 'corrections', 'noRegression']) if (record[k] !== undefined) p.push(`a plain record may not carry "${k}"`);
+  if (record[field] !== id) p.push(`the record names ${field} ${JSON.stringify(record[field])}, not ${id}`);
+  if (record.hash !== hash) p.push(`the ${field} changed since it was reviewed (record ${String(record.hash).slice(0, 19)}…, now ${hash.slice(0, 19)}…): review it again`);
+  if (!isDate(record.date)) p.push('the date is missing or not YYYY-MM-DD');
+  else if (record.date > today) p.push('the date is in the future');
+  if (record.verdict !== 'PASS') p.push('a plain record must have the verdict PASS (a change that fails an item goes through the full review)');
+  const reviewer = record.reviewer ?? {};
+  const builder = record.builder ?? {};
+  if (reviewer.role !== 'checker') p.push('the reviewer must be an independent checker agent (reviewer.role "checker")');
+  if (!nonEmpty(reviewer.agent)) p.push('reviewer.agent (the checker\'s name) is missing');
+  if (!nonEmpty(reviewer.run)) p.push('reviewer.run (the id of the checker agent\'s run) is missing');
+  if (!isDate(reviewer.date)) p.push('reviewer.date (the day of the checker\'s run) is missing or not YYYY-MM-DD');
+  else if (reviewer.date > today) p.push('reviewer.date is in the future');
+  if (!nonEmpty(builder.agent)) p.push('builder.agent is missing');
+  const doer = [builder.agent, builder.run].filter(nonEmpty).map(sameName);
+  if ([reviewer.agent, reviewer.run].some((x) => nonEmpty(x) && doer.includes(sameName(x)))) p.push('the reviewer is the agent that built the change');
+  const results = record.rubric ?? {};
+  for (const item of PLAIN_ITEMS) {
+    const r = results[item];
+    if (!r) p.push(`plain item ${item} has no result`);
+    else if (r.result !== 'PASS') p.push(`plain item ${item} must be PASS (a plain record has no FAIL or N/A)`);
+    else if (!nonEmpty(r.note)) p.push(`plain item ${item} has no note saying what was checked`);
+  }
+  for (const k of Object.keys(results)) if (!PLAIN_ITEMS.includes(k)) p.push(`rubric item ${k} is not a plain item (${PLAIN_ITEMS.join(', ')})`);
+  const shots = record.shots ?? {};
+  const list = wanted(hash.slice(7, 19));
+  for (const key of Object.keys(shots)) if (!list.some(([k]) => k === key)) p.push(`screenshot ${key} is not one a plain record holds`);
+  for (const [key, path] of list) {
+    const shot = shots[key];
+    if (!shot || typeof shot !== 'object' || !nonEmpty(shot.path)) { p.push(`screenshot ${key} is missing (shots["${key}"].path and .sha256)`); continue; }
+    if (shot.path !== path) { p.push(`screenshot ${key} must be at ${path} in the screenshot folder (from this version)`); continue; }
+    if (!SHA256.test(shot.sha256 ?? '')) { p.push(`screenshot ${key} has no sha256`); continue; }
+    if (shotsDir && existsSync(shotsDir)) {
+      const file = join(shotsDir, ...shot.path.split('/'));
+      if (!existsSync(file)) p.push(`screenshot ${key} (${shot.path}) is not in ${shotsDir}`);
+      else if (sha(readFileSync(file)) !== shot.sha256) p.push(`screenshot ${key} (${shot.path}) does not match its sha256`);
+    }
+  }
+  return p;
+}
+
+/** Problems that keep a template's "plain" record from passing. Every condition of the fast lane is named.
+ *  `built` is the template's built routes when a build is there, else null. */
+export function plainTemplateProblems(record, { id, hash, root, reviewsDir = join(root, 'reviews'), built = null, shotsDir = null, inputs = null, commits = null, mainRef = 'origin/main', sweepBase = SWEEP_BASE, today = new Date().toISOString().slice(0, 10) }) {
+  const p = [];
+  if (!record || typeof record !== 'object') return ['the record is not a JSON object'];
+  if (inputs && commits) p.push(...plainClosureProblems(root, id, record.base, { inputs, commits, mainRef, sweepBase }));
+  else p.push('plain refused: the template\'s files cannot be compared with base here');
+  if (isClaimsTemplate(id)) p.push(`plain refused: ${id} is a claims template (it states figures or claims), so it needs the full page review and the claims review`);
+  p.push(...plainBuildProblems(root, id));
+  const tables = [];
+  const dir = join(reviewsDir, 'claims-tables');
+  if (existsSync(dir)) {
+    for (const f of readdirSync(dir).filter((n) => n.endsWith('.json')).sort()) {
+      let t = null;
+      try { t = JSON.parse(readFileSync(join(dir, f), 'utf8')); } catch { p.push(`plain refused: reviews/claims-tables/${f} is not valid JSON`); continue; }
+      if (t?.template === id) tables.push([f, t]);
+    }
+  }
+  if (!tables.length) p.push(`plain refused: no claims table in reviews/claims-tables/ names the template ${id}`);
+  for (const [f, t] of tables) {
+    if (!Array.isArray(t.claims) || t.claims.length === 0) { p.push(`plain refused: reviews/claims-tables/${f} lists no claims`); continue; }
+    for (const c of t.claims) if (!plainSourceOk(c?.source, root)) p.push(`plain refused: claim ${c?.id ?? '?'} in reviews/claims-tables/${f} cites an outside source (${JSON.stringify(c?.source)}); plain allows only "ClinX's statement" or a file in this repository`);
+  }
+  const samples = record.samples;
+  if (!Array.isArray(samples) || samples.length < 1 || samples.length > 3 || !samples.every((x) => nonEmpty(x) && x.startsWith('/'))) p.push('samples must list one to three built pages of the template');
+  else if (built && !samples.every((x) => built.includes(x))) p.push(`samples must be pages this template builds (${built.slice(0, 3).join(', ')}${built.length > 3 ? ', …' : ''})`);
+  p.push(...plainRecordProblems(record, { id, field: 'template', hash, wanted: (h) => PLAIN_SHOT_KEYS.map((k) => [k, `templates/${id}/${h}/${k}.jpg`]), shotsDir, today }));
+  return p;
+}
+
+const SITE_HREF = String.raw`/(?!/)[^"'\s<>{}\\]*`;
+const LI_LINE = /^<\/?li>$/;
+const LINK_LINE = new RegExp(String.raw`^(?:<li>)?<a href="${SITE_HREF}">([^<>{}"]+)</a>(?:</li>)?$`);
+const ENTRY_LINE = new RegExp(String.raw`^\{ href: '${SITE_HREF}', label: '([^'<>{}\\]+)' \},?$`);
+/** A link's label in a plain change: at most six words, with no digit, `$` or `%` (a figure goes through the
+ *  full review). */
+const plainLabelOk = (label) => label.trim() !== '' && label.trim().split(/\s+/).length <= 6 && !/[\d$%]/.test(label) && !/\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|hundred|thousand|million)\b/i.test(label);
+/** Whether one added or removed line only carries a link or a link's label: a site-relative address and a
+ *  short label with no figure. A `{ href, label }` entry counts only in src/lib/site.ts (the caller checks
+ *  which array it sits in). Blank lines count. */
+export const plainLinkLine = (file, line) => {
+  const t = line.replace(/\r$/, '').trim();
+  if (t === '' || LI_LINE.test(t)) return true;
+  const m = LINK_LINE.exec(t) ?? (file === 'src/lib/site.ts' ? ENTRY_LINE.exec(t) : null);
+  return !!m && plainLabelOk(m[1]);
+};
+/** How many `<li>` open and `</li>` close on a line that plainLinkLine accepted. */
+const liCount = (line) => { const t = line.trim(); return [t.startsWith('<li>') ? 1 : 0, t.endsWith('</li>') ? 1 : 0]; };
+/** The 1-based line ranges of the named `export const` arrays in a text of src/lib/site.ts. */
+const arrayRanges = (text, names) => {
+  const lines = text.split('\n');
+  const out = [];
+  for (const name of names) {
+    const start = lines.findIndex((l) => new RegExp(`^export const ${name}\\b`).test(l));
+    if (start < 0) continue;
+    let end = start;
+    if (!/\];\s*$/.test(lines[start])) { end = lines.findIndex((l, i) => i > start && /^\];\s*$/.test(l)); if (end < 0) continue; }
+    out.push([start + 1, end + 1]);
+  }
+  return out;
+};
+const PLAIN_LINK_ARRAYS = ['NAV', 'OTHER_PRODUCTS'];
+
+/** Problems with the shared review and the shared claims review at `base`: each must have been valid for the
+ *  shared unit as it was there (its hash is the unit's hash at base; a full pass, or the "no regression vs
+ *  sweep" path checked in full against base). A change that lands unreviewed cannot then be used as a base. */
+function plainBaseProblems(root, base, { commits, dir, was, sweepBase, mainRef, shotsDir, teamDir, rubric, sweepBaseline, today }) {
+  const p = [];
+  const short = base.slice(0, 12);
+  const parse = (path) => { try { return JSON.parse(commits.show(base, path) ?? 'null'); } catch { return null; } };
+  const rec = parse('reviews/shared/site.json');
+  const hash = commits.hashAt(base, SHARED_UNIT, 'shared');
+  const textHash = commits.hashAt(base, SHARED_UNIT, 'shared-text');
+  if (!hash || !textHash) return [`plain refused: cannot work out the shared unit's hash at base ${short}`];
+  const rubricFile = join(dir, 'reviews', 'RUBRIC.md');
+  const items = existsSync(rubricFile) ? readRubric(readFileSync(rubricFile, 'utf8')).filter((i) => i.kind === 'template') : rubric;
+  const why = `plain refused: the shared review at base ${short} is not valid for base`;
+  if (!rec) p.push(`${why} (reviews/shared/site.json is not there)`);
+  else if (rec.kind !== undefined) p.push(`${why} (it is a "${rec.kind}" record; use the commit of the last full shared review as base)`);
+  else if (rec.carry !== undefined) p.push(`${why} (it is a carried record, which cannot be checked from here; use the commit of the last full shared review as base)`);
+  else {
+    const rp = recordProblems(rec, { id: SHARED_UNIT, hash, rubric: items, kind: 'shared', shotsDir, root, sweepBase, mainRef, sharedPaths: was.files, recordPath: 'reviews/shared/site.json', provenanceAt: base, today });
+    if (rp.length) p.push(`${why}: ${rp.join('; ')}`);
+    else if (rec.verdict !== 'PASS') {
+      const nr = rec.noRegression === undefined ? null : noRegressionProblems(rec, { kind: 'shared', id: SHARED_UNIT, root: dir, base: sweepBaseline, rubric: items, today });
+      if (!nr) p.push(`${why}: it fails and has no "no regression vs sweep" case`);
+      else if (nr.problems.length) p.push(`${why}: its "no regression vs sweep" case fails (${nr.problems.join('; ')})`);
+    }
+  }
+  const claims = parse('reviews/claims/shared/site.json');
+  const cwhy = `plain refused: the shared claims review at base ${short} is not valid for base`;
+  if (!claims) p.push(`${cwhy} (reviews/claims/shared/site.json is not there)`);
+  else if (claims.carry !== undefined) p.push(`${cwhy} (it is a carried record, which cannot be checked from here; use the commit of the last full shared review as base)`);
+  else {
+    const cp = claimsProblems(claims, { id: SHARED_UNIT, hash: textHash, wasLive: true, field: 'shared', teamDir, today });
+    if (cp.length) p.push(`${cwhy}: ${cp.join('; ')}`);
+  }
+  return p;
+}
+
+/** Problems with the change to the shared unit between `base` and the working tree: it may only add, rename
+ *  or remove links. Read-only git; it fails closed when the history is not there. */
+export function plainSharedChangeProblems(root, base, { inputs, shapes, commits, mainRef = 'origin/main', sweepBase = SWEEP_BASE, shotsDir = null, teamDir = null, rubric = [], sweepBaseline = null, today = new Date().toISOString().slice(0, 10) }) {
+  const p = [];
+  if (!HEX40.test(base ?? '')) return ['plain refused: base must name the commit where the previous shared review passed (all 40 hex digits)'];
+  const short = base.slice(0, 12);
+  const git = (...args) => { try { return execFileSync('git', ['-C', root, '--literal-pathspecs', ...args], { stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 28 }).toString(); } catch { return null; } };
+  const noHistory = `plain refused: cannot confirm base ${short}: the repository's history or ${mainRef} is not here (check out with fetch-depth 0)`;
+  const at = commitOf(base);
+  if (git('rev-parse', '--verify', `${at}^{commit}`) === null || git('rev-parse', '--verify', `${mainRef}^{commit}`) === null) return [noHistory];
+  for (const [a, b, why] of [[sweepBase, base, `base ${short} is not at or after the sweep`], [base, mainRef, `base ${short} is not on main (${mainRef})`], [base, 'HEAD', `base ${short} is not in the history of the commit being checked`]]) {
+    const ok = gitAncestry(root, a, b);
+    if (ok !== true) return [ok === null ? noHistory : `plain refused: ${why}`];
+  }
+  const dir = commits.treeAt(base);
+  if (!dir) return [noHistory];
+  const [bv, bs] = commits.cachesFor(dir);
+  const was = sharedInputs(dir, bv, bs);
+  p.push(...plainBaseProblems(root, base, { commits, dir, was, sweepBase, mainRef, shotsDir, teamDir, rubric, sweepBaseline, today }));
+  const shapeSet = (r, i, sh) => [...new Set(i.dataFiles.map((f) => dataShape(join(r, f), sh)))].sort().join('\n');
+  if (JSON.stringify(was.files) !== JSON.stringify(inputs.files)) p.push(`plain refused: a file was added to or removed from the shared unit since base ${short} (${[...inputs.files.filter((f) => !was.files.includes(f)), ...was.files.filter((f) => !inputs.files.includes(f))].join(', ')})`);
+  if (JSON.stringify(was.packages) !== JSON.stringify(inputs.packages)) p.push(`plain refused: a package the shared unit uses changed since base ${short}`);
+  if (shapeSet(dir, was, bs) !== shapeSet(root, inputs, shapes)) p.push(`plain refused: the shape of a data file the shared unit reads changed since base ${short}`);
+  // The change is read against the working tree, so an edit not yet committed counts.
+  const names = git('diff', '--no-renames', '--name-status', at);
+  if (names === null) return [...p, noHistory];
+  for (const line of names.split('\n').filter(Boolean)) {
+    const file = line.split('\t').slice(1).join('\t');
+    if (/^src\/(?:styles|components)\//.test(file)) p.push(`plain refused: ${file} changed; a stylesheet or component change needs the full shared review`);
+  }
+  const files = [...new Set([...inputs.files, ...was.files])].filter((f) => !f.startsWith('node_modules/'));
+  const diff = git('diff', '--no-renames', '--no-ext-diff', '-U0', at, '--', ...files);
+  if (diff === null) return [...p, noHistory];
+  const siteNow = existsSync(join(root, 'src/lib/site.ts')) ? readFileSync(join(root, 'src/lib/site.ts'), 'utf8') : '';
+  const siteWas = commits.show(base, 'src/lib/site.ts') ?? '';
+  const arrays = { old: arrayRanges(siteWas, PLAIN_LINK_ARRAYS), now: arrayRanges(siteNow, PLAIN_LINK_ARRAYS) };
+  const within = (ranges, n) => ranges.some(([a, b]) => n >= a && n <= b);
+  let file = null;
+  let inHunk = false;
+  let oldNo = 0;
+  let newNo = 0;
+  const bad = new Map();
+  const note = (f, why) => bad.set(f, [...(bad.get(f) ?? []), why]);
+  const li = new Map();
+  for (const line of diff.split('\n')) {
+    const head = /^diff --git a\/(.+) b\/(.+)$/.exec(line);
+    if (head) { file = head[2]; inHunk = false; continue; }
+    if (/^Binary files /.test(line)) { note(file, 'a binary change'); continue; }
+    const hunk = /^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/.exec(line);
+    if (hunk) { inHunk = true; oldNo = Number(hunk[1]); newNo = Number(hunk[2]); continue; }
+    if (!inHunk || !(line.startsWith('+') || line.startsWith('-'))) continue;
+    const added = line.startsWith('+');
+    const text = line.slice(1);
+    const n = added ? newNo++ : oldNo++;
+    if (!plainLinkLine(file, text)) { note(file, line.length > 90 ? line.slice(0, 90) + '…' : line); continue; }
+    if (file === 'src/lib/site.ts' && ENTRY_LINE.test(text.trim()) && !within(added ? arrays.now : arrays.old, n)) note(file, `${line.trim()} (an entry outside ${PLAIN_LINK_ARRAYS.join(' and ')})`);
+    const [open, close] = liCount(text);
+    const c = li.get(file) ?? [0, 0];
+    const sign = added ? 1 : -1;
+    li.set(file, [c[0] + sign * open, c[1] + sign * close]);
+  }
+  // Over the whole diff of a file, the <li> lines added minus removed must equal the </li> lines added minus removed.
+  for (const [f, [open, close]] of li) if (open !== close) note(f, `<li> and </li> lines do not balance (net ${open} open, ${close} close)`);
+  for (const [f, lines] of bad) p.push(`plain refused: ${f} has a changed line that is not a plain link or a link's label (${lines.slice(0, 2).join(' | ')}${lines.length > 2 ? ` | +${lines.length - 2} more` : ''}); plain allows a site-relative link with a short label of no more than six words and no figure`);
+  return p;
+}
+
+/** Problems that keep the shared unit's "plain" record from passing. When it passes, it covers the shared
+ *  claims review as well. */
+export function plainSharedProblems(record, { hash, inputs, shapes, root, commits, mainRef, sweepBase, shotsDir = null, teamDir = null, rubric = [], sweepBaseline = null, today = new Date().toISOString().slice(0, 10) }) {
+  if (!record || typeof record !== 'object') return ['the record is not a JSON object'];
+  const p = [];
+  if (JSON.stringify(record.samples) !== JSON.stringify(PLAIN_SHARED_SAMPLES)) p.push(`samples must be exactly ${PLAIN_SHARED_SAMPLES.join(', ')}`);
+  p.push(...plainRecordProblems(record, {
+    id: SHARED_UNIT, field: 'shared', hash, shotsDir, today,
+    wanted: (h) => PLAIN_SHARED_SAMPLES.flatMap((route) => PLAIN_SHOT_KEYS.map((k) => [`after/${sampleSlug(route)}/${k}`, `shared/${SHARED_UNIT}/${h}/after/${sampleSlug(route)}/${k}.jpg`])),
+  }));
+  p.push(...plainSharedChangeProblems(root, record.base, { inputs, shapes, commits, mainRef, sweepBase, shotsDir, teamDir, rubric, sweepBaseline, today }));
+  return p;
+}
+
 /**
  * Runs the gate. Each template ends in one state:
  *   pass     a valid PASS record for its current hash
@@ -2118,6 +2451,8 @@ function checkAll({ root, reviewsDir, pin, sweepPin, sweepBase, mainRef, exempti
   const shapes = new Map();
   // Carried records (see "Carry-forward"): the build's files per unit, read once when a carry needs them.
   let outputs = null;
+  // The built pages of every template, read once when a plain record needs them.
+  let builtPages = null;
   // Units whose carried record or carried start fails its checks: these block in every run, --warn included
   // (a pull request's run checks the pages main will get, so a carry is confirmed before it can land).
   // Only a carry this change adds or changes (its file differs from main's) fails the run this way: one already
@@ -2158,7 +2493,14 @@ function checkAll({ root, reviewsDir, pin, sweepPin, sweepBase, mainRef, exempti
     let problems = [];
     if (existsSync(recordPath)) {
       try { record = JSON.parse(readFileSync(recordPath, 'utf8')); } catch { problems = ['the record is not valid JSON']; }
-      if (record) {
+      if (record?.kind === 'plain') {
+        if (kind === 'shared') problems = plainSharedProblems(record, { hash, inputs, shapes, root, commits, mainRef, sweepBase, shotsDir, teamDir, rubric: rubricOf.shared, sweepBaseline: base, today });
+        else if (kind === 'template') {
+          builtPages ??= dist && existsSync(dist) ? pagesByTemplate(listTemplates(root), dist).pages : new Map();
+          const routes = builtPages.get(id)?.map((x) => x.route) ?? [];
+          problems = plainTemplateProblems(record, { id, hash, root, reviewsDir, built: routes.length ? routes : null, shotsDir, inputs, commits, mainRef, sweepBase, today });
+        } else problems = ['a plain record is for a page template or the shared unit only'];
+      } else if (record) {
         const shotsHash = /^sha256:[0-9a-f]{64}$/.test(record.carry?.reviewedAt ?? '') ? record.carry.reviewedAt : hash;
         problems = recordProblems(record, { id, hash, rubric: rubricOf[kind], kind, shotsHash, shotsDir, root, sweepBase, mainRef, sharedPaths: provenancePaths(kind, record, inputs), recordPath: posix(relative(root, recordPath)), today });
         if (problems.length === 0) problems = carry(record, { kind, unitKind: kind, id, hash, inputs, recordPath });
@@ -2184,7 +2526,10 @@ function checkAll({ root, reviewsDir, pin, sweepPin, sweepBase, mainRef, exempti
     // The claims review of the same template, on the same hash. The shared unit has one too, keyed on its
     // text: its files without the stylesheets and fonts (a change to the look alone needs none).
     let claimsResult = null;
-    if ((kind === 'template' && isClaimsTemplate(id)) || kind === 'shared') {
+    const plainOk = record?.kind === 'plain' && problems.length === 0;
+    // A valid plain shared record covers the shared claims review too.
+    if (kind === 'shared' && plainOk) claimsResult = { id: `shared/${id}`, kind: 'claims', state: 'pass', plain: true, label: PLAIN_LABEL, problems: [] };
+    else if ((kind === 'template' && isClaimsTemplate(id)) || kind === 'shared') {
       const claimsId = kind === 'shared' ? `shared/${id}` : id;
       const claimsHash = kind === 'shared' ? inputs.textHash : hash;
       const claimsWas = kind === 'shared' ? start.sharedText[id] : was;
@@ -2216,7 +2561,8 @@ function checkAll({ root, reviewsDir, pin, sweepPin, sweepBase, mainRef, exempti
       ? correctionProblems(record, { id, root, inputs, base, claimsOk: claimsResult?.state === 'pass', today }) : null;
     const noRegression = record?.noRegression !== undefined && problems.length === 0
       ? noRegressionProblems(record, { kind, id, root, base, rubric: rubricOf[kind], today }) : null;
-    if (record && problems.length === 0 && record.verdict === 'PASS' && record.kind === undefined && !noRegression) results.push({ id, kind, state: 'pass', ...(record.carry ? { carried: record.carry.output } : {}), problems: [] });
+    if (plainOk) results.push({ id, kind, state: 'pass', plain: true, label: PLAIN_LABEL, problems: [] });
+    else if (record && problems.length === 0 && record.verdict === 'PASS' && record.kind === undefined && !noRegression) results.push({ id, kind, state: 'pass', ...(record.carry ? { carried: record.carry.output } : {}), problems: [] });
     else if (correction && correction.length === 0) {
       const owes = record.correction.owes;
       results.push({ id, kind, state: 'pass', correction: true, owes, label: `pass (correction; owes ${owes.join(', ')})`, problems: [] });
@@ -2294,6 +2640,7 @@ function main(argv) {
   for (const r of results.filter((r) => r.state === 'owes')) console.log(`  owes review  ${r.kind} ${r.id}: ${r.problems.join('; ')}`);
   const across = { identical: 'cannot see', reworded: 'see only as reworded text, checked on its own', display: 'see only as text made into links (a declared display-only pattern, checked across every page)' };
   for (const r of results.filter((r) => r.carried)) console.log(`  pass (carried, output ${r.carried})  ${r.kind} ${r.id}: its review carries forward across a change readers ${across[r.carried] ?? 'see'}`);
+  for (const r of results.filter((r) => r.plain)) console.log(`  ${r.label}  ${r.kind} ${r.id}: no figures or outside sources${r.kind === 'template' ? '' : ' (links and labels only)'}; passed on the light independent check`);
   for (const r of results.filter((r) => r.correction)) console.log(`  ${r.label}  template ${r.id}: published as a correction; its failed items are still owed`);
   for (const r of results.filter((r) => r.noRegression)) console.log(`  ${r.label}  ${r.kind} ${r.id}: its remaining FAILs are page items that failed at the sweep or measured no worse than main${Object.keys(r.owes).length ? `; now also owed: ${Object.entries(r.owes).map(([t, i]) => `${t}: ${i.join(', ')}`).join('; ')}` : ''}`);
   const of = (k) => results.filter((r) => r.kind === k);

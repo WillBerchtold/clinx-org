@@ -143,6 +143,7 @@ Each template and endpoint is in one of three states:
 | **pass** | Its record is a valid PASS for its current hash (for the shared unit, `shared/site.json`). | No |
 | **pass (correction; owes Q1, Q2)** | A changed template that states figures, published to correct them while its page review still fails (see "Corrections"). Its failed items are still owed. | No |
 | **pass (carried, output identical)** / **pass (carried, output reworded)** / **pass (carried, output display)** | A template, endpoint or the shared unit re-keyed by a change that its built output shows readers cannot see, or see only as reworded text checked on its own (see "Wording changes: carry-forward"), or only as text made into links under a declared pattern checked across every page (see "Display-only changes"). | No |
+| **pass (plain)** | A page that states no figure and cites no outside source, or a shared change that only adds, renames or removes a link, checked on the light record in "Plain pages: the fast lane". | No |
 | **pass (shared; no regression vs sweep)** | The shared unit "site" only: its review still fails, but every target it set out to fix is fixed and every remaining FAIL is a page item that failed at the sweep or measured no worse than main (see "Shared: no regression vs sweep"). | No |
 | **block** | It is new, or changed since the gate started, and has no valid PASS for its current hash (no record, a stale one, or a FAIL). | **Yes**, from the moment the gate merges |
 | **owes review** | It is unchanged since the gate started and has no PASS yet (no record, or a FAIL from the sweep). | Not yet (see below) |
@@ -153,6 +154,69 @@ and endpoint has a PASS, a reviewed pull
 request switches `OWES_REVIEW_EXEMPTION` off in `scripts/check-page-reviews.mjs`; from then on every
 template and endpoint needs a PASS for its current hash, and the exemption is gone. Fixing a template changes its
 hash, so a fixed template blocks until its new version has a PASS: a fix cannot ship unreviewed.
+
+## Plain pages: the fast lane
+
+A page that states no figure and cites no outside source does not need the full rubric, four screenshots
+and a claims review. It passes on a light check by an independent checker: three items and two screenshots.
+Anything that states a figure, cites an outside source, changes a stylesheet or component, or is a claims
+template keeps the full process.
+
+**A plain page** is a record `templates/<template>.json` with `"kind": "plain"` and `"verdict": "PASS"`. The
+gate accepts it only when all of these hold; if one fails, the page blocks and the message names it:
+
+- the template is not a claims template (not under `writing/`, `registry/`, `scorecard/`,
+  `health-centers/`, `data/` or `laws/`);
+- the template imports only modules under `src/components/kit/`, `src/layouts/` and `src/lib/`, has no
+  `<style>` or `<script>` block, no inline `style` attribute or stylesheet link, and imports no stylesheet;
+  nothing it imports (the shared unit aside) reaches a data file;
+- the record names a `base`: a commit on main, in the history of the change. Every file the template imports
+  (the shared unit aside) other than the page's own file is as it was at `base`: a change to a kit
+  component or library that other pages use goes to the full review. The one exception is a code file under
+  `src/lib/` that is new since `base`, has no `<style>` or `<script>` block and is imported by this page
+  alone (it is part of the page, covered by the page's own review);
+- its claims table in `claims-tables/` exists, and every claim's `source` is `ClinX's statement` or a file in
+  this repository (a path under `src/`, `worker/`, `public/` or `scripts/`, or `wrangler.jsonc`, written
+  plainly with no `.`, `..` or empty part, and not under `src/data/`, `public/data/` or `public/writing/`,
+  nor a `.json`, `.csv`, `.tsv`, `.geojson` or `.xls(x)` file). After the path one note in brackets is allowed: constant names such
+  as `(SPONSOR_URL, OTHER_URL)`, or a few plain words with no digit and no web address. A web address, or a
+  name such as "HRSA UDS 2024", is an outside source;
+- the record has `template`, `hash` (the current one), `date`, `reviewer` (a checker who is not the
+  builder), `builder`, and `samples` (one to three built pages of the template);
+- `rubric` holds exactly three items, each PASS with a note: **P1** the page reads correctly at 1366 and
+  375 px, in light and dark; **P2** it uses the site's kit and matches the neighbouring pages, with nothing
+  broken or overlapping; **P3** every sentence is covered by the claims table and none states a figure from
+  an outside source;
+- `shots` holds exactly `1366-light` and `375-dark`, at the same paths and with the same folder rules as the
+  four-shot record.
+
+**A plain shared change** is `shared/site.json` with `"kind": "plain"` and a `base`: the 40-hex commit on
+main of the last full shared review. The gate first checks that review as it stood at the base: the shared
+review and the shared claims review there must each be valid for the shared unit as it was at that commit
+(the same hash, not a carried or plain record), and a review that still fails must pass the "no regression
+vs sweep" checks in full. A base that was itself an unreviewed change is refused. It then runs
+`git diff <base>` over the shared unit's files, against the working tree, and accepts the record only when:
+
+- nothing in `src/styles/` or `src/components/` changed, no file was added to or removed from the unit, no
+  package changed and no data file reads in a new shape;
+- every added or removed line is blank, an `<li>` or `</li>` line, an `<a href="/…">…</a>` line (with or
+  without the `<li>` around it), or, in `src/lib/site.ts` inside the `NAV` or `OTHER_PRODUCTS` list, a
+  `{ href: '/…', label: '…' }` entry. An address is site-relative, never `//` or a full web address; a label is
+  at most six words with no digit, number word, `$` or `%`. The added `<li>` and `</li>` lines balance, and so do the
+  removed ones. A link to another site, or a label with a figure, goes through the full review;
+- `samples` is exactly `/` and `/registry/`, `rubric` holds P1 to P3 as above (read for the footer or
+  header change), and `shots` holds the `after` views `1366-light` and `375-dark` of both pages, at
+  `shared/site/<hash12>/after/<page>/<view>.jpg`.
+
+A valid plain shared record covers the shared review and the shared claims review: both show as
+**pass (plain)**, and no `claims/shared/site.json` is needed. A change to the shared unit that does more
+than links needs the full shared review as before.
+
+To take the two shots, run the camera with `--plain`: `node reviews/tools/shoot.mjs <template> --plain --keep`
+shoots and keeps only `1366-light` and `375-dark`. For the shared unit,
+`node reviews/tools/shoot.mjs shared/site --phase after --build dist --base <url> --plain --keep` shoots `/`
+and `/registry/` in those two views. Without `--plain` the same run keeps all four views, and the two can be
+picked from it.
 
 ## How a review is run
 

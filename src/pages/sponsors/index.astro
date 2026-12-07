@@ -1,0 +1,76 @@
+---
+import KPage from '../../components/kit/KPage.astro';
+import KHead from '../../components/kit/KHead.astro';
+import KSection from '../../components/kit/KSection.astro';
+import KSideNav from '../../components/kit/KSideNav.astro';
+import KActions from '../../components/kit/KActions.astro';
+import { SPONSOR_MONTHLY_URL, SPONSOR_ONCE_URL } from '../../lib/sponsor';
+
+const PARTS = [
+  { id: 'give', title: 'Ways to give' },
+  { id: 'pays-for', title: 'What it pays for' },
+  { id: 'rules', title: 'How sponsorship works' },
+  { id: 'sponsors', title: 'Sponsors' },
+] as const;
+const title = (id: (typeof PARTS)[number]['id']): string => PARTS.find((p) => p.id === id)!.title;
+const side = {
+  back: { href: '/', label: 'ClinX' },
+  groups: [{ label: 'On this page', links: PARTS.map((p) => ({ href: `#${p.id}`, label: p.title })) }],
+};
+---
+
+<KPage
+  type="story"
+  title="Support ClinX"
+  description="ClinX is free to use, with no sign-up and no ads. Sponsors keep it that way."
+  crumbs={[{ name: 'Support ClinX', path: '/sponsors/' }]}
+>
+  <KHead
+    slot="head"
+    title="Support ClinX"
+    trail={[{ label: 'ClinX', href: '/' }, { label: 'Support ClinX' }]}
+    why="ClinX is free to use, with no sign-up and no ads. Sponsors keep it that way."
+    reader="Anyone who uses ClinX and wants it to keep going,"
+    use="use this page to give once or monthly, and to see how sponsorship works."
+  />
+
+  <KSection id="give" title={title('give')}>
+    <div class="k-prose">
+      <p>Give once by card, in the amount you choose, or sponsor ClinX each month through GitHub Sponsors.</p>
+    </div>
+    <KActions
+      label="Ways to give"
+      actions={[
+        { href: SPONSOR_ONCE_URL, label: 'Give once by card' },
+        { href: SPONSOR_MONTHLY_URL, label: 'Sponsor monthly on GitHub' },
+      ]}
+    />
+    <div class="k-prose">
+      <p>Card payments are handled by Stripe, and monthly sponsorships by GitHub. ClinX never sees your card details. Sponsorships are not tax-deductible: ClinX is not a charity.</p>
+    </div>
+  </KSection>
+
+  <KSection id="pays-for" title={title('pays-for')}>
+    <div class="k-prose">
+      <p>Support pays for the hosting, and for the tools that read every source and check every figure before it is published. What is left pays for the time it takes to build and keep each section current.</p>
+    </div>
+  </KSection>
+
+  <KSection id="rules" title={title('rules')}>
+    <div class="k-prose">
+      <ul>
+        <li><strong>Credit, never control.</strong> No sponsor sees, shapes, reviews or approves any data, wording or method before it is published. Every organization's figures are shown the same way.</li>
+        <li><strong>No stake in the figures.</strong> ClinX does not accept sponsorship from drug makers, pharmacy benefit managers, contract pharmacies, or others with a direct financial stake in 340B figures.</li>
+        <li><strong>Nothing extra for sponsors.</strong> No amount buys early access, private data or custom work. Custom work for a clinic is agreed on its own, stays private, and its data never appears on this site.</li>
+      </ul>
+    </div>
+  </KSection>
+
+  <KSection id="sponsors" title={title('sponsors')}>
+    <div class="k-prose">
+      <p>Sponsors who ask to be named are listed here.</p>
+    </div>
+  </KSection>
+
+  <KSideNav slot="aside" back={side.back} groups={side.groups} />
+</KPage>

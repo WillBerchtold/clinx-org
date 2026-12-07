@@ -125,7 +125,7 @@ const CSS_TEXT = /(?<![-\w])content\s*:\s*([^;}]*)/gi;
 export const LOOK_ONLY = /\.(css|scss|sass|less|woff2?|ttf|otf|eot)$/i;
 // The shared review's "before" screenshots must come from main: from a commit on the history of the
 // commit being published, at or after the sweep (SWEEP_BASE).
-export const SWEEP_BASE = 'c94f2ddb8d9deb3d2c5b67ca2dc0dbb9ee0c3edb';
+export const SWEEP_BASE = '57d141b8883d6bdb2e95e981d3648e9841540480';
 export const SHARED_SAMPLES = ['/', '/registry/', '/scorecard/mn/', '/health-centers/', '/writing/whose-pharmacies/', '/tools/file-check/'];
 export const sampleSlug = (route) => route.replace(/^\/|\/$/g, '').replace(/\//g, '_') || 'home';
 
@@ -146,6 +146,61 @@ export const EXTRA_ENDPOINTS = { 'sitemap.xml': 'scripts/sitemap.mjs' };
 export const EXTRA_ROUTES = { '/tools/schedule-designer/clinx-schedule-designer.html': 'tools/schedule-designer/index' };
 
 const sha = (data) => 'sha256:' + createHash('sha256').update(data).digest('hex');
+
+// The history rewrite of 5 Dec 2026 (reviews/_history-rewrite.json, frozen by REWRITE_PIN): every commit has a
+// new ID, and four files were reworded. Records keep the IDs and hashes they were written with. The gate reads
+// a cited commit as its rewritten one (commitOf), and takes a file version the rewrite wrote (`to`) at the
+// digest it had before (`from`), so a hash worked out now or at any commit is the one the review was made at.
+// The map is used only while the file is as pinned and valid (rewriteProblems); otherwise nothing is mapped and
+// the reviews that rest on it block.
+export const HISTORY_REWRITE = '_history-rewrite.json';
+export const REWRITE_PIN = 'sha256:105627e9aa8adb6dee60ca67ab1f3c5d6ee1c3706bd14744bc9775fced848e53';
+export function rewriteProblems(text, pin = REWRITE_PIN) {
+  if (text === null) return [`reviews/${HISTORY_REWRITE} is missing`];
+  if (sha(text) !== pin) return [`reviews/${HISTORY_REWRITE} was changed; it is frozen`];
+  let doc;
+  try { doc = JSON.parse(text); } catch { return [`reviews/${HISTORY_REWRITE} is not JSON`]; }
+  const p = [];
+  const hex40 = /^[0-9a-f]{40}$/;
+  const entries = Object.entries(doc.commits ?? {});
+  if (!entries.length || entries.some(([a, b]) => !hex40.test(a) || !hex40.test(b) || a === b)) p.push('commits must map 40-hex commit IDs to other 40-hex IDs');
+  if (new Set(entries.map(([, b]) => b)).size !== entries.length) p.push('two commits map to the same rewritten commit');
+  const files = doc.files ?? [];
+  const digest = /^sha256:[0-9a-f]{64}$/;
+  if (!Array.isArray(files) || files.some((f) => typeof f?.path !== 'string' || !digest.test(f.from ?? '') || !digest.test(f.to ?? '') || f.from === f.to)) p.push('files must list { path, from, to } with two different sha256 digests');
+  // What the rewrite changed in the built site: each built file that differs, by its sha256 before and after,
+  // and the sentences that changed in it (the old text by its sha256 only). An independent checker re-ran the
+  // comparison of the two builds (rerun) and reviewed the changed sentences alone (review), as for a reworded
+  // carry; without both, no built file is mapped.
+  const out = doc.output ?? {};
+  const built = out.built ?? [];
+  const hunks = out.hunks ?? [];
+  const named = (x) => x?.role === 'checker' && typeof x.agent === 'string' && x.agent.trim() !== '' && typeof x.run === 'string' && x.run.trim() !== '' && /^\d{4}-\d{2}-\d{2}$/.test(x.date ?? '');
+  if (!Array.isArray(built) || built.some((f) => typeof f?.file !== 'string' || !digest.test(f.from ?? '') || !digest.test(f.to ?? '') || f.from === f.to)) p.push('output.built must list { file, from, to } with two different sha256 digests');
+  else if (built.length) {
+    if (!Array.isArray(hunks) || !hunks.length || hunks.some((h) => !built.some((f) => f.file === h?.file) || !digest.test(h.old ?? '') || typeof h.new !== 'string' || !h.new.trim())) p.push('output.hunks must hold each changed sentence: { file (a built file listed), old (its sha256), new }');
+    else if (built.some((f) => !hunks.some((h) => h.file === f.file))) p.push('every built file listed must have its changed sentences in output.hunks');
+    if (!named(out.rerun) || out.rerun.outcome !== sha(JSON.stringify({ built, hunks }))) p.push('output.rerun must name the independent checker who compared the two builds, with outcome = sha256 of { built, hunks }');
+    const r = out.review;
+    if (!named(r) || r.verdict !== 'PASS' || r.hunks !== sha(JSON.stringify(hunks)) || r.claimsVerify?.verdict !== 'PASS') p.push('output.review must be a checker PASS on output.hunks (hunks = their sha256) with its claims verify PASS');
+  }
+  return p.map((x) => `reviews/${HISTORY_REWRITE}: ${x}`);
+}
+const REWRITE = (() => {
+  const path = join(here, 'reviews', HISTORY_REWRITE);
+  const text = existsSync(path) ? readFileSync(path, 'utf8') : null;
+  return text !== null && !rewriteProblems(text).length ? JSON.parse(text) : null;
+})();
+const REWRITTEN_COMMITS = new Map(Object.entries(REWRITE?.commits ?? {}));
+const REWRITTEN_FILES = new Map((REWRITE?.files ?? []).map((f) => [`${f.path}\n${f.to}`, f.from]));
+const REWRITTEN_BUILT = new Map((REWRITE?.output?.built ?? []).map((f) => [`${f.file}\n${f.to}`, f.from]));
+/** A built file's digest as the reviews know it: for the version the rewrite's reworded source builds, the digest
+ *  the page had before (its changed sentences reviewed on their own, see rewriteProblems). */
+export const builtAsReviewed = (file, digest) => REWRITTEN_BUILT.get(`${file}\n${digest}`) ?? digest;
+/** The commit a cited ID names now: the rewritten commit for an ID from before the rewrite, else the ID itself. */
+export const commitOf = (c) => REWRITTEN_COMMITS.get(c) ?? c;
+/** A file's digest as the reviews know it: for a version the rewrite wrote, the digest it had before. */
+export const asReviewed = (path, digest) => REWRITTEN_FILES.get(`${path}\n${digest}`) ?? digest;
 const posix = (p) => p.split(sep).join('/');
 
 function walk(dir) {
@@ -340,7 +395,7 @@ function walkInputs(root, starts, { split, versions, shapes }) {
     }
   }
   const list = [...files].sort();
-  const parts = list.map((f) => `${f}\n${sha(readFileSync(join(root, f), 'utf8').replace(/\r\n?/g, '\n'))}`);
+  const parts = list.map((f) => `${f}\n${asReviewed(f, sha(readFileSync(join(root, f), 'utf8').replace(/\r\n?/g, '\n')))}`);
   // Data counts by shape, as a set with no file names: a new file of a known shape changes nothing.
   const shapeSet = [...new Set([...data].map((f) => dataShape(join(root, f), shapes)))].sort();
   parts.push('data shapes', ...shapeSet);
@@ -388,7 +443,7 @@ export function sharedCodeHash(root, versions = lockVersions(root), shapes = new
   // Only the dataset's data and text files are the dataset; code put in its folder is code.
   const code = s.files.filter((f) => !(f.startsWith('src/data/dataset/') && /\.(csv|json|md|svg)$/i.test(f)));
   const shapeSet = [...new Set(s.dataFiles.map((f) => dataShape(join(root, f), shapes)))].sort();
-  return sha([...code.map((f) => `${f}\n${sha(readFileSync(join(root, f)))}`), 'data shapes', ...shapeSet, 'packages', ...s.packages].join('\n'));
+  return sha([...code.map((f) => `${f}\n${asReviewed(f, sha(readFileSync(join(root, f))))}`), 'data shapes', ...shapeSet, 'packages', ...s.packages].join('\n'));
 }
 
 /** The files under SHARED_DIRS that more than SHARED_MIN templates use (what SHARED_FILES must list). */
@@ -404,7 +459,7 @@ export function sharedCandidates(root) {
  *  history is not there to say. Read only. */
 export function gitAncestry(root, a, b) {
   try {
-    execFileSync('git', ['-C', root, 'merge-base', '--is-ancestor', a, b], { stdio: 'ignore' });
+    execFileSync('git', ['-C', root, 'merge-base', '--is-ancestor', commitOf(a), commitOf(b)], { stdio: 'ignore' });
     return true;
   } catch (e) {
     if (e?.status === 1) return false;
@@ -416,8 +471,11 @@ export function gitAncestry(root, a, b) {
  *  at or after the sweep base, on main (`mainRef`), and current: on a branch, no commit on main between it
  *  and where the branch left main changed a shared file, except the landed reviewed change itself; on main
  *  itself, only the one change under review did. Read-only git; fails closed when the history is not there. */
-export function provenanceProblems(root, commit, { sweepBase = SWEEP_BASE, mainRef = 'origin/main', paths = [], recordPath = null, at = 'HEAD' } = {}) {
-  const short = commit.slice(0, 12);
+export function provenanceProblems(root, cited, { sweepBase = SWEEP_BASE, mainRef = 'origin/main', paths = [], recordPath = null, at: atCited = 'HEAD' } = {}) {
+  const short = cited.slice(0, 12);
+  const commit = commitOf(cited);
+  const at = commitOf(atCited);
+  sweepBase = commitOf(sweepBase);
   const git = (...args) => { try { return execFileSync('git', ['-C', root, ...args], { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { return null; } };
   const noHistory = `cannot confirm that before.commit ${short} is on main: the repository's history or ${mainRef} is not here (check out with fetch-depth 0)`;
   const head = git('rev-parse', '--verify', `${at}^{commit}`);
@@ -503,7 +561,7 @@ export function unitOutputs(root, dist) {
 /** The sha256 of a unit's built files (path and content of each), or null when it built none. */
 export function outputDigest(dist, files) {
   if (!files?.length) return null;
-  return sha([...files].sort().map((f) => `${f}\n${sha(readFileSync(join(dist, f)))}`).join('\n'));
+  return sha([...files].sort().map((f) => `${f}\n${builtAsReviewed(f, sha(readFileSync(join(dist, f))))}`).join('\n'));
 }
 
 // A figure: a run of digits with its separators, its sign or comparison before it and its unit or scale after
@@ -1145,7 +1203,8 @@ export function gitCommits(root) {
     return results.get(key);
   };
   const git = (args, opts = {}) => { try { return execFileSync('git', ['-C', root, ...args], { stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 30, ...opts }); } catch { return null; } };
-  const copyOf = (commit) => {
+  const copyOf = (cited) => {
+    const commit = commitOf(cited);
     if (copies.has(commit)) return copies.get(commit);
     let dir = null;
     if (git(['cat-file', '-e', `${commit}^{commit}`]) !== null) {
@@ -1162,7 +1221,7 @@ export function gitCommits(root) {
   return {
     // `cat-file blob`, not `show`: for a path that is not there, `show` reads "<rev>:<path>" with [slug] in it as
     // a pathspec and prints a commit instead of failing. Paths are literal ([slug] is a folder, not a glob).
-    show: (commit, path) => git(['cat-file', 'blob', `${commit}:${path}`])?.toString('utf8') ?? null,
+    show: (commit, path) => git(['cat-file', 'blob', `${commitOf(commit)}:${path}`])?.toString('utf8') ?? null,
     /** `kind` 'shared' is the shared unit's hash, 'shared-text' its text hash (its claims review's). */
     hashAt: (commit, id, kind) => memo(`hash\0${commit}\0${id}\0${kind}`, () => {
       const dir = copyOf(commit);
@@ -1190,12 +1249,12 @@ export function gitCommits(root) {
     /** Whether a tracked file outside reviews/ differs between the commit and the working tree (false when git
      *  cannot say: the output is then compared, which fails closed). */
     changedSince: (commit) => {
-      try { execFileSync('git', ['-C', root, 'diff', '--quiet', commit, '--', '.', ':(exclude)reviews'], { stdio: 'ignore' }); return false; }
+      try { execFileSync('git', ['-C', root, 'diff', '--quiet', commitOf(commit), '--', '.', ':(exclude)reviews'], { stdio: 'ignore' }); return false; }
       catch (e) { return e?.status === 1; }
     },
     /** Whether the tracked trees of two commits differ outside reviews/: true, false, or null when git cannot say. */
     differs: (a, b) => {
-      try { execFileSync('git', ['-C', root, 'diff', '--quiet', a, b, '--', '.', ':(exclude)reviews'], { stdio: 'ignore' }); return false; }
+      try { execFileSync('git', ['-C', root, 'diff', '--quiet', commitOf(a), commitOf(b), '--', '.', ':(exclude)reviews'], { stdio: 'ignore' }); return false; }
       catch (e) { return e?.status === 1 ? true : null; }
     },
     /** The last commit on HEAD's first-parent line that changed the path (the one that landed it on main). */
@@ -1440,7 +1499,7 @@ export function servingFiles(root) {
 /** Whether the serving files are the same in the working tree as at `base` (tracked and untracked): true, false, or null. */
 export function servingSame(root, base) {
   const paths = servingFiles(root);
-  try { execFileSync('git', ['-C', root, 'diff', '--quiet', base, '--', ...paths], { stdio: 'ignore' }); }
+  try { execFileSync('git', ['-C', root, 'diff', '--quiet', commitOf(base), '--', ...paths], { stdio: 'ignore' }); }
   catch (e) { return e?.status === 1 ? false : null; }
   try { return execFileSync('git', ['-C', root, 'ls-files', '--others', '--exclude-standard', '--', ...paths]).toString().trim() === ''; }
   catch { return null; }
@@ -1616,7 +1675,7 @@ const SCRIPT_BLOCK = /<script\b[^>]*>[\s\S]*?<\/script>/gi;
 const STYLE_ATTR = /\bstyle\s*=\s*(\{[^}]*\}|"[^"]*"|'[^']*')/gi;
 const fileDigest = (root, path) => {
   const text = readFileSync(join(root, path), 'utf8').replace(/\r\n?/g, '\n');
-  const out = { sha256: sha(text) };
+  const out = { sha256: asReviewed(path, sha(text)) };
   // The look and behaviour an .astro file carries inline: <style> and <script> blocks, style="…" attributes.
   if (path.endsWith('.astro')) out.style = sha([...(text.match(STYLE_BLOCK) ?? []), ...(text.match(SCRIPT_BLOCK) ?? []), ...(text.match(STYLE_ATTR) ?? [])].join('\n'));
   return out;
@@ -2042,6 +2101,12 @@ function checkAll({ root, reviewsDir, pin, sweepPin, sweepBase, mainRef, exempti
     const raw = readFileSync(basePath, 'utf8');
     if (sha(raw) !== sweepPin) blocking(`reviews/${SWEEP_BASELINE}`, ['the sweep baseline was changed; it is frozen']);
     else base = JSON.parse(raw);
+  }
+  // The history rewrite's map is frozen too: while it is not as pinned, nothing is mapped (and this blocks).
+  const rewritePath = join(reviewsDir, HISTORY_REWRITE);
+  if (existsSync(rewritePath)) {
+    const rw = rewriteProblems(readFileSync(rewritePath, 'utf8'));
+    if (rw.length) blocking(`reviews/${HISTORY_REWRITE}`, rw);
   }
   const rubricPath = join(reviewsDir, 'RUBRIC.md');
   const items = existsSync(rubricPath) ? readRubric(readFileSync(rubricPath, 'utf8')) : [];

@@ -25,6 +25,7 @@ publishes nothing unless it passes), and as a warning on pull requests in `ci.ym
 | `endpoints/<endpoint>.json` | One review record per endpoint: `src/pages/data/[file].csv.ts` → `endpoints/data/[file].csv.json`. |
 | `_templates-at-start.json` | Each template's and endpoint's hash when the gate started (main at 133b71e). **Not a pass**: it only tells an unchanged file from a changed one. Frozen: the gate holds its sha256 and blocks if it changes. |
 | `_sweep-at-start.json` | The first sweep, frozen (main at c94f2dd): each template's hash and failed items then, and the sha256 of every file it used. A correction is measured against it (see "Corrections"). The gate holds its sha256 (`SWEEP_PIN`) and blocks if it changes. Written once by `tools/sweep-baseline.mjs`. |
+| `_history-rewrite.json` | The history rewrite of 5 Dec 2026, frozen: each commit's ID before and after, the digests of the four files it reworded, and the one sentence it changed in the built site, with a checker's review (see "The history rewrite of 5 Dec 2026"). The gate holds its sha256 (`REWRITE_PIN`). |
 | `SWEEP.md` | The first sweep: every template's verdict, failed items and fix size. The first batch (the pages outreach sends visitors to) comes first, with its fix lists. |
 | `tools/shoot.mjs` | The reviewer's camera and ruler (see below). |
 | `tools/sweep-table.mjs` | Writes `SWEEP.md` from the records. |
@@ -659,6 +660,30 @@ stay owed on each page's own review.
   "check": { "role": "checker", "agent": "…", "run": "…", "date": "2026-12-01", "model": "model-b", "verdict": "UPHELD" }
 }
 ```
+
+## The history rewrite of 5 Dec 2026
+
+The repository's history was rewritten on 5 Dec 2026. Every commit was written again with the same author,
+dates, message and parents, so each has a new ID, and four files were reworded: a code comment in
+`src/lib/site.ts` and in `src/components/Draft.astro`, one sentence on the About page
+(`src/pages/about/index.astro`) and its claims table (`reviews/claims-tables/about.json`). The records keep
+the commit IDs and hashes they were written with: the IDs in this folder (for example `c94f2dd` above) are the
+ones from before the rewrite.
+
+`_history-rewrite.json` holds what the gate needs to read them:
+- `commits`: each commit's ID before the rewrite and after it. A record's commit (`carry.base`, `before.commit`,
+  the sweep base and the like) is read as its rewritten commit, wherever the gate asks git.
+- `files`: each version of the four files that the rewrite changed, by its sha256 before (`from`) and after
+  (`to`). When the gate hashes a template, an endpoint or the shared unit, here or at any commit, a file at a
+  `to` digest counts at its `from` digest. Any other version of the file counts as itself, so the next change
+  to it re-keys what uses it, as always.
+- `output`: what the rewrite changed in the built site. The two builds differ in one file, `about/index.html`,
+  in one sentence (`hunks`; the old text only by its sha256). An independent checker compared the two builds
+  (`rerun`) and reviewed the changed sentence on its own, with its claims verify (`review`), as for a reworded
+  carry. While the page is that version, a carry's output digest takes it at its digest from before.
+
+The map is used only while the file is as pinned (`REWRITE_PIN`) and valid; otherwise nothing is mapped, the
+file blocks publishing, and so does every review that rests on it.
 
 ## A FAIL means fix and re-review
 

@@ -12,6 +12,12 @@ import {
   START_PIN,
   SWEEP_PIN,
   SWEEP_BASE,
+  HISTORY_REWRITE,
+  REWRITE_PIN,
+  rewriteProblems,
+  commitOf,
+  asReviewed,
+  builtAsReviewed,
   buildDigest,
   carriedRecord,
   carriedStart,
@@ -854,6 +860,49 @@ describe('the repository wiring', () => {
     }
   }, 120_000);
 
+  it('keeps the history rewrite map frozen and valid, and reads old commits and reworded files through it', () => {
+    const path = join(repo, 'reviews', HISTORY_REWRITE);
+    const text = readFileSync(path, 'utf8');
+    expect(sha(text)).toBe(REWRITE_PIN);
+    expect(rewriteProblems(text)).toEqual([]);
+    const doc = JSON.parse(text);
+    // Every rewritten commit is on main's history, and each old ID maps to it.
+    const [oldId, newId] = Object.entries(doc.commits)[0] as [string, string];
+    expect(commitOf(oldId)).toBe(newId);
+    expect(commitOf(newId)).toBe(newId);
+    for (const id of Object.values(doc.commits) as string[]) expect(gitAncestry(repo, id, 'HEAD')).toBe(true);
+    expect(gitAncestry(repo, oldId, 'HEAD')).toBe(true);
+    // The sweep landed as c94f2dd: through the map it is SWEEP_BASE.
+    expect(commitOf('c94f2ddb8d9deb3d2c5b67ca2dc0dbb9ee0c3edb')).toBe(SWEEP_BASE);
+    // A reworded file version counts at its digest from before; any other digest is itself.
+    const f = doc.files[0];
+    expect(asReviewed(f.path, f.to)).toBe(f.from);
+    expect(asReviewed(f.path, f.from)).toBe(f.from);
+    expect(asReviewed('src/other.ts', f.to)).toBe(f.to);
+    const b = doc.output.built[0];
+    expect(builtAsReviewed(b.file, b.to)).toBe(b.from);
+    expect(builtAsReviewed('index.html', b.to)).toBe(b.to);
+  });
+
+  it('refuses a rewrite map that changed, or whose built change lacks the checker re-run or review', () => {
+    const text = readFileSync(join(repo, 'reviews', HISTORY_REWRITE), 'utf8');
+    expect(rewriteProblems(text + ' ')).toEqual([`reviews/${HISTORY_REWRITE} was changed; it is frozen`]);
+    expect(rewriteProblems(null)).toEqual([`reviews/${HISTORY_REWRITE} is missing`]);
+    const doc = JSON.parse(text);
+    const check = (d: unknown) => { const t = JSON.stringify(d); return rewriteProblems(t, sha(t)); };
+    expect(check(doc)).toEqual([]);
+    const noReview = structuredClone(doc); delete noReview.output.review;
+    expect(check(noReview).join()).toMatch(/output\.review must be a checker PASS/);
+    const failed = structuredClone(doc); failed.output.review.verdict = 'FAIL';
+    expect(check(failed).join()).toMatch(/output\.review must be a checker PASS/);
+    const moved = structuredClone(doc); moved.output.hunks[0].new += ' More.';
+    expect(check(moved).join()).toMatch(/output\.rerun must name the independent checker/);
+    const twice = structuredClone(doc); const [a, b] = Object.keys(twice.commits) as [string, string]; twice.commits[b] = twice.commits[a];
+    expect(check(twice).join()).toMatch(/two commits map to the same rewritten commit/);
+    const same = structuredClone(doc); same.files[0].to = same.files[0].from;
+    expect(check(same).join()).toMatch(/files must list/);
+  });
+
   it('keeps the sweep baseline frozen, with every template the sweep reviewed', () => {
     const text = readFileSync(join(repo, 'reviews', '_sweep-at-start.json'), 'utf8');
     expect(sha(text)).toBe(SWEEP_PIN);
@@ -868,7 +917,7 @@ describe('the repository wiring', () => {
   });
 
   it('pins the sweep base to main after the gate landed, and checks out the history the gate needs', () => {
-    expect(SWEEP_BASE).toBe('c94f2ddb8d9deb3d2c5b67ca2dc0dbb9ee0c3edb');
+    expect(SWEEP_BASE).toBe('57d141b8883d6bdb2e95e981d3648e9841540480');
     expect(gitAncestry(repo, SWEEP_BASE, 'HEAD')).toBe(true);
     // The first checkout step alone: up to the next step, whether that step starts with `- uses:` or `- name:`.
     const checkoutOf = (yml: string) => yml.slice(yml.indexOf('actions/checkout@')).split(/\n\s+- (?:uses|name):/)[0]!;

@@ -168,10 +168,17 @@ gate accepts it only when all of these hold; if one fails, the page blocks and t
 - the template is not a claims template (not under `writing/`, `registry/`, `scorecard/`,
   `health-centers/`, `data/` or `laws/`);
 - the template imports only modules under `src/components/kit/`, `src/layouts/` and `src/lib/`, has no
-  `<style>` or `<script>` block and imports no stylesheet;
+  `<style>` or `<script>` block, no inline `style` attribute or stylesheet link, and imports no stylesheet;
+  nothing it imports (the shared unit aside) reaches a data file;
+- the record names a `base`: a commit on main, in the history of the change. Every file the template imports
+  (the shared unit aside) other than the page's own file is as it was at `base`: a change to a kit
+  component or library that other pages use goes to the full review. The one exception is a code file under
+  `src/lib/` that is new since `base`, has no `<style>` or `<script>` block and is imported by this page
+  alone (it is part of the page, covered by the page's own review);
 - its claims table in `claims-tables/` exists, and every claim's `source` is `ClinX's statement` or a file in
-  this repository (a path under `src/`, `worker/`, `public/` or `scripts/`, or `wrangler.jsonc`, but not
-  under `src/data/` or `public/data/`). After the path one note in brackets is allowed: constant names such
+  this repository (a path under `src/`, `worker/`, `public/` or `scripts/`, or `wrangler.jsonc`, written
+  plainly with no `.`, `..` or empty part, and not under `src/data/`, `public/data/` or `public/writing/`,
+  nor a `.json`, `.csv`, `.tsv`, `.geojson` or `.xls(x)` file). After the path one note in brackets is allowed: constant names such
   as `(SPONSOR_URL, OTHER_URL)`, or a few plain words with no digit and no web address. A web address, or a
   name such as "HRSA UDS 2024", is an outside source;
 - the record has `template`, `hash` (the current one), `date`, `reviewer` (a checker who is not the
@@ -195,7 +202,7 @@ vs sweep" checks in full. A base that was itself an unreviewed change is refused
 - every added or removed line is blank, an `<li>` or `</li>` line, an `<a href="/…">…</a>` line (with or
   without the `<li>` around it), or, in `src/lib/site.ts` inside the `NAV` or `OTHER_PRODUCTS` list, a
   `{ href: '/…', label: '…' }` entry. An address is site-relative, never `//` or a full web address; a label is
-  at most six words with no digit, `$` or `%`. The added `<li>` and `</li>` lines balance, and so do the
+  at most six words with no digit, number word, `$` or `%`. The added `<li>` and `</li>` lines balance, and so do the
   removed ones. A link to another site, or a label with a figure, goes through the full review;
 - `samples` is exactly `/` and `/registry/`, `rubric` holds P1 to P3 as above (read for the footer or
   header change), and `shots` holds the `after` views `1366-light` and `375-dark` of both pages, at

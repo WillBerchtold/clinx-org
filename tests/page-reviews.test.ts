@@ -2904,7 +2904,13 @@ describe('plain pages: the fast lane', () => {
   };
   const plainRecord = (id: string, over: Record<string, unknown> = {}): void => {
     const hash = templateInputs(root, id).hash;
-    write(join(reviews, recordPathOf(id)), JSON.stringify({ template: id, hash, date: TODAY, kind: 'plain', verdict: 'PASS', reviewer: plainRun, builder: { agent: 'git:abc1234' }, samples: ['/support/'], rubric: plainRubric, shots: plainShots(id, hash), ...over }));
+    write(join(reviews, recordPathOf(id)), JSON.stringify({ template: id, hash, date: TODAY, kind: 'plain', verdict: 'PASS', reviewer: plainRun, builder: { agent: 'git:abc1234' }, base: sweepBase, samples: ['/support/'], rubric: plainRubric, shots: plainShots(id, hash), ...over }));
+  };
+  /** Freezes the start list, then makes the fixture main (the sweep commit) and starts the change on a branch. */
+  const begin = (): string => {
+    const pin = freeze();
+    repoOnce();
+    return pin;
   };
   const addSupport = (): void => {
     src('src/lib/support.ts', 'export const URL = "https://example.org/give";');
@@ -2914,7 +2920,7 @@ describe('plain pages: the fast lane', () => {
 
   describe('a plain template', () => {
     it('passes with a claims table that cites only ClinX\'s statement or a file in the repository', () => {
-      const pin = freeze();
+      const pin = begin();
       addSupport();
       table('support/index', ["ClinX's statement", 'src/lib/support.ts (URL)']);
       plainRecord('support/index');
@@ -2926,7 +2932,7 @@ describe('plain pages: the fast lane', () => {
     });
 
     it('blocks a plain record on a claims template', () => {
-      const pin = freeze();
+      const pin = begin();
       table('registry/index', ["ClinX's statement"]);
       src('src/pages/registry/index.astro', "---\nimport Base from '../../layouts/Base.astro';\n---\n<Base>Registry changed</Base>");
       plainRecord('registry/index');
@@ -2934,8 +2940,8 @@ describe('plain pages: the fast lane', () => {
       expect(problems(pin, 'registry/index')).toMatch(/claims template/);
     });
 
-    it.each(['https://www.hrsa.gov/opa', 'HRSA UDS 2024', 'src/missing.ts', 'src/../package.json', 'src/data/rows/a.json', 'src/lib/support.ts (https://www.hrsa.gov/opa)', 'src/lib/support.ts (HRSA 2024)', 'src/lib/support.ts (www)', 'src/lib/support.ts (see hrsa.gov)', 'src/lib/support.ts (URL) and more'])('blocks a claims table that names the source %s', (source) => {
-      const pin = freeze();
+    it.each(['https://www.hrsa.gov/opa', 'HRSA UDS 2024', 'src/missing.ts', 'src/../package.json', 'src/data/rows/a.json', 'src/lib/support.ts (https://www.hrsa.gov/opa)', 'src/lib/support.ts (HRSA 2024)', 'src/lib/support.ts (www)', 'src/lib/support.ts (see hrsa.gov)', 'src/lib/support.ts (URL) and more', 'src//data/rows/a.json', 'src/./data/rows/a.json', 'src//lib/support.ts', 'src/lib/./support.ts', 'src/lib/support.ts/', 'src/lib/saved-copies.json', 'src/lib/table.csv', 'src/lib/book.xlsx', 'public/writing/essay.html'])('blocks a claims table that names the source %s', (source) => {
+      const pin = begin();
       addSupport();
       table('support/index', ["ClinX's statement", source]);
       plainRecord('support/index');
@@ -2952,7 +2958,7 @@ describe('plain pages: the fast lane', () => {
       ['a component outside the kit', "---\nimport Base from '../../layouts/Base.astro';\nimport Arrow from '../../components/Arrow.astro';\n---\n<Base><Arrow /></Base>", /imports \.\.\/\.\.\/components\/Arrow\.astro/],
       ['a glob', "---\nimport Base from '../../layouts/Base.astro';\nconst all = import.meta.glob('../../data/rows/*.json');\n---\n<Base>Hi</Base>", /import\.meta\.glob/],
     ])('blocks a template with %s', (_name, page, message) => {
-      const pin = freeze();
+      const pin = begin();
       src('src/pages/support/index.astro', page);
       src('src/components/Arrow.astro', '<i />');
       table('support/index', ["ClinX's statement"]);
@@ -2962,8 +2968,8 @@ describe('plain pages: the fast lane', () => {
     });
 
     it('lets a template import kit components, layouts and library modules', () => {
-      const pin = freeze();
       src('src/components/kit/KPage.astro', '<slot />');
+      const pin = begin();
       src('src/lib/support.ts', 'export const URL = "/give/";');
       src('src/pages/support/index.astro', "---\nimport Base from '../../layouts/Base.astro';\nimport KPage from '../../components/kit/KPage.astro';\nimport { URL } from '../../lib/support';\n---\n<Base><KPage>{URL}</KPage></Base>");
       table('support/index', ["ClinX's statement"]);
@@ -2973,14 +2979,14 @@ describe('plain pages: the fast lane', () => {
     });
 
     it('blocks a template with no claims table', () => {
-      const pin = freeze();
+      const pin = begin();
       addSupport();
       plainRecord('support/index');
       expect(problems(pin, 'support/index')).toMatch(/no claims table/);
     });
 
     it('blocks a record with the wrong items, a missing screenshot, the builder as reviewer, or more than three samples', () => {
-      const pin = freeze();
+      const pin = begin();
       addSupport();
       table('support/index', ["ClinX's statement"]);
       plainRecord('support/index', { rubric: { ...plainRubric, U1: { result: 'PASS', note: 'x' } } });
@@ -3000,8 +3006,82 @@ describe('plain pages: the fast lane', () => {
       expect(problems(pin, 'support/index')).toMatch(/one to three/);
     });
 
+    it('blocks a template whose imports reach a data file', () => {
+      const pin = begin();
+      src('src/pages/support/index.astro', "---\nimport Base from '../../layouts/Base.astro';\nimport { rows } from '../../lib/rows';\n---\n<Base>{rows}</Base>");
+      table('support/index', ["ClinX's statement"]);
+      plainRecord('support/index');
+      expect(problems(pin, 'support/index')).toMatch(/reaches the data file src\/data\/rows\/a\.json/);
+    });
+
+    it.each([
+      ['a stylesheet link', '<Base>Hi<link rel="stylesheet" href="/x.css" /></Base>', /links a stylesheet/],
+      ['an inline style attribute', '<Base><p style="color:red">Hi</p></Base>', /inline style attribute/],
+    ])('blocks a template with %s', (_name, body, message) => {
+      const pin = begin();
+      src('src/pages/support/index.astro', `---\nimport Base from '../../layouts/Base.astro';\n---\n${body}`);
+      table('support/index', ["ClinX's statement"]);
+      plainRecord('support/index');
+      expect(problems(pin, 'support/index')).toMatch(message);
+    });
+
+    it('needs a base that is a commit on main, in the history of the change', () => {
+      const pin = begin();
+      addSupport();
+      table('support/index', ["ClinX's statement"]);
+      plainRecord('support/index', { base: undefined });
+      expect(problems(pin, 'support/index')).toMatch(/base must name a commit on main/);
+      const own = commit('on the change branch');
+      plainRecord('support/index', { base: own });
+      expect(problems(pin, 'support/index')).toMatch(/not on main/);
+      plainRecord('support/index', { base: 'a'.repeat(40) });
+      expect(problems(pin, 'support/index')).toMatch(/cannot confirm base|not on main|not at or after/);
+    });
+
+    it('blocks a template when a file it imports changed since base', () => {
+      src('src/lib/support.ts', 'export const URL = "/give/";');
+      src('src/components/kit/KPage.astro', '<slot />');
+      const pin = begin();
+      src('src/pages/support/index.astro', "---\nimport Base from '../../layouts/Base.astro';\nimport KPage from '../../components/kit/KPage.astro';\nimport { URL } from '../../lib/support';\n---\n<Base><KPage>{URL}</KPage></Base>");
+      table('support/index', ["ClinX's statement"]);
+      plainRecord('support/index');
+      expect(problems(pin, 'support/index')).toBe('');
+      src('src/components/kit/KPage.astro', '<div><slot /></div>');
+      plainRecord('support/index');
+      expect(problems(pin, 'support/index')).toMatch(/src\/components\/kit\/KPage\.astro changed since base/);
+      src('src/components/kit/KPage.astro', '<slot />');
+      src('src/lib/support.ts', 'export const URL = "/other/";');
+      plainRecord('support/index');
+      expect(problems(pin, 'support/index')).toMatch(/src\/lib\/support\.ts changed since base/);
+    });
+
+    it('allows a new library file only this page imports, and refuses other new files', () => {
+      const pin = begin();
+      table('support/index', ["ClinX's statement"]);
+      const page = (extra: string) => src('src/pages/support/index.astro', `---\nimport Base from '../../layouts/Base.astro';\n${extra}\n---\n<Base>Hi</Base>`);
+      src('src/lib/mine.ts', 'export const A = 1;');
+      page("import { A } from '../../lib/mine';");
+      plainRecord('support/index');
+      expect(problems(pin, 'support/index')).toBe('');
+      // a new kit component is not a library file
+      src('src/components/kit/KNew.astro', '<slot />');
+      page("import K from '../../components/kit/KNew.astro';");
+      plainRecord('support/index');
+      expect(problems(pin, 'support/index')).toMatch(/KNew\.astro is new since base/);
+      // a new library file with a script block
+      src('src/lib/mine.ts', 'export const A = "<script>go()</script>";');
+      page("import { A } from '../../lib/mine';");
+      plainRecord('support/index');
+      expect(problems(pin, 'support/index')).toMatch(/new file src\/lib\/mine\.ts has a style or script block/);
+      // a new library file another page imports as well
+      src('src/lib/mine.ts', 'export const A = 1;');
+      src('src/pages/index.astro', "---\nimport Base from '../layouts/Base.astro';\nimport { A } from '../lib/mine';\n---\n<Base>Home {A}</Base>");
+      plainRecord('support/index');
+      expect(problems(pin, 'support/index')).toMatch(/new file src\/lib\/mine\.ts is used by other pages/);
+    });
+
     it('blocks once the page changes after the review', () => {
-      const pin = freeze();
+      const pin = begin();
       addSupport();
       table('support/index', ["ClinX's statement"]);
       plainRecord('support/index');
@@ -3186,7 +3266,9 @@ describe('plain pages: the fast lane', () => {
       expect(plainLinkLine('src/layouts/Base.astro', '  <li>')).toBe(true);
       expect(plainLinkLine('src/layouts/Base.astro', '</li>')).toBe(true);
       expect(plainLinkLine('src/layouts/Base.astro', '<a href="/sponsors/">Support ClinX</a>')).toBe(true);
-      expect(plainLinkLine('src/layouts/Base.astro', '<li><a href="/x/">Six words in this label ok</a></li>')).toBe(true);
+      expect(plainLinkLine('src/layouts/Base.astro', '<li><a href="/x/">Words in this label ok</a></li>')).toBe(true);
+      expect(plainLinkLine('src/layouts/Base.astro', '<a href="/x/">Ten reasons</a>')).toBe(false);
+      expect(plainLinkLine('src/layouts/Base.astro', '<a href="/x/">A million thanks</a>')).toBe(false);
       expect(plainLinkLine('src/layouts/Base.astro', '')).toBe(true);
       expect(plainLinkLine('src/lib/site.ts', "{ href: '/give/', label: 'Give' },")).toBe(true);
       expect(plainLinkLine('src/lib/site.ts', "{ href: 'https://example.org/', label: 'Give' },")).toBe(false);

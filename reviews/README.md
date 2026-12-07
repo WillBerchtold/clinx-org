@@ -167,10 +167,13 @@ gate accepts it only when all of these hold; if one fails, the page blocks and t
 
 - the template is not a claims template (not under `writing/`, `registry/`, `scorecard/`,
   `health-centers/`, `data/` or `laws/`);
+- the template imports only modules under `src/components/kit/`, `src/layouts/` and `src/lib/`, has no
+  `<style>` or `<script>` block and imports no stylesheet;
 - its claims table in `claims-tables/` exists, and every claim's `source` is `ClinX's statement` or a file in
-  this repository (a path under `src/`, `worker/`, `public/` or `scripts/`, or `wrangler.jsonc`, with an
-  optional note in brackets after it). A web address, or a name such as "HRSA UDS 2024", is an outside
-  source;
+  this repository (a path under `src/`, `worker/`, `public/` or `scripts/`, or `wrangler.jsonc`, but not
+  under `src/data/` or `public/data/`). After the path one note in brackets is allowed: constant names such
+  as `(SPONSOR_URL, OTHER_URL)`, or a few plain words with no digit and no web address. A web address, or a
+  name such as "HRSA UDS 2024", is an outside source;
 - the record has `template`, `hash` (the current one), `date`, `reviewer` (a checker who is not the
   builder), `builder`, and `samples` (one to three built pages of the template);
 - `rubric` holds exactly three items, each PASS with a note: **P1** the page reads correctly at 1366 and
@@ -181,14 +184,19 @@ gate accepts it only when all of these hold; if one fails, the page blocks and t
   four-shot record.
 
 **A plain shared change** is `shared/site.json` with `"kind": "plain"` and a `base`: the 40-hex commit on
-main where the previous shared review passed. The gate runs `git diff <base> HEAD` over the shared unit's
-files and accepts the record only when:
+main of the last full shared review. The gate first checks that review as it stood at the base: the shared
+review and the shared claims review there must each be valid for the shared unit as it was at that commit
+(the same hash, not a carried or plain record), and a review that still fails must pass the "no regression
+vs sweep" checks in full. A base that was itself an unreviewed change is refused. It then runs
+`git diff <base>` over the shared unit's files, against the working tree, and accepts the record only when:
 
 - nothing in `src/styles/` or `src/components/` changed, no file was added to or removed from the unit, no
   package changed and no data file reads in a new shape;
-- every added or removed line is blank, an `<li>` or `</li>` line, an `<a href="…">…</a>` line (with or
-  without the `<li>` around it) whose address is site-relative or `https` and whose text is plain, or, in
-  `src/lib/site.ts`, a `{ href: '…', label: '…' }` entry;
+- every added or removed line is blank, an `<li>` or `</li>` line, an `<a href="/…">…</a>` line (with or
+  without the `<li>` around it), or, in `src/lib/site.ts` inside the `NAV` or `OTHER_PRODUCTS` list, a
+  `{ href: '/…', label: '…' }` entry. An address is site-relative, never `//` or a full web address; a label is
+  at most six words with no digit, `$` or `%`. The added `<li>` and `</li>` lines balance, and so do the
+  removed ones. A link to another site, or a label with a figure, goes through the full review;
 - `samples` is exactly `/` and `/registry/`, `rubric` holds P1 to P3 as above (read for the footer or
   header change), and `shots` holds the `after` views `1366-light` and `375-dark` of both pages, at
   `shared/site/<hash12>/after/<page>/<view>.jpg`.

@@ -23,9 +23,9 @@ const demoNote = demo.rowsRead === demo.counted
   : `Sample of ${demo.rowsRead.toLocaleString('en-US')} invented rows, ${demo.rows} counted, in dollars and cents.`;
 ---
 
-<Base title="Tools" crumbs={[{ name: 'Tools', path: '/tools/' }]} description="Small tools from ClinX for the work around clinic data. Each one runs in your browser and keeps your file on your computer.">
-  <PageHead title="Tools">
-    <p class="lede">Small tools for the work around clinic data. Each one runs in your browser and keeps your file on your computer.</p>
+<Base title="Tools" crumbs={[{ name: 'Tools', path: '/tools/' }]} description="For clinic managers and analysts who build a week's schedule or prepare a report file. Each tool runs in the browser, and the file stays on the computer.">
+  <PageHead title="Tools" trail={[{ label: 'ClinX' }]}>
+    <p class="lede">For clinic managers and analysts who build a week's schedule or prepare a report file. Each tool runs in the browser, and the file stays on the computer.</p>
   </PageHead>
 
   <div class="tool-cards">
@@ -37,7 +37,7 @@ const demoNote = demo.rowsRead === demo.counted
           {schedule.days.map((day, i) => day.blocks.map((block) => {
             const y = LABEL + ((block.start - schedule.from) / 60) * HOUR;
             const h = Math.max(2, (block.minutes / 60) * HOUR - 1);
-            return <rect x={i * (COL + GAP)} y={y} width={COL} height={h} rx="2" fill={`var(--sw-${block.colour})`} />;
+            return <rect x={i * (COL + GAP)} y={y} width={COL} height={h} fill={`var(--sw-${block.colour})`} />;
           }))}
         </svg>
         <span class="shot-legend">
@@ -104,5 +104,5 @@ const demoNote = demo.rowsRead === demo.counted
       <span class="tool-go">Open the demo <Arrow /></span>
     </a>
   </div>
-  <p class="tools-note">The pictures are each tool's built-in sample, worked out by the same code the tool runs. The names, visits and amounts in them are invented. These pages cannot open a connection, so a file you choose has no way to leave your computer. The articles under <a href="/writing/">Writing</a> explain how that is done and how to check it.</p>
+  <p class="tools-note">The pictures are each tool's built-in sample, worked out by the same code the tool runs. The names, visits and amounts in them are invented. How a file stays on the computer is under <a href="/writing/">Writing</a>.</p>
 </Base>

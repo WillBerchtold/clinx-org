@@ -48,11 +48,13 @@ jobs:
           # The page-review gate needs the commit history, and its tests (npm test) read files from the commit
           # where the gate started, so the checkout keeps full history with file contents.
           fetch-depth: 0
+      # The library and its commit are pinned here, in the file, so the run does not depend on a repository
+      # setting that can go missing (an empty setting checks out this repository instead, with no pyproject.toml).
       - name: Check out the OPAIS library
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: ${{ vars.OPAIS_REPO }}
-          ref: ${{ vars.OPAIS_REF }}
+          repository: WillBerchtold/clinx-radar
+          ref: ff5196dc5ab0d54c5dc4023558a1c3de1b57572b # clinx-radar 0.1.0
           path: _opais
           persist-credentials: false
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3

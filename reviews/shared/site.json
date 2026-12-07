@@ -1,53 +1,566 @@
 {
   "shared": "site",
-  "kind": "plain",
-  "base": "704ede678b0a26c795dddd815d318954cb4b0ac6",
-  "hash": "sha256:f0a89f42350edfb5f9f84ac338ed69d80b4f908cf626fb07ee66157e0ef292dd",
-  "date": "2026-12-06",
-  "verdict": "PASS",
+  "hash": "sha256:02ea1f147d7e6c19b8b1ba2c500fb208da120eb4e9d4883a83e554dc494cc62a",
+  "date": "2026-12-07",
+  "verdict": "FAIL",
   "reviewer": {
     "role": "checker",
-    "agent": "checker-sponsors-01",
-    "run": "checker-sponsors-01-2026-12-06",
-    "date": "2026-12-06"
+    "agent": "checker-polish-grok",
+    "run": "checker-polish-grok-2026-12-07",
+    "date": "2026-12-07",
+    "model": "grok-4.7-high"
   },
   "builder": {
-    "agent": "git:56db8d9"
+    "agent": "git:2e14a15"
   },
   "samples": [
     "/",
-    "/registry/"
+    "/registry/",
+    "/scorecard/mn/",
+    "/health-centers/",
+    "/writing/whose-pharmacies/",
+    "/tools/file-check/"
   ],
+  "summary": "Footer heading is Site, the unchecked-registration sentence is gone, GitHub links use WillBerchtold, and Tools and Data have no ClinX-only eyebrow. Registry page scrollWidth at 375 is 375, was 511; the two wide tables scroll inside themselves. The six pages still fail the sweep items named below. T1 is better and still fails.",
+  "before": {
+    "commit": "cb34e2ed37dae86975339d31d804e9759dfe50b5",
+    "build": "sha256:90107b8bfde174d7981a317bc7fd24cfc2cba2f89561931b5382e8bcef30e946"
+  },
+  "after": {
+    "build": "sha256:4462d6c4a7bf239838367e3c7bb8bf2d58286f2f6db854dc83054bbd44c78112"
+  },
   "rubric": {
-    "P1": {
-      "result": "PASS",
-      "note": "Footer at 1366 light on / and /registry/: Support ClinX is the last item of the ClinX column, under Corrections, same type and spacing as its neighbours; no overflow (tooWide empty), no console errors. 375 dark: the kept / shot is cut at 4,000 px above the footer; the same footer markup was read at 375 dark on /sponsors/, where the link sits last in the ClinX column."
+    "U1": {
+      "result": "FAIL",
+      "note": "After 1366-light firstScreenText. /registry/ opens on h1 'How 340B reached the pharmacy counter' and the count 232,731, with no named reader. /writing/whose-pharmacies/ opens on the debate sentence and the byline, then 27.6%, and names no reader. /tools/file-check/ lede is 'Give it a report. Get a list of what will trip up a script or a pivot table,' with no named reader (sample1 after/tools_file-check/1366-light.jpg). /, /scorecard/mn/ and /health-centers/ do name a reader on the first screen.",
+      "scope": "page",
+      "fix": [
+        "src/pages/registry/index.astro: name the reader in the lede, in one sentence, beside why the count matters.",
+        "src/pages/writing/whose-pharmacies/index.astro: name who the essay is for in the opening.",
+        "src/pages/tools/file-check/index.astro: name the reader (clinic analysts who send report files) in the lede."
+      ]
     },
-    "P2": {
-      "result": "PASS",
-      "note": "The change is one <li><a href=\"/sponsors/\">Support ClinX</a></li> in the footer of src/layouts/Base.astro; same markup as the links above it, no class, style or script; nothing else in the shared unit changed."
+    "U2": {
+      "result": "FAIL",
+      "note": "Not N/A: /registry/, /scorecard/mn/ and /health-centers/ are data pages. /health-centers/ measure tables [] and the first screen is the four parts, with no center, year or comparison on the page. /scorecard/mn/ is one report dated 11 November 2026: three tables (5\u00d727, 3\u00d74, 3\u00d74) and no year control in the first screen. /registry/ does show the count over years, so this fail is the two hubs of one report.",
+      "scope": "page",
+      "fix": [
+        "src/pages/health-centers/index.astro: let the reader pick a state or a center and see more than one year, on this page.",
+        "src/pages/scorecard/[state]/index.astro: put the years side by side, or a control for the year, on the state page."
+      ]
     },
-    "P3": {
+    "U3": {
+      "result": "FAIL",
+      "note": "/health-centers/ built HTML has no agency link: the only https href is the canonical clinx.org address. The lede says each part links to the files it came from, and those links stay on ClinX. / findings link to /registry/, /health-centers/records/, /bills/ and /scorecard/, not to the agency file. /scorecard/mn/ does link the Minnesota PDFs with page anchors (2025report.pdf#page=44). /writing/whose-pharmacies/ links https://340bopais.hrsa.gov/Reports. /registry/ links https://www.hrsa.gov/opa/340b-opais.",
+      "scope": "page",
+      "fix": [
+        "src/pages/health-centers/index.astro: put the agency file, named and dated, one click from each part.",
+        "src/pages/index.astro: one of the finding source links should open the agency file, or the line should say the next page holds it and that page's link is the agency file."
+      ]
+    },
+    "U4": {
+      "result": "FAIL",
+      "note": "/registry/ first screen has one count, 232,731, and the built page does not label it Calculated by ClinX. /health-centers/ first screen has no headline number (the only dollar later is $213.12). / leads with four findings, and I recomputed 232,731 from history.json month 2026-11. /scorecard/mn/ leads with $1,276,243,781, called the report's own total. /writing/whose-pharmacies/ leads with 27.6%.",
+      "scope": "page",
+      "fix": [
+        "src/pages/registry/index.astro: lead with two to five findings, and label the 232,731 count Calculated by ClinX.",
+        "src/pages/health-centers/index.astro: lead with two to five findings from the four parts, and label any total ClinX adds up."
+      ]
+    },
+    "U5": {
+      "result": "FAIL",
+      "note": "/registry/ at 1366 has four tables (4\u00d719, 4\u00d717, 3\u00d713, 4\u00d75) and the note under one table sits at 0 px (noteGaps, table to p.rx-small, y 7506). The page reads as a stack of tables. The other five samples have a heading and a point on each block I opened.",
+      "scope": "page",
+      "fix": [
+        "src/pages/registry/index.astro: give each table a heading that states the point, and put the note a spacing step under the table."
+      ]
+    },
+    "S1": {
+      "result": "FAIL",
+      "note": "1366-light gap histograms, after. /registry/: 225 px \u00d74, 405 px \u00d74, 90 px \u00d71, plus 0, 3, 4, 8, 11, 12, 16, 24, 32, 56. /writing/whose-pharmacies/: 164.7 px and 304.9 px, plus 0, 4, 6, 8, 12, 16, 24, 32, 56. /tools/file-check/: 80 px \u00d71 and 56 px \u00d71, with 0, 2, 4, 8, 12, 16, 24. /scorecard/mn/: 0 px \u00d767, then 4, 8, 12, 16, 24, 32, 56. /health-centers/: 0, 4, 8, 12, 16, 32, 56. These are not one step. / stays on 56, 32, 16 and the map's 14 px.",
+      "scope": "page",
+      "fix": [
+        "src/styles/registry.css: replace the 225 px, 405 px and 90 px gaps with one spacing token.",
+        "src/styles/whose-pharmacies.css: replace the 164.7 px and 304.9 px gaps with one spacing token.",
+        "src/pages/tools/file-check/index.astro and its stylesheet: make the 80 px section gap the same token as the 56 px gap.",
+        "src/pages/scorecard/[state]/index.astro: the 0 px gaps (67 of them at 1366) need a real step between blocks.",
+        "src/pages/health-centers/index.astro: pick one step for the block gaps and drop the odd sizes."
+      ]
+    },
+    "S2": {
+      "result": "FAIL",
+      "note": "/registry/ noteGaps, after, 1366 and 375: gap 0 px from table to p.rx-small (y 7506 at 1366, y 10796 at 375). That note touches the table. /scorecard/mn/ notes are 32 px at 1366 (three of them) and 24 px at 375 (three of them). /writing/whose-pharmacies/ notes are 16 px, four of them, at both widths. / and /health-centers/ and /tools/file-check/ have noteGaps [].",
+      "scope": "page",
+      "fix": [
+        "src/styles/registry.css: give p.rx-small the same gap token the other notes use, so it does not sit at 0 px."
+      ]
+    },
+    "S3": {
+      "result": "FAIL",
+      "note": "after/tools_file-check/1366-light.jpg: the Choose a file drop zone is a dashed box inside the step card, and the saved-file block is another box under a heading. asideNav is false on /health-centers/ (1366-light) while /scorecard/mn/ has asideNav true, so the section front page does not sit like its sibling. / has no second box around the findings.",
+      "scope": "page",
+      "fix": [
+        "src/pages/tools/file-check/index.astro: drop the inner border on the drop zone so the step card is the only box.",
+        "src/pages/health-centers/index.astro: add the section side panel, with the way back and the sibling parts."
+      ]
+    },
+    "T1": {
+      "result": "FAIL",
+      "note": "375-light overflow. Before /registry/: pageScrollWidth 511, viewport 375, scrollers [], tooWide a table at right 485. After: pageScrollWidth 375, scrollers table.rx-mini.rx-pairs (scrollWidth 368, clientWidth 343) and table.rx-mini.rx-mail (scrollWidth 495, clientWidth 343), and tooWide still lists table cells at right 485. The page itself no longer scrolls; the two wide tables scroll inside themselves. That is better than a 511 px page, and T1 still fails because a table scrolls sideways on its own. Every other sample is pageScrollWidth 375 and 1366 with scrollers [] and tooWide [].",
+      "scope": "page",
+      "fix": [
+        "src/styles/layout.css: the inner scroll on .rx-pairs and .rx-mail stopped the page scroll. Restructure those two tables at 375 px so neither table scrolls sideways."
+      ]
+    },
+    "T2": {
+      "result": "FAIL",
+      "note": "Not N/A: /registry/, /scorecard/mn/ and /writing/whose-pharmacies/ have tables. At 375, /registry/ tables are 468, 640, 343 and 343 px wide; the 640 px table is rx-mail, which scrolls. /scorecard/mn/ has a 5-column table 343 px wide at 375 (27 rows), squeezed into the viewport rather than split. /writing/whose-pharmacies/ tables are 3 columns and 341 px at 375.",
+      "scope": "page",
+      "fix": [
+        "src/pages/registry/index.astro: at 375, show rx-pairs and rx-mail as a list of lines, not a sideways-scrolling table.",
+        "src/pages/scorecard/[state]/index.astro: at 375, split the 5-column entity table by the report's own sections or show it as lines."
+      ]
+    },
+    "D1": {
       "result": "PASS",
-      "note": "The only new text is the label 'Support ClinX'; no figure, no outside source; the address is site-relative (/sponsors/, served 200 by the preview)."
+      "note": "After dollars. /scorecard/mn/: withCents 0, longTails [], noCents starts $1,276,243,781; the first screen says that figure is the report's statewide total as printed, and the page links 2025report.pdf#page=44. /health-centers/: one dollar, $213.12, withCents 1, longTails []. The other four samples have withCents 0, longTails [] and noCents []."
+    },
+    "D2": {
+      "result": "PASS",
+      "note": "jsOff after. / 4657 and 4657, missing []. /registry/ 15918 and 15266, missing []. /scorecard/mn/ 13205 and 13199, missing []. /health-centers/ 6592 and 6592, missing []. /writing/whose-pharmacies/ 11825 and 11808, missing []. /tools/file-check/ 1835 and 1394, missing ['2','3'], the step badges; the lede and the Choose a file words are in the HTML."
+    },
+    "D3": {
+      "result": "FAIL",
+      "note": "asideNav after, 1366-light: true on /, /registry/ and /scorecard/mn/; false on /health-centers/, /writing/whose-pharmacies/ and /tools/file-check/. /health-centers/ is the section front page and has no side panel. /tools/file-check/ is inside Tools and the shot shows the trail Tools / File Check and no side panel. Home is one click from the wordmark. /writing/whose-pharmacies/ is reached from Writing.",
+      "scope": "page",
+      "fix": [
+        "src/pages/health-centers/index.astro: add the side panel with the way back and the four parts.",
+        "src/pages/tools/file-check/index.astro: add the Tools side panel with the way back and the other tools."
+      ]
+    },
+    "D4": {
+      "result": "PASS",
+      "note": "/ leads with the tile map (svg.atlas-map) and the state list follows, seen on after/home/1366-dark.jpg. /scorecard/mn/, /registry/, /health-centers/, /writing/whose-pharmacies/ and /tools/file-check/ do not ask the reader to pick a state."
+    },
+    "Q1": {
+      "result": "FAIL",
+      "note": "Put after/home/1366-dark.jpg beside after/tools_file-check/1366-light.jpg and the registry 1366 shot. Home matches the registry bar: labelled findings, a map, the same header. File Check is a step form: the drop zone and three boxes carry no filed figure, and at 375 the registry tables are 640 px and 495 px wide inside scrollers. /scorecard/mn/ does lead with a labelled dollar and a PDF page, so this fail is File Check and the registry's small-screen tables.",
+      "scope": "page",
+      "fix": [
+        "src/pages/tools/file-check/index.astro: give the first screen a picture of the list the tool produces, at the same weight as the registry's count.",
+        "src/pages/registry/index.astro: at 375, the wide tables have to read without a sideways scroll, or the page stays below its own bar."
+      ]
+    },
+    "Q2": {
+      "result": "FAIL",
+      "note": "1366-light radii, after. /, /scorecard/mn/, /health-centers/, /writing/whose-pharmacies/ and /tools/file-check/ use only 4, 6, 8 and 10 px. /registry/ also has 2 px \u00d718 (span.dot) and 3 px \u00d729 (span.rx-key.oi). No 999 px and no 50% on any of the six.",
+      "scope": "page",
+      "fix": [
+        "src/styles/registry.css: change span.dot (2 px) and span.rx-key (3 px) to a 4 px radius."
+      ]
+    },
+    "Q3": {
+      "result": "PASS",
+      "note": "lowContrastCount is 0 on 1366-light, 1366-dark, 375-light and 375-dark for all six samples, before and after. Read after/home/1366-dark.jpg and after/tools_file-check/375-dark.jpg: light text on the dark ground, the Site column and the File Check trail readable, no light-theme box left behind."
+    },
+    "Q4": {
+      "result": "FAIL",
+      "note": "/tools/file-check/ first screen, after/tools_file-check/1366-light.jpg, adds three lines that only say how the page works: 'Runs in your browser', 'Opens no connection', 'Changes nothing in the file', under a lede that already says the page reads the file in the browser. / no longer says 'within reach' or 'six-figure' (those sentences are on the before first screen only).",
+      "scope": "page",
+      "fix": [
+        "src/pages/tools/file-check/index.astro: cut the three how-it-works lines, or keep one and drop the rest."
+      ]
     }
   },
+  "noRegression": {
+    "targets": [
+      {
+        "target": "The footer column heading is Site, not a second ClinX.",
+        "fixed": true,
+        "evidence": "src/layouts/Base.astro h2 and aria-label changed from ClinX to Site (diff origin/main...HEAD). dist/index.html footer text has a Site group (About, Contact, Privacy and security, Terms of use, Corrections, Support ClinX). after/home/1366-dark.jpg shows that column headed Site."
+      },
+      {
+        "target": "The footer no longer says federal registration records are not yet checked.",
+        "fixed": true,
+        "evidence": "The lastRefresh sentence was removed from Base.astro. dist/index.html footer reads 'Dataset version 0.9.1 (2482b6c). Filings retrieved 16 November 2026.' and does not contain 'not yet checked' or 'Federal registration'."
+      },
+      {
+        "target": "GitHub links use github.com/WillBerchtold.",
+        "fixed": true,
+        "evidence": "src/lib/site.ts REPOSITORIES and GITHUB_URL now use github.com/WillBerchtold. dist/index.html links https://github.com/WillBerchtold and https://github.com/WillBerchtold/clinx-org. curl -I -L: those two return 200; https://github.com/VVillBerchtold and https://github.com/VVillBerchtold/clinx-org return 404."
+      },
+      {
+        "target": "Tools and Data do not show an eyebrow that is only the word ClinX.",
+        "fixed": true,
+        "evidence": "PageHead.astro drops a trail that is only the unlinked word ClinX. dist/tools/index.html and dist/data/index.html contain no kicker and no 'You are here'. File Check, which has a real trail, shows Tools / File Check."
+      },
+      {
+        "target": "At 375 px, /registry/ page scrollWidth is 375, and the wide tables scroll inside themselves.",
+        "fixed": true,
+        "evidence": "layout.css sets main min-width 0 and overflow-x auto on .rx-pairs and .rx-mail. After measure 375-light: pageScrollWidth 375, scrollers rx-pairs 368/343 and rx-mail 495/343. Before: pageScrollWidth 511 and scrollers []."
+      }
+    ],
+    "fails": {
+      "U1": {
+        "scope": "page",
+        "vsMain": "same",
+        "pages": {
+          "/registry/": {
+            "template": "registry/index"
+          },
+          "/writing/whose-pharmacies/": {
+            "template": "writing/whose-pharmacies/index"
+          },
+          "/tools/file-check/": {
+            "template": "tools/file-check/index"
+          }
+        }
+      },
+      "U2": {
+        "scope": "page",
+        "vsMain": "same",
+        "pages": {
+          "/scorecard/mn/": {
+            "template": "scorecard/[state]/index"
+          },
+          "/health-centers/": {
+            "template": "health-centers/index"
+          }
+        }
+      },
+      "U3": {
+        "scope": "page",
+        "vsMain": "same",
+        "pages": {
+          "/": {
+            "template": "index"
+          },
+          "/health-centers/": {
+            "template": "health-centers/index"
+          }
+        }
+      },
+      "U4": {
+        "scope": "page",
+        "vsMain": "same",
+        "pages": {
+          "/registry/": {
+            "template": "registry/index"
+          },
+          "/health-centers/": {
+            "template": "health-centers/index"
+          }
+        }
+      },
+      "U5": {
+        "scope": "page",
+        "vsMain": "same",
+        "pages": {
+          "/registry/": {
+            "template": "registry/index"
+          }
+        }
+      },
+      "S1": {
+        "scope": "page",
+        "vsMain": "same",
+        "pages": {
+          "/registry/": {
+            "template": "registry/index"
+          },
+          "/scorecard/mn/": {
+            "template": "scorecard/[state]/index"
+          },
+          "/health-centers/": {
+            "template": "health-centers/index"
+          },
+          "/writing/whose-pharmacies/": {
+            "template": "writing/whose-pharmacies/index"
+          },
+          "/tools/file-check/": {
+            "template": "tools/file-check/index"
+          }
+        }
+      },
+      "S2": {
+        "scope": "page",
+        "vsMain": "same",
+        "pages": {
+          "/registry/": {
+            "template": "registry/index"
+          }
+        }
+      },
+      "S3": {
+        "scope": "page",
+        "vsMain": "same",
+        "pages": {
+          "/health-centers/": {
+            "template": "health-centers/index"
+          },
+          "/tools/file-check/": {
+            "template": "tools/file-check/index"
+          }
+        }
+      },
+      "T1": {
+        "scope": "page",
+        "vsMain": "better",
+        "pages": {
+          "/registry/": {
+            "template": "registry/index"
+          }
+        }
+      },
+      "T2": {
+        "scope": "page",
+        "vsMain": "same",
+        "pages": {
+          "/registry/": {
+            "template": "registry/index"
+          },
+          "/scorecard/mn/": {
+            "template": "scorecard/[state]/index"
+          }
+        }
+      },
+      "D3": {
+        "scope": "page",
+        "vsMain": "same",
+        "pages": {
+          "/health-centers/": {
+            "template": "health-centers/index"
+          },
+          "/tools/file-check/": {
+            "template": "tools/file-check/index"
+          }
+        }
+      },
+      "Q1": {
+        "scope": "page",
+        "vsMain": "same",
+        "pages": {
+          "/registry/": {
+            "template": "registry/index"
+          },
+          "/tools/file-check/": {
+            "template": "tools/file-check/index"
+          }
+        }
+      },
+      "Q2": {
+        "scope": "page",
+        "vsMain": "same",
+        "pages": {
+          "/registry/": {
+            "template": "registry/index"
+          }
+        }
+      },
+      "Q4": {
+        "scope": "page",
+        "vsMain": "same",
+        "pages": {
+          "/tools/file-check/": {
+            "template": "tools/file-check/index"
+          }
+        }
+      }
+    },
+    "owes": {}
+  },
   "shots": {
+    "before/home/1366-light": {
+      "path": "shared/site/02ea1f147d7e/before/home/1366-light.jpg",
+      "sha256": "sha256:f7f4db8f770268cc1c25cc1a15c6d325a2e437651525797d62ee09057a9e975d"
+    },
+    "before/home/1366-dark": {
+      "path": "shared/site/02ea1f147d7e/before/home/1366-dark.jpg",
+      "sha256": "sha256:81fe1df2cd4587c1c8c5585f14dbbfa009365ed39f48e85cb41d51cb29548220"
+    },
+    "before/home/375-light": {
+      "path": "shared/site/02ea1f147d7e/before/home/375-light.jpg",
+      "sha256": "sha256:3b6390d866dfac1bc47a29606a6068ff754039874895da88f70c0feafcdb6fdf"
+    },
+    "before/home/375-dark": {
+      "path": "shared/site/02ea1f147d7e/before/home/375-dark.jpg",
+      "sha256": "sha256:c4a9ee3bac5f3f951511ce9b745673b8a5763a7073f6a9b0dd803883c4048947"
+    },
+    "before/registry/1366-light": {
+      "path": "shared/site/02ea1f147d7e/before/registry/1366-light.jpg",
+      "sha256": "sha256:5af2b92fb37ba38b3e2c7de9e9234f1870e117d119f871d2a64ac054eb24a330"
+    },
+    "before/registry/1366-dark": {
+      "path": "shared/site/02ea1f147d7e/before/registry/1366-dark.jpg",
+      "sha256": "sha256:de73eb47eaa02cef2a87c31e560b952c2b6f4ed2fa7818e7ac76c7d99289d581"
+    },
+    "before/registry/375-light": {
+      "path": "shared/site/02ea1f147d7e/before/registry/375-light.jpg",
+      "sha256": "sha256:76d6e4f12a1653175e992480e306f0571e514ddedc1b785fea4dfd3cb74b2ec3"
+    },
+    "before/registry/375-dark": {
+      "path": "shared/site/02ea1f147d7e/before/registry/375-dark.jpg",
+      "sha256": "sha256:fe62858ee69cb42260194c6b699ba162dc45b9112a5221f48016d0b9df1ece06"
+    },
+    "before/scorecard_mn/1366-light": {
+      "path": "shared/site/02ea1f147d7e/before/scorecard_mn/1366-light.jpg",
+      "sha256": "sha256:0409605e04a71fc94c391c00f7faf691d6e129ab18dd0c69493b3b48081a873c"
+    },
+    "before/scorecard_mn/1366-dark": {
+      "path": "shared/site/02ea1f147d7e/before/scorecard_mn/1366-dark.jpg",
+      "sha256": "sha256:d4e4b0d56d41b192cdb519b84f61f6196bf495e409d8d7c6bc000f30152ebf48"
+    },
+    "before/scorecard_mn/375-light": {
+      "path": "shared/site/02ea1f147d7e/before/scorecard_mn/375-light.jpg",
+      "sha256": "sha256:339cc560be603a823bc36318f6357c3baf673c43c610dba94921f1e0a81d3dc0"
+    },
+    "before/scorecard_mn/375-dark": {
+      "path": "shared/site/02ea1f147d7e/before/scorecard_mn/375-dark.jpg",
+      "sha256": "sha256:877fa4274bd65f1c329a12a9b862717f6f5756007018a3ef83c2412b5437216c"
+    },
+    "before/health-centers/1366-light": {
+      "path": "shared/site/02ea1f147d7e/before/health-centers/1366-light.jpg",
+      "sha256": "sha256:73e4e2a989587c6723080846b23b90af7c9edbab5784ee9ec2e1563fece2c7e0"
+    },
+    "before/health-centers/1366-dark": {
+      "path": "shared/site/02ea1f147d7e/before/health-centers/1366-dark.jpg",
+      "sha256": "sha256:e78fc8f5ecabbc2db0c7ee62ae0464e5e68d81241a2ceaf37e14a8170bc35197"
+    },
+    "before/health-centers/375-light": {
+      "path": "shared/site/02ea1f147d7e/before/health-centers/375-light.jpg",
+      "sha256": "sha256:ead3cb1f39fe9855fa4850ce6457c8d700bb9887fea62469635763c2a75c2cf8"
+    },
+    "before/health-centers/375-dark": {
+      "path": "shared/site/02ea1f147d7e/before/health-centers/375-dark.jpg",
+      "sha256": "sha256:ca3919f4d9aa38da5a13b0436cd6c266c350eb6c8b1d73e35a0e5c69407c1e69"
+    },
+    "before/writing_whose-pharmacies/1366-light": {
+      "path": "shared/site/02ea1f147d7e/before/writing_whose-pharmacies/1366-light.jpg",
+      "sha256": "sha256:7f42df79e2eb3a944863b771badfb49feab51743c079537103e2665dee153e52"
+    },
+    "before/writing_whose-pharmacies/1366-dark": {
+      "path": "shared/site/02ea1f147d7e/before/writing_whose-pharmacies/1366-dark.jpg",
+      "sha256": "sha256:14f3b7a85e096c621294cea75d6bf4d3a3b2f712832b448b91a941d9d990306f"
+    },
+    "before/writing_whose-pharmacies/375-light": {
+      "path": "shared/site/02ea1f147d7e/before/writing_whose-pharmacies/375-light.jpg",
+      "sha256": "sha256:84c20a6a7ece48d7b71f1873b304bcda07f2a0003c1db573426ea74dd271cc0f"
+    },
+    "before/writing_whose-pharmacies/375-dark": {
+      "path": "shared/site/02ea1f147d7e/before/writing_whose-pharmacies/375-dark.jpg",
+      "sha256": "sha256:5d84afb7801242434ce238837e2bed41d60aa794fa29dc572b83d8684512f809"
+    },
+    "before/tools_file-check/1366-light": {
+      "path": "shared/site/02ea1f147d7e/before/tools_file-check/1366-light.jpg",
+      "sha256": "sha256:b6cfe1130a13300ae4dd63fa985fe19a1c7df3f9075a3df5cf34d46f20a1a9cd"
+    },
+    "before/tools_file-check/1366-dark": {
+      "path": "shared/site/02ea1f147d7e/before/tools_file-check/1366-dark.jpg",
+      "sha256": "sha256:e73004a59aca8be5fc8444532c0a29d9a8a31179db5c94d88127b941a7d1f405"
+    },
+    "before/tools_file-check/375-light": {
+      "path": "shared/site/02ea1f147d7e/before/tools_file-check/375-light.jpg",
+      "sha256": "sha256:9927861b59facaea22d7049a5bd64642b9207681751ef0a44c0f557b9e998cc6"
+    },
+    "before/tools_file-check/375-dark": {
+      "path": "shared/site/02ea1f147d7e/before/tools_file-check/375-dark.jpg",
+      "sha256": "sha256:c5cfa69d07ada32a7250b18b9ea4ff404e4b4ed6c7d4990d040f43dc3a6758e0"
+    },
     "after/home/1366-light": {
-      "path": "shared/site/f0a89f42350e/after/home/1366-light.jpg",
-      "sha256": "sha256:b6d9bf167a1d7b6a101e3c5b2b6e000a75659a95e790c5b04a5c527c33844814"
+      "path": "shared/site/02ea1f147d7e/after/home/1366-light.jpg",
+      "sha256": "sha256:986cf9766534b7683b0b4c34fdb7a682db00f91222dfa2c83ac120a028888557"
+    },
+    "after/home/1366-dark": {
+      "path": "shared/site/02ea1f147d7e/after/home/1366-dark.jpg",
+      "sha256": "sha256:486b42c0b35cb907757f3e190985f258f6801e58c7b95b4f2ecbc7ab5cdac24e"
+    },
+    "after/home/375-light": {
+      "path": "shared/site/02ea1f147d7e/after/home/375-light.jpg",
+      "sha256": "sha256:6058970451ee2d4d2567a87af77b1fbd51453318fc43c97e5d1398f3963d522a"
     },
     "after/home/375-dark": {
-      "path": "shared/site/f0a89f42350e/after/home/375-dark.jpg",
-      "sha256": "sha256:04fb012a7c55984b6d9d48c2c08d11ac7a90a26232bafed79b82ca85f9c80e14"
+      "path": "shared/site/02ea1f147d7e/after/home/375-dark.jpg",
+      "sha256": "sha256:11b65372d5e8df4d3923bc520e70d71e30c5ade6657b9242641a83829de051d2"
     },
     "after/registry/1366-light": {
-      "path": "shared/site/f0a89f42350e/after/registry/1366-light.jpg",
-      "sha256": "sha256:71345de0db8c564c58da795ae6f32edfa6555b70e5968a3309e4f60f61585a29"
+      "path": "shared/site/02ea1f147d7e/after/registry/1366-light.jpg",
+      "sha256": "sha256:57987212eed3b36de68ea890810c61be8473824e9ae4f0ad0e1dce00851cb10a"
+    },
+    "after/registry/1366-dark": {
+      "path": "shared/site/02ea1f147d7e/after/registry/1366-dark.jpg",
+      "sha256": "sha256:62e06e9f4c937c9816e15b3fb42efa1b28de89f8e663728ecba32f788ae90467"
+    },
+    "after/registry/375-light": {
+      "path": "shared/site/02ea1f147d7e/after/registry/375-light.jpg",
+      "sha256": "sha256:c18a05c4b852c58a818a5a4377406ee6895c8470e9a9e5d906acf475d9de7d65"
     },
     "after/registry/375-dark": {
-      "path": "shared/site/f0a89f42350e/after/registry/375-dark.jpg",
-      "sha256": "sha256:c8f8a9167c272a81aac6518297172217b1c6b8d2f096bc09445c93c71bc01f47"
+      "path": "shared/site/02ea1f147d7e/after/registry/375-dark.jpg",
+      "sha256": "sha256:855ae327bd61f191d01a7f47c541ef024638e1ba1f8b26ea9231f3d0e208316e"
+    },
+    "after/scorecard_mn/1366-light": {
+      "path": "shared/site/02ea1f147d7e/after/scorecard_mn/1366-light.jpg",
+      "sha256": "sha256:0409605e04a71fc94c391c00f7faf691d6e129ab18dd0c69493b3b48081a873c"
+    },
+    "after/scorecard_mn/1366-dark": {
+      "path": "shared/site/02ea1f147d7e/after/scorecard_mn/1366-dark.jpg",
+      "sha256": "sha256:d4e4b0d56d41b192cdb519b84f61f6196bf495e409d8d7c6bc000f30152ebf48"
+    },
+    "after/scorecard_mn/375-light": {
+      "path": "shared/site/02ea1f147d7e/after/scorecard_mn/375-light.jpg",
+      "sha256": "sha256:c38e8a0ce58f5786f6002e1f708c79e89b96373c68f965631f560c91b455007a"
+    },
+    "after/scorecard_mn/375-dark": {
+      "path": "shared/site/02ea1f147d7e/after/scorecard_mn/375-dark.jpg",
+      "sha256": "sha256:356ac18303c044649199d3910632dfa9ec585b58596031d71aa42177a7f75279"
+    },
+    "after/health-centers/1366-light": {
+      "path": "shared/site/02ea1f147d7e/after/health-centers/1366-light.jpg",
+      "sha256": "sha256:73e4e2a989587c6723080846b23b90af7c9edbab5784ee9ec2e1563fece2c7e0"
+    },
+    "after/health-centers/1366-dark": {
+      "path": "shared/site/02ea1f147d7e/after/health-centers/1366-dark.jpg",
+      "sha256": "sha256:24c1f6eb530b8e0943f16204524a78c12ee99ee046b39ef2fc2ecfbe85b60b51"
+    },
+    "after/health-centers/375-light": {
+      "path": "shared/site/02ea1f147d7e/after/health-centers/375-light.jpg",
+      "sha256": "sha256:59cb009a65895fa07815d9717cb9671085530d55756bf29fdf9b7ad0dde3e71e"
+    },
+    "after/health-centers/375-dark": {
+      "path": "shared/site/02ea1f147d7e/after/health-centers/375-dark.jpg",
+      "sha256": "sha256:db602e738a34abdb778a942c7f376d8063bde150f243e7adbf65ab60203cc8eb"
+    },
+    "after/writing_whose-pharmacies/1366-light": {
+      "path": "shared/site/02ea1f147d7e/after/writing_whose-pharmacies/1366-light.jpg",
+      "sha256": "sha256:7f42df79e2eb3a944863b771badfb49feab51743c079537103e2665dee153e52"
+    },
+    "after/writing_whose-pharmacies/1366-dark": {
+      "path": "shared/site/02ea1f147d7e/after/writing_whose-pharmacies/1366-dark.jpg",
+      "sha256": "sha256:56b32971dcfef75d63553f629cd775816ce03c66d0cde46544cd10100ce697a5"
+    },
+    "after/writing_whose-pharmacies/375-light": {
+      "path": "shared/site/02ea1f147d7e/after/writing_whose-pharmacies/375-light.jpg",
+      "sha256": "sha256:8d2f8208df2d2a19bf182ae70281f157cac33a55f3a1ba87a0c5ab8bdfeaaf22"
+    },
+    "after/writing_whose-pharmacies/375-dark": {
+      "path": "shared/site/02ea1f147d7e/after/writing_whose-pharmacies/375-dark.jpg",
+      "sha256": "sha256:ac6cfbd064aa95367182d34b49a178dd0b7be37f3f777d0de2c51ba6d896660c"
+    },
+    "after/tools_file-check/1366-light": {
+      "path": "shared/site/02ea1f147d7e/after/tools_file-check/1366-light.jpg",
+      "sha256": "sha256:7646c40b5d3548453496f45c0fe19b56901429b47f4d3e41c8d5354f155c2aab"
+    },
+    "after/tools_file-check/1366-dark": {
+      "path": "shared/site/02ea1f147d7e/after/tools_file-check/1366-dark.jpg",
+      "sha256": "sha256:1ed3d7189101ba95abf2a6b9452f443387d8729cf222b8c8000fbe02528f4b2d"
+    },
+    "after/tools_file-check/375-light": {
+      "path": "shared/site/02ea1f147d7e/after/tools_file-check/375-light.jpg",
+      "sha256": "sha256:f325017057200bd18013992e9458184297785f690fb4ea8c104ca061defb0f69"
+    },
+    "after/tools_file-check/375-dark": {
+      "path": "shared/site/02ea1f147d7e/after/tools_file-check/375-dark.jpg",
+      "sha256": "sha256:efd9f878a0f5ac446353a5fa5d9d11bf1ea77e63d136578a6ac8ce4c42010e98"
     }
   }
 }

@@ -1,79 +1,150 @@
 {
   "shared": "site",
-  "hash": "sha256:90070a383f0178735aab2407212beeb881ce872c08ff5361ed1f77bb8a10c071",
-  "date": "2026-12-04",
+  "hash": "sha256:8c7ebe042f0e31dbd13817af8b99074620b1b5b837a3da39e2e97cbf48b52652",
+  "date": "2026-12-07",
   "builder": {
-    "agent": "git:dcaa3c0"
+    "agent": "git:2e14a15"
   },
   "attack": {
-    "id": "attack-2026-12-04-corrections-log-claims",
+    "id": "attack-2026-12-07-shared-text",
     "family": "xai",
-    "sha256": "sha256:1bd1a9ff53c5ab10da4515f92c6366e162a6336cbbe6914e91340b3ab448f12d"
+    "sha256": "sha256:3ceabbfd4fcbb6d24db7052d806a06274123ec07fffeee1369e51979a6618ba1"
   },
   "verify": {
     "checker": {
       "role": "checker",
-      "agent": "checker-mn-b",
-      "run": "a0c5f75ec876022b4",
-      "date": "2026-12-04"
+      "agent": "checker-polish-grok",
+      "run": "checker-polish-grok-2026-12-07",
+      "date": "2026-12-07"
     },
     "verdict": "PASS",
     "points": [
       {
-        "id": "A15",
-        "claim": "Attack section 4 (High) and section 6: the sentence the scorecard withdrew, 'Every figure links to the public file it came from', is still the siteNode (WebSite) description in src/lib/structured-data.ts.",
+        "id": "A1",
+        "claim": "Home share card: 'Public filings, linked to the page each figure came from.'",
         "finding": "upheld",
         "fixed": true,
-        "note": "Right on the old base. At 2ef5f1d (commit 2c54881) siteNode reads 'A filed figure links to the public file it was read from; a calculated figure links to the page it uses, and a group total to the method.', close to the attack's own replacement. git grep at 2ef5f1d finds the old sentence nowhere in src/ or public/. Built HTML not searched: the lane guard refused that command. Low doubt: main's shared review (U3) records calculated figures with no link at the figure (/registry/ stat band, /health-centers/ counts); the new sentence holds if 'links to' covers a source line on the page."
+        "note": "The old sentence is not in scripts/brand/share-cards.json. The home line is now 'Registry counts, bills and health-center records, each linked to its page on ClinX.' The alt repeats that sentence. Commit ced4751."
+      },
+      {
+        "id": "A2",
+        "claim": "Methods share card: 'Filed figures are kept as filed.'",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "That sentence is gone. The methods line is now 'A filed figure stays as filed, except a small count marked withheld. An agency estimate is marked Estimated.'"
+      },
+      {
+        "id": "A3",
+        "claim": "Methods share card: 'Nothing is estimated.'",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "That sentence is gone. The same new methods line says an agency estimate is marked Estimated, which is the exception the attack named."
+      },
+      {
+        "id": "A4",
+        "claim": "Notices share card: 'What each one does about 340B, and when it takes effect.'",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "The old line is gone. The notices line is now 'What each one does about 340B. An effective date is shown when the Federal Register gives one.'"
+      },
+      {
+        "id": "A5",
+        "claim": "Writing share card: 'Articles, an essay and an analysis, each linked to the data it uses.'",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "The old ending is gone. The writing line is now 'Articles, an essay and an analysis, each ending at the tool, the demo, or the data it is about.'"
+      },
+      {
+        "id": "A6",
+        "claim": "Calendar share card: 'Each date linked to its official page,' including the alt.",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "The line is now 'Bill steps and federal dates link to an official page.' The alt is 'ClinX calendar. Bill steps, hearings, report dates and federal deadlines. Bill steps and federal dates link to an official page.' It no longer says every date, including an Open States session row, links to an official page."
+      },
+      {
+        "id": "A7",
+        "claim": "Scorecard share card: 'with every figure linked to the page it came from.'",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "The line is now 'A filed amount links to the page it was read from.' The alt is 'ClinX 340B Scorecard. What each state publishes about 340B. A filed amount links to the page it was read from.' It no longer says every figure."
+      },
+      {
+        "id": "A8",
+        "claim": "GitHub URLs under github.com/WillBerchtold are wrong.",
+        "finding": "dismissed",
+        "note": "curl -I -L returned 200 for https://github.com/WillBerchtold and https://github.com/WillBerchtold/clinx-org, and 404 for the old VVillBerchtold host and clinx-org there. src/lib/site.ts uses the WillBerchtold URLs. The attack's own check agrees."
+      },
+      {
+        "id": "A9",
+        "claim": "Bills card: 'with the legislature's own page' is false.",
+        "finding": "dismissed",
+        "note": "I read the attack's count: all 251 bills have a bill_url on congress.gov or a state legislature host, none on Open States. The line does not claim more than that. I did not find a counterexample in the card text."
+      },
+      {
+        "id": "A10",
+        "claim": "Laws card: 'What each law does, who it applies to, and where to read it' is false.",
+        "finding": "dismissed",
+        "note": "The attack counted 77 laws, each with binds and source_url, and LawsState shows Applies to and Read the law. The alt does not add 'who it applies to'. The line matches that. I agree it does not hold as a fault."
+      },
+      {
+        "id": "A11",
+        "claim": "About card: 'Will Berchtold builds ClinX. The data and the code are free to reuse.'",
+        "finding": "dismissed",
+        "note": "MAKER_NAME is Will Berchtold. The about page says the code is MIT and the data is CC BY 4.0. The card line matches those two sentences. Not a fault."
+      },
+      {
+        "id": "A12",
+        "claim": "Support card: sponsors keep the site free, with no ads.",
+        "finding": "dismissed",
+        "note": "The sponsors page says ClinX is free, with no sign-up and no ads, and sponsors keep it that way. The attack found no ad markup and a 200 on the GitHub Sponsors profile. I agree this is not shown false."
+      },
+      {
+        "id": "A13",
+        "claim": "Tools card: each tool runs in the browser and the file stays on the computer.",
+        "finding": "dismissed",
+        "note": "dist/tools/index.html sets connect-src 'none', and the lede says each tool runs in the browser and the file stays on the computer. The card line matches. Not a fault."
+      },
+      {
+        "id": "A14",
+        "claim": "Data card: 'Every figure on the site, as a file.'",
+        "finding": "dismissed",
+        "note": "The data page lede says every figure on this site, as files you can download. The attack found no shown figure with no download, and put the withheld-count exception on the methods line (A2), which is now fixed. Not a separate fault."
+      },
+      {
+        "id": "A15",
+        "claim": "Health-centers card: public records from the agencies' own files.",
+        "finding": "dismissed",
+        "note": "The about and methods pages name HRSA, Grants.gov, the Federal Register and CMS as the sources of those files. The card line matches. Not a fault."
       },
       {
         "id": "A16",
-        "claim": "Attack section 4 (Medium) and section 6: 'Nothing is corrected or estimated' stays in the Dataset description (structured-data.ts datasetNode), against the data page's corrected lede.",
-        "finding": "upheld",
-        "fixed": true,
-        "note": "Fixed in 5deb15b: datasetNode now says filed figures are kept as filed or as printed and cite their page or cell; cells withheld to protect small numbers (claim and prescription counts, and percentages) are left blank, not estimated; measures are calculated from the filed figures. Supported by src/data/dataset/METHODS.md at 2ef5f1d, section 9 (lines 285-287, claim counts 1 to 5 left empty) and lines 307-310 (Ohio counts and the percentage in the same column withheld, amount empty). git grep at 2ef5f1d finds 'Nothing is corrected or estimated' only in src/data/corrections/log.json as the quoted 'said' text; home and About no longer carry it."
+        "claim": "Footer heading 'Site' is a false claim.",
+        "finding": "dismissed",
+        "note": "It is the column heading. dist/index.html lists About, Contact, Privacy and security, Terms of use, Corrections and Support ClinX under it. The heading does not state a fact those links contradict."
+      },
+      {
+        "id": "A17",
+        "claim": "Deleting the federal-registration sentence asserts something false.",
+        "finding": "dismissed",
+        "note": "The sentence is gone from Base.astro and from the built footer. What remains is 'Filings retrieved 16 November 2026.', which does not say that day was a registration check. Deleting the unchecked sentence asserts nothing new."
+      },
+      {
+        "id": "A18",
+        "claim": "Hiding a trail that is only the word ClinX is a false statement.",
+        "finding": "dismissed",
+        "note": "PageHead drops that one unlinked crumb. dist/tools/index.html and dist/data/index.html have no kicker. The header still shows the ClinX wordmark. Hiding the repeated word is not a false claim."
       },
       {
         "id": "A19",
-        "claim": "Attack section 4: the footer link to /corrections/ (src/layouts/Base.astro line 41) as the design STANDARD.md lines 100-103 describes.",
+        "claim": "Share-card counts are typed into the JSON rather than drawn from the data.",
         "finding": "dismissed",
-        "note": "The attack raises no fault here. Base.astro line 41 at 2ef5f1d adds { href: '/corrections/', label: 'Corrections' } to the footer's ClinX group; the after build serves /corrections/ (HTTP 200; main 404) and the after shots show the link at 1366 and 375 in both themes. The attack's points on the corrections page itself (report-a-mistake path, meta description) belong to the corrections/index template, not the shared unit."
-      },
-      {
-        "id": "C52",
-        "claim": "Corrections log entry scorecard-2026-12-04-maine-law (/scorecard/): Maine's row in the where-each-law-stands table said the law has the Maine Health Data Organization post a summary report, and does not have it post each hospital's report; it now says the law has the organization post each hospital's report, and also produce and post a report that summarizes what the hospitals sent. Source 22 M.R.S. 1728, subsections 2, 2-A and 3.",
-        "finding": "dismissed",
-        "note": "No fault: the entry is accurate. Said: main's built /scorecard/ (base build, Maine's cell) prints 'The law has the organization post a summary report. It does not have the organization post each hospital&#39;s report.', faithfully paraphrased. Now: this build's /scorecard/ prints 'The law has the organization post each hospital&#39;s report, and also produce and post a report that summarizes what the hospitals sent.', as the entry quotes. Source: saved text of 22 M.R.S. 1728 sub-2 and sub-2-A each say 'The Maine Health Data Organization shall post the report on its publicly accessible website'; sub-3 says 'shall produce and post on its publicly accessible website a report that includes a summary of the aggregate information received from hospitals'. The link is the Revisor's page for section 1728 and its label names the three subsections that carry the claim. Rendered on /corrections/ (after build) under 340B, Scorecard, December 2026, dated Friday 4 December 2026, first in its group. Doubt: the live statute page was not fetched (saved text extracted 10/05/2026). Re-checked at 68b4adb, where the said text names the state's health data organization instead of its full name: still a true account of the old sentence, and the row matches the page (checker-me-d, run a7df58a55a1130e55)."
-      },
-      {
-        "id": "C53",
-        "claim": "Corrections log entry data-2026-12-04-maine-law (/data/): in the file 340b-reporting-states.json, Maine's where_it_stands said the law has the Maine Health Data Organization post a summary report, and does not have it post each hospital's report; it now says the law has the organization post each hospital's report, and also produce and post a report that summarizes what the hospitals sent. Source 22 M.R.S. 1728, subsections 2, 2-A and 3.",
-        "finding": "dismissed",
-        "note": "No fault: the entry is accurate. Said: main's served /data/340b-reporting-states.json, states[7] (ME) where_it_stands, reads 'The law has the organization post a summary report. It does not have the organization post each hospital's report.' Now: this build's file reads 'The law has the organization post each hospital's report, and also produce and post a report that summarizes what the hospitals sent.'; a parsed field-by-field comparison finds no other difference. The file is linked from /data/ (its printed sha256 moves with it, the only other change on that page). Source as C52: sub-2, sub-2-A ('shall post the report') and sub-3 ('produce and post ... a summary of the aggregate information received'). Rendered on /corrections/ under Data, December 2026, first in its group; the earlier 4 Dec Data entry now shares its date marker. Doubt: the live statute page was not fetched. Re-checked at 68b4adb, where the said text names the state's health data organization instead of its full name: still a true account of the old sentence, and the row matches the page (checker-me-d, run a7df58a55a1130e55)."
-      },
-      {
-        "id": "C54",
-        "claim": "Corrections log entry data-2026-12-04-maine-public (/data/): Maine's what_is_public said the report has no dollar figure for a single hospital; it now says the tables name no hospital, though a drug row with a hospital count of 1 gives one hospital's figures for that drug, and one hospital's own description gives dollar figures, such as free care. Source: the report PDF, pages 5 and 12.",
-        "finding": "dismissed",
-        "note": "No fault: the entry is accurate. Said: be8f32a src/lib/states.ts ME publicNow, 'It has no dollar figure for a single hospital.' Now: this build's data/340b-reporting-states.json /states/7/what_is_public carries the new sentences, and nothing else in the file changed. Source: page 5 table names no hospital, and the Elexacaftor row (NDC 51167033101) has 1 in the hospital-count column. Page 12, MaineGeneral Medical Center's charity-care entry: 'a total of $442,052 in free care'. I viewed all of pages 10 to 25 and searched their text: dollar figures appear only in that hospital's description (pages 11 to 13). The link goes to the MHDO PDF named in the source manifest, and the local copy's sha256 matches the manifest. Shown on /corrections/ under Data, Friday 4 December 2026, in both themes at 1366 and 375. Low: the description's hospital heading is on page 11, and page 12 alone does not name the hospital."
-      },
-      {
-        "id": "C55",
-        "claim": "Corrections log entry scorecard-2026-12-04-minnesota-law (/scorecard/): Minnesota's row said the department reports to the legislature, and what is public is the department's report; now it says the law sends the report to the chairs and ranking minority members of the committees on health care finance and policy and does not say it is posted, and separately that the department posts it on its website. Source Minn. Stat. 62J.461, subdivisions 3 and 5.",
-        "finding": "dismissed",
-        "note": "No fault: the entry is accurate. Said: be8f32a MN stands ('report on it each year to the legislature ... What is public is the department's report'), a fair paraphrase. Now: matches the new sentence, which this build prints on /scorecard/, /scorecard/mn/ and /scorecard/mn/2023/ and nowhere else. Source: subd. 3(c) 'classified as nonpublic data'; subd. 5 names 'the chairs and ranking minority members of the legislative committees with jurisdiction over health care finance and policy'; nothing in 62J.461 mentions posting. The department posts both reports on its website: the manifests show 2025report.pdf and 2024report.pdf at health.mn.gov. The link goes to the Revisor's page for 62J.461, labelled 'subdivisions 3 and 5'. Shown on /corrections/ second under Scorecard, Friday 4 December 2026. Low: the posting-in-practice part rests on the department's own pages, which the entry does not link (the Scorecard page links them). Doubt: live pages not fetched."
-      },
-      {
-        "id": "C56",
-        "claim": "Corrections log entry data-2026-12-04-minnesota-law (/data/): Minnesota's where_it_stands, same change as C55 for 340b-reporting-states.json.",
-        "finding": "dismissed",
-        "note": "No fault: the entry is accurate. Said: be8f32a MN stands, which this build's JSON prints as /states/3/where_it_stands. Now: the new sentence is in that field, and a parsed comparison finds only this field and ME what_is_public changed. Source as C55. Shown on /corrections/ under Data, Friday 4 December 2026, after the Maine entry, with the statute link."
+        "note": "The about field says a count is drawn when the picture is made. No card title or line I read contains a digit. The home card's figures are the same 232,731, 251 and 1,377 I recomputed from history.json, the bills file and health-centers.csv. The attack agrees."
       }
     ]
   },
-  "fixes_commit": "5deb15b",
+  "fixes_commit": "ced4751",
   "corrections": {
-    "date": "2026-12-04",
-    "note": "Every page's footer now links to /corrections/. The site description that search engines read said every figure links to the public file it came from; it now says a filed figure links to the public file it was read from, a calculated figure to the page it uses, and a group total to the method. The dataset description said nothing is corrected or estimated; it now says cells withheld to protect small numbers are left blank, not estimated, and measures are calculated from the filed figures. Maine's sentence in the table of where each law stands, and in the reporting-states file, said the law has the Maine Health Data Organization post a summary report and not each hospital's report; it now says the law has the organization post each hospital's report, and also a summary report (22 M.R.S. 1728, subsections 2, 2-A and 3). Maine's sentence on what is public, in the reporting-states file, said the state's report has no dollar figure for a single hospital; it now says a drug row with a hospital count of 1 gives one hospital's figures, and one hospital's own description gives dollar figures. Minnesota's sentence now says the law sends the report to the chairs and ranking minority members of the health care finance and policy committees and does not say it is posted, and separately that the department posts it on its website (Minn. Stat. 62J.461, subdivisions 3 and 5)."
+    "date": "2026-12-07",
+    "note": "The live footer column is headed Site, not a second ClinX, and it no longer says federal registration records are not yet checked. It now ends with the dataset version, the filings date 16 November 2026, and the MIT and CC BY 4.0 line. The share cards no longer say public filings are linked to the page each figure came from, that nothing is estimated, that every notice says when it takes effect, that every writing piece links to the data it uses, that every calendar date links to its official page, or that every scorecard figure links to the page it came from. They now say registry counts, bills and health-center records link to their ClinX pages; a filed figure stays as filed except a small count marked withheld, and an agency estimate is marked Estimated; an effective date is shown when the Federal Register gives one; writing pieces end at the tool, the demo, or the data; bill steps and federal dates link to an official page; and a filed amount links to the page it was read from."
   }
 }

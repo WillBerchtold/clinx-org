@@ -201,8 +201,9 @@ vs sweep" checks in full. A base that was itself an unreviewed change is refused
   package changed and no data file reads in a new shape;
 - every added or removed line is blank, an `<li>` or `</li>` line, an `<a href="/…">…</a>` line (with or
   without the `<li>` around it), or, in `src/lib/site.ts` inside the `NAV` or `OTHER_PRODUCTS` list, a
-  `{ href: '/…', label: '…' }` entry. An address is site-relative, never `//` or a full web address; a label is
-  at most six words with no digit, number word, `$` or `%`. The added `<li>` and `</li>` lines balance, and so do the
+  `{ href: '/…', label: '…' }` entry, with or without a `note: '…'` (the short line under a menu link). An
+  address is site-relative, never `//` or a full web address; a label is at most six words and a note at most
+  twelve, each with no digit, number word, `$` or `%`. The added `<li>` and `</li>` lines balance, and so do the
   removed ones. A link to another site, or a label with a figure, goes through the full review;
 - `samples` is exactly `/` and `/registry/`, `rubric` holds P1 to P3 as above (read for the footer or
   header change), and `shots` holds the `after` views `1366-light` and `375-dark` of both pages, at

@@ -2257,10 +2257,13 @@ export function plainTemplateProblems(record, { id, hash, root, reviewsDir = joi
 const SITE_HREF = String.raw`/(?!/)[^"'\s<>{}\\]*`;
 const LI_LINE = /^<\/?li>$/;
 const LINK_LINE = new RegExp(String.raw`^(?:<li>)?<a href="${SITE_HREF}">([^<>{}"]+)</a>(?:</li>)?$`);
-const ENTRY_LINE = new RegExp(String.raw`^\{ href: '${SITE_HREF}', label: '([^'<>{}\\]+)' \},?$`);
+const ENTRY_LINE = new RegExp(String.raw`^\{ href: '${SITE_HREF}', label: '([^'<>{}\\]+)'(?:, note: '([^'<>{}\\]+)')? \},?$`);
 /** A link's label in a plain change: at most six words, with no digit, `$` or `%` (a figure goes through the
  *  full review). */
-const plainLabelOk = (label) => label.trim() !== '' && label.trim().split(/\s+/).length <= 6 && !/[\d$%]/.test(label) && !/\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|hundred|thousand|million)\b/i.test(label);
+const NO_FIGURE = (text) => !/[\d$%]/.test(text) && !/\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundreds?|thousands?|millions?|billions?|dozens?|half|percent|twice|double|triple)\b/i.test(text);
+const plainLabelOk = (label) => label.trim() !== '' && label.trim().split(/\s+/).length <= 6 && NO_FIGURE(label);
+/** A menu entry's note in a plain change (the short line under a menu link): at most twelve words, no figure. */
+const plainNoteOk = (note) => note === undefined || (note.trim() !== '' && note.trim().split(/\s+/).length <= 12 && NO_FIGURE(note));
 /** Whether one added or removed line only carries a link or a link's label: a site-relative address and a
  *  short label with no figure. A `{ href, label }` entry counts only in src/lib/site.ts (the caller checks
  *  which array it sits in). Blank lines count. */
@@ -2268,7 +2271,7 @@ export const plainLinkLine = (file, line) => {
   const t = line.replace(/\r$/, '').trim();
   if (t === '' || LI_LINE.test(t)) return true;
   const m = LINK_LINE.exec(t) ?? (file === 'src/lib/site.ts' ? ENTRY_LINE.exec(t) : null);
-  return !!m && plainLabelOk(m[1]);
+  return !!m && plainLabelOk(m[1]) && plainNoteOk(m[2]);
 };
 /** How many `<li>` open and `</li>` close on a line that plainLinkLine accepted. */
 const liCount = (line) => { const t = line.trim(); return [t.startsWith('<li>') ? 1 : 0, t.endsWith('</li>') ? 1 : 0]; };

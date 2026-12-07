@@ -3300,6 +3300,18 @@ describe('plain pages: the fast lane', () => {
       expect(plainLinkLine('src/layouts/Base.astro', '<a href="/x/">One two three four five six seven</a>')).toBe(false);
       expect(plainLinkLine('src/layouts/Base.astro', "{ href: '/give/', label: 'Give' },")).toBe(false);
       expect(plainLinkLine('src/lib/site.ts', "{ href: '/give/', label: 'Give', note: 'Gifts from $5' },")).toBe(false);
+      expect(plainLinkLine('src/lib/site.ts', "{ href: '/health-centers/medicare-medicaid/', label: 'Medicare and Medicaid', note: 'Medicare rates and Medicaid fields for health centers' },")).toBe(true);
+      expect(plainLinkLine('src/lib/site.ts', "{ href: '/x/', label: 'X', note: 'A note may carry this many plain words and still pass here' },")).toBe(true);
+      expect(plainLinkLine('src/lib/site.ts', "{ href: '/x/', label: 'X', note: 'A note may not carry this many plain words and still pass here ok' },")).toBe(false);
+      expect(plainLinkLine('src/lib/site.ts', "{ href: '/x/', label: 'X', note: 'Rates for 2026' },")).toBe(false);
+      expect(plainLinkLine('src/lib/site.ts', "{ href: '/x/', label: 'X', note: 'Three states' },")).toBe(false);
+      expect(plainLinkLine('src/lib/site.ts', "{ href: '/x/', label: 'X', note: 'Hundreds of sites in twenty states' },")).toBe(false);
+      expect(plainLinkLine('src/lib/site.ts', "{ href: '/x/', label: 'X', note: 'Half the clinics' },")).toBe(false);
+      expect(plainLinkLine('src/lib/site.ts', "{ href: '/x/', label: 'X', note: 'A dozen tools' },")).toBe(false);
+      expect(plainLinkLine('src/lib/site.ts', "{ href: '/x/', label: 'X', note: 'Costs in $' },")).toBe(false);
+      expect(plainLinkLine('src/layouts/Base.astro', '<a href="/x/">Fifty states</a>')).toBe(false);
+      expect(plainLinkLine('src/lib/site.ts', "{ href: '/x/', label: 'X', note: '' },")).toBe(false);
+      expect(plainLinkLine('src/lib/site.ts', "{ href: '/x/', label: 'X', note: 'a', style: 'b' },")).toBe(false);
       expect(plainLinkLine('src/layouts/Base.astro', '<a href="//evil.example/">x</a>')).toBe(false);
       expect(plainLinkLine('src/layouts/Base.astro', '<a href="javascript:void(0)">x</a>')).toBe(false);
       expect(plainLinkLine('src/layouts/Base.astro', '<a href="/x/" class="big">x</a>')).toBe(false);

@@ -175,3 +175,9 @@ export function startCarryPathOf(id: string, kind?: 'template' | 'endpoint'): st
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function carriedStart(entry: CarryPlanEntry, opts: { base: string; head: string; builder: { agent: string | null } }): Record<string, any> & { carry: Record<string, any> };
 export const datasetShapeProblems: (files: Record<string, string>) => string[];
+export const PLAIN_LABEL: string;
+export const PLAIN_SHOT_KEYS: string[];
+export const PLAIN_SHARED_SAMPLES: string[];
+export const PLAIN_ITEMS: string[];
+export function plainSourceOk(source: string, root: string): boolean;
+export const plainLinkLine: (file: string, line: string) => boolean;

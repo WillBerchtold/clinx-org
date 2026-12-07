@@ -29,6 +29,21 @@ body {
 
 main {
   flex: 1 0 auto;
+  /* A wide table must scroll inside itself. Without this, a column flex item
+     grows to the table and the whole page scrolls sideways. */
+  min-width: 0;
+}
+/* Registry tables that are wider than the page. These selectors beat the
+   section sheet, so the containment stays in the shared layout. */
+main .rx-table,
+main .rx-pairs,
+main .rx-mail {
+  max-width: 100%;
+  overflow-x: auto;
+}
+main .rx-pairs,
+main .rx-mail {
+  display: block;
 }
 main:focus {
   outline: none;

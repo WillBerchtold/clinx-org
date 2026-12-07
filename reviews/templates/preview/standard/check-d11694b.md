@@ -7,7 +7,7 @@ Results:
 4. Nine earlier findings were confirmed fixed in dist/: F1-F4 and F6-F9. F10 was not seen in the built output; the delta review confirmed it in README line 133 and /data/.
 5. The home page record at d11694b is PASS, all 37 claims rows hold, with one LOW (F3 on C35's source).
 6. LOW: 11 kit parts are used only on the unlisted reference pages, so far.
-7. LOW (editor's note): F1's source links use the old handle VVillBerchtold in github.com URLs. They redirect, but they should name WillBerchtold.
+7. LOW (editor's note): F1's source links use the old handle WillBerchtold in github.com URLs. They redirect, but they should name WillBerchtold.
 8. LOW (editor's note): The review brief's step 3 has a stray "and" before **Q4**, now mid-list.
 
 Closing lines:

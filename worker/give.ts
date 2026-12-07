@@ -1,11 +1,10 @@
 /**
- * The short address to give once by card: clinx.org/give, easy to type in a text message.
+ * The short address clinx.org/give, easy to type in a text message.
  *
- * A visitor is sent on to the card page at once. A service that draws a preview of a shared link
- * (a phone's messages, a chat, a social site) reads this small page instead, so the preview is
- * ClinX's own card and words, not the payment page's. The picture is drawn with the site's share-card
- * template (scripts/brand/make-share-cards.mjs, with the words below); it is not in that list because
- * no page of the site uses it.
+ * A visitor is sent on to the sponsors page, which says what a gift pays for and holds the button
+ * for a card payment. A service that draws a preview of a shared link reads this small page, so the
+ * preview is the support card (public/brand/share/support.png, drawn with the other share cards).
+ * The sponsors page uses that same card.
  */
 
 /** Where a gift by card is made. The sponsors page links the same address. */
@@ -13,9 +12,10 @@ export const GIVE_ONCE_URL = 'https://buy.stripe.com/dRm5kD4WD9753L460wdZ600';
 
 export const GIVE_PATHS = ['/give', '/give/'] as const;
 
-const TITLE = 'Support ClinX';
-const LINE = 'ClinX is free to use, with no sign-up and no ads. Sponsors keep it that way.';
-const CARD = { url: 'https://clinx.org/brand/share/support.png', width: 1200, height: 630, alt: 'Support ClinX. Free to use, with no sign-up and no ads. Sponsors keep it that way.' };
+const SPONSORS = '/sponsors/';
+const TITLE = 'Keep open 340B data free for clinics';
+const LINE = 'ClinX publishes open 340B and health-center data and free browser tools. Sponsors keep it free, with no ads.';
+const CARD = { url: 'https://clinx.org/brand/share/support.png', width: 1200, height: 630, alt: 'Keep open 340B data free for clinics. ClinX publishes open 340B and health-center data and free browser tools. Sponsors keep it free, with no ads.' };
 
 export const GIVE_PAGE = `<!doctype html>
 <html lang="en">
@@ -37,10 +37,10 @@ export const GIVE_PAGE = `<!doctype html>
     <meta property="og:image:height" content="${CARD.height}" />
     <meta property="og:image:alt" content="${CARD.alt}" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta http-equiv="refresh" content="0; url=${GIVE_ONCE_URL}" />
+    <meta http-equiv="refresh" content="0; url=${SPONSORS}" />
   </head>
   <body>
-    <p><a href="${GIVE_ONCE_URL}">Give once by card</a>, or see <a href="/sponsors/">every way to support ClinX</a>.</p>
+    <p><a href="${SPONSORS}">Support ClinX</a>.</p>
   </body>
 </html>
 `;

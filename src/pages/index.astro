@@ -14,20 +14,26 @@ import Arrow from '../components/Arrow.astro';
 import Draft from '../components/Draft.astro';
 import { founderNode, organizationNode, siteNode } from '../lib/structured-data';
 import { getBills } from '../lib/bills';
-import { CLEANER_COPY, FILE_CHECK, HC_HOME, HC_NAME, REFERRALFINDERX_URL, SCHEDULE_DESIGNER, numberWord, numberWordCap } from '../lib/site';
+import { CLEANER_COPY, FILE_CHECK, HC_HOME, HC_NAME, SCHEDULE_DESIGNER, numberWord, numberWordCap } from '../lib/site';
+import { H, at, lastMonth, monthLong } from '../lib/registry';
+import { listRows, recordsSource } from '../lib/hc-records';
 import { partDays } from '../lib/hc-hub';
 import { count } from '../lib/kit';
 import { scorecardMapSvg } from '../lib/scorecard-map';
 import { REPORTING_GROUPS, statesInGroup, statesWith } from '../lib/states';
 import '../styles/atlas-map.css';
+import '../styles/home-hero.css';
 
 const live = statesWith('live');
 const law = statesWith('law');
 const kinds = REPORTING_GROUPS.map((g) => ({ ...g, states: statesInGroup(g.id) }));
 const bills = getBills().bills.length;
 const hcDays = partDays();
-/** The tools, counted from their pages, so the figure moves when one is added. */
-const tools = Object.keys(import.meta.glob('./tools/*/index.astro')).length;
+const arrangementDay = monthLong(lastMonth());
+const arrangements = at(H.national.arrangements, lastMonth());
+const centers = listRows().length;
+const recordYears = recordsSource();
+const yearSpan = `${recordYears.years[0]} to ${recordYears.latest_year}`;
 ---
 
 <KPage
@@ -40,12 +46,12 @@ const tools = Object.keys(import.meta.glob('./tools/*/index.astro')).length;
   <KHead
     slot="head"
     hero
-    title="ClinX puts healthcare tools and data within reach of every clinic."
-    why="In healthcare, the most capable tools are gated behind six-figure contracts, complex IT projects and compliance burdens, which puts them out of reach for most clinics. ClinX publishes open data and builds tools that a clinic of any size can pick up and use."
+    title="Open 340B and health-center data, and free tools that keep files on your computer."
+    why="ClinX publishes the 340B figures states and the federal registry make public, and the public records of federally funded health centers. The tools run in your browser, and a file you open in one stays on your computer."
     reader="Clinic finance, compliance and operations staff"
     use="use ClinX to look up what was filed in public and to work on their own reports without sending them anywhere."
   >
-    <Fragment slot="title">ClinX puts healthcare tools and data <span>within reach of every clinic.</span></Fragment>
+    <Fragment slot="title">Open 340B and health-center data, and free tools that keep files <span>on your computer.</span></Fragment>
     <div class="btn-row">
       <a class="btn" href="#work">See what ClinX does <Arrow /></a>
       <a class="btn ghost" href="/about/">Why it exists</a>
@@ -57,10 +63,10 @@ const tools = Object.keys(import.meta.glob('./tools/*/index.astro')).length;
     slot="findings"
     label="ClinX today"
     items={[
-      { figure: count(live.length), say: 'States whose 340B filings are in the scorecard.', source: { href: '/scorecard/', label: 'The 340B Scorecard' } },
+      { figure: count(arrangements), say: `Contract pharmacy arrangements in the federal 340B registry on ${arrangementDay}.`, source: { href: '/registry/', label: 'Registry history', date: arrangementDay }, calculated: true },
+      { figure: count(centers), say: `Health centers with a yearly report on ClinX, ${yearSpan}.`, source: { href: '/health-centers/records/', label: 'Health center records' } },
       { figure: count(bills), say: '340B bills followed in Congress and the states.', source: { href: '/bills/', label: 'Bills' } },
-      { figure: count(tools), say: 'Tools published so far, free to use.', source: { href: '/tools/', label: 'Tools' } },
-      { figure: '0', say: 'Cookies, trackers or sign-ins anywhere on the site.', source: { href: '/privacy/', label: 'Privacy and security' } },
+      { figure: count(live.length), say: 'States whose 340B filings are in the scorecard.', source: { href: '/scorecard/', label: 'The 340B Scorecard' }, calculated: true },
     ]}
   />
 
@@ -158,6 +164,6 @@ const tools = Object.keys(import.meta.glob('./tools/*/index.astro')).length;
       <p>ClinX is built by Will Berchtold, who works in community health in Rhode Island.</p>
       <div class="btn-row"><a class="btn ghost" href="/about/">About Will and ClinX</a></div>
     </Fragment>
-    <KLinks label="Other products" rows={[{ href: REFERRALFINDERX_URL, title: 'ReferralFinderX', say: 'Also from ClinX: a directory of specialist offices for referral teams.' }]} />
+    <KLinks label="Other products" rows={[{ href: '/products/', title: 'ReferralFinderX', say: 'A directory of specialist offices for referral teams, built by the same person. It is separate from ClinX.' }]} />
   </KSplit>
 </KPage>

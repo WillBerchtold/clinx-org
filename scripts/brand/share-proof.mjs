@@ -1,0 +1,241 @@
+// The figures a share card may show. Every one is read from the same files the site is built from,
+// so a card is redrawn from the data rather than from a number typed into the picture.
+//
+// scripts/brand/make-share-cards.mjs calls panels() and draws the result. tests/share-cards.test.ts
+// fails when the pictures were drawn from an older copy of these figures.
+import { readFileSync, readdirSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = resolve(fileURLToPath(new URL('.', import.meta.url)), '../..');
+const read = (path) => readFileSync(resolve(root, path), 'utf8');
+const json = (path) => JSON.parse(read(path));
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+/** 232731 -> "232,731". */
+export const num = (n) => Math.round(n).toLocaleString('en-US');
+/** "2026-11" -> "1 November 2026", the day the registry page prints for that month. */
+export const monthLong = (m) => `1 ${MONTHS[Number(m.slice(5, 7)) - 1]} ${m.slice(0, 4)}`;
+/** "2026-11-25" -> "November 2026", the form the notices page uses for "since". */
+export const monthYear = (iso) => `${MONTHS[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`;
+
+/** A small CSV reader for the health-center list. Quoted fields may hold commas. */
+function parseCsv(text) {
+  const rows = [];
+  let row = [];
+  let field = '';
+  let quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c === '"') {
+        if (text[i + 1] === '"') {
+          field += '"';
+          i++;
+        } else quoted = false;
+      } else field += c;
+    } else if (c === '"') quoted = true;
+    else if (c === ',') {
+      row.push(field);
+      field = '';
+    } else if (c === '\n') {
+      row.push(field);
+      rows.push(row);
+      row = [];
+      field = '';
+    } else if (c !== '\r') field += c;
+  }
+  if (field.length > 0 || row.length > 0) {
+    row.push(field);
+    rows.push(row);
+  }
+  return rows;
+}
+
+/** The counts the cards draw, each from the file named beside it. */
+export function proof() {
+  const history = json('src/data/registry/history.json');
+  const last = history.months.at(-1);
+  const at = history.months.length - 1;
+  const registry = 'src/data/registry/history.json';
+
+  const billsDoc = json('src/data/bills/340b-bills.json');
+  const bills = billsDoc.bills;
+  const congress = bills.filter((b) => b.jurisdiction === 'US').length;
+
+  const notices = json('src/data/bills/340b-notices.json').notices;
+  const since = notices.map((n) => n.published).sort()[0];
+  const role = (name) => notices.filter((n) => n.role === name).length;
+
+  const events = json('src/data/bills/340b-events.json').events;
+  // The same rule as isBillStep in src/lib/calendar.ts: a bill's own step, not a hearing.
+  const steps = events.filter((e) => e.bill_id !== '' && e.kind !== 'hearing');
+  const billsWithSteps = new Set(steps.map((e) => e.bill_id)).size;
+
+  const lawsDoc = json('src/data/dataset/340b-state-laws.json');
+  const lawStates = new Set(lawsDoc.laws.map((l) => l.state)).size;
+  const ofKind = (kind) => lawsDoc.laws.filter((l) => l.kinds.includes(kind)).length;
+  const kindLabel = (kind) => lawsDoc.kinds.find((k) => k.kind === kind)?.label ?? kind;
+
+  const registryText = read('src/lib/states.ts');
+  const block = registryText.slice(registryText.indexOf('export const STATE_REGISTRY'), registryText.indexOf('export function statesWith'));
+  const live = [...block.matchAll(/status: 'live'/g)].length;
+  const lawOnly = [...block.matchAll(/status: 'law'/g)].length;
+
+  const source = json('src/data/health-centers/records/SOURCE.json');
+  const table = parseCsv(read('src/data/health-centers/records/health-centers.csv'));
+  const head = table[0];
+  const col = (name) => head.indexOf(name);
+  const keyCol = col('health_center');
+  const yearCol = col('year');
+  const stateCol = col('state');
+  const lastYear = new Map();
+  for (const cells of table.slice(1)) {
+    const key = cells[keyCol];
+    const year = Number(cells[yearCol]);
+    if (key && (!lastYear.has(key) || year > lastYear.get(key))) lastYear.set(key, year);
+  }
+  const places = new Set();
+  for (const cells of table.slice(1)) {
+    if (Number(cells[yearCol]) === lastYear.get(cells[keyCol])) places.add(cells[stateCol]);
+  }
+  const centerFiles = readdirSync(resolve(root, 'src/data/health-centers/records/centers')).filter((f) => f.endsWith('.json')).length;
+
+  const dataset = json('src/data/dataset/SOURCE.json').dataset_version;
+
+  return {
+    arrangements: history.national.arrangements[at],
+    arrangementsOn: monthLong(last),
+    arrangementsFile: registry,
+    pharmacies: history.national.pharmacies[at],
+    entities: history.national.entities[at],
+    bills: bills.length,
+    congress,
+    stateBills: bills.length - congress,
+    billsFile: 'src/data/bills/340b-bills.json',
+    notices: notices.length,
+    noticesAbout: role('main'),
+    noticesPart: role('part'),
+    noticesMention: role('mention'),
+    noticesUnread: role(''),
+    noticesSince: monthYear(since),
+    noticesFile: 'src/data/bills/340b-notices.json',
+    datedSteps: steps.length,
+    billsWithSteps,
+    eventsFile: 'src/data/bills/340b-events.json',
+    laws: lawsDoc.laws.length,
+    lawStates,
+    contractPharmacyLaws: ofKind('contract-pharmacy'),
+    contractPharmacyLabel: kindLabel('contract-pharmacy'),
+    lawsFile: 'src/data/dataset/340b-state-laws.json',
+    scorecardStates: live,
+    reportingLawOnly: lawOnly,
+    statesFile: 'src/lib/states.ts',
+    healthCenters: lastYear.size,
+    healthCenterFiles: centerFiles,
+    healthCenterPlaces: places.size,
+    reportYears: `${source.years[0]} to ${source.latest_year}`,
+    healthCentersFile: 'src/data/health-centers/records/health-centers.csv',
+    datasetVersion: dataset,
+    datasetFile: 'src/data/dataset/SOURCE.json',
+  };
+}
+
+const stat = (figure, label) => ({ figure, label });
+
+/** What the right-hand side of each card draws. */
+export function panels() {
+  const p = proof();
+  const site = {
+    kind: 'stats',
+    items: [
+      stat(num(p.arrangements), `Contract pharmacy arrangements on ${p.arrangementsOn}`),
+      stat(num(p.bills), '340B bills in Congress and the states'),
+      stat(num(p.healthCenters), `Health centers with a report, ${p.reportYears}`),
+    ],
+  };
+  return {
+    home: site,
+    support: site,
+    scorecard: {
+      kind: 'stats',
+      items: [
+        stat(num(p.scorecardStates), 'States whose filings are in the scorecard'),
+        stat(num(p.reportingLawOnly), 'States with a reporting law and nothing in the scorecard yet'),
+        stat(num(p.laws), 'State 340B laws read and kept'),
+      ],
+    },
+    laws: {
+      kind: 'stats',
+      items: [
+        stat(num(p.laws), 'State 340B laws in the table'),
+        stat(num(p.lawStates), 'States with a law in the table'),
+        stat(num(p.contractPharmacyLaws), `${p.contractPharmacyLabel} laws`),
+      ],
+    },
+    bills: {
+      kind: 'stats',
+      items: [
+        stat(num(p.bills), 'Bills that name 340B'),
+        stat(num(p.congress), 'In Congress'),
+        stat(num(p.stateBills), 'In the states'),
+      ],
+    },
+    notices: {
+      kind: 'stats',
+      items: [
+        stat(num(p.notices), `Federal Register documents since ${p.noticesSince}`),
+        stat(num(p.noticesAbout), 'About the program'),
+        stat(num(p.noticesPart), 'With a part on it'),
+      ],
+    },
+    calendar: {
+      kind: 'stats',
+      items: [
+        stat(num(p.datedSteps), 'Dated steps of bills that name 340B'),
+        stat(num(p.billsWithSteps), 'Bills with a dated step'),
+        stat(num(p.bills), 'Bills that name 340B'),
+      ],
+    },
+    'health-centers': {
+      kind: 'stats',
+      items: [
+        stat(num(p.healthCenters), 'Health centers with a report'),
+        stat(p.reportYears, 'Report years'),
+        stat(num(p.healthCenterPlaces), 'States and territories with a report'),
+      ],
+    },
+    tools: {
+      kind: 'notes',
+      items: [
+        'A template week, with the appointments and hours counted as you build it.',
+        'A copy of a workbook with stand-in values in the columns you choose.',
+        'A list of what will trip up a script or a pivot table, with the cells.',
+      ],
+    },
+    data: {
+      kind: 'stats',
+      items: [
+        stat(p.datasetVersion, 'Dataset version'),
+        stat('CC BY 4.0', 'The data'),
+        stat('MIT', 'The code'),
+      ],
+    },
+    methods: {
+      kind: 'notes',
+      items: ['A filed figure stays as filed.', 'A small count is marked withheld.', 'An agency estimate is marked Estimated.'],
+    },
+    about: {
+      kind: 'notes',
+      items: ['Built by Will Berchtold.', 'The data is free under CC BY 4.0.', 'The code is free under MIT.'],
+    },
+    writing: {
+      kind: 'notes',
+      items: ['WHOSE_ARTICLE_TITLE', 'SCHEDULE_DESIGNER_ARTICLE_TITLE', 'RENTING_ARTICLE_TITLE'].map((name) => {
+        const found = read('src/lib/site.ts').match(new RegExp(`export const ${name} = '([^']*)'`));
+        if (!found) throw new Error(`src/lib/site.ts has no ${name}`);
+        return found[1];
+      }),
+    },
+  };
+}

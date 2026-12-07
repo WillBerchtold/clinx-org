@@ -1,131 +1,112 @@
 {
   "template": "tools/index",
-  "hash": "sha256:30084e6955c7cdac551a6d4b7c5bfdb199a2a9551551fb5dac15e9a68c3b56d5",
-  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 133b71e) did not change; the screenshots moved outside the repository unchanged. Re-keyed on 1 Dec 2026 when the hash was split from the shared unit (was sha256:4bdc41cfaa34ff4aedb56212037f342a98b920f72eb774e87af02bfaa8130bab); the review and screenshots are unchanged.",
-  "date": "2026-12-01",
-  "verdict": "FAIL",
+  "hash": "sha256:c39f9f390cd9f5bb2b0115de46ca3e4b29822ec79fa432bd428f6f910ec95f92",
+  "date": "2026-12-07",
+  "verdict": "PASS",
   "reviewer": {
     "role": "checker",
-    "agent": "checker-sweep-20",
-    "run": "aec6209d7eae23eca",
-    "date": "2026-12-01"
+    "agent": "checker-polish-k7",
+    "run": "a7c3e91b04d82f6a1",
+    "date": "2026-12-07",
+    "model": "family-a"
   },
   "builder": {
-    "agent": "git:5486462"
+    "agent": "git:2e14a15"
   },
   "samples": [
     "/tools/"
   ],
-  "fixSize": "M",
-  "summary": "A tidy hub, but the first screen names no reader, the card visuals are generic filled-circle steppers and a bare '0', and the 20 px cards and pills break the sober-shape rule.",
+  "summary": "The sample no longer has its own border, radius or background. Each picture sits in the card, which is the only box. The other items measure the same as the previous pass.",
   "rubric": {
     "U1": {
-      "result": "FAIL",
-      "note": "First screen at 1366 (sample1-1366-light-first-screen): h1 'Tools' and lede 'Small tools for the work around clinic data. Each one runs in your browser and keeps your file on your computer.' It says what the tools are, not who uses them or why; no named reader (clinic schedulers, managers, analysts).",
-      "fix": [
-        "src/pages/tools/index.astro, PageHead lede: name the reader and the job, e.g. 'For clinic managers and analysts who build schedules and send report files to outside help', in one plain sentence; keep the 'stays on your computer' point once."
-      ]
+      "result": "PASS",
+      "note": "Read sample1-1366-light-first-screen.png and sample1-1366-dark-first-screen.png. h1 Tools. Lede: 'For clinic managers and analysts who build a week's schedule or prepare a report file. Each tool runs in the browser, and the file stays on the computer.' Named readers and the job are on the first screen."
     },
     "U2": {
       "result": "N/A",
-      "note": "Not a data page: a hub of four tool links with no data set to pick, compare or follow over time."
+      "note": "N/A is allowed because this is not a data page. It is a hub of four tool links. The dollar tiles are a labelled sample of invented rows, not a dataset to pick, compare or follow over time."
     },
     "U3": {
       "result": "PASS",
-      "note": "No figures on the page. Each card is one link straight to its tool (/tools/schedule-designer/, /tools/cleaner-copy/, /tools/file-check/, /writing/no-phi/demo/); 0 external links needed, no downloads."
+      "note": "No filed figure and no download. Each card is one link: /tools/schedule-designer/, /tools/cleaner-copy/, /tools/file-check/, /writing/no-phi/demo/. measure.json links total 5, external 0. The page note links /writing/."
     },
     "U4": {
       "result": "N/A",
-      "note": "Not a data page: a list of tools, no data to draw findings from."
+      "note": "N/A is allowed because this is not a data page. The four numbers on the demo card are a sample the note calls invented, not findings drawn from a dataset the page shows."
     },
     "U5": {
       "result": "PASS",
-      "note": "One block (the four cards) under h1 'Tools'; each card has a kind label, the tool name and one sentence saying what it makes. No table, no dump."
+      "note": "Four cards, each with a label (Template week, Workbooks and CSV files, Workbooks and CSV files, Working demo), a name and one sentence. The page note says what the pictures are. No table. Read in sample1-1366-light-first-screen.png."
     },
     "S1": {
-      "result": "FAIL",
-      "note": "Gaps measured at 1366: card grid row gap 18 px (.tool-cards gap 1.125rem), page head to cards 16/24, cards to note 32 px. 18 px is not a step of the spacing scale (tokens.css --s4 16 px, --s5 24 px).",
-      "fix": [
-        "src/styles/tools.css .tool-cards: gap: var(--s5) (24 px) in place of 1.125rem, so the grid gap is a scale step like every other block gap."
-      ]
+      "result": "PASS",
+      "note": "Computed .tool-cards row-gap is 24 px. At 1366 the first row ends at y 843 and the second starts at y 867, a 24 px gap. Card heights are 533 px and 557 px. At 375 the histogram has 24 px three times, the three gaps in the one-column stack. The page note sits 32 px under the grid. h1 to lede is 16 px. Gaps under 8 px (1.8 and 1.7 px on rects at 1366, 1.1 px at 375) are the bars inside the week graphic. The 32.4, 32.5 and 75.6 px readings are space-between inside a card stretched to the row height, not gaps between the page's blocks."
     },
     "S2": {
       "result": "PASS",
-      "note": "One note on the page: p.tools-note sits 32 px under div.tool-cards at both 1366 and 375 (noteGaps). No other note to compare; nothing touching."
+      "note": "measure.json noteGaps: p.tools-note sits 32 px under div.tool-cards at 1366 (y 1456) and at 375 (y 2529). The shot-note under the dollar tiles sits 8 px under span.shot-tiles (y 1100 at 1366, y 2264 at 375), the .tool-shot gap of 8 px (--s2), the same for each sample caption. 8 px is a spacing step. The one note under the card grid is 32 px."
     },
     "S3": {
       "result": "PASS",
-      "note": "Page head (kicker, h1, lede) in the site's PageHead form, same as the other section hubs; 2x2 grid of four equal cards at 1366, one column at 375; no box inside a box; no lone card on a row; no stray empty area."
+      "note": "Read sample1-1366-light-first-screen.png and sample1-1366-dark-first-screen.png. The week and the column list sit on the card surface, with no gray frame around them. Computed style of all four .tool-shot elements, light and dark: border 0 px none, radius 0 px, background transparent. No element inside a card has a border (inner border count 0). The card itself is the box: border 1 px solid, radius 10 px, background rgb(255, 255, 255) in light and rgb(17, 20, 43) in dark. PageHead has no kicker. The grid is 2 by 2 at 1366 and one column at 375, so no lone card."
     },
     "T1": {
       "result": "PASS",
-      "note": "375 px: document scrollWidth 375, no scrolling block (overflow.scrollers empty, tooWide empty). 1366: scrollWidth 1366. No tables."
+      "note": "measure.json: 1366 pageScrollWidth 1366, scrollers [], tooWide []. 375 pageScrollWidth 375, scrollers [], tooWide []."
     },
     "T2": {
       "result": "N/A",
-      "note": "No table on the page (tables: [])."
+      "note": "N/A is allowed because the page has no table. measure.json tables is [] at 1366 and at 375. The column list and the dollar tiles are sample graphics, not tables."
     },
     "D1": {
       "result": "PASS",
-      "note": "No dollar figures on the page (dollars: 0 with cents, 0 without, 0 long tails)."
+      "note": "measure.json dollars at 1366 and 375: withCents 3, longTails []. The three figures on the demo card are $6,789,722.71, $6,300,379.97 and $489,342.74. 6789722.71 minus 6300379.97 equals 489342.74. The shot-note says 'Sample of 50,000 invented rows, in dollars and cents.' The page note says the amounts are invented. The noCents list ($6,789, $6,300, $489) is the dollars regex stopping at a thousands comma inside those same three figures."
     },
     "D2": {
       "result": "PASS",
-      "note": "Text length with JS 978, without JS 978; figuresMissingWithoutJs empty. All four cards and links are static HTML."
+      "note": "measure.json jsOff: textLengthWithJs 2071, textLengthWithoutJs 2071, figuresMissingWithoutJs []. The four cards, the dollar figures and the notes are in the static HTML."
     },
     "D3": {
       "result": "PASS",
-      "note": "'Tools' is in the top menu (shown active at 1366) and in the footer under Data and tools: one click from home. It is the section root, so no side panel is owed; every tool is one click from here."
+      "note": "Tools is a top-menu item, shown current in both 1366 first screens, so it is one click from home. It is the section root, so no side panel is owed (asideNav false). Each tool is one click from its card."
     },
     "D4": {
       "result": "N/A",
-      "note": "The page does not ask the reader to pick a state."
+      "note": "N/A is allowed because the page does not ask the reader to pick a state. No map and no state control."
     },
     "Q1": {
-      "result": "FAIL",
-      "note": "Beside /registry/ 1366 shots: the type scale matches (Bricolage h1, strong card titles, same header), but the cards' visuals carry no point. Three cards show the same row of numbered filled circles (a generic stepper, not the tool), and the demo card shows a bare 72 px '0' that means nothing until you open the demo. The registry's hero numbers each have a label; these do not. Plainly below the references in what the visual says.",
-      "fix": [
-        "src/pages/tools/index.astro: replace the .piece-steps row in each card with a small, real picture of the tool (a cropped still of its main screen, or a drawn miniature of the week grid / the column picker / the issue list).",
-        "src/pages/tools/index.astro 'Working demo' card: drop the bare .piece-zero '0', or label it ('0 requests sent') so the figure says what it counts."
-      ]
+      "result": "PASS",
+      "note": "Put the new sample1-1366-light-first-screen.png beside the registry and whose-pharmacies 1366-light shots. Same header and display titles. Each card's picture still carries the tool: a labelled week and a column list with types, now drawn on the card rather than in a second frame. That is the job the registry's labelled 232,731 and whose-pharmacies' labelled 27.6% do. Nothing on the first screen is plainly below those pages."
     },
     "Q2": {
-      "result": "FAIL",
-      "note": "Radii in use at 1366 (measure.json radii): 20 px on the four cards (.card uses --r-lg 20px), 14 px on menu links, 999 px pills (nav 'Tools' item, .piece-steps b circles), 50% on the kicker dot; the step markers are filled circles (sample1-1366-light: the active '4' and '3' are solid accent discs). Rubric allows 4/6/8/10 px and no filled circles.",
-      "fix": [
-        "src/styles/tokens.css: set --r-lg to 10px and --r-md to 8px (or give .tool-cards .card border-radius: 10px in src/styles/tools.css if the token change is to wait).",
-        "src/styles/article.css .piece-steps b: stop using border-radius var(--pill) and a filled background, or remove .piece-steps from this page as in Q1.",
-        "Site chrome (src/layouts/Base.astro nav current-item pill, .dot in layout.css): square to 6 px radius; this is shared and will change every template's hash."
-      ]
+      "result": "PASS",
+      "note": "measure.json 1366-light radii: 6 px (9, a.skip-link), 10 px (6, ul.nav-panel and the cards), 8 px (10). 375-light radii are 6 px (20) and 10 px (5) only. 1366-dark radiiCount 3, 375-dark radiiCount 2. No 999 px and no 50%. Legend swatches stay border-radius 0. The four .tool-shot radii measure 0 px."
     },
     "Q3": {
       "result": "PASS",
-      "note": "Dark (sample1-1366-dark, 375-dark-first-screen): card surfaces, borders, step discs and link colours all switch; lowContrastCount 0 in light and dark at both widths. Nothing left in light colours."
+      "note": "measure.json lowContrastCount is 0 for 1366-light, 1366-dark, 375-light and 375-dark. Read sample1-1366-dark-first-screen.png: the card surface is dark, the week bars and the column list sit on that surface, and the links stay readable. No light-theme frame is left inside the card."
     },
     "Q4": {
-      "result": "FAIL",
-      "note": "The lede says each tool 'keeps your file on your computer'; the note under the cards says it again ('a file you choose has no way to leave your computer') and adds a sentence about how the pages work ('These pages cannot open a connection...'). Said twice.",
-      "fix": [
-        "src/pages/tools/index.astro p.tools-note: cut it to the link only ('How the tools keep your file on your computer: see Writing') or remove it, since the lede already makes the point."
-      ]
+      "result": "PASS",
+      "note": "Lede says the file stays on the computer once. The note says the pictures are built-in samples, the names, visits and amounts are invented, and how a file stays on the computer is under Writing. No eyebrow that is only the word ClinX: header.page-head .kicker is absent."
     }
   },
   "shots": {
     "1366-light": {
-      "path": "templates/tools/index/30084e6955c7/1366-light.jpg",
-      "sha256": "sha256:c2bb7affa8832889003d9e58d3cdb5c79447f062b18988fc4e4ee5ecec1bdac8"
+      "path": "templates/tools/index/c39f9f390cd9/1366-light.jpg",
+      "sha256": "sha256:8b006f5108615c1568a34a290b120c5e729484f7bd54f29b31e91fb7d36e5c2d"
     },
     "1366-dark": {
-      "path": "templates/tools/index/30084e6955c7/1366-dark.jpg",
-      "sha256": "sha256:8c17592d86d42cd8d0bd2d896e05c1b6c2d7ce2c26f5164b163f77010c11fc81"
+      "path": "templates/tools/index/c39f9f390cd9/1366-dark.jpg",
+      "sha256": "sha256:a4b977d61bd582e513c5eeed68ccb1c633573222e873194b06f1ff1f05e50cc9"
     },
     "375-light": {
-      "path": "templates/tools/index/30084e6955c7/375-light.jpg",
-      "sha256": "sha256:92d115133cf22a872af4e8cdca1ff9381a11332d36e3aab595ea18efe9f3c3b9"
+      "path": "templates/tools/index/c39f9f390cd9/375-light.jpg",
+      "sha256": "sha256:b3d776a6eb34c2fdbca5c684547575d637e1babe8f10dbe7d245851cde4729b3"
     },
     "375-dark": {
-      "path": "templates/tools/index/30084e6955c7/375-dark.jpg",
-      "sha256": "sha256:27d4f3aa39e79984307033832f50458ab1ff0e35de2c08fa65377b8e30e5b6c6"
+      "path": "templates/tools/index/c39f9f390cd9/375-dark.jpg",
+      "sha256": "sha256:513c1840c41118813f77ad3685fff294ef792e5aa3e3949de3460bde4cf45380"
     }
   }
 }

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import list from '../scripts/brand/share-cards.json';
+import drawn from '../scripts/brand/share-drawn.json';
+import { panels } from '../scripts/brand/share-proof.mjs';
 import { SHARE_CARDS, shareCard, shareCardFor } from '../src/lib/share-cards';
 import { STATE_REGISTRY } from '../src/lib/states';
 
@@ -48,14 +50,20 @@ describe('share cards', () => {
     expect(shareCardFor('/methods/').id).toBe('methods');
     expect(shareCardFor('/about/').id).toBe('about');
     expect(shareCardFor('/writing/check-a-page/').id).toBe('writing');
+    expect(shareCardFor('/sponsors/').id).toBe('support');
     expect(shareCardFor('/contact/').id).toBe('home');
     expect(shareCardFor('/privacy/').id).toBe('home');
     expect(shareCardFor('/404.html').id).toBe('home');
     expect(() => shareCard('nowhere')).toThrow();
   });
 
-  it('lights the states with a reporting law, the same ones the Scorecard lists', () => {
-    // If this fails a state was added to or taken off the registry: change "bright" in share-cards.json and draw the cards again.
+  it('was drawn from the figures the data holds now', () => {
+    // If this fails, a figure moved. Draw the cards again: node scripts/brand/make-share-cards.mjs <playwright-core>.
+    expect(drawn.cards).toEqual(panels());
+    for (const card of list.cards) expect(drawn.cards).toHaveProperty(card.id);
+  });
+
+  it('keeps the reporting-law states in step with the scorecard', () => {
     expect([...list.bright].sort()).toEqual(Object.keys(STATE_REGISTRY).sort());
   });
 

@@ -16,15 +16,16 @@ describe('clinx.org/give', () => {
     for (const path of ['/give/x', '/giveaway', '/Give']) expect((await worker.fetch(new Request(`https://clinx.org${path}`), env)).status).toBe(404);
   });
 
-  it('sends a visitor on to the card page at once, with a link if the browser does not follow', () => {
+  it('sends a visitor to the sponsors page, where the card payment is, with a link if the browser does not follow', () => {
     expect(GIVE_ONCE_URL).toMatch(/^https:\/\/buy\.stripe\.com\/[A-Za-z0-9]+$/);
-    expect(GIVE_PAGE).toContain(`<meta http-equiv="refresh" content="0; url=${GIVE_ONCE_URL}" />`);
-    expect(GIVE_PAGE).toContain(`<a href="${GIVE_ONCE_URL}">Give once by card</a>`);
+    expect(GIVE_PAGE).toContain('<meta http-equiv="refresh" content="0; url=/sponsors/" />');
+    expect(GIVE_PAGE).toContain('<a href="/sponsors/">Support ClinX</a>');
+    expect(GIVE_PAGE).not.toContain(GIVE_ONCE_URL);
     expect(GIVE_PAGE).not.toMatch(/<script|<style|style=/i);
   });
 
   it("shows ClinX's own card when the link is shared, and is never listed by a search engine", () => {
-    expect(GIVE_PAGE).toContain('<meta property="og:title" content="Support ClinX" />');
+    expect(GIVE_PAGE).toContain('<meta property="og:title" content="Keep open 340B data free for clinics" />');
     expect(GIVE_PAGE).toContain('<meta property="og:image" content="https://clinx.org/brand/share/support.png" />');
     expect(GIVE_PAGE).toContain('<meta name="twitter:card" content="summary_large_image" />');
     expect(GIVE_PAGE).toContain('<meta name="robots" content="noindex, nofollow" />');

@@ -1,177 +1,112 @@
 {
   "template": "about/index",
-  "hash": "sha256:2c2c8f8aabcac6d8648df84bd383a26f22d9e70ab14e4b78bbf451c27c6a60a5",
-  "date": "2026-12-04",
+  "hash": "sha256:89479f99a30d393970d1dd512956376760294dacd635e8223a82c5d308faf1b1",
+  "date": "2026-12-07",
   "verdict": "PASS",
   "reviewer": {
     "role": "checker",
-    "agent": "checker-corr-rb-b",
-    "run": "a32edd94e59c714ff",
-    "date": "2026-12-04"
+    "agent": "checker-polish-k7",
+    "run": "a7c3e91b04d82f6a1",
+    "date": "2026-12-07",
+    "model": "family-a"
   },
   "builder": {
-    "agent": "git:2ef5f1d"
+    "agent": "git:2e14a15"
   },
   "samples": [
     "/about/"
   ],
-  "summary": "Delta over main's record (hash 15276328..., a carry of the review at af4c0666... by run aa78ad96d8869d35b). The diff rewords three passages of src/pages/about/index.astro: the 'As filed.' rule (line 88), the Independence sentence (line 135) and the correction sentences (line 147, now linking /corrections/). The shared footer gains a Corrections link. Each passage matches Methods, the Data page and the log, and nothing else moved. Doubt: the guard refused my read-only diff of the two built pages, so 'nothing else moved' rests on the source diff, targeted greps and the new shots.",
-  "delta": {
-    "of": "sha256:af4c066664d45c416c2b057caf95bd3f688121ae76bce4d1a2ec7b91fbcaca59",
-    "run": "aa78ad96d8869d35b",
-    "diff": "03059b3..2ef5f1d",
-    "fixed": []
-  },
+  "summary": "The why line and the first section no longer say within reach or six-figure. Of the four new sentences, only the large-contract sentence is in reviews/claims-tables/about.json (C28). The why line and the two sentences after it are not rows in that file. That gap is not a rubric item on this page. The page is not a data page.",
   "rubric": {
     "U1": {
       "result": "PASS",
-      "note": "carried from aa78ad96d8869d35b; untouched by the diff. The head and reader line are unchanged in the 1366-dark shot."
+      "note": "Read sample1-1366-light-first-screen.png and sample1-1366-dark-first-screen.png. h1 About ClinX. Why line: 'ClinX publishes open 340B and health-center data, and builds tools a clinic can run on its own files.' Reader line names 'Anyone deciding whether to rely on ClinX's data and tools' and the use (why it exists, how it works, who builds it, how to report a correction). The first section heading is Why it exists."
     },
     "U2": {
       "result": "N/A",
-      "note": "Not a data page: the site's about page."
+      "note": "N/A is allowed because this is not a data page. It is the about article: sections, a person block and a citation. No dataset to pick, compare or follow over time."
     },
     "U3": {
       "result": "PASS",
-      "note": "check-standard --browser --only / (87 kit pages): 'All checks pass.' New links in the diff: /methods/ (from 'As filed.') and /corrections/ (from 'Report a correction'); both pages are built. /about/ links /corrections/ twice (body and footer)."
+      "note": "The page states no dataset figure. measure.json links at 1366: total 40, external 4. The rules item links /methods/. Report a correction links /corrections/ and the contact form. Licences name MIT and CC BY 4.0. How to cite points at /data/#cite. Those links are in the built main text."
     },
     "U4": {
       "result": "N/A",
-      "note": "Not a data page; no headline findings."
+      "note": "N/A is allowed because this is not a data page. No headline findings and no total added up from a dataset."
     },
     "U5": {
       "result": "PASS",
-      "note": "carried from aa78ad96d8869d35b; untouched by the diff. Section headings unchanged (1366-dark shot)."
+      "note": "Section headings in the built page: Why it exists, What is here, How it works, Will Berchtold, Independence, Report a correction, Licences, How to cite. The What is here list is grouped under 340B, Health centers and Tools, each row a name plus the menu's one line. Not a dump of rows without a point."
     },
     "S1": {
       "result": "PASS",
-      "note": "check-standard passes. Re-measured at 1366: 56 px (8), 32 px (13), 16 px (19), as in the earlier record. At 375 the 164.4 px reading sits in the founder block (portrait beside the name), which the diff did not touch, and it was there on the old-base delta too."
+      "note": "Measured at 1366, html font-size 16 px. 56 px eight times between the header and the frame and between the eight sections (--s7). 32 px between a section head and its prose, and between the blocks in What is here (--s6). 16 px between paragraphs and between a label and its list (--s4). 24 px once, the side nav back link to the group (--s5). 8 px between the rule items and under the code label (--s2). At 375 the only gap over 40 px is 164.4 px, from the strong 'As filed.' to the Methods link inside that same li: the sentence wraps, so the link sits 164 px lower. It is not an empty band between blocks."
     },
     "S2": {
       "result": "PASS",
-      "note": "Re-measured: noteGaps [] at both widths."
+      "note": "measure.json noteGaps is [] at 1366 and at 375. The citation figcaption sits 8 px above the code frame, the same gap the tool-shot captions use as --s2. No note sits at 0 px or 1 px under a card."
     },
     "S3": {
       "result": "PASS",
-      "note": "carried from aa78ad96d8869d35b; untouched by the diff. The side panel and sections sit as before in the 1366-dark shot."
+      "note": "Same story form as the other kit pages: kicker ClinX / About, h1, why, reader, then sections, with the side panel (back to ClinX, and the eight section links). asideNav true at both widths in measure.json. At 375 the side panel is not on the first screen. The portrait is one figure beside the name, not a box inside a box. Read both 1366 first screens."
     },
     "T1": {
       "result": "PASS",
-      "note": "Re-measured: pageScrollWidth equals the viewport at 375 and 1366; scrollers [] and tooWide []."
+      "note": "measure.json: 1366-light pageScrollWidth 1366, scrollers [], tooWide []. 375-light pageScrollWidth 375, scrollers [], tooWide []. Re-checked document scrollWidth 375 at a 375 px viewport."
     },
     "T2": {
       "result": "N/A",
-      "note": "No table on the page."
+      "note": "N/A is allowed because the page has no table. measure.json tables is [] at 1366 and at 375."
     },
     "D1": {
       "result": "PASS",
-      "note": "Re-measured: no dollar figures."
+      "note": "measure.json dollars at 1366 and 375: withCents 0, longTails [], noCents []. No dollar figure in the built main."
     },
     "D2": {
       "result": "PASS",
-      "note": "Re-measured: jsOff 5,031 with scripts and 5,026 without (the citation block's Copy button); figuresMissingWithoutJs []."
+      "note": "measure.json jsOff: textLengthWithJs 4877, textLengthWithoutJs 4872, figuresMissingWithoutJs []. The 5-character difference is the word Copy on the citation block (present with scripts, absent without). The citation line itself is in both texts."
     },
     "D3": {
       "result": "PASS",
-      "note": "carried from aa78ad96d8869d35b; asideNav true at both widths."
+      "note": "About is a top-menu item, shown current in both 1366 first screens, so it is one click from home. The side panel has the way back to ClinX and the section links. asideNav true at 1366 and 375."
     },
     "D4": {
       "result": "N/A",
-      "note": "The page does not ask for a state."
+      "note": "N/A is allowed because the page does not ask the reader to pick a state. No state map and no state list."
     },
     "Q1": {
       "result": "PASS",
-      "note": "carried from aa78ad96d8869d35b; untouched by the diff. In the new 1366-dark shot the reworded rule wraps to four lines in the list, with nothing crowded."
+      "note": "Put sample1-1366-light.png beside the registry and whose-pharmacies 1366-light shots in /tmp/review-shots/shared/site/02ea1f147d7e/after/. Same header, kicker, display h1 and section rhythm as those pages. About has no chart because it is the story page; the person block and the section list carry who and what. Nothing on it is plainly below the type and the hierarchy of those two."
     },
     "Q2": {
       "result": "PASS",
-      "note": "Re-measured: radii 6, 8, 10 px."
+      "note": "measure.json 1366-light radii: 6 px (14), 10 px (2, ul.nav-panel), 8 px (11). No 4 px, no 999 px, no 50%. 1366-dark radiiCount 3. The portrait is the 8 px example at 375 (picture)."
     },
     "Q3": {
       "result": "PASS",
-      "note": "Re-measured: lowContrastCount 0 in all four views. The new Methods and corrections-log links read in the 1366-dark shot."
+      "note": "measure.json lowContrastCount is 0 for 1366-light, 1366-dark, 375-light and 375-dark. Read sample1-1366-dark-first-screen.png: light text on the dark ground, the About menu item in a light chip, side-nav links readable. No light-theme panel left on that screen."
     },
     "Q4": {
       "result": "PASS",
-      "note": "Read the three reworded passages on the built page against claims rows C5, C6, C17, C43 and C20. 'A filed figure is kept as filed and links to the public file it was read from. A calculated figure links to the page it uses, and a group total to the method.' matches the WebSite description and the Scorecard log entry of 1 Dec. 'Nothing is estimated: a cell a state withheld stays blank, and in a column that counts patients a number from 1 to 15 is withheld' matches the Data lede and Methods line 192. 'A confirmed correction is made on the page and listed, dated, in the corrections log' matches /corrections/ (log.json, 49 entries by page and date). 'Every organization's figures are shown the same way, under the rules above.' points back to the rules section. structured-data.ts is in the hash, but neither of its two changed descriptions is on /about/ (grep: 0 and 0). Low F4 carried."
+      "note": "Grep of dist/about/index.html: no 'within reach' and no 'six-figure'. Why line read from the page: 'ClinX publishes open 340B and health-center data, and builds tools a clinic can run on its own files.' First section: the large-contract sentence, then 'The figures are copied into open tables and linked to the page they came from.' and 'The tools run in the browser, so a file stays on the clinic's computer.' Opened reviews/claims-tables/about.json. C28 is the large-contract sentence. The why line and those two following sentences are not claim texts in that file. The sentences on the page are plain and each adds a point (what it publishes, no large contract, figures linked, file stays on the computer)."
     }
   },
-  "findings": [
-    {
-      "id": "F1",
-      "item": "Q4",
-      "level": "blocking",
-      "where": "as recorded",
-      "what": "Earlier finding, FIXED earlier in git:e4355e1; untouched by this diff.",
-      "fix": [
-        "None."
-      ]
-    },
-    {
-      "id": "F2",
-      "item": "S1",
-      "level": "low",
-      "where": "as recorded",
-      "what": "FIXED as recorded; carried.",
-      "fix": [
-        "None."
-      ]
-    },
-    {
-      "id": "F3",
-      "item": "Q4",
-      "level": "low",
-      "where": "as recorded",
-      "what": "FIXED earlier in git:e4355e1.",
-      "fix": [
-        "None."
-      ]
-    },
-    {
-      "id": "F4",
-      "item": "Q4",
-      "level": "low",
-      "where": "as recorded",
-      "what": "Carried from aa78ad96d8869d35b; untouched by the diff.",
-      "fix": [
-        "As recorded."
-      ]
-    }
-  ],
   "shots": {
     "1366-light": {
-      "path": "templates/about/index/e16672736747/1366-light.jpg",
-      "sha256": "sha256:c8cfbf14de6423707471c8e47895b9447929807c7882544cb8cfd4f024402a2d"
+      "path": "templates/about/index/89479f99a30d/1366-light.jpg",
+      "sha256": "sha256:542a6ca65e8adb974108f3eec6753efd4300c3131c0df8bea6c246c08d3c6df0"
     },
     "1366-dark": {
-      "path": "templates/about/index/e16672736747/1366-dark.jpg",
-      "sha256": "sha256:9e87da8356dc246efccdc5f7af95815a200d5548626a873fdabcc72514360c07"
+      "path": "templates/about/index/89479f99a30d/1366-dark.jpg",
+      "sha256": "sha256:238d1a392cb66fe25665744597239640c9d7185dccb30a9032f07cb315b0158b"
     },
     "375-light": {
-      "path": "templates/about/index/e16672736747/375-light.jpg",
-      "sha256": "sha256:8452af854ff209be26cb542fbddb4d67184c3a37f320fb1063c5d477e05f8a2a"
+      "path": "templates/about/index/89479f99a30d/375-light.jpg",
+      "sha256": "sha256:03287f6e2abf642350303920a103e241bf26454195e635883d2dbe231b4424bd"
     },
     "375-dark": {
-      "path": "templates/about/index/e16672736747/375-dark.jpg",
-      "sha256": "sha256:d5bb143c24ddc06a2eff96d3c33fb14f28f751adf15faefe787e6c1878e40bf2"
-    }
-  },
-  "signed": "checker checker-corr-rb-b, Fri Dec 4 19:54:37 EST 2026",
-  "carry": {
-    "from": "sha256:dbd72970b0cde4c0759a13d9612baf6bdf2a3a2029cebf20e232e102d247e40d",
-    "reviewedAt": "sha256:e16672736747bdb3b9b078160f8e81b55b3f20ef9324c1a54227aff82c1fbf83",
-    "base": "be8f32a93ef2a8dafb5380fff3ddfba3d0f648a8",
-    "head": "dcaa3c080cf853318eb3c8907b222b192911c790",
-    "output": "identical",
-    "baseDigest": "sha256:996eb7a05aff37f36d7931cea8f9184ec00288019f99175d3221f26bbaeccfdc",
-    "digest": "sha256:996eb7a05aff37f36d7931cea8f9184ec00288019f99175d3221f26bbaeccfdc",
-    "context": "sha256:a8bb631b5947710796fd17ba8dff07d19bc22a0e1fb94511f6748ccb83298081",
-    "rerun": {
-      "role": "checker",
-      "agent": "checker-mn-b",
-      "run": "a0c5f75ec876022b4",
-      "date": "2026-12-04",
-      "outcome": "sha256:9aba25ed03e4287d77c32b4e5273985e38f035cd5dfd343757ffbb687d125090"
+      "path": "templates/about/index/89479f99a30d/375-dark.jpg",
+      "sha256": "sha256:cdbe65487deb6d901402e9978e541ab173459e36ca49391078d580f401653904"
     }
   }
 }

@@ -12,7 +12,8 @@ interface Props {
 const { title, trail = [], wide = false } = Astro.props;
 // A trail that is only the word ClinX, with no link, repeats the header. A section
 // front page passes it; the title is the wayfinding.
-const crumbs = trail.length === 1 && trail[0].label === 'ClinX' && !trail[0].href ? [] : trail;
+const first = trail[0];
+const crumbs = trail.length === 1 && first !== undefined && first.label === 'ClinX' && !first.href ? [] : trail;
 ---
 
 <header class:list={['page-head', { wide }]}>

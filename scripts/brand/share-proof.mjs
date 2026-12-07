@@ -223,7 +223,7 @@ export function panels() {
     },
     methods: {
       kind: 'notes',
-      items: ['A filed figure is kept as filed.', 'Nothing is estimated.', 'A calculated figure says how it was calculated.'],
+      items: ['A filed figure stays as filed.', 'A small count is marked withheld.', 'An agency estimate is marked Estimated.'],
     },
     about: {
       kind: 'notes',

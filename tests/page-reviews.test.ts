@@ -3072,9 +3072,20 @@ describe('plain pages: the fast lane', () => {
       src('src/lib/mine.ts', 'export const A = "<script>go()</script>";');
       page("import { A } from '../../lib/mine';");
       plainRecord('support/index');
-      expect(problems(pin, 'support/index')).toMatch(/new file src\/lib\/mine\.ts has a style or script block/);
+      expect(problems(pin, 'support/index')).toMatch(/new file src\/lib\/mine\.ts imports another file or holds markup or style/);
+      // a new library file that pulls in a stylesheet, or a new .astro or .css file under src/lib
+      src('src/lib/mine.css', 'a { color: red; }');
+      src('src/lib/mine.ts', "import './mine.css';\nexport const A = 1;");
+      page("import { A } from '../../lib/mine';");
+      plainRecord('support/index');
+      expect(problems(pin, 'support/index')).toMatch(/new file src\/lib\/mine\.ts imports another file or holds markup or style|mine\.css is new since base/);
+      src('src/lib/Mine.astro', '<p style="color:red">Hi</p>');
+      page("import Mine from '../../lib/Mine.astro';");
+      plainRecord('support/index');
+      expect(problems(pin, 'support/index')).toMatch(/Mine\.astro is new since base/);
       // a new library file another page imports as well
       src('src/lib/mine.ts', 'export const A = 1;');
+      page("import { A } from '../../lib/mine';");
       src('src/pages/index.astro', "---\nimport Base from '../layouts/Base.astro';\nimport { A } from '../lib/mine';\n---\n<Base>Home {A}</Base>");
       plainRecord('support/index');
       expect(problems(pin, 'support/index')).toMatch(/new file src\/lib\/mine\.ts is used by other pages/);

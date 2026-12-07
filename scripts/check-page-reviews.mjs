@@ -2168,8 +2168,8 @@ export function plainClosureProblems(root, id, base, { inputs, commits, mainRef 
     const was = commits.show(base, f);
     if (was === now) continue;
     if (was !== null) { p.push(`plain refused: ${f} changed since base ${short}; a change to a file other pages use needs the full review`); continue; }
-    if (!/^src\/lib\//.test(f) || isData(f)) p.push(`plain refused: ${f} is new since base ${short}; only a new code file under src/lib/ may be part of a plain page`);
-    else if (/<(?:style|script)\b/i.test(now)) p.push(`plain refused: the new file ${f} has a style or script block`);
+    if (!/^src\/lib\/[^/]+\.(?:ts|js|mjs)$/.test(f) || isData(f)) p.push(`plain refused: ${f} is new since base ${short}; only a new script file (.ts, .js) directly under src/lib/ may be part of a plain page`);
+    else if (/<|\bstyle\b|set:html|\bimport\b|\brequire\s*\(/i.test(now)) p.push(`plain refused: the new file ${f} imports another file or holds markup or style; it needs the full review`);
     else if (otherUses(f)) p.push(`plain refused: the new file ${f} is used by other pages as well as this one`);
   }
   if (inputs.packages.length && commits.show(base, 'package-lock.json') !== readFileSync(join(root, 'package-lock.json'), 'utf8')) p.push(`plain refused: package-lock.json changed since base ${short}, and the template uses packages`);

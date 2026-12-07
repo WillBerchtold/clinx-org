@@ -1,10 +1,8 @@
 /**
  * The short address clinx.org/give, easy to type in a text message.
  *
- * A visitor is sent on to the sponsors page, which says what a gift pays for and holds the button
- * for a card payment. A service that draws a preview of a shared link reads this small page, so the
- * preview is the support card (public/brand/share/support.png, drawn with the other share cards).
- * The sponsors page uses that same card.
+ * A visitor is sent on to the card payment at once. A service that draws a preview of a shared
+ * link reads this small page, so the preview is the support card (public/brand/share/support.png).
  */
 
 /** Where a gift by card is made. The sponsors page links the same address. */
@@ -12,7 +10,6 @@ export const GIVE_ONCE_URL = 'https://buy.stripe.com/dRm5kD4WD9753L460wdZ600';
 
 export const GIVE_PATHS = ['/give', '/give/'] as const;
 
-const SPONSORS = '/sponsors/';
 const TITLE = 'Keep open 340B data free for clinics';
 const LINE = 'ClinX publishes open 340B and health-center data and free browser tools. Sponsors keep it free, with no ads.';
 const CARD = { url: 'https://clinx.org/brand/share/support.png', width: 1200, height: 630, alt: 'Keep open 340B data free for clinics. ClinX publishes open 340B and health-center data and free browser tools. Sponsors keep it free, with no ads.' };
@@ -37,10 +34,10 @@ export const GIVE_PAGE = `<!doctype html>
     <meta property="og:image:height" content="${CARD.height}" />
     <meta property="og:image:alt" content="${CARD.alt}" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta http-equiv="refresh" content="0; url=${SPONSORS}" />
+    <meta http-equiv="refresh" content="0; url=${GIVE_ONCE_URL}" />
   </head>
   <body>
-    <p><a href="${SPONSORS}">Support ClinX</a>.</p>
+    <p><a href="${GIVE_ONCE_URL}">Give once by card</a>.</p>
   </body>
 </html>
 `;

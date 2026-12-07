@@ -1,151 +1,112 @@
 {
   "template": "index",
-  "hash": "sha256:46032a412468a3af15b8bb422ff55eac5f7f76b3e00196ce2348b73a301cc6d0",
-  "date": "2026-12-04",
+  "hash": "sha256:ee7dd0bf0b73a25089c7458d47d69c4e0d4e1af10409e9e22983cb3c6cf04f83",
+  "date": "2026-12-07",
   "verdict": "PASS",
   "reviewer": {
     "role": "checker",
-    "agent": "checker-corr-rb-b",
-    "run": "a32edd94e59c714ff",
-    "date": "2026-12-04"
+    "agent": "checker-polish-grok",
+    "run": "checker-polish-grok-2026-12-07",
+    "date": "2026-12-07",
+    "model": "grok-4.7"
   },
   "builder": {
-    "agent": "git:2ef5f1d"
+    "agent": "git:2e14a15"
   },
   "samples": [
     "/"
   ],
-  "summary": "Delta over main's record (hash dd811f93..., a carry of the review at ade7b2ff... by run aecc9f58d635b4532). The diff changes the 'Every figure has a source' row (src/pages/index.astro line 148) and the WebSite description in the JSON-LD (src/lib/structured-data.ts siteNode); the shared footer gains a Corrections link. Both sentences match Methods and the Data page, and nothing else moved in the source, the shots or the measurements. Doubt: the guard refused my read-only diff of the two built pages, so 'nothing else moved' rests on the source diff, targeted greps of both builds and the new shots, not a byte comparison.",
-  "delta": {
-    "of": "sha256:ade7b2ffc2f9bcb39701f98a2b2ce4a375b226a141954a77e604f20ed88422a7",
-    "run": "aecc9f58d635b4532",
-    "diff": "03059b3..2ef5f1d",
-    "fixed": []
-  },
+  "summary": "Hub with four findings recomputed from src/data: 232,731 arrangements, 1,377 health centers, 251 bills, and 6 live states of 11 with a reporting law. The arrangements count and the state count carry the Calculated by ClinX tag. Block gaps between sections are 56 px and 32 px. No within-reach or six-figure wording on the built page.",
   "rubric": {
     "U1": {
       "result": "PASS",
-      "note": "carried from aecc9f58d635b4532; untouched by the diff. The new 1366 shot shows the same hero and reader line ('Clinic finance, compliance and operations staff use ClinX...')."
+      "note": "1366-light first screen (sample1-1366-light-first-screen.png) and measure.json firstScreenText: h1 'Open 340B and health-center data, and free tools that keep files on your computer.' The why paragraph names the 340B figures and the health-center records. The reader line names 'Clinic finance, compliance and operations staff' and the job (look up what was filed, work on their own reports). Same lines in the 1366-dark first screen."
     },
     "U2": {
       "result": "N/A",
-      "note": "carried from aecc9f58d635b4532; untouched by the diff. The home page is a hub, not a data page."
+      "note": "N/A is allowed because this is not a data page. KPage type is hub. The page states four findings and links out; it has no table, no year picker and no series. The map and the lists are the way into the data pages."
     },
     "U3": {
       "result": "PASS",
-      "note": "check-standard --browser --only / (all 87 kit pages): '87 kit page(s) from 23 template(s), 54 templates typed, text and browser. All checks pass.' The changed row still links /methods/; the four findings keep their source links (1366-light shot)."
+      "note": "Each finding in dist/index.html has one source link: 232,731 to /registry/ with the date 1 November 2026; 1,377 to /health-centers/records/; 251 to /bills/; 6 to /scorecard/. The map note links /scorecard/. No download sits on this page. Links in measure.json: total 40, external 0."
     },
     "U4": {
       "result": "PASS",
-      "note": "carried from aecc9f58d635b4532; untouched by the diff. The readout row still shows 6, 251, 3, 0, and the map line says six of eleven (1366-light shot)."
+      "note": "Four findings. Recomputed from src/data. Arrangements: src/data/registry/history.json has 203 months, last month 2026-11 at index 202, national.arrangements[202] = 232731, which monthLong renders as 1 November 2026. The page shows 232,731 and the tag Calculated by ClinX. Health centers: health-centers.csv has 6,821 header rows and 1,377 distinct health_center keys, and each key has exactly one row in its latest year, so the list length is 1,377. SOURCE.json years are 2021, 2022, 2023, 2024, 2025, and the line says 2021 to 2025. Not tagged calculated. Bills: src/data/bills/340b-bills.json bills array length 251. The page shows 251. Not tagged calculated. Live states: STATE_REGISTRY status live is RI, ID, ME, MN, OH, VT (6) and status law is CO, HI, IL, IN, WA (5). 6 + 5 = 11. The page shows 6 with the tag Calculated by ClinX, and the map line says six states of eleven with a reporting law. The two tagged figures are the arrangements count and the live-state count."
     },
     "U5": {
       "result": "PASS",
-      "note": "carried from aecc9f58d635b4532; untouched by the diff."
+      "note": "Built main has headings What ClinX does, Public filings in a form anyone can check, Public information about federally funded health centers, Small tools for the files a clinic keeps, How the work is done, and Built by someone who does the work. Each has a point sentence. The four findings each have a say line, not a bare number. Read in sample1-1366-light.png."
     },
     "S1": {
       "result": "PASS",
-      "note": "check-standard passes (as U3). Re-measured: gaps at 1366 are 56 px (4), 32 px (4), 16 px (18) and 14 px (2), the same steps as main's record. The longer row wraps to three lines at 1366 with row spacing unchanged (1366-light shot)."
+      "note": "html font-size 16 px. Measured stacked gaps at 1366: 56 px four times (hero to frame, findings to #work, #work to #ways, #ways to #maker; --s7 is 3.5 rem = 56 px), 32 px four times (section head to the first split, and between the three splits, and head to the rules list; --s6 = 32 px), 16 px between the head lines and between paragraphs (--s4). 8 px four times inside each finding (figure to say, say to source; --s2). 12 px twice, both p.k-note under a k-noted (--s3). 14 px twice, both inside the map (statemap-map to statemap-panel, and the svg to ul.legend); state-map.css sets those two gaps to 0.875 rem = 14 px. The same 14 px pair is at 375. Fractional gaps (102.2, 57.1, 33.2, 21.3, 12.5) are g.tile-g to g.tile-g inside the map svg, not gaps between the page's blocks. measure.json histogram matches: 56×4, 32×4, 16×18, 14×2."
     },
     "S2": {
       "result": "PASS",
-      "note": "Re-measured: noteGaps [] at 1366 and 375."
+      "note": "measure.json noteGaps is [] at 1366 and at 375. The two page notes (map note and tools note) both sit 12 px under the block above them. The four finding source lines each sit 8 px under the say line. Nothing is at 0 px or 1 px."
     },
     "S3": {
       "result": "PASS",
-      "note": "carried from aecc9f58d635b4532; untouched by the diff. The page form in the 1366-light and 375-dark shots is as in main's record."
+      "note": "Hub form: hero head, findings row of four, then the sections. No side panel (type hub, alone). At 375 pageScrollWidth is 375. The map leads and the group list follows it in the HTML. No second box around the findings row. Read sample1-1366-light.png and the 1366-dark first screen."
     },
     "T1": {
       "result": "PASS",
-      "note": "Re-measured: pageScrollWidth 375 at 375 and 1366 at 1366; scrollers [] and tooWide []."
+      "note": "measure.json overflow: 1366-light pageScrollWidth 1366, viewport 1366, scrollers [], tooWide []. 375-light pageScrollWidth 375, viewport 375, scrollers [], tooWide []. Re-checked scrollWidth 375 at a 375 px viewport."
     },
     "T2": {
       "result": "N/A",
-      "note": "No table: measure.json tables [] at both widths."
+      "note": "N/A is allowed because the page has no table. measure.json tables is [] at 1366 and at 375."
     },
     "D1": {
       "result": "PASS",
-      "note": "Re-measured: no dollar figures (withCents 0, longTails [], noCents [])."
+      "note": "measure.json dollars at 1366 and 375: withCents 0, longTails [], noCents []. No dollar figure in the built main text."
     },
     "D2": {
       "result": "PASS",
-      "note": "Re-measured: jsOff 4,515 characters with and without scripts; figuresMissingWithoutJs []."
+      "note": "measure.json jsOff: textLengthWithJs 4657, textLengthWithoutJs 4657, figuresMissingWithoutJs []. The four findings are in the static HTML."
     },
     "D3": {
       "result": "PASS",
-      "note": "carried from aecc9f58d635b4532; the shared footer now also links /corrections/ (one link, built page)."
+      "note": "The page is the home page, one click from the wordmark. The menu in the 1366 shots lists 340B, Health centers, Data, Methods, Tools, Writing, About and Contact. Each finding and section links its page. asideNav is true in measure.json because the map panel is present; the page is the hub, so it has no section side panel."
     },
     "D4": {
       "result": "PASS",
-      "note": "carried from aecc9f58d635b4532; untouched by the diff. The map still leads and the list follows (1366-light and 375-dark shots); atlas-map stylesheet still loaded."
+      "note": "The state entry is the tile map (svg.atlas-map.statemap-svg, scorecardMapSvg) and then the list What states make public. Seen in sample1-1366-light.png: map on the right of the open-data split, legend In the scorecard / Has a 340B reporting law / Neither, then the grouped state names."
     },
     "Q1": {
       "result": "PASS",
-      "note": "carried from aecc9f58d635b4532; untouched by the diff. The new 1366 shot differs from main's only in the longer row and the footer link."
+      "note": "Put sample1-1366-light.png beside /tmp/review-shots/shared/site/02ea1f147d7e/after/registry/1366-light.jpg and writing_whose-pharmacies/1366-light.jpg. Same header and display type. The four findings are labelled readout figures, as the registry's 232,731 row is. The tile map carries which states are in the scorecard, as the registry's chart carries the count over time. Hierarchy (hero, findings, section, point) matches. Nothing on the home page is plainly below those two."
     },
     "Q2": {
       "result": "PASS",
-      "note": "Re-measured: radii 4, 6, 8, 10 px only."
+      "note": "measure.json 1366-light radii: 4 px (5, span.k-tag.is-calc), 6 px (18), 8 px (11), 10 px (2). 375-light radii are 6, 10, 4 and 8 px. No 999 px and no 50%. The nine buttons in main at 1366 are each 44 px tall, radius 6 px, 16 px type. Legend swatches are not filled circles in the radii list."
     },
     "Q3": {
       "result": "PASS",
-      "note": "Re-measured: lowContrastCount 0 in all four views. The changed row and the footer link read in the 375-dark shot."
+      "note": "measure.json lowContrastCount is 0 for 1366-light, 1366-dark, 375-light and 375-dark. lowContrast arrays are empty. Read sample1-1366-dark-first-screen.png: light text on the dark ground, the accent words in the title, and the Calculated by ClinX tags stay readable. No light-theme box left on the dark first screen."
     },
     "Q4": {
       "result": "PASS",
-      "note": "Changed row (built page): 'Every record is read twice and the two reads are compared. Filed figures are kept as filed and nothing is estimated. Measures are calculated from the filed figures, and small patient counts are withheld.' Checked against claims row C28: Methods line 192 withholds a patient count from 1 to 15 ('Withheld by ClinX') and states the second read; the Data lede (line 77) says filed figures are kept as filed and measures are calculated from them. The WebSite JSON-LD description now tells filed, calculated and group-total figures apart (once in dist/index.html), as the 4 Dec log entry under / says. 'Nothing is corrected or estimated' appears nowhere on the built page. Lows F1 and F2 carried."
+      "note": "Grep of dist/index.html for 'within reach' and 'six-figure': no matches. The reader line, the four say lines and the map line 'Six states are in the scorecard, of eleven with a reporting law.' are each said once. 6 live + 5 law = 11, counted from STATE_REGISTRY."
     }
   },
-  "findings": [
-    {
-      "id": "F1",
-      "item": "Q4",
-      "level": "low",
-      "where": "/ , map line under the map ('Six states are in the scorecard, of eleven with a reporting law.')",
-      "what": "Carried from aecc9f58d635b4532; untouched by the diff. All 11 marked states carry the class 'tip', but the home map passes no state cards. So while the pointer or keyboard is on any of them, the rule '.statemap:has(.tip:is(:hover, :focus-visible)) .statemap-rest { visibility: hidden }' hides the line and nothing replaces it. A pointed-at law state also gets the accent hover outline although it is not a link."
-    },
-    {
-      "id": "F2",
-      "item": "Q3",
-      "level": "low",
-      "where": "/ , map, Hawaii, at 1366 and 375, light and dark",
-      "what": "Carried from aecc9f58d635b4532; untouched by the diff. Hawaii's dashed edge, the key's sign for a law state, can be seen only with effort at the outline map's scale; a larger inset or a dashed box around the HI code would carry the key better."
-    }
-  ],
   "shots": {
     "1366-light": {
-      "path": "templates/index/f5b04fdae530/1366-light.jpg",
-      "sha256": "sha256:5bfec2fee68f322a992ae851aebbd8f5ba72f1945b4a14d240c13eae272ff7f8"
+      "path": "templates/index/ee7dd0bf0b73/1366-light.jpg",
+      "sha256": "sha256:986cf9766534b7683b0b4c34fdb7a682db00f91222dfa2c83ac120a028888557"
     },
     "1366-dark": {
-      "path": "templates/index/f5b04fdae530/1366-dark.jpg",
-      "sha256": "sha256:e948da17da88ef5c07c1a948a5061a451678d97a28c742b31cb8c7a29e967d6c"
+      "path": "templates/index/ee7dd0bf0b73/1366-dark.jpg",
+      "sha256": "sha256:486b42c0b35cb907757f3e190985f258f6801e58c7b95b4f2ecbc7ab5cdac24e"
     },
     "375-light": {
-      "path": "templates/index/f5b04fdae530/375-light.jpg",
-      "sha256": "sha256:b8fc33dafb18c899155d335c7a587314070628235c4e98e60308912c117517a7"
+      "path": "templates/index/ee7dd0bf0b73/375-light.jpg",
+      "sha256": "sha256:7241f7009f7e40ae350d74ec770e27e387e815908fb08d670723e422e38a9a4d"
     },
     "375-dark": {
-      "path": "templates/index/f5b04fdae530/375-dark.jpg",
-      "sha256": "sha256:ca175e32ed1dd5b6d22a0d0453a0f31baf422af8c1adf5538c8690b6b485cedd"
-    }
-  },
-  "signed": "checker checker-corr-rb-b, Fri Dec 4 19:54:37 EST 2026",
-  "carry": {
-    "from": "sha256:4c21e84801b17cc495b76421c854deedd3f268dc1bd819b218b5c2cff16e5314",
-    "reviewedAt": "sha256:f5b04fdae530a50f7928ef9c6745bd988cd21bc1d04f69cf2bdc69a496fbd482",
-    "base": "be8f32a93ef2a8dafb5380fff3ddfba3d0f648a8",
-    "head": "dcaa3c080cf853318eb3c8907b222b192911c790",
-    "output": "identical",
-    "baseDigest": "sha256:9a85af718e0f032cf5079067c3ca6d8ca2acb3661b3f3bc2ef396f8a06e8f1d2",
-    "digest": "sha256:9a85af718e0f032cf5079067c3ca6d8ca2acb3661b3f3bc2ef396f8a06e8f1d2",
-    "context": "sha256:3f69a217391e338c41cf9c2fbf13b45f216786399334570e167f17ed65e35869",
-    "rerun": {
-      "role": "checker",
-      "agent": "checker-mn-b",
-      "run": "a0c5f75ec876022b4",
-      "date": "2026-12-04",
-      "outcome": "sha256:7a3c20c2ce3e15f2c96b0adb85e8277cfb29586ff468c8652a3a98390e4ade16"
+      "path": "templates/index/ee7dd0bf0b73/375-dark.jpg",
+      "sha256": "sha256:9bfd129332bbfb5cfb75b02d1c5e4d1221a86eb7e105163a4386a282c2607994"
     }
   }
 }

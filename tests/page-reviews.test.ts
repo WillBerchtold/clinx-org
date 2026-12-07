@@ -36,6 +36,11 @@ import {
   SHARED_FILES,
   SHARED_MIN,
   NO_REGRESSION_LABEL,
+  PLAIN_LABEL,
+  PLAIN_SHOT_KEYS,
+  PLAIN_SHARED_SAMPLES,
+  plainLinkLine,
+  plainSourceOk,
   SHARED_SAMPLES,
   checkReviews,
   sampleSlug,
@@ -2875,6 +2880,203 @@ describe('carry-forward across a change readers cannot see, or see only as rewor
       git('update-ref', 'refs/heads/main', git('rev-parse', `${base}~1`));
       carryAll();
       expect(stateOf('index').problems.join(' ')).toMatch(/is not on main/);
+    });
+  });
+});
+
+describe('plain pages: the fast lane', () => {
+  const plainRun = { role: 'checker', agent: 'checker-plain-1', run: 'd4e5f6a7b8c9d0e1f', date: TODAY };
+  const plainRubric = {
+    P1: { result: 'PASS', note: 'Reads correctly at 1366 and 375 px, light and dark.' },
+    P2: { result: 'PASS', note: 'Uses the kit and matches the neighbouring pages; nothing overlaps.' },
+    P3: { result: 'PASS', note: 'Every sentence is in the claims table; no outside figure.' },
+  };
+  const table = (template: string, sources: string[]): void =>
+    write(join(reviews, 'claims-tables', `${template.split('/')[0]}.json`), JSON.stringify({ template, covers: [`/${template.replace(/index$/, '')}`], pages: [`/${template.replace(/index$/, '')}`], claims: sources.map((source, i) => ({ id: `C${i + 1}`, page: '/', text: 'A sentence.', source, check: 'Read it.' })) }));
+  const plainShots = (id: string, hash: string): Record<string, { path: string; sha256: string }> => {
+    const out: Record<string, { path: string; sha256: string }> = {};
+    for (const key of PLAIN_SHOT_KEYS) {
+      const path = `templates/${id}/${hash.slice(7, 19)}/${key}.jpg`;
+      write(join(shotsDir, path), `jpg ${key}`);
+      out[key] = { path, sha256: sha(`jpg ${key}`) };
+    }
+    return out;
+  };
+  const plainRecord = (id: string, over: Record<string, unknown> = {}): void => {
+    const hash = templateInputs(root, id).hash;
+    write(join(reviews, recordPathOf(id)), JSON.stringify({ template: id, hash, date: TODAY, kind: 'plain', verdict: 'PASS', reviewer: plainRun, builder: { agent: 'git:abc1234' }, samples: ['/support/'], rubric: plainRubric, shots: plainShots(id, hash), ...over }));
+  };
+  const addSupport = (): void => {
+    src('src/lib/support.ts', 'export const URL = "https://example.org/give";');
+    src('src/pages/support/index.astro', "---\nimport Base from '../../layouts/Base.astro';\nimport { URL } from '../../lib/support';\n---\n<Base>Support {URL}</Base>");
+  };
+  const find = (pin: string, id: string) => check(pin).find((r) => r.id === id && r.kind !== 'claims')!;
+
+  describe('a plain template', () => {
+    it('passes with a claims table that cites only ClinX\'s statement or a file in the repository', () => {
+      const pin = freeze();
+      addSupport();
+      table('support/index', ["ClinX's statement", 'src/lib/support.ts (URL)']);
+      plainRecord('support/index');
+      const r = find(pin, 'support/index');
+      expect(r.problems).toEqual([]);
+      expect(r.state).toBe('pass');
+      expect(r.label).toBe(PLAIN_LABEL);
+      expect(PLAIN_LABEL).toBe('pass (plain)');
+    });
+
+    it('blocks a plain record on a claims template', () => {
+      const pin = freeze();
+      table('registry/index', ["ClinX's statement"]);
+      src('src/pages/registry/index.astro', "---\nimport Base from '../../layouts/Base.astro';\n---\n<Base>Registry changed</Base>");
+      plainRecord('registry/index');
+      expect(find(pin, 'registry/index').state).toBe('block');
+      expect(problems(pin, 'registry/index')).toMatch(/claims template/);
+    });
+
+    it.each(['https://www.hrsa.gov/opa', 'HRSA UDS 2024', 'src/missing.ts', 'src/../package.json'])('blocks a claims table that names the source %s', (source) => {
+      const pin = freeze();
+      addSupport();
+      table('support/index', ["ClinX's statement", source]);
+      plainRecord('support/index');
+      expect(state(pin)['support/index']).toBe('block');
+      expect(problems(pin, 'support/index')).toMatch(/outside source/);
+    });
+
+    it('blocks a template with no claims table', () => {
+      const pin = freeze();
+      addSupport();
+      plainRecord('support/index');
+      expect(problems(pin, 'support/index')).toMatch(/no claims table/);
+    });
+
+    it('blocks a record with the wrong items, a missing screenshot, the builder as reviewer, or more than three samples', () => {
+      const pin = freeze();
+      addSupport();
+      table('support/index', ["ClinX's statement"]);
+      plainRecord('support/index', { rubric: { ...plainRubric, U1: { result: 'PASS', note: 'x' } } });
+      expect(problems(pin, 'support/index')).toMatch(/U1 is not a plain item/);
+      plainRecord('support/index', { rubric: { ...plainRubric, P3: { result: 'FAIL', note: 'x', fix: ['y'] } } });
+      expect(problems(pin, 'support/index')).toMatch(/P3 must be PASS/);
+      const hash = templateInputs(root, 'support/index').hash;
+      const some = plainShots('support/index', hash);
+      delete some['375-dark'];
+      plainRecord('support/index', { shots: some });
+      expect(problems(pin, 'support/index')).toMatch(/screenshot 375-dark is missing/);
+      plainRecord('support/index', { shots: { ...plainShots('support/index', hash), '1366-dark': { path: 'x', sha256: sha('x') } } });
+      expect(problems(pin, 'support/index')).toMatch(/1366-dark is not one a plain record holds/);
+      plainRecord('support/index', { reviewer: { ...plainRun, agent: 'git:abc1234' } });
+      expect(problems(pin, 'support/index')).toMatch(/reviewer is the agent that built/);
+      plainRecord('support/index', { samples: ['/a/', '/b/', '/c/', '/d/'] });
+      expect(problems(pin, 'support/index')).toMatch(/one to three/);
+    });
+
+    it('blocks once the page changes after the review', () => {
+      const pin = freeze();
+      addSupport();
+      table('support/index', ["ClinX's statement"]);
+      plainRecord('support/index');
+      expect(state(pin)['support/index']).toBe('pass');
+      src('src/lib/support.ts', 'export const URL = "https://example.org/other";');
+      expect(state(pin)['support/index']).toBe('block');
+      expect(problems(pin, 'support/index')).toMatch(/changed since it was reviewed/);
+    });
+
+    it('reads sources: the statement, repository files with a trailing note, and nothing else', () => {
+      src('src/lib/support.ts', 'x');
+      src('wrangler.jsonc', '{}');
+      expect(plainSourceOk("ClinX's statement", root)).toBe(true);
+      expect(plainSourceOk('src/lib/support.ts', root)).toBe(true);
+      expect(plainSourceOk('src/lib/support.ts (URL, OTHER)', root)).toBe(true);
+      expect(plainSourceOk('wrangler.jsonc (headers)', root)).toBe(true);
+      expect(plainSourceOk('https://example.org/x', root)).toBe(false);
+      expect(plainSourceOk('HRSA UDS 2024', root)).toBe(false);
+      expect(plainSourceOk('reviews/README.md', root)).toBe(false);
+      expect(plainSourceOk(undefined as unknown as string, root)).toBe(false);
+    });
+  });
+
+  describe('a plain shared record', () => {
+    const baseShared = '{"shared":"site","verdict":"PASS"}';
+    const plainShared = (over: Record<string, unknown> = {}): void => {
+      const hash = sharedInputs(root).hash;
+      const shotsOf: Record<string, { path: string; sha256: string }> = {};
+      for (const route of PLAIN_SHARED_SAMPLES)
+        for (const key of PLAIN_SHOT_KEYS) {
+          const path = `shared/site/${hash.slice(7, 19)}/after/${sampleSlug(route)}/${key}.jpg`;
+          write(join(shotsDir, path), `jpg after ${route} ${key}`);
+          shotsOf[`after/${sampleSlug(route)}/${key}`] = { path, sha256: sha(`jpg after ${route} ${key}`) };
+        }
+      write(join(reviews, recordPathOf('site', 'shared')), JSON.stringify({ shared: 'site', hash, date: TODAY, kind: 'plain', verdict: 'PASS', reviewer: plainRun, builder: { agent: 'git:abc1234' }, base: sweepBase, samples: PLAIN_SHARED_SAMPLES, rubric: plainRubric, shots: shotsOf, ...over }));
+    };
+    const head = "---\nimport '../styles/tokens.css';\n---\n<ul>\n";
+    const footer = head + '<li>\n<a href="/sponsors/">Support ClinX</a>\n</li>\n</ul>\n<slot />';
+    let pin: string;
+    const start = (): void => {
+      write(join(reviews, 'shared', 'site.json'), baseShared);
+      src('src/layouts/Base.astro', head + '</ul>\n<slot />');
+      pin = freeze();
+      repoOnce();
+    };
+
+    it('passes, for the shared review and the shared claims review, when the change adds only a link', () => {
+      start();
+      src('src/layouts/Base.astro', footer);
+      commit('footer link');
+      plainShared();
+      const shared = check(pin).find((r) => r.kind === 'shared')!;
+      expect(shared.problems).toEqual([]);
+      expect(shared.state).toBe('pass');
+      expect(shared.label).toBe(PLAIN_LABEL);
+      const claims = check(pin).find((r) => r.kind === 'claims' && r.id === 'shared/site')!;
+      expect(claims.state).toBe('pass');
+      expect(claims.label).toBe(PLAIN_LABEL);
+    });
+
+    it('blocks when a stylesheet changed in the diff, and names it', () => {
+      start();
+      src('src/layouts/Base.astro', footer);
+      src('src/styles/tokens.css', ':root{--space:4px}');
+      commit('footer link and a spacing change');
+      plainShared();
+      expect(sharedState(pin)).toBe('block');
+      expect(sharedWhy(pin)).toMatch(/src\/styles\/tokens\.css changed; a stylesheet or component change needs the full shared review/);
+      expect(check(pin).find((r) => r.kind === 'claims' && r.id === 'shared/site')!.state).not.toBe('pass');
+    });
+
+    it('blocks when a changed line is more than a link', () => {
+      start();
+      src('src/layouts/Base.astro', footer.replace('<slot />', '<p>Gifts of $5 or more</p>\n<slot />'));
+      commit('a sentence');
+      plainShared();
+      expect(sharedState(pin)).toBe('block');
+      expect(sharedWhy(pin)).toMatch(/not a link or a link's label/);
+    });
+
+    it('blocks a base that is not on main, and samples other than the fixed two', () => {
+      start();
+      src('src/layouts/Base.astro', footer);
+      const own = commit('footer link');
+      plainShared({ base: own });
+      expect(sharedWhy(pin)).toMatch(/not on main/);
+      plainShared({ samples: ['/'] });
+      expect(sharedWhy(pin)).toMatch(/samples must be exactly/);
+    });
+
+    it('reads which changed lines are links', () => {
+      expect(plainLinkLine('src/layouts/Base.astro', '  <li>')).toBe(true);
+      expect(plainLinkLine('src/layouts/Base.astro', '</li>')).toBe(true);
+      expect(plainLinkLine('src/layouts/Base.astro', '<a href="/sponsors/">Support ClinX</a>')).toBe(true);
+      expect(plainLinkLine('src/layouts/Base.astro', '<li><a href="https://example.org/x">Example</a></li>')).toBe(true);
+      expect(plainLinkLine('src/layouts/Base.astro', '')).toBe(true);
+      expect(plainLinkLine('src/lib/site.ts', "{ href: '/give/', label: 'Give' },")).toBe(true);
+      expect(plainLinkLine('src/layouts/Base.astro', "{ href: '/give/', label: 'Give' },")).toBe(false);
+      expect(plainLinkLine('src/lib/site.ts', "{ href: '/give/', label: 'Give', note: 'Gifts from $5' },")).toBe(false);
+      expect(plainLinkLine('src/layouts/Base.astro', '<a href="//evil.example/">x</a>')).toBe(false);
+      expect(plainLinkLine('src/layouts/Base.astro', '<a href="javascript:void(0)">x</a>')).toBe(false);
+      expect(plainLinkLine('src/layouts/Base.astro', '<a href="/x/" class="big">x</a>')).toBe(false);
+      expect(plainLinkLine('src/layouts/Base.astro', '<a href="/x/">{label}</a>')).toBe(false);
+      expect(plainLinkLine('src/layouts/Base.astro', '<script>go()</script>')).toBe(false);
     });
   });
 });

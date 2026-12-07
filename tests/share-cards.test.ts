@@ -3,6 +3,7 @@ import list from '../scripts/brand/share-cards.json';
 import drawn from '../scripts/brand/share-drawn.json';
 import { panels } from '../scripts/brand/share-proof.mjs';
 import { SHARE_CARDS, shareCard, shareCardFor } from '../src/lib/share-cards';
+import { STATE_REGISTRY } from '../src/lib/states';
 
 // The pictures are read as they are kept in the repository, as base64 text, and turned back into bytes.
 const pictures = import.meta.glob('../public/brand/**/*.png', { query: '?inline', import: 'default', eager: true }) as Record<string, string>;
@@ -59,7 +60,11 @@ describe('share cards', () => {
   it('was drawn from the figures the data holds now', () => {
     // If this fails, a figure moved. Draw the cards again: node scripts/brand/make-share-cards.mjs <playwright-core>.
     expect(drawn.cards).toEqual(panels());
-    for (const card of list.cards) expect(drawn.cards).toHaveProperty(card.panel);
+    for (const card of list.cards) expect(drawn.cards).toHaveProperty(card.id);
+  });
+
+  it('keeps the reporting-law states in step with the scorecard', () => {
+    expect([...list.bright].sort()).toEqual(Object.keys(STATE_REGISTRY).sort());
   });
 
   it('puts no count in a card, since a count goes out of date', () => {

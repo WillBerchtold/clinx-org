@@ -32,7 +32,7 @@ const here = fileURLToPath(new URL('.', import.meta.url));
 const out = resolve(here, '../../public/brand/share');
 const list = JSON.parse(readFileSync(join(here, 'share-cards.json'), 'utf8'));
 const drawn = panels();
-for (const card of list.cards) if (!drawn[card.panel]) throw new Error(`No figures for the ${card.id} card (panel ${card.panel})`);
+for (const card of list.cards) if (!drawn[card.id]) throw new Error(`No figures for the ${card.id} card`);
 const [toolsFolder, ...only] = process.argv.slice(2);
 if (!toolsFolder) {
   console.error('Give the folder where playwright-core is installed. See the top of this file.');
@@ -56,7 +56,7 @@ try {
     if (only.length > 0 && !only.includes(card.id)) continue;
     // A fresh page for each card, so the card handed in is the one the page draws.
     const page = await browser.newPage({ viewport: { width: list.width, height: list.height }, deviceScaleFactor: 1 });
-    await page.addInitScript((c) => { window.CARD = c; }, { ...card, panel: drawn[card.panel], where: card.id === 'home' ? 'clinx.org' : `clinx.org${card.paths[0]}` });
+    await page.addInitScript((c) => { window.CARD = c; }, { ...card, panel: drawn[card.id], where: card.id === 'home' ? 'clinx.org' : `clinx.org${card.paths[0]}` });
     await page.goto(pathToFileURL(join(here, 'share-cards.html')).href, { waitUntil: 'load' });
     await page.evaluate(() => document.fonts.ready);
     const file = join(out, `${card.id}.png`);

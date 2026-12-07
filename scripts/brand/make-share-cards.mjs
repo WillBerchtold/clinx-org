@@ -1,9 +1,12 @@
 // Draws every share card: the picture a link to a page of clinx.org shows when it is shared.
 //
 // In plain words: it opens scripts/brand/share-cards.html once for each card listed in
-// scripts/brand/share-cards.json, fills in that card's words, and saves a 1200 by 630 picture to
-// public/brand/share/<id>.png. The pictures are kept in the repository, so a visitor and the site's
-// build never need this script. Run it only when a card's words or the look change.
+// scripts/brand/share-cards.json, fills in that card's words and the figures read from the
+// repository by scripts/brand/share-proof.mjs, and saves a 1200 by 630 picture to
+// public/brand/share/<id>.png. It also writes scripts/brand/share-drawn.json, the figures those
+// pictures were drawn from. A test fails when the data has moved on and the pictures have not.
+// The pictures are kept in the repository, so a visitor and the site's build never need this
+// script. Run it when a card's words, the look, or the underlying figures change.
 //
 // What it needs, none of which is part of the site's own packages:
 //   1. Node 22 or newer, and `npm ci` run once in this repository (the cards load the two typefaces from node_modules).
@@ -18,18 +21,18 @@
 //
 // It makes no network request. Look at every picture it writes before you commit it.
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { panels } from './share-proof.mjs';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = resolve(here, '../../public/brand/share');
 const list = JSON.parse(readFileSync(join(here, 'share-cards.json'), 'utf8'));
-// The outlines of the states, read from the same file the site's map is drawn from.
-const shapes = Object.fromEntries([...readFileSync(resolve(here, '../../src/lib/state-shapes.ts'), 'utf8').matchAll(/^  ([A-Z]{2}): \{ d: '([^']+)'/gm)].map(([, code, d]) => [code, d]));
-if (Object.keys(shapes).length !== 51) throw new Error('src/lib/state-shapes.ts should hold 51 outlines');
+const drawn = panels();
+for (const card of list.cards) if (!drawn[card.panel]) throw new Error(`No figures for the ${card.id} card (panel ${card.panel})`);
 const [toolsFolder, ...only] = process.argv.slice(2);
 if (!toolsFolder) {
   console.error('Give the folder where playwright-core is installed. See the top of this file.');
@@ -47,13 +50,13 @@ function browserProgram() {
 }
 
 mkdirSync(out, { recursive: true });
-const browser = await chromium.launch({ executablePath: browserProgram(), args: ['--allow-file-access-from-files'] });
+const browser = await chromium.launch({ executablePath: browserProgram(), args: ['--no-sandbox', '--disable-dev-shm-usage', '--allow-file-access-from-files'] });
 try {
   for (const card of list.cards) {
     if (only.length > 0 && !only.includes(card.id)) continue;
     // A fresh page for each card, so the card handed in is the one the page draws.
     const page = await browser.newPage({ viewport: { width: list.width, height: list.height }, deviceScaleFactor: 1 });
-    await page.addInitScript((c) => { window.CARD = c; }, { ...card, bright: list.bright, shapes, where: card.id === 'home' ? 'clinx.org' : `clinx.org${card.paths[0]}` });
+    await page.addInitScript((c) => { window.CARD = c; }, { ...card, panel: drawn[card.panel], where: card.id === 'home' ? 'clinx.org' : `clinx.org${card.paths[0]}` });
     await page.goto(pathToFileURL(join(here, 'share-cards.html')).href, { waitUntil: 'load' });
     await page.evaluate(() => document.fonts.ready);
     const file = join(out, `${card.id}.png`);
@@ -66,6 +69,7 @@ try {
     }
     console.log(`${card.id}.png ${(statSync(file).size / 1024).toFixed(0)} KB`);
   }
+  if (only.length === 0) writeFileSync(join(here, 'share-drawn.json'), `${JSON.stringify({ cards: drawn }, null, 2)}\n`);
 } finally {
   await browser.close();
 }

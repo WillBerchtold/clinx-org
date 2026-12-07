@@ -505,11 +505,13 @@ const parts = [
         </div>
         <div>
           <h3>The pairs of states</h3>
+          <div class="rx-scroll">
           <table class="rx-mini rx-pairs">
             <caption class="visually-hidden">Arrangements across a state line, by pair of states, {monthLong(last)}</caption>
             <thead><tr><th scope="col">Entity's state</th><th scope="col">Pharmacy's state</th><th scope="col">Arrangements</th></tr></thead>
             <tbody>{pairs.map((p) => <tr><td>{p.from}</td><td>{p.to}</td><td>{fmt(p.n)}</td></tr>)}</tbody>
           </table>
+          </div>
         </div>
       </div>
       </div>
@@ -529,11 +531,13 @@ const parts = [
         <ul class="rx-legend">{chainSeries.map((s) => <li><span class={`rx-key s${s.slot}`} aria-hidden="true"></span>{s.label}</li>)}</ul>
         <figcaption>Groups are read from each pharmacy's name and the name it does business as, in the registry. Mail-order and specialty: Express Scripts and Accredo, Optum, AcariaHealth, CenterWell. Other: every pharmacy whose name names none of these.</figcaption>
       </figure>
+      <div class="rx-scroll">
       <table class="rx-mini rx-mail">
         <caption>Mail-order and specialty, {monthLong(last)}</caption>
         <thead><tr><th scope="col">Group</th><th scope="col">Pharmacies</th><th scope="col">Arrangements</th><th scope="col">For each pharmacy</th></tr></thead>
         <tbody>{mail.map(([g, d]) => <tr><td>{g}</td><td>{fmt(d.pharmacies)}</td><td>{fmt(d.arrangements)}</td><td>{fmt(d.arrangements / Math.max(d.pharmacies, 1))}</td></tr>)}</tbody>
       </table>
+      </div>
     </div>
   </section>
 

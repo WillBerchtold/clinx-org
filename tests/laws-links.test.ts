@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { lawsLinkProblems, parseTree, savedTextLinks } from '../scripts/laws-links.mjs';
 
-const BASE = 'https://github.com/VVillBerchtold/clinx-340b/blob';
+const BASE = 'https://github.com/WillBerchtold/clinx-340b/blob';
 const link = (ref: string, path: string) => `<a href="${BASE}/${ref}/${path}">Saved copy</a>`;
 const TREE = parseTree('# files\ntag v1.2.0\ncommit abc\nsources/laws/ri/a.txt\nsources/laws/ri/a.more.txt\nsources/laws/ma/b.txt\n');
 const LAWS = [

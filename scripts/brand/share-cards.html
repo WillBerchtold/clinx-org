@@ -1,15 +1,12 @@
 <!doctype html>
 <!--
   The template for every share card: the picture a link to a page of clinx.org shows when it is shared.
-  It draws one card, 1200 by 630. The words come from scripts/brand/share-cards.json. The script
-  scripts/brand/make-share-cards.mjs opens this file once for each card, passes the card in as
-  window.CARD and saves a picture; you do not open this file by hand.
-  The name at the top is the drawn wordmark (public/brand/clinx-wordmark-on-dark.svg, from build.mjs).
-  The map is the site's state map with no letters, from the outlines in src/lib/state-shapes.ts. The
-  bright states are the ones with a 340B reporting law, listed as "bright" in share-cards.json, and
-  they are the same on every card.
-  The look follows the home page in its dark setting: the same night colour, the same two typefaces,
-  white words with the lilac accent.
+  It draws one card, 1200 by 630, in the site's light palette. The words come from
+  scripts/brand/share-cards.json. The figures on the right come from scripts/brand/share-proof.mjs,
+  passed in as window.CARD.panel. scripts/brand/make-share-cards.mjs opens this file once for each
+  card and saves a picture. You do not open this file by hand.
+  One wordmark. No map. A headline that says what the page is, and either proof figures read from
+  the repository or three lines that say what that page holds.
 -->
 <html lang="en">
 <head>
@@ -20,49 +17,68 @@
 @font-face { font-family: 'Instrument Sans'; font-weight: 400 700; src: url('../../node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2') format('woff2'); }
 * { box-sizing: border-box; margin: 0; }
 html, body { width: 1200px; height: 630px; }
-body { background: #080a1a; color: #f1f2fb; font-family: 'Instrument Sans', system-ui, sans-serif; position: relative; overflow: hidden; -webkit-font-smoothing: antialiased; }
-/* Everything the eye reads sits inside the safe area: 72px from the left and right edges, 60px from the top and bottom. */
-.say { position: absolute; left: 72px; top: 60px; bottom: 60px; width: 600px; display: flex; flex-direction: column; }
-.mark { height: 34px; align-self: flex-start; }
-.kicker { margin-top: auto; padding-top: 32px; display: flex; align-items: center; gap: 12px; font: 700 22px/1 'Instrument Sans', sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: #8f96ff; }
-.kicker i { width: 10px; height: 10px; border-radius: 50%; background: #8f96ff; }
-h1 { font: 800 120px/0.92 'Bricolage Grotesque', sans-serif; letter-spacing: -0.04em; margin-top: 22px; }
-h1.long { font-size: 62px; line-height: 0.98; letter-spacing: -0.035em; }
-h1.mid { font-size: 96px; }
-h1 span { color: #8f96ff; }
-p { font: 500 28px/1.35 'Instrument Sans', sans-serif; color: #b6bad9; margin-top: 26px; max-width: 580px; }
-.where { margin-top: auto; padding-top: 24px; font: 600 24px/1 ui-monospace, 'SF Mono', Menlo, monospace; color: #f1f2fb; display: flex; align-items: center; gap: 14px; }
-.where i { width: 12px; height: 12px; border-radius: 50%; background: #8f96ff; box-shadow: 0 0 0 6px rgba(143, 150, 255, 0.22); }
-svg { position: absolute; right: 48px; top: 50%; translate: 0 -50%; width: 440px; height: auto; fill: #8f96ff; stroke: #080a1a; stroke-width: 1.6; stroke-linejoin: round; }
+body {
+  background: #f4f5fc;
+  color: #0b0d24;
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 392px;
+  column-gap: 40px;
+  padding: 56px 60px 48px;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  color-scheme: light;
+}
+.say { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.mark { height: 34px; width: auto; align-self: flex-start; }
+.kicker { margin-top: 36px; font: 650 15px/1 'Instrument Sans', sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: #51567a; }
+.kicker:empty { display: none; }
+h1 { margin-top: 14px; font: 760 54px/1.02 'Bricolage Grotesque', sans-serif; letter-spacing: -0.035em; text-wrap: balance; }
+.kicker:empty + h1 { margin-top: 40px; }
+h1.long { font-size: 42px; letter-spacing: -0.03em; }
+h1.mid { font-size: 48px; }
+p.line { margin-top: 18px; max-width: 34em; font: 500 22px/1.35 'Instrument Sans', sans-serif; color: #51567a; text-wrap: pretty; }
+.where { margin-top: auto; padding-top: 24px; font: 600 18px/1 ui-monospace, 'SF Mono', Menlo, monospace; color: #0b0d24; }
+.panel { align-self: center; background: #ffffff; border: 1px solid #d7daec; border-radius: 10px; padding: 8px 28px; }
+.stat { padding: 18px 0; border-top: 1px solid #d7daec; }
+.stat:first-child { border-top: 0; }
+.stat b { display: block; font: 760 46px/1 'Bricolage Grotesque', sans-serif; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.stat b.long { font-size: 34px; letter-spacing: -0.03em; }
+.stat span { display: block; margin-top: 6px; font: 500 16px/1.3 'Instrument Sans', sans-serif; color: #51567a; }
+.notes { padding: 22px 28px; }
+.notes p { display: flex; gap: 14px; align-items: flex-start; padding: 14px 0; border-top: 1px solid #d7daec; font: 560 20px/1.3 'Instrument Sans', sans-serif; }
+.notes p:first-child { border-top: 0; }
+.notes i { flex: none; width: 8px; height: 8px; margin-top: 0.45em; border-radius: 2px; background: #3437e6; }
 </style>
 </head>
 <body>
 <div class="say">
-  <img class="mark" src="../../public/brand/clinx-wordmark-on-dark.svg" alt="ClinX">
-  <div class="kicker"><i></i><span id="kicker"></span></div>
+  <img class="mark" src="../../public/brand/clinx-wordmark-on-light.svg" alt="ClinX">
+  <div class="kicker" id="kicker"></div>
   <h1 id="title"></h1>
-  <p id="line"></p>
-  <div class="where"><i></i><span id="where"></span></div>
+  <p class="line" id="line"></p>
+  <div class="where" id="where"></div>
 </div>
-<svg id="map" viewBox="0 0 975 610" aria-hidden="true"></svg>
+<div class="panel" id="panel"></div>
 <script>
 const card = window.CARD;
-const bright = new Set(card.bright);
-// The faint states first, so the edge of a bright one is never under a neighbour.
-document.getElementById('map').innerHTML = Object.entries(card.shapes)
-  .sort(([a], [b]) => Number(bright.has(a)) - Number(bright.has(b)))
-  .map(([code, d]) => `<path d="${d}" fill-opacity="${bright.has(code) ? 0.92 : 0.2}"/>`).join('');
 const title = document.getElementById('title');
-if (card.accent && card.title.endsWith(card.accent)) {
-  title.append(card.title.slice(0, -card.accent.length));
-  const span = document.createElement('span');
-  span.textContent = card.accent;
-  title.append(span);
-} else title.textContent = card.title;
-title.className = card.title.length > 30 ? 'long' : card.title.length > 12 ? 'mid' : '';
-document.getElementById('kicker').textContent = card.kicker;
+title.textContent = card.title;
+title.className = card.title.length > 70 ? 'long' : card.title.length > 42 ? 'mid' : '';
+document.getElementById('kicker').textContent = card.kicker || '';
 document.getElementById('line').textContent = card.line;
 document.getElementById('where').textContent = card.where;
+const panel = document.getElementById('panel');
+const data = card.panel;
+if (data.kind === 'stats') {
+  panel.innerHTML = data.items.map((item) => {
+    const long = item.figure.length > 8 ? ' class="long"' : '';
+    return `<div class="stat"><b${long}>${item.figure}</b><span>${item.label}</span></div>`;
+  }).join('');
+} else {
+  panel.classList.add('notes');
+  panel.innerHTML = data.items.map((item) => `<p><i></i><span>${item}</span></p>`).join('');
+}
 </script>
 </body>
 </html>

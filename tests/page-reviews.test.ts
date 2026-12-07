@@ -846,7 +846,7 @@ describe('the repository wiring', () => {
   it('keeps a file used by more than 25 but at most SHARED_MIN templates in each template\'s own review', () => {
     // The kit's own files are used by 26 templates. They are not shared, so every template that uses them
     // has them in its review hash: a change to one re-keys each of those templates for its own review.
-    expect(SHARED_MIN).toBe(29);
+    expect(SHARED_MIN).toBe(28);
     // Every template that reaches a file at all (the full reach, shared files included) against the templates
     // whose review hash holds it: for a file used by 26 to SHARED_MIN templates the two lists must be the same.
     const uses = new Map<string, string[]>();

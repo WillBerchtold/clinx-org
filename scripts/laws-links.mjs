@@ -2,7 +2,7 @@
 // Pure functions, no Node imports, so tests/laws-links.test.ts can call them; scripts/check-laws-links.mjs
 // reads the built pages and the files and runs them.
 
-const LINK = /href="https:\/\/github\.com\/VVillBerchtold\/clinx-340b\/blob\/([^/"]+)\/(sources\/[^"]+)"/g;
+const LINK = /href="https:\/\/github\.com\/WillBerchtold\/clinx-340b\/blob\/([^/"]+)\/(sources\/[^"]+)"/g;
 
 /** Every saved-text link in one page's HTML, as { ref, path }. */
 export function savedTextLinks(html) {

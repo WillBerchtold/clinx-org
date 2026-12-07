@@ -20,7 +20,7 @@ describe('check-public-text', () => {
   });
 
   it('leaves plain uses alone', () => {
-    expect(terms('a.md', 'A hub page, the hub cards, "family": "xai", owner names, owner_type, VVillBerchtold, a magnum opus.')).toEqual([]);
+    expect(terms('a.md', 'A hub page, the hub cards, "family": "xai", owner names, owner_type, WillBerchtold, a magnum opus.')).toEqual([]);
     expect(terms('a.md', 'being an owner and operator of housing; the owner of the pharmacy')).toEqual([]);
   });
 

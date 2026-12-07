@@ -109,10 +109,10 @@ export const BRIEF_ID = /^brief-[a-z0-9][a-z0-9-]*$/;
 // file blocks until the shared review passes, and no longer re-keys every template. Data reached through
 // a shared file still counts in each template's hash.
 export const SHARED_UNIT = 'site';
-// 29, not 25 (4 Dec 2026): the 26th kit page put the kit's own files (KHead, KPage, kit.css) over 25. They
-// stay in the hash of each template that uses them, so each kit page's own review covers them; 29 keeps
-// PageHead (30 templates) and Arrow (41) in the shared unit, so nothing moves in or out of it.
-export const SHARED_MIN = 29;
+// 28, not 25: the kit's own files (KHead, KPage, kit.css) are used by 26 templates and stay in each of
+// those templates' reviews. 28 keeps PageHead (29 templates, since the home page stopped globbing the
+// tool pages) and Arrow in the shared unit, so nothing else moves in or out of it.
+export const SHARED_MIN = 28;
 export const SHARED_DIRS = [/^src\/styles\//, /^src\/components\//];
 export const SHARED_FILES = ['src/components/Arrow.astro', 'src/components/PageHead.astro', 'src/components/Wordmark.astro', 'src/styles/layout.css', 'src/styles/tokens.css'];
 export const ALWAYS_SHARED = [/^src\/layouts\//, /^src\/lib\/site\.ts$/];

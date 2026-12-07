@@ -5,6 +5,22 @@ import Base from '../../layouts/Base.astro';
 import Arrow from '../../components/Arrow.astro';
 import PageHead from '../../components/PageHead.astro';
 import { CLEANER_COPY, FILE_CHECK, SCHEDULE_DESIGNER } from '../../lib/site';
+import { copyShot, demoShot, fileShot, scheduleShot } from '../../lib/tool-shots';
+
+const schedule = scheduleShot();
+const file = await fileShot();
+const copy = await copyShot();
+const demo = demoShot();
+const COL = 52;
+const GAP = 5;
+const LABEL = 16;
+const HOUR = 11;
+const hours = (schedule.to - schedule.from) / 60;
+const svgW = schedule.days.length * COL + (schedule.days.length - 1) * GAP;
+const svgH = LABEL + hours * HOUR;
+const demoNote = demo.rowsRead === demo.counted
+  ? `Sample of ${demo.rowsRead.toLocaleString('en-US')} invented rows, in dollars and cents.`
+  : `Sample of ${demo.rowsRead.toLocaleString('en-US')} invented rows, ${demo.rows} counted, in dollars and cents.`;
 ---
 
 <Base title="Tools" crumbs={[{ name: 'Tools', path: '/tools/' }]} description="Small tools from ClinX for the work around clinic data. Each one runs in your browser and keeps your file on your computer.">
@@ -15,7 +31,20 @@ import { CLEANER_COPY, FILE_CHECK, SCHEDULE_DESIGNER } from '../../lib/site';
   <div class="tool-cards">
     <a class="card" href="/tools/schedule-designer/">
       <span class="label">Template week</span>
-      <span class="piece-steps" aria-hidden="true"><b>1</b><i></i><b>2</b><i></i><b>3</b><i></i><b>4</b></span>
+      <span class="tool-shot" aria-hidden="true">
+        <svg viewBox={`0 0 ${svgW} ${svgH}`} class="shot-week">
+          {schedule.days.map((day, i) => <text x={i * (COL + GAP) + COL / 2} y="11" text-anchor="middle">{day.label}</text>)}
+          {schedule.days.map((day, i) => day.blocks.map((block) => {
+            const y = LABEL + ((block.start - schedule.from) / 60) * HOUR;
+            const h = Math.max(2, (block.minutes / 60) * HOUR - 1);
+            return <rect x={i * (COL + GAP)} y={y} width={COL} height={h} rx="2" fill={`var(--sw-${block.colour})`} />;
+          }))}
+        </svg>
+        <span class="shot-legend">
+          {schedule.legend.map((item) => <span><i class={`sw-${item.colour}`}></i>{item.label}</span>)}
+        </span>
+        <span class="shot-note">Sample clinic. {schedule.name}, {schedule.role.toLowerCase()}: {schedule.actual} of {schedule.target} slots, {schedule.verdict.toLowerCase()}.</span>
+      </span>
       <span>
         <strong>{SCHEDULE_DESIGNER}</strong>
         <p>A template week for each person in a clinic, with the appointments and hours counted as you build it.</p>
@@ -24,7 +53,13 @@ import { CLEANER_COPY, FILE_CHECK, SCHEDULE_DESIGNER } from '../../lib/site';
     </a>
     <a class="card" href="/tools/cleaner-copy/">
       <span class="label">Workbooks and CSV files</span>
-      <span class="piece-steps" aria-hidden="true"><b>1</b><i></i><b>2</b><i></i><b>3</b><i></i><b>4</b></span>
+      <span class="tool-shot" aria-hidden="true">
+        <span class="shot-sheet">{copy.sheet}</span>
+        <span class="shot-cols">
+          {copy.columns.map((column) => <span><b>{column.heading}</b><i>{column.holds}</i></span>)}
+        </span>
+        <span class="shot-note">Sample workbook. Headings on {copy.sheet}, and what each column holds. A copy keeps the headings and replaces the values under them.{copy.columnCount > copy.columns.length ? ` First ${copy.columns.length} of ${copy.columnCount} columns.` : ''}</span>
+      </span>
       <span>
         <strong>{CLEANER_COPY}</strong>
         <p>A copy of your report with the same sheets, headings and formulas, and randomized values in the columns you choose.</p>
@@ -33,7 +68,18 @@ import { CLEANER_COPY, FILE_CHECK, SCHEDULE_DESIGNER } from '../../lib/site';
     </a>
     <a class="card" href="/tools/file-check/">
       <span class="label">Workbooks and CSV files</span>
-      <span class="piece-steps" aria-hidden="true"><b>1</b><i></i><b>2</b><i></i><b>3</b></span>
+      <span class="tool-shot" aria-hidden="true">
+        <span class="shot-finds">
+          {file.findings.map((finding) => (
+            <span>
+              <i>{finding.weight}</i>
+              <b>{finding.title}</b>
+              <em>{finding.say}</em>
+            </span>
+          ))}
+        </span>
+        <span class="shot-note">Sample workbook, {file.sheets} sheets and {file.rows} rows. Showing {file.findings.length} of {file.found} things found.</span>
+      </span>
       <span>
         <strong>{FILE_CHECK}</strong>
         <p>A list of what in your report will trip up a script or a pivot table, with the cells each thing is in and what to do about it.</p>
@@ -42,7 +88,15 @@ import { CLEANER_COPY, FILE_CHECK, SCHEDULE_DESIGNER } from '../../lib/site';
     </a>
     <a class="card" href="/writing/no-phi/demo/">
       <span class="label">Working demo</span>
-      <span class="piece-zero" aria-hidden="true">0</span>
+      <span class="tool-shot" aria-hidden="true">
+        <span class="shot-tiles">
+          <span><b>{demo.rows}</b><i>rows counted</i></span>
+          <span><b>{demo.paid}</b><i>paid</i></span>
+          <span><b>{demo.cost}</b><i>acquisition cost</i></span>
+          <span><b>{demo.margin}</b><i>margin, paid minus cost</i></span>
+        </span>
+        <span class="shot-note">{demoNote}</span>
+      </span>
       <span>
         <strong>Totals from your file</strong>
         <p>Reads a sample claims file in your browser, shows the totals, and counts every request it makes while it works.</p>
@@ -50,5 +104,5 @@ import { CLEANER_COPY, FILE_CHECK, SCHEDULE_DESIGNER } from '../../lib/site';
       <span class="tool-go">Open the demo <Arrow /></span>
     </a>
   </div>
-  <p class="tools-note">These pages cannot open a connection, so a file you choose has no way to leave your computer. The articles under <a href="/writing/">Writing</a> explain how that is done and how to check it.</p>
+  <p class="tools-note">The pictures are each tool's built-in sample, worked out by the same code the tool runs. The names, visits and amounts in them are invented. These pages cannot open a connection, so a file you choose has no way to leave your computer. The articles under <a href="/writing/">Writing</a> explain how that is done and how to check it.</p>
 </Base>

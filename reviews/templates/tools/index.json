@@ -1,8 +1,8 @@
 {
   "template": "tools/index",
-  "hash": "sha256:9dbdfa2059fc273b69f992fd97c1ac30bbe898f6ca460182d4d2bb051214b7a6",
+  "hash": "sha256:c39f9f390cd9f5bb2b0115de46ca3e4b29822ec79fa432bd428f6f910ec95f92",
   "date": "2026-12-07",
-  "verdict": "FAIL",
+  "verdict": "PASS",
   "reviewer": {
     "role": "checker",
     "agent": "checker-polish-grok",
@@ -16,7 +16,7 @@
   "samples": [
     "/tools/"
   ],
-  "summary": "The lede names clinic managers and analysts, the four cards show real samples, the demo dollars have cents and say they are an invented sample, and the card grid gap is 24 px. S3 fails: each sample is a bordered box inside the bordered card.",
+  "summary": "The sample no longer has its own border, radius or background. Each picture sits in the card, which is the only box. The other items measure the same as the previous pass.",
   "rubric": {
     "U1": {
       "result": "PASS",
@@ -36,26 +36,23 @@
     },
     "U5": {
       "result": "PASS",
-      "note": "Four cards, each with a label (Template week, Workbooks and CSV files, Workbooks and CSV files, Working demo), a name and one sentence. The page note says what the pictures are. No table. Read in sample1-1366-light.png."
+      "note": "Four cards, each with a label (Template week, Workbooks and CSV files, Workbooks and CSV files, Working demo), a name and one sentence. The page note says what the pictures are. No table. Read in sample1-1366-light-first-screen.png."
     },
     "S1": {
       "result": "PASS",
-      "note": "Computed .tool-cards gap, row-gap and column-gap are 24 px (--s5, 1.5 rem at html 16 px). At 1366 the second row starts at y 883 and the first row ends at y 859, a 24 px gap. At 375 the three stacked card gaps are 24, 24 and 24 px. The page note sits 32 px under the grid (--s6). h1 to lede is 16 px (--s4). Gaps under 8 px in the histogram (1.7 px ×97 and 6.9, 3.2, 2.4 at 1366; 1 px ×97 at 375) are rect-to-rect inside the week svg, the bars of one sample graphic. The 28.9 px and 75.6 px readings are justify-content: space-between inside a card stretched to the row height (declared gap --s4 = 16 px, extra space shared by the three gaps in that card), not gaps between the page's blocks."
+      "note": "Computed .tool-cards row-gap is 24 px. At 1366 the first row ends at y 843 and the second starts at y 867, a 24 px gap. Card heights are 533 px and 557 px. At 375 the histogram has 24 px three times, the three gaps in the one-column stack. The page note sits 32 px under the grid. h1 to lede is 16 px. Gaps under 8 px (1.8 and 1.7 px on rects at 1366, 1.1 px at 375) are the bars inside the week graphic. The 32.4, 32.5 and 75.6 px readings are space-between inside a card stretched to the row height, not gaps between the page's blocks."
     },
     "S2": {
       "result": "PASS",
-      "note": "The page note p.tools-note sits 32 px under div.tool-cards at 1366 (y 1497 in measure.json noteGaps) and at 375 (y 2690). Inside each sample, .tool-shot gap is 8 px (--s2): week svg to legend 8, legend to shot-note 8, sheet to columns 8, columns to note 8, findings to note 8, tiles to note 8. The four captions match. 8 px is a spacing step, not a note touching the card. The one note under the card grid is 32 px."
+      "note": "measure.json noteGaps: p.tools-note sits 32 px under div.tool-cards at 1366 (y 1456) and at 375 (y 2529). The shot-note under the dollar tiles sits 8 px under span.shot-tiles (y 1100 at 1366, y 2264 at 375), the .tool-shot gap of 8 px (--s2), the same for each sample caption. 8 px is a spacing step. The one note under the card grid is 32 px."
     },
     "S3": {
-      "result": "FAIL",
-      "note": "PageHead is h1 plus the lede. The built header is class page-head with no kicker: the trail that was only the word ClinX is dropped (PageHead.astro sets crumbs to [] in that case). Grep of dist/tools/index.html finds no kicker. The grid is 2 by 2 at 1366 (row heights 549 px and 583 px) and one column at 375, so no lone card. Each card is a bordered box (layout.css .card: border 1 px, radius 10 px, background --surface) and each sample is a second bordered box inside it (tools.css .tool-shot: border 1 px, radius 8 px, background --bg). Read sample1-1366-light.png: the week, the column list, the findings and the dollar tiles each sit in a gray frame inside the white card.",
-      "fix": [
-        "src/styles/tools.css .tool-shot: remove the border, the border-radius and the separate background so the sample sits in the card, which is already the box."
-      ]
+      "result": "PASS",
+      "note": "Read sample1-1366-light-first-screen.png and sample1-1366-dark-first-screen.png. The week and the column list sit on the card surface, with no gray frame around them. Computed style of all four .tool-shot elements, light and dark: border 0 px none, radius 0 px, background transparent. No element inside a card has a border (inner border count 0). The card itself is the box: border 1 px solid, radius 10 px, background rgb(255, 255, 255) in light and rgb(17, 20, 43) in dark. PageHead has no kicker. The grid is 2 by 2 at 1366 and one column at 375, so no lone card."
     },
     "T1": {
       "result": "PASS",
-      "note": "measure.json: 1366 pageScrollWidth 1366, scrollers [], tooWide []. 375 pageScrollWidth 375, scrollers [], tooWide []. Re-checked scrollWidth 375 at a 375 px viewport."
+      "note": "measure.json: 1366 pageScrollWidth 1366, scrollers [], tooWide []. 375 pageScrollWidth 375, scrollers [], tooWide []."
     },
     "T2": {
       "result": "N/A",
@@ -63,7 +60,7 @@
     },
     "D1": {
       "result": "PASS",
-      "note": "Opened dist/tools/index.html. The three dollar figures are $6,789,722.71, $6,300,379.97 and $489,342.74, each two decimals. 6789722.71 minus 6300379.97 = 489342.74, matching the margin tile. The shot-note says 'Sample of 50,000 invented rows, in dollars and cents.' The page note says the amounts are invented. measure.json withCents is 3 and longTails is []. The noCents list ($6,789, $6,300, $489) is the dollars regex stopping at a thousands comma inside those same three figures."
+      "note": "measure.json dollars at 1366 and 375: withCents 3, longTails []. The three figures on the demo card are $6,789,722.71, $6,300,379.97 and $489,342.74. 6789722.71 minus 6300379.97 equals 489342.74. The shot-note says 'Sample of 50,000 invented rows, in dollars and cents.' The page note says the amounts are invented. The noCents list ($6,789, $6,300, $489) is the dollars regex stopping at a thousands comma inside those same three figures."
     },
     "D2": {
       "result": "PASS",
@@ -71,7 +68,7 @@
     },
     "D3": {
       "result": "PASS",
-      "note": "Tools is a top-menu item, shown current in both 1366 first screens, so it is one click from home and one click from the footer. It is the section root, so no side panel is owed (asideNav false). Each tool is one click from its card."
+      "note": "Tools is a top-menu item, shown current in both 1366 first screens, so it is one click from home. It is the section root, so no side panel is owed (asideNav false). Each tool is one click from its card."
     },
     "D4": {
       "result": "N/A",
@@ -79,37 +76,37 @@
     },
     "Q1": {
       "result": "PASS",
-      "note": "Put sample1-1366-light.png beside the registry and whose-pharmacies 1366-light shots. Same header and display titles. Each card's picture carries the tool: a labelled week, a column list with types, three findings, and four labelled totals. That is the job the registry's labelled 232,731 and whose-pharmacies' labelled 27.6% do. The samples are small, and they are not below those pages in what the picture says. The nested frame is scored under S3."
+      "note": "Put the new sample1-1366-light-first-screen.png beside the registry and whose-pharmacies 1366-light shots. Same header and display titles. Each card's picture still carries the tool: a labelled week and a column list with types, now drawn on the card rather than in a second frame. That is the job the registry's labelled 232,731 and whose-pharmacies' labelled 27.6% do. Nothing on the first screen is plainly below those pages."
     },
     "Q2": {
       "result": "PASS",
-      "note": "measure.json 1366-light radii: 6 px (9, a.skip-link), 10 px (6, ul.nav-panel and the cards, --r-lg), 8 px (14, the shots, --r-md). 375-light radii are 6, 10 and 8 px. No 999 px and no 50%. Legend swatches are 10 by 10 px with border-radius 0 (tools.css .shot-legend i). The four Open links are each 26 px tall, 17 px type, radius 0. No filled step circles."
+      "note": "measure.json 1366-light radii: 6 px (9, a.skip-link), 10 px (6, ul.nav-panel and the cards), 8 px (10). 375-light radii are 6 px (20) and 10 px (5) only. 1366-dark radiiCount 3, 375-dark radiiCount 2. No 999 px and no 50%. Legend swatches stay border-radius 0. The four .tool-shot radii measure 0 px."
     },
     "Q3": {
       "result": "PASS",
-      "note": "measure.json lowContrastCount is 0 for 1366-light, 1366-dark, 375-light and 375-dark. Read sample1-1366-dark-first-screen.png: card surfaces, borders, week bars and links switch to the dark theme. No light-theme box left on that screen."
+      "note": "measure.json lowContrastCount is 0 for 1366-light, 1366-dark, 375-light and 375-dark. Read sample1-1366-dark-first-screen.png: the card surface is dark, the week bars and the column list sit on that surface, and the links stay readable. No light-theme frame is left inside the card."
     },
     "Q4": {
       "result": "PASS",
-      "note": "Lede says the file stays on the computer once. The note does not explain the mechanism again; it says the pictures are built-in samples, the names, visits and amounts are invented, and how a file stays on the computer is under Writing. No eyebrow that is only the word ClinX (no kicker in the built header). No sentence that only says how the page works."
+      "note": "Lede says the file stays on the computer once. The note says the pictures are built-in samples, the names, visits and amounts are invented, and how a file stays on the computer is under Writing. No eyebrow that is only the word ClinX: header.page-head .kicker is absent."
     }
   },
   "shots": {
     "1366-light": {
-      "path": "templates/tools/index/9dbdfa2059fc/1366-light.jpg",
-      "sha256": "sha256:6dd8ce2d4881995c3572c6c54f96cdb3577d2f3b7d1fbec82ed3d803843b2300"
+      "path": "templates/tools/index/c39f9f390cd9/1366-light.jpg",
+      "sha256": "sha256:8b006f5108615c1568a34a290b120c5e729484f7bd54f29b31e91fb7d36e5c2d"
     },
     "1366-dark": {
-      "path": "templates/tools/index/9dbdfa2059fc/1366-dark.jpg",
-      "sha256": "sha256:e289425daf36f4e47f3251de2f2e4137309f079d917882c83c07c1ffdb555d9e"
+      "path": "templates/tools/index/c39f9f390cd9/1366-dark.jpg",
+      "sha256": "sha256:a4b977d61bd582e513c5eeed68ccb1c633573222e873194b06f1ff1f05e50cc9"
     },
     "375-light": {
-      "path": "templates/tools/index/9dbdfa2059fc/375-light.jpg",
-      "sha256": "sha256:da6ab7a273f0bbf8d8f547fa8d392b2fc17767f422a7ddeeb9086b120db3c31c"
+      "path": "templates/tools/index/c39f9f390cd9/375-light.jpg",
+      "sha256": "sha256:b3d776a6eb34c2fdbca5c684547575d637e1babe8f10dbe7d245851cde4729b3"
     },
     "375-dark": {
-      "path": "templates/tools/index/9dbdfa2059fc/375-dark.jpg",
-      "sha256": "sha256:8e1c791e865eac3ddfbfae0ad0cfadff29f9716a479a4a1a5c99a4f4e02d176f"
+      "path": "templates/tools/index/c39f9f390cd9/375-dark.jpg",
+      "sha256": "sha256:513c1840c41118813f77ad3685fff294ef792e5aa3e3949de3460bde4cf45380"
     }
   }
 }

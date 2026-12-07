@@ -2121,12 +2121,14 @@ export function plainBuildProblems(root, id) {
   if (/import\.meta\.glob\b/.test(text)) p.push('plain refused: the template reads files with import.meta.glob');
   if (/<link\b[^>]*\brel\s*=\s*["']?stylesheet/i.test(text)) p.push('plain refused: the template links a stylesheet');
   if (/\sstyle\s*=/i.test(text)) p.push('plain refused: the template has an inline style attribute');
+  if (/set:html|set:text|\\u00?3c|\\x3c|&lt;|&#0*60;|&#x0*3c;|fromCharCode|String\.raw/i.test(text)) p.push('plain refused: the template writes raw or escaped markup (set:html, an escaped "<", fromCharCode); it needs the full review');
   const specs = new Set();
   for (const re of SPEC.slice(0, 3)) for (const m of text.matchAll(re)) specs.add(m[1]);
   for (const spec of specs) {
     if (/\.(css|scss|sass|less)$/i.test(spec)) { p.push(`plain refused: the template imports a stylesheet (${spec})`); continue; }
     const rel = spec.startsWith('.') ? posix(relative(root, resolve(dirname(abs), spec))) : null;
-    if (!rel || !PLAIN_IMPORT_OK.test(rel)) p.push(`plain refused: the template imports ${spec}; plain allows only src/components/kit/, src/layouts/ and src/lib/ modules`);
+    if (!rel || !PLAIN_IMPORT_OK.test(rel)) { p.push(`plain refused: the template imports ${spec}; plain allows only src/components/kit/, src/layouts/ and src/lib/ modules`); continue; }
+    if (/^src\/components\/kit\/.+\.astro$/.test(rel) && existsSync(join(root, rel)) && /set:html/.test(readFileSync(join(root, rel), 'utf8'))) p.push(`plain refused: the template uses ${rel.split('/').pop()}, which writes raw markup from its props; it needs the full review`);
   }
   return p;
 }

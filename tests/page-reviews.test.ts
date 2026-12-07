@@ -3017,12 +3017,23 @@ describe('plain pages: the fast lane', () => {
     it.each([
       ['a stylesheet link', '<Base>Hi<link rel="stylesheet" href="/x.css" /></Base>', /links a stylesheet/],
       ['an inline style attribute', '<Base><p style="color:red">Hi</p></Base>', /inline style attribute/],
+      ['set:html with an escaped style block', "<Base><Fragment set:html={'\\u003cstyle\\u003ea{}\\u003c/style\\u003e'} /></Base>", /raw or escaped markup/],
+      ['markup built with fromCharCode', '<Base>{String.fromCharCode(60) + "b>"}</Base>', /raw or escaped markup/],
     ])('blocks a template with %s', (_name, body, message) => {
       const pin = begin();
       src('src/pages/support/index.astro', `---\nimport Base from '../../layouts/Base.astro';\n---\n${body}`);
       table('support/index', ["ClinX's statement"]);
       plainRecord('support/index');
       expect(problems(pin, 'support/index')).toMatch(message);
+    });
+
+    it('blocks a template that uses a kit part which writes raw markup from its props', () => {
+      const pin = begin();
+      src('src/components/kit/KRaw.astro', "---\nconst { html } = Astro.props;\n---\n<div set:html={html} />");
+      src('src/pages/support/index.astro', "---\nimport Base from '../../layouts/Base.astro';\nimport KRaw from '../../components/kit/KRaw.astro';\n---\n<Base><KRaw html=\"x\" /></Base>");
+      table('support/index', ["ClinX's statement"]);
+      plainRecord('support/index');
+      expect(problems(pin, 'support/index')).toMatch(/KRaw\.astro, which writes raw markup/);
     });
 
     it('needs a base that is a commit on main, in the history of the change', () => {

@@ -16,11 +16,10 @@ describe('clinx.org/give', () => {
     for (const path of ['/give/x', '/giveaway', '/Give']) expect((await worker.fetch(new Request(`https://clinx.org${path}`), env)).status).toBe(404);
   });
 
-  it('sends a visitor to the sponsors page, where the card payment is, with a link if the browser does not follow', () => {
-    expect(GIVE_ONCE_URL).toMatch(/^https:\/\/buy\.stripe\.com\/[A-Za-z0-9]+$/);
-    expect(GIVE_PAGE).toContain('<meta http-equiv="refresh" content="0; url=/sponsors/" />');
-    expect(GIVE_PAGE).toContain('<a href="/sponsors/">Support ClinX</a>');
-    expect(GIVE_PAGE).not.toContain(GIVE_ONCE_URL);
+  it('sends a visitor straight to the card payment, with a link if the browser does not follow', () => {
+    expect(GIVE_ONCE_URL).toBe('https://buy.stripe.com/dRm5kD4WD9753L460wdZ600');
+    expect(GIVE_PAGE).toContain(`<meta http-equiv="refresh" content="0; url=${GIVE_ONCE_URL}" />`);
+    expect(GIVE_PAGE).toContain(`<a href="${GIVE_ONCE_URL}">Give once by card</a>`);
     expect(GIVE_PAGE).not.toMatch(/<script|<style|style=/i);
   });
 

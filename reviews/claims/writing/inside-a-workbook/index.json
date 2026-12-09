@@ -1,65 +1,83 @@
 {
   "template": "writing/inside-a-workbook/index",
-  "hash": "sha256:c1e3afaf3730eaf9c93c6674651bab746744f2a31518918b7abd14d98d0461fc",
-  "date": "2026-12-04",
+  "hash": "sha256:43bb135de8b53d8009595879db9e0ad7368d94f00f519ff26451cd7fbecec783",
+  "date": "2026-12-09",
   "builder": {
-    "agent": "git:2ef5f1d"
+    "agent": "git:7fdb99b8"
   },
   "attack": {
-    "id": "attack-2026-12-01-clinx-pieces",
+    "id": "attack-2026-12-09-inside-a-workbook",
     "family": "xai",
-    "sha256": "sha256:fac001ef5ea2c0d3fa6c84e82350ec3a16446fd33f88bb1704f2a2967b45e0f3"
+    "sha256": "sha256:0f307cd8a12086fe4d240f8303be2bf40cbbe5b6508e86d077c4720eb1eeb9f9"
   },
   "verify": {
     "checker": {
       "role": "checker",
-      "agent": "checker-corr-rb-c",
-      "run": "addd19f7891fb17f2",
-      "date": "2026-12-04"
+      "agent": "checker-lane-cap-claims",
+      "run": "af77689da5e5aa360",
+      "date": "2026-12-09"
     },
     "verdict": "PASS",
     "points": [
       {
         "id": "Workbook 1",
-        "claim": "Inspect Document removes comments, properties and hidden sheets; reports pivot tables, filters and links",
+        "claim": "Cleaner Copy lists what it has left alone, such as macros and saved connections",
         "finding": "upheld",
         "fixed": true,
-        "note": "At 2ef5f1d, src/content/inside-a-workbook.md line 51 still names hidden rows and columns and headers and footers among what it removes, and macros among what it reports. Only the corrections section was removed. Log entry workbook-2026-12-01-inspect matches the note and links the Microsoft page the note named. Doubt carried from main: the Microsoft page was not re-read (no web)."
+        "note": "A saved connection is rewritten, not left alone: names replaced and passwords emptied (connections.js), query wording kept with only quoted values, dates and long numbers replaced; Power Query steps kept whole (workbook.js). The page now says so and tells the reader to read the list before sending."
       },
       {
         "id": "Workbook 2",
-        "claim": "A filter remembers which values were ticked",
-        "finding": "dismissed",
-        "note": "Text unchanged (line 23). An .xlsx autoFilter stores the ticked values in its filter elements, so the sentence is true. Low to moderate confidence, as on main, on the attack's claim about a cache of every distinct value."
+        "claim": "Connections and queries are not patient data",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "A connection can keep a saved password and a query step a typed value. The page now says most of it is not patient data and names those two."
       },
       {
         "id": "Workbook 3",
-        "claim": "Eight values left behind inside colour rules",
+        "claim": "A filter remembers only the ticked values",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "Microsoft's Filters found page: Excel keeps a cached copy of the column's unique values until the filter is applied again, and Inspect Document cannot remove it. The page now says so. Rests on the page as read by a web reader; the checker had no web."
+      },
+      {
+        "id": "Workbook 4",
+        "claim": "The pivot setting \"Save source data with file\" is the switch for the saved rows",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "Unticking it still leaves the pivot's own lists of values (pivotCacheDefinition sharedItems; workbook.js treats them as values). The page now says turning it off does not make the file safe and to paste the pivot table as values into a new workbook."
+      },
+      {
+        "id": "Workbook 5",
+        "claim": "A removed sheet's name stays in a formula's saved answer",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "Under automatic calculation the reference becomes an error at once; only Manual calculation keeps the old value. The page now says so."
+      },
+      {
+        "id": "Workbook 6",
+        "claim": "Inspect Document removes hidden rows and columns",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "Microsoft's Inspect Document page: hidden rows and columns in a table or list header or a PivotTable are unhidden, not removed, and shapes and charts in hidden columns are not detected. The page now says most are removed and names the exceptions. Rests on the page as read by a web reader."
+      },
+      {
+        "id": "Workbook 7",
+        "claim": "Eight values left inside colour rules",
         "finding": "dismissed",
-        "note": "Text unchanged (line 25). Record: the project's dated status notes."
+        "note": "Nothing shows it wrong; claims row C14 marks it as the project's statement on its dated build record, and tests/cleaner-copy/engine-choices.test.ts shows the kind of leak. The count itself was not checked independently."
+      },
+      {
+        "id": "Workbook 8",
+        "claim": "The printer's name is saved with the page setup",
+        "finding": "dismissed",
+        "note": "The sheet's pageSetup points to the printer settings part, which holds the device name; the tool lists that part and leaves it (workbook.js, check.js)."
       }
     ]
   },
-  "fixes_commit": "ae406dd",
+  "fixes_commit": "7fdb99b8",
   "corrections": {
-    "date": "2026-12-01",
-    "note": "The list of what Inspect Document removes now names hidden rows and columns and headers and footers, and macros among what it reports and leaves."
-  },
-  "carry": {
-    "from": "sha256:c092abe6fc832064297cd3f30b31068a21d5f38dada31fd1d02415d314eab483",
-    "reviewedAt": "sha256:93fa7bb0b57060ea8adbdba034b565e2d66f4471be4de12e85bf427192bcd631",
-    "base": "be8f32a93ef2a8dafb5380fff3ddfba3d0f648a8",
-    "head": "dcaa3c080cf853318eb3c8907b222b192911c790",
-    "output": "identical",
-    "baseDigest": "sha256:9cf22cbd2fcd24b733530a0c1c716e56176bd7a1a5e5dc60c351828b4160da96",
-    "digest": "sha256:9cf22cbd2fcd24b733530a0c1c716e56176bd7a1a5e5dc60c351828b4160da96",
-    "context": "sha256:b8c6d05cfed8eecb473d40f87406b757e9f9dd21722cc40f30daae9d28307c20",
-    "rerun": {
-      "role": "checker",
-      "agent": "checker-mn-b",
-      "run": "a0c5f75ec876022b4",
-      "date": "2026-12-04",
-      "outcome": "sha256:3f684e6252afa9849c09339aa4f48ee5a2ddafce386832f170d87fb3ff526301"
-    }
+    "date": "2026-12-09",
+    "note": "The live article said a filter remembers which values were ticked; it now adds that a filter keeps a copy of every value in its column. It said a pivot table's saved source data can be turned off; it now says that does not make the file safe. It said a formula keeps a removed sheet's name until worked out again; Excel usually does so at once. It said connections and queries are not patient data; some can hold a password or a typed value. It said Inspect Document removes hidden rows and columns; it removes most, with named exceptions. It said Cleaner Copy leaves saved connections alone; it rewrites them and keeps query wording, macros and Power Query steps. Six dated entries in the corrections log (workbook-2026-12-09-*)."
   }
 }

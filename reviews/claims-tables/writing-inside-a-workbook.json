@@ -75,7 +75,7 @@
       "page": "/writing/inside-a-workbook/",
       "text": "There is a setting in the pivot table's options, on the Data tab: \"Save source data with file\". It is on unless someone turns it off. Turning it off does not make the file safe to send, because the pivot table still keeps its own list of the values in each column. To be sure, copy the pivot table and paste it as values into a new workbook.",
       "source": "Microsoft: PivotTable options (support.microsoft.com), Data tab, \"Save source data with file\"; ECMA-376 Part 1 (Office Open XML, SpreadsheetML): pivotCacheDefinition, attribute saveData (default true); pivotCacheDefinition cacheField sharedItems; src/scripts/cleaner-copy/engine/workbook.js (the pivot table's list of the values in each column)",
-      "check": "In Excel, PivotTable Analyze, Options, Data tab: the box \"Save source data with file\" is ticked in a new pivot table. With the box unticked the pivotCacheRecords part is not saved, but each cacheField in the pivotCacheDefinition keeps its sharedItems, the list of the field's values. Pasting the pivot table as values into a new workbook leaves no pivot cache (C25)."
+      "check": "In Excel, PivotTable Analyze, Options, Data tab: the box \"Save source data with file\" is ticked in a new pivot table. With the box unticked the pivotCacheRecords part is not saved, but the pivotCacheDefinition keeps its fields' sharedItems, the lists of their values. Pasting the pivot table as values into a new workbook leaves no pivot cache (C25)."
     },
     {
       "id": "C11",
@@ -145,7 +145,7 @@
       "page": "/writing/inside-a-workbook/",
       "text": "Most of this is not patient data, but it describes the inside of a network to whoever receives the file. Some of it can be private: a connection can keep a saved password, and a query can hold a name or a number typed into one of its steps.",
       "source": "ECMA-376 Part 1 (Office Open XML, SpreadsheetML): connection (connection string); Excel's \"Save password\" connection option; [MS-QDEFF] Formulas/Section1.m; src/scripts/cleaner-copy/engine/connections.js",
-      "check": "Server, database, folder and address names are about the sender's systems, not about patients. A saved password sits in the connection string (connections.js empties it), and a step such as a row filter stores the value it filters on (connections.js replaces quoted values in a query's text)."
+      "check": "Server, database, folder and address names are about the sender's systems, not about patients. A saved password sits in the connection string (connections.js empties it in the copy). A typed value can sit in a saved connection's query (connections.js replaces quoted values) or in a Power Query step such as a row filter (workbook.js keeps the steps whole)."
     },
     {
       "id": "C21",

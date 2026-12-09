@@ -10,9 +10,9 @@
     {
       "id": "C1",
       "page": "/writing/inside-a-workbook/",
-      "text": "Deleting a column does not take it out of the file.",
+      "text": "A deleted column's values can stay in other parts of the file.",
       "source": "ECMA-376 Part 1 (Office Open XML, SpreadsheetML); src/scripts/cleaner-copy/engine/workbook.js",
-      "check": "The head's short form of the article's point: the sections below name the parts of the file, outside the cells, that can still hold a removed column's values (pivot cache, saved formula answers, links, rules, charts)."
+      "check": "The head's short form of the article's point. The sections below name the parts, outside the cells, that can keep a removed column's values: pivot cache records, saved formula answers, external link caches, filters and rules, and chart caches."
     },
     {
       "id": "C2",
@@ -109,7 +109,7 @@
       "id": "C15",
       "page": "/writing/inside-a-workbook/",
       "text": "A chart keeps a copy of the labels and numbers it draws. A chart on a summary sheet can hold the names of providers or sites from a sheet that has since been cleared.",
-      "source": "ECMA-376 Part 1 (DrawingML charts): strCache and numCache; src/scripts/cleaner-copy/engine/workbook.js (strCache, numCache)",
+      "source": "ECMA-376 Part 1 (DrawingML charts): strCache and numCache; src/scripts/cleaner-copy/engine/workbook.js (strRef, multiLvlStrRef and their c:v values; numCache)",
       "check": "xl/charts/chart*.xml holds each series' labels in c:strCache and numbers in c:numCache, apart from the cells."
     },
     {
@@ -187,7 +187,7 @@
       "page": "/writing/inside-a-workbook/",
       "text": "When the whole shape of the file is needed, to have a script written or a layout designed, Cleaner Copy looks in each of the places above. Its second step only reads the file and lists what it found, and that list can be useful even if you go no further. If you go on, it replaces or clears what it can outside the cells and lists what it has left alone, such as macros and saved connections.",
       "source": "src/scripts/cleaner-copy/engine/workbook.js (ctx.sniff; \"not changed by this tool\"); src/scripts/cleaner-copy/engine/check.js (untouched); src/pages/tools/cleaner-copy/index.astro (the steps)",
-      "check": "On /tools/cleaner-copy/, the second step lists what the workbook holds before anything is made. The copy's report lists replaced and cleared parts and the parts left alone."
+      "check": "On /tools/cleaner-copy/, the second step lists what the workbook holds before anything is made. The copy's report lists replaced and cleared parts and the parts left alone. Macros are listed as not read. A saved connection stays in the copy and is listed, with its server, database, user and file names replaced with placeholders; the request it sends is listed as found."
     },
     {
       "id": "C27",

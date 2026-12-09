@@ -1,150 +1,95 @@
 {
   "template": "writing/inside-a-workbook/index",
-  "hash": "sha256:5a040f6b59d61fc9b5f8018fc96784b098d1a3481aa9dd132b021bba15fc6148",
+  "hash": "sha256:43bb135de8b53d8009595879db9e0ad7368d94f00f519ff26451cd7fbecec783",
   "date": "2026-12-09",
   "verdict": "PASS",
   "reviewer": {
     "role": "checker",
-    "agent": "checker-lane-cap-03",
-    "run": "a4c7df30fd7b283c5",
+    "agent": "checker-lane-cap-04",
+    "run": "a459c0c147bcfc44c",
     "date": "2026-12-09"
   },
   "builder": {
-    "agent": "git:f493cb16"
+    "agent": "git:3ce87636"
   },
   "samples": [
     "/writing/inside-a-workbook/"
   ],
-  "summary": "This is a delta review of /writing/inside-a-workbook/ at f493cb16 against the full review at hash 5ba3c0918d1b (diff 24e69781..f493cb16). The one blocking finding (Q4, the head's why line) is fixed. The head now reads 'A deleted column's values can stay in other parts of the file.' (index.astro:49). That is what the article (C7) and the parts it names support. Claim row C1 quotes the new line word for word, and the built HTML holds it once. check-page-reviews --hash prints the hash above. check-standard ends with 'All checks pass' for 135 kit pages. For this page it prints two phrase notes, both allowed at two places: 'other parts of the file' (new) and 'and lists what it found' (carried). The new line is on the first screen in all four views. At 375 and 390 it wraps to two lines, and the reader line, KFacts and the opening paragraph still follow on the first screen. It is a paraphrase, not a pasted body sentence. Rows C15 and C26 were rewritten. C15 now names the engine's real tokens (workbook.js:789-790), which closes that low finding. C26's check now matches workbook.js:736-739 and :768. The re-measured figures are the same as in the full review: gaps, no sideways scroll, contrast 0 in four views, and noteGaps []. Text with and without scripts is 5810 characters each. Items the diff did not touch keep their full-review result. Low findings remain on the side panel's clipping at 768 px (a shared kit part), one repeated sentence, the head's shared phrase with the opening, C1's check naming two parts loosely, and a doubt on the unchanged 'saved connections' sentence, passed to the editor. Not checked: outside pages, because this review had no web access.",
+  "summary": "This is a full review of /writing/inside-a-workbook/ at head 3ce87636. check-page-reviews --hash prints the hash above. The page on the local preview is byte-identical to dist/writing/inside-a-workbook/index.html. All four kept shots match the sha256 values in keptShots. I read the whole template, the side panel CSS in kit.css, measure.json, the diff 8af560d4..3ce87636 and the claims table. I looked at every camera, kept, charter and reference screenshot. I read every sentence of the page as built. Six passages changed. Each has its own dated entry in the corrections log (pivot, formulas, filters, connections, hidden-rows, left-alone). The page carries no correction note. Every sentence of the body is quoted in a claims-table row (C1 to C27), except the framing sentence 'This matters when a workbook is about to be sent to someone.', which has no row. That sentence is purpose, not a factual claim, so it is scored low. check-standard --phrases ends 'All checks pass' and prints the three expected phrase notes. That was a text-only run: no browser folder was given, so the browser checks were not re-run. Gaps, radii, contrast, overflow and the scripts-off result come from measure.json. The page has no blocking finding. It has six low findings: the side panel is cut at 768 px high; the tool's second step is described twice; one framing sentence has no claims row; the related line sits alone between two sections; two of the new correction-log entries need a look; and there is no visual. Not checked: whether the claims are true (that is the claims review's job), the Microsoft link target (no web access), and the 44 px control height (no browser run). The 375 px camera shots stop at 6000 px and the kept 375 shots at 4000 px. The end of the page at phone width was read from the 390x844 full-page shots instead.",
   "findings": [
     {
-      "item": "Q4",
+      "item": "S3",
       "level": "low",
-      "note": "The new why line, 'A deleted column's values can stay in other parts of the file.', shares the run 'other parts of the file' with the opening's second paragraph ('the other parts of the file can go on holding what was removed'). The phrase check flags it in two places and allows that. It is a short form of the article's point, not a pasted sentence, and the head is where the stake belongs.",
-      "fix": "None required."
+      "note": "Carried, and judged again on the new page. The side panel is a shared kit part: kit.css .k-side, max-height calc(100vh - var(--s7)), overflow-y auto. In 1366x768-light-full.png and 1366x768-dark-full.png it ends at 'Hidden sheets, and sheets hidden twice', with 'Names of people' cut through. The last four parts are below the panel's edge until the panel itself is scrolled. The longer article does not change this, because the panel holds the same 11 parts as before. Its content is about 825 px tall against a 712 px cap. Every link can still be reached by scrolling the panel or with the keyboard. So it is not lost content, and it is scored low, not FAIL. Doubt: on a Mac with overlay scrollbars there is no visible sign that the panel scrolls.",
+      "fix": "No change to this page. If the editor wants the whole panel visible at 768 px, that is a change to the kit's side panel, reviewed as a shared part."
     },
     {
       "item": "Q4",
       "level": "low",
-      "note": "C1's new check lists 'external link caches' and 'filters and rules' among the parts that can keep a removed column's values. An external link cache holds values read from another workbook, not this workbook's own columns (C12). Doubt, stated: a filter set on the deleted column is likely to go with it. The row's text is still supported by the pivot cache records, saved formula answers, chart caches and colour rules that refer to the column's words (C9, C11, C13, C15).",
-      "fix": "reviews/claims-tables/writing-inside-a-workbook.json C1: name in the check only the parts that hold this workbook's own values (pivot cache records, saved formula answers, chart caches, rule text)."
+      "note": "Carried. The tool's second step is described twice in nearly the same words. 'What to do about it' says 'Its second step only reads the file and lists what it found'. The closing section says 'The second step of Cleaner Copy reads a workbook and lists what it found.' It is the same fact in two places, three paragraphs apart. The phrase check allows two places, and repetition is not one of the four blocking kinds, so it is low, not FAIL. The other two phrase notes are only shared phrases. 'keeps its own copy of' names two different stores (the pivot heading and the filter sentence). 'other parts of the file' is the head's short form of the opening's point.",
+      "fix": "None required. If the editor wants it, give the closing section a sentence that does not repeat the body. This is not a change to the claims-fixed wording."
+    },
+    {
+      "item": "Q4",
+      "level": "low",
+      "note": "One sentence of the body has no row in the claims table: 'This matters when a workbook is about to be sent to someone.' Row C7 starts at the next sentence. It states purpose, not a fact, so it is not blocking. The standard asks purpose to carry a row with the source given as ClinX's own statement.",
+      "fix": "Add a row for that sentence to reviews/claims-tables/writing-inside-a-workbook.json, sourced as ClinX's statement."
     },
     {
       "item": "S3",
       "level": "low",
-      "note": "Carried from the full review, not changed by the diff. At 1366x768 the sticky side panel (kit.css:1027-1037, max-height calc(100vh - var(--s7)), overflow-y auto) ends after 'Hidden sheets, and sheets hidden twice'. The line 'Names of people' is cut through, and the last four parts are below the edge. All are reachable by scrolling the panel or by keyboard focus. This is a shared kit part.",
-      "fix": "No change to this page. If the editor wants the whole panel visible at 768 px, that is a change to the kit's side panel."
+      "note": "The line 'Related: Getting a clinic report ready for AI help' sits alone between 'What to do about it' and the closing section. It has the section gap above and below it (1366x768-light-full.png, about y 2130 at display scale). It reads as a stray line before the last section. This is a layout preference, not a broken layout.",
+      "fix": "Editor's choice: move the related link inside the closing section or below the button."
     },
     {
       "item": "Q4",
       "level": "low",
-      "note": "Carried from the full review: the second step of Cleaner Copy is described twice in nearly the same words ('Its second step only reads the file and lists what it found' and 'The second step of Cleaner Copy reads a workbook and lists what it found.'). Both sentences were on the old page.",
-      "fix": "None required. If the editor wants it, give the closing section a sentence that does not repeat the body."
+      "note": "This concerns the corrections log, which is drawn on /corrections/, not on this page. Entry workbook-2026-12-09-filters says in 'now' that Inspect Document cannot remove the filter's copy. This page does not say that. Entries pivot, formulas and connections give a section of this page as their source, not a document to check the correction against. Doubt: this may belong to the review of /corrections/ rather than this one.",
+      "fix": "In src/data/corrections/log.json, make 'now' say only what the page says now. Point those three entries at the outside source their claims rows cite."
     },
     {
-      "item": "Q4",
+      "item": "Q1",
       "level": "low",
-      "note": "Carried doubt, on unchanged text, for the editor: '...lists what it has left alone, such as macros and saved connections.' C26's check now says it plainly. A saved connection stays in the copy and is listed, with its server, database, user and file names replaced (workbook.js:736-739). Only its request text is listed as found (workbook.js:737). The page's words still call it left alone. This is not a false claim in the protective direction, because the tool does more than the sentence says. It is scored low.",
-      "fix": "Editor's decision on the sentence. No change to the table is needed."
+      "note": "Carried doubt. The page has no figure, diagram or readout. The references carry their point with a lead figure and a chart (ref-whose-pharmacies-1366-light-top2400.png, ref-registry-1366-dark-top2400.png). This article has no data to draw, so the lack of a visual is a design preference, not a fault.",
+      "fix": "None required. A diagram of the parts inside a workbook would be design work for the kit."
     }
   ],
   "rubric": {
-    "U1": {
-      "result": "PASS",
-      "note": "Re-checked because the why line changed. In 1366x768-light.png and 1366x768-dark.png (5a040f6b59d6) the why line 'A deleted column's values can stay in other parts of the file.' sits under the title at about y 290 on one line. The reader line follows at about y 333-359. At 390 (390x844-light.png, 390x844-dark.png) and 375 (sample1-375-light-first-screen.png, sample1-375-dark-first-screen.png) the why line wraps to two lines at about y 263-292. The reader line, KFacts and the opening paragraph still follow on the first screen. measure.json firstScreenText holds the new line at 1366 and 375."
-    },
-    "U2": {
-      "result": "N/A",
-      "note": "Carried from the full review, untouched by the diff. An article with no dataset to pick, compare or follow over years."
-    },
-    "U3": {
-      "result": "PASS",
-      "note": "Carried from the full review, untouched by the diff. 'Inspect Document' links to Microsoft's support page (article id 356b7b5d-77af-44fe-a07f-9aa4d085966f). Re-measured: links total 23, external 1. The target was not opened, because this review had no web access."
-    },
-    "U4": {
-      "result": "N/A",
-      "note": "Carried from the full review, untouched by the diff. Not a data page, with no findings or lead."
-    },
-    "U5": {
-      "result": "PASS",
-      "note": "Carried from the full review, untouched by the diff. Eleven h2 sections each name what that part of the file holds, and the opening gives the point."
-    },
-    "S1": {
-      "result": "PASS",
-      "note": "Re-measured, same as the full review. At 1366: 0 px x16, 8 x2, 16 x10, 24 x2, 32 x12, 56 x13. At 375: 0 x12, 4 x3, 8 x2, 16 x10, 24 x14, 32 x14. Every value is a step of the scale. The only uneven gaps are the KFacts dt/dd pairs at 4 px."
-    },
-    "S2": {
-      "result": "PASS",
-      "note": "Re-measured: noteGaps [] at 1366 and 375."
-    },
-    "S3": {
-      "result": "PASS",
-      "note": "Carried from the full review. The head keeps the same form in the re-shot views: trail at about y 117, title, why, reader, ruled KFacts, and the side panel from about y 540. The side panel's clipping at 768 px stays a low finding (shared kit part)."
-    },
-    "T1": {
-      "result": "PASS",
-      "note": "Re-measured: pageScrollWidth 375 at 375 and 1366 at 1366, with scrollers [] and tooWide [] at both widths. The longer why line wraps inside the column at 375 and 390."
-    },
-    "T2": {
-      "result": "N/A",
-      "note": "No table: measure.json tables is [] at both widths."
-    },
-    "D1": {
-      "result": "PASS",
-      "note": "Re-measured: no dollar figure (withCents 0, longTails [], noCents [])."
-    },
-    "D2": {
-      "result": "PASS",
-      "note": "Re-measured: jsOff text length 5810 with scripts and 5810 without (5799 before; the difference is the longer why line); figuresMissingWithoutJs []. The served page and dist/writing/inside-a-workbook/index.html have the same sha256."
-    },
-    "D3": {
-      "result": "PASS",
-      "note": "Carried from the full review, untouched by the diff. The page is two clicks from home through Writing. The side panel has the way back, 7 pieces with this one current, and 11 anchors that all resolve. Re-measured asideNav true at both widths."
-    },
-    "D4": {
-      "result": "N/A",
-      "note": "The page does not ask the reader to pick a state and has no map."
-    },
-    "Q1": {
-      "result": "PASS",
-      "note": "Carried from the full review. The diff changes only the words of the why line. The re-shot 1366 views keep the same typography and hierarchy as the kit articles and are not plainly below the references. The stated doubt stands: no visual carries the point."
-    },
-    "Q2": {
-      "result": "PASS",
-      "note": "Re-measured, same as the full review. At 1366: 6 px x10, 8 x10, 10 x2. At 375: 6 x21, 10 x1. The button height was not measured in a browser."
-    },
-    "Q3": {
-      "result": "PASS",
-      "note": "Re-measured: lowContrastCount 0 in 1366-light, 1366-dark, 375-light and 375-dark. The new why line is in the lead text colour and is readable in 1366x768-dark.png and 390x844-dark.png."
-    },
-    "Q4": {
-      "result": "PASS",
-      "note": "The blocking finding is fixed. The why line now claims only that a deleted column's values 'can stay' in other parts of the file. That is supported by C7 and by the rows for pivot cache records (C9), saved formula answers (C11), rule text (C13) and chart caches (C15). C1 quotes the new line word for word, and the built page holds it once. Changed rows: C15's source now names strRef, multiLvlStrRef, c:v and numCache, which matches workbook.js:789-790 (the earlier low finding is closed). C26's check now matches the engine: macros are listed as not read (workbook.js:768), and saved connections stay with their names replaced (workbook.js:736-739). check-standard passes. Its two phrase notes are at the allowed two places. Low findings on the changed lines: the head shares 'other parts of the file' with the opening, and C1's check names two parts loosely. The doubt on the unchanged 'saved connections' sentence is carried as low for the editor."
-    }
+    "U1": { "result": "PASS", "note": "1366x768-light.png and 1366x768-dark.png: the why line 'A deleted column's values can stay in other parts of the file.' is at about y 290. The named reader 'Anyone about to send a workbook to someone else' and the use 'uses this page to see what the file can still hold.' follow at y 333-359. The opening paragraphs are on the first screen. At 390x844 the why, reader and KFacts sit above the fold." },
+    "U2": { "result": "N/A", "note": "An article with no dataset to pick from, compare or follow over years." },
+    "U3": { "result": "PASS", "note": "The only figure is 'eight values', from ClinX's own test of its tool, which has no agency document. The one outside reference, 'Inspect Document', links to Microsoft's support page in one click (links total 23, external 1). There are no downloads. The link target was not opened (no web access)." },
+    "U4": { "result": "N/A", "note": "Not a data page: no findings or lead figure, and nothing to recompute." },
+    "U5": { "result": "PASS", "note": "Eleven KSection headings each say what that part of the file holds, for example 'Charts carry their numbers' and 'Connections and queries'. The opening gives the point. There are no tables and no lists of rows." },
+    "S1": { "result": "PASS", "note": "From measure.json. At 1366: 0 px x16, 8 x2, 16 x10, 24 x2, 32 x12, 56 x13. At 375: 0 x12, 4 x3, 8 x2, 16 x10, 24 x14, 32 x14. Every value is a step of the scale (s1 4, s2 8, s4 16, s5 24, s6 32, s7 56). Gaps of one kind are equal: every section gap is 56 at 1366, and 32 at 375 where the kit drops it to s6. The only uneven gaps are the KFacts dt/dd pairs at 4 px, inside one fact." },
+    "S2": { "result": "PASS", "note": "measure.json noteGaps is [] at 1366 and at 375. The page has no notes, captions or source lines under a block, so no note can sit closer than another." },
+    "S3": { "result": "PASS", "note": "The page has the same form as the kit siblings writing/check-a-page and writing/saved-as-a-workbook (both KPage type story with WritingSide): trail at about y 117, title, why, reader, ruled KFacts, then prose, with the side panel from about y 540 on the right. There is no box inside a box. Doubt: four older pieces in the section (whose-pharmacies, what-are-we-renting, cleaner-copy, no-phi) are not on the kit and use a byline form, which is not this page's doing. Low findings: the side panel is cut at 768 px high, and the related line sits alone." },
+    "T1": { "result": "PASS", "note": "measure.json: pageScrollWidth 375 at 375 and 1366 at 1366, with scrollers [] and tooWide [] at both widths. In 390x844-light-full.png nothing runs past the right edge." },
+    "T2": { "result": "N/A", "note": "No table: measure.json tables is [] at both widths." },
+    "D1": { "result": "PASS", "note": "No dollar figures on the page: withCents 0, longTails [], noCents []." },
+    "D2": { "result": "PASS", "note": "measure.json jsOff: 6727 characters of text with scripts and 6727 without. figuresMissingWithoutJs is []. The links, the Inspect Document link and the 'Open the tool' button are plain anchors in the HTML." },
+    "D3": { "result": "PASS", "note": "Writing is in the main menu (marked current in 1366x768-light.png), and /writing/ lists this piece, so it is two clicks from home. The side panel has the way back ('Writing') and 'Every piece' with 7 pieces in the order of /writing/, this one marked current. 'On this page' has 11 anchors, each resolving to exactly one id. asideNav is true at both widths." },
+    "D4": { "result": "N/A", "note": "The page does not ask the reader to pick a state and has no map." },
+    "Q1": { "result": "PASS", "note": "1366x768-light.png beside ref-whose-pharmacies-1366x768-light.png and ref-registry-1366x768-light.png. It has the same display face and title weight, the same trail style, a lead line under the title, a ruled facts block, and a prose measure and line height that match whose-pharmacies' body. The section headings are clear h2s with ruled breaks. Nothing on it is plainly below the references in type or hierarchy. It does not match their visual that carries the point (lead figure, chart): low finding, stated as doubt." },
+    "Q2": { "result": "PASS", "note": "measure.json radii. At 1366: 6 px x10, 8 x10, 10 x2. At 375: 6 x21, 10 x1. All are on the 4/6/8/10 list. In the shots there are no pills or filled circles. The nav's current item, the Menu button and 'Open the tool' are square-cornered rectangles of one family. Control height was not measured in a browser in this run." },
+    "Q3": { "result": "PASS", "note": "lowContrastCount 0 in 1366-light, 1366-dark, 375-light and 375-dark. In 1366x768-dark.png and 390x844-dark-full.png, the muted reader line, the side panel links and the 'Inspect Document' underline are readable. The button turns light-on-dark as the theme requires. No block is left in light colours." },
+    "Q4": { "result": "PASS", "note": "Every sentence was read as built. The six passages fixed by the claims review read plainly. Each has a dated corrections entry, and each is quoted word for word in rows C10, C11, C13, C20, C23 and C26. No sentence only explains how the page works. 'The list below was put together while building Cleaner Copy' gives where the list came from, not navigation. 'Hidden rows and columns ... are shown again, not removed' and 'Most of this is not patient data, but it describes the inside of a network' are factual qualifications, not neat contrast pairs. Descriptions of the site are current. The tool page's step 2 is 'Choose a file' ('Nothing is changed in this step') and the tool 'Opens no connection'. The side panel's 7 pieces match /writing/. '4 minute read' is about 1136 words, or 284 a minute, within the siblings' 224-311. Advice to paste as values appears for the pivot table and again as the general method, for two different cases. Low findings: the second step is described twice, one framing sentence has no claims row, and two correction-log entries need a look." }
   },
   "shots": {
     "1366-light": {
-      "path": "templates/writing/inside-a-workbook/index/5a040f6b59d6/1366-light.jpg",
-      "sha256": "sha256:ad29537bf0456c59dd762d7b2eda95de23b5d2bfe386eea958ff6f2ddfb94d58"
+      "path": "templates/writing/inside-a-workbook/index/43bb135de8b5/1366-light.jpg",
+      "sha256": "sha256:190be04dcd9fafdc69f30bb6cc23a5ba0b7176a6811414fb9244527f7cd9b525"
     },
     "1366-dark": {
-      "path": "templates/writing/inside-a-workbook/index/5a040f6b59d6/1366-dark.jpg",
-      "sha256": "sha256:16d68dffbf2a6b76330972edd351e51f832b16127eec24237001f5ccb973dca5"
+      "path": "templates/writing/inside-a-workbook/index/43bb135de8b5/1366-dark.jpg",
+      "sha256": "sha256:f5b0a184317b59f4b873dc7ac76481bff89a657977cc3a92a20fb2009ba910dd"
     },
     "375-light": {
-      "path": "templates/writing/inside-a-workbook/index/5a040f6b59d6/375-light.jpg",
-      "sha256": "sha256:1f746acd541bd66578e70e4fb13dd03fda7aed8769b8cad2e484ac15df6bbf3e"
+      "path": "templates/writing/inside-a-workbook/index/43bb135de8b5/375-light.jpg",
+      "sha256": "sha256:d970d654424360d07c4696899857e99163ae18ca1e0cb664e4151ba2416af492"
     },
     "375-dark": {
-      "path": "templates/writing/inside-a-workbook/index/5a040f6b59d6/375-dark.jpg",
-      "sha256": "sha256:6476b13cf832c43bb98b3c635da2cb9ec8328f20d971bba3b8e13aea7c1e01d1"
+      "path": "templates/writing/inside-a-workbook/index/43bb135de8b5/375-dark.jpg",
+      "sha256": "sha256:c1c9f7fc6e3676f6d71c1737f9fe947027e3e03ec9267cb94c632820392c2d97"
     }
-  },
-  "delta": {
-    "of": "sha256:5ba3c0918d1b20321940f854540161f96c3e4f17ed3e208079b323a26c8392a8",
-    "diff": "24e69781..f493cb16",
-    "fixed": [
-      "Q4"
-    ]
   }
 }

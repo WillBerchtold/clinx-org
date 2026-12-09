@@ -38,9 +38,9 @@
     {
       "id": "C5",
       "page": "/writing/saved-as-a-workbook/",
-      "text": "Those columns are real formulas, so the sheet goes on working in Excel.",
-      "source": "src/scripts/schedule-designer/engine/workbook.ts (Overview sheet)",
-      "check": "The Overview's totals are written as formulas, not as fixed values."
+      "text": "The target, the difference from it and each provider's status are real formulas, and so are the totals, so they follow in Excel when someone changes a contract or a slot count there. The other figures are written as numbers.",
+      "source": "src/scripts/schedule-designer/engine/workbook.ts (Overview sheet: capacity, target, variance and status formulas; the All providers SUMIF row)",
+      "check": "Capacity, target, variance and status are written as formulas over the row's contract hours and slots, the providers' totals are SUMIF formulas, and contract hours, working hours and the week's slots are written as numbers."
     },
     {
       "id": "C6",
@@ -52,16 +52,16 @@
     {
       "id": "C7",
       "page": "/writing/saved-as-a-workbook/",
-      "text": "Where the browser offers a Save dialog (Edge and Chrome do), saving opens it and the page writes into the file you name there. Otherwise the workbook arrives as a download.",
-      "source": "src/scripts/schedule-designer/step-save.ts (showSaveFilePicker test); /corrections/ entry of 1 December 2026",
-      "check": "Saving tests whether showSaveFilePicker exists, not the browser's name, and falls back to a download."
+      "text": "Saving puts the workbook with your downloads. Where the browser offers a Save dialog (Edge and Chrome do), the Save step also has \"Choose where to save\", which opens it, and later saves go into the file you name there. A workbook opened on the page in those browsers can be saved back into the same file.",
+      "source": "src/scripts/schedule-designer/step-save.ts (Save the workbook; Choose where to save, shown when showSaveFilePicker exists; Save into); src/scripts/schedule-designer/step-start.ts (showOpenFilePicker)",
+      "check": "The main save button downloads; the Choose where to save card is shown only when showSaveFilePicker exists and keeps the chosen file for later saves; a workbook opened with the browser's file picker gets Save into that file."
     },
     {
       "id": "C8",
       "page": "/writing/saved-as-a-workbook/",
-      "text": "a switch named \"Remember this file on this computer\" keeps the file's name, where it is and the date you last used it here",
-      "source": "src/scripts/schedule-designer/remember.ts; src/scripts/schedule-designer/kept.ts",
-      "check": "The one stored record holds the file handle, its name and the last-used date; the schedule is not stored."
+      "text": "In browsers that allow it, a switch named \"Remember this file on this computer\" keeps the file's name, where it is and the date you last used it here, so that on your next visit \"Continue\" on the first step opens it. Your browser may first ask whether the page may use the file.",
+      "source": "src/scripts/schedule-designer/remember.ts; src/scripts/schedule-designer/kept.ts; src/scripts/schedule-designer/step-start.ts (Continue)",
+      "check": "The one stored record holds the file handle, its name and the last-used date; the first step shows Continue for a remembered file, and opening it asks the browser for permission when it has lapsed; the schedule is not stored."
     },
     {
       "id": "C9",
@@ -174,6 +174,118 @@
       "text": "4 minute read",
       "source": "ClinX's statement",
       "check": "About 1,000 words of article text at 200 to 250 words a minute."
+    },
+    {
+      "id": "C25",
+      "page": "/writing/saved-as-a-workbook/",
+      "text": "the sites and rooms, the kinds of time, the providers and support staff",
+      "source": "src/scripts/schedule-designer/engine/types.ts (Schedule, Site, Person)",
+      "check": "A schedule holds sites with their rooms, departments and activities (the kinds of time), and people who are providers or support staff."
+    },
+    {
+      "id": "C26",
+      "page": "/writing/saved-as-a-workbook/",
+      "text": "Like the other ClinX tools it does its work inside your browser",
+      "source": "public/_headers (/* rule)",
+      "check": "The site-wide rule gives every page, each tool included, connect-src 'none'; the tools' scripts run in the page."
+    },
+    {
+      "id": "C27",
+      "page": "/writing/saved-as-a-workbook/",
+      "text": "explains that a workbook is a set of small files zipped together",
+      "source": "src/content/inside-a-workbook.md; src/scripts/schedule-designer/engine/workbook.ts (header comment)",
+      "check": "The earlier article says an .xlsx file is a zip of small files, and the page's own writer zips the parts it writes."
+    },
+    {
+      "id": "C28",
+      "page": "/writing/saved-as-a-workbook/",
+      "text": "Each person then has a sheet of their own, laid out like a paper week with the days across and the hours down.",
+      "source": "src/scripts/schedule-designer/engine/workbook.ts (personSheet)",
+      "check": "toWorkbook writes one sheet per person, with a column per day and the times down the side."
+    },
+    {
+      "id": "C29",
+      "page": "/writing/saved-as-a-workbook/",
+      "text": "the week returns as you left it, with every block, every room and each person's working hours in place",
+      "source": "src/scripts/schedule-designer/engine/workbook.ts (fromWorkbook); tests/schedule-designer/workbook.test.ts (a saved workbook opens again as the same schedule)",
+      "check": "fromWorkbook reads the whole schedule from the hidden sheet, and the test opens a saved workbook to the same schedule."
+    },
+    {
+      "id": "C30",
+      "page": "/writing/saved-as-a-workbook/",
+      "text": "If it removes this one, the visible sheets remain and the page can no longer open the file.",
+      "source": "src/scripts/schedule-designer/engine/workbook.ts (fromWorkbook, NOT_FROM_HERE)",
+      "check": "fromWorkbook reads only the ClinX data sheet and answers NOT_FROM_HERE when it is missing; the other sheets are not read."
+    },
+    {
+      "id": "C31",
+      "page": "/writing/saved-as-a-workbook/",
+      "text": "Someone who has never seen the tool can open the workbook, read it and print it.",
+      "source": "tests/schedule-designer/workbook.test.ts (the workbook is one Excel and Numbers open without repair); src/scripts/schedule-designer/engine/workbook.ts (pageSetup: fitToPage, landscape)",
+      "check": "The workbook passes the file-format tests for Excel and Numbers, its people's sheets are plain labelled grids, and each sheet is set to print landscape, one page wide."
+    },
+    {
+      "id": "C32",
+      "page": "/writing/saved-as-a-workbook/",
+      "text": "The page can remember one thing between visits, and only if you ask it to.",
+      "source": "src/scripts/schedule-designer/remember.ts (header); src/scripts/schedule-designer/kept.ts (memory.current starts false)",
+      "check": "The only stored record is the remembered file, and it is kept only after the Remember this file on this computer switch is turned on; the switch starts off."
+    },
+    {
+      "id": "C33",
+      "page": "/writing/saved-as-a-workbook/",
+      "text": "A colleague can read it in Excel without the tool, or open it on the page and carry on from where you stopped.",
+      "source": "src/scripts/schedule-designer/engine/workbook.ts (toWorkbook, fromWorkbook)",
+      "check": "The visible sheets need no tool to read, and fromWorkbook opens any workbook saved from the page as the same schedule."
+    },
+    {
+      "id": "C34",
+      "page": "/writing/saved-as-a-workbook/",
+      "text": "Before a large revision you can save under a new name and keep the old week beside the new one.",
+      "source": "src/scripts/schedule-designer/step-save.ts (Save somewhere else; Download a copy)",
+      "check": "Saving offers Save somewhere else (a new file from the Save dialog) and a downloaded copy, and the file already open stays as it is."
+    },
+    {
+      "id": "C35",
+      "page": "/writing/saved-as-a-workbook/",
+      "text": "When you save, the page writes an Excel workbook, and that workbook is the schedule.",
+      "source": "src/scripts/schedule-designer/engine/workbook.ts (toWorkbook, DATA_SHEET)",
+      "check": "Saving writes an .xlsx file whose hidden sheet holds the whole schedule; nothing else keeps it."
+    },
+    {
+      "id": "C36",
+      "page": "/writing/saved-as-a-workbook/",
+      "text": "The schedule lives in the browser tab until you save it, and after that it lives in the workbook.",
+      "source": "src/scripts/schedule-designer/step-save.ts (Not saved yet); src/scripts/schedule-designer/main.ts (warning before leaving)",
+      "check": "The page keeps the schedule in memory only, marks edits since the last save as Not saved yet, and warns before the tab is left with them."
+    },
+    {
+      "id": "C37",
+      "page": "/writing/saved-as-a-workbook/",
+      "text": "A schedule names the people who work at your clinic and the hours they keep.",
+      "source": "src/scripts/schedule-designer/engine/types.ts (Person: name, work)",
+      "check": "A Person has a name and working hours on the template week."
+    },
+    {
+      "id": "C38",
+      "page": "/writing/saved-as-a-workbook/",
+      "text": "Saved as a workbook, it sits in the folder or shared drive your clinic already uses, under the permissions and backups already in place there.",
+      "source": "src/scripts/schedule-designer/step-save.ts",
+      "check": "The workbook is an ordinary file saved where the person chooses or where downloads go; the page keeps no copy."
+    },
+    {
+      "id": "C39",
+      "page": "/writing/saved-as-a-workbook/",
+      "text": "There is no account to create for a new scheduler and none to close when someone leaves.",
+      "source": "worker/index.ts (routes); wrangler.jsonc",
+      "check": "The site has no sign-in: the only server routes are the contact form, giving and the MCP endpoint."
+    },
+    {
+      "id": "C40",
+      "page": "/writing/saved-as-a-workbook/",
+      "text": "its week is already filled in",
+      "source": "src/scripts/schedule-designer/engine/sample.ts",
+      "check": "The sample schedule carries blocks for its people."
     }
   ]
 }

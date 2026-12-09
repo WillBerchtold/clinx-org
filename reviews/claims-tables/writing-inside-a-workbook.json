@@ -1,0 +1,200 @@
+{
+  "template": "writing/inside-a-workbook/index",
+  "covers": [
+    "/writing/inside-a-workbook/"
+  ],
+  "pages": [
+    "/writing/inside-a-workbook/"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "page": "/writing/inside-a-workbook/",
+      "text": "Deleting a column does not take it out of the file.",
+      "source": "ECMA-376 Part 1 (Office Open XML, SpreadsheetML); src/scripts/cleaner-copy/engine/workbook.js",
+      "check": "The head's short form of the article's point: the sections below name the parts of the file, outside the cells, that can still hold a removed column's values (pivot cache, saved formula answers, links, rules, charts)."
+    },
+    {
+      "id": "C2",
+      "page": "/writing/inside-a-workbook/",
+      "text": "Anyone about to send a workbook to someone else uses this page to see what the file can still hold.",
+      "source": "ClinX's statement",
+      "check": "The reader the piece is written for and the use it is put to; the opening says the same stake: \"This matters when a workbook is about to be sent to someone.\""
+    },
+    {
+      "id": "C3",
+      "page": "/writing/inside-a-workbook/",
+      "text": "4 minute read",
+      "source": "ClinX's statement",
+      "check": "The editor's reading time for the article body, as on /writing/ (its claim C10). Count the words of the body and divide by a reading speed of 200 to 250 words a minute."
+    },
+    {
+      "id": "C4",
+      "page": "/writing/inside-a-workbook/",
+      "text": "Will Berchtold",
+      "source": "src/lib/site.ts (MAKER_NAME)",
+      "check": "The author named on the About page and in the page's structured data (founderNode)."
+    },
+    {
+      "id": "C5",
+      "page": "/writing/inside-a-workbook/",
+      "text": "A workbook looks like a grid of cells. The file behind it is a set of smaller files zipped together, and the grid is only some of them.",
+      "source": "ECMA-376 Part 2 (Open Packaging Conventions); src/scripts/cleaner-copy/engine/zip.js",
+      "check": "An .xlsx file is a ZIP package of parts; the sheets (xl/worksheets/) are some of the parts, beside styles, shared strings, pivot caches, charts and properties."
+    },
+    {
+      "id": "C6",
+      "page": "/writing/inside-a-workbook/",
+      "text": "You can see this for yourself: make a copy of a workbook, change the ending of its name from .xlsx to .zip, and open it.",
+      "source": "ECMA-376 Part 2 (Open Packaging Conventions)",
+      "check": "Rename a copy of any .xlsx file to .zip and open it: it lists folders such as xl/ and docProps/."
+    },
+    {
+      "id": "C7",
+      "page": "/writing/inside-a-workbook/",
+      "text": "Deleting a column or clearing a sheet changes what is on the screen, and the other parts of the file can go on holding what was removed.",
+      "source": "ECMA-376 Part 1 (Office Open XML, SpreadsheetML); src/scripts/cleaner-copy/engine/workbook.js",
+      "check": "The parts named in the sections below (pivot cache records, saved formula answers, external link caches, rules, chart caches) are stored apart from the cells they were read from."
+    },
+    {
+      "id": "C8",
+      "page": "/writing/inside-a-workbook/",
+      "text": "The list below was put together while building Cleaner Copy, the ClinX tool that makes a randomized copy of a report. Each item is something the tool had to learn to look for.",
+      "source": "src/scripts/cleaner-copy/engine/workbook.js; src/pages/tools/cleaner-copy/index.astro",
+      "check": "The engine reads or lists each part the article names: pivotCache, saved formula results, externalLink, autoFilter, cfRule, dataValidation, chart caches, hidden sheets, docProps, comments and persons, connections, DataMashup, definedName, printerSettings, revisions."
+    },
+    {
+      "id": "C9",
+      "page": "/writing/inside-a-workbook/",
+      "text": "When a pivot table is built, Excel saves the rows it was built from inside the file. The saved rows stay when the sheet they came from is deleted. A workbook that shows only a summary by month can still hold every row behind that summary.",
+      "source": "ECMA-376 Part 1 (Office Open XML, SpreadsheetML): pivotCacheDefinition and pivotCacheRecords; src/scripts/cleaner-copy/engine/workbook.js (pivotCache)",
+      "check": "A pivot table's source rows are stored in xl/pivotCache/pivotCacheRecords*.xml, a part separate from the source sheet, so removing the sheet does not remove them."
+    },
+    {
+      "id": "C10",
+      "page": "/writing/inside-a-workbook/",
+      "text": "There is a setting for this in the pivot table's options, on the Data tab: \"Save source data with file\". It is on unless someone turns it off.",
+      "source": "Microsoft: PivotTable options (support.microsoft.com), Data tab, \"Save source data with file\"; ECMA-376 Part 1 (Office Open XML, SpreadsheetML): pivotCacheDefinition, attribute saveData (default true)",
+      "check": "In Excel, PivotTable Analyze, Options, Data tab: the box \"Save source data with file\" is ticked in a new pivot table."
+    },
+    {
+      "id": "C11",
+      "page": "/writing/inside-a-workbook/",
+      "text": "Each formula cell stores two things: the formula, and the value it last worked out. A lookup that pulls a name from another sheet keeps that name as its saved answer. If the other sheet is removed, the name is still in the cell's saved answer until the workbook is worked out again.",
+      "source": "ECMA-376 Part 1 (Office Open XML, SpreadsheetML): cell (c) with formula (f) and cached value (v); src/scripts/cleaner-copy/engine/workbook.js (formulaResults)",
+      "check": "A formula cell in sheet XML holds <f> and <v>; the <v> stays as written until Excel recalculates and saves."
+    },
+    {
+      "id": "C12",
+      "page": "/writing/inside-a-workbook/",
+      "text": "A formula that points at a second workbook makes Excel save the path to that file and a copy of the cells it read. The path often contains a person's user name or the name of a shared drive. The copied cells are values from a file that nobody chose to send.",
+      "source": "ECMA-376 Part 1 (Office Open XML, SpreadsheetML): externalLink, externalBook and sheetDataSet; src/scripts/cleaner-copy/engine/workbook.js (externalLink)",
+      "check": "xl/externalLinks/ holds the target path in its relationships and the cached cell values in sheetDataSet. A path under a user's folder or a network share carries that name."
+    },
+    {
+      "id": "C13",
+      "page": "/writing/inside-a-workbook/",
+      "text": "A filter remembers which values were ticked. A colour rule that highlights cells containing a certain word stores that word. A drop-down list typed straight into the validation box stores each of its choices.",
+      "source": "ECMA-376 Part 1 (Office Open XML, SpreadsheetML): autoFilter (filter val), conditionalFormatting (cfRule text, formula), dataValidation (formula1); src/scripts/cleaner-copy/engine/workbook.js (autoFilter, cfRule, dataValidation)",
+      "check": "Each is in the sheet's XML: <filter val=\"…\">, <cfRule type=\"containsText\" text=\"…\">, and a typed list in <formula1>\"a,b,c\"</formula1>."
+    },
+    {
+      "id": "C14",
+      "page": "/writing/inside-a-workbook/",
+      "text": "An early version of Cleaner Copy replaced every cell in a test workbook and still left eight values behind. All eight were inside colour rules.",
+      "source": "ClinX's statement: the tool's build record, kept outside this repository; tests/cleaner-copy/engine-choices.test.ts (the colour rule gets the stand-in)",
+      "check": "The count is the builder's record of one test run. The test that came of it checks that text held in a colour rule is replaced."
+    },
+    {
+      "id": "C15",
+      "page": "/writing/inside-a-workbook/",
+      "text": "A chart keeps a copy of the labels and numbers it draws. A chart on a summary sheet can hold the names of providers or sites from a sheet that has since been cleared.",
+      "source": "ECMA-376 Part 1 (DrawingML charts): strCache and numCache; src/scripts/cleaner-copy/engine/workbook.js (strCache, numCache)",
+      "check": "xl/charts/chart*.xml holds each series' labels in c:strCache and numbers in c:numCache, apart from the cells."
+    },
+    {
+      "id": "C16",
+      "page": "/writing/inside-a-workbook/",
+      "text": "A hidden sheet can be shown again from the right-click menu on the sheet tabs. Excel has a second kind of hidden sheet, set from the code editor, that does not appear in that menu. Both kinds are in the file in full.",
+      "source": "ECMA-376 Part 1 (Office Open XML, SpreadsheetML): sheet, attribute state (hidden, veryHidden); src/scripts/cleaner-copy/engine/workbook.js (sheet.state)",
+      "check": "Right-click a sheet tab, Unhide, lists sheets with state hidden. A sheet whose Visible property is set to xlSheetVeryHidden in the Visual Basic editor is not listed. Both sheets' XML parts are in the package."
+    },
+    {
+      "id": "C17",
+      "page": "/writing/inside-a-workbook/",
+      "text": "The file records who created it and who saved it last, and often the name of the organization. Comments carry their authors' names. The newer threaded comments keep a list of the people who took part, and that list can include the addresses they sign in with.",
+      "source": "ECMA-376 Part 2: core properties (creator, lastModifiedBy); ECMA-376 Part 1 (Office Open XML, SpreadsheetML): extended properties (Company), comments (authors); Microsoft [MS-XLSX]: threaded comments, the person list (xl/persons/: displayName, userId, providerId); src/scripts/cleaner-copy/engine/workbook.js (docProps, comments, persons)",
+      "check": "docProps/core.xml holds dc:creator and cp:lastModifiedBy, docProps/app.xml holds Company, xl/comments*.xml holds an authors list, and xl/persons/person.xml holds each person's name and sign-in id."
+    },
+    {
+      "id": "C18",
+      "page": "/writing/inside-a-workbook/",
+      "text": "A workbook that pulls its rows from a database keeps the connection: the server's name, the database, and sometimes a user name.",
+      "source": "ECMA-376 Part 1 (Office Open XML, SpreadsheetML): connections (connection, dbPr connection string); src/scripts/cleaner-copy/engine/connections.js",
+      "check": "xl/connections.xml holds each connection string, which names the server and database and can hold a user id."
+    },
+    {
+      "id": "C19",
+      "page": "/writing/inside-a-workbook/",
+      "text": "A workbook that uses Get & Transform, also called Power Query, keeps the steps of each query, and those steps name the files, folders and web addresses the query reads from.",
+      "source": "Microsoft [MS-QDEFF]: Query Definition File Format (the DataMashup part); src/scripts/cleaner-copy/engine/workbook.js (DataMashup, Formulas/*.m)",
+      "check": "The queries are stored in a customXml part as a DataMashup package whose Section1.m holds each query's steps, sources included."
+    },
+    {
+      "id": "C20",
+      "page": "/writing/inside-a-workbook/",
+      "text": "These are not patient data, but they describe the inside of a network to whoever receives the file.",
+      "source": "ClinX's statement",
+      "check": "A judgment on the two sentences before it: server, database, folder and address names are about the sender's systems, not about patients."
+    },
+    {
+      "id": "C21",
+      "page": "/writing/inside-a-workbook/",
+      "text": "Named ranges and tables keep their names, and a name can itself say something, such as the site or the program a range belongs to. The printer's name is saved with the page setup. Labels and properties added by a document system travel with the file. A workbook that was once shared with change tracking can keep a history of old values.",
+      "source": "ECMA-376 Part 1 (Office Open XML, SpreadsheetML): definedName, table (name), printer settings part, custom properties, revisions (revisionHeaders, revisionLog); src/scripts/cleaner-copy/engine/workbook.js (definedName, printerSettings, docProps/custom.xml, xl/revisions/)",
+      "check": "xl/workbook.xml lists definedNames; xl/tables/ hold table names; xl/printerSettings/ holds the printer's settings, its name included; docProps/custom.xml holds labels and properties; xl/revisions/ holds earlier values of tracked changes."
+    },
+    {
+      "id": "C22",
+      "page": "/writing/inside-a-workbook/",
+      "text": "Excel has a tool for part of this. Under File, then Info, then Check for Issues, choose Inspect Document",
+      "source": "Microsoft: Remove hidden data and personal information by inspecting documents, presentations, or workbooks (https://support.microsoft.com/en-us/office/remove-hidden-data-and-personal-information-by-inspecting-documents-presentations-or-workbooks-356b7b5d-77af-44fe-a07f-9aa4d085966f)",
+      "check": "The support page gives the same path: File, Info, Check for Issues, Inspect Document. The words \"Inspect Document\" on the page link to it."
+    },
+    {
+      "id": "C23",
+      "page": "/writing/inside-a-workbook/",
+      "text": "It removes comments, document properties, hidden sheets, hidden rows and columns, headers and footers, and more. It reports pivot tables, filters, links to other files and macros, and leaves those for you to deal with.",
+      "source": "Microsoft: Remove hidden data and personal information by inspecting documents, presentations, or workbooks (https://support.microsoft.com/en-us/office/remove-hidden-data-and-personal-information-by-inspecting-documents-presentations-or-workbooks-356b7b5d-77af-44fe-a07f-9aa4d085966f); src/data/corrections/log.json (workbook-2026-12-01-inspect)",
+      "check": "The support page's list for Excel: what the Document Inspector finds and removes, and what it finds and cannot remove. The corrections log entry of 1 December 2026 records the widened list."
+    },
+    {
+      "id": "C24",
+      "page": "/writing/inside-a-workbook/",
+      "text": "Run it on a copy of the workbook, because what it removes cannot always be brought back.",
+      "source": "Microsoft: Remove hidden data and personal information by inspecting documents, presentations, or workbooks (https://support.microsoft.com/en-us/office/remove-hidden-data-and-personal-information-by-inspecting-documents-presentations-or-workbooks-356b7b5d-77af-44fe-a07f-9aa4d085966f)",
+      "check": "The support page advises using a copy of the original, because removed data cannot always be restored."
+    },
+    {
+      "id": "C25",
+      "page": "/writing/inside-a-workbook/",
+      "text": "When only a few cells need to go to someone, the plain method works well. Copy the cells, open a new workbook, and paste them as values. The new file has no pivot tables, no links and no formulas. It does carry your own name as its author.",
+      "source": "ECMA-376 Part 1 (Office Open XML, SpreadsheetML); ECMA-376 Part 2: core properties (creator)",
+      "check": "Paste Special, Values writes values only into the new sheet; a new workbook has no pivot cache, external link or formula, and Excel writes the signed-in user's name as its creator."
+    },
+    {
+      "id": "C26",
+      "page": "/writing/inside-a-workbook/",
+      "text": "When the whole shape of the file is needed, to have a script written or a layout designed, Cleaner Copy looks in each of the places above. Its second step only reads the file and lists what it found, and that list can be useful even if you go no further. If you go on, it replaces or clears what it can outside the cells and lists what it has left alone, such as macros and saved connections.",
+      "source": "src/scripts/cleaner-copy/engine/workbook.js (ctx.sniff; \"not changed by this tool\"); src/scripts/cleaner-copy/engine/check.js (untouched); src/pages/tools/cleaner-copy/index.astro (the steps)",
+      "check": "On /tools/cleaner-copy/, the second step lists what the workbook holds before anything is made. The copy's report lists replaced and cleared parts and the parts left alone."
+    },
+    {
+      "id": "C27",
+      "page": "/writing/inside-a-workbook/",
+      "text": "The second step of Cleaner Copy reads a workbook and lists what it found. Nothing is changed and nothing is sent.",
+      "source": "src/scripts/cleaner-copy/engine/workbook.js (ctx.sniff); public/_headers (connect-src 'none')",
+      "check": "The second step of the tool shows the list with no copy made; the page's rule forbids its scripts from connecting anywhere."
+    }
+  ]
+}

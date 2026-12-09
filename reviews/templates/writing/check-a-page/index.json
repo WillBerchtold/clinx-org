@@ -1,164 +1,117 @@
 {
   "template": "writing/check-a-page/index",
-  "kind": "correction",
-  "hash": "sha256:88dd56c1a76876ff2ff681d95ff45fac816d692ac7420608a7daff253408f760",
-  "date": "2026-12-04",
+  "hash": "sha256:2befa2c12088ed49aa50e9574ab0f50ef3cea476dcd586e8ebe4c8ee6108f8aa",
+  "date": "2026-12-09",
   "verdict": "FAIL",
   "reviewer": {
     "role": "checker",
-    "agent": "checker-corr-rb-a",
-    "run": "ac2e018f32385ec01",
-    "date": "2026-12-04"
+    "agent": "checker-lane-cap-01",
+    "run": "a4dcee41cddd53c88",
+    "date": "2026-12-09"
   },
   "builder": {
-    "agent": "git:2ef5f1d"
+    "agent": "git:d8910775"
   },
   "samples": [
     "/writing/check-a-page/"
   ],
-  "fixSize": "M",
-  "summary": "The diff only removes the trailing 'Corrections, 1 Dec 2026' section and adds the footer Corrections link; the article ends cleanly, but it still names no reader, has no side panel and no visual (owed as on main).",
-  "correction": {
-    "previous": {
-      "source": "reviews/_sweep-at-start.json",
-      "hash": "sha256:70fa2e32ad2813d0868bbb47b95816100960ae2ab9345b16241dff3c701fccb9"
-    },
-    "owes": [
-      "D3",
-      "Q1",
-      "Q2",
-      "U1"
-    ]
-  },
-  "corrections": {
-    "date": "2026-12-04",
-    "note": "The live page carried a dated 'Corrections, 1 Dec 2026' section at its end (Check 2's empty-list wording, Check 3's connect-src 'none' wording, the tool count). It now ends with the Related line; the corrected sentences stay in the body and the entries are in the public log at /corrections/ (check-2026-12-01-empty-list, check-2026-12-01-connect-src), linked from the footer."
-  },
-  "delta": {
-    "of": "sha256:b760d527ad788c11e031f1a1935fb062c552286a0215560a720c03a8c32e596b",
-    "run": "a8da78273b4159cc5",
-    "diff": "03059b3..2ef5f1d",
-    "fixed": []
-  },
+  "fixSize": "S",
+  "summary": "The page is now on the kit's story frame and fixes all three items that blocked before. U1 has a why and a named reader in the first screen. D3 has the writing side panel with the back link, the current piece marked and seven \"On this page\" links that all reach a real section. Q1 matches the sibling on the kit (/writing/saved-as-a-workbook/) in head, facts, panel position and type, and nothing on it is plainly below /registry/ or /writing/whose-pharmacies/. The article's words are unchanged except that one quoted title is now a link, and the why and reader lines copy no body sentence. Layout, contrast, radii, the no-scripts text and the 375/390 px views all measure clean. The review still fails on accuracy under Q4. \"Each ClinX file tool shows a count of the requests it has made since you chose your file\" is not true of the Schedule Designer, which has a file picker but counts from page load and says so on screen. Claims row C29 cites that tool's code while saying the opposite of it. One factual sentence in the opening also has no row.",
   "rubric": {
     "U1": {
-      "result": "FAIL",
-      "note": "carried from a8da78273b4159cc5; untouched by the diff. Re-checked in sample1-1366-light-first-screen: the opening ('Some web tools say your file never leaves your computer...') still names no reader.",
-      "fix": [
-        "src/content/sends-nothing.md, opening paragraph: name the reader (for example clinic staff or whoever approves a tool at a clinic) and why the check matters to them, in the first two sentences."
-      ]
+      "result": "PASS",
+      "note": "First screen at 1366 (sample1-1366-light-first-screen.png, 1366x768-light.png). The why line sits under the title at about y 290: 'Three checks show whether a web tool works on a file in the browser, and they do not need an engineer.' The reader line is at about y 361: 'Anyone told that a web tool keeps a file on their computer uses this page to run the three checks.' (index.astro:41-43). Both are also in the first screen at 375 and 390 (sample1-375-light-first-screen.png, 390x844-light.png). Neither line copies a body sentence."
     },
     "U2": {
       "result": "N/A",
-      "note": "carried from a8da78273b4159cc5; untouched by the diff. Article, not a data page (tables [], dollars 0 re-measured)."
+      "note": "An article (type story) with no dataset to pick, compare or follow over years."
     },
     "U3": {
       "result": "PASS",
-      "note": "carried from a8da78273b4159cc5; untouched by the diff. Re-measured links.total 3, external 0; the page states no figures."
+      "note": "The page has no figure and no download. Its own links all go one click to the related article (/writing/no-phi/, twice) and the tool (/tools/cleaner-copy/). measure.json: 19 links, 0 external."
     },
     "U4": {
       "result": "N/A",
-      "note": "carried from a8da78273b4159cc5; untouched by the diff. Article, not a data page."
+      "note": "Not a data page. It has no KFindings and no lead in KHead."
     },
     "U5": {
       "result": "PASS",
-      "note": "Re-checked at 24dd05b9cecf: every remaining section (What you are checking, Check 1/2/3, What ClinX tools show you, Questions to ask about any tool) is headed by what it covers; removing the Corrections section leaves no unheaded block."
+      "note": "There are seven h2 sections (index.astro:15-23), each naming its subject: 'What you are checking', 'Check 1: turn the network off' and so on. There is no table. The opening prose gives the point (three checks, quickest first, on any site) instead of listing the sections."
     },
     "S1": {
       "result": "PASS",
-      "note": "Re-measured at 24dd05b9cecf. Gaps at 1366: 16 px x20 (paragraphs), 12 px x6 (list items), 32 px x6 (sections), 24 px x2, 56 px x1 (end card); at 375 the same plus one 7.5 px code-to-code inline wrap. The 6 px gap is strong-to-p inside the end card (inline pairing). Each kind is uniform; no extra gap where the Corrections section stood."
+      "note": "From measure.json gapHistogram. At 1366: 0 px x12, 8 x8, 16 x16, 24 x2, 32 x8, 56 x9. At 375: 0 x12, 4 x3, 8 x8, 16 x16, 24 x10, 32 x10. Every value is a step of the scale. Sibling sections are 56 px apart at 1366 and 32 at 375; paragraphs are 16 apart. unevenGapsSample at 375 lists only the KFacts dt/dd 4 px gaps, which are all equal. The 0 px gaps are side-panel list items."
     },
     "S2": {
       "result": "PASS",
-      "note": "Re-measured: noteGaps [] at 1366 and 375. The only note-like line, 'Related:', sits at the paragraph step above the end card (sample1-1366-light full page)."
+      "note": "measure.json noteGaps is [] at 1366 and 375: no note, caption or source line sits under a card or table. The 'Related:' line is its own prose block at the 56 px block gap (1366x768-light-full.png, about y 3100), touching nothing."
     },
     "S3": {
       "result": "PASS",
-      "note": "Re-checked the article end in all four full-page shots: last section 'Questions to ask about any tool', Related line, end card, footer (now with Corrections under ClinX). No orphaned heading, empty band or in-page link to the removed section. Same article form as the siblings; the empty right column is the missing panel, scored under D3."
+      "note": "Same story form as the sibling /writing/saved-as-a-workbook/ (q1/_writing_saved-as-a-workbook_1366-light.png against 1366x768-light.png). Both have the trail at y 117, the title, why and reader lines, a ruled KFacts (Author, Length), a reading column of about 740 px, and the right-side panel starting below the head (about y 567 here, y 540 on the sibling, which has a one-line why). At 390 and 375 the panel follows the content after the button (390x844-light-full.png). There is no box inside a box. index.astro has no <style> and no style= attribute."
     },
     "T1": {
       "result": "PASS",
-      "note": "Re-measured: pageScrollWidth 1366 at 1366 and 375 at 375; scrollers [] and tooWide []."
+      "note": "measure.json 375: pageScrollWidth 375 = viewport, scrollers [], tooWide []. 1366: 1366 = 1366, scrollers []. There is no table. In a crop of sample1-375-light.png at y 2600-3300, `connect-src` and `connect-src 'none'` wrap at the space inside the frame, and 390x844-light-full.png and 390x844-dark-full.png show no overflow."
     },
     "T2": {
       "result": "N/A",
-      "note": "carried from a8da78273b4159cc5; untouched by the diff. No tables (re-measured)."
+      "note": "No table (measure.json tables [] at both widths)."
     },
     "D1": {
       "result": "PASS",
-      "note": "Re-measured: no dollar figures (withCents 0, longTails [], noCents [])."
+      "note": "No dollar figure: measure.json dollars withCents 0, longTails [], noCents []."
     },
     "D2": {
       "result": "PASS",
-      "note": "Re-measured: jsOff 4,218 characters with and without scripts; figuresMissingWithoutJs []."
+      "note": "measure.json jsOff: text length 4929 with scripts and 4929 without; figuresMissingWithoutJs []. The article, side panel and button are plain HTML in dist/writing/check-a-page/index.html."
     },
     "D3": {
-      "result": "FAIL",
-      "note": "carried from a8da78273b4159cc5; untouched by the diff. Re-measured asideNav false at 1366 and 375: no right-side panel with the way back and sibling articles. The diff only adds a footer link.",
-      "fix": [
-        "src/pages/writing/check-a-page/index.astro: add the section's right-side panel (way back to Writing plus the sibling articles), the same component the data sections use."
-      ]
+      "result": "PASS",
+      "note": "Writing is in the main menu, and dist/index.html and dist/writing/index.html each link to /writing/check-a-page/ (one click from home). The side panel (WritingSide.astro to KSideNav) has the way back ('Writing' to /writing/), 'Every piece' with all seven pieces with this one marked aria-current=\"page\", and 'On this page' with seven anchors. Each anchor matches a section id in the built HTML."
     },
     "D4": {
       "result": "N/A",
-      "note": "carried from a8da78273b4159cc5; untouched by the diff. No state choice."
+      "note": "The page does not ask for a state and has no map."
     },
     "Q1": {
-      "result": "FAIL",
-      "note": "Re-judged because the diff removed the foot section the earlier note cited. 1366 shots beside whose-pharmacies: type and heading hierarchy match, and the plain Corrections section at the foot is gone (the correction now lives at /corrections/). Still below the reference: a single text column with no visual that carries the three checks, and the right 40 percent empty.",
-      "fix": [
-        "src/pages/writing/check-a-page/index.astro: show the three checks as a numbered readout (three cards or a step list) near the top."
-      ]
+      "result": "PASS",
+      "note": "1366 shots set beside q1/_registry_1366-light.png, q1/_writing_whose-pharmacies_1366-light.png and q1/_writing_saved-as-a-workbook_1366-light.png. Typography matches: the same display face and weight for the h1 and the same small-caps trail with its square mark. Hierarchy matches: a lead-size why line, a ruled head and sections divided by hairlines. The reading column is the same width as whose-pharmacies. The references carry readout cards and a lead chart because they are data analyses; this article states no figures, so none is owed. The causes of the 3 Dec failure (PageHead, article.css, a final corrections h2) are gone. Doubt, stated: no visual carries the point. That is not plainly below the references for an article of steps."
     },
     "Q2": {
-      "result": "FAIL",
-      "note": "carried from a8da78273b4159cc5; untouched by the diff; kept owed as on main per the brief. Doubt: re-measured at 24dd05b9cecf the radii are 6 px (x10), 8 px (x10), 10 px (x3) and 4 px (code x2) at 1366, and 6, 10, 4 px at 375. All are in 4/6/8/10, so the earlier 999/14/20/28 px and 50% are no longer served. The shared unit on main changed them, not this diff.",
-      "fix": [
-        "No change needed on the current build (radii measured 4/6/8/10 px). Clear Q2 in this page's next full review."
-      ]
+      "result": "PASS",
+      "note": "measure.json radii at 1366: 4 px x2 (code), 6 x10, 8 x10, 10 x2. At 375: 4 x2, 6 x21, 10 x1. All are in 4/6/8/10. There is no pill and no filled circle (the list bullets are small square-cut dots, and the trail mark is a square). The one content control is the shared .btn 'Open the tool' (dist: class=\"btn\"). Its min-height is var(--control), 2.75rem = 44 px (tokens.css:79). That height was read from CSS, not measured in a browser."
     },
     "Q3": {
       "result": "PASS",
-      "note": "Re-measured: lowContrastCount 0 in all four views; consoleErrors []. Viewed sample1-1366-dark and sample1-375-dark full pages: text, code chips, end card and footer on the dark surface, readable."
+      "note": "measure.json lowContrastCount is 0 in 1366-light, 1366-dark, 375-light and 375-dark. The dark views (sample1-1366-dark.png, 1366x768-dark-full.png, sample1-375-dark.png, 390x844-dark-full.png) have a dark ground and light text. The inline code chips are on a dark ground, the button is inverted to a light fill with dark text, and the side panel's current mark and labels are lightened. No box or border is left in light-theme colours."
     },
     "Q4": {
-      "result": "PASS",
-      "note": "Built diff (base-main dist vs this dist): only the 'Corrections, 1 Dec 2026' section and the footer Corrections link change. Every remaining sentence is byte-identical, and the corrected Check 2 and Check 3 sentences stand once in the body. The src/lib/structured-data.ts changes (siteNode, datasetNode) are not rendered here: the JSON-LD holds Article, BreadcrumbList, Organization, Person and Place only. The removed note's points are in /corrections/ (the tool count is folded into check-2026-12-01-connect-src). /corrections/ answers 200."
+      "result": "FAIL",
+      "note": "Wording: no sentence only explains how the page works. The body words are unchanged from main (all 72 sentences of the old sends-nothing.md were found in the built page; the only change is that the quoted article title is now a link). check-standard.mjs --phrases --only /writing/check-a-page/ ends 'All checks pass'. Accuracy (blocking): the sentence 'Each ClinX file tool shows a count of the requests it has made since you chose your file.' (index.astro:114, row C29) is not true of the Schedule Designer. That tool has a 'Choose a file' control for a saved workbook (src/pages/tools/schedule-designer/index.astro:137-138). Its count starts when the page loads, and it reads 'N requests since this page loaded' (src/scripts/schedule-designer/wire.ts:1-3, 15, 52-55). C29 cites wire.ts, but its check, 'Each tool counts resource entries that start after the file is chosen', contradicts that file. Cleaner Copy (main.ts:133-155, 389) and File Check (main.ts:185-205) do count from the chosen file. So the page's description of the site is not current for one of the three tools the row names. Coverage (blocking): the factual sentence 'Some web tools say your file never leaves your computer.' (index.astro:55) has no row. Spot-checks that hold: C5 (each tool page says 'Runs in your browser' and 'Opens no connection': cleaner-copy:38-39, file-check:45-46, schedule-designer:64-65); C17 and C26 (log.json entries check-2026-12-01-empty-list and check-2026-12-01-connect-src); C23 (no-phi.md:27 describes the policy and connect-src); C24 and C25 (site.ts:13-17 CSP holds connect-src 'none', CSP_META drops only frame-ancestors; Base.astro:53 writes the meta; check-dist.mjs:287 fails on drift from _headers; dist tool pages all carry connect-src 'none' in the meta); C30 and C31 (cleaner-copy/main.ts:149-155 uses a PerformanceObserver of type resource; public/_headers:2); C34 (cleaner-copy/index.astro:123, 125, 'Try the sample report'); C4 (site.ts:30 MAKER_NAME). The rows that rest on outside pages (Chrome and Edge DevTools, Chrome Enterprise policy, MDN) could not be fetched here.",
+      "fix": [
+        "Make C29 true and current. Either reword the sentence at index.astro:114 so it covers both starting points (from the chosen file in Cleaner Copy and File Check, from page load in the Schedule Designer) and log the change in src/data/corrections/log.json as the standard requires, or show that 'file tool' on this page means only Cleaner Copy and File Check, drop wire.ts from C29's sources and state that scope in its check. The page must then not be read as covering the Schedule Designer.",
+        "Correct C29's check so it no longer says every cited tool counts from the chosen file. wire.ts:1-3 says the Schedule Designer counts from page load.",
+        "Add a claims-table row for 'Some web tools say your file never leaves your computer.' with a source (an example of such a statement, or 'ClinX's statement' with a check that says what it rests on)."
+      ]
     }
   },
   "shots": {
     "1366-light": {
-      "path": "templates/writing/check-a-page/index/24dd05b9cecf/1366-light.jpg",
-      "sha256": "sha256:1e8ea45f5c9ab742c9f1bd02bd79910bd23a71ddbf82c6b5f8229ae9c2dec16e"
+      "path": "templates/writing/check-a-page/index/2befa2c12088/1366-light.jpg",
+      "sha256": "sha256:cb043d4bcd41d97cdbe669ff48ecaa661b37a34687ff2de5f9b2496042864015"
     },
     "1366-dark": {
-      "path": "templates/writing/check-a-page/index/24dd05b9cecf/1366-dark.jpg",
-      "sha256": "sha256:4675a20fc1d3c2d78a6ffef58378b42fad61b161ddcac997e64808f8f0b51bda"
+      "path": "templates/writing/check-a-page/index/2befa2c12088/1366-dark.jpg",
+      "sha256": "sha256:d229b6075af547103436c18b292e9bc2a7f74b8a7cd705e4c8df825350bb7cc6"
     },
     "375-light": {
-      "path": "templates/writing/check-a-page/index/24dd05b9cecf/375-light.jpg",
-      "sha256": "sha256:604d02c2223dfd121c98bf6eb89173e348fa0636fdd9c1df9a65c4eb890d35fb"
+      "path": "templates/writing/check-a-page/index/2befa2c12088/375-light.jpg",
+      "sha256": "sha256:95122948709512d88e865302031035fdbce8dfd490290415c8c4d0b7c4a3417e"
     },
     "375-dark": {
-      "path": "templates/writing/check-a-page/index/24dd05b9cecf/375-dark.jpg",
-      "sha256": "sha256:88a985f35baab6bcc20b9c6b883b047b9ae84ba9e722c3bb5efc73b9a6fab244"
-    }
-  },
-  "carry": {
-    "from": "sha256:635eefe62730696694fb1ead3ef2c2e55e0350bfae40319b6206e6556a2bccc9",
-    "reviewedAt": "sha256:24dd05b9cecf467b5e12e95fbe2e1a160aec8abace6912c1377dda3d984cc06f",
-    "base": "be8f32a93ef2a8dafb5380fff3ddfba3d0f648a8",
-    "head": "dcaa3c080cf853318eb3c8907b222b192911c790",
-    "output": "identical",
-    "baseDigest": "sha256:b964b2817398b66c031a336aeca7f191b7a95d793e893cfba7782dead472ab27",
-    "digest": "sha256:b964b2817398b66c031a336aeca7f191b7a95d793e893cfba7782dead472ab27",
-    "context": "sha256:b8c6d05cfed8eecb473d40f87406b757e9f9dd21722cc40f30daae9d28307c20",
-    "rerun": {
-      "role": "checker",
-      "agent": "checker-mn-b",
-      "run": "a0c5f75ec876022b4",
-      "date": "2026-12-04",
-      "outcome": "sha256:3f4e1ba1406ee23b425a0a299c814c922565f97f0df06820d727d07157293a48"
+      "path": "templates/writing/check-a-page/index/2befa2c12088/375-dark.jpg",
+      "sha256": "sha256:55614c33b7751269af1f4239f05108378ee29b8c71c9f04c95c926192b259487"
     }
   }
 }

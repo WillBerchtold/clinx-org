@@ -1,165 +1,111 @@
 {
   "template": "writing/saved-as-a-workbook/index",
-  "kind": "correction",
-  "hash": "sha256:ac7a0c7d9998a3b1fc8ad21189bf120ce839b0018fbddb08c9f304d0495795e1",
-  "date": "2026-12-04",
-  "verdict": "FAIL",
+  "hash": "sha256:c74f705767b855f7bba21f18aa9b17425b41f51274e5c222d2764e529b0e7655",
+  "date": "2026-12-09",
+  "verdict": "PASS",
   "reviewer": {
     "role": "checker",
-    "agent": "checker-corr-rb-a",
-    "run": "ac2e018f32385ec01",
-    "date": "2026-12-04"
+    "agent": "checker-lane-saw-02",
+    "run": "a4ae619e2f526aa40",
+    "date": "2026-12-09"
   },
   "builder": {
-    "agent": "git:2ef5f1d"
+    "agent": "git:bf11e153"
   },
   "samples": [
     "/writing/saved-as-a-workbook/"
   ],
-  "fixSize": "M",
-  "summary": "The diff only removes the one-sentence Corrections section and adds the footer link; the article still names no reader, has no side panel and no figure of the workbook's two parts.",
-  "correction": {
-    "previous": {
-      "source": "reviews/_sweep-at-start.json",
-      "hash": "sha256:d6c46229c1aed0113d29564342a545d2f98166b05a1bfedf8325573fb2aa1cc8"
-    },
-    "owes": [
-      "D3",
-      "Q1",
-      "Q2",
-      "U1"
-    ]
-  },
-  "corrections": {
-    "date": "2026-12-04",
-    "note": "The live page carried a dated 'Corrections, 1 Dec 2026' section at its end saying the Save dialog sentence had said Edge and Chrome only. It now ends with 'Try it with the sample' and the Related line; the corrected sentence stays in the body and the entry is in the public log at /corrections/ (saved-2026-12-01-dialog), linked from the footer."
-  },
-  "delta": {
-    "of": "sha256:c15e15a5a3a6fa178c728d548139eee811bf6065ad0222c9944ce883f2bc817d",
-    "run": "af085a1c1c57a235e",
-    "diff": "03059b3..2ef5f1d",
-    "fixed": []
-  },
+  "summary": "Every one of the 18 items passes or is properly N/A at hash c74f7057. The Q4 coverage gap from the earlier review is closed: the six missing sentences now have rows C25-C30, and every factual statement on the page has a row, or its point is the stated check of one. Rows spot-checked against the repo hold, including those for the four reworded places. Two doubts are stated rather than failed (S3 against the Writing siblings not yet on the kit, Q1 with no visual).",
   "rubric": {
     "U1": {
-      "result": "FAIL",
-      "note": "carried from af085a1c1c57a235e; untouched by the diff. sample1-1366-dark: the opening explains the Schedule Designer and asks where the work is kept, but names no reader.",
-      "fix": [
-        "src/pages/writing/saved-as-a-workbook/index.astro: add a deck naming the reader (clinic managers and schedulers who keep a template week) and the point (the workbook is the saved file; nothing is stored or sent)."
-      ]
+      "result": "PASS",
+      "note": "First screen at 1366 (sample1-1366-light-first-screen.png, 1366x768-light.png). The why line sits under the title at about y 290: 'The tool keeps no account and sends nothing, so the schedule has to live in a file.' The reader line is at y 333-359: 'Anyone laying out a clinic's template week uses this page to see what the saved workbook holds and what the page will not read back.' (index.astro:49-51). Both are also inside the first screen at 375 (sample1-375-light-first-screen.png)."
     },
     "U2": {
       "result": "N/A",
-      "note": "carried from af085a1c1c57a235e; untouched by the diff. Article, not a data page."
+      "note": "An article (type story). There is no dataset to pick from, compare or follow over years."
     },
     "U3": {
       "result": "PASS",
-      "note": "carried from af085a1c1c57a235e; untouched by the diff. Re-measured links.total 5 (three sibling articles, the tool); no data figures."
+      "note": "The page has no agency figure and no download. Its few numbers (a grid of 15 or 20 minutes; two sites, eight providers, three support staff) describe the tool, and 'Open the tool' links to /tools/schedule-designer/ in one click. measure.json: 20 links, 0 external."
     },
     "U4": {
       "result": "N/A",
-      "note": "carried from af085a1c1c57a235e; untouched by the diff. No data figures."
+      "note": "Not a data page. The story has no KFindings and no lead in KHead."
     },
     "U5": {
       "result": "PASS",
-      "note": "Re-checked at 4511cd1070da: sections are headed by what they cover (What the page writes, Opening it again, What to know before you rely on it, Why a file, Try it with the sample); no trailing Corrections section."
+      "note": "There are six h2 sections, each naming what it covers (index.astro:24-31; ids confirmed in the built HTML). There is no table. The opening prose gives the point ('that workbook is the schedule') rather than listing the contents."
     },
     "S1": {
       "result": "PASS",
-      "note": "Re-measured: 16 px x19, 32 px x5, 24 px x2, 56 px x1 at both widths; the 6 px gap is strong-to-p in the end card, and the 5.8 px gap at 375 is the Related line's links wrapping (inline). Each kind is uniform."
+      "note": "Figures come from measure.json; this review did not re-measure in a browser. At 1366 the gaps are 0 px x11, 8 x2, 16 x16, 24 x2, 32 x7, 56 x8. At 375 they are 0 x6, 4 x3, 8 x2, 16 x16, 24 x9, 32 x9. Every value is a step of the scale in tokens.css:59-66. Gaps of one kind are equal. Sibling blocks in the main column are 56 px apart (--k-gap-section = --s7), dropping to 32 on narrow screens (kit.css:2065). Paragraphs are 16 px apart (--s4), side groups 24 (--s5), label to list 8 (--s2). At 375 KFacts dt/dd are 4 (--s1), which are the only entries in unevenGapsSample. The 0 px gaps are the side-panel list items, all equal (kit.css:1044-1057). How two-line titles read is noted as low."
     },
     "S2": {
       "result": "PASS",
-      "note": "Re-measured: noteGaps [] at both widths."
+      "note": "measure.json noteGaps is [] at 1366 and 375: no note, caption or source line sits under a card or table. The Related line is a separate prose block 56 px from its neighbours (1366-light.jpg, about y 3260), touching nothing."
     },
     "S3": {
       "result": "PASS",
-      "note": "sample1-1366-dark full page: 'Try it with the sample', Related line, 'Try it' card, footer with Corrections. Nothing orphaned where the section stood; same article form as the siblings."
+      "note": "The page uses the kit's story form: trail, title, why and reader, ruled KFacts, a reading column and a sticky right-side panel. No box sits inside a box, and no empty area is stray (sample1-1366-light.png). At 1000 px and below the panel follows the content (390x844-light-full.png). index.astro has no <style> and no style= attribute, only kit parts. Doubt, stated: the other six Writing pages are still on PageHead with no side panel. Their trail sits at y 141 against y 117 here (check-a-page-1366-light-first-screen.png, whose-pharmacies-1366-light-first-screen.png), and their byline is one line where this page has KFacts, so the section does not yet share one form. This is not failed, because the differences are the kit form that D3 and the story type require; the siblings are the pages owed."
     },
     "T1": {
       "result": "PASS",
-      "note": "Re-measured: pageScrollWidth 1366 and 375; scrollers [] and tooWide []."
+      "note": "measure.json at 375: pageScrollWidth 375 = viewport, scrollers [], tooWide []. At 1366: 1366 = 1366, scrollers []. There is no table. The 390x844 full shots show no overflow."
     },
     "T2": {
       "result": "N/A",
-      "note": "carried from af085a1c1c57a235e; untouched by the diff. No tables."
+      "note": "No table on the page (measure.json tables [] at both widths)."
     },
     "D1": {
       "result": "PASS",
-      "note": "Re-measured: no dollar figures."
+      "note": "No dollar figure: measure.json dollars withCents 0, longTails [], noCents [] at 1366 and 375."
     },
     "D2": {
       "result": "PASS",
-      "note": "Re-measured: jsOff 5,584 characters with and without scripts; figuresMissingWithoutJs []."
+      "note": "measure.json jsOff: text length 6598 with scripts and 6598 without; figuresMissingWithoutJs []. The built page carries only the ld+json block and the site's Base module script. The article, side panel and button are plain HTML in dist/writing/saved-as-a-workbook/index.html."
     },
     "D3": {
-      "result": "FAIL",
-      "note": "carried from af085a1c1c57a235e; untouched by the diff. Re-measured asideNav false.",
-      "fix": [
-        "Add the section side panel to src/pages/writing/saved-as-a-workbook/index.astro or the shared Writing article layout."
-      ]
+      "result": "PASS",
+      "note": "Writing is in the main menu. dist/writing/index.html links to /writing/saved-as-a-workbook/, so the page is two clicks from home. The side panel (WritingSide -> KSideNav) has the way back ('Writing' to /writing/) and 'Every piece' with all seven pieces, this one marked aria-current. It also has 'On this page' with six anchors, each matching exactly one section id in the built HTML."
     },
     "D4": {
       "result": "N/A",
-      "note": "carried from af085a1c1c57a235e; untouched by the diff. No state choice."
+      "note": "The page does not ask for a state and has no map."
     },
     "Q1": {
-      "result": "FAIL",
-      "note": "Re-judged because the diff removed the foot section the earlier note cited. The plain Corrections section is gone. Still below whose-pharmacies: no deck (U1), and one text column with the right 40 percent empty and no figure of the workbook's two parts, though the article is about them.",
-      "fix": [
-        "Add the deck (see U1).",
-        "src/pages/writing/saved-as-a-workbook/index.astro: add a small figure of the workbook's two parts (sheets for people; hidden 'ClinX data' sheet) under 'What the page writes'."
-      ]
+      "result": "PASS",
+      "note": "sample1-1366-light.png and its first screen were set beside registry-1366-light-first-screen/top2400.png and whose-pharmacies-1366-light-first-screen/top2400.png. Typography matches: the same display face and weight for the h1 and the same small-caps trail with its square mark. Hierarchy matches: the why line at lead size, a ruled head, and sections divided by hairlines. Like whose-pharmacies it keeps a measured reading column of about 740 px. The references carry readout cards and a chart because they are data analyses; this article states no figures, so no readout card is owed. Nothing is broken or unstyled, and the cause of the 3 Dec Q1 failure (PageHead, article.css, a corrections h2) is gone. Doubt, stated: no visual carries the point, and the side-panel list is the weakest element. Neither is plainly below the references."
     },
     "Q2": {
-      "result": "FAIL",
-      "note": "carried from af085a1c1c57a235e; untouched by the diff; kept owed as on main per the brief. Doubt: re-measured at 4511cd1070da the radii are 6, 8 and 10 px only; the shared unit on main changed them, not this diff.",
-      "fix": [
-        "No change needed on the current build (radii measured 6/8/10 px). Clear Q2 in this page's next full review."
-      ]
+      "result": "PASS",
+      "note": "Radii in use at 1366 are 6 px x10, 8 px x10 and 10 px x2; at 375 they are 6 px x21 and 10 px x1, all in 4/6/8/10. There is no pill and no filled circle (the trail mark is a square). The one content control, 'Open the tool', is the shared .btn with min-height var(--control) = 2.75rem = 44 px and radius --r-sm 6 px (layout.css:966, 969). The height was read from CSS, not measured in a browser."
     },
     "Q3": {
       "result": "PASS",
-      "note": "Re-measured: lowContrastCount 0 in all four views; consoleErrors []. Viewed sample1-1366-dark full page: readable body, bold leads, card and footer on the dark surface."
+      "note": "measure.json lowContrastCount is 0 in 1366-light, 1366-dark, 375-light and 375-dark. The dark shots (sample1-1366-dark.png, 1366-dark.jpg, 375-dark.jpg, 390x844-dark-full.png) use a dark ground, light text, a lightened accent on the panel labels and the panel bar, and an inverted button and current-menu item. No box or border is left in light-theme colours."
     },
     "Q4": {
       "result": "PASS",
-      "note": "Built diff: only the Corrections section and the footer link change. The Save dialog sentence stands once in the body ('Where the browser offers a Save dialog (Edge and Chrome do)...', seen in the 1366-dark shot). The structured-data.ts changes are not rendered here."
+      "note": "Wording: no sentence only explains the page. The site descriptions are current: no accounts (the footer also says no sign-in), and tools that work in the browser (public/_headers:1-2). Coverage: every sentence of the head, the three opening paragraphs, the five article sections, the Related line and Try it was checked against reviews/claims-tables/writing-saved-as-a-workbook.json (41 rows). Every factual statement has a row, or its point is the stated check of a row. Examples: 'The page writes each of those files and zips them' and 'Nothing is sent anywhere to be converted' (C4 and C27 checks); 'The tool says so beside its Save button' (C9 check; step-save.ts:407); 'Each save is a whole schedule…' (C21 check). The six sentences missing at the earlier hash are now C25-C30. Spot-checks against sources: C5 holds (workbook.ts:629, 631, 651 write contract hours, working hours and actual slots as numbers; 648, 650, 652, 654-657 write capacity, target, variance and status as formulas; 677 writes SUMIF totals over Provider rows). C7 holds (step-save.ts:214-232 downloads; 296 and 335-343 show 'Choose where to save' only when showSaveFilePicker exists; 249-260 keep the chosen file for later saves; step-start.ts:124-131 keeps an opened file's handle; step-save.ts:302-305 'Save into'). C8 holds (kept.ts:100 switch label; remember.ts:5-8 and 212 three fields only; step-start.ts:177-191 Continue; remember.ts:97-105 asks permission). C34 holds (step-save.ts:306 'Save somewhere else', 318-325 'Download a copy'). C12/C40 hold (sample.ts:380-402 two sites, 451-458 eight providers, 459-461 three support staff). C18/C32 hold (step-start.ts:180-185; remember.ts:218-225; kept.ts:16, 95). C20/C30 hold (workbook.ts:56, 1058-1073, 1121-1125). C2 holds (edit.ts:108). C3/C26 hold (public/_headers:1-2, no tool override). C6/C16 hold (workbook.ts:42, 877, 932). C28 holds (workbook.ts:8, 369-374). C19 cites an outside Microsoft page that was not fetched in this review. The statements with no row are not factual claims: the reader line (purpose), the byline, one opinion sentence and a rhetorical question."
     }
   },
   "shots": {
     "1366-light": {
-      "path": "templates/writing/saved-as-a-workbook/index/4511cd1070da/1366-light.jpg",
-      "sha256": "sha256:9d365b10a37ce015f6fb7f2f15537999552530c2886c4e2fc8f77cbf887d90f2"
+      "path": "templates/writing/saved-as-a-workbook/index/c74f705767b8/1366-light.jpg",
+      "sha256": "sha256:6641c756078dcad7f02fc75801e2026b7e5befb0c612131734ba3147ad4dd6a7"
     },
     "1366-dark": {
-      "path": "templates/writing/saved-as-a-workbook/index/4511cd1070da/1366-dark.jpg",
-      "sha256": "sha256:cad8c8156899a77ae15a08595f4527a812dfb28e4b6f76d5ec07ac1976cb0b69"
+      "path": "templates/writing/saved-as-a-workbook/index/c74f705767b8/1366-dark.jpg",
+      "sha256": "sha256:04c3a50149d983cf72b53202c9e9cc12155341ca1f22ee2138bce7a5a43831cc"
     },
     "375-light": {
-      "path": "templates/writing/saved-as-a-workbook/index/4511cd1070da/375-light.jpg",
-      "sha256": "sha256:b9728ec7781f42a454d997f87d7b25c1a82564aac685119b3e2b5e5de152ee92"
+      "path": "templates/writing/saved-as-a-workbook/index/c74f705767b8/375-light.jpg",
+      "sha256": "sha256:71f76042f70568ba928908ea769567a8a1e58c8386479e953412c0258724aecd"
     },
     "375-dark": {
-      "path": "templates/writing/saved-as-a-workbook/index/4511cd1070da/375-dark.jpg",
-      "sha256": "sha256:6787ac63d1eed883cccf154f98e4f2425523b9c6a4773f0e31798cd746e34a90"
-    }
-  },
-  "carry": {
-    "from": "sha256:71bb20b1c4d91064e665efe03ea14db8f88aceee1d745f84cde3989e0d185e93",
-    "reviewedAt": "sha256:4511cd1070da426f8796b045864203cc8752531238fca7ab725cbbacdf73e9cc",
-    "base": "be8f32a93ef2a8dafb5380fff3ddfba3d0f648a8",
-    "head": "dcaa3c080cf853318eb3c8907b222b192911c790",
-    "output": "identical",
-    "baseDigest": "sha256:17188a36a4367d8b5491fad2c5ef608b91a43060259f1f0ba9e6d6d7de13ff9f",
-    "digest": "sha256:17188a36a4367d8b5491fad2c5ef608b91a43060259f1f0ba9e6d6d7de13ff9f",
-    "context": "sha256:b8c6d05cfed8eecb473d40f87406b757e9f9dd21722cc40f30daae9d28307c20",
-    "rerun": {
-      "role": "checker",
-      "agent": "checker-mn-b",
-      "run": "a0c5f75ec876022b4",
-      "date": "2026-12-04",
-      "outcome": "sha256:bf9c3c988c54b66bce8d9a7b9dfe082589ace86ac7d6578ed4fd191fd904613f"
+      "path": "templates/writing/saved-as-a-workbook/index/c74f705767b8/375-dark.jpg",
+      "sha256": "sha256:2a64ff8365a8cc922a77e43eda30ec60f535fe6a553d08c07bf6722f865cb3d4"
     }
   }
 }

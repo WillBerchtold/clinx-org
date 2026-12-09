@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import page from '../../src/pages/tools/schedule-designer/index.astro?raw';
 import css from '../../src/styles/schedule-designer.css?raw';
-import article from '../../src/content/schedule-designer.md?raw';
+import article from '../../src/pages/writing/saved-as-a-workbook/index.astro?raw';
 import standalone from '../../scripts/standalone.mjs?raw';
 import headers from '../../public/_headers?raw';
 

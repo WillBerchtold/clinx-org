@@ -1,0 +1,24 @@
+---
+/**
+ * The side panel of every piece of writing: the way back to Writing, every piece with the one being read
+ * marked, and the parts of the piece.
+ */
+import KSideNav from '../kit/KSideNav.astro';
+import { WRITING_PIECES } from '../../lib/writing';
+
+interface Props {
+  /** The path of the piece being read. */
+  current: string;
+  /** The parts of the piece, by anchor, in the order they are drawn. */
+  parts: readonly { id: string; label: string }[];
+}
+const { current, parts } = Astro.props;
+---
+
+<KSideNav
+  back={{ href: '/writing/', label: 'Writing' }}
+  groups={[
+    { label: 'Every piece', links: WRITING_PIECES.map((p) => ({ ...p, current: p.href === current })) },
+    { label: 'On this page', links: parts.map((p) => ({ href: `#${p.id}`, label: p.label })) },
+  ]}
+/>

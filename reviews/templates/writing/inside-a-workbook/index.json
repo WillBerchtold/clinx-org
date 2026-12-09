@@ -1,169 +1,146 @@
 {
   "template": "writing/inside-a-workbook/index",
-  "kind": "correction",
-  "hash": "sha256:c1e3afaf3730eaf9c93c6674651bab746744f2a31518918b7abd14d98d0461fc",
-  "date": "2026-12-04",
+  "hash": "sha256:5ba3c0918d1b20321940f854540161f96c3e4f17ed3e208079b323a26c8392a8",
+  "date": "2026-12-09",
   "verdict": "FAIL",
   "reviewer": {
     "role": "checker",
-    "agent": "checker-corr-rb-a",
-    "run": "ac2e018f32385ec01",
-    "date": "2026-12-04"
+    "agent": "checker-lane-cap-03",
+    "run": "a4c7df30fd7b283c5",
+    "date": "2026-12-09"
   },
   "builder": {
-    "agent": "git:2ef5f1d"
+    "agent": "git:24e69781"
   },
   "samples": [
     "/writing/inside-a-workbook/"
   ],
-  "fixSize": "M",
-  "summary": "With the Corrections section removed, the page now names no source at all for what Inspect Document removes; it also still has no named reader, side panel or visual.",
-  "correction": {
-    "previous": {
-      "source": "reviews/_sweep-at-start.json",
-      "hash": "sha256:687e8f03e9b9054d36712e9fb10f0c52185ec3d2840d553f2853e39579554e76"
+  "summary": "The article at /writing/inside-a-workbook/ (head 24e69781) is now on the kit: KPage type story, KHead with why, reader and use, KFacts (Author, Length), one KSection per heading, the Related line, a closing KSection with one KActions button, and the Writing side panel. check-page-reviews --hash prints the hash above. check-standard ends with 'All checks pass' for 135 kit pages. For this page it prints one phrase note ('and lists what it found' is used twice), and that note does not fail the check. Every sentence of the old markdown, the old Related line and the old end card is on the built page with the same words. The only additions are the head's why, reader and use lines, the KFacts labels, the side panel and the 'Inspect Document' link. The byline's 'By' and its middle dot are gone because the name and reading time moved into KFacts. The words were compared by reading the built HTML in full against the old markdown. A scripted text comparison could not be run in this review. Layout, spacing, scrolling, contrast and the page with scripts off are clean in all four views. One item fails. The new why line, 'Deleting a column does not take it out of the file.', states as always true what the article and its own claims row only support as 'can'. That is an unsupported claim, so Q4 fails and the page fails. There are four low findings. (1) At 1366x768 the side panel shows only part of its list: the last five parts sit below the panel's edge and are reached by scrolling inside the panel. (2) The second step of Cleaner Copy is described twice in almost the same words. (3) Row C15 cites a token the engine does not contain. (4) Doubt: 'saved connections' is given as an example of what the tool leaves alone, but the engine replaces their server, database, user and file names. This review had no web access. Rows that rest on Microsoft's support pages and on the ECMA-376, MS-XLSX and MS-QDEFF documents were judged only for plausibility, and the link target was not opened.",
+  "findings": [
+    {
+      "item": "Q4",
+      "level": "blocking",
+      "note": "The head's why line, 'Deleting a column does not take it out of the file.' (index.astro:52, claim C1), says this happens every time. The sources do not support that. The article says the other parts of the file 'can go on holding what was removed' (C7), and C1's own check speaks of the parts 'that can still hold a removed column's values'. In a workbook with no pivot table, chart, rule, link or formula that reads the column, deleting the column takes its values out of the sheet XML, and nothing in the engine or the table shows them staying. The head line is the strongest claim on the first screen, and it is not supported. Doubt, stated: this review did not open a saved test file to see what Excel keeps in sharedStrings.xml after a column is deleted. The claims table cites nothing on that point either way.",
+      "fix": "src/pages/writing/inside-a-workbook/index.astro:52: reword the why line so it says only what the article and C1's sources support: a deleted column's values can stay in other parts of the file. Then update reviews/claims-tables/writing-inside-a-workbook.json C1 so its text matches the new line and its check names the parts that can keep the values."
     },
-    "owes": [
-      "D3",
-      "Q1",
-      "Q2",
-      "U1",
-      "U3"
-    ]
-  },
-  "corrections": {
-    "date": "2026-12-04",
-    "note": "The live page carried a dated 'Corrections, 1 Dec 2026' section at its end (Inspect Document's list widened to hidden rows and columns, headers and footers, and macros reported and left, citing Microsoft's support page by title). It now ends with the Related line; the widened list stays in 'What to do about it' and the entry is in the public log at /corrections/ (workbook-2026-12-01-inspect), linked from the footer."
-  },
-  "delta": {
-    "of": "sha256:65bb86cc850ea40fb96543d77a9fe56088b358ca6364be06e1af95dceb8446aa",
-    "run": "af085a1c1c57a235e",
-    "diff": "03059b3..2ef5f1d",
-    "fixed": []
-  },
+    {
+      "item": "S3",
+      "level": "low",
+      "note": "The side panel (kit.css:1027-1037) is sticky, with max-height calc(100vh - var(--s7)) and overflow-y auto. It holds the way back, 7 pieces and 11 parts, and many of them wrap to two lines in the 15rem column. At 1366x768 (1366x768-light-full.png and -dark-full.png) the panel's visible height ends after 'Hidden sheets, and sheets hidden twice', and the line 'Names of people' is cut through. 'Connections and queries', 'Smaller things', 'What to do about it' and 'See what your own file holds' are below the edge. In the kept 1366-light.jpg, taken in a taller window, only the last line, 'See what your own file holds', is cut. Nothing is out of reach: the panel scrolls on its own, and each link takes keyboard focus. The check-a-page sibling, with 7 parts, fits without this. Doubt, stated: on systems that hide scroll bars, the cut line is the only sign that the panel scrolls. This is scored low because all the content is reachable and the clipping is how the kit's panel is built to behave.",
+      "fix": "No change to this page's words. If the editor wants the whole panel visible at 768 px, that is a change to the kit's side panel (a shared part), not to this page."
+    },
+    {
+      "item": "Q4",
+      "level": "low",
+      "note": "Two sentences say nearly the same thing. The body has 'Its second step only reads the file and lists what it found' (What to do about it), and the closing section has 'The second step of Cleaner Copy reads a workbook and lists what it found.' The phrase check flags 'and lists what it found' in two places. It allows two. Both sentences were on the old page (the body and the end card), and the earlier findings said to keep the end card's sentence.",
+      "fix": "None required. If the editor wants it, give the closing section a sentence that does not repeat the body."
+    },
+    {
+      "item": "Q4",
+      "level": "low",
+      "note": "Row C15 cites 'workbook.js (strCache, numCache)'. The engine has no 'strCache' text. It handles a chart's labels through the strRef and multiLvlStrRef blocks and their c:v values (workbook.js:789-790), and it reads numCache by name. The claim is still right: chart*.xml keeps both caches, and the engine replaces both.",
+      "fix": "reviews/claims-tables/writing-inside-a-workbook.json C15: name strRef and c:v (workbook.js:789-790) as the engine's source for labels."
+    },
+    {
+      "item": "Q4",
+      "level": "low",
+      "note": "Doubt on C26, a sentence moved over unchanged: '...lists what it has left alone, such as macros and saved connections.' Macros are left alone: vbaProject.bin is listed as 'not read by this tool' (workbook.js:768). Saved connections stay in the copy, but scrubConnections (connections.js:1-8, workbook.js:319-321) always replaces their server, database, user and file names. The report lists them as 'replaced with placeholders' (workbook.js:736 and 739), not as left alone. The query text and Power Query steps are kept and listed (workbook.js:737 and 766), so the sentence can be read as 'kept and listed'. C26's check does not test this example.",
+      "fix": "reviews/claims-tables/writing-inside-a-workbook.json C26: have the check say how the copy's report treats saved connections, citing workbook.js:736-739. If the editor reads 'left alone' as 'unchanged', the sentence needs the editor's decision, because the earlier findings marked it not to be touched."
+    }
+  ],
   "rubric": {
     "U1": {
-      "result": "FAIL",
-      "note": "carried from af085a1c1c57a235e; untouched by the diff. 375-dark full page: the opening still names no reader.",
-      "fix": [
-        "src/pages/writing/inside-a-workbook/index.astro: add a deck naming the reader (clinic staff who send workbooks outside the clinic) and the stake."
-      ]
+      "result": "PASS",
+      "note": "In 1366x768-light.png and sample1-1366-light-first-screen.png, the why line 'Deleting a column does not take it out of the file.' sits under the title at about y 290. The reader line 'Anyone about to send a workbook to someone else uses this page to see what the file can still hold.' sits at about y 333-359, with the reader in bold (index.astro:52-54). Both lines are also on the first screen at 375 and 390, and in the same place in dark (sample1-375-light-first-screen.png, 390x844-dark.png). The reader and the use are the ones the earlier findings asked for. The why line's accuracy is a separate finding under Q4."
     },
     "U2": {
       "result": "N/A",
-      "note": "carried from af085a1c1c57a235e; untouched by the diff. Article, not a data page."
+      "note": "An article (KPage type story, index.astro:37). It has no dataset to pick, compare or follow over years."
     },
     "U3": {
-      "result": "FAIL",
-      "note": "Re-scored because the diff removed the section that held the citation. The removed Corrections named Microsoft's support page by title only, with no link. Now the page names no source at all for 'What to do about it' (src/content/inside-a-workbook.md line 51: what Inspect Document removes, reports and leaves). Re-measured links.total 3, external 0.",
-      "fix": [
-        "src/content/inside-a-workbook.md, 'What to do about it': link 'Inspect Document' to Microsoft's support page 'Remove hidden data and personal information by inspecting documents, presentations, or workbooks'."
-      ]
+      "result": "PASS",
+      "note": "The page has no figure, table or download. The earlier U3 fix is made: in 'What to do about it' the words 'Inspect Document' link to Microsoft's support page 'Remove hidden data and personal information by inspecting documents, presentations, or workbooks' (article id 356b7b5d-77af-44fe-a07f-9aa4d085966f, index.astro:16-17 and 152). It is the same address as the corrections log entry workbook-2026-12-01-inspect (log.json:771). measure.json counts 23 links, 1 of them external. Other links go one click to /writing/cleaner-copy/ and /tools/cleaner-copy/. Doubt: the link target was not opened, because this review had no web access."
     },
     "U4": {
       "result": "N/A",
-      "note": "carried from af085a1c1c57a235e; untouched by the diff. No data figures."
+      "note": "Not a data page. It has no KFindings and no lead in KHead (index.astro:48-62)."
     },
     "U5": {
       "result": "PASS",
-      "note": "Re-checked at 93fa7bb0b570: each remaining section is headed by what it covers; the article closes on 'What to do about it' and the Related line."
+      "note": "Eleven h2 sections each name what that part of the file holds or what to do (built ids a-pivot-table-keeps-its-own-copy-of-the-data-h through see-what-your-own-file-holds-h). There is no table. The two opening paragraphs give the point: the grid is only some of the file, and the parts listed are what the tool had to learn to look for. They do not list the sections."
     },
     "S1": {
       "result": "PASS",
-      "note": "Re-measured at 1366 and 375: 16 px x18, 32 px x10, 24 px x2, 56 px x1; the 6 px gap is strong-to-p in the end card. Each kind is uniform."
+      "note": "From measure.json gapHistogram. At 1366: 0 px x16, 8 x2, 16 x10, 24 x2, 32 x12, 56 x13. At 375: 0 x12, 4 x3, 8 x2, 16 x10, 24 x14, 32 x14. Every value is a step of the scale. Sibling sections are 56 px apart at 1366 and 32 px at 375, and paragraphs are 16 px apart. unevenGapsSample at 375 lists only the KFacts dt/dd pairs, all at 4 px. The 0 px gaps are side-panel list rows. The pattern matches the check-a-page sibling."
     },
     "S2": {
       "result": "PASS",
-      "note": "Re-measured: noteGaps [] at both widths."
+      "note": "measure.json noteGaps is [] at 1366 and 375: no note, caption or source line sits under a card or table. The 'Related:' line is its own prose block at the block gap. In 1366x768-light-full.png it sits at about y 2113 (display scale), clear of the paragraph above and the rule below."
     },
     "S3": {
       "result": "PASS",
-      "note": "sample1-375-dark full page: last paragraph, Related line, end card, footer with Corrections. No orphaned heading or empty band where the section stood; same article form as the siblings."
+      "note": "1366x768-light-full.png was set beside q1-refs/writing_check-a-page_1366-light.png and writing_saved-as-a-workbook_1366-light.png. All three have the trail at about y 117 (full scale), the title, the why and reader lines, a ruled KFacts (Author, Length), a reading column of about 740 px, and the right-side panel starting below the head at about y 540. At 390 the panel follows the content after the button (390x844-light-full.png), with the parts wrapping two to a row. There is no box inside a box and no stray empty area. The built HTML has no style block and no style attribute. The panel's clipping at 768 px is listed as a low finding."
     },
     "T1": {
       "result": "PASS",
-      "note": "Re-measured: pageScrollWidth 1366 and 375; scrollers [] and tooWide []."
+      "note": "measure.json at 375: pageScrollWidth 375 = viewport, scrollers [], tooWide []. At 1366: 1366 = 1366, scrollers []. The page has no table. At 390 the long title and the long side-panel labels wrap inside the column (390x844-dark-full.png). The side panel's own scroll at 1366 is vertical, not sideways."
     },
     "T2": {
       "result": "N/A",
-      "note": "carried from af085a1c1c57a235e; untouched by the diff. No tables."
+      "note": "No table: measure.json tables is [] at both widths."
     },
     "D1": {
       "result": "PASS",
-      "note": "Re-measured: no dollar figures."
+      "note": "No dollar figure on the page: measure.json dollars withCents 0, longTails [], noCents []."
     },
     "D2": {
       "result": "PASS",
-      "note": "Re-measured: jsOff 4,999 characters with and without scripts; figuresMissingWithoutJs []."
+      "note": "measure.json jsOff: text length 5799 with scripts and 5799 without; figuresMissingWithoutJs []. The article, side panel, link and button are plain HTML in dist/writing/inside-a-workbook/index.html. The page served at the preview port is byte-identical to the dist file (same sha256)."
     },
     "D3": {
-      "result": "FAIL",
-      "note": "carried from af085a1c1c57a235e; untouched by the diff. Re-measured asideNav false.",
-      "fix": [
-        "Add the section side panel to src/pages/writing/inside-a-workbook/index.astro or the shared Writing article layout."
-      ]
+      "result": "PASS",
+      "note": "Writing is in the main menu, and src/pages/writing/index.astro:49 links to this page, so it is two clicks from home. The side panel (WritingSide, index.astro:180) has the way back (Writing), 'Every piece' with all 7 pieces of WRITING_PIECES and this one marked aria-current, and 'On this page' with 11 anchors. Every href='#...' in the built HTML matches an existing id: the 11 section ids, #main and #top. measure.json asideNav is true at both widths. Nothing in the panel is out of reach; see the low S3 finding on clipping at 768 px."
     },
     "D4": {
       "result": "N/A",
-      "note": "carried from af085a1c1c57a235e; untouched by the diff. No state choice."
+      "note": "The page does not ask the reader to pick a state and has no map."
     },
     "Q1": {
-      "result": "FAIL",
-      "note": "Re-judged because the diff removed the foot section the earlier note cited. The plain Corrections section is gone. Still below whose-pharmacies: no deck (U1), and a single text column with no figure of a workbook's hidden parts and the right 40 percent empty.",
-      "fix": [
-        "Add the deck (see U1).",
-        "src/pages/writing/inside-a-workbook/index.astro: add one figure of where a workbook keeps data outside its cells (pivot cache, formulas, links, names)."
-      ]
+      "result": "PASS",
+      "note": "1366x768-light-full.png and 1366x768-dark-full.png were set beside q1-refs registry_1366-light.png, writing_whose-pharmacies_1366-light.png, writing_saved-as-a-workbook_1366-light.png and writing_check-a-page_1366-light.png. Typography matches: the same display face and weight for the h1 and h2s, and the same small-caps trail with its square mark. Hierarchy matches: a lead-size why line, a ruled head with KFacts, hairline-divided sections, a reading column the width of whose-pharmacies, and the side panel in the same place as the two kit articles. The registry and whose-pharmacies carry readout cards and a lead chart because they analyse data. This article states no figures, so none is owed. Nothing on it is plainly below the references. Doubt, stated as on the sibling: no visual carries the point. A figure of where a workbook keeps data outside its cells would suit this piece better than it suits a how-to, and the earlier record asked for one. The current findings did not ask for it."
     },
     "Q2": {
-      "result": "FAIL",
-      "note": "carried from af085a1c1c57a235e; untouched by the diff; kept owed as on main per the brief. Doubt: re-measured at 93fa7bb0b570 the radii are 6, 8 and 10 px only; the shared unit on main changed them, not this diff.",
-      "fix": [
-        "No change needed on the current build (radii measured 6/8/10 px). Clear Q2 in this page's next full review."
-      ]
+      "result": "PASS",
+      "note": "measure.json radii at 1366: 6 px x10, 8 x10, 10 x2. At 375: 6 x21, 10 x1. All values are in 4/6/8/10. There is no pill and no filled circle, and the trail mark is a square. The page's one content control is the KActions button 'Open the tool'. Its 44 px height is set by the shared control token and was not measured in a browser for this run."
     },
     "Q3": {
       "result": "PASS",
-      "note": "Re-measured: lowContrastCount 0 in all four views; consoleErrors []. Viewed sample1-375-dark full page: readable text and end card in the dark palette."
+      "note": "measure.json lowContrastCount is 0 in 1366-light, 1366-dark, 375-light and 375-dark, and consoleErrors is []. The new link uses the site's base link style (layout.css:95-101): text in the body colour with an accent underline at 55%. It shows as underlined body text in 1366x768-light-full.png, 1366x768-dark-full.png and 390x844-dark-full.png, like the Related link. In the dark views the ground is dark and the text light. The button inverts to a light fill with dark text, and the side panel's current mark and labels are lightened. No box, image or border is left in light-theme colours."
     },
     "Q4": {
-      "result": "PASS",
-      "note": "Built diff: only the Corrections section and the footer link change; remaining sentences are byte-identical. The widened Inspect Document list stands once in the body. The structured-data.ts changes are not rendered here."
+      "result": "FAIL",
+      "note": "Coverage: the built main text holds 2 head lines, 2 facts and about 50 body sentences, walked against 27 rows (C1-C27). Every factual sentence has a row. Without a row: the Related line, the section headings (each restates its own section's rows) and the button label. Words: every sentence of the old markdown, the old Related line and the old end card is on the page unchanged. Tested against the repo: C4 (site.ts:30 MAKER_NAME). C3 (891 words in the old markdown, so 3.6-4.5 minutes at 200-250 words a minute; '4 minute read' holds). C8 (the engine handles every part named: pivotCache workbook.js:622-675, formula results :125 and :873, externalLink and sheetDataSet :724-729, autoFilter :456, cfRule :511, dataValidation :532, chart caches :789-790, veryHidden :373, persons :701-703, core and app properties :707, custom.xml :720, connections :732-739, DataMashup :755-766, definedName :744 and :847, printerSettings :799, revisions :771, tables :801). C14 (tests/cleaner-copy/engine-choices.test.ts:140 and :182 test text in a colour rule; the count of eight rests on a build record outside the repo and could not be checked). C23 (log entry workbook-2026-12-01-inspect is present with the same address and the widened list). C27 (public/_headers:2 and dist/tools/cleaner-copy/index.html carry connect-src 'none'). C2, the reader line, is a sound statement of purpose. Rows C6, C10, C16, C17, C19, C21, C22, C23, C24 and C25 rest on Microsoft's support pages and on ECMA-376, MS-XLSX and MS-QDEFF. These could not be read here. Each is plausible from what is known of the file format and Excel's menus: saveData defaults to true, veryHidden is set through the Visual Basic editor, the person list holds a userId, and the support page advises running the inspector on a copy. Blocking: C1's head line is stated as always true, which its sources do not support (see findings). Low: one repeated sentence, C15's source pointer, and a doubt on C26's 'saved connections' example. No sentence only explains how the page works, and there is no neat contrast pair.",
+      "fix": [
+        "src/pages/writing/inside-a-workbook/index.astro:52 and claims row C1: make the why line say only what the sources support, that a deleted column's values can stay in other parts of the file, and quote the new line in C1."
+      ]
     }
   },
   "shots": {
     "1366-light": {
-      "path": "templates/writing/inside-a-workbook/index/93fa7bb0b570/1366-light.jpg",
-      "sha256": "sha256:61ec1fbb9cdb04734ad4f484122214b1c33b80273fb652c4dc73b271f7c6a959"
+      "path": "templates/writing/inside-a-workbook/index/5ba3c0918d1b/1366-light.jpg",
+      "sha256": "sha256:e7e966144955867575467153e1a6318614ef894960534e4a7f6f3f8a78f13644"
     },
     "1366-dark": {
-      "path": "templates/writing/inside-a-workbook/index/93fa7bb0b570/1366-dark.jpg",
-      "sha256": "sha256:e50f8566956153bdbe2ba2672bf639bb75fa9f6997c1a2b2469ce74f27e49a82"
+      "path": "templates/writing/inside-a-workbook/index/5ba3c0918d1b/1366-dark.jpg",
+      "sha256": "sha256:f8ab56322f77b9a0f0104c584214ee676c64f9c3231e6a929e50d3a42d0fd09a"
     },
     "375-light": {
-      "path": "templates/writing/inside-a-workbook/index/93fa7bb0b570/375-light.jpg",
-      "sha256": "sha256:0d0aef2e411c1f190930f86eea8a202c67a5d41edebd936f330201a4cc0e0aad"
+      "path": "templates/writing/inside-a-workbook/index/5ba3c0918d1b/375-light.jpg",
+      "sha256": "sha256:36aba92861be449e3915cceb1d34e553c43ecf0920d8d130fcc4bf4616d829c4"
     },
     "375-dark": {
-      "path": "templates/writing/inside-a-workbook/index/93fa7bb0b570/375-dark.jpg",
-      "sha256": "sha256:deff926e201ac68b7d25700707660f56c5cf7d13c70eded00363cd8bcbe4fc6a"
-    }
-  },
-  "carry": {
-    "from": "sha256:c092abe6fc832064297cd3f30b31068a21d5f38dada31fd1d02415d314eab483",
-    "reviewedAt": "sha256:93fa7bb0b57060ea8adbdba034b565e2d66f4471be4de12e85bf427192bcd631",
-    "base": "be8f32a93ef2a8dafb5380fff3ddfba3d0f648a8",
-    "head": "dcaa3c080cf853318eb3c8907b222b192911c790",
-    "output": "identical",
-    "baseDigest": "sha256:9cf22cbd2fcd24b733530a0c1c716e56176bd7a1a5e5dc60c351828b4160da96",
-    "digest": "sha256:9cf22cbd2fcd24b733530a0c1c716e56176bd7a1a5e5dc60c351828b4160da96",
-    "context": "sha256:b8c6d05cfed8eecb473d40f87406b757e9f9dd21722cc40f30daae9d28307c20",
-    "rerun": {
-      "role": "checker",
-      "agent": "checker-mn-b",
-      "run": "a0c5f75ec876022b4",
-      "date": "2026-12-04",
-      "outcome": "sha256:3f684e6252afa9849c09339aa4f48ee5a2ddafce386832f170d87fb3ff526301"
+      "path": "templates/writing/inside-a-workbook/index/5ba3c0918d1b/375-dark.jpg",
+      "sha256": "sha256:e5713bd750166e68e97b7d25ba9cb5cd20189c93e1b1b6b1f3831c23ced8f8de"
     }
   }
 }

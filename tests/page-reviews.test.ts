@@ -35,6 +35,9 @@ import {
   startCarryPathOf,
   SHARED_FILES,
   SHARED_MIN,
+  SHARED_FLOOR,
+  sharedUses,
+  sharedListProblems,
   NO_REGRESSION_LABEL,
   PLAIN_LABEL,
   PLAIN_SHOT_KEYS,
@@ -822,8 +825,9 @@ describe('the repository wiring', () => {
     expect(items.filter((i) => i.kind === 'endpoint').map((i) => i.id)).toEqual(['E1', 'E2', 'E3']);
   });
 
-  it('lists as shared exactly the stylesheets and components more than SHARED_MIN templates use, and freezes the shared unit', () => {
-    expect(sharedCandidates(repo)).toEqual(SHARED_FILES);
+  it('lists as shared every stylesheet and component more than SHARED_MIN templates use, none used by SHARED_FLOOR or fewer, and freezes the shared unit', () => {
+    expect(sharedListProblems(sharedUses(repo))).toEqual([]);
+    for (const f of sharedCandidates(repo)) expect(SHARED_FILES).toContain(f);
     const start = JSON.parse(readFileSync(join(repo, 'reviews', '_templates-at-start.json'), 'utf8'));
     expect(Object.keys(start.shared)).toEqual(['site']);
     expect(Object.keys(start.sharedText)).toEqual(['site']);
@@ -843,27 +847,48 @@ describe('the repository wiring', () => {
     expect(Object.keys(start.endpoints)).toContain('sitemap.xml');
   }, 120_000);
 
-  it('keeps a file used by more than 25 but at most SHARED_MIN templates in each template\'s own review', () => {
-    // The kit's own files are used by 26 templates. They are not shared, so every template that uses them
-    // has them in its review hash: a change to one re-keys each of those templates for its own review.
-    expect(SHARED_MIN).toBe(28);
+  it('keeps a file used by more than 25 templates but not listed in each template\'s own review', () => {
+    // The kit's own files are used by 27 or more templates. They are not shared, so every template that uses
+    // them has them in its review hash: a change to one re-keys each of those templates for its own review.
+    expect(SHARED_MIN).toBe(41);
+    expect(SHARED_FLOOR).toBe(20);
     // Every template that reaches a file at all (the full reach, shared files included) against the templates
-    // whose review hash holds it: for a file used by 26 to SHARED_MIN templates the two lists must be the same.
+    // whose review hash holds it: for a file used by more than 25 templates and not listed the two lists must be the same.
     const uses = new Map<string, string[]>();
     const hashed = new Map<string, string[]>();
     for (const id of listTemplates(repo)) {
       for (const f of templateInputs(repo, id, undefined, new Map(), { split: false }).files) uses.set(f, [...(uses.get(f) ?? []), id]);
       for (const f of templateInputs(repo, id).files) hashed.set(f, [...(hashed.get(f) ?? []), id]);
     }
-    const middle = [...uses].filter(([f, ids]) => /^src\/(styles|components)\//.test(f) && ids.length > 25 && ids.length <= SHARED_MIN);
+    const middle = [...uses].filter(([f, ids]) => /^src\/(styles|components)\//.test(f) && ids.length > 25 && !SHARED_FILES.includes(f));
     expect(middle.map(([f]) => f)).toEqual(expect.arrayContaining(['src/components/kit/KHead.astro', 'src/components/kit/KPage.astro', 'src/styles/kit.css']));
     for (const [f, ids] of middle) {
-      expect(SHARED_FILES).not.toContain(f);
-      expect(ids.length).toBeGreaterThan(25);
+      expect(ids.length).toBeLessThanOrEqual(SHARED_MIN);
       expect(ids).toContain('scorecard/laws-compared/index');
       expect(hashed.get(f)).toEqual(ids);
     }
+    // A listed file stays out of every template's hash, however few of the templates now use it.
+    for (const f of SHARED_FILES) expect(hashed.has(f)).toBe(false);
   }, 120_000);
+
+  it('lets a page move from one shared-list file to another without moving either in or out of the shared unit', () => {
+    const counts = (pageHead: number, kit: number) => new Map([
+      ['src/styles/tokens.css', 56], ['src/styles/layout.css', 56], ['src/components/Wordmark.astro', 56], ['src/components/Arrow.astro', 42],
+      ['src/components/PageHead.astro', pageHead], ['src/components/kit/KHead.astro', kit], ['src/components/kit/KPage.astro', kit], ['src/styles/kit.css', kit],
+    ]);
+    // Main on 9 Dec 2026 (PageHead 29, kit 27), the tie the single line could not hold (28 and 28), and the next move.
+    for (const [ph, kit] of [[29, 27], [28, 28], [27, 29]] as const) expect(sharedListProblems(counts(ph, kit))).toEqual([]);
+    // The edges: the kit past SHARED_MIN must join; PageHead down to SHARED_FLOOR must leave.
+    expect(sharedListProblems(counts(29, SHARED_MIN + 1))).toEqual([
+      `src/components/kit/KHead.astro is used by ${SHARED_MIN + 1} templates, more than SHARED_MIN (${SHARED_MIN}): list it in SHARED_FILES`,
+      `src/components/kit/KPage.astro is used by ${SHARED_MIN + 1} templates, more than SHARED_MIN (${SHARED_MIN}): list it in SHARED_FILES`,
+      `src/styles/kit.css is used by ${SHARED_MIN + 1} templates, more than SHARED_MIN (${SHARED_MIN}): list it in SHARED_FILES`,
+    ]);
+    expect(sharedListProblems(counts(SHARED_FLOOR, 27))).toEqual([
+      `src/components/PageHead.astro is listed in SHARED_FILES but used by ${SHARED_FLOOR} templates, not more than SHARED_FLOOR (${SHARED_FLOOR}): take it out`,
+    ]);
+    expect(sharedListProblems(counts(SHARED_FLOOR + 1, SHARED_MIN))).toEqual([]);
+  });
 
   it('keeps the history rewrite map frozen and valid, and reads old commits and reworded files through it', () => {
     const path = join(repo, 'reviews', HISTORY_REWRITE);

@@ -104,15 +104,20 @@ export const BRIEF_ID = /^brief-[a-z0-9][a-z0-9-]*$/;
 /** Built pages whose address does not follow their template's route. */
 // The shared unit. A template's hash covers its own file and its page-specific imports; the files every
 // page shares count once, for the shared unit "site", with its own review (reviews/shared/site.json): the
-// layouts, src/lib/site.ts (the menu and links), and the stylesheets and components that more than
-// SHARED_MIN templates use (listed in SHARED_FILES; a test keeps the list current). A change to a shared
-// file blocks until the shared review passes, and no longer re-keys every template. Data reached through
-// a shared file still counts in each template's hash.
+// layouts, src/lib/site.ts (the menu and links), and the stylesheets and components listed in SHARED_FILES.
+// A change to a shared file blocks until the shared review passes, and no longer re-keys every template.
+// Data reached through a shared file still counts in each template's hash.
 export const SHARED_UNIT = 'site';
-// 28, not 25: the kit's own files (KHead, KPage, kit.css) are used by 26 templates and stay in each of
-// those templates' reviews. 28 keeps PageHead (29 templates, since the home page stopped globbing the
-// tool pages) and Arrow in the shared unit, so nothing else moves in or out of it.
-export const SHARED_MIN = 28;
+// Which stylesheets and components are listed is a band, not one line, so that a page moving from one
+// component to another never forces a file in or out: a file used by more than SHARED_MIN templates must be
+// listed, and a listed file may stay while more than SHARED_FLOOR templates use it. Moving a file in or out
+// changes every hash that holds it, so it happens only at the band's edges (a test checks both).
+// Pages move from PageHead to the kit (KHead, KPage, kit.css) one at a time: with one line at 28 the two met
+// at 28 templates each, and no line could keep PageHead shared and the kit in each page's own review.
+// SHARED_MIN 41 sits just under Arrow (42 templates); the kit stays in each of its pages' reviews until more
+// than 41 templates use it. SHARED_FLOOR 20 keeps PageHead (28 to 29 templates) listed while pages leave it.
+export const SHARED_MIN = 41;
+export const SHARED_FLOOR = 20;
 export const SHARED_DIRS = [/^src\/styles\//, /^src\/components\//];
 export const SHARED_FILES = ['src/components/Arrow.astro', 'src/components/PageHead.astro', 'src/components/Wordmark.astro', 'src/styles/layout.css', 'src/styles/tokens.css'];
 export const ALWAYS_SHARED = [/^src\/layouts\//, /^src\/lib\/site\.ts$/];
@@ -447,13 +452,30 @@ export function sharedCodeHash(root, versions = lockVersions(root), shapes = new
   return sha([...code.map((f) => `${f}\n${asReviewed(f, sha(readFileSync(join(root, f))))}`), 'data shapes', ...shapeSet, 'packages', ...s.packages].join('\n'));
 }
 
-/** The files under SHARED_DIRS that more than SHARED_MIN templates use (what SHARED_FILES must list). */
-export function sharedCandidates(root) {
+/** How many templates use each file under SHARED_DIRS, shared files included. */
+export function sharedUses(root) {
   const versions = lockVersions(root);
   const shapes = new Map();
   const uses = new Map();
   for (const id of listTemplates(root)) for (const f of templateInputs(root, id, versions, shapes, { split: false }).files) uses.set(f, (uses.get(f) ?? 0) + 1);
-  return [...uses].filter(([f, n]) => n > SHARED_MIN && SHARED_DIRS.some((re) => re.test(f))).map(([f]) => f).sort();
+  return new Map([...uses].filter(([f]) => SHARED_DIRS.some((re) => re.test(f))));
+}
+
+/** The files under SHARED_DIRS that more than SHARED_MIN templates use (SHARED_FILES must list each). */
+export function sharedCandidates(root) {
+  return [...sharedUses(root)].filter(([, n]) => n > SHARED_MIN).map(([f]) => f).sort();
+}
+
+/** What is wrong with a SHARED_FILES list against the use counts (file -> templates): a file used by more than
+ *  SHARED_MIN templates that is not listed, or a listed file used by SHARED_FLOOR templates or fewer. */
+export function sharedListProblems(uses, listed = SHARED_FILES) {
+  const out = [];
+  for (const [f, n] of [...uses].sort()) if (n > SHARED_MIN && !listed.includes(f)) out.push(`${f} is used by ${n} templates, more than SHARED_MIN (${SHARED_MIN}): list it in SHARED_FILES`);
+  for (const f of listed) {
+    const n = uses.get(f) ?? 0;
+    if (n <= SHARED_FLOOR) out.push(`${f} is listed in SHARED_FILES but used by ${n} templates, not more than SHARED_FLOOR (${SHARED_FLOOR}): take it out`);
+  }
+  return out;
 }
 
 /** true when commit `a` is `b` or one of its ancestors, false when it is not, null when git or the

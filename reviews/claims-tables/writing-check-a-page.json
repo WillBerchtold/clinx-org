@@ -78,6 +78,13 @@
       "check": "The Network panel lists the document, stylesheet and script requests of a page load. A file cannot be sent before it is chosen."
     },
     {
+      "id": "C37",
+      "page": "/writing/check-a-page/",
+      "text": "Turn off Wi-Fi and unplug the network cable, so the computer has no connection at all.",
+      "source": "ClinX's statement",
+      "check": "A computer with a cable and Wi-Fi stays online if only one is turned off; with both off no request can reach a server."
+    },
+    {
       "id": "C10",
       "page": "/writing/check-a-page/",
       "text": "If the tool still does its work, the work is happening on your computer. If it stops, or shows an error, it needed a server.",
@@ -94,7 +101,7 @@
     {
       "id": "C12",
       "page": "/writing/check-a-page/",
-      "text": "Edge and Chrome can list every request a page makes.",
+      "text": "Edge and Chrome can list the requests a page makes.",
       "source": "Chrome DevTools: the Network panel (https://developer.chrome.com/docs/devtools/network); Microsoft Edge DevTools: Network tool (https://learn.microsoft.com/en-us/microsoft-edge/devtools/network/)",
       "check": "Both browsers have a Network panel that logs the requests a page makes while the panel is open."
     },
@@ -129,9 +136,9 @@
     {
       "id": "C17",
       "page": "/writing/check-a-page/",
-      "text": "An empty list means the page made no request while the panel was open.",
-      "source": "Chrome DevTools: the Network panel (https://developer.chrome.com/docs/devtools/network); src/data/corrections/log.json (check-2026-12-01-empty-list)",
-      "check": "The panel records only while it is open. The corrected wording of 1 December 2026."
+      "text": "An empty list means the panel saw no request while it was open. Some kinds of connection do not show in this list.",
+      "source": "Chrome DevTools: the Network panel (https://developer.chrome.com/docs/devtools/network); src/data/corrections/log.json (check-2026-12-01-empty-list, check-2026-12-09-panel)",
+      "check": "The panel records only while it is open, and connections such as WebRTC do not appear in it. The corrected wording of 9 December 2026."
     },
     {
       "id": "C18",
@@ -199,9 +206,9 @@
     {
       "id": "C26",
       "page": "/writing/check-a-page/",
-      "text": "That stops the page's code from opening connections in the background. It cannot stop the page from sending the whole tab to another address, and no rule a page can carry closes that gap.",
-      "source": "MDN: connect-src (https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/connect-src); src/data/corrections/log.json (check-2026-12-01-connect-src)",
-      "check": "connect-src covers fetch, XMLHttpRequest, WebSocket, EventSource and sendBeacon. It does not cover navigation of the page itself. The corrected wording of 1 December 2026."
+      "text": "That stops the usual ways a page's code sends data in the background, but not every way. The page can still load images and scripts from its own site. It cannot stop the page from sending the whole tab to another address, and no rule a page can carry closes that gap.",
+      "source": "MDN: connect-src (https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/connect-src); public/_headers and src/lib/site.ts (img-src 'self', script-src 'self'); src/data/corrections/log.json (check-2026-12-01-connect-src, check-2026-12-09-rule)",
+      "check": "connect-src covers fetch, XMLHttpRequest, WebSocket, EventSource and sendBeacon. Images and scripts fall under img-src and script-src, which allow the site itself. It does not cover navigation of the page itself. The corrected wording of 9 December 2026."
     },
     {
       "id": "C27",
@@ -213,9 +220,9 @@
     {
       "id": "C28",
       "page": "/writing/check-a-page/",
-      "text": "A tool with no rule can still be honest. It has to be checked with the first two checks each time, because nothing stops it from changing.",
-      "source": "ClinX's statement",
-      "check": "Without a rule the browser enforces nothing, so one clean run says nothing about the next version of the page."
+      "text": "A tool with no rule can still be honest. Any tool can change, and a site can change its rule too, so the first two checks have to be run again each time.",
+      "source": "ClinX's statement; src/content/no-phi.md ('A site can change')",
+      "check": "The rule is sent by the site and can change with any release, and a page that keeps it can still send by the routes C26 names; one clean run says nothing about the next version."
     },
     {
       "id": "C29",
@@ -234,9 +241,9 @@
     {
       "id": "C31",
       "page": "/writing/check-a-page/",
-      "text": "It should stay at zero while your file is read. It cannot see the tab being sent to another address.",
-      "source": "src/scripts/cleaner-copy/main.ts (watchRequests); public/_headers",
-      "check": "With connect-src 'none' the tool can make no request after load. Resource timing does not record a navigation away from the page."
+      "text": "It should stay at zero while your file is read. The page shows this count itself, so it does not replace the second check. It cannot see the tab being sent to another address.",
+      "source": "src/scripts/cleaner-copy/main.ts, src/scripts/file-check/main.ts, src/scripts/schedule-designer/wire.ts; public/_headers",
+      "check": "The tools make no request while a file is read; the count is drawn by the page's own code from its resource entries. Resource timing does not record a navigation away from the page."
     },
     {
       "id": "C32",

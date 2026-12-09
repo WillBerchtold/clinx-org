@@ -68,7 +68,7 @@ const title = (id: (typeof PARTS)[number]['id']): string => PARTS.find((p) => p.
 
   <KSection id="check-1-turn-the-network-off" title={title('check-1-turn-the-network-off')}>
     <div class="k-prose">
-      <p>Open the page and wait until it has finished loading. Turn off Wi-Fi, or unplug the network cable. Then choose your test file and use the tool to the end.</p>
+      <p>Open the page and wait until it has finished loading. Turn off Wi-Fi and unplug the network cable, so the computer has no connection at all. Then choose your test file and use the tool to the end.</p>
       <p>If the tool still does its work, the work is happening on your computer. If it stops, or shows an error, it needed a server.</p>
       <p>
         This check has a limit. It shows where the work is done. A page could still hold on to what it read and send it once the network is back, so close the tab before you reconnect, and go on to the second check.
@@ -78,7 +78,7 @@ const title = (id: (typeof PARTS)[number]['id']): string => PARTS.find((p) => p.
 
   <KSection id="check-2-watch-what-the-page-sends" title={title('check-2-watch-what-the-page-sends')}>
     <div class="k-prose">
-      <p>Edge and Chrome can list every request a page makes. With the network back on:</p>
+      <p>Edge and Chrome can list the requests a page makes. With the network back on:</p>
       <ul>
         <li>Right-click anywhere on the page and choose Inspect. A panel opens beside the page.</li>
         <li>Choose the Network tab in that panel.</li>
@@ -87,7 +87,7 @@ const title = (id: (typeof PARTS)[number]['id']): string => PARTS.find((p) => p.
         <li>Read the list. The bar under it shows how many requests were made.</li>
       </ul>
       <p>
-        An empty list means the page made no request while the panel was open. If rows did appear, click one. The Headers tab shows the address it went to, and the Payload tab shows what was sent.
+        An empty list means the panel saw no request while it was open. Some kinds of connection do not show in this list. If rows did appear, click one. The Headers tab shows the address it went to, and the Payload tab shows what was sent.
       </p>
       <p>The panel only records while it is open, so open it before you choose the file and leave it open until you have finished.</p>
       <p>Some workplaces switch this panel off. If Inspect is missing from the menu, ask your IT team to run the check with you. It takes five minutes.</p>
@@ -100,10 +100,10 @@ const title = (id: (typeof PARTS)[number]['id']): string => PARTS.find((p) => p.
         A page can carry a rule that tells the browser where the page is allowed to connect. The browser enforces the rule, and code in the page cannot switch it off. The article "<a href="/writing/no-phi/">{ARTICLE_TITLE}</a>" explains how the rule works.
       </p>
       <p>
-        On a ClinX tool page you can read the rule yourself. Right-click the page and choose View page source. Press Ctrl and F (Command and F on a Mac), and search for <code>connect-src</code>. You should find <code>connect-src 'none'</code>. That stops the page's code from opening connections in the background. It cannot stop the page from sending the whole tab to another address, and no rule a page can carry closes that gap. This is why the second check still matters.
+        On a ClinX tool page you can read the rule yourself. Right-click the page and choose View page source. Press Ctrl and F (Command and F on a Mac), and search for <code>connect-src</code>. You should find <code>connect-src 'none'</code>. That stops the usual ways a page's code sends data in the background, but not every way. The page can still load images and scripts from its own site. It cannot stop the page from sending the whole tab to another address, and no rule a page can carry closes that gap. This is why the second check still matters.
       </p>
       <p>
-        Other sites may send the same rule in a different way, or have no such rule. A tool with no rule can still be honest. It has to be checked with the first two checks each time, because nothing stops it from changing.
+        Other sites may send the same rule in a different way, or have no such rule. A tool with no rule can still be honest. Any tool can change, and a site can change its rule too, so the first two checks have to be run again each time.
       </p>
     </div>
   </KSection>
@@ -111,7 +111,7 @@ const title = (id: (typeof PARTS)[number]['id']): string => PARTS.find((p) => p.
   <KSection id="what-clinx-tools-show-you" title={title('what-clinx-tools-show-you')}>
     <div class="k-prose">
       <p>
-        Each ClinX file tool shows a count of the requests it has made. {CLEANER_COPY} and {FILE_CHECK} count from the moment you choose your file. The {SCHEDULE_DESIGNER} starts without a file, so it counts from the moment the page has loaded. The count comes from the browser's own record of the files and requests the page loads. It should stay at zero while your file is read. It cannot see the tab being sent to another address.
+        Each ClinX file tool shows a count of the requests it has made. {CLEANER_COPY} and {FILE_CHECK} count from the moment you choose your file. The {SCHEDULE_DESIGNER} starts without a file, so it counts from the moment the page has loaded. The count comes from the browser's own record of the files and requests the page loads. It should stay at zero while your file is read. The page shows this count itself, so it does not replace the second check. It cannot see the tab being sent to another address.
       </p>
       <p>
         Cleaner Copy was tested the first way while it was being built. The page was opened, the server behind it was shut down, and the tool still made a copy of the sample report and checked it.

@@ -1,66 +1,100 @@
 {
   "template": "writing/check-a-page/index",
-  "hash": "sha256:88dd56c1a76876ff2ff681d95ff45fac816d692ac7420608a7daff253408f760",
-  "date": "2026-12-04",
+  "hash": "sha256:053dd9d4c41bc983fbf9a776fc6d3cf37878c0ffd6c99e9da88b480e7f647cc2",
+  "date": "2026-12-09",
   "builder": {
-    "agent": "git:2ef5f1d"
+    "agent": "git:30050467"
   },
   "attack": {
-    "id": "attack-2026-12-01-clinx-pieces",
+    "id": "attack-2026-12-09-check-a-page",
     "family": "xai",
-    "sha256": "sha256:fac001ef5ea2c0d3fa6c84e82350ec3a16446fd33f88bb1704f2a2967b45e0f3"
+    "sha256": "sha256:c2244ed152b306ce9e455cd1fd4c1c4de2bf75bc9b92ea866ce32ba7c22d0f17"
   },
   "verify": {
     "checker": {
       "role": "checker",
-      "agent": "checker-corr-rb-c",
-      "run": "addd19f7891fb17f2",
-      "date": "2026-12-04"
+      "agent": "checker-lane-cap-claims",
+      "run": "aa9bbdc2d9c66ee01",
+      "date": "2026-12-09"
     },
     "verdict": "PASS",
     "points": [
       {
         "id": "Check-a-page 1",
-        "claim": "connect-src 'none' means the page may open no connection at all",
-        "finding": "upheld",
-        "fixed": true,
-        "note": "At 2ef5f1d, src/content/sends-nothing.md line 41 says the policy stops background connections and 'cannot stop the page from sending the whole tab to another address'. Only the corrections section was removed. The log entry check-2026-12-01-connect-src says what the note said."
+        "claim": "The checks work on any site; a header-only policy is missed",
+        "finding": "dismissed",
+        "note": "Check 3 is limited to ClinX tool pages (index.astro, Check 3 first paragraph) and its last paragraph says other sites may send the rule another way or have none; a reader who finds none falls back to the first two checks."
       },
       {
         "id": "Check-a-page 2",
-        "claim": "An empty list means nothing was sent; the tool count comes from the browser's record",
+        "claim": "Turning off Wi-Fi or the cable leaves the computer offline",
         "finding": "upheld",
-        "fixed": true,
-        "note": "At 2ef5f1d, sends-nothing.md line 31 says 'no request while the panel was open', and line 47 says the count 'cannot see the tab being sent to another address'. Log entry check-2026-12-01-empty-list matches the note."
+        "note": "A computer with both a cable and Wi-Fi stays online when only one is off, and the tool would then pass. Check 1 now says to turn off both. The error sentence stands: an error still means the page needed a server.",
+        "fixed": true
       },
       {
         "id": "Check-a-page 3",
-        "claim": "The Cleaner Copy offline test is unrecorded",
+        "claim": "Closing the tab stops a page from sending later",
         "finding": "dismissed",
-        "note": "Text unchanged (sends-nothing.md line 49). Record: the project's dated status notes, 'with the preview server stopped, the already-open tool page still made and checked a copy of the sample'."
+        "note": "Check 1 claims only where the work is done and sends the reader to Check 2; every check uses an invented file; the tools register no service worker (no serviceWorker in src/ or public/)."
+      },
+      {
+        "id": "Check-a-page 4",
+        "claim": "The Network panel lists every request, and an empty list means none was made",
+        "finding": "upheld",
+        "note": "Some connections, such as WebRTC, do not appear in the panel. Check 2 now says the panel lists the requests a page makes, that an empty list means the panel saw none, and that some kinds of connection do not show in it.",
+        "fixed": true
+      },
+      {
+        "id": "Check-a-page 5",
+        "claim": "connect-src 'none' stops the page's code from opening connections in the background",
+        "finding": "upheld",
+        "note": "img-src 'self' and script-src 'self' (src/lib/site.ts:14, public/_headers) still let the code load an image or script from its own site. Check 3 now says the rule stops the usual ways, not every way, and names images and scripts.",
+        "fixed": true
+      },
+      {
+        "id": "Check-a-page 6",
+        "claim": "The tool count is the browser's own record",
+        "finding": "upheld",
+        "note": "The count is drawn by the page's own code from its resource entries (cleaner-copy/main.ts:149-155, file-check/main.ts:201-207, schedule-designer/wire.ts:41-49). The page now says it shows the count itself and that it does not replace the second check.",
+        "fixed": true
+      },
+      {
+        "id": "Check-a-page 7",
+        "claim": "Requests made while loading are expected; later images and scripts are ignored",
+        "finding": "dismissed",
+        "note": "'Those are expected' covers loading only; requests after the file is chosen are 'the requests that matter' and the reader opens each row. Connections the panel does not show are now named under point 4."
+      },
+      {
+        "id": "Check-a-page 8",
+        "claim": "Inspect and View page source can be removed or blocked",
+        "finding": "dismissed",
+        "note": "Neither gives a false pass: the step visibly fails, and Check 2 already sends a reader without Inspect to IT."
+      },
+      {
+        "id": "Check-a-page 9",
+        "claim": "Only a tool with no rule needs checking each time",
+        "finding": "upheld",
+        "note": "The rule is sent by the site and can change with any release, and points 5 and 6 leave routes open. The page now says any tool, and its rule, can change, so the first two checks are run again each time.",
+        "fixed": true
+      },
+      {
+        "id": "Check-a-page 10",
+        "claim": "The Cleaner Copy offline test is not recorded",
+        "finding": "dismissed",
+        "note": "Recorded in the project's dated status notes (the preview server stopped, the open tool page still made and checked a copy of the sample; repeated later for both tools). The page claims only that, dated while it was being built."
+      },
+      {
+        "id": "Check-a-page 11",
+        "claim": "'It takes five minutes' and 'one line' are unsupported",
+        "finding": "dismissed",
+        "note": "A labelled estimate (claims row C21) and an opinion (C33); the opening says a claim should not be taken on trust, so a one-line answer does not read as proof."
       }
     ]
   },
-  "fixes_commit": "ae406dd",
+  "fixes_commit": "30050467",
   "corrections": {
-    "date": "2026-12-01",
-    "note": "Check 2 now says an empty list means no request while the panel was open. Check 3 now says connect-src 'none' blocks background connections but not the whole tab being sent elsewhere. The tool count is described the same way."
-  },
-  "carry": {
-    "from": "sha256:635eefe62730696694fb1ead3ef2c2e55e0350bfae40319b6206e6556a2bccc9",
-    "reviewedAt": "sha256:24dd05b9cecf467b5e12e95fbe2e1a160aec8abace6912c1377dda3d984cc06f",
-    "base": "be8f32a93ef2a8dafb5380fff3ddfba3d0f648a8",
-    "head": "dcaa3c080cf853318eb3c8907b222b192911c790",
-    "output": "identical",
-    "baseDigest": "sha256:b964b2817398b66c031a336aeca7f191b7a95d793e893cfba7782dead472ab27",
-    "digest": "sha256:b964b2817398b66c031a336aeca7f191b7a95d793e893cfba7782dead472ab27",
-    "context": "sha256:b8c6d05cfed8eecb473d40f87406b757e9f9dd21722cc40f30daae9d28307c20",
-    "rerun": {
-      "role": "checker",
-      "agent": "checker-mn-b",
-      "run": "a0c5f75ec876022b4",
-      "date": "2026-12-04",
-      "outcome": "sha256:3f4e1ba1406ee23b425a0a299c814c922565f97f0df06820d727d07157293a48"
-    }
+    "date": "2026-12-09",
+    "note": "The live page said each ClinX file tool counts from the moment a file is chosen; the Schedule Designer counts from page load, and the page now says so. It said to turn off Wi-Fi or unplug the cable; it says both. It said the Network panel lists every request and an empty list means no request; it says the panel lists the requests it sees and some kinds do not show. It said connect-src 'none' stops background connections; it stops the usual ways, not images and scripts from the site itself. It said only a tool with no rule needs checking each time; any tool can change. It now says the tool count is shown by the page itself and does not replace the second check."
   }
 }

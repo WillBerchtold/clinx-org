@@ -90,6 +90,90 @@
       "text": "an invented clinic with two sites, eight providers and three support staff",
       "source": "src/scripts/schedule-designer/engine/sample.ts",
       "check": "Count the sites, providers and support staff in the sample."
+    },
+    {
+      "id": "C13",
+      "page": "/writing/saved-as-a-workbook/",
+      "text": "It holds no patients and no real appointments.",
+      "source": "src/scripts/schedule-designer/engine/types.ts; src/pages/tools/schedule-designer/index.astro",
+      "check": "The schedule's fields are sites, rooms, kinds of time, people and blocks on a template week; none holds a patient or a dated appointment."
+    },
+    {
+      "id": "C14",
+      "page": "/writing/saved-as-a-workbook/",
+      "text": "An Overview sheet lists everyone on the roster, with their contract hours, their working hours, the number of appointment slots each provider's contract calls for and the number the week gives them.",
+      "source": "src/scripts/schedule-designer/engine/workbook.ts (Overview sheet)",
+      "check": "The Overview sheet has a row per person with Contract hours, Working hours and the slot target and slots the week gives."
+    },
+    {
+      "id": "C15",
+      "page": "/writing/saved-as-a-workbook/",
+      "text": "Further sheets list the care teams, the rooms and the kinds of time.",
+      "source": "src/scripts/schedule-designer/engine/workbook.ts (TEAMS_SHEET, Rooms, Kinds of time)",
+      "check": "The workbook writes Care teams (when the schedule has support staff), Rooms and Kinds of time sheets."
+    },
+    {
+      "id": "C16",
+      "page": "/writing/saved-as-a-workbook/",
+      "text": "it is the ordinary kind of hidden: right-click the sheet tabs, choose Unhide, and you can look at it.",
+      "source": "src/scripts/schedule-designer/engine/workbook.ts (state=\"hidden\")",
+      "check": "The data sheet is written with state=\"hidden\", not veryHidden, so Excel's Unhide shows it."
+    },
+    {
+      "id": "C17",
+      "page": "/writing/saved-as-a-workbook/",
+      "text": "choose \"Open a saved schedule\" and pick the workbook (or drop it on the card)",
+      "source": "src/scripts/schedule-designer/step-start.ts (OPEN_CARD)",
+      "check": "The Start step has the card named Open a saved schedule, which takes a picked or dropped file."
+    },
+    {
+      "id": "C18",
+      "page": "/writing/saved-as-a-workbook/",
+      "text": "The schedule itself is never stored in the browser. A link named \"Forget this file\" removes the record.",
+      "source": "src/scripts/schedule-designer/remember.ts; src/scripts/schedule-designer/step-start.ts (Forget this file)",
+      "check": "The stored record is the file handle, name and date only; the Forget this file link deletes it."
+    },
+    {
+      "id": "C19",
+      "page": "/writing/saved-as-a-workbook/",
+      "text": "Excel's Inspect Document (under File, then Info, then Check for Issues) offers to remove hidden sheets.",
+      "source": "Microsoft: Remove hidden data and personal information by inspecting documents, presentations, or workbooks (https://support.microsoft.com/en-us/office/remove-hidden-data-and-personal-information-by-inspecting-documents-presentations-or-workbooks-356b7b5d-77af-44fe-a07f-9aa4d085966f)",
+      "check": "Microsoft's page lists hidden worksheets among what Inspect Document finds and can remove in Excel."
+    },
+    {
+      "id": "C20",
+      "page": "/writing/saved-as-a-workbook/",
+      "text": "It says so in one sentence and offers a new schedule. A workbook that was never saved from the page gets the same sentence.",
+      "source": "src/scripts/schedule-designer/engine/workbook.ts (NOT_FROM_HERE)",
+      "check": "One message covers both cases: not saved from this page, or its hidden sheet removed; it offers a new schedule."
+    },
+    {
+      "id": "C21",
+      "page": "/writing/saved-as-a-workbook/",
+      "text": "The page does not merge two people's changes.",
+      "source": "src/scripts/schedule-designer/engine/workbook.ts (toWorkbook, fromWorkbook)",
+      "check": "Saving writes the whole schedule and opening reads one whole schedule; there is no merge step."
+    },
+    {
+      "id": "C22",
+      "page": "/writing/saved-as-a-workbook/",
+      "text": "the first step has \"Use a saved schedule's set-up\", which starts from a workbook you saved earlier",
+      "source": "src/pages/tools/schedule-designer/index.astro (sd-open-setup)",
+      "check": "The Start step has the Use a saved schedule's set-up link, which begins an empty week with an earlier workbook's set-up."
+    },
+    {
+      "id": "C23",
+      "page": "/writing/saved-as-a-workbook/",
+      "text": "That copy saves and opens the same workbooks.",
+      "source": "scripts/standalone.mjs",
+      "check": "The single-file copy inlines the same page scripts, so its save and open code is the tool's own."
+    },
+    {
+      "id": "C24",
+      "page": "/writing/saved-as-a-workbook/",
+      "text": "4 minute read",
+      "source": "ClinX's statement",
+      "check": "About 1,000 words of article text at 200 to 250 words a minute."
     }
   ]
 }

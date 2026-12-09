@@ -333,7 +333,7 @@
       "id": "C41",
       "page": "/corrections/",
       "text": "The article listed only some of what Inspect Document removes. It also names hidden rows and columns and headers and footers among what it removes, and macros among what it reports and leaves.",
-      "source": "Microsoft: Remove hidden data and personal information by inspecting documents, presentations, or workbooks (https://support.microsoft.com/en-us/office/remove-hidden-data-and-personal-information-by-inspecting-documents-presentations-or-workbooks-356b7b5d-77af-44fe-a07f-9aa4d085966f); the note it replaces, git show origin/main:src/content/inside-a-workbook.md",
+      "source": "Microsoft: Remove hidden data and personal information by inspecting documents, presentations, or workbooks (https://support.microsoft.com/en-us/office/remove-hidden-data-and-personal-information-by-inspecting-documents-presentations-or-workbooks-356b7b5d-77af-44fe-a07f-9aa4d085966f); the note it replaces, git show 050482e3:src/content/inside-a-workbook.md",
       "check": "The removed note on /writing/inside-a-workbook/ said the same; the page now carries the corrected text."
     },
     {
@@ -461,6 +461,48 @@
       "text": "It said a remembered file opens with one click on your next visit. “Continue” on the tool's first step opens it, and the browser may first ask whether the page may use the file.",
       "source": "Schedule Designer (/tools/schedule-designer/); the old sentence, git show d39cc8b4^1:src/content/schedule-designer.md (the page source before the move to the kit); the new one, src/pages/writing/saved-as-a-workbook/index.astro; remember.ts and step-start.ts",
       "check": "Old line 25: 'so that your next visit can open it with one click'. Continue on the first step opens the remembered file (src/scripts/schedule-designer/step-start.ts:177-179), and the browser may ask for permission first (src/scripts/schedule-designer/remember.ts:98-105). The article now says both."
+    },
+    {
+      "id": "C66",
+      "page": "/corrections/",
+      "text": "It said the pivot table's setting “Save source data with file” is on unless someone turns it off, without saying what turning it off leaves. Turning it off does not make the file safe to send, because the pivot table still keeps its own list of the values in each column. The article now advises pasting the pivot table as values into a new workbook.",
+      "source": "ECMA-376 Part 1 (SpreadsheetML): pivotCacheDefinition, cacheField sharedItems; src/scripts/cleaner-copy/engine/workbook.js (the pivot table's list of the values in each column); the sentence it replaces, git show 050482e3:src/content/inside-a-workbook.md",
+      "check": "With saveData off the cache records are not saved, but each cacheField keeps its sharedItems. The article now says so (claims row C10 of writing-inside-a-workbook.json)."
+    },
+    {
+      "id": "C67",
+      "page": "/corrections/",
+      "text": "It said a formula's saved answer keeps a name from a removed sheet until the workbook is worked out again. Excel usually works the formula out again as soon as the sheet is removed, and the name becomes an error. A workbook set to Manual calculation can keep the old name.",
+      "source": "ECMA-376 Part 1 (SpreadsheetML): cell f and v; Excel's automatic and manual calculation; the sentence it replaces, git show 050482e3:src/content/inside-a-workbook.md",
+      "check": "With automatic calculation, deleting the referenced sheet turns the reference into #REF! at once; under Manual calculation the saved value stays until a recalculation is saved."
+    },
+    {
+      "id": "C68",
+      "page": "/corrections/",
+      "text": "It said a filter remembers which values were ticked, and not that it keeps more. A filter also keeps its own copy of every different value in its column, and that copy stays after the cells are changed or cleared until the filter is removed and put back. Inspect Document cannot remove it.",
+      "source": "Microsoft: Filters found (https://support.microsoft.com/en-us/excel/filters-found); the sentence it replaces, git show 050482e3:src/content/inside-a-workbook.md",
+      "check": "The page says Excel keeps a cached copy of the column's unique values until the filter is applied again, and that the Document Inspector cannot remove these caches."
+    },
+    {
+      "id": "C69",
+      "page": "/corrections/",
+      "text": "It said a workbook's connections and queries are not patient data. Most of it is not, but a connection can keep a saved password, and a query can hold a name or a number typed into one of its steps.",
+      "source": "ECMA-376 Part 1 (SpreadsheetML): connection; Excel's \"Save password\" connection option; [MS-QDEFF] Formulas/Section1.m; src/scripts/cleaner-copy/engine/connections.js; the sentence it replaces, git show 050482e3:src/content/inside-a-workbook.md",
+      "check": "A saved password sits in the connection string (connections.js empties it in the copy); a step such as a row filter stores the value it filters on."
+    },
+    {
+      "id": "C70",
+      "page": "/corrections/",
+      "text": "It said Inspect Document removes hidden rows and columns. It removes most of them. Hidden rows and columns that belong to a pivot table or a table's headings are shown again, not removed, and charts and shapes in a hidden column are not found.",
+      "source": "Microsoft: Remove hidden data and personal information by inspecting documents, presentations, or workbooks (https://support.microsoft.com/en-us/office/remove-hidden-data-and-personal-information-by-inspecting-documents-presentations-or-workbooks-356b7b5d-77af-44fe-a07f-9aa4d085966f); the sentence it replaces, git show 050482e3:src/content/inside-a-workbook.md",
+      "check": "The support page says hidden rows and columns in a table header, list header or PivotTable are unhidden, not removed, and that shapes, charts and controls in hidden columns are not detected."
+    },
+    {
+      "id": "C71",
+      "page": "/corrections/",
+      "text": "It said Cleaner Copy lists what it has left alone, such as macros and saved connections. A saved connection is not left alone: it stays with its server, database, user and file names replaced, but its query keeps its wording. Macros and Power Query steps are kept as they are. The tool lists all of these, to be read before the copy is sent.",
+      "source": "src/scripts/cleaner-copy/engine/connections.js (scrubConnectionString, scrubCommand); src/scripts/cleaner-copy/engine/workbook.js (connections, DataMashup kept, vbaProject not read); the sentence it replaces, git show 050482e3:src/content/inside-a-workbook.md",
+      "check": "connections.js replaces server, database, user and file names and empties passwords, and in a query replaces only quoted values, dates and long numbers; workbook.js keeps a Power Query's parts and copies macros unread."
     }
   ]
 }

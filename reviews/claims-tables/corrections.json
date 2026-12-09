@@ -402,9 +402,9 @@
     {
       "id": "C57",
       "page": "/corrections/",
-      "text": "The article said that where the browser offers a Save dialog, as Edge and Chrome do, saving opens it, and that elsewhere the workbook arrives as a download. Saving puts the workbook with your downloads in every browser. Where the browser offers the dialog, the Save step also has “Choose where to save”, which opens it, and the article now says so.",
+      "text": "The article said that where the browser offers a Save dialog, as Edge and Chrome do, saving opens it, and that elsewhere the workbook arrives as a download. Saving puts the workbook with your downloads in every browser, unless the page already has a file to save into. Where the browser offers the dialog, the Save step also has “Choose where to save”, which opens it, and later saves go into that file; a workbook opened on the page in those browsers can be saved back into the same file. The article now says so.",
       "source": "Schedule Designer (/tools/schedule-designer/); the old sentence, git show d39cc8b4^1:src/content/schedule-designer.md (the page source before the move to the kit); the new one, src/pages/writing/saved-as-a-workbook/index.astro",
-      "check": "Old line 23: 'Where the browser offers a Save dialog (Edge and Chrome do), saving opens it ... Otherwise the workbook arrives as a download.' The main Save the workbook button downloads (src/scripts/schedule-designer/step-save.ts:333, 214-232); Choose where to save appears only where the browser has the dialog (step-save.ts:335-343), and later saves go to that file. The article's new paragraph says the same."
+      "check": "Old line 23: 'Where the browser offers a Save dialog (Edge and Chrome do), saving opens it ... Otherwise the workbook arrives as a download.' The main Save the workbook button downloads (src/scripts/schedule-designer/step-save.ts:333, 214-232); Choose where to save appears only where the browser has the dialog (step-save.ts:335-343), and later saves go to that file (saveInto keeps the chosen file as app.handle, step-save.ts:235-270). With a file open, the main action is Save into that file (step-save.ts:302-317) and Ctrl+S does the same (step-save.ts:421), so nothing is downloaded. The article's new paragraph says the same."
     },
     {
       "id": "C58",

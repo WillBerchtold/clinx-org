@@ -1,53 +1,80 @@
 {
   "template": "writing/saved-as-a-workbook/index",
-  "hash": "sha256:ac7a0c7d9998a3b1fc8ad21189bf120ce839b0018fbddb08c9f304d0495795e1",
-  "date": "2026-12-04",
+  "hash": "sha256:c74f705767b855f7bba21f18aa9b17425b41f51274e5c222d2764e529b0e7655",
+  "date": "2026-12-09",
   "builder": {
-    "agent": "git:2ef5f1d"
+    "agent": "git:bf11e153"
   },
   "attack": {
-    "id": "attack-2026-12-01-clinx-pieces",
+    "id": "attack-2026-12-09-saved-as-a-workbook",
     "family": "xai",
-    "sha256": "sha256:fac001ef5ea2c0d3fa6c84e82350ec3a16446fd33f88bb1704f2a2967b45e0f3"
+    "sha256": "sha256:2e0c9a2c36f94e283d5382ef163545342bcadada6d0b1e26f7339c6744b4d7ee"
   },
   "verify": {
     "checker": {
       "role": "checker",
-      "agent": "checker-corr-rb-c",
-      "run": "addd19f7891fb17f2",
-      "date": "2026-12-04"
+      "agent": "checker-lane-saw-claims",
+      "run": "ab332161eb9f24047",
+      "date": "2026-12-09"
     },
     "verdict": "PASS",
     "points": [
       {
-        "id": "Schedule 1",
-        "claim": "In Edge and Chrome, saving opens the Save dialog; in other browsers it downloads",
+        "id": "Workbook save 1",
+        "claim": "Saving opens the Save dialog in Edge and Chrome",
         "finding": "upheld",
-        "fixed": true,
-        "note": "At 2ef5f1d, src/content/schedule-designer.md line 23: 'Where the browser offers a Save dialog (Edge and Chrome do), saving opens it ... Otherwise the workbook arrives as a download.' Only the corrections section was removed. Log entry saved-2026-12-01-dialog matches the note."
+        "note": "The main Save the workbook button downloads (step-save.ts:333, 214-232); Choose where to save appears only where the browser has the Save dialog, and later saves go to that file (step-save.ts:335-343, 249, 258). The page now says so.",
+        "fixed": true
+      },
+      {
+        "id": "Workbook save 2",
+        "claim": "The four Overview columns named are real formulas",
+        "finding": "upheld",
+        "note": "Capacity, target, variance, status and the totals row are formulas (workbook.ts:648, 650, 652, 654-657, 677); contract hours, working hours and the week's slots are numbers (workbook.ts:629, 631, 651). The page and claims row C5 now say exactly this.",
+        "fixed": true
+      },
+      {
+        "id": "Workbook save 3",
+        "claim": "The error message and 'the same sentence'",
+        "finding": "dismissed",
+        "note": "One message covers a workbook not saved from the page and one whose hidden sheet was removed, and its next sentence suggests a new schedule (workbook.ts:56, 1058-1073, 1093). Only .xls or password-locked files get a different message (workbook.ts:55, 1047)."
+      },
+      {
+        "id": "Workbook save 4",
+        "claim": "The care teams sheet is always written",
+        "finding": "dismissed",
+        "note": "The Care teams sheet is written whenever the schedule has support staff (workbook.ts:913); without them there are no care teams to list."
+      },
+      {
+        "id": "Workbook save 5",
+        "claim": "'Changes typed in Excel are not read back' is too broad",
+        "finding": "dismissed",
+        "note": "The same paragraph narrows the claim to the hidden sheet (index.astro:101), matching workbook.ts:1118-1119; the hidden sheet asks to be left as it is (workbook.ts:44-45)."
+      },
+      {
+        "id": "Workbook save 6",
+        "claim": "The remembered file opens with one click",
+        "finding": "upheld",
+        "note": "Continue on the first step opens the remembered file (step-start.ts:177-179), and the browser may ask for permission first (remember.ts:98-105). The page now says both; 'where it is' matches the stored file handle (remember.ts:4-8; kept.ts:101).",
+        "fixed": true
+      },
+      {
+        "id": "Workbook save 7",
+        "claim": "After a save the schedule lives in the workbook",
+        "finding": "dismissed",
+        "note": "Changes after a save are marked Not saved yet (step-save.ts:311, 330), the browser warns before the tab is left with them (main.ts:177-181), and the page says to save again (index.astro:101)."
+      },
+      {
+        "id": "Workbook save 8",
+        "claim": "The Inspect Document path is desktop Excel only",
+        "finding": "dismissed",
+        "note": "The sentence warns of a risk where the menu exists, and no reader is led into an error by it; the menu path rests on the Microsoft page cited in claims row C19."
       }
     ]
   },
-  "fixes_commit": "ae406dd",
+  "fixes_commit": "bf11e153",
   "corrections": {
-    "date": "2026-12-01",
-    "note": "The Save dialog sentence now depends on the browser offering the dialog, not on its brand."
-  },
-  "carry": {
-    "from": "sha256:71bb20b1c4d91064e665efe03ea14db8f88aceee1d745f84cde3989e0d185e93",
-    "reviewedAt": "sha256:4511cd1070da426f8796b045864203cc8752531238fca7ab725cbbacdf73e9cc",
-    "base": "be8f32a93ef2a8dafb5380fff3ddfba3d0f648a8",
-    "head": "dcaa3c080cf853318eb3c8907b222b192911c790",
-    "output": "identical",
-    "baseDigest": "sha256:17188a36a4367d8b5491fad2c5ef608b91a43060259f1f0ba9e6d6d7de13ff9f",
-    "digest": "sha256:17188a36a4367d8b5491fad2c5ef608b91a43060259f1f0ba9e6d6d7de13ff9f",
-    "context": "sha256:b8c6d05cfed8eecb473d40f87406b757e9f9dd21722cc40f30daae9d28307c20",
-    "rerun": {
-      "role": "checker",
-      "agent": "checker-mn-b",
-      "run": "a0c5f75ec876022b4",
-      "date": "2026-12-04",
-      "outcome": "sha256:bf9c3c988c54b66bce8d9a7b9dfe082589ace86ac7d6578ed4fd191fd904613f"
-    }
+    "date": "2026-12-09",
+    "note": "The live page said saving opens the Save dialog in Edge and Chrome; saving downloads, and those browsers also offer Choose where to save. It said the Overview's named columns are formulas; only capacity, target, difference, status and the totals are. It said a remembered file opens with one click; the browser may ask for permission first."
   }
 }

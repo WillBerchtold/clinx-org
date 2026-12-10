@@ -1,0 +1,30 @@
+---
+/**
+ * A chart of the registry history page, drawn by `lineChart` (src/lib/registry.ts), with its key. It is
+ * not yet a kit part: a kit page sets it inside data-k-legacy, in a KFigure that gives it its title,
+ * its note and its source.
+ */
+import '../../styles/registry.css';
+
+interface Props {
+  /** The chart's name, as its script knows it. */
+  name: string;
+  /** What `lineChart` returned: the wide and the narrow drawing, and the values for the pointer. */
+  chart: { data: string; wide: string; narrow: string };
+  /** The key: one entry for each layer, by the layer's class. */
+  keys: readonly { cls: string; label: string }[];
+}
+const { name, chart, keys } = Astro.props;
+---
+
+<div class="rx-figure" data-chart={name} data-chart-json={chart.data}>
+  <Fragment set:html={chart.wide} />
+  <Fragment set:html={chart.narrow} />
+  <ul class="rx-legend">
+    {keys.map((k) => <li><span class:list={['rx-key', k.cls]} aria-hidden="true"></span>{k.label}</li>)}
+  </ul>
+</div>
+
+<script>
+  import '../../scripts/registry-charts';
+</script>

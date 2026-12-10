@@ -5,21 +5,24 @@
  * The text is dated to that snapshot; the chart is the registry page's own and follows the registry.
  * Its end labels are set to one decimal here (endLabel), so the two parts add up to the total shown.
  */
-import '../../../styles/article.css';
-import '../../../styles/registry.css';
-import '../../../styles/whose-pharmacies.css';
-import Base from '../../../layouts/Base.astro';
-import Arrow from '../../../components/Arrow.astro';
-import Draft from '../../../components/Draft.astro';
-import PageHead from '../../../components/PageHead.astro';
+import KPage from '../../../components/kit/KPage.astro';
+import KHead from '../../../components/kit/KHead.astro';
+import KSection from '../../../components/kit/KSection.astro';
+import KFacts from '../../../components/kit/KFacts.astro';
+import KFigure from '../../../components/kit/KFigure.astro';
+import KTable from '../../../components/kit/KTable.astro';
+import KActions from '../../../components/kit/KActions.astro';
+import RegistryChart from '../../../components/writing/RegistryChart.astro';
+import WritingSide from '../../../components/writing/WritingSide.astro';
 import F from '../../../data/registry/whose-2026-11.json';
+import type { Cell, Column, Lead, Source } from '../../../lib/kit';
 import { FULL_RECORD_FROM, INSURER, REGISTRY_HOME, REGISTRY_REPO, fmt, lineChart, monthLong, pct } from '../../../lib/registry';
-import { WHOSE_ARTICLE_PUBLISHED, WHOSE_ARTICLE_TITLE } from '../../../lib/site';
+import { MAKER_NAME, WHOSE_ARTICLE_PUBLISHED, WHOSE_ARTICLE_TITLE } from '../../../lib/site';
 import { articleNode, founderNode } from '../../../lib/structured-data';
 
 const path = '/writing/whose-pharmacies/';
 /** The day the article was last corrected; the correction is in the log at /corrections/. */
-const WHOSE_ARTICLE_MODIFIED = '2026-12-01';
+const WHOSE_ARTICLE_MODIFIED = '2026-12-10';
 
 // The only figures typed here. They are not the registry's: Drug Channels, "The 340B Contract Pharmacy
 // Market in 2026", 2 June 2026, counted from HRSA's Contract Pharmacy Daily Report of 18 May 2026.
@@ -123,9 +126,63 @@ const ENDS: [string, number][] = [
 const chart = { ...drawn, wide: ENDS.reduce(function (svg, [label, value]) { return endLabel(svg, label, value); }, drawn.wide) };
 
 const description = `What the federal 340B registry shows about who owns the contract pharmacies: ${pct(F.insurer_share, 1)} of arrangements are at pharmacies whose names tie them to the mail, specialty and infusion businesses of companies that also own a health insurer or pharmacy benefit manager; Optum's Genoa pharmacies are counted apart. In January 2016 the pharmacies these groups own today held ${pct(F.insurer_share_2016)}.`;
+
+/** The registry file every figure is counted from. */
+const OPAIS: Source = { href: OPAIS_REPORTS, label: 'HRSA 340B OPAIS, Covered Entity Daily Export', date: snapDay };
+/** The head's findings: the headline share large, two readouts beside it. */
+const lead: Lead = {
+  main: { figure: pct(F.insurer_share, 1), say: `of contract pharmacy arrangements were at insurer-owned pharmacies on ${nowDay}: ${fmt(F.insurer)} of ${fmt(F.arrangements)}`, source: OPAIS, calculated: true },
+  rest: [
+    { figure: `1 in ${oneIn(F.entities_insurer / F.entities)}`, say: `Covered entities using these pharmacies: ${fmt(F.entities_insurer)} of ${fmt(F.entities)} with any contract pharmacy`, source: OPAIS, calculated: true },
+    { figure: pct(A.now.insurer_part), say: `Insurer groups' share of out-of-state arrangements; ${pct(A.now.share, 1)} of all cross a state line`, source: OPAIS, calculated: true },
+  ],
+};
+
+/** The parts of the piece, in the order they are drawn. */
+const PARTS = [
+  { id: 'one-in-three', label: `One in ${oneIn(F.entities_insurer / F.entities)}` },
+  { id: 'out-of-state', label: 'The out-of-state story is mostly this story' },
+  { id: 'hospitals', label: 'DSH hospital arrangements are falling; health center arrangements are rising' },
+  { id: 'rite-aid', label: 'The retail side shrank because one chain failed' },
+  { id: 'cannot-say', label: 'What the registry cannot say' },
+  { id: 'why', label: 'Why it matters' },
+  { id: 'how-it-is-counted', label: 'How it is counted' },
+  { id: 'see-the-data', label: 'See the data' },
+] as const;
+const title = (id: (typeof PARTS)[number]['id']): string => PARTS.find((p) => p.id === id)!.label;
+/** The side panel lists the parts of the argument; the two closing sections are left out, so the panel fits its box on a 768 px screen. */
+const SIDE_PARTS = PARTS.filter((p) => p.id !== 'how-it-is-counted' && p.id !== 'see-the-data');
+
+// The tables. Value columns are figures; the first column names the row.
+type Row = Record<string, Cell>;
+const bridgeColumns: Column[] = [{ key: 'row', label: 'Count' }, { key: 'all', label: 'All', full: 'All arrangements' }, { key: 'big3', label: 'Three largest', full: 'Three largest owners' }];
+const bridgeRows: Row[] = [
+  { row: `Drug Channels, HRSA report of ${bridgeDay}`, all: fmt(DC_ALL), big3: `about ${fmt(DC_BIG3)}` },
+  { row: `This rebuild: in force on ${bridgeDay}`, all: fmt(B.in_force), big3: fmt(B.big3_in_force) },
+  { row: `Registered to begin after ${dayMonth(B.day)}, by ${bridgeUntil}`, all: fmt(B.begin_by_jul), big3: fmt(B.big3_begin_by_jul) },
+  { row: 'Sum', all: fmt(bridgeSum), big3: fmt(bridgeBig3) },
+  { row: 'Not accounted for', all: `${fmt(bridgeGap)} (${pct(bridgeGap / DC_ALL, 1)})`, big3: `about ${fmt(bridgeBig3Gap)}` },
+];
+const ownerColumns: Column[] = [{ key: 'owner', label: 'Owner' }, { key: 'n', label: 'Arrangements' }];
+const ownerRows: Row[] = [
+  ...ownerGroups.map((g) => ({ owner: { text: g.owner, sub: g.names.map((b) => b.brand).join(', ') }, n: fmt(g.total) })),
+  { owner: 'Counted in the headline', n: fmt(F.insurer) },
+];
+const nameColumns: Column[] = [{ key: 'name', label: 'Name' }, { key: 'n', label: 'Arrangements' }, { key: 'away', label: 'Out of state' }];
+const nameRows: Row[] = [
+  ...ownerGroups.flatMap((g) => g.names.map((b) => ({ name: { text: b.brand, sub: `${g.owner}, ${pharmacies(b.pharmacies)}` }, n: fmt(b.arrangements), away: pct(b.away_rate) }))),
+  ...apart.map((b) => ({ name: { text: b.brand, sub: `${b.owner}, ${pharmacies(b.pharmacies)}`, tag: { label: 'Counted apart' } }, n: fmt(b.arrangements), away: pct(b.away_rate) })),
+];
+const bandColumns: Column[] = [{ key: 'row', label: 'Count' }, { key: 'share', label: 'Share', full: 'Share of all arrangements' }, { key: 'big3', label: 'Three largest', full: 'Three largest owners' }];
+const bandRows: Row[] = [
+  { row: `As first published on ${dayLong(WHOSE_ARTICLE_PUBLISHED)} (Genoa in)`, share: pct(BAND.first_published.share, 1), big3: fmt(BAND.first_published.big3) },
+  { row: 'Corrected: Genoa counted apart', share: pct(BAND.headline.share, 1), big3: fmt(BAND.headline.big3) },
+  { row: "Also without CVS's ProCare pharmacies", share: pct(BAND.without_procare.share, 1), big3: fmt(BAND.without_procare.big3) },
+];
 ---
 
-<Base
+<KPage
+  type="story"
   title={WHOSE_ARTICLE_TITLE}
   description={description}
   crumbs={[
@@ -134,157 +191,127 @@ const description = `What the federal 340B registry shows about who owns the con
   ]}
   about={[{ ...articleNode(description, { path, title: WHOSE_ARTICLE_TITLE, published: WHOSE_ARTICLE_PUBLISHED }), dateModified: WHOSE_ARTICLE_MODIFIED }, founderNode()]}
 >
-  <PageHead wide title={WHOSE_ARTICLE_TITLE} trail={[{ label: 'Writing', href: '/writing/' }, { label: 'Analysis' }]}>
-    <p class="lede">Whatever one concludes about 340B, the contract pharmacy debate is now also a debate about the insurer-owned pharmacy groups at the center of American drug coverage. The figures are for state lawmakers writing contract pharmacy rules, and for clinics and associations checking their own networks.</p>
-    <p class="byline">By Will Berchtold <span class="wp-bit"><span aria-hidden="true">·</span>7 minute read</span> <span class="wp-bit"><span aria-hidden="true">·</span>Federal registry of {snapDay}, counted as of {nowDay}</span> <Draft /></p>
-    <div class="rx-figures wp-readout">
-      <div class="rx-hero-fig">
-        <p class="rx-hero-value">{pct(F.insurer_share, 1)}</p>
-        <p class="rx-hero-label">of contract pharmacy arrangements were at insurer-owned pharmacies on {nowDay}: {fmt(F.insurer)} of {fmt(F.arrangements)}</p>
-      </div>
-      <dl class="rx-stats">
-        <div><dt>Covered entities using these pharmacies</dt><dd>1 in {oneIn(F.entities_insurer / F.entities)}</dd><dd class="wp-of">{fmt(F.entities_insurer)} of {fmt(F.entities)} with any contract pharmacy</dd></div>
-        <div><dt>Insurer groups' share of out-of-state arrangements</dt><dd>{pct(A.now.insurer_part)}</dd><dd class="wp-of">{pct(A.now.share, 1)} of all cross a state line</dd></div>
-      </dl>
-    </div>
-    <p class="small muted wp-source">Source: HRSA 340B OPAIS, <a href={OPAIS_REPORTS}>Covered Entity Daily Export</a> of {snapDay}. ClinX rebuilt it month by month, counted the arrangements and entities, matched "insurer-owned" by pharmacy name and calculated the shares.</p>
-  </PageHead>
+  <KHead
+    slot="head"
+    title={WHOSE_ARTICLE_TITLE}
+    trail={[{ label: 'Writing', href: '/writing/' }, { label: 'Analysis' }]}
+    why="Whatever one concludes about 340B, the contract pharmacy debate is now also a debate about the insurer-owned pharmacy groups at the center of American drug coverage."
+    reader="State lawmakers writing contract pharmacy rules, and clinics and associations checking their own networks"
+    use="use this page to see how many contract pharmacy arrangements in the federal registry are at insurer-owned pharmacies."
+    updated={nowDay}
+    source={OPAIS}
+    lead={lead}
+  >
+    <KFacts
+      rows={[
+        { label: 'Author', value: MAKER_NAME },
+        { label: 'Length', value: '7 minute read' },
+      ]}
+    />
+  </KHead>
 
-  <article class="article">
-    <section>
+    <div class="k-prose">
       <p>In January 2016 the pharmacies the insurer groups own today held {pct(F.insurer_share_2016)} of arrangements; several were bought later.</p>
-    </section>
-  </article>
+    </div>
 
-  <div class="wp-figure">
-  <figure class="rx-figure" data-chart="whose" data-chart-json={chart.data}>
-    <p class="rx-fig-title">Arrangements with a pharmacy in another state, by who owns the pharmacy</p>
-    <Fragment set:html={chart.wide} />
-    <Fragment set:html={chart.narrow} />
-    <ul class="rx-legend">
-      <li><span class="rx-key oi" aria-hidden="true"></span>At insurer-owned pharmacies</li>
-      <li><span class="rx-key oo" aria-hidden="true"></span>At all other pharmacies</li>
-    </ul>
-    <figcaption>Share of arrangements with a pharmacy in another state from the entity's street address, from HRSA's <a href={OPAIS_REPORTS}>Covered Entity Daily Export</a> of {snapDay}. Every state: <a href={`${REGISTRY_HOME}#distance`}>registry history page</a>.</figcaption>
-  </figure>
-  </div>
+  <KFigure title="Out-of-state arrangements, by who owns the pharmacy" source={OPAIS} bare>
+    <div data-k-legacy="registry-chart">
+      <RegistryChart
+        name="whose"
+        chart={chart}
+        keys={[
+          { cls: 'oi', label: 'At insurer-owned pharmacies' },
+          { cls: 'oo', label: 'At all other pharmacies' },
+        ]}
+      />
+    </div>
+    <Fragment slot="note">Shares of all arrangements in force each month. Every state: <a href={`${REGISTRY_HOME}#distance`}>registry history page</a>.{' '}</Fragment>
+  </KFigure>
 
-  <article class="article article-cont">
-    <section>
+    <div class="k-prose">
       <p>For most of the 340B program's history, a contract pharmacy meant a drugstore down the road. A health center or a rural hospital that could not run its own pharmacy signed with the one its patients already used, so a person could fill a prescription near home at the discounted price.</p>
-      <p>The federal registry tells a different story today. The insurer-owned pharmacies counted above belong to companies that also own a health insurer or a pharmacy benefit manager: CVS Health (Aetna and Caremark), Cigna (Express Scripts and Accredo), UnitedHealth (Optum), Elevance (BioPlus), Humana (CenterWell), Centene (AcariaHealth) and the Blue plans' Prime Therapeutics. Optum's Genoa pharmacies are counted apart: they add {fmt(F.genoa.arrangements)} arrangements, and only {pct(F.genoa.away_rate)} of them cross a state line.</p>
+      <p>The federal registry tells a different story today. The insurer-owned pharmacies counted above belong to companies that also own a health insurer or a pharmacy benefit manager: CVS Health (Aetna and Caremark), Cigna (Express Scripts and Accredo), UnitedHealth (Optum), Elevance (BioPlus), Humana (CenterWell), Centene (AcariaHealth) and Prime Therapeutics, owned by a group of Blue Cross Blue Shield plans. Optum's Genoa pharmacies are counted apart: they add {fmt(F.genoa.arrangements)} arrangements, and only {pct(F.genoa.away_rate)} of them cross a state line.</p>
       <p>These are the companies that decide which drugs a plan covers, set what pharmacies are paid and process the claims. The 340B debate usually puts drug makers on one side and hospitals and clinics on the other. The registry shows a third party sitting inside the clinics' own networks.</p>
-    </section>
+    </div>
 
-    <section aria-labelledby="one-in-three">
-      <h2 id="one-in-three">One in {oneIn(F.entities_insurer / F.entities)}</h2>
+  <KSection id="one-in-three" title={title('one-in-three')}>
+    <div class="k-prose">
       <p>In January 2016, about 1 in {oneIn(F.entities_insurer_share_2016)} covered entities with any contract pharmacy had one of the pharmacies these groups own today, some of them bought since.</p>
       <p>The shift is not confined to one kind of entity. From January 2017 to {monthYear(F.now)}, the insurer-owned share of arrangements went:</p>
       <ul>
-        <li>from {pct(G.cah.insurer_2017, 1)} to {pct(G.cah.insurer_now, 1)} at critical access hospitals, the rural hospitals of no more than 25 inpatient beds that Medicare certifies;</li>
-        <li>from {pct(G.dsh.insurer_2017, 1)} to {pct(G.dsh.insurer_now, 1)} at disproportionate share (DSH) hospitals, the larger hospitals that serve many low-income patients;</li>
-        <li>from {pct(G.hc.insurer_2017, 1)} to {pct(G.hc.insurer_now, 1)} at health centers, out of {fmt(G.hc.arrangements_now)} arrangements, {fmt(G.lookalike.arrangements_now)} of them at look-alikes, centers that meet the federal health center rules without the grant; at grant-funded centers alone it is {pct(G.ch.insurer_now, 1)}.</li>
+      <li>from {pct(G.cah.insurer_2017, 1)} to {pct(G.cah.insurer_now, 1)} at critical access hospitals, the rural hospitals of no more than 25 inpatient beds that Medicare certifies;</li>
+      <li>from {pct(G.dsh.insurer_2017, 1)} to {pct(G.dsh.insurer_now, 1)} at disproportionate share (DSH) hospitals, the larger hospitals that serve many low-income patients;</li>
+      <li>from {pct(G.hc.insurer_2017, 1)} to {pct(G.hc.insurer_now, 1)} at health centers, out of {fmt(G.hc.arrangements_now)} arrangements, {fmt(G.lookalike.arrangements_now)} of them at look-alikes, centers that meet the federal health center rules without the grant; at grant-funded centers alone it is {pct(G.ch.insurer_now, 1)}.</li>
       </ul>
       <p>Since 2022, insurer-owned pharmacies have taken between {pct(F.new_insurer_min)} and {pct(F.new_insurer_max)} of the new arrangements that start each quarter. Of the {fmt(F.pending)} arrangements already registered to begin on {dayLong(F.pending_day ?? F.snapshot)}, {fmt(F.pending_insurer)} are at these pharmacies.</p>
       <p>The three largest owners hold {fmt(F.big3_now)} of these arrangements. <a href={DC_URL}>Drug Channels counted</a> about {fmt(DC_BIG3)} relationships for the same three companies' mail, specialty and infusion pharmacies, from HRSA's report of {bridgeDay}, and {fmt(DC_BIG3_2020)} in 2020 (this rebuild's count for 1 January 2020 is {fmt(F.big3_2020)}). The two counts are taken on different days and in different ways. Lined up on the same day, they come within about 1%:</p>
-      <div class="table-plain">
-        <table>
-          <caption>This rebuild and Drug Channels' count of {bridgeDay}</caption>
-          <colgroup><col /><col width="30%" /><col width="30%" /></colgroup>
-          <thead><tr><th scope="col"><span class="visually-hidden">Count</span></th><th scope="col"><div class="num">All arrangements</div></th><th scope="col"><div class="num">Three largest owners</div></th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Drug Channels, HRSA report of {bridgeDay}</th><td class="num">{fmt(DC_ALL)}</td><td class="num">about {fmt(DC_BIG3)}</td></tr>
-            <tr><th scope="row">This rebuild: in force on {bridgeDay}</th><td class="num">{fmt(B.in_force)}</td><td class="num">{fmt(B.big3_in_force)}</td></tr>
-            <tr><th scope="row">Registered to begin after {dayMonth(B.day)}, by {bridgeUntil}</th><td class="num">{fmt(B.begin_by_jul)}</td><td class="num">{fmt(B.big3_begin_by_jul)}</td></tr>
-            <tr><th scope="row">Sum</th><td class="num">{fmt(bridgeSum)}</td><td class="num">{fmt(bridgeBig3)}</td></tr>
-            <tr><th scope="row">Not accounted for</th><td class="num">{fmt(bridgeGap)} ({pct(bridgeGap / DC_ALL, 1)})</td><td class="num">about {fmt(bridgeBig3Gap)}</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="small muted">A report of {dayMonth(B.day)} lists contracts filed by then, including those that start on {dayMonth(BRIDGE_UNTIL)}; this rebuild dates each contract by its start. Some contracts starting on {dayMonth(BRIDGE_UNTIL)} were filed after {dayMonth(B.day)}, so the third row is an upper bound. What makes up the rest is not shown. Sources: <a href={DC_URL}>Drug Channels</a>; HRSA 340B OPAIS <a href={OPAIS_REPORTS}>Covered Entity Daily Export</a> of {snapDay}. Sums and differences are calculated by ClinX.</p>
-      <div class="table-plain">
-        <table>
-          <caption>The pharmacy names matched, by owner, on {nowDay}</caption>
-          <colgroup><col /><col width="30%" /><col width="30%" /></colgroup>
-          <thead><tr><th scope="col">Owner and name</th><th scope="col"><div class="num">Arrangements</div></th><th scope="col"><div class="num">Out of state</div></th></tr></thead>
-          {ownerGroups.map((g) => (
-            <tbody>
-              <tr class="wp-group"><th scope="rowgroup">{g.owner}</th><td class="num">{fmt(g.total)}</td><td></td></tr>
-              {g.names.map((b) => <tr><th scope="row">{b.brand}, <span class="wp-count">{pharmacies(b.pharmacies)}</span></th><td class="num">{fmt(b.arrangements)}</td><td class="num">{pct(b.away_rate)}</td></tr>)}
-            </tbody>
-          ))}
-          {apart.map((b) => (
-            <tbody>
-              <tr class="wp-group"><th scope="rowgroup" colspan="3">{b.owner} <span class="wp-apart">counted apart</span></th></tr>
-              <tr><th scope="row">{b.brand}, <span class="wp-count">{pharmacies(b.pharmacies)}</span></th><td class="num">{fmt(b.arrangements)}</td><td class="num">{pct(b.away_rate)}</td></tr>
-            </tbody>
-          ))}
-          <tfoot>
-            <tr><th scope="row">Counted in the headline</th><td class="num">{fmt(F.insurer)}</td><td></td></tr>
-          </tfoot>
-        </table>
-      </div>
-      <p class="small muted">Names only: a pharmacy counts when its name or address lines in the registry carry one of these names, because the registry records no owner. Cystic Fibrosis Services in Frisco, Texas, is not counted: its address line in the registry reads 'DBA Walgreens Specialty Pharmacy'. Arrangements: registered pairs of a 340B entity and a pharmacy in force on {nowDay}. Out of state: the pharmacy's address is in another state than the entity's street address. Source: HRSA 340B OPAIS, <a href={OPAIS_REPORTS}>Covered Entity Daily Export</a> of {snapDay}. The figures in these tables as a file: <a href={CSV_PATH} download>{CSV_NAME}</a>.</p>
-      <p>The one judgement that moves the count much is ProCare: {fmt(F.procare.arrangements)} arrangements at {fmt(F.procare.pharmacies)} CVS pharmacies, most of them at three sites in Monroeville, Pennsylvania, Birmingham, Alabama and Columbia, South Carolina. The registry does not say what kind of pharmacy each is.</p>
-      <div class="table-plain">
-        <table>
-          <caption>How the share moves with the name list</caption>
-          <colgroup><col /><col width="30%" /><col width="30%" /></colgroup>
-          <thead><tr><th scope="col">Count</th><th scope="col"><div class="num">Share of all arrangements</div></th><th scope="col"><div class="num">Three largest owners</div></th></tr></thead>
-          <tbody>
-            <tr><th scope="row">As first published on {dayLong(WHOSE_ARTICLE_PUBLISHED)} (Genoa in)</th><td class="num">{pct(BAND.first_published.share, 1)}</td><td class="num">{fmt(BAND.first_published.big3)}</td></tr>
-            <tr><th scope="row">Corrected: Genoa counted apart</th><td class="num">{pct(BAND.headline.share, 1)}</td><td class="num">{fmt(BAND.headline.big3)}</td></tr>
-            <tr><th scope="row">Also without CVS's ProCare pharmacies</th><td class="num">{pct(BAND.without_procare.share, 1)}</td><td class="num">{fmt(BAND.without_procare.big3)}</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="small muted">Shares of all {fmt(F.arrangements)} arrangements on {nowDay}, calculated by ClinX from HRSA 340B OPAIS, <a href={OPAIS_REPORTS}>Covered Entity Daily Export</a> of {snapDay}.</p>
-    </section>
+    </div>
+    <KTable id="bridge" title={`This rebuild and Drug Channels' count of ${bridgeDay}`} columns={bridgeColumns} rows={bridgeRows} source={OPAIS}>
+      <Fragment slot="note">A report of {dayMonth(B.day)} lists contracts filed by then, including those that start on {dayMonth(BRIDGE_UNTIL)}; this rebuild dates each contract by its start. Some contracts starting on {dayMonth(BRIDGE_UNTIL)} were filed after {dayMonth(B.day)}, and contracts removed from the registry since are missing, so the third row can count more or fewer than the report held. What makes up the rest is not shown. First row: <a href={DC_URL}>Drug Channels</a>. Sums and differences are calculated by ClinX.{' '}</Fragment>
+    </KTable>
+    <KTable id="owners" title={`The owners counted, on ${nowDay}`} columns={ownerColumns} rows={ownerRows} source={OPAIS}>
+      <Fragment slot="note">Under each owner, the pharmacy names matched to it. Each count is the sum of those names, calculated by ClinX.{' '}</Fragment>
+    </KTable>
+    <KTable id="names" title={`The pharmacy names matched, by owner, on ${nowDay}`} columns={nameColumns} rows={nameRows} source={OPAIS}>
+      <Fragment slot="note">Names only: a pharmacy counts when its name or address lines in the registry carry one of these names, because the registry records no owner. Cystic Fibrosis Services in Frisco, Texas, is not counted: its address line in the registry reads 'DBA Walgreens Specialty Pharmacy'. Arrangements: registered pairs of a 340B entity and a pharmacy in force on {nowDay}. Out of state: the pharmacy's address is in another state than the entity's street address. The figures in these tables as a file: <a href={CSV_PATH} download>{CSV_NAME}</a>.{' '}</Fragment>
+    </KTable>
+    <div class="k-prose">
+      <p>The one judgement that moves the count much is ProCare: {fmt(F.procare.arrangements)} arrangements at {fmt(F.procare.pharmacies)} CVS pharmacies, most of the arrangements at pharmacies in Monroeville, Pennsylvania, Birmingham, Alabama and Columbia, South Carolina. The registry does not say what kind of pharmacy each is.</p>
+    </div>
+    <KTable id="band" title="How the share moves with the name list" columns={bandColumns} rows={bandRows} source={OPAIS}>
+      <Fragment slot="note">Shares of all {fmt(F.arrangements)} arrangements on {nowDay}, calculated by ClinX.{' '}</Fragment>
+    </KTable>
+  </KSection>
 
-    <section aria-labelledby="out-of-state">
-      <h2 id="out-of-state">The out-of-state story is mostly this story</h2>
+  <KSection id="out-of-state" title={title('out-of-state')}>
+    <div class="k-prose">
       <p>The rise of contract pharmacies across state lines is one of the most cited facts in the 340B argument. The registry shows how much of that rise belongs to one kind of pharmacy.</p>
       <p>In January 2017, {pct(A['2017-01'].share, 1)} of arrangements joined an entity to a pharmacy in another state. On {nowDay} it was {pct(A.now.share, 1)}. Insurer-owned pharmacies held {pct(A['2017-01'].insurer_part)} of those out-of-state arrangements in 2017 and {pct(A.now.insurer_part)} now. {pct(A.now.insurer_rate)} of insurer-owned arrangements cross a state line; {pct(A.now.other_rate)} of all other arrangements do.</p>
       <p>Of the {points(F.away_rise.all)}-point rise in the share of all arrangements that cross a state line since 2017, {points(F.away_rise.insurer)} points are arrangements at these pharmacies.</p>
       <p>Other arrangements cross state lines more often too: {pct(A['2017-01'].other_rate, 1)} of them in January 2017, {pct(A['2019-01'].other_rate, 1)} in January 2019, {pct(A['2023-01'].other_rate, 1)} in January 2023 and {pct(A.now.other_rate, 1)} now. But most of the climb in the total belongs to the insurers' mail and specialty pharmacies.</p>
       <p>For critical access hospitals the pattern is starker: {pct(G.cah.away_now)} of their arrangements are with a pharmacy in another state, and {pct(G.cah.insurer_of_away_now)} of those are insurer-owned.</p>
-    </section>
+    </div>
+  </KSection>
 
-    <section aria-labelledby="hospitals">
-      <h2 id="hospitals">DSH hospital arrangements are falling; health center arrangements are rising</h2>
+  <KSection id="hospitals" title={title('hospitals')}>
+    <div class="k-prose">
       <p>DSH hospital arrangements reached {fmt(F.dsh_peak)} in {monthYear(F.dsh_peak_month)}. They have fallen {pct(dshFall)} since, to {fmt(F.dsh_now)}. Over the same months, health center arrangements grew {pct(hcRise)}, to {fmt(F.hc_now)}. Health centers now hold {pct(F.hc_share_now, 1)} of all arrangements; DSH hospitals hold {pct(F.dsh_share_now, 1)}. Across all hospital types, arrangements fell {pct(hospitalFall, 1)} over the same months, from {fmt(F.hospitals_at_dsh_peak)} to {fmt(F.hospitals_now)}; at rural referral centers they rose {pct(rrcRise)}.</p>
       <p>The registry cannot say why any entity ends an arrangement, and an ending can be the entity leaving the program as well as the pharmacy. Drug makers began limiting 340B prices at contract pharmacies in July 2020. Of the arrangements in force at the start of each year, {pct(E['2020'], 1)} ended within 2020, {pct(E['2021'], 1)} within 2021, the smallest yearly share in the record, and {pct(E['2024'], 1)} within 2024 and {pct(E['2025'], 1)} within 2025.</p>
-    </section>
+    </div>
+  </KSection>
 
-    <section aria-labelledby="rite-aid">
-      <h2 id="rite-aid">The retail side shrank because one chain failed</h2>
+  <KSection id="rite-aid" title={title('rite-aid')}>
+    <div class="k-prose">
       <p>The number of distinct contract pharmacies peaked in {monthYear(F.pharmacy_peak[0] as string)} at {fmt(P.all[0]!)}, the month Rite Aid first filed for bankruptcy. On {nowDay} it stood at {fmt(P.all[1]!)}, a net loss of {fmt(net)}. Rite Aid accounts for {fmt(riteAidLoss)} of them: its pharmacies in the registry went from {fmt(P['Rite Aid'][0]!)} to {fmt(P['Rite Aid'][1]!)} as the chain filed for bankruptcy a second time in May 2025 and closed its last stores in October 2025. Walgreens lost {fmt(P.Walgreens[0]! - P.Walgreens[1]!)}. CVS retail stores grew by {fmt(P.CVS[1]! - P.CVS[0]!)}. Without Rite Aid, the count would still be down {fmt(net - riteAidLoss)}. Among insurer-owned pharmacies, Optum's Genoa grew from {fmt(P.Genoa[0]!)} to {fmt(P.Genoa[1]!)}; the specialty, mail and infusion pharmacies fell from {fmt(P['insurer-owned'][0]!)} to {fmt(P['insurer-owned'][1]!)}.</p>
       <p>Rite Aid's closure left a mark the registry has not cleared. On {snapDay} it still listed {fmt(F.rite_aid_open.arrangements)} arrangements at {fmt(F.rite_aid_open.pharmacies)} Rite Aid pharmacies, held by {fmt(F.rite_aid_open.entities)} covered entities, {pct(F.rite_aid_open.health_center_share)} of the arrangements at health centers. It does not suggest anything was dispensed or billed there, and some of these rows may already have a termination filed that the public file does not yet show. But drug makers use this list to decide which claims to honor, and auditors use it to check entities.</p>
-    </section>
+    </div>
+  </KSection>
 
-    <section aria-labelledby="cannot-say">
-      <h2 id="cannot-say">What the registry cannot say</h2>
+  <KSection id="cannot-say" title={title('cannot-say')}>
+    <div class="k-prose">
       <p>The registry records registrations. It holds no prescriptions, no patients, no prices and no money, only the pharmacies each entity has registered. "Out of state" compares the pharmacy's address with the entity's street address; a mail pharmacy registered in another state may send drugs to a patient who lives two miles from the clinic. "Insurer-owned" is matched by pharmacy name, because the registry records no owner. An arrangement is one registered pair of a 340B entity and a pharmacy; an entity's child sites register on their own, and one pharmacy with 500 entities counts 500 times. The registry also does not say which benefit manager paid a claim, which may not be the pharmacy's parent. And the month-by-month rebuild counts fewer arrangements than counts made from the live file at the time: 2.5% to at least 6.6% fewer in the years checked (2016, 2017 and 2021 to 2026; 2018 to 2020 were not checked). Most figures here are shares, which move far less than counts.</p>
-    </section>
+    </div>
+  </KSection>
 
-    <section aria-labelledby="why">
-      <h2 id="why">Why it matters</h2>
+  <KSection id="why" title={title('why')}>
+    <div class="k-prose">
       <p>A rule that draws its line by state lands mostly on the insurer groups' mail and specialty pharmacies, those of CVS Health, Cigna and UnitedHealth above all: they hold most of the arrangements that cross a state line.</p>
       <p>Lawmakers, regulators and the clinics themselves can see all of this in a public file anyone can download.</p>
-    </section>
+    </div>
+  </KSection>
 
-    <p class="small muted article-related">How it is counted: HRSA's 340B OPAIS <a href={OPAIS_REPORTS}>Covered Entity Daily Export</a> of {snapDay}, rebuilt month by month. Sums, differences and shares are calculated by ClinX. The code that makes the figures is <a href={`${REGISTRY_REPO}/blob/main/tools/whose_facts.py`}>whose_facts.py</a> and the owner names are in <a href={`${REGISTRY_REPO}/blob/main/tools/insurer.py`}>insurer.py</a>, in the registry history repository.</p>
-  </article>
+  <KSection id="how-it-is-counted" title={title('how-it-is-counted')}>
+    <div class="k-prose">
+      <p>HRSA's 340B OPAIS <a href={OPAIS_REPORTS}>Covered Entity Daily Export</a> of {snapDay}, rebuilt month by month. ClinX counted the arrangements and entities and matched "insurer-owned" by pharmacy name. Sums, differences and shares are calculated by ClinX. The code that makes the figures is <a href={`${REGISTRY_REPO}/blob/main/tools/whose_facts.py`}>whose_facts.py</a> and the owner names are in <a href={`${REGISTRY_REPO}/blob/main/tools/insurer.py`}>insurer.py</a>, in the registry history repository.</p>
+    </div>
+  </KSection>
 
-  <div class="prod article-end">
-    <div>
-      <strong>See the data</strong>
+  <KSection id="see-the-data" title={title('see-the-data')}>
+    <div class="k-prose">
       <p>Every month since January 2010, every state, and the pharmacies behind the counts.</p>
     </div>
-    <a class="btn" href={REGISTRY_HOME}>Open the registry history <Arrow /></a>
-  </div>
-</Base>
+    <KActions actions={[{ href: REGISTRY_HOME, label: 'Open the registry history' }]} />
+  </KSection>
 
-<script>
-  import '../../../scripts/registry-charts';
-</script>
+  <WritingSide slot="aside" current={path} parts={SIDE_PARTS} />
+</KPage>

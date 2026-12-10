@@ -1,112 +1,44 @@
 {
   "template": "tools/index",
-  "hash": "sha256:c39f9f390cd9f5bb2b0115de46ca3e4b29822ec79fa432bd428f6f910ec95f92",
-  "date": "2026-12-07",
+  "hash": "sha256:0d1ea779d29544891710857b65ec11a33b3a54046f00cef332214765a4b3cda6",
+  "date": "2026-12-10",
   "verdict": "PASS",
-  "reviewer": {
-    "role": "checker",
-    "agent": "checker-polish-k7",
-    "run": "a7c3e91b04d82f6a1",
-    "date": "2026-12-07",
-    "model": "family-a"
-  },
-  "builder": {
-    "agent": "git:2e14a15"
-  },
-  "samples": [
-    "/tools/"
+  "reviewer": { "role": "checker", "agent": "checker-tools-hub-words", "run": "ac366c5d43513719b", "date": "2026-12-10" },
+  "builder": { "agent": "git:797a6597" },
+  "samples": ["/tools/"],
+  "summary": "The full review of the Tools hub passed at sha256:f3d954682702… with no blocking finding and six low ones. The claims review then changed only the demo row's title (now 'Totals from a sample file') and its sentence (now two sentences: the demo reads an invented sample claims file and shows the totals, and it shows its count of requests from the browser's record of what the page has loaded). The diff from c16af56e to 05f02d3d holds only those two lines of the template plus the page name and one dated entry in the corrections log. This check of the change found no blocking fault. The new words are on the built page and the old ones are gone. They match the demo page and its code. The longer sentence adds one line to the demo row at 375 and 390 px and none at 1366, and the row keeps the form of the three rows above it. The earlier Q4 low about the demo's title and sentence pointing different ways is resolved by this change and is left out. The other five lows still hold and are kept as they were.",
+  "findings": [
+    { "item": "Q1", "level": "low", "note": "Main's version had a picture of each tool's own sample under each door: a week grid, column headings, three found problems and four demo totals (main-1366x768-light-full.png). Those pictures were the only thing on the page that showed what each tool gives back. The ruled rows are sound and match the writing hub, so this does not block. A kit part for a door with a picture would bring that back without a page stylesheet." },
+    { "item": "Q4", "level": "low", "note": "'file stays on the computer' is in the head's why line and again in the closing line ('How a file stays on the computer is under Writing.'). The repetition check reports this run in two places, under its limit of three (standard-browser.log at 05f02d3d still reports it). The closing line points elsewhere and does not repeat the claim, but the words are the same. Unchanged by the wording change." },
+    { "item": "U5", "level": "low", "note": "The grey labels on the right mean three different things. 'Template week' is what Schedule Designer makes, 'Workbooks and CSV files' is what Cleaner Copy and File Check take, and 'Working demo' is what the page is. Each is true (rows C4, C7, C8), but the column does not read as one kind of fact. Unchanged by the wording change." },
+    { "item": "D2", "level": "low", "note": "The list's accessible name is 'The tools' (KLinks label), but the list holds three tools and the demo. The name is present, so this is not a missing-name fault. Unchanged by the wording change." },
+    { "item": "S3", "level": "low", "note": "At 375 px, the end of the Schedule Designer sentence ('it.') still falls alone on its own line (camera/sample1-375-light.png and the kept 375-light.jpg, y about 540). At 390 px it fits (390x844-light.png). Cosmetic only. Unchanged by the wording change." }
   ],
-  "summary": "The sample no longer has its own border, radius or background. Each picture sits in the card, which is the only box. The other items measure the same as the previous pass.",
   "rubric": {
-    "U1": {
-      "result": "PASS",
-      "note": "Read sample1-1366-light-first-screen.png and sample1-1366-dark-first-screen.png. h1 Tools. Lede: 'For clinic managers and analysts who build a week's schedule or prepare a report file. Each tool runs in the browser, and the file stays on the computer.' Named readers and the job are on the first screen."
-    },
-    "U2": {
-      "result": "N/A",
-      "note": "N/A is allowed because this is not a data page. It is a hub of four tool links. The dollar tiles are a labelled sample of invented rows, not a dataset to pick, compare or follow over time."
-    },
-    "U3": {
-      "result": "PASS",
-      "note": "No filed figure and no download. Each card is one link: /tools/schedule-designer/, /tools/cleaner-copy/, /tools/file-check/, /writing/no-phi/demo/. measure.json links total 5, external 0. The page note links /writing/."
-    },
-    "U4": {
-      "result": "N/A",
-      "note": "N/A is allowed because this is not a data page. The four numbers on the demo card are a sample the note calls invented, not findings drawn from a dataset the page shows."
-    },
-    "U5": {
-      "result": "PASS",
-      "note": "Four cards, each with a label (Template week, Workbooks and CSV files, Workbooks and CSV files, Working demo), a name and one sentence. The page note says what the pictures are. No table. Read in sample1-1366-light-first-screen.png."
-    },
-    "S1": {
-      "result": "PASS",
-      "note": "Computed .tool-cards row-gap is 24 px. At 1366 the first row ends at y 843 and the second starts at y 867, a 24 px gap. Card heights are 533 px and 557 px. At 375 the histogram has 24 px three times, the three gaps in the one-column stack. The page note sits 32 px under the grid. h1 to lede is 16 px. Gaps under 8 px (1.8 and 1.7 px on rects at 1366, 1.1 px at 375) are the bars inside the week graphic. The 32.4, 32.5 and 75.6 px readings are space-between inside a card stretched to the row height, not gaps between the page's blocks."
-    },
-    "S2": {
-      "result": "PASS",
-      "note": "measure.json noteGaps: p.tools-note sits 32 px under div.tool-cards at 1366 (y 1456) and at 375 (y 2529). The shot-note under the dollar tiles sits 8 px under span.shot-tiles (y 1100 at 1366, y 2264 at 375), the .tool-shot gap of 8 px (--s2), the same for each sample caption. 8 px is a spacing step. The one note under the card grid is 32 px."
-    },
-    "S3": {
-      "result": "PASS",
-      "note": "Read sample1-1366-light-first-screen.png and sample1-1366-dark-first-screen.png. The week and the column list sit on the card surface, with no gray frame around them. Computed style of all four .tool-shot elements, light and dark: border 0 px none, radius 0 px, background transparent. No element inside a card has a border (inner border count 0). The card itself is the box: border 1 px solid, radius 10 px, background rgb(255, 255, 255) in light and rgb(17, 20, 43) in dark. PageHead has no kicker. The grid is 2 by 2 at 1366 and one column at 375, so no lone card."
-    },
-    "T1": {
-      "result": "PASS",
-      "note": "measure.json: 1366 pageScrollWidth 1366, scrollers [], tooWide []. 375 pageScrollWidth 375, scrollers [], tooWide []."
-    },
-    "T2": {
-      "result": "N/A",
-      "note": "N/A is allowed because the page has no table. measure.json tables is [] at 1366 and at 375. The column list and the dollar tiles are sample graphics, not tables."
-    },
-    "D1": {
-      "result": "PASS",
-      "note": "measure.json dollars at 1366 and 375: withCents 3, longTails []. The three figures on the demo card are $6,789,722.71, $6,300,379.97 and $489,342.74. 6789722.71 minus 6300379.97 equals 489342.74. The shot-note says 'Sample of 50,000 invented rows, in dollars and cents.' The page note says the amounts are invented. The noCents list ($6,789, $6,300, $489) is the dollars regex stopping at a thousands comma inside those same three figures."
-    },
-    "D2": {
-      "result": "PASS",
-      "note": "measure.json jsOff: textLengthWithJs 2071, textLengthWithoutJs 2071, figuresMissingWithoutJs []. The four cards, the dollar figures and the notes are in the static HTML."
-    },
-    "D3": {
-      "result": "PASS",
-      "note": "Tools is a top-menu item, shown current in both 1366 first screens, so it is one click from home. It is the section root, so no side panel is owed (asideNav false). Each tool is one click from its card."
-    },
-    "D4": {
-      "result": "N/A",
-      "note": "N/A is allowed because the page does not ask the reader to pick a state. No map and no state control."
-    },
-    "Q1": {
-      "result": "PASS",
-      "note": "Put the new sample1-1366-light-first-screen.png beside the registry and whose-pharmacies 1366-light shots. Same header and display titles. Each card's picture still carries the tool: a labelled week and a column list with types, now drawn on the card rather than in a second frame. That is the job the registry's labelled 232,731 and whose-pharmacies' labelled 27.6% do. Nothing on the first screen is plainly below those pages."
-    },
-    "Q2": {
-      "result": "PASS",
-      "note": "measure.json 1366-light radii: 6 px (9, a.skip-link), 10 px (6, ul.nav-panel and the cards), 8 px (10). 375-light radii are 6 px (20) and 10 px (5) only. 1366-dark radiiCount 3, 375-dark radiiCount 2. No 999 px and no 50%. Legend swatches stay border-radius 0. The four .tool-shot radii measure 0 px."
-    },
-    "Q3": {
-      "result": "PASS",
-      "note": "measure.json lowContrastCount is 0 for 1366-light, 1366-dark, 375-light and 375-dark. Read sample1-1366-dark-first-screen.png: the card surface is dark, the week bars and the column list sit on that surface, and the links stay readable. No light-theme frame is left inside the card."
-    },
-    "Q4": {
-      "result": "PASS",
-      "note": "Lede says the file stays on the computer once. The note says the pictures are built-in samples, the names, visits and amounts are invented, and how a file stays on the computer is under Writing. No eyebrow that is only the word ClinX: header.page-head .kicker is absent."
-    }
+    "U1": { "result": "PASS", "note": "Checked again at 05f02d3d. The first screen above the list is unchanged at 1366x768 and 390x844, light and dark (1366x768-light.png, 1366x768-dark.png, 390x844-light.png, 390x844-dark.png beside the same shots at f3d954682702, compared by eye): trail, h1, the why line 'Each tool runs in the browser, and the file stays on the computer.' at y 233, the bold named reader at y 276, the section heading and the first three rows sit where they sat. measure.json firstScreenText differs from the earlier one only in the demo row's title and sentence. At 1366 all four rows are still inside the 900 px camera first screen (demo row top 754, bottom 858)." },
+    "U2": { "result": "N/A", "note": "Not a data page. It is a hub of four links, with nothing to pick, compare or follow over time." },
+    "U3": { "result": "PASS", "note": "No figure, table or download is on the page (measure.json: tables [], dollars 0). Each row is one link to its tool. The 6 main links are all on this site (links.total 6, external 0)." },
+    "U4": { "result": "N/A", "note": "Not a data page. It has no findings to recompute, like the reference hub src/pages/writing/index.astro." },
+    "U5": { "result": "PASS", "note": "There is one section. Its heading, 'Three tools and a working demo', says what it holds and its count matches TOOL_LINKS (3) plus the demo. Each row gives a name, a short description of what the tool gives back, and a label. There is no dump of rows. The label column is a low finding." },
+    "S1": { "result": "PASS", "note": "Checked again at 05f02d3d. measure.json gap histogram is the same as before: at 1366 0, 4, 16, 32 and 56 px; at 375 0, 4, 16, 24 and 32 px, each a token step. At 1366 the four rows are still 104 px tall at y 440, 545, 649 and 754 (charter.json), and the demo's two sentences fit on two lines as before. At 390 the rows are 128, 149, 149 and 171 px; the demo row grew from 149 to 171 px, one more line of text. The list, the closing line, the footer top and the page height (2019 to 2041) all move down by the same 22 px, so the extra height is only that row's extra line. At 375 the page grew from 2091 to 2113 px for the same reason. The 4 px title-to-sentence and sentence-to-label gaps of the demo row are the same as the rows above it (unevenGapsSample). check-standard passed for /tools/ in its browser run at this head." },
+    "S2": { "result": "PASS", "note": "There is no note, caption or source line under a block (measure.json noteGaps []). The closing prose line starts 32 px below the list's last rule at 1366 (list ends at y 858, prose at y 890) and 24 px below it at 390 (list ends at y 1017, prose at y 1041), the same gaps as before the change." },
+    "S3": { "result": "PASS", "note": "Checked again in the new shots. The demo row keeps its parts in place: title on top, the grey sentence under it, and at 1366 the label 'Working demo' with its arrow at the right edge at the same x as the rows above; at 375 and 390 the label and arrow sit under the sentence at the left, as in the other rows. No line is cut off. The rows are not boxes, and nothing is a box inside a box. A hub carries no side panel (asideNav false). The lone 'it.' at 375 is still a low finding." },
+    "T1": { "result": "PASS", "note": "Checked again: scrollWidth is 375 at a 375 px viewport and 1366 at 1366 (measure.json overflow), and 390 at 390 (charter.json). scrollers [] and tooWide [] in both camera views. No sideways scroll. There is no table." },
+    "T2": { "result": "N/A", "note": "There is no table on the page (measure.json tables [])." },
+    "D1": { "result": "PASS", "note": "There is no dollar figure on the page (dollars: withCents 0, longTails [], noCents [])." },
+    "D2": { "result": "PASS", "note": "Checked again: the text is 960 characters with JavaScript on and 960 with it off (measure.json jsOff), up from 895 by exactly the 65 characters the new title and sentence add, and nothing is missing. The rows are static links in dist/tools/index.html. The demo link's accessible name comes from its content and begins with the new title, 'Totals from a sample file', followed by its sentence and 'Working demo'; the arrow is aria-hidden. The list's name is a low finding." },
+    "D3": { "result": "PASS", "note": "Tools is in the main menu with aria-current='page', and in the footer, so it is one click from home. It is a hub, so no side panel is needed. check-standard, run again in the worktree at 05f02d3d, ends with 'All checks pass' (140 kit pages)." },
+    "D4": { "result": "N/A", "note": "The page does not ask the reader to pick a state. There is no map." },
+    "Q1": { "result": "PASS", "note": "1366x768-light.png beside ref-registry-1366-light.png, ref-whose-1366-light.png and ref-writing-1366-light.png. The type matches: the same display title, the same trail with its square mark, and the same body face. The hierarchy matches: h1, why line, bold reader, h2, row titles, grey sentences and right-hand labels with arrows, in the same order and sizes as the writing hub. The rules are the same: a dark rule over the list and hairlines between rows. /registry/ and /writing/whose-pharmacies/ lead with a large figure and readout cards. A door page has no figure to lead with, and the writing hub, a page of the same type, has none either. Nothing on this page is plainly below the references. Losing main's sample pictures makes it plainer (low finding)." },
+    "Q2": { "result": "PASS", "note": "Radii in use are 6, 8 and 10 px at 1366 and 6 and 10 px at 375 (measure.json radii, unchanged). There are no pills or round marks: the trail dot is square in every shot. The browser check of the standard, including control height, passed for /tools/." },
+    "Q3": { "result": "PASS", "note": "Checked again: lowContrastCount is 0 and consoleErrors is [] in all four views (1366 and 375, light and dark). In 1366x768-dark.png, 390x844-dark.png, camera/sample1-1366-dark.png and camera/sample1-375-dark.png the new demo title and sentence take the same colours as the rows above, and the rules, arrows, the active menu item and the link underline all switch theme." },
+    "Q4": { "result": "PASS", "note": "The changed lines read against the demo page (src/pages/writing/no-phi/demo.astro) and its code. C10, 'Totals from a sample file': the demo offers a built-in sample (line 27, 'Use the sample file') whose ids, drugs, pharmacies and amounts are invented (line 35; src/scripts/no-phi/sample.ts makes every value up). C8, first sentence: the demo reads the file in the browser and shows totals (lede line 13); the sample has claim columns (sample.ts header), so 'invented sample claims file' is fair. C8, second sentence: the demo's lede says it displays its own count of requests 'taken from your browser's record of what the page has loaded', and main.ts takes it from the browser's resource entries (getEntriesByType and a resource PerformanceObserver). The row now says what the demo says and no longer promises a count of every request, which the demo itself withdrew. The title and the sentence now point the same way; the demo also takes a reader's own CSV, which the row no longer names, but it says nothing false about that. The label 'Working demo' still fits. The unchanged rows C1 to C7 and C9 keep their result from the full review. Every claims-table row's words are on the page (check-standard passed). Repetition of 'file stays on the computer' is a low finding." }
   },
   "shots": {
-    "1366-light": {
-      "path": "templates/tools/index/c39f9f390cd9/1366-light.jpg",
-      "sha256": "sha256:8b006f5108615c1568a34a290b120c5e729484f7bd54f29b31e91fb7d36e5c2d"
-    },
-    "1366-dark": {
-      "path": "templates/tools/index/c39f9f390cd9/1366-dark.jpg",
-      "sha256": "sha256:a4b977d61bd582e513c5eeed68ccb1c633573222e873194b06f1ff1f05e50cc9"
-    },
-    "375-light": {
-      "path": "templates/tools/index/c39f9f390cd9/375-light.jpg",
-      "sha256": "sha256:b3d776a6eb34c2fdbca5c684547575d637e1babe8f10dbe7d245851cde4729b3"
-    },
-    "375-dark": {
-      "path": "templates/tools/index/c39f9f390cd9/375-dark.jpg",
-      "sha256": "sha256:513c1840c41118813f77ad3685fff294ef792e5aa3e3949de3460bde4cf45380"
-    }
-  }
+    "1366-light": { "path": "templates/tools/index/0d1ea779d295/1366-light.jpg", "sha256": "sha256:95b5f4c6d5a6d0235bb529d6b2ee848af2ff7c59e5c05ef97cf8951a3462337f" },
+    "1366-dark": { "path": "templates/tools/index/0d1ea779d295/1366-dark.jpg", "sha256": "sha256:92b4bfdde850701df59a2f65bc594c2656f379f6d63495e333bfffd7e31704fb" },
+    "375-light": { "path": "templates/tools/index/0d1ea779d295/375-light.jpg", "sha256": "sha256:3ae2e86f209e8d611c28d7472db7983c55431b303be150fd9cec73a9fbecebad" },
+    "375-dark": { "path": "templates/tools/index/0d1ea779d295/375-dark.jpg", "sha256": "sha256:e18e8b67591fc0acae9b94aec52fa05169acde0294e8febdad2afd8af9c3154a" }
+  },
+  "notChecked": "No command was refused. The worktree was clean at 05f02d3d. check-page-reviews --hash tools/index gives the hash above. fix.diff is the same as git diff c16af56e 05f02d3d -- src/, and it holds only the two template lines and the corrections-log page name and entry. Between 51c87922 and c16af56e the template did not change, and the stylesheet removed in c16af56e is not loaded by /tools/ (it loads only the KHead and Base stylesheets). The served /tools/ is byte-identical to dist/tools/index.html. The four kept shots exist and their sha256 match keptShots in measure.json. I ran check-standard without its browser mode; the browser check for /tools/ comes from standard-browser.log. Automatic checks at 05f02d3d from exits.log: build, astro check, check:dist, public-text and the browser check of the standard all exited 0. The first full test run had one failure in tests/cleaner-copy/engine-coded.test.ts (a random-count test, 187 against a floor of 190); neither that test nor the cleaner-copy code is touched since 51c87922. I did not run the tests myself; test-rerun.log, the whole suite run again at this head, shows 105 of 105 files and 1931 of 1931 tests passing. The reviews gate exits 1 before this record because this template's hash has no record yet; that is its only blocking line. I compared the first screens with the earlier ones by eye only, not pixel by pixel, because the image files differ in their bytes. I did not drive a browser or tab through the page by keyboard; contrast, overflow, console errors and the scripts-off view come from the camera. I did not check the new words against their sources beyond the demo page and its scripts; that was the claims review's job. I did not review /corrections/ beyond confirming the new entry is in dist/corrections/index.html, and I did not review the shared site header and footer. Checked at 14:41 ET, 10 December 2026."
 }

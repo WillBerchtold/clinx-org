@@ -150,6 +150,8 @@ const PARTS = [
   { id: 'see-the-data', label: 'See the data' },
 ] as const;
 const title = (id: (typeof PARTS)[number]['id']): string => PARTS.find((p) => p.id === id)!.label;
+/** The side panel lists the parts of the argument; the two closing sections are left out, so the panel fits its box on a 768 px screen. */
+const SIDE_PARTS = PARTS.filter((p) => p.id !== 'how-it-is-counted' && p.id !== 'see-the-data');
 
 // The tables. Value columns are figures; the first column names the row.
 type Row = Record<string, Cell>;
@@ -311,5 +313,5 @@ const bandRows: Row[] = [
     <KActions actions={[{ href: REGISTRY_HOME, label: 'Open the registry history' }]} />
   </KSection>
 
-  <WritingSide slot="aside" current={path} parts={PARTS} />
+  <WritingSide slot="aside" current={path} parts={SIDE_PARTS} />
 </KPage>

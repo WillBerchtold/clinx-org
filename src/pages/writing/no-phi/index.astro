@@ -11,7 +11,7 @@ import { WRITING_PIECES } from '../../../lib/writing';
 
 const path = '/writing/no-phi/';
 const demo = '/writing/no-phi/demo/';
-const articleDescription = "How to build a tool that reads a sensitive file on the reader's own computer, keeps only totals, and cannot send anything.";
+const articleDescription = "How to build a tool that reads a sensitive file on the reader's own computer and keeps only totals, and how a clinic can check that it does.";
 
 /** The parts of the article, in the order they are drawn. The side panel lists all but the last, whose button the panel's own link to the demo stands for. */
 const PARTS = [
@@ -92,7 +92,7 @@ const title = (id: (typeof PARTS)[number]['id']): string => PARTS.find((p) => p.
     <div class="k-prose">
       <p>Most vendors say they do not keep your data. Your clinic usually has no way to confirm it.</p>
       <p>
-        Browsers offer a control that can be confirmed, called a Content-Security-Policy. The site sends it with the page, and it tells the browser what the page may load and where it may connect. The demo's policy includes <code>connect-src 'none'</code>, which instructs the browser to refuse every background connection the page's code tries to open. Code running in the page cannot turn the policy off. It does not stop a redirect of the whole tab (see "Where this stops helping" below). The demo includes a button that attempts a request anyway, so you can watch your browser block it.
+        Browsers offer a control that can be confirmed, called a Content-Security-Policy. The site sends it with the page, and it tells the browser what the page may load and where it may connect. The demo's policy includes <code>connect-src 'none'</code>, which instructs the browser to refuse the requests the page's code makes itself, such as fetch, XMLHttpRequest, WebSocket and sendBeacon. Its other rules let the page load images, styles, fonts and scripts from this site only. Code running in the page cannot turn the policy off. It does not stop a redirect of the whole tab or a WebRTC connection (see "Where this stops helping" below). The demo includes a button that attempts a request anyway, so you can watch your browser block it.
       </p>
       <p>
         The demo also runs no outside code: no analytics, and no fonts or scripts from other companies. Everything that runs is four files for the totals plus the site's four layout scripts, and all of them are public.
@@ -106,7 +106,7 @@ const title = (id: (typeof PARTS)[number]['id']): string => PARTS.find((p) => p.
         Before loading a file, open your browser's developer tools (F12 in most browsers, or right-click the page and choose Inspect) and select the Network panel. No new entries should appear while the file is read. The demo also displays its own count of requests, taken from the browser's record of what the page has loaded. That count should stay at zero.
       </p>
       <p>
-        A second test: load the page, turn off your Wi-Fi, then choose a file. The demo works the same offline, which it could not do if the file were being sent anywhere.
+        A second test: load the page, turn off your Wi-Fi, then choose a file. The demo works the same offline, which shows the totals are worked out on your computer. Keep the Network panel open when you turn the Wi-Fi back on, since a page could send something then.
       </p>
       <p><a href={`${REPOSITORIES.site}/tree/main/src/scripts/no-phi`}>The source code is public</a> for anyone who wants to read it.</p>
     </div>
@@ -118,10 +118,10 @@ const title = (id: (typeof PARTS)[number]['id']): string => PARTS.find((p) => p.
         This approach does not protect a computer that is already compromised. Malware, or a browser extension with permission to read pages, can see the file on that machine however the page is built.
       </p>
       <p>
-        The connection rule blocks requests made in the background. It does not block every method. Code could, for example, redirect the whole tab to another website with data attached to the address. This is why the demo runs no outside code: everything that does run can be read.
+        The policy blocks most requests made in the background, but not every method. It has no rule for WebRTC, the channel browsers use for live calls, and the Network panel does not list that traffic. Code could, for example, redirect the whole tab to another website with data attached to the address. This is why the demo runs no outside code: everything that does run can be read.
       </p>
       <p>
-        A site can change. The page your clinic checks today may not be the page served next month. Publishing the code and numbering each release means a change can be detected.
+        A site can change. The page your clinic checks today may not be the page served next month. Publishing the code puts each change to it on public record. The demo shows no release number; the version at the foot of each page is the dataset's, not the demo's.
       </p>
       <p>
         Totals are not automatically safe. If three patients filled a prescription for one drug in one month, a total for that drug and month describes those three people. Any real tool built this way must still decide how small a group is too small to show.

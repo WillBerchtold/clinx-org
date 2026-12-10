@@ -129,16 +129,16 @@
   {
    "id": "C18",
    "page": "/writing/no-phi/",
-   "text": "The demo's policy includes connect-src 'none', which instructs the browser to refuse every background connection the page's code tries to open. Code running in the page cannot turn the policy off.",
+   "text": "The demo's policy includes connect-src 'none', which instructs the browser to refuse the requests the page's code makes itself, such as fetch, XMLHttpRequest, WebSocket and sendBeacon. Its other rules let the page load images, styles, fonts and scripts from this site only. Code running in the page cannot turn the policy off.",
    "source": "src/lib/site.ts (CSP); MDN, Content-Security-Policy: connect-src",
-   "check": "The CSP string holds connect-src 'none'. connect-src governs the script interfaces that open connections (fetch, XMLHttpRequest, WebSocket, EventSource, sendBeacon). A policy delivered by the server can be tightened by a page but not loosened."
+   "check": "The CSP string holds connect-src 'none'. connect-src governs the requests a page's script opens itself (fetch, XMLHttpRequest, WebSocket, EventSource, sendBeacon); img-src, style-src, font-src and script-src are 'self' in the same policy. A policy delivered by the server can be tightened by a page but not loosened."
   },
   {
    "id": "C19",
    "page": "/writing/no-phi/",
-   "text": "It does not stop a redirect of the whole tab (see \"Where this stops helping\" below).",
+   "text": "It does not stop a redirect of the whole tab or a WebRTC connection (see \"Where this stops helping\" below).",
    "source": "MDN, Content-Security-Policy: connect-src",
-   "check": "connect-src does not cover navigation of the page itself. The section named says the same in more words."
+   "check": "connect-src covers neither navigation of the page itself nor WebRTC, and the policy has no directive for WebRTC. The section named says the same in more words."
   },
   {
    "id": "C20",
@@ -171,9 +171,9 @@
   {
    "id": "C24",
    "page": "/writing/no-phi/",
-   "text": "A second test: load the page, turn off your Wi-Fi, then choose a file. The demo works the same offline, which it could not do if the file were being sent anywhere.",
+   "text": "A second test: load the page, turn off your Wi-Fi, then choose a file. The demo works the same offline, which shows the totals are worked out on your computer. Keep the Network panel open when you turn the Wi-Fi back on, since a page could send something then.",
    "source": "src/scripts/no-phi/main.ts",
-   "check": "Load the demo, go offline, use the sample file or choose one: the totals appear as before."
+   "check": "Load the demo, go offline, use the sample file or choose one: the totals appear as before. The test shows where the work is done; it does not show what a page does once the network is back, which is why the sentence sends the reader back to the Network panel."
   },
   {
    "id": "C25",
@@ -192,16 +192,16 @@
   {
    "id": "C27",
    "page": "/writing/no-phi/",
-   "text": "The connection rule blocks requests made in the background. It does not block every method. Code could, for example, redirect the whole tab to another website with data attached to the address. This is why the demo runs no outside code: everything that does run can be read.",
+   "text": "The policy blocks most requests made in the background, but not every method. It has no rule for WebRTC, the channel browsers use for live calls, and the Network panel does not list that traffic. Code could, for example, redirect the whole tab to another website with data attached to the address. This is why the demo runs no outside code: everything that does run can be read.",
    "source": "MDN, Content-Security-Policy: connect-src; src/lib/site.ts (CSP)",
-   "check": "connect-src covers script connections and not navigation. The policy has no rule on navigation, so the safeguard the article names is that only this site's readable scripts run (script-src 'self')."
+   "check": "connect-src covers script connections, not navigation or WebRTC; the policy has no directive for either. The browser's Network panel lists HTTP requests, not WebRTC traffic. The safeguard the article names is that only this site's readable scripts run (script-src 'self'); the demo's code opens no WebRTC connection."
   },
   {
    "id": "C28",
    "page": "/writing/no-phi/",
-   "text": "A site can change. The page your clinic checks today may not be the page served next month. Publishing the code and numbering each release means a change can be detected.",
-   "source": "ClinX's statement",
-   "check": "A limit, and what answers it in general. The sentence does not say the demo itself carries a release number."
+   "text": "A site can change. The page your clinic checks today may not be the page served next month. Publishing the code puts each change to it on public record. The demo shows no release number; the version at the foot of each page is the dataset's, not the demo's.",
+   "source": "ClinX's statement; src/layouts/Base.astro",
+   "check": "The code is in a public repository whose history records each change. No page shows a release number for the demo; the footer's version is the dataset's (src/layouts/Base.astro, data.version)."
   },
   {
    "id": "C29",

@@ -49,8 +49,8 @@ describe('The article "Reading a sensitive file without receiving it"', () => {
 
   it('says what the connection rule covers, and what it does not', () => {
     expect(template).toContain("<code>connect-src 'none'</code>");
-    expect(article).toContain("refuse every background connection the page's code tries to open");
-    expect(article).toContain('It does not stop a redirect of the whole tab');
+    expect(article).toContain("refuse the requests the page's code makes itself, such as fetch, XMLHttpRequest, WebSocket and sendBeacon");
+    expect(article).toContain('It does not stop a redirect of the whole tab or a WebRTC connection');
     expect(article).toContain("Everything that runs is four files for the totals plus the site's four layout scripts, and all of them are public.");
   });
 

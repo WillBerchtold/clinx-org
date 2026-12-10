@@ -13,7 +13,7 @@ const path = '/writing/no-phi/';
 const demo = '/writing/no-phi/demo/';
 const articleDescription = "How to build a tool that reads a sensitive file on the reader's own computer, keeps only totals, and cannot send anything.";
 
-/** The parts of the article, in the order they are drawn. */
+/** The parts of the article, in the order they are drawn. The side panel lists all but the last, whose button the panel's own link to the demo stands for. */
 const PARTS = [
   { id: 'the-page-does-the-work-on-your-computer', label: 'The page does the work on your computer' },
   { id: 'only-five-columns-are-used', label: 'Only five columns are used' },
@@ -143,9 +143,9 @@ const title = (id: (typeof PARTS)[number]['id']): string => PARTS.find((p) => p.
     slot="aside"
     back={{ href: '/writing/', label: 'Writing' }}
     groups={[
-      { label: 'Every piece', links: WRITING_PIECES.map((p) => ({ ...p, current: p.href === path })) },
-      { label: 'On this page', links: PARTS.map((p) => ({ href: `#${p.id}`, label: p.label })) },
       { label: 'With this article', links: [{ href: demo, label: 'The demo' }] },
+      { label: 'Every piece', links: WRITING_PIECES.map((p) => ({ ...p, current: p.href === path })) },
+      { label: 'On this page', links: PARTS.filter((p) => p.id !== 'try-it').map((p) => ({ href: `#${p.id}`, label: p.label })) },
     ]}
   />
 </KPage>

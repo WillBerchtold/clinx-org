@@ -6,11 +6,11 @@ import PageHead from '../../../components/PageHead.astro';
 import { ARTICLE_TITLE } from '../../../lib/site';
 ---
 
-<Base title="Demo: totals from a file that stays on your computer" crumbs={[{ name: 'Writing', path: '/writing/' }, { name: ARTICLE_TITLE, path: '/writing/no-phi/' }, { name: 'Demo', path: '/writing/no-phi/demo/' }]} description="A working demo. It reads a sample claims file in the browser, shows totals, and makes no network request while it does.">
+<Base title="Demo: totals from a file that stays on your computer" crumbs={[{ name: 'Writing', path: '/writing/' }, { name: ARTICLE_TITLE, path: '/writing/no-phi/' }, { name: 'Demo', path: '/writing/no-phi/demo/' }]} description="A working demo. It reads a sample claims file in the browser, shows totals, and lists ways to check what the page sends while it works.">
   <div id="demo-area">
     <PageHead wide title="Totals from a file that never leaves your computer" trail={[{ label: 'Writing', href: '/writing/' }, { label: 'Article', href: '/writing/no-phi/' }, { label: 'Demo' }]}>
       <p class="lede">
-        This page reads a pharmacy claims file inside your browser and shows the totals. It counts every request it makes while it works. The count stays at zero.
+        This page reads a pharmacy claims file inside your browser and shows the totals. It also displays its own count of requests, taken from your browser's record of what the page has loaded. That count should stay at zero.
       </p>
     </PageHead>
 
@@ -68,8 +68,8 @@ import { ARTICLE_TITLE } from '../../../lib/site';
         <div class="split-body">
           <ul>
             <li>Open your browser's developer tools, choose the Network panel, then load a file. No new request appears.</li>
-            <li>Load this page, switch your network off, then use the sample file. It still works.</li>
-            <li>Read the page's policy. It contains <code>connect-src 'none'</code>, which tells the browser to refuse every connection the page tries to make.</li>
+            <li>Load this page, switch your network off, then use the sample file. It still works, which shows the totals are worked out on your computer. Keep the Network panel open when you switch the network back on, since a page could send something then.</li>
+            <li>Read the page's policy. It contains <code>connect-src 'none'</code>, which tells the browser to refuse the requests the page's code makes itself. It does not stop every method, for example a redirect of the whole tab or a WebRTC connection.</li>
           </ul>
           <p><a href="/writing/no-phi/">The article</a> explains how the page is built.</p>
           <p class="small muted">This is a technical demonstration of a pattern. It makes no legal or compliance claim.</p>

@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -11,8 +11,9 @@ import base from '../src/layouts/Base.astro?raw';
  * these tests hold the log's entries together and keep correction notes off the pages.
  */
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+// A folder that is not there holds no files: the last article kept in src/content now lives in its page.
 const walk = (dir: string): string[] =>
-  readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]));
+  existsSync(dir) ? readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)])) : [];
 
 describe('the corrections log', () => {
   it('ties every entry to a listed page, and every page to a listed section', () => {

@@ -1,0 +1,228 @@
+{
+ "template": "writing/no-phi/index",
+ "covers": [
+  "/writing/no-phi/"
+ ],
+ "pages": [
+  "/writing/no-phi/"
+ ],
+ "claims": [
+  {
+   "id": "C1",
+   "page": "/writing/no-phi/",
+   "text": "Each row of a pharmacy claims export holds a patient's ID and date of birth, and the monthly totals a clinic wants from the file use neither.",
+   "source": "ClinX's statement; src/scripts/no-phi/sample.ts (the sample's header row); src/scripts/no-phi/totals.ts (NEEDED_COLUMNS)",
+   "check": "The head's short form of the article's opening. The demo's sample export has patient_id and patient_dob on every row, and the totals code reads five other columns (fill_date, payer_type, amount_paid, acquisition_cost, dispensing_fee)."
+  },
+  {
+   "id": "C2",
+   "page": "/writing/no-phi/",
+   "text": "Clinics that hold an export like that use this page to see how a web page can total the file on the clinic's own computer, and how to check that it does.",
+   "source": "ClinX's statement",
+   "check": "The reader the article is written for and the use it is put to. The sections say how the page does the work (\"The page does the work on your computer\") and how to check it (\"How to check it yourself\")."
+  },
+  {
+   "id": "C3",
+   "page": "/writing/no-phi/",
+   "text": "Will Berchtold",
+   "source": "src/lib/site.ts (MAKER_NAME)",
+   "check": "The author named on the About page and in the page's structured data (founderNode)."
+  },
+  {
+   "id": "C4",
+   "page": "/writing/no-phi/",
+   "text": "4 minute read",
+   "source": "ClinX's statement",
+   "check": "The reading time the article has carried since it was published. The body is about 850 words, so 4 minutes is an ordinary reading speed of a little over 200 words a minute."
+  },
+  {
+   "id": "C5",
+   "page": "/writing/no-phi/",
+   "text": "Your clinic has a complex pharmacy claims CSV export and needs simple questions answered: how much was paid each month, ratios by payer, etc. Many tools exist that can solve this problem in real time. Nearly all of those tools start by asking for access to your files.",
+   "source": "ClinX's statement",
+   "check": "The editor's description of the situation the article starts from, from clinic work. No figure; \"nearly all\" is an observation, not a count."
+  },
+  {
+   "id": "C6",
+   "page": "/writing/no-phi/",
+   "text": "A claims export carries a patient ID and a date of birth on every row.",
+   "source": "ClinX's statement; src/scripts/no-phi/sample.ts (the sample's header row: patient_id, patient_dob)",
+   "check": "A description of the usual layout of a pharmacy claims export, from the editor's clinic work. The demo's sample file is built the same way."
+  },
+  {
+   "id": "C7",
+   "page": "/writing/no-phi/",
+   "text": "Once the file is handed over, a copy sits on another company's servers and in its backups, and your clinic depends on that company's word for what happens to it next.",
+   "source": "ClinX's statement",
+   "check": "What uploading a file means in general: the service holds a copy. No company is named and no figure is given."
+  },
+  {
+   "id": "C8",
+   "page": "/writing/no-phi/",
+   "text": "The questions do not need most of the file. Monthly totals by payer need a fill date, a payer type and a few dollar amounts. The patient ID and the date of birth are never used.",
+   "source": "src/scripts/no-phi/totals.ts (NEEDED_COLUMNS)",
+   "check": "NEEDED_COLUMNS lists fill_date, payer_type, amount_paid, acquisition_cost and dispensing_fee. patient_id and patient_dob are not in it."
+  },
+  {
+   "id": "C9",
+   "page": "/writing/no-phi/",
+   "text": "A web page can do this work on your own computer, with the file never leaving it, and it can be built so your clinic can confirm that for itself. This article explains how. A working demo is published alongside it.",
+   "source": "src/pages/writing/no-phi/demo.astro; src/scripts/no-phi/main.ts",
+   "check": "The demo is at /writing/no-phi/demo/. It reads the chosen file in the browser and shows its own count of requests made after a file is picked."
+  },
+  {
+   "id": "C10",
+   "page": "/writing/no-phi/",
+   "text": "A website's code runs in your browser, on your machine, once the page has loaded. When you choose a file, the page can open it and calculate totals without contacting a server again.",
+   "source": "src/scripts/no-phi/main.ts (processFile reads the File with stream())",
+   "check": "How a browser runs a page's script and reads a file the person picks. The demo's script reads the file object directly; it contains no upload."
+  },
+  {
+   "id": "C11",
+   "page": "/writing/no-phi/",
+   "text": "The demo reads the file in pieces: it takes a chunk, splits it into rows, adds each row to the running totals and moves to the next chunk.",
+   "source": "src/scripts/no-phi/main.ts (the file's stream()); src/scripts/no-phi/csv.ts (push returns the rows completed by a chunk); src/scripts/no-phi/totals.ts (add)",
+   "check": "main.ts reads the file's stream chunk by chunk, csv.ts turns each chunk into completed rows, and totals.ts adds each row to the running totals."
+  },
+  {
+   "id": "C12",
+   "page": "/writing/no-phi/",
+   "text": "Claims exports can run to hundreds of megabytes, and loading one whole can freeze a browser tab. Reading in pieces prevents that. It also means a file from your disk is never held in the page's memory whole.",
+   "source": "ClinX's statement; src/scripts/no-phi/main.ts (the file's stream())",
+   "check": "The size is the editor's experience of such exports, not a measurement. The second part is how a stream works: only the current chunk and the unfinished row are held."
+  },
+  {
+   "id": "C13",
+   "page": "/writing/no-phi/",
+   "text": "The demo's sample file has thirteen columns, including a patient ID, a date of birth and a prescriber number.",
+   "source": "src/scripts/no-phi/sample.ts (the header row)",
+   "check": "Count the names in the header row: claim_id, fill_date, patient_id, patient_dob, prescriber_npi, ndc, drug_name, quantity, payer_type, amount_paid, acquisition_cost, dispensing_fee, pharmacy_name. Thirteen."
+  },
+  {
+   "id": "C14",
+   "page": "/writing/no-phi/",
+   "text": "The code that keeps the totals receives five: fill date, payer type, amount paid, acquisition cost and dispensing fee. The other eight are read with the row and dropped before that code runs, and it has no way to request them.",
+   "source": "src/scripts/no-phi/totals.ts (NEEDED_COLUMNS, makeColumnPicker, add)",
+   "check": "makeColumnPicker copies the five named cells out of each parsed row, and add() receives only those five values. Thirteen less five is eight."
+  },
+  {
+   "id": "C15",
+   "page": "/writing/no-phi/",
+   "text": "Errors are handled the same way, because error messages are a common place for data to leak. When a row has a date or an amount the page cannot read, the page adds one to a count for that type of problem. The row itself is never displayed.",
+   "source": "src/scripts/no-phi/totals.ts (SkipReason, SKIP_LABELS)",
+   "check": "A row that cannot be read adds one to the count for its reason (missing column, unparseable amount, unparseable date). The totals object holds counts and fixed labels, never row content. Load a file with a bad date in the demo to see the count."
+  },
+  {
+   "id": "C16",
+   "page": "/writing/no-phi/",
+   "text": "Most vendors say they do not keep your data. Your clinic usually has no way to confirm it.",
+   "source": "ClinX's statement",
+   "check": "The editor's observation; no vendor is named and no figure is given."
+  },
+  {
+   "id": "C17",
+   "page": "/writing/no-phi/",
+   "text": "Browsers offer a control that can be confirmed, called a Content-Security-Policy. The site sends it with the page, and it tells the browser what the page may load and where it may connect.",
+   "source": "src/lib/site.ts (CSP); public/_headers; MDN, Content-Security-Policy",
+   "check": "The policy is sent as a response header and repeated in a meta tag on every page; scripts/check-dist.mjs fails the build if the two differ. Open the demo and read the response headers in the Network panel."
+  },
+  {
+   "id": "C18",
+   "page": "/writing/no-phi/",
+   "text": "The demo's policy includes connect-src 'none', which instructs the browser to refuse the requests the page's code makes itself, such as fetch, XMLHttpRequest, WebSocket and sendBeacon. Its other rules let the page load images, styles, fonts and scripts from this site only. Code running in the page cannot turn the policy off.",
+   "source": "src/lib/site.ts (CSP); MDN, Content-Security-Policy: connect-src",
+   "check": "The CSP string holds connect-src 'none'. connect-src governs the requests a page's script opens itself (fetch, XMLHttpRequest, WebSocket, EventSource, sendBeacon); img-src, style-src, font-src and script-src are 'self' in the same policy. A policy delivered by the server can be tightened by a page but not loosened."
+  },
+  {
+   "id": "C19",
+   "page": "/writing/no-phi/",
+   "text": "It does not stop a redirect of the whole tab or a WebRTC connection (see \"Where this stops helping\" below).",
+   "source": "MDN, Content-Security-Policy: connect-src",
+   "check": "connect-src covers neither navigation of the page itself nor WebRTC, and the policy has no directive for WebRTC. The section named says the same in more words."
+  },
+  {
+   "id": "C20",
+   "page": "/writing/no-phi/",
+   "text": "The demo includes a button that attempts a request anyway, so you can watch your browser block it.",
+   "source": "src/pages/writing/no-phi/demo.astro (the button \"Try to send something\"); src/scripts/no-phi/main.ts (the try-send handler)",
+   "check": "Press \"Try to send something\" on the demo: the page tries a request to a reserved address that cannot exist and reports that the browser refused it."
+  },
+  {
+   "id": "C21",
+   "page": "/writing/no-phi/",
+   "text": "The demo also runs no outside code: no analytics, and no fonts or scripts from other companies. Everything that runs is four files for the totals plus the site's four layout scripts, and all of them are public.",
+   "source": "src/scripts/no-phi/ (csv.ts, main.ts, sample.ts, totals.ts); src/layouts/Base.astro (the four scripts it imports); src/lib/site.ts (CSP: script-src 'self', font-src 'self')",
+   "check": "The demo page imports src/scripts/no-phi/main, which imports the other three files of that folder. The layout imports four scripts of the site. The policy allows scripts and fonts from this site only. The repository is public."
+  },
+  {
+   "id": "C22",
+   "page": "/writing/no-phi/",
+   "text": "Before loading a file, open your browser's developer tools (F12 in most browsers, or right-click the page and choose Inspect) and select the Network panel. No new entries should appear while the file is read.",
+   "source": "ClinX's statement; src/scripts/no-phi/main.ts",
+   "check": "Do it on the demo with the sample file: the Network panel gains no entry while the file is read."
+  },
+  {
+   "id": "C23",
+   "page": "/writing/no-phi/",
+   "text": "The demo also displays its own count of requests, taken from the browser's record of what the page has loaded. That count should stay at zero.",
+   "source": "src/scripts/no-phi/main.ts (performance.getEntriesByType and the observer of resource entries); src/pages/writing/no-phi/demo.astro (the count)",
+   "check": "The count is the number of resource entries the browser records after a file is picked. Run the sample on the demo: it stays 0."
+  },
+  {
+   "id": "C24",
+   "page": "/writing/no-phi/",
+   "text": "A second test: load the page, turn off your Wi-Fi, then choose a file. The demo works the same offline, which shows the totals are worked out on your computer. Keep the Network panel open when you turn the Wi-Fi back on, since a page could send something then.",
+   "source": "src/scripts/no-phi/main.ts",
+   "check": "Load the demo, go offline, use the sample file or choose one: the totals appear as before. The test shows where the work is done; it does not show what a page does once the network is back, which is why the sentence sends the reader back to the Network panel."
+  },
+  {
+   "id": "C25",
+   "page": "/writing/no-phi/",
+   "text": "The source code is public for anyone who wants to read it.",
+   "source": "src/lib/site.ts (REPOSITORIES.site)",
+   "check": "The words link to the folder src/scripts/no-phi in the site's public repository. Open the link: it lists csv.ts, main.ts, sample.ts and totals.ts."
+  },
+  {
+   "id": "C26",
+   "page": "/writing/no-phi/",
+   "text": "This approach does not protect a computer that is already compromised. Malware, or a browser extension with permission to read pages, can see the file on that machine however the page is built.",
+   "source": "ClinX's statement",
+   "check": "A limit of the design, stated as a limit. A page's policy governs the page, not other software on the computer."
+  },
+  {
+   "id": "C27",
+   "page": "/writing/no-phi/",
+   "text": "The policy blocks most requests made in the background, but not every method. It has no rule for WebRTC, the channel browsers use for live calls, and the Network panel does not list that traffic. Code could, for example, redirect the whole tab to another website with data attached to the address. This is why the demo runs no outside code: everything that does run can be read.",
+   "source": "MDN, Content-Security-Policy: connect-src; src/lib/site.ts (CSP)",
+   "check": "connect-src covers script connections, not navigation or WebRTC; the policy has no directive for either. The browser's Network panel lists HTTP requests, not WebRTC traffic. The safeguard the article names is that only this site's readable scripts run (script-src 'self'); the demo's code opens no WebRTC connection."
+  },
+  {
+   "id": "C28",
+   "page": "/writing/no-phi/",
+   "text": "A site can change. The page your clinic checks today may not be the page served next month. Publishing the code puts each change to it on public record. The demo shows no release number; the version at the foot of each page is the dataset's, not the demo's.",
+   "source": "ClinX's statement; src/layouts/Base.astro",
+   "check": "The code is in a public repository whose history records each change. No page shows a release number for the demo; the footer's version is the dataset's (src/layouts/Base.astro, data.version)."
+  },
+  {
+   "id": "C29",
+   "page": "/writing/no-phi/",
+   "text": "Totals are not automatically safe. If three patients filled a prescription for one drug in one month, a total for that drug and month describes those three people. Any real tool built this way must still decide how small a group is too small to show.",
+   "source": "ClinX's statement",
+   "check": "A limit, with an example the editor made up to show it. The three is an illustration, not a figure from a file."
+  },
+  {
+   "id": "C30",
+   "page": "/writing/no-phi/",
+   "text": "This article describes how software can be built. Whether a tool like this meets a privacy law, a contract or your organization's policy is a decision for whoever is responsible for that at your organization.",
+   "source": "ClinX's statement",
+   "check": "The article gives no legal or compliance opinion; it leaves the decision with the reader's organization."
+  },
+  {
+   "id": "C31",
+   "page": "/writing/no-phi/",
+   "text": "The demo reads a sample claims file of 50,000 rows. Keep the network panel open while it runs.",
+   "source": "src/scripts/no-phi/sample.ts (DEFAULT_ROWS)",
+   "check": "DEFAULT_ROWS is 50,000, and the demo page says the sample is 50,000 randomly generated rows."
+  }
+ ]
+}

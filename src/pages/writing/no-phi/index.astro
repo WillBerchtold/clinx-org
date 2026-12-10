@@ -1,43 +1,151 @@
 ---
-import '../../../styles/article.css';
-import Base from '../../../layouts/Base.astro';
-import Arrow from '../../../components/Arrow.astro';
-import Draft from '../../../components/Draft.astro';
-import PageHead from '../../../components/PageHead.astro';
-import article from '../../../content/no-phi.md?raw';
-import { renderSections } from '../../../lib/markdown';
-import { ARTICLE_TITLE } from '../../../lib/site';
+import KPage from '../../../components/kit/KPage.astro';
+import KHead from '../../../components/kit/KHead.astro';
+import KSection from '../../../components/kit/KSection.astro';
+import KFacts from '../../../components/kit/KFacts.astro';
+import KActions from '../../../components/kit/KActions.astro';
+import KSideNav from '../../../components/kit/KSideNav.astro';
+import { ARTICLE_TITLE, MAKER_NAME, REPOSITORIES } from '../../../lib/site';
 import { articleNode, founderNode } from '../../../lib/structured-data';
+import { WRITING_PIECES } from '../../../lib/writing';
 
-const sections = renderSections(article);
+const path = '/writing/no-phi/';
+const demo = '/writing/no-phi/demo/';
+const articleDescription = "How to build a tool that reads a sensitive file on the reader's own computer and keeps only totals, and how a clinic can check that it does.";
 
-const articleDescription = "How to build a tool that reads a sensitive file on the reader's own computer, keeps only totals, and cannot send anything.";
+/** The parts of the article, in the order they are drawn. The side panel lists all but the last, whose button the panel's own link to the demo stands for. */
+const PARTS = [
+  { id: 'the-page-does-the-work-on-your-computer', label: 'The page does the work on your computer' },
+  { id: 'only-five-columns-are-used', label: 'Only five columns are used' },
+  { id: 'the-browser-stops-the-page-from-opening-connections', label: 'The browser stops the page from opening connections' },
+  { id: 'how-to-check-it-yourself', label: 'How to check it yourself' },
+  { id: 'where-this-stops-helping', label: 'Where this stops helping' },
+  { id: 'try-it', label: 'Try it' },
+] as const;
+const title = (id: (typeof PARTS)[number]['id']): string => PARTS.find((p) => p.id === id)!.label;
 ---
 
-<Base
+<KPage
+  type="story"
   title={ARTICLE_TITLE}
   description={articleDescription}
-  crumbs={[{ name: 'Writing', path: '/writing/' }, { name: ARTICLE_TITLE, path: '/writing/no-phi/' }]}
+  crumbs={[
+    { name: 'Writing', path: '/writing/' },
+    { name: ARTICLE_TITLE, path },
+  ]}
   about={[articleNode(articleDescription), founderNode()]}
 >
-  <PageHead wide title={ARTICLE_TITLE} trail={[{ label: 'Writing', href: '/writing/' }, { label: 'Article' }]}>
-    <p class="byline">By Will Berchtold <span aria-hidden="true">·</span> 4 minute read <Draft /></p>
-  </PageHead>
-  <article class="article">
-    {
-      sections.map((section) => (
-        <section aria-labelledby={section.title === '' ? undefined : section.id}>
-          {section.title !== '' && <h2 id={section.id}>{section.title}</h2>}
-          <Fragment set:html={section.html} />
-        </section>
-      ))
-    }
-  </article>
-  <div class="prod article-end">
-    <div>
-      <strong>Try it</strong>
+  <KHead
+    slot="head"
+    title={ARTICLE_TITLE}
+    trail={[{ label: 'Writing', href: '/writing/' }, { label: 'Article' }]}
+    why="Each row of a pharmacy claims export holds a patient's ID and date of birth, and the monthly totals a clinic wants from the file use neither."
+    reader="Clinics that hold an export like that"
+    use="use this page to see how a web page can total the file on the clinic's own computer, and how to check that it does."
+  >
+    <KFacts
+      rows={[
+        { label: 'Author', value: MAKER_NAME },
+        { label: 'Length', value: '4 minute read' },
+      ]}
+    />
+  </KHead>
+
+  <div class="k-prose">
+    <p>
+      Your clinic has a complex pharmacy claims CSV export and needs simple questions answered: how much was paid each month, ratios by payer, etc. Many tools exist that can solve this problem in real time. Nearly all of those tools start by asking for access to your files.
+    </p>
+    <p>
+      A claims export carries a patient ID and a date of birth on every row. Once the file is handed over, a copy sits on another company's servers and in its backups, and your clinic depends on that company's word for what happens to it next.
+    </p>
+    <p>
+      The questions do not need most of the file. Monthly totals by payer need a fill date, a payer type and a few dollar amounts. The patient ID and the date of birth are never used.
+    </p>
+    <p>
+      A web page can do this work on your own computer, with the file never leaving it, and it can be built so your clinic can confirm that for itself. This article explains how. A working demo is published alongside it.
+    </p>
+  </div>
+
+  <KSection id="the-page-does-the-work-on-your-computer" title={title('the-page-does-the-work-on-your-computer')}>
+    <div class="k-prose">
+      <p>
+        A website's code runs in your browser, on your machine, once the page has loaded. When you choose a file, the page can open it and calculate totals without contacting a server again.
+      </p>
+      <p>
+        The demo reads the file in pieces: it takes a chunk, splits it into rows, adds each row to the running totals and moves to the next chunk. Claims exports can run to hundreds of megabytes, and loading one whole can freeze a browser tab. Reading in pieces prevents that. It also means a file from your disk is never held in the page's memory whole.
+      </p>
+    </div>
+  </KSection>
+
+  <KSection id="only-five-columns-are-used" title={title('only-five-columns-are-used')}>
+    <div class="k-prose">
+      <p>
+        The demo's sample file has thirteen columns, including a patient ID, a date of birth and a prescriber number. The code that keeps the totals receives five: fill date, payer type, amount paid, acquisition cost and dispensing fee. The other eight are read with the row and dropped before that code runs, and it has no way to request them.
+      </p>
+      <p>
+        Errors are handled the same way, because error messages are a common place for data to leak. When a row has a date or an amount the page cannot read, the page adds one to a count for that type of problem. The row itself is never displayed.
+      </p>
+    </div>
+  </KSection>
+
+  <KSection id="the-browser-stops-the-page-from-opening-connections" title={title('the-browser-stops-the-page-from-opening-connections')}>
+    <div class="k-prose">
+      <p>Most vendors say they do not keep your data. Your clinic usually has no way to confirm it.</p>
+      <p>
+        Browsers offer a control that can be confirmed, called a Content-Security-Policy. The site sends it with the page, and it tells the browser what the page may load and where it may connect. The demo's policy includes <code>connect-src 'none'</code>, which instructs the browser to refuse the requests the page's code makes itself, such as fetch, XMLHttpRequest, WebSocket and sendBeacon. Its other rules let the page load images, styles, fonts and scripts from this site only. Code running in the page cannot turn the policy off. It does not stop a redirect of the whole tab or a WebRTC connection (see "Where this stops helping" below). The demo includes a button that attempts a request anyway, so you can watch your browser block it.
+      </p>
+      <p>
+        The demo also runs no outside code: no analytics, and no fonts or scripts from other companies. Everything that runs is four files for the totals plus the site's four layout scripts, and all of them are public.
+      </p>
+    </div>
+  </KSection>
+
+  <KSection id="how-to-check-it-yourself" title={title('how-to-check-it-yourself')}>
+    <div class="k-prose">
+      <p>
+        Before loading a file, open your browser's developer tools (F12 in most browsers, or right-click the page and choose Inspect) and select the Network panel. No new entries should appear while the file is read. The demo also displays its own count of requests, taken from the browser's record of what the page has loaded. That count should stay at zero.
+      </p>
+      <p>
+        A second test: load the page, turn off your Wi-Fi, then choose a file. The demo works the same offline, which shows the totals are worked out on your computer. Keep the Network panel open when you turn the Wi-Fi back on, since a page could send something then.
+      </p>
+      <p><a href={`${REPOSITORIES.site}/tree/main/src/scripts/no-phi`}>The source code is public</a> for anyone who wants to read it.</p>
+    </div>
+  </KSection>
+
+  <KSection id="where-this-stops-helping" title={title('where-this-stops-helping')}>
+    <div class="k-prose">
+      <p>
+        This approach does not protect a computer that is already compromised. Malware, or a browser extension with permission to read pages, can see the file on that machine however the page is built.
+      </p>
+      <p>
+        The policy blocks most requests made in the background, but not every method. It has no rule for WebRTC, the channel browsers use for live calls, and the Network panel does not list that traffic. Code could, for example, redirect the whole tab to another website with data attached to the address. This is why the demo runs no outside code: everything that does run can be read.
+      </p>
+      <p>
+        A site can change. The page your clinic checks today may not be the page served next month. Publishing the code puts each change to it on public record. The demo shows no release number; the version at the foot of each page is the dataset's, not the demo's.
+      </p>
+      <p>
+        Totals are not automatically safe. If three patients filled a prescription for one drug in one month, a total for that drug and month describes those three people. Any real tool built this way must still decide how small a group is too small to show.
+      </p>
+      <p>
+        This article describes how software can be built. Whether a tool like this meets a privacy law, a contract or your organization's policy is a decision for whoever is responsible for that at your organization.
+      </p>
+    </div>
+  </KSection>
+
+  <KSection id="try-it" title={title('try-it')}>
+    <div class="k-prose">
       <p>The demo reads a sample claims file of 50,000 rows. Keep the network panel open while it runs.</p>
     </div>
-    <a class="btn" href="/writing/no-phi/demo/">Open the demo <Arrow /></a>
-  </div>
-</Base>
+    <KActions actions={[{ href: demo, label: 'Open the demo' }]} />
+  </KSection>
+
+  <KSideNav
+    slot="aside"
+    back={{ href: '/writing/', label: 'Writing' }}
+    groups={[
+      { label: 'With this article', links: [{ href: demo, label: 'The demo' }] },
+      { label: 'Every piece', links: WRITING_PIECES.map((p) => ({ ...p, current: p.href === path })) },
+      { label: 'On this page', links: PARTS.filter((p) => p.id !== 'try-it').map((p) => ({ href: `#${p.id}`, label: p.label })) },
+    ]}
+  />
+</KPage>

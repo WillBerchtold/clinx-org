@@ -1,160 +1,143 @@
 {
   "template": "writing/cleaner-copy/index",
-  "kind": "correction",
-  "hash": "sha256:78473aa6cb57b1982d8a6439c6e5009ca187128b6167f79302db70fa1a231e5a",
-  "date": "2026-12-04",
-  "verdict": "FAIL",
+  "hash": "sha256:7f1e9e8c91038e220661e120f87936b99371a73a49a407b2e499b1f50424cc1e",
+  "date": "2026-12-09",
+  "verdict": "PASS",
   "reviewer": {
     "role": "checker",
-    "agent": "checker-corr-rb-a",
-    "run": "ac2e018f32385ec01",
-    "date": "2026-12-04"
+    "agent": "checker-lane-cap-06",
+    "run": "a710645ec5403d9a3",
+    "date": "2026-12-09"
   },
   "builder": {
-    "agent": "git:2ef5f1d"
+    "agent": "git:6199c9ef"
   },
   "samples": [
     "/writing/cleaner-copy/"
   ],
-  "fixSize": "M",
-  "summary": "The diff only removes the trailing Corrections section and adds the footer Corrections link; the long article still has no side panel and no visual (owed as on main).",
-  "correction": {
-    "previous": {
-      "source": "reviews/_sweep-at-start.json",
-      "hash": "sha256:7d3eb39c70edd00c4a7d853001db9e8125896c25927c18542e27d96004043df9"
+  "summary": "Full review of /writing/cleaner-copy/ at head 6199c9ef against origin/main 300b0972. 'check-page-reviews.mjs --hash writing/cleaner-copy/index' and the --plan entry both give the hash above. The local preview serves this page byte-identical to dist/writing/cleaner-copy/index.html (same sha256: c43b99bd…). The built page has the three changed sentences and no longer has the old 'Other dates typed as text' sentence. All four kept shots match their sha256 in measure.json keptShots. I read in full: the template, the rubric, reviews/README.md ('How a review is run', 'Corrections', 'A FAIL means fix and re-review'), the parts of STANDARD.md about corrections, the item's findings and its 'Do not touch' list, all 43 rows of the claims table, the previous record, and the template diff since that record (three sentences). For the changed sentences I read the code they rest on: check.js checkCopy (stays(), the five-character limit, the short sheet-name pointers), csv.js kindOf, the originals list and leftoversCsv, workbook.js leftovers (shortest 5), fake.js originals, describe.js (first rows of the copy, ROWS = 3), and the new CSV date test in engine-csv.test.ts. The claims record for this hash is in reviews/claims. I looked at 1366x768 and 390x844 in light and dark (first screen and full page), the four kept shots, and the reference shots of /registry/, /writing/whose-pharmacies/ and /writing/inside-a-workbook/. Spacing, radii, contrast, overflow and the scripts-off comparison come from measure.json. Side panel and control sizes come from the browser measurements supplied with the build; I did not re-run a browser. 'check-standard.mjs --phrases' ends 'All checks pass' and prints no repeated-phrase line for this page. No regression: the diff against origin/main changes this page's template; adds three entries to src/data/corrections/log.json, which only src/pages/corrections/index.astro imports, so /corrections/ shows three more entries (the gate counts data files by shape, so that template's hash and its PASS record are unchanged); deletes src/content/cleaner-copy.md, which nothing in src or scripts imports any more (the one test that read it now reads the template); and edits claims tables, review records and two tests, none of which is built output. No other page's text or markup can change. Doubt: this template no longer imports article.css, which four other pages still import, so the bundler may split stylesheets differently. That would change asset file names at most, but I did not compare it against a build of main. Not checked: the engine tests were not run (including the new CSV date test); the ECMA-376 and build-record sources behind rows C24 and C25; whether Excel saves a typed 3/14/2024 as a date in every locale (the page says 'usually'). The 375 px camera shots stop at 6000 px, so the end of the page at phone width was read from 390x844-light-full.png and 390x844-dark-full.png.",
+  "findings": [
+    {
+      "item": "S3",
+      "level": "low",
+      "note": "At 1366x768 the side panel is capped at the window height: top 567, height 712, scrollHeight 747, so 35 px scroll inside it. In 1366x768-light-full.png the list under 'On this page' ends at 'Where this stops helping', and 'Try it' is reachable only by scrolling the panel. In the taller kept shot 1366-light.jpg it shows. The same shared panel does this on /writing/inside-a-workbook/."
     },
-    "owes": [
-      "D3",
-      "Q1",
-      "Q2"
-    ]
-  },
-  "corrections": {
-    "date": "2026-12-04",
-    "note": "The live page carried a dated 'Corrections, 1 Dec 2026' section at its end (the check skips numbers, Excel dates and ISO dates but searches other text dates). It now ends with the Related line; the corrected sentence stays in 'Where this stops helping' and the entry is in the public log at /corrections/ (cleaner-2026-12-01-dates), linked from the footer."
-  },
-  "delta": {
-    "of": "sha256:7d0b00ab4896132f8a6c31f20cf92ca6049273cf992a41fed863752e4d888234",
-    "run": "a8da78273b4159cc5",
-    "diff": "03059b3..2ef5f1d",
-    "fixed": []
-  },
+    {
+      "item": "S3",
+      "level": "low",
+      "note": "The line 'Related: Reading a sensitive file without receiving it' sits alone between 'Where this stops helping' and 'Try it'. It links to the same article already linked in 'How it works'. The findings asked for it to stay, so this is not a fault."
+    },
+    {
+      "item": "Q1",
+      "level": "low",
+      "note": "The page has no figure, diagram or readout. The references carry their point with a lead figure (ref-whose-pharmacies-1366x768-light.png: 27.6% and two readouts; ref-registry-1366x768-light.png: 232,731 and four). The findings rule out a before-and-after row for this piece, so this is noted as doubt, not a fault."
+    },
+    {
+      "item": "Q4",
+      "level": "low",
+      "note": "In the CSV date sentence, 'a date written in numbers with its year' is wider than its one example. csv.js kindOf also counts two-digit years (3/14/24) and dot or dash separators (14.03.2024) as dates, and those are not searched either. The new test covers 3/14/2024 and 14.03.2024. The sentence is true; it just does not list every form."
+    },
+    {
+      "item": "Q4",
+      "level": "low",
+      "note": "In 'How it works' and 'Coded columns and the legend', 'the page' means the tool page, while the reader is on an article page. 'The tool is a web page…' sets this up, so the meaning is clear, but a reader skimming one section may read it as this page."
+    },
+    {
+      "item": "Q4",
+      "level": "low",
+      "note": "'This article describes how a tool works.' is a sentence about the page itself. It leads into the decision sentence, which the findings list as not to touch, so it is not scored as a sentence that only explains how the page works."
+    }
+  ],
   "rubric": {
     "U1": {
       "result": "PASS",
-      "note": "carried from a8da78273b4159cc5; untouched by the diff. The opening ('Most of what a clinic knows about its own operations sits in reports that also carry its patients') is unchanged in sample1-1366-light."
+      "note": "1366x768-light.png and 1366x768-dark.png: the why line 'A clinic report mixes the clinic's operations with its patients, and the work on it is mostly about the operations.' is at about y 290-318. The named reader 'Clinic staff whose reports are built that way' and the use follow at y 361-387. Author and Length facts are at y 446-481, and the article opens at y 580. In 390x844-light.png the why, reader and facts are all above the fold."
     },
     "U2": {
       "result": "N/A",
-      "note": "carried from a8da78273b4159cc5; untouched by the diff. Article, not a data page."
+      "note": "An article: no dataset to pick from, compare or follow over years."
     },
     "U3": {
       "result": "PASS",
-      "note": "carried from a8da78273b4159cc5; untouched by the diff. Re-measured links.total 3, external 0; no data figures."
+      "note": "No data figures and no downloads. measure.json links: 20 in total, 0 external. The one outside piece the page names, 'Reading a sensitive file without receiving it', is one click away at /writing/no-phi/. The count of eight values is ClinX's own result and has no agency source."
     },
     "U4": {
       "result": "N/A",
-      "note": "carried from a8da78273b4159cc5; untouched by the diff. Article, not a data page."
+      "note": "Not a data page: no headline findings to recompute."
     },
     "U5": {
       "result": "PASS",
-      "note": "Re-checked at 2e3e663a8785: every remaining section is headed by what it covers; the article closes on 'Where this stops helping' and the Related line, with no unheaded block."
+      "note": "Eight section headings, each saying what the part covers, for example 'A workbook holds more than its cells' and 'Where this stops helping'. The untitled opening gives the point. No tables and no lists of rows."
     },
     "S1": {
       "result": "PASS",
-      "note": "Re-measured at 1366 and 375: 16 px x31 (paragraphs), 32 px x7 (sections), 24 px x2, 56 px x1 (end card); the 6 px gap is strong-to-p inside the end card. Each kind is uniform; no extra gap where the section stood."
+      "note": "measure.json gap counts. At 1366: 0 px x13, 8 x2, 16 x26, 24 x2, 32 x9, 56 x10. At 375: 0 x10, 4 x3, 8 x2, 16 x26, 24 x11, 32 x11. All are steps of the scale. Paragraph to paragraph is 16 px everywhere. The divider before each section heading is the same in every section in the full-page shots. The only 4 px gaps are inside the Author/Length list at 375 (dt to dd, y 482-548), not between sibling blocks. unevenGapsSample at 1366 is empty."
     },
     "S2": {
       "result": "PASS",
-      "note": "Re-measured: noteGaps [] at both widths; no note under a card or table."
+      "note": "measure.json noteGaps is empty in all views: no caption or source line under a card or table. The Related line sits at the section gap, with the same space above and below in 1366x768-light-full.png."
     },
     "S3": {
       "result": "PASS",
-      "note": "sample1-1366-light full page: last paragraph of 'Where this stops helping', Related line, end card, footer with Corrections. No orphaned heading or empty band; same article form as the siblings. The empty right column is scored under D3."
+      "note": "Same form as the sibling pieces (ref-inside-a-workbook-1366x768-light-full.png beside 1366x768-light-full.png): the trail 'Writing / Article', the same title size, the why and reader lines, the facts strip, one reading column and the right panel (back link to Writing, 'Every piece', 'On this page') at the same place. No box inside a box. At 390 the panel follows the content (top 7083, height 745, no inner scroll). The panel height cap is a low finding."
     },
     "T1": {
       "result": "PASS",
-      "note": "Re-measured: pageScrollWidth 1366 and 375; scrollers [] and tooWide []."
+      "note": "measure.json: scrollWidth 375 at 375 and 1366 at 1366, with no scrolling blocks or too-wide items. The browser measurement gives scrollWidth 390 at 390. No tables."
     },
     "T2": {
       "result": "N/A",
-      "note": "carried from a8da78273b4159cc5; untouched by the diff. No tables."
+      "note": "The page has no table."
     },
     "D1": {
       "result": "PASS",
-      "note": "Re-measured: no dollar figures."
+      "note": "measure.json dollars: withCents 0, longTails empty, noCents empty. The page shows no dollar figure."
     },
     "D2": {
       "result": "PASS",
-      "note": "Re-measured: jsOff 8,067 characters with and without scripts; figuresMissingWithoutJs []."
+      "note": "measure.json jsOff: text length 9001 with scripts on and 9001 with scripts off; figuresMissingWithoutJs is empty. Every section, link and the button are in the static HTML."
     },
     "D3": {
-      "result": "FAIL",
-      "note": "carried from a8da78273b4159cc5; untouched by the diff. Re-measured asideNav false.",
-      "fix": [
-        "src/pages/writing/cleaner-copy/index.astro: add the section's right-side panel (way back to Writing plus sibling articles)."
-      ]
+      "result": "PASS",
+      "note": "'Writing' is in the top menu and is shown active in 1366x768-light.png. From the home page it takes two clicks (Writing, then this piece). The right panel (asideNav true) has the back link to Writing, all seven pieces under 'Every piece' with this one marked, and the parts of this piece under 'On this page'."
     },
     "D4": {
       "result": "N/A",
-      "note": "carried from a8da78273b4159cc5; untouched by the diff. No state choice."
+      "note": "The page does not ask the reader to pick a state."
     },
     "Q1": {
-      "result": "FAIL",
-      "note": "Re-judged because the diff removed the foot section the earlier note cited. Beside whose-pharmacies at 1366: type and hierarchy match, and the plain Corrections section is gone. Still below the reference: a 5,105 px text column with no figure or before/after example carrying the point, and the right 40 percent empty.",
-      "fix": [
-        "src/pages/writing/cleaner-copy/index.astro: add one visual of a row before and after the copy (a small two-row example), or a readout of the four steps."
-      ]
+      "result": "PASS",
+      "note": "Compared at 1366 with ref-registry-1366x768-light.png, ref-whose-pharmacies-1366x768-light.png and ref-inside-a-workbook-1366x768-light-full.png. The page does as well as they do in typography (the same display title, lead and body sizes), hierarchy (trail, title, why, reader, facts, then sections with dividers) and reading measure, and it ends with one clear action. Nothing on it is plainly below them. It has no lead figure or visual; that is noted as a low finding because the findings rule out a before-and-after row."
     },
     "Q2": {
-      "result": "FAIL",
-      "note": "carried from a8da78273b4159cc5; untouched by the diff; kept owed as on main per the brief. Doubt: re-measured at 2e3e663a8785 the radii are 6, 8 and 10 px at 1366 and 6, 10 px at 375, all allowed; the shared unit on main changed them, not this diff.",
-      "fix": [
-        "No change needed on the current build (radii measured 6/8/10 px). Clear Q2 in this page's next full review."
-      ]
+      "result": "PASS",
+      "note": "measure.json radii at 1366: 6 px x10, 8 px x10, 10 px x2. At 375: 6 px x21, 10 px x1. All are on the 4/6/8/10 scale. The one control in the main column, 'Open the tool', is 44 px tall with a 6 px radius in all four views. No pills and no filled circles; the facts and side panel are not bubbly cards."
     },
     "Q3": {
       "result": "PASS",
-      "note": "Re-measured: lowContrastCount 0 in all four views; consoleErrors []. Contrast judged from the measurement; of the shots I viewed sample1-1366-light full page for this template."
+      "note": "measure.json lowContrast is 0 in 1366-light, 1366-dark, 375-light and 375-dark. In 1366x768-dark-full.png, 390x844-dark-full.png and 375-dark.jpg the background, borders, side panel, button (light on dark) and footer are all in dark colours, with nothing left in light colours. No console errors in any view."
     },
     "Q4": {
       "result": "PASS",
-      "note": "Built diff: only the Corrections section and the footer link change; remaining sentences are byte-identical. The corrected date sentence stands once in 'Where this stops helping' (seen in the 1366 shot). The structured-data.ts changes are not rendered here (JSON-LD: Article, BreadcrumbList, Organization, Person, Place)."
+      "note": "Read the page sentence by sentence against the claims table (43 rows, including C43 for the opinion sentence). The old blocking sentence now says a date typed into a workbook is usually saved as an Excel date, that a date saved as text in that form is searched, and that in a CSV file a date written in numbers with its year is not searched. This matches the code: csv.js kindOf marks d/m/yyyy forms as 'date' and drops them from the list the check searches; check.js stays() drops only year-month-day text for workbooks. 'every text of five characters or more that it replaced' matches the 5-character limit in check.js and in both leftovers functions. 'a few rows of the copy' matches describe.js, which reads the finished copy (3 rows), where a column left as it is shows real values. check-standard prints no repeated five-word run for this page. The words on the 'Do not touch' list are unchanged. There is no corrections section on the page, which STANDARD.md requires: corrections live in the log, never on the page. Three low findings."
     }
   },
   "shots": {
     "1366-light": {
-      "path": "templates/writing/cleaner-copy/index/2e3e663a8785/1366-light.jpg",
-      "sha256": "sha256:65fa9abf88fdf13545c6fd859a24d5a7d9b87a9da848e42e85e226d801b69027"
+      "path": "templates/writing/cleaner-copy/index/7f1e9e8c9103/1366-light.jpg",
+      "sha256": "sha256:f0f812a16454d12c031675021ce5e60e8b60cf08fee460dba4d6b9206796d902"
     },
     "1366-dark": {
-      "path": "templates/writing/cleaner-copy/index/2e3e663a8785/1366-dark.jpg",
-      "sha256": "sha256:201b03997a3063e598d35ed5c5604c9a481ec1d0494fcd99bca121c7c6fd521a"
+      "path": "templates/writing/cleaner-copy/index/7f1e9e8c9103/1366-dark.jpg",
+      "sha256": "sha256:da57aeafaa851ff9b4faba96b3fe303b19c3060a46f0a19f7d19c0067a1b4d30"
     },
     "375-light": {
-      "path": "templates/writing/cleaner-copy/index/2e3e663a8785/375-light.jpg",
-      "sha256": "sha256:0ff7f50cf046d4579ed65f56054b0735848541b7065b0c5545b2737db224d81d"
+      "path": "templates/writing/cleaner-copy/index/7f1e9e8c9103/375-light.jpg",
+      "sha256": "sha256:eb66b6aece0f2a42aa6fdcb3d083285325966ef9fd19d93adefb79b8e4b43099"
     },
     "375-dark": {
-      "path": "templates/writing/cleaner-copy/index/2e3e663a8785/375-dark.jpg",
-      "sha256": "sha256:c7cf42da78d7ca90049b79361bad3b46736724a0d43fad2263b285ac3bbe09d3"
-    }
-  },
-  "carry": {
-    "from": "sha256:5115200b96e8fd2a13c40c70e682ed13fb4ee48b8383ad0c8eb270a27ed9b873",
-    "reviewedAt": "sha256:2e3e663a878577a85f8661c8cf9b10f0f6393a9454c59b77cb89018a31c82d6e",
-    "base": "be8f32a93ef2a8dafb5380fff3ddfba3d0f648a8",
-    "head": "dcaa3c080cf853318eb3c8907b222b192911c790",
-    "output": "identical",
-    "baseDigest": "sha256:9baa96ff9201aff17cfaf1c0deb80afb3cff0980762f739a50ce40c200b893a1",
-    "digest": "sha256:9baa96ff9201aff17cfaf1c0deb80afb3cff0980762f739a50ce40c200b893a1",
-    "context": "sha256:b8c6d05cfed8eecb473d40f87406b757e9f9dd21722cc40f30daae9d28307c20",
-    "rerun": {
-      "role": "checker",
-      "agent": "checker-mn-b",
-      "run": "a0c5f75ec876022b4",
-      "date": "2026-12-04",
-      "outcome": "sha256:884f56e6b7696ebf2da5ccf2d68ac6a0cf4d628f95df1583068a4af6391db944"
+      "path": "templates/writing/cleaner-copy/index/7f1e9e8c9103/375-dark.jpg",
+      "sha256": "sha256:8cfaa38f1663b7eb49a0911cfc8e82cd9c2c22e2746f1a493d8de2f0ad808518"
     }
   }
 }

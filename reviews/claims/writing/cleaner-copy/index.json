@@ -1,59 +1,80 @@
 {
   "template": "writing/cleaner-copy/index",
-  "hash": "sha256:78473aa6cb57b1982d8a6439c6e5009ca187128b6167f79302db70fa1a231e5a",
-  "date": "2026-12-04",
+  "hash": "sha256:7f1e9e8c91038e220661e120f87936b99371a73a49a407b2e499b1f50424cc1e",
+  "date": "2026-12-09",
   "builder": {
-    "agent": "git:2ef5f1d"
+    "agent": "git:afd8000c"
   },
   "attack": {
-    "id": "attack-2026-12-01-clinx-pieces",
+    "id": "attack-2026-12-09-cleaner-copy",
     "family": "xai",
-    "sha256": "sha256:fac001ef5ea2c0d3fa6c84e82350ec3a16446fd33f88bb1704f2a2967b45e0f3"
+    "sha256": "sha256:9389661fab06e0e2c058152b3578ef03e85ba86fd4aebf8843a745f51043e42b"
   },
   "verify": {
     "checker": {
       "role": "checker",
-      "agent": "checker-corr-rb-c",
-      "run": "addd19f7891fb17f2",
-      "date": "2026-12-04"
+      "agent": "checker-cleaner-claims",
+      "run": "abe8c6d199549143b",
+      "date": "2026-12-09"
     },
     "verdict": "PASS",
     "points": [
       {
         "id": "Cleaner Copy 1",
-        "claim": "The check does not search for numbers and dates",
+        "claim": "The check searches the copy for every piece of text the tool replaced",
         "finding": "upheld",
         "fixed": true,
-        "note": "At 2ef5f1d, src/content/cleaner-copy.md line 69 still says the check skips numbers, Excel dates and dates written like 2024-03-14, and that other dates typed as text, such as 3/14/2024, are searched. Only the corrections section was removed. Log entry cleaner-2026-12-01-dates says what the note said."
+        "note": "Texts under five characters are not searched for (check.js, workbook.js, csv.js); the tool says so, the article did not. The page now says every text of five characters or more. The 20 MB limit is reported by the tool; pictures and macros are listed."
       },
       {
         "id": "Cleaner Copy 2",
-        "claim": "Eight values left behind inside colour rules",
+        "claim": "Dates typed as text, such as 3/14/2024, are searched",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "The facts hold for a workbook, but a date typed as 3/14/2024 is usually saved as an Excel date, which is not searched; and in a CSV file csv.js leaves such dates off the search list. The page now says both; a test pins the CSV case."
+      },
+      {
+        "id": "Cleaner Copy 3",
+        "claim": "The description holds a few randomized rows",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "The rows come from the copy (describe.js, csv.js), where a column left as it is keeps its real values (main.ts). The page now says rows of the copy."
+      },
+      {
+        "id": "Cleaner Copy 4",
+        "claim": "The page is not allowed to open a connection",
         "finding": "dismissed",
-        "note": "Text unchanged (cleaner-copy.md line 41). Record: the project's dated status notes (15 Nov 2026: the 8 leftovers were colour-rule text, closed)."
+        "note": "connect-src 'none' is set (public/_headers); the linked no-phi article states the tab-redirect limit; the page shows its own request count (main.ts)."
+      },
+      {
+        "id": "Cleaner Copy 5",
+        "claim": "Formulas are kept and work from the randomized values",
+        "finding": "dismissed",
+        "note": "Formula text that matches no cell is listed for a look (workbook.js, main.ts); totals of a column left as it is are as real as the column, which the page says; the page tells readers to take numbers from the real report."
+      },
+      {
+        "id": "Cleaner Copy 6",
+        "claim": "It replaces or clears what it finds outside the cells, and lists what it has left alone",
+        "finding": "dismissed",
+        "note": "Revisions, Power Query, macros and pictures are listed (workbook.js); comment text sits in the comments part, which is cleared. VML drawings are copied unread, judged low risk; not run."
+      },
+      {
+        "id": "Cleaner Copy 7",
+        "claim": "The same workbook comes back, and a sheet can be renamed",
+        "finding": "dismissed",
+        "note": "A CSV file has no sheet to rename, so the sentence cannot mislead there; that headings are kept is stated on the page."
+      },
+      {
+        "id": "Cleaner Copy 8",
+        "claim": "An early version left eight values behind",
+        "finding": "dismissed",
+        "note": "Colour-rule text is rewritten now (workbook.js), which fits 'an early version'. The count rests on a build record outside the repository (claims row C25), not seen by the checker."
       }
     ]
   },
-  "fixes_commit": "ae406dd",
+  "fixes_commit": "afd8000c",
   "corrections": {
-    "date": "2026-12-01",
-    "note": "The article now says the check skips numbers, Excel dates and dates written like 2024-03-14, and searches other dates typed as text."
-  },
-  "carry": {
-    "from": "sha256:5115200b96e8fd2a13c40c70e682ed13fb4ee48b8383ad0c8eb270a27ed9b873",
-    "reviewedAt": "sha256:2e3e663a878577a85f8661c8cf9b10f0f6393a9454c59b77cb89018a31c82d6e",
-    "base": "be8f32a93ef2a8dafb5380fff3ddfba3d0f648a8",
-    "head": "dcaa3c080cf853318eb3c8907b222b192911c790",
-    "output": "identical",
-    "baseDigest": "sha256:9baa96ff9201aff17cfaf1c0deb80afb3cff0980762f739a50ce40c200b893a1",
-    "digest": "sha256:9baa96ff9201aff17cfaf1c0deb80afb3cff0980762f739a50ce40c200b893a1",
-    "context": "sha256:b8c6d05cfed8eecb473d40f87406b757e9f9dd21722cc40f30daae9d28307c20",
-    "rerun": {
-      "role": "checker",
-      "agent": "checker-mn-b",
-      "run": "a0c5f75ec876022b4",
-      "date": "2026-12-04",
-      "outcome": "sha256:884f56e6b7696ebf2da5ccf2d68ac6a0cf4d628f95df1583068a4af6391db944"
-    }
+    "date": "2026-12-09",
+    "note": "The live article said other dates typed as text, such as 3/14/2024, are searched; it now says a typed date is usually an Excel date, which is not searched, and that in a CSV file such a date is not searched. It said the check searches for every replaced text; it now says every text of five characters or more. It said the description holds randomized rows; it now says rows of the copy. Three dated entries in the corrections log (cleaner-2026-12-09-*)."
   }
 }

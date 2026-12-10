@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import page from '../../src/pages/tools/cleaner-copy/index.astro?raw';
 import css from '../../src/styles/cleaner-copy.css?raw';
-import article from '../../src/content/cleaner-copy.md?raw';
+import article from '../../src/pages/writing/cleaner-copy/index.astro?raw';
 
 // Cleaner Copy promises that a file never leaves the computer and that nothing is kept.
 // This scan reads the page, its scripts and its styles as text and looks for anything that could break that.

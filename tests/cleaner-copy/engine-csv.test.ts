@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { inspect, kindOf, makeCopy, sampleBytes } from '../../src/scripts/cleaner-copy/engine/index.js';
 import { writeZip } from '../../src/scripts/cleaner-copy/engine/zip.js';
+import { standInCsv } from '../../src/scripts/cleaner-copy/engine/csv.js';
 import { sameShape } from './fixtures/workbooks';
 
 const bytesOf = (text: string): Uint8Array => new TextEncoder().encode(text);
@@ -221,4 +222,18 @@ describe('Cleaner Copy engine: a file too large to search', () => {
     expect(copy.described[0]?.rows.length).toBe(3);
     expect(new TextDecoder().decode(copy.bytes.subarray(0, 400))).not.toContain('front desk');
   }, 60_000);
+});
+
+describe('Cleaner Copy engine: dates written as text in a CSV file', () => {
+  it('replaces a date written like 3/14/2024 but leaves it off the list the check searches for', async () => {
+    const text = 'Visit date;Patient name\r\n3/14/2024;"Marlowe, Ada"\r\n14.03.2024;"Okafor, Bram"\r\n';
+    const copy = await standInCsv(bytesOf(text));
+    const written = textOf(copy.bytes as Uint8Array);
+    expect(written.includes('3/14/2024')).toBe(false);
+    expect(written.includes('14.03.2024')).toBe(false);
+    // A randomized date can equal a real one by chance, so dates written this way are not searched for in a CSV file.
+    expect(copy.originals).not.toContain('3/14/2024');
+    expect(copy.originals).not.toContain('14.03.2024');
+    expect(copy.originals).toContain('Marlowe, Ada');
+  });
 });

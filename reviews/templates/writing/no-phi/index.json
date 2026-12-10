@@ -1,164 +1,143 @@
 {
   "template": "writing/no-phi/index",
-  "kind": "correction",
-  "hash": "sha256:16fb6dc8cf1c9254e480e21e624cdc4da84f707eb42ba0e736cb5114b7987cb7",
-  "date": "2026-12-04",
-  "verdict": "FAIL",
+  "hash": "sha256:fdcb563ce09ab6a92d2cbacef2c0122192fd41e51b32b32efcbbc2e16a27dd24",
+  "date": "2026-12-10",
+  "verdict": "PASS",
   "reviewer": {
     "role": "checker",
-    "agent": "checker-corr-rb-a",
-    "run": "ac2e018f32385ec01",
-    "date": "2026-12-04"
+    "agent": "checker-no-phi-index",
+    "run": "aff8ca687fe9d4e01",
+    "date": "2026-12-10"
   },
   "builder": {
-    "agent": "git:2ef5f1d"
+    "agent": "git:3f05cfbf"
   },
   "samples": [
     "/writing/no-phi/"
   ],
-  "fixSize": "M",
-  "summary": "The diff only removes the trailing Corrections section and adds the footer link; the article still claims public code without linking it, and has no side panel or visual.",
-  "correction": {
-    "previous": {
-      "source": "reviews/_sweep-at-start.json",
-      "hash": "sha256:6143462341d5178097c96367f4c928c6b4d4781bcf165d97c054be1bf9485ca3"
+  "summary": "The page passes at this hash: the one blocking finding (D3) is fixed, and nothing in the fix broke anything else.\n\nThis was a full review at 5ff93eb9 followed by a delta review at 3f05cfbf. At 5ff93eb9 the review was FAIL on one blocking finding: at 1366x768 the side panel's last link, The demo, was cut off. The panel was 712 px tall with 738 px of content, so the group label stood alone.\n\nThe fix is the whole of git diff 5ff93eb9 3f05cfbf, which I read: one file, src/pages/writing/no-phi/index.astro, three lines. The group With this article (The demo) now comes first, under the way back. The panel's On this page list now drops the Try it entry (PARTS filtered on try-it). The PARTS comment says why. The Try it section itself is unchanged.\n\nWhat the delta confirmed:\n- HEAD is 3f05cfbf and the tree is clean.\n- --hash prints sha256:fdcb563ce09ab6a92d2cbacef2c0122192fd41e51b32b32efcbbc2e16a27dd24, as expected.\n- shasum -a 256 of the four kept shots in templates/writing/no-phi/index/fdcb563ce09a/ matches measure.json keptShots.\n- dist/writing/no-phi/index.html (07:29:57) postdates the page source (07:28:13), and no file under src is newer than the build.\n- The built panel order is: back to Writing, With this article (The demo), Every piece (seven, this one aria-current=page), On this page (five anchors).\n- charter.json: at 1366x768 the panel is 706 tall with scrollHeight 706 in light and dark, so nothing overflows. At 390x844 it is 800 tall with scrollHeight 799, static below the article. The five anchors each resolve to one id.\n- In the shots, The demo shows on the 1366 first screen and in both full shots, and the panel ends at Where this stops helping with nothing cut off. At 390, light and dark, the full panel shows below Try it.\n- The supplied logs at this head report: astro check 0 errors; vitest 1924 passed; check:dist all pass; check-standard with --phrases --browser all pass, nothing listed for this page; public-text 0. exits.log records 0 for all five. dist-vs-main.txt still lists only writing/no-phi/index.html.\n\nI re-read measure.json and charter.json, and the numbers in the notes below are from this hash. The rubric results for items the diff did not touch carry over from the full review at 5ff93eb9. That review established:\n- every heading and paragraph of main's no-phi.md is in the page word for word;\n- the three fixes in the 3 Dec findings were made, the correction living in the corrections log as STANDARD.md requires;\n- the Do not touch passages are unchanged;\n- the claims table's 31 rows are on the page, with spot checks against sample.ts, totals.ts, main.ts, demo.astro, Base.astro and site.ts holding.\n\nNot checked:\n- I ran no build, tests or browser myself; I relied on the supplied logs and measurements.\n- I did not fetch the outside GitHub link (no web tool), so the repository being public and the link resolving are not observed.\n- I did not review the demo page.\n- I did not run the newer claims-date rule on origin/main (245eee0e, three commits past this lane's base f1275af2, no file overlap) against this lane.\n- dist-vs-main compares against the build of ae2ae8a3, whose tree equals f1275af2, not a build of today's origin/main.\n\nRefused commands: none in the delta. In the full review, two read-only lines were refused and I did not route around either:\n- a git merge-base line, by lane_guard's shared-branch rule;\n- a python comparison line, by c2_guard's .config-with-glob rule.\n\nSigned: checker checker-no-phi-index, Thu Dec 10 07:36:40 EST 2026",
+  "findings": [
+    {
+      "item": "D3",
+      "level": "low",
+      "note": "Delta: the panel's On this page list no longer names Try it, while the sibling pieces (cleaner-copy, what-are-we-renting) list their Try it part. The With this article link to the demo stands for it, as the PARTS comment says, and the section is still on the page. A small difference from the siblings, not a fault."
     },
-    "owes": [
-      "D3",
-      "Q1",
-      "Q2",
-      "U3"
-    ]
-  },
-  "corrections": {
-    "date": "2026-12-04",
-    "note": "The live page carried a dated 'Corrections, 1 Dec 2026' section at its end (background connections, unused columns read and dropped, the heading, the four layout scripts). It now ends with 'Where this stops helping'; the corrected wording stays in the body and the four entries are in the public log at /corrections/ (no-phi-2026-12-01-policy, -columns, -heading, -files), linked from the footer."
-  },
-  "delta": {
-    "of": "sha256:2311d27e9fb6a64e6bb9d91fb53b3aa9da16bf7da5c9803959a5e0b121b7e5e0",
-    "run": "a8da78273b4159cc5",
-    "diff": "03059b3..2ef5f1d",
-    "fixed": []
-  },
+    {
+      "item": "D3",
+      "level": "low",
+      "note": "Carried from the full review: the panel is built inline with KSideNav and WRITING_PIECES rather than through WritingSide.astro, so a later change to WritingSide will not reach this page."
+    },
+    {
+      "item": "Q4",
+      "level": "low",
+      "note": "Carried: section headings such as Only five columns are used are short factual statements with no rows of their own. Each restates a body row (C10, C14, C18), as in the sibling tables."
+    },
+    {
+      "item": "Q4",
+      "level": "low",
+      "note": "Carried: the head's why line and the article's second and third paragraphs both say every row carries a patient ID and date of birth that the totals do not use. This is the why the findings asked for, not a pasted sentence, and the repetition check passes."
+    },
+    {
+      "item": "U3",
+      "level": "low",
+      "note": "Carried: writing.json C13's check note still says the 1 Dec 2026 correction is in the page source, but it is only in the corrections log. C21's note says the repository is public, which I could not confirm by fetching."
+    },
+    {
+      "item": "S1",
+      "level": "low",
+      "note": "Carried, re-read at this hash: at 375 px measure.json lists 4 px gaps between dt and dd in the KFacts block (y 543, 574, 609). This is a kit part's line spacing, and the kit's gap check passes."
+    }
+  ],
   "rubric": {
     "U1": {
       "result": "PASS",
-      "note": "carried from a8da78273b4159cc5; untouched by the diff. sample1-1366-light opens 'Your clinic has a complex pharmacy claims CSV export...'."
+      "note": "1366 first screen (fdcb563ce09a/1366x768-light.png): title, the why line on patient ID and date of birth, and the named reader 'Clinics that hold an export like that' with its use. measure.json firstScreenText carries the same lines."
     },
     "U2": {
       "result": "N/A",
-      "note": "carried from a8da78273b4159cc5; untouched by the diff. Article, not a data page."
+      "note": "An article (story type); no dataset to pick, compare or follow over time."
     },
     "U3": {
-      "result": "FAIL",
-      "note": "carried from a8da78273b4159cc5; untouched by the diff. The page still says 'all of them are public' and 'The source code is public for anyone who wants to read it' but links to none of it (re-measured links.total 2, external 0).",
-      "fix": [
-        "src/content/no-phi.md, 'The demo also runs no outside code' paragraph and 'How to check it yourself': link the public repository, or name the four totals files and four layout scripts with links."
-      ]
+      "result": "PASS",
+      "note": "'The source code is public' links to clinx-org/tree/main/src/scripts/no-phi; on origin/main that folder holds csv.ts, main.ts, sample.ts and totals.ts. The demo is linked from Try it and now first in the panel. The link was not fetched."
     },
     "U4": {
       "result": "N/A",
-      "note": "carried from a8da78273b4159cc5; untouched by the diff. Article, not a data page."
+      "note": "Not a data page; no finding row by the findings' instruction. Recomputed anyway: 13 header names in sample.ts minus 5 NEEDED_COLUMNS = 8, as the page says."
     },
     "U5": {
       "result": "PASS",
-      "note": "Re-checked at 3df9220f08d2: headings say what each part covers; the article closes on 'Where this stops helping' with no restating section."
+      "note": "Six KSection headings, each saying what its part covers. The intro is unheaded k-prose. No tables (measure.json tables: [])."
     },
     "S1": {
       "result": "PASS",
-      "note": "Re-measured at 1366 and 375: 16 px x20, 32 px x5, 24 px x1, 56 px x1; the 6 px gap is strong-to-p in the end card. Each kind is uniform."
+      "note": "measure.json at this hash, 1366: gaps 0x10, 8x3, 16x17, 24x3, 32x7, 56x7 (section gap 56 = --s7, seven times). At 375 the section gaps are 32x8. check-standard (browser) passes the scale check. The 4 px KFacts gaps are noted low."
     },
     "S2": {
       "result": "PASS",
-      "note": "Re-measured: noteGaps [] at both widths."
+      "note": "noteGaps is empty at 1366 and 375: no note, caption or source line under a block."
     },
     "S3": {
       "result": "PASS",
-      "note": "sample1-1366-light full page: the article ends on '...responsible for that at your organization.', then the 'Try it' end card and the footer with Corrections. Nothing orphaned where the section stood; same article form as the siblings."
+      "note": "Same form as the kit siblings: trail Writing / Article, h1, why, reader, KFacts between rules, a reading column, the panel at left 1003 / width 240 (charter.json), and Try it with one 44 px button at the end. Stylesheets are KHead and Base only. No box inside a box. The panel now ends cleanly in both 1366 full shots."
     },
     "T1": {
       "result": "PASS",
-      "note": "Re-measured: pageScrollWidth 1366 and 375; scrollers [] and tooWide []."
+      "note": "scrollWidth 1366 at 1366 and 375 at 375 (measure.json), 390 at 390 (charter.json); scrollers and tooWide are empty. The panel no longer scrolls on its own at 1366x768 (706 = 706)."
     },
     "T2": {
       "result": "N/A",
-      "note": "carried from a8da78273b4159cc5; untouched by the diff. No tables."
+      "note": "No table on the page."
     },
     "D1": {
       "result": "PASS",
-      "note": "Re-measured: no dollar figures."
+      "note": "No dollar figure (measure.json dollars: withCents 0, longTails [], noCents [])."
     },
     "D2": {
       "result": "PASS",
-      "note": "Re-measured: jsOff 4,964 characters with and without scripts; figuresMissingWithoutJs []."
+      "note": "jsOff at this hash: text length 5757 with scripts and 5757 without; figuresMissingWithoutJs is empty."
     },
     "D3": {
-      "result": "FAIL",
-      "note": "carried from a8da78273b4159cc5; untouched by the diff. Re-measured asideNav false.",
-      "fix": [
-        "src/pages/writing/no-phi/index.astro: add the section's right-side panel (way back to Writing plus sibling articles and the demo)."
-      ]
+      "result": "PASS",
+      "note": "Delta: the earlier blocking finding is fixed. At 1366x768 the panel is 706 tall with scrollHeight 706 in light and dark (charter.json), and The demo shows on the first screen and in both full shots under With this article. At 390x844 the panel is static below the article (800 / 799) and shows every link in both themes. The panel holds the back link to /writing/, all seven pieces with this one aria-current=page, and five on-page anchors each resolving to one id. Writing is in the main menu and the hub lists the piece, so it is two clicks from home. Two lows are listed."
     },
     "D4": {
       "result": "N/A",
-      "note": "carried from a8da78273b4159cc5; untouched by the diff. No state choice."
+      "note": "The page does not ask for a state; no map."
     },
     "Q1": {
-      "result": "FAIL",
-      "note": "Re-judged because the diff removed the foot paragraph the earlier note cited. The plain Corrections paragraph is gone. Still below whose-pharmacies at 1366: one text column with the right 40 percent empty and no visual of the five columns used against the eight dropped.",
-      "fix": [
-        "src/pages/writing/no-phi/index.astro: add a small figure of the 13 columns showing the five used and eight dropped, beside 'Only five columns are used'."
-      ]
+      "result": "PASS",
+      "note": "Carried from the full review and seen again in the 1366 shots at this hash. Typography, title scale, trail and rule hierarchy match /writing/whose-pharmacies/ and /registry/; those pages' readout figures rightly have no counterpart in an article without data. The page matches the kit siblings cleaner-copy and renting. Nothing on it is plainly below them."
     },
     "Q2": {
-      "result": "FAIL",
-      "note": "carried from a8da78273b4159cc5; untouched by the diff; kept owed as on main per the brief. Doubt: re-measured at 3df9220f08d2 the radii are 4 (code), 6, 8 and 10 px only; the shared unit on main changed them, not this diff.",
-      "fix": [
-        "No change needed on the current build (radii measured 4/6/8/10 px). Clear Q2 in this page's next full review."
-      ]
+      "result": "PASS",
+      "note": "Radii in use at 1366: 4, 6, 8 and 10 px (measure.json at this hash). Open the demo is 44 px high (charter.json). No pills or round marks."
     },
     "Q3": {
       "result": "PASS",
-      "note": "Re-measured: lowContrastCount 0 in all four views; consoleErrors []. Of the shots I viewed sample1-1366-light full page; the dark views are judged from the measurement."
+      "note": "lowContrastCount 0 at 1366 and 375 in light and dark (measure.json at this hash). In the dark shots the panel, the code span, the button and the footer are all in dark-theme colours."
     },
     "Q4": {
       "result": "PASS",
-      "note": "Built diff: only the Corrections section and the footer link change. The corrected sentences stand once in the body (seen in the 1366 shot: background connections, eight columns read with the row and dropped, heading 'The browser stops the page from opening connections', four files plus four layout scripts). Low, carried: the cross-reference '(see \"Where this stops helping\" below)' is a navigation phrase. The structured-data.ts changes are not rendered here."
+      "note": "The article's words are unchanged since the full review's word-for-word comparison, and the diff touches only panel structure and a code comment. Repetition and claims-table checks pass (standard-browser.log). Lows are in findings."
     }
   },
   "shots": {
     "1366-light": {
-      "path": "templates/writing/no-phi/index/3df9220f08d2/1366-light.jpg",
-      "sha256": "sha256:7d7a059190c66665844b769e8ebadcfd0a6c5e19d60968ca1a57c11553d19590"
+      "path": "templates/writing/no-phi/index/fdcb563ce09a/1366-light.jpg",
+      "sha256": "sha256:5978dfad3b12bcf8d4055f77473a0370372fae00cf39c70741ef3d893375d456"
     },
     "1366-dark": {
-      "path": "templates/writing/no-phi/index/3df9220f08d2/1366-dark.jpg",
-      "sha256": "sha256:8ec94e9b49bca8f97339a7167ab7f96c97702d85a78d7fadaa5e88ffb5db0e5e"
+      "path": "templates/writing/no-phi/index/fdcb563ce09a/1366-dark.jpg",
+      "sha256": "sha256:b02b5988099e28a8ebd578def41fe59e09f3b3d8962d081fab4e9c5798eafb8f"
     },
     "375-light": {
-      "path": "templates/writing/no-phi/index/3df9220f08d2/375-light.jpg",
-      "sha256": "sha256:7ea41053d0a942e3baf32deae536397241bc1327458014090550c8aebfd72741"
+      "path": "templates/writing/no-phi/index/fdcb563ce09a/375-light.jpg",
+      "sha256": "sha256:d769ca63d177d51d9c75b8adc0c34c83b1e8231497b4811718690e5d849c1bca"
     },
     "375-dark": {
-      "path": "templates/writing/no-phi/index/3df9220f08d2/375-dark.jpg",
-      "sha256": "sha256:b38a2fddacfd75d0a6e9f34c4597af3f56f01f1fbe1ef8b0dfda112a94b5a698"
-    }
-  },
-  "carry": {
-    "from": "sha256:65fd33c483d4f39efda80c5d56a3871c2a4053248e60b68ef966a11855a9cc88",
-    "reviewedAt": "sha256:3df9220f08d23f2588981c957c9e6381898c027fa286ec477028ee59f81a34ec",
-    "base": "be8f32a93ef2a8dafb5380fff3ddfba3d0f648a8",
-    "head": "dcaa3c080cf853318eb3c8907b222b192911c790",
-    "output": "identical",
-    "baseDigest": "sha256:b95ff52a0eb5f72d62dc5583ca49191ba83a1530a45b93d581b52e0da9d91327",
-    "digest": "sha256:b95ff52a0eb5f72d62dc5583ca49191ba83a1530a45b93d581b52e0da9d91327",
-    "context": "sha256:b8c6d05cfed8eecb473d40f87406b757e9f9dd21722cc40f30daae9d28307c20",
-    "rerun": {
-      "role": "checker",
-      "agent": "checker-mn-b",
-      "run": "a0c5f75ec876022b4",
-      "date": "2026-12-04",
-      "outcome": "sha256:272db335ac583f62c78c3082e6987f1f10799134468d1b498b2e16817282a9ac"
+      "path": "templates/writing/no-phi/index/fdcb563ce09a/375-dark.jpg",
+      "sha256": "sha256:310e9fdef20c3ffdc7c2c9dfe545aacdd8d36f8231bafc1ccfd1e1621f8c0a27"
     }
   }
 }

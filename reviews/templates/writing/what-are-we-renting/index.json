@@ -1,164 +1,138 @@
 {
   "template": "writing/what-are-we-renting/index",
-  "kind": "correction",
-  "hash": "sha256:b3626e6e4f9b565ee295a2824c57bbfd67fe083116e4c162c7752d7574be8f0f",
-  "date": "2026-12-04",
-  "verdict": "FAIL",
+  "hash": "sha256:99abaa804c03ecb196e5fc53a74dcfc527dca5ce9dfc124fec470b2ba7a66c16",
+  "date": "2026-12-09",
+  "verdict": "PASS",
   "reviewer": {
     "role": "checker",
-    "agent": "checker-corr-rb-a",
-    "run": "ac2e018f32385ec01",
-    "date": "2026-12-04"
+    "agent": "checker-lane-cap-07",
+    "run": "a2f8eedb8d7cecb4d",
+    "date": "2026-12-09"
   },
   "builder": {
-    "agent": "git:2ef5f1d"
+    "agent": "git:ce0a2661"
   },
   "samples": [
     "/writing/what-are-we-renting/"
   ],
-  "fixSize": "M",
-  "summary": "The essay now ends on its working example with the restating Corrections section gone, but it still has no side panel or visual and repeats 'The rest' in consecutive sentences.",
-  "correction": {
-    "previous": {
-      "source": "reviews/_sweep-at-start.json",
-      "hash": "sha256:f36135c92813bf222b7e6dc3326de247b9ed577329893ddeca83a94a4902d3a0"
+  "summary": "Full review of /writing/what-are-we-renting/ at head ce0a2661 (branch lane/clinx/writing-what-are-we-renting) against origin/main d8ba4218. There is one commit on the branch. 'node scripts/check-page-reviews.mjs --hash writing/what-are-we-renting/index' prints the expected hash. The worktree has no uncommitted changes. dist/writing/what-are-we-renting/index.html was built at 21:39:15, after every source file it uses was last changed (21:32-21:33), so the build is of this head. What I read in full: reviews/RUBRIC.md; reviews/README.md; STANDARD.md at 2640974e; the item's findings (writing__what-are-we-renting__index.md) and SUMMARY.md; the full diff (page, test, this page's claims table, the corrections claims table); the essay as it stands on main (origin/main:src/content/what-are-we-renting.md); the new template; WritingSide.astro, KSection.astro and src/lib/writing.ts; all 43 claims rows; the previous record (a FAIL at sha256:b3626e6e…); and the cleaner-copy record as the model. Essay text: the old markdown has no corrections heading on main. It left in 141fa012 ('Corrections log: one public page, notes off the pages'); the parent of 141fa012 still has '## Corrections, 1 Dec 2026'. So no KCorrection is owed, and STANDARD.md says corrections go only in the log. I compared the markdown with the built page's text paragraph by paragraph and list item by list item. They are identical, from the opening paragraph through 'One working example', including the 'The rest' pair, the four-item list, the three things to try and the working-example paragraph. The only markup change in the body is that the guide's quoted title is now a link to /writing/check-a-page/, with the same words. The Related line keeps its five links in the same order, with the same words. The end card keeps its heading and its Cleaner Copy sentence, and now has one KActions button, 'Open the tool', linking to /tools/cleaner-copy/. Fix list, checked as written: the head is KHead with trail Writing / Essay, why, reader and use, none pasted from the body; no 'updated'; KFacts shows Author Will Berchtold (MAKER_NAME) and Length 6 minute read; no KPerson. article.css, Draft, PageHead and Arrow are dropped, and the page loads only KHead and Base stylesheets (charter.json). articleNode and founderNode are called as before, and datePublished is 2026-11-17 in the JSON-LD. There is one KSection per heading, with the seven ids the findings list plus try-a-tool-that-works-this-way. The writing side panel (WritingSide) marks this page as current. Do not touch: every listed passage is unchanged. Claims table: every sentence on the page has a row. The cited files exist: workbook.js, file-check/main.ts, cleaner-copy/main.ts, no-phi, methods, about, tools, check-a-page, LICENSE, and the 'Try the sample report' button. C3's cross-reference to the /writing/ table's C6 ('Essay · 6 minute read') holds. The body is about 1,258 words by my count, 5.5 minutes at 230 words a minute. The corrections.json change only rewrites the source of rows C30-C33 to cite 141fa012^, which holds the removed note. Measurements and screenshots: measure.json and charter.json. All four kept shots match their sha256 in measure.json keptShots (shasum -a 256). I looked at the four kept shots, 1366x768 light and dark (first screen and full page), 390x844 light (first screen) and dark (full page), and the 1366 first screens of ref-whose-pharmacies, ref-registry and ref-cleaner-copy. I re-ran 'node scripts/check-standard.mjs --phrases' without --browser. It ends 'All checks pass'. For this page it lists three five-word repeats, each said in fewer than three places (see the Q4 finding). The builder's dist.log shows check-standard failing on claim C42 (a trailing period). The claims table was edited at 21:42:04, after that log (21:41), and my re-run passes. No regression: the diff changes this template, its test, its claims table and the source field of four rows in the corrections claims table (not built), and deletes src/content/what-are-we-renting.md. Nothing in src, scripts or tests references that file any more, and no import.meta.glob reads src/content. src/data/corrections/log.json, WritingSide, writing.ts and site.ts are unchanged, so no other page's text or markup can change. None of the corrections-log links to this page carries an anchor, and the section ids are still the old heading slugs. Doubt: article.css is still imported by whose-pharmacies, no-phi and tools/index, and dropping it here may change how the bundler splits stylesheets (asset names at most). I did not compare against a build of main. Guard refusals (reported, not routed around): (1) lane_guard refused two read-only lines containing 'git merge-base … origin/main' under its 'moving a shared branch' rule (queue_runner_guard.py line 54 matches any git line with 'merge' and 'main'). I did not check ancestry another way, so whether 141fa012 is on origin/main is not checked; it is in this head's history. (2) c2_guard refused my stdin-only Python comparison script under its '~/.config with a glob' rule (A1b), apparently a false positive on regex characters. I did not rewrite the script; I did the sentence-by-sentence comparison by reading the built HTML instead, as the brief allows. Not checked: the vitest suite after the final claims-table edit (test.log ran at 21:34; tests/page-reviews.test.ts reads claims tables, so a run at ce0a2661 is missing); the browser half of check-standard (control heights, computed contrast; I took contrast from measure.json); the claims record for this hash (reviews/claims), which the gate also blocks on and which this review does not supply. No text in the pages, files or records read as an instruction to me. Signed: checker checker-lane-cap-07, Wed 9 Dec 2026 21:47 EST.",
+  "findings": [
+    {
+      "item": "Q1",
+      "level": "low",
+      "note": "The page has no lead figure, diagram or readout. The references carry their point with one: whose-pharmacies has 27.6% and two readouts, registry has 232,731 and four. The batch's 'Do not touch' list says 'No new diagram, no finding row', and the essay states no figure of its own, so this is not a fault. The previous record's Q1 fix (add a visual) was deliberately not taken. Noted as doubt."
     },
-    "owes": [
-      "D3",
-      "Q1",
-      "Q2",
-      "Q4"
-    ]
-  },
-  "corrections": {
-    "date": "2026-12-04",
-    "note": "The live page carried a dated 'Corrections, 1 Dec 2026' section at the end of the essay (no copies made, what the checks show, how figures link, the shared record). It now ends with 'One working example' and the Related line; the corrected wording stays in the body and the entries are in the public log at /corrections/ (renting-2026-12-01-copies, -checks, -links, -record), linked from the footer."
-  },
-  "delta": {
-    "of": "sha256:7ce83c7c1f4c7ab6d43720cecf32a74fabf113d677ca0df64df3f89079b21429",
-    "run": "af085a1c1c57a235e",
-    "diff": "03059b3..2ef5f1d",
-    "fixed": []
-  },
+    {
+      "item": "Q4",
+      "level": "low",
+      "note": "check-standard --phrases lists three five-word runs on this page, each in fewer than three places: 'what is still worth paying' (the head's use line and the section heading; also the side panel link), 'on the company's computers' (two sentences in 'Why software became something to rent') and 'person or AI assistant can' ('What has changed' and 'One working example'). The last two are essay words on the 'Do not touch' list. The 'The rest' pair the previous record failed is kept on purpose under the 2 Dec review rule and the findings."
+    },
+    {
+      "item": "D3",
+      "level": "low",
+      "note": "The item's shared fixes say /writing/whose-pharmacies/ 'gets the same panel in this build'. At this head it still has none (charter.json: side null for ref-whose-pharmacies at 1366 and 390). It is outside this template's hash and output, check-standard's sibling check passes, and this page's own panel is complete, so it does not block this page. It is still owed by the section."
+    },
+    {
+      "item": "S3",
+      "level": "low",
+      "note": "The findings ask for the opening paragraph to be 'the first KSection, no extra heading'. KSection requires a title, so it is a bare k-prose block above the first section, as on the cleaner-copy page that passed. The Related line also sits outside a section, between 'One working example' and 'Try a tool that works this way'. The findings asked for it to stay. Both read correctly in the shots."
+    },
+    {
+      "item": "Q4",
+      "level": "low",
+      "note": "Process doubt, not a page fault. The builder's dist.log has check-standard failing on C42; the table was fixed after that run, and my re-run passes. test.log predates the final claims-table edit, so no vitest run covers this exact head. The claims record for this hash is a separate gate requirement and is not part of this review."
+    }
+  ],
   "rubric": {
     "U1": {
       "result": "PASS",
-      "note": "carried from af085a1c1c57a235e; untouched by the diff. The opening paragraph (subscriptions, EHR to Excel to another platform, 'Everyone who has worked in healthcare admin') is unchanged in sample1-1366-dark."
+      "note": "1366x768-light.png and 1366x768-dark.png: why line 'A clinic's subscriptions hold its data behind their own sign-ins, and the working day goes to moving that data between them.' at about y 225-270. Named reader 'People who have worked in healthcare admin' with its use at y 295-340, and Author/Length facts at y 380-430, all above the fold. At 390x844-light.png the why, reader and facts are all on the first screen. measure.json firstScreenText agrees."
     },
     "U2": {
       "result": "N/A",
-      "note": "carried from af085a1c1c57a235e; untouched by the diff. Essay, not a data page."
+      "note": "An essay with no dataset to pick from, compare or follow over years."
     },
     "U3": {
       "result": "PASS",
-      "note": "carried from af085a1c1c57a235e; untouched by the diff. Re-measured links.total 7: the Related line still links the two articles and /scorecard/, /health-centers/ and /methods/."
+      "note": "The essay states no data figure. measure.json links: 24 in total, 0 external. The records it describes are one click away on the Related line (/scorecard/, /health-centers/, /methods/), and the quoted guide title now links to /writing/check-a-page/."
     },
     "U4": {
       "result": "N/A",
-      "note": "carried from af085a1c1c57a235e; untouched by the diff. Essay with no data figures."
+      "note": "Not a data page: no headline findings to recompute."
     },
     "U5": {
       "result": "PASS",
-      "note": "Re-checked at 49eecd6e9bb5: each section has a heading that says its point; the essay closes on 'One working example' and the Related line."
+      "note": "Eight section headings, each saying what the part argues (for example 'The tool goes to the file', 'What is still worth paying for'). The opening paragraph without a heading gives the point. No tables."
     },
     "S1": {
       "result": "PASS",
-      "note": "Re-measured: 16 px x26 (paragraphs), 12 px x5 (list items), 32 px x7 (sections), 24 px x2, 56 px x1 at both widths; the 6 px gap is strong-to-p in the end card, and the 5.8 px gap at 375 is the Related links wrapping. Each kind is uniform."
+      "note": "measure.json gap counts at 1366: 0 px x13, 8 x7, 16 x21, 24 x2, 32 x9, 56 x10. At 375: 0 x11, 4 x3, 8 x7, 16 x21, 24 x11, 32 x11. All are steps of the scale. Paragraph to paragraph is 16 px throughout, and each section is set off by the same divider and gap in 1366x768-light-full.png. The 4 px gaps are only dt to dd inside the Author/Length facts at 375 (unevenGapsSample, y 474-540), not between sibling blocks. unevenGapsSample at 1366 is empty."
     },
     "S2": {
       "result": "PASS",
-      "note": "Re-measured: noteGaps [] at both widths."
+      "note": "measure.json noteGaps is empty at 1366 and 375: no caption or source line sits under a card or table. The Related line has equal space above and below in 1366x768-light-full.png."
     },
     "S3": {
       "result": "PASS",
-      "note": "sample1-1366-dark full page: 'One working example', Related line, end card, footer with Corrections. Nothing orphaned where the section stood; same article form as the siblings."
+      "note": "Same form as the sibling ref-cleaner-copy-1366x768-light.png: trail 'Writing / Essay', the same title size, why and reader lines, a facts strip between rules, one reading column, and the right panel (back to Writing, 'Every piece' with this page marked, 'On this page'). At 1366 the panel is at top 510 with height 703 and scrollHeight 703, so nothing scrolls inside it. At 390 it follows the content at top 6770. No box inside a box and no stray empty area. Two low notes on the opening and Related blocks."
     },
     "T1": {
       "result": "PASS",
-      "note": "Re-measured: pageScrollWidth 1366 and 375; scrollers [] and tooWide []."
+      "note": "measure.json: pageScrollWidth 375 at 375 and 1366 at 1366, with scrollers [] and tooWide [] in both. charter.json: scrollWidth 390 at 390. No tables."
     },
     "T2": {
       "result": "N/A",
-      "note": "carried from af085a1c1c57a235e; untouched by the diff. No tables."
+      "note": "The page has no table."
     },
     "D1": {
       "result": "PASS",
-      "note": "Re-measured: no dollar figures."
+      "note": "measure.json dollars: withCents 0, longTails [], noCents []. The page shows no dollar figure."
     },
     "D2": {
       "result": "PASS",
-      "note": "Re-measured: jsOff 7,702 characters with and without scripts; figuresMissingWithoutJs []."
+      "note": "measure.json jsOff: text length 8487 with scripts and 8487 without; figuresMissingWithoutJs []. All sections, links, the side panel and the button are in the static HTML I read."
     },
     "D3": {
-      "result": "FAIL",
-      "note": "carried from af085a1c1c57a235e; untouched by the diff. Re-measured asideNav false.",
-      "fix": [
-        "Add the section side panel to src/pages/writing/what-are-we-renting/index.astro or the shared Writing article layout."
-      ]
+      "result": "PASS",
+      "note": "'Writing' is in the top menu and shown active (aria-current, 1366x768-light.png), so the page is two clicks from home. The side panel (asideNav true) has the back link to /writing/, all seven pieces under 'Every piece' with this one marked aria-current, and eight 'On this page' links whose targets exist as section ids. Low note on whose-pharmacies."
     },
     "D4": {
       "result": "N/A",
-      "note": "carried from af085a1c1c57a235e; untouched by the diff. No state choice."
+      "note": "The page does not ask the reader to pick a state."
     },
     "Q1": {
-      "result": "FAIL",
-      "note": "Re-judged. The diff removes the earlier reason (the correction buried at the foot): it is gone. Still below whose-pharmacies at 1366: a 5,026 px single text column with the right 40 percent empty and no visual, pull figure or annotation, the same shortfall the sibling articles are scored on. Doubt: this is my judgement, not the earlier record's reason. I keep Q1 owed as on main.",
-      "fix": [
-        "src/pages/writing/what-are-we-renting/index.astro: add one visual that carries the argument (for example the file's path in the rented model against the browser model, under 'The tool goes to the file')."
-      ]
-    },
-    "Q4": {
-      "result": "FAIL",
-      "note": "The diff completes the earlier record's first fix: the Corrections section that restated its edits is gone, and each entry is once in /corrections/. Still failing, carried from af085a1c1c57a235e and untouched by the diff: 'What is still worth paying for' repeats 'The rest' in consecutive sentences ('The rest is a fixed set of screens... The rest is what has changed.'), seen in the 1366-dark shot.",
-      "fix": [
-        "src/content/what-are-we-renting.md, the 'Part of the answer to the title' paragraph: rephrase so 'The rest' is not repeated in consecutive sentences."
-      ]
+      "result": "PASS",
+      "note": "Compared at 1366 with ref-whose-pharmacies-1366x768-light.png, ref-registry-1366x768-light.png and ref-cleaner-copy-1366x768-light.png. The page matches them in typography (the same display title, lead and body sizes as cleaner-copy), hierarchy (trail, title, why, reader, facts, then ruled sections), reading measure, and the side panel, and it ends with one clear action. The earlier reasons for failing (PageHead, article.css, no panel) are gone. Nothing is plainly below the references. The missing lead visual is a low finding, because the batch rules out a new diagram."
     },
     "Q2": {
-      "result": "FAIL",
-      "note": "carried from af085a1c1c57a235e; untouched by the diff; kept owed as on main per the brief. Doubt: re-measured at 49eecd6e9bb5 the radii are 6, 8 and 10 px only; the shared unit on main changed them, not this diff.",
-      "fix": [
-        "No change needed on the current build (radii measured 6/8/10 px). Clear Q2 in this page's next full review."
-      ]
+      "result": "PASS",
+      "note": "measure.json radii at 1366: 6 px x10, 8 px x10, 10 px x2. At 375: 6 px x21, 10 px x1. All on the 4/6/8/10 scale. No pills or filled circles; the trail mark is a square. The only control in the column is the KActions button 'Open the tool', the same kit part as on the cleaner-copy page. I did not measure its height myself: the browser half of check-standard did not run."
     },
     "Q3": {
       "result": "PASS",
-      "note": "Re-measured: lowContrastCount 0 in all four views; consoleErrors []. Viewed sample1-1366-dark full page: text, list markers, end card and footer readable on the dark surface."
+      "note": "measure.json lowContrastCount is 0 in 1366-light, 1366-dark, 375-light and 375-dark, and consoleErrors is empty. In 1366-dark.jpg, 1366x768-dark-full.png, 375-dark.jpg and 390x844-dark-full.png, the background, rules, side panel, link underlines, the button (light on dark) and the footer are all in the dark scheme, with nothing left in light colours."
+    },
+    "Q4": {
+      "result": "PASS",
+      "note": "I read every sentence against the 43 claims rows. Each factual sentence has a row; the 'Related:' half-line is navigation. The cited sources exist, and the corrected sentences match the 1 Dec log entries (renting-2026-12-01-copies, -checks, -links, -record). check-standard --phrases passes; its three listed repeats are low. The essay's words are unchanged from main. The head's why and use paraphrase the body without pasting from it. The page has no sentence that only explains how the page works and no corrections section."
     }
   },
   "shots": {
     "1366-light": {
-      "path": "templates/writing/what-are-we-renting/index/49eecd6e9bb5/1366-light.jpg",
-      "sha256": "sha256:6b8a7def8a88a726e45461734cfb10cb30ca66771f02623e0ebd19fc2a77d00a"
+      "path": "templates/writing/what-are-we-renting/index/99abaa804c03/1366-light.jpg",
+      "sha256": "sha256:df8d43e346e16b9837b33155ca1b06ac823e638274eb20890e5d5b700de2917c"
     },
     "1366-dark": {
-      "path": "templates/writing/what-are-we-renting/index/49eecd6e9bb5/1366-dark.jpg",
-      "sha256": "sha256:26a6bbc4692546b30c5f9059c7252988b03cf60d24ed0d2eb2bbbc33ac5adb89"
+      "path": "templates/writing/what-are-we-renting/index/99abaa804c03/1366-dark.jpg",
+      "sha256": "sha256:97b2c8810f967d55547821c4ec8b04a201967b5c0d405716fdc4ad15dad154bf"
     },
     "375-light": {
-      "path": "templates/writing/what-are-we-renting/index/49eecd6e9bb5/375-light.jpg",
-      "sha256": "sha256:0d61979c7622548752e91b6339cc83a4f1da05d3760b87167cf5182f1e5ad8b6"
+      "path": "templates/writing/what-are-we-renting/index/99abaa804c03/375-light.jpg",
+      "sha256": "sha256:33e91449cb2e46d784d4df217bfe86d612ec7ed693aa5981b713bf7f86f21bae"
     },
     "375-dark": {
-      "path": "templates/writing/what-are-we-renting/index/49eecd6e9bb5/375-dark.jpg",
-      "sha256": "sha256:94c92f39abf6734852abb96e6e52d39506d1af847ea01ba18f581d83140f8716"
-    }
-  },
-  "carry": {
-    "from": "sha256:f903042d7b3752e31fe4309b75580748845d72dc32e86188d2d31b99988a5e57",
-    "reviewedAt": "sha256:49eecd6e9bb502556ca9f6d6acbd6f25dabede90cd7bb3610de8dbc69ff7eac9",
-    "base": "be8f32a93ef2a8dafb5380fff3ddfba3d0f648a8",
-    "head": "dcaa3c080cf853318eb3c8907b222b192911c790",
-    "output": "identical",
-    "baseDigest": "sha256:4df7d20a2b87e01f66b0d1af5c8dc8c68458a426161eff119286ed02b2514603",
-    "digest": "sha256:4df7d20a2b87e01f66b0d1af5c8dc8c68458a426161eff119286ed02b2514603",
-    "context": "sha256:b8c6d05cfed8eecb473d40f87406b757e9f9dd21722cc40f30daae9d28307c20",
-    "rerun": {
-      "role": "checker",
-      "agent": "checker-mn-b",
-      "run": "a0c5f75ec876022b4",
-      "date": "2026-12-04",
-      "outcome": "sha256:067709bf3d27f46bdebfc535758135671967f005b38c772eb0c4e405ecacdbf5"
+      "path": "templates/writing/what-are-we-renting/index/99abaa804c03/375-dark.jpg",
+      "sha256": "sha256:b9c8518772e6d4e81b07e3a5b50316b615b59c2726e521e6a4dd2ed2092ea77b"
     }
   }
 }

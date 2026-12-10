@@ -148,9 +148,19 @@ const filedIn = (y: string): number => stateBills.filter((b) => yearOf(b.introdu
 const lawIn = (y: string): number => stateLaws.filter((b) => yearOf(b.stageDate) === y).length;
 const yearRows = years.map((y) => ({ name: y, filed: { text: String(filedIn(y)), value: filedIn(y) }, law: { text: String(lawIn(y)), value: lawIn(y) } }));
 const latestYear = years[years.length - 1] ?? '';
-const earlyFiled = stateBills.filter((b) => yearOf(b.introducedDate) === latestYear && (/\((\d{4})\)/.exec(b.session)?.[1] ?? '') > latestYear);
-const earlyPlaces = [...new Set(earlyFiled.map((b) => b.place))];
-const earlyYear = /\((\d{4})\)/.exec(earlyFiled[0]?.session ?? '')?.[1] ?? '';
+// The year a session's name starts in: "2027 Regular Session", "90th Legislature (2027)", "2026-2027 Regular
+// Session" (2026), or '' when the name gives none ("104th Regular Session").
+const sessionYear = (session: string): string => /(?<!\d)(\d{4})(?!\d)/.exec(session)?.[1] ?? '';
+// Bills filed in the latest year for a session that starts in a later one, by place.
+const earlyFiled = stateBills.filter((b) => yearOf(b.introducedDate) === latestYear && sessionYear(b.session) > latestYear);
+const earlyPlaces = [...new Set(earlyFiled.map((b) => b.place))].sort((a, b) => placeName(a).localeCompare(placeName(b)));
+const earlyYears = [...new Set(earlyFiled.map((b) => sessionYear(b.session)))].sort();
+const earlyIn = (place: string): number => earlyFiled.filter((b) => b.place === place).length;
+const earlySay = !earlyFiled.length
+  ? ''
+  : earlyPlaces.length === 1 && earlyYears.length === 1
+    ? `${placeName(earlyPlaces[0]!)} bills filed early for its ${earlyYears[0]} session`
+    : `bills filed early for ${names(earlyYears)} sessions, ${names(earlyPlaces.map((p) => `${count(earlyIn(p))} in ${placeName(p)}`))}`;
 const firstYear = years.find((y) => y >= '2025') ?? '';
 // Bills filed before the list's first year, for a session from that year on (Montana files early).
 const before = stateBills.filter((b) => b.introducedDate && yearOf(b.introducedDate) < firstYear);
@@ -252,7 +262,7 @@ const side = {
   <KTable
     id="years"
     title="By year"
-    point={`${filedIn(latestYear) < filedIn(firstYear) ? `Fewer state bills were filed in ${latestYear} than in ${firstYear}, ${count(filedIn(latestYear))} against ${count(filedIn(firstYear))}` : `${count(filedIn(latestYear))} state bills were filed in ${latestYear} and ${count(filedIn(firstYear))} in ${firstYear}`}, to ${retrieved}${earlyFiled.length && earlyPlaces.length === 1 ? `; ${count(earlyFiled.length)} of the ${count(filedIn(latestYear))} are ${placeName(earlyPlaces[0]!)} bills filed early for its ${earlyYear} session` : ''}${before.length === 1 ? `; the one bill filed in ${yearOf(before[0]!.introducedDate)}, ${placeName(before[0]!.place)} ${before[0]!.bill}, was filed early for its ${/\d{4}/.exec(before[0]!.session)?.[0] ?? firstYear} session` : ''}.`}
+    point={`${filedIn(latestYear) < filedIn(firstYear) ? `Fewer state bills were filed in ${latestYear} than in ${firstYear}, ${count(filedIn(latestYear))} against ${count(filedIn(firstYear))}` : `${count(filedIn(latestYear))} state bills were filed in ${latestYear} and ${count(filedIn(firstYear))} in ${firstYear}`}, to ${retrieved}${earlySay ? `; ${count(earlyFiled.length)} of the ${count(filedIn(latestYear))} are ${earlySay}` : ''}${before.length === 1 ? `; the one bill filed in ${yearOf(before[0]!.introducedDate)}, ${placeName(before[0]!.place)} ${before[0]!.bill}, was filed early for its ${/\d{4}/.exec(before[0]!.session)?.[0] ?? firstYear} session` : ''}.`}
     columns={[
       { key: 'name', label: 'Year' },
       { key: 'filed', label: 'Filed', full: `State bills by the filing date the record gives, whatever session they are for`, bar: 'max' },

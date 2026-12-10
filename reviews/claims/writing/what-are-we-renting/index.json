@@ -1,74 +1,78 @@
 {
   "template": "writing/what-are-we-renting/index",
-  "hash": "sha256:b3626e6e4f9b565ee295a2824c57bbfd67fe083116e4c162c7752d7574be8f0f",
-  "date": "2026-12-04",
+  "hash": "sha256:84d9be0121195e36085bccdffae2e16bdf08f22ba5fbb2ea9b1a781858e9d086",
+  "date": "2026-12-09",
   "builder": {
-    "agent": "git:2ef5f1d"
+    "agent": "git:3ed9f68c"
   },
   "attack": {
-    "id": "attack-2026-12-01-clinx-pieces",
+    "id": "attack-2026-12-09-what-are-we-renting",
     "family": "xai",
-    "sha256": "sha256:fac001ef5ea2c0d3fa6c84e82350ec3a16446fd33f88bb1704f2a2967b45e0f3"
+    "sha256": "sha256:ae1e1caa981fa0fc019fa8384f56090ada323126b8a8c1b6b2388acc7e283d8d"
   },
   "verify": {
     "checker": {
       "role": "checker",
-      "agent": "checker-corr-rb-c",
-      "run": "addd19f7891fb17f2",
-      "date": "2026-12-04"
+      "agent": "checker-renting-claims",
+      "run": "a791aeebe4bb075ce",
+      "date": "2026-12-09"
     },
     "verdict": "PASS",
     "points": [
       {
-        "id": "Essay 1",
-        "claim": "No copies are made anywhere",
-        "finding": "upheld",
-        "fixed": true,
-        "note": "At 2ef5f1d, src/content/what-are-we-renting.md line 33: 'The file is not uploaded; the browser reads it and writes the result on your computer.' Only the corrections section was removed. Log entry renting-2026-12-01-copies matches the note."
+        "id": "Renting 1",
+        "claim": "Less review is required because no data is leaving",
+        "finding": "dismissed",
+        "note": "The essay's hedged argument (C17): 'less review', not 'no review'; the next sentence keeps the decision with whoever is responsible for the data at the clinic; limits stated at the check paragraph and under what is still worth paying for. A vendor that never receives the file is the point the attack's own source makes."
       },
       {
-        "id": "Essay 2",
-        "claim": "These checks will show where a file went",
-        "finding": "upheld",
-        "fixed": true,
-        "note": "At 2ef5f1d, line 41: they show whether the page sends anything while you watch and cannot prove it never will. Log entry renting-2026-12-01-checks matches."
+        "id": "Renting 2",
+        "claim": "The file is not uploaded; the browser reads it and writes the result on your computer",
+        "finding": "dismissed",
+        "note": "Holds for the site's file tools: cleaner-copy/main.ts reads file.arrayBuffer() and saves a blob; file-check/main.ts and the schedule tool do the same; the page rule sets connect-src 'none' (src/lib/site.ts). The tab-redirect limit is in the linked guide. Corrected on 1 Dec (renting-2026-12-01-copies)."
       },
       {
-        "id": "Essay 3",
-        "claim": "Each figure attached to its official link",
-        "finding": "upheld",
-        "fixed": true,
-        "note": "At 2ef5f1d, line 70: filed figures link to the source page, calculated figures to the page they use, and group totals to the method. Log entry renting-2026-12-01-links matches."
+        "id": "Renting 3",
+        "claim": "The three checks show whether a file leaves",
+        "finding": "dismissed",
+        "note": "The paragraph summarises and links the guide, which gives the limits (every connection off, tab closed before reconnecting, some connections not in the list, the list records only while open); the next paragraph says the checks cannot prove a later send or that totals are right."
       },
       {
-        "id": "Essay 4",
-        "claim": "Shared editing is something browsers cannot do",
+        "id": "Renting 4a",
+        "claim": "Filed figures link to their source page and group totals to the method (340B)",
+        "finding": "dismissed",
+        "note": "MeasuresTable.astro links margin, cost and share to the filing page; FilingStatePage.astro puts a Methods link in the totals sentence."
+      },
+      {
+        "id": "Renting 4b",
+        "claim": "Drug-page sums and single-row claim counts",
+        "finding": "dismissed",
+        "note": "A sum is not itself a link, but each row under it links to its filing page and the page's key says the sum was added from those rows (scorecard/[state]/drugs.astro). Loose, not false."
+      },
+      {
+        "id": "Renting 4c",
+        "claim": "Each filed health-center figure links to its source page",
         "finding": "upheld",
         "fixed": true,
-        "note": "At 2ef5f1d, line 51: 'Browsers cannot be the shared record that many people edit.' Log entry renting-2026-12-01-record matches."
+        "note": "Health-center values show their cell's place in HRSA's workbook (RecordsTable.astro), with the workbook linked once per page (RecordsCenterPage.astro); cost-report figures show worksheet, line and column under one source line (MedicareCostReports.astro). The sentence now says filed figures link to their source page or name their place in a source file linked on the same page. Log entry renting-2026-12-09-places; claims rows C39 and corrections C75."
+      },
+      {
+        "id": "Renting 5",
+        "claim": "Why renting became the market and what has changed",
+        "finding": "dismissed",
+        "note": "The essay's account of history (C9) and the editor's experience (C12); 'each one of these has changed' is borne out by the three answering paragraphs, the fourth adds public records (C11 check reworded); the public-record line is limited by 'Much' and 'Once they are public'."
+      },
+      {
+        "id": "Renting 6",
+        "claim": "Head line, certification bullet, tested file size",
+        "finding": "dismissed",
+        "note": "The head's why line makes the body's own claim (C1, C6); the certification bullet is vague but not false; the tested-size line is advice, not a claim about ClinX's tools."
       }
     ]
   },
-  "fixes_commit": "ae406dd",
+  "fixes_commit": "3ed9f68c",
   "corrections": {
-    "date": "2026-12-01",
-    "note": "No copies -> not uploaded, result written on your computer; the checks show a send while you watch; how filed and calculated figures link; the shared record."
-  },
-  "carry": {
-    "from": "sha256:f903042d7b3752e31fe4309b75580748845d72dc32e86188d2d31b99988a5e57",
-    "reviewedAt": "sha256:49eecd6e9bb502556ca9f6d6acbd6f25dabede90cd7bb3610de8dbc69ff7eac9",
-    "base": "be8f32a93ef2a8dafb5380fff3ddfba3d0f648a8",
-    "head": "dcaa3c080cf853318eb3c8907b222b192911c790",
-    "output": "identical",
-    "baseDigest": "sha256:4df7d20a2b87e01f66b0d1af5c8dc8c68458a426161eff119286ed02b2514603",
-    "digest": "sha256:4df7d20a2b87e01f66b0d1af5c8dc8c68458a426161eff119286ed02b2514603",
-    "context": "sha256:b8c6d05cfed8eecb473d40f87406b757e9f9dd21722cc40f30daae9d28307c20",
-    "rerun": {
-      "role": "checker",
-      "agent": "checker-mn-b",
-      "run": "a0c5f75ec876022b4",
-      "date": "2026-12-04",
-      "outcome": "sha256:067709bf3d27f46bdebfc535758135671967f005b38c772eb0c4e405ecacdbf5"
-    }
+    "date": "2026-12-09",
+    "note": "The live essay said each filed figure links to its source page; a health center's figures name their place in a source file the page links, and the essay now says so (renting-2026-12-09-places). The rest of the essay's words are unchanged by the move onto the kit."
   }
 }

@@ -1,20 +1,32 @@
 ---
-import '../../../styles/article.css';
-import Base from '../../../layouts/Base.astro';
-import Arrow from '../../../components/Arrow.astro';
-import Draft from '../../../components/Draft.astro';
-import PageHead from '../../../components/PageHead.astro';
-import article from '../../../content/what-are-we-renting.md?raw';
-import { renderSections } from '../../../lib/markdown';
-import { ARTICLE_TITLE, CHECKING_ARTICLE_TITLE, CLEANER_COPY, RENTING_ARTICLE_PUBLISHED, RENTING_ARTICLE_TITLE } from '../../../lib/site';
+import KPage from '../../../components/kit/KPage.astro';
+import KHead from '../../../components/kit/KHead.astro';
+import KSection from '../../../components/kit/KSection.astro';
+import KFacts from '../../../components/kit/KFacts.astro';
+import KActions from '../../../components/kit/KActions.astro';
+import WritingSide from '../../../components/writing/WritingSide.astro';
+import { ARTICLE_TITLE, CHECKING_ARTICLE_TITLE, CLEANER_COPY, MAKER_NAME, RENTING_ARTICLE_PUBLISHED, RENTING_ARTICLE_TITLE } from '../../../lib/site';
 import { articleNode, founderNode } from '../../../lib/structured-data';
 
-const sections = renderSections(article);
 const path = '/writing/what-are-we-renting/';
 const articleDescription = 'Why clinic software became something to rent, what has changed, and what is still worth paying for when a small tool can work on a file in the browser.';
+
+/** The parts of the essay, in the order they are drawn. */
+const PARTS = [
+  { id: 'why-software-became-something-to-rent', label: 'Why software became something to rent' },
+  { id: 'what-has-changed', label: 'What has changed' },
+  { id: 'the-tool-goes-to-the-file', label: 'The tool goes to the file' },
+  { id: 'anyone-can-check-it', label: 'Anyone can check it' },
+  { id: 'what-is-still-worth-paying-for', label: 'What is still worth paying for' },
+  { id: 'three-things-to-try-this-year', label: 'Three things to try this year' },
+  { id: 'one-working-example', label: 'One working example' },
+  { id: 'try-a-tool-that-works-this-way', label: 'Try a tool that works this way' },
+] as const;
+const title = (id: (typeof PARTS)[number]['id']): string => PARTS.find((p) => p.id === id)!.label;
 ---
 
-<Base
+<KPage
+  type="story"
   title={RENTING_ARTICLE_TITLE}
   description={articleDescription}
   crumbs={[
@@ -23,25 +35,152 @@ const articleDescription = 'Why clinic software became something to rent, what h
   ]}
   about={[articleNode(articleDescription, { path, title: RENTING_ARTICLE_TITLE, published: RENTING_ARTICLE_PUBLISHED }), founderNode()]}
 >
-  <PageHead wide title={RENTING_ARTICLE_TITLE} trail={[{ label: 'Writing', href: '/writing/' }, { label: 'Essay' }]}>
-    <p class="byline">By Will Berchtold <span aria-hidden="true">·</span> 6 minute read <Draft /></p>
-  </PageHead>
-  <article class="article">
-    {
-      sections.map((section) => (
-        <section aria-labelledby={section.title === '' ? undefined : section.id}>
-          {section.title !== '' && <h2 id={section.id}>{section.title}</h2>}
-          <Fragment set:html={section.html} />
-        </section>
-      ))
-    }
-    <p class="small muted article-related">Related: <a href="/writing/check-a-page/">{CHECKING_ARTICLE_TITLE}</a> and <a href="/writing/no-phi/">{ARTICLE_TITLE}</a>. The records it describes: <a href="/scorecard/">340B</a>, <a href="/health-centers/">health centers</a> and <a href="/methods/">the method</a>.</p>
-  </article>
-  <div class="prod article-end">
-    <div>
-      <strong>Try a tool that works this way</strong>
+  <KHead
+    slot="head"
+    title={RENTING_ARTICLE_TITLE}
+    trail={[{ label: 'Writing', href: '/writing/' }, { label: 'Essay' }]}
+    why="A clinic's subscriptions hold its data behind their own sign-ins, and the working day goes to moving that data between them."
+    reader="People who have worked in healthcare admin"
+    use="use this page to see what is still worth paying for when a small tool can work on a file in the browser."
+  >
+    <KFacts
+      rows={[
+        { label: 'Author', value: MAKER_NAME },
+        { label: 'Length', value: '6 minute read' },
+      ]}
+    />
+  </KHead>
+
+  <div class="k-prose">
+    <p>
+      The list of software subscriptions a clinic pays for never ends. Each subscription keeps a piece of that clinic's data, locked behind its own sign-in. Most working days consist of guiding data from one of them to the next: export a report from the EHR system, clean it in Excel, load it into another platform, and so on. Everyone who has worked in healthcare admin knows the routine.
+    </p>
+  </div>
+
+  <KSection id="why-software-became-something-to-rent" title={title('why-software-became-something-to-rent')}>
+    <div class="k-prose">
+      <p>Three things made renting the market it is today.</p>
+      <p>
+        Software was expensive to write. A program took a team many months to build, so the cost was shared by every customer, and each customer got the same product whether they were first or last.
+      </p>
+      <p>
+        The work had to be done on the company's computers. An office computer showed the page, and the heavy work happened somewhere else. The file had to go where the work happened.
+      </p>
+      <p>
+        Getting a program installed on every computer was labor intensive. Each install needed someone from IT. Keeping the program on the company's computers and accessing it through a web page solved that problem.
+      </p>
+    </div>
+  </KSection>
+
+  <KSection id="what-has-changed" title={title('what-has-changed')}>
+    <div class="k-prose">
+      <p>Each one of these has changed.</p>
+      <p>
+        Tools are now cheap to write. AI assistants can write tools for narrow jobs in an afternoon: flatten this workbook, compare these two lists, give me the totals for these columns. The output still needs to be tested by someone who knows the data, but the months of work are gone.
+      </p>
+      <p>
+        The browser can do most of the work. Internet browsers on every computer (Edge, Chrome, etc.) can open large workbooks, read every cell, total them, compare them with another file and write new ones. None of these tasks needs a server.
+      </p>
+      <p>
+        Opening the web page is the install. A page that works this way does not need anything installed or added to the computer. It is opened, used, and then closed.
+      </p>
+      <p>
+        Much of what clinics look up is public record. Program rules, filings and federal reports are published by government agencies. Once they are public, any person or AI assistant can read them directly, and provide a link to the source behind every figure.
+      </p>
+    </div>
+  </KSection>
+
+  <KSection id="the-tool-goes-to-the-file" title={title('the-tool-goes-to-the-file')}>
+    <div class="k-prose">
+      <p>
+        In the legacy structure the file travels to the software. A report containing patient data is uploaded, a copy sits on another company's computers and in its backups, and the clinic relies on that company's word for what happens to its data.
+      </p>
+      <p>
+        The trip the file takes is the reason for most of the paperwork required when buying software in health care: agreements about patient information, security questionnaires, reviews, months of waiting. These exist primarily because patient data is leaving the clinic.
+      </p>
+      <p>
+        A tool that works in the browser flips the script. The page is delivered to the computer where the file is located, and the work is done there with the file staying where it is. The file is not uploaded; the browser reads it and writes the result on your computer. Less review is required because no data is leaving. What still needs review is a decision for whoever is responsible for that data at the clinic, which is an existing function.
+      </p>
+      <p>
+        This premise does not cover every process. It covers processes that start with a file and end with a file: a report comes out of one system, something is done to it, then a finished file goes to whoever needs it. For jobs like that, the tool should come to the file.
+      </p>
+    </div>
+  </KSection>
+
+  <KSection id="anyone-can-check-it" title={title('anyone-can-check-it')}>
+    <div class="k-prose">
+      <p>
+        Clinics have no visibility into the processes in vendor infrastructure, so the contract governs the relationship. Pages that work in the browser can be tested on each computer they are used on. Turn the Wi-Fi or network off and see whether the tool still functions. Open the browser's list of requests to verify it stays empty while the file is read. None of these checks needs an engineer, and they only take a few minutes. The guide "<a href="/writing/check-a-page/">{CHECKING_ARTICLE_TITLE}</a>" walks through them.
+      </p>
+      <p>
+        These checks show whether the page sends anything while you watch; they cannot prove it never will, and they will not show that the totals are correct. That requires a test, which comes below.
+      </p>
+      <p>
+        A check also counts only for the version being examined. Pages that refresh with every visit can change. Tools kept as one fixed file can be checked once, by a human, and everyone else then uses the same copy.
+      </p>
+      <p>
+        That changes who has access to tools. People who do the work can run a tool on files that do not matter and show the result to the leader who makes the decision. Someone still has to verify and decide. Each clinic's policy will decide who can run new tools and who signs off on them, and for many clinics this change is as large as the technical one.
+      </p>
+    </div>
+  </KSection>
+
+  <KSection id="what-is-still-worth-paying-for" title={title('what-is-still-worth-paying-for')}>
+    <div class="k-prose">
+      <p>There are some functions a browser cannot do, and those are worth money.</p>
+      <ul>
+        <li>
+          Browsers cannot be the shared record that many people edit. The patient records, scheduling, and billing systems need defined environments, sign-ins, backups and a history of what was changed by whom.
+        </li>
+        <li>Upkeep. Information goes out of date, and keeping it current is consistent work someone needs to be doing.</li>
+        <li>Accountability. When a system fails at two in the morning, a clinic needs someone answerable to pick up the phone.</li>
+        <li>Anything requiring certification by regulators.</li>
+      </ul>
+      <p>
+        Tools made on request have their own costs. While they are cheap to make, they take real work and expertise to trust. Test files with known answers need to be run with each change. Owners and maintainers need to be named, by role, so someone is answerable when numbers are wrong. Retirement and replacement plans need to be made and maintained. None of this work goes away. It moves inside the clinic, where the tool and results can be governed internally.
+      </p>
+      <p>
+        These have limits as well. Computers already compromised are not protected. Very large, complex files or jobs that join many tables can overwhelm older office computers. Tools should say the size of a file that has been tested to work on each machine. Once a tool needs to stay in step with the record system, it has become a small system of its own and should be managed as one.
+      </p>
+      <p>
+        Part of the answer to the title is obvious: shared records, upkeep and accountability. The rest is a fixed set of screens over the clinic's own data, and the labor of guiding information between them. The rest is what has changed.
+      </p>
+    </div>
+  </KSection>
+
+  <KSection id="three-things-to-try-this-year" title={title('three-things-to-try-this-year')}>
+    <div class="k-prose">
+      <ul>
+        <li>
+          Pick one report that is manually cleaned each month. Try performing the job with a browser tool on a file with synthetic data, or craft a script from a copy with no sensitive information.
+        </li>
+        <li>Consider every tool that opens or accesses files: does this file leave the computer? Run the checks discussed above to verify.</li>
+        <li>
+          Identify each subscription that needs a shared record, upkeep, or someone accountable. Anything beyond this list is worth considering for replacement, and you should ask what else could do the same work.
+        </li>
+      </ul>
+    </div>
+  </KSection>
+
+  <KSection id="one-working-example" title={title('one-working-example')}>
+    <div class="k-prose">
+      <p>
+        ClinX is one example of this theory, built publicly by a single person. It publishes public records on the 340B program and on federally funded health centers, where each filed figure links to its source page or names its place in a source file linked on the same page, calculated figures link to the page they use, and group totals link to the method, so a person (or AI assistant) can check them. In addition to open data, there are tools that each do one narrow job on a clinic's own files while all the data remains on the clinic's computer. These cost nothing to use, and all code is public.
+      </p>
+    </div>
+  </KSection>
+
+  <div class="k-prose">
+    <p>
+      Related: <a href="/writing/check-a-page/">{CHECKING_ARTICLE_TITLE}</a> and <a href="/writing/no-phi/">{ARTICLE_TITLE}</a>. The records it describes: <a href="/scorecard/">340B</a>, <a href="/health-centers/">health centers</a> and <a href="/methods/">the method</a>.
+    </p>
+  </div>
+
+  <KSection id="try-a-tool-that-works-this-way" title={title('try-a-tool-that-works-this-way')}>
+    <div class="k-prose">
       <p>{CLEANER_COPY} has a sample report built in, so you can try it and check it without a file of your own.</p>
     </div>
-    <a class="btn" href="/tools/cleaner-copy/">Open the tool <Arrow /></a>
-  </div>
-</Base>
+    <KActions actions={[{ href: '/tools/cleaner-copy/', label: 'Open the tool' }]} />
+  </KSection>
+
+  <WritingSide slot="aside" current={path} parts={PARTS} />
+</KPage>

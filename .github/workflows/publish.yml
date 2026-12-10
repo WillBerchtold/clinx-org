@@ -1,6 +1,6 @@
-# Publishes the site to ClinX.org. It never runs by itself: a person starts it by
-# hand and types the confirmation words. It runs every check, builds the site,
-# and publishes only if all of them pass.
+# Publishes the site to ClinX.org. It runs by itself after every merge to main,
+# and can also be started by hand with the confirmation words. It runs every
+# check, builds the site, and publishes only if all of them pass.
 #
 # Needs two repository secrets, set by the repository's admin:
 #   CLOUDFLARE_API_TOKEN   a token made from Cloudflare's "Edit Cloudflare Workers" template
@@ -8,6 +8,8 @@
 name: publish
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       confirm:
@@ -24,7 +26,7 @@ concurrency:
 
 jobs:
   publish:
-    if: ${{ inputs.confirm == 'publish clinx.org' }}
+    if: ${{ github.event_name == 'push' || inputs.confirm == 'publish clinx.org' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:

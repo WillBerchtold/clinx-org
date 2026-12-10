@@ -1,154 +1,164 @@
 {
   "template": "writing/whose-pharmacies/index",
-  "hash": "sha256:cd758e4b862b1673fbb22abf166c51e342f5ed37aafbd63b0dd9daa9911c356d",
-  "date": "2026-12-04",
+  "hash": "sha256:b930eade1d327a8eaddfd6575c31aa2665da12eb035cbf53e617bedae2710f6a",
+  "date": "2026-12-10",
   "verdict": "PASS",
   "reviewer": {
     "role": "checker",
-    "agent": "checker-corr-rb-a",
-    "run": "ac2e018f32385ec01",
-    "date": "2026-12-04"
+    "agent": "checker-whose-kit-words",
+    "run": "a6064265f16b91ce5",
+    "date": "2026-12-10"
   },
   "builder": {
-    "agent": "git:2ef5f1d"
+    "agent": "git:47240b58"
   },
   "samples": [
     "/writing/whose-pharmacies/"
   ],
-  "summary": "The diff removes the top Corrections panel and the byline's 'Corrected' link (the entries are now in /corrections/) and adds the footer link; every figure and claim left on the page is unchanged and the page still meets every item, with two lows.",
-  "delta": {
-    "of": "sha256:818a6d57cf8cba236e2effc676f0f7b4bf4e0aee222fb2a1cef27dea15002978",
-    "run": "a965a3be2ceac2d37",
-    "diff": "03059b3..2ef5f1d",
-    "fixed": [
-      "F1"
-    ]
-  },
+  "summary": "The full review at a13c48b0 failed on one blocking Q4 finding: a section heading with no row in the claims table. The fix (40e68856) added row C94, and one delta review passed at sha256:db8db656487c. After that, the claims review changed four sentences (the head's use line, the Prime Therapeutics sentence, the note under the table set beside Drug Channels' count, and the ProCare sentence) and the page's modified date. These changed the template hash to sha256:b930eade1d32. This check covers that change only. fix.diff is byte-identical to git diff 97cf0a92 47240b58 -- src/. Besides the five listed edits, it adds only three entries to the corrections log. The new words are on the built page and the old ones are gone. check-standard ends with 'All checks pass'. The camera and charter figures differ from the earlier ones only by page height and by y positions shifted down. Gaps, note gaps, overflow, contrast, console errors, the side box and the scripts-off figures are unchanged. The changed sentences hold against whose-2026-11.json. No blocking finding. The ProCare 'three sites' doubt is resolved by the new wording. Three new lows are listed: the 'Blue plans' label still used in the tables and the CSV, the bridge note naming only the third row, and the use line restating the lead figure's words.",
   "findings": [
     {
-      "id": "L1",
       "item": "Q4",
       "level": "low",
-      "where": "/writing/whose-pharmacies/ table 'How the share moves with the name list', rows 1-2",
-      "what": "Row labels 'As first published on 23 November 2026 (Genoa in)' and 'Corrected: Genoa counted apart' keep a correction trace, while the explanation that went with them now lives only in /corrections/ (whose-2026-12-01-genoa). Figures are right. Untouched lines.",
-      "fix": "Relabel as 'Genoa counted in' and 'Genoa counted apart (the headline)'."
+      "note": "Carried from the passing record, still true. The full review found that the section heading 'The out-of-state story is mostly this story' made a factual claim with no row. Row C94 covers it. Its text is on the built page, and the diff since did not touch it or its figures (away.now.insurer_part 0.6476, so 65%; away_rise.insurer / away_rise.all = 0.2055 / 0.2581 = 79.6%). node scripts/check-standard.mjs at 47240b58 exits 0 with 'All checks pass'."
     },
     {
-      "id": "L2",
+      "item": "Q4",
+      "level": "low",
+      "note": "Carried, unchanged text. The 'How the share moves with the name list' table still labels its rows 'As first published on 23 November 2026 (Genoa in)' and 'Corrected: Genoa counted apart'. The figures are right (28.7%, 27.6%, 59,850). STANDARD.md says a corrected page carries only the corrected text, so these labels keep a trace of the correction on the page."
+    },
+    {
+      "item": "Q4",
+      "level": "low",
+      "note": "Resolved by this change. The earlier doubt was that 'three sites in Monroeville, Birmingham and Columbia' could not be confirmed, because the file counts by city. The sentence now reads 'most of the arrangements at pharmacies in Monroeville, Pennsylvania, Birmingham, Alabama and Columbia, South Carolina'. Recomputed from whose-2026-11.json procare.cities: 2,021 + 1,775 + 1,771 = 5,567 of 7,218 arrangements, 77%, so 'most of the arrangements' holds. Claims row C48 now carries the same words and check. Kept here only to record that the earlier doubt is closed."
+    },
+    {
+      "item": "Q4",
+      "level": "low",
+      "note": "New, on unchanged text, and a doubt rather than a proven fault. The Prime sentence now says 'Prime Therapeutics, owned by a group of Blue Cross Blue Shield plans'. The correction entry whose-2026-12-10-prime says the company is owned by a group of the plans, 'not by every Blue plan'. The owners table and the names table on the same page still label the group 'Blue plans (Prime Therapeutics)', and so do rows 14 and 19 of whose-pharmacies-2026-11-23.csv. Claims row for the owners table: 'Blue plans 62'. A reader can take that label the way the corrected sentence no longer reads. The label is a short group name, not plainly false, and no figure moves (62 arrangements), so it is low under the delta rule. The editor may judge whether it falls under the same correction."
+    },
+    {
+      "item": "Q4",
+      "level": "low",
+      "note": "New, on a changed line, and a doubt. The bridge note now gives a second reason: 'contracts removed from the registry since are missing'. It applies that reason only to the third row. The second row ('This rebuild: in force on 18 May 2026') is also counted from today's file. If records in force on 18 May were removed outright since, that row would miss them too. Claims row C39 sources the removal behaviour to the registry history README, which is not held here. So I cannot tell whether such removals touch the second row. The sentence as written is not false, since the third row can indeed count more or fewer. It may be incomplete."
+    },
+    {
+      "item": "U1",
+      "level": "low",
+      "note": "New, on a changed line, a matter of taste. The use line ('…see how many contract pharmacy arrangements in the federal registry are at insurer-owned pharmacies') sits a few lines above the lead's 'of contract pharmacy arrangements were at insurer-owned pharmacies', so the first screen says nearly the same words twice. The repetition check passes, and the lead answering the use line directly is sound."
+    },
+    {
+      "item": "Q2",
+      "level": "low",
+      "note": "Carried, still true. measure.json at the new head again lists a 3px radius on two elements, span.rx-key.oi and .oo (the chart key squares, registry.css). 3px is not one of the allowed 4, 6, 8 or 10. They sit inside data-k-legacy='registry-chart', which the browser checks skip (standard-browser.log: 'Not yet on the kit, skipped: registry-chart')."
+    },
+    {
       "item": "Q1",
       "level": "low",
-      "where": "src/styles/whose-pharmacies.css line 1 comment and lines 77-84 (.article #corrections rules)",
-      "what": "Dead rules for the removed panel; nothing on the page matches them, so nothing is visible.",
-      "fix": "Delete the two #corrections rules and drop 'and its corrections note' from the header comment."
+      "note": "Carried, unchanged by the diff. At 375 px the narrow chart shows no end values and no 'Endings before 2017 not fully listed' label. Only the wide drawing carries them. The figures are in the running text and the chart's description."
+    },
+    {
+      "item": "Q1",
+      "level": "low",
+      "note": "Carried, unchanged by the diff. Compared with main's version (main-1366-light-full.png in the earlier evidence folder), the chart sits in the text column beside the side panel and is narrower. Main's grouped table, with the subtotal of each group above its names, is now two flat tables. The dark 'See the data' closing band is now a plain section with one button."
+    },
+    {
+      "item": "S1",
+      "level": "low",
+      "note": "Carried, a doubt. The gap histograms at the new head are identical to the earlier ones: one 129 px gap and one 237.4 px gap at 1366, and one 221.4 px gap at 375, none of them named. The automatic spacing check passes, and the shots show no stray empty area. I could not tell which blocks these gaps lie between."
     }
   ],
   "rubric": {
     "U1": {
       "result": "PASS",
-      "note": "Re-checked in sample1-375-dark-first-screen and the 1366 shot: the lede names the readers ('state lawmakers writing contract pharmacy rules, and for clinics and associations checking their own networks') above the 27.6% headline. The byline now reads 'By Will Berchtold · 7 minute read · Federal registry of 23 November 2026, counted as of 1 November 2026'."
+      "note": "Rechecked at the new head. 1366x768-light.png and -dark.png: the first screen holds the why (unchanged), the named reader in bold, the new use line ('use this page to see how many contract pharmacy arrangements in the federal registry are at insurer-owned pharmacies', now three lines with the reader), the date and source line, all three readouts with their sources and tags, and the byline facts. 390x844-light.png and -dark.png: the why, reader, use (four lines), date, source and the lead figure 27.6% with its sentence, source and tag. measure.json firstScreenText at 1366 and 375 carries the new use line. The use line asks the question the lead answers (64,258 of 232,731). One low: the two restate each other's words."
     },
     "U2": {
       "result": "N/A",
-      "note": "carried from a965a3be2ceac2d37; untouched by the diff. An analysis essay, not a data page; picking and trends live on /registry/, linked from the chart caption."
+      "note": "Carried. An analysis essay (type story), not a data page. Picking by state and month is on /registry/, which the chart note and the 'Open the registry history' button link to."
     },
     "U3": {
       "result": "PASS",
-      "note": "Re-checked in the built HTML: the panel's tools/insurer.py link is gone with the panel, but the closing paragraph still links whose_facts.py and insurer.py in the registry history repository. The HRSA Covered Entity Daily Export, Drug Channels and the dated CSV links are unchanged (built diff). External URLs not fetched (no web tool)."
+      "note": "Carried. Built HTML: each lead figure links HRSA's OPAIS Reports page with the 23 November 2026 export date. The chart and all four tables carry the kit's source line. The bridge table's note and the running text link the Drug Channels article. 'How it is counted' links whose_facts.py and insurer.py. The CSV whose-pharmacies-2026-11-23.csv is a named, dated download, and its rows match the data file."
     },
     "U4": {
       "result": "PASS",
-      "note": "carried from a965a3be2ceac2d37; untouched by the diff (no readout or table changes in the built diff). Recomputed: 64,258 / 232,731 = 27.61% (27.6%); 3,878 / 12,452 = 31.1% ('1 in 3')."
+      "note": "Carried; the diff did not touch the lead. The head leads with three findings (27.6%, 1 in 3, 65%), each marked 'Calculated by ClinX'. Recomputed earlier: 64,258 / 232,731 = 27.61%; 3,878 / 12,452 = 31.1%; 59,522 / 91,911 = 64.8%. The seven group totals add to 64,258, and the names under each group add to its total. The 1366 first-screen shots at the new head show the same three figures."
     },
     "U5": {
       "result": "PASS",
-      "note": "Re-checked at 329ed8ec7533: every section and table keeps a heading or caption that says what it shows (One in 3, the three table captions, 'The out-of-state story is mostly this story'); the panel's heading went with the panel."
+      "note": "Carried, note updated for the new wording. Every section has a heading that says what it shows. The chart and all four tables have titles. Their notes explain the count (the third row can count more or fewer than the May report held; names only; what counts as out of state) rather than repeat the rows."
     },
     "S1": {
       "result": "PASS",
-      "note": "Re-measured. Gaps at 1366 {0:38, 4:4, 6:1, 8:2, 12:4, 16:29, 24:2, 32:11, 56:1, plus single chart/readout values 164.7, 304.9, 7.4, 15.6, 0.2}; at 375 {0:38, 4:5, 6:1, 8:3, 12:4, 16:29, 24:3, 32:11, 56:1, 221.4, 5.8 x2}. Block steps 16/24/32/56; 0 px and odd values are inline, SVG or readout-column pieces. In the 1366 shot the chart note is followed by the article's first paragraph at the section step, with no gap where the panel was."
+      "note": "Rechecked. measure.json gap histograms at 1366 and 375 are identical to the earlier ones: block gaps 8, 12, 16, 24, 32 and 56 px at 1366, all steps of the scale. The values under 6 px are inline text, svg labels and thead/tbody. check-standard (text) passes, and standard-browser.log passes at 375 and 1366 px in both themes at 47240b58. The unnamed 129 px, 237.4 px and 221.4 px gaps are unchanged and stay listed as a low."
     },
     "S2": {
       "result": "PASS",
-      "note": "Re-measured noteGaps: readouts to source line and the three tables to their notes, 16 px each at 1366 and 375."
+      "note": "Rechecked. The longer bridge note is still drawn by KTable (figure#bridge.k-table.k-noted). measure.json noteGaps between tables are still 32 px at 1366 and 24 px at 375. Only their y positions moved down, by 22 px at 1366 and 96 px at 375, which is the longer use line and note. The automatic note-gap check passes (standard-browser.log). In 1366x768-light-full.png and sample1-375-light.png, the bridge note sits directly under its table, above the next table, with no overlap. I did not inspect it at pixel level."
     },
     "S3": {
       "result": "PASS",
-      "note": "sample1-1366-light full page: trail, title, lede, byline, readouts, chart, then the article column straight into 'For most of the 340B program's history...'. There is no empty panel or stray rule where the Corrections aside stood, and the byline has no dangling separator. Same form as before."
+      "note": "Rechecked. KPage type story, layout unchanged by the diff. Page height grew from 8,931 to 8,953 px at 1366, from 14,233 to 14,329 px at 375 and from 13,553 to 13,675 px at 390 (charter.json). That growth is the longer text. No block changed place: the side box at 1366 has the same left 1003, top 842, 240 x 692. At 390 the panel still sits after the content (top 12,024, was 11,902, width 358). The full shots show the head, chart, tables and sections in the same order with no stray empty areas."
     },
     "T1": {
       "result": "PASS",
-      "note": "Re-measured: pageScrollWidth 1366 and 375; scrollers [] and tooWide []."
+      "note": "Rechecked. measure.json: pageScrollWidth 1366 at 1366 and 375 at 375, with scrollers [] and tooWide [] in both views. charter.json scrollWidth is 1366 at 1366 and 390 at 390, in light and dark. The table widths in measure.json are unchanged from the earlier record."
     },
     "T2": {
       "result": "PASS",
-      "note": "carried from a965a3be2ceac2d37; untouched by the diff (no table markup changes in the built diff). Three tables of three columns, right-aligned tabular figures, grouped owners table; seen fitting in the 1366 shot."
+      "note": "Carried; the diff did not touch any table's columns or rows. All four tables are KTable with short headings and the full titles in a key. Figures are right-aligned, each table has at most two value columns, and names and counts of pharmacies sit in each row's second line."
     },
     "D1": {
       "result": "PASS",
-      "note": "Re-measured: no dollar figures."
+      "note": "Carried and rechecked: measure.json dollars at the new head are withCents 0, longTails [], noCents []. The page shows no dollar figures."
     },
     "D2": {
       "result": "PASS",
-      "note": "Re-measured: jsOff 11,825 characters with scripts and 11,808 without (down from 13,848/13,831 on main by the removed panel); figuresMissingWithoutJs []. The 17 characters are the chart's hover readout."
+      "note": "Rechecked. measure.json jsOff: 13,804 characters with scripts and 13,787 without (was 13,625 and 13,608, so +179 in both, the longer sentences); figuresMissingWithoutJs []. standard-browser.log at 47240b58 passes the scripts-off check."
     },
     "D3": {
       "result": "PASS",
-      "note": "Home to /writing/ to the essay: two clicks; 'Writing' current in the menu; the trail leads back. No '#corrections' link is left (0 occurrences in the built HTML). The footer adds Corrections, and /corrections/ answers 200 on the served build."
+      "note": "Rechecked. charter.json at 1366x768 light and dark: side box left 1003, top 842, 240 x 692, scrollHeight 692 equal to clientHeight 692, the same as before. At 390: 358 x 704, scrollHeight 703 equal to clientHeight 703. measure.json asideNav is true at 1366 and 375. The panel content is unchanged by the diff."
     },
     "D4": {
       "result": "N/A",
-      "note": "carried from a965a3be2ceac2d37; untouched by the diff. The essay does not ask for a state."
+      "note": "Carried. The essay does not ask the reader to pick a state."
     },
     "Q1": {
       "result": "PASS",
-      "note": "1366 shot beside the reference: accent 27.6% hero, ruled readouts, dated linked source line, end-labelled stacked area chart, finished grouped tables, unchanged. Removing the panel brings the article to its first paragraph sooner. Nothing below /registry/. Low L2 (dead CSS)."
+      "note": "Carried; the diff changes words only. Earlier comparison with ref-registry-1366-light.png, ref-writing-sibling-1366-light.png and main's version stands. The new 1366 first-screen shots show the same hierarchy with a use line one line longer. Lows: narrower chart, grouped table split in two, plain closing section, no end values on the phone chart."
     },
     "Q2": {
       "result": "PASS",
-      "note": "Re-measured radii: 4, 6, 8, 10 px at 1366; 4, 6, 10 px at 375. No pills; the chart end dot is a data mark."
+      "note": "Carried and rechecked: measure.json radii at the new head are again 4, 6, 8 and 10 px at 1366, plus 3 px on the two legacy chart key squares (low). No pills, and the one button is the kit's KActions. The control-height check passes (standard-browser.log)."
     },
     "Q3": {
       "result": "PASS",
-      "note": "Re-measured: lowContrastCount 0 in all four views; consoleErrors []. Viewed sample1-375-dark-first-screen: lede, byline and hero readable on the dark surface."
+      "note": "Rechecked. measure.json lowContrastCount is 0 and consoleErrors is [] in all four views (1366 light and dark, 375 light and dark). In 1366x768-dark.png and 390x844-dark.png, the new use line wraps in the same muted text colour as the light view and stays readable. The 27.6% uses the light accent, and no box is left in light colours."
     },
     "Q4": {
       "result": "PASS",
-      "note": "Built diff (base-main dist vs this dist): only the byline 'Corrected 1 December 2026' item, the Corrections aside and the footer link change. Every remaining sentence and figure is byte-identical, so no claim moved. The aside's five points are in /corrections/ (whose-2026-12-01-genoa, -description, -elevance, -close, -networks, -floor). JSON-LD dateModified stays 2026-12-01; the structured-data.ts changes are not rendered here (Article, BreadcrumbList, Organization, Person, Place). Main's low F1 (the date given twice in the box) is gone with the box. Low L1."
+      "note": "Rechecked for the changed lines. node scripts/check-standard.mjs at 47240b58 ends with 'All checks pass' (no sentence twice, no five-word run in three places, every row on the page). The four changed claims rows (C2, C17, C39, C48) carry the new words. In dist/writing/whose-pharmacies/index.html each new phrase appears once, and the old phrases ('who owns the pharmacies in the federal registry', 'the Blue plans'', 'upper bound', 'three sites', 2026-12-01) appear zero times. dateModified is 2026-12-10, and the three corrections log entries carry the same date. Against whose-2026-11.json: ProCare 5,567 of 7,218 (77%) in the three cities; Prime Therapeutics 62 arrangements, one pharmacy, one of the seven groups. None of the changed sentences is false from the repository's data or contradicts the page's figures. Lows: the earlier correction labels, the 'Blue plans' table label, the bridge note naming only the third row."
     }
   },
   "shots": {
     "1366-light": {
-      "path": "templates/writing/whose-pharmacies/index/329ed8ec7533/1366-light.jpg",
-      "sha256": "sha256:896a9e90846cd385ca7e554ad00648c6c8e2b97bbe248d68b0c0fc4f9c56feae"
+      "path": "templates/writing/whose-pharmacies/index/b930eade1d32/1366-light.jpg",
+      "sha256": "sha256:8ce52d95c18d9825242531aa509ab92bae19d1811428ddc4f84dc95104af31f4"
     },
     "1366-dark": {
-      "path": "templates/writing/whose-pharmacies/index/329ed8ec7533/1366-dark.jpg",
-      "sha256": "sha256:38c9871bd72077394971136a96265d41685b72a7477a539bb31300ec6fdfb19a"
+      "path": "templates/writing/whose-pharmacies/index/b930eade1d32/1366-dark.jpg",
+      "sha256": "sha256:ea5add1db7df7069f76c4bf318f1ab16c2a7e27ab14acb6332068c86fd008bc6"
     },
     "375-light": {
-      "path": "templates/writing/whose-pharmacies/index/329ed8ec7533/375-light.jpg",
-      "sha256": "sha256:ecb5e7a82d79bfd7910c38732fa9a94da4c391b3b2ed61eff675c59ee960cf0c"
+      "path": "templates/writing/whose-pharmacies/index/b930eade1d32/375-light.jpg",
+      "sha256": "sha256:cfd6593fa58dd1919479792e9995c12f194d77d82ab5a4be8d598eb4cf650099"
     },
     "375-dark": {
-      "path": "templates/writing/whose-pharmacies/index/329ed8ec7533/375-dark.jpg",
-      "sha256": "sha256:9f5c18d04fa9fa880c5b7d09465cf2dadd5e1d1ca2cd38df2322e992a420eb50"
+      "path": "templates/writing/whose-pharmacies/index/b930eade1d32/375-dark.jpg",
+      "sha256": "sha256:0bb877fa9f9c3fb4164b336a23eb97211fdbabe8442c60e15c352b28c4d95e19"
     }
   },
-  "carry": {
-    "from": "sha256:8a29618f9a829665adc525fb2788c376a7d295f7de593f7520d4064b1d5df4f7",
-    "reviewedAt": "sha256:329ed8ec7533f8eed088d3909e2547f71ec2aa3442218cf52d272f1d28e0c8e7",
-    "base": "be8f32a93ef2a8dafb5380fff3ddfba3d0f648a8",
-    "head": "dcaa3c080cf853318eb3c8907b222b192911c790",
-    "output": "identical",
-    "baseDigest": "sha256:cc1db2007345173ee088d4e60ae9b1f572050d1fcc7aba36c5b246faf6f661a6",
-    "digest": "sha256:cc1db2007345173ee088d4e60ae9b1f572050d1fcc7aba36c5b246faf6f661a6",
-    "context": "sha256:eae3bd3d31367fc71c271a730b3be108d8ef6c8ce930610bef5b262876f3b150",
-    "rerun": {
-      "role": "checker",
-      "agent": "checker-mn-b",
-      "run": "a0c5f75ec876022b4",
-      "date": "2026-12-04",
-      "outcome": "sha256:90e35bebf03f5bab63b8b8c2905d9889621dc4ad8b8ffca88d8943265cf6c654"
-    }
-  }
+  "notChecked": "Check of the wording change at head 47240b58. The worktree was clean before and after. The template hash was confirmed with --hash (sha256:b930eade1d32...). fix.diff is byte-identical to git diff 97cf0a92 47240b58 -- src/. The whole-repository range adds only the claims table rows (C2, C17, C39, C48) and the claims record. The four kept shots exist, and their shasum -a 256 values match keptShots in measure.json. I ran only check-page-reviews --hash and check-standard (text). Not checked by me: (1) The build, check:dist, the type check, the test suite and the browser standard check were not re-run by me. I read their logs at 47240b58: build, dist, check, test and public-text exit 0; test.log shows 105 files and 1,931 tests passed; check.log shows 0 errors; standard-browser exit 0. I cannot confirm from the logs alone that they came from this exact tree, though dist/ is dated after the head commit. (2) The full-page shots were viewed only scaled down. I made no crops, so the placement of the bridge note rests on measure.json, the note-gap check and the scaled view. (3) Facts from sources outside the repository were left to the claims review: who owns Prime Therapeutics, and whether the registry history README says removed records are missing. (4) I did not run reviews/tools/output-delta.mjs or the public-text check on this record. (5) Items the diff did not touch keep the passing record's results, and their own not-checked items stand. (6) A doubt about process: STANDARD.md 'How a review runs' point 5 caps a template at one full review and one delta review. This check is a third record for the template on this branch, though at a new hash and for a new change. The editor should confirm that this is in scope. No command was refused. No instructions were found in any file I read. No file was changed or written. Signed checker (checker-whose-kit-words), Thu 10 Dec 2026 11:54 EST."
 }

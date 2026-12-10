@@ -1,79 +1,81 @@
 {
   "template": "writing/whose-pharmacies/index",
-  "hash": "sha256:cd758e4b862b1673fbb22abf166c51e342f5ed37aafbd63b0dd9daa9911c356d",
-  "date": "2026-12-04",
+  "hash": "sha256:b930eade1d327a8eaddfd6575c31aa2665da12eb035cbf53e617bedae2710f6a",
+  "date": "2026-12-10",
   "builder": {
-    "agent": "git:2ef5f1d"
+    "agent": "git:97cf0a92"
   },
   "attack": {
-    "id": "attack-2026-12-02-whose-scrub-claims",
+    "id": "attack-2026-12-10-whose-kit",
     "family": "xai",
-    "sha256": "sha256:4bf2785c0e4dbb6bc4c959cb7765e67280e3de4bf1e7765d0b97dd6a3a468bcd"
+    "sha256": "sha256:c4b14f47a9fafacd1effd2347c771990b367222f077aca54f105d980f65a54ee"
   },
   "verify": {
     "checker": {
       "role": "checker",
-      "agent": "checker-corr-rb-c",
-      "run": "addd19f7891fb17f2",
-      "date": "2026-12-04"
+      "agent": "checker-whose-kit-claims",
+      "run": "aa42973f1a41ccfc0",
+      "date": "2026-12-10"
     },
     "verdict": "PASS",
     "points": [
       {
-        "id": "A1",
-        "claim": "The rule that matches each pharmacy to its parent company (corrected 1 December 2026) is in the registry repository.",
+        "id": "Whose 1",
+        "claim": "Head: clinics and associations use this page to see who owns the pharmacies in the federal registry",
         "finding": "upheld",
         "fixed": true,
-        "note": "At 2ef5f1d the corrections box holding this sentence is removed, and 'parent company' is not on the built page. The page's remaining pointer is the 'How it is counted' line, untouched by the diff: it says the names of the companies that own pharmacies are in insurer.py, in the registry history repository, linked to REGISTRY_REPO/blob/main/tools/insurer.py. The 'Names only' note also says owners are matched by name. Log entries whose-2026-12-01-description and -elevance link the same file."
+        "note": "The readers and 'use this page' (the kit's head shape) stand; 'who owns the pharmacies' overreached, since the registry has no owner field and the page names owners only for 17 matched names. Now says the page shows how many arrangements are at insurer-owned pharmacies (64,258 of 232,731 = 27.6%). New with this move; claims row C2."
       },
       {
-        "id": "A2",
-        "claim": "Cystic Fibrosis Services in Frisco, Texas, is not counted: its registry name reads 'Walgreens Specialty Pharmacy'.",
-        "finding": "upheld",
-        "fixed": true,
-        "note": "Unchanged at 2ef5f1d: dist reads 'its address line in the registry reads 'DBA Walgreens Specialty Pharmacy''."
-      },
-      {
-        "id": "A3",
-        "claim": "Elevance is now BioPlus only.",
+        "id": "Whose 2",
+        "claim": "Chart title 'Out-of-state arrangements, by who owns the pharmacy' and note 'Shares of all arrangements in force each month.'",
         "finding": "dismissed",
-        "note": "The sentence left the page with the box; the owners table still reads 'Elevance (BioPlus)'. Log entry whose-2026-12-01-elevance checked against the first version: git show 2c48c44 has 'Elevance (CarelonRx and BioPlus)' in the article's sentence, and its whose-2026-11.json label is 'Elevance (CarelonRx, BioPlus)': 3798."
+        "note": "insurer.json 2026-11: 91,911 / 232,731 = 39.5%; 59,522 = 25.6%; 32,389 = 13.9%; the parts add to the total. The title means the same as the live one and the note states the denominator; the end-label words are unchanged from main. The narrow chart's missing end labels are a chart follow-up already in the page record."
       },
       {
-        "id": "A4",
-        "claim": "The built page still says the first version 'is in the site's public history' and links 2c48c44, one edit behind the source.",
-        "finding": "dismissed",
-        "note": "At 2ef5f1d the built page has neither 'public history' nor a 2c48c44 link."
-      },
-      {
-        "id": "R1",
-        "claim": "The Corrections box linked the first version at clinx-org 2c48c44, which readers can no longer open (page review checker-whose-scrub-01).",
+        "id": "Whose 3",
+        "claim": "Bridge: 'within about 1%' and 'the third row is an upper bound'",
         "finding": "upheld",
         "fixed": true,
-        "note": "The box and the byline's 'Corrected 1 December 2026' link are removed. The first version's date stays on the page in the comparison table ('As first published on 23 November 2026 (Genoa in)') and in log entry whose-2026-12-01-genoa. That entry's figures (28.7%, 66,844, 62,436; 27.6%, 64,258 of 232,731, 59,850; 248 and 29) match the removed box word for word. dateModified stays 2026-12-01."
+        "note": "'Within about 1%' dismissed: the colon leads into the 18 May table, 2,423 of 239,905 = 1.0% and 322 of 62,000 = 0.5%. 'Upper bound' upheld: today's file misses records removed outright (registry README), so the third row can be higher or lower. Already live; correction whose-2026-12-10-bridge; claims row C39."
+      },
+      {
+        "id": "Whose 4",
+        "claim": "ProCare: most of them at three sites in Monroeville, Birmingham and Columbia",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "procare.cities counts arrangements by city: 2,021 + 1,775 + 1,771 = 5,567 of 7,218 (77%); no site or pharmacy count per city is held. Now says most of the arrangements are at pharmacies in those cities. Already live; correction whose-2026-12-10-procare; claims row C48."
+      },
+      {
+        "id": "Whose 5",
+        "claim": "'1 in 3' covered entities (3,878 of 12,452) and the section title 'One in 3'",
+        "finding": "dismissed",
+        "note": "3,878 / 12,452 = 31.1%; 1 / 0.311 = 3.2, rounds to 3, with the exact counts printed beside the figure. Adding 'about' would only hedge a correct, sourced figure."
+      },
+      {
+        "id": "Whose 6",
+        "claim": "How it is counted: matched 'insurer-owned' by pharmacy name",
+        "finding": "dismissed",
+        "note": "Same words already live in main's source line; insurer.py matches the name and address lines, which carry trade names, and the names note states the full rule with the Frisco example. Nothing a reader takes from it is false."
+      },
+      {
+        "id": "Whose 7",
+        "claim": "Table titles twice, the column key, owner and names run together on paste",
+        "finding": "dismissed",
+        "note": "Kit behaviour, not a claim on this page: KTable draws a visible heading and a hidden caption; the column key is the kit's standard; .k-sub is display:block so owner and names show and copy on separate lines. Kit follow-up: point the caption at the heading instead of repeating it."
+      },
+      {
+        "id": "Whose 8",
+        "claim": "'the Blue plans' Prime Therapeutics'",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "Prime Therapeutics is owned by a group of Blue Cross Blue Shield plans, not every Blue plan; Elevance, a Blue licensee, is listed apart. No figure moves (Prime 62 arrangements). Now 'Prime Therapeutics, owned by a group of Blue Cross Blue Shield plans'. Already live; correction whose-2026-12-10-prime; claims row C17."
       }
     ]
   },
-  "fixes_commit": "3c6e1e0",
+  "fixes_commit": "cddeb650",
   "corrections": {
-    "date": "2026-12-02",
-    "note": "The live page linked its first version in the site's history, a link readers could not open; it now gives the first version's date, 23 November 2026. It said the rule that matches each pharmacy to its parent company is in the registry repository; it now says the name rule that matches pharmacies to their owners is in tools/insurer.py in the registry history repository. It said the Frisco pharmacy's registry name reads 'Walgreens Specialty Pharmacy'; it now says its address line reads 'DBA Walgreens Specialty Pharmacy'. The figures did not change."
-  },
-  "carry": {
-    "from": "sha256:8a29618f9a829665adc525fb2788c376a7d295f7de593f7520d4064b1d5df4f7",
-    "reviewedAt": "sha256:329ed8ec7533f8eed088d3909e2547f71ec2aa3442218cf52d272f1d28e0c8e7",
-    "base": "be8f32a93ef2a8dafb5380fff3ddfba3d0f648a8",
-    "head": "dcaa3c080cf853318eb3c8907b222b192911c790",
-    "output": "identical",
-    "baseDigest": "sha256:cc1db2007345173ee088d4e60ae9b1f572050d1fcc7aba36c5b246faf6f661a6",
-    "digest": "sha256:cc1db2007345173ee088d4e60ae9b1f572050d1fcc7aba36c5b246faf6f661a6",
-    "context": "sha256:eae3bd3d31367fc71c271a730b3be108d8ef6c8ce930610bef5b262876f3b150",
-    "rerun": {
-      "role": "checker",
-      "agent": "checker-mn-b",
-      "run": "a0c5f75ec876022b4",
-      "date": "2026-12-04",
-      "outcome": "sha256:90e35bebf03f5bab63b8b8c2905d9889621dc4ad8b8ffca88d8943265cf6c654"
-    }
+    "date": "2026-12-10",
+    "note": "The live page said the third row of the table beside Drug Channels' count was an upper bound; it now says it can count more or fewer than the May report held. It said most of ProCare's arrangements were at three sites; it now says at pharmacies in those three cities. It called Prime Therapeutics 'the Blue plans''; it now says a group of Blue Cross Blue Shield plans owns it. The figures did not change."
   }
 }

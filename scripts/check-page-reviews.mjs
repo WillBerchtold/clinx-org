@@ -553,7 +553,17 @@ export function provenanceProblems(root, cited, { sweepBase = SWEEP_BASE, mainRe
 // digest to `digest`, and each hunk's new text is in its file. A later shared change or data refresh is governed by its own review, as for any record.
 // It fails closed when git history or dist/ is missing.
 
-export const CARRY_OUTPUTS = ['identical', 'reworded', 'display'];
+export const CARRY_OUTPUTS = ['identical', 'reworded', 'display', 'restyled'];
+// The render comparison (reviews/tools/render.mjs; README.md, "Restyled pages and carries within a change"):
+// every page of the unit, opened from both builds in each of the four views the page review shoots. It runs
+// where the comparison is made, never in the gate (no browser there): the checker's re-run attests it, as it
+// attests the base build. "same": screenshot, computed styles and boxes of every element identical. "layout":
+// the same elements with the same style rules (computed styles less the sizes that follow the text), and no
+// sideways scroll in the change's build; the words may reflow.
+export const RENDER_VIEWS = ['1366-light', '1366-dark', '375-light', '375-dark'];
+export const RENDER_MODES = ['same', 'layout'];
+/** A unit with more pages than this is not rendered: its change is a full review. */
+export const RENDER_MAX_PAGES = 60;
 const HEX40 = /^[0-9a-f]{40}$/;
 const SHA256 = /^sha256:[0-9a-f]{64}$/;
 
@@ -749,6 +759,90 @@ function csvCells(file, a, b, hunks) {
     }
   }
   return null;
+}
+
+// Restyled pages (reviews/README.md, "Restyled pages and carries within a change"). The build groups CSS into
+// files named by their content, so a stylesheet change elsewhere can rename or regroup the files a page links to
+// while the page looks exactly the same. Such a page differs only in its <head>, only by its stylesheet tags:
+// <link rel="stylesheet" href="/…"> (a file of this site) and <style> blocks, with the whitespace after each.
+// Everything else, the whole <body> included, is byte-identical. Whether it still looks the same is for the
+// render comparison, never assumed.
+const STYLE_TAG = /(?:<link\b[^>]*>|<style\b[^>]*>[\s\S]*?<\/style\s*>)\s*/gi;
+const isStylesheetTag = (t) => /^<style\b/i.test(t) || (/\srel\s*=\s*(["']?)stylesheet\1[\s>/]/i.test(t) && /\shref\s*=\s*(["'])\/(?!\/)[^"'<>]*\1/i.test(t));
+/** The page's stylesheet tags, old and new, when they are its only difference; else null. */
+export function restyleRun(file, a, b) {
+  const split = (s) => {
+    const end = s.search(/<\/head\s*>/i);
+    if (end < 0) return null;
+    const tags = [];
+    const head = s.slice(0, end).replace(STYLE_TAG, (all) => {
+      const tag = all.trimEnd();
+      if (!isStylesheetTag(tag)) return all;
+      tags.push(tag);
+      return '';
+    });
+    return { head, tags, rest: s.slice(end) };
+  };
+  const x = split(a);
+  const y = split(b);
+  if (!x || !y || x.head !== y.head || x.rest !== y.rest) return null;
+  if (x.tags.join('\n') === y.tags.join('\n')) return null;
+  return { file, old: x.tags, new: y.tags };
+}
+
+/** Problems with a carry's render comparison (carry.render) for the mode the carry needs. */
+export function renderProblems(r, mode) {
+  if (!r || typeof r !== 'object' || Array.isArray(r)) return [`carry.render must be the render comparison of reviews/tools/output-delta.mjs (mode "${mode}")`];
+  if (r.mode !== mode) return [`carry.render.mode must be "${mode}"`];
+  if (JSON.stringify(r.views) !== JSON.stringify(RENDER_VIEWS)) return [`carry.render.views must be ${RENDER_VIEWS.join(', ')}`];
+  if (!SHA256.test(r.sheets ?? '')) return ['carry.render.sheets must be the sha256 of the stylesheets the pages link to in the change\'s build'];
+  if (!Array.isArray(r.pages) || r.pages.length > RENDER_MAX_PAGES) return [`carry.render.pages must list every page of the unit (at most ${RENDER_MAX_PAGES})`];
+  const shot = (v) => v && Number.isInteger(v.elements) && v.elements > 0 && Number.isInteger(v.scroll) && ['rules', 'styles', 'boxes', 'png'].every((k) => SHA256.test(v[k] ?? ''));
+  for (const pg of r.pages) {
+    if (!pg || !nonEmpty(pg.file) || !/\.html$/i.test(pg.file) || !Array.isArray(pg.views) || JSON.stringify(pg.views.map((v) => v?.view)) !== JSON.stringify(RENDER_VIEWS)) return ['carry.render.pages must each be { file, views: one entry per view, in order }'];
+    for (const v of pg.views) {
+      if (!shot(v.base) || !shot(v.head)) return [`carry.render for ${pg.file} at ${v.view} must give, for base and head, elements, scroll and the sha256 of rules, styles, boxes and png`];
+      const width = Number(v.view.split('-')[0]);
+      if (mode === 'same' && JSON.stringify(v.base) !== JSON.stringify(v.head)) return [`${pg.file} does not render the same at ${v.view}: a restyled carry needs every view identical (screenshot, computed styles, boxes)`];
+      if (mode === 'layout' && (v.base.elements !== v.head.elements || v.base.rules !== v.head.rules)) return [`${pg.file} changed its layout at ${v.view} (its elements or their style rules): a full review`];
+      if (mode === 'layout' && v.head.scroll > width) return [`${pg.file} scrolls sideways at ${v.view} in the change's build (${v.head.scroll} px): a full review`];
+    }
+  }
+  return [];
+}
+
+/** The sha256 of every stylesheet of this site the unit's pages link to (path and content), or null when one is
+ *  missing. A carry that rests on the render comparison records it (carry.render.sheets), so a later change to a
+ *  stylesheet file is seen even where it keeps its name. */
+export function sheetsDigest(dist, files) {
+  const seen = new Set();
+  for (const f of files.filter((x) => /\.html$/i.test(x))) {
+    const text = readFileSync(join(dist, f), 'utf8');
+    const head = text.slice(0, Math.max(0, text.search(/<\/head\s*>/i)));
+    for (const m of head.matchAll(/<link\b[^>]*>/gi)) {
+      if (!isStylesheetTag(m[0])) continue;
+      seen.add(/\shref\s*=\s*(["'])(\/[^"'<>]*)\1/i.exec(m[0])[2].split(/[?#]/)[0]);
+    }
+  }
+  const rows = [];
+  for (const href of [...seen].sort()) {
+    const file = join(dist, decodeURIComponent(href));
+    if (!existsSync(file)) return null;
+    rows.push(`${href}\n${sha(readFileSync(file))}`);
+  }
+  return sha(rows.join('\n'));
+}
+
+/** Problems with a carry's render comparison against the build: it covers exactly the unit's HTML pages. */
+function renderFilesProblems(r, files, dist) {
+  if (!Array.isArray(r?.pages) || !RENDER_MODES.includes(r?.mode)) return [`carry.render must be the render comparison of reviews/tools/output-delta.mjs (mode ${RENDER_MODES.join(' or ')})`];
+  const shape = renderProblems(r, r.mode);
+  if (shape.length) return shape;
+  const html = files.filter((f) => /\.html$/i.test(f)).sort();
+  const got = r.pages.map((pg) => pg.file).sort();
+  if (JSON.stringify(html) !== JSON.stringify(got)) return [`carry.render must cover every page of the unit and no other (${html.length} built, ${got.length} rendered): compare the builds again with reviews/tools/output-delta.mjs`];
+  if (r.sheets !== sheetsDigest(dist, files)) return ['the stylesheets the pages link to are not the ones rendered (carry.render.sheets): compare the builds again with reviews/tools/output-delta.mjs'];
+  return [];
 }
 
 // Display-only changes (reviews/README.md, "Display-only changes"). A change may declare the one pattern its
@@ -1109,6 +1203,7 @@ export function compareOutputs(baseDist, headDist, baseFiles, headFiles, { stamp
   }
   const hunks = [];
   const checksums = [];
+  const styles = [];
   let stamped = false;
   const MARK = '\u0000dataset-stamp\u0000';
   for (const f of headFiles) {
@@ -1137,18 +1232,28 @@ export function compareOutputs(baseDist, headDist, baseFiles, headFiles, { stamp
         if (ta === tb) continue;
       }
     }
-    const why = /\.html$/i.test(f) ? htmlRuns(f, ta, tb, hunks)
-      : /\.json$/i.test(f) ? jsonRuns(f, ta, tb, hunks)
-      : /\.csv$/i.test(f) ? csvRuns(f, ta, tb, hunks)
+    const own = [];
+    const why = /\.html$/i.test(f) ? htmlRuns(f, ta, tb, own)
+      : /\.json$/i.test(f) ? jsonRuns(f, ta, tb, own)
+      : /\.csv$/i.test(f) ? csvRuns(f, ta, tb, own)
       : `${f} differs, and only HTML, JSON and CSV files can be reworded`;
-    if (why) return { output: 'full', why };
+    if (!why) { hunks.push(...own); continue; }
+    // A page whose only difference is its stylesheet tags in <head> (the build regrouped its CSS files): restyled,
+    // which stands only with the render comparison showing the page the same (reviews/tools/output-delta.mjs).
+    const restyle = /\.html$/i.test(f) && !stamped && !checksums.length ? restyleRun(f, ta, tb) : null;
+    if (!restyle) return { output: 'full', why };
+    styles.push(restyle);
+  }
+  if (styles.length) {
+    if (hunks.length || stamped || checksums.length) return { output: 'full', why: `${styles[0].file} changed its stylesheet tags and other files changed their text: a restyled change keeps every word as it was` };
+    return { output: 'restyled', styles };
   }
   const st = { ...(stamped ? { stamp } : {}), ...(checksums.length ? { checksums } : {}) };
   return hunks.length ? { output: 'reworded', hunks, ...st } : { output: 'identical', ...st };
 }
 
 /** What an independent re-run of the comparison attests for one unit: its output, both digests and the hunks. */
-export const carryOutcome = (c) => sha(JSON.stringify({ output: c?.output, baseDigest: c?.baseDigest, digest: c?.digest, hunks: c?.hunks ?? [], ...(c?.stamp ? { stamp: c.stamp } : {}), ...(c?.checksums ? { checksums: c.checksums } : {}), ...(c?.covered ? { covered: c.covered } : {}), ...(c?.output === 'display' ? { pattern: c.pattern, wraps: c.wraps, site: c.site } : {}) }));
+export const carryOutcome = (c) => sha(JSON.stringify({ output: c?.output, baseDigest: c?.baseDigest, digest: c?.digest, hunks: c?.hunks ?? [], ...(c?.stamp ? { stamp: c.stamp } : {}), ...(c?.checksums ? { checksums: c.checksums } : {}), ...(c?.covered ? { covered: c.covered } : {}), ...(c?.output === 'display' ? { pattern: c.pattern, wraps: c.wraps, site: c.site } : {}), ...(c?.output === 'restyled' ? { styles: c.styles } : {}), ...(c?.render !== undefined ? { render: c.render } : {}) }));
 
 /** The endpoint unit that builds a file (its id), or null. */
 export function endpointOf(outputs, file) {
@@ -1283,6 +1388,8 @@ export function gitCommits(root) {
     /** The last commit on HEAD's first-parent line that changed the path (the one that landed it on main). */
     landing: (path) => git(['--literal-pathspecs', 'log', '--first-parent', '-1', '--format=%H', 'HEAD', '--', path])?.toString('utf8').trim() || null,
     lastChange: (path) => git(['--literal-pathspecs', 'log', '-1', '--format=%H', 'HEAD', '--', path])?.toString('utf8').trim() || null,
+    /** The commit where two lines of history meet (where a change left main), or null. */
+    mergeBase: (a, b) => git(['merge-base', a, b])?.toString('utf8').trim() || null,
     done: () => { for (const dir of copies.values()) if (dir) rmSync(dir, { recursive: true, force: true }); copies.clear(); caches.clear(); results.clear(); },
   };
 }
@@ -1341,6 +1448,15 @@ export function carryProblems(record, { kind, unitKind = kind, hashKind = unitKi
     if (r.site !== s.wraps) p.push('carry.review.site must be carry.site.wraps: the change\'s links as looked at');
     const doer = [record.builder?.agent, record.builder?.run].filter(nonEmpty).map(sameName);
     if ([r.agent, r.run].some((x) => nonEmpty(x) && doer.includes(sameName(x)))) p.push('the sample page was looked at by the agent that built the change');
+  } else if (c.output === 'restyled') {
+    // Only the page's stylesheet tags changed, and every page renders the same in every view, as the checker's
+    // re-run on the same two builds attests (carry.render, bound by rerun.outcome). Its words are the same, so
+    // nothing is reviewed again: the comparison is the proof.
+    if (c.baseDigest === c.digest) p.push('a restyled carry has a different output at base and head');
+    if (['hunks', 'review', 'stamp', 'checksums', 'wraps', 'pattern', 'site'].some((k) => c[k] !== undefined)) p.push('a restyled carry has no hunks, review, dataset stamp, checksums or links: its words are the same');
+    const tagsOk = (t) => Array.isArray(t) && t.every((x) => typeof x === 'string' && isStylesheetTag(x));
+    if (!Array.isArray(c.styles) || !c.styles.length || !c.styles.every((s) => s && nonEmpty(s.file) && /\.html$/i.test(s.file) && tagsOk(s.old) && tagsOk(s.new) && s.old.join('\n') !== s.new.join('\n'))) p.push('carry.styles must list each page whose stylesheet tags changed: { file, old, new }');
+    p.push(...renderProblems(c.render, 'same'));
   } else {
     if (c.baseDigest === c.digest) p.push('a reworded carry has a different output at base and head');
     if (!Array.isArray(c.hunks) || !c.hunks.length || !c.hunks.every((h) => h && nonEmpty(h.file) && typeof h.old === 'string' && typeof h.new === 'string' && h.old !== h.new)) p.push('carry.hunks must list each changed text run: { file, old, new }');
@@ -1366,9 +1482,20 @@ export function carryProblems(record, { kind, unitKind = kind, hashKind = unitKi
   // Git: the record passed at base, on the history of what is being checked, and only its hash and carry changed.
   const onHistory = gitAncestry(root, c.base, 'HEAD');
   if (onHistory !== true) return [onHistory === null ? `cannot confirm carry.base ${c.base.slice(0, 12)}: the repository's history is not here (check out with fetch-depth 0)` : `carry.base ${c.base.slice(0, 12)} is not in the history of the commit being checked`];
-  // The base is on main, where every record was gated: a commit earlier in the same change is not a base.
+  // The base is on main, where every record was gated, or a commit earlier in this same change, where its record
+  // was written (a page's second round: reviewed sentences fixed, or its stylesheets regrouped). From there only a
+  // page's or endpoint's own records carry, and a reworded page only with the render comparison showing its layout
+  // unchanged. The record itself is checked again here as any record is (it is the same apart from hash and carry).
   const onMain = gitAncestry(root, c.base, mainRef);
-  if (onMain !== true) return [onMain === null ? `cannot confirm that carry.base ${c.base.slice(0, 12)} is on main: ${mainRef} is not here (check out with fetch-depth 0)` : `carry.base ${c.base.slice(0, 12)} is not on main (${mainRef}): carry from the commit on main the change starts from`];
+  if (onMain === null) return [`cannot confirm whether carry.base ${c.base.slice(0, 12)} is on main: ${mainRef} is not here (check out with fetch-depth 0)`];
+  const inChange = onMain !== true;
+  if (inChange) {
+    if (mode === 'start' || unitKind === 'shared' || c.output === 'display') return [`carry.base ${c.base.slice(0, 12)} is not on main (${mainRef}): a shared record, a carried start or a display change carries only from the commit on main the change starts from`];
+    if (c.output === 'reworded') {
+      const rp = renderProblems(c.render, 'layout');
+      if (rp.length) return [`carry.base ${c.base.slice(0, 12)} is not on main (${mainRef}) but earlier in this change: a reworded carry from there needs the render comparison showing the layout unchanged (${rp[0]})`];
+    }
+  }
   const baseText = commits.show(c.base, recordRel);
   let baseRecord = null;
   try { baseRecord = baseText === null ? null : JSON.parse(baseText); } catch { /* reported below */ }
@@ -1397,10 +1524,20 @@ export function carryProblems(record, { kind, unitKind = kind, hashKind = unitKi
   let onMainRecord = null;
   try { onMainRecord = onMainText === null ? null : JSON.parse(onMainText); } catch { onMainRecord = undefined; }
   const same = (x, y) => x !== undefined && y !== undefined && JSON.stringify(x) === JSON.stringify(y);
-  const mainOk = onMainRecord === null
-    ? mode === 'start' && c.from === startHash && baseRecord === null
-    : same(onMainRecord, baseRecord) || same(onMainRecord, record);
-  if (!mainOk) return [`on main (${mainRef}), ${recordRel} is ${onMainRecord === undefined ? 'not readable' : onMainRecord === null ? 'not there' : 'neither the record at carry.base nor this carry'}: carry from the record on main, and never over a newer review there`];
+  // From a base earlier in the change: main's record is still the one the change started from (none, or the same),
+  // so no newer review landed on main meanwhile.
+  let atFork = null;
+  if (inChange) {
+    const fork = commits.mergeBase('HEAD', mainRef);
+    const forkText = fork ? commits.show(fork, recordRel) : null;
+    try { atFork = forkText === null ? null : JSON.parse(forkText); } catch { atFork = undefined; }
+  }
+  const mainOk = inChange
+    ? (onMainRecord === null && atFork === null) || same(onMainRecord, atFork)
+    : onMainRecord === null
+      ? mode === 'start' && c.from === startHash && baseRecord === null
+      : same(onMainRecord, baseRecord) || same(onMainRecord, record);
+  if (!mainOk) return [inChange ? `on main (${mainRef}), ${recordRel} changed since this change left main: merge main and review again, never carry over a newer review there` : `on main (${mainRef}), ${recordRel} is ${onMainRecord === undefined ? 'not readable' : onMainRecord === null ? 'not there' : 'neither the record at carry.base nor this carry'}: carry from the record on main, and never over a newer review there`];
   // The stamp and carry.covered are checked against the tree where the carried record was written (the working
   // tree while it is not committed, else the last commit that changed it), read from git: so they hold in every
   // later run, whichever commit is checked, and need no run on the landing commit.
@@ -1494,6 +1631,11 @@ export function carryProblems(record, { kind, unitKind = kind, hashKind = unitKi
   if (outputDigest(dist, files) !== c.digest) return [`the ${unitKind}'s built output is not the output carried (carry.digest): compare the builds again with reviews/tools/output-delta.mjs`];
   if (c.checksums !== undefined) p.push(...checksumProblems(c.checksums, { dist, outputs, files }));
   if (c.output === 'reworded') for (const h of c.hunks) if (!hunkInFile(dist, h)) p.push(`the reworded text "${h.new.trim().slice(0, 60)}" is not in ${h.file.split(' ')[0]}`);
+  if (c.render !== undefined) p.push(...renderFilesProblems(c.render, files, dist));
+  if (c.output === 'restyled') for (const s of c.styles) {
+    const text = files.includes(s.file) && existsSync(join(dist, s.file)) ? readFileSync(join(dist, s.file), 'utf8') : null;
+    if (text === null || !s.new.every((t) => text.includes(t))) p.push(`the stylesheet tags carried for ${s.file} are not in the build`);
+  }
   if (c.output === 'display') p.push(...displayProblems(c, { root, dist, files, reviewsDir, commits, unitKind, landed: onMainNow }));
   return p;
 }
@@ -1614,6 +1756,9 @@ export function planCarry({ root, reviewsDir = join(root, 'reviews'), base, base
         const startPath = posix(startCarryPathOf(id, kind));
         const unchanged = startList[kind]?.[id] === from || atBase(startPath)?.hash === from;
         if (unchanged) entry.start = startPath;
+        // A record that passed at base still carries when another of the unit's records did not (a page reviewed
+        // on its branch before its claims review): the one owed needs its own review at the new hash, as always.
+        else if (entry.records.length) entry.owes = [kind, ...(kind === 'template' && isClaimsTemplate(id) ? ['claims'] : [])].filter((rk) => !entry.records.some((r) => r.kind === rk));
         else if (entry.output !== 'full') Object.assign(entry, { output: 'full', why: `it owes a review and had changed since the gate started at base (${from.slice(0, 19)}…): nothing to carry` });
       }
       if (entry.output !== 'full') Object.assign(entry, { baseDigest: outputDigest(baseDist, baseOut.get(key)), digest: outputDigest(headDist, headOut.get(key)), context: carryContext(root, inputs, versions, shapes) });
@@ -1680,6 +1825,8 @@ export function carriedRecord(entry, baseRecord, { base, head }) {
       context: entry.context,
       ...(entry.output === 'reworded' ? { hunks: entry.hunks } : {}),
       ...(entry.output === 'display' ? { pattern: entry.pattern, wraps: entry.wraps, site: entry.site } : {}),
+      ...(entry.output === 'restyled' ? { styles: entry.styles } : {}),
+      ...(entry.render ? { render: entry.render } : {}),
       ...(entry.stamp ? { stamp: entry.stamp } : {}),
       ...(entry.checksums ? { checksums: entry.checksums } : {}),
       ...(entry.covered ? { covered: entry.covered } : {}),

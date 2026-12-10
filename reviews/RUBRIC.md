@@ -11,8 +11,12 @@ follows (`tools/output-delta.mjs`; README.md, "Wording changes: carry-forward"):
 - A page where only the words of some text runs changed keeps its review. Only those runs get a checker
   pass and, for a claims page, the claims verify. A number or date inside a reworded sentence is checked
   against its cited source in that claims verify.
-- Any change to markup, a link, a computed figure (a dataset value, count, total or table cell) or the file
-  list means a full review, as before.
+- A page whose only change is its stylesheet tags, and which renders the same in all four views, keeps its
+  review (README.md, "Restyled pages and carries within a change"). So does a page reworded on its own branch
+  after its review there, when the render shows its layout unchanged; its changed sentences get the checker
+  pass and claims verify as above.
+- Any other change to markup, a link, a computed figure (a dataset value, count, total or table cell) or the
+  file list means a full review, as before.
 
 How to score:
 

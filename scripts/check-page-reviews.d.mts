@@ -105,7 +105,7 @@ export function checkReviews(opts: { root: string; reviewsDir: string; pin?: str
   carryFailed?: boolean;
 }[];
 
-export type CarryOutput = 'identical' | 'reworded' | 'display';
+export type CarryOutput = 'identical' | 'reworded' | 'display' | 'restyled';
 export interface Hunk { file: string; old: string; new: string }
 /** A linked file's sha256 printed on a page, changed from its sha256 in the base build to this build's. */
 export type DerivedChecksum = { file: string; of: string; old: string; new: string };
@@ -133,7 +133,18 @@ export interface DatasetStamp { version: string; commit: string }
 export function datasetStamp(s: DatasetStamp): string;
 export function stampOf(sourceText: string): DatasetStamp | null;
 export function stampProblems(stamp: unknown, opts: { root: string; base: string; commits: { show: (commit: string, path: string) => string | null }; datasetShape?: (files: Record<string, string>) => string[] }): string[];
-export function compareOutputs(baseDist: string, headDist: string, baseFiles: string[] | undefined, headFiles: string[] | undefined, opts?: { stamp?: { from: DatasetStamp; to: DatasetStamp } | null; pattern?: string | null }): Comparison & { hunks?: Hunk[]; wraps?: Wrap[]; pattern?: DisplayPattern; why?: string; stamp?: { from: DatasetStamp; to: DatasetStamp }; checksums?: DerivedChecksum[] };
+export function compareOutputs(baseDist: string, headDist: string, baseFiles: string[] | undefined, headFiles: string[] | undefined, opts?: { stamp?: { from: DatasetStamp; to: DatasetStamp } | null; pattern?: string | null }): Comparison & { hunks?: Hunk[]; wraps?: Wrap[]; pattern?: DisplayPattern; why?: string; stamp?: { from: DatasetStamp; to: DatasetStamp }; checksums?: DerivedChecksum[]; styles?: StyleRun[] };
+/** A page whose only difference is its stylesheet tags in <head>: the tags before and after. */
+export interface StyleRun { file: string; old: string[]; new: string[] }
+export interface RenderView { elements: number; rules: string; styles: string; boxes: string; png: string; scroll: number }
+/** The render comparison a carry records (carry.render): every page of the unit in every view, from both builds. */
+export interface RenderComparison { mode: 'same' | 'layout'; views: string[]; sheets: string; pages: { file: string; views: { view: string; base: RenderView; head: RenderView }[] }[] }
+export const RENDER_VIEWS: string[];
+export const RENDER_MODES: string[];
+export const RENDER_MAX_PAGES: number;
+export function restyleRun(file: string, a: string, b: string): StyleRun | null;
+export function renderProblems(render: unknown, mode: string): string[];
+export function sheetsDigest(dist: string, files: string[]): string | null;
 export function endpointOf(outputs: Map<string, string[]> | null, file: string): string | null;
 export function checksumProblems(list: unknown, opts: { dist: string; outputs: Map<string, string[]> | null; files?: string[] | null }): string[];
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -162,12 +173,16 @@ export interface CarryPlanEntry {
   pattern?: DisplayPattern;
   wraps?: Wrap[];
   site?: DisplaySite;
+  styles?: StyleRun[];
+  render?: RenderComparison;
   baseDigest?: string;
   digest?: string;
   context?: string;
   /** The shared unit: templates re-keyed by this change with their own review or reviewed hunks; their pages are left out. */
   covered?: string[];
   records: { kind: Kind; path: string; base: Record<string, unknown> | null }[];
+  /** Records that did not pass at base while another did: they are not carried and need their own review. */
+  owes?: Kind[];
   /** Set when the unit owes its review and gets a carried start at this path (under reviews/). */
   start?: string;
 }

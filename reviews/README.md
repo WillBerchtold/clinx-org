@@ -87,7 +87,7 @@ its own review record, `shared/site.json`:
   then moves neither of them into or out of the unit; with one line (28 until 9 Dec 2026, 25 until 4 Dec) the two
   counts met and no line could hold both. With them goes everything reached only through them (the menu's
   libraries, client scripts and fonts). Section stylesheets used by fewer pages (`scorecard.css`,
-  `article.css`, …) stay in their pages' hashes, reviewed page by page.
+  `registry.css`, …) stay in their pages' hashes, reviewed page by page.
 - **Its hash** covers those files and everything they import, followed to the end, with data by shape
   (`--hash shared/site`). A change to any of them blocks publishing until the shared review is a PASS for the
   new hash. It no longer changes any template's hash.

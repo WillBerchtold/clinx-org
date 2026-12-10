@@ -1,0 +1,81 @@
+{
+ "template": "tools/index",
+ "covers": [
+  "/tools/"
+ ],
+ "pages": [
+  "/tools/"
+ ],
+ "claims": [
+  {
+   "id": "C1",
+   "page": "/tools/",
+   "text": "Each tool runs in the browser, and the file stays on the computer.",
+   "source": "src/scripts/schedule-designer/, src/scripts/cleaner-copy/, src/scripts/file-check/, src/scripts/no-phi/ (the code each page runs); src/lib/site.ts (CSP)",
+   "check": "Each of the four pages reads the chosen file with the browser's own file reader and has no upload: no form posts and no script sends the file. The site's content policy, on every page, is connect-src 'none' and form-action 'none'. The sentence is the one the page carried before this pass, unchanged."
+  },
+  {
+   "id": "C2",
+   "page": "/tools/",
+   "text": "Clinic managers and analysts who build a week's schedule or prepare a report file use this page to open the tool for that job.",
+   "source": "ClinX's statement",
+   "check": "The reader the page is written for and what the page is for. The reader is the one the page named before this pass. Every row on the page opens one tool or the demo."
+  },
+  {
+   "id": "C3",
+   "page": "/tools/",
+   "text": "Three tools and a working demo",
+   "source": "src/lib/site.ts (TOOL_LINKS); src/pages/tools/index.astro",
+   "check": "The heading counts TOOL_LINKS, which names three tools, each with a page under src/pages/tools/. The fourth row is the demo at /writing/no-phi/demo/."
+  },
+  {
+   "id": "C4",
+   "page": "/tools/",
+   "text": "A template week for each person in a clinic, with the appointments and hours counted as you build it.",
+   "source": "src/pages/tools/schedule-designer/index.astro",
+   "check": "The tool page: \"Build each person's week on a grid and watch the appointment counts and hours add up as you go.\" The row's label, Template week, is what the tool makes."
+  },
+  {
+   "id": "C5",
+   "page": "/tools/",
+   "text": "A copy of your report with the same sheets, headings and formulas, and randomized values in the columns you choose.",
+   "source": "src/pages/tools/cleaner-copy/index.astro",
+   "check": "The tool page: \"Get back a copy with the same sheets, headings and formulas, and randomized values in the columns you choose.\""
+  },
+  {
+   "id": "C6",
+   "page": "/tools/",
+   "text": "A list of what in your report will trip up a script or a pivot table, with the cells each thing is in and what to do about it.",
+   "source": "src/pages/tools/file-check/index.astro",
+   "check": "The tool page: \"Get a list of what will trip up a script or a pivot table, with the cells each thing is in and what to do about it.\""
+  },
+  {
+   "id": "C7",
+   "page": "/tools/",
+   "text": "Workbooks and CSV files",
+   "source": "src/pages/tools/cleaner-copy/index.astro; src/pages/tools/file-check/index.astro",
+   "check": "The file input of each page accepts .xlsx, .xlsm and .csv. The label is on both rows."
+  },
+  {
+   "id": "C8",
+   "page": "/tools/",
+   "text": "Reads an invented sample claims file in your browser and shows the totals. It also shows its count of requests, taken from the browser's record of what the page has loaded.",
+   "source": "src/pages/writing/no-phi/demo.astro; src/scripts/no-phi/main.ts; src/scripts/no-phi/sample.ts",
+   "check": "The demo page says its count of requests is \"taken from your browser's record of what the page has loaded\" (demo.astro line 13), offers a built-in sample whose ids, drugs, pharmacies and amounts are invented (demo.astro line 31; sample.ts), and asks readers not to load real patient data (demo.astro line 35). The count is the browser's resource list after a file is picked (main.ts). The row's label, Working demo, is what the page is."
+  },
+  {
+   "id": "C9",
+   "page": "/tools/",
+   "text": "How a file stays on the computer is under Writing",
+   "source": "src/pages/writing/no-phi/index.astro; src/pages/writing/check-a-page/index.astro",
+   "check": "The Writing page lists the article on how a tool reads a file on the reader's own computer and the guide to checking that a page sends nothing."
+  },
+  {
+   "id": "C10",
+   "page": "/tools/",
+   "text": "Totals from a sample file",
+   "source": "src/pages/writing/no-phi/demo.astro; src/scripts/no-phi/sample.ts",
+   "check": "The demo offers a built-in sample of invented rows (demo.astro line 27; sample.ts) and asks readers not to load real patient data (demo.astro line 35). The row's title names that sample, not the reader's own file."
+  }
+ ]
+}

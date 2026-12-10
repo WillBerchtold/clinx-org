@@ -1,108 +1,62 @@
 ---
-import '../../styles/article.css';
-import '../../styles/tools.css';
-import Base from '../../layouts/Base.astro';
-import Arrow from '../../components/Arrow.astro';
-import PageHead from '../../components/PageHead.astro';
-import { CLEANER_COPY, FILE_CHECK, SCHEDULE_DESIGNER } from '../../lib/site';
-import { copyShot, demoShot, fileShot, scheduleShot } from '../../lib/tool-shots';
+/**
+ * The front page of the tools: a hub page of the design standard (STANDARD.md), built only from the kit.
+ * One ruled row for each tool, in the order of TOOL_LINKS, and one for the working demo.
+ */
+import KPage from '../../components/kit/KPage.astro';
+import KHead from '../../components/kit/KHead.astro';
+import KSection from '../../components/kit/KSection.astro';
+import KLinks from '../../components/kit/KLinks.astro';
+import { TOOL_LINKS, numberWordCap } from '../../lib/site';
+import { must } from '../../lib/kit';
 
-const schedule = scheduleShot();
-const file = await fileShot();
-const copy = await copyShot();
-const demo = demoShot();
-const COL = 52;
-const GAP = 5;
-const LABEL = 16;
-const HOUR = 11;
-const hours = (schedule.to - schedule.from) / 60;
-const svgW = schedule.days.length * COL + (schedule.days.length - 1) * GAP;
-const svgH = LABEL + hours * HOUR;
-const demoNote = demo.rowsRead === demo.counted
-  ? `Sample of ${demo.rowsRead.toLocaleString('en-US')} invented rows, in dollars and cents.`
-  : `Sample of ${demo.rowsRead.toLocaleString('en-US')} invented rows, ${demo.rows} counted, in dollars and cents.`;
+/** What each tool works on, and what it gives back, by its address. */
+const about: Record<string, { kind: string; say: string }> = {
+  '/tools/schedule-designer/': {
+    kind: 'Template week',
+    say: 'A template week for each person in a clinic, with the appointments and hours counted as you build it.',
+  },
+  '/tools/cleaner-copy/': {
+    kind: 'Workbooks and CSV files',
+    say: 'A copy of your report with the same sheets, headings and formulas, and randomized values in the columns you choose.',
+  },
+  '/tools/file-check/': {
+    kind: 'Workbooks and CSV files',
+    say: 'A list of what in your report will trip up a script or a pivot table, with the cells each thing is in and what to do about it.',
+  },
+};
+
+/** Every tool has its row: a tool named in TOOL_LINKS with no sentence here stops the build. */
+const tools = TOOL_LINKS.map((t) => {
+  const a = about[t.href];
+  must(a !== undefined, `/tools/: ${t.label} is in TOOL_LINKS and has no row on the Tools page`);
+  return { href: t.href, title: t.label, say: a!.say, meta: a!.kind };
+});
+
+const demo = {
+  href: '/writing/no-phi/demo/',
+  title: 'Totals from a sample file',
+  say: 'Reads an invented sample claims file in your browser and shows the totals. It also shows its count of requests, taken from the browser\'s record of what the page has loaded.',
+  meta: 'Working demo',
+};
+
+const heading = `${numberWordCap(tools.length)} ${tools.length === 1 ? 'tool' : 'tools'} and a working demo`;
 ---
 
-<Base title="Tools" crumbs={[{ name: 'Tools', path: '/tools/' }]} description="For clinic managers and analysts who build a week's schedule or prepare a report file. Each tool runs in the browser, and the file stays on the computer.">
-  <PageHead title="Tools" trail={[{ label: 'ClinX' }]}>
-    <p class="lede">For clinic managers and analysts who build a week's schedule or prepare a report file. Each tool runs in the browser, and the file stays on the computer.</p>
-  </PageHead>
+<KPage type="hub" title="Tools" crumbs={[{ name: 'Tools', path: '/tools/' }]} description="For clinic managers and analysts who build a week's schedule or prepare a report file. Each tool runs in the browser, and the file stays on the computer.">
+  <KHead
+    slot="head"
+    title="Tools"
+    trail={[{ label: 'ClinX', href: '/' }, { label: 'Tools' }]}
+    why="Each tool runs in the browser, and the file stays on the computer."
+    reader="Clinic managers and analysts who build a week's schedule or prepare a report file"
+    use="use this page to open the tool for that job."
+  />
 
-  <div class="tool-cards">
-    <a class="card" href="/tools/schedule-designer/">
-      <span class="label">Template week</span>
-      <span class="tool-shot" aria-hidden="true">
-        <svg viewBox={`0 0 ${svgW} ${svgH}`} class="shot-week">
-          {schedule.days.map((day, i) => <text x={i * (COL + GAP) + COL / 2} y="11" text-anchor="middle">{day.label}</text>)}
-          {schedule.days.map((day, i) => day.blocks.map((block) => {
-            const y = LABEL + ((block.start - schedule.from) / 60) * HOUR;
-            const h = Math.max(2, (block.minutes / 60) * HOUR - 1);
-            return <rect x={i * (COL + GAP)} y={y} width={COL} height={h} fill={`var(--sw-${block.colour})`} />;
-          }))}
-        </svg>
-        <span class="shot-legend">
-          {schedule.legend.map((item) => <span><i class={`sw-${item.colour}`}></i>{item.label}</span>)}
-        </span>
-        <span class="shot-note">Sample clinic. {schedule.name}, {schedule.role.toLowerCase()}: {schedule.actual} of {schedule.target} slots, {schedule.verdict.toLowerCase()}.</span>
-      </span>
-      <span>
-        <strong>{SCHEDULE_DESIGNER}</strong>
-        <p>A template week for each person in a clinic, with the appointments and hours counted as you build it.</p>
-      </span>
-      <span class="tool-go">Open the tool <Arrow /></span>
-    </a>
-    <a class="card" href="/tools/cleaner-copy/">
-      <span class="label">Workbooks and CSV files</span>
-      <span class="tool-shot" aria-hidden="true">
-        <span class="shot-sheet">{copy.sheet}</span>
-        <span class="shot-cols">
-          {copy.columns.map((column) => <span><b>{column.heading}</b><i>{column.holds}</i></span>)}
-        </span>
-        <span class="shot-note">Sample workbook. Headings on {copy.sheet}, and what each column holds. A copy keeps the headings and replaces the values under them.{copy.columnCount > copy.columns.length ? ` First ${copy.columns.length} of ${copy.columnCount} columns.` : ''}</span>
-      </span>
-      <span>
-        <strong>{CLEANER_COPY}</strong>
-        <p>A copy of your report with the same sheets, headings and formulas, and randomized values in the columns you choose.</p>
-      </span>
-      <span class="tool-go">Open the tool <Arrow /></span>
-    </a>
-    <a class="card" href="/tools/file-check/">
-      <span class="label">Workbooks and CSV files</span>
-      <span class="tool-shot" aria-hidden="true">
-        <span class="shot-finds">
-          {file.findings.map((finding) => (
-            <span>
-              <i>{finding.weight}</i>
-              <b>{finding.title}</b>
-              <em>{finding.say}</em>
-            </span>
-          ))}
-        </span>
-        <span class="shot-note">Sample workbook, {file.sheets} sheets and {file.rows} rows. Showing {file.findings.length} of {file.found} things found.</span>
-      </span>
-      <span>
-        <strong>{FILE_CHECK}</strong>
-        <p>A list of what in your report will trip up a script or a pivot table, with the cells each thing is in and what to do about it.</p>
-      </span>
-      <span class="tool-go">Open the tool <Arrow /></span>
-    </a>
-    <a class="card" href="/writing/no-phi/demo/">
-      <span class="label">Working demo</span>
-      <span class="tool-shot" aria-hidden="true">
-        <span class="shot-tiles">
-          <span><b>{demo.rows}</b><i>rows counted</i></span>
-          <span><b>{demo.paid}</b><i>paid</i></span>
-          <span><b>{demo.cost}</b><i>acquisition cost</i></span>
-          <span><b>{demo.margin}</b><i>margin, paid minus cost</i></span>
-        </span>
-        <span class="shot-note">{demoNote}</span>
-      </span>
-      <span>
-        <strong>Totals from your file</strong>
-        <p>Reads a sample claims file in your browser, shows the totals, and counts every request it makes while it works.</p>
-      </span>
-      <span class="tool-go">Open the demo <Arrow /></span>
-    </a>
-  </div>
-  <p class="tools-note">The pictures are each tool's built-in sample, worked out by the same code the tool runs. The names, visits and amounts in them are invented. How a file stays on the computer is under <a href="/writing/">Writing</a>.</p>
-</Base>
+  <KSection id="tools" title={heading}>
+    <KLinks label="The tools" rows={[...tools, demo]} />
+    <div class="k-prose">
+      <p>How a file stays on the computer is under <a href="/writing/">Writing</a>.</p>
+    </div>
+  </KSection>
+</KPage>

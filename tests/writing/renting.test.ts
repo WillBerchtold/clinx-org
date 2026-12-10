@@ -1,23 +1,33 @@
 import { describe, expect, it } from 'vitest';
-import essay from '../../src/content/what-are-we-renting.md?raw';
 import page from '../../src/pages/writing/what-are-we-renting/index.astro?raw';
-import { renderSections } from '../../src/lib/markdown';
 import { CHECKING_ARTICLE_TITLE, RENTING_ARTICLE_PUBLISHED, RENTING_ARTICLE_TITLE } from '../../src/lib/site';
 
 // The essay makes an argument, so these checks hold it to the rules the rest of the site keeps:
 // it is fair about what a subscription is still for, it promises nothing about a file, and it
 // names no company.
+// The essay is written in its page file. Its text is what the page draws between the head and the
+// "Related" line, with the tags taken out and the guide's title put where the page prints it.
+const template = page.slice(page.indexOf('</KHead>'), page.indexOf('Related:'));
+const plain = (source: string): string =>
+  source
+    .replaceAll('{CHECKING_ARTICLE_TITLE}', CHECKING_ARTICLE_TITLE)
+    .replace(/<[^>]*>/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+const essay = plain(template);
 const words = essay.match(/[A-Za-z0-9'’-]+/g) ?? [];
 
 describe('The essay "What are we renting?"', () => {
   it('carries the title the Writing page shows, and a day it went public', () => {
-    expect(essay.startsWith(`# ${RENTING_ARTICLE_TITLE}\n`)).toBe(true);
+    expect(page).toContain('title={RENTING_ARTICLE_TITLE}');
+    expect(RENTING_ARTICLE_TITLE).toBe('What are we renting?');
     expect(RENTING_ARTICLE_PUBLISHED).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 
   it('has its parts in order, ending with one working example', () => {
-    expect(renderSections(essay).map((s) => s.title)).toEqual([
-      '',
+    const drawn = [...template.matchAll(/<KSection id="([^"]+)"/g)].map((m) => m[1]);
+    const labels = new Map([...page.matchAll(/\{ id: '([^']+)', label: '([^']+)' \}/g)].map((m) => [m[1], m[2]]));
+    expect(drawn.map((id) => labels.get(id))).toEqual([
       'Why software became something to rent',
       'What has changed',
       'The tool goes to the file',
@@ -29,7 +39,7 @@ describe('The essay "What are we renting?"', () => {
   });
 
   it('says what is still worth paying for, and the limits of a tool made on request', () => {
-    const part = essay.slice(essay.indexOf('## What is still worth paying for'), essay.indexOf('## Three things to try this year'));
+    const part = plain(template.slice(template.indexOf('id="what-is-still-worth-paying-for"'), template.indexOf('id="three-things-to-try-this-year"')));
     for (const said of ['Browsers cannot be the shared record that many people edit', 'Upkeep.', 'Accountability.', 'Test files with known answers need to be run with each change', 'Owners and maintainers need to be named, by role', 'already compromised', 'the size of a file that has been tested']) {
       expect(part, said).toContain(said);
     }
@@ -56,8 +66,8 @@ describe('The essay "What are we renting?"', () => {
 
   it('is written in the third person and names no company other than ClinX', () => {
     // "me" is left out of the search: the essay quotes a request typed to an assistant ("give me the totals ...").
-    // The title asks its question with "we", so the search starts after the title.
-    expect(essay.slice(essay.indexOf('\n'))).not.toMatch(/\b(I|I'm|I've|I'd|I'll|My|my|We|we|Our|our)\b/);
+    // The title asks its question with "we"; it is not part of the text searched here.
+    expect(essay).not.toMatch(/\b(I|I'm|I've|I'd|I'll|My|my|We|we|Our|our)\b/);
     expect(essay).not.toMatch(/\b(Anthropic|OpenAI|Microsoft|Google|Epic|Cerner|Oracle|athena\w*|eClinicalWorks|NextGen|Salesforce)\b/i);
     expect(essay).not.toContain('@');
   });

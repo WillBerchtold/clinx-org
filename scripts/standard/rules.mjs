@@ -566,17 +566,89 @@ export function findingsOf(html) {
 }
 
 /**
+ * The dates a claim may take from the data the page was built from (a row's `dataDates`), by name.
+ * Each is read from the copied tables by `dataDatesOf`; nothing else can be named.
+ */
+export const DATA_DATES = {
+  'bills.retrieved': "the bills table's retrieved date (src/data/bills/340b-bills.json)",
+  'calendar.retrieved': "the calendar table's retrieved date (src/data/bills/340b-events.json)",
+  'calendar.yearEnd': "the last day of the twelfth month from the calendar table's retrieved date (src/lib/report-year.ts)",
+};
+
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/**
+ * The named data dates, as ISO days, from the two tables' `retrieved` values ("2026-12-10"). A value
+ * that is missing or not a day is left out, so a row that names it fails.
+ */
+export function dataDatesOf({ bills, calendar }) {
+  const out = {};
+  if (typeof bills === 'string' && DAY.test(bills)) out['bills.retrieved'] = bills;
+  const m = typeof calendar === 'string' ? DAY.exec(calendar) : null;
+  if (m) {
+    out['calendar.retrieved'] = calendar;
+    // The first of the thirteenth month (the retrieved month counts as the first), less one day.
+    out['calendar.yearEnd'] = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1 + 12, 0)).toISOString().slice(0, 10);
+  }
+  return out;
+}
+
+/** "10 December 2026", or "10 December" when `withYear` is false. */
+const dayWords = (iso, withYear) => {
+  const [, y, mo, d] = DAY.exec(iso);
+  return `${Number(d)} ${MONTH_NAMES[Number(mo) - 1]}${withYear ? ` ${y}` : ''}`;
+};
+const DATE_WORDS = new RegExp(`^\\d{1,2} (?:${MONTH_NAMES.join('|')})(?: \\d{4})?$`);
+const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const notInNumber = (s) => new RegExp(`(?<!\\d)${escapeRe(s)}(?!\\d)`, 'g');
+
+/**
+ * A row's `dataDates`: the parts of its text that are a date the data sets, each with the name of
+ * that date ([{ "says": "4 December 2026", "is": "bills.retrieved" }]). Returns the problems, and,
+ * when there are none, the parts in the form the check uses: what the row says, the date the data
+ * gives in the same words, and a placeholder of letters only (which `flat` keeps as it is).
+ */
+function dataDateParts(c, id, dates) {
+  const problems = [];
+  if (!Array.isArray(c.dataDates) || c.dataDates.length === 0) return { problems: [`claim ${id}: "dataDates" is a list of { says, is }`], parts: [] };
+  const parts = [];
+  const marks = new Map();
+  for (const d of c.dataDates) {
+    const says = d?.says;
+    const is = d?.is;
+    if (typeof says !== 'string' || !DATE_WORDS.test(says)) { problems.push(`claim ${id}: a data date's "says" is a day written as "4 December 2026" or "4 December" (${JSON.stringify(says)})`); continue; }
+    if (typeof is !== 'string' || !Object.hasOwn(DATA_DATES, is)) { problems.push(`claim ${id}: "${says}" names ${JSON.stringify(is)}, which is not a data date (${Object.keys(DATA_DATES).join(', ')})`); continue; }
+    if (!dates[is]) { problems.push(`claim ${id}: the data date ${is} could not be read`); continue; }
+    if (parts.some((p) => p.says === says) || (c.text.match(notInNumber(says)) ?? []).length !== 1) { problems.push(`claim ${id}: "${says}" is not in the text exactly once, or is marked twice`); continue; }
+    const data = dayWords(dates[is], /\d{4}$/.test(says));
+    if (!marks.has(data)) marks.set(data, `zqdatadate${'abcdefghij'[marks.size] ?? 'z'}qz`);
+    parts.push({ says, data, mark: marks.get(data) });
+  }
+  // A day with its year is put in before a day without one, so the shorter never cuts into the longer.
+  parts.sort((a, b) => b.data.length - a.data.length);
+  return { problems, parts };
+}
+
+/**
  * A claims table (reviews/claims-tables/<name>.json) against the pages it covers. The builder lists
  * every factual statement with its source; the reviewer checks the table and the page against each
  * other. This holds the two together: each row is well formed, its words are on the page it names,
  * and every finding on a page has a row. `pages` is [{ url, html }], the built pages the table covers.
+ *
+ * A row may mark the parts of its text that are a date the data sets (`dataDates`, read from `dates`,
+ * which `dataDatesOf` makes). Each such part must be, on the page, exactly the date the data gives,
+ * digit for digit; the rest of the row is compared as any other row is.
  */
-export function claimsTableProblems(table, pages) {
+export function claimsTableProblems(table, pages, dates = {}) {
   const out = [];
   if (!table || !Array.isArray(table.claims) || table.claims.length === 0) return ['holds no claims'];
   const ids = new Set();
   // A legacy block's styles are not checked yet, but what it says is still a statement: its words count.
-  const text = new Map(pages.map((p) => [p.url, flat(textOf(mainOf(p.html)).replace(/\n/g, ' '))]));
+  const raw = new Map(pages.map((p) => [p.url, textOf(mainOf(p.html)).replace(/\n/g, ' ')]));
+  const text = new Map([...raw].map(([url, t]) => [url, flat(t)]));
+  // The row's words as the findings check reads them: a marked date as the data gives it.
+  const said = new Map();
   for (const c of table.claims) {
     const id = String(c.id ?? '?');
     if (!/^C\d+$/.test(id)) out.push(`claim ${id}: the id is C and a number`);
@@ -584,11 +656,28 @@ export function claimsTableProblems(table, pages) {
     ids.add(id);
     for (const key of ['page', 'text', 'source', 'check']) if (typeof c[key] !== 'string' || c[key].trim() === '') out.push(`claim ${id}: "${key}" is missing`);
     if (typeof c.page !== 'string' || typeof c.text !== 'string') continue;
-    if (!text.has(c.page)) out.push(`claim ${id}: ${c.page} is not a built page this table covers`);
-    else if (!text.get(c.page).includes(flat(c.text))) out.push(`claim ${id}: ${c.page} does not say "${c.text}"; the page or the table changed`);
+    if (c.dataDates === undefined) {
+      if (!text.has(c.page)) out.push(`claim ${id}: ${c.page} is not a built page this table covers`);
+      else if (!text.get(c.page).includes(flat(c.text))) out.push(`claim ${id}: ${c.page} does not say "${c.text}"; the page or the table changed`);
+      continue;
+    }
+    const { problems, parts } = dataDateParts(c, id, dates);
+    out.push(...problems);
+    if (problems.length > 0) continue;
+    let row = c.text;
+    let resolved = c.text;
+    for (const p of parts) {
+      row = row.replace(notInNumber(p.says), p.mark);
+      resolved = resolved.replace(notInNumber(p.says), p.data);
+    }
+    said.set(c, resolved);
+    if (!raw.has(c.page)) { out.push(`claim ${id}: ${c.page} is not a built page this table covers`); continue; }
+    let page = raw.get(c.page);
+    for (const p of parts) page = page.replace(notInNumber(p.data), p.mark);
+    if (!flat(page).includes(flat(row))) out.push(`claim ${id}: ${c.page} does not say "${resolved}" (the row's words, with ${parts.map((p) => `"${p.says}" as the data's ${c.dataDates.find((d) => d.says === p.says).is}, ${p.data}`).join('; ')}); the page, the table or the data changed`);
   }
   for (const p of pages) {
-    const rows = table.claims.filter((c) => c.page === p.url && typeof c.text === 'string').map((c) => flat(c.text));
+    const rows = table.claims.filter((c) => c.page === p.url && typeof c.text === 'string').map((c) => flat(said.get(c) ?? c.text));
     for (const say of findingsOf(p.html)) if (!rows.some((r) => r.includes(flat(say)))) out.push(`${p.url}: the finding "${say}" has no row in the claims table`);
   }
   return out;

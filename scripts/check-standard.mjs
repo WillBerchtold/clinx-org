@@ -11,7 +11,9 @@
 //        them, a source line on each table, no dollar figure with more than two decimals, no sentence said
 //        twice, no run of five words in three or more places, and no style typed into a tag. Pages of one section
 //        agree on the side panel. Every kit page is covered by a claims table
-//        (reviews/claims-tables/*.json) whose rows are on the page and cover every finding.
+//        (reviews/claims-tables/*.json) whose rows are on the page and cover every finding. A row may mark
+//        a date the data sets (dataDates); that part must be the date in the copied tables the pages
+//        were built from (src/data/bills/), digit for digit.
 //        An outside document on a page (KDoc, marked data-k-doc with its file's path) keeps its own
 //        figures and phrases; a guard compares its text with the file (docProblems: what it sees and what it does not).
 //        A quotation (KQuote, marked data-k-quote with its document's address) keeps its own figures,
@@ -36,7 +38,7 @@ import { homedir } from 'node:os';
 import { createRequire } from 'node:module';
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CONTROL_PX, PAGE_TYPES, RADII_PX, SPACING_PX, claimsTableProblems, docProblems, hasSidePanel, pageProblems, siblingProblems, tokenProblems, typeMap, typeTable, repeatedPhrases } from './standard/rules.mjs';
+import { CONTROL_PX, PAGE_TYPES, RADII_PX, SPACING_PX, claimsTableProblems, dataDatesOf, docProblems, hasSidePanel, pageProblems, siblingProblems, tokenProblems, typeMap, typeTable, repeatedPhrases } from './standard/rules.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -134,11 +136,20 @@ for (const file of walk(dist, (p) => p.endsWith('.html')).sort()) {
   if (phrases) for (const phrase of repeatedPhrases(html)) console.log(`check-standard: ${url} uses "${phrase} ..." in more than one place`);
 }
 for (const message of siblingProblems(pages)) problems.push(message);
+// The dates a claim may take from the data (a row's dataDates): read from the tables the pages were built from.
+const retrievedOf = (file) => {
+  try {
+    return JSON.parse(readFileSync(join(root, file), 'utf8')).retrieved;
+  } catch {
+    return undefined;
+  }
+};
+const dates = dataDatesOf({ bills: retrievedOf('src/data/bills/340b-bills.json'), calendar: retrievedOf('src/data/bills/340b-events.json') });
 for (const t of tables) {
   const where = `reviews/claims-tables/${t.name}`;
   if (!Array.isArray(t.pages) || t.pages.length === 0) fail(where, 'names no page ("pages": the built pages its rows are checked against)');
   for (const url of t.pages ?? []) if (!t.kept.some((p) => p.url === url)) fail(where, `names ${url}, which is not a built kit page it covers`);
-  for (const message of claimsTableProblems(t, t.kept)) fail(where, message);
+  for (const message of claimsTableProblems(t, t.kept, dates)) fail(where, message);
 }
 if (pages.length === 0) fail('dist', 'holds no kit page; the reference pages under /preview/standard/ should be there');
 

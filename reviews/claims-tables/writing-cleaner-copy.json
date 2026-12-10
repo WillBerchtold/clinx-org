@@ -1,0 +1,305 @@
+{
+  "template": "writing/cleaner-copy/index",
+  "covers": [
+    "/writing/cleaner-copy/"
+  ],
+  "pages": [
+    "/writing/cleaner-copy/"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "page": "/writing/cleaner-copy/",
+      "text": "A clinic report mixes the clinic's operations with its patients, and the work on it is mostly about the operations.",
+      "source": "ClinX's statement",
+      "check": "The head's short form of the article's opening: reports carry operations and patients on the same rows, and the work that needs doing is usually about the operations. An editor's observation from clinic work, with no figure."
+    },
+    {
+      "id": "C2",
+      "page": "/writing/cleaner-copy/",
+      "text": "Clinic staff whose reports are built that way use this page to see what a randomized copy keeps and where it stops helping.",
+      "source": "ClinX's statement",
+      "check": "The reader the piece is written for and the use it is put to. The sections say what the copy keeps (\"What an assistant needs from the file\") and where it stops helping (the section of that name)."
+    },
+    {
+      "id": "C3",
+      "page": "/writing/cleaner-copy/",
+      "text": "5 minute read",
+      "source": "ClinX's statement",
+      "check": "The editor's reading time for the article body, as on /writing/ (its claim C8). Count the words of the body and divide by a reading speed of 200 to 250 words a minute."
+    },
+    {
+      "id": "C4",
+      "page": "/writing/cleaner-copy/",
+      "text": "Will Berchtold",
+      "source": "src/lib/site.ts (MAKER_NAME)",
+      "check": "The author named on the About page and in the page's structured data (founderNode)."
+    },
+    {
+      "id": "C5",
+      "page": "/writing/cleaner-copy/",
+      "text": "Most of what a clinic knows about its own operations sits in reports that also carry its patients.",
+      "source": "ClinX's statement",
+      "check": "The editor's observation from clinic work; no figure. The next sentences give the example of a scheduling export."
+    },
+    {
+      "id": "C6",
+      "page": "/writing/cleaner-copy/",
+      "text": "A scheduling export has the visit type, the provider, the location and the length of the slot. On the same row it has the patient's name, date of birth and phone number. A referral log, a claims export and a 340B report are built the same way.",
+      "source": "ClinX's statement; src/scripts/cleaner-copy/engine/sample.js (the built-in sample report has columns of both kinds)",
+      "check": "A description of the usual layout of clinic exports, from the editor's clinic work. The tool's sample report is built the same way: open it on /tools/cleaner-copy/ and read the column list in step 3."
+    },
+    {
+      "id": "C7",
+      "page": "/writing/cleaner-copy/",
+      "text": "The work that needs doing is usually about the operations. A report takes two hours to clean up each month. Its totals never match the other system. A manager needs it in a form that can be read at a glance.",
+      "source": "ClinX's statement",
+      "check": "Examples of the work, given as illustrations and not as measurements of one report."
+    },
+    {
+      "id": "C8",
+      "page": "/writing/cleaner-copy/",
+      "text": "None of that work depends on who the patients are, but the patients are on every row, so the file cannot go to anyone who might help with it.",
+      "source": "ClinX's statement",
+      "check": "The editor's statement of the problem the tool answers."
+    },
+    {
+      "id": "C9",
+      "page": "/writing/cleaner-copy/",
+      "text": "An assistant is good at the dull work around a report. It can write the Excel script that tidies it, the formula that sorts visits into the right group, or the steps for a bot that downloads the report and files it. To do that well it asks to see the file. For most clinic reports the answer has to be no.",
+      "source": "ClinX's statement",
+      "check": "The editor's opinion of what an AI assistant does well, and of the answer a clinic gives when the report holds patient rows."
+    },
+    {
+      "id": "C10",
+      "page": "/writing/cleaner-copy/",
+      "text": "ClinX is working on ways to get the useful part out of a file like this without handing over the rest. The first is a tool called Cleaner Copy.",
+      "source": "src/pages/tools/cleaner-copy/index.astro; src/pages/tools/index.astro",
+      "check": "Cleaner Copy is on /tools/ and at /tools/cleaner-copy/."
+    },
+    {
+      "id": "C11",
+      "page": "/writing/cleaner-copy/",
+      "text": "A script that formats a report does not care who the patients are. It needs to know which sheet the data is on, which row holds the headings, what each column contains, how the dates are written, where the blanks and odd rows are, and what the formulas point to.",
+      "source": "ClinX's statement",
+      "check": "The editor's statement of what a formatting script depends on: the layout of the file, not the values of the patient columns."
+    },
+    {
+      "id": "C12",
+      "page": "/writing/cleaner-copy/",
+      "text": "Every one of those facts survives if each name is swapped for random letters of the same length, each ID for another ID in the same pattern, and each date for another date. Cleaner Copy makes that swap.",
+      "source": "src/scripts/cleaner-copy/engine/fake.js (makeFaker: text, number and date stand-ins of the same kind and shape); tests/cleaner-copy/engine-sample.test.ts",
+      "check": "Run the sample report on /tools/cleaner-copy/ and compare a name, an ID and a date in the copy with the original: same length and pattern, different value, and still a date."
+    },
+    {
+      "id": "C13",
+      "page": "/writing/cleaner-copy/",
+      "text": "It gives back the same workbook, with the same sheets, headings, formats and formulas, and randomized values in the cells.",
+      "source": "src/scripts/cleaner-copy/engine/workbook.js (the copy is written part by part from the original; cell values and shared strings are replaced, styles and formulas kept); tests/cleaner-copy/engine-sample.test.ts",
+      "check": "Open the copy of the sample report beside the original: the sheets, headings, number formats and formulas are the same; the values in randomized columns differ."
+    },
+    {
+      "id": "C14",
+      "page": "/writing/cleaner-copy/",
+      "text": "The tool started with a plain job at ClinX: turning raw exports into finished reports. That means scripts that reshape a monthly export into something a team can read at a glance, and automation that does the clicking a person does today, often called robotic process automation, or RPA.",
+      "source": "ClinX's statement",
+      "check": "The editor's account of why the tool was built. RPA is the common name for software that repeats a person's clicks and keystrokes."
+    },
+    {
+      "id": "C15",
+      "page": "/writing/cleaner-copy/",
+      "text": "An assistant can write most of a script like that in a few minutes if it has a realistic file to work from. With a copy it has one. The script is written and tested against the copy. Then it is run on the real report, on the clinic's own computer, where the real data already is. It works there because the two files have the same shape.",
+      "source": "ClinX's statement; src/scripts/cleaner-copy/engine/workbook.js (sheets, headings, formats and formulas are kept)",
+      "check": "The editor's description of the way of working the tool is for. The part that can be checked: the copy has the same sheets, columns and formats as the original, so a script that addresses them runs on both."
+    },
+    {
+      "id": "C16",
+      "page": "/writing/cleaner-copy/",
+      "text": "The tool is a web page that takes you through four steps.",
+      "source": "src/pages/tools/cleaner-copy/index.astro (STEPS)",
+      "check": "/tools/cleaner-copy/ shows four numbered steps: Before you start, Choose a file, Choose columns, Save the copy."
+    },
+    {
+      "id": "C17",
+      "page": "/writing/cleaner-copy/",
+      "text": "The first step is a short page on what the tool does and what it does not do.",
+      "source": "src/pages/tools/cleaner-copy/index.astro (step 1, \"Before you start\")",
+      "check": "Step 1 lists three things about how the tool works and three limits under \"What to keep in mind\"."
+    },
+    {
+      "id": "C18",
+      "page": "/writing/cleaner-copy/",
+      "text": "In the second step you choose a workbook or a CSV file, and the page only looks. It tells you how many sheets, columns and formulas the file has. It also lists what you would not see by scrolling through the sheets: hidden sheets, macros, saved connections, built-in queries. Nothing has been changed at this point.",
+      "source": "src/pages/tools/cleaner-copy/index.astro (step 2, \"Nothing is changed in this step\"); src/scripts/cleaner-copy/main.ts (the file's counts and the list of what was found); src/scripts/cleaner-copy/engine/workbook.js (the scan); tests/cleaner-copy/engine-scan.test.ts",
+      "check": "Choose the sample report in step 2: the page shows counts of sheets, columns and formulas, and a list of what the workbook holds outside its cells. No copy exists until step 4."
+    },
+    {
+      "id": "C19",
+      "page": "/writing/cleaner-copy/",
+      "text": "In the third step you see every column on every sheet, with its heading, what it holds and how many different values it has. Each column has three choices. Every column starts as randomized: each value is replaced with a random one of the same shape. A column can be left as it is, which is how a column such as visit type or payer keeps the real words a script may depend on. A column can also be coded, which is described further down.",
+      "source": "src/pages/tools/cleaner-copy/index.astro (step 3: \"Every column gets randomized values unless you choose otherwise. A column can also be coded, or left exactly as it is.\"); src/scripts/cleaner-copy/main.ts (the column list and its three choices); tests/cleaner-copy/engine-choices.test.ts",
+      "check": "In step 3 with the sample report, each column row shows its heading, its kind and its count of different values, and offers three choices with randomized chosen at the start."
+    },
+    {
+      "id": "C20",
+      "page": "/writing/cleaner-copy/",
+      "text": "You can give a sheet a new name as well, because a sheet's name can itself name a place or a person.",
+      "source": "src/scripts/cleaner-copy/engine/rename.js; tests/cleaner-copy/engine-rename.test.ts",
+      "check": "Step 3 lets a sheet be renamed; the copy carries the new name, and formulas that named the sheet follow it."
+    },
+    {
+      "id": "C21",
+      "page": "/writing/cleaner-copy/",
+      "text": "In the fourth step the page makes the copy and checks it. The same original always gets the same replacement, so an ID that appears on two sheets still matches on both, and a lookup between them still works. Formulas are kept and work from the randomized values.",
+      "source": "src/scripts/cleaner-copy/engine/fake.js (one stand-in per original during a run); src/scripts/cleaner-copy/engine/check.js; src/scripts/cleaner-copy/engine/workbook.js (formulas kept; saved results cleared so they are worked out again); tests/cleaner-copy/engine-sample.test.ts",
+      "check": "In the copy of the sample report, an ID that is on two sheets has the same stand-in on both, and the lookup formulas between the sheets still find their rows."
+    },
+    {
+      "id": "C22",
+      "page": "/writing/cleaner-copy/",
+      "text": "All of this happens in your browser, on your computer. The page is not allowed to open a connection. The browser rule behind that is described in the article",
+      "source": "public/_headers (connect-src 'none' on /tools/*); src/pages/writing/no-phi/index.astro; tests/cleaner-copy/page-scan.test.ts",
+      "check": "The response headers of /tools/cleaner-copy/ carry a Content-Security-Policy with connect-src 'none'. The no-phi article describes that rule. The tool also works with the network turned off after the page has loaded."
+    },
+    {
+      "id": "C23",
+      "page": "/writing/cleaner-copy/",
+      "text": "The page also shows a count of the requests it has made since you chose the file.",
+      "source": "src/scripts/cleaner-copy/main.ts (the request count: \"since you chose a file\")",
+      "check": "After a file is chosen on /tools/cleaner-copy/, the line under the steps reads \"0 requests since you chose a file\"."
+    },
+    {
+      "id": "C24",
+      "page": "/writing/cleaner-copy/",
+      "text": "Replacing the cells is not enough. A pivot table keeps its own copy of the data it was built from. A filter remembers the values that were ticked. Comments, the author's name, hidden sheets and the saved results of formulas all travel with the file.",
+      "source": "ECMA-376 Part 1 (Office Open XML, SpreadsheetML): pivotCacheRecords, autoFilter, comments, sheet state, cell f and v; ECMA-376 Part 2: core properties (creator); src/scripts/cleaner-copy/engine/workbook.js; src/pages/writing/inside-a-workbook/index.astro",
+      "check": "Each of these is a part of the .xlsx package stored apart from the cells; the piece at /writing/inside-a-workbook/ goes through them one by one, and its claims table gives a source for each."
+    },
+    {
+      "id": "C25",
+      "page": "/writing/cleaner-copy/",
+      "text": "An early version of the tool replaced every cell in a workbook and still left eight values behind. They were inside colour rules: a rule that highlights a cell containing certain text stores that text.",
+      "source": "ClinX's statement: the tool's build record, kept outside this repository; ECMA-376 Part 1 (Office Open XML, SpreadsheetML): conditionalFormatting (cfRule, attribute text); tests/cleaner-copy/engine-choices.test.ts (the colour rule gets the stand-in)",
+      "check": "The count of eight is from the build record of 15 November 2026. That a colour rule stores its text can be seen in any workbook with a \"text that contains\" rule: the sheet's XML holds the text in the cfRule element."
+    },
+    {
+      "id": "C26",
+      "page": "/writing/cleaner-copy/",
+      "text": "So the tool does two more things. It replaces or clears what it finds outside the cells, and lists what it has left alone. Then it checks its own work: it searches the finished copy for every piece of text it replaced, and tells you what it found and where.",
+      "source": "src/scripts/cleaner-copy/engine/workbook.js (parts outside the cells replaced or cleared; the report's lists); src/scripts/cleaner-copy/engine/check.js (leftovers, sortOut); src/scripts/cleaner-copy/main.ts (the check's result); tests/cleaner-copy/engine-edge.test.ts",
+      "check": "Step 4 with the sample report shows what was replaced, what was cleared, what is listed for a look, and the result of the search of the copy with the part of the file each match was found in."
+    },
+    {
+      "id": "C27",
+      "page": "/writing/cleaner-copy/",
+      "text": "Some columns are sensitive and still have to be told apart. A provider column is the usual case. A report that counts visits by provider needs each provider kept separate, and when the work is done you will want to read the result with the real names in it.",
+      "source": "ClinX's statement",
+      "check": "The editor's reason for the coded choice; no figure."
+    },
+    {
+      "id": "C28",
+      "page": "/writing/cleaner-copy/",
+      "text": "Coding a column gives each different value a short code. One provider becomes Provider A, another Provider B, and every row for the same person carries the same code. The codes are handed out in a random order, so the letters say nothing about the order of the names in the report.",
+      "source": "src/scripts/cleaner-copy/engine/code.js (a label from the column's heading and a letter; one code per original; the order drawn by chance); tests/cleaner-copy/engine-coded.test.ts",
+      "check": "Code the Provider column of the sample report: the copy holds Provider A, Provider B and so on, the same code on every row of one provider, and the letters do not follow the alphabetical or first-seen order of the names."
+    },
+    {
+      "id": "C29",
+      "page": "/writing/cleaner-copy/",
+      "text": "A randomized column is consistent in the same way, but the page keeps no record of which random value stood for which real one. A coded column comes with that record. Beside the copy, the page offers a second file called the legend, which lists each code next to the real value it stands for.",
+      "source": "src/scripts/cleaner-copy/engine/fake.js (no key is kept); src/scripts/cleaner-copy/engine/code.js (legendWorkbook); src/scripts/cleaner-copy/main.ts (\"Save the legend\")",
+      "check": "With a coded column, step 4 offers \"Save the legend\", a workbook listing each code and its real value. With randomized columns only, no such file is offered."
+    },
+    {
+      "id": "C30",
+      "page": "/writing/cleaner-copy/",
+      "text": "The legend is real data. It stays with the real report and is not sent along with the copy. With it you can read an answer that comes back in codes, or have a script put the real names back on your own computer.",
+      "source": "src/scripts/cleaner-copy/engine/code.js (the legend is never written into the copy); src/scripts/cleaner-copy/main.ts (legendName: the file is saved as <name>-legend-private.xlsx)",
+      "check": "The legend is a separate file with \"legend-private\" in its name, and the copy does not contain it. Keeping it with the real report is the instruction to the reader."
+    },
+    {
+      "id": "C31",
+      "page": "/writing/cleaner-copy/",
+      "text": "Often the file does not need to go anywhere. When the copy is made, the page can also write a description of the workbook: its sheets, its headings, the kind of value in each column, the formulas, and a few randomized rows. That text can be pasted into a chat.",
+      "source": "src/scripts/cleaner-copy/engine/describe.js (headings, the first formula of each column and the first rows of the copy); src/scripts/cleaner-copy/main.ts (description; \"Copy the description\")",
+      "check": "Step 4 offers \"Copy the description\"; the text names each sheet, its headings, each column's kind and formula, and the first rows of the copy."
+    },
+    {
+      "id": "C32",
+      "page": "/writing/cleaner-copy/",
+      "text": "It is often enough for an assistant to write a working script, and no file leaves your computer at all.",
+      "source": "ClinX's statement; src/scripts/cleaner-copy/main.ts (the description is copied as text; nothing is sent)",
+      "check": "The first half is the editor's experience. The second: copying the description puts text on the clipboard and makes no request; the request count on the page stays at 0."
+    },
+    {
+      "id": "C33",
+      "page": "/writing/cleaner-copy/",
+      "text": "A column you leave as it is keeps its real values. A notes column holds free text that can say anything about anyone, so it should be replaced.",
+      "source": "src/scripts/cleaner-copy/engine/workbook.js (a column left alone is not changed); src/pages/tools/cleaner-copy/index.astro (\"What to keep in mind\"); tests/cleaner-copy/engine-choices.test.ts",
+      "check": "Leave a column alone in step 3: its values in the copy are the originals."
+    },
+    {
+      "id": "C34",
+      "page": "/writing/cleaner-copy/",
+      "text": "The legend undoes the coding. Anyone who holds both the copy and the legend has the real column back, so the two files should not travel together.",
+      "source": "src/scripts/cleaner-copy/engine/code.js (the legend lists each code with its original)",
+      "check": "The legend maps every code in the copy to its real value, so the two files together give the original column."
+    },
+    {
+      "id": "C35",
+      "page": "/writing/cleaner-copy/",
+      "text": "The rows of the copy stay in the order they had. If the report was sorted by a name, the randomized or coded names sit in the order of the real ones.",
+      "source": "src/scripts/cleaner-copy/engine/workbook.js and src/scripts/cleaner-copy/engine/csv.js (rows are rewritten in place, never reordered)",
+      "check": "Compare the copy of the sample report with the original row by row: row n of the copy stands for row n of the original."
+    },
+    {
+      "id": "C36",
+      "page": "/writing/cleaner-copy/",
+      "text": "Columns that look harmless can point to a person together. A rare visit type, on one date, at a small site, may describe one patient with no name in sight.",
+      "source": "ClinX's statement",
+      "check": "A general point about re-identification from a combination of ordinary values; stated as something that may happen, with no figure."
+    },
+    {
+      "id": "C37",
+      "page": "/writing/cleaner-copy/",
+      "text": "The check searches for text. Numbers and dates are replaced cell by cell, but the check does not search for numbers, Excel dates or dates written like 2024-03-14, because a randomized one can equal a real one by chance. Other dates typed as text, such as 3/14/2024, are searched.",
+      "source": "src/scripts/cleaner-copy/engine/check.js; src/scripts/cleaner-copy/engine/workbook.js (leftovers: which replaced values are searched for); src/scripts/cleaner-copy/engine/fake.js; tests/cleaner-copy/engine-edge.test.ts",
+      "check": "The search list holds replaced texts. Numbers, cells Excel stores as dates, and texts in the year-month-day form are left off it; a text such as 3/14/2024 is on it. The corrections log entry cleaner-2026-12-01-dates records the change to this sentence."
+    },
+    {
+      "id": "C38",
+      "page": "/writing/cleaner-copy/",
+      "text": "The copy is for building scripts and layouts. Its totals and trends are randomized along with everything else, so take your numbers from the real report.",
+      "source": "src/scripts/cleaner-copy/engine/fake.js (numbers get stand-ins); src/pages/tools/cleaner-copy/index.astro (\"What to keep in mind\")",
+      "check": "Sum a randomized amount column in the copy and in the original: the totals differ."
+    },
+    {
+      "id": "C39",
+      "page": "/writing/cleaner-copy/",
+      "text": "It does not protect a computer that is already compromised. Malware, or a browser extension with permission to read pages, can see the file however the page is built.",
+      "source": "ClinX's statement",
+      "check": "A limit of any page that reads a file in the browser: software with access to the computer or to the page's content is outside what the page's own rule controls."
+    },
+    {
+      "id": "C40",
+      "page": "/writing/cleaner-copy/",
+      "text": "This article describes how a tool works. Whether a copy may be given to an AI assistant, or to any outside service, is a decision for whoever is responsible for that at your organization.",
+      "source": "ClinX's statement",
+      "check": "The piece gives no legal or compliance opinion; it leaves the decision with the reader's organization."
+    },
+    {
+      "id": "C41",
+      "page": "/writing/cleaner-copy/",
+      "text": "The tool reports what it replaced, what it listed and what it could not check, so that person has something to decide with.",
+      "source": "src/scripts/cleaner-copy/main.ts (step 4: the report and the check); src/scripts/cleaner-copy/engine/check.js (CHECK_LIMIT; values it does not search for)",
+      "check": "Step 4 with the sample report lists what was replaced, what is listed for a look, and what the check did not cover."
+    },
+    {
+      "id": "C42",
+      "page": "/writing/cleaner-copy/",
+      "text": "Run Cleaner Copy on the sample clinic report first, then on one of your own.",
+      "source": "src/pages/tools/cleaner-copy/index.astro (\"Try the sample report\")",
+      "check": "Step 2 of /tools/cleaner-copy/ has a \"Try the sample report\" button; the sample is a small clinic workbook with invented patients."
+    }
+  ]
+}

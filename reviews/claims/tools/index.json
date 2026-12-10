@@ -1,0 +1,79 @@
+{
+ "template": "tools/index",
+ "hash": "sha256:0d1ea779d29544891710857b65ec11a33b3a54046f00cef332214765a4b3cda6",
+ "date": "2026-12-10",
+ "builder": {
+  "agent": "git:51c87922"
+ },
+ "attack": {
+  "id": "attack-2026-12-10-tools-hub",
+  "family": "xai",
+  "sha256": "sha256:26c6d09fd9337f04471ed4592881b16b0ea738bb16186f1b5b1b40872b2ba4aa"
+ },
+ "verify": {
+  "checker": {
+   "role": "checker",
+   "agent": "checker-tools-hub-claims",
+   "run": "ad03f39debd1e3868",
+   "date": "2026-12-10"
+  },
+  "verdict": "PASS",
+  "points": [
+   {
+    "id": "Tools 1",
+    "claim": "Demo row title 'Totals from your file'",
+    "finding": "upheld",
+    "fixed": true,
+    "note": "The title invites a reader's own claims file, while the demo asks readers not to load real patient data (demo.astro line 35) and the row's own sentence says it reads a sample. Main's two notes that the sample is invented went with the pictures. Title now 'Totals from a sample file' and the sentence says the sample is invented. Title already live; claims row C8."
+   },
+   {
+    "id": "Tools 2",
+    "claim": "Demo row: 'counts every request it makes while it works'",
+    "finding": "upheld",
+    "fixed": true,
+    "note": "The demo's count is the browser's resource list after a file is picked, with refusals kept apart; the demo itself already withdrew this wording (correction no-phi-demo-2026-12-10-count) and now says the count is taken from the browser's record of what the page has loaded (demo.astro line 13). The row now says the same. Already live; correction tools-2026-12-10-demo-row; claims row C8."
+   },
+   {
+    "id": "Tools 3",
+    "claim": "Head: 'Clinic managers and analysts ... use this page to open the tool for that job.'",
+    "finding": "dismissed",
+    "note": "The kit builds every head as '<reader> use this page to ...' (KHead.astro); it says who the page is for, not a measured visit count. One job leads to one row, so 'the tool' reads correctly. New with this move."
+   },
+   {
+    "id": "Tools 4",
+    "claim": "Cleaner Copy row: 'same sheets, headings and formulas'",
+    "finding": "dismissed",
+    "note": "True of the main use: a workbook copy keeps its formulas, saved results cleared and worked out again (workbook.js). A CSV has no formulas to keep; formula-like cells are reported under 'worth knowing' (csv.js). The row repeats the tool page's lede. Already live."
+   },
+   {
+    "id": "Tools 5",
+    "claim": "Label 'Workbooks and CSV files'",
+    "finding": "dismissed",
+    "note": "Both inputs accept .xlsx, .xlsm and .csv; older kinds are refused with a note to save as .xlsx first (kind.js; file-check main.ts). A two-word label, not a spec. Already live."
+   },
+   {
+    "id": "Tools 6",
+    "claim": "File Check row: 'with the cells each thing is in'",
+    "finding": "dismissed",
+    "note": "Each finding names up to five places and then a count of the rest (rules.js, words.js), which the row describes fairly; the tool page lists what it does not check. The row repeats the tool's lede. Already live."
+   },
+   {
+    "id": "Tools 7",
+    "claim": "'Each tool runs in the browser, and the file stays on the computer.'",
+    "finding": "dismissed",
+    "note": "No tool script has a fetch, XHR, beacon, WebSocket, RTC or form call; every page carries connect-src 'none' and form-action 'none' (site.ts, public/_headers). The demo's one fetch sends a fixed word to an address the policy refuses. The Schedule Designer opens a saved .xlsx. The limits are on the Writing page the hub links to. Already live."
+   },
+   {
+    "id": "Tools 8",
+    "claim": "List accessible name 'The tools' holds the demo",
+    "finding": "dismissed",
+    "note": "The heading right above reads 'Three tools and a working demo' and the demo row is labelled 'Working demo', so a screen-reader user hears both before the list. New with this move."
+   }
+  ]
+ },
+ "fixes_commit": "797a6597",
+ "corrections": {
+  "date": "2026-12-10",
+  "note": "The live page titled the demo's row 'Totals from your file' and said the demo counts every request it makes while it works; it now titles it 'Totals from a sample file' and says the demo reads an invented sample claims file and shows its count of requests, taken from the browser's record of what the page has loaded. Nothing else on the live page needed correcting."
+ }
+}

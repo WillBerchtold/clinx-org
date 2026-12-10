@@ -1,67 +1,87 @@
 {
   "template": "writing/no-phi/index",
-  "hash": "sha256:16fb6dc8cf1c9254e480e21e624cdc4da84f707eb42ba0e736cb5114b7987cb7",
-  "date": "2026-12-04",
+  "hash": "sha256:52a4ffd87f8e77a63f5889c1ef3aa5e78b9ec5c66f21fd60cb239fcb88933252",
+  "date": "2026-12-10",
   "builder": {
-    "agent": "git:2ef5f1d"
+    "agent": "git:5ff93eb9"
   },
   "attack": {
-    "id": "attack-2026-12-01-clinx-pieces",
+    "id": "attack-2026-12-10-no-phi",
     "family": "xai",
-    "sha256": "sha256:fac001ef5ea2c0d3fa6c84e82350ec3a16446fd33f88bb1704f2a2967b45e0f3"
+    "sha256": "sha256:526307c1beaf879e6e441af3bc7a2fa97888a6f2cd21aa212a9ef430b0d1c398"
   },
   "verify": {
     "checker": {
       "role": "checker",
-      "agent": "checker-corr-rb-c",
-      "run": "addd19f7891fb17f2",
-      "date": "2026-12-04"
+      "agent": "checker-no-phi-claims",
+      "run": "ab300216f76886975",
+      "date": "2026-12-10"
     },
     "verdict": "PASS",
     "points": [
       {
         "id": "No-phi 1",
-        "claim": "connect-src 'none' refuses every connection the page's code tries to open",
+        "claim": "The demo works the same offline, which it could not do if the file were being sent anywhere",
         "finding": "upheld",
         "fixed": true,
-        "note": "At 2ef5f1d, src/content/no-phi.md line 27 says 'every background connection' and puts the redirect limit beside it; the line 23 heading says 'opening connections'. Only the corrections section was removed. Log entries no-phi-2026-12-01-policy and -heading match the note."
+        "note": "The offline test shows the totals are worked out locally (main.ts reads file.stream() with no network call), not that nothing is sent once the network returns. Now says what it shows and sends the reader back to the Network panel. Log entry no-phi-2026-12-10-offline; claims row C24."
       },
       {
         "id": "No-phi 2",
-        "claim": "The other eight columns are discarded before that code runs",
+        "claim": "connect-src 'none' refuses every background connection the page's code tries to open",
         "finding": "upheld",
         "fixed": true,
-        "note": "At 2ef5f1d, line 19: 'read with the row and dropped before that code runs'. Log entry no-phi-2026-12-01-columns matches."
+        "note": "The policy is sent as a header (public/_headers) and repeated in a meta tag that drops only frame-ancestors (site.ts); page code cannot loosen it. connect-src covers script-opened requests only; WebRTC has no directive and is not listed in the Network panel. The sentences now name the requests covered, credit the other 'self' rules and name WebRTC beside the tab redirect. The demo's code opens no WebRTC connection. Log entry no-phi-2026-12-10-policy; claims rows C18, C19, C27."
       },
       {
         "id": "No-phi 3",
-        "claim": "Everything that runs is in four short files",
+        "claim": "The demo's own count of requests should stay at zero",
+        "finding": "dismissed",
+        "note": "The sentence names its source, the browser's record of what the page has loaded (Resource Timing, main.ts); the Network panel is given first in the same paragraph. A refused request loads nothing; the WebRTC gap is covered by No-phi 2. The early-drop miscount can only raise the count."
+      },
+      {
+        "id": "No-phi 4",
+        "claim": "The other eight columns are read with the row and dropped before the totals code runs",
+        "finding": "dismissed",
+        "note": "addRow receives five strings and addSkipped only a reason (totals.ts); the picker copies five cells and the row is dropped (main.ts). The sentence already says the columns are read with the row (correction no-phi-2026-12-01-columns)."
+      },
+      {
+        "id": "No-phi 5",
+        "claim": "A file from your disk is never held in the page's memory whole",
+        "finding": "dismissed",
+        "note": "Limited to a chosen file, which is streamed with no chunk kept (main.ts, csv.ts); the built-in sample is not a file from the disk."
+      },
+      {
+        "id": "No-phi 6",
+        "claim": "Publishing the code and numbering each release means a change can be detected",
         "finding": "upheld",
         "fixed": true,
-        "note": "At 2ef5f1d, line 29: 'four files for the totals plus the site's four layout scripts'. Log entry no-phi-2026-12-01-files matches. Not changed, as on main: the seeded-sample part of the attack."
+        "note": "No page shows a release number for the demo; the footer's version is the dataset's (Base.astro); the repository has no tags. Now says the public code records each change and that the footer version is the dataset's. Log entry no-phi-2026-12-10-release; claims row C28."
+      },
+      {
+        "id": "No-phi 7",
+        "claim": "Page description: keeps only totals, and cannot send anything",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "The description (also og:description and the article's structured data) contradicted the body's own limits. Now says the tool keeps only totals and how a clinic can check it does. Log entry no-phi-2026-12-10-description."
+      },
+      {
+        "id": "No-phi 8",
+        "claim": "Everything that runs is four files for the totals plus the site's four layout scripts",
+        "finding": "dismissed",
+        "note": "True of the source files; the build bundles them into two scripts (the demo's and the layout's), both from those eight public files. Asking for 'two bundles' is a style preference."
+      },
+      {
+        "id": "No-phi 9",
+        "claim": "Head: each row of a claims export holds a patient's ID and date of birth, and the totals use neither",
+        "finding": "dismissed",
+        "note": "Restates the body sentence live since publication (editor's statement, claims C1, C6); the totals read five other columns (totals.ts) and the sample carries both fields (sample.ts)."
       }
     ]
   },
-  "fixes_commit": "ae406dd",
+  "fixes_commit": "2ce82ca9",
   "corrections": {
-    "date": "2026-12-01",
-    "note": "The policy sentence now says background connections and puts the redirect limit beside it; the heading says opening connections; unused columns are read and dropped; the four layout scripts are counted."
-  },
-  "carry": {
-    "from": "sha256:65fd33c483d4f39efda80c5d56a3871c2a4053248e60b68ef966a11855a9cc88",
-    "reviewedAt": "sha256:3df9220f08d23f2588981c957c9e6381898c027fa286ec477028ee59f81a34ec",
-    "base": "be8f32a93ef2a8dafb5380fff3ddfba3d0f648a8",
-    "head": "dcaa3c080cf853318eb3c8907b222b192911c790",
-    "output": "identical",
-    "baseDigest": "sha256:b95ff52a0eb5f72d62dc5583ca49191ba83a1530a45b93d581b52e0da9d91327",
-    "digest": "sha256:b95ff52a0eb5f72d62dc5583ca49191ba83a1530a45b93d581b52e0da9d91327",
-    "context": "sha256:b8c6d05cfed8eecb473d40f87406b757e9f9dd21722cc40f30daae9d28307c20",
-    "rerun": {
-      "role": "checker",
-      "agent": "checker-mn-b",
-      "run": "a0c5f75ec876022b4",
-      "date": "2026-12-04",
-      "outcome": "sha256:272db335ac583f62c78c3082e6987f1f10799134468d1b498b2e16817282a9ac"
-    }
+    "date": "2026-12-10",
+    "note": "The live article said the offline test showed the file was not sent, that the policy refuses every background connection, and that release numbers let a change be detected; its description said the tool cannot send anything. Each now says what holds (no-phi-2026-12-10-offline, -policy, -release, -description). The rest of the article's words are unchanged by the move onto the kit."
   }
 }

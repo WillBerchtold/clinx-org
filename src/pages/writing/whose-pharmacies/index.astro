@@ -22,7 +22,7 @@ import { articleNode, founderNode } from '../../../lib/structured-data';
 
 const path = '/writing/whose-pharmacies/';
 /** The day the article was last corrected; the correction is in the log at /corrections/. */
-const WHOSE_ARTICLE_MODIFIED = '2026-12-01';
+const WHOSE_ARTICLE_MODIFIED = '2026-12-10';
 
 // The only figures typed here. They are not the registry's: Drug Channels, "The 340B Contract Pharmacy
 // Market in 2026", 2 June 2026, counted from HRSA's Contract Pharmacy Daily Report of 18 May 2026.
@@ -197,7 +197,7 @@ const bandRows: Row[] = [
     trail={[{ label: 'Writing', href: '/writing/' }, { label: 'Analysis' }]}
     why="Whatever one concludes about 340B, the contract pharmacy debate is now also a debate about the insurer-owned pharmacy groups at the center of American drug coverage."
     reader="State lawmakers writing contract pharmacy rules, and clinics and associations checking their own networks"
-    use="use this page to see who owns the pharmacies in the federal registry."
+    use="use this page to see how many contract pharmacy arrangements in the federal registry are at insurer-owned pharmacies."
     updated={nowDay}
     source={OPAIS}
     lead={lead}
@@ -230,7 +230,7 @@ const bandRows: Row[] = [
 
     <div class="k-prose">
       <p>For most of the 340B program's history, a contract pharmacy meant a drugstore down the road. A health center or a rural hospital that could not run its own pharmacy signed with the one its patients already used, so a person could fill a prescription near home at the discounted price.</p>
-      <p>The federal registry tells a different story today. The insurer-owned pharmacies counted above belong to companies that also own a health insurer or a pharmacy benefit manager: CVS Health (Aetna and Caremark), Cigna (Express Scripts and Accredo), UnitedHealth (Optum), Elevance (BioPlus), Humana (CenterWell), Centene (AcariaHealth) and the Blue plans' Prime Therapeutics. Optum's Genoa pharmacies are counted apart: they add {fmt(F.genoa.arrangements)} arrangements, and only {pct(F.genoa.away_rate)} of them cross a state line.</p>
+      <p>The federal registry tells a different story today. The insurer-owned pharmacies counted above belong to companies that also own a health insurer or a pharmacy benefit manager: CVS Health (Aetna and Caremark), Cigna (Express Scripts and Accredo), UnitedHealth (Optum), Elevance (BioPlus), Humana (CenterWell), Centene (AcariaHealth) and Prime Therapeutics, owned by a group of Blue Cross Blue Shield plans. Optum's Genoa pharmacies are counted apart: they add {fmt(F.genoa.arrangements)} arrangements, and only {pct(F.genoa.away_rate)} of them cross a state line.</p>
       <p>These are the companies that decide which drugs a plan covers, set what pharmacies are paid and process the claims. The 340B debate usually puts drug makers on one side and hospitals and clinics on the other. The registry shows a third party sitting inside the clinics' own networks.</p>
     </div>
 
@@ -247,7 +247,7 @@ const bandRows: Row[] = [
       <p>The three largest owners hold {fmt(F.big3_now)} of these arrangements. <a href={DC_URL}>Drug Channels counted</a> about {fmt(DC_BIG3)} relationships for the same three companies' mail, specialty and infusion pharmacies, from HRSA's report of {bridgeDay}, and {fmt(DC_BIG3_2020)} in 2020 (this rebuild's count for 1 January 2020 is {fmt(F.big3_2020)}). The two counts are taken on different days and in different ways. Lined up on the same day, they come within about 1%:</p>
     </div>
     <KTable id="bridge" title={`This rebuild and Drug Channels' count of ${bridgeDay}`} columns={bridgeColumns} rows={bridgeRows} source={OPAIS}>
-      <Fragment slot="note">A report of {dayMonth(B.day)} lists contracts filed by then, including those that start on {dayMonth(BRIDGE_UNTIL)}; this rebuild dates each contract by its start. Some contracts starting on {dayMonth(BRIDGE_UNTIL)} were filed after {dayMonth(B.day)}, so the third row is an upper bound. What makes up the rest is not shown. First row: <a href={DC_URL}>Drug Channels</a>. Sums and differences are calculated by ClinX.{' '}</Fragment>
+      <Fragment slot="note">A report of {dayMonth(B.day)} lists contracts filed by then, including those that start on {dayMonth(BRIDGE_UNTIL)}; this rebuild dates each contract by its start. Some contracts starting on {dayMonth(BRIDGE_UNTIL)} were filed after {dayMonth(B.day)}, and contracts removed from the registry since are missing, so the third row can count more or fewer than the report held. What makes up the rest is not shown. First row: <a href={DC_URL}>Drug Channels</a>. Sums and differences are calculated by ClinX.{' '}</Fragment>
     </KTable>
     <KTable id="owners" title={`The owners counted, on ${nowDay}`} columns={ownerColumns} rows={ownerRows} source={OPAIS}>
       <Fragment slot="note">Under each owner, the pharmacy names matched to it. Each count is the sum of those names, calculated by ClinX.{' '}</Fragment>
@@ -256,7 +256,7 @@ const bandRows: Row[] = [
       <Fragment slot="note">Names only: a pharmacy counts when its name or address lines in the registry carry one of these names, because the registry records no owner. Cystic Fibrosis Services in Frisco, Texas, is not counted: its address line in the registry reads 'DBA Walgreens Specialty Pharmacy'. Arrangements: registered pairs of a 340B entity and a pharmacy in force on {nowDay}. Out of state: the pharmacy's address is in another state than the entity's street address. The figures in these tables as a file: <a href={CSV_PATH} download>{CSV_NAME}</a>.{' '}</Fragment>
     </KTable>
     <div class="k-prose">
-      <p>The one judgement that moves the count much is ProCare: {fmt(F.procare.arrangements)} arrangements at {fmt(F.procare.pharmacies)} CVS pharmacies, most of them at three sites in Monroeville, Pennsylvania, Birmingham, Alabama and Columbia, South Carolina. The registry does not say what kind of pharmacy each is.</p>
+      <p>The one judgement that moves the count much is ProCare: {fmt(F.procare.arrangements)} arrangements at {fmt(F.procare.pharmacies)} CVS pharmacies, most of the arrangements at pharmacies in Monroeville, Pennsylvania, Birmingham, Alabama and Columbia, South Carolina. The registry does not say what kind of pharmacy each is.</p>
     </div>
     <KTable id="band" title="How the share moves with the name list" columns={bandColumns} rows={bandRows} source={OPAIS}>
       <Fragment slot="note">Shares of all {fmt(F.arrangements)} arrangements on {nowDay}, calculated by ClinX.{' '}</Fragment>

@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
 import { CSV_COLUMNS, FUNDING_FILES, FUNDING_KINDS, csvShape, fundingProblems } from '../scripts/hc/funding.mjs';
 import {
@@ -294,6 +297,13 @@ describe('the pages\' own words', () => {
       expect(source).not.toMatch(/set:html|innerHTML|is:inline|outerHTML|insertAdjacentHTML|<style\b|style=/);
     }
     expect(filterScript).not.toMatch(/innerHTML|outerHTML|insertAdjacentHTML|fetch\(|XMLHttpRequest|localStorage|document\.cookie/);
+  });
+
+  it('draws the filter mark from a file on this site', () => {
+    const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../src/styles/hc-funding.css'), 'utf8');
+    expect(css).not.toContain('data:image');
+    expect(css).toContain('url("/funding-select.svg")');
+    expect(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../public/funding-select.svg'), 'utf8')).toContain('<svg');
   });
 
   it('use only the site\'s colour tokens and load nothing from another site', () => {

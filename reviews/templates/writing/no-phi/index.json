@@ -1,143 +1,148 @@
 {
   "template": "writing/no-phi/index",
-  "hash": "sha256:fdcb563ce09ab6a92d2cbacef2c0122192fd41e51b32b32efcbbc2e16a27dd24",
+  "hash": "sha256:52a4ffd87f8e77a63f5889c1ef3aa5e78b9ec5c66f21fd60cb239fcb88933252",
   "date": "2026-12-10",
   "verdict": "PASS",
   "reviewer": {
     "role": "checker",
-    "agent": "checker-no-phi-index",
-    "run": "aff8ca687fe9d4e01",
+    "agent": "checker-no-phi-index-52a4",
+    "run": "ae5eafedcbb18f7e7",
     "date": "2026-12-10"
   },
   "builder": {
-    "agent": "git:3f05cfbf"
+    "agent": "git:2ce82ca9"
   },
   "samples": [
     "/writing/no-phi/"
   ],
-  "summary": "The page passes at this hash: the one blocking finding (D3) is fixed, and nothing in the fix broke anything else.\n\nThis was a full review at 5ff93eb9 followed by a delta review at 3f05cfbf. At 5ff93eb9 the review was FAIL on one blocking finding: at 1366x768 the side panel's last link, The demo, was cut off. The panel was 712 px tall with 738 px of content, so the group label stood alone.\n\nThe fix is the whole of git diff 5ff93eb9 3f05cfbf, which I read: one file, src/pages/writing/no-phi/index.astro, three lines. The group With this article (The demo) now comes first, under the way back. The panel's On this page list now drops the Try it entry (PARTS filtered on try-it). The PARTS comment says why. The Try it section itself is unchanged.\n\nWhat the delta confirmed:\n- HEAD is 3f05cfbf and the tree is clean.\n- --hash prints sha256:fdcb563ce09ab6a92d2cbacef2c0122192fd41e51b32b32efcbbc2e16a27dd24, as expected.\n- shasum -a 256 of the four kept shots in templates/writing/no-phi/index/fdcb563ce09a/ matches measure.json keptShots.\n- dist/writing/no-phi/index.html (07:29:57) postdates the page source (07:28:13), and no file under src is newer than the build.\n- The built panel order is: back to Writing, With this article (The demo), Every piece (seven, this one aria-current=page), On this page (five anchors).\n- charter.json: at 1366x768 the panel is 706 tall with scrollHeight 706 in light and dark, so nothing overflows. At 390x844 it is 800 tall with scrollHeight 799, static below the article. The five anchors each resolve to one id.\n- In the shots, The demo shows on the 1366 first screen and in both full shots, and the panel ends at Where this stops helping with nothing cut off. At 390, light and dark, the full panel shows below Try it.\n- The supplied logs at this head report: astro check 0 errors; vitest 1924 passed; check:dist all pass; check-standard with --phrases --browser all pass, nothing listed for this page; public-text 0. exits.log records 0 for all five. dist-vs-main.txt still lists only writing/no-phi/index.html.\n\nI re-read measure.json and charter.json, and the numbers in the notes below are from this hash. The rubric results for items the diff did not touch carry over from the full review at 5ff93eb9. That review established:\n- every heading and paragraph of main's no-phi.md is in the page word for word;\n- the three fixes in the 3 Dec findings were made, the correction living in the corrections log as STANDARD.md requires;\n- the Do not touch passages are unchanged;\n- the claims table's 31 rows are on the page, with spot checks against sample.ts, totals.ts, main.ts, demo.astro, Base.astro and site.ts holding.\n\nNot checked:\n- I ran no build, tests or browser myself; I relied on the supplied logs and measurements.\n- I did not fetch the outside GitHub link (no web tool), so the repository being public and the link resolving are not observed.\n- I did not review the demo page.\n- I did not run the newer claims-date rule on origin/main (245eee0e, three commits past this lane's base f1275af2, no file overlap) against this lane.\n- dist-vs-main compares against the build of ae2ae8a3, whose tree equals f1275af2, not a build of today's origin/main.\n\nRefused commands: none in the delta. In the full review, two read-only lines were refused and I did not route around either:\n- a git merge-base line, by lane_guard's shared-branch rule;\n- a python comparison line, by c2_guard's .config-with-glob rule.\n\nSigned: checker checker-no-phi-index, Thu Dec 10 07:36:40 EST 2026",
+  "summary": "Full page review of writing/no-phi/index at head 2ccbadf6 on lane/clinx/writing-no-phi. In the worktree, check-page-reviews --hash printed sha256:52a4ffd87f8e77a63f5889c1ef3aa5e78b9ec5c66f21fd60cb239fcb88933252, the expected value. git status was clean. I ran shasum -a 256 on the four kept shots in templates/writing/no-phi/index/52a4ffd87f8e/ and all four match measure.json keptShots. dist/writing/no-phi/index.html was built at 08:17:09, after the page source (08:06:46), and find shows no src file newer than the build. The local preview at 127.0.0.1:4338 serves a page with the same sha256 as the dist file. I read the whole of: reviews/RUBRIC.md, the README section 'How a review is run', STANDARD.md, the 3 Dec findings and SUMMARY.md, the page source, the claims table (31 rows), the claims record (PASS, fixes_commit 2ce82ca9), the earlier page record at 105f3872, and git diff 105f3872..HEAD on the page, the corrections log and the test. I also read git diff origin/main...HEAD on the corrections log and the three other claims tables, the CSP in src/lib/site.ts and public/_headers, and the structure of the two sibling kit articles. I looked with the image reader at all eight lane shots, the 375 dark camera shot, the two kept 375 JPGs, and the Q1 reference shots (whose-pharmacies first screen and dark full page, registry first screen, cleaner-copy light full page). Changed sentences: at 1366 in light and dark (seen in the full shots) and at 375 (seen in the kept JPGs and the camera shot), the policy paragraph, the offline paragraph and the two 'Where this stops helping' paragraphs sit and wrap as ordinary k-prose paragraphs. Nothing overlaps or overflows. The connect-src 'none' code span renders on one line inside its frame, and charter.json lists it intact in all four views. The 390 full shots are heavily scaled down, so at 390 I rely on charter.json (scrollWidth 390) and the 375 shots for wrapping. Claims: I checked by reading that every row's words are on the page and that every head line, fact and paragraph is covered (C1-C31). check-standard, which compares rows with the page, also passes in the supplied log. Each of the four changed passages has a corrections-log entry whose said/now matches what the page said at 105f3872 and says now. The one added sentence about the other 'self' rules agrees with the CSP string, which sets script, style, img and font to 'self'. I did not redo the claims review. From supplied logs, not run by me: exits.log shows check, check:dist, standard-browser, public-text and test exit 0 and check:reviews exit 1. reviews.log blocks only on this template's page record (stale hash and its shot paths). vitest: 1931 passed. astro check: 0 errors. check-standard browser run: all pass, with one phrase listing for this page. public-text: 0. For 'no regression' I rely on branch-vs-main-stat.txt and git diff origin/main...HEAD. They touch only this page's source, the removed src/content/no-phi.md, the corrections log, review records, four claims tables (the three outside this page only re-point source notes from no-phi.md to the .astro file) and two tests. No build of today's main was compared file by file. Not checked: I did not fetch the outside GitHub link (no web tool), so its resolving and the repository being public are not observed. I did not review the demo page. I ran no build, tests or browser myself. Two read-only command lines were refused by team/tools/lane_guard.py, and I did not try another route for either: (1) a git line containing a merge-base ancestry check (the 'moving a shared branch' rule), so I did not confirm that origin/main is an ancestor of HEAD; (2) a python script to compare claims rows with the built text (the '~/.config with a glob, cd, ... find' rule), so I did that comparison by reading instead. Signed: checker checker-no-phi-index-52a4, Thu Dec 10 08:26:19 EST 2026",
   "findings": [
     {
-      "item": "D3",
+      "item": "Q4",
       "level": "low",
-      "note": "Delta: the panel's On this page list no longer names Try it, while the sibling pieces (cleaner-copy, what-are-we-renting) list their Try it part. The With this article link to the demo stands for it, as the PARTS comment says, and the section is still on the page. A small difference from the siblings, not a fault."
-    },
-    {
-      "item": "D3",
-      "level": "low",
-      "note": "Carried from the full review: the panel is built inline with KSideNav and WRITING_PIECES rather than through WritingSide.astro, so a later change to WritingSide will not reach this page."
+      "note": "standard-browser.log lists one phrase for this page: 'keep the network panel open' appears in two places. One is the changed offline sentence in How to check it yourself; the other is the unchanged Try it line. The hard rule is three places, so the check passes. The two uses give different advice (when the Wi-Fi comes back, and while the demo runs). The Try it line also writes 'network panel' in lower case where the rest of the article writes 'Network panel'. It is on the do-not-touch list, so I note it only."
     },
     {
       "item": "Q4",
       "level": "low",
-      "note": "Carried: section headings such as Only five columns are used are short factual statements with no rows of their own. Each restates a body row (C10, C14, C18), as in the sibling tables."
+      "note": "Doubt, stated as doubt: the heading 'The browser stops the page from opening connections' has no claims row of its own. After the claims fix, the body of the same section says the policy does not stop a WebRTC connection or a whole-tab redirect, so the heading now claims slightly more than the body. The section qualifies it right away, the heading was itself the subject of a logged 1 Dec correction, and the claims record passed it. I do not mark it blocking, but the editor may want to judge it."
     },
     {
       "item": "Q4",
       "level": "low",
-      "note": "Carried: the head's why line and the article's second and third paragraphs both say every row carries a patient ID and date of birth that the totals do not use. This is the why the findings asked for, not a pasted sentence, and the repetition check passes."
+      "note": "The corrections-log entry no-phi-2026-12-10-policy covers the WebRTC wording in both changed paragraphs. It does not mention two other changes: the added sentence 'Its other rules let the page load images, styles, fonts and scripts from this site only.' (an addition, and it agrees with the CSP in site.ts), and the change of 'blocks requests made in the background' to 'blocks most requests made in the background'. The entry's 'the article now says so' covers these loosely."
     },
     {
       "item": "U3",
       "level": "low",
-      "note": "Carried: writing.json C13's check note still says the 1 Dec 2026 correction is in the page source, but it is only in the corrections log. C21's note says the repository is public, which I could not confirm by fetching."
+      "note": "Outside this page: the branch changes the source label of check-a-page's correction entry check-2026-12-09-recheck from the article's title to 'The article'. The link target (/writing/no-phi/) is unchanged. I saw no harm, but the change touches another page's log entry."
+    },
+    {
+      "item": "D3",
+      "level": "low",
+      "note": "Carried, still true at this hash: the panel is built inline with KSideNav and WRITING_PIECES, while the two siblings import WritingSide.astro, so a later change to WritingSide will not reach this page. Its On this page list also leaves out Try it, which the siblings list. The With this article demo link stands for it, as the PARTS comment says."
     },
     {
       "item": "S1",
       "level": "low",
-      "note": "Carried, re-read at this hash: at 375 px measure.json lists 4 px gaps between dt and dd in the KFacts block (y 543, 574, 609). This is a kit part's line spacing, and the kit's gap check passes."
+      "note": "measure.json at 375 px shows 4 px gaps between dt and dd in the KFacts byline (y 543, 574, 609). This is the kit part's line spacing, and the browser scale check passes."
+    },
+    {
+      "item": "T1",
+      "level": "low",
+      "note": "The camera's 375 px full shots are cut at 6000 px of a 6915 px page (cutAt 6000), so the end of the side panel is not in them. The lane's 390x844 full shots show the whole page, and charter.json gives the panel at 390 as 800 tall with scrollHeight 799."
     }
   ],
   "rubric": {
     "U1": {
       "result": "PASS",
-      "note": "1366 first screen (fdcb563ce09a/1366x768-light.png): title, the why line on patient ID and date of birth, and the named reader 'Clinics that hold an export like that' with its use. measure.json firstScreenText carries the same lines."
+      "note": "1366x768 light and dark first screens: the title; the why line ('Each row of a pharmacy claims export holds a patient's ID and date of birth, and the monthly totals a clinic wants from the file use neither.'); the named reader 'Clinics that hold an export like that' with its use; and the Author and Length facts. measure.json firstScreenText carries the same lines."
     },
     "U2": {
       "result": "N/A",
-      "note": "An article (story type); no dataset to pick, compare or follow over time."
+      "note": "An article (story type), not a data page: there is nothing to pick, compare or follow over years."
     },
     "U3": {
       "result": "PASS",
-      "note": "'The source code is public' links to clinx-org/tree/main/src/scripts/no-phi; on origin/main that folder holds csv.ts, main.ts, sample.ts and totals.ts. The demo is linked from Try it and now first in the panel. The link was not fetched."
+      "note": "charter.json, all four views: the one outside link is 'The source code is public', pointing to the site repository's tree/main/src/scripts/no-phi. The demo is linked from the Try it button and from the panel. The page has no figures that need a source. The link was not fetched (no web tool)."
     },
     "U4": {
       "result": "N/A",
-      "note": "Not a data page; no finding row by the findings' instruction. Recomputed anyway: 13 header names in sample.ts minus 5 NEEDED_COLUMNS = 8, as the page says."
+      "note": "Not a data page, and the findings say no finding row. Recomputed anyway: claims C13 lists 13 header names, and C14 has 5 used, so 13 - 5 = 8, as the page says."
     },
     "U5": {
       "result": "PASS",
-      "note": "Six KSection headings, each saying what its part covers. The intro is unheaded k-prose. No tables (measure.json tables: [])."
+      "note": "Six KSection headings (charter h2 list), each saying what its part covers. The intro is unheaded k-prose, as on cleaner-copy and what-are-we-renting. measure.json tables: []."
     },
     "S1": {
       "result": "PASS",
-      "note": "measure.json at this hash, 1366: gaps 0x10, 8x3, 16x17, 24x3, 32x7, 56x7 (section gap 56 = --s7, seven times). At 375 the section gaps are 32x8. check-standard (browser) passes the scale check. The 4 px KFacts gaps are noted low."
+      "note": "measure.json at this hash. 1366: gaps 0x10, 8x3, 16x17, 24x3, 32x7, 56x7; the seven 56 px gaps are the section gaps. 375: 0x10, 4x3, 8x3, 16x17, 24x10, 32x8. check-standard browser scale check passes (log). The 4 px KFacts gaps are noted low."
     },
     "S2": {
       "result": "PASS",
-      "note": "noteGaps is empty at 1366 and 375: no note, caption or source line under a block."
+      "note": "measure.json noteGaps is empty at 1366 and 375: there is no note, caption or source line under a block."
     },
     "S3": {
       "result": "PASS",
-      "note": "Same form as the kit siblings: trail Writing / Article, h1, why, reader, KFacts between rules, a reading column, the panel at left 1003 / width 240 (charter.json), and Try it with one 44 px button at the end. Stylesheets are KHead and Base only. No box inside a box. The panel now ends cleanly in both 1366 full shots."
+      "note": "In the 1366 full shots: trail Writing / Article, title, why and use, a ruled KFacts byline, a single reading column, and the side panel at right (charter: left 1003, top 567, width 240). The order matches the cleaner-copy reference shot and the siblings' source (KPage, KHead, KFacts, intro k-prose, KSection per part, Try it with KActions). No box inside a box. At 390 the panel sits below Try it."
     },
     "T1": {
       "result": "PASS",
-      "note": "scrollWidth 1366 at 1366 and 375 at 375 (measure.json), 390 at 390 (charter.json); scrollers and tooWide are empty. The panel no longer scrolls on its own at 1366x768 (706 = 706)."
+      "note": "measure.json overflow: pageScrollWidth 1366 at 1366 and 375 at 375, with no scrollers or tooWide entries. charter.json scrollWidth is 1366 and 390 in light and dark. In the shots, the changed paragraphs and the code span wrap inside the column at 1366 and 375."
     },
     "T2": {
       "result": "N/A",
-      "note": "No table on the page."
+      "note": "No table (measure.json tables: [])."
     },
     "D1": {
       "result": "PASS",
-      "note": "No dollar figure (measure.json dollars: withCents 0, longTails [], noCents [])."
+      "note": "measure.json dollars: withCents 0, longTails [], noCents []. The page has no dollar figure."
     },
     "D2": {
       "result": "PASS",
-      "note": "jsOff at this hash: text length 5757 with scripts and 5757 without; figuresMissingWithoutJs is empty."
+      "note": "In the built dist HTML I read the changed sentences, the code span, the button href and the outside link as static markup. The supplied check-standard log ran this page with scripts off and passed. measure.json has no scripts-off figure list for this page, and there are no figures."
     },
     "D3": {
       "result": "PASS",
-      "note": "Delta: the earlier blocking finding is fixed. At 1366x768 the panel is 706 tall with scrollHeight 706 in light and dark (charter.json), and The demo shows on the first screen and in both full shots under With this article. At 390x844 the panel is static below the article (800 / 799) and shows every link in both themes. The panel holds the back link to /writing/, all seven pieces with this one aria-current=page, and five on-page anchors each resolving to one id. Writing is in the main menu and the hub lists the piece, so it is two clicks from home. Two lows are listed."
+      "note": "Writing is in the top menu. charter.json side links: back to Writing (/writing/); With this article: The demo; Every piece: seven pieces, with this one aria-current=page; On this page: five anchors. anchorsResolve is [1,1,1,1,1], and a grep of the dist HTML finds each id exactly once (the try-it id too). At 1366x768 the panel is 706 tall with scrollHeight 706, under the 768 viewport, in light and dark. The Open the demo button is 44 px high, pointing to /writing/no-phi/demo/."
     },
     "D4": {
       "result": "N/A",
-      "note": "The page does not ask for a state; no map."
+      "note": "The page does not ask for a state, and has no map."
     },
     "Q1": {
       "result": "PASS",
-      "note": "Carried from the full review and seen again in the 1366 shots at this hash. Typography, title scale, trail and rule hierarchy match /writing/whose-pharmacies/ and /registry/; those pages' readout figures rightly have no counterpart in an article without data. The page matches the kit siblings cleaner-copy and renting. Nothing on it is plainly below them."
+      "note": "I put the 1366 shots beside ref-whose-pharmacies, ref-registry and ref-cleaner-copy. The head typography (display title, why line, bold reader with muted use, ruled byline), the section hierarchy, the prose measure and the panel match the cleaner-copy kit article and the whose-pharmacies head. Whose-pharmacies and registry carry a lead figure and charts because they are data pages. This article has no data, and the findings bar a column diagram, so the lack of a visual is by instruction and not a shortfall. Nothing on the page is plainly below the references."
     },
     "Q2": {
       "result": "PASS",
-      "note": "Radii in use at 1366: 4, 6, 8 and 10 px (measure.json at this hash). Open the demo is 44 px high (charter.json). No pills or round marks."
+      "note": "measure.json radii at 1366: 4 px (code) x1, 6 px x10, 8 px x10, 10 px x2. At 375: 4, 6 and 10 px. No pills or round dots in the shots. The single button is 44 px high (charter)."
     },
     "Q3": {
       "result": "PASS",
-      "note": "lowContrastCount 0 at 1366 and 375 in light and dark (measure.json at this hash). In the dark shots the panel, the code span, the button and the footer are all in dark-theme colours."
+      "note": "measure.json lowContrastCount is 0 in 1366 and 375, light and dark. In the dark shots, the code span, the link underline, the panel's current marker, the button (inverted to light) and the footer all take dark-theme colours. Nothing is left in light colours."
     },
     "Q4": {
       "result": "PASS",
-      "note": "The article's words are unchanged since the full review's word-for-word comparison, and the diff touches only panel structure and a code comment. Repetition and claims-table checks pass (standard-browser.log). Lows are in findings."
+      "note": "The claims table's 31 rows cover every head line, fact and paragraph, checked by reading. check-standard (rows on the page, repetition) passes in the supplied log. Each of the four changed passages has a matching corrections-log entry dated 2026-12-10 and carries no note on the page. The changed sentences are plain and add no sentence that explains how the page works. The lows above cover the one repeated phrase, the heading with no row, and the parts of the policy change the log does not mention."
     }
   },
   "shots": {
     "1366-light": {
-      "path": "templates/writing/no-phi/index/fdcb563ce09a/1366-light.jpg",
-      "sha256": "sha256:5978dfad3b12bcf8d4055f77473a0370372fae00cf39c70741ef3d893375d456"
+      "path": "templates/writing/no-phi/index/52a4ffd87f8e/1366-light.jpg",
+      "sha256": "sha256:2a4f81800b52cbbf937ce8da4588d96090a2043343de89c319a16a82f78fe74a"
     },
     "1366-dark": {
-      "path": "templates/writing/no-phi/index/fdcb563ce09a/1366-dark.jpg",
-      "sha256": "sha256:b02b5988099e28a8ebd578def41fe59e09f3b3d8962d081fab4e9c5798eafb8f"
+      "path": "templates/writing/no-phi/index/52a4ffd87f8e/1366-dark.jpg",
+      "sha256": "sha256:426a3f7760c732e7f2644436a895e4f4706fcc84054a9d8ce5ea4be2e872359b"
     },
     "375-light": {
-      "path": "templates/writing/no-phi/index/fdcb563ce09a/375-light.jpg",
-      "sha256": "sha256:d769ca63d177d51d9c75b8adc0c34c83b1e8231497b4811718690e5d849c1bca"
+      "path": "templates/writing/no-phi/index/52a4ffd87f8e/375-light.jpg",
+      "sha256": "sha256:6c32966852ad95ade3471abdb5c42e645d735b8cfc57cee739f51294c2c05dc0"
     },
     "375-dark": {
-      "path": "templates/writing/no-phi/index/fdcb563ce09a/375-dark.jpg",
-      "sha256": "sha256:310e9fdef20c3ffdc7c2c9dfe545aacdd8d36f8231bafc1ccfd1e1621f8c0a27"
+      "path": "templates/writing/no-phi/index/52a4ffd87f8e/375-dark.jpg",
+      "sha256": "sha256:442f6b55ec0b719700ee47c6a947b0a642b34470125082c35d4932d5569ee6a1"
     }
   }
 }

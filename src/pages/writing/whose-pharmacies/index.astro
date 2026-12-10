@@ -153,7 +153,7 @@ const title = (id: (typeof PARTS)[number]['id']): string => PARTS.find((p) => p.
 
 // The tables. Value columns are figures; the first column names the row.
 type Row = Record<string, Cell>;
-const bridgeColumns: Column[] = [{ key: 'row', label: 'Count' }, { key: 'all', label: 'All arrangements' }, { key: 'big3', label: 'Three largest owners' }];
+const bridgeColumns: Column[] = [{ key: 'row', label: 'Count' }, { key: 'all', label: 'All', full: 'All arrangements' }, { key: 'big3', label: 'Top three', full: 'Three largest owners' }];
 const bridgeRows: Row[] = [
   { row: `Drug Channels, HRSA report of ${bridgeDay}`, all: fmt(DC_ALL), big3: `about ${fmt(DC_BIG3)}` },
   { row: `This rebuild: in force on ${bridgeDay}`, all: fmt(B.in_force), big3: fmt(B.big3_in_force) },
@@ -171,7 +171,7 @@ const nameRows: Row[] = [
   ...ownerGroups.flatMap((g) => g.names.map((b) => ({ name: { text: b.brand, sub: `${g.owner}, ${pharmacies(b.pharmacies)}` }, n: fmt(b.arrangements), away: pct(b.away_rate) }))),
   ...apart.map((b) => ({ name: { text: b.brand, sub: `${b.owner}, ${pharmacies(b.pharmacies)}`, tag: { label: 'Counted apart' } }, n: fmt(b.arrangements), away: pct(b.away_rate) })),
 ];
-const bandColumns: Column[] = [{ key: 'row', label: 'Count' }, { key: 'share', label: 'Share of all arrangements' }, { key: 'big3', label: 'Three largest owners' }];
+const bandColumns: Column[] = [{ key: 'row', label: 'Count' }, { key: 'share', label: 'Share', full: 'Share of all arrangements' }, { key: 'big3', label: 'Top three', full: 'Three largest owners' }];
 const bandRows: Row[] = [
   { row: `As first published on ${dayLong(WHOSE_ARTICLE_PUBLISHED)} (Genoa in)`, share: pct(BAND.first_published.share, 1), big3: fmt(BAND.first_published.big3) },
   { row: 'Corrected: Genoa counted apart', share: pct(BAND.headline.share, 1), big3: fmt(BAND.headline.big3) },

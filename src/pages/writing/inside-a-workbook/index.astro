@@ -1,20 +1,39 @@
 ---
-import '../../../styles/article.css';
-import Base from '../../../layouts/Base.astro';
-import Arrow from '../../../components/Arrow.astro';
-import Draft from '../../../components/Draft.astro';
-import PageHead from '../../../components/PageHead.astro';
-import article from '../../../content/inside-a-workbook.md?raw';
-import { renderSections } from '../../../lib/markdown';
-import { CLEANER_COPY, CLEANER_COPY_ARTICLE_TITLE, WORKBOOK_ARTICLE_PUBLISHED, WORKBOOK_ARTICLE_TITLE } from '../../../lib/site';
+import KPage from '../../../components/kit/KPage.astro';
+import KHead from '../../../components/kit/KHead.astro';
+import KSection from '../../../components/kit/KSection.astro';
+import KFacts from '../../../components/kit/KFacts.astro';
+import KActions from '../../../components/kit/KActions.astro';
+import WritingSide from '../../../components/writing/WritingSide.astro';
+import { CLEANER_COPY, CLEANER_COPY_ARTICLE_TITLE, MAKER_NAME, WORKBOOK_ARTICLE_PUBLISHED, WORKBOOK_ARTICLE_TITLE } from '../../../lib/site';
 import { articleNode, founderNode } from '../../../lib/structured-data';
 
-const sections = renderSections(article);
 const path = '/writing/inside-a-workbook/';
 const articleDescription = 'A workbook is more than its grid. Pivot tables, saved formula answers, links, filters, charts and hidden sheets can all hold data that is no longer on the screen.';
+
+/** Microsoft's support page on Inspect Document, the source for what the tool removes and what it reports and leaves. */
+const INSPECT_URL =
+  'https://support.microsoft.com/en-us/office/remove-hidden-data-and-personal-information-by-inspecting-documents-presentations-or-workbooks-356b7b5d-77af-44fe-a07f-9aa4d085966f';
+
+/** The parts of the piece, in the order they are drawn. */
+const PARTS = [
+  { id: 'a-pivot-table-keeps-its-own-copy-of-the-data', label: 'A pivot table keeps its own copy of the data' },
+  { id: 'formulas-remember-their-last-answer', label: 'Formulas remember their last answer' },
+  { id: 'links-to-other-workbooks-bring-values-with-them', label: 'Links to other workbooks bring values with them' },
+  { id: 'filters-rules-and-lists-store-the-words-they-use', label: 'Filters, rules and lists store the words they use' },
+  { id: 'charts-carry-their-numbers', label: 'Charts carry their numbers' },
+  { id: 'hidden-sheets-and-sheets-hidden-twice', label: 'Hidden sheets, and sheets hidden twice' },
+  { id: 'names-of-people', label: 'Names of people' },
+  { id: 'connections-and-queries', label: 'Connections and queries' },
+  { id: 'smaller-things', label: 'Smaller things' },
+  { id: 'what-to-do-about-it', label: 'What to do about it' },
+  { id: 'see-what-your-own-file-holds', label: 'See what your own file holds' },
+] as const;
+const title = (id: (typeof PARTS)[number]['id']): string => PARTS.find((p) => p.id === id)!.label;
 ---
 
-<Base
+<KPage
+  type="story"
   title={WORKBOOK_ARTICLE_TITLE}
   description={articleDescription}
   crumbs={[
@@ -23,25 +42,134 @@ const articleDescription = 'A workbook is more than its grid. Pivot tables, save
   ]}
   about={[articleNode(articleDescription, { path, title: WORKBOOK_ARTICLE_TITLE, published: WORKBOOK_ARTICLE_PUBLISHED }), founderNode()]}
 >
-  <PageHead wide title={WORKBOOK_ARTICLE_TITLE} trail={[{ label: 'Writing', href: '/writing/' }, { label: 'Article' }]}>
-    <p class="byline">By Will Berchtold <span aria-hidden="true">·</span> 4 minute read <Draft /></p>
-  </PageHead>
-  <article class="article">
-    {
-      sections.map((section) => (
-        <section aria-labelledby={section.title === '' ? undefined : section.id}>
-          {section.title !== '' && <h2 id={section.id}>{section.title}</h2>}
-          <Fragment set:html={section.html} />
-        </section>
-      ))
-    }
-    <p class="small muted article-related">Related: <a href="/writing/cleaner-copy/">{CLEANER_COPY_ARTICLE_TITLE}</a></p>
-  </article>
-  <div class="prod article-end">
-    <div>
-      <strong>See what your own file holds</strong>
+  <KHead
+    slot="head"
+    title={WORKBOOK_ARTICLE_TITLE}
+    trail={[{ label: 'Writing', href: '/writing/' }, { label: 'Article' }]}
+    why="A deleted column's values can stay in other parts of the file."
+    reader="Anyone about to send a workbook to someone else"
+    use="uses this page to see what the file can still hold."
+  >
+    <KFacts
+      rows={[
+        { label: 'Author', value: MAKER_NAME },
+        { label: 'Length', value: '4 minute read' },
+      ]}
+    />
+  </KHead>
+
+  <div class="k-prose">
+    <p>
+      A workbook looks like a grid of cells. The file behind it is a set of smaller files zipped together, and the grid is only some of them. You can see this for yourself: make a copy of a workbook, change the ending of its name from .xlsx to .zip, and open it.
+    </p>
+    <p>
+      This matters when a workbook is about to be sent to someone. Deleting a column or clearing a sheet changes what is on the screen, and the other parts of the file can go on holding what was removed. The list below was put together while building {CLEANER_COPY}, the ClinX tool that makes a randomized copy of a report. Each item is something the tool had to learn to look for.
+    </p>
+  </div>
+
+  <KSection id="a-pivot-table-keeps-its-own-copy-of-the-data" title={title('a-pivot-table-keeps-its-own-copy-of-the-data')}>
+    <div class="k-prose">
+      <p>
+        When a pivot table is built, Excel saves the rows it was built from inside the file. The saved rows stay when the sheet they came from is deleted. A workbook that shows only a summary by month can still hold every row behind that summary.
+      </p>
+      <p>
+        There is a setting in the pivot table's options, on the Data tab: "Save source data with file". It is on unless someone turns it off. Turning it off does not make the file safe to send, because the pivot table still keeps its own list of the values in each column. To be sure, copy the pivot table and paste it as values into a new workbook.
+      </p>
+    </div>
+  </KSection>
+
+  <KSection id="formulas-remember-their-last-answer" title={title('formulas-remember-their-last-answer')}>
+    <div class="k-prose">
+      <p>
+        Each formula cell stores two things: the formula, and the value it last worked out. A lookup that pulls a name from another sheet keeps that name as its saved answer. Excel usually works the formula out again as soon as the other sheet is removed, and the name becomes an error. A workbook set to Manual calculation can keep the old name in the saved answer.
+      </p>
+    </div>
+  </KSection>
+
+  <KSection id="links-to-other-workbooks-bring-values-with-them" title={title('links-to-other-workbooks-bring-values-with-them')}>
+    <div class="k-prose">
+      <p>
+        A formula that points at a second workbook makes Excel save the path to that file and a copy of the cells it read. The path often contains a person's user name or the name of a shared drive. The copied cells are values from a file that nobody chose to send.
+      </p>
+    </div>
+  </KSection>
+
+  <KSection id="filters-rules-and-lists-store-the-words-they-use" title={title('filters-rules-and-lists-store-the-words-they-use')}>
+    <div class="k-prose">
+      <p>
+        A filter remembers which values were ticked. It also keeps its own copy of every different value in its column. That copy stays after the cells are changed or cleared, until the filter is removed and put back. A colour rule that highlights cells containing a certain word stores that word. A drop-down list typed straight into the validation box stores each of its choices.
+      </p>
+      <p>An early version of {CLEANER_COPY} replaced every cell in a test workbook and still left eight values behind. All eight were inside colour rules.</p>
+    </div>
+  </KSection>
+
+  <KSection id="charts-carry-their-numbers" title={title('charts-carry-their-numbers')}>
+    <div class="k-prose">
+      <p>
+        A chart keeps a copy of the labels and numbers it draws. A chart on a summary sheet can hold the names of providers or sites from a sheet that has since been cleared.
+      </p>
+    </div>
+  </KSection>
+
+  <KSection id="hidden-sheets-and-sheets-hidden-twice" title={title('hidden-sheets-and-sheets-hidden-twice')}>
+    <div class="k-prose">
+      <p>
+        A hidden sheet can be shown again from the right-click menu on the sheet tabs. Excel has a second kind of hidden sheet, set from the code editor, that does not appear in that menu. Both kinds are in the file in full.
+      </p>
+    </div>
+  </KSection>
+
+  <KSection id="names-of-people" title={title('names-of-people')}>
+    <div class="k-prose">
+      <p>
+        The file records who created it and who saved it last, and often the name of the organization. Comments carry their authors' names. The newer threaded comments keep a list of the people who took part, and that list can include the addresses they sign in with.
+      </p>
+    </div>
+  </KSection>
+
+  <KSection id="connections-and-queries" title={title('connections-and-queries')}>
+    <div class="k-prose">
+      <p>
+        A workbook that pulls its rows from a database keeps the connection: the server's name, the database, and sometimes a user name. A workbook that uses Get &amp; Transform, also called Power Query, keeps the steps of each query, and those steps name the files, folders and web addresses the query reads from.
+      </p>
+      <p>
+        Most of this is not patient data, but it describes the inside of a network to whoever receives the file. Some of it can be private: a connection can keep a saved password, and a query can hold a name or a number typed into one of its steps.
+      </p>
+    </div>
+  </KSection>
+
+  <KSection id="smaller-things" title={title('smaller-things')}>
+    <div class="k-prose">
+      <p>
+        Named ranges and tables keep their names, and a name can itself say something, such as the site or the program a range belongs to. The printer's name is saved with the page setup. Labels and properties added by a document system travel with the file. A workbook that was once shared with change tracking can keep a history of old values.
+      </p>
+    </div>
+  </KSection>
+
+  <KSection id="what-to-do-about-it" title={title('what-to-do-about-it')}>
+    <div class="k-prose">
+      <p>
+        Excel has a tool for part of this. Under File, then Info, then Check for Issues, choose <a href={INSPECT_URL}>Inspect Document</a>. It removes comments, document properties, hidden sheets, most hidden rows and columns, headers and footers, and more. Hidden rows and columns that belong to a pivot table or a table's headings are shown again, not removed, and charts and shapes in a hidden column are not found. It reports pivot tables, filters, links to other files and macros, and leaves those for you to deal with. Run it on a copy of the workbook, because what it removes cannot always be brought back.
+      </p>
+      <p>
+        When only a few cells need to go to someone, the plain method works well. Copy the cells, open a new workbook, and paste them as values. The new file has no pivot tables, no links and no formulas. It does carry your own name as its author.
+      </p>
+      <p>
+        When the whole shape of the file is needed, to have a script written or a layout designed, {CLEANER_COPY} looks in each of the places above. Its second step only reads the file and lists what it found, and that list can be useful even if you go no further. If you go on, it replaces or clears what it can outside the cells. A saved connection stays, with its server, database, user and file names replaced, but its query keeps its wording. Macros and Power Query steps are kept as they are. The tool lists all of these; read them yourself before you send the copy.
+      </p>
+    </div>
+  </KSection>
+
+  <div class="k-prose">
+    <p>Related: <a href="/writing/cleaner-copy/">{CLEANER_COPY_ARTICLE_TITLE}</a></p>
+  </div>
+
+  <KSection id="see-what-your-own-file-holds" title={title('see-what-your-own-file-holds')}>
+    <div class="k-prose">
       <p>The second step of {CLEANER_COPY} reads a workbook and lists what it found. Nothing is changed and nothing is sent.</p>
     </div>
-    <a class="btn" href="/tools/cleaner-copy/">Open the tool <Arrow /></a>
-  </div>
-</Base>
+    <KActions actions={[{ href: '/tools/cleaner-copy/', label: 'Open the tool' }]} />
+  </KSection>
+
+  <WritingSide slot="aside" current={path} parts={PARTS} />
+</KPage>

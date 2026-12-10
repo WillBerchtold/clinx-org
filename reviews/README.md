@@ -145,7 +145,7 @@ Each template and endpoint is in one of three states:
 | --- | --- | --- |
 | **pass** | Its record is a valid PASS for its current hash (for the shared unit, `shared/site.json`). | No |
 | **pass (correction; owes Q1, Q2)** | A changed template that states figures, published to correct them while its page review still fails (see "Corrections"). Its failed items are still owed. | No |
-| **pass (carried, output identical)** / **pass (carried, output reworded)** / **pass (carried, output display)** | A template, endpoint or the shared unit re-keyed by a change that its built output shows readers cannot see, or see only as reworded text checked on its own (see "Wording changes: carry-forward"), or only as text made into links under a declared pattern checked across every page (see "Display-only changes"). | No |
+| **pass (carried, output identical)** / **pass (carried, output reworded)** / **pass (carried, output display)** / **pass (carried, output restyled)** | A template, endpoint or the shared unit re-keyed by a change that its built output shows readers cannot see, or see only as reworded text checked on its own (see "Wording changes: carry-forward"), or only as text made into links under a declared pattern checked across every page (see "Display-only changes"), or a page whose stylesheet tags changed while it renders the same (see "Restyled pages and carries within a change"). | No |
 | **pass (plain)** | A page that states no figure and cites no outside source, or a shared change that only adds, renames or removes a link, checked on the light record in "Plain pages: the fast lane". | No |
 | **pass (shared; no regression vs sweep)** | The shared unit "site" only: its review still fails, but every target it set out to fix is fixed and every remaining FAIL is a page item that failed at the sweep or measured no worse than main (see "Shared: no regression vs sweep"). | No |
 | **block** | It is new, or changed since the gate started, and has no valid PASS for its current hash (no record, a stale one, or a FAIL). | **Yes**, from the moment the gate merges |
@@ -595,6 +595,69 @@ text on its pages always gets a claims check. A claims record carried to that ha
 hunks have their claims verify and are the hunks of the template's own carry or carried start. When the pages were reworded, the
 claims review is due. The shared review record itself never gets a carried start. The claims record still
 owes its review in the sweep: with the exemption off, it blocks.
+
+## Restyled pages and carries within a change
+
+Two cases the wording path above did not cover, both seen on 10 Dec 2026.
+
+**A page's second round on its own branch.** A new or reworked page gets its page review on its branch; the
+claims review then fixes a few sentences, which re-keys the page. Its review was written on the branch, not on
+main, so it could not be carried, and the page went back for a whole new page review although only words
+changed. Now `carry.base` may also be a commit earlier in the same change, where the record was written:
+
+- Only a template's or endpoint's own records carry from there (the page review and the claims record), never
+  the shared unit's, a carried start or a display change: those carry only from main.
+- An identical page carries as it is. A reworded page carries only with the **render comparison** showing its
+  layout unchanged (`carry.render`, mode `layout`, below), on top of everything a reworded carry needs: the
+  checker's review of the changed sentences and their claims verify (`carry.review`, `review.claimsVerify`).
+- On main, the record is still the one the change started from (none, or the same): a carry never lands over a
+  review main got meanwhile.
+- The record is checked again as any record is: it is the review at `carry.base`, apart from its hash and carry.
+- Land the change by a merge commit (as every pull request is), so `carry.base` is in main's history.
+
+**A page whose stylesheets were regrouped.** The build names each CSS file by its content and groups the CSS
+of pages that share it. A stylesheet change on one page can then rename or regroup the files another page
+links to, so that page's HTML differs only in its `<link rel="stylesheet">` lines, while it looks exactly the
+same. The comparison now calls such a page **restyled** when:
+
+- its only difference is in `<head>`, and only in its stylesheet tags (`<link rel="stylesheet" href="/…">`
+  to a file of this site, and `<style>` blocks), with the whitespace after each; the rest of `<head>` and the
+  whole `<body>` are byte-identical;
+- no other file of the unit changed its words (a change that restyles one page and rewords another is a full
+  review), and nothing else changed (no dataset stamp, no checksum);
+- every page of the unit **renders the same** in all four views (`carry.render`, mode `same`).
+
+A restyled record carries forward with the comparison as its proof, with nothing to review: the page review
+and, for a claims template, the claims record. It lists each page's old and new stylesheet tags
+(`carry.styles`), and the gate checks that the new tags are in the build.
+
+**The render comparison** (`tools/render.mjs`, run by `tools/output-delta.mjs` when a unit needs it; it needs
+playwright-core and a Chromium, see the file). It serves both builds and opens every page of the unit, at most
+60, from each, at 1366 and 375 px wide, in light and dark. For each view it records the number of elements; the
+sha256 of every element's tag and computed style without the sizes that follow the text (`rules`: width,
+height, block and inline size, top, right, bottom, left, insets, transform and perspective origins, grid
+tracks); the same
+with every property (`styles`); every element's box (`boxes`); the full-page screenshot (`png`); and the page's
+scrolled width (`scroll`). It also records the sha256 of the stylesheet files the pages link to in the
+change's build (`sheets`), which the gate recomputes, so a later edit to a stylesheet is seen even where the
+file keeps its name.
+
+- mode `same` (restyled): every value the same on both sides, in every view.
+- mode `layout` (reworded within the change): the same number of elements with the same `rules` in every view,
+  and no sideways scroll in the change's build; the words may reflow, so boxes and screenshots may differ.
+
+```json
+"render": { "mode": "same", "views": ["1366-light", "1366-dark", "375-light", "375-dark"], "sheets": "sha256:…",
+  "pages": [{ "file": "writing/whose-pharmacies/index.html", "views": [
+    { "view": "1366-light", "base": { "elements": 604, "rules": "sha256:…", "styles": "sha256:…", "boxes": "sha256:…", "png": "sha256:…", "scroll": 1366 },
+      "head": { …the same… } }, … ] }] }
+```
+
+The gate has no browser. It checks the comparison's shape and verdict, that it covers every built page of the
+unit, and that it is part of the outcome the checker's re-run attests (`rerun.outcome`): the checker re-runs
+`output-delta.mjs`, render included, on the same two builds and must get the same values, as for the base
+build. Anything else stays a full review: a changed element or style rule, a sideways scroll, a page that
+renders differently by one pixel, or a comparison that could not run.
 
 ## Display-only changes: a declared pattern
 

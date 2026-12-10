@@ -61,6 +61,10 @@ import {
   pagesByTemplate,
   readRubric,
   recordPathOf,
+  restyleRun,
+  renderProblems,
+  sheetsDigest,
+  RENDER_VIEWS,
   routeOf,
   templateInputs,
 } from '../scripts/check-page-reviews.mjs';
@@ -2900,11 +2904,225 @@ describe('carry-forward across a change readers cannot see, or see only as rewor
       });
     });
 
-    it('blocks a carry whose base is a commit of the change itself, not main', () => {
-      setUp();
-      git('update-ref', 'refs/heads/main', git('rev-parse', `${base}~1`));
-      carryAll();
-      expect(stateOf('index').problems.join(' ')).toMatch(/is not on main/);
+    describe('a base earlier in the same change (a page\'s second round on its branch)', () => {
+      const VIEW = (over: Record<string, unknown> = {}) => ({ elements: 12, rules: sha('rules'), styles: sha('styles'), boxes: sha('boxes'), png: sha('png'), scroll: 375, ...over });
+      const renderOf = (mode: string, files: string[], head: Record<string, unknown> = {}) => ({ mode, views: RENDER_VIEWS, sheets: sheetsDigest(headDist, files) ?? sha('none'), pages: files.map((file) => ({ file, views: RENDER_VIEWS.map((view) => ({ view, base: VIEW(), head: VIEW(head) })) })) });
+      const REFLOWED = { styles: sha('styles 2'), boxes: sha('boxes 2'), png: sha('png 2') };
+      /** Main is where the change left it (base~1); the records at base were written on the branch. */
+      const inChange = (): void => { setUp(); git('update-ref', 'refs/heads/main', git('rev-parse', `${base}~1`)); };
+      const carryWith = (render: ((id: string) => unknown) | null): void => {
+        for (const e of plan().filter((x) => x.output !== 'full'))
+          for (const r of e.records) {
+            const rec = carriedRecord({ ...e, ...(render && e.output === 'reworded' ? { render: render(e.id) } : {}) } as typeof e, r.base, { base, head: base });
+            rec.carry.rerun = { role: 'checker', agent: 'checker-3', run: 'c3d4e5f6a7b8c9d0e', date: TODAY, outcome: carryOutcome(rec.carry) };
+            if (e.output === 'reworded') rec.carry.review = { role: 'checker', agent: 'checker-2', run: 'b2c3d4e5f6a7b8c9d', date: TODAY, verdict: 'PASS', note: 'Read the reworded sentence against the statute; no figure.', hunks: sha(JSON.stringify(e.hunks)), claimsVerify: CV };
+            write(join(reviews, r.path), JSON.stringify(rec));
+          }
+      };
+
+      it('carries an identical page as it is', () => {
+        inChange();
+        carryWith(null);
+        expect(stateOf('index').state).toBe('pass');
+        expect(stateOf('index').carried).toBe('identical');
+      });
+
+      it('blocks a reworded carry without the render comparison showing the layout unchanged', () => {
+        inChange();
+        carryAll();
+        expect(stateOf('registry/index').state).toBe('block');
+        expect(stateOf('registry/index').problems.join(' ')).toMatch(/is not on main .* earlier in this change: a reworded carry from there needs the render comparison/);
+      });
+
+      it('carries a reworded page (its record and its claims record) once the render shows the layout unchanged and a checker passed the changed sentences with their claims verify', () => {
+        inChange();
+        carryWith(() => renderOf('layout', ['registry/index.html'], REFLOWED));
+        expect(results().map((r) => [r.id, r.kind, r.state, r.carried])).toEqual([
+          ['index', 'template', 'pass', 'identical'],
+          ['registry/index', 'template', 'pass', 'reworded'],
+          ['registry/index', 'claims', 'pass', 'reworded'],
+        ]);
+      });
+
+      it('still needs the checker\'s review and claims verify of the changed sentences', () => {
+        inChange();
+        carryWith(() => renderOf('layout', ['registry/index.html'], REFLOWED));
+        const path = join(reviews, recordPathOf('registry/index', 'claims'));
+        const rec = JSON.parse(readFileSync(path, 'utf8'));
+        write(path, JSON.stringify({ ...rec, carry: { ...rec.carry, review: { ...rec.carry.review, claimsVerify: undefined } } }));
+        expect(stateOf('registry/index', 'claims').state).toBe('block');
+        expect(stateOf('registry/index', 'claims').problems.join(' ')).toMatch(/claimsVerify must check the reworded sentences/);
+      });
+
+      it('blocks when the render shows a layout change, a sideways scroll, a page left out, or the other mode', () => {
+        const why = (render: () => unknown) => { inChange(); carryWith(render); return stateOf('registry/index').problems.join(' '); };
+        expect(why(() => renderOf('layout', ['registry/index.html'], { rules: sha('rules moved') }))).toMatch(/changed its layout at 1366-light/);
+        expect(why(() => renderOf('layout', ['registry/index.html'], { elements: 13 }))).toMatch(/changed its layout/);
+        expect(why(() => renderOf('layout', ['registry/index.html'], { scroll: 1400 }))).toMatch(/scrolls sideways at 1366-light/);
+        expect(why(() => renderOf('layout', []))).toMatch(/cover every page of the unit/);
+        expect(why(() => renderOf('same', ['registry/index.html']))).toMatch(/carry.render.mode must be "layout"/);
+      });
+
+      it('blocks a render the checker\'s re-run did not attest', () => {
+        inChange();
+        carryWith(() => renderOf('layout', ['registry/index.html'], REFLOWED));
+        const path = join(reviews, recordPathOf('registry/index'));
+        const rec = JSON.parse(readFileSync(path, 'utf8'));
+        rec.carry.render.pages[0].views[0].head.rules = sha('rules moved');
+        rec.carry.render.pages[0].views[0].base.rules = sha('rules moved');
+        write(path, JSON.stringify(rec));
+        expect(stateOf('registry/index').problems.join(' ')).toMatch(/carry.rerun.outcome must be the outcome/);
+      });
+
+      it('blocks a carry over a record that main changed after the change left it', () => {
+        inChange();
+        carryWith(() => renderOf('layout', ['registry/index.html'], REFLOWED));
+        const fork = git('rev-parse', `${base}~1`);
+        const dir = `${root}-beside`;
+        git('worktree', 'add', '-q', '--detach', dir, fork);
+        mkdirSync(join(dir, 'reviews', 'templates'), { recursive: true });
+        writeFileSync(join(dir, 'reviews', 'templates', 'index.json'), '{"template":"index","verdict":"PASS"}');
+        const there = (...args: string[]): string => execFileSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null', ...args], { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
+        there('add', '-A');
+        there('commit', '-q', '-m', 'a newer review on main');
+        const made = there('rev-parse', 'HEAD');
+        git('worktree', 'remove', '--force', dir);
+        git('update-ref', 'refs/heads/main', made);
+        expect(stateOf('index').problems.join(' ')).toMatch(/changed since this change left main/);
+      });
+
+      it('carries the page review when only it passed at base, and the claims record then needs its own review', () => {
+        inChange();
+        const NEW = readFileSync(join(root, 'src/lib/words.ts'), 'utf8');
+        src('src/lib/words.ts', "export const STANDS = 'Maine posts a summary.';\nexport const NAME = 'Maine';\n");
+        // The page was reworked on the branch (so it changed since the gate started) and reviewed there.
+        src('src/pages/registry/index.astro', "---\nimport Base from '../../layouts/Base.astro';\nimport { rows } from '../../lib/rows';\nimport { STANDS } from '../../lib/words';\n// Reworked.\n---\n<Base>{rows}{STANDS}</Base>");
+        record('registry/index');
+        rmSync(join(reviews, recordPathOf('registry/index', 'claims')));
+        git('add', '-A');
+        base = commit('the page review on the branch, before its claims review');
+        src('src/lib/words.ts', NEW);
+        const e = plan().find((x) => x.id === 'registry/index')!;
+        expect([e.output, e.records.map((r) => r.kind), e.owes]).toEqual(['reworded', ['template'], ['claims']]);
+        carryWith(() => renderOf('layout', ['registry/index.html'], REFLOWED));
+        expect(stateOf('registry/index').state).toBe('pass');
+        expect(stateOf('registry/index', 'claims').state).toBe('block');
+      });
+
+      it('carries no carried start or shared record from there', () => {
+        setUp({ owed: true });
+        git('update-ref', 'refs/heads/main', git('rev-parse', `${base}~1`));
+        carryStarts();
+        expect(stateOf('registry/index').problems.join(' ')).toMatch(/carried start or a display change carries only from the commit on main/);
+      });
+    });
+
+    describe('a restyled page: only its stylesheet tags changed', () => {
+      const STYLED = (words: string, links: string) => PAGE(words).replace('</head>', `${links}</head>`);
+      const A = '<link rel="stylesheet" href="/_astro/article.D7kwVfiB.css">\n<link rel="stylesheet" href="/_astro/index.Ccew3miD.css">\n';
+      const B = '<link rel="stylesheet" href="/_astro/index.CHisreEK.css">\n';
+
+      it('finds a page whose only change is its stylesheet tags in <head> restyled, with the tags as its run', () => {
+        const r = compare(STYLED('Maine posts a summary.', A), STYLED('Maine posts a summary.', B));
+        expect(r).toEqual({ output: 'restyled', styles: [{ file: 'registry/index.html', old: ['<link rel="stylesheet" href="/_astro/article.D7kwVfiB.css">', '<link rel="stylesheet" href="/_astro/index.Ccew3miD.css">'], new: ['<link rel="stylesheet" href="/_astro/index.CHisreEK.css">'] }] });
+        expect(compare(STYLED('x', '<style>a{color:red}</style>'), STYLED('x', '<style>a{color:blue}</style>')).output).toBe('restyled');
+      });
+
+      it('sends anything more to a full review: a word, a figure, another tag, a style in the body, an outside stylesheet', () => {
+        expect(compare(STYLED('Maine posts a summary.', A), STYLED('Maine posts each report and a summary.', B)).output).toBe('full');
+        expect(compare(STYLED('x', A), STYLED('x', B).replace('28.7%', '27.9%')).output).toBe('full');
+        expect(compare(STYLED('x', A), STYLED('x', B).replace('<title>Registry</title>', '<title>Registries</title>')).output).toBe('full');
+        expect(compare(STYLED('x', '<link rel="icon" href="/a.svg">'), STYLED('x', '<link rel="icon" href="/b.svg">')).output).toBe('full');
+        expect(compare(STYLED('x', A), STYLED('x', A).replace('<main>', '<main><style>h1{margin:0}</style>')).output).toBe('full');
+        expect(compare(STYLED('x', A), STYLED('x', '<link rel="stylesheet" href="https://cdn.example/x.css">')).output).toBe('full');
+        expect(restyleRun('a.html', '<p>no head</p>', '<p>no head </p>')).toBeNull();
+      });
+
+      it('sends a change that restyles one page and rewords another to a full review', () => {
+        page(baseDist, 'a/index.html', STYLED('Maine posts a summary.', A));
+        page(headDist, 'a/index.html', STYLED('Maine posts a summary.', B));
+        page(baseDist, 'b/index.html', PAGE('Maine posts a summary.'));
+        page(headDist, 'b/index.html', PAGE('Maine posts each report and a summary.'));
+        expect(compareOutputs(baseDist, headDist, ['a/index.html', 'b/index.html'], ['a/index.html', 'b/index.html']).output).toBe('full');
+      });
+
+      describe('the gate', () => {
+        const VIEW = { elements: 604, rules: sha('rules'), styles: sha('styles'), boxes: sha('boxes'), png: sha('png'), scroll: 1366 };
+        const same = (files: string[], head: Record<string, unknown> = {}) => ({ mode: 'same', views: RENDER_VIEWS, sheets: sheetsDigest(headDist, files) ?? sha('none'), pages: files.map((file) => ({ file, views: RENDER_VIEWS.map((view) => ({ view, base: VIEW, head: { ...VIEW, ...head } })) })) });
+        /** Main as in setUp; the change edits a comment in words.ts (both templates re-key) and the build regroups
+         *  the registry's stylesheets. */
+        const restyled = (): void => {
+          setUp();
+          page(baseDist, 'registry/index.html', STYLED('Maine posts a summary.', A));
+          src('src/lib/words.ts', "// Words.\nexport const STANDS = 'Maine posts a summary.';\nexport const NAME = 'Maine';\n");
+          page(headDist, 'registry/index.html', STYLED('Maine posts a summary.', B));
+          page(headDist, '_astro/index.CHisreEK.css', '.rx-figures{align-items:start}');
+        };
+        const carryRestyled = (render: unknown): void => {
+          for (const e of plan().filter((x) => x.output !== 'full'))
+            for (const r of e.records) {
+              const rec = carriedRecord({ ...e, ...(e.output === 'restyled' ? { render } : {}) } as typeof e, r.base, { base, head: base });
+              rec.carry.rerun = { role: 'checker', agent: 'checker-3', run: 'c3d4e5f6a7b8c9d0e', date: TODAY, outcome: carryOutcome(rec.carry) };
+              write(join(reviews, r.path), JSON.stringify(rec));
+            }
+        };
+
+        it('plans it restyled, and carries the page review and the claims record with the render as proof', () => {
+          restyled();
+          expect(plan().map((e) => [e.id, e.output])).toEqual([['index', 'identical'], ['registry/index', 'restyled']]);
+          carryRestyled(same(['registry/index.html']));
+          expect(results().map((r) => [r.id, r.kind, r.state, r.carried])).toEqual([
+            ['index', 'template', 'pass', 'identical'],
+            ['registry/index', 'template', 'pass', 'restyled'],
+            ['registry/index', 'claims', 'pass', 'restyled'],
+          ]);
+        });
+
+        it('blocks it without the render, with a view that differs, or with a page left out', () => {
+          const why = (render: () => unknown) => { restyled(); carryRestyled(render()); return stateOf('registry/index').problems.join(' '); };
+          expect(why(() => undefined)).toMatch(/carry.render must be the render comparison/);
+          expect(why(() => same(['registry/index.html'], { png: sha('moved 11 px') }))).toMatch(/does not render the same at 1366-light/);
+          expect(why(() => same(['registry/index.html'], { boxes: sha('moved') }))).toMatch(/does not render the same/);
+          expect(why(() => ({ ...same(['registry/index.html']), mode: 'layout' }))).toMatch(/carry.render.mode must be "same"/);
+          expect(why(() => same([]))).toMatch(/cover every page of the unit/);
+        });
+
+        it('blocks it when the build is not the build carried, or the tags carried are not in it', () => {
+          restyled();
+          carryRestyled(same(['registry/index.html']));
+          page(headDist, 'registry/index.html', STYLED('Maine posts a summary.', '<link rel="stylesheet" href="/_astro/other.css">\n'));
+          expect(stateOf('registry/index').problems.join(' ')).toMatch(/not the output carried/);
+        });
+
+        it('blocks it when a stylesheet the page links to changed after the render, even under the same name', () => {
+          restyled();
+          carryRestyled(same(['registry/index.html']));
+          expect(stateOf('registry/index').state).toBe('pass');
+          page(headDist, '_astro/index.CHisreEK.css', '.rx-figures{align-items:start;margin-top:11px}');
+          expect(stateOf('registry/index').problems.join(' ')).toMatch(/stylesheets the pages link to are not the ones rendered/);
+          rmSync(join(headDist, '_astro/index.CHisreEK.css'));
+          expect(stateOf('registry/index').problems.join(' ')).toMatch(/stylesheets the pages link to are not the ones rendered/);
+        });
+
+        it('blocks a restyled carry that also claims reworded text', () => {
+          restyled();
+          carryRestyled(same(['registry/index.html']));
+          const path = join(reviews, recordPathOf('registry/index'));
+          const rec = JSON.parse(readFileSync(path, 'utf8'));
+          rec.carry.hunks = [{ file: 'registry/index.html', old: 'a b c d', new: 'a b c e' }];
+          rec.carry.rerun.outcome = carryOutcome(rec.carry);
+          write(path, JSON.stringify(rec));
+          expect(stateOf('registry/index').problems.join(' ')).toMatch(/a restyled carry has no hunks/);
+        });
+      });
+    });
+
+    it('checks the render comparison\'s shape', () => {
+      expect(renderProblems(undefined, 'same')[0]).toMatch(/must be the render comparison/);
+      expect(renderProblems({ mode: 'same', views: ['1366-light'], pages: [] }, 'same')[0]).toMatch(/views must be/);
+      expect(renderProblems({ mode: 'same', views: RENDER_VIEWS, pages: [] }, 'same')[0]).toMatch(/sheets must be/);
+      expect(renderProblems({ mode: 'same', views: RENDER_VIEWS, sheets: sha('s'), pages: [{ file: 'a/index.html', views: [] }] }, 'same')[0]).toMatch(/one entry per view/);
+      expect(renderProblems({ mode: 'same', views: RENDER_VIEWS, sheets: sha('s'), pages: [] }, 'same')).toEqual([]);
     });
   });
 });

@@ -26,7 +26,7 @@
       "page": "/writing/cleaner-copy/",
       "text": "5 minute read",
       "source": "ClinX's statement",
-      "check": "The editor's reading time for the article body, as on /writing/ (its claim C8). Count the words of the body and divide by a reading speed of 200 to 250 words a minute."
+      "check": "The reading time the piece has carried since it was published, the same as on /writing/ (its claim C8). The body is about 1,500 words, so 5 minutes is a brisk reading speed of about 300 words a minute."
     },
     {
       "id": "C4",
@@ -158,7 +158,7 @@
       "id": "C22",
       "page": "/writing/cleaner-copy/",
       "text": "All of this happens in your browser, on your computer. The page is not allowed to open a connection. The browser rule behind that is described in the article",
-      "source": "public/_headers (connect-src 'none' on /tools/*); src/pages/writing/no-phi/index.astro; tests/cleaner-copy/page-scan.test.ts",
+      "source": "public/_headers (connect-src 'none' on every page; only /contact/ has its own rule); src/pages/writing/no-phi/index.astro; tests/cleaner-copy/page-scan.test.ts",
       "check": "The response headers of /tools/cleaner-copy/ carry a Content-Security-Policy with connect-src 'none'. The no-phi article describes that rule. The tool also works with the network turned off after the page has loaded."
     },
     {
@@ -263,8 +263,8 @@
       "id": "C37",
       "page": "/writing/cleaner-copy/",
       "text": "The check searches for text. Numbers and dates are replaced cell by cell, but the check does not search for numbers, Excel dates or dates written like 2024-03-14, because a randomized one can equal a real one by chance. Other dates typed as text, such as 3/14/2024, are searched.",
-      "source": "src/scripts/cleaner-copy/engine/check.js; src/scripts/cleaner-copy/engine/workbook.js (leftovers: which replaced values are searched for); src/scripts/cleaner-copy/engine/fake.js; tests/cleaner-copy/engine-edge.test.ts",
-      "check": "The search list holds replaced texts. Numbers, cells Excel stores as dates, and texts in the year-month-day form are left off it; a text such as 3/14/2024 is on it. The corrections log entry cleaner-2026-12-01-dates records the change to this sentence."
+      "source": "src/scripts/cleaner-copy/engine/check.js; src/scripts/cleaner-copy/engine/workbook.js (leftovers: which replaced values are searched for); src/scripts/cleaner-copy/engine/csv.js (kindOf; the list of originals to search for); src/scripts/cleaner-copy/engine/fake.js; tests/cleaner-copy/engine-edge.test.ts",
+      "check": "For a workbook: the search list holds replaced texts; numbers, cells Excel stores as dates, and texts in the year-month-day form are left off it, and a text such as 3/14/2024 is on it. For a CSV file the code differs: csv.js counts a value written like 3/14/2024 as a date and leaves it off the search list, so the last sentence holds for workbooks only. The corrections log entry cleaner-2026-12-01-dates records the earlier change to this sentence."
     },
     {
       "id": "C38",
@@ -300,6 +300,13 @@
       "text": "Run Cleaner Copy on the sample clinic report first, then on one of your own.",
       "source": "src/pages/tools/cleaner-copy/index.astro (\"Try the sample report\")",
       "check": "Step 2 of /tools/cleaner-copy/ has a \"Try the sample report\" button; the sample is a small clinic workbook with invented patients."
+    },
+    {
+      "id": "C43",
+      "page": "/writing/cleaner-copy/",
+      "text": "AI assistants have made this harder to ignore.",
+      "source": "ClinX's statement",
+      "check": "The editor's opinion; no figure."
     }
   ]
 }

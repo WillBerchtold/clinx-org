@@ -1,6 +1,6 @@
 {
   "template": "bills/index",
-  "hash": "sha256:9fffad00937c08d3ebb66a2ebfb90ed6c83a5d1a85c71812c9a699661a60dae1",
+  "hash": "sha256:510b0dbc864ec2fa50934439c885a08640ebb7ee005f9a470b2378c24a7baec0",
   "date": "2026-12-04",
   "verdict": "PASS",
   "reviewer": {
@@ -132,20 +132,41 @@
   },
   "signed": "checker checker-corr-rb-b, Fri Dec 4 19:54:37 EST 2026",
   "carry": {
-    "from": "sha256:e5fc9c7f3233413bd793a80dc640e0ccd6abc17d659a3b7351a2ef45190d8bc3",
+    "from": "sha256:9fffad00937c08d3ebb66a2ebfb90ed6c83a5d1a85c71812c9a699661a60dae1",
     "reviewedAt": "sha256:13021751fc8b9914643cf29ee063ef5554a06e2d5df1e6dc0eee0b0efd4b0444",
-    "base": "be8f32a93ef2a8dafb5380fff3ddfba3d0f648a8",
-    "head": "dcaa3c080cf853318eb3c8907b222b192911c790",
-    "output": "identical",
-    "baseDigest": "sha256:09a64fd0e506b795236c59425fc0aa3ea408cbc0452f960682ec890b345b9838",
-    "digest": "sha256:09a64fd0e506b795236c59425fc0aa3ea408cbc0452f960682ec890b345b9838",
-    "context": "sha256:b6ec563c11913d50a0048677bdb9b529a3916d21a8fd32ff0436ad035d062be7",
+    "base": "245eee0e8dfcd9d8d03184501b51b82eb211963a",
+    "head": "f89a567af1d46ece52390ba7f34be3ff81b802d1",
+    "output": "reworded",
+    "baseDigest": "sha256:a53a6bb4fab50f1f903333b92c36e1b5469dd8fefe70cbeefadd036c51a30e5e",
+    "digest": "sha256:bd37417062261db60a13689835996b5f390d5ba1952494433e8d4512e4fffc16",
+    "context": "sha256:1e1cb2a618c840b898c545a07c4ca8349c349dee22d1733b2da843728dab25ef",
+    "hunks": [
+      {
+        "file": "bills/index.html",
+        "old": "Fewer state bills were filed in 2026 than in 2025, 66 against 141, to 10 December 2026; 2 of the 66 are Texas bills filed early for its 2027 session; the one bill filed in 2024, Montana HB 740, was filed early for its 2025 session.",
+        "new": "Fewer state bills were filed in 2026 than in 2025, 66 against 141, to 10 December 2026; 4 of the 66 are bills filed early for 2027 sessions, 2 in Missouri and 2 in Texas; the one bill filed in 2024, Montana HB 740, was filed early for its 2025 session."
+      }
+    ],
     "rerun": {
       "role": "checker",
-      "agent": "checker-mn-b",
-      "run": "a0c5f75ec876022b4",
-      "date": "2026-12-04",
-      "outcome": "sha256:c526f78b168f98b5a34d7a11b1a70d6f0d2f103425b35c58558f50b480d1f1f3"
+      "agent": "checker-bills-c12",
+      "run": "a96299b6676a04523",
+      "date": "2026-12-10",
+      "outcome": "sha256:e8bf36edd6bc6a8dc653ddae55627d925cce1a929a95618f1786d9cdece40c1e"
+    },
+    "review": {
+      "role": "checker",
+      "agent": "checker-bills-c12",
+      "run": "a96299b6676a04523",
+      "date": "2026-12-10",
+      "verdict": "PASS",
+      "note": "One hunk on bills/index.html, the By year table's point: the count of 2026 state bills filed early for a later session. Old and new read as one sentence each with no link. The template now takes a session's start year as the first four-digit year in its name; checked against every session name in the data: two-year sessions start in their first year (NJ 2026-2027 is not early), sessions named without a year (Illinois 104th, Arizona 57th Second Regular) are current and not counted.",
+      "hunks": "sha256:7740cab606353ae73b7ed74dc41c5b46438f06ecf04744ee3f1415c37c92ff0d",
+      "claimsVerify": {
+        "verdict": "PASS",
+        "sources": "src/data/bills/340b-bills.json (jurisdiction, introduced_date, session, retrieved); reviews/claims-tables/bills.json C12",
+        "note": "Recomputed: state bills filed 2024 1, 2025 141, 2026 66; retrieved 2026-12-10. Filed in 2026 for a session starting in 2027: MO SB 254 and SB 480 (2026-12-01, 2027 Regular Session), TX HB 703 (2026-11-09) and SB 476 (2026-11-23, 90th Legislature (2027)): 4, 2 in Missouri and 2 in Texas. The 2024 bill is MT HB 740 (2024-12-08, 2025 Regular Session). C12 matches the built sentence; its data date equals bills.retrieved."
+      }
     }
   }
 }

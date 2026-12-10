@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { claimsTableProblems, declarationsOf, docPieces, docProblems, dollarsWithLongDecimals, dropDocs, dropLegacy, dropQuotes, flat, pageProblems, quotedWords, repeatedPhrases, repeatedSentences, siblingProblems, tokenProblems, typeMap, typeTable, PAGE_TYPES as RULE_TYPES } from '../scripts/standard/rules.mjs';
+import { claimsTableProblems, dataDatesOf, declarationsOf, docPieces, docProblems, dollarsWithLongDecimals, dropDocs, dropLegacy, dropQuotes, flat, pageProblems, quotedWords, repeatedPhrases, repeatedSentences, siblingProblems, tokenProblems, typeMap, typeTable, PAGE_TYPES as RULE_TYPES } from '../scripts/standard/rules.mjs';
 import { PAGE_TYPES } from '../src/lib/kit';
 import { TEMPLATE_TYPES, TYPE_WORDS } from '../src/lib/kit-types';
 
@@ -201,6 +201,58 @@ describe('the claims table (Q4, accuracy)', () => {
     expect(found).toContain('does not say "The rate fell."');
     expect(found).toContain('has no row in the claims table');
     expect(found).toContain('"source" is missing');
+  });
+});
+
+describe('the claims table: a date the data sets (dataDates)', () => {
+  const page = (body: string) => ({ url: '/x/', html: `<main>${body}</main>` });
+  const row = (text: string, dataDates: unknown, id = 'C1') => ({ id, page: '/x/', text, source: 'src/data/bills/340b-bills.json', check: 'retrieved', dataDates });
+  const dates = dataDatesOf({ bills: '2026-12-10', calendar: '2026-12-10' });
+  const asOf = (text = 'Data as of 4 December 2026') => ({ claims: [row(text, [{ says: '4 December 2026', is: 'bills.retrieved' }])] });
+
+  it('reads the named dates from the tables, the year end as the last day of the twelfth month', () => {
+    expect(dates).toEqual({ 'bills.retrieved': '2026-12-10', 'calendar.retrieved': '2026-12-10', 'calendar.yearEnd': '2027-11-30' });
+    expect(dataDatesOf({ bills: undefined, calendar: '2027-01-05' })).toEqual({ 'calendar.retrieved': '2027-01-05', 'calendar.yearEnd': '2027-12-31' });
+    expect(dataDatesOf({ bills: '10 Dec', calendar: null })).toEqual({});
+  });
+  it('the old row breaks when the day gains a digit (the failure it fixes)', () => {
+    const { dataDates, ...plain } = asOf().claims[0]!;
+    expect(dataDates).toBeDefined();
+    expect(claimsTableProblems({ claims: [plain] }, [page('<p>Data as of 10 December 2026</p>')]).join(' | ')).toContain('does not say "Data as of 4 December 2026"');
+  });
+  it('passes a marked date that is the date in the data, one digit or two, in either form', () => {
+    expect(claimsTableProblems(asOf(), [page('<p>Data as of 10 December 2026</p>')], dates)).toEqual([]);
+    expect(claimsTableProblems(asOf(), [page('<p>Data as of 1 January 2027</p>')], dataDatesOf({ bills: '2027-01-01', calendar: '2027-01-01' }))).toEqual([]);
+    const span = { claims: [row('from 4 December 2026 to 30 November 2027, as listed.', [{ says: '4 December 2026', is: 'calendar.retrieved' }, { says: '30 November 2027', is: 'calendar.yearEnd' }])] };
+    expect(claimsTableProblems(span, [page('<p>Each day, from 10 December 2026 to 30 November 2027, as listed.</p>')], dates)).toEqual([]);
+    const short = { claims: [row('None on the calendar from 4 December', [{ says: '4 December', is: 'calendar.retrieved' }])] };
+    expect(claimsTableProblems(short, [page('<p>None on the calendar from 10 December</p>')], dates)).toEqual([]);
+  });
+  it('blocks a marked date that is not the date in the data, even with the same number of digits', () => {
+    expect(claimsTableProblems(asOf(), [page('<p>Data as of 11 December 2026</p>')], dates).join(' | ')).toContain('does not say "Data as of 10 December 2026"');
+    expect(claimsTableProblems(asOf(), [page('<p>Data as of 10 November 2026</p>')], dates)).toHaveLength(1);
+    expect(claimsTableProblems(asOf(), [page('<p>Data as of 10 December 2025</p>')], dates)).toHaveLength(1);
+  });
+  it('still blocks a change of wording or of a figure around the marked date', () => {
+    expect(claimsTableProblems(asOf(), [page('<p>Data from 10 December 2026</p>')], dates)).toHaveLength(1);
+    const counted = { claims: [row('Filed, 64 against 141, to 3 December 2026.', [{ says: '3 December 2026', is: 'bills.retrieved' }])] };
+    expect(claimsTableProblems(counted, [page('<p>Filed, 64 against 141, to 10 December 2026.</p>')], dates)).toEqual([]);
+    expect(claimsTableProblems(counted, [page('<p>Filed, 164 against 141, to 10 December 2026.</p>')], dates)).toHaveLength(1);
+    expect(claimsTableProblems(counted, [page('<p>Filed, 64 against 141 bills, to 10 December 2026.</p>')], dates)).toHaveLength(1);
+  });
+  it('refuses a mark that is malformed, unknown, unread, absent from the text or marked twice', () => {
+    const one = (dataDates: unknown, text = 'Data as of 4 December 2026') => claimsTableProblems({ claims: [row(text, dataDates)] }, [page('<p>Data as of 10 December 2026</p>')], dates).join(' | ');
+    expect(one([])).toContain('"dataDates" is a list');
+    expect(one([{ says: 'December 4, 2026', is: 'bills.retrieved' }])).toContain('is a day written as');
+    expect(one([{ says: '4 December 2026', is: 'notices.retrieved' }])).toContain('which is not a data date');
+    expect(claimsTableProblems(asOf(), [page('<p>Data as of 10 December 2026</p>')], {}).join(' | ')).toContain('could not be read');
+    expect(one([{ says: '5 December 2026', is: 'bills.retrieved' }])).toContain('not in the text exactly once');
+    expect(one([{ says: '4 December 2026', is: 'bills.retrieved' }, { says: '4 December 2026', is: 'calendar.retrieved' }])).toContain('marked twice');
+  });
+  it('reads a finding that carries the date as the data gives it', () => {
+    const html = '<main><section data-k-part="findings"><ul><li class="k-finding"><p class="k-fig">2</p><p class="k-fig-say">Steps in the month to 10 December 2026.</p></li></ul></section></main>';
+    const t = { claims: [row('Steps in the month to 4 December 2026.', [{ says: '4 December 2026', is: 'bills.retrieved' }])] };
+    expect(claimsTableProblems(t, [{ url: '/x/', html }], dates)).toEqual([]);
   });
 });
 

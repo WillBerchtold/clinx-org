@@ -1,0 +1,64 @@
+{
+  "template": "writing/no-phi/demo",
+  "hash": "sha256:31fbcb1e744b5e539e9e65f769684ec64d820e143755ca241d3a97cfa0e0aeca",
+  "builder": {
+    "agent": "claude-demo-wording"
+  },
+  "carry": {
+    "from": "sha256:5eecc7162b8d48fe9b9a6cd311185db21f8d4c19e98a53f5c0c565733156c7c6",
+    "base": "960c9bf248b901615821a991bb6ddd889012b697",
+    "head": "0f430b744bfa1cc365c53fb8e858d3ef58658894",
+    "output": "reworded",
+    "baseDigest": "sha256:dde43ad8f97400c997c4499388ecda76f342cb7a3110e8a05657ceefaa5c8e42",
+    "digest": "sha256:accd40ed36a3175f858bac85e49c2eee48691fcf604460b4d11ccd37dccf6fc2",
+    "context": "sha256:6c9c6ed80b9f8d664f55581331aae52ccb71b686aed41535fd950e633f79fa2d",
+    "hunks": [
+      {
+        "file": "writing/no-phi/demo/index.html",
+        "old": "A working demo. It reads a sample claims file in the browser, shows totals, and makes no network request while it does.",
+        "new": "A working demo. It reads a sample claims file in the browser, shows totals, and lists ways to check what the page sends while it works."
+      },
+      {
+        "file": "writing/no-phi/demo/index.html",
+        "old": "A working demo. It reads a sample claims file in the browser, shows totals, and makes no network request while it does.",
+        "new": "A working demo. It reads a sample claims file in the browser, shows totals, and lists ways to check what the page sends while it works."
+      },
+      {
+        "file": "writing/no-phi/demo/index.html",
+        "old": "This page reads a pharmacy claims file inside your browser and shows the totals. It counts every request it makes while it works. The count stays at zero.",
+        "new": "This page reads a pharmacy claims file inside your browser and shows the totals. It also displays its own count of requests, taken from your browser's record of what the page has loaded. That count should stay at zero."
+      },
+      {
+        "file": "writing/no-phi/demo/index.html",
+        "old": "Load this page, switch your network off, then use the sample file. It still works.",
+        "new": "Load this page, switch your network off, then use the sample file. It still works, which shows the totals are worked out on your computer. Keep the Network panel open when you switch the network back on, since a page could send something then."
+      },
+      {
+        "file": "writing/no-phi/demo/index.html",
+        "old": ", which tells the browser to refuse every connection the page tries to make.",
+        "new": ", which tells the browser to refuse the requests the page's code makes itself. It does not stop every method, for example a redirect of the whole tab or a WebRTC connection."
+      }
+    ],
+    "rerun": {
+      "role": "checker",
+      "agent": "checker-demo-rerun",
+      "run": "a6c7f79887a31e788",
+      "date": "2026-12-10",
+      "outcome": "sha256:d1622e2a1f457593768a26e750d8f0d14d97cead8cc57455021db5ac23c015ed"
+    },
+    "review": {
+      "role": "checker",
+      "agent": "checker-demo-wording",
+      "run": "ae9ecc1fabe6a21ba",
+      "date": "2026-12-10",
+      "verdict": "PASS",
+      "note": "Reworded, five hunks in writing/no-phi/demo/index.html (the description twice, as meta and og:description; the lede; the offline step; the policy step). Each new sentence is true of the demo's code and no stronger than the article's corrected wording: the count is Resource Timing entries from after a file is picked (main.ts:39-48, 64); the totals are worked out from file.stream() in memory and the built bundle's only network call is the try-send fetch to example.invalid; connect-src 'none' is in public/_headers and the meta policy, and the policy step now says it does not stop every method, as the article does. Lows: the lede does not say which of the two counts should stay at zero (the panel heading does); 'the requests the page's code makes itself' could be read wider than connect-src, limited by the hedge after it; the unchanged 'No new request appears' is flatter than the article's 'should appear'. None required.",
+      "hunks": "sha256:fe4ab2108ebd2aa73b63ec64086511254a9be6187c5769e1da74e82499bcc9c8",
+      "claimsVerify": {
+        "verdict": "PASS",
+        "sources": "src/pages/writing/no-phi/demo.astro; src/pages/writing/no-phi/index.astro; src/scripts/no-phi/main.ts, csv.ts, totals.ts; src/lib/site.ts; public/_headers; tests/no-phi/source-scan.test.ts; dist/writing/no-phi/demo/index.html and its two built module scripts; src/data/corrections/log.json",
+        "note": "Delta only. connect-src scope, WebRTC and top-level navigation outside it, and Resource Timing not recording refused requests are ruled from the CSP Level 3 and Fetch specs as known, not a browser run. The H1 and title are claims about this demo's own code and hold. The four corrections entries state the old and new text fairly."
+      }
+    }
+  }
+}

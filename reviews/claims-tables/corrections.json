@@ -503,6 +503,27 @@
       "text": "It said Cleaner Copy lists what it has left alone, such as macros and saved connections. A saved connection is not left alone: it stays with its server, database, user and file names replaced, but its query keeps its wording. Macros and Power Query steps are kept as they are. The tool lists all of these, to be read before the copy is sent.",
       "source": "src/scripts/cleaner-copy/engine/connections.js (scrubConnectionString, scrubCommand); src/scripts/cleaner-copy/engine/workbook.js (connections, DataMashup kept, vbaProject not read); the sentence it replaces, git show 050482e3:src/content/inside-a-workbook.md",
       "check": "connections.js replaces server, database, user and file names and empties passwords, and in a query replaces only quoted values, dates and long numbers; workbook.js keeps a Power Query's parts and copies macros unread."
+    },
+    {
+      "id": "C72",
+      "page": "/corrections/",
+      "text": "It said other dates typed as text, such as 3/14/2024, are searched, without saying this holds only for a workbook. A date typed into a workbook is usually saved as an Excel date, which is not searched; a date saved as text, such as 3/14/2024, is. In a CSV file, a date written in numbers with its year, such as 3/14/2024, is not searched. The article now says so.",
+      "source": "src/scripts/cleaner-copy/engine/csv.js (kindOf; the list of originals to search for); src/scripts/cleaner-copy/engine/check.js; tests/cleaner-copy/engine-csv.test.ts (dates written as text in a CSV file); the sentence it replaces, git show 0f72cfcc:src/pages/writing/cleaner-copy/index.astro",
+      "check": "A workbook keeps a typed date as an Excel date, which check.js leaves off the search list; a date saved as text in the 3/14/2024 form goes through the text stand-ins and is searched (fake.js). csv.js counts a value written like 3/14/2024, 14.03.2024 or 2024-03-14 as a date and leaves it off the list. The article now says both (claims row C37 of writing-cleaner-copy.json)."
+    },
+    {
+      "id": "C73",
+      "page": "/corrections/",
+      "text": "It said the check searches the copy for every piece of text the tool replaced. It searches for every replaced text of five characters or more, and the article now says so.",
+      "source": "src/scripts/cleaner-copy/engine/check.js (the texts searched for); src/scripts/cleaner-copy/main.ts (the verdict's wording); the sentence it replaces, git show 0f72cfcc:src/pages/writing/cleaner-copy/index.astro",
+      "check": "check.js searches for replaced texts of five characters or more (a renamed sheet's old name is searched for even when shorter); the article's sentence now says so (claims row C26 of writing-cleaner-copy.json)."
+    },
+    {
+      "id": "C74",
+      "page": "/corrections/",
+      "text": "It said the description of the workbook holds a few randomized rows. It holds a few rows of the copy, and a column left as it is shows its real values there.",
+      "source": "src/scripts/cleaner-copy/engine/describe.js (the first rows of the copy); src/scripts/cleaner-copy/main.ts (description); the sentence it replaces, git show 0f72cfcc:src/pages/writing/cleaner-copy/index.astro",
+      "check": "describe.js takes its rows from the copy, where a column left as it is keeps its real values; the article now says rows of the copy (claims row C31 of writing-cleaner-copy.json)."
     }
   ]
 }

@@ -185,9 +185,9 @@
     {
       "id": "C26",
       "page": "/writing/cleaner-copy/",
-      "text": "So the tool does two more things. It replaces or clears what it finds outside the cells, and lists what it has left alone. Then it checks its own work: it searches the finished copy for every piece of text it replaced, and tells you what it found and where.",
-      "source": "src/scripts/cleaner-copy/engine/workbook.js (parts outside the cells replaced or cleared; the report's lists); src/scripts/cleaner-copy/engine/check.js (leftovers, sortOut); src/scripts/cleaner-copy/main.ts (the check's result); tests/cleaner-copy/engine-edge.test.ts",
-      "check": "Step 4 with the sample report shows what was replaced, what was cleared, what is listed for a look, and the result of the search of the copy with the part of the file each match was found in."
+      "text": "So the tool does two more things. It replaces or clears what it finds outside the cells, and lists what it has left alone. Then it checks its own work: it searches the finished copy for every text of five characters or more that it replaced, and tells you what it found and where.",
+      "source": "src/scripts/cleaner-copy/engine/workbook.js (parts outside the cells replaced or cleared; the report's lists); src/scripts/cleaner-copy/engine/check.js (leftovers, sortOut); src/scripts/cleaner-copy/main.ts (the check's result); tests/cleaner-copy/engine-edge.test.ts; five characters or more: check.js (the texts searched for), main.ts (the verdict's wording)",
+      "check": "Step 4 with the sample report shows what was replaced, what was cleared, what is listed for a look, and the result of the search of the copy with the part of the file each match was found in. Only replaced texts of five characters or more are searched for (check.js; the tool's verdict says so)."
     },
     {
       "id": "C27",
@@ -220,9 +220,9 @@
     {
       "id": "C31",
       "page": "/writing/cleaner-copy/",
-      "text": "Often the file does not need to go anywhere. When the copy is made, the page can also write a description of the workbook: its sheets, its headings, the kind of value in each column, the formulas, and a few randomized rows. That text can be pasted into a chat.",
+      "text": "Often the file does not need to go anywhere. When the copy is made, the page can also write a description of the workbook: its sheets, its headings, the kind of value in each column, the formulas, and a few rows of the copy. That text can be pasted into a chat.",
       "source": "src/scripts/cleaner-copy/engine/describe.js (headings, the first formula of each column and the first rows of the copy); src/scripts/cleaner-copy/main.ts (description; \"Copy the description\")",
-      "check": "Step 4 offers \"Copy the description\"; the text names each sheet, its headings, each column's kind and formula, and the first rows of the copy."
+      "check": "Step 4 offers \"Copy the description\"; the text names each sheet, its headings, each column's kind and formula, and the first rows of the copy. The rows are the copy's first rows; a column left as it is shows its real values there (main.ts, description)."
     },
     {
       "id": "C32",
@@ -262,9 +262,9 @@
     {
       "id": "C37",
       "page": "/writing/cleaner-copy/",
-      "text": "The check searches for text. Numbers and dates are replaced cell by cell, but the check does not search for numbers, Excel dates or dates written like 2024-03-14, because a randomized one can equal a real one by chance. Other dates typed as text, such as 3/14/2024, are searched.",
-      "source": "src/scripts/cleaner-copy/engine/check.js; src/scripts/cleaner-copy/engine/workbook.js (leftovers: which replaced values are searched for); src/scripts/cleaner-copy/engine/csv.js (kindOf; the list of originals to search for); src/scripts/cleaner-copy/engine/fake.js; tests/cleaner-copy/engine-edge.test.ts",
-      "check": "For a workbook: the search list holds replaced texts; numbers, cells Excel stores as dates, and texts in the year-month-day form are left off it, and a text such as 3/14/2024 is on it. For a CSV file the code differs: csv.js counts a value written like 3/14/2024 as a date and leaves it off the search list, so the last sentence holds for workbooks only. The corrections log entry cleaner-2026-12-01-dates records the earlier change to this sentence."
+      "text": "The check searches for text. Numbers and dates are replaced cell by cell, but the check does not search for numbers, Excel dates or dates written like 2024-03-14, because a randomized one can equal a real one by chance. A date typed into a workbook, such as 3/14/2024, is usually saved as an Excel date. A date saved as text in that form is searched. In a CSV file, a date written in numbers with its year, such as 3/14/2024, is not searched.",
+      "source": "src/scripts/cleaner-copy/engine/check.js; src/scripts/cleaner-copy/engine/workbook.js (leftovers: which replaced values are searched for); src/scripts/cleaner-copy/engine/csv.js (kindOf; the list of originals to search for); src/scripts/cleaner-copy/engine/fake.js; tests/cleaner-copy/engine-edge.test.ts; tests/cleaner-copy/engine-csv.test.ts (dates written as text in a CSV file)",
+      "check": "For a workbook: a date typed into a cell is usually saved as an Excel date (a serial number), which is left off the search list with numbers; texts in the year-month-day form are left off too (check.js); a date saved as text in the 3/14/2024 form goes through the text stand-ins and is on the list (fake.js). For a CSV file: csv.js counts a value written like 3/14/2024, 3/14/24, 14.03.2024 or 2024-03-14 as a date and leaves it off the search list; a test pins this. The corrections log entries cleaner-2026-12-01-dates and cleaner-2026-12-09-csv-dates record the changes to this sentence."
     },
     {
       "id": "C38",

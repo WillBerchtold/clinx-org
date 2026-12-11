@@ -39,6 +39,8 @@ const footLinks = NAV.flatMap((item) => ('href' in item ? [item] : []));
 const WORK = ['/data/', '/methods/', '/tools/', '/writing/'];
 const footWork = footLinks.filter((link) => WORK.includes(link.href));
 const footSite = [...footLinks.filter((link) => !WORK.includes(link.href)), { href: '/privacy/', label: 'Privacy and security' }, { href: '/terms/', label: 'Terms of use' }, { href: '/corrections/', label: 'Corrections' }];
+// On a narrow screen the footer's lists sit two to a row. A group stays one of the pair while it is no longer than the longest list there (Site, six links); a longer one takes the full width.
+const FOOT_PAIRED = 6;
 const fullTitle = path === '/' ? title : `${title} | ${SITE_NAME}`;
 const canonical = SITE_URL + path;
 const share = card ? shareCard(card) : shareCardFor(path);
@@ -178,7 +180,7 @@ const labels: Node[] = unlisted ? [] : [...about, ...(crumbs.length > 0 ? [trail
           </div>
           {
             footGroups.map((group) => (
-              <nav class:list={{ 'foot-wide': group.items.length > 3 }} aria-label={group.label}>
+              <nav class:list={{ 'foot-wide': group.items.length > FOOT_PAIRED }} aria-label={group.label}>
                 <h2>{group.label}</h2>
                 <ul>
                   {group.items.map((link) => (

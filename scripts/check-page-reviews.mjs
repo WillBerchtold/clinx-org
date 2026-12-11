@@ -493,7 +493,9 @@ export function gitAncestry(root, a, b) {
 /** Problems with where a shared review's "before" screenshots came from. They must be from main: a commit
  *  at or after the sweep base, on main (`mainRef`), and current: on a branch, no commit on main between it
  *  and where the branch left main changed a shared file, except the landed reviewed change itself; on main
- *  itself, only the one change under review did. Read-only git; fails closed when the history is not there. */
+ *  itself, only the one change under review did. Commits are counted on main's first-parent line, so a change
+ *  landed by a merge commit counts once, as the merge, however many commits its branch had. Read-only git;
+ *  fails closed when the history is not there. */
 export function provenanceProblems(root, cited, { sweepBase = SWEEP_BASE, mainRef = 'origin/main', paths = [], recordPath = null, at: atCited = 'HEAD' } = {}) {
   const short = cited.slice(0, 12);
   const commit = commitOf(cited);
@@ -512,15 +514,15 @@ export function provenanceProblems(root, cited, { sweepBase = SWEEP_BASE, mainRe
   if (commit === head) return [`before.commit ${short} is the commit being checked: "before" must come from before the change`];
   const onMain = gitAncestry(root, head, main) === true;
   const upTo = onMain ? head : git('merge-base', head, main);
-  const touched = upTo === null ? null : git('log', '--format=%H', `${commit}..${upTo}`, '--', ...paths);
+  const touched = upTo === null ? null : git('log', '--first-parent', '--format=%H', `${commit}..${upTo}`, '--', ...paths);
   if (touched === null) return [noHistory];
   const n = touched ? touched.split('\n').length : 0;
   // On a branch, the one shared commit main allows is accepted too when it is the landed, reviewed one:
   // the only shared change on main since before.commit, it carried the shared review
-  // record, and neither the shared files nor that record changed from it to the commit being checked.
-  // Fails closed.
+  // record (against its first parent, so a merge commit counts), and neither the shared files nor that
+  // record changed from it to the commit being checked. Fails closed.
   const landed = !onMain && n === 1 && nonEmpty(recordPath)
-    && nonEmpty(git('log', '-1', '--format=%H', `${touched}^!`, '--', recordPath))
+    && nonEmpty(git('diff', '--name-only', `${touched}^1`, touched, '--', recordPath))
     && git('diff', '--name-only', touched, head, '--', ...paths, recordPath) === '';
   if (n > (onMain ? 1 : 0) && !landed) return [`before.commit ${short} is out of date: ${onMain ? n - 1 : n} later commit(s) on main changed the shared files; shoot "before" again from ${onMain ? 'the commit before the change' : 'where this branch left main'}`];
   return [];

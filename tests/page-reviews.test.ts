@@ -407,6 +407,54 @@ describe('the page-review gate', () => {
     expect(state(pin)['sitemap.xml']).toBe('block');
   });
 
+  it('keeps the menu out of every endpoint and page hash: a change to src/lib/nav.ts re-keys only the shared unit', () => {
+    src('src/lib/site.ts', "export interface NavLink { href: string; label: string }\nexport const SITE_URL = 'https://clinx.org';");
+    const MENU = "import type { NavLink } from './site';\nexport const NAV: readonly NavLink[] = [\n  { href: '/a/', label: 'A' },\n];\n";
+    src('src/lib/nav.ts', MENU);
+    src('src/layouts/Base.astro', "---\nimport '../styles/tokens.css';\nimport { NAV } from '../lib/nav';\n---\n<nav>{NAV.map((l) => <a href={l.href}>{l.label}</a>)}</nav><slot />");
+    src('src/pages/robots.txt.ts', "import { SITE_URL } from '../lib/site';\nexport const GET = () => new Response(`Sitemap: ${SITE_URL}/sitemap.xml`);");
+    expect(sharedInputs(root).files).toEqual(['src/layouts/Base.astro', 'src/lib/nav.ts', 'src/lib/site.ts', 'src/styles/tokens.css']);
+    expect(templateInputs(root, 'robots.txt').files).toEqual(['src/lib/site.ts', 'src/pages/robots.txt.ts']);
+    const was = { shared: sharedInputs(root), endpoints: hashEndpoints(root), templates: hashTemplates(root) };
+    const pin = freeze();
+    // A new menu link, with its label: the shared review and the shared claims review are due, nothing else.
+    src('src/lib/nav.ts', MENU.replace("  { href: '/a/', label: 'A' },\n", "  { href: '/a/', label: 'A' },\n  { href: '/b/', label: 'Medicare and Medicaid' },\n"));
+    expect(sharedInputs(root).hash).not.toBe(was.shared.hash);
+    expect(sharedInputs(root).textHash).not.toBe(was.shared.textHash);
+    expect(hashEndpoints(root)).toEqual(was.endpoints);
+    expect(hashTemplates(root)).toEqual(was.templates);
+    expect(sharedState(pin)).toBe('block');
+    expect(claimsState(pin)['shared/site']).toBe('block');
+    expect(state(pin)).toEqual({ index: 'owes', 'registry/index': 'owes', 'data/rows.csv': 'owes', 'robots.txt': 'owes' });
+    // A page that prints the menu as its own content (an About page listing the sections) keeps the menu in
+    // its own hash; reached only through the layout, it stays the shared unit's.
+    src('src/pages/about/index.astro', "---\nimport Base from '../../layouts/Base.astro';\nimport { NAV } from '../../lib/nav';\n---\n<Base>{NAV.map((l) => <p>{l.label}</p>)}</Base>");
+    expect(templateInputs(root, 'about/index').files).toEqual(['src/lib/nav.ts', 'src/pages/about/index.astro']);
+    expect(templateInputs(root, 'index').files).toEqual(['src/pages/index.astro']);
+    const about = templateInputs(root, 'about/index').hash;
+    const home = templateInputs(root, 'index').hash;
+    src('src/lib/nav.ts', MENU.replace("label: 'A'", "label: 'Aa'"));
+    expect(templateInputs(root, 'about/index').hash).not.toBe(about);
+    expect(templateInputs(root, 'index').hash).toBe(home);
+    // What an endpoint serves still re-keys it: site.ts is in its own hash.
+    src('src/lib/site.ts', "export interface NavLink { href: string; label: string }\nexport const SITE_URL = 'https://www.clinx.org';");
+    expect(state(pin)['robots.txt']).toBe('block');
+    // An endpoint that does read the menu keeps the menu in its own hash, followed through every import.
+    src('src/lib/links.ts', "import { NAV } from './nav';\nexport const links = NAV.map((l) => l.href);");
+    src('src/pages/robots.txt.ts', "import { links } from '../lib/links';\nexport const GET = () => new Response(links.join('\\n'));");
+    expect(templateInputs(root, 'robots.txt').files).toEqual(['src/lib/links.ts', 'src/lib/nav.ts', 'src/lib/site.ts', 'src/pages/robots.txt.ts']);
+    const withMenu = templateInputs(root, 'robots.txt').hash;
+    src('src/lib/nav.ts', MENU.replace("label: 'A'", "label: 'Another'"));
+    expect(templateInputs(root, 'robots.txt').hash).not.toBe(withMenu);
+  });
+
+  it('allows a nav.ts entry inside NAV or OTHER_PRODUCTS in a plain link change', () => {
+    expect(plainLinkLine('src/lib/nav.ts', "{ href: '/give/', label: 'Give' },")).toBe(true);
+    expect(plainLinkLine('src/lib/nav.ts', "{ href: 'https://example.org/', label: 'Give' },")).toBe(false);
+    expect(plainLinkLine('src/lib/nav.ts', "{ href: '/give/', label: 'Give', note: 'Gifts from $5' },")).toBe(false);
+    expect(plainLinkLine('src/lib/other.ts', "{ href: '/give/', label: 'Give' },")).toBe(false);
+  });
+
   it('proves the "before" screenshots came from main: at or after the sweep, on main, current, and not the change itself', () => {
     const pin = freeze();
     src('src/styles/tokens.css', ':root{--space:4px}');
@@ -849,6 +897,34 @@ describe('the repository wiring', () => {
     }
     expect(templateInputs(repo, 'robots.txt').files).toContain('src/lib/site.ts');
     expect(Object.keys(start.endpoints)).toContain('sitemap.xml');
+  }, 120_000);
+
+  it('keeps the menu in src/lib/nav.ts, which only the layout and the About page read, so a menu change re-keys the shared unit and the About page only', () => {
+    const site = readFileSync(join(repo, 'src', 'lib', 'site.ts'), 'utf8');
+    expect(site).not.toMatch(/\bNAV\b|\bOTHER_PRODUCTS\b/);
+    expect(sharedInputs(repo).files).toContain('src/lib/nav.ts');
+    for (const id of listEndpoints(repo)) expect([id, templateInputs(repo, id).files.includes('src/lib/nav.ts')]).toEqual([id, false]);
+    expect(listTemplates(repo).filter((id) => templateInputs(repo, id).files.includes('src/lib/nav.ts'))).toEqual(['about/index']);
+    // The gate's import scanner reads the usual import forms only. So that no other form (a .js suffix, a
+    // comment or a $ name inside the braces, a template string, export * from) can reach the menu unseen,
+    // any mention of a module path ending in /nav in the site's code, the Worker or the sitemap's script
+    // must be in the layout or the About page.
+    const NAV_PATH = /['"`][^'"`\n]*\/nav(?:\.[cm]?[jt]sx?)?['"`]/;
+    const code = (dir: string): string[] => {
+      const out: string[] = [];
+      const walk = (d: string): void => {
+        for (const e of readdirSync(d, { withFileTypes: true })) {
+          const f = join(d, e.name);
+          if (e.isDirectory()) walk(f);
+          else if (/\.(?:[cm]?[jt]sx?|astro|svelte|vue|md|mdx|html)$/.test(e.name)) out.push(f.slice(repo.length + 1).split('\\').join('/'));
+        }
+      };
+      try { walk(join(repo, dir)); } catch { /* absent */ }
+      return out;
+    };
+    const readers = [...code('src'), ...code('worker'), ...templateInputs(repo, 'sitemap.xml').files]
+      .filter((f) => NAV_PATH.test(readFileSync(join(repo, f), 'utf8')));
+    expect(readers.sort()).toEqual(['src/layouts/Base.astro', 'src/pages/about/index.astro']);
   }, 120_000);
 
   it('keeps a file used by more than 25 templates but not listed in each template\'s own review', () => {
@@ -3579,6 +3655,17 @@ describe('plain pages: the fast lane', () => {
       expect(sharedWhy(pin)).toBe('');
       expect(sharedState(pin)).toBe('pass');
       change(footer, () => src('src/lib/site.ts', SITE + "export const ELSEWHERE = [\n  { href: '/d/', label: 'D' },\n];\n"));
+      expect(sharedWhy(pin)).toMatch(/an entry outside NAV and OTHER_PRODUCTS/);
+    });
+
+    it('allows a nav.ts entry inside NAV or OTHER_PRODUCTS, not outside them', () => {
+      const MENU = "export const NAV = [\n  { href: '/a/', label: 'A' },\n];\nexport const OTHER_PRODUCTS = [\n  { href: '/b/', label: 'B' },\n];\n";
+      src('src/lib/nav.ts', MENU);
+      start();
+      change(footer, () => src('src/lib/nav.ts', MENU.replace("  { href: '/b/', label: 'B' },\n", "  { href: '/b/', label: 'B' },\n  { href: '/c/', label: 'C' },\n")));
+      expect(sharedWhy(pin)).toBe('');
+      expect(sharedState(pin)).toBe('pass');
+      change(footer, () => src('src/lib/nav.ts', MENU + "export const ELSEWHERE = [\n  { href: '/d/', label: 'D' },\n];\n"));
       expect(sharedWhy(pin)).toMatch(/an entry outside NAV and OTHER_PRODUCTS/);
     });
 

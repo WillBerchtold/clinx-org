@@ -6,7 +6,7 @@ and scored against [RUBRIC.md](RUBRIC.md):
 | Class | What | Rubric | Screenshots |
 | --- | --- | --- | --- |
 | **Page template** | each `.astro` file (51 on 1 Dec 2026, building about 7,460 pages) | the page items U1–Q4, on a sample of the pages it builds | four, kept outside the repository |
-| **Shared unit** `site` | the files every page shares: `src/layouts/*`, `src/lib/site.ts`, and the stylesheets and components more than 29 templates use (see "The shared unit") | the page items, on a fixed sample of six pages | before and after, every view of every sample page |
+| **Shared unit** `site` | the files every page shares: `src/layouts/*`, `src/lib/site.ts`, `src/lib/nav.ts`, and the stylesheets and components more than 29 templates use (see "The shared unit") | the page items, on a fixed sample of six pages | before and after, every view of every sample page |
 | **Endpoint** | each `.ts` or `.js` file: the ICS, JSON and CSV files and `robots.txt` the site serves (25 on 1 Dec 2026) | the endpoint items E1–E3: headers and shape only, no visual items | none |
 
 Templates that state figures or claims also need a **claims review** (see "The claims gate" below).
@@ -68,9 +68,9 @@ So **a data-only refresh passes**: new values, new rows, a new bill or a new sta
 shape leave every hash as it was (checked on six past bills and dataset refreshes, 15 to 25 Nov 2026: no data file's shape moved).
 **Any change to code, design or the shape of the data needs a new review**: a new field, a renamed column,
 a change to a library in `src/lib` or `src/data`, or a page's own stylesheet. A change to a shared file
-(`src/styles/tokens.css`, `src/layouts/Base.astro`, the menu in `src/lib/site.ts`, …) changes only the
-shared unit's hash (and the hash of every endpoint that imports it), and needs a fresh PASS of the shared
-review.
+(`src/styles/tokens.css`, `src/layouts/Base.astro`, the menu in `src/lib/nav.ts`, …) changes only the
+shared unit's hash (and the hash of every endpoint that imports it; none imports the menu), and needs a
+fresh PASS of the shared review.
 
 ## The shared unit
 
@@ -78,8 +78,8 @@ A change to a file every page uses used to re-key all 51 templates, so one menu 
 blocked every page until each was reviewed again. Those files now form one **shared unit**, `site`, with
 its own review record, `shared/site.json`:
 
-- **Which files:** everything under `src/layouts/`, `src/lib/site.ts` (always, whether or not a layout
-  imports it), and the stylesheets and components
+- **Which files:** everything under `src/layouts/`, `src/lib/site.ts` and `src/lib/nav.ts` (always, whether
+  or not a layout imports them), and the stylesheets and components
   (`src/styles/`, `src/components/`) listed in `SHARED_FILES` in the script: `tokens.css`, `layout.css`,
   `Arrow`, `PageHead`, `Wordmark`. The list follows a band, not one line: a file that more than 41 templates
   use (`SHARED_MIN`) must be listed, and a listed file may stay while more than 20 use it (`SHARED_FLOOR`); a
@@ -131,8 +131,19 @@ its own review record, `shared/site.json`:
   use changes it, and needs a claims record `claims/shared/site.json` (as for a page, with
   `"shared": "site"` in place of `"template"`, keyed on `--plan`'s `shared.textHash`; the unit is live, so
   it needs a dated correction note). A change to `tokens.css` alone needs only the shared review.
+- **The menu is in its own file.** The menu and the footer's link lists (`NAV`, `OTHER_PRODUCTS`) are in
+  `src/lib/nav.ts`, which the layout reads; `site.ts` keeps the site's name, address and links. Endpoints
+  read `site.ts` and none reads `nav.ts`, so a menu or footer link changes the shared unit's two hashes and
+  the hash of the About page, which lists the menu's sections as its own content (`PAGE_PRINTED_SHARED`: a
+  page that imports `nav.ts` itself keeps it in its hash; through the layout alone it stays the shared
+  unit's). No endpoint and no other page is re-keyed. Until 10 Dec 2026 the menu was in `site.ts`, and one
+  menu link re-keyed the 17 endpoints that read it although none of them prints the menu. Tests hold it:
+  `site.ts` holds no menu, no endpoint reaches `nav.ts`, only the About page's hash holds it, and no file
+  of the site, the Worker or the sitemap's script names a module path ending in `/nav` but the layout and
+  the About page (so no import form the gate's scanner does not read can reach it). An endpoint that did
+  print the menu would import `nav.ts` and keep it in its own hash, as below.
 - **Endpoints keep their own review.** An endpoint's hash keeps every file it imports, shared ones
-  included, so a change to `site.ts` re-keys the 16 endpoints that read it (`robots.txt` among them), and
+  included, so a change to `site.ts` re-keys the 17 endpoints that read it (`robots.txt` among them), and
   each needs its own endpoint review; the shared review does not cover them. The sitemap is written by
   `scripts/sitemap.mjs` after the build rather than by a file in `src/pages`, so it is reviewed as the
   endpoint `sitemap.xml`, keyed on that script and what it imports (`EXTRA_ENDPOINTS`).
@@ -205,8 +216,8 @@ vs sweep" checks in full. A base that was itself an unreviewed change is refused
 - nothing in `src/styles/` or `src/components/` changed, no file was added to or removed from the unit, no
   package changed and no data file reads in a new shape;
 - every added or removed line is blank, an `<li>` or `</li>` line, an `<a href="/…">…</a>` line (with or
-  without the `<li>` around it), or, in `src/lib/site.ts` inside the `NAV` or `OTHER_PRODUCTS` list, a
-  `{ href: '/…', label: '…' }` entry. An address is site-relative, never `//` or a full web address; a label is
+  without the `<li>` around it), or, in `src/lib/nav.ts` (or `src/lib/site.ts`, where the menu was until
+  10 Dec 2026) inside the `NAV` or `OTHER_PRODUCTS` list, a `{ href: '/…', label: '…' }` entry. An address is site-relative, never `//` or a full web address; a label is
   at most six words with no digit, number word, `$` or `%`. The added `<li>` and `</li>` lines balance, and so do the
   removed ones. A link to another site, or a label with a figure, goes through the full review;
 - `samples` is exactly `/` and `/registry/`, `rubric` holds P1 to P3 as above (read for the footer or

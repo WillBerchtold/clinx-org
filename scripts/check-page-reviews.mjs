@@ -104,7 +104,8 @@ export const BRIEF_ID = /^brief-[a-z0-9][a-z0-9-]*$/;
 /** Built pages whose address does not follow their template's route. */
 // The shared unit. A template's hash covers its own file and its page-specific imports; the files every
 // page shares count once, for the shared unit "site", with its own review (reviews/shared/site.json): the
-// layouts, src/lib/site.ts (the menu and links), and the stylesheets and components listed in SHARED_FILES.
+// layouts, src/lib/site.ts (the site's name, address and links), src/lib/nav.ts (the menu and the footer's
+// link lists), and the stylesheets and components listed in SHARED_FILES.
 // A change to a shared file blocks until the shared review passes, and no longer re-keys every template.
 // Data reached through a shared file still counts in each template's hash.
 export const SHARED_UNIT = 'site';
@@ -120,8 +121,17 @@ export const SHARED_MIN = 41;
 export const SHARED_FLOOR = 20;
 export const SHARED_DIRS = [/^src\/styles\//, /^src\/components\//];
 export const SHARED_FILES = ['src/components/Arrow.astro', 'src/components/PageHead.astro', 'src/components/Wordmark.astro', 'src/styles/layout.css', 'src/styles/tokens.css'];
-export const ALWAYS_SHARED = [/^src\/layouts\//, /^src\/lib\/site\.ts$/];
+// The menu lives in src/lib/nav.ts, apart from site.ts: endpoints read site.ts (the address, the names) and
+// keep every file they import in their own hash, so with the menu in site.ts a menu change re-keyed every one
+// of them although none prints the menu. An endpoint that imports nav.ts still has it in its hash.
+export const ALWAYS_SHARED_FILES = ['src/lib/site.ts', 'src/lib/nav.ts'];
+export const ALWAYS_SHARED = [/^src\/layouts\//, /^src\/lib\/site\.ts$/, /^src\/lib\/nav\.ts$/];
 export const isShared = (path) => ALWAYS_SHARED.some((re) => re.test(path)) || SHARED_FILES.includes(path);
+// A shared file a page imports itself to print as its own content (the About page lists the menu's sections
+// and their notes): reached from the page's own files, it counts in that page's hash as well as the shared
+// unit's, so a menu change re-keys the shared unit and that page, and no other. Reached only through the
+// layout, it stays the shared unit's.
+export const PAGE_PRINTED_SHARED = ['src/lib/nav.ts'];
 // The fixed sample the shared review is scored on: home, the registry, a scorecard state page, health
 // centers, one writing piece and one tool; screenshots before and after the change, at every view.
 // Files that hold only the look; a shared change to these alone needs no claims review.
@@ -367,7 +377,7 @@ function walkInputs(root, starts, { split, versions, shapes }) {
     const rel = posix(relative(root, abs));
     if (rel.startsWith('..')) continue;
     if (isData(rel)) { data.add(rel); if (!(split && viaShared)) ownData.add(rel); continue; }
-    const outside = split && (viaShared || isShared(rel));
+    const outside = split && (viaShared || (isShared(rel) && !PAGE_PRINTED_SHARED.includes(rel)));
     const key = (outside ? 'shared:' : 'own:') + rel;
     if (seen.has(key)) continue;
     seen.add(key);
@@ -432,8 +442,9 @@ export function templateInputs(root, id, versions = lockVersions(root), shapes =
 /** The shared files that exist, as repository paths. */
 export function sharedFiles(root) {
   const layouts = existsSync(join(root, 'src', 'layouts')) ? walk(join(root, 'src', 'layouts')).map((f) => posix(relative(root, f))) : [];
-  // src/lib/site.ts is shared whether or not a layout imports it, so it is always in the unit.
-  return [...new Set([...layouts, 'src/lib/site.ts', ...SHARED_FILES].filter((f) => existsSync(join(root, f))))].filter((f) => isShared(f) && !isData(f)).sort();
+  // src/lib/site.ts and src/lib/nav.ts are shared whether or not a layout imports them, so they are always in
+  // the unit (where they exist: before the menu moved out of site.ts there was no nav.ts).
+  return [...new Set([...layouts, ...ALWAYS_SHARED_FILES, ...SHARED_FILES].filter((f) => existsSync(join(root, f))))].filter((f) => isShared(f) && !isData(f)).sort();
 }
 
 /** The shared unit: every shared file and everything it imports, followed to the end (data by shape). */
@@ -2433,17 +2444,17 @@ const ENTRY_LINE = new RegExp(String.raw`^\{ href: '${SITE_HREF}', label: '([^'<
  *  full review). */
 const plainLabelOk = (label) => label.trim() !== '' && label.trim().split(/\s+/).length <= 6 && !/[\d$%]/.test(label) && !/\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|hundred|thousand|million)\b/i.test(label);
 /** Whether one added or removed line only carries a link or a link's label: a site-relative address and a
- *  short label with no figure. A `{ href, label }` entry counts only in src/lib/site.ts (the caller checks
- *  which array it sits in). Blank lines count. */
+ *  short label with no figure. A `{ href, label }` entry counts only in src/lib/site.ts or src/lib/nav.ts (the
+ *  caller checks which array it sits in). Blank lines count. */
 export const plainLinkLine = (file, line) => {
   const t = line.replace(/\r$/, '').trim();
   if (t === '' || LI_LINE.test(t)) return true;
-  const m = LINK_LINE.exec(t) ?? (file === 'src/lib/site.ts' ? ENTRY_LINE.exec(t) : null);
+  const m = LINK_LINE.exec(t) ?? (PLAIN_LINK_FILES.includes(file) ? ENTRY_LINE.exec(t) : null);
   return !!m && plainLabelOk(m[1]);
 };
 /** How many `<li>` open and `</li>` close on a line that plainLinkLine accepted. */
 const liCount = (line) => { const t = line.trim(); return [t.startsWith('<li>') ? 1 : 0, t.endsWith('</li>') ? 1 : 0]; };
-/** The 1-based line ranges of the named `export const` arrays in a text of src/lib/site.ts. */
+/** The 1-based line ranges of the named `export const` arrays in a text of src/lib/site.ts or src/lib/nav.ts. */
 const arrayRanges = (text, names) => {
   const lines = text.split('\n');
   const out = [];
@@ -2457,6 +2468,9 @@ const arrayRanges = (text, names) => {
   return out;
 };
 const PLAIN_LINK_ARRAYS = ['NAV', 'OTHER_PRODUCTS'];
+/** The files whose NAV and OTHER_PRODUCTS arrays may take a `{ href, label }` entry in a plain change: site.ts
+ *  held the menu until it moved to nav.ts. */
+const PLAIN_LINK_FILES = ['src/lib/site.ts', 'src/lib/nav.ts'];
 
 /** Problems with the shared review and the shared claims review at `base`: each must have been valid for the
  *  shared unit as it was there (its hash is the unit's hash at base; a full pass, or the "no regression vs
@@ -2528,9 +2542,10 @@ export function plainSharedChangeProblems(root, base, { inputs, shapes, commits,
   const files = [...new Set([...inputs.files, ...was.files])].filter((f) => !f.startsWith('node_modules/'));
   const diff = git('diff', '--no-renames', '--no-ext-diff', '-U0', at, '--', ...files);
   if (diff === null) return [...p, noHistory];
-  const siteNow = existsSync(join(root, 'src/lib/site.ts')) ? readFileSync(join(root, 'src/lib/site.ts'), 'utf8') : '';
-  const siteWas = commits.show(base, 'src/lib/site.ts') ?? '';
-  const arrays = { old: arrayRanges(siteWas, PLAIN_LINK_ARRAYS), now: arrayRanges(siteNow, PLAIN_LINK_ARRAYS) };
+  const arrays = new Map(PLAIN_LINK_FILES.map((f) => [f, {
+    old: arrayRanges(commits.show(base, f) ?? '', PLAIN_LINK_ARRAYS),
+    now: arrayRanges(existsSync(join(root, f)) ? readFileSync(join(root, f), 'utf8') : '', PLAIN_LINK_ARRAYS),
+  }]));
   const within = (ranges, n) => ranges.some(([a, b]) => n >= a && n <= b);
   let file = null;
   let inHunk = false;
@@ -2550,7 +2565,7 @@ export function plainSharedChangeProblems(root, base, { inputs, shapes, commits,
     const text = line.slice(1);
     const n = added ? newNo++ : oldNo++;
     if (!plainLinkLine(file, text)) { note(file, line.length > 90 ? line.slice(0, 90) + '…' : line); continue; }
-    if (file === 'src/lib/site.ts' && ENTRY_LINE.test(text.trim()) && !within(added ? arrays.now : arrays.old, n)) note(file, `${line.trim()} (an entry outside ${PLAIN_LINK_ARRAYS.join(' and ')})`);
+    if (arrays.has(file) && ENTRY_LINE.test(text.trim()) && !within(added ? arrays.get(file).now : arrays.get(file).old, n)) note(file, `${line.trim()} (an entry outside ${PLAIN_LINK_ARRAYS.join(' and ')})`);
     const [open, close] = liCount(text);
     const c = li.get(file) ?? [0, 0];
     const sign = added ? 1 : -1;

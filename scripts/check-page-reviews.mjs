@@ -127,6 +127,11 @@ export const SHARED_FILES = ['src/components/Arrow.astro', 'src/components/PageH
 export const ALWAYS_SHARED_FILES = ['src/lib/site.ts', 'src/lib/nav.ts'];
 export const ALWAYS_SHARED = [/^src\/layouts\//, /^src\/lib\/site\.ts$/, /^src\/lib\/nav\.ts$/];
 export const isShared = (path) => ALWAYS_SHARED.some((re) => re.test(path)) || SHARED_FILES.includes(path);
+// A shared file a page imports itself to print as its own content (the About page lists the menu's sections
+// and their notes): reached from the page's own files, it counts in that page's hash as well as the shared
+// unit's, so a menu change re-keys the shared unit and that page, and no other. Reached only through the
+// layout, it stays the shared unit's.
+export const PAGE_PRINTED_SHARED = ['src/lib/nav.ts'];
 // The fixed sample the shared review is scored on: home, the registry, a scorecard state page, health
 // centers, one writing piece and one tool; screenshots before and after the change, at every view.
 // Files that hold only the look; a shared change to these alone needs no claims review.
@@ -372,7 +377,7 @@ function walkInputs(root, starts, { split, versions, shapes }) {
     const rel = posix(relative(root, abs));
     if (rel.startsWith('..')) continue;
     if (isData(rel)) { data.add(rel); if (!(split && viaShared)) ownData.add(rel); continue; }
-    const outside = split && (viaShared || isShared(rel));
+    const outside = split && (viaShared || (isShared(rel) && !PAGE_PRINTED_SHARED.includes(rel)));
     const key = (outside ? 'shared:' : 'own:') + rel;
     if (seen.has(key)) continue;
     seen.add(key);

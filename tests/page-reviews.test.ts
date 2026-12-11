@@ -426,6 +426,16 @@ describe('the page-review gate', () => {
     expect(sharedState(pin)).toBe('block');
     expect(claimsState(pin)['shared/site']).toBe('block');
     expect(state(pin)).toEqual({ index: 'owes', 'registry/index': 'owes', 'data/rows.csv': 'owes', 'robots.txt': 'owes' });
+    // A page that prints the menu as its own content (an About page listing the sections) keeps the menu in
+    // its own hash; reached only through the layout, it stays the shared unit's.
+    src('src/pages/about/index.astro', "---\nimport Base from '../../layouts/Base.astro';\nimport { NAV } from '../../lib/nav';\n---\n<Base>{NAV.map((l) => <p>{l.label}</p>)}</Base>");
+    expect(templateInputs(root, 'about/index').files).toEqual(['src/lib/nav.ts', 'src/pages/about/index.astro']);
+    expect(templateInputs(root, 'index').files).toEqual(['src/pages/index.astro']);
+    const about = templateInputs(root, 'about/index').hash;
+    const home = templateInputs(root, 'index').hash;
+    src('src/lib/nav.ts', MENU.replace("label: 'A'", "label: 'Aa'"));
+    expect(templateInputs(root, 'about/index').hash).not.toBe(about);
+    expect(templateInputs(root, 'index').hash).toBe(home);
     // What an endpoint serves still re-keys it: site.ts is in its own hash.
     src('src/lib/site.ts', "export interface NavLink { href: string; label: string }\nexport const SITE_URL = 'https://www.clinx.org';");
     expect(state(pin)['robots.txt']).toBe('block');
@@ -889,12 +899,32 @@ describe('the repository wiring', () => {
     expect(Object.keys(start.endpoints)).toContain('sitemap.xml');
   }, 120_000);
 
-  it('keeps the menu in src/lib/nav.ts, which no endpoint and not site.ts reaches, so a menu change re-keys only the shared unit', () => {
+  it('keeps the menu in src/lib/nav.ts, which only the layout and the About page read, so a menu change re-keys the shared unit and the About page only', () => {
     const site = readFileSync(join(repo, 'src', 'lib', 'site.ts'), 'utf8');
     expect(site).not.toMatch(/\bNAV\b|\bOTHER_PRODUCTS\b/);
-    expect(site).not.toMatch(/from\s+['"]\.\/nav['"]/);
     expect(sharedInputs(repo).files).toContain('src/lib/nav.ts');
     for (const id of listEndpoints(repo)) expect([id, templateInputs(repo, id).files.includes('src/lib/nav.ts')]).toEqual([id, false]);
+    expect(listTemplates(repo).filter((id) => templateInputs(repo, id).files.includes('src/lib/nav.ts'))).toEqual(['about/index']);
+    // The gate's import scanner reads the usual import forms only. So that no other form (a .js suffix, a
+    // comment or a $ name inside the braces, a template string, export * from) can reach the menu unseen,
+    // any mention of a module path ending in /nav in the site's code, the Worker or the sitemap's script
+    // must be in the layout or the About page.
+    const NAV_PATH = /['"`][^'"`\n]*\/nav(?:\.[cm]?[jt]sx?)?['"`]/;
+    const code = (dir: string): string[] => {
+      const out: string[] = [];
+      const walk = (d: string): void => {
+        for (const e of readdirSync(d, { withFileTypes: true })) {
+          const f = join(d, e.name);
+          if (e.isDirectory()) walk(f);
+          else if (/\.(?:[cm]?[jt]sx?|astro|svelte|vue|md|mdx|html)$/.test(e.name)) out.push(f.slice(repo.length + 1).split('\\').join('/'));
+        }
+      };
+      try { walk(join(repo, dir)); } catch { /* absent */ }
+      return out;
+    };
+    const readers = [...code('src'), ...code('worker'), ...templateInputs(repo, 'sitemap.xml').files]
+      .filter((f) => NAV_PATH.test(readFileSync(join(repo, f), 'utf8')));
+    expect(readers.sort()).toEqual(['src/layouts/Base.astro', 'src/pages/about/index.astro']);
   }, 120_000);
 
   it('keeps a file used by more than 25 templates but not listed in each template\'s own review', () => {

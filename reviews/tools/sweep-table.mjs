@@ -70,7 +70,7 @@ const lines = [
   '',
   `Claims reviews (hostile attack plus independent check, for the ${claimsOwed.length} templates that state figures): ${claimsOwed.filter((r) => r.state === 'pass').length} done; the rest owe one.`,
   '',
-  `Shared unit (the layouts, the menu in src/lib/site.ts, and the stylesheets and components most pages use; reviewed once on six sample pages): ${sharedState === 'pass' ? 'passed' : 'owes a review'}.`,
+  `Shared unit (the layouts, src/lib/site.ts, the menu in src/lib/nav.ts, and the stylesheets and components most pages use; reviewed once on six sample pages): ${sharedState === 'pass' ? 'passed' : 'owes a review'}.`,
   '',
   `Endpoints (the ${endpoints.length} ICS, JSON and CSV files, the lighter class in RUBRIC.md): ${endpointsReviewed.length} reviewed so far; the rest owe a review.`,
   '',

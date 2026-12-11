@@ -134,10 +134,14 @@ its own review record, `shared/site.json`:
 - **The menu is in its own file.** The menu and the footer's link lists (`NAV`, `OTHER_PRODUCTS`) are in
   `src/lib/nav.ts`, which the layout reads; `site.ts` keeps the site's name, address and links. Endpoints
   read `site.ts` and none reads `nav.ts`, so a menu or footer link changes the shared unit's two hashes and
-  nothing else: no endpoint and no page is re-keyed. Until 10 Dec 2026 the menu was in `site.ts`, and one
-  menu link re-keyed the 17 endpoints that read it although none of them prints the menu. A test holds it:
-  `site.ts` holds no menu and does not import `nav.ts`, and no endpoint reaches `nav.ts`. An endpoint that
-  did print the menu would import `nav.ts` and keep it in its own hash, as below.
+  the hash of the About page, which lists the menu's sections as its own content (`PAGE_PRINTED_SHARED`: a
+  page that imports `nav.ts` itself keeps it in its hash; through the layout alone it stays the shared
+  unit's). No endpoint and no other page is re-keyed. Until 10 Dec 2026 the menu was in `site.ts`, and one
+  menu link re-keyed the 17 endpoints that read it although none of them prints the menu. Tests hold it:
+  `site.ts` holds no menu, no endpoint reaches `nav.ts`, only the About page's hash holds it, and no file
+  of the site, the Worker or the sitemap's script names a module path ending in `/nav` but the layout and
+  the About page (so no import form the gate's scanner does not read can reach it). An endpoint that did
+  print the menu would import `nav.ts` and keep it in its own hash, as below.
 - **Endpoints keep their own review.** An endpoint's hash keeps every file it imports, shared ones
   included, so a change to `site.ts` re-keys the 17 endpoints that read it (`robots.txt` among them), and
   each needs its own endpoint review; the shared review does not cover them. The sitemap is written by

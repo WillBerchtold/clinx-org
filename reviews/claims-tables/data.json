@@ -618,10 +618,24 @@
   },
   {
    "page": "/data/",
-   "text": "up to",
-   "source": "src/pages/data/index.astro (dataUpTo, groupDay.records, medicareDay rate.csv)",
-   "check": "Three kinds of row say 'up to' a day: the 340B dataset files (filings retrieved on 11, 15 and 16 November 2026; laws on 15 and 16 November), the three records files (five yearly workbooks, HRSA's latest refresh 7 May 2026), and rate.csv (each year's rate stated on its own day, the latest 9 November 2026). The drug-rows file is dated by its own filings' last retrieved day, as the state's scorecard page dates it (11 November 2026 for Rhode Island 2025).",
+   "text": "each file is dated by the last of those days.",
+   "source": "src/pages/data/index.astro (dataSpan: dayOf of every filing's retrieved_at in the dataset)",
+   "check": "The 340B group's note: filings were retrieved from 11 to 16 November 2026 (54 on the 11th, 1 on the 15th, 269 on the 16th, per the claims attack's count of filings.csv), and every dataset file row carries the last day. The laws files' rows were retrieved on 15 and 16 November, inside the same span. The drug-rows file is dated by its own filings' last retrieved day, as the state's scorecard page dates it (11 November 2026 for Rhode Island 2025). rate.csv is dated 'up to' the latest statement day (9 November 2026), because each year's rate is stated on its own day.",
    "id": "C88"
+  },
+  {
+   "page": "/data/",
+   "text": "one workbook a year.",
+   "source": "recordsSource() in src/lib/hc-records.ts (years, latest_year); records SOURCE.json",
+   "check": "The records group note: report years 2021 to 2025 at this head, one HRSA workbook each; the day the three records files carry is the latest workbook's refresh day (7 May 2026), which the note says next ('the day each file below is dated by').",
+   "id": "C89"
+  },
+  {
+   "page": "/data/",
+   "text": "the day each file below is dated by.",
+   "source": "partDays() in src/lib/hc-hub.ts",
+   "check": "The records rows carry hcDays.records, the refresh day of the latest workbook, the same day the sentence before it names.",
+   "id": "C90"
   }
  ]
 }

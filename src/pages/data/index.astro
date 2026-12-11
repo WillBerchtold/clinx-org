@@ -70,8 +70,9 @@ const describe: Record<string, string> = {
 
 // The 340B files, in the groups the page has always listed them in, each row dated.
 const dataDay = formatDate(data.dataDate);
-// The dataset's files hold filings retrieved on several days; the day shown is the last of them, as the Version section says.
-const dataUpTo = `up to ${dataDay}`;
+// The dataset's files hold filings retrieved on several days; each file is dated by the last of them, and its group says so once.
+const filingDays = data.filings.map((f) => dayOf(f.retrievedAt)).sort();
+const dataSpan = filingDays[0] === filingDays.at(-1) ? `Filings retrieved on ${dataDay}.` : `Filings retrieved from ${formatDate(filingDays[0]!)} to ${dataDay}; each file is dated by the last of those days.`;
 const billsDay = formatDate(billsRecord.retrieved);
 const noticesDay = formatDate(noticesRetrieved);
 const filingGroups: DownloadGroup[] = [
@@ -79,7 +80,8 @@ const filingGroups: DownloadGroup[] = [
     title: '340B state filings',
     id: 'filings',
     href: '/scorecard/',
-    files: data.downloads.map((name): Download => ({ href: `/data/${name}`, file: name, holds: describe[name] ?? '', date: dataUpTo, size: sizeOfBytes(data.sizes[name]!), sha256: data.hashes[name]! })),
+    note: dataSpan,
+    files: data.downloads.map((name): Download => ({ href: `/data/${name}`, file: name, holds: describe[name] ?? '', date: dataDay, size: sizeOfBytes(data.sizes[name]!), sha256: data.hashes[name]! })),
   },
   {
     title: 'Bills, federal notices and the calendar',
@@ -140,14 +142,14 @@ const medicareDay: Record<string, string> = {
   'medicaid.csv': verified.length > 0 ? formatDay(verified[verified.length - 1]!) : costDay,
 };
 if (MEDICARE_DOWNLOADS.some((d) => !medicareDay[d.name])) throw new Error('A Medicare download has no day on the Data page');
-const groupDay: Record<string, string> = { records: `up to ${hcDays.records}`, funding: hcDays.funding, areas: hcDays.areas };
+const groupDay: Record<string, string> = { records: hcDays.records, funding: hcDays.funding, areas: hcDays.areas };
 // Under each group: what its files have in common. Each row carries its own day, so a group whose day is only "Files of …"
 // does not say it again; Medicare and Medicaid is described as the health centers page describes it.
 const groupNote = (g: (typeof hcGroups)[number]): string =>
   g.id === 'medicare'
     ? `The rate and the factors from CMS’s rules and files, the cost reports from CMS’s file retrieved on ${costDay}, and the Medicaid fields read from each state’s own documents. A health center’s own page lists its cost reports.`
     : g.id === 'records'
-      ? `${g.day}. ${g.note}`
+      ? `Report years ${recordsSource().years[0]} to ${recordsSource().latest_year}, one workbook a year. ${g.day}, the day each file below is dated by. ${g.note}`
       : g.note;
 // Each group's heading is the address another page links to (#health-centers-records, …). The first group's heading is
 // also where links to the health centers files land (#health-centers), so its first file carries the group's own address.

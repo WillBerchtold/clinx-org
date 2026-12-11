@@ -1,150 +1,60 @@
 {
   "shared": "site",
-  "hash": "sha256:3eb74a32083c83aafeacdf4c9c438955cf58688dca7c4858350a4e5d4b7db297",
-  "date": "2026-12-07",
+  "hash": "sha256:abaea07b173d061172d8cb124ca35bbaaec300822bf71cd44c44765c2f034e3c",
+  "date": "2026-12-10",
   "builder": {
-    "agent": "git:2e14a15"
+    "agent": "git:7111fcf7"
   },
   "attack": {
-    "id": "attack-2026-12-07-shared-text",
+    "id": "attack-2026-12-10-hc-menu-shared-text",
     "family": "xai",
-    "sha256": "sha256:3ceabbfd4fcbb6d24db7052d806a06274123ec07fffeee1369e51979a6618ba1"
+    "sha256": "sha256:151b056a2e4a06814a245cddbb819ff9ed4ded30bb82cdf9c33b2f44de470b0a"
   },
   "verify": {
     "checker": {
       "role": "checker",
-      "agent": "checker-polish-k7",
-      "run": "a7c3e91b04d82f6a1",
-      "date": "2026-12-07"
+      "agent": "checker-hc-menu-claims",
+      "run": "a88da1872cd6ae906",
+      "date": "2026-12-10"
     },
     "verdict": "PASS",
     "points": [
       {
         "id": "A1",
-        "claim": "Home share card: 'Public filings, linked to the page each figure came from.'",
+        "claim": "Health centers menu note for the Medicare and Medicaid page: 'How each pays for a health center visit'",
         "finding": "upheld",
         "fixed": true,
-        "note": "The old sentence is not in scripts/brand/share-cards.json. The home line is now 'Registry counts, bills and health-center records, each linked to its page on ClinX.' The alt repeats that sentence. Commit ced4751."
+        "note": "The page shows Medicare's national per-visit rate but has read Medicaid for Massachusetts and Rhode Island only, and says a state not shown has not been read; the neighbouring notes describe national pages, and every other short description of this page names the states. The note now reads 'Medicare’s per-visit rate, Medicaid in states read so far' (the checker's wording), one line in the open menu at 1366 and 1024 px. Commit 7111fcf7."
       },
       {
         "id": "A2",
-        "claim": "Methods share card: 'Filed figures are kept as filed.'",
-        "finding": "upheld",
-        "fixed": true,
-        "note": "That sentence is gone. The methods line is now 'A filed figure stays as filed, except a small count marked withheld. An agency estimate is marked Estimated.'"
+        "claim": "The note and label imply Medicare Advantage payment",
+        "finding": "dismissed",
+        "note": "Neither promises Medicare Advantage; the page covers original Medicare's per-visit rate (PPS), and the new note names exactly that."
       },
       {
         "id": "A3",
-        "claim": "Methods share card: 'Nothing is estimated.'",
-        "finding": "upheld",
-        "fixed": true,
-        "note": "That sentence is gone. The same new methods line says an agency estimate is marked Estimated, which is the exception the attack named."
+        "claim": "Label 'Medicare and Medicaid'",
+        "finding": "dismissed",
+        "note": "Matches the page's title 'Medicare and Medicaid payment to health centers', its heading and its breadcrumb (src/pages/health-centers/medicare-medicaid/index.astro)."
       },
       {
         "id": "A4",
-        "claim": "Notices share card: 'What each one does about 340B, and when it takes effect.'",
-        "finding": "upheld",
-        "fixed": true,
-        "note": "The old line is gone. The notices line is now 'What each one does about 340B. An effective date is shown when the Federal Register gives one.'"
+        "claim": "'A health center visit' as the unit for both programs",
+        "finding": "dismissed",
+        "note": "The page uses per visit for Medicare and per-visit or encounter rates for both states read; it does not define a visit, and the note does not claim to."
       },
       {
         "id": "A5",
-        "claim": "Writing share card: 'Articles, an essay and an analysis, each linked to the data it uses.'",
-        "finding": "upheld",
-        "fixed": true,
-        "note": "The old ending is gone. The writing line is now 'Articles, an essay and an analysis, each ending at the tool, the demo, or the data it is about.'"
-      },
-      {
-        "id": "A6",
-        "claim": "Calendar share card: 'Each date linked to its official page,' including the alt.",
-        "finding": "upheld",
-        "fixed": true,
-        "note": "The line is now 'Bill steps and federal dates link to an official page.' The alt is 'ClinX calendar. Bill steps, hearings, report dates and federal deadlines. Bill steps and federal dates link to an official page.' It no longer says every date, including an Open States session row, links to an official page."
-      },
-      {
-        "id": "A7",
-        "claim": "Scorecard share card: 'with every figure linked to the page it came from.'",
-        "finding": "upheld",
-        "fixed": true,
-        "note": "The line is now 'A filed amount links to the page it was read from.' The alt is 'ClinX 340B Scorecard. What each state publishes about 340B. A filed amount links to the page it was read from.' It no longer says every figure."
-      },
-      {
-        "id": "A8",
-        "claim": "GitHub URLs under github.com/WillBerchtold are wrong.",
+        "claim": "'each' in the note",
         "finding": "dismissed",
-        "note": "curl -I -L returned 200 for https://github.com/WillBerchtold and https://github.com/WillBerchtold/clinx-org, and 404 for the old VVillBerchtold host and clinx-org there. src/lib/site.ts uses the WillBerchtold URLs. The attack's own check agrees."
-      },
-      {
-        "id": "A9",
-        "claim": "Bills card: 'with the legislature's own page' is false.",
-        "finding": "dismissed",
-        "note": "I read the attack's count: all 251 bills have a bill_url on congress.gov or a state legislature host, none on Open States. The line does not claim more than that. I did not find a counterexample in the card text."
-      },
-      {
-        "id": "A10",
-        "claim": "Laws card: 'What each law does, who it applies to, and where to read it' is false.",
-        "finding": "dismissed",
-        "note": "The attack counted 77 laws, each with binds and source_url, and LawsState shows Applies to and Read the law. The alt does not add 'who it applies to'. The line matches that. I agree it does not hold as a fault."
-      },
-      {
-        "id": "A11",
-        "claim": "About card: 'Will Berchtold builds ClinX. The data and the code are free to reuse.'",
-        "finding": "dismissed",
-        "note": "MAKER_NAME is Will Berchtold. The about page says the code is MIT and the data is CC BY 4.0. The card line matches those two sentences. Not a fault."
-      },
-      {
-        "id": "A12",
-        "claim": "Support card: sponsors keep the site free, with no ads.",
-        "finding": "dismissed",
-        "note": "The sponsors page says ClinX is free, with no sign-up and no ads, and sponsors keep it that way. The attack found no ad markup and a 200 on the GitHub Sponsors profile. I agree this is not shown false."
-      },
-      {
-        "id": "A13",
-        "claim": "Tools card: each tool runs in the browser and the file stays on the computer.",
-        "finding": "dismissed",
-        "note": "dist/tools/index.html sets connect-src 'none', and the lede says each tool runs in the browser and the file stays on the computer. The card line matches. Not a fault."
-      },
-      {
-        "id": "A14",
-        "claim": "Data card: 'Every figure on the site, as a file.'",
-        "finding": "dismissed",
-        "note": "The data page lede says every figure on this site, as files you can download. The attack found no shown figure with no download, and put the withheld-count exception on the methods line (A2), which is now fixed. Not a separate fault."
-      },
-      {
-        "id": "A15",
-        "claim": "Health-centers card: public records from the agencies' own files.",
-        "finding": "dismissed",
-        "note": "The about and methods pages name HRSA, Grants.gov, the Federal Register and CMS as the sources of those files. The card line matches. Not a fault."
-      },
-      {
-        "id": "A16",
-        "claim": "Footer heading 'Site' is a false claim.",
-        "finding": "dismissed",
-        "note": "It is the column heading. dist/index.html lists About, Contact, Privacy and security, Terms of use, Corrections and Support ClinX under it. The heading does not state a fact those links contradict."
-      },
-      {
-        "id": "A17",
-        "claim": "Deleting the federal-registration sentence asserts something false.",
-        "finding": "dismissed",
-        "note": "The sentence is gone from Base.astro and from the built footer. What remains is 'Filings retrieved 16 November 2026.', which does not say that day was a registration check. Deleting the unchecked sentence asserts nothing new."
-      },
-      {
-        "id": "A18",
-        "claim": "Hiding a trail that is only the word ClinX is a false statement.",
-        "finding": "dismissed",
-        "note": "PageHead drops that one unlinked crumb. dist/tools/index.html and dist/data/index.html have no kicker. The header still shows the ClinX wordmark. Hiding the repeated word is not a false claim."
-      },
-      {
-        "id": "A19",
-        "claim": "Share-card counts are typed into the JSON rather than drawn from the data.",
-        "finding": "dismissed",
-        "note": "The about field says a count is drawn when the picture is made. No card title or line I read contains a digit. The home card's figures are the same 232,731, 251 and 1,377 I recomputed from history.json, the bills file and health-centers.csv. The attack agrees."
+        "note": "Label and note are one link, so 'each' pointed to the two programs; the new note drops the word."
       }
     ]
   },
-  "fixes_commit": "ced4751",
+  "fixes_commit": "7111fcf7",
   "corrections": {
-    "date": "2026-12-07",
-    "note": "The live footer column is headed Site, not a second ClinX, and it no longer says federal registration records are not yet checked. It now ends with the dataset version, the filings date 16 November 2026, and the MIT and CC BY 4.0 line. The share cards no longer say public filings are linked to the page each figure came from, that nothing is estimated, that every notice says when it takes effect, that every writing piece links to the data it uses, that every calendar date links to its official page, or that every scorecard figure links to the page it came from. They now say registry counts, bills and health-center records link to their ClinX pages; a filed figure stays as filed except a small count marked withheld, and an agency estimate is marked Estimated; an effective date is shown when the Federal Register gives one; writing pieces end at the tool, the demo, or the data; bill steps and federal dates link to an official page; and a filed amount links to the page it was read from."
+    "date": "2026-12-10",
+    "note": "Nothing on the live site needed correcting. The Health centers menu, phone menu, footer and the About page's list gain the Medicare and Medicaid link, with its note limited to the states read."
   }
 }

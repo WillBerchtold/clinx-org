@@ -1,24 +1,29 @@
 ---
-import '../../styles/pages.css';
-import Base from '../../layouts/Base.astro';
-import Arrow from '../../components/Arrow.astro';
-import Draft from '../../components/Draft.astro';
-import OnPage from '../../components/OnPage.astro';
-import PageHead from '../../components/PageHead.astro';
+import KPage from '../../components/kit/KPage.astro';
+import KHead from '../../components/kit/KHead.astro';
+import KSection from '../../components/kit/KSection.astro';
+import KDownloads from '../../components/kit/KDownloads.astro';
+import KFacts from '../../components/kit/KFacts.astro';
+import KCode from '../../components/kit/KCode.astro';
+import KLinks from '../../components/kit/KLinks.astro';
+import KDoc from '../../components/kit/KDoc.astro';
 import { buildStateDrugViews, formatDate, getDataset, stateDrugCsv } from '../../lib/data';
 import { getBillsRecord } from '../../lib/bills';
 import { getNotices } from '../../lib/notices';
 import { stateName, statesFileText } from '../../lib/states';
 import { CITE_DATA, HC_HOME, MAKER_NAME, PREVIEW, REPOSITORIES, SITE_URL, citeLine } from '../../lib/site';
-import { renderSections } from '../../lib/markdown';
+import { parseSections } from '../../lib/doc-blocks';
+import { formatDay } from '../../lib/hc-records';
+import { parseCsv } from '../../lib/csv';
 import { datasetNode, healthCenterDatasetNodes } from '../../lib/structured-data';
-import { fileGroups, partDays } from '../../lib/hc-hub';
-import { costReportSource } from '../../lib/hc-medicare';
+import { fileGroups, partDays, sizeOf } from '../../lib/hc-hub';
+import { MEDICARE_DOWNLOADS, costReportSource, medicaidByState, medicareFile, rateLine } from '../../lib/hc-medicare';
 import { recordsSource } from '../../lib/hc-records';
+import type { Download, DownloadGroup } from '../../lib/kit';
 
 const data = getDataset();
 // A file's size, the way a person reads it: the larger files are in the megabytes, and nothing is rounded to zero.
-const sizeOf = (bytes: number): string => (bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`);
+const sizeOfBytes = (bytes: number): string => (bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`);
 // Files this site makes from the dataset: each state's drug rows, all filers in one file.
 const sha256Hex = async (text: string): Promise<string> =>
   Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))), (b) => b.toString(16).padStart(2, '0')).join('');
@@ -37,9 +42,9 @@ const billsRecord = getBillsRecord();
 const noticesRetrieved = getNotices().retrieved;
 const billFiles = [
   { name: 'bills.csv', id: 'bills', what: 'One row per bill in Congress or a state legislature that names the 340B program: what it is, how far it has got, its latest step, the passage that names 340B and its official links' },
-  { name: '340b-bills.json', what: 'The bills table in one document, with the roles and kinds it uses' },
-  { name: 'notices.csv', id: 'notices', what: 'One row per federal rule, proposed rule or notice in the Federal Register since January 2025 that names the 340B program: its title, agency and dates as the Federal Register gives them, one sentence on what it does about 340B, and its official links' },
-  { name: '340b-notices.json', what: 'The notices table in one document, with the other days each document sets, in its own words' },
+  { name: '340b-bills.json', what: 'The bills table as one document, with the roles and kinds it uses' },
+  { name: 'notices.csv', id: 'notices', what: 'One row per federal rule, proposed rule or notice in the Federal Register since January 2025 that names 340B: its title, agency and dates as the Federal Register gives them, one sentence on what it does about 340B, and its official links' },
+  { name: '340b-notices.json', what: 'The notices table as one document, with the other days each document sets, in its own words' },
   { name: 'events.csv', id: 'calendar', what: 'The 340B calendar, one row per date: every dated step of a listed bill in the legislature’s own words, hearings with a listed bill on the agenda, the days each session starts and ends, and the dates of federal rules and notices' },
   { name: '340b-events.json', what: 'The calendar in one document, with what each kind of event means' },
 ];
@@ -48,9 +53,6 @@ const statesFileHash = await sha256Hex(statesFileText(SITE_URL));
 // The health centers files, grouped by part, each with the SHA-256 of the file as this site serves it.
 const hcDays = partDays();
 const hcGroups = await Promise.all(fileGroups().map(async (g) => ({ ...g, files: await Promise.all(g.files.map(async (f) => ({ ...f, sha256: await sha256Hex(f.text) }))) })));
-const dictionary = renderSections(data.dictionaryMarkdown);
-const intro = dictionary.find((s) => s.title === '');
-const fileSections = dictionary.filter((s) => s.title !== '');
 
 const describe: Record<string, string> = {
   '340b-state-filings.json': 'Every table below in one document, with the dataset version and licence',
@@ -65,204 +67,200 @@ const describe: Record<string, string> = {
   'state-laws.csv': 'One row per enacted state law that names the 340B program: what it does, who it applies to, its dates, the passage that names 340B and its official link',
   'state-laws-not-listed.csv': 'Laws that mention 340B and are left out of the table, each with the reason',
 };
+
+// The 340B files, in the groups the page has always listed them in, each row dated.
+const dataDay = formatDate(data.dataDate);
+const billsDay = formatDate(billsRecord.retrieved);
+const noticesDay = formatDate(noticesRetrieved);
+const filingGroups: DownloadGroup[] = [
+  {
+    title: '340B state filings',
+    id: 'filings',
+    href: '/scorecard/',
+    files: data.downloads.map((name): Download => ({ href: `/data/${name}`, file: name, holds: describe[name] ?? '', date: dataDay, size: sizeOfBytes(data.sizes[name]!), sha256: data.hashes[name]! })),
+  },
+  {
+    title: 'Bills, federal notices and the calendar',
+    id: 'bills-notices-calendar',
+    href: '/bills/',
+    files: billFiles.map((file): Download => ({
+      href: `/data/${file.name}`,
+      file: file.name,
+      holds: file.what,
+      date: file.name.includes('notices') ? noticesDay : billsDay,
+      sha256: billsRecord.files[file.name]!,
+      ...('id' in file ? { id: file.id } : {}),
+    })),
+  },
+  {
+    title: 'States with a reporting law',
+    id: 'reporting-states-group',
+    href: '/scorecard/',
+    files: [
+      {
+        href: '/data/340b-reporting-states.json',
+        file: '340b-reporting-states.json',
+        id: 'reporting-states',
+        holds: 'The states with a 340B reporting law, grouped by what each state makes public (each filer’s own report, one state report naming entities, state totals only, or nothing public yet), with what is public today, whether the Scorecard holds the state’s figures, and the official sources. Made by this site; it is the same list the Scorecard shows. Its keys are about, updated (YYYY-MM-DD), groups (each with id, label and description) and states. Each state has state, name, group, on_clinx, what_is_public, where_it_stands, scorecard_url (null when the Scorecard does not hold the state’s figures) and sources (each with label and url).',
+        date: dataDay,
+        sha256: statesFileHash,
+      },
+    ],
+  },
+  ...drugFiles.map(({ view, sha256 }): DownloadGroup => ({
+    title: `Drug rows: ${stateName(view.state)}, ${view.reportingYear}`,
+    href: `${view.path}#how`,
+    note: 'How the file is put together is on the page its heading links to.',
+    files: [
+      {
+        href: view.csvPath,
+        file: view.csvName,
+        holds: `One line per drug row of ${view.drug.scheduleName} in the ${stateName(view.state)} filings for ${view.reportingYear}, all ${view.views.length} filers in one file. Made by this site from line_items.csv, with the filer’s name, the code each row is grouped by, and the name the FDA’s drug code directory lists for that code.`,
+        date: dataDay,
+        sha256,
+      },
+    ],
+  })),
+];
+
+// The health centers files: each dated as the health centers page dates it.
+const rates = rateLine();
+const latestRate = rates[rates.length - 1]!;
+const costDay = costReportSource().day;
+const verified = medicaidByState().flatMap((st) => st.fields).filter((f) => f.confirmed).map((f) => f.verified).sort();
+const medicareDay: Record<string, string> = {
+  'rate.csv': formatDay(latestRate.date),
+  'gaf.csv': formatDay(parseCsv(medicareFile('gaf.csv')).map((r) => r['retrieved_on']!).sort().pop()!),
+  'fee-schedule.csv': formatDay(latestRate.date),
+  'cost-reports.csv': costDay,
+  'measures.csv': costDay,
+  'medicaid.csv': verified.length > 0 ? formatDay(verified[verified.length - 1]!) : costDay,
+};
+if (MEDICARE_DOWNLOADS.some((d) => !medicareDay[d.name])) throw new Error('A Medicare download has no day on the Data page');
+const groupDay: Record<string, string> = { records: hcDays.records, funding: hcDays.funding, areas: hcDays.areas };
+// Under each group: what its files have in common. Each row carries its own day, so a group whose day is only "Files of …"
+// does not say it again; Medicare and Medicaid is described as the health centers page describes it.
+const groupNote = (g: (typeof hcGroups)[number]): string =>
+  g.id === 'medicare'
+    ? `The rate and the factors from CMS’s rules and files, the cost reports from CMS’s file retrieved on ${costDay}, and the Medicaid fields read from each state’s own documents. Each file is dated as the Medicare and Medicaid page dates it.`
+    : g.id === 'records'
+      ? `${g.day}. ${g.note}`
+      : g.note;
+// Each group's heading is the address another page links to (#health-centers-records, …). The first group's heading is
+// also where links to the health centers files land (#health-centers), so its first file carries the group's own address.
+const healthCenterGroups: DownloadGroup[] = hcGroups.map((g, n) => ({
+  title: `Health centers: ${g.id === 'medicare' ? 'Medicare and Medicaid' : g.title}`,
+  id: n === 0 ? 'health-centers' : `health-centers-${g.id}`,
+  href: g.page,
+  note: groupNote(g),
+  files: g.files.map((f, i): Download => ({
+    href: f.href,
+    file: f.name,
+    holds: f.what,
+    date: g.id === 'medicare' ? (medicareDay[f.name] ?? costDay) : groupDay[g.id]!,
+    size: sizeOf(f.text),
+    sha256: f.sha256,
+    ...(n === 0 && i === 0 ? { id: `health-centers-${g.id}` } : {}),
+  })),
+}));
+
+// The data dictionary is the dataset's own file, drawn section by section (KDoc), the way Methods draws METHODS.md.
+const DOC_FILE = 'src/data/dataset/DATA_DICTIONARY.md';
+const docSource = { href: `${REPOSITORIES.dataset}/blob/main/DATA_DICTIONARY.md`, label: 'DATA_DICTIONARY.md in the dataset repository' };
+const dictionary = parseSections(data.dictionaryMarkdown.replace(/<(https:\/\/[^<>\s]+)>/g, '[$1]($1)'));
+const intro = dictionary.find((s) => s.title === '');
+const fileSections = dictionary.filter((s) => s.title !== '');
 ---
 
-<Base
+<KPage
+  type="hub"
   title="ClinX open data: 340B and health centers downloads"
-  description="Download the 340B state filings dataset as CSV and JSON files, read the data dictionary, and see the dataset version. Free to use under CC BY 4.0."
   crumbs={[{ name: 'Data', path: '/data/' }]}
+  description="Download the 340B state filings dataset, the bills, notices and calendar tables, and the health centers files as the agencies published them, as CSV and JSON files. Read the data dictionary and see the dataset version. Free to use under CC BY 4.0."
   about={[datasetNode(data, drugFiles.map(({ view, sha256 }) => ({ name: view.csvName, path: view.csvPath, sha256 }))), ...healthCenterDatasetNodes(hcGroups, recordsSource().years)]}
 >
-  <PageHead title="Data" trail={[{ label: 'ClinX' }]}>
-    <p class="lede">Every figure on this site, as files you can download. Filed 340B figures are kept as filed or printed, except cells withheld to protect small numbers (claim and prescription counts, and percentages), and cite the page of the PDF they were read from. Measures are calculated from them. Bills and federal notices cover 2025 onward. The health centers files are kept as the agencies published them.</p>
-    <p class="btn-row">
-      <a class="btn ghost" href="#downloads">340B data</a>
-      <a class="btn ghost" href="#health-centers">Health centers data</a>
-    </p>
-    <OnPage
-      title="Data"
-      items={[
-        { id: 'downloads', label: '340B downloads' },
-        { id: 'health-centers', label: 'Health centers' },
-        { id: 'assistants', label: 'AI assistants' },
-        { id: 'version', label: 'Version' },
-        { id: 'cite', label: 'How to cite' },
-        { id: 'repositories', label: 'Code' },
-        { id: 'data-dictionary', label: 'Data dictionary' },
-      ]}
-    />
-  </PageHead>
+  <KHead
+    slot="head"
+    title="Data"
+    trail={[{ label: 'ClinX', href: '/' }, { label: 'Data' }]}
+    why="Every figure on this site, as files you can download, each with the day it is from and its SHA-256."
+    reader="Anyone checking a filing, a bill or a health center table against its source,"
+    use="use this page to download the named file, match its SHA-256, and read what each column means."
+  />
 
-  <section class="split" aria-labelledby="downloads">
-    <h2 id="downloads">340B downloads</h2>
-    <div class="split-body">
-      <ul class="files">
-        {
-          data.downloads.map((name) => (
-            <li>
-              <div>
-                <strong>{name}</strong>
-                <p>{describe[name] ?? ''}</p>
-                <p class="small muted">{sizeOf(data.sizes[name]!)}</p>
-              </div>
-              <a class="btn ghost" href={`/data/${name}`} download aria-label={`Download ${name}`}>Download</a>
-              <span class="hash"><span class="visually-hidden">SHA-256: </span>{data.hashes[name]}</span>
-            </li>
-          ))
-        }
-        {
-          billFiles.map((file) => (
-            <li id={'id' in file ? file.id : undefined}>
-              <div>
-                <strong>{file.name}</strong>
-                <p>{file.what}</p>
-              </div>
-              <a class="btn ghost" href={`/data/${file.name}`} download aria-label={`Download ${file.name}`}>Download</a>
-              <span class="hash"><span class="visually-hidden">SHA-256: </span>{billsRecord.files[file.name]}</span>
-            </li>
-          ))
-        }
-        <li id="reporting-states">
-          <div>
-            <strong>340b-reporting-states.json</strong>
-            <p>The states with a 340B reporting law, grouped by what each state makes public (each filer&rsquo;s own report, one state report naming entities, state totals only, or nothing public yet), with what is public today, whether the Scorecard holds the state&rsquo;s figures, and the official sources. Made by this site; it is the same list the <a href="/scorecard/">Scorecard</a> shows. Its keys are about, updated (YYYY-MM-DD), groups (each with id, label and description) and states. Each state has state, name, group, on_clinx, what_is_public, where_it_stands, scorecard_url (null when the Scorecard does not hold the state&rsquo;s figures) and sources (each with label and url).</p>
-          </div>
-          <a class="btn ghost" href="/data/340b-reporting-states.json" download aria-label="Download 340b-reporting-states.json">Download</a>
-          <span class="hash"><span class="visually-hidden">SHA-256: </span>{statesFileHash}</span>
-        </li>
-        {
-          drugFiles.map(({ view, sha256 }) => (
-            <li>
-              <div>
-                <strong>{view.csvName}</strong>
-                <p>
-                  One line per drug row of {view.drug.scheduleName} in the {stateName(view.state)} filings for {view.reportingYear}, all {view.views.length} filers in one file. Made by this site from line_items.csv, with the filer&rsquo;s name, the code each row is grouped by, and the name the FDA&rsquo;s drug code directory lists for that code. <a href={`${view.path}#how`}>How it is put together</a> <Draft />
-                </p>
-              </div>
-              <a class="btn ghost" href={view.csvPath} download aria-label={`Download ${view.csvName}`}>Download</a>
-              <span class="hash"><span class="visually-hidden">SHA-256: </span>{sha256}</span>
-            </li>
-          ))
-        }
-      </ul>
-      <p class="small muted">Each file of the dataset shows its size under its description. The line under each file is its SHA-256, so you can confirm your copy matches.</p>
-    </div>
-  </section>
+  <KDownloads
+    id="downloads"
+    title="Files"
+    point="Filed 340B figures are kept as filed or printed, except cells withheld to protect small numbers (claim and prescription counts, and percentages), and cite the page of the PDF they were read from. Measures are calculated from them. Bills and federal notices cover 2025 onward. The health centers files hold what the agency published, in the agency’s own words and marks."
+    groups={[...filingGroups, ...healthCenterGroups]}
+  />
 
-  <section class="split" aria-labelledby="health-centers">
-    <h2 id="health-centers">Health centers</h2>
-    <div class="split-body">
-      <p>
-        The files behind the <a href={HC_HOME}>health centers pages</a>, one group for each part. Each file holds what the agency published, in the agency's own words and marks. The line under each file is its SHA-256, so you can confirm your copy matches.
-      </p>
-      {
-        hcGroups.map((g) => (
-          <>
-            <h3 id={`health-centers-${g.id}`}><a href={g.page}>{g.title}</a></h3>
-            <p class="small muted">{g.day}.</p>
-            <ul class="files">
-              {g.files.map((f) => (
-                <li>
-                  <div>
-                    <strong>{f.name}</strong>
-                    <p>{f.what}</p>
-                    <p class="small muted">{sizeOf(new TextEncoder().encode(f.text).length)}</p>
-                  </div>
-                  <a class="btn ghost" href={f.href} download aria-label={`Download ${f.name}`}>Download</a>
-                  <span class="hash"><span class="visually-hidden">SHA-256: </span>{f.sha256}</span>
-                </li>
-              ))}
-            </ul>
-            <p class="small muted">{g.note}</p>
-          </>
-        ))
-      }
-    </div>
-  </section>
-
-  <section class="split" aria-labelledby="assistants">
-    <h2 id="assistants">Ask through an AI assistant</h2>
-    <div class="split-body">
+  <KSection id="assistants" title="Ask through an AI assistant" point="The same files, read by an AI assistant that you ask in plain words.">
+    <div class="k-prose">
       <p>
         The 340B filings, laws, bills, federal notices and calendar can also be read by an AI assistant, and so can the health centers files: the records, the funding calendar, the shortage areas and Medicare. You ask a question in plain words; the assistant looks it up in the same files as the ones above and gives you the rows. A health center comes with its page on this site, and a list of shortage areas with its state's page; ask for the official source and read it before you rely on an answer.
       </p>
-      <dl class="facts">
-        <dt>Address</dt>
-        <dd><span class="mono">https://clinx.org/mcp</span></dd>
-        <dt>What it reads</dt>
-        <dd>340B: filings, state laws, bills, federal notices, the calendar. Health centers: the records, funding opportunities and their dates, shortage areas and sites, Medicare's rate and cost reports, and the Medicaid fields confirmed so far</dd>
-        <dt>What it changes</dt>
-        <dd>Nothing. It only reads</dd>
-        <dt>Cost</dt>
-        <dd>Free. No key and no account</dd>
-      </dl>
-      <p>One page has the steps for Claude, ChatGPT and VS Code, everything an assistant can look up, questions to try and what to keep in mind.</p>
-      <div class="btn-row"><a class="btn" href="/data/assistants/">Use ClinX with an AI assistant <Arrow /></a></div>
     </div>
-  </section>
+    <KCode code="https://clinx.org/mcp" label="The address to add" />
+    <KFacts
+      rows={[
+        { label: 'What it reads', value: '340B: filings, state laws, bills, federal notices, the calendar. Health centers: the records, funding opportunities and their dates, shortage areas and sites, Medicare’s rate and cost reports, and the Medicaid fields confirmed so far' },
+        { label: 'What it changes', value: 'Nothing. It only reads' },
+        { label: 'Cost', value: 'Free. No key and no account' },
+      ]}
+    />
+    <KLinks
+      label="Using an assistant"
+      rows={[{ href: '/data/assistants/', title: 'Use ClinX with an AI assistant', say: 'One page has the steps for Claude, ChatGPT and VS Code, everything an assistant can look up, questions to try and what to keep in mind.' }]}
+    />
+  </KSection>
 
-  <section class="split" aria-labelledby="version">
-    <h2 id="version">Version</h2>
-    <div class="split-body">
-      <dl class="facts">
-        <dt>Dataset version</dt>
-        <dd>{data.version}</dd>
-        <dt>Dataset commit</dt>
-        <dd><span class="mono">{data.commit}</span></dd>
-        <dt>Filings and reports retrieved up to</dt>
-        <dd>{formatDate(data.dataDate)}</dd>
-        <dt>Bills retrieved</dt>
-        <dd>{formatDate(billsRecord.retrieved)} ({billsRecord.bills} bills, {billsRecord.events.toLocaleString('en-US')} calendar dates)</dd>
-        <dt>Federal notices retrieved</dt>
-        <dd>{formatDate(noticesRetrieved)} ({billsRecord.notices} federal notices)</dd>
-        <dt>Health centers files</dt>
-        <dd>Records: HRSA refreshed its latest file on {hcDays.records}. Funding: files of {hcDays.funding}. Shortage areas: files of {hcDays.areas}. Medicare: CMS's cost report file retrieved on {costReportSource().day}.</dd>
-        <dt>Licence</dt>
-        <dd>Data: Creative Commons Attribution 4.0 (CC BY 4.0). Code: MIT.</dd>
-      </dl>
-    </div>
-  </section>
+  <KSection id="version" title="Version" point="The version of the dataset these files are, and the day each part was retrieved.">
+    <KFacts
+      rows={[
+        { label: 'Dataset version', value: data.version },
+        { label: 'Filings and reports retrieved up to', value: formatDate(data.dataDate) },
+        { label: 'Bills retrieved', value: `${formatDate(billsRecord.retrieved)} (${billsRecord.bills} bills, ${billsRecord.events.toLocaleString('en-US')} calendar dates)` },
+        { label: 'Federal notices retrieved', value: `${formatDate(noticesRetrieved)} (${billsRecord.notices} federal notices)` },
+        { label: 'Health centers files', value: `Records: HRSA refreshed its latest file on ${hcDays.records}. Funding: files of ${hcDays.funding}. Shortage areas: files of ${hcDays.areas}. Medicare: CMS's cost report file retrieved on ${costDay}.` },
+        { label: 'Licence', value: 'Data: Creative Commons Attribution 4.0 (CC BY 4.0). Code: MIT.' },
+      ]}
+    />
+    <KCode code={data.commit} label="Dataset commit" />
+  </KSection>
 
-  <section class="split" aria-labelledby="cite">
-    <h2 id="cite">How to cite</h2>
-    <div class="split-body">
-      <p class="head-tag">
-        <span>The data on this page is put together and maintained by <a href="/about/#founder-name">{MAKER_NAME}</a>, who builds ClinX. It is under Creative Commons Attribution 4.0 (CC BY 4.0): free to use and to share, with credit to the source. This line gives that credit. Put in the day you read the data.</span>
-        <Draft />
+  <KSection id="cite" title="How to cite">
+    <div class="k-prose">
+      <p>
+        The data on this page is put together and maintained by <a href="/about/#founder-name">{MAKER_NAME}</a>, who builds ClinX. It is under Creative Commons Attribution 4.0 (CC BY 4.0): free to use and to share, with credit to the source. This line gives that credit. Put in the day you read the data.
       </p>
-      <p class="panel">{citeLine(CITE_DATA, '/data/')}</p>
     </div>
-  </section>
+    <KCode code={citeLine(CITE_DATA, '/data/')} label="The line to cite" />
+  </KSection>
 
-  <section class="split" aria-labelledby="repositories">
-    <h2 id="repositories">Code</h2>
-    <div class="split-body">
-      <p class="head-tag"><span>Everything behind this site is open.{PREVIEW && ' The repositories open to the public when the site goes live.'}</span> <Draft /></p>
-      <ul class="repos">
-        {
-          repositories.map((r) => (
-            <li>
-              <strong>{PREVIEW ? r.name : <a href={r.href}>{r.name}</a>}</strong>
-              <span>{r.what}</span>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-  </section>
+  <KSection id="repositories" title="Code" point={`Everything behind this site is open.${PREVIEW ? ' The repositories open to the public when the site goes live.' : ''}`}>
+    {
+      PREVIEW ? (
+        <KFacts rows={repositories.map((r) => ({ label: r.name, value: r.what }))} />
+      ) : (
+        <KLinks label="The repositories" rows={repositories.map((r) => ({ href: r.href, title: r.name, say: r.what }))} />
+      )
+    }
+  </KSection>
 
-  <section class="split" aria-labelledby="data-dictionary">
-    <h2 id="data-dictionary">Data dictionary</h2>
-    <div class="split-body prose doc">
-      {intro && <Fragment set:html={intro.html} />}
-      {
-        fileSections.map((s) => (
-          <>
-            <h3 id={s.id}>{s.title}</h3>
-            <Fragment set:html={s.html} />
-          </>
-        ))
-      }
+  <KSection id="data-dictionary" title="Data dictionary" point="What each file holds, column by column.">
+    <div class="k-prose">
+      <p>
+        This part is the dataset's data dictionary, drawn from <a href={docSource.href}>{docSource.label}</a> when the site is built; its words are the dataset's.
+      </p>
     </div>
-  </section>
-</Base>
+    {intro && <KDoc id="doc-intro" blocks={intro.blocks} file={DOC_FILE} source={docSource} />}
+  </KSection>
+  {
+    fileSections.map((s) => (
+      <KSection id={s.id} title={s.title} label="Data dictionary">
+        <KDoc id={`doc-${s.id}`} blocks={s.blocks} file={DOC_FILE} source={docSource} />
+      </KSection>
+    ))
+  }
+</KPage>

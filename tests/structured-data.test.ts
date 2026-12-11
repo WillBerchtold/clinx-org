@@ -130,7 +130,7 @@ describe('the health centers files, as dataset search engines read them', () => 
       expect(node['@type']).toBe('Dataset');
       // The address is the heading of the group on the Data page, where the files are offered.
       expect(node.url).toBe(`${SITE_URL}/data/#health-centers-${groups[i]!.id}`);
-      expect(dataPage).toContain('<h3 id={`health-centers-${g.id}`}>');
+      expect(dataPage).toContain('id: `health-centers-${g.id}`');
     }
     expect(dataPage).toContain('...healthCenterDatasetNodes(hcGroups, recordsSource().years)');
   });

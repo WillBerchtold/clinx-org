@@ -24,9 +24,9 @@
   {
    "id": "C3",
    "page": "/data/",
-   "text": "Filed 340B figures are kept as filed or printed, except cells withheld to protect small numbers (claim and prescription counts, and percentages), and cite the page of the PDF they were read from. Measures are calculated from them. Bills cover sessions from 2025 onward, and federal notices January 2025 onward.",
-   "source": "src/data/dataset/METHODS.md; src/data/dataset/DATA_DICTIONARY.md; src/data/bills/",
-   "check": "The old lede's caveat, now the point of the Files list. 'Bills and federal notices cover 2025 onward' became two clauses: bills.csv holds bills of 2025 sessions onward (one, mt-2025-hb740, was introduced on 8 December 2024 for the 2025 session), and the earliest notice is from January 2025 (published 2025-01-15)."
+   "text": "Filed 340B figures are kept as filed or printed, except cells withheld to protect small numbers (claim and prescription counts, and percentages), and cite where in the filed document they were read from: a PDF’s page, or a workbook’s cell. Measures are calculated from them. Bills cover sessions from 2025 onward, and federal notices January 2025 onward.",
+   "source": "src/data/dataset/METHODS.md; src/data/dataset/DATA_DICTIONARY.md (page, source_cell); dist/data/filings.csv (source_file); src/data/bills/",
+   "check": "The old lede's caveat, now the point of the Files list. Where a figure is cited: filings.csv source_file is a PDF for 83 filings (MN 54, RI 14, VT 13, ID 1, ME 1) and an .xlsx workbook for the 241 Ohio filings; the dictionary gives an Ohio row page 1, the template sheet, with source_cell naming the cell. The page said 'the page of the PDF', false for the workbooks; corrected and logged (data-2026-12-11-sources). 'Bills and federal notices cover 2025 onward' became two clauses: bills.csv holds bills of 2025 sessions onward (one, mt-2025-hb740, was introduced on 8 December 2024 for the 2025 session), and the earliest notice is from January 2025 (published 2025-01-15)."
   },
   {
    "id": "C4",
@@ -409,9 +409,9 @@
   {
    "id": "C58",
    "page": "/data/",
-   "text": "A health center’s own page lists its cost reports.",
-   "source": "src/components/RecordsCenterPage.astro (the cost reports part of a center's page)",
-   "check": "Keeps the pointer of the old note ('Each Rhode Island and Massachusetts health center’s page lists its own'), in words that do not repeat the state names a third time."
+   "text": "Each Massachusetts and Rhode Island health center’s page lists its cost reports.",
+   "source": "src/components/hc/RecordsCenterPage.astro (costReports = COST_REPORT_STATES.includes(header.state); MedicareCostReports drawn only then); COST_REPORT_STATES in src/lib/hc-medicare.ts",
+   "check": "The states are written from COST_REPORT_STATES (MA, RI), the same list that decides whether a center's page draws its cost reports; cost-reports.csv has rows for MA (420) and RI (121) only. A center elsewhere has no cost reports part."
   },
   {
    "id": "C59",
@@ -472,16 +472,16 @@
   {
    "id": "C67",
    "page": "/data/",
-   "text": "Everything behind this site is open.",
-   "source": "REPOSITORIES in src/lib/site.ts",
-   "check": "Unchanged; each repository below links to its public address."
+   "text": "The repositories below are public.",
+   "source": "REPOSITORIES in src/lib/site.ts; GitHub visibility of each",
+   "check": "Claims only the six repositories listed under it, each linked at its public address. The page said 'Everything behind this site is open'; that claimed more than the list shows, so it now names only the list (logged as data-2026-12-11-sources)."
   },
   {
    "id": "C68",
    "page": "/data/",
-   "text": "What each file holds, column by column.",
+   "text": "What each file of the 340B dataset holds, column by column.",
    "source": "src/data/dataset/DATA_DICTIONARY.md",
-   "check": "New point of the section."
+   "check": "DATA_DICTIONARY.md has a section for each of the dataset's files (filings.csv, entities.csv, line_items.csv, the state keys, discrepancies.csv, measures.csv, vendors.csv, attachments.csv, the two laws files, 340b-state-laws.json and the working files). It does not define the bills, notices, calendar, reporting-states, drug or health centers files, so the point names the 340B dataset."
   },
   {
    "id": "C69",

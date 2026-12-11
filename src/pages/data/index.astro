@@ -17,7 +17,7 @@ import { formatDay } from '../../lib/hc-records';
 import { parseCsv } from '../../lib/csv';
 import { datasetNode, healthCenterDatasetNodes } from '../../lib/structured-data';
 import { fileGroups, partDays, sizeOf } from '../../lib/hc-hub';
-import { MEDICARE_DOWNLOADS, costReportSource, medicaidByState, medicareFile, rateLine } from '../../lib/hc-medicare';
+import { COST_REPORT_STATES, MEDICARE_DOWNLOADS, costReportSource, medicaidByState, medicareFile, rateLine } from '../../lib/hc-medicare';
 import { recordsSource } from '../../lib/hc-records';
 import type { Download, DownloadGroup } from '../../lib/kit';
 
@@ -142,12 +142,14 @@ const medicareDay: Record<string, string> = {
   'medicaid.csv': verified.length > 0 ? formatDay(verified[verified.length - 1]!) : costDay,
 };
 if (MEDICARE_DOWNLOADS.some((d) => !medicareDay[d.name])) throw new Error('A Medicare download has no day on the Data page');
+// The states whose centers' pages list their cost reports, by name.
+const costReportStates = [...COST_REPORT_STATES].map(stateName).sort().join(' and ');
 const groupDay: Record<string, string> = { records: hcDays.records, funding: hcDays.funding, areas: hcDays.areas };
 // Under each group: what its files have in common. Each row carries its own day, so a group whose day is only "Files of …"
 // does not say it again; Medicare and Medicaid is described as the health centers page describes it.
 const groupNote = (g: (typeof hcGroups)[number]): string =>
   g.id === 'medicare'
-    ? `The rate and the factors from CMS’s rules and files, the cost reports from CMS’s file retrieved on ${costDay}, and the Medicaid fields read from each state’s own documents. A health center’s own page lists its cost reports.`
+    ? `The rate and the factors from CMS’s rules and files, the cost reports from CMS’s file retrieved on ${costDay}, and the Medicaid fields read from each state’s own documents. Each ${costReportStates} health center’s page lists its cost reports.`
     : g.id === 'records'
       ? `Report years ${recordsSource().years[0]} to ${recordsSource().latest_year}, one workbook a year. ${g.day}, the day each file below is dated by. ${g.note}`
       : g.note;
@@ -196,7 +198,7 @@ const fileSections = dictionary.filter((s) => s.title !== '');
   <KDownloads
     id="downloads"
     title="Files"
-    point="Filed 340B figures are kept as filed or printed, except cells withheld to protect small numbers (claim and prescription counts, and percentages), and cite the page of the PDF they were read from. Measures are calculated from them. Bills cover sessions from 2025 onward, and federal notices January 2025 onward. The health centers files are ClinX’s tables of what the agencies published: an agency’s value keeps its own words and marks, and ClinX’s own columns sit beside it."
+    point="Filed 340B figures are kept as filed or printed, except cells withheld to protect small numbers (claim and prescription counts, and percentages), and cite where in the filed document they were read from: a PDF’s page, or a workbook’s cell. Measures are calculated from them. Bills cover sessions from 2025 onward, and federal notices January 2025 onward. The health centers files are ClinX’s tables of what the agencies published: an agency’s value keeps its own words and marks, and ClinX’s own columns sit beside it."
     groups={[...filingGroups, ...healthCenterGroups]}
   >
     <Fragment slot="note">The data ClinX has put together is free to reuse under CC BY 4.0; the official files it was read from are public records of the agencies that published them, as the <a href="/terms/">terms</a> say.</Fragment>
@@ -245,7 +247,7 @@ const fileSections = dictionary.filter((s) => s.title !== '');
     <KCode code={citeLine(CITE_DATA, '/data/')} label="The line to cite" />
   </KSection>
 
-  <KSection id="repositories" title="Code" point={`Everything behind this site is open.${PREVIEW ? ' The repositories open to the public when the site goes live.' : ''}`}>
+  <KSection id="repositories" title="Code" point={PREVIEW ? 'The repositories below open to the public when the site goes live.' : 'The repositories below are public.'}>
     {
       PREVIEW ? (
         <KFacts rows={repositories.map((r) => ({ label: r.name, value: r.what }))} />
@@ -255,7 +257,7 @@ const fileSections = dictionary.filter((s) => s.title !== '');
     }
   </KSection>
 
-  <KSection id="data-dictionary" title="Data dictionary" point="What each file holds, column by column.">
+  <KSection id="data-dictionary" title="Data dictionary" point="What each file of the 340B dataset holds, column by column.">
     <div class="k-prose">
       <p>
         This part is the dataset's data dictionary, drawn from <a href={docSource.href}>{docSource.label}</a> when the site is built; its words are the dataset's.

@@ -1259,6 +1259,61 @@ describe('shared "before" on a branch: the landed reviewed commit', () => {
   });
 });
 
+describe('shared "before": a reviewed change landed by a merge commit', () => {
+  /** Main at the sweep ("before"), then a branch with two shared commits and its review record, landed on
+   *  main by a merge commit. */
+  const landByMerge = (): void => {
+    repoOnce();
+    commit('wip');
+    git('checkout', '-q', '-b', 'reviewed', 'main');
+    src('src/styles/tokens.css', ':root{--space:8px}');
+    commit('first shared commit on the branch');
+    src('src/layouts/Base.astro', "---\nimport '../styles/tokens.css';\n---\n<header>ClinX</header><slot />");
+    commit('second shared commit on the branch');
+    sharedRecord();
+    commit('its review record');
+    git('checkout', '-q', 'main');
+    git('merge', '-q', '--no-ff', '-m', 'merge the reviewed change', 'reviewed');
+  };
+  const branchFromMain = (name: string): void => {
+    git('checkout', '-q', '-b', name, 'main');
+    src('src/pages/about.astro', '<p>About</p>');
+    commit('a page change on the branch');
+  };
+
+  it('on main, the merge counts as the one change under review, however many commits its branch had', () => {
+    const pin = freeze();
+    landByMerge();
+    expect(sharedState(pin)).toBe('pass');
+  });
+
+  it('on main, one more unreviewed shared commit after the merge blocks', () => {
+    const pin = freeze();
+    landByMerge();
+    src('src/styles/tokens.css', ':root{--space:12px}');
+    commit('an unreviewed shared change on main');
+    sharedRecord();
+    expect(sharedWhy(pin)).toMatch(/is out of date: 1 later commit\(s\) on main changed the shared files; shoot "before" again from the commit before the change/);
+  });
+
+  it('a branch from main after the merge passes on the record whose "before" is from before it', () => {
+    const pin = freeze();
+    landByMerge();
+    branchFromMain('next');
+    expect(sharedState(pin)).toBe('pass');
+  });
+
+  it('a branch from main after the merge and one more unreviewed shared commit blocks', () => {
+    const pin = freeze();
+    landByMerge();
+    src('src/styles/tokens.css', ':root{--space:12px}');
+    commit('an unreviewed shared change on main');
+    branchFromMain('next');
+    sharedRecord();
+    expect(sharedWhy(pin)).toMatch(/is out of date: 2 later commit\(s\) on main changed the shared files; shoot "before" again from where this branch left main/);
+  });
+});
+
 describe('the claims gate: an anthropic attack standing in after two empty runs of the other family', () => {
   const RAW1 = 'raw-2026-12-01-registry-attack';
   const RAW2 = 'raw-2026-12-01-registry-narrow-attack';

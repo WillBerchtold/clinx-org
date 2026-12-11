@@ -51,49 +51,6 @@ export interface NavLink {
   /** One line under the label, shown where the link sits inside a group. */
   note?: string;
 }
-/** A menu entry that opens a short list of pages instead of going to one. */
-export interface NavGroup {
-  label: string;
-  items: readonly NavLink[];
-  /** A page of the group that is not one of its items (a section's front page): the group shows as the current one there too. */
-  home?: string;
-}
-
-/** The main menu. 340B is a group: the Scorecard, the state laws, the bills, the federal notices, the calendar and the rebate pilot sit side by side under it. Health centers is the second group: the records, the funding calendar, the shortage areas, and how Medicare and Medicaid pay. */
-export const NAV: readonly (NavLink | NavGroup)[] = [
-  {
-    label: '340B',
-    items: [
-      { href: '/scorecard/', label: 'Scorecard', note: 'The 340B figures each state publishes' },
-      { href: '/laws/', label: 'State laws', note: 'The 340B laws each state has passed' },
-      { href: '/bills/', label: 'Bills', note: 'The 340B bills in Congress and the states' },
-      { href: '/notices/', label: 'Federal notices', note: 'Federal rules and notices that name 340B' },
-      { href: '/calendar/', label: 'Calendar', note: 'Bill steps, hearings and federal deadlines' },
-      { href: '/registry/', label: 'Registry history', note: 'Contract pharmacies, month by month since 2010' },
-      { href: '/rebate-pilot/', label: 'Rebate pilot', note: 'What the federal rebate pilot changes' },
-    ],
-  },
-  {
-    label: 'Health centers',
-    home: '/health-centers/',
-    items: [
-      { href: '/health-centers/records/', label: 'Records', note: 'What each health center reported to HRSA' },
-      { href: '/health-centers/funding/', label: 'Funding', note: 'HRSA opportunities and Federal Register dates' },
-      { href: '/health-centers/shortage-areas/', label: 'Shortage areas', note: 'What HRSA designates, proposes to withdraw and changes' },
-      { href: '/health-centers/medicare-medicaid/', label: 'Medicare and Medicaid', note: 'Medicare’s per-visit rate, Medicaid in states read so far' },
-    ],
-  },
-  { href: '/data/', label: 'Data' },
-  { href: '/methods/', label: 'Methods' },
-  { href: '/tools/', label: 'Tools' },
-  { href: '/writing/', label: 'Writing' },
-  { href: '/about/', label: 'About' },
-  { href: '/contact/', label: 'Contact' },
-];
-
-/** What ClinX's maker sells, kept out of the main menu: the foot of every page lists these under their own heading. */
-export const OTHER_PRODUCTS: readonly NavLink[] = [{ href: '/products/', label: 'ReferralFinderX' }];
-
 /** The health centers section: its name and its front page, which the trail of every page in it links to. */
 export const HC_NAME = 'Health centers';
 export const HC_HOME = '/health-centers/';

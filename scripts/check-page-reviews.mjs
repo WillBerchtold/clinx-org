@@ -116,9 +116,11 @@ export const SHARED_UNIT = 'site';
 // Pages move from PageHead to the kit (KHead, KPage, kit.css) one at a time: with one line at 28 the two met
 // at 28 templates each, and no line could keep PageHead shared and the kit in each page's own review.
 // SHARED_MIN 41 sits just under Arrow (42 templates); the kit stays in each of its pages' reviews until more
-// than 41 templates use it. SHARED_FLOOR 20 keeps PageHead (28 to 29 templates) listed while pages leave it.
+// than 41 templates use it. SHARED_FLOOR 10 keeps PageHead listed while pages leave it (29 templates on 9 Dec
+// 2026, 20 with the Data page on the kit, 11 Dec): at 20 the next page would have taken it out and re-keyed
+// every template still on it.
 export const SHARED_MIN = 41;
-export const SHARED_FLOOR = 20;
+export const SHARED_FLOOR = 10;
 export const SHARED_DIRS = [/^src\/styles\//, /^src\/components\//];
 export const SHARED_FILES = ['src/components/Arrow.astro', 'src/components/PageHead.astro', 'src/components/Wordmark.astro', 'src/styles/layout.css', 'src/styles/tokens.css'];
 // The menu lives in src/lib/nav.ts, apart from site.ts: endpoints read site.ts (the address, the names) and

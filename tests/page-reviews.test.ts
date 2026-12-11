@@ -931,7 +931,7 @@ describe('the repository wiring', () => {
     // The kit's own files are used by 27 or more templates. They are not shared, so every template that uses
     // them has them in its review hash: a change to one re-keys each of those templates for its own review.
     expect(SHARED_MIN).toBe(41);
-    expect(SHARED_FLOOR).toBe(20);
+    expect(SHARED_FLOOR).toBe(10);
     // Every template that reaches a file at all (the full reach, shared files included) against the templates
     // whose review hash holds it: for a file used by more than 25 templates and not listed the two lists must be the same.
     const uses = new Map<string, string[]>();

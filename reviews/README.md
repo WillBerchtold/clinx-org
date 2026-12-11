@@ -82,7 +82,7 @@ its own review record, `shared/site.json`:
   or not a layout imports them), and the stylesheets and components
   (`src/styles/`, `src/components/`) listed in `SHARED_FILES` in the script: `tokens.css`, `layout.css`,
   `Arrow`, `PageHead`, `Wordmark`. The list follows a band, not one line: a file that more than 41 templates
-  use (`SHARED_MIN`) must be listed, and a listed file may stay while more than 20 use it (`SHARED_FLOOR`); a
+  use (`SHARED_MIN`) must be listed, and a listed file may stay while more than 10 use it (`SHARED_FLOOR`; 20 until 11 Dec 2026); a
   test fails at either edge. A page moving from one component to another (from `PageHead` to the kit, say)
   then moves neither of them into or out of the unit; with one line (28 until 9 Dec 2026, 25 until 4 Dec) the two
   counts met and no line could hold both. With them goes everything reached only through them (the menu's

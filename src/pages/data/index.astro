@@ -55,7 +55,7 @@ const hcDays = partDays();
 const hcGroups = await Promise.all(fileGroups().map(async (g) => ({ ...g, files: await Promise.all(g.files.map(async (f) => ({ ...f, sha256: await sha256Hex(f.text) }))) })));
 
 const describe: Record<string, string> = {
-  '340b-state-filings.json': 'Every table below in one document, with the dataset version and licence',
+  '340b-state-filings.json': 'The filings tables (filings, entities, line items, measures, discrepancies, vendors and attachments) in one document, with the dataset version and licence',
   'filings.csv': 'One row per filing, or per row a state printed about an entity, with the form it was made on and its kind of record',
   'entities.csv': 'One row per filer, or per entity a state names, with the type and city as printed where a state prints them',
   'line_items.csv': 'One row per printed row of a schedule, of a one-page report, or of a state report\'s tables',
@@ -183,7 +183,7 @@ const fileSections = dictionary.filter((s) => s.title !== '');
   type="hub"
   title="ClinX open data: 340B and health centers downloads"
   crumbs={[{ name: 'Data', path: '/data/' }]}
-  description="Download the 340B state filings dataset, the bills, notices and calendar tables, and the health centers files as the agencies published them, as CSV and JSON files. Read the data dictionary and see the dataset version. Free to use under CC BY 4.0."
+  description="Download the 340B state filings dataset, the bills, notices and calendar tables, and ClinX’s tables of what the health center agencies published, as CSV and JSON files. Read the data dictionary and see the dataset version. Free to use under CC BY 4.0."
   about={[datasetNode(data, drugFiles.map(({ view, sha256 }) => ({ name: view.csvName, path: view.csvPath, sha256 }))), ...healthCenterDatasetNodes(hcGroups, recordsSource().years)]}
 >
   <KHead

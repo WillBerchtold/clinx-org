@@ -10,30 +10,30 @@
   {
    "id": "C1",
    "page": "/data/",
-   "text": "The files behind the 340B and health centers pages, as you can download them, each with the day it is from and its SHA-256.",
-   "source": "This page (the Files list); src/pages/data/index.astro",
-   "check": "The why line claims only the files this page lists. Every row in the Files list is a download link with its day (KDownloads requires a date) and a SHA-256 line under it (sha256 is set on every row: data.hashes, billsRecord.files, the hash computed here of statesFileText, of each drug CSV and of each health centers file as served). The registry history's files are not on this page and the line no longer says every figure on the site is."
+   "text": "Each file listed here is offered with the day it is from and its SHA-256, so a copy can be checked against what this site serves.",
+   "source": "This page's Files list (KDownloads); the files under dist/data/ and dist/writing/",
+   "check": "Claims only the listed files. Every row carries a day (KDownloads requires one; where a file holds rows from several days the day is 'up to' the latest, see the rows below) and a SHA-256 line; all 39 hash lines match the bytes of the file each row links to (the claims attack recomputed them at f956e2b4)."
   },
   {
    "id": "C2",
    "page": "/data/",
-   "text": "Anyone checking a filing, a bill or a health center table against its source, use this page to download the named file, match its SHA-256, and read what each column means.",
+   "text": "Anyone checking a filing, a bill or a health center table against its source, use this page to download the named file and match its SHA-256, and, for the 340B dataset, to read what each column means.",
    "source": "ClinX's statement",
-   "check": "The reader the page is written for and what it is for. Each file has a download, a SHA-256 line, and the data dictionary below describes the dataset's columns."
+   "check": "The reader the page is written for and what it is for. Every file has a download and a SHA-256 line; the data dictionary below is the 340B dataset's own (DATA_DICTIONARY.md) and defines that dataset's columns only, which the sentence now says."
   },
   {
    "id": "C3",
    "page": "/data/",
-   "text": "Filed 340B figures are kept as filed or printed, except cells withheld to protect small numbers (claim and prescription counts, and percentages), and cite the page of the PDF they were read from. Measures are calculated from them. Bills and federal notices cover 2025 onward.",
+   "text": "Filed 340B figures are kept as filed or printed, except cells withheld to protect small numbers (claim and prescription counts, and percentages), and cite the page of the PDF they were read from. Measures are calculated from them. Bills cover sessions from 2025 onward, and federal notices January 2025 onward.",
    "source": "src/data/dataset/METHODS.md; src/data/dataset/DATA_DICTIONARY.md; src/data/bills/",
-   "check": "The old lede's caveat, words unchanged, now the point of the Files list."
+   "check": "The old lede's caveat, now the point of the Files list. 'Bills and federal notices cover 2025 onward' became two clauses: bills.csv holds bills of 2025 sessions onward (one, mt-2025-hb740, was introduced on 8 December 2024 for the 2025 session), and the earliest notice is from January 2025 (published 2025-01-15)."
   },
   {
    "id": "C4",
    "page": "/data/",
-   "text": "The health centers files hold what the agency published, in the agency’s own words and marks.",
-   "source": "src/lib/hc-hub.ts (fileGroups); /methods/#health-centers",
-   "check": "The old health centers paragraph's second sentence ('Each file holds what the agency published, in the agency's own words and marks'), reworded only to name the files."
+   "text": "The health centers files hold what the agencies published, in their own words and marks; a field ClinX adds is named in the file’s description.",
+   "source": "src/lib/hc-hub.ts (fileGroups), src/lib/hc-medicare.ts (MEDICARE_DOWNLOADS), src/lib/hc-funding.ts; /methods/#health-centers",
+   "check": "The files come from HRSA, CMS, Grants.gov, the Federal Register and the Rhode Island and Massachusetts Medicaid documents. The fields ClinX adds are named in the descriptions: coverage.csv ('whether their reports are on ClinX'), changes.csv ('Changes between ClinX’s copies'), cost-reports.csv ('reads not_tied'), medicaid.csv ('reads not_confirmed')."
   },
   {
    "id": "C5",
@@ -45,9 +45,9 @@
   {
    "id": "C6",
    "page": "/data/",
-   "text": "Free to reuse under CC BY 4.0.",
-   "source": "The Version section's licence row; /terms/",
-   "check": "The site's data licence, stated in the Version section."
+   "text": "The data ClinX has put together is free to reuse under CC BY 4.0; the official files it was read from are public records of the agencies that published them, as the terms say.",
+   "source": "/terms/ ('What you may do with the data')",
+   "check": "The two sentences of the terms page, joined: ClinX's own data is CC BY 4.0, and the official files are the agencies' public records. Replaces the kit's default note, which put every file under CC BY 4.0."
   },
   {
    "id": "C7",
@@ -403,15 +403,15 @@
    "id": "C57",
    "page": "/data/",
    "text": "The rate and the factors from CMS’s rules and files,",
-   "source": "/health-centers/ (the same note under its Medicare and Medicaid group)",
-   "check": "The Medicare and Medicaid group's note is the one the health centers page uses (reviewed there); each row is dated the way that page dates it (medicareDay, same code). Replaces the old note, whose words repeated 'for Rhode Island and Massachusetts' a third time on this page."
+   "source": "/health-centers/ (the first sentence of its Medicare and Medicaid note); src/lib/hc-medicare.ts",
+   "check": "The first sentence of the note the health centers page uses. Rows: rate.csv is dated 'up to' the 2027 rule's day (9 November 2026), because each year's rate is stated on its own day; fee-schedule.csv is the 2027 rule's day (every row's source_date); gaf.csv, cost-reports.csv, measures.csv and medicaid.csv are 1 December 2026 (retrieved_on, the CMS file's retrieved_utc, last_verified)."
   },
   {
    "id": "C58",
    "page": "/data/",
-   "text": "Each file is dated as the Medicare and Medicaid page dates it.",
-   "source": "src/pages/health-centers/medicare-medicaid/index.astro; medicareDay in this page",
-   "check": "The same per-file days as the health centers page."
+   "text": "A health center’s own page lists its cost reports.",
+   "source": "src/components/RecordsCenterPage.astro (the cost reports part of a center's page)",
+   "check": "Keeps the pointer of the old note ('Each Rhode Island and Massachusetts health center’s page lists its own'), in words that do not repeat the state names a third time."
   },
   {
    "id": "C59",
@@ -451,9 +451,9 @@
   {
    "id": "C64",
    "page": "/data/",
-   "text": "The version of the dataset these files are, and the day each part was retrieved.",
+   "text": "The 340B dataset’s version and commit, and the days of the other tables.",
    "source": "The Version facts below",
-   "check": "New point of the section; the rows below give the version, commit and each retrieved day."
+   "check": "The rows below give the 340B dataset's version and commit and its last retrieval day, the bills and notices retrieved days, and a day for each health centers part (the records' latest refresh, the funding and areas files' day, the cost report file's retrieved day). The bills, notices and health centers files are not part of the dataset's version."
   },
   {
    "id": "C65",
@@ -598,23 +598,30 @@
   {
    "id": "C85",
    "page": "/data/",
-   "text": "followed by the center’s number and .json.",
+   "text": "There are 1,377, at /data/health-centers/records/centers/ followed by the center’s number and .json.",
    "source": "fileGroups() in src/lib/hc-hub.ts (records note: headerRows())",
    "check": "The count before it is the distinct center keys in the records header rows (1,377 at this head), one JSON file each under /data/health-centers/records/centers/."
   },
   {
    "id": "C86",
    "page": "/data/",
-   "text": "dated events as all-day events",
+   "text": "holds the 151 dated events as all-day events",
    "source": "fileGroups() in src/lib/hc-hub.ts (funding note: getFunding().events)",
    "check": "The count before it is the funding copy's dated events (151 at this head), the VEVENTs of /health-centers/funding.ics."
   },
   {
    "id": "C87",
    "page": "/data/",
-   "text": "There are",
+   "text": "followed by the state code and .json. There are 60.",
    "source": "fileGroups() in src/lib/hc-hub.ts (areas note: stateCodes())",
-   "check": "The areas note's count is stateCodes().length (60 states and territories at this head), one JSON file each under /data/health-centers/areas/states/. Also the records note's count of center files."
+   "check": "The areas note's count is stateCodes().length (60 states and territories at this head), one JSON file each under /data/health-centers/areas/states/. The check ignores digits, so the row holds across refreshes."
+  },
+  {
+   "page": "/data/",
+   "text": "up to",
+   "source": "src/pages/data/index.astro (dataUpTo, groupDay.records, medicareDay rate.csv)",
+   "check": "Three kinds of row say 'up to' a day: the 340B dataset files (filings retrieved on 11, 15 and 16 November 2026; laws on 15 and 16 November), the three records files (five yearly workbooks, HRSA's latest refresh 7 May 2026), and rate.csv (each year's rate stated on its own day, the latest 9 November 2026). The drug-rows file is dated by its own filings' last retrieved day, as the state's scorecard page dates it (11 November 2026 for Rhode Island 2025).",
+   "id": "C88"
   }
  ]
 }

@@ -7,7 +7,7 @@ import KFacts from '../../components/kit/KFacts.astro';
 import KCode from '../../components/kit/KCode.astro';
 import KLinks from '../../components/kit/KLinks.astro';
 import KDoc from '../../components/kit/KDoc.astro';
-import { buildStateDrugViews, formatDate, getDataset, stateDrugCsv } from '../../lib/data';
+import { buildStateDrugViews, dayOf, formatDate, getDataset, stateDrugCsv } from '../../lib/data';
 import { getBillsRecord } from '../../lib/bills';
 import { getNotices } from '../../lib/notices';
 import { stateName, statesFileText } from '../../lib/states';
@@ -70,6 +70,8 @@ const describe: Record<string, string> = {
 
 // The 340B files, in the groups the page has always listed them in, each row dated.
 const dataDay = formatDate(data.dataDate);
+// The dataset's files hold filings retrieved on several days; the day shown is the last of them, as the Version section says.
+const dataUpTo = `up to ${dataDay}`;
 const billsDay = formatDate(billsRecord.retrieved);
 const noticesDay = formatDate(noticesRetrieved);
 const filingGroups: DownloadGroup[] = [
@@ -77,7 +79,7 @@ const filingGroups: DownloadGroup[] = [
     title: '340B state filings',
     id: 'filings',
     href: '/scorecard/',
-    files: data.downloads.map((name): Download => ({ href: `/data/${name}`, file: name, holds: describe[name] ?? '', date: dataDay, size: sizeOfBytes(data.sizes[name]!), sha256: data.hashes[name]! })),
+    files: data.downloads.map((name): Download => ({ href: `/data/${name}`, file: name, holds: describe[name] ?? '', date: dataUpTo, size: sizeOfBytes(data.sizes[name]!), sha256: data.hashes[name]! })),
   },
   {
     title: 'Bills, federal notices and the calendar',
@@ -116,7 +118,7 @@ const filingGroups: DownloadGroup[] = [
         href: view.csvPath,
         file: view.csvName,
         holds: `One line per drug row of ${view.drug.scheduleName} in the ${stateName(view.state)} filings for ${view.reportingYear}, all ${view.views.length} filers in one file. Made by this site from line_items.csv, with the filer’s name, the code each row is grouped by, and the name the FDA’s drug code directory lists for that code.`,
-        date: dataDay,
+        date: formatDate(view.views.map((v) => dayOf(v.filing.retrievedAt)).sort().at(-1)!),
         sha256,
       },
     ],
@@ -129,7 +131,8 @@ const latestRate = rates[rates.length - 1]!;
 const costDay = costReportSource().day;
 const verified = medicaidByState().flatMap((st) => st.fields).filter((f) => f.confirmed).map((f) => f.verified).sort();
 const medicareDay: Record<string, string> = {
-  'rate.csv': formatDay(latestRate.date),
+  // Each year's rate is stated on its own day; the day shown is the latest, the 2027 rule.
+  'rate.csv': `up to ${formatDay(latestRate.date)}`,
   'gaf.csv': formatDay(parseCsv(medicareFile('gaf.csv')).map((r) => r['retrieved_on']!).sort().pop()!),
   'fee-schedule.csv': formatDay(latestRate.date),
   'cost-reports.csv': costDay,
@@ -137,12 +140,12 @@ const medicareDay: Record<string, string> = {
   'medicaid.csv': verified.length > 0 ? formatDay(verified[verified.length - 1]!) : costDay,
 };
 if (MEDICARE_DOWNLOADS.some((d) => !medicareDay[d.name])) throw new Error('A Medicare download has no day on the Data page');
-const groupDay: Record<string, string> = { records: hcDays.records, funding: hcDays.funding, areas: hcDays.areas };
+const groupDay: Record<string, string> = { records: `up to ${hcDays.records}`, funding: hcDays.funding, areas: hcDays.areas };
 // Under each group: what its files have in common. Each row carries its own day, so a group whose day is only "Files of …"
 // does not say it again; Medicare and Medicaid is described as the health centers page describes it.
 const groupNote = (g: (typeof hcGroups)[number]): string =>
   g.id === 'medicare'
-    ? `The rate and the factors from CMS’s rules and files, the cost reports from CMS’s file retrieved on ${costDay}, and the Medicaid fields read from each state’s own documents. Each file is dated as the Medicare and Medicaid page dates it.`
+    ? `The rate and the factors from CMS’s rules and files, the cost reports from CMS’s file retrieved on ${costDay}, and the Medicaid fields read from each state’s own documents. A health center’s own page lists its cost reports.`
     : g.id === 'records'
       ? `${g.day}. ${g.note}`
       : g.note;
@@ -183,17 +186,19 @@ const fileSections = dictionary.filter((s) => s.title !== '');
     slot="head"
     title="Data"
     trail={[{ label: 'ClinX', href: '/' }, { label: 'Data' }]}
-    why="The files behind the 340B and health centers pages, as you can download them, each with the day it is from and its SHA-256."
+    why="Each file listed here is offered with the day it is from and its SHA-256, so a copy can be checked against what this site serves."
     reader="Anyone checking a filing, a bill or a health center table against its source,"
-    use="use this page to download the named file, match its SHA-256, and read what each column means."
+    use="use this page to download the named file and match its SHA-256, and, for the 340B dataset, to read what each column means."
   />
 
   <KDownloads
     id="downloads"
     title="Files"
-    point="Filed 340B figures are kept as filed or printed, except cells withheld to protect small numbers (claim and prescription counts, and percentages), and cite the page of the PDF they were read from. Measures are calculated from them. Bills and federal notices cover 2025 onward. The health centers files hold what the agency published, in the agency’s own words and marks."
+    point="Filed 340B figures are kept as filed or printed, except cells withheld to protect small numbers (claim and prescription counts, and percentages), and cite the page of the PDF they were read from. Measures are calculated from them. Bills cover sessions from 2025 onward, and federal notices January 2025 onward. The health centers files hold what the agencies published, in their own words and marks; a field ClinX adds is named in the file’s description."
     groups={[...filingGroups, ...healthCenterGroups]}
-  />
+  >
+    <Fragment slot="note">The data ClinX has put together is free to reuse under CC BY 4.0; the official files it was read from are public records of the agencies that published them, as the <a href="/terms/">terms</a> say.</Fragment>
+  </KDownloads>
 
   <KSection id="assistants" title="Ask through an AI assistant" point="The same files, read by an AI assistant that you ask in plain words.">
     <div class="k-prose">
@@ -215,7 +220,7 @@ const fileSections = dictionary.filter((s) => s.title !== '');
     />
   </KSection>
 
-  <KSection id="version" title="Version" point="The version of the dataset these files are, and the day each part was retrieved.">
+  <KSection id="version" title="Version" point="The 340B dataset’s version and commit, and the days of the other tables.">
     <KFacts
       rows={[
         { label: 'Dataset version', value: data.version },

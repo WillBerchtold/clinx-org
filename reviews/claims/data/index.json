@@ -1,32 +1,215 @@
 {
   "template": "data/index",
-  "hash": "sha256:5dc3ac5874cb00626e0697f062dcdb7190ceabf2d5976a63788679efdf9a75f8",
+  "hash": "sha256:a9259311227d8b2bbfd661dc2160ef93ed621ccfa852498ac2cdfbc41cd37a0f",
   "date": "2026-12-11",
-  "builder": { "agent": "git:fb73c11c" },
-  "attack": { "id": "attack-2026-12-11-clinx-data-claims", "family": "xai", "sha256": "sha256:ff27beeb93d478ecd00e8b19164b650a97ac2f6d0936176074bd820889d44897" },
+  "builder": {
+    "agent": "git:99524333"
+  },
+  "attack": {
+    "id": "attack-2026-12-11-clinx-data-claims",
+    "family": "xai",
+    "sha256": "sha256:ff27beeb93d478ecd00e8b19164b650a97ac2f6d0936176074bd820889d44897"
+  },
   "verify": {
-    "checker": { "role": "checker", "agent": "checker-data-hub-3", "run": "a755897fb25b1704f", "date": "2026-12-11" },
+    "checker": {
+      "role": "checker",
+      "agent": "checker-data-hub-4",
+      "run": "checker-data-hub-4-delta",
+      "date": "2026-12-11"
+    },
     "verdict": "PASS",
     "points": [
-      { "id": "A1", "claim": "Every figure on this site, as files you can download, each with the day it is from and its SHA-256.", "finding": "upheld", "fixed": true, "note": "Right at f956e2b4: for example 340b-bill-links.csv and /data/health-centers/index.json are served and not listed. The page now reads 'Each file listed here is offered with the day it is from and its SHA-256, so a copy can be checked against what this site serves.' All 39 rows carry a day and a hash, and all 39 hashes match dist/." },
-      { "id": "A2", "claim": "drug-rows-ri-2025.csv is dated 16 November 2026", "finding": "upheld", "fixed": true, "note": "All 14 RI 2025 filings were retrieved on 2026-11-11 ET, and fda_listed_on is 2026-11-11 on 2,312 of 2,364 rows. The row now reads '…all 14 filers in one file… 11 November 2026'." },
-      { "id": "A3", "claim": "Every 340B dataset file is dated 16 November 2026, 'the day it is from'", "finding": "upheld", "fixed": true, "note": "Filings: 54 on 11 Nov, 1 on 15 Nov, 269 on 16 Nov; laws 73 on 15 Nov and 4 on 16 Nov. The note now reads 'Filings retrieved from 11 November 2026 to 16 November 2026; each file is dated by the last of those days.'" },
-      { "id": "A4", "claim": "health-centers.csv, coverage.csv and lines.csv are each dated 7 May 2026", "finding": "upheld", "fixed": true, "note": "Five workbooks, 2021 to 2025, refreshed from 2022-10-31 to 2026-05-07. The note now reads 'Report years 2021 to 2025, one workbook a year. HRSA's latest file was refreshed on 7 May 2026, the day each file below is dated by.'" },
-      { "id": "A5", "claim": "health-centers/medicare/rate.csv is dated 9 November 2026", "finding": "upheld", "fixed": true, "note": "8 rows (2020-2027), source_date from 2020-12-04 to 2026-11-09, retrieved_on 2026-12-01. The row now reads 'up to 9 November 2026'." },
-      { "id": "A6", "claim": "…use this page to download the named file, match its SHA-256, and read what each column means.", "finding": "upheld", "fixed": true, "note": "The use line now reads '…and match its SHA-256, and, for the 340B dataset, to read what each column means.' The dictionary point now matches it (N3)." },
-      { "id": "A7", "claim": "The health centers files hold what the agency published, in the agency's own words and marks.", "finding": "upheld", "fixed": true, "note": "The sentence now reads 'The health centers files are ClinX's tables of what the agencies published: an agency's value keeps its own words and marks, and ClinX's own columns sit beside it.' (coverage.csv covered and verification, cost-reports.csv tie, medicaid.csv status; methods: 'HRSA's three marks are kept and shown in words'). Main's live sentence is logged in data-2026-12-11-sources." },
-      { "id": "A8", "claim": "The version of the dataset these files are, and the day each part was retrieved.", "finding": "upheld", "fixed": true, "note": "The point now reads 'The 340B dataset's version and commit, and the days of the other tables.' 0.9.1 and 2482b6c3bd1b2d8e363fdf0fd4123a9d0244e188 match SOURCE.json." },
-      { "id": "A9", "claim": "Free to reuse under CC BY 4.0. (the note under the whole file list)", "finding": "upheld", "fixed": true, "note": "The note now reads 'The data ClinX has put together is free to reuse under CC BY 4.0; the official files it was read from are public records of the agencies that published them, as the terms say.'" },
-      { "id": "A10", "claim": "Bills and federal notices cover 2025 onward.", "finding": "upheld", "fixed": true, "note": "mt-2025-hb740 was introduced on 2024-12-08 for a 2025 session; every session is 2025 or later; the earliest notice is 2025-01-15. The page now reads 'Bills cover sessions from 2025 onward, and federal notices January 2025 onward.' Logged as data-2026-12-11-coverage." },
-      { "id": "A11", "claim": "(dropped) 'Each Rhode Island and Massachusetts health center's page lists its own.'", "finding": "upheld", "fixed": true, "note": "The pointer is back with its states: 'Each Massachusetts and Rhode Island health center's page lists its cost reports.' (see N2)." },
-      { "id": "A12", "claim": "(anchor) #health-centers-records lands on a file row", "finding": "dismissed", "note": "The fact is accurate: the id is on the health-centers.csv li, and on main it was the records h3. But it states nothing, so no claim becomes false, and the address resolves inside the records group. Kept as a low page finding (D3)." },
-      { "id": "A13", "claim": "claims-table rows C1, C2, C4, C46-C52 and C65", "finding": "upheld", "fixed": true, "note": "C1, C2 and C4 checks now support their text. C46's source is /data/assistants/. C47-C52's source is REPOSITORIES and the repository, though their checks still say only 'unchanged' (low). The old C65 is now C64, with a supporting check." },
-      { "id": "N1", "claim": "Everything behind this site is open.", "finding": "upheld", "fixed": true, "note": "Raised by the checker. The point now reads 'The repositories below are public.' (PREVIEW false), claiming only the six listed. ClinX planning/STATUS.md records clinx-340b, clinx-radar and clinx-org public (12 Nov), clinx-340b-bills (15 Nov) and clinx-340b-registry (23 Nov). For clinx-mcp only planning/freshness/2026-12-07.md reviewed its GitHub page. Not checked live: gh is outside this checker's tools. Main's sentence is logged in data-2026-12-11-sources." },
-      { "id": "N2", "claim": "A health center's own page lists its cost reports.", "finding": "upheld", "fixed": true, "note": "Raised by the checker. The note now reads 'Each Massachusetts and Rhode Island health center's page lists its cost reports.', built from COST_REPORT_STATES (['MA', 'RI'], src/lib/hc-medicare.ts line 18). That list also decides whether src/components/hc/RecordsCenterPage.astro draws the cost reports; with no tied report the part says so. C58 now names the right file." },
-      { "id": "N3", "claim": "What each file holds, column by column.", "finding": "upheld", "fixed": true, "note": "Raised by the checker. The point now reads 'What each file of the 340B dataset holds, column by column.' The dictionary has a section for each of the dataset's files, and C68's check lists them." },
-      { "id": "N4", "claim": "Filed 340B figures … cite the page of the PDF they were read from.", "finding": "upheld", "fixed": true, "note": "Raised by the checker. The point now reads '…and cite where in the filed document they were read from: a PDF's page, or a workbook's cell.' In line_items.csv every row has a page and all 40,878 OH rows have a source_cell; filings.csv has 241 .xlsx (OH) and 83 PDFs. Main's live wording is logged in data-2026-12-11-sources." }
+      {
+        "id": "A1",
+        "claim": "Every figure on this site, as files you can download, each with the day it is from and its SHA-256.",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "Still fixed at this head: the why line claims only the files listed. The share card no longer says 'Every figure on the site, as a file'; it reads 'Data files to download and check'."
+      },
+      {
+        "id": "A2",
+        "claim": "drug-rows-ri-2025.csv is dated 16 November 2026",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "Unchanged by the delta; the shots show the row dated 11 November 2026. drug-rows-ri-2025.csv: 2,364 rows, all schedule G, reporting_year 2025, 14 filings."
+      },
+      {
+        "id": "A3",
+        "claim": "Every 340B dataset file is dated 16 November 2026, 'the day it is from'",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "Unchanged: the group note 'Filings retrieved from 11 November 2026 to 16 November 2026; each file is dated by the last of those days.' is in the shots."
+      },
+      {
+        "id": "A4",
+        "claim": "health-centers.csv, coverage.csv and lines.csv are each dated 7 May 2026",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "Unchanged: the records note in the shots dates the files by the 7 May 2026 refresh; health-centers.csv covers 2021 to 2025."
+      },
+      {
+        "id": "A5",
+        "claim": "health-centers/medicare/rate.csv is dated 9 November 2026",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "Unchanged by the delta; rate.csv has 8 rows, calendar years 2020 to 2027."
+      },
+      {
+        "id": "A6",
+        "claim": "…use this page to download the named file, match its SHA-256, and read what each column means.",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "Unchanged: the first screen carries '…and, for the 340B dataset, to read what each column means.'"
+      },
+      {
+        "id": "A7",
+        "claim": "The health centers files hold what the agency published, in the agency's own words and marks.",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "Fixed on the page at fb73c11c. This delta also fixes the same claim in the meta description ('ClinX's tables of what the health center agencies published') and in the records dataset's structured data (N9). Checked from source."
+      },
+      {
+        "id": "A8",
+        "claim": "The version of the dataset these files are, and the day each part was retrieved.",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "Unchanged; the share card's 0.9.1 matches the filings document's dataset_version."
+      },
+      {
+        "id": "A9",
+        "claim": "Free to reuse under CC BY 4.0. (the note under the whole file list)",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "Unchanged. The meta description keeps 'Free to use under CC BY 4.0'; every file the page lists is a table ClinX made, so it holds."
+      },
+      {
+        "id": "A10",
+        "claim": "Bills and federal notices cover 2025 onward.",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "Unchanged; the earliest notice in notices.csv is published 2025-01-15."
+      },
+      {
+        "id": "A11",
+        "claim": "(dropped) 'Each Rhode Island and Massachusetts health center's page lists its own.'",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "Unchanged by the delta; cost-reports.csv has MA (420) and RI (121) rows only."
+      },
+      {
+        "id": "A12",
+        "claim": "(anchor) #health-centers-records lands on a file row",
+        "finding": "dismissed",
+        "note": "Unchanged and still states nothing false; kept as a low page finding (D3)."
+      },
+      {
+        "id": "A13",
+        "claim": "claims-table rows C1, C2, C4, C46-C52 and C65",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "C47 to C52 now state what each was compared with (the repository's README or description), no longer only 'unchanged'; not checked live. C46 holds: /data/assistants/ has the sections The address, How to add it, What it can answer, Questions to try, A worked example and What to keep in mind."
+      },
+      {
+        "id": "N1",
+        "claim": "Everything behind this site is open.",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "Unchanged: 'The repositories below are public.' Not checked live."
+      },
+      {
+        "id": "N2",
+        "claim": "A health center's own page lists its cost reports.",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "Unchanged by the delta."
+      },
+      {
+        "id": "N3",
+        "claim": "What each file holds, column by column.",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "Unchanged by the delta."
+      },
+      {
+        "id": "N4",
+        "claim": "Filed 340B figures … cite the page of the PDF they were read from.",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "Unchanged; filings.csv source_file is xlsx for 241 and pdf for 83, and all 40,878 OH line items have a source_cell."
+      },
+      {
+        "id": "N5",
+        "claim": "Claims table checks of C19, C20 and C21",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "Raised by the checker at 2ad8ea12: the checks gave the history of the wording, not a comparison. At 99524333 each states what was compared, and each is true: 340b-bills.json holds the same 251 bill_ids as bills.csv, 3 roles (main, part, mention) with labels and 7 kinds equal to the set the rows use; notices.csv as in N14; 340b-notices.json holds the same 39 ids, dates filled in 37 and dates_read on all 39 (non-empty in 3, a low)."
+      },
+      {
+        "id": "N6",
+        "claim": "Corrections log for this delta's corrected statements",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "Raised by the checker at 2ad8ea12. 99524333 adds data-2026-12-11-filings-document (main: 'Every table below in one document', while the two laws files listed below are not in it) and data-2026-12-11-records-dataset (main: 'Every value is kept as HRSA published it.'). Each 'said' matches main (59a32510) and each 'now' matches the head; both are on the built /corrections/ page."
+      },
+      {
+        "id": "N7",
+        "claim": "Download the 340B state filings dataset, the bills, notices and calendar tables, and ClinX's tables of what the health center agencies published, as CSV and JSON files. Read the data dictionary and see the dataset version. Free to use under CC BY 4.0.",
+        "finding": "dismissed",
+        "note": "The meta and og description as written in src/pages/data/index.astro and printed by Base.astro: each part matches the page. Checked from source, not read from the built head (see the page review's notChecked)."
+      },
+      {
+        "id": "N8",
+        "claim": "Share card: 'Data files to download and check', 'Free to download and reuse.', alt 'ClinX data. Files to download, each with its day and SHA-256, free to reuse.'",
+        "finding": "dismissed",
+        "note": "public/brand/share/data.png (identical in dist/) shows the configured title and line with 0.9.1, CC BY 4.0 and MIT. The alt's facts are true. Low: the alt describes the page rather than the picture."
+      },
+      {
+        "id": "N9",
+        "claim": "Records dataset description in structured data: 'HRSA's values are kept as HRSA published them; the columns ClinX adds, such as whether a state's reports are on ClinX and the kind of value a line holds, sit beside them.'",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "The old last sentence was false. The new one holds against the columns: coverage.csv covered and verification; lines.csv kind and kind_rule; health-centers.csv HRSA's name, address, funding flags, urban_rural and sites. Checked from source; logged as data-2026-12-11-records-dataset."
+      },
+      {
+        "id": "N10",
+        "claim": "The filings tables (filings, entities, line items, measures, discrepancies, vendors and attachments) in one document, with the dataset version and licence",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "340b-state-filings.json keys: attachments (27), discrepancies (258), entities (309), filings (324), line_items (44,628), measures (137), vendors (88), dataset_version, license. Logged as data-2026-12-11-filings-document."
+      },
+      {
+        "id": "N11",
+        "claim": "Pages of a filing or report that are not transcribed, such as a cover letter, notes or an appendix, and documents a state lists beside a report",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "attachments.csv: 13 RI page runs inside the filings, 13 VT narratives as separate PDFs the state lists, 1 Maine run (pages 10 to 25 of the state report). No line_items row falls on an RI or Maine attachment page. Logged as data-2026-12-11-file-descriptions."
+      },
+      {
+        "id": "N12",
+        "claim": "Laws that came up and are left out of the table, each with the reason",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "state-laws-not-listed.csv: 11 rows, each with a reason; AK HB 226 and IN HB 1001 say the text was not read, so 'mention 340B' was not shown for them. DATA_DICTIONARY.md: 'Laws that came up and are not in the table.' Logged."
+      },
+      {
+        "id": "N13",
+        "claim": "events.csv: '…the days each session starts and ends, the days reports are due under state laws, and the dates of federal rules and notices'",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "events.csv: 1,363 rows, 17 kinds; 13 'report due' rows with no bill and no notice, each linked to a law in state-laws.csv (VA, MN, VT, RI, HI, OH, IL). Bill steps carry a bill_id in bills.csv; notice kinds carry a notice_id; session starts 131 and ends 135. Logged."
+      },
+      {
+        "id": "N14",
+        "claim": "notices.csv: 'One row per document in the Federal Register since January 2025 that names 340B (a rule, a proposed rule, a notice or a presidential document): … one sentence on what it does about 340B once it has been read, and its official links'",
+        "finding": "upheld",
+        "fixed": true,
+        "note": "Raised by the builder at 99524333. The old text named only rules, proposed rules and notices and claimed a sentence for every row. notices.csv: 39 rows, Rule 13, Notice 13, Proposed Rule 12, Presidential Document 1 (fr-2025-06837, an executive order); earliest published 2025-01-15; summary blank only in fr-2026-23960, whose role is blank too (not yet read); notice_url and pdf_url filled in every row. Logged as data-2026-12-11-notices-file; 'said' matches main's description."
+      }
     ]
   },
-  "fixes_commit": "fb73c11cecdc3d33f6db832c01d64c4cd8932693",
-  "corrections": { "date": "2026-12-11", "note": "The live page said bills and federal notices cover 2025 onward, that every figure on the site was a file on the page, that filed figures cite the page of the PDF they were read from, that everything behind the site is open, and that the health centers files are kept as the agencies published them. It now says bills cover sessions from 2025 onward and notices January 2025 onward, claims only the files it lists, says a filed figure cites a PDF's page or a workbook's cell, says the repositories it lists are public, and names ClinX's own columns in the health centers files. The rows' days now say how each file is dated. Logged as data-2026-12-11-coverage and data-2026-12-11-sources." }
+  "fixes_commit": "99524333c5eb5e28fce83cac7832926f7e54195b",
+  "corrections": {
+    "date": "2026-12-11",
+    "note": "The live page said bills and federal notices cover 2025 onward, that every figure on the site was a file on the page (also the share card's title and alt), that filed figures cite the page of the PDF they were read from, that everything behind the site is open, and that the health centers files are kept as the agencies published them (also, for dataset search engines, that every records value is kept as HRSA published it). It described the filings document as every table below in one document, though the two state laws files listed below are not in it. It described the attachments file as pages a filer added to the form, the laws-left-out file as laws that mention 340B, the calendar without the days reports are due under state laws, and the notices file as rules, proposed rules and notices, each with one sentence on 340B. It now says bills cover sessions from 2025 onward and notices January 2025 onward, claims only the files it lists, says a filed figure cites a PDF's page or a workbook's cell, says the repositories it lists are public, and calls the health centers files ClinX's tables of what the agencies published with ClinX's own columns beside the agencies' values, in the structured data too. It names the seven tables the filings document holds. It describes the attachments file as pages of a filing or report that are not transcribed and documents a state lists beside a report, and the laws-left-out file as laws that came up. It says the calendar also holds the days reports are due under state laws, and that the notices file also holds presidential documents, with the sentence on 340B once a document has been read. Logged as data-2026-12-11-coverage, data-2026-12-11-sources, data-2026-12-11-file-descriptions, data-2026-12-11-filings-document, data-2026-12-11-records-dataset and data-2026-12-11-notices-file."
+  }
 }

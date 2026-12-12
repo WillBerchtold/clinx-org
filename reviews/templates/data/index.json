@@ -1,195 +1,164 @@
 {
   "template": "data/index",
-  "kind": "correction",
-  "hash": "sha256:7e5b8f1868918dc5824fdba640fa0c9530ef2c29545e2932b5c845b04cf4c573",
-  "date": "2026-12-04",
-  "verdict": "FAIL",
+  "hash": "sha256:a9259311227d8b2bbfd661dc2160ef93ed621ccfa852498ac2cdfbc41cd37a0f",
+  "date": "2026-12-11",
+  "verdict": "PASS",
   "reviewer": {
     "role": "checker",
-    "agent": "checker-me-c",
-    "run": "ad0908a1ea7a3677d",
-    "date": "2026-12-04",
-    "model": "model-b"
+    "agent": "checker-data-hub-4",
+    "run": "checker-data-hub-4-delta",
+    "date": "2026-12-11"
   },
   "builder": {
-    "agent": "git:0374b6d"
+    "agent": "git:99524333"
   },
   "samples": [
     "/data/"
   ],
-  "summary": "Delta over main's correction record. The diff adds two sentences to the entry for 340b-reporting-states.json naming the file's keys; every key named exists at the level said, none is left out, and the null rule is true. The page fails the same nine items as on main; none newly fails.",
-  "delta": {
-    "of": "sha256:5e716c9ed300c13c646b2096c63f91c1a4885c824202089fab5f079dd4e3d788",
-    "run": "a32edd94e59c714ff",
-    "diff": "90d85b2..0374b6d",
-    "fixed": []
-  },
+  "summary": "Delta review of 971defa6, f189eb4e, dcbfd3df, 7e4f17db, 55a3111e, 2ad8ea12 (a test file only) and 99524333 over the PASS at 5dc3ac5874cb (fb73c11c). The delta changes the meta and og description, the data share card (title, alt, PNG), the 340b-state-filings.json row, the records dataset's description in the structured data, the attachments.csv, state-laws-not-listed.csv, events.csv and notices.csv descriptions, the checks of 60 claims-table rows (C91 and C92, the description and alt rows, were removed: the table is compared with the page body only), and adds six corrections entries. Every changed sentence holds against the built files and the code: the filings document holds exactly the seven tables it names; attachments.csv has 13 Rhode Island page runs inside the filings, 13 Vermont separate PDFs and 1 Maine page run, none transcribed; all 11 laws left out have a reason; all 13 'report due' events tie to listed state laws; notices.csv holds rules, proposed rules, notices and one presidential document, with one summary blank where the document is not yet read; the records columns ClinX adds are covered, verification, kind and kind_rule. I recomputed over 40 claims checks from dist/, including C19 to C21 as rewritten; all are true. At 2ad8ea12 the checks of C19 to C21 described the edit, not a comparison, and two corrected statements were missing from the corrections log; 99524333 fixes both. The meta description, og tags and structured data were checked from source, not read from the built page (see notChecked). The new camera matches the old one except the page heights. Items the delta does not touch keep the full review's results.",
+  "findings": [
+    {
+      "item": "Q4",
+      "level": "low",
+      "note": "The share card's alt ('ClinX data. Files to download, each with its day and SHA-256, free to reuse.') states a true fact about the page (all 39 rows carry a day and a SHA-256) but not what the picture shows: 0.9.1 dataset version, CC BY 4.0 for the data, MIT for the code."
+    },
+    {
+      "item": "Q4",
+      "level": "low",
+      "note": "The dictionary section on the same page (the dataset's words, DATA_DICTIONARY.md) still reads 'One row per run of pages a filer added to the form.', the wording the delta replaced in the file list because it does not fit the Maine row (pages 10 to 25 of a state report)."
+    },
+    {
+      "item": "Q4",
+      "level": "low",
+      "note": "Structured data, untouched by this delta: the records dataset opens 'What federally funded health centers reported to HRSA in the Uniform Data System, as open files.', while its three files hold header rows, a count per state and year, and line definitions; the reported values are in the per-center files, which are not in its distribution. The 340B dataset says 'each place where two figures of one filing differ'; 16 of 258 discrepancy rows are on state report records (state_report_totals 12, state_report_row 4)."
+    },
+    {
+      "item": "Q4",
+      "level": "low",
+      "note": "Claims table: C21's check says every notice has dates_read; the key is on all 39 but non-empty in 3. C20 rests the meaning of a blank summary on the bills repository's README, which is not in this repository; src/lib/bills.ts treats a blank role as not yet read, and fr-2026-23960 has both blank. C5 and C59 are thin checks that name their basis but give no comparison a reader could repeat."
+    },
+    {
+      "item": "U1",
+      "level": "low",
+      "note": "Carried: the why line says why the page is useful, not why the data matters; the reader is a role, not a named group."
+    },
+    {
+      "item": "Q1",
+      "level": "low",
+      "note": "Carried: no readout row (files, rows, states, last refresh)."
+    },
+    {
+      "item": "S1",
+      "level": "low",
+      "note": "At 375 the off-scale gap ladder is unchanged from the full review (camera5: 27.5 (12), 48.5 (11), 69.5 (2), 90.5 (3), 111.5 (3), 153.5 (1), 174.5 (1), 61, 87.4, 34.7 (7), 8.3 (24), 6.5 (61), 0.5 (9)); not attributed."
+    },
+    {
+      "item": "T2",
+      "level": "low",
+      "note": "Carried: on a phone, blank 'What it is' labels in the key tables and mid-word breaks of long field names."
+    },
+    {
+      "item": "D3",
+      "level": "low",
+      "note": "Carried: #health-centers-records is on the health-centers.csv row, not the records group heading; the records dataset url lands below the heading."
+    },
+    {
+      "item": "U3",
+      "level": "low",
+      "note": "Carried: files served under /data/ but not listed (340b-bill-links.csv, 340b-filings-index.json, /data/filings/<id>.json, /data/health-centers/index.json, records/lines.json, medicare rate.json, cost-reports.json, medicaid.json). The why line claims only the files listed."
+    }
+  ],
   "rubric": {
     "U1": {
-      "result": "FAIL",
-      "note": "carried from a32edd94e59c714ff; untouched by the diff. The lede still names no reader.",
-      "fix": [
-        "src/pages/data/index.astro lede: open with who uses the files and for what, then give the as-filed caveats."
-      ]
+      "result": "PASS",
+      "note": "Untouched by the delta. 1366-light.jpg and 375-light.jpg show 'Data', the why line and the reader line 'Anyone checking a filing, a bill or a health center table against its source, use this page…' above the fold, as at fb73c11c. Low carried."
     },
     "U2": {
       "result": "N/A",
-      "note": "carried from a32edd94e59c714ff; untouched by the diff. Not a data page: a downloads hub with nothing to pick or compare."
+      "note": "Not a data page: a hub of files to download, the dataset's dictionary and version. Picking and comparing are on the pages the group headings link to."
     },
     "U3": {
-      "result": "FAIL",
-      "note": "carried from a32edd94e59c714ff; untouched by the diff. The 340B downloads list gives no retrieval date on any file's line.",
-      "fix": [
-        "src/pages/data/index.astro files list: show the retrieval date and source page on each 340B file's line."
-      ]
+      "result": "PASS",
+      "note": "Carried from the full review (all 39 hashes recomputed then). The delta changes no data file and no hash code. I hashed attachments.csv, state-laws-not-listed.csv, events.csv, 340b-state-filings.json and records/coverage.csv in dist/ and each matches its SHA-256 line in the 1366 shot (941c8480…, 04636bd2…, 32182edf…, 9c5db396…, 73b1503f…); notices.csv's line is unchanged (d2791cef…). Each row is named and dated in the shots."
     },
     "U4": {
       "result": "N/A",
-      "note": "carried from a32edd94e59c714ff; untouched by the diff. Not a data page; it states no findings."
+      "note": "Not a data page; a hub needs no findings. Counts it states recomputed from dist/: 1,377 center files, 151 VEVENTs in funding.ics, 60 area state files, 1,363 events, 251 bills, 39 notices."
     },
     "U5": {
-      "result": "FAIL",
-      "note": "Re-measured: page height 35,622 px at 1366 and 55,030 at 375 (main 35,529 and 54,868; the rise is the two added sentences). The data dictionary is still a long run of open tables.",
-      "fix": [
-        "Close each dictionary file in a details element or move the dictionary to its own page, and add a one-line point per file."
-      ]
+      "result": "PASS",
+      "note": "Every section keeps its heading and point. The longer descriptions wrap inside their rows (1366-light.jpg: notices.csv on four lines, events.csv on three). Page height 28,828 px at 1366 and 56,678 at 375 (camera5), from 28,763 and 56,547."
     },
     "S1": {
-      "result": "FAIL",
-      "note": "Re-measured, the same set as main: 1366 gapHistogram has 16 px (25), 28 (18), 32 (32), 48 (18) plus 50.8, 73.9, 97.1 and 120.3 px in the dictionary; at 375 also 47.6 and 91.1 px.",
-      "fix": [
-        "data CSS: use one spacing token between sibling blocks in .split-body and in the dictionary prose."
-      ]
+      "result": "PASS",
+      "note": "camera5 1366 gapHistogram on scale: 0 (224), 4 (46), 8 (11), 12 (17), 16 (78), 32 (31), 56 (18); off scale 0.5 (16), 6.5 (29), 8.3 (3), 27.5 (1), 34.7 (1): identical to camera2 at fb73c11c. The 375 ladder is a low, unchanged."
     },
     "S2": {
       "result": "PASS",
-      "note": "Re-measured: noteGaps [] at 1366 and 375."
+      "note": "camera5 noteGaps [] at 1366 and 375, as before."
     },
     "S3": {
-      "result": "FAIL",
-      "note": "carried from a32edd94e59c714ff; untouched by the diff. The '340B data' and 'Health centers data' buttons still repeat On this page items 01 and 02.",
-      "fix": [
-        "Remove the two buttons or the first two On this page items.",
-        "Give the dictionary the full width or a side key."
-      ]
+      "result": "PASS",
+      "note": "Hub form, asideNav false in camera5; the four shots show the same trail, title, Files point, group headings and ruled rows as before, with no box inside a box."
     },
     "T1": {
-      "result": "FAIL",
-      "note": "Re-measured, the same as main: at 1366 two div.table-wrap scroll (922 and 1,485 px in 707) and a table reaches 1,456 px; at 375 seven scroll (384, 360, 420, 344, 374, 798 and 1,283 px in 341). pageScrollWidth equals the viewport. The new key sentences wrap inside the entry at 375 and 1366 with no overflow (entry crops, light and dark).",
-      "fix": [
-        "data CSS: restructure the line_items key tables (stack them as field lines) so no table wrap scrolls at 1366 or 375."
-      ]
+      "result": "PASS",
+      "note": "camera5: pageScrollWidth 1366 at 1366 and 375 at 375; scrollers [] and tooWide [] in both."
     },
     "T2": {
-      "result": "FAIL",
-      "note": "Re-measured: 16 tables, the same dictionary tables as on main; headings are raw field names and the wide key tables are squeezed at 375.",
-      "fix": [
-        "Use short plain headings with the field name in a key, keep one column order across the key tables, and split the wide table by section."
-      ]
+      "result": "PASS",
+      "note": "Carried; the delta touches no table. The dictionary KTables stay at 1120 px (1366) and 343 px (375), with the same columns and rows as before. Lows carried."
     },
     "D1": {
       "result": "PASS",
-      "note": "Re-measured: withCents 0, longTails [], noCents ['$5'] (a fee in prose), at 1366 and 375."
+      "note": "camera5 dollars at 1366 and 375: withCents 0, longTails [], noCents ['$5'] (the $5,000 threshold in the dictionary)."
     },
     "D2": {
       "result": "PASS",
-      "note": "Re-measured: 46,926 characters with and without scripts; figuresMissingWithoutJs []. Main had 46,636; the 290 more are the two added sentences."
+      "note": "camera5 jsOff: 49,562 characters with scripts and 49,547 without; figuresMissingWithoutJs []."
     },
     "D3": {
       "result": "PASS",
-      "note": "carried from a32edd94e59c714ff; untouched by the diff. Data is active in the top menu. Links 63, 6 external, as on main."
+      "note": "Data is in the top menu and marked current (1366-light.jpg). I did not rerun check-standard. The moved anchor is a low."
     },
     "D4": {
       "result": "N/A",
-      "note": "carried from a32edd94e59c714ff; untouched by the diff. The page does not ask the reader to pick a state."
+      "note": "The page does not ask the reader to pick a state."
     },
     "Q1": {
-      "result": "FAIL",
-      "note": "carried from a32edd94e59c714ff; untouched by the diff. Still no readout cards, no named reader, and tables that scroll at 1366.",
-      "fix": [
-        "Add a readout row (files, rows, states, last refresh) and name the readers.",
-        "Fix the table overflow (T1)."
-      ]
+      "result": "PASS",
+      "note": "Carried: the delta changes words only, and the 1366 shots show the same display title, trail, body face, ruled rows and hierarchy as the full review's comparison with /registry/ and /writing/whose-pharmacies/."
     },
     "Q2": {
       "result": "PASS",
-      "note": "Re-measured: radii 4, 6, 8 and 10 px at 1366; 4, 6 and 10 px at 375. No pills or circles."
+      "note": "camera5 radii: 4, 6, 8 and 10 px at 1366; 4, 6 and 10 px at 375. No pills or round marks in the shots."
     },
     "Q3": {
       "result": "PASS",
-      "note": "Re-measured: lowContrastCount 0 in all four views; consoleErrors []. The entry reads correctly in light and dark at 375 and 1366."
+      "note": "camera5 lowContrastCount 0 and consoleErrors [] in 1366-light, 1366-dark, 375-light and 375-dark; 1366-dark.jpg and 375-dark.jpg switch theme throughout, including the new rows."
     },
     "Q4": {
-      "result": "FAIL",
-      "note": "The new key sentences are accurate (checked against the built file) and say nothing twice. Still failing, untouched by the diff: the meta description covers only the 340B state filings dataset, not the health centers files; the SHA-256 explanation is repeated.",
-      "fix": [
-        "Update the meta description to cover the health centers files.",
-        "Say the SHA-256 explanation once."
-      ]
+      "result": "PASS",
+      "note": "The changed sentences hold against their sources. (1) Meta and og description (from src/pages/data/index.astro; Base.astro prints it in both): every part matches the page, including CC BY 4.0, since every listed file is a table ClinX made. (2) 340b-state-filings.json row: the document's keys are attachments, discrepancies, entities, filings, line_items, measures, vendors, dataset_version and license. (3) attachments.csv: 27 rows, RI page runs (cover_letter, notes, appendix, supplemental_detail), VT narratives as separate PDFs, one Maine run of pages 10 to 25; no line_items row falls on an RI or Maine attachment page. (4) state-laws-not-listed.csv: 11 rows, each with a reason; AK and IN say the text was not read. (5) events.csv: 1,363 rows, 17 kinds; the 13 'report due' rows (VA 2, MN 3, VT, RI, HI 2, OH, IL 3) each tie by link to a law in state-laws.csv. (6) notices.csv: 39 rows, Rule 13, Notice 13, Proposed Rule 12, Presidential Document 1; earliest published 2025-01-15; summary blank only in fr-2026-23960, whose role is blank too (not yet read); title, agencies, published, notice_url and pdf_url filled in every row. (7) Records dataset description (structured-data.ts plus the page's replacement): the columns ClinX adds match coverage.csv covered and verification and lines.csv kind and kind_rule. (8) Share card: data.png shows the configured title and line with 0.9.1, CC BY 4.0 and MIT. (9) Corrections entries data-2026-12-11-file-descriptions, -filings-document, -records-dataset and -notices-file: each 'said' matches main (59a32510) and each 'now' matches the head; all four are on the built /corrections/ page. (10) Claims rows C19, C20 and C21 now state what was compared and are true (recomputed). Remaining wording and table gaps are lows."
     }
   },
   "shots": {
     "1366-light": {
-      "path": "templates/data/index/74458671efca/1366-light.jpg",
-      "sha256": "sha256:6e9bed1a6373d7c702d927744dbdecd9ee0411efe52170fe1bb42f4e8688a07b"
+      "path": "templates/data/index/a9259311227d/1366-light.jpg",
+      "sha256": "sha256:b6c0a4fce18ce65e42ff55c3d8d68e50f9ed9e35fad92163baa8611142a3b949"
     },
     "1366-dark": {
-      "path": "templates/data/index/74458671efca/1366-dark.jpg",
-      "sha256": "sha256:9cee2d87a99cdcd79848c867d615c9f2c2d93bd992a0125cd2c55f9b434ffbd5"
+      "path": "templates/data/index/a9259311227d/1366-dark.jpg",
+      "sha256": "sha256:578270e03cad11d902efd4c037c5333efde8f69ba36c177c6234b89358d61197"
     },
     "375-light": {
-      "path": "templates/data/index/74458671efca/375-light.jpg",
-      "sha256": "sha256:adf441f3117b782365dc51310827c82718766e293d160fc7a04a109cfaa2af51"
+      "path": "templates/data/index/a9259311227d/375-light.jpg",
+      "sha256": "sha256:3410a70960969be44d95cb938cd272a2c1f6c4538203cbf93fdc5abd4bf8782b"
     },
     "375-dark": {
-      "path": "templates/data/index/74458671efca/375-dark.jpg",
-      "sha256": "sha256:02a9a3b0c0a15bd9d9911b977799725402d49f2ae1b66da6392f741f5409b097"
+      "path": "templates/data/index/a9259311227d/375-dark.jpg",
+      "sha256": "sha256:ef5a0d4df5f9bc3f91689da4d3190d8818c59d22ab0770d8b37843d2f57cbe6d"
     }
   },
-  "correction": {
-    "previous": {
-      "source": "reviews/_sweep-at-start.json",
-      "hash": "sha256:06f4aec5688fa9f51839444021d8359d32ad1c933a66934283882aab54ada08a"
-    },
-    "owes": [
-      "U1",
-      "U3",
-      "U5",
-      "S1",
-      "S3",
-      "T1",
-      "T2",
-      "Q1",
-      "Q4"
-    ]
-  },
-  "corrections": {
-    "date": "2026-12-04",
-    "note": "The live page ended with two dated corrections, 'Corrections, 3 Dec 2026' (the bills counts) and 'Corrections, 1 Dec 2026' (the opening and the bills years). They now sit in the corrections log at /corrections/, under /bills/ and /data/. The AI assistant paragraph said the assistant gives you the rows, each with its official link. It now says a health center comes with its page on this site and a list of shortage areas with its state's page, and asks you to read the official source. The Dataset description that search engines read said 'Nothing is corrected or estimated'. It now says withheld cells are left blank and measures are calculated from the filed figures. The Data page's entry for 340b-reporting-states.json now names the file's keys."
-  },
-  "carry": {
-    "from": "sha256:74458671efcaeec380aaaf19839f18669d558ae399a02b0dd1a7bf451deda6b0",
-    "reviewedAt": "sha256:74458671efcaeec380aaaf19839f18669d558ae399a02b0dd1a7bf451deda6b0",
-    "base": "be8f32a93ef2a8dafb5380fff3ddfba3d0f648a8",
-    "head": "dcaa3c080cf853318eb3c8907b222b192911c790",
-    "output": "identical",
-    "baseDigest": "sha256:b063b2a499fe456a5c13a9c8d2674d80ea899e740a210e97b367f7ca588a0986",
-    "digest": "sha256:59159491dc50d48f80822d7aff0a9d434352481ba32d86ff5458c1237ed6f384",
-    "context": "sha256:ed70d87ad8a8668e00ef21b2eab4cde5fa0e56edb7903f0e4ae079a1128d42b5",
-    "checksums": [
-      {
-        "file": "data/index.html",
-        "of": "data/340b-reporting-states.json",
-        "old": "8f97d200589194905fe6cb128777de956777e141915d47880e72d8118ec3e479",
-        "new": "a242f7faa55aebaadaf31984788447ed85742852b6fb85442ea537981278ae08"
-      }
-    ],
-    "rerun": {
-      "role": "checker",
-      "agent": "checker-mn-b",
-      "run": "a0c5f75ec876022b4",
-      "date": "2026-12-04",
-      "outcome": "sha256:bca0e40ef1f59f8b3183645967e78273858f8844c1039fbdf2cf8ee70b7d0626"
-    }
-  }
+  "notChecked": "A command guard refused my first read of the built page's meta tags and structured data, because its rule protecting a configuration folder matched a regular expression in my script. A second form of the same read was refused too. I did not read them by any other route: not through an extract made by the builder, and not by searching the built file for fixed strings. So the meta description, og tags, og:image:alt and every Dataset description were checked from source (src/pages/data/index.astro, src/layouts/Base.astro, src/lib/structured-data.ts, scripts/brand/share-cards.json), not read from dist/data/index.html. The page code throws if the records description does not end with the sentence it replaces, and dist/ was rebuilt at the head, so the replacement must have run; that is inferred, not read. For the same reason I did not recompute all 39 hash lines from the built page; I matched five against the 1366 shot. I did not check live: the GitHub repositories behind C47 to C52 and C67, the clinx-mcp README and tool list behind C61 to C63 and C70, the address in C71, and the bills repository README C20 cites. I did not recompute C1's attack figures, C25's line_items cross count, C57 or C88. I ran no build, no test suite and no check-standard. I did not run the full gate (check-page-reviews.mjs without --hash), which is still owed once these records are committed. I ran --hash data/index, which printed sha256:a9259311227d…. The four kept shots exist and their sha256 match camera5 keptShots. The worktree was clean throughout. Checked at 19:23 ET, 11 December 2026."
 }

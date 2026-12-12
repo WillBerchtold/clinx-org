@@ -101,8 +101,8 @@ describe('the assistants page', () => {
 
 describe('the Data page', () => {
   it('keeps its part on assistants short and points to the page', () => {
-    expect(dataPage).toContain('<h2 id="assistants">');
-    expect(dataPage).toContain('href="/data/assistants/"');
+    expect(dataPage).toContain('<KSection id="assistants" title="Ask through an AI assistant"');
+    expect(dataPage).toContain("href: '/data/assistants/'");
     expect(dataPage).not.toContain('Questions to try');
   });
 });

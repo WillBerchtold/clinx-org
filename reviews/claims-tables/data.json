@@ -1,0 +1,641 @@
+{
+ "template": "data/index",
+ "covers": [
+  "/data/"
+ ],
+ "pages": [
+  "/data/"
+ ],
+ "claims": [
+  {
+   "id": "C1",
+   "page": "/data/",
+   "text": "Each file listed here is offered with the day it is from and its SHA-256, so a copy can be checked against what this site serves.",
+   "source": "This page's Files list (KDownloads); the files under dist/data/",
+   "check": "Claims only the listed files. Every row carries a day (KDownloads requires one) and a SHA-256 line; all 39 hash lines match the bytes of the file each row links to (recomputed by the claims attack and again by the claims checker). Where a file's rows come from several days, its group note says the row carries the last day (the 340B dataset, the records), and rate.csv says 'up to'."
+  },
+  {
+   "id": "C2",
+   "page": "/data/",
+   "text": "Anyone checking a filing, a bill or a health center table against its source, use this page to download the named file and match its SHA-256, and, for the 340B dataset, to read what each column means.",
+   "source": "ClinX's statement",
+   "check": "The reader the page is written for and what it is for. Every file has a download and a SHA-256 line; the data dictionary below is the 340B dataset's own (DATA_DICTIONARY.md) and defines that dataset's columns only, which the sentence now says."
+  },
+  {
+   "id": "C3",
+   "page": "/data/",
+   "text": "Filed 340B figures are kept as filed or printed, except cells withheld to protect small numbers (claim and prescription counts, and percentages), and cite where in the filed document they were read from: a PDF’s page, or a workbook’s cell. Measures are calculated from them. Bills cover sessions from 2025 onward, and federal notices January 2025 onward.",
+   "source": "src/data/dataset/METHODS.md; src/data/dataset/DATA_DICTIONARY.md (page, source_cell); dist/data/filings.csv (source_file); src/data/bills/",
+   "check": "The old lede's caveat, now the point of the Files list. Where a figure is cited: filings.csv source_file is a PDF for 83 filings (MN 54, RI 14, VT 13, ID 1, ME 1) and an .xlsx workbook for the 241 Ohio filings; the dictionary gives an Ohio row page 1, the template sheet, with source_cell naming the cell. The page said 'the page of the PDF', false for the workbooks; corrected and logged (data-2026-12-11-sources). 'Bills and federal notices cover 2025 onward' became two clauses: bills.csv holds bills of 2025 sessions onward (one, mt-2025-hb740, was introduced on 8 December 2024 for the 2025 session), and the earliest notice is from January 2025 (published 2025-01-15)."
+  },
+  {
+   "id": "C4",
+   "page": "/data/",
+   "text": "The health centers files are ClinX’s tables of what the agencies published: an agency’s value keeps its own words and marks, and ClinX’s own columns sit beside it.",
+   "source": "src/lib/hc-hub.ts (fileGroups), src/lib/hc-medicare.ts (MEDICARE_DOWNLOADS), src/lib/hc-funding.ts; /methods/#health-centers",
+   "check": "The files are ClinX's tables read from HRSA, CMS, Grants.gov, the Federal Register and the Rhode Island and Massachusetts Medicaid documents. A published value is kept as the agency published it, marks included (methods: 'A published value is printed as the agency published it'). Beside those values some files carry columns ClinX makes, for example covered and verification (coverage.csv), tie, tie_reason, health_center and grant_number (cost-reports.csv), status, next_check and note (medicaid.csv), kind_rule (lines.csv), retrieved_on and the *_iso day columns. The sentence no longer claims each such column is named in a description."
+  },
+  {
+   "id": "C5",
+   "page": "/data/",
+   "text": "The line under a file is its SHA-256, to confirm that a copy matches.",
+   "source": "src/components/kit/KDownloads.astro; the hashes computed on this page and data.hashes, billsRecord.files",
+   "check": "Said once, by the downloads part. Each hash is the sha256 of the file as the site serves it."
+  },
+  {
+   "id": "C6",
+   "page": "/data/",
+   "text": "The data ClinX has put together is free to reuse under CC BY 4.0; the official files it was read from are public records of the agencies that published them, as the terms say.",
+   "source": "/terms/ ('What you may do with the data')",
+   "check": "The two sentences of the terms page, joined: ClinX's own data is CC BY 4.0, and the official files are the agencies' public records. Replaces the kit's default note, which put every file under CC BY 4.0."
+  },
+  {
+   "id": "C7",
+   "page": "/data/",
+   "text": "The filings tables (filings, entities, line items, measures, discrepancies, vendors and attachments) in one document, with the dataset version and licence",
+   "source": "dist/data/340b-state-filings.json (top-level keys)",
+   "check": "The document's keys are attachments, discrepancies, entities, filings, line_items, measures, vendors, dataset_version and license. It does not hold the two laws CSVs listed in the same group, so the row names the tables it holds; it said 'Every table below' before."
+  },
+  {
+   "id": "C8",
+   "page": "/data/",
+   "text": "The state laws table in one document: the kinds, every law, the laws left out and why, and who publishes each official site",
+   "source": "describe map in src/pages/data/index.astro; src/data/dataset/",
+   "check": "340b-state-laws.json as built, compared with the sentence: its keys are kinds (7, each with kind, label and description), laws (77, the same law_id set as state-laws.csv), not_listed (11, each with state, name, reason and source_url, the same rows as state-laws-not-listed.csv) and sites (67, each with state, host and owner), plus dataset_version and license. Each part the sentence names is there and nothing it names is missing."
+  },
+  {
+   "id": "C9",
+   "page": "/data/",
+   "text": "Pages of a filing or report that are not transcribed, such as a cover letter, notes or an appendix, and documents a state lists beside a report",
+   "source": "describe map in src/pages/data/index.astro; src/data/dataset/",
+   "check": "attachments.csv as built (27 rows), compared with DATA_DICTIONARY.md's attachments section and the rows: 13 Rhode Island rows are page runs inside the filing's own PDF (cover_letter, notes, appendix, supplemental_detail); 13 Vermont rows are narrative, each a separate PDF the state lists beside the report (document_url filled); 1 Maine row is pages 10 to 25 of the state report, whose note says none of it is transcribed. The dictionary says these pages are archived and not transcribed. The old text 'Pages a filer added to the form' did not fit the Maine row, a state report; reworded in this pass."
+  },
+  {
+   "id": "C10",
+   "page": "/data/",
+   "text": "Each place where two figures of one filing or report differ",
+   "source": "describe map in src/pages/data/index.astro; src/data/dataset/",
+   "check": "discrepancies.csv as built (258 rows), compared with the sentence: every row names one filing_id and gives expected and filed with a difference; in no row is expected equal to filed and no difference is 0. basis is form (238) or comparison (20), both within one filing or report."
+  },
+  {
+   "id": "C11",
+   "page": "/data/",
+   "text": "One row per filer, or per entity a state names, with the type and city as printed where a state prints them",
+   "source": "describe map in src/pages/data/index.astro; src/data/dataset/",
+   "check": "entities.csv as built (309 rows): entity_id is unique, so one row per filer or named entity (3 rows are state_total, the entities a state report names). entity_type_as_filed and city_as_filed are filled in 37 rows, all Minnesota, the one state whose report prints type and city; blank elsewhere, as 'where a state prints them' says."
+  },
+  {
+   "id": "C12",
+   "page": "/data/",
+   "text": "One row per filing, or per row a state printed about an entity, with the form it was made on and its kind of record",
+   "source": "describe map in src/pages/data/index.astro; src/data/dataset/",
+   "check": "filings.csv as built (324 rows): filing_id is unique; form names the form each was made on (six values, one per state's form); record_kind is filing (268), state_report_row (52, a row a state printed about an entity) or state_report_totals (4). Matches each part of the sentence."
+  },
+  {
+   "id": "C13",
+   "page": "/data/",
+   "text": "One row per printed row of a schedule, of a one-page report, or of a state report's tables",
+   "source": "describe map in src/pages/data/index.astro; src/data/dataset/",
+   "check": "line_items.csv as built (44,628 rows), compared with the sentence: schedule holds the form schedules (A, D, G, H and the rest), the one-page report keys (identity, uses, costs and the like) and the state report tables (table_5, contract_pharmacies and the like); each row has its page and the printed label or line. Matches 'schedule, one-page report, or state report's tables'."
+  },
+  {
+   "id": "C14",
+   "page": "/data/",
+   "text": "One row per filing and measure, with its formula (a state report has none)",
+   "source": "describe map in src/pages/data/index.astro; src/data/dataset/",
+   "check": "measures.csv as built (137 rows): (filing_id, measure) is unique; every row has a formula; all 137 filing_ids have record_kind 'filing' in filings.csv, so no state report row has a measure, as '(a state report has none)' says."
+  },
+  {
+   "id": "C15",
+   "page": "/data/",
+   "text": "Laws that came up and are left out of the table, each with the reason",
+   "source": "describe map in src/pages/data/index.astro; src/data/dataset/",
+   "check": "state-laws-not-listed.csv as built (11 rows), compared with DATA_DICTIONARY.md ('Laws that came up and are not in the table') and each row: every row has a reason. Two rows (Alaska HB 226, Indiana HB 1001) say the text was not read, so the old 'Laws that mention 340B' was not shown for them; reworded in this pass to the dictionary's own scope."
+  },
+  {
+   "id": "C16",
+   "page": "/data/",
+   "text": "One row per enacted state law that names the 340B program: what it does, who it applies to, its dates, the passage that names 340B and its official link",
+   "source": "describe map in src/pages/data/index.astro; src/data/dataset/",
+   "check": "state-laws.csv as built (77 rows), compared with the sentence: summary (what it does), binds (who it applies to), signed_date and effective_date (dates; at least one filled where the official page gives one), quote (the passage) and source_url (official link) are filled in every row. 75 quotes carry '340B' or '256b'; Michigan's reads '340b entity' and Pennsylvania's 'section 340(b) of the Public Health Service Act', both naming the program. The dictionary's own scope line is the same: 'One row per enacted state law that names the 340B program'."
+  },
+  {
+   "id": "C17",
+   "page": "/data/",
+   "text": "Each name as filed that has a normalized name",
+   "source": "describe map in src/pages/data/index.astro; src/data/dataset/",
+   "check": "vendors.csv as built (88 rows): alias_as_filed is unique and filled in every row, and each has a normalized_name. One row per name as filed that has a normalized name."
+  },
+  {
+   "id": "C18",
+   "page": "/data/",
+   "text": "One row per bill in Congress or a state legislature that names the 340B program: what it is, how far it has got, its latest step, the passage that names 340B and its official links",
+   "source": "billFiles in src/pages/data/index.astro; src/data/bills/",
+   "check": "bills.csv as built (251 rows), compared with the sentence: jurisdiction is US (43 rows, Congress) or a state; title and summary (what it is), stage (how far), latest_action and latest_action_date (latest step), quote (the passage that names 340B; filled in every row; names_program_in says where the bill names it, 'earlier text' for 6 bills whose current text no longer does) and bill_url (filled in every row) with text_url (filled in 247) are there."
+  },
+  {
+   "id": "C19",
+   "page": "/data/",
+   "text": "The bills table as one document, with the roles and kinds it uses",
+   "source": "billFiles in src/pages/data/index.astro; src/data/bills/",
+   "check": "340b-bills.json as built, compared with the sentence: keys retrieved, roles, kinds and bills; bills holds the same 251 rows as bills.csv (same bill_id set); roles lists the 3 roles the rows use (main, part, mention) with a label each; kinds lists the 7 kinds the rows use."
+  },
+  {
+   "id": "C20",
+   "page": "/data/",
+   "text": "One row per document in the Federal Register since January 2025 that names 340B (a rule, a proposed rule, a notice or a presidential document): its title, agency and dates as the Federal Register gives them, one sentence on what it does about 340B once it has been read, and its official links",
+   "source": "billFiles in src/pages/data/index.astro; src/data/bills/",
+   "check": "notices.csv as built (39 rows), compared with each part: type is Rule, Proposed Rule, Notice or Presidential Document (Notice 13, Presidential Document 1, Proposed Rule 12, Rule 13); every published day is on or after 2025-01-15; title, agencies, published, comments_close, effective and dates are the Federal Register's; summary is the one sentence on 340B, blank in 1 row (fr-2026-23960, role blank too), which the bills repository's README says means not yet read; notice_url and pdf_url are filled in every row. The old text said 'rule, proposed rule or notice' and claimed a sentence for every row; reworded in this pass."
+  },
+  {
+   "id": "C21",
+   "page": "/data/",
+   "text": "The notices table as one document, with the other days each document sets, in its own words",
+   "source": "billFiles in src/pages/data/index.astro; src/data/bills/",
+   "check": "340b-notices.json as built, compared with the sentence: keys retrieved, source, roles, types and notices; notices holds the same 39 rows as notices.csv; every notice has dates (the document's own sentence on the days it sets, filled in 37) and dates_read (those days as read from it)."
+  },
+  {
+   "id": "C22",
+   "page": "/data/",
+   "text": "The 340B calendar, one row per date: every dated step of a listed bill in the legislature’s own words, hearings with a listed bill on the agenda, the days each session starts and ends, the days reports are due under state laws, and the dates of federal rules and notices",
+   "source": "billFiles in src/pages/data/index.astro; src/data/bills/",
+   "check": "events.csv as built (1,363 rows), compared with each part: kinds introduced, sent to committee, reported by committee, failed in committee, vote on passage, sent for signature, signed, vetoed and became law carry a bill_id in bills.csv; the one hearing carries a bill_id; session starts and ends (131 and 135); 13 'report due' rows tie to a state law and no bill (Virginia, Minnesota, Vermont, Rhode Island, Hawaii, Ohio, Illinois); notice published, comments close, takes effect and date set by a notice carry a notice_id. The report-due rows were not in the old sentence; added in this pass."
+  },
+  {
+   "id": "C23",
+   "page": "/data/",
+   "text": "The calendar in one document, with what each kind of event means",
+   "source": "billFiles in src/pages/data/index.astro; src/data/bills/",
+   "check": "340b-events.json as built: keys retrieved, kinds and events; events holds the same 1,363 rows as events.csv; kinds maps each of the 17 kinds used to a sentence on what it means."
+  },
+  {
+   "id": "C24",
+   "page": "/data/",
+   "text": "The states with a 340B reporting law, grouped by what each state makes public (each filer’s own report, one state report naming entities, state totals only, or nothing public yet), with what is public today, whether the Scorecard holds the state’s figures, and the official sources. Made by this site; it is the same list the Scorecard shows. Its keys are about, updated (YYYY-MM-DD), groups (each with id, label and description) and states. Each state has state, name, group, on_clinx, what_is_public, where_it_stands, scorecard_url (null when the Scorecard does not hold the state’s figures) and sources (each with label and url).",
+   "source": "src/lib/states.ts (statesFileText); src/pages/data/index.astro",
+   "check": "340b-reporting-states.json as built, compared with the sentence: keys about, updated (2026-11-16), groups (4: own reports, one state report naming entities, state totals only, none public yet, each with id, label and description) and states (11, each with exactly the keys named). scorecard_url is null for the 5 states with on_clinx false (HI, IN, CO, IL, WA) and a Scorecard address for the 6 on ClinX (OH, RI, VT, MN, ID, ME); sources each have label and url. statesFileText in src/lib/states.ts writes this file and the Scorecard reads the same list."
+  },
+  {
+   "id": "C25",
+   "page": "/data/",
+   "text": "One line per drug row of Schedule G",
+   "source": "buildStateDrugViews (src/lib/data.ts); src/pages/data/index.astro",
+   "check": "drug-rows-ri-2025.csv as built (2,364 rows): every row has schedule G, reporting_year 2025 and one of 14 Rhode Island filings; line_items.csv has 2,364 detail rows of Schedule G for those filings (the 14 total and 13 below-threshold rows are not drug rows). One line per drug row. The filer count and year in the row come from buildStateDrugViews."
+  },
+  {
+   "id": "C26",
+   "page": "/data/",
+   "text": "One row for each health center and year: name, address, funding flags and the number of sites, as HRSA published them",
+   "source": "fileGroups() in src/lib/hc-hub.ts",
+   "check": "records/health-centers.csv as built (6,821 rows): (health_center, year) is unique over 2021 to 2025; name_as_published, street, address_line_2, city, state, zip, the funding_* flags and sites are the columns. Compared with a center file's health_center block (010030, 2021): HealthCenterName, street, city 'Holyoke' and funding flags match the CSV row as HRSA's workbook gives them."
+  },
+  {
+   "id": "C27",
+   "page": "/data/",
+   "text": "One row for each state or territory and year: the number of health centers HRSA’s file lists there, and whether their reports are on ClinX",
+   "source": "fileGroups() in src/lib/hc-hub.ts",
+   "check": "records/coverage.csv as built (295 rows): (year, state) is unique over 59 states and territories; health_centers equals, in every row, the count of health-centers.csv rows for that state and year; covered says whether their reports are on ClinX (yes in all 295 at this head)."
+  },
+  {
+   "id": "C28",
+   "page": "/data/",
+   "text": "The lines and columns of the reports: HRSA’s table, line and column titles, and the kind of value each holds",
+   "source": "fileGroups() in src/lib/hc-hub.ts",
+   "check": "records/lines.csv as built (8,183 rows): table_name (13 tables), line_title and column_title are filled in every row, with HRSA's line and column codes; kind holds the kind of value (patients, dollars, visits, count, fte, text, other)."
+  },
+  {
+   "id": "C29",
+   "page": "/data/",
+   "text": "The HRSA opportunities, with every date, amount and text as published, and the same text as HRSA wrote it (with its markup)",
+   "source": "FUNDING_DOWNLOADS in src/lib/hc-funding.ts",
+   "check": "opportunities.json as built (49 opportunities, all HHS-HRSA, forecasted 47 and posted 2): each has dates (forecast posted, notice posted, application due, award, project start and the rest), estimated_funding, award_ceiling, award_floor and the text fields; description_as_published carries HTML markup in all 49, description in none, so the text is given both ways."
+  },
+  {
+   "id": "C30",
+   "page": "/data/",
+   "text": "The same opportunities as a table, one row for each, in plain text",
+   "source": "FUNDING_DOWNLOADS in src/lib/hc-funding.ts",
+   "check": "opportunities.csv as built: 49 rows, the same id set as opportunities.json, one row each; no cell holds an HTML tag."
+  },
+  {
+   "id": "C31",
+   "page": "/data/",
+   "text": "The dated events of the calendar",
+   "source": "FUNDING_DOWNLOADS in src/lib/hc-funding.ts",
+   "check": "deadlines.json as built: 151 dated events (application due 49, award expected 47, notice expected 45, comments close 7, takes effect 3), the same 151 VEVENTs as /health-centers/funding.ics."
+  },
+  {
+   "id": "C32",
+   "page": "/data/",
+   "text": "The dated events of the calendar as a table",
+   "source": "FUNDING_DOWNLOADS in src/lib/hc-funding.ts",
+   "check": "deadlines.csv as built: 151 rows, the same (date, kind, source_id) set as deadlines.json."
+  },
+  {
+   "id": "C33",
+   "page": "/data/",
+   "text": "The Federal Register documents the two questions found",
+   "source": "FUNDING_DOWNLOADS in src/lib/hc-funding.ts",
+   "check": "register.json as built: 32 Federal Register documents; found_by names which of the two searches found each (hrsa-health-center 25, any-agency-fqhc 6, both 1), the two questions the funding page describes."
+  },
+  {
+   "id": "C34",
+   "page": "/data/",
+   "text": "The same documents as a table",
+   "source": "FUNDING_DOWNLOADS in src/lib/hc-funding.ts",
+   "check": "register.csv as built: 32 rows, the same document_number set as register.json."
+  },
+  {
+   "id": "C35",
+   "page": "/data/",
+   "text": "Counts for every state and territory",
+   "source": "fileGroups() in src/lib/hc-hub.ts",
+   "check": "areas/states.json as built: states holds 60 codes (the states and territories in HRSA's files), each with designation counts by file and status and change_rows; notes says what each count counts."
+  },
+  {
+   "id": "C36",
+   "page": "/data/",
+   "text": "Every designated, withdrawn and updated event of the last 365 days, all states",
+   "source": "fileGroups() in src/lib/hc-hub.ts",
+   "check": "areas/recent.csv as built (8,856 rows): event is designated (2,468), withdrawn (684) or updated (5,704); every event_date_iso falls from 2025-11-18 to 2026-11-12, inside the window 2025-11-16 to 2026-11-16 that states.json gives; 57 states and territories, one file for all."
+  },
+  {
+   "id": "C37",
+   "page": "/data/",
+   "text": "Every designation HRSA marks Proposed For Withdrawal, all states",
+   "source": "fileGroups() in src/lib/hc-hub.ts",
+   "check": "areas/proposed.csv as built (2,486 rows): status is 'Proposed For Withdrawal' in every row, from both HPSA and MUA files, over 51 states and territories in one file."
+  },
+  {
+   "id": "C38",
+   "page": "/data/",
+   "text": "Health center sites added to scope in the last 365 days, all states",
+   "source": "fileGroups() in src/lib/hc-hub.ts",
+   "check": "areas/sites-recent.csv as built (1,761 rows): reason is 'added to scope in the last 365 days' in every row; added_to_scope_iso runs from 2025-11-17 to 2026-11-12, inside the same window; 53 states and territories in one file."
+  },
+  {
+   "id": "C39",
+   "page": "/data/",
+   "text": "Changes between ClinX’s copies, all states",
+   "source": "fileGroups() in src/lib/hc-hub.ts",
+   "check": "areas/changes.csv as built: columns from_day, to_day, file, key, state, name, kind, field, before, after, which is one row per change between two of ClinX's copies, all states in one file. At this head it holds the header only (states.json change_rows 0), and the sentence claims no count."
+  },
+  {
+   "id": "C40",
+   "page": "/data/",
+   "text": "Medicare’s per-visit rate for health centers each year from 2020, with the change from the year before and CMS’s own sentence that states it",
+   "source": "MEDICARE_DOWNLOADS in src/lib/hc-medicare.ts",
+   "check": "medicare/rate.csv as built: 8 rows, calendar years 2020 to 2027, each with base_rate_usd; change_percent is filled from 2021 on (2020 has no year before); every row has a quote, CMS's own sentence stating the rate, with its source_document and url."
+  },
+  {
+   "id": "C41",
+   "page": "/data/",
+   "text": "The area factors for Rhode Island and Massachusetts in 2020 and 2027, from CMS’s factor files",
+   "source": "MEDICARE_DOWNLOADS in src/lib/hc-medicare.ts",
+   "check": "medicare/gaf.csv as built: 6 rows, years 2020 and 2027 only, states MA (localities 01 Metropolitan Boston, 99 Rest of Massachusetts) and RI (01 Rhode Island); source_file and source_url are CMS's factor files."
+  },
+  {
+   "id": "C42",
+   "page": "/data/",
+   "text": "The physician fee schedule’s conversion factors for 2026 and 2027, quoted from the 2027 rule",
+   "source": "MEDICARE_DOWNLOADS in src/lib/hc-medicare.ts",
+   "check": "medicare/fee-schedule.csv as built: 4 rows, conversion factors for 2026 and 2027 (qualifying and nonqualifying APM); source_document is the CY 2027 PFS final rule (91 FR 70992) in every row, and each has the quote from it."
+  },
+  {
+   "id": "C43",
+   "page": "/data/",
+   "text": "Every Rhode Island and Massachusetts health center cost report CMS publishes, one row each, the kept numbers as filed. A report not tied to a health center reads not_tied and counts toward none",
+   "source": "MEDICARE_DOWNLOADS in src/lib/hc-medicare.ts",
+   "check": "medicare/cost-reports.csv as built: 541 rows, one per rpt_rec_num (unique), states MA (420) and RI (121) only, the same 541 reports medicare SOURCE.json counts from CMS's file. tie is exact_grant 392, hand_checked 41 or not_tied 108; every not_tied row has an empty health_center, and byCenter() in src/lib/hc-medicare.ts skips rows with an empty health_center, so none counts toward a health center."
+  },
+  {
+   "id": "C44",
+   "page": "/data/",
+   "text": "The worksheet, line and column of each number in cost-reports.csv, in the form’s own words",
+   "source": "MEDICARE_DOWNLOADS in src/lib/hc-medicare.ts",
+   "check": "medicare/measures.csv as built: 30 rows; its code set equals the 30 number columns of cost-reports.csv; each row gives worksheet, line, column, 'where' and the form's label."
+  },
+  {
+   "id": "C45",
+   "page": "/data/",
+   "text": "Each state’s Medicaid payment to health centers, field by field, for Rhode Island and Massachusetts so far. A field reads not_confirmed and holds no value until its quote is matched against a saved copy of the state’s own document and a checker agrees",
+   "source": "MEDICARE_DOWNLOADS in src/lib/hc-medicare.ts",
+   "check": "medicare/medicaid.csv as built: 14 fields, MA and RI only; status is confirmed (9) or not_confirmed (5); no not_confirmed field has a value; every confirmed field has a quote, a saved_copy_sha256 and checker 'agree'."
+  },
+  {
+   "id": "C46",
+   "page": "/data/",
+   "text": "One page has the steps for Claude, ChatGPT and VS Code, everything an assistant can look up, questions to try and what to keep in mind.",
+   "source": "/data/assistants/",
+   "check": "Compared with /data/assistants/ as built: its sections are The address, How to add it (steps for Claude, ChatGPT and VS Code), What it can answer (everything the server looks up), Questions to try, A worked example and What to keep in mind; the row sits under the link to that page."
+  },
+  {
+   "id": "C47",
+   "page": "/data/",
+   "text": "The data, its checks and its changelog. Corrections are reported here.",
+   "source": "REPOSITORIES in src/lib/site.ts; the repository itself",
+   "check": "Compared with github.com/WillBerchtold/clinx-340b (public): it holds data/, tests/ and verification/ (its checks) and CHANGELOG.md; its README has a Corrections section asking that a mismatch be reported as an issue there."
+  },
+  {
+   "id": "C48",
+   "page": "/data/",
+   "text": "Bills from 2025 sessions onward and federal rules and notices since January 2025 that name 340B, and their dates, with the tools that build the tables.",
+   "source": "REPOSITORIES in src/lib/site.ts; the repository itself",
+   "check": "Compared with github.com/WillBerchtold/clinx-340b-bills (public) and the built tables: its README covers bills in Congress and the states and federal rules and notices that name 340B, with a calendar of their dates, and 'since 1 January 2025' for notices; bills.csv sessions all end on or after 2025-03-17 (2025 sessions onward); the repository holds tools/."
+  },
+  {
+   "id": "C49",
+   "page": "/data/",
+   "text": "Keeps dated copies of the federal 340B registry and reports what changed.",
+   "source": "REPOSITORIES in src/lib/site.ts; the repository itself",
+   "check": "Compared with github.com/WillBerchtold/clinx-radar (public): its description reads 'Dated snapshots of HRSA's 340B registry export, and what changed between them'."
+  },
+  {
+   "id": "C50",
+   "page": "/data/",
+   "text": "A copy of the federal 340B registry for every day since 23 November 2026, and the code that rebuilds its history month by month since 2010 for the registry history page.",
+   "source": "REPOSITORIES in src/lib/site.ts; the repository itself",
+   "check": "Compared with github.com/WillBerchtold/clinx-340b-registry (public): its README says the daily record starts on 23 November 2026 and tools/backfill.py rebuilds the monthly history since 2010, the history the registry history page shows."
+  },
+  {
+   "id": "C51",
+   "page": "/data/",
+   "text": "The program behind clinx.org/mcp. It answers an assistant from the 340B tables (filings, laws, bills, notices, calendar) and from the health centers files, and only reads.",
+   "source": "REPOSITORIES in src/lib/site.ts; the repository itself",
+   "check": "Compared with github.com/WillBerchtold/clinx-mcp (public): its README says it runs at https://clinx.org/mcp, answers from the 340B tables and the health center files, and 'It only reads'."
+  },
+  {
+   "id": "C52",
+   "page": "/data/",
+   "text": "The pages you are reading, built from the dataset.",
+   "source": "REPOSITORIES in src/lib/site.ts; the repository itself",
+   "check": "Compared with github.com/WillBerchtold/clinx-org (public): its description is 'The code behind clinx.org'; src/ builds the pages and src/data/dataset/ is the dataset copy they are built from."
+  },
+  {
+   "id": "C53",
+   "page": "/data/",
+   "text": "How the file is put together is on the page its heading links to.",
+   "source": "The drug page's 'How it is put together' section (#how)",
+   "check": "New sentence. The group heading links to that state's drug page at #how; the old row linked there in its text."
+  },
+  {
+   "id": "C54",
+   "page": "/data/",
+   "text": "One file for each health center, with all its years and every cell address, is linked from that health center’s pages.",
+   "source": "fileGroups() in src/lib/hc-hub.ts (records note)",
+   "check": "fileGroups() records note, compared with the built files: dist/data/health-centers/records/centers/ holds 1,377 files, one per center; 010030.json has years 2021 to 2025, each table's sheet_row and each value keyed by HRSA's cell id (for example T3a_L10_Ca), which lines.csv maps to sheet and column; the center's pages under /health-centers/records/010030/ link it."
+  },
+  {
+   "id": "C55",
+   "page": "/data/",
+   "text": "as all-day events that a calendar app can open or subscribe to.",
+   "source": "fileGroups() in src/lib/hc-hub.ts (funding note)",
+   "check": "fileGroups() funding note, compared with dist/health-centers/funding.ics: a VCALENDAR with 151 VEVENTs, each DTSTART;VALUE=DATE (all-day), served at a fixed address a calendar app can open or subscribe to."
+  },
+  {
+   "id": "C56",
+   "page": "/data/",
+   "text": "followed by the state code and .json.",
+   "source": "fileGroups() in src/lib/hc-hub.ts (areas note)",
+   "check": "fileGroups() areas note, compared with dist/data/health-centers/areas/states/: 60 files named by state code and .json (ak.json and the rest), the same 60 codes as states.json."
+  },
+  {
+   "id": "C57",
+   "page": "/data/",
+   "text": "The rate and the factors from CMS’s rules and files,",
+   "source": "/health-centers/ (the first sentence of its Medicare and Medicaid note); src/lib/hc-medicare.ts",
+   "check": "The first sentence of the note the health centers page uses. Rows: rate.csv is dated 'up to' the 2027 rule's day (9 November 2026), because each year's rate is stated on its own day; fee-schedule.csv is the 2027 rule's day (every row's source_date); gaf.csv, cost-reports.csv, measures.csv and medicaid.csv are 1 December 2026 (retrieved_on, the CMS file's retrieved_utc, last_verified)."
+  },
+  {
+   "id": "C58",
+   "page": "/data/",
+   "text": "Each Massachusetts and Rhode Island health center’s page lists its cost reports.",
+   "source": "src/components/hc/RecordsCenterPage.astro (costReports = COST_REPORT_STATES.includes(header.state); MedicareCostReports drawn only then); COST_REPORT_STATES in src/lib/hc-medicare.ts",
+   "check": "The states are written from COST_REPORT_STATES (MA, RI), the same list that decides whether a center's page draws its cost reports; cost-reports.csv has rows for MA (420) and RI (121) only. A center elsewhere has no cost reports part."
+  },
+  {
+   "id": "C59",
+   "page": "/data/",
+   "text": "The same files, read by an AI assistant that you ask in plain words.",
+   "source": "/data/assistants/; the server for AI assistants",
+   "check": "New point of the section, summarising the paragraph under it."
+  },
+  {
+   "id": "C60",
+   "page": "/data/",
+   "text": "The 340B filings, laws, bills, federal notices and calendar can also be read by an AI assistant, and so can the health centers files: the records, the funding calendar, the shortage areas and Medicare.",
+   "source": "/data/assistants/ (the tools the server lists)",
+   "check": "Compared with /data/assistants/ as built and the server's tool list: the 340B tools read filings, laws, bills, notices and the calendar; the health center tools read the records, the funding calendar, the shortage areas, and Medicare (the rate, the cost reports) with the Medicaid fields; the assistants page lists each."
+  },
+  {
+   "id": "C61",
+   "page": "/data/",
+   "text": "ask for the official source and read it before you rely on an answer.",
+   "source": "ClinX's statement",
+   "check": "ClinX's statement, advice to the reader. It can be followed: the clinx-mcp README says each answer carries the link to the official page."
+  },
+  {
+   "id": "C62",
+   "page": "/data/",
+   "text": "Nothing. It only reads",
+   "source": "The server for AI assistants (read-only tools)",
+   "check": "Compared with the clinx-mcp README ('It only reads. It has no sign-in, no key, no account, and it keeps nothing') and the server's twenty tools (find_*, get_*, about_the_data, calendar, reporting_states, state_overview, health_center_calendar, shortage_area_changes, medicare_health_center_rate, state_medicaid_health_center_payment), each of which looks up and returns rows; none takes anything to store or change."
+  },
+  {
+   "id": "C63",
+   "page": "/data/",
+   "text": "Free. No key and no account",
+   "source": "/data/assistants/",
+   "check": "Compared with /data/assistants/ as built ('Free, with no key and no account') and the clinx-mcp README ('there is no key and no account'); a POST of tools/list to https://clinx.org/mcp with no key returned 200."
+  },
+  {
+   "id": "C64",
+   "page": "/data/",
+   "text": "The 340B dataset’s version and commit, and the days of the other tables.",
+   "source": "The Version facts below",
+   "check": "The rows below give the 340B dataset's version and commit and its last retrieval day, the bills and notices retrieved days, and a day for each health centers part (the records' latest refresh, the funding and areas files' day, the cost report file's retrieved day). The bills, notices and health centers files are not part of the dataset's version."
+  },
+  {
+   "id": "C65",
+   "page": "/data/",
+   "text": "Data: Creative Commons Attribution 4.0 (CC BY 4.0). Code: MIT.",
+   "source": "LICENSE; /terms/",
+   "check": "Compared with LICENSE (MIT License, the site's code) and /terms/ as built ('under the Creative Commons Attribution 4.0 licence (CC BY 4.0)' for the data; 'The site's code is under the MIT licence')."
+  },
+  {
+   "id": "C66",
+   "page": "/data/",
+   "text": "It is under Creative Commons Attribution 4.0 (CC BY 4.0): free to use and to share, with credit to the source.",
+   "source": "/terms/",
+   "check": "Compared with /terms/ as built: 'You may copy it, share it and build on it, for any purpose, as long as you give credit.'"
+  },
+  {
+   "id": "C67",
+   "page": "/data/",
+   "text": "The repositories below are public.",
+   "source": "REPOSITORIES in src/lib/site.ts; GitHub visibility of each",
+   "check": "Claims only the six repositories listed under it, each linked at its public address. The page said 'Everything behind this site is open'; that claimed more than the list shows, so it now names only the list (logged as data-2026-12-11-sources)."
+  },
+  {
+   "id": "C68",
+   "page": "/data/",
+   "text": "What each file of the 340B dataset holds, column by column.",
+   "source": "src/data/dataset/DATA_DICTIONARY.md",
+   "check": "DATA_DICTIONARY.md has a section for each of the dataset's files (filings.csv, entities.csv, line_items.csv, the state keys, discrepancies.csv, measures.csv, vendors.csv, attachments.csv, the two laws files, 340b-state-laws.json and the working files). It does not define the bills, notices, calendar, reporting-states, drug or health centers files, so the point names the 340B dataset."
+  },
+  {
+   "id": "C69",
+   "page": "/data/",
+   "text": "This part is the dataset's data dictionary, drawn from DATA_DICTIONARY.md in the dataset repository when the site is built; its words are the dataset's.",
+   "source": "src/pages/data/index.astro (KDoc parts, file src/data/dataset/DATA_DICTIONARY.md)",
+   "check": "Each dictionary section is drawn by KDoc from parseSections(DATA_DICTIONARY.md) at build time; the link opens the file in the dataset repository. Same shape as the methods page."
+  },
+  {
+   "id": "C70",
+   "page": "/data/",
+   "text": "340B: filings, state laws, bills, federal notices, the calendar. Health centers: the records, funding opportunities and their dates, shortage areas and sites, Medicare’s rate and cost reports, and the Medicaid fields confirmed so far",
+   "source": "The server for AI assistants (REPOSITORIES.assistants; its tool list on /data/assistants/)",
+   "check": "Compared with /data/assistants/ as built, which carries the same value, and the server's twenty tools: 340B filings, laws, bills, notices, calendar; health centers records, funding opportunities and dates, areas and sites, Medicare rate and cost reports, and the Medicaid fields marked confirmed (medicaid.csv status)."
+  },
+  {
+   "id": "C71",
+   "page": "/data/",
+   "text": "https://clinx.org/mcp",
+   "source": "/data/assistants/; the server for AI assistants",
+   "check": "Compared with the clinx-mcp README ('running at https://clinx.org/mcp') and the live address, which answered a tools/list POST with 200."
+  },
+  {
+   "id": "C72",
+   "page": "/data/",
+   "text": "The data on this page is put together and maintained by Will Berchtold, who builds ClinX.",
+   "source": "MAKER_NAME in src/lib/site.ts; /about/#founder-name",
+   "check": "MAKER_NAME in src/lib/site.ts is 'Will Berchtold'; /about/ as built says 'ClinX is built by Will Berchtold' under #founder-name, where the name links."
+  },
+  {
+   "id": "C73",
+   "page": "/data/",
+   "text": "This line gives that credit. Put in the day you read the data.",
+   "source": "citeLine(CITE_DATA, '/data/') in src/lib/site.ts",
+   "check": "The line below is citeLine(CITE_DATA, '/data/'); tests/cite.test.ts pins it to end 'Read [day month year]. https://clinx.org/data/', the place to put the day."
+  },
+  {
+   "id": "C74",
+   "page": "/data/",
+   "text": "Berchtold, W. ClinX open data: 340B and health centers. clinx.org. Read [day month year]. https://clinx.org/data/",
+   "source": "citeLine(CITE_DATA, '/data/') in src/lib/site.ts; tests/cite.test.ts",
+   "check": "tests/cite.test.ts expects citeLine(CITE_DATA, '/data/') to be exactly this line (MAKER_CITED_AS 'Berchtold, W.', CITE_DATA 'ClinX open data: 340B and health centers'), and that the Data page prints {citeLine(CITE_DATA, '/data/')}."
+  },
+  {
+   "id": "C75",
+   "page": "/data/",
+   "text": "Dataset version",
+   "source": "src/data/dataset/SOURCE.json (dataset_version), read by getDataset() in src/lib/data.ts",
+   "check": "The value shown beside it is the dataset version the site is built from (0.9.1 at this head); it changes only with a new dataset copy, which is reviewed when copied."
+  },
+  {
+   "id": "C76",
+   "page": "/data/",
+   "text": "Dataset commit",
+   "source": "src/data/dataset/SOURCE.json (dataset_commit), read by getDataset() in src/lib/data.ts",
+   "check": "The commit of the dataset repository the copy was taken from, as SOURCE.json records it, shown whole in a block to copy."
+  },
+  {
+   "id": "C77",
+   "page": "/data/",
+   "text": "Filings and reports retrieved up to",
+   "source": "data.dataDate (formatDate) from the dataset",
+   "check": "The day shown is the dataset's data date (16 November 2026 at this head), the same day each dataset file row carries."
+  },
+  {
+   "id": "C78",
+   "page": "/data/",
+   "text": "calendar dates)",
+   "source": "getBillsRecord() in src/lib/bills.ts (src/data/bills/)",
+   "check": "The 'Bills retrieved' value: the day is the bills table's retrieved date (10 December 2026 at this head), the count of bills is billsRecord.bills (the rows of bills.csv: 251 at this head) and the calendar dates are billsRecord.events (the rows of events.csv: 1,363). The same day is on the bills and calendar file rows. The row quotes only the fixed words, so a data refresh does not break the table."
+  },
+  {
+   "id": "C79",
+   "page": "/data/",
+   "text": "federal notices)",
+   "source": "getNotices().retrieved and billsRecord.notices (src/data/bills/)",
+   "check": "The 'Federal notices retrieved' value: the day is the notices table's retrieved date (10 December 2026 at this head) and the count is the rows of notices.csv (39). The same day is on the notices file rows."
+  },
+  {
+   "id": "C80",
+   "page": "/data/",
+   "text": "Records: HRSA refreshed its latest file on",
+   "source": "partDays() in src/lib/hc-hub.ts (records SOURCE.json report_last_refreshed)",
+   "check": "The records day (7 May 2026 at this head), the same day each records file row and the records group note carry."
+  },
+  {
+   "id": "C81",
+   "page": "/data/",
+   "text": "Funding: files of",
+   "source": "partDays() in src/lib/hc-hub.ts (the funding copy's day)",
+   "check": "The funding day (16 November 2026 at this head), the same day each funding file row carries."
+  },
+  {
+   "id": "C82",
+   "page": "/data/",
+   "text": "Shortage areas: files of",
+   "source": "partDays() in src/lib/hc-hub.ts (the areas copy's snapshot_day)",
+   "check": "The areas day (16 November 2026 at this head), the same day each areas file row carries."
+  },
+  {
+   "id": "C83",
+   "page": "/data/",
+   "text": "Medicare: CMS's cost report file retrieved on",
+   "source": "costReportSource().day in src/lib/hc-medicare.ts",
+   "check": "The day the cost report file was retrieved (1 December 2026 at this head), the day the cost-reports.csv and measures.csv rows carry."
+  },
+  {
+   "id": "C84",
+   "page": "/data/",
+   "text": "HRSA’s latest file was refreshed on",
+   "source": "fileGroups() in src/lib/hc-hub.ts (records day)",
+   "check": "The records group note's first sentence: the refresh day of the latest workbook (7 May 2026 at this head), from records SOURCE.json."
+  },
+  {
+   "id": "C85",
+   "page": "/data/",
+   "text": "There are 1,377, at /data/health-centers/records/centers/ followed by the center’s number and .json.",
+   "source": "fileGroups() in src/lib/hc-hub.ts (records note: headerRows())",
+   "check": "The count before it is the distinct center keys in the records header rows (1,377 at this head), one JSON file each under /data/health-centers/records/centers/."
+  },
+  {
+   "id": "C86",
+   "page": "/data/",
+   "text": "holds the 151 dated events as all-day events",
+   "source": "fileGroups() in src/lib/hc-hub.ts (funding note: getFunding().events)",
+   "check": "The count before it is the funding copy's dated events (151 at this head), the VEVENTs of /health-centers/funding.ics."
+  },
+  {
+   "id": "C87",
+   "page": "/data/",
+   "text": "followed by the state code and .json. There are 60.",
+   "source": "fileGroups() in src/lib/hc-hub.ts (areas note: stateCodes())",
+   "check": "The areas note's count is stateCodes().length (60 states and territories at this head), one JSON file each under /data/health-centers/areas/states/. The check ignores digits, so the row holds across refreshes."
+  },
+  {
+   "page": "/data/",
+   "text": "each file is dated by the last of those days.",
+   "source": "src/pages/data/index.astro (dataSpan: dayOf of every filing's retrieved_at in the dataset)",
+   "check": "The 340B group's note: filings were retrieved from 11 to 16 November 2026 (54 on the 11th, 1 on the 15th, 269 on the 16th, per the claims attack's count of filings.csv), and every dataset file row carries the last day. The laws files' rows were retrieved on 15 and 16 November, inside the same span. The drug-rows file is dated by its own filings' last retrieved day, as the state's scorecard page dates it (11 November 2026 for Rhode Island 2025). rate.csv is dated 'up to' the latest statement day (9 November 2026), because each year's rate is stated on its own day.",
+   "id": "C88"
+  },
+  {
+   "page": "/data/",
+   "text": "one workbook a year.",
+   "source": "recordsSource() in src/lib/hc-records.ts (years, latest_year); records SOURCE.json",
+   "check": "The records group note: report years 2021 to 2025 at this head, one HRSA workbook each; the day the three records files carry is the latest workbook's refresh day (7 May 2026), which the note says next ('the day each file below is dated by').",
+   "id": "C89"
+  },
+  {
+   "page": "/data/",
+   "text": "the day each file below is dated by.",
+   "source": "partDays() in src/lib/hc-hub.ts",
+   "check": "The records rows carry hcDays.records, the refresh day of the latest workbook, the same day the sentence before it names.",
+   "id": "C90"
+  }
+ ]
+}

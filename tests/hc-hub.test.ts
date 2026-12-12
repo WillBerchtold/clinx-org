@@ -122,7 +122,7 @@ describe('the mentions', () => {
     expect(homePage.toLowerCase()).not.toMatch(/\bnew\b/);
   });
   it('put the downloads on the Data page, grouped by part, and the three parts on the Methods page', () => {
-    expect(dataPage).toContain('id="health-centers"');
+    expect(dataPage).toContain("id: n === 0 ? 'health-centers' : `health-centers-${g.id}`");
     expect(dataPage).toContain('fileGroups()');
     expect(methodsPage).toContain('id="health-centers"');
     for (const id of ['health-centers-records', 'health-centers-funding', 'health-centers-areas']) expect(methodsPage).toContain(`id="${id}"`);

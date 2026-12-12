@@ -36,8 +36,7 @@ describe('the pages that show it', () => {
   });
 
   it('Data gives the line for the data, with the licence the page already states', () => {
-    expect(dataPage).toContain('<h2 id="cite">How to cite</h2>');
-    expect(dataPage).toContain("{ id: 'cite', label: 'How to cite' }");
+    expect(dataPage).toContain('<KSection id="cite" title="How to cite">');
     expect(dataPage).toContain("{citeLine(CITE_DATA, '/data/')}");
     expect(dataPage).toContain('It is under Creative Commons Attribution 4.0 (CC BY 4.0)');
     expect(dataPage).toContain('Data: Creative Commons Attribution 4.0 (CC BY 4.0)');
@@ -45,7 +44,8 @@ describe('the pages that show it', () => {
 
   it('names no company and no employer in either block', () => {
     for (const page of [aboutPage, dataPage]) {
-      const block = page.slice(page.indexOf('<h2 id="cite">'), page.indexOf('</section>', page.indexOf('<h2 id="cite">')));
+      const block = page.slice(page.indexOf('<KSection id="cite"'), page.indexOf('</KSection>', page.indexOf('<KSection id="cite"')));
+      expect(block.length).toBeGreaterThan(0);
       expect(block).not.toMatch(/\b(?:LLC|Inc\.?|company|employer|ReferralFinderX)\b/i);
       expect(block).not.toMatch(/@/);
     }

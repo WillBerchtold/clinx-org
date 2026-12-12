@@ -132,7 +132,8 @@ describe('the health centers files, as dataset search engines read them', () => 
       expect(node.url).toBe(`${SITE_URL}/data/#health-centers-${groups[i]!.id}`);
       expect(dataPage).toContain('id: `health-centers-${g.id}`');
     }
-    expect(dataPage).toContain('...healthCenterDatasetNodes(hcGroups, recordsSource().years)');
+    expect(dataPage).toContain('healthCenterDatasetNodes(hcGroups, recordsSource().years)');
+    expect(dataPage).toContain('...hcDatasets]');
   });
 
   it('carries the licence the site states for its data, and the same creator as the 340B dataset', () => {

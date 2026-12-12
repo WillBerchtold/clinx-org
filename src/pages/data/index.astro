@@ -15,7 +15,7 @@ import { CITE_DATA, MAKER_NAME, PREVIEW, REPOSITORIES, SITE_URL, citeLine } from
 import { parseSections } from '../../lib/doc-blocks';
 import { formatDay } from '../../lib/hc-records';
 import { parseCsv } from '../../lib/csv';
-import { datasetNode, healthCenterDatasetNodes } from '../../lib/structured-data';
+import { datasetNode, hcDatasetId, healthCenterDatasetNodes } from '../../lib/structured-data';
 import { fileGroups, partDays, sizeOf } from '../../lib/hc-hub';
 import { COST_REPORT_STATES, MEDICARE_DOWNLOADS, costReportSource, medicaidByState, medicareFile, rateLine } from '../../lib/hc-medicare';
 import { recordsSource } from '../../lib/hc-records';
@@ -45,7 +45,7 @@ const billFiles = [
   { name: '340b-bills.json', what: 'The bills table as one document, with the roles and kinds it uses' },
   { name: 'notices.csv', id: 'notices', what: 'One row per federal rule, proposed rule or notice in the Federal Register since January 2025 that names 340B: its title, agency and dates as the Federal Register gives them, one sentence on what it does about 340B, and its official links' },
   { name: '340b-notices.json', what: 'The notices table as one document, with the other days each document sets, in its own words' },
-  { name: 'events.csv', id: 'calendar', what: 'The 340B calendar, one row per date: every dated step of a listed bill in the legislature’s own words, hearings with a listed bill on the agenda, the days each session starts and ends, and the dates of federal rules and notices' },
+  { name: 'events.csv', id: 'calendar', what: 'The 340B calendar, one row per date: every dated step of a listed bill in the legislature’s own words, hearings with a listed bill on the agenda, the days each session starts and ends, the days reports are due under state laws, and the dates of federal rules and notices' },
   { name: '340b-events.json', what: 'The calendar in one document, with what each kind of event means' },
 ];
 // The states with a reporting law, grouped by what each state makes public: written by this site from its own registry.
@@ -53,6 +53,17 @@ const statesFileHash = await sha256Hex(statesFileText(SITE_URL));
 // The health centers files, grouped by part, each with the SHA-256 of the file as this site serves it.
 const hcDays = partDays();
 const hcGroups = await Promise.all(fileGroups().map(async (g) => ({ ...g, files: await Promise.all(g.files.map(async (f) => ({ ...f, sha256: await sha256Hex(f.text) }))) })));
+// The health centers records are HRSA's values beside columns ClinX adds (coverage.csv: covered, verification;
+// lines.csv: kind, kind_rule), so the records dataset's description says so in place of the shared text's last sentence.
+const RECORDS_LAST_SENTENCE = 'Every value is kept as HRSA published it.';
+const RECORDS_COLUMNS_SENTENCE =
+  'HRSA’s values are kept as HRSA published them; the columns ClinX adds, such as whether a state’s reports are on ClinX and the kind of value a line holds, sit beside them.';
+const hcDatasets = healthCenterDatasetNodes(hcGroups, recordsSource().years).map((node) => {
+  if (node['@id'] !== hcDatasetId('records')) return node;
+  const description = String(node.description);
+  if (!description.endsWith(RECORDS_LAST_SENTENCE)) throw new Error('data/index: the records dataset description no longer ends with the sentence this page replaces');
+  return { ...node, description: description.slice(0, -RECORDS_LAST_SENTENCE.length) + RECORDS_COLUMNS_SENTENCE };
+});
 
 const describe: Record<string, string> = {
   '340b-state-filings.json': 'The filings tables (filings, entities, line items, measures, discrepancies, vendors and attachments) in one document, with the dataset version and licence',
@@ -62,10 +73,10 @@ const describe: Record<string, string> = {
   'measures.csv': 'One row per filing and measure, with its formula (a state report has none)',
   'discrepancies.csv': 'Each place where two figures of one filing or report differ',
   'vendors.csv': 'Each name as filed that has a normalized name',
-  'attachments.csv': 'Pages a filer added to the form, and documents a state lists beside a report',
+  'attachments.csv': 'Pages of a filing or report that are not transcribed, such as a cover letter, notes or an appendix, and documents a state lists beside a report',
   '340b-state-laws.json': 'The state laws table in one document: the kinds, every law, the laws left out and why, and who publishes each official site',
   'state-laws.csv': 'One row per enacted state law that names the 340B program: what it does, who it applies to, its dates, the passage that names 340B and its official link',
-  'state-laws-not-listed.csv': 'Laws that mention 340B and are left out of the table, each with the reason',
+  'state-laws-not-listed.csv': 'Laws that came up and are left out of the table, each with the reason',
 };
 
 // The 340B files, in the groups the page has always listed them in, each row dated.
@@ -184,7 +195,7 @@ const fileSections = dictionary.filter((s) => s.title !== '');
   title="ClinX open data: 340B and health centers downloads"
   crumbs={[{ name: 'Data', path: '/data/' }]}
   description="Download the 340B state filings dataset, the bills, notices and calendar tables, and ClinX’s tables of what the health center agencies published, as CSV and JSON files. Read the data dictionary and see the dataset version. Free to use under CC BY 4.0."
-  about={[datasetNode(data, drugFiles.map(({ view, sha256 }) => ({ name: view.csvName, path: view.csvPath, sha256 }))), ...healthCenterDatasetNodes(hcGroups, recordsSource().years)]}
+  about={[datasetNode(data, drugFiles.map(({ view, sha256 }) => ({ name: view.csvName, path: view.csvPath, sha256 }))), ...hcDatasets]}
 >
   <KHead
     slot="head"

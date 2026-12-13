@@ -1,9 +1,9 @@
 {
   "template": "scorecard/oh/index",
-  "hash": "sha256:20e80ee65e081da309b8534ace965b5eb863ab9cf8996faa46fc33ccbd616c01",
+  "hash": "sha256:3cdbb1ed5de3c993a43a5c229692520934278fc3fffffa079083d0cf02f2cbc0",
   "date": "2026-12-13",
   "builder": {
-    "agent": "git:b33b6344"
+    "agent": "git:686e1022"
   },
   "attack": {
     "id": "attack-2026-12-13-scorecard-oh",
@@ -24,21 +24,21 @@
         "claim": "$2.44 received for each dollar the 239 filers paid for their 340B drugs (lead figure; C5)",
         "finding": "upheld",
         "fixed": false,
-        "note": "Recomputed 10,827,788,029.26 / 4,441,029,303.25 = 2.438, but 51 counted tables report an acquisition cost with payments of 0 (cost $334,803,240.77; e.g. DSH360059 administered: cost 58,958,465, payments 0). Without them the ratio is 2.64. The lead mixes them in and does not say so."
+        "note": "Recomputed 10,827,788,029.26 / 4,441,029,303.25 = 2.438, but 51 counted tables report an acquisition cost with payments of 0 (cost $334,803,240.77; e.g. DSH360059 administered: cost 58,958,465, payments 0). Without them the ratio is 2.64. The lead mixes them in and does not say so. Second check (686e1022): the lead now names 51 tables and $334.8 million (recomputed: 51, 334,803,240.77; 8 in house, 1 contract, 42 administered). But 26 of the 42 administered tables ($227,437,963.82 of cost) report payments in their Actual or Estimated tables and only a Total of 0, so 'no payments' is wrong for them."
       },
       {
         "id": "A2",
         "claim": "'received', 'what they were paid for them' (C2), 'bring in the most for each dollar spent' (C9)",
         "finding": "upheld",
         "fixed": false,
-        "note": "For drugs administered the payments are the template's TOTAL table, which holds estimated payments (the Estimated Payments table adds to $4,326,153,316.82 across the 239). The lead and C2 say received and paid with no word of estimates; the table note says it, the lead does not. Payments are gross: no program cost (the costs schedule) is subtracted, and 'bring in' reads as a return."
+        "note": "For drugs administered the payments are the template's TOTAL table, which holds estimated payments (the Estimated Payments table adds to $4,326,153,316.82 across the 239). The lead and C2 say received and paid with no word of estimates; the table note says it, the lead does not. Payments are gross: no program cost (the costs schedule) is subtracted, and 'bring in' reads as a return. Second check (686e1022): 'received' is now 'reported' in the lead, tiles and section points, which answers the verb. But 'including $4.33 billion the filers estimated' and 'Payments include $4.33 billion estimated' are not true of the $10.83 billion: of the $4,326,153,316.82 in the Estimated tables, $217,926,433.88 belongs to 15 filers whose administered Total is 0 and $105,841,727.40 to filers whose Total is left out (words); only $3,978,664,628.81 sits in Totals that equal Actual plus Estimated."
       },
       {
         "id": "A3",
         "claim": "Filers counted 'by the kind of entity HRSA lists for each 340B ID' (C15)",
         "finding": "upheld",
-        "fixed": false,
-        "note": "The kind comes from each filing's first 340B ID; workbooks naming two or three IDs (e.g. TB45801, STD45801, FP45801) count once under the first. The counts are right (CHC 23 + CH 18 = 41; RW, RWI, RWII and HV = 8); the words should say the first 340B ID, as the claims table's own check does."
+        "fixed": true,
+        "note": "The kind comes from each filing's first 340B ID; workbooks naming two or three IDs (e.g. TB45801, STD45801, FP45801) count once under the first. The counts are right (CHC 23 + CH 18 = 41; RW, RWI, RWII and HV = 8); the words should say the first 340B ID, as the claims table's own check does. Fixed in 686e1022: the point and the note say the first 340B ID in each workbook, and that a workbook naming more than one ID counts once."
       },
       {
         "id": "A4",
@@ -63,6 +63,13 @@
         "claim": "Brief scope: one line per claim, verdict as a publish decision",
         "finding": "dismissed",
         "note": "About the attack brief, not the page; every claim C1 to C25 was checked here against v0.9.2."
+      },
+      {
+        "id": "A8",
+        "claim": "For drugs administered, payments received are the template's actual and estimated payments together (table note, column help text)",
+        "finding": "upheld",
+        "fixed": false,
+        "note": "Found in the second check, v0.9.2: in 35 counted workbooks the administered Total differs from Actual plus Estimated, by $352,294,195.36 in all (e.g. PED363300: Estimated 201,131,389.08, Total 0; DSH360051: Actual 121,422,758.00, Total 0). The sentence describes the template's design, not the filed Totals."
       }
     ]
   },
@@ -70,5 +77,6 @@
   "corrections": {
     "date": "2026-12-13",
     "note": "The live page added a 999,999,999 placeholder into Ohio's totals: acquisition cost was $5,404,684,446.48. The rebuilt page shows $4,441,029,303.25 and payments of $10,827,788,029.26."
-  }
+  },
+  "attackNote": "The attack of 2026-12-13 stands for this version: reviews/README.md gives the attack one round ('The attack and the check run beside the build, one round each, no loops'), with the upheld points fixed and checked by the verify."
 }

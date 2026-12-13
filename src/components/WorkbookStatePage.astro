@@ -16,7 +16,7 @@ import { type Cell, type Finding } from '../lib/kit';
 import { numberWord, numberWordCap } from '../lib/site';
 import { STATE_REGISTRY, stateName } from '../lib/states';
 import { roundDecimal, showCell, type ShownCell } from '../lib/workbook';
-import { CHANNELS, PAYERS, SUM_SCALE, countedWorkbooks, payerCellsAgree, repeatedFilers, sumCells, type SumResult } from '../lib/workbook-totals';
+import { CHANNELS, PAYERS, SUM_SCALE, countedWorkbooks, payerCellsAgree, readCell, repeatedFilers, sumCells, type SumResult } from '../lib/workbook-totals';
 import { retrievalDays } from '../lib/retrieval-days';
 
 /**
@@ -80,25 +80,65 @@ const least = (key: 'cost' | 'paid') => channels.reduce((a, b) => (b[key].value 
 const smallest = least('cost') === least('paid') ? least('cost') : null;
 // The way of dispensing with the most payments for each dollar of cost (compared exactly, by cross-multiplying).
 const mostPerDollar = channels.reduce((a, b) => (b.paid.value * a.cost.value > a.paid.value * b.cost.value ? b : a));
-/** Dollars received for each dollar of acquisition cost, to the cent; empty where there is no cost to divide by. */
-const perDollarCell = (paid: SumResult, cost: SumResult): Cell => {
+// Payments for drugs administered include the filers' estimates: the template's Estimated Payments table.
+const estimated = sumCells(counted, [['administered_payments_estimated', 'total']]);
+/**
+ * Pairs of cells (one workbook's cost cell and its payments cell) that report a cost above zero and payments of
+ * exactly zero. They stay in every sum; a figure per dollar of cost says how many it counts.
+ */
+type Pair = readonly [costSchedule: string, paidSchedule: string, line: string];
+const noPayments = (pairs: readonly Pair[]): { count: number; cost: bigint } => {
+  let count = 0;
+  let cost = 0n;
+  for (const [c, p, line] of pairs) {
+    for (const v of counted) {
+      const spent = readCell(v.cell(c, line));
+      const paid = readCell(v.cell(p, line));
+      if (spent.kind === 'figure' && spent.value > 0n && paid.kind === 'figure' && paid.value === 0n) {
+        count += 1;
+        cost += spent.value;
+      }
+    }
+  }
+  return { count, cost };
+};
+const channelPairs = (ch: (typeof CHANNELS)[number], line = 'total'): Pair => [ch.cost, ch.paid, line];
+const allNoPay = noPayments(CHANNELS.map((ch) => channelPairs(ch)));
+/** Dollars of payments for each dollar of acquisition cost, to the cent; empty where there is no cost to divide by. */
+const perDollarCell = (paid: SumResult, cost: SumResult, pairs: readonly Pair[]): Cell => {
   if (cost.value <= 0n || paid.value < 0n) return '';
   const cents = (paid.value * 100n + cost.value / 2n) / cost.value;
-  return { text: `$${cents / 100n}.${String(cents % 100n).padStart(2, '0')}`, value: Number(cents) };
+  const zero = noPayments(pairs).count;
+  return { text: `$${cents / 100n}.${String(cents % 100n).padStart(2, '0')}`, value: Number(cents), ...(zero > 0 ? { sub: `${zero} with no payments` } : {}) };
 };
-const perDollar = (perDollarCell(allPaid, allCost) as { text: string }).text;
+const perDollar = (perDollarCell(allPaid, allCost, []) as { text: string }).text;
+/** A sum in millions, rounded to a tenth of a million. */
+const millions = (value: bigint): string => {
+  const tenths = (value * 10n + (1_000_000n * UNIT) / 2n) / (1_000_000n * UNIT);
+  return `$${tenths / 10n}.${tenths % 10n} million`;
+};
 
 // By payer: the payer cells of the three kinds of dispensing, added together, and the Indeterminate column.
 const NOT_STATED = 'Payer not stated';
 const payers = [
-  ...PAYERS.map((p) => ({ label: p.label, cost: sumCells(counted, CHANNELS.map((ch) => [ch.cost, p.line] as const)), paid: sumCells(counted, CHANNELS.map((ch) => [ch.paid, p.line] as const)) })),
-  { label: NOT_STATED, cost: sumCells(counted, [[CHANNELS[1]!.cost, 'indeterminate']]), paid: sumCells(counted, [[CHANNELS[1]!.paid, 'indeterminate']]) },
+  ...PAYERS.map((p) => ({
+    label: p.label,
+    cost: sumCells(counted, CHANNELS.map((ch) => [ch.cost, p.line] as const)),
+    paid: sumCells(counted, CHANNELS.map((ch) => [ch.paid, p.line] as const)),
+    pairs: CHANNELS.map((ch) => channelPairs(ch, p.line)),
+  })),
+  {
+    label: NOT_STATED,
+    cost: sumCells(counted, [[CHANNELS[1]!.cost, 'indeterminate']]),
+    paid: sumCells(counted, [[CHANNELS[1]!.paid, 'indeterminate']]),
+    pairs: [channelPairs(CHANNELS[1]!, 'indeterminate')],
+  },
 ];
 const payerPaid = payers.reduce((s, p) => s + p.paid.value, 0n);
 const leadPayer = payers.filter((p) => p.label !== NOT_STATED).reduce((a, b) => (b.paid.value > a.paid.value ? b : a));
 const agree = payerCellsAgree(counted);
 
-// Filers counted in the totals, by the kind of entity HRSA lists for each 340B ID: most first.
+// Filers counted in the totals, by the kind of entity HRSA lists for the first 340B ID of each workbook: most first.
 const NOT_LISTED = "Not in HRSA's list";
 const kindOf = (v: WorkbookView): string => (v.entities[0]!.kindName !== '' ? v.entities[0]!.kindName : NOT_LISTED);
 const kindCounts = new Map<string, number>();
@@ -138,11 +178,16 @@ const filterKinds = [...new Set(listed.map(kindOf))].sort((a, b) => a.localeComp
 // ---- The head's findings: calculated by ClinX from the totals below ----
 const toTable = { href: '#table-channels', label: 'The totals below' };
 const lead = {
-  main: { figure: perDollar, say: `received for each dollar the ${numberWord(counted.length)} filers paid for their 340B drugs in ${year}, the three ways of dispensing together.`, source: toTable, calculated: true },
+  main: {
+    figure: perDollar,
+    say: `in payments reported, estimates included, for each dollar of acquisition cost, all ${numberWord(counted.length)} filers together. It counts ${numberWord(allNoPay.count)} tables that report ${millions(allNoPay.cost)} of cost and no payments.`,
+    source: toTable,
+    calculated: true,
+  },
   rest: [
-    { figure: billions(allPaid), say: 'Payments received for 340B drugs, rounded to ten million dollars.', source: toTable, calculated: true },
+    { figure: billions(allPaid), say: `Payments reported for 340B drugs, including ${billions(estimated)} the filers estimated for drugs administered. Rounded to ten million dollars.`, source: toTable, calculated: true },
     { figure: billions(allCost), say: 'Acquisition cost of the same drugs, rounded the same way.', source: toTable, calculated: true },
-    { figure: pct(administered.paid.value, allPaid.value), say: 'of the payments were for drugs administered, for example by infusion or injection.', source: toTable, calculated: true },
+    { figure: pct(administered.paid.value, allPaid.value), say: 'of the payments reported were for drugs administered, for example by infusion or injection.', source: toTable, calculated: true },
   ] satisfies Finding[],
 };
 
@@ -171,26 +216,31 @@ if (dayOf(data.dataDate) < days.at(-1)!.day) throw new Error(`${name}: the datas
     slot="head"
     title={stateReportTitle(name)}
     trail={[{ label: '340B Scorecard', href: '/scorecard/' }, { label: `${spec.periodWord[0]!.toUpperCase()}${spec.periodWord.slice(1)} ${year} ${spec.nounPlural}` }]}
-    why={`${name}'s law has each covered entity report its 340B figures to the ${spec.agency}, which posts every report: ${numberWord(views.length)} ${spec.nounPlural} for ${spec.periodWord} ${year}. Added together, they show what the filers paid for 340B drugs and what they were paid for them.`}
+    why={`${name}'s law has each covered entity report its 340B figures to the ${spec.agency}, which posts every report: ${numberWord(views.length)} ${spec.nounPlural} for ${spec.periodWord} ${year}. Added together, they show the acquisition cost of the filers' 340B drugs and the payments they report for them, part of it estimated.`}
     reader={`Hospital and health center 340B program staff, and people who follow ${name}'s reporting law,`}
     use={`use this page to read what the filers' own figures add up to, to find any filer's ${spec.noun}, and to open it at the department.`}
     updated={lastDay}
     lead={lead}
   />
 
-  <KSection id="by-channel" title="By how the drug reached the patient" point={`Drugs administered are ${pct(administered.cost.value, allCost.value)} of the acquisition cost${mostPerDollar === administered ? ' and bring in the most for each dollar spent' : ''}.${smallest ? ` Drugs ${smallest.ch.label.toLowerCase()} are the smallest part of both cost and payments.` : ''}`}>
+  <KSection id="by-channel" title="By how the drug reached the patient" point={`Drugs administered are ${pct(administered.cost.value, allCost.value)} of the acquisition cost${mostPerDollar === administered ? ' and have the most payments reported, estimates included, for each dollar of cost' : ''}.${smallest ? ` Drugs ${smallest.ch.label.toLowerCase()} are the smallest part of both cost and payments.` : ''}`}>
     <KTable
       id="table-channels"
       title={`Acquisition cost and payments received, ${numberWord(counted.length)} filers, ${spec.periodWord} ${year}`}
       columns={[
         { key: 'drugs', label: 'Drugs' },
         { key: 'cost', label: 'Acquisition cost' },
-        { key: 'paid', label: 'Payments received' },
-        { key: 'per', label: 'Per dollar of cost', full: 'Payments received for each dollar of acquisition cost', bar: 'max' },
+        { key: 'paid', label: 'Payments received', full: 'Aggregate Payments Received, as the workbook heads the table; for drugs administered, actual and estimated payments together' },
+        { key: 'per', label: 'Per dollar of cost', full: 'Payments received divided by acquisition cost; the line under a figure counts the tables in it that report a cost and no payments', bar: 'max' },
       ]}
       rows={[
-        ...channels.map((c): Record<string, Cell> => ({ drugs: c.ch.label, cost: sumCell(c.cost), paid: sumCell(c.paid), per: perDollarCell(c.paid, c.cost) })),
-        { drugs: 'All three', cost: sumCell(allCost), paid: sumCell(allPaid), per: perDollarCell(allPaid, allCost) },
+        ...channels.map((c): Record<string, Cell> => ({
+          drugs: c === administered ? { text: c.ch.label, sub: `Payments include ${billions(estimated)} estimated` } : c.ch.label,
+          cost: sumCell(c.cost),
+          paid: sumCell(c.paid),
+          per: perDollarCell(c.paid, c.cost, [channelPairs(c.ch)]),
+        })),
+        { drugs: 'All three', cost: sumCell(allCost), paid: sumCell(allPaid), per: perDollarCell(allPaid, allCost, CHANNELS.map((ch) => channelPairs(ch))) },
       ]}
       width="wide"
       source={source}
@@ -201,21 +251,21 @@ if (dayOf(data.dataDate) < days.at(-1)!.day) throw new Error(`${name}: the datas
     </KTable>
   </KSection>
 
-  <KSection id="by-payer" title="By payer" point={`${leadPayer.label} paid ${pct(leadPayer.paid.value, payerPaid)} of the payments in this table, more than any other payer.`}>
+  <KSection id="by-payer" title="By payer" point={`${leadPayer.label} accounts for ${pct(leadPayer.paid.value, payerPaid)} of the payments in this table, more than any other payer.`}>
     <KTable
       id="table-payers"
-      title={`What the drugs cost and what each payer paid, ${spec.periodWord} ${year}`}
+      title={`Acquisition cost and payments by payer, ${spec.periodWord} ${year}`}
       columns={[
         { key: 'payer', label: 'Payer' },
         { key: 'cost', label: 'Acquisition cost' },
-        { key: 'paid', label: 'Payments received' },
-        { key: 'per', label: 'Per dollar of cost', full: 'Payments received for each dollar of acquisition cost', bar: 'max' },
+        { key: 'paid', label: 'Payments received', full: 'Aggregate Payments Received, as the workbook heads the table; for drugs administered, actual and estimated payments together' },
+        { key: 'per', label: 'Per dollar of cost', full: 'Payments received divided by acquisition cost; the line under a figure counts the payer cells in it that report a cost and no payments', bar: 'max' },
       ]}
       rows={payers.map((p): Record<string, Cell> => ({
         payer: p.label === NOT_STATED ? { text: p.label, sub: 'The Indeterminate column of the contract pharmacy tables' } : p.label,
         cost: sumCell(p.cost),
         paid: sumCell(p.paid),
-        per: perDollarCell(p.paid, p.cost),
+        per: perDollarCell(p.paid, p.cost, p.pairs),
       }))}
       width="wide"
       source={source}
@@ -226,7 +276,7 @@ if (dayOf(data.dataDate) < days.at(-1)!.day) throw new Error(`${name}: the datas
     </KTable>
   </KSection>
 
-  <KSection id="who-filed" title="Who filed" point={`The ${numberWord(counted.length)} filers counted above, by the kind of entity HRSA lists for each 340B ID.${kinds[0]![0] !== NOT_LISTED ? ` ${kinds[0]![0]}s are the largest group, ${kinds[0]![1]} of the ${counted.length}.` : ''}`}>
+  <KSection id="who-filed" title="Who filed" point={`The ${numberWord(counted.length)} filers counted above, by the kind of entity HRSA lists for the first 340B ID in each workbook.${kinds[0]![0] !== NOT_LISTED ? ` ${kinds[0]![0]}s are the largest group, ${kinds[0]![1]} of the ${counted.length}.` : ''}`}>
     <KTable
       id="table-kinds"
       title={`Filers counted in the totals, by kind of entity`}
@@ -238,7 +288,7 @@ if (dayOf(data.dataDate) < days.at(-1)!.day) throw new Error(`${name}: the datas
       width="narrow"
       source={{ href: '/data/entities.csv', label: "HRSA's list of covered entities, as the dataset holds it (entities.csv)", date: `read ${formatDate(listDate)}` }}
     >
-      <Fragment slot="note">The kind is read from the letters at the start of the 340B ID as HRSA spells it; the words are ClinX's plain descriptions of those letters.{' '}</Fragment>
+      <Fragment slot="note">The kind is read from the letters at the start of the workbook's first 340B ID as HRSA spells it; a workbook that names more than one ID counts once. The words are ClinX's plain descriptions of those letters.{' '}</Fragment>
     </KTable>
   </KSection>
 

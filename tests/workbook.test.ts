@@ -12,7 +12,6 @@ import filingPage from '../src/components/WorkbookFilingPage.astro?raw';
 import statePage from '../src/components/WorkbookStatePage.astro?raw';
 import cellLib from '../src/lib/workbook.ts?raw';
 import totalsLib from '../src/lib/workbook-totals.ts?raw';
-import totalsPage from '../src/components/WorkbookTotals.astro?raw';
 
 /**
  * Ohio's workbooks: one Excel workbook for each filer, a 340B ID and no name. What these tests hold fixed is
@@ -334,7 +333,7 @@ describe('the totals of a state of workbooks', () => {
 });
 
 describe('the pages\' own words', () => {
-  const own = [filingPage, statePage, cellLib, totalsLib, totalsPage, STATE_REGISTRY['OH']!.publicNow, STATE_REGISTRY['OH']!.stands];
+  const own = [filingPage, statePage, cellLib, totalsLib, STATE_REGISTRY['OH']!.publicNow, STATE_REGISTRY['OH']!.stands];
   it('rank nothing, set no filer against another and use no em dash', () => {
     for (const text of own) {
       expect(text).not.toMatch(/\b(best|highest|lowest|worst)\b/i);

@@ -80,8 +80,6 @@ const least = (key: 'cost' | 'paid') => channels.reduce((a, b) => (b[key].value 
 const smallest = least('cost') === least('paid') ? least('cost') : null;
 // The way of dispensing with the most payments for each dollar of cost (compared exactly, by cross-multiplying).
 const mostPerDollar = channels.reduce((a, b) => (b.paid.value * a.cost.value > a.paid.value * b.cost.value ? b : a));
-// Payments for drugs administered include the filers' estimates: the template's Estimated Payments table.
-const estimated = sumCells(counted, [['administered_payments_estimated', 'total']]);
 /**
  * Pairs of cells (one workbook's cost cell and its payments cell) that report a cost above zero and payments of
  * exactly zero. They stay in every sum; a figure per dollar of cost says how many it counts.
@@ -105,11 +103,11 @@ const noPayments = (pairs: readonly Pair[]): { count: number; cost: bigint } => 
 const channelPairs = (ch: (typeof CHANNELS)[number], line = 'total'): Pair => [ch.cost, ch.paid, line];
 const allNoPay = noPayments(CHANNELS.map((ch) => channelPairs(ch)));
 /** Dollars of payments for each dollar of acquisition cost, to the cent; empty where there is no cost to divide by. */
-const perDollarCell = (paid: SumResult, cost: SumResult, pairs: readonly Pair[]): Cell => {
+const perDollarCell = (paid: SumResult, cost: SumResult, pairs: readonly Pair[], zeroWord = 'with a Total of 0'): Cell => {
   if (cost.value <= 0n || paid.value < 0n) return '';
   const cents = (paid.value * 100n + cost.value / 2n) / cost.value;
   const zero = noPayments(pairs).count;
-  return { text: `$${cents / 100n}.${String(cents % 100n).padStart(2, '0')}`, value: Number(cents), ...(zero > 0 ? { sub: `${zero} with no payments` } : {}) };
+  return { text: `$${cents / 100n}.${String(cents % 100n).padStart(2, '0')}`, value: Number(cents), ...(zero > 0 ? { sub: `${zero} ${zeroWord}` } : {}) };
 };
 const perDollar = (perDollarCell(allPaid, allCost, []) as { text: string }).text;
 /** A sum in millions, rounded to a tenth of a million. */
@@ -180,14 +178,14 @@ const toTable = { href: '#table-channels', label: 'The totals below' };
 const lead = {
   main: {
     figure: perDollar,
-    say: `in payments reported, estimates included, for each dollar of acquisition cost, all ${numberWord(counted.length)} filers together. It counts ${numberWord(allNoPay.count)} tables that report ${millions(allNoPay.cost)} of cost and no payments.`,
+    say: `in payments the filers totaled, for each dollar of acquisition cost they reported, all ${numberWord(counted.length)} filers together. That includes ${numberWord(allNoPay.count)} tables whose payments Total is 0 against ${millions(allNoPay.cost)} of cost.`,
     source: toTable,
     calculated: true,
   },
   rest: [
-    { figure: billions(allPaid), say: `Payments reported for 340B drugs, including ${billions(estimated)} the filers estimated for drugs administered. Rounded to ten million dollars.`, source: toTable, calculated: true },
+    { figure: billions(allPaid), say: 'Total payments for 340B drugs across the three ways of dispensing, rounded to ten million dollars.', source: toTable, calculated: true },
     { figure: billions(allCost), say: 'Acquisition cost of the same drugs, rounded the same way.', source: toTable, calculated: true },
-    { figure: pct(administered.paid.value, allPaid.value), say: 'of the payments reported were for drugs administered, for example by infusion or injection.', source: toTable, calculated: true },
+    { figure: pct(administered.paid.value, allPaid.value), say: 'of those payments were for drugs administered, for example by infusion or injection.', source: toTable, calculated: true },
   ] satisfies Finding[],
 };
 
@@ -216,26 +214,26 @@ if (dayOf(data.dataDate) < days.at(-1)!.day) throw new Error(`${name}: the datas
     slot="head"
     title={stateReportTitle(name)}
     trail={[{ label: '340B Scorecard', href: '/scorecard/' }, { label: `${spec.periodWord[0]!.toUpperCase()}${spec.periodWord.slice(1)} ${year} ${spec.nounPlural}` }]}
-    why={`${name}'s law has each covered entity report its 340B figures to the ${spec.agency}, which posts every report: ${numberWord(views.length)} ${spec.nounPlural} for ${spec.periodWord} ${year}. Added together, they show the acquisition cost of the filers' 340B drugs and the payments they report for them, part of it estimated.`}
+    why={`${name}'s law has each covered entity report its 340B figures to the ${spec.agency}, which posts every report: ${numberWord(views.length)} ${spec.nounPlural} for ${spec.periodWord} ${year}. Added together, they show the acquisition cost of the filers' 340B drugs and the payments the filers totaled for them.`}
     reader={`Hospital and health center 340B program staff, and people who follow ${name}'s reporting law,`}
     use={`use this page to read what the filers' own figures add up to, to find any filer's ${spec.noun}, and to open it at the department.`}
     updated={lastDay}
     lead={lead}
   />
 
-  <KSection id="by-channel" title="By how the drug reached the patient" point={`Drugs administered are ${pct(administered.cost.value, allCost.value)} of the acquisition cost${mostPerDollar === administered ? ' and have the most payments reported, estimates included, for each dollar of cost' : ''}.${smallest ? ` Drugs ${smallest.ch.label.toLowerCase()} are the smallest part of both cost and payments.` : ''}`}>
+  <KSection id="by-channel" title="By how the drug reached the patient" point={`Drugs administered are ${pct(administered.cost.value, allCost.value)} of the acquisition cost${mostPerDollar === administered ? ' and have the most payments for each dollar of cost' : ''}.${smallest ? ` Drugs ${smallest.ch.label.toLowerCase()} are the smallest part of both cost and payments.` : ''}`}>
     <KTable
       id="table-channels"
       title={`Acquisition cost and payments received, ${numberWord(counted.length)} filers, ${spec.periodWord} ${year}`}
       columns={[
         { key: 'drugs', label: 'Drugs' },
         { key: 'cost', label: 'Acquisition cost' },
-        { key: 'paid', label: 'Payments received', full: 'Aggregate Payments Received, as the workbook heads the table; for drugs administered, actual and estimated payments together' },
-        { key: 'per', label: 'Per dollar of cost', full: 'Payments received divided by acquisition cost; the line under a figure counts the tables in it that report a cost and no payments', bar: 'max' },
+        { key: 'paid', label: 'Payments received', full: "Each workbook's Aggregate Payments Received table, its Total cell; for drugs administered, the table headed TOTAL" },
+        { key: 'per', label: 'Per dollar of cost', full: 'Payments received divided by acquisition cost; the line under a figure counts its tables with a cost above zero and a payments Total of zero', bar: 'max' },
       ]}
       rows={[
         ...channels.map((c): Record<string, Cell> => ({
-          drugs: c === administered ? { text: c.ch.label, sub: `Payments include ${billions(estimated)} estimated` } : c.ch.label,
+          drugs: c.ch.label,
           cost: sumCell(c.cost),
           paid: sumCell(c.paid),
           per: perDollarCell(c.paid, c.cost, [channelPairs(c.ch)]),
@@ -246,7 +244,7 @@ if (dayOf(data.dataDate) < days.at(-1)!.day) throw new Error(`${name}: the datas
       source={source}
     >
       <Fragment slot="note">
-        {`Calculated by ClinX: each amount adds the Total cell of one table from each of the ${numberWord(counted.length)} ${spec.nounPlural}. For drugs administered, payments received are the template's actual and estimated payments together. A cell left out is empty, holds words where a figure belongs, or is withheld. `}
+        {`Calculated by ClinX: each amount adds the Total cell of one table from each of the ${numberWord(counted.length)} ${spec.nounPlural}. For drugs administered, the payments table read is the template's TOTAL table, which sits beside its Actual and Estimated payments tables. A cell left out is empty, holds words where a figure belongs, or is withheld. `}
       </Fragment>
     </KTable>
   </KSection>
@@ -258,14 +256,14 @@ if (dayOf(data.dataDate) < days.at(-1)!.day) throw new Error(`${name}: the datas
       columns={[
         { key: 'payer', label: 'Payer' },
         { key: 'cost', label: 'Acquisition cost' },
-        { key: 'paid', label: 'Payments received', full: 'Aggregate Payments Received, as the workbook heads the table; for drugs administered, actual and estimated payments together' },
-        { key: 'per', label: 'Per dollar of cost', full: 'Payments received divided by acquisition cost; the line under a figure counts the payer cells in it that report a cost and no payments', bar: 'max' },
+        { key: 'paid', label: 'Payments received', full: "The payer's cells in each workbook's Aggregate Payments Received tables; for drugs administered, the table headed TOTAL" },
+        { key: 'per', label: 'Per dollar of cost', full: "Payments received divided by acquisition cost; the line under a figure counts the payer's payment cells holding 0 where its cost cell holds more", bar: 'max' },
       ]}
       rows={payers.map((p): Record<string, Cell> => ({
         payer: p.label === NOT_STATED ? { text: p.label, sub: 'The Indeterminate column of the contract pharmacy tables' } : p.label,
         cost: sumCell(p.cost),
         paid: sumCell(p.paid),
-        per: perDollarCell(p.paid, p.cost, p.pairs),
+        per: perDollarCell(p.paid, p.cost, p.pairs, 'cells of 0'),
       }))}
       width="wide"
       source={source}

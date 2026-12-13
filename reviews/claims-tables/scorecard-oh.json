@@ -1,7 +1,11 @@
 {
   "template": "scorecard/oh/index",
-  "covers": ["/scorecard/oh/"],
-  "pages": ["/scorecard/oh/"],
+  "covers": [
+    "/scorecard/oh/"
+  ],
+  "pages": [
+    "/scorecard/oh/"
+  ],
   "claims": [
     {
       "id": "C1",
@@ -13,9 +17,9 @@
     {
       "id": "C2",
       "page": "/scorecard/oh/",
-      "text": "Added together, they show the acquisition cost of the filers' 340B drugs and the payments they report for them, part of it estimated.",
-      "source": "src/lib/workbook-totals.ts sumCells; the workbook's administered tables in line_items.csv (administered_payments_estimated, label 'Aggregate Payments Received for all 340B drugs administered by the Covered Entity - Estimated Payments*')",
-      "check": "The totals add the acquisition cost and payments received cells of the workbooks. For drugs administered the payments are the TOTAL table, of which the Estimated Payments table adds to $4,326,153,316.82 over the 239 counted workbooks."
+      "text": "Added together, they show the acquisition cost of the filers' 340B drugs and the payments the filers totaled for them.",
+      "source": "At tag v0.9.2, src/data/dataset: filings.csv rows with state OH, less the two left-out source files (DSH360059_and_FQHCLA415.xlsx, DSH361307.xlsx) = 239 counted filings; line_items.csv cells of those filings with claims_withheld empty, amount_as_filed read as a number (a cell holding words is skipped). Sum line 'total' of the three pairs (in_house_acquisition_cost, in_house_payments_received), (contract_acquisition_cost, contract_payments_received), (administered_acquisition_cost, administered_payments_total).",
+      "check": "The page adds each workbook's acquisition cost Total cells and its payments Total cells; it adds no other cell. Cost 4,441,029,303.25; payments 10,827,788,029.26."
     },
     {
       "id": "C3",
@@ -34,16 +38,16 @@
     {
       "id": "C5",
       "page": "/scorecard/oh/",
-      "text": "in payments reported, estimates included, for each dollar of acquisition cost, all 239 filers together. It counts 51 tables that report $334.8 million of cost and no payments.",
-      "source": "src/components/WorkbookStatePage.astro (sumCells and noPayments over the counted workbooks); src/data/dataset/line_items.csv",
-      "check": "Calculated: payments received $10,827,788,029.26 (estimates for drugs administered included) divided by acquisition cost $4,441,029,303.25 (the All three row) = 2.438, shown as $2.44. 239 = 241 workbooks less the 2 left out under the one-workbook-per-filer rule. Tables whose Total acquisition cost is a figure above 0 and whose Total payments cell is a figure of exactly 0: 51 (in house 8, contract pharmacy 1, administered 42), with acquisition cost $334,803,240.77. Leaving them out would give 2.64; the page keeps them in and says so."
+      "text": "in payments the filers totaled, for each dollar of acquisition cost they reported, all 239 filers together. That includes 51 tables whose payments Total is 0 against $334.8 million of cost.",
+      "source": "At tag v0.9.2, src/data/dataset: filings.csv rows with state OH, less the two left-out source files (DSH360059_and_FQHCLA415.xlsx, DSH361307.xlsx) = 239 counted filings; line_items.csv cells of those filings with claims_withheld empty, amount_as_filed read as a number (a cell holding words is skipped). Ratio: sum of line 'total' of the three payments schedules / sum of line 'total' of the three cost schedules. Count: for each counted filing and each of the three pairs (in_house_acquisition_cost, in_house_payments_received), (contract_acquisition_cost, contract_payments_received), (administered_acquisition_cost, administered_payments_total), count the pair where the cost 'total' cell is a number above 0 and the payments 'total' cell is a number equal to 0; add those cost cells.",
+      "check": "10,827,788,029.26 / 4,441,029,303.25 = 2.4381, shown as $2.44. Pairs with cost above 0 and payments Total 0: 51 (in house 8, contract 1, administered 42); their cost 334,803,240.77, shown as $334.8 million. The sentence speaks only of the Total cell; it says nothing of the Actual or Estimated cells, some of which hold figures in these 51 tables."
     },
     {
       "id": "C6",
       "page": "/scorecard/oh/",
-      "text": "Payments reported for 340B drugs, including $4.33 billion the filers estimated for drugs administered. Rounded to ten million dollars.",
-      "source": "The All three row of the table by how the drug reached the patient; line_items.csv administered_payments_estimated, line total",
-      "check": "$10,827,788,029.26 rounded to hundredths of a billion: $10.83 billion. The row adds in-house $3,118,251,095.33, contract $1,216,520,656.60 and administered $6,493,016,277.32. The Estimated Payments table's Total cells of the 239 counted workbooks add to $4,326,153,316.82: $4.33 billion."
+      "text": "Total payments for 340B drugs across the three ways of dispensing, rounded to ten million dollars.",
+      "source": "At tag v0.9.2, src/data/dataset: filings.csv rows with state OH, less the two left-out source files (DSH360059_and_FQHCLA415.xlsx, DSH361307.xlsx) = 239 counted filings; line_items.csv cells of those filings with claims_withheld empty, amount_as_filed read as a number (a cell holding words is skipped). Sum line 'total' of in_house_payments_received, contract_payments_received and administered_payments_total.",
+      "check": "10,827,788,029.26 = in house 3,118,251,095.33 + contract 1,216,520,656.60 + administered 6,493,016,277.32; to hundredths of a billion, $10.83 billion."
     },
     {
       "id": "C7",
@@ -55,16 +59,16 @@
     {
       "id": "C8",
       "page": "/scorecard/oh/",
-      "text": "of the payments reported were for drugs administered, for example by infusion or injection.",
-      "source": "The Administered and All three rows, Payments received; the template's description of administered drugs (src/lib/forms.ts, OH sections)",
-      "check": "Calculated: $6,493,016,277.32 / $10,827,788,029.26 = 59.97%, shown as 60.0%."
+      "text": "of those payments were for drugs administered, for example by infusion or injection.",
+      "source": "At tag v0.9.2, src/data/dataset: filings.csv rows with state OH, less the two left-out source files (DSH360059_and_FQHCLA415.xlsx, DSH361307.xlsx) = 239 counted filings; line_items.csv cells of those filings with claims_withheld empty, amount_as_filed read as a number (a cell holding words is skipped). Sum line 'total' of administered_payments_total divided by the payments sum of C6. The example is the template's description of administered drugs (src/lib/forms.ts, OH).",
+      "check": "6,493,016,277.32 / 10,827,788,029.26 = 59.97%, shown as 60.0%."
     },
     {
       "id": "C9",
       "page": "/scorecard/oh/",
-      "text": "Drugs administered are 50.6% of the acquisition cost and have the most payments reported, estimates included, for each dollar of cost. Drugs dispensed through contract pharmacies are the smallest part of both cost and payments.",
-      "source": "The table by how the drug reached the patient",
-      "check": "$2,247,267,756.39 / $4,441,029,303.25 = 50.6%. Per dollar of cost: administered $2.89, in house $2.03, contract $1.84. Contract is the smallest row in both amount columns ($659,920,168.50; $1,216,520,656.60). Both sentences are computed at build time."
+      "text": "Drugs administered are 50.6% of the acquisition cost and have the most payments for each dollar of cost. Drugs dispensed through contract pharmacies are the smallest part of both cost and payments.",
+      "source": "At tag v0.9.2, src/data/dataset: filings.csv rows with state OH, less the two left-out source files (DSH360059_and_FQHCLA415.xlsx, DSH361307.xlsx) = 239 counted filings; line_items.csv cells of those filings with claims_withheld empty, amount_as_filed read as a number (a cell holding words is skipped). Per channel: sum of the payments 'total' cells / sum of the cost 'total' cells, for each pair in the three pairs (in_house_acquisition_cost, in_house_payments_received), (contract_acquisition_cost, contract_payments_received), (administered_acquisition_cost, administered_payments_total).",
+      "check": "Administered cost 2,247,267,756.39 / 4,441,029,303.25 = 50.60%. Payments per dollar of cost: administered 2.8893, in house 2.0330, contract 1.8434. Contract is smallest in cost (659,920,168.50) and payments (1,216,520,656.60)."
     },
     {
       "id": "C10",
@@ -76,9 +80,9 @@
     {
       "id": "C11",
       "page": "/scorecard/oh/",
-      "text": "Calculated by ClinX: each amount adds the Total cell of one table from each of the 239 workbooks. For drugs administered, payments received are the template's actual and estimated payments together.",
-      "source": "src/lib/workbook-totals.ts (CHANNELS: administered_payments_total); src/lib/forms.ts (OH: Total payments table)",
-      "check": "The administered row adds the Total payments table, which the template makes from actual and estimated payments."
+      "text": "Calculated by ClinX: each amount adds the Total cell of one table from each of the 239 workbooks. For drugs administered, the payments table read is the template's TOTAL table, which sits beside its Actual and Estimated payments tables.",
+      "source": "line_items.csv label_as_filed for OH: administered_payments_total 'Aggregate Payments Received for all 340B drugs administered by the Covered Entity - TOTAL'; administered_payments_actual '... - Actual Payments'; administered_payments_estimated '... - Estimated Payments*'. src/lib/workbook-totals.ts CHANNELS (administered paid = administered_payments_total).",
+      "check": "The administered payments amount reads only the TOTAL table's Total cell. The sentence describes which table is read and the tables beside it; it says nothing of how a filer filled the Total."
     },
     {
       "id": "C12",
@@ -179,32 +183,32 @@
       "check": "line_items.csv holds 40,877 OH rows, each with its source_cell address."
     },
     {
-      "id": "C26",
-      "page": "/scorecard/oh/",
-      "text": "Payments include $4.33 billion estimated",
-      "source": "line_items.csv administered_payments_estimated, line total; label 'Aggregate Payments Received for all 340B drugs administered by the Covered Entity - Estimated Payments*'",
-      "check": "The Estimated Payments Total cells of the 239 counted workbooks add to $4,326,153,316.82."
-    },
-    {
       "id": "C27",
       "page": "/scorecard/oh/",
-      "text": "Aggregate Payments Received, as the workbook heads the table; for drugs administered, actual and estimated payments together",
-      "source": "line_items.csv label_as_filed of in_house_payments_received, contract_payments_received and administered_payments_total",
-      "check": "The workbook's labels begin 'Aggregate Payments Received for all 340B drugs'; the administered one ends '- TOTAL', beside tables ending '- Actual Payments' and '- Estimated Payments*'."
+      "text": "Each workbook's Aggregate Payments Received table, its Total cell; for drugs administered, the table headed TOTAL",
+      "source": "line_items.csv label_as_filed of in_house_payments_received, contract_payments_received and administered_payments_total (OH): each begins 'Aggregate Payments Received for all 340B drugs'; the administered one ends '- TOTAL'.",
+      "check": "The channel table's Payments received column reads line 'total' of those three schedules."
     },
     {
       "id": "C28",
       "page": "/scorecard/oh/",
-      "text": "Payments received divided by acquisition cost; the line under a figure counts the tables in it that report a cost and no payments",
-      "source": "src/components/WorkbookStatePage.astro (perDollarCell, noPayments)",
-      "check": "Under Per dollar of cost: in house 8, contract pharmacies 1, administered 42, all three 51 tables whose Total cost is a figure above 0 and whose Total payments is a figure of 0."
+      "text": "Payments received divided by acquisition cost; the line under a figure counts its tables with a cost above zero and a payments Total of zero",
+      "source": "At tag v0.9.2, src/data/dataset: filings.csv rows with state OH, less the two left-out source files (DSH360059_and_FQHCLA415.xlsx, DSH361307.xlsx) = 239 counted filings; line_items.csv cells of those filings with claims_withheld empty, amount_as_filed read as a number (a cell holding words is skipped). Same count as C5, per row of the channel table.",
+      "check": "Lines printed: in house '8 with a Total of 0', contract '1 with a Total of 0', administered '42 with a Total of 0', all three '51 with a Total of 0'."
     },
     {
       "id": "C29",
       "page": "/scorecard/oh/",
-      "text": "Payments received divided by acquisition cost; the line under a figure counts the payer cells in it that report a cost and no payments",
-      "source": "src/components/WorkbookStatePage.astro (perDollarCell, noPayments over each payer's cells in the three tables, or the contract Indeterminate cells)",
-      "check": "For each payer row, count the workbook and table pairs whose payer cost cell is a figure above 0 and whose payer payments cell is a figure of 0; the count is printed under the row's figure."
+      "text": "Payments received divided by acquisition cost; the line under a figure counts the payer's payment cells holding 0 where its cost cell holds more",
+      "source": "At tag v0.9.2, src/data/dataset: filings.csv rows with state OH, less the two left-out source files (DSH360059_and_FQHCLA415.xlsx, DSH361307.xlsx) = 239 counted filings; line_items.csv cells of those filings with claims_withheld empty, amount_as_filed read as a number (a cell holding words is skipped). For each payer line (commercial, medicare, medicaid, other_third_party, uninsured) and each pair in the three pairs (in_house_acquisition_cost, in_house_payments_received), (contract_acquisition_cost, contract_payments_received), (administered_acquisition_cost, administered_payments_total), count the pair where the cost cell on that line is a number above 0 and the payments cell on that line is a number equal to 0; for Payer not stated, line 'indeterminate' of the contract pair.",
+      "check": "Lines printed: commercial 32, medicare 31, medicaid 35, other third-party 25, uninsured 64 'cells of 0'; Payer not stated 0, so no line."
+    },
+    {
+      "id": "C30",
+      "page": "/scorecard/oh/",
+      "text": "The payer's cells in each workbook's Aggregate Payments Received tables; for drugs administered, the table headed TOTAL",
+      "source": "src/components/WorkbookStatePage.astro payers: sumCells over (ch.paid, payer line) for the three CHANNELS; line_items.csv labels as in C27.",
+      "check": "The payer table's Payments received column adds the payer lines of in_house_payments_received, contract_payments_received and administered_payments_total."
     }
   ]
 }

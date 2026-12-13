@@ -6,13 +6,17 @@
 // public/brand/share/<id>.png. It also writes scripts/brand/share-drawn.json, the figures those
 // pictures were drawn from. A test fails when the data has moved on and the pictures have not.
 // The pictures are kept in the repository, so a visitor and the site's build never need this
-// script. Run it when a card's words, the look, or the underlying figures change.
+// script. Run it when a card's words or the look change. When only the figures move, the daily
+// bills refresh (.github/workflows/bills-refresh.yml) runs it and keeps the new pictures.
 //
 // What it needs, none of which is part of the site's own packages:
 //   1. Node 22 or newer, and `npm ci` run once in this repository (the cards load the two typefaces from node_modules).
 //   2. A folder where the npm package "playwright-core" is installed. Give it as the first argument.
+//      scripts/brand/tools holds a locked copy: `npm ci --ignore-scripts --prefix scripts/brand/tools`.
 //   3. A Chromium "headless shell" browser from Playwright, which Playwright keeps under
 //      ~/Library/Caches/ms-playwright on a Mac. To use another browser, set CHROMIUM to its program.
+//      On Linux the script uses the one Playwright installed:
+//      `node scripts/brand/tools/node_modules/playwright-core/cli.js install --with-deps --only-shell chromium`.
 //   4. Optionally ImageMagick (`magick`): when it is there, each picture is reduced to 256 colours,
 //      which makes the file much smaller and looks the same on these flat drawings.
 //
@@ -42,6 +46,8 @@ const { chromium } = createRequire(join(resolve(toolsFolder), 'package.json'))('
 
 function browserProgram() {
   if (process.env.CHROMIUM) return process.env.CHROMIUM;
+  // Elsewhere (the Linux machine of the bills refresh), Playwright finds the browser it installed itself.
+  if (process.platform !== 'darwin') return undefined;
   const cache = join(homedir(), 'Library/Caches/ms-playwright');
   const shell = readdirSync(cache).filter((d) => d.startsWith('chromium_headless_shell-')).sort().pop();
   if (!shell) throw new Error('No Chromium headless shell found in ' + cache + '. Set CHROMIUM to a browser program.');

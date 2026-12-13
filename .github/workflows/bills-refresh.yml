@@ -14,6 +14,13 @@
 # and then records the copied tables on main so ordinary builds show the same
 # thing.
 #
+# Some share cards (the pictures a shared link shows) print bill and calendar
+# counts. When the new tables move one of those figures, the job draws the
+# cards again with scripts/brand/make-share-cards.mjs before the tests, so the
+# pictures always match the tables, and records them with the tables. Only then
+# does it install the locked browser library from scripts/brand/tools and its
+# headless browser.
+#
 # On any failure it opens an issue and the live site stays as it was.
 name: bills-refresh
 
@@ -57,6 +64,24 @@ jobs:
         run: npm ci
       - name: Copy the tables in
         run: node scripts/sync-bills.mjs _bills
+      - name: Have the share cards' figures moved?
+        id: cards
+        run: |
+          node --input-type=module -e "
+            import { readFileSync } from 'node:fs';
+            import { isDeepStrictEqual } from 'node:util';
+            import { panels } from './scripts/brand/share-proof.mjs';
+            const drawn = JSON.parse(readFileSync('scripts/brand/share-drawn.json', 'utf8')).cards;
+            console.log('moved=' + !isDeepStrictEqual(drawn, panels()));
+          " >> "$GITHUB_OUTPUT"
+      - name: Install the browser that draws the cards
+        if: steps.cards.outputs.moved == 'true'
+        run: |
+          npm ci --ignore-scripts --prefix scripts/brand/tools
+          node scripts/brand/tools/node_modules/playwright-core/cli.js install --with-deps --only-shell chromium
+      - name: Draw the share cards from the new figures
+        if: steps.cards.outputs.moved == 'true'
+        run: node scripts/brand/make-share-cards.mjs scripts/brand/tools
       - name: Have the tables changed?
         id: changed
         run: |
@@ -89,6 +114,8 @@ jobs:
             public/data/340b-bills.json
             public/data/340b-notices.json
             public/data/340b-events.json
+            public/brand/share/
+            scripts/brand/share-drawn.json
           if-no-files-found: error
 
   publish:
@@ -139,9 +166,11 @@ jobs:
         run: |
           cp _site/src/data/bills/* src/data/bills/
           cp _site/public/data/bills.csv _site/public/data/notices.csv _site/public/data/events.csv _site/public/data/340b-bills.json _site/public/data/340b-notices.json _site/public/data/340b-events.json public/data/
+          cp _site/public/brand/share/*.png public/brand/share/
+          cp _site/scripts/brand/share-drawn.json scripts/brand/share-drawn.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add src/data/bills public/data/bills.csv public/data/notices.csv public/data/events.csv public/data/340b-bills.json public/data/340b-notices.json public/data/340b-events.json
+          git add src/data/bills public/data/bills.csv public/data/notices.csv public/data/events.csv public/data/340b-bills.json public/data/340b-notices.json public/data/340b-events.json public/brand/share scripts/brand/share-drawn.json
           git diff --cached --quiet || git commit -m "Bills, notices and calendar tables: $LINE"
           git push
 

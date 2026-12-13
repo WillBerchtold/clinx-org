@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Builds reference/fda-ndc/names.csv: for every drug code (NDC) that a filing gives as one 11-digit code,
- * the name the FDA's National Drug Code Directory lists for it.
+ * Builds reference/fda-ndc/names.csv: for every drug code (NDC) that a filing's drug schedule gives as one
+ * 11-digit code, the name the FDA's National Drug Code Directory lists for it (see DRUG_SCHEDULES).
  *
  * The directory is a public file of the U.S. Food and Drug Administration:
  *   https://www.accessdata.fda.gov/cder/ndctext.zip   (product.txt and package.txt, tab separated)
@@ -46,6 +46,39 @@ const LISTED = [2, 9];
 
 const PRODUCT_COLUMNS = ['PRODUCTID', 'PRODUCTNDC', 'PROPRIETARYNAME', 'PROPRIETARYNAMESUFFIX', 'NONPROPRIETARYNAME', 'DOSAGEFORMNAME', 'LABELERNAME', 'ACTIVE_NUMERATOR_STRENGTH', 'ACTIVE_INGRED_UNIT'];
 const PACKAGE_COLUMNS = ['PRODUCTID', 'NDCPACKAGECODE'];
+
+/**
+ * The drug schedule of each form that has one: the rows the site loads as drug rows and shows FDA names beside.
+ * Same as `drugSchedule` in src/lib/forms.ts; a test holds the two together. Codes in any other schedule (a
+ * state report's lists of drugs, for example) are not looked up, because no page shows a name for them.
+ */
+export const DRUG_SCHEDULES = Object.freeze({ 'ri-oag-340b': 'G' });
+
+/**
+ * The codes to look up: every cell filed as one 11-digit code in a drug schedule row, as the site loads them.
+ * `lineItems` and `filings` are the text of line_items.csv and filings.csv.
+ */
+export function filedCodes(lineItems, filings) {
+  const [fHead, ...fRows] = readCsv(filings);
+  const fId = fHead.indexOf('filing_id');
+  const fForm = fHead.indexOf('form');
+  if (fId < 0 || fForm < 0) throw new Error('filings.csv has no filing_id or form column');
+  const formOf = new Map(fRows.map((r) => [r[fId], r[fForm]]));
+  const [head, ...rows] = readCsv(lineItems);
+  const at = head.indexOf('ndc_as_filed');
+  const idAt = head.indexOf('filing_id');
+  const scheduleAt = head.indexOf('schedule');
+  if (at < 0 || idAt < 0 || scheduleAt < 0) throw new Error('line_items.csv has no ndc_as_filed, filing_id or schedule column');
+  const codes = [];
+  for (const row of rows) {
+    const form = formOf.get(row[idAt]);
+    if (form === undefined) throw new Error(`line_items.csv: row of an unknown filing ${row[idAt]}`);
+    if (!Object.hasOwn(DRUG_SCHEDULES, form) || DRUG_SCHEDULES[form] !== row[scheduleAt]) continue;
+    const key = filedKey(row[at] ?? '');
+    if (key !== null) codes.push(key);
+  }
+  return codes;
+}
 
 /** The 11 digits of a cell filed as one NDC (eleven digits, or 5-4-2 with dashes); null for anything else. Same rule as src/lib/drug-groups.ts. */
 export function filedKey(cell) {
@@ -283,14 +316,8 @@ function main() {
   const products = parseTable(decode(productBytes), 'product.txt', PRODUCT_COLUMNS);
   const packages = parseTable(decode(packageBytes), 'package.txt', PACKAGE_COLUMNS);
 
-  const filed = [];
-  const [head, ...rows] = readCsv(readFileSync(join(root, 'src', 'data', 'dataset', 'line_items.csv'), 'utf8'));
-  const at = head.indexOf('ndc_as_filed');
-  if (at < 0) throw new Error('line_items.csv has no ndc_as_filed column');
-  for (const row of rows) {
-    const key = filedKey(row[at] ?? '');
-    if (key !== null) filed.push(key);
-  }
+  const dataset = join(root, 'src', 'data', 'dataset');
+  const filed = filedCodes(readFileSync(join(dataset, 'line_items.csv'), 'utf8'), readFileSync(join(dataset, 'filings.csv'), 'utf8'));
 
   const hasPrevious = existsSync(join(out, 'names.csv')) && existsSync(join(out, 'SOURCE.json'));
   const previousSource = hasPrevious ? JSON.parse(readFileSync(join(out, 'SOURCE.json'), 'utf8')) : null;

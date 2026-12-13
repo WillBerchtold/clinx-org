@@ -1,10 +1,14 @@
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { DRUG_CSV_HEADER, buildStateDrugViews, getDataset, stateDrugCsv } from '../src/lib/data';
 import { foldName, ndcKey } from '../src/lib/drug-groups';
+import { FORMS } from '../src/lib/forms';
 import { buildFdaNames, fdaGenericShown, fdaNameFor, fdaNameForCell, fdaTitle, getFdaNames, type FdaName } from '../src/lib/fda-names';
 import { filedDrugShown } from '../src/lib/filed-drug-display';
 import { readCsv } from '../scripts/dataset-shape.mjs';
-import { NAMES_HEADER, buildNames, changeReport, filedKey, namesCsv, package10to11, parseTable, previousNames, product10to9, strengthText, unusualChange } from '../scripts/reference/build-fda-ndc.mjs';
+import { DRUG_SCHEDULES, NAMES_HEADER, buildNames, changeReport, filedCodes, filedKey, namesCsv, package10to11, parseTable, previousNames, product10to9, strengthText, unusualChange } from '../scripts/reference/build-fda-ndc.mjs';
 
 const SOURCE = JSON.stringify({ name: 'National Drug Code Directory', publisher: 'U.S. Food and Drug Administration', url: 'https://example.invalid/ndc.zip', page: 'https://example.invalid/ndc', retrieved: '2026-11-11', zip_sha256: 'abc' });
 
@@ -46,6 +50,37 @@ describe('writing a 10-digit code as 11 digits', () => {
     for (const cell of ['61958250101', ' 61958-2501-01 ', '169418113', '61958250101, 61958250102', 'see separate tab', '']) {
       expect(filedKey(cell)).toBe(ndcKey(cell));
     }
+  });
+});
+
+describe('the codes that are looked up', () => {
+  const filings = 'filing_id,form\nri-a,ri-oag-340b\nme-a,me-mhdo-340b-report\n';
+  const items = (rows: string[][]) => ['filing_id,schedule,ndc_as_filed', ...rows.map((r) => r.join(','))].join('\n') + '\n';
+
+  it('are the codes in the drug schedule of a form that has one, and no others', () => {
+    const lines = items([
+      ['ri-a', 'G', '00169413013'],
+      ['ri-a', 'G', '61958-2501-01'],
+      ['ri-a', 'G', 'see separate tab'],
+      ['ri-a', 'A', '00002143380'],
+      ['me-a', 'top3_costly', '00003029305'],
+      ['me-a', 'G', '00006302604'],
+    ]);
+    expect(filedCodes(lines, filings)).toEqual(['00169413013', '61958250101']);
+  });
+  it('stops on a row of a filing it does not know', () => {
+    expect(() => filedCodes(items([['xx-a', 'G', '00169413013']]), filings)).toThrow(/unknown filing/);
+  });
+  it('follow the drug schedules the site loads', () => {
+    const fromForms = Object.fromEntries(Object.values(FORMS).flatMap((f) => ('drugSchedule' in f && f.drugSchedule ? [[f.id, f.drugSchedule.schedule]] : [])));
+    expect({ ...DRUG_SCHEDULES }).toEqual(fromForms);
+  });
+  it('in this repository are exactly the codes of the drug rows the site loads', () => {
+    // Catches a dataset change that would make the next monthly rebuild of the names file disagree with the site.
+    const dir = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'data', 'dataset');
+    const looked = new Set(filedCodes(readFileSync(join(dir, 'line_items.csv'), 'utf8'), readFileSync(join(dir, 'filings.csv'), 'utf8')));
+    const loaded = new Set(getDataset().drugRows.map((r) => ndcKey(r.ndcAsFiled)).filter((k): k is string => k !== null));
+    expect([...looked].sort()).toEqual([...loaded].sort());
   });
 });
 

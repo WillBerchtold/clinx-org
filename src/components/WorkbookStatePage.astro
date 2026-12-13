@@ -14,6 +14,7 @@ import { numberWord, numberWordCap } from '../lib/site';
 import { STATE_REGISTRY, stateName } from '../lib/states';
 import { showCell } from '../lib/workbook';
 import { repeatedFilers } from '../lib/workbook-totals';
+import { retrievalDays } from '../lib/retrieval-days';
 
 /**
  * A state whose covered entities each send an Excel workbook (Ohio): the list of the workbooks, with
@@ -52,7 +53,12 @@ const rows = views.map((v) => {
   return { v, inHouse, contract, pharmacies, kind, listed, search };
 });
 const kinds = [...new Set(rows.map((r) => r.kind))].sort((a, b) => a.localeCompare(b, 'en'));
-const retrieved = sharedValue(views.map((v) => v.filing.retrievedAt.slice(0, 10)), `${name}: retrieved`);
+// The day each workbook was retrieved, oldest first, with how many on each day. A workbook the agency replaced is retrieved again.
+const days = retrievalDays(views.map((v) => v.filing.retrievedAt));
+const retrieved =
+  days.length === 1
+    ? formatDate(days[0]!.day)
+    : days.map((d) => `${formatDate(d.day)} (${d.count} ${d.count === 1 ? 'workbook' : 'workbooks'})`).join(' and ');
 ---
 
 <Base
@@ -139,7 +145,7 @@ const retrieved = sharedValue(views.map((v) => v.filing.retrievedAt.slice(0, 10)
       </table>
     </div>
     <p class="small muted" data-filter-none hidden>No workbook matches. Clear the filter to see all of them.</p>
-    <p class="small muted">The two acquisition costs are the Total column of the template's first and second sections, in US dollars. Figures are shown to the cent, and the downloads keep each figure exactly as it is written in the file. A cell left empty is left empty here. The workbooks were retrieved on {formatDate(retrieved)}.</p>
+    <p class="small muted">The two acquisition costs are the Total column of the template's first and second sections, in US dollars. Figures are shown to the cent, and the downloads keep each figure exactly as it is written in the file. A cell left empty is left empty here. The workbooks were retrieved on {retrieved}.</p>
   </section>
 
   <section class="section" aria-labelledby="read-with-care">

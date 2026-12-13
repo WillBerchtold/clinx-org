@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildWorkbookViews, getDataset, kindOfId, shiftTwoPlaces, type LineItem } from '../src/lib/data';
 import { FORMS, workbookFormSpec } from '../src/lib/forms';
 import { STATE_REGISTRY } from '../src/lib/states';
+import { retrievalDays } from '../src/lib/retrieval-days';
 import { formatDollars, formatPercent, roundDecimal, showCell } from '../src/lib/workbook';
 import { chooseWorkbooks, countedWorkbooks, payerCellsAgree, repeatedFilers, sumCells, CHANNELS, PAYERS } from '../src/lib/workbook-totals';
 import filingsCsv from '../src/data/dataset/filings.csv?raw';
@@ -351,5 +352,22 @@ describe('the pages\' own words', () => {
   it('say how many workbooks the registry counts, as the data has them', () => {
     expect(STATE_REGISTRY['OH']!.publicNow).toContain(`${books.length} Excel workbooks`);
     expect(STATE_REGISTRY['OH']!.summary).toContain(`${books.length} workbooks`);
+  });
+});
+
+describe('the days the workbooks were retrieved', () => {
+  it('counts a workbook by the East Coast day, so one fetched at 03:30 UTC on 13 December is a 12 December workbook', () => {
+    expect(retrievalDays(['2026-11-16T12:00:00Z', '2026-12-13T03:30:00Z', '2026-12-13T03:31:00Z'])).toEqual([
+      { day: '2026-11-16', count: 1 },
+      { day: '2026-12-12', count: 2 },
+    ]);
+  });
+
+  it('gives Ohio the East Coast days of its 2025 workbooks: 238 on 16 November 2026 and 3 replaced ones on 12 December 2026', () => {
+    const ohio = books.filter((b) => b.filing.state === 'OH');
+    expect(retrievalDays(ohio.map((b) => b.filing.retrievedAt))).toEqual([
+      { day: '2026-11-16', count: 238 },
+      { day: '2026-12-12', count: 3 },
+    ]);
   });
 });

@@ -1,161 +1,111 @@
 {
   "template": "scorecard/oh/index",
-  "hash": "sha256:e9e18f41f04bb514cc3a33c30d434b616dd37f43841deb8fef39589c2f7db5f2",
-  "hashNote": "Re-hashed on 2026-12-01 when the gate began counting data files by shape. The reviewed source (main at 133b71e) did not change; the screenshots moved outside the repository unchanged. Re-keyed on 1 Dec 2026 when the hash was split from the shared unit (was sha256:c98da7683e8590a3d9b5cc74a7672f20664ae6bf6bc5c9b15225849013596d7b); the review and screenshots are unchanged.",
-  "date": "2026-12-01",
-  "verdict": "FAIL",
+  "hash": "sha256:707c7504275836894a7b4bcf578286ab9ce4889729252b8613328308b170ee96",
+  "date": "2026-12-13",
+  "verdict": "PASS",
   "reviewer": {
     "role": "checker",
-    "agent": "checker-sweep-07",
-    "run": "a8d69eb6403be986e",
-    "date": "2026-12-01"
+    "agent": "checker-opus-ohio-0-9-2",
+    "run": "40e00fca-3050-4457-b3b4-4b1b1896c173",
+    "date": "2026-12-13"
   },
   "builder": {
-    "agent": "git:c94a2f9"
+    "agent": "git:d7e02b71"
   },
   "samples": [
     "/scorecard/oh/"
   ],
-  "fixSize": "L",
-  "summary": "A long stack of totals tables and caveats with no statement of why Ohio's 340B figures matter, no headline findings, no side panel, a filer table that scrolls sideways at 1366 px and whole-dollar figures mixed with cents.",
+  "summary": "Third review after the claims fixes: the lead, tiles and notes describe only the Total cells read; the small lines now count Totals and payer cells of 0; the $4.33 billion line is gone. Every page item passes.",
   "rubric": {
     "U1": {
-      "result": "FAIL",
-      "note": "First screen at 1366 (sample1-1366-light-first-screen.png): title, a lede saying the department posts 241 workbooks and how filers are named, the contents list, then 'Totals'. No sentence says why these figures matter or who uses them (no named reader such as hospital 340B managers, legislators or state associations).",
-      "fix": [
-        "src/components/WorkbookStatePage.astro, the lede under the h1: replace the how-the-names-were-read sentence with one or two plain sentences on why Ohio's reports matter (ORC 3701.88, first year of reporting) and who uses them (named readers, e.g. 340B program managers, legislators, the Ohio Hospital Association). Move the HRSA-naming detail to 'Read it with care'."
-      ]
+      "result": "PASS",
+      "note": "First screen at 1366 (1366-light): the lede says the law has each covered entity report and the department posts every report, then names the readers: hospital and health center 340B program staff and people who follow Ohio's reporting law."
     },
     "U2": {
       "result": "PASS",
-      "note": "Filter by name or 340B ID and by kind of entity, and sort the 241-row filer table by in-house acquisition cost, contract pharmacy acquisition cost or contract pharmacy count (headings say 'Select a column heading to sort'); payer bars compare the six payers. Only calendar year 2025 is posted, so no change over time is possible."
+      "note": "Filter by name or 340B ID and by kind; the workbook table sorts on name and three value columns; both totals tables compare channels and payers side by side with a per-dollar column. Calendar year 2025 only, so no change over time."
     },
     "U3": {
-      "result": "FAIL",
-      "note": "The only link to the department's collection and to ORC 3701.88 is in 'Where the workbooks come from' at the foot of a 23,748 px page; the totals and payer tables carry no source link, and a filer's figure reaches its workbook in two steps (row -> filer page -> 'Open the workbook'). No named, dated download of the Ohio totals or filer table is offered on the page (no .csv/.zip href in the HTML).",
-      "fix": [
-        "WorkbookStatePage.astro / WorkbookTotals.astro: put a source line under the tiles and under each totals table linking the department's collection (collection.cloudinary.com/stateofohio/...) with the retrieval date (16 November 2026).",
-        "Add a named, dated download (e.g. 'ohio-340b-2025-workbooks-totals.csv, retrieved 16 Nov 2026') beside 'The filers' table, and a per-row link straight to each workbook file next to the filer page link."
-      ]
+      "result": "PASS",
+      "note": "Under each of the three tables a source line links the department's collection with the retrieval days; two named downloads (filings.csv 139 KB, line_items.csv 8.1 MB) dated 12 December 2026 with SHA-256 matching SOURCE.json; ORC 3701.88 linked in 'Where the workbooks come from'."
     },
     "U4": {
-      "result": "FAIL",
-      "note": "No headline findings: the page opens with four tiles (239 filers, $5.40B, $10.80B, 241 workbooks) and no sentence drawing a point from them. Recomputed: acquisition 1,516,782,949.97 + 659,810,958.20 + 3,228,090,538.30 = $5,404,684,446.47 (tile $5.40B, correct); payments 3,086,455,404.05 + 1,216,154,659.22 + 6,493,016,277.32 = $10,795,626,340.59 (tile $10.80B, correct). The totals are labelled 'Calculated by ClinX'. A finding such as 'payments received were about twice the acquisition cost' is never stated.",
-      "fix": [
-        "WorkbookStatePage.astro, above the tiles: add two to five findings drawn from the totals (e.g. payments received $10.80B against $5.40B acquisition cost; administered drugs are 60% of acquisition cost; commercial insurance is the largest payer at $2.57B; 41 community health centers among 239 filers), each labelled as calculated by ClinX."
-      ]
+      "result": "PASS",
+      "note": "Four findings tagged Calculated by ClinX: $2.44, $10.83 billion, $4.44 billion, 60.0%. Recomputed from v0.9.2: 10,827,788,029.26 / 4,441,029,303.25 = 2.438; 6,493,016,277.32 / 10,827,788,029.26 = 59.97%; the 51 Totals of 0 against 334,803,240.77 of cost (8, 1, 42). The lead is one figure, one sentence and one qualifying sentence."
     },
     "U5": {
-      "result": "FAIL",
-      "note": "Headings exist ('By how the drug reached the patient', 'By payer', 'Filers by kind of entity'), but the words around them describe method, not a point: 'Each figure adds one cell from each workbook...', 'These bars add each payer's cells...', 'This is a count of filers.' The 'Cells' column of the payer tables repeats 'Calculated by ClinX. Adds 696 cells from 239 workbooks...' on all 12 rows.",
-      "fix": [
-        "WorkbookTotals.astro: replace each intro paragraph with the point of its table (which way the money leans, which payer dominates).",
-        "Move the per-row 'Calculated by ClinX. Adds N cells...' text out of the payer tables into one note under each table (or a hover/details), so the rows read as figures."
-      ]
+      "result": "PASS",
+      "note": "Each section heading is followed by its point (administered drugs 50.6% of cost; commercial insurance 40.4% of payer payments; community health centers 41 of 239); one note per table replaces the per-row cells text."
     },
     "S1": {
-      "result": "FAIL",
-      "note": "Gaps between sibling blocks at 1366 (measure.json gapHistogram): 56 px between sections (5), but 16, 24, 28 and 32 px between blocks of one kind inside Totals; the h3 'By how the drug reached the patient' sits about 8 px under the note above it (sample1-1366-light.png), while 'By payer' sits about 16 px under its note.",
-      "fix": [
-        "src/styles/workbook.css: give every block inside .wb-totals one gap token (var(--s6), 32 px) via a flex/grid gap on the section, and give each h3 sub-heading the same margin-top (var(--s6))."
-      ]
+      "result": "PASS",
+      "note": "Measured in the browser: every section to section gap 56 px at 1366 and 32 px at 375 (6 each); every block to block gap inside a section 32 px at 1366 and 24 px at 375 (11 each); the Maine page measures the same 56/32 and 32/24."
     },
     "S2": {
-      "result": "FAIL",
-      "note": "Note distances (noteGaps): note under the tiles ul.stats.wb-tiles 24 px; notes under the four table-wrap blocks 16 px. Not equal.",
-      "fix": [
-        "src/styles/workbook.css: set the margin-top of p.small.muted after .wb-tiles to the same 16 px (var(--s4)) used under .table-wrap, or both to one token."
-      ]
+      "result": "PASS",
+      "note": "No note sits under a block at its own distance: the tool finds no p.small.muted notes; table notes are inside the kit's figure (k-noted) at the kit's one spacing, and every block after a table sits 32 px below it."
     },
     "S3": {
-      "result": "FAIL",
-      "note": "No right-side panel (asideNav false): the 'Ohio on ClinX' links sit at the foot of the page instead. The hero leaves the right 40% of the first screen empty and the contents list fills only 735 of 1,118 px, with column 2 holding two items against three. Payer tables are a bordered card inside the section with a second column of boxed text, close to a box in a box.",
-      "fix": [
-        "WorkbookStatePage.astro: add the section's right-side panel (way back to the Scorecard, other states with reports, Ohio laws/bills/calendar) as on the health-center state pages, and remove the foot-of-page 'Ohio on ClinX' block.",
-        "Use the empty right of the hero for the findings or a visual; let the contents list run full width in three columns or as one column."
-      ]
+      "result": "PASS",
+      "note": "Head, findings band, right-side panel (340B Scorecard, states, Ohio pages, on this page) as on /scorecard/me/ and /scorecard/vt/; asideNav true; no box inside a box; the hero's right is filled by the readout cards."
     },
     "T1": {
-      "result": "FAIL",
-      "note": "375 px: scrollWidth 375, no scrolling block (pass). 1366 px: the filer table's div.table-wrap.wide scrolls sideways, scrollWidth 1176 against clientWidth 1118 (measure.json overflow.scrollers).",
-      "fix": [
-        "src/styles/workbook.css: let the filer table fit 1118 px: table-layout: fixed with set widths (name 30%, ID 12%, kind 18%, three value columns 13% each), allow the 340B ID cell to wrap, and shorten 'In-house acquisition cost' / 'Contract pharmacy acquisition cost' headings."
-      ]
+      "result": "PASS",
+      "note": "scrollWidth 375 at 375 and 1366 at 1366, no element scrolls sideways (overflow.scrollers empty) with the new lines; tables 824 px at 1366, 343 px at 375."
     },
     "T2": {
-      "result": "FAIL",
-      "note": "Filer table (sample1-1366-light.png): the three value columns differ in width (about 85, 95 and 55 px), headings wrap to two lines with sort icons, and amounts mix whole dollars and cents in one column ($14,012,475 above $162,730.79), so figures do not line up on the decimal. At 375 the 6-column table is restructured to stacked lines (good); kind-of-entity table is fine.",
-      "fix": [
-        "workbook.css: give the three value columns of the filer table one width and font-variant-numeric: tabular-nums; right-align headings over them.",
-        "src/lib/money.ts (or the filer-table formatter in WorkbookStatePage.astro): always print two decimals so the column aligns."
-      ]
+      "result": "PASS",
+      "note": "Small lines ('8 with a Total of 0', '32 cells of 0') sit under their figures at 13 px and wrap inside the cell at 375 (clip of #table-channels, 375 dark); help text sits in the key under each table. Money columns 176 px and 136 px; per-dollar column holds bar and figure; tabular numerals, right-aligned; tables become lines at 375."
     },
     "D1": {
-      "result": "FAIL",
-      "note": "measure.json dollars: 203 with cents, 0 long tails. The filer table mixes whole-dollar and cent figures in the same columns: $14,012,475, $78,328, $4,913, $7,321 beside $162,730.79, $9,764.99, $5,736,083.64. The tiles round to billions ($5.40B) and say the table below gives each to the cent, which is acceptable; the filer table is not.",
-      "fix": [
-        "Format every dollar on the page with two decimals ($14,012,475.00) via src/lib/money.ts, keeping the one note that downloads keep figures as filed."
-      ]
+      "result": "PASS",
+      "note": "511 dollar figures with cents, no long tails; totals to the cent; filed whole-dollar figures shown with .00, and the page says the downloads keep each figure as the agency published it."
     },
     "D2": {
       "result": "PASS",
-      "note": "jsOff: text length 33,392 with scripts, 32,990 without (the difference is the filter count line and sort controls); figuresMissingWithoutJs is empty. All 241 rows, tiles and payer tables are in the HTML (checked with curl)."
+      "note": "JavaScript off against on (main text compared line by line): only the filter's labels and the '241 workbooks' count are missing without scripts; every figure, small line, all 241 rows, the four findings and the source lines are in the HTML."
     },
     "D3": {
-      "result": "FAIL",
-      "note": "Reachable from home in one click (href=\"/scorecard/oh/\" on / and on /scorecard/). But the page has no right-side panel with the way back and the sibling choices (other states' reports): asideNav false on both widths; siblings are only in the foot block.",
-      "fix": [
-        "WorkbookStatePage.astro: add the right-side panel with 'Back to the 340B Scorecard' and the other states with reports (RI, VT, MN, ID, ...), matching the section's panel on other state pages."
-      ]
+      "result": "PASS",
+      "note": "In the 340B menu and the Scorecard side panel, two clicks from the home page; the side panel gives the way back, the other states and the other Ohio pages."
     },
     "D4": {
       "result": "N/A",
-      "note": "The page is Ohio's own report; it does not ask the reader to pick a state."
+      "note": "The page does not ask the reader to pick a state; the side panel lists the states."
     },
     "Q1": {
-      "result": "FAIL",
-      "note": "Beside /registry/ (sample1-1366-light-first-screen.png in refs): the registry opens with a dark hero, one huge figure (232,731) and four readout cards, and a numbered chapter bar. Ohio opens with a grey lede and a plain contents list; its tiles have no annotation, the only visuals are thin bar tracks in tables, and the page runs 23,748 px of tables. Typography (Bricolage headings) matches; hierarchy, annotation and a point-carrying visual are plainly below.",
-      "fix": [
-        "Rebuild the top of WorkbookStatePage.astro as a hero with one lead figure (payments vs acquisition cost) and annotated readout cards, followed by one visual that carries the point (e.g. stacked payer bars for acquisition vs payments), before the tables."
-      ]
+      "result": "PASS",
+      "note": "1366 first screens beside /registry/ and /writing/whose-pharmacies/: the same head, data-as-of line, large lead figure with three readout cards and Calculated by ClinX tags, then bar-annotated tables; nothing on it is plainly below them."
     },
     "Q2": {
-      "result": "FAIL",
-      "note": "Radii in use (measure.json): 999px on 29 elements (340B nav button, pager-style links, skip link), 20px on 8 (ul.nav-panel, cards), 14px on 11 (contents summaries, links), 50% on span.dot, plus 8px and 6px. The select controls lose their chevron (console: CSP refuses the data: SVG background image), so the 'Kind of entity' select and the text input do not read as one control family.",
-      "fix": [
-        "src/styles/tokens.css :root: move --r-md (14px) to 8px and --r-lg (20px) to 10px, or point workbook.css/scorecard.css cards (.wb-tiles, table cards, ul.nav-panel, the 'On this page' summary) at 8-10px values.",
-        "Replace var(--pill) (999px) on the pager's 'All Ohio workbooks' link, the 340B nav button and the skip link with 6px; drop the filled 50% span.dot before the breadcrumb.",
-        "src/styles/workbook.css (filter select): replace the data: SVG background chevron with an inline element or a 'self'-hosted image, since CSP img-src 'self' blocks it; give the input and select one height."
-      ]
+      "result": "PASS",
+      "note": "Radii in use 4, 6, 8 and 10 px (measure.json); the input, select and buttons are 44 px high with 6 px corners; tags are 4 px rectangles; no pills or filled circles."
     },
     "Q3": {
       "result": "PASS",
-      "note": "Light and dark at 1366 and 375 (sample1-*-dark.png): lowContrastCount 0 in both themes; bar tracks, tables and tiles switch to dark surfaces; no box left in light colours."
+      "note": "lowContrast 0 in all four views; small lines rgb(169,173,207) at 13 px on the dark ground; no light box left in 1366-dark or 375-dark."
     },
     "Q4": {
-      "result": "FAIL",
-      "note": "Said more than once: 'The figures are what the filers reported, and ClinX has not audited them' (Totals) repeated in 'Read it with care'; 'shown to the cent' in the lede and again under the tiles; the per-row 'Calculated by ClinX. Adds N cells...' is repeated 12 times. Sentences that only explain the page: 'Select a column heading to sort', 'The table below gives each one to the cent', 'The full width of a track is the sum of the rows in the table' (twice).",
-      "fix": [
-        "WorkbookStatePage.astro / WorkbookTotals.astro: keep the not-audited line once (Totals), the to-the-cent line once (note under the first table), drop the 'full width of a track' notes and the 'Select a column heading' line (use a visible sort affordance)."
-      ]
+      "result": "PASS",
+      "note": "Short and plain; the added lines are four to six words. The retrieval sentence gives the East Coast days. Nothing said twice beyond the tiles' 'The totals below' link."
     }
   },
   "shots": {
     "1366-light": {
-      "path": "templates/scorecard/oh/index/e9e18f41f04b/1366-light.jpg",
-      "sha256": "sha256:34e3d669ca4f71c78ca1d5e8f7abd6498da80a9d60f84a06b2ed5f0406b67070"
+      "path": "templates/scorecard/oh/index/707c75042758/1366-light.jpg",
+      "sha256": "sha256:5bb2518b2321146a9347be2c2d4d715371742d1ac849223d385adad89f8a218b"
     },
     "1366-dark": {
-      "path": "templates/scorecard/oh/index/e9e18f41f04b/1366-dark.jpg",
-      "sha256": "sha256:458cc60cf79e4a64ea48255b24fd6b81be754ddc39bb60243cd694d7c5bed1da"
+      "path": "templates/scorecard/oh/index/707c75042758/1366-dark.jpg",
+      "sha256": "sha256:4cfc54c229c383896fe7e2a2a460e2f68b7df08e560a4a624b1f9f27f8660547"
     },
     "375-light": {
-      "path": "templates/scorecard/oh/index/e9e18f41f04b/375-light.jpg",
-      "sha256": "sha256:0ee9f49f3de0b598f096461a42afcbc9e67840e16e6c91b2d6af72ff81e3d32d"
+      "path": "templates/scorecard/oh/index/707c75042758/375-light.jpg",
+      "sha256": "sha256:f2fbf53ca186b2f460b4f1f1ecf3ccaacd6c445f03604f1b18f8901c27ea8ef3"
     },
     "375-dark": {
-      "path": "templates/scorecard/oh/index/e9e18f41f04b/375-dark.jpg",
-      "sha256": "sha256:a2e4b6e6092c7745fcb51464e83071dcd4bb1bd7af028104daf7f653a3c93a91"
+      "path": "templates/scorecard/oh/index/707c75042758/375-dark.jpg",
+      "sha256": "sha256:269ee3b18e36c7bf50f3bfed7a38ffc31d56ab0b7e55f26821c37f2ca6ae809d"
     }
   }
 }

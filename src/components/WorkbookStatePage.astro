@@ -1,24 +1,28 @@
 ---
-import '../styles/home.css';
-import '../styles/scorecard.css';
-import '../styles/workbook.css';
-import Base from '../layouts/Base.astro';
-import OnPage from './OnPage.astro';
-import PageHead from './PageHead.astro';
-import { stateReportTitle } from '../lib/state-pages';
-import StatePages from './StatePages.astro';
-import WorkbookTotals from './WorkbookTotals.astro';
-import { buildWorkbookViews, formatDate, getDataset, sharedValue } from '../lib/data';
+import KPage from './kit/KPage.astro';
+import KHead from './kit/KHead.astro';
+import KSection from './kit/KSection.astro';
+import KTable from './kit/KTable.astro';
+import KFilter from './kit/KFilter.astro';
+import KNoted from './kit/KNoted.astro';
+import KLinks from './kit/KLinks.astro';
+import KFacts from './kit/KFacts.astro';
+import KDownloads from './kit/KDownloads.astro';
+import ScorecardSide from './scorecard/ScorecardSide.astro';
+import { stateReportTitle } from '../lib/state-report-title';
+import { buildWorkbookViews, dayOf, formatDate, getDataset, sharedValue, type WorkbookView } from '../lib/data';
 import { workbookFormSpec } from '../lib/forms';
+import { type Cell, type Finding } from '../lib/kit';
 import { numberWord, numberWordCap } from '../lib/site';
 import { STATE_REGISTRY, stateName } from '../lib/states';
-import { showCell } from '../lib/workbook';
-import { repeatedFilers } from '../lib/workbook-totals';
+import { roundDecimal, showCell, type ShownCell } from '../lib/workbook';
+import { CHANNELS, PAYERS, SUM_SCALE, countedWorkbooks, payerCellsAgree, readCell, repeatedFilers, sumCells, type SumResult } from '../lib/workbook-totals';
+import { retrievalDays } from '../lib/retrieval-days';
 
 /**
- * A state whose covered entities each send an Excel workbook (Ohio): the list of the workbooks, with
- * HRSA's name for each filer, its 340B ID, what kind of entity it is and a few cells of its workbook,
- * under totals that ClinX adds from the filers' own cells. Nothing is ranked.
+ * A state whose covered entities each send an Excel workbook (Ohio): what the filers' own figures add
+ * up to, by how the drug reached the patient and by payer, who filed, and the list of the workbooks with
+ * HRSA's name for each filer. ClinX adds the filers' cells; it ranks no filer.
  */
 interface Props {
   code: string;
@@ -32,142 +36,333 @@ const spec = workbookFormSpec(sharedValue(views.map((v) => v.filing.form), `${na
 const year = sharedValue(views.map((v) => v.filing.reportingYear), `${name}: year`);
 const entry = STATE_REGISTRY[code];
 const listDate = sharedValue(views.map((v) => v.entities[0]!.entity.hrsaListDate), `${name}: HRSA list date`);
+const { counted, leftOut, rule } = countedWorkbooks(views);
 
+// The day each workbook was retrieved, oldest first, with how many on each day. A workbook the agency replaced is retrieved again.
+const days = retrievalDays(views.map((v) => v.filing.retrievedAt));
+const noun = (n: number): string => (n === 1 ? spec.noun : spec.nounPlural);
+const retrieved = days.length === 1 ? formatDate(days[0]!.day) : days.map((d) => `${formatDate(d.day)} (${d.count} ${noun(d.count)})`).join(' and ');
+const lastDay = formatDate(days.at(-1)!.day);
+const collection = entry?.sources?.find((s) => /collection/i.test(s.label));
+if (!collection) throw new Error(`${name}: the registry names no collection of the ${spec.nounPlural}`);
+const source = { href: collection.href, label: `The ${spec.agency}'s collection of the ${spec.nounPlural}`, date: `retrieved ${days.map((d) => formatDate(d.day)).join(' and ')}` };
+
+// ---- Sums: exact, from the filers' own cells ----
+const UNIT = 10n ** BigInt(SUM_SCALE);
+/** A sum in cents, for a bar's length and for sorting only; the text is always the exact sum. */
+const centsOf = (s: SumResult): number => Number((s.value * 100n + UNIT / 2n) / UNIT);
+/** One part of a whole, as a percentage to one decimal. */
+const pct = (part: bigint, whole: bigint): string => {
+  const tenths = (part * 1000n + whole / 2n) / whole;
+  return `${tenths / 10n}.${tenths % 10n}%`;
+};
+/** A sum in billions, rounded to ten million dollars. */
+const billions = (s: SumResult): string => {
+  const hundredths = (s.value * 100n + (1_000_000_000n * UNIT) / 2n) / (1_000_000_000n * UNIT);
+  return `$${hundredths / 100n}.${String(hundredths % 100n).padStart(2, '0')} billion`;
+};
+const leftLine = (s: SumResult): string | undefined => {
+  const n = s.left.empty + s.left.words + s.left.withheld;
+  return n === 0 ? undefined : `${n} ${n === 1 ? 'cell' : 'cells'} left out`;
+};
+const sumCell = (s: SumResult): Cell => {
+  const sub = leftLine(s);
+  return { text: s.shown, value: centsOf(s), ...(sub ? { sub } : {}) };
+};
+
+// How a drug reached the patient: each workbook's own Total cell, and all three together.
+const channels = CHANNELS.map((ch) => ({ ch, cost: sumCells(counted, [[ch.cost, 'total']]), paid: sumCells(counted, [[ch.paid, 'total']]) }));
+const allCost = sumCells(counted, CHANNELS.map((ch) => [ch.cost, 'total'] as const));
+const allPaid = sumCells(counted, CHANNELS.map((ch) => [ch.paid, 'total'] as const));
+const administered = channels.find((c) => c.ch.id === 'administered')!;
+// The way of dispensing that is the smallest part of both the cost and the payments, if one is.
+const least = (key: 'cost' | 'paid') => channels.reduce((a, b) => (b[key].value < a[key].value ? b : a));
+const smallest = least('cost') === least('paid') ? least('cost') : null;
+// The way of dispensing with the most payments for each dollar of cost (compared exactly, by cross-multiplying).
+const mostPerDollar = channels.reduce((a, b) => (b.paid.value * a.cost.value > a.paid.value * b.cost.value ? b : a));
+/**
+ * Pairs of cells (one workbook's cost cell and its payments cell) that report a cost above zero and payments of
+ * exactly zero. They stay in every sum; a figure per dollar of cost says how many it counts.
+ */
+type Pair = readonly [costSchedule: string, paidSchedule: string, line: string];
+const noPayments = (pairs: readonly Pair[]): { count: number; cost: bigint } => {
+  let count = 0;
+  let cost = 0n;
+  for (const [c, p, line] of pairs) {
+    for (const v of counted) {
+      const spent = readCell(v.cell(c, line));
+      const paid = readCell(v.cell(p, line));
+      if (spent.kind === 'figure' && spent.value > 0n && paid.kind === 'figure' && paid.value === 0n) {
+        count += 1;
+        cost += spent.value;
+      }
+    }
+  }
+  return { count, cost };
+};
+const channelPairs = (ch: (typeof CHANNELS)[number], line = 'total'): Pair => [ch.cost, ch.paid, line];
+const allNoPay = noPayments(CHANNELS.map((ch) => channelPairs(ch)));
+/** Dollars of payments for each dollar of acquisition cost, to the cent; empty where there is no cost to divide by. */
+const perDollarCell = (paid: SumResult, cost: SumResult, pairs: readonly Pair[], zeroWord = 'with a Total of 0'): Cell => {
+  if (cost.value <= 0n || paid.value < 0n) return '';
+  const cents = (paid.value * 100n + cost.value / 2n) / cost.value;
+  const zero = noPayments(pairs).count;
+  return { text: `$${cents / 100n}.${String(cents % 100n).padStart(2, '0')}`, value: Number(cents), ...(zero > 0 ? { sub: `${zero} ${zeroWord}` } : {}) };
+};
+const perDollar = (perDollarCell(allPaid, allCost, []) as { text: string }).text;
+/** A sum in millions, rounded to a tenth of a million. */
+const millions = (value: bigint): string => {
+  const tenths = (value * 10n + (1_000_000n * UNIT) / 2n) / (1_000_000n * UNIT);
+  return `$${tenths / 10n}.${tenths % 10n} million`;
+};
+
+// By payer: the payer cells of the three kinds of dispensing, added together, and the Indeterminate column.
+const NOT_STATED = 'Payer not stated';
+const payers = [
+  ...PAYERS.map((p) => ({
+    label: p.label,
+    cost: sumCells(counted, CHANNELS.map((ch) => [ch.cost, p.line] as const)),
+    paid: sumCells(counted, CHANNELS.map((ch) => [ch.paid, p.line] as const)),
+    pairs: CHANNELS.map((ch) => channelPairs(ch, p.line)),
+  })),
+  {
+    label: NOT_STATED,
+    cost: sumCells(counted, [[CHANNELS[1]!.cost, 'indeterminate']]),
+    paid: sumCells(counted, [[CHANNELS[1]!.paid, 'indeterminate']]),
+    pairs: [channelPairs(CHANNELS[1]!, 'indeterminate')],
+  },
+];
+const payerPaid = payers.reduce((s, p) => s + p.paid.value, 0n);
+const leadPayer = payers.filter((p) => p.label !== NOT_STATED).reduce((a, b) => (b.paid.value > a.paid.value ? b : a));
+const agree = payerCellsAgree(counted);
+
+// Filers counted in the totals, by the kind of entity HRSA lists for the first 340B ID of each workbook: most first.
 const NOT_LISTED = "Not in HRSA's list";
+const kindOf = (v: WorkbookView): string => (v.entities[0]!.kindName !== '' ? v.entities[0]!.kindName : NOT_LISTED);
+const kindCounts = new Map<string, number>();
+for (const v of counted) kindCounts.set(kindOf(v), (kindCounts.get(kindOf(v)) ?? 0) + 1);
+const kinds = [...kindCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'en'));
 
-// A filer with more than one workbook on the state's site: the rows show the file name so they can be told apart.
+// ---- The list of the workbooks ----
 const repeated = repeatedFilers(views);
 const repeatedIds = new Set(repeated.flatMap((g) => g.views.map((v) => v.filing.filingId)));
-
-// The three cells the list shows: whole cells of each workbook, never added.
-const cellOf = (v: (typeof views)[number], schedule: string, line: string, unit: 'usd' | 'count') => showCell(v.cell(schedule, line), unit);
-const rows = views.map((v) => {
-  const inHouse = cellOf(v, 'in_house_acquisition_cost', 'total', 'usd');
-  const contract = cellOf(v, 'contract_acquisition_cost', 'total', 'usd');
-  const pharmacies = cellOf(v, spec.pharmacies.schedule, spec.pharmacies.line, 'count');
-  // A workbook whose ID is not in HRSA's list has no kind; the list and the filter say so in words.
-  const listed = v.entities[0]!.kindName !== '';
-  const kind = listed ? v.entities[0]!.kindName : NOT_LISTED;
-  const search = [v.name, ...v.entities.flatMap((e) => [e.id, e.entity.opaisIdsAsFiled]), v.filing.sourceFile].join(' ').toLowerCase();
-  return { v, inHouse, contract, pharmacies, kind, listed, search };
+const withCommas = (digits: string): string => digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+/** A cell of dollars to the cent, so the figures of a column line up; a figure filed with more decimals is rounded to two. */
+const dollarCell = (c: ShownCell): Cell => {
+  if (c.kind !== 'figure') return c.text;
+  const rounded = roundDecimal(c.sort, 2)!;
+  const negative = rounded.startsWith('-');
+  const [whole, cents = '00'] = (negative ? rounded.slice(1) : rounded).split('.');
+  return { text: `${negative ? '-' : ''}$${withCommas(whole!)}.${cents.padEnd(2, '0')}`, value: Number(rounded) };
+};
+const countCell = (c: ShownCell): Cell => (c.kind === 'figure' ? { text: c.text, value: Number(c.sort) } : c.text);
+const facetOf = (kind: string): string => kind.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const shownName = (v: WorkbookView): string => (v.name !== '' ? v.name : v.entities[0]!.id);
+const byName = (a: WorkbookView, b: WorkbookView): number => shownName(a).localeCompare(shownName(b), 'en', { sensitivity: 'base', numeric: true });
+const listed = [...views].sort(byName);
+const filerRows = listed.map((v): Record<string, Cell> => {
+  const ids = v.entities.map((e) => e.id).join(', ');
+  const file = repeatedIds.has(v.filing.filingId) ? ` · file ${v.filing.sourceFile}` : '';
+  return {
+    name: { text: shownName(v), href: v.path, sub: `${kindOf(v)} · 340B ID ${ids}${file}` },
+    inHouse: dollarCell(showCell(v.cell('in_house_acquisition_cost', 'total'), 'usd')),
+    contract: dollarCell(showCell(v.cell('contract_acquisition_cost', 'total'), 'usd')),
+    pharmacies: countCell(showCell(v.cell(spec.pharmacies.schedule, spec.pharmacies.line), 'count')),
+  };
 });
-const kinds = [...new Set(rows.map((r) => r.kind))].sort((a, b) => a.localeCompare(b, 'en'));
-const retrieved = sharedValue(views.map((v) => v.filing.retrievedAt.slice(0, 10)), `${name}: retrieved`);
+const filerFacets = listed.map((v) => ({ kind: facetOf(kindOf(v)) }));
+const filterKinds = [...new Set(listed.map(kindOf))].sort((a, b) => a.localeCompare(b, 'en')).map((k) => ({ value: facetOf(k), label: k }));
+
+// ---- The head's findings: calculated by ClinX from the totals below ----
+const toTable = { href: '#table-channels', label: 'The totals below' };
+const lead = {
+  main: {
+    figure: perDollar,
+    say: `in payments the filers totaled, for each dollar of acquisition cost they reported, all ${numberWord(counted.length)} filers together. That includes ${numberWord(allNoPay.count)} tables whose payments Total is 0 against ${millions(allNoPay.cost)} of cost.`,
+    source: toTable,
+    calculated: true,
+  },
+  rest: [
+    { figure: billions(allPaid), say: 'Total payments for 340B drugs across the three ways of dispensing, rounded to ten million dollars.', source: toTable, calculated: true },
+    { figure: billions(allCost), say: 'Acquisition cost of the same drugs, rounded the same way.', source: toTable, calculated: true },
+    { figure: pct(administered.paid.value, allPaid.value), say: 'of those payments were for drugs administered, for example by infusion or injection.', source: toTable, calculated: true },
+  ] satisfies Finding[],
+};
+
+const parts = [
+  { id: 'by-channel', label: 'By how the drug reached the patient' },
+  { id: 'by-payer', label: 'By payer' },
+  { id: 'who-filed', label: 'Who filed' },
+  { id: 'filers', label: `The ${spec.nounPlural}` },
+  { id: 'read-with-care', label: 'Read it with care' },
+  { id: 'sources', label: `Where the ${spec.nounPlural} come from` },
+  { id: 'downloads', label: 'Downloads' },
+];
+const sizeOfBytes = (bytes: number): string => (bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`);
+const dataDay = formatDate(data.dataDate);
+const download = (file: string, holds: string) => ({ href: `/data/${file}`, file, holds, date: dataDay, size: sizeOfBytes(data.sizes[file]!), sha256: data.hashes[file]! });
+if (dayOf(data.dataDate) < days.at(-1)!.day) throw new Error(`${name}: the dataset is dated before its last ${spec.noun} was retrieved`);
 ---
 
-<Base
+<KPage
+  type="report"
   title={`${stateReportTitle(name)}: ${year} workbooks`}
   crumbs={[{ name: 'Scorecard', path: '/scorecard/' }, { name, path: `/scorecard/${code.toLowerCase()}/` }]}
-  description={`The ${views.length} 340B workbooks the ${spec.agency} posts for ${spec.periodWord} ${year}, one for each covered entity, with HRSA's name for each filer. Each page shows the cells of its workbook, and the state page adds up the filers' own figures.`}
+  description={`What the ${views.length} 340B workbooks the ${spec.agency} posts for ${spec.periodWord} ${year} add up to: acquisition cost and payments received, by how the drug reached the patient and by payer, with every workbook listed under HRSA's name for its filer.`}
 >
-  <PageHead title={stateReportTitle(name)} trail={[{ label: 'Scorecard', href: '/scorecard/' }, { label: `${year} workbooks` }]}>
-    <p class="lede">
-      The {numberWord(views.length)} workbooks the {spec.agency} posts for {spec.periodWord} {year}, one for each covered entity, on the department's template. A workbook prints a 340B ID and no name, so each filer is named as HRSA names it in its list of covered entities read on {formatDate(listDate)}. Each filer's page shows the cells of its workbook, with the figures shown to the cent.
-    </p>
-    <OnPage
-      title={name}
-      items={[
-        { id: 'totals-heading', label: 'Totals' },
-        { id: 'by-payer', label: 'By payer' },
-        { id: 'filers-heading', label: 'The filers' },
-        { id: 'read-with-care', label: 'Read it with care' },
-        ...(entry?.sources ? [{ id: 'sources-heading', label: `Where the ${spec.nounPlural} come from` }] : []),
+  <KHead
+    slot="head"
+    title={stateReportTitle(name)}
+    trail={[{ label: '340B Scorecard', href: '/scorecard/' }, { label: `${spec.periodWord[0]!.toUpperCase()}${spec.periodWord.slice(1)} ${year} ${spec.nounPlural}` }]}
+    why={`${name}'s law has each covered entity report its 340B figures to the ${spec.agency}, which posts every report: ${numberWord(views.length)} ${spec.nounPlural} for ${spec.periodWord} ${year}. Added together, they show the acquisition cost of the filers' 340B drugs and the payments the filers totaled for them.`}
+    reader={`Hospital and health center 340B program staff, and people who follow ${name}'s reporting law,`}
+    use={`use this page to read what the filers' own figures add up to, to find any filer's ${spec.noun}, and to open it at the department.`}
+    updated={lastDay}
+    lead={lead}
+  />
+
+  <KSection id="by-channel" title="By how the drug reached the patient" point={`Drugs administered are ${pct(administered.cost.value, allCost.value)} of the acquisition cost${mostPerDollar === administered ? ' and have the most payments for each dollar of cost' : ''}.${smallest ? ` Drugs ${smallest.ch.label.toLowerCase()} are the smallest part of both cost and payments.` : ''}`}>
+    <KTable
+      id="table-channels"
+      title={`Acquisition cost and payments received, ${numberWord(counted.length)} filers, ${spec.periodWord} ${year}`}
+      columns={[
+        { key: 'drugs', label: 'Drugs' },
+        { key: 'cost', label: 'Acquisition cost' },
+        { key: 'paid', label: 'Payments received', full: "Each workbook's Aggregate Payments Received table, its Total cell; for drugs administered, the table headed TOTAL" },
+        { key: 'per', label: 'Per dollar of cost', full: 'Payments received divided by acquisition cost; the line under a figure counts its tables with a cost above zero and a payments Total of zero', bar: 'max' },
+      ]}
+      rows={[
+        ...channels.map((c): Record<string, Cell> => ({
+          drugs: c.ch.label,
+          cost: sumCell(c.cost),
+          paid: sumCell(c.paid),
+          per: perDollarCell(c.paid, c.cost, [channelPairs(c.ch)]),
+        })),
+        { drugs: 'All three', cost: sumCell(allCost), paid: sumCell(allPaid), per: perDollarCell(allPaid, allCost, CHANNELS.map((ch) => channelPairs(ch))) },
+      ]}
+      width="wide"
+      source={source}
+    >
+      <Fragment slot="note">
+        {`Calculated by ClinX: each amount adds the Total cell of one table from each of the ${numberWord(counted.length)} ${spec.nounPlural}. For drugs administered, the payments table read is the template's TOTAL table, which sits beside its Actual and Estimated payments tables. A cell left out is empty, holds words where a figure belongs, or is withheld. `}
+      </Fragment>
+    </KTable>
+  </KSection>
+
+  <KSection id="by-payer" title="By payer" point={`${leadPayer.label} accounts for ${pct(leadPayer.paid.value, payerPaid)} of the payments in this table, more than any other payer.`}>
+    <KTable
+      id="table-payers"
+      title={`Acquisition cost and payments by payer, ${spec.periodWord} ${year}`}
+      columns={[
+        { key: 'payer', label: 'Payer' },
+        { key: 'cost', label: 'Acquisition cost' },
+        { key: 'paid', label: 'Payments received', full: "The payer's cells in each workbook's Aggregate Payments Received tables; for drugs administered, the table headed TOTAL" },
+        { key: 'per', label: 'Per dollar of cost', full: "Payments received divided by acquisition cost; the line under a figure counts the payer's payment cells holding 0 where its cost cell holds more", bar: 'max' },
+      ]}
+      rows={payers.map((p): Record<string, Cell> => ({
+        payer: p.label === NOT_STATED ? { text: p.label, sub: 'The Indeterminate column of the contract pharmacy tables' } : p.label,
+        cost: sumCell(p.cost),
+        paid: sumCell(p.paid),
+        per: perDollarCell(p.paid, p.cost, p.pairs, 'cells of 0'),
+      }))}
+      width="wide"
+      source={source}
+    >
+      <Fragment slot="note">
+        {`Calculated by ClinX: each amount adds a payer's cells across the three ways of dispensing. A filer's payer cells do not always add to its own Total cell: in ${agree.differ} of the ${agree.compared.toLocaleString('en-US')} tables where the Total and all five payer cells hold figures, they differ by more than a tenth of a cent. ClinX has corrected none of them, so this table does not add to the totals above. `}
+      </Fragment>
+    </KTable>
+  </KSection>
+
+  <KSection id="who-filed" title="Who filed" point={`The ${numberWord(counted.length)} filers counted above, by the kind of entity HRSA lists for the first 340B ID in each workbook.${kinds[0]![0] !== NOT_LISTED ? ` ${kinds[0]![0]}s are the largest group, ${kinds[0]![1]} of the ${counted.length}.` : ''}`}>
+    <KTable
+      id="table-kinds"
+      title={`Filers counted in the totals, by kind of entity`}
+      columns={[
+        { key: 'kind', label: 'Kind of entity' },
+        { key: 'filers', label: 'Filers', bar: 'max' },
+      ]}
+      rows={kinds.map(([kind, n]): Record<string, Cell> => ({ kind, filers: { text: n.toLocaleString('en-US'), value: n } }))}
+      width="narrow"
+      source={{ href: '/data/entities.csv', label: "HRSA's list of covered entities, as the dataset holds it (entities.csv)", date: `read ${formatDate(listDate)}` }}
+    >
+      <Fragment slot="note">The kind is read from the letters at the start of the workbook's first 340B ID as HRSA spells it; a workbook that names more than one ID counts once. The words are ClinX's plain descriptions of those letters.{' '}</Fragment>
+    </KTable>
+  </KSection>
+
+  <KSection id="filers" title={`The ${spec.nounPlural}`} point={`One row for each of the ${numberWord(views.length)} ${spec.nounPlural}, A to Z by the name HRSA gives the filer, with three cells of each.`}>
+    <KFilter
+      list="table-filers-rows"
+      label="Name or 340B ID"
+      things={spec.nounPlural}
+      selects={[{ key: 'kind', label: 'Kind of entity', all: 'All kinds', options: filterKinds }]}
+    />
+    <KTable
+      id="table-filers"
+      title={`The ${numberWord(views.length)} ${name} ${spec.nounPlural} for ${year}: three cells of each`}
+      columns={[
+        { key: 'name', label: 'Name', full: "The filer's name in HRSA's list, with its kind of entity and 340B ID", sort: true },
+        { key: 'inHouse', label: 'In-house cost', full: 'Acquisition cost of drugs dispensed in house: the Total cell of the first table', sort: true },
+        { key: 'contract', label: 'Contract cost', full: 'Acquisition cost of drugs dispensed through contract pharmacies: the Total cell of the second table', sort: true },
+        { key: 'pharmacies', label: 'Pharmacies', full: 'Contract pharmacies, the number the filer gives', sort: true },
+      ]}
+      rows={filerRows}
+      facets={filerFacets}
+      sorted={{ key: 'name', dir: 'ascending' }}
+      source={source}
+    >
+      <Fragment slot="note">
+        Amounts are in US dollars, shown to the cent. A cell the filer left empty is empty here.
+        {repeated.length > 0 && ` ${numberWordCap(repeated.length)} ${repeated.length === 1 ? 'filer has' : 'filers have'} ${repeated.every((g) => g.views.length === 2) ? 'two' : 'more than one'} ${spec.nounPlural}, each listed with its file name.`}{' '}
+      </Fragment>
+    </KTable>
+  </KSection>
+
+  <KSection id="read-with-care" title="Read it with care">
+    <KNoted>
+      <p>
+        The figures are what the filers reported, and ClinX has not audited them. Each filer made its {spec.noun} in its own way: some left cells empty, some typed words where a figure goes. An empty cell is left out of a total and counted under the figure; a zero is a figure and is added.
+      </p>
+      <Fragment slot="note">
+        {
+          leftOut.length > 0 && (
+            <>
+              {`Where a filer has ${rule.every((r) => r.group.views.length === 2) ? 'two' : 'more than one'} ${spec.nounPlural}, the totals add the one whose file name is the 340B ID typed inside it and leave out `}
+              {leftOut.map((v, i) => (
+                <>
+                  {i > 0 && (i === leftOut.length - 1 ? ' and ' : ', ')}
+                  <a href={v.path}>{shownName(v)}</a> (file {v.filing.sourceFile})
+                </>
+              ))}
+              .{' '}
+            </>
+          )
+        }
+        <a href="/methods/">Methods</a> sets out how the cells were read.{' '}
+      </Fragment>
+    </KNoted>
+  </KSection>
+
+  <KSection id="sources" title={`Where the ${spec.nounPlural} come from`} {...(entry?.stands ? { point: entry.stands } : {})}>
+    {entry?.sources && <KLinks rows={entry.sources.map((src) => ({ href: src.href, title: src.label }))} />}
+    <KFacts
+      rows={[
+        { label: 'Template', value: spec.templateName },
+        { label: 'Period', value: `${spec.periodWord[0]!.toUpperCase()}${spec.periodWord.slice(1)} ${year}` },
+        { label: 'Retrieved', value: retrieved },
+        { label: 'Filers named from', value: `HRSA's list of covered entities, read on ${formatDate(listDate)}` },
       ]}
     />
-  </PageHead>
+  </KSection>
 
-  <WorkbookTotals views={views} stateName={name} agency={spec.agency} />
+  <KDownloads
+    slot="downloads"
+    asFiled
+    files={[
+      download('filings.csv', `One row per filing in the dataset; ${name}'s rows give each ${spec.noun}'s address at the department and the day it was retrieved`),
+      download('line_items.csv', `One row per cell; ${name}'s rows hold the cells read from each ${spec.noun}, each with its address in the ${spec.noun}`),
+    ]}
+  />
 
-  <section class="section" aria-labelledby="filers-heading">
-    <div class="section-head">
-      <h2 id="filers-heading">The filers</h2>
-      <p>{numberWord(views.length)} {spec.nounPlural}, A to Z by HRSA's name. Select a column heading to sort.</p>
-    </div>
-    {
-      repeated.length > 0 && (
-        <p>
-          {numberWordCap(repeated.length)} {repeated.length === 1 ? 'filer has' : 'filers have'} {repeated.every((g) => g.views.length === 2) ? 'two' : 'more than one'} workbooks on the department's site. The list shows each workbook as posted, with its file name under the name, and ClinX cannot say which one a filer means.
-        </p>
-      )
-    }
-
-    <div class="filer-filter" data-filter hidden>
-      <label>
-        Name or 340B ID
-        <input type="search" data-filter-text autocomplete="off" spellcheck="false" />
-      </label>
-      <label>
-        Kind of entity
-        <select data-filter-kind>
-          <option value="">All kinds</option>
-          {kinds.map((k) => <option value={k}>{k}</option>)}
-        </select>
-      </label>
-    </div>
-    <p class="filer-count" data-filter-count aria-live="polite"></p>
-
-    <div class="table-wrap wide stack filer-list">
-      <table data-sortable data-filter-table role="table">
-        <caption><span>The {numberWord(views.length)} {name} {spec.nounPlural} for {year}: three cells of each</span></caption>
-        <thead role="rowgroup">
-          <tr role="row">
-            <th role="columnheader" scope="col" data-sort="text">Name (HRSA)</th>
-            <th role="columnheader" scope="col" data-sort="text">340B ID</th>
-            <th role="columnheader" scope="col" data-sort="text">Kind of entity</th>
-            <th role="columnheader" scope="col" class="num" data-sort="number">In-house acquisition cost</th>
-            <th role="columnheader" scope="col" class="num" data-sort="number">Contract pharmacy acquisition cost</th>
-            <th role="columnheader" scope="col" class="num" data-sort="number">Contract pharmacies</th>
-          </tr>
-        </thead>
-        <tbody role="rowgroup">
-          {
-            rows.map((r) => (
-              <tr role="row" data-search={r.search} data-kind={r.kind}>
-                <th role="rowheader" scope="row" data-value={r.v.title}>
-                  <a href={r.v.path}>{r.v.name !== '' ? r.v.name : r.v.entities[0]!.id}</a>
-                  {repeatedIds.has(r.v.filing.filingId) && <small class="file-name">File {r.v.filing.sourceFile}</small>}
-                </th>
-                <td role="cell" class="id" data-label="340B ID" data-value={r.v.entities[0]!.id}>{r.v.entities.map((e) => e.id).join(', ')}</td>
-                <td role="cell" class:list={['kind', { unlisted: !r.listed }]} data-label="Kind of entity" data-value={r.kind}>{r.kind}</td>
-                <td role="cell" class:list={['num', { blank: r.inHouse.kind === 'none' }]} data-label="In-house acquisition cost" data-value={r.inHouse.kind === 'figure' ? r.inHouse.sort : ''}>{r.inHouse.text}</td>
-                <td role="cell" class:list={['num', { blank: r.contract.kind === 'none' }]} data-label="Contract pharmacy acquisition cost" data-value={r.contract.kind === 'figure' ? r.contract.sort : ''}>{r.contract.text}</td>
-                <td role="cell" class:list={['num', { blank: r.pharmacies.kind === 'none' }]} data-label="Contract pharmacies" data-value={r.pharmacies.kind === 'figure' ? r.pharmacies.sort : ''}>{r.pharmacies.text}</td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
-    </div>
-    <p class="small muted" data-filter-none hidden>No workbook matches. Clear the filter to see all of them.</p>
-    <p class="small muted">The two acquisition costs are the Total column of the template's first and second sections, in US dollars. Figures are shown to the cent, and the downloads keep each figure exactly as it is written in the file. A cell left empty is left empty here. The workbooks were retrieved on {formatDate(retrieved)}.</p>
-  </section>
-
-  <section class="section" aria-labelledby="read-with-care">
-    <div class="note">
-      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" stroke="currentColor" stroke-width="2"></circle><path d="M10 9v5M10 6v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
-      <div>
-        <p><strong id="read-with-care">Read it with care.</strong> The totals are ClinX's additions of the filers' own figures. The filers reported those figures and ClinX has not audited them. Each filer made its workbook in its own way. Some left cells empty, some typed words where a figure goes, and some wrote in cells the template does not ask for. A zero and an empty cell are different things: a zero is a figure and is added, and an empty cell is left out and counted. Where a filer has more than one workbook, the totals add one of them, and the others are named beside the totals. The filers are listed A to Z by name, and none is ranked or set against another.</p>
-        <p>The kind of entity is read from the letters at the start of the 340B ID as HRSA spells it: CAH is a critical access hospital, FP a Title X family planning clinic. The words are ClinX's plain descriptions of those letters. A count of prescriptions from 1 to 5 is never published, here or in the data files, and a cell marked Withheld stands where one would be. <a href="/methods/">Methods</a> sets out how the cells were read.</p>
-      </div>
-    </div>
-  </section>
-
-  {
-    entry?.sources && entry.stands && (
-      <section class="section" aria-labelledby="sources-heading">
-        <div class="section-head">
-          <h2 id="sources-heading">Where the {spec.nounPlural} come from</h2>
-        </div>
-        <p>{entry.stands}</p>
-        <div class="btn-row">
-          {entry.sources.map((src) => <a class="btn ghost" href={src.href}>{src.label}</a>)}
-        </div>
-      </section>
-    )
-  }
-  <StatePages code={code} class="state-pages-foot" />
-</Base>
-
-<script>
-  import '../scripts/filter-table';
-</script>
+  <ScorecardSide slot="aside" code={code} parts={parts} />
+</KPage>

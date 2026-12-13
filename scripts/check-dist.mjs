@@ -710,7 +710,6 @@ for (const f of files) if (statSync(f).size > MAX_FILE_BYTES) fail(urlOf(f), `is
 
 // Every state's 340B report page in the Scorecard (/scorecard/<two letters>/) is titled the same way, in the window's
 // title and in its heading: "<State> 340B report" (src/lib/state-report-title.ts). A state added later is held to it too.
-// Ohio's page (the workbook layout) keeps "<State> 340B hospital report" until its own page pass moves it.
 {
   const decode = (text) => text.replace(/&#39;|&#x27;/g, "'").replace(/&amp;/g, '&').replace(/<[^>]+>/g, '').trim();
   const dir = join(dist, 'scorecard');
@@ -722,8 +721,8 @@ for (const f of files) if (statSync(f).size > MAX_FILE_BYTES) fail(urlOf(f), `is
     const title = decode(html.match(/<title>([^<]*)<\/title>/)?.[1] ?? '');
     const h1 = decode(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? '');
     const where = `/scorecard/${st}/`;
-    const titled = st === 'oh' ? /^[A-Z][A-Za-z .]+ 340B hospital report$/ : /^[A-Z][A-Za-z .]+ 340B report$/;
-    if (!titled.test(h1)) fail(where, `the heading must be "<State> ${st === 'oh' ? '340B hospital report' : '340B report'}", not "${h1}"`);
+    const titled = /^[A-Z][A-Za-z .]+ 340B report$/;
+    if (!titled.test(h1)) fail(where, `the heading must be "<State> 340B report", not "${h1}"`);
     else if (!title.startsWith(h1)) fail(where, `the window's title must start with "${h1}", not "${title}"`);
   }
 }

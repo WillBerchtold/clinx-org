@@ -566,16 +566,21 @@ else {
     // The page's kind sections: <section id="<group>"> holds one row per state, its title the state's name.
     const unescape = (t) => t.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
     const kindRows = new Map();
+    const kindMeta = new Map();
     for (const m of scorecard.matchAll(/<section\b[^>]*\bid="([a-z-]+)"[^>]*>([\s\S]*?)<\/section>/g)) {
       if (!REPORTING_GROUP_IDS.includes(m[1])) continue;
       const rows = /<ul class="k-rows"[^>]*>([\s\S]*?)<\/ul>/.exec(m[2])?.[1] ?? '';
       kindRows.set(m[1], [...rows.matchAll(/<span class="k-row-main"><strong>([^<]+)<\/strong>/g)].map((r) => unescape(r[1])));
+      for (const r of rows.matchAll(/<span class="k-row-main"><strong>([^<]+)<\/strong><\/span><span class="k-row-meta">([^<]*)</g)) kindMeta.set(unescape(r[1]), unescape(r[2]));
     }
     if (scorecard && kindRows.size !== REPORTING_GROUP_IDS.length) fail(where, `the Scorecard page has ${kindRows.size} kind sections, not ${REPORTING_GROUP_IDS.length}`);
     const seenStates = new Set();
     for (const st of doc.states ?? []) {
       const at = `${where}: ${st.state}`;
-      if (JSON.stringify(Object.keys(st)) !== JSON.stringify(['state', 'name', 'group', 'on_clinx', 'what_is_public', 'where_it_stands', 'scorecard_url', 'sources'])) fail(at, 'the fields are not the agreed ones');
+      if (JSON.stringify(Object.keys(st)) !== JSON.stringify(['state', 'name', 'group', 'state_report_posted', 'on_clinx', 'read_on', 'what_is_public', 'where_it_stands', 'scorecard_url', 'sources'])) fail(at, 'the fields are not the agreed ones');
+      if (typeof st.state_report_posted !== 'boolean') fail(at, 'state_report_posted is not true or false');
+      else if (st.on_clinx && !st.state_report_posted) fail(at, 'on_clinx is true for a state that has posted no report');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(st.read_on ?? '') || st.read_on > doc.updated) fail(at, 'read_on is not a day on or before "updated"');
       if (!/^[A-Z]{2}$/.test(st.state ?? '') || seenStates.has(st.state)) fail(at, 'not a two-letter state code, or listed twice');
       seenStates.add(st.state);
       if (!REPORTING_GROUP_IDS.includes(st.group)) fail(at, `unknown group ${st.group}`);
@@ -588,6 +593,9 @@ else {
       } else if (st.scorecard_url !== null) fail(at, 'scorecard_url must be null where the Scorecard holds no figures');
       if (!Array.isArray(st.sources) || st.sources.length === 0 || st.sources.some((x) => !text(x.label) || !/^https:\/\/\S+$/.test(x.url ?? ''))) fail(at, 'sources need a label and an https address');
       if (!(kindRows.get(st.group) ?? []).includes(st.name)) fail(at, `is not shown on the Scorecard page under its kind (${st.group})`);
+      // The page's row and the file are written from one entry: a state that has posted a report the Scorecard does not hold says so on its row, and no other does.
+      const meta = kindMeta.get(st.name);
+      if (scorecard && meta !== undefined && !st.on_clinx && /posted by the state/.test(meta) !== st.state_report_posted) fail(at, `the Scorecard row says "${meta}", which disagrees with state_report_posted ${st.state_report_posted}`);
     }
     // The other way: every state the Scorecard page shows under a kind is in the file, under that kind.
     for (const [group, names] of kindRows) for (const name of names) if (!(doc.states ?? []).some((st) => st.name === name && st.group === group)) fail(where, `${name} is on the Scorecard page under ${group} but not in the file under it`);

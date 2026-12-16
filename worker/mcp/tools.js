@@ -462,7 +462,7 @@ export const TOOLS = [
         ...(t.filings ? {} : { filings_held_unknown: FILINGS_UNREAD }),
         about: reporting.about,
         updated: reporting.updated,
-        note: 'A state is listed here when its law requires 340B reports. on_clinx says whether the Scorecard holds figures for the state. The official sources govern. Not legal advice.',
+        note: 'A state is listed here when its law requires 340B reports. state_report_posted says whether the state has posted a report under its law; on_clinx says whether the Scorecard holds figures for the state. The official sources govern. Not legal advice.',
       };
     },
   },
@@ -657,6 +657,8 @@ export const TOOLS = [
                 listed: true,
                 group: reportingHere.group.id,
                 group_label: reportingHere.group.label,
+                state_report_posted: reportingHere.entry.state_report_posted,
+                read_on: reportingHere.entry.read_on,
                 what_is_public: reportingHere.entry.what_is_public,
                 where_it_stands: reportingHere.entry.where_it_stands,
                 on_clinx: reportingHere.entry.on_clinx,

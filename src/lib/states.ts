@@ -87,7 +87,19 @@ export interface StateEntry {
   sources?: readonly StateSource[];
   /** For a live state: a line the state's own page prints about a filer that is not in the scorecard, quoted exactly. */
   listingNote?: { quote: string; label: string; href: string };
+  /**
+   * Whether the state itself has posted a report under its law, as found when its sources were last read.
+   * This is about the state, not about ClinX: a state can post a report that is not in the scorecard yet.
+   */
+  reportPosted: boolean;
+  /** The day (YYYY-MM-DD) this entry's sources were last read. Entries read in the first round, 11 to 16 November 2026, carry its last day. */
+  readOn: string;
+  /** The state's short sentence on the Scorecard's map: the kind of report and its year. It says nothing publicNow does not. */
+  mapNote: string;
 }
+
+/** The last day of the first round of reading the states' sources. */
+const FIRST_ROUND = '2026-11-16';
 
 export const VISIBILITY_LABEL: Readonly<Record<Visibility, string>> = {
   posted: 'Each report posted',
@@ -103,13 +115,17 @@ export const VISIBILITY_LABEL: Readonly<Record<Visibility, string>> = {
  * Only states that are in the dataset, or whose reporting law was read at its source.
  * Each "law" entry was checked against the pages in `sources` between 11 and 16 November 2026;
  * Hawaii and Illinois were added from the dataset's laws table on 15 November 2026, and Illinois,
- * Indiana, Maine, Ohio and Washington were read again on 16 November 2026.
- * This is the one place these facts are typed: the pages, the home page's map note and the open file
- * 340b-reporting-states.json are all written from it.
+ * Indiana, Maine, Ohio and Washington were read again on 16 November 2026. An entry read again later
+ * carries that day in `readOn`.
+ * This is the one place these facts are typed: the Scorecard's rows and map sentences, the state pages
+ * and the open file 340b-reporting-states.json are all written from it, so they cannot disagree.
  */
 export const STATE_REGISTRY: Readonly<Record<string, StateEntry>> = {
   RI: {
     status: 'live',
+    reportPosted: true,
+    readOn: FIRST_ROUND,
+    mapNote: "Each covered entity's own report for calendar year 2025, with every schedule.",
     group: 'own-reports',
     href: '/scorecard/ri/',
     summary: 'Calendar year 2025',
@@ -120,6 +136,9 @@ export const STATE_REGISTRY: Readonly<Record<string, StateEntry>> = {
   },
   CO: {
     status: 'law',
+    reportPosted: false,
+    readOn: FIRST_ROUND,
+    mapNote: 'No 340B figure is known to be public. The first figures were due to the state on July 1, 2026.',
     group: 'not-posted-yet',
     visibility: 'unconfirmed',
     publicNow: 'No 340B figure is known to be public. The first figures were due to the state on July 1, 2026, for fiscal year 2024. Whether the state will print them for each hospital has not been confirmed.',
@@ -131,6 +150,9 @@ export const STATE_REGISTRY: Readonly<Record<string, StateEntry>> = {
   },
   HI: {
     status: 'law',
+    reportPosted: false,
+    readOn: '2026-11-15',
+    mapNote: 'Nothing yet. The first yearly report is due no later than October 1, 2027.',
     group: 'state-totals',
     visibility: 'planned',
     publicNow: 'Nothing yet. The first yearly report of the figures added together is due no later than October 1, 2027.',
@@ -139,6 +161,9 @@ export const STATE_REGISTRY: Readonly<Record<string, StateEntry>> = {
   },
   ID: {
     status: 'live',
+    reportPosted: true,
+    readOn: FIRST_ROUND,
+    mapNote: 'One report for 2025 from the State Controller: all covered entities added together.',
     group: 'state-totals',
     href: '/scorecard/id/',
     summary: "2025 data · statewide totals, from the state's report",
@@ -153,6 +178,9 @@ export const STATE_REGISTRY: Readonly<Record<string, StateEntry>> = {
   },
   IL: {
     status: 'law',
+    reportPosted: false,
+    readOn: FIRST_ROUND,
+    mapNote: 'Nothing is public yet. The first reports can be expected by August 1, 2027.',
     group: 'not-posted-yet',
     visibility: 'none',
     publicNow: 'Nothing is public yet. The first reports to the General Assembly can be expected by August 1, 2027.',
@@ -162,17 +190,25 @@ export const STATE_REGISTRY: Readonly<Record<string, StateEntry>> = {
   },
   IN: {
     status: 'law',
+    reportPosted: true,
+    readOn: '2026-12-16',
+    mapNote: 'One report for 2025 from the Department of Health, of totals only. Not in the scorecard yet.',
     group: 'state-totals',
-    visibility: 'planned',
-    publicNow: 'Nothing yet. On the Department of Health\'s page, the part for these reports says "Coming soon!" and holds no file. It was read on November 16, 2026.',
-    stands: 'Reports are due to the Department of Health by April 1 each year. The law has the department publish a yearly report of the figures added together. None has been posted so far.',
+    visibility: 'totals',
+    publicNow:
+      "The Department of Health's annual 340B report, dated November 15, 2026, for calendar year 2025. It gives the figures of the reporting entities added together and names none. It is on the department's page, read on December 16, 2026. ClinX has not checked its figures and does not show them yet.",
+    stands: "Reports are due to the Department of Health by April 1 each year, for the calendar year before. The law has the department publish a yearly report of the figures added together. It has published one, dated November 15, 2026.",
     sources: [
       { label: 'IC 16-40-6 (Senate Bill 118, 2025)', href: 'https://iga.in.gov/pdf-documents/124/2025/senate/bills/SB0118/SB0118.05.ENRH.pdf' },
+      { label: "The department's report (PDF)", href: 'https://www.in.gov/health/cshcr/files/IDOH%20340B%20Report%20FINAL%2011-15-26.pdf' },
       { label: "The department's page", href: 'https://www.in.gov/health/cshcr/reports-on-healthcare-facilities/' },
     ],
   },
   ME: {
     status: 'live',
+    reportPosted: true,
+    readOn: FIRST_ROUND,
+    mapNote: 'Four totals for the hospitals added together, and two lists of drugs, for fiscal year 2024.',
     group: 'state-totals',
     href: '/scorecard/me/',
     summary: "Fiscal year 2024 · statewide totals and drug lists, from the state's report",
@@ -187,6 +223,9 @@ export const STATE_REGISTRY: Readonly<Record<string, StateEntry>> = {
   },
   MN: {
     status: 'live',
+    reportPosted: true,
+    readOn: FIRST_ROUND,
+    mapNote: "One net 340B revenue figure for each entity the state's reports name, for 2024 and for 2023.",
     group: 'named-in-state-report',
     href: '/scorecard/mn/',
     summary: "2024 data and 2023 data · one figure per entity, from the state's reports",
@@ -201,6 +240,9 @@ export const STATE_REGISTRY: Readonly<Record<string, StateEntry>> = {
   },
   OH: {
     status: 'live',
+    reportPosted: true,
+    readOn: FIRST_ROUND,
+    mapNote: "Each covered entity's report for calendar year 2025, posted as a workbook.",
     group: 'own-reports',
     href: '/scorecard/oh/',
     summary: 'Calendar year 2025 · 241 workbooks',
@@ -215,6 +257,9 @@ export const STATE_REGISTRY: Readonly<Record<string, StateEntry>> = {
   },
   VT: {
     status: 'live',
+    reportPosted: true,
+    readOn: FIRST_ROUND,
+    mapNote: "Each reporting hospital's one-page financial detail for its 2025 fiscal year. The state marks it draft.",
     group: 'own-reports',
     href: '/scorecard/vt/',
     summary: 'Fiscal year 2025 · marked draft by the state',
@@ -234,6 +279,9 @@ export const STATE_REGISTRY: Readonly<Record<string, StateEntry>> = {
   },
   WA: {
     status: 'law',
+    reportPosted: false,
+    readOn: FIRST_ROUND,
+    mapNote: 'No report under the law yet. The law took effect on June 11, 2026.',
     group: 'not-posted-yet',
     visibility: 'partial',
     publicNow:
@@ -258,8 +306,12 @@ export function statesInGroup(group: ReportingGroup): StateTile[] {
   return STATES.filter((s) => STATE_REGISTRY[s.code]?.group === group).sort((a, b) => a.name.localeCompare(b.name, 'en'));
 }
 
-/** The day the facts in the registry were last read at their sources. */
-export const REGISTRY_READ_ON = '2026-11-16';
+/** The first day the registry's sources were read, and the latest day any entry's sources were read again. */
+export const REGISTRY_FIRST_READ = '2026-11-11';
+export const REGISTRY_READ_ON = Object.values(STATE_REGISTRY)
+  .map((e) => e.readOn)
+  .sort()
+  .at(-1)!;
 
 export interface StatesFile {
   about: string;
@@ -269,7 +321,9 @@ export interface StatesFile {
     state: string;
     name: string;
     group: ReportingGroup;
+    state_report_posted: boolean;
     on_clinx: boolean;
+    read_on: string;
     what_is_public: string;
     where_it_stands: string;
     scorecard_url: string | null;
@@ -283,7 +337,8 @@ export interface StatesFile {
  */
 export function statesFile(siteUrl: string): StatesFile {
   return {
-    about: 'The states with a 340B reporting law, grouped by what each state makes public, with what is public today and where to read it.',
+    about:
+      'The states with a 340B reporting law, grouped by what each state makes public, with what is public today and where to read it. state_report_posted says whether the state has posted a report under its law; on_clinx says whether the Scorecard holds its figures. read_on is the day the state\'s sources were last read.',
     updated: REGISTRY_READ_ON,
     groups: REPORTING_GROUPS.map((g) => ({ id: g.id, label: g.label, description: g.description })),
     states: REPORTING_GROUPS.flatMap((g) =>
@@ -294,7 +349,9 @@ export function statesFile(siteUrl: string): StatesFile {
           state: tile.code,
           name: tile.name,
           group: g.id,
+          state_report_posted: e.reportPosted,
           on_clinx: onClinx,
+          read_on: e.readOn,
           what_is_public: e.publicNow,
           where_it_stands: e.stands ?? '',
           scorecard_url: onClinx ? `${siteUrl}${e.href}` : null,
@@ -341,7 +398,12 @@ export function scorecardMapCards(): MapCard[] {
     const entry = STATE_REGISTRY[s.code];
     if (!entry || entry.status === 'none') return [];
     const kind = REPORTING_GROUPS.find((g) => g.id === entry.group)?.label ?? '';
-    const note = entry.status === 'live' ? `In the scorecard. ${kind}. ${entry.summary ?? ''}`.trim() : `Has a 340B reporting law, and is not in the scorecard yet. ${kind}.`;
+    const note =
+      entry.status === 'live'
+        ? `In the scorecard. ${kind}. ${entry.summary ?? ''}`.trim()
+        : entry.reportPosted
+          ? `Has a 340B reporting law. The state has posted a report, which is not in the scorecard yet. ${kind}.`
+          : `Has a 340B reporting law, and is not in the scorecard yet. ${kind}.`;
     return [{ code: s.code, name: s.name, note }];
   });
 }

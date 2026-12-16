@@ -27,6 +27,24 @@
 .atlas-map .reach {
   fill: transparent;
 }
+/* The accent edge of a state the scorecard holds. It lies under the state's own shape, so only its outer half shows,
+   on the state's own outline. It never scales: a scaled copy of an outline grows from the middle of its box and
+   stands off the state's edge, which is what a still picture caught. On arrival it swells twice from that same
+   edge and settles; with reduced motion it is still from the start. */
+.atlas-map.statemap-svg .ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 7;
+  stroke-linejoin: round;
+  transform: none;
+  animation: ring-halo 1.8s var(--ease) 0.7s 2;
+}
+@keyframes ring-halo {
+  45% {
+    stroke-width: 26;
+    stroke-opacity: 0.18;
+  }
+}
 /* The inks: solid for a state the section shows, lines and dots for a lighter kind of the same, a dashed edge for the next. */
 .atlas-map .ink-ground {
   fill: var(--bg);

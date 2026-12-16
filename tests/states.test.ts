@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GROUP_IDS, REPORTING_GROUPS, STATES, STATE_REGISTRY, stateName, statesFile, statesFileText, statesInGroup, statesWith, tileMapSvg } from '../src/lib/states';
+import { GROUP_IDS, REGISTRY_READ_ON, REPORTING_GROUPS, STATES, STATE_REGISTRY, stateName, statesFile, statesFileText, statesInGroup, statesWith, tileMapSvg } from '../src/lib/states';
 
 describe('states', () => {
   it('lists the 50 states and the District of Columbia once each', () => {
@@ -99,9 +99,11 @@ describe('kinds of reporting', () => {
     expect(file.groups.map((g) => g.id)).toEqual([...GROUP_IDS]);
     expect(file.states.length).toBe(Object.keys(STATE_REGISTRY).length);
     for (const st of file.states) {
-      expect(Object.keys(st)).toEqual(['state', 'name', 'group', 'on_clinx', 'what_is_public', 'where_it_stands', 'scorecard_url', 'sources']);
+      expect(Object.keys(st)).toEqual(['state', 'name', 'group', 'state_report_posted', 'on_clinx', 'read_on', 'what_is_public', 'where_it_stands', 'scorecard_url', 'sources']);
       const entry = STATE_REGISTRY[st.state]!;
       expect(st.group).toBe(entry.group);
+      expect(st.state_report_posted).toBe(entry.reportPosted);
+      expect(st.read_on).toBe(entry.readOn);
       expect(st.on_clinx).toBe(entry.status === 'live');
       expect(st.scorecard_url).toBe(st.on_clinx ? `https://clinx.org${entry.href}` : null);
       expect(st.sources.length).toBeGreaterThan(0);
@@ -123,5 +125,66 @@ describe('kinds of reporting', () => {
     expect(Object.keys(STATE_SHAPES).length).toBe(51);
     const svg = atlasMapSvg({ id: 't', title: 'T', desc: 'D', tile: () => ({ tone: 'none' }) });
     expect(svg.split('class="land"').length - 1).toBe(51);
+  });
+});
+
+describe('one dated entry per state', () => {
+  const longDay = (iso: string): string => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+  // Words that say the state has posted nothing under its law.
+  const SAYS_NONE = /\b(nothing yet|nothing is public|none has been posted|none so far|coming soon|no report under the law|no 340B figure is known)\b/i;
+  const SAYS_NOTHING = /\b(nothing|no report|none|no 340B figure)\b/i;
+  const entries = Object.entries(STATE_REGISTRY);
+
+  it('dates every entry and keeps the state posting a report apart from the scorecard holding it', () => {
+    for (const [code, e] of entries) {
+      expect(e.readOn, code).toMatch(/^2026-(11|12)-\d{2}$/);
+      expect(e.mapNote, code).toMatch(/\.$/);
+      if (e.status === 'live') expect(e.reportPosted, `${code} is in the scorecard, so the state has posted a report`).toBe(true);
+      const shown = ['posted', 'named', 'totals'].includes(e.visibility ?? '');
+      expect(shown, `${code}: visibility ${e.visibility} against reportPosted ${e.reportPosted}`).toBe(e.reportPosted);
+    }
+    expect(REGISTRY_READ_ON).toBe(entries.map(([, e]) => e.readOn).sort().at(-1));
+  });
+
+  it('never has the map, the rows or the open file say nothing is posted where the state has posted a report, or the other way', () => {
+    for (const [code, e] of entries) {
+      const texts = { mapNote: e.mapNote, publicNow: e.publicNow, stands: e.stands ?? '' };
+      for (const [field, text] of Object.entries(texts)) {
+        if (e.reportPosted) expect(text, `${code} ${field}`).not.toMatch(SAYS_NONE);
+      }
+      if (!e.reportPosted) {
+        expect(e.mapNote, `${code} mapNote`).toMatch(SAYS_NOTHING);
+        expect(e.publicNow, `${code} publicNow`).toMatch(SAYS_NOTHING);
+      }
+      // A day the entry says a page was read on is the entry's own day.
+      for (const text of Object.values(texts)) for (const m of text.matchAll(/\bread on ([A-Z][a-z]+ \d{1,2}, \d{4})/g)) expect(m[1], code).toBe(longDay(e.readOn));
+    }
+  });
+
+  it('writes the map sentences and the open file from the same entry', async () => {
+    const { scorecardMapNotes } = await import('../src/lib/scorecard-hub');
+    const notes = scorecardMapNotes();
+    expect(notes.map((n) => n.code).sort()).toEqual(Object.keys(STATE_REGISTRY).sort());
+    for (const n of notes) expect(n.text, n.code).toBe(STATE_REGISTRY[n.code]!.mapNote);
+    const file = statesFile('https://clinx.org');
+    expect(file.updated).toBe(REGISTRY_READ_ON);
+    for (const st of file.states) {
+      const e = STATE_REGISTRY[st.state]!;
+      expect(st.what_is_public, st.state).toBe(e.publicNow);
+      expect(st.where_it_stands, st.state).toBe(e.stands);
+      expect(st.state_report_posted, st.state).toBe(e.reportPosted);
+      expect(st.read_on, st.state).toBe(e.readOn);
+    }
+  });
+
+  it('has Indiana as a state that posted a totals report, not in the scorecard', () => {
+    const e = STATE_REGISTRY['IN']!;
+    expect(e.status).toBe('law');
+    expect(e.reportPosted).toBe(true);
+    expect(e.visibility).toBe('totals');
+    expect(e.readOn).toBe('2026-12-16');
+    expect(e.publicNow).toContain('does not show them yet');
+    expect(e.sources?.map((x) => x.href)).toContain('https://www.in.gov/health/cshcr/files/IDOH%20340B%20Report%20FINAL%2011-15-26.pdf');
+    expect(e.sources?.at(-1)?.href).toBe('https://www.in.gov/health/cshcr/reports-on-healthcare-facilities/');
   });
 });

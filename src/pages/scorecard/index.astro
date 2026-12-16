@@ -25,7 +25,7 @@ import { numberWordCap } from '../../lib/site';
 import { LAWS_COMPARED_PATH } from '../../lib/laws-compared';
 import { scorecardHubMapSvg, scorecardMapNotes, scorecardMapWideSvg } from '../../lib/scorecard-hub';
 import { SCORECARD_MAP_KEY } from '../../lib/scorecard-map';
-import { REPORTING_GROUPS, REGISTRY_READ_ON, STATE_REGISTRY, VISIBILITY_LABEL, stateName, statesInGroup, statesWith } from '../../lib/states';
+import { REPORTING_GROUPS, REGISTRY_FIRST_READ, REGISTRY_READ_ON, STATE_REGISTRY, VISIBILITY_LABEL, stateName, statesInGroup, statesWith } from '../../lib/states';
 
 const data = getDataset();
 const views = buildViews(data);
@@ -83,7 +83,9 @@ const withElsewhere = (svg: string): string => (elsewhereLine ? svg.replace('</d
 const mapSvg = withElsewhere(scorecardHubMapSvg('scorecard-map'));
 const mapWide = withElsewhere(scorecardMapWideSvg('scorecard-map-wide'));
 // A law-only row's label. 'partial' is said in full here, so it does not read as figures a reader can open now.
-const lawLabel = (v: keyof typeof VISIBILITY_LABEL): string => (v === 'partial' ? 'Some figures by filer, set by law; none posted yet' : VISIBILITY_LABEL[v]);
+// A state that has posted a report the scorecard does not hold yet says both, apart.
+const lawLabel = (v: keyof typeof VISIBILITY_LABEL, posted: boolean): string =>
+  posted ? `${VISIBILITY_LABEL[v]}, posted by the state; not in the scorecard yet` : v === 'partial' ? 'Some figures by filer, set by law; none posted yet' : VISIBILITY_LABEL[v];
 // The year of reports: each due day the calendar table lists for a state, from the day it was put together to the end of the twelfth month.
 const dueYear = reportYear(getCalendar());
 const dueHref = (code: string): string | undefined => (STATE_REGISTRY[code]?.status === 'live' ? STATE_REGISTRY[code]!.href : undefined);
@@ -103,7 +105,7 @@ const stateRows = (g: (typeof groups)[number]): LinkRow[] =>
     if (!e?.visibility || !e.stands || !e.sources) throw new Error(`State ${s.code} is missing its details`);
     const count = e.status === 'live' ? countIn(s.code) : '';
     // The row gives how many the scorecard holds. The year and the kind of report are in the state's sentence on the map.
-    const held = e.status === 'live' ? `In the scorecard: ${count}` : lawLabel(e.visibility);
+    const held = e.status === 'live' ? `In the scorecard: ${count}` : lawLabel(e.visibility, e.reportPosted);
     // A live state opens its scorecard page. A law-only state opens the last official source: the page where
     // its reports are to appear when the registry lists one (Colorado, Indiana), else the law.
     const href = e.status === 'live' && e.href ? e.href : e.sources[e.sources.length - 1]!.href;
@@ -188,7 +190,7 @@ const sourceRows = (g: (typeof groups)[number]): LinkRow[] =>
 
   <KDownloads
     slot="downloads"
-    point={`The states were read from each state's law and the state's own pages between 11 and ${readOn}.`}
+    point={`The states were read from each state's law and the state's own pages between ${day(REGISTRY_FIRST_READ)} and ${readOn}.`}
     files={[
       { href: '/data/340b-reporting-states.json', file: '340b-reporting-states.json', holds: 'The states on this page: kind of reporting, what is public now, and the official sources', date: readOn },
       { href: '/data/state-laws-not-listed.csv', file: 'state-laws-not-listed.csv', holds: `The ${laws.notListed.length} items left out of the laws list, each with the reason`, date: lawsReadOn },

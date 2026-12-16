@@ -46,7 +46,7 @@
 - The same file not served as plain text, or naming a page of this site that the build did not produce.
 
 **Anything that would slow moving between pages** (`scripts/speed-rules.mjs`)
-- The year-long caching rule for `/_astro/*` missing or changed, a file there not named after its contents, or a `Cache-Control` on any path but those files and the icons and pictures (the host joins the values of two rules, so a wider rule would reach them too).
+- The year-long caching rule for `/_astro/*` missing or changed, a file there not named after its contents, a `Cache-Control` on any path but those files, the icons and pictures, and the search index, or the search index without its `no-cache` (its name never changes, so a browser must ask each time; the host joins the values of two rules, so a wider rule would reach them too).
 - The rules for fetching a page ahead (`public/speculation-rules.json`) asking for anything but a fetch on pointing, reaching a tool page, the no-PHI article or its demo, the check-a-page article, a contact page, the search page, a preview, an unlisted page, `/api/`, `/mcp`, `/give`, a download, an address with a query or any file that is not a page, or no longer reaching ordinary pages. `_headers` must name the rules on every page and remove them on the pages that must not start a fetch.
 - A page over the ceiling for its kind: its HTML in kilobytes, or the number of files it asks for as it loads. The ceilings are in the same file, a little above the largest page of each kind when they were set.
 

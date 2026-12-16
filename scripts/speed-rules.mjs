@@ -3,7 +3,8 @@
 // checks the rules themselves.
 //
 // 1. Caching. Files under /_astro/ are named after their contents, so a browser may keep them for a
-//    year. Nothing else may be kept that long: a page or a data file must be asked for again.
+//    year. Nothing else may be kept that long: a page or a data file must be asked for again. The
+//    search index keeps one name through every publish, so it says so outright: ask each time.
 // 2. Fetching ahead. public/speculation-rules.json lets a browser fetch a page a moment before a
 //    click. It must never fetch, or start from, a page that promises no request follows opening a
 //    file, nor the contact pages, the search page, the previews, unlisted pages, the program's
@@ -16,6 +17,12 @@ export const NAMED_FILES_RULE = { path: '/_astro/*', value: 'public, max-age=315
 /** Paths that may carry a shorter Cache-Control of their own: icons and pictures, a day. */
 export const DAY_CACHED = ['/favicon.ico', '/favicon.svg', '/favicon-32.png', '/apple-touch-icon.png', '/brand/*', '/founder/*', '/icons/*'];
 export const DAY_VALUE = 'public, max-age=86400';
+/**
+ * Files with a fixed name that a page loads as a script: a browser must ask the site each time
+ * whether they changed (a short answer when they did not), so a publish is never read against an old copy.
+ */
+export const ALWAYS_ASK = ['/search-index.js'];
+export const ALWAYS_ASK_VALUE = 'no-cache';
 /** A file the build names after its contents: a dot or dash, then the 8-character fingerprint. */
 export const NAMED_FILE = /[.-][A-Za-z0-9_-]{8}\.(css|js|woff2)$/;
 
@@ -121,9 +128,13 @@ export function cachingProblems(headersText, astroNames) {
   if (value.length !== 1 || value[0].replace(/^Cache-Control:\s*/i, '') !== NAMED_FILES_RULE.value) {
     out.push(`_headers must give ${NAMED_FILES_RULE.path} exactly one line "Cache-Control: ${NAMED_FILES_RULE.value}"`);
   }
+  for (const path of ALWAYS_ASK) {
+    const cc = rules.filter((r) => r.path === path).flatMap((r) => r.lines).filter((l) => /^Cache-Control:/i.test(l));
+    if (cc.length !== 1 || cc[0].replace(/^Cache-Control:\s*/i, '') !== ALWAYS_ASK_VALUE) out.push(`_headers must give ${path} exactly one line "Cache-Control: ${ALWAYS_ASK_VALUE}"`);
+  }
   for (const r of rules) {
     const cc = r.lines.filter((l) => /^Cache-Control:/i.test(l));
-    if (cc.length === 0 || r.path === NAMED_FILES_RULE.path) continue;
+    if (cc.length === 0 || r.path === NAMED_FILES_RULE.path || ALWAYS_ASK.includes(r.path)) continue;
     // The host joins the values of two rules that set the same header, so no wider rule may set it.
     if (!DAY_CACHED.includes(r.path)) out.push(`_headers sets Cache-Control on ${r.path}; only the named files and the icons and pictures may be kept`);
     else if (cc.length !== 1 || cc[0].replace(/^Cache-Control:\s*/i, '') !== DAY_VALUE) out.push(`_headers must keep ${r.path} for a day only ("Cache-Control: ${DAY_VALUE}")`);

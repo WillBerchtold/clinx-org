@@ -21,6 +21,10 @@ describe('caching', () => {
     expect(cachingProblems(headers.replace('Cross-Origin-Opener-Policy: same-origin\n', 'Cross-Origin-Opener-Policy: same-origin\n  Cache-Control: public, max-age=600\n'), [])).not.toEqual([]);
     expect(cachingProblems(`${headers}\n/data/*\n  Cache-Control: public, max-age=86400\n`, [])).not.toEqual([]);
   });
+  it('fails when the search index could be kept without asking', () => {
+    expect(cachingProblems(headers.replace('/search-index.js\n  Cache-Control: no-cache\n', ''), [])).toHaveLength(1);
+    expect(cachingProblems(headers.replace('Cache-Control: no-cache', 'Cache-Control: public, max-age=86400'), [])).toHaveLength(1);
+  });
   it('fails for a file in /_astro/ that is not named after its contents', () => {
     expect(cachingProblems(headers, ['logo.svg'])).toHaveLength(1);
   });

@@ -24,7 +24,10 @@ const count = (n: number, one: string, many: string): string => `${n.toLocaleStr
 const scorecard: LinkRow[] = [...STATES]
   .filter((s) => STATE_REGISTRY[s.code]?.status === 'live' && STATE_REGISTRY[s.code]?.href)
   .sort((a, b) => a.name.localeCompare(b.name, 'en'))
-  .map((s) => ({ href: STATE_REGISTRY[s.code]!.href!, title: s.name, say: STATE_REGISTRY[s.code]!.summary }));
+  .map((s): LinkRow => {
+    const summary = STATE_REGISTRY[s.code]!.summary;
+    return { href: STATE_REGISTRY[s.code]!.href!, title: s.name, ...(summary ? { say: summary } : {}) };
+  });
 scorecard.push({ href: '/scorecard/', title: 'Every state', say: 'What each state with a reporting law makes public' });
 
 const centers = listRows().length;
@@ -47,7 +50,7 @@ const laws = getLaws();
 const lawPlaces: LinkRow[] = statesByLaws(laws).withLaws.map((s) => ({ href: lawsPath(s.code), title: s.name, meta: count(lawsOf(laws, s.code).length, 'law', 'laws') }));
 
 const more: LinkRow[] = [
-  ...TOOL_LINKS.map((t) => ({ href: t.href, title: t.label, say: t.note })),
+  ...TOOL_LINKS.map((t): LinkRow => ({ href: t.href, title: t.label, ...(t.note ? { say: t.note } : {}) })),
   { href: '/calendar/', title: 'Calendar', say: 'Bill steps, hearings and federal deadlines' },
   { href: '/notices/', title: 'Federal notices', say: 'Federal rules and notices that name 340B' },
   { href: '/registry/', title: 'Registry history', say: 'Contract pharmacies, month by month since 2010' },

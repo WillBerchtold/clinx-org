@@ -5,11 +5,12 @@
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { cwd } from 'node:process';
 import { brotliCompressSync, constants } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import type { SearchIndex } from '../src/lib/search-match';
 
-const dist = join(process.cwd(), 'dist');
+const dist = join(cwd(), 'dist');
 const indexFile = join(dist, 'search-index.js');
 const built = existsSync(indexFile);
 
@@ -46,7 +47,7 @@ describe.skipIf(!built)('the search index in the build', () => {
   const index = (built ? JSON.parse(text.replace(/^export default /, '').replace(/;\n$/, '')) : { v: 0, rows: [] }) as SearchIndex;
 
   it('is within 80 KiB with Brotli', () => {
-    const size = brotliCompressSync(Buffer.from(text), { params: { [constants.BROTLI_PARAM_QUALITY]: 5 } }).length;
+    const size = brotliCompressSync(new TextEncoder().encode(text), { params: { [constants.BROTLI_PARAM_QUALITY]: 5 } }).length;
     expect(size).toBeLessThanOrEqual(80 * 1024);
   });
 

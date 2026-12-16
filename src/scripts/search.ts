@@ -321,7 +321,7 @@ class Panel {
   private drawFailed(): void {
     const box = el('div', 'k-search-empty');
     box.append(el('p', 'k-search-line', this.withBrowse ? 'Search could not load. Every page is still one link away on the search page.' : 'Search could not load. Every page is still one link away in the list below.'));
-    const retry = el('button', 'btn ghost k-search-retry', 'Try again');
+    const retry = el('button', 'k-search-chip k-search-retry', 'Try again');
     retry.type = 'button';
     retry.addEventListener('click', () => {
       this.state = 'idle';
@@ -335,7 +335,7 @@ class Panel {
   private drawNone(): void {
     const box = el('div', 'k-search-empty');
     box.append(el('p', 'k-search-line', NO_MATCH));
-    const again = el('button', 'btn ghost', 'Clear');
+    const again = el('button', 'k-search-chip', 'Clear');
     again.type = 'button';
     again.addEventListener('click', () => {
       this.reset();

@@ -756,7 +756,7 @@ for (const { page, target } of links) {
 
 // The About page says what is on the site. It must link every page the main menu links and every tool,
 // so a section or a tool added later cannot be left out of it. The home page and About itself are not
-// expected there.
+// expected there, nor the header's Search link: it finds a page, it is not a part of the site to describe.
 {
   const aboutPath = join(dist, 'about', 'index.html');
   if (!existsSync(aboutPath)) fail('/about/', 'missing from the build');
@@ -765,7 +765,7 @@ for (const { page, target } of links) {
     const header = /<header\b[\s\S]*?<\/header>/.exec(about)?.[0] ?? '';
     const main = /<main\b[\s\S]*?<\/main>/.exec(about)?.[0] ?? '';
     const hrefs = (html) => new Set([...html.matchAll(/href="(\/[^"#]*)(?:#[^"]*)?"/g)].map((m) => m[1]));
-    const inMenu = [...hrefs(header)].filter((h) => h !== '/' && h !== '/about/');
+    const inMenu = [...hrefs(header)].filter((h) => h !== '/' && h !== '/about/' && h !== '/search/');
     const toolsDir = join(dist, 'tools');
     const toolPages = existsSync(toolsDir)
       ? readdirSync(toolsDir).filter((name) => existsSync(join(toolsDir, name, 'index.html'))).map((name) => `/tools/${name}/`)

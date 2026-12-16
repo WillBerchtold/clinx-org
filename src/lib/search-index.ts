@@ -65,9 +65,9 @@ const yearOf = (text: string): number => Number(/\b(19|20)\d{2}\b/.exec(text)?.[
 
 /** One row with its empty ends left off, to keep the file small. */
 function row(group: number, title: string, href: string, meta = '', k = '', place = '', year = 0, sub = '', links?: [string, string][]): SearchRow {
-  const out: SearchRow = [group, title, href, meta, k, place, year, sub, links];
+  const out: unknown[] = [group, title, href, meta, k, place, year, sub, links];
   while (out.length > 3 && (out[out.length - 1] === undefined || out[out.length - 1] === '' || out[out.length - 1] === 0)) out.pop();
-  return out;
+  return out as SearchRow;
 }
 
 function stateRows(): SearchRow[] {

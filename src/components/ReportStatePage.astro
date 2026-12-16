@@ -12,6 +12,8 @@ import KDownloads from './kit/KDownloads.astro';
 import ReportDiffs from './scorecard/ReportDiffs.astro';
 import ReportQuote from './scorecard/ReportQuote.astro';
 import ScorecardSide from './scorecard/ScorecardSide.astro';
+import ReportChecks from './scorecard/ReportChecks.astro';
+import HowRead from './scorecard/HowRead.astro';
 import { stateReportTitle } from '../lib/state-report-title';
 import { earlierReportViewFor, formatDate, getDataset, pdfHref, reportViewFor, type Discrepancy, type LineItem } from '../lib/data';
 import { type Cell, type Finding } from '../lib/kit';
@@ -53,6 +55,7 @@ const pagesUsed = [...new Set(data.lineItems.filter((r) => reportRecords.has(r.f
 const firstPage = pagesUsed[0]!;
 const lastPage = pagesUsed[pagesUsed.length - 1]!;
 
+const netText = (e: (typeof entities)[number]): string => (e.netCents !== null ? filedUsd(e.net.amountAsFiled) : cell(e.net));
 const unadjusted = totals.filter((t) => !t.group.adjusted);
 const adjusted = totals.filter((t) => t.group.adjusted);
 const cell = (r: LineItem): string => (r.amountAsFiled === '' ? 'blank' : r.amountAsFiled);
@@ -108,7 +111,9 @@ const totalsRows = (group: typeof totals): Record<string, Cell>[] =>
     reader={`Clinic and hospital 340B program staff, and people who follow ${name}'s reporting law,`}
     use={`use this page to read the net 340B revenue the ${spec.agency} printed for each entity it names for ${year}, with the state's totals, and to open the page of the report that any figure comes from.`}
     updated={formatDate(filing.retrievedAt)}
-  />
+  >
+    <ReportChecks slot="next" code={code} />
+  </KHead>
 
   <KFindings slot="findings" items={findings} />
 
@@ -149,9 +154,10 @@ const totalsRows = (group: typeof totals): Record<string, Cell>[] =>
         },
         type: e.typeAsPrinted,
         city: e.cityAsPrinted,
-        net: { text: e.netCents !== null ? filedUsd(e.net.amountAsFiled) : cell(e.net), href: pdf(e.net.page), ...(e.netCents !== null ? { value: e.netCents } : {}) },
-        pct: { text: cell(e.pct), href: pdf(e.pct.page), ...(e.pctValue !== '' ? { value: Number(e.pctValue) } : {}) },
+        net: { text: netText(e), href: pdf(e.net.page), label: `${netText(e)}, net revenue, report PDF page ${e.net.page}`, ...(e.netCents !== null ? { value: e.netCents } : {}) },
+        pct: { text: cell(e.pct), href: pdf(e.pct.page), label: `${cell(e.pct)}, percent, report PDF page ${e.pct.page}`, ...(e.pctValue !== '' ? { value: Number(e.pctValue) } : {}) },
       }))}
+      opens="A figure opens the report's PDF at the page it is printed on." 
       source={pageSource(notes.aboveEntityTable.page)}
     >
       <Fragment slot="note">
@@ -213,6 +219,7 @@ const totalsRows = (group: typeof totals): Record<string, Cell>[] =>
         The other states' measures cannot be calculated from it: the report prints no acquisition cost and no payments to pharmacies or vendors. So {name}'s figures are shown as the state printed them, and the states are not added together or compared. <a href="/methods/#5-measures">Methods</a> sets out each calculation.{' '}
       </Fragment>
     </KNoted>
+    <HowRead words="Each figure was copied from the report's PDF, then checked against the PDF's own text and against a separate read of the page images." />
   </KSection>
 
   <KSection id="sources" title="Where the figures come from" {...(entry?.stands ? { point: entry.stands } : {})}>

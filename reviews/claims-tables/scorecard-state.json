@@ -854,6 +854,153 @@
       "text": "Rhode Island 340B report",
       "source": "src/lib/state-report-title.ts; public/data/filings (RI 2025: seven hospitals, seven health centers)",
       "check": "Each state page's title, heading and side-panel link say \"<State> 340B report\", without \"hospital\": Rhode Island's filers include health centers (claims attack A6). The page's title and og title start with it; check-dist holds the heading to it on every state page except Ohio, which keeps the older title until its own pass."
+    },
+    {
+      "id": "C124",
+      "page": "/scorecard/ri/",
+      "text": "The law: R.I. Gen. Laws 5-19.3",
+      "source": "src/lib/states.ts (STATE_REGISTRY.RI.sources, the first: the law)",
+      "check": "The row links to https://webserver.rilegislature.gov/PublicLaws/law25/law25288.htm, the registry's first source for Rhode Island."
+    },
+    {
+      "id": "C125",
+      "page": "/scorecard/ri/",
+      "text": "A law on the books, not a bill. Opens its text on the state's own site.",
+      "source": "src/components/scorecard/ReportChecks.astro; src/lib/states.ts (the first source of the state's entry)",
+      "check": "The link is the first source in the state's registry entry, the statute on the legislature's or the state's code site (rilegislature.gov, legislature.vermont.gov, revisor.mn.gov). The laws table lists it as enacted law (/laws/<state>/), not in the bills table."
+    },
+    {
+      "id": "C126",
+      "page": "/scorecard/ri/",
+      "text": "Next report due: 1 April 2027",
+      "source": "src/data/bills/340b-events.json via src/lib/report-year.ts (nextDue): the first 'report due' row for the state on or after the table's retrieved day (ri-report-due-2027-04-01)",
+      "check": "The calendar table, retrieved 2026-12-14, lists no Rhode Island 'report due' row between then and 1 April 2027. A state with no such row gets no date: tests/report-year.test.ts."
+    },
+    {
+      "id": "C127",
+      "page": "/scorecard/ri/",
+      "text": "Opens Rhode Island on the 340B calendar, with the report that is due and the law it is under.",
+      "source": "src/components/scorecard/ReportChecks.astro; src/data/bills/340b-events.json via src/lib/report-year.ts (nextDue): the first 'report due' row for the state on or after the table's retrieved day (the row's what, without the law it is under)",
+      "check": "The link is /calendar/ri/; its row for that day gives the report and the law it is under (the table's what column)."
+    },
+    {
+      "id": "C128",
+      "page": "/scorecard/ri/",
+      "text": "A name opens the filing on ClinX. A figure opens the filing's PDF at the page its amounts are printed on.",
+      "source": "src/components/FilingStatePage.astro (the name cell's href is the filing's page; each figure's href is pdfHref at marginPage, externalPage or sharePage)",
+      "check": "Open a name: /scorecard/ri/<filer>/. Open an amount: the filing's PDF with #page=N, the page the figure's Schedule A rows are printed on; the link's spoken name ends with that page."
+    },
+    {
+      "id": "C129",
+      "page": "/scorecard/ri/",
+      "text": "How the figures were read",
+      "source": "ClinX's statement",
+      "check": "The heading of the disclosure in Read it with care; its text and link follow."
+    },
+    {
+      "id": "C130",
+      "page": "/scorecard/ri/",
+      "text": "Each figure was copied from the filing's PDF, then checked against the PDF's own text where it has one and against a separate read of the page image.",
+      "source": "src/data/dataset/METHODS.md, section 3 (checks 1 and 2; Rhode Island 2025: text_and_image and two_image_reads)",
+      "check": "Methods section 3: each row is checked against the PDF's text layer and an independent read of the page image; the scanned filing has no usable text, so two image reads stand for it."
+    },
+    {
+      "id": "C131",
+      "page": "/scorecard/vt/",
+      "text": "The law: 18 V.S.A. 9406",
+      "source": "src/lib/states.ts (STATE_REGISTRY.VT.sources, the first: the law)",
+      "check": "The row links to https://legislature.vermont.gov/statutes/section/18/221/09406."
+    },
+    {
+      "id": "C132",
+      "page": "/scorecard/vt/",
+      "text": "Next report due: 31 January 2027",
+      "source": "src/data/bills/340b-events.json via src/lib/report-year.ts (nextDue): the first 'report due' row for the state on or after the table's retrieved day (vt-report-due-2027-01-31-hospitals)",
+      "check": "The first Vermont 'report due' row on or after 2026-12-14."
+    },
+    {
+      "id": "C133",
+      "page": "/scorecard/vt/",
+      "text": "Opens Vermont on the 340B calendar, with the report that is due and the law it is under.",
+      "source": "src/components/scorecard/ReportChecks.astro; src/data/bills/340b-events.json via src/lib/report-year.ts (nextDue): the first 'report due' row for the state on or after the table's retrieved day",
+      "check": "The link is /calendar/vt/; its row for that day gives the report and the law it is under (the table's what column)."
+    },
+    {
+      "id": "C134",
+      "page": "/scorecard/vt/",
+      "text": "Official source: The Board's list of the reports",
+      "source": "src/lib/states.ts (STATE_REGISTRY.VT.sources, the second)",
+      "check": "The row links to https://gmcboard.vermont.gov/node/24841, the registry's second source for Vermont."
+    },
+    {
+      "id": "C135",
+      "page": "/scorecard/vt/",
+      "text": "Where the state makes public what this page reads.",
+      "source": "ClinX's statement",
+      "check": "The Board's list links each hospital's report; the reports are the PDFs this page's figures link to."
+    },
+    {
+      "id": "C136",
+      "page": "/scorecard/vt/",
+      "text": "A name opens the report on ClinX. A figure opens the report's PDF at the page its amounts are printed on.",
+      "source": "src/components/FilingStatePage.astro",
+      "check": "As for Rhode Island; each Vermont report is one page, so each link ends #page=1."
+    },
+    {
+      "id": "C137",
+      "page": "/scorecard/mn/",
+      "text": "The law: Minn. Stat. 62J.461",
+      "source": "src/lib/states.ts (STATE_REGISTRY.MN.sources, the first: the law)",
+      "check": "The row links to https://www.revisor.mn.gov/statutes/cite/62J.461."
+    },
+    {
+      "id": "C138",
+      "page": "/scorecard/mn/",
+      "text": "Next report due: 1 April 2027",
+      "source": "src/data/bills/340b-events.json via src/lib/report-year.ts (nextDue): the first 'report due' row for the state on or after the table's retrieved day (mn-report-due-2027-04-01-covered-entities)",
+      "check": "The 15 November 2026 row falls before the table's day, 2026-12-14; the next Minnesota row is 1 April 2027."
+    },
+    {
+      "id": "C139",
+      "page": "/scorecard/mn/",
+      "text": "Opens Minnesota on the 340B calendar, with the report that is due and the law it is under.",
+      "source": "src/components/scorecard/ReportChecks.astro; src/data/bills/340b-events.json via src/lib/report-year.ts (nextDue): the first 'report due' row for the state on or after the table's retrieved day",
+      "check": "The link is /calendar/mn/; its row for that day gives the report and the law it is under (the table's what column)."
+    },
+    {
+      "id": "C140",
+      "page": "/scorecard/mn/",
+      "text": "Official source: The department's report, 2024 data (PDF)",
+      "source": "src/lib/states.ts (STATE_REGISTRY.MN.sources, the second)",
+      "check": "The row links to https://www.health.mn.gov/data/340b/docs/2025report.pdf, the report this page reads."
+    },
+    {
+      "id": "C141",
+      "page": "/scorecard/mn/",
+      "text": "A figure opens the report's PDF at the page it is printed on.",
+      "source": "src/components/ReportStatePage.astro (each figure's href is pdfHref at the line item's page)",
+      "check": "Open a net revenue figure: the report PDF with #page=42 to 44, where the row is printed. Names are not links."
+    },
+    {
+      "id": "C142",
+      "page": "/scorecard/mn/",
+      "text": "Each figure was copied from the report's PDF, then checked against the PDF's own text and against a separate read of the page images.",
+      "source": "src/data/dataset/METHODS.md, section 3 (Minnesota 2024 release: all 70 rows text_and_image)",
+      "check": "Methods section 3, the paragraph on the Minnesota 2024 release."
+    },
+    {
+      "id": "C143",
+      "page": "/scorecard/vt/",
+      "text": "Each figure was copied from the report's PDF, then checked against the PDF's own text where it has one and against a separate read of the page image.",
+      "source": "src/data/dataset/METHODS.md, section 3 (Vermont 2025 release: all 157 rows text_and_image)",
+      "check": "Methods section 3, the paragraph on the Vermont 2025 release."
+    },
+    {
+      "id": "C144",
+      "page": "/scorecard/mn/",
+      "text": "Where the state makes public what this page reads.",
+      "source": "ClinX's statement",
+      "check": "The linked PDF is the report this page's figures are read from (each figure links to a page of it)."
     }
   ]
 }

@@ -10,6 +10,10 @@
  * turns the headings into buttons that re-sort the rows. With scripts off the table reads whole, in
  * the order drawn. A KFilter narrows the rows by the id `<id>-rows`.
  *
+ * `opens` says in a line above the table what the links in its rows open, where a name and a figure
+ * open different things. A linked cell may carry its full name for a screen reader (`label`). On a phone a
+ * linked figure is a target as tall as a finger, on its own line.
+ *
  * `quiet` keeps the title for a screen reader only: for a table inside an outside document (KDoc),
  * where the document's own line leads into the table and a second heading would say it twice.
  */
@@ -21,6 +25,8 @@ interface Props {
   title: string;
   /** The point of the table, in a sentence. */
   point?: string;
+  /** What the links in the rows open, in a line above the table: "A name opens the filing. A figure opens its PDF." */
+  opens?: string;
   /** The first column names the row. */
   columns: readonly Column[];
   rows: readonly Record<string, Cell>[];
@@ -36,10 +42,12 @@ interface Props {
   /** The name column holds short codes: it is as wide as a code, and the words beside it take the rest. */
   names?: 'code' | undefined;
 }
-const { id, title, point, columns, rows, source, width = 'normal', sorted, facets, quiet = false, names } = Astro.props;
+const { id, title, point, opens, columns, rows, source, width = 'normal', sorted, facets, quiet = false, names } = Astro.props;
 const where = `${Astro.url.pathname}: table "${id}"`;
 must(columns.length >= 2, `${where} needs a name column and at least one value column`);
 must(!quiet || point === undefined, `${where}: a quiet table shows no title, so it takes no point`);
+must(!quiet || opens === undefined, `${where}: a quiet table shows no title, so it takes no line on its links`);
+for (const r of rows) for (const v of Object.values(r)) if (typeof v !== 'string' && v.label) must(Boolean(v.href) && v.label.startsWith(v.text), `${where}: a cell's full name belongs to a link and starts with its text`);
 const [nameCol, ...valueCols] = columns as [Column, ...Column[]];
 const key = columns.filter((c) => c.full);
 const isFigure = (c: Column): boolean => (c.kind ?? 'figure') === 'figure';
@@ -99,6 +107,7 @@ const sortValue = (c: Column, v: Full): string | undefined => (!c.sort ? undefin
         <figcaption class="k-table-head k-block">
           <h3 id={`${id}-h`}>{title}</h3>
           {point && <p class="k-point">{point}</p>}
+          {opens && <p class="k-opens">{opens}</p>}
         </figcaption>
       )
     }
@@ -148,7 +157,7 @@ const sortValue = (c: Column, v: Full): string | undefined => (!c.sort ? undefin
                         {/* A cell with no value keeps the bar's place, so its words stay in the figure's column. */}
                         {c.bar && bar === null && <i />}
                         <span>
-                          {v.marked !== undefined ? <Fragment set:html={v.marked} /> : v.href ? <a href={v.href}>{v.text}</a> : v.mono ? <code>{v.text}</code> : v.text}
+                          {v.marked !== undefined ? <Fragment set:html={v.marked} /> : v.href ? <a href={v.href} aria-label={v.label}>{v.text}</a> : v.mono ? <code>{v.text}</code> : v.text}
                           {v.sub && <span class="k-sub">{v.sub}</span>}
                         </span>
                         {v.tag && <KTag label={v.tag.label} tone={v.tag.tone ?? 'plain'} />}

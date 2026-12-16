@@ -161,3 +161,25 @@ export function reportYearMapSvg(year: ReportYear, id: string): string {
   });
   return svg.replace(/<\/svg>$/, `<g class="ry-marks" aria-hidden="true">${marks.join('')}</g></svg>`);
 }
+
+/** The next report due in one state: its day, the report in the table's words, and the official page the row cites. */
+export interface NextDue {
+  day: string;
+  /** "1 April 2027". */
+  date: string;
+  /** The report, in the table's words, without the law it is under. */
+  report: string;
+  /** The official page the table's row cites. */
+  link: string;
+}
+
+/**
+ * The first day a report is due in one state on or after the day the calendar table was put together,
+ * read from the table as it stands. None when the table lists no such day: nothing is worked out from a law.
+ */
+export function nextDue(data: CalendarData, code: string): NextDue | undefined {
+  const next = data.events
+    .filter((e) => e.kind === 'report due' && e.place === code && e.day >= data.retrieved)
+    .sort((a, b) => a.day.localeCompare(b.day) || a.eventId.localeCompare(b.eventId))[0];
+  return next ? { day: next.day, date: formatDate(next.day), report: reportWords(next.what), link: next.link } : undefined;
+}

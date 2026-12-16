@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseEvents, type CalendarData, type CalendarEvent, type EventKind } from '../src/lib/calendar';
-import { reportWords, reportYear, reportYearMapSvg } from '../src/lib/report-year';
+import { nextDue, reportWords, reportYear, reportYearMapSvg } from '../src/lib/report-year';
 import { statesWith } from '../src/lib/states';
 
 const modules = import.meta.glob('../src/data/bills/340b-events.json', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
@@ -106,5 +106,36 @@ describe('the twelve months of the real calendar table', () => {
     }
     // A first month with no row from the table's day says so from that day, not of the whole month.
     if (year.months[0]!.frame.startsWith('None')) expect(year.months[0]!.frame).toBe(`None on the calendar from ${Number(year.from.slice(8, 10))} ${year.months[0]!.label.split(' ')[0]}`);
+  });
+});
+
+describe('the next report due in one state', () => {
+  it('is the first due day on or after the table\'s own date, in the table\'s words', () => {
+    const data = table('2026-12-14', [
+      event('2026-11-15', 'MN', 'A report already due, under Minnesota Statutes 62J.461'),
+      event('2027-11-15', 'MN', 'A later report, under Minnesota Statutes 62J.461'),
+      event('2027-04-01', 'MN', "Each 340B covered entity's yearly report to the Commissioner of Health, under Minnesota Statutes 62J.461"),
+      event('2027-01-31', 'VT', 'Another state'),
+      event('2027-02-01', 'MN', 'A hearing', 'hearing'),
+    ]);
+    const due = nextDue(data, 'MN')!;
+    expect(due.day).toBe('2027-04-01');
+    expect(due.date).toBe('1 April 2027');
+    expect(due.report).toBe("Each 340B covered entity's yearly report to the Commissioner of Health");
+    expect(due.link).toBe('https://example.org/mn');
+  });
+  it('counts a day that falls on the table\'s own date', () => {
+    expect(nextDue(table('2027-04-01', [event('2027-04-01', 'RI', 'Due today')]), 'RI')?.day).toBe('2027-04-01');
+  });
+  it('gives nothing when the table has no date for the state, and guesses none', () => {
+    expect(nextDue(table('2026-12-14', []), 'RI')).toBeUndefined();
+    expect(nextDue(table('2026-12-14', [event('2026-04-01', 'RI', 'Only a past day')]), 'RI')).toBeUndefined();
+  });
+  it('finds the next day for each state the report pages show, in the real table', () => {
+    for (const code of ['RI', 'VT', 'OH', 'MN']) {
+      const due = nextDue(real, code);
+      expect(due, code).toBeDefined();
+      expect(due!.day >= real.retrieved).toBe(true);
+    }
   });
 });

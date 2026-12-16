@@ -9,6 +9,9 @@ import KLinks from './kit/KLinks.astro';
 import KFacts from './kit/KFacts.astro';
 import KDownloads from './kit/KDownloads.astro';
 import ScorecardSide from './scorecard/ScorecardSide.astro';
+import ReportChecks from './scorecard/ReportChecks.astro';
+import HowRead from './scorecard/HowRead.astro';
+import KActions from './kit/KActions.astro';
 import { stateReportTitle } from '../lib/state-report-title';
 import { buildWorkbookViews, dayOf, formatDate, getDataset, sharedValue, type WorkbookView } from '../lib/data';
 import { workbookFormSpec } from '../lib/forms';
@@ -219,7 +222,12 @@ if (dayOf(data.dataDate) < days.at(-1)!.day) throw new Error(`${name}: the datas
     use={`use this page to read what the filers' own figures add up to, to find any filer's ${spec.noun}, and to open it at the department.`}
     updated={lastDay}
     lead={lead}
-  />
+  >
+    <Fragment slot="next">
+      <KActions actions={[{ href: '#filers', label: `Find a ${spec.noun}`, kind: 'ghost' }]} />
+      <ReportChecks code={code} />
+    </Fragment>
+  </KHead>
 
   <KSection id="by-channel" title="By how the drug reached the patient" point={`Drugs administered are ${pct(administered.cost.value, allCost.value)} of the acquisition cost${mostPerDollar === administered ? ' and have the most payments for each dollar of cost' : ''}.${smallest ? ` Drugs ${smallest.ch.label.toLowerCase()} are the smallest part of both cost and payments.` : ''}`}>
     <KTable
@@ -306,6 +314,7 @@ if (dayOf(data.dataDate) < days.at(-1)!.day) throw new Error(`${name}: the datas
         { key: 'contract', label: 'Contract cost', full: 'Acquisition cost of drugs dispensed through contract pharmacies: the Total cell of the second table', sort: true },
         { key: 'pharmacies', label: 'Pharmacies', full: 'Contract pharmacies, the number the filer gives', sort: true },
       ]}
+      opens={`A name opens that ${spec.noun}'s page on ClinX, with the cells read from it.`}
       rows={filerRows}
       facets={filerFacets}
       sorted={{ key: 'name', dir: 'ascending' }}
@@ -341,6 +350,7 @@ if (dayOf(data.dataDate) < days.at(-1)!.day) throw new Error(`${name}: the datas
         <a href="/methods/">Methods</a> sets out how the cells were read.{' '}
       </Fragment>
     </KNoted>
+    <HowRead words={`Each cell was read from the ${spec.noun} twice, by two different programs, and the two reads were compared cell by cell.`} />
   </KSection>
 
   <KSection id="sources" title={`Where the ${spec.nounPlural} come from`} {...(entry?.stands ? { point: entry.stands } : {})}>

@@ -199,3 +199,4 @@ export const PLAIN_SHARED_SAMPLES: string[];
 export const PLAIN_ITEMS: string[];
 export function plainSourceOk(source: string, root: string): boolean;
 export const plainLinkLine: (file: string, line: string) => boolean;
+export function owedClaimsRows(reviewsDir: string): string[];

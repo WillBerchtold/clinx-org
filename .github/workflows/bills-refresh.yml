@@ -21,6 +21,16 @@
 # does it install the locked browser library from scripts/brand/tools and its
 # headless browser.
 #
+# When the only thing that stops it is a claims-table row whose words the new
+# data changed (a finding that now names one more state, say), it does not just
+# stop: scripts/claims-drift.mjs takes the row's new words from the rebuilt page,
+# marks the row's check as owed, and the job pushes the tables, the cards and the
+# rewritten rows to the branch bills-refresh/claims for review. If that branch is
+# already there, it is left as it is (a reviewer may have commits on it) and the
+# failure issue says so. The failure issue links the branch only when this run
+# pushed it, and says so when the push itself failed. A row marked owed fails
+# npm run check:reviews, so nothing is published until its check is written.
+#
 # On any failure it opens an issue and the live site stays as it was.
 name: bills-refresh
 
@@ -39,10 +49,11 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     outputs:
       changed: ${{ steps.changed.outputs.changed }}
       line: ${{ steps.changed.outputs.line }}
+      proposed: ${{ steps.drift.outputs.proposed }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -98,7 +109,33 @@ jobs:
           ASTRO_TELEMETRY_DISABLED: "1"
         run: npm run build
       - name: Built site passes the safety scan
+        id: scan
         run: npm run check:dist
+      - name: If only claims rows drifted, propose them as the page now says them
+        id: drift
+        if: ${{ failure() && steps.scan.outcome == 'failure' }}
+        run: |
+          node scripts/claims-drift.mjs
+          if [ -z "$(git status --porcelain reviews/claims-tables)" ]; then echo "No claims row was rewritten."; exit 1; fi
+          npm run check:dist
+          echo "proposed=true" >> "$GITHUB_OUTPUT"
+      - name: Keep the proposal
+        if: ${{ failure() && steps.drift.outputs.proposed == 'true' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: proposal
+          path: |
+            reviews/claims-tables/
+            src/data/bills/
+            public/data/bills.csv
+            public/data/notices.csv
+            public/data/events.csv
+            public/data/340b-bills.json
+            public/data/340b-notices.json
+            public/data/340b-events.json
+            public/brand/share/
+            scripts/brand/share-drawn.json
+          if-no-files-found: error
       - name: Every new or changed template and endpoint has a passed page review, and claims review where it states figures, with the new data in place (reviews/README.md)
         run: npm run check:reviews
       - name: Keep the built site and the copied tables
@@ -174,9 +211,43 @@ jobs:
           git diff --cached --quiet || git commit -m "Bills, notices and calendar tables: $LINE"
           git push
 
+  propose:
+    # The refresh stopped only on claims rows the new data reworded: put the rewritten rows up for review.
+    needs: refresh
+    if: ${{ always() && needs.refresh.outputs.proposed == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    outputs:
+      pushed: ${{ steps.push.outputs.pushed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: proposal
+          path: _proposal
+      - name: Push the proposal, unless the branch is already there
+        id: push
+        run: |
+          if git ls-remote --exit-code --heads origin bills-refresh/claims > /dev/null; then
+            echo "The branch bills-refresh/claims is already there; it is left as it is."
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          cp -R _proposal/. .
+          rm -rf _proposal
+          git switch -c bills-refresh/claims
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reviews/claims-tables src/data/bills public/data public/brand/share scripts/brand/share-drawn.json
+          git commit -m "Bills refresh $(date -u +%F): claims rows the new data reworded (check owed)"
+          git push origin bills-refresh/claims
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+
   report-failure:
-    needs: [refresh, publish, record]
-    if: ${{ always() && (needs.refresh.result == 'failure' || needs.publish.result == 'failure' || needs.record.result == 'failure') }}
+    needs: [refresh, publish, record, propose]
+    if: ${{ always() && (needs.refresh.result == 'failure' || needs.publish.result == 'failure' || needs.record.result == 'failure' || needs.propose.result == 'failure') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -187,9 +258,20 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          PROPOSE: ${{ needs.propose.result }}
+          PUSHED: ${{ needs.propose.outputs.pushed }}
+          COMPARE_URL: ${{ github.server_url }}/${{ github.repository }}/compare/main...bills-refresh/claims?expand=1
         run: |
+          case "$PROPOSE/$PUSHED" in
+            success/true) more="Only claims rows stopped it. The rewritten rows, with the new tables, are on the branch bills-refresh/claims for review: $COMPARE_URL. Delete the branch once it is merged or no longer needed, so the next proposal can be pushed." ;;
+            success/false) more="Only claims rows stopped it, but the branch bills-refresh/claims was already there, so this run's proposal was not pushed and the branch was left as it is. Delete that branch once it is merged or no longer needed, then run this job again." ;;
+            failure/*|cancelled/*) more="Only claims rows stopped it, but the job that pushes the proposal failed, so no branch holds it. Its log is on the run's page." ;;
+            *) more="" ;;
+          esac
           gh issue create --title "Bills refresh failed on $(date -u +%F)" --body "The bills refresh did not pass, so nothing was published. The live site is unchanged.
 
           Run: $RUN_URL
 
-          The run's log names the step that failed."
+          The run's log names the step that failed.${more:+
+
+          $more}"

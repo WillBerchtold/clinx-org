@@ -18,7 +18,11 @@ function enhance(box: HTMLElement): void {
   if (!text || !list) return;
   const items = Array.from(list.querySelectorAll<HTMLElement>('li'));
   // The words to match, read once: the item's own text (name, city, state) and its state's two letters.
-  const haystacks = items.map((item) => `${(item.textContent ?? '').replace(/,/g, ' ')} ${item.dataset['state'] ?? ''}`.replace(/\s+/g, ' ').trim().toLowerCase());
+  // Each part (the name, the place) is read on its own, so two parts never run together as one word.
+  const haystacks = items.map((item) => {
+    const parts = Array.from(item.children, (part) => part.textContent ?? '');
+    return `${parts.join(' ')} ${item.dataset['state'] ?? ''}`.replace(/\s+/g, ' ').trim().toLowerCase();
+  });
   const hidden = items.map((item) => item.hidden);
   const total = items.length.toLocaleString('en-US');
   // The list opens while the reader is searching, and closes again if it was this script that opened it.

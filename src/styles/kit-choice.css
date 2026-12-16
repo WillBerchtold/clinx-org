@@ -104,9 +104,54 @@
 @media (max-width: 41rem) {
   .k-choices, .k-choices.n-3 { grid-template-columns: minmax(0, 1fr); }
 }
-.k-choice-map { overflow: hidden; }
+.k-choice-coverage {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+}
+.k-choice-coverage strong {
+  font: 800 4.75rem / 0.9 var(--display);
+  color: var(--mark);
+}
+.k-choice-coverage b {
+  display: block;
+  color: var(--band-ink);
+  font-size: var(--text-base);
+}
+.k-choice-sample:has(.k-choice-map) {
+  padding-bottom: 0;
+  padding-top: var(--s4);
+  gap: var(--s2);
+}
+.k-choice-map {
+  width: calc(100% + 2 * var(--inset));
+  margin-inline: calc(-1 * var(--inset));
+  height: 9.75rem;
+  align-self: end;
+  overflow: hidden;
+}
+@media (prefers-color-scheme: dark) {
+  .k-choice:first-child {
+    --paper: color-mix(in srgb, var(--band) 88%, var(--band-accent));
+    --rule: color-mix(in srgb, var(--band-line) 78%, var(--band-accent));
+    --mark: var(--focus);
+  }
+}
+@media (max-width: 68rem) {
+  .k-choice-coverage strong { font-size: 4rem; }
+  .k-choice-map { height: 9rem; }
+}
+@media (max-width: 58rem) and (min-width: 41.01rem) {
+  .k-choice-sample:has(.k-choice-map) {
+    grid-template-columns: 1fr 1.65fr;
+    grid-template-rows: auto;
+    padding-top: 0;
+    align-items: center;
+  }
+  .k-choice-map { margin-inline: 0; width: 100%; height: 11rem; }
+}
 .k-choice-week rect { stroke: transparent; stroke-width: 2; }
-.k-choice:is(:hover,:focus-visible) .k-choice-week .is-meeting rect { stroke: var(--mark); }
+.k-choice:is(:hover,:focus-visible) .k-choice-week .is-provider rect { stroke: var(--mark); }
 @media (prefers-reduced-motion: no-preference) {
   .k-choice-week rect { transition: stroke 130ms var(--ease); }
 }
@@ -127,10 +172,20 @@
   font-size: var(--text-base);
   color: var(--ink);
 }
-.k-choice-codes svg {
-  width: 100%;
+.k-choice-to {
+  display: flex;
+  align-items: center;
+  justify-content: end;
   min-width: var(--s4);
-  height: var(--s4);
+  height: 2px;
   flex: 1;
-  color: var(--quiet);
+  background: var(--quiet);
+}
+.k-choice-to::after {
+  content: '';
+  width: var(--s2);
+  height: var(--s2);
+  border-block-start: 2px solid var(--quiet);
+  border-inline-end: 2px solid var(--quiet);
+  transform: rotate(45deg);
 }

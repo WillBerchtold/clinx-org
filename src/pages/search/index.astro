@@ -1,0 +1,92 @@
+---
+/**
+ * /search/: the site search. With scripts off it is a directory of the site, ruled lists of links a
+ * reader can scan or search with the browser's own Find. With scripts on, the box above the lists
+ * finds a state, a health center, a 340B filer, a bill, a law, a federal notice or a funding
+ * opportunity by name or number, in the browser (src/scripts/search.ts). It stands outside every
+ * section, so it has no side panel.
+ */
+import KPage from '../../components/kit/KPage.astro';
+import KHead from '../../components/kit/KHead.astro';
+import KSection from '../../components/kit/KSection.astro';
+import KLinks from '../../components/kit/KLinks.astro';
+import KSearch from '../../components/kit/KSearch.astro';
+import { CONGRESS, billsPath, getBills, statesWithBills } from '../../lib/bills';
+import { listRows, RECORDS_PATH } from '../../lib/hc-records';
+import { getLaws, lawsOf, lawsPath, statesByLaws } from '../../lib/laws';
+import { STATE_REGISTRY, STATES } from '../../lib/states';
+import { TOOL_LINKS } from '../../lib/site';
+import type { LinkRow } from '../../lib/kit';
+
+const count = (n: number, one: string, many: string): string => `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`;
+
+// The states whose 340B figures the Scorecard holds, A to Z.
+const scorecard: LinkRow[] = [...STATES]
+  .filter((s) => STATE_REGISTRY[s.code]?.status === 'live' && STATE_REGISTRY[s.code]?.href)
+  .sort((a, b) => a.name.localeCompare(b.name, 'en'))
+  .map((s) => ({ href: STATE_REGISTRY[s.code]!.href!, title: s.name, say: STATE_REGISTRY[s.code]!.summary }));
+scorecard.push({ href: '/scorecard/', title: 'Every state', say: 'What each state with a reporting law makes public' });
+
+const centers = listRows().length;
+const healthCenters: LinkRow[] = [
+  { href: `${RECORDS_PATH}#by-name`, title: 'Every health center, A to Z', meta: count(centers, 'health center', 'health centers') },
+  { href: RECORDS_PATH, title: 'Health center records by state', say: 'What each health center reported to HRSA' },
+  { href: '/health-centers/funding/', title: 'Funding', say: 'HRSA opportunities and Federal Register dates' },
+  { href: '/health-centers/shortage-areas/', title: 'Shortage areas', say: 'What HRSA designates, proposes to withdraw and changes' },
+  { href: '/health-centers/medicare-medicaid/', title: 'Medicare and Medicaid', say: 'How Medicare and Medicaid pay health centers' },
+];
+
+const bills = getBills();
+const billsOf = (place: string): number => bills.bills.filter((b) => b.place === place).length;
+const billPlaces: LinkRow[] = [
+  { href: billsPath(CONGRESS), title: 'Congress', meta: count(billsOf(CONGRESS), 'bill', 'bills') },
+  ...statesWithBills(bills).map((s) => ({ href: billsPath(s.code), title: s.name, meta: count(billsOf(s.code), 'bill', 'bills') })),
+];
+
+const laws = getLaws();
+const lawPlaces: LinkRow[] = statesByLaws(laws).withLaws.map((s) => ({ href: lawsPath(s.code), title: s.name, meta: count(lawsOf(laws, s.code).length, 'law', 'laws') }));
+
+const more: LinkRow[] = [
+  ...TOOL_LINKS.map((t) => ({ href: t.href, title: t.label, say: t.note })),
+  { href: '/calendar/', title: 'Calendar', say: 'Bill steps, hearings and federal deadlines' },
+  { href: '/notices/', title: 'Federal notices', say: 'Federal rules and notices that name 340B' },
+  { href: '/registry/', title: 'Registry history', say: 'Contract pharmacies, month by month since 2010' },
+  { href: '/rebate-pilot/', title: 'Rebate pilot', say: 'What the federal rebate pilot changes' },
+  { href: '/data/', title: 'Data', say: 'The open files behind every page' },
+  { href: '/methods/', title: 'Methods', say: 'How each figure is read and worked out' },
+  { href: '/writing/', title: 'Writing', say: 'Articles and guides' },
+];
+---
+
+<KPage type="directory" alone title="Search" crumbs={[{ name: 'Search', path: '/search/' }]} description="Find a state, a health center, a 340B filer, a bill, a law, a federal notice or a funding opportunity on ClinX by its name or number.">
+  <KHead
+    slot="head"
+    title="Search"
+    trail={[{ label: 'ClinX', href: '/' }, { label: 'Search' }]}
+    why="Find a state, a health center, a 340B filer, a bill, a law, a federal notice or a funding opportunity by its name or number."
+    reader="Clinic staff, analysts and reporters"
+    use="use this page to go straight to the page they need, or to scan the whole site in one list."
+  />
+
+  <KSearch slot="bar" />
+
+  <KSection id="scorecard" title="Scorecard states" point="The states whose 340B figures the Scorecard holds, each with its report.">
+    <KLinks label="Scorecard states" rows={scorecard} />
+  </KSection>
+
+  <KSection id="health-centers" title="Health centers" point="Each health center's report to HRSA, and the funding, shortage areas and payment pages beside them.">
+    <KLinks label="Health centers" rows={healthCenters} />
+  </KSection>
+
+  <KSection id="more" title="Tools, dates, data and methods" point="The tools, the dates, the open files and how each figure is made, one link each.">
+    <KLinks label="Tools, dates, data and methods" rows={more} />
+  </KSection>
+  <KSection id="bills" title="Bills by place" point="Congress and each state with a listed 340B bill.">
+    <KLinks label="Bills by place" rows={billPlaces} />
+  </KSection>
+
+  <KSection id="laws" title="State laws by state" point="Each state with a 340B law in the table.">
+    <KLinks label="State laws by state" rows={lawPlaces} />
+  </KSection>
+
+</KPage>

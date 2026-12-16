@@ -169,10 +169,13 @@ class Panel {
   private settle = 0;
   private state: 'idle' | 'loading' | 'failed' | 'ready' = 'idle';
   private readonly ids: string;
+  /** False on /search/, where the page's own list of links is right under the box. */
+  private readonly withBrowse: boolean;
 
-  constructor(root: HTMLElement, ids: string) {
+  constructor(root: HTMLElement, ids: string, withBrowse: boolean) {
     this.root = root;
     this.ids = ids;
+    this.withBrowse = withBrowse;
     this.input = root.querySelector<HTMLInputElement>('[data-k-search-input]')!;
     this.clear = root.querySelector<HTMLButtonElement>('[data-k-search-clear]')!;
     this.out = root.querySelector<HTMLElement>('[data-k-search-out]')!;
@@ -308,7 +311,7 @@ class Panel {
       list.append(li);
     }
     box.append(h, list);
-    this.out.replaceChildren(box, this.browse('Browse'));
+    this.out.replaceChildren(...[box, this.withBrowse && this.browse('Browse')].filter((n): n is HTMLElement => n instanceof HTMLElement));
   }
 
   private drawLoading(): void {
@@ -317,7 +320,7 @@ class Panel {
 
   private drawFailed(): void {
     const box = el('div', 'k-search-empty');
-    box.append(el('p', 'k-search-line', 'Search could not load. The pages are all still reachable from the menu and the search page.'));
+    box.append(el('p', 'k-search-line', this.withBrowse ? 'Search could not load. Every page is still one link away on the search page.' : 'Search could not load. Every page is still one link away in the list below.'));
     const retry = el('button', 'btn ghost k-search-retry', 'Try again');
     retry.type = 'button';
     retry.addEventListener('click', () => {
@@ -326,7 +329,7 @@ class Panel {
       this.input.focus();
     });
     box.append(retry);
-    this.out.replaceChildren(box, this.browse('Browse'));
+    this.out.replaceChildren(...[box, this.withBrowse && this.browse('Browse')].filter((n): n is HTMLElement => n instanceof HTMLElement));
   }
 
   private drawNone(): void {
@@ -339,7 +342,7 @@ class Panel {
       this.input.focus();
     });
     box.append(again);
-    this.out.replaceChildren(box, this.browse('Browse instead'));
+    this.out.replaceChildren(...[box, this.withBrowse && this.browse('Browse instead')].filter((n): n is HTMLElement => n instanceof HTMLElement));
   }
 
   private drawGroups(): void {
@@ -489,7 +492,7 @@ function buildDialog(): HTMLDialogElement {
     else document.querySelector<HTMLElement>('.site-search')?.focus();
   });
   document.body.append(d);
-  panel = new Panel(root, 'k-search-dialog');
+  panel = new Panel(root, 'k-search-dialog', true);
   return d;
 }
 
@@ -520,7 +523,7 @@ const pageRoot = document.querySelector<HTMLElement>('[data-k-search="page"]');
 let pagePanel: Panel | null = null;
 if (pageRoot) {
   pageRoot.hidden = false;
-  pagePanel = new Panel(pageRoot, 'k-search-page');
+  pagePanel = new Panel(pageRoot, 'k-search-page', false);
   pagePanel.input.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !e.isComposing) {
       e.preventDefault();

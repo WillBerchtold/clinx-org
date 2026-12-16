@@ -1,0 +1,42 @@
+import { describe, expect, it } from 'vitest';
+import { placeRow, proposeTable } from '../scripts/claims-drift.mjs';
+
+const page = (say: string) => `<html><body><main><section><h2>By year</h2><p>${say}</p><p>Other words.</p></section></main></body></html>`;
+const old = 'Fewer state bills were filed in 2026 than in 2025, 66 against 141, to 10 December 2026; 4 of the 66 are bills filed early for 2027 sessions, 2 in Missouri and 2 in Texas; the one bill filed in 2024, Montana HB 740, was filed early for its 2025 session.';
+const now = 'Fewer state bills were filed in 2026 than in 2025, 67 against 141, to 16 December 2026; 5 of the 67 are bills filed early for 2027 sessions, 2 in Missouri, 1 in Montana and 2 in Texas; the one bill filed in 2024, Montana HB 740, was filed early for its 2025 session.';
+const table = () => ({
+  pages: ['/bills/'],
+  claims: [
+    { id: 'C1', page: '/bills/', text: 'Other words.', source: 's', check: 'c' },
+    { id: 'C12', page: '/bills/', text: old, source: 's', check: 'Counted 2026-12-10.', dataDates: [{ says: '10 December 2026', is: 'bills.retrieved' }] },
+  ],
+});
+
+describe('claims drift', () => {
+  it('finds the sentence that replaced a row, with new words in the middle', () => {
+    expect(placeRow(old, `By year ${now} Other words.`)).toBe(now);
+  });
+
+  it('places nothing when the sentence is gone or its start is not unique', () => {
+    expect(placeRow(old, 'By year Something else entirely. Other words.')).toBeNull();
+    expect(placeRow(old, `${now} ${now}`)).toBeNull();
+  });
+
+  it('rewrites only the drifted row, moves its data date and marks its check as owed', () => {
+    const { changed, unplaced, table: next } = proposeTable(table(), [{ url: '/bills/', html: page(now) }], { 'bills.retrieved': '2026-12-16' }, '2026-12-16');
+    expect(unplaced).toEqual([]);
+    expect(changed.map((c) => c.id)).toEqual(['C12']);
+    const c12 = next.claims.find((c: { id: string }) => c.id === 'C12')!;
+    expect(c12.text).toBe(now);
+    expect(c12.dataDates).toEqual([{ says: '16 December 2026', is: 'bills.retrieved' }]);
+    expect(c12.check).toMatch(/^OWED 2026-12-16: .* Last check: Counted 2026-12-10\.$/);
+    expect(next.claims.find((c: { id: string }) => c.id === 'C1')).toEqual(table().claims[0]);
+  });
+
+  it('leaves a table alone when every row still matches', () => {
+    const t = { ...table(), claims: [table().claims[0]] };
+    const { changed, unplaced } = proposeTable(t, [{ url: '/bills/', html: page(now) }], {}, '2026-12-16');
+    expect(changed).toEqual([]);
+    expect(unplaced).toEqual([]);
+  });
+});

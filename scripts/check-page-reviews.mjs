@@ -2786,6 +2786,20 @@ function checkAll({ root, reviewsDir, pin, sweepPin, sweepBase, mainRef, exempti
   return results;
 }
 
+/** Claims rows whose check is still owed (scripts/claims-drift.mjs marks a row it rewrote "OWED <day>: ..."),
+ *  as "<file> <id>". Such a row's words are not yet checked against the data, so it must not publish. */
+export function owedClaimsRows(reviewsDir) {
+  const dir = join(reviewsDir, 'claims-tables');
+  if (!existsSync(dir)) return [];
+  const owed = [];
+  for (const f of readdirSync(dir).filter((n) => n.endsWith('.json')).sort()) {
+    let t = null;
+    try { t = JSON.parse(readFileSync(join(dir, f), 'utf8')); } catch { continue; }
+    for (const c of Array.isArray(t?.claims) ? t.claims : []) if (typeof c?.check === 'string' && c.check.startsWith('OWED ')) owed.push(`${f} ${c.id}`);
+  }
+  return owed;
+}
+
 function main(argv) {
   const opt = (name, fallback) => { const i = argv.indexOf(name); return i >= 0 ? argv[i + 1] : fallback; };
   const root = resolve(opt('--root', here));
@@ -2835,9 +2849,11 @@ function main(argv) {
   const owed = (k) => of(k).filter((r) => r.state === 'owes').length;
   const corrections = results.filter((r) => r.correction);
   console.log(`check-page-reviews: ${count('pass')} passed${corrections.length ? ` (${corrections.length} as a correction, still owing ${corrections.map((r) => `${r.id}: ${r.owes.join(', ')}`).join('; ')})` : ''}, ${count('owes')} owe a review (not blocking until the sweep ends), ${count('block')} block publishing. Owed: ${owed('shared')} of ${of('shared').length} shared review, ${owed('template')} of ${of('template').length} page reviews, ${owed('endpoint')} of ${of('endpoint').length} endpoint reviews, ${owed('claims')} of ${of('claims').length} claims reviews. See reviews/README.md.`);
+  const owedRows = owedClaimsRows(reviewsDir);
+  for (const row of owedRows) console.log(`${warn ? '::warning title=Claims row not yet checked::' : '  BLOCKS  '}claims row ${row}: its check is owed (it starts "OWED "); check its words against the data and write the check before publishing`);
   const carryFails = results.filter((r) => r.carryFailed);
   for (const r of carryFails) console.log(`${warn ? '::error title=A carried record fails its checks::' : '  CARRY FAILS  '}${r.kind} ${r.id}: ${r.problems.join('; ')}`);
-  return (count('block') && !warn) || carryFails.length ? 1 : 0;
+  return ((count('block') || owedRows.length) && !warn) || carryFails.length ? 1 : 0;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = main(process.argv.slice(2));

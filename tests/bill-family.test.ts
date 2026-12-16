@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { LINK_COLUMNS, chainOf, travellingPassage, getFamily, linksCsv, parentLink, parseFamily } from '../src/lib/bill-family';
 import { familyMap, familyTreeSvg, markPassage, monthsBetween } from '../src/lib/bill-family-pictures';
 import { layFamily } from '../src/lib/family-layout';
+import { getBills } from '../src/lib/bills';
 
 const raw = (): string => {
   const modules = import.meta.glob('../src/data/bill-family/340b-bill-family.json', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
@@ -50,6 +51,14 @@ describe('bill family tree', () => {
       expect(p.order <= m.order).toBe(true);
       expect(parentLink(data, m.id)).toBeDefined();
     }
+  });
+
+  it('dates a bill that died after a passing vote by that vote, not by its death', () => {
+    const bills = new Map(getBills().bills.map((b) => [b.billId, b]));
+    const died = [...data.members.values()].filter((m) => m.orderBasis === 'furthest-step' && bills.get(m.id)?.stage === 'Did not pass');
+    expect(died.length).toBeGreaterThan(0);
+    // Kansas SB 284 passed the Senate on 20 March 2025 and died in a House committee on 10 April 2026.
+    expect(data.members.get('ks-20252026-sb284')).toMatchObject({ order: '2025-03-20', parent: 'ma-194th-h1107' });
   });
 
   it('puts each compared text in one family or alone, and each family has one root', () => {

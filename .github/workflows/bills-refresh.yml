@@ -263,8 +263,8 @@ jobs:
           COMPARE_URL: ${{ github.server_url }}/${{ github.repository }}/compare/main...bills-refresh/claims?expand=1
         run: |
           case "$PROPOSE/$PUSHED" in
-            success/true) more="Only claims rows stopped it. The rewritten rows, with the new tables, are on the branch bills-refresh/claims for review: $COMPARE_URL" ;;
-            success/false) more="Only claims rows stopped it, but the branch bills-refresh/claims was already there, so this run's proposal was not pushed and the branch was left as it is. Merge or delete that branch, then run this job again." ;;
+            success/true) more="Only claims rows stopped it. The rewritten rows, with the new tables, are on the branch bills-refresh/claims for review: $COMPARE_URL. Delete the branch once it is merged or no longer needed, so the next proposal can be pushed." ;;
+            success/false) more="Only claims rows stopped it, but the branch bills-refresh/claims was already there, so this run's proposal was not pushed and the branch was left as it is. Delete that branch once it is merged or no longer needed, then run this job again." ;;
             failure/*|cancelled/*) more="Only claims rows stopped it, but the job that pushes the proposal failed, so no branch holds it. Its log is on the run's page." ;;
             *) more="" ;;
           esac

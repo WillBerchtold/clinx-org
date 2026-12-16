@@ -1,0 +1,24 @@
+---
+import { checkFile } from '../../scripts/file-check/engine/index.js';
+import { sampleBytes } from '../../scripts/file-check/sample';
+
+const report = await checkFile(sampleBytes(), 'workbook');
+const match = report.findings.find((f) => f.rule === 'repeated-id');
+if (!match || match.examples.length < 2) throw new Error('No repeated ID in the sample workbook');
+---
+<p class="k-choice-caption"><b>Sample visits</b> Repeated ID</p>
+<svg class="k-choice-drawing" viewBox="0 0 288 176" role="img"
+  aria-label={`${match.heading} ${match.examples[0]!.value} appears in ${match.where.join(' and ')}.`}>
+  <text x="6" y="22">Cell</text>
+  <text x="76" y="22">{match.heading}</text>
+  {match.examples.slice(0,2).map(({ at, value }, i) => (
+    <g transform={`translate(0 ${34 + i * 64})`}>
+      <path d="M0 0H288" stroke="var(--rule)" />
+      <rect x="64" y="10" width="144" height="44" rx="4" fill="var(--warn-wash)" />
+      <text x="6" y="39" font-family="var(--mono)" font-size="20">{at}</text>
+      <text x="76" y="39" font-family="var(--mono)" font-size="22" fill="var(--warn)">{value}</text>
+    </g>
+  ))}
+  <path class="k-choice-emphasis" d="M218 66H255V130H218" stroke="currentColor" stroke-width="2" fill="none"/>
+  <text class="k-choice-emphasis" x="255" y="109" font-size="36" fill="currentColor" stroke="var(--paper)" stroke-width="8" paint-order="stroke" text-anchor="middle">=</text>
+</svg>

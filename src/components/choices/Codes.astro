@@ -1,0 +1,20 @@
+---
+import { makeCopy, sampleBytes } from '../../scripts/cleaner-copy/engine/index.js';
+
+const copy = await makeCopy(sampleBytes(), 'workbook', { code: { Claims: ['E'] } });
+const legend = copy.legend.find((g) => g.label === 'Payer');
+if (!legend?.entries.length) throw new Error('No payer codes in the sample workbook');
+---
+<p class="k-choice-caption"><b>Sample claims</b> Coded copy</p>
+<div class="k-choice-codes">
+  <div><span>{legend.label}</span><span>In the copy</span></div>
+  {legend.entries.slice(0, 3).map(({ original, code }) => (
+    <div>
+      <span>{original}</span>
+      <svg viewBox="0 0 48 16" aria-hidden="true" preserveAspectRatio="none">
+        <path d="M0 8H46L39 2M46 8L39 14" stroke="currentColor" fill="none" stroke-width="1.5"/>
+      </svg>
+      <b class="k-choice-emphasis">{code}</b>
+    </div>
+  ))}
+</div>

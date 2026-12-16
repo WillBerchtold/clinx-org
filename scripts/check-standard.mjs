@@ -29,7 +29,8 @@
 //        under what it explains, the same everywhere on the page.
 //     7. Text contrast is at least 4.5:1 (3:1 for large text) in both schemes.
 //     8. Every figure on the page is there with scripts off.
-//     9. The footer's Back to top link is shown, and the floating one covers no link or control (TO_TOP).
+//     9. The footer's Back to top link is shown, and the floating one covers no link or control (TO_TOP),
+//        also at 1600 px, where a wide window leaves the page's column with a margin of its own.
 //     --only /scorecard/   checks the kit pages under one path. --all checks every kit page; without it,
 //     up to three pages of each section and type are opened.
 //     Parts inside data-k-legacy (not yet on the kit) are skipped by 5 to 7 and listed as owed.
@@ -349,6 +350,14 @@ if (toolsFolder) {
           await context.close();
         }
       }
+      // A wide window, light only: just the floating Back to top button, which sits by the window's edge.
+      {
+        const context = await browser.newContext({ viewport: { width: 1600, height: 900 }, colorScheme: 'light', deviceScaleFactor: 1 });
+        const page = await context.newPage();
+        await page.goto(base + p.url, { waitUntil: 'networkidle' });
+        for (const message of await page.evaluate(TO_TOP, true)) fail(`${p.url} at 1600 px, light`, message);
+        await context.close();
+      }
       const context = await browser.newContext({ viewport: { width: 1366, height: 900 }, javaScriptEnabled: false });
       const page = await context.newPage();
       await page.goto(base + p.url, { waitUntil: 'load' });
@@ -363,7 +372,7 @@ if (toolsFolder) {
     await browser.close();
     server.close();
   }
-  if (problems.length === 0) console.log(`check-standard: in a browser, ${chosen.length} kit page(s) at 375 and 1366 px, light and dark, and with scripts off.${owed.size > 0 ? ` Not yet on the kit, skipped: ${[...owed].join(', ')}.` : ''}`);
+  if (problems.length === 0) console.log(`check-standard: in a browser, ${chosen.length} kit page(s) at 375 and 1366 px, light and dark, at 1600 px for the Back to top button, and with scripts off.${owed.size > 0 ? ` Not yet on the kit, skipped: ${[...owed].join(', ')}.` : ''}`);
 }
 
 if (problems.length > 0) {

@@ -23,9 +23,12 @@ function enhance(box: HTMLElement): void {
   const items = Array.from(list.querySelectorAll<HTMLElement>('li'));
   // The words to match, read once: the item's own text (name, city, state) and its state's two letters.
   // Each part (the name, the place) is read on its own, so two parts never run together as one word.
+  // The comma the place shows between its city and its state is left out, so a search matches the
+  // same centers as one over the plain name, city, state and code.
   const haystacks = items.map((item) => {
     const parts = Array.from(item.children, (part) => part.textContent ?? '');
-    return `${parts.join(' ')} ${item.dataset['state'] ?? ''}`.replace(/\s+/g, ' ').trim().toLowerCase();
+    const place = parts.length > 1 ? parts.pop()!.replace(/,(?=[^,]*$)/, ' ') : '';
+    return `${[...parts, place].join(' ')} ${item.dataset['state'] ?? ''}`.replace(/\s+/g, ' ').trim().toLowerCase();
   });
   const total = items.length.toLocaleString('en-US');
   const step = 20;

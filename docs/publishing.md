@@ -10,7 +10,9 @@ The site is served by Cloudflare. `wrangler.jsonc` is the whole configuration, a
 - one address, `clinx.org`, and no spare or preview addresses;
 - one program, `worker/index.ts`, which runs only for paths under `/api/` and for `/mcp`.
 
-The security headers come from `public/_headers`, which the build copies into `dist/`. The page security policy is also repeated in a tag on every page, so it holds on any host. The same file tells the host to hand over the standalone copy of the Schedule Designer as a download, so a browser saves it and does not open it on the site.
+The security headers come from `public/_headers`, which the build copies into `dist/`. The page security policy is also repeated in a tag on every page, so it holds on any host.
+
+The same file says how long a browser may keep each file: a year for the files under `/_astro/`, which the build names after their contents, a day for icons and pictures, and not at all for pages and data files, which are asked for again each time. It also names `public/speculation-rules.json` on reading pages, which lets a browser fetch a page of this site as the pointer rests on its link or a finger presses it. The pages and files it must leave out are listed in `scripts/speed-rules.mjs`, and `npm run check:dist` fails if the rules would reach one ([The checks](the-checks.md)). The same file tells the host to hand over the standalone copy of the Schedule Designer as a download, so a browser saves it and does not open it on the site.
 
 ## Nothing is published by accident
 

@@ -2104,15 +2104,25 @@ a.k-pager-side:hover .k-pager-name {
   .k-fig-src {
     grid-column: 2;
   }
+  /* The meta goes under the title; the arrow keeps the row's right edge, level with the title's first line,
+     so the arrows of a list stay in one column and never fall to a line of their own. */
   .k-row {
+    position: relative;
     grid-template-columns: minmax(0, 1fr);
+  }
+  .k-row:has(> .k-row-meta > svg) {
+    padding-inline-end: calc(18px + var(--s3));
+  }
+  .k-row[data-k-bare] {
+    row-gap: 0;
   }
   .k-row-meta {
     text-align: left;
   }
-  /* Under a tag the arrow keeps the row's right edge, so the arrows of a list stay in one column. */
-  .k-row-meta:has(.k-tag) svg {
-    margin-inline-start: auto;
+  .k-row-meta svg {
+    position: absolute;
+    top: calc(var(--s4) + (var(--text-lg) * 1.2 - 18px) / 2);
+    inset-inline-end: 0;
   }
   .k-tag-key {
     display: grid;

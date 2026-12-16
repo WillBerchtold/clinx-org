@@ -136,6 +136,7 @@ Parts are in `src/components/kit/`, styles in `src/styles/kit.css`, types and he
 | `KPager` | At the end of a record: the record before and the record after, each named, and a link to the list they belong to. At the first or last record that side stays empty |
 | `KDoc` | An outside document in its own words: a section of a markdown file ClinX publishes unchanged. Paragraphs, sub-headings and lists are running text; each markdown table is a `KTable` whose title is spoken, not shown (`quiet`), because the document's own line leads into it, and whose source line names the document. The part carries the file's path (`data-k-doc`), and the page says once, above the first of them, whose document it is |
 | `KQuote` | A quotation from an outside document: its words exactly as it printed them, one paragraph for each of the document's, set behind a rule with no quotation marks of the page's own and no box; a line the document sets as a title is set strong. Under the words, one gap below, the source line: the document's name as a link to it (a PDF or a page), where in it the words stand when the page says so (a page number, a section), and the document's date. The part carries the document's address (`data-k-quote`). The words are a `<blockquote>`, and the source line is the page's own text |
+| `KSearch` | The site search box in a page (`/search/`): a label, one box with Clear, the line that says the search stays in the browser, and the results under it, grouped. Drawn only when its script runs; with scripts off the page's lists of links are the search. Nothing is sent: the box is matched in the browser against an index built with the site. Any link to `/search/` marked `data-search-open` opens the same search in a dialog on pages that carry its script |
 | `KImage`, `KPerson` | A picture in a fixed shape (square, portrait, wide) with required alt text, its stored size and `srcset`; a logo is shown `whole`, at one small size (`size="mark"`) and, when it is drawn in light colours, on a ground that is dark in both themes (`ground="dark"`); a person as one ruled block: portrait, role and name, one to four facts, one to three actions |
 
 Rules of the kit:
@@ -259,6 +260,7 @@ fails. "Eye" means the reviewer judges it.
 | `scorecard/laws-compared/index` | report |
 | `scorecard/oh/[slug]` | report |
 | `scorecard/oh/index` | report |
+| `search/index` | directory |
 | `sponsors/index` | story |
 | `terms/index` | story |
 | `tools/cleaner-copy/index` | tool |

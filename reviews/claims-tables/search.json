@@ -1,0 +1,81 @@
+{
+ "template": "search/index",
+ "covers": [
+  "/search/"
+ ],
+ "pages": [
+  "/search/"
+ ],
+ "claims": [
+  {
+   "id": "C1",
+   "page": "/search/",
+   "text": "Find a state, a health center, a 340B filer, a bill, a law, a federal notice or a funding opportunity by its name or number.",
+   "source": "src/lib/search-index.ts (the groups of the index); src/lib/search-match.ts (what is matched)",
+   "check": "The index holds a row for each state with a page, each health center in the records list, each filer page of the Scorecard (and each entity row of Minnesota's report), each listed bill, law, federal notice and funding opportunity, with its name and its numbers (IDs, bill numbers, citations). tests/search.test.ts finds RI, 011990, Blackstone, CAH361326-00, HB5634, \"defending affordable\" and 5-19.3-1."
+  },
+  {
+   "id": "C2",
+   "page": "/search/",
+   "text": "Clinic staff, analysts and reporters use this page to go straight to the page they need, or to scan the whole site in one list.",
+   "source": "ClinX's statement",
+   "check": "The reader the page is written for and what it is for. Every row on the page is a link to a page of the site."
+  },
+  {
+   "id": "C3",
+   "page": "/search/",
+   "text": "Search stays in this browser. Use public names and numbers only.",
+   "source": "src/scripts/search.ts; src/lib/site.ts (CSP); src/pages/search-index.js.ts",
+   "check": "The script matches the box against /search-index.js, a module of public names and numbers built with the site and imported from the same site, with no query in its address. The script makes no request with what is typed and keeps it nowhere: no address, history, storage or error. The site's content policy is connect-src 'none' and form-action 'none'. A recorded network log while typing a unique string shows no request that carries it."
+  },
+  {
+   "id": "C4",
+   "page": "/search/",
+   "text": "The states whose 340B figures the Scorecard holds, each with its report.",
+   "source": "src/lib/states.ts (STATE_REGISTRY: status live, href)",
+   "check": "The list holds each state whose registry entry is live with a page, A to Z, linked to that page, and a last row to /scorecard/."
+  },
+  {
+   "id": "C5",
+   "page": "/search/",
+   "text": "Each health center's report to HRSA, and the funding, shortage areas and payment pages beside them.",
+   "source": "src/lib/hc-records.ts; src/lib/nav.ts (the health centers menu)",
+   "check": "The rows link to the records list, the funding, shortage areas and Medicare and Medicaid pages, the four pages of the health centers menu."
+  },
+  {
+   "id": "C6",
+   "page": "/search/",
+   "text": "Every health center, A to Z",
+   "source": "src/lib/hc-records.ts (listRows)",
+   "check": "The row links to /health-centers/records/#by-name; its count is the number of rows of listRows(), the list that section shows."
+  },
+  {
+   "id": "C7",
+   "page": "/search/",
+   "text": "Congress and each state with a listed 340B bill.",
+   "source": "src/data/bills/340b-bills.json via src/lib/bills.ts (statesWithBills)",
+   "check": "The list is Congress, then statesWithBills() A to Z; each row's count is the bills of that place in the table."
+  },
+  {
+   "id": "C8",
+   "page": "/search/",
+   "text": "Each state with a 340B law in the table.",
+   "source": "src/data/dataset/340b-state-laws.json via src/lib/laws.ts (statesByLaws)",
+   "check": "The list is statesByLaws().withLaws A to Z; each row's count is lawsOf() for that state."
+  },
+  {
+   "id": "C9",
+   "page": "/search/",
+   "text": "The tools, the dates, the open files and how each figure is made, one link each.",
+   "source": "src/lib/site.ts (TOOL_LINKS); src/lib/nav.ts",
+   "check": "The rows are the three tools with their lines from TOOL_LINKS, then Calendar, Federal notices, Registry history, Rebate pilot, Data, Methods and Writing, each line as the menu words it."
+  },
+  {
+   "id": "C10",
+   "page": "/search/",
+   "text": "Contract pharmacies, month by month since 2010",
+   "source": "src/lib/nav.ts (the menu's line for Registry history)",
+   "check": "The same line the menu carries for /registry/, unchanged."
+  }
+ ]
+}

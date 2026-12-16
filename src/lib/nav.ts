@@ -46,3 +46,14 @@ export const NAV: readonly (NavLink | NavGroup)[] = [
 
 /** What ClinX's maker sells, kept out of the main menu: the foot of every page lists these under their own heading. */
 export const OTHER_PRODUCTS: readonly NavLink[] = [{ href: '/products/', label: 'ReferralFinderX' }];
+
+/** The search link in the header, kept apart from NAV so the menus and the footer do not list it. */
+export const SEARCH_LINK: NavLink = { href: '/search/', label: 'Search' };
+
+/**
+ * Pages where the search link stays a plain link: no search script, no shortcut, nothing loaded. The
+ * tools and the demo count what a page loads, and the contact form times how long it is open.
+ */
+export function searchQuiet(path: string): boolean {
+  return path.startsWith('/tools/') || path.startsWith('/writing/no-phi/demo') || path.startsWith('/contact/');
+}

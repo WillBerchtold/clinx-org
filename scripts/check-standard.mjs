@@ -255,9 +255,10 @@ const MEASURE = ({ spacing, radii, control }) => {
     if (ratio < (big ? 3 : 4.5)) add(out.contrast, `${sel(el)} "${(el.textContent || el.placeholder || '').trim().slice(0, 30)}" has contrast ${Math.round(ratio * 100) / 100}:1`);
   }
 
-  // The text, without the status line of a filter (it counts what a script narrowed, and is not content).
+  // The text, without the status line of a filter (it counts what a script narrowed, and is not content),
+  // nor what a search box draws from what is typed in it (its results, examples and messages).
   const copy = kit.cloneNode(true);
-  copy.querySelectorAll('[data-k-count], script, style').forEach((el) => el.remove());
+  copy.querySelectorAll('[data-k-count], [data-k-search-out], script, style').forEach((el) => el.remove());
   out.text = copy.textContent;
   return out;
 };

@@ -73,6 +73,14 @@ function wordsOf(text) {
 const billsPath = join(billsDir, 'data', '340b-bills.json');
 if (!existsSync(billsPath)) fail(`no data/340b-bills.json in ${billsDir}`);
 const billsDoc = JSON.parse(readFileSync(billsPath, 'utf8'));
+// A bill whose stage is its death no longer says how far it got before it died: its last passing vote does.
+const eventsPath = join(billsDir, 'data', '340b-events.json');
+if (!existsSync(eventsPath)) fail(`no data/340b-events.json in ${billsDir}`);
+const lastPassed = new Map();
+for (const e of JSON.parse(readFileSync(eventsPath, 'utf8')).events) {
+  if (e.kind !== 'vote on passage' || !/\bpassed\b/i.test(e.what) || /fail/i.test(e.what)) continue;
+  if (e.day > (lastPassed.get(e.bill_id) ?? '')) lastPassed.set(e.bill_id, e.day);
+}
 const lawsPath = join(lawsDir, 'laws', 'laws.csv');
 if (!existsSync(lawsPath)) fail(`no laws/laws.csv in ${lawsDir}`);
 const laws = parseCsv(readFileSync(lawsPath, 'utf8')).records;
@@ -167,8 +175,10 @@ function versionDay(b, lawDate) {
   const us = v.match(US_DAY);
   if (us) return [`${us[3]}-${us[1]}-${us[2]}`, 'printing'];
   if (lawDate && ENACTED_TEXT.test(v)) return [lawDate, 'law'];
-  // The furthest step the bill reached; where the record shows no step past filing, its latest action.
-  const step = b.stage_date && b.stage_date > intro ? b.stage_date : b.latest_action_date || b.stage_date;
+  // The furthest step the bill reached (for a bill that died, its last passing vote, not its death); where the
+  // record shows no step past filing, its latest action.
+  const reached = b.stage === 'Did not pass' ? lastPassed.get(b.bill_id) : b.stage_date;
+  const step = reached && reached > intro ? reached : b.latest_action_date || b.stage_date;
   return [step || intro, 'furthest-step'];
 }
 /** A law's own bill in the whole bills table, where the table shows it became law. */

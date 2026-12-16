@@ -1,0 +1,42 @@
+---
+import { buildYearView, yearsOf } from '../../lib/hc-records';
+import { count } from '../../lib/kit';
+
+const key = '011990';
+const reports = yearsOf(key).slice(-5).map((year) => {
+  const view = buildYearView(key, year);
+  // The 2021 workbook names this row L809 and its column Cd09. The field ID is stable.
+  const cell = view.tables.find((t) => t.name === 'Table 3B')?.blocks
+    .flatMap((block) => block.rows.flatMap((row) => row.cells))
+    .find((c) => c?.uiid === 'T3b_L8_Cd');
+  if (cell?.kind !== 'value' || !/^\d+$/.test(cell.raw)) throw new Error(`Missing patient count for ${key} in ${year}`);
+  return { year, patients: Number(cell.raw) };
+});
+const latest = reports.at(-1)!;
+const values = reports.map((r) => r.patients);
+const low = Math.floor(Math.min(...values) / 1000) * 1000;
+const high = Math.ceil(Math.max(...values) / 1000) * 1000;
+const points = reports.map(({ year, patients }) => ({
+  year,
+  x: 37 + 232 * (year - reports[0]!.year) / (latest.year - reports[0]!.year),
+  y: 142 - 105 * (patients - low) / (high - low),
+}));
+---
+<p class="k-choice-caption"><b>Blackstone Valley</b> HRSA · Patients</p>
+<svg class="k-choice-drawing" viewBox="0 0 288 176" role="img"
+  aria-label={`Blackstone Valley Community Health Care. ${reports.map((r) => `${r.year}, ${count(r.patients)} patients`).join('. ')}.`}>
+  {[high, (high + low) / 2, low].map((v, i) => (
+    <g>
+      <path d={`M32 ${37 + i * 52.5}H274`} stroke="var(--rule)"/>
+      <text x="0" y={42 + i * 52.5} font-size="13">{v / 1000}k</text>
+    </g>
+  ))}
+  <polyline points={points.map((p) => `${p.x},${p.y.toFixed(1)}`).join(' ')} class="k-choice-line" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/>
+  {points.map(({ x, y, year }) => (
+    <g>
+      <circle cx={x} cy={y} r={year === latest.year ? 6 : 4.5} class="k-choice-emphasis" fill="currentColor" stroke="var(--paper)" stroke-width="2"/>
+      <text x={x} y="168" text-anchor="middle">{year}</text>
+    </g>
+  ))}
+  <text class="k-choice-emphasis" x="280" y="23" fill="currentColor" font-family="var(--display)" font-size="28" font-weight="800" text-anchor="end">{count(latest.patients)}</text>
+</svg>

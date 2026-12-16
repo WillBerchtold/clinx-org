@@ -8,186 +8,109 @@
   ],
   "claims": [
     {
-      "id": "C1",
+      "id": "C40",
       "page": "/",
-      "text": "Free and open source.",
-      "source": "src/pages/about/index.astro",
-      "check": "The about page states the data is under CC BY 4.0 and the code under MIT."
+      "text": "Open data and tools for clinics",
+      "source": "LICENSE and src/pages/data/index.astro",
+      "check": "Check the MIT code licence and the open data downloads."
     },
     {
-      "id": "C2",
+      "id": "C41",
       "page": "/",
-      "text": "Start with 340B data, health center records and small tools that keep your files on your computer.",
-      "source": "src/pages/index.astro",
-      "check": "The home page links the scorecard, health-center records and the tools, and the tools page says a file stays on the computer."
+      "text": "Clinic finance teams can trace a figure to its filing.",
+      "source": "src/pages/scorecard/[state]/[slug].astro and src/pages/methods/index.astro",
+      "check": "Follow a filed amount on a Rhode Island report to its source."
     },
     {
-      "id": "C3",
+      "id": "C42",
       "page": "/",
-      "text": "States whose 340B filings are in the scorecard.",
-      "source": "src/lib/states.ts (STATE_REGISTRY, statesWith) and the registry data it imports",
-      "check": "Count the states with status 'live'. It is the figure above this line."
+      "text": "Your own files stay on your computer.",
+      "source": "src/pages/tools/ and src/lib/site.ts",
+      "check": "The three tools read files in the browser. Check the local file readers, the absence of uploads and the connect-src and form-action restrictions on the tool pages."
     },
     {
-      "id": "C4",
+      "id": "C43",
       "page": "/",
-      "text": "340B bills followed in Congress and the states.",
-      "source": "src/data/bills/340b-bills.json",
-      "check": "Count the bills in the file. It is the figure above this line."
+      "text": "6 states with reports",
+      "source": "src/lib/states.ts, src/lib/state-shapes.ts",
+      "check": "Count statesWith(\"live\"), check their codes against the highlighted outlines, and check the date against REGISTRY_READ_ON."
     },
     {
-      "id": "C5",
+      "id": "C44",
       "page": "/",
-      "text": "Health centers with a yearly report on ClinX, 2021 to 2025.",
-      "source": "src/data/health-centers/records/health-centers.csv; src/data/health-centers/records/SOURCE.json",
-      "check": "Count distinct health_center values in the csv. The years are SOURCE.json years[0] to latest_year. The figure above this line is that count."
+      "text": "See what hospitals and clinics reported under 340B in each state.",
+      "source": "src/pages/scorecard/index.astro",
+      "check": "Read the reporting groups and their state links. Each state has its own reporting format."
     },
     {
-      "id": "C7",
+      "id": "C45",
       "page": "/",
-      "text": "So far the data covers the federal 340B drug program and the federally funded health centers.",
-      "source": "src/pages/scorecard/, src/pages/registry/, src/pages/health-centers/",
-      "check": "The data sections of the site are those two."
+      "text": "Blackstone Valley",
+      "source": "src/data/health-centers/records/centers/011990.json and src/lib/hc-records.ts",
+      "check": "Check the center name against health-centers.csv. Read T3b_L8_Cd in the last five reports. Each point is total patients, with the latest count labelled."
     },
     {
-      "id": "C8",
+      "id": "C46",
       "page": "/",
-      "text": "States have begun requiring hospitals and health centers to report what they earn and spend under 340B.",
-      "source": "src/lib/states.ts (STATE_REGISTRY, statesWith) and the registry data it imports; /laws/",
-      "check": "Each state shown has a reporting law with a source in the registry."
+      "text": "Look up a center’s patients, visits and revenue by year.",
+      "source": "src/lib/hc-records.ts and src/pages/health-centers/records/",
+      "check": "Open the year pages for one center and check Tables 3B, 5 and 9D."
     },
     {
-      "id": "C9",
+      "id": "C47",
       "page": "/",
-      "text": "Some states post each filer's report and others publish a summary of their own, mostly as PDFs.",
-      "source": "src/lib/states.ts (STATE_REGISTRY, statesWith) and the registry data it imports (REPORTING_GROUPS)",
-      "check": "The registry's groups: filer reports posted, one state report by entity, one state report with totals."
+      "text": "Sample week",
+      "source": "src/scripts/schedule-designer/engine/sample.ts and find.ts",
+      "check": "Read p-emrys in sampleSchedule(). The grid shows the first five days from 11 am to 5 pm. Match each interval, provider initials and swatch to blocksOn and factsOf. The role comes from the same person."
     },
     {
-      "id": "C10",
+      "id": "C48",
       "page": "/",
-      "text": "ClinX copies the figures into open tables, line by line, and links each one to the page it came from.",
-      "source": "src/pages/methods/index.astro; the scorecard state pages",
-      "check": "Open one scorecard state page: each figure carries a link to its source page."
+      "text": "Plan a clinic week or check a report before you use it.",
+      "source": "src/lib/site.ts and src/pages/tools/index.astro",
+      "check": "Follow the links for Schedule Designer and File Check."
     },
     {
-      "id": "C11",
+      "id": "C49",
       "page": "/",
-      "text": "The site also follows the 340B laws each state has passed, the bills in Congress and the states, the federal notices, and the dates coming up.",
-      "source": "src/pages/laws/, src/pages/bills/, src/pages/notices/, src/pages/calendar/",
-      "check": "Each of the four sections builds."
+      "text": "States publish different parts of their 340B reports.",
+      "source": "src/lib/states.ts",
+      "check": "REPORTING_GROUPS distinguishes individual filings, state reports naming entities and statewide totals."
     },
     {
-      "id": "C12",
+      "id": "C50",
       "page": "/",
-      "text": "A state is added once its reports have been copied and checked",
-      "source": "src/pages/methods/index.astro (a report is retrieved, read twice and entered before its figures are published); src/lib/states.ts for which states are live",
-      "check": "The methods page describes the two reads of each report; statesWith('live') lists only states whose reports are in the scorecard."
+      "text": "How contract pharmacy arrangements changed month by month.",
+      "source": "src/lib/registry.ts",
+      "check": "The registry history chart plots H.national.arrangements by H.months."
     },
     {
-      "id": "C13",
+      "id": "C51",
       "page": "/",
-      "text": "Ohio, Rhode Island, Vermont",
-      "source": "src/lib/states.ts (STATE_REGISTRY, statesWith) and the registry data it imports",
-      "check": "The states in the group 'Each filer's own report is posted'."
+      "text": "What each state has enacted on 340B.",
+      "source": "src/pages/laws/index.astro",
+      "check": "The law directory groups enacted laws by state."
     },
     {
-      "id": "C14",
+      "id": "C52",
       "page": "/",
-      "text": "One state report with a figure for each named entity",
-      "source": "src/lib/states.ts (STATE_REGISTRY, statesWith) and the registry data it imports",
-      "check": "The group holds Minnesota."
+      "text": "Proposals in Congress and the states.",
+      "source": "src/pages/bills/index.astro",
+      "check": "Check the federal and state bill lists."
     },
     {
-      "id": "C15",
+      "id": "C53",
       "page": "/",
-      "text": "Hawaii, Idaho, Indiana, Maine",
-      "source": "src/lib/states.ts (STATE_REGISTRY, statesWith) and the registry data it imports",
-      "check": "The states in the group 'One state report with totals only'."
+      "text": "Hearings and federal deadlines.",
+      "source": "src/pages/calendar/index.astro",
+      "check": "Check hearing dates and the federal agency calendar."
     },
     {
-      "id": "C16",
+      "id": "C54",
       "page": "/",
-      "text": "Colorado, Illinois, Washington",
-      "source": "src/lib/states.ts (STATE_REGISTRY, statesWith) and the registry data it imports",
-      "check": "The states in the group 'Reports are required, none is public yet'."
-    },
-    {
-      "id": "C17",
-      "page": "/",
-      "text": "Federal agencies publish what health centers report, what they are paid and where shortages are designated, each in a file format of its own.",
-      "source": "src/pages/health-centers/ (records from HRSA, funding, shortage areas, Medicare rate)",
-      "check": "Each source named on /health-centers/ is a federal agency's file."
-    },
-    {
-      "id": "C18",
-      "page": "/",
-      "text": "What each health center reported to HRSA, year by year. HRSA refreshed its latest file on",
-      "source": "src/lib/hc-records.ts and src/data/health-centers/records/",
-      "check": "The date printed is the latest file date in the records data."
-    },
-    {
-      "id": "C19",
-      "page": "/",
-      "text": "HRSA opportunities and Federal Register dates on one calendar, from the files of",
-      "source": "src/pages/health-centers/funding/index.astro and its data",
-      "check": "The date printed is the retrieval date of the funding files."
-    },
-    {
-      "id": "C20",
-      "page": "/",
-      "text": "What HRSA designates and proposes to withdraw, state by state, from the files of",
-      "source": "src/pages/health-centers/shortage-areas/index.astro and its data",
-      "check": "The date printed is the retrieval date of the shortage-area files."
-    },
-    {
-      "id": "C21",
-      "page": "/",
-      "text": "Medicare’s per-visit rate since 2020, the Rhode Island and Massachusetts cost reports as filed, and how Medicaid pays health centers in both states.",
-      "source": "src/data/health-centers/medicare/ (rate.csv, cost-reports.csv, medicaid.csv)",
-      "check": "rate.csv starts at 2020; the cost reports and Medicaid rows are for RI and MA; /health-centers/ shows them."
-    },
-    {
-      "id": "C22",
-      "page": "/",
-      "text": "Each tool here runs inside your browser, on a page that cannot open a connection.",
-      "source": "public/_headers: connect-src 'none' on the tool pages",
-      "check": "Read the Content-Security-Policy line for each tool path."
-    },
-    {
-      "id": "C23",
-      "page": "/",
-      "text": "The file you choose stays on your computer.",
-      "source": "public/_headers (connect-src 'none'; form-action); the tools' scripts under src/scripts/",
-      "check": "No tool script sends the file; the policy would refuse it."
-    },
-    {
-      "id": "C24",
-      "page": "/",
-      "text": "A template week for each person, with the appointments and hours counted as you build it.",
-      "source": "src/pages/tools/schedule-designer/index.astro",
-      "check": "Open the tool: it builds a template week and shows running counts."
-    },
-    {
-      "id": "C25",
-      "page": "/",
-      "text": "A copy of your report with randomized values in the columns you choose.",
-      "source": "src/pages/tools/cleaner-copy/index.astro",
-      "check": "Open the tool: it writes a copy with the chosen columns randomized."
-    },
-    {
-      "id": "C26",
-      "page": "/",
-      "text": "A list of what in your report will trip up a script or a pivot table.",
-      "source": "src/pages/tools/file-check/index.astro",
-      "check": "Open the tool: it lists the problems it finds in a file."
-    },
-    {
-      "id": "C27",
-      "page": "/",
-      "text": "Each tool counts the requests its page makes while it works, and shows you the count.",
-      "source": "src/scripts/file-check/main.ts, src/scripts/schedule-designer/wire.ts, src/scripts/cleaner-copy/main.ts",
-      "check": "Each of the three tools has a request counter on its page. Confirm all three, not two."
+      "text": "Grant opportunities, shortage areas and Medicare rates.",
+      "source": "src/pages/health-centers/index.astro",
+      "check": "Follow the sections for funding, shortage areas and Medicare and Medicaid."
     },
     {
       "id": "C28",
@@ -237,41 +160,6 @@
       "text": "A directory of specialist offices for referral teams, built by the same person. It is separate from ClinX.",
       "source": "src/pages/products/index.astro",
       "check": "The products page says ReferralFinderX is kept apart from the open data and the tools, and that the same person builds it."
-    },
-    {
-      "id": "C35",
-      "page": "/",
-      "text": "A clinic's reports can hold patient details, so each tool here runs inside your browser, on a page that cannot open a connection.",
-      "source": "The editor's statement of purpose (the editor works in community health, row C33); src/pages/tools/cleaner-copy/index.astro (its sample is 'a small clinic workbook with invented patients') and src/pages/writing/no-phi/demo.astro (asks people not to load real patient data) for the first half; src/pages/tools/index.astro and the tools' own pages for how they run",
-      "check": "The first half is the stated reason for the design, worded as 'can hold', not as a count. The second half is row C22."
-    },
-    {
-      "id": "C36",
-      "page": "/",
-      "text": "ClinX puts them in one place, as pages and open files.",
-      "source": "src/pages/data/index.astro; src/lib/hc-hub.ts fileGroups()",
-      "check": "/health-centers/ holds the pages; /data/#health-centers lists the open files fileGroups() returns."
-    },
-    {
-      "id": "C37",
-      "page": "/",
-      "text": "Six states are in the scorecard, of eleven with a reporting law.",
-      "source": "src/lib/states.ts statesWith('live') and statesWith('law')",
-      "check": "Six states are live and five more have a law only: eleven in all."
-    },
-    {
-      "id": "C38",
-      "page": "/",
-      "text": "Source: the list of states in the 340B Scorecard",
-      "source": "src/pages/scorecard/index.astro (the same tile map from tileMapSvg and the states grouped by REPORTING_GROUPS, from src/lib/states.ts)",
-      "check": "Open /scorecard/: it shows the same map and lists every state in the scorecard or with a reporting law, by what it makes public."
-    },
-    {
-      "id": "C39",
-      "page": "/",
-      "text": "Contract pharmacy arrangements in the federal 340B registry on 1 November 2026.",
-      "source": "src/data/registry/history.json (national.arrangements, last month)",
-      "check": "The last value of national.arrangements, and the last month formatted as the registry page formats it. The figure above this line is that count. ClinX counted it from the registry's dates."
     }
   ]
 }

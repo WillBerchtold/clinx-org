@@ -21,18 +21,20 @@ interface Props {
   source?: Source;
   /** The home page's larger title. */
   hero?: boolean;
+  /** Keep a hub's reader, use and reason together in one short paragraph. */
+  compact?: boolean;
   /**
    * The page's headline findings drawn in the head: one figure large, two to four beside it. A page
    * whose head has a lead has no KFindings; the lead is its findings.
    */
   lead?: Lead;
 }
-const { title, trail = [], why, reader, use, updated, source, hero = false, lead } = Astro.props;
+const { title, trail = [], why, reader, use, updated, source, hero = false, compact = false, lead } = Astro.props;
 must(lead === undefined || (lead.rest.length >= 2 && lead.rest.length <= 4), `${Astro.url.pathname}: a lead holds one large figure and two to four beside it`);
 must(why.trim().length > 0 && reader.trim().length > 0 && use.trim().length > 0, `${Astro.url.pathname}: the head needs why, reader and use`);
 ---
 
-<header class:list={['k-head', { 'is-hero': hero }]} data-k-part="head">
+<header class:list={['k-head', { 'is-hero': hero, 'is-compact': compact }]} data-k-part="head">
   {
     trail.length > 0 && (
       <nav class="kicker" aria-label="You are here">
@@ -47,8 +49,14 @@ must(why.trim().length > 0 && reader.trim().length > 0 && use.trim().length > 0,
     )
   }
   <h1><slot name="title">{title}</slot></h1>
-  <p class="k-why" data-k-why>{why}</p>
-  <p class="k-reader" data-k-reader><b>{reader}</b> {use}</p>
+  {compact ? (
+    <p class="k-why" data-k-why data-k-reader>{reader} {use} {why}</p>
+  ) : (
+    <>
+      <p class="k-why" data-k-why>{why}</p>
+      <p class="k-reader" data-k-reader><b>{reader}</b> {use}</p>
+    </>
+  )}
   {
     (updated || source) && (
       <ul class="k-meta">

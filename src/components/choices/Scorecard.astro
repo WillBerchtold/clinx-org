@@ -1,0 +1,38 @@
+---
+import { REGISTRY_READ_ON, statesWith } from '../../lib/states';
+import { STATE_SHAPES } from '../../lib/state-shapes';
+import { stateCentre } from '../../lib/atlas-map';
+import { formatDay } from '../../lib/hc-records';
+
+const live = statesWith('live');
+const labels: Record<string, [number, number]> = {
+  ID: [191, -24], MN: [515, -24], ME: [948, -24], VT: [790, 41], OH: [688, 374], RI: [958, 287],
+};
+// The northern part of the atlas, at card resolution.
+const states = Object.entries(STATE_SHAPES)
+  .filter(([, shape]) => [...shape.d.matchAll(/,([\d.]+)/g)].some((m) => Number(m[1]) < 412))
+  .map(([code, shape]) => ({
+    d: shape.d.replace(/\d+\.\d+/g, (v) => String(Math.round(Number(v)))),
+    shown: live.some((s) => s.code === code),
+  }));
+---
+<p class="k-choice-caption"><b>{live.length} states with reports</b> ClinX · {formatDay(REGISTRY_READ_ON)}</p>
+<svg class="k-choice-drawing k-choice-map" viewBox="0 -68 1010 480" role="img"
+  aria-label={`${live.length} states in the scorecard. ${live.map((s) => s.name).join(', ')}.`}>
+  <g stroke="var(--paper)" stroke-width="4" stroke-linejoin="round">
+    {states.map(({ d, shown }) => (
+      <path d={d} class:list={{ 'k-choice-emphasis': shown }} fill={shown ? 'currentColor' : 'var(--rule)'} />
+    ))}
+  </g>
+  {live.map(({ code }) => {
+    const [x,y] = stateCentre(code);
+    const [tx,ty] = labels[code] ?? [x,y];
+    return (
+      <g fill="var(--band-ink)" text-anchor="middle" font-size="42" font-weight="700">
+        <path d={`M${x},${y} L${tx},${ty + (ty > y ? -32 : 32)}`} stroke="var(--band-ink)" stroke-width="3"/>
+        <circle cx={x} cy={y} r="9" fill="var(--paper)" stroke="var(--band-ink)" stroke-width="4"/>
+        <text x={tx} y={ty+14}>{code}</text>
+      </g>
+    );
+  })}
+</svg>

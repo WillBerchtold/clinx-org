@@ -104,3 +104,33 @@
 @media (max-width: 41rem) {
   .k-choices, .k-choices.n-3 { grid-template-columns: minmax(0, 1fr); }
 }
+.k-choice-map { overflow: hidden; }
+.k-choice-week rect { stroke: transparent; stroke-width: 2; }
+.k-choice:is(:hover,:focus-visible) .k-choice-week .is-meeting rect { stroke: var(--mark); }
+@media (prefers-reduced-motion: no-preference) {
+  .k-choice-week rect { transition: stroke 130ms var(--ease); }
+}
+.k-choice-codes {
+  display: grid;
+  grid-template-rows: auto repeat(3, 1fr);
+  min-height: 11rem;
+}
+.k-choice-codes > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding-block: var(--s2);
+}
+.k-choice-codes > div + div {
+  border-top: 1px solid var(--rule);
+  font-size: var(--text-base);
+  color: var(--ink);
+}
+.k-choice-codes svg {
+  width: 100%;
+  min-width: var(--s4);
+  height: var(--s4);
+  flex: 1;
+  color: var(--quiet);
+}

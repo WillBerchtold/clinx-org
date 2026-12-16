@@ -146,6 +146,11 @@ export type Cell =
       text: string;
       sub?: string;
       href?: string;
+      /**
+       * With `href`, the link's full name for a screen reader where its text alone does not say where it
+       * goes: the text first, then the place ("$2,403,107.19, gross margin, filing PDF page 2").
+       */
+      label?: string;
       mono?: boolean;
       /** The number behind the text, for a bar and for sorting: cents, a count, a percent. */
       value?: number;

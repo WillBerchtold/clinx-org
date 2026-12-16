@@ -25,8 +25,14 @@ function hubTile(place: StateTile): MapTile {
  */
 const MAP_NOTE_SIDE: Readonly<Record<string, 'top' | 'bottom'>> = { IN: 'top', VT: 'top', OH: 'bottom' };
 
-/** The sentences of the Scorecard's map, in the order of the kinds of reporting, states in the scorecard first. */
-export function scorecardMapNotes(): { code: string; name: string; text: string; tone: TileTone; shade?: MapShade }[] {
+/** Under a state's sentence, where its link goes: a report on ClinX, or a page of the state's own. */
+export const MAP_NOTE_GO = { report: 'Open the ClinX report', official: "Open the state's own page" } as const;
+
+/**
+ * The sentences of the Scorecard's map, in the order of the kinds of reporting, states in the scorecard first.
+ * Each is a link to the same place as its state's shape, and says which of the two kinds of place that is.
+ */
+export function scorecardMapNotes(): { code: string; name: string; text: string; tone: TileTone; shade?: MapShade; href: string; go: string }[] {
   const order = (code: string) => (STATE_REGISTRY[code]!.status === 'live' ? 0 : 10) + GROUP_IDS.indexOf(STATE_REGISTRY[code]!.group!);
   return STATES.filter((s) => stateStatus(s.code) !== 'none')
     .sort((a, b) => order(a.code) - order(b.code) || a.name.localeCompare(b.name, 'en'))
@@ -34,7 +40,10 @@ export function scorecardMapNotes(): { code: string; name: string; text: string;
       // The sentence is the registry's own, so the map, the rows and the open file are written from one entry.
       const text = STATE_REGISTRY[s.code]!.mapNote;
       const tile = scorecardTile(s);
-      return { code: s.code, name: s.name, text, tone: tile.tone, ...(tile.shade ? { shade: tile.shade } : {}) };
+      const href = hubTile(s).href;
+      if (!href) throw new Error(`The Scorecard's map has no link for ${s.name}`);
+      const go = STATE_REGISTRY[s.code]!.status === 'live' ? MAP_NOTE_GO.report : MAP_NOTE_GO.official;
+      return { code: s.code, name: s.name, text, tone: tile.tone, ...(tile.shade ? { shade: tile.shade } : {}), href, go };
     });
 }
 

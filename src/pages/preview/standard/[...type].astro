@@ -532,7 +532,9 @@ const side = { back: { href: ROOT, label: 'Design standard' }, groups: [{ label:
         updated={rateRead}
         source={docOf(last)}
         lead={{ main: reportFindings[0]!, rest: reportFindings.slice(1) }}
-      />
+      >
+        <KActions slot="next" actions={[{ href: '#years', label: 'Find a year', kind: 'ghost' }]} />
+      </KHead>
     )
   }
   {
@@ -552,6 +554,7 @@ const side = { back: { href: ROOT, label: 'Design standard' }, groups: [{ label:
           <KTable
             id="rate-table"
             title={`Base rate for one visit, ${first.year} to ${last.year}`}
+            opens="A linked rate opens that year's page on this site. A document opens at CMS."
             columns={[
               { key: 'year', label: 'Year', sort: true },
               { key: 'rate', label: 'Rate', full: 'FQHC PPS base payment rate for the calendar year, in dollars', sort: true },

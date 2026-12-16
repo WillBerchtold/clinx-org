@@ -1,7 +1,8 @@
 ---
 /**
  * The 340B Scorecard hub, on the kit: why states cannot be added together, who uses the page, the
- * counts the page already holds, the map beside the four kinds of reporting, one section per kind
+ * map beside the four kinds of reporting (first, so a reader picks a state at once; each state's sentence
+ * is a link to the same place as its shape), the counts the page already holds, one section per kind
  * with a row per state, the laws list, and the two open files. Every fact is typed once
  * in the registry (src/lib/states.ts) or read from the laws table (src/lib/laws.ts).
  */
@@ -25,7 +26,7 @@ import { numberWordCap } from '../../lib/site';
 import { LAWS_COMPARED_PATH } from '../../lib/laws-compared';
 import { scorecardHubMapSvg, scorecardMapNotes, scorecardMapWideSvg } from '../../lib/scorecard-hub';
 import { SCORECARD_MAP_KEY } from '../../lib/scorecard-map';
-import { REPORTING_GROUPS, REGISTRY_FIRST_READ, REGISTRY_READ_ON, STATE_REGISTRY, VISIBILITY_LABEL, stateName, statesInGroup, statesWith } from '../../lib/states';
+import { GROUP_IDS, REPORTING_GROUPS, REGISTRY_FIRST_READ, REGISTRY_READ_ON, STATE_REGISTRY, VISIBILITY_LABEL, stateName, statesInGroup, statesWith } from '../../lib/states';
 
 const data = getDataset();
 const views = buildViews(data);
@@ -98,6 +99,14 @@ const findings: Finding[] = [
   { figure: String(laws.laws.length), say: `State laws on 340B read and kept, in ${lawStates} states; reporting is one kind among them.`, source: { href: LAWS_HOME, label: 'The laws we read and kept' }, calculated: true },
 ];
 
+/** A first visit, in four steps: each row opens what the site already has, and says nothing of what a law requires. */
+const firstSteps: LinkRow[] = [
+  { href: '#kinds', title: '1. Choose the state', say: "On the map, a state's shape or its sentence opens its report or the state's own page." },
+  { href: LAWS_COMPARED_PATH, title: '2. Check who reports', say: 'What each reporting law asks: who files, and who receives the report.' },
+  { href: '#due', title: '3. Check the date', say: 'The day each state law sets for its next report, from the 340B calendar.' },
+  { href: `#${GROUP_IDS[0]}`, title: '4. Open the filing', say: "The states where every filer's report is posted. A state's row opens them on ClinX." },
+];
+
 /** One row per state of a kind: its scorecard page when it is live, else the first official source. */
 const stateRows = (g: (typeof groups)[number]): LinkRow[] =>
   g.states.map((s) => {
@@ -137,8 +146,6 @@ const sourceRows = (g: (typeof groups)[number]): LinkRow[] =>
     use="use this page to open a state and see what it makes public."
   />
 
-  <KFindings slot="findings" items={findings} />
-
   <KSection id="kinds" label="Pick a state" title={`${numberWordCap(live.length + law.length)} states, four kinds of reporting`}>
     <KAtlasMap
       svg={mapSvg}
@@ -152,6 +159,12 @@ const sourceRows = (g: (typeof groups)[number]): LinkRow[] =>
       <Fragment slot="note"><strong>Each state has its own form.</strong> Figures are shown in each state's own terms and are not added up across states.</Fragment>
     </KNoted>
   </KSection>
+
+  <KSection id="start" title="New to 340B reports" point="Four steps, each to a part of ClinX that already holds the answer.">
+    <KLinks label="Four steps for a first 340B report" rows={firstSteps} />
+  </KSection>
+
+  <KFindings items={findings} />
 
   <KSection id="due" title="When state reports are due" point={`Each day a state law sets for a 340B report, from ${formatDate(dueYear.from)} to ${formatDate(dueYear.to)}, as listed on the 340B calendar.`}>
     <KNoted>

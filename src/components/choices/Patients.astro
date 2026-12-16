@@ -1,43 +1,36 @@
 ---
-import { buildYearView, yearsOf } from '../../lib/hc-records';
+import { millions, nationalPatients } from '../../lib/hc-national';
 import { count } from '../../lib/kit';
 
-const key = '011990';
-const reports = yearsOf(key).slice(-5).map((year) => {
-  const view = buildYearView(key, year);
-  // The 2021 workbook names this row L809 and its column Cd09. The field ID is stable.
-  const cell = view.tables.find((t) => t.name === 'Table 3B')?.blocks
-    .flatMap((block) => block.rows.flatMap((row) => row.cells))
-    .find((c) => c?.uiid === 'T3b_L8_Cd');
-  if (cell?.kind !== 'value' || !/^\d+$/.test(cell.raw)) throw new Error(`Missing patient count for ${key} in ${year}`);
-  return { year, patients: Number(cell.raw) };
-});
-if (reports.length < 2) throw new Error('A patient trend needs at least two reports');
+// Calculated by ClinX: the total patients of every health center in HRSA's file, year by year (src/lib/hc-national.ts).
+const reports = nationalPatients().slice(-5);
+if (reports.length < 2) throw new Error('A patient trend needs at least two years');
 const latest = reports.at(-1)!;
-const values = reports.map((r) => r.patients);
-const low = Math.floor(Math.min(...values) / 1000) * 1000;
-const high = Math.max(low + 2000, low + Math.ceil((Math.max(...values) - low) / 2000) * 2000);
-const points = reports.map(({ year, patients }) => ({
-  year,
-  x: 37 + 232 * (year - reports[0]!.year) / (latest.year - reports[0]!.year),
-  y: 142 - 105 * (patients - low) / (high - low),
-}));
+// The scale starts at zero, so a bar's height is in proportion to its count; the top is the next ten million.
+const step = 10_000_000;
+const top = Math.ceil(Math.max(...reports.map((r) => r.patients)) / step) * step;
+const ticks = [top, top / 2, 0];
+const gap = 200 / (reports.length - 1);
+const bars = reports.map(({ year, patients }, i) => {
+  const h = 105 * patients / top;
+  return { year, x: 56 + gap * i, y: 142 - h, h };
+});
+const tick = (v: number) => (v === 0 ? '0' : `${v / 1_000_000}M`);
 ---
-<p class="k-choice-caption"><b>Blackstone Valley</b> HRSA · Patients</p>
+<p class="k-choice-caption"><b>All funded health centers</b> HRSA · Patients</p>
 <svg class="k-choice-drawing" viewBox="0 0 288 176" role="img"
-  aria-label={`Blackstone Valley Community Health Care. ${reports.map((r) => `${r.year}, ${count(r.patients)} patients`).join('. ')}.`}>
-  {[high, (high + low) / 2, low].map((v, i) => (
+  aria-label={`Total patients reported to HRSA by all funded health centers, as in HRSA's national totals. ${reports.map((r) => `${r.year}, ${count(r.patients)} patients, ${count(r.centers)} health centers`).join('. ')}.`}>
+  {ticks.map((v, i) => (
     <g>
       <path d={`M32 ${37 + i * 52.5}H274`} stroke="var(--rule)"/>
-      <text x="0" y={42 + i * 52.5} font-size="14">{v / 1000}k</text>
+      <text x="0" y={42 + i * 52.5} font-size="14">{tick(v)}</text>
     </g>
   ))}
-  <polyline points={points.map((p) => `${p.x},${p.y.toFixed(1)}`).join(' ')} class="k-choice-line" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/>
-  {points.map(({ x, y, year }) => (
+  {bars.map(({ x, y, h, year }) => (
     <g>
-      <circle cx={x} cy={y} r={year === latest.year ? 6 : 4.5} class="k-choice-emphasis" fill="currentColor" stroke="var(--paper)" stroke-width="2"/>
+      <rect x={x - 15} y={y.toFixed(1)} width="30" height={h.toFixed(1)} class:list={[year === latest.year ? 'k-choice-emphasis' : 'k-choice-line']} fill="currentColor"/>
       <text x={x} y="168" text-anchor="middle">{year}</text>
     </g>
   ))}
-  <text class="k-choice-emphasis" x="280" y="23" fill="currentColor" font-family="var(--display)" font-size="31" font-weight="800" text-anchor="end">{count(latest.patients)}</text>
+  <text class="k-choice-emphasis" x="280" y="23" fill="currentColor" font-family="var(--display)" font-size="31" font-weight="800" text-anchor="end">{millions(latest.patients)}<tspan font-size="18" font-weight="700"> million</tspan></text>
 </svg>

@@ -45,9 +45,16 @@
     {
       "id": "C45",
       "page": "/",
-      "text": "Blackstone Valley",
-      "source": "src/data/health-centers/records/centers/011990.json and src/lib/hc-records.ts",
-      "check": "Check the center name against health-centers.csv. Read T3b_L8_Cd in the last five reports. Each point is total patients, with the latest count labelled."
+      "text": "All funded health centers",
+      "source": "src/lib/hc-national.ts, src/data/health-centers/records/ and tests/hc-national.test.ts",
+      "check": "The sample covers every health center in HRSA's Health Center Program file (awardees; look-alikes report in a separate file and are not in it), 1,373 in 2021 to 1,356 in 2025, and names none of them. nationalPatients() counts each center in health-centers.csv once a year and stops the build if any lacks a whole number."
+    },
+    {
+      "id": "C147",
+      "page": "/",
+      "text": "32.7 million",
+      "source": "src/lib/hc-national.ts; HRSA, Uniform Data System national data, https://data.hrsa.gov/topics/healthcenters/uds/overview/national",
+      "check": "For each year 2021 to 2025, ClinX adds T3b_L8_Cd (Table 3B, line 8, column d, Total Patients) of every center; the 2021 file names the line L809 and the column Cd09. The sums are 30,193,278; 30,517,276; 31,277,341; 32,387,774; 32,746,392, equal to HRSA's national Table 3B line 8 for each year and to its 2025 Total Patients Served (tests/hc-national.test.ts). The figure is 2025's, rounded half up to a tenth of a million. A person seen at two health centers is counted by both, so it is patients reported, not people. The bars start at zero, labeled 0, 20M and 40M; the text equivalent gives every year's exact count."
     },
     {
       "id": "C46",

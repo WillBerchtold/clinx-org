@@ -1,0 +1,39 @@
+---
+import Arrow from '../Arrow.astro';
+import { must } from '../../lib/kit';
+import '../../styles/kit-choice.css';
+
+interface Props {
+  id: string;
+  label: string;
+  level?: 2 | 3;
+  items: readonly {
+    href: string;
+    title: string;
+    say: string;
+    action: string;
+    /** A server-rendered sample with no controls or links. */
+    preview: typeof Arrow;
+  }[];
+}
+const { id, label, items, level = 2 } = Astro.props;
+const Heading = level === 2 ? 'h2' : 'h3';
+must(items.length >= 2 && items.length <= 4, 'KChoice holds two to four main choices');
+must(items.every((item) => item.href && item.title.trim() && item.say.trim() && item.action.trim() && item.preview),
+  'Each choice needs a destination, a name, a sentence, an action and a sample');
+must(new Set(items.map((item) => item.href)).size === items.length, 'Each choice opens a different destination');
+---
+
+<nav class={`k-choices n-${items.length}`} id={id} aria-label={label} data-k-part="choice">
+  {items.map(({ href, title, say, action, preview: Preview }, i) => {
+    const key = `${id}-${i}`;
+    return (
+      <a class="k-choice" href={href} aria-labelledby={`${key}-name ${key}-go`} aria-describedby={`${key}-say ${key}-sample`}>
+        <div class="k-choice-sample" id={`${key}-sample`}><Preview /></div>
+        <Heading id={`${key}-name`}>{title}</Heading>
+        <p id={`${key}-say`}>{say}</p>
+        <span class="k-choice-go" id={`${key}-go`}>{action}<Arrow /></span>
+      </a>
+    );
+  })}
+</nav>

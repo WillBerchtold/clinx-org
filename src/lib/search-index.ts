@@ -1,0 +1,191 @@
+/**
+ * The site search's index, written once at build time and served as /search-index.js
+ * (src/pages/search-index.js.ts). It holds public names, numbers and the address of each page, and
+ * nothing else: no figure, no report cell. Every row is read from the same data and helpers that
+ * build the pages it points to, so a row exists only where its page does.
+ */
+import { CONGRESS, billHref, billsPath, getBills, placeName as billPlaceName } from './bills';
+import { buildReportViews, buildViews, buildWorkbookViews, entityAnchor, formatDate, getDataset } from './data';
+import { getFunding, opportunityPath, statusLabel } from './hc-funding';
+import { headerRows, listRows, RECORDS_PATH } from './hc-records';
+import { getLaws, lawName, lawsPath } from './laws';
+import { getNotices, noticeHref, typeLabel } from './notices';
+import { TOOL_LINKS } from './site';
+import { MAP_PLACES } from './state-map';
+import { statePages } from './state-pages';
+import { calendarPath, getCalendar, placesWithEvents } from './calendar';
+import { SEARCH_GROUPS, SEARCH_SCHEMA, type SearchIndex, type SearchRow } from './search-match';
+import { WRITING_PIECES } from './writing';
+
+const G = Object.fromEntries(SEARCH_GROUPS.map((name, i) => [name, i])) as Record<(typeof SEARCH_GROUPS)[number], number>;
+
+/** The pages of the site a reader may look for by a word, with the other words people use for them. */
+export const SECTION_ROWS: readonly { href: string; title: string; meta: string; keys?: string }[] = [
+  { href: '/scorecard/', title: '340B Scorecard', meta: 'The 340B figures each state publishes', keys: 'scorecard|reporting states|state reports' },
+  { href: '/laws/', title: 'State laws', meta: 'The 340B laws each state has passed', keys: 'statutes|law' },
+  { href: '/scorecard/laws-compared/', title: 'Reporting laws compared', meta: 'What each state reporting law asks for' },
+  { href: '/bills/', title: 'Bills', meta: 'The 340B bills in Congress and the states', keys: 'legislation|bill' },
+  { href: '/bills/family/', title: 'Bill family tree', meta: 'Which contract pharmacy bills and laws share their words', keys: 'model bill|contract pharmacy' },
+  { href: '/notices/', title: 'Federal notices', meta: 'Federal rules and notices that name 340B', keys: 'federal register|rules|hrsa|notice' },
+  { href: '/calendar/', title: 'Calendar', meta: 'Bill steps, hearings and federal deadlines', keys: 'dates|hearings|deadlines|sessions' },
+  { href: '/registry/', title: 'Registry history', meta: 'Contract pharmacies, month by month since 2010', keys: 'contract pharmacies|opais|registry' },
+  { href: '/rebate-pilot/', title: 'Rebate pilot', meta: 'What the federal rebate pilot changes', keys: 'rebate model' },
+  { href: '/health-centers/', title: 'Health centers', meta: 'Records, funding, shortage areas, Medicare and Medicaid', keys: 'fqhc|community health centers' },
+  { href: `${RECORDS_PATH}#by-name`, title: 'Health center records, A to Z', meta: 'What each health center reported to HRSA', keys: 'uds|uniform data system|hrsa|records' },
+  { href: '/health-centers/funding/', title: 'Funding', meta: 'HRSA opportunities and Federal Register dates', keys: 'grants|nofo|hrsa|grants.gov' },
+  { href: '/health-centers/shortage-areas/', title: 'Shortage areas', meta: 'What HRSA designates, proposes to withdraw and changes', keys: 'hpsa|mua|shortage' },
+  { href: '/health-centers/medicare-medicaid/', title: 'Medicare and Medicaid', meta: 'How Medicare and Medicaid pay health centers', keys: 'pps|per visit rate|fqhc rate' },
+  { href: '/data/', title: 'Data', meta: 'The open files behind every page', keys: 'download|csv|json|open data' },
+  { href: '/data/assistants/', title: 'For AI assistants', meta: 'Look up the open tables from an AI assistant', keys: 'mcp|claude|chatgpt|connector' },
+  { href: '/methods/', title: 'Methods', meta: 'How each figure is read and worked out', keys: 'methodology|how it works' },
+  { href: '/tools/', title: 'Tools', meta: 'Tools that run in the browser', keys: 'tool' },
+  { href: '/writing/', title: 'Writing', meta: 'Articles and guides', keys: 'articles|guides' },
+  { href: '/about/', title: 'About', meta: 'Who makes ClinX and why' },
+  { href: '/privacy/', title: 'Privacy and security', meta: 'What the site keeps and sends', keys: 'privacy|security' },
+  { href: '/corrections/', title: 'Corrections', meta: 'Every correction, dated' },
+  { href: '/contact/', title: 'Contact', meta: 'Send a message or report a problem', keys: 'email|message' },
+];
+
+/** More words for the tools, by address. */
+const TOOL_KEYS: Readonly<Record<string, string>> = {
+  '/tools/schedule-designer/': 'schedule|template week|provider schedule',
+  '/tools/cleaner-copy/': 'deidentify|randomize|cleaner copy',
+  '/tools/file-check/': 'file check|pivot table|csv check',
+};
+
+/** A number in a citation or an ID ("5-19.3-1"), so a reader can type it with or without its marks. */
+function numbersIn(text: string): string[] {
+  return [...text.matchAll(/\d+(?:[.\-–§]+\d+)+/g)].map((m) => m[0]);
+}
+
+const keys = (...parts: (string | readonly string[] | undefined)[]): string =>
+  [...new Set(parts.flat().filter((p): p is string => typeof p === 'string' && p.trim() !== '').map((p) => p.trim().replaceAll('|', ' ')))].join('|');
+
+const yearOf = (text: string): number => Number(/\b(19|20)\d{2}\b/.exec(text)?.[0] ?? 0);
+
+/** One row with its empty ends left off, to keep the file small. */
+function row(group: number, title: string, href: string, meta = '', k = '', place = '', year = 0, sub = '', links?: [string, string][]): SearchRow {
+  const out: SearchRow = [group, title, href, meta, k, place, year, sub, links];
+  while (out.length > 3 && (out[out.length - 1] === undefined || out[out.length - 1] === '' || out[out.length - 1] === 0)) out.pop();
+  return out;
+}
+
+function stateRows(): SearchRow[] {
+  const out: SearchRow[] = [];
+  const CORE = ['340B report', '340B laws', '340B bills'];
+  for (const place of MAP_PLACES) {
+    const pages = statePages(place.code).map((p) => ({ ...p, label: p.label === '340B hospital report' ? '340B report' : p.label }));
+    if (pages.length === 0) continue;
+    const missing = CORE.filter((c) => !pages.some((p) => p.label === c)).map((c) => c.replace('340B ', ''));
+    const meta = missing.length === 0 ? '' : `No 340B ${missing.length === 1 ? missing[0] : `${missing.slice(0, -1).join(', ')} or ${missing.at(-1)}`} on ClinX`;
+    out.push(row(G['States'], place.name, '', meta, '', place.code, 0, '', pages.map((p) => [p.label, p.href])));
+  }
+  const congress: [string, string][] = [['340B bills', billsPath(CONGRESS)]];
+  if (placesWithEvents(getCalendar()).includes(CONGRESS)) congress.push(['340B calendar', calendarPath(CONGRESS)]);
+  congress.push(['Federal notices', '/notices/']);
+  out.push(row(G['States'], 'Congress', '', 'United States', keys('US Congress', 'federal', 'House', 'Senate'), 'US', 0, '', congress));
+  return out;
+}
+
+function centerRows(): SearchRow[] {
+  const grants = new Map<string, Set<string>>();
+  for (const h of headerRows()) if (h.grant) (grants.get(h.key) ?? grants.set(h.key, new Set()).get(h.key)!).add(h.grant);
+  return listRows().map((r) => {
+    const first = r.years[0] ?? r.lastYear;
+    const span = first === r.lastYear ? String(r.lastYear) : `${first} to ${r.lastYear}`;
+    return row(G['Health centers'], r.name, r.path, `${r.city}, ${r.stateName} · ${span} · ID ${r.key}`, keys([...(grants.get(r.key) ?? [])]), r.state, r.lastYear);
+  });
+}
+
+function filerRows(): SearchRow[] {
+  const data = getDataset();
+  const out: SearchRow[] = [];
+  for (const v of buildViews(data)) {
+    const e = v.entity;
+    const ids = e.opaisIdsAsFiled.split(/\s*[;,]\s*/).filter(Boolean).join(', ');
+    const meta = [`${billPlaceName(e.state)} · ${v.filing.reportingYear} report as filed`, ids && `340B ID ${ids}`].filter(Boolean).join(' · ');
+    out.push(row(G['340B filers'], e.nameAsFiled, e.path, meta, keys(e.hrsaName !== e.nameAsFiled ? e.hrsaName : ''), e.state, Number(v.filing.reportingYear) || 0));
+  }
+  for (const w of buildWorkbookViews(data)) {
+    const ids = w.entities.map((x) => x.id);
+    const name = w.name !== '' ? w.name : ids.join(' and ');
+    const meta = `${billPlaceName(w.filing.state)} · ${w.filing.reportingYear} workbook · 340B ID ${ids.join(' and ')}${w.name !== '' ? ' · Name from HRSA' : ''}`;
+    out.push(row(G['340B filers'], name, w.path, meta, keys(w.entities.map((x) => x.entity.opaisIdsAsFiled).filter((id) => !ids.includes(id)), w.entities.slice(1).map((x) => x.entity.hrsaName)), w.filing.state, Number(w.filing.reportingYear) || 0));
+  }
+  for (const report of buildReportViews(data)) {
+    const year = report.years[0]?.year ?? '';
+    const path = report.years[0]?.path ?? `/scorecard/${report.state.toLowerCase()}/`;
+    for (const r of report.entities) {
+      const meta = [`${billPlaceName(report.state)} · Named in the state's ${year} report`, r.cityAsPrinted, r.entity.opaisIdsAsFiled && `340B ID ${r.entity.opaisIdsAsFiled}`].filter(Boolean).join(' · ');
+      out.push(row(G['340B filers'], r.name, `${path}#${entityAnchor(r.entity)}`, meta, '', report.state, Number(year) || 0));
+    }
+  }
+  return out;
+}
+
+function billRows(): SearchRow[] {
+  return getBills().bills.map((b) => {
+    const where = b.place === CONGRESS ? `Congress · ${b.session}` : `${billPlaceName(b.place)}, ${b.session} session`;
+    const meta = [where, b.stage].filter(Boolean).join(' · ');
+    return row(G['Bills'], b.bill, billHref(b), meta, keys(`${b.place} ${b.bill}`, b.law, numbersIn(b.law)), b.place, yearOf(b.session) || yearOf(b.introducedDate), b.title);
+  });
+}
+
+function lawRows(): SearchRow[] {
+  return getLaws().laws.map((l) => {
+    const title = lawName(l);
+    const meta = [billPlaceName(l.state), l.citation !== title ? l.citation : '', l.sessionYear].filter(Boolean).join(' · ');
+    return row(G['State laws'], title, `${lawsPath(l.state)}#${l.lawId}`, meta, keys(l.bill, l.act, numbersIn(l.citation)), l.state, yearOf(l.sessionYear));
+  });
+}
+
+function noticeRows(): SearchRow[] {
+  return getNotices().notices.map((n) => {
+    const meta = [typeLabel(n.type), n.citation, n.published ? formatDate(n.published) : ''].filter(Boolean).join(' · ');
+    return row(G['Federal notices'], n.title, noticeHref(n.noticeId), meta, keys(n.documentNumber, n.docket), '', yearOf(n.published));
+  });
+}
+
+function fundingRows(): SearchRow[] {
+  return getFunding().opportunities.map((o) => {
+    const meta = [o.number, statusLabel(o.status), o.fiscalYear ? `Fiscal year ${o.fiscalYear}` : ''].filter(Boolean).join(' · ');
+    return row(G['Funding'], o.title, opportunityPath(o.id), meta, keys(o.number, o.listings.map((l) => l.number)), '', o.fiscalYear ?? 0);
+  });
+}
+
+function pageRows(): SearchRow[] {
+  const out: SearchRow[] = SECTION_ROWS.map((s) => row(G['Pages and tools'], s.title, s.href, s.meta, s.keys ?? ''));
+  for (const t of TOOL_LINKS) out.push(row(G['Pages and tools'], t.label, t.href, t.note ?? 'Tool', keys(TOOL_KEYS[t.href], 'tool')));
+  for (const w of WRITING_PIECES) out.push(row(G['Pages and tools'], w.label, w.href, 'Writing'));
+  return out;
+}
+
+/** Throws unless an address is a path on this site: no scheme, no other host. */
+export function assertLocal(href: string, where: string): void {
+  if (!/^\/(?!\/)[^\s\\]*$/.test(href) || /^\/[a-z][a-z0-9+.-]*:/i.test(href)) throw new Error(`search index: ${where} points outside the site: ${href}`);
+}
+
+let cached: SearchIndex | undefined;
+/** The index: every group's rows, in the order of SEARCH_GROUPS. */
+export function buildSearchIndex(): SearchIndex {
+  if (cached) return cached;
+  const rows = [...stateRows(), ...centerRows(), ...filerRows(), ...billRows(), ...lawRows(), ...noticeRows(), ...fundingRows(), ...pageRows()];
+  for (const r of rows) {
+    if (r[2] !== '') assertLocal(r[2], r[1]);
+    for (const [, href] of r[8] ?? []) assertLocal(href, r[1]);
+  }
+  cached = { v: SEARCH_SCHEMA, rows };
+  return cached;
+}
+
+/**
+ * The index as a JavaScript module. JSON is a JavaScript expression; the characters that could end
+ * a script or a line inside a string are escaped, so a name can only ever be read as a name.
+ */
+export function searchIndexModule(index: SearchIndex = buildSearchIndex()): string {
+  const json = JSON.stringify(index)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/[\u2028\u2029]/g, (c) => `\\u${c.charCodeAt(0).toString(16)}`);
+  return `export default ${json};\n`;
+}

@@ -30,7 +30,8 @@
   Cache-Control: public, max-age=86400
 
 # Which links a browser may fetch ahead of a click, read as that kind of file. It leaves out the
-# pages below, the contact page, the program's addresses and every file that is not a page.
+# pages below, the contact pages, the program's addresses, every file that is not a page (any address
+# with a dot), downloads, addresses with a query and links on pages search engines do not list.
 /speculation-rules.json
   Content-Type: application/speculationrules+json
 
@@ -48,6 +49,11 @@
 /search/*
   ! Speculation-Rules
 /contact/*
+  ! Speculation-Rules
+
+# The list of every health center by name: with its 1,377 links, each search would cost the browser
+# more work checking links than fetching ahead saves.
+/health-centers/records/
   ! Speculation-Rules
 
 # The contact page alone may post its form, and only to this site.

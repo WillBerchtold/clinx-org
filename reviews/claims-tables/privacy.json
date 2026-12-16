@@ -71,6 +71,13 @@
       "check": "Static files are served by the host without the program; the only count is of /mcp lookups."
     },
     {
+      "id": "C48",
+      "page": "/privacy/",
+      "text": "What you type into the site's search is matched in your browser, is never sent, and is not counted.",
+      "source": "src/scripts/search.ts (header comment; matching runs on the loaded /search-index.js); public/_headers (connect-src 'none'); wrangler.jsonc (run_worker_first: /api/*, /mcp only)",
+      "check": "Type in the search dialog with the network panel open: the only request is /search-index.js, once, with no query. The typed text is not put in the address, history or storage. No program runs for static files, so nothing counts it."
+    },
+    {
       "id": "C10",
       "page": "/privacy/",
       "text": "The service that hosts these pages sees the internet address each request comes from, as every web host does.",
@@ -276,9 +283,23 @@
     {
       "id": "C39",
       "page": "/privacy/",
-      "text": "Each page also tells your browser to refuse every outgoing connection the page tries to make.",
+      "text": "Each page also tells your browser to refuse every connection the page's own scripts try to open.",
       "source": "public/_headers (the Content-Security-Policy line for /*)",
-      "check": "connect-src 'none'."
+      "check": "connect-src 'none' on /* and on /contact/. The search index is loaded as a script from this site (script-src 'self'), not as a connection."
+    },
+    {
+      "id": "C49",
+      "page": "/privacy/",
+      "text": "To open the next page sooner, some browsers fetch a ClinX page a moment early when a link to it looks about to be followed, and only from this site",
+      "source": "public/_headers (Speculation-Rules on /*); public/speculation-rules.json (prefetch, eagerness moderate, same-site links only)",
+      "check": "The rules ask only for prefetch at moderate eagerness, of links to this site's own pages (relative href patterns). Browsers without speculation rules fetch nothing early."
+    },
+    {
+      "id": "C50",
+      "page": "/privacy/",
+      "text": "the pages that read files, the search page and the contact pages never do.",
+      "source": "public/_headers (! Speculation-Rules on /tools/*, /writing/no-phi/*, /search/*, /contact/*); public/speculation-rules.json (those paths are never fetched); scripts/speed-rules.mjs NO_START and NEVER_FETCHED",
+      "check": "npm run check:dist fails if any of these pages starts a fetch or can be fetched ahead."
     },
     {
       "id": "C40",

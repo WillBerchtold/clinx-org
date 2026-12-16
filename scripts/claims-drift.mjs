@@ -26,6 +26,8 @@ const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const tokens = (text) => text.match(/[\p{L}\p{N}’'%$-]+(?:[.,][\p{L}\p{N}]+)*/gu) ?? [];
 const pattern = (toks) => toks.map((t) => (/^\d[\d,.]*$/.test(t) ? '\\d+(?:[.,]\\d+)*' : esc(t))).join('[^\\p{L}\\p{N}]+');
 const MIN_END = 3;
+// Sentence ends: a full stop, question or exclamation mark followed by a space or the end.
+const ends = (text) => (text.match(/[.!?](?=\s|$)/g) ?? []).length;
 
 /** The page text that replaced `row`: it starts with the row's first words and ends with its last. */
 export function placeRow(row, page) {
@@ -44,7 +46,8 @@ export function placeRow(row, page) {
     const tail = new RegExp(pattern(toks.slice(-k)) + (/[\p{L}\p{N}]/u.test(lastChar) ? '' : esc(lastChar)), 'u').exec(rest);
     if (!tail) continue;
     const text = rest.slice(0, tail.index + tail[0].length).trim();
-    if (text.length > row.length * 2 + 40) return null;
+    // A short tail can also end a neighboring sentence: never take in more sentences than the row had.
+    if (text.length > row.length * 2 + 40 || ends(text) > ends(row)) return null;
     return text;
   }
   return null;

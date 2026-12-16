@@ -394,3 +394,60 @@
   margin-bottom: var(--s5);
   font-size: var(--text-sm);
 }
+
+/* A phone shows the current step once (the line under the numbers; the heading stays for
+   the screen reader), shortens the drop, and puts the chooser above the action bar. */
+@media (max-width: 44rem) {
+  body:has(.fc) .page-head {
+    gap: var(--s2);
+    padding-block: var(--s3) var(--s2);
+  }
+  body:has(.fc) .lede {
+    font-size: var(--text-base);
+    line-height: 1.35;
+  }
+  .fc .cc-steps {
+    padding: var(--s2);
+  }
+  .fc .cc-body {
+    min-height: 0;
+    padding: var(--s3) var(--s4) var(--s2);
+  }
+  .fc .cc-step {
+    gap: var(--s3);
+  }
+  .fc .cc-step-head h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+  .fc .cc-drop {
+    gap: var(--s3);
+    padding: var(--s3) var(--s4);
+  }
+  .fc .cc-drop .btn-row {
+    order: -1;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+  .fc .cc-drop .btn-row > .btn {
+    justify-content: center;
+    width: 100%;
+  }
+  .fc .cc-badge.big,
+  .fc .cc-drop-say {
+    display: none;
+  }
+  .fc .cc-foot:not(:has(#cc-back:not([hidden]))) #cc-next {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    width: 100%;
+  }
+}

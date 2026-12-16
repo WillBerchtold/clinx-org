@@ -954,6 +954,7 @@ describe('the repository wiring', () => {
   it('lets a page move from one shared-list file to another without moving either in or out of the shared unit', () => {
     const counts = (pageHead: number, kit: number) => new Map([
       ['src/styles/tokens.css', 56], ['src/styles/layout.css', 56], ['src/components/Wordmark.astro', 56], ['src/components/Arrow.astro', 42],
+      ['src/components/SiteSearch.astro', 56], ['src/styles/search.css', 56],
       ['src/components/PageHead.astro', pageHead], ['src/components/kit/KHead.astro', kit], ['src/components/kit/KPage.astro', kit], ['src/styles/kit.css', kit],
     ]);
     // Main on 9 Dec 2026 (PageHead 29, kit 27), the tie the single line could not hold (28 and 28), and the next move.

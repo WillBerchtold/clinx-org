@@ -88,7 +88,7 @@ check then fails if other pages of its section carry the panel.
 
 | Type | For | Required | Usual parts |
 |---|---|---|---|
-| hub | The home page, a section's front page | head | findings, KSplit with KLinks, the state map |
+| hub | The home page, a section's front page | head | KChoice, findings, KSplit with KLinks, the state map |
 | report | One state, one filer, one measure | head, findings, side panel | lead figure, tables, downloads |
 | record | One bill, law, notice, date, grant, year | head, side panel | KFacts, a picker of siblings, sections |
 | directory | A long list to search | head, side panel | KBar with KFilter, KLinks or KTable, the state map |
@@ -119,6 +119,7 @@ Parts are in `src/components/kit/`, styles in `src/styles/kit.css`, types and he
 | `KNoted` | Any block with a note one fixed gap below it |
 | `KDownloads` | Named, dated files, and one sentence that the files keep figures as filed. A file may carry its `sha256`, shown as one fixed-width line under it; a long list is split into `groups`, each with a heading and a note. A file's row and a group's heading may carry an address (`id`) for links from other pages, each used once on the page; a row reached by its address is marked with an edge. A group's heading may link to the page of this site that tells more of its files (`href`) |
 | `KLinks`, `KSplit`, `KFacts` | Ruled rows of links; words beside what they point at; the facts of one record |
+| `KChoice` | Two to four main choices. Each card is one link, led by a sample drawn from the destination’s data, with its name, one sentence and a named action. The first card leads the group. |
 | `KActions` | One to three links drawn as buttons, the first the main one. One height; on a phone each takes the row |
 | `KTag`, `KTagKey` | A small label on a thing ("Draft", "Estimated", "Firm", a bill's status) in one of four tones, and the one line that says what each tag on the page means. A row of `KLinks` and a value of `KFacts` take a `tag` |
 | `KCode` | An address, a command or a snippet to copy: fixed-width, wraps inside its frame, labelled. The Copy button is drawn only when its script runs. A word or two of code in a sentence or a cell is `<code>` (a table cell says `mono`) |
@@ -141,6 +142,11 @@ Parts are in `src/components/kit/`, styles in `src/styles/kit.css`, types and he
 
 Rules of the kit:
 
+- Use cards for two to four main choices and ruled rows for lists, even short ones. Each
+  `KChoice` sample is a server-rendered component with a text equivalent and no links or controls.
+  Show at most one dated figure with its source per card. Give the samples different shapes and
+  align the names, sentences and actions across a row. Pointer hover and keyboard focus pick out
+  the relevant part of the sample within 150 ms, instantly with reduced motion.
 - Spacing, radii and colours are tokens only (`src/styles/tokens.css`). Blocks have no margins; the
   parent sets the gap. Five gaps exist: section `--s7`, block `--s6`, part `--s4`, note `--s3`, line `--s2`.
 - No `style=` on a tag (the site's content policy refuses it) and no page stylesheet on a kit page.
@@ -203,7 +209,7 @@ fails. "Eye" means the reviewer judges it.
 | U5 no dump | Kit: `KSection`, `KTable` and `KFigure` require a title and take a `point` | Every section and table has its point filled in |
 | S1 one spacing scale | Kit: gaps come from the five gap tokens. Check: tokens only in kit styles; computed paddings, gaps and vertical margins are steps of the scale | Check passes |
 | S2 notes sit evenly | Kit: every note is drawn by a part, one `--k-gap-note` below its block. Check: all note gaps on the page are equal | Check passes |
-| S3 one page form | Kit: `KPage` places every part; lists are ruled rows, not boxes; `KSplit` columns start at the top | The page uses no layout of its own |
+| S3 one page form | Kit: `KPage` places every part; cards are for two to four main choices, lists are ruled rows; `KSplit` columns start at the top | The page uses no layout of its own |
 | T1 no sideways scroll | Check: `scrollWidth` is no wider than the window at 375 and 1366 px, and no block scrolls on its own | Check passes |
 | T2 designed tables | Kit: `KTable` | Every table is a `KTable` (the check fails on a bare `<table>`) |
 | D1 dollar figures as filed | Kit: `usd()` for the figures ClinX computes; a filed figure is shown as filed. Check: no dollar figure with more than two decimals ("$9,764.98509282327"), unless it stands inside an outside document (`KDoc`) or the quoted words of a quotation (`KQuote`) as that document printed it. The source line of a quotation is checked | Check passes |

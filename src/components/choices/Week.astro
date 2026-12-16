@@ -1,0 +1,42 @@
+---
+import { sampleSchedule } from '../../scripts/schedule-designer/engine/sample';
+import { blocksOn, factsOf, personOf } from '../../scripts/schedule-designer/engine/find';
+import { clock, dayShort } from '../../scripts/schedule-designer/engine/time';
+
+const schedule = sampleSchedule();
+const person = personOf(schedule, 'p-emrys')!;
+const start = 11 * 60;
+const end = 17 * 60;
+const y = (minute: number) => 24 + (minute - start) * 0.4;
+const days = schedule.days.slice(0, 5).map((day) => ({
+  name: dayShort(day),
+  blocks: blocksOn(schedule, person.id, day).map((block) => factsOf(schedule, block))
+    .filter((b) => b.from < end && b.to > start),
+}));
+const words = days.map(({ name, blocks }) =>
+  `${name}. ${blocks.map((b) => `${clock(Math.max(start, b.from))} ${b.name}`).join(', ')}`).join('. ');
+---
+<p class="k-choice-caption"><b>Sample week</b> 11 am to 5 pm</p>
+<svg class="k-choice-drawing k-choice-week" viewBox="0 0 300 176" role="img" aria-label={`${person.name}, ${person.role}, 11 am to 5 pm. ${words}`}>
+  {[11, 12, 13, 14, 15, 16, 17].map((h) => (
+    <g>
+      <text x="17" y={y(h * 60) + 5} text-anchor="end">{h > 12 ? h - 12 : h}</text>
+      <path d={`M24 ${y(h * 60)}H300`} stroke="var(--rule)"/>
+    </g>
+  ))}
+  {days.map(({ name, blocks }, i) => (
+    <g transform={`translate(${24 + 56 * i} 0)`} text-anchor="middle">
+      <text x="26" y="15">{name}</text>
+      {blocks.map((b) => {
+        const top = y(Math.max(b.from, start));
+        const bottom = y(Math.min(b.to, end));
+        return (
+          <g class:list={{ 'is-provider': b.kind === 'with' }}>
+            <rect y={top+1} width="52" height={bottom-top-2} rx="4" fill={`var(--sw-${b.colour})`}/>
+            <text x="26" y={(top+bottom)/2 + 4.5} fill={`var(--sw-${b.colour}-ink)`} font-size="14">{b.code || b.name.split(' ')[0]}</text>
+          </g>
+        );
+      })}
+    </g>
+  ))}
+</svg>

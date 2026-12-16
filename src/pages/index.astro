@@ -1,39 +1,25 @@
 ---
-/**
- * The home page: a hub page of the design standard (STANDARD.md), built only from the kit.
- */
 import KPage from '../components/kit/KPage.astro';
 import KHead from '../components/kit/KHead.astro';
-import KFindings from '../components/kit/KFindings.astro';
+import KChoice from '../components/kit/KChoice.astro';
 import KSection from '../components/kit/KSection.astro';
 import KSplit from '../components/kit/KSplit.astro';
 import KLinks from '../components/kit/KLinks.astro';
-import KNoted from '../components/kit/KNoted.astro';
-import StateMap from '../components/StateMap.astro';
-import Arrow from '../components/Arrow.astro';
-import Draft from '../components/Draft.astro';
+import Scorecard from '../components/choices/Scorecard.astro';
+import Patients from '../components/choices/Patients.astro';
+import Week from '../components/choices/Week.astro';
 import { founderNode, organizationNode, siteNode } from '../lib/structured-data';
-import { getBills } from '../lib/bills';
-import { CLEANER_COPY, FILE_CHECK, HC_HOME, HC_NAME, SCHEDULE_DESIGNER, numberWord, numberWordCap } from '../lib/site';
-import { H, at, lastMonth, monthLong } from '../lib/registry';
-import { listRows, recordsSource } from '../lib/hc-records';
-import { partDays } from '../lib/hc-hub';
-import { count } from '../lib/kit';
-import { scorecardMapSvg } from '../lib/scorecard-map';
-import { REPORTING_GROUPS, statesInGroup, statesWith } from '../lib/states';
-import '../styles/atlas-map.css';
-import '../styles/home-hero.css';
+import { HC_NAME, PROJECT_NAME } from '../lib/site';
+import { RECORDS_PATH } from '../lib/hc-records';
 
-const live = statesWith('live');
-const law = statesWith('law');
-const kinds = REPORTING_GROUPS.map((g) => ({ ...g, states: statesInGroup(g.id) }));
-const bills = getBills().bills.length;
-const hcDays = partDays();
-const arrangementDay = monthLong(lastMonth());
-const arrangements = at(H.national.arrangements, lastMonth());
-const centers = listRows().length;
-const recordYears = recordsSource();
-const yearSpan = `${recordYears.years[0]} to ${recordYears.latest_year}`;
+const areas = [
+  { title: PROJECT_NAME, href: '/scorecard/', preview: Scorecard,
+    say: 'Choose a state to see what its hospitals and clinics reported under 340B.', action: 'Open the 340B Scorecard' },
+  { title: HC_NAME, href: RECORDS_PATH, preview: Patients,
+    say: 'Look up a center’s patients, visits and revenue by year.', action: 'Find health centers' },
+  { title: 'Tools', href: '/tools/', preview: Week,
+    say: 'Build a staff schedule or check a workbook for errors.', action: 'Open Tools' },
+];
 ---
 
 <KPage
@@ -41,111 +27,38 @@ const yearSpan = `${recordYears.years[0]} to ${recordYears.latest_year}`;
   alone
   title="ClinX: open healthcare data and tools for clinics"
   about={[siteNode(), organizationNode(), founderNode()]}
-  description="ClinX publishes open healthcare data and builds small tools a clinic of any size can use: the 340B Scorecard, state laws and bills, health center records, Medicare payment, funding dates and shortage areas, and tools that keep your file on your computer."
+  description="Look up 340B filings and health center records. Plan a clinic schedule or check a workbook in your browser."
 >
   <KHead
     slot="head"
     hero
-    title="Healthcare data and tools, built in the open"
-    why="Free and open source. Start with 340B data, health center records and small tools that keep your files on your computer."
-    reader="Clinic finance, compliance and operations staff"
-    use="use ClinX to look up what was filed in public and to work on their own reports without sending them anywhere."
+    compact
+    title="Open data and tools for clinics"
+    reader="Clinic finance teams"
+    use="can trace a figure to its filing."
+    why="Your own files stay on your computer."
   >
-    <Fragment slot="title">Healthcare data and tools, built in the open</Fragment>
-    <div class="btn-row">
-      <a class="btn" href="#work">See what ClinX does <Arrow /></a>
-      <a class="btn ghost" href="/about/">Why it exists</a>
-      <Draft />
-    </div>
+    <a class="k-search" href="/search/" data-search-open>
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="8" cy="8" r="6" /><path d="M12.5 12.5 18 18" />
+      </svg>
+      Search ClinX
+    </a>
   </KHead>
+  <KChoice id="work" label="Explore ClinX" items={areas} />
 
-  <KFindings
-    slot="findings"
-    label="ClinX today"
-    items={[
-      { figure: count(arrangements), say: `Contract pharmacy arrangements in the federal 340B registry on ${arrangementDay}.`, source: { href: '/registry/', label: 'Registry history', date: arrangementDay }, calculated: true },
-      { figure: count(centers), say: `Health centers with a yearly report on ClinX, ${yearSpan}.`, source: { href: '/health-centers/records/', label: 'Health center records' } },
-      { figure: count(bills), say: '340B bills followed in Congress and the states.', source: { href: '/bills/', label: 'Bills' } },
-      { figure: count(live.length), say: 'States whose 340B filings are in the scorecard.', source: { href: '/scorecard/', label: 'The 340B Scorecard' }, calculated: true },
-    ]}
-  />
-
-  <KSection
-    id="work"
-    title="What ClinX does"
-    point="So far the data covers the federal 340B drug program and the federally funded health centers."
-  >
-    <KSplit id="work-data" level={3} label="Open data" title="Public filings, in a form anyone can check">
-      <Fragment slot="say">
-        <p>
-          States have begun requiring hospitals and health centers to report what they earn and spend under 340B. Some states post each filer's report and others publish a summary of their own, mostly as PDFs. ClinX copies the figures into open tables, line by line, and links each one to the page it came from.
-        </p>
-        <p>The site also follows the 340B laws each state has passed, the bills in Congress and the states, the federal notices, and the dates coming up.</p>
-        <div class="btn-row">
-          <a class="btn" href="/scorecard/">Open the scorecard <Arrow /></a>
-          <a class="btn ghost" href="/data/">Get the data</a>
-        </div>
-      </Fragment>
-      <KNoted>
-        <div data-k-legacy="state-map">
-          <StateMap
-            strip
-            svg={scorecardMapSvg('home-map')}
-            legend={[{ tone: 'has', label: 'In the scorecard' }, { tone: 'next', label: 'Has a 340B reporting law' }, { tone: 'none', label: 'Neither' }]}
-            rest={{ note: `${numberWordCap(live.length)} states are in the scorecard, of ${numberWord(live.length + law.length)} with a reporting law.` }}
-          />
-        </div>
-        <Fragment slot="note">
-          A state is added once its reports have been copied and checked; what each makes public is listed below. Source: <a href="/scorecard/">the list of states in the 340B Scorecard</a>.
-        </Fragment>
-      </KNoted>
-      <KLinks label="What states make public" rows={kinds.map((k) => ({ href: `/scorecard/#${k.id}`, title: k.label, say: k.states.map((s) => s.name).join(', ') }))} />
-    </KSplit>
-
-    <KSplit id="work-hc" level={3} label={HC_NAME} title="Public information about federally funded health centers">
-      <Fragment slot="say">
-        <p>
-          Federal agencies publish what health centers report, what they are paid and where shortages are designated, each in a file format of its own. ClinX puts them in one place, as pages and open files.
-        </p>
-        <div class="btn-row">
-          <a class="btn" href={HC_HOME}>Open health centers <Arrow /></a>
-          <a class="btn ghost" href="/data/#health-centers">Get the data</a>
-        </div>
-      </Fragment>
-      <KLinks
-        label="Health center pages"
-        rows={[
-          { href: '/health-centers/records/', title: 'Records', say: `What each health center reported to HRSA, year by year. HRSA refreshed its latest file on ${hcDays.records}.` },
-          { href: '/health-centers/funding/', title: 'Funding', say: `HRSA opportunities and Federal Register dates on one calendar, from the files of ${hcDays.funding}.` },
-          { href: '/health-centers/shortage-areas/', title: 'Shortage areas', say: `What HRSA designates and proposes to withdraw, state by state, from the files of ${hcDays.areas}.` },
-          { href: '/health-centers/medicare-medicaid/', title: 'Medicare and Medicaid', say: 'Medicare’s per-visit rate since 2020, the Rhode Island and Massachusetts cost reports as filed, and how Medicaid pays health centers in both states.' },
-        ]}
-      />
-    </KSplit>
-
-    <KSplit id="work-tools" level={3} label="Tools" title="Small tools for the files a clinic keeps">
-      <Fragment slot="say">
-        <p>
-          A clinic's reports can hold patient details, so each tool here runs inside your browser, on a page that cannot open a connection. The file you choose stays on your computer.
-        </p>
-        <div class="btn-row">
-          <a class="btn" href="/tools/">Open the tools <Arrow /></a>
-          <a class="btn ghost" href="/writing/">Read how they are built</a>
-        </div>
-      </Fragment>
-      <KNoted>
-        <KLinks
-          label="The tools"
-          rows={[
-            { href: '/tools/schedule-designer/', title: SCHEDULE_DESIGNER, say: 'A template week for each person, with the appointments and hours counted as you build it.' },
-            { href: '/tools/cleaner-copy/', title: CLEANER_COPY, say: 'A copy of your report with randomized values in the columns you choose.' },
-            { href: '/tools/file-check/', title: FILE_CHECK, say: 'A list of what in your report will trip up a script or a pivot table.' },
-          ]}
-        />
-        <Fragment slot="note">Each tool counts the requests its page makes while it works, and shows you the count.</Fragment>
-      </KNoted>
-    </KSplit>
-  </KSection>
+  <KSplit id="work-data" title="More public data">
+    <Fragment slot="say">
+      <p>States publish different parts of their 340B reports. The figures aren’t directly comparable across states.</p>
+    </Fragment>
+    <KLinks label="Public data" rows={[
+      { href: '/registry/', title: '340B registry history', say: 'How contract pharmacy arrangements changed month by month.' },
+      { href: '/laws/', title: 'State laws', say: 'What each state has enacted on 340B.' },
+      { href: '/bills/', title: 'Bills', say: 'Proposals in Congress and the states.' },
+      { href: '/calendar/', title: '340B calendar', say: 'Hearings and federal deadlines.' },
+      { href: '/health-centers/', title: 'Health center funding and payment', say: 'Grant opportunities, shortage areas and Medicare rates.' },
+    ]} />
+  </KSplit>
 
   <KSection id="ways" title="How the work is done" point="ClinX holds itself to the same rules on every page.">
     <KLinks

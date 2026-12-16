@@ -2578,3 +2578,44 @@ a.k-pager-side:hover .k-pager-name {
     text-align: right;
   }
 }
+
+/* A short hub opening with room for a search link beside the title. */
+.k-head.is-compact .k-why {
+  color: var(--muted);
+  text-wrap: pretty;
+}
+.k-head.is-hero.is-compact h1 {
+  max-width: 16ch;
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+.k-search {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  min-height: var(--control);
+  padding-inline: var(--s4);
+  background: var(--surface);
+  border: 1px solid var(--choice-edge);
+  border-radius: var(--r-sm);
+  color: var(--muted);
+  text-decoration: none;
+  transition: none;
+}
+.k-search:is(:hover,:focus-visible) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+@media (min-width: 54rem) {
+  .k-head.is-hero.is-compact {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    column-gap: var(--s7);
+    align-content: center;
+    padding-top: var(--s5);
+  }
+  .k-head.is-hero.is-compact h1 { grid-row: span 2; align-self: center; }
+  .k-head.is-hero.is-compact .k-why { align-self: end; }
+  .k-search { align-self: start; }
+}

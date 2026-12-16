@@ -1,7 +1,8 @@
 ---
 /**
  * The 340B Scorecard hub, on the kit: why states cannot be added together, who uses the page, the
- * counts the page already holds, the map beside the four kinds of reporting, one section per kind
+ * map beside the four kinds of reporting (first, so a reader picks a state at once; each state's sentence
+ * is a link to the same place as its shape), the counts the page already holds, one section per kind
  * with a row per state, the laws list, and the two open files. Every fact is typed once
  * in the registry (src/lib/states.ts) or read from the laws table (src/lib/laws.ts).
  */
@@ -135,8 +136,6 @@ const sourceRows = (g: (typeof groups)[number]): LinkRow[] =>
     use="use this page to open a state and see what it makes public."
   />
 
-  <KFindings slot="findings" items={findings} />
-
   <KSection id="kinds" label="Pick a state" title={`${numberWordCap(live.length + law.length)} states, four kinds of reporting`}>
     <KAtlasMap
       svg={mapSvg}
@@ -150,6 +149,8 @@ const sourceRows = (g: (typeof groups)[number]): LinkRow[] =>
       <Fragment slot="note"><strong>Each state has its own form.</strong> Figures are shown in each state's own terms and are not added up across states.</Fragment>
     </KNoted>
   </KSection>
+
+  <KFindings items={findings} />
 
   <KSection id="due" title="When state reports are due" point={`Each day a state law sets for a 340B report, from ${formatDate(dueYear.from)} to ${formatDate(dueYear.to)}, as listed on the 340B calendar.`}>
     <KNoted>

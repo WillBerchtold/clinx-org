@@ -101,6 +101,17 @@
   fill: var(--muted);
   font-size: 17.5px;
 }
+.atlas-map .note-go {
+  fill: var(--accent);
+  font-size: 17.5px;
+  font-weight: 600;
+}
+.atlas-map .note-hit {
+  fill: transparent;
+}
+.atlas-map .note-link:hover .note-name {
+  text-decoration: underline;
+}
 .atlas-map .note-lead {
   fill: none;
   stroke: var(--muted);
@@ -185,6 +196,10 @@
   .k-map.has-wide .atlas-map:not(.is-wide) {
     display: none;
   }
+  /* Where the sentences are links, the picture's own sentences are the links, and the list is not needed. */
+  .k-map.has-wide.has-links .k-map-notes {
+    display: none;
+  }
   /* The picture carries the sentences here, so the list stays for a screen reader only. */
   .k-map.has-wide .k-map-notes {
     position: absolute;
@@ -214,6 +229,39 @@
 .k-map-notes b {
   color: var(--ink);
   font-weight: 700;
+}
+/* A sentence that is a link: one ruled row, the whole row the target, with where it goes on its own line. */
+.k-map.has-links .k-map-notes {
+  gap: 0;
+}
+.k-map.has-links .k-map-notes li {
+  display: block;
+  border-top: 1px solid var(--line);
+}
+.k-map.has-links .k-map-notes li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.k-map-notes a {
+  display: grid;
+  grid-template-columns: 0.75rem minmax(0, 1fr);
+  gap: 0 var(--s3);
+  align-items: baseline;
+  min-height: var(--control);
+  padding-block: var(--s2);
+  color: inherit;
+  text-decoration: none;
+}
+.k-map-notes a b {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.k-map-notes .k-map-go {
+  display: block;
+  color: var(--accent);
+  font-weight: 600;
+}
+.k-map-notes a:hover .k-map-go {
+  text-decoration: underline;
 }
 .k-map :is(.k-map-key, .k-map-notes) i {
   flex: none;

@@ -26,7 +26,7 @@
    "page": "/bills/family/",
    "text": "retrieved 16 December 2026",
    "source": "src/data/bill-family/340b-bill-family.json, sources.bills.retrieved",
-   "check": "sources.bills.retrieved is 2026-12-16 (bills data commit 785cfd26)."
+   "check": "sources.bills.retrieved is 2026-12-16 (bills data commit 07a2d913)."
   },
   {
    "id": "C4",
@@ -108,9 +108,9 @@
   {
    "id": "C16",
    "page": "/bills/family/",
-   "text": "4 sit straight under Louisiana; 5 under a text dated the same day in the same state; 7 under a text dated 3 weeks to 11 months before. 7 more texts filed in those months are dated later, as laws.",
+   "text": "4 sit straight under Louisiana; 5 under a text dated the same day in the same state; 7 under a text dated 1 week to 11 months before. 7 more texts filed in those months are dated later, as laws.",
    "source": "members' parent field and order dates",
-   "check": "Of the 16: 4 have the root as parent; 5 have a parent with the same order date (all same state); 7 have a parent 21 to 343 days earlier. Filed (date) 2025-01-01..03-31 but order after 2025-03-31: nm-2025-hb78, tn-114-sb1414, ok-2025-hb2048, il-104th-hb2371, vt-20252026-h266, ri-2025-hb5634, ri-2025-sb114 = 7, all law."
+   "check": "Of the 16: 4 have the root as parent; 5 have a parent with the same order date (all same state); 7 have a parent 9 to 343 days earlier (9: MS HB 1455, dated by its House vote 2025-02-13, under MS SB 2751, dated 2025-02-04, the day it died). Filed (date) 2025-01-01..03-31 but order after 2025-03-31: nm-2025-hb78, tn-114-sb1414, ok-2025-hb2048, il-104th-hb2371, vt-20252026-h266, ri-2025-hb5634, ri-2025-sb114 = 7, all law."
   },
   {
    "id": "C17",
@@ -222,7 +222,7 @@
    "page": "/bills/family/",
    "text": "Except for a law's code page, the dates above are never earlier than the compared words existed, and can be weeks or months later. So a text placed under another may have been filed before it, with an earlier draft of the same words: 6 texts here were filed before the text they sit under.",
    "source": "ClinX's statement (the newest version of each text is compared)",
-   "check": "order_basis 'law' uses law_date; 'furthest-step' uses stage_date, or latest_action_date where stage_date is not after the filing day (WA HB 2145 only): 8 texts, KS SB 284, KY SB 14, MI SB 94, MS HB 1455, MS SB 2751, TN HB 1242, TX HB 3265, WA HB 2145; MS HB 1455 and MS SB 2751 are at stage 'Did not pass', so theirs is the day they died (2025-03-04, 2025-02-04), later than their words existed. Filed before the text they sit under (member date < parent date): co SB 25-071, il HB 2371, nm HB 78, ri SB 114, ut SB 69, vt H 266 = 6."
+   "check": "order_basis 'law' uses law_date; 'furthest-step' uses stage_date; for a bill at stage 'Did not pass', the day of its last passing vote in the calendar, else latest_action_date; latest_action_date also where stage_date is not after the filing day (WA HB 2145): 8 texts, KS SB 284 (2025-03-20, its Senate vote; died 2026-04-10), KY SB 14, MI SB 94, MS HB 1455 (2025-02-13, its House vote; died 2025-03-04), MS SB 2751 (no passing vote: 2025-02-04, the day it died), TN HB 1242, TX HB 3265, WA HB 2145. None is earlier than its words existed. Filed before the text they sit under (member date < parent date): co SB 25-071, il HB 2371, nm HB 78, ri SB 114, ut SB 69, vt H 266 = 6."
   },
   {
    "id": "C36",
@@ -248,9 +248,9 @@
   {
    "id": "C40",
    "page": "/bills/family/",
-   "text": "Earlier means by the date of the text compared. For a bill compared as filed, that is the day it was introduced; as enacted, the day it became law; in another printing, that printing's date where the record gives one, else the day of the furthest step its bill reached (its latest action, where the record shows no step past filing), a late bound for that printing (7 texts). For a law, the day the laws table says it was signed; else the day the bills table gives for the governor's approval, for its becoming law, or for its filing as law; else the day it took effect. A law with none sits at 31 December of its year. The year printed beside each text is the year it was filed, or for a text that is law, the year it became law; it is not always the date that places it.",
+   "text": "Earlier means by the date of the text compared. For a bill compared as filed, that is the day it was introduced; as enacted, the day it became law; in another printing, that printing's date where the record gives one, else the day of the furthest step its bill reached (its latest action, where the record shows no step past filing), a late bound for that printing (8 texts). For a law, the day the laws table says it was signed; else the day the bills table gives for the governor's approval, for its becoming law, or for its filing as law; else the day it took effect. A law with none sits at 31 December of its year. The year printed beside each text is the year it was filed, or for a text that is law, the year it became law; it is not always the date that places it.",
    "source": "scripts/bill-family.mjs (members order; parents sort)",
-   "check": "order_basis counts: introduced 38, law 23, furthest-step 7, printing 3, year-end 1. Law days: laws signed_date first (TN SB 1414 2025-05-13, NE LB 168 2025-04-09); else the governor's approval in the bills table's latest action, with the day its words give (VT H 611: 'approved bill on June 8, 2026' -> 2026-06-08); else the Became-law stage date; else effective_date. Year beside a text: yearOf = law_date's year for a text that is law (e.g. il-104th-hb2371, filed 2025-01-31, law 2026-08-07, shows 2026), else the filing date's year; a law with no day shows its order year."
+   "check": "order_basis counts: introduced 37, law 23, furthest-step 8, printing 3, year-end 1. Law days: laws signed_date first (TN SB 1414 2025-05-13, NE LB 168 2025-04-09); else the governor's approval in the bills table's latest action, with the day its words give (VT H 611: 'approved bill on June 8, 2026' -> 2026-06-08); else the Became-law stage date; else effective_date. Year beside a text: yearOf = law_date's year for a text that is law (e.g. il-104th-hb2371, filed 2025-01-31, law 2026-08-07, shows 2026), else the filing date's year; a law with no day shows its order year."
   },
   {
    "id": "C41",

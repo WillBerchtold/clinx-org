@@ -550,7 +550,7 @@ describe('the built pages', () => {
     expect(html).toContain('<h1>HOLYOKE HEALTH CENTER, INC.</h1>');
     // The front page lists every health center once by name, and leads to a page for each state and territory.
     const list = readFileSync(join(dist, 'index.html'), 'utf8');
-    expect((list.match(/<li data-search=/g) ?? []).length).toBe(1377);
+    expect((list.match(/<li data-state="[a-z]{2}">/g) ?? []).length).toBe(1377);
     expect(listByName().map((r) => r.key).sort()).toEqual(listRows().map((r) => r.key).sort());
     for (const g of listByState()) {
       expect(list).toContain(`href="${statePath(g.code)}"`);

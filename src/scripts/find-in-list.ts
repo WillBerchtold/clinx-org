@@ -5,6 +5,10 @@
  * Markup: an element with `data-find` (hidden until this script runs) holding an input with
  * `data-find-text`; a `details` element with `data-find-list` whose items each carry `data-search`
  * (lower case text to match); `data-find-count` for the count and `data-find-none` for no match.
+ * Matches are shown twenty at a time: `data-find-more` holds a `data-find-next` and a
+ * `data-find-all` button. While a search is typed, the list's heading (`data-find-title`) and
+ * its line (`data-find-sub`) name the matches instead of the whole list. Before printing, the
+ * whole list is opened and shown.
  */
 
 export {};
@@ -17,19 +21,28 @@ function enhance(box: HTMLElement): void {
   if (!text || !list) return;
   const items = Array.from(list.querySelectorAll<HTMLElement>('[data-search]'));
   const total = items.length.toLocaleString('en-US');
+  const step = 20;
+  let limit = step;
+  const more = document.querySelector<HTMLElement>('[data-find-more]');
+  const next = more?.querySelector<HTMLButtonElement>('[data-find-next]');
+  const all = more?.querySelector<HTMLButtonElement>('[data-find-all]');
+  const title = list.querySelector<HTMLElement>('[data-find-title]');
+  const sub = list.querySelector<HTMLElement>('[data-find-sub]');
+  const words0 = { title: title?.textContent ?? '', sub: sub?.textContent ?? '' };
   // The list opens while the reader is searching, and closes again if it was this script that opened it.
   let openedHere = false;
 
   const apply = (): void => {
     const words = text.value.toLowerCase().split(/\s+/).filter(Boolean);
     const searching = words.length > 0;
-    let shown = 0;
+    const matches: HTMLElement[] = [];
     for (const item of items) {
       const haystack = item.dataset['search'] ?? '';
       const match = words.every((w) => haystack.includes(w));
-      item.hidden = !match;
-      if (match) shown += 1;
+      if (match) matches.push(item);
     }
+    const shown = matches.length;
+    show(matches, searching ? limit : Infinity);
     if (searching && !list.open) {
       list.open = true;
       openedHere = true;
@@ -38,11 +51,58 @@ function enhance(box: HTMLElement): void {
       openedHere = false;
     }
     list.hidden = searching && shown === 0;
-    if (count) count.textContent = searching ? `Showing ${shown.toLocaleString('en-US')} of ${total}.` : '';
+    if (count) count.textContent = searching ? countWords(shown, limit) : '';
     if (none) none.hidden = !searching || shown > 0;
+    if (title) title.textContent = searching ? (shown === 1 ? 'Matching center' : 'Matching centers') : words0.title;
+    if (sub) sub.textContent = searching ? 'Each with its city and its state or territory' : words0.sub;
+    if (more) more.hidden = !searching || shown <= limit;
+    if (next) next.textContent = `Show ${Math.min(step, shown - limit).toLocaleString('en-US')} more`;
   };
 
-  text.addEventListener('input', apply);
+  // Shows the first `upTo` matches and hides every other item, touching only the items that change.
+  const show = (matches: HTMLElement[], upTo: number): void => {
+    const on = new Set(matches.slice(0, upTo));
+    for (const item of items) {
+      const hide = !on.has(item);
+      if (item.hidden !== hide) item.hidden = hide;
+    }
+  };
+
+  const countWords = (shown: number, upTo: number): string => {
+    const n = shown.toLocaleString('en-US');
+    const of = `${n} of ${total} health centers ${shown === 1 ? 'matches' : 'match'}.`;
+    return shown > upTo ? `${of} Showing the first ${upTo.toLocaleString('en-US')}.` : of;
+  };
+
+  // After more matches are shown, the first new one takes the focus, so a keyboard reader goes on from there.
+  const grow = (to: number): void => {
+    const before = limit;
+    limit = to;
+    apply();
+    const first = items.filter((item) => !item.hidden)[before];
+    first?.querySelector<HTMLAnchorElement>('a')?.focus();
+  };
+
+  text.addEventListener('input', () => {
+    limit = step;
+    apply();
+  });
+  next?.addEventListener('click', () => grow(limit + step));
+  all?.addEventListener('click', () => grow(Infinity));
+
+  // Paper holds the whole list, as it does with scripts off once the list is opened.
+  let printedOpen = false;
+  window.addEventListener('beforeprint', () => {
+    printedOpen = !list.open;
+    list.open = true;
+    list.hidden = false;
+    show(items, Infinity);
+  });
+  window.addEventListener('afterprint', () => {
+    if (printedOpen) list.open = false;
+    printedOpen = false;
+    apply();
+  });
   box.hidden = false;
   apply();
 }

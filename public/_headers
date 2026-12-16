@@ -5,6 +5,7 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   Cross-Origin-Opener-Policy: same-origin
+  Speculation-Rules: "/speculation-rules.json"
 
 # Files the build names after their own contents (a stylesheet, a script, a typeface). A changed file
 # gets a new name, so a browser may keep each one for a year without asking again. Pages and data
@@ -25,6 +26,27 @@
   Cache-Control: public, max-age=86400
 /founder/*
   Cache-Control: public, max-age=86400
+
+# Which links a browser may fetch ahead of a click, read as that kind of file. It leaves out the
+# pages below, the contact page, the program's addresses and every file that is not a page.
+/speculation-rules.json
+  Content-Type: application/speculationrules+json
+
+# Pages that promise that no request follows opening a file, and count the requests they make,
+# never ask the browser to fetch anything ahead. Nor do the contact pages (the form times how long
+# it was open), the search page and the previews.
+/tools/*
+  ! Speculation-Rules
+/writing/no-phi/*
+  ! Speculation-Rules
+/writing/check-a-page/*
+  ! Speculation-Rules
+/preview/*
+  ! Speculation-Rules
+/search/*
+  ! Speculation-Rules
+/contact/*
+  ! Speculation-Rules
 
 # The contact page alone may post its form, and only to this site.
 /contact/

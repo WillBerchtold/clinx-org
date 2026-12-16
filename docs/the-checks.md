@@ -45,6 +45,11 @@
 - `/.well-known/security.txt` tells a person who finds a security problem whom to write to. The scan fails if the file is missing, names no contact, has no end date (its `Expires` line), or has one fewer than 30 days away. The message says which file to open and gives a line to write. The rule is in `scripts/security-txt.mjs`.
 - The same file not served as plain text, or naming a page of this site that the build did not produce.
 
+**Anything that would slow moving between pages** (`scripts/speed-rules.mjs`)
+- The year-long caching rule for `/_astro/*` missing or changed, a file there not named after its contents, or a `Cache-Control` on any path but those files and the icons and pictures (the host joins the values of two rules, so a wider rule would reach them too).
+- The rules for fetching a page ahead (`public/speculation-rules.json`) asking for anything but a fetch on pointing, reaching a tool page, the no-PHI article or its demo, the check-a-page article, a contact page, the search page, a preview, an unlisted page, `/api/`, `/mcp`, `/give`, a download, an address with a query or any file that is not a page, or no longer reaching ordinary pages. `_headers` must name the rules on every page and remove them on the pages that must not start a fetch.
+- A page over the ceiling for its kind: its HTML in kilobytes, or the number of files it asks for as it loads. The ceilings are in the same file, a little above the largest page of each kind when they were set.
+
 ## The drug pages get their own scan
 
 `scripts/check-drug-pages.mjs` reads every built drug page. It fails if a page shows a claim count of 1 to 5, if its rows do not match its download, or if the search tools are not hidden for readers without scripts.

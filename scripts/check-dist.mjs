@@ -7,6 +7,7 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { printedHcWords, withoutPrintedHcWords } from './hc/printed-words.mjs';
 import { SECURITY_TXT_PATH, securityTxtProblems, securityTxtSiteLinks } from './security-txt.mjs';
+import { RULES_FILE, budgetFor, cachingProblems, fetchedAhead, linkTo, pageRequests, speculationProblems } from './speed-rules.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = resolve(process.argv[2] ?? join(root, 'dist'));
@@ -794,6 +795,55 @@ for (const { page, target } of links) {
     const html = existsSync(pagePath) ? readFileSync(pagePath, 'utf8') : '';
     if (!html.includes(copy.sha256)) fail(`/tools/${key}/`, 'the page does not print the fingerprint of its saved copy');
     if (!html.includes(`href="${copy.file}" download="${copy.savedAs}"`)) fail(`/tools/${key}/`, 'the page does not offer its saved copy under the name on record');
+  }
+}
+
+// Moving between pages stays fast (scripts/speed-rules.mjs): the build's named files are kept for a
+// year and nothing else is; the rules for fetching a page ahead leave out every page that promises
+// no request follows opening a file, and every file that is not a page; and no page grows past the
+// ceiling for its kind.
+{
+  const headersText = existsSync(headersPath) ? readFileSync(headersPath, 'utf8') : '';
+  const astroDir = join(dist, '_astro');
+  const astroNames = existsSync(astroDir) ? readdirSync(astroDir) : [];
+  for (const p of cachingProblems(headersText, astroNames)) fail('caching', p);
+  const rulesPath = join(dist, RULES_FILE.slice(1));
+  if (!existsSync(rulesPath)) fail(RULES_FILE, 'missing from the build');
+  else {
+    let rules = null;
+    try {
+      rules = JSON.parse(readFileSync(rulesPath, 'utf8'));
+    } catch {
+      fail(RULES_FILE, 'is not valid JSON');
+    }
+    if (rules) {
+      for (const p of speculationProblems(rules, headersText)) fail(RULES_FILE, p);
+      try {
+        // Every file of the built site that is not an ordinary reading page must be out of reach.
+        for (const file of files) {
+          const url = urlOf(file);
+          // The host reads these two files as its own settings and never serves them.
+          if (url === '/_headers' || url === '/_redirects') continue;
+          const isPage = url.endsWith('/index.html');
+          const path = isPage ? url.slice(0, -'index.html'.length) : url;
+          const ordinary = isPage && !/^\/(tools|writing\/no-phi|writing\/check-a-page|contact|search|preview)\//.test(path);
+          if (!ordinary && fetchedAhead(rules, linkTo(path))) fail(RULES_FILE, `would fetch ${path} ahead`);
+        }
+      } catch (e) {
+        fail(RULES_FILE, `could not be read: ${e.message}`);
+      }
+    }
+  }
+  for (const file of htmlFiles) {
+    const url = urlOf(file);
+    if (!url.endsWith('/index.html') && url !== '/404.html') continue;
+    const path = url.endsWith('/index.html') ? url.slice(0, -'index.html'.length) : url;
+    const html = readFileSync(file, 'utf8');
+    const budget = budgetFor(path);
+    const kb = Buffer.byteLength(html) / 1024;
+    if (kb > budget.kb) fail(path, `the page is ${kb.toFixed(0)} KB of HTML, over the ceiling of ${budget.kb} KB for its kind (scripts/speed-rules.mjs)`);
+    const asks = pageRequests(html);
+    if (asks > budget.requests) fail(path, `the page asks for ${asks} files as it loads, over the ceiling of ${budget.requests} for its kind (scripts/speed-rules.mjs)`);
   }
 }
 

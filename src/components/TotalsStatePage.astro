@@ -12,6 +12,8 @@ import KDownloads from './kit/KDownloads.astro';
 import ReportDiffs from './scorecard/ReportDiffs.astro';
 import ReportQuote from './scorecard/ReportQuote.astro';
 import ScorecardSide from './scorecard/ScorecardSide.astro';
+import ReportChecks from './scorecard/ReportChecks.astro';
+import HowRead from './scorecard/HowRead.astro';
 import TotalsBlock from './scorecard/TotalsBlock.astro';
 import { stateReportTitle } from '../lib/state-report-title';
 import { formatDate, getDataset, pdfHref, totalsViewFor, type LineItem } from '../lib/data';
@@ -89,7 +91,9 @@ const payerShort = (unit: 'usd' | 'count') => ({ row: 'Payer', figure: unit === 
     use={`use this page to read the totals the ${spec.agency} printed for ${year}, which add together what covered entities reported, and to open the page of the report that any figure comes from.`}
     updated={formatDate(filing.retrievedAt)}
     lead={{ main: lead[0]!, rest: lead.slice(1) }}
-  />
+  >
+    <ReportChecks slot="next" code={code} />
+  </KHead>
 
   <KSection
     id="headline"
@@ -169,6 +173,7 @@ const payerShort = (unit: 'usd' | 'count') => ({ row: 'Payer', figure: unit === 
         No measure is calculated for {name}. The other states' measures are worked out for each filer, and this report has one set of figures for the whole state. So {name}'s figures are shown as the state printed them, and the states are not added together or compared. <a href="/methods/#5-measures">Methods</a> sets out each calculation.{' '}
       </Fragment>
     </KNoted>
+    <HowRead words="Each figure was copied from the report's PDF, then checked against the PDF's own text and against a separate read of the page images." />
   </KSection>
 
   <KSection id="sources" title="Where the figures come from" {...(entry?.stands ? { point: entry.stands } : {})}>

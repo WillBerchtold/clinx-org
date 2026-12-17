@@ -1,0 +1,70 @@
+/*
+  The site search link in the header: its look, there from the first paint. The dialog and its box
+  are drawn by src/styles/search.css, which loads with the search script on first use.
+
+  The layout links this file on every page as a file of its own, apart from the stylesheets the page
+  itself needs. The saved copy of a tool is made from a tool page's own stylesheets, so it carries
+  none of this and does not change with it.
+*/
+
+/* Search: one link to /search/, after the menu's last entry on a wide screen and between the mark
+   and Menu on a narrow one, never inside the menu. Its script (src/scripts/search.ts) opens search
+   over the page instead; without it the link goes to the page. */
+.site-header .site-nav {
+  margin-inline-start: auto;
+}
+.site-search {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--s2);
+  min-height: var(--control);
+  padding: 0 var(--s4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: var(--text-sm);
+  text-decoration: none;
+  transition: border-color 0.2s, background 0.2s;
+}
+.site-search svg {
+  flex: none;
+  color: var(--accent);
+}
+.site-search:hover {
+  border-color: var(--accent);
+  background: var(--accent-wash);
+}
+.site-search[aria-current='page'] {
+  border-color: var(--cta);
+  background: var(--cta);
+  color: var(--cta-ink);
+}
+.site-search[aria-current='page'] svg {
+  color: currentColor;
+}
+/* This file is linked before layout.css, so a rule that changes one of its values names more. */
+@media (max-width: 1000px) {
+  .site-header .wrap:has(.site-search) {
+    column-gap: var(--s3);
+  }
+  .site-search {
+    margin-inline-start: auto;
+  }
+}
+@media (max-width: 360px) {
+  .site-header .wrap:has(.site-search) {
+    column-gap: var(--s2);
+  }
+  .site-header .site-search,
+  .site-header .nav-menu > summary {
+    padding-inline: var(--s3);
+  }
+}
+@media print {
+  .site-search {
+    display: none;
+  }
+}

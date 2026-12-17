@@ -13,8 +13,10 @@
  *
  *   <a href="/search/" data-search-open>Search</a>
  *
- * The layout leaves this script off the tool pages, the demo and the contact pages: there the link
- * is only a link.
+ * Pages do not load this file up front. A small script on every page (src/scripts/search-door.ts)
+ * listens for those ways in and loads this file, with its stylesheet, on first use; it then calls
+ * openSearch. The layout leaves both off the tool pages, the demo and the contact pages: there the
+ * link is only a link.
  */
 import { fold, placeCodes, prepare, search, SEARCH_GROUPS, SEARCH_SCHEMA, type Group, type Hit, type Prepared, type SearchIndex } from '../lib/search-match';
 
@@ -533,42 +535,25 @@ if (pageRoot) {
   pagePanel.start();
 }
 
-function openSearch(): void {
+// ---------- The way in ----------
+
+/**
+ * Opens search: the dialog, or on /search/ the page's own box. What was typed while this file was
+ * still loading arrives as `typed` and is put in the box as if typed there.
+ */
+export function openSearch(typed = ''): void {
   if (pagePanel) {
     closeMenus();
     pagePanel.input.focus();
     pagePanel.input.select();
     pagePanel.input.scrollIntoView({ block: 'center' });
   } else openDialog();
+  if (typed !== '') {
+    const input = (pagePanel ?? panel)!.input;
+    input.value = typed;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  }
 }
-
-// ---------- The ways in ----------
-
-document.addEventListener('click', (e) => {
-  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-  const trigger = e.target instanceof Element ? e.target.closest('[data-search-open]') : null;
-  if (!trigger) return;
-  e.preventDefault();
-  openSearch();
-});
-
-/** True when a key press belongs to a field, a menu or a dialog other than search. */
-function busy(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  if (target.closest('[data-k-search]') || target.closest('.k-search-dialog')) return false;
-  if (target.isContentEditable || target.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]')) return true;
-  return [...document.querySelectorAll('dialog[open]')].some((d) => d !== dialog);
-}
-
-document.addEventListener('keydown', (e) => {
-  if (e.isComposing || e.keyCode === 229) return;
-  if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== 'k') return;
-  if (busy(e.target)) return;
-  e.preventDefault();
-  openSearch();
-});
-
-for (const link of document.querySelectorAll<HTMLElement>('[data-search-open]')) link.setAttribute('aria-keyshortcuts', 'Control+K Meta+K');
 
 // Nothing typed survives leaving the page, or coming back to it from the browser's history.
 const forget = (): void => {

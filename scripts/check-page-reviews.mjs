@@ -122,7 +122,7 @@ export const SHARED_UNIT = 'site';
 export const SHARED_MIN = 41;
 export const SHARED_FLOOR = 10;
 export const SHARED_DIRS = [/^src\/styles\//, /^src\/components\//];
-export const SHARED_FILES = ['src/components/Arrow.astro', 'src/components/PageHead.astro', 'src/components/SiteSearch.astro', 'src/components/Wordmark.astro', 'src/styles/layout.css', 'src/styles/search.css', 'src/styles/tokens.css'];
+export const SHARED_FILES = ['src/components/Arrow.astro', 'src/components/PageHead.astro', 'src/components/SiteSearch.astro', 'src/components/Wordmark.astro', 'src/styles/layout.css', 'src/styles/search-link.css', 'src/styles/search.css', 'src/styles/tokens.css'];
 // The menu lives in src/lib/nav.ts, apart from site.ts: endpoints read site.ts (the address, the names) and
 // keep every file they import in their own hash, so with the menu in site.ts a menu change re-keyed every one
 // of them although none prints the menu. An endpoint that imports nav.ts still has it in its hash.

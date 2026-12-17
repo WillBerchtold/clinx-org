@@ -54,9 +54,18 @@ jobs:
         run: npm run check:dist
       - name: Build the site as last published
         id: published
-        run: echo "commit=$(scripts/deploy/build-published.sh "$RUNNER_TEMP/published" | tail -1)" >> "$GITHUB_OUTPUT"
+        run: |
+          commit="$(scripts/deploy/build-published.sh "$RUNNER_TEMP/published")"
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
       - name: Changed words and numbers have a review record; no claims row is owed (reviews/README.md)
-        run: npm run check:changes -- --old "$RUNNER_TEMP/published/dist" --published "${{ steps.published.outputs.commit }}"
+        run: npm run check:changes -- --old "$RUNNER_TEMP/published/dist" --published "${{ steps.published.outputs.commit }}" --list "$RUNNER_TEMP/text-changes.txt"
+      - name: Keep the full list of changed sentences
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: text-changes
+          path: ${{ runner.temp }}/text-changes.txt
+          if-no-files-found: warn
       - name: Stop if main or the tag "published" has moved since this run built
         run: scripts/deploy/still-current.sh "$GITHUB_SHA" "${{ steps.published.outputs.commit }}" ahead
       - name: Publish to ClinX.org

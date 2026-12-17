@@ -122,7 +122,9 @@ jobs:
         run: npm run build
       - name: Build the site as last published
         id: published
-        run: echo "commit=$(scripts/deploy/build-published.sh "$RUNNER_TEMP/published" | tail -1)" >> "$GITHUB_OUTPUT"
+        run: |
+          commit="$(scripts/deploy/build-published.sh "$RUNNER_TEMP/published")"
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
       - name: Built site passes the safety scan
         id: scan
         run: npm run check:dist
@@ -130,6 +132,10 @@ jobs:
         id: drift
         if: ${{ failure() && steps.scan.outcome == 'failure' }}
         run: |
+          if [ "$(git rev-parse HEAD)" != "${{ steps.published.outputs.commit }}" ]; then
+            echo "::error::main is not the commit published, so a record here would also cover changes merged since; no proposal."
+            exit 1
+          fi
           node scripts/claims-drift.mjs
           if [ -z "$(git status --porcelain reviews/claims-tables)" ]; then echo "No claims row was rewritten."; exit 1; fi
           npm run check:dist
@@ -140,6 +146,7 @@ jobs:
             --write-record "reviews/records/bills-refresh-$(date -u +%F).json" --author "refresh job" \
             --checked-by "the person who merges this proposal" \
             --note "src/data/bills/ and public/data/, copied from clinx-340b-bills at $(git -C _bills rev-parse --short HEAD)"
+          cp "$RUNNER_TEMP/text-changes.txt" "reviews/records/bills-refresh-$(date -u +%F)-changes.txt"
           echo "proposed=true" >> "$GITHUB_OUTPUT"
       - name: Keep the proposal
         if: ${{ failure() && steps.drift.outputs.proposed == 'true' }}
@@ -293,7 +300,7 @@ jobs:
           COMPARE_URL: ${{ github.server_url }}/${{ github.repository }}/compare/main...bills-refresh/claims?expand=1
         run: |
           case "$PROPOSE/$PUSHED" in
-            success/true) more="Only claims rows stopped it. The rewritten rows, with the new tables and a record of the changed sentences, are on the branch bills-refresh/claims for review: $COMPARE_URL. Check each row marked OWED against the data and write its check in place of the OWED line; merging the branch as it is then publishes it. Delete the branch once it is merged or no longer needed, so the next proposal can be pushed." ;;
+            success/true) more="Only claims rows stopped it. The rewritten rows, with the new tables, a record and every changed sentence (reviews/records/), are on the branch bills-refresh/claims for review: $COMPARE_URL. Check each row marked OWED against the data and write its check in place of the OWED line; merging the branch as it is then publishes it. Delete the branch once it is merged or no longer needed, so the next proposal can be pushed." ;;
             success/false) more="Only claims rows stopped it, but the branch bills-refresh/claims was already there, so this run's proposal was not pushed and the branch was left as it is. Delete that branch once it is merged or no longer needed, then run this job again." ;;
             failure/*|cancelled/*) more="Only claims rows stopped it, but the job that pushes the proposal failed, so no branch holds it. Its log is on the run's page." ;;
             *) more="" ;;

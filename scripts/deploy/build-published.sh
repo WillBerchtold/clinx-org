@@ -7,7 +7,7 @@
 # that follow the clock read the same in both builds. It reuses this checkout's node_modules when the lock
 # file is the same, and installs from the old lock file when it is not.
 #
-#   scripts/deploy/build-published.sh <folder>    builds <folder>/dist; prints the commit on its last line
+#   scripts/deploy/build-published.sh <folder>    builds <folder>/dist; prints only the commit
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -26,7 +26,10 @@ git -C "$ROOT" worktree add --quiet --detach "$OUT" "$SHA"
 if cmp -s "$ROOT/package-lock.json" "$OUT/package-lock.json" && [[ -d "$ROOT/node_modules" ]]; then
   ln -s "$ROOT/node_modules" "$OUT/node_modules"
 else
-  (cd "$OUT" && npm ci --no-audit --no-fund)
+  (cd "$OUT" && npm ci --no-audit --no-fund >&2)
 fi
-(cd "$OUT" && ASTRO_TELEMETRY_DISABLED=1 npm run build >/dev/null)
+if ! (cd "$OUT" && ASTRO_TELEMETRY_DISABLED=1 npm run build >&2); then
+  echo "build-published: the commit last published ($SHA) did not build, so there is nothing to compare with." >&2
+  exit 3
+fi
 echo "$SHA"

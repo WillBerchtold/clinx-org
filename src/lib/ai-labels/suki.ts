@@ -10,25 +10,25 @@ export const SUKI: Label = {
   maker: 'Suki AI, Inc.',
   terms: 'Terms with no date shown',
   read: '17 December 2026',
-  description: 'A sample page for review: what Suki’s public terms ask of a clinic, what they promise back, and what we have not yet checked.',
+  description: 'A sample page for review: what Suki’s public terms ask of a clinic, what they promise back, and what one study found.',
   href: TERMS,
   source: 'Suki Terms of Service',
   head: {
-    lead: { figure: '12 months', href: '#s7', say: 'Its terms limit each side’s direct damages to the amounts paid “under the applicable SOW” in the 12 months before a claim.' },
-    beside: { title: 'What an SOW is', href: '#s1-1', say: 'The terms define an SOW as a signed statement of work for professional services, such as integration. Subscriptions are bought on order forms. How the limit applies is a legal question.' },
+    lead: { figure: 'Work orders', href: '#s7', say: 'Its terms limit each side’s direct damages to what the clinic paid “under the applicable SOW” in the 12 months before a claim. An SOW is defined as professional services, such as integration.' },
+    beside: { title: 'Outside the limit', href: '#s7', say: 'The clinic’s fees, each side’s duty to cover the other, confidentiality, and the license rules, which bind only the clinic.' },
     found: [
-      { figure: 'Trials not yet checked', say: 'We have not looked for one yet. Two trials we read did not name their products in their summaries.', href: '#trials' },
+      { figure: '31% against 20%', say: 'Reviewers found invented content in 31% of Suki’s notes and 20% of doctors’ notes. They still preferred Suki’s, 47% to 39%. Every author has ties to Suki.', href: '#frontiers' },
     ],
   },
   party: 'Your clinic',
   user: [
     { say: 'Verify every transcript and report', at: 'Section 2.6(c)', href: '#s2-6c' },
     { say: 'Give notices, get consents and follow recording laws', at: 'Section 2.6(d)', href: '#s2-6d' },
-    { say: 'Pay fees that cannot be canceled or refunded', at: 'Section 3.1', href: '#s3-1' },
+    { say: 'Defend Suki against outside claims tied to your data or misuse, outside the limit', at: 'Section 6.2', href: '#s6-2' },
   ],
   makes: [
     { say: 'Defend you if its product infringes a U.S. patent, copyright or trade secret', at: 'Section 6.1', href: '#s6-1' },
-    { say: 'Make the product work as its documents describe', at: 'Section 5.2', href: '#s5-2' },
+    { say: 'Promise it works as documented; the only remedy is reasonable efforts to fix reported errors', at: 'Section 5.2', href: '#s5-2' },
     { say: 'Certify it destroyed patient data when the contract ends', at: 'Section 8.3', href: '#s8-3' },
   ],
   contract: {
@@ -46,13 +46,18 @@ export const SUKI: Label = {
             words: ['To the extent Customer or its Authorized Users use any ambient voice capture or recording features of the Suki Platform', { cut: ' (“Ambient Capture”)', gap: ' …' }, ', Customer and its Authorized Users are solely responsible for (i) ', { mark: 'providing any notices or obtaining any permissions, consents, and rights necessary' }, ' for Suki to process any Customer Data generated from such features and (ii) ', { mark: 'complying with any applicable laws and regulations relating to the recording of conversations' }, ' (including any federal or state wiretapping laws).'],
           },
           {
-            id: 's6-2', title: 'Defends Suki against some infringement claims', at: 'Section 6.2',
+            id: 's6-2', title: 'Defends Suki against claims tied to its data or misuse', at: 'Section 6.2',
             words: ['Customer will ', { mark: 'defend Suki' }, ' against any Claim made or brought against Suki by a third party ', { mark: 'arising out of the Excluded Claims' }, { cut: ', and Customer will indemnify Suki for any damages finally awarded against (or any approved settlement) Suki in connection with any such Claim', gap: ' …' }],
-            note: 'The excluded claims are infringement claims caused by the clinic’s designs, use outside the agreement, changes made by others, the clinic’s data, or combining the product with others. Whether this reaches other claims about misuse is a legal question.',
+            note: 'The excluded claims are the cases listed in 6.1: the clinic’s designs, use outside the agreement, changes by others, the clinic’s data, and combining the product with others. Whether 6.2 reaches claims other than infringement, such as a patient’s claim over recorded data, is a legal question. Section 7’s limit does not apply.',
           },
           {
             id: 's3-1', title: 'Pays fees that are not refunded', at: 'Section 3.1',
             words: ['Except as otherwise specified herein or in any applicable Order Form or SOW, (a) Fees are quoted and payable in United States dollars and (b) payment obligations are ', { mark: 'non-cancelable' }, ' and non-pro-ratable for partial months, and ', { mark: 'Fees paid are non-refundable' }, '.'],
+          },
+          {
+            title: 'Does no benchmarking', at: 'Section 2.5(d)',
+            words: ['use or access the Suki Platform to develop a product or service that is competitive with the Suki Platform or its other products and services or otherwise ', { mark: 'engage in competitive analysis or benchmarking' }],
+            note: 'This is one of the license rules, and a breach of them is not capped by section 7.',
           },
         ],
       },
@@ -62,7 +67,7 @@ export const SUKI: Label = {
           {
             id: 's7', title: 'Limits each side’s liability', at: 'Section 7', caps: true,
             words: ['Except for a party’s indemnification obligations under Section 6 or a breach of confidentiality or the License Restrictions, under no legal theory (including under the BAA), whether in tort, contract, or otherwise, will ', { mark: 'either party' }, ' be liable to the other for', { cut: ' (A) any indirect, special, incidental, consequential or punitive damages of any character, including damages for loss of goodwill, lost profits, lost sales or business, work stoppage, computer failure or malfunction, lost content or data, or for any and all other damages or losses, even if a representative of such party has been advised, knew or should have known of the possibility of such damages, or', gap: ' …' }, ' (B) excluding Customer’s payment obligations, any direct damages, costs, or liabilities in excess of the ', { mark: 'amounts paid by Customer under the applicable SOW' }, ' during the twelve (12) months preceding the incident or claim.'],
-            note: 'The limit binds both sides. Each side’s duty to defend the other, and breaches of confidentiality or the license rules, sit outside it.',
+            note: 'The limit binds both sides, but not evenly. Outside it: the clinic’s fees, each side’s section 6 duty, confidentiality breaches, and breaches of the license rules, which bind only the clinic. The part left out also rules out lost data and “any and all other damages or losses”.',
           },
           {
             id: 's1-1', title: 'Defines the SOW the limit refers to', at: 'Section 1.1',
@@ -76,11 +81,16 @@ export const SUKI: Label = {
           {
             id: 's6-1', title: 'Defends you if its product infringes a U.S. patent, copyright or trade secret', at: 'Section 6.1',
             words: ['Suki will ', { mark: 'defend Customer' }, ' against any claim, demand, suit, or proceeding', { cut: ' (“Claim”)', gap: ' …' }, ' made or brought against Customer by a third party alleging that the use of the Suki Platform as permitted hereunder ', { mark: 'infringes or misappropriates a United States patent, copyright or trade secret' }, ' and will ', { mark: 'indemnify Customer for any damages finally awarded' }, { cut: ' against (or any settlement approved by Suki) Customer in connection with any such Claim', gap: ' …' }],
-            note: 'The clinic must give prompt notice, and Suki runs the defense. If no fix is practical, Suki may end the agreement and refund unused prepaid fees. The limit in section 7 does not apply to this duty.',
+            note: 'The clinic must give prompt notice, and Suki runs the defense. Suki may not settle without the clinic’s written consent unless the settlement fully releases the clinic. If no fix is practical, Suki may end the agreement and refund unused prepaid fees. The limit in section 7 does not apply to this duty.',
           },
           {
             id: 's5-2', title: 'Promises the product works as documented, and to fix errors', at: 'Section 5.2',
             words: ['the Suki Platform and Suki Technology', { cut: ', when used by Customer as permitted by Suki and in accordance with the instructions in the Documentation,', gap: ' …' }, ' ', { mark: 'will operate as described in the Documentation in all material respects' }, '. Suki will, as its ', { mark: 'sole obligation' }, ' and Customer’s exclusive remedy for any breach of the foregoing warranty, use commercially reasonable efforts, at its own expense, to ', { mark: 'correct any reproducible errors' }, ' reported to Suki in writing.'],
+          },
+          {
+            title: 'Keeps a security program for the clinic’s data', at: 'Section 2.3',
+            words: ['Suki will ', { mark: 'maintain a security program materially in accordance with industry standards' }, ' that is designed to (i) ensure the security and integrity of Customer data', { cut: ' provided or uploaded by or on behalf of Customer to Suki or through the Suki Platform (“Customer Data”)', gap: ' …' }, '; (ii) protect against threats or hazards to the security or integrity of Customer Data; and (iii) ', { mark: 'prevent unauthorized access' }, ' to Customer Data.'],
+            note: 'Confidential information includes information about “patients”, and section 7 leaves confidentiality breaches out of its cap, so a leak may not be capped.',
           },
           {
             id: 's8-3', title: 'Certifies it destroyed patient data', at: 'Section 8.3',
@@ -90,6 +100,7 @@ export const SUKI: Label = {
           {
             title: 'Changes the terms only at renewal, without promising notice', at: 'Section 9.5',
             words: ['Suki reserves the right in its sole discretion and at any time and for any reason to modify this Agreement. With respect to each Order Form, any modifications to this Agreement, will become ', { mark: 'effective upon the date of Customer’s next renewal' }, ' of such Order Form. ', { mark: 'It is Customer’s responsibility to review this Agreement' }, ' from time to time for any changes or modifications.'],
+            note: 'Order forms renew automatically unless 30 days’ notice is given, in section 8.1.',
           },
         ],
       },
@@ -97,10 +108,15 @@ export const SUKI: Label = {
     note: ['Source: ', { a: 'Suki Terms of Service', href: TERMS }, ', with Suki AI, Inc., under California law. The terms carry no date; the page shows only a 2026 copyright line. Sections 5.4 and 7 are in capital letters in the original. Signed order forms become part of the agreement.'],
   },
   trials: {
+    point: 'We found no randomized trial that names Suki. We searched PubMed, PubMed Central and ClinicalTrials.gov on 17 December 2026.',
     studies: [
       {
-        id: 'suki-trials', name: 'Not yet checked', about: 'No trial of Suki read so far',
-        says: [{ text: 'We have not yet looked for a trial of Suki. Two trials we read did not name their products in their summaries, so we cannot say whether either one tested it.' }],
+        id: 'frontiers', name: 'Recorded visits', about: '97 visits, 194 notes, Suki against doctors',
+        cite: { label: 'Frontiers in Artificial Intelligence, October 2025', href: 'https://doi.org/10.3389/frai.2025.1691499' },
+        says: [
+          { lead: 'What it found.', text: 'Reviewers judged the notes from recordings only. Overall quality was 4.20 out of 5 for Suki and 4.25 for doctors. Suki’s notes were more thorough and better organized, and less succinct and consistent.' },
+          { lead: 'Keep in mind.', text: 'This was not a trial with patients. All the authors have ties to Suki, which helped pay the publication fees.' },
+        ],
       },
     ],
   },
@@ -128,6 +144,6 @@ export const SUKI: Label = {
   },
   missing: {
     looked: ['A date on the terms', 'In these terms, a time limit for reporting a breach of patient data', 'In these terms, which courts hear a dispute, or any arbitration'],
-    notYet: ['Suki’s HIPAA addendum', 'Its order forms and statements of work, which set the fees', 'Its privacy policy', 'Any trial of Suki', 'FDA status', 'Whether Suki disputes anything here'],
+    notYet: ['Suki’s HIPAA addendum', 'Its order forms and statements of work, which set the fees', 'Its privacy policy', 'FDA status', 'Whether Suki disputes anything here'],
   },
 };

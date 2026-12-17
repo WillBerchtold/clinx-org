@@ -2,6 +2,8 @@
 import type { Label } from './types';
 
 const TERMS = 'https://www.heidihealth.com/en-us/legal/heidi-scribe-terms-of-use';
+const BAA = 'https://www.heidihealth.com/en-us/legal/business-associate-agreement';
+const PRIVACY = 'https://www.heidihealth.com/en-us/legal/privacy-policy';
 
 export const HEIDI: Label = {
   slug: 'heidi',
@@ -10,26 +12,26 @@ export const HEIDI: Label = {
   maker: 'Heidi Health Corp.',
   terms: 'Terms of 29 September 2026',
   read: '17 December 2026',
-  description: 'A sample page for review: what Heidi’s public terms ask of a clinic, what they promise back, and what we have not yet checked.',
+  description: 'A sample page for review: what Heidi’s public terms ask of a clinic, what they promise back, and what one study found.',
   href: TERMS,
   source: 'Heidi Terms of Use',
   head: {
-    lead: { figure: 'Both sides', href: '#s12-3', say: 'Its terms limit each side’s liability: on a paid plan, to the fees paid in the 12 months before; on a free plan or trial, to $100.' },
+    lead: { figure: '12 months of fees', href: '#s12-3', say: 'Its terms limit each side’s liability to the fees paid in the 12 months before, or $100 on a free plan or trial.' },
     beside: { title: 'Outside the limit', href: '#s12-3', say: 'Your payments and your duty to cover Heidi, either side’s willful misconduct or fraud, and what the law does not let be limited.' },
     found: [
-      { figure: 'Trials not yet checked', say: 'We have not looked for one yet. Two trials we read did not name their products in their summaries.', href: '#trials' },
+      { figure: '1.2 minutes less', say: 'per note after clinicians enrolled, in a study of 902 in Boston. It was not a randomized trial, and one author works at Heidi.', href: '#boston' },
     ],
   },
   party: 'Your clinic',
   user: [
     { say: 'Review and verify every output before using it', at: 'Section 7.1', href: '#s7-1' },
     { say: 'Hold the consents the law requires, including to record', at: 'Section 5.2', href: '#s5-2' },
-    { say: 'Cover Heidi for patient claims, unless Heidi’s negligence caused them', at: 'Section 13', href: '#s13' },
+    { say: 'Cover Heidi for patient claims and your breaches, except to the extent Heidi’s negligence caused them', at: 'Section 13', href: '#s13' },
   ],
   makes: [
-    { say: 'Not train on content from paid individual plans', at: 'Section 4.1', href: '#s4-1' },
+    { say: 'Report a breach of patient data within 72 hours', at: 'BAA 4.1', href: '#baa-4-1' },
+    { say: 'Never sell patient information or train AI on it', at: 'BAA 2.6', href: '#baa-2-6' },
     { say: 'Refund prepaid fees if you leave over a harmful change', at: 'Section 14.2', href: '#s14-2' },
-    { say: 'Pay most arbitration fees on claims up to $10,000', at: 'Section 16.3', href: '#s16-fees' },
   ],
   contract: {
     groups: [
@@ -45,14 +47,14 @@ export const HEIDI: Label = {
             words: ['holding all authorisations and ', { mark: 'consents required in your jurisdiction' }, ' to disclose patient information', { cut: ' (including Health Information) to Heidi so that we can provide the Platform', gap: ' …' }, ', and for complying with your professional and legal obligations, including ', { mark: 'obtaining patient consent to recording where required' }, '.'],
           },
           {
-            id: 's13', title: 'Covers Heidi for some claims, but not for Heidi’s own negligence', at: 'Section 13',
+            id: 's13', title: 'Covers Heidi for patient claims and its own breaches, except to the extent of Heidi’s negligence', at: 'Section 13',
             words: ['You will ', { mark: 'indemnify and hold harmless Heidi' }, ' and its related bodies corporate from and against third-party claims, liabilities and expenses (including reasonable legal fees) arising from: (a) ', { mark: 'any claim by a patient relating to your acts or omissions' }, '; (b) your breach of law or professional obligations in connection with the Platform; or (c) your use of the Platform in violation of these Terms, ', { mark: 'except' }, ', in each case, to the extent caused by ', { mark: 'Heidi’s negligence, unlawful conduct or wilful misconduct' }, '.'],
             note: 'The limit in section 12.3 does not apply to this duty.',
           },
           {
             id: 's16-3', title: 'Takes disputes to arbitration', at: 'Section 16.3',
             words: ['If we cannot resolve the Dispute informally, it will be resolved by ', { mark: 'final and binding arbitration on an individual basis' }, { cut: ', administered by National Arbitration and Mediation (NAM) under its Comprehensive Dispute Resolution Rules and Procedures and, where applicable, its Supplemental Rules for Mass Arbitration Filings; if NAM is unavailable, the parties will select the American Arbitration Association under its Consumer Arbitration Rules', gap: ' …' }, '.'],
-            note: 'A user may opt out within 30 days. The arbitration section does not apply to an organization with its own negotiated agreement.',
+            note: 'A user may opt out within 30 days. The arbitration section does not apply to an organization with its own negotiated agreement. Time limits for claims pause during the 60 days of informal resolution that come first, in section 16.2.',
           },
         ],
       },
@@ -62,7 +64,17 @@ export const HEIDI: Label = {
           {
             id: 's12-3', title: 'Limits each side’s liability', at: 'Section 12.3',
             words: ['To the maximum extent permitted by law, ', { mark: 'each party’s' }, ' total aggregate liability arising out of or in connection with these Terms is limited to: (a) ', { mark: 'if you are on a paid plan, the fees you paid' }, ' for the Platform in the 12 months before the first event giving rise to liability; or (b) ', { mark: 'if you are on a free plan or trial, US$100' }, '. These limits do not apply to ', { mark: 'your payment obligations, either party’s wilful misconduct or fraud, your indemnity obligations' }, ', or liability that cannot lawfully be limited.'],
-            note: 'The limit binds both sides. Its exceptions are not even: your duty to cover Heidi sits outside it, and Heidi makes no such promise to you in these terms.',
+            note: 'The limit binds both sides. Its exceptions are not even: your duty to cover Heidi sits outside it, and Heidi makes no such promise to you in these terms. Liability under the business associate agreement is subject to this same limit, in its section 10.',
+          },
+          {
+            id: 'baa-4-1', title: 'Reports a breach of patient data', at: 'BAA 4.1',
+            words: ['Business Associate will notify Covered Entity in writing without unreasonable delay, and ', { mark: 'in any event within 72 hours, after discovery' }, ' of (a) a ', { mark: 'Breach of Unsecured PHI' }, ', or (b) any ', { mark: 'successful Security Incident' }, ' affecting Covered Entity’s Electronic PHI.'],
+            note: 'Heidi is the business associate and the clinic the covered entity. Other uses or disclosures the agreement does not allow are reported within 10 business days.',
+          },
+          {
+            id: 'baa-2-6', title: 'Never sells patient information or trains AI on it', at: 'BAA 2.6',
+            words: ['Business Associate ', { mark: 'will not sell PHI' }, ', will not use or disclose PHI for marketing purposes, will not use PHI to select, target or measure advertising, and ', { mark: 'will not use PHI as an input to train, fine-tune or otherwise improve any artificial intelligence model' }, { cut: ' (this restriction does not limit the use of PHI to provide, operate, secure, support, test and evaluate the Services for Covered Entity)', gap: ' …' }, '.'],
+            note: 'PHI is patient information the HIPAA rules protect. Heidi may still use it to provide, secure, support, test and evaluate the service.',
           },
           {
             title: 'Rules out some losses, for both sides', at: 'Section 12.2',
@@ -75,15 +87,26 @@ export const HEIDI: Label = {
           {
             id: 's4-1', title: 'Does not train on paid individual plans', at: 'Section 4.1',
             words: ['Paid individual plans do not include sponsored content, and ', { mark: 'we do not use Content from paid individual plans' }, ', or De-identified Information derived from that Content, ', { mark: 'to train our models' }, '.'],
+            note: 'The terms are silent on group plans. Heidi’s privacy policy adds that no data from an organization customer is used to train any AI model, and that content from free plans is used for training only once de-identified, as section 4.3 says.',
           },
           {
             id: 's4-3', title: 'Trains on de-identified content from free plans', at: 'Section 4.3',
             words: ['If you use the Platform on a free plan, you agree that we may ', { mark: 'create De-identified Information from your Content' }, ' — first removing information that identifies you, your organisation or any patient — and use it to ', { mark: 'develop, train, test and improve our models' }, ', products and services, including for research, quality assurance and safety testing.'],
+            note: 'Heidi will not attempt to re-identify it, and requires the same of anyone it shares it with.',
           },
           {
             id: 's14-2', title: 'Refunds prepaid fees if a user leaves over a harmful change', at: 'Section 14.2',
             words: ['If a change materially and adversely affects your use of the Platform or your rights under these Terms, you may terminate these Terms and your account before the change takes effect, and if you are on a paid plan we will provide a ', { mark: 'pro-rata refund of prepaid fees' }, ' for the remainder of your subscription period.'],
-            note: 'Section 14.1 promises at least 30 days’ notice of material changes, “where practicable”.',
+            note: 'Section 14.1 promises at least 30 days’ notice of material changes, “where practicable”. If Heidi withdraws the platform or a plan from the market, it gives reasonable notice and refunds prepaid fees pro rata, in section 11.2(b).',
+          },
+          {
+            title: 'Turns a trial into a paid plan only with your agreement', at: 'Section 3.5',
+            words: ['Free trials ', { mark: 'convert to a paid subscription' }, ' at the end of the trial ', { mark: 'only if' }, ' we clearly disclosed the subscription, price and conversion date at sign-up and ', { mark: 'you expressly agreed to that conversion' }, '; otherwise the trial simply ends.'],
+          },
+          {
+            title: 'May change credit rates during a subscription, without notice', at: 'Section 3.4',
+            words: ['Those rates ', { mark: 'may be updated during a subscription period' }, ' as section 1.6 of the Product Terms permits, ', { mark: 'without a separate amendment, further acceptance or a minimum notice period' }, ', except as required by applicable law.'],
+            note: 'These are the rates at which features use up credits. The subscription price itself changes only on at least 30 days’ notice, from the next renewal, and credit rates agreed as fixed hold for their period.',
           },
           {
             id: 's16-fees', title: 'Pays most arbitration fees on small claims', at: 'Section 16.3',
@@ -101,13 +124,19 @@ export const HEIDI: Label = {
         ],
       },
     ],
-    note: ['Source: ', { a: 'Heidi Terms of Use', href: TERMS }, ', U.S. page, with Heidi Health Corp. for U.S. users, under Delaware law. The date, 29 September 2026, is the page’s byline; the terms carry no date of their own.'],
+    note: ['Source: ', { a: 'Heidi Terms of Use', href: TERMS }, ', U.S. page, with Heidi Health Corp. for U.S. users, under Delaware law. The date, 29 September 2026, is the page’s byline; the terms carry no date of their own. The rows marked BAA quote Heidi’s ', { a: 'business associate agreement', href: BAA }, ', with the same byline.'],
   },
   trials: {
+    point: 'We found no randomized trial that names Heidi. We searched PubMed, PubMed Central and ClinicalTrials.gov on 17 December 2026.',
     studies: [
       {
-        id: 'heidi-trials', name: 'Not yet checked', about: 'No trial of Heidi read so far',
-        says: [{ text: 'We have not yet looked for a trial of Heidi. Two trials we read did not name their products in their summaries, so we cannot say whether either one tested it.' }],
+        id: 'boston', name: 'Boston', about: '902 clinicians in Boston',
+        cite: { label: 'Annals of Internal Medicine, November 2026', href: 'https://doi.org/10.7326/ANNALS-25-05294' },
+        says: [
+          { lead: 'What it found.', text: 'Time in each note fell by 1.2 minutes, with a likely range of 0.68 to 1.74. Heavy users saw a drop of 2.50 minutes, 2.20 more than clinicians who enrolled and did not use it.' },
+          { lead: 'Keep in mind.', text: 'Notes got longer. The study found no difference in closing notes the same day or after hours, or in billed work. It was not randomized.' },
+        ],
+        quiet: 'We read the summary only.',
       },
     ],
   },
@@ -131,10 +160,10 @@ export const HEIDI: Label = {
         ],
       },
     ],
-    note: ['The terms also say Heidi does not use “Health Information” to train its models. That term and “De-identified Information” are defined in Heidi’s privacy policy, which we have not checked. The terms do not say how they treat paid plans other than individual ones. Source: ', { a: 'Heidi Terms of Use', href: TERMS }, ', sections 4, 5 and 11.'],
+    note: ['The terms also say Heidi does not use “Health Information” to train its models. That term and “De-identified Information” are defined in Heidi’s ', { a: 'privacy policy', href: PRIVACY }, ' of 10 December 2026. It says an organization’s visit records are kept as the organization sets: deleted after 1 to 90 days where auto-deletion is on, otherwise until deleted. An individual’s are kept as the user sets, or until deleted. Audio is deleted once processed, unless a feature that saves recordings is on. When the business associate agreement ends, copies in backups are destroyed within 90 days. On any plan, content flagged by Heidi’s safety systems may be reviewed by its team, in section 4.4. The terms do not say how they treat paid plans other than individual ones. Source: ', { a: 'Heidi Terms of Use', href: TERMS }, ', sections 4, 5 and 11.'],
   },
   missing: {
-    looked: ['In these terms, any promise by Heidi to defend you against outside claims', 'In these terms, a time limit for reporting a breach of patient data', 'What large health systems negotiate in private'],
-    notYet: ['Heidi’s HIPAA addendum and data processing terms', 'Its privacy policy, which defines “Health Information”', 'Its usage policy and product terms', 'Any trial of Heidi', 'FDA status', 'Whether Heidi disputes anything here'],
+    looked: ['In these terms, any promise by Heidi to defend you against outside claims', 'What large health systems negotiate in private'],
+    notYet: ['Its data processing terms', 'Its usage policy and product terms', 'FDA status', 'Whether Heidi disputes anything here'],
   },
 };

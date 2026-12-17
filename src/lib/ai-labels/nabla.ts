@@ -14,7 +14,7 @@ export const NABLA: Label = {
   href: TERMS,
   source: 'Nabla Terms of Service',
   head: {
-    lead: { figure: '$500', href: '#s11', say: 'Its terms limit its liability to $500 or six months of fees for the service, whichever is more.' },
+    lead: { figure: '$500 or more', href: '#s11', say: 'Its terms limit its liability to $500 or six months of fees for the service, whichever is more.' },
     beside: { title: 'Claims given up', href: '#s20', say: 'Users also release Nabla from claims that arise from using the service, except for fraud, deception, misrepresentation and some others. How this fits with the limit is a legal question.' },
     found: [
       { figure: '9.5% less time', say: 'in each note than usual care, in a UCLA trial of 238 physicians. Likely range: 1.8% to 17.2%.', href: '#ucla' },
@@ -143,10 +143,10 @@ export const NABLA: Label = {
         ],
       },
     ],
-    note: ['The terms say data is de-identified “in accordance with HIPAA regulations”, and that “audio data does not include patient audio”. They do not say what that second sentence means. Source: ', { a: 'Nabla Terms of Service', href: TERMS }, ', section 9 and Appendix I.'],
+    note: ['The terms say data is de-identified “in accordance with HIPAA regulations”, and that “audio data does not include patient audio”. They do not say what that second sentence means. Nabla’s privacy policy of 27 August 2026, in section 8, names who may receive de-identified health information: companies it has business relationships with, and academic researchers or institutions. It says this is done within its contracts with customers and HIPAA’s rules. Source: ', { a: 'Nabla Terms of Service', href: TERMS }, ', section 9 and Appendix I.'],
   },
   missing: {
-    looked: ['Who paid for the licenses in the UCLA trial', 'Who funded the OHSU trial: its summary does not say', 'What large health systems negotiate in private'],
-    notYet: ['Nabla’s privacy policy, which the terms point to', 'FDA status', 'What Nabla claims in its advertising', 'Whether Nabla disputes anything here'],
+    looked: ['Which of the two privacy policies on Nabla’s page applies to whom', 'Who paid for the licenses in the UCLA trial', 'Who funded the OHSU trial: its summary does not say', 'What large health systems negotiate in private'],
+    notYet: ['FDA status', 'What Nabla claims in its advertising', 'Whether Nabla disputes anything here'],
   },
 };

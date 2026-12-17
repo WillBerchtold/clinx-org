@@ -14,21 +14,21 @@ export const ABRIDGE: Label = {
   href: TERMS,
   source: 'Abridge Clinician Terms of Use',
   head: {
-    lead: { figure: '$1,000', href: '#s13', say: 'Its terms limit its liability to $1,000 or the amount paid or payable to Abridge in the past 12 months, whichever is more.' },
-    beside: { title: 'Binds the clinician', href: '#s2c', say: 'These terms bind each clinician who uses Abridge, and stay in force “notwithstanding any master agreement” a hospital signs with it.' },
+    lead: { figure: '$1,000 or more', href: '#s13', say: 'Its terms limit its liability to $1,000 or the amount paid or payable to Abridge in the past 12 months, whichever is more.' },
+    beside: { title: 'No published tests', href: '#s2e', say: 'Its terms bar a clinician from publishing test results or comparisons from using it without Abridge’s written consent.' },
     found: [
-      { figure: 'Preferred 3 to 1', say: 'by providers over Nabla, in an OHSU trial that gave clinicians both tools.', href: '#ohsu' },
+      { figure: '22 minutes less', say: 'a day on notes, in a randomized trial of 66 practitioners. Likely range: 10 to 33 minutes.', href: '#wisconsin' },
     ],
   },
   party: 'The clinician',
   user: [
     { say: 'Get your patients’ consent for Abridge to process their data', at: 'Section 2(a)', href: '#s2a' },
     { say: 'Defend Abridge against claims over your breach of these terms', at: 'Section 12', href: '#s12' },
-    { say: 'Take disputes to arbitration, unless you opt out within 30 days', at: 'Section 15', href: '#s15' },
+    { say: 'Publish no test results or comparisons without its consent', at: 'Section 2(e)', href: '#s2e' },
   ],
   makes: [
     { say: 'Work in a professional manner, as its documents describe', at: 'Section 11(b)', href: '#s11b' },
-    { say: 'Tell you of a claim and let you run the defense', at: 'Section 12', href: '#s12-notice' },
+    { say: 'Keep your confidential information confidential', at: 'Section 8(c)', href: '#s8c' },
     { say: 'Pay at least $1,000 if you win in arbitration', at: 'Section 15(e)', href: '#s15e' },
   ],
   contract: {
@@ -37,9 +37,9 @@ export const ABRIDGE: Label = {
         title: 'The clinician',
         rows: [
           {
-            id: 's2c', title: 'Stays bound under a hospital’s agreement', at: 'Section 2(c)',
-            words: [{ cut: 'If You already have an account with Us which was created independently (including by way of our “self-serve” onboarding) and then are invited to join by a third party such as a hospital with which you are affiliated and who has a written agreement with Us, You will have access to the information stored independently previously by way of one Platform account, but ', gap: '… ' }, 'the third party, once there is a master agreement in place, ', { mark: 'will control Your account' }, ' with respect to activity under that master agreement', { cut: ' and on behalf of that entity including that such third party will have the ability to suspend and/or terminate Your account connected to such third party’s master agreement', gap: ' …' }, ', provided however, ', { mark: 'notwithstanding any master agreement' }, ', Your account and use of the Platform ', { mark: 'will remain subject to all of these Terms' }, '.'],
-            note: 'A clinician who leaves the hospital can go back to a personal account, the same section says.',
+            id: 's2c', title: 'Stays bound after a hospital takes over a personal account', at: 'Section 2(c)',
+            words: ['If You already have an account with Us which was created independently', { cut: ' (including by way of our “self-serve” onboarding)', gap: ' …' }, ' and then are invited to join by a third party such as a hospital', { cut: ' with which you are affiliated and who has a written agreement with Us, You will have access to the information stored independently previously by way of one Platform account, but', gap: ' …' }, ' the third party, once there is a master agreement in place, ', { mark: 'will control Your account' }, ' with respect to activity under that master agreement', { cut: ' and on behalf of that entity including that such third party will have the ability to suspend and/or terminate Your account connected to such third party’s master agreement', gap: ' …' }, ', provided however, ', { mark: 'notwithstanding any master agreement' }, ', Your account and use of the Platform ', { mark: 'will remain subject to all of these Terms' }, '.'],
+            note: 'This applies to a clinician whose own account came first. A clinician who leaves the hospital can go back to a personal account, the same section says.',
           },
           {
             id: 's2a', title: 'Gets patients’ consent', at: 'Section 2(a)',
@@ -49,7 +49,12 @@ export const ABRIDGE: Label = {
           {
             id: 's12', title: 'Defends Abridge against claims over a breach of the terms', at: 'Section 12',
             words: ['You will ', { mark: 'defend Us and our affiliates' }, { cut: ' and our respective employees, partners, officers, directors, agents, successors and assigns (collectively, the “Indemnified Party(ies)”)', gap: ' …' }, ' from and against any and all third party claims, actions, suits, proceedings, and demands arising from or related to ', { mark: 'Your violation of the these Terms' }, { cut: ' (including the or the AUP) (“Claim(s)”), and will indemnify the Indemnified Parties for all reasonable attorneys’ fees incurred and damages and other costs finally awarded against any Indemnified Party in connection with or as a result of, and for amounts paid by an Indemnified Party under a settlement You approve in connection with, a Claim', gap: ' …' }, '.'],
-            note: 'The duty reaches a breach of the terms or their use policy, not every use. “the these” is the terms’ own wording.',
+            note: 'The duty reaches a breach of the terms or their use policy, which include getting patient consent and following all laws. No limit in the terms applies to it. Abridge gives notice of a claim and lets the clinician run the defense; it may hire its own lawyers at its own cost, and the clinician may not settle without its written consent. “the these” is the terms’ own wording.',
+          },
+          {
+            id: 's2e', title: 'Publishes no test results or comparisons without consent', at: 'Section 2(e)(xxiv)',
+            words: ['Without Abridge’s prior written consent, ', { mark: 'publish' }, ', disclose to any third party, or otherwise disseminate any ', { mark: 'benchmarking or other test results' }, { cut: ' or similar data or reports, or other information, opinions, or results generated in connection with Your use of the Platform', gap: ' …' }, ', including any ', { mark: 'comparisons of the Platform with alternative services or technology' }],
+            note: 'This is on the use policy’s list of things a clinician agrees not to do. Breaking it brings the duty to defend Abridge in section 12.',
           },
           {
             id: 's15', title: 'Takes disputes to arbitration', at: 'Section 15(a)',
@@ -74,24 +79,39 @@ export const ABRIDGE: Label = {
           {
             id: 's11b', title: 'Promises professional work that matches its documents', at: 'Section 11(b)',
             words: ['Abridge represents and warrants that it will provide the Platform ', { mark: 'in a professional manner consistent with applicable industry standards' }, ', and that the Platform will ', { mark: 'substantially conform in all material respects to user documentation' }],
-            note: 'Section 11(d) then says the services are provided “as is”, “without warranty or condition of any kind”. How the two fit is a legal question.',
+            note: 'Section 11(d) then says the services are provided “as is”, “without warranty or condition of any kind”, and disclaims any warranty of “accuracy”. How the two fit is a legal question.',
           },
           {
-            id: 's12-notice', title: 'Lets the clinician run the defense', at: 'Section 12',
-            words: ['We agree to ', { mark: 'provide You with notice of any Claim' }, ' and allow You the right to ', { mark: 'assume the exclusive defense and control' }, ', and cooperate with any reasonable requests in assisting Your defense and settlement of such Claim.'],
+            id: 's8c', title: 'Keeps confidential information confidential, both ways', at: 'Section 8(c)',
+            words: ['The Receiving Party will: (i) ', { mark: 'not use' }, ' the Disclosing Party’s Confidential Information except for the exercise of its rights or performance of its obligations hereunder; (ii) ', { mark: 'not disclose' }, ' such Confidential Information to any third party', { cut: ', other than its employees and consultants who have a “need to know” for the Receiving Party to exercise its rights or perform its obligations hereunder;', gap: ' …' }, ' and (iii) use at least ', { mark: 'reasonable measures to protect' }, ' the confidentiality of such Confidential Information.'],
+            note: 'The duty binds both sides.',
+          },
+          {
+            id: 's9', title: 'Changes the terms on publication', at: 'Section 9',
+            words: ['All modifications will be ', { mark: 'effective upon publication' }, '.', { cut: ' Disputes arising under these Terms will be resolved in accordance with the version of these Terms that was in effect at the time the dispute arose.', gap: ' …' }, ' Your ', { mark: 'sole and exclusive remedy' }, ' if You do not agree with any modification to these Terms is ', { mark: 'to terminate this Agreement' }, ' in accordance with the terms herein.'],
+            note: 'For a change that materially alters a clinician’s rights, Abridge will use “commercially reasonable efforts” to notify by email or text. A clinician may reject a later change to the arbitration clause within 30 days, in section 16; the account then ends and the old clause stays.',
           },
           {
             id: 's15e', title: 'Pays at least $1,000 if the clinician wins in arbitration', at: 'Section 15(e)',
-            words: ['(i) the amount awarded by the arbitrator, if any; (ii) the last written settlement amount offered by Abridge in settlement of the dispute prior to the arbitrator’s award; or (iii) ', { mark: '$1,000' }, '.'],
+            words: [{ cut: 'If the dispute is finally resolved through arbitration in Your favor, Abridge will pay you the highest of the following: ', gap: '… ' }, '(i) the amount awarded by the arbitrator, if any; (ii) the last written settlement amount offered by Abridge in settlement of the dispute prior to the arbitrator’s award; or (iii) ', { mark: '$1,000' }, '.'],
             note: 'If an arbitration is decided in the clinician’s favor, Abridge pays whichever of these three is more. It also repays the filing fee for claims up to $10,000, in section 15(f).',
           },
         ],
       },
     ],
-    note: ['Source: ', { a: 'Abridge Clinician Terms of Use', href: TERMS }, ', 25 November 2025, with Abridge AI Inc., under Pennsylvania law. Section 13 is in capital letters in the original. These are the terms for clinicians; a separate set covers Abridge’s patient app.'],
+    note: ['Source: ', { a: 'Abridge Clinician Terms of Use', href: TERMS }, ', 25 November 2025, with Abridge AI Inc., under Pennsylvania law. Section 13 is in capital letters in the original. These are the terms for clinicians; a separate set covers Abridge’s patient app. Abridge may list a clinician among its customers, but not so as to imply an endorsement without consent, in section 18(g).'],
   },
   trials: {
     studies: [
+      {
+        id: 'wisconsin', name: 'Wisconsin', about: '66 practitioners, randomized',
+        cite: { label: 'NEJM AI, December 2025', href: 'https://doi.org/10.1056/aioa2500945' },
+        says: [
+          { lead: 'What it found.', text: 'Work exhaustion fell 0.44 points on a five-point scale, with a likely range of 0.25 to 0.62. Professional fulfillment did not rise significantly.' },
+          { lead: 'Keep in mind.', text: 'The AI was used for 38% of 71,487 notes.' },
+        ],
+        quiet: 'The software company gave no funding. The paper thanks Abridge’s team for technical support and for reviewing the manuscript.',
+      },
       {
         id: 'ohsu', name: 'OHSU', about: '100 providers, Abridge against Nabla',
         cite: { label: 'JAMIA, November 2026', href: 'https://doi.org/10.1093/jamia/ocag192' },
@@ -119,15 +139,15 @@ export const ABRIDGE: Label = {
         id: 'data-b', title: 'What clinicians upload',
         rows: [
           { dt: 'What Abridge may do with it', dd: 'Use it “for any purpose in accordance with the Privacy Policy and any applicable laws”, under a license it may pass on.', at: 'Section 6(b)' },
-          { dt: 'What protects it', dd: 'The privacy policy, which we have not checked, and the law.' },
+          { dt: 'What protects it', dd: 'The privacy policy, which says it does not cover customer data, and the law. How the two fit is not stated.' },
           { dt: 'When the contract ends', dd: 'The license is “perpetual, irrevocable”. The clinician keeps the copyright.', at: 'Section 6' },
         ],
       },
     ],
-    note: ['The terms do not say whether patient visits count as what clinicians upload, or whether Abridge trains models on patient data. Source: ', { a: 'Abridge Clinician Terms of Use', href: TERMS }, ', sections 6 and 7.'],
+    note: ['The terms do not say whether patient visits count as what clinicians upload, or whether Abridge trains models on patient data. Abridge’s privacy policy of 27 August 2026 does not apply to patient data: it says customer data is governed “exclusively” by its agreements with customers, including business associate agreements, which we have not seen. Source: ', { a: 'Abridge Clinician Terms of Use', href: TERMS }, ', sections 6 and 7.'],
   },
   missing: {
     looked: ['In these terms, any promise by Abridge to defend clinicians against outside claims', 'Whose payments count toward the limit', 'Who funded the OHSU trial: its summary does not say'],
-    notYet: ['Abridge’s HIPAA addendum, which governs patient data', 'Its privacy policy', 'FDA status', 'What Abridge claims in its advertising', 'Whether Abridge disputes anything here'],
+    notYet: ['Abridge’s HIPAA addendum, which governs patient data', 'FDA status', 'What Abridge claims in its advertising', 'Whether Abridge disputes anything here'],
   },
 };

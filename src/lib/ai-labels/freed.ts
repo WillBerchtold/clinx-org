@@ -10,21 +10,21 @@ export const FREED: Label = {
   maker: 'Freed Inc.',
   terms: 'Terms of 12 November 2026',
   read: '17 December 2026',
-  description: 'A sample page for review: what Freed’s public terms ask of a clinic, what they promise back, and what we have not yet checked.',
+  description: 'A sample page for review: what Freed’s public terms ask of a clinic, what they promise back, and what we found on trials.',
   href: TERMS,
   source: 'Freed Platform Terms of Use',
   head: {
-    lead: { figure: '$100', href: '#s14-limit', say: 'Its terms limit direct damages to $100 or the fees you paid in the three months before a claim, whichever is more.' },
+    lead: { figure: '$100 or more', href: '#s14-limit', say: 'Its terms limit direct damages to $100 or the fees you paid in the three months before a claim, whichever is more.' },
     beside: { title: 'No liability', href: '#s14-none', say: 'The same section also says Freed “will have no liability for any harm or damage” from use of the service. How the two fit is a legal question.' },
     found: [
-      { figure: 'Trials not yet checked', say: 'We have not looked for one yet. Two trials we read did not name their products in their summaries.', href: '#trials' },
+      { figure: 'No trial found', say: 'We found no randomized trial of Freed, and no published study of it with practicing clinicians.', href: '#trials' },
     ],
   },
   party: 'Your clinic',
   user: [
-    { say: 'Hold the consents the law requires, and show Freed copies on request', at: 'Section 16', href: '#s16' },
+    { say: 'Promise it has all needed consents, including written consent to record, and show copies on request', at: 'Section 16', href: '#s16' },
     { say: 'Cover Freed for claims, including over your own negligence', at: 'Section 17', href: '#s17' },
-    { say: 'Answer alone for medical decisions based on its output', at: 'Section 14', href: '#s14-decide' },
+    { say: 'Keep records from federally covered substance-use programs out of Freed', at: 'Section 16', href: '#s16-part2' },
   ],
   makes: [
     { say: 'Report a breach of patient data within 10 days', at: 'Schedule A, 2(k)', href: '#a2k' },
@@ -43,8 +43,23 @@ export const FREED: Label = {
           },
           {
             id: 's17', title: 'Covers Freed for claims, including over the clinic’s own negligence', at: 'Section 17',
-            words: ['You will ', { mark: 'indemnify, defend, and hold Freed' }, { cut: ', its affiliates, and our and their respective shareholders, members, officers, directors, employees, agents, and representatives (collectively, “Freed Indemnitees”)', gap: ' …' }, ' harmless from and against any and all damages, liabilities, losses, costs, and expenses', { cut: ', including reasonable attorney’s fees (collectively, “Losses”) incurred by any Freed Indemnitee in connection with a third-party claim, action, or proceeding (each, a “Claim”)', gap: ' …' }, ' arising from your or your Authorized User’s (i) breach of this Agreement', { cut: ', including but not limited to, any breach of your representations and warranties', gap: ' …' }, '; (ii) misuse of the Platform, the Output, and/or the Content; (iii) ', { mark: 'negligence' }, ', gross negligence, willful misconduct, fraud, misrepresentation or violation of law; or (iv) violation of any third-party right', { cut: ', including without limitation any copyright, trademark, property, or privacy right', gap: ' …' }, '; provided, however, that the foregoing obligations shall be subject to our: (i) ', { mark: 'promptly notifying you' }, ' of the Claim; (ii) providing you, at your expense, with reasonable cooperation in the defense of the Claim; and (iii) providing you with ', { mark: 'sole control over the defense' }, ' and negotiations for a settlement or compromise.'],
+            words: ['You will ', { mark: 'indemnify, defend, and hold Freed' }, { cut: ', its affiliates, and our and their respective shareholders, members, officers, directors, employees, agents, and representatives (collectively, “Freed Indemnitees”)', gap: ' …' }, ' harmless from and against any and all damages, liabilities, losses, costs, and expenses', { cut: ', including reasonable attorney’s fees (collectively, “Losses”) incurred by any Freed Indemnitee', gap: ' …' }, ' in connection with a ', { mark: 'third-party claim' }, ', action, or proceeding', { cut: ' (each, a “Claim”)', gap: ' …' }, ' arising from your or your Authorized User’s (i) breach of this Agreement', { cut: ', including but not limited to, any breach of your representations and warranties', gap: ' …' }, '; (ii) misuse of the Platform, the Output, and/or the Content; (iii) ', { mark: 'negligence' }, ', gross negligence, willful misconduct, fraud, misrepresentation or violation of law; or (iv) violation of any third-party right', { cut: ', including without limitation any copyright, trademark, property, or privacy right', gap: ' …' }, '; provided, however, that the foregoing obligations shall be subject to our: (i) ', { mark: 'promptly notifying you' }, ' of the Claim; (ii) providing you, at your expense, with reasonable cooperation in the defense of the Claim; and (iii) providing you with ', { mark: 'sole control over the defense' }, ' and negotiations for a settlement or compromise.'],
             note: 'The terms set no limit on this duty.',
+          },
+          {
+            id: 's16-part2', title: 'Keeps substance-use program records out of Freed', at: 'Section 16',
+            words: ['you and your Authorized Users ', { mark: 'shall not provide, submit or otherwise process any Part 2 Data' }, ' through the Platform.'],
+            note: 'The terms define “Part 2 Data” as records of patients in a substance-use program that a federal agency conducts, regulates or assists, under 42 CFR Part 2. Section 14 repeats the ban, and Freed disclaims any liability if such records are processed.',
+          },
+          {
+            title: 'Pays for the whole term, with no refunds', at: 'Section 9',
+            words: ['You ', { mark: 'may not terminate your Subscription for convenience' }, ' before the end of the then-current Subscription term. ', { mark: 'Freed does not refund any pre-paid portion' }, ' of the Subscription fee.'],
+            note: 'Section 10 adds that seats cannot be reduced during a term.',
+          },
+          {
+            title: 'Takes disputes to arbitration', at: 'Section 20',
+            words: ['All disputes will be resolved ', { mark: 'before a neutral arbitrator' }, ' selected jointly by the parties, whose decision will be final, except for a limited right of appeal under the FAA.'],
+            note: 'Each side pays JAMS fees under JAMS rules. Section 21 rules out class actions. An arbitration held in person takes place in the county where the clinic resides.',
           },
           {
             id: 's14-decide', title: 'Answers alone for decisions based on the output', at: 'Section 14', caps: true,
@@ -73,12 +88,12 @@ export const FREED: Label = {
           {
             title: 'Has no liability for its browser extension', at: 'Schedule B', caps: true,
             words: ['Notwithstanding anything to the contrary set forth in the Agreement, Freed will ', { mark: 'not have any liability arising out of or related to use of the Browser Extension' }, { cut: ', whether an action is in contract or tort, regardless of the theory of liability, and even if Freed has been advised of the possibility of such damages or if a remedy otherwise fails of its essential purpose.', gap: ' …' }],
-            note: 'The schedule adds that this does not apply “to the extent prohibited by law”.',
+            note: 'The schedule adds that this does not apply “to the extent prohibited by law”. It also says changes to the extension will not “materially decrease” its overall functionality.',
           },
           {
             id: 'a2k', title: 'Reports a breach of patient data', at: 'Schedule A, 2(k)',
             words: ['During the Term of this BAA, Business Associate shall ', { mark: 'notify Covered Entity within ten (10) days' }, ' of Discovery of any Breach of Unsecured PHI.'],
-            note: 'Freed is the business associate. The clinic is the covered entity. The terms do not say whether these are calendar or business days.',
+            note: 'Freed is the business associate. The clinic is the covered entity. The terms do not say whether these are calendar or business days. The addendum also requires a written privacy and security program, and reports of any use or disclosure it does not allow, in 2(c) and 2(d).',
           },
           {
             id: 's7', title: 'Leaves the clinic the owner of its data and notes', at: 'Section 7',
@@ -86,9 +101,14 @@ export const FREED: Label = {
             note: 'The same section gives Freed a license to use your data, and says de-identified and aggregate data are Freed’s property.',
           },
           {
-            id: 's8', title: 'Lets the clinic choose how long data is kept', at: 'Section 8',
+            id: 's8', title: 'Lets the clinic choose how long recordings and most data are kept', at: 'Section 8',
             words: ['With respect to your Patient Recordings, you have the option in the Platform settings to choose to (i) ', { mark: 'delete the Patient Recordings immediately' }, ' once they are processed by the Platform', { cut: '; or (ii) store the Patient Recordings in the Platform in accordance with the same retention setting you select for the rest of Your Data', gap: ' …' }, '.'],
-            note: 'For the rest of your data, the clinic chooses 30 days or the length of the contract. With 30 days, backups are kept seven days more.',
+            note: 'For the rest of your data, the clinic chooses 30 days or the length of the contract. With 30 days, backups are kept seven days more. Data the browser extension reads is kept as long as Freed has “a legitimate business need”. Notes marked as Learned Output stay until deleted.',
+          },
+          {
+            title: 'Changes the terms and fees at any time, without notice', at: 'Opening',
+            words: ['We reserve the right, at our sole discretion, to modify, discontinue, or terminate the Platform, or to ', { mark: 'modify the Agreement, at any time and without prior notice' }, '.', { cut: ' If we modify the Agreement, we will post the modification on the Platform. By continuing to access or use the Platform after we have posted a modification on the Platform, you are indicating that you agree to be bound by the modified Agreement.', gap: ' …' }, ' If the modified Agreement is not acceptable to you, ', { mark: 'your only recourse is to cease using the Platform' }, '.'],
+            note: 'Section 9 adds: “We may add new fees and charges, or amend fees and charges, at any time using our sole discretion.”',
           },
           {
             title: 'Helps export your data when you leave', at: 'Section 19',
@@ -102,8 +122,8 @@ export const FREED: Label = {
   trials: {
     studies: [
       {
-        id: 'freed-trials', name: 'Not yet checked', about: 'No trial of Freed read so far',
-        says: [{ text: 'We have not yet looked for a trial of Freed. Two trials we read did not name their products in their summaries, so we cannot say whether either one tested it.' }],
+        id: 'freed-trials', name: 'No trial found', about: 'Searched on 17 December 2026',
+        says: [{ text: 'We found no randomized trial that names Freed. We searched PubMed, PubMed Central and ClinicalTrials.gov on 17 December 2026.' }],
       },
     ],
   },
@@ -127,10 +147,10 @@ export const FREED: Label = {
         ],
       },
     ],
-    note: ['The terms also let Freed “sell” aggregate data, which they say “does not identify you or any individual”. A voice ID is made only with opt-in consent. Source: ', { a: 'Freed Platform Terms of Use', href: TERMS }, ', sections 7, 8 and 19, and Schedule A.'],
+    note: ['Freed’s privacy policy of 19 October 2026 lists “To improve or train our AI models to better serve your needs” among its uses, and states no consent condition there. The terms also let Freed “sell” aggregate data, which they say “does not identify you or any individual”. A voice ID is made only with opt-in consent. Source: ', { a: 'Freed Platform Terms of Use', href: TERMS }, ', sections 7, 8 and 19, and Schedule A.'],
   },
   missing: {
     looked: ['In these terms, any promise by Freed to defend you against outside claims', 'Whether the 10 days for a breach notice are calendar or business days', 'What large health systems negotiate in private'],
-    notYet: ['Freed’s privacy policy, which defines words the terms use', 'Its data retention policies', 'Any trial of Freed', 'FDA status', 'What Freed claims in its advertising', 'Whether Freed disputes anything here'],
+    notYet: ['Its data retention policies', 'FDA status', 'What Freed claims in its advertising', 'Whether Freed disputes anything here'],
   },
 };

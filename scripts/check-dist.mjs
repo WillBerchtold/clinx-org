@@ -717,6 +717,12 @@ for (const f of files) if (statSync(f).size > MAX_FILE_BYTES) fail(urlOf(f), `is
   }
 }
 
+// The site's dot folder: both files a scheduled publish must carry over (an upload that drops hidden
+// files loses them, and the live addresses answer 404).
+for (const where of ['.well-known/security.txt', '.well-known/mcp-registry-auth']) {
+  if (!existsSync(join(dist, where))) fail(where, 'is not in the built site; it comes from public/.well-known/');
+}
+
 // Every state's 340B report page in the Scorecard (/scorecard/<two letters>/) is titled the same way, in the window's
 // title and in its heading: "<State> 340B report" (src/lib/state-report-title.ts). A state added later is held to it too.
 {

@@ -5,6 +5,7 @@ import KPage from '../../../../../components/kit/KPage.astro';
 import KNoted from '../../../../../components/kit/KNoted.astro';
 import KSection from '../../../../../components/kit/KSection.astro';
 import Effect from '../../../../../components/ai/Effect.astro';
+import FiveContracts from '../../../../../components/ai/FiveContracts.astro';
 import Term from '../../../../../components/ai/Term.astro';
 import ToolLabel from '../../../../../components/ai/ToolLabel.astro';
 import type { Piece } from '../../../../../lib/ai-samples';
@@ -117,13 +118,17 @@ const groups = [
     />
   </div>
 
+  <KSection id="five" title="Five public contracts, the same questions" point="Choose a name to read its sentence.">
+    <div class="k-noted"><FiveContracts first="Nabla" /></div>
+  </KSection>
+
   <KSection id="contract" title="The contract, in its own words" point="What the public terms ask of your clinic, and what they promise back.">
     <KNoted>
       <div class="ai-paper">
         {groups.map((g) => (
           <section>
             <h3>{g.title}</h3>
-            {g.rows.map((r) => <Term {...r} level={4} />)}
+            {g.rows.map((r) => <Term {...r} level={4} fold />)}
           </section>
         ))}
       </div>

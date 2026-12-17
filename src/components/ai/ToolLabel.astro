@@ -1,12 +1,9 @@
 ---
 /**
  * The label for one AI tool, made to be read alone: who makes it, the terms it describes and the day they
- * were read, the limit on what the maker pays, what trials found, what each side agrees to, and how the
- * limit compares. It is the head of the tool's page. Each duty leads to the contract's own words below.
+ * were read, how its liability is limited, what trials found and what each side agrees to. It is the head of the tool's page. Each duty leads to the contract's own words below.
  */
-import FiveContracts from './FiveContracts.astro';
 import Wordmark from '../Wordmark.astro';
-import type { Maker } from '../../lib/ai-samples';
 
 interface Duty {
   say: string;
@@ -14,7 +11,7 @@ interface Duty {
   href: string;
 }
 interface Props {
-  name: Maker;
+  name: string;
   kind: string;
   maker: string;
   terms: string;
@@ -53,7 +50,6 @@ const sides = [{ title: 'Your clinic agrees to', duties: clinic }, { title: `${n
         </section>
       ))}
     </div>
-    <FiveContracts first={name} />
     <div class="ai-label-foot"><p data-k-why>{why}</p><p data-k-reader>{reader}</p></div>
   </div>
 </article>

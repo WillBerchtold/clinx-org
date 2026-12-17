@@ -27,7 +27,7 @@ export interface Answer {
  */
 export const QUESTIONS: readonly { side: 'clinic' | 'maker'; title: string; short: string; say: string; answers: Readonly<Record<Maker, Answer>> }[] = [
   {
-    side: 'clinic', title: 'Gets patients’ consent', short: 'Get patients’ consent',
+    side: 'clinic', title: 'Gets patients’ consent', short: 'Get any patient consent needed',
     say: 'Nabla and Heidi ask for it only if the law does. Abridge’s sentence has no such words. Freed’s names written consents to record visits.',
     answers: {
       Nabla: { yes: true, at: 'Section 8', words: 'If required by applicable data protection legislation or other law or regulation, you … will ensure that any required third parties have given their consent to such disclosure and processing.' },
@@ -38,7 +38,7 @@ export const QUESTIONS: readonly { side: 'clinic' | 'maker'; title: string; shor
     },
   },
   {
-    side: 'clinic', title: 'Covers the maker for some outside claims', short: 'Cover claims on the maker',
+    side: 'clinic', title: 'Covers the maker for some outside claims', short: 'Cover the maker for some claims',
     say: 'How far this reaches differs. Heidi’s leaves out what Heidi’s own negligence caused. Suki’s may reach only infringement claims.',
     answers: {
       Nabla: { yes: true, at: 'Section 12', words: 'You agree to defend, indemnify and hold harmless the Company … arising out of or relating to your violation of this Agreement or your use of the Services or your use of any information obtained through the Services.' },
@@ -49,7 +49,7 @@ export const QUESTIONS: readonly { side: 'clinic' | 'maker'; title: string; shor
     },
   },
   {
-    side: 'maker', title: 'Defends the clinic against patent and copyright claims over its product', short: 'Defend infringement claims',
+    side: 'maker', title: 'Defends the clinic against patent and copyright claims over its product', short: 'Defend clinics on patents and copyright',
     say: 'Not stated in the terms of Abridge, Freed and Heidi.',
     answers: {
       Nabla: { yes: true, at: 'Section 12', words: 'Company agrees to defend you and your affiliates, against any third party claim … to the extent such claim arises from infringement by the Services of such party’s copyrights, trademarks, trade secrets or patents issued as of the Effective Date.' },
@@ -60,7 +60,7 @@ export const QUESTIONS: readonly { side: 'clinic' | 'maker'; title: string; shor
     },
   },
   {
-    side: 'maker', title: 'Promises the product works as its documents describe', short: 'Promise how it performs',
+    side: 'maker', title: 'Promises the product works as its documents describe', short: 'Promise it works as described',
     say: 'Nabla, Freed and Heidi provide theirs “as is”.',
     answers: {
       Nabla: { yes: false, at: 'Section 11', words: 'The Services are provided “as is” and without warranty of any kind.' },
@@ -71,7 +71,7 @@ export const QUESTIONS: readonly { side: 'clinic' | 'maker'; title: string; shor
     },
   },
   {
-    side: 'maker', title: 'Accepts a limit on damages that protects both sides', short: 'Limit damages both ways',
+    side: 'maker', title: 'Accepts a limit on damages that protects both sides', short: 'Limit damages for both sides',
     say: 'The limits in the terms of Nabla, Abridge and Freed protect the maker only.',
     answers: {
       Nabla: { yes: false, at: 'Section 11', words: 'Company’s liability shall in no event exceed the greater of …' },

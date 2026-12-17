@@ -16,6 +16,10 @@ if [[ "$TAG" != "$WAS" ]]; then
   echo "still-current: the tag \"published\" moved from $WAS to $TAG while this run built; not publishing." >&2
   exit 1
 fi
+if [[ "$TAG" != "$BUILT" ]] && git -C "$ROOT" merge-base --is-ancestor "$BUILT" "$TAG"; then
+  echo "still-current: a newer commit ($TAG) is already published; not publishing $BUILT over it." >&2
+  exit 1
+fi
 if [[ "$MODE" == exact && "$MAIN" != "$BUILT" ]]; then
   echo "still-current: main moved from $BUILT to $MAIN while this run built; not publishing." >&2
   exit 1

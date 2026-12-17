@@ -12,6 +12,7 @@ import AreasCountsTable from './AreasCountsTable.astro';
 import AreasDesignations from './AreasDesignations.astro';
 import AreasFilter from './AreasFilter.astro';
 import AreasSource from './AreasSource.astro';
+import StaleNote from './StaleNote.astro';
 import {
   AREAS_PATH,
   areaPath,
@@ -29,6 +30,7 @@ import {
   SERIES_INFO,
   siteAddress,
   siteLists,
+  STALE_SINCE,
   UPDATED_MEANS,
 } from '../../lib/hc-areas';
 
@@ -99,6 +101,8 @@ const pageTitle = noState ? title : `${name} shortage areas`;
       ]}
     />
   </PageHead>
+
+  <StaleNote fileDay={state.snapshot_day} dayText={when} since={STALE_SINCE} />
 
   <section class="section" aria-labelledby="counts-heading">
     <div class="section-head">

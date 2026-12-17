@@ -311,6 +311,9 @@ export function changesSentence(snapshotDay: string, rows: number): string {
   return `ClinX compared its copies of HRSA’s files up to ${day(snapshotDay)} and lists no change for this state.`;
 }
 
+/** What the shortage area pages say when their files are old (src/components/hc/StaleNote.astro). */
+export const STALE_SINCE = 'HRSA updates its files daily, so a designation, a score or a site may have changed since then. Check HRSA’s own data before you rely on one.';
+
 /** The sentence that says what "updated" means. */
 export const UPDATED_MEANS =
   'Updated means only that HRSA’s last update date for the designation falls in these 365 days. HRSA’s file does not say what was updated, so a row with this event says nothing about a score, an area or a status.';

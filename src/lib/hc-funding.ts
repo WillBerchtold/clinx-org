@@ -11,6 +11,7 @@
  */
 import { SITE_URL } from './site';
 import { weekdayOf } from './calendar';
+import { BUILD_DAY, measuredFrom } from './freshness';
 
 export const FUNDING_HOME = '/health-centers/funding/';
 export const FUNDING_FEED = '/health-centers/funding.ics';
@@ -372,12 +373,21 @@ export function isWebAddress(value: string): boolean {
 
 // ---------- Lists the pages use ----------
 
-/** Events from the day of the files on, and events before it. */
-export function ahead(data: FundingData): FundingEvent[] {
-  return data.events.filter((e) => e.day >= data.day);
+/**
+ * The day "ahead" and "passed" are measured from: the day of the files, or the day the site is built when that
+ * is later. So files that have not been refreshed never show a date that has passed as one ahead.
+ */
+export function fromDay(data: FundingData, today: string = BUILD_DAY): string {
+  return measuredFrom(data.day, today);
 }
-export function passed(data: FundingData): FundingEvent[] {
-  return data.events.filter((e) => e.day < data.day);
+/** Events from that day on, and events before it. */
+export function ahead(data: FundingData, today: string = BUILD_DAY): FundingEvent[] {
+  const from = fromDay(data, today);
+  return data.events.filter((e) => e.day >= from);
+}
+export function passed(data: FundingData, today: string = BUILD_DAY): FundingEvent[] {
+  const from = fromDay(data, today);
+  return data.events.filter((e) => e.day < from);
 }
 
 export interface MonthGroup {

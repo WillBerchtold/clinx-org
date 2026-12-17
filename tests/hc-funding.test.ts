@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { CSV_COLUMNS, FUNDING_FILES, FUNDING_KINDS, csvShape, fundingProblems } from '../scripts/hc/funding.mjs';
 import {
-  BLOCKED_WORDS, DATE_NAMES, DOWNLOADS, FUNDING_HOME, KINDS, KIND_NOTES, PRINT_BLOCKED_PARAGRAPHS, agencyNote, ahead, byMonth, countText, dayText, eventTitle, eventUid, flagLabels, foundByText,
+  BLOCKED_WORDS, DATE_NAMES, DOWNLOADS, FUNDING_HOME, KINDS, KIND_NOTES, PRINT_BLOCKED_PARAGRAPHS, agencyNote, ahead, byMonth, countText, dayText, eventTitle, eventUid, flagLabels, foundByText, fromDay,
   fundingCalendarFile, getFunding, isHeldBack, isWebAddress, kindLabel, longDayText, moneyText, opportunityDates, opportunityPath, paragraphs, parseFunding, passed, programListingNumbers,
   registerNewestFirst, statusLabel,
 } from '../src/lib/hc-funding';
@@ -66,13 +66,28 @@ describe('the copy of the funding tables', () => {
     expect(csvShape(files['register.csv']!).records).toBe(data.register.length);
   });
 
-  it('splits the calendar into dates ahead and dates before the day of the files, and lists every date once', () => {
+  it('splits the calendar into dates ahead and dates passed, and lists every date once', () => {
+    const from = fromDay(data);
+    expect(from >= data.day).toBe(true);
     expect(ahead(data).length + passed(data).length).toBe(data.events.length);
-    for (const e of ahead(data)) expect(e.day >= data.day).toBe(true);
-    for (const e of passed(data)) expect(e.day < data.day).toBe(true);
+    for (const e of ahead(data)) expect(e.day >= from).toBe(true);
+    for (const e of passed(data)) expect(e.day < from).toBe(true);
     expect(byMonth(ahead(data)).reduce((n, g) => n + g.events.length, 0)).toBe(ahead(data).length);
     const days = data.events.map((e) => e.day);
     expect(days).toEqual([...days].sort());
+  });
+
+  it('never calls a passed date ahead when the files are older than the build', () => {
+    const later = data.events[Math.floor(data.events.length / 2)]!.day;
+    const next = (iso: string) => new Date(Date.parse(`${iso}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+    const today = next(later);
+    expect(fromDay(data, today)).toBe(today);
+    for (const e of ahead(data, today)) expect(e.day >= today).toBe(true);
+    expect(passed(data, today).some((e) => e.day === later)).toBe(true);
+    expect(ahead(data, today).length + passed(data, today).length).toBe(data.events.length);
+    // A build on the day of the files, or before it, measures from the day of the files.
+    expect(fromDay(data, data.day)).toBe(data.day);
+    expect(fromDay(data, '2000-01-01')).toBe(data.day);
   });
 
   it('refuses files it does not expect', () => {

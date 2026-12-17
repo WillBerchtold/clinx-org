@@ -29,7 +29,19 @@
 # already there, it is left as it is (a reviewer may have commits on it) and the
 # failure issue says so. The failure issue links the branch only when this run
 # pushed it, and says so when the push itself failed. A row marked owed fails
-# npm run check:reviews, so nothing is published until its check is written.
+# npm run check:changes, so nothing is published until its check is written. The
+# proposal also holds a record in reviews/records/ naming the sentences the new data
+# changed (author "refresh job", checked by the person who merges it): merged as it
+# is, before main or the tag "published" moves, it needs no other record.
+#
+# The review gate (scripts/check-text-changes.mjs) compares the rebuilt site with
+# the site as last published. When the code is the commit last published and only
+# the tables changed, changed figures, names, dates and new pages pass and are
+# listed in the log; after publishing, the record job moves the tag "published"
+# to the commit that records the tables.
+#
+# Every publish waits in one queue (publish.yml and the monthly refresh too) and
+# stops if main or the tag "published" moved after this run built.
 #
 # On any failure it opens an issue and the live site stays as it was.
 name: bills-refresh
@@ -54,12 +66,12 @@ jobs:
       changed: ${{ steps.changed.outputs.changed }}
       line: ${{ steps.changed.outputs.line }}
       proposed: ${{ steps.drift.outputs.proposed }}
+      published: ${{ steps.published.outputs.commit }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          # The page-review gate needs the commit history, and its tests (npm test) read files from the commit
-          # where the gate started, so the checkout keeps full history with file contents.
+          # The review gate builds the commit last published (the tag "published") beside this one.
           fetch-depth: 0
       - name: Check out the bills repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -108,6 +120,9 @@ jobs:
         env:
           ASTRO_TELEMETRY_DISABLED: "1"
         run: npm run build
+      - name: Build the site as last published
+        id: published
+        run: echo "commit=$(scripts/deploy/build-published.sh "$RUNNER_TEMP/published" | tail -1)" >> "$GITHUB_OUTPUT"
       - name: Built site passes the safety scan
         id: scan
         run: npm run check:dist
@@ -118,6 +133,13 @@ jobs:
           node scripts/claims-drift.mjs
           if [ -z "$(git status --porcelain reviews/claims-tables)" ]; then echo "No claims row was rewritten."; exit 1; fi
           npm run check:dist
+          # The record for the proposal: merging it is the person's check. It names this exact set of changes,
+          # so it matches only if the proposal is merged as it is, before main or the tag "published" moves.
+          mkdir -p reviews/records
+          npm run check:changes -- --old "$RUNNER_TEMP/published/dist" --list "$RUNNER_TEMP/text-changes.txt" \
+            --write-record "reviews/records/bills-refresh-$(date -u +%F).json" --author "refresh job" \
+            --checked-by "the person who merges this proposal" \
+            --note "src/data/bills/ and public/data/, copied from clinx-340b-bills at $(git -C _bills rev-parse --short HEAD)"
           echo "proposed=true" >> "$GITHUB_OUTPUT"
       - name: Keep the proposal
         if: ${{ failure() && steps.drift.outputs.proposed == 'true' }}
@@ -126,6 +148,7 @@ jobs:
           name: proposal
           path: |
             reviews/claims-tables/
+            reviews/records/
             src/data/bills/
             public/data/bills.csv
             public/data/notices.csv
@@ -136,8 +159,8 @@ jobs:
             public/brand/share/
             scripts/brand/share-drawn.json
           if-no-files-found: error
-      - name: Every new or changed template and endpoint has a passed page review, and claims review where it states figures, with the new data in place (reviews/README.md)
-        run: npm run check:reviews
+      - name: Changed words and numbers pass as data only or have a review record; no claims row is owed (reviews/README.md)
+        run: npm run check:changes -- --old "$RUNNER_TEMP/published/dist" --published "${{ steps.published.outputs.commit }}"
       - name: Keep the built site and the copied tables
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -179,6 +202,8 @@ jobs:
           path: _site
       - name: Put the checked site in place
         run: mv _site/dist dist
+      - name: Stop if main or the tag "published" has moved since this run built
+        run: scripts/deploy/still-current.sh "$GITHUB_SHA" "${{ needs.refresh.outputs.published }}" exact
       - name: Publish to ClinX.org
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -202,6 +227,7 @@ jobs:
       - name: Commit the copied tables
         env:
           LINE: ${{ needs.refresh.outputs.line }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           cp _site/src/data/bills/* src/data/bills/
           cp _site/public/data/bills.csv _site/public/data/notices.csv _site/public/data/events.csv _site/public/data/340b-bills.json _site/public/data/340b-notices.json _site/public/data/340b-events.json public/data/
@@ -212,6 +238,8 @@ jobs:
           git add src/data/bills public/data/bills.csv public/data/notices.csv public/data/events.csv public/data/340b-bills.json public/data/340b-notices.json public/data/340b-events.json public/brand/share scripts/brand/share-drawn.json
           git diff --cached --quiet || git commit -m "Bills, notices and calendar tables: $LINE"
           git push
+          # The commit just pushed holds what was published: the next review compares with it.
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/published" -f sha="$(git rev-parse HEAD)" -F force=true
 
   propose:
     # The refresh stopped only on claims rows the new data reworded: put the rewritten rows up for review.
@@ -242,7 +270,7 @@ jobs:
           git switch -c bills-refresh/claims
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add reviews/claims-tables src/data/bills public/data public/brand/share scripts/brand/share-drawn.json
+          git add reviews/claims-tables reviews/records src/data/bills public/data public/brand/share scripts/brand/share-drawn.json
           git commit -m "Bills refresh $(date -u +%F): claims rows the new data reworded (check owed)"
           git push origin bills-refresh/claims
           echo "pushed=true" >> "$GITHUB_OUTPUT"
@@ -265,7 +293,7 @@ jobs:
           COMPARE_URL: ${{ github.server_url }}/${{ github.repository }}/compare/main...bills-refresh/claims?expand=1
         run: |
           case "$PROPOSE/$PUSHED" in
-            success/true) more="Only claims rows stopped it. The rewritten rows, with the new tables, are on the branch bills-refresh/claims for review: $COMPARE_URL. Delete the branch once it is merged or no longer needed, so the next proposal can be pushed." ;;
+            success/true) more="Only claims rows stopped it. The rewritten rows, with the new tables and a record of the changed sentences, are on the branch bills-refresh/claims for review: $COMPARE_URL. Check each row marked OWED against the data and write its check in place of the OWED line; merging the branch as it is then publishes it. Delete the branch once it is merged or no longer needed, so the next proposal can be pushed." ;;
             success/false) more="Only claims rows stopped it, but the branch bills-refresh/claims was already there, so this run's proposal was not pushed and the branch was left as it is. Delete that branch once it is merged or no longer needed, then run this job again." ;;
             failure/*|cancelled/*) more="Only claims rows stopped it, but the job that pushes the proposal failed, so no branch holds it. Its log is on the run's page." ;;
             *) more="" ;;

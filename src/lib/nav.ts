@@ -1,6 +1,6 @@
 // The menu and the footer's link lists: the site's chrome, drawn by the layout on every page. They live apart
 // from site.ts so that the files and data the site serves (which read site.ts for its address and names) do
-// not depend on the menu: a menu change then re-keys only the shared unit's review, not every endpoint.
+// not depend on the menu.
 // Nothing outside src/layouts/ and the pages that list the sections should import this file.
 import type { NavLink } from './site';
 

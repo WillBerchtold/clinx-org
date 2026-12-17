@@ -15,13 +15,12 @@ concurrency:
 jobs:
   checks:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          # The page-review gate needs the commit history, and its tests read files from the commit where
-          # the gate started, so the checkout keeps full history with file contents.
+          # The review gate builds the commit last published (the tag "published") beside this one.
           fetch-depth: 0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -40,5 +39,8 @@ jobs:
         run: npm run build
       - name: Built site passes the safety scan
         run: npm run check:dist
-      - name: Pages that need a review before they can be published (warning only)
-        run: npm run check:reviews -- --warn
+      - name: Build the site as last published
+        id: published
+        run: echo "commit=$(scripts/deploy/build-published.sh "$RUNNER_TEMP/published" | tail -1)" >> "$GITHUB_OUTPUT"
+      - name: Words and numbers readers see that changed since the last publish, and the record they need (warning only)
+        run: npm run check:changes -- --old "$RUNNER_TEMP/published/dist" --published "${{ steps.published.outputs.commit }}" --warn

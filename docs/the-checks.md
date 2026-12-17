@@ -1,8 +1,8 @@
 # The checks
 
-**In short:** five checks run before anything is published. The last one reads the finished site, file by file, and fails if a page breaks one of the site's promises. A rule that is only written down gets forgotten; a rule that fails the build does not.
+**In short:** six checks run before anything is published. The fifth reads the finished site, file by file, and fails if a page breaks one of the site's promises. A rule that is only written down gets forgotten; a rule that fails the build does not.
 
-## The five checks, in order
+## The six checks, in order
 
 | Command | What it confirms |
 |---|---|
@@ -11,6 +11,7 @@
 | `npm test` | The tests pass. Many read the whole dataset, not a sample |
 | `npm run build` | Every page builds. A form the site does not know, or a drug code with no line in the FDA names file, stops it here |
 | `npm run check:dist` | The built site keeps its promises (below) |
+| `npm run check:changes` | Against a build of the site as last published: the words and numbers readers see that changed have a review record, or only data moved. See `reviews/README.md` |
 
 ## What the scan of the built site fails on
 

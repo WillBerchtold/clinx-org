@@ -855,7 +855,9 @@ for (const { page, target } of links) {
     const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
     for (const url of urls) {
       if (!existsSync(join(dist, url.slice(1), 'index.html'))) fail('src/lib/fetch-ahead.json', `${url} is not a page of the build`);
-      if (!main.includes(`href="${url}"`)) fail('src/lib/fetch-ahead.json', `${page} has no link to ${url} in its content`);
+      // An HTML link: links drawn inside an SVG map do not count for the browser's rules.
+      const outsideSvg = main.replace(/<svg\b[\s\S]*?<\/svg>/g, '');
+      if (!outsideSvg.includes(`href="${url}"`)) fail('src/lib/fetch-ahead.json', `${page} has no HTML link to ${url} in its content`);
     }
   }
   for (const file of htmlFiles) {

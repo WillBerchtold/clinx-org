@@ -9,8 +9,13 @@ import AHEAD from '../lib/fetch-ahead.json';
 
 const urls: readonly string[] = (AHEAD as Record<string, string[]>)[location.pathname] ?? [];
 
+// Only an HTML link counts for the browser's rules; a map's links are drawn in SVG, so the first
+// HTML link to each page is the one marked.
 function mark(): void {
-  for (const url of urls) document.querySelector(`main a[href="${url}"]`)?.setAttribute('data-fetch-ahead', '');
+  for (const url of urls) {
+    const link = [...document.querySelectorAll(`main a[href="${url}"]`)].find((a) => a instanceof HTMLAnchorElement);
+    link?.setAttribute('data-fetch-ahead', '');
+  }
 }
 
 if (urls.length > 0) {

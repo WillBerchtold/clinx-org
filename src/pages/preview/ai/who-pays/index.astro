@@ -18,6 +18,9 @@ import { dayOf } from '../../../../lib/ai-samples';
 import { CENTERS, FACTS, OWED, PAIRS, READ, SCOPE, SOURCES, SUITS, TESTS, UNSEEN, WAYS, factHref, type SourceKey } from '../../../../lib/ai-who-pays';
 
 const day = dayOf(READ);
+/** A row's sentence with its link in place. The words are ours, from WAYS, and hold no markup. */
+const linked = ({ today, link }: (typeof WAYS)[number]) =>
+  link ? { text: today, marked: today.replace(link.words, `<a href="${factHref(FACTS[link.fact])}">${link.words}</a>`) } : today;
 const labels = [...LABELS].sort((a, b) => a.name.localeCompare(b.name));
 const made = (key: SourceKey): string => {
   const s = SOURCES[key];
@@ -42,7 +45,7 @@ const documents = (Object.keys(SOURCES) as SourceKey[]).map((key) => ({
     slot="head"
     title="Who pays when AI goes wrong?"
     trail={[{ label: 'AI in Healthcare', href: '/preview/ai/' }, { label: 'Who pays' }]}
-    why="AI can go wrong for a clinic and its patients in at least five ways, and no ruling we read decides who pays for any of them. The contracts say more. If a patient sues over a wrong note, or a visit recorded without consent, none of the five note-taker makers whose published terms we read promises to cover the clinic."
+    why="AI can go wrong for a clinic and its patients in at least five ways. None of the rulings we read decides who pays when the AI itself was at fault. The contracts say more. If a patient sues over a wrong note, or a visit recorded without consent, none of the five note-taker makers whose published terms we read promises to cover the clinic."
     reader="Sample for review."
     use="Facts not yet checked for publishing."
   />
@@ -57,8 +60,8 @@ const documents = (Object.keys(SOURCES) as SourceKey[]).map((key) => ({
         { key: 'today', label: 'Who answers today', kind: 'words' },
         { key: 'open', label: 'What nobody can say yet', kind: 'words' },
       ]}
-      rows={WAYS.map((w) => ({ wrong: { text: w.wrong }, today: w.today, open: w.open }))}
-      source={{ href: '#sources', label: 'the contracts and court papers listed below', date: `read ${day}` }}
+      rows={WAYS.map((w) => ({ wrong: { text: w.wrong }, today: linked(w), open: w.open }))}
+      source={{ href: '#sources', label: 'the contracts, court papers and law listed below', date: `read ${day}` }}
     />
   </KSection>
 
@@ -115,7 +118,7 @@ const documents = (Object.keys(SOURCES) as SourceKey[]).map((key) => ({
       rows={SUITS.map((s) => ({
         name: { text: s.name, href: s.href, sub: s.court },
         sued: { text: s.sued, ...(s.also ? { sub: s.also } : {}) },
-        alleged: s.alleged ?? 'We have read only the docket, so we do not say.',
+        alleged: s.alleged,
         stands: s.stands,
       }))}
       source={{ href: '#sources', label: 'court papers and dockets, linked from each case', date: `read ${day}` }}
@@ -129,7 +132,7 @@ const documents = (Object.keys(SOURCES) as SourceKey[]).map((key) => ({
     <section class="ai-centers" id="health-centers" aria-labelledby="centers-h">
       <div class="k-block">
         <h3 id="centers-h">Health centers: courts disagree, and AI is untested</h3>
-        <p class="k-point">For health centers that qualify, the United States answers for malpractice claims in place of a private insurer. Whether that reaches claims about patient data is contested, and the rulings we read are all about hacked records. We found no ruling on an AI recording made during a visit. <a href={factHref(FACTS.C1)}>42 U.S.C. 233(a)</a></p>
+        <p class="k-point">For health centers the government has deemed covered, the United States stands in as the defendant for malpractice claims, in place of the center and its clinicians. Whether that reaches claims about patient data is contested, and the rulings on patient data we read are all about hacked records. We found no ruling on an AI recording made during a visit. <a href={factHref(FACTS.C1)}>42 U.S.C. 233(a) and (g)</a></p>
       </div>
       <div class="ai-data ai-reasons">
         {CENTERS.map((c) => (
@@ -157,7 +160,7 @@ const documents = (Object.keys(SOURCES) as SourceKey[]).map((key) => ({
     <ol class="ai-steps">
       <li><b>Find the agreement you signed.</b> Look for three clauses: the limit on liability, who covers whom, and who checks the notes. Set them beside <a href="/preview/ai/#labels">the maker’s label</a>.</li>
       <li><b>Put one question to the maker in writing.</b> If a patient sues us over a note your tool wrote, will you defend us? Keep the reply.</li>
-      <li><b>Put two to your insurers.</b> Are we covered for a wrong note that AI drafted? For a visit recorded without consent? Ask whether the policy leaves out AI. A health center should also ask about the federal cover, and what <a href={factHref(FACTS.C9)}>separate insurance</a> it needs.</li>
+      <li><b>Put two to your insurers,</b> including whoever writes your general liability. Are we covered for a wrong note that AI drafted? For a visit recorded without consent? Ask whether any policy leaves out AI. A health center should also ask about the federal cover, and what <a href={factHref(FACTS.C9)}>separate insurance</a> it needs.</li>
       <li><b>Write down who checks each note</b> before it is signed, and how a patient is asked before a recording starts. Check the tool’s settings for how long recordings are kept. A policy guide with wording is planned for this section.</li>
     </ol>
   </KSplit>

@@ -25,12 +25,11 @@ export const SOURCES = {
   sutter: { name: 'Washington v. Sutter Health, order', short: 'Order', href: 'https://www.govinfo.gov/content/pkg/USCOURTS-cand-4_26-cv-03012/pdf/USCOURTS-cand-4_26-cv-03012-1.pdf', made: '4 September 2026' },
   'sutter-complaint': { name: 'Washington v. Sutter Health, first complaint (copy on a law firm’s site)', short: 'Complaint', href: 'https://www.alstonprivacy.com/wp-content/uploads/2026/04/US_DIS_CAND_4_26cv3012_d13525803e781_COMPLAINT_Class_against_All_Defendants_Filing_fee_-1.pdf', made: '8 April 2026' },
   'sutter-docket': { name: 'Washington v. Sutter Health, docket', short: 'Docket', href: 'https://www.courtlistener.com/docket/73160401/washington-v-sutter-health/' },
-  sharp: { name: 'Saucedo v. Sharp HealthCare, register of actions (search the court’s site for 25CU063632C)', short: 'Docket', href: 'https://roa.sdcourt.ca.gov/' },
-  dayton: { name: 'Doe v. Dayton Children’s Hospital, docket', short: 'Docket', href: 'https://www.courtlistener.com/docket/75151896/doe-v-dayton-childrens-hospital/' },
   ahn: { name: 'H.R. v. Allegheny Health Network, complaint (copy on ClassAction.org)', short: 'Complaint', href: 'https://www.classaction.org/media/2546000-2546214-hr-v-allegheny-health-network-et-al-complaint.pdf', made: '3 November 2026' },
   otter: { name: 'In re Otter.AI Privacy Litigation, order', short: 'Order', href: 'https://www.govinfo.gov/content/pkg/USCOURTS-cand-5_25-cv-06911/pdf/USCOURTS-cand-5_25-cv-06911-1.pdf', made: '13 August 2026' },
   lokken: { name: 'Estate of Lokken v. UnitedHealth Group, opinion', short: 'Opinion', href: 'https://www.govinfo.gov/content/pkg/USCOURTS-mnd-0_23-cv-03514/pdf/USCOURTS-mnd-0_23-cv-03514-1.pdf', made: '13 February 2025' },
   sampson: { name: 'Sampson v. HeartWise Health Systems, Supreme Court of Alabama (copy on Justia)', short: 'Opinion', href: 'https://law.justia.com/cases/alabama/supreme-court/2023/sc-2022-0847.html', made: '26 May 2023' },
+  fca: { name: '31 U.S.C. 3729, False claims', short: '31 U.S.C. 3729', href: 'https://www.govinfo.gov/content/pkg/USCODE-2024-title31/html/USCODE-2024-title31-subtitleIII-chap37-subchapIII-sec3729.htm', made: '2024 edition' },
   statute: { name: '42 U.S.C. 233', short: '42 U.S.C. 233(a)', href: 'https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap6A-subchapI-partA-sec233.htm', made: '2024 edition' },
   ford: { name: 'Ford v. Sandhills Medical Foundation, Fourth Circuit', short: 'Ford', href: 'https://www.ca4.uscourts.gov/opinions/222268.P.pdf', made: '29 March 2024' },
   hale: { name: 'Hale v. ARcare, Eighth Circuit', short: 'Hale', href: 'https://ecf.ca8.uscourts.gov/opndir/26/02/241726P.pdf', made: '13 February 2026' },
@@ -90,7 +89,7 @@ export const FACTS = all({
   H1: { about: 'Heidi’s website on errors', source: 'heidi-site', at: 'Home page', words: ['Across 385 simulated visits, Heidi’s unedited notes were ', { mark: '60% less likely than clinician-written notes to contain a serious documentation error' }, '.'] },
   H2: { about: 'Heidi: who reviews the output', source: 'heidi-terms', at: 'Section 7.1', words: [{ mark: 'You must review and verify every output' }, ' before relying on it or using it in patient care.'] },
   H3: { about: 'Heidi’s website on HIPAA', source: 'heidi-site', at: 'Home page', words: ['HIPAA Compliant'] },
-  H4: { about: 'Heidi: notice of a breach, and paying for notices', source: 'heidi-baa', at: 'Section 4', words: ['within 72 hours'] },
+  H4: { about: 'Heidi: notice of a breach, and paying for notices', source: 'heidi-baa', at: 'Sections 4.1, 4.3 and 10', words: ['within 72 hours'] },
   H5: { about: 'Heidi: limit on liability', source: 'heidi-terms', at: 'Section 12.3' },
   H6: { about: 'Heidi: consent', source: 'heidi-terms', at: 'Section 5.2', words: ['obtaining patient consent to recording where required'] },
   H7: { about: 'Heidi: claims the user covers', source: 'heidi-terms', at: 'Section 13' },
@@ -118,21 +117,22 @@ export const FACTS = all({
   F9: { about: 'Freed’s website on its price', source: 'freed-site', at: 'Home page' },
 
   // Courts
-  K1: { about: 'Sutter Health: what is alleged', source: 'sutter-complaint', at: 'page 1', page: 1 },
+  K1: { about: 'Sutter Health: what is alleged', source: 'sutter-complaint', at: 'pages 1 and 2', page: 1 },
   K2: { about: 'Sutter Health: who is sued now, and the motion to dismiss', source: 'sutter', at: 'pages 1 and 2', page: 1 },
-  K3: { about: 'Allegheny Health Network: what is alleged, and that the maker is not sued', source: 'ahn', at: 'paragraphs 2, 42 and 135' },
+  K3: { about: 'Allegheny Health Network: what is alleged, and that the maker is not sued', source: 'ahn', at: 'paragraphs 2, 22, 42 and 135', words: ['upon information and belief'] },
   K4: { about: 'Otter.ai: what is alleged', source: 'otter', at: 'pages 1 and 2', page: 1 },
   K5: { about: 'Otter.ai: what the judge decided', source: 'otter', at: 'page 23', page: 23 },
-  K6: { about: 'UnitedHealth: who is sued and what is alleged', source: 'lokken', at: 'pages 1 and 2', page: 1 },
-  K7: { about: 'UnitedHealth: what the judge decided', source: 'lokken', at: 'page 24', page: 24 },
-  K8: { about: 'Sutter Health: the claims against the Memorial defendants split off', source: 'sutter-docket', at: 'entries 28, 32 and 33' },
+  K6: { about: 'UnitedHealth: who is sued and what is alleged', source: 'lokken', at: 'pages 1, 2 and 4', page: 1 },
+  K7: { about: 'UnitedHealth: what the judge decided', source: 'lokken', at: 'pages 19 to 24', page: 24 },
+  K8: { about: 'Sutter Health: a deadline to file the claims against the Memorial defendants as a separate case', source: 'sutter-docket', at: 'entries 28, 32 and 33' },
   K9: { about: 'Sutter Health: the motions to dismiss with the judge', source: 'sutter-docket', at: 'entries 35, 36 and 45' },
-  K10: { about: 'Sharp HealthCare: court, number, filing date, defendants and status', source: 'sharp', at: 'case details, parties and register' },
-  K11: { about: 'Dayton Children’s Hospital: court, number, filing date, defendants and status', source: 'dayton', at: 'entries 1, 3 and 5' },
-  K12: { about: 'Heart-screening software: negligence, fraud and the doctors', source: 'sampson', at: 'pages 3, 44, 47, 48 and 54' },
+  K12: { about: 'Heart-screening software: the fraud and negligence claims against its maker', source: 'sampson', at: 'pages 3 and 54' },
+
+  // Claims for federal money
+  B1: { about: 'Who is liable for a false claim, and what “knowingly” means', source: 'fca', at: 'subsections (a)(1)(A) and (b)(1)', words: ['reckless disregard of the truth or falsity of the information'] },
 
   // The federal cover for health centers
-  C1: { about: 'What the federal cover reaches', source: 'statute', at: '42 U.S.C. 233(a)', words: ['personal injury, including death, resulting from the performance of medical, surgical, dental, or related functions'] },
+  C1: { about: 'What the federal cover reaches', source: 'statute', at: '42 U.S.C. 233(a), and (g) for health centers', words: ['personal injury, including death, resulting from the performance of medical, surgical, dental, or related functions'] },
   C2: { about: 'An earlier disclosure directed by a clinician', source: 'ford', at: 'page 16', page: 16, words: ['at the direction of a medical professional in relation to the patient’s treatment'] },
   C3: { about: 'A broad reading of the cover', source: 'friedenberg', at: 'page 24', page: 24, words: ['not tied to whether the tort transpired in caring for the patient'] },
   C4: { about: 'Clinicians’ confidences and data security told apart', source: 'maui', at: 'page 30', page: 30, words: ['medical professionals’ maintenance of confidentiality in their practice'] },
@@ -147,7 +147,7 @@ export const FACTS = all({
 
   // Private insurance, as two federal agencies describe it
   I1: { about: 'What professional liability insurance is for', source: 'sba', at: 'Professional liability insurance', words: ['malpractice, errors, and negligence'] },
-  I2: { about: 'What cyber insurance may cover', source: 'ftc', at: 'First-party and third-party coverage', words: ['Data breaches'] },
+  I2: { about: 'What cyber insurance may cover', source: 'ftc', at: 'What should your cyber insurance policy cover?', words: ['Data breaches'] },
 });
 export type FactId = keyof typeof FACTS;
 
@@ -162,11 +162,12 @@ export const said = (id: FactId): string => {
 };
 
 /** The kinds of AI trouble a clinic meets: who answers today, as far as the documents read go, and what stays open. */
-export const WAYS: readonly { wrong: string; today: string; open: string; facts: readonly FactId[] }[] = [
+/** `link` is the document a reader may want beside the sentence: the words that carry it, and the fact it opens. */
+export const WAYS: readonly { wrong: string; today: string; link?: { words: string; fact: FactId }; open: string; facts: readonly FactId[] }[] = [
   {
     wrong: 'A wrong note',
     today: 'Three of the five contracts we read say the clinic or its clinician must check what the AI writes.',
-    open: 'Who ends up paying the patient. We found no decided case.',
+    open: 'How a court would split the cost when a signed note the AI drafted was wrong. We found no decided case.',
     facts: ['H2', 'N8', 'S2'],
   },
   {
@@ -177,19 +178,21 @@ export const WAYS: readonly { wrong: string; today: string; open: string; facts:
   },
   {
     wrong: 'A wrong suggestion about diagnosis or treatment',
-    today: 'We have read no case about AI. The nearest is about heart-screening software in Alabama. Its maker won on negligence, for several reasons, one a contract that left care decisions to the clinic. A fraud claim against it was revived, and claims against the clinic and its doctors were sent back on procedure.',
+    today: 'We have read no case about AI advice on diagnosis or treatment. The nearest is about heart-screening software, which the court never called AI. Alabama’s Supreme Court let a fraud claim go forward against its maker, and upheld judgment for the maker on negligence.',
+    link: { words: 'Alabama’s Supreme Court', fact: 'K12' },
     open: 'How a court would treat advice from AI.',
     facts: ['K12'],
   },
   {
     wrong: 'A wrong billing code',
-    today: 'We have not read the billing and false-claims rules yet.',
+    today: 'Under the False Claims Act, anyone who knowingly submits a false claim for federal money, or causes one to be submitted, is liable to the United States, and “knowingly” includes “reckless disregard” of whether the information is true. The Act does not mention software.',
+    link: { words: 'False Claims Act', fact: 'B1' },
     open: 'Whether it matters that AI picked the code.',
-    facts: [],
+    facts: ['B1'],
   },
   {
     wrong: 'An insurer’s denial',
-    today: 'The insurer is sued. Medicare members and their families say UnitedHealth used an AI program to deny coverage. A judge let contract claims go ahead.',
+    today: 'The insurer is sued. Medicare Advantage members, and the estates of some who died, say UnitedHealth used an AI program to deny coverage. A judge let claims go ahead that it broke the insurance contract and its duty of good faith.',
     open: 'Whether that is true. The ruling we read does not decide it.',
     facts: ['K6', 'K7'],
   },
@@ -217,7 +220,7 @@ export const SCOPE: Readonly<Record<Maker, { say: string; limited: boolean; fact
   Freed: { say: 'If a clinic has signed its own agreement with Freed, that one comes first.', limited: true, fact: 'F8' },
   Heidi: { say: 'If a clinic has its own agreement with Heidi, that one governs.', limited: true, fact: 'H8' },
   Nabla: { say: 'Nabla’s page also holds an older agreement with its French company, and does not say which applies to whom.', limited: true, fact: 'N10' },
-  Suki: { say: 'Any signed order form is part of these terms.', limited: false, fact: 'S11' },
+  Suki: { say: 'Any signed order form is part of these terms, and may add to them. We have not seen one.', limited: true, fact: 'S11' },
 };
 
 /** A website line beside the clause on the same work. `together` is how both can be true. */
@@ -233,7 +236,7 @@ export interface Pair {
 }
 export const PAIRS: readonly Pair[] = [
   {
-    maker: 'Suki', title: 'Who verifies the note?', site: 'S1', clause: 'S2',
+    maker: 'Suki', title: 'Who answers for the note’s accuracy?', site: 'S1', clause: 'S2',
     together: 'The website describes a team at Suki that works on quality. The terms settle who is responsible for what comes out.',
     backs: `The website says Suki prepares orders ${said('S3')}, and section 5.4 asks for that review. Section 5.2 promises a product that works as documented.`,
     facts: ['S3', 'S4', 'S5'],
@@ -247,7 +250,7 @@ export const PAIRS: readonly Pair[] = [
   {
     maker: 'Abridge', title: 'Is the note ready to bill from?', site: 'A1', clause: 'A2',
     together: 'The website puts review first. The terms say Abridge does not promise accuracy.',
-    backs: `Section 11(b) promises a service run ${said('A3')}.`,
+    backs: `Section 11(b) promises a service run ${said('A3')}, and a platform that substantially conforms to Abridge’s user documentation.`,
     facts: ['A3'],
   },
   {
@@ -279,13 +282,13 @@ export const OWED: readonly Owed[] = [
     maker: 'Abridge', terms: 'abridge-terms',
     limit: { say: '$1,000, or what was paid or is payable to Abridge for the previous 12 months, whichever is more.', at: 'Section 13. Limits Abridge only.' },
     covers: { say: 'None found.', at: 'We have not seen its privacy agreement.' },
-    checks: { say: `The clinician relies on ${said('A4')} and their own review. No clause we found tells them to check each note.`, at: 'Section 11(d)' },
+    checks: { say: `It is the clinician’s responsibility to advise and diagnose based on ${said('A4')} and their own review. No clause we found tells them to check each note.`, at: 'Section 11(d)' },
     consent: { say: `The clinician: ${said('A6')}.`, at: 'Section 2(a)' },
     facts: ['A4', 'A5', 'A6', 'A7'],
   },
   {
     maker: 'Freed', terms: 'freed-terms',
-    limit: { say: '$100, or the fees paid in the three months before, whichever is more. This is for direct damages in warranty, contract and common-law injury claims. The same section says Freed has no liability for harm from using the output.', at: 'Section 14. Limits Freed only.' },
+    limit: { say: '$100, or the fees paid in the three months before, whichever is more. This is for direct damages in warranty, contract and common-law tort claims. The same section says Freed has no liability for harm from using the output.', at: 'Section 14. Limits Freed only.' },
     covers: { say: 'None found.', at: 'Terms and privacy agreement read.' },
     checks: { say: `The tool ${said('F5')} the output. The clause names no one.`, at: 'Section 14' },
     consent: { say: `The clinic, including ${said('F6')}.`, at: 'Section 16' },
@@ -293,8 +296,8 @@ export const OWED: readonly Owed[] = [
   },
   {
     maker: 'Heidi', terms: 'heidi-terms',
-    limit: { say: 'On a paid plan, the fees paid in the 12 months before the first event. On a free plan or trial, $100. Fraud and wilful misconduct are outside the limit.', at: 'Section 12.3. Limits both sides.' },
-    covers: { say: 'None found. If its own violation of the privacy agreement causes a breach, Heidi repays the reasonable cost of required notices, within that agreement’s limit.', at: 'Privacy agreement, section 4' },
+    limit: { say: 'On a paid plan, the fees paid in the 12 months before the first event. On a free plan or trial, $100. Fraud and willful misconduct are outside the limit.', at: 'Section 12.3. Limits both sides.' },
+    covers: { say: 'None found. If its own violation of the privacy agreement causes a breach, Heidi repays the reasonable, documented cost of required notices, within the limits in its terms.', at: 'Privacy agreement, sections 4.3 and 10' },
     checks: { say: 'The user must check every output.', at: 'Section 7.1' },
     consent: { say: 'The user, where consent is required.', at: 'Section 5.2' },
     facts: ['H2', 'H4', 'H5', 'H6', 'H7'],
@@ -304,7 +307,7 @@ export const OWED: readonly Owed[] = [
     limit: { say: '$500, or the fees paid in the six months before for the service at issue, whichever is more.', at: 'Section 11. Limits Nabla only.' },
     covers: { say: 'Claims that the service infringes a copyright, trademark, trade secret or issued patent.', at: 'Section 12' },
     checks: { say: `The user is ${said('N8')} and judging any output before use.`, at: 'Section 3.10' },
-    consent: { say: 'The user, where the law requires it.', at: 'Section 8' },
+    consent: { say: 'The user, for sharing patients’ information with Nabla, where the law requires it.', at: 'Section 8' },
     facts: ['N6', 'N7', 'N8', 'N9'],
   },
   {
@@ -325,15 +328,15 @@ export interface Suit {
   href: string;
   sued: string;
   also?: string;
-  /** Left out when only the docket has been read: a docket does not say what a complaint alleges. */
-  alleged?: string;
+  /** From the complaint or a ruling. A docket does not say what a complaint alleges, so a suit known only by its docket is held. */
+  alleged: string;
   stands: string;
   facts: readonly FactId[];
 }
 export const SUITS: readonly Suit[] = [
   {
     id: 'sutter', name: 'Washington v. Sutter Health', court: 'Federal court, Northern California, 4:26-cv-03012', href: SOURCES['sutter-docket'].href,
-    sued: 'Sutter Health', also: 'The first complaint also named Memorial Health Services and MemorialCare Medical Foundation. In August 2026 the judge had those claims split off into a case of their own. We have not found it.',
+    sued: 'Sutter Health', also: 'The first complaint also named Memorial Health Services and MemorialCare Medical Foundation. In August 2026, on a stipulation, the judge set a deadline to file the claims against them as a separate case. We have not found that case.',
     alleged: 'Patient visits were recorded with an AI scribe made by Abridge, without valid consent. Abridge is not a defendant.',
     stands: 'Filed April 2026. Sutter asked the judge to dismiss the case. The judge has had the request since 6 October 2026, with no ruling on the docket we read.',
     facts: ['K1', 'K2', 'K8', 'K9'],
@@ -341,21 +344,9 @@ export const SUITS: readonly Suit[] = [
   {
     id: 'ahn', name: 'H.R. v. Allegheny Health Network', court: 'State court, Allegheny County, Pennsylvania', href: SOURCES.ahn.href,
     sued: 'Allegheny Health Network and Highmark Health',
-    alleged: 'Visits were recorded with Abridge’s tool without consent, and the recordings were used to train the maker’s models. Abridge is not a defendant.',
+    alleged: `Visits were recorded with Abridge’s tool without consent. It also alleges, ${said('K3')}, that Abridge used the recordings to train its own models. Abridge is not a party and has not answered this in court.`,
     stands: 'The complaint is dated 3 November 2026. We found no later filing.',
     facts: ['K3'],
-  },
-  {
-    id: 'sharp', name: 'Saucedo v. Sharp HealthCare', court: 'San Diego Superior Court, 25CU063632C', href: SOURCES.sharp.href,
-    sued: 'Sharp HealthCare and three Sharp medical groups',
-    stands: 'Filed 26 November 2025. Pending. An amended complaint was filed on 6 November 2026.',
-    facts: ['K10'],
-  },
-  {
-    id: 'dayton', name: 'Doe v. Dayton Children’s Hospital', court: 'Federal court, Southern Ohio, 3:26-cv-00422', href: SOURCES.dayton.href,
-    sued: 'Dayton Children’s Hospital, and defendants not yet named',
-    stands: 'Filed 20 November 2026. On 14 December the hospital’s time to respond was extended.',
-    facts: ['K11'],
   },
   {
     id: 'otter', name: 'In re Otter.AI Privacy Litigation', court: 'Federal court, Northern California, 5:25-cv-06911', href: SOURCES.otter.href,
@@ -366,18 +357,20 @@ export const SUITS: readonly Suit[] = [
   },
   {
     id: 'lokken', name: 'Estate of Lokken v. UnitedHealth Group', court: 'Federal court, Minnesota, 0:23-cv-03514', href: SOURCES.lokken.href,
-    sued: 'UnitedHealth companies and naviHealth',
+    sued: 'UnitedHealth Group, UnitedHealthcare and naviHealth',
     alleged: 'The insurer used an AI program in place of physicians when it decided on coverage. This is not a note-taker.',
-    stands: 'On 13 February 2025 the judge let the contract claims go ahead and dismissed others.',
+    stands: 'On 13 February 2025 the judge let the breach-of-contract and good-faith claims go ahead and dismissed the others as preempted by Medicare law.',
     facts: ['K6', 'K7'],
   },
 ];
 /**
- * Suits not shown, because neither the docket nor a court paper has been read. To show one: read its docket,
- * add its facts to FACTS, and move it to SUITS. Nothing here is drawn on a page.
+ * Suits not shown, because no paper that says what they allege has been read. To show one: read that paper and
+ * the docket, add the facts to FACTS, and move it to SUITS. Nothing here is drawn on a page.
  */
 export const HELD_SUITS: readonly { id: string; defendant: string; needs: string }[] = [
   { id: 'geisinger', defendant: 'Geisinger', needs: 'The docket, for its court, number, filing date and parties.' },
+  { id: 'sharp', defendant: 'Sharp HealthCare', needs: 'The complaint or amended complaint, for what it alleges.' },
+  { id: 'dayton', defendant: 'Dayton Children’s Hospital', needs: 'The complaint, for what it alleges.' },
 ];
 
 /** Which insurance to ask first. `start` marks our suggestion, `open` a question with no settled answer. */
@@ -443,5 +436,5 @@ export const TESTS: readonly { looked: string; found: string; say: string }[] = 
 export const UNSEEN: readonly string[] = [
   'Contracts that clinics and health systems negotiated. Most are private, and some may put more on the maker.',
   'The privacy agreements of Abridge and Suki.',
-  'Some court files. We left out suits we know only from news reports.',
+  'Some court files. We left out suits when we have not read what they allege.',
 ];

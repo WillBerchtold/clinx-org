@@ -59,7 +59,7 @@ describe('who pays when AI goes wrong', () => {
     }
   });
 
-  it('keeps a suit known only from reports off the page', () => {
+  it('keeps a suit whose claims have not been read off the page', () => {
     const shown = JSON.stringify([SUITS, FACTS, SOURCES]) + page;
     for (const h of HELD_SUITS) {
       expect(SUITS.map((s) => s.id)).not.toContain(h.id);
@@ -68,8 +68,14 @@ describe('who pays when AI goes wrong', () => {
     expect(page).not.toContain('HELD_SUITS');
   });
 
-  it('does not say what a complaint alleges when only its docket was read', () => {
-    for (const s of SUITS) if (s.alleged === undefined) expect(s.facts.every((f) => SOURCES[FACTS[f].source].short === 'Docket'), s.id).toBe(true);
-    expect(SUITS.filter((s) => s.alleged === undefined).map((s) => s.id)).toEqual(['sharp', 'dayton']);
+  it('says what each suit alleges from a paper that says it, never from a docket alone', () => {
+    for (const s of SUITS) {
+      expect(s.alleged.trim().length, s.id).toBeGreaterThan(0);
+      expect(s.facts.some((f) => SOURCES[FACTS[f].source].short !== 'Docket'), s.id).toBe(true);
+    }
+  });
+
+  it('links words that are in the sentence', () => {
+    for (const w of WAYS) if (w.link) expect(w.today.split(w.link.words).length, w.wrong).toBe(2);
   });
 });

@@ -290,9 +290,9 @@
     {
       "id": "C49",
       "page": "/privacy/",
-      "text": "To open the next page sooner, some browsers fetch a ClinX page a moment early when a link to it looks about to be followed, and only from this site",
-      "source": "public/_headers (Speculation-Rules on /*); public/speculation-rules.json (prefetch, eagerness moderate, same-site links only)",
-      "check": "The rules ask only for prefetch at moderate eagerness, of links to this site's own pages (relative href patterns). Browsers without speculation rules fetch nothing early."
+      "text": "To open the next page sooner, some browsers fetch a ClinX page a moment early when a link to it looks about to be followed or, for the two leading links of the home page, the Scorecard page and the health centers page, as soon as that page opens, and only from this site",
+      "source": "public/_headers (Speculation-Rules on /*, and on /, /scorecard/ and /health-centers/); public/speculation-rules.json (prefetch, eagerness moderate, same-site links only); public/speculation-ahead/*.json (prefetch of two named pages each); scripts/speed-rules.mjs AHEAD",
+      "check": "The rules ask only for prefetch: at moderate eagerness for links to this site's own pages (relative href patterns), and as soon as the page opens for the two pages each file under /speculation-ahead/ names (home: /scorecard/, /health-centers/records/; /scorecard/: /scorecard/id/, /scorecard/me/; /health-centers/: /health-centers/records/, /health-centers/funding/), which are the first links in the content of those pages (the home page's third card, Tools, is never fetched ahead). npm run check:dist fails on any other kind, a third page or a protected page. Browsers without speculation rules fetch nothing early."
     },
     {
       "id": "C50",

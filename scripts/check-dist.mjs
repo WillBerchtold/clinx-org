@@ -7,7 +7,7 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { printedHcWords, withoutPrintedHcWords } from './hc/printed-words.mjs';
 import { SECURITY_TXT_PATH, securityTxtProblems, securityTxtSiteLinks } from './security-txt.mjs';
-import { RULES_FILE, budgetFor, cachingProblems, fetchedAhead, linkTo, pageRequests, speculationProblems } from './speed-rules.mjs';
+import { AHEAD, RULES_FILE, aheadProblems, budgetFor, cachingProblems, fetchedAhead, linkTo, pageRequests, speculationProblems } from './speed-rules.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = resolve(process.argv[2] ?? join(root, 'dist'));
@@ -842,6 +842,19 @@ for (const { page, target } of links) {
       }
     }
   }
+  // The pages fetched as soon as the home page and two section pages open: each one must be built.
+  const aheadFiles = {};
+  for (const { file } of Object.values(AHEAD)) {
+    try {
+      aheadFiles[file] = JSON.parse(readFileSync(join(dist, file.slice(1)), 'utf8'));
+    } catch {
+      aheadFiles[file] = null;
+    }
+  }
+  for (const p of aheadProblems(aheadFiles, headersText)) fail('/speculation-ahead/', p);
+  for (const [page, { urls }] of Object.entries(AHEAD)) {
+    for (const url of [page, ...urls]) if (!existsSync(join(dist, url.slice(1), 'index.html'))) fail('/speculation-ahead/', `${url} is not a page of the build`);
+  }
   for (const file of htmlFiles) {
     const url = urlOf(file);
     if (!url.endsWith('/index.html') && url !== '/404.html') continue;
@@ -852,6 +865,16 @@ for (const { page, target } of links) {
     if (kb > budget.kb) fail(path, `the page is ${kb.toFixed(0)} KB of HTML, over the ceiling of ${budget.kb} KB for its kind (scripts/speed-rules.mjs)`);
     const asks = pageRequests(html);
     if (asks > budget.requests) fail(path, `the page asks for ${asks} files as it loads, over the ceiling of ${budget.requests} for its kind (scripts/speed-rules.mjs)`);
+  }
+  // The search box's output is filled only by its script, from what is typed. The standard's check
+  // skips its text for that reason (scripts/check-standard.mjs), so a built page must hold none there.
+  for (const file of htmlFiles) {
+    const html = readFileSync(file, 'utf8');
+    if (!html.includes('data-k-search-out')) continue;
+    for (const m of html.matchAll(/<([a-z]+)\b([^>]*)\bdata-k-search-out\b([^>]*)>([\s\S]*?)<\/\1>/g)) {
+      if (m[4].trim() !== '') fail(urlOf(file), 'the search box\'s output holds text as built; it is filled only by its script');
+    }
+    if (!/<[a-z]+\b[^>]*\bdata-k-search-out\b[^>]*>\s*<\//.test(html)) fail(urlOf(file), 'the search box\'s output is not an empty element');
   }
 }
 

@@ -40,6 +40,18 @@
 /speculation-rules.json
   Content-Type: application/speculationrules+json
 
+# On a phone nothing is pointed at before a tap, so the home page and two section pages also name the
+# two pages their first links lead to, fetched as soon as the page opens (the files under
+# /speculation-ahead/ list them). Browsers skip this when the reader saves data or battery.
+/
+  Speculation-Rules: "/speculation-ahead/home.json"
+/scorecard/
+  Speculation-Rules: "/speculation-ahead/scorecard.json"
+/health-centers/
+  Speculation-Rules: "/speculation-ahead/health-centers.json"
+/speculation-ahead/*
+  Content-Type: application/speculationrules+json
+
 # Pages that promise that no request follows opening a file, and count the requests they make,
 # never ask the browser to fetch anything ahead. Nor do the contact pages (the form times how long
 # it was open), the search page and the previews.

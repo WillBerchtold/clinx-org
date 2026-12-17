@@ -58,61 +58,71 @@ export const NEVER_FETCHED = [
 /** Ordinary pages that must stay fetchable, so a broken rule cannot pass by fetching nothing. */
 export const FETCHED = ['/', '/laws/', '/registry/', '/scorecard/', '/health-centers/records/', '/methods/'];
 export const RULES_FILE = '/speculation-rules.json';
+/**
+ * Pages that also fetch two named pages as soon as they open, for phones, where nothing is pointed at
+ * before a tap: the page, its file of rules, and the pages that file names. Each target is an
+ * ordinary page; no more than two per page.
+ */
+export const AHEAD = {
+  '/': { file: '/speculation-ahead/home.json', urls: ['/scorecard/', '/health-centers/records/'] },
+  '/scorecard/': { file: '/speculation-ahead/scorecard.json', urls: ['/scorecard/id/', '/scorecard/me/'] },
+  '/health-centers/': { file: '/speculation-ahead/health-centers.json', urls: ['/health-centers/records/', '/health-centers/funding/'] },
+};
+export const AHEAD_MAX = 2;
 
 /**
- * Ceilings for each page, by section and depth (a star stands for one level of the address, so the
- * key for /scorecard/ri/ is the section with one star): kilobytes of HTML, and the files it asks for as it loads (stylesheets, scripts,
- * preloads, images). Each was set on 16 December 2026 at about a fifth above the largest page of its
- * kind, and one file above the most files any of them asked for. A page that passes one is slower
- * to reach than its kind was: make it lighter, or raise the ceiling here on purpose, with the reason
- * in the commit. A kind of page not listed here gets the default.
+ * Ceilings for each page, by kind (see budgetKey): kilobytes of HTML, and the files it asks for as it
+ * loads (stylesheets, scripts, preloads, images). Each kilobyte ceiling sits about a fifth above the
+ * largest page of its kind in the build of 16 December 2026, and each file count one above the most
+ * files any of them asked for. Beside each is what main measured on the same day, and that build.
+ * A page that passes one is slower to reach than its kind was: make it lighter, or raise the ceiling
+ * here on purpose, with the reason in the commit. A kind of page not listed here gets the default.
  *
- * Raised later the same day, each again to one file above the most any page of its kind asks for:
- * every page that has site search asks for two more files, its stylesheet and its script (the same
- * two everywhere, named after their contents, so a browser keeps them for a year once it has them);
- * the Scorecard's state pages ask for one more, the script that opens more of a list (KMore), and
- * the standard's previews one more, the stylesheet of the choice cards; a tool page asks for the
- * search stylesheet only. The Tools page was raised to 28 KB for the drawings on its three cards.
+ * Every page that offers site search asks for two small files more than main did: the stylesheet
+ * that draws the search link and the script that opens search. The search script itself and the
+ * dialog's stylesheet load on first use, so no page counts them.
  */
-export const BUDGET_DEFAULT = { kb: 200, requests: 10 };
+export const BUDGET_DEFAULT = { kb: 70, requests: 9 };
 export const BUDGETS = {
-  '/': { kb: 80, requests: 9 },
-  '/about/': { kb: 40, requests: 10 },
-  '/bills/*/': { kb: 380, requests: 12 },
-  '/bills/': { kb: 120, requests: 11 },
-  '/calendar/*/': { kb: 160, requests: 10 },
-  '/calendar/': { kb: 190, requests: 11 },
-  '/contact/*/': { kb: 20, requests: 8 },
-  '/contact/': { kb: 30, requests: 9 },
-  '/corrections/': { kb: 110, requests: 8 },
-  '/data/*/': { kb: 50, requests: 10 },
-  '/data/': { kb: 170, requests: 10 },
-  '/health-centers/*/*/*/': { kb: 960, requests: 10 },
-  '/health-centers/*/*/': { kb: 1100, requests: 13 },
-  '/health-centers/*/': { kb: 340, requests: 12 },
-  '/health-centers/': { kb: 40, requests: 8 },
-  '/laws/*/': { kb: 80, requests: 10 },
-  '/laws/': { kb: 50, requests: 10 },
-  '/methods/': { kb: 370, requests: 9 },
-  '/notices/': { kb: 140, requests: 10 },
-  '/preview/*/*/*/': { kb: 30, requests: 10 },
-  '/preview/*/*/': { kb: 60, requests: 11 },
-  '/preview/*/': { kb: 150, requests: 16 },
-  '/privacy/': { kb: 30, requests: 8 },
-  '/products/': { kb: 20, requests: 9 },
-  '/rebate-pilot/': { kb: 50, requests: 9 },
-  '/registry/': { kb: 750, requests: 9 },
-  '/scorecard/*/*/*/': { kb: 1110, requests: 9 },
-  '/scorecard/*/*/': { kb: 3050, requests: 10 },
-  '/scorecard/*/': { kb: 230, requests: 11 },
-  '/scorecard/': { kb: 210, requests: 13 },
-  '/sponsors/': { kb: 20, requests: 8 },
-  '/terms/': { kb: 30, requests: 8 },
-  '/tools/*/': { kb: 40, requests: 10 },
-  '/tools/': { kb: 28, requests: 8 },
-  '/writing/*/*/': { kb: 30, requests: 9 },
-  '/writing/*/': { kb: 100, requests: 11 },
-  '/writing/': { kb: 30, requests: 8 },
+  '/': { kb: 55, requests: 9 }, // main 60 KB, 8 files; this build 43 KB, 8 files
+  '/about/': { kb: 40, requests: 10 }, // main 29 KB, 7 files; this build 30 KB, 9 files
+  '/bills/': { kb: 120, requests: 11 }, // main 92 KB, 8 files; this build 93 KB, 10 files
+  '/bills/*/': { kb: 380, requests: 12 }, // main 314 KB, 9 files; this build 315 KB, 11 files
+  '/calendar/': { kb: 190, requests: 11 }, // main 156 KB, 8 files; this build 157 KB, 10 files
+  '/calendar/*/': { kb: 160, requests: 10 }, // main 126 KB, 7 files; this build 126 KB, 9 files
+  '/contact/': { kb: 25, requests: 9 }, // main 17 KB, 7 files; this build 17 KB, 8 files
+  '/contact/*/': { kb: 20, requests: 8 }, // main 16 KB, 6 files; this build 16 KB, 7 files
+  '/corrections/': { kb: 110, requests: 8 }, // main 89 KB, 5 files; this build 91 KB, 7 files
+  '/data/': { kb: 170, requests: 10 }, // main 140 KB, 7 files; this build 141 KB, 9 files
+  '/data/*/': { kb: 45, requests: 10 }, // main 34 KB, 7 files; this build 34 KB, 9 files
+  '/health-centers/': { kb: 35, requests: 8 }, // main 28 KB, 5 files; this build 28 KB, 7 files
+  '/health-centers/*/': { kb: 340, requests: 12 }, // main 351 KB, 9 files; this build 278 KB, 11 files
+  '/health-centers/*/*/': { kb: 1100, requests: 13 }, // main 916 KB, 10 files; this build 917 KB, 12 files
+  '/health-centers/*/*/*/': { kb: 970, requests: 10 }, // main 800 KB, 7 files; this build 800 KB, 9 files
+  '/laws/': { kb: 50, requests: 10 }, // main 38 KB, 7 files; this build 38 KB, 9 files
+  '/laws/*/': { kb: 75, requests: 10 }, // main 61 KB, 7 files; this build 61 KB, 9 files
+  '/methods/': { kb: 370, requests: 9 }, // main 303 KB, 6 files; this build 304 KB, 8 files
+  '/notices/': { kb: 140, requests: 10 }, // main 111 KB, 7 files; this build 111 KB, 9 files
+  '/preview/*/': { kb: 170, requests: 16 }, // main 125 KB, 12 files; this build 134 KB, 15 files
+  '/preview/*/*/': { kb: 55, requests: 11 }, // main 44 KB, 7 files; this build 45 KB, 10 files
+  '/preview/*/*/*/': { kb: 30, requests: 10 }, // main 22 KB, 6 files; this build 22 KB, 9 files
+  '/privacy/': { kb: 30, requests: 8 }, // main 21 KB, 5 files; this build 22 KB, 7 files
+  '/products/': { kb: 20, requests: 9 }, // main 15 KB, 6 files; this build 16 KB, 8 files
+  '/rebate-pilot/': { kb: 50, requests: 9 }, // main 39 KB, 6 files; this build 40 KB, 8 files
+  '/registry/': { kb: 750, requests: 9 }, // main 621 KB, 6 files; this build 621 KB, 8 files
+  '/scorecard/': { kb: 220, requests: 13 }, // main 167 KB, 10 files; this build 176 KB, 12 files
+  '/scorecard/*/': { kb: 230, requests: 11 }, // main 184 KB, 7 files; this build 188 KB, 10 files
+  '/scorecard/*/*/': { kb: 120, requests: 10 }, // main 93 KB, 7 files; this build 93 KB, 9 files
+  '/scorecard/*/*/drugs/': { kb: 1150, requests: 9 }, // main 924 KB, 6 files; this build 925 KB, 8 files
+  '/scorecard/*/drugs/': { kb: 3050, requests: 9 }, // main 2541 KB, 6 files; this build 2541 KB, 8 files
+  '/search/': { kb: 70, requests: 9 }, // not on main; this build 58 KB, 8 files
+  '/sponsors/': { kb: 20, requests: 8 }, // main 16 KB, 5 files; this build 17 KB, 7 files
+  '/terms/': { kb: 30, requests: 8 }, // main 24 KB, 5 files; this build 25 KB, 7 files
+  '/tools/': { kb: 30, requests: 8 }, // main 16 KB, 5 files; this build 23 KB, 7 files
+  '/tools/*/': { kb: 40, requests: 10 }, // main 33 KB, 8 files; this build 33 KB, 9 files
+  '/writing/': { kb: 25, requests: 8 }, // main 20 KB, 5 files; this build 20 KB, 7 files
+  '/writing/*/': { kb: 110, requests: 11 }, // main 83 KB, 8 files; this build 83 KB, 10 files
+  '/writing/*/*/': { kb: 25, requests: 9 }, // main 17 KB, 7 files; this build 18 KB, 8 files
 };
 
 /** The rules of a _headers file: each path with its indented lines. */
@@ -257,6 +267,42 @@ export function speculationProblems(rules, headersText) {
   return out;
 }
 
+/**
+ * The files of pages fetched as soon as a page opens (AHEAD): each lists one or two ordinary pages,
+ * fetched only (no page is made ready in the background), from a page allowed to start fetches.
+ * `files` maps each file's address to its parsed contents (null when missing).
+ */
+export function aheadProblems(files, headersText) {
+  const out = [];
+  const header = headerRules(headersText);
+  for (const [page, { file, urls }] of Object.entries(AHEAD)) {
+    const rules = files[file];
+    if (!rules) {
+      out.push(`${file} is missing or not JSON`);
+      continue;
+    }
+    const kinds = Object.keys(rules);
+    if (kinds.some((k) => k !== 'prefetch')) out.push(`${file} may only fetch pages (prefetch), not ${kinds.filter((k) => k !== 'prefetch').join(', ')}`);
+    const listed = (rules.prefetch ?? []).flatMap((rule) => {
+      if (rule.source !== undefined && rule.source !== 'list') out.push(`${file} must list its pages (a list rule)`);
+      if (rule.where || rule.relative_to) out.push(`${file} must name its pages, not pick links`);
+      return rule.urls ?? [];
+    });
+    if (listed.length > AHEAD_MAX) out.push(`${file} names ${listed.length} pages; at most ${AHEAD_MAX}`);
+    if (JSON.stringify(listed) !== JSON.stringify(urls)) out.push(`${file} names ${listed.join(', ')}, not the pages written in AHEAD (${urls.join(', ')})`);
+    for (const url of listed) {
+      if (!url.startsWith('/') || url.startsWith('//') || /[?#.]/.test(url) || !url.endsWith('/')) out.push(`${file} names ${url}, which is not one of this site's pages`);
+      if (NEVER_FETCHED.includes(url) || NO_START.some((p) => readPattern(p)(new URL(url, 'https://clinx.org')))) out.push(`${file} names ${url}, which is never fetched ahead`);
+    }
+    if (NO_START.some((p) => readPattern(p)(new URL(page, 'https://clinx.org')))) out.push(`${page} may not start fetches, so it cannot name pages to fetch`);
+    const rule = header.find((r) => r.path === page);
+    if (!rule || !rule.lines.includes(`Speculation-Rules: "${file}"`)) out.push(`_headers must name ${file} for ${page}`);
+  }
+  const type = header.find((r) => r.path === '/speculation-ahead/*');
+  if (!type || !type.lines.includes('Content-Type: application/speculationrules+json')) out.push('_headers must send /speculation-ahead/* as application/speculationrules+json');
+  return out;
+}
+
 /** The files a page asks for as it loads: stylesheets, scripts, preloads and images. */
 export function pageRequests(html) {
   const found = new Set();
@@ -270,7 +316,17 @@ export function pageRequests(html) {
 
 /** The ceiling for a page at this path: its section, with a star for each level under it. */
 export function budgetFor(path) {
+  return BUDGETS[budgetKey(path, true)] ?? BUDGETS[budgetKey(path, false)] ?? BUDGET_DEFAULT;
+}
+
+/**
+ * The key of a page's kind: its section, with a star for each level under it. With `named`, a page two
+ * or more levels down keeps its last part (the Scorecard's drug lists are /scorecard/ * /drugs/), so a
+ * kind far heavier than its neighbors can have a ceiling of its own.
+ */
+export function budgetKey(path, named) {
   const segs = path.split('/').filter(Boolean);
-  const key = segs.length === 0 ? '/' : `/${segs[0]}/${'*/'.repeat(segs.length - 1)}`;
-  return BUDGETS[key] ?? BUDGET_DEFAULT;
+  if (segs.length === 0) return '/';
+  if (named && segs.length >= 3) return `/${segs[0]}/${'*/'.repeat(segs.length - 2)}${segs.at(-1)}/`;
+  return `/${segs[0]}/${'*/'.repeat(segs.length - 1)}`;
 }

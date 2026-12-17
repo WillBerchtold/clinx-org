@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { budgetFor, cachingProblems, fetchedAhead, linkTo, readPattern, speculationProblems } from '../scripts/speed-rules.mjs';
+import { AHEAD, BUDGET_DEFAULT, BUDGETS, aheadProblems, budgetFor, budgetKey, cachingProblems, fetchedAhead, linkTo, readPattern, speculationProblems } from '../scripts/speed-rules.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const headers = readFileSync(join(root, 'public', '_headers'), 'utf8');
@@ -71,10 +71,37 @@ describe('fetching ahead', () => {
   });
 });
 
+describe('pages fetched as soon as a page opens', () => {
+  const files = Object.fromEntries(Object.values(AHEAD).map(({ file }) => [file, JSON.parse(readFileSync(join(root, 'public', file.slice(1)), 'utf8'))]));
+  const home = '/speculation-ahead/home.json';
+  it('passes the files as written', () => {
+    expect(aheadProblems(files, headers)).toEqual([]);
+  });
+  it('refuses a page made ready in the background, a third page, a protected page or another site', () => {
+    expect(aheadProblems({ ...files, [home]: { prerender: [{ urls: AHEAD['/'].urls, eagerness: 'immediate' }] } }, headers)).not.toEqual([]);
+    expect(aheadProblems({ ...files, [home]: { prefetch: [{ urls: [...AHEAD['/'].urls, '/laws/'], eagerness: 'immediate' }] } }, headers)).not.toEqual([]);
+    expect(aheadProblems({ ...files, [home]: { prefetch: [{ urls: ['/tools/', '/scorecard/'], eagerness: 'immediate' }] } }, headers)).not.toEqual([]);
+    expect(aheadProblems({ ...files, [home]: { prefetch: [{ urls: ['https://example.org/', '/scorecard/'], eagerness: 'immediate' }] } }, headers)).not.toEqual([]);
+    expect(aheadProblems({ ...files, [home]: { prefetch: [{ source: 'document', where: { href_matches: '/*' }, eagerness: 'immediate' }] } }, headers)).not.toEqual([]);
+  });
+  it('fails when the header no longer names a file, or a file is missing', () => {
+    expect(aheadProblems(files, headers.replace('  Speculation-Rules: "/speculation-ahead/home.json"\n', ''))).toHaveLength(1);
+    expect(aheadProblems({ ...files, [home]: null }, headers)).toHaveLength(1);
+  });
+});
+
 describe('page ceilings', () => {
   it('reads a page as its section and depth', () => {
     expect(budgetFor('/registry/').kb).toBeGreaterThan(600);
     expect(budgetFor('/scorecard/ri/').kb).toBeLessThan(budgetFor('/scorecard/ri/drugs/').kb);
-    expect(budgetFor('/nowhere/').kb).toBe(200);
+    expect(budgetFor('/nowhere/')).toEqual(BUDGET_DEFAULT);
+  });
+
+  it('gives the Scorecard drug lists a ceiling of their own, apart from the filer pages beside them', () => {
+    expect(budgetKey('/scorecard/ri/2023/', true)).toBe('/scorecard/*/2023/');
+    expect(budgetFor('/scorecard/ri/2023/')).toBe(BUDGETS['/scorecard/*/*/']);
+    expect(budgetFor('/scorecard/ri/drugs/')).toBe(BUDGETS['/scorecard/*/drugs/']);
+    expect(budgetFor('/scorecard/ri/rhode-island-hospital/drugs/')).toBe(BUDGETS['/scorecard/*/*/drugs/']);
+    expect(budgetFor('/scorecard/ri/2023/').kb * 10).toBeLessThan(budgetFor('/scorecard/ri/drugs/').kb);
   });
 });

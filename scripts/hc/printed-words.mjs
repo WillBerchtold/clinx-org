@@ -5,11 +5,13 @@
 //   1. two of HRSA's own line titles in the records workbooks, which hold the word "best",
 //   2. the name, street and city of a health center or of one of its sites, as HRSA's files print them
 //      (a health center in Broad Top, Pennsylvania, for example), and
-//   3. the paragraphs of HRSA's own descriptions and eligibility texts on the funding pages.
+//   3. the paragraphs of HRSA's own descriptions and eligibility texts on the funding pages, and
+//   4. the names and places in HRSA's shortage area and site files, as the shortage area pages print them.
 // Exactly that text is let through, on exactly those pages. ClinX's own sentences on the same pages are still
 // held to the rule: only a stretch of text equal to the agency's phrase is taken out before the rule is applied.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { csvRows } from './areas.mjs';
 import { parseCsv } from './records.mjs';
 
 /** The words the page check refuses. The same expression is in scripts/check-dist.mjs and src/lib/hc-funding.ts. */
@@ -17,6 +19,7 @@ export const BANNED = /\b(?:highest|lowest|worst|best)\b|\btop\s/i;
 
 export const RECORDS_PAGES = '/health-centers/records/';
 export const FUNDING_PAGES = '/health-centers/funding/';
+export const AREAS_PAGES = '/health-centers/shortage-areas/';
 
 /** HRSA's own titles, as its workbooks print them, that hold a banned word. Longer first. */
 export const RECORDS_TITLES = [
@@ -78,11 +81,29 @@ export function recordsNames(root) {
   return namesWithBannedWord(readFileSync(list, 'utf8'), docs);
 }
 
+/** The columns of the shortage area tables that hold HRSA's names and places, and the tables that have them. */
+export const AREAS_TEXT_COLUMNS = { 'recent.csv': ['name', 'counties'], 'proposed.csv': ['name', 'counties'], 'sites-recent.csv': ['site_name', 'health_center_name', 'address', 'city', 'county'], 'changes.csv': ['name', 'before', 'after'] };
+
+/** The names and places in the site's copy of the shortage area tables that hold a banned word. */
+export function areasNames(root) {
+  const dir = join(root, 'src', 'data', 'health-centers', 'areas');
+  const found = new Set();
+  for (const [file, columns] of Object.entries(AREAS_TEXT_COLUMNS)) {
+    const path = join(dir, file);
+    if (!existsSync(path)) continue;
+    const [head, ...rows] = csvRows(readFileSync(path, 'utf8'));
+    const at = columns.map((c) => head.indexOf(c)).filter((i) => i >= 0);
+    for (const row of rows) for (const i of at) if (typeof row[i] === 'string' && BANNED.test(`${row[i]} `)) found.add(row[i]);
+  }
+  return [...found];
+}
+
 /** Everything the allowance needs, read once. */
 export function printedHcWords(root) {
   return {
     records: [...RECORDS_TITLES, ...recordsNames(root)].flatMap(both).sort((a, b) => b.length - a.length),
     funding: fundingParagraphs(root).flatMap(both).sort((a, b) => b.length - a.length),
+    areas: areasNames(root).flatMap(both).sort((a, b) => b.length - a.length),
   };
 }
 
@@ -91,5 +112,6 @@ export function withoutPrintedHcWords(page, text, words) {
   let checked = text;
   if (page.startsWith(RECORDS_PAGES)) for (const phrase of words.records) checked = checked.replaceAll(phrase, ' ');
   if (page.startsWith(FUNDING_PAGES)) for (const paragraph of words.funding) checked = checked.replaceAll(paragraph, ' ');
+  if (page.startsWith(AREAS_PAGES)) for (const phrase of words.areas ?? []) checked = checked.replaceAll(phrase, ' ');
   return checked;
 }

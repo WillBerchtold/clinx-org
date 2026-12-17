@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
-import { BANNED, RECORDS_TITLES, fundingParagraphs, namesWithBannedWord, printedHcWords, recordsNames, withoutPrintedHcWords } from '../scripts/hc/printed-words.mjs';
+import { BANNED, RECORDS_TITLES, areasNames, fundingParagraphs, namesWithBannedWord, printedHcWords, recordsNames, withoutPrintedHcWords } from '../scripts/hc/printed-words.mjs';
 import { AREAS_PATH, getIndex, stateCodes } from '../src/lib/hc-areas';
 import { FUNDING_HOME, ahead, getFunding, paragraphs } from '../src/lib/hc-funding';
 import { fileGroups, partCards, partDays } from '../src/lib/hc-hub';
@@ -182,6 +182,18 @@ describe('the allowance in check-dist for the agencies\' own words', () => {
       expect(BANNED.test(withoutPrintedHcWords('/scorecard/ri/index.html', title, words))).toBe(true);
       expect(BANNED.test(withoutPrintedHcWords('/health-centers/index.html', title, words))).toBe(true);
     }
+  });
+
+  it('lets a name or place from HRSA’s shortage area files through on the shortage area pages, and nowhere else', () => {
+    const names = areasNames(root);
+    expect(names.length).toBeLessThan(40);
+    for (const name of names) {
+      expect(BANNED.test(`${name} `), name).toBe(true);
+      expect(BANNED.test(withoutPrintedHcWords('/health-centers/shortage-areas/pa/index.html', `<td>${name} </td>`, words))).toBe(false);
+      expect(BANNED.test(withoutPrintedHcWords('/health-centers/index.html', `${name} `, words))).toBe(true);
+    }
+    // The site's own sentences on those pages are still checked.
+    expect(BANNED.test(withoutPrintedHcWords('/health-centers/shortage-areas/pa/index.html', 'the top state', words))).toBe(true);
   });
 
   it('lets a name or place HRSA prints for a health center or a site through on the records pages, and nowhere else', () => {

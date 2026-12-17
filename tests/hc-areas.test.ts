@@ -88,7 +88,7 @@ describe('the copy of the tables', () => {
     expect(shapeProblems(tamper('states/RI.json', (t) => t.replace('Woonsocket', '401-555-0100'))).join()).toMatch(/telephone/);
     expect(shapeProblems(tamper('states/RI.json', (t) => t.replace('Woonsocket', 'https://example.org'))).join()).toMatch(/web address/);
     expect(shapeProblems(tamper('recent.csv', (t) => t.split('\n').slice(0, -2).join('\n') + '\n')).join()).toMatch(/recent.csv: has/);
-    expect(shapeProblems(tamper('index.json', (t) => t.replace('"window_start": "2025-11-16"', '"window_start": "2025-11-17"'))).join()).toMatch(/365 days/);
+    expect(shapeProblems(tamper('index.json', (t) => t.replace('"window_start": "2025-12-17"', '"window_start": "2025-12-18"'))).join()).toMatch(/365 days/);
   });
 
   it('holds no email shape, no telephone shape and no web address in any copied file or any page file', () => {
@@ -314,9 +314,8 @@ describe('changes between ClinX’s copies', () => {
     expect(changesSentence('2026-11-17', 0)).toContain('lists no change for this state');
     expect(changesSentence('2026-11-17', 3)).toContain('3 changes');
     expect(changesSentence('2026-11-17', 1)).toContain('1 change ');
-    // The copy has no changes on day one, as the first sentence says.
-    expect(index.change_rows_so_far).toBe(0);
-    for (const code of codes) expect(getState(code).changes).toEqual([]);
+    // Every change row of the copy is on the page of its state.
+    expect(codes.reduce((n, code) => n + getState(code).changes.length, 0)).toBe(index.change_rows_so_far);
     expect(CHANGE_COLUMNS).toHaveLength(10);
   });
 

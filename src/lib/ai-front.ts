@@ -13,6 +13,7 @@ export const SOURCES = {
   wisconsin: { name: 'Afshar et al., NEJM AI, randomized trial in Wisconsin and Illinois', short: 'NEJM AI, December 2025', href: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12858090/' },
   fda: { name: 'FDA, List of Super Intelligence-Enabled Medical Devices', short: 'FDA list, 9 December 2026', href: 'https://www.fda.gov/medical-devices/super-intelligence-enabled-medical-devices/list-super-intelligence-enabled-medical-devices' },
   california: { name: 'California Health and Safety Code 1339.75', short: 'Health and Safety Code 1339.75', href: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=1339.75' },
+  claims: { name: 'False Claims Act, 31 U.S.C. 3729, United States Code, 2024 edition', short: '31 U.S.C. 3729', href: 'https://www.govinfo.gov/content/pkg/USCODE-2024-title31/html/USCODE-2024-title31-subtitleIII-chap37-subchapIII-sec3729.htm' },
   wiser: { name: 'Centers for Medicare & Medicaid Services, WISeR Model', short: 'Medicare’s WISeR model', href: 'https://www.cms.gov/priorities/innovation/innovation-models/wiser' },
   ucla: { name: 'Lukac et al., NEJM AI, randomized trial at UCLA', short: 'NEJM AI, December 2025', href: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12768499/' },
   rhode: { name: 'Rhode Island General Laws 23-108-3', short: 'Gen. Laws 23-108-3', href: 'https://webserver.rilegislature.gov/Statutes/TITLE23/23-108/23-108-3.htm' },
@@ -42,7 +43,7 @@ export const FACTS = all({
   V2: { about: 'Time on notes fell 0.36 hours a day (95% range 0.17 to 0.55) among 66 practitioners', source: 'wisconsin', at: 'Abstract' },
   V3: { about: 'The downloadable list holds 1,709 devices authorized for marketing; the FDA says it is not comprehensive. Counted by us from the file', source: 'fda', at: 'CSV file, every row' },
   V4: { about: 'AI-written patient communications about clinical information need a disclaimer and a way to reach a person, unless a licensed provider read and reviewed them', source: 'california', at: 'Subdivisions (a) and (b)' },
-  V5: { about: 'Nabla makes no representation or warranty that any coding output is accurate, complete, compliant or reimbursable', source: 'nabla', at: 'Section 3.10' },
+  V5: { about: 'A person who knowingly presents a false claim to the United States for payment is liable; “knowingly” covers actual knowledge, deliberate ignorance and reckless disregard of the truth; the section does not mention software', source: 'claims', at: '3729(a)(1)(A) and (b)(1)' },
   V6: { about: 'AI and machine learning with clinical review in six states, 2026 to 2031; companies receive a share of averted spending; licensed clinicians determine recommendations for non-payment', source: 'wiser', at: 'Model page' },
   Q1: { about: 'Time in each note against usual care: Nabla 9.5% less (1.8% to 17.2% less), DAX Copilot 1.7% less (9.4% less to 5.9% more); significant inaccuracies noted “occasionally”', source: 'ucla', at: 'Results' },
   Q2: { about: 'Providers that use AI to document visits must notify patients and review the note for accuracy; in effect 22 June 2026', source: 'rhode', at: '23-108-3' },
@@ -70,7 +71,7 @@ export const VISIT: readonly Stop[] = [
   { when: 'In the room', place: 'The conversation', does: 'AI listens and drafts the note.', figure: '22 minutes', say: 'less note-writing a day, in a trial of 66 clinicians. Likely range: 10 to 33.', fact: 'V2' },
   { when: 'In the room', place: 'The diagnosis', does: 'AI reads a scan or suggests a cause.', figure: '1,709', say: 'devices with AI are on the FDA’s list of those allowed on the market. It says the list is incomplete.', fact: 'V3' },
   { when: 'After', place: 'The message home', does: 'AI writes the letter, text or reply.', figure: 'California', say: 'An AI message about a patient’s health must say so, unless a licensed provider reviewed it.', fact: 'V4' },
-  { when: 'After', place: 'The bill', does: 'AI suggests billing codes.', figure: 'No promise', say: 'that its billing codes are accurate or payable, in the terms of Nabla, an AI note-taker.', fact: 'V5' },
+  { when: 'After', place: 'The bill', does: 'AI suggests billing codes.', figure: 'The sender', say: 'is liable for a false claim for federal money if they knew or recklessly ignored the truth. An honest mistake is neither. The law does not mention software.', fact: 'V5' },
   { when: 'After', place: 'The insurer’s answer', does: 'AI helps review the request.', figure: 'Six states', say: 'have a Medicare test that pays companies a share of the spending they prevent. Clinicians decide refusals.', fact: 'V6' },
 ];
 

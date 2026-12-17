@@ -1,6 +1,6 @@
 # Publishing and the contact form
 
-**In short:** the site is a folder of files served from clinx.org. Publishing is a deliberate act by a person. One small program runs on the host, for the contact form, for AI assistants that look things up in the open tables, and for the short address `/give`. It keeps no message and no question.
+**In short:** the site is a folder of files served from clinx.org. It is published only after every check has passed. One small program runs on the host, for the contact form, for AI assistants that look things up in the open tables, and for the short address `/give`. It keeps no message and no question.
 
 ## The host
 
@@ -16,14 +16,17 @@ The same file says how long a browser may keep each file: a year for the files u
 
 ## Nothing is published by accident
 
-There are two ways the site can be published, and each has a lock.
+There are three ways the site can be published, and each has a lock. Every way runs every check first,
+including the review of changed words and numbers (`reviews/README.md`), and stops if main or the last
+publish moved while it built.
 
 | Way | The lock |
 |---|---|
-| By hand: `.github/workflows/publish.yml` | A person starts it and types `publish clinx.org`. Every check runs first |
+| `.github/workflows/publish.yml` | Runs after every merge to main. A person can also start it by hand and type `publish clinx.org` |
 | The monthly refresh | Only after a full pass, and only when the repository variable `PUBLISH_ENABLED` is `true` |
+| The daily bills refresh | Only after a full pass, only when the tables changed, and only when the repository variable `BILLS_PUBLISH_ENABLED` is `true` |
 
-Both end in the same script, `scripts/deploy/publish.sh`. It installs one pinned publishing tool from the lock file in `deploy/`, kept apart from the site's own dependencies, and publishes `dist/`.
+All three end in the same script, `scripts/deploy/publish.sh`. It installs one pinned publishing tool from the lock file in `deploy/`, kept apart from the site's own dependencies, and publishes `dist/`.
 
 Around the publish, the same script asks IndexNow (Bing and others) to read the pages that are new since the live site ([Being found](being-found.md)). That needs no secret, and a failure there never stops a publish.
 

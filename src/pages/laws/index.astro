@@ -9,7 +9,7 @@ import '../../styles/scorecard.css';
 import '../../styles/laws.css';
 import Base from '../../layouts/Base.astro';
 import PageHead from '../../components/PageHead.astro';
-import { LAWS_HOME, getLaws, kindPath, lawsMapSvg, lawsOfKind, statesByLaws, lawsMapCards } from '../../lib/laws';
+import { LAWS_HOME, buildDay, checksSummary, getLaws, kindPath, lawsMapSvg, lawsOfKind, statesByLaws, lawsMapCards } from '../../lib/laws';
 
 const laws = getLaws();
 const { withLaws } = statesByLaws(laws);
@@ -54,6 +54,7 @@ const arrow = 'M3 9h12M10 4l5 5-5 5';
         }
       </ul>
       <p class="law-index-note">A law that does two things is counted under both.</p>
+      <p class="law-index-note">{checksSummary(laws, buildDay())}</p>
     </div>
     <div class="note law-advice">
       <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" stroke="currentColor" stroke-width="2" /><path d="M10 9v5M10 6v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>

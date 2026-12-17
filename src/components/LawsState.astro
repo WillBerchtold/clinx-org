@@ -11,7 +11,7 @@ import Base from '../layouts/Base.astro';
 import PageHead from './PageHead.astro';
 import StatePages from './StatePages.astro';
 import { formatDate } from '../lib/data';
-import { LAWS_HOME, getLaws, kindPath, lawName, lawsMapSvg, lawsOf, lawsPath, ownerOf, savedTextUrl, type Law, lawsMapCards } from '../lib/laws';
+import { LAWS_HOME, buildDay, checkSentence, getLaws, kindPath, lawName, lawsMapSvg, lawsOf, lawsPath, ownerOf, savedTextUrl, type Law, lawsMapCards } from '../lib/laws';
 import { numberWordCap } from '../lib/site';
 import { billsPath, getBills } from '../lib/bills';
 import { STATE_REGISTRY, type StateTile } from '../lib/states';
@@ -21,6 +21,7 @@ interface Props {
 }
 const { state } = Astro.props;
 const laws = getLaws();
+const today = buildDay();
 const own = lawsOf(laws, state.code);
 const labelOf = new Map(laws.kinds.map((k) => [k.kind, k.label]));
 const entry = STATE_REGISTRY[state.code];
@@ -130,7 +131,7 @@ const pdf = (form: string): string => (form.includes('pdf') ? ' (PDF)' : '');
                 </li>
               )}
               <li class="law-saved">
-                Last checked {formatDate(law.retrieved)}.{' '}
+                {checkSentence(law, today)}{' '}
                 <a href={savedTextUrl(laws, law.sourceText)}>Saved copy of the text<span class="visually-hidden"> of {lawName(law)}</span></a>
                 {law.moreText && (
                   <>

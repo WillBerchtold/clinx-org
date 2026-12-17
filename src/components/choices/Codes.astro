@@ -4,11 +4,18 @@ import { makeCopy, sampleBytes } from '../../scripts/cleaner-copy/engine/index.j
 const copy = await makeCopy(sampleBytes(), 'workbook', { code: { Claims: ['E'] } });
 const legend = copy.legend.find((g) => g.label === 'Payer');
 if (!legend?.entries.length) throw new Error('No payer codes in the sample workbook');
+// The tool draws which payer gets which code by chance, so each run pairs them differently. The card
+// shows one such pairing, the same on every build: the payers A to Z, given the codes in order.
+const codes = legend.entries.map((e) => e.code).sort((a, b) => a.length - b.length || a.localeCompare(b, 'en'));
+const pairs = legend.entries
+  .map((e) => e.original)
+  .sort((a, b) => a.localeCompare(b, 'en'))
+  .map((original, i) => ({ original, code: codes[i]! }));
 ---
 <p class="k-choice-caption"><b>Sample claims</b> Coded copy</p>
 <div class="k-choice-codes">
   <div><span>{legend.label}</span><span>In the copy</span></div>
-  {legend.entries.slice(0, 3).map(({ original, code }) => (
+  {pairs.slice(0, 3).map(({ original, code }) => (
     <div>
       <span>{original}</span>
       <span class="k-choice-to" aria-hidden="true"></span>

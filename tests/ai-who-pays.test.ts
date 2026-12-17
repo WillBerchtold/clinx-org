@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { MAKERS, type Piece } from '../src/lib/ai-samples';
-import { CENTERS, CLAIMS, FACTS, HELD_SUITS, INSURANCE, OWED, PAIRS, SOURCES, SUITS, factHref, said, type Fact, type FactId } from '../src/lib/ai-who-pays';
+import { BACK, CENTERS, CLAIMS, FACTS, HELD_SUITS, INSURANCE, INTRO, OWED, PAIRS, SCOPE, SOURCES, SUITS, WAYS, factHref, said, type Fact, type FactId } from '../src/lib/ai-who-pays';
 
 const facts = Object.entries(FACTS) as [FactId, Fact][];
 const texts = (p: Piece): string => (typeof p === 'string' ? p : 'mark' in p ? p.mark : p.cut);
@@ -22,6 +22,10 @@ describe('who pays when AI goes wrong', () => {
   it('uses every document and every fact it lists', () => {
     const used = new Set<string>([
       ...CLAIMS.flatMap((c) => c.facts),
+      ...BACK,
+      ...WAYS.flatMap((w) => w.facts),
+      ...INTRO,
+      ...Object.values(SCOPE).map((s) => s.fact),
       ...PAIRS.flatMap((p) => [p.site, p.clause, ...p.facts]),
       ...OWED.flatMap((o) => o.facts),
       ...SUITS.flatMap((s) => s.facts),
@@ -48,6 +52,7 @@ describe('who pays when AI goes wrong', () => {
   it('puts the same questions to all five makers', () => {
     expect(PAIRS.map((p) => p.maker).sort()).toEqual(makers);
     expect(OWED.map((o) => o.maker)).toEqual(makers);
+    expect(BACK.map((f) => makers.find((m) => SOURCES[FACTS[f].source].href === MAKERS[m as keyof typeof MAKERS]))).toEqual(makers);
     for (const p of PAIRS) {
       expect(SOURCES[FACTS[p.site].source].name).toContain(`${p.maker} website`);
       expect(SOURCES[FACTS[p.clause].source].href).toBe(MAKERS[p.maker]);

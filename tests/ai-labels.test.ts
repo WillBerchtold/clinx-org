@@ -26,11 +26,11 @@ describe('the tool labels', () => {
 
   for (const l of LABELS) {
     const rows = l.contract.groups.flatMap((g) => g.rows);
-    const ids = [...rows.flatMap((r) => (r.id ? [r.id] : [])), ...l.trials.studies.map((s) => s.id), 'trials', 'label'];
+    const ids = [...rows.flatMap((r) => (r.id ? [r.id] : [])), ...l.trials.studies.map((s) => s.id), ...l.data.sides.map((d) => d.id), 'trials', 'label'];
 
     it(`${l.name}: every link in the label leads to a row, a study or a section on the page`, () => {
       expect(new Set(ids).size).toBe(ids.length);
-      const links = [l.head.lead, l.head.beside, ...l.head.found, ...l.user, ...l.makes].map((d) => d.href);
+      const links = [l.head.lead, l.head.beside, ...l.head.found, ...l.user, ...l.makes, l.ask].map((d) => d.href);
       for (const href of links) expect(ids.map((id) => `#${id}`)).toContain(href);
     });
 

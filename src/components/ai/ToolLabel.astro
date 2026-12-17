@@ -27,8 +27,10 @@ interface Props {
   party?: string;
   clinic: readonly Duty[];
   makes: readonly Duty[];
+  /** One question the public documents leave open, for the clinic to ask before signing. */
+  ask?: Duty;
 }
-const { name, kind, maker, terms, read, why, reader, lead, beside, found, party = 'Your clinic', clinic, makes } = Astro.props;
+const { name, kind, maker, terms, read, why, reader, lead, beside, found, party = 'Your clinic', clinic, makes, ask } = Astro.props;
 const sides = [{ title: `${party} agrees to`, duties: clinic }, { title: `${name} agrees to`, duties: makes }];
 ---
 
@@ -54,6 +56,12 @@ const sides = [{ title: `${party} agrees to`, duties: clinic }, { title: `${name
         </section>
       ))}
     </div>
+    {ask && (
+      <section class="ai-sides ai-ask" aria-labelledby="side-ask">
+        <h2 id="side-ask">Ask before you sign</h2>
+        <ul><li><a href={ask.href}><span>{ask.say}</span> <span>{ask.at}</span></a></li></ul>
+      </section>
+    )}
     <div class="ai-label-foot"><p data-k-why>{why}</p><p data-k-reader>{reader}</p></div>
   </div>
 </article>

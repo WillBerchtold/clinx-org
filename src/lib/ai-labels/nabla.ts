@@ -23,14 +23,15 @@ export const NABLA: Label = {
   party: 'Your clinic',
   user: [
     { say: 'Check everything the AI writes', at: 'Section 3.10', href: '#s3-10' },
-    { say: 'Get patients’ consent where the law requires it', at: 'Section 8', href: '#s8' },
+    { say: 'Let Nabla train its AI on de-identified data from your use', at: 'Section 9', href: '#data-b' },
     { say: 'Cover Nabla if someone sues over your use of it', at: 'Section 12', href: '#s12-clinic' },
   ],
   makes: [
     { say: 'Report a breach of patient data within 7 days', at: 'Appendix I, 5', href: '#a5' },
-    { say: 'Defend you if its product infringes a patent or copyright', at: 'Section 12', href: '#s12-nabla' },
+    { say: 'Defend you if its service infringes a patent, copyright, trademark or trade secret', at: 'Section 12', href: '#s12-nabla' },
     { say: 'Return or delete patient data, as you choose', at: 'Section 3.9', href: '#s3-9' },
   ],
+  ask: { say: 'If your main terms and the patient data agreement conflict, which one wins?', at: 'Section 16; Appendix I, 16', href: '#s16' },
   contract: {
     groups: [
       {
@@ -70,7 +71,7 @@ export const NABLA: Label = {
             note: 'These limits are made “to the fullest extent permitted by law”.',
           },
           {
-            id: 's12-nabla', title: 'Defends you if its product infringes a patent or copyright', at: 'Section 12',
+            id: 's12-nabla', title: 'Defends you if its service infringes a patent, copyright, trademark or trade secret', at: 'Section 12',
             words: ['Company agrees to ', { mark: 'defend you and your affiliates' }, ', against any third party claim', { cut: ' asserted, threatened, or brought against you or your affiliates', gap: ' …' }, ', and ', { mark: 'pay damages and reasonable costs' }, ' assessed against you', { cut: ' or your affiliates by a court of competent jurisdiction (or, at Company’s option, that are included in a settlement of such claim or action in accordance herewith)', gap: ' …' }, ', to the extent such claim arises from ', { mark: 'infringement by the Services' }, ' of such party’s copyrights, trademarks, trade secrets or patents', { cut: ' issued as of the Effective Date.', gap: ' …' }],
             note: 'The terms do not say whether the limit in section 11 applies to this.',
           },
@@ -89,7 +90,7 @@ export const NABLA: Label = {
       {
         title: 'If the two papers disagree',
         rows: [
-          { title: 'The agreement says it wins', at: 'Section 16', words: ['In case of inconsistency between the Agreement and the Business Associate Agreement, ', { mark: 'the terms of the Agreement shall prevail' }, '.'] },
+          { id: 's16', title: 'The agreement says it wins', at: 'Section 16', words: ['In case of inconsistency between the Agreement and the Business Associate Agreement, ', { mark: 'the terms of the Agreement shall prevail' }, '.'] },
           { title: 'The HIPAA addendum says it wins', at: 'Appendix I, section 16', words: ['In case of contradiction between the terms of this BAA and any term of the Agreement, ', { mark: 'the terms of this BAA will prevail' }, ' if it does not conflict with applicable laws.'] },
         ],
       },
@@ -147,6 +148,6 @@ export const NABLA: Label = {
   },
   missing: {
     looked: ['Which of the two privacy policies on Nabla’s page applies to whom', 'Who paid for the licenses in the UCLA trial', 'Who funded the OHSU trial: its summary does not say', 'What large health systems negotiate in private'],
-    notYet: ['FDA status', 'What Nabla claims in its advertising', 'Whether Nabla disputes anything here'],
+    notYet: ['Its trust center', 'FDA status', 'What Nabla claims in its advertising', 'Whether Nabla disputes anything here'],
   },
 };

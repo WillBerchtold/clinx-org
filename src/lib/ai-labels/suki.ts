@@ -14,8 +14,8 @@ export const SUKI: Label = {
   href: TERMS,
   source: 'Suki Terms of Service',
   head: {
-    lead: { figure: 'Work orders', href: '#s7', say: 'Its terms limit each side’s direct damages to what the clinic paid “under the applicable SOW” in the 12 months before a claim. An SOW is defined as professional services, such as integration.' },
-    beside: { title: 'Outside the limit', href: '#s7', say: 'The clinic’s fees, each side’s duty to cover the other, confidentiality, and the license rules, which bind only the clinic.' },
+    lead: { figure: 'Work-order fees', href: '#s7', say: 'Its terms limit each side’s direct damages to what the clinic paid “under the applicable SOW” (statement of work) in the 12 months before a claim. The terms define an SOW as covering professional services, such as integration.' },
+    beside: { title: 'Duties to cover each other are uncapped', href: '#s7', say: 'The clinic’s fees, each side’s duty to cover the other, confidentiality, and the license rules, which bind only the clinic.' },
     found: [
       { figure: '31% against 20%', say: 'Reviewers found invented content in 31% of Suki’s notes and 20% of doctors’ notes. They still preferred Suki’s, 47% to 39%. Every author has ties to Suki.', href: '#frontiers' },
     ],
@@ -23,7 +23,7 @@ export const SUKI: Label = {
   party: 'Your clinic',
   user: [
     { say: 'Verify every transcript and report', at: 'Section 2.6(c)', href: '#s2-6c' },
-    { say: 'Give notices, get consents and follow recording laws', at: 'Section 2.6(d)', href: '#s2-6d' },
+    { say: 'Let Suki use customer data to train its models', at: 'Section 4.1', href: '#data-a' },
     { say: 'Defend Suki against outside claims tied to your data or misuse, outside the limit', at: 'Section 6.2', href: '#s6-2' },
   ],
   makes: [
@@ -31,6 +31,7 @@ export const SUKI: Label = {
     { say: 'Promise it works as documented; the only remedy is reasonable efforts to fix reported errors', at: 'Section 5.2', href: '#s5-2' },
     { say: 'Certify it destroyed patient data when the contract ends', at: 'Section 8.3', href: '#s8-3' },
   ],
+  ask: { say: 'Will you train your models on our patients’ data? If so, is it de-identified first, can we opt out, and where does the contract say so?', at: 'Section 4.1', href: '#data-a' },
   contract: {
     groups: [
       {
@@ -140,10 +141,10 @@ export const SUKI: Label = {
         ],
       },
     ],
-    note: ['The terms say the clinic “exclusively owns” its customer data. Suki may also compile usage figures “for Suki’s internal use and other purposes”. Source: ', { a: 'Suki Terms of Service', href: TERMS }, ', sections 2, 4 and 8.'],
+    note: ['The terms say the clinic “exclusively owns” its customer data. Suki’s HIPAA addendum, which we have not seen, may limit the use of patient data for training. Suki may also compile usage figures “for Suki’s internal use and other purposes”. Source: ', { a: 'Suki Terms of Service', href: TERMS }, ', sections 2, 4 and 8.'],
   },
   missing: {
     looked: ['A date on the terms', 'In these terms, a time limit for reporting a breach of patient data', 'In these terms, which courts hear a dispute, or any arbitration'],
-    notYet: ['Suki’s HIPAA addendum', 'Its order forms and statements of work, which set the fees', 'Its privacy policy', 'FDA status', 'Whether Suki disputes anything here'],
+    notYet: ['Suki’s HIPAA addendum', 'Its trust center: our saved copy holds only its title', 'Its order forms and statements of work, which set the fees', 'Its privacy policy', 'FDA status', 'Whether Suki disputes anything here'],
   },
 };

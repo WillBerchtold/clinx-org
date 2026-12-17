@@ -22,7 +22,7 @@ export const FREED: Label = {
   },
   party: 'Your clinic',
   user: [
-    { say: 'Promise it has all needed consents, including written consent to record, and show copies on request', at: 'Section 16', href: '#s16' },
+    { say: 'Let Freed train its AI on your data if you consent in settings, and on de-identified data without that consent', at: 'Section 7', href: '#data-a' },
     { say: 'Cover Freed for claims, including over your own negligence', at: 'Section 17', href: '#s17' },
     { say: 'Keep records from federally covered substance-use programs out of Freed', at: 'Section 16', href: '#s16-part2' },
   ],
@@ -31,6 +31,7 @@ export const FREED: Label = {
     { say: 'Leave you the owner of your data and its notes', at: 'Section 7', href: '#s7' },
     { say: 'Delete recordings once processed, if you choose', at: 'Section 8', href: '#s8' },
   ],
+  ask: { say: 'Are recordings deleted by default, or do we have to choose that setting?', at: 'Section 8', href: '#s8' },
   contract: {
     groups: [
       {

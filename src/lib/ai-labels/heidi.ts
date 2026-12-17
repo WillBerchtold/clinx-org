@@ -17,7 +17,7 @@ export const HEIDI: Label = {
   source: 'Heidi Terms of Use',
   head: {
     lead: { figure: '12 months of fees', href: '#s12-3', say: 'Its terms limit each side’s liability to the fees paid in the 12 months before, or $100 on a free plan or trial.' },
-    beside: { title: 'Outside the limit', href: '#s12-3', say: 'Your payments and your duty to cover Heidi, either side’s willful misconduct or fraud, and what the law does not let be limited.' },
+    beside: { title: 'Your duty to cover Heidi is uncapped', href: '#s12-3', say: 'Also outside the limit: your payments, either side’s willful misconduct or fraud, and what the law does not let be limited.' },
     found: [
       { figure: '1.2 minutes less', say: 'per note after clinicians enrolled, in a study of 902 in Boston. It was not a randomized trial, and one author works at Heidi.', href: '#boston' },
     ],
@@ -25,7 +25,7 @@ export const HEIDI: Label = {
   party: 'Your clinic',
   user: [
     { say: 'Review and verify every output before using it', at: 'Section 7.1', href: '#s7-1' },
-    { say: 'Hold the consents the law requires, including to record', at: 'Section 5.2', href: '#s5-2' },
+    { say: 'On a free plan, let Heidi train its models on de-identified content', at: 'Section 4.3', href: '#s4-3' },
     { say: 'Cover Heidi for patient claims and your breaches, except to the extent Heidi’s negligence caused them', at: 'Section 13', href: '#s13' },
   ],
   makes: [
@@ -33,6 +33,7 @@ export const HEIDI: Label = {
     { say: 'Never sell patient information or train AI on it', at: 'BAA 2.6', href: '#baa-2-6' },
     { say: 'Refund prepaid fees if you leave over a harmful change', at: 'Section 14.2', href: '#s14-2' },
   ],
+  ask: { say: 'Will you defend us if someone claims your product infringes a patent or copyright?', at: 'Section 13', href: '#s13' },
   contract: {
     groups: [
       {
@@ -49,7 +50,7 @@ export const HEIDI: Label = {
           {
             id: 's13', title: 'Covers Heidi for patient claims and its own breaches, except to the extent of Heidi’s negligence', at: 'Section 13',
             words: ['You will ', { mark: 'indemnify and hold harmless Heidi' }, ' and its related bodies corporate from and against third-party claims, liabilities and expenses (including reasonable legal fees) arising from: (a) ', { mark: 'any claim by a patient relating to your acts or omissions' }, '; (b) your breach of law or professional obligations in connection with the Platform; or (c) your use of the Platform in violation of these Terms, ', { mark: 'except' }, ', in each case, to the extent caused by ', { mark: 'Heidi’s negligence, unlawful conduct or wilful misconduct' }, '.'],
-            note: 'The limit in section 12.3 does not apply to this duty.',
+            note: 'The limit in section 12.3 does not apply to this duty. The duty runs one way: we found no promise in Heidi’s terms, product terms or business associate agreement to defend a clinic against a claim that the product infringes someone’s patent or copyright.',
           },
           {
             id: 's16-3', title: 'Takes disputes to arbitration', at: 'Section 16.3',
@@ -164,6 +165,6 @@ export const HEIDI: Label = {
   },
   missing: {
     looked: ['In these terms, any promise by Heidi to defend you against outside claims', 'What large health systems negotiate in private'],
-    notYet: ['Its data processing terms', 'Its usage policy and product terms', 'FDA status', 'Whether Heidi disputes anything here'],
+    notYet: ['Its data processing terms', 'Its usage policy', 'Any master agreement that sets a higher limit', 'FDA status', 'Whether Heidi disputes anything here'],
   },
 };

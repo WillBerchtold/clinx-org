@@ -95,6 +95,7 @@ const PRINTED_LABELS = [
   // A tool label quotes the maker's terms word for word, with any words it leaves out shown on request. Abridge's
   // section 15(e) says it will pay "the highest of the following", which the label leaves out of the quotation.
   { page: '/preview/ai/labels/abridge/index.html', phrase: 'Abridge will pay you the highest of the following:' },
+  { page: '/preview/ai/labels/abridge/index.html', phrase: 'pay the award, its last offer or $1,000, whichever is highest' },
 ];
 // A bill's own words (its title, the passage quoted from its text, its latest step, its sponsor) are shown as the
 // legislature printed them on the bills pages. Where one of them holds a word this check bans, exactly that text is

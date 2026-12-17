@@ -83,4 +83,8 @@ export interface Label {
     note: Rich;
   };
   missing: { looked: readonly string[]; notYet: readonly string[] };
+  /** One question the public documents leave open, asked at the foot of the card. */
+  ask: { say: string; at: string; href: string };
+  /** Replaces the card's footer note when this label needs its own. */
+  why?: string;
 }

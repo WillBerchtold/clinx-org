@@ -15,22 +15,24 @@ export const ABRIDGE: Label = {
   source: 'Abridge Clinician Terms of Use',
   head: {
     lead: { figure: '$1,000 or more', href: '#s13', say: 'Its terms limit its liability to $1,000 or the amount paid or payable to Abridge in the past 12 months, whichever is more.' },
-    beside: { title: 'No published tests', href: '#s2e', say: 'Its terms bar a clinician from publishing test results or comparisons from using it without Abridge’s written consent.' },
+    beside: { title: 'No sharing your results', href: '#s2e', say: 'Its terms bar a clinician from publishing or sharing test results from using it, including comparisons with other tools, unless Abridge agrees in writing.' },
     found: [
       { figure: '22 minutes less', say: 'a day on notes, in a randomized trial of 66 practitioners. Likely range: 10 to 33 minutes.', href: '#wisconsin' },
     ],
   },
   party: 'The clinician',
+  why: 'These are its public terms for clinicians. A hospital’s own contract, and the patient data agreement we have not seen, may promise more.',
   user: [
     { say: 'Get your patients’ consent for Abridge to process their data', at: 'Section 2(a)', href: '#s2a' },
     { say: 'Defend Abridge against claims over your breach of these terms', at: 'Section 12', href: '#s12' },
-    { say: 'Publish no test results or comparisons without its consent', at: 'Section 2(e)', href: '#s2e' },
+    { say: 'Take any dispute to binding arbitration, unless you opt out by email within 30 days of first accepting the terms', at: 'Section 15', href: '#s15' },
   ],
   makes: [
-    { say: 'Work in a professional manner, as its documents describe', at: 'Section 11(b)', href: '#s11b' },
-    { say: 'Keep your confidential information confidential', at: 'Section 8(c)', href: '#s8c' },
-    { say: 'Pay at least $1,000 if you win in arbitration', at: 'Section 15(e)', href: '#s15e' },
+    { say: 'Make the product work largely as its user guide describes', at: 'Section 11(b)', href: '#s11b' },
+    { say: 'Pay back your arbitration filing fee on claims up to $10,000', at: 'Section 15(f)', href: '#s15f' },
+    { say: 'If you win in arbitration, pay the award, its last offer or $1,000, whichever is highest', at: 'Section 15(e)', href: '#s15e' },
   ],
+  ask: { say: 'Which of these terms does our hospital’s or clinic’s own contract change?', at: 'Section 2(c)', href: '#s2c' },
   contract: {
     groups: [
       {
@@ -92,9 +94,14 @@ export const ABRIDGE: Label = {
             note: 'For a change that materially alters a clinician’s rights, Abridge will use “commercially reasonable efforts” to notify by email or text. A clinician may reject a later change to the arbitration clause within 30 days, in section 16; the account then ends and the old clause stays.',
           },
           {
-            id: 's15e', title: 'Pays at least $1,000 if the clinician wins in arbitration', at: 'Section 15(e)',
-            words: [{ cut: 'If the dispute is finally resolved through arbitration in Your favor, Abridge will pay you the highest of the following: ', gap: '… ' }, '(i) the amount awarded by the arbitrator, if any; (ii) the last written settlement amount offered by Abridge in settlement of the dispute prior to the arbitrator’s award; or (iii) ', { mark: '$1,000' }, '.'],
-            note: 'If an arbitration is decided in the clinician’s favor, Abridge pays whichever of these three is more. It also repays the filing fee for claims up to $10,000, in section 15(f).',
+            id: 's15e', title: 'Pays the award, its last offer or $1,000 to a clinician who wins in arbitration', at: 'Section 15(e)',
+            words: ['If the dispute is finally resolved through arbitration in Your favor, ', { mark: 'Abridge will pay you the highest of the following:' }, ' (i) the amount awarded by the arbitrator, if any; (ii) the last written settlement amount offered by Abridge in settlement of the dispute prior to the arbitrator’s award; or (iii) ', { mark: '$1,000' }, '.'],
+            note: 'Whichever of the three is more is what Abridge pays.',
+          },
+          {
+            id: 's15f', title: 'Repays the filing fee unless the claim is over $10,000', at: 'Section 15(f)',
+            words: ['If You commence arbitration in accordance with these Terms, ', { mark: 'Abridge will reimburse You for Your payment of the filing fee' }, ', unless Your claim is for more than $10,000', { cut: ', in which case the payment of any fees will be decided by the AAA Rules', gap: ' …' }, '.'],
+            note: 'If the arbitrator finds a claim, or the relief it seeks, frivolous or brought for an improper purpose, the AAA’s rules decide all fees, and the clinician repays what Abridge paid that was the clinician’s to pay. For a claim of $10,000 or less, the clinician may choose a hearing by documents, by telephone, or in person in their own county.',
           },
         ],
       },

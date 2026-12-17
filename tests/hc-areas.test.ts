@@ -396,7 +396,7 @@ describe('the administrative sites, the designations with no state and the lengt
     for (const code of lib.stateCodes()) expect(lib.listedChanges(lib.getState(code).changes).shown.some((v) => v.kind === lib.RETIRED_KIND)).toBe(false);
   });
 
-  it('lists at most 250 changes on a page, newest first, and counts all the others', () => {
+  it('lists at most 200 changes on a page, in table order, and counts all the others', () => {
     for (const code of lib.stateCodes()) {
       const rows = lib.getState(code).changes;
       const { total, shown } = lib.listedChanges(rows);

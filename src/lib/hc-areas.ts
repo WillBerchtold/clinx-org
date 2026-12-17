@@ -305,9 +305,9 @@ export function changeViews(rows: readonly ChangeRow[]): ChangeView[] {
 /** The kind of change for a site whose kind HRSA's file no longer carries (in December 2026, the administrative sites). */
 export const RETIRED_KIND = 'site kind no longer listed by HRSA';
 /** How many changes a state's page lists at most; the state's download holds them all. */
-export const SHOWN_CHANGES = 250;
+export const SHOWN_CHANGES = 200;
 
-/** The changes a state's page lists: every row except the sites of a kind HRSA's file no longer carries, newest first, at most SHOWN_CHANGES. */
+/** The changes a state's page lists: every row except the sites of a kind HRSA's file no longer carries, in table order, at most SHOWN_CHANGES. */
 export function listedChanges(rows: readonly ChangeRow[]): { total: number; shown: ChangeView[] } {
   const listed = rows.filter((r) => r.kind !== RETIRED_KIND);
   return { total: listed.length, shown: changeViews(listed).slice(0, SHOWN_CHANGES) };

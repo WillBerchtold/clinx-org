@@ -19,11 +19,14 @@ const name = stateName(code);
 // The registry lists the law first, then the state's own pages and files.
 const [law, source] = STATE_REGISTRY[code]?.sources ?? [];
 const due = nextDue(getCalendar(), code);
-const rows: LinkRow[] = [
-  ...(law ? [{ href: law.href, title: `The law: ${law.label}`, say: "A law on the books, not a bill. Opens its text on the state's own site." }] : []),
-  ...(due ? [{ href: calendarPath(code), title: `Next report due: ${due.date}`, say: `Opens ${name} on the 340B calendar, with the report that is due and the law it is under.` }] : []),
-  ...(source ? [{ href: source.href, title: `Official source: ${source.label}`, say: 'Where the state makes public what this page reads.' }] : []),
+const parts: { what: string; row: LinkRow }[] = [
+  ...(law ? [{ what: 'the law', row: { href: law.href, title: `The law: ${law.label}`, say: "A law on the books, not a bill. Opens its text on the state's own site." } }] : []),
+  ...(due ? [{ what: 'the next report due', row: { href: calendarPath(code), title: `Next report due: ${due.date}`, say: `Opens ${name} on the 340B calendar, with the report that is due and the law it is under.` } }] : []),
+  ...(source ? [{ what: 'the official source', row: { href: source.href, title: `Official source: ${source.label}`, say: 'Where the state makes public what this page reads.' } }] : []),
 ];
+// The list's name says only what it holds: a state with no date on the calendar has no "next report due".
+const whats = parts.map((p) => p.what);
+const label = `${name}: ${whats.length > 1 ? `${whats.slice(0, -1).join(', ')} and ${whats.at(-1)}` : whats[0]}`;
 ---
 
-{rows.length > 0 && <KLinks label={`${name}: the law, the next report due and the official source`} rows={rows} />}
+{parts.length > 0 && <KLinks label={label} rows={parts.map((p) => p.row)} />}

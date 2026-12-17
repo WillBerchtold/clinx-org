@@ -106,6 +106,12 @@ against. No page carries a correction note, a "Corrections" section or a link to
 
 Parts are in `src/components/kit/`, styles in `src/styles/kit.css`, types and helpers in `src/lib/kit.ts`.
 
+A rule goes in the narrowest sheet that serves it. The kit's sheets hold what every page with that part
+needs. A rule for one page, or for a few, goes in a sheet only those pages import, named for what it
+styles: `hc-records-find.css` holds the records list's finder, `cleaner-copy-chooser.css` Cleaner Copy's
+file step. A change to a sheet many pages load asks each of those pages to be reviewed again, though most
+of them show nothing new.
+
 | Part | Holds |
 |---|---|
 | `KPage` | The frame: head, findings, controls, lead figure, sections, downloads, side panel |
@@ -119,7 +125,7 @@ Parts are in `src/components/kit/`, styles in `src/styles/kit.css`, types and he
 | `KNoted` | Any block with a note one fixed gap below it |
 | `KDownloads` | Named, dated files, and one sentence that the files keep figures as filed. A file may carry its `sha256`, shown as one fixed-width line under it; a long list is split into `groups`, each with a heading and a note. A file's row and a group's heading may carry an address (`id`) for links from other pages, each used once on the page; a row reached by its address is marked with an edge. A group's heading may link to the page of this site that tells more of its files (`href`) |
 | `KLinks`, `KSplit`, `KFacts` | Ruled rows of links; words beside what they point at; the facts of one record |
-| `KChoice` | Two to four main choices. Each card is one link, led by a sample drawn from the destination’s data, with its name, one sentence and a named action. The first card leads the group. |
+| `KChoice` | Two to four main choices. Each card is one link, led by a sample drawn from the destination’s data, with its name, one sentence and a named action. The first card leads the group. The link’s name is its action, which names the card’s subject; its sentence and the sample’s text (its caption and drawing’s text equivalent) are the link’s description. |
 | `KActions` | One to three links drawn as buttons, the first the main one. One height; on a phone each takes the row |
 | `KTag`, `KTagKey` | A small label on a thing ("Draft", "Estimated", "Firm", a bill's status) in one of four tones, and the one line that says what each tag on the page means. A row of `KLinks` and a value of `KFacts` take a `tag` |
 | `KCode` | An address, a command or a snippet to copy: fixed-width, wraps inside its frame, labelled. The Copy button is drawn only when its script runs. A word or two of code in a sentence or a cell is `<code>` (a table cell says `mono`) |

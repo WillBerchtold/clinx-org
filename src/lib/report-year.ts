@@ -173,13 +173,19 @@ export interface NextDue {
   link: string;
 }
 
+/** The day the site is built (YYYY-MM-DD, UTC). */
+export const BUILD_DAY = new Date().toISOString().slice(0, 10);
+
 /**
- * The first day a report is due in one state on or after the day the calendar table was put together,
- * read from the table as it stands. None when the table lists no such day: nothing is worked out from a law.
+ * The first day a report is due in one state on or after both the day the calendar table was put
+ * together and the day the site is built, read from the table as it stands. So a table that has gone
+ * stale never offers a passed day as the next one. None when the table lists no such day: nothing is
+ * worked out from a law, and the page leaves the row out.
  */
-export function nextDue(data: CalendarData, code: string): NextDue | undefined {
+export function nextDue(data: CalendarData, code: string, today: string = BUILD_DAY): NextDue | undefined {
+  const from = today > data.retrieved ? today : data.retrieved;
   const next = data.events
-    .filter((e) => e.kind === 'report due' && e.place === code && e.day >= data.retrieved)
+    .filter((e) => e.kind === 'report due' && e.place === code && e.day >= from)
     .sort((a, b) => a.day.localeCompare(b.day) || a.eventId.localeCompare(b.eventId))[0];
   return next ? { day: next.day, date: formatDate(next.day), report: reportWords(next.what), link: next.link } : undefined;
 }

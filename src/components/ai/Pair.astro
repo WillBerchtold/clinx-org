@@ -1,6 +1,6 @@
 ---
 /** One maker's website line beside the clause on the same work: two documents, joined at a seam. */
-import { FACTS, SOURCES, factHref, type FactId, type Pair } from '../../lib/ai-who-pays';
+import { FACTS, SCOPE, SOURCES, factHref, type FactId, type Pair } from '../../lib/ai-who-pays';
 import Words from './Words.astro';
 
 interface Props {
@@ -14,12 +14,14 @@ const sheet = (id: FactId, kind: 'site' | 'terms') => {
 };
 const sheets = [sheet(pair.site, 'site'), sheet(pair.clause, 'terms')];
 const id = pair.maker.toLowerCase();
+const scope = SCOPE[pair.maker];
 ---
 
 <article class="ai-pair" id={id} aria-labelledby={`${id}-h`}>
   <div class="ai-pair-say">
     <p>{pair.maker}</p>
     <h3 id={`${id}-h`}>{pair.title}</h3>
+    {scope.limited && <p class="ai-pair-scope">{scope.say}</p>}
   </div>
   <div class="ai-sheets">
     {sheets.map((s) => (

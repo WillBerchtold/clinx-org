@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { MAKERS, type Piece } from '../src/lib/ai-samples';
-import { CENTERS, CLAIMS, FACTS, HELD_SUITS, INSURANCE, OWED, PAIRS, SOURCES, SUITS, factHref, said, type Fact, type FactId } from '../src/lib/ai-who-pays';
+import { BACK, CENTERS, CLAIMS, FACTS, HELD_SUITS, INSURANCE, INTRO, OWED, PAIRS, SCOPE, SOURCES, SUITS, WAYS, factHref, said, type Fact, type FactId } from '../src/lib/ai-who-pays';
 
 const facts = Object.entries(FACTS) as [FactId, Fact][];
 const texts = (p: Piece): string => (typeof p === 'string' ? p : 'mark' in p ? p.mark : p.cut);
@@ -22,6 +22,10 @@ describe('who pays when AI goes wrong', () => {
   it('uses every document and every fact it lists', () => {
     const used = new Set<string>([
       ...CLAIMS.flatMap((c) => c.facts),
+      ...BACK,
+      ...WAYS.flatMap((w) => w.facts),
+      ...INTRO,
+      ...Object.values(SCOPE).map((s) => s.fact),
       ...PAIRS.flatMap((p) => [p.site, p.clause, ...p.facts]),
       ...OWED.flatMap((o) => o.facts),
       ...SUITS.flatMap((s) => s.facts),
@@ -48,13 +52,14 @@ describe('who pays when AI goes wrong', () => {
   it('puts the same questions to all five makers', () => {
     expect(PAIRS.map((p) => p.maker).sort()).toEqual(makers);
     expect(OWED.map((o) => o.maker)).toEqual(makers);
+    expect(BACK.map((f) => makers.find((m) => SOURCES[FACTS[f].source].href === MAKERS[m as keyof typeof MAKERS]))).toEqual(makers);
     for (const p of PAIRS) {
       expect(SOURCES[FACTS[p.site].source].name).toContain(`${p.maker} website`);
       expect(SOURCES[FACTS[p.clause].source].href).toBe(MAKERS[p.maker]);
     }
   });
 
-  it('keeps a suit known only from reports off the page', () => {
+  it('keeps a suit whose claims have not been read off the page', () => {
     const shown = JSON.stringify([SUITS, FACTS, SOURCES]) + page;
     for (const h of HELD_SUITS) {
       expect(SUITS.map((s) => s.id)).not.toContain(h.id);
@@ -63,8 +68,14 @@ describe('who pays when AI goes wrong', () => {
     expect(page).not.toContain('HELD_SUITS');
   });
 
-  it('does not say what a complaint alleges when only its docket was read', () => {
-    for (const s of SUITS) if (s.alleged === undefined) expect(s.facts.every((f) => SOURCES[FACTS[f].source].short === 'Docket'), s.id).toBe(true);
-    expect(SUITS.filter((s) => s.alleged === undefined).map((s) => s.id)).toEqual(['sharp', 'dayton']);
+  it('says what each suit alleges from a paper that says it, never from a docket alone', () => {
+    for (const s of SUITS) {
+      expect(s.alleged.trim().length, s.id).toBeGreaterThan(0);
+      expect(s.facts.some((f) => SOURCES[FACTS[f].source].short !== 'Docket'), s.id).toBe(true);
+    }
+  });
+
+  it('links words that are in the sentence', () => {
+    for (const w of WAYS) if (w.link) expect(w.today.split(w.link.words).length, w.wrong).toBe(2);
   });
 });

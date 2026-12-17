@@ -15,9 +15,12 @@ import Insurance from '../../../../components/ai/Insurance.astro';
 import Pair from '../../../../components/ai/Pair.astro';
 import { LABELS, labelHref } from '../../../../lib/ai-labels';
 import { dayOf } from '../../../../lib/ai-samples';
-import { CENTERS, FACTS, OWED, PAIRS, READ, SOURCES, SUITS, TESTS, UNSEEN, factHref, type SourceKey } from '../../../../lib/ai-who-pays';
+import { CENTERS, FACTS, OWED, PAIRS, READ, SCOPE, SOURCES, SUITS, TESTS, UNSEEN, WAYS, factHref, type SourceKey } from '../../../../lib/ai-who-pays';
 
 const day = dayOf(READ);
+/** A row's sentence with its link in place. The words are ours, from WAYS, and hold no markup. */
+const linked = ({ today, link }: (typeof WAYS)[number]) =>
+  link ? { text: today, marked: today.replace(link.words, `<a href="${factHref(FACTS[link.fact])}">${link.words}</a>`) } : today;
 const labels = [...LABELS].sort((a, b) => a.name.localeCompare(b.name));
 const made = (key: SourceKey): string => {
   const s = SOURCES[key];
@@ -42,26 +45,41 @@ const documents = (Object.keys(SOURCES) as SourceKey[]).map((key) => ({
     slot="head"
     title="Who pays when AI goes wrong?"
     trail={[{ label: 'AI in Healthcare', href: '/preview/ai/' }, { label: 'Who pays' }]}
-    why="Five companies publish the terms on which clinics can use their AI note-takers. None of the five promises to cover a patient’s claim over a wrong note or a recording made without consent. Each limits what the company owes, and each leaves any patient consent to the clinic or its clinicians."
-    reader="Clinic managers, clinic staff and reporters"
-    use="can check each line here against the document it came from."
-  >
-    <p class="k-note">Sample for review. Facts not yet checked for publishing.</p>
-  </KHead>
+    why="AI can go wrong for a clinic and its patients in at least five ways. None of the rulings we read decides who pays when the AI itself was at fault. The contracts say more. If a patient sues over a wrong note, or a visit recorded without consent, none of the five note-taker makers whose published terms we read promises to cover the clinic."
+    reader="Sample for review."
+    use="Facts not yet checked for publishing."
+  />
 
-  <KNoted>
-    <Carry />
-    <Fragment slot="note">To “cover” is to defend the clinic or pay what it is made to pay. A gap in the terms does not settle who pays: that can turn on the facts, the state’s law and a court. These are published terms, read {day}. A large system may have negotiated others.</Fragment>
-  </KNoted>
+  <KSection id="ways" title="Five ways it can go wrong">
+    <KTable
+      id="answers"
+      title="Who answers when AI goes wrong"
+      quiet
+      columns={[
+        { key: 'wrong', label: 'What goes wrong', kind: 'words' },
+        { key: 'today', label: 'Who answers today', kind: 'words' },
+        { key: 'open', label: 'What nobody can say yet', kind: 'words' },
+      ]}
+      rows={WAYS.map((w) => ({ wrong: { text: w.wrong }, today: linked(w), open: w.open }))}
+      source={{ href: '#sources', label: 'the contracts, court papers and law listed below', date: `read ${day}` }}
+    />
+  </KSection>
 
-  <KSection id="words" title="The website beside the contract" point="One line from each maker’s website, next to a clause in its published terms about the same work. Both can be true: a website describes a product, and a contract says who answers for it. The order ranks nothing.">
+  <KSection id="five" title="What five contracts say" point="To see what the contracts say, we read five. Each company’s AI listens to a visit and drafts the note. By their own websites, Abridge serves more than 300 health systems, Freed sells to clinicians from $39 a month, Heidi can be used free, Nabla is in more than 130 health organizations, and Suki also prepares orders.">
+    <KNoted>
+      <Carry />
+      <Fragment slot="note">To “cover” is to defend the clinic or pay what it is made to pay. A gap in the terms does not settle who pays: that can turn on the facts, the state’s law and a court. These are published terms. A large system may have negotiated others.</Fragment>
+    </KNoted>
+  </KSection>
+
+  <KSection id="words" title="The website beside the contract" point="One line from each maker’s website, next to a clause in its terms about the same work. Both can be true: a website describes a product, and a contract says who answers for it. The order ranks nothing. Bold is ours.">
     <KNoted>
       <div class="ai-pairs">{PAIRS.map((p) => <Pair pair={p} />)}</div>
       <Fragment slot="note">Some of these clauses are printed in capital letters. They are in ordinary letters here. A privacy agreement is what HIPAA calls a business associate agreement.</Fragment>
     </KNoted>
   </KSection>
 
-  <KSection id="owed" title="What each maker will owe, and who does the checking" point="The limits count different fees, over different months, with different exceptions. A bigger number is not always a better deal, so the makers are in alphabetical order and not ranked.">
+  <KSection id="owed" title="What each maker will owe, and who does the checking" point="Each maker limits what it owes, and each leaves any patient consent to the clinic or its clinicians. The limits count different fees over different months, so the makers are in alphabetical order and not ranked.">
     <KTable
       id="limits"
       title="Five sets of published terms"
@@ -74,7 +92,7 @@ const documents = (Object.keys(SOURCES) as SourceKey[]).map((key) => ({
         { key: 'consent', label: 'Who gets consent', kind: 'words' },
       ]}
       rows={OWED.map((o) => ({
-        maker: { text: o.maker, href: SOURCES[o.terms].href },
+        maker: { text: o.maker, href: SOURCES[o.terms].href, sub: SCOPE[o.maker].say },
         limit: { text: o.limit.say, sub: o.limit.at },
         covers: { text: o.covers.say, sub: o.covers.at },
         checks: { text: o.checks.say, sub: o.checks.at },
@@ -86,7 +104,7 @@ const documents = (Object.keys(SOURCES) as SourceKey[]).map((key) => ({
     </KTable>
   </KSection>
 
-  <KSection id="suits" title="Who has been sued" point="A maker can be sued directly. Otter.ai, which makes an AI note-taker for meetings, has been. In the two suits over recorded visits whose complaints we read, patients sued health systems and not the scribe’s maker.">
+  <KSection id="suits" title="Who has been sued" point="A maker can be sued directly. Otter.ai, which makes an AI note-taker for meetings, has been.">
     <KTable
       id="cases"
       title="Suits read in court papers"
@@ -100,7 +118,7 @@ const documents = (Object.keys(SOURCES) as SourceKey[]).map((key) => ({
       rows={SUITS.map((s) => ({
         name: { text: s.name, href: s.href, sub: s.court },
         sued: { text: s.sued, ...(s.also ? { sub: s.also } : {}) },
-        alleged: s.alleged ?? 'We have read the docket and not the complaint, so we do not say.',
+        alleged: s.alleged,
         stands: s.stands,
       }))}
       source={{ href: '#sources', label: 'court papers and dockets, linked from each case', date: `read ${day}` }}
@@ -109,12 +127,12 @@ const documents = (Object.keys(SOURCES) as SourceKey[]).map((key) => ({
     </KTable>
   </KSection>
 
-  <KSection id="insurance" title="Which insurance to ask" point="A clinic may be left with the bill, so the next question is which policy answers. We have not read any clinic’s policy. This shows where we would ask first, and where nobody should assume.">
+  <KSection id="insurance" title="Which insurance to ask" point="We have not read any clinic’s policy. This is where we would ask first.">
     <Insurance />
     <section class="ai-centers" id="health-centers" aria-labelledby="centers-h">
       <div class="k-block">
         <h3 id="centers-h">Health centers: courts disagree, and AI is untested</h3>
-        <p class="k-point">For health centers that qualify, the United States answers for malpractice claims in place of a private insurer. The law covers “personal injury, including death,” from “medical, surgical, dental, or related functions”. Whether that reaches claims about patient data is contested. The data rulings we read are all about hacked records. We found no ruling on an AI recording made during a visit. <a href={factHref(FACTS.C1)}>42 U.S.C. 233(a)</a></p>
+        <p class="k-point">For health centers the government has deemed covered, the United States stands in as the defendant for malpractice claims, in place of the center and its clinicians. Whether that reaches claims about patient data is contested, and the rulings on patient data we read are all about hacked records. We found no ruling on an AI recording made during a visit. <a href={factHref(FACTS.C1)}>42 U.S.C. 233(a) and (g)</a></p>
       </div>
       <div class="ai-data ai-reasons">
         {CENTERS.map((c) => (
@@ -133,7 +151,7 @@ const documents = (Object.keys(SOURCES) as SourceKey[]).map((key) => ({
     </dl>
     <div class="ai-unseen">
       <h3>What we could not see</h3>
-      <ul>{UNSEEN.map((u) => <li>{u}</li>)}</ul>
+      <p>{UNSEEN.join(' ')}</p>
     </div>
   </KSection>
 
@@ -142,13 +160,12 @@ const documents = (Object.keys(SOURCES) as SourceKey[]).map((key) => ({
     <ol class="ai-steps">
       <li><b>Find the agreement you signed.</b> Look for three clauses: the limit on liability, who covers whom, and who checks the notes. Set them beside <a href="/preview/ai/#labels">the maker’s label</a>.</li>
       <li><b>Put one question to the maker in writing.</b> If a patient sues us over a note your tool wrote, will you defend us? Keep the reply.</li>
-      <li><b>Put two to your insurers.</b> Are we covered for a wrong note that AI drafted? For a visit recorded without consent? Ask whether the policy leaves out AI. A health center should also ask about the federal cover, and what <a href={factHref(FACTS.C9)}>separate insurance</a> it needs.</li>
-      <li><b>Write down who checks each note</b> before it is signed, and how a patient is asked before a recording starts. A policy guide with wording for both is planned for this section.</li>
-      <li><b>Open the tool’s settings.</b> See whether recordings are kept, and for how long.</li>
+      <li><b>Put two to your insurers,</b> including whoever writes your general liability. Are we covered for a wrong note that AI drafted? For a visit recorded without consent? Ask whether any policy leaves out AI. A health center should also ask about the federal cover, and what <a href={factHref(FACTS.C9)}>separate insurance</a> it needs.</li>
+      <li><b>Write down who checks each note</b> before it is signed, and how a patient is asked before a recording starts. Check the tool’s settings for how long recordings are kept. A policy guide with wording is planned for this section.</li>
     </ol>
   </KSplit>
 
-  <KSection id="sources" title="Sources and dates" point="Every document was read on one day. Websites and terms change, so check the link before you rely on a line.">
+  <KSection id="sources" title="Sources and dates" point="Websites and terms change, so check the link before you rely on a line.">
     <KNoted>
       <KMoreList>
         <KMore title="Each document, its date and what we took from it" meta={`${documents.length} documents`}>

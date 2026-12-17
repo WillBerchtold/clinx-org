@@ -6,6 +6,8 @@
  * and a map of which states have one. Nothing here adds to
  * or changes what the table says.
  */
+import { parseCsv } from './csv';
+import { formatDate } from './data';
 import { REPOSITORIES } from './site';
 import { stateMapSvg, type MapCard } from './state-map';
 import { STATES, stateName, type StateTile } from './states';
@@ -45,7 +47,16 @@ export interface Law {
   moreUrl: string;
   moreText: string;
   retrieved: string;
+  /** The day the law's text was last compared with its saved text and found the same (ISO date). */
+  textChecked: string;
+  /** Who compared it: the dataset's monthly check, or a person, where the state's site does not allow automated checks. */
+  checkedBy: CheckedBy;
 }
+
+export type CheckedBy = 'machine' | 'by hand';
+
+/** After this many days without a check, a law's page says its text may have changed. */
+export const CHECK_DAYS = 45;
 
 export interface NotListed {
   state: string;
@@ -76,8 +87,26 @@ function toKind(value: unknown): LawKind {
   return value as LawKind;
 }
 
-/** Reads the dataset's laws document. Throws on anything it does not expect, so a changed file stops the build. */
-export function parseLaws(json: string): LawsData {
+/** Reads the record of when each law's text was last checked (the dataset's laws/checked.csv). */
+function parseChecked(csv: string): Map<string, { checked: string; how: CheckedBy }> {
+  const out = new Map<string, { checked: string; how: CheckedBy }>();
+  for (const row of parseCsv(csv)) {
+    const how = row['how'];
+    const checked = row['checked'] ?? '';
+    if (how !== 'machine' && how !== 'by hand') throw new Error(`Laws check record: ${row['law_id']} has the method "${String(how)}"`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(checked)) throw new Error(`Laws check record: ${row['law_id']} has no date checked`);
+    out.set(row['law_id'] ?? '', { checked, how });
+  }
+  return out;
+}
+
+/**
+ * Reads the dataset's laws document, and the record of when each law's text was last checked.
+ * Throws on anything it does not expect, so a changed file stops the build. Without a record, a
+ * law counts as checked on the day its page was saved.
+ */
+export function parseLaws(json: string, checkedCsv?: string): LawsData {
+  const checks = checkedCsv === undefined ? undefined : parseChecked(checkedCsv);
   const document = JSON.parse(json) as Raw;
   const list = (key: string): Raw[] => {
     const value = document[key];
@@ -112,8 +141,10 @@ export function parseLaws(json: string): LawsData {
       moreUrl: text(r, 'more_url'),
       moreText: text(r, 'more_text'),
       retrieved: text(r, 'retrieved'),
+      ...checkOf(checks, text(r, 'law_id'), text(r, 'retrieved')),
     };
   });
+  if (checks !== undefined && checks.size !== laws.length) throw new Error('Laws check record: it does not have one row for each law');
   const notListed = list('not_listed').map((r) => {
     const state = text(r, 'state');
     stateName(state);
@@ -128,6 +159,57 @@ export function parseLaws(json: string): LawsData {
   return { version: text(document, 'dataset_version'), kinds, laws, notListed, owners };
 }
 
+function checkOf(checks: Map<string, { checked: string; how: CheckedBy }> | undefined, lawId: string, retrieved: string): { textChecked: string; checkedBy: CheckedBy } {
+  if (checks === undefined) return { textChecked: retrieved, checkedBy: 'machine' };
+  const found = checks.get(lawId);
+  if (!found) throw new Error(`Laws check record: no row for ${lawId}`);
+  return { textChecked: found.checked, checkedBy: found.how };
+}
+
+/** Whole days from one ISO date to another. */
+const daysBetween = (from: string, to: string): number => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
+
+/** Whether a law's text was last checked more than CHECK_DAYS before `today` (an ISO date). */
+export function checkIsOld(law: Law, today: string): boolean {
+  return daysBetween(law.textChecked, today) > CHECK_DAYS;
+}
+
+/** The sentence on a law's page about when its text was last checked, saying plainly when it is old or done by hand. */
+export function checkSentence(law: Law, today: string): string {
+  const old = checkIsOld(law, today);
+  const when = `Text last checked${law.checkedBy === 'by hand' ? ' by hand' : ''} ${formatDate(law.textChecked)}`;
+  const parts = [when + (old ? `, more than ${CHECK_DAYS} days ago, so it may have changed since` : '')];
+  if (law.checkedBy === 'by hand') parts.push("the state's site does not allow automated checks, so a person compares the text");
+  return `${parts.join('; ')}.`;
+}
+
+/** The short line under a law in a list of laws. */
+export function checkLine(law: Law, today: string): string {
+  const old = checkIsOld(law, today) ? `, more than ${CHECK_DAYS} days ago` : '';
+  const hand = law.checkedBy === 'by hand' ? ' by hand' : '';
+  return `Text checked${hand} ${formatDate(law.textChecked)}${old}.`;
+}
+
+/** One line for the list of all laws: when their texts were checked, how many by hand, how many are old. */
+export function checksSummary(data: LawsData, today: string): string {
+  const days = [...new Set(data.laws.map((l) => l.textChecked))].sort();
+  const first = days[0];
+  const last = days[days.length - 1];
+  if (first === undefined || last === undefined) return '';
+  const when = first === last ? `on ${formatDate(first)}` : `between ${formatDate(first)} and ${formatDate(last)}`;
+  const hand = data.laws.filter((l) => l.checkedBy === 'by hand').length;
+  const old = data.laws.filter((l) => checkIsOld(l, today)).length;
+  const words = [`Each law's text was last checked against its official page ${when}.`];
+  if (hand > 0) words.push(hand === 1 ? '1 law is on a site that does not allow automated checks and is checked by a person.' : `${hand} laws are on sites that do not allow automated checks and are checked by a person.`);
+  if (old > 0) words.push(`${old} ${old === 1 ? 'has' : 'have'} not been checked in the last ${CHECK_DAYS} days.`);
+  return words.join(' ');
+}
+
+/** Today's date as the build sees it (ISO). */
+export function buildDay(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
 let cached: LawsData | undefined;
 
 /** The laws table of the copy of the dataset this site was built from. */
@@ -136,7 +218,10 @@ export function getLaws(): LawsData {
   const modules = import.meta.glob('../data/dataset/340b-state-laws.json', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
   const json = Object.values(modules)[0];
   if (json === undefined) throw new Error('src/data/dataset/340b-state-laws.json is missing. Run: npm run sync');
-  cached = parseLaws(json);
+  const records = import.meta.glob('../data/dataset/state-laws-checked.csv', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+  const checked = Object.values(records)[0];
+  if (checked === undefined) throw new Error('src/data/dataset/state-laws-checked.csv is missing. Run: npm run sync');
+  cached = parseLaws(json, checked);
   return cached;
 }
 

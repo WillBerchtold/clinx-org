@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { KIND_PAGES, LAW_KINDS, kindOpening, kindPath, lawName, lawsMapSvg, lawsOf, lawsOfKind, lawsPath, ownerOf, parseLaws, savedTextUrl, statesByLaws } from '../src/lib/laws';
+import { CHECK_DAYS, KIND_PAGES, LAW_KINDS, checkIsOld, checkLine, checkSentence, checksSummary, kindOpening, kindPath, lawName, lawsMapSvg, lawsOf, lawsOfKind, lawsPath, ownerOf, parseLaws, savedTextUrl, statesByLaws } from '../src/lib/laws';
 import { KNOWN_LAW_KINDS } from '../scripts/dataset-shape.mjs';
 import { STATES, STATE_REGISTRY } from '../src/lib/states';
 
 /** The laws table of the copy of the dataset in this site. */
 function load() {
   const modules = import.meta.glob('../src/data/dataset/340b-state-laws.json', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
-  return parseLaws(Object.values(modules)[0]!);
+  const checked = import.meta.glob('../src/data/dataset/state-laws-checked.csv', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+  return parseLaws(Object.values(modules)[0]!, Object.values(checked)[0]!);
 }
 
 describe('state laws', () => {
@@ -91,5 +92,32 @@ describe('state laws', () => {
   it('refuses a file with a kind it has no label for', () => {
     const bad = JSON.stringify({ dataset_version: '0', kinds: [{ kind: 'made-up', label: 'x', description: 'y' }], laws: [], not_listed: [], sites: [] });
     expect(() => parseLaws(bad)).toThrow(/unknown kind/);
+  });
+
+  it('knows when each law\'s text was last checked, and by whom', () => {
+    for (const law of data.laws) {
+      expect(law.textChecked >= law.retrieved).toBe(true);
+      expect(['machine', 'by hand']).toContain(law.checkedBy);
+    }
+  });
+
+  it('says plainly when a check is old or was done by a person', () => {
+    const law = { ...data.laws[0]!, textChecked: '2026-12-17', checkedBy: 'machine' as const };
+    expect(checkSentence(law, '2027-01-31')).toBe('Text last checked 17 December 2026.');
+    expect(checkIsOld(law, '2027-01-31')).toBe(false);
+    expect(checkIsOld(law, '2027-02-01')).toBe(true);
+    expect(CHECK_DAYS).toBe(45);
+    expect(checkSentence(law, '2027-02-01')).toBe('Text last checked 17 December 2026, more than 45 days ago, so it may have changed since.');
+    const hand = { ...law, checkedBy: 'by hand' as const };
+    expect(checkSentence(hand, '2026-12-20')).toBe("Text last checked by hand 17 December 2026; the state's site does not allow automated checks, so a person compares the text.");
+    expect(checkLine(hand, '2027-02-01')).toBe('Text checked by hand 17 December 2026, more than 45 days ago.');
+    const summary = checksSummary({ ...data, laws: [law, hand] }, '2026-12-20');
+    expect(summary).toBe("Each law's text was last checked against its official page on 17 December 2026. 1 law is on a site that does not allow automated checks and is checked by a person.");
+  });
+
+  it('refuses a check record that leaves a law out', () => {
+    const one = JSON.stringify({ dataset_version: '0', kinds: [], laws: [], not_listed: [], sites: [] });
+    expect(() => parseLaws(one, 'law_id,checked,how,last_tried,last_result\nxx-2025-a,2026-12-17,machine,2026-12-17,unchanged\n')).toThrow(/one row for each law/);
+    expect(() => parseLaws(one, 'law_id,checked,how,last_tried,last_result\nxx-2025-a,2026-12-17,guess,2026-12-17,unchanged\n')).toThrow(/method/);
   });
 });

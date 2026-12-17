@@ -1,0 +1,74 @@
+---
+/** A sample label of "AI in Healthcare", for one tool. Not in the menu and not listed. */
+import '../../../../../styles/ai.css';
+import Base from '../../../../../layouts/Base.astro';
+import ToolLabel from '../../../../../components/ai/ToolLabel.astro';
+const TERMS = 'https://www.nabla.com/docs/terms';
+---
+
+<Base bleed unlisted title="Nabla: the label (sample)" description="A sample page for review: what Nabla’s terms ask of a clinic, what trials found, and what we could not find.">
+  <div class="wrap ai-answer">
+    <nav class="kicker" aria-label="You are here"><a href="/preview/ai/">AI in Healthcare</a><span class="sep" aria-hidden="true">/</span><span>Labels</span></nav>
+
+    <ToolLabel
+      name="Nabla"
+      kind="AI note-taker"
+      maker="Nabla Technologies, Inc."
+      terms="22 June 2026"
+      read="17 December 2026"
+      duties={[
+        { side: 'you', say: 'Check every output', words: 'human review is required for all outputs', clause: 'Section 3.10' },
+        { side: 'you', say: 'Get any consent required', words: 'will ensure that any required third parties have given their consent', clause: 'Section 8' },
+        { side: 'you', say: 'Decide if it’s right to use', words: 'You are solely responsible for reviewing, validating, and determining the appropriateness of any output', clause: 'Section 3.10' },
+        { side: 'maker', say: 'Tell you about a data breach within 7 days', words: 'in no case later than seven (7) calendar days after discovery', clause: 'Appendix I, section 5' },
+        { side: 'maker', say: 'Pay you at most the greater of', big: '$500', then: 'or the fees you paid in 6 months', words: 'IN NO EVENT EXCEED THE GREATER OF', clause: 'Section 11' },
+      ]}
+      trials={[
+        { figure: '9.5%', say: 'less time in each note than usual care.', by: 'UCLA, 238 physicians', range: { from: -17.2, at: -9.5, to: -1.8, text: 'Likely range: 17.2% to 1.8% less' } },
+        { figure: '76%', say: 'of note elements right in simulated visits. Abridge scored the same.', by: 'OHSU, 100 providers' },
+      ]}
+      data={['Comes with a HIPAA business associate agreement.', 'De-identified data may train Nabla’s own AI model.', 'Audio: the terms say it “does not include patient audio”.']}
+      missing={['Who paid for the licenses in the UCLA trial.', 'Who funded the OHSU trial.', 'What large health systems negotiate in private.']}
+      unchecked={['FDA status', 'What Nabla claims in its advertising', 'Nabla’s reply to this label']}
+    />
+  </div>
+
+  <div class="wrap ai-page">
+    <section class="ai-sec" aria-labelledby="cap">
+      <h2 id="cap">The cap, in its own words</h2>
+      <blockquote class="ai-cap">“COMPANY’S LIABILITY SHALL IN NO EVENT EXCEED THE GREATER OF (1) THE TOTAL OF ANY FEES PAID BY YOU TO COMPANY … IN THE SIX (6) MONTHS PRIOR TO THE DATE THE CLAIM IS ASSERTED … (2) US$500.00.”</blockquote>
+      <p class="ai-src"><a href={TERMS}>Nabla Terms of Service</a>, section 11. These are the public terms. A negotiated contract may differ.</p>
+    </section>
+
+    <section class="ai-sec" aria-labelledby="trials">
+      <h2 id="trials">What the trials found</h2>
+      <div class="ai-proof">
+        <div>
+          <div><h3>UCLA</h3><p class="ai-src"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12768499/">NEJM AI, December 2025</a></p></div>
+          <div>
+            <p><strong>In its favor.</strong> Nabla cut time in each note by 9.5% against usual care. The other product tested, DAX Copilot, showed no clear effect. Scores for burnout improved with both.</p>
+            <p><strong>Keep in mind.</strong> Time per note fell 41 seconds with Nabla and 18 seconds without AI, from about four and a half minutes. Editing time wasn’t counted. Doctors reported significant inaccuracies “occasionally”.</p>
+            <p class="muted">Paid for by UCLA groups. The makers gave training and support.</p>
+          </div>
+        </div>
+        <div>
+          <div><h3>OHSU</h3><p class="ai-src"><a href="https://doi.org/10.1093/jamia/ocag192">JAMIA, November 2026</a></p></div>
+          <div>
+            <p><strong>In its favor.</strong> Total time in the health record fell about 5 minutes a day across the trial of Nabla and Abridge, which covered 16,479 visits.</p>
+            <p><strong>Keep in mind.</strong> Both tools got 76% of note elements right in simulated visits. Providers preferred Abridge 3 to 1.</p>
+            <p class="muted">We have read the summary only, not the full paper.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ai-sec" aria-labelledby="data">
+      <h2 id="data">What happens to patient data</h2>
+      <div class="ai-proof">
+        <div><h3>Training</h3><div><p>Nabla may use de-identified data “for training of Nabla’s internal artificial intelligence model”.</p><p class="ai-src"><a href={TERMS}>Terms</a>, section 9</p></div></div>
+        <div><h3>Audio</h3><div><p>“For the avoidance of doubt, audio data does not include patient audio.”</p><p class="ai-src"><a href={TERMS}>Terms</a>, section 9</p></div></div>
+        <div><h3>Sharing with others</h3><div><p>Not yet checked</p></div></div>
+      </div>
+    </section>
+  </div>
+</Base>

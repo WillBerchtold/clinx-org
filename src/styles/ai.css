@@ -1,0 +1,695 @@
+/*
+  AI in Healthcare. One idea holds the section together: a line down the middle of every deal.
+  What falls on the clinic is on the left, in blue. What falls on the other side is on the right, in ink.
+  The front page, the answers and the labels all draw that line the same way.
+*/
+
+.ai-sample {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.ai-src {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.ai-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s8);
+  padding-block: var(--s7) var(--s8);
+}
+.ai-page h2 {
+  font-size: clamp(2rem, 4.4vw, 3.5rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+.ai-sec {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s6);
+  min-width: 0;
+}
+.ai-sec-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+.ai-sec-head p {
+  max-width: 46rem;
+  font-size: var(--text-lg);
+  line-height: 1.4;
+}
+
+/* ---------- The front page: the question ---------- */
+
+.ai-ask {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 27vw);
+}
+.ai-ask-you {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s7);
+  padding-block: var(--s7) var(--s6);
+  padding-inline: max(var(--gutter), calc((100vw - var(--page)) / 2 + var(--gutter))) var(--s7);
+  background: var(--side-you);
+  color: var(--side-you-ink);
+}
+.ai-ask h1 {
+  max-width: 11ch;
+  font-size: clamp(3rem, 7.6vw, 7rem);
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+}
+.ai-ask-top {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s5);
+}
+.ai-ask-top p {
+  font-weight: 600;
+  font-size: var(--text-lg);
+  line-height: 1.35;
+}
+.ai-uses {
+  padding: 0;
+  list-style: none;
+}
+.ai-uses a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+  min-height: 4.25rem;
+  padding-block: var(--s3);
+  border-top: 1px solid var(--side-you-line);
+  font: 700 clamp(1.5rem, 2.5vw, 2.125rem) / 1.05 var(--display);
+  letter-spacing: -0.025em;
+  text-decoration: none;
+}
+.ai-uses svg,
+.ai-ask-them svg {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.ai-uses a:hover,
+.ai-ask-them a:hover strong {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-decoration-color: currentColor;
+}
+.ai-ask :focus-visible {
+  outline-color: currentColor;
+  outline-offset: -3px;
+}
+.ai-ask-them {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--s6);
+  padding: var(--s7) var(--s6) var(--s6);
+  background: var(--side-them);
+  color: var(--side-them-ink);
+}
+.ai-ask-them p {
+  font-size: var(--text-sm);
+}
+.ai-ask-them a {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s5);
+  text-decoration: none;
+}
+.ai-ask-them strong {
+  font: 800 clamp(2rem, 3.6vw, 3.25rem) / 0.98 var(--display);
+  letter-spacing: -0.04em;
+}
+
+/* ---------- The front page: who pays ---------- */
+
+.ai-split {
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.ai-split > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s5);
+  padding: var(--s6);
+}
+.ai-split .is-you {
+  background: var(--side-you);
+  color: var(--side-you-ink);
+}
+.ai-split .is-them {
+  background: var(--side-them);
+  color: var(--side-them-ink);
+}
+.ai-split h3 {
+  font: 600 var(--text-lg) / 1.2 var(--body);
+  letter-spacing: 0;
+}
+.ai-split p {
+  font: 800 clamp(1.625rem, 3.7vw, 3rem) / 1 var(--display);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.ai-two {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--s6) var(--s7);
+  align-items: start;
+}
+.ai-two > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+.ai-caps {
+  width: 100%;
+  min-width: 0;
+  table-layout: fixed;
+  border-collapse: collapse;
+  text-align: left;
+}
+.ai-caps caption {
+  padding: 0 0 var(--s3);
+  text-align: left;
+  font: 700 1.3125rem / 1.2 var(--display);
+}
+.ai-caps th,
+.ai-caps td {
+  padding: var(--s3) var(--s4) var(--s3) 0;
+  border-top: 1px solid var(--line);
+  vertical-align: middle;
+}
+.ai-caps thead th {
+  white-space: normal;
+  vertical-align: bottom;
+  border-top: 0;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: var(--text-sm);
+}
+.ai-caps tbody tr:first-child > * {
+  border-top-color: var(--ink);
+}
+.ai-caps tbody th,
+.ai-caps b {
+  font: 700 1.3125rem / 1.15 var(--display);
+}
+.ai-caps th a {
+  text-decoration-line: underline;
+}
+.ai-caps td small {
+  display: block;
+  color: var(--muted);
+  font-size: var(--text-xs);
+  line-height: 1.35;
+}
+.ai-caps td:last-child {
+  width: 45%;
+  padding-right: 0;
+}
+.ai-months {
+  display: block;
+  width: 100%;
+  max-width: 15rem;
+  height: auto;
+}
+.ai-months rect {
+  fill: var(--tick);
+}
+.ai-months .on {
+  fill: var(--ink);
+}
+
+/* ---------- The front page: what changed, the states ---------- */
+
+.ai-news {
+  padding: 0;
+  border-top: 1px solid var(--ink);
+  list-style: none;
+}
+.ai-news li {
+  display: grid;
+  grid-template-columns: 16rem minmax(0, 1fr) 12rem;
+  gap: var(--s2) var(--s6);
+  align-items: baseline;
+  padding-block: var(--s5);
+  border-bottom: 1px solid var(--line);
+}
+.ai-news time {
+  font: 800 1.625rem / 1 var(--display);
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+.ai-news time span {
+  display: block;
+  padding-top: var(--s2);
+  color: var(--muted);
+  font: 600 var(--text-sm) / 1.3 var(--body);
+  letter-spacing: 0;
+}
+.ai-news h3 + p {
+  padding-top: var(--s2);
+  max-width: 38rem;
+  color: var(--muted);
+}
+.ai-map .k-map {
+  max-width: none;
+}
+.ai-map .atlas-map .t-tx .land {
+  fill: var(--side-you);
+}
+.ai-map .atlas-map .t-tx .code {
+  fill: var(--side-you-ink);
+}
+.ai-state-go {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--s3);
+  min-height: var(--control);
+  padding: var(--s3) var(--s5);
+  border-radius: var(--r-sm);
+  background: var(--side-you);
+  color: var(--side-you-ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+.ai-state-go:hover {
+  text-decoration: underline;
+  text-decoration-color: currentColor;
+}
+
+/* ---------- One answer ---------- */
+
+.ai-answer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s6);
+  padding-block: var(--s6) var(--s8);
+}
+.ai-answer-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--s4) var(--s6);
+}
+.ai-answer-head > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+.ai-answer h1 {
+  font-size: clamp(2.75rem, 6.4vw, 5.25rem);
+  line-height: 0.94;
+  letter-spacing: -0.045em;
+}
+.ai-change {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s5);
+  font-weight: 600;
+}
+.ai-change a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control);
+}
+.ai-fork {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s4);
+}
+.ai-rule {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  min-width: 0;
+  padding: var(--s6);
+  border: 2px solid var(--side-you);
+  border-radius: var(--r-lg);
+}
+.ai-rule.is-firm {
+  background: var(--side-you);
+  color: var(--side-you-ink);
+}
+.ai-rule h2 {
+  font: 600 var(--text-lg) / 1.25 var(--body);
+  letter-spacing: 0;
+}
+.ai-rule h2 strong {
+  display: block;
+  padding-top: var(--s4);
+  font: 800 clamp(2.5rem, 5vw, 4rem) / 0.95 var(--display);
+  letter-spacing: -0.045em;
+}
+.ai-rule h2 strong::first-letter {
+  text-transform: uppercase;
+}
+.ai-rule .say {
+  font-size: var(--text-lg);
+  line-height: 1.4;
+}
+.ai-rule .lead {
+  font: 800 clamp(1.75rem, 3.4vw, 2.75rem) / 1.02 var(--display);
+  letter-spacing: -0.03em;
+  text-wrap: pretty;
+}
+.ai-rule .cite {
+  margin-top: auto;
+  padding-top: var(--s3);
+  font-size: var(--text-sm);
+}
+.ai-rule a {
+  text-decoration-color: currentColor;
+}
+.ai-rule :focus-visible {
+  outline-color: currentColor;
+}
+.ai-rows > section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--s3) var(--s4);
+  padding-block: var(--s6);
+  border-top: 1px solid var(--ink);
+}
+.ai-rows h2 {
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  line-height: 1.05;
+}
+.ai-rows section > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  max-width: 46rem;
+  font-size: var(--text-lg);
+  line-height: 1.4;
+}
+.ai-rows .ai-think {
+  font: 700 clamp(1.5rem, 2.6vw, 2.125rem) / 1.12 var(--display);
+  letter-spacing: -0.025em;
+}
+/* A label in small: the two names on the line, and the way to the whole of it. */
+.ai-mini {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-self: flex-start;
+  overflow: hidden;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  text-decoration: none;
+}
+.ai-mini > * {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s3) var(--s4);
+}
+.ai-mini span {
+  font: 800 1.75rem / 1 var(--display);
+  letter-spacing: -0.04em;
+}
+.ai-mini .is-you {
+  background: var(--side-you);
+  color: var(--side-you-ink);
+}
+.ai-mini .is-them {
+  background: var(--side-them);
+  color: var(--side-them-ink);
+}
+.ai-mini b {
+  font-size: var(--text-base);
+}
+.ai-mini:hover b {
+  text-decoration: underline;
+}
+
+/* ---------- The label ---------- */
+
+.ai-label {
+  container: label / inline-size;
+  flex: none;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  color: var(--ink);
+}
+.ai-label-id {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s5);
+  padding: var(--s3) var(--s4);
+  font-size: var(--text-sm);
+}
+.ai-line {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+}
+.ai-label .ai-label-name {
+  padding: var(--s4);
+  font: 800 clamp(2.5rem, 14cqi, 4rem) / 0.9 var(--display);
+  letter-spacing: -0.055em;
+}
+.ai-label-name small {
+  display: block;
+  padding-top: var(--s2);
+  font: 600 var(--text-lg) / 1.2 var(--body);
+  letter-spacing: 0;
+}
+.ai-label .is-you {
+  background: var(--side-you);
+  color: var(--side-you-ink);
+}
+.ai-label .is-them {
+  background: var(--side-them);
+  color: var(--side-them-ink);
+}
+.ai-duty {
+  display: contents;
+}
+.ai-duty > * {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--s2);
+  min-width: 0;
+  padding: var(--s4);
+  border-top: 1px solid var(--line);
+}
+.ai-carry {
+  font: 800 1.375rem / 1.04 var(--display);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.ai-carry.is-you {
+  border-top-color: var(--side-you-line);
+}
+.ai-carry.is-them {
+  border-top-color: var(--muted);
+}
+.ai-carry big {
+  font-size: clamp(2.25rem, 16cqi, 6rem);
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+}
+.ai-said {
+  text-wrap: balance;
+  font-size: var(--text-sm);
+  line-height: 1.35;
+}
+.ai-said cite {
+  color: var(--muted);
+  font-style: normal;
+  font-size: var(--text-xs);
+}
+.ai-facts {
+  display: flex;
+  flex-direction: column;
+}
+.ai-facts > section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  padding: var(--s4);
+}
+.ai-facts > section + section {
+  border-top: 1px solid var(--line);
+}
+.ai-facts h2,
+.ai-facts h3 {
+  font: 700 1.3125rem / 1.15 var(--display);
+  letter-spacing: -0.015em;
+}
+.ai-facts p,
+.ai-facts li {
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+.ai-facts ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  padding: 0;
+  list-style: none;
+}
+.ai-trial {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: var(--s2) var(--s4);
+  align-items: center;
+}
+.ai-trial > b {
+  font: 800 2.5rem / 1 var(--display);
+  letter-spacing: -0.045em;
+}
+.ai-trial svg {
+  grid-column: 1 / -1;
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  color: var(--ink);
+  font: 600 13px var(--body);
+}
+.ai-label-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2) var(--s5);
+  padding: var(--s3) var(--s4);
+  border-top: 1px solid var(--line);
+  font-size: var(--text-sm);
+}
+.ai-label-foot .wordmark {
+  display: block;
+  width: auto;
+  height: 1.25rem;
+  fill: currentColor;
+}
+.ai-label-foot .wordmark-dot {
+  fill: var(--accent);
+}
+@container label (max-width: 20rem) {
+  .ai-said {
+    font-size: var(--text-xs);
+  }
+}
+@container label (min-width: 56rem) {
+  .ai-label-body {
+    display: grid;
+    grid-template-columns: minmax(0, 8fr) minmax(0, 5fr);
+  }
+  .ai-label-id,
+  .ai-label-name,
+  .ai-duty > *,
+  .ai-facts > section,
+  .ai-label-foot {
+    padding-inline: var(--s5);
+  }
+  .ai-label-id span:last-child {
+    margin-inline-start: auto;
+  }
+  .ai-carry {
+    font-size: 1.75rem;
+  }
+  .ai-facts > section {
+    flex: 1 0 auto;
+    padding-block: var(--s5);
+  }
+  .ai-facts :is(p, li) {
+    font-size: 1rem;
+  }
+  .ai-label .ai-label-name {
+    padding: var(--s5);
+    font-size: 6.5rem;
+  }
+}
+
+/* ---------- Under the label: the evidence ---------- */
+
+.ai-proof {
+  border-top: 1px solid var(--ink);
+}
+.ai-proof > div {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: var(--s3) var(--s7);
+  padding-block: var(--s5);
+  border-bottom: 1px solid var(--line);
+}
+.ai-proof h3 + p {
+  padding-top: var(--s2);
+}
+.ai-proof > div > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  max-width: 46rem;
+}
+.ai-cap {
+  max-width: 48ch;
+  margin: 0;
+  font: 650 clamp(1.1875rem, 2.2vw, 1.75rem) / 1.25 var(--display);
+  letter-spacing: -0.01em;
+}
+
+@media (max-width: 56rem) {
+  .ai-ask,
+  .ai-two,
+  .ai-fork,
+  .ai-rows > section,
+  .ai-proof > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ai-ask-you {
+    gap: var(--s6);
+    padding-block: var(--s6) var(--s4);
+    padding-inline: var(--gutter);
+  }
+  .ai-uses a {
+    min-height: 3.5rem;
+  }
+  .ai-ask-them {
+    flex-direction: column-reverse;
+    gap: var(--s5);
+    padding: var(--s6) var(--gutter) var(--s4);
+  }
+  .ai-ask-them a {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .ai-news li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s3);
+  }
+  .ai-page {
+    gap: var(--s7);
+    padding-block: var(--s6) var(--s7);
+  }
+  .ai-split > div {
+    padding: var(--s4);
+  }
+  .ai-caps :is(th, td) {
+    padding-right: var(--s3);
+  }
+  .ai-caps tbody th,
+  .ai-caps b {
+    font-size: var(--text-base);
+  }
+  .ai-rule {
+    padding: var(--s5) var(--s4);
+  }
+}

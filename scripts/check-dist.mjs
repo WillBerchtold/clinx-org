@@ -492,7 +492,9 @@ checkStandalone();
 // public site (crawlers let in, only the pages in ALWAYS_UNLISTED unlisted, the sitemap naming every other page).
 // The reference pages of the design standard (STANDARD.md) are for builders and reviewers, never listed.
 const STANDARD_PAGES = ['', 'report/', 'record/', 'record/2026/', 'record/2025/', 'record/2024/', 'directory/', 'story/', 'tool/'].map((p) => `${SITE}/preview/standard/${p}`);
-const ALWAYS_UNLISTED = ['/404.html', `${SITE}/contact/sent/`, `${SITE}/contact/problem/`, ...STANDARD_PAGES];
+// The sample pages of "AI in Healthcare": for review only, never listed.
+const SAMPLE_PAGES = ['', 'note-taking/texas/', 'labels/nabla/'].map((p) => `${SITE}/preview/ai/${p}`);
+const ALWAYS_UNLISTED = ['/404.html', `${SITE}/contact/sent/`, `${SITE}/contact/problem/`, ...STANDARD_PAGES, ...SAMPLE_PAGES];
 const robotsPath = join(dist, 'robots.txt');
 const sitemapPath = join(dist, 'sitemap.xml');
 let mode = 'missing';

@@ -1,0 +1,119 @@
+---
+/** A sample of the front page of "AI in Healthcare". Not in the menu and not listed. */
+import '../../../styles/kit.css';
+import '../../../styles/ai.css';
+import Base from '../../../layouts/Base.astro';
+import Arrow from '../../../components/Arrow.astro';
+import KAtlasMap from '../../../components/kit/KAtlasMap.astro';
+import { atlasMapSvg } from '../../../lib/atlas-map';
+import { stateName } from '../../../lib/states';
+
+const TEXAS = '/preview/ai/note-taking/texas/';
+const NABLA = '/preview/ai/labels/nabla/';
+const uses = [
+  { label: 'Taking notes', href: TEXAS },
+  { label: 'Messages to patients', href: '#states' },
+  { label: 'Phones and chat', href: '#states' },
+  { label: 'Diagnosis and treatment', href: '#states' },
+  { label: 'Billing', href: '#states' },
+];
+/** The most each maker's published terms say it will owe: a fixed sum, or fees for some months. */
+const caps = [
+  { name: 'Freed', href: 'https://help.getfreed.ai/en/articles/9879697-platform-terms-of-use', sum: '$100', months: 3 },
+  { name: 'Nabla', href: NABLA, sum: '$500', months: 6 },
+  { name: 'Abridge', href: 'https://www.abridge.com/terms/clinician', sum: '$1,000', months: 12 },
+  { name: 'Heidi', href: 'https://www.heidihealth.com/en-us/legal/heidi-scribe-terms-of-use', sum: 'None', note: '$100 on free plans', months: 12 },
+  { name: 'Suki', href: 'https://www.suki.ai/terms-of-service/', sum: 'None', months: 12 },
+];
+const news = [
+  { date: '2026-12-28', day: '28 December 2026', when: 'Takes effect', title: 'Health records software can drop its AI “model cards”', say: 'A federal rule ends the duty to show clinics what is behind the predictive tools in certified health records.', src: '91 FR 67916', href: 'https://www.federalregister.gov/d/2026-21943' },
+  { date: '2027-01-01', day: '1 January 2027', when: 'Takes effect', title: 'Washington: AI alone can’t deny care', say: 'AI may not be the only means an insurer uses to deny, delay or change care. Only a licensed professional may deny on medical necessity.', src: 'Washington SB 5395', href: 'https://app.leg.wa.gov/billsummary?BillNumber=5395&Year=2025' },
+  { date: '2026-09-29', day: '29 September 2026', when: 'Signed', title: 'Federal agencies stop saying “AI”', say: 'An executive order has them write “Super Intelligence” instead. Searching federal rules now takes both terms.', src: 'Executive Order 14434', href: 'https://www.federalregister.gov/d/2026-20321' },
+  { date: '2026-08-12', day: '12 August 2026', when: 'In force', title: 'Colorado: written consent before AI records therapy', say: 'Mental health professionals need it before AI records or transcribes a session.', src: 'Colorado HB26-1195', href: 'https://leg.colorado.gov/bills/HB26-1195' },
+];
+// States with at least one health AI law whose content was read on an official page.
+const READ = ['CA', 'CO', 'IA', 'MD', 'OR', 'RI', 'TN', 'TX', 'UT', 'WA'];
+const names = READ.map(stateName);
+const map = atlasMapSvg({
+  id: 'ai-map',
+  title: 'States with a health AI law read so far',
+  desc: `Read so far: ${names.join(', ')}. Texas opens its answer on note-taking.`,
+  tile: (s) => (READ.includes(s.code) ? { tone: 'has', ...(s.code === 'TX' ? { href: TEXAS, label: 'note-taking' } : {}) } : { tone: 'none' }),
+});
+---
+
+<Base bleed unlisted title="AI in Healthcare (sample)" description="A sample page for review: AI in healthcare, what it promises, what it proves, and who pays when it’s wrong.">
+  <section class="ai-ask" aria-labelledby="ask">
+    <div class="ai-ask-you">
+      <div class="ai-ask-top">
+        <p>AI in Healthcare</p>
+        <h1 id="ask">What are you using AI for?</h1>
+      </div>
+      <ul class="ai-uses">
+        {uses.map((u) => <li><a href={u.href}>{u.label}<Arrow /></a></li>)}
+      </ul>
+    </div>
+    <div class="ai-ask-them">
+      <p>Sample for review. Facts not yet checked for publishing.</p>
+      <a href="#states"><strong>The insurer is using it on us</strong><Arrow /></a>
+    </div>
+  </section>
+
+  <div class="wrap ai-page">
+    <section class="ai-sec" aria-labelledby="pays">
+      <div class="ai-sec-head">
+        <h2 id="pays">Who pays when AI goes wrong?</h2>
+        <p>We read the published terms of AI tools a clinic can buy online. They draw the line in the same place.</p>
+      </div>
+      <div class="ai-split">
+        <div class="is-you"><h3>Your clinic</h3><p>Checks every word.</p><p>Gets the patient’s consent.</p></div>
+        <div class="is-them"><h3>The vendor</h3><p>Owes at most $100 to about a year’s fees.</p></div>
+      </div>
+      <div class="ai-two">
+        <div>
+          <p>The first lawsuits over AI in exam rooms are about consent, not wrong answers. They name the health systems. None we could check names the vendor.</p>
+          <p class="muted">Large health systems often sign private contracts. We can’t see those, and their terms may be better.</p>
+          <a class="ai-mini" href={NABLA}><span class="is-you">You</span><span class="is-them">Nabla</span><b>See the label<Arrow /></b></a>
+        </div>
+        <table class="ai-caps">
+          <caption>What five note-takers will owe you, at most</caption>
+          <thead><tr><th scope="col">Maker</th><th scope="col">Fixed sum</th><th scope="col">Or fees paid, if greater</th></tr></thead>
+          <tbody>
+            {caps.map((c) => (
+              <tr>
+                <th scope="row"><a href={c.href}>{c.name}</a></th>
+                <td><b>{c.sum}</b>{c.note && <small>{c.note}</small>}</td>
+                <td>
+                  <svg class="ai-months" viewBox="0 0 238 14" aria-hidden="true">{Array.from({ length: 12 }, (_, i) => <rect class:list={[{ on: i < c.months }]} x={i * 20} width="18" height="14" />)}</svg>
+                  <small>{c.months} months</small>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="ai-sec" aria-labelledby="changed">
+      <h2 id="changed">What changed, and what’s next</h2>
+      <ul class="ai-news">
+        {news.map((n) => (
+          <li>
+            <time datetime={n.date}>{n.day}<span>{n.when}</span></time>
+            <div><h3>{n.title}</h3><p>{n.say}</p></div>
+            <a class="ai-src" href={n.href}>{n.src}</a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="ai-sec ai-map" id="states" aria-labelledby="states-h">
+      <div class="ai-sec-head">
+        <h2 id="states-h">What does your state require?</h2>
+        <p>We have read health AI laws in {READ.length} states so far. A plain state is one we haven’t finished, not one without a law.</p>
+        <a class="ai-state-go" href={TEXAS}>Open Texas: note-taking<Arrow /></a>
+      </div>
+      <KAtlasMap svg={map} legend={[{ tone: 'has', label: 'A law read in official text' }, { tone: 'none', label: 'Not finished' }]} rest={`Read so far: ${names.join(', ')}.`} />
+    </section>
+  </div>
+</Base>

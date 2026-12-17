@@ -1,0 +1,122 @@
+---
+/**
+ * One decision of the guide, always in the same order: the question, the two rules side by side with what
+ * each costs and its wording, what the law says, what we suggest, what is not settled, and one step deeper
+ * the exact words of every source. Law is set in ink on a ruled list with its citation. Our suggestion is
+ * on a tinted panel that says it is ours. What is not settled has a broken edge.
+ */
+import KMore from '../kit/KMore.astro';
+import PolicyBar from './PolicyBar.astro';
+import PolicyWording from './PolicyWording.astro';
+import { QUESTIONS, anchorOf, factOf, factsOf, type Decision, type Fact } from '../../lib/ai-policy';
+import { READ_ON, dayOf } from '../../lib/ai-samples';
+
+interface Props {
+  decision: Decision;
+}
+const { decision: d } = Astro.props;
+const id = anchorOf(d);
+const sides = [{ key: 'stricter', title: 'Stricter' }, { key: 'looser', title: 'Looser' }] as const;
+const facts = factsOf(d);
+const kinds: Record<Fact['kind'], string> = { law: 'Law', contract: 'Contract', study: 'Study', survey: 'Survey', court: 'Court', guidance: 'Guidance' };
+/** Facts not yet stated above, under the law or beside our suggestion: said in plain words with their source. */
+const stated = new Set([...d.law.flatMap((g) => g.facts), ...d.why]);
+const since = (f: Fact): string => (!f.from ? '' : f.from > READ_ON ? `From ${dayOf(f.from)}` : `In force since ${dayOf(f.from)}`);
+---
+
+<section class="pg-decision" id={id} tabindex="-1" aria-labelledby={`${id}-h`} data-k-part="section">
+  <PolicyBar decision={d} />
+  <div class="pg-ask">
+    <h2 id={`${id}-h`}><span class="pg-print">{d.n}. </span>{d.question}</h2>
+    <p>{d.point}</p>
+    <p class="pg-room"><b>In the room</b> {d.room}</p>
+  </div>
+
+  <div class="pg-rules">
+    {sides.map(({ key, title }) => {
+      const c = d[key];
+      return (
+        <section class:list={{ on: d.suggest === key }} aria-labelledby={`${id}-${key}`}>
+          <p class="pg-side"><span><i aria-hidden="true" />{title}</span>{d.suggest === key && <em>We suggest this one</em>}</p>
+          <h3 id={`${id}-${key}`}>{c.rule}</h3>
+          <dl>
+            <div><dt>What it costs</dt><dd>{c.cost}</dd></div>
+            <div><dt>Choose it only if</dt><dd>{c.onlyIf}</dd></div>
+          </dl>
+          <PolicyWording label={`${key} wording: ${d.name.toLowerCase()}`} text={c.sample} place={c.place} />
+        </section>
+      );
+    })}
+  </div>
+
+  {d.slug === 'vendor' && (
+    <section class="pg-questions" aria-labelledby="questions" data-copy>
+      <div class="pg-questions-top">
+        <h3 id="questions">Eight questions to send a vendor</h3>
+        <button type="button" hidden data-copy-button data-k-control aria-label="Copy the eight questions">Copy</button>
+        <p>On the right, what we found in the public terms of five AI note-takers: Abridge, Freed, Heidi, Nabla and Suki. Each has <a href="/preview/ai/#labels">a label</a> with its exact words.</p>
+      </div>
+      <ol>
+        {QUESTIONS.map((q) => <li><p data-copy-text>{q.ask}</p><p>{q.found}</p></li>)}
+      </ol>
+      <span class="visually-hidden" role="status" data-copy-said></span>
+    </section>
+  )}
+
+  <section class="pg-law" aria-labelledby={`${id}-law`}>
+    <h3 id={`${id}-law`}><i aria-hidden="true" />What the law says</h3>
+    <div>
+      {d.silent && <p class="pg-silent">{d.silent}</p>}
+      {d.law.map((g) => (
+        <div class="pg-law-group">
+          {g.title && <h4>{g.title}</h4>}
+          <ul>
+            {g.facts.map(factOf).map((f) => (
+              <li>
+                <b>{f.who}</b>
+                <p>{f.say}{f.from && <small>{since(f)}</small>}</p>
+                <a href={f.href}>{f.cite}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <div class="pg-after">
+    <section class="pg-suggest" aria-labelledby={`${id}-we`}>
+      <h3 id={`${id}-we`}>What we suggest</h3>
+      {d.advice.map((p) => <p>{p}</p>)}
+      {d.why.length > 0 && (
+        <ul aria-label="What this leans on">
+          {d.why.map(factOf).map((f) => <li><p><b>{f.who}.</b> {f.say}</p><a href={f.href}>{f.cite}</a></li>)}
+        </ul>
+      )}
+    </section>
+    <section class="pg-open" aria-labelledby={`${id}-open`}>
+      <h3 id={`${id}-open`}>Not settled</h3>
+      <ul>{d.open.map((p) => <li>{p}</li>)}</ul>
+    </section>
+  </div>
+
+  <KMore title="For your lawyer: exact words and sources" meta={`${facts.length} ${facts.length === 1 ? 'source' : 'sources'}`}>
+    <ol class="pg-sources">
+      {facts.map((f) => (
+        <li id={f.id}>
+          <div>
+            <p><b>{f.who}</b> <span>{kinds[f.kind]} {f.id}</span></p>
+            <a href={f.href}>{f.cite}</a>
+            <p class="pg-read">Read {dayOf(f.read)}</p>
+          </div>
+          <div>
+            {!stated.has(f.id) && <p class="pg-say">{f.say}</p>}
+            {f.words && <blockquote>“{f.words}”</blockquote>}
+            {f.note && <p>{f.note}</p>}
+            <p class="pg-url" data-k-quoted>{f.href}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </KMore>
+</section>

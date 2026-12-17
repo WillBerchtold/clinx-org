@@ -1,0 +1,26 @@
+---
+/**
+ * The bar at the head of a decision. It stays at the top of the window while that decision is read, so the
+ * reader always sees where they are in the ten, and can go to the one before, the one after or the list.
+ * It is part of the section it names, so it needs no script to know where the reader is.
+ */
+import Arrow from '../Arrow.astro';
+import { DECISIONS, anchorOf, type Decision } from '../../lib/ai-policy';
+
+interface Props {
+  decision: Decision;
+}
+const { decision: d } = Astro.props;
+const before = DECISIONS[d.n - 2];
+const after = DECISIONS[d.n];
+---
+
+<nav class="pg-bar" aria-label={`Decision ${d.n} of ${DECISIONS.length}`}>
+  <p><b>{d.n}</b> of {DECISIONS.length} <span>{d.name}</span></p>
+  <svg viewBox="0 0 157 12" aria-hidden="true" focusable="false">{DECISIONS.map((x) => <rect class:list={{ on: x.n === d.n, past: x.n < d.n }} x={(x.n - 1) * 16 + 0.5} y="0.5" width="11" height="11" />)}</svg>
+  <span class="pg-bar-links">
+    {before && <a class="is-back" href={`#${anchorOf(before)}`} aria-label={`Back to decision ${before.n}: ${before.question}`}><Arrow /><span>{before.name}</span></a>}
+    <a href="#decisions">All ten</a>
+    {after && <a href={`#${anchorOf(after)}`} aria-label={`On to decision ${after.n}: ${after.question}`}><span>{after.name}</span><Arrow /></a>}
+  </span>
+</nav>

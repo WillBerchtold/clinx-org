@@ -1,0 +1,913 @@
+/*
+  "Your first AI policy" (src/pages/preview/ai/policy/). Built on the kit (kit.css) beside ai.css, and loaded
+  on this page only. Three things must never look alike: law is ink on a ruled list with its citation, our
+  suggestion is a tinted panel that says it is ours, and what is not settled has a broken edge.
+*/
+
+/* What is on paper only. */
+.pg-print,
+.pg-url {
+  display: none;
+}
+.k-page:has(.pg-glance) {
+  gap: var(--s7);
+}
+
+/* ---------- The head: what this is, its limits, and the ten decisions ---------- */
+
+.pg-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: var(--s4) var(--s7);
+}
+.pg-head > :is(.kicker, .pg-glance, .pg-key, .pg-mast) {
+  grid-column: 1 / -1;
+}
+.pg-title {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+.pg-title h1 {
+  font-size: clamp(2.125rem, 3.6vw, 2.875rem);
+  line-height: 1.05;
+}
+.pg-title .k-why {
+  font-size: 1.125rem;
+}
+.pg-limits {
+  display: flex;
+  flex-direction: column;
+  align-self: end;
+  gap: var(--s2);
+  padding-left: var(--s5);
+  border-left: 2px solid var(--ink);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+.pg-sample {
+  color: var(--muted);
+}
+
+.pg-glance {
+  border-radius: var(--r-lg);
+  scroll-margin-top: var(--s4);
+}
+.pg-glance:focus,
+.pg-decision:focus {
+  outline: none;
+}
+.pg-glance-top,
+.pg-glance a {
+  display: grid;
+  grid-template-columns: 1.5em minmax(0, 1fr) 15.75rem 15.75rem;
+  gap: var(--s3);
+  align-items: center;
+}
+.pg-glance-top {
+  padding: var(--s2) var(--s5);
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  background: var(--band);
+  color: var(--band-ink);
+}
+.pg-glance-top h2 {
+  grid-column: 1 / 3;
+  font-size: 1.25rem;
+  letter-spacing: -0.015em;
+}
+.pg-glance-top p {
+  font-weight: 600;
+  font-size: var(--text-sm);
+}
+.pg-glance-body {
+  padding: 0 var(--s5);
+  border: 1px solid var(--line);
+  border-top: 0;
+  border-radius: 0 0 var(--r-lg) var(--r-lg);
+  background: var(--surface);
+}
+.pg-glance section {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: var(--s3);
+  padding: var(--s1) 0;
+}
+.pg-glance section + section {
+  border-top: 1px solid var(--ink);
+}
+.pg-stage {
+  padding: var(--s2) 0;
+}
+.pg-stage h3 {
+  font: 600 var(--text-sm) / 1.4 var(--body);
+  letter-spacing: 0;
+}
+.pg-stage p {
+  color: var(--muted);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+}
+.pg-glance ol {
+  padding: 0;
+  list-style: none;
+}
+.pg-glance li + li {
+  border-top: 1px solid var(--line);
+}
+.pg-glance a {
+  padding: var(--s2) 0;
+  line-height: 1.35;
+  text-decoration: none;
+}
+.pg-glance a > b {
+  color: var(--muted);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.pg-glance a > strong {
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1.35;
+}
+.pg-glance a:hover strong {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.pg-pick {
+  display: inline-grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--s2);
+  align-items: baseline;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  line-height: 1.35;
+}
+.pg-pick.on {
+  color: var(--ink);
+  font-weight: 600;
+}
+.pg-pick i,
+.pg-side i {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 1.5px solid var(--muted);
+}
+.pg-pick.on i,
+.on > .pg-side i {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.pg-key {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s3) var(--s5);
+}
+.pg-key p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s5);
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.pg-head button,
+.pg-decision button,
+.pg-start button {
+  height: var(--control);
+  padding: 0 var(--s4);
+  border: 1px solid var(--tick);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--accent);
+  font: 600 var(--text-sm) / 1 var(--body);
+  cursor: pointer;
+}
+.pg-head button:hover,
+.pg-decision button:hover,
+.pg-start button:hover {
+  border-color: var(--accent);
+}
+
+/* ---------- The bar that stays with a decision while it is read ---------- */
+
+.pg-decision {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s6);
+  min-width: 0;
+}
+.pg-bar {
+  position: sticky;
+  z-index: 5;
+  top: 0;
+  display: grid;
+  grid-template-columns: max-content max-content minmax(0, 1fr);
+  gap: var(--s5);
+  align-items: center;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+  font-size: var(--text-sm);
+}
+.pg-bar p {
+  color: var(--muted);
+}
+.pg-bar p b {
+  color: var(--ink);
+  font: 700 1.375rem / 1 var(--display);
+}
+.pg-bar p span {
+  padding-left: var(--s2);
+  color: var(--ink);
+  font-weight: 600;
+}
+.pg-bar > svg {
+  width: 9.8125rem;
+  height: 0.75rem;
+  fill: none;
+  stroke: var(--tick);
+}
+.pg-bar .past {
+  fill: var(--tick);
+}
+.pg-bar .on {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+.pg-bar-links {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s5);
+}
+.pg-bar a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: var(--control);
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+.pg-bar a:hover {
+  text-decoration: underline;
+}
+.pg-bar a svg {
+  width: 1rem;
+  height: 1rem;
+}
+.pg-bar .is-back svg {
+  transform: rotate(180deg);
+}
+
+/* Nothing reached with the keyboard hides under the bar. */
+.pg-decision :is(a, button, summary) {
+  scroll-margin-top: var(--s7);
+}
+
+/* ---------- The question ---------- */
+
+.pg-ask {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+.pg-ask h2 {
+  max-width: 42ch;
+  font-size: clamp(1.625rem, 2.8vw, 2.125rem);
+  line-height: 1.12;
+}
+.pg-ask p {
+  max-width: 70ch;
+  text-wrap: pretty;
+}
+.pg-ask .pg-room {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.pg-room b {
+  padding-right: var(--s2);
+  color: var(--ink);
+  font-weight: 600;
+}
+.pg-start {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s5) var(--s7);
+  align-items: start;
+}
+
+/* ---------- Two rules, side by side, their rows lined up ---------- */
+
+.pg-rules {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.pg-rules > section {
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  row-gap: var(--s4);
+  padding: var(--s5);
+}
+.pg-rules > section + section {
+  border-left: 2px solid var(--ink);
+}
+.pg-side {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--s1) var(--s4);
+  font-weight: 600;
+}
+.pg-side > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+}
+.pg-side em {
+  color: var(--accent);
+  font-size: var(--text-sm);
+  font-style: normal;
+}
+.pg-rules h3 {
+  font-size: 1.375rem;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
+}
+.pg-rules dl {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  margin: 0;
+}
+.pg-rules dl > div {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: var(--s3);
+  padding-top: var(--s3);
+  border-top: 1px solid var(--line);
+}
+.pg-rules dt {
+  color: var(--muted);
+  font-weight: 600;
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+.pg-rules dd {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+/* Wording: set like a page of the clinic's own policy. */
+.pg-wording {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  padding: var(--s3) var(--s4) var(--s4);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+}
+.pg-wording-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s4);
+  min-height: var(--control);
+  font-weight: 600;
+  font-size: var(--text-sm);
+}
+.pg-wording > p {
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+/* What one state adds to a wording: ruled off, so nobody takes it for part of the text. */
+.pg-wording > .pg-place {
+  margin-top: auto;
+  padding-top: var(--s3);
+  border-top: 1px solid var(--ink);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+.pg-place b {
+  padding-right: var(--s1);
+}
+
+/* ---------- Questions for a vendor ---------- */
+
+.pg-questions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+.pg-questions-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  gap: var(--s1) var(--s5);
+  align-items: center;
+}
+.pg-questions-top p {
+  grid-column: 1 / -1;
+  max-width: 76ch;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.pg-questions h3 {
+  font-size: 1.375rem;
+  letter-spacing: -0.02em;
+}
+.pg-questions ol {
+  padding: 0;
+  border-top: 1px solid var(--ink);
+  list-style: none;
+  counter-reset: ask;
+}
+.pg-questions li {
+  display: grid;
+  grid-template-columns: var(--s5) minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s1) var(--s5);
+  padding: var(--s3) 0;
+  border-bottom: 1px solid var(--line);
+  counter-increment: ask;
+}
+.pg-questions li::before {
+  color: var(--muted);
+  font-weight: 600;
+  content: counter(ask);
+}
+.pg-questions li p {
+  text-wrap: pretty;
+}
+.pg-questions li p:first-child {
+  font-weight: 600;
+}
+.pg-questions li p + p {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+}
+
+/* ---------- Law: ink, ruled, cited ---------- */
+
+.pg-law {
+  display: grid;
+  grid-template-columns: 11.5rem minmax(0, 1fr);
+  gap: var(--s3) var(--s4);
+  padding-top: var(--s4);
+  border-top: 3px solid var(--ink);
+}
+.pg-law > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+.pg-law h3,
+.pg-after h3 {
+  font-size: 1.1875rem;
+  line-height: 1.3;
+}
+.pg-law h3 i {
+  display: none;
+}
+.pg-silent {
+  max-width: 76ch;
+  color: var(--muted);
+}
+.pg-law-group h4 {
+  margin: 0;
+  padding-bottom: var(--s2);
+  border-bottom: 1px solid var(--ink);
+  font: 600 var(--text-sm) / 1.4 var(--body);
+}
+.pg-law ul,
+.pg-after ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pg-law li {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr) 13rem;
+  gap: var(--s1) var(--s5);
+  align-items: baseline;
+  padding: var(--s3) 0;
+}
+.pg-law li + li {
+  border-top: 1px solid var(--line);
+}
+.pg-law-group > ul:first-child li:first-child {
+  padding-top: 0;
+}
+.pg-law li b {
+  font-weight: 600;
+}
+.pg-law li p {
+  text-wrap: pretty;
+}
+.pg-law small {
+  display: block;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.pg-law li a {
+  font-size: var(--text-sm);
+}
+
+/* ---------- Ours, and open ---------- */
+
+.pg-after {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: var(--s5);
+  align-items: start;
+}
+.pg-after > section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  padding: var(--s5);
+  border-radius: var(--r-lg);
+}
+.pg-suggest {
+  background: var(--accent-wash);
+}
+.pg-suggest h3 {
+  color: var(--accent);
+}
+.pg-suggest p {
+  text-wrap: pretty;
+}
+.pg-suggest li {
+  padding: var(--s3) 0;
+  border-top: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+.pg-suggest li:last-child {
+  padding-bottom: 0;
+}
+.pg-open {
+  border: 2px dashed var(--tick);
+}
+.pg-open li {
+  padding: var(--s3) 0;
+  border-top: 1px solid var(--line);
+  font-size: 1rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.pg-open li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.pg-open li:last-child {
+  padding-bottom: 0;
+}
+
+/* ---------- The exact words ---------- */
+
+.pg-sources {
+  padding: 0;
+  list-style: none;
+}
+.k-more-body > .pg-sources {
+  max-width: none;
+}
+.pg-sources li {
+  display: grid;
+  grid-template-columns: 17rem minmax(0, 1fr);
+  gap: var(--s2) var(--s5);
+  padding: var(--s4) 0;
+  border-top: 1px solid var(--line);
+  scroll-margin-top: var(--s7);
+  font-size: var(--text-sm);
+}
+.pg-sources li > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s1);
+  min-width: 0;
+}
+.pg-sources li > div + div {
+  gap: var(--s2);
+}
+.pg-sources span,
+.pg-read {
+  color: var(--muted);
+}
+.pg-sources span {
+  padding-left: var(--s1);
+}
+.pg-sources blockquote {
+  max-width: 72ch;
+  margin: 0;
+  line-height: 1.6;
+}
+.pg-sources .pg-say {
+  max-width: 72ch;
+  font-weight: 600;
+}
+.pg-sources blockquote + p {
+  max-width: 72ch;
+  color: var(--muted);
+}
+
+/* ---------- The last two lists ---------- */
+
+.pg-rows {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--ink);
+  list-style: none;
+}
+.pg-rows > * {
+  display: grid;
+  grid-template-columns: 18rem minmax(0, 1fr);
+  gap: var(--s1) var(--s5);
+  align-items: baseline;
+  padding: var(--s3) 0;
+  border-bottom: 1px solid var(--line);
+}
+.pg-rows dt {
+  font-weight: 600;
+}
+.pg-rows dd {
+  max-width: 76ch;
+  margin: 0;
+}
+.pg-published > li {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) 12rem;
+}
+.pg-published h3 {
+  font: 600 1.0625rem / 1.35 var(--body);
+  letter-spacing: 0;
+}
+.pg-published div:not(.pg-good) p {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.pg-read {
+  font-size: var(--text-sm);
+}
+
+/* ---------- Narrower windows. These are for screens: paper is narrow too, and keeps its two columns. ---------- */
+
+@media screen and (max-width: 72rem) {
+  .pg-glance section {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: var(--s2) 0;
+  }
+  .pg-glance a,
+  .pg-glance-top {
+    grid-template-columns: var(--s5) minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--s3);
+  }
+  .pg-stage {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s3);
+    align-items: baseline;
+  }
+  .pg-law {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media screen and (max-width: 54rem) {
+  .pg-head,
+  .pg-start,
+  .pg-after,
+  .pg-rules {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pg-decision {
+    gap: var(--s5);
+  }
+  .pg-glance-top p {
+    display: none;
+  }
+  .pg-glance-top h2 {
+    grid-column: 1 / -1;
+  }
+  .pg-glance-top,
+  .pg-glance-body {
+    padding-right: var(--s4);
+    padding-left: var(--s4);
+  }
+  .pg-glance a {
+    grid-template-columns: var(--s5) minmax(0, 1fr);
+    gap: var(--s1) var(--s2);
+    align-items: start;
+    padding: var(--s3) 0;
+  }
+  .pg-glance a > .pg-pick {
+    grid-column: 2;
+  }
+  .pg-bar {
+    grid-template-columns: minmax(0, 1fr) max-content;
+    gap: var(--s3);
+  }
+  .pg-bar > svg {
+    display: none;
+  }
+  .pg-bar-links {
+    gap: var(--s4);
+  }
+  .pg-bar a:not([href='#decisions']) {
+    justify-content: center;
+    min-width: var(--control);
+  }
+  .pg-bar a:not([href='#decisions']) span {
+    display: none;
+  }
+  .pg-rules > section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s4);
+    padding: var(--s4);
+  }
+  .pg-rules > section + section {
+    border-top: 2px solid var(--ink);
+    border-left: 0;
+  }
+  .pg-rules dl > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .pg-questions li {
+    grid-template-columns: var(--s4) minmax(0, 1fr);
+    gap: var(--s1) var(--s3);
+  }
+  .pg-questions li p + p {
+    grid-column: 2;
+  }
+  .pg-law li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pg-law li a {
+    justify-self: start;
+  }
+  .pg-after > section {
+    padding: var(--s4);
+  }
+  .pg-sources li,
+  .pg-rows > *,
+  .pg-published > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- On paper: the decisions, both wordings, the law and every source, in ink on white ---------- */
+
+@page {
+  margin: 0.5in 0.65in 0.65in;
+  @bottom-left {
+    content: 'Your first AI policy. ClinX, clinx.org. Read 17 December 2026. Sample wording, not legal advice.';
+    font: 8pt sans-serif;
+  }
+  @bottom-right {
+    content: counter(page) ' of ' counter(pages);
+    font: 8pt sans-serif;
+  }
+}
+@media print {
+  :root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --surface-2: #f1f2f7;
+    --ink: #0b0d24;
+    --muted: #454a6b;
+    --line: #cfd2e2;
+    --tick: #a9aec9;
+    --accent: #3437e6;
+    --accent-wash: #eeeffc;
+    --band: #0b0d24;
+    --band-ink: #ffffff;
+    font-size: 11px;
+  }
+  .site-header,
+  .site-footer,
+  .pg-head .kicker,
+  .pg-bar,
+  .pg-head button,
+  .pg-decision button,
+  .pg-start button,
+  .k-more-meta svg {
+    display: none;
+  }
+  .pg-print {
+    display: inline;
+  }
+  .pg-mast {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: var(--s3);
+    border-bottom: 1px solid var(--ink);
+  }
+  .pg-mast .wordmark {
+    height: 1.25rem;
+  }
+  .pg-url {
+    display: block;
+    color: var(--muted);
+    font-size: var(--text-xs);
+    overflow-wrap: anywhere;
+  }
+  body .wrap.k-page {
+    max-width: none;
+    padding: 0;
+  }
+  .k-page:has(.pg-glance),
+  .k-main {
+    display: block;
+  }
+  .k-frame {
+    display: block;
+    padding-top: var(--s5);
+  }
+  /* Each decision starts a page: that page is for the meeting, and its sources follow for the lawyer. */
+  .pg-decision {
+    display: block;
+    break-before: page;
+  }
+  .pg-decision > * + * {
+    margin-top: var(--s5);
+  }
+  .k-main > .k-section {
+    margin-top: var(--s6);
+    padding-top: var(--s5);
+    border-top: 2px solid var(--ink);
+  }
+  .pg-law > div {
+    display: block;
+  }
+  .pg-law-group + .pg-law-group,
+  .pg-silent + .pg-law-group {
+    margin-top: var(--s4);
+  }
+  .pg-law li,
+  .pg-sources li,
+  .pg-rows > * {
+    padding: var(--s2) 0;
+  }
+  #left-out {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+    break-before: page;
+  }
+  .pg-glance-top,
+  .pg-suggest,
+  .pg-wording,
+  .pg-pick i,
+  .pg-side i {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .pg-glance section {
+    grid-template-columns: 8.5rem minmax(0, 1fr);
+  }
+  .pg-glance-top,
+  .pg-glance a {
+    grid-template-columns: 1.5em minmax(0, 1fr) 15.25rem 15.25rem;
+  }
+  .pg-wording-top {
+    min-height: 0;
+  }
+  .pg-rules,
+  .pg-after > section,
+  .pg-wording,
+  .pg-law li,
+  .pg-sources li,
+  .pg-questions li,
+  .pg-rows > *,
+  .pg-glance {
+    break-inside: avoid;
+  }
+  .pg-ask,
+  .pg-law h4,
+  .k-section-head,
+  .k-more > summary {
+    break-after: avoid;
+  }
+  /* Opened by the script before printing. Where no script runs, this opens them. */
+  .k-more::details-content {
+    display: block;
+    content-visibility: visible;
+    height: auto;
+  }
+  .k-more > summary {
+    padding: var(--s3) 0;
+  }
+}

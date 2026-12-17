@@ -10,7 +10,7 @@ const SUKI = 'https://www.suki.ai/terms-of-service/';
 const TX149 = 'https://capitol.texas.gov/tlodocs/89R/billtext/html/HB00149F.htm';
 const TX1188 = 'https://capitol.texas.gov/tlodocs/89R/billtext/html/SB01188F.htm';
 const RI = 'https://webserver.rilegislature.gov/Statutes/TITLE23/23-108/23-108-3.htm';
-const UTAH = 'https://le.utah.gov/Session/2025/bills/enrolled/SB0226.xml';
+const UTAH = 'https://le.utah.gov/xcode/Title13/Chapter77/13-77-S103.html';
 /** "Read" in every entry is the day we opened the source and compared the words. */
 const law = (f: Omit<Fact, 'kind' | 'read'>): Fact => ({ kind: 'law', read: READ, ...f });
 const term = (f: Omit<Fact, 'kind' | 'read'>): Fact => ({ kind: 'contract', read: READ, ...f });
@@ -53,7 +53,7 @@ const ALL: readonly Fact[] = [
   }),
   law({
     id: 'L7', who: 'Federal', cite: '45 CFR 164.404(a)(2) and (b)', href: cfr(45, '164.404'),
-    say: 'Patients are told of a breach without unreasonable delay, within 60 days of its discovery. The clock can start when anyone on staff knows.',
+    say: 'Patients are told of a breach without unreasonable delay, within 60 days of its discovery. The clock can start when anyone on staff knows, or would have known with reasonable care.',
     words: 'A covered entity shall be deemed to have knowledge of a breach if such breach is known, or by exercising reasonable diligence would have been known, to any person, other than the person committing the breach, who is a workforce member or agent of the covered entity … without unreasonable delay and in no case later than 60 calendar days after discovery of a breach',
     note: 'The rule covers breaches of “unsecured” patient information. Section 164.412 allows a delay when law enforcement asks.',
   }),
@@ -85,15 +85,16 @@ const ALL: readonly Fact[] = [
   }),
   law({
     id: 'L13', who: 'Texas', cite: 'Bus. & Com. Code 552.051(f)', href: TX149, from: '2026-01-01',
-    say: 'A provider discloses AI used in relation to care by the day the service is first given. We think this likely covers a note-taker. We found no court that has said so.',
+    say: 'A provider discloses AI used in relation to care by the day the service is first given. We think this may cover a note-taker, though the notice it calls for is that the patient is “interacting” with AI. We found no court that has said so.',
     words: 'If an artificial intelligence system is used in relation to health care service or treatment, the provider of the service or treatment shall provide the disclosure under Subsection (b) to the recipient of the service or treatment or the recipient’s personal representative not later than the date the service or treatment is first provided, except in the case of emergency, in which case the provider shall provide the required disclosure as soon as reasonably possible.',
     note: 'The law does not name note-takers. We found no court ruling or attorney general guidance on the point.',
   }),
   law({
-    id: 'L14', who: 'Utah', cite: 'Utah Code 13-75-103(2) and (3)(a)', href: UTAH, from: '2025-05-07',
+    id: 'L14', who: 'Utah', cite: 'Utah Code 13-77-103(2) and (3)(a)', href: UTAH, from: '2025-05-07',
     say: 'People in licensed occupations say so out loud at the start when a patient is “interacting” with generative AI in a high-risk way. Collecting health data counts as high-risk.',
     words: 'prominently disclose when an individual receiving services is interacting with generative artificial intelligence in the provision of regulated services if the use of generative artificial intelligence constitutes a high-risk artificial intelligence interaction … verbally at the start of a verbal interaction',
-    note: 'The act defines generative AI as built to “simulate human conversation”. Whether a tool that only listens fits is not settled.',
+    note: 'Passed as section 13-75-103 in SB 226 (2025) and renumbered 13-77-103 in the Utah Code. The chapter defines generative AI as designed to “simulate human conversation”. Whether a tool that only listens fits is not settled.',
+    recheck: { by: '2027-07-01', why: 'Chapter 77 takes its definition of AI from 13-72-101, and Utah Code 63I-2-213(2) repeals chapter 72 on 1 July 2027.' },
   }),
   law({
     id: 'L15', who: 'Federal', cite: '18 U.S.C. 2511(2)(d)', href: 'https://www.govinfo.gov/content/pkg/USCODE-2023-title18/html/USCODE-2023-title18-partI-chap119-sec2511.htm',
@@ -116,7 +117,7 @@ const ALL: readonly Fact[] = [
     id: 'L30', who: 'California', cite: 'Penal Code 632(a) and (c)', href: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PEN&sectionNum=632',
     say: 'Recording a confidential conversation takes the consent of everyone in it. The law covers talk in person and by phone.',
     words: 'without the consent of all parties to a confidential communication, uses an electronic amplifying or recording device to eavesdrop upon or record the confidential communication … “confidential communication” means any communication carried on in circumstances as may reasonably indicate that any party to the communication desires it to be confined to the parties thereto, but excludes a communication made in a public gathering or in any legislative, judicial, executive, or administrative proceeding open to the public, or in any other circumstance in which the parties to the communication may reasonably expect that the communication may be overheard or recorded',
-    note: 'A crime, with a fine or jail. The section does not mention clinics or AI.',
+    note: 'A crime, with a fine or jail. The recording suits on this page are civil ones. The section does not mention clinics or AI.',
   }),
   law({
     id: 'L18', who: 'Rhode Island', cite: 'Gen. Laws 23-108-3, review', href: RI, from: '2026-06-22',
@@ -141,9 +142,10 @@ const ALL: readonly Fact[] = [
     note: 'A chat or phone tool for patients fits the words “used in relation to health care service” at least as well as a note-taker does. That is our reading.',
   }),
   law({
-    id: 'L22', who: 'Utah', cite: 'Utah Code 13-75-103(3)(b)', href: UTAH, from: '2025-05-07',
+    id: 'L22', who: 'Utah', cite: 'Utah Code 13-77-103(3)(b)', href: UTAH, from: '2025-05-07',
     say: 'Where Utah’s rule for licensed occupations applies to a written exchange, the notice comes in writing before it starts.',
     words: 'in writing before the start of a written interaction',
+    recheck: { by: '2027-07-01', why: 'Chapter 77 takes its definition of AI from 13-72-101, and Utah Code 63I-2-213(2) repeals chapter 72 on 1 July 2027.' },
   }),
   law({
     id: 'L31', who: 'California', cite: 'Health & Safety Code 1339.75', href: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=1339.75', from: '2025-01-01',
@@ -185,16 +187,39 @@ const ALL: readonly Fact[] = [
   }),
   law({
     id: 'L29', who: 'Federal', cite: '91 FR 74848', href: 'https://www.federalregister.gov/d/2026-23429', from: '2027-01-19',
-    say: 'Changes to the HIPAA Privacy Rule take effect. The official summary does not mention AI.',
-    words: 'The modifications in this final rule promote the essential sharing of individuals’ protected health information (PHI) for care coordination and individual engagement while continuing to protect its privacy and security.',
+    say: 'Changes to the HIPAA Privacy Rule take effect. Clinics have until 19 July 2027 to comply. The official summary does not mention AI.',
+    words: 'The modifications in this final rule promote the essential sharing of individuals’ protected health information (PHI) for care coordination and individual engagement while continuing to protect its privacy and security. … Persons subject to this regulation must comply with the applicable requirements of this final rule by July 19, 2027.',
     note: 'We read the summary and the list of sections the rule changes. None of the HIPAA words quoted in this guide are on that list. The section on a patient’s right to see records (164.524) is rewritten, and we have not compared it.',
+  }),
+  law({
+    id: 'L32', who: 'Federal', cite: '45 CFR 164.402, “Breach” (2)', href: cfr(45, '164.402'),
+    say: 'If patient information goes to a tool in a way HIPAA does not allow, such as with no BAA, that is presumed to be a breach. A risk assessment can show a low chance that it was compromised.',
+    words: 'use, or disclosure of protected health information in a manner not permitted under subpart E is presumed to be a breach unless the covered entity or business associate, as applicable, demonstrates that there is a low probability that the protected health information has been compromised based on a risk assessment',
+    note: 'The section lists a few exceptions, and breach notices are owed only for “unsecured” information.',
+  }),
+  law({
+    id: 'L33', who: 'Federal', cite: '45 CFR 164.304', href: cfr(45, '164.304'),
+    say: 'What HIPAA means by a security incident.',
+    words: 'Security incident means the attempted or successful unauthorized access, use, disclosure, modification, or destruction of information or interference with system operations in an information system.',
+  }),
+  law({
+    id: 'L34', who: 'Federal', cite: '45 CFR 164.514(b)', href: cfr(45, '164.514'),
+    say: 'HIPAA’s test for de-identified information.',
+    words: 'A covered entity may determine that health information is not individually identifiable health information only if',
+    note: 'There are two ways: a documented finding by an expert, or removing a set list of identifiers. The list is in the section.',
+  }),
+  law({
+    id: 'L35', who: 'Federal', cite: '45 CFR part 164, section 164.504(e)(2)(i)', href: cfr(45, '164.504'),
+    say: 'The BAA also sets out the uses the vendor may make of patient information. With narrow exceptions, it cannot allow a use HIPAA would not allow the clinic. Training on identifiable data has to fit inside that.',
+    words: 'Establish the permitted and required uses and disclosures of protected health information by the business associate. The contract may not authorize the business associate to use or further disclose the information in a manner that would violate the requirements of this subpart, if done by the covered entity, except that',
+    note: 'The exceptions are the vendor’s own management and administration, and combining data for the clinic’s health care operations. The text does not mention AI. The last sentence is our reading.',
   }),
 
   /* ---------- Contracts: the public terms of five AI note-takers ---------- */
   term({
     id: 'T1', who: 'Nabla', cite: 'Terms, opening', href: NABLA,
-    say: 'Whoever accepts the terms for an organization accepts them for all of it.',
-    words: 'If you are using the Services on behalf of an entity, you are agreeing to this Agreement for that entity',
+    say: 'Its terms say that whoever accepts them for an organization accepts them for the organization, and promises they have the authority to.',
+    words: 'If you are using the Services on behalf of an entity, you are agreeing to this Agreement for that entity and are representing to us that you have the authority to bind that entity to this Agreement',
   }),
   term({
     id: 'T2', who: 'Freed', cite: 'Terms, section 3', href: FREED,
@@ -250,14 +275,14 @@ const ALL: readonly Fact[] = [
   }),
   term({
     id: 'T12', who: 'Heidi', cite: 'Privacy policy, section 8.2', href: 'https://www.heidihealth.com/en-us/legal/privacy-policy',
-    say: 'Does not train on data from customers with an organization agreement.',
-    words: 'No customer data (including outputs) is used as an input to train, fine-tune or otherwise improve any AI model, whether operated by Heidi or by any third party.',
-    note: 'Free plans differ: content may be used for training once it is de-identified.',
+    say: 'Does not train on data from customers with an organization agreement or a paid plan, and does not train on health information.',
+    words: 'No customer data (including outputs) is used as an input to train, fine-tune or otherwise improve any AI model, whether operated by Heidi or by any third party. … We do not use Content from paid individual plans, or De-identified Information derived from that Content, to train, fine-tune or otherwise improve any AI model … We do not use Health Information as an input to train, develop or improve any AI model',
+    note: 'On a free plan, content may be used for training once it is de-identified.',
   }),
   term({
     id: 'T13', who: 'Nabla', cite: 'Terms, section 2', href: NABLA,
-    say: 'New terms apply as soon as they are posted, and using the service accepts them.',
-    words: 'Any such changes are effective immediately when we post them and apply to all access to and use of the Services thereafter. … once we post any changes, your continued use of the Services constitutes your acceptance of the revised Terms.',
+    say: 'New terms apply as soon as they are posted, and using the service accepts them. Fee changes wait until the next calendar month.',
+    words: 'Any such changes are effective immediately when we post them and apply to all access to and use of the Services thereafter. … once we post any changes, your continued use of the Services constitutes your acceptance of the revised Terms. … any change to the Fees and Payment terms as described in Section 5 will enter in force only on the calendar month following the revision of this Agreement.',
   }),
   term({
     id: 'T14', who: 'Abridge', cite: 'Clinician terms, section 2(a)', href: 'https://www.abridge.com/terms/clinician',

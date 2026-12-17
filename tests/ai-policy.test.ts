@@ -5,7 +5,7 @@ const facts = [...FACTS.values()];
 /** Everything we say in our own voice. Sample wording and quotations are left out. */
 const ours = [
   ...facts.flatMap((f) => [f.say, f.note ?? '']),
-  ...DECISIONS.flatMap((d) => [d.question, d.point, d.room, d.silent ?? '', ...d.advice, ...d.open, ...[d.stricter, d.looser].flatMap((c) => [c.short, c.rule, c.cost, c.onlyIf])]),
+  ...DECISIONS.flatMap((d) => [d.question, d.point, d.room, d.silent ?? '', ...d.advice, ...d.open, d.looser.place?.say ?? '', ...[d.stricter, d.looser].flatMap((c) => [c.short, c.rule, c.cost, c.onlyIf])]),
   ...QUESTIONS.flatMap((q) => [q.ask, q.found]),
   ...PUBLISHED.map((p) => p.good),
 ];
@@ -48,6 +48,10 @@ describe('the first AI policy guide', () => {
     for (const s of [...ours, ...DECISIONS.flatMap((d) => [d.stricter.sample, d.looser.sample])]) {
       expect(s).not.toMatch(/landscape|navigat|robust|crucial|leverage|seamless|organisation|—|'|"| {2}/i);
     }
+  });
+
+  it('keeps each sample to five sentences a person can remember', () => {
+    for (const d of DECISIONS) for (const c of [d.stricter, d.looser]) expect((c.sample.match(/[.?!](?= |$)/g) ?? []).length, `${d.slug}: ${c.short}`).toBeLessThanOrEqual(5);
   });
 
   it('calls a court paper an allegation until a court has ruled', () => {

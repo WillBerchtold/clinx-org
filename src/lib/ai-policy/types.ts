@@ -24,6 +24,8 @@ export interface Fact {
   read: string;
   /** The day a law takes force, when that is recent or still to come. */
   from?: string;
+  /** A day by which the source has to be read again, and why. Kept for upkeep, not shown. */
+  recheck?: { by: string; why: string };
   /** How we read it, what we did not read, or what a reader should know beside it. */
   note?: string;
 }
@@ -39,6 +41,8 @@ export interface Choice {
   onlyIf: string;
   /** Wording for staff. Ours, copied from no template and no statute. */
   sample: string;
+  /** What one state adds to the wording, set beside it and never copied with it. */
+  place?: { where: string; say: string };
 }
 
 export interface LawGroup {

@@ -1,0 +1,139 @@
+/*
+  Cleaner Copy's own file step: on a wide screen the file step sits above the action bar, and on a
+  phone the chooser comes first. Only the Cleaner Copy page loads this file, after cleaner-copy.css,
+  which Schedule Designer and File Check share for the frame of their steps. Each rule keeps its
+  guard (a .cc page that is not File Check), so it outweighs the shared sheet's rules as it would there.
+*/
+/* A wide screen shows the file step above the action bar. The height comes back from the
+   empty padding, a shorter drop, and the step heading that repeats the step's name.
+   File Check has its own copy of this, for its first step. */
+@media (min-width: 44.0625rem) {
+  body:has(.cc):not(:has(.fc)) .page-head {
+    gap: var(--s3);
+    /* The promises keep a clear step from the tool below them. */
+    padding-block: var(--s4) var(--s5);
+  }
+  body:has(.cc):not(:has(.fc)) .cc-steps {
+    padding: var(--s3) var(--s4) var(--s2);
+  }
+  body:has(.cc):not(:has(.fc)) .cc-step-count {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+  body:has(.cc):not(:has(.fc)) .cc-body {
+    min-height: 0;
+    padding: var(--s4) var(--s5) var(--s3);
+  }
+  body:has(.cc):not(:has(.fc)) #cc-step-2.cc-step {
+    gap: var(--s4);
+  }
+  body:has(.cc):not(:has(.fc)) #cc-step-2 .cc-step-head {
+    align-items: flex-start;
+    text-align: start;
+  }
+  body:has(.cc):not(:has(.fc)) #cc-step-2 .cc-step-head h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+  body:has(.cc):not(:has(.fc)) #cc-step-2 .cc-drop {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'mark say actions'
+      'help help help';
+    align-items: center;
+    column-gap: var(--s4);
+    row-gap: var(--s3);
+    max-width: none;
+    padding: var(--s4) var(--s5);
+    text-align: start;
+  }
+  body:has(.cc):not(:has(.fc)) #cc-step-2 .cc-badge.big {
+    grid-area: mark;
+    width: 3rem;
+    height: 3rem;
+  }
+  body:has(.cc):not(:has(.fc)) #cc-step-2 .cc-drop-say {
+    grid-area: say;
+    text-align: start;
+  }
+  body:has(.cc):not(:has(.fc)) #cc-step-2 .cc-drop .btn-row {
+    grid-area: actions;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+  }
+  body:has(.cc):not(:has(.fc)) #cc-step-2 .cc-drop p.small {
+    grid-area: help;
+    max-width: none;
+    padding-left: calc(3rem + var(--s4));
+    text-align: start;
+  }
+}
+
+/* A phone shows the file step's name once (the line under the numbers; the heading stays for the
+   screen reader), shortens the drop, and puts the chooser above the action bar. Every sentence of
+   the step stays; only the drop's own line, which a phone cannot use, and its picture go.
+   File Check has its own copy of this, for its first step. */
+@media (max-width: 44rem) {
+  body:has(.cc):not(:has(.fc)) .page-head {
+    gap: var(--s2);
+    padding-block: var(--s3) var(--s2);
+  }
+  body:has(.cc):not(:has(.fc)) .lede {
+    font-size: var(--text-base);
+    line-height: 1.35;
+  }
+  body:has(.cc):not(:has(.fc)) .cc-steps {
+    padding: var(--s2);
+  }
+  body:has(.cc):not(:has(.fc)) .cc-body {
+    min-height: 0;
+    padding: var(--s3) var(--s4) var(--s2);
+  }
+  body:has(.cc):not(:has(.fc)) #cc-step-2.cc-step {
+    gap: var(--s3);
+  }
+  body:has(.cc):not(:has(.fc)) #cc-step-2 .cc-step-head h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+  body:has(.cc):not(:has(.fc)) #cc-step-2 .cc-drop {
+    gap: var(--s3);
+    padding: var(--s3) var(--s4);
+  }
+  body:has(.cc):not(:has(.fc)) #cc-step-2 .cc-drop .btn-row {
+    order: -1;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+  body:has(.cc):not(:has(.fc)) #cc-step-2 .cc-drop .btn-row > .btn {
+    justify-content: center;
+    width: 100%;
+  }
+  body:has(.cc):not(:has(.fc)) #cc-step-2 .cc-badge.big,
+  body:has(.cc):not(:has(.fc)) #cc-step-2 .cc-drop-say {
+    display: none;
+  }
+}

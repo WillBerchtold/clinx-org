@@ -25,7 +25,7 @@ export const ABRIDGE: Label = {
   user: [
     { say: 'Get your patients’ consent for Abridge to process their data', at: 'Section 2(a)', href: '#s2a' },
     { say: 'Defend Abridge against claims over your breach of these terms', at: 'Section 12', href: '#s12' },
-    { say: 'Take any dispute to binding arbitration, unless you opt out by email within 30 days of first accepting the terms', at: 'Section 15', href: '#s15' },
+    { say: 'Take most disputes to binding arbitration, unless you opt out by email within 30 days of first accepting the terms', at: 'Section 15', href: '#s15' },
   ],
   makes: [
     { say: 'Make the product work largely as its user guide describes', at: 'Section 11(b)', href: '#s11b' },
@@ -61,7 +61,7 @@ export const ABRIDGE: Label = {
           {
             id: 's15', title: 'Takes disputes to arbitration', at: 'Section 15(a)',
             words: ['You and Abridge agree that ', { mark: 'every dispute arising in connection with these Terms will be resolved by binding arbitration' }, ', unless You are located in a jurisdiction that prohibits the exclusive use of arbitration for dispute resolution.'],
-            note: 'A clinician may opt out within 30 days of first accepting the terms. Section 15 also rules out class actions, and a clinician must bring any claim within one year.',
+            note: 'A clinician may opt out within 30 days of first accepting the terms. Section 15(c) keeps four routes open to either side: small claims court, an action through a government agency, a court order to stop something, and a court suit over intellectual property infringement. Section 15 also rules out class actions, and a clinician must bring any claim within one year.',
           },
         ],
       },

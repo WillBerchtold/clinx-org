@@ -15,7 +15,7 @@ export const SUKI: Label = {
   source: 'Suki Terms of Service',
   head: {
     lead: { figure: 'Work-order fees', href: '#s7', say: 'Its terms limit each side’s direct damages to what the clinic paid “under the applicable SOW” (statement of work) in the 12 months before a claim. The terms define an SOW as covering professional services, such as integration.' },
-    beside: { title: 'Duties to cover each other are uncapped', href: '#s7', say: 'The clinic’s fees, each side’s duty to cover the other, confidentiality, and the license rules, which bind only the clinic.' },
+    beside: { title: 'Duties to cover each other are uncapped', href: '#s7', say: 'Also outside the limit: the clinic’s fees, confidentiality, and the license rules, which bind only the clinic.' },
     found: [
       { figure: '31% against 20%', say: 'Reviewers found invented content in 31% of Suki’s notes and 20% of doctors’ notes. They still preferred Suki’s, 47% to 39%. Every author has ties to Suki.', href: '#frontiers' },
     ],

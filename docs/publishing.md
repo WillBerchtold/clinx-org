@@ -1,6 +1,6 @@
 # Publishing and the contact form
 
-**In short:** the site is a folder of files served from clinx.org. Publishing is a deliberate act by a person. One small program runs on the host, for the contact form and for AI assistants that look things up in the open tables. It keeps no message and no question.
+**In short:** the site is a folder of files served from clinx.org. Publishing is a deliberate act by a person. One small program runs on the host, for the contact form, for AI assistants that look things up in the open tables, and for the short address `/give`. It keeps no message and no question.
 
 ## The host
 
@@ -8,7 +8,7 @@ The site is served by Cloudflare. `wrangler.jsonc` is the whole configuration, a
 
 - the files in `dist/` are served as they are;
 - one address, `clinx.org`, and no spare or preview addresses;
-- one program, `worker/index.ts`, which runs only for paths under `/api/` and for `/mcp`.
+- one program, `worker/index.ts`, which runs only for paths under `/api/`, for `/mcp` and for `/give`.
 
 The security headers come from `public/_headers`, which the build copies into `dist/`. The page security policy is also repeated in a tag on every page, so it holds on any host.
 

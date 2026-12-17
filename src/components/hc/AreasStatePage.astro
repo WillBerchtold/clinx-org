@@ -16,7 +16,13 @@ import StaleNote from './StaleNote.astro';
 import {
   AREAS_PATH,
   areaPath,
-  changeViews,
+  carriedKeys,
+  carriedSentence,
+  listedChanges,
+  retiredSentence,
+  retiredSites,
+  SHOWN_CHANGES,
+  stateDownload,
   changesSentence,
   day,
   eventCountsByKind,
@@ -58,6 +64,9 @@ const c = state.counts;
 const noState = code === NO_STATE;
 const title = noState ? 'Rows with no state in HRSA’s files' : name;
 const places = noState ? 'the rows of HRSA’s files that give no state' : name;
+const changes = listedChanges(state.changes);
+const retired = retiredSentence(retiredSites(state.changes), noState ? 'the rows with no state' : name);
+const carried = noState ? '' : carriedSentence(carriedKeys(state.changes).length, name);
 // The summary line at the top, from the same counts as the table below it.
 const designatedIn = (series: readonly string[]): number => series.reduce((sum, s) => sum + c.designations[s as keyof typeof c.designations].Designated.designations, 0);
 const hpsas = designatedIn(['hpsa-pc', 'hpsa-dh', 'hpsa-mh']);
@@ -283,9 +292,18 @@ const pageTitle = noState ? title : `${name} shortage areas`;
       <h2 id="changes-heading">Changes between ClinX’s copies</h2>
       <p>Taken from the differences between two dated copies of HRSA’s files.</p>
     </div>
-    <p>{changesSentence(state.snapshot_day, state.changes.length)}</p>
+    <p>{changesSentence(state.snapshot_day, changes.total)}</p>
+    {retired !== '' && <p>{retired} They are in the download for {title}, not in the table below.</p>}
+    {carried !== '' && <p>{carried}</p>}
     {
-      state.changes.length > 0 && (
+      changes.total > SHOWN_CHANGES && (
+        <p>
+          The newest {num(SHOWN_CHANGES)} of {num(changes.total)} changes are shown, in the order of the table. All of them are in <a href={stateDownload(code)}>the download for {title}</a>.
+        </p>
+      )
+    }
+    {
+      changes.shown.length > 0 && (
         <div class="table-wrap wide stack hc-list">
           <table id="changes-table" data-sortable>
             <caption><span>{title}: changes between ClinX’s copies of HRSA’s files</span></caption>
@@ -302,7 +320,7 @@ const pageTitle = noState ? title : `${name} shortage areas`;
             </thead>
             <tbody role="rowgroup">
               {
-                changeViews(state.changes).map((ch) => (
+                changes.shown.map((ch) => (
                   <tr role="row">
                     <th role="rowheader" scope="row" data-value={ch.name}>
                       {ch.name}
@@ -322,7 +340,7 @@ const pageTitle = noState ? title : `${name} shortage areas`;
         </div>
       )
     }
-    <p class="small muted">A row says what changed in HRSA’s file between two copies and never why. A designation HRSA removes from its file is listed as no longer listed, and the page does not say whether it was withdrawn.</p>
+    <p class="small muted">A row says what changed in HRSA’s file between two copies and never why. An address written differently keeps the same street address, city, state and five-digit ZIP Code once a suite, room or floor and the style are set aside; any other difference is an address changed. A designation HRSA removes from its file is listed as no longer listed, and the page does not say whether it was withdrawn.</p>
   </section>
 
   <AreasCare state />

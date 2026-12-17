@@ -302,6 +302,40 @@ export function changeViews(rows: readonly ChangeRow[]): ChangeView[] {
     }));
 }
 
+/** The kind of change for a site whose kind HRSA's file no longer carries (in December 2026, the administrative sites). */
+export const RETIRED_KIND = 'site kind no longer listed by HRSA';
+/** How many changes a state's page lists at most; the state's download holds them all. */
+export const SHOWN_CHANGES = 250;
+
+/** The changes a state's page lists: every row except the sites of a kind HRSA's file no longer carries, newest first, at most SHOWN_CHANGES. */
+export function listedChanges(rows: readonly ChangeRow[]): { total: number; shown: ChangeView[] } {
+  const listed = rows.filter((r) => r.kind !== RETIRED_KIND);
+  return { total: listed.length, shown: changeViews(listed).slice(0, SHOWN_CHANGES) };
+}
+
+/** The number of site rows of a kind HRSA's file no longer carries. */
+export const retiredSites = (rows: readonly ChangeRow[]): number => rows.filter((r) => r.kind === RETIRED_KIND).length;
+
+/** The sentence about the administrative sites HRSA's file stopped listing, for one place; empty when there are none. */
+export function retiredSentence(count: number, place: string): string {
+  if (count === 0) return '';
+  return `HRSA’s file no longer lists administrative sites. ${num(count)} such ${count === 1 ? 'row' : 'rows'} ${place === '' ? '' : `for ${place} `}${count === 1 ? 'is' : 'are'} gone; that is a change in the file, not a count of closings.`;
+}
+
+/** The designations HRSA's file now gives no state (XX) that an earlier copy gave a state: their IDs, once each. */
+export function carriedKeys(rows: readonly ChangeRow[]): string[] {
+  return [...new Set(rows.filter((r) => r.field === 'primary_state' && r.after === NO_STATE && r.state !== NO_STATE).map((r) => r.key))];
+}
+
+/** The sentence about those designations, for one place; empty when there are none. */
+export function carriedSentence(count: number, place: string): string {
+  if (count === 0) return '';
+  const one = count === 1;
+  return place === ''
+    ? `For ${num(count)} ${one ? 'designation' : 'designations'}, HRSA’s file no longer gives a state. These pages still count each in the state HRSA gave it before.`
+    : `For ${num(count)} ${one ? 'designation' : 'designations'} counted here, HRSA’s file no longer gives a state. This page still counts ${one ? 'it' : 'them'} in ${place}, the state HRSA gave before.`;
+}
+
 /** The day ClinX took its first copy of HRSA's files. */
 export const FIRST_COPY_DAY = '2026-11-16';
 /** The sentence that opens the section on changes between copies: says the truth for the rows the state file holds. */

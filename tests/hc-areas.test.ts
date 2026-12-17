@@ -321,8 +321,8 @@ describe('changes between ClinX’s copies', () => {
 
   it('draws the table from the rows of the file in the page', () => {
     const page = text('../src/components/hc/AreasStatePage.astro');
-    expect(page).toContain('changeViews(state.changes)');
-    expect(page).toContain('state.changes.length > 0');
+    expect(page).toContain('listedChanges(state.changes)');
+    expect(page).toContain('changes.shown.length > 0');
   });
 });
 
@@ -381,5 +381,35 @@ describe('the words of the pages', () => {
     expect(size(12)).toBe('12 bytes');
     expect(size(2048)).toBe('2 KB');
     expect(size(5 * 1048576)).toBe('5.0 MB');
+  });
+});
+
+describe('the administrative sites, the designations with no state and the length of a page', async () => {
+  const lib = await import('../src/lib/hc-areas');
+  const all = lib.stateCodes().flatMap((code) => lib.getState(code).changes);
+
+  it('counts the administrative sites HRSA no longer lists, and never lists them one by one', () => {
+    expect(lib.retiredSites(all)).toBe(1371);
+    expect(lib.retiredSites(lib.getState('CA').changes)).toBe(305);
+    expect(lib.retiredSentence(305, 'California')).toBe('HRSA’s file no longer lists administrative sites. 305 such rows for California are gone; that is a change in the file, not a count of closings.');
+    expect(lib.retiredSentence(0, 'Vermont')).toBe('');
+    for (const code of lib.stateCodes()) expect(lib.listedChanges(lib.getState(code).changes).shown.some((v) => v.kind === lib.RETIRED_KIND)).toBe(false);
+  });
+
+  it('lists at most 250 changes on a page, newest first, and counts all the others', () => {
+    for (const code of lib.stateCodes()) {
+      const rows = lib.getState(code).changes;
+      const { total, shown } = lib.listedChanges(rows);
+      expect(total).toBe(rows.length - lib.retiredSites(rows));
+      expect(shown.length).toBe(Math.min(total, lib.SHOWN_CHANGES));
+    }
+    expect(lib.listedChanges(lib.getState('CA').changes).total).toBeGreaterThan(lib.SHOWN_CHANGES);
+  });
+
+  it('says how many designations HRSA no longer gives a state, in the state the page still counts them', () => {
+    expect(new Set(lib.carriedKeys(all)).size).toBe(293);
+    expect(lib.carriedKeys(lib.getState('FL').changes)).toHaveLength(70);
+    expect(lib.carriedSentence(70, 'Florida')).toBe('For 70 designations counted here, HRSA’s file no longer gives a state. This page still counts them in Florida, the state HRSA gave before.');
+    expect(lib.carriedSentence(0, 'Florida')).toBe('');
   });
 });

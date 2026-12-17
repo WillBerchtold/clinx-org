@@ -6,7 +6,8 @@
 //   2. the name, street and city of a health center or of one of its sites, as HRSA's files print them
 //      (a health center in Broad Top, Pennsylvania, for example), and
 //   3. the paragraphs of HRSA's own descriptions and eligibility texts on the funding pages, and
-//   4. the names and places in HRSA's shortage area and site files, as the shortage area pages print them.
+//   4. the names in HRSA's shortage area and site files (of a designation, a site or a health center), as the
+//      shortage area pages print them.
 // Exactly that text is let through, on exactly those pages. ClinX's own sentences on the same pages are still
 // held to the rule: only a stretch of text equal to the agency's phrase is taken out before the rule is applied.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -81,19 +82,25 @@ export function recordsNames(root) {
   return namesWithBannedWord(readFileSync(list, 'utf8'), docs);
 }
 
-/** The columns of the shortage area tables that hold HRSA's names and places, and the tables that have them. */
-export const AREAS_TEXT_COLUMNS = { 'recent.csv': ['name', 'counties'], 'proposed.csv': ['name', 'counties'], 'sites-recent.csv': ['site_name', 'health_center_name', 'address', 'city', 'county'], 'changes.csv': ['name', 'before', 'after'] };
+/** The name columns of the shortage area tables. In changes.csv, a before or after value counts only on a row whose field is a name. */
+export const AREAS_NAME_COLUMNS = { 'recent.csv': ['name'], 'proposed.csv': ['name'], 'sites-recent.csv': ['site_name', 'health_center_name'], 'changes.csv': ['name'] };
+export const AREAS_NAME_FIELDS = ['name', 'site_name', 'health_center_name'];
 
-/** The names and places in the site's copy of the shortage area tables that hold a banned word. */
+/** The names in the site's copy of the shortage area tables that hold a banned word. */
 export function areasNames(root) {
   const dir = join(root, 'src', 'data', 'health-centers', 'areas');
   const found = new Set();
-  for (const [file, columns] of Object.entries(AREAS_TEXT_COLUMNS)) {
+  for (const [file, columns] of Object.entries(AREAS_NAME_COLUMNS)) {
     const path = join(dir, file);
     if (!existsSync(path)) continue;
     const [head, ...rows] = csvRows(readFileSync(path, 'utf8'));
     const at = columns.map((c) => head.indexOf(c)).filter((i) => i >= 0);
-    for (const row of rows) for (const i of at) if (typeof row[i] === 'string' && BANNED.test(`${row[i]} `)) found.add(row[i]);
+    const field = head.indexOf('field');
+    const values = file === 'changes.csv' ? [head.indexOf('before'), head.indexOf('after')] : [];
+    for (const row of rows) {
+      const cells = [...at, ...(AREAS_NAME_FIELDS.includes(row[field]) ? values : [])];
+      for (const i of cells) if (typeof row[i] === 'string' && BANNED.test(`${row[i]} `)) found.add(row[i]);
+    }
   }
   return [...found];
 }

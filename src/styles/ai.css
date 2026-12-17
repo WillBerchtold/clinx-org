@@ -85,7 +85,7 @@
 }
 .ai-uses tbody tr {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) repeat(10, var(--control));
+  grid-template-columns: minmax(0, 1fr) repeat(9, var(--control));
   gap: var(--s1);
   align-items: center;
   padding: var(--s3) 0;
@@ -144,6 +144,13 @@
 .ai-uses .is-open > a {
   text-decoration: underline;
 }
+/* Passed, not yet in force: a dashed edge, so it differs from a law in force by its line as well as its fill. */
+.ai-uses .is-soon > :is(a, span) {
+  border: 2px dashed var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  color: var(--accent);
+  font-weight: 600;
+}
 .ai-uses td > a:hover {
   background: var(--accent);
   color: var(--choice-on-ink);
@@ -173,6 +180,10 @@
 .ai-key .is-open i {
   border-color: var(--accent);
   background: var(--surface);
+}
+.ai-key .is-soon i {
+  border: 2px dashed var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
 }
 
 /* ---------- What changed, what is next ---------- */
@@ -997,7 +1008,7 @@ h3 + .ai-term,
     grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
   }
   .ai-uses tbody tr {
-    grid-template-columns: repeat(10, minmax(0, 1fr));
+    grid-template-columns: repeat(9, minmax(0, 1fr));
   }
   .ai-uses th {
     grid-column: 1 / -1;

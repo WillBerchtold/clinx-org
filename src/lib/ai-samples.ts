@@ -83,8 +83,11 @@ export const QUESTIONS: readonly { side: 'clinic' | 'maker'; title: string; shor
   },
 ];
 
-/** The states with at least one health AI law whose content was read on an official page. */
-export const READ = ['CA', 'CO', 'IA', 'MD', 'OR', 'RI', 'TN', 'TX', 'UT', 'WA'] as const;
+/**
+ * The states with at least one law drawn on the grid, read on an official page. Oregon's SB 1546 was read
+ * too; it covers AI companion apps and leaves out clinic phone and chat bots, so it is listed, not drawn.
+ */
+export const READ = ['CA', 'CO', 'IA', 'MD', 'RI', 'TN', 'TX', 'UT', 'WA'] as const;
 export type ReadState = (typeof READ)[number];
 
 /** A use of AI, what the laws read so far ask about it, and the states they are from. */
@@ -92,35 +95,38 @@ export interface Use {
   name: string;
   say: string;
   law: readonly ReadState[];
-  /** A state whose law may or may not reach this use. */
+  /** A state whose law likely reaches this use, in our reading, though no one has tested it. */
   open?: readonly ReadState[];
+  /** A state whose law here has passed but is not yet in force, with the day it takes force. */
+  soon?: Readonly<Partial<Record<ReadState, string>>>;
 }
 export const USES: readonly Use[] = [
   { name: 'Taking notes', say: 'Telling patients, checking the note, and written consent before AI records therapy.', law: ['CO', 'RI'], open: ['TX'] },
-  { name: 'Messages to patients', say: 'A notice that AI wrote the message, and how to reach a person.', law: ['CA'] },
-  { name: 'Phones and chat', say: 'Saying it is AI, and not passing it off as a therapist.', law: ['CA', 'IA', 'OR', 'TN', 'UT'] },
+  { name: 'Messages to patients', say: 'A notice that AI wrote the message, and how to reach a person.', law: ['CA', 'UT'], open: ['TX'] },
+  { name: 'Phones and chat', say: 'Saying it is AI, and not passing it off as a therapist.', law: ['CA', 'CO', 'RI', 'TN', 'UT'], open: ['TX'], soon: { IA: '2027-07-01' } },
   { name: 'Diagnosis and treatment', say: 'Telling patients, reviewing the records, and no therapy decisions by AI alone.', law: ['CO', 'RI', 'TX'] },
   { name: 'Billing', say: 'We have not read a state law on this yet.', law: [] },
-  { name: 'Insurer decisions', say: 'Limits on AI in denials, or a duty to say it was used.', law: ['CO', 'MD', 'TX', 'UT', 'WA'] },
+  { name: 'Insurer decisions', say: 'Limits on AI in denials, or a duty to say it was used.', law: ['MD', 'TX'], soon: { CO: '2027-01-01', UT: '2027-01-01', WA: '2027-01-01' } },
 ];
 
 /** The laws behind the grid, each with the official page it was read on. */
 export const LAWS: readonly { state: string; law: string; about: string; from: string; href: string }[] = [
   { state: 'California', law: 'AB 3030', about: 'Messages, phones and chat', from: '1 January 2025', href: 'https://www.mbc.ca.gov/Resources/Medical-Resources/GenAI-Notification.aspx' },
-  { state: 'Colorado', law: 'HB26-1139', about: 'Insurer decisions', from: '1 January 2027', href: 'https://leg.colorado.gov/bills/HB26-1139' },
-  { state: 'Colorado', law: 'HB26-1195', about: 'Notes and treatment, in therapy', from: '12 August 2026', href: 'https://leg.colorado.gov/bills/HB26-1195' },
-  { state: 'Iowa', law: 'SF 2417', about: 'Chat', from: '1 July 2027', href: 'https://www.legis.iowa.gov/docs/publications/LGE/91/attachments/SF2417.html' },
+  { state: 'Colorado', law: 'HB26-1139', about: 'Insurer decisions', from: '1 January 2027 (not yet in force)', href: 'https://leg.colorado.gov/bills/HB26-1139' },
+  { state: 'Colorado', law: 'HB26-1195', about: 'Notes and treatment, in therapy; AI passed off as therapy', from: '12 August 2026', href: 'https://leg.colorado.gov/bills/HB26-1195' },
+  { state: 'Iowa', law: 'SF 2417', about: 'Chat', from: '1 July 2027 (not yet in force)', href: 'https://www.legis.iowa.gov/docs/publications/LGE/91/attachments/SF2417.html' },
   { state: 'Maryland', law: 'HB 820', about: 'Insurer decisions', from: '1 October 2025', href: 'https://mgaleg.maryland.gov/mgawebsite/Legislation/Details/hb0820?ys=2025RS' },
-  { state: 'Oregon', law: 'SB 1546', about: 'Chat', from: 'Date not found', href: 'https://olis.oregonlegislature.gov/liz/2026R1/Measures/Overview/SB1546' },
-  { state: 'Rhode Island', law: 'H 7538A', about: 'Notes', from: '22 June 2026', href: 'https://webserver.rilegislature.gov/BillText26/HouseText26/H7538A.htm' },
-  { state: 'Rhode Island', law: 'H 7349A', about: 'Notes and treatment, in therapy', from: 'On passage, 2026', href: 'https://webserver.rilegislature.gov/BillText26/HouseText26/H7349A.htm' },
+  { state: 'Oregon', law: 'SB 1546', about: 'AI companion apps only; not drawn, as clinic phone and chat bots are left out', from: '1 January 2027 (not yet in force)', href: 'https://olis.oregonlegislature.gov/liz/2026R1/Measures/Overview/SB1546' },
+  { state: 'Rhode Island', law: 'H 7538A', about: 'Notes', from: '22 June 2026', href: 'https://webserver.rilegislature.gov/Statutes/TITLE23/23-108/23-108-3.htm' },
+  { state: 'Rhode Island', law: 'H 7349A', about: 'Treatment, in therapy; written consent only for companion-type AI in recorded sessions; therapy offered through AI', from: '22 June 2026', href: 'https://webserver.rilegislature.gov/Statutes/TITLE40.1/40.1-5.5/40.1-5.5-3.htm' },
   { state: 'Tennessee', law: 'SB 1580', about: 'Chat', from: '1 July 2026', href: 'https://wapp.capitol.tn.gov/apps/BillInfo/Default.aspx?BillNumber=SB1580&GA=114' },
   { state: 'Texas', law: 'SB 1188', about: 'Diagnosis and treatment', from: '1 September 2025', href: 'https://capitol.texas.gov/tlodocs/89R/billtext/html/SB01188F.htm' },
-  { state: 'Texas', law: 'SB 815', about: 'Insurer decisions', from: '1 September 2025', href: 'https://capitol.texas.gov/tlodocs/89R/billtext/html/SB00815F.htm' },
-  { state: 'Texas', law: 'HB 149', about: 'Care in general; notes not settled', from: '1 January 2026', href: 'https://capitol.texas.gov/tlodocs/89R/billtext/html/HB00149F.htm' },
+  { state: 'Texas', law: 'SB 815', about: 'Insurer decisions', from: '1 September 2025, for plans issued or renewed from 1 January 2026', href: 'https://capitol.texas.gov/tlodocs/89R/billtext/html/SB00815F.htm' },
+  { state: 'Texas', law: 'HB 149', about: 'Care in general; notes, messages and chat likely, but untested', from: '1 January 2026', href: 'https://capitol.texas.gov/tlodocs/89R/billtext/html/HB00149F.htm' },
   { state: 'Utah', law: 'HB 452', about: 'Chat', from: '7 May 2025', href: 'https://le.utah.gov/Session/2025/bills/enrolled/HB0452.xml' },
-  { state: 'Utah', law: 'SB 319', about: 'Insurer decisions', from: '1 January 2027', href: 'https://le.utah.gov/Session/2026/bills/enrolled/SB0319.xml' },
-  { state: 'Washington', law: 'SB 5395', about: 'Insurer decisions', from: '1 January 2027', href: 'https://app.leg.wa.gov/billsummary?BillNumber=5395&Year=2025' },
+  { state: 'Utah', law: 'SB 226', about: 'Messages, phones and chat, by licensed professions', from: '7 May 2025', href: 'https://le.utah.gov/Session/2025/bills/enrolled/SB0226.xml' },
+  { state: 'Utah', law: 'SB 319', about: 'Insurer decisions', from: '1 January 2027 (not yet in force)', href: 'https://le.utah.gov/Session/2026/bills/enrolled/SB0319.xml' },
+  { state: 'Washington', law: 'SB 5395', about: 'Insurer decisions', from: '1 January 2027 (not yet in force)', href: 'https://app.leg.wa.gov/billsummary?BillNumber=5395&Year=2025' },
 ];
 
 /** The day the pages were read: what is in force on it has changed, what comes after it is next. */
@@ -133,12 +139,12 @@ export interface Change {
   href: string;
 }
 export const CHANGES: readonly Change[] = [
-  { date: '2026-06-22', title: 'Rhode Island patients are told when AI writes up a visit', say: 'Providers who use it must notify the patient and review the note for accuracy.', src: 'Gen. Laws 23-108-3', href: 'https://webserver.rilegislature.gov/BillText26/HouseText26/H7538A.htm' },
+  { date: '2026-06-22', title: 'Rhode Island patients are told when AI writes up a visit', say: 'Providers who use it must notify the patient and review the note for accuracy.', src: 'Gen. Laws 23-108-3', href: 'https://webserver.rilegislature.gov/Statutes/TITLE23/23-108/23-108-3.htm' },
   { date: '2026-08-12', title: 'Colorado requires written consent before AI records therapy', say: 'It covers recording and transcribing by licensed mental health professionals.', src: 'HB26-1195', href: 'https://leg.colorado.gov/bills/HB26-1195' },
   { date: '2026-09-29', title: 'Federal agencies stop writing “AI”', say: 'An order has them write “Super Intelligence”, so a search of new federal pages needs both terms.', src: 'Executive Order 14434', href: 'https://www.federalregister.gov/d/2026-20321' },
-  { date: '2026-12-28', title: 'Health record software can drop its AI “model cards”', say: 'Certified software no longer has to show what is behind its predictive tools.', src: '91 FR 67916', href: 'https://www.federalregister.gov/d/2026-21943' },
-  { date: '2027-01-01', title: 'In Washington, AI alone can’t deny care', say: 'Only a licensed professional may deny it as not medically necessary.', src: 'SB 5395', href: 'https://app.leg.wa.gov/billsummary?BillNumber=5395&Year=2025' },
-  { date: '2027-03-31', title: 'Insurers post a new year of prior authorization figures', say: 'The required figures do not say where AI was used.', src: '89 FR 8758', href: 'https://www.federalregister.gov/d/2024-00895' },
+  { date: '2026-12-28', title: 'Health record software can drop its AI “model cards”', say: 'Certified health record software no longer has to give users plain-language facts about its predictive tools, or manage their risks. The decision-support standard stays, as does users’ ability to switch these tools on, and a clinic’s duty under 45 CFR 92.210. Makers may still publish model cards.', src: '91 FR 67916', href: 'https://www.federalregister.gov/d/2026-21943' },
+  { date: '2027-01-01', title: 'In Washington, AI alone can’t deny care', say: 'Only a licensed professional may deny a prior authorization request as not medically necessary.', src: 'SB 5395', href: 'https://app.leg.wa.gov/billsummary?BillNumber=5395&Year=2025' },
+  { date: '2027-03-31', title: 'Insurers post a new year of prior authorization figures', say: 'Medicare Advantage, Medicaid, CHIP and federal Marketplace plans post them. The required figures do not say where AI was used.', src: '89 FR 8758', href: 'https://www.federalregister.gov/d/2024-00895' },
 ];
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 /** "22 June 2026" from "2026-06-22". */

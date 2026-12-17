@@ -1,11 +1,12 @@
 ---
 /**
  * Uses of AI against the states whose laws were read: a row for each use, a square for each state. A
- * filled square is a law read, an outlined one is a law that may or may not reach the use, a plain one
- * is nothing read yet. A square that leads to an answer is a link. It is a table, so a screen reader
- * hears the use, the state and what the square means.
+ * filled square is a law in force, a dashed one a law passed but not yet in force, an outlined one a law
+ * that in our reading likely reaches the use though no one has tested it, a plain one nothing read yet.
+ * A square that leads to an answer is a link. It is a table, so a screen reader hears the use, the
+ * state and what the square means, with the day a passed law takes force.
  */
-import { READ, USES } from '../../lib/ai-samples';
+import { READ, USES, dayOf } from '../../lib/ai-samples';
 import { stateName } from '../../lib/states';
 
 interface Props {
@@ -26,8 +27,9 @@ const { answers } = Astro.props;
         <tr>
           <th scope="row"><strong>{u.name}</strong><span>{u.say}</span></th>
           {READ.map((s) => {
-            const tone = u.law.includes(s) ? 'law' : u.open?.includes(s) ? 'open' : 'none';
-            const words = { law: 'law read', open: 'not settled', none: 'none read yet' }[tone];
+            const soon = u.soon?.[s];
+            const tone = u.law.includes(s) ? 'law' : soon ? 'soon' : u.open?.includes(s) ? 'open' : 'none';
+            const words = { law: 'law in force', soon: `law passed, in force from ${soon ? dayOf(soon) : ''}`, open: 'likely, but untested, in our reading', none: 'none read yet' }[tone];
             const href = answers[`${u.name}|${s}`];
             return (
               <td class={`is-${tone}`}>
@@ -42,8 +44,9 @@ const { answers } = Astro.props;
     </tbody>
   </table>
   <p class="k-note ai-key" data-k-note data-k-source>
-    <span class="is-law"><i></i>A law we read</span>
-    <span class="is-open"><i></i>Not settled</span>
+    <span class="is-law"><i></i>A law in force</span>
+    <span class="is-soon"><i></i>Passed, not yet in force (dates in the list below)</span>
+    <span class="is-open"><i></i>Likely, but untested, in our reading</span>
     <span class="is-none"><i></i>None read yet, which does not mean none exists</span>
   </p>
 </figure>

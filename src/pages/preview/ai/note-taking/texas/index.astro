@@ -18,7 +18,7 @@ const cases = ['If the AI helps diagnose', 'If the AI only writes the note'] as 
 const rows: readonly { name: string; a: string; b: string }[] = [
   { name: 'When the patient is told', a: 'The section gives no day.', b: 'If the law applies: by the day the service is first given. In an emergency, as soon as reasonably possible.' },
   { name: 'Checking the AI’s work', a: 'The clinician reviews all records the AI creates, to Texas Medical Board standards.', b: 'We found nothing on this in the two sections we read.' },
-  { name: 'If it is ignored', a: 'The attorney general can seek up to $5,000 for a negligent violation and $25,000 for a knowing one. A licensing agency may act after three.', b: 'The attorney general enforces it. There are 60 days to fix a violation. After that, penalties start at $10,000 and reach $200,000 for one that cannot be fixed.' },
+  { name: 'If it is ignored', a: 'The attorney general can seek up to $5,000 for a negligent violation and $25,000 for a knowing one. A licensing agency may act after three.', b: 'The attorney general enforces it. After notice, there are 60 days to fix a violation. After that: $10,000 to $12,000 if it could be fixed, $80,000 to $200,000 if not, and up to $40,000 a day while it continues. On the attorney general’s advice, a licensing board may also act, with fines up to $100,000.' },
   { name: 'In force since', a: '1 September 2025', b: '1 January 2026' },
 ];
 ---
@@ -34,9 +34,9 @@ const rows: readonly { name: string; a: string; b: string }[] = [
     slot="head"
     title="Note-taking in Texas"
     trail={[{ label: 'AI in Healthcare', href: HOME }, { label: 'Taking notes', href: `${HOME}#uses` }, { label: 'Texas' }]}
-    why="Two Texas laws touch AI in the exam room. One is clear about AI that helps diagnose. Neither settles what happens when AI only writes the note."
+    why="Two Texas laws touch AI in the exam room. One is clear about AI that helps diagnose. The other likely reaches AI that only writes the note, though no one has tested that."
     reader="Clinic managers and clinicians"
-    use="can see what each law says, in its own words, and what it leaves open."
+    use="can see what each law says, in its own words, and where our reading is untested."
   >
     <p class="k-note">Sample for review. Facts not yet checked for publishing.</p>
   </KHead>
@@ -46,7 +46,7 @@ const rows: readonly { name: string; a: string; b: string }[] = [
       <div class="ai-answer-top">
         <h2 id="answer">Does the law say to tell the patient?</h2>
         <div><p>{cases[0]}</p><p class="ai-says">Yes</p><p>A practitioner who uses AI for diagnostic purposes “must disclose” it to patients.</p></div>
-        <div><p>{cases[1]}</p><p class="ai-says">Not settled</p><p>A second law covers AI used “in relation to health care service or treatment”. It does not say whether a note-taker counts.</p></div>
+        <div><p>{cases[1]}</p><p class="ai-says">Likely, but untested</p><p>Our reading: a second law covers AI used “in relation to health care service or treatment”, and a note-taker is used during the visit. The law does not name note-takers.</p></div>
       </div>
       <dl class="ai-answer-rows">
         {rows.map((r) => <div><dt>{r.name}</dt><dd><b>{cases[0]}</b>{r.a}</dd><dd><b>{cases[1]}</b>{r.b}</dd></div>)}
@@ -56,22 +56,22 @@ const rows: readonly { name: string; a: string; b: string }[] = [
     <Fragment slot="note">What the law says, as we read it on 17 December 2026. Not legal advice.</Fragment>
   </KNoted>
 
-  <KSection id="open" title="Why it is not settled" point="This is our reading. The rule for providers borrows a disclosure that was written for government agencies, and its words fit a chat window better than a note-taker.">
+  <KSection id="open" title="Why it is likely, but untested" point="This is our reading. The stronger argument is that the law reaches note-takers. No court or attorney general guidance has tested it.">
     <div class="ai-paper">
       <section>
         <Term
-          title="This reaches widely"
+          title="The case that it applies"
           at="552.051(f)"
           href={DISCLOSE}
           words={['If an artificial intelligence system is ', { mark: 'used in relation to health care service or treatment' }, ', the provider of the service or treatment ', { mark: 'shall provide the disclosure under Subsection (b)' }, ' to the recipient of the service or treatment', { cut: ' or the recipient’s personal representative not later than the date the service or treatment is first provided, except in the case of emergency, in which case the provider shall provide the required disclosure as soon as reasonably possible.', gap: ' …' }]}
-          note="A note-taker works during the visit, so it could be “in relation to” care."
+          note="The trigger is AI used “in relation to” care, which reaches widely. A note-taker works during the visit and writes up the care given. The law asks for the notice even where the use would be obvious, in 552.051(c)."
         />
         <Term
-          title="This reads more narrowly"
+          title="The case that it does not"
           at="552.051(b)"
           href={DISCLOSE}
           words={['A governmental agency that makes available an artificial intelligence system intended to interact with consumers shall disclose to each consumer', { cut: ', before or at the time of interaction,' }, ' that ', { mark: 'the consumer is interacting with an artificial intelligence system' }, '.']}
-          note="A note-taker listens. Whether a patient is “interacting” with it is the open question."
+          note="The notice the provider gives is borrowed from this rule for agencies, and it says the person is “interacting” with AI. A note-taker listens rather than talks with the patient, so the notice’s words fit it less well, and the law never names note-takers. On this side, what remains open is what the notice should say."
         />
       </section>
     </div>
@@ -85,7 +85,7 @@ const rows: readonly { name: string; a: string; b: string }[] = [
           at="45 CFR 92.210(b)"
           href={FEDERAL}
           words={['A covered entity has an ongoing duty to ', { mark: 'make reasonable efforts to identify uses of patient care decision support tools' }, { cut: ' in its health programs or activities', gap: ' …' }, ' that employ input variables or factors that measure ', { mark: 'race, color, national origin, sex, age, or disability' }, '.']}
-          note="For each one, it must also make reasonable efforts to lower the risk of discrimination. The rule covers tools used “to support clinical decision-making”. It does not mention note-taking."
+          note="For each one, it must also make reasonable efforts to lower the risk of discrimination. The rule covers tools used “to support clinical decision-making” (45 CFR 92.4). It does not mention note-taking."
         />
       </section>
     </div>

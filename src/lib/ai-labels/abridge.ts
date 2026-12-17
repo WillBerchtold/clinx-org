@@ -17,7 +17,7 @@ export const ABRIDGE: Label = {
     lead: { figure: '$1,000', href: '#s13', say: 'Its terms limit its liability to $1,000 or the amount paid or payable to Abridge in the past 12 months, whichever is more.' },
     beside: { title: 'Binds the clinician', href: '#s2c', say: 'These terms bind each clinician who uses Abridge, and stay in force “notwithstanding any master agreement” a hospital signs with it.' },
     found: [
-      { figure: 'Preferred 3 to 1', say: 'by providers over Nabla, in an OHSU trial of 100 providers that used both.', href: '#ohsu' },
+      { figure: 'Preferred 3 to 1', say: 'by providers over Nabla, in an OHSU trial that gave clinicians both tools.', href: '#ohsu' },
     ],
   },
   party: 'The clinician',
@@ -96,10 +96,11 @@ export const ABRIDGE: Label = {
         id: 'ohsu', name: 'OHSU', about: '100 providers, Abridge against Nabla',
         cite: { label: 'JAMIA, November 2026', href: 'https://doi.org/10.1093/jamia/ocag192' },
         says: [
-          { lead: 'In its favor.', text: 'Providers preferred Abridge 3 to 1 over Nabla, which had higher speech-recognition error rates.' },
-          { lead: 'Keep in mind.', text: 'In simulated visits, the summary reports 76% “note element accuracy” for both tools, with minimal risk of harm. It does not define the term. Across 16,479 visits, providers used an AI scribe in 35.7%. Total time in the health record fell about 5 minutes a day, for the two tools together.' },
+          { lead: 'For both.', text: 'In simulated visits, the summary says “both systems achieved 76% note element accuracy with minimal risk for harm”. The test used 14 or 15 made-up recordings; the supplement gives both numbers. Neither defines “note element accuracy”.' },
+          { lead: 'In the clinics.', text: 'Of 100 clinicians randomized, 83 were analyzed. Across 16,479 visits, they used an AI scribe in about a third. Notes were copied and pasted into the record system, as the tools were tested “without additional integration”. Total time in the health record fell about 5 minutes a day, for the two tools together. The trial compared the tools with each other and had no group without AI, so that drop is not a randomized result.' },
+          { lead: 'Between them.', text: 'Abridge had higher usability scores, 78.5 against 73, and providers preferred it 3 to 1. Nabla had higher speech-recognition error rates.' },
         ],
-        quiet: 'We have read the summary only, not the full paper. It does not say who funded the trial.',
+        quiet: 'We read the summary and the supplement, not the full paper. The summary does not say who funded the trial.',
       },
     ],
   },

@@ -1,7 +1,7 @@
 /**
  * The only program that runs on the server for ClinX.org. The host serves every page and file by
- * itself and sends this program only the paths under /api/, the door for assistants, /mcp, and the
- * short address to give, /give (see wrangler.jsonc).
+ * itself and sends this program only the paths under /api/, the door for assistants, /mcp, the
+ * short address to give, /give, and any address with no file (see wrangler.jsonc).
  */
 import { handleAssistants, type AssistantsEnv } from './assistants';
 import { handleContact, type ContactEnv } from './contact';
@@ -16,6 +16,30 @@ export default {
     if (pathname === '/api/contact') return handleContact(request, env);
     if ((GIVE_PATHS as readonly string[]).includes(pathname)) return handleGive(request);
     if (pathname === '/mcp' && env.ASSETS) return handleAssistants(request, { ...env, ASSETS: env.ASSETS });
-    return new Response('Not found\n', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
+    return notFound(request, env);
   },
 };
+
+/**
+ * The answer for an address with no file: the site's "Page not found" page, status 404, with the
+ * headers public/_headers gives that page. A browser is told not to keep it: while the site is
+ * being published a file can be missing for a moment, and a browser that kept the answer would go
+ * on treating it as missing. If the page cannot be read, a short plain answer says the same.
+ */
+export async function notFound(request: Request, env: SiteEnv): Promise<Response> {
+  if (env.ASSETS) {
+    try {
+      // Any other method is answered by the host, for the address asked for, with that address's headers.
+      if (request.method !== 'GET' && request.method !== 'HEAD') return await env.ASSETS.fetch(request);
+      const page = await env.ASSETS.fetch(new Request(new URL('/404', request.url), { method: request.method }));
+      if (page.status === 200) {
+        const headers = new Headers(page.headers);
+        headers.set('Cache-Control', 'no-store');
+        return new Response(page.body, { status: 404, headers });
+      }
+    } catch {
+      // The plain answer below.
+    }
+  }
+  return new Response('Not found\n', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
+}

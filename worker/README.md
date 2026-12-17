@@ -4,7 +4,7 @@ Every page of the site is a plain file. This folder is the single exception: one
 
 | File | What it does |
 |---|---|
-| `index.ts` | The door. Passes `/api/contact` to the form's sender, `/give` to `give.ts` and `/mcp` to the door for assistants, and answers "not found" for anything else that reaches it |
+| `index.ts` | The door. Passes `/api/contact` to the form's sender, `/give` to `give.ts` and `/mcp` to the door for assistants, and answers any address with no file with the "Page not found" page, which a browser is told not to keep |
 | `contact.ts` | Checks a posted form, turns it into one email to one fixed address, and sends the reader to a "sent" or "problem" page |
 | `give.ts` | The short address `clinx.org/give`: a small page that sends the visitor on to the card payment page at once |
 | `assistants.ts` | The host's side of the door for assistants: reads the tables from the site's own files, turns away an address that asks far too often, and counts what is asked by kind |

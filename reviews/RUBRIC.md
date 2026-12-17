@@ -7,13 +7,13 @@ What a reviewer looks for. Nothing here is read by a script.
 For each group that `npm run check:changes` lists:
 
 - **A fact** (a figure, a count, a date, a name, what a rule says): check it against its source and write
-  what you checked it against in the record: the file and column, or the document and page.
+  name what you checked it against in the record: a file path or an address, and the column or page.
 - **A number in a sentence** that the data computes: recompute one example from the data.
 - **A removed sentence**: was it a caveat, a limit or a source the page still needs?
 - **A changed negation or qualifier** ("not", "only", "at least", "about"): read the sentence against its
   source again; these are the changes that turn a true sentence false.
 - **A moved sentence**: does it still sit beside what it qualifies?
-- **Wording only**: write `wording, no fact`.
+- **Plain navigation words** (four words or fewer, no figure, date or name): write `wording only`.
 
 ## Pages (a new page, or the before-and-after pictures of a change to looks)
 

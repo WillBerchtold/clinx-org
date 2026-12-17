@@ -16,9 +16,13 @@
 //     --published  the commit last published: decides "data only" and the reminder about pictures
 //     --root       the checkout to read records, claims tables and git from (default: this one)
 //     --warn       print everything, never fail (pull requests)
+//     --list <file>  where to write the full list of changes (default: the system's temporary folder)
+//     --write-record <file> --author <label> --checked-by <label> --note <source>
+//                  write the record for this exact set, one note for every group (the bills refresh's proposals)
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { decode } from './standard/rules.mjs';
@@ -81,9 +85,13 @@ export function downloadUnits(file, text) {
   return keys.size ? [`Field names: ${[...keys].sort().join(', ')}`] : [];
 }
 
-const numbers = (s) => s.replace(/[$]?\d[\d,.:%]*/g, '#');
-// Names count as varying parts only in sentences of four words or more, so that short labels stay apart.
-const names = (s) => ((s.match(/\s/g) ?? []).length < 3 ? numbers(s) : numbers(s).replace(/\p{Lu}[\p{L}’'.-]*/gu, 'N'));
+// Numbers and dates: digits and month names.
+const numbers = (s) => s.replace(/[$]?\d[\d,.:%]*/g, '#').replace(/\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\b/g, '#');
+// Names: capitalized words in sentences of four words or more, never the first word and never a common word, so
+// "Some" to "Most" stays a change of words. Only a change of numbers and dates groups with every capital masked.
+const COMMON = new Set('a all an and any at both but by each either every few for from he her his how if in it its many more most much my neither new no none not of on one only or our she so some that the their there these they this those to two we what when where which who why with yes you'.split(' '));
+const names = (s) => { const t = numbers(s); let first = true; return (t.match(/\s/g) ?? []).length < 3 ? t : t.replace(/[\p{L}’'.-]+/gu, (w) => { const keep = first || !/^\p{Lu}/u.test(w) || COMMON.has(w.toLowerCase()); first = false; return keep ? w : 'N'; }); };
+const loose = (s) => numbers(s).replace(/\p{Lu}[\p{L}’'.-]*/gu, 'N');
 const tokens = (s) => new Set(s.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []);
 const like = (a, b) => { const x = tokens(a), y = tokens(b); let n = 0; for (const t of x) if (y.has(t)) n++; return n / Math.max(1, x.size + y.size - n); };
 
@@ -152,7 +160,7 @@ export function compareSites(oldDir, newDir) {
     try { ua = a ? unitsOf(file, a) : []; ub = b ? unitsOf(file, b) : []; } catch (e) { problems.push(`cannot read the words of ${file}: ${e.message}`); continue; }
     if (file.endsWith('.html') && ((a && !ua.length) || (b && !ub.length))) { problems.push(`cannot see any words on ${file}`); continue; }
     for (const c of pageChanges(ua, ub)) {
-      const kind = kindOf(c), key = [kind, names(c.was ?? ''), names(c.now ?? '')].join('\u0000');
+      const kind = kindOf(c), mask = kind === 'numbers' ? loose : names, key = [kind, mask(c.was ?? ''), mask(c.now ?? '')].join('\u0000');
       const g = groups.get(key) ?? groups.set(key, { id: sha(key).slice(0, 8), kind, pairs: new Map(), files: new Set() }).get(key);
       const pk = `${c.was}\u0000${c.now}`;
       const p = g.pairs.get(pk) ?? g.pairs.set(pk, { ...c, files: [] }).get(pk);
@@ -166,6 +174,12 @@ export function compareSites(oldDir, newDir) {
   return { problems, groups: list, hash: list.length ? `sha256:${sha(JSON.stringify(set))}` : null, pages: [...newFiles].filter((f) => f.endsWith('.html')).length };
 }
 
+// A note names a source when it holds an address or a file path. Plain navigation words may say "wording only":
+// four words or fewer, no digit, month or capital after the first letter, and no sentence end.
+const SOURCE = /https?:\/\/\S|\b[\w.-]+\/[\w-]+\/|\b[\w-]+\.(?:json|csv|md|pdf|xlsx?|html|ts|mjs|astro)\b/i;
+const plainText = (s) => { const t = (s ?? '').replace(/^[^:]{1,30}: /, ''); return numbers(t) === t && !/[.!?]$/.test(t) && t.split(/\s+/).length <= 4 && !/\p{Lu}/u.test(t.slice(1)); };
+export const plainGroup = (g) => [...g.pairs.values()].every((p) => plainText(p.was) && plainText(p.now));
+
 /** Problems with the record that names `hash`, or a note that none does. Every group needs a note in `checks`. */
 export function recordProblems(dir, hash, groups) {
   const files = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.json')) : [];
@@ -173,12 +187,16 @@ export function recordProblems(dir, hash, groups) {
   const bad = found.filter(([, r]) => r === null).map(([f]) => `reviews/records/${f} is not valid JSON`);
   const hit = found.find(([, r]) => r?.changes === hash);
   if (!hit) return [...bad, `no record in reviews/records/ names this set of changes (${hash})`];
-  const [f, r] = hit, label = /^[a-z][a-z0-9-]{1,30}$/;
+  const [f, r] = hit, label = /^\p{L}[\p{L}\p{N} -]{1,59}$/u;
   const p = [];
-  if (!label.test(r.checkedBy ?? '') || !label.test(r.author ?? '')) p.push('"author" and "checkedBy" must be neutral labels such as "author-1" and "reviewer-2"');
+  if (!label.test(r.checkedBy ?? '') || !label.test(r.author ?? '')) p.push('"author" and "checkedBy" must be neutral labels such as "author-1" and "reviewer-2", or a role such as "refresh job"');
   if (r.checkedBy === r.author) p.push('it was checked by its own author');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(r.date ?? '')) p.push('"date" must be a day, YYYY-MM-DD');
-  for (const g of groups) if (typeof r.checks?.[g.id] !== 'string' || r.checks[g.id].trim().length < 3) p.push(`no note in "checks" for ${g.id}: what it was checked against, or "wording, no fact"`);
+  for (const g of groups) {
+    const note = typeof r.checks?.[g.id] === 'string' ? r.checks[g.id].trim() : '';
+    if (!note) p.push(`no note in "checks" for ${g.id}`);
+    else if (!plainGroup(g) && !SOURCE.test(note)) p.push(`the note for ${g.id} names no source: it holds a number, date, name or claim, so name the file or address it was checked against`);
+  }
   return [...bad, ...p.map((x) => `reviews/records/${f}: ${x}`)];
 }
 
@@ -204,8 +222,21 @@ export function sincePublished(root, published) {
 }
 
 const route = (f) => `/${f.replace(/(^|\/)index\.html$/, '$1')}`;
-const quote = (s) => (s === null ? '(nothing)' : `"${s.length > 400 ? s.slice(0, 400) + '…' : s}"`);
+const quote = (s, full) => (s === null ? '(nothing)' : `"${s.length > 400 && !full ? s.slice(0, 400) + '…' : s}"`);
 const TITLE = { words: 'Words changed', removed: 'Removed', added: 'Added', names: 'Names changed', numbers: 'Numbers or dates changed' };
+
+/** The report a person reads. Every distinct old and new pair is shown, except that a group whose pairs differ only in
+ *  numbers and dates shows three examples. With `full`, every pair with every page it is on. */
+export function reportLines(groups, pages, full = false) {
+  const out = [];
+  for (const g of groups) {
+    const ps = [...g.pairs.values()], few = g.kind === 'numbers' && !full ? ps.slice(0, 3) : ps;
+    const where = g.files.size >= pages * 0.9 && pages > 10 ? `on ${g.files.size} pages (every page: the shared header, menu or footer)` : `on ${g.files.size} page${g.files.size > 1 ? 's' : ''}`;
+    out.push('', `[${g.id}] ${TITLE[g.kind]} ${where}${ps.length > 1 ? `, ${ps.length} different versions` : ''}${few.length < ps.length ? ` (only numbers and dates differ; ${few.length} examples, all in the full list)` : ''}:`);
+    for (const p of few) out.push(`  on ${full ? p.files.map(route).join(', ') : route(p.files[0]) + (p.files.length > 1 ? ` and ${p.files.length - 1} more` : '')}`, `  was: ${quote(p.was, full)}`, `  now: ${quote(p.now, full)}`);
+  }
+  return out;
+}
 
 function main(argv) {
   const opt = (n, f) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : f; };
@@ -216,11 +247,18 @@ function main(argv) {
   const { problems, groups, hash, pages } = compareSites(old, now);
   const owed = owedClaimsRows(join(root, 'reviews'));
   let blocks = [...problems, ...owed.map((r) => `claims row ${r}: its check is owed (it starts "OWED "); check its words against the data and write the check`)];
-  for (const g of groups) {
-    const ps = [...g.pairs.values()], many = g.files.size > 1;
-    const where = g.files.size >= pages * 0.9 && pages > 10 ? `on ${g.files.size} pages (every page: the shared header, menu or footer)` : `on ${g.files.size} page${many ? 's' : ''}: ${[...g.files].slice(0, 4).map(route).join(', ')}${g.files.size > 4 ? ', …' : ''}`;
-    console.log(`\n[${g.id}] ${TITLE[g.kind]} ${where}${ps.length > 1 ? `, ${ps.length} different versions; examples:` : ''}`);
-    for (const p of ps.slice(0, 3)) console.log(`${ps.length > 1 ? `  on ${route(p.files[0])}\n` : ''}  was: ${quote(p.was)}\n  now: ${quote(p.now)}`);
+  console.log(reportLines(groups, pages).join('\n'));
+  if (groups.length) {
+    const list = resolve(opt('--list', join(tmpdir(), 'text-changes.txt')));
+    writeFileSync(list, reportLines(groups, pages, true).join('\n') + '\n');
+    console.log(`\nThe full list, every pair with every page: ${list}`);
+  }
+  if (opt('--write-record', null)) {
+    if (!groups.length) { console.log('check-text-changes: no change a reader sees, so no record to write.'); return problems.length ? 1 : 0; }
+    const rec = { changes: hash, author: opt('--author'), checkedBy: opt('--checked-by'), date: new Date().toISOString().slice(0, 10), checks: Object.fromEntries(groups.map((g) => [g.id, opt('--note')])) };
+    writeFileSync(resolve(opt('--write-record')), JSON.stringify(rec, null, 2) + '\n');
+    console.log(`check-text-changes: wrote ${opt('--write-record')} for ${groups.length} groups; it matches only this exact set.`);
+    return problems.length ? 1 : 0;
   }
   console.log(`\n${NOT_SEEN}`);
   if (since?.looks) console.log('Styles, components or layouts changed. They do not block: look at before-and-after pictures of six sample pages (node reviews/tools/shoot.mjs, reviews/README.md).');
@@ -229,7 +267,7 @@ function main(argv) {
     const rp = recordProblems(join(root, 'reviews/records'), hash, groups);
     if (rp.length) {
       blocks = [...blocks, ...rp];
-      console.log(`\nTo publish, add a record such as reviews/records/${new Date().toISOString().slice(0, 10)}-<name>.json:\n${JSON.stringify({ changes: hash, author: 'author-1', checkedBy: 'reviewer-1', date: 'YYYY-MM-DD', checks: Object.fromEntries(groups.map((g) => [g.id, ''])) }, null, 2)}`);
+      console.log(`\nTo publish, add a record such as reviews/records/${new Date().toISOString().slice(0, 10)}-<name>.json:\n${JSON.stringify({ changes: hash, author: 'author-1', checkedBy: 'reviewer-1', date: 'YYYY-MM-DD', checks: Object.fromEntries(groups.map((g) => [g.id, plainGroup(g) ? 'wording only' : 'the file or address it was checked against'])) }, null, 2)}`);
     }
   }
   for (const b of blocks) console.log(`${warn ? '::warning title=Before publishing::' : '  BLOCKS  '}${b}`);

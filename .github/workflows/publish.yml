@@ -57,6 +57,8 @@ jobs:
         run: echo "commit=$(scripts/deploy/build-published.sh "$RUNNER_TEMP/published" | tail -1)" >> "$GITHUB_OUTPUT"
       - name: Changed words and numbers have a review record; no claims row is owed (reviews/README.md)
         run: npm run check:changes -- --old "$RUNNER_TEMP/published/dist" --published "${{ steps.published.outputs.commit }}"
+      - name: Stop if main or the tag "published" has moved since this run built
+        run: scripts/deploy/still-current.sh "$GITHUB_SHA" "${{ steps.published.outputs.commit }}" ahead
       - name: Publish to ClinX.org
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

@@ -1,9 +1,9 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { compareSites, downloadUnits, owedClaimsRows, pageUnits, recordProblems, sincePublished } from '../scripts/check-text-changes.mjs';
+import { compareSites, downloadUnits, owedClaimsRows, pageUnits, recordProblems, reportLines, sincePublished } from '../scripts/check-text-changes.mjs';
 
 const temp = mkdtempSync(join(tmpdir(), 'text-changes-'));
 afterAll(() => rmSync(temp, { recursive: true, force: true }));
@@ -20,7 +20,7 @@ const base = (over: Record<string, string> = {}) => ({
   'index.html': page('<h1>ClinX</h1><p>Open data for clinics.</p>'),
   'bills/index.html': page('<h1>Bills</h1><table><tr><th>State</th><th>Bills</th></tr><tr><td>Ohio</td><td>12</td></tr></table><p class="note">Counts to 16 December 2026; 3 bills were withdrawn.</p><p>Ohio does not publish its 340B reports. Counts before 2017 are a lower bound.</p>'),
   'registry/index.html': page('<h1>Registry</h1><figure><svg role="img" aria-label="Contract pharmacies rose from 1,300 in 2010 to 33,000 in 2026."><title>Contract pharmacies by year</title></svg><figcaption>Registry history.</figcaption></figure>'),
-  ...Object.fromEntries(states.map((s, i) => [`scorecard/${s.toLowerCase()}/index.html`, page(`<h1>${s}</h1><p>${s} filed ${10 + i} reports in 2025.</p>`)])),
+  ...Object.fromEntries(states.map((s, i) => [`scorecard/${s.toLowerCase()}/index.html`, page(`<h1>${s}</h1><p>In 2025, ${s} filed ${10 + i} reports.</p>`)])),
   'data/bills.csv': 'state,bill,status\nOH,HB 1,Introduced\n',
   ...over,
 });
@@ -90,11 +90,37 @@ describe('the comparison', () => {
     expect(r.groups[0]!.files.size).toBe(7);
   });
 
-  it('counts the same sentence changed on many generated pages once, with its varying parts as samples', () => {
-    const over = Object.fromEntries(states.map((s, i) => [`scorecard/${s.toLowerCase()}/index.html`, page(`<h1>${s}</h1><p>${s} filed ${10 + i} reports to the state in 2025.</p>`)]));
+  it('counts the same sentence changed on many generated pages once, and still shows every version of its words', () => {
+    const over = Object.fromEntries(states.map((s, i) => [`scorecard/${s.toLowerCase()}/index.html`, page(`<h1>${s}</h1><p>In 2025, ${s} filed ${10 + i} reports to the state.</p>`)]));
     const r = compare(over);
     expect(r.groups).toHaveLength(1);
     expect(r.groups[0]!.pairs.size).toBe(4);
+    const shown = reportLines(r.groups, r.pages).join('\n');
+    for (const s of states) expect(shown).toContain(`In 2025, ${s} filed`);
+  });
+
+  it('never hides "Some" to "Most" among changes of a number', () => {
+    const say = (w: string, n: number) => page(`<h1>States</h1><p>${w} states publish ${n} reports a year.</p>`);
+    const r = compareSites(write({ 'index.html': say('Some', 12), 'a/index.html': say('Some', 12), 'b/index.html': say('Some', 12) }),
+      write({ 'index.html': say('Most', 12), 'a/index.html': say('Some', 13), 'b/index.html': say('Some', 14) }));
+    expect(r.groups.map((g) => g.kind).sort()).toEqual(['numbers', 'words']);
+    expect(reportLines(r.groups, r.pages).join('\n')).toContain('now: "Most states publish 12 reports a year."');
+  });
+
+  it('shows one "Vermont" to "Maine" among 40 changes of a number, and samples only the numbers', () => {
+    const names = Array.from({ length: 40 }, (_, i) => `State${String.fromCharCode(65 + (i % 26))}${String.fromCharCode(65 + Math.floor(i / 26))}`);
+    const say = (s: string, n: number) => page(`<h1>${s}</h1><p>${s} filed ${n} reports in 2025.</p>`);
+    const before = { 'index.html': say('Vermont', 5), ...Object.fromEntries(names.map((s, i) => [`s${i}/index.html`, say(s, 10 + i)])) };
+    const after = { 'index.html': say('Maine', 5), ...Object.fromEntries(names.map((s, i) => [`s${i}/index.html`, say(s, 11 + i)])) };
+    const r = compareSites(write(before), write(after));
+    const numbers = r.groups.filter((g) => g.kind === 'numbers');
+    expect(numbers).toHaveLength(1);
+    expect(numbers[0]!.pairs.size).toBe(40);
+    const shown = reportLines(r.groups, r.pages).join('\n');
+    expect(shown).toContain('was: "Vermont filed 5 reports in 2025."');
+    expect(shown).toContain('now: "Maine filed 5 reports in 2025."');
+    expect(shown.match(/now: "State/g)).toHaveLength(3);
+    expect(reportLines(r.groups, r.pages, true).join('\n').match(/now: "State/g)).toHaveLength(40);
   });
 
   it('lists a changed column name in a download', () => {
@@ -112,7 +138,7 @@ describe('the comparison', () => {
 describe('the record', () => {
   const r = compare({ 'bills/index.html': base()['bills/index.html']!.replace('does not publish', 'publishes') });
   const id = r.groups[0]!.id;
-  const rec = (body: object) => write({ 'r.json': JSON.stringify({ changes: r.hash, author: 'author-1', checkedBy: 'reviewer-2', date: '2026-12-16', checks: { [id]: 'Ohio statute 1.2, read 16 Dec' }, ...body }) });
+  const rec = (body: object) => write({ 'r.json': JSON.stringify({ changes: r.hash, author: 'author-1', checkedBy: 'reviewer-2', date: '2026-12-16', checks: { [id]: 'https://example.gov/ohio-statute, section 1.2, read 16 Dec' }, ...body }) });
 
   it('passes a record that names this set of changes', () => {
     expect(recordProblems(rec({}), r.hash!, r.groups)).toEqual([]);
@@ -127,6 +153,24 @@ describe('the record', () => {
   it('refuses a record its author checked, or one with a changed sentence left without a note', () => {
     expect(recordProblems(rec({ checkedBy: 'author-1' }), r.hash!, r.groups).join()).toMatch(/its own author/);
     expect(recordProblems(rec({ checks: {} }), r.hash!, r.groups).join()).toMatch(new RegExp(`no note in "checks" for ${id}`));
+  });
+
+  it('wants a source for a changed claim, and takes "wording only" for plain navigation words', () => {
+    expect(recordProblems(rec({ checks: { [id]: 'yes' } }), r.hash!, r.groups).join()).toMatch(/names no source/);
+    const nav = compare({ 'index.html': base()['index.html']!.replace('<a href="/">Home</a>', '<a href="/">Start here</a>') });
+    const ok = write({ 'r.json': JSON.stringify({ changes: nav.hash, author: 'author-1', checkedBy: 'reviewer-2', date: '2026-12-16', checks: Object.fromEntries(nav.groups.map((g) => [g.id, 'wording only'])) }) });
+    expect(recordProblems(ok, nav.hash!, nav.groups)).toEqual([]);
+  });
+
+  it('writes a record for a proposal that matches only that exact set', () => {
+    const [a, b] = [write(base()), write(base({ 'bills/index.html': base()['bills/index.html']!.replace('does not publish', 'publishes') }))];
+    const out = join(temp, 'proposal.json');
+    execFileSync('node', ['scripts/check-text-changes.mjs', '--root', temp, '--old', a, '--new', b, '--list', join(temp, 'list.txt'), '--write-record', out, '--author', 'refresh job', '--checked-by', 'the person who merges this proposal', '--note', 'src/data/bills/ from the bills refresh'], { encoding: 'utf8' });
+    const dir = write({ 'r.json': readFileSync(out, 'utf8') });
+    const r2 = compareSites(a, b);
+    expect(recordProblems(dir, r2.hash!, r2.groups)).toEqual([]);
+    const other = compareSites(a, write(base({ 'bills/index.html': base()['bills/index.html']!.replace('does not publish', 'now publishes') })));
+    expect(recordProblems(dir, other.hash!, other.groups)[0]).toMatch(/no record/);
   });
 });
 

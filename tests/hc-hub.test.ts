@@ -45,7 +45,7 @@ describe('the front page numbers', () => {
     expect(records!.facts[0]!.value).toBe(listRows().length.toLocaleString('en-US'));
     expect(records!.facts[1]!.value).toBe(`${source.years[0]} to ${source.latest_year}`);
     expect(fund!.facts[0]!.value).toBe(`${funding.opportunities.length} (${funding.opportunities.filter((o) => o.status === 'forecasted').length} forecast, ${funding.opportunities.filter((o) => o.status !== 'forecasted').length} posted)`);
-    expect(fund!.facts[1]!.value).toBe(String(ahead(funding).length));
+    expect(fund!.facts[1]!.value).toBe(String(ahead(funding, funding.day).length));
     expect(fund!.facts[2]!.value).toBe(String(funding.register.length));
     const pc = getIndex().national_counts.designations['hpsa-pc'];
     expect(areas!.facts[0]!.value).toBe(String(stateCodes().filter((c) => c !== 'XX').length));

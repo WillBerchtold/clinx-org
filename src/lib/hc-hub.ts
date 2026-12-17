@@ -73,7 +73,8 @@ export function partCards(): PartCard[] {
       say: 'The dates of HRSA’s funding opportunities and of the Federal Register documents that name health centers, in date order, with a calendar file.',
       facts: [
         { label: 'Opportunities', value: `${num(funding.opportunities.length)} (${num(forecasts)} forecast, ${num(posted)} posted)` },
-        { label: 'Dates ahead', value: num(ahead(funding).length) },
+        // Counted from the day of the files, which the front page names in this fact's label.
+        { label: 'Dates ahead', value: num(ahead(funding, funding.day).length) },
         { label: 'Federal Register documents', value: num(funding.register.length) },
       ],
       href: FUNDING_HOME,

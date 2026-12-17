@@ -11,16 +11,20 @@ import '../../../styles/hc-funding.css';
 import Arrow from '../../../components/Arrow.astro';
 import FundingRows from '../../../components/hc/FundingRows.astro';
 import OnPage from '../../../components/OnPage.astro';
+import StaleNote from '../../../components/hc/StaleNote.astro';
 import PageHead from '../../../components/PageHead.astro';
 import Base from '../../../layouts/Base.astro';
 import {
-  DOWNLOADS, FUNDING_FEED, FUNDING_HOME, KINDS, KIND_NOTES, ahead, byMonth, dayText, downloadPath, estimatedBeforeDay, flagLabels, foundByText, fundingFile, kindLabel, getFunding,
+  DOWNLOADS, FUNDING_FEED, FUNDING_HOME, KINDS, KIND_NOTES, ahead, byMonth, fromDay, dayText, downloadPath, estimatedBeforeDay, flagLabels, foundByText, fundingFile, kindLabel, getFunding,
   opportunityPath, passed, programListingNumbers, registerNewestFirst, statusLabel,
 } from '../../../lib/hc-funding';
 import { HC_HOME, HC_NAME, SITE_URL } from '../../../lib/site';
 
 const data = getFunding();
 const day = dayText(data.day);
+/** The day "ahead" and "passed" are measured from: the day of the files, or the build day when later. */
+const from = dayText(fromDay(data));
+const fromLater = fromDay(data) !== data.day;
 const coming = ahead(data);
 const before = passed(data);
 const months = byMonth(coming);
@@ -45,12 +49,12 @@ const dueOf = (o: (typeof data.opportunities)[number]) => (o.dates['application_
     <p class="lede">
       This calendar lists, in date order, the dates of the funding opportunities HRSA has forecast or posted on Grants.gov and of the Federal Register documents that name health centers. Each row links to the agency's own page, and each date HRSA estimates is marked Estimated.
     </p>
-    <p class="small muted">The files were read on {day}. Every "ahead" and "passed" on this page is measured from that day. Each count is a count of rows in the agencies' files on that day.</p>
+    <p class="small muted">The files were read on {day}. {fromLater ? `Every "ahead" and "passed" on this page is measured from ${from}, the day this page was built, so a date that has passed is never listed as ahead.` : 'Every "ahead" and "passed" on this page is measured from that day.'} Each count is a count of rows in the agencies' files on {day}.</p>
     <OnPage
       title="Funding calendar"
       items={[
         { id: 'ahead-heading', label: 'Dates ahead' },
-        { id: 'passed-heading', label: 'Dates before the files' },
+        { id: 'passed-heading', label: 'Dates passed' },
         { id: 'opportunities-heading', label: 'The opportunities' },
         { id: 'register-heading', label: 'Federal Register documents' },
         { id: 'read-with-care', label: 'Read with care' },
@@ -63,8 +67,10 @@ const dueOf = (o: (typeof data.opportunities)[number]) => (o.dates['application_
   <ul class="fund-glance" aria-label="Counts in the files of this day">
     <li><strong>{data.opportunities.length}</strong><span>HRSA opportunities: {forecasts} forecast, {posted} posted</span></li>
     <li><strong>{data.register.length}</strong><span>Federal Register documents found by two questions</span></li>
-    <li><strong>{coming.length}</strong><span>dated events from {day} on</span></li>
+    <li><strong>{coming.length}</strong><span>dated events from {from} on</span></li>
   </ul>
+
+  <StaleNote fileDay={data.day} dayText={day} since="An agency may have moved a date, posted a new opportunity or closed one since then. Check the agency's own page, linked on each row, before you rely on a date." />
 
   <section class="section" aria-labelledby="note-heading">
     <div class="note">
@@ -78,7 +84,7 @@ const dueOf = (o: (typeof data.opportunities)[number]) => (o.dates['application_
   <section class="section" aria-labelledby="ahead-heading">
     <div class="section-head">
       <h2 id="ahead-heading">Dates ahead</h2>
-      <p>{coming.length} dated events from {day} to {dayText(coming[coming.length - 1]!.day)}, in date order and grouped by month. Each date links to the page of the opportunity here and to the agency's own page.</p>
+      <p>{coming.length} dated events from {from} to {dayText(coming[coming.length - 1]!.day)}, in date order and grouped by month. Each date links to the page of the opportunity here and to the agency's own page.</p>
     </div>
 
     <div class="fund-filter" data-fund-filter hidden>
@@ -125,13 +131,13 @@ const dueOf = (o: (typeof data.opportunities)[number]) => (o.dates['application_
 
   <section class="section" aria-labelledby="passed-heading">
     <div class="section-head">
-      <h2 id="passed-heading">Dates before the files</h2>
-      <p>The files hold every dated event from 60 days before {day} on. {before.length} of them fall before that day.</p>
+      <h2 id="passed-heading">Dates passed</h2>
+      <p>The files hold every dated event from 60 days before {day} on. {before.length} of them fall before {from}.</p>
     </div>
     <details class="fund-past">
-      <summary>{before.length} dates before {day}</summary>
+      <summary>{before.length} dates before {from}</summary>
       <div class="fund-inner">
-        <p class="small muted">A date marked Estimated in this list is one HRSA gave in a forecast and had not changed in the file of {day}: {staleEstimates} of them. They are shown as the agency gave them.</p>
+        <p class="small muted">A date marked Estimated in this list is one HRSA gave in a forecast, as the file of {day} gave it. {staleEstimates} of them had already passed in that file. They are shown as the agency gave them.</p>
         <FundingRows events={before} data={data} />
       </div>
     </details>

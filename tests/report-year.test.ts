@@ -156,3 +156,17 @@ describe('the next report due in one state', () => {
     }
   });
 });
+
+describe('freshness', () => {
+  it('measures from the later of the day of the files and the build day, and flags files over 35 days old', async () => {
+    const { daysBetween, measuredFrom, staleAge, STALE_AFTER_DAYS } = await import('../src/lib/freshness');
+    expect(STALE_AFTER_DAYS).toBe(35);
+    expect(BUILD_DAY).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(daysBetween('2026-11-16', '2026-12-21')).toBe(35);
+    expect(measuredFrom('2026-11-16', '2026-12-17')).toBe('2026-12-17');
+    expect(measuredFrom('2026-11-16', '2026-11-01')).toBe('2026-11-16');
+    expect(staleAge('2026-11-16', '2026-12-21')).toBeNull();
+    expect(staleAge('2026-11-16', '2026-12-22')).toBe(36);
+    expect(staleAge('2026-11-16', '2026-11-16')).toBeNull();
+  });
+});

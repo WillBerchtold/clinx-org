@@ -2,7 +2,8 @@
 // One small program (worker/index.ts) runs only for three addresses: /api/contact, the contact form,
 // which sends a message on as an email and keeps nothing; /mcp, the door for AI assistants,
 // which answers questions from the site's own open tables and only reads; and /give, which sends a
-// visitor on to the card payment page.
+// visitor on to the card payment page. It also answers an address that has no file, with the
+// "Page not found" page, and tells the browser not to keep that answer.
 // The security headers for pages come from public/_headers, which the build copies into dist/.
 {
   "name": "clinx-org",
@@ -11,11 +12,15 @@
   "main": "./worker/index.ts",
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "404-page",
+    // No file, no answer from the host: the program sends the "Page not found" page (see above).
+    // The host's own 404 page would carry the headers of the address asked for, so a missing file
+    // under /_astro/ would be kept for a year.
+    "not_found_handling": "none",
     "html_handling": "auto-trailing-slash",
     // The program reads the open tables from these same files, under this name.
     "binding": "ASSETS",
-    // Only /api/, /mcp and /give reach the program. Every other request is answered from the files.
+    // Only /api/, /mcp and /give reach the program first. Every other request is answered from the
+    // files, and reaches the program only when no file matches.
     "run_worker_first": ["/api/*", "/mcp", "/give", "/give/"]
   },
   // The form's mail can go to this one address and nowhere else.

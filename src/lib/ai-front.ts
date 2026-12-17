@@ -110,7 +110,7 @@ export const QUESTIONS: readonly Question[] = [
   {
     id: 'works', ask: 'Does it work?', short: 'Does it work?',
     answer: 'Two AI note-takers, Abridge and Nabla, cut time on notes in trials. A third, DAX Copilot, showed no clear change.',
-    say: 'UCLA compared Nabla and DAX Copilot with usual care, among 238 physicians. On average, the physicians rated how often drafts held significant errors between “rarely” and “occasionally”. Abridge was tested in a separate trial.',
+    say: 'UCLA compared Nabla and DAX Copilot with usual care, among 238 physicians. Physicians rated how often a note held a clinically significant error at 2.8 for Nabla and 2.7 for DAX Copilot, on a scale where 2 is “rarely” and 3 is “occasionally”. The paper sums this up as “occasionally”. Abridge was tested in a separate trial.',
     facts: ['Q1', 'V2'], gap: 'We have not yet reviewed trials of phone, message or diagnosis tools.',
     more: { label: 'Read the UCLA trial closely', href: '/preview/ai/labels/nabla/#trials' }, exhibit: 'trial',
   },

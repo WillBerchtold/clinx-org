@@ -15,22 +15,22 @@ export const ABRIDGE: Label = {
   source: 'Abridge Clinician Terms of Use',
   head: {
     lead: { figure: '$1,000 or more', href: '#s13', say: 'Its terms limit its liability to $1,000 or the amount paid or payable to Abridge in the past 12 months, whichever is more.' },
-    beside: { title: 'No sharing your results', href: '#s2e', say: 'Its terms bar a clinician from publishing or sharing test results from using it, including comparisons with other tools, unless Abridge agrees in writing.' },
+    beside: { title: 'Your duty to defend Abridge is uncapped', href: '#s12', say: 'The limit protects Abridge only. No limit in the terms applies to the clinician’s duty to defend it against claims over a breach of the terms.' },
     found: [
-      { figure: '22 minutes less', say: 'on notes per 8-hour day, in a randomized trial of 66 practitioners. Likely range: 10 to 33 minutes.', href: '#wisconsin' },
+      { figure: '22 minutes less', say: 'on notes per 8-hour day, in a randomized trial of 66 practitioners. Likely range: 10 to 33 minutes. Abridge did not fund it.', href: '#wisconsin' },
     ],
   },
   party: 'The clinician',
-  why: 'These are its public terms for clinicians. A hospital’s own contract, and the privacy agreement (BAA) we have not seen, may promise more.',
+  why: 'These are its public terms for clinicians. A hospital’s own contract, and the privacy agreement (BAA) we have not seen, may differ.',
   user: [
     { say: 'Get your patients’ consent for Abridge to process their data', at: 'Section 2(a)', href: '#s2a' },
+    { say: 'Give Abridge a lasting license to use what you upload “for any purpose” its privacy policy and the law allow', at: 'Section 6(b)', href: '#data-b' },
     { say: 'Defend Abridge against claims over your breach of these terms', at: 'Section 12', href: '#s12' },
-    { say: 'Take most disputes to binding arbitration, unless you opt out by email within 30 days of first accepting the terms', at: 'Section 15', href: '#s15' },
   ],
   makes: [
-    { say: 'Make the product work largely as its user guide describes', at: 'Section 11(b)', href: '#s11b' },
+    { say: 'Make the product work largely as its user guide describes; the same section then says “as is”', at: 'Section 11(b)', href: '#s11b' },
     { say: 'Pay back your arbitration filing fee on claims up to $10,000', at: 'Section 15(f)', href: '#s15f' },
-    { say: 'If you win in arbitration, pay the award, its last offer or $1,000, whichever is highest', at: 'Section 15(e)', href: '#s15e' },
+    { say: 'If you win in arbitration, pay the award, its last offer or $1,000, whichever is more', at: 'Section 15(e)', href: '#s15e' },
   ],
   ask: { say: 'Which of these terms does our hospital’s or clinic’s own contract change?', at: 'Section 2(c)', href: '#s2c' },
   contract: {
@@ -49,7 +49,7 @@ export const ABRIDGE: Label = {
             note: 'This sentence does not say “where required”. Section 2(c) speaks of “any necessary consent or authorization needed to record or transcribe”. Whether consent is needed for every patient is a legal question.',
           },
           {
-            id: 's12', title: 'Defends Abridge against claims over a breach of the terms', at: 'Section 12',
+            id: 's12', title: 'Defends Abridge against claims over breaking the terms', at: 'Section 12',
             words: ['You will ', { mark: 'defend Us and our affiliates' }, { cut: ' and our respective employees, partners, officers, directors, agents, successors and assigns (collectively, the “Indemnified Party(ies)”)', gap: ' …' }, ' from and against any and all third party claims, actions, suits, proceedings, and demands arising from or related to ', { mark: 'Your violation of the these Terms' }, { cut: ' (including the or the AUP) (“Claim(s)”), and will indemnify the Indemnified Parties for all reasonable attorneys’ fees incurred and damages and other costs finally awarded against any Indemnified Party in connection with or as a result of, and for amounts paid by an Indemnified Party under a settlement You approve in connection with, a Claim', gap: ' …' }, '.'],
             note: 'The duty reaches a breach of the terms or their use policy, which include getting patient consent and following all laws. No limit in the terms applies to it. Abridge gives notice of a claim and lets the clinician run the defense; it may hire its own lawyers at its own cost, and the clinician may not settle without its written consent. “the these” is the terms’ own wording.',
           },
@@ -81,7 +81,7 @@ export const ABRIDGE: Label = {
           {
             id: 's11b', title: 'Promises professional work that matches its documents', at: 'Section 11(b)',
             words: ['Abridge represents and warrants that it will provide the Platform ', { mark: 'in a professional manner consistent with applicable industry standards' }, ', and that the Platform will ', { mark: 'substantially conform in all material respects to user documentation' }],
-            note: 'Section 11(d) then says the services are provided “as is”, “without warranty or condition of any kind”, and disclaims any warranty of “accuracy”. How the two fit is a legal question.',
+            note: 'Section 11(d) then says the services are provided “as is”, “without warranty or condition of any kind”, and disclaims “all other warranties”, including of “accuracy”. How the two fit is a legal question.',
           },
           {
             id: 's8c', title: 'Keeps confidential information confidential, both ways', at: 'Section 8(c)',
@@ -117,7 +117,7 @@ export const ABRIDGE: Label = {
           { lead: 'What it found.', text: 'Work exhaustion fell 0.44 points on a five-point scale, with a likely range of 0.25 to 0.62. Professional fulfillment did not rise significantly.' },
           { lead: 'Keep in mind.', text: 'The AI was used for 38% of 71,487 notes.' },
         ],
-        quiet: 'The software company gave no funding. The paper thanks Abridge’s team for technical support and for reviewing the manuscript.',
+        quiet: 'Paid for by UW Health and an NIH grant; the software company gave no funding, and the health system bought the licenses. The paper thanks “the Abridge team for their technical support and review of the manuscript”.',
       },
       {
         id: 'ohsu', name: 'OHSU', about: '100 providers, Abridge against Nabla',

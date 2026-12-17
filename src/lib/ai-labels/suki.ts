@@ -14,17 +14,17 @@ export const SUKI: Label = {
   href: TERMS,
   source: 'Suki Terms of Service',
   head: {
-    lead: { figure: 'Work-order fees', href: '#s7', say: 'Its terms limit each side’s direct damages to what the clinic paid “under the applicable SOW” (statement of work) in the 12 months before a claim. The terms define an SOW as covering professional services, such as integration.' },
+    lead: { figure: 'Statement-of-work fees', href: '#s7', say: 'Its terms limit each side’s direct damages to what the clinic paid “under the applicable SOW” (statement of work) in the 12 months before a claim. The terms do not say whether subscription fees count.' },
     beside: { title: 'Duties to cover each other are uncapped', href: '#s7', say: 'Also outside the limit: the clinic’s fees, confidentiality, and the license rules, which bind only the clinic.' },
     found: [
-      { figure: '31% against 20%', say: 'Reviewers found invented content in 31% of Suki’s notes and 20% of doctors’ notes. They still preferred Suki’s, 47% to 39%. Every author has ties to Suki.', href: '#frontiers' },
+      { figure: '31% against 20%', say: 'of notes held invented content: Suki’s, against notes doctors wrote from the same recordings. Every author has ties to Suki.', href: '#frontiers' },
     ],
   },
   party: 'Your clinic',
   user: [
-    { say: 'Verify every transcript and report', at: 'Section 2.6(c)', href: '#s2-6c' },
+    { say: 'Give the notices and get the consents needed to record', at: 'Section 2.6(d)', href: '#s2-6d' },
     { say: 'Let Suki use customer data to train its models', at: 'Section 4.1', href: '#data-a' },
-    { say: 'Defend Suki against outside claims tied to your data or misuse, outside the limit', at: 'Section 6.2', href: '#s6-2' },
+    { say: 'Defend Suki against some outside claims, which may include ones tied to your data or misuse', at: 'Section 6.2', href: '#s6-2' },
   ],
   makes: [
     { say: 'Defend you if its product infringes a U.S. patent, copyright or trade secret', at: 'Section 6.1', href: '#s6-1' },
@@ -115,7 +115,7 @@ export const SUKI: Label = {
         id: 'frontiers', name: 'Recorded visits', about: '97 visits, 194 notes, Suki against doctors',
         cite: { label: 'Frontiers in Artificial Intelligence, October 2025', href: 'https://doi.org/10.3389/frai.2025.1691499' },
         says: [
-          { lead: 'What it found.', text: 'Reviewers judged the notes from recordings only. Overall quality was 4.20 out of 5 for Suki and 4.25 for doctors. Suki’s notes were more thorough and better organized, and less succinct and consistent.' },
+          { lead: 'What it found.', text: 'Doctors who were not at the visits wrote notes from the same recordings. Reviewers found invented content in 31% of Suki’s notes and 20% of the doctors’. They rated overall quality 4.20 out of 5 for Suki and 4.25 for the doctors. Suki’s notes were more thorough and better organized; the doctors’ were rated more accurate, succinct and consistent. Reviewers still preferred Suki’s, 47% to 39%.' },
           { lead: 'Keep in mind.', text: 'This was not a trial with patients. All the authors have ties to Suki, which helped pay the publication fees.' },
         ],
       },

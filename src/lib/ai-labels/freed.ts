@@ -14,7 +14,7 @@ export const FREED: Label = {
   href: TERMS,
   source: 'Freed Platform Terms of Use',
   head: {
-    lead: { figure: '$100 or more', href: '#s14-limit', say: 'Its terms limit direct damages to $100 or the fees you paid in the three months before a claim, whichever is more.' },
+    lead: { figure: '$100 or more', href: '#s14-limit', say: 'Its terms limit direct damages to $100 or the fees you paid in the three months before a claim, whichever is more. The limit protects Freed only.' },
     beside: { title: 'No liability', href: '#s14-none', say: 'The same section also says Freed “will have no liability for any harm or damage” from use of the service. How the two fit is a legal question.' },
     found: [
       { figure: 'No trial found', say: 'We found no randomized trial of Freed, and no published study of it with practicing clinicians.', href: '#trials' },
@@ -22,14 +22,14 @@ export const FREED: Label = {
   },
   party: 'Your clinic',
   user: [
+    { say: 'Get all necessary consents from patients, including written consent to record visits', at: 'Section 16', href: '#s16' },
     { say: 'Let Freed train its AI on your data if you consent in settings, and on de-identified data without that consent', at: 'Section 7', href: '#data-a' },
     { say: 'Cover Freed for claims, including over your own negligence', at: 'Section 17', href: '#s17' },
-    { say: 'Keep records from federally covered substance-use programs out of Freed', at: 'Section 16', href: '#s16-part2' },
   ],
   makes: [
     { say: 'Report a breach of patient data within 10 days', at: 'Schedule A, 2(k)', href: '#a2k' },
-    { say: 'Leave you the owner of your data and its notes', at: 'Section 7', href: '#s7' },
     { say: 'Delete recordings once processed, if you choose', at: 'Section 8', href: '#s8' },
+    { say: 'Help export your data when you leave, if you ask in writing within 30 days', at: 'Section 19', href: '#s19' },
   ],
   ask: { say: 'Are recordings deleted by default, or do we have to choose that setting?', at: 'Section 8', href: '#s8' },
   contract: {
@@ -112,7 +112,7 @@ export const FREED: Label = {
             note: 'Section 9 adds: “We may add new fees and charges, or amend fees and charges, at any time using our sole discretion.”',
           },
           {
-            title: 'Helps export your data when you leave', at: 'Section 19',
+            id: 's19', title: 'Helps export your data when you leave', at: 'Section 19',
             words: ['Within thirty (30) days of the termination of this Agreement, ', { mark: 'upon your written request' }, ', we will ', { mark: 'reasonably assist you with an export' }, ' of Your Data that is in our possession or control in a format mutually agreeable to the parties.'],
           },
         ],

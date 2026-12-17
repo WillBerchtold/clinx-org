@@ -14,15 +14,15 @@ export const NABLA: Label = {
   href: TERMS,
   source: 'Nabla Terms of Service',
   head: {
-    lead: { figure: '$500 or more', href: '#s11', say: 'Its terms limit its liability to $500 or six months of fees for the service, whichever is more.' },
+    lead: { figure: '$500 or more', href: '#s11', say: 'Its terms limit its liability to $500 or six months of fees for the service, whichever is more. The limit protects Nabla only.' },
     beside: { title: 'Claims given up', href: '#s20', say: 'Users also release Nabla from claims that arise from using the service, except for fraud, deception, misrepresentation and some others. How this fits with the limit is a legal question.' },
     found: [
-      { figure: '9.5% less time', say: 'in each note than usual care, in a UCLA trial of 238 physicians. Likely range: 1.8% to 17.2%.', href: '#ucla' },
+      { figure: '9.5% less time', say: 'in each note than usual care, in a UCLA trial of 238 physicians. Likely range: 1.8% to 17.2%. UCLA groups paid for it.', href: '#ucla' },
     ],
   },
   party: 'Your clinic',
   user: [
-    { say: 'Check everything the AI writes', at: 'Section 3.10', href: '#s3-10' },
+    { say: 'Get any consent the law requires before sharing patients’ information', at: 'Section 8', href: '#s8' },
     { say: 'Let Nabla train its AI on de-identified data from your use', at: 'Section 9', href: '#data-b' },
     { say: 'Cover Nabla if someone sues over your use of it', at: 'Section 12', href: '#s12-clinic' },
   ],
@@ -108,7 +108,7 @@ export const NABLA: Label = {
         ],
         says: [
           { lead: 'In its favor.', text: 'Nabla’s whole range sits on the side of less time in each note. The other product’s crosses the line, so its effect is not clear. Well-being scores improved with both, in secondary results the trial did not formally test.' },
-          { lead: 'Keep in mind.', text: 'Time fell 41 seconds a note with Nabla and 18 seconds without AI, from about four and a half minutes. Time spent editing the draft inside the AI tool was not counted, so the savings may be overstated. On average, physicians rated how often drafts held significant inaccuracies between “rarely” and “occasionally”.' },
+          { lead: 'Keep in mind.', text: 'Time fell 41 seconds a note with Nabla and 18 seconds without AI, from about four and a half minutes. Time spent editing the draft inside the AI tool was not counted, so the savings may be overstated. Physicians rated how often a note held a clinically significant error at 2.8 for Nabla and 2.7 for DAX Copilot, on a scale where 2 is “rarely” and 3 is “occasionally”. The paper sums this up as “occasionally”.' },
         ],
         quiet: 'Paid for by UCLA groups. The makers gave training and support.',
       },

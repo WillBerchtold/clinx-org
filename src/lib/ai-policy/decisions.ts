@@ -78,7 +78,7 @@ export const DECISIONS: readonly Decision[] = [
       rule: 'Staff report what got through the same day, and log the serious mistakes they caught in time.',
       cost: 'A line in a log for each serious near miss, and a few minutes a week for someone to read it.',
       onlyIf: 'someone reads the log every week, and nobody is blamed for a line in it.',
-      sample: 'Fix mistakes in an AI draft before it is signed. If a draft had the wrong patient, medicine, dose, allergy or diagnosis, or made something up, add it to the AI log that day. Tell your supervisor and the AI lead the same day if a mistake reached a chart, a patient or a bill. If patient information may have gone to the wrong place, or someone was recorded after saying no, stop the tool and tell the privacy officer right away. Do not delete that recording or sign that note until you hear back.',
+      sample: 'Fix mistakes in an AI draft before it is signed. If a draft had the wrong patient, medicine, dose, allergy or diagnosis, or made something up, add it to the AI log that day. Tell your supervisor and the AI lead the same day if a mistake reached a chart, a patient or a bill. If patient information may have gone to the wrong place, or someone was recorded after saying no, stop the tool and tell the privacy officer right away. Until the privacy officer or AI lead answers, which will be the same day, do not delete that recording or sign that note.',
     },
     looser: {
       short: 'Only mistakes that got through',
@@ -193,8 +193,8 @@ export const DECISIONS: readonly Decision[] = [
       short: 'Delete once the note is signed',
       rule: 'Recordings are deleted as soon as the note is signed. Drafts are not kept outside the chart.',
       cost: 'Nothing to play back when a patient says the note is wrong.',
-      onlyIf: 'the tool has that setting, someone has checked it is on, and the AI lead can stop a deletion the same day.',
-      sample: 'Recordings of visits are deleted as soon as the clinician signs the note. Do not save, download or forward a recording. Before you sign, tell the AI lead if someone complained, asked for the recording, was recorded after saying no, or mentioned a lawyer or a claim. Then wait for the AI lead’s OK to sign.',
+      onlyIf: 'the tool has that setting, someone has checked it is on, and the AI lead or privacy officer can answer on every day the clinic is open.',
+      sample: 'Recordings of visits are deleted as soon as the clinician signs the note. Do not save, download or forward a recording. Before you sign, tell the AI lead if someone complained, asked for the recording, was recorded after saying no, or mentioned a lawyer or a claim. Then wait to sign until the AI lead or privacy officer answers, which will be the same day.',
     },
     looser: {
       short: 'Keep for a set time, then delete',
@@ -205,7 +205,7 @@ export const DECISIONS: readonly Decision[] = [
     },
     silent: 'How long medical records are kept is mostly a matter of state law. We have not read those laws for this guide, so ask your lawyer before you choose.',
     law: [{ facts: ['L20'] }],
-    advice: ['Either rule can be right. Choose one on purpose, set every tool to match and write down the setting and the date.', 'Under both, we suggest stopping deletion for a visit as soon as you expect a complaint, claim, audit or investigation about it, or a patient asks for the recording. Do not wait to be told. The AI lead keeps that recording until your lawyer or privacy officer says it may go.', 'If recordings are deleted at signing, the stop has to come before the note is signed.'],
+    advice: ['Either rule can be right. Choose one on purpose, set every tool to match and write down the setting and the date.', 'Under both, we suggest stopping deletion for a visit as soon as you expect a complaint, claim, audit or investigation about it, or a patient asks for the recording. Do not wait to be told. The AI lead keeps that recording until your lawyer or privacy officer says it may go.', 'If recordings are deleted at signing, the stop has to come before the note is signed. A hold on signing is for hours, not days.'],
     why: ['T21', 'T22', 'G1', 'C5'],
     open: ['Whether a recording is part of the medical record in your state.', 'Whether HIPAA gives a patient the right to hear it. That section (45 CFR 164.524) is rewritten by a rule in effect from 19 January 2027, with compliance due 19 July 2027. This guide does not cover the new text.'],
   },

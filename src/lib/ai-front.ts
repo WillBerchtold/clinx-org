@@ -13,7 +13,6 @@ export const SOURCES = {
   wisconsin: { name: 'Afshar et al., NEJM AI, randomized trial in Wisconsin and Illinois', short: 'NEJM AI, December 2025', href: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12858090/' },
   fda: { name: 'FDA, List of Super Intelligence-Enabled Medical Devices', short: 'FDA list, 9 December 2026', href: 'https://www.fda.gov/medical-devices/super-intelligence-enabled-medical-devices/list-super-intelligence-enabled-medical-devices' },
   california: { name: 'California Health and Safety Code 1339.75', short: 'Health and Safety Code 1339.75', href: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=1339.75' },
-  coding: { name: 'Effect of Ambient Listening Technology on E&M Codes in Orthopaedic Surgery, abstract', short: 'JAAOS, December 2026', href: 'https://pubmed.ncbi.nlm.nih.gov/42671176/' },
   wiser: { name: 'Centers for Medicare & Medicaid Services, WISeR Model', short: 'Medicare’s WISeR model', href: 'https://www.cms.gov/priorities/innovation/innovation-models/wiser' },
   ucla: { name: 'Lukac et al., NEJM AI, randomized trial at UCLA', short: 'NEJM AI, December 2025', href: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12768499/' },
   rhode: { name: 'Rhode Island General Laws 23-108-3', short: 'Gen. Laws 23-108-3', href: 'https://webserver.rilegislature.gov/Statutes/TITLE23/23-108/23-108-3.htm' },
@@ -22,7 +21,7 @@ export const SOURCES = {
   insurers: { name: '42 CFR 422.122(c), Medicare Advantage prior authorization figures', short: '42 CFR 422.122(c)', href: 'https://www.ecfr.gov/current/title-42/section-422.122' },
   congress: { name: 'GovInfo, files of every bill in the 119th Congress', short: 'GovInfo bill files, 14 November 2026', href: 'https://www.govinfo.gov/bulkdata/BILLSTATUS/119' },
   fairness: { name: '45 CFR 92.210', short: '45 CFR 92.210', href: 'https://www.ecfr.gov/current/title-45/section-92.210' },
-  nabla: { name: 'Nabla Terms of Service, 22 June 2026', short: 'Nabla’s terms, preamble', href: MAKERS.Nabla },
+  nabla: { name: 'Nabla Terms of Service, 22 June 2026', short: 'Nabla’s terms', href: MAKERS.Nabla },
 } as const satisfies Record<string, { name: string; short: string; href: string }>;
 export type SourceKey = keyof typeof SOURCES;
 
@@ -43,16 +42,16 @@ export const FACTS = all({
   V2: { about: 'Time on notes fell 0.36 hours a day (95% range 0.17 to 0.55) among 66 practitioners', source: 'wisconsin', at: 'Abstract' },
   V3: { about: 'The downloadable list holds 1,709 devices authorized for marketing; the FDA says it is not comprehensive. Counted by us from the file', source: 'fda', at: 'CSV file, every row' },
   V4: { about: 'AI-written patient communications about clinical information need a disclaimer and a way to reach a person, unless a licensed provider read and reviewed them', source: 'california', at: 'Subdivisions (a) and (b)' },
-  V5: { about: 'In an audit of 200 encounters, coding accuracy was 68% with ambient listening and 74% with dictation', source: 'coding', at: 'Abstract' },
+  V5: { about: 'Nabla makes no representation or warranty that any coding output is accurate, complete, compliant or reimbursable', source: 'nabla', at: 'Section 3.10' },
   V6: { about: 'AI and machine learning with clinical review in six states, 2026 to 2031; companies receive a share of averted spending; licensed clinicians determine recommendations for non-payment', source: 'wiser', at: 'Model page' },
   Q1: { about: 'Time in each note against usual care: Nabla 9.5% less (1.8% to 17.2% less), DAX Copilot 1.7% less (9.4% less to 5.9% more); significant inaccuracies noted “occasionally”', source: 'ucla', at: 'Results' },
   Q2: { about: 'Providers that use AI to document visits must notify patients and review the note for accuracy; in effect 22 June 2026', source: 'rhode', at: '23-108-3' },
   Q3: { about: 'Written, informed consent before AI records or transcribes a therapy session; in effect 12 August 2026', source: 'colorado', at: 'Bill summary' },
-  Q4: { about: 'Providers must disclose AI used in relation to health care service or treatment; note-takers are not named', source: 'texas', at: '552.051(f)' },
+  Q4: { about: 'Providers must disclose AI used in relation to health care service or treatment, with a notice that the person “is interacting with” AI; note-takers are not named', source: 'texas', at: '552.051(b) and (f)' },
   Q5: { about: 'Nine items that Medicare Advantage insurers post by 31 March each year; none is about AI', source: 'insurers', at: 'Paragraph (c)' },
   Q6: { about: 'No health AI bill had become law in the 119th Congress', source: 'congress', at: 'Bill status files dated 14 November 2026' },
   Q7: { about: 'Health programs that take federal funds must make reasonable efforts to find and lower the risk of discrimination in patient care decision support tools', source: 'fairness', at: 'Paragraphs (b) and (c)' },
-  Q8: { about: 'A person who uses the service on behalf of an entity agrees for that entity', source: 'nabla', at: 'Preamble' },
+  Q8: { about: 'A person who uses the service on behalf of an entity agrees for that entity and represents having the authority to bind it', source: 'nabla', at: 'Preamble' },
 });
 export type FactId = keyof typeof FACTS;
 export const sourceOf = (id: FactId): (typeof SOURCES)[SourceKey] => SOURCES[FACTS[id].source];
@@ -71,7 +70,7 @@ export const VISIT: readonly Stop[] = [
   { when: 'In the room', place: 'The conversation', does: 'AI listens and drafts the note.', figure: '22 minutes', say: 'less note-writing a day, in a trial of 66 clinicians. Likely range: 10 to 33.', fact: 'V2' },
   { when: 'In the room', place: 'The diagnosis', does: 'AI reads a scan or suggests a cause.', figure: '1,709', say: 'devices with AI are on the FDA’s list of those allowed on the market. It says the list is incomplete.', fact: 'V3' },
   { when: 'After', place: 'The message home', does: 'AI writes the letter, text or reply.', figure: 'California', say: 'An AI message about a patient’s health must say so, unless a licensed provider reviewed it.', fact: 'V4' },
-  { when: 'After', place: 'The bill', does: 'AI drafts the note behind the code.', figure: '68% right', say: 'is how often codes held up after AI notes in one orthopedic study. After dictation: 74%.', fact: 'V5' },
+  { when: 'After', place: 'The bill', does: 'AI suggests billing codes.', figure: 'No promise', say: 'that its billing codes are accurate or payable, in the terms of Nabla, an AI note-taker.', fact: 'V5' },
   { when: 'After', place: 'The insurer’s answer', does: 'AI helps review the request.', figure: 'Six states', say: 'have a Medicare test that pays companies a share of the spending they prevent. Clinicians decide refusals.', fact: 'V6' },
 ];
 
@@ -133,7 +132,7 @@ export const QUESTIONS: readonly Question[] = [
   {
     id: 'do', ask: 'What can a clinic do now?', short: 'What can a clinic do?',
     answer: 'Decide who is allowed to say yes.',
-    say: 'One person’s click can bind the whole clinic. The terms of Nabla, an AI note-taker, say that whoever uses it for an organization agrees for that organization.',
+    say: 'Terms can be accepted for a whole clinic. Nabla, an AI note-taker, says that a person who uses it for an organization agrees for that organization, and promises they have the authority to.',
     facts: ['Q8'],
     more: { label: 'See five steps for this week', href: '/preview/ai/who-pays/#week' }, exhibit: 'steps',
   },
@@ -143,7 +142,7 @@ export const QUESTIONS: readonly Question[] = [
 export const TOLD: readonly { state: string; owed: string; say: string; open?: boolean }[] = [
   { state: 'Rhode Island', owed: 'Tell', say: 'when AI documents a visit' },
   { state: 'Colorado', owed: 'Ask, in writing', say: 'before AI records therapy' },
-  { state: 'Texas', owed: 'Likely tell', say: 'in our reading; untested', open: true },
+  { state: 'Texas', owed: 'May have to tell', say: 'when AI takes notes; untested', open: true },
 ];
 /** The figures Medicare Advantage insurers must post each year, grouped, and the one nobody asks for. */
 export const POSTED: readonly string[] = ['Share approved', 'Share denied', 'Share approved after appeal', 'Time to decide'];

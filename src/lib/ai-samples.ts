@@ -95,7 +95,7 @@ export interface Use {
   name: string;
   say: string;
   law: readonly ReadState[];
-  /** A state whose law likely reaches this use, in our reading, though no one has tested it. */
+  /** A state whose law may reach this use, in our reading; no one has tested it. */
   open?: readonly ReadState[];
   /** A state whose law here has passed but is not yet in force, with the day it takes force. */
   soon?: Readonly<Partial<Record<ReadState, string>>>;
@@ -122,7 +122,7 @@ export const LAWS: readonly { state: string; law: string; about: string; from: s
   { state: 'Tennessee', law: 'SB 1580', about: 'Chat', from: '1 July 2026', href: 'https://wapp.capitol.tn.gov/apps/BillInfo/Default.aspx?BillNumber=SB1580&GA=114' },
   { state: 'Texas', law: 'SB 1188', about: 'Diagnosis and treatment', from: '1 September 2025', href: 'https://capitol.texas.gov/tlodocs/89R/billtext/html/SB01188F.htm' },
   { state: 'Texas', law: 'SB 815', about: 'Insurer decisions', from: '1 September 2025, for plans issued or renewed from 1 January 2026', href: 'https://capitol.texas.gov/tlodocs/89R/billtext/html/SB00815F.htm' },
-  { state: 'Texas', law: 'HB 149', about: 'Care in general; notes, messages and chat likely, but untested', from: '1 January 2026', href: 'https://capitol.texas.gov/tlodocs/89R/billtext/html/HB00149F.htm' },
+  { state: 'Texas', law: 'HB 149', about: 'Care in general; may reach notes, messages, phones and chat; untested', from: '1 January 2026', href: 'https://capitol.texas.gov/tlodocs/89R/billtext/html/HB00149F.htm' },
   { state: 'Utah', law: 'HB 452', about: 'Chat', from: '7 May 2025', href: 'https://le.utah.gov/Session/2025/bills/enrolled/HB0452.xml' },
   { state: 'Utah', law: 'SB 226', about: 'Messages, phones and chat, by licensed professions', from: '7 May 2025', href: 'https://le.utah.gov/Session/2025/bills/enrolled/SB0226.xml' },
   { state: 'Utah', law: 'SB 319', about: 'Insurer decisions', from: '1 January 2027 (not yet in force)', href: 'https://le.utah.gov/Session/2026/bills/enrolled/SB0319.xml' },

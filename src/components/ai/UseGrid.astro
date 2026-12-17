@@ -2,7 +2,7 @@
 /**
  * Uses of AI against the states whose laws were read: a row for each use, a square for each state. A
  * filled square is a law in force, a dashed one a law passed but not yet in force, an outlined one a law
- * that in our reading likely reaches the use though no one has tested it, a plain one nothing read yet.
+ * that in our reading may reach the use, though no one has tested it, a plain one nothing read yet.
  * A square that leads to an answer is a link. It is a table, so a screen reader hears the use, the
  * state and what the square means, with the day a passed law takes force.
  */
@@ -29,7 +29,7 @@ const { answers } = Astro.props;
           {READ.map((s) => {
             const soon = u.soon?.[s];
             const tone = u.law.includes(s) ? 'law' : soon ? 'soon' : u.open?.includes(s) ? 'open' : 'none';
-            const words = { law: 'law in force', soon: `law passed, in force from ${soon ? dayOf(soon) : ''}`, open: 'likely, but untested, in our reading', none: 'none read yet' }[tone];
+            const words = { law: 'law in force', soon: `law passed, in force from ${soon ? dayOf(soon) : ''}`, open: 'may apply, in our reading; untested', none: 'none read yet' }[tone];
             const href = answers[`${u.name}|${s}`];
             return (
               <td class={`is-${tone}`}>
@@ -46,7 +46,8 @@ const { answers } = Astro.props;
   <p class="k-note ai-key" data-k-note data-k-source>
     <span class="is-law"><i></i>A law in force</span>
     <span class="is-soon"><i></i>Passed, not yet in force (dates in the list below)</span>
-    <span class="is-open"><i></i>Likely, but untested, in our reading</span>
+    <span class="is-open"><i></i>May apply, in our reading; untested</span>
     <span class="is-none"><i></i>None read yet, which does not mean none exists</span>
   </p>
+  <slot />
 </figure>

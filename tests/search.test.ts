@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildSearchIndex, searchIndexModule, assertLocal } from '../src/lib/search-index';
-import { fold, placeCodes, prepare, search, SEARCH_GROUPS, SEARCH_SCHEMA, type SearchIndex } from '../src/lib/search-match';
+import { fold, inPageTarget, placeCodes, prepare, search, SEARCH_GROUPS, SEARCH_SCHEMA, type SearchIndex } from '../src/lib/search-match';
 
 // The index as the browser gets it: the module's text, read back.
 const text = searchIndexModule();
@@ -135,5 +135,33 @@ describe('the query fixtures', () => {
 
   it('folds accents, case and marks', () => {
     expect(fold('São  Tomé—Clínica, Inc.')).toBe('sao tome clinica inc');
+  });
+});
+
+describe('a result that leads to a spot on the page already open', () => {
+  const here = { origin: 'https://clinx.org', pathname: '/scorecard/mn/', search: '' };
+  const plain = { button: 0, ctrlKey: false, metaKey: false, shiftKey: false, altKey: false };
+  const link = (href: string, over: Partial<{ target: string; download: boolean }> = {}) => ({ href, target: '', download: false, ...over });
+
+  it('gives the spot for a plain click on this page with a fragment', () => {
+    expect(inPageTarget(link('https://clinx.org/scorecard/mn/#entity-cambridge'), here, plain)).toBe('entity-cambridge');
+    expect(inPageTarget(link('/scorecard/mn/#a%20b'), here, plain)).toBe('a b');
+  });
+
+  it('leaves other pages, other sites and a bare address to the browser', () => {
+    expect(inPageTarget(link('https://clinx.org/scorecard/ri/#x'), here, plain)).toBeNull();
+    expect(inPageTarget(link('https://example.org/scorecard/mn/#x'), here, plain)).toBeNull();
+    expect(inPageTarget(link('https://clinx.org/scorecard/mn/?y=1#x'), here, plain)).toBeNull();
+    expect(inPageTarget(link('https://clinx.org/scorecard/mn/'), here, plain)).toBeNull();
+    expect(inPageTarget(link('https://clinx.org/scorecard/mn/#'), here, plain)).toBeNull();
+  });
+
+  it('leaves a click for a new tab or window, another button or a download alone', () => {
+    const to = 'https://clinx.org/scorecard/mn/#x';
+    for (const key of ['ctrlKey', 'metaKey', 'shiftKey', 'altKey'] as const) expect(inPageTarget(link(to), here, { ...plain, [key]: true })).toBeNull();
+    expect(inPageTarget(link(to), here, { ...plain, button: 1 })).toBeNull();
+    expect(inPageTarget(link(to, { target: '_blank' }), here, plain)).toBeNull();
+    expect(inPageTarget(link(to, { download: true }), here, plain)).toBeNull();
+    expect(inPageTarget(link(to, { target: '_self' }), here, plain)).toBe('x');
   });
 });

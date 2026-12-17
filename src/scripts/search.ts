@@ -18,7 +18,7 @@
  * openSearch. The layout leaves both off the tool pages, the demo and the contact pages: there the
  * link is only a link.
  */
-import { fold, placeCodes, prepare, search, SEARCH_GROUPS, SEARCH_SCHEMA, type Group, type Hit, type Prepared, type SearchIndex } from '../lib/search-match';
+import { fold, inPageTarget, placeCodes, prepare, search, SEARCH_GROUPS, SEARCH_SCHEMA, type Group, type Hit, type Prepared, type SearchIndex } from '../lib/search-match';
 
 const INDEX_URL = '/search-index.js';
 const FIRST = 3;
@@ -436,6 +436,20 @@ function keepInView(target: HTMLElement): void {
 let dialog: HTMLDialogElement | null = null;
 let panel: Panel | null = null;
 let opener: Element | null = null;
+/** The id of the spot on this page that a followed result leads to, while the dialog closes for it. */
+let goingTo: string | null = null;
+
+/** Puts focus on the spot a result led to, without moving the page the browser has already moved. */
+function focusSpot(id: string): void {
+  const spot = document.getElementById(id);
+  if (!spot) return;
+  const into = spot instanceof HTMLDetailsElement ? spot.querySelector<HTMLElement>(':scope > summary') ?? spot : spot;
+  if (!into.matches('a[href], button, input, select, textarea, summary, [tabindex]')) {
+    into.tabIndex = -1;
+    into.addEventListener('blur', () => into.removeAttribute('tabindex'), { once: true });
+  }
+  into.focus({ preventScroll: true });
+}
 
 function buildDialog(): HTMLDialogElement {
   const d = el('dialog', 'k-search-dialog');
@@ -486,11 +500,25 @@ function buildDialog(): HTMLDialogElement {
   d.addEventListener('click', (e) => {
     if (e.target === d) closeDialog();
   });
+  // A result that leads to a spot on this page loads nothing: the dialog closes, the browser moves to
+  // the spot as the click goes on, and focus goes there. Other clicks (a new tab, another page) are left alone.
+  d.addEventListener('click', (e) => {
+    if (e.defaultPrevented || !(e.target instanceof Element)) return;
+    const a = e.target.closest('a[href]');
+    if (!(a instanceof HTMLAnchorElement)) return;
+    const id = inPageTarget({ href: a.href, target: a.target, download: a.hasAttribute('download') }, location, e);
+    if (id === null) return;
+    goingTo = id;
+    closeDialog();
+  });
   d.addEventListener('close', () => {
     panel?.reset();
     const back = opener;
     opener = null;
-    if (back instanceof HTMLElement && back.isConnected) back.focus();
+    const spot = goingTo;
+    goingTo = null;
+    if (spot !== null) focusSpot(spot);
+    else if (back instanceof HTMLElement && back.isConnected) back.focus();
     else document.querySelector<HTMLElement>('.site-search')?.focus();
   });
   document.body.append(d);
@@ -561,6 +589,7 @@ const forget = (): void => {
   pagePanel?.reset();
   if (dialog?.open) {
     opener = null;
+    goingTo = null;
     dialog.close();
   }
 };

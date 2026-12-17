@@ -63,6 +63,31 @@
     padding-inline: var(--s3);
   }
 }
+/* A narrow screen, or large text on a phone: the magnifier alone, and Menu on a line of its own
+   when the row is still too narrow, so nothing runs off the screen. The word stays the link's name
+   for a screen reader. In em, so it follows the reader's text size. */
+@media (max-width: 19.5em) {
+  .site-header .wrap:has(.site-search) {
+    flex-wrap: wrap;
+  }
+  .site-header .site-search {
+    justify-content: center;
+    min-width: var(--control);
+    padding-inline: 0;
+  }
+  .site-header .site-search svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+  .site-header .site-search > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
 @media print {
   .site-search {
     display: none;

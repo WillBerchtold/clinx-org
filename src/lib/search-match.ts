@@ -165,3 +165,29 @@ export function placeCodes(items: readonly Prepared[]): Set<string> {
   for (const item of items) if (item.place.length === 2) out.add(item.place);
   return out;
 }
+
+/**
+ * Where a followed result leads on the page already open: the id of the spot, or null when the click
+ * leaves the page, opens elsewhere (a new tab or window, a download) or is not a plain click. A result
+ * whose address is this page with a #fragment does not load a page, so the dialog must step aside.
+ */
+export function inPageTarget(
+  link: { href: string; target: string; download: boolean },
+  here: { origin: string; pathname: string; search: string },
+  click: { button: number; ctrlKey: boolean; metaKey: boolean; shiftKey: boolean; altKey: boolean },
+): string | null {
+  if (click.button !== 0 || click.ctrlKey || click.metaKey || click.shiftKey || click.altKey) return null;
+  if ((link.target !== '' && link.target !== '_self') || link.download) return null;
+  let to: URL;
+  try {
+    to = new URL(link.href, `${here.origin}${here.pathname}${here.search}`);
+  } catch {
+    return null;
+  }
+  if (to.origin !== here.origin || to.pathname !== here.pathname || to.search !== here.search || to.hash.length < 2) return null;
+  try {
+    return decodeURIComponent(to.hash.slice(1));
+  } catch {
+    return to.hash.slice(1);
+  }
+}

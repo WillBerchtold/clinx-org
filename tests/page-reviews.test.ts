@@ -1487,7 +1487,9 @@ describe('the claims gate: an anthropic attack standing in after two empty runs 
   });
 });
 
-describe('carry-forward across a change readers cannot see, or see only as reworded text', () => {
+// Each test here makes git commits and extracts trees from them, taking one to five seconds on its own.
+// Run beside the rest of the suite on a busy machine, one passed the default 5 s limit, so these get 30 s.
+describe('carry-forward across a change readers cannot see, or see only as reworded text', { timeout: 30_000 }, () => {
   let baseDist: string;
   let headDist: string;
   const page = (dist: string, path: string, html: string): void => write(join(dist, path), html);

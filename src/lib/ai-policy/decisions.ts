@@ -150,6 +150,7 @@ export const DECISIONS: readonly Decision[] = [
       'Before the first visit, read the tool’s note template and take out any ready-made line that says the patient agreed. Decide who types the note when the answer is no.',
     ],
     why: ['S3', 'C1', 'C2', 'C3'],
+    see: [{ label: 'Who has been sued, and where it stands', href: '/preview/ai/who-pays/#suits' }, { label: 'The full answer for Texas', href: '/preview/ai/note-taking/texas/' }],
     open: [
       'If a patient is told and keeps talking, is that a yes? Washington’s text speaks to this. California’s leaves out talk that people may reasonably expect to be recorded, and does not say whether a notice is enough.',
       'Who has to be asked: a parent, a companion, an interpreter on the phone?',
@@ -180,8 +181,9 @@ export const DECISIONS: readonly Decision[] = [
     suggest: 'stricter',
     silent: 'No federal law we found names review of AI notes. Medicare’s signature and billing rules also matter here. They are not covered in this guide.',
     law: [{ facts: ['L18', 'L19'] }],
-    advice: ['Take the stricter rule. Your contract may already ask for it: Nabla and Suki say outright that checking is the customer’s job.'],
-    why: ['T19', 'T20', 'S2', 'S1'],
+    advice: ['Take the stricter rule. Your contract may already ask for it: Heidi, Nabla and Suki say outright that checking is the customer’s job.'],
+    why: ['T24', 'T19', 'T20', 'S2', 'S1'],
+    see: [{ label: 'Who pays when a note is wrong', href: '/preview/ai/who-pays/#ways' }],
     open: ['What checking a note “for accuracy” means: every line, or the parts that matter most? Rhode Island’s text does not say, and we found no case that tests it.', 'Whether “the AI suggested it” changes anything when a claim is wrong. We found nothing that says it does.'],
   },
   {

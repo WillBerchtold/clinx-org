@@ -334,6 +334,11 @@ const ALL: readonly Fact[] = [
     say: 'Clinical decisions stay with the clinician.',
     words: 'All clinical decisions remain your sole responsibility',
   }),
+  term({
+    id: 'T24', who: 'Heidi', cite: 'Terms, section 7.1, outputs', href: HEIDI,
+    say: 'The user reviews every output before relying on it.',
+    words: 'You must review and verify every output before relying on it or using it in patient care.',
+  }),
 
   /* ---------- Studies and a survey ---------- */
   {
@@ -361,7 +366,7 @@ const ALL: readonly Fact[] = [
   },
   {
     id: 'C2', kind: 'court', who: 'Allegheny Health Network', cite: 'Allegheny County C.P., November 2026', href: 'https://www.classaction.org/media/2546000-2546214-hr-v-allegheny-health-network-et-al-complaint.pdf', read: READ,
-    say: 'A November 2026 complaint against Allegheny Health Network and Highmark Health alleges that patient visits were recorded with Abridge’s tool without consent, and that the recordings were used to train the vendor’s models. It sues the health systems, not Abridge.',
+    say: 'A November 2026 complaint against Allegheny Health Network and Highmark Health alleges that patient visits were recorded with Abridge’s tool without consent, and, “upon information and belief”, that the recordings were used to train the vendor’s models. It sues the health systems, not Abridge.',
     words: 'Upon information and belief, Defendants negotiated no such restriction with Abridge AI, Inc.',
     note: 'An allegation. Complaint, paragraphs 42 and 135, read in a copy posted by ClassAction.org. “Restriction” means a contract term against keeping patient data or training on it.',
   },

@@ -10,6 +10,7 @@ import KNoted from '../kit/KNoted.astro';
 import KSection from '../kit/KSection.astro';
 import Effect from './Effect.astro';
 import FiveContracts from './FiveContracts.astro';
+import Onward from './Onward.astro';
 import Rich from './Rich.astro';
 import Term from './Term.astro';
 import ToolLabel from './ToolLabel.astro';
@@ -24,7 +25,7 @@ const back = { href: '#label', label: 'Back to the label' };
 
 <KPage type="record" alone unlisted title={`${l.name}: the label (sample)`} description={l.description}>
   <div slot="head" class="ai-head">
-    <nav class="kicker" aria-label="You are here"><span class="dot" aria-hidden="true"></span><a href="/preview/ai/">AI in Healthcare</a><span class="sep" aria-hidden="true">/</span><span>Tool labels</span></nav>
+    <nav class="kicker" aria-label="You are here"><span class="dot" aria-hidden="true"></span><a href="/preview/ai/">AI in Healthcare</a><span class="sep" aria-hidden="true">/</span><a href="/preview/ai/#labels">Tool labels</a><span class="sep" aria-hidden="true">/</span><span>{l.name}</span></nav>
     <ToolLabel
       name={l.name}
       kind={l.kind}
@@ -106,4 +107,6 @@ const back = { href: '#label', label: 'Back to the label' };
       <section aria-labelledby="miss-b"><h3 id="miss-b">We have not checked yet</h3><ul>{l.missing.notYet.map((t) => <li>{t}</li>)}</ul></section>
     </div>
   </KSection>
+
+  <Onward next={['pays', 'policy']} />
 </KPage>

@@ -68,6 +68,8 @@ export interface Decision {
   advice: readonly string[];
   /** The facts our suggestion leans on. */
   why: readonly string[];
+  /** Other pages of the section that go further. */
+  see?: readonly { label: string; href: string }[];
   open: readonly string[];
   /** Facts behind an open question, listed with the sources only. */
   also?: readonly string[];

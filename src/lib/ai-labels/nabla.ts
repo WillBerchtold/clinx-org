@@ -108,7 +108,7 @@ export const NABLA: Label = {
         ],
         says: [
           { lead: 'In its favor.', text: 'Nabla’s whole range sits on the side of less time in each note. The other product’s crosses the line, so its effect is not clear. Well-being scores improved with both, in secondary results the trial did not formally test.' },
-          { lead: 'Keep in mind.', text: 'Time fell 41 seconds a note with Nabla and 18 seconds without AI, from about four and a half minutes. Time spent editing the draft inside the AI tool was not counted, so the savings may be overstated. Physicians reported significant inaccuracies “occasionally”.' },
+          { lead: 'Keep in mind.', text: 'Time fell 41 seconds a note with Nabla and 18 seconds without AI, from about four and a half minutes. Time spent editing the draft inside the AI tool was not counted, so the savings may be overstated. On average, physicians rated how often drafts held significant inaccuracies between “rarely” and “occasionally”.' },
         ],
         quiet: 'Paid for by UCLA groups. The makers gave training and support.',
       },

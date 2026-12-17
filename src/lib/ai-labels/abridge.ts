@@ -17,7 +17,7 @@ export const ABRIDGE: Label = {
     lead: { figure: '$1,000 or more', href: '#s13', say: 'Its terms limit its liability to $1,000 or the amount paid or payable to Abridge in the past 12 months, whichever is more.' },
     beside: { title: 'No sharing your results', href: '#s2e', say: 'Its terms bar a clinician from publishing or sharing test results from using it, including comparisons with other tools, unless Abridge agrees in writing.' },
     found: [
-      { figure: '22 minutes less', say: 'a day on notes, in a randomized trial of 66 practitioners. Likely range: 10 to 33 minutes.', href: '#wisconsin' },
+      { figure: '22 minutes less', say: 'on notes per 8-hour day, in a randomized trial of 66 practitioners. Likely range: 10 to 33 minutes.', href: '#wisconsin' },
     ],
   },
   party: 'The clinician',

@@ -1,0 +1,15 @@
+---
+/** The end of a page in "AI in Healthcare": the pieces to read next, then the way back to the front page. */
+import KLinks from '../kit/KLinks.astro';
+import KSection from '../kit/KSection.astro';
+import { PIECES, type PieceKey } from '../../lib/ai-section';
+
+interface Props {
+  next: readonly Exclude<PieceKey, 'front'>[];
+}
+const { next } = Astro.props;
+---
+
+<KSection id="next" title="Read next">
+  <KLinks label="More in this section" rows={[...next, 'front' as const].map((k) => PIECES[k])} />
+</KSection>

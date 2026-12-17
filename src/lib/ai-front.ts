@@ -98,6 +98,7 @@ export interface Question {
   /** What we have not read or found yet. */
   gap?: string;
   more: { label: string; href: string };
+  also?: { label: string; href: string };
   exhibit: 'trial' | 'told' | 'five' | 'form' | 'map' | 'steps';
 }
 const states = new Set(LAWS.map((l) => l.state));
@@ -137,7 +138,7 @@ export const QUESTIONS: readonly Question[] = [
   {
     id: 'rules', ask: 'What are the rules?', short: 'What are the rules?',
     answer: 'Rules written for AI are mostly state law, and they change at the border.',
-    say: `Congress had passed no bill mainly about AI in health care, in files to 14 November 2026. A 2025 budget law lets rural health grants pay for AI. Of the ${LAWS.length} state laws we have read, ${WORDS[waiting]} are not in force yet. One federal rule has programs funded by the federal health department check some care decision tools for discrimination.`,
+    say: `Congress had passed no bill mainly about AI in health care, in files to 14 November 2026. A 2025 budget law lets rural health grants pay for AI. Of the ${LAWS.length} state laws with AI rules we have read, ${WORDS[waiting]} are not in force yet. One federal rule has programs funded by the federal health department check some care decision tools for discrimination.`,
     facts: ['Q6', 'Q12', 'Q7'],
     more: { label: 'See the rules by use and state', href: '#uses' }, exhibit: 'map',
   },
@@ -146,7 +147,7 @@ export const QUESTIONS: readonly Question[] = [
     answer: 'Decide who is allowed to say yes.',
     say: 'Terms can be accepted for a whole clinic. In the terms of four of the five note-takers we read, a person who accepts for an organization states that they have the authority to.',
     facts: ['Q9', 'Q10', 'Q8', 'Q11'],
-    more: { label: 'See five steps for this week', href: '/preview/ai/who-pays/#week' }, exhibit: 'steps',
+    more: { label: 'Write your first AI policy', href: '/preview/ai/policy/' }, also: { label: 'See four steps for this week', href: '/preview/ai/who-pays/#week' }, exhibit: 'steps',
   },
 ];
 
@@ -181,7 +182,7 @@ export const ROADMAP: readonly { id: 'launch' | 'now' | 'later'; title: string; 
       { ask: 'Who pays when AI goes wrong?', say: 'An investigation of contracts, court papers and insurance.', href: '/preview/ai/who-pays/' },
       { ask: 'What does this tool ask of us?', say: 'Labels for five AI note-takers.', href: '#labels' },
       { ask: 'Do we have to tell patients?', say: 'The answer for note-taking in Texas.', href: '/preview/ai/note-taking/texas/' },
-      { ask: 'How do we write our first AI policy?', say: 'A guide with sample wording for staff, and a chapter on telling and asking patients.' },
+      { ask: 'How do we write our first AI policy?', say: 'A guide with sample wording for staff, and a chapter on telling and asking patients.', href: '/preview/ai/policy/' },
     ],
   },
   {

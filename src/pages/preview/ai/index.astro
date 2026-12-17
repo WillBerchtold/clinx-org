@@ -65,6 +65,7 @@ const documents = (Object.keys(SOURCES) as SourceKey[]).map((key) => ({
             {q.gap && <p class="ai-answers-gap">{q.gap}</p>}
             <div class="ai-answers-links">
               <a class="ai-answers-more" href={q.more.href}>{q.more.label}<Arrow /></a>
+              {q.also && <a class="ai-answers-more" href={q.also.href}>{q.also.label}<Arrow /></a>}
               {q.facts.length > 0 && <p class="ai-answers-src">{q.facts.map((f, i) => <>{i > 0 && ' '}<a href={sourceOf(f).href}>{sourceOf(f).short}</a></>)}</p>}
             </div>
           </div>
@@ -86,6 +87,7 @@ const documents = (Object.keys(SOURCES) as SourceKey[]).map((key) => ({
     <UseGrid answers={{ 'Taking notes|TX': '/preview/ai/note-taking/texas/' }}>
       <p class="ai-tenth"><b>Nine states here, ten on the map.</b> Oregon is the tenth. Its law covers AI companion apps and leaves out clinic phone and chat bots.</p>
       <p class="ai-tenth"><b>Not read yet:</b> California’s 2024 insurer law, so its square beside Insurer decisions is pale.</p>
+      <p class="ai-tenth"><b>Not drawn:</b> general laws on recording a conversation. The <a href="/preview/ai/policy/#d-patients">policy guide</a> has California’s and Washington’s.</p>
     </UseGrid>
     <KMoreList>
       <KMore title="The laws behind these squares" meta={`${LAWS.length} laws`}>

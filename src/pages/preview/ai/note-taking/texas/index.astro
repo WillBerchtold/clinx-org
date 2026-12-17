@@ -7,13 +7,14 @@ import KLinks from '../../../../../components/kit/KLinks.astro';
 import KNoted from '../../../../../components/kit/KNoted.astro';
 import KSection from '../../../../../components/kit/KSection.astro';
 import KSplit from '../../../../../components/kit/KSplit.astro';
+import Onward from '../../../../../components/ai/Onward.astro';
 import Term from '../../../../../components/ai/Term.astro';
+import { FRONT, PIECES } from '../../../../../lib/ai-section';
 
-const HOME = '/preview/ai/';
 const DIAGNOSE = 'https://capitol.texas.gov/tlodocs/89R/billtext/html/SB01188F.htm';
 const DISCLOSE = 'https://capitol.texas.gov/tlodocs/89R/billtext/html/HB00149F.htm';
 const FEDERAL = 'https://www.ecfr.gov/current/title-45/section-92.210';
-const KPBS = 'https://www.kpbs.org/news/health/2025/12/11/lawsuit-claims-sharp-healthcare-secretly-recorded-exam-room-conversations-without-patient-consent';
+const COMPLAINT = 'https://www.classaction.org/media/2546000-2546214-hr-v-allegheny-health-network-et-al-complaint.pdf';
 const cases = ['If the AI helps diagnose', 'If the AI only writes the note'] as const;
 const rows: readonly { name: string; a: string; b: string }[] = [
   { name: 'When the patient is told', a: 'The section gives no day.', b: 'If the law applies: by the day the service is first given. In an emergency, as soon as reasonably possible.' },
@@ -33,7 +34,7 @@ const rows: readonly { name: string; a: string; b: string }[] = [
   <KHead
     slot="head"
     title="Note-taking in Texas"
-    trail={[{ label: 'AI in Healthcare', href: HOME }, { label: 'Taking notes', href: `${HOME}#uses` }, { label: 'Texas' }]}
+    trail={[{ label: 'AI in Healthcare', href: FRONT }, { label: 'Taking notes', href: `${FRONT}#uses` }, { label: 'Texas' }]}
     why="Two Texas laws touch AI in the exam room. One is clear about AI that helps diagnose. The other may reach AI that only writes the note. We found no court ruling or attorney general guidance on it."
     reader="Clinic managers and clinicians"
     use="can see what each law says, in its own words, and where it is untested."
@@ -64,14 +65,14 @@ const rows: readonly { name: string; a: string; b: string }[] = [
           at="552.051(f)"
           href={DISCLOSE}
           words={['If an artificial intelligence system is ', { mark: 'used in relation to health care service or treatment' }, ', the provider of the service or treatment ', { mark: 'shall provide the disclosure under Subsection (b)' }, ' to the recipient of the service or treatment', { cut: ' or the recipient’s personal representative not later than the date the service or treatment is first provided, except in the case of emergency, in which case the provider shall provide the required disclosure as soon as reasonably possible.', gap: ' …' }]}
-          note="The trigger is AI used “in relation to” care, which reaches widely. A note-taker works during the visit and writes up the care given. Under 552.051(c), the notice is due even where the interaction with AI would be obvious."
+          note="The trigger is AI used “in relation to” care, which reaches widely. A note-taker works during the visit and writes up the care given. Under 552.051(c), the notice is due even where the interaction with AI would be obvious. Subsection (f) takes only the notice from (b). It does not repeat (b)’s words about AI “intended to interact with consumers”."
         />
         <Term
           title="The case that it does not"
           at="552.051(b)"
           href={DISCLOSE}
           words={['A governmental agency that makes available an artificial intelligence system intended to interact with consumers shall disclose to each consumer', { cut: ', before or at the time of interaction,' }, ' that ', { mark: 'the consumer is interacting with an artificial intelligence system' }, '.']}
-          note="The notice a provider gives is the one in this rule for agencies. It is for AI “intended to interact with consumers”, and it says the person “is interacting with” AI. A note-taker listens, and the patient does not plainly interact with it. The law never names note-takers."
+          note="The notice a provider gives is the one in (b), a rule for agencies whose AI is “intended to interact with consumers”. It says the person “is interacting with” AI. A note-taker listens, and the patient does not plainly interact with it. The law never names note-takers."
         />
       </section>
     </div>
@@ -81,7 +82,7 @@ const rows: readonly { name: string; a: string; b: string }[] = [
     <div class="ai-paper">
       <section>
         <Term
-          title="Federal law, for health programs that take federal funds"
+          title="Federal law, for programs funded by the federal health department"
           at="45 CFR 92.210(b)"
           href={FEDERAL}
           words={['A covered entity has an ongoing duty to ', { mark: 'make reasonable efforts to identify uses of patient care decision support tools' }, { cut: ' in its health programs or activities', gap: ' …' }, ' that employ input variables or factors that measure ', { mark: 'race, color, national origin, sex, age, or disability' }, '.']}
@@ -92,15 +93,17 @@ const rows: readonly { name: string; a: string; b: string }[] = [
   </KSection>
 
   <KSplit id="contract" title="Your contract may ask for more">
-    <Fragment slot="say"><p>A maker’s terms can put duties on a clinic that the law does not. A label shows them with their own words.</p></Fragment>
-    <KLinks label="Labels" rows={[{ href: `${HOME}labels/nabla/`, title: 'Nabla', say: 'Its terms require human review of every output, and any consent the law requires.', meta: 'AI note-taker' }]} />
+    <Fragment slot="say"><p>A maker’s terms can put duties on a clinic that the law does not. A label shows them in their own words.</p></Fragment>
+    <KLinks label="What contracts say" rows={[{ ...PIECES.labels }, { href: `${PIECES.pays.href}#owed`, title: 'Five contracts, side by side', say: 'Each leaves any patient consent to the clinic or its clinicians. Three of the five say the clinic or its clinician must check what the AI writes.' }]} />
   </KSplit>
 
   <KSplit id="view" label="Our view" title="Patients should be asked first">
     <Fragment slot="say"><p>This is opinion. The law we read does not settle it.</p></Fragment>
     <div class="ai-view">
       <p>We think a patient should be asked before an AI records the visit. We also think a chart should say the patient agreed only if someone asked.</p>
-      <p>Here is why. A proposed class action filed in San Diego in 2025 alleges that charts said patients had consented to a recording when they had not. <a href={KPBS}>KPBS, 11 December 2025</a></p>
+      <p>Here is why. A November 2026 complaint against Allegheny Health Network and Highmark Health alleges, “upon information and belief”, that the only record of consent may be “a templated attestation” that is the same across visits and records neither what was said nor who agreed. These are allegations. <a href={COMPLAINT}>Complaint, paragraph 82</a></p>
     </div>
   </KSplit>
+
+  <Onward next={['policy', 'pays']} />
 </KPage>

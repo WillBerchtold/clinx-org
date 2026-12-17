@@ -12,6 +12,7 @@ import KSplit from '../../../../components/kit/KSplit.astro';
 import KTable from '../../../../components/kit/KTable.astro';
 import Carry from '../../../../components/ai/Carry.astro';
 import Insurance from '../../../../components/ai/Insurance.astro';
+import Onward from '../../../../components/ai/Onward.astro';
 import Pair from '../../../../components/ai/Pair.astro';
 import { LABELS, labelHref } from '../../../../lib/ai-labels';
 import { dayOf } from '../../../../lib/ai-samples';
@@ -161,7 +162,7 @@ const documents = (Object.keys(SOURCES) as SourceKey[]).map((key) => ({
       <li><b>Find the agreement you signed.</b> Look for three clauses: the limit on liability, who covers whom, and who checks the notes. Set them beside <a href="/preview/ai/#labels">the maker’s label</a>.</li>
       <li><b>Put one question to the maker in writing.</b> If a patient sues us over a note your tool wrote, will you defend us? Keep the reply.</li>
       <li><b>Put two to your insurers,</b> including whoever writes your general liability. Are we covered for a wrong note that AI drafted? For a visit recorded without consent? Ask whether any policy leaves out AI. A health center should also ask about the federal cover, and what <a href={factHref(FACTS.C9)}>separate insurance</a> it needs.</li>
-      <li><b>Write down who checks each note</b> before it is signed, and how a patient is asked before a recording starts. Check the tool’s settings for how long recordings are kept. A policy guide with wording is planned for this section.</li>
+      <li><b>Write down who checks each note</b> before it is signed, and how a patient is asked before a recording starts. Check the tool’s settings for how long recordings are kept. <a href="/preview/ai/policy/">Your first AI policy</a> has sample wording for all three.</li>
     </ol>
   </KSplit>
 
@@ -186,4 +187,6 @@ const documents = (Object.keys(SOURCES) as SourceKey[]).map((key) => ({
       <Fragment slot="note">This is not legal advice. ClinX is built with AI from Anthropic and others. Seen a mistake? <a href="/contact/">Tell us</a>.</Fragment>
     </KNoted>
   </KSection>
+
+  <Onward next={['policy', 'labels']} />
 </KPage>

@@ -30,6 +30,7 @@ export const SOURCES = {
   lokken: { name: 'Estate of Lokken v. UnitedHealth Group, opinion', short: 'Opinion', href: 'https://www.govinfo.gov/content/pkg/USCOURTS-mnd-0_23-cv-03514/pdf/USCOURTS-mnd-0_23-cv-03514-1.pdf', made: '13 February 2025' },
   sampson: { name: 'Sampson v. HeartWise Health Systems, Supreme Court of Alabama (copy on Justia)', short: 'Opinion', href: 'https://law.justia.com/cases/alabama/supreme-court/2023/sc-2022-0847.html', made: '26 May 2023' },
   fca: { name: '31 U.S.C. 3729, False claims', short: '31 U.S.C. 3729', href: 'https://www.govinfo.gov/content/pkg/USCODE-2024-title31/html/USCODE-2024-title31-subtitleIII-chap37-subchapIII-sec3729.htm', made: '2024 edition' },
+  'fca-rest': { name: '31 U.S.C. 3729 to 3733, the whole False Claims Act', short: '31 U.S.C. 3729 to 3733', href: 'https://www.govinfo.gov/content/pkg/USCODE-2024-title31/html/USCODE-2024-title31-subtitleIII-chap37-subchapIII.htm', made: '2024 edition' },
   statute: { name: '42 U.S.C. 233', short: '42 U.S.C. 233(a)', href: 'https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap6A-subchapI-partA-sec233.htm', made: '2024 edition' },
   ford: { name: 'Ford v. Sandhills Medical Foundation, Fourth Circuit', short: 'Ford', href: 'https://www.ca4.uscourts.gov/opinions/222268.P.pdf', made: '29 March 2024' },
   hale: { name: 'Hale v. ARcare, Eighth Circuit', short: 'Hale', href: 'https://ecf.ca8.uscourts.gov/opndir/26/02/241726P.pdf', made: '13 February 2026' },
@@ -130,6 +131,7 @@ export const FACTS = all({
 
   // Claims for federal money
   B1: { about: 'Who is liable for a false claim, and what “knowingly” means', source: 'fca', at: 'subsections (a)(1)(A) and (b)(1)', words: ['reckless disregard of the truth or falsity of the information'] },
+  B2: { about: 'No mention of software', source: 'fca-rest', at: 'sections 3729, 3730, 3731, 3732 and 3733, each read in full' },
 
   // The federal cover for health centers
   C1: { about: 'What the federal cover reaches', source: 'statute', at: '42 U.S.C. 233(a), and (g) for health centers', words: ['personal injury, including death, resulting from the performance of medical, surgical, dental, or related functions'] },
@@ -178,7 +180,7 @@ export const WAYS: readonly { wrong: string; today: string; link?: { words: stri
   },
   {
     wrong: 'A wrong suggestion about diagnosis or treatment',
-    today: 'We have read no case about AI advice on diagnosis or treatment. The nearest is about heart-screening software, which the court never called AI. Alabama’s Supreme Court let a fraud claim go forward against its maker, and upheld judgment for the maker on negligence.',
+    today: 'We have read no case about AI advice on diagnosis or treatment. The nearest is about heart-screening software, which the court never called AI. Alabama’s Supreme Court let a fraud claim go forward against its maker, over what it said about its program, and upheld judgment for the maker on negligence.',
     link: { words: 'Alabama’s Supreme Court', fact: 'K12' },
     open: 'How a court would treat advice from AI.',
     facts: ['K12'],
@@ -188,7 +190,7 @@ export const WAYS: readonly { wrong: string; today: string; link?: { words: stri
     today: 'Under the False Claims Act, anyone who knowingly submits a false claim for federal money, or causes one to be submitted, is liable to the United States, and “knowingly” includes “reckless disregard” of whether the information is true. The Act does not mention software.',
     link: { words: 'False Claims Act', fact: 'B1' },
     open: 'Whether it matters that AI picked the code.',
-    facts: ['B1'],
+    facts: ['B1', 'B2'],
   },
   {
     wrong: 'An insurer’s denial',

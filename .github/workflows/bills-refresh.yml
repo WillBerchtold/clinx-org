@@ -29,7 +29,13 @@
 # already there, it is left as it is (a reviewer may have commits on it) and the
 # failure issue says so. The failure issue links the branch only when this run
 # pushed it, and says so when the push itself failed. A row marked owed fails
-# npm run check:reviews, so nothing is published until its check is written.
+# npm run check:changes, so nothing is published until its check is written.
+#
+# The review gate (scripts/check-text-changes.mjs) compares the rebuilt site with
+# the site as last published. When the code is the commit last published and only
+# the tables changed, changed figures, names, dates and new pages pass and are
+# listed in the log; after publishing, the record job moves the tag "published"
+# to the commit that records the tables.
 #
 # On any failure it opens an issue and the live site stays as it was.
 name: bills-refresh
@@ -58,8 +64,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          # The page-review gate needs the commit history, and its tests (npm test) read files from the commit
-          # where the gate started, so the checkout keeps full history with file contents.
+          # The review gate builds the commit last published (the tag "published") beside this one.
           fetch-depth: 0
       - name: Check out the bills repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -136,8 +141,11 @@ jobs:
             public/brand/share/
             scripts/brand/share-drawn.json
           if-no-files-found: error
-      - name: Every new or changed template and endpoint has a passed page review, and claims review where it states figures, with the new data in place (reviews/README.md)
-        run: npm run check:reviews
+      - name: Build the site as last published
+        id: published
+        run: echo "commit=$(scripts/deploy/build-published.sh "$RUNNER_TEMP/published" | tail -1)" >> "$GITHUB_OUTPUT"
+      - name: Changed words and numbers pass as data only or have a review record; no claims row is owed (reviews/README.md)
+        run: npm run check:changes -- --old "$RUNNER_TEMP/published/dist" --published "${{ steps.published.outputs.commit }}"
       - name: Keep the built site and the copied tables
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -200,6 +208,7 @@ jobs:
       - name: Commit the copied tables
         env:
           LINE: ${{ needs.refresh.outputs.line }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           cp _site/src/data/bills/* src/data/bills/
           cp _site/public/data/bills.csv _site/public/data/notices.csv _site/public/data/events.csv _site/public/data/340b-bills.json _site/public/data/340b-notices.json _site/public/data/340b-events.json public/data/
@@ -210,6 +219,8 @@ jobs:
           git add src/data/bills public/data/bills.csv public/data/notices.csv public/data/events.csv public/data/340b-bills.json public/data/340b-notices.json public/data/340b-events.json public/brand/share scripts/brand/share-drawn.json
           git diff --cached --quiet || git commit -m "Bills, notices and calendar tables: $LINE"
           git push
+          # The commit just pushed holds what was published: the next review compares with it.
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/published" -f sha="$(git rev-parse HEAD)" -F force=true
 
   propose:
     # The refresh stopped only on claims rows the new data reworded: put the rewritten rows up for review.

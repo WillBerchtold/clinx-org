@@ -1,0 +1,240 @@
+// The review gate. It asks one question: did the words or numbers a reader sees change, compared with the
+// site as last published? It reads two built sites, the one last published (built again from the commit the
+// tag "published" points to, by scripts/deploy/build-published.sh) and the new one, and compares what each
+// page says: headings, sentences, table rows, link text, the text given for pictures, charts and controls,
+// page titles and descriptions, the words of the structured data, and the column names of the downloads
+// (their data rows are not compared).
+//
+//   No change: it passes.
+//   A change: it lists the changed sentences, old and new, grouped, and blocks until a record in
+//     reviews/records/ names this exact set of changes by its hash (reviews/README.md).
+//   Data only: when the code is the commit last published and only data files differ (the daily and monthly
+//     refreshes), the changes pass and are listed for the log. Claims-table rows are checked by check:dist.
+//   A claims-table row whose check starts "OWED " always blocks.
+//
+//   node scripts/check-text-changes.mjs --old <published dist> [--new dist] [--published <commit>] [--warn]
+//     --published  the commit last published: decides "data only" and the reminder about pictures
+//     --root       the checkout to read records, claims tables and git from (default: this one)
+//     --warn       print everything, never fail (pull requests)
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { dirname, join, relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { decode } from './standard/rules.mjs';
+
+const BLOCK = new Set('address article aside blockquote br button caption dd desc details dialog div dl dt fieldset figcaption figure footer form h1 h2 h3 h4 h5 h6 header hr label legend li main nav ol optgroup option p pre section select summary table tbody text textarea tfoot thead title tr ul'.split(' '));
+const ATTR = { alt: 'Picture text', 'aria-label': 'Label', 'aria-description': 'Description', title: 'Tooltip', placeholder: 'Placeholder' };
+// What the refresh jobs write. A change anywhere else, or a new commit, is a change of code.
+const DATA_FILE = /^(src\/data|public\/data|public\/brand\/share|refresh|reference)\/[^]*\.(json|csv|png)$|^refresh\/reports\/|^scripts\/brand\/share-drawn\.json$/;
+const LOOKS = /\.(css|astro)$|^src\/(components|layouts|styles)\//;
+const NOT_SEEN = 'Not compared: words drawn by scripts after a page loads, words inside pictures (share cards and other PNGs), calendar (.ics) event text, and the data rows of downloads.';
+
+const NAMED = { rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“', ndash: '–', mdash: '—', hellip: '…', middot: '·', times: '×', thinsp: ' ', shy: '' };
+const squash = (s) => decode(s.replace(/&([a-z]+);/g, (m, e) => NAMED[e] ?? m)).replace(/\s+/g, ' ').replace(/ (?=[.,;:!?)\]’”])|(?<=[(\[“‘]) /g, '').trim();
+const flat = (s) => s.replace(/(\d)\s+(?=\d)/g, '$1\u2423').replace(/\s+/g, '');
+const META = { description: 'Page description', 'og:title': 'Share title', 'og:description': 'Share description', 'twitter:title': 'Share title', 'twitter:description': 'Share description' };
+// A sentence ends at . ! or ? after a small letter, a digit or a closing mark, so "H.R. 12" and "U.S." stay whole.
+const sentences = (s) => s.split(/(?<=[\p{Ll}\p{N})”"’%][.!?])(?<!\b(?:Mrs?|Ms|Dr|Rep|Sen|St|No|vs|Inc|Jr|Sr)\.)\s+(?=[\p{Lu}\p{N}"“‘($])/u);
+
+/** What a reader sees on one HTML page, as a list of sentences and rows. Throws on unreadable structured data. */
+export function pageUnits(html) {
+  const units = [];
+  const add = (s, label = '') => { s = squash(s); if (/[\p{L}\p{N}]/u.test(s)) for (const x of sentences(s)) units.push(label + x); };
+  for (const m of html.matchAll(/<script\b[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)) {
+    let data;
+    try { data = JSON.parse(m[1]); } catch { throw new Error('its structured data does not parse'); }
+    for (const [k, v] of jsonWords(data)) add(v, `Structured data, ${k}: `);
+  }
+  for (const m of html.matchAll(/<meta\b[^>]*>/gi)) {
+    const name = /\b(?:name|property)="([^"]*)"/i.exec(m[0])?.[1]?.toLowerCase();
+    const content = /\bcontent="([^"]*)"/i.exec(m[0])?.[1];
+    if (META[name] && content) add(content, `${META[name]}: `);
+  }
+  const body = html.replace(/<!--[\s\S]*?-->|<![^>]*>/g, ' ').replace(/<(script|style|template)\b[\s\S]*?<\/\1\s*>/gi, ' ');
+  let buf = '';
+  for (const m of body.matchAll(/<(\/?)([a-zA-Z][\w:-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>|([^<]+)/g)) {
+    if (m[4] !== undefined) { buf += m[4]; continue; }
+    buf += ' ';
+    const tag = m[2].toLowerCase();
+    if (tag === 'td' || tag === 'th') { if (!m[1] && buf.trim()) buf += ' | '; } else if (BLOCK.has(tag)) { add(buf); buf = ''; }
+    if (!m[1]) for (const a of m[3].matchAll(/\s([\w-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) if (ATTR[a[1].toLowerCase()]) add(a[2] ?? a[3], `${ATTR[a[1].toLowerCase()]}: `);
+  }
+  add(buf);
+  return units;
+}
+
+/** The words of structured data: its strings, leaving out links and long lists (data rows). */
+function jsonWords(v, key = '', out = []) {
+  if (typeof v === 'string') { if (!/^(https?:|mailto:|\/)/.test(v) && !key.startsWith('@')) out.push([key, v]); }
+  else if (Array.isArray(v)) { if (v.length <= 20) for (const x of v) jsonWords(x, key, out); }
+  else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) jsonWords(x, k, out);
+  return out;
+}
+
+/** The column names of a download: a CSV's header row, or the field names used anywhere in a JSON file. */
+export function downloadUnits(file, text) {
+  if (file.endsWith('.csv')) return [`Column names: ${text.replace(/^﻿/, '').split(/\r?\n/, 1)[0]}`];
+  const keys = new Set();
+  const walk = (v) => { if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) { if (/^[A-Za-z][\w ]*$/.test(k) && !/^[A-Z]{1,3}$/.test(k)) keys.add(k); walk(x); } };
+  walk(JSON.parse(text));
+  return keys.size ? [`Field names: ${[...keys].sort().join(', ')}`] : [];
+}
+
+const numbers = (s) => s.replace(/[$]?\d[\d,.:%]*/g, '#');
+// Names count as varying parts only in sentences of four words or more, so that short labels stay apart.
+const names = (s) => ((s.match(/\s/g) ?? []).length < 3 ? numbers(s) : numbers(s).replace(/\p{Lu}[\p{L}’'.-]*/gu, 'N'));
+const tokens = (s) => new Set(s.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []);
+const like = (a, b) => { const x = tokens(a), y = tokens(b); let n = 0; for (const t of x) if (y.has(t)) n++; return n / Math.max(1, x.size + y.size - n); };
+
+/** Drops each x that says, letter for letter, what one to four consecutive ys say (markup that split or joined
+ *  the same words differently), and those ys. Spaces do not count, except between two digits. */
+function rejoin(xs, ys) {
+  const keepX = new Set(xs.keys()), keepY = new Set(ys.keys()), at = new Map();
+  xs.forEach((x, i) => at.set(flat(x), [...(at.get(flat(x)) ?? []), i]));
+  for (let j = 0; j < ys.length; j++) {
+    for (let k = 1; k <= 4 && j + k <= ys.length; k++) {
+      const run = ys.slice(j, j + k).map((_, d) => j + d);
+      const i = run.every((r) => keepY.has(r)) ? at.get(flat(run.map((r) => ys[r]).join(' ')))?.find((x) => keepX.has(x)) : undefined;
+      if (i !== undefined) { keepX.delete(i); run.forEach((r) => keepY.delete(r)); break; }
+    }
+  }
+  return [xs.filter((_, i) => keepX.has(i)), ys.filter((_, i) => keepY.has(i))];
+}
+
+/** The sentences one page lost and gained, paired as old and new where one replaced the other. */
+export function pageChanges(oldUnits, newUnits) {
+  const left = new Map();
+  for (const u of oldUnits) left.set(u, (left.get(u) ?? 0) + 1);
+  let added = newUnits.filter((u) => (left.get(u) ? (left.set(u, left.get(u) - 1), false) : true));
+  let removed = oldUnits.filter((u) => left.get(u) > 0 && (left.set(u, left.get(u) - 1), true));
+  [removed, added] = rejoin(removed, added);
+  [added, removed] = rejoin(added, removed);
+  const free = new Set(added.keys()), shape = added.map(names), slow = added.length * removed.length < 40000;
+  const pairs = removed.map((was) => {
+    let best = -1, score = 0.34;
+    const w = names(was);
+    for (const i of free) { const s = w === shape[i] ? 2 : slow ? like(was, added[i]) : 0; if (s > score) { best = i; score = s; } }
+    if (best < 0) return { was, now: null };
+    free.delete(best);
+    return { was, now: added[best] };
+  });
+  const lone = pairs.filter((p) => p.now === null);
+  if (lone.length === 1 && free.size === 1) { const [i] = free; lone[0].now = added[i]; free.clear(); }
+  return [...pairs, ...[...free].map((i) => ({ was: null, now: added[i] }))];
+}
+
+function filesOf(dir, out = [], base = dir) {
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    const p = join(dir, e.name);
+    if (e.isDirectory()) filesOf(p, out, base); else if (/\.(html|csv|json)$|^llms.*\.txt$/.test(e.name)) out.push(relative(base, p));
+  }
+  return out;
+}
+
+const unitsOf = (file, buf) => (file.endsWith('.html') ? pageUnits(buf.toString('utf8')) : file.endsWith('.txt') ? buf.toString('utf8').split('\n').map(squash).filter(Boolean) : downloadUnits(file, buf.toString('utf8')));
+const kindOf = ({ was, now }) => (was === null ? 'added' : now === null ? 'removed' : numbers(was) === numbers(now) ? 'numbers' : names(was) === names(now) ? 'names' : 'words');
+const section = (file) => `/${file.split('/').length > 1 ? file.split('/')[0] + '/' : ''}`;
+const sha = (s) => createHash('sha256').update(s).digest('hex');
+
+/** Compares two built sites. Returns the changes grouped by pattern, their hash, and what could not be read. */
+export function compareSites(oldDir, newDir) {
+  const problems = [];
+  for (const [d, what] of [[oldDir, 'the site as last published'], [newDir, 'the new site']]) if (!d || !existsSync(join(d, 'index.html'))) problems.push(`cannot see ${what}: no built site at ${d ?? '(not given)'}`);
+  if (problems.length) return { problems, groups: [], hash: null, pages: 0 };
+  const oldFiles = new Set(filesOf(oldDir)), newFiles = new Set(filesOf(newDir));
+  const groups = new Map();
+  for (const file of [...new Set([...oldFiles, ...newFiles])].sort()) {
+    const read = (dir, has) => { if (!has) return null; try { return readFileSync(join(dir, file)); } catch (e) { problems.push(`cannot read ${file}: ${e.code ?? e.message}`); return null; } };
+    const a = read(oldDir, oldFiles.has(file)), b = read(newDir, newFiles.has(file));
+    if (a && b && a.equals(b)) continue;
+    let ua = [], ub = [];
+    try { ua = a ? unitsOf(file, a) : []; ub = b ? unitsOf(file, b) : []; } catch (e) { problems.push(`cannot read the words of ${file}: ${e.message}`); continue; }
+    if (file.endsWith('.html') && ((a && !ua.length) || (b && !ub.length))) { problems.push(`cannot see any words on ${file}`); continue; }
+    for (const c of pageChanges(ua, ub)) {
+      const kind = kindOf(c), key = [kind, names(c.was ?? ''), names(c.now ?? '')].join('\u0000');
+      const g = groups.get(key) ?? groups.set(key, { id: sha(key).slice(0, 8), kind, pairs: new Map(), files: new Set() }).get(key);
+      const pk = `${c.was}\u0000${c.now}`;
+      const p = g.pairs.get(pk) ?? g.pairs.set(pk, { ...c, files: [] }).get(pk);
+      p.files.push(file); g.files.add(file);
+    }
+  }
+  if (!newFiles.size || ![...newFiles].some((f) => f.endsWith('.html'))) problems.push('cannot see any pages in the new site');
+  const order = ['words', 'removed', 'added', 'names', 'numbers'];
+  const list = [...groups.values()].sort((x, y) => order.indexOf(x.kind) - order.indexOf(y.kind) || y.files.size - x.files.size || x.id.localeCompare(y.id));
+  const set = list.flatMap((g) => [...g.pairs.values()].map((p) => [p.was, p.now, [...new Set(p.files.map(section))].sort()])).sort((x, y) => JSON.stringify(x).localeCompare(JSON.stringify(y)));
+  return { problems, groups: list, hash: list.length ? `sha256:${sha(JSON.stringify(set))}` : null, pages: [...newFiles].filter((f) => f.endsWith('.html')).length };
+}
+
+/** Problems with the record that names `hash`, or a note that none does. Every group needs a note in `checks`. */
+export function recordProblems(dir, hash, groups) {
+  const files = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.json')) : [];
+  const found = files.map((f) => { try { return [f, JSON.parse(readFileSync(join(dir, f), 'utf8'))]; } catch { return [f, null]; } });
+  const bad = found.filter(([, r]) => r === null).map(([f]) => `reviews/records/${f} is not valid JSON`);
+  const hit = found.find(([, r]) => r?.changes === hash);
+  if (!hit) return [...bad, `no record in reviews/records/ names this set of changes (${hash})`];
+  const [f, r] = hit, label = /^[a-z][a-z0-9-]{1,30}$/;
+  const p = [];
+  if (!label.test(r.checkedBy ?? '') || !label.test(r.author ?? '')) p.push('"author" and "checkedBy" must be neutral labels such as "author-1" and "reviewer-2"');
+  if (r.checkedBy === r.author) p.push('it was checked by its own author');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(r.date ?? '')) p.push('"date" must be a day, YYYY-MM-DD');
+  for (const g of groups) if (typeof r.checks?.[g.id] !== 'string' || r.checks[g.id].trim().length < 3) p.push(`no note in "checks" for ${g.id}: what it was checked against, or "wording, no fact"`);
+  return [...bad, ...p.map((x) => `reviews/records/${f}: ${x}`)];
+}
+
+/** Claims-table rows whose check is still owed (scripts/claims-drift.mjs marks a row it rewrote "OWED <day>: ..."). */
+export function owedClaimsRows(reviewsDir) {
+  const dir = join(reviewsDir, 'claims-tables');
+  if (!existsSync(dir)) return [];
+  const owed = [];
+  for (const f of readdirSync(dir).filter((n) => n.endsWith('.json')).sort()) {
+    let t = null;
+    try { t = JSON.parse(readFileSync(join(dir, f), 'utf8')); } catch { continue; }
+    for (const c of Array.isArray(t?.claims) ? t.claims : []) if (typeof c?.check === 'string' && c.check.startsWith('OWED ')) owed.push(`${f} ${c.id}`);
+  }
+  return owed;
+}
+
+/** What changed in the repository since the published commit, and whether the code is that same commit. */
+export function sincePublished(root, published) {
+  const git = (...a) => execFileSync('git', ['-C', root, ...a], { encoding: 'utf8' });
+  const head = git('rev-parse', 'HEAD').trim(), pub = git('rev-parse', `${published}^{commit}`).trim();
+  const changed = [...git('diff', '--name-only', pub).split('\n'), ...git('ls-files', '--others', '--exclude-standard').split('\n')].filter((f) => f && !f.startsWith('_'));
+  return { pub, dataOnly: head === pub && changed.every((f) => DATA_FILE.test(f)), looks: changed.some((f) => LOOKS.test(f)) };
+}
+
+const route = (f) => `/${f.replace(/(^|\/)index\.html$/, '$1')}`;
+const quote = (s) => (s === null ? '(nothing)' : `"${s.length > 400 ? s.slice(0, 400) + '…' : s}"`);
+const TITLE = { words: 'Words changed', removed: 'Removed', added: 'Added', names: 'Names changed', numbers: 'Numbers or dates changed' };
+
+function main(argv) {
+  const opt = (n, f) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : f; };
+  const root = resolve(opt('--root', join(dirname(fileURLToPath(import.meta.url)), '..')));
+  const warn = argv.includes('--warn');
+  const old = opt('--old', null) && resolve(opt('--old')), now = resolve(opt('--new', join(root, 'dist')));
+  const since = opt('--published', null) ? sincePublished(root, opt('--published')) : null;
+  const { problems, groups, hash, pages } = compareSites(old, now);
+  const owed = owedClaimsRows(join(root, 'reviews'));
+  let blocks = [...problems, ...owed.map((r) => `claims row ${r}: its check is owed (it starts "OWED "); check its words against the data and write the check`)];
+  for (const g of groups) {
+    const ps = [...g.pairs.values()], many = g.files.size > 1;
+    const where = g.files.size >= pages * 0.9 && pages > 10 ? `on ${g.files.size} pages (every page: the shared header, menu or footer)` : `on ${g.files.size} page${many ? 's' : ''}: ${[...g.files].slice(0, 4).map(route).join(', ')}${g.files.size > 4 ? ', …' : ''}`;
+    console.log(`\n[${g.id}] ${TITLE[g.kind]} ${where}${ps.length > 1 ? `, ${ps.length} different versions; examples:` : ''}`);
+    for (const p of ps.slice(0, 3)) console.log(`${ps.length > 1 ? `  on ${route(p.files[0])}\n` : ''}  was: ${quote(p.was)}\n  now: ${quote(p.now)}`);
+  }
+  console.log(`\n${NOT_SEEN}`);
+  if (since?.looks) console.log('Styles, components or layouts changed. They do not block: look at before-and-after pictures of six sample pages (node reviews/tools/shoot.mjs, reviews/README.md).');
+  if (groups.length && since?.dataOnly) console.log(`\nData only: the code is the commit last published (${since.pub.slice(0, 7)}) and only data files differ, so these ${groups.length} changes pass. Changed findings are checked by the claims tables (npm run check:dist).`);
+  else if (groups.length && !problems.length) {
+    const rp = recordProblems(join(root, 'reviews/records'), hash, groups);
+    if (rp.length) {
+      blocks = [...blocks, ...rp];
+      console.log(`\nTo publish, add a record such as reviews/records/${new Date().toISOString().slice(0, 10)}-<name>.json:\n${JSON.stringify({ changes: hash, author: 'author-1', checkedBy: 'reviewer-1', date: 'YYYY-MM-DD', checks: Object.fromEntries(groups.map((g) => [g.id, ''])) }, null, 2)}`);
+    }
+  }
+  for (const b of blocks) console.log(`${warn ? '::warning title=Before publishing::' : '  BLOCKS  '}${b}`);
+  console.log(`\ncheck-text-changes: ${groups.length} changed sentence pattern${groups.length === 1 ? '' : 's'} across ${new Set(groups.flatMap((g) => [...g.files])).size} files, compared with the site as last published${since ? ` (${since.pub.slice(0, 7)})` : ''}. ${blocks.length ? (warn ? 'Would block publishing.' : 'Publishing is blocked.') : 'Passes.'}`);
+  return blocks.length && !warn ? 1 : 0;
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = main(process.argv.slice(2));

@@ -169,7 +169,7 @@ export const STATE_REGISTRY: Readonly<Record<string, StateEntry>> = {
     summary: "2025 data · statewide totals, from the state's report",
     visibility: 'totals',
     publicNow: "The State Controller's report for 2025, with the figures of all covered entities added together. It gives no figure for any one entity.",
-    stands: "Idaho's law has covered entities report by April 1 each year and keeps those filings confidential. Before November 15 each year the State Controller publishes a report of the figures added together. What is public is that report.",
+    stands: "Idaho's law has covered entities report before April 1 each year and keeps those filings confidential. Before November 15 each year the State Controller publishes a report of the figures added together. What is public is that report.",
     sources: [
       { label: 'Idaho Code 41-351', href: 'https://legislature.idaho.gov/statutesrules/idstat/Title41/T41CH3/SECT41-351/' },
       { label: "The State Controller's report (PDF)", href: 'https://idaho-sco-central-registry-documents.s3.us-gov-west-1.amazonaws.com/340B+Program+Reports/CY2025+340B+Program+Report.pdf' },
@@ -197,7 +197,7 @@ export const STATE_REGISTRY: Readonly<Record<string, StateEntry>> = {
     visibility: 'totals',
     publicNow:
       "The Department of Health's annual 340B report, dated November 15, 2026, for calendar year 2025. It gives the figures of the reporting entities added together and names none. It is on the department's page, read on December 16, 2026. ClinX has not checked its figures and does not show them yet.",
-    stands: "Reports are due to the Department of Health by April 1 each year, for the calendar year before. The law has the department publish a yearly report of the figures added together. It has published one, dated November 15, 2026.",
+    stands: "Reports are due to the Department of Health before April 1 each year, for the calendar year before. The law has the department publish a yearly report of the figures added together. It has published one, dated November 15, 2026.",
     sources: [
       { label: 'IC 16-40-6 (Senate Bill 118, 2025)', href: 'https://iga.in.gov/pdf-documents/124/2025/senate/bills/SB0118/SB0118.05.ENRH.pdf' },
       { label: "The department's report (PDF)", href: 'https://www.in.gov/health/cshcr/files/IDOH%20340B%20Report%20FINAL%2011-15-26.pdf' },

@@ -10,7 +10,8 @@ import KDoc from '../../components/kit/KDoc.astro';
 import { buildStateDrugViews, dayOf, formatDate, getDataset, stateDrugCsv } from '../../lib/data';
 import { getBillsRecord } from '../../lib/bills';
 import { getNotices } from '../../lib/notices';
-import { stateName, statesFileText } from '../../lib/states';
+import { REGISTRY_READ_ON, stateName, statesFileText } from '../../lib/states';
+import { getLaws } from '../../lib/laws';
 import { CITE_DATA, MAKER_NAME, PREVIEW, REPOSITORIES, SITE_URL, citeLine } from '../../lib/site';
 import { parseSections } from '../../lib/doc-blocks';
 import { formatDay } from '../../lib/hc-records';
@@ -83,7 +84,12 @@ const describe: Record<string, string> = {
 const dataDay = formatDate(data.dataDate);
 // The dataset's files hold filings retrieved on several days; each file is dated by the last of them, and its group says so once.
 const filingDays = data.filings.map((f) => dayOf(f.retrievedAt)).sort();
-const dataSpan = filingDays[0] === filingDays.at(-1) ? `Filings retrieved on ${dataDay}.` : `Filings retrieved from ${formatDate(filingDays[0]!)} to ${dataDay}; each file is dated by the last of those days.`;
+// The laws files hold laws, not filings: they are dated by the day the laws were last read.
+const lawsDay = formatDate(getLaws().laws.map((l) => l.retrieved).sort().at(-1)!);
+const isLawsFile = (name: string): boolean => name.includes('state-laws');
+const dataSpan = filingDays[0] === filingDays.at(-1)
+  ? `Filings retrieved on ${dataDay}. The state laws files are dated by the day the laws were last read.`
+  : `Filings retrieved from ${formatDate(filingDays[0]!)} to ${dataDay}; each file is dated by the last of those days, except the state laws files, dated by the day the laws were last read.`;
 const billsDay = formatDate(billsRecord.retrieved);
 const noticesDay = formatDate(noticesRetrieved);
 const filingGroups: DownloadGroup[] = [
@@ -92,7 +98,7 @@ const filingGroups: DownloadGroup[] = [
     id: 'filings',
     href: '/scorecard/',
     note: dataSpan,
-    files: data.downloads.map((name): Download => ({ href: `/data/${name}`, file: name, holds: describe[name] ?? '', date: dataDay, size: sizeOfBytes(data.sizes[name]!), sha256: data.hashes[name]! })),
+    files: data.downloads.map((name): Download => ({ href: `/data/${name}`, file: name, holds: describe[name] ?? '', date: isLawsFile(name) ? lawsDay : dataDay, size: sizeOfBytes(data.sizes[name]!), sha256: data.hashes[name]! })),
   },
   {
     title: 'Bills, federal notices and the calendar',
@@ -117,7 +123,7 @@ const filingGroups: DownloadGroup[] = [
         file: '340b-reporting-states.json',
         id: 'reporting-states',
         holds: 'The states with a 340B reporting law, grouped by what each state makes public (each filer’s own report, one state report naming entities, state totals only, or nothing public yet), with what is public today, whether the Scorecard holds the state’s figures, and the official sources. Made by this site; it is the same list the Scorecard shows. Its keys are about, updated (YYYY-MM-DD), groups (each with id, label and description) and states. Each state has state, name, group, state_report_posted (whether the state has posted a report under its law), on_clinx, read_on (the day its sources were last read, YYYY-MM-DD), what_is_public, where_it_stands, scorecard_url (null when the Scorecard does not hold the state’s figures) and sources (each with label and url).',
-        date: dataDay,
+        date: formatDate(REGISTRY_READ_ON),
         sha256: statesFileHash,
       },
     ],

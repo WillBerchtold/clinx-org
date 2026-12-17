@@ -384,7 +384,7 @@ describe('the words of the pages', () => {
   });
 });
 
-describe('the administrative sites, the designations with no state and the length of a page', async () => {
+describe('the administrative sites, the designations with no state, the order of changes and the length of a page', async () => {
   const lib = await import('../src/lib/hc-areas');
   const all = lib.stateCodes().flatMap((code) => lib.getState(code).changes);
 
@@ -406,10 +406,49 @@ describe('the administrative sites, the designations with no state and the lengt
     expect(lib.listedChanges(lib.getState('CA').changes).total).toBeGreaterThan(lib.SHOWN_CHANGES);
   });
 
-  it('says how many designations HRSA no longer gives a state, in the state the page still counts them', () => {
-    expect(new Set(lib.carriedKeys(all)).size).toBe(293);
-    expect(lib.carriedKeys(lib.getState('FL').changes)).toHaveLength(70);
-    expect(lib.carriedSentence(70, 'Florida')).toBe('For 70 designations counted here, HRSA’s file no longer gives a state. This page still counts them in Florida, the state HRSA gave before.');
-    expect(lib.carriedSentence(0, 'Florida')).toBe('');
+  it('counts a designation with no state under no state, as HRSA’s file has it, and names its last state apart', () => {
+    const xx = lib.getState(lib.NO_STATE);
+    const designated = (code: string, series: 'hpsa-pc' | 'hpsa-dh' | 'hpsa-mh') => lib.getState(code).counts.designations[series].Designated.designations;
+    // Every designation with no state is listed under no state, and in no earlier state's counts.
+    expect(xx.no_state_given).toHaveLength(301);
+    const byKind = (d: string) => xx.no_state_given.filter((r) => r.discipline === d).length;
+    expect([byKind('PC'), byKind('DH'), byKind('MH')]).toEqual([102, 96, 103]);
+    expect(xx.no_state_given.filter((r) => r.last_state_given !== '')).toHaveLength(293);
+    expect(designated('FL', 'hpsa-dh')).toBe(211);
+    // A state's file lists the designations whose last state given is that state, outside its counts.
+    const fl = lib.getState('FL');
+    expect(fl.no_state_given).toHaveLength(70);
+    expect(fl.no_state_given.every((r) => r.last_state_given === 'FL' && r.last_state_given_in_copy_of === '2026-11-16')).toBe(true);
+    expect(lib.lostState(fl)).toEqual({ count: 70, copyDay: '2026-11-16' });
+    expect(lib.lostState(xx).count).toBe(0);
+    expect(lib.lostStateSentence(70, '2026-12-17', '2026-11-16', 'Florida')).toBe('HRSA’s file of 17 December 2026 gives no state for 70 designations it listed under Florida in its 16 November 2026 file. They are not in the counts on this page.');
+    expect(lib.lostStateSentence(0, '2026-12-17', '', 'Vermont')).toBe('');
+    // None of them is shown as withdrawn or no longer listed in the state it last had.
+    const lost = new Set(fl.no_state_given.map((r) => r.key));
+    expect(fl.changes.filter((r) => lost.has(r.key))).toEqual([]);
+    expect(xx.changes.filter((r) => lost.has(r.key)).every((r) => r.kind === 'field changed')).toBe(true);
+  });
+
+  it('orders the changes by what a clinic needs, with addresses last, and counts every kind', () => {
+    const rows = lib.getState('CA').changes.filter((r) => r.kind !== lib.RETIRED_KIND);
+    const rank = (kind: string) => (lib.KIND_ORDER as readonly string[]).indexOf(kind);
+    const shown = lib.listedChanges(rows).shown.map((v) => rank(v.kind));
+    expect(shown).toEqual([...shown].sort((x, y) => x - y));
+    const kinds = lib.kindCounts(rows);
+    expect(kinds.reduce((sum, k) => sum + k.count, 0)).toBe(rows.length);
+    expect(kinds.map((k) => rank(k.kind))).toEqual([...kinds.map((k) => rank(k.kind))].sort((x, y) => x - y));
+    for (const k of kinds) expect(rank(k.kind)).toBeGreaterThanOrEqual(0);
+    expect(lib.KIND_ORDER.slice(-4)).toEqual(['address added', 'address no longer given', 'address changed', 'address written differently']);
+  });
+
+  it('calls an address that appears or disappears added or no longer given, never changed', () => {
+    const sites = all.filter((r) => r.file === 'sites' && r.field === 'address');
+    const empty = (text: string) => /^[\s,]*(XX)?\s*$/.test(text);
+    for (const r of sites) {
+      if (empty(r.before)) expect(r.kind).toBe('address added');
+      else if (empty(r.after)) expect(r.kind).toBe('address no longer given');
+      else expect(['address changed', 'address written differently']).toContain(r.kind);
+    }
+    expect(all.filter((r) => r.key === 'BPS-H80-013842' && r.field === 'address')).toEqual([]);
   });
 });

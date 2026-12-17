@@ -320,4 +320,4 @@ export const UPDATED_MEANS =
 
 /** The columns of HRSA's files that a reader filters to get a count. */
 export const COUNT_COLUMNS =
-  'A count of designations is the number of distinct designations in the rows of HRSA’s file that have the state in the column Primary State Abbreviation and the status in the column HPSA Status (the underserved areas file calls its status column MUA/P Status Description). A count of rows is the number of those rows. HRSA publishes one row for each county, county subdivision or census tract of a designation, so the two counts differ.';
+  'A count of designations is the number of distinct designations in the rows of HRSA’s file that have the state in the column Primary State Abbreviation and the status in the column HPSA Status (the underserved areas file calls its status column MUA/P Status Description). A count of rows is the number of those rows. HRSA publishes one row for each county, county subdivision or census tract of a designation, so the two counts differ. A designation that HRSA’s file gives no state is counted in the state an earlier copy gave it under the same ID.';

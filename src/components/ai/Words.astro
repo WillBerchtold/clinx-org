@@ -1,0 +1,16 @@
+---
+/**
+ * A document's own words. Words the quotation leaves out are marked by "…" and come back, in their place, when
+ * the reader ticks the box. No script is involved, and a browser that cannot do it shows every word.
+ */
+import { wordsCut, type Piece } from '../../lib/ai-samples';
+
+interface Props {
+  words: readonly Piece[];
+}
+const { words } = Astro.props;
+const cut = wordsCut(words);
+---
+
+<blockquote>“{words.map((p) => typeof p === 'string' ? p : 'mark' in p ? <mark>{p.mark}</mark> : <><span class="ai-gap">{p.gap ?? ' … '}</span><span class="ai-cut">{p.cut}</span></>)}”</blockquote>
+{cut > 0 && <label class="ai-more"><input type="checkbox" /><span>Show the {cut} words left out</span></label>}

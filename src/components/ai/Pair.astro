@@ -1,0 +1,36 @@
+---
+/** One maker's website line beside the clause on the same work: two documents, joined at a seam. */
+import { FACTS, SOURCES, factHref, type FactId, type Pair } from '../../lib/ai-who-pays';
+import Words from './Words.astro';
+
+interface Props {
+  pair: Pair;
+}
+const { pair } = Astro.props;
+const sheet = (id: FactId, kind: 'site' | 'terms') => {
+  const f = FACTS[id];
+  const s = SOURCES[f.source];
+  return { kind, of: kind === 'site' ? 'Website' : 'Contract', href: factHref(f), link: kind === 'site' ? s.short : `${s.short}, ${f.at.toLowerCase()}`, words: f.words ?? [] };
+};
+const sheets = [sheet(pair.site, 'site'), sheet(pair.clause, 'terms')];
+const id = pair.maker.toLowerCase();
+---
+
+<article class="ai-pair" id={id} aria-labelledby={`${id}-h`}>
+  <div class="ai-pair-say">
+    <p>{pair.maker}</p>
+    <h3 id={`${id}-h`}>{pair.title}</h3>
+  </div>
+  <div class="ai-sheets">
+    {sheets.map((s) => (
+      <div class:list={['ai-sheet', `is-${s.kind}`]}>
+        <p class="ai-sheet-of"><b>{s.of}</b> <a href={s.href}>{s.link}</a></p>
+        <Words words={s.words} />
+      </div>
+    ))}
+  </div>
+  <dl class="ai-pair-notes">
+    <div><dt>Read together</dt><dd>{pair.together}</dd></div>
+    <div><dt>Where the terms back the site</dt><dd>{pair.backs}</dd></div>
+  </dl>
+</article>

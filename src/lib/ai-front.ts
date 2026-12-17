@@ -154,7 +154,7 @@ export const QUESTIONS: readonly Question[] = [
 export const TOLD: readonly { state: string; owed: string; say: string; open?: boolean }[] = [
   { state: 'Rhode Island', owed: 'Tell', say: 'and check the note' },
   { state: 'Colorado', owed: 'Ask, in writing', say: 'before AI records therapy' },
-  { state: 'Texas', owed: 'May have to tell', say: 'when AI takes notes; untested', open: true },
+  { state: 'Texas', owed: 'May have to tell', say: 'in our reading; untested', open: true },
 ];
 /** The figures Medicare Advantage insurers must post each year, grouped, and the one nobody asks for. */
 export const POSTED: readonly string[] = ['Share approved', 'Share denied', 'Share approved after appeal', 'Time to decide'];

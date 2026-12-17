@@ -1,0 +1,16 @@
+---
+/** A piece of sample wording, set like a page of a staff policy, with a button that copies it. The button shows only once its script runs. */
+interface Props {
+  /** What it is, read out with the button: "stricter wording on approval". */
+  label: string;
+  title?: string;
+  text: string;
+}
+const { label, title = 'Sample wording for staff', text } = Astro.props;
+---
+
+<div class="pg-wording" data-copy>
+  <div class="pg-wording-top"><p>{title}</p><button type="button" hidden data-copy-button data-k-control aria-label={`Copy the ${label}`}>Copy</button></div>
+  <p data-copy-text data-k-quoted>{text}</p>
+  <span class="visually-hidden" role="status" data-copy-said></span>
+</div>

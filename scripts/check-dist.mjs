@@ -499,7 +499,7 @@ const STANDARD_PAGES = ['', 'report/', 'record/', 'record/2026/', 'record/2025/'
 // The sample pages of "AI in Healthcare": for review only, never listed. Each tool's label is one of them.
 const labelsDir = join(dist, 'preview/ai/labels');
 const LABEL_PAGES = existsSync(labelsDir) ? readdirSync(labelsDir).filter((d) => existsSync(join(labelsDir, d, 'index.html'))).map((d) => `labels/${d}/`) : [];
-const SAMPLE_PAGES = ['', 'note-taking/texas/', ...LABEL_PAGES].map((p) => `${SITE}/preview/ai/${p}`);
+const SAMPLE_PAGES = ['', 'note-taking/texas/', 'policy/', ...LABEL_PAGES].map((p) => `${SITE}/preview/ai/${p}`);
 const ALWAYS_UNLISTED = ['/404.html', `${SITE}/contact/sent/`, `${SITE}/contact/problem/`, ...STANDARD_PAGES, ...SAMPLE_PAGES];
 const robotsPath = join(dist, 'robots.txt');
 const sitemapPath = join(dist, 'sitemap.xml');

@@ -111,6 +111,7 @@ export const BUDGETS = {
   '/notices/': { kb: 140, requests: 10 }, // main 111 KB, 7 files; this build 111 KB, 9 files
   '/preview/*/': { kb: 170, requests: 16 }, // main 125 KB, 12 files; this build 134 KB, 15 files
   '/preview/*/*/': { kb: 55, requests: 11 }, // main 44 KB, 7 files; this build 45 KB, 10 files
+  '/preview/*/policy/': { kb: 165, requests: 11 }, // the policy guide is one page so that it prints as one handout, sources and all, with no script: 137 KB, 30 KB as sent
   '/preview/*/*/*/': { kb: 60, requests: 10 }, // a tool's label holds the sentences of five contracts, so none waits on a script (Nabla's 48 KB, 9 files); the Texas answer 22 KB
   '/privacy/': { kb: 30, requests: 8 }, // main 21 KB, 5 files; this build 22 KB, 7 files
   '/products/': { kb: 20, requests: 9 }, // main 15 KB, 6 files; this build 16 KB, 8 files

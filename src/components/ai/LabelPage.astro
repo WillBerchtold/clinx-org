@@ -1,0 +1,108 @@
+---
+/**
+ * A tool's whole label page in "AI in Healthcare", drawn from its data (src/lib/ai-labels/): the label,
+ * the five contracts, the contract in its own words, the trials, patient data and what the label leaves
+ * out. Not in the menu and not listed.
+ */
+import '../../styles/ai.css';
+import KPage from '../kit/KPage.astro';
+import KNoted from '../kit/KNoted.astro';
+import KSection from '../kit/KSection.astro';
+import Effect from './Effect.astro';
+import FiveContracts from './FiveContracts.astro';
+import Rich from './Rich.astro';
+import Term from './Term.astro';
+import ToolLabel from './ToolLabel.astro';
+import type { Label } from '../../lib/ai-labels/types';
+
+interface Props {
+  label: Label;
+}
+const { label: l } = Astro.props;
+const back = { href: '#label', label: 'Back to the label' };
+---
+
+<KPage type="record" alone unlisted title={`${l.name}: the label (sample)`} description={l.description}>
+  <div slot="head" class="ai-head">
+    <nav class="kicker" aria-label="You are here"><span class="dot" aria-hidden="true"></span><a href="/preview/ai/">AI in Healthcare</a><span class="sep" aria-hidden="true">/</span><span>Tool labels</span></nav>
+    <ToolLabel
+      name={l.name}
+      kind={l.kind}
+      maker={l.maker}
+      terms={l.terms}
+      read={l.read}
+      why="For clinics: this is what the public terms say. A negotiated contract may differ."
+      reader="Sample for review. Facts not yet checked for publishing."
+      lead={l.head.lead}
+      beside={l.head.beside}
+      found={l.head.found}
+      party={l.party}
+      clinic={l.user}
+      makes={l.makes}
+    />
+  </div>
+
+  <KSection id="five" title="Five public contracts, the same questions" point="Choose a name to read its sentence.">
+    <div class="k-noted"><FiveContracts first={l.name} /></div>
+  </KSection>
+
+  <KSection id="contract" title="The contract, in its own words" point={`What the public terms ask of ${l.party === 'Your clinic' ? 'your clinic' : l.party.toLowerCase()}, and what they promise back.`}>
+    <KNoted>
+      <div class="ai-paper">
+        {l.contract.groups.map((g) => (
+          <section>
+            <h3>{g.title}</h3>
+            {g.rows.map((r) => <Term title={r.title} words={r.words} at={r.at} {...(r.id ? { id: r.id, back } : {})} {...(r.note ? { note: r.note } : {})} level={4} fold />)}
+          </section>
+        ))}
+      </div>
+      <Fragment slot="note"><Rich text={l.contract.note} /></Fragment>
+    </KNoted>
+  </KSection>
+
+  <KSection id="trials" title="What the trials found" {...(l.trials.point ? { point: l.trials.point } : {})}>
+    <div class="ai-paper">
+      {l.trials.studies.map((s) => (
+        <section class="ai-study" id={s.id} tabindex="-1">
+          <div class="ai-term-say"><h3>{s.name}</h3><p>{s.about}</p>{s.cite && <p><a href={s.cite.href}>{s.cite.label}</a></p>}</div>
+          <div class="ai-study-found">
+            {s.effect && <Effect rows={s.effect} />}
+            {s.hundred && (
+              <div class="ai-hundred">
+                <svg viewBox="0 0 499 24" preserveAspectRatio="none" role="img" aria-label={s.hundred.label}>
+                  <path d={`M${s.hundred.n * 5} 12H499`} /><path class="on" d={`M0 12H${s.hundred.n * 5}`} />
+                </svg>
+                <p><Rich text={s.hundred.say} /></p>
+              </div>
+            )}
+            {s.says.map((p) => <p>{p.lead && <><b>{p.lead}</b> </>}<Rich text={p.text} /></p>)}
+            {s.quiet && <p class="muted">{s.quiet}</p>}
+          </div>
+        </section>
+      ))}
+    </div>
+  </KSection>
+
+  <KSection id="data" title="What happens to patient data" point={l.data.point}>
+    <KNoted>
+      <div class="ai-data">
+        {l.data.sides.map((s) => (
+          <section aria-labelledby={s.id}>
+            <h3 id={s.id}>{s.title}</h3>
+            <dl>
+              {s.rows.map((r) => <><dt>{r.dt}</dt><dd>{r.dd}{r.at && <> <span>{r.at}</span></>}</dd></>)}
+            </dl>
+          </section>
+        ))}
+      </div>
+      <Fragment slot="note"><Rich text={l.data.note} /></Fragment>
+    </KNoted>
+  </KSection>
+
+  <KSection id="missing" title="What this label does not tell you">
+    <div class="ai-lists">
+      <section aria-labelledby="miss-a"><h3 id="miss-a">We looked and did not find</h3><ul>{l.missing.looked.map((t) => <li>{t}</li>)}</ul></section>
+      <section aria-labelledby="miss-b"><h3 id="miss-b">We have not checked yet</h3><ul>{l.missing.notYet.map((t) => <li>{t}</li>)}</ul></section>
+    </div>
+  </KSection>
+</KPage>

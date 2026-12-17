@@ -1,7 +1,7 @@
 ---
 /**
  * The label for one AI tool, made to be read alone: who makes it, the terms it describes and the day they
- * were read, how its liability is limited, what trials found and what each side agrees to. It is the head of the tool's page. Each duty leads to the contract's own words below.
+ * were read, the most useful fact about it and what must be read beside it, what trials found and what each side agrees to. It is the head of the tool's page. Each duty leads to the contract's own words below.
  */
 import Wordmark from '../Wordmark.astro';
 
@@ -18,26 +18,30 @@ interface Props {
   read: string;
   why: string;
   reader: string;
-  limit: { figure: string; say: string; href: string };
-  release: { title: string; say: string; href: string };
+  /** The first figure: the most useful true fact about the tool, in the largest type. */
+  lead: { figure: string; say: string; href: string };
+  /** The fact that must be read with it. */
+  beside: { title: string; say: string; href: string };
   found: readonly { figure: string; say: string; href: string }[];
+  /** Who agrees to the first list: "Your clinic", or "The clinician" where the terms bind a person. */
+  party?: string;
   clinic: readonly Duty[];
   makes: readonly Duty[];
 }
-const { name, kind, maker, terms, read, why, reader, limit, release, found, clinic, makes } = Astro.props;
-const sides = [{ title: 'Your clinic agrees to', duties: clinic }, { title: `${name} agrees to`, duties: makes }];
+const { name, kind, maker, terms, read, why, reader, lead, beside, found, party = 'Your clinic', clinic, makes } = Astro.props;
+const sides = [{ title: `${party} agrees to`, duties: clinic }, { title: `${name} agrees to`, duties: makes }];
 ---
 
 <article class="ai-label" id="label" aria-labelledby="label-name" data-k-part="head">
   <div class="ai-label-top">
     <div class="ai-label-id">
-      <p class="ai-label-kind"><span>{kind}</span> <span>{maker}</span> <span>Terms of {terms}</span></p>
+      <p class="ai-label-kind"><span>{kind}</span> <span>{maker}</span> <span>{terms}</span></p>
       <h1 id="label-name">{name}</h1>
       <p class="ai-label-by"><Wordmark /><span>Read {read}</span></p>
     </div>
     <div class="ai-label-figs">
-      <div class="ai-label-big"><p><a href={limit.href}>{limit.figure}</a></p><p>{limit.say}</p></div>
-      <div><p><a href={release.href}>{release.title}</a></p><p>{release.say}</p></div>
+      <div class="ai-label-big"><p><a href={lead.href}>{lead.figure}</a></p><p>{lead.say}</p></div>
+      <div><p><a href={beside.href}>{beside.title}</a></p><p>{beside.say}</p></div>
       <div class="ai-label-found">{found.map((f) => <div><p><a href={f.href}>{f.figure}</a></p><p>{f.say}</p></div>)}</div>
     </div>
   </div>

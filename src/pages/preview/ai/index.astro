@@ -3,6 +3,7 @@
 import '../../../styles/ai.css';
 import KPage from '../../../components/kit/KPage.astro';
 import KHead from '../../../components/kit/KHead.astro';
+import KLinks from '../../../components/kit/KLinks.astro';
 import KChoice from '../../../components/kit/KChoice.astro';
 import KMore from '../../../components/kit/KMore.astro';
 import KMoreList from '../../../components/kit/KMoreList.astro';
@@ -14,6 +15,7 @@ import ContractsSample from '../../../components/ai/ContractsSample.astro';
 import StatesSample from '../../../components/ai/StatesSample.astro';
 import UseGrid from '../../../components/ai/UseGrid.astro';
 import { LAWS } from '../../../lib/ai-samples';
+import { LABELS, labelHref } from '../../../lib/ai-labels';
 
 const NABLA = '/preview/ai/labels/nabla/';
 const doors = [
@@ -21,8 +23,8 @@ const doors = [
     say: 'Five note-takers, the same questions. See what each contract leaves to the clinic.', action: 'Compare the five contracts' },
   { title: 'Your state’s rules', href: '#uses', preview: StatesSample, subject: 'ten states',
     say: 'Ten states read so far. See which uses of AI their laws touch.', action: 'See the ten states' },
-  { title: 'Tool labels', href: NABLA, preview: LabelSample, subject: 'label',
-    say: 'What a tool promises, and what it leaves to you.', action: 'Open Nabla’s label' },
+  { title: 'Tool labels', href: '#labels', preview: LabelSample, subject: 'label',
+    say: 'What a tool promises, and what it leaves to you.', action: `See the ${LABELS.length} labels` },
 ];
 ---
 
@@ -68,6 +70,10 @@ const doors = [
         </KTable>
       </KMore>
     </KMoreList>
+  </KSection>
+
+  <KSection id="labels" title="Tool labels" point="Each label reads one maker’s public terms: what they ask of a clinic, and what they promise back.">
+    <KLinks label="Tool labels" rows={LABELS.map((l) => ({ href: labelHref(l.slug), title: l.name, say: l.head.lead.say, meta: l.kind }))} />
   </KSection>
 
   <KSection id="changes" title="What changed, and what is next">

@@ -34,7 +34,7 @@ export const TEMPLATE_TYPES: Readonly<Record<string, PageType>> = {
   'methods/index': 'story',
   'notices/index': 'directory',
   'preview/ai/index': 'hub',
-  'preview/ai/labels/nabla/index': 'record',
+  'preview/ai/labels/[tool]/index': 'record',
   'preview/ai/note-taking/texas/index': 'record',
   'preview/standard/[...type]': 'hub',
   'privacy/index': 'story',

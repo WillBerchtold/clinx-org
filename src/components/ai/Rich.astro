@@ -1,0 +1,12 @@
+---
+/** Words of ours, some of them bold or linked (a label's `Rich`). */
+import type { Rich } from '../../lib/ai-labels/types';
+
+interface Props {
+  text: Rich;
+}
+const { text } = Astro.props;
+const parts = typeof text === 'string' ? [text] : text;
+---
+
+{parts.map((p) => typeof p === 'string' ? p : 'b' in p ? <b>{p.b}</b> : <a href={p.href}>{p.a}</a>)}

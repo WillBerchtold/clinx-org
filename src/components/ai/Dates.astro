@@ -1,8 +1,11 @@
 ---
 /**
  * What changed and what is next: the dates on one line, drawn to scale, with the day the pages were read
- * marked on it, and under it the two lists. A narrow window drops the line and keeps the lists, which say it all.
+ * marked on it, and under it the two lists. A narrow window drops the line and keeps the lists. What each date
+ * changes opens below them.
  */
+import KMore from '../kit/KMore.astro';
+import KMoreList from '../kit/KMoreList.astro';
 import { CHANGES, READ_ON, dayOf } from '../../lib/ai-samples';
 
 const first = Date.UTC(2026, 5, 1);
@@ -42,7 +45,6 @@ const groups = [
           <li>
             <time datetime={c.date}>{dayOf(c.date)}</time>
             <h4>{c.title}</h4>
-            <p>{c.say}</p>
             <a href={c.href}>{c.src}</a>
           </li>
         ))}
@@ -50,3 +52,8 @@ const groups = [
     </section>
   ))}
 </div>
+<KMoreList>
+  <KMore title="What each of these dates changes" meta={`${CHANGES.length} dates`}>
+    <dl class="ai-dates-say">{CHANGES.map((c) => <div><dt>{dayOf(c.date)}</dt><dd>{c.say}</dd></div>)}</dl>
+  </KMore>
+</KMoreList>

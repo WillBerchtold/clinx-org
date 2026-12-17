@@ -1,0 +1,31 @@
+---
+/** What is out, what is being worked on and what follows, on one line that fades as the work gets further off. */
+import { KINDS, ROADMAP, sourceOf } from '../../lib/ai-front';
+---
+
+<div class="ai-road">
+  <div class="ai-road-stages">
+    {ROADMAP.map((s) => {
+      const List = s.id === 'later' ? 'ol' : 'ul';
+      return (
+        <section class={`is-${s.id}`} aria-labelledby={`road-${s.id}`}>
+          <h3 id={`road-${s.id}`}>{s.title}</h3>
+          <p class="ai-road-say">{s.say}</p>
+          <List>
+            {s.pieces.map((p) => (
+              <li>
+                <h4>{p.href ? <a href={p.href}>{p.ask}</a> : p.ask}</h4>
+                <p>{p.say}</p>
+                {p.outside && <p class="ai-road-date"><a href={sourceOf(p.outside.fact).href}>{p.outside.say}</a></p>}
+              </li>
+            ))}
+          </List>
+        </section>
+      );
+    })}
+  </div>
+  <div class="ai-kinds">
+    <h3>Then the same questions for more kinds of tools</h3>
+    <ol>{KINDS.map((k) => <li>{k}</li>)}</ol>
+  </div>
+</div>

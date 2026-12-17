@@ -1,30 +1,30 @@
 ---
 /** A sample of the front page of "AI in Healthcare". Not in the menu and not listed. */
 import '../../../styles/ai.css';
+import '../../../styles/ai-front.css';
 import KPage from '../../../components/kit/KPage.astro';
 import KHead from '../../../components/kit/KHead.astro';
-import KLinks from '../../../components/kit/KLinks.astro';
-import KChoice from '../../../components/kit/KChoice.astro';
 import KMore from '../../../components/kit/KMore.astro';
 import KMoreList from '../../../components/kit/KMoreList.astro';
+import KNoted from '../../../components/kit/KNoted.astro';
 import KSection from '../../../components/kit/KSection.astro';
 import KTable from '../../../components/kit/KTable.astro';
+import Arrow from '../../../components/Arrow.astro';
 import Dates from '../../../components/ai/Dates.astro';
-import LabelSample from '../../../components/ai/LabelSample.astro';
-import ContractsSample from '../../../components/ai/ContractsSample.astro';
-import StatesSample from '../../../components/ai/StatesSample.astro';
+import Exhibit from '../../../components/ai/Exhibit.astro';
+import Roadmap from '../../../components/ai/Roadmap.astro';
 import UseGrid from '../../../components/ai/UseGrid.astro';
-import { LAWS } from '../../../lib/ai-samples';
+import Visit from '../../../components/ai/Visit.astro';
+import { FACTS, QUESTIONS, READ, SOURCES, sourceOf, type SourceKey } from '../../../lib/ai-front';
+import { LAWS, dayOf } from '../../../lib/ai-samples';
 import { LABELS, labelHref } from '../../../lib/ai-labels';
 
-const doors = [
-  { title: 'Who pays when AI goes wrong?', href: '/preview/ai/who-pays/', preview: ContractsSample, subject: 'five contracts',
-    say: 'Five note-takers, the same questions. See what each contract leaves to the clinic.', action: 'See what the five contracts leave to you' },
-  { title: 'Your state’s rules', href: '#uses', preview: StatesSample, subject: 'nine states',
-    say: 'Nine states read so far. See which uses of AI their laws touch.', action: 'See the nine states' },
-  { title: 'Tool labels', href: '#labels', preview: LabelSample, subject: 'label',
-    say: 'What a tool promises, and what it leaves to you.', action: `See the ${LABELS.length} labels` },
-];
+const day = dayOf(READ);
+const labels = [...LABELS].sort((a, b) => a.name.localeCompare(b.name));
+const documents = (Object.keys(SOURCES) as SourceKey[]).map((key) => ({
+  name: { text: SOURCES[key].name, href: SOURCES[key].href },
+  took: Object.values(FACTS).filter((f) => f.source === key).map((f) => `${f.id}: ${f.about} (${f.at})`).join('. '),
+}));
 ---
 
 <KPage
@@ -32,23 +32,57 @@ const doors = [
   alone
   unlisted
   title="AI in Healthcare (sample)"
-  description="A sample page for review: the laws, the contracts and the evidence behind the AI tools clinics use."
+  description="A sample page for review: where AI is used in health care, what is proven, what the rules say, who pays and what comes next."
 >
   <KHead
     slot="head"
     hero
     compact
-    title="AI is in the exam room. Who answers for it?"
-    reader="The laws, the contracts and the evidence"
-    use="behind the AI tools clinics use,"
-    why="each traced to its source."
+    trail={[{ label: 'AI in Healthcare' }]}
+    title="What AI does in health care, and who answers for it"
+    reader="Patients, clinics and reporters"
+    use="can see what is proven, what the rules say and what to do next."
+    why="Each fact links to its source."
   >
     <p class="k-note ai-sample">Sample for review. Facts not yet checked for publishing.</p>
   </KHead>
 
-  <KChoice id="doors" label="AI in Healthcare" items={doors} />
+  <div class="ai-open">
+    <nav class="ai-asks" aria-label="Start with a question">
+      <ul>{QUESTIONS.map((q) => <li><a href={`#${q.id}`}>{q.short}</a></li>)}<li><a href="#roadmap">What comes next?</a></li></ul>
+    </nav>
+    <Visit />
+  </div>
 
-  <KSection id="uses" title="What are you using AI for?" point="Each square is a state whose laws we have started to read. Texas has the first full answer: choose its square beside Taking notes.">
+  <KSection id="questions" title="What we know today" point="Six questions people ask about AI in health care, with answers we can source.">
+    <div class="ai-answers">
+      {QUESTIONS.map((q) => (
+        <section id={q.id} aria-labelledby={`${q.id}-h`}>
+          <h3 id={`${q.id}-h`}>{q.ask}</h3>
+          <div class="ai-answers-say">
+            <p class="ai-answers-lead">{q.answer}</p>
+            <p>{q.say}</p>
+            {q.gap && <p class="ai-answers-gap">{q.gap}</p>}
+            <div class="ai-answers-links">
+              <a class="ai-answers-more" href={q.more.href}>{q.more.label}<Arrow /></a>
+              {q.facts.length > 0 && <p class="ai-answers-src">{q.facts.map((f, i) => <>{i > 0 && ' '}<a href={sourceOf(f).href}>{sourceOf(f).short}</a></>)}</p>}
+            </div>
+          </div>
+          <Exhibit kind={q.exhibit} />
+        </section>
+      ))}
+    </div>
+  </KSection>
+
+  <KSection id="roadmap" title="What comes next" point="Our own work is shown in order and without dates. These are plans, and they can change.">
+    <Roadmap />
+  </KSection>
+
+  <KSection id="changes" title="Dates set by others" point="Laws and federal rules on AI in health care that have just changed, or are about to.">
+    <Dates />
+  </KSection>
+
+  <KSection id="uses" title="The rules, by use and state" point="Each square is a state whose laws we have started to read. Texas has the first full answer: choose its square beside Taking notes.">
     <UseGrid answers={{ 'Taking notes|TX': '/preview/ai/note-taking/texas/' }} />
     <KMoreList>
       <KMore title="The laws behind these squares" meta={`${LAWS.length} laws`}>
@@ -63,7 +97,7 @@ const doors = [
             { key: 'from', label: 'In force from', kind: 'words' },
           ]}
           rows={LAWS.map((l) => ({ state: l.state, law: { text: l.law, href: l.href }, about: l.about, from: l.from }))}
-          source={{ href: '#laws', label: 'each law’s official page, linked in its row', date: 'read 17 December 2026' }}
+          source={{ href: '#laws', label: 'each law’s official page, linked in its row', date: `read ${day}` }}
         >
           <Fragment slot="note">Colorado also has a general AI law that reaches health care. It is not drawn by use. Oregon’s law is listed but not drawn, as it leaves out clinic phone and chat bots.</Fragment>
         </KTable>
@@ -71,11 +105,27 @@ const doors = [
     </KMoreList>
   </KSection>
 
-  <KSection id="labels" title="Tool labels" point="Each label reads one maker’s public terms: what they ask of a clinic, and what they promise back.">
-    <KLinks label="Tool labels" rows={LABELS.map((l) => ({ href: labelHref(l.slug), title: l.name, say: l.head.lead.say, meta: l.kind }))} />
+  <KSection id="labels" title="Tool labels" point="A label reads one product’s public terms and trials in the same form each time. The first five are AI note-takers, which listen to a visit and draft the note.">
+    <ul class="ai-shelf">{labels.map((l) => <li><a href={labelHref(l.slug)}>{l.name}<Arrow /></a></li>)}</ul>
   </KSection>
 
-  <KSection id="changes" title="What changed, and what is next">
-    <Dates />
+  <KSection id="sources" title="Sources">
+    <KNoted>
+    <KMoreList>
+      <KMore title="Each document, and what we took from it" meta={`${documents.length} documents`}>
+        <KTable
+          id="documents"
+          title="Documents behind this page"
+          quiet
+          columns={[{ key: 'name', label: 'Document', kind: 'words' }, { key: 'took', label: 'What we took from it', kind: 'words' }]}
+          rows={documents}
+          source={{ href: '#documents', label: 'each document, linked from its name', date: `read ${day}` }}
+        >
+          <Fragment slot="note">The answer on who pays rests on the documents listed with <a href="/preview/ai/who-pays/#sources">the investigation</a>. </Fragment>
+        </KTable>
+      </KMore>
+    </KMoreList>
+      <Fragment slot="note">This is not legal or medical advice. ClinX is built with AI from Anthropic and others. Seen a mistake? <a href="/contact/">Tell us</a>.</Fragment>
+    </KNoted>
   </KSection>
 </KPage>

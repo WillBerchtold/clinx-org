@@ -130,7 +130,7 @@ export const QUESTIONS: readonly Question[] = [
   {
     id: 'denials', ask: 'Is AI behind a denial?', short: 'Is AI behind denials?',
     answer: 'We found no public count of how often AI denies care.',
-    say: 'Medicare Advantage insurers must post yearly figures on the care they approve and refuse in advance. That rule does not ask about AI. Washington had large insurers report the share of denials AI helped make, for the first time in 2026. We found none of those figures published yet.',
+    say: 'Medicare Advantage insurers must post yearly figures on the care they approve and refuse in advance. That rule does not ask about AI. Washington had large insurers report the share of denials AI helped make, for the first time in 2026. We found none of those figures in the state’s reports yet.',
     facts: ['Q5', 'Q13'], gap: 'We have not read a state law on AI in billing yet.',
     more: { label: 'See state rules for insurers', href: '#uses' }, exhibit: 'form',
   },
@@ -144,7 +144,7 @@ export const QUESTIONS: readonly Question[] = [
   {
     id: 'do', ask: 'What can a clinic do now?', short: 'What can a clinic do?',
     answer: 'Decide who is allowed to say yes.',
-    say: 'Terms can be accepted for a whole clinic. In the terms of four of the five note-takers we read, a person who accepts for an organization promises they have the authority to.',
+    say: 'Terms can be accepted for a whole clinic. In the terms of four of the five note-takers we read, a person who accepts for an organization states that they have the authority to.',
     facts: ['Q9', 'Q10', 'Q8', 'Q11'],
     more: { label: 'See five steps for this week', href: '/preview/ai/who-pays/#week' }, exhibit: 'steps',
   },
@@ -204,5 +204,5 @@ export const ROADMAP: readonly { id: 'launch' | 'now' | 'later'; title: string; 
     ],
   },
 ];
-/** The kinds of tools to label after note-takers, in the order being weighed. */
+/** The kinds of tools to label after note-takers, in no set order. */
 export const KINDS: readonly string[] = ['Phone and scheduling agents', 'Clinical answer tools', 'Coding and billing', 'Prior authorization', 'AI inside the big record systems'];

@@ -8,3 +8,5 @@ export function compareSites(oldDir: string | null, newDir: string): { problems:
 export function recordProblems(dir: string, hash: string, groups: Group[]): string[];
 export function owedClaimsRows(reviewsDir: string): string[];
 export function sincePublished(root: string, published: string): { pub: string; dataOnly: boolean; looks: boolean };
+export function reportLines(groups: Group[], pages: number, full?: boolean): string[];
+export function plainGroup(group: Group): boolean;

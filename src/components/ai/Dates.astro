@@ -53,7 +53,7 @@ const groups = [
   ))}
 </div>
 <KMoreList>
-  <KMore title="What each of these dates changes" meta={`${CHANGES.length} dates`}>
-    <dl class="ai-dates-say">{CHANGES.map((c) => <div><dt>{dayOf(c.date)}</dt><dd>{c.say}</dd></div>)}</dl>
+  <KMore title="What each of these dates changes" meta={`${new Set(CHANGES.map((c) => c.date)).size} dates`}>
+    <dl class="ai-dates-say">{CHANGES.map((c) => <div><dt>{dayOf(c.date)}</dt><dd><b>{c.title}.</b> {c.say}</dd></div>)}</dl>
   </KMore>
 </KMoreList>

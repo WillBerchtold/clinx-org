@@ -20,14 +20,17 @@ const shapes = Object.entries(STATE_SHAPES)
 
 {kind === 'trial' && (
   <div class="ai-ex">
-    <p class="ai-ex-cap">Time spent on each note, against usual care</p>
+    <p class="ai-ex-cap">UCLA: time spent on each note, against usual care. Abridge’s trial measured time per day, so it is not drawn here.</p>
     <Effect rows={trial} />
   </div>
 )}
 {kind === 'told' && (
-  <dl class="ai-ex ai-told">
+  <div class="ai-ex">
+  <p class="ai-ex-cap">When AI writes up a visit</p>
+  <dl class="ai-told">
     {TOLD.map((t) => <div class:list={{ 'is-open': t.open }}><dt>{t.state}</dt><dd><b>{t.owed}</b> <span>{t.say}</span></dd></div>)}
   </dl>
+  </div>
 )}
 {kind === 'five' && (
   <div class="ai-ex ai-none">
@@ -37,7 +40,7 @@ const shapes = Object.entries(STATE_SHAPES)
 )}
 {kind === 'form' && (
   <div class="ai-ex ai-form">
-    <p class="ai-ex-cap">What these insurers must post by 31 March each year</p>
+    <p class="ai-ex-cap">What Medicare Advantage insurers must post by 31 March each year</p>
     <ul>
       {POSTED.map((p) => <li><span>{p}</span><b>Required</b></li>)}
       <li class="is-blank"><span>Whether AI was used</span><b>Not asked</b></li>

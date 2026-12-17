@@ -16,7 +16,7 @@ describe('the front page of AI in Healthcare', () => {
   });
 
   it('uses every fact and every document it lists', () => {
-    const used = new Set<string>([...VISIT.map((s) => s.fact), ...QUESTIONS.flatMap((q) => q.facts)]);
+    const used = new Set<string>([...VISIT.map((s) => s.fact), ...QUESTIONS.flatMap((q) => q.facts), ...ROADMAP.flatMap((s) => s.pieces).flatMap((p) => p.outside ?? []).map((o) => o.fact)]);
     expect(facts.map(([id]) => id).filter((id) => !used.has(id))).toEqual([]);
     expect(Object.keys(SOURCES).filter((k) => !facts.some(([, f]) => f.source === k))).toEqual([]);
   });
@@ -29,7 +29,7 @@ describe('the front page of AI in Healthcare', () => {
   it('puts no date on our own plans, only on what others have set', () => {
     for (const p of ROADMAP.flatMap((s) => s.pieces)) {
       expect(`${p.ask} ${p.say}`, p.ask).not.toMatch(/\b20\d\d\b|January|February|March|April|May |June|July|August|September|October|November|December/);
-      if (p.outside) expect(FACTS[p.outside.fact]).toBeDefined();
+      for (const o of p.outside ?? []) expect(FACTS[o.fact]).toBeDefined();
     }
   });
 });

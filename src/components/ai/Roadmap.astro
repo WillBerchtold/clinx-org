@@ -16,7 +16,7 @@ import { KINDS, ROADMAP, sourceOf } from '../../lib/ai-front';
               <li>
                 <h4>{p.href ? <a href={p.href}>{p.ask}</a> : p.ask}</h4>
                 <p>{p.say}</p>
-                {p.outside && <p class="ai-road-date"><a href={sourceOf(p.outside.fact).href}>{p.outside.say}</a></p>}
+                {p.outside?.map((o) => <p class="ai-road-date"><a href={sourceOf(o.fact).href}>{o.say}</a></p>)}
               </li>
             ))}
           </List>
@@ -25,7 +25,7 @@ import { KINDS, ROADMAP, sourceOf } from '../../lib/ai-front';
     })}
   </div>
   <div class="ai-kinds">
-    <h3>Then the same questions for more kinds of tools</h3>
+    <h3>Then the same questions for more kinds of tools, in an order still being weighed</h3>
     <ol>{KINDS.map((k) => <li>{k}</li>)}</ol>
   </div>
 </div>

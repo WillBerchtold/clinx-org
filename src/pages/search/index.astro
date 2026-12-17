@@ -29,9 +29,11 @@ const scorecard: LinkRow[] = [...STATES]
     return { href: STATE_REGISTRY[s.code]!.href!, title: s.name, ...(summary ? { say: summary } : {}) };
   });
 scorecard.push({ href: '/scorecard/', title: 'Every state', say: 'What each state with a reporting law makes public' });
+scorecard.push({ href: '/scorecard/laws-compared/', title: 'Reporting laws compared', say: 'What each state reporting law asks for' });
 
 const centers = listRows().length;
 const healthCenters: LinkRow[] = [
+  { href: '/health-centers/', title: 'Health centers', say: 'The front page of the section' },
   { href: `${RECORDS_PATH}#by-name`, title: 'Every health center, A to Z', meta: count(centers, 'health center', 'health centers') },
   { href: RECORDS_PATH, title: 'Health center records by state', say: 'What each health center reported to HRSA' },
   { href: '/health-centers/funding/', title: 'Funding', say: 'HRSA opportunities and Federal Register dates' },
@@ -42,20 +44,38 @@ const healthCenters: LinkRow[] = [
 const bills = getBills();
 const billsOf = (place: string): number => bills.bills.filter((b) => b.place === place).length;
 const billPlaces: LinkRow[] = [
+  { href: '/bills/', title: 'All bills', meta: count(bills.bills.length, 'bill', 'bills') },
+  { href: '/bills/family/', title: 'Bill family tree', say: 'Which contract pharmacy bills and laws share their words' },
   { href: billsPath(CONGRESS), title: 'Congress', meta: count(billsOf(CONGRESS), 'bill', 'bills') },
   ...statesWithBills(bills).map((s) => ({ href: billsPath(s.code), title: s.name, meta: count(billsOf(s.code), 'bill', 'bills') })),
 ];
 
 const laws = getLaws();
-const lawPlaces: LinkRow[] = statesByLaws(laws).withLaws.map((s) => ({ href: lawsPath(s.code), title: s.name, meta: count(lawsOf(laws, s.code).length, 'law', 'laws') }));
+const lawPlaces: LinkRow[] = [
+  { href: '/laws/', title: 'All state laws', meta: count(laws.laws.length, 'law', 'laws') },
+  ...statesByLaws(laws).withLaws.map((s) => ({ href: lawsPath(s.code), title: s.name, meta: count(lawsOf(laws, s.code).length, 'law', 'laws') })),
+];
+
+// The pages about ClinX itself.
+const site: LinkRow[] = [
+  { href: '/about/', title: 'About', say: 'Who builds ClinX, and its rules' },
+  { href: '/contact/', title: 'Contact' },
+  { href: '/privacy/', title: 'Privacy and security' },
+  { href: '/terms/', title: 'Terms of use' },
+  { href: '/corrections/', title: 'Corrections' },
+  { href: '/sponsors/', title: 'Support ClinX' },
+  { href: '/products/', title: 'Other products' },
+];
 
 const more: LinkRow[] = [
+  { href: '/tools/', title: 'Tools', say: 'Every tool on one page' },
   ...TOOL_LINKS.map((t): LinkRow => ({ href: t.href, title: t.label, ...(t.note ? { say: t.note } : {}) })),
   { href: '/calendar/', title: 'Calendar', say: 'Bill steps, hearings and federal deadlines' },
   { href: '/notices/', title: 'Federal notices', say: 'Federal rules and notices that name 340B' },
   { href: '/registry/', title: 'Registry history', say: 'Contract pharmacies, month by month since 2010' },
   { href: '/rebate-pilot/', title: 'Rebate pilot', say: 'What the federal rebate pilot changes' },
-  { href: '/data/', title: 'Data', say: 'The open files behind every page' },
+  { href: '/data/', title: 'Data', say: 'The open data files, to download' },
+  { href: '/data/assistants/', title: 'For AI assistants', say: 'Look up the open tables from an AI assistant' },
   { href: '/methods/', title: 'Methods', say: 'How each figure is read and worked out' },
   { href: '/writing/', title: 'Writing', say: 'Articles and guides' },
 ];
@@ -68,7 +88,7 @@ const more: LinkRow[] = [
     trail={[{ label: 'ClinX', href: '/' }, { label: 'Search' }]}
     why="Find a state, a health center, a 340B filer, a bill, a law, a federal notice or a funding opportunity by its name or number."
     reader="Clinic staff, analysts and reporters"
-    use="use this page to go straight to the page they need, or to scan the whole site in one list."
+    use="use this page to go straight to the page they need, or to scan every part of the site."
   />
 
   <KSearch slot="bar" />
@@ -90,6 +110,10 @@ const more: LinkRow[] = [
 
   <KSection id="laws" title="State laws by state" point="Each state with a 340B law in the table.">
     <KLinks label="State laws by state" rows={lawPlaces} />
+  </KSection>
+
+  <KSection id="site" title="About ClinX" point="Who builds the site, how to reach it, and its policies.">
+    <KLinks label="About ClinX" rows={site} />
   </KSection>
 
 </KPage>

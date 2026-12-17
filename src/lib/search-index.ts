@@ -35,7 +35,7 @@ export const SECTION_ROWS: readonly { href: string; title: string; meta: string;
   { href: '/health-centers/funding/', title: 'Funding', meta: 'HRSA opportunities and Federal Register dates', keys: 'grants|nofo|hrsa|grants.gov' },
   { href: '/health-centers/shortage-areas/', title: 'Shortage areas', meta: 'What HRSA designates, proposes to withdraw and changes', keys: 'hpsa|mua|shortage' },
   { href: '/health-centers/medicare-medicaid/', title: 'Medicare and Medicaid', meta: 'How Medicare and Medicaid pay health centers', keys: 'pps|per visit rate|fqhc rate' },
-  { href: '/data/', title: 'Data', meta: 'The open files behind every page', keys: 'download|csv|json|open data' },
+  { href: '/data/', title: 'Data', meta: 'The open data files, to download', keys: 'download|csv|json|open data' },
   { href: '/data/assistants/', title: 'For AI assistants', meta: 'Look up the open tables from an AI assistant', keys: 'mcp|claude|chatgpt|connector' },
   { href: '/methods/', title: 'Methods', meta: 'How each figure is read and worked out', keys: 'methodology|how it works' },
   { href: '/tools/', title: 'Tools', meta: 'Tools that run in the browser', keys: 'tool' },

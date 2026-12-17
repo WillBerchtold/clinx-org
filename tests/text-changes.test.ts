@@ -123,6 +123,20 @@ describe('the comparison', () => {
     expect(reportLines(r.groups, r.pages, true).join('\n').match(/now: "State/g)).toHaveLength(40);
   });
 
+  it('keeps the space between words, so "not able" to "notable" shows', () => {
+    const t = compareSites(write(base({ 'index.html': page('<h1>ClinX</h1><p>Open data for clinics.</p><p>A clinic is not able to file.</p>') })), write(base({ 'index.html': page('<h1>ClinX</h1><p>Open data for clinics.</p><p>A clinic is notable to file.</p>') })));
+    expect(t.groups).toHaveLength(1);
+    expect(say(t.groups[0]!)).toEqual([['A clinic is not able to file.', 'A clinic is notable to file.']]);
+  });
+
+  it('reads the column names a stacked table paints on phones, and a slider\'s spoken value', () => {
+    const row = (a: string, b: string) => page(`<table class="stack"><tr><th>Line</th><th>Amount</th></tr><tr><td data-label="${a}">340B savings</td><td data-label="${b}">$12,000</td></tr></table><input type="range" aria-valuetext="December 2026">`);
+    expect(pageUnits(row('Line', 'Amount'))).toContain('Line: 340B savings | Amount: $12,000');
+    expect(pageUnits(row('Line', 'Amount'))).toContain('Value: December 2026');
+    const t = compareSites(write({ 'index.html': row('Line', 'Amount') }), write({ 'index.html': row('Amount', 'Line') }));
+    expect(say(t.groups[0]!)).toEqual([['Line: 340B savings | Amount: $12,000', 'Amount: 340B savings | Line: $12,000']]);
+  });
+
   it('lists a changed column name in a download', () => {
     const r = compare({ 'data/bills.csv': 'state,bill,stage\nOH,HB 1,Introduced\n' });
     expect(say(r.groups[0]!)).toEqual([['Column names: state,bill,status', 'Column names: state,bill,stage']]);
@@ -160,6 +174,14 @@ describe('the record', () => {
     const nav = compare({ 'index.html': base()['index.html']!.replace('<a href="/">Home</a>', '<a href="/">Start here</a>') });
     const ok = write({ 'r.json': JSON.stringify({ changes: nav.hash, author: 'author-1', checkedBy: 'reviewer-2', date: '2026-12-16', checks: Object.fromEntries(nav.groups.map((g) => [g.id, 'wording only'])) }) });
     expect(recordProblems(ok, nav.hash!, nav.groups)).toEqual([]);
+  });
+
+  it('refuses "wording only" where a short label gains or loses a negation', () => {
+    for (const [a, b] of [['Covered', 'Uncovered'], ['Covered', 'Not covered'], ['Open now', 'Never open']]) {
+      const c = compareSites(write({ 'index.html': page(`<p>x y z.</p><button>${a}</button>`) }), write({ 'index.html': page(`<p>x y z.</p><button>${b}</button>`) }));
+      const rec = write({ 'r.json': JSON.stringify({ changes: c.hash, author: 'author-1', checkedBy: 'reviewer-2', date: '2026-12-16', checks: Object.fromEntries(c.groups.map((g) => [g.id, 'wording only'])) }) });
+      expect(recordProblems(rec, c.hash!, c.groups).join()).toMatch(/names no source/);
+    }
   });
 
   it('writes a record for a proposal that matches only that exact set', () => {

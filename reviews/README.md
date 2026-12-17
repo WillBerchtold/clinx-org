@@ -45,6 +45,10 @@ refresh that stops on a claims row writes its own record into the proposal it op
 - `checks` has a note for every group id. A group that holds a number, date, name or claim needs a note that
   names its source, a file path or an address. Plain navigation words may say `wording only`.
 
+Merge one pull request at a time: a publish stops if main or the tag moved while it built. Run a stopped
+or cancelled publish again (Actions, Re-run). If a refresh published and its record step failed, its data is
+live but not on main: run that refresh again before merging anything else, or the next publish undoes it.
+
 ## Looks
 
 A change to stylesheets, components or layouts never blocks. The check prints a reminder to look at

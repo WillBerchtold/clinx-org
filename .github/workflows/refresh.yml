@@ -82,7 +82,9 @@ jobs:
         run: scripts/refresh/refresh.sh
       - name: Build the site as last published
         id: published
-        run: echo "commit=$(scripts/deploy/build-published.sh "$RUNNER_TEMP/published" | tail -1)" >> "$GITHUB_OUTPUT"
+        run: |
+          commit="$(scripts/deploy/build-published.sh "$RUNNER_TEMP/published")"
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
       - name: Changed words and numbers pass as data only or have a review record; no claims row is owed (reviews/README.md)
         run: npm run check:changes -- --old "$RUNNER_TEMP/published/dist" --published "${{ steps.published.outputs.commit }}"
       - name: Keep the change report, pass or fail

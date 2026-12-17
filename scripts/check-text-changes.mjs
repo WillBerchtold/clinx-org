@@ -28,15 +28,16 @@ import { fileURLToPath } from 'node:url';
 import { decode } from './standard/rules.mjs';
 
 const BLOCK = new Set('address article aside blockquote br button caption dd desc details dialog div dl dt fieldset figcaption figure footer form h1 h2 h3 h4 h5 h6 header hr label legend li main nav ol optgroup option p pre section select summary table tbody text textarea tfoot thead title tr ul'.split(' '));
-const ATTR = { alt: 'Picture text', 'aria-label': 'Label', 'aria-description': 'Description', title: 'Tooltip', placeholder: 'Placeholder' };
+const ATTR = { alt: 'Picture text', 'aria-label': 'Label', 'aria-description': 'Description', title: 'Tooltip', placeholder: 'Placeholder', 'aria-valuetext': 'Value' };
 // What the refresh jobs write. A change anywhere else, or a new commit, is a change of code.
-const DATA_FILE = /^(src\/data|public\/data|public\/brand\/share|refresh|reference)\/[^]*\.(json|csv|png)$|^refresh\/reports\/|^scripts\/brand\/share-drawn\.json$/;
+const DATA_FILE = /^(src\/data|public\/data|public\/brand\/share|refresh|reference)\/[^]*\.(json|csv|png)$|^refresh\/reports\/[^/]+\.(md|json)$|^scripts\/brand\/share-drawn\.json$/;
 const LOOKS = /\.(css|astro)$|^src\/(components|layouts|styles)\//;
-const NOT_SEEN = 'Not compared: words drawn by scripts after a page loads, words inside pictures (share cards and other PNGs), calendar (.ics) event text, and the data rows of downloads.';
+const NOT_SEEN = 'Not compared: words drawn by scripts after a page loads, words a stylesheet paints (other than the column names of stacked tables), words inside pictures (share cards and other PNGs), calendar (.ics) event text, and the data rows of downloads.';
 
 const NAMED = { rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“', ndash: '–', mdash: '—', hellip: '…', middot: '·', times: '×', thinsp: ' ', shy: '' };
 const squash = (s) => decode(s.replace(/&([a-z]+);/g, (m, e) => NAMED[e] ?? m)).replace(/\s+/g, ' ').replace(/ (?=[.,;:!?)\]’”])|(?<=[(\[“‘]) /g, '').trim();
-const flat = (s) => s.replace(/(\d)\s+(?=\d)/g, '$1\u2423').replace(/\s+/g, '');
+// Spaces between letters or digits stay, so "not able" and "notable" differ.
+const flat = (s) => s.replace(/([\p{L}\p{N}])\s+(?=[\p{L}\p{N}])/gu, '$1\u2423').replace(/\s+/g, '');
 const META = { description: 'Page description', 'og:title': 'Share title', 'og:description': 'Share description', 'twitter:title': 'Share title', 'twitter:description': 'Share description' };
 // A sentence ends at . ! or ? after a small letter, a digit or a closing mark, so "H.R. 12" and "U.S." stay whole.
 const sentences = (s) => s.split(/(?<=[\p{Ll}\p{N})”"’%][.!?])(?<!\b(?:Mrs?|Ms|Dr|Rep|Sen|St|No|vs|Inc|Jr|Sr)\.)\s+(?=[\p{Lu}\p{N}"“‘($])/u);
@@ -62,7 +63,8 @@ export function pageUnits(html) {
     buf += ' ';
     const tag = m[2].toLowerCase();
     if (tag === 'td' || tag === 'th') { if (!m[1] && buf.trim()) buf += ' | '; } else if (BLOCK.has(tag)) { add(buf); buf = ''; }
-    if (!m[1]) for (const a of m[3].matchAll(/\s([\w-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) if (ATTR[a[1].toLowerCase()]) add(a[2] ?? a[3], `${ATTR[a[1].toLowerCase()]}: `);
+    // A cell's data-label is painted before it on phones (stacked tables): read it as part of the cell.
+    if (!m[1]) for (const a of m[3].matchAll(/\s([\w-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) { const k = a[1].toLowerCase(); if (k === 'data-label') buf += `${a[2] ?? a[3]}: `; else if (ATTR[k]) add(a[2] ?? a[3], `${ATTR[k]}: `); }
   }
   add(buf);
   return units;
@@ -178,7 +180,9 @@ export function compareSites(oldDir, newDir) {
 // four words or fewer, no digit, month or capital after the first letter, and no sentence end.
 const SOURCE = /https?:\/\/\S|\b[\w.-]+\/[\w-]+\/|\b[\w-]+\.(?:json|csv|md|pdf|xlsx?|html|ts|mjs|astro)\b/i;
 const plainText = (s) => { const t = (s ?? '').replace(/^[^:]{1,30}: /, ''); return numbers(t) === t && !/[.!?]$/.test(t) && t.split(/\s+/).length <= 4 && !/\p{Lu}/u.test(t.slice(1)); };
-export const plainGroup = (g) => [...g.pairs.values()].every((p) => plainText(p.was) && plainText(p.now));
+const NEGATION = /\b(?:not|no|never|without|un[\p{L}]+)\b|n[’']t\b/giu;
+const negations = (s) => (s ?? '').toLowerCase().match(NEGATION)?.sort().join() ?? '';
+export const plainGroup = (g) => [...g.pairs.values()].every((p) => plainText(p.was) && plainText(p.now) && negations(p.was) === negations(p.now));
 
 /** Problems with the record that names `hash`, or a note that none does. Every group needs a note in `checks`. */
 export function recordProblems(dir, hash, groups) {
@@ -217,12 +221,12 @@ export function owedClaimsRows(reviewsDir) {
 export function sincePublished(root, published) {
   const git = (...a) => execFileSync('git', ['-C', root, ...a], { encoding: 'utf8' });
   const head = git('rev-parse', 'HEAD').trim(), pub = git('rev-parse', `${published}^{commit}`).trim();
-  const changed = [...git('diff', '--name-only', pub).split('\n'), ...git('ls-files', '--others', '--exclude-standard').split('\n')].filter((f) => f && !f.startsWith('_'));
+  const changed = [...git('diff', '--no-renames', '--name-only', pub).split('\n'), ...git('ls-files', '--others', '--exclude-standard').split('\n')].filter((f) => f && !f.startsWith('_'));
   return { pub, dataOnly: head === pub && changed.every((f) => DATA_FILE.test(f)), looks: changed.some((f) => LOOKS.test(f)) };
 }
 
 const route = (f) => `/${f.replace(/(^|\/)index\.html$/, '$1')}`;
-const quote = (s, full) => (s === null ? '(nothing)' : `"${s.length > 400 && !full ? s.slice(0, 400) + '…' : s}"`);
+const quote = (s) => (s === null ? '(nothing)' : `"${s}"`);
 const TITLE = { words: 'Words changed', removed: 'Removed', added: 'Added', names: 'Names changed', numbers: 'Numbers or dates changed' };
 
 /** The report a person reads. Every distinct old and new pair is shown, except that a group whose pairs differ only in
@@ -233,7 +237,7 @@ export function reportLines(groups, pages, full = false) {
     const ps = [...g.pairs.values()], few = g.kind === 'numbers' && !full ? ps.slice(0, 3) : ps;
     const where = g.files.size >= pages * 0.9 && pages > 10 ? `on ${g.files.size} pages (every page: the shared header, menu or footer)` : `on ${g.files.size} page${g.files.size > 1 ? 's' : ''}`;
     out.push('', `[${g.id}] ${TITLE[g.kind]} ${where}${ps.length > 1 ? `, ${ps.length} different versions` : ''}${few.length < ps.length ? ` (only numbers and dates differ; ${few.length} examples, all in the full list)` : ''}:`);
-    for (const p of few) out.push(`  on ${full ? p.files.map(route).join(', ') : route(p.files[0]) + (p.files.length > 1 ? ` and ${p.files.length - 1} more` : '')}`, `  was: ${quote(p.was, full)}`, `  now: ${quote(p.now, full)}`);
+    for (const p of few) out.push(`  on ${full ? p.files.map(route).join(', ') : route(p.files[0]) + (p.files.length > 1 ? ` and ${p.files.length - 1} more` : '')}`, `  was: ${quote(p.was)}`, `  now: ${quote(p.now)}`);
   }
   return out;
 }
@@ -248,11 +252,9 @@ function main(argv) {
   const owed = owedClaimsRows(join(root, 'reviews'));
   let blocks = [...problems, ...owed.map((r) => `claims row ${r}: its check is owed (it starts "OWED "); check its words against the data and write the check`)];
   console.log(reportLines(groups, pages).join('\n'));
-  if (groups.length) {
-    const list = resolve(opt('--list', join(tmpdir(), 'text-changes.txt')));
-    writeFileSync(list, reportLines(groups, pages, true).join('\n') + '\n');
-    console.log(`\nThe full list, every pair with every page: ${list}`);
-  }
+  const list = resolve(opt('--list', join(tmpdir(), 'text-changes.txt')));
+  writeFileSync(list, (groups.length ? reportLines(groups, pages, true).join('\n') : 'No change a reader sees.') + '\n');
+  console.log(`\nThe full list, every pair with every page: ${list}`);
   if (opt('--write-record', null)) {
     if (!groups.length) { console.log('check-text-changes: no change a reader sees, so no record to write.'); return problems.length ? 1 : 0; }
     const rec = { changes: hash, author: opt('--author'), checkedBy: opt('--checked-by'), date: new Date().toISOString().slice(0, 10), checks: Object.fromEntries(groups.map((g) => [g.id, opt('--note')])) };

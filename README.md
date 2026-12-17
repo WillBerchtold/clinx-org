@@ -61,7 +61,7 @@ A promise on a web page is easy to make. Each one below is kept by something tha
 | A claim count of 1 to 5 is never shown | The dataset leaves it out and the pages say "fewer than 6". The site refuses a dataset copy that holds one | `scripts/dataset-shape.mjs`, `scripts/check-drug-pages.mjs` |
 | The pages work with scripts turned off | Tables, charts and the contact form are plain HTML. Scripts only add sorting, search and menus | `src/scripts/` |
 | Money never picks up a rounding error | Amounts are whole cents, never decimal fractions | `src/lib/money.ts` |
-| Nothing is published by accident | Publishing needs a person to start it and type a confirmation. Every check runs first | `.github/workflows/publish.yml` |
+| Nothing is published by accident | The site is published after every merge to main, after a scheduled data refresh where that is switched on, and when a person starts a publish by hand and types a confirmation. Every check and the page-review gate must pass first, or nothing is published | `.github/workflows/publish.yml`, `.github/workflows/refresh.yml`, `.github/workflows/bills-refresh.yml` |
 
 ## A map of the folders
 

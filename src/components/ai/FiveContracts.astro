@@ -1,0 +1,53 @@
+---
+/**
+ * The same questions, put to five public contracts. A filled name is a contract that says so; an outlined
+ * one is a contract that does not, and the line beside the question says what it has in its place. Ticking
+ * a name opens that contract's own sentence under the question, so two can be read together. No script.
+ */
+import { MAKERS, QUESTIONS, type Maker } from '../../lib/ai-samples';
+
+interface Props {
+  /** The maker whose name comes first in every row. */
+  first?: Maker;
+}
+const { first } = Astro.props;
+const names = (Object.keys(MAKERS) as Maker[]).sort((a, b) => Number(b === first) - Number(a === first));
+const sides = [{ side: 'clinic', title: 'The clinic' }, { side: 'maker', title: 'The maker' }] as const;
+---
+
+<section class="ai-five" id="five" aria-labelledby="five-title">
+  <div>
+    <h2 id="five-title">Five public contracts, the same questions</h2>
+    <p class="ai-five-how">Choose a name to read its sentence.</p>
+  </div>
+  {sides.map((s) => (
+    <div>
+      <h3>{s.title}</h3>
+      {QUESTIONS.filter((q) => q.side === s.side).map((q) => (
+        <div class="ai-q" role="group" aria-label={`${s.title}: ${q.title}`}>
+          <div class="ai-q-say"><h4>{q.title}</h4><p>{q.say}</p></div>
+          <div class="ai-q-cells">
+            {names.map((m) => (
+              <label class:list={{ 'is-yes': q.answers[m].yes }}>
+                <input type="checkbox" /><span>{m}<span class="visually-hidden">{q.answers[m].yes ? ': in its terms.' : q.answers[m].words ? ': its terms say otherwise.' : ': not stated in its terms.'} Show the sentence</span></span>
+              </label>
+            ))}
+          </div>
+          <p class="ai-q-count"><b>{names.filter((m) => q.answers[m].yes).length}</b> of 5</p>
+          {names.map((m, i) => {
+            const a = q.answers[m];
+            return (
+              <div class={`ai-q-words is-${i + 1}`}>
+                <p><b>{m}</b>{a.at && <span>{a.at}</span>}</p>
+                {a.words ? <blockquote>“{a.words}”</blockquote> : <p>Not stated in these terms.</p>}
+              </div>
+            );
+          })}
+        </div>
+      ))}
+    </div>
+  ))}
+  <p class="ai-five-key">
+    Filled: the contract says so. Outlined: it does not, or says otherwise. Terms of {names.map((m, i) => <>{i > 0 && (i === names.length - 1 ? ' and ' : ', ')}<a href={MAKERS[m]}>{m}</a></>)}, read 17 December 2026. Abridge’s bind the clinician. Suki’s carry no date.
+  </p>
+</section>

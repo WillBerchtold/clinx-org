@@ -1,115 +1,59 @@
 ---
 /**
- * The label for one AI tool: the same parts, in the same places, for every tool.
- * The line down the middle is the point of it. Each duty in the maker's terms sits on the side that
- * carries it, the clinic's on the left and the maker's on the right, and the terms' own words sit
- * across the line from it. Beside that: what trials found, what happens to patient data, and what
- * nobody could find. The label sizes itself to its box, so it can stand on any page.
+ * The label for one AI tool, made to be read alone: who makes it, the terms it describes and the day they
+ * were read, the limit on what the maker pays, what trials found, what each side agrees to, and how the
+ * limit compares. It is the head of the tool's page. Each duty leads to the contract's own words below.
  */
+import FiveContracts from './FiveContracts.astro';
 import Wordmark from '../Wordmark.astro';
+import type { Maker } from '../../lib/ai-samples';
 
 interface Duty {
-  side: 'you' | 'maker';
-  /** The duty, in a few words. */
   say: string;
-  /** A short amount set large, for the cap. */
-  big?: string;
-  /** What follows the large amount. */
-  then?: string;
-  /** The terms' own words, quoted. */
-  words?: string;
-  /** Plain words instead of a quotation. */
-  note?: string;
-  clause: string;
-}
-interface Trial {
-  figure: string;
-  say: string;
-  by: string;
-  /** The likely range of the result against usual care, in percent, for the drawing. */
-  range?: { from: number; at: number; to: number; text: string };
+  at: string;
+  href: string;
 }
 interface Props {
-  name: string;
+  name: Maker;
   kind: string;
   maker: string;
   terms: string;
   read: string;
-  duties: readonly Duty[];
-  trials: readonly Trial[];
-  data: readonly string[];
-  missing: readonly string[];
-  unchecked: readonly string[];
+  why: string;
+  reader: string;
+  limit: { figure: string; say: string; href: string };
+  release: { title: string; say: string; href: string };
+  found: readonly { figure: string; say: string; href: string }[];
+  clinic: readonly Duty[];
+  makes: readonly Duty[];
 }
-const { name, kind, maker, terms, read, duties, trials, data, missing, unchecked } = Astro.props;
-// The drawing runs from 20 percent less time (left) to no change (right).
-const x = (percent: number): number => 8 + ((percent + 20) / 20) * 344;
+const { name, kind, maker, terms, read, why, reader, limit, release, found, clinic, makes } = Astro.props;
+const sides = [{ title: 'Your clinic agrees to', duties: clinic }, { title: `${name} agrees to`, duties: makes }];
 ---
 
-<article class="ai-label" aria-labelledby="ai-label-name">
-  <p class="ai-label-id"><b>{kind}</b> <span>{maker}</span> <span>Terms dated {terms}</span></p>
-  <div class="ai-label-body">
-    <div class="ai-line">
-      <p class="ai-label-name is-you">You<small>carry</small></p>
-      <h1 class="ai-label-name is-them" id="ai-label-name">{name}<small aria-hidden="true">carries</small></h1>
-      {
-        duties.map((d) => {
-          const carry = (
-            <p class:list={['ai-carry', d.side === 'you' ? 'is-you' : 'is-them']}>
-              <span>{d.say}</span>
-              {d.big && <big>{d.big}</big>}
-              {d.then && <span>{d.then}</span>}
-            </p>
-          );
-          const said = (
-            <p class="ai-said">
-              <span>{d.words ? `“${d.words}”` : d.note}</span>
-              <cite>{d.clause}</cite>
-            </p>
-          );
-          return <div class="ai-duty">{d.side === 'you' ? [carry, said] : [said, carry]}</div>;
-        })
-      }
+<article class="ai-label" id="label" aria-labelledby="label-name" data-k-part="head">
+  <div class="ai-label-top">
+    <div class="ai-label-id">
+      <p class="ai-label-kind"><span>{kind}</span> <span>{maker}</span> <span>Terms of {terms}</span></p>
+      <h1 id="label-name">{name}</h1>
+      <p class="ai-label-by"><Wordmark /><span>Read {read}</span></p>
     </div>
-    <div class="ai-facts">
-      <section>
-        <h2>Trials found: {trials.length}</h2>
-        {
-          trials.map((t) => (
-            <div class="ai-trial">
-              <b>{t.figure}</b>
-              <p>{t.say} <span class="muted">{t.by}</span></p>
-              {t.range && (
-                <svg viewBox="0 0 360 46" role="img" aria-label={t.range.text}>
-                  <path d={`M8 12H352`} stroke="var(--tick)" stroke-width="2" />
-                  <path d="M352 2V22" stroke="currentColor" stroke-width="2" />
-                  <path d={`M${x(t.range.from)} 12H${x(t.range.to)}`} stroke="var(--muted)" stroke-width="8" />
-                  <rect x={x(t.range.at) - 4} y="2" width="8" height="20" fill="currentColor" />
-                  <text x={x(t.range.from)} y="40" fill="currentColor">{t.range.text}</text>
-                  <text x="352" y="40" text-anchor="end" fill="currentColor">No change</text>
-                </svg>
-              )}
-            </div>
-          ))
-        }
-      </section>
-      <section>
-        <h2>Patient data</h2>
-        <ul>{data.map((d) => <li>{d}</li>)}</ul>
-      </section>
-      <section>
-        <h2>What we could not find</h2>
-        <ul>{missing.map((d) => <li>{d}</li>)}</ul>
-      </section>
-      <section>
-        <h2>Not yet checked</h2>
-        <ul>{unchecked.map((d) => <li>{d}</li>)}</ul>
-      </section>
+    <div class="ai-label-figs">
+      <div class="ai-label-big"><p><a href={limit.href}>{limit.figure}</a></p><p>{limit.say}</p></div>
+      <div><p><a href={release.href}>{release.title}</a></p><p>{release.say}</p></div>
+      <div class="ai-label-found">{found.map((f) => <div><p><a href={f.href}>{f.figure}</a></p><p>{f.say}</p></div>)}</div>
     </div>
   </div>
-  <footer class="ai-label-foot">
-    <Wordmark />
-    <span>Read {read}</span>
-    <span class="ai-sample">Sample for review. Facts not yet checked for publishing.</span>
-  </footer>
+  <div class="ai-label-body">
+    <div class="ai-sides">
+      {sides.map((s, i) => (
+        <section aria-labelledby={`side-${i}`}>
+          <h2 id={`side-${i}`}>{s.title}</h2>
+          <ul>{s.duties.map((d) => <li><a href={d.href}><span>{d.say}</span> <span>{d.at}</span></a></li>)}</ul>
+        </section>
+      ))}
+    </div>
+    <FiveContracts first={name} />
+    <div class="ai-label-foot"><p data-k-why>{why}</p><p data-k-reader>{reader}</p></div>
+  </div>
 </article>

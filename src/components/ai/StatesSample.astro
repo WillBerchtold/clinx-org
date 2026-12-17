@@ -1,0 +1,17 @@
+---
+/** The sample on the second card: the states with a law read so far, on the site's own outlines. */
+import { READ } from '../../lib/ai-samples';
+import { STATE_SHAPES } from '../../lib/state-shapes';
+import { stateName } from '../../lib/states';
+
+const shapes = Object.entries(STATE_SHAPES)
+  .map(([code, s]) => ({ d: s.d.replace(/\d+\.\d+/g, (v) => String(Math.round(Number(v)))), on: (READ as readonly string[]).includes(code) }))
+  .sort((a, b) => Number(a.on) - Number(b.on));
+---
+
+<p class="k-choice-caption"><b>{READ.length} states read</b> {50 - READ.length} to go</p>
+<svg class="k-choice-drawing" viewBox="0 0 975 610" role="img" aria-label={`Read so far: ${READ.map(stateName).join(', ')}.`}>
+  <g stroke="var(--paper)" stroke-width="2.5" stroke-linejoin="round">
+    {shapes.map(({ d, on }) => <path d={d} class:list={{ 'k-choice-emphasis': on }} fill={on ? 'currentColor' : 'var(--tick)'} />)}
+  </g>
+</svg>

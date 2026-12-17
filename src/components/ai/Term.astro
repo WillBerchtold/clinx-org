@@ -1,0 +1,38 @@
+---
+/**
+ * One row of a contract or a law read closely: what it does in plain words, its own words, and where they
+ * stand. Words the quotation leaves out are marked by "…" and come back, in their place, when the reader
+ * ticks the box. No script is involved, and a browser that cannot do it shows every word.
+ */
+import { wordsCut, type Piece } from '../../lib/ai-samples';
+
+interface Props {
+  id?: string;
+  title: string;
+  words: readonly Piece[];
+  at: string;
+  /** The document, when the page names it nowhere else. */
+  href?: string;
+  /** A line in our words under the quotation. */
+  note?: string;
+  /** Where the row was opened from. */
+  back?: { href: string; label: string };
+  level?: 3 | 4;
+}
+const { id, title, words, at, href, note, back, level = 3 } = Astro.props;
+const H = `h${level}` as 'h3' | 'h4';
+const cut = wordsCut(words);
+---
+
+<div class="ai-term" id={id} tabindex={id ? -1 : undefined}>
+  <div class="ai-term-say">
+    <H>{title}</H>
+    {back && <a class="ai-term-back" href={back.href}>{back.label}</a>}
+  </div>
+  <div class="ai-term-words">
+    <blockquote>“{words.map((p) => typeof p === 'string' ? p : 'mark' in p ? <mark>{p.mark}</mark> : <><span class="ai-gap">{p.gap ?? ' … '}</span><span class="ai-cut">{p.cut}</span></>)}”</blockquote>
+    {cut > 0 && <label class="ai-more"><input type="checkbox" /><span>Show the {cut} words left out</span></label>}
+    {note && <p>{note}</p>}
+  </div>
+  <p class="ai-term-at">{href ? <a href={href}>{at}</a> : at}</p>
+</div>

@@ -12,6 +12,8 @@ interface Props {
     title: string;
     say: string;
     action: string;
+    /** The card's subject as the action names it, when the title is a question or a phrase the action cannot hold. Left out, the title. */
+    subject?: string;
     /** A server-rendered sample with no controls or links. */
     preview: typeof Arrow;
   }[];
@@ -24,7 +26,7 @@ must(items.every((item) => item.href && item.title.trim() && item.say.trim() && 
 must(new Set(items.map((item) => item.href)).size === items.length, 'Each choice opens a different destination');
 // The card's link is named by its action alone, so a list of links reads short; the action names the
 // card's subject ("Open the 340B Scorecard"). Its sentence and its sample's text follow as the description.
-must(items.every((item) => item.action.toLowerCase().includes(item.title.toLowerCase())), 'Each choice\'s action names its subject');
+must(items.every((item) => item.action.toLowerCase().includes((item.subject ?? item.title).toLowerCase())), 'Each choice\'s action names its subject');
 ---
 
 <nav class={`k-choices n-${items.length}`} id={id} aria-label={label} data-k-part="choice">

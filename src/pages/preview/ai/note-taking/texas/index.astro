@@ -1,62 +1,106 @@
 ---
 /** A sample answer of "AI in Healthcare": one use, one state. Not in the menu and not listed. */
 import '../../../../../styles/ai.css';
-import Base from '../../../../../layouts/Base.astro';
-import Arrow from '../../../../../components/Arrow.astro';
+import KPage from '../../../../../components/kit/KPage.astro';
+import KHead from '../../../../../components/kit/KHead.astro';
+import KLinks from '../../../../../components/kit/KLinks.astro';
+import KNoted from '../../../../../components/kit/KNoted.astro';
+import KSection from '../../../../../components/kit/KSection.astro';
+import KSplit from '../../../../../components/kit/KSplit.astro';
+import Term from '../../../../../components/ai/Term.astro';
+
 const HOME = '/preview/ai/';
-const NABLA = `${HOME}labels/nabla/`;
+const DIAGNOSE = 'https://capitol.texas.gov/tlodocs/89R/billtext/html/SB01188F.htm';
+const DISCLOSE = 'https://capitol.texas.gov/tlodocs/89R/billtext/html/HB00149F.htm';
+const FEDERAL = 'https://www.ecfr.gov/current/title-45/section-92.210';
+const KPBS = 'https://www.kpbs.org/news/health/2025/12/11/lawsuit-claims-sharp-healthcare-secretly-recorded-exam-room-conversations-without-patient-consent';
+const cases = ['If the AI helps diagnose', 'If the AI only writes the note'] as const;
+const rows: readonly { name: string; a: string; b: string }[] = [
+  { name: 'When the patient is told', a: 'The section gives no day.', b: 'If the law applies: by the day the service is first given. In an emergency, as soon as reasonably possible.' },
+  { name: 'Checking the AI’s work', a: 'The clinician reviews all records the AI creates, to Texas Medical Board standards.', b: 'We found nothing on this in the two sections we read.' },
+  { name: 'If it is ignored', a: 'The attorney general can seek up to $5,000 for a negligent violation and $25,000 for a knowing one. A licensing agency may act after three.', b: 'The attorney general enforces it. There are 60 days to fix a violation. After that, penalties start at $10,000 and reach $200,000 for one that cannot be fixed.' },
+  { name: 'In force since', a: '1 September 2025', b: '1 January 2026' },
+];
 ---
 
-<Base bleed unlisted title="AI note-taking in Texas (sample)" description="A sample page for review: what Texas and federal rules ask of a clinic that uses AI to take notes.">
-  <div class="wrap ai-answer">
-    <header class="ai-answer-head">
-      <div>
-        <nav class="kicker" aria-label="You are here"><a href={HOME}>AI in Healthcare</a></nav>
-        <h1>Note-taking in Texas</h1>
+<KPage
+  type="record"
+  alone
+  unlisted
+  title="AI note-taking in Texas (sample)"
+  description="A sample page for review: what Texas and federal law say about a clinic that uses AI to take notes."
+>
+  <KHead
+    slot="head"
+    title="Note-taking in Texas"
+    trail={[{ label: 'AI in Healthcare', href: HOME }, { label: 'Taking notes', href: `${HOME}#uses` }, { label: 'Texas' }]}
+    why="Two Texas laws touch AI in the exam room. One is clear about AI that helps diagnose. Neither settles what happens when AI only writes the note."
+    reader="Clinic managers and clinicians"
+    use="can see what each law says, in its own words, and what it leaves open."
+  >
+    <p class="k-note">Sample for review. Facts not yet checked for publishing.</p>
+  </KHead>
+
+  <KNoted>
+    <section class="ai-answer" aria-labelledby="answer">
+      <div class="ai-answer-top">
+        <h2 id="answer">Does the law say to tell the patient?</h2>
+        <div><p>{cases[0]}</p><p class="ai-says">Yes</p><p>A practitioner who uses AI for diagnostic purposes “must disclose” it to patients.</p></div>
+        <div><p>{cases[1]}</p><p class="ai-says">Not settled</p><p>A second law covers AI used “in relation to health care service or treatment”. It does not say whether a note-taker counts.</p></div>
       </div>
-      <nav class="ai-change" aria-label="Change the answer"><a href={HOME}>Change use</a><a href={`${HOME}#states`}>Change state</a></nav>
-    </header>
+      <dl class="ai-answer-rows">
+        {rows.map((r) => <div><dt>{r.name}</dt><dd><b>{cases[0]}</b>{r.a}</dd><dd><b>{cases[1]}</b>{r.b}</dd></div>)}
+        <div><dt>The law</dt><dd><b>{cases[0]}</b><a href={DIAGNOSE}>Health and Safety Code 183.005</a></dd><dd><b>{cases[1]}</b><a href={DISCLOSE}>Business and Commerce Code 552.051</a></dd></div>
+      </dl>
+    </section>
+    <Fragment slot="note">What the law says, as we read it on 17 December 2026. Not legal advice.</Fragment>
+  </KNoted>
 
-    <div class="ai-fork">
-      <section class="ai-rule is-firm" aria-labelledby="r1">
-        <h2 id="r1">If the AI helps diagnose</h2>
-        <p class="lead">The clinician must review the records it creates and tell the patient it was used.</p>
-        <p>Other conditions apply.</p>
-        <p class="cite"><a href="https://capitol.texas.gov/tlodocs/89R/billtext/html/SB01188F.htm">Health and Safety Code 183.005</a>, in force since 1 September 2025</p>
-      </section>
-      <section class="ai-rule" aria-labelledby="r2">
-        <h2 id="r2">If the AI only writes the note: <strong>not settled</strong></h2>
-        <p class="say">Texas says providers must disclose AI used in a health care service or treatment by the day the service is first given. Whether a note-taker counts is not spelled out.</p>
-        <p>The attorney general enforces it, with 60 days to fix a violation and penalties from $10,000 to $200,000.</p>
-        <p class="cite"><a href="https://capitol.texas.gov/tlodocs/89R/billtext/html/HB00149F.htm">Business and Commerce Code 552.051</a>, in force since 1 January 2026</p>
+  <KSection id="open" title="Why it is not settled" point="This is our reading. The rule for providers borrows a disclosure that was written for government agencies, and its words fit a chat window better than a note-taker.">
+    <div class="ai-paper">
+      <section>
+        <Term
+          title="This reaches widely"
+          at="552.051(f)"
+          href={DISCLOSE}
+          words={['If an artificial intelligence system is ', { mark: 'used in relation to health care service or treatment' }, ', the provider of the service or treatment ', { mark: 'shall provide the disclosure under Subsection (b)' }, ' to the recipient of the service or treatment', { cut: ' or the recipient’s personal representative not later than the date the service or treatment is first provided, except in the case of emergency, in which case the provider shall provide the required disclosure as soon as reasonably possible.', gap: ' …' }]}
+          note="A note-taker works during the visit, so it could be “in relation to” care."
+        />
+        <Term
+          title="This reads more narrowly"
+          at="552.051(b)"
+          href={DISCLOSE}
+          words={['A governmental agency that makes available an artificial intelligence system intended to interact with consumers shall disclose to each consumer', { cut: ', before or at the time of interaction,' }, ' that ', { mark: 'the consumer is interacting with an artificial intelligence system' }, '.']}
+          note="A note-taker listens. Whether a patient is “interacting” with it is the open question."
+        />
       </section>
     </div>
+  </KSection>
 
-    <div class="ai-rows">
-      <section aria-labelledby="r3">
-        <h2 id="r3">Required everywhere</h2>
-        <div>
-          <p>If you take federal funds, you must make reasonable efforts to find and reduce discrimination from AI tools used in patient care.</p>
-          <p class="ai-src"><a href="https://www.ecfr.gov/current/title-45/section-92.210">45 CFR 92.210</a></p>
-        </div>
-      </section>
-      <section aria-labelledby="r4">
-        <h2 id="r4">Required by your contract</h2>
-        <div>
-          <p>Pick your tool to see what its terms ask of you.</p>
-          <a class="ai-mini" href={NABLA}><span class="is-you">You</span><span class="is-them">Nabla</span><b>See the label<Arrow /></b></a>
-        </div>
-      </section>
-      <section aria-labelledby="r5">
-        <h2 id="r5">What we think</h2>
-        <div>
-          <p class="ai-think">Ask before you record, and keep a true record of the answer.</p>
-          <p>Check that your note template never says a patient agreed when nobody asked.</p>
-        </div>
+  <KSection id="else" title="Beyond Texas law">
+    <div class="ai-paper">
+      <section>
+        <Term
+          title="Federal law, for health programs that take federal funds"
+          at="45 CFR 92.210(b)"
+          href={FEDERAL}
+          words={['A covered entity has an ongoing duty to ', { mark: 'make reasonable efforts to identify uses of patient care decision support tools' }, { cut: ' in its health programs or activities', gap: ' …' }, ' that employ input variables or factors that measure ', { mark: 'race, color, national origin, sex, age, or disability' }, '.']}
+          note="For each one, it must also make reasonable efforts to lower the risk of discrimination. The rule covers tools used “to support clinical decision-making”. It does not mention note-taking."
+        />
       </section>
     </div>
+  </KSection>
 
-    <p class="ai-src">What the law says, as we read it on 17 December 2026. Not legal advice.</p>
-    <p class="ai-sample">Sample for review. Facts not yet checked for publishing.</p>
-  </div>
-</Base>
+  <KSplit id="contract" title="Your contract may ask for more">
+    <Fragment slot="say"><p>A maker’s terms can put duties on a clinic that the law does not. A label shows them with their own words.</p></Fragment>
+    <KLinks label="Labels" rows={[{ href: `${HOME}labels/nabla/`, title: 'Nabla', say: 'Its terms require human review of every output, and any consent the law requires.', meta: 'AI note-taker' }]} />
+  </KSplit>
+
+  <KSplit id="view" label="Our view" title="Patients should be asked first">
+    <Fragment slot="say"><p>This is opinion. The law we read does not settle it.</p></Fragment>
+    <div class="ai-view">
+      <p>We think a patient should be asked before an AI records the visit. We also think a chart should say the patient agreed only if someone asked.</p>
+      <p>Here is why. A proposed class action filed in San Diego in 2025 alleges that charts said patients had consented to a recording when they had not. <a href={KPBS}>KPBS, 11 December 2025</a></p>
+    </div>
+  </KSplit>
+</KPage>

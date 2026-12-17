@@ -59,9 +59,16 @@
     {
       "id": "C8",
       "page": "/privacy/",
-      "text": "The pages set no cookies, store nothing in your browser and load nothing from any other site: no fonts, no scripts, no images, no counters.",
-      "source": "public/_headers (the Content-Security-Policy line for /*); src/ (no localStorage, sessionStorage or cookie writes)",
-      "check": "Read the policy line; grep src for localStorage and sessionStorage writes."
+      "text": "The pages set no cookies and load nothing from any other site: no fonts, no scripts, no images, no counters.",
+      "source": "public/_headers (the Content-Security-Policy line for /*); src/ (no cookie writes)",
+      "check": "Read the policy line: every source is 'self' or 'none'. grep src and worker for document.cookie and Set-Cookie: none."
+    },
+    {
+      "id": "C51",
+      "page": "/privacy/",
+      "text": "They store nothing in your browser unless you ask: in Schedule Designer, Remember this file on this computer keeps the file's name, where it is and when you last used it, until you choose Forget this file",
+      "source": "src/scripts/schedule-designer/remember.ts (browserStore: one record of handle, name and when, written only when the switch is on; clear deletes the database); src/scripts/schedule-designer/kept.ts (the switch's label); src/scripts/schedule-designer/step-start.ts (the Forget this file link)",
+      "check": "grep src for localStorage, sessionStorage, indexedDB and document.cookie: only remember.ts names a browser store. Its read never creates the database; write keeps the three fields; clear deletes the database. The file handle is the pointer to where the file is."
     },
     {
       "id": "C9",
@@ -94,9 +101,9 @@
     {
       "id": "C12",
       "page": "/privacy/",
-      "text": "is the one place where the site receives anything.",
+      "text": "sends a message through the site.",
       "source": "worker/index.ts; wrangler.jsonc",
-      "check": "Besides /mcp lookups (said in the head), /api/contact is the only route that takes input."
+      "check": "The form posts to /api/contact, which worker/contact.ts turns into one email to the fixed address; the sentence makes no claim that it is the only way to write (the page also gives the email address)."
     },
     {
       "id": "C13",
@@ -178,9 +185,9 @@
     {
       "id": "C24",
       "page": "/privacy/",
-      "text": "whether an answer was found, and the public law, bill or notice that was opened;",
+      "text": "whether an answer was found, and the public law, bill, notice or filing that was opened;",
       "source": "worker/assistants.ts COUNT_COLUMNS (outcome, looked_up)",
-      "check": "The columns."
+      "check": "describeRequest in worker/mcp/usage.js sets looked_up from the answer's bill_id, law_id, notice_id or filing_id, and nothing else."
     },
     {
       "id": "C25",
@@ -262,9 +269,9 @@
     {
       "id": "C36",
       "page": "/privacy/",
-      "text": "One small program runs, only when the contact form is sent or an AI assistant sends a lookup.",
-      "source": "wrangler.jsonc (run_worker_first: /api/*, /mcp)",
-      "check": "Read the line."
+      "text": "One small program runs, only for the contact form, for a lookup from an AI assistant, and for the short address clinx.org/give, which sends you on to the page for giving by card.",
+      "source": "wrangler.jsonc (run_worker_first: /api/*, /mcp, /give, /give/); worker/index.ts; worker/give.ts",
+      "check": "Only those paths reach the program; index.ts passes /api/contact, /give and /give/, and /mcp, and answers not found to the rest of /api/. give.ts answers a small page whose refresh and link go to the card payment page."
     },
     {
       "id": "C37",
@@ -290,16 +297,23 @@
     {
       "id": "C49",
       "page": "/privacy/",
-      "text": "To open the next page sooner, some browsers fetch a ClinX page a moment early, and may prepare it out of sight, when a link to it looks about to be followed or, for the two leading links of the home page, the Scorecard page and the health centers page, once that page has loaded, and only from this site",
+      "text": "To open the next page sooner, some browsers fetch a ClinX page a moment early when a link to it looks about to be followed, and may also prepare it out of sight.",
       "source": "public/_headers (Speculation-Rules on /*); public/speculation-rules.json (prerender at moderate eagerness for same-site links except the Scorecard drug lists; prefetch at moderate for same-site links and at once for links marked data-fetch-ahead); src/styles/search-link.css and src/scripts/fetch-ahead.ts (a prepared page holds its motion until arrival); src/scripts/fetch-ahead.ts and src/lib/fetch-ahead.json (marks two links on /, /scorecard/ and /health-centers/ on the load event); scripts/speed-rules.mjs",
-      "check": "The rules prepare (prerender) a page only at moderate eagerness, when a link to this site's own pages is pointed at or pressed, never a Scorecard drug list; a prepared page is drawn out of sight and loads its own files from this site, under the same Content-Security-Policy (connect-src 'none'). They fetch only (prefetch): at moderate eagerness for links to this site's own pages (relative href patterns), and at once for links marked data-fetch-ahead, under the same exclusions; the marked pages are fetched, not prepared, until pointed at. The script marks, after the load event, the links in main to the two pages fetch-ahead.json names for that page (/: /scorecard/, /health-centers/records/; /scorecard/: /scorecard/id/, /scorecard/me/; /health-centers/: /health-centers/records/, /health-centers/funding/), the first links of their content (the home page's third card, Tools, is never fetched ahead). npm run check:dist fails on any other kind, a third page, a protected page or a target the page does not link. Browsers without speculation rules fetch nothing early."
+      "check": "speculation-rules.json: prefetch and prerender at moderate eagerness for links to this site's own pages (relative href patterns), with the tool, file-reading, contact, search, preview, api, mcp and give paths, downloads and noindex pages left out; a Scorecard drug list is never prerendered. Moderate eagerness acts when a link is pointed at or pressed. Browsers without speculation rules fetch nothing early."
+    },
+    {
+      "id": "C52",
+      "page": "/privacy/",
+      "text": "On the home page, the Scorecard page and the health centers page, the two leading links are also fetched, not prepared, once the page has loaded.",
+      "source": "src/scripts/fetch-ahead.ts; src/lib/fetch-ahead.json; public/speculation-rules.json (the prefetch rule at immediate eagerness for [data-fetch-ahead])",
+      "check": "fetch-ahead.json names two links for /, /scorecard/ and /health-centers/ only. The script marks them after the load event. The only immediate rule is a prefetch rule; the prerender rule is moderate only, so a marked page is prepared only if its link is then pointed at or pressed."
     },
     {
       "id": "C50",
       "page": "/privacy/",
-      "text": "the pages that read files, the search page and the contact pages never do.",
-      "source": "public/_headers (! Speculation-Rules on /tools/*, /writing/no-phi/*, /search/*, /contact/*); public/speculation-rules.json (those paths are never fetched); scripts/speed-rules.mjs NO_START and NEVER_FETCHED",
-      "check": "npm run check:dist fails if any of these pages starts a fetch or can be fetched ahead."
+      "text": "All of it comes from this site only, and the pages that read files, the search page and the contact pages never do it.",
+      "source": "public/_headers (! Speculation-Rules on /tools/*, /writing/no-phi/*, /writing/check-a-page/*, /search/*, /contact/*); public/speculation-rules.json (relative href patterns only; those paths are never fetched); scripts/speed-rules.mjs",
+      "check": "Every href_matches pattern is a path on this site. The listed pages carry no Speculation-Rules header and fetch-ahead.json names none of them; npm run check:dist fails if any of them starts a fetch or can be fetched ahead."
     },
     {
       "id": "C40",
@@ -318,23 +332,30 @@
     {
       "id": "C42",
       "page": "/privacy/",
-      "text": "The data comes from public filings that hospitals and health centers make to their states.",
-      "source": "/data/ and /methods/ (sources of each dataset)",
-      "check": "Each dataset names its public source."
+      "text": "The 340B figures come from reports that states have made public: in some states each filer's own report, in others a report the state writes.",
+      "source": "src/lib/states.ts (STATE_REGISTRY, live states: publicNow and group); src/data/dataset/METHODS.md (section 1, Sources)",
+      "check": "Ohio, Rhode Island and Vermont post each filer's report; Idaho, Maine and Minnesota publish a report the state's agency writes (Idaho and Minnesota keep the entities' own filings confidential or nonpublic). Each live state's source is a public state page."
+    },
+    {
+      "id": "C53",
+      "page": "/privacy/",
+      "text": "The health center records come from HRSA.",
+      "source": "src/pages/methods/index.astro (How the health centers pages are made, The records)",
+      "check": "The records are HRSA's Uniform Data System workbooks, linked from each records page."
     },
     {
       "id": "C43",
       "page": "/privacy/",
-      "text": "The filings report totals for an organization. Nothing here describes a patient.",
+      "text": "All of them report totals for an organization or a state. Nothing here describes a patient.",
       "source": "The data files under public/data and src/data",
-      "check": "Rows are per organization or per filing; no patient-level field."
+      "check": "340B rows are per filing, per named entity or statewide; HRSA's records are per health center. No patient-level field."
     },
     {
       "id": "C44",
       "page": "/privacy/",
-      "text": "Filed figures are never changed.",
-      "source": "ClinX's statement; /methods/",
-      "check": "Methods states the rule."
+      "text": "Filed figures are never changed, though small counts are withheld.",
+      "source": "src/data/dataset/METHODS.md (section 9, Small claim counts); src/pages/methods/index.astro (Withheld by ClinX)",
+      "check": "Section 9: a claim or prescription count of 1 to 5 is left empty with claims_withheld, and a percentage or neighbour that would reveal it is withheld too; every other field stays as filed. Health center patient counts from 1 to 15 are withheld. A withheld figure is blank, not altered."
     },
     {
       "id": "C45",

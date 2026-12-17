@@ -29,7 +29,7 @@ export const HEIDI: Label = {
     { say: 'Cover Heidi for patient claims and your breaches, except to the extent Heidi’s negligence caused them', at: 'Section 13', href: '#s13' },
   ],
   makes: [
-    { say: 'Report a breach of patient data within 72 hours', at: 'BAA 4.1', href: '#baa-4-1' },
+    { say: 'Report a breach of patient data within 72 hours', at: 'Privacy agreement (BAA) 4.1', href: '#baa-4-1' },
     { say: 'Never sell patient information or train AI on it', at: 'BAA 2.6', href: '#baa-2-6' },
     { say: 'Refund prepaid fees if you leave over a harmful change', at: 'Section 14.2', href: '#s14-2' },
   ],
@@ -50,7 +50,7 @@ export const HEIDI: Label = {
           {
             id: 's13', title: 'Covers Heidi for patient claims and its own breaches, except to the extent of Heidi’s negligence', at: 'Section 13',
             words: ['You will ', { mark: 'indemnify and hold harmless Heidi' }, ' and its related bodies corporate from and against third-party claims, liabilities and expenses (including reasonable legal fees) arising from: (a) ', { mark: 'any claim by a patient relating to your acts or omissions' }, '; (b) your breach of law or professional obligations in connection with the Platform; or (c) your use of the Platform in violation of these Terms, ', { mark: 'except' }, ', in each case, to the extent caused by ', { mark: 'Heidi’s negligence, unlawful conduct or wilful misconduct' }, '.'],
-            note: 'The limit in section 12.3 does not apply to this duty. The duty runs one way: we found no promise in Heidi’s terms, product terms or business associate agreement to defend a clinic against a claim that the product infringes someone’s patent or copyright.',
+            note: 'The limit in section 12.3 does not apply to this duty. The duty runs one way: we found no promise in Heidi’s terms, product terms or BAA to defend a clinic against a claim that the product infringes someone’s patent or copyright.',
           },
           {
             id: 's16-3', title: 'Takes disputes to arbitration', at: 'Section 16.3',
@@ -65,7 +65,7 @@ export const HEIDI: Label = {
           {
             id: 's12-3', title: 'Limits each side’s liability', at: 'Section 12.3',
             words: ['To the maximum extent permitted by law, ', { mark: 'each party’s' }, ' total aggregate liability arising out of or in connection with these Terms is limited to: (a) ', { mark: 'if you are on a paid plan, the fees you paid' }, ' for the Platform in the 12 months before the first event giving rise to liability; or (b) ', { mark: 'if you are on a free plan or trial, US$100' }, '. These limits do not apply to ', { mark: 'your payment obligations, either party’s wilful misconduct or fraud, your indemnity obligations' }, ', or liability that cannot lawfully be limited.'],
-            note: 'The limit binds both sides. Its exceptions are not even: your duty to cover Heidi sits outside it, and Heidi makes no such promise to you in these terms. Liability under the business associate agreement is subject to this same limit, in its section 10.',
+            note: 'The limit binds both sides. Its exceptions are not even: your duty to cover Heidi sits outside it, and Heidi makes no such promise to you in these terms. Liability under the BAA is subject to this same limit, in its section 10.',
           },
           {
             id: 'baa-4-1', title: 'Reports a breach of patient data', at: 'BAA 4.1',
@@ -161,7 +161,7 @@ export const HEIDI: Label = {
         ],
       },
     ],
-    note: ['The terms also say Heidi does not use “Health Information” to train its models. That term and “De-identified Information” are defined in Heidi’s ', { a: 'privacy policy', href: PRIVACY }, ' of 10 December 2026. It says an organization’s visit records are kept as the organization sets: deleted after 1 to 90 days where auto-deletion is on, otherwise until deleted. An individual’s are kept as the user sets, or until deleted. Audio is deleted once processed, unless a feature that saves recordings is on. When the business associate agreement ends, copies in backups are destroyed within 90 days. On any plan, content flagged by Heidi’s safety systems may be reviewed by its team, in section 4.4. The terms do not say how they treat paid plans other than individual ones. Source: ', { a: 'Heidi Terms of Use', href: TERMS }, ', sections 4, 5 and 11.'],
+    note: ['The terms also say Heidi does not use “Health Information” to train its models. That term and “De-identified Information” are defined in Heidi’s ', { a: 'privacy policy', href: PRIVACY }, ' of 10 December 2026. It says an organization’s visit records are kept as the organization sets: deleted after 1 to 90 days where auto-deletion is on, otherwise until deleted. An individual’s are kept as the user sets, or until deleted. Audio is deleted once processed, unless a feature that saves recordings is on. When the BAA ends, copies in backups are destroyed within 90 days. On any plan, content flagged by Heidi’s safety systems may be reviewed by its team, in section 4.4. The terms do not say how they treat paid plans other than individual ones. Source: ', { a: 'Heidi Terms of Use', href: TERMS }, ', sections 4, 5 and 11.'],
   },
   missing: {
     looked: ['In these terms, any promise by Heidi to defend you against outside claims', 'What large health systems negotiate in private'],

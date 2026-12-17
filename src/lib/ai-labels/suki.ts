@@ -96,7 +96,7 @@ export const SUKI: Label = {
           {
             id: 's8-3', title: 'Certifies it destroyed patient data', at: 'Section 8.3',
             words: ['Suki will ', { mark: 'certify destruction of PHI' }, ' in its possession (unless such return or destruction is ', { mark: 'not reasonably practical or is infeasible' }, ') in accordance with the terms of the BAA.'],
-            note: 'The HIPAA addendum it refers to is not on the page, and we have not checked it. Notes already sent to the health record are not supplied again.',
+            note: 'The privacy agreement (BAA) it refers to is not on the page, and we have not checked it. Notes already sent to the health record are not supplied again.',
           },
           {
             title: 'Changes the terms only at renewal, without promising notice', at: 'Section 9.5',
@@ -128,7 +128,7 @@ export const SUKI: Label = {
         id: 'data-a', title: 'The clinic’s data',
         rows: [
           { dt: 'What Suki may do with it', dd: 'Run and improve the service, and use it for “training of acoustic models and other models, tools and algorithms”. The terms do not require that it be de-identified first.', at: 'Section 4.1' },
-          { dt: 'What protects it', dd: 'A separate HIPAA addendum. It is not on the page, and we have not checked it.', at: 'Section 2.4' },
+          { dt: 'What protects it', dd: 'A separate BAA. It is not on the page, and we have not checked it.', at: 'Section 2.4' },
           { dt: 'When the contract ends', dd: 'Suki certifies destruction of patient data, unless that is not reasonably practical.', at: 'Section 8.3' },
         ],
       },
@@ -141,10 +141,10 @@ export const SUKI: Label = {
         ],
       },
     ],
-    note: ['The terms say the clinic “exclusively owns” its customer data. Suki’s HIPAA addendum, which we have not seen, may limit the use of patient data for training. Suki may also compile usage figures “for Suki’s internal use and other purposes”. Source: ', { a: 'Suki Terms of Service', href: TERMS }, ', sections 2, 4 and 8.'],
+    note: ['The terms say the clinic “exclusively owns” its customer data. Suki’s BAA, which we have not seen, may limit the use of patient data for training. Suki may also compile usage figures “for Suki’s internal use and other purposes”. Source: ', { a: 'Suki Terms of Service', href: TERMS }, ', sections 2, 4 and 8.'],
   },
   missing: {
     looked: ['A date on the terms', 'In these terms, a time limit for reporting a breach of patient data', 'In these terms, which courts hear a dispute, or any arbitration'],
-    notYet: ['Suki’s HIPAA addendum', 'Its trust center: our saved copy holds only its title', 'Its order forms and statements of work, which set the fees', 'Its privacy policy', 'FDA status', 'Whether Suki disputes anything here'],
+    notYet: ['Suki’s BAA', 'Its trust center: our saved copy holds only its title', 'Its order forms and statements of work, which set the fees', 'Its privacy policy', 'FDA status', 'Whether Suki disputes anything here'],
   },
 };

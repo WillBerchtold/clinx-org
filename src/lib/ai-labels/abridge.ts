@@ -21,7 +21,7 @@ export const ABRIDGE: Label = {
     ],
   },
   party: 'The clinician',
-  why: 'These are its public terms for clinicians. A hospital’s own contract, and the patient data agreement we have not seen, may promise more.',
+  why: 'These are its public terms for clinicians. A hospital’s own contract, and the privacy agreement (BAA) we have not seen, may promise more.',
   user: [
     { say: 'Get your patients’ consent for Abridge to process their data', at: 'Section 2(a)', href: '#s2a' },
     { say: 'Defend Abridge against claims over your breach of these terms', at: 'Section 12', href: '#s12' },
@@ -132,13 +132,13 @@ export const ABRIDGE: Label = {
     ],
   },
   data: {
-    point: 'The terms leave patient health information to a separate HIPAA addendum, which we have not checked. They give Abridge a license to what clinicians upload.',
+    point: 'The terms leave patient health information to a separate BAA, which we have not checked. They give Abridge a license to what clinicians upload.',
     sides: [
       {
         id: 'data-a', title: 'Patient health information',
         rows: [
-          { dt: 'What Abridge may do with it', dd: 'The terms leave this to the HIPAA addendum, which they say “shall govern”.', at: 'Section 7' },
-          { dt: 'What protects it', dd: 'That addendum. It is not on the page, and we have not checked it.' },
+          { dt: 'What Abridge may do with it', dd: 'The terms leave this to the BAA, which they say “shall govern”.', at: 'Section 7' },
+          { dt: 'What protects it', dd: 'The BAA. It is not on the page, and we have not checked it.' },
           { dt: 'When the contract ends', dd: 'Not stated in these terms.' },
         ],
       },
@@ -151,10 +151,10 @@ export const ABRIDGE: Label = {
         ],
       },
     ],
-    note: ['The terms do not say whether patient visits count as what clinicians upload, or whether Abridge trains models on patient data. Abridge’s privacy policy of 27 August 2026 does not apply to patient data: it says customer data is governed “exclusively” by its agreements with customers, including business associate agreements, which we have not seen. Source: ', { a: 'Abridge Clinician Terms of Use', href: TERMS }, ', sections 6 and 7.'],
+    note: ['The terms do not say whether patient visits count as what clinicians upload, or whether Abridge trains models on patient data. Abridge’s privacy policy of 27 August 2026 does not apply to patient data: it says customer data is governed “exclusively” by its agreements with customers, including BAAs, which we have not seen. Source: ', { a: 'Abridge Clinician Terms of Use', href: TERMS }, ', sections 6 and 7.'],
   },
   missing: {
     looked: ['In these terms, any promise by Abridge to defend clinicians against outside claims', 'Whose payments count toward the limit', 'Who funded the OHSU trial: its summary does not say'],
-    notYet: ['Abridge’s HIPAA addendum, which governs patient data', 'FDA status', 'What Abridge claims in its advertising', 'Whether Abridge disputes anything here'],
+    notYet: ['Abridge’s BAA, which governs patient data', 'FDA status', 'What Abridge claims in its advertising', 'Whether Abridge disputes anything here'],
   },
 };

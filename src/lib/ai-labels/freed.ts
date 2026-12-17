@@ -83,7 +83,7 @@ export const FREED: Label = {
             note: 'This sentence and the limit above sit in the same section. How they fit is a legal question. The terms do not answer it.',
           },
           {
-            id: 's3', title: 'Owes nothing during a trial', at: 'Section 3',
+            id: 's3', title: 'Says it has no warranty, support or other obligations during a free trial', at: 'Section 3',
             words: ['Notwithstanding anything to the contrary set forth in this Agreement, during any trial period, we will have ', { mark: 'no warranty, indemnity, support or other obligations' }, '; we will have ', { mark: 'no liability for any harm or damage' }, ' arising out of or in connection with the Platform', { cut: '; and your and your Authorized Users’ use of the Platform is at your own risk.', gap: ' …' }],
           },
           {
@@ -94,7 +94,7 @@ export const FREED: Label = {
           {
             id: 'a2k', title: 'Reports a breach of patient data', at: 'Schedule A, 2(k)',
             words: ['During the Term of this BAA, Business Associate shall ', { mark: 'notify Covered Entity within ten (10) days' }, ' of Discovery of any Breach of Unsecured PHI.'],
-            note: 'Freed is the business associate. The clinic is the covered entity. The terms do not say whether these are calendar or business days. The addendum also requires a written privacy and security program, and reports of any use or disclosure it does not allow, in 2(c) and 2(d).',
+            note: 'Freed is the business associate. The clinic is the covered entity. The terms do not say whether these are calendar or business days. The privacy agreement (BAA) also requires a written privacy and security program, and reports of any use or disclosure it does not allow, in 2(c) and 2(d).',
           },
           {
             id: 's7', title: 'Leaves the clinic the owner of its data and notes', at: 'Section 7',
@@ -118,7 +118,7 @@ export const FREED: Label = {
         ],
       },
     ],
-    note: ['Source: ', { a: 'Freed Platform Terms of Use', href: TERMS }, ' (Scribe and AI Chat), 12 November 2026, with Freed Inc., under California law, with Schedule A (the HIPAA addendum) and Schedule B (the browser extension). Section 14 and parts of Schedule B are in capital letters in the original. Section 10 ranks a signed agreement with Freed, then an order form, ahead of these terms where they conflict.'],
+    note: ['Source: ', { a: 'Freed Platform Terms of Use', href: TERMS }, ' (Scribe and AI Chat), 12 November 2026, with Freed Inc., under California law, with Schedule A (the BAA) and Schedule B (the browser extension). Section 14 and parts of Schedule B are in capital letters in the original. Section 10 ranks a signed agreement with Freed, then an order form, ahead of these terms where they conflict.'],
   },
   trials: {
     studies: [
@@ -135,7 +135,7 @@ export const FREED: Label = {
         id: 'data-a', title: 'While it identifies a patient',
         rows: [
           { dt: 'What Freed may do with it', dd: 'Provide the service, use it for its internal business purposes, and train its models “with your consent provided via Platform settings”.', at: 'Section 7' },
-          { dt: 'What protects it', dd: 'The HIPAA addendum, which the terms say controls on patient data.', at: 'Section 7; Schedule A' },
+          { dt: 'What protects it', dd: 'The BAA, which the terms say controls on patient data.', at: 'Section 7; Schedule A' },
           { dt: 'When the contract ends', dd: 'Export help on written request within 30 days, then deletion. Backups follow data retention policies we have not checked.', at: 'Section 19' },
         ],
       },
@@ -143,7 +143,7 @@ export const FREED: Label = {
         id: 'data-b', title: 'Once the identity is removed',
         rows: [
           { dt: 'What Freed may do with it', dd: 'Disclose it “to third parties at its discretion”, and link it with your customer ID to “customize and train” the service.', at: 'Section 7; Schedule A, 2(a)' },
-          { dt: 'What protects it', dd: 'It “is not subject to the terms of this BAA”, the HIPAA addendum.', at: 'Schedule A, 2(a)' },
+          { dt: 'What protects it', dd: 'It “is not subject to the terms of this BAA”.', at: 'Schedule A, 2(a)' },
           { dt: 'When the contract ends', dd: 'The terms say it is and will remain Freed’s property.', at: 'Section 7' },
         ],
       },

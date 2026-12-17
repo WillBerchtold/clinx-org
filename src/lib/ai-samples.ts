@@ -101,7 +101,7 @@ export interface Use {
   soon?: Readonly<Partial<Record<ReadState, string>>>;
 }
 export const USES: readonly Use[] = [
-  { name: 'Taking notes', say: 'Telling patients, checking the note, and written consent before AI records therapy.', law: ['CO', 'RI'], open: ['TX'] },
+  { name: 'Taking notes', say: 'Telling patients, checking the note, and written consent before AI records therapy.', law: ['CO', 'RI'], open: ['TX', 'UT'] },
   { name: 'Messages to patients', say: 'A notice that AI wrote the message, and how to reach a person.', law: ['CA', 'UT'], open: ['TX'] },
   { name: 'Phones and chat', say: 'Saying it is AI, and not passing it off as a therapist.', law: ['CA', 'CO', 'RI', 'TN', 'UT'], open: ['TX'], soon: { IA: '2027-07-01' } },
   { name: 'Diagnosis and treatment', say: 'Telling patients, reviewing the records, and no therapy decisions by AI alone.', law: ['CO', 'RI', 'TX'] },
@@ -124,7 +124,7 @@ export const LAWS: readonly { state: string; law: string; about: string; from: s
   { state: 'Texas', law: 'SB 815', about: 'Insurer decisions', from: '1 September 2025, for plans issued or renewed from 1 January 2026', href: 'https://capitol.texas.gov/tlodocs/89R/billtext/html/SB00815F.htm' },
   { state: 'Texas', law: 'HB 149', about: 'Care in general; may reach notes, messages, phones and chat; untested', from: '1 January 2026', href: 'https://capitol.texas.gov/tlodocs/89R/billtext/html/HB00149F.htm' },
   { state: 'Utah', law: 'HB 452', about: 'Chat', from: '7 May 2025', href: 'https://le.utah.gov/Session/2025/bills/enrolled/HB0452.xml' },
-  { state: 'Utah', law: 'SB 226', about: 'Messages, phones and chat, by licensed professions', from: '7 May 2025', href: 'https://le.utah.gov/Session/2025/bills/enrolled/SB0226.xml' },
+  { state: 'Utah', law: 'SB 226', about: 'Messages, phones and chat, by licensed professions. May reach notes; untested: the law is about AI that simulates conversation, and whether a tool that only listens fits is not settled', from: '7 May 2025', href: 'https://le.utah.gov/Session/2025/bills/enrolled/SB0226.xml' },
   { state: 'Utah', law: 'SB 319', about: 'Insurer decisions', from: '1 January 2027 (not yet in force)', href: 'https://le.utah.gov/Session/2026/bills/enrolled/SB0319.xml' },
   { state: 'Washington', law: 'SB 5395', about: 'Insurer decisions', from: '11 June 2026', href: 'https://app.leg.wa.gov/billsummary?BillNumber=5395&Year=2025' },
 ];

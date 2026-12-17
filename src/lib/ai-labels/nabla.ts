@@ -31,7 +31,7 @@ export const NABLA: Label = {
     { say: 'Defend you if its service infringes a patent, copyright, trademark or trade secret', at: 'Section 12', href: '#s12-nabla' },
     { say: 'Return or delete patient data, as you choose', at: 'Section 3.9', href: '#s3-9' },
   ],
-  ask: { say: 'If your main terms and the patient data agreement conflict, which one wins?', at: 'Section 16; Appendix I, 16', href: '#s16' },
+  ask: { say: 'If your main terms and the privacy agreement (BAA) conflict, which one wins?', at: 'Section 16; Appendix I, 16', href: '#s16' },
   contract: {
     groups: [
       {
@@ -91,7 +91,7 @@ export const NABLA: Label = {
         title: 'If the two papers disagree',
         rows: [
           { id: 's16', title: 'The agreement says it wins', at: 'Section 16', words: ['In case of inconsistency between the Agreement and the Business Associate Agreement, ', { mark: 'the terms of the Agreement shall prevail' }, '.'] },
-          { title: 'The HIPAA addendum says it wins', at: 'Appendix I, section 16', words: ['In case of contradiction between the terms of this BAA and any term of the Agreement, ', { mark: 'the terms of this BAA will prevail' }, ' if it does not conflict with applicable laws.'] },
+          { title: 'The BAA says it wins', at: 'Appendix I, section 16', words: ['In case of contradiction between the terms of this BAA and any term of the Agreement, ', { mark: 'the terms of this BAA will prevail' }, ' if it does not conflict with applicable laws.'] },
         ],
       },
     ],
@@ -131,15 +131,15 @@ export const NABLA: Label = {
         id: 'data-a', title: 'While it identifies a patient',
         rows: [
           { dt: 'What Nabla may do with it', dd: 'Provide the service, and run its own business and meet its legal duties.', at: 'Appendix I, 2' },
-          { dt: 'What protects it', dd: 'The HIPAA addendum. Nabla’s subcontractors must agree to its restrictions in writing.', at: 'Appendix I, 7' },
-          { dt: 'When the contract ends', dd: 'The clinic chooses: returned or deleted. The addendum says returned or destroyed, where feasible.', at: 'Section 3.9; Appendix I, 15' },
+          { dt: 'What protects it', dd: 'The BAA. Nabla’s subcontractors must agree to its restrictions in writing.', at: 'Appendix I, 7' },
+          { dt: 'When the contract ends', dd: 'The clinic chooses: returned or deleted. The BAA says returned or destroyed, where feasible.', at: 'Section 3.9; Appendix I, 15' },
         ],
       },
       {
         id: 'data-b', title: 'Once the identity is removed',
         rows: [
           { dt: 'What Nabla may do with it', dd: 'Use it “for training of Nabla’s internal artificial intelligence model”, and disclose it in connection with the service.', at: 'Section 9' },
-          { dt: 'What protects it', dd: 'It is “no longer subject to this BAA”, the HIPAA addendum.', at: 'Appendix I, 2' },
+          { dt: 'What protects it', dd: 'It is “no longer subject to this BAA”.', at: 'Appendix I, 2' },
           { dt: 'When the contract ends', dd: 'We found no sentence about it.' },
         ],
       },

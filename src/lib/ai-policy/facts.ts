@@ -42,7 +42,7 @@ const ALL: readonly Fact[] = [
   }),
   law({
     id: 'L5', who: 'Federal', cite: '45 CFR 164.502(e)(1)(i)', href: cfr(45, '164.502'),
-    say: 'A vendor may hold it once the clinic has a promise that it will be protected. In practice that is a signed business associate agreement (BAA).',
+    say: 'A vendor may hold it once the clinic has a promise that it will be protected. In practice that is a signed BAA, short for business associate agreement.',
     words: 'A covered entity may disclose protected health information to a business associate and may allow a business associate to create, receive, maintain, or transmit protected health information on its behalf, if the covered entity obtains satisfactory assurance that the business associate will appropriately safeguard the information.',
   }),
   law({
@@ -193,7 +193,7 @@ const ALL: readonly Fact[] = [
   }),
   law({
     id: 'L32', who: 'Federal', cite: '45 CFR 164.402, “Breach” (2)', href: cfr(45, '164.402'),
-    say: 'If patient information goes to a tool in a way HIPAA does not allow, such as with no BAA, that is presumed to be a breach. A risk assessment can show a low chance that it was compromised.',
+    say: 'If patient information goes to a tool in a way HIPAA does not allow, such as with no privacy agreement (BAA), that is presumed to be a breach. A risk assessment can show a low chance that it was compromised.',
     words: 'use, or disclosure of protected health information in a manner not permitted under subpart E is presumed to be a breach unless the covered entity or business associate, as applicable, demonstrates that there is a low probability that the protected health information has been compromised based on a risk assessment',
     note: 'The section lists a few exceptions, and breach notices are owed only for “unsecured” information.',
   }),
@@ -223,7 +223,7 @@ const ALL: readonly Fact[] = [
   }),
   term({
     id: 'T2', who: 'Freed', cite: 'Terms, section 3', href: FREED,
-    say: 'During a free trial, the company takes on almost no duties.',
+    say: 'Says it has no warranty, support or other obligations during a free trial.',
     words: 'during any trial period, we will have no warranty, indemnity, support or other obligations',
     note: 'Freed’s help page says its BAA applies from the moment an account is created. How the two fit together is not stated.',
   }),

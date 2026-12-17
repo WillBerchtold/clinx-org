@@ -16,7 +16,7 @@ export const SOURCES = {
   'freed-terms': { name: 'Freed Platform Terms of Use', short: 'Terms', href: MAKERS.Freed, made: '12 November 2026' },
   'heidi-site': { name: 'Heidi website', short: 'heidihealth.com', href: 'https://www.heidihealth.com/en-us' },
   'heidi-terms': { name: 'Heidi Scribe Terms of Use', short: 'Terms', href: MAKERS.Heidi, made: '29 September 2026' },
-  'heidi-baa': { name: 'Heidi Business Associate Agreement', short: 'Privacy agreement', href: 'https://www.heidihealth.com/en-us/legal/business-associate-agreement', made: '29 September 2026' },
+  'heidi-baa': { name: 'Heidi Business Associate Agreement', short: 'BAA', href: 'https://www.heidihealth.com/en-us/legal/business-associate-agreement', made: '29 September 2026' },
   'nabla-site': { name: 'Nabla website', short: 'nabla.com', href: 'https://www.nabla.com/' },
   'nabla-terms': { name: 'Nabla Terms of Service', short: 'Terms', href: MAKERS.Nabla, made: '22 June 2026' },
   'suki-site': { name: 'Suki website, Solutions', short: 'suki.ai/solutions', href: 'https://www.suki.ai/solutions/' },
@@ -79,7 +79,7 @@ export const FACTS = all({
   N2: { about: 'Nabla: no promise on codes', source: 'nabla-terms', at: 'Section 3.10', words: [{ mark: 'Nabla makes no representation or warranty' }, ' that any coding output is accurate, complete, ', { mark: 'compliant' }, ', or reimbursable.'] },
   N3: { about: 'Nabla’s website on who decides', source: 'nabla-site', at: 'Home page', words: ['every final decision in the clinician’s hands'] },
   N4: { about: 'Nabla’s website on its certifications', source: 'nabla-site', at: 'Home page', words: ['SOC 2 TYPE 2'] },
-  N5: { about: 'Nabla: security report on request', source: 'nabla-terms', at: 'Privacy agreement, section 8', words: ['a copy of its most recent independent SOC 2 certification report'] },
+  N5: { about: 'Nabla: security report on request', source: 'nabla-terms', at: 'BAA, section 8', words: ['a copy of its most recent independent SOC 2 certification report'] },
   N6: { about: 'Nabla: limit on liability', source: 'nabla-terms', at: 'Section 11', caps: true },
   N7: { about: 'Nabla: defense against infringement claims, and claims the clinic covers', source: 'nabla-terms', at: 'Section 12' },
   N8: { about: 'Nabla: who reviews the output', source: 'nabla-terms', at: 'Section 3.10', words: ['solely responsible for reviewing, validating'] },
@@ -246,7 +246,7 @@ export const PAIRS: readonly Pair[] = [
   {
     maker: 'Nabla', title: 'Are the billing codes compliant?', site: 'N1', clause: 'N2',
     together: `The website says “support”, and leaves ${said('N3')}. The terms agree, and do not vouch for the codes.`,
-    backs: `The website lists a SOC 2 Type 2 security audit. Section 8 of Nabla’s privacy agreement lets a clinic ask for the latest report.`,
+    backs: `The website lists a SOC 2 Type 2 security audit. Section 8 of Nabla’s privacy agreement (BAA) lets a clinic ask for the latest report.`,
     facts: ['N3', 'N4', 'N5'],
   },
   {
@@ -258,13 +258,13 @@ export const PAIRS: readonly Pair[] = [
   {
     maker: 'Heidi', title: 'How far can the note be trusted?', site: 'H1', clause: 'H2',
     together: 'The figure comes from simulated visits. The terms ask for a check of every output.',
-    backs: `The website says ${said('H3')}. Heidi’s privacy agreement promises notice of a breach ${said('H4')} of finding it.`,
+    backs: `The website says ${said('H3')}. Heidi’s BAA promises notice of a breach ${said('H4')} of finding it.`,
     facts: ['H3', 'H4'],
   },
   {
     maker: 'Freed', title: 'Are recordings kept?', site: 'F1', clause: 'F2',
     together: 'The website line fits the first setting. The terms do not say which one is on when a clinic starts.',
-    backs: `The website says HIPAA-compliant. The terms include a privacy agreement that promises notice of a breach ${said('F3')}.`,
+    backs: `The website says HIPAA-compliant. The terms include a BAA that promises notice of a breach ${said('F3')}.`,
     facts: ['F3'],
   },
 ];
@@ -283,7 +283,7 @@ export const OWED: readonly Owed[] = [
   {
     maker: 'Abridge', terms: 'abridge-terms',
     limit: { say: '$1,000, or what was paid or is payable to Abridge for the previous 12 months, whichever is more.', at: 'Section 13. Limits Abridge only.' },
-    covers: { say: 'None found.', at: 'We have not seen its privacy agreement.' },
+    covers: { say: 'None found.', at: 'We have not seen its BAA.' },
     checks: { say: `It is the clinician’s responsibility to advise and diagnose based on ${said('A4')} and their own review. No clause we found tells them to check each note.`, at: 'Section 11(d)' },
     consent: { say: `The clinician: ${said('A6')}.`, at: 'Section 2(a)' },
     facts: ['A4', 'A5', 'A6', 'A7'],
@@ -291,7 +291,7 @@ export const OWED: readonly Owed[] = [
   {
     maker: 'Freed', terms: 'freed-terms',
     limit: { say: '$100, or the fees paid in the three months before, whichever is more. This is for direct damages in warranty, contract and common-law tort claims. The same section says Freed has no liability for harm from using the output.', at: 'Section 14. Limits Freed only.' },
-    covers: { say: 'None found.', at: 'Terms and privacy agreement read.' },
+    covers: { say: 'None found.', at: 'Terms and BAA read.' },
     checks: { say: `The tool ${said('F5')} the output. The clause names no one.`, at: 'Section 14' },
     consent: { say: `The clinic, including ${said('F6')}.`, at: 'Section 16' },
     facts: ['F4', 'F5', 'F6', 'F7'],
@@ -299,7 +299,7 @@ export const OWED: readonly Owed[] = [
   {
     maker: 'Heidi', terms: 'heidi-terms',
     limit: { say: 'On a paid plan, the fees paid in the 12 months before the first event. On a free plan or trial, $100. Fraud and willful misconduct are outside the limit.', at: 'Section 12.3. Limits both sides.' },
-    covers: { say: 'None found. If its own violation of the privacy agreement causes a breach, Heidi repays the reasonable, documented cost of required notices, within the limits in its terms.', at: 'Privacy agreement, sections 4.3 and 10' },
+    covers: { say: 'None found. If its own violation of the BAA causes a breach, Heidi repays the reasonable, documented cost of required notices, within the limits in its terms.', at: 'BAA, sections 4.3 and 10' },
     checks: { say: 'The user must check every output.', at: 'Section 7.1' },
     consent: { say: 'The user, where consent is required.', at: 'Section 5.2' },
     facts: ['H2', 'H4', 'H5', 'H6', 'H7'],
@@ -315,7 +315,7 @@ export const OWED: readonly Owed[] = [
   {
     maker: 'Suki', terms: 'suki-terms',
     limit: { say: 'For direct damages, what the customer paid in the 12 months before under the “applicable SOW”, a statement of work for professional services. The terms do not say whether subscription fees count. The claims it covers are outside the limit.', at: 'Sections 1.1 and 7. Limits both sides.' },
-    covers: { say: 'Claims that the platform infringes a U.S. patent, copyright or trade secret.', at: 'Section 6.1. We have not seen its privacy agreement.' },
+    covers: { say: 'Claims that the platform infringes a U.S. patent, copyright or trade secret.', at: 'Section 6.1. We have not seen its BAA.' },
     checks: { say: 'The customer, who is responsible for accuracy and verification.', at: 'Sections 2.6(c) and 5.4' },
     consent: { say: 'The customer and its users.', at: 'Section 2.6(d)' },
     facts: ['S2', 'S4', 'S6', 'S7', 'S8', 'S9', 'S10'],
@@ -437,6 +437,6 @@ export const TESTS: readonly { looked: string; found: string; say: string }[] = 
 ];
 export const UNSEEN: readonly string[] = [
   'Contracts that clinics and health systems negotiated. Most are private, and some may put more on the maker.',
-  'The privacy agreements of Abridge and Suki.',
+  'The BAAs of Abridge and Suki.',
   'Some court files. We left out suits when we have not read what they allege.',
 ];

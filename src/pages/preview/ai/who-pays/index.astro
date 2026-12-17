@@ -76,7 +76,7 @@ const documents = (Object.keys(SOURCES) as SourceKey[]).map((key) => ({
   <KSection id="words" title="The website beside the contract" point="One line from each maker’s website, next to a clause in its terms about the same work. Both can be true: a website describes a product, and a contract says who answers for it. The order ranks nothing. Bold is ours.">
     <KNoted>
       <div class="ai-pairs">{PAIRS.map((p) => <Pair pair={p} />)}</div>
-      <Fragment slot="note">Some of these clauses are printed in capital letters. They are in ordinary letters here. A privacy agreement is what HIPAA calls a business associate agreement.</Fragment>
+      <Fragment slot="note">Some of these clauses are printed in capital letters. They are in ordinary letters here. BAA is short for business associate agreement, the name HIPAA uses.</Fragment>
     </KNoted>
   </KSection>
 
@@ -167,26 +167,23 @@ const documents = (Object.keys(SOURCES) as SourceKey[]).map((key) => ({
   </KSplit>
 
   <KSection id="sources" title="Sources and dates" point="Websites and terms change, so check the link before you rely on a line.">
-    <KNoted>
-      <KMoreList>
-        <KMore title="Each document, its date and what we took from it" meta={`${documents.length} documents`}>
-          <KTable
-            id="documents"
-            title="Documents behind this page"
-            quiet
-            columns={[
-              { key: 'name', label: 'Document', kind: 'words' },
-              { key: 'made', label: 'Its date', kind: 'words' },
-              { key: 'took', label: 'What we took from it, and where', kind: 'words' },
-            ]}
-            rows={documents}
-            source={{ href: '#documents', label: 'the documents linked in each row', date: `read ${day}` }}
-          />
-        </KMore>
-      </KMoreList>
-      <Fragment slot="note">This is not legal advice. ClinX is built with AI from Anthropic and others. Seen a mistake? <a href="/contact/">Tell us</a>.</Fragment>
-    </KNoted>
+    <KMoreList>
+      <KMore title="Each document, its date and what we took from it" meta={`${documents.length} documents`}>
+        <KTable
+          id="documents"
+          title="Documents behind this page"
+          quiet
+          columns={[
+            { key: 'name', label: 'Document', kind: 'words' },
+            { key: 'made', label: 'Its date', kind: 'words' },
+            { key: 'took', label: 'What we took from it, and where', kind: 'words' },
+          ]}
+          rows={documents}
+          source={{ href: '#documents', label: 'the documents linked in each row', date: `read ${day}` }}
+        />
+      </KMore>
+    </KMoreList>
   </KSection>
 
-  <Onward next={['policy', 'labels']} />
+  <Onward next={['policy', 'labels']}> ClinX is built with AI from Anthropic and others. Seen a mistake? <a href="/contact/">Tell us</a>.</Onward>
 </KPage>

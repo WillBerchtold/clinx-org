@@ -72,6 +72,9 @@ export function pack(tool, version, made) {
   if (html.split(tool.noteBefore).length !== 2) stop(`expected one place for the note (${tool.noteBefore})`);
   const note = `<p class="panel fc-saved"><strong>Saved copy.</strong> ${tool.name}, version ${version}, made ${longDate(made)} and kept by ClinX. This one file holds the whole tool and opens no connection. Its fingerprint is printed at <a href="${SITE}${tool.address}">clinx.org${tool.address}</a>, with the way to compare it.</p>`;
   html = html.replace(tool.noteBefore, note + tool.noteBefore);
+  // Site search needs the site's index, so a copy opened from a file has none: the header's link
+  // to search and the stylesheet that draws it are left out.
+  html = html.replace(/<a class="site-search"[^>]*>[\s\S]*?<\/a>/, '').replace(/<link\b[^>]*\bdata-site-search\b[^>]*>/, '');
   one(html, /<title>[^<]*<\/title>/, 'title');
   html = html.replace(/<title>/, '<title>Saved copy: ');
 

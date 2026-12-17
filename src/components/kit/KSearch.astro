@@ -1,0 +1,30 @@
+---
+/**
+ * The site search box in a page: the one on /search/. It is drawn hidden and shown only once its
+ * script runs (src/scripts/search.ts, loaded by the layout), so with scripts off the page is its
+ * directory of links and offers nothing that cannot work. There is no form and nothing is sent: the
+ * box is matched in the browser against an index of public names and numbers. Its styles are in
+ * src/styles/search.css, a stylesheet of this page from the start (other pages load it on first use).
+ */
+import '../../styles/search.css';
+
+interface Props {
+  /** The label over the box. */
+  label?: string;
+}
+const { label = 'Search ClinX' } = Astro.props;
+---
+
+<div class="k-search" data-k-search="page" data-k-part="search" hidden>
+  <div class="k-search-head">
+    <label class="k-search-label" for="k-search-page-q">{label}</label>
+    <div class="k-search-box">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true" focusable="false"><path d="M8 14A6 6 0 1 0 8 2a6 6 0 0 0 0 12Zm4.5-1.5L16 16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      <input class="k-search-input" id="k-search-page-q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="go" aria-describedby="k-search-page-note" data-k-search-input />
+      <button class="k-search-clear" type="button" data-k-search-clear hidden>Clear</button>
+    </div>
+    <p class="k-search-note" id="k-search-page-note">Search stays in this browser. Use public names and numbers only.</p>
+  </div>
+  <p class="visually-hidden" role="status" data-k-search-status></p>
+  <div class="k-search-out" data-k-search-out></div>
+</div>

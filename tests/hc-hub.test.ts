@@ -117,8 +117,13 @@ describe('the trail', () => {
 
 describe('the mentions', () => {
   it('put the section on the home page beside 340B, with no new badge', () => {
-    expect(homePage).toContain('work-hc');
-    expect(homePage).toContain('HC_HOME');
+    // The home page's main choices: health centers is the card right after the 340B Scorecard's.
+    const scorecard = homePage.indexOf('title: PROJECT_NAME');
+    const centers = homePage.indexOf('title: HC_NAME');
+    expect(scorecard).toBeGreaterThan(-1);
+    expect(centers).toBeGreaterThan(scorecard);
+    expect(homePage.slice(scorecard + 1, centers)).not.toContain('title:');
+    expect(homePage).toContain('<KChoice');
     expect(homePage.toLowerCase()).not.toMatch(/\bnew\b/);
   });
   it('put the downloads on the Data page, grouped by part, and the three parts on the Methods page', () => {

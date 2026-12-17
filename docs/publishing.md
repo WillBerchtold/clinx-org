@@ -1,6 +1,6 @@
 # Publishing and the contact form
 
-**In short:** the site is a folder of files served from clinx.org. Publishing is a deliberate act by a person. One small program runs on the host, for the contact form and for AI assistants that look things up in the open tables. It keeps no message and no question.
+**In short:** the site is a folder of files served from clinx.org. It is published only after every check has passed. One small program runs on the host, for the contact form, for AI assistants that look things up in the open tables, and for the short address `/give`. It keeps no message and no question.
 
 ## The host
 
@@ -8,20 +8,25 @@ The site is served by Cloudflare. `wrangler.jsonc` is the whole configuration, a
 
 - the files in `dist/` are served as they are;
 - one address, `clinx.org`, and no spare or preview addresses;
-- one program, `worker/index.ts`, which runs only for paths under `/api/` and for `/mcp`.
+- one program, `worker/index.ts`, which runs only for paths under `/api/`, for `/mcp` and for `/give`.
 
-The security headers come from `public/_headers`, which the build copies into `dist/`. The page security policy is also repeated in a tag on every page, so it holds on any host. The same file tells the host to hand over the standalone copy of the Schedule Designer as a download, so a browser saves it and does not open it on the site.
+The security headers come from `public/_headers`, which the build copies into `dist/`. The page security policy is also repeated in a tag on every page, so it holds on any host.
+
+The same file says how long a browser may keep each file: a year for the files under `/_astro/`, which the build names after their contents, a day for icons and pictures, and not at all for pages and data files, which are asked for again each time. It also names `public/speculation-rules.json` on reading pages, which lets a browser fetch a page of this site as the pointer rests on its link or a finger presses it, and prepare it out of sight (except the Scorecard's drug lists, which are only fetched), and fetch at once the two leading links that the home page, `/scorecard/` and `/health-centers/` mark once they have loaded (`src/lib/fetch-ahead.json`; a phone has nothing to point with before a tap). The pages and files it must leave out are listed in `scripts/speed-rules.mjs`, and `npm run check:dist` fails if the rules would reach one ([The checks](the-checks.md)). The same file tells the host to hand over the standalone copy of the Schedule Designer as a download, so a browser saves it and does not open it on the site.
 
 ## Nothing is published by accident
 
-There are two ways the site can be published, and each has a lock.
+There are three ways the site can be published, and each has a lock. Every way runs every check first,
+including the review of changed words and numbers (`reviews/README.md`), and stops if main or the last
+publish moved while it built.
 
 | Way | The lock |
 |---|---|
-| By hand: `.github/workflows/publish.yml` | A person starts it and types `publish clinx.org`. Every check runs first |
+| `.github/workflows/publish.yml` | Runs after every merge to main. A person can also start it by hand and type `publish clinx.org` |
 | The monthly refresh | Only after a full pass, and only when the repository variable `PUBLISH_ENABLED` is `true` |
+| The daily bills refresh | Only after a full pass, only when the tables changed, and only when the repository variable `BILLS_PUBLISH_ENABLED` is `true` |
 
-Both end in the same script, `scripts/deploy/publish.sh`. It installs one pinned publishing tool from the lock file in `deploy/`, kept apart from the site's own dependencies, and publishes `dist/`.
+All three end in the same script, `scripts/deploy/publish.sh`. It installs one pinned publishing tool from the lock file in `deploy/`, kept apart from the site's own dependencies, and publishes `dist/`.
 
 Around the publish, the same script asks IndexNow (Bing and others) to read the pages that are new since the live site ([Being found](being-found.md)). That needs no secret, and a failure there never stops a publish.
 

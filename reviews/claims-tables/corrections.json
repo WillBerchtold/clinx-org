@@ -538,6 +538,69 @@
       "text": "From 6 December 2026, the Bills page said one state bill was filed in 2024: Montana HB 740, filed early for its 2025 session. Montana's legislature records HB 740 as introduced on 25 February 2025, and the page no longer says this. The introduction dates of other bills in the bills table were corrected the same day. Some days on the calendar were corrected too, where a step taken in the evening had been dated the next day. Some bills that had died were still shown at the last stage they had reached, and now read \"Did not pass\".",
       "source": "bills.csv (/data/bills.csv) and events.csv (/data/events.csv); clinx-340b-bills ff98797f and 07a2d913 (the correction) and ec797f63 (before); the Montana Legislature's bill record for HB 740 (api.legmt.gov, findBySessionIdAndDraftNumber, session 2, LC2354); the publish run of 6 December 2026",
       "check": "Before (ec797f63): mt-2025-hb740 introduced_date 2024-12-08, the only non-US introduced_date before 2025; the sentence 'the one bill filed in 2024, Montana HB 740, was filed early for its 2025 session' was built from it, first published in the run of 6 December 2026 (date as given by the publish record, not rechecked here). The Montana Legislature's record for HB 740 (session 2, LC2354) gives '(H) Introduced' at 2025-02-25T09:06 and '(LC) Drafter Assigned' at 2024-12-07T19:27. After (ff98797f): mt-2025-hb740 introduced_date 2025-02-25, and no non-US introduced_date is before 2025; other rows' introduced_date changed in the same commit (HI, MT, UT). Calendar: events.csv days changed in the same commit for steps given in UTC whose local time was the evening before (for example wy-2026-hb179-step-1, received for introduction 2026-02-11T17:49 Mountain time per web.wyoleg.gov, was 2026-02-12, now 2026-02-11). Stages: bills.csv stage changed to 'Did not pass' in ff98797f (AR, MS, WY) and 07a2d913 (FL, KS, NH, WI) for bills whose record ends on a step that ended them, with nothing after but the session's end; before, each showed the last stage it had reached (Introduced, Reported by committee, or Passed the House or Senate). Official pages, plain GET 16 December 2026: kslegislature.gov SB 212 'Died in Committee' Fri, Apr 10, 2026; flsenate.gov HB 1281 '3/13/2026 House - Died in Health Care Facilities & Systems Subcommittee'; docs.legis.wisconsin.gov AB 62 '3/23/2026 Asm. Failed to pass pursuant to Senate Joint Resolution 1'; gencourt.state.nh.us SB 253 '03/06/2025 Senate Inexpedient to Legislate ... BILL KILLED'."
+    },
+    {
+      "id": "C77",
+      "page": "/corrections/",
+      "text": "In the Scorecard's table of the laws, Indiana's line said the Department of Health had posted no yearly 340B report so far, while the map's sentence for Indiana said the department's page held a report file. The map's sentence names one report for 2025 from the Department of Health, of totals only, not in the scorecard yet. The table of the laws says the department has published its yearly report of the figures added together, dated November 15, 2026.",
+      "source": "src/lib/states.ts (IN: mapNote, stands); the text it replaces, git show 75c1e4b9^:src/lib/scorecard-hub.ts and git show 75c1e4b9^:src/lib/states.ts",
+      "check": "Before 75c1e4b9, Indiana's stands ended 'None has been posted so far.' and the map sentence was 'The state's page for these reports held a report file on December 4, 2026.' Now the map sentence (mapNote) is 'One report for 2025 from the Department of Health, of totals only. Not in the scorecard yet.' and the laws line (stands) ends 'It has published one, dated November 15, 2026.' Both show on the built /scorecard/."
+    },
+    {
+      "id": "C78",
+      "page": "/corrections/",
+      "text": "In the file 340b-reporting-states.json, Indiana's what_is_public said nothing was posted yet and that the department's page said \"Coming soon!\", and its where_it_stands said no report had been posted. Its what_is_public says the department has posted its annual 340B report, dated November 15, 2026, for calendar year 2025, and that ClinX does not show its figures yet. Its where_it_stands says the department has published one yearly report, dated November 15, 2026. Each state now also has state_report_posted and read_on.",
+      "source": "src/lib/states.ts (IN: publicNow, stands; statesFile); the text it replaces, git show 75c1e4b9^:src/lib/states.ts",
+      "check": "Before 75c1e4b9, publicNow began 'Nothing yet.' and quoted 'Coming soon!', and stands ended 'None has been posted so far.' Now what_is_public (publicNow) names the report dated November 15, 2026, for calendar year 2025, and says ClinX does not show its figures yet; where_it_stands (stands) says one has been published, dated November 15, 2026. dist/data/340b-reporting-states.json gives state_report_posted and read_on for every state."
+    },
+    {
+      "id": "C79",
+      "page": "/corrections/",
+      "text": "The description of ClinX that search engines read, on the home page, said its data is what hospitals and health centers reported to their states. The health center records are what health centers reported to HRSA, and for Idaho, Maine and Minnesota the Scorecard shows the state's own report. It says the data is the 340B reports states have made public, and what health centers reported to HRSA.",
+      "source": "src/lib/structured-data.ts (siteNode); src/lib/states.ts (ID, ME, MN); the text it replaces, git show origin/main:src/lib/structured-data.ts",
+      "check": "origin/main's WebSite description begins 'What hospitals and health centers reported to their states about the 340B drug program'. The health center records are HRSA's Uniform Data System (Methods). Idaho, Maine and Minnesota are in the scorecard from a report the state's agency wrote (publicNow). The home page's JSON-LD now carries the new text."
+    },
+    {
+      "id": "C80",
+      "page": "/corrections/",
+      "text": "Under “Every figure has a source”, the home page said every record is read twice and the two reads are compared. Methods describes two reads only for the 340B reports and the health center records. Every 340B report and health center record is read twice, and the two reads are compared.",
+      "source": "src/pages/index.astro (How the work is done); src/data/dataset/METHODS.md (section 3); src/pages/methods/index.astro; the text it replaces, git show origin/main:src/pages/index.astro",
+      "check": "origin/main's home page says 'Every record is read twice and the two reads are compared.' METHODS.md section 3 and the Methods page describe second reads for the 340B releases and the health center workbooks only; the Bills page says a bill's sentence is written from a reading with Claude and names no second read."
+    },
+    {
+      "id": "C81",
+      "page": "/corrections/",
+      "text": "The description of the 340B filings dataset that dataset search engines read said it holds what hospitals and health centers reported to their states. Its records for three of its states come from reports those states wrote. It says the dataset holds the 340B reports states have made public: each filer's own report where the state posts it, and the state's own report where it writes one.",
+      "source": "src/lib/structured-data.ts (datasetNode); src/lib/states.ts (ID, ME, MN); the text it replaces, git show origin/main:src/lib/structured-data.ts",
+      "check": "origin/main's Dataset description begins 'What hospitals and health centers reported to their states about the federal 340B drug program'. The dataset holds Idaho's, Maine's and Minnesota's state-written reports (METHODS.md section 1). dist/data/index.html's JSON-LD carries the new text."
+    },
+    {
+      "id": "C82",
+      "page": "/corrections/",
+      "text": "The privacy page said the contact form is the one place where the site receives anything, though the same page says the site also receives lookups from AI assistants. It said the site's one program runs only for the contact form and those lookups; it also answers the short address clinx.org/give, which sends a visitor on to the card payment page. And in what a count of lookups holds, it named the law, bill or notice that was opened, though a count can also hold the filing that was opened. It says the contact form sends a message through the site, that the program also runs for clinx.org/give, and that a count can hold the law, bill, notice or filing that was opened.",
+      "source": "src/pages/privacy/index.astro; wrangler.jsonc (run_worker_first); worker/give.ts; worker/mcp/usage.js (describeRequest); the text it replaces, git show origin/main:src/pages/privacy/index.astro",
+      "check": "origin/main's page says the contact form 'is the one place where the site receives anything', has a section on lookups from AI assistants, says 'One small program runs, only when the contact form is sent or an AI assistant sends a lookup', and lists 'the public law, bill or notice that was opened'. origin/main's wrangler.jsonc sends /give and /give/ to the program, and give.ts answers with a refresh to the card payment page. origin/main's usage.js sets looked_up from a filing_id too, and so does the public assistants repository's src/usage.js."
+    },
+    {
+      "id": "C83",
+      "page": "/corrections/",
+      "text": "Under What the site collects, the privacy page said that the pages store nothing in your browser. Schedule Designer does when you turn on Remember this file on this computer: it keeps the file's name, where it is and when you last used it. The page says so, and that Forget this file removes it.",
+      "source": "src/pages/privacy/index.astro; src/scripts/schedule-designer/remember.ts; the text it replaces, git show origin/main:src/pages/privacy/index.astro",
+      "check": "origin/main's page says the pages 'store nothing in your browser'. origin/main's remember.ts writes one record (handle, name, when) to the browser's database clinx-schedule-designer when the switch is on, and deletes it on Forget this file."
+    },
+    {
+      "id": "C84",
+      "page": "/corrections/",
+      "text": "Under What is in the data, the privacy page said that the data comes from public filings that hospitals and health centers make to their states. Idaho and Minnesota keep the entities' filings confidential and publish a report of their own, which is what ClinX shows. The health center records come from HRSA. It says the 340B figures come from reports that states have made public, each filer's own report in some states and a report the state writes in others, and that the health center records come from HRSA.",
+      "source": "src/pages/privacy/index.astro; src/lib/states.ts (ID, ME, MN); src/pages/methods/index.astro (The records); the text it replaces, git show origin/main:src/pages/privacy/index.astro",
+      "check": "origin/main's page says 'The data comes from public filings that hospitals and health centers make to their states.' origin/main's states.ts says Idaho's law keeps the filings confidential and Minnesota's keeps the data the entities send nonpublic; Idaho, Maine and Minnesota are shown from a report the state's agency wrote; the health center records are HRSA's."
+    },
+    {
+      "id": "C85",
+      "page": "/corrections/",
+      "text": "The Scorecard, Idaho's page and the open list of reporting states said covered entities in Idaho and in Indiana report by April 1 each year. They say before April 1, as both laws do.",
+      "source": "src/lib/states.ts (ID and IN stands); the text it replaces, git show origin/main:src/lib/states.ts",
+      "check": "origin/main's ID stands says 'report by April 1 each year' and its IN stands 'Reports are due to the Department of Health by April 1 each year'. The saved law texts say 'Before April 1 of each year' (Idaho HB 136, Idaho Code 41-351(2); Indiana SB 118, IC 16-40-6-3(a)). The stands text is printed on /scorecard/, on /scorecard/id/ and in where_it_stands of 340b-reporting-states.json."
     }
   ]
 }

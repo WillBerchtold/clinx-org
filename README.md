@@ -9,7 +9,7 @@
 
 # clinx-org
 
-This is the code for [clinx.org](https://clinx.org), a free website of open healthcare data and small tools for clinics. So far the data covers the federal 340B drug program (what hospitals and health centers report to their states, the state laws, the bills, the federal notices and their dates) and the federally funded health centers (their yearly reports to HRSA, funding dates and shortage areas). The tools work on a report in your browser and keep the file on your computer.
+This is the code for [clinx.org](https://clinx.org), a free website of open healthcare data and small tools for clinics. So far the data covers the federal 340B drug program (the reports states have made public, the state laws, the bills, the federal notices and their dates) and the federally funded health centers (their yearly reports to HRSA, funding dates and shortage areas). The tools work on a report in your browser and keep the file on your computer.
 
 You do not need to be a programmer to find your way around here. This page explains what the site is, where its numbers come from and where each part lives. The deeper notes are in [`docs/`](docs/), one topic to a page.
 
@@ -61,7 +61,7 @@ A promise on a web page is easy to make. Each one below is kept by something tha
 | A claim count of 1 to 5 is never shown | The dataset leaves it out and the pages say "fewer than 6". The site refuses a dataset copy that holds one | `scripts/dataset-shape.mjs`, `scripts/check-drug-pages.mjs` |
 | The pages work with scripts turned off | Tables, charts and the contact form are plain HTML. Scripts only add sorting, search and menus | `src/scripts/` |
 | Money never picks up a rounding error | Amounts are whole cents, never decimal fractions | `src/lib/money.ts` |
-| Nothing is published by accident | Publishing needs a person to start it and type a confirmation. Every check runs first | `.github/workflows/publish.yml` |
+| Nothing is published by accident | The site is published after every merge to main, after a scheduled data refresh where that is switched on, and when a person starts a publish by hand and types a confirmation. Every check must pass first, and any change in the words or numbers readers see needs its review record (`reviews/README.md`), or nothing is published | `.github/workflows/publish.yml`, `.github/workflows/refresh.yml`, `.github/workflows/bills-refresh.yml` |
 
 ## A map of the folders
 

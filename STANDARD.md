@@ -19,9 +19,10 @@ See every part and type with real data at `/preview/standard/` (not listed, not 
    Fix until it prints "All checks pass". A missing part, a page without the side panel its section's
    pages carry, the same words in three places, and a claims-table row that is not on the page all
    fail here, before anyone reviews.
-5. **One full review**: a checker on a different model follows the review brief, confirms
-   the checks pass, checks the claims table and the page against each other, judges U1, U2, U4, D4 and Q1,
-   and reports every finding in one pass, each marked blocking or low.
+5. **One full review**: someone other than the builder confirms the checks pass, checks the claims
+   table and the page against each other, judges U1, U2, U4, D4 and Q1, and reports every finding in
+   one pass, each marked blocking or low. Before publishing, `npm run check:changes` lists the
+   sentences that changed, and the reviewer files one record for them (`reviews/README.md`).
 6. **At most one delta review**, and only when the full review had a blocking finding (see "How a
    review runs").
 
@@ -62,8 +63,8 @@ and the reviewer checks the list and the page against each other.
 Review rule, 2 December 2026, after the home page took five review rounds: structure and
 repetition are for scripts, accuracy is checked against a table, and a review is one pass.
 
-1. **One full review.** The reviewer reports every finding in a single pass, in the record's
-   `findings` list. Each is marked `blocking` or `low`.
+1. **One full review.** The reviewer reports every finding in a single pass. Each is marked
+   `blocking` or `low`.
 2. **Only four things block**: a false or unsupported claim; a broken layout (overlap, cut-off or
    unreadable content, sideways scroll, a part out of its place); an accessibility fault (contrast,
    keyboard, a missing name or caption, content lost with scripts off); a required part that is
@@ -88,7 +89,7 @@ check then fails if other pages of its section carry the panel.
 
 | Type | For | Required | Usual parts |
 |---|---|---|---|
-| hub | The home page, a section's front page | head | findings, KSplit with KLinks, the state map |
+| hub | The home page, a section's front page | head | KChoice, findings, KSplit with KLinks, the state map |
 | report | One state, one filer, one measure | head, findings, side panel | lead figure, tables, downloads |
 | record | One bill, law, notice, date, grant, year | head, side panel | KFacts, a picker of siblings, sections |
 | directory | A long list to search | head, side panel | KBar with KFilter, KLinks or KTable, the state map |
@@ -106,19 +107,26 @@ against. No page carries a correction note, a "Corrections" section or a link to
 
 Parts are in `src/components/kit/`, styles in `src/styles/kit.css`, types and helpers in `src/lib/kit.ts`.
 
+A rule goes in the narrowest sheet that serves it. The kit's sheets hold what every page with that part
+needs. A rule for one page, or for a few, goes in a sheet only those pages import, named for what it
+styles: `hc-records-find.css` holds the records list's finder, `cleaner-copy-chooser.css` Cleaner Copy's
+file step. A change to a sheet many pages load changes the look of each of those pages, though most of
+them need nothing new.
+
 | Part | Holds |
 |---|---|
 | `KPage` | The frame: head, findings, controls, lead figure, sections, downloads, side panel |
-| `KHead` | The trail, the title, why it matters, the named reader and what they use the page for, date, source. It may hold the page's findings as a `lead`: one figure large, two to four beside it, each with its sentence and source. A page with a lead has no `KFindings` |
+| `KHead` | The trail, the title, why it matters, the named reader and what they use the page for, date, source. It may hold the page's findings as a `lead`: one figure large, two to four beside it, each with its sentence and source. A page with a lead has no `KFindings`. Under the date, before the lead, it may hold what a reader checks next (`next`): the law, the next due date, the official source, a way to the page's list |
 | `KFindings` | Two to five figures, each linked to its source; "Calculated by ClinX" where ClinX did the sum |
 | `KSection` | A heading that says what the section shows, and its point in a sentence |
 | `KFigure`, `KTrend`, `KBars` | The lead chart in its frame, drawn on the server, with a note and source line |
-| `KTable` | Short headings, the agency's full titles in a key, one width for value columns, right-aligned tabular figures, a source line; on a phone, more than two value columns become a list of lines. A column may draw a bar beside each figure (`bar`: the cell's share of the column's largest value, or of 100), on the server. A column may be sortable (`sort`): the server draws one order, the table says which (`sorted`, checked against the rows at build time, shown as `aria-sort` and a mark on the heading), and the script turns the headings into buttons; on a phone, where a wide table has no heading row, one select sorts it. A cell may hold a link and a tag |
+| `KTable` | Short headings, the agency's full titles in a key, one width for value columns, right-aligned tabular figures, a source line; on a phone, more than two value columns become a list of lines. A column may draw a bar beside each figure (`bar`: the cell's share of the column's largest value, or of 100), on the server. A column may be sortable (`sort`): the server draws one order, the table says which (`sorted`, checked against the rows at build time, shown as `aria-sort` and a mark on the heading), and the script turns the headings into buttons; on a phone, where a wide table has no heading row, one select sorts it. A cell may hold a link and a tag. Where a name and a figure open different things, a line above the table says what each opens (`opens`), and a linked figure may carry its full name for a screen reader, page included (`label`); on a phone a linked figure is a 44 px target |
 | `KSideNav` | The way back, the sibling pages, the parts of the page |
 | `KBar`, `KPicker`, `KFilter` | The controls: one family, one height. A picker is links to pages. The filter is a search box, up to two selects or one group of radio buttons (two to four choices beside "All"), a Clear button and a live count ("Showing 42 of 310 files"); it narrows a `KLinks` list or the rows of a `KTable` by their text and their `facets`, and is drawn only when its script runs |
 | `KNoted` | Any block with a note one fixed gap below it |
 | `KDownloads` | Named, dated files, and one sentence that the files keep figures as filed. A file may carry its `sha256`, shown as one fixed-width line under it; a long list is split into `groups`, each with a heading and a note. A file's row and a group's heading may carry an address (`id`) for links from other pages, each used once on the page; a row reached by its address is marked with an edge. A group's heading may link to the page of this site that tells more of its files (`href`) |
 | `KLinks`, `KSplit`, `KFacts` | Ruled rows of links; words beside what they point at; the facts of one record |
+| `KChoice` | Two to four main choices. Each card is one link, led by a sample drawn from the destination’s data, with its name, one sentence and a named action. The first card leads the group. The link’s name is its action, which names the card’s subject; its sentence and the sample’s text (its caption and drawing’s text equivalent) are the link’s description. |
 | `KActions` | One to three links drawn as buttons, the first the main one. One height; on a phone each takes the row |
 | `KTag`, `KTagKey` | A small label on a thing ("Draft", "Estimated", "Firm", a bill's status) in one of four tones, and the one line that says what each tag on the page means. A row of `KLinks` and a value of `KFacts` take a `tag` |
 | `KCode` | An address, a command or a snippet to copy: fixed-width, wraps inside its frame, labelled. The Copy button is drawn only when its script runs. A word or two of code in a sentence or a cell is `<code>` (a table cell says `mono`) |
@@ -136,10 +144,16 @@ Parts are in `src/components/kit/`, styles in `src/styles/kit.css`, types and he
 | `KPager` | At the end of a record: the record before and the record after, each named, and a link to the list they belong to. At the first or last record that side stays empty |
 | `KDoc` | An outside document in its own words: a section of a markdown file ClinX publishes unchanged. Paragraphs, sub-headings and lists are running text; each markdown table is a `KTable` whose title is spoken, not shown (`quiet`), because the document's own line leads into it, and whose source line names the document. The part carries the file's path (`data-k-doc`), and the page says once, above the first of them, whose document it is |
 | `KQuote` | A quotation from an outside document: its words exactly as it printed them, one paragraph for each of the document's, set behind a rule with no quotation marks of the page's own and no box; a line the document sets as a title is set strong. Under the words, one gap below, the source line: the document's name as a link to it (a PDF or a page), where in it the words stand when the page says so (a page number, a section), and the document's date. The part carries the document's address (`data-k-quote`). The words are a `<blockquote>`, and the source line is the page's own text |
+| `KSearch` | The site search box in a page (`/search/`): a label, one box with Clear, the line that says the search stays in the browser, and the results under it, grouped. Drawn only when its script runs; with scripts off the page's lists of links are the search. Nothing is sent: the box is matched in the browser against an index built with the site. Any link to `/search/` marked `data-search-open` opens the same search in a dialog on pages that carry its script |
 | `KImage`, `KPerson` | A picture in a fixed shape (square, portrait, wide) with required alt text, its stored size and `srcset`; a logo is shown `whole`, at one small size (`size="mark"`) and, when it is drawn in light colours, on a ground that is dark in both themes (`ground="dark"`); a person as one ruled block: portrait, role and name, one to four facts, one to three actions |
 
 Rules of the kit:
 
+- Use cards for two to four main choices and ruled rows for lists, even short ones. Each
+  `KChoice` sample is a server-rendered component with a text equivalent and no links or controls.
+  Show at most one dated figure with its source per card. Give the samples different shapes and
+  align the names, sentences and actions across a row. Pointer hover and keyboard focus pick out
+  the relevant part of the sample within 150 ms, instantly with reduced motion.
 - Spacing, radii and colours are tokens only (`src/styles/tokens.css`). Blocks have no margins; the
   parent sets the gap. Five gaps exist: section `--s7`, block `--s6`, part `--s4`, note `--s3`, line `--s2`.
 - No `style=` on a tag (the site's content policy refuses it) and no page stylesheet on a kit page.
@@ -202,7 +216,7 @@ fails. "Eye" means the reviewer judges it.
 | U5 no dump | Kit: `KSection`, `KTable` and `KFigure` require a title and take a `point` | Every section and table has its point filled in |
 | S1 one spacing scale | Kit: gaps come from the five gap tokens. Check: tokens only in kit styles; computed paddings, gaps and vertical margins are steps of the scale | Check passes |
 | S2 notes sit evenly | Kit: every note is drawn by a part, one `--k-gap-note` below its block. Check: all note gaps on the page are equal | Check passes |
-| S3 one page form | Kit: `KPage` places every part; lists are ruled rows, not boxes; `KSplit` columns start at the top | The page uses no layout of its own |
+| S3 one page form | Kit: `KPage` places every part; cards are for two to four main choices, lists are ruled rows; `KSplit` columns start at the top | The page uses no layout of its own |
 | T1 no sideways scroll | Check: `scrollWidth` is no wider than the window at 375 and 1366 px, and no block scrolls on its own | Check passes |
 | T2 designed tables | Kit: `KTable` | Every table is a `KTable` (the check fails on a bare `<table>`) |
 | D1 dollar figures as filed | Kit: `usd()` for the figures ClinX computes; a filed figure is shown as filed. Check: no dollar figure with more than two decimals ("$9,764.98509282327"), unless it stands inside an outside document (`KDoc`) or the quoted words of a quotation (`KQuote`) as that document printed it. The source line of a quotation is checked | Check passes |
@@ -259,6 +273,7 @@ fails. "Eye" means the reviewer judges it.
 | `scorecard/laws-compared/index` | report |
 | `scorecard/oh/[slug]` | report |
 | `scorecard/oh/index` | report |
+| `search/index` | directory |
 | `sponsors/index` | story |
 | `terms/index` | story |
 | `tools/cleaner-copy/index` | tool |
@@ -277,11 +292,9 @@ fails. "Eye" means the reviewer judges it.
 
 ## Keeping the standard
 
-- A new part or a change to a part is design work: it goes through a page review of the reference
-  template (`preview/standard/[...type]`), which shows every part.
-- The kit's files are in the review hash of each template that uses them. Once more than 25 templates
-  use them, the gate's own test asks for them to be listed in `SHARED_FILES`
-  (`scripts/check-page-reviews.mjs`); from then on a change to the kit is a shared-unit review.
+- A new part or a change to a part is design work: it is reviewed on the reference template
+  (`preview/standard/[...type]`), which shows every part, with before-and-after pictures of the six
+  sample pages (`reviews/tools/shoot.mjs`).
 - Owed, outside this standard for now: `src/styles/state-map.css` and the shared `.btn`, `.seg` and
   chip styles in `src/styles/layout.css` still carry spacing that is not on the scale. The kit sets
-  them right inside a kit page; moving the fix into the shared files is one shared-unit review.
+  them right inside a kit page; moving the fix into the shared files is one review of the pictures.

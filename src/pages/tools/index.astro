@@ -1,62 +1,28 @@
 ---
-/**
- * The front page of the tools: a hub page of the design standard (STANDARD.md), built only from the kit.
- * One ruled row for each tool, in the order of TOOL_LINKS, and one for the working demo.
- */
 import KPage from '../../components/kit/KPage.astro';
 import KHead from '../../components/kit/KHead.astro';
-import KSection from '../../components/kit/KSection.astro';
+import KSplit from '../../components/kit/KSplit.astro';
 import KLinks from '../../components/kit/KLinks.astro';
-import { TOOL_LINKS, numberWordCap } from '../../lib/site';
-import { must } from '../../lib/kit';
-
-/** What each tool works on, and what it gives back, by its address. */
-const about: Record<string, { kind: string; say: string }> = {
-  '/tools/schedule-designer/': {
-    kind: 'Template week',
-    say: 'A template week for each person in a clinic, with the appointments and hours counted as you build it.',
-  },
-  '/tools/cleaner-copy/': {
-    kind: 'Workbooks and CSV files',
-    say: 'A copy of your report with the same sheets, headings and formulas, and randomized values in the columns you choose.',
-  },
-  '/tools/file-check/': {
-    kind: 'Workbooks and CSV files',
-    say: 'A list of what in your report will trip up a script or a pivot table, with the cells each thing is in and what to do about it.',
-  },
-};
-
-/** Every tool has its row: a tool named in TOOL_LINKS with no sentence here stops the build. */
-const tools = TOOL_LINKS.map((t) => {
-  const a = about[t.href];
-  must(a !== undefined, `/tools/: ${t.label} is in TOOL_LINKS and has no row on the Tools page`);
-  return { href: t.href, title: t.label, say: a!.say, meta: a!.kind };
-});
-
-const demo = {
-  href: '/writing/no-phi/demo/',
-  title: 'Totals from a sample file',
-  say: 'Reads an invented sample claims file in your browser and shows the totals. It also shows its count of requests, taken from the browser\'s record of what the page has loaded.',
-  meta: 'Working demo',
-};
-
-const heading = `${numberWordCap(tools.length)} ${tools.length === 1 ? 'tool' : 'tools'} and a working demo`;
+import ToolChoices from '../../components/choices/ToolChoices.astro';
 ---
 
-<KPage type="hub" title="Tools" crumbs={[{ name: 'Tools', path: '/tools/' }]} description="For clinic managers and analysts who build a week's schedule or prepare a report file. Each tool runs in the browser, and the file stays on the computer.">
+<KPage type="hub" title="Tools" crumbs={[{ name: 'Tools', path: '/tools/' }]} description="Plan a clinic schedule or prepare a report file. Each tool runs in the browser, and the file stays on the computer.">
   <KHead
     slot="head"
+    compact
     title="Tools"
     trail={[{ label: 'ClinX', href: '/' }, { label: 'Tools' }]}
-    why="Each tool runs in the browser, and the file stays on the computer."
-    reader="Clinic managers and analysts who build a week's schedule or prepare a report file"
-    use="use this page to open the tool for that job."
+    reader="Clinic teams"
+    use="can try the samples first."
+    why="Your files stay on your computer."
   />
-
-  <KSection id="tools" title={heading}>
-    <KLinks label="The tools" rows={[...tools, demo]} />
-    <div class="k-prose">
-      <p>How a file stays on the computer is under <a href="/writing/">Writing</a>.</p>
-    </div>
-  </KSection>
+  <ToolChoices />
+  <KSplit id="demo" title="How files stay on your computer">
+    <Fragment slot="say"><p>Each tool runs in your browser. You can check what the page sends while you work.</p></Fragment>
+    <KLinks label="Demo and guides" rows={[
+      { href: '/writing/no-phi/demo/', title: 'Totals from a sample file', say: 'See the totals from a sample claims file and a count of requests the page made.', meta: 'Working demo' },
+      { href: '/writing/check-a-page/', title: 'Check a page for yourself', meta: 'Guide' },
+      { href: '/writing/no-phi/', title: 'How a tool reads a file in your browser', meta: 'Writing' },
+    ]} />
+  </KSplit>
 </KPage>

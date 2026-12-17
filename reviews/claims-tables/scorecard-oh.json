@@ -209,6 +209,76 @@
       "text": "The payer's cells in each workbook's Aggregate Payments Received tables; for drugs administered, the table headed TOTAL",
       "source": "src/components/WorkbookStatePage.astro payers: sumCells over (ch.paid, payer line) for the three CHANNELS; line_items.csv labels as in C27.",
       "check": "The payer table's Payments received column adds the payer lines of in_house_payments_received, contract_payments_received and administered_payments_total."
+    },
+    {
+      "id": "C31",
+      "page": "/scorecard/oh/",
+      "text": "Find a workbook",
+      "source": "src/components/WorkbookStatePage.astro (KActions in the head's next slot)",
+      "check": "The link is #filers, the section with the filter and the table of workbooks."
+    },
+    {
+      "id": "C32",
+      "page": "/scorecard/oh/",
+      "text": "The law: Ohio Revised Code 3701.88",
+      "source": "src/lib/states.ts (STATE_REGISTRY.OH.sources, the first: the law)",
+      "check": "The row links to https://codes.ohio.gov/ohio-revised-code/section-3701.88."
+    },
+    {
+      "id": "C33",
+      "page": "/scorecard/oh/",
+      "text": "A law on the books, not a bill. Opens its text on the state's own site.",
+      "source": "src/components/scorecard/ReportChecks.astro",
+      "check": "codes.ohio.gov is the state's code site; the laws table lists the section as enacted law (/laws/oh/)."
+    },
+    {
+      "id": "C34",
+      "page": "/scorecard/oh/",
+      "text": "Next report due: 1 July 2027",
+      "source": "src/data/bills/340b-events.json via src/lib/report-year.ts (nextDue): the first 'report due' row for the state on or after the table's retrieved day (oh-report-due-2027-07-01-covered-entities)",
+      "check": "The first Ohio 'report due' row on or after 2026-12-14."
+    },
+    {
+      "id": "C35",
+      "page": "/scorecard/oh/",
+      "text": "Opens Ohio on the 340B calendar, with the report that is due and the law it is under.",
+      "source": "src/components/scorecard/ReportChecks.astro; src/data/bills/340b-events.json via src/lib/report-year.ts (nextDue): the first 'report due' row for the state on or after the table's retrieved day",
+      "check": "The link is /calendar/oh/; its row for that day gives the report and the law it is under (the table's what column)."
+    },
+    {
+      "id": "C36",
+      "page": "/scorecard/oh/",
+      "text": "Official source: The department's collection of the reports",
+      "source": "src/lib/states.ts (STATE_REGISTRY.OH.sources, the second)",
+      "check": "The row links to the Department of Health's collection the workbooks were retrieved from."
+    },
+    {
+      "id": "C37",
+      "page": "/scorecard/oh/",
+      "text": "Where the state makes public what this page reads.",
+      "source": "ClinX's statement",
+      "check": "The workbooks this page adds and lists were retrieved from that collection (the source line of each table)."
+    },
+    {
+      "id": "C38",
+      "page": "/scorecard/oh/",
+      "text": "A name opens that workbook's page on ClinX, with the cells read from it.",
+      "source": "src/components/WorkbookStatePage.astro (the name cell's href is the workbook's path)",
+      "check": "Open a name: /scorecard/oh/<workbook>/, which shows the workbook's cells. The amounts in the table are not links."
+    },
+    {
+      "id": "C39",
+      "page": "/scorecard/oh/",
+      "text": "How the figures were read",
+      "source": "ClinX's statement",
+      "check": "The heading of the disclosure in Read it with care."
+    },
+    {
+      "id": "C40",
+      "page": "/scorecard/oh/",
+      "text": "Each cell was read from the workbook twice, by two different programs, and the two reads were compared cell by cell.",
+      "source": "src/data/dataset/METHODS.md, section 3, Workbooks (Ohio)",
+      "check": "Methods: the first read is workbook.py, the second LibreOffice; both compared cell by cell."
     }
   ]
 }

@@ -791,7 +791,9 @@ code {
   }
 }
 
-/* Back to the start of the page, from anywhere well down it. */
+/* Back to the start of the page, from anywhere well down it. It floats only where the window is wide enough
+   for it to sit in the margin beside the page (75rem page, 2.5rem gutters, the button and a gap on each side);
+   anywhere narrower it would cover the page's own links, so the footer's link is the way back. */
 .to-top {
   position: fixed;
   z-index: 25;
@@ -815,6 +817,11 @@ code {
   transform: translateY(0.75rem);
   transition: opacity 0.25s, transform 0.25s var(--ease), visibility 0s 0.25s, box-shadow 0.2s;
 }
+@media (max-width: 92.99rem) {
+  .to-top {
+    display: none;
+  }
+}
 .to-top.is-on {
   visibility: visible;
   opacity: 1;
@@ -835,6 +842,9 @@ code {
   transform: translateY(-2px);
 }
 .foot-top {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control);
   font-weight: 600;
 }
 
@@ -2310,6 +2320,7 @@ th[aria-sort='descending'] button::after {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
+  align-items: center;
   gap: var(--s2) var(--s5);
   margin-top: var(--s6);
   padding-top: var(--s5);

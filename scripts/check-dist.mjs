@@ -7,6 +7,7 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { printedHcWords, withoutPrintedHcWords } from './hc/printed-words.mjs';
 import { SECURITY_TXT_PATH, securityTxtProblems, securityTxtSiteLinks } from './security-txt.mjs';
+import { AHEAD, RULES_FILE, aheadProblems, budgetFor, cachingProblems, fetchedAhead, linkTo, pageRequests, speculationProblems } from './speed-rules.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = resolve(process.argv[2] ?? join(root, 'dist'));
@@ -565,16 +566,21 @@ else {
     // The page's kind sections: <section id="<group>"> holds one row per state, its title the state's name.
     const unescape = (t) => t.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
     const kindRows = new Map();
+    const kindMeta = new Map();
     for (const m of scorecard.matchAll(/<section\b[^>]*\bid="([a-z-]+)"[^>]*>([\s\S]*?)<\/section>/g)) {
       if (!REPORTING_GROUP_IDS.includes(m[1])) continue;
       const rows = /<ul class="k-rows"[^>]*>([\s\S]*?)<\/ul>/.exec(m[2])?.[1] ?? '';
       kindRows.set(m[1], [...rows.matchAll(/<span class="k-row-main"><strong>([^<]+)<\/strong>/g)].map((r) => unescape(r[1])));
+      for (const r of rows.matchAll(/<span class="k-row-main"><strong>([^<]+)<\/strong><\/span><span class="k-row-meta">([^<]*)</g)) kindMeta.set(unescape(r[1]), unescape(r[2]));
     }
     if (scorecard && kindRows.size !== REPORTING_GROUP_IDS.length) fail(where, `the Scorecard page has ${kindRows.size} kind sections, not ${REPORTING_GROUP_IDS.length}`);
     const seenStates = new Set();
     for (const st of doc.states ?? []) {
       const at = `${where}: ${st.state}`;
-      if (JSON.stringify(Object.keys(st)) !== JSON.stringify(['state', 'name', 'group', 'on_clinx', 'what_is_public', 'where_it_stands', 'scorecard_url', 'sources'])) fail(at, 'the fields are not the agreed ones');
+      if (JSON.stringify(Object.keys(st)) !== JSON.stringify(['state', 'name', 'group', 'state_report_posted', 'on_clinx', 'read_on', 'what_is_public', 'where_it_stands', 'scorecard_url', 'sources'])) fail(at, 'the fields are not the agreed ones');
+      if (typeof st.state_report_posted !== 'boolean') fail(at, 'state_report_posted is not true or false');
+      else if (st.on_clinx && !st.state_report_posted) fail(at, 'on_clinx is true for a state that has posted no report');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(st.read_on ?? '') || st.read_on > doc.updated) fail(at, 'read_on is not a day on or before "updated"');
       if (!/^[A-Z]{2}$/.test(st.state ?? '') || seenStates.has(st.state)) fail(at, 'not a two-letter state code, or listed twice');
       seenStates.add(st.state);
       if (!REPORTING_GROUP_IDS.includes(st.group)) fail(at, `unknown group ${st.group}`);
@@ -587,6 +593,9 @@ else {
       } else if (st.scorecard_url !== null) fail(at, 'scorecard_url must be null where the Scorecard holds no figures');
       if (!Array.isArray(st.sources) || st.sources.length === 0 || st.sources.some((x) => !text(x.label) || !/^https:\/\/\S+$/.test(x.url ?? ''))) fail(at, 'sources need a label and an https address');
       if (!(kindRows.get(st.group) ?? []).includes(st.name)) fail(at, `is not shown on the Scorecard page under its kind (${st.group})`);
+      // The page's row and the file are written from one entry: a state that has posted a report the Scorecard does not hold says so on its row, and no other does.
+      const meta = kindMeta.get(st.name);
+      if (scorecard && meta !== undefined && !st.on_clinx && /posted by the state/.test(meta) !== st.state_report_posted) fail(at, `the Scorecard row says "${meta}", which disagrees with state_report_posted ${st.state_report_posted}`);
     }
     // The other way: every state the Scorecard page shows under a kind is in the file, under that kind.
     for (const [group, names] of kindRows) for (const name of names) if (!(doc.states ?? []).some((st) => st.name === name && st.group === group)) fail(where, `${name} is on the Scorecard page under ${group} but not in the file under it`);
@@ -708,6 +717,12 @@ for (const f of files) if (statSync(f).size > MAX_FILE_BYTES) fail(urlOf(f), `is
   }
 }
 
+// The site's dot folder: both files a scheduled publish must carry over (an upload that drops hidden
+// files loses them, and the live addresses answer 404).
+for (const where of ['.well-known/security.txt', '.well-known/mcp-registry-auth']) {
+  if (!existsSync(join(dist, where))) fail(where, 'is not in the built site; it comes from public/.well-known/');
+}
+
 // Every state's 340B report page in the Scorecard (/scorecard/<two letters>/) is titled the same way, in the window's
 // title and in its heading: "<State> 340B report" (src/lib/state-report-title.ts). A state added later is held to it too.
 {
@@ -756,7 +771,7 @@ for (const { page, target } of links) {
 
 // The About page says what is on the site. It must link every page the main menu links and every tool,
 // so a section or a tool added later cannot be left out of it. The home page and About itself are not
-// expected there.
+// expected there, nor the header's Search link: it finds a page, it is not a part of the site to describe.
 {
   const aboutPath = join(dist, 'about', 'index.html');
   if (!existsSync(aboutPath)) fail('/about/', 'missing from the build');
@@ -765,7 +780,7 @@ for (const { page, target } of links) {
     const header = /<header\b[\s\S]*?<\/header>/.exec(about)?.[0] ?? '';
     const main = /<main\b[\s\S]*?<\/main>/.exec(about)?.[0] ?? '';
     const hrefs = (html) => new Set([...html.matchAll(/href="(\/[^"#]*)(?:#[^"]*)?"/g)].map((m) => m[1]));
-    const inMenu = [...hrefs(header)].filter((h) => h !== '/' && h !== '/about/');
+    const inMenu = [...hrefs(header)].filter((h) => h !== '/' && h !== '/about/' && h !== '/search/');
     const toolsDir = join(dist, 'tools');
     const toolPages = existsSync(toolsDir)
       ? readdirSync(toolsDir).filter((name) => existsSync(join(toolsDir, name, 'index.html'))).map((name) => `/tools/${name}/`)
@@ -794,6 +809,83 @@ for (const { page, target } of links) {
     const html = existsSync(pagePath) ? readFileSync(pagePath, 'utf8') : '';
     if (!html.includes(copy.sha256)) fail(`/tools/${key}/`, 'the page does not print the fingerprint of its saved copy');
     if (!html.includes(`href="${copy.file}" download="${copy.savedAs}"`)) fail(`/tools/${key}/`, 'the page does not offer its saved copy under the name on record');
+  }
+}
+
+// Moving between pages stays fast (scripts/speed-rules.mjs): the build's named files are kept for a
+// year and nothing else is; the rules for fetching a page ahead leave out every page that promises
+// no request follows opening a file, and every file that is not a page; and no page grows past the
+// ceiling for its kind.
+{
+  const headersText = existsSync(headersPath) ? readFileSync(headersPath, 'utf8') : '';
+  const astroDir = join(dist, '_astro');
+  const astroNames = existsSync(astroDir) ? readdirSync(astroDir) : [];
+  for (const p of cachingProblems(headersText, astroNames)) fail('caching', p);
+  const rulesPath = join(dist, RULES_FILE.slice(1));
+  if (!existsSync(rulesPath)) fail(RULES_FILE, 'missing from the build');
+  else {
+    let rules = null;
+    try {
+      rules = JSON.parse(readFileSync(rulesPath, 'utf8'));
+    } catch {
+      fail(RULES_FILE, 'is not valid JSON');
+    }
+    if (rules) {
+      for (const p of speculationProblems(rules, headersText)) fail(RULES_FILE, p);
+      try {
+        // Every file of the built site that is not an ordinary reading page must be out of reach.
+        for (const file of files) {
+          const url = urlOf(file);
+          // The host reads these two files as its own settings and never serves them.
+          if (url === '/_headers' || url === '/_redirects') continue;
+          const isPage = url.endsWith('/index.html');
+          const path = isPage ? url.slice(0, -'index.html'.length) : url;
+          const ordinary = isPage && !/^\/(tools|writing\/no-phi|writing\/check-a-page|contact|search|preview)\//.test(path);
+          if (!ordinary && (fetchedAhead(rules, linkTo(path)) || fetchedAhead(rules, linkTo(path, { marked: true })))) fail(RULES_FILE, `would fetch ${path} ahead`);
+        }
+      } catch (e) {
+        fail(RULES_FILE, `could not be read: ${e.message}`);
+      }
+    }
+  }
+  // The links a few pages mark once loaded, fetched at once: each page and each target must be
+  // built, and each target linked from the page's content, where the script looks for it.
+  for (const p of aheadProblems()) fail('src/lib/fetch-ahead.json', p);
+  for (const [page, urls] of Object.entries(AHEAD)) {
+    const at = join(dist, page.slice(1), 'index.html');
+    if (!existsSync(at)) {
+      fail('src/lib/fetch-ahead.json', `${page} is not a page of the build`);
+      continue;
+    }
+    const html = readFileSync(at, 'utf8');
+    const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
+    for (const url of urls) {
+      if (!existsSync(join(dist, url.slice(1), 'index.html'))) fail('src/lib/fetch-ahead.json', `${url} is not a page of the build`);
+      // An HTML link: links drawn inside an SVG map do not count for the browser's rules.
+      const outsideSvg = main.replace(/<svg\b[\s\S]*?<\/svg>/g, '');
+      if (!outsideSvg.includes(`href="${url}"`)) fail('src/lib/fetch-ahead.json', `${page} has no HTML link to ${url} in its content`);
+    }
+  }
+  for (const file of htmlFiles) {
+    const url = urlOf(file);
+    if (!url.endsWith('/index.html') && url !== '/404.html') continue;
+    const path = url.endsWith('/index.html') ? url.slice(0, -'index.html'.length) : url;
+    const html = readFileSync(file, 'utf8');
+    const budget = budgetFor(path);
+    const kb = Buffer.byteLength(html) / 1024;
+    if (kb > budget.kb) fail(path, `the page is ${kb.toFixed(0)} KB of HTML, over the ceiling of ${budget.kb} KB for its kind (scripts/speed-rules.mjs)`);
+    const asks = pageRequests(html);
+    if (asks > budget.requests) fail(path, `the page asks for ${asks} files as it loads, over the ceiling of ${budget.requests} for its kind (scripts/speed-rules.mjs)`);
+  }
+  // The search box's output is filled only by its script, from what is typed. The standard's check
+  // skips its text for that reason (scripts/check-standard.mjs), so a built page must hold none there.
+  for (const file of htmlFiles) {
+    const html = readFileSync(file, 'utf8');
+    if (!html.includes('data-k-search-out')) continue;
+    for (const m of html.matchAll(/<([a-z]+)\b([^>]*)\bdata-k-search-out\b([^>]*)>([\s\S]*?)<\/\1>/g)) {
+      if (m[4].trim() !== '') fail(urlOf(file), 'the search box\'s output holds text as built; it is filled only by its script');
+    }
+    if (!/<[a-z]+\b[^>]*\bdata-k-search-out\b[^>]*>\s*<\//.test(html)) fail(urlOf(file), 'the search box\'s output is not an empty element');
   }
 }
 

@@ -2,7 +2,8 @@
  * Getting around a long page. Progressive enhancement only: without this file the contents list near the
  * top of a page is plain links and the footer carries a link back to the start of the page.
  *
- * - `[data-to-top]` (every page): a button at the bottom corner, shown once the reader is well down the page.
+ * - `[data-to-top]` (every page): a button at the bottom corner, shown once the reader is well down the page, on
+ *   windows wide enough for it to sit beside the page (layout.css). The footer's link stays on every width.
  * - `[data-page-bar]` (pages with a contents list, see OnPage.astro): a slim bar fixed to the top of the
  *   window, shown once the contents list has scrolled away. It names the part being read and opens a menu
  *   of all parts.
@@ -102,12 +103,10 @@ function queue(): void {
   });
 }
 
-if (toTop) {
-  toTop.hidden = false;
-  // The button does the footer link's job: one way back is enough on screen.
-  const footLink = document.querySelector<HTMLElement>('.foot-top');
-  if (footLink) footLink.hidden = true;
-  toTop.addEventListener('click', (event) => {
+// The footer's link is always there (the floating button shows only on wide windows); both go back the same way.
+for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-to-top], .foot-top')) {
+  if (link === toTop) link.hidden = false;
+  link.addEventListener('click', (event) => {
     event.preventDefault();
     goToStart();
     document.querySelector<HTMLElement>('#main')?.focus({ preventScroll: true });

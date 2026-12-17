@@ -29,6 +29,8 @@
 //        under what it explains, the same everywhere on the page.
 //     7. Text contrast is at least 4.5:1 (3:1 for large text) in both schemes.
 //     8. Every figure on the page is there with scripts off.
+//     9. The footer's Back to top link is shown, and the floating one covers no link or control (TO_TOP),
+//        also at 1600 px, where a wide window leaves the page's column with a margin of its own.
 //     --only /scorecard/   checks the kit pages under one path. --all checks every kit page; without it,
 //     up to three pages of each section and type are opened.
 //     Parts inside data-k-legacy (not yet on the kit) are skipped by 5 to 7 and listed as owed.
@@ -253,10 +255,36 @@ const MEASURE = ({ spacing, radii, control }) => {
     if (ratio < (big ? 3 : 4.5)) add(out.contrast, `${sel(el)} "${(el.textContent || el.placeholder || '').trim().slice(0, 30)}" has contrast ${Math.round(ratio * 100) / 100}:1`);
   }
 
-  // The text, without the status line of a filter (it counts what a script narrowed, and is not content).
+  // The text, without the status line of a filter (it counts what a script narrowed, and is not content),
+  // nor what a search box draws from what is typed in it (its results, examples and messages).
   const copy = kit.cloneNode(true);
-  copy.querySelectorAll('[data-k-count], script, style').forEach((el) => el.remove());
+  copy.querySelectorAll('[data-k-count], [data-k-search="page"] > [data-k-search-out], script, style').forEach((el) => el.remove());
   out.text = copy.textContent;
+  return out;
+};
+
+// 9. The way back to the top never covers the page: the footer's link is shown, and where the floating
+// button shows, no link or control of the page is under it at any point of a scroll down the page.
+// With scripts off nothing moves the button and no frame callback runs, so the scroll is not waited on (wait false).
+const TO_TOP = async (wait) => {
+  const out = [];
+  const foot = document.querySelector('.foot-top');
+  if (!foot || foot.offsetParent === null) out.push("the footer's Back to top link is not shown");
+  const button = document.querySelector('.to-top');
+  if (!button) return out;
+  const controls = [...document.querySelectorAll('a[href], button, input, select, textarea, summary')].filter((el) => el !== button && !button.contains(el));
+  const height = document.documentElement.scrollHeight;
+  const step = Math.max(40, Math.ceil(height / 80));
+  for (let y = 0; y < height && out.length < 3; y += step) {
+    window.scrollTo(0, y);
+    if (wait) await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    const style = getComputedStyle(button);
+    if (style.display === 'none' || style.visibility !== 'visible') continue;
+    const b = button.getBoundingClientRect();
+    const under = controls.find((el) => [...el.getClientRects()].some((r) => r.width > 0 && r.right > b.left && r.left < b.right && r.bottom > b.top && r.top < b.bottom));
+    if (under) out.push(`the floating Back to top button covers "${(under.textContent ?? '').trim().slice(0, 40)}" at scroll ${y}`);
+  }
+  window.scrollTo(0, 0);
   return out;
 };
 
@@ -315,7 +343,7 @@ if (toolsFolder) {
           if (m.wide) fail(where, `scrolls sideways: the page is ${m.wide.scrollWidth} px wide in a ${m.wide.window} px window (${m.wide.first})`);
           for (const message of [...m.scrollers, ...m.contrast]) fail(where, message);
           if (scheme === 'light') {
-            for (const message of [...m.radii, ...m.controls, ...m.spacing, ...m.notes]) fail(where, message);
+            for (const message of [...m.radii, ...m.controls, ...m.spacing, ...m.notes, ...(await page.evaluate(TO_TOP, true))]) fail(where, message);
             for (const message of errors) fail(where, `the browser reports an error: ${message.slice(0, 160)}`);
           }
           m.legacy.forEach((name) => owed.add(name));
@@ -323,10 +351,19 @@ if (toolsFolder) {
           await context.close();
         }
       }
+      // A wide window, light only: just the floating Back to top button, which sits by the window's edge.
+      {
+        const context = await browser.newContext({ viewport: { width: 1600, height: 900 }, colorScheme: 'light', deviceScaleFactor: 1 });
+        const page = await context.newPage();
+        await page.goto(base + p.url, { waitUntil: 'networkidle' });
+        for (const message of await page.evaluate(TO_TOP, true)) fail(`${p.url} at 1600 px, light`, message);
+        await context.close();
+      }
       const context = await browser.newContext({ viewport: { width: 1366, height: 900 }, javaScriptEnabled: false });
       const page = await context.newPage();
       await page.goto(base + p.url, { waitUntil: 'load' });
       const m = await page.evaluate(MEASURE, { spacing: SPACING_PX, radii: RADII_PX, control: CONTROL_PX });
+      for (const message of await page.evaluate(TO_TOP, false)) fail(`${p.url} with scripts off`, message);
       await context.close();
       const off = numbers(m.text);
       const missing = [...numbers(textWithScripts)].filter((n) => !off.has(n));
@@ -336,7 +373,7 @@ if (toolsFolder) {
     await browser.close();
     server.close();
   }
-  if (problems.length === 0) console.log(`check-standard: in a browser, ${chosen.length} kit page(s) at 375 and 1366 px, light and dark, and with scripts off.${owed.size > 0 ? ` Not yet on the kit, skipped: ${[...owed].join(', ')}.` : ''}`);
+  if (problems.length === 0) console.log(`check-standard: in a browser, ${chosen.length} kit page(s) at 375 and 1366 px, light and dark, at 1600 px for the Back to top button, and with scripts off.${owed.size > 0 ? ` Not yet on the kit, skipped: ${[...owed].join(', ')}.` : ''}`);
 }
 
 if (problems.length > 0) {

@@ -87,9 +87,9 @@
     {
       "id": "C13",
       "page": "/scorecard/",
-      "text": "Idaho's law has covered entities report by April 1 each year and keeps those filings confidential. Before November 15 each year the State Controller publishes a report of the figures added together. What is public is that report.",
+      "text": "Idaho's law has covered entities report before April 1 each year and keeps those filings confidential. Before November 15 each year the State Controller publishes a report of the figures added together. What is public is that report.",
       "source": "src/lib/states.ts (stands)",
-      "check": "Sample of a state's 'the law and where it stands' text (stands, here Idaho), printed as typed in the table inside its kind's disclosure (column 'Who reports, to whom, and what is published', the registry's own description of the field). Unchanged."
+      "check": "Sample of a state's 'the law and where it stands' text (stands, here Idaho), printed as typed in the table inside its kind's disclosure. The law's text (Idaho Code 41-351, as enacted by HB 136) says 'Before April 1 of each year' and 'Before November 15 of each year'."
     },
     {
       "id": "C14",
@@ -108,9 +108,9 @@
     {
       "id": "C16",
       "page": "/scorecard/",
-      "text": "The states were read from each state's law and the state's own pages between 11 and 16 November 2026.",
-      "source": "src/lib/states.ts (REGISTRY_READ_ON and the registry comment)",
-      "check": "Same dates as the old source line."
+      "text": "The states were read from each state's law and the state's own pages between 11 November 2026 and 16 December 2026.",
+      "source": "src/lib/states.ts (REGISTRY_FIRST_READ, REGISTRY_READ_ON, readOn of each entry)",
+      "check": "REGISTRY_FIRST_READ (2026-11-11) and REGISTRY_READ_ON, the latest readOn in src/lib/states.ts: Indiana's sources were read again on 16 December 2026; the other entries were read between 11 and 16 November 2026."
     },
     {
       "id": "C17",
@@ -180,7 +180,7 @@
       "page": "/scorecard/",
       "text": "Statewide totals",
       "source": "src/lib/scorecard-map.ts (SCORECARD_MAP_KEY, scorecardTile); src/lib/states.ts (REPORTING_GROUPS)",
-      "check": "Key label for the ink in dots: the live states of the group state-totals (ID, ME). Hawaii and Indiana are in that group by law but have no report, so they are drawn with the dashed edge, not in dots."
+      "check": "Key label for the ink in dots: the live states of the group state-totals (ID, ME). Hawaii and Indiana are in that group by law and are not in the scorecard (Hawaii has no report yet; Indiana's report of 15 November 2026 is not checked yet), so they are drawn with the dashed edge, not in dots."
     },
     {
       "id": "C28",
@@ -241,9 +241,9 @@
     {
       "id": "C36",
       "page": "/scorecard/",
-      "text": "The state's page for these reports held a report file on December 4, 2026.",
-      "source": "src/lib/scorecard-hub.ts (MAP_NOTES.IN); the Indiana Department of Health's page, https://www.in.gov/health/cshcr/reports-on-healthcare-facilities/, read on December 4, 2026",
-      "check": "Read on December 4, 2026: under '340B Drug Pricing Program Reports (State Form 9900387)' the page links one file, 'IDOH 340B Report FINAL 11-15-26.pdf'. The sentence says only that a file is there; it gives no figure from the file. The registry's text for Indiana (publicNow and stands in src/lib/states.ts) was read on November 16, 2026 and still says none has been posted; it is owed a correction of its own."
+      "text": "One report for 2025 from the Department of Health, of totals only. Not in the scorecard yet.",
+      "source": "src/lib/states.ts (STATE_REGISTRY.IN.mapNote, readOn 2026-12-16); the Indiana Department of Health's page, https://www.in.gov/health/cshcr/reports-on-healthcare-facilities/, and its report, https://www.in.gov/health/cshcr/files/IDOH%20340B%20Report%20FINAL%2011-15-26.pdf",
+      "check": "Read on December 16, 2026 (14:32 ET): under '340B Drug Pricing Program Reports (State Form 9900387)' the page links one file, 'IDOH 340B Report FINAL 11-15-26.pdf' (served with Last-Modified 30 November 2026). Its cover reads 'Annual 340B Report', 'Nov. 15, 2026'; its summary says it covers January 1 through December 31, 2025, and its Confidentiality section says it presents aggregated data only, with no covered-entity names. The sentence gives no figure from the report. Indiana's status stays 'law': ClinX has not checked the figures. The same entry writes Indiana's row, its line in the law table and its entry in 340b-reporting-states.json (state_report_posted true, on_clinx false)."
     },
     {
       "id": "C37",
@@ -413,6 +413,69 @@
       "text": "Reporting laws compared: the reporting laws side by side: what each asks for, who files, who receives it, how often, and what it makes public.",
       "source": "src/pages/scorecard/laws-compared/index.astro; src/data/laws-compared/laws-compared.json",
       "check": "The linked page has one table each for what the law makes public, what is reported, and who files, who receives it and how often, one row per state with a reporting law."
+    },
+    {
+      "id": "C58",
+      "page": "/scorecard/",
+      "text": "Open the ClinX report",
+      "source": "src/lib/scorecard-hub.ts (MAP_NOTE_GO.report, scorecardMapNotes); src/lib/states.ts (STATE_REGISTRY: status 'live', href)",
+      "check": "Under each map sentence of a state whose registry status is live. The sentence links to the state's href, the page on this site its shape on the map opens (/scorecard/oh/ and the others)."
+    },
+    {
+      "id": "C59",
+      "page": "/scorecard/",
+      "text": "Open the state's own page",
+      "source": "src/lib/scorecard-hub.ts (MAP_NOTE_GO.official, hubTile, scorecardMapNotes); src/lib/states.ts (STATE_REGISTRY: status 'law', the last of its sources)",
+      "check": "Under each map sentence of a state whose registry status is law. The sentence links to the last official source in the state's registry entry, a page on the state's own site, which is also where its shape on the map leads."
+    },
+    {
+      "id": "C60",
+      "page": "/scorecard/",
+      "text": "New to 340B reports",
+      "source": "ClinX's statement",
+      "check": "The heading of the four steps, placed after the map."
+    },
+    {
+      "id": "C61",
+      "page": "/scorecard/",
+      "text": "Four steps, each to a part of ClinX that already holds the answer.",
+      "source": "src/pages/scorecard/index.astro (firstSteps)",
+      "check": "Each step links to a part of this site: #kinds, /scorecard/laws-compared/, #due, #own-reports."
+    },
+    {
+      "id": "C62",
+      "page": "/scorecard/",
+      "text": "On the map, a state's shape or its sentence opens its report or the state's own page.",
+      "source": "src/lib/scorecard-hub.ts (hubTile, scorecardMapNotes)",
+      "check": "The map's shapes and sentences carry the same href: a live state's scorecard page, or a law state's last official source."
+    },
+    {
+      "id": "C63",
+      "page": "/scorecard/",
+      "text": "What each reporting law asks: who files, and who receives the report.",
+      "source": "src/pages/scorecard/laws-compared/index.astro",
+      "check": "/scorecard/laws-compared/ sets the reporting laws out with who files and who receives the report."
+    },
+    {
+      "id": "C64",
+      "page": "/scorecard/",
+      "text": "The report days the 340B calendar lists for the year ahead, for the states it covers.",
+      "source": "src/lib/report-year.ts (reportYear); src/data/bills/340b-events.json",
+      "check": "#due lists each 'report due' day of the calendar table for the twelve months from the table's day. The calendar does not hold a report day for every state in the scorecard (none for Idaho, Indiana, Maine or Washington when this row was written), so the sentence claims only the days it lists."
+    },
+    {
+      "id": "C65",
+      "page": "/scorecard/",
+      "text": "The states where every filer's report is posted. A state's row opens them on ClinX.",
+      "source": "src/lib/states.ts (REPORTING_GROUPS, own-reports); src/pages/scorecard/index.astro (stateRows)",
+      "check": "#own-reports lists Ohio, Rhode Island and Vermont; each row links to the state's scorecard page, which lists the filings."
+    },
+    {
+      "id": "C66",
+      "page": "/scorecard/",
+      "text": "Reports are due to the Department of Health before April 1 each year, for the calendar year before. The law has the department publish a yearly report of the figures added together.",
+      "source": "src/lib/states.ts (IN stands)",
+      "check": "IC 16-40-6-3(a) as enacted by SB 118 (2025): 'Before April 1 of each year, a 340B covered entity shall report' information 'for the previous calendar year'; (d): 'Before November 15 of each year, the state department shall prepare a report that aggregates' it."
     }
   ]
 }

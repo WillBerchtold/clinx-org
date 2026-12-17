@@ -2,6 +2,7 @@
 import '../../styles/home.css';
 import '../../styles/scorecard.css';
 import '../../styles/hc-records.css';
+import '../../styles/hc-records-find.css';
 import Base from '../../layouts/Base.astro';
 import OnPage from '../OnPage.astro';
 import PageHead from '../PageHead.astro';
@@ -95,9 +96,9 @@ const rest = {
 };
 const allPlaces = [...MAP_PLACES].filter((p) => inLatest.has(p.code)).sort((a, b) => a.name.localeCompare(b.name, 'en'));
 
+// The finder comes first, before this list; the list names the parts after it.
 const items = [
   { id: 'where', label: 'By state or territory' },
-  { id: 'by-name', label: 'By name' },
   { id: 'what', label: 'What each page shows' },
   { id: 'source', label: 'Source' },
 ];
@@ -115,8 +116,52 @@ const items = [
     <p class="small muted">
       The reports here are from {places}: {total} health centers, {span}.{!complete && ' More states are being added.'}
     </p>
-    <OnPage title="Health center records" items={items} />
   </PageHead>
+
+  <section class="hcr-section hcr-find" aria-labelledby="by-name">
+    <h2 id="by-name">Find a health center</h2>
+    <div class="hcr-find-row">
+      <div class="hcr-filter hcr-filter-one" data-find hidden>
+        <label>
+          Name or city
+          <input type="search" data-find-text autocomplete="off" spellcheck="false" />
+        </label>
+      </div>
+      <a class="hcr-route" href="#where">Or choose a state or territory on the map</a>
+    </div>
+    <p class="hcr-count" data-find-count aria-live="polite"></p>
+
+    <details class="hcr-table hcr-names" data-find-list>
+      <summary>
+        <h3 id="names" data-find-title>Every health center, A to Z</h3>
+        <span class="hcr-sub" data-find-sub>{centersWord(rows.length)}, each with its city and its state or territory</span>
+      </summary>
+      <ul class="hcr-namelist">
+        {
+          byName.map((r) => (
+            <li data-state={r.state.toLowerCase()}>
+              <a href={r.path}>{r.name}</a>
+              <span>
+                {r.city}, {r.stateName}
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </details>
+    <div class="hcr-more" data-find-more hidden>
+      <button type="button" class="btn ghost" data-find-next>Show 20 more</button>
+      <button type="button" class="btn ghost" data-find-all>Show all</button>
+    </div>
+    <p class="small muted" data-find-none hidden>No health center matches. Clear the box to start again.</p>
+    <p class="small muted">
+      All {num(rows.length)} health centers are in one list, A to Z, each as the latest HRSA file that lists it names it. A name opens the latest report of that health center.
+    </p>
+  </section>
+
+  <div class="hcr-onpage">
+    <OnPage title="Health center records" items={items} />
+  </div>
 
   <section class="hcr-section" aria-labelledby="where">
     <h2 id="where">By state or territory</h2>
@@ -167,41 +212,6 @@ const items = [
     <ul class="hcr-links">
       <li><a class="btn ghost" href={DOWNLOADS.coverage}>Health centers by state and year (CSV)</a></li>
     </ul>
-  </section>
-
-  <section class="hcr-section" aria-labelledby="by-name">
-    <h2 id="by-name">By name</h2>
-    <p>
-      All {num(rows.length)} health centers in one list, A to Z, each as the latest HRSA file that lists it names it. Type part of a name or a city to narrow the list, or open it and read it whole. A name opens the latest report of that health center.
-    </p>
-
-    <div class="hcr-filter hcr-filter-one" data-find hidden>
-      <label>
-        Name or city
-        <input type="search" data-find-text autocomplete="off" spellcheck="false" />
-      </label>
-    </div>
-    <p class="hcr-count" data-find-count aria-live="polite"></p>
-
-    <details class="hcr-table hcr-names" data-find-list>
-      <summary>
-        <h3 id="names">Every health center, A to Z</h3>
-        <span class="hcr-sub">{centersWord(rows.length)}, each with its city and its state or territory</span>
-      </summary>
-      <ul class="hcr-namelist">
-        {
-          byName.map((r) => (
-            <li data-search={`${r.name} ${r.city} ${r.stateName} ${r.state}`.toLowerCase()}>
-              <a href={r.path}>{r.name}</a>
-              <span>
-                {r.city}, {r.stateName}
-              </span>
-            </li>
-          ))
-        }
-      </ul>
-    </details>
-    <p class="small muted" data-find-none hidden>No health center matches. Clear the box to start again.</p>
   </section>
 
   <section class="hcr-section" aria-labelledby="what">

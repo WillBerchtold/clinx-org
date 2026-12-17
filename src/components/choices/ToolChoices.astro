@@ -1,0 +1,32 @@
+---
+import KChoice from '../kit/KChoice.astro';
+import Week from './Week.astro';
+import Codes from './Codes.astro';
+import Duplicate from './Duplicate.astro';
+import { TOOL_LINKS } from '../../lib/site';
+
+interface Props {
+  level?: 2 | 3;
+}
+const { level = 2 } = Astro.props;
+const samples: Record<string, { preview: typeof Week; say: string }> = {
+  '/tools/schedule-designer/': {
+    preview: Week,
+    say: 'Plan each person’s week and see appointments and hours add up.',
+  },
+  '/tools/cleaner-copy/': {
+    preview: Codes,
+    say: 'Code or randomize the columns you choose in a report.',
+  },
+  '/tools/file-check/': {
+    preview: Duplicate,
+    say: 'Find duplicate IDs, blank rows and numbers stored as text.',
+  },
+};
+const tools = TOOL_LINKS.map(({ label, href }) => {
+  const sample = samples[href];
+  if (!sample) throw new Error(`No sample for ${label}`);
+  return { href, title: label, action: `Open ${label}`, ...sample };
+});
+---
+<KChoice id="tools" label="Clinic tools" level={level} items={tools} />

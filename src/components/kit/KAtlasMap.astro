@@ -10,6 +10,9 @@
  * drawn with them). Where it has not, as on a phone, the plain map is shown and the sentences follow
  * it as a list, each with the state's two-letter code.
  *
+ * A sentence may lead where its state's shape leads (`href`), saying in a few words where that is (`go`).
+ * It is then a link of its own, in the list and in the wide picture.
+ *
  * No script is involved. A touch screen has no pointer to rest on a state, so the line keeps its
  * opening sentence and a tap opens the state. The lines for the states repeat what a state's own
  * label says, so they are kept from screen readers.
@@ -32,6 +35,10 @@ interface Note extends KeyEntry {
   name: string;
   /** The sentence: `label` is not used here. */
   text: string;
+  /** Where the sentence leads: the same place as its state's shape. The sentence is then a link. */
+  href?: string;
+  /** With `href`, where the link goes, in a few words under the sentence. */
+  go?: string;
 }
 interface Props {
   /** The picture, from atlasMapSvg. */
@@ -57,9 +64,11 @@ must(notes.length <= 12, `${where} holds a sentence for at most twelve states`);
 must(!wide || notes.length > 0, `${where}: the wide picture needs the sentences it draws, as notes`);
 for (const card of cards) must(/^[A-Z]{2}$/.test(card.code) && Boolean(card.note), `${where}: the line for "${card.name}" needs a two-letter code and a sentence`);
 for (const note of notes) must(/^[A-Z]{2}$/.test(note.code) && Boolean(note.text), `${where}: the sentence for "${note.name}" needs a two-letter code and its words`);
+for (const note of notes) must(!note.href || Boolean(note.go), `${where}: the link for "${note.name}" says where it goes`);
+const linked = notes.some((note) => note.href);
 ---
 
-<div class:list={['k-map', 'k-block', wide && 'has-wide']} data-k-part="map">
+<div class:list={['k-map', 'k-block', wide && 'has-wide', linked && 'has-links']} data-k-part="map">
   <Fragment set:html={svg} />
   {wide && <Fragment set:html={wide} />}
   <ul class="k-map-key" aria-label="What the map shows">
@@ -68,14 +77,25 @@ for (const note of notes) must(/^[A-Z]{2}$/.test(note.code) && Boolean(note.text
   {
     notes.length > 0 && (
       <ol class="k-map-notes" aria-label="State by state">
-        {notes.map((note) => (
-          <li>
-            <i class={`is-${kind(note)}`} aria-hidden="true" />
-            <span>
-              <b>{note.name}</b> <span class="k-map-code">{note.code}</span> {note.text}
-            </span>
-          </li>
-        ))}
+        {notes.map((note) =>
+          note.href ? (
+            <li>
+              <a href={note.href}>
+                <i class={`is-${kind(note)}`} aria-hidden="true" />
+                <span>
+                  <b>{note.name}</b> <span class="k-map-code">{note.code}</span> {note.text} <span class="k-map-go">{note.go}</span>
+                </span>
+              </a>
+            </li>
+          ) : (
+            <li>
+              <i class={`is-${kind(note)}`} aria-hidden="true" />
+              <span>
+                <b>{note.name}</b> <span class="k-map-code">{note.code}</span> {note.text}
+              </span>
+            </li>
+          ),
+        )}
       </ol>
     )
   }

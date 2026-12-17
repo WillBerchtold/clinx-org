@@ -38,15 +38,15 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 45
     outputs:
       date: ${{ steps.date.outputs.date }}
+      published: ${{ steps.published.outputs.commit }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          # The page-review gate needs the commit history, and its tests (npm test) read files from the commit
-          # where the gate started, so the checkout keeps full history with file contents.
+          # The review gate builds the commit last published (the tag "published") beside this one.
           fetch-depth: 0
       # The library and its commit are pinned here, in the file, so the run does not depend on a repository
       # setting that can go missing (an empty setting checks out this repository instead, with no pyproject.toml).
@@ -80,8 +80,13 @@ jobs:
           FORCE_FAILURE: ${{ inputs.force_failure || false }}
           ASTRO_TELEMETRY_DISABLED: "1"
         run: scripts/refresh/refresh.sh
-      - name: Every new or changed template and endpoint has a passed page review, and claims review where it states figures, with the new data in place (reviews/README.md)
-        run: npm run check:reviews
+      - name: Build the site as last published
+        id: published
+        run: |
+          commit="$(scripts/deploy/build-published.sh "$RUNNER_TEMP/published")"
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+      - name: Changed words and numbers pass as data only or have a review record; no claims row is owed (reviews/README.md)
+        run: npm run check:changes -- --old "$RUNNER_TEMP/published/dist" --published "${{ steps.published.outputs.commit }}"
       - name: Keep the change report, pass or fail
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -99,6 +104,8 @@ jobs:
             refresh/last-refresh.json
             reference/fda-ndc/
           if-no-files-found: error
+          # The built site keeps its dot folder: /.well-known/ holds security.txt and mcp-registry-auth.
+          include-hidden-files: true
 
   publish:
     # Runs only after a full pass. A failed or cancelled refresh never reaches it.
@@ -106,6 +113,10 @@ jobs:
     if: ${{ needs.refresh.result == 'success' && vars.PUBLISH_ENABLED == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    # One queue for every publish, with publish.yml and the bills refresh.
+    concurrency:
+      group: publish
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -119,6 +130,8 @@ jobs:
           path: _site
       - name: Put the checked site in place
         run: mv _site/dist dist
+      - name: Stop if main or the tag "published" has moved since this run built
+        run: scripts/deploy/still-current.sh "$GITHUB_SHA" "${{ needs.refresh.outputs.published }}" exact
       - name: Publish to ClinX.org
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -144,6 +157,7 @@ jobs:
       - name: Commit the snapshot, the refresh date and the drug names
         env:
           REFRESH_DATE: ${{ needs.refresh.outputs.date }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p refresh/snapshots
           cp _site/refresh/snapshots/*.json refresh/snapshots/
@@ -154,6 +168,8 @@ jobs:
           git add refresh/snapshots refresh/last-refresh.json reference/fda-ndc/names.csv reference/fda-ndc/SOURCE.json
           git diff --cached --quiet || git commit -m "Record the OPAIS snapshot and the FDA drug names of $REFRESH_DATE"
           git push
+          # The commit just pushed holds what was published: the next review compares with it.
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/published" -f sha="$(git rev-parse HEAD)" -F force=true
 
   report-failure:
     needs: [refresh, publish, record]

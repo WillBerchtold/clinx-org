@@ -1,0 +1,390 @@
+/*
+  Site search: the box, its results and the dialog that holds them (src/scripts/search.ts), and the
+  same box in the page at /search/ (KSearch). Tokens only, as in the kit. Nothing moves: no entrance,
+  no slide.
+
+  An ordinary page does not load this file. The search script brings it in, with itself, the first
+  time a reader points at the search link, moves to it or presses the shortcut, and opens the dialog
+  only once it has arrived (src/scripts/search-door.ts). The page at /search/ has it as one of its
+  own stylesheets. The header link's own look is in src/styles/search-link.css.
+*/
+.k-search {
+  --k-search-pad: var(--s5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  min-width: 0;
+}
+.k-search[hidden] {
+  display: none;
+}
+.k-search-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+.k-search-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+}
+.k-search-label {
+  font: 700 var(--text-lg) / 1.2 var(--display);
+  letter-spacing: -0.015em;
+}
+
+/* The box: one frame holding the mark, the field and Clear, around a field one control high. */
+.k-search-box {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding-inline: var(--s3) var(--s1);
+  border: 1px solid var(--choice-edge);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+}
+.k-search-box:focus-within {
+  border-color: var(--accent);
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+.k-search-box > svg {
+  flex: none;
+  color: var(--accent);
+}
+.k-search-input {
+  flex: 1;
+  min-width: 0;
+  /* The field itself is one control high; the frame's border sits outside it. */
+  height: var(--control);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 500 var(--text-lg) / 1.2 var(--body);
+  appearance: none;
+}
+.k-search-input:focus,
+.k-search-input:focus-visible {
+  outline: none;
+}
+.k-search-input::-webkit-search-cancel-button,
+.k-search-input::-webkit-search-decoration {
+  appearance: none;
+}
+.k-search-clear,
+.k-search-close {
+  flex: none;
+  box-sizing: border-box;
+  min-height: calc(var(--control) - var(--s2));
+  padding: 0 var(--s3);
+  border: 0;
+  border-radius: var(--r-xs);
+  background: none;
+  color: var(--muted);
+  font: 600 var(--text-sm) / 1.2 var(--body);
+  cursor: pointer;
+}
+.k-search-close {
+  min-height: var(--control);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  color: var(--ink);
+}
+.k-search-clear:hover,
+.k-search-close:hover {
+  background: var(--accent-wash);
+  color: var(--ink);
+}
+.k-search-clear[hidden] {
+  display: none;
+}
+
+/* The promise, set under the box with the site's square mark. */
+.k-search-note {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s2);
+  color: var(--muted);
+  font-size: var(--text-xs);
+  line-height: 1.45;
+}
+.k-search-note::before {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  translate: 0 -1px;
+  background: var(--accent);
+}
+
+/* ---------- The results ---------- */
+
+.k-search-out {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s5);
+  min-width: 0;
+}
+.k-search-out:empty {
+  display: none;
+}
+.k-search-h {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s2);
+  padding-bottom: var(--s2);
+  border-bottom: 1px solid var(--ink);
+  color: var(--accent);
+  font: 700 var(--text-xs) / 1.2 var(--body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.k-search-count {
+  color: var(--muted);
+  font-weight: 600;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.k-search-group,
+.k-search-start,
+.k-search-browse {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  min-width: 0;
+}
+.k-search-hits {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.k-search-hits > li + li {
+  border-top: 1px solid var(--line);
+}
+
+/* A result: its name, a second line where it has one, and its facts. The whole row is the link. */
+.k-search-hit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  align-items: center;
+  gap: var(--s4);
+  min-height: var(--control);
+  padding: var(--s3);
+  margin-inline: calc(-1 * var(--s3));
+  border-radius: var(--r-sm);
+  color: inherit;
+  text-decoration: none;
+}
+.k-search-hit-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  min-width: 0;
+}
+.k-search-hit strong,
+.k-search-place-head strong {
+  font: 650 var(--text-base) / 1.25 var(--display);
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.k-search-sub {
+  color: var(--ink);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.k-search-meta {
+  color: var(--muted);
+  font-size: var(--text-xs);
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.k-search-hit > svg {
+  color: var(--muted);
+}
+.k-search-hit:hover,
+.k-search-hit:focus-visible {
+  background: var(--accent-wash);
+}
+.k-search-hit:hover strong,
+.k-search-hit:focus-visible strong {
+  color: var(--accent);
+}
+.k-search-hit:hover > svg,
+.k-search-hit:focus-visible > svg {
+  color: var(--accent);
+}
+.k-search-hit:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+.k-search-mark {
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+/* A state: its name, what ClinX does not hold for it, and a row of its pages. */
+.k-search-place {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  padding-block: var(--s3) var(--s4);
+}
+.k-search-place-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s1) var(--s3);
+}
+.k-search-place-head strong {
+  font-size: var(--text-lg);
+}
+.k-search-place-links,
+.k-search-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.k-search-chip {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: var(--control);
+  padding: 0 var(--s4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: 600 var(--text-sm) / 1.2 var(--body);
+  text-decoration: none;
+  cursor: pointer;
+}
+.k-search-chip.is-try {
+  background: var(--surface-2);
+  border-color: var(--surface-2);
+}
+.k-search-chip:hover,
+.k-search-chip:focus-visible {
+  border-color: var(--accent);
+  background: var(--accent-wash);
+}
+.k-search-more {
+  align-self: flex-start;
+  min-height: var(--control);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: 600 var(--text-sm) / 1.2 var(--body);
+  cursor: pointer;
+}
+.k-search-more:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.k-search-empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3) var(--s4);
+}
+.k-search-line {
+  flex: 1 1 20rem;
+  color: var(--ink);
+  font-size: var(--text-base);
+  line-height: 1.45;
+}
+
+/* In a page (/search/): one reading width, the results a section's gap under the box. */
+.k-search:not(.is-dialog) {
+  max-width: 52rem;
+}
+.k-search:not(.is-dialog) .k-search-out:not(:empty) {
+  padding-top: var(--s4);
+}
+
+/* ---------- The dialog ---------- */
+
+.k-search-dialog {
+  box-sizing: border-box;
+  width: min(44rem, 100vw - 2 * var(--gutter));
+  max-width: none;
+  max-height: min(46rem, 100dvh - 2 * var(--s6));
+  margin: var(--s7) auto auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 28px 64px -28px color-mix(in srgb, var(--ink) 55%, transparent);
+}
+.k-search-dialog[open] {
+  display: flex;
+}
+.k-search-dialog::backdrop {
+  background: color-mix(in srgb, var(--band) 52%, transparent);
+}
+.k-search.is-dialog {
+  flex: 1;
+  gap: 0;
+  min-height: 0;
+}
+.is-dialog .k-search-head {
+  padding: var(--k-search-pad) var(--k-search-pad) var(--s4);
+  border-bottom: 1px solid var(--line);
+}
+.is-dialog .k-search-out {
+  flex: 1;
+  min-height: 0;
+  padding: var(--s4) var(--k-search-pad) var(--k-search-pad);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.is-dialog .k-search-out:empty {
+  display: none;
+}
+
+/* A phone: the whole screen, one column, the box at the top and the results under it. */
+@media (max-width: 600px) {
+  .k-search {
+    --k-search-pad: var(--s4);
+  }
+  .k-search-dialog {
+    width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+  }
+  .k-search-hit {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .k-search-hit > svg {
+    display: none;
+  }
+  /* Room under the last result, so it can be scrolled above an on-screen keyboard. */
+  .is-dialog .k-search-out {
+    padding-bottom: var(--s8);
+  }
+}
+
+@media print {
+  .k-search,
+  .k-search-dialog {
+    display: none;
+  }
+}

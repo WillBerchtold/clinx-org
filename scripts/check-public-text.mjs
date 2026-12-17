@@ -38,10 +38,6 @@ export const ALLOW = [
   // A pharmacy's parent company, on the Whose pharmacies? page and its stylesheet.
   { path: 'src/pages/writing/whose-pharmacies/index.astro', term: 'site-owner', text: 'the owner names are in', why: "the pharmacies' parent companies" },
   { path: 'src/styles/whose-pharmacies.css', term: 'site-owner', text: 'the owner heads its names', why: "a pharmacy's parent company" },
-  // Code comments in two shared page files. Changing them changes the hash of the pages and endpoints that
-  // import them, which needs their reviews again; reword them with the next reviewed change of each file.
-  { path: 'src/components/Draft.astro', term: 'site-owner', text: "waits for the owner's approval", why: 'reword with the next reviewed change' },
-  { path: 'src/lib/site.ts', term: 'site-owner', text: "waits for the owner's approval", why: 'reword with the next reviewed change' },
 ];
 
 const TEXT = /\.(?:md|mdx|mjs|cjs|js|ts|mts|astro|css|html|json|jsonc|csv|tsv|txt|yml|yaml|toml|svg|xml|ics|sh|py)$|^[^.]+$/i;

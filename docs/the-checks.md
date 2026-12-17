@@ -1,8 +1,8 @@
 # The checks
 
-**In short:** five checks run before anything is published. The last one reads the finished site, file by file, and fails if a page breaks one of the site's promises. A rule that is only written down gets forgotten; a rule that fails the build does not.
+**In short:** six checks run before anything is published. The fifth reads the finished site, file by file, and fails if a page breaks one of the site's promises. A rule that is only written down gets forgotten; a rule that fails the build does not.
 
-## The five checks, in order
+## The six checks, in order
 
 | Command | What it confirms |
 |---|---|
@@ -11,6 +11,7 @@
 | `npm test` | The tests pass. Many read the whole dataset, not a sample |
 | `npm run build` | Every page builds. A form the site does not know, or a drug code with no line in the FDA names file, stops it here |
 | `npm run check:dist` | The built site keeps its promises (below) |
+| `npm run check:changes` | Against a build of the site as last published: the words and numbers readers see that changed have a review record, or only data moved. See `reviews/README.md` |
 
 ## What the scan of the built site fails on
 
@@ -44,6 +45,13 @@
 **A stale place to report a security problem**
 - `/.well-known/security.txt` tells a person who finds a security problem whom to write to. The scan fails if the file is missing, names no contact, has no end date (its `Expires` line), or has one fewer than 30 days away. The message says which file to open and gives a line to write. The rule is in `scripts/security-txt.mjs`.
 - The same file not served as plain text, or naming a page of this site that the build did not produce.
+
+**Anything that would slow moving between pages** (`scripts/speed-rules.mjs`)
+- The year-long caching rule for `/_astro/*` missing or changed, a file there not named after its contents, a `Cache-Control` on any path but those files, the icons and pictures, and the search index, or the search index without its `no-cache` (its name never changes, so a browser must ask each time; the host joins the values of two rules, so a wider rule would reach them too).
+- The rules for fetching a page ahead (`public/speculation-rules.json`) asking for anything but a fetch or a page prepared on pointing, preparing a Scorecard drug list, reaching a tool page, the no-PHI article or its demo, the check-a-page article, a contact page, the search page, a preview, an unlisted page, `/api/`, `/mcp`, `/give`, a download, an address with a query or any file that is not a page, or no longer reaching ordinary pages. `_headers` must name the rules on every page and remove them on the pages that must not start a fetch.
+- A rule that fetches without the reader pointing, unless it picks links marked `data-fetch-ahead`; a page in `src/lib/fetch-ahead.json` naming more than two pages, a page outside the site or one that is never fetched ahead, or a page the build does not have or that the page's content does not link.
+- The search box's output holding anything as built (its script fills it from what is typed, so the standard's check skips its text).
+- A page over the ceiling for its kind: its HTML in kilobytes, or the number of files it asks for as it loads. The ceilings are in the same file, about a fifth above the largest page of each kind when they were set, with what main measured beside each.
 
 ## The drug pages get their own scan
 

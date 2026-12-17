@@ -67,6 +67,10 @@ export interface MapNote {
   text: string;
   /** The side of the map the sentence sits on, where the nearest side has no clear way to it. */
   side?: 'left' | 'right' | 'top' | 'bottom';
+  /** Where the sentence leads, the same place as its state's shape; the sentence is then a link. */
+  href?: string;
+  /** Under the sentence, where the link goes in a few words ("Open the report on ClinX"). */
+  go?: string;
 }
 
 /** States whose code sits on open water beside them: it keeps the ink of the page, with a clear box to point at. */
@@ -185,7 +189,7 @@ const NOTE_GAP = 26;
 /** The sentences of the wide form, each placed on the side of the map nearest its state, with its line. */
 function notesLayer(notes: readonly MapNote[]): string {
   if (notes.length > 12) throw new Error('The wide map holds a sentence for at most twelve states');
-  type Placed = { code: string; name: string; rows: string[]; x: number; y: number };
+  type Placed = { code: string; name: string; rows: string[]; x: number; y: number; href?: string; go?: string };
   const sides: Record<'left' | 'right' | 'top' | 'bottom', Placed[]> = { left: [], right: [], top: [], bottom: [] };
   const mid = SHAPE_FRAME.width / 2;
   const clear = new Clear(new Set(notes.map((n) => n.code)));
@@ -194,27 +198,41 @@ function notesLayer(notes: readonly MapNote[]): string {
     if (!place) throw new Error(`The wide map has a sentence for "${note.code}", which is not a state`);
     const [x, y] = shapeOf(note.code).at;
     const side = note.side ?? (x < 300 && y < 480 ? 'left' : x > 700 && y < 420 ? 'right' : y < 215 ? 'top' : 'bottom');
-    sides[side].push({ code: note.code, name: place.name, rows: lines(note.text, side === 'top' ? 44 : NOTE_CHARS), x, y });
+    const rows = lines(note.text, side === 'top' ? 44 : NOTE_CHARS);
+    sides[side].push({ code: note.code, name: place.name, rows: note.go ? [...rows, note.go] : rows, x, y, ...(note.href ? { href: note.href } : {}), ...(note.go ? { go: note.go } : {}) });
   }
   // Above holds three and below four: the ones farthest from the middle move to the nearer side.
   for (const side of ['top', 'bottom'] as const) {
     sides[side].sort((a, b) => Math.abs(a.x - mid) - Math.abs(b.x - mid));
     for (const extra of sides[side].splice(side === 'top' ? 3 : 4)) {
-      extra.rows = lines(extra.rows.join(' '), NOTE_CHARS);
+      const said = extra.go ? extra.rows.slice(0, -1) : extra.rows;
+      extra.rows = [...lines(said.join(' '), NOTE_CHARS), ...(extra.go ? [extra.go] : [])];
       sides[extra.x < mid ? 'left' : 'right'].push(extra);
     }
   }
   const height = (n: Placed): number => (n.rows.length + 1) * NOTE_LINE;
   const out: string[] = [];
-  const block = (n: Placed, x: number, y: number, toX: number, toY: number, via: readonly (readonly [number, number])[] = []): void => {
+  // A sentence with a link: the words and a clear box around them, one target for the pointer and a finger.
+  const linked: string[] = [];
+  const block = (n: Placed, x: number, y: number, toX: number, toY: number, via: readonly (readonly [number, number])[] = [], width = 240): void => {
     // The first stretch, from the state, is the one that crosses the map: it keeps clear of the other states' codes.
     const rest: Point[] = [...via, [toX, toY]];
     const line = [...clear.from([n.x, n.y], rest[0]!, n.code), ...rest.slice(1)];
     clear.add(line, n.code);
     const points = line.map(([px, py]) => `${px},${py}`).join(' ');
     out.push(`<polyline class="note-lead" points="${points}"/><circle class="note-pin" cx="${n.x}" cy="${n.y}" r="3.5"/>`);
-    out.push(`<text class="note-name" x="${x}" y="${y}">${esc(n.name)}</text>`);
-    n.rows.forEach((row, i) => out.push(`<text class="note-text" x="${x}" y="${y + (i + 1) * NOTE_LINE}">${esc(row)}</text>`));
+    const words = [
+      `<text class="note-name" x="${x}" y="${y}">${esc(n.name)}</text>`,
+      ...n.rows.map((row, i) => `<text class="${n.go && i === n.rows.length - 1 ? 'note-go' : 'note-text'}" x="${x}" y="${y + (i + 1) * NOTE_LINE}">${esc(row)}</text>`),
+    ];
+    if (!n.href) {
+      out.push(...words);
+      return;
+    }
+    const said = (n.go ? n.rows.slice(0, -1) : n.rows).join(' ');
+    const label = `${n.name}: ${said}${n.go ? ` ${n.go}.` : ''}`;
+    const hit = `<rect class="note-hit" x="${x - 8}" y="${y - 20}" width="${width}" height="${height(n) + 8}" rx="6"/>`;
+    linked.push(`<a class="note-link" href="${esc(n.href)}" aria-label="${esc(label)}">${hit}${words.join('')}</a>`);
   };
   for (const side of ['left', 'right'] as const) {
     const list = sides[side].sort((a, b) => a.y - b.y);
@@ -267,10 +285,10 @@ function notesLayer(notes: readonly MapNote[]): string {
         }
         if (length < least) [least, toX] = [length, end];
       }
-      block(n, x, side === 'top' ? -86 : SHAPE_FRAME.height + 52, toX, toY);
+      block(n, x, side === 'top' ? -86 : SHAPE_FRAME.height + 52, toX, toY, [], wide);
     });
   }
-  return `<g class="notes" aria-hidden="true">${out.join('')}</g>`;
+  return `<g class="notes" aria-hidden="true">${out.join('')}</g>${linked.length ? `<g class="notes note-links">${linked.join('')}</g>` : ''}`;
 }
 
 /** The map as inline SVG. */

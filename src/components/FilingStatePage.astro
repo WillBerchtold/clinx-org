@@ -12,6 +12,8 @@ import KLinks from './kit/KLinks.astro';
 import KDownloads from './kit/KDownloads.astro';
 import Draft from './Draft.astro';
 import ScorecardSide from './scorecard/ScorecardSide.astro';
+import ReportChecks from './scorecard/ReportChecks.astro';
+import HowRead from './scorecard/HowRead.astro';
 import { GROUP_LABEL, GROUP_ORDER, buildViews, comparabilityParagraph, dayOf, formatDate, getDataset, groupTotals, retrievalSpan, sharedValue, stateDrugViewFor, viewsInGroup, pdfHref } from '../lib/data';
 import { renderInline } from '../lib/markdown';
 import { formatPercentMicro } from '../lib/money';
@@ -91,6 +93,9 @@ const columns = (showsBasis: boolean) => [
   { key: 'external', label: 'External cost', sort: true },
   { key: 'share', label: 'Share', full: 'Share of margin', sort: true },
 ];
+// What a link in a filer's row opens, said above each table; each figure's link names its page for a screen reader.
+const opens = `A name opens the ${spec.noun} on ClinX. A figure opens the ${spec.noun}'s PDF at the page its amounts are printed on.`;
+const pageLabel = (text: string, what: string, page: number): string => `${text}, ${what}, ${spec.noun} PDF page ${page}`;
 const asc = (a: string, b: string): number => a.localeCompare(b, 'en', { sensitivity: 'base', numeric: true });
 ---
 
@@ -112,7 +117,9 @@ const asc = (a: string, b: string): number => a.localeCompare(b, 'en', { sensiti
     reader={`Clinic and hospital 340B program staff, and people who follow ${name}'s reporting law,`}
     use={`use this page to read the ${spec.nounPlural} ${name} made public for ${onePage ? `${spec.periodWord} ${year}` : `calendar year ${year}`}, one for each filer, and to open the page of the ${spec.noun} that any figure was read from.`}
     updated={formatDate(posted.last)}
-  />
+  >
+    <ReportChecks slot="next" code={code} />
+  </KHead>
 
   <KFindings slot="findings" items={findings} />
 
@@ -142,20 +149,21 @@ const asc = (a: string, b: string): number => a.localeCompare(b, 'en', { sensiti
   }
 
   {
-    groups.map(({ g, list, totals }) => (
+    groups.map(({ g, list, totals }, i) => (
       <KSection id={slug(g)} title={GROUP_LABEL[g]} point={`${numberWordCap(list.length)} ${spec.nounPlural} of ${lower(GROUP_LABEL[g])}, A to Z by name as ${spec.asWord}.`}>
         <KTable
           id={groupId(g)}
           title={`${GROUP_LABEL[g]}, ${onePage ? `${spec.periodWord} ${year}` : year}: gross margin, external cost and share, calculated from ${calcFrom}`}
+          {...(i === 0 ? { opens } : {})}
           columns={columns(spec.layout === 'schedules')}
           sorted={{ key: 'name', dir: 'ascending' }}
           rows={[...list]
             .sort((a, b) => asc(a.entity.nameAsFiled, b.entity.nameAsFiled))
             .map((v): Record<string, Cell> => ({
               name: { text: v.entity.nameAsFiled, href: v.entity.path, ...(spec.layout === 'schedules' ? { sub: v.filing.reportingBasisAsFiled || 'No basis printed' } : {}) },
-              margin: { text: usd(v.grossMarginCents), href: pdfHref(v.filing, v.marginPage), value: v.grossMarginCents },
-              external: { text: usd(v.externalCostCents), href: pdfHref(v.filing, v.externalPage), value: v.externalCostCents },
-              share: { text: share(v.shareMicro), href: pdfHref(v.filing, v.sharePage), ...(v.shareMicro === null ? { sub: 'Margin not above zero' } : { value: v.shareMicro }) },
+              margin: { text: usd(v.grossMarginCents), href: pdfHref(v.filing, v.marginPage), label: pageLabel(usd(v.grossMarginCents), 'gross margin', v.marginPage), value: v.grossMarginCents },
+              external: { text: usd(v.externalCostCents), href: pdfHref(v.filing, v.externalPage), label: pageLabel(usd(v.externalCostCents), 'external cost', v.externalPage), value: v.externalCostCents },
+              share: { text: share(v.shareMicro), href: pdfHref(v.filing, v.sharePage), label: pageLabel(share(v.shareMicro), 'share of margin', v.sharePage), ...(v.shareMicro === null ? { sub: 'Margin not above zero' } : { value: v.shareMicro }) },
             }))}
           source={dataSource}
         >
@@ -191,6 +199,7 @@ const asc = (a: string, b: string): number => a.localeCompare(b, 'en', { sensiti
         }{' '}
       </Fragment>
     </KNoted>
+    <HowRead words={`Each figure was copied from the ${spec.noun}'s PDF, then checked against the PDF's own text where it has one and against a separate read of the page image.`} />
   </KSection>
 
   {

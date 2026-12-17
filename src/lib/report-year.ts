@@ -161,3 +161,31 @@ export function reportYearMapSvg(year: ReportYear, id: string): string {
   });
   return svg.replace(/<\/svg>$/, `<g class="ry-marks" aria-hidden="true">${marks.join('')}</g></svg>`);
 }
+
+/** The next report due in one state: its day, the report in the table's words, and the official page the row cites. */
+export interface NextDue {
+  day: string;
+  /** "1 April 2027". */
+  date: string;
+  /** The report, in the table's words, without the law it is under. */
+  report: string;
+  /** The official page the table's row cites. */
+  link: string;
+}
+
+/** The day the site is built (YYYY-MM-DD, UTC). */
+export const BUILD_DAY = new Date().toISOString().slice(0, 10);
+
+/**
+ * The first day a report is due in one state on or after both the day the calendar table was put
+ * together and the day the site is built, read from the table as it stands. So a table that has gone
+ * stale never offers a passed day as the next one. None when the table lists no such day: nothing is
+ * worked out from a law, and the page leaves the row out.
+ */
+export function nextDue(data: CalendarData, code: string, today: string = BUILD_DAY): NextDue | undefined {
+  const from = today > data.retrieved ? today : data.retrieved;
+  const next = data.events
+    .filter((e) => e.kind === 'report due' && e.place === code && e.day >= from)
+    .sort((a, b) => a.day.localeCompare(b.day) || a.eventId.localeCompare(b.eventId))[0];
+  return next ? { day: next.day, date: formatDate(next.day), report: reportWords(next.what), link: next.link } : undefined;
+}

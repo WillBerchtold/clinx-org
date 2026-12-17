@@ -1,0 +1,32 @@
+---
+/**
+ * At the head of a state's report, what a reader checks next: the law, the next report due and the
+ * official source, as ruled links. The law and the source are the state's entry in the registry
+ * (src/lib/states.ts); the date is the 340B calendar's table as it stands (src/lib/report-year.ts,
+ * nextDue). A row with nothing behind it is left out: no date is worked out from a law.
+ */
+import KLinks from '../kit/KLinks.astro';
+import { calendarPath, getCalendar } from '../../lib/calendar';
+import { nextDue } from '../../lib/report-year';
+import { STATE_REGISTRY, stateName } from '../../lib/states';
+import type { LinkRow } from '../../lib/kit';
+
+interface Props {
+  code: string;
+}
+const { code } = Astro.props;
+const name = stateName(code);
+// The registry lists the law first, then the state's own pages and files.
+const [law, source] = STATE_REGISTRY[code]?.sources ?? [];
+const due = nextDue(getCalendar(), code);
+const parts: { what: string; row: LinkRow }[] = [
+  ...(law ? [{ what: 'the law', row: { href: law.href, title: `The law: ${law.label}`, say: "A law on the books, not a bill. Opens its text on the state's own site." } }] : []),
+  ...(due ? [{ what: 'the next report due', row: { href: calendarPath(code), title: `Next report due: ${due.date}`, say: `Opens ${name} on the 340B calendar, with the report that is due and the law it is under.` } }] : []),
+  ...(source ? [{ what: 'the official source', row: { href: source.href, title: `Official source: ${source.label}`, say: 'Where the state makes public what this page reads.' } }] : []),
+];
+// The list's name says only what it holds: a state with no date on the calendar has no "next report due".
+const whats = parts.map((p) => p.what);
+const label = `${name}: ${whats.length > 1 ? `${whats.slice(0, -1).join(', ')} and ${whats.at(-1)}` : whats[0]}`;
+---
+
+{parts.length > 0 && <KLinks label={label} rows={parts.map((p) => p.row)} />}

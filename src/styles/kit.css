@@ -489,6 +489,11 @@
   width: 100%;
   height: auto;
 }
+.k-opens {
+  max-width: var(--measure);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
 .k-figure-head h3,
 .k-table-head h3 {
   font-size: var(--text-lg);
@@ -2099,15 +2104,25 @@ a.k-pager-side:hover .k-pager-name {
   .k-fig-src {
     grid-column: 2;
   }
+  /* The meta goes under the title; the arrow keeps the row's right edge, level with the title's first line,
+     so the arrows of a list stay in one column and never fall to a line of their own. */
   .k-row {
+    position: relative;
     grid-template-columns: minmax(0, 1fr);
+  }
+  .k-row:has(> .k-row-meta > svg) {
+    padding-inline-end: var(--s6);
+  }
+  .k-row[data-k-bare] {
+    row-gap: 0;
   }
   .k-row-meta {
     text-align: left;
   }
-  /* Under a tag the arrow keeps the row's right edge, so the arrows of a list stay in one column. */
-  .k-row-meta:has(.k-tag) svg {
-    margin-inline-start: auto;
+  .k-row-meta svg {
+    position: absolute;
+    top: calc(var(--s4) + (var(--text-lg) * 1.2 - 18px) / 2);
+    inset-inline-end: 0;
   }
   .k-tag-key {
     display: grid;
@@ -2202,6 +2217,16 @@ a.k-pager-side:hover .k-pager-name {
     flex-direction: column;
     gap: 0;
     text-align: left;
+  }
+  /* A linked figure is a target as tall as a finger, so two figures are never one tap apart. */
+  .k-table.is-stack tbody td.k-num {
+    align-items: center;
+  }
+  .k-table tbody td.k-num a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    min-height: var(--control);
   }
   .k-table.is-stack tbody td::before {
     content: attr(data-label);
@@ -2562,4 +2587,45 @@ a.k-pager-side:hover .k-pager-name {
   .k-lapse-range > :last-child {
     text-align: right;
   }
+}
+
+/* A short hub opening with room for a search link beside the title. */
+.k-head.is-compact .k-why {
+  color: var(--muted);
+  text-wrap: pretty;
+}
+.k-head.is-hero.is-compact h1 {
+  max-width: 16ch;
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+.k-head-search {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  min-height: var(--control);
+  padding-inline: var(--s4);
+  background: var(--surface);
+  border: 1px solid var(--choice-edge);
+  border-radius: var(--r-sm);
+  color: var(--muted);
+  text-decoration: none;
+  transition: none;
+}
+.k-head-search:is(:hover,:focus-visible) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+@media (min-width: 54rem) {
+  .k-head.is-hero.is-compact {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    column-gap: var(--s7);
+    align-content: center;
+    padding-top: var(--s5);
+  }
+  .k-head.is-hero.is-compact h1 { grid-row: span 2; align-self: center; }
+  .k-head.is-hero.is-compact .k-why { align-self: end; }
+  .k-head-search { align-self: start; }
 }

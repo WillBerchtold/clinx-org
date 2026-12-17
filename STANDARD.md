@@ -19,9 +19,10 @@ See every part and type with real data at `/preview/standard/` (not listed, not 
    Fix until it prints "All checks pass". A missing part, a page without the side panel its section's
    pages carry, the same words in three places, and a claims-table row that is not on the page all
    fail here, before anyone reviews.
-5. **One full review**: a checker on a different model follows the review brief, confirms
-   the checks pass, checks the claims table and the page against each other, judges U1, U2, U4, D4 and Q1,
-   and reports every finding in one pass, each marked blocking or low.
+5. **One full review**: someone other than the builder confirms the checks pass, checks the claims
+   table and the page against each other, judges U1, U2, U4, D4 and Q1, and reports every finding in
+   one pass, each marked blocking or low. Before publishing, `npm run check:changes` lists the
+   sentences that changed, and the reviewer files one record for them (`reviews/README.md`).
 6. **At most one delta review**, and only when the full review had a blocking finding (see "How a
    review runs").
 
@@ -62,8 +63,8 @@ and the reviewer checks the list and the page against each other.
 Review rule, 2 December 2026, after the home page took five review rounds: structure and
 repetition are for scripts, accuracy is checked against a table, and a review is one pass.
 
-1. **One full review.** The reviewer reports every finding in a single pass, in the record's
-   `findings` list. Each is marked `blocking` or `low`.
+1. **One full review.** The reviewer reports every finding in a single pass. Each is marked
+   `blocking` or `low`.
 2. **Only four things block**: a false or unsupported claim; a broken layout (overlap, cut-off or
    unreadable content, sideways scroll, a part out of its place); an accessibility fault (contrast,
    keyboard, a missing name or caption, content lost with scripts off); a required part that is
@@ -277,11 +278,9 @@ fails. "Eye" means the reviewer judges it.
 
 ## Keeping the standard
 
-- A new part or a change to a part is design work: it goes through a page review of the reference
-  template (`preview/standard/[...type]`), which shows every part.
-- The kit's files are in the review hash of each template that uses them. Once more than 25 templates
-  use them, the gate's own test asks for them to be listed in `SHARED_FILES`
-  (`scripts/check-page-reviews.mjs`); from then on a change to the kit is a shared-unit review.
+- A new part or a change to a part is design work: it is reviewed on the reference template
+  (`preview/standard/[...type]`), which shows every part, with before-and-after pictures of the six
+  sample pages (`reviews/tools/shoot.mjs`).
 - Owed, outside this standard for now: `src/styles/state-map.css` and the shared `.btn`, `.seg` and
   chip styles in `src/styles/layout.css` still carry spacing that is not on the scale. The kit sets
-  them right inside a kit page; moving the fix into the shared files is one shared-unit review.
+  them right inside a kit page; moving the fix into the shared files is one review of the pictures.

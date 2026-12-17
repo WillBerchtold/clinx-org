@@ -1,30 +1,25 @@
-# The page rubric
+# The rubric
 
-The bar every new or changed ClinX page is scored against before it may be published.
-It comes from the ClinX page standards (16 Nov to 1 Dec 2026). Each item is checked on the
-built page, at 1366 px and 375 px wide, in light and dark.
+What a reviewer looks for. Nothing here is read by a script.
 
-**A wording fix never triggers a whole-page review.** A change to shared text, such as a sentence in
-`src/lib/states.ts` or `METHODS.md`, re-keys every page that uses that file. The two builds decide what
-follows (`tools/output-delta.mjs`; README.md, "Wording changes: carry-forward"):
-- A page whose built output is byte-identical keeps its review as it is.
-- A page where only the words of some text runs changed keeps its review. Only those runs get a checker
-  pass and, for a claims page, the claims verify. A number or date inside a reworded sentence is checked
-  against its cited source in that claims verify.
-- A page whose only change is its stylesheet tags, and which renders the same in all four views, keeps its
-  review (README.md, "Restyled pages and carries within a change"). So does a page reworded on its own branch
-  after its review there, when the render shows its layout unchanged; its changed sentences get the checker
-  pass and claims verify as above.
-- Any other change to markup, a link, a computed figure (a dataset value, count, total or table cell) or the
-  file list means a full review, as before.
+## Changed sentences (the record in `records/`)
 
-How to score:
+For each group that `npm run check:changes` lists:
 
-- Each item gets **PASS**, **FAIL** or, only where the item says so, **N/A**, with a note that says
-  what was measured or looked at (a figure, a pixel gap, a screenshot name). "Looks fine" is not a note.
-- **Any FAIL fails the review.** There is no partial pass and no "pass with notes".
-- The gate (`scripts/check-page-reviews.mjs`) reads the item ids below. Adding an item here makes
-  every existing review record incomplete, so those pages need a fresh review.
+- **A fact** (a figure, a count, a date, a name, what a rule says): check it against its source and write
+  what you checked it against in the record: the file and column, or the document and page.
+- **A number in a sentence** that the data computes: recompute one example from the data.
+- **A removed sentence**: was it a caveat, a limit or a source the page still needs?
+- **A changed negation or qualifier** ("not", "only", "at least", "about"): read the sentence against its
+  source again; these are the changes that turn a true sentence false.
+- **A moved sentence**: does it still sit beside what it qualifies?
+- **Wording only**: write `wording, no fact`.
+
+## Pages (a new page, or the before-and-after pictures of a change to looks)
+
+Each item is checked on the built page, at 1366 px and 375 px wide, in light and dark. STANDARD.md says
+which items a script holds and which need a person. The item ids are used by STANDARD.md and the page
+/preview/standard/.
 
 ## Usefulness
 

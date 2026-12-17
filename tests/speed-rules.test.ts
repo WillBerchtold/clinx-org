@@ -61,8 +61,11 @@ describe('fetching ahead', () => {
     loose.prefetch[0].where.and[1].not.href_matches = loose.prefetch[0].where.and[1].not.href_matches.replace('tools|', '');
     expect(speculationProblems(loose, headers).join(' ')).toContain('/tools/');
   });
-  it('fails on prerender and on eager fetching', () => {
-    expect(speculationProblems({ ...rules, prerender: rules.prefetch }, headers)).not.toEqual([]);
+  it('prepares pages only on pointing, never a drug list, and fails on eager fetching', () => {
+    expect(speculationProblems({ ...rules, prerender: [{ ...rules.prerender[0], eagerness: 'immediate' }] }, headers)).not.toEqual([]);
+    expect(speculationProblems({ ...rules, prerender: rules.prefetch.slice(0, 1) }, headers).join(' ')).toMatch(/would prepare \/scorecard\/ri\/drugs\//);
+    expect(fetchedAhead({ prerender: rules.prerender }, linkTo('/scorecard/ri/'))).toBe(true);
+    expect(fetchedAhead({ prerender: rules.prerender }, linkTo('/scorecard/ri/drugs/'))).toBe(false);
     expect(speculationProblems({ prefetch: [{ ...rules.prefetch[0], eagerness: 'immediate' }] }, headers)).not.toEqual([]);
   });
   it('fails when a page that promises no requests would start fetching', () => {

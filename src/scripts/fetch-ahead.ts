@@ -22,3 +22,12 @@ if (urls.length > 0) {
   if (document.readyState === 'complete') mark();
   else window.addEventListener('load', mark, { once: true });
 }
+
+// A page the browser prepared before the reader arrived (prerendered) holds its entrance motion,
+// the map's tiles and rings and the growing bars, until the reader is here; otherwise it would have
+// finished out of sight. src/styles/search-link.css pauses every animation while this mark is on.
+if ((document as Document & { prerendering?: boolean }).prerendering) {
+  const root = document.documentElement;
+  root.dataset['arriving'] = '';
+  document.addEventListener('prerenderingchange', () => delete root.dataset['arriving'], { once: true });
+}

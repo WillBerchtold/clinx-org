@@ -66,6 +66,13 @@ export const RULES_FILE = '/speculation-rules.json';
  */
 export const AHEAD = JSON.parse(readFileSync(new URL('../src/lib/fetch-ahead.json', import.meta.url), 'utf8'));
 export const AHEAD_MAX = 2;
+/**
+ * Pages that are fetched ahead but never prepared (prerendered): the Scorecard's drug lists, up to
+ * 2.5 MB of HTML and 80,000 elements, cost a quarter of a second of work to prepare on a fast
+ * computer. Every other ordinary page may be prepared once the reader points at or presses its link;
+ * its entrance motion waits for the reader to arrive (src/scripts/fetch-ahead.ts).
+ */
+export const NEVER_PREPARED = ['/scorecard/ri/drugs/', '/scorecard/ri/rhode-island-hospital/drugs/'];
 /** The mark, and the only rule allowed to fetch without the reader pointing: it must pick marked links. */
 export const AHEAD_MARK = '[data-fetch-ahead]';
 
@@ -233,15 +240,23 @@ export function linkTo(href, { download = false, onUnlistedPage = false, marked 
 
 /** True when the rules would let a browser fetch this link ahead. */
 export function fetchedAhead(rules, link) {
-  if (rules.prerender) return true;
-  return (rules.prefetch ?? []).some((rule) => rule.source === 'document' && test(rule.where ?? { href_matches: '/*' }, link));
+  return [...(rules.prerender ?? []), ...(rules.prefetch ?? [])].some((rule) => rule.source === 'document' && test(rule.where ?? { href_matches: '/*' }, link));
 }
 
 /** What is wrong with the rules for fetching ahead, given the rules file and _headers. */
 export function speculationProblems(rules, headersText) {
   const out = [];
   const kinds = Object.keys(rules);
-  if (kinds.some((k) => k !== 'prefetch')) out.push(`the rules may only fetch pages (prefetch), not ${kinds.filter((k) => k !== 'prefetch').join(', ')}: a page made ready in the background runs its scripts before the reader arrives`);
+  if (kinds.some((k) => k !== 'prefetch' && k !== 'prerender')) out.push(`the rules may only fetch pages or prepare them, not ${kinds.filter((k) => k !== 'prefetch' && k !== 'prerender').join(', ')}`);
+  for (const rule of rules.prerender ?? []) {
+    if (rule.source !== 'document') out.push('a rule that prepares pages must pick links from the page (source "document")');
+    if (!['moderate', 'conservative'].includes(rule.eagerness)) out.push(`a page is prepared only when the reader points at or presses its link (moderate or conservative), not "${rule.eagerness}"`);
+    try {
+      for (const href of NEVER_PREPARED) if (fetchedAhead({ prerender: [rule] }, linkTo(href)) || fetchedAhead({ prerender: [rule] }, linkTo(href, { marked: true }))) out.push(`the rules would prepare ${href}, which is only ever fetched`);
+    } catch (e) {
+      out.push(`a rule that prepares pages could not be read: ${e.message}`);
+    }
+  }
   for (const rule of rules.prefetch ?? []) {
     if (rule.source !== 'document') out.push('each rule must pick links from the page (source "document"), not list addresses');
     const marked = (rule.where?.and ?? []).some((w) => w.selector_matches === AHEAD_MARK);

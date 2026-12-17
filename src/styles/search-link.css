@@ -68,3 +68,12 @@
     display: none;
   }
 }
+
+/* Not the search link's: the one rule every page with the search script needs from the first paint.
+   A page the browser prepared before the reader arrived holds its motion until then
+   (src/scripts/fetch-ahead.ts sets the mark and takes it off on arrival). */
+:root[data-arriving] *,
+:root[data-arriving] *::before,
+:root[data-arriving] *::after {
+  animation-play-state: paused !important;
+}

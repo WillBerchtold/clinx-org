@@ -16,6 +16,8 @@ const publicTarget = join(root, 'public', 'data');
 
 /** Documents copied from the top of the dataset repository, next to the data. */
 const DOCS = ['METHODS.md', 'DATA_DICTIONARY.md'];
+/** Files kept elsewhere in the dataset repository, copied under the name given here. */
+const EXTRA = { 'state-laws-checked.csv': join('laws', 'checked.csv') };
 /** Files offered as downloads on /data/ (same-origin copies). */
 const DOWNLOAD = /\.(csv|json)$/;
 
@@ -36,11 +38,15 @@ if (!versionMatch) fail('no version in pyproject.toml');
 
 const git = (...args) => execFileSync('git', ['-C', source, ...args], { encoding: 'utf8' }).trim();
 const commit = git('rev-parse', 'HEAD');
-const dirty = git('status', '--porcelain', '--', 'data', ...DOCS, 'pyproject.toml') !== '';
+const dirty = git('status', '--porcelain', '--', 'data', ...DOCS, ...Object.values(EXTRA), 'pyproject.toml') !== '';
 
 // Check the source before anything is replaced: a copy with an unexpected file, column, form or unit is refused.
 const sourceNames = readdirSync(join(source, 'data')).filter((n) => !n.startsWith('.'));
 const rawTexts = Object.fromEntries(sourceNames.map((n) => [n, readFileSync(join(source, 'data', n), 'utf8')]));
+for (const [name, path] of Object.entries(EXTRA)) {
+  if (!existsSync(join(source, path))) fail(`no ${path} in ${source}`);
+  rawTexts[name] = readFileSync(join(source, path), 'utf8');
+}
 const shape = [...shapeProblems(rawTexts)];
 // The small-number rule is applied on the way in. A row with a claim count of 1 to 5 is kept and its
 // count is left out, with a warning; the data is not refused for it.
@@ -68,6 +74,11 @@ for (const name of names) {
   else copyFileSync(join(source, 'data', name), join(target, name));
   files[name] = sha256(join(target, name));
   if (DOWNLOAD.test(name)) copyFileSync(join(target, name), join(publicTarget, name));
+}
+for (const [name, path] of Object.entries(EXTRA)) {
+  copyFileSync(join(source, path), join(target, name));
+  files[name] = sha256(join(target, name));
+  copyFileSync(join(target, name), join(publicTarget, name));
 }
 for (const name of DOCS) {
   copyFileSync(join(source, name), join(target, name));

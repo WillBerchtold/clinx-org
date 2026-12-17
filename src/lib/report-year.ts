@@ -14,6 +14,7 @@
  */
 import { atlasMapSvg, stateCentre } from './atlas-map';
 import { formatDate } from './data';
+import { BUILD_DAY } from './freshness';
 import { type CalendarData, type CalendarEvent } from './calendar';
 import { STATE_SHAPES } from './state-shapes';
 import { stateName, statesWith } from './states';
@@ -174,7 +175,7 @@ export interface NextDue {
 }
 
 /** The day the site is built (YYYY-MM-DD, UTC). */
-export const BUILD_DAY = new Date().toISOString().slice(0, 10);
+export { BUILD_DAY };
 
 /**
  * The first day a report is due in one state on or after both the day the calendar table was put

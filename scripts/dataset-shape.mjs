@@ -9,12 +9,13 @@ export const CSV_HEADERS = {
   'filings.csv': ['filing_id', 'entity_id', 'state', 'reporting_year', 'form_revision', 'reporting_basis_as_filed', 'recertification_date_as_filed', 'corporate_address_as_filed', 'source_url', 'source_file', 'retrieved_at', 'pdf_sha256', 'pdf_bytes', 'page_count', 'scanned', 'form', 'status_as_filed', 'status_notice_as_filed', 'period_as_filed', 'submission_as_filed', 'cover_page_url', 'record_kind', 'other_entity_ids'],
   'line_items.csv': ['filing_id', 'schedule', 'line', 'row_kind', 'label_as_filed', 'name_as_filed', 'normalized_vendor', 'category', 'description_as_filed', 'ndc_as_filed', 'amount_as_filed', 'amount', 'unit', 'claims_as_filed', 'claims', 'claims_withheld', 'answer_as_filed', 'page', 'verification', 'note', 'source_cell'],
   'measures.csv': ['filing_id', 'measure', 'formula', 'value'],
+  'state-laws-checked.csv': ['law_id', 'checked', 'how', 'last_tried', 'last_result'],
   'state-laws-not-listed.csv': ['state', 'name', 'reason', 'source_url'],
   'state-laws.csv': ['law_id', 'state', 'kinds', 'title', 'citation', 'bill', 'session_year', 'act', 'signed_date', 'effective_date', 'binds', 'summary', 'limits', 'enforcement', 'quote', 'source_url', 'source_form', 'source_text', 'source_sha256', 'more_url', 'more_text', 'more_sha256', 'source_note', 'retrieved'],
   'vendors.csv': ['normalized_name', 'vendor_type', 'alias_as_filed', 'note'],
 };
 
-/** Every file in the dataset's data/ folder. */
+/** Every file of the copy: the dataset's data/ folder, and laws/checked.csv as state-laws-checked.csv. */
 export const DATA_FILES = [...Object.keys(CSV_HEADERS), '340b-state-filings.json', '340b-state-laws.json', 'external-share-dark.svg', 'external-share-light.svg'].sort();
 
 /** The kinds a state law may have (state-laws.csv `kinds`, joined by "|"). Must match LAW_KINDS in src/lib/laws.ts. */

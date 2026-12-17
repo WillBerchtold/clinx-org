@@ -11,8 +11,9 @@ import AreasCare from '../../../components/hc/AreasCare.astro';
 import AreasCountsTable from '../../../components/hc/AreasCountsTable.astro';
 import AreasFilter from '../../../components/hc/AreasFilter.astro';
 import AreasSource from '../../../components/hc/AreasSource.astro';
+import StaleNote from '../../../components/hc/StaleNote.astro';
 import { stateMapSvg, type MapCard } from '../../../lib/state-map';
-import { AREAS_PATH, areaPath, changesSentence, day, EVENTS, getIndex, getState, nameOf, NO_STATE, num, SERIES, SERIES_INFO, stateCodes } from '../../../lib/hc-areas';
+import { AREAS_PATH, areaPath, changesSentence, day, EVENTS, getIndex, getState, nameOf, NO_STATE, num, SERIES, SERIES_INFO, STALE_SINCE, stateCodes } from '../../../lib/hc-areas';
 
 /**
  * The front page of the shortage area tracker: what it is, the day of HRSA's files, a way to pick a state,
@@ -68,6 +69,8 @@ const rest = { kicker: `Files of ${when}`, name: 'All states and territories', c
       ]}
     />
   </PageHead>
+
+  <StaleNote fileDay={index.snapshot_day} dayText={when} since={STALE_SINCE} />
 
   <section class="section" aria-labelledby="states-heading">
     <div class="section-head">

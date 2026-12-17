@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { AHEAD, BUDGET_DEFAULT, BUDGETS, aheadProblems, budgetFor, budgetKey, cachingProblems, fetchedAhead, linkTo, readPattern, speculationProblems } from '../scripts/speed-rules.mjs';
+import { AHEAD_MARK, BUDGET_DEFAULT, BUDGETS, aheadProblems, budgetFor, budgetKey, cachingProblems, fetchedAhead, linkTo, readPattern, speculationProblems } from '../scripts/speed-rules.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const headers = readFileSync(join(root, 'public', '_headers'), 'utf8');
@@ -71,22 +71,22 @@ describe('fetching ahead', () => {
   });
 });
 
-describe('pages fetched as soon as a page opens', () => {
-  const files = Object.fromEntries(Object.values(AHEAD).map(({ file }) => [file, JSON.parse(readFileSync(join(root, 'public', file.slice(1)), 'utf8'))]));
-  const home = '/speculation-ahead/home.json';
-  it('passes the files as written', () => {
-    expect(aheadProblems(files, headers)).toEqual([]);
+describe('links marked to fetch at once', () => {
+  it('passes the list and the rules as written', () => {
+    expect(aheadProblems()).toEqual([]);
+    expect(fetchedAhead(rules, linkTo('/scorecard/', { marked: true }))).toBe(true);
   });
-  it('refuses a page made ready in the background, a third page, a protected page or another site', () => {
-    expect(aheadProblems({ ...files, [home]: { prerender: [{ urls: AHEAD['/'].urls, eagerness: 'immediate' }] } }, headers)).not.toEqual([]);
-    expect(aheadProblems({ ...files, [home]: { prefetch: [{ urls: [...AHEAD['/'].urls, '/laws/'], eagerness: 'immediate' }] } }, headers)).not.toEqual([]);
-    expect(aheadProblems({ ...files, [home]: { prefetch: [{ urls: ['/tools/', '/scorecard/'], eagerness: 'immediate' }] } }, headers)).not.toEqual([]);
-    expect(aheadProblems({ ...files, [home]: { prefetch: [{ urls: ['https://example.org/', '/scorecard/'], eagerness: 'immediate' }] } }, headers)).not.toEqual([]);
-    expect(aheadProblems({ ...files, [home]: { prefetch: [{ source: 'document', where: { href_matches: '/*' }, eagerness: 'immediate' }] } }, headers)).not.toEqual([]);
+  it('refuses a third page, a protected page or another site', () => {
+    expect(aheadProblems({ '/': ['/scorecard/', '/laws/', '/bills/'] })).toHaveLength(1);
+    expect(aheadProblems({ '/': ['/tools/'] })).toHaveLength(1);
+    expect(aheadProblems({ '/': ['https://example.org/'] })).toHaveLength(1);
+    expect(aheadProblems({ '/tools/': ['/laws/'] })).toHaveLength(1);
   });
-  it('fails when the header no longer names a file, or a file is missing', () => {
-    expect(aheadProblems(files, headers.replace('  Speculation-Rules: "/speculation-ahead/home.json"\n', ''))).toHaveLength(1);
-    expect(aheadProblems({ ...files, [home]: null }, headers)).toHaveLength(1);
+  it('lets only a rule for marked links fetch without pointing, and never a protected page', () => {
+    const anyLink = { prefetch: [{ source: 'document', where: { href_matches: '/*' }, eagerness: 'immediate' }] };
+    expect(speculationProblems(anyLink, headers).join(' ')).toMatch(/only for links marked/);
+    const markedAll = { prefetch: [...rules.prefetch, { source: 'document', where: { and: [{ selector_matches: AHEAD_MARK }] }, eagerness: 'immediate' }] };
+    expect(speculationProblems(markedAll, headers).join(' ')).toMatch(/would fetch \/tools\/ ahead when marked/);
   });
 });
 

@@ -25,6 +25,35 @@
         ]
       },
       "eagerness": "moderate"
+    },
+    {
+      "source": "document",
+      "where": {
+        "and": [
+          {
+            "selector_matches": "[data-fetch-ahead]"
+          },
+          {
+            "href_matches": "/([^.]*)\\?"
+          },
+          {
+            "not": {
+              "href_matches": "/(tools|writing/no-phi|writing/check-a-page|contact|search|preview|api|mcp|give)(/.*)?"
+            }
+          },
+          {
+            "not": {
+              "selector_matches": "[download]"
+            }
+          },
+          {
+            "not": {
+              "selector_matches": ":root:has(meta[name=robots][content*=noindex]) *"
+            }
+          }
+        ]
+      },
+      "eagerness": "immediate"
     }
   ]
 }

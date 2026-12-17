@@ -835,25 +835,28 @@ for (const { page, target } of links) {
           const isPage = url.endsWith('/index.html');
           const path = isPage ? url.slice(0, -'index.html'.length) : url;
           const ordinary = isPage && !/^\/(tools|writing\/no-phi|writing\/check-a-page|contact|search|preview)\//.test(path);
-          if (!ordinary && fetchedAhead(rules, linkTo(path))) fail(RULES_FILE, `would fetch ${path} ahead`);
+          if (!ordinary && (fetchedAhead(rules, linkTo(path)) || fetchedAhead(rules, linkTo(path, { marked: true })))) fail(RULES_FILE, `would fetch ${path} ahead`);
         }
       } catch (e) {
         fail(RULES_FILE, `could not be read: ${e.message}`);
       }
     }
   }
-  // The pages fetched as soon as the home page and two section pages open: each one must be built.
-  const aheadFiles = {};
-  for (const { file } of Object.values(AHEAD)) {
-    try {
-      aheadFiles[file] = JSON.parse(readFileSync(join(dist, file.slice(1)), 'utf8'));
-    } catch {
-      aheadFiles[file] = null;
+  // The links a few pages mark once loaded, fetched at once: each page and each target must be
+  // built, and each target linked from the page's content, where the script looks for it.
+  for (const p of aheadProblems()) fail('src/lib/fetch-ahead.json', p);
+  for (const [page, urls] of Object.entries(AHEAD)) {
+    const at = join(dist, page.slice(1), 'index.html');
+    if (!existsSync(at)) {
+      fail('src/lib/fetch-ahead.json', `${page} is not a page of the build`);
+      continue;
     }
-  }
-  for (const p of aheadProblems(aheadFiles, headersText)) fail('/speculation-ahead/', p);
-  for (const [page, { urls }] of Object.entries(AHEAD)) {
-    for (const url of [page, ...urls]) if (!existsSync(join(dist, url.slice(1), 'index.html'))) fail('/speculation-ahead/', `${url} is not a page of the build`);
+    const html = readFileSync(at, 'utf8');
+    const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
+    for (const url of urls) {
+      if (!existsSync(join(dist, url.slice(1), 'index.html'))) fail('src/lib/fetch-ahead.json', `${url} is not a page of the build`);
+      if (!main.includes(`href="${url}"`)) fail('src/lib/fetch-ahead.json', `${page} has no link to ${url} in its content`);
+    }
   }
   for (const file of htmlFiles) {
     const url = urlOf(file);

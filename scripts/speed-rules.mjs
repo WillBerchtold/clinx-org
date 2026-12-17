@@ -6,11 +6,12 @@
 //    year. Nothing else may be kept that long: a page or a data file must be asked for again. The
 //    search index keeps one name through every publish, so it says so outright: ask each time.
 // 2. Fetching ahead. public/speculation-rules.json lets a browser fetch a page a moment before a
-//    click. It must never fetch, or start from, a page that promises no request follows opening a
+//    click, and fetch at once the two links a few pages mark once loaded (AHEAD). It must never fetch, or start from, a page that promises no request follows opening a
 //    file, nor the contact pages, the search page, the previews, unlisted pages, the program's
 //    addresses, downloads, data files or addresses with a query.
 // 3. Size. Each kind of page has a ceiling on its HTML and on the files it asks for, set a little
 //    above what the largest page of its kind weighed when the ceilings were set.
+import { readFileSync } from 'node:fs';
 
 /** The one caching rule for the build's named files. */
 export const NAMED_FILES_RULE = { path: '/_astro/*', value: 'public, max-age=31536000, immutable' };
@@ -59,16 +60,14 @@ export const NEVER_FETCHED = [
 export const FETCHED = ['/', '/laws/', '/registry/', '/scorecard/', '/health-centers/records/', '/methods/'];
 export const RULES_FILE = '/speculation-rules.json';
 /**
- * Pages that also fetch two named pages as soon as they open, for phones, where nothing is pointed at
- * before a tap: the page, its file of rules, and the pages that file names. Each target is an
- * ordinary page; no more than two per page.
+ * The two links a page marks once it has loaded, so the rules fetch their pages at once
+ * (src/scripts/fetch-ahead.ts reads the same file): on a phone nothing is pointed at before a tap.
+ * Each is an ordinary page linked from the page's content; no more than two per page.
  */
-export const AHEAD = {
-  '/': { file: '/speculation-ahead/home.json', urls: ['/scorecard/', '/health-centers/records/'] },
-  '/scorecard/': { file: '/speculation-ahead/scorecard.json', urls: ['/scorecard/id/', '/scorecard/me/'] },
-  '/health-centers/': { file: '/speculation-ahead/health-centers.json', urls: ['/health-centers/records/', '/health-centers/funding/'] },
-};
+export const AHEAD = JSON.parse(readFileSync(new URL('../src/lib/fetch-ahead.json', import.meta.url), 'utf8'));
 export const AHEAD_MAX = 2;
+/** The mark, and the only rule allowed to fetch without the reader pointing: it must pick marked links. */
+export const AHEAD_MARK = '[data-fetch-ahead]';
 
 /**
  * Ceilings for each page, by kind (see budgetKey): kilobytes of HTML, and the files it asks for as it
@@ -203,6 +202,7 @@ export function readPattern(pattern) {
 /** The link conditions the rules file may use, as plain tests of a link. */
 const SELECTORS = {
   '[download]': (link) => link.download,
+  [AHEAD_MARK]: (link) => link.marked,
   ':root:has(meta[name=robots][content*=noindex]) *': (link) => link.onUnlistedPage,
 };
 
@@ -226,9 +226,9 @@ function test(where, link) {
 }
 
 /** A link as the rules see it. `href` is a site path, with or without a query, or a full address. */
-export function linkTo(href, { download = false, onUnlistedPage = false } = {}) {
+export function linkTo(href, { download = false, onUnlistedPage = false, marked = false } = {}) {
   const url = new URL(href, 'https://clinx.org');
-  return { pathname: url.pathname, search: url.search, sameSite: url.origin === 'https://clinx.org', download, onUnlistedPage };
+  return { pathname: url.pathname, search: url.search, sameSite: url.origin === 'https://clinx.org', download, onUnlistedPage, marked };
 }
 
 /** True when the rules would let a browser fetch this link ahead. */
@@ -244,10 +244,12 @@ export function speculationProblems(rules, headersText) {
   if (kinds.some((k) => k !== 'prefetch')) out.push(`the rules may only fetch pages (prefetch), not ${kinds.filter((k) => k !== 'prefetch').join(', ')}: a page made ready in the background runs its scripts before the reader arrives`);
   for (const rule of rules.prefetch ?? []) {
     if (rule.source !== 'document') out.push('each rule must pick links from the page (source "document"), not list addresses');
-    if (!['moderate', 'conservative'].includes(rule.eagerness)) out.push(`eagerness "${rule.eagerness}" fetches pages the reader has not pointed at; use moderate or conservative`);
+    const marked = (rule.where?.and ?? []).some((w) => w.selector_matches === AHEAD_MARK);
+    if (rule.eagerness === 'immediate' && !marked) out.push(`eagerness "immediate" is only for links marked ${AHEAD_MARK}`);
+    else if (!['moderate', 'conservative', 'immediate'].includes(rule.eagerness)) out.push(`eagerness "${rule.eagerness}" fetches pages the reader has not pointed at; use moderate or conservative`);
   }
   try {
-    for (const href of NEVER_FETCHED) if (fetchedAhead(rules, linkTo(href))) out.push(`the rules would fetch ${href} ahead`);
+    for (const href of NEVER_FETCHED) for (const marked of [false, true]) if (fetchedAhead(rules, linkTo(href, { marked }))) out.push(`the rules would fetch ${href} ahead${marked ? ' when marked' : ''}`);
     for (const href of ['/laws/', 'https://example.org/']) if (fetchedAhead(rules, linkTo(href, { download: true }))) out.push(`the rules would fetch a download link (${href}) ahead`);
     if (fetchedAhead(rules, linkTo('/laws/', { onUnlistedPage: true }))) out.push('the rules would fetch ahead from a page search engines are asked not to list');
     if (fetchedAhead(rules, linkTo('https://example.org/'))) out.push('the rules would fetch another site ahead');
@@ -267,39 +269,18 @@ export function speculationProblems(rules, headersText) {
   return out;
 }
 
-/**
- * The files of pages fetched as soon as a page opens (AHEAD): each lists one or two ordinary pages,
- * fetched only (no page is made ready in the background), from a page allowed to start fetches.
- * `files` maps each file's address to its parsed contents (null when missing).
- */
-export function aheadProblems(files, headersText) {
+/** The list of links marked to fetch ahead (AHEAD): two at most per page, each an ordinary page of this site. */
+export function aheadProblems(ahead = AHEAD) {
   const out = [];
-  const header = headerRules(headersText);
-  for (const [page, { file, urls }] of Object.entries(AHEAD)) {
-    const rules = files[file];
-    if (!rules) {
-      out.push(`${file} is missing or not JSON`);
-      continue;
+  for (const [page, urls] of Object.entries(ahead)) {
+    if (!Array.isArray(urls) || urls.length === 0) out.push(`${page}: names no page`);
+    else if (urls.length > AHEAD_MAX) out.push(`${page}: names ${urls.length} pages; at most ${AHEAD_MAX}`);
+    for (const url of urls ?? []) {
+      if (typeof url !== 'string' || !url.startsWith('/') || url.startsWith('//') || /[?#.]/.test(url) || !url.endsWith('/')) out.push(`${page}: ${url} is not one of this site's pages`);
+      else if (NEVER_FETCHED.includes(url) || NO_START.some((p) => readPattern(p)(new URL(url, 'https://clinx.org')))) out.push(`${page}: ${url} is never fetched ahead`);
     }
-    const kinds = Object.keys(rules);
-    if (kinds.some((k) => k !== 'prefetch')) out.push(`${file} may only fetch pages (prefetch), not ${kinds.filter((k) => k !== 'prefetch').join(', ')}`);
-    const listed = (rules.prefetch ?? []).flatMap((rule) => {
-      if (rule.source !== undefined && rule.source !== 'list') out.push(`${file} must list its pages (a list rule)`);
-      if (rule.where || rule.relative_to) out.push(`${file} must name its pages, not pick links`);
-      return rule.urls ?? [];
-    });
-    if (listed.length > AHEAD_MAX) out.push(`${file} names ${listed.length} pages; at most ${AHEAD_MAX}`);
-    if (JSON.stringify(listed) !== JSON.stringify(urls)) out.push(`${file} names ${listed.join(', ')}, not the pages written in AHEAD (${urls.join(', ')})`);
-    for (const url of listed) {
-      if (!url.startsWith('/') || url.startsWith('//') || /[?#.]/.test(url) || !url.endsWith('/')) out.push(`${file} names ${url}, which is not one of this site's pages`);
-      if (NEVER_FETCHED.includes(url) || NO_START.some((p) => readPattern(p)(new URL(url, 'https://clinx.org')))) out.push(`${file} names ${url}, which is never fetched ahead`);
-    }
-    if (NO_START.some((p) => readPattern(p)(new URL(page, 'https://clinx.org')))) out.push(`${page} may not start fetches, so it cannot name pages to fetch`);
-    const rule = header.find((r) => r.path === page);
-    if (!rule || !rule.lines.includes(`Speculation-Rules: "${file}"`)) out.push(`_headers must name ${file} for ${page}`);
+    if (NO_START.some((p) => readPattern(p)(new URL(page, 'https://clinx.org')))) out.push(`${page} may not start fetches`);
   }
-  const type = header.find((r) => r.path === '/speculation-ahead/*');
-  if (!type || !type.lines.includes('Content-Type: application/speculationrules+json')) out.push('_headers must send /speculation-ahead/* as application/speculationrules+json');
   return out;
 }
 

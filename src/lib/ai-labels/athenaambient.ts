@@ -26,7 +26,7 @@ export const ATHENAAMBIENT: Label = {
     lead: { figure: '12 months of fees', href: '#cap-g', say: 'The two public county copies differ. Gunnison: both sides. Johnston: athenahealth only, doubled for a confidentiality breach or a breach of the privacy agreement (BAA) that results in a breach of unsecured patient information.' },
     beside: { title: 'De-identified information belongs to athenahealth', href: '#deid', say: 'De-identified information athenahealth makes from your patients’ records belongs to athenahealth, in both copies.' },
     found: [
-      { figure: 'Trials not searched yet', say: 'We have not yet searched for trials of athenaAmbient.', href: '#trials' },
+      { figure: 'No study found', say: 'We found no trial or published study of athenaAmbient.', href: '#trials' },
     ],
   },
   record: {
@@ -171,8 +171,13 @@ export const ATHENAAMBIENT: Label = {
     note: ['Sources: rows marked Gunnison quote the Master Services Agreement (form “MSA.2023.1”) in ', { a: 'Gunnison County, Colorado’s board packet', href: GUNNISON }, ' (agenda of 21 October 2025). Rows marked Johnston quote the same form in ', { a: 'Johnston County, North Carolina’s board packet', href: JOHNSTON }, ' (meeting of 18 November 2024). Rows marked Service description quote athenahealth’s ', { a: 'athenaOne Base Service Description', href: DESCRIPTION }, ' (published 9 December 2026). Neither county copy names athenaAmbient. In both packets the signature blocks are blank in the text layer; whether either was signed is not shown.'],
   },
   trials: {
-    point: 'Not searched yet. This label covers the contract copies and the service description only.',
-    studies: [],
+    studies: [
+      {
+        id: 'athenaambient-trials', name: 'No independent study found', about: 'Searched on 18 December 2026',
+        says: [{ text: 'On 18 December 2026 we searched PubMed, Europe PMC (which includes medRxiv preprints), ClinicalTrials.gov, JAMA Network, NEJM AI and JAMIA for athenaAmbient, athenaOne and athenahealth ambient notes, and found none. The only figure we found is athenahealth’s own, nearly six minutes saved per visit, reported without a method.' }],
+        quiet: 'athenahealth’s website refused our reader, so we could not read its case studies. ClinicalTrials.gov was searched through a web search.',
+      },
+    ],
   },
   data: {
     point: 'Exhibit A, the BAA, differs between the two copies in two words only.',
@@ -197,6 +202,6 @@ export const ATHENAAMBIENT: Label = {
   },
   missing: {
     looked: ['In either county copy, the word “ambient”', 'In either county copy, an indemnity clause', 'A number of days for reporting a breach', 'Whether either county signed, or bought athenaAmbient'],
-    notYet: ['The third-party terms page named at http://www.athenahealth.com/tpt', 'Johnston’s Exhibit B (Security Standards)', 'Trials of athenaAmbient'],
+    notYet: ['The third-party terms page named at http://www.athenahealth.com/tpt', 'Johnston’s Exhibit B (Security Standards)'],
   },
 };

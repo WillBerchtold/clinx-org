@@ -94,7 +94,7 @@ export const BUDGETS = {
   '/about/': { kb: 40, requests: 10 }, // main 29 KB, 7 files; this build 30 KB, 9 files
   '/ai/': { kb: 170, requests: 16 }, // the section's front page holds its answers, the grid of states and every source with no script
   '/ai/*/': { kb: 165, requests: 11 }, // the policy guide is one page so that it prints as one handout, sources and all, with no script: 151 KB; the investigation is 58 KB
-  '/ai/*/*/': { kb: 70, requests: 10 }, // a tool's label holds the sentences of its contracts and its record, so none waits on a script (Heidi's 67 KB with seven contracts side by side); the Texas answer 22 KB
+  '/ai/*/*/': { kb: 80, requests: 10 }, // a tool's label holds the sentences of its contracts and its record, so none waits on a script (Greenway's 76 KB with nine contracts side by side); the Texas answer 22 KB
   '/bills/': { kb: 120, requests: 11 }, // main 92 KB, 8 files; this build 93 KB, 10 files
   '/bills/*/': { kb: 380, requests: 12 }, // main 314 KB, 9 files; this build 315 KB, 11 files
   '/calendar/': { kb: 190, requests: 11 }, // main 156 KB, 8 files; this build 157 KB, 10 files

@@ -8,7 +8,7 @@ import { LAWS, MAKERS } from './ai-samples';
 import { CHOSEN } from './ai-section';
 import { COURT_PAPERS } from './ai-who-pays';
 
-/** The contract quotations on the five label pages. */
+/** The contract quotations on the label pages. */
 const QUOTED = LABELS.reduce((n, l) => n + l.contract.groups.reduce((m, g) => m + g.rows.length, 0), 0);
 
 /** The day every document below was read. */
@@ -134,8 +134,8 @@ export const QUESTIONS: readonly Question[] = [
   },
   {
     id: 'pays', ask: 'Who pays when it goes wrong?', short: 'Who pays for mistakes?',
-    answer: 'We read the public terms of five makers of AI note-takers, and the second agreement three of them post. None promises to defend or repay a clinic over a wrong note.',
-    say: `The five are Abridge, Freed, Heidi, Nabla and Suki. Three of them post a second agreement for clinics, and we read those too, with each maker’s privacy policy and the privacy agreement (BAA) of four of them. The label pages quote ${QUOTED} clauses, each matched to a saved copy.${CHOSEN ? ` ${CHOSEN}` : ''} This is a finding about these five makers’ public documents, not about the market. A negotiated contract may differ, and the facts, state law or a court can still shift the cost.`,
+    answer: 'We read the public documents of nine makers of AI note-takers, and the second agreement three of them post. None promises to defend or repay a clinic over a wrong note.',
+    say: `Five are Abridge, Freed, Heidi, Nabla and Suki. Three of them post a second agreement for clinics, and we read those too, with each of the five’s privacy policy and the privacy agreement (BAA) of four of them. Four more are athenaAmbient, Greenway Clinical Assist, NextGen Ambient Assist and Sunoh.ai; each label states the limit of the documents we read. The label pages quote ${QUOTED} clauses, each matched to a saved copy.${CHOSEN ? ` ${CHOSEN}` : ''} This is a finding about these nine makers’ public documents, not about the market. A negotiated contract may differ, and the facts, state law or a court can still shift the cost.`,
     facts: ['Q15', 'Q16'], gap: `We searched court opinions and dockets open to the public, and read ${COURT_PAPERS} court documents. None is a decided U.S. malpractice case in which AI caused the harm. We did not search every state court.`,
     more: { label: 'Read the investigation', href: '/ai/who-pays/' }, exhibit: 'five',
   },
@@ -162,7 +162,7 @@ export const QUESTIONS: readonly Question[] = [
   {
     id: 'do', ask: 'What can a clinic do now?', short: 'What can a clinic do?',
     answer: 'Decide who is allowed to say yes.',
-    say: 'Terms can be accepted for a whole clinic. In the terms of four of the five note-takers we read, a person who accepts for an organization states that they have the authority to.',
+    say: 'Terms can be accepted for a whole clinic. In the terms of four of the first five note-takers we read, a person who accepts for an organization states that they have the authority to.',
     facts: ['Q9', 'Q10', 'Q8', 'Q11'],
     more: { label: 'Write your first AI policy', href: '/ai/policy/' }, also: { label: 'See four steps for this week', href: '/ai/who-pays/#week' }, exhibit: 'steps',
   },

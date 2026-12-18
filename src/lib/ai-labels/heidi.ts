@@ -12,7 +12,7 @@ export const HEIDI: Label = {
   maker: 'Heidi Health Corp.',
   terms: 'Terms of use of 29 September 2026',
   read: '17 December 2026',
-  description: 'A sample page for review: what Heidi’s public terms ask of a clinic, what they promise back, and what one study found.',
+  description: 'What Heidi’s public terms ask of a clinic, what they promise back, and what one study found.',
   href: TERMS,
   source: 'Heidi Terms of Use',
   head: {

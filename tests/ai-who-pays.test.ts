@@ -5,7 +5,7 @@ import { BACK, CENTERS, CLAIMS, FACTS, HELD_SUITS, INSURANCE, INTRO, OWED, PAIRS
 
 const facts = Object.entries(FACTS) as [FactId, Fact][];
 const texts = (p: Piece): string => (typeof p === 'string' ? p : 'mark' in p ? p.mark : p.cut);
-const page = readFileSync('src/pages/preview/ai/who-pays/index.astro', 'utf8');
+const page = readFileSync('src/pages/ai/who-pays/index.astro', 'utf8');
 const makers = Object.keys(MAKERS).sort();
 
 describe('who pays when AI goes wrong', () => {

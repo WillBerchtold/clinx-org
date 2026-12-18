@@ -1,5 +1,5 @@
 /**
- * The records behind the front page of "AI in Healthcare" (src/pages/preview/ai/index.astro). Each fact is
+ * The records behind the front page of "AI in Healthcare" (src/pages/ai/index.astro). Each fact is
  * written once here, with an ID, the document it comes from, the place in that document and the day it was
  * read. The visit, the questions and the roadmap point at facts by their IDs. A plan of ours has no date.
  */
@@ -123,21 +123,21 @@ export const QUESTIONS: readonly Question[] = [
     answer: 'Two AI note-takers, Abridge and Nabla, cut time on notes in trials. A third, DAX Copilot, showed no clear change.',
     say: 'UCLA compared Nabla and DAX Copilot with usual care, among 238 physicians. Physicians rated how often a note held a clinically significant error at 2.8 for Nabla and 2.7 for DAX Copilot, on a scale where 2 is “rarely” and 3 is “occasionally”. The paper sums this up as “occasionally”. Abridge was tested in a separate trial.',
     facts: ['Q1', 'V2'], gap: 'We have not yet reviewed trials of phone, message or diagnosis tools.',
-    more: { label: 'Read the UCLA trial closely', href: '/preview/ai/labels/nabla/#trials' }, exhibit: 'trial',
+    more: { label: 'Read the UCLA trial closely', href: '/ai/labels/nabla/#trials' }, exhibit: 'trial',
   },
   {
     id: 'told', ask: 'What are patients told?', short: 'What are patients told?',
     answer: 'It depends on the state, and on what the AI does.',
     say: 'Telling a patient is a notice. Asking lets the patient say no. Some states require a clinic to tell patients. Others require it to ask first.',
     facts: ['Q2', 'Q3', 'Q4'],
-    more: { label: 'See the full answer for Texas', href: '/preview/ai/note-taking/texas/' }, exhibit: 'told',
+    more: { label: 'See the full answer for Texas', href: '/ai/note-taking/texas/' }, exhibit: 'told',
   },
   {
     id: 'pays', ask: 'Who pays when it goes wrong?', short: 'Who pays for mistakes?',
     answer: 'We read every set of public terms from five makers of AI note-takers. None promises to defend or repay a clinic over a wrong note.',
     say: `The five are Abridge, Freed, Heidi, Nabla and Suki. Three of them post a second agreement for clinics, and we read those too, with each maker’s privacy policy and the privacy agreement (BAA) of the four that publish one. The label pages quote ${QUOTED} clauses, each matched to a saved copy.${CHOSEN ? ` ${CHOSEN}` : ''} This is a finding about these five makers’ public documents, not about the market. A negotiated contract may differ, and the facts, state law or a court can still shift the cost.`,
     facts: ['Q15', 'Q16'], gap: `We searched court opinions and dockets open to the public, and read ${COURT_PAPERS} court documents. None is a decided U.S. malpractice case in which AI caused the harm. We did not search every state court.`,
-    more: { label: 'Read the investigation', href: '/preview/ai/who-pays/' }, exhibit: 'five',
+    more: { label: 'Read the investigation', href: '/ai/who-pays/' }, exhibit: 'five',
   },
   {
     id: 'denials', ask: 'Is AI behind a denial?', short: 'Is AI behind denials?',
@@ -164,7 +164,7 @@ export const QUESTIONS: readonly Question[] = [
     answer: 'Decide who is allowed to say yes.',
     say: 'Terms can be accepted for a whole clinic. In the terms of four of the five note-takers we read, a person who accepts for an organization states that they have the authority to.',
     facts: ['Q9', 'Q10', 'Q8', 'Q11'],
-    more: { label: 'Write your first AI policy', href: '/preview/ai/policy/' }, also: { label: 'See four steps for this week', href: '/preview/ai/who-pays/#week' }, exhibit: 'steps',
+    more: { label: 'Write your first AI policy', href: '/ai/policy/' }, also: { label: 'See four steps for this week', href: '/ai/who-pays/#week' }, exhibit: 'steps',
   },
 ];
 
@@ -196,10 +196,10 @@ export const ROADMAP: readonly { id: 'launch' | 'now' | 'later'; title: string; 
   {
     id: 'launch', title: 'Out at launch', say: 'The first opening.',
     pieces: [
-      { ask: 'Who pays when AI goes wrong?', say: 'An investigation of contracts, court papers and insurance.', href: '/preview/ai/who-pays/' },
+      { ask: 'Who pays when AI goes wrong?', say: 'An investigation of contracts, court papers and insurance.', href: '/ai/who-pays/' },
       { ask: 'What does this tool ask of us?', say: 'Labels for five AI note-takers.', href: '#labels' },
-      { ask: 'Do we have to tell patients?', say: 'The answer for note-taking in Texas.', href: '/preview/ai/note-taking/texas/' },
-      { ask: 'How do we write our first AI policy?', say: 'A guide with sample wording for staff, and a chapter on telling and asking patients.', href: '/preview/ai/policy/' },
+      { ask: 'Do we have to tell patients?', say: 'The answer for note-taking in Texas.', href: '/ai/note-taking/texas/' },
+      { ask: 'How do we write our first AI policy?', say: 'A guide with sample wording for staff, and a chapter on telling and asking patients.', href: '/ai/policy/' },
     ],
   },
   {

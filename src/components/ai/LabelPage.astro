@@ -2,7 +2,7 @@
 /**
  * A tool's whole label page in "AI in Healthcare", drawn from its data (src/lib/ai-labels/): the label,
  * the five contracts, the contract in its own words, the trials, patient data and what the label leaves
- * out. Not in the menu and not listed.
+ * out.
  */
 import '../../styles/ai.css';
 import KPage from '../kit/KPage.astro';
@@ -17,6 +17,8 @@ import ToolLabel from './ToolLabel.astro';
 import Upkeep from './Upkeep.astro';
 import { dayOf } from '../../lib/ai-samples';
 import type { Label } from '../../lib/ai-labels/types';
+import { NOTIFIED } from '../../lib/ai-section';
+import { labelHref } from '../../lib/ai-labels';
 
 interface Props {
   label: Label;
@@ -25,9 +27,9 @@ const { label: l } = Astro.props;
 const back = { href: '#label', label: 'Back to the label' };
 ---
 
-<KPage type="record" alone unlisted title={`${l.name}: the label (sample)`} description={l.description}>
+<KPage type="record" alone title={`${l.name}: what its public terms say`} crumbs={[{ name: 'AI in Healthcare', path: '/ai/' }, { name: `${l.name}: what its public terms say`, path: labelHref(l.slug) }]} description={l.description}>
   <div slot="head" class="ai-head">
-    <nav class="kicker" aria-label="You are here"><span class="dot" aria-hidden="true"></span><a href="/preview/ai/">AI in Healthcare</a><span class="sep" aria-hidden="true">/</span><a href="/preview/ai/#labels">Tool labels</a><span class="sep" aria-hidden="true">/</span><span>{l.name}</span></nav>
+    <nav class="kicker" aria-label="You are here"><span class="dot" aria-hidden="true"></span><a href="/ai/">AI in Healthcare</a><span class="sep" aria-hidden="true">/</span><a href="/ai/#labels">Tool labels</a><span class="sep" aria-hidden="true">/</span><span>{l.name}</span></nav>
     <ToolLabel
       name={l.name}
       kind={l.kind}
@@ -35,7 +37,7 @@ const back = { href: '#label', label: 'Back to the label' };
       terms={l.terms}
       read={l.read}
       why={l.why ?? 'For clinics: this is what the public terms say. A negotiated contract may differ.'}
-      reader="Sample for review. Facts not yet checked for publishing."
+      reader={`Maker notified ${dayOf(l.record.notified ?? NOTIFIED)}`}
       lead={l.head.lead}
       beside={l.head.beside}
       found={l.head.found}
@@ -117,7 +119,7 @@ const back = { href: '#label', label: 'Back to the label' };
         <dl class="ai-record">
           <dt>Terms read</dt>
           {l.record.read.map((r) => <dd>{r.doc} <span>{dayOf(r.on)}</span></dd>)}
-          {l.record.notified && <><dt>Maker notified</dt><dd>{dayOf(l.record.notified)}</dd></>}
+          <dt>Maker notified</dt><dd>{dayOf(l.record.notified ?? NOTIFIED)}</dd>
           <dt>Last rechecked</dt>
           <dd>{dayOf(l.record.rechecked)}</dd>
         </dl>

@@ -21,6 +21,11 @@ const G = Object.fromEntries(SEARCH_GROUPS.map((name, i) => [name, i])) as Recor
 
 /** The pages of the site a reader may look for by a word, with the other words people use for them. */
 export const SECTION_ROWS: readonly { href: string; title: string; meta: string; keys?: string }[] = [
+  { href: '/ai/', title: 'AI in Healthcare', meta: 'What we know today, the rules by state and what comes next', keys: 'artificial intelligence|ai scribe|ambient' },
+  { href: '/ai/who-pays/', title: 'Who pays when AI goes wrong?', meta: 'What contracts, court papers and insurance rules say', keys: 'liability|indemnity|malpractice' },
+  { href: '/ai/policy/', title: 'Your first AI policy', meta: 'Ten decisions for a clinic, with sample wording for staff', keys: 'ai policy|acceptable use|consent' },
+  { href: '/ai/note-taking/texas/', title: 'Note-taking in Texas', meta: 'Whether the law says to tell the patient', keys: 'ai scribe|texas|disclosure' },
+  ...['Abridge', 'Freed', 'Heidi', 'Nabla', 'Suki'].map((name) => ({ href: `/ai/labels/${name.toLowerCase()}/`, title: `${name}: tool label`, meta: 'What its public terms and trials say', keys: 'ai note-taker|ai scribe|terms|baa' })),
   { href: '/scorecard/', title: '340B Scorecard', meta: 'The 340B figures each state publishes', keys: 'scorecard|reporting states|state reports' },
   { href: '/laws/', title: 'State laws', meta: 'The 340B laws each state has passed', keys: 'statutes|law' },
   { href: '/scorecard/laws-compared/', title: 'Reporting laws compared', meta: 'What each state reporting law asks for' },

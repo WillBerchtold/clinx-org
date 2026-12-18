@@ -92,6 +92,9 @@ export const BUDGET_DEFAULT = { kb: 70, requests: 9 };
 export const BUDGETS = {
   '/': { kb: 55, requests: 9 }, // main 60 KB, 8 files; this build 43 KB, 8 files
   '/about/': { kb: 40, requests: 10 }, // main 29 KB, 7 files; this build 30 KB, 9 files
+  '/ai/': { kb: 170, requests: 16 }, // the section's front page holds its answers, the grid of states and every source with no script
+  '/ai/*/': { kb: 165, requests: 11 }, // the policy guide is one page so that it prints as one handout, sources and all, with no script: 151 KB; the investigation is 58 KB
+  '/ai/*/*/': { kb: 65, requests: 10 }, // a tool's label holds the sentences of its contracts and its record, so none waits on a script (Heidi's 61 KB); the Texas answer 22 KB
   '/bills/': { kb: 120, requests: 11 }, // main 92 KB, 8 files; this build 93 KB, 10 files
   '/bills/*/': { kb: 380, requests: 12 }, // main 314 KB, 9 files; this build 315 KB, 11 files
   '/calendar/': { kb: 190, requests: 11 }, // main 156 KB, 8 files; this build 157 KB, 10 files
@@ -111,9 +114,7 @@ export const BUDGETS = {
   '/notices/': { kb: 140, requests: 10 }, // main 111 KB, 7 files; this build 111 KB, 9 files
   '/preview/*/': { kb: 170, requests: 16 }, // main 125 KB, 12 files; this build 134 KB, 15 files
   '/preview/*/*/': { kb: 55, requests: 11 }, // main 44 KB, 7 files; this build 45 KB, 10 files
-  '/preview/*/policy/': { kb: 165, requests: 11 }, // the policy guide is one page so that it prints as one handout, sources and all, with no script: 137 KB, 30 KB as sent
-  '/preview/*/who-pays/': { kb: 70, requests: 11 }, // 58 KB: five contracts, six suits and the table of every source, all in the page with no script
-  '/preview/*/*/*/': { kb: 60, requests: 10 }, // a tool's label holds the sentences of five contracts, so none waits on a script (Nabla's 48 KB, 9 files); the Texas answer 22 KB
+  '/preview/*/*/*/': { kb: 30, requests: 10 }, // main 22 KB, 6 files; this build 22 KB, 9 files
   '/privacy/': { kb: 30, requests: 8 }, // main 21 KB, 5 files; this build 22 KB, 7 files
   '/products/': { kb: 20, requests: 9 }, // main 15 KB, 6 files; this build 16 KB, 8 files
   '/rebate-pilot/': { kb: 50, requests: 9 }, // main 39 KB, 6 files; this build 40 KB, 8 files

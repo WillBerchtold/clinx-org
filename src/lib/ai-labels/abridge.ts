@@ -10,7 +10,7 @@ export const ABRIDGE: Label = {
   maker: 'Abridge AI Inc.',
   terms: 'Clinician terms of 25 November 2025',
   read: '17 December 2026',
-  description: 'A sample page for review: what Abridge’s public terms ask of the clinicians who use it, what they promise back, and what a trial found.',
+  description: 'What Abridge’s public terms ask of the clinicians who use it, what they promise back, and what a trial found.',
   href: TERMS,
   source: 'Abridge Clinician Terms of Use',
   head: {

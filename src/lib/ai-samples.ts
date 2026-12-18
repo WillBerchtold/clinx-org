@@ -1,5 +1,5 @@
 /**
- * The records behind the sample pages of "AI in Healthcare" (src/pages/preview/ai/): what five contracts say,
+ * The records behind the sample pages of "AI in Healthcare" (src/pages/ai/): what five contracts say,
  * the state laws read so far, and the dates. Each is written once here and drawn by the pages.
  */
 

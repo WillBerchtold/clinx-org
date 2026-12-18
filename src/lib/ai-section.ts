@@ -1,11 +1,14 @@
 /** The pieces of "AI in Healthcare" by name, so that a link to one reads the same on every page. */
-export const FRONT = '/preview/ai/';
+export const FRONT = '/ai/';
 
 export interface SectionPiece {
   title: string;
   say: string;
   href: string;
 }
+/** The day each maker was told of the pages about it. One line to change if the day moves. */
+export const NOTIFIED = '2026-12-18';
+
 /** How the makers were chosen. */
 export const CHOSEN =
   'Our rule is to label every note-taker with at least 4% of U.S. ambient-scribe revenue in Menlo Ventures’ latest per-company estimate (2025, published October 2025), and the note-taker built into each records system used by at least 2% of the 1,356 federally funded health centers that reported to HRSA for 2025. Menlo Ventures is an investor in Heidi, which this rule does not select. We kept Heidi’s label.';

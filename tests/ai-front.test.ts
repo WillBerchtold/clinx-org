@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { FACTS, QUESTIONS, ROADMAP, SOURCES, VISIT, type Fact } from '../src/lib/ai-front';
 
 const facts = Object.entries(FACTS) as [string, Fact][];
-const page = readFileSync('src/pages/preview/ai/index.astro', 'utf8');
+const page = readFileSync('src/pages/ai/index.astro', 'utf8');
 
 describe('the front page of AI in Healthcare', () => {
   it('gives every fact an ID, a document, a place in it and the day it was read', () => {
@@ -22,7 +22,7 @@ describe('the front page of AI in Healthcare', () => {
   });
 
   it('answers each question with a source or with a page of ours that holds them', () => {
-    for (const q of QUESTIONS) expect(q.facts.length > 0 || q.more.href === '/preview/ai/who-pays/', q.id).toBe(true);
+    for (const q of QUESTIONS) expect(q.facts.length > 0 || q.more.href === '/ai/who-pays/', q.id).toBe(true);
     for (const q of QUESTIONS) if (q.more.href.startsWith('#')) expect(page).toContain(`id="${q.more.href.slice(1)}"`);
   });
 

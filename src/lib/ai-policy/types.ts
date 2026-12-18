@@ -1,5 +1,5 @@
 /**
- * The shape of "Your first AI policy" (src/pages/preview/ai/policy/). The guide is data: every fact stands
+ * The shape of "Your first AI policy" (src/pages/ai/policy/). The guide is data: every fact stands
  * once in ./facts.ts with its source, the day it was read and an ID; ./decisions.ts holds our own words
  * (the rules, the sample wording, our suggestions) and names the facts they rest on by ID.
  */

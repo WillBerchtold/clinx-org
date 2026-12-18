@@ -1,5 +1,5 @@
 /**
- * The shape of one tool's label in "AI in Healthcare" (src/pages/preview/ai/labels/). A label is data only:
+ * The shape of one tool's label in "AI in Healthcare" (src/pages/ai/labels/). A label is data only:
  * src/components/ai/LabelPage.astro draws every part of it, so a new tool needs one file of this shape
  * and a line in ./index.ts.
  */
@@ -47,7 +47,7 @@ export interface Study {
 }
 
 export interface Label {
-  /** The address part: /preview/ai/labels/<slug>/. */
+  /** The address part: /ai/labels/<slug>/. */
   slug: string;
   name: Maker;
   kind: string;
@@ -89,7 +89,7 @@ export interface Label {
   record: {
     /** Each document read, with the day it was read. */
     read: readonly { doc: string; on: string }[];
-    /** The day the maker was told of the page. Nothing is shown until it is set. */
+    /** The day the maker was told of the page, when it is not the day every maker was told (NOTIFIED in ai-section.ts). */
     notified?: string;
     /** The day the documents were last checked against the label. */
     rechecked: string;

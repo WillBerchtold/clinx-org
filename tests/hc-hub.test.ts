@@ -78,10 +78,11 @@ describe('the front page numbers', () => {
 
 describe('the menu', () => {
   const group = NAV.find((item): item is NavGroup => 'items' in item && item.label === HC_NAME);
-  it('has the Health centers group after the 340B group, with the four pages and a note for each', () => {
+  it('has AI in Healthcare first, then the 340B group, then the Health centers group, with the four pages and a note for each', () => {
     const labels = NAV.map((item) => item.label);
-    expect(labels.indexOf('340B')).toBe(0);
-    expect(labels.indexOf(HC_NAME)).toBe(1);
+    expect(labels.indexOf('AI in Healthcare')).toBe(0);
+    expect(labels.indexOf('340B')).toBe(1);
+    expect(labels.indexOf(HC_NAME)).toBe(2);
     expect(group!.items.map((i) => i.href)).toEqual([RECORDS_PATH, FUNDING_HOME, AREAS_PATH, `${HC_HOME}medicare-medicaid/`]);
     expect(group!.home).toBe(HC_HOME);
     for (const item of group!.items) expect(item.note!.length).toBeGreaterThan(10);

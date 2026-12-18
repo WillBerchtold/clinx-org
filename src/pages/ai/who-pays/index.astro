@@ -1,24 +1,24 @@
 ---
-/** A sample investigation of "AI in Healthcare": who pays when an AI note-taker goes wrong. Not in the menu and not listed. */
-import '../../../../styles/ai.css';
-import '../../../../styles/ai-who-pays.css';
-import KPage from '../../../../components/kit/KPage.astro';
-import KHead from '../../../../components/kit/KHead.astro';
-import KMore from '../../../../components/kit/KMore.astro';
-import KMoreList from '../../../../components/kit/KMoreList.astro';
-import KNoted from '../../../../components/kit/KNoted.astro';
-import KSection from '../../../../components/kit/KSection.astro';
-import KSplit from '../../../../components/kit/KSplit.astro';
-import KTable from '../../../../components/kit/KTable.astro';
-import Carry from '../../../../components/ai/Carry.astro';
-import Insurance from '../../../../components/ai/Insurance.astro';
-import { CHOSEN } from '../../../../lib/ai-section';
-import Onward from '../../../../components/ai/Onward.astro';
-import Upkeep from '../../../../components/ai/Upkeep.astro';
-import Pair from '../../../../components/ai/Pair.astro';
-import { LABELS, labelHref } from '../../../../lib/ai-labels';
-import { dayOf } from '../../../../lib/ai-samples';
-import { CENTERS, COURT_PAPERS, FACTS, OWED, PAIRS, READ, SCOPE, SOURCES, SUITS, TESTS, UNSEEN, WAYS, factHref, type SourceKey } from '../../../../lib/ai-who-pays';
+/** An investigation of "AI in Healthcare": who pays when an AI note-taker goes wrong. */
+import '../../../styles/ai.css';
+import '../../../styles/ai-who-pays.css';
+import KPage from '../../../components/kit/KPage.astro';
+import KHead from '../../../components/kit/KHead.astro';
+import KMore from '../../../components/kit/KMore.astro';
+import KMoreList from '../../../components/kit/KMoreList.astro';
+import KNoted from '../../../components/kit/KNoted.astro';
+import KSection from '../../../components/kit/KSection.astro';
+import KSplit from '../../../components/kit/KSplit.astro';
+import KTable from '../../../components/kit/KTable.astro';
+import Carry from '../../../components/ai/Carry.astro';
+import Insurance from '../../../components/ai/Insurance.astro';
+import { CHOSEN } from '../../../lib/ai-section';
+import Onward from '../../../components/ai/Onward.astro';
+import Upkeep from '../../../components/ai/Upkeep.astro';
+import Pair from '../../../components/ai/Pair.astro';
+import { LABELS, labelHref } from '../../../lib/ai-labels';
+import { dayOf } from '../../../lib/ai-samples';
+import { CENTERS, COURT_PAPERS, FACTS, OWED, PAIRS, READ, SCOPE, SOURCES, SUITS, TESTS, UNSEEN, WAYS, factHref, type SourceKey } from '../../../lib/ai-who-pays';
 
 const day = dayOf(READ);
 /** A row's sentence with its link in place. The words are ours, from WAYS, and hold no markup. */
@@ -40,17 +40,17 @@ const documents = (Object.keys(SOURCES) as SourceKey[]).map((key) => ({
 <KPage
   type="record"
   alone
-  unlisted
-  title="Who pays when AI goes wrong? (sample)"
-  description="A sample page for review: what five AI note-takers’ published terms, the court papers and the insurance rules say about who pays."
+  title="Who pays when AI goes wrong?"
+  crumbs={[{ name: 'AI in Healthcare', path: '/ai/' }, { name: 'Who pays when AI goes wrong?', path: '/ai/who-pays/' }]}
+  description="What five AI note-takers’ published terms, 13 court documents and the insurance rules say about who pays when an AI note is wrong or a visit is recorded without consent."
 >
   <KHead
     slot="head"
     title="Who pays when AI goes wrong?"
-    trail={[{ label: 'AI in Healthcare', href: '/preview/ai/' }, { label: 'Who pays' }]}
+    trail={[{ label: 'AI in Healthcare', href: '/ai/' }, { label: 'Who pays' }]}
     why={`We read the full public terms of five makers of AI note-takers, a second posted agreement from three of them, the privacy agreement (BAA) of the four that publish one, and ${COURT_PAPERS} court documents.${CHOSEN ? ` ${CHOSEN}` : ''} This page is about those five makers’ public documents and those court records, not about the market. In them, no maker promises to cover a clinic if a patient sues over a wrong note or a visit recorded without consent. None of the rulings we read decides who pays when the AI itself was at fault.`}
-    reader="Sample for review."
-    use="Facts not yet checked for publishing."
+    reader="Clinic leaders and compliance staff"
+    use="can see what the contracts, the court papers and the insurance rules say."
   />
 
   <KSection id="ways" title="Five ways it can go wrong">
@@ -71,7 +71,7 @@ const documents = (Object.keys(SOURCES) as SourceKey[]).map((key) => ({
   <KSection id="five" title="What five contracts say" point="To see what the contracts say, we read five. Each company’s AI listens to a visit and drafts the note. By their own websites, Abridge serves more than 300 health systems, Freed sells to clinicians from $39 a month, Heidi can be used free, Nabla is in more than 130 health organizations, and Suki also prepares orders.">
     <KNoted>
       <Carry />
-      <Fragment slot="note">To “cover” is to defend the clinic or pay what it is made to pay. A gap in the terms does not settle who pays: that can turn on the facts, the state’s law and a court. These are published terms. A large system may have negotiated others. Of twelve note-takers, five have makers that post terms we could read in full; <a href="/preview/ai/#more-makers">what the makers of the other seven post</a> is on the front page.</Fragment>
+      <Fragment slot="note">To “cover” is to defend the clinic or pay what it is made to pay. A gap in the terms does not settle who pays: that can turn on the facts, the state’s law and a court. These are published terms. A large system may have negotiated others. Of twelve note-takers, five have makers that post terms we could read in full; <a href="/ai/#more-makers">what the makers of the other seven post</a> is on the front page.</Fragment>
     </KNoted>
   </KSection>
 
@@ -161,10 +161,10 @@ const documents = (Object.keys(SOURCES) as SourceKey[]).map((key) => ({
   <KSplit id="week" label="Our suggestions" title="What a clinic can do this week">
     <Fragment slot="say"><p>You can start these without a lawyer. Have one read anything you sign.</p></Fragment>
     <ol class="ai-steps">
-      <li><b>Find the agreement you signed.</b> Look for three clauses: the limit on liability, who covers whom, and who checks the notes. Set them beside <a href="/preview/ai/#labels">the maker’s label</a>.</li>
+      <li><b>Find the agreement you signed.</b> Look for three clauses: the limit on liability, who covers whom, and who checks the notes. Set them beside <a href="/ai/#labels">the maker’s label</a>.</li>
       <li><b>Put one question to the maker in writing.</b> If a patient sues us over a note your tool wrote, will you defend us? Keep the reply.</li>
       <li><b>Put two to your insurers,</b> including whoever writes your general liability. Are we covered for a wrong note that AI drafted? For a visit recorded without consent? Ask whether any policy leaves out AI. A health center should also ask about the federal cover, and what <a href={factHref(FACTS.C9)}>separate insurance</a> it needs.</li>
-      <li><b>Write down who checks each note</b> before it is signed, and how a patient is asked before a recording starts. Check the tool’s settings for how long recordings are kept. <a href="/preview/ai/policy/">Your first AI policy</a> has sample wording for all three.</li>
+      <li><b>Write down who checks each note</b> before it is signed, and how a patient is asked before a recording starts. Check the tool’s settings for how long recordings are kept. <a href="/ai/policy/">Your first AI policy</a> has sample wording for all three.</li>
     </ol>
   </KSplit>
 

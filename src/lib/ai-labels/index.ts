@@ -9,4 +9,4 @@ import type { Label } from './types';
 export const LABELS: readonly Label[] = [NABLA, ABRIDGE, FREED, HEIDI, SUKI];
 
 /** The address of a tool's label. */
-export const labelHref = (slug: string): string => `/preview/ai/labels/${slug}/`;
+export const labelHref = (slug: string): string => `/ai/labels/${slug}/`;

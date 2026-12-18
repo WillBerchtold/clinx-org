@@ -10,7 +10,7 @@ export const FREED: Label = {
   maker: 'Freed Inc.',
   terms: 'Terms of 12 November 2026',
   read: '17 December 2026',
-  description: 'A sample page for review: what Freed’s public terms ask of a clinic, what they promise back, and what we found on trials.',
+  description: 'What Freed’s public terms ask of a clinic, what they promise back, and what we found on trials.',
   href: TERMS,
   source: 'Freed Platform Terms of Use',
   head: {

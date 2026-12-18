@@ -1,5 +1,5 @@
 /**
- * The records behind "Who pays when AI goes wrong?" (src/pages/preview/ai/who-pays/). Each fact on the page
+ * The records behind "Who pays when AI goes wrong?" (src/pages/ai/who-pays/). Each fact on the page
  * is written once here, with an ID, the document it comes from, the place in that document and the day it was
  * read, so it can be read again when the document changes. A fact known only from a report is not listed.
  */

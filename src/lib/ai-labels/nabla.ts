@@ -10,7 +10,7 @@ export const NABLA: Label = {
   maker: 'Nabla Technologies, Inc.',
   terms: 'Terms of service of 22 June 2026',
   read: '17 December 2026',
-  description: 'A sample page for review: what Nabla’s public terms ask of a clinic, what trials found, and what we could not find.',
+  description: 'What Nabla’s public terms ask of a clinic, what trials found, and what we could not find.',
   href: TERMS,
   source: 'Nabla Terms of Service',
   head: {

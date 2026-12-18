@@ -1,0 +1,18 @@
+---
+import { LABELS } from '../../lib/ai-labels';
+import { OTHERS } from '../../lib/ai-section';
+
+// One square for each note-taker: the ones with a label first, then the ones whose makers post part of their terms or none.
+const names = [...LABELS.map((l) => ({ name: l.name, read: true })), ...OTHERS.map((m) => ({ name: m.name, read: false }))];
+const perRow = 6;
+const squares = names.map((n, i) => ({ ...n, x: 2 + (i % perRow) * 48, y: 52 + Math.floor(i / perRow) * 48 }));
+---
+<p class="k-choice-caption"><b>Tool labels</b> AI note-takers · Public terms</p>
+<svg class="k-choice-drawing" viewBox="0 0 288 176" role="img"
+  aria-label={`Of ${names.length} AI note-takers, ${LABELS.length} have makers that post terms we could read in full: ${LABELS.map((l) => l.name).join(', ')}.`}>
+  <text class="k-choice-emphasis" x="286" y="27" fill="currentColor" font-family="var(--display)" font-size="31" font-weight="800" text-anchor="end">{LABELS.length}<tspan font-size="18" font-weight="700"> of {names.length} read in full</tspan></text>
+  {squares.map(({ x, y, read }) => (
+    <rect x={x} y={y} width="38" height="38" rx="4" class:list={{ 'k-choice-emphasis': read }} fill={read ? 'currentColor' : 'var(--rule)'} />
+  ))}
+  <text x="2" y="168">Each square is one note-taker</text>
+</svg>

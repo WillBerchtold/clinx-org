@@ -17,7 +17,7 @@ interface Props {
   terms: string;
   read: string;
   why: string;
-  reader: string;
+  reader?: string;
   /** The first figure: the most useful true fact about the tool, in the largest type. */
   lead: { figure: string; say: string; href: string };
   /** The fact that must be read with it. */
@@ -62,6 +62,6 @@ const sides = [{ title: `${party} agrees to`, duties: clinic }, { title: `${name
         <ul><li><a href={ask.href}><span>{ask.say}</span> <span>{ask.at}</span></a></li></ul>
       </section>
     )}
-    <div class="ai-label-foot"><p data-k-why>{why}</p><p data-k-reader>{reader}</p></div>
+    <div class="ai-label-foot"><p data-k-why>{why}</p>{reader && <p data-k-reader>{reader}</p>}</div>
   </div>
 </article>

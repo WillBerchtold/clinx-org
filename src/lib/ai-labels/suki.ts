@@ -10,7 +10,7 @@ export const SUKI: Label = {
   maker: 'Suki AI, Inc.',
   terms: 'Terms of service, no date shown',
   read: '17 December 2026',
-  description: 'A sample page for review: what Suki’s public terms ask of a clinic, what they promise back, and what one study found.',
+  description: 'What Suki’s public terms ask of a clinic, what they promise back, and what one study found.',
   href: TERMS,
   source: 'Suki Terms of Service',
   head: {

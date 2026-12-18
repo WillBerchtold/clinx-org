@@ -109,7 +109,7 @@ export const SUKI: Label = {
     note: ['Source: ', { a: 'Suki Terms of Service', href: TERMS }, ', with Suki AI, Inc., under California law. The terms carry no date; the page shows only a 2026 copyright line. Sections 5.4 and 7 are in capital letters in the original. Signed order forms become part of the agreement.'],
   },
   trials: {
-    point: 'We found no randomized trial that names Suki. We searched PubMed, PubMed Central and ClinicalTrials.gov on 17 December 2026.',
+    point: 'Our searches of PubMed, PubMed Central and ClinicalTrials.gov on 17 December 2026 returned no randomized trial that names Suki.',
     studies: [
       {
         id: 'frontiers', name: 'Recorded visits', about: '97 visits, 194 notes, Suki against doctors',

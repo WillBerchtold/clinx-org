@@ -85,9 +85,9 @@ const ALL: readonly Fact[] = [
   }),
   law({
     id: 'L13', who: 'Texas', cite: 'Bus. & Com. Code 552.051(f)', href: TX149, from: '2026-01-01',
-    say: 'A provider discloses AI used in relation to care by the day the service is first given. We think this may cover a note-taker, though the notice it calls for is that the patient is “interacting” with AI. We found no court that has said so.',
+    say: 'A provider discloses AI used in relation to care by the day the service is first given. We think this may cover a note-taker, though the notice it calls for is that the patient is “interacting” with AI. No ruling we read says so.',
     words: 'If an artificial intelligence system is used in relation to health care service or treatment, the provider of the service or treatment shall provide the disclosure under Subsection (b) to the recipient of the service or treatment or the recipient’s personal representative not later than the date the service or treatment is first provided, except in the case of emergency, in which case the provider shall provide the required disclosure as soon as reasonably possible.',
-    note: 'The law does not name note-takers. We found no court ruling or attorney general guidance on the point.',
+    note: 'The law does not name note-takers. No court ruling or attorney general guidance we have read addresses the point.',
   }),
   law({
     id: 'L14', who: 'Utah', cite: 'Utah Code 13-77-103(2) and (3)(a)', href: UTAH, from: '2025-05-07',

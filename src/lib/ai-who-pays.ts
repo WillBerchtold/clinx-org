@@ -42,6 +42,8 @@ export const SOURCES = {
   ftc: { name: 'Federal Trade Commission, Cyber insurance', short: 'Federal Trade Commission', href: 'https://www.ftc.gov/business-guidance/small-businesses/cybersecurity/cyber-insurance' },
 } as const satisfies Record<string, { name: string; short: string; href: string; made?: string }>;
 export type SourceKey = keyof typeof SOURCES;
+/** The court's own papers among the sources: opinions, orders, complaints and dockets. */
+export const COURT_PAPERS = (Object.values(SOURCES) as readonly { short: string }[]).filter((s) => ['Order', 'Complaint', 'Docket', 'Opinion', 'Ford', 'Hale', 'Friedenberg', 'Maui', 'Hoy', 'Ramirez'].includes(s.short)).length;
 
 /** One fact: what it is about, the document, the place in it, and its words where the page quotes them. */
 export interface Fact {
@@ -169,7 +171,7 @@ export const WAYS: readonly { wrong: string; today: string; link?: { words: stri
   {
     wrong: 'A wrong note',
     today: 'Three of the five contracts we read say the clinic or its clinician must check what the AI writes.',
-    open: 'How a court would split the cost when a signed note the AI drafted was wrong. We found no decided case.',
+    open: 'How a court would split the cost when a signed note the AI drafted was wrong. None of the court documents we read decides it.',
     facts: ['H2', 'N8', 'S2'],
   },
   {
@@ -246,7 +248,7 @@ export const PAIRS: readonly Pair[] = [
   {
     maker: 'Nabla', title: 'Are the billing codes compliant?', site: 'N1', clause: 'N2',
     together: `The website says “support”, and leaves ${said('N3')}. The terms agree, and do not vouch for the codes.`,
-    backs: `The website lists a SOC 2 Type 2 security audit. Section 8 of Nabla’s privacy agreement (BAA) lets a clinic ask for the latest report.`,
+    backs: `The website lists a SOC 2 Type 2 security audit. Section 8 of Nabla’s BAA lets a clinic ask for the latest report.`,
     facts: ['N3', 'N4', 'N5'],
   },
   {
@@ -283,15 +285,15 @@ export const OWED: readonly Owed[] = [
   {
     maker: 'Abridge', terms: 'abridge-terms',
     limit: { say: '$1,000, or what was paid or is payable to Abridge for the previous 12 months, whichever is more.', at: 'Section 13. Limits Abridge only.' },
-    covers: { say: 'None found.', at: 'We have not seen its BAA.' },
-    checks: { say: `It is the clinician’s responsibility to advise and diagnose based on ${said('A4')} and their own review. No clause we found tells them to check each note.`, at: 'Section 11(d)' },
+    covers: { say: 'None in its public terms.', at: 'We have not seen its BAA.' },
+    checks: { say: `It is the clinician’s responsibility to advise and diagnose based on ${said('A4')} and their own review. No clause in the terms tells them to check each note.`, at: 'Section 11(d)' },
     consent: { say: `The clinician: ${said('A6')}.`, at: 'Section 2(a)' },
     facts: ['A4', 'A5', 'A6', 'A7'],
   },
   {
     maker: 'Freed', terms: 'freed-terms',
     limit: { say: '$100, or the fees paid in the three months before, whichever is more. This is for direct damages in warranty, contract and common-law tort claims. The same section says Freed has no liability for harm from using the output.', at: 'Section 14. Limits Freed only.' },
-    covers: { say: 'None found.', at: 'Terms and BAA read.' },
+    covers: { say: 'None in its terms or BAA.', at: 'Both read in full.' },
     checks: { say: `The tool ${said('F5')} the output. The clause names no one.`, at: 'Section 14' },
     consent: { say: `The clinic, including ${said('F6')}.`, at: 'Section 16' },
     facts: ['F4', 'F5', 'F6', 'F7'],
@@ -299,7 +301,7 @@ export const OWED: readonly Owed[] = [
   {
     maker: 'Heidi', terms: 'heidi-terms',
     limit: { say: 'On a paid plan, the fees paid in the 12 months before the first event. On a free plan or trial, $100. Fraud and willful misconduct are outside the limit.', at: 'Section 12.3. Limits both sides.' },
-    covers: { say: 'None found. If its own violation of the BAA causes a breach, Heidi repays the reasonable, documented cost of required notices, within the limits in its terms.', at: 'BAA, sections 4.3 and 10' },
+    covers: { say: 'None in its terms. If its own violation of the BAA causes a breach, Heidi repays the reasonable, documented cost of required notices, within the limits in its terms.', at: 'BAA, sections 4.3 and 10' },
     checks: { say: 'The user must check every output.', at: 'Section 7.1' },
     consent: { say: 'The user, where consent is required.', at: 'Section 5.2' },
     facts: ['H2', 'H4', 'H5', 'H6', 'H7'],
@@ -347,7 +349,7 @@ export const SUITS: readonly Suit[] = [
     id: 'ahn', name: 'H.R. v. Allegheny Health Network', court: 'State court, Allegheny County, Pennsylvania', href: SOURCES.ahn.href,
     sued: 'Allegheny Health Network and Highmark Health',
     alleged: `Visits were recorded with Abridge’s tool without consent. It also alleges, ${said('K3')}, that Abridge used the recordings to train its own models. Abridge is not a party and has not answered this in court.`,
-    stands: 'The complaint is dated 3 November 2026. We found no later filing.',
+    stands: 'The complaint is dated 3 November 2026. It is the only filing in the case we have read.',
     facts: ['K3'],
   },
   {
@@ -397,7 +399,7 @@ export const INSURANCE: readonly { claim: string; asks: readonly [Ask, Ask, Ask]
     asks: [
       { mark: 'open', say: 'Open', more: 'Ask, and get the answer in writing.' },
       { mark: 'open', say: 'Open', more: 'Ask about recordings as well as hacks.' },
-      { mark: 'open', say: 'Open', more: 'We found no ruling. See both sides below.' },
+      { mark: 'open', say: 'Open', more: 'No ruling we read decides it. See both sides below.' },
     ],
   },
   {
@@ -430,10 +432,10 @@ export const CENTERS: readonly { title: string; reasons: readonly { say: string;
 
 /** What would prove the finding wrong, and what turned up. */
 export const TESTS: readonly { looked: string; found: string; say: string }[] = [
-  { looked: 'Published terms that take on the cost of a wrong note', found: 'None found', say: 'Not in the five we read. Other makers may differ.' },
-  { looked: 'A note-taker’s maker sued directly', found: 'Found', say: 'Otter.ai, over online meetings. None found over exam-room notes.' },
-  { looked: 'A maker paying or defending a clinic in one of these suits', found: 'None found', say: 'It could happen in private, where we would not see it.' },
-  { looked: 'A decided U.S. malpractice case in which AI caused the harm', found: 'None found', say: 'So we cannot say how one would come out.' },
+  { looked: 'Published terms that take on the cost of a wrong note', found: 'None found', say: 'Not in the five public terms we read. Other makers may differ.' },
+  { looked: 'A note-taker’s maker sued directly', found: 'Found', say: 'Otter.ai, over online meetings. None over exam-room notes among the suits we read.' },
+  { looked: 'A maker paying or defending a clinic in one of these suits', found: 'None found', say: 'Not in the court records we read. It could happen in private, where we would not see it.' },
+  { looked: 'A decided U.S. malpractice case in which AI caused the harm', found: 'None found', say: 'None among the rulings we read. So we cannot say how one would come out.' },
 ];
 export const UNSEEN: readonly string[] = [
   'Contracts that clinics and health systems negotiated. Most are private, and some may put more on the maker.',

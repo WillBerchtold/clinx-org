@@ -17,7 +17,7 @@ export const FREED: Label = {
     lead: { figure: '$100 or more', href: '#s14-limit', say: 'Its terms limit direct damages to $100 or the fees you paid in the three months before a claim, whichever is more. The limit protects Freed only.' },
     beside: { title: 'No liability', href: '#s14-none', say: 'The same section also says Freed “will have no liability for any harm or damage” from use of the service. How the two fit is a legal question.' },
     found: [
-      { figure: 'No trial found', say: 'We found no randomized trial of Freed, and no published study of it with practicing clinicians.', href: '#trials' },
+      { figure: 'No trial found', say: 'Our searches of PubMed, PubMed Central and ClinicalTrials.gov on 17 December 2026 returned no randomized trial of Freed, and no study of it with practicing clinicians.', href: '#trials' },
     ],
   },
   party: 'Your clinic',
@@ -75,7 +75,7 @@ export const FREED: Label = {
           {
             id: 's14-limit', title: 'Limits the direct damages you can recover', at: 'Section 14', caps: true,
             words: ['In connection with any ', { mark: 'warranty, contract, or common law tort claims' }, ':', { cut: ' (I) we shall not be liable for any incidental or consequential damages, lost profits, or damages resulting from lost data or business interruption resulting from the use or inability to access and use the Platform, the Content, the Output, or any related services, even if we have been advised of the possibility of such damages; and (II)', gap: ' …' }, ' any direct damages that you and your Authorized Users may suffer as a result of your use of the Platform, the Content, the Output, or any related services shall be limited to the greater of ', { mark: 'one hundred dollars ($100)' }, ' or the total fees paid by you to us ', { mark: 'in the three (3) months' }, ' immediately preceding the date on which the claim arises.'],
-            note: 'This limits what you can recover from Freed. We found nothing that limits the clinic’s liability. The limit is stated for warranty, contract and common-law tort claims; claims under a statute are not mentioned.',
+            note: 'This limits what you can recover from Freed. Nothing in the terms limits the clinic’s liability. The limit is stated for warranty, contract and common-law tort claims; claims under a statute are not mentioned.',
           },
           {
             id: 's14-none', title: 'Says it has no liability for harm from use', at: 'Section 14', caps: true,
@@ -124,7 +124,7 @@ export const FREED: Label = {
     studies: [
       {
         id: 'freed-trials', name: 'No trial found', about: 'Searched on 17 December 2026',
-        says: [{ text: 'We found no randomized trial that names Freed. We searched PubMed, PubMed Central and ClinicalTrials.gov on 17 December 2026.' }],
+        says: [{ text: 'Our searches of PubMed, PubMed Central and ClinicalTrials.gov on 17 December 2026 returned no randomized trial that names Freed.' }],
       },
     ],
   },

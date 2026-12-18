@@ -3,7 +3,13 @@
  * written once here, with an ID, the document it comes from, the place in that document and the day it was
  * read. The visit, the questions and the roadmap point at facts by their IDs. A plan of ours has no date.
  */
+import { LABELS } from './ai-labels';
 import { LAWS, MAKERS } from './ai-samples';
+import { CHOSEN } from './ai-section';
+import { COURT_PAPERS } from './ai-who-pays';
+
+/** The contract quotations on the five label pages. */
+const QUOTED = LABELS.reduce((n, l) => n + l.contract.groups.reduce((m, g) => m + g.rows.length, 0), 0);
 
 /** The day every document below was read. */
 export const READ = '2026-12-17';
@@ -93,7 +99,8 @@ export interface Question {
   /** The same question, short, for the row of links at the top. */
   short: string;
   answer: string;
-  say: string;
+  /** Sentences, or a short list of facts with one to a line. */
+  say: string | readonly string[];
   facts: readonly FactId[];
   /** What we have not read or found yet. */
   gap?: string;
@@ -117,28 +124,34 @@ export const QUESTIONS: readonly Question[] = [
   {
     id: 'told', ask: 'What are patients told?', short: 'What are patients told?',
     answer: 'It depends on the state, and on what the AI does.',
-    say: 'Telling a patient is a notice. Asking lets the patient say no. State laws differ on which one a clinic owes.',
+    say: 'Telling a patient is a notice. Asking lets the patient say no. Some states require a clinic to tell patients. Others require it to ask first.',
     facts: ['Q2', 'Q3', 'Q4'],
     more: { label: 'See the full answer for Texas', href: '/preview/ai/note-taking/texas/' }, exhibit: 'told',
   },
   {
     id: 'pays', ask: 'Who pays when it goes wrong?', short: 'Who pays for mistakes?',
-    answer: 'Still unsettled. No contract we read promises to defend or repay the clinic over a wrong note.',
-    say: 'We read the published terms of five AI note-takers. None promises to cover a patient’s claim over a wrong note. The facts, state law or a court can still shift the cost.',
-    facts: [], gap: 'We found no decided U.S. malpractice case in which AI caused the harm. We looked at court opinions and dockets open to the public, not at every state court.',
+    answer: 'We read the full public terms of five makers of AI note-takers. None promises to defend or repay a clinic over a wrong note.',
+    say: `The five are Abridge, Freed, Heidi, Nabla and Suki. We also read the privacy policy of four, and the privacy agreement (BAA) of the three that publish one. The label pages quote ${QUOTED} clauses, each matched to a saved copy.${CHOSEN ? ` ${CHOSEN}` : ''} This is a finding about these five public contracts, not about the market. A negotiated contract may differ, and the facts, state law or a court can still shift the cost.`,
+    facts: [], gap: `We searched court opinions and dockets open to the public, and read ${COURT_PAPERS} court documents. None is a decided U.S. malpractice case in which AI caused the harm. We did not search every state court.`,
     more: { label: 'Read the investigation', href: '/preview/ai/who-pays/' }, exhibit: 'five',
   },
   {
     id: 'denials', ask: 'Is AI behind a denial?', short: 'Is AI behind denials?',
-    answer: 'We found no public count of how often AI denies care.',
-    say: 'Medicare Advantage insurers must post yearly figures on the care they approve and refuse in advance. That rule does not ask about AI. Washington had large insurers report the share of denials AI helped make, for the first time in 2026. We found none of those figures in the state’s reports yet.',
+    answer: 'No public source we checked counts how often AI denies care.',
+    say: 'Medicare Advantage insurers must post yearly figures on the care they approve and refuse in advance. That rule does not ask about AI. Washington had large insurers report the share of denials AI helped make, for the first time in 2026. As of 17 December 2026, the newest report on the insurance commissioner’s reports page is dated 1 January 2026, before insurers first filed those figures.',
     facts: ['Q5', 'Q13'], gap: 'We have not read a state law on AI in billing yet.',
     more: { label: 'See state rules for insurers', href: '#uses' }, exhibit: 'form',
   },
   {
     id: 'rules', ask: 'What are the rules?', short: 'What are the rules?',
     answer: 'Rules written for AI are mostly state law, and they change at the border.',
-    say: `Congress had passed no bill mainly about AI in health care, in files to 14 November 2026. A 2025 budget law lets rural health grants pay for AI. Of the ${LAWS.length} state laws with AI rules we have read, ${WORDS[waiting]} are not in force yet. One federal rule has programs funded by the federal health department check some care decision tools for discrimination.`,
+    say: [
+      'Congress had passed no bill mainly about AI in health care, in bill files to 14 November 2026.',
+      'A 2025 budget law lets rural health grants pay for AI.',
+      `We have read ${LAWS.length} state laws with AI rules.`,
+      `${WORDS[waiting]![0]!.toUpperCase()}${WORDS[waiting]!.slice(1)} of those state laws are not in force yet.`,
+      'A federal rule has programs funded by the federal health department check some care decision tools for discrimination.',
+    ],
     facts: ['Q6', 'Q12', 'Q7'],
     more: { label: 'See the rules by use and state', href: '#uses' }, exhibit: 'map',
   },
@@ -188,7 +201,7 @@ export const ROADMAP: readonly { id: 'launch' | 'now' | 'later'; title: string; 
   {
     id: 'now', title: 'Being worked on', say: 'Research has started.',
     pieces: [
-      { ask: 'What applies to us?', say: 'Pick a use and a state. The answer will cover every state, and say where we found no law.' },
+      { ask: 'What applies to us?', say: 'Pick a use and a state. The answer will cover every state, and say where a state has no law on it.' },
       { ask: 'What happened to that law?', say: 'Laws, bills and federal rules in one record, followed after they are signed.' },
     ],
   },

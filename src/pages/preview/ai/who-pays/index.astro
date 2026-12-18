@@ -12,11 +12,12 @@ import KSplit from '../../../../components/kit/KSplit.astro';
 import KTable from '../../../../components/kit/KTable.astro';
 import Carry from '../../../../components/ai/Carry.astro';
 import Insurance from '../../../../components/ai/Insurance.astro';
+import { CHOSEN } from '../../../../lib/ai-section';
 import Onward from '../../../../components/ai/Onward.astro';
 import Pair from '../../../../components/ai/Pair.astro';
 import { LABELS, labelHref } from '../../../../lib/ai-labels';
 import { dayOf } from '../../../../lib/ai-samples';
-import { CENTERS, FACTS, OWED, PAIRS, READ, SCOPE, SOURCES, SUITS, TESTS, UNSEEN, WAYS, factHref, type SourceKey } from '../../../../lib/ai-who-pays';
+import { CENTERS, COURT_PAPERS, FACTS, OWED, PAIRS, READ, SCOPE, SOURCES, SUITS, TESTS, UNSEEN, WAYS, factHref, type SourceKey } from '../../../../lib/ai-who-pays';
 
 const day = dayOf(READ);
 /** A row's sentence with its link in place. The words are ours, from WAYS, and hold no markup. */
@@ -46,7 +47,7 @@ const documents = (Object.keys(SOURCES) as SourceKey[]).map((key) => ({
     slot="head"
     title="Who pays when AI goes wrong?"
     trail={[{ label: 'AI in Healthcare', href: '/preview/ai/' }, { label: 'Who pays' }]}
-    why="AI can go wrong for a clinic and its patients in at least five ways. None of the rulings we read decides who pays when the AI itself was at fault. The contracts say more. If a patient sues over a wrong note, or a visit recorded without consent, none of the five note-taker makers whose published terms we read promises to cover the clinic."
+    why={`We read the full public terms of five makers of AI note-takers, the privacy agreement (BAA) of the three that publish one, and ${COURT_PAPERS} court documents.${CHOSEN ? ` ${CHOSEN}` : ''} This page is about those five public contracts and those court records, not about the market. In them, no maker promises to cover a clinic if a patient sues over a wrong note or a visit recorded without consent. None of the rulings we read decides who pays when the AI itself was at fault.`}
     reader="Sample for review."
     use="Facts not yet checked for publishing."
   />
@@ -80,7 +81,7 @@ const documents = (Object.keys(SOURCES) as SourceKey[]).map((key) => ({
     </KNoted>
   </KSection>
 
-  <KSection id="owed" title="What each maker will owe, and who does the checking" point="Each maker limits what it owes, and each leaves any patient consent to the clinic or its clinicians. The limits count different fees over different months, so the makers are in alphabetical order and not ranked.">
+  <KSection id="owed" title="What each maker limits, and who does the checking" point="Each maker limits its liability, and each leaves any patient consent to the clinic or its clinicians. The limits count different fees over different months, so the makers are in alphabetical order and not ranked.">
     <KTable
       id="limits"
       title="Five sets of published terms"
@@ -133,7 +134,7 @@ const documents = (Object.keys(SOURCES) as SourceKey[]).map((key) => ({
     <section class="ai-centers" id="health-centers" aria-labelledby="centers-h">
       <div class="k-block">
         <h3 id="centers-h">Health centers: courts disagree, and AI is untested</h3>
-        <p class="k-point">For health centers the government has deemed covered, the United States stands in as the defendant for malpractice claims, in place of the center and its clinicians. Whether that reaches claims about patient data is contested, and the rulings on patient data we read are all about hacked records. We found no ruling on an AI recording made during a visit. <a href={factHref(FACTS.C1)}>42 U.S.C. 233(a) and (g)</a></p>
+        <p class="k-point">For health centers the government has deemed covered, the United States stands in as the defendant for malpractice claims, in place of the center and its clinicians. Whether that reaches claims about patient data is contested, and the rulings on patient data we read are all about hacked records. None of them is about an AI recording made during a visit. <a href={factHref(FACTS.C1)}>42 U.S.C. 233(a) and (g)</a></p>
       </div>
       <div class="ai-data ai-reasons">
         {CENTERS.map((c) => (

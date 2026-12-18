@@ -6,6 +6,9 @@ export interface SectionPiece {
   say: string;
   href: string;
 }
+/** How the five makers were chosen and how many makers there are. Empty until that count is sourced. */
+export const CHOSEN = '';
+
 export const PIECES = {
   front: { title: 'AI in Healthcare', say: 'What we know today, the rules by state and what comes next.', href: FRONT },
   pays: { title: 'Who pays when AI goes wrong?', say: 'What contracts, court papers and insurance rules say.', href: `${FRONT}who-pays/` },

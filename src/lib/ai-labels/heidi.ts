@@ -50,7 +50,7 @@ export const HEIDI: Label = {
           {
             id: 's13', title: 'Covers Heidi for patient claims and the clinic’s own breaches, except to the extent Heidi’s negligence or misconduct caused them', at: 'Section 13',
             words: ['You will ', { mark: 'indemnify and hold harmless Heidi' }, ' and its related bodies corporate from and against third-party claims, liabilities and expenses (including reasonable legal fees) arising from: (a) ', { mark: 'any claim by a patient relating to your acts or omissions' }, '; (b) your breach of law or professional obligations in connection with the Platform; or (c) your use of the Platform in violation of these Terms, ', { mark: 'except' }, ', in each case, to the extent caused by ', { mark: 'Heidi’s negligence, unlawful conduct or wilful misconduct' }, '.'],
-            note: 'The limit in section 12.3 does not apply to this duty. The duty runs one way: we found no promise in Heidi’s terms, product terms or BAA to defend a clinic against a claim that the product infringes someone’s patent or copyright.',
+            note: 'The limit in section 12.3 does not apply to this duty. The duty runs one way: Heidi’s terms, product terms and BAA hold no promise to defend a clinic against a claim that the product infringes someone’s patent or copyright.',
           },
           {
             id: 's16-3', title: 'Takes disputes to arbitration', at: 'Section 16.3',
@@ -133,7 +133,7 @@ export const HEIDI: Label = {
     note: ['Source: ', { a: 'Heidi Terms of Use', href: TERMS }, ', U.S. page, with Heidi Health Corp. for U.S. users, under Delaware law. The date, 29 September 2026, is the page’s byline; the terms carry no date of their own. The rows marked BAA quote Heidi’s ', { a: 'business associate agreement', href: BAA }, ', with the same byline.'],
   },
   trials: {
-    point: 'We found no randomized trial that names Heidi. We searched PubMed, PubMed Central and ClinicalTrials.gov on 17 December 2026.',
+    point: 'Our searches of PubMed, PubMed Central and ClinicalTrials.gov on 17 December 2026 returned no randomized trial that names Heidi.',
     studies: [
       {
         id: 'boston', name: 'Boston', about: '902 clinicians in Boston',

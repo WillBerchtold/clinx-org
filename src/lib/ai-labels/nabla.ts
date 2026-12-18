@@ -58,7 +58,7 @@ export const NABLA: Label = {
           {
             id: 's11', title: 'Limits its liability to you', at: 'Section 11', caps: true,
             words: [{ cut: 'If, notwithstanding the other provisions of this Agreement, Company is found to be liable to you for any damage or loss which arises out of or is in any way connected with your use of any Services, ', gap: '… ' }, 'Company’s liability shall in no event exceed the greater of (1) the total of any ', { mark: 'fees paid' }, ' by you to Company ', { mark: 'in the six (6) months' }, ' prior to the date the claim is asserted ', { cut: 'for any of the Services or feature relevant to the claim', gap: '…' }, ', or (2) ', { mark: 'US$500.00' }, '.'],
-            note: 'This limits Nabla’s liability only. We found nothing that limits the clinic’s.',
+            note: 'This limits Nabla’s liability only. Nothing in the terms limits the clinic’s.',
           },
           {
             id: 's20', title: 'Is released from claims over use of the service', at: 'Section 20',
@@ -140,7 +140,7 @@ export const NABLA: Label = {
         rows: [
           { dt: 'What Nabla may do with it', dd: 'Use it “for training of Nabla’s internal artificial intelligence model”, and disclose it in connection with the service.', at: 'Section 9' },
           { dt: 'What protects it', dd: 'It is “no longer subject to this BAA”.', at: 'Appendix I, 2' },
-          { dt: 'When the contract ends', dd: 'We found no sentence about it.' },
+          { dt: 'When the contract ends', dd: 'The terms have no sentence about it.' },
         ],
       },
     ],

@@ -61,7 +61,7 @@ const documents = (Object.keys(SOURCES) as SourceKey[]).map((key) => ({
           <h3 id={`${q.id}-h`}>{q.ask}</h3>
           <div class="ai-answers-say">
             <p class="ai-answers-lead">{q.answer}</p>
-            <p>{q.say}</p>
+            {typeof q.say === 'string' ? <p>{q.say}</p> : <ul class="ai-answers-list">{q.say.map((s) => <li>{s}</li>)}</ul>}
             {q.gap && <p class="ai-answers-gap">{q.gap}</p>}
             <div class="ai-answers-links">
               <a class="ai-answers-more" href={q.more.href}>{q.more.label}<Arrow /></a>

@@ -23,7 +23,7 @@ export const NEXTGEN: Label = {
   source: 'NextGen General Terms and Conditions',
   why: 'NextGen’s general terms (August 2026) and BAA cover “Assistive Features” in general and never name Ambient Assist; the party called “Company” is not defined in them; an Order Form, not public, completes the contract.',
   head: {
-    lead: { figure: '12 months’ fees; privacy claims, at least $1,000,000', href: '#cap', say: 'Each side: 12 months of fees. Privacy and security claims: the greater of 2 times 12 months of fees, or $1,000,000.' },
+    lead: { figure: '12 months’ fees; privacy claims, at least $1,000,000', href: '#cap', say: 'Each side: the fees paid or owed in the 12 months before the event giving rise to the claim. Privacy and security claims: the greater of 2 times 12 months of fees, or $1,000,000. Either party’s fraud or willful misconduct, and some breaches by the clinic, are outside these limits.' },
     beside: { title: 'Your clinic defends NextGen over “Client Data”', href: '#defends', say: 'Your clinic must defend NextGen against third-party claims arising from “Client Data”, which includes patient information; NextGen defends your clinic only against intellectual-property claims.' },
     found: [
       { figure: 'No study found', say: 'We found no trial or published study of NextGen Ambient Assist.', href: '#trials' },
@@ -34,7 +34,6 @@ export const NEXTGEN: Label = {
       { doc: 'General Terms and Conditions (footer “August 2026”)', on: '2026-12-18' },
       { doc: 'Business Associate Agreement (footer “October 2024”)', on: '2026-12-18' },
     ],
-    notified: '2026-12-18',
     rechecked: '2026-12-18',
     log: [],
   },
@@ -82,7 +81,7 @@ export const NEXTGEN: Label = {
           {
             id: 'fees', title: 'Pays all fees for the whole service term', at: '2.1',
             words: ['Client’s obligation to pay all Fees for the entire Service Term is ', { mark: 'non-cancelable and irrevocable' }, ', and Fees are ', { mark: 'payable regardless of Client’s actual use of the Platform Services' }, ', implementation status, or timing of Client’s internal adoption.'],
-            note: 'Ending without cause: the general terms are silent.',
+            note: 'Ending without cause: not addressed in the general terms.',
           },
           {
             id: 'retrieve', title: 'Retrieves its data within 30 days after the service ends', at: '11.4',
@@ -97,12 +96,12 @@ export const NEXTGEN: Label = {
           {
             id: 'cap', title: 'Limits each side’s liability to 12 months of fees', at: '15.2', caps: true,
             words: [{ mark: 'Each Party’s maximum aggregate liability' }, ' for all claims arising out of or relating to this Master Agreement or the Platform Services (whether in contract, tort, strict liability, or otherwise) shall not exceed an amount equal to ', { mark: 'the aggregate of fees paid or owed by Client within the twelve (12) months' }, ' immediately preceding the event giving rise to the claim.'],
-            note: 'Outside the cap, by definition 18, are the clinic’s breach of its payment or confidentiality obligations and either party’s fraud or willful misconduct. Items (a) to (d) of that definition are all breaches by the clinic.',
+            note: 'Definition 18 lists what is outside the cap. Items (a) to (d) of that definition are all breaches by the clinic.',
           },
           {
             title: 'Sets a higher limit for privacy and security claims', at: '15.2', caps: true,
             words: ['Each Party’s maximum aggregate liability for all Privacy/Security Claims shall not exceed ', { mark: 'the greater of (A) two times (2X) the aggregate fees paid by Client in the twelve (12) months' }, ' immediately preceding the first event giving rise to such claims, and ', { mark: '(B) one million dollars (US $1,000,000)' }],
-            note: 'The sub-cap does not apply to claims arising from a party’s fraud or willful misconduct. Definition 33 covers a party’s breach of its privacy or data security obligations, and goes on to include the BAA.',
+            note: 'Definition 33 covers a party’s breach of its privacy or data security obligations, and goes on to include the BAA.',
           },
           {
             title: 'Bars indirect damages for both sides', at: '15.1', caps: true,
@@ -205,8 +204,8 @@ export const NEXTGEN: Label = {
     studies: [
       {
         id: 'nextgen-trials', name: 'No independent study found', about: 'Searched on 18 December 2026',
-        says: [{ text: 'On 18 December 2026 we searched PubMed, Europe PMC (which includes medRxiv preprints), ClinicalTrials.gov, JAMA Network, NEJM AI and JAMIA for NextGen Ambient Assist, NextGen ambient and NextGen Healthcare, and found none. The tool is built on Nabla’s engine; a 2025 trial of Nabla’s own scribe is not a study of NextGen’s product, and the only NextGen figures we found are the maker’s own.' }],
-        quiet: 'NextGen Ambient Assist runs on Nabla’s engine, per 2023 and 2024 announcements. Studies of Nabla’s own scribe are not counted here. ClinicalTrials.gov was searched through a web search. PubMed was stopped after five queries because of a cookie notice. NEJM AI refused (403). The Nabla trial was read as an abstract only. A Research Square preprint was not read, because of robots.txt.',
+        says: [{ text: 'On 18 December 2026 we searched PubMed, Europe PMC (which includes medRxiv preprints), ClinicalTrials.gov, JAMA Network, NEJM AI and JAMIA for NextGen Ambient Assist, NextGen ambient and NextGen Healthcare, and found none. A November 2023 news report and a June 2024 Nabla blog post say it runs on Nabla’s engine; a 2025 trial of Nabla’s own scribe is not a study of NextGen’s product, and the only NextGen figures we found are the maker’s own.' }],
+        quiet: 'We found no 2026 source that confirms NextGen Ambient Assist still runs on Nabla’s engine. Studies of Nabla’s own scribe are not counted here. ClinicalTrials.gov was searched through a web search. PubMed was stopped after five queries because of a cookie notice. NEJM AI refused (403). The Nabla trial was read as an abstract only. A Research Square preprint was not read, because of robots.txt.',
       },
     ],
   },

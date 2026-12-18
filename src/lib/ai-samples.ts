@@ -44,7 +44,7 @@ export interface Answer {
 export const QUESTIONS: readonly { side: 'clinic' | 'maker'; title: string; short: string; say: string; answers: Readonly<Record<Compared, Answer>> }[] = [
   {
     side: 'clinic', title: 'Gets patients’ consent', short: 'Get any patient consent needed',
-    say: 'Nabla and Heidi ask for it only if the law does. Abridge’s sentence has no such words. Freed’s names written consents to record visits. NextGen’s names the consents the law requires. Greenway’s leaves every consent and notice to the clinic and its providers.',
+    say: 'Nabla and Heidi ask for it only if the law does. Abridge’s sentence has no such words. Freed’s names written consents to record visits. NextGen’s names the consents the law requires. Greenway’s leaves all required patient consents and notices to the clinic and its providers.',
     answers: {
       Nabla: { yes: true, at: 'Section 8', words: 'If required by applicable data protection legislation or other law or regulation, you … will ensure that any required third parties have given their consent to such disclosure and processing.' },
       Abridge: { yes: true, at: 'Section 2(a)', words: 'You and not Abridge shall be solely responsible to obtain Your patient’s consent to allow Abridge to collect, store, and process Patient Data in any form for Abridge to provide the Abridge Services to You.' },
@@ -59,7 +59,7 @@ export const QUESTIONS: readonly { side: 'clinic' | 'maker'; title: string; shor
   },
   {
     side: 'clinic', title: 'Covers the maker for some outside claims', short: 'Cover the maker for some claims',
-    say: 'How far this reaches differs. Nabla’s reaches any claim over use of the service, and the master subscription agreement that Nabla posts reaches claims over the customer’s data. Heidi’s terms of use leave out what Heidi’s own negligence caused; its clinic agreement of 2024, for patient claims, leaves out only unlawful or willful misconduct. Suki’s lists the clinic’s data and use outside the terms; whether it reaches more than infringement is a legal question. Suki’s services agreement adds claims that the customer improperly disclosed patient data. NextGen’s reaches third-party claims over Client Data, which includes patient information. Greenway’s reaches any claim that output was wrong.',
+    say: 'How far this reaches differs. Nabla’s reaches any claim over use of the service, and the master subscription agreement that Nabla posts reaches claims over the customer’s data. Heidi’s terms of use leave out what Heidi’s own negligence caused; its clinic agreement of 2024, for patient claims, leaves out only unlawful or willful misconduct. Suki’s lists the clinic’s data and use outside the terms; whether it reaches more than infringement is a legal question. Suki’s services agreement adds claims that the customer improperly disclosed patient data. NextGen’s reaches third-party claims over Client Data, which includes patient information. Greenway’s reaches any claim that output was wrong, regardless of its merit, except to the extent caused by Greenway’s breach, violation of law, gross negligence, willful misconduct or failure to comply with the BAA.',
     answers: {
       Nabla: { yes: true, at: 'Section 12', words: 'You agree to defend, indemnify and hold harmless the Company … arising out of or relating to your violation of this Agreement or your use of the Services or your use of any information obtained through the Services.' },
       Abridge: { yes: true, at: 'Section 12', words: 'You will defend Us and our affiliates … from and against any and all third party claims, actions, suits, proceedings, and demands arising from or related to Your violation of the these Terms …' },
@@ -99,7 +99,7 @@ export const QUESTIONS: readonly { side: 'clinic' | 'maker'; title: string; shor
       'Sunoh.ai': { yes: false, at: 'Disclaimer', words: 'AI Products are provided “as is” and eClinicalWorks makes no other express or implied warranties, conditions or representations to Customer regarding the use of AI Products …' },
       athenaAmbient: { yes: false, at: 'Both county copies, 8(d)', words: 'Athena does not warrant that Athena Property will be error-free …', also: { at: 'Johnston 8(a) adds', words: 'Athena will provide the athenaOne Services in substantial conformance with the Service Descriptions' } },
       'NextGen Ambient Assist': { yes: true, at: 'General terms 13.3', words: '… the Platform Services will perform in all material respects in accordance with the applicable User Materials.' },
-      'Greenway Clinical Assist': { yes: false, at: 'Clinical Assist Attachment 12; that attachment is not saved', words: '… applicable to the Greenway Clinical Assist Services are governed by the Subscription Services Attachment and the Master Agreement.' },
+      'Greenway Clinical Assist': { yes: false, at: 'Clinical Assist Attachment 12; the Subscription Services Attachment it names is not saved', words: '… applicable to the Greenway Clinical Assist Services are governed by the Subscription Services Attachment and the Master Agreement.' },
     },
   },
   {

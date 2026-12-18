@@ -214,7 +214,7 @@ export const WAYS: readonly { wrong: string; today: string; link?: { words: stri
  * If someone outside brings a claim: which published terms promise to cover the clinic for it. `silent` names
  * the makers whose documents hold no clause on covering the clinic at all; they stand on neither side.
  */
-const SILENT: readonly Compared[] = ['athenaAmbient', 'Greenway Clinical Assist'];
+const SILENT: readonly Compared[] = ['Abridge', 'athenaAmbient', 'Freed', 'Greenway Clinical Assist', 'Heidi'];
 export const CLAIMS: readonly { title: string; by: readonly Compared[]; silent: readonly Compared[]; facts: readonly FactId[] }[] = [
   { title: 'A patient sues over a wrong note', by: [], silent: SILENT, facts: [] },
   { title: 'A patient sues because a visit was recorded without consent', by: [], silent: SILENT, facts: [] },
@@ -349,15 +349,15 @@ export const OWED_MORE: readonly { maker: Compared; scope: string; limit: { say:
     consent: { say: 'The client, before starting an athenaAmbient recording.', at: 'Service description 4.2' },
   },
   {
-    maker: 'Greenway Clinical Assist', scope: 'Term, renewal and warranties sit in an unsaved attachment.',
-    limit: { say: 'The lesser of 3 months of Clinical Assist fees, or $25,000, reduced by any earlier credits or refunds.', at: 'Clinical Assist Attachment 14.3. Limits Greenway only.' },
+    maker: 'Greenway Clinical Assist', scope: 'Greenway’s Clinical Assist Attachment, AI attachment and Master Agreement. Term, renewal and warranties sit in an unsaved attachment.',
+    limit: { say: 'The lesser of the Clinical Assist fees paid in the 3 months before Greenway receives written notice of a formal claim, or $25,000, reduced by any earlier credits or refunds.', at: 'Clinical Assist Attachment 14.3. Limits Greenway only.' },
     covers: { say: 'Not addressed in the Clinical Assist Attachment, the AI attachment or the Master Agreement.', at: 'As saved on 18 December 2026' },
     checks: { say: 'The client: no output is final until an authorized provider or other qualified user has reviewed and approved it.', at: 'Clinical Assist Attachment 8.1' },
     consent: { say: 'The client and its providers.', at: 'Clinical Assist Attachment 8.1' },
   },
   {
     maker: 'NextGen Ambient Assist', scope: 'NextGen’s general terms; they never name Ambient Assist.',
-    limit: { say: 'The fees paid or owed in the 12 months before. For privacy and security claims, the greater of two times 12 months of fees, or $1,000,000.', at: 'General terms 15.2. Limits both sides.' },
+    limit: { say: 'The fees paid or owed in the 12 months before the event giving rise to the claim. For privacy and security claims, the greater of two times 12 months of fees, or $1,000,000.', at: 'General terms 15.2. Limits both sides.' },
     covers: { say: 'Claims that the services infringe a U.S. patent, copyright, trademark or trade secret.', at: 'General terms 16.1' },
     checks: { say: 'The client, whose policies must require clinical or professional review of AI output before use in patient care.', at: 'General terms 10.3' },
     consent: { say: 'The client, for the notices and consents the law requires.', at: 'General terms 4.3' },

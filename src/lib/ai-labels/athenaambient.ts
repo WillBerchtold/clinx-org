@@ -175,7 +175,7 @@ export const ATHENAAMBIENT: Label = {
     studies: [
       {
         id: 'athenaambient-trials', name: 'No independent study found', about: 'Searched on 18 December 2026',
-        says: [{ text: 'On 18 December 2026 we searched PubMed, Europe PMC (which includes medRxiv preprints), ClinicalTrials.gov, JAMA Network, NEJM AI and JAMIA for athenaAmbient, athenaOne and athenahealth ambient notes, and found none. The only figure we found is athenahealth’s own, nearly six minutes saved per visit, reported without a method.' }],
+        says: [{ text: 'On 18 December 2026 we searched PubMed, Europe PMC (which includes medRxiv preprints), ClinicalTrials.gov, JAMA Network, NEJM AI and JAMIA for athenaAmbient, athenaOne and athenahealth ambient notes, and found none. The only figures we found are athenahealth’s own. One is nearly six minutes saved per visit, reported without a method. The other is on its product page for “Ambient Notes”, a name the page uses instead of athenaAmbient: 90% “report a meaningful reduction in burnout”, 86% “say they can give patients full attention” and 74% “report spending less time documenting”, each “Based on an athenahealth Ambient Notes customer survey, Feb–Mar 2026 (n=153)”, and, on an orthopedics card with no source, 3.6 “Minutes saved per encounter”. The page adds: “Individual customer results may vary.”' }],
         quiet: 'athenahealth’s website refused our reader, so we could not read its case studies. ClinicalTrials.gov, searched 18 December 2026 (other terms “athenaAmbient” and “athenahealth ambient”): no results. We did not search for “Ambient Notes”.',
       },
     ],

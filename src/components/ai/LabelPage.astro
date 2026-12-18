@@ -1,7 +1,7 @@
 ---
 /**
  * A tool's whole label page in "AI in Healthcare", drawn from its data (src/lib/ai-labels/): the label,
- * the five contracts, the contract in its own words, the trials, patient data and what the label leaves
+ * the seven contracts, the contract in its own words, the trials, patient data and what the label leaves
  * out.
  */
 import '../../styles/ai.css';
@@ -24,9 +24,10 @@ interface Props {
 }
 const { label: l } = Astro.props;
 const back = { href: '#label', label: 'Back to the label' };
+const title = l.title ?? `${l.name}: what its public terms say`;
 ---
 
-<KPage type="record" alone title={`${l.name}: what its public terms say`} crumbs={[{ name: 'AI in Healthcare', path: '/ai/' }, { name: `${l.name}: what its public terms say`, path: labelHref(l.slug) }]} description={l.description}>
+<KPage type="record" alone title={title} crumbs={[{ name: 'AI in Healthcare', path: '/ai/' }, { name: title, path: labelHref(l.slug) }]} description={l.description}>
   <div slot="head" class="ai-head">
     <nav class="kicker" aria-label="You are here"><span class="dot" aria-hidden="true"></span><a href="/ai/">AI in Healthcare</a><span class="sep" aria-hidden="true">/</span><a href="/ai/#labels">Tool labels</a><span class="sep" aria-hidden="true">/</span><span>{l.name}</span></nav>
     <ToolLabel
@@ -36,18 +37,19 @@ const back = { href: '#label', label: 'Back to the label' };
       terms={l.terms}
       read={l.read}
       why={l.why ?? 'For clinics: this is what the public terms say. A negotiated contract may differ.'}
-      {...(l.record.notified ? { reader: `Maker notified ${dayOf(l.record.notified)}` } : {})}
+      reader={l.record.notified ? `Maker notified ${dayOf(l.record.notified)}` : 'For clinics. A negotiated contract may differ.'}
       lead={l.head.lead}
       beside={l.head.beside}
       found={l.head.found}
       party={l.party}
+      {...(l.by ? { by: l.by } : {})}
       clinic={l.user}
       makes={l.makes}
       ask={l.ask}
     />
   </div>
 
-  <KSection id="five" title="Five public contracts, the same questions" point="Choose a name to read its sentence. Each answer is from the maker’s main public terms, which its label names first.">
+  <KSection id="five" title="Seven public contracts, the same questions" point="Choose a name to read its sentence. Each answer is from the document its label names first; athenaAmbient’s come from two county copies of athenahealth’s agreement or its service description, as marked.">
     <div class="k-noted"><FiveContracts first={l.name} /></div>
   </KSection>
 
@@ -66,7 +68,7 @@ const back = { href: '#label', label: 'Back to the label' };
   </KSection>
 
   <KSection id="trials" title="What the trials found" {...(l.trials.point ? { point: l.trials.point } : {})}>
-    <div class="ai-paper">
+    {l.trials.studies.length > 0 && <div class="ai-paper">
       {l.trials.studies.map((s) => (
         <section class="ai-study" id={s.id} tabindex="-1">
           <div class="ai-term-say"><h3>{s.name}</h3><p>{s.about}</p>{s.cite && <p><a href={s.cite.href}>{s.cite.label}</a></p>}</div>
@@ -85,7 +87,7 @@ const back = { href: '#label', label: 'Back to the label' };
           </div>
         </section>
       ))}
-    </div>
+    </div>}
   </KSection>
 
   <KSection id="data" title="What happens to patient data" point={l.data.point}>

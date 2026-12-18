@@ -26,10 +26,11 @@ export const SUKI: Label = {
       { doc: 'Terms of Service', on: '2026-12-17' },
       { doc: 'Technology Services Agreement', on: '2026-12-17' },
       { doc: 'Privacy policy', on: '2026-12-17' },
+      { doc: 'Business associate agreement', on: '2026-12-17' },
     ],
     notified: NOTIFIED,
     rechecked: '2026-12-17',
-    log: [],
+    log: [{ on: '2026-12-18', say: 'Added what Suki’s business associate agreement says on breach reports, data use and return of data.' }],
   },
   party: 'Your clinic',
   user: [
@@ -107,7 +108,7 @@ export const SUKI: Label = {
           {
             id: 's8-3', title: 'Certifies it destroyed patient data', at: 'Section 8.3',
             words: ['Suki will ', { mark: 'certify destruction of PHI' }, ' in its possession (unless such return or destruction is ', { mark: 'not reasonably practical or is infeasible' }, ') in accordance with the terms of the BAA.'],
-            note: 'The privacy agreement (BAA) it refers to is not on the page, and we have not checked it. Notes already sent to the health record are not supplied again.',
+            note: 'Suki’s privacy agreement (BAA), saved separately, says it will return or destroy patient data when the BAA ends, or keep protecting what it cannot; de-identified data it may keep using “without restriction”. Notes already sent to the health record are not supplied again.',
           },
           {
             title: 'Changes the terms only at renewal, without promising notice', at: 'Section 9.5',
@@ -127,7 +128,7 @@ export const SUKI: Label = {
           {
             id: 'tsa-10', title: 'Has the customer defend Suki, including over patient data it should not have shared', at: 'Services agreement 10',
             words: ['Customer will ', { mark: 'defend Suki' }, ' against any claim, demand, suit or proceeding made or brought by a third party: (i) alleging that any Customer Data infringes or misappropriates third party’s rights, including intellectual property rights, (ii) arising from use of the Suki Technology in violation of these Terms, an Order or applicable law'],
-            note: 'The list ends with a third case: a claim “that Customer improperly disclosed PHI to Suki”. Suki also promises a defense against infringement claims, as in the terms of service. This agreement gives no time for reporting a breach of patient data. It says a BAA is “incorporated herein”; the page we saved holds no BAA.',
+            note: 'The list ends with a third case: a claim “that Customer improperly disclosed PHI to Suki”. Suki also promises a defense against infringement claims, as in the terms of service. This agreement gives no time for reporting a breach of patient data. It says a BAA is “incorporated herein”. Suki’s BAA, saved separately, says it serves “a Technology Services Agreement”, the title of this agreement, and gives no time for reporting a breach either.',
           },
         ],
       },
@@ -154,23 +155,23 @@ export const SUKI: Label = {
         id: 'data-a', title: 'The clinic’s data',
         rows: [
           { dt: 'What Suki may do with it', dd: 'Run and improve the service, and use it for “training of acoustic models and other models, tools and algorithms”. The terms do not require that it be de-identified first.', at: 'Section 4.1' },
-          { dt: 'What protects it', dd: 'A separate BAA. It is not on the page, and we have not checked it.', at: 'Section 2.4' },
-          { dt: 'When the contract ends', dd: 'Suki certifies destruction of patient data, unless that is not reasonably practical.', at: 'Section 8.3' },
+          { dt: 'What protects it', dd: 'A separate BAA. It lets Suki use patient data “only” as necessary to perform the services under its services agreement, and also for its own management and legal duties; it lets Suki use de-identified data “for any legal purpose”, and “engage Subcontractors located outside the United States in connection with the Services”. It does not mention training.', at: 'Section 2.4; BAA 4(a), 4(d), 4(f), 4(g)' },
+          { dt: 'When the contract ends', dd: 'Suki certifies destruction of patient data, unless that is not reasonably practical. The BAA says return or destroy, including copies held by subcontractors.', at: 'Section 8.3; BAA 5(d)(i)' },
         ],
       },
       {
         id: 'data-b', title: 'Aggregate data',
         rows: [
           { dt: 'What Suki may do with it', dd: 'Suki owns the “aggregated, non-identifiable data” it creates.', at: 'Section 4.1' },
-          { dt: 'What protects it', dd: 'Not stated in these terms.' },
-          { dt: 'When the contract ends', dd: 'Not stated in these terms.' },
+          { dt: 'What protects it', dd: 'Not stated in these terms. The BAA lets Suki use de-identified data for any legal purpose.', at: 'BAA 4(f)' },
+          { dt: 'When the contract ends', dd: 'The BAA lets Suki keep using de-identified data “without restriction”.', at: 'BAA 5(d)(iii)' },
         ],
       },
     ],
-    note: ['The terms say the clinic “exclusively owns” its customer data. Suki’s BAA, which we have not seen, may limit the use of patient data for training. Suki may also compile usage figures “for Suki’s internal use and other purposes”. Source: ', { a: 'Suki Terms of Service', href: TERMS }, ', sections 2, 4 and 8.'],
+    note: ['The terms say the clinic “exclusively owns” its customer data. Suki’s BAA limits patient data to what the services require, Suki’s own management and legal duties and a few other listed uses, and does not mention training; it says it serves “a Technology Services Agreement”, the title of the 2022 agreement, and does not name these terms. Suki may also compile usage figures “for Suki’s internal use and other purposes”. Source: ', { a: 'Suki Terms of Service', href: TERMS }, ', sections 2, 4 and 8.'],
   },
   missing: {
-    looked: ['A date on the terms of service', 'Which customers are on the services agreement of 2022', 'In these terms, a time limit for reporting a breach of patient data', 'In these terms, which courts hear a dispute, or any arbitration'],
-    notYet: ['Suki’s BAA', 'Its trust center: our saved copy holds only its title', 'Its order forms and statements of work, which set the fees', 'FDA status'],
+    looked: ['A date on the terms of service', 'Which customers are on the services agreement of 2022', 'In these terms or the BAA, a time limit for reporting a breach of patient data', 'In these terms, which courts hear a dispute, or any arbitration'],
+    notYet: ['Its trust center: our saved copy holds only its title', 'Its order forms and statements of work, which set the fees', 'FDA status'],
   },
 };

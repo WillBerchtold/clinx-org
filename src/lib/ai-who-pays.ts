@@ -325,7 +325,7 @@ export const OWED: readonly Owed[] = [
   {
     maker: 'Suki', terms: 'suki-terms',
     limit: { say: 'For direct damages, what the customer paid in the 12 months before under the “applicable SOW”, a statement of work for professional services. The terms do not say whether subscription fees count. The claims it covers are outside the limit. Its services agreement of 1 December 2022 limits Suki only: the fees paid under it, or $100 if that is more.', at: 'Terms of service, sections 1.1 and 7: limits both sides. Services agreement, section 12: limits Suki only.' },
-    covers: { say: 'Claims that the platform infringes a U.S. patent, copyright or trade secret.', at: 'Section 6.1. We have not seen its BAA.' },
+    covers: { say: 'Claims that the platform infringes a U.S. patent, copyright or trade secret.', at: 'Section 6.1.' },
     checks: { say: 'The customer, who is responsible for accuracy and verification.', at: 'Sections 2.6(c) and 5.4' },
     consent: { say: 'The customer and its users.', at: 'Section 2.6(d)' },
     facts: ['S2', 'S4', 'S6', 'S7', 'S8', 'S9', 'S10', 'S20'],
@@ -447,7 +447,7 @@ export const TESTS: readonly { looked: string; found: string; say: string }[] = 
 ];
 export const UNSEEN: readonly string[] = [
   'Contracts that clinics and health systems negotiated. Most are private, and some may put more on the maker.',
-  'Suki’s BAA, and the BAA that Heidi’s clinic agreement says is attached.',
+  'The BAA that Heidi’s clinic agreement says is attached. Suki’s BAA, saved on 17 December 2026, is read on its label, not in this investigation.',
   'Which clinics are on which document, where a maker posts two.',
   'Some court files. We left out suits when we have not read what they allege.',
 ];

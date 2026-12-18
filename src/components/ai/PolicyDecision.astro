@@ -10,6 +10,7 @@ import PolicyBar from './PolicyBar.astro';
 import PolicyWording from './PolicyWording.astro';
 import { QUESTIONS, anchorOf, factOf, factsOf, type Decision, type Fact } from '../../lib/ai-policy';
 import { LABELS, labelHref } from '../../lib/ai-labels';
+import { MAKERS } from '../../lib/ai-samples';
 import { READ_ON, dayOf } from '../../lib/ai-samples';
 
 interface Props {
@@ -23,7 +24,7 @@ const kinds: Record<Fact['kind'], string> = { law: 'Law', contract: 'Contract', 
 /** Facts not yet stated above, under the law or beside our suggestion: said in plain words with their source. */
 const stated = new Set([...d.law.flatMap((g) => g.facts), ...d.why]);
 /** A company whose terms are quoted is linked to its label. */
-const labels = [...LABELS].sort((a, b) => a.name.localeCompare(b.name));
+const labels = LABELS.filter((l) => l.name in MAKERS).sort((a, b) => a.name.localeCompare(b.name));
 const labelOf = (f: Fact) => (f.kind === 'contract' ? labels.find((l) => l.name === f.who) : undefined);
 const since = (f: Fact): string => (!f.from ? '' : f.from > READ_ON ? `From ${dayOf(f.from)}` : `In force since ${dayOf(f.from)}`);
 ---

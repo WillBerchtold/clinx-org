@@ -1,18 +1,18 @@
 ---
 /**
- * The same questions, put to five public contracts. A filled name is a contract that says so; an outlined
+ * The same questions, put to seven public contracts. A filled name is a contract that says so; an outlined
  * one is a contract that does not, and the line beside the question says what it has in its place. Ticking
  * a name opens that contract's own sentence under the question, so two can be read together. No script.
  */
-import { MAKERS, QUESTIONS, type Maker } from '../../lib/ai-samples';
+import { COMPARED, QUESTIONS, type Compared } from '../../lib/ai-samples';
 import { LABELS, labelHref } from '../../lib/ai-labels';
 
 interface Props {
   /** The maker whose name comes first in every row. */
-  first?: Maker;
+  first?: Compared;
 }
 const { first } = Astro.props;
-const names = (Object.keys(MAKERS) as Maker[]).sort((a, b) => Number(b === first) - Number(a === first));
+const names = (Object.keys(COMPARED) as Compared[]).sort((a, b) => Number(b === first) - Number(a === first));
 const labels = LABELS.filter((l) => l.name !== first);
 const sides = [{ side: 'clinic', title: 'The clinic' }, { side: 'maker', title: 'The maker' }] as const;
 ---
@@ -31,13 +31,14 @@ const sides = [{ side: 'clinic', title: 'The clinic' }, { side: 'maker', title: 
               </label>
             ))}
           </div>
-          <p class="ai-q-count"><b>{names.filter((m) => q.answers[m].yes).length}</b> of 5</p>
+          <p class="ai-q-count"><b>{names.filter((m) => q.answers[m].yes).length}</b> of {names.length}</p>
           {names.map((m, i) => {
             const a = q.answers[m];
             return (
               <div class={`ai-q-words is-${i + 1}`}>
                 <p><b>{m}</b>{a.at && <span>{a.at}</span>}</p>
                 {a.words ? <blockquote>“{a.words}”</blockquote> : <p>Not stated in these terms.</p>}
+                {a.also && <><p><span>{a.also.at}</span></p><blockquote>“{a.also.words}”</blockquote></>}
               </div>
             );
           })}
@@ -47,6 +48,6 @@ const sides = [{ side: 'clinic', title: 'The clinic' }, { side: 'maker', title: 
   ))}
 </div>
 <p class="k-note" data-k-note>
-  Filled: the contract says so. Outlined: it does not, or says otherwise. Terms of {names.map((m, i) => <>{i > 0 && (i === names.length - 1 ? ' and ' : ', ')}<a href={MAKERS[m]}>{m}</a></>)}, read 17 December 2026. Abridge’s bind the clinician. Suki’s carry no date.{' '}
+  Filled: the contract says so. Outlined: it does not, or says otherwise. Terms of {names.map((m, i) => <>{i > 0 && (i === names.length - 1 ? ' and ' : ', ')}<a href={COMPARED[m]}>{m}</a></>)}, read 17 December 2026. Abridge’s bind the clinician. Suki’s carry no date. Sunoh.ai’s are eClinicalWorks’ addendum for its AI products. athenaAmbient’s are the copies of athenahealth’s services agreement in two county board packets, and neither names athenaAmbient.{' '}
   {labels.length > 0 && <>{first ? 'The other labels' : 'Each maker’s label'}: {labels.map((l, i) => <>{i > 0 && (i === labels.length - 1 ? ' and ' : ', ')}<a href={labelHref(l.slug)}>{l.name}</a></>)}.</>}
 </p>

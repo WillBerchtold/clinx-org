@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAKERS, type Piece } from '../src/lib/ai-samples';
+import { COMPARED, type Piece } from '../src/lib/ai-samples';
 import { LABELS } from '../src/lib/ai-labels';
 
 /** The quotation as the page shows it: each cut replaced by its gap. */
@@ -14,9 +14,10 @@ describe('the tool labels', () => {
   it('has one label for each maker, each at its own address', () => {
     expect(new Set(LABELS.map((l) => l.slug)).size).toBe(LABELS.length);
     for (const l of LABELS) {
-      expect(Object.keys(MAKERS)).toContain(l.name);
-      expect(l.slug).toBe(l.name.toLowerCase());
-      expect(l.href).toBe(MAKERS[l.name]);
+      expect(Object.keys(COMPARED)).toContain(l.name);
+      expect(l.slug).toMatch(/^[a-z]+$/);
+      expect(l.name.toLowerCase().startsWith(l.slug), l.slug).toBe(true);
+      expect(l.href).toBe(COMPARED[l.name]);
     }
   });
 

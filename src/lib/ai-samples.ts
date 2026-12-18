@@ -14,7 +14,7 @@ export const MAKERS = {
 export type Maker = keyof typeof MAKERS;
 
 /**
- * The contracts the labels set side by side: the five above and two more. Sunoh.ai's is eClinicalWorks'
+ * The contracts the labels set side by side: the five above and four more. Sunoh.ai's is eClinicalWorks'
  * addendum for its AI products. athenaAmbient's are the copies of athenahealth's services
  * agreement in two county board packets; the first is the address here, and an answer shows both where they differ.
  */
@@ -22,6 +22,8 @@ export const COMPARED = {
   ...MAKERS,
   'Sunoh.ai': 'https://legal.eclinicalworks.com/oda-terms/',
   athenaAmbient: 'https://www.gunnisoncounty.org/ArchiveCenter/ViewFile/Item/9567',
+  'NextGen Ambient Assist': 'https://www.nextgen.com/-/media/Files/legal/2026/GeneralTermsSchedule_Aug-2026.pdf',
+  'Greenway Clinical Assist': 'https://legalcontracts.greenwayhealth.com/Greenway%20Clincial%20Assist%20Attachment.pdf',
 } as const;
 export type Compared = keyof typeof COMPARED;
 
@@ -35,14 +37,14 @@ export interface Answer {
   also?: { words: string; at: string };
 }
 /**
- * The same questions put to seven public contracts. Only questions that each text answers in the same kind
+ * The same questions put to nine public contracts. Only questions that each text answers in the same kind
  * of words are here: the limits in dollars and months rest on different bases, so they are never set side
  * by side. Words in capital letters in the original are in ordinary letters.
  */
 export const QUESTIONS: readonly { side: 'clinic' | 'maker'; title: string; short: string; say: string; answers: Readonly<Record<Compared, Answer>> }[] = [
   {
     side: 'clinic', title: 'Gets patients’ consent', short: 'Get any patient consent needed',
-    say: 'Nabla and Heidi ask for it only if the law does. Abridge’s sentence has no such words. Freed’s names written consents to record visits.',
+    say: 'Nabla and Heidi ask for it only if the law does. Abridge’s sentence has no such words. Freed’s names written consents to record visits. NextGen’s names the consents the law requires. Greenway’s leaves all required patient consents and notices to the clinic and its providers.',
     answers: {
       Nabla: { yes: true, at: 'Section 8', words: 'If required by applicable data protection legislation or other law or regulation, you … will ensure that any required third parties have given their consent to such disclosure and processing.' },
       Abridge: { yes: true, at: 'Section 2(a)', words: 'You and not Abridge shall be solely responsible to obtain Your patient’s consent to allow Abridge to collect, store, and process Patient Data in any form for Abridge to provide the Abridge Services to You.' },
@@ -51,11 +53,13 @@ export const QUESTIONS: readonly { side: 'clinic' | 'maker'; title: string; shor
       Suki: { yes: true, at: 'Section 2.6(d)', words: 'Customer and its Authorized Users are solely responsible for (i) providing any notices or obtaining any permissions, consents, and rights necessary for Suki to process any Customer Data generated from such features and (ii) complying with any applicable laws and regulations relating to the recording of conversations …' },
       'Sunoh.ai': { yes: true, at: 'Terms Specific to Sunoh.ai and healow Genie', words: 'Customer understands it is solely responsible for obtaining patient/user consent to record the conversation in each encounter …' },
       athenaAmbient: { yes: true, at: 'Service description 4.2', words: '… solely responsible for obtaining and providing all necessary and appropriate disclosures, authorizations and consents (patient, parental or otherwise) and acknowledgments prior to starting an athenaAmbient recording.' },
+      'NextGen Ambient Assist': { yes: true, at: 'General terms 4.3', words: '… providing any notices and obtaining any consents required by applicable Law for Client’s collection, use, and disclosure of Client Data in connection with the Platform Services.' },
+      'Greenway Clinical Assist': { yes: true, at: 'Clinical Assist Attachment 8.1', words: '… solely responsible for obtaining all required patient consents and notices …' },
     },
   },
   {
     side: 'clinic', title: 'Covers the maker for some outside claims', short: 'Cover the maker for some claims',
-    say: 'How far this reaches differs. Nabla’s reaches any claim over use of the service, and the master subscription agreement that Nabla posts reaches claims over the customer’s data. Heidi’s terms of use leave out what Heidi’s own negligence caused; its clinic agreement of 2024, for patient claims, leaves out only unlawful or willful misconduct. Suki’s lists the clinic’s data and use outside the terms; whether it reaches more than infringement is a legal question. Suki’s services agreement adds claims that the customer improperly disclosed patient data.',
+    say: 'How far this reaches differs. Nabla’s reaches any claim over use of the service, and the master subscription agreement that Nabla posts reaches claims over the customer’s data. Heidi’s terms of use leave out what Heidi’s own negligence caused; its clinic agreement of 2024, for patient claims, leaves out only unlawful or willful misconduct. Suki’s lists the clinic’s data and use outside the terms; whether it reaches more than infringement is a legal question. Suki’s services agreement adds claims that the customer improperly disclosed patient data. NextGen’s reaches third-party claims over Client Data, which includes patient information. Greenway’s reaches any claim that output was wrong, regardless of its merit, except to the extent caused by Greenway’s breach, violation of law, gross negligence, willful misconduct or failure to comply with the BAA.',
     answers: {
       Nabla: { yes: true, at: 'Section 12', words: 'You agree to defend, indemnify and hold harmless the Company … arising out of or relating to your violation of this Agreement or your use of the Services or your use of any information obtained through the Services.' },
       Abridge: { yes: true, at: 'Section 12', words: 'You will defend Us and our affiliates … from and against any and all third party claims, actions, suits, proceedings, and demands arising from or related to Your violation of the these Terms …' },
@@ -64,11 +68,13 @@ export const QUESTIONS: readonly { side: 'clinic' | 'maker'; title: string; shor
       Suki: { yes: true, at: 'Section 6.2', words: 'Customer will defend Suki against any Claim made or brought against Suki by a third party arising out of the Excluded Claims …' },
       'Sunoh.ai': { yes: true, at: 'Indemnification', words: 'Customer shall indemnify and hold eClinicalWorks and its affiliates harmless from any and all liabilities, damages, losses, or expenses (including reasonable attorneys fees) incurred by or imposed upon eClinicalWorks in connection with any claims, suits, actions, demands or judgments resulting from or arising out of the use of AI Products …' },
       athenaAmbient: { yes: false, at: 'Both county copies' },
+      'NextGen Ambient Assist': { yes: true, at: 'General terms 16.4', words: 'Client will defend Company and its Affiliates, and their respective officers, directors, employees, and agents, from and against any third-party claim … arising out of or relating to: (a) Client Data; …' },
+      'Greenway Clinical Assist': { yes: true, at: 'Clinical Assist Attachment 13', words: 'Client shall defend, indemnify, and hold harmless Greenway and its affiliates, and their respective officers, directors, employees, agents, licensors, suppliers, subcontractors, insurers, and Third-Party Partners …' },
     },
   },
   {
     side: 'maker', title: 'Defends the clinic against patent and copyright claims over its product', short: 'Defend clinics on patents and copyright',
-    say: 'Not stated in the terms of Abridge, Freed and Heidi, or in either athenahealth county copy. eClinicalWorks’ addendum takes its AI products out of the license agreement’s indemnification.',
+    say: 'Not stated in the terms of Abridge, Freed and Heidi, or in either athenahealth county copy. eClinicalWorks’ addendum takes its AI products out of the license agreement’s indemnification. Not addressed in Greenway’s Clinical Assist Attachment, AI attachment or Master Agreement.',
     answers: {
       Nabla: { yes: true, at: 'Section 12', words: 'Company agrees to defend you and your affiliates, against any third party claim … to the extent such claim arises from infringement by the Services of such party’s copyrights, trademarks, trade secrets or patents issued as of the Effective Date.' },
       Abridge: { yes: false },
@@ -77,11 +83,13 @@ export const QUESTIONS: readonly { side: 'clinic' | 'maker'; title: string; shor
       Suki: { yes: true, at: 'Section 6.1', words: 'Suki will defend Customer against any claim, demand, suit, or proceeding … made or brought against Customer by a third party alleging that the use of the Suki Platform as permitted hereunder infringes or misappropriates a United States patent, copyright or trade secret …' },
       'Sunoh.ai': { yes: false, at: 'Disclaimer', words: 'The use of AI Products is not subject to any warranties or indemnification provided by eClinicalWorks …' },
       athenaAmbient: { yes: false, at: 'Both county copies' },
+      'NextGen Ambient Assist': { yes: true, at: 'General terms 16.1', words: 'Company will defend Client against any third-party claim alleging that the Platform Services … infringe or misappropriate a valid U.S. patent, copyright, trademark, or trade secret …' },
+      'Greenway Clinical Assist': { yes: false, at: 'Clinical Assist Attachment, AI attachment and Master Agreement' },
     },
   },
   {
     side: 'maker', title: 'Promises the product works as its documents describe', short: 'Promise it works as described',
-    say: 'Nabla, Freed and Heidi provide theirs “as is”. Abridge’s also says “as is” after its promise. Suki’s only remedy is an effort to fix errors. Nabla’s master subscription agreement does promise that the service will work largely as documented; its only remedy is a fix, or ending the agreement. Suki’s services agreement provides its technology “as is”. One of athenahealth’s two county copies, Johnston’s, adds the promise.',
+    say: 'Nabla, Freed and Heidi provide theirs “as is”. Abridge’s also says “as is” after its promise. Suki’s only remedy is an effort to fix errors. Nabla’s master subscription agreement does promise that the service will work largely as documented; its only remedy is a fix, or ending the agreement. Suki’s services agreement provides its technology “as is”. One of athenahealth’s two county copies, Johnston’s, adds the promise. Greenway’s attachment leaves warranties to a Subscription Services Attachment we have not saved.',
     answers: {
       Nabla: { yes: false, at: 'Section 11', words: 'The Services are provided “as is” and without warranty of any kind.' },
       Abridge: { yes: true, at: 'Section 11(b)', words: 'Abridge represents and warrants that it will provide the Platform in a professional manner consistent with applicable industry standards, and that the Platform will substantially conform in all material respects to user documentation provided by Abridge for the Platform.' },
@@ -90,11 +98,13 @@ export const QUESTIONS: readonly { side: 'clinic' | 'maker'; title: string; shor
       Suki: { yes: true, at: 'Section 5.2', words: 'Suki represents and warrants that the Suki Platform and Suki Technology, when used by Customer as permitted by Suki and in accordance with the instructions in the Documentation, will operate as described in the Documentation in all material respects.' },
       'Sunoh.ai': { yes: false, at: 'Disclaimer', words: 'AI Products are provided “as is” and eClinicalWorks makes no other express or implied warranties, conditions or representations to Customer regarding the use of AI Products …' },
       athenaAmbient: { yes: false, at: 'Both county copies, 8(d)', words: 'Athena does not warrant that Athena Property will be error-free …', also: { at: 'Johnston 8(a) adds', words: 'Athena will provide the athenaOne Services in substantial conformance with the Service Descriptions' } },
+      'NextGen Ambient Assist': { yes: true, at: 'General terms 13.3', words: '… the Platform Services will perform in all material respects in accordance with the applicable User Materials.' },
+      'Greenway Clinical Assist': { yes: false, at: 'Clinical Assist Attachment 12; the Subscription Services Attachment it names is not saved', words: '… applicable to the Greenway Clinical Assist Services are governed by the Subscription Services Attachment and the Master Agreement.' },
     },
   },
   {
     side: 'maker', title: 'Accepts a limit on damages that protects both sides', short: 'Limit damages for both sides',
-    say: 'The limits in the terms of Nabla, Abridge and Freed protect the maker only. A second posted document changes this for three makers: Nabla’s master subscription agreement limits both sides, and Heidi’s clinic agreement and Suki’s services agreement of 2022 limit the maker only. athenahealth’s two county copies differ: Gunnison’s limits both sides, Johnston’s athenahealth only.',
+    say: 'The limits in the terms of Nabla, Abridge and Freed protect the maker only. A second posted document changes this for three makers: Nabla’s master subscription agreement limits both sides, and Heidi’s clinic agreement and Suki’s services agreement of 2022 limit the maker only. athenahealth’s two county copies differ: Gunnison’s limits both sides, Johnston’s athenahealth only. NextGen’s general terms limit both sides. Greenway’s attachment limits Greenway only.',
     answers: {
       Nabla: { yes: false, at: 'Section 11', words: 'Company’s liability shall in no event exceed the greater of …' },
       Abridge: { yes: false, at: 'Section 13', words: 'In no event will our or our licensors or suppliers’ aggregate liability arising out of or related to these Terms or use of the Abridge Services or Platform by you … exceed the greater of …' },
@@ -103,6 +113,8 @@ export const QUESTIONS: readonly { side: 'clinic' | 'maker'; title: string; shor
       Suki: { yes: true, at: 'Section 7', words: 'Except for a party’s indemnification obligations under Section 6 or a breach of confidentiality or the License Restrictions, under no legal theory … will either party be liable to the other …' },
       'Sunoh.ai': { yes: false, at: 'Limitation of Liability', words: '… no liability for any damages or losses arising from the use of AI Products, including any errors, defects, or other issues.' },
       athenaAmbient: { yes: false, at: 'Johnston 8(g)', words: 'Athena’s cumulative, aggregate liability … will not exceed the total amount paid by Client to Athena in the 12 months before such claim arose …', also: { at: 'Gunnison 8(g) limits both sides', words: 'each Party’s cumulative, aggregate liability … will not exceed the total amount paid (or, with respect to Client’s liability to Athena, the total amount paid and due and payable) by Client to Athena in the 12 months before such claim arose.' } },
+      'NextGen Ambient Assist': { yes: true, at: 'General terms 15.2', words: 'Each Party’s maximum aggregate liability for all claims arising out of or relating to this Master Agreement or the Platform Services … shall not exceed an amount equal to the aggregate of fees paid or owed by Client within the twelve (12) months immediately preceding the event giving rise to the claim.' },
+      'Greenway Clinical Assist': { yes: false, at: 'Clinical Assist Attachment 14.3', words: 'Greenway’s total, cumulative, and aggregate liability arising out of or relating to Greenway Clinical Assist … shall not exceed the lesser of: (A) the fees paid by Client to Greenway for Greenway Clinical Assist during the three (3) months immediately preceding Greenway’s receipt of written notice of a formal claim from Client; or (B) twenty-five thousand dollars (US $25,000).' },
     },
   },
 ];

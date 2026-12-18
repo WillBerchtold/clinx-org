@@ -3,7 +3,7 @@
 import Effect from './Effect.astro';
 import { COUNTS, POSTED, STEPS, TOLD, type Question } from '../../lib/ai-front';
 import { NABLA } from '../../lib/ai-labels/nabla';
-import { LAWS, MAKERS } from '../../lib/ai-samples';
+import { COMPARED, LAWS } from '../../lib/ai-samples';
 import { STATE_SHAPES } from '../../lib/state-shapes';
 import { stateName } from '../../lib/states';
 
@@ -34,8 +34,8 @@ const shapes = Object.entries(STATE_SHAPES)
 )}
 {kind === 'five' && (
   <div class="ai-ex ai-none">
-    <p><b>0 of 5</b> promise to cover the clinic if a patient sues over a wrong note</p>
-    <ul>{Object.keys(MAKERS).sort().map((m) => <li>{m}</li>)}</ul>
+    <p><b>0 of 9</b> promise to cover the clinic if a patient sues over a wrong note. Four make no such promise; five do not address it.</p>
+    <ul>{Object.keys(COMPARED).sort((a, b) => a.localeCompare(b)).map((m) => <li>{m}</li>)}</ul>
   </div>
 )}
 {kind === 'form' && (

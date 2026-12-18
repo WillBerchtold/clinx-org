@@ -3,7 +3,7 @@
  * is written once here, with an ID, the document it comes from, the place in that document and the day it was
  * read, so it can be read again when the document changes. A fact known only from a report is not listed.
  */
-import { MAKERS, type Maker, type Piece } from './ai-samples';
+import { MAKERS, type Compared, type Maker, type Piece } from './ai-samples';
 
 /** The day every document below was read. */
 export const READ = '2026-12-17';
@@ -178,7 +178,7 @@ export const said = (id: FactId): string => {
 export const WAYS: readonly { wrong: string; today: string; link?: { words: string; fact: FactId }; open: string; facts: readonly FactId[] }[] = [
   {
     wrong: 'A wrong note',
-    today: 'Three of the five contracts we read say the clinic or its clinician must check what the AI writes.',
+    today: 'Six of the nine contracts we read say the clinic or its clinician must check what the AI writes.',
     open: 'How a court would split the cost when a signed note the AI drafted was wrong. None of the court documents we read decides it.',
     facts: ['H2', 'N8', 'S2'],
   },
@@ -210,11 +210,15 @@ export const WAYS: readonly { wrong: string; today: string; link?: { words: stri
   },
 ];
 
-/** If someone outside brings a claim: which published terms promise to cover the clinic for it. */
-export const CLAIMS: readonly { title: string; by: readonly Maker[]; facts: readonly FactId[] }[] = [
-  { title: 'A patient sues over a wrong note', by: [], facts: [] },
-  { title: 'A patient sues because a visit was recorded without consent', by: [], facts: [] },
-  { title: 'A claim that the product itself copies someone’s patent, copyright or trade secret', by: ['Nabla', 'Suki'], facts: ['N7', 'S8'] },
+/**
+ * If someone outside brings a claim: which published terms promise to cover the clinic for it. `silent` names
+ * the makers whose documents hold no clause on covering the clinic at all; they stand on neither side.
+ */
+const SILENT: readonly Compared[] = ['Abridge', 'athenaAmbient', 'Freed', 'Greenway Clinical Assist', 'Heidi'];
+export const CLAIMS: readonly { title: string; by: readonly Compared[]; silent: readonly Compared[]; facts: readonly FactId[] }[] = [
+  { title: 'A patient sues over a wrong note', by: [], silent: SILENT, facts: [] },
+  { title: 'A patient sues because a visit was recorded without consent', by: [], silent: SILENT, facts: [] },
+  { title: 'A claim that the product itself copies someone’s patent, copyright or trade secret', by: ['Nabla', 'NextGen Ambient Assist', 'Suki'], silent: SILENT, facts: ['N7', 'S8'] },
 ];
 
 /** Where the few words that introduce each maker come from: its own website. */
@@ -332,6 +336,41 @@ export const OWED: readonly Owed[] = [
   },
 ];
 
+/**
+ * The same four questions for the four note-takers labeled after the first five. Each answer rests on a
+ * quotation on the maker's label; `scope` is the limit that label states on its face.
+ */
+export const OWED_MORE: readonly { maker: Compared; scope: string; limit: { say: string; at: string }; covers: { say: string; at: string }; checks: { say: string; at: string }; consent: { say: string; at: string } }[] = [
+  {
+    maker: 'athenaAmbient', scope: 'Two public county copies of athenahealth’s agreement. Neither names athenaAmbient.',
+    limit: { say: 'The total paid in the 12 months before the claim arose. The two copies differ: Gunnison’s limits both sides; Johnston’s limits athenahealth only, and doubles for some confidentiality and patient-data breaches.', at: 'Section 8(g), both copies' },
+    covers: { say: 'Not addressed in either county copy.', at: 'Both copies' },
+    checks: { say: 'Not addressed for athenaAmbient’s notes. The service description says they can be reviewed and edited; it does not say that is required.', at: 'Service description 4.2' },
+    consent: { say: 'The client, before starting an athenaAmbient recording.', at: 'Service description 4.2' },
+  },
+  {
+    maker: 'Greenway Clinical Assist', scope: 'Greenway’s Clinical Assist Attachment, AI attachment and Master Agreement. Term, renewal and warranties sit in an unsaved attachment.',
+    limit: { say: 'The lesser of the Clinical Assist fees paid in the 3 months before Greenway receives written notice of a formal claim, or $25,000, reduced by any earlier credits or refunds.', at: 'Clinical Assist Attachment 14.3. Limits Greenway only.' },
+    covers: { say: 'Not addressed in the Clinical Assist Attachment, the AI attachment or the Master Agreement.', at: 'As saved on 18 December 2026' },
+    checks: { say: 'The client: no output is final until an authorized provider or other qualified user has reviewed and approved it.', at: 'Clinical Assist Attachment 8.1' },
+    consent: { say: 'The client and its providers.', at: 'Clinical Assist Attachment 8.1' },
+  },
+  {
+    maker: 'NextGen Ambient Assist', scope: 'NextGen’s general terms; they never name Ambient Assist.',
+    limit: { say: 'The fees paid or owed in the 12 months before the event giving rise to the claim. For privacy and security claims, the greater of two times 12 months of fees, or $1,000,000.', at: 'General terms 15.2. Limits both sides.' },
+    covers: { say: 'Claims that the services infringe a U.S. patent, copyright, trademark or trade secret.', at: 'General terms 16.1' },
+    checks: { say: 'The client, whose policies must require clinical or professional review of AI output before use in patient care.', at: 'General terms 10.3' },
+    consent: { say: 'The client, for the notices and consents the law requires.', at: 'General terms 4.3' },
+  },
+  {
+    maker: 'Sunoh.ai', scope: 'eClinicalWorks’ addendum for its AI products. The license agreement it sits under is not public.',
+    limit: { say: 'No liability for damages or losses from the use of its AI products. The sentence names no amount.', at: 'Addendum for AI Products, Limitation of Liability. Binds eClinicalWorks only.' },
+    covers: { say: 'None. The addendum takes the AI products out of the license agreement’s indemnification.', at: 'Addendum for AI Products, Disclaimer' },
+    checks: { say: 'The customer, who is responsible for reviewing what the AI products suggest and confirming its accuracy.', at: 'Addendum for AI Products, Professional Medical Judgement' },
+    consent: { say: 'The customer, for consent to record in each encounter.', at: 'Terms Specific to Sunoh.ai and healow Genie' },
+  },
+];
+
 /** The suits read in court papers. What a complaint says happened is alleged, not found. */
 export interface Suit {
   id: string;
@@ -440,7 +479,7 @@ export const CENTERS: readonly { title: string; reasons: readonly { say: string;
 
 /** What would prove the finding wrong, and what turned up. */
 export const TESTS: readonly { looked: string; found: string; say: string }[] = [
-  { looked: 'Published terms that take on the cost of a wrong note', found: 'None found', say: 'Not in the five makers’ public documents we read. Other makers may differ.' },
+  { looked: 'Published terms that take on the cost of a wrong note', found: 'None found', say: 'Not in the nine makers’ public documents we read. Other makers may differ.' },
   { looked: 'A note-taker’s maker sued directly', found: 'Found', say: 'Otter.ai, over online meetings. None over exam-room notes among the suits we read.' },
   { looked: 'A maker paying or defending a clinic in one of these suits', found: 'None found', say: 'Not in the court records we read. It could happen in private, where we would not see it.' },
   { looked: 'A decided U.S. malpractice case in which AI caused the harm', found: 'None found', say: 'None among the rulings we read. So we cannot say how one would come out.' },

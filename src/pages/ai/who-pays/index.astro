@@ -17,15 +17,15 @@ import Onward from '../../../components/ai/Onward.astro';
 import Upkeep from '../../../components/ai/Upkeep.astro';
 import Pair from '../../../components/ai/Pair.astro';
 import { LABELS, labelHref } from '../../../lib/ai-labels';
-import { MAKERS, dayOf } from '../../../lib/ai-samples';
-import { CENTERS, COURT_PAPERS, FACTS, OWED, PAIRS, READ, SCOPE, SOURCES, SUITS, TESTS, UNSEEN, WAYS, factHref, type SourceKey } from '../../../lib/ai-who-pays';
+import { COMPARED, dayOf } from '../../../lib/ai-samples';
+import { CENTERS, COURT_PAPERS, FACTS, OWED, OWED_MORE, PAIRS, READ, SCOPE, SOURCES, SUITS, TESTS, UNSEEN, WAYS, factHref, type SourceKey } from '../../../lib/ai-who-pays';
 
 const day = dayOf(READ);
 /** A row's sentence with its link in place. The words are ours, from WAYS, and hold no markup. */
 const linked = ({ today, link }: (typeof WAYS)[number]) =>
   link ? { text: today, marked: today.replace(link.words, `<a href="${factHref(FACTS[link.fact])}">${link.words}</a>`) } : today;
-// The five makers this investigation read.
-const labels = LABELS.filter((l) => l.name in MAKERS).sort((a, b) => a.name.localeCompare(b.name));
+// The nine makers this investigation read.
+const labels = [...LABELS].sort((a, b) => a.name.localeCompare(b.name));
 const made = (key: SourceKey): string => {
   const s = SOURCES[key];
   return 'made' in s ? s.made : 'None given';
@@ -43,13 +43,13 @@ const documents = (Object.keys(SOURCES) as SourceKey[]).map((key) => ({
   alone
   title="Who pays when AI goes wrong?"
   crumbs={[{ name: 'AI in Healthcare', path: '/ai/' }, { name: 'Who pays when AI goes wrong?', path: '/ai/who-pays/' }]}
-  description="What five AI note-takers’ published terms, 13 court documents and the insurance rules say about who pays when an AI note is wrong or a visit is recorded without consent."
+  description="What nine AI note-takers’ published terms, 13 court documents and the insurance rules say about who pays when an AI note is wrong or a visit is recorded without consent."
 >
   <KHead
     slot="head"
     title="Who pays when AI goes wrong?"
     trail={[{ label: 'AI in Healthcare', href: '/ai/' }, { label: 'Who pays' }]}
-    why={`We read the full public terms of five makers of AI note-takers, a second posted agreement from three of them, the privacy agreement (BAA) of four of them, and ${COURT_PAPERS} court documents.${CHOSEN ? ` ${CHOSEN}` : ''} This page is about those five makers’ public documents and those court records, not about the market. In them, no maker promises to cover a clinic if a patient sues over a wrong note or a visit recorded without consent. None of the rulings we read decides who pays when the AI itself was at fault.`}
+    why={`We read the full public terms of five makers of AI note-takers, a second posted agreement from three of them, the privacy agreement (BAA) of four of them, the public documents behind four more note-takers’ labels, and ${COURT_PAPERS} court documents.${CHOSEN ? ` ${CHOSEN}` : ''} This page is about those nine makers’ public documents and those court records, not about the market. In them, no maker promises to cover a clinic if a patient sues over a wrong note or a visit recorded without consent. None of the rulings we read decides who pays when the AI itself was at fault.`}
     reader="Clinic leaders and compliance staff"
     use="can see what the contracts, the court papers and the insurance rules say."
   />
@@ -69,14 +69,14 @@ const documents = (Object.keys(SOURCES) as SourceKey[]).map((key) => ({
     />
   </KSection>
 
-  <KSection id="five" title="What five contracts say" point="To see what the contracts say, we read five. Each company’s AI listens to a visit and drafts the note. By their own websites, Abridge serves more than 300 health systems, Freed sells to clinicians from $39 a month, Heidi can be used free, Nabla is in more than 130 health organizations, and Suki also prepares orders.">
+  <KSection id="five" title="What nine contracts say" point="To see what the contracts say, we read nine. Each company’s AI listens to a visit and drafts the note. Of the first five, by their own websites, Abridge serves more than 300 health systems, Freed sells to clinicians from $39 a month, Heidi can be used free, Nabla is in more than 130 health organizations, and Suki also prepares orders.">
     <KNoted>
       <Carry />
-      <Fragment slot="note">To “cover” is to defend the clinic or pay what it is made to pay. A gap in the terms does not settle who pays: that can turn on the facts, the state’s law and a court. These are published terms. A large system may have negotiated others. Seven of the twelve note-takers we cover have labels; the other five are <a href="/ai/#more-makers">listed on the front page</a>.</Fragment>
+      <Fragment slot="note">To “cover” is to defend the clinic or pay what it is made to pay. A gap in the terms does not settle who pays: that can turn on the facts, the state’s law and a court. These are published terms. A large system may have negotiated others. Nine of the twelve note-takers we cover have labels; the other three are <a href="/ai/#more-makers">listed on the front page</a>.</Fragment>
     </KNoted>
   </KSection>
 
-  <KSection id="words" title="The website beside the contract" point="One line from each maker’s website, next to a clause in its terms about the same work. Both can be true: a website describes a product, and a contract says who answers for it. The order ranks nothing. Bold is ours.">
+  <KSection id="words" title="The website beside the contract" point="One line from the website of each of the five makers we read first, next to a clause in its terms about the same work. The four labeled since are not set out here. Both can be true: a website describes a product, and a contract says who answers for it. The order ranks nothing. Bold is ours.">
     <KNoted>
       <div class="ai-pairs">{PAIRS.map((p) => <Pair pair={p} />)}</div>
       <Fragment slot="note">Some of these clauses are printed in capital letters. They are in ordinary letters here. BAA is short for business associate agreement, the name HIPAA uses.</Fragment>
@@ -86,7 +86,7 @@ const documents = (Object.keys(SOURCES) as SourceKey[]).map((key) => ({
   <KSection id="owed" title="What each maker limits, and who does the checking" point="Each maker limits its liability, and each leaves any patient consent to the clinic or its clinicians. The limits count different fees over different months, so the makers are in alphabetical order and not ranked.">
     <KTable
       id="limits"
-      title="Five sets of published terms"
+      title="Nine sets of published terms"
       quiet
       columns={[
         { key: 'maker', label: 'Maker', kind: 'words' },
@@ -95,8 +95,11 @@ const documents = (Object.keys(SOURCES) as SourceKey[]).map((key) => ({
         { key: 'checks', label: 'Who checks the output', kind: 'words' },
         { key: 'consent', label: 'Who gets consent', kind: 'words' },
       ]}
-      rows={OWED.map((o) => ({
-        maker: { text: o.maker, href: SOURCES[o.terms].href, sub: SCOPE[o.maker].say },
+      rows={[
+        ...OWED.map((o) => ({ ...o, href: SOURCES[o.terms].href, scope: SCOPE[o.maker].say })),
+        ...OWED_MORE.map((o) => ({ ...o, href: COMPARED[o.maker] })),
+      ].sort((a, b) => a.maker.localeCompare(b.maker)).map((o) => ({
+        maker: { text: o.maker, href: o.href, sub: o.scope },
         limit: { text: o.limit.say, sub: o.limit.at },
         covers: { text: o.covers.say, sub: o.covers.at },
         checks: { text: o.checks.say, sub: o.checks.at },

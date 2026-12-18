@@ -14,7 +14,7 @@ export const MAKERS = {
 export type Maker = keyof typeof MAKERS;
 
 /**
- * The contracts the labels set side by side: the five above and two more. Sunoh.ai's is eClinicalWorks'
+ * The contracts the labels set side by side: the five above and four more. Sunoh.ai's is eClinicalWorks'
  * addendum for its AI products. athenaAmbient's are the copies of athenahealth's services
  * agreement in two county board packets; the first is the address here, and an answer shows both where they differ.
  */
@@ -22,6 +22,8 @@ export const COMPARED = {
   ...MAKERS,
   'Sunoh.ai': 'https://legal.eclinicalworks.com/oda-terms/',
   athenaAmbient: 'https://www.gunnisoncounty.org/ArchiveCenter/ViewFile/Item/9567',
+  'NextGen Ambient Assist': 'https://www.nextgen.com/-/media/Files/legal/2026/GeneralTermsSchedule_Aug-2026.pdf',
+  'Greenway Clinical Assist': 'https://legalcontracts.greenwayhealth.com/Greenway%20Clincial%20Assist%20Attachment.pdf',
 } as const;
 export type Compared = keyof typeof COMPARED;
 
@@ -35,7 +37,7 @@ export interface Answer {
   also?: { words: string; at: string };
 }
 /**
- * The same questions put to seven public contracts. Only questions that each text answers in the same kind
+ * The same questions put to nine public contracts. Only questions that each text answers in the same kind
  * of words are here: the limits in dollars and months rest on different bases, so they are never set side
  * by side. Words in capital letters in the original are in ordinary letters.
  */
@@ -51,6 +53,8 @@ export const QUESTIONS: readonly { side: 'clinic' | 'maker'; title: string; shor
       Suki: { yes: true, at: 'Section 2.6(d)', words: 'Customer and its Authorized Users are solely responsible for (i) providing any notices or obtaining any permissions, consents, and rights necessary for Suki to process any Customer Data generated from such features and (ii) complying with any applicable laws and regulations relating to the recording of conversations …' },
       'Sunoh.ai': { yes: true, at: 'Terms Specific to Sunoh.ai and healow Genie', words: 'Customer understands it is solely responsible for obtaining patient/user consent to record the conversation in each encounter …' },
       athenaAmbient: { yes: true, at: 'Service description 4.2', words: '… solely responsible for obtaining and providing all necessary and appropriate disclosures, authorizations and consents (patient, parental or otherwise) and acknowledgments prior to starting an athenaAmbient recording.' },
+      'NextGen Ambient Assist': { yes: true, at: 'General terms 4.3', words: '… providing any notices and obtaining any consents required by applicable Law for Client’s collection, use, and disclosure of Client Data in connection with the Platform Services.' },
+      'Greenway Clinical Assist': { yes: true, at: 'Clinical Assist Attachment 8.1', words: '… solely responsible for obtaining all required patient consents and notices …' },
     },
   },
   {
@@ -64,6 +68,8 @@ export const QUESTIONS: readonly { side: 'clinic' | 'maker'; title: string; shor
       Suki: { yes: true, at: 'Section 6.2', words: 'Customer will defend Suki against any Claim made or brought against Suki by a third party arising out of the Excluded Claims …' },
       'Sunoh.ai': { yes: true, at: 'Indemnification', words: 'Customer shall indemnify and hold eClinicalWorks and its affiliates harmless from any and all liabilities, damages, losses, or expenses (including reasonable attorneys fees) incurred by or imposed upon eClinicalWorks in connection with any claims, suits, actions, demands or judgments resulting from or arising out of the use of AI Products …' },
       athenaAmbient: { yes: false, at: 'Both county copies' },
+      'NextGen Ambient Assist': { yes: true, at: 'General terms 16.4', words: 'Client will defend Company and its Affiliates, and their respective officers, directors, employees, and agents, from and against any third-party claim … arising out of or relating to: (a) Client Data; …' },
+      'Greenway Clinical Assist': { yes: true, at: 'Clinical Assist Attachment 13', words: 'Client shall defend, indemnify, and hold harmless Greenway and its affiliates, and their respective officers, directors, employees, agents, licensors, suppliers, subcontractors, insurers, and Third-Party Partners …' },
     },
   },
   {
@@ -77,6 +83,8 @@ export const QUESTIONS: readonly { side: 'clinic' | 'maker'; title: string; shor
       Suki: { yes: true, at: 'Section 6.1', words: 'Suki will defend Customer against any claim, demand, suit, or proceeding … made or brought against Customer by a third party alleging that the use of the Suki Platform as permitted hereunder infringes or misappropriates a United States patent, copyright or trade secret …' },
       'Sunoh.ai': { yes: false, at: 'Disclaimer', words: 'The use of AI Products is not subject to any warranties or indemnification provided by eClinicalWorks …' },
       athenaAmbient: { yes: false, at: 'Both county copies' },
+      'NextGen Ambient Assist': { yes: true, at: 'General terms 16.1', words: 'Company will defend Client against any third-party claim alleging that the Platform Services … infringe or misappropriate a valid U.S. patent, copyright, trademark, or trade secret …' },
+      'Greenway Clinical Assist': { yes: false, at: 'Clinical Assist Attachment, AI attachment and Master Agreement' },
     },
   },
   {
@@ -90,6 +98,8 @@ export const QUESTIONS: readonly { side: 'clinic' | 'maker'; title: string; shor
       Suki: { yes: true, at: 'Section 5.2', words: 'Suki represents and warrants that the Suki Platform and Suki Technology, when used by Customer as permitted by Suki and in accordance with the instructions in the Documentation, will operate as described in the Documentation in all material respects.' },
       'Sunoh.ai': { yes: false, at: 'Disclaimer', words: 'AI Products are provided “as is” and eClinicalWorks makes no other express or implied warranties, conditions or representations to Customer regarding the use of AI Products …' },
       athenaAmbient: { yes: false, at: 'Both county copies, 8(d)', words: 'Athena does not warrant that Athena Property will be error-free …', also: { at: 'Johnston 8(a) adds', words: 'Athena will provide the athenaOne Services in substantial conformance with the Service Descriptions' } },
+      'NextGen Ambient Assist': { yes: true, at: 'General terms 13.3', words: '… the Platform Services will perform in all material respects in accordance with the applicable User Materials.' },
+      'Greenway Clinical Assist': { yes: false, at: 'Clinical Assist Attachment 12; that attachment is not saved', words: '… applicable to the Greenway Clinical Assist Services are governed by the Subscription Services Attachment and the Master Agreement.' },
     },
   },
   {
@@ -103,6 +113,8 @@ export const QUESTIONS: readonly { side: 'clinic' | 'maker'; title: string; shor
       Suki: { yes: true, at: 'Section 7', words: 'Except for a party’s indemnification obligations under Section 6 or a breach of confidentiality or the License Restrictions, under no legal theory … will either party be liable to the other …' },
       'Sunoh.ai': { yes: false, at: 'Limitation of Liability', words: '… no liability for any damages or losses arising from the use of AI Products, including any errors, defects, or other issues.' },
       athenaAmbient: { yes: false, at: 'Johnston 8(g)', words: 'Athena’s cumulative, aggregate liability … will not exceed the total amount paid by Client to Athena in the 12 months before such claim arose …', also: { at: 'Gunnison 8(g) limits both sides', words: 'each Party’s cumulative, aggregate liability … will not exceed the total amount paid (or, with respect to Client’s liability to Athena, the total amount paid and due and payable) by Client to Athena in the 12 months before such claim arose.' } },
+      'NextGen Ambient Assist': { yes: true, at: 'General terms 15.2', words: 'Each Party’s maximum aggregate liability for all claims arising out of or relating to this Master Agreement or the Platform Services … shall not exceed an amount equal to the aggregate of fees paid or owed by Client within the twelve (12) months immediately preceding the event giving rise to the claim.' },
+      'Greenway Clinical Assist': { yes: false, at: 'Clinical Assist Attachment 14.3', words: 'Greenway’s total, cumulative, and aggregate liability arising out of or relating to Greenway Clinical Assist … shall not exceed the lesser of: (A) the fees paid by Client to Greenway for Greenway Clinical Assist during the three (3) months immediately preceding Greenway’s receipt of written notice of a formal claim from Client; or (B) twenty-five thousand dollars (US $25,000).' },
     },
   },
 ];

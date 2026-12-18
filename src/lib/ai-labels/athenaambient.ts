@@ -34,9 +34,10 @@ export const ATHENAAMBIENT: Label = {
       { doc: 'Master Services Agreement, Gunnison County copy (form MSA.2023.1)', on: '2026-12-17' },
       { doc: 'Master Services Agreement, Johnston County copy', on: '2026-12-17' },
       { doc: 'athenaOne Base Service Description, published 9 December 2026', on: '2026-12-17' },
+      { doc: 'Master Services Agreement Third Party Terms (footer “2025.v1”)', on: '2026-12-18' },
     ],
     rechecked: '2026-12-17',
-    log: [],
+    log: [{ on: '2026-12-18', say: 'Third-party terms read; they name neither athenaAmbient nor Ambient Notes. Added a dated trials search.' }],
   },
   party: 'Your clinic',
   by: 'athenahealth',
@@ -175,7 +176,7 @@ export const ATHENAAMBIENT: Label = {
       {
         id: 'athenaambient-trials', name: 'No independent study found', about: 'Searched on 18 December 2026',
         says: [{ text: 'On 18 December 2026 we searched PubMed, Europe PMC (which includes medRxiv preprints), ClinicalTrials.gov, JAMA Network, NEJM AI and JAMIA for athenaAmbient, athenaOne and athenahealth ambient notes, and found none. The only figure we found is athenahealth’s own, nearly six minutes saved per visit, reported without a method.' }],
-        quiet: 'athenahealth’s website refused our reader, so we could not read its case studies. ClinicalTrials.gov was searched through a web search.',
+        quiet: 'athenahealth’s website refused our reader, so we could not read its case studies. ClinicalTrials.gov, searched 18 December 2026 (other terms “athenaAmbient” and “athenahealth ambient”): no results. We did not search for “Ambient Notes”.',
       },
     ],
   },
@@ -202,6 +203,6 @@ export const ATHENAAMBIENT: Label = {
   },
   missing: {
     looked: ['In either county copy, the word “ambient”', 'In either county copy, an indemnity clause', 'A number of days for reporting a breach', 'Whether either county signed, or bought athenaAmbient'],
-    notYet: ['The third-party terms page named at http://www.athenahealth.com/tpt', 'Johnston’s Exhibit B (Security Standards)'],
+    notYet: ['Whether http://www.athenahealth.com/tpt leads to the third-party terms we saved', 'Johnston’s Exhibit B (Security Standards)'],
   },
 };

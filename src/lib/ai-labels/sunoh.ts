@@ -23,7 +23,7 @@ export const SUNOH: Label = {
     lead: { figure: 'No liability for AI products', href: '#no-liability', say: 'The addendum says eClinicalWorks has no liability for damages or losses from the use of its AI products. The license agreement’s own cap is not public.' },
     beside: { title: 'Your clinic covers eClinicalWorks', href: '#indemnify', say: 'Your clinic covers eClinicalWorks for any claim arising from use of the AI products, and the license agreement’s warranties and indemnities do not apply to them.' },
     found: [
-      { figure: 'Trials not searched yet', say: 'We have not yet searched for trials of Sunoh.ai.', href: '#trials' },
+      { figure: 'No study found', say: 'We found no trial or published study of Sunoh.ai.', href: '#trials' },
     ],
   },
   record: {
@@ -159,8 +159,13 @@ export const SUNOH: Label = {
     note: ['Sources: rows quote the Addendum for AI Products on eClinicalWorks’ ', { a: 'ODA Terms and Conditions page', href: TERMS }, ', which shows no date. Rows marked BAA quote the ', { a: 'eClinicalWorks Business Associate Agreement', href: BAA }, '. Both were saved on 17 December 2026. The addendum’s limitation of liability and disclaimer are in capital letters in the original. The page’s preamble says of the addenda and the clinic’s agreement: “In the event of any conflict between the two, the terms of these addenda shall govern.”'],
   },
   trials: {
-    point: 'Not searched yet. This label covers the posted contract terms only.',
-    studies: [],
+    studies: [
+      {
+        id: 'sunoh-trials', name: 'No independent study found', about: 'Searched on 18 December 2026',
+        says: [{ text: 'On 18 December 2026 we searched PubMed, Europe PMC (which includes medRxiv preprints), ClinicalTrials.gov, JAMA Network, NEJM AI and JAMIA for Sunoh, Sunoh.ai, healow and eClinicalWorks ambient, and found none. A July 2026 review in npj Digital Medicine also lists it as having “No peer-reviewed evaluation”; the only figures we found are the maker’s own case studies.' }],
+        quiet: 'ClinicalTrials.gov was searched through a web search.',
+      },
+    ],
   },
   data: {
     point: 'Whether machine learning on identifiable recordings is a permitted use is not settled by the two pages.',
@@ -185,6 +190,6 @@ export const SUNOH: Label = {
   },
   missing: {
     looked: ['A duty of eClinicalWorks to defend the clinic', 'Which law governs the addendum, and how it renews', 'In the addendum or the BAA, anything on the sale of data', 'A date on the page that holds the addendum'],
-    notYet: ['The eClinicalWorks Software License Agreement, which is not public', 'Any Sunoh.ai pricing addendum', 'The eClinicalWorks privacy policy that the addendum names for personal information', 'Trials of Sunoh.ai'],
+    notYet: ['The eClinicalWorks Software License Agreement, which is not public', 'Any Sunoh.ai pricing addendum', 'The eClinicalWorks privacy policy that the addendum names for personal information'],
   },
 };

@@ -1,5 +1,6 @@
 /** Heidi's label. The quotations are Heidi's words, in its own spelling. */
 import type { Label } from './types';
+import { NOTIFIED } from '../ai-section';
 
 const TERMS = 'https://www.heidihealth.com/en-us/legal/heidi-scribe-terms-of-use';
 const BAA = 'https://www.heidihealth.com/en-us/legal/business-associate-agreement';
@@ -30,6 +31,7 @@ export const HEIDI: Label = {
       { doc: 'Clinic agreement, standard terms', on: '2026-12-17' },
       { doc: 'Privacy policy', on: '2026-12-17' },
     ],
+    notified: NOTIFIED,
     rechecked: '2026-12-17',
     log: [],
   },

@@ -1,5 +1,6 @@
 /** Abridge's label. The quotations are Abridge's words. Section 13 is in capital letters in the original. */
 import type { Label } from './types';
+import { NOTIFIED } from '../ai-section';
 
 const TERMS = 'https://www.abridge.com/terms/clinician';
 
@@ -26,6 +27,7 @@ export const ABRIDGE: Label = {
       { doc: 'Business associate agreement', on: '2026-12-17' },
       { doc: 'Privacy policy', on: '2026-12-17' },
     ],
+    notified: NOTIFIED,
     rechecked: '2026-12-17',
     log: [],
   },

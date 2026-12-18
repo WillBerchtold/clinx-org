@@ -1,5 +1,6 @@
 /** Nabla's label. The quotations are Nabla's words. Section 11 is in capital letters in the original. */
 import type { Label } from './types';
+import { NOTIFIED } from '../ai-section';
 
 const TERMS = 'https://www.nabla.com/docs/terms';
 
@@ -26,6 +27,7 @@ export const NABLA: Label = {
       { doc: 'Master Subscription Agreement', on: '2026-12-17' },
       { doc: 'Privacy policy', on: '2026-12-17' },
     ],
+    notified: NOTIFIED,
     rechecked: '2026-12-17',
     log: [],
   },

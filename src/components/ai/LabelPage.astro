@@ -17,7 +17,6 @@ import ToolLabel from './ToolLabel.astro';
 import Upkeep from './Upkeep.astro';
 import { dayOf } from '../../lib/ai-samples';
 import type { Label } from '../../lib/ai-labels/types';
-import { NOTIFIED } from '../../lib/ai-section';
 import { labelHref } from '../../lib/ai-labels';
 
 interface Props {
@@ -37,7 +36,7 @@ const back = { href: '#label', label: 'Back to the label' };
       terms={l.terms}
       read={l.read}
       why={l.why ?? 'For clinics: this is what the public terms say. A negotiated contract may differ.'}
-      reader={`Maker notified ${dayOf(l.record.notified ?? NOTIFIED)}`}
+      {...(l.record.notified ? { reader: `Maker notified ${dayOf(l.record.notified)}` } : {})}
       lead={l.head.lead}
       beside={l.head.beside}
       found={l.head.found}
@@ -119,7 +118,7 @@ const back = { href: '#label', label: 'Back to the label' };
         <dl class="ai-record">
           <dt>Terms read</dt>
           {l.record.read.map((r) => <dd>{r.doc} <span>{dayOf(r.on)}</span></dd>)}
-          <dt>Maker notified</dt><dd>{dayOf(l.record.notified ?? NOTIFIED)}</dd>
+          {l.record.notified && <><dt>Maker notified</dt><dd>{dayOf(l.record.notified)}</dd></>}
           <dt>Last rechecked</dt>
           <dd>{dayOf(l.record.rechecked)}</dd>
         </dl>

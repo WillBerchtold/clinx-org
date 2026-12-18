@@ -18,7 +18,7 @@ import Visit from '../../components/ai/Visit.astro';
 import { FACTS, QUESTIONS, READ, SOURCES, sourceOf, type SourceKey } from '../../lib/ai-front';
 import { LAWS, dayOf } from '../../lib/ai-samples';
 import { LABELS, labelHref } from '../../lib/ai-labels';
-import { NOTIFIED, OTHERS } from '../../lib/ai-section';
+import { OTHERS } from '../../lib/ai-section';
 
 const day = dayOf(READ);
 const labels = [...LABELS].sort((a, b) => a.name.localeCompare(b.name));
@@ -33,7 +33,7 @@ const documents = (Object.keys(SOURCES) as SourceKey[]).map((key) => ({
   alone
   title="AI in Healthcare"
   crumbs={[{ name: 'AI in Healthcare', path: '/ai/' }]}
-  description="Where AI is used in health care, what trials have shown, what state and federal rules say, who pays when it goes wrong, and what each AI note-taker’s public terms say."
+  description="Where AI is used in health care, what trials have shown, what state and federal rules say, who pays when it goes wrong, and what five AI note-takers’ public terms say."
 >
   <KHead
     slot="head"
@@ -113,7 +113,7 @@ const documents = (Object.keys(SOURCES) as SourceKey[]).map((key) => ({
     <ul class="ai-shelf">{labels.map((l) => <li><a href={labelHref(l.slug)}>{l.name}<Arrow /></a></li>)}</ul>
     <section class="ai-others" id="more-makers" aria-labelledby="more-makers-h">
       <h3 id="more-makers-h">Seven more note-takers, and what we found on their makers’ pages</h3>
-      <p>We have read five makers’ terms in full, and those five have labels. For five of the other seven, each row says what the pages we saved showed on 17 December 2026. We are still reading the other two. This matters because a clinic can compare only the terms it can read.</p>
+      <p>Five of the twelve note-takers we cover have labels. For five of the other seven, each row says what we found on 17 December 2026. We are still reading the other two. This matters because a clinic can compare only the terms it can read.</p>
       <ol class="k-entries">
         {OTHERS.map((m) => (
           <li>
@@ -121,7 +121,7 @@ const documents = (Object.keys(SOURCES) as SourceKey[]).map((key) => ({
               <header class="k-entry-head"><h3>{m.name}</h3><span class="k-entry-sub">{m.why}</span><b>{m.status}</b></header>
               {m.say && <p class="k-entry-ours">{m.say.map((p) => (typeof p === 'string' ? p : <a href={p.href}>{p.t}</a>))}</p>}
               {m.claim && <p class="k-entry-ours">Says on its <a href={m.claim.href}>{m.claim.where}</a>: “{m.claim.words}” We found this in no contract on the pages we saved.</p>}
-              <p class="k-entry-sub">Maker notified {dayOf(NOTIFIED)}</p>
+              {m.notified && <p class="k-entry-sub">Maker notified {dayOf(m.notified)}</p>}
             </article>
           </li>
         ))}

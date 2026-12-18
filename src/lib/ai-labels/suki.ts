@@ -1,5 +1,6 @@
 /** Suki's label. The quotations are Suki's words. Sections 5.4 and 7 are in capital letters in the original. */
 import type { Label } from './types';
+import { NOTIFIED } from '../ai-section';
 
 const TERMS = 'https://www.suki.ai/terms-of-service/';
 
@@ -14,7 +15,7 @@ export const SUKI: Label = {
   href: TERMS,
   source: 'Suki Terms of Service',
   head: {
-    lead: { figure: 'Statement-of-work fees', href: '#s7', say: 'Its terms of service limit each side’s direct damages to what the clinic paid “under the applicable SOW” (statement of work) in the 12 months before a claim. They do not say whether subscription fees count. Its services agreement of 1 December 2022 limits Suki’s liability only.' },
+    lead: { figure: 'Fees under the SOW', href: '#s7', say: 'Its terms of service limit each side’s direct damages to what the clinic paid “under the applicable SOW” (statement of work) in the 12 months before a claim. They do not say whether subscription fees count. Its services agreement of 1 December 2022 limits Suki’s liability only.' },
     beside: { title: 'Duties to cover each other are uncapped', href: '#s7', say: 'Also outside the limit: the clinic’s fees, confidentiality, and the license rules, which bind only the clinic.' },
     found: [
       { figure: '31% against 20%', say: 'of notes held invented content: Suki’s, against notes doctors wrote from the same recordings. Every author has ties to Suki.', href: '#frontiers' },
@@ -26,6 +27,7 @@ export const SUKI: Label = {
       { doc: 'Technology Services Agreement', on: '2026-12-17' },
       { doc: 'Privacy policy', on: '2026-12-17' },
     ],
+    notified: NOTIFIED,
     rechecked: '2026-12-17',
     log: [],
   },

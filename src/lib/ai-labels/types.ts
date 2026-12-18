@@ -89,7 +89,7 @@ export interface Label {
   record: {
     /** Each document read, with the day it was read. */
     read: readonly { doc: string; on: string }[];
-    /** The day the maker was told of the page, when it is not the day every maker was told (NOTIFIED in ai-section.ts). */
+    /** The day the maker was told of the page. Nothing is shown until it is set. */
     notified?: string;
     /** The day the documents were last checked against the label. */
     rechecked: string;

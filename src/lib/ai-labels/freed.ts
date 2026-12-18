@@ -1,5 +1,6 @@
 /** Freed's label. The quotations are Freed's words. Section 14 and parts of Schedule B are in capital letters in the original. */
 import type { Label } from './types';
+import { NOTIFIED } from '../ai-section';
 
 const TERMS = 'https://help.getfreed.ai/en/articles/9879697-platform-terms-of-use';
 
@@ -25,6 +26,7 @@ export const FREED: Label = {
       { doc: 'Platform Terms of Use, with its schedules', on: '2026-12-17' },
       { doc: 'Privacy policy', on: '2026-12-17' },
     ],
+    notified: NOTIFIED,
     rechecked: '2026-12-17',
     log: [],
   },

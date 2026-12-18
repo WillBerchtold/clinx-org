@@ -8,17 +8,26 @@ export const NABLA: Label = {
   name: 'Nabla',
   kind: 'AI note-taker',
   maker: 'Nabla Technologies, Inc.',
-  terms: 'Terms of 22 June 2026',
+  terms: 'Terms of service of 22 June 2026',
   read: '17 December 2026',
   description: 'A sample page for review: what Nabla’s public terms ask of a clinic, what trials found, and what we could not find.',
   href: TERMS,
   source: 'Nabla Terms of Service',
   head: {
-    lead: { figure: '$500 or more', href: '#s11', say: 'Its terms limit its liability to $500 or six months of fees for the service, whichever is more. The limit protects Nabla only.' },
-    beside: { title: 'Claims given up', href: '#s20', say: 'Users also release Nabla from claims that arise from using the service, except for fraud, deception, misrepresentation and some others. How this fits with the limit is a legal question.' },
+    lead: { figure: '$500 or more', href: '#s11', say: 'Its terms of service limit its liability to $500 or six months of fees for the service, whichever is more. That limit protects Nabla only. Its master subscription agreement limits both sides to 12 months of fees.' },
+    beside: { title: 'Claims given up', href: '#s20', say: 'Users also release Nabla from claims that arise from using the service, except for fraud, deception, misrepresentation and some others. How this fits with the limit is a legal question. The master subscription agreement has no such release.' },
     found: [
       { figure: '9.5% less time', say: 'in each note than usual care, in a UCLA trial of 238 physicians. Likely range: 1.8% to 17.2%. UCLA groups paid for it.', href: '#ucla' },
     ],
+  },
+  record: {
+    read: [
+      { doc: 'Terms of Service', on: '2026-12-17' },
+      { doc: 'Master Subscription Agreement', on: '2026-12-17' },
+      { doc: 'Privacy policy', on: '2026-12-17' },
+    ],
+    rechecked: '2026-12-17',
+    log: [],
   },
   party: 'Your clinic',
   user: [
@@ -27,11 +36,11 @@ export const NABLA: Label = {
     { say: 'Cover Nabla if someone sues over your use of it', at: 'Section 12', href: '#s12-clinic' },
   ],
   makes: [
-    { say: 'Report a breach of patient data within 7 days', at: 'Appendix I, 5', href: '#a5' },
+    { say: 'Report a breach of patient data within 7 days, under its terms of service', at: 'Appendix I, 5', href: '#a5' },
     { say: 'Defend you if its service infringes a patent, copyright, trademark or trade secret', at: 'Section 12', href: '#s12-nabla' },
     { say: 'Return or delete patient data, as you choose', at: 'Section 3.9', href: '#s3-9' },
   ],
-  ask: { say: 'If your main terms and the privacy agreement (BAA) conflict, which one wins?', at: 'Section 16; Appendix I, 16', href: '#s16' },
+  ask: { say: 'Which of these documents governs us: the terms of service, or the master subscription agreement?', at: 'Section 11; Master agreement 14', href: '#msa-14' },
   contract: {
     groups: [
       {
@@ -88,6 +97,26 @@ export const NABLA: Label = {
         ],
       },
       {
+        title: 'The master subscription agreement',
+        rows: [
+          {
+            id: 'msa-14', title: 'Limits both sides to 12 months of fees', at: 'Master agreement 14', caps: true,
+            words: ['The total aggregate liability of ', { mark: 'either party' }, ' to the other party or any third party arising out of this agreement or use of the service in connection with any claim or type of damages, losses, and causes of action (whether in contract, tort, or otherwise), shall not exceed the amount of the ', { mark: 'fees paid or payable during the twelve (12) months immediately preceding' }, ' the event giving rise to the liability'],
+            note: 'Outside this limit: each side’s duty to defend the other, the customer’s misuse of the service or of Nabla’s confidential information, and claims under the privacy agreement (BAA), which are limited to three times the amount. The terms of service limit Nabla’s liability only, to $500 or six months of fees.',
+          },
+          {
+            id: 'msa-13', title: 'Defends the customer if the service infringes a U.S. patent, copyright or trade secret', at: 'Master agreement 13',
+            words: ['Nabla agrees to ', { mark: 'defend Customer' }, ' and its directors, officers, agents, employees, members, subsidiaries, and successors in interest from and against any third-party claim alleging that Customer’s authorized use of the Service ', { mark: 'infringes that third party’s United States patent, copyright, or trade secret' }],
+            note: 'Trademarks are not listed here; the terms of service list them. The customer defends Nabla against claims “arising out of or relating to Customer Data”. The agreement prints these two clauses as 12.1 and 12.2 inside section 13.',
+          },
+          {
+            id: 'msa-baa', title: 'Reports incidents and breaches of patient data', at: 'Master agreement BAA 2.4',
+            words: ['Business Associate shall notify Covered Entity of any Use or Disclosure by Business Associate or its Subcontractors that is not permitted by this BAA and ', { mark: 'each Security Incident, including Breaches of Unsecured PHI, within five (5) business days of discovery' }, '.'],
+            note: 'The written report of a breach is due “no later than thirty (30) calendar days after discovery of the Breach”. The terms of service say seven calendar days. Under this agreement the BAA wins over the main terms on patient data, in section 9.2.',
+          },
+        ],
+      },
+      {
         title: 'If the two papers disagree',
         rows: [
           { id: 's16', title: 'The agreement says it wins', at: 'Section 16', words: ['In case of inconsistency between the Agreement and the Business Associate Agreement, ', { mark: 'the terms of the Agreement shall prevail' }, '.'] },
@@ -95,7 +124,7 @@ export const NABLA: Label = {
         ],
       },
     ],
-    note: ['Source: ', { a: 'Nabla Terms of Service', href: TERMS }, ', 22 June 2026, with Nabla Technologies, Inc., under New York law. Section 11 is in capital letters in the original. The same page also holds an older agreement with the French company, under French law. This label does not describe that one, and neither says which applies to whom.'],
+    note: ['Sources: rows marked Section or Appendix quote the ', { a: 'Nabla Terms of Service', href: TERMS }, ', 22 June 2026, with Nabla Technologies, Inc., under New York law. Section 11 is in capital letters in the original. The same page also holds an older agreement with the French company, under French law. This label does not describe that one, and neither says which applies to whom. The rows marked Master agreement quote the ', { a: 'Nabla Master Subscription Agreement', href: 'https://nabla.com/master-subscription-agreement' }, ', which shows no date and takes effect with a customer’s first order form. It does not say which customers sign it.'],
   },
   trials: {
     studies: [

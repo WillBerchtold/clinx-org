@@ -18,6 +18,7 @@ import Visit from '../../../components/ai/Visit.astro';
 import { FACTS, QUESTIONS, READ, SOURCES, sourceOf, type SourceKey } from '../../../lib/ai-front';
 import { LAWS, dayOf } from '../../../lib/ai-samples';
 import { LABELS, labelHref } from '../../../lib/ai-labels';
+import { READING } from '../../../lib/ai-section';
 
 const day = dayOf(READ);
 const labels = [...LABELS].sort((a, b) => a.name.localeCompare(b.name));
@@ -112,6 +113,10 @@ const documents = (Object.keys(SOURCES) as SourceKey[]).map((key) => ({
 
   <KSection id="labels" title="Tool labels" point="A label reads one product’s public terms and trials in the same form each time. The first five are AI note-takers, which listen to a visit and draft the note.">
     <ul class="ai-shelf">{labels.map((l) => <li><a href={labelHref(l.slug)}>{l.name}<Arrow /></a></li>)}</ul>
+    <div class="ai-reading">
+      <p>Our selection rule adds seven makers. No label says anything about them yet.</p>
+      <ul>{READING.map((m) => <li><span>{m}</span><b>Being read</b></li>)}</ul>
+    </div>
   </KSection>
 
   <KSection id="sources" title="Sources">
@@ -130,7 +135,7 @@ const documents = (Object.keys(SOURCES) as SourceKey[]).map((key) => ({
         </KTable>
       </KMore>
     </KMoreList>
-      <Fragment slot="note">This is not legal or medical advice. ClinX is built with AI from Anthropic and others. Seen a mistake? <a href="/contact/">Tell us</a>.</Fragment>
+      <Fragment slot="note">This is not legal or medical advice. <a href="/preview/ai/who-pays/#upkeep">How the pages on makers are kept</a>. ClinX is built with AI from Anthropic and others. Seen a mistake? <a href="/contact/">Tell us</a>.</Fragment>
     </KNoted>
   </KSection>
 </KPage>

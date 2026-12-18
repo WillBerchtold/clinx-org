@@ -20,6 +20,14 @@ export const FREED: Label = {
       { figure: 'No trial found', say: 'Our searches of PubMed, PubMed Central and ClinicalTrials.gov on 17 December 2026 returned no randomized trial of Freed, and no study of it with practicing clinicians.', href: '#trials' },
     ],
   },
+  record: {
+    read: [
+      { doc: 'Platform Terms of Use, with its schedules', on: '2026-12-17' },
+      { doc: 'Privacy policy', on: '2026-12-17' },
+    ],
+    rechecked: '2026-12-17',
+    log: [],
+  },
   party: 'Your clinic',
   user: [
     { say: 'Get all necessary consents from patients, including written consent to record visits', at: 'Section 16', href: '#s16' },

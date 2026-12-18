@@ -8,17 +8,26 @@ export const SUKI: Label = {
   name: 'Suki',
   kind: 'AI note-taker',
   maker: 'Suki AI, Inc.',
-  terms: 'Terms with no date shown',
+  terms: 'Terms of service, no date shown',
   read: '17 December 2026',
   description: 'A sample page for review: what Suki’s public terms ask of a clinic, what they promise back, and what one study found.',
   href: TERMS,
   source: 'Suki Terms of Service',
   head: {
-    lead: { figure: 'Statement-of-work fees', href: '#s7', say: 'Its terms limit each side’s direct damages to what the clinic paid “under the applicable SOW” (statement of work) in the 12 months before a claim. The terms do not say whether subscription fees count.' },
+    lead: { figure: 'Statement-of-work fees', href: '#s7', say: 'Its terms of service limit each side’s direct damages to what the clinic paid “under the applicable SOW” (statement of work) in the 12 months before a claim. They do not say whether subscription fees count. Its services agreement of 1 December 2022 limits Suki’s liability only.' },
     beside: { title: 'Duties to cover each other are uncapped', href: '#s7', say: 'Also outside the limit: the clinic’s fees, confidentiality, and the license rules, which bind only the clinic.' },
     found: [
       { figure: '31% against 20%', say: 'of notes held invented content: Suki’s, against notes doctors wrote from the same recordings. Every author has ties to Suki.', href: '#frontiers' },
     ],
+  },
+  record: {
+    read: [
+      { doc: 'Terms of Service', on: '2026-12-17' },
+      { doc: 'Technology Services Agreement', on: '2026-12-17' },
+      { doc: 'Privacy policy', on: '2026-12-17' },
+    ],
+    rechecked: '2026-12-17',
+    log: [],
   },
   party: 'Your clinic',
   user: [
@@ -31,7 +40,7 @@ export const SUKI: Label = {
     { say: 'Promise it works as documented; the only remedy is reasonable efforts to fix reported errors', at: 'Section 5.2', href: '#s5-2' },
     { say: 'Certify it destroyed patient data when the contract ends', at: 'Section 8.3', href: '#s8-3' },
   ],
-  ask: { say: 'Will you train your models on our patients’ data? If so, is it de-identified first, can we opt out, and where does the contract say so?', at: 'Section 4.1', href: '#data-a' },
+  ask: { say: 'Which of these documents governs us: the terms of service, or the services agreement of 2022?', at: 'Section 7; Services agreement 12', href: '#tsa-12' },
   contract: {
     groups: [
       {
@@ -105,8 +114,23 @@ export const SUKI: Label = {
           },
         ],
       },
+      {
+        title: 'The technology services agreement of 1 December 2022',
+        rows: [
+          {
+            id: 'tsa-12', title: 'Limits Suki’s liability only', at: 'Services agreement 12', caps: true,
+            words: ['any other damages in excess of ', { mark: 'the aggregate fees paid to Suki under this agreement or $100, whichever is greater' }, ', even if Suki has been advised of the possibility of damages.'],
+            note: 'The sentence opens “under no circumstances and under no legal theory”, and names only Suki as the side that will not be liable. Under the terms of service the limit binds both sides and counts fees under a statement of work. Here it covers Suki only, and counts all fees paid under the agreement.',
+          },
+          {
+            id: 'tsa-10', title: 'Has the customer defend Suki, including over patient data it should not have shared', at: 'Services agreement 10',
+            words: ['Customer will ', { mark: 'defend Suki' }, ' against any claim, demand, suit or proceeding made or brought by a third party: (i) alleging that any Customer Data infringes or misappropriates third party’s rights, including intellectual property rights, (ii) arising from use of the Suki Technology in violation of these Terms, an Order or applicable law'],
+            note: 'The list ends with a third case: a claim “that Customer improperly disclosed PHI to Suki”. Suki also promises a defense against infringement claims, as in the terms of service. This agreement gives no time for reporting a breach of patient data. It says a BAA is “incorporated herein”; the page we saved holds no BAA.',
+          },
+        ],
+      },
     ],
-    note: ['Source: ', { a: 'Suki Terms of Service', href: TERMS }, ', with Suki AI, Inc., under California law. The terms carry no date; the page shows only a 2026 copyright line. Sections 5.4 and 7 are in capital letters in the original. Signed order forms become part of the agreement.'],
+    note: ['Sources: rows marked Section quote the ', { a: 'Suki Terms of Service', href: TERMS }, ', with Suki AI, Inc., under California law. The terms of service carry no date; the page shows only a 2026 copyright line. Sections 5.4 and 7 are in capital letters in the original. Signed order forms become part of the agreement. The rows marked Services agreement quote Suki’s ', { a: 'Technology Services Agreement', href: 'https://app.suki.ai/technology-services-agreement' }, ', which says “Effective starting: December 1, 2022”. Neither document says which customers are on which.'],
   },
   trials: {
     point: 'Our searches of PubMed, PubMed Central and ClinicalTrials.gov on 17 December 2026 returned no randomized trial that names Suki.',
@@ -144,7 +168,7 @@ export const SUKI: Label = {
     note: ['The terms say the clinic “exclusively owns” its customer data. Suki’s BAA, which we have not seen, may limit the use of patient data for training. Suki may also compile usage figures “for Suki’s internal use and other purposes”. Source: ', { a: 'Suki Terms of Service', href: TERMS }, ', sections 2, 4 and 8.'],
   },
   missing: {
-    looked: ['A date on the terms', 'In these terms, a time limit for reporting a breach of patient data', 'In these terms, which courts hear a dispute, or any arbitration'],
-    notYet: ['Suki’s BAA', 'Its trust center: our saved copy holds only its title', 'Its order forms and statements of work, which set the fees', 'Its privacy policy', 'FDA status', 'Whether Suki disputes anything here'],
+    looked: ['A date on the terms of service', 'Which customers are on the services agreement of 2022', 'In these terms, a time limit for reporting a breach of patient data', 'In these terms, which courts hear a dispute, or any arbitration'],
+    notYet: ['Suki’s BAA', 'Its trust center: our saved copy holds only its title', 'Its order forms and statements of work, which set the fees', 'FDA status', 'Whether Suki disputes anything here'],
   },
 };

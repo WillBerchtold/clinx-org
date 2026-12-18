@@ -85,6 +85,17 @@ export interface Label {
   missing: { looked: readonly string[]; notYet: readonly string[] };
   /** One question the public documents leave open, asked at the foot of the card. */
   ask: { say: string; at: string; href: string };
+  /** The label's dated record. Every date is a day in the form 2026-12-17. */
+  record: {
+    /** Each document read, with the day it was read. */
+    read: readonly { doc: string; on: string }[];
+    /** The day the maker was told of the page. Nothing is shown until it is set. */
+    notified?: string;
+    /** The day the documents were last checked against the label. */
+    rechecked: string;
+    /** Changes to the label, and what the maker wrote back, newest first. A maker's response is printed as sent, up to 150 words. */
+    log: readonly { on: string; say: string; from?: 'maker' }[];
+  };
   /** Replaces the card's footer note when this label needs its own. */
   why?: string;
 }

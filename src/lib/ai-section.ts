@@ -6,8 +6,12 @@ export interface SectionPiece {
   say: string;
   href: string;
 }
-/** How the five makers were chosen and how many makers there are. Empty until that count is sourced. */
-export const CHOSEN = '';
+/** How the makers were chosen. */
+export const CHOSEN =
+  'Our rule is to label every note-taker with at least 4% of U.S. ambient-scribe revenue in Menlo Ventures’ latest per-company estimate (2025, published October 2025), and the note-taker built into each records system used by at least 2% of the 1,356 federally funded health centers that reported to HRSA for 2025. Menlo Ventures is an investor in Heidi, which this rule does not select. We kept Heidi’s label.';
+
+/** The makers the rule adds. Nothing is said about them until their documents are read. */
+export const READING: readonly string[] = ['Microsoft Dragon Copilot', 'Ambience', 'Epic AI Charting', 'Sunoh', 'athenaAmbient', 'NextGen Ambient Assist', 'Greenway Clinical Assist'];
 
 export const PIECES = {
   front: { title: 'AI in Healthcare', say: 'What we know today, the rules by state and what comes next.', href: FRONT },

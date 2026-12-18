@@ -33,6 +33,8 @@ export const SOURCES = {
   nabla: { name: 'Nabla Terms of Service, 22 June 2026', short: 'Nabla’s terms', href: MAKERS.Nabla },
   freed: { name: 'Freed Platform Terms of Use', short: 'Freed’s terms', href: MAKERS.Freed },
   heidi: { name: 'Heidi Scribe Terms of Use, United States', short: 'Heidi’s terms', href: MAKERS.Heidi },
+  menlo: { name: 'Menlo Ventures, 2025: The State of AI in Healthcare, 21 October 2025', short: 'Menlo Ventures, 2025', href: 'https://menlovc.com/perspective/2025-the-state-of-ai-in-healthcare/' },
+  uds: { name: 'HRSA, Uniform Data System, health center reports for 2025', short: 'HRSA, 2025 reports', href: 'https://data.hrsa.gov/DataDownload/StaticDocuments/H80-2025.xlsx' },
   suki: { name: 'Suki Terms of Service', short: 'Suki’s terms', href: MAKERS.Suki },
 } as const satisfies Record<string, { name: string; short: string; href: string }>;
 export type SourceKey = keyof typeof SOURCES;
@@ -69,6 +71,8 @@ export const FACTS = all({
   Q11: { about: 'A person who uses the platform on behalf of a company represents being authorized to accept for it', source: 'suki', at: 'Preamble' },
   Q12: { about: 'Rural health grants may pay for technology that improves care in rural hospitals, artificial intelligence included', source: 'budget', at: 'Section 71401' },
   Q13: { about: 'Insurers with at least 1% of the state’s health premiums report the percentage of total denials that were aided by artificial intelligence, by 1 October 2026 and every year after', source: 'washington', at: 'Subsection (1)(a)(i)' },
+  Q15: { about: 'Shares of an estimated $600 million of 2025 U.S. ambient-scribe revenue: Microsoft 33%, Abridge 30%, Ambience 13%, Suki 10%, Nabla 4%, Freed 4%, others 7%; figures are rounded, and Heidi is not shown', source: 'menlo', at: 'Chart of ambient scribe market leaders' },
+  Q16: { about: 'Of 1,356 health centers, records systems used by at least 2%: eClinicalWorks 438, Epic 321, athenahealth 239, NextGen 209, Greenway 40', source: 'uds', at: 'Sheet HITInformation, vendor fields' },
   Q14: { about: 'The state’s insurance commissioner puts out a combined report by 1 January every year; the items it must hold do not name the AI percentage', source: 'washington', at: 'Subsection (2)' },
 });
 export type FactId = keyof typeof FACTS;
@@ -130,9 +134,9 @@ export const QUESTIONS: readonly Question[] = [
   },
   {
     id: 'pays', ask: 'Who pays when it goes wrong?', short: 'Who pays for mistakes?',
-    answer: 'We read the full public terms of five makers of AI note-takers. None promises to defend or repay a clinic over a wrong note.',
-    say: `The five are Abridge, Freed, Heidi, Nabla and Suki. We also read the privacy policy of four, and the privacy agreement (BAA) of the three that publish one. The label pages quote ${QUOTED} clauses, each matched to a saved copy.${CHOSEN ? ` ${CHOSEN}` : ''} This is a finding about these five public contracts, not about the market. A negotiated contract may differ, and the facts, state law or a court can still shift the cost.`,
-    facts: [], gap: `We searched court opinions and dockets open to the public, and read ${COURT_PAPERS} court documents. None is a decided U.S. malpractice case in which AI caused the harm. We did not search every state court.`,
+    answer: 'We read every set of public terms from five makers of AI note-takers. None promises to defend or repay a clinic over a wrong note.',
+    say: `The five are Abridge, Freed, Heidi, Nabla and Suki. Three of them post a second agreement for clinics, and we read those too, with each maker’s privacy policy and the privacy agreement (BAA) of the four that publish one. The label pages quote ${QUOTED} clauses, each matched to a saved copy.${CHOSEN ? ` ${CHOSEN}` : ''} This is a finding about these five makers’ public documents, not about the market. A negotiated contract may differ, and the facts, state law or a court can still shift the cost.`,
+    facts: ['Q15', 'Q16'], gap: `We searched court opinions and dockets open to the public, and read ${COURT_PAPERS} court documents. None is a decided U.S. malpractice case in which AI caused the harm. We did not search every state court.`,
     more: { label: 'Read the investigation', href: '/preview/ai/who-pays/' }, exhibit: 'five',
   },
   {

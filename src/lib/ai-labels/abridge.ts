@@ -14,22 +14,31 @@ export const ABRIDGE: Label = {
   href: TERMS,
   source: 'Abridge Clinician Terms of Use',
   head: {
-    lead: { figure: '$1,000 or more', href: '#s13', say: 'Its terms limit its liability to $1,000 or the amount paid or payable to Abridge in the past 12 months, whichever is more.' },
+    lead: { figure: '$1,000 or more', href: '#s13', say: 'Its clinician terms limit its liability to $1,000 or the amount paid or payable to Abridge in the past 12 months, whichever is more.' },
     beside: { title: 'Your duty to defend Abridge is uncapped', href: '#s12', say: 'The limit protects Abridge only. No limit in the terms applies to the clinician’s duty to defend it against claims over a breach of the terms.' },
     found: [
       { figure: '22 minutes less', say: 'on notes per 8-hour day, in a randomized trial of 66 practitioners. Likely range: 10 to 33 minutes. Abridge did not fund it.', href: '#wisconsin' },
     ],
   },
+  record: {
+    read: [
+      { doc: 'Clinician Terms of Use', on: '2026-12-17' },
+      { doc: 'Business associate agreement', on: '2026-12-17' },
+      { doc: 'Privacy policy', on: '2026-12-17' },
+    ],
+    rechecked: '2026-12-17',
+    log: [],
+  },
   party: 'The clinician',
-  why: 'These are its public terms for clinicians. A hospital’s own contract, and the privacy agreement (BAA) we have not seen, may differ.',
+  why: 'These are its public terms for clinicians and its public BAA. A hospital’s own contract may differ.',
   user: [
     { say: 'Get your patients’ consent for Abridge to process their data', at: 'Section 2(a)', href: '#s2a' },
     { say: 'Give Abridge a lasting license to use what you upload “for any purpose” its privacy policy and the law allow', at: 'Section 6(b)', href: '#data-b' },
     { say: 'Defend Abridge against claims over your breach of these terms', at: 'Section 12', href: '#s12' },
   ],
   makes: [
+    { say: 'Report security incidents within 10 business days, and a breach within 30 days, under its privacy agreement (BAA)', at: 'BAA 2.4', href: '#baa-2-4' },
     { say: 'Make the product work largely as its user guide describes; the same section then says “as is”', at: 'Section 11(b)', href: '#s11b' },
-    { say: 'Pay back your arbitration filing fee on claims up to $10,000', at: 'Section 15(f)', href: '#s15f' },
     { say: 'If you win in arbitration, pay the award, its last offer or $1,000, whichever is more', at: 'Section 15(e)', href: '#s15e' },
   ],
   ask: { say: 'Which of these terms does our hospital’s or clinic’s own contract change?', at: 'Section 2(c)', href: '#s2c' },
@@ -105,8 +114,28 @@ export const ABRIDGE: Label = {
           },
         ],
       },
+      {
+        title: 'Abridge’s BAA',
+        rows: [
+          {
+            id: 'baa-2-4', title: 'Reports incidents and breaches of patient data', at: 'BAA 2.4',
+            words: ['Business Associate shall notify Covered Entity of any Use or Disclosure by Business Associate or its Subcontractors of PHI not specifically permitted by this BAA and ', { mark: 'each Security Incident, including Breaches of Unsecured PHI, within ten (10) business days of becoming aware' }, '.'],
+            note: 'Abridge is the business associate. The same section sets the written report of a breach at “no later than thirty (30) calendar days after discovery of the Breach”.',
+          },
+          {
+            id: 'baa-4-3', title: 'Returns or destroys patient data when the agreement ends', at: 'BAA 4.3',
+            words: ['Upon termination of the Underlying Agreement for any reason, Business Associate shall ', { mark: 'return or destroy all Protected Health Information not necessary' }, ' for Business Associate to continue its proper management and administration or to carry out its legal responsibilities.'],
+            note: 'Section 4.4 adds that in some cases Abridge keeps patient data under the terms of its app for patients.',
+          },
+          {
+            id: 'baa-5-9', title: 'Sends disputes under the BAA to courts in Pennsylvania', at: 'BAA 5.9',
+            words: ['The parties hereby agree and consent that the ', { mark: 'exclusive venue and jurisdiction for any and all disputes arising under or related to this BAA' }, ' shall be in the ', { mark: 'federal or state courts in Allegheny, Pennsylvania' }],
+            note: 'This conflicts with section 15(a) of the clinician terms, which sends every dispute in connection with those terms to binding arbitration. The BAA says in 5.4 that where it and the underlying agreement conflict, “the terms of this BAA shall prevail”. The documents do not say which disputes go where.',
+          },
+        ],
+      },
     ],
-    note: ['Source: ', { a: 'Abridge Clinician Terms of Use', href: TERMS }, ', 25 November 2025, with Abridge AI Inc., under Pennsylvania law. Section 13 is in capital letters in the original. These are the terms for clinicians; a separate set covers Abridge’s patient app. Abridge may list a clinician among its customers, but not so as to imply an endorsement without consent, in section 18(g).'],
+    note: ['Sources: rows marked Section quote the ', { a: 'Abridge Clinician Terms of Use', href: TERMS }, ', and rows marked BAA quote ', { a: 'Abridge’s business associate agreement', href: 'https://www.abridge.com/terms/business-associate-agreement' }, ', which shows no date. The clinician terms are dated 25 November 2025, with Abridge AI Inc., under Pennsylvania law. Section 13 is in capital letters in the original. These are the terms for clinicians; a separate set covers Abridge’s patient app. Abridge may list a clinician among its customers, but not so as to imply an endorsement without consent, in section 18(g).'],
   },
   trials: {
     studies: [
@@ -132,14 +161,14 @@ export const ABRIDGE: Label = {
     ],
   },
   data: {
-    point: 'The terms leave patient health information to a separate BAA, which we have not checked. They give Abridge a license to what clinicians upload.',
+    point: 'The clinician terms leave patient health information to a separate BAA, which is public. They give Abridge a license to what clinicians upload.',
     sides: [
       {
         id: 'data-a', title: 'Patient health information',
         rows: [
-          { dt: 'What Abridge may do with it', dd: 'The terms leave this to the BAA, which they say “shall govern”.', at: 'Section 7' },
-          { dt: 'What protects it', dd: 'The BAA. It is not on the page, and we have not checked it.' },
-          { dt: 'When the contract ends', dd: 'Not stated in these terms.' },
+          { dt: 'What Abridge may do with it', dd: 'The clinician terms leave this to the BAA, which they say “shall govern”. The BAA lets Abridge de-identify patient data, and does not mention training.', at: 'Section 7; BAA 2.2.4' },
+          { dt: 'What protects it', dd: 'The BAA, which shows no date.' },
+          { dt: 'When the contract ends', dd: 'Abridge returns or destroys it, except what it needs for its own management or legal duties.', at: 'BAA 4.3' },
         ],
       },
       {
@@ -151,10 +180,10 @@ export const ABRIDGE: Label = {
         ],
       },
     ],
-    note: ['The terms do not say whether patient visits count as what clinicians upload, or whether Abridge trains models on patient data. Abridge’s privacy policy of 27 August 2026 does not apply to patient data: it says customer data is governed “exclusively” by its agreements with customers, including BAAs, which we have not seen. Source: ', { a: 'Abridge Clinician Terms of Use', href: TERMS }, ', sections 6 and 7.'],
+    note: ['The terms do not say whether patient visits count as what clinicians upload, or whether Abridge trains models on patient data. The BAA does not mention training. Abridge’s privacy policy of 27 August 2026 does not apply to patient data: it says customer data is governed “exclusively” by its agreements with customers, including BAAs. Source: ', { a: 'Abridge Clinician Terms of Use', href: TERMS }, ', sections 6 and 7, and the BAA.'],
   },
   missing: {
-    looked: ['In these terms, any promise by Abridge to defend clinicians against outside claims', 'Whose payments count toward the limit', 'Who funded the OHSU trial: its summary does not say'],
-    notYet: ['Abridge’s BAA, which governs patient data', 'FDA status', 'What Abridge claims in its advertising', 'Whether Abridge disputes anything here'],
+    looked: ['Which disputes go to the Pennsylvania courts the BAA names, and which to arbitration', 'In these terms, any promise by Abridge to defend clinicians against outside claims', 'Whose payments count toward the limit', 'Who funded the OHSU trial: its summary does not say'],
+    notYet: ['FDA status', 'What Abridge claims in its advertising', 'Whether Abridge disputes anything here'],
   },
 };

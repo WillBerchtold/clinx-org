@@ -20,6 +20,23 @@ describe('the tool labels', () => {
     }
   });
 
+  it('keeps every label’s record: a day for each document read, and a recheck in the last 45 days', () => {
+    const day = /^\d{4}-\d{2}-\d{2}$/;
+    /** Whole days from a day in UTC to now. The clock is read in UTC, so the answer is the same on every machine. */
+    const daysSince = (iso: string): number => Math.floor((Date.now() - Date.parse(`${iso}T00:00:00Z`)) / 86_400_000);
+    for (const l of LABELS) {
+      expect(l.record.read.length, `${l.name}: the label has no “Terms read” date; add each document and the day it was read to record.read`).toBeGreaterThan(0);
+      for (const r of l.record.read) expect(r.on, `${l.name}: “${r.doc}” needs the day it was read, as 2026-12-17`).toMatch(day);
+      expect(l.record.rechecked, `${l.name}: record.rechecked must be a day, as 2026-12-17`).toMatch(day);
+      expect(daysSince(l.record.rechecked), `${l.name}: “Last rechecked” is ${l.record.rechecked}, more than 45 days ago; read the maker’s documents again, then set record.rechecked`).toBeLessThanOrEqual(45);
+      if (l.record.notified) expect(l.record.notified).toMatch(day);
+      for (const e of l.record.log) {
+        expect(e.on).toMatch(day);
+        if (e.from === 'maker') expect(e.say.trim().split(/\s+/).length, `${l.name}: a maker’s response is printed up to 150 words`).toBeLessThanOrEqual(150);
+      }
+    }
+  });
+
   it('gives both sides the same room in the label', () => {
     for (const l of LABELS) expect([l.slug, l.user.length]).toEqual([l.slug, l.makes.length]);
   });

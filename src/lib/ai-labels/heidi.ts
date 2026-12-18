@@ -10,17 +10,27 @@ export const HEIDI: Label = {
   name: 'Heidi',
   kind: 'AI note-taker',
   maker: 'Heidi Health Corp.',
-  terms: 'Terms of 29 September 2026',
+  terms: 'Terms of use of 29 September 2026',
   read: '17 December 2026',
   description: 'A sample page for review: what Heidi’s public terms ask of a clinic, what they promise back, and what one study found.',
   href: TERMS,
   source: 'Heidi Terms of Use',
   head: {
-    lead: { figure: '12 months of fees', href: '#s12-3', say: 'Its terms limit each side’s liability to the fees paid in the 12 months before, or $100 on a free plan or trial.' },
+    lead: { figure: '12 months of fees', href: '#s12-3', say: 'Its terms of use limit each side’s liability to the fees paid in the 12 months before, or $100 on a free plan or trial. Its clinic agreement of 8 July 2024 limits Heidi’s liability only.' },
     beside: { title: 'Your duty to cover Heidi is uncapped', href: '#s12-3', say: 'Also outside the limit: your payments, either side’s willful misconduct or fraud, and what the law does not let be limited.' },
     found: [
       { figure: '1.2 minutes less', say: 'per note after clinicians enrolled, in a study of 902 in Boston. It was not a randomized trial, and one author works at Heidi.', href: '#boston' },
     ],
+  },
+  record: {
+    read: [
+      { doc: 'Terms of Use', on: '2026-12-17' },
+      { doc: 'Business associate agreement', on: '2026-12-17' },
+      { doc: 'Clinic agreement, standard terms', on: '2026-12-17' },
+      { doc: 'Privacy policy', on: '2026-12-17' },
+    ],
+    rechecked: '2026-12-17',
+    log: [],
   },
   party: 'Your clinic',
   user: [
@@ -33,7 +43,7 @@ export const HEIDI: Label = {
     { say: 'Not sell patient information or use it to train AI, under its BAA', at: 'BAA 2.6', href: '#baa-2-6' },
     { say: 'Return and destroy patient data when the agreement ends', at: 'BAA 9.3', href: '#baa-9-3' },
   ],
-  ask: { say: 'Will you defend us if someone claims your product infringes a patent or copyright?', at: 'Section 13', href: '#s13' },
+  ask: { say: 'Which of these documents governs us: the terms of use, or the clinic agreement?', at: 'Opening; Clinic agreement 3.1', href: '#ca-14-2' },
   contract: {
     groups: [
       {
@@ -121,6 +131,21 @@ export const HEIDI: Label = {
         ],
       },
       {
+        title: 'The clinic agreement of 8 July 2024',
+        rows: [
+          {
+            id: 'ca-14-2', title: 'Limits Heidi’s liability only', at: 'Clinic agreement 14.2',
+            words: ['To the extent permitted by law, the ', { mark: 'aggregate liability of the Heidi' }, ' for loss sustained by you in connection with these Terms (whether under statute, in contract or in tort, including for negligence, or otherwise) during any consecutive twelve month period from the commencement of these Terms and from any anniversary of the commencement date (as the case may be) ', { mark: 'is limited to the fees which Heidi is entitled to' }, ' in relation to your use of Heidi and the related services during that period.'],
+            note: 'Under the terms of use the limit binds both sides. Here it covers Heidi only. “the Heidi” is the agreement’s own wording.',
+          },
+          {
+            id: 'ca-13', title: 'Has the clinic cover and release Heidi, with no exception for Heidi’s negligence', at: 'Clinic agreement 13',
+            words: ['You must at all times ', { mark: 'indemnify and hold harmless and release Heidi' }, ' and our related bodies corporate from and against any loss, liability, demand, claim, action or expense', { cut: ' (however arising and whether present or future, fixed or unascertained, actual or contingent) incurred or suffered by any of Heidi or its related bodies corporate', gap: ' …' }, ' relating to or arising from: any claim made by a patient in relation to any act or omission of you, ', { mark: 'except to the extent the loss is attributable to the unlawful, or wilful misconduct of Heidi' }, ' or its related bodies corporate'],
+            note: 'The terms of use also leave out what Heidi’s negligence caused. This agreement leaves out only unlawful or willful misconduct. Its section 3.1 says it and the order form “shall exclusively govern” the clinic’s use of Heidi. It refers to “contract details above” that are not on the page, and holds no time for reporting a breach: the BAA it refers to is not on the page.',
+          },
+        ],
+      },
+      {
         title: 'Who the terms bind',
         rows: [
           {
@@ -130,7 +155,7 @@ export const HEIDI: Label = {
         ],
       },
     ],
-    note: ['Source: ', { a: 'Heidi Terms of Use', href: TERMS }, ', U.S. page, with Heidi Health Corp. for U.S. users, under Delaware law. The date, 29 September 2026, is the page’s byline; the terms carry no date of their own. The rows marked BAA quote Heidi’s ', { a: 'business associate agreement', href: BAA }, ', with the same byline.'],
+    note: ['Sources: rows marked Section or Opening quote the ', { a: 'Heidi Terms of Use', href: TERMS }, ', U.S. page, with Heidi Health Corp. for U.S. users, under Delaware law. The date, 29 September 2026, is the page’s byline; the terms carry no date of their own. The rows marked BAA quote Heidi’s ', { a: 'business associate agreement', href: BAA }, ', with the same byline. The rows marked Clinic agreement quote Heidi’s ', { a: 'Clinic agreement, standard terms', href: 'https://www.heidihealth.com/en-us/legal/clinic-agreement-standard-t-c' }, ', with a byline of 8 July 2024. Neither document says which clinics are on which.'],
   },
   trials: {
     point: 'Our searches of PubMed, PubMed Central and ClinicalTrials.gov on 17 December 2026 returned no randomized trial that names Heidi.',
@@ -169,7 +194,7 @@ export const HEIDI: Label = {
     note: ['The terms also say Heidi does not use “Health Information” to train its models. That term and “De-identified Information” are defined in Heidi’s ', { a: 'privacy policy', href: PRIVACY }, ' of 10 December 2026. It says an organization’s visit records are kept as the organization sets: deleted after 1 to 90 days where auto-deletion is on, otherwise until deleted. An individual’s are kept as the user sets, or until deleted. Audio is deleted once processed, unless a feature that saves recordings is on. When the BAA ends, copies in backups are destroyed within 90 days. On any plan, content flagged by Heidi’s safety systems may be reviewed by its team, in section 4.4. The terms do not say how they treat paid plans other than individual ones. Source: ', { a: 'Heidi Terms of Use', href: TERMS }, ', sections 4, 5 and 11.'],
   },
   missing: {
-    looked: ['In these terms, any promise by Heidi to defend you against outside claims', 'What large health systems negotiate in private'],
-    notYet: ['Its data processing terms', 'Its usage policy', 'Any master agreement that sets a higher limit', 'FDA status', 'Whether Heidi disputes anything here'],
+    looked: ['Which clinics are on the clinic agreement of 2024, and whether it is still offered', 'In these terms, any promise by Heidi to defend you against outside claims', 'What large health systems negotiate in private'],
+    notYet: ['Its data processing terms', 'Its usage policy', 'FDA status', 'Whether Heidi disputes anything here'],
   },
 };

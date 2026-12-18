@@ -14,6 +14,8 @@ import Onward from './Onward.astro';
 import Rich from './Rich.astro';
 import Term from './Term.astro';
 import ToolLabel from './ToolLabel.astro';
+import Upkeep from './Upkeep.astro';
+import { dayOf } from '../../lib/ai-samples';
 import type { Label } from '../../lib/ai-labels/types';
 
 interface Props {
@@ -44,7 +46,7 @@ const back = { href: '#label', label: 'Back to the label' };
     />
   </div>
 
-  <KSection id="five" title="Five public contracts, the same questions" point="Choose a name to read its sentence.">
+  <KSection id="five" title="Five public contracts, the same questions" point="Choose a name to read its sentence. Each answer is from the maker’s main public terms, named at the top of its label.">
     <div class="k-noted"><FiveContracts first={l.name} /></div>
   </KSection>
 
@@ -107,6 +109,29 @@ const back = { href: '#label', label: 'Back to the label' };
       <section aria-labelledby="miss-b"><h3 id="miss-b">We have not checked yet</h3><ul>{l.missing.notYet.map((t) => <li>{t}</li>)}</ul></section>
     </div>
   </KSection>
+
+  <KSection id="record" title="This label’s record">
+    <div class="ai-data">
+      <section aria-labelledby="record-a">
+        <h3 id="record-a">Dates</h3>
+        <dl class="ai-record">
+          <dt>Terms read</dt>
+          {l.record.read.map((r) => <dd>{r.doc} <span>{dayOf(r.on)}</span></dd>)}
+          {l.record.notified && <><dt>Maker notified</dt><dd>{dayOf(l.record.notified)}</dd></>}
+          <dt>Last rechecked</dt>
+          <dd>{dayOf(l.record.rechecked)}</dd>
+        </dl>
+      </section>
+      <section aria-labelledby="record-b">
+        <h3 id="record-b">Changes and responses</h3>
+        {l.record.log.length > 0
+          ? <dl class="ai-record">{l.record.log.map((e) => <><dt>{dayOf(e.on)}{e.from === 'maker' && `, from ${l.name}`}</dt><dd>{e.say}</dd></>)}</dl>
+          : <p>No changes or maker response yet.</p>}
+      </section>
+    </div>
+  </KSection>
+
+  <Upkeep />
 
   <Onward next={['pays', 'policy']}> ClinX is built by Will Berchtold, who works at a community health center and makes ReferralFinderX, a directory for referral teams. ClinX takes no money from any company named here. <a href="/about/#independence">How ClinX stays independent</a>.</Onward>
 </KPage>

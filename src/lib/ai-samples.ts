@@ -39,7 +39,7 @@ export const QUESTIONS: readonly { side: 'clinic' | 'maker'; title: string; shor
   },
   {
     side: 'clinic', title: 'Covers the maker for some outside claims', short: 'Cover the maker for some claims',
-    say: 'How far this reaches differs. Nabla’s reaches any claim over use of the service. Heidi’s leaves out what Heidi’s own negligence caused. Suki’s lists the clinic’s data and use outside the terms; whether it reaches more than infringement is a legal question.',
+    say: 'How far this reaches differs. Nabla’s reaches any claim over use of the service. Heidi’s terms of use leave out what Heidi’s own negligence caused; its clinic agreement of 2024 leaves out only unlawful or willful misconduct. Suki’s lists the clinic’s data and use outside the terms; whether it reaches more than infringement is a legal question.',
     answers: {
       Nabla: { yes: true, at: 'Section 12', words: 'You agree to defend, indemnify and hold harmless the Company … arising out of or relating to your violation of this Agreement or your use of the Services or your use of any information obtained through the Services.' },
       Abridge: { yes: true, at: 'Section 12', words: 'You will defend Us and our affiliates … from and against any and all third party claims, actions, suits, proceedings, and demands arising from or related to Your violation of the these Terms …' },
@@ -61,7 +61,7 @@ export const QUESTIONS: readonly { side: 'clinic' | 'maker'; title: string; shor
   },
   {
     side: 'maker', title: 'Promises the product works as its documents describe', short: 'Promise it works as described',
-    say: 'Nabla, Freed and Heidi provide theirs “as is”. Abridge’s also says “as is” after its promise. Suki’s only remedy is an effort to fix errors.',
+    say: 'Nabla, Freed and Heidi provide theirs “as is”. Abridge’s also says “as is” after its promise. Suki’s only remedy is an effort to fix errors. Nabla’s master subscription agreement does promise that the service will work largely as documented.',
     answers: {
       Nabla: { yes: false, at: 'Section 11', words: 'The Services are provided “as is” and without warranty of any kind.' },
       Abridge: { yes: true, at: 'Section 11(b)', words: 'Abridge represents and warrants that it will provide the Platform in a professional manner consistent with applicable industry standards, and that the Platform will substantially conform in all material respects to user documentation provided by Abridge for the Platform.' },
@@ -72,7 +72,7 @@ export const QUESTIONS: readonly { side: 'clinic' | 'maker'; title: string; shor
   },
   {
     side: 'maker', title: 'Accepts a limit on damages that protects both sides', short: 'Limit damages for both sides',
-    say: 'The limits in the terms of Nabla, Abridge and Freed protect the maker only.',
+    say: 'The limits in the terms of Nabla, Abridge and Freed protect the maker only. A second posted document changes this for three makers: Nabla’s master subscription agreement limits both sides, and Heidi’s clinic agreement and Suki’s services agreement of 2022 limit the maker only.',
     answers: {
       Nabla: { yes: false, at: 'Section 11', words: 'Company’s liability shall in no event exceed the greater of …' },
       Abridge: { yes: false, at: 'Section 13', words: 'In no event will our or our licensors or suppliers’ aggregate liability arising out of or related to these Terms or use of the Abridge Services or Platform by you … exceed the greater of …' },

@@ -65,12 +65,20 @@
 .ai-carry li b {
   font-weight: 500;
 }
-/* Makers whose documents hold no clause on the question stand on neither side. */
+/* Makers whose documents hold no clause on the question stand on neither side. The line stops at the
+   seam, and the seam runs on beside it, so it reads as one line from top to bottom. */
 .ai-carry li .ai-carry-silent {
-  grid-column: 1 / -1;
+  grid-column: 1 / 3;
   padding-block: var(--s3);
+  padding-inline-end: var(--s5);
   border-top: 0;
   font-size: var(--text-sm);
+}
+.ai-carry li:has(.ai-carry-silent)::after {
+  content: '';
+  grid-column: 3;
+  grid-row: 2;
+  border-left: 2px solid var(--band-ink);
 }
 /* The seam between the two sides. */
 .ai-carry-top p + p,
@@ -402,6 +410,13 @@
   .ai-carry li .ai-carry-no {
     padding: 0;
     border: 0;
+  }
+  .ai-carry li .ai-carry-silent {
+    grid-column: 1;
+    padding-inline-end: 0;
+  }
+  .ai-carry li:has(.ai-carry-silent)::after {
+    display: none;
   }
   /* "None of the five" already says it, and a small screen has no second column to fill. */
   .ai-carry li .is-none + .ai-carry-no,

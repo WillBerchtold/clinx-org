@@ -96,6 +96,8 @@ export interface Label {
     /** Changes to the label, and what the maker wrote back, newest first. A maker's response is printed as sent, up to 150 words. */
     log: readonly { on: string; say: string; from?: 'maker' }[];
   };
+  /** A tie between ClinX's sources and this maker that a reader should know, printed at the foot of the label. */
+  tie?: string;
   /** Replaces the card's footer note when this label needs its own. */
   why?: string;
 }

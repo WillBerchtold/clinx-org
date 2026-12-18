@@ -120,7 +120,7 @@ export const SUKI: Label = {
           {
             id: 'tsa-12', title: 'Limits Suki’s liability only', at: 'Services agreement 12', caps: true,
             words: ['any other damages in excess of ', { mark: 'the aggregate fees paid to Suki under this agreement or $100, whichever is greater' }, ', even if Suki has been advised of the possibility of damages.'],
-            note: 'The sentence opens “under no circumstances and under no legal theory”, and names only Suki as the side that will not be liable. Under the terms of service the limit binds both sides and counts fees under a statement of work. Here it covers Suki only, and counts all fees paid under the agreement.',
+            note: 'The sentence opens “under no circumstances and under no legal theory”, and names only Suki as the side that will not be liable. Under the terms of service the limit binds both sides and counts fees under a statement of work. Here it covers Suki only, and counts all fees paid under the agreement. Section 11 says Suki “shall not have any liability whatsoever for the accuracy or completeness” of the customer data its technology has processed.',
           },
           {
             id: 'tsa-10', title: 'Has the customer defend Suki, including over patient data it should not have shared', at: 'Services agreement 10',
@@ -169,6 +169,6 @@ export const SUKI: Label = {
   },
   missing: {
     looked: ['A date on the terms of service', 'Which customers are on the services agreement of 2022', 'In these terms, a time limit for reporting a breach of patient data', 'In these terms, which courts hear a dispute, or any arbitration'],
-    notYet: ['Suki’s BAA', 'Its trust center: our saved copy holds only its title', 'Its order forms and statements of work, which set the fees', 'FDA status', 'Whether Suki disputes anything here'],
+    notYet: ['Suki’s BAA', 'Its trust center: our saved copy holds only its title', 'Its order forms and statements of work, which set the fees', 'FDA status'],
   },
 };

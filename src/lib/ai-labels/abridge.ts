@@ -37,7 +37,7 @@ export const ABRIDGE: Label = {
     { say: 'Defend Abridge against claims over your breach of these terms', at: 'Section 12', href: '#s12' },
   ],
   makes: [
-    { say: 'Report security incidents within 10 business days, and a breach within 30 days, under its privacy agreement (BAA)', at: 'BAA 2.4', href: '#baa-2-4' },
+    { say: 'Report security incidents, breaches included, within 10 business days, and send a written breach report within 30 days, under its privacy agreement (BAA)', at: 'BAA 2.4', href: '#baa-2-4' },
     { say: 'Make the product work largely as its user guide describes; the same section then says “as is”', at: 'Section 11(b)', href: '#s11b' },
     { say: 'If you win in arbitration, pay the award, its last offer or $1,000, whichever is more', at: 'Section 15(e)', href: '#s15e' },
   ],
@@ -125,12 +125,12 @@ export const ABRIDGE: Label = {
           {
             id: 'baa-4-3', title: 'Returns or destroys patient data when the agreement ends', at: 'BAA 4.3',
             words: ['Upon termination of the Underlying Agreement for any reason, Business Associate shall ', { mark: 'return or destroy all Protected Health Information not necessary' }, ' for Business Associate to continue its proper management and administration or to carry out its legal responsibilities.'],
-            note: 'Section 4.4 adds that in some cases Abridge keeps patient data under the terms of its app for patients.',
+            note: 'Section 4.4 then says that, “except in certain limited circumstances”, returning or destroying the data “will not be feasible”, and Abridge “will need to retain” it under the terms and privacy policy of its app for patients.',
           },
           {
             id: 'baa-5-9', title: 'Sends disputes under the BAA to courts in Pennsylvania', at: 'BAA 5.9',
             words: ['The parties hereby agree and consent that the ', { mark: 'exclusive venue and jurisdiction for any and all disputes arising under or related to this BAA' }, ' shall be in the ', { mark: 'federal or state courts in Allegheny, Pennsylvania' }],
-            note: 'This conflicts with section 15(a) of the clinician terms, which sends every dispute in connection with those terms to binding arbitration. The BAA says in 5.4 that where it and the underlying agreement conflict, “the terms of this BAA shall prevail”. The documents do not say which disputes go where.',
+            note: 'This conflicts with section 15(a) of the clinician terms, which sends every dispute in connection with those terms to binding arbitration. The BAA says in 5.4 that it prevails over its “Underlying Agreement”, which it defines as any service agreement between the parties; neither document says whether the clinician terms are one. The documents do not say which disputes go where.',
           },
         ],
       },
@@ -168,7 +168,7 @@ export const ABRIDGE: Label = {
         rows: [
           { dt: 'What Abridge may do with it', dd: 'The clinician terms leave this to the BAA, which they say “shall govern”. The BAA lets Abridge de-identify patient data, and does not mention training.', at: 'Section 7; BAA 2.2.4' },
           { dt: 'What protects it', dd: 'The BAA, which shows no date.' },
-          { dt: 'When the contract ends', dd: 'Abridge returns or destroys it, except what it needs for its own management or legal duties.', at: 'BAA 4.3' },
+          { dt: 'When the contract ends', dd: 'The BAA says Abridge returns or destroys it, except what it still needs (4.3). It then says that, “except in certain limited circumstances”, this “will not be feasible”, and Abridge will keep it under the terms of its app for patients (4.4).', at: 'BAA 4.3, 4.4' },
         ],
       },
       {
@@ -184,6 +184,6 @@ export const ABRIDGE: Label = {
   },
   missing: {
     looked: ['Which disputes go to the Pennsylvania courts the BAA names, and which to arbitration', 'In these terms, any promise by Abridge to defend clinicians against outside claims', 'Whose payments count toward the limit', 'Who funded the OHSU trial: its summary does not say'],
-    notYet: ['FDA status', 'What Abridge claims in its advertising', 'Whether Abridge disputes anything here'],
+    notYet: ['FDA status', 'What Abridge claims in its advertising'],
   },
 };

@@ -258,6 +258,11 @@ const ALL: readonly Fact[] = [
     words: 'Business Associate shall notify Covered Entity within ten (10) days of Discovery of any Breach of Unsecured PHI.',
   }),
   term({
+    id: 'T25', who: 'Abridge', cite: 'BAA, section 2.4', href: 'https://www.abridge.com/terms/business-associate-agreement',
+    say: 'Notice of security incidents, breaches included, within ten business days.',
+    words: 'each Security Incident, including Breaches of Unsecured PHI, within ten (10) business days of becoming aware',
+  }),
+  term({
     id: 'T9', who: 'Nabla', cite: 'Terms, section 9', href: NABLA,
     say: 'May train its own AI on de-identified data.',
     words: 'Nabla may collect, process, and otherwise use de-identified data that is transmitted to Nabla through your use of the Services for training of Nabla’s internal artificial intelligence model',

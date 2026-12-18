@@ -72,7 +72,7 @@ export const FACTS = all({
   Q12: { about: 'Rural health grants may pay for technology that improves care in rural hospitals, artificial intelligence included', source: 'budget', at: 'Section 71401' },
   Q13: { about: 'Insurers with at least 1% of the state’s health premiums report the percentage of total denials that were aided by artificial intelligence, by 1 October 2026 and every year after', source: 'washington', at: 'Subsection (1)(a)(i)' },
   Q15: { about: 'Shares of an estimated $600 million of 2025 U.S. ambient-scribe revenue: Microsoft 33%, Abridge 30%, Ambience 13%, Suki 10%, Nabla 4%, Freed 4%, others 7%; figures are rounded, and Heidi is not shown', source: 'menlo', at: 'Chart of ambient scribe market leaders' },
-  Q16: { about: 'Of 1,356 health centers, records systems used by at least 2%: eClinicalWorks 438, Epic 321, athenahealth 239, NextGen 209, Greenway 40', source: 'uds', at: 'Sheet HITInformation, vendor fields' },
+  Q16: { about: 'Of 1,356 health centers, records systems used by at least 2%, grouped by parent company: eClinicalWorks 438, Epic 321, athenahealth 239, NextGen 209, Greenway 40', source: 'uds', at: 'Sheet HITInformation, vendor fields' },
   Q14: { about: 'The state’s insurance commissioner puts out a combined report by 1 January every year; the items it must hold do not name the AI percentage', source: 'washington', at: 'Subsection (2)' },
 });
 export type FactId = keyof typeof FACTS;
@@ -134,7 +134,7 @@ export const QUESTIONS: readonly Question[] = [
   },
   {
     id: 'pays', ask: 'Who pays when it goes wrong?', short: 'Who pays for mistakes?',
-    answer: 'We read every set of public terms from five makers of AI note-takers. None promises to defend or repay a clinic over a wrong note.',
+    answer: 'We read the public terms of five makers of AI note-takers, and the second agreement three of them post. None promises to defend or repay a clinic over a wrong note.',
     say: `The five are Abridge, Freed, Heidi, Nabla and Suki. Three of them post a second agreement for clinics, and we read those too, with each maker’s privacy policy and the privacy agreement (BAA) of the four that publish one. The label pages quote ${QUOTED} clauses, each matched to a saved copy.${CHOSEN ? ` ${CHOSEN}` : ''} This is a finding about these five makers’ public documents, not about the market. A negotiated contract may differ, and the facts, state law or a court can still shift the cost.`,
     facts: ['Q15', 'Q16'], gap: `We searched court opinions and dockets open to the public, and read ${COURT_PAPERS} court documents. None is a decided U.S. malpractice case in which AI caused the harm. We did not search every state court.`,
     more: { label: 'Read the investigation', href: '/ai/who-pays/' }, exhibit: 'five',

@@ -112,7 +112,7 @@ export const NABLA: Label = {
           {
             id: 'msa-baa', title: 'Reports incidents and breaches of patient data', at: 'Master agreement BAA 2.4',
             words: ['Business Associate shall notify Covered Entity of any Use or Disclosure by Business Associate or its Subcontractors that is not permitted by this BAA and ', { mark: 'each Security Incident, including Breaches of Unsecured PHI, within five (5) business days of discovery' }, '.'],
-            note: 'The written report of a breach is due “no later than thirty (30) calendar days after discovery of the Breach”. The terms of service say seven calendar days. Under this agreement the BAA wins over the main terms on patient data, in section 9.2.',
+            note: 'The written report of a breach is due “no later than thirty (30) calendar days after discovery of the Breach”. The terms of service say five business days for incidents and seven calendar days for written notice of a breach. Under this agreement the BAA wins over the main terms on patient data, in section 9.2.',
           },
         ],
       },
@@ -176,7 +176,7 @@ export const NABLA: Label = {
     note: ['The terms say data is de-identified “in accordance with HIPAA regulations”, and that “audio data does not include patient audio”. They do not say what that second sentence means. Nabla’s privacy policy of 27 August 2026, in section 8, names who may receive de-identified health information: companies it has business relationships with, and academic researchers or institutions. It says this is done within its contracts with customers and HIPAA’s rules. Source: ', { a: 'Nabla Terms of Service', href: TERMS }, ', section 9 and Appendix I.'],
   },
   missing: {
-    looked: ['Which of the two privacy policies on Nabla’s page applies to whom', 'Who paid for the licenses in the UCLA trial', 'Who funded the OHSU trial: its summary does not say', 'What large health systems negotiate in private'],
-    notYet: ['Its trust center', 'FDA status', 'What Nabla claims in its advertising', 'Whether Nabla disputes anything here'],
+    looked: ['Which customers sign the master subscription agreement', 'Which of the two privacy policies on Nabla’s page applies to whom', 'Who paid for the licenses in the UCLA trial', 'Who funded the OHSU trial: its summary does not say', 'What large health systems negotiate in private'],
+    notYet: ['Its trust center', 'FDA status', 'What Nabla claims in its advertising'],
   },
 };

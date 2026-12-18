@@ -292,7 +292,7 @@ export const DECISIONS: readonly Decision[] = [
 /** Eight questions for a vendor, each with what the public terms of five note-takers answer. */
 export const QUESTIONS: readonly VendorQuestion[] = [
   { ask: 'Will you sign a BAA? If it disagrees with your main terms, which one wins?', found: 'At Nabla, each of the two documents says that it wins.', facts: ['T4', 'T5'] },
-  { ask: 'How fast will you tell us about a breach?', found: 'Heidi says 72 hours, Nabla seven calendar days and Freed ten days. The public terms of Abridge and Suki do not say.', facts: ['T6', 'T7', 'T8'] },
+  { ask: 'How fast will you tell us about a breach?', found: 'Heidi says 72 hours, Nabla seven calendar days and Freed ten days. Abridge’s BAA says ten business days. Suki’s public terms do not say.', facts: ['T6', 'T7', 'T8', 'T25'] },
   { ask: 'Do you train AI on our data, or on data made from it? Can we say no?', found: 'It varies. Nabla may, on de-identified data. Suki’s terms allow it on customer data. Freed asks for consent in settings for some uses. Heidi does not, for organization or paid plans. Its free plan may, on de-identified data.', facts: ['T9', 'T10', 'T11', 'T12'] },
   { ask: 'Do you keep recordings? What is the setting on the day we start?', found: 'Some tools let the clinic choose. Decision 7 has two examples.', facts: [] },
   { ask: 'If your tool causes a loss, what is the most you would owe us? Does the same limit protect us?', found: 'All five limit what they owe, each on a different basis, so the amounts cannot be lined up. Each tool’s label quotes its own.', facts: [] },

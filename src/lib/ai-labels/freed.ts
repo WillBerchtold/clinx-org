@@ -8,7 +8,7 @@ export const FREED: Label = {
   name: 'Freed',
   kind: 'AI note-taker',
   maker: 'Freed Inc.',
-  terms: 'Terms of 12 November 2026',
+  terms: 'Platform terms of use of 12 November 2026',
   read: '17 December 2026',
   description: 'What Freed’s public terms ask of a clinic, what they promise back, and what we found on trials.',
   href: TERMS,
@@ -160,6 +160,6 @@ export const FREED: Label = {
   },
   missing: {
     looked: ['In these terms, any promise by Freed to defend you against outside claims', 'Whether the 10 days for a breach notice are calendar or business days', 'What large health systems negotiate in private'],
-    notYet: ['Its data retention policies', 'FDA status', 'What Freed claims in its advertising', 'Whether Freed disputes anything here'],
+    notYet: ['Its data retention policies', 'FDA status', 'What Freed claims in its advertising'],
   },
 };

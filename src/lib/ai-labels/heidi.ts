@@ -22,6 +22,7 @@ export const HEIDI: Label = {
       { figure: '1.2 minutes less', say: 'per note after clinicians enrolled, in a study of 902 in Boston. It was not a randomized trial, and one author works at Heidi.', href: '#boston' },
     ],
   },
+  tie: 'Menlo Ventures, whose estimate we use to choose which note-takers to cover, is an investor in Heidi.',
   record: {
     read: [
       { doc: 'Terms of Use', on: '2026-12-17' },
@@ -136,12 +137,12 @@ export const HEIDI: Label = {
           {
             id: 'ca-14-2', title: 'Limits Heidi’s liability only', at: 'Clinic agreement 14.2',
             words: ['To the extent permitted by law, the ', { mark: 'aggregate liability of the Heidi' }, ' for loss sustained by you in connection with these Terms (whether under statute, in contract or in tort, including for negligence, or otherwise) during any consecutive twelve month period from the commencement of these Terms and from any anniversary of the commencement date (as the case may be) ', { mark: 'is limited to the fees which Heidi is entitled to' }, ' in relation to your use of Heidi and the related services during that period.'],
-            note: 'Under the terms of use the limit binds both sides. Here it covers Heidi only. “the Heidi” is the agreement’s own wording.',
+            note: 'Under the terms of use the limit binds both sides. Here it covers Heidi only. “the Heidi” is the agreement’s own wording. Section 14.1 adds: “We will not be liable for any direct and indirect loss” that may be suffered “due to your use of Heidi”.',
           },
           {
-            id: 'ca-13', title: 'Has the clinic cover and release Heidi, with no exception for Heidi’s negligence', at: 'Clinic agreement 13',
+            id: 'ca-13', title: 'Has the clinic cover and release Heidi; for patient claims, no exception for Heidi’s negligence', at: 'Clinic agreement 13',
             words: ['You must at all times ', { mark: 'indemnify and hold harmless and release Heidi' }, ' and our related bodies corporate from and against any loss, liability, demand, claim, action or expense', { cut: ' (however arising and whether present or future, fixed or unascertained, actual or contingent) incurred or suffered by any of Heidi or its related bodies corporate', gap: ' …' }, ' relating to or arising from: any claim made by a patient in relation to any act or omission of you, ', { mark: 'except to the extent the loss is attributable to the unlawful, or wilful misconduct of Heidi' }, ' or its related bodies corporate'],
-            note: 'The terms of use also leave out what Heidi’s negligence caused. This agreement leaves out only unlawful or willful misconduct. Its section 3.1 says it and the order form “shall exclusively govern” the clinic’s use of Heidi. It refers to “contract details above” that are not on the page, and holds no time for reporting a breach: the BAA it refers to is not on the page.',
+            note: 'The terms of use leave out what Heidi’s negligence caused. For patient claims and the clinic’s use of Heidi, this agreement leaves out only Heidi’s unlawful or willful misconduct; for infringement claims, it leaves out what Heidi’s own acts caused. Its section 3.1 says it and the order form “shall exclusively govern” the clinic’s use of Heidi. It refers to “contract details above” that are not on the page, and holds no time for reporting a breach: the BAA it refers to is not on the page. Its dispute clause, 15.2, is unfinished: it ends “by e.g., arbitration?”.',
           },
         ],
       },
@@ -195,6 +196,6 @@ export const HEIDI: Label = {
   },
   missing: {
     looked: ['Which clinics are on the clinic agreement of 2024, and whether it is still offered', 'In these terms, any promise by Heidi to defend you against outside claims', 'What large health systems negotiate in private'],
-    notYet: ['Its data processing terms', 'Its usage policy', 'FDA status', 'Whether Heidi disputes anything here'],
+    notYet: ['Its data processing terms', 'Its usage policy', 'FDA status'],
   },
 };

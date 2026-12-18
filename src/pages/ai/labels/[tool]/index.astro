@@ -1,0 +1,13 @@
+---
+/** A sample label of "AI in Healthcare", one page for each tool in src/lib/ai-labels/. Not in the menu and not listed. */
+import LabelPage from '../../../../components/ai/LabelPage.astro';
+import { LABELS } from '../../../../lib/ai-labels';
+import type { Label } from '../../../../lib/ai-labels/types';
+
+export function getStaticPaths() {
+  return LABELS.map((label) => ({ params: { tool: label.slug }, props: { label } }));
+}
+const { label } = Astro.props as { label: Label };
+---
+
+<LabelPage label={label} />

@@ -1,0 +1,25 @@
+---
+/**
+ * A trial's results against usual care: for each product the likely range as a bar and the result as a
+ * mark, on one scale with usual care at its own line. The words beside each bar say the same.
+ */
+interface Props {
+  rows: readonly { name: string; at: number; from: number; to: number; figure: string; say: string; hi?: boolean }[];
+}
+const { rows } = Astro.props;
+const x = (v: number): number => Math.round((v + 20) * 100) / 10;
+---
+
+<div class="ai-effect">
+  {rows.map((r) => (
+    <div class:list={['ai-effect-row', { hi: r.hi }]}>
+      <b>{r.name}</b>
+      <svg viewBox="0 0 300 28" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <path class="base" d="M0 14H300" /><path class="zero" d="M200 0V28" />
+        <path class="range" d={`M${x(r.from)} 14H${x(r.to)}`} /><path class="at" d={`M${x(r.at)} 4V24`} />
+      </svg>
+      <p><b>{r.figure}</b><span>{r.say}</span></p>
+    </div>
+  ))}
+  <p class="ai-effect-axis" aria-hidden="true"><span>20% less time</span><span>Usual care</span><span>10% more</span></p>
+</div>

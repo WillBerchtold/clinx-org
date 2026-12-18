@@ -1,0 +1,67 @@
+---
+/**
+ * The label for one AI tool, made to be read alone: who makes it, the terms it describes and the day they
+ * were read, the most useful fact about it and what must be read beside it, what trials found and what each side agrees to. It is the head of the tool's page. Each duty leads to the contract's own words below.
+ */
+import Wordmark from '../Wordmark.astro';
+
+interface Duty {
+  say: string;
+  at: string;
+  href: string;
+}
+interface Props {
+  name: string;
+  kind: string;
+  maker: string;
+  terms: string;
+  read: string;
+  why: string;
+  reader?: string;
+  /** The first figure: the most useful true fact about the tool, in the largest type. */
+  lead: { figure: string; say: string; href: string };
+  /** The fact that must be read with it. */
+  beside: { title: string; say: string; href: string };
+  found: readonly { figure: string; say: string; href: string }[];
+  /** Who agrees to the first list: "Your clinic", or "The clinician" where the terms bind a person. */
+  party?: string;
+  clinic: readonly Duty[];
+  makes: readonly Duty[];
+  /** One question the public documents leave open, for the clinic to ask before signing. */
+  ask?: Duty;
+}
+const { name, kind, maker, terms, read, why, reader, lead, beside, found, party = 'Your clinic', clinic, makes, ask } = Astro.props;
+const sides = [{ title: `${party} agrees to`, duties: clinic }, { title: `${name} agrees to`, duties: makes }];
+---
+
+<article class="ai-label" id="label" aria-labelledby="label-name" data-k-part="head">
+  <div class="ai-label-top">
+    <div class="ai-label-id">
+      <p class="ai-label-kind"><span>{kind}</span> <span>{maker}</span> <span>{terms}</span></p>
+      <h1 id="label-name">{name}</h1>
+      <p class="ai-label-by"><Wordmark /><span>Read {read}</span></p>
+    </div>
+    <div class="ai-label-figs">
+      <div class="ai-label-big"><p><a href={lead.href}>{lead.figure}</a></p><p>{lead.say}</p></div>
+      <div><p><a href={beside.href}>{beside.title}</a></p><p>{beside.say}</p></div>
+      <div class="ai-label-found">{found.map((f) => <div><p><a href={f.href}>{f.figure}</a></p><p>{f.say}</p></div>)}</div>
+    </div>
+  </div>
+  <div class="ai-label-body">
+    <div class="ai-sides">
+      {sides.map((s, i) => (
+        <section aria-labelledby={`side-${i}`}>
+          <h2 id={`side-${i}`}>{s.title}</h2>
+          <ul>{s.duties.map((d) => <li><a href={d.href}><span>{d.say}</span> <span>{d.at}</span></a></li>)}</ul>
+        </section>
+      ))}
+    </div>
+    {ask && (
+      <section class="ai-sides ai-ask" aria-labelledby="side-ask">
+        <h2 id="side-ask">Ask before you sign</h2>
+        <ul><li><a href={ask.href}><span>{ask.say}</span> <span>{ask.at}</span></a></li></ul>
+      </section>
+    )}
+    <div class="ai-label-foot"><p data-k-why>{why}</p>{reader && <p data-k-reader>{reader}</p>}</div>
+  </div>
+</article>

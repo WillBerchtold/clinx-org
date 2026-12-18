@@ -1,0 +1,193 @@
+---
+/** An investigation of "AI in Healthcare": who pays when an AI note-taker goes wrong. */
+import '../../../styles/ai.css';
+import '../../../styles/ai-who-pays.css';
+import KPage from '../../../components/kit/KPage.astro';
+import KHead from '../../../components/kit/KHead.astro';
+import KMore from '../../../components/kit/KMore.astro';
+import KMoreList from '../../../components/kit/KMoreList.astro';
+import KNoted from '../../../components/kit/KNoted.astro';
+import KSection from '../../../components/kit/KSection.astro';
+import KSplit from '../../../components/kit/KSplit.astro';
+import KTable from '../../../components/kit/KTable.astro';
+import Carry from '../../../components/ai/Carry.astro';
+import Insurance from '../../../components/ai/Insurance.astro';
+import { CHOSEN } from '../../../lib/ai-section';
+import Onward from '../../../components/ai/Onward.astro';
+import Upkeep from '../../../components/ai/Upkeep.astro';
+import Pair from '../../../components/ai/Pair.astro';
+import { LABELS, labelHref } from '../../../lib/ai-labels';
+import { dayOf } from '../../../lib/ai-samples';
+import { CENTERS, COURT_PAPERS, FACTS, OWED, PAIRS, READ, SCOPE, SOURCES, SUITS, TESTS, UNSEEN, WAYS, factHref, type SourceKey } from '../../../lib/ai-who-pays';
+
+const day = dayOf(READ);
+/** A row's sentence with its link in place. The words are ours, from WAYS, and hold no markup. */
+const linked = ({ today, link }: (typeof WAYS)[number]) =>
+  link ? { text: today, marked: today.replace(link.words, `<a href="${factHref(FACTS[link.fact])}">${link.words}</a>`) } : today;
+const labels = [...LABELS].sort((a, b) => a.name.localeCompare(b.name));
+const made = (key: SourceKey): string => {
+  const s = SOURCES[key];
+  return 'made' in s ? s.made : 'None given';
+};
+/** Each document once, with the ID, the subject and the place of every fact taken from it. */
+const documents = (Object.keys(SOURCES) as SourceKey[]).map((key) => ({
+  name: { text: SOURCES[key].name, href: SOURCES[key].href },
+  made: made(key),
+  took: Object.values(FACTS).filter((f) => f.source === key).map((f) => `${f.id}: ${f.about.replace(/^[^:]+: /, '')} (${f.at})`).join('. '),
+}));
+---
+
+<KPage
+  type="record"
+  alone
+  title="Who pays when AI goes wrong?"
+  crumbs={[{ name: 'AI in Healthcare', path: '/ai/' }, { name: 'Who pays when AI goes wrong?', path: '/ai/who-pays/' }]}
+  description="What five AI note-takers’ published terms, 13 court documents and the insurance rules say about who pays when an AI note is wrong or a visit is recorded without consent."
+>
+  <KHead
+    slot="head"
+    title="Who pays when AI goes wrong?"
+    trail={[{ label: 'AI in Healthcare', href: '/ai/' }, { label: 'Who pays' }]}
+    why={`We read the full public terms of five makers of AI note-takers, a second posted agreement from three of them, the privacy agreement (BAA) of the four that publish one, and ${COURT_PAPERS} court documents.${CHOSEN ? ` ${CHOSEN}` : ''} This page is about those five makers’ public documents and those court records, not about the market. In them, no maker promises to cover a clinic if a patient sues over a wrong note or a visit recorded without consent. None of the rulings we read decides who pays when the AI itself was at fault.`}
+    reader="Clinic leaders and compliance staff"
+    use="can see what the contracts, the court papers and the insurance rules say."
+  />
+
+  <KSection id="ways" title="Five ways it can go wrong">
+    <KTable
+      id="answers"
+      title="Who answers when AI goes wrong"
+      quiet
+      columns={[
+        { key: 'wrong', label: 'What goes wrong', kind: 'words' },
+        { key: 'today', label: 'Who answers today', kind: 'words' },
+        { key: 'open', label: 'What nobody can say yet', kind: 'words' },
+      ]}
+      rows={WAYS.map((w) => ({ wrong: { text: w.wrong }, today: linked(w), open: w.open }))}
+      source={{ href: '#sources', label: 'the contracts, court papers and law listed below', date: `read ${day}` }}
+    />
+  </KSection>
+
+  <KSection id="five" title="What five contracts say" point="To see what the contracts say, we read five. Each company’s AI listens to a visit and drafts the note. By their own websites, Abridge serves more than 300 health systems, Freed sells to clinicians from $39 a month, Heidi can be used free, Nabla is in more than 130 health organizations, and Suki also prepares orders.">
+    <KNoted>
+      <Carry />
+      <Fragment slot="note">To “cover” is to defend the clinic or pay what it is made to pay. A gap in the terms does not settle who pays: that can turn on the facts, the state’s law and a court. These are published terms. A large system may have negotiated others. Five of the twelve note-takers we cover have labels; the other seven are <a href="/ai/#more-makers">listed on the front page</a>.</Fragment>
+    </KNoted>
+  </KSection>
+
+  <KSection id="words" title="The website beside the contract" point="One line from each maker’s website, next to a clause in its terms about the same work. Both can be true: a website describes a product, and a contract says who answers for it. The order ranks nothing. Bold is ours.">
+    <KNoted>
+      <div class="ai-pairs">{PAIRS.map((p) => <Pair pair={p} />)}</div>
+      <Fragment slot="note">Some of these clauses are printed in capital letters. They are in ordinary letters here. BAA is short for business associate agreement, the name HIPAA uses.</Fragment>
+    </KNoted>
+  </KSection>
+
+  <KSection id="owed" title="What each maker limits, and who does the checking" point="Each maker limits its liability, and each leaves any patient consent to the clinic or its clinicians. The limits count different fees over different months, so the makers are in alphabetical order and not ranked.">
+    <KTable
+      id="limits"
+      title="Five sets of published terms"
+      quiet
+      columns={[
+        { key: 'maker', label: 'Maker', kind: 'words' },
+        { key: 'limit', label: 'Limits its liability to', kind: 'words' },
+        { key: 'covers', label: 'Outside claims it covers', kind: 'words' },
+        { key: 'checks', label: 'Who checks the output', kind: 'words' },
+        { key: 'consent', label: 'Who gets consent', kind: 'words' },
+      ]}
+      rows={OWED.map((o) => ({
+        maker: { text: o.maker, href: SOURCES[o.terms].href, sub: SCOPE[o.maker].say },
+        limit: { text: o.limit.say, sub: o.limit.at },
+        covers: { text: o.covers.say, sub: o.covers.at },
+        checks: { text: o.checks.say, sub: o.checks.at },
+        consent: { text: o.consent.say, sub: o.consent.at },
+      }))}
+      source={{ href: '#sources', label: 'each maker’s terms, linked from its name', date: `read ${day}` }}
+    >
+      <Fragment slot="note">The clauses in full are on each label: {labels.map((l, i) => <>{i > 0 && (i === labels.length - 1 ? ' and ' : ', ')}<a href={`${labelHref(l.slug)}#contract`}>{l.name}</a></>)}. </Fragment>
+    </KTable>
+  </KSection>
+
+  <KSection id="suits" title="Who has been sued" point="A maker can be sued directly. Otter.ai, which makes an AI note-taker for meetings, has been.">
+    <KTable
+      id="cases"
+      title="Suits read in court papers"
+      quiet
+      columns={[
+        { key: 'name', label: 'Case', kind: 'words' },
+        { key: 'sued', label: 'Who is sued', kind: 'words' },
+        { key: 'alleged', label: 'What the suit alleges', kind: 'words' },
+        { key: 'stands', label: 'Where it stands', kind: 'words' },
+      ]}
+      rows={SUITS.map((s) => ({
+        name: { text: s.name, href: s.href, sub: s.court },
+        sued: { text: s.sued, ...(s.also ? { sub: s.also } : {}) },
+        alleged: s.alleged,
+        stands: s.stands,
+      }))}
+      source={{ href: '#sources', label: 'court papers and dockets, linked from each case', date: `read ${day}` }}
+    >
+      <Fragment slot="note">These are allegations. None of the rulings we read decides whether they are true. </Fragment>
+    </KTable>
+  </KSection>
+
+  <KSection id="insurance" title="Which insurance to ask" point="We have not read any clinic’s policy. This is where we would ask first.">
+    <Insurance />
+    <section class="ai-centers" id="health-centers" aria-labelledby="centers-h">
+      <div class="k-block">
+        <h3 id="centers-h">Health centers: courts disagree, and AI is untested</h3>
+        <p class="k-point">For health centers the government has deemed covered, the United States stands in as the defendant for malpractice claims, in place of the center and its clinicians. Whether that reaches claims about patient data is contested, and the rulings on patient data we read are all about hacked records. None of them is about an AI recording made during a visit. <a href={factHref(FACTS.C1)}>42 U.S.C. 233(a) and (g)</a></p>
+      </div>
+      <div class="ai-data ai-reasons">
+        {CENTERS.map((c) => (
+          <section>
+            <h4>{c.title}</h4>
+            <ul>{c.reasons.map((r) => <li>{r.say} {r.facts.map((f, i) => <>{i > 0 && ' '}<a href={factHref(FACTS[f])}>{SOURCES[FACTS[f].source].short}, {FACTS[f].at}</a></>)}</li>)}</ul>
+          </section>
+        ))}
+      </div>
+    </section>
+  </KSection>
+
+  <KSection id="wrong" title="What would prove us wrong" point="We looked for each of these. If you have one, tell us and we will change the page.">
+    <dl class="ai-tests">
+      {TESTS.map((t) => <div><dt>{t.looked}</dt><dd><b class:list={{ 'is-found': t.found === 'Found' }}>{t.found}</b> {t.say}</dd></div>)}
+    </dl>
+    <div class="ai-unseen">
+      <h3>What we could not see</h3>
+      <p>{UNSEEN.join(' ')}</p>
+    </div>
+  </KSection>
+
+  <KSplit id="week" label="Our suggestions" title="What a clinic can do this week">
+    <Fragment slot="say"><p>You can start these without a lawyer. Have one read anything you sign.</p></Fragment>
+    <ol class="ai-steps">
+      <li><b>Find the agreement you signed.</b> Look for three clauses: the limit on liability, who covers whom, and who checks the notes. Set them beside <a href="/ai/#labels">the maker’s label</a>.</li>
+      <li><b>Put one question to the maker in writing.</b> If a patient sues us over a note your tool wrote, will you defend us? Keep the reply.</li>
+      <li><b>Put two to your insurers,</b> including whoever writes your general liability. Are we covered for a wrong note that AI drafted? For a visit recorded without consent? Ask whether any policy leaves out AI. A health center should also ask about the federal cover, and what <a href={factHref(FACTS.C9)}>separate insurance</a> it needs.</li>
+      <li><b>Write down who checks each note</b> before it is signed, and how a patient is asked before a recording starts. Check the tool’s settings for how long recordings are kept. <a href="/ai/policy/">Your first AI policy</a> has sample wording for all three.</li>
+    </ol>
+  </KSplit>
+
+  <KSection id="sources" title="Sources and dates" point="Websites and terms change, so check the link before you rely on a line.">
+    <KMoreList>
+      <KMore title="Each document, its date and what we took from it" meta={`${documents.length} documents`}>
+        <KTable
+          id="documents"
+          title="Documents behind this page"
+          quiet
+          columns={[
+            { key: 'name', label: 'Document', kind: 'words' },
+            { key: 'made', label: 'Its date', kind: 'words' },
+            { key: 'took', label: 'What we took from it, and where', kind: 'words' },
+          ]}
+          rows={documents}
+          source={{ href: '#documents', label: 'the documents linked in each row', date: `read ${day}` }}
+        />
+      </KMore>
+    </KMoreList>
+  </KSection>
+
+  <Upkeep />
+
+  <Onward next={['policy', 'labels']}> ClinX is built by Will Berchtold, who works at a community health center and makes ReferralFinderX, a directory for referral teams. ClinX takes no money from any company named here. <a href="/about/#independence">How ClinX stays independent</a>. ClinX is built with AI from Anthropic and others. Seen a mistake? <a href="/contact/">Tell us</a>.</Onward>
+</KPage>

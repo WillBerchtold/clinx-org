@@ -234,6 +234,11 @@ fails. "Eye" means the reviewer judges it.
 |---|---|
 | `404` | story |
 | `about/index` | story |
+| `ai/index` | hub |
+| `ai/labels/[tool]/index` | record |
+| `ai/note-taking/texas/index` | record |
+| `ai/policy/index` | record |
+| `ai/who-pays/index` | record |
 | `bills/[slug]/index` | record |
 | `bills/family/index` | story |
 | `bills/index` | directory |

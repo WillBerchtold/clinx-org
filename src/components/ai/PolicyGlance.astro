@@ -1,0 +1,37 @@
+---
+/**
+ * The whole job on one screen: ten decisions in four stages, each with its two rules side by side. A filled
+ * square stands on the side we suggest. Each row opens its decision. The words say the same as the squares.
+ */
+import { DECISIONS, STAGES, anchorOf } from '../../lib/ai-policy';
+---
+
+<nav class="pg-glance" id="decisions" aria-labelledby="decisions-h" tabindex="-1">
+  <div class="pg-glance-top">
+    <h2 id="decisions-h">Ten decisions, in order</h2>
+    <p aria-hidden="true">Stricter rule</p>
+    <p aria-hidden="true">Looser rule</p>
+  </div>
+  <div class="pg-glance-body">
+    {STAGES.map((s) => (
+      <section aria-labelledby={`stage-${s.from}`}>
+        <div class="pg-stage"><h3 id={`stage-${s.from}`}>{s.title}</h3>{s.say && <p>{s.say}</p>}</div>
+        <ol start={s.from}>
+          {DECISIONS.slice(s.from - 1, s.to).map((d) => (
+            <li>
+              <a href={`#${anchorOf(d)}`}>
+                <b>{d.n}</b>
+                <strong>{d.question}</strong>
+                {(['stricter', 'looser'] as const).map((side) => (
+                  <span class:list={['pg-pick', { on: d.suggest === side }]}>
+                    <i aria-hidden="true" /><span class="visually-hidden">{side === 'stricter' ? ' Stricter: ' : ' Looser: '}</span>{d[side].short}{d.suggest === side && <span class="visually-hidden"> (we suggest this)</span>}
+                  </span>
+                ))}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))}
+  </div>
+</nav>

@@ -1,0 +1,41 @@
+---
+/**
+ * One row of a contract or a law read closely: what it does in plain words, its own words, and where they
+ * stand. Words the quotation leaves out are marked by "…" and come back, in their place, when the reader
+ * ticks the box. With `fold`, a small screen shows the heading and the section until the row is opened.
+ * No script is involved, and a browser that cannot do it shows every word.
+ */
+import type { Piece } from '../../lib/ai-samples';
+import Words from './Words.astro';
+
+interface Props {
+  id?: string;
+  title: string;
+  words: readonly Piece[];
+  at: string;
+  /** The document, when the page names it nowhere else. */
+  href?: string;
+  /** A line in our words under the quotation. */
+  note?: string;
+  /** Where the row was opened from. */
+  back?: { href: string; label: string };
+  level?: 3 | 4;
+  /** Closed on a small screen until it is opened. */
+  fold?: boolean;
+}
+const { id, title, words, at, href, note, back, level = 3, fold = false } = Astro.props;
+const H = `h${level}` as 'h3' | 'h4';
+---
+
+<div class:list={['ai-term', { 'is-fold': fold }]} id={id} tabindex={id ? -1 : undefined}>
+  {fold && <label class="ai-fold"><input type="checkbox" aria-label={`Open: ${title}`} /></label>}
+  <div class="ai-term-say">
+    <H>{title}</H>
+    {back && <a class="ai-term-back" href={back.href}>{back.label}</a>}
+  </div>
+  <div class="ai-term-words">
+    <Words words={words} />
+    {note && <p>{note}</p>}
+  </div>
+  <p class="ai-term-at">{href ? <a href={href}>{at}</a> : at}</p>
+</div>

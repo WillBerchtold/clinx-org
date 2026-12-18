@@ -1,0 +1,24 @@
+---
+/** The end of a page in "AI in Healthcare": the pieces to read next, the way back to the front page and what the page is not. */
+import KLinks from '../kit/KLinks.astro';
+import KNoted from '../kit/KNoted.astro';
+import KSection from '../kit/KSection.astro';
+import { PIECES, type PieceKey } from '../../lib/ai-section';
+
+interface Props {
+  next: readonly Exclude<PieceKey, 'front'>[];
+  /** Left out where the page says it at its top. */
+  legal?: boolean;
+}
+const { next, legal = true } = Astro.props;
+const rows = [...next, 'front' as const].map((k) => PIECES[k]);
+---
+
+<KSection id="next" title="Read next">
+  {legal ? (
+    <KNoted>
+      <KLinks label="More in this section" rows={rows} />
+      <Fragment slot="note">This is not legal or medical advice.<slot /></Fragment>
+    </KNoted>
+  ) : <KLinks label="More in this section" rows={rows} />}
+</KSection>

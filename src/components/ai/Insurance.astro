@@ -1,0 +1,23 @@
+---
+/** Three kinds of claim against three kinds of cover: where to ask first, and where the answer is open. */
+import { COVERS, FACTS, INSURANCE, SOURCES, factHref } from '../../lib/ai-who-pays';
+---
+
+<div class="ai-cover" role="table" aria-label="Which cover to ask about for each kind of claim">
+  <div class="ai-cover-row is-head" role="row">
+    <span role="columnheader">The claim</span>
+    {COVERS.map((c) => <span role="columnheader">{c}</span>)}
+  </div>
+  {INSURANCE.map((r) => (
+    <div class="ai-cover-row" role="row">
+      <h3 role="rowheader">{r.claim}</h3>
+      {r.asks.map((a, i) => (
+        <div class={`ai-cover-cell is-${a.mark}`} role="cell">
+          <span aria-hidden="true">{COVERS[i]}</span>
+          <b>{a.say}</b>
+          {a.more && <p>{a.more}{a.fact && <> <a href={factHref(FACTS[a.fact])}>{SOURCES[FACTS[a.fact].source].short}{FACTS[a.fact].page ? `, ${FACTS[a.fact].at}` : ''}</a></>}</p>}
+        </div>
+      ))}
+    </div>
+  ))}
+</div>

@@ -1,0 +1,84 @@
+---
+/** "Your first AI policy", a guide in "AI in Healthcare", drawn from src/lib/ai-policy/. */
+import '../../../styles/ai.css';
+import '../../../styles/ai-policy.css';
+import Wordmark from '../../../components/Wordmark.astro';
+import KPage from '../../../components/kit/KPage.astro';
+import KSection from '../../../components/kit/KSection.astro';
+import Onward from '../../../components/ai/Onward.astro';
+import PolicyDecision from '../../../components/ai/PolicyDecision.astro';
+import PolicyGlance from '../../../components/ai/PolicyGlance.astro';
+import PolicyWording from '../../../components/ai/PolicyWording.astro';
+import { DECISIONS, PUBLISHED } from '../../../lib/ai-policy';
+
+const DEFINITION = 'In this policy, AI means software that writes text, listens, or gives scores or suggestions from the information it is given. Note-takers, chatbots, writing assistants and risk scores are AI, whatever they are called. Ordinary spell-check and fixed alerts, like a drug-allergy warning, are not, unless the AI lead says so. The AI lead is the person our clinic has named to look after this policy. If you are not sure whether a tool counts as AI, ask the AI lead.';
+const LEFT_OUT: readonly { title: string; say: string; link?: { label: string; href: string } }[] = [
+  { title: 'Your state’s recording law', say: 'States differ, and some ask for everyone’s consent. We name only laws we read in their own text. That leaves out most states.' },
+  { title: 'Medicare and billing law', say: 'This guide does not cover the rules on signing records or on false claims.', link: { label: 'What the False Claims Act says', href: '/ai/who-pays/#ways' } },
+  { title: 'Substance use treatment records', say: 'Records from a federally assisted substance use program have their own federal rule (42 CFR part 2). We did not read it for this guide. Ask your lawyer before an AI tool hears or handles those visits.' },
+  { title: 'A patient consent form', say: 'That is a legal document. Ask your lawyer for one that fits your state.' },
+  { title: 'Discipline', say: 'No sample says what happens to staff who break a rule. Your usual rules and your state’s employment law cover that.' },
+  { title: 'Chat tools that act as a therapist', say: 'We did not study the rules for these. If you offer one, start with your lawyer.' },
+];
+---
+
+<KPage
+  type="record"
+  alone
+  title="Your first AI policy"
+  crumbs={[{ name: 'AI in Healthcare', path: '/ai/' }, { name: 'Your first AI policy', path: '/ai/policy/' }]}
+  description="Ten decisions for a clinic writing its first AI policy, each with a stricter and a looser rule, sample wording and the law behind it."
+>
+  <div slot="head" class="pg-head" data-k-part="head">
+    <p class="pg-mast pg-print"><Wordmark /><span>clinx.org · Read 17 December 2026</span></p>
+    <nav class="kicker" aria-label="You are here"><span class="dot" aria-hidden="true"></span><a href="/ai/">AI in Healthcare</a><span class="sep" aria-hidden="true">/</span><span>Policy guide</span></nav>
+    <div class="pg-title">
+      <h1>Your first AI policy</h1>
+      <p class="k-why" data-k-why>Ten decisions a clinic has to make about AI. Each comes with two rules to choose between, what each one costs, and wording for staff.</p>
+    </div>
+    <div class="pg-limits">
+      <p>This is sample wording for staff rules, not a legal form. Using it does not make a clinic compliant. Have your own lawyer or compliance lead review it.</p>
+      <p class="pg-sample" data-k-reader>For the person at a small clinic who was told to write one.</p>
+    </div>
+    <PolicyGlance />
+    <div class="pg-key">
+      <p><span class="pg-pick on"><i aria-hidden="true"></i>The rule we suggest</span> <span class="pg-pick"><i aria-hidden="true"></i>The other choice</span> <span>Decision 7 has no pick: either can be right.</span></p>
+      <button type="button" hidden data-print data-k-control>Print the guide</button>
+    </div>
+  </div>
+
+  <section class="pg-start" aria-labelledby="start-h" id="start" data-k-part="section">
+    <div class="pg-ask">
+      <h2 id="start-h">Before the first decision</h2>
+      <p>Name one person to own the policy. We call them the AI lead. In a small clinic it is often the compliance or privacy officer. Then say what you mean by AI, by what the tool does. Labels change, and some software will not call itself AI at all.</p>
+    </div>
+    <PolicyWording label="opening wording" title="Sample wording to open the policy" text={DEFINITION} />
+  </section>
+
+  {DECISIONS.map((d) => <PolicyDecision decision={d} />)}
+
+  <KSection id="left-out" title="What this guide leaves out" point="Take these to your lawyer along with your draft.">
+    <dl class="pg-rows">
+      {LEFT_OUT.map((r) => <div><dt>{r.title}</dt><dd>{r.say}{r.link && <> <a href={r.link.href}>{r.link.label}</a></>}</dd></div>)}
+    </dl>
+  </KSection>
+
+  <KSection id="published" title="Policies and guides from others" point="We read each of these and used none of their wording. If one fits your clinic better than this guide does, use it.">
+    <ol class="pg-rows pg-published">
+      {PUBLISHED.map((p) => (
+        <li id={p.id}>
+          <div><h3><a href={p.href}>{p.title}</a></h3><p>{p.who}</p></div>
+          <div class="pg-good"><p>{p.good}</p><p class="pg-url" data-k-quoted>{p.href}</p></div>
+          <p class="pg-read">{p.date}. {p.length}.</p>
+        </li>
+      ))}
+    </ol>
+    <p class="k-note">All read 17 December 2026. The American Medical Association, the Coalition for Health AI and The Doctors Company also publish material on AI policies. Those are still to be read, so we do not describe them.</p>
+  </KSection>
+
+  <Onward next={['pays', 'labels']} legal={false} />
+</KPage>
+
+<script>
+  import '../../../scripts/copy-wording';
+</script>

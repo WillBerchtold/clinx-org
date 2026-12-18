@@ -1,0 +1,473 @@
+/*
+  "Who pays when AI goes wrong?" (src/pages/ai/who-pays/). It stands on ai.css and the kit, and the
+  same rules hold: spacing, corners and colours are tokens, and a parent's gap sets the distance between blocks.
+*/
+
+/* ---------- Who steps in: the names stand on the side the terms put them ---------- */
+
+.ai-carry {
+  --cols: minmax(0, 1.15fr) minmax(0, 0.85fr) minmax(0, 1fr);
+  border-radius: var(--r-lg);
+  background: var(--band);
+  color: var(--band-muted);
+}
+.ai-carry-top,
+.ai-carry li {
+  display: grid;
+  grid-template-columns: var(--cols);
+  padding: 0 var(--s6);
+}
+.ai-carry-top {
+  align-items: end;
+  padding-top: var(--s6);
+}
+.ai-carry-top h3 {
+  max-width: 20ch;
+  padding-bottom: var(--s4);
+  color: var(--band-ink);
+  font-size: 1.375rem;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+.ai-carry-top p {
+  align-self: stretch;
+  align-content: end;
+  padding: 0 var(--s5) var(--s4);
+  font-size: var(--text-sm);
+}
+.ai-carry ul {
+  padding: 0;
+  list-style: none;
+}
+.ai-carry li > * {
+  border-top: 1px solid var(--band-line);
+}
+.ai-carry h4 {
+  margin: 0;
+  align-content: center;
+  padding: var(--s5) var(--s5) var(--s5) 0;
+  color: var(--band-ink);
+  font: 600 1.0625rem / 1.4 var(--body);
+  letter-spacing: 0;
+  text-wrap: pretty;
+}
+.ai-carry li p {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: baseline;
+  gap: var(--s1) var(--s4);
+  padding: var(--s5);
+}
+.ai-carry li p span {
+  display: none;
+}
+.ai-carry li b {
+  font-weight: 500;
+}
+/* The seam between the two sides. */
+.ai-carry-top p + p,
+.ai-carry li .ai-carry-no {
+  border-left: 2px solid var(--band-ink);
+}
+.ai-carry li .ai-carry-yes b {
+  color: var(--band-accent);
+  font: 650 1.625rem / 1.2 var(--display);
+  letter-spacing: -0.02em;
+}
+.ai-carry li .ai-carry-yes.is-none b {
+  color: var(--band-ink);
+}
+/* The other direction crosses the seam: no maker stands on the far side of it. */
+.ai-carry li.is-back {
+  padding-bottom: var(--s3);
+}
+.ai-carry li.is-back > * {
+  border-top-color: var(--band-ink);
+}
+.ai-carry li.is-back p {
+  display: block;
+  grid-column: 2 / -1;
+  align-content: center;
+}
+.ai-carry li.is-back b {
+  margin-right: var(--s2);
+}
+.ai-carry a {
+  color: var(--band-accent);
+}
+
+/* ---------- The website beside the contract: two sheets joined at a seam ---------- */
+
+.ai-pairs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s6);
+}
+.ai-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+  gap: var(--s4) var(--s6);
+  scroll-margin-top: var(--s5);
+}
+.ai-pair-say {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+}
+.ai-pair-say p {
+  color: var(--accent);
+  font-weight: 600;
+}
+.ai-pair-say .ai-pair-scope {
+  margin-top: var(--s2);
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  line-height: 1.5;
+}
+.ai-pair-say h3 {
+  font-size: 1.375rem;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.ai-sheets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  overflow: hidden;
+}
+.ai-sheet {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s4);
+  padding: var(--s5);
+}
+.ai-sheet.is-site {
+  background: var(--accent-wash);
+}
+.ai-sheet.is-terms {
+  border-left: 2px solid var(--ink);
+}
+.ai-sheet-of {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--s4);
+  width: 100%;
+  font-size: var(--text-sm);
+}
+.ai-sheet-of b {
+  font-weight: 600;
+}
+.ai-sheet blockquote {
+  margin: 0;
+  font-size: 1.1875rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.ai-sheet mark {
+  background: none;
+  color: inherit;
+  font-weight: 650;
+}
+.ai-pair-notes {
+  display: grid;
+  grid-column: 2;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+.ai-pair-notes > div {
+  padding: 0 var(--s5);
+}
+.ai-pair-notes dt {
+  font-weight: 600;
+}
+.ai-pair-notes dd {
+  margin: 0;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+@supports selector(:has(a)) {
+  .ai-sheet:has(.ai-more input:checked) .ai-cut {
+    display: inline;
+    text-decoration: underline dotted var(--muted);
+    text-underline-offset: 0.25em;
+  }
+  .ai-sheet:has(.ai-more input:checked) .ai-gap {
+    display: none;
+  }
+}
+
+/* ---------- Which insurance to ask ---------- */
+
+.ai-cover {
+  border-top: 1px solid var(--ink);
+}
+.ai-cover-row {
+  display: grid;
+  grid-template-columns: minmax(0, 13rem) repeat(3, minmax(0, 1fr));
+  gap: var(--s2);
+  padding: var(--s2) 0;
+  border-bottom: 1px solid var(--line);
+}
+.ai-cover-row.is-head {
+  align-items: end;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.ai-cover-row.is-head span + span {
+  padding: 0 var(--s4);
+}
+.ai-cover h3 {
+  padding: var(--s4) var(--s4) var(--s4) 0;
+  font: 600 1.0625rem / 1.4 var(--body);
+  letter-spacing: 0;
+}
+.ai-cover-cell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  padding: var(--s4);
+  border-radius: var(--r-sm);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+.ai-cover-cell > span {
+  display: none;
+}
+.ai-cover-cell b {
+  font-weight: 600;
+  font-size: 1.0625rem;
+}
+.ai-cover-cell.is-start {
+  background: var(--accent-wash);
+}
+.ai-cover-cell.is-start b {
+  color: var(--accent);
+}
+.ai-cover-cell.is-open {
+  outline: 1px dashed var(--muted);
+  outline-offset: -1px;
+}
+.ai-cover-cell.is-none {
+  color: var(--muted);
+}
+.ai-cover-cell.is-none b {
+  font-weight: 400;
+  font-size: var(--text-sm);
+}
+
+/* ---------- Health centers: the reasons on both sides ---------- */
+
+.ai-centers {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s5);
+  scroll-margin-top: var(--s5);
+}
+.ai-centers h3,
+.ai-unseen h3 {
+  font-size: 1.375rem;
+  letter-spacing: -0.02em;
+}
+.ai-reasons section {
+  grid-row: auto;
+  grid-template-rows: max-content 1fr;
+}
+.ai-reasons h4 {
+  margin: 0;
+  font: 600 1.125rem / 1.35 var(--body);
+}
+.ai-reasons ul,
+.ai-unseen ul {
+  padding: 0;
+  list-style: none;
+}
+.ai-reasons li {
+  padding: var(--s4) 0;
+  border-top: 1px solid var(--line);
+  text-wrap: pretty;
+}
+.ai-reasons li a {
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+/* ---------- What would prove us wrong ---------- */
+
+.ai-tests {
+  margin: 0;
+  border-top: 1px solid var(--ink);
+}
+.ai-tests > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s2) var(--s6);
+  padding: var(--s4) 0;
+  border-bottom: 1px solid var(--line);
+}
+.ai-tests dt {
+  font-weight: 600;
+}
+.ai-tests dd {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: var(--s4);
+  margin: 0;
+}
+.ai-tests dd b {
+  color: var(--muted);
+  font-weight: 600;
+}
+.ai-tests dd .is-found {
+  color: var(--accent);
+}
+.ai-unseen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s4) var(--s6);
+}
+
+/* ---------- This week ---------- */
+
+.ai-steps {
+  padding: 0;
+  counter-reset: step;
+  list-style: none;
+}
+.ai-steps li {
+  position: relative;
+  padding: var(--s4) 0 var(--s4) var(--s6);
+  border-top: 1px solid var(--line);
+  counter-increment: step;
+}
+.ai-steps li:first-child {
+  border-top-color: var(--ink);
+}
+.ai-steps li::before {
+  position: absolute;
+  left: 0;
+  color: var(--accent);
+  font-weight: 600;
+  content: counter(step);
+}
+
+/* ---------- Narrower windows ---------- */
+
+@media (max-width: 68rem) {
+  .ai-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ai-pair-notes {
+    grid-column: 1;
+  }
+}
+@media (max-width: 54rem) {
+  .ai-carry li,
+  .ai-cover-row,
+  .ai-tests > div,
+  .ai-unseen {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ai-carry-top {
+    display: block;
+    padding: var(--s5) var(--s4) 0;
+  }
+  .ai-carry-top p,
+  .ai-cover-row.is-head {
+    display: none;
+  }
+  .ai-carry li {
+    gap: var(--s3);
+    margin: 0 var(--s4);
+    padding: var(--s4) 0;
+    border-top: 1px solid var(--band-line);
+  }
+  .ai-carry li > *,
+  .ai-carry li p,
+  .ai-carry li .ai-carry-no {
+    padding: 0;
+    border: 0;
+  }
+  /* "None of the five" already says it, and a small screen has no second column to fill. */
+  .ai-carry li .is-none + .ai-carry-no,
+  .ai-cover-cell.is-none {
+    display: none;
+  }
+  .ai-carry li p span {
+    display: block;
+    width: 100%;
+    font-size: var(--text-sm);
+  }
+  .ai-carry li.is-back {
+    border-top-color: var(--band-ink);
+  }
+  .ai-carry li.is-back p {
+    grid-column: 1;
+  }
+  .ai-carry li.is-back b {
+    display: block;
+  }
+  .ai-carry li:last-child {
+    padding-bottom: var(--s5);
+  }
+  .ai-pairs {
+    gap: var(--s5);
+  }
+  .ai-cover-row {
+    padding: var(--s4) 0;
+  }
+  .ai-cover h3 {
+    padding: 0 0 var(--s2);
+  }
+  .ai-cover-cell > span {
+    display: block;
+  }
+}
+@media (max-width: 41rem) {
+  .ai-sheets,
+  .ai-pair-notes {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s3);
+  }
+  .ai-sheets {
+    gap: 0;
+  }
+  .ai-sheet {
+    padding: var(--s4);
+  }
+  .ai-sheet.is-terms {
+    border-top: 2px solid var(--ink);
+    border-left: 0;
+  }
+  .ai-pair-notes > div {
+    padding: 0;
+  }
+  .ai-tests dd {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+
+/* The limit, in full, needs the most room. */
+@media (min-width: 54.01rem) {
+  #answers col:first-child {
+    width: 22%;
+  }
+  #answers col:nth-child(2) {
+    width: 52%;
+  }
+  #limits col:first-child {
+    width: 15%;
+  }
+  #limits col:nth-child(2) {
+    width: 29%;
+  }
+}

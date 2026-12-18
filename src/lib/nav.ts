@@ -12,8 +12,18 @@ export interface NavGroup {
   home?: string;
 }
 
-/** The main menu. 340B is a group: the Scorecard, the state laws, the bills, the federal notices, the calendar and the rebate pilot sit side by side under it. Health centers is the second group: the records, the funding calendar, the shortage areas, and how Medicare and Medicaid pay. */
+/** The main menu. AI in Healthcare is the first group: the investigation, the policy guide, the tool labels and the first answer by state. 340B is a group: the Scorecard, the state laws, the bills, the federal notices, the calendar and the rebate pilot sit side by side under it. Health centers is the second group: the records, the funding calendar, the shortage areas, and how Medicare and Medicaid pay. */
 export const NAV: readonly (NavLink | NavGroup)[] = [
+  {
+    label: 'AI in Healthcare',
+    home: '/ai/',
+    items: [
+      { href: '/ai/who-pays/', label: 'Who pays when AI goes wrong?', note: 'What contracts, court papers and insurance rules say' },
+      { href: '/ai/policy/', label: 'Your first AI policy', note: 'Ten decisions for a clinic, with sample wording for staff' },
+      { href: '/ai/#labels', label: 'Tool labels', note: 'Five AI note-takers’ public terms and trials, each in the same form' },
+      { href: '/ai/note-taking/texas/', label: 'Note-taking in Texas', note: 'Whether the law says to tell the patient' },
+    ],
+  },
   {
     label: '340B',
     items: [

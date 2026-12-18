@@ -92,6 +92,13 @@ const PRINTED_LABELS = [
   { page: '/scorecard/me/index.html', phrase: 'top 3' },
   // The data dictionary (shown on /data/) describes Maine's hospital count as the hospitals with the NDC "in their top three".
   { page: '/data/index.html', phrase: 'in their top three' },
+  // The investigation quotes the makers' websites word for word.
+  { page: '/ai/who-pays/index.html', phrase: 'uses industry best practices' },
+  { page: '/ai/who-pays/index.html', phrase: 'meets the highest standards' },
+  // A tool label quotes the maker's terms word for word, with any words it leaves out shown on request. Abridge's
+  // section 15(e) says it will pay "the highest of the following", which the label leaves out of the quotation.
+  { page: '/ai/labels/abridge/index.html', phrase: 'Abridge will pay you the highest of the following:' },
+  { page: '/ai/labels/abridge/index.html', phrase: 'pay the award, its last offer or $1,000, whichever is highest' },
 ];
 // A bill's own words (its title, the passage quoted from its text, its latest step, its sponsor) are shown as the
 // legislature printed them on the bills pages. Where one of them holds a word this check bans, exactly that text is

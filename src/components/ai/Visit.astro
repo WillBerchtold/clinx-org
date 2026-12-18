@@ -1,0 +1,27 @@
+---
+/**
+ * One visit drawn as a line, from the first call to the insurer's decision. Each stop is a place AI can turn
+ * up: what it does there, then one thing we know, with its source. On a phone the line runs down the page.
+ */
+import { VISIT, sourceOf } from '../../lib/ai-front';
+---
+
+<section class="ai-visit" aria-labelledby="visit" data-k-part="figure-plain">
+  <h2 id="visit">One visit, six places AI can turn up</h2>
+  <ol>
+    {VISIT.map((s, i) => {
+      const first = s.when !== VISIT[i - 1]?.when;
+      const last = s.when !== VISIT[i + 1]?.when;
+      return (
+        <li class:list={{ 'is-first': first, 'is-last': last }}>
+          {first && <p class="ai-visit-when">{s.when}</p>}
+          <h3>{s.place}</h3>
+          <p class="ai-visit-does">{s.does}</p>
+          <p class="ai-visit-know"><b>{s.figure}</b> {s.say}</p>
+          <a href={sourceOf(s.fact).href}>{sourceOf(s.fact).short}</a>
+        </li>
+      );
+    })}
+  </ol>
+  <p class="ai-visit-foot"><b>Your visit may have none of these, or all six.</b> We have not measured how common each one is.</p>
+</section>

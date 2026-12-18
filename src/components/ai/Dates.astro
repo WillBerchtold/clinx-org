@@ -1,0 +1,59 @@
+---
+/**
+ * What changed and what is next: the dates on one line, drawn to scale, with the day the pages were read
+ * marked on it, and under it the two lists. A narrow window drops the line and keeps the lists. What each date
+ * changes opens below them.
+ */
+import KMore from '../kit/KMore.astro';
+import KMoreList from '../kit/KMoreList.astro';
+import { CHANGES, READ_ON, dayOf } from '../../lib/ai-samples';
+
+const first = Date.UTC(2026, 5, 1);
+const last = Date.UTC(2027, 3, 10);
+const WIDTH = 1120;
+const at = (iso: string): number => Math.round(((Date.parse(iso) - first) / (last - first)) * WIDTH * 10) / 10;
+const months = Array.from({ length: 11 }, (_, i) => new Date(Date.UTC(2026, 5 + i, 1))).map((d) => ({
+  x: at(d.toISOString().slice(0, 10)),
+  name: d.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' }),
+  year: d.getUTCMonth() === 0 || (d.getUTCMonth() === 5 && d.getUTCFullYear() === 2026) ? d.getUTCFullYear() : undefined,
+}));
+const now = at(READ_ON);
+const groups = [
+  { id: 'changed', title: 'Changed', items: CHANGES.filter((c) => c.date <= READ_ON) },
+  { id: 'next', title: 'Next', items: CHANGES.filter((c) => c.date > READ_ON) },
+];
+---
+
+<div class="ai-dates">
+  <svg class="ai-dates-line" viewBox={`0 0 ${WIDTH} 84`} aria-hidden="true" focusable="false">
+    <path class="past" d={`M0 40H${now}`} /><path class="ahead" d={`M${now} 40H${WIDTH}`} />
+    {months.map((m) => (
+      <g>
+        <path class="month" d={`M${m.x} 40v8`} />
+        <text x={m.x} y="66">{m.name}{m.year && <tspan class="year">{` ${m.year}`}</tspan>}</text>
+      </g>
+    ))}
+    <path class="now" d={`M${now} 8V52`} />
+    <text class="now-say" x={now - 10} y="18" text-anchor="end">Read 17 December</text>
+    {CHANGES.map((c) => <rect class={c.date <= READ_ON ? 'done' : 'due'} x={at(c.date) - 4} y="30" width="8" height="20" />)}
+  </svg>
+  {groups.map((g) => (
+    <section class={`ai-dates-list is-${g.id}`} aria-labelledby={`dates-${g.id}`}>
+      <h3 id={`dates-${g.id}`}>{g.title}</h3>
+      <ol>
+        {g.items.map((c) => (
+          <li>
+            <time datetime={c.date}>{dayOf(c.date)}</time>
+            <h4>{c.title}</h4>
+            <a href={c.href}>{c.src}</a>
+          </li>
+        ))}
+      </ol>
+    </section>
+  ))}
+</div>
+<KMoreList>
+  <KMore title="What each of these dates changes" meta={`${new Set(CHANGES.map((c) => c.date)).size} dates`}>
+    <dl class="ai-dates-say">{CHANGES.map((c) => <div><dt>{dayOf(c.date)}</dt><dd><b>{c.title}.</b> {c.say}</dd></div>)}</dl>
+  </KMore>
+</KMoreList>

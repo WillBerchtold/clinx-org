@@ -1,0 +1,31 @@
+---
+/** Who steps in when an outside claim arrives: each maker's name stands on the side its published terms put it. */
+import { MAKERS, type Maker } from '../../lib/ai-samples';
+import { CLAIMS } from '../../lib/ai-who-pays';
+
+const makers = (Object.keys(MAKERS) as Maker[]).sort();
+const sides = ['Promise to cover the clinic', 'Make no such promise'] as const;
+---
+
+<section class="ai-carry" aria-labelledby="carry">
+  <div class="ai-carry-top">
+    <h3 id="carry">If a claim comes from outside, what do the terms do?</h3>
+    {sides.map((s) => <p aria-hidden="true">{s}</p>)}
+  </div>
+  <ul>
+    {CLAIMS.map((c) => {
+      const not = makers.filter((m) => !c.by.includes(m));
+      return (
+        <li>
+          <h4>{c.title}</h4>
+          <p class:list={['ai-carry-yes', { 'is-none': c.by.length === 0 }]}><span>{sides[0]}</span>{c.by.length === 0 ? <b>None of the five</b> : c.by.map((m) => <b>{m}</b>)}</p>
+          <p class="ai-carry-no"><span>{sides[1]}</span>{not.map((m) => <b>{m}</b>)}</p>
+        </li>
+      );
+    })}
+    <li class="is-back">
+      <h4>The other way round: someone sues the maker</h4>
+      <p class="ai-carry-yes is-none"><b>All five</b> have the clinic or the clinician cover the maker for some claims. <a href="/ai/labels/nabla/#five">See how far each one reaches</a></p>
+    </li>
+  </ul>
+</section>

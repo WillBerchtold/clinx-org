@@ -205,6 +205,7 @@ export const ROADMAP: readonly { id: 'launch' | 'now' | 'later'; title: string; 
   {
     id: 'now', title: 'Being worked on', say: 'Research has started.',
     pieces: [
+      { ask: 'State-by-state guides', say: 'What each state’s law says about telling patients, consent, recording and AI in coverage decisions, and what is pending.' },
       { ask: 'What applies to us?', say: 'Pick a use and a state. The answer will cover every state, and say where a state has no law on it.' },
       { ask: 'What happened to that law?', say: 'Laws, bills and federal rules in one record, followed after they are signed.' },
     ],

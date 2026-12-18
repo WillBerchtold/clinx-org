@@ -135,7 +135,7 @@ export const QUESTIONS: readonly Question[] = [
   {
     id: 'pays', ask: 'Who pays when it goes wrong?', short: 'Who pays for mistakes?',
     answer: 'We read the public terms of five makers of AI note-takers, and the second agreement three of them post. None promises to defend or repay a clinic over a wrong note.',
-    say: `The five are Abridge, Freed, Heidi, Nabla and Suki. Three of them post a second agreement for clinics, and we read those too, with each maker’s privacy policy and the privacy agreement (BAA) of the four that publish one. The label pages quote ${QUOTED} clauses, each matched to a saved copy.${CHOSEN ? ` ${CHOSEN}` : ''} This is a finding about these five makers’ public documents, not about the market. A negotiated contract may differ, and the facts, state law or a court can still shift the cost.`,
+    say: `The five are Abridge, Freed, Heidi, Nabla and Suki. Three of them post a second agreement for clinics, and we read those too, with each maker’s privacy policy and the privacy agreement (BAA) of four of them. The label pages quote ${QUOTED} clauses, each matched to a saved copy.${CHOSEN ? ` ${CHOSEN}` : ''} This is a finding about these five makers’ public documents, not about the market. A negotiated contract may differ, and the facts, state law or a court can still shift the cost.`,
     facts: ['Q15', 'Q16'], gap: `We searched court opinions and dockets open to the public, and read ${COURT_PAPERS} court documents. None is a decided U.S. malpractice case in which AI caused the harm. We did not search every state court.`,
     more: { label: 'Read the investigation', href: '/ai/who-pays/' }, exhibit: 'five',
   },

@@ -128,7 +128,7 @@ export const SUKI: Label = {
           {
             id: 'tsa-10', title: 'Has the customer defend Suki, including over patient data it should not have shared', at: 'Services agreement 10',
             words: ['Customer will ', { mark: 'defend Suki' }, ' against any claim, demand, suit or proceeding made or brought by a third party: (i) alleging that any Customer Data infringes or misappropriates third party’s rights, including intellectual property rights, (ii) arising from use of the Suki Technology in violation of these Terms, an Order or applicable law'],
-            note: 'The list ends with a third case: a claim “that Customer improperly disclosed PHI to Suki”. Suki also promises a defense against infringement claims, as in the terms of service. This agreement gives no time for reporting a breach of patient data. It says a BAA is “incorporated herein”. Suki’s BAA, saved separately, names this services agreement as the one it serves, and gives no time for reporting a breach either.',
+            note: 'The list ends with a third case: a claim “that Customer improperly disclosed PHI to Suki”. Suki also promises a defense against infringement claims, as in the terms of service. This agreement gives no time for reporting a breach of patient data. It says a BAA is “incorporated herein”. Suki’s BAA, saved separately, says it serves “a Technology Services Agreement”, the title of this agreement, and gives no time for reporting a breach either.',
           },
         ],
       },
@@ -155,9 +155,8 @@ export const SUKI: Label = {
         id: 'data-a', title: 'The clinic’s data',
         rows: [
           { dt: 'What Suki may do with it', dd: 'Run and improve the service, and use it for “training of acoustic models and other models, tools and algorithms”. The terms do not require that it be de-identified first.', at: 'Section 4.1' },
-          { dt: 'What protects it', dd: 'A separate BAA. It lets Suki use patient data “only” as necessary to perform the services under its services agreement, and use de-identified data “for any legal purpose”. It does not mention training.', at: 'Section 2.4; BAA 4(a), 4(f)' },
+          { dt: 'What protects it', dd: 'A separate BAA. It lets Suki use patient data “only” as necessary to perform the services under its services agreement, and also for its own management and legal duties; it lets Suki use de-identified data “for any legal purpose”, and “engage Subcontractors located outside the United States in connection with the Services”. It does not mention training.', at: 'Section 2.4; BAA 4(a), 4(d), 4(f), 4(g)' },
           { dt: 'When the contract ends', dd: 'Suki certifies destruction of patient data, unless that is not reasonably practical. The BAA says return or destroy, including copies held by subcontractors.', at: 'Section 8.3; BAA 5(d)(i)' },
-          { dt: 'Where it may be handled', dd: 'The BAA lets Suki “engage Subcontractors located outside the United States in connection with the Services”.', at: 'BAA 4(g)' },
         ],
       },
       {
@@ -169,7 +168,7 @@ export const SUKI: Label = {
         ],
       },
     ],
-    note: ['The terms say the clinic “exclusively owns” its customer data. Suki’s BAA limits patient data to what the services require and does not mention training; it serves the 2022 services agreement, not these terms. Suki may also compile usage figures “for Suki’s internal use and other purposes”. Source: ', { a: 'Suki Terms of Service', href: TERMS }, ', sections 2, 4 and 8.'],
+    note: ['The terms say the clinic “exclusively owns” its customer data. Suki’s BAA limits patient data to what the services require, Suki’s own management and legal duties and a few other listed uses, and does not mention training; it says it serves “a Technology Services Agreement”, the title of the 2022 agreement, and does not name these terms. Suki may also compile usage figures “for Suki’s internal use and other purposes”. Source: ', { a: 'Suki Terms of Service', href: TERMS }, ', sections 2, 4 and 8.'],
   },
   missing: {
     looked: ['A date on the terms of service', 'Which customers are on the services agreement of 2022', 'In these terms or the BAA, a time limit for reporting a breach of patient data', 'In these terms, which courts hear a dispute, or any arbitration'],

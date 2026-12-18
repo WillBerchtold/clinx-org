@@ -15,8 +15,8 @@ export type Maker = keyof typeof MAKERS;
 
 /**
  * The contracts the labels set side by side: the five above and two more. Sunoh.ai's is eClinicalWorks'
- * addendum for its AI products. athenaAmbient's are two county buyers' copies of athenahealth's services
- * agreement; the first is the address here, and an answer shows both where they differ.
+ * addendum for its AI products. athenaAmbient's are the copies of athenahealth's services
+ * agreement in two county board packets; the first is the address here, and an answer shows both where they differ.
  */
 export const COMPARED = {
   ...MAKERS,
@@ -102,7 +102,7 @@ export const QUESTIONS: readonly { side: 'clinic' | 'maker'; title: string; shor
       Heidi: { yes: true, at: 'Section 12.3', words: 'each party’s total aggregate liability arising out of or in connection with these Terms is limited to …' },
       Suki: { yes: true, at: 'Section 7', words: 'Except for a party’s indemnification obligations under Section 6 or a breach of confidentiality or the License Restrictions, under no legal theory … will either party be liable to the other …' },
       'Sunoh.ai': { yes: false, at: 'Limitation of Liability', words: '… no liability for any damages or losses arising from the use of AI Products, including any errors, defects, or other issues.' },
-      athenaAmbient: { yes: false, at: 'Gunnison 8(g)', words: 'each Party’s cumulative, aggregate liability … will not exceed the total amount paid (or, with respect to Client’s liability to Athena, the total amount paid and due and payable) by Client to Athena in the 12 months before such claim arose.', also: { at: 'Johnston 8(g)', words: 'Athena’s cumulative, aggregate liability … will not exceed the total amount paid by Client to Athena in the 12 months before such claim arose …' } },
+      athenaAmbient: { yes: false, at: 'Johnston 8(g)', words: 'Athena’s cumulative, aggregate liability … will not exceed the total amount paid by Client to Athena in the 12 months before such claim arose …', also: { at: 'Gunnison 8(g) limits both sides', words: 'each Party’s cumulative, aggregate liability … will not exceed the total amount paid (or, with respect to Client’s liability to Athena, the total amount paid and due and payable) by Client to Athena in the 12 months before such claim arose.' } },
     },
   },
 ];

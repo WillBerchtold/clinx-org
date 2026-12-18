@@ -13,10 +13,10 @@ const DESCRIPTION = 'https://www.athenahealth.com/sites/default/files/media_docs
 export const ATHENAAMBIENT: Label = {
   slug: 'athenaambient',
   name: 'athenaAmbient',
-  title: 'athenaAmbient: what two county buyers’ contracts say',
+  title: 'athenaAmbient: what athenahealth’s agreement says in two county board packets',
   kind: 'AI note-taker',
   maker: 'athenahealth, Inc.',
-  terms: 'Two county buyers’ contracts, 2024 and 2025',
+  terms: 'Two county board packets, 2024 and 2025',
   read: '17 December 2026',
   description: 'What two public county copies of athenahealth’s services agreement, and its service description for athenaAmbient, ask of a clinic and promise back.',
   href: GUNNISON,
@@ -85,7 +85,7 @@ export const ATHENAAMBIENT: Label = {
             words: [{ cut: 'Except with respect to fees and other charges properly due and payable by Client to Athena, ', gap: '… ' }, { mark: 'each Party’s cumulative, aggregate liability' }, { cut: ' in connection with or arising in any way or in any degree from this Agreement, from the athenaOne Services, or otherwise from the acts or omissions of either Party', gap: ' …' }, ' will not exceed ', { mark: 'the total amount paid' }, ' (or, with respect to Client’s liability to Athena, the total amount paid and due and payable) by Client to Athena ', { mark: 'in the 12 months before such claim arose' }, '.'],
           },
           {
-            id: 'cap-j', title: 'Johnston: limits athenahealth’s liability only, doubled for patient-data breaches', at: 'Johnston 8(g)',
+            id: 'cap-j', title: 'Johnston: limits athenahealth’s liability only, doubled for some confidentiality and patient-data breaches', at: 'Johnston 8(g)',
             words: [{ mark: 'Athena’s cumulative, aggregate liability' }, { cut: ' in connection with or arising in any way or in any degree from this Agreement, from athenaOne Services, or otherwise from the acts or omissions of Athena', gap: ' …' }, ' will not exceed the total amount paid by Client to Athena in the 12 months before such claim arose; provided, however, such limit shall be ', { mark: 'increased to 2 times the total amount paid' }, ' by Client to Athena in the 12 months before such claim arose for damages arising out of Athena’s (w) breach of the confidentiality obligations contained in Section 5 of this Agreement; and (x) breach of the Business Associate Agreement attached hereto as Exhibit A that ', { mark: 'results in a Breach of Unsecured PHI' }],
             note: 'In Johnston’s copy, indirect damages are barred for athenahealth only.',
           },
@@ -181,7 +181,7 @@ export const ATHENAAMBIENT: Label = {
         id: 'data-a', title: 'While it identifies a patient',
         rows: [
           { dt: 'What athenahealth may do with it', dd: '“Use and disclosure of Client PHI is governed by the terms of Exhibit A.”', at: 'Section 1, both copies' },
-          { dt: 'Who owns it', dd: 'Client owns Client Data and Client PHI.', at: 'Sections 1 and 6; Exhibit A 8, both copies' },
+          { dt: 'What protects it', dd: 'Exhibit A, the BAA. “Client owns Client Data and Client PHI.”', at: 'Section 1; Exhibit A 8, both copies' },
           { dt: 'When the contract ends', dd: 'Return or destroy “to the extent feasible”; business records and databases “not feasible”.', at: 'Exhibit A 5, both copies' },
         ],
       },
@@ -189,7 +189,7 @@ export const ATHENAAMBIENT: Label = {
         id: 'data-b', title: 'Once the identity is removed',
         rows: [
           { dt: 'What athenahealth may do with it', dd: 'It “will belong exclusively to Athena”. Client may still make its own de-identified data.', at: 'Exhibit A 4(a)(v), both copies' },
-          { dt: 'Training, sale', dd: 'Not addressed in either county copy or in the service description, 4.2.' },
+          { dt: 'What protects it', dd: 'Not addressed in either county copy or in the service description, 4.2, including any use for training AI or sale of the data.' },
         ],
       },
     ],

@@ -4,7 +4,6 @@
  * letters in the original. The addendum sits under a license agreement that is not public.
  */
 import type { Label } from './types';
-import { NOTIFIED } from '../ai-section';
 
 const TERMS = 'https://legal.eclinicalworks.com/oda-terms/';
 const BAA = 'https://legal.eclinicalworks.com/business-associate-agreement/';
@@ -34,7 +33,6 @@ export const SUNOH: Label = {
       { doc: 'Business Definitions', on: '2026-12-17' },
       { doc: 'healow Terms of Use Agreement', on: '2026-12-17' },
     ],
-    notified: NOTIFIED,
     rechecked: '2026-12-17',
     log: [],
   },
@@ -179,8 +177,7 @@ export const SUNOH: Label = {
         id: 'data-b', title: 'Once the identity is removed',
         rows: [
           { dt: 'What eClinicalWorks may do with it', dd: 'Use it for testing or maintaining its software, product improvement, “or for any other purpose permitted by law”.', at: 'BAA' },
-          { dt: 'Training', dd: 'The word “training” is not used. “Machine learning” is in the addendum.' },
-          { dt: 'Sale', dd: 'Not addressed in the AI-products addendum or the BAA.' },
+          { dt: 'What protects it', dd: 'Not addressed in the AI-products addendum or the BAA. Neither uses the word “training” or says anything on the sale of data; “machine learning” is in the addendum.' },
         ],
       },
     ],

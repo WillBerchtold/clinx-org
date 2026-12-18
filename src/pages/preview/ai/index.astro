@@ -18,7 +18,7 @@ import Visit from '../../../components/ai/Visit.astro';
 import { FACTS, QUESTIONS, READ, SOURCES, sourceOf, type SourceKey } from '../../../lib/ai-front';
 import { LAWS, dayOf } from '../../../lib/ai-samples';
 import { LABELS, labelHref } from '../../../lib/ai-labels';
-import { READING } from '../../../lib/ai-section';
+import { OTHERS } from '../../../lib/ai-section';
 
 const day = dayOf(READ);
 const labels = [...LABELS].sort((a, b) => a.name.localeCompare(b.name));
@@ -113,10 +113,21 @@ const documents = (Object.keys(SOURCES) as SourceKey[]).map((key) => ({
 
   <KSection id="labels" title="Tool labels" point="A label reads one product’s public terms and trials in the same form each time. The first five are AI note-takers, which listen to a visit and draft the note.">
     <ul class="ai-shelf">{labels.map((l) => <li><a href={labelHref(l.slug)}>{l.name}<Arrow /></a></li>)}</ul>
-    <div class="ai-reading">
-      <p>Our selection rule adds seven makers. No label says anything about them yet.</p>
-      <ul>{READING.map((m) => <li><span>{m}</span><b>Being read</b></li>)}</ul>
-    </div>
+    <section class="ai-others" id="more-makers" aria-labelledby="more-makers-h">
+      <h3 id="more-makers-h">Seven more note-takers, and what their makers post</h3>
+      <p>Of twelve note-takers, five have makers that post terms we could read in full, and those five have labels. For the other seven, the pages we saved on 17 December 2026 held part of the terms a clinic signs, or none of them. This matters because you cannot compare terms you cannot read before a sales call.</p>
+      <ol class="k-entries">
+        {OTHERS.map((m) => (
+          <li>
+            <article class="k-entry" id={m.id}>
+              <header class="k-entry-head"><h3>{m.name}</h3><span class="k-entry-sub">{m.why}</span><b>{m.status}</b></header>
+              <p class="k-entry-ours">{m.say.map((p) => (typeof p === 'string' ? p : <a href={p.href}>{p.t}</a>))}</p>
+              {m.claim && <p class="k-entry-ours">Says on its <a href={m.claim.href}>{m.claim.where}</a>: “{m.claim.words}” We found this in no contract on the pages we saved.</p>}
+            </article>
+          </li>
+        ))}
+      </ol>
+    </section>
   </KSection>
 
   <KSection id="sources" title="Sources">

@@ -13,19 +13,33 @@ export const MAKERS = {
 } as const;
 export type Maker = keyof typeof MAKERS;
 
+/**
+ * The contracts the labels set side by side: the five above and two more. Sunoh.ai's is eClinicalWorks'
+ * addendum for its AI products. athenaAmbient's are two county buyers' copies of athenahealth's services
+ * agreement; the first is the address here, and an answer shows both where they differ.
+ */
+export const COMPARED = {
+  ...MAKERS,
+  'Sunoh.ai': 'https://legal.eclinicalworks.com/oda-terms/',
+  athenaAmbient: 'https://www.gunnisoncounty.org/ArchiveCenter/ViewFile/Item/9567',
+} as const;
+export type Compared = keyof typeof COMPARED;
+
 /** What one contract says to a question: whether it says so, its own words, and where they stand. */
 export interface Answer {
   yes: boolean;
   /** The contract's words. Left out when its terms say nothing on the question. */
   words?: string;
   at?: string;
+  /** A second copy of the contract that says something else, with where it stands. */
+  also?: { words: string; at: string };
 }
 /**
- * The same questions put to five public contracts. Only questions that each text answers in the same kind
+ * The same questions put to seven public contracts. Only questions that each text answers in the same kind
  * of words are here: the limits in dollars and months rest on different bases, so they are never set side
  * by side. Words in capital letters in the original are in ordinary letters.
  */
-export const QUESTIONS: readonly { side: 'clinic' | 'maker'; title: string; short: string; say: string; answers: Readonly<Record<Maker, Answer>> }[] = [
+export const QUESTIONS: readonly { side: 'clinic' | 'maker'; title: string; short: string; say: string; answers: Readonly<Record<Compared, Answer>> }[] = [
   {
     side: 'clinic', title: 'Gets patients’ consent', short: 'Get any patient consent needed',
     say: 'Nabla and Heidi ask for it only if the law does. Abridge’s sentence has no such words. Freed’s names written consents to record visits.',
@@ -35,6 +49,8 @@ export const QUESTIONS: readonly { side: 'clinic' | 'maker'; title: string; shor
       Freed: { yes: true, at: 'Section 16', words: '… obtained all necessary and appropriate consents, permissions, and authorizations in accordance with all applicable laws and regulations with respect to Your Data provided hereunder, including but not limited to, consents from patients, their parents and/or legal guardians, including written consents to record patient visit sessions …' },
       Heidi: { yes: true, at: 'Section 5.2', words: 'You are responsible for holding all authorisations and consents required in your jurisdiction to disclose patient information (including Health Information) to Heidi so that we can provide the Platform, and for complying with your professional and legal obligations, including obtaining patient consent to recording where required.' },
       Suki: { yes: true, at: 'Section 2.6(d)', words: 'Customer and its Authorized Users are solely responsible for (i) providing any notices or obtaining any permissions, consents, and rights necessary for Suki to process any Customer Data generated from such features and (ii) complying with any applicable laws and regulations relating to the recording of conversations …' },
+      'Sunoh.ai': { yes: true, at: 'Terms Specific to Sunoh.ai and healow Genie', words: 'Customer understands it is solely responsible for obtaining patient/user consent to record the conversation in each encounter …' },
+      athenaAmbient: { yes: true, at: 'Service description 4.2', words: '… solely responsible for obtaining and providing all necessary and appropriate disclosures, authorizations and consents (patient, parental or otherwise) and acknowledgments prior to starting an athenaAmbient recording.' },
     },
   },
   {
@@ -46,39 +62,47 @@ export const QUESTIONS: readonly { side: 'clinic' | 'maker'; title: string; shor
       Freed: { yes: true, at: 'Section 17', words: 'You will indemnify, defend, and hold Freed … arising from your or your Authorized User’s (i) breach of this Agreement … (ii) misuse of the Platform, the Output, and/or the Content; (iii) negligence, gross negligence, willful misconduct, fraud, misrepresentation or violation of law; or (iv) violation of any third-party right …' },
       Heidi: { yes: true, at: 'Section 13', words: 'You will indemnify and hold harmless Heidi … from and against third-party claims … arising from: (a) any claim by a patient relating to your acts or omissions; (b) your breach of law or professional obligations in connection with the Platform; or (c) your use of the Platform in violation of these Terms … except, in each case, to the extent caused by Heidi’s negligence, unlawful conduct or wilful misconduct.' },
       Suki: { yes: true, at: 'Section 6.2', words: 'Customer will defend Suki against any Claim made or brought against Suki by a third party arising out of the Excluded Claims …' },
+      'Sunoh.ai': { yes: true, at: 'Indemnification', words: 'Customer shall indemnify and hold eClinicalWorks and its affiliates harmless from any and all liabilities, damages, losses, or expenses (including reasonable attorneys fees) incurred by or imposed upon eClinicalWorks in connection with any claims, suits, actions, demands or judgments resulting from or arising out of the use of AI Products …' },
+      athenaAmbient: { yes: false, at: 'Both county copies' },
     },
   },
   {
     side: 'maker', title: 'Defends the clinic against patent and copyright claims over its product', short: 'Defend clinics on patents and copyright',
-    say: 'Not stated in the terms of Abridge, Freed and Heidi.',
+    say: 'Not stated in the terms of Abridge, Freed and Heidi, or in either athenahealth county copy. eClinicalWorks’ addendum takes its AI products out of the license agreement’s indemnification.',
     answers: {
       Nabla: { yes: true, at: 'Section 12', words: 'Company agrees to defend you and your affiliates, against any third party claim … to the extent such claim arises from infringement by the Services of such party’s copyrights, trademarks, trade secrets or patents issued as of the Effective Date.' },
       Abridge: { yes: false },
       Freed: { yes: false },
       Heidi: { yes: false },
       Suki: { yes: true, at: 'Section 6.1', words: 'Suki will defend Customer against any claim, demand, suit, or proceeding … made or brought against Customer by a third party alleging that the use of the Suki Platform as permitted hereunder infringes or misappropriates a United States patent, copyright or trade secret …' },
+      'Sunoh.ai': { yes: false, at: 'Disclaimer', words: 'The use of AI Products is not subject to any warranties or indemnification provided by eClinicalWorks …' },
+      athenaAmbient: { yes: false, at: 'Both county copies' },
     },
   },
   {
     side: 'maker', title: 'Promises the product works as its documents describe', short: 'Promise it works as described',
-    say: 'Nabla, Freed and Heidi provide theirs “as is”. Abridge’s also says “as is” after its promise. Suki’s only remedy is an effort to fix errors. Nabla’s master subscription agreement does promise that the service will work largely as documented; its only remedy is a fix, or ending the agreement. Suki’s services agreement provides its technology “as is”.',
+    say: 'Nabla, Freed and Heidi provide theirs “as is”. Abridge’s also says “as is” after its promise. Suki’s only remedy is an effort to fix errors. Nabla’s master subscription agreement does promise that the service will work largely as documented; its only remedy is a fix, or ending the agreement. Suki’s services agreement provides its technology “as is”. One of athenahealth’s two county copies, Johnston’s, adds the promise.',
     answers: {
       Nabla: { yes: false, at: 'Section 11', words: 'The Services are provided “as is” and without warranty of any kind.' },
       Abridge: { yes: true, at: 'Section 11(b)', words: 'Abridge represents and warrants that it will provide the Platform in a professional manner consistent with applicable industry standards, and that the Platform will substantially conform in all material respects to user documentation provided by Abridge for the Platform.' },
       Freed: { yes: false, at: 'Section 14', words: 'Freed does not warrant, guarantee or make any representation to you or any Authorized User regarding the use or performance of the Platform …' },
       Heidi: { yes: false, at: 'Section 12.1', words: 'Except as expressly stated in these Terms and to the maximum extent permitted by law, the Platform and its outputs are provided “as is”, and we disclaim all implied warranties …' },
       Suki: { yes: true, at: 'Section 5.2', words: 'Suki represents and warrants that the Suki Platform and Suki Technology, when used by Customer as permitted by Suki and in accordance with the instructions in the Documentation, will operate as described in the Documentation in all material respects.' },
+      'Sunoh.ai': { yes: false, at: 'Disclaimer', words: 'AI Products are provided “as is” and eClinicalWorks makes no other express or implied warranties, conditions or representations to Customer regarding the use of AI Products …' },
+      athenaAmbient: { yes: false, at: 'Both county copies, 8(d)', words: 'Athena does not warrant that Athena Property will be error-free …', also: { at: 'Johnston 8(a) adds', words: 'Athena will provide the athenaOne Services in substantial conformance with the Service Descriptions' } },
     },
   },
   {
     side: 'maker', title: 'Accepts a limit on damages that protects both sides', short: 'Limit damages for both sides',
-    say: 'The limits in the terms of Nabla, Abridge and Freed protect the maker only. A second posted document changes this for three makers: Nabla’s master subscription agreement limits both sides, and Heidi’s clinic agreement and Suki’s services agreement of 2022 limit the maker only.',
+    say: 'The limits in the terms of Nabla, Abridge and Freed protect the maker only. A second posted document changes this for three makers: Nabla’s master subscription agreement limits both sides, and Heidi’s clinic agreement and Suki’s services agreement of 2022 limit the maker only. athenahealth’s two county copies differ: Gunnison’s limits both sides, Johnston’s athenahealth only.',
     answers: {
       Nabla: { yes: false, at: 'Section 11', words: 'Company’s liability shall in no event exceed the greater of …' },
       Abridge: { yes: false, at: 'Section 13', words: 'In no event will our or our licensors or suppliers’ aggregate liability arising out of or related to these Terms or use of the Abridge Services or Platform by you … exceed the greater of …' },
       Freed: { yes: false, at: 'Section 14', words: 'Any direct damages that you and your Authorized Users may suffer as a result of your use of the Platform, the Content, the Output, or any related services shall be limited to the greater of …' },
       Heidi: { yes: true, at: 'Section 12.3', words: 'each party’s total aggregate liability arising out of or in connection with these Terms is limited to …' },
       Suki: { yes: true, at: 'Section 7', words: 'Except for a party’s indemnification obligations under Section 6 or a breach of confidentiality or the License Restrictions, under no legal theory … will either party be liable to the other …' },
+      'Sunoh.ai': { yes: false, at: 'Limitation of Liability', words: '… no liability for any damages or losses arising from the use of AI Products, including any errors, defects, or other issues.' },
+      athenaAmbient: { yes: false, at: 'Gunnison 8(g)', words: 'each Party’s cumulative, aggregate liability … will not exceed the total amount paid (or, with respect to Client’s liability to Athena, the total amount paid and due and payable) by Client to Athena in the 12 months before such claim arose.', also: { at: 'Johnston 8(g)', words: 'Athena’s cumulative, aggregate liability … will not exceed the total amount paid by Client to Athena in the 12 months before such claim arose …' } },
     },
   },
 ];

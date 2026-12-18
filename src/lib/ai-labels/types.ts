@@ -3,7 +3,7 @@
  * src/components/ai/LabelPage.astro draws every part of it, so a new tool needs one file of this shape
  * and a line in ./index.ts.
  */
-import type { Maker, Piece } from '../ai-samples';
+import type { Compared, Piece } from '../ai-samples';
 
 /** Words of ours with some of them bold or linked. */
 export type Rich = string | readonly (string | { b: string } | { a: string; href: string })[];
@@ -49,7 +49,9 @@ export interface Study {
 export interface Label {
   /** The address part: /ai/labels/<slug>/. */
   slug: string;
-  name: Maker;
+  name: Compared;
+  /** The page's title, where "what its public terms say" would not be true of the documents read. */
+  title?: string;
   kind: string;
   maker: string;
   /** "Terms of 22 June 2026", or what stands in for a date. */
@@ -70,6 +72,8 @@ export interface Label {
   };
   /** Who signs: "Your clinic", or "The clinician" where the terms bind a person. */
   party: string;
+  /** The company that agrees to the second list, where the product's name is not the company's. */
+  by?: string;
   user: readonly Duty[];
   makes: readonly Duty[];
   contract: {

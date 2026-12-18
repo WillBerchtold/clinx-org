@@ -197,7 +197,7 @@ export const ROADMAP: readonly { id: 'launch' | 'now' | 'later'; title: string; 
     id: 'launch', title: 'Out at launch', say: 'The first opening.',
     pieces: [
       { ask: 'Who pays when AI goes wrong?', say: 'An investigation of contracts, court papers and insurance.', href: '/ai/who-pays/' },
-      { ask: 'What does this tool ask of us?', say: 'Labels for five AI note-takers.', href: '#labels' },
+      { ask: 'What does this tool ask of us?', say: 'Labels for seven AI note-takers.', href: '#labels' },
       { ask: 'Do we have to tell patients?', say: 'The answer for note-taking in Texas.', href: '/ai/note-taking/texas/' },
       { ask: 'How do we write our first AI policy?', say: 'A guide with sample wording for staff, and a chapter on telling and asking patients.', href: '/ai/policy/' },
     ],

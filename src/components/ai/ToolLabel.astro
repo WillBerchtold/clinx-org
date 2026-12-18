@@ -25,13 +25,15 @@ interface Props {
   found: readonly { figure: string; say: string; href: string }[];
   /** Who agrees to the first list: "Your clinic", or "The clinician" where the terms bind a person. */
   party?: string;
+  /** The company that agrees to the second list, where it is not the product's name. */
+  by?: string;
   clinic: readonly Duty[];
   makes: readonly Duty[];
   /** One question the public documents leave open, for the clinic to ask before signing. */
   ask?: Duty;
 }
-const { name, kind, maker, terms, read, why, reader, lead, beside, found, party = 'Your clinic', clinic, makes, ask } = Astro.props;
-const sides = [{ title: `${party} agrees to`, duties: clinic }, { title: `${name} agrees to`, duties: makes }];
+const { name, kind, maker, terms, read, why, reader, lead, beside, found, party = 'Your clinic', by, clinic, makes, ask } = Astro.props;
+const sides = [{ title: `${party} agrees to`, duties: clinic }, { title: `${by ?? name} agrees to`, duties: makes }];
 ---
 
 <article class="ai-label" id="label" aria-labelledby="label-name" data-k-part="head">

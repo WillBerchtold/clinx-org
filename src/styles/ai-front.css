@@ -508,7 +508,7 @@
 
 .ai-shelf {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   padding: 0;
   border-block: 1px solid var(--ink);
   list-style: none;
@@ -526,6 +526,14 @@
 .ai-shelf li + li a {
   padding-left: var(--s4);
   border-left: 1px solid var(--line);
+}
+/* Four to a row: the first of a row starts at the edge, and a second row has a line over it. */
+.ai-shelf li:nth-child(4n + 1) a {
+  padding-left: 0;
+  border-left: 0;
+}
+.ai-shelf li:nth-child(n + 5) a {
+  border-top: 1px solid var(--line);
 }
 .ai-shelf a:hover {
   color: var(--accent);

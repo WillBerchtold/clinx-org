@@ -16,7 +16,15 @@ import StaleNote from './StaleNote.astro';
 import {
   AREAS_PATH,
   areaPath,
-  changeViews,
+  kindCounts,
+  listedChanges,
+  lostState,
+  lostStateSentence,
+  NO_STATE_LIST,
+  retiredSentence,
+  retiredSites,
+  SHOWN_CHANGES,
+  stateDownload,
   changesSentence,
   day,
   eventCountsByKind,
@@ -28,6 +36,7 @@ import {
   proposedRows,
   SERIES,
   SERIES_INFO,
+  seriesOf,
   siteAddress,
   siteLists,
   STALE_SINCE,
@@ -58,6 +67,11 @@ const c = state.counts;
 const noState = code === NO_STATE;
 const title = noState ? 'Rows with no state in HRSA’s files' : name;
 const places = noState ? 'the rows of HRSA’s files that give no state' : name;
+const changes = listedChanges(state.changes);
+const retired = retiredSentence(retiredSites(state.changes), noState ? 'the rows with no state' : name);
+const lost = lostState(state);
+const lostSentence = lostStateSentence(lost.count, state.snapshot_day, lost.copyDay, name);
+const kinds = kindCounts(state.changes.filter((r) => r.kind !== 'site kind no longer listed by HRSA'));
 // The summary line at the top, from the same counts as the table below it.
 const designatedIn = (series: readonly string[]): number => series.reduce((sum, s) => sum + c.designations[s as keyof typeof c.designations].Designated.designations, 0);
 const hpsas = designatedIn(['hpsa-pc', 'hpsa-dh', 'hpsa-mh']);
@@ -110,6 +124,46 @@ const pageTitle = noState ? title : `${name} shortage areas`;
       <p>By kind of area and status. Under each count is the number of rows HRSA publishes for those designations.</p>
     </div>
     <AreasCountsTable counts={c.designations} caption={`${title}: designations in HRSA’s files of ${when}, by kind of area and status`} />
+    {lostSentence !== '' && <p>{lostSentence} <a href={`${areaPath(NO_STATE)}#${NO_STATE_LIST}`}>The list of designations with no state</a> names the state HRSA’s earlier file gave each.</p>}
+    {
+      noState && state.no_state_given.length > 0 && (
+        <>
+          <p>
+            {num(state.no_state_given.length)} {state.no_state_given.length === 1 ? 'designation has' : 'designations have'} no state in HRSA’s files of {when}. Each is listed, with the state an earlier copy of HRSA’s file gave it under the same ID, where one did.
+          </p>
+          <div class="table-wrap wide stack hc-list">
+            <table id={NO_STATE_LIST} data-sortable>
+              <caption><span>Designations with no state in HRSA’s files of {when}, and the state an earlier copy gave each</span></caption>
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th role="columnheader" scope="col" data-sort="text">Name</th>
+                  <th role="columnheader" scope="col" data-sort="text">Kind of area</th>
+                  <th role="columnheader" scope="col" data-sort="text">Status</th>
+                  <th role="columnheader" scope="col" data-sort="text">Last state given</th>
+                  <th role="columnheader" scope="col" data-sort="text">In HRSA’s file of</th>
+                </tr>
+              </thead>
+              <tbody role="rowgroup">
+                {
+                  state.no_state_given.map((r) => (
+                    <tr role="row">
+                      <th role="rowheader" scope="row" data-value={r.name}>
+                        {r.name}
+                        <span class="hc-id">{r.file} {r.key}</span>
+                      </th>
+                      <td role="cell" data-label="Kind of area" data-value={SERIES_INFO[seriesOf(r)].short}>{SERIES_INFO[seriesOf(r)].short}</td>
+                      <td role="cell" data-label="Status" data-value={r.status}>{r.status}</td>
+                      <td role="cell" class:list={{ 'hc-words': r.last_state_given === '' }} data-label="Last state given" data-value={r.last_state_given}>{r.last_state_given === '' ? 'None in ClinX’s copies' : nameOf(r.last_state_given)}</td>
+                      <td role="cell" class="hc-date" data-label="In HRSA’s file of" data-value={r.last_state_given_in_copy_of}>{r.last_state_given_in_copy_of === '' ? '' : day(r.last_state_given_in_copy_of)}</td>
+                    </tr>
+                  ))
+                }
+              </tbody>
+            </table>
+          </div>
+        </>
+      )
+    }
     <ul class="hc-facts">
       {
         Object.entries(c.sites).map(([status, n]) => (
@@ -283,9 +337,29 @@ const pageTitle = noState ? title : `${name} shortage areas`;
       <h2 id="changes-heading">Changes between ClinX’s copies</h2>
       <p>Taken from the differences between two dated copies of HRSA’s files.</p>
     </div>
-    <p>{changesSentence(state.snapshot_day, state.changes.length)}</p>
+    <p>{changesSentence(state.snapshot_day, changes.total)}</p>
+    {retired !== '' && <p>{retired} They are in the download for {title}, not in the table below.</p>}
     {
-      state.changes.length > 0 && (
+      kinds.length > 0 && (
+        <ul class="hc-facts" aria-label="Changes by kind">
+          {kinds.map((k) => (
+            <li>
+              <span class="hc-fact-n">{num(k.count)}</span>
+              <span class="hc-fact-what">{k.kind}</span>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    {
+      changes.total > SHOWN_CHANGES && (
+        <p>
+          {num(SHOWN_CHANGES)} of {num(changes.total)} changes are listed here, grouped by kind. <a href={stateDownload(code)}>The download</a> has all of them.
+        </p>
+      )
+    }
+    {
+      changes.shown.length > 0 && (
         <div class="table-wrap wide stack hc-list">
           <table id="changes-table" data-sortable>
             <caption><span>{title}: changes between ClinX’s copies of HRSA’s files</span></caption>
@@ -302,7 +376,7 @@ const pageTitle = noState ? title : `${name} shortage areas`;
             </thead>
             <tbody role="rowgroup">
               {
-                changeViews(state.changes).map((ch) => (
+                changes.shown.map((ch) => (
                   <tr role="row">
                     <th role="rowheader" scope="row" data-value={ch.name}>
                       {ch.name}
@@ -322,7 +396,7 @@ const pageTitle = noState ? title : `${name} shortage areas`;
         </div>
       )
     }
-    <p class="small muted">A row says what changed in HRSA’s file between two copies and never why. A designation HRSA removes from its file is listed as no longer listed, and the page does not say whether it was withdrawn.</p>
+    <p class="small muted">A row says what changed in HRSA’s file between two copies and never why. An address added is one HRSA’s file gives where the earlier copy gave none, and an address no longer given the other way round. An address written differently keeps the same street address, city, state and five-digit ZIP Code once a suite, room or floor and the style are set aside; any other difference is an address changed. A designation HRSA removes from its file is listed as no longer listed, and the page does not say whether it was withdrawn.</p>
   </section>
 
   <AreasCare state />

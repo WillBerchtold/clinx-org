@@ -94,8 +94,8 @@ describe('the copy of the funding tables', () => {
     const change = (name: string, edit: (text: string) => string) => ({ ...files, [name]: edit(files[name]!) });
     expect(fundingProblems(change('deadlines.json', (t) => t.replace('"kind": "comments close"', '"kind": "party"'))).join('\n')).toMatch(/unknown kind/);
     expect(fundingProblems(change('deadlines.csv', (t) => t.replace('date,kind', 'day,kind'))).join('\n')).toMatch(/columns/);
-    expect(fundingProblems(change('index.json', (t) => t.replace('"total": 49', '"total": 48'))).join('\n')).toMatch(/says 48 opportunities/);
-    expect(fundingProblems(change('opportunities.json', (t) => t.replace('"id": "363111"', '"id": "999999"'))).join('\n')).toMatch(/Grants\.gov address|not in opportunities\.json/);
+    expect(fundingProblems(change('index.json', (t) => t.replace('"total": 50', '"total": 49'))).join('\n')).toMatch(/says 49 opportunities/);
+    expect(fundingProblems(change('opportunities.json', (t) => t.replace('"id": "363159"', '"id": "999999"'))).join('\n')).toMatch(/Grants\.gov address|not in opportunities\.json/);
     expect(fundingProblems(change('register.json', (t) => t.replace('https://www.federalregister.gov/', 'https://example.org/'))).join('\n')).toMatch(/federalregister\.gov/);
     expect(fundingProblems({ ...files, 'register.csv': undefined } as never).join('\n')).toMatch(/missing/);
     const at = 'email' + '@' + 'example.org';
@@ -111,7 +111,7 @@ describe('the addresses', () => {
   it('gives each opportunity one page of its own, lower case, ending with a slash, that no other page uses', () => {
     const paths = data.opportunities.map((o) => opportunityPath(o.id));
     expect(new Set(paths).size).toBe(paths.length);
-    expect(paths).toHaveLength(49);
+    expect(paths).toHaveLength(50);
     for (const path of paths) expect(path).toMatch(/^\/health-centers\/funding\/\d+\/$/);
     expect(FUNDING_HOME).toBe('/health-centers/funding/');
     expect(FUNDING_HOME).toBe(FUNDING_HOME.toLowerCase());
@@ -342,7 +342,7 @@ describe('the helpers', () => {
   });
 
   it('groups by month, lists the flags and names the listing of the Health Center Program', () => {
-    expect(byMonth(data.events.slice(0, 3))[0]!.label).toBe('September 2026');
+    expect(byMonth(data.events.slice(0, 3))[0]!.label).toBe('October 2026');
     expect(programListingNumbers(data)).toEqual(['93.224']);
     const flagged = data.opportunities.find((o) => o.healthCenterProgram)!;
     expect(flagLabels(flagged)).toContain('Health Center Program listing');

@@ -13,7 +13,7 @@ import AreasFilter from '../../../components/hc/AreasFilter.astro';
 import AreasSource from '../../../components/hc/AreasSource.astro';
 import StaleNote from '../../../components/hc/StaleNote.astro';
 import { stateMapSvg, type MapCard } from '../../../lib/state-map';
-import { AREAS_PATH, areaPath, changesSentence, day, EVENTS, getIndex, getState, nameOf, NO_STATE, num, SERIES, SERIES_INFO, STALE_SINCE, stateCodes } from '../../../lib/hc-areas';
+import { AREAS_PATH, areaPath, changesSentence, day, EVENTS, getIndex, getState, nameOf, NO_STATE, NO_STATE_LIST, num, retiredSentence, retiredSites, SERIES, SERIES_INFO, STALE_SINCE, stateCodes } from '../../../lib/hc-areas';
 
 /**
  * The front page of the shortage area tracker: what it is, the day of HRSA's files, a way to pick a state,
@@ -24,6 +24,18 @@ const when = day(index.snapshot_day);
 const from = day(index.window_start);
 const codes = stateCodes();
 const national = index.national_counts;
+
+// The changes of every state together: the administrative sites HRSA's file no longer lists and the service sites
+// before and after the latest copy. Then the designations HRSA's file gives no state, which are counted under no state.
+const allChanges = codes.flatMap((code) => getState(code).changes);
+const retired = retiredSentence(retiredSites(allChanges), '');
+const noStateRows = codes.includes(NO_STATE) ? getState(NO_STATE).no_state_given : [];
+const hadState = noStateRows.filter((r) => r.last_state_given !== '');
+const hadStateDay = [...new Set(hadState.map((r) => r.last_state_given_in_copy_of))].sort().pop() ?? '';
+const latest = allChanges.filter((r) => r.to_day === index.snapshot_day && r.file === 'sites');
+const sitesNow = Object.values(index.national_counts.sites).reduce((sum, n) => sum + n, 0);
+const sitesBefore = sitesNow - latest.filter((r) => r.kind === 'site added').length + latest.filter((r) => r.kind === 'site no longer listed').length;
+const fromDay = latest[0]?.from_day;
 
 // The map over the table: one tile for each state and territory, and beside it the same counts the table gives.
 const onMap = new Set(codes.filter((code) => code !== NO_STATE));
@@ -163,6 +175,20 @@ const rest = { kicker: `Files of ${when}`, name: 'All states and territories', c
       <h2 id="changes-heading">Changes between copies</h2>
     </div>
     <p>{changesSentence(index.snapshot_day, index.change_rows_so_far)}</p>
+    {
+      retired !== '' && fromDay && (
+        <p>
+          {retired} Service sites went from {num(sitesBefore)} in the copy of {day(fromDay)} to {num(sitesNow)} in the copy of {when}.
+        </p>
+      )
+    }
+    {
+      hadState.length > 0 && (
+        <p>
+          HRSA’s file of {when} gives no state for {num(noStateRows.length)} designations; its {day(hadStateDay)} file gave a state for {num(hadState.length)} of them. They are counted under no state, as HRSA’s file has them, and <a href={`${areaPath(NO_STATE)}#${NO_STATE_LIST}`}>the list of them</a> names the state each last had.
+        </p>
+      )
+    }
     <p>Each state’s page lists the changes of that state, and changes.csv lists them for all states.</p>
   </section>
 

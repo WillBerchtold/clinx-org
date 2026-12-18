@@ -138,6 +138,21 @@ export interface StateFile {
   proposed: ProposedRow[];
   sites_recent: SiteRow[];
   changes: ChangeRow[];
+  /** Designations HRSA's file gives no state: in the file of XX all of them, in a state's file those whose last state given is that state. */
+  no_state_given: NoStateRow[];
+}
+/** A designation HRSA's file gives no state, with the state an earlier copy gave it under the same ID (empty if none did). */
+export interface NoStateRow {
+  file: string;
+  discipline: string;
+  key: string;
+  id: string;
+  name: string;
+  designation_type: string;
+  status: string;
+  score: string;
+  last_state_given: string;
+  last_state_given_in_copy_of: string;
 }
 export interface SourceFile {
   file: string;
@@ -282,10 +297,41 @@ export interface ChangeView {
   beforeEmpty: boolean;
   afterEmpty: boolean;
 }
-/** The rows of the changes table of a state as the page shows them: newest copy first, values as in the file. */
+/**
+ * The kinds of change in the order a clinic needs them: designations added and withdrawn, changes of status, sites added and
+ * no longer listed, scores, other fields, and addresses last. A kind not named here comes after these, A to Z.
+ */
+export const KIND_ORDER = [
+  'added',
+  'withdrawn',
+  'proposed for withdrawal',
+  'designated again',
+  'no longer listed',
+  'site status changed',
+  'site added',
+  'site no longer listed',
+  'score changed',
+  'area redrawn',
+  'field changed',
+  'address added',
+  'address no longer given',
+  'address changed',
+  'address written differently',
+] as const;
+const kindRank = (kind: string): number => {
+  const at = (KIND_ORDER as readonly string[]).indexOf(kind);
+  return at < 0 ? KIND_ORDER.length : at;
+};
+/** The number of rows of each kind, in the order of KIND_ORDER. */
+export function kindCounts(rows: readonly ChangeRow[]): { kind: string; count: number }[] {
+  const counts = new Map<string, number>();
+  for (const r of rows) counts.set(r.kind, (counts.get(r.kind) ?? 0) + 1);
+  return [...counts].map(([kind, count]) => ({ kind, count })).sort((a, b) => kindRank(a.kind) - kindRank(b.kind) || a.kind.localeCompare(b.kind, 'en'));
+}
+/** The rows of the changes table of a state as the page shows them: newest copy first, then by kind in KIND_ORDER, values as in the file. */
 export function changeViews(rows: readonly ChangeRow[]): ChangeView[] {
   return [...rows]
-    .sort((a, b) => b.to_day.localeCompare(a.to_day) || a.kind.localeCompare(b.kind, 'en') || a.name.localeCompare(b.name, 'en') || a.key.localeCompare(b.key, 'en') || a.field.localeCompare(b.field, 'en'))
+    .sort((a, b) => b.to_day.localeCompare(a.to_day) || kindRank(a.kind) - kindRank(b.kind) || a.kind.localeCompare(b.kind, 'en') || a.name.localeCompare(b.name, 'en') || a.key.localeCompare(b.key, 'en') || a.field.localeCompare(b.field, 'en'))
     .map((r) => ({
       name: r.name,
       ref: `${r.file} ${r.key}`,
@@ -300,6 +346,41 @@ export function changeViews(rows: readonly ChangeRow[]): ChangeView[] {
       beforeEmpty: r.before === '',
       afterEmpty: r.after === '',
     }));
+}
+
+/** The kind of change for a site whose kind HRSA's file no longer carries (from the file of 17 December 2026, the administrative sites). */
+export const RETIRED_KIND = 'site kind no longer listed by HRSA';
+/** How many changes a state's page lists at most; the state's download holds them all. */
+export const SHOWN_CHANGES = 200;
+
+/** The changes a state's page lists: every row except the sites of a kind HRSA's file no longer carries, in table order, at most SHOWN_CHANGES. */
+export function listedChanges(rows: readonly ChangeRow[]): { total: number; shown: ChangeView[] } {
+  const listed = rows.filter((r) => r.kind !== RETIRED_KIND);
+  return { total: listed.length, shown: changeViews(listed).slice(0, SHOWN_CHANGES) };
+}
+
+/** The number of site rows of a kind HRSA's file no longer carries. */
+export const retiredSites = (rows: readonly ChangeRow[]): number => rows.filter((r) => r.kind === RETIRED_KIND).length;
+
+/** The sentence about the administrative sites HRSA's file stopped listing, for one place; empty when there are none. */
+export function retiredSentence(count: number, place: string): string {
+  if (count === 0) return '';
+  return `HRSA’s file no longer lists administrative sites. ${num(count)} such ${count === 1 ? 'row' : 'rows'} ${place === '' ? '' : `for ${place} `}${count === 1 ? 'is' : 'are'} gone; that is a change in the file, not a count of closings.`;
+}
+
+/** The anchor of the list of designations with no state, on the page of XX. */
+export const NO_STATE_LIST = 'no-state-list';
+/** The designations of a state's file that HRSA's file now gives no state, by the day of the copy that last gave this state. */
+export function lostState(state: StateFile): { count: number; copyDay: string } {
+  const rows = state.state === NO_STATE ? [] : state.no_state_given;
+  const days = [...new Set(rows.map((r) => r.last_state_given_in_copy_of))].sort();
+  return { count: rows.length, copyDay: days[days.length - 1] ?? '' };
+}
+/** The sentence for a state whose designations HRSA's file no longer gives a state; empty when there are none. */
+export function lostStateSentence(count: number, fileDay: string, copyDay: string, place: string): string {
+  if (count === 0) return '';
+  const one = count === 1;
+  return `HRSA’s file of ${day(fileDay)} gives no state for ${num(count)} ${one ? 'designation' : 'designations'} it listed under ${place} in its ${day(copyDay)} file. ${one ? 'It is' : 'They are'} not in the counts on this page.`;
 }
 
 /** The day ClinX took its first copy of HRSA's files. */

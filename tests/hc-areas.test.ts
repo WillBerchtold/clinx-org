@@ -246,6 +246,9 @@ describe('every published value is printed as published', () => {
         const none = rowsOf('no-state-list');
         expect(none).toHaveLength(state.no_state_given.length);
         for (const r of state.no_state_given) holds(none, ` ${r.key}<`, [`>${r.name}<`, `>${r.status}<`]);
+      } else {
+        // A named state's page says how many it lost to no state and links to the one list of them.
+        expect(html, code).not.toContain('id="no-state-list"');
       }
     }
   });

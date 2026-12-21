@@ -3,7 +3,8 @@
  * The page of one state or territory in the shortage area tracker (/health-centers/shortage-areas/<st>/).
  * Page type: report (STANDARD.md). The counts on the day of HRSA's files, the designations marked Proposed
  * For Withdrawal, what HRSA's own dates say happened in the 365 days before, the health center sites added
- * in the same window, and the changes between ClinX's copies. Every list is whole; a long one is folded.
+ * in the same window, and the changes between ClinX's copies. A long list is folded. Every list is whole but
+ * the changes, which stop at SHOWN_CHANGES rows, say so, and link to the download with all of them.
  */
 import KPage from '../kit/KPage.astro';
 import KHead from '../kit/KHead.astro';
@@ -55,7 +56,8 @@ const retired = retiredSentence(retiredCount, noState ? 'sites with no state' : 
 const lost = lostState(state);
 const lostSentence = lostStateSentence(lost.count, state.snapshot_day, lost.copyDay, name);
 const kinds = kindCounts(state.changes.filter((r) => r.kind !== RETIRED_KIND));
-const noStateList = noStateRows(state);
+// The file of a named state also lists the designations it lost to no state: its page says how many and links to this list.
+const noStateList = noState ? noStateRows(state) : [];
 
 const source = hrsaSource(when);
 const sites = sitesSource(when);
@@ -159,9 +161,9 @@ const findDesignation = { things: 'designations', find: 'Search the list', hint:
       <KSection
         id={NO_STATE_SECTION}
         title="Designations with no state"
-        point={`HRSA’s files give ${num(noStateList.length)} ${noStateList.length === 1 ? 'designation' : 'designations'} no state. Each is listed, with the state an earlier copy of HRSA’s file gave it under the same ID, where one did.`}
+        point={`HRSA’s files give no state for ${num(noStateList.length)} ${noStateList.length === 1 ? 'designation' : 'designations'}. Each is listed, with the state an earlier copy of HRSA’s file gave it under the same ID, where one did.`}
       >
-        <AreasList id="no-state-list" title="Designations and the state each last had" columns={NO_STATE_COLUMNS} rows={noStateCells(noStateList)} source={source} sorted={{ key: 'name', dir: 'ascending' }} facets={kindFacets(noStateList)} selects={kindChoice(noStateList)} things="designations" find="Search the list" hint="A name, a state, an ID" />
+        <AreasList id="no-state-list" title="Designations with their last state" columns={NO_STATE_COLUMNS} rows={noStateCells(noStateList)} source={source} sorted={{ key: 'name', dir: 'ascending' }} facets={kindFacets(noStateList)} selects={kindChoice(noStateList)} things="designations" find="Search the list" hint="A name, a state, an ID" />
       </KSection>
     )
   }

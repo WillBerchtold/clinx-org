@@ -29,6 +29,8 @@ const when = day(index.snapshot_day);
 const from = day(index.window_start);
 const codes = stateCodes();
 const national = index.national_counts;
+/** Said under the events, before the source line, so it ends with a space. */
+const sitesHeld = Object.entries(national.sites).map(([status, n]) => ` HRSA’s sites file holds ${num(n)} health center sites with the status ${status}.`).join('') + ' ';
 const source = hrsaSource(when);
 
 // The changes of every state together: the administrative sites HRSA's file no longer lists and the service sites
@@ -117,7 +119,7 @@ const side = [
   <KSection id="national-heading" title="All states and territories" point="The counts for every row of HRSA’s files, with the number of designations first and the number of rows under it.">
     <KTable id="national-counts" title="Designations by kind and status" columns={COUNT_TABLE_COLUMNS} rows={countRows(national.designations)} source={source} />
     <KTable id="national-events" title={`Events by HRSA’s own dates, ${from} to ${when}`} columns={EVENT_COLUMNS} rows={eventCountRows(national.recent_events)} source={source}>
-      <Fragment slot="note">Updated means only that HRSA’s last update date for a designation falls in these 365 days. HRSA’s file does not say what was updated.{Object.entries(national.sites).map(([status, n]) => ` HRSA’s sites file holds ${num(n)} health center sites with the status ${status}.`).join('')} </Fragment>
+      <Fragment slot="note">Updated means only that HRSA’s last update date for a designation falls in these 365 days. HRSA’s file does not say what was updated.{sitesHeld}</Fragment>
     </KTable>
   </KSection>
 

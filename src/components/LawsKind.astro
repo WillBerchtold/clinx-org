@@ -1,15 +1,18 @@
 ---
 /**
- * One kind of 340B law across the states: every law of that kind with its state, its name and
- * what it does, each opening on its state's page, beside a map of the states that have one.
- * Everything shown comes from the dataset's laws table (src/lib/laws.ts).
+ * The sections of the page of one kind of 340B law (src/pages/laws/[slug]): every law of that kind with
+ * its state, its name and what it does, each opening on its state's page; the map of the states that have
+ * one; and the other kinds. Everything shown comes from the dataset's laws table (src/lib/laws.ts).
  */
-import StateMap from './StateMap.astro';
-import '../styles/scorecard.css';
-import '../styles/laws.css';
-import Base from '../layouts/Base.astro';
-import PageHead from './PageHead.astro';
-import { KIND_PAGES, LAWS_HOME, buildDay, checkLine, getLaws, kindOpening, kindPath, lawName, lawsMapSvg, lawsOfKind, lawsPath, type KindInfo, lawsMapCards } from '../lib/laws';
+import KSection from './kit/KSection.astro';
+import KBar from './kit/KBar.astro';
+import KFilter from './kit/KFilter.astro';
+import KTable from './kit/KTable.astro';
+import KLinks from './kit/KLinks.astro';
+import KNoted from './kit/KNoted.astro';
+import KAtlasMap from './kit/KAtlasMap.astro';
+import { kindRows, lawsSource } from '../lib/kit-laws';
+import { buildDay, checkLine, getLaws, lawName, lawsMapCards, lawsMapSvg, lawsOfKind, lawsPath, type KindInfo } from '../lib/laws';
 import { stateName } from '../lib/states';
 
 interface Props {
@@ -19,68 +22,51 @@ const { kind } = Astro.props;
 const laws = getLaws();
 const today = buildDay();
 const own = lawsOfKind(laws, kind.kind);
-const states = new Set(own.map((l) => l.state)).size;
-const page = KIND_PAGES[kind.kind];
-const count = `${own.length} ${own.length === 1 ? 'law' : 'laws'} in ${states} ${states === 1 ? 'state' : 'states'}`;
-const others = laws.kinds.filter((k) => k.kind !== kind.kind).map((k) => ({ ...k, count: lawsOfKind(laws, k.kind).length })).filter((k) => k.count > 0);
+const source = lawsSource(laws);
+const rows = own.map((l) => ({
+  state: { text: stateName(l.state), href: `${lawsPath(l.state)}#${l.lawId}`, sub: lawName(l) },
+  what: { text: l.summary, sub: checkLine(l, today) },
+  session: { text: l.sessionYear, value: Number(l.sessionYear) },
+}));
+// A filter earns its place once the list is longer than a screen.
+const long = rows.length > 8;
 ---
 
-<Base
-  title={`${page.heading}, state by state`}
-  crumbs={[
-    { name: 'State laws', path: LAWS_HOME },
-    { name: kind.label, path: kindPath(kind.kind) },
-  ]}
-  description={`${count}. ${kindOpening(kind)} See each state's law, what it does and where to read it.`}
->
-  <PageHead title={page.heading} trail={[{ label: 'State laws', href: LAWS_HOME }, { label: kind.label }]}>
-    <p class="lede">{count}. {kindOpening(kind)}</p>
-  </PageHead>
+<KSection id="laws" title="The laws">
+  {long && (
+    <KBar label="Find a law">
+      <KFilter list="kind-laws-rows" label="Find a state or a word" placeholder="Vermont, or Medicaid" things="laws" />
+    </KBar>
+  )}
+  <KTable
+    id="kind-laws"
+    title="The laws of this kind, by state"
+    quiet
+    columns={[
+      { key: 'state', label: 'State', sort: true },
+      { key: 'what', label: 'What it does', kind: 'words' },
+      { key: 'session', label: 'Session', sort: true },
+    ]}
+    rows={rows}
+    sorted={{ key: 'state', dir: 'ascending' }}
+    source={source}
+    width="narrow"
+    names="code"
+  />
+</KSection>
 
-  <div class="law-layout">
-    <ul class="law-rows">
-      {
-        own.map((l) => (
-          <li>
-            <a href={`${lawsPath(l.state)}#${l.lawId}`}>
-              <strong>{stateName(l.state)}</strong>
-              <span class="law-row-name">{lawName(l)}</span>
-              <span class="law-row-year">{l.sessionYear}</span>
-              <span class="law-row-what">{l.summary}</span>
-              <span class="law-row-checked">{checkLine(l, today)}</span>
-            </a>
-          </li>
-        ))
-      }
-    </ul>
+<KSection id="states" title="Where these laws are">
+  <KNoted>
+    <KAtlasMap
+      svg={lawsMapSvg(laws, 'kind-laws-map', { kind: kind.kind })}
+      legend={[{ tone: 'has', label: 'Has a law of this kind' }, { tone: 'none', label: 'None listed' }]}
+      rest="Point at a state to see how many laws of this kind it has."
+      cards={lawsMapCards(laws, { kind: kind.kind })}
+    />
+    <Fragment slot="note">Source: <a href={source.href}>{source.label}</a>, {source.date}.</Fragment>
+  </KNoted>
+</KSection>
 
-    <aside class="law-aside" aria-label="Where these laws are, and the other kinds">
-      <div class="law-map">
-        <h2 class="label">Where these laws are</h2>
-        <StateMap
-          strip
-          svg={lawsMapSvg(laws, 'kind-laws-map', { kind: kind.kind })}
-          legend={[{ tone: 'has', label: 'Has a law of this kind' }, { tone: 'none', label: 'None listed' }]}
-          rest={{ note: 'Point at a state to see how many laws of this kind it has.' }}
-          cards={lawsMapCards(laws, { kind: kind.kind })}
-        />
-      </div>
-      <div class="law-index">
-        <h2 class="label">Other kinds of law</h2>
-        <ul class="kind-index compact">
-          {
-            others.map((k) => (
-              <li>
-                <a href={kindPath(k.kind)}>
-                  <strong>{k.label}</strong>
-                  <span class="kind-count">{k.count}</span>
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-        <a class="law-all" href={LAWS_HOME}>All state laws</a>
-      </div>
-    </aside>
-  </div>
-</Base>
+<KSection id="kinds" title="Other kinds of law" point="A law that does two things is counted under both.">
+  <KLinks rows={kindRows(laws, (k) => k !== kind.kind)} label="Other kinds of law" />
+</KSection>

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { CHECK_DAYS, KIND_PAGES, LAW_KINDS, checkIsOld, checkLine, checkSentence, checksSummary, kindOpening, kindPath, lawName, lawsMapSvg, lawsOf, lawsOfKind, lawsPath, ownerOf, parseLaws, savedTextUrl, statesByLaws } from '../src/lib/laws';
+import { CHECK_DAYS, KIND_PAGES, LAW_KINDS, checkIsOld, checkLine, checkSentence, checksSummary, kindCounts, kindOpening, kindPath, lawName, lawsDay, lawsMapSvg, lawsOf, lawsOfKind, lawsPath, ownerOf, parseLaws, savedTextUrl, statesByLaws } from '../src/lib/laws';
+import { NOT_NOTED, billsAndLawsLinks, kindRows, lawCite, lawEntries, lawsSource, limitRows } from '../src/lib/kit-laws';
+import { formatDate } from '../src/lib/data';
 import { KNOWN_LAW_KINDS } from '../scripts/dataset-shape.mjs';
 import { STATES, STATE_REGISTRY } from '../src/lib/states';
 
@@ -47,7 +49,7 @@ describe('state laws', () => {
     expect(underKinds).toBe(data.laws.reduce((n, l) => n + l.kinds.length, 0));
   });
 
-  it('draws a map where a state with a law opens its page and a state with none is a plain tile', () => {
+  it('draws a map where a state with a law opens its page and a state with none is plain', () => {
     const { withLaws, without } = statesByLaws(data);
     const svg = lawsMapSvg(data, 't', { current: 'RI' });
     expect(svg.split('<a ').length - 1).toBe(withLaws.length);
@@ -113,6 +115,68 @@ describe('state laws', () => {
     expect(checkLine(hand, '2027-02-01')).toBe('Text checked by hand 17 December 2026, more than 45 days ago.');
     const summary = checksSummary({ ...data, laws: [law, hand] }, '2026-12-20');
     expect(summary).toBe("Each law's text was last checked against its official page on 17 December 2026. 1 law is on a site that does not allow automated checks and is checked by a person.");
+  });
+
+  it('counts the laws and the states of each kind, and dates the table by the last day a law was read', () => {
+    for (const k of kindCounts(data)) {
+      const own = data.laws.filter((l) => l.kinds.includes(k.kind));
+      expect(k.laws).toBe(own.length);
+      expect(k.states).toBe(new Set(own.map((l) => l.state)).size);
+    }
+    expect(kindCounts(data).map((k) => k.kind)).toEqual(data.kinds.map((k) => k.kind).filter((k) => lawsOfKind(data, k).length > 0));
+    expect(data.laws.every((l) => l.retrieved <= lawsDay(data))).toBe(true);
+    expect(lawsSource(data).date).toBe(formatDate(lawsDay(data)));
+  });
+
+  it('says everything the table holds about a law in its entry and its rows', () => {
+    const labels = new Map(data.kinds.map((k) => [k.kind, k.label]));
+    for (const { code } of statesByLaws(data).withLaws) {
+      const own = lawsOf(data, code);
+      const entries = lawEntries(own, data, '2026-12-18');
+      const limits = limitRows(own);
+      expect(entries.map((e) => e.id)).toEqual(own.map((l) => l.lawId));
+      own.forEach((law, i) => {
+        const e = entries[i]!;
+        const facts = Object.fromEntries(e.facts.map((f) => [f.label, f.value]));
+        expect(e.title).toBe(lawName(law));
+        expect(e.ours).toBe(law.summary);
+        expect(e.passage?.text).toBe(law.quote);
+        expect(e.passage?.open).toBe(true);
+        expect(e.passage?.meta).toBe(`From the law’s text. ${checkSentence(law, '2026-12-18')}`);
+        expect(facts['Applies to']).toBe(law.binds);
+        expect(facts['What it covers']).toBe(law.kinds.map((k) => labels.get(k)).join(', '));
+        expect(e.facts.length).toBeLessThanOrEqual(4);
+        // Each name of the law is in the heading, the title or a fact.
+        const said = [e.cite, e.title, ...e.facts.filter((f) => f.label.startsWith('Act') || f.label === 'In the code').map((f) => f.value)];
+        for (const name of [law.title, law.bill, law.act, law.citation].filter(Boolean)) expect(said.some((s) => s.includes(name)), `${law.lawId}: ${name}`).toBe(true);
+        expect(e.cite).not.toBe(e.title);
+        const dates = facts['Session and dates'] ?? facts['Session'] ?? '';
+        expect(dates.startsWith(law.sessionYear)).toBe(true);
+        expect(dates.includes('signed ')).toBe(law.signedDate !== '');
+        expect(dates.includes('in effect ')).toBe(law.effectiveDate !== '');
+        if (law.signedDate) expect(dates).toContain(`signed ${formatDate(law.signedDate)}`);
+        if (law.effectiveDate) expect(dates).toContain(`in effect ${formatDate(law.effectiveDate)}`);
+        expect(e.links.map((l) => l.href)).toEqual([law.sourceUrl, law.moreUrl].filter(Boolean));
+        for (const l of e.links) expect(l.label).toContain(ownerOf(data, law.state, l.href));
+        expect(limits[i]).toMatchObject({ limits: law.limits || NOT_NOTED, enforcement: law.enforcement || NOT_NOTED });
+      });
+    }
+  });
+
+  it('heads a law with no bill by its act, its code or its session, never by its own name', () => {
+    const law = data.laws.find((l) => l.bill !== '' && l.title !== '')!;
+    expect(lawCite(law)).toBe(law.bill);
+    expect(lawCite({ ...law, bill: '' })).toBe(law.act || law.citation || `${law.sessionYear} session`);
+    expect(lawCite({ ...law, bill: '', title: '', citation: '', act: 'Acts 2026, ch. 887' })).toBe(`${law.sessionYear} session`);
+  });
+
+  it('counts the laws of each kind in the rows of links, and marks the page a side panel is on', () => {
+    expect(kindRows(data).map((r) => r.href)).toEqual(kindCounts(data).map((k) => kindPath(k.kind)));
+    expect(kindRows(data, (k) => k !== 'reporting').some((r) => r.href === kindPath('reporting'))).toBe(false);
+    expect(kindRows(data).find((r) => r.href === kindPath('reporting'))?.meta).toBe(`${lawsOfKind(data, 'reporting').length} laws`);
+    for (const r of kindRows(data, (k) => k === 'other')) expect(r.say).not.toMatch(/kinds above/);
+    expect(billsAndLawsLinks('/laws/').filter((l) => l.current).map((l) => l.href)).toEqual(['/laws/']);
+    expect(billsAndLawsLinks('/laws/ri/').some((l) => l.current)).toBe(false);
   });
 
   it('refuses a check record that leaves a law out', () => {

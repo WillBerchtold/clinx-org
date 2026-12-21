@@ -1,78 +1,153 @@
 ---
 /**
- * State laws about 340B, the way in: a map (pick a state) and the kinds of law (pick a kind).
- * The laws themselves are on each state's page and each kind's page (src/pages/laws/[slug]).
- * Everything shown comes from the dataset's laws table (src/lib/laws.ts).
+ * State laws about 340B, the way in. Page type: directory (STANDARD.md). A reader picks a state on the
+ * map or in the table, or a kind of law. The laws themselves are on each state's page and each kind's
+ * page (src/pages/laws/[slug]). Everything shown comes from the dataset's laws table (src/lib/laws.ts).
  */
-import StateMap from '../../components/StateMap.astro';
-import '../../styles/scorecard.css';
-import '../../styles/laws.css';
-import Base from '../../layouts/Base.astro';
-import PageHead from '../../components/PageHead.astro';
-import { LAWS_HOME, buildDay, checksSummary, getLaws, kindPath, lawsMapSvg, lawsOfKind, statesByLaws, lawsMapCards } from '../../lib/laws';
+import KPage from '../../components/kit/KPage.astro';
+import KHead from '../../components/kit/KHead.astro';
+import KFindings from '../../components/kit/KFindings.astro';
+import KSection from '../../components/kit/KSection.astro';
+import KSplit from '../../components/kit/KSplit.astro';
+import KNoted from '../../components/kit/KNoted.astro';
+import KAtlasMap from '../../components/kit/KAtlasMap.astro';
+import KLinks from '../../components/kit/KLinks.astro';
+import KBar from '../../components/kit/KBar.astro';
+import KFilter from '../../components/kit/KFilter.astro';
+import KTable from '../../components/kit/KTable.astro';
+import KDownloads from '../../components/kit/KDownloads.astro';
+import KSideNav from '../../components/kit/KSideNav.astro';
+import { count, type Download, type Finding } from '../../lib/kit';
+import { KIND_PAGES, LAWS_HOME, buildDay, checksSummary, getLaws, kindCounts, kindPath, lawsMapCards, lawsMapSvg, lawsOf, lawsPath, statesByLaws, type LawKind } from '../../lib/laws';
+import { billsAndLawsLinks, kindRows, lawsSource } from '../../lib/kit-laws';
+import { listWords } from '../../lib/hc-records';
 
 const laws = getLaws();
-const { withLaws } = statesByLaws(laws);
-const kinds = laws.kinds.map((k) => ({ ...k, count: lawsOfKind(laws, k.kind).length })).filter((k) => k.count > 0);
-const arrow = 'M3 9h12M10 4l5 5-5 5';
+const { withLaws, without } = statesByLaws(laws);
+const total = laws.laws.length;
+const kinds = kindCounts(laws);
+const source = lawsSource(laws);
+const date = source.date!;
+
+// The findings: how many states have a law, and the three kinds a reader most often comes for.
+const most = Math.max(...kinds.map((k) => k.laws));
+const kindFinding = (kind: LawKind, say: string): Finding => {
+  const n = kinds.find((k) => k.kind === kind)?.laws ?? 0;
+  return { figure: count(n), say: `of the ${count(total)} laws ${say}${n === most ? ', more than any other kind' : ''}`, source: { href: kindPath(kind), label: KIND_PAGES[kind].heading, date }, calculated: true };
+};
+const findings: Finding[] = [
+  { figure: count(withLaws.length), say: `states have a 340B law in this table, ${count(total)} laws`, source, calculated: true },
+  kindFinding('payer-nondiscrimination', 'limit what an insurer or a pharmacy benefit manager (PBM) may do'),
+  kindFinding('contract-pharmacy', 'limit what a drug maker may do about contract pharmacies'),
+  kindFinding('reporting', 'have 340B figures reported to the state or published'),
+];
+
+const labelOf = new Map(laws.kinds.map((k) => [k.kind, k.label]));
+const stateRows = withLaws.map((state) => {
+  const own = lawsOf(laws, state.code);
+  const covers = laws.kinds.filter((k) => own.some((l) => l.kinds.includes(k.kind))).map((k) => labelOf.get(k.kind)!);
+  return { name: { text: state.name, href: lawsPath(state.code) }, laws: { text: count(own.length), value: own.length }, covers: covers.join(', ') };
+});
+
+const downloads: Download[] = [
+  { href: '/data/state-laws.csv', file: 'state-laws.csv', holds: 'one row per law: what it does, who it applies to, its dates, the passage that names 340B and its official link', date, size: `${count(total)} rows` },
+  { href: '/data/state-laws-not-listed.csv', file: 'state-laws-not-listed.csv', holds: 'laws that came up and are left out of the table, each with the reason', date, size: `${count(laws.notListed.length)} rows` },
+  { href: '/data/state-laws-checked.csv', file: 'state-laws-checked.csv', holds: 'the day each law’s text was last compared with its official page and found the same, and whether the monthly check or a person compared it', date, size: `${count(total)} rows` },
+  { href: '/data/340b-state-laws.json', file: '340b-state-laws.json', holds: 'both tables in one document, with the kinds and who publishes each official site', date },
+];
+
+const parts = [
+  { id: 'map', label: 'Where the laws are' },
+  { id: 'kinds', label: 'By kind' },
+  { id: 'states', label: 'By state' },
+  { id: 'how', label: 'How the list is put together' },
+  { id: 'rely', label: 'Before you rely on a law' },
+  { id: 'downloads', label: 'Downloads' },
+];
 ---
 
-<Base
+<KPage
+  type="directory"
   title="State 340B laws: a map of contract pharmacy and other laws"
   crumbs={[{ name: 'State laws', path: LAWS_HOME }]}
-  description={`${withLaws.length} states have a 340B law in this table, ${laws.laws.length} laws, including contract pharmacy access, payer and PBM, and reporting laws. Pick a state on the map to see what each law does, who it applies to and where to read it.`}
+  description={`${withLaws.length} states have a 340B law in this table, ${total} laws, including contract pharmacy access, payer and PBM, and reporting laws. Pick a state on the map to see what each law does, who it applies to and where to read it.`}
 >
-  <PageHead title="State 340B laws" trail={[{ label: '340B' }]}>
-    <p class="lede">
-      {withLaws.length} states have a 340B law in this table, {laws.laws.length} laws. Laws that were found and left out are listed, with the reason, in <a href="/data/state-laws-not-listed.csv">the not-listed file</a>. Pick a state to see what its laws do, who they apply to and where to read them.
-    </p>
-  </PageHead>
+  <KHead
+    slot="head"
+    title="State 340B laws"
+    trail={[{ label: 'State laws' }]}
+    why="A state law can limit what a drug maker, an insurer or a pharmacy benefit manager may do about 340B drugs, and can have a hospital or a health center report its 340B figures."
+    reader="Health center and hospital finance and policy staff, and state associations,"
+    use="use this page to pick a state and see what its laws do, who they apply to and where to read them."
+    updated={date}
+    source={source}
+  />
+  <KFindings slot="findings" items={findings} label="What the laws add up to" />
 
-  <div class="law-top">
-    <div class="law-map">
-      <StateMap
-        strip
+  <KSplit id="map" label="Pick a state" title="Where the laws are">
+    <Fragment slot="say">
+      <p>No law is listed for {listWords(without.map((s) => (s.code === 'DC' ? 'the District of Columbia' : s.name)))}.</p>
+    </Fragment>
+    <KNoted>
+      <KAtlasMap
         svg={lawsMapSvg(laws, 'laws-map')}
         legend={[{ tone: 'has', label: 'Has a 340B law' }, { tone: 'none', label: 'No law listed' }]}
-        rest={{ note: 'Point at a state to see how many laws it has.' }}
+        rest="Point at a state to see how many laws it has."
         cards={lawsMapCards(laws)}
       />
-    </div>
-    <div class="law-index">
-      <h2 class="label">Or pick a kind of law</h2>
-      <ul class="kind-index">
-        {
-          kinds.map((k) => (
-            <li>
-              <a href={kindPath(k.kind)}>
-                <strong>{k.label}</strong>
-                <span class="kind-count">{k.count} {k.count === 1 ? 'law' : 'laws'}</span>
-                <span class="kind-what">{k.description}</span>
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-      <p class="law-index-note">A law that does two things is counted under both.</p>
-      <p class="law-index-note">{checksSummary(laws, buildDay())}</p>
-    </div>
-    <div class="note law-advice">
-      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" stroke="currentColor" stroke-width="2" /><path d="M10 9v5M10 6v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
-      <div>
-        <p><strong>Plain-language summaries, not legal advice.</strong> Laws change, and court rulings on them are not covered here. Read the state&rsquo;s own page before you rely on one.</p>
-        <p>Know of a law that should be here? <a href="/contact/">Tell us</a>.</p>
-      </div>
-    </div>
-  </div>
+      <Fragment slot="note">Source: <a href={source.href}>{source.label}</a>, {date}.</Fragment>
+    </KNoted>
+  </KSplit>
 
-  <section class="section law-use" aria-labelledby="use-title">
-    <div>
-      <h2 id="use-title">Free to use and build on</h2>
-      <p>Every law here is in one open file, with the text of each official page saved beside it. Download it, check it, or build something with it.</p>
+  <KSection id="kinds" title="Or pick a kind of law" point="A law that does two things is counted under both.">
+    <KLinks rows={kindRows(laws)} label="Kinds of law" />
+  </KSection>
+
+  <KSection id="states" title="State by state">
+    <KBar label="Find a state">
+      <KFilter list="laws-by-state-rows" label="Find a state or a kind of law" placeholder="Vermont, or reporting" things="states" />
+    </KBar>
+    <KTable
+      id="laws-by-state"
+      title="The laws of each state, by number and kind"
+      quiet
+      columns={[
+        { key: 'name', label: 'State', sort: true },
+        { key: 'laws', label: 'Laws', sort: true },
+        { key: 'covers', label: 'What they cover', kind: 'words' },
+      ]}
+      rows={stateRows}
+      sorted={{ key: 'name', dir: 'ascending' }}
+      source={source}
+      width="narrow"
+      names="code"
+    />
+  </KSection>
+
+  <KSection id="how" title="How the list is put together">
+    <div class="k-prose">
+      <p>Laws that were found and left out are listed, with the reason, in <a href="/data/state-laws-not-listed.csv">the not-listed file</a>. <a href="/methods/#10-state-laws">The method for state laws</a> says how the list is put together.</p>
+      <p>{checksSummary(laws, buildDay())}</p>
+      <p>Know of a law that should be here? <a href="/contact/">Tell us</a>.</p>
     </div>
-    <div class="btn-row">
-      <a class="btn" href="/data/">Get the data <svg viewBox="0 0 18 18" width="18" height="18" fill="none" aria-hidden="true" focusable="false"><path d={arrow} stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg></a>
-      <a class="btn ghost" href="/methods/#10-state-laws">How the list is put together</a>
+  </KSection>
+
+  <KSection id="rely" title="Before you rely on a law">
+    <div class="k-prose">
+      <p><strong>Plain-language summaries, not legal advice.</strong> Laws change, and court rulings on them are not covered here. Read the state’s own page before you rely on one.</p>
     </div>
-  </section>
-</Base>
+  </KSection>
+
+  <KDownloads slot="downloads" files={downloads} point="Every law here is in one open file, with the text of each official page saved beside it. Download it, check it, or build something with it.">
+    <Fragment slot="note">Free to reuse under CC BY 4.0. <a href="/data/">Get all the data</a>.</Fragment>
+  </KDownloads>
+
+  <KSideNav
+    slot="aside"
+    back={{ href: '/', label: 'Home' }}
+    groups={[
+      { label: 'Bills and laws', links: billsAndLawsLinks(LAWS_HOME) },
+      { label: 'On this page', links: parts.map((p) => ({ href: `#${p.id}`, label: p.label })) },
+    ]}
+  />
+</KPage>

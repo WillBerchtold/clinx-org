@@ -1,19 +1,20 @@
 ---
 /**
- * One state's laws about 340B: every law with what it does, who it applies to, its dates,
- * the passage that names the program and links to the official page.
- * Everything shown comes from the dataset's laws table (src/lib/laws.ts).
+ * The sections of one state's laws page (src/pages/laws/[slug]): every law with what it does, who it
+ * applies to, its dates, the passage that names the program and the official pages; its limits and how
+ * it is enforced; the saved copies of the official pages; and the ways on. Everything shown comes from the dataset's laws table (src/lib/laws.ts).
  */
-import StateMap from './StateMap.astro';
-import '../styles/scorecard.css';
-import '../styles/laws.css';
-import Base from '../layouts/Base.astro';
-import PageHead from './PageHead.astro';
-import StatePages from './StatePages.astro';
-import { formatDate } from '../lib/data';
-import { LAWS_HOME, buildDay, checkSentence, getLaws, kindPath, lawName, lawsMapSvg, lawsOf, lawsPath, ownerOf, savedTextUrl, type Law, lawsMapCards } from '../lib/laws';
-import { numberWordCap } from '../lib/site';
+import KSection from './kit/KSection.astro';
+import KEntries from './kit/KEntries.astro';
+import KTable from './kit/KTable.astro';
+import KLinks from './kit/KLinks.astro';
+import KNoted from './kit/KNoted.astro';
+import KAtlasMap from './kit/KAtlasMap.astro';
 import { billsPath, getBills } from '../lib/bills';
+import type { LinkRow } from '../lib/kit';
+import { NOT_NOTED, kindRows, lawCell, lawEntries, lawsSource, limitRows } from '../lib/kit-laws';
+import { buildDay, getLaws, lawName, lawsMapCards, lawsMapSvg, lawsOf, savedTextUrl } from '../lib/laws';
+import { numberWordCap } from '../lib/site';
 import { STATE_REGISTRY, type StateTile } from '../lib/states';
 
 interface Props {
@@ -21,171 +22,84 @@ interface Props {
 }
 const { state } = Astro.props;
 const laws = getLaws();
-const today = buildDay();
 const own = lawsOf(laws, state.code);
-const labelOf = new Map(laws.kinds.map((k) => [k.kind, k.label]));
-const entry = STATE_REGISTRY[state.code];
 const one = own.length === 1;
-const stateBills = getBills().bills.filter((b) => b.place === state.code).length;
-// The page title names what the state's laws cover, in the words a search uses, in the dataset's order of kinds.
-const TITLE_WORDS: Partial<Record<string, string>> = { 'contract-pharmacy': 'contract pharmacy', 'payer-nondiscrimination': 'PBMs', reporting: 'reporting', medicaid: 'Medicaid', 'use-of-savings': 'use of savings', study: 'studies' };
-const covers = laws.kinds.filter((k) => own.some((law) => law.kinds.includes(k.kind))).flatMap((k) => TITLE_WORDS[k.kind] ?? []);
-const coverWords = covers.length > 1 ? `${covers.slice(0, -1).join(', ')} and ${covers[covers.length - 1]}` : (covers[0] ?? '');
-const pageTitle = coverWords ? `${state.name} 340B laws: ${coverWords}` : `${state.name} 340B laws`;
+const source = lawsSource(laws);
+const entries = lawEntries(own, laws, buildDay());
+const blanks = own.some((law) => !law.limits || !law.enforcement);
 
-/** The identifiers and dates of a law, as label and value pairs. A blank one is left out. */
-const facts = (law: Law): { label: string; value: string }[] => {
-  const name = lawName(law);
-  const rows: { label: string; value: string }[] = [];
-  if (law.citation && law.citation !== name) rows.push({ label: 'In the code', value: law.citation });
-  if (law.bill && law.bill !== name) rows.push({ label: 'Bill', value: law.bill });
-  if (law.act && law.act !== name) rows.push({ label: 'Act', value: law.act });
-  rows.push({ label: 'Session', value: law.sessionYear });
-  if (law.signedDate) rows.push({ label: 'Signed', value: formatDate(law.signedDate) });
-  if (law.effectiveDate) rows.push({ label: 'In effect', value: formatDate(law.effectiveDate) });
-  return rows;
-};
-const pdf = (form: string): string => (form.includes('pdf') ? ' (PDF)' : '');
+// The saved words of each official page, in the dataset's public repository.
+const saved = own.map((law) => ({
+  law: lawCell(law),
+  text: { text: 'Saved copy of the text', href: savedTextUrl(laws, law.sourceText), label: `Saved copy of the text of ${lawName(law)}` },
+  more: law.moreText ? { text: 'Saved copy of the related page', href: savedTextUrl(laws, law.moreText), label: `Saved copy of the related page for ${lawName(law)}` } : 'No related page',
+}));
+
+// The ways on: every law of the same kinds, then the state's bills and its figures in the Scorecard.
+const bills = getBills().bills.filter((b) => b.place === state.code).length;
+const entry = STATE_REGISTRY[state.code];
+const related: LinkRow[] = [
+  ...kindRows(laws, (kind) => own.some((l) => l.kinds.includes(kind))),
+  ...(bills > 0 ? [{ href: billsPath(state.code), title: `${state.name}’s 340B bills`, say: `${numberWordCap(bills)} ${bills === 1 ? 'bill' : 'bills'} in sessions from 2025 on` }] : []),
+  ...(entry?.status === 'live' && entry.href ? [{ href: entry.href, title: `${state.name}’s 340B figures`, ...(entry.summary ? { say: entry.summary } : {}) }] : []),
+];
 ---
 
-<Base
-  title={pageTitle}
-  crumbs={[
-    { name: 'State laws', path: LAWS_HOME },
-    { name: state.name, path: lawsPath(state.code) },
-  ]}
-  description={`${state.name} has ${own.length} ${one ? 'law' : 'laws'} about the 340B program. See what ${one ? 'it' : 'each one'} does, who it applies to and where to read it.`}
->
-  <PageHead title={`${state.name} 340B laws`} trail={[{ label: 'State laws', href: LAWS_HOME }, { label: state.name }]}>
-    <p class="lede">
-      {numberWordCap(own.length)} {state.name} {one ? 'law names' : 'laws name'} the 340B program. Here is what {one ? 'it' : 'each one'} does, who it applies to and where to read it.
-    </p>
-  </PageHead>
+<KSection id="laws" title={one ? 'The law' : 'The laws'} {...(one ? {} : { point: 'Oldest session first.' })}>
+  <KEntries id="laws-list" label={`${state.name} laws that name 340B`} entries={entries} />
+</KSection>
 
-  <div class="law-layout">
-    <div class="law-list">
-      {
-        own.map((law) => (
-          <article class="law" id={law.lawId} aria-labelledby={`${law.lawId}-title`}>
-            <header class="law-head">
-              <ul class="law-kinds" aria-label="What this law does">
-                {law.kinds.map((k) => (
-                  <li>
-                    <a class="kind" href={kindPath(k)}>{labelOf.get(k)}</a>
-                  </li>
-                ))}
-              </ul>
-              <h2 id={`${law.lawId}-title`}>{lawName(law)}</h2>
-            </header>
+<KSection id="limits" title="Limits and enforcement" {...(blanks ? { point: `“${NOT_NOTED}” means our table records none. The law itself may say more.` } : {})}>
+  <KTable
+    id="law-limits"
+    title={one ? 'The limits of the law, and how it is enforced' : 'The limits of each law, and how it is enforced'}
+    quiet
+    columns={[
+      { key: 'law', label: 'Law' },
+      { key: 'limits', label: 'Limits', kind: 'words' },
+      { key: 'enforcement', label: 'Enforcement', kind: 'words' },
+    ]}
+    rows={limitRows(own)}
+    source={source}
+    names="code"
+  />
+</KSection>
 
-            <p class="law-summary">{law.summary}</p>
+<KSection id="saved" title="Saved copies" point="The text of each official page, as saved with the dataset.">
+  <KTable
+    id="saved-copies"
+    title="Saved copies of the official pages"
+    quiet
+    columns={[
+      { key: 'law', label: 'Law' },
+      { key: 'text', label: 'The law’s text', kind: 'words' },
+      { key: 'more', label: 'Related official page', kind: 'words' },
+    ]}
+    rows={saved}
+    source={source}
+    names="code"
+  />
+</KSection>
 
-            <dl class="law-facts">
-              {facts(law).map((f) => (
-                <div>
-                  <dt>{f.label}</dt>
-                  <dd>{f.value}</dd>
-                </div>
-              ))}
-            </dl>
-
-            <dl class="law-parts">
-              <div>
-                <dt>Applies to</dt>
-                <dd>{law.binds}</dd>
-              </div>
-              {law.limits && (
-                <div>
-                  <dt>Limits</dt>
-                  <dd>{law.limits}</dd>
-                </div>
-              )}
-              {law.enforcement && (
-                <div>
-                  <dt>Enforcement</dt>
-                  <dd>{law.enforcement}</dd>
-                </div>
-              )}
-            </dl>
-
-            <figure class="law-quote">
-              <blockquote>
-                <p>{law.quote}</p>
-              </blockquote>
-              <figcaption>From the law&rsquo;s text</figcaption>
-            </figure>
-
-            <ul class="law-links">
-              <li>
-                <a class="law-source" href={law.sourceUrl}>
-                  <span>Read the law</span>
-                  <strong>{ownerOf(laws, law.state, law.sourceUrl)}{pdf(law.sourceForm)}</strong>
-                </a>
-              </li>
-              {law.moreUrl && (
-                <li>
-                  <a class="law-source" href={law.moreUrl}>
-                    <span>Related official page</span>
-                    <strong>{ownerOf(laws, law.state, law.moreUrl)}</strong>
-                  </a>
-                </li>
-              )}
-              <li class="law-saved">
-                {checkSentence(law, today)}{' '}
-                <a href={savedTextUrl(laws, law.sourceText)}>Saved copy of the text<span class="visually-hidden"> of {lawName(law)}</span></a>
-                {law.moreText && (
-                  <>
-                    {' '}and <a href={savedTextUrl(laws, law.moreText)}>of the related page<span class="visually-hidden"> for {lawName(law)}</span></a>
-                  </>
-                )}
-              </li>
-            </ul>
-          </article>
-        ))
-      }
-
-      <div class="note law-advice">
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" stroke="currentColor" stroke-width="2" /><path d="M10 9v5M10 6v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
-        <div>
-          <p><strong>Plain-language summaries, not legal advice.</strong> Laws change, and court rulings on them are not covered here. Read the state&rsquo;s own page before you rely on one.</p>
-          <p>See something missing or out of date? <a href="/contact/">Tell us</a>.</p>
-        </div>
-      </div>
-    </div>
-
-    <aside class="law-aside" aria-label="More about 340B in the states">
-      {
-        entry?.status === 'live' && entry.href && (
-          <a class="law-score" href={entry.href}>
-            <span class="label">In the Scorecard</span>
-            <strong>{state.name}&rsquo;s 340B figures</strong>
-            <span>{entry.summary}</span>
-          </a>
-        )
-      }
-      {
-        stateBills > 0 && (
-          <a class="law-score" href={billsPath(state.code)}>
-            <span class="label">In the legislature</span>
-            <strong>{state.name}&rsquo;s 340B bills</strong>
-            <span>
-              {numberWordCap(stateBills)} {stateBills === 1 ? 'bill' : 'bills'} since January 2025
-            </span>
-          </a>
-        )
-      }
-      <div class="law-map">
-        <h2 class="label">Other states</h2>
-        <StateMap
-          strip
-          svg={lawsMapSvg(laws, 'state-laws-map', { current: state.code })}
-          legend={[{ tone: 'has', label: 'Has a 340B law' }, { tone: 'none', label: 'No law listed' }]}
-          rest={{ note: 'Point at a state to see how many laws it has.' }}
-          cards={lawsMapCards(laws)}
-        />
-        <a class="law-all" href={LAWS_HOME}>All state laws</a>
-      </div>
-      <StatePages code={state.code} />
-    </aside>
+<KSection id="rely" title="Before you rely on a law">
+  <div class="k-prose">
+    <p><strong>Plain-language summaries, not legal advice.</strong> Laws change, and court rulings on them are not covered here. Read the state’s own page before you rely on one.</p>
+    <p>See something missing or out of date? <a href="/contact/">Tell us</a>.</p>
   </div>
-</Base>
+</KSection>
+
+<KSection id="related" title="Related on ClinX">
+  <KLinks rows={related} label="Related on ClinX" />
+</KSection>
+
+<KSection id="states" title="Other states">
+  <KNoted>
+    <KAtlasMap
+      svg={lawsMapSvg(laws, 'state-laws-map', { current: state.code })}
+      legend={[{ tone: 'has', label: 'Has a 340B law' }, { tone: 'none', label: 'No law listed' }]}
+      rest="Point at a state to see how many laws it has."
+      cards={lawsMapCards(laws)}
+    />
+    <Fragment slot="note">Source: <a href={source.href}>{source.label}</a>, {source.date}.</Fragment>
+  </KNoted>
+</KSection>

@@ -26,6 +26,8 @@ const linked = ({ today, link }: (typeof WAYS)[number]) =>
   link ? { text: today, marked: today.replace(link.words, `<a href="${factHref(FACTS[link.fact])}">${link.words}</a>`) } : today;
 // The nine makers this investigation read.
 const labels = [...LABELS].sort((a, b) => a.name.localeCompare(b.name));
+// The four labeled after the first five: their documents are on the labels, not in this page's list.
+const later = labels.filter((l) => OWED_MORE.some((o) => o.maker === l.name));
 const made = (key: SourceKey): string => {
   const s = SOURCES[key];
   return 'made' in s ? s.made : 'None given';
@@ -105,7 +107,7 @@ const documents = (Object.keys(SOURCES) as SourceKey[]).map((key) => ({
         checks: { text: o.checks.say, sub: o.checks.at },
         consent: { text: o.consent.say, sub: o.consent.at },
       }))}
-      source={{ href: '#sources', label: 'each maker’s terms, linked from its name', date: `read ${day}` }}
+      source={{ href: '#sources', label: 'each maker’s terms, linked from its name', date: 'read 17 and 18 December 2026' }}
     >
       <Fragment slot="note">The clauses in full are on each label: {labels.map((l, i) => <>{i > 0 && (i === labels.length - 1 ? ' and ' : ', ')}<a href={`${labelHref(l.slug)}#contract`}>{l.name}</a></>)}. </Fragment>
     </KTable>
@@ -186,7 +188,9 @@ const documents = (Object.keys(SOURCES) as SourceKey[]).map((key) => ({
           ]}
           rows={documents}
           source={{ href: '#documents', label: 'the documents linked in each row', date: `read ${day}` }}
-        />
+        >
+          <Fragment slot="note">Four makers’ documents are listed on their labels, with the date we read each: {later.map((l, i) => <>{i > 0 && (i === later.length - 1 ? ' and ' : ', ')}<a href={`${labelHref(l.slug)}#record`}>{l.name}</a></>)}. </Fragment>
+        </KTable>
       </KMore>
     </KMoreList>
   </KSection>

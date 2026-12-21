@@ -363,7 +363,7 @@ export const OWED_MORE: readonly { maker: Compared; scope: string; limit: { say:
     consent: { say: 'The client, for the notices and consents the law requires.', at: 'General terms 4.3' },
   },
   {
-    maker: 'Sunoh.ai', scope: 'eClinicalWorks’ addendum for its AI products. The license agreement it sits under is not public.',
+    maker: 'Sunoh.ai', scope: 'eClinicalWorks’ addendum for its AI products. The license agreement a clinic signs with it is not public.',
     limit: { say: 'No liability for damages or losses from the use of its AI products. The sentence names no amount.', at: 'Addendum for AI Products, Limitation of Liability. Binds eClinicalWorks only.' },
     covers: { say: 'None. The addendum takes the AI products out of the license agreement’s indemnification.', at: 'Addendum for AI Products, Disclaimer' },
     checks: { say: 'The customer, who is responsible for reviewing what the AI products suggest and confirming its accuracy.', at: 'Addendum for AI Products, Professional Medical Judgement' },

@@ -1,7 +1,7 @@
 /**
  * Sunoh.ai's label. The quotations are eClinicalWorks' words, from its addendum for AI products and its
  * business associate agreement. The addendum's limitation of liability and disclaimer are in capital
- * letters in the original. The addendum sits under a license agreement that is not public.
+ * letters in the original. The license agreement a clinic signs is not public; the posted license terms attach to it.
  */
 import type { Label } from './types';
 
@@ -18,7 +18,7 @@ export const SUNOH: Label = {
   description: 'What eClinicalWorks’ public addendum for AI products asks of a clinic that uses Sunoh.ai, and what it promises back.',
   href: TERMS,
   source: 'eClinicalWorks Addendum for AI Products',
-  why: 'The addendum names Sunoh.ai, but it sits under a license agreement that is not public; eClinicalWorks’ posted terms attach to a “Software License and Support Agreement”, and its own text says each AI product needs a further addendum for “pricing and any additional terms”.',
+  why: 'The addendum names Sunoh.ai, but the “Software License and Support Agreement” a clinic signs is not public. eClinicalWorks’ posted license terms attach to that agreement, and the addendum’s own text says each AI product needs a further addendum for “pricing and any additional terms”.',
   head: {
     lead: { figure: 'No liability for AI products', href: '#no-liability', say: 'The addendum says eClinicalWorks has no liability for damages or losses from the use of its AI products. Its posted license terms cap its liability for other claims at the monthly fees for up to 12 months.' },
     beside: { title: 'Your clinic covers eClinicalWorks', href: '#indemnify', say: 'Your clinic covers eClinicalWorks for any claim arising from use of the AI products, and the license agreement’s warranties and indemnities do not apply to them.' },

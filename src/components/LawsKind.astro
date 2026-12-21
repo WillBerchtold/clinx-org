@@ -30,12 +30,14 @@ const rows = own.map((l) => ({
 }));
 // A filter earns its place once the list is longer than a screen.
 const long = rows.length > 8;
+// The hint names a state of this list and a word its laws use, so that following it finds something.
+const hint = `${stateName(own[0]!.state)}, or pharmacy`;
 ---
 
 <KSection id="laws" title="The laws">
   {long && (
     <KBar label="Find a law">
-      <KFilter list="kind-laws-rows" label="Find a state or a word" placeholder="Vermont, or Medicaid" things="laws" />
+      <KFilter list="kind-laws-rows" label="Find a state or a word" placeholder={hint} things="laws" />
     </KBar>
   )}
   <KTable

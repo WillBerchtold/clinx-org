@@ -22,7 +22,7 @@ import {
   FUNDING_HOME, countText, dayText, downloadPath, fromDay, getFunding, isWebAddress, moneyText, opportunityDates, opportunityPath, paragraphs, programListingNumbers, statusLabel,
   type Opportunity,
 } from '../../../../lib/hc-funding';
-import { DAY_PASSED, ESTIMATED, FIRM, STANDING_TAGS, dueOf, standingOf, standingSentence } from '../../../../lib/kit-funding';
+import { DAY_PASSED, ESTIMATED, FIRM, FIRM_MEANS, STANDING_TAGS, dueOf, openMeans, standingOf, standingSentence } from '../../../../lib/kit-funding';
 import { AREAS_PATH } from '../../../../lib/hc-areas';
 import { RECORDS_PATH } from '../../../../lib/hc-records';
 import { HC_HOME, HC_NAME } from '../../../../lib/site';
@@ -56,11 +56,14 @@ const PLANNED = ['Notice expected', 'Application due', 'Award expected', 'Projec
 const dates = opportunityDates(o);
 const anyEstimated = dates.some((d) => d.estimated);
 const anyFirm = dates.some((d) => !d.estimated);
+/** Said when the record stores the due day with a midnight that a reader could take for the hour it is due. */
+const midnight = due?.stamp.asPublished.includes('12:00:00 AM') ? ' The 12:00:00 AM under As published is how the record stores a day. It is not the hour applications are due.' : '';
 const gone = (iso: string): string => (iso < from ? `. ${DAY_PASSED}` : '');
 const first = forecast ? o.dates['forecast_posted'] : o.dates['notice_posted'];
 const facts = [
   { label: 'Status', value: first ? `${forecast ? 'Forecast since' : 'Posted'} ${dayText(first.date)}` : statusLabel(o.status), tag: STANDING_TAGS[where] },
   { label: 'Applications due', value: due ? `${dayText(due.stamp.date)}${gone(due.stamp.date)}` : 'Not given', ...(due ? { tag: due.estimated ? ESTIMATED : FIRM } : {}) },
+  ...(o.applicationDueNote !== '' ? [{ label: 'HRSA’s note on the due date', value: o.applicationDueNote }] : []),
   ...(forecast && o.dates['est_notice_posting'] ? [{ label: 'Notice expected', value: `${dayText(o.dates['est_notice_posting'].date)}${gone(o.dates['est_notice_posting'].date)}`, tag: ESTIMATED }] : []),
 ];
 const about = [
@@ -83,9 +86,9 @@ const money = [
   { label: 'Award floor', value: moneyText(o.awardFloor) },
   { label: 'Number of awards', value: countText(o.numberOfAwards) },
 ];
+const anyZero = [o.estimatedFunding, o.awardCeiling, o.awardFloor].some((amount) => amount?.value === 0);
 const comments = [...new Set([o.changeComment, o.recordChangeComment].filter((c) => c.trim() !== ''))];
-const dueNotes = [
-  ...(o.applicationDueNote !== '' ? [{ label: 'HRSA’s note on the due date', value: o.applicationDueNote }] : []),
+const recordNotes = [
   ...comments.map((value, i) => ({ label: i === 0 ? 'HRSA’s comment on its last change' : 'Another comment HRSA gives', value })),
   ...o.packages.map((p) => ({ label: `Application package ${p.packageId}`, value: `Opens ${p.opens}, closes ${p.closes}` })),
 ];
@@ -94,9 +97,9 @@ const eligibility = paragraphs(o.eligibility);
 const more = o.moreInformationUrl !== '' && isWebAddress(o.moreInformationUrl);
 
 const tagKey = [
-  { ...STANDING_TAGS[where], means: where === 'open' ? 'posted, with the due date still ahead when this page was built.' : where === 'forecast' ? 'HRSA expects to post it on Grants.gov and has not in this file.' : 'posted, with a due date before this page was built.' },
+  { ...STANDING_TAGS[where], means: where === 'open' ? openMeans(from, data) : where === 'forecast' ? 'HRSA expects to post it on Grants.gov and has not in this file.' : 'posted, with a due date before this page was built.' },
   ...(anyEstimated ? [{ ...ESTIMATED, means: 'HRSA’s plan, in a forecast. HRSA changes these dates.' }] : []),
-  ...(anyFirm ? [{ ...FIRM, means: 'a date that HRSA does not label as an estimate.' }] : []),
+  ...(anyFirm ? [{ ...FIRM, means: FIRM_MEANS }] : []),
 ];
 
 const side = [
@@ -150,7 +153,7 @@ const side = [
   <KSection
     id="dates-heading"
     title="Dates"
-    point={forecast ? 'This is a forecast: the dates marked Estimated are HRSA’s plan.' : `This opportunity is posted: its application due date is the one stated in the notice.${anyEstimated ? ' The earlier forecast’s estimated dates are kept in the table and marked.' : ''}`}
+    point={`${forecast ? 'This is a forecast: the dates marked Estimated are HRSA’s plan.' : `This opportunity is posted: its application due date is the one in its Grants.gov record. The notice attached there can set other dates, and this page does not hold them.${anyEstimated ? ' The earlier forecast’s estimated dates are kept in the table and marked.' : ''}`}${midnight}`}
   >
     <KNoted>
       <KTable
@@ -172,10 +175,10 @@ const side = [
         <KTagKey items={tagKey} />
       </Fragment>
     </KNoted>
-    {dueNotes.length > 0 && <KFacts rows={dueNotes} />}
+    {recordNotes.length > 0 && <KFacts rows={recordNotes} />}
   </KSection>
 
-  <KSection id="money-heading" title="Money" point="Amounts are in US dollars, as HRSA published them.">
+  <KSection id="money-heading" title="Money" point={`Amounts are in US dollars, as HRSA published them.${anyZero ? ' A $0 is what HRSA’s record holds.' : ''}`}>
     <KFacts rows={money} />
   </KSection>
 

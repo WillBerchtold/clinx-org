@@ -391,11 +391,14 @@ export function lostStateSentence(count: number, fileDay: string, copyDay: strin
 
 /** The day ClinX took its first copy of HRSA's files. */
 export const FIRST_COPY_DAY = '2026-11-16';
-/** The sentence that opens the section on changes between copies: says the truth for the rows the state file holds. */
-export function changesSentence(snapshotDay: string, rows: number): string {
+/**
+ * The sentence that opens the section on changes between copies: says the truth for the rows the state file holds.
+ * `retired` is the number of administrative sites the file stopped listing, which a sentence of its own gives below.
+ */
+export function changesSentence(snapshotDay: string, rows: number, retired = 0): string {
   if (rows > 0) return `${num(rows)} ${rows === 1 ? 'change' : 'changes'} between ClinX’s copies of HRSA’s files, as listed in the file of ${day(snapshotDay)}.`;
   if (snapshotDay === FIRST_COPY_DAY) return `ClinX took its first copy of HRSA’s files on ${day(FIRST_COPY_DAY)}. Changes between copies will be listed here from the next copy on.`;
-  return `ClinX compared its copies of HRSA’s files up to ${day(snapshotDay)} and lists no change for this state.`;
+  return `ClinX compared its copies of HRSA’s files up to ${day(snapshotDay)} and lists no change for this state${retired > 0 ? ' other than the administrative sites below' : ''}.`;
 }
 
 /** What the shortage area pages say when their files are old (src/components/hc/StaleNote.astro). */

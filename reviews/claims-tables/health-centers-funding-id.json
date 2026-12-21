@@ -13,14 +13,14 @@
       "page": "/health-centers/funding/363532/",
       "text": "HRSA’s file of",
       "source": "src/lib/kit-funding.ts standingSentence()",
-      "check": "The sentence under the title says where the opportunity stands and always names the day of the file. Posted, due date ahead: “Open in HRSA’s file of … : applications are due on …”. Posted, due date before the build day: “The due date has passed: HRSA’s file of … has applications due on …”, and it sends the reader to Grants.gov in case HRSA moved the date. Forecast: “A forecast in HRSA’s file of … , not open for applications”, then the estimated due date, or that it has passed, or that none is given. Compare with status, dates.application_due and dates.est_application_due of the record."
+      "check": "The sentence under the title says where the opportunity stands and always names the day of the file. Posted, due date ahead: “Open in HRSA’s file of … : applications are due on …”. Posted, due date before the build day: “The due date has passed: HRSA’s file of … has applications due on …”, and it sends the reader to Grants.gov in case HRSA moved the date. Forecast: “A forecast in HRSA’s file of … , not yet posted there”, then the estimated due date, or that it has passed, or that none is given. Compare with status, dates.application_due and dates.est_application_due of the record."
     },
     {
       "id": "C2",
       "page": "/health-centers/funding/363407/",
       "text": "HRSA’s file of",
       "source": "src/lib/kit-funding.ts standingSentence()",
-      "check": "363407 has status forecasted in the file of 17 December 2026: “A forecast in HRSA’s file of …”. The same sentence says it is not open for applications and calls its due date HRSA’s estimate."
+      "check": "363407 has status forecasted in the file of 17 December 2026: “A forecast in HRSA’s file of …”. The same sentence says it is not yet posted there and calls its due date HRSA’s estimate."
     },
     {
       "id": "C3",
@@ -32,54 +32,61 @@
     {
       "id": "C4",
       "page": "/health-centers/funding/363532/",
-      "text": "This opportunity is posted: its application due date is the one stated in the notice. The earlier forecast’s estimated dates are kept in the table and marked.",
+      "text": "This opportunity is posted: its application due date is the one in its Grants.gov record. The notice attached there can set other dates, and this page does not hold them. The earlier forecast’s estimated dates are kept in the table and marked.",
       "source": "src/data/health-centers/funding/opportunities.json 363532 dates",
-      "check": "application_due has no est_ prefix; the record also holds earlier_est_ dates, each marked Estimated. The second sentence is drawn only when the record holds an estimated date."
+      "check": "application_due has no est_ prefix; the record also holds earlier_est_ dates, each marked Estimated. The record’s attachments are listed by file name, and none was read. The last sentence is drawn only when the record holds an estimated date."
     },
     {
       "id": "C5",
+      "page": "/health-centers/funding/363532/",
+      "text": "The 12:00:00 AM under As published is how the record stores a day. It is not the hour applications are due.",
+      "source": "src/data/health-centers/funding/opportunities.json 363532 dates.application_due, application_due_note",
+      "check": "Every due date in the file has 12:00:00 AM in its text as published, and every record’s note gives 11:59 p.m., ET. The note is printed at the head of the page, under the due date. The sentence is drawn only when the text as published has 12:00:00 AM."
+    },
+    {
+      "id": "C6",
       "page": "/health-centers/funding/363407/",
       "text": "HRSA’s plan, in a forecast. HRSA changes these dates.",
       "source": "reviewed sentence of the earlier page",
       "check": "The tag Estimated is on every date whose key has est_ in it. A forecast’s page also says “This is a forecast: the dates marked Estimated are HRSA’s plan.” Both are shortened from “the dates marked Estimated are HRSA’s plan, and HRSA changes them”."
     },
     {
-      "id": "C6",
+      "id": "C7",
       "page": "/health-centers/funding/363532/",
-      "text": "a date that HRSA does not label as an estimate.",
+      "text": "a date the agency does not label as an estimate. The agency can still change it.",
       "source": "src/data/health-centers/funding/opportunities.json",
       "check": "The tag Firm is on every date whose key has no est_ in it."
     },
     {
-      "id": "C7",
+      "id": "C8",
       "page": "/health-centers/funding/363532/",
       "text": "Amounts are in US dollars, as HRSA published them.",
       "source": "src/data/health-centers/funding/opportunities.json estimatedFunding, awardCeiling, awardFloor, numberOfAwards",
-      "check": "Compare the four rows with the record: a figure HRSA gives as 0 is printed as $0, and one it leaves out is Not given."
+      "check": "Compare the four rows with the record: a figure HRSA gives as 0 is printed as $0, and one it leaves out is Not given. When an amount is 0, a second sentence says that a $0 is what HRSA’s record holds."
     },
     {
-      "id": "C8",
+      "id": "C9",
       "page": "/health-centers/funding/363532/",
       "text": "The kinds of applicant HRSA lists, then its own words on eligibility.",
       "source": "src/data/health-centers/funding/opportunities.json applicantTypes, eligibility",
       "check": "The list and the quoted text are the record’s own."
     },
     {
-      "id": "C9",
+      "id": "C10",
       "page": "/health-centers/funding/363532/",
       "text": "The description is HRSA’s own text, printed as HRSA published it with its markup removed.",
       "source": "src/data/health-centers/funding/opportunities.json description",
       "check": "Compare the quoted text with the description in the record."
     },
     {
-      "id": "C10",
+      "id": "C11",
       "page": "/health-centers/funding/363532/",
       "text": "A flag sorts and filters the calendar. It is a match on words or on a number and says nothing about who may take part.",
       "source": "src/lib/hc-funding.ts flagLabels()",
       "check": "The two rows under it are namesHealthCenters with matchedTerms, and healthCenterProgram."
     },
     {
-      "id": "C11",
+      "id": "C12",
       "page": "/health-centers/funding/363532/",
       "text": "HRSA’s record of this opportunity on Grants.gov, read on",
       "source": "src/data/health-centers/funding/opportunities.json",

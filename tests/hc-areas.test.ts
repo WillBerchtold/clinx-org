@@ -316,6 +316,9 @@ describe('changes between ClinX’s copies', () => {
   it('says on day one that the first copy was taken that day, and later says what the rows are', () => {
     expect(changesSentence('2026-11-16', 0)).toBe('ClinX took its first copy of HRSA’s files on 16 November 2026. Changes between copies will be listed here from the next copy on.');
     expect(changesSentence('2026-11-17', 0)).toContain('lists no change for this state');
+    expect(changesSentence('2026-11-17', 0)).not.toContain('administrative');
+    expect(changesSentence('2026-11-17', 0, 2)).toBe('ClinX compared its copies of HRSA’s files up to 17 November 2026 and lists no change for this state other than the administrative sites below.');
+    expect(changesSentence('2026-11-17', 3, 2)).toBe(changesSentence('2026-11-17', 3));
     expect(changesSentence('2026-11-17', 3)).toContain('3 changes');
     expect(changesSentence('2026-11-17', 1)).toContain('1 change ');
     // Every change row of the copy is on the page of its state.

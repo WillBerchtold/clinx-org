@@ -8,6 +8,7 @@
  */
 import { parseCsv } from './csv';
 import { formatDate } from './data';
+import { BUILD_DAY } from './freshness';
 import { REPOSITORIES } from './site';
 import { stateMapSvg, type MapCard } from './state-map';
 import { STATES, stateName, type StateTile } from './states';
@@ -205,9 +206,9 @@ export function checksSummary(data: LawsData, today: string): string {
   return words.join(' ');
 }
 
-/** Today's date as the build sees it (ISO). */
+/** Today's date as the build sees it (ISO), the same day the rest of the site measures from. */
 export function buildDay(): string {
-  return new Date().toISOString().slice(0, 10);
+  return BUILD_DAY;
 }
 
 let cached: LawsData | undefined;

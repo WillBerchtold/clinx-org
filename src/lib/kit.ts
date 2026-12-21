@@ -80,6 +80,8 @@ export interface Column {
    * carry one, else by their text. The server draws one order and the table says which (`sorted`).
    */
   sort?: boolean;
+  /** The column holds dates, so its two orders are called earliest first and latest first. */
+  dates?: boolean;
 }
 
 /** The order a table's rows are drawn in: by which column, and which way. */

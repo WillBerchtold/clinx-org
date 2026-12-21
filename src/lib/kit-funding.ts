@@ -20,6 +20,12 @@ export const STANDING_TAGS: Readonly<Record<Standing, Tag>> = {
 export const ESTIMATED: Tag = { label: 'Estimated', tone: 'warn' };
 export const FIRM: Tag = { label: 'Firm', tone: 'ok' };
 
+/** What Firm means, in the key of every funding page. */
+export const FIRM_MEANS = 'a date the agency does not label as an estimate. The agency can still change it.';
+/** What Open means on a page measured from `from`: what HRSA's file says, and the day the due date is compared with. */
+export const openMeans = (from: string, data: FundingData): string =>
+  `posted on Grants.gov in HRSA’s file, with a due date that had not passed on ${dayText(from)}${from > data.day ? ', the day this page was built' : ''}.`;
+
 /** Said beside an estimated date, or a due date, that is before the day the page is measured from. */
 export const DAY_PASSED = 'This day has passed';
 
@@ -62,7 +68,7 @@ export function standingSentence(o: Opportunity, data: FundingData, today: strin
     return `The due date has passed: HRSA’s file of ${file} has applications due on ${dayText(due!.stamp.date)}. If HRSA has moved the date since, its Grants.gov page says so.`;
   }
   const by = !due ? 'It gives no due date for applications.' : due.stamp.date < from ? `Its estimated due date, ${dayText(due.stamp.date)}, has passed.` : `HRSA estimates that applications will be due on ${dayText(due.stamp.date)}.`;
-  return `A forecast in HRSA’s file of ${file}, not open for applications. ${by}`;
+  return `A forecast in HRSA’s file of ${file}, not yet posted there. ${by}`;
 }
 
 /** A day as a number, so a table sorts by the calendar and not by the words: 2027-03-09 -> 20270309. */
@@ -75,7 +81,7 @@ export function dayCell(iso: string | undefined, none: string, more: { tag?: Tag
 
 /** An opportunity in a row: its title, which opens its page here, then its number, a day of its own and its flags. */
 function opportunityCell(o: Opportunity, note: string): Cell {
-  return { text: o.title, href: opportunityPath(o.id), sub: [o.number, note, ...flagLabels(o)].filter((s) => s !== '').join(' · ') };
+  return { text: o.title, href: opportunityPath(o.id), label: `${o.title}, ${o.number}`, sub: [o.number, note, ...flagLabels(o)].filter((s) => s !== '').join(' · ') };
 }
 
 /** The rows of the open notices, or of the ones whose due date has passed. */
@@ -89,22 +95,35 @@ export function postedRows(list: readonly Opportunity[], from: string): Record<s
   });
 }
 
-/** The rows of the forecasts: both days are HRSA's estimates, and a due date that has passed says so. */
+/** The rows of the forecasts: both days are HRSA's estimates, and one that has passed says so. */
 export function forecastRows(list: readonly Opportunity[], from: string): Record<string, Cell>[] {
   return list.map((o) => {
     const due = dueOf(o)?.stamp;
     const notice = o.dates['est_notice_posting'];
     return {
-      name: opportunityCell(o, notice ? `Notice expected ${dayText(notice.date)}` : ''),
+      name: opportunityCell(o, notice ? `Notice expected ${dayText(notice.date)}${notice.date < from ? ' (this day has passed)' : ''}` : ''),
       due: dayCell(due?.date, 'Not given', { tag: ESTIMATED, ...(due && due.date < from ? { sub: DAY_PASSED } : {}) }),
     };
   });
 }
 
-/** What a dated event belongs to, for the filter: each event is filed under one. */
-export const EVENT_GROUPS = ['centers', 'other', 'register'] as const;
+/** What a dated event belongs to, for the filter: each event is filed under the first that fits. */
+export const EVENT_GROUPS = ['program', 'centers', 'other', 'register'] as const;
 export type EventGroup = (typeof EVENT_GROUPS)[number];
-const groupOf = (o: Opportunity | undefined): EventGroup => (!o ? 'register' : flagLabels(o).length > 0 ? 'centers' : 'other');
+const GROUP_LABELS: Readonly<Record<EventGroup, string>> = {
+  program: 'Health Center Program listing',
+  centers: 'Names health centers, other listings',
+  other: 'Other opportunities',
+  register: 'Federal Register',
+};
+const groupOf = (o: Opportunity | undefined): EventGroup => (!o ? 'register' : o.healthCenterProgram ? 'program' : o.namesHealthCenters ? 'centers' : 'other');
+
+/** The filter's choices for a list of events, each with the number of rows it shows; a group with no row is left out. */
+export function groupOptions(facets: readonly Facets[]): { value: EventGroup; label: string }[] {
+  return EVENT_GROUPS.map((value) => ({ value, rows: facets.filter((f) => f['group'] === value).length }))
+    .filter((g) => g.rows > 0)
+    .map((g) => ({ value: g.value, label: `${GROUP_LABELS[g.value]} (${g.rows})` }));
+}
 
 /** The value a kind of date has in the filter: "application due" -> "application-due". */
 export const kindValue = (kind: string): string => kind.replaceAll(' ', '-');
@@ -119,7 +138,7 @@ export function eventRows(events: readonly FundingEvent[], data: FundingData): {
       return {
         day: { text: dayText(e.day), value: dayValue(e.day), sub: `${kindLabel(e.kind)} · ${longDayText(e.day).split(' ')[0]!}`, tag: e.estimated ? ESTIMATED : FIRM },
         what: o
-          ? { text: e.title, href: eventPage(e), sub: [statusLabel(o.status), o.number, ...flagLabels(o)].join(' · ') }
+          ? { text: e.title, href: eventPage(e), label: `${e.title}, ${o.number}`, sub: [statusLabel(o.status), o.number, ...flagLabels(o)].join(' · ') }
           : { text: e.title, sub: [`Federal Register ${e.status.toLowerCase()}`, agencyNote(e)].filter((s) => s !== '').join('. ') },
         official: o
           ? { text: 'Grants.gov', href: e.url, label: `Grants.gov page of ${o.number}` }
@@ -133,7 +152,7 @@ export function eventRows(events: readonly FundingEvent[], data: FundingData): {
 /** The rows of the Federal Register documents: the title opens the document there. */
 export function registerRows(documents: readonly RegisterDocument[]): Record<string, Cell>[] {
   return documents.map((d) => ({
-    name: { text: d.title, href: d.htmlUrl, sub: `${d.type} · ${d.agencyNames.join('; ')} · Document ${d.documentNumber} · ${foundByText(d.foundBy)}` },
+    name: { text: d.title, href: d.htmlUrl, label: `${d.title}, document ${d.documentNumber}`, sub: `${d.type} · ${d.agencyNames.join('; ')} · Document ${d.documentNumber} · ${foundByText(d.foundBy)}` },
     published: dayCell(d.publicationDate, 'Not given'),
     comments: dayCell(d.commentsCloseOn, 'No date given'),
     effective: dayCell(d.effectiveOn, 'No date given'),

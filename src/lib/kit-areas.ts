@@ -76,8 +76,8 @@ export const PROPOSED_COLUMNS: Column[] = [
   { key: 'name', label: 'Name', sort: true },
   { key: 'counties', label: 'Counties', kind: 'words' },
   { key: 'score', label: 'Score', sort: true },
-  { key: 'designated', label: 'Designated', full: 'HRSA’s designation date', sort: true },
-  { key: 'updated', label: 'Updated', full: 'HRSA’s last update date', sort: true },
+  { key: 'designated', label: 'Designated', full: 'HRSA’s designation date', sort: true, dates: true },
+  { key: 'updated', label: 'Updated', full: 'HRSA’s last update date', sort: true, dates: true },
 ];
 export const proposedCells = (list: readonly ProposedRow[]): Record<string, Cell>[] =>
   list.map((r) => ({
@@ -93,7 +93,7 @@ export const eventColumns = (dateLabel: string, dateFull?: string): Column[] => 
   { key: 'counties', label: 'Counties', kind: 'words' },
   { key: 'status', label: 'Status', kind: 'words', full: 'The status in HRSA’s file on the day of the copy', sort: true },
   { key: 'score', label: 'Score', sort: true },
-  { key: 'date', label: dateLabel, ...(dateFull ? { full: dateFull } : {}), sort: true },
+  { key: 'date', label: dateLabel, ...(dateFull ? { full: dateFull } : {}), sort: true, dates: true },
 ];
 export const eventCells = (list: readonly RecentRow[]): Record<string, Cell>[] =>
   list.map((r) => ({ name: designationName(r), counties: counties(r), status: r.status, score: scoreCell(r.score), date: dated(r.event_date_iso, r.event_date_as_published) }));
@@ -120,7 +120,7 @@ export const SITE_COLUMNS: Column[] = [
   { key: 'name', label: 'Site', sort: true },
   { key: 'center', label: 'Health center', kind: 'words', sort: true },
   { key: 'address', label: 'Address', kind: 'words' },
-  { key: 'added', label: 'Added', full: 'HRSA’s date “Site Added to Scope this Date”', sort: true },
+  { key: 'added', label: 'Added', full: 'HRSA’s date “Site Added to Scope this Date”', sort: true, dates: true },
 ];
 export const siteCells = (list: readonly SiteRow[]): Record<string, Cell>[] =>
   list.map((s) => ({ name: siteName(s), center: center(s), address: address(s), added: dated(s.added_to_scope_iso, s.added_to_scope_as_published) }));
@@ -140,7 +140,7 @@ export const CHANGE_COLUMNS: Column[] = [
   { key: 'kind', label: 'Change', kind: 'words', sort: true },
   { key: 'before', label: 'Before', kind: 'words' },
   { key: 'after', label: 'After', kind: 'words' },
-  { key: 'copy', label: 'Seen in', kind: 'words', full: 'The later of the two copies compared, and under it the earlier one', sort: true },
+  { key: 'copy', label: 'Seen in', kind: 'words', full: 'The later of the two copies compared, and under it the earlier one', sort: true, dates: true },
 ];
 export const changeCells = (list: readonly ChangeView[]): Record<string, Cell>[] =>
   list.map((c) => ({

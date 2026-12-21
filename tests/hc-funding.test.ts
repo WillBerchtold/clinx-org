@@ -7,7 +7,8 @@ import {
 } from '../src/lib/hc-funding';
 import calendarPage from '../src/pages/health-centers/funding/index.astro?raw';
 import opportunityPage from '../src/pages/health-centers/funding/[id]/index.astro?raw';
-import { DAY_PASSED, EVENT_GROUPS, dueOf, eventRows, forecastRows, postedRows, standing, standingOf, standingSentence } from '../src/lib/kit-funding';
+import { DAY_PASSED, EVENT_GROUPS, dueOf, eventRows, forecastRows, groupOptions, openMeans, postedRows, registerRows, standing, standingOf, standingSentence } from '../src/lib/kit-funding';
+import { easternDay } from '../src/lib/freshness';
 import staleNote from '../src/components/hc/StaleNote.astro?raw';
 import libSource from '../src/lib/hc-funding.ts?raw';
 import rowsSource from '../src/lib/kit-funding.ts?raw';
@@ -65,11 +66,13 @@ describe('the copy of the funding tables', () => {
   });
 
   it('splits the calendar into dates ahead and dates passed, and lists every date once', () => {
-    const from = fromDay(data);
-    expect(from >= data.day).toBe(true);
-    expect(ahead(data).length + passed(data).length).toBe(data.events.length);
-    for (const e of ahead(data)) expect(e.day >= from).toBe(true);
-    for (const e of passed(data)) expect(e.day < from).toBe(true);
+    for (const today of [data.day, '2099-01-01']) {
+      const from = fromDay(data, today);
+      expect(from >= data.day).toBe(true);
+      expect(ahead(data, today).length + passed(data, today).length).toBe(data.events.length);
+      for (const e of ahead(data, today)) expect(e.day >= from).toBe(true);
+      for (const e of passed(data, today)) expect(e.day < from).toBe(true);
+    }
     const days = data.events.map((e) => e.day);
     expect(days).toEqual([...days].sort());
   });
@@ -341,6 +344,21 @@ describe('where an opportunity stands, and by when', () => {
     expect(standing(data, 'past', '2000-01-01')).toEqual(standing(data, 'past', data.day));
   });
 
+  it('is still open at 8 p.m. Eastern on its due date, when the day in UTC is already the next one', () => {
+    // 8 p.m. in New York is 01:00 UTC the next day in winter and midnight UTC in summer.
+    const winter = { ...one, dates: { ...one.dates, application_due: { asPublished: 'Dec 30, 2026 12:00:00 AM EST', date: '2026-12-30' } } };
+    expect(standingOf(winter, easternDay(new Date('2026-12-31T01:00:00Z')))).toBe('open');
+    expect(standingOf(winter, easternDay(new Date('2026-12-31T05:00:00Z')))).toBe('past');
+    const summer = { ...one, dates: { ...one.dates, application_due: { asPublished: 'Jul 01, 2027 12:00:00 AM EDT', date: '2027-07-01' } } };
+    expect(standingOf(summer, easternDay(new Date('2027-07-02T00:00:00Z')))).toBe('open');
+    expect(standingOf(summer, easternDay(new Date('2027-07-02T04:00:00Z')))).toBe('past');
+  });
+
+  it('says what Open means with the day it is measured from, and names the build only when it is later than the file', () => {
+    expect(openMeans(data.day, data)).toBe(`posted on Grants.gov in HRSA’s file, with a due date that had not passed on ${dayText(data.day)}.`);
+    expect(openMeans('2099-01-01', data)).toMatch(/had not passed on 1 January 2099, the day this page was built\.$/);
+  });
+
   it('names the day of the file in every sentence, and says closed of none', () => {
     for (const today of [data.day, '2099-01-01']) {
       for (const o of data.opportunities) {
@@ -354,6 +372,7 @@ describe('where an opportunity stands, and by when', () => {
     expect(standingSentence(one, data, data.day)).toBe(`Open in HRSA’s file of ${dayText(data.day)}: applications are due on ${dayText(firstDue)}.`);
     expect(standingSentence(one, data, '2099-01-01')).toMatch(/^The due date has passed: .* If HRSA has moved the date since, its Grants\.gov page says so\.$/);
     const plan = forecasts.find((o) => dueOf(o))!;
+    expect(standingSentence(plan, data, data.day)).toContain(`A forecast in HRSA’s file of ${dayText(data.day)}, not yet posted there.`);
     expect(standingSentence(plan, data, dueOf(plan)!.stamp.date)).toContain('HRSA estimates that applications will be due on');
     expect(standingSentence(plan, data, '2099-01-01')).toMatch(/Its estimated due date, .*, has passed\.$/);
   });
@@ -371,6 +390,11 @@ describe('where an opportunity stands, and by when', () => {
   it('marks every forecast date as an estimate, and one that has passed', () => {
     for (const [row, o] of forecastRows(forecasts, '2099-01-01').map((r, i) => [r, forecasts[i]!] as const)) {
       if (dueOf(o)) expect(row['due'], o.id).toMatchObject({ tag: { label: 'Estimated' }, sub: DAY_PASSED });
+      const notice = o.dates['est_notice_posting'];
+      if (notice) {
+        expect((row['name'] as { sub: string }).sub, o.id).toContain(`Notice expected ${dayText(notice.date)} (this day has passed)`);
+        expect((forecastRows([o], notice.date)[0]!['name'] as { sub: string }).sub, o.id).not.toContain('has passed');
+      }
     }
     for (const row of postedRows(posted, data.day)) if (typeof row['due'] !== 'string') expect(row['due']).toMatchObject({ tag: { label: 'Open' } });
     for (const row of postedRows(posted, '2099-01-01')) if (typeof row['due'] !== 'string') expect(row['due']).toMatchObject({ tag: { label: 'Due date passed' } });
@@ -385,6 +409,35 @@ describe('where an opportunity stands, and by when', () => {
       expect(row['official']).toMatchObject({ href: data.events[i]!.url });
       expect(EVENT_GROUPS).toContain(facets[i]!['group']);
     });
+  });
+
+  it('counts, beside each choice of the filter, the dates that choice shows, and offers no empty one', () => {
+    for (const today of [data.day, firstDue, '2099-01-01']) {
+      const { rows, facets } = eventRows(ahead(data, today), data);
+      const options = groupOptions(facets);
+      let shown = 0;
+      for (const option of options) {
+        const n = facets.filter((f) => f['group'] === option.value).length;
+        expect(n).toBeGreaterThan(0);
+        expect(option.label.endsWith(` (${n})`), option.label).toBe(true);
+        shown += n;
+      }
+      expect(shown).toBe(rows.length);
+    }
+    expect([...EVENT_GROUPS]).toEqual(['program', 'centers', 'other', 'register']);
+    const event = (o: (typeof data.opportunities)[number]) => data.events.find((e) => e.sourceId === o.id)!;
+    const program = data.opportunities.find((o) => o.healthCenterProgram)!;
+    expect(eventRows([event(program)], data).facets[0]!['group']).toBe('program');
+    const named = data.opportunities.find((o) => o.namesHealthCenters && !o.healthCenterProgram)!;
+    expect(eventRows([event(named)], data).facets[0]!['group']).toBe('centers');
+  });
+
+  it('gives each link of a list a full name that starts with its text and is the name of one page', () => {
+    for (const rows of [postedRows(posted, data.day), forecastRows(forecasts, data.day), registerRows(data.register)]) {
+      const names = rows.map((row) => row['name'] as { text: string; label: string });
+      for (const n of names) expect(n.label.startsWith(`${n.text}, `), n.label).toBe(true);
+      expect(new Set(names.map((n) => n.label)).size).toBe(names.length);
+    }
   });
 });
 

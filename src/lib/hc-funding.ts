@@ -40,7 +40,7 @@ export function kindLabel(kind: Kind): string {
 /** What each kind of date is, in a sentence. */
 export const KIND_NOTES: Readonly<Record<Kind, string>> = {
   'notice expected': 'The day HRSA expects to post the funding notice, from a forecast.',
-  'application due': 'The day applications are due: HRSA’s estimate in a forecast, or the day stated in a posted notice.',
+  'application due': 'The day applications are due: HRSA’s estimate in a forecast, or the day in the record of a posted notice.',
   'award expected': 'The day HRSA expects to make awards, from a forecast.',
   'comments close': 'The last day the Federal Register document takes comments.',
   'takes effect': 'The day the Federal Register document says its rule or notice takes effect.',

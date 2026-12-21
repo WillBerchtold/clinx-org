@@ -1,10 +1,12 @@
 ---
 /**
- * The funding calendar: which of HRSA's opportunities are open and by when, which are forecasts, then
- * every dated event of the opportunities and of the Federal Register documents that name health centers,
- * in one list a filter narrows, the documents, and the files. Page type: directory (STANDARD.md).
- * "Open" is what HRSA's file says on its day, with the due date still ahead when the page is built; every
- * status names the day of the file. Everything shown comes from src/lib/hc-funding.ts.
+ * The funding calendar: which of HRSA's opportunities are open and by when, which are forecasts, the
+ * calendar file, then every dated event of the opportunities and of the Federal Register documents that
+ * name health centers, in one list a filter narrows, the documents, and the files. The two long lists are
+ * folded, whole in the page. Page type: directory (STANDARD.md).
+ * "Open" and "forecast" are what HRSA's file says on its day, never what is true today; a due date is
+ * compared with the later of that day and the day of the build. Everything shown comes from
+ * src/lib/hc-funding.ts.
  */
 import KPage from '../../../components/kit/KPage.astro';
 import KHead from '../../../components/kit/KHead.astro';
@@ -21,10 +23,10 @@ import KDownloads from '../../../components/kit/KDownloads.astro';
 import KSideNav from '../../../components/kit/KSideNav.astro';
 import StaleNote from '../../../components/hc/StaleNote.astro';
 import {
-  DOWNLOADS, FUNDING_FEED, FUNDING_HOME, KINDS, KIND_NOTES, ahead, dayText, downloadPath, estimatedBeforeDay, flagLabels, fromDay, fundingFile, getFunding, kindLabel, passed, programListingNumbers,
+  DOWNLOADS, FUNDING_FEED, FUNDING_HOME, KINDS, KIND_NOTES, ahead, dayText, downloadPath, estimatedBeforeDay, fromDay, fundingFile, getFunding, kindLabel, passed, programListingNumbers,
   registerNewestFirst,
 } from '../../../lib/hc-funding';
-import { ESTIMATED, FIRM, STANDING_TAGS, eventRows, forecastRows, kindValue, postedRows, registerRows, standing } from '../../../lib/kit-funding';
+import { ESTIMATED, FIRM, FIRM_MEANS, STANDING_TAGS, eventRows, forecastRows, groupOptions, kindValue, openMeans, postedRows, registerRows, standing } from '../../../lib/kit-funding';
 import { AREAS_PATH } from '../../../lib/hc-areas';
 import { sizeOf } from '../../../lib/hc-hub';
 import { RECORDS_PATH } from '../../../lib/hc-records';
@@ -44,13 +46,16 @@ const posted = open.length + past.length;
 const openDays = open.flatMap((o) => (o.dates['application_due'] ? [o.dates['application_due'].date] : []));
 const openRows = postedRows(open, from);
 const planned = forecastRows(forecasts, from);
+/** HRSA's note on the hour applications are due, when every open opportunity carries the same one. */
+const dueNotes = new Set(open.map((o) => o.applicationDueNote));
+const hour = dueNotes.size === 1 && !dueNotes.has('') ? ` HRSA’s note on each: “${[...dueNotes][0]}”` : '';
 
 const coming = ahead(data);
 const before = passed(data);
 const comingRows = eventRows(coming, data);
 const beforeRows = eventRows(before, data);
 const kindsAhead = KINDS.filter((kind) => coming.some((e) => e.kind === kind));
-const centers = data.opportunities.filter((o) => flagLabels(o).length > 0).length;
+const groupsAhead = groupOptions(comingRows.facets);
 const documents = registerNewestFirst(data);
 const listings = programListingNumbers(data);
 const staleEstimates = estimatedBeforeDay(data).length;
@@ -59,11 +64,12 @@ const grants = { href: 'https://www.grants.gov/', label: 'HRSA’s opportunities
 const register = { href: 'https://www.federalregister.gov/', label: 'The Federal Register', date: `read ${day}` };
 const events = { href: downloadPath('deadlines.csv'), label: 'Dates from Grants.gov and the Federal Register (deadlines.csv)', date: `read ${day}` };
 
-// The lead names no day of its own: its source lines carry the day of the file. The next due date is in the sentence above it.
+// What is open is said of HRSA's file, whose day is in the source line under each figure. The words name no day of
+// their own: they are compared with the claims table, and a month in them would change with the calendar.
 const lead = {
-  main: { figure: count(open.length), say: 'open for applications: HRSA has posted the notice, and its due date has not passed.', source: grants },
+  main: { figure: count(open.length), say: 'open for applications in HRSA’s file: posted there, with a due date that had not passed when this page was built.', source: grants },
   rest: [
-    { figure: count(forecasts.length), say: 'forecast, not open yet. HRSA expects to post these, and their dates are estimates.', source: grants },
+    { figure: count(forecasts.length), say: 'forecast in HRSA’s file, not yet posted there. Their dates are estimates.', source: grants },
     { figure: count(coming.length), say: 'dates ahead, from the opportunities and the documents together.', source: events },
     { figure: count(data.register.length), say: 'Federal Register documents that name health centers.', source: register },
   ],
@@ -72,19 +78,19 @@ const nextDay = openDays[0];
 const soonest = nextDay ? `By HRSA’s file of ${day}, the next applications are due on ${dayText(nextDay)}.` : `HRSA’s file of ${day} has no open opportunity with a due date ahead.`;
 
 const dayColumns: Column[] = [
-  { key: 'day', label: 'Day', sort: true },
+  { key: 'day', label: 'Day', sort: true, dates: true },
   { key: 'what', label: 'Opportunity or document', kind: 'words' },
   { key: 'official', label: 'Official page' },
 ];
 const dueColumns: Column[] = [
   { key: 'name', label: 'Opportunity', sort: true },
-  { key: 'due', label: 'Applications due', kind: 'words', sort: true },
+  { key: 'due', label: 'Applications due', kind: 'words', sort: true, dates: true },
 ];
 const tagKey = [
-  ...(open.length > 0 ? [{ ...STANDING_TAGS.open, means: 'posted on Grants.gov in HRSA’s file, with a due date that had not passed when this page was built.' }] : []),
+  ...(open.length > 0 ? [{ ...STANDING_TAGS.open, means: openMeans(from, data) }] : []),
   ...(past.length > 0 ? [{ ...STANDING_TAGS.past, means: 'posted in HRSA’s file, with a due date before this page was built.' }] : []),
   { ...ESTIMATED, means: 'HRSA’s estimate in a forecast. It can change.' },
-  { ...FIRM, means: 'stated in a posted notice or in a Federal Register document.' },
+  { ...FIRM, means: FIRM_MEANS },
 ];
 
 const files = DOWNLOADS.map((d) => ({ href: downloadPath(d.name), file: d.name, holds: d.what.replace(/\.$/, ''), date: day, size: sizeOf(fundingFile(d.name)) }));
@@ -94,10 +100,10 @@ const side = [
     label: 'On this page',
     links: [
       { href: '#opportunities-heading', label: 'Open and forecast' },
+      { href: '#calendar', label: 'Calendar file' },
       { href: '#ahead-heading', label: 'Dates ahead' },
       ...(before.length > 0 ? [{ href: '#passed-heading', label: 'Dates passed' }] : []),
       { href: '#register-heading', label: 'Federal Register documents' },
-      { href: '#calendar', label: 'Calendar file' },
       { href: '#read-with-care', label: 'Read with care' },
       { href: '#source', label: 'Source' },
       { href: '#downloads-heading', label: 'Downloads' },
@@ -132,17 +138,17 @@ const side = [
     source={grants}
     lead={lead}
   >
-    <StaleNote slot="next" fileDay={data.day} dayText={day} since="An agency may have moved a date, posted a new opportunity or closed one since then. Check the agency’s own page, linked on each row, before you rely on a date." source={grants} />
+    <StaleNote slot="next" fileDay={data.day} dayText={day} since="An agency may have moved a date, posted a new opportunity or closed one since then. Check the agency’s page, linked on each row, before you rely on a date." source={grants} />
   </KHead>
 
-  <KSection id="opportunities-heading" title="Open and forecast" point={`Every HRSA opportunity in the file, ${posted} posted and ${forecasts.length} forecast, earliest due date first. The title opens its page here, with every date, amount and text as HRSA published it.`}>
+  <KSection id="opportunities-heading" title="Open and forecast" point={`Every HRSA opportunity in the file, ${posted} posted${past.length > 0 ? ` (${open.length} open, ${past.length} past the due date)` : ''} and ${forecasts.length} forecast, earliest due date first. The title opens its page here, with every date, amount and text as HRSA published it.`}>
     {
       open.length > 0 && (
         <KNoted>
           <KTable
             id="open"
             title="Open for applications"
-            point={`Posted on Grants.gov when ClinX read the file on ${day}, and due on ${fromText} or later.`}
+            point={`Posted on Grants.gov when ClinX read the file on ${day}, and due on ${fromText} or later.${hour}`}
             columns={dueColumns}
             rows={openRows}
             source={grants}
@@ -159,8 +165,8 @@ const side = [
       forecasts.length > 0 && (
         <KTable
           id="forecast"
-          title="Forecast, not open yet"
-          point="A forecast is HRSA’s plan, and its dates move. Forecast is HRSA’s word for an opportunity it expects to post on Grants.gov."
+          title="Forecast in HRSA’s file"
+          point={`Forecast is HRSA’s word for an opportunity it expects to post on Grants.gov. Its dates are a plan, and they move. HRSA had not posted these on ${day}. One may have opened since, and its Grants.gov page says so.`}
           columns={dueColumns}
           rows={planned}
           source={grants}
@@ -183,14 +189,19 @@ const side = [
     }
   </KSection>
 
+  <KSection id="calendar" title="In your own calendar" point={`The ${count(data.events.length)} dated events as one all-day calendar file that a calendar app can open or subscribe to. An estimated date has “(estimated)” in its title, and each event links to the agency’s own page.`}>
+    <KActions actions={[{ href: FUNDING_FEED, label: 'Calendar file (.ics)' }]} />
+    <KCode code={`${SITE_URL}${FUNDING_FEED}`} label="The address to subscribe to" />
+  </KSection>
+
   <KSection
     id="ahead-heading"
     title="Dates ahead"
-    point={coming.length > 0 ? `${count(coming.length)} dated events from ${fromText} to ${dayText(coming[coming.length - 1]!.day)}, in date order. Ahead and passed are measured from the day this page was built, so a date that has passed is never listed as ahead.` : `The files hold no dated event on or after ${fromText}.`}
+    point={`${coming.length > 0 ? `${count(coming.length)} dated events from ${fromText} to ${dayText(coming[coming.length - 1]!.day)}, in date order.` : `The files hold no dated event on or after ${fromText}.`} Ahead and passed are measured from the day this page was built, so a date that has passed is never listed as ahead.${coming.length > 0 ? ' A title opens the opportunity’s page here. The last column opens the agency’s own page.' : ''}`}
   >
     {
       coming.length > 0 && (
-        <>
+        <KMore title="Every date from the files, in order" meta={`${count(coming.length)} dates`}>
           <KFilter
             list="ahead-rows"
             label="Search the dates"
@@ -198,20 +209,11 @@ const side = [
             things="dates"
             selects={[
               ...(kindsAhead.length > 1 ? [{ key: 'kind', label: 'Kind of date', all: 'All kinds', options: kindsAhead.map((kind) => ({ value: kindValue(kind), label: kindLabel(kind) })) }] : []),
-              {
-                key: 'group',
-                label: 'Whose date',
-                all: 'All dates',
-                options: [
-                  { value: 'centers', label: `Flagged for health centers (${centers})` },
-                  { value: 'other', label: `Other opportunities (${data.opportunities.length - centers})` },
-                  { value: 'register', label: `Federal Register (${data.register.length})` },
-                ],
-              },
+              ...(groupsAhead.length > 1 ? [{ key: 'group', label: 'Whose date', all: 'All dates', options: groupsAhead }] : []),
             ]}
           />
-          <KTable id="ahead" title="Every date from the files, in order" opens="A title opens the opportunity’s page here. The last column opens the agency’s own page." columns={dayColumns} rows={comingRows.rows} facets={comingRows.facets} source={events} names="code" sorted={{ key: 'day', dir: 'ascending' }} />
-        </>
+          <KTable id="ahead" title="Every date from the files, in order" quiet columns={dayColumns} rows={comingRows.rows} facets={comingRows.facets} source={events} names="code" sorted={{ key: 'day', dir: 'ascending' }} />
+        </KMore>
       )
     }
     <KFacts
@@ -236,43 +238,40 @@ const side = [
   <KSection
     id="register-heading"
     title="Federal Register documents"
-    point={`ClinX put two questions to the Federal Register on ${day}, each about the twelve months before that day. Question 1: which documents from HRSA contain the phrase “health center”. Question 2: which documents from any agency contain the phrase “federally qualified health center”.`}
+    point={`ClinX put two questions to the Federal Register on ${day}, each about the twelve months before that day. Question 1: which documents from HRSA contain the phrase “health center”. Question 2: which documents from any agency contain the phrase “federally qualified health center”. A document that answers both questions is listed once. The title opens it at the Federal Register.`}
   >
-    <KTable
-      id="register"
-      title={`The ${count(data.register.length)} documents found, newest first`}
-      point="A document that answers both questions is listed once. The title opens it at the Federal Register."
-      columns={[
-        { key: 'name', label: 'Document', sort: true },
-        { key: 'published', label: 'Published', sort: true },
-        { key: 'comments', label: 'Comments close', sort: true },
-        { key: 'effective', label: 'Takes effect', sort: true },
-      ]}
-      rows={registerRows(documents)}
-      source={register}
-      sorted={{ key: 'published', dir: 'descending' }}
-    />
-  </KSection>
-
-  <KSection id="calendar" title="In your own calendar" point={`The ${count(data.events.length)} dated events as one all-day calendar file that a calendar app can open or subscribe to. An estimated date has “(estimated)” in its title, and each event links to the agency’s own page.`}>
-    <KActions actions={[{ href: FUNDING_FEED, label: 'Calendar file (.ics)' }]} />
-    <KCode code={`${SITE_URL}${FUNDING_FEED}`} label="The address to subscribe to" />
+    <KMore title="The documents found, newest first" meta={`${count(data.register.length)} documents`}>
+      <KTable
+        id="register"
+        title="The documents found, newest first"
+        quiet
+        columns={[
+          { key: 'name', label: 'Document', sort: true },
+          { key: 'published', label: 'Published', sort: true, dates: true },
+          { key: 'comments', label: 'Comments close', sort: true, dates: true },
+          { key: 'effective', label: 'Takes effect', sort: true, dates: true },
+        ]}
+        rows={registerRows(documents)}
+        source={register}
+        sorted={{ key: 'published', dir: 'descending' }}
+      />
+    </KMore>
   </KSection>
 
   <KSection id="read-with-care" title="Read with care">
     <div class="k-prose">
       <p>The list covers the opportunities HRSA has forecast or posted on Grants.gov and the Federal Register documents that the two questions found. It leaves out opportunities of other agencies, notices that closed or were archived before the first download, and documents that do not use the two phrases. Foundations, states and other sources of money a health center has are not covered.</p>
-      <p>A date is printed as the agency wrote it. No time zone is applied and the time of day is not kept. Amounts on an opportunity’s page are as published, and ClinX adds none of them together. The two flags sort and filter the list by the words of a text and by a listing number. They say nothing about who may apply. Nothing on these pages is ranked, and no health center, area or state is compared with another. The contact details HRSA attaches to an opportunity are not kept, and email addresses and phone numbers inside a text were removed by pattern.</p>
+      <p>Days are written out from the agency’s own date, and no time zone is applied. The tables show no hour. HRSA’s note on the hour is on each opportunity’s page. Amounts on an opportunity’s page are as published, and ClinX adds none of them together. The two flags sort and filter the list by the words of a text and by a listing number. They say nothing about who may apply. Nothing on these pages is ranked, and no health center, area or state is compared with another. The contact details HRSA attaches to an opportunity are not kept, and email addresses and phone numbers inside a text were removed by pattern.</p>
       <p>The agencies change their records. {staleEstimates} of the estimated dates fall before {day}, which means HRSA had not moved them in the file of that day. The calendar file and the downloads are from the same day as this page.</p>
     </div>
   </KSection>
 
-  <KSection id="source" title="Source" point={`${count(data.opportunities.length)} opportunities, ${count(data.register.length)} documents and ${count(data.events.length)} dated events: counts of rows in the agencies’ files on ${day}. The files give no refresh schedule.`}>
+  <KSection id="source" title="Source" point={`${count(data.opportunities.length)} opportunities, ${count(data.register.length)} documents and ${count(data.events.length)} dated events: counts of rows in the agencies’ files on ${day}. The files give no refresh schedule. The records come from the public search and record services of Grants.gov. They were saved as the agencies serve them and read into the tables by a program that keeps only listed fields.`}>
     <KFacts
       rows={[
-        { label: 'Opportunities', value: 'Every opportunity of agency HHS-HRSA that is forecast or posted on Grants.gov, from its public search and record services. Each opportunity’s page here links to its own page there.', href: 'https://www.grants.gov/' },
-        { label: 'Federal Register', value: 'The answers of the Federal Register to the two questions above. Each document links to its own page there.', href: 'https://www.federalregister.gov/' },
-        { label: 'How it was read', value: 'The records were saved as the agencies serve them and read into the tables by a program that keeps only listed fields. Methods sets out how ClinX reads public files.', href: '/methods/#health-centers' },
+        { label: 'Opportunities', value: 'Grants.gov: HRSA’s forecast and posted opportunities', href: 'https://www.grants.gov/' },
+        { label: 'Federal Register', value: 'Federal Register: the answers to the two questions above', href: 'https://www.federalregister.gov/' },
+        { label: 'How it was read', value: 'Methods: how ClinX reads public files', href: '/methods/#health-centers' },
       ]}
     />
   </KSection>

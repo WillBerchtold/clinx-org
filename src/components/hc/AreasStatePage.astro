@@ -83,10 +83,11 @@ const eventLists: { id: string; label: string; column: string; full?: string; ro
 ];
 const countOf = (rows: readonly unknown[]): string => (rows.length === 0 ? 'None' : `${num(rows.length)} ${one(rows.length, 'designation', 'designations')}`);
 
+const elsewhere = c.designations_from_other_primary_states_with_components_here;
 const facts = [
   ...Object.entries(c.sites).map(([status, n]) => ({ label: `Health center sites with the status ${status}`, value: num(n) })),
   { label: 'Designations with a component in another state', value: num(c.designations_with_components_in_other_states) },
-  { label: noState ? 'Designations of a named state with a component in rows with no state' : `Designations of another state with a component in ${name}`, value: `${num(c.designations_from_other_primary_states_with_components_here)}, counted under their own primary state` },
+  { label: noState ? 'Designations of a named state that also have a component with no state' : `Designations of another state with a component in ${name}`, value: elsewhere === 0 ? '0' : `${num(elsewhere)}, counted under ${elsewhere === 1 ? 'its' : 'their'} own primary state` },
 ];
 
 const own = noState ? [] : statePages(code);
@@ -176,7 +177,7 @@ const findDesignation = { things: 'designations', find: 'Search the list', hint:
         ? noState
           ? `In HRSA’s files of ${when}, no designation without a state has the status Proposed For Withdrawal.`
           : `HRSA’s files of ${when} have no designation of ${name} with the status Proposed For Withdrawal.`
-        : `${num(proposed.length)} ${proposed.length === 1 ? 'designation has' : 'designations have'} the status Proposed For Withdrawal. Every one is listed, A to Z by name. The page says nothing about what follows.`
+        : `${num(proposed.length)} ${proposed.length === 1 ? 'designation has' : 'designations have'} the status Proposed For Withdrawal. Every one is listed, A to Z by name.`
     }
   >
     {proposed.length > 0 && <AreasList id="proposed-table" title="Marked Proposed For Withdrawal" columns={PROPOSED_COLUMNS} rows={proposedCells(proposed)} source={source} sorted={{ key: 'name', dir: 'ascending' }} facets={kindFacets(proposed)} selects={kindChoice(proposed)} {...findDesignation} />}
@@ -190,13 +191,17 @@ const findDesignation = { things: 'designations', find: 'Search the list', hint:
         { label: 'Updated', value: updated.length === 0 ? 'None' : `${countOf(updated)}: ${SERIES.map((s) => `${SERIES_INFO[s].short.toLowerCase()} ${num(updatedByKind[s])}`).join(', ')}` },
       ]}
     />
-    <div class="k-prose">
-      <p>A designation is listed under designated when HRSA’s designation date falls in these days, and under withdrawn when HRSA’s withdrawn date does. The status column shows the status in HRSA’s file on {when}, which can differ from what the event suggests. A designation with more than one date in the window is listed once for each.</p>
-      <p>{UPDATED_MEANS}</p>
-    </div>
+    {
+      eventLists.some((e) => e.rows.length > 0) && (
+        <div class="k-prose">
+          <p>A designation is listed under designated when HRSA’s designation date falls in these days, and under withdrawn when HRSA’s withdrawn date does. The status column shows the status in HRSA’s file on {when}, which can differ from what the event suggests. A designation with more than one date in the window is listed once for each.</p>
+          <p>{UPDATED_MEANS}</p>
+        </div>
+      )
+    }
     {
       eventLists.filter((e) => e.rows.length > 0).map((e) => (
-        <AreasList id={e.id} title={e.label} columns={eventColumns(e.column, e.full)} rows={eventCells(e.rows)} source={source} sorted={{ key: 'date', dir: 'descending' }} facets={kindFacets(e.rows)} selects={kindChoice(e.rows)} {...findDesignation} />
+        <AreasList id={e.id} title={e.label} columns={eventColumns(e.column, e.full)} rows={eventCells(e.rows)} source={source} sorted={{ key: 'date', dir: 'descending' }} facets={kindFacets(e.rows)} selects={kindChoice(e.rows)} {...findDesignation} find={`Search the ${e.label.toLowerCase()} designations`} />
       ))
     }
   </KSection>
@@ -214,13 +219,21 @@ const findDesignation = { things: 'designations', find: 'Search the list', hint:
     {notActive.length > 0 && <AreasList id="not-active-table" title="Sites whose status is not Active" columns={NOT_ACTIVE_COLUMNS} rows={notActiveCells(notActive)} source={sites} things="sites" find="Search these sites" hint="A site, a health center, a city or county" />}
   </KSection>
 
-  <KSection id="changes-heading" title="Changes between ClinX’s copies" point={`Taken from the differences between two dated copies of HRSA’s files. ${changesSentence(state.snapshot_day, changes.total)}`}>
+  <KSection id="changes-heading" title="Changes between ClinX’s copies" point={`Taken from the differences between two dated copies of HRSA’s files. ${changesSentence(state.snapshot_day, changes.total, retiredCount)}`}>
     {kinds.length > 0 && <KFacts rows={kinds.map((k) => ({ label: k.kind[0]!.toUpperCase() + k.kind.slice(1), value: num(k.count) }))} />}
-    <div class="k-prose">
-      {retired !== '' && <p>{retired} {retiredCount === 1 ? 'It is' : 'They are'} in <a href={stateDownload(code)}>this page’s own download</a>{changes.shown.length > 0 ? ', not in the table below' : ''}.</p>}
-      {changes.total > SHOWN_CHANGES && <p>{num(SHOWN_CHANGES)} of {num(changes.total)} changes are listed here, newest copy first and then by kind. <a href={stateDownload(code)}>The download</a> has all of them.</p>}
-      <p>A row says what changed in HRSA’s file between two copies and never why. An address added is one HRSA’s file gives where the earlier copy gave none, and an address no longer given the other way round. An address written differently keeps the same street address, city, state and five-digit ZIP Code once a suite, room or floor and the style are set aside; any other difference is an address changed. A designation HRSA removes from its file is listed as no longer listed, and the page does not say whether it was withdrawn.</p>
-    </div>
+    {
+      (retired !== '' || changes.shown.length > 0) && (
+        <div class="k-prose">
+          {retired !== '' && <p>{retired} {retiredCount === 1 ? 'It is' : 'They are'} in <a href={stateDownload(code)}>this page’s own download</a>{changes.shown.length > 0 ? ', not in the table below' : ''}.</p>}
+          {changes.total > SHOWN_CHANGES && <p>{num(SHOWN_CHANGES)} of {num(changes.total)} changes are listed here, newest copy first and then by kind. <a href={stateDownload(code)}>The download</a> has all of them.</p>}
+          {
+            changes.shown.length > 0 && (
+              <p>A row says what changed in HRSA’s file between two copies and never why. An address added is one HRSA’s file gives where the earlier copy gave none, and an address no longer given the other way round. An address written differently keeps the same street address, city, state and five-digit ZIP Code once a suite, room or floor and the style are set aside; any other difference is an address changed. A designation HRSA removes from its file is listed as no longer listed, and the page does not say whether it was withdrawn.</p>
+            )
+          }
+        </div>
+      )
+    }
     {changes.shown.length > 0 && <AreasList id="changes-table" title="Changes, newest copy first" columns={CHANGE_COLUMNS} rows={changeCells(changes.shown)} source={source} sorted={{ key: 'copy', dir: 'descending' }} facets={changeFacets(changes.shown)} selects={changeChoice(changes.shown)} things="changes" find="Search the changes" hint="A name, a field, an address" />}
   </KSection>
 

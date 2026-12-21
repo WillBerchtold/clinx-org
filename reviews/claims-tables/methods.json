@@ -11,15 +11,15 @@
       "id": "C1",
       "page": "/methods/",
       "text": "Where the figures come from, how they were checked, and how each measure is calculated.",
-      "source": "This page (the three parts below)",
-      "check": "The lede says what the page covers; the intro paragraph names the three parts."
+      "source": "This page (the four parts below)",
+      "check": "The lede says what the page covers; the intro paragraph names the four parts."
     },
     {
       "id": "C146",
       "page": "/methods/",
-      "text": "This page has three parts. The first is the 340B dataset's methods file, drawn from METHODS.md in the dataset repository when the site is built; its words are the dataset's. The second says how the health centers pages are made, and the third how ClinX fetches public files.",
+      "text": "This page has four parts. The first is the 340B dataset's methods file, drawn from METHODS.md in the dataset repository when the site is built; its words are the dataset's. The second says how the health centers pages are made, the third how the AI tool labels are made, and the fourth how ClinX fetches public files.",
       "source": "src/pages/methods/index.astro (KDoc parts, file src/data/dataset/METHODS.md); src/data/dataset/METHODS.md",
-      "check": "Each 340B section is drawn by KDoc from parseSections(METHODS.md) at build time; the link opens METHODS.md in the dataset repository; the health centers section follows, then the section on how ClinX fetches public files."
+      "check": "Each 340B section is drawn by KDoc from parseSections(METHODS.md) at build time; the link opens METHODS.md in the dataset repository; the health centers section follows, then the AI tool labels, then the section on how ClinX fetches public files."
     },
     {
       "id": "C2",
@@ -1042,6 +1042,97 @@
       "text": "The second saved pages are not rechecked.",
       "source": "src/data/dataset/METHODS.md, section 10. State laws (drawn from the file by KDoc when the site is built)",
       "check": "Words as in the dataset's METHODS.md; what the check does matches tools/check_laws.py and .github/workflows/watch.yml of this version."
+    },
+    {
+      "id": "C150",
+      "page": "/methods/",
+      "text": "A tool label sets out what one AI product's public documents ask of a clinic or clinician, what its maker agrees to, and what trials found. Every label has the same form. The labels so far cover AI note-takers, which listen to a visit and draft the note.",
+      "source": "src/pages/ai/index.astro, section “Tool labels”; src/components/ai/LabelPage.astro",
+      "check": "The section says a label reads one product's public terms and trials in the same form each time, and that the first are AI note-takers. Every label is drawn by the same component."
+    },
+    {
+      "id": "C151",
+      "page": "/methods/",
+      "text": "A rule decides which note-takers are covered. It takes every note-taker with at least 4% of U.S. ambient-scribe revenue in Menlo Ventures' latest estimate for each company (for 2025, published in October 2025). It also takes the note-taker built into each records system used by at least 2% of the 1,356 federally funded health centers that reported to HRSA for 2025.",
+      "source": "src/lib/ai-section.ts CHOSEN",
+      "check": "The rule as the section states it. A test (tests/ai-labels.test.ts) holds the figures to that statement."
+    },
+    {
+      "id": "C152",
+      "page": "/methods/",
+      "text": "Of the 12 note-takers covered so far, 9 have labels. The other 3 are listed beside the labels, with what ClinX found on their makers' pages.",
+      "source": "src/lib/ai-labels LABELS; src/lib/ai-section.ts OTHERS",
+      "check": "Both counts are taken from the lists when the site is built. Each of the others has a row on /ai/ that says what its maker's pages showed on a named day."
+    },
+    {
+      "id": "C153",
+      "page": "/methods/",
+      "text": "Heidi has a label although the rule does not select it, and Menlo Ventures is an investor in Heidi.",
+      "source": "src/lib/ai-section.ts CHOSEN; src/lib/ai-labels/heidi.ts (tie)",
+      "check": "Both facts are stated in CHOSEN and on Heidi's label."
+    },
+    {
+      "id": "C154",
+      "page": "/methods/",
+      "text": "ClinX reads public documents: a maker's terms, and others such as its privacy agreement (BAA) and privacy policy. For athenaAmbient they include the copies of athenahealth's agreement in two county board packets.",
+      "source": "src/lib/ai-labels/*.ts (record.read); src/lib/ai-labels/athenaambient.ts",
+      "check": "The documents each label lists as read. athenaAmbient's label reads the Gunnison County and Johnston County copies."
+    },
+    {
+      "id": "C155",
+      "page": "/methods/",
+      "text": "Every clause a label quotes is matched to a saved copy of the document. The label lists the documents and the day each one was read.",
+      "source": "src/lib/ai-front.ts; src/components/ai/LabelPage.astro, section “This label's record”",
+      "check": "/ai/ says each quoted clause is matched to a saved copy. The record gives a day for each document, which a test requires."
+    },
+    {
+      "id": "C156",
+      "page": "/methods/",
+      "text": "A label also reports published trials and studies of the product. Where ClinX found none, the label says so.",
+      "source": "src/lib/ai-labels/*.ts (found)",
+      "check": "Labels with a study give its result; the labels of athenaAmbient, Freed, Greenway, NextGen and Sunoh.ai say what was not found."
+    },
+    {
+      "id": "C157",
+      "page": "/methods/",
+      "text": "A label says what the documents said on the days they were read. A clinic's negotiated contract may differ. The labels are about the documents read, not about the market, and they are not legal or medical advice.",
+      "source": "src/components/ai/LabelPage.astro; src/lib/ai-front.ts; src/components/ai/Onward.astro",
+      "check": "Each label says a negotiated contract may differ. /ai/ and /ai/who-pays/ say their findings are about these makers' public documents, not about the market. The advice line is on every page of the section."
+    },
+    {
+      "id": "C158",
+      "page": "/methods/",
+      "text": "Each one lists what ClinX looked for and did not find, and what ClinX has not checked yet. ClinX takes no money from any company named on a label.",
+      "source": "src/components/ai/LabelPage.astro, section “What this label does not tell you” and the closing note",
+      "check": "The section has the two lists on every label; the closing note says ClinX takes no money from any company named there."
+    },
+    {
+      "id": "C159",
+      "page": "/methods/",
+      "text": "ClinX's practice is to tell a maker when a page about it is published. Once a maker has been notified, its label shows the day. If a label shows no such date, none has been recorded.",
+      "source": "src/components/ai/Upkeep.astro (shown on /ai/who-pays/ and every label); src/components/ai/LabelPage.astro (record.notified)",
+      "check": "The upkeep text states the practice. The day is drawn only where a label's record holds one, and some records hold none, so the page does not say that every maker was notified."
+    },
+    {
+      "id": "C160",
+      "page": "/methods/",
+      "text": "ClinX rechecks every maker's documents each month, and notes the date if one has changed or is no longer posted. It corrects errors, and posts a maker's response of up to 150 words, within five business days.",
+      "source": "src/components/ai/Upkeep.astro (shown on /ai/who-pays/ and every label)",
+      "check": "The upkeep text, in the same terms."
+    },
+    {
+      "id": "C161",
+      "page": "/methods/",
+      "text": "Changes and responses are shown in the label's own record, and corrections are listed in the corrections log",
+      "source": "src/components/ai/LabelPage.astro, “Changes and responses”; src/components/ai/Upkeep.astro (shown on /ai/who-pays/ and every label)",
+      "check": "The record has a part for changes and responses; the upkeep text names the corrections log. The sentence ends in the link."
+    },
+    {
+      "id": "C162",
+      "page": "/methods/",
+      "text": "Anyone can report a mistake through the contact form",
+      "source": "src/pages/ai/index.astro; src/pages/ai/who-pays/index.astro",
+      "check": "Both pages link to the contact page for a mistake. The sentence ends in the link."
     }
   ]
 }

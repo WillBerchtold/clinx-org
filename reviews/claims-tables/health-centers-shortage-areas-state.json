@@ -1,0 +1,152 @@
+{
+  "template": "health-centers/shortage-areas/[st]/index",
+  "covers": [
+    "/health-centers/shortage-areas/*"
+  ],
+  "pages": [
+    "/health-centers/shortage-areas/ca/",
+    "/health-centers/shortage-areas/tx/"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "page": "/health-centers/shortage-areas/ca/",
+      "text": "The shortage areas and underserved areas HRSA has designated for California, the ones it marks Proposed For Withdrawal, and the health center sites it added to scope in the last year.",
+      "source": "src/data/health-centers/areas/states/CA.json",
+      "check": "The page holds the three lists. The page of rows with no state says instead what the code XX is and why those rows have a page."
+    },
+    {
+      "id": "C2",
+      "page": "/health-centers/shortage-areas/ca/",
+      "text": "health professional shortage areas are designated, across primary care, dental health and mental health.",
+      "source": "src/data/health-centers/areas/states/CA.json counts.designations",
+      "check": "Calculated by ClinX and marked so: Designated in hpsa-pc, hpsa-dh and hpsa-mh added together, 564 + 593 + 632 = 1,789. The three rows of the first table hold the parts."
+    },
+    {
+      "id": "C3",
+      "page": "/health-centers/shortage-areas/ca/",
+      "text": "medically underserved areas or populations are designated.",
+      "source": "src/data/health-centers/areas/states/CA.json counts.designations.mua",
+      "check": "Designated: 214."
+    },
+    {
+      "id": "C4",
+      "page": "/health-centers/shortage-areas/ca/",
+      "text": "designations are marked Proposed For Withdrawal.",
+      "source": "src/data/health-centers/areas/states/CA.json counts.designations",
+      "check": "Calculated by ClinX and marked so: Proposed For Withdrawal in the four kinds, 45 + 105 + 130 + 0 = 280, which is also the length of the list below."
+    },
+    {
+      "id": "C5",
+      "page": "/health-centers/shortage-areas/ca/",
+      "text": "health center sites were added to scope in the last 365 days.",
+      "source": "src/data/health-centers/areas/states/CA.json counts.sites_added_to_scope_in_window",
+      "check": "284, the length of the list of sites. The window ends on the day of the files, given on the source line."
+    },
+    {
+      "id": "C6",
+      "page": "/health-centers/shortage-areas/tx/",
+      "text": "health professional shortage areas are designated, across primary care, dental health and mental health.",
+      "source": "src/data/health-centers/areas/states/TX.json counts.designations",
+      "check": "402 + 390 + 419 = 1,211."
+    },
+    {
+      "id": "C7",
+      "page": "/health-centers/shortage-areas/tx/",
+      "text": "medically underserved areas or populations are designated.",
+      "source": "src/data/health-centers/areas/states/TX.json counts.designations.mua",
+      "check": "Designated: 212."
+    },
+    {
+      "id": "C8",
+      "page": "/health-centers/shortage-areas/tx/",
+      "text": "designations are marked Proposed For Withdrawal.",
+      "source": "src/data/health-centers/areas/states/TX.json counts.designations",
+      "check": "23 + 25 + 39 + 1 = 88."
+    },
+    {
+      "id": "C9",
+      "page": "/health-centers/shortage-areas/tx/",
+      "text": "health center sites were added to scope in the last 365 days.",
+      "source": "src/data/health-centers/areas/states/TX.json counts.sites_added_to_scope_in_window",
+      "check": "65."
+    },
+    {
+      "id": "C10",
+      "page": "/health-centers/shortage-areas/ca/",
+      "text": "Designations by kind of area and status. Under each count is the number of rows HRSA publishes for those designations.",
+      "source": "src/data/health-centers/areas/states/CA.json counts.designations",
+      "check": "designations first, file_rows under it."
+    },
+    {
+      "id": "C11",
+      "page": "/health-centers/shortage-areas/ca/",
+      "text": "designations have the status Proposed For Withdrawal. Every one is listed, A to Z by name. The page says nothing about what follows.",
+      "source": "src/data/health-centers/areas/states/CA.json proposed",
+      "check": "280 rows in the list. Reviewed sentences; the order changed from by kind to by name."
+    },
+    {
+      "id": "C12",
+      "page": "/health-centers/shortage-areas/ca/",
+      "text": "A designation is listed under designated when HRSA’s designation date falls in these days, and under withdrawn when HRSA’s withdrawn date does. The status column shows the status in HRSA’s file on",
+      "source": "src/data/health-centers/areas/states/CA.json recent",
+      "check": "Take one row of each list and compare its event and event_date_as_published. Reviewed sentences, kept."
+    },
+    {
+      "id": "C13",
+      "page": "/health-centers/shortage-areas/ca/",
+      "text": "Updated means only that HRSA’s last update date for the designation falls in these 365 days. HRSA’s file does not say what was updated, so a row with this event says nothing about a score, an area or a status.",
+      "source": "src/data/health-centers/areas/index.json notes.updated",
+      "check": "The note of the copy says the same."
+    },
+    {
+      "id": "C14",
+      "page": "/health-centers/shortage-areas/ca/",
+      "text": "newest first. Each is a service delivery or look-alike site of a health center, with the address HRSA publishes.",
+      "source": "src/data/health-centers/areas/states/CA.json sites_recent",
+      "check": "Rows with the reason “added to scope in the last 365 days”."
+    },
+    {
+      "id": "C15",
+      "page": "/health-centers/shortage-areas/ca/",
+      "text": "A row says what changed in HRSA’s file between two copies and never why.",
+      "source": "src/data/health-centers/areas/changes.csv",
+      "check": "Each row has the two days, the field, and the value before and after."
+    },
+    {
+      "id": "C16",
+      "page": "/health-centers/shortage-areas/ca/",
+      "text": "A designation HRSA removes from its file is listed as no longer listed, and the page does not say whether it was withdrawn.",
+      "source": "src/data/health-centers/areas/changes.csv kind",
+      "check": "Reviewed sentence, kept."
+    },
+    {
+      "id": "C17",
+      "page": "/health-centers/shortage-areas/ca/",
+      "text": "ClinX adds the three kinds of health professional shortage area together, and the four kinds of area marked Proposed For Withdrawal, for the figures at the head of this page. No other value is changed, rounded, added up or estimated.",
+      "source": "src/components/hc/AreasStatePage.astro findings",
+      "check": "The two added figures carry the mark Calculated by ClinX. New sentence: the earlier page added nothing together."
+    },
+    {
+      "id": "C18",
+      "page": "/health-centers/shortage-areas/ca/",
+      "text": "Proposed For Withdrawal is a status HRSA gives a designation in its file. The page states the status and says nothing about what follows from it. The files do not say why a designation was designated, withdrawn or updated, and the page does not say why either.",
+      "source": "HRSA’s files",
+      "check": "Reviewed sentences, kept."
+    },
+    {
+      "id": "C19",
+      "page": "/health-centers/shortage-areas/ca/",
+      "text": "The date of an event is when HRSA says it happened. The day of the copy is when ClinX saw it, so HRSA may have entered a change earlier than the day a copy shows it.",
+      "source": "the two kinds of day on the page",
+      "check": "Event dates are HRSA’s; the days in the last list are the days of ClinX’s copies. Reviewed sentences, kept."
+    },
+    {
+      "id": "C20",
+      "page": "/health-centers/shortage-areas/ca/",
+      "text": "The tables ClinX built from those files are open files, one for this state and five for all states.",
+      "source": "src/components/hc/AreasDownloads.astro",
+      "check": "One JSON file for the state and five for all states."
+    }
+  ]
+}

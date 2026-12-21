@@ -1,24 +1,22 @@
 import { describe, expect, it, vi } from 'vitest';
 import { CSV_COLUMNS, FUNDING_FILES, FUNDING_KINDS, csvShape, fundingProblems } from '../scripts/hc/funding.mjs';
 import {
-  BLOCKED_WORDS, DATE_NAMES, DOWNLOADS, FUNDING_HOME, KINDS, KIND_NOTES, PRINT_BLOCKED_PARAGRAPHS, agencyNote, ahead, byMonth, countText, dayText, eventTitle, eventUid, flagLabels, foundByText, fromDay,
+  BLOCKED_WORDS, DATE_NAMES, DOWNLOADS, FUNDING_HOME, KINDS, KIND_NOTES, PRINT_BLOCKED_PARAGRAPHS, agencyNote, ahead, countText, dayText, eventTitle, eventUid, flagLabels, foundByText, fromDay,
   fundingCalendarFile, getFunding, isHeldBack, isWebAddress, kindLabel, longDayText, moneyText, opportunityDates, opportunityPath, paragraphs, parseFunding, passed, programListingNumbers,
   registerNewestFirst, statusLabel,
 } from '../src/lib/hc-funding';
 import calendarPage from '../src/pages/health-centers/funding/index.astro?raw';
 import opportunityPage from '../src/pages/health-centers/funding/[id]/index.astro?raw';
-import rowsComponent from '../src/components/hc/FundingRows.astro?raw';
+import { DAY_PASSED, EVENT_GROUPS, dueOf, eventRows, forecastRows, postedRows, standing, standingOf, standingSentence } from '../src/lib/kit-funding';
+import staleNote from '../src/components/hc/StaleNote.astro?raw';
 import libSource from '../src/lib/hc-funding.ts?raw';
-import filterScript from '../src/scripts/hc-funding-filter.ts?raw';
+import rowsSource from '../src/lib/kit-funding.ts?raw';
 import feedEndpoint from '../src/pages/health-centers/funding.ics.ts?raw';
 import jsonEndpoint from '../src/pages/data/health-centers/funding/[name].json.ts?raw';
 import csvEndpoint from '../src/pages/data/health-centers/funding/[name].csv.ts?raw';
 
 // These tests read every published cell of every health center; a hosted runner needs more than the default five seconds.
 vi.setConfig({ testTimeout: 60_000 });
-
-// A stylesheet is asked for as text with ?inline.
-const styles = Object.values(import.meta.glob('../src/styles/hc-funding.css', { query: '?inline', import: 'default', eager: true }) as Record<string, string>)[0]!;
 
 /**
  * The funding and deadline calendar. What these tests hold fixed is what the pages must never do: change a value
@@ -36,7 +34,7 @@ const index = JSON.parse(files['index.json']!);
 
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/;
 const PHONE = /(?:\(\d{3}\)\s?|\b\d{3}[-.\s])\d{3}[-.\s]\d{4}\b/;
-const OWN_WORDS = [calendarPage, opportunityPage, rowsComponent, libSource, filterScript];
+const OWN_WORDS = [calendarPage, opportunityPage, staleNote, libSource, rowsSource];
 
 describe('the copy of the funding tables', () => {
   it('is what the shape check expects, and the reader and the check agree on kinds and columns', () => {
@@ -72,7 +70,6 @@ describe('the copy of the funding tables', () => {
     expect(ahead(data).length + passed(data).length).toBe(data.events.length);
     for (const e of ahead(data)) expect(e.day >= from).toBe(true);
     for (const e of passed(data)) expect(e.day < from).toBe(true);
-    expect(byMonth(ahead(data)).reduce((n, g) => n + g.events.length, 0)).toBe(ahead(data).length);
     const days = data.events.map((e) => e.day);
     expect(days).toEqual([...days].sort());
   });
@@ -221,7 +218,7 @@ describe('money and counts', () => {
   });
 
   it('adds nothing together: no page sums or divides an amount', () => {
-    for (const source of [calendarPage, opportunityPage, rowsComponent]) {
+    for (const source of [calendarPage, opportunityPage, rowsSource]) {
       expect(source).not.toMatch(/\.reduce\([^)]*\b(estimatedFunding|awardCeiling|awardFloor|numberOfAwards)\b/);
       expect(source).not.toMatch(/(estimatedFunding|awardCeiling|awardFloor|numberOfAwards)[^\n]*[+\/*][^\n]*(estimatedFunding|awardCeiling|awardFloor|numberOfAwards)/);
     }
@@ -301,28 +298,93 @@ describe('the pages\' own words', () => {
       expect(prose).not.toMatch(BANNED);
       expect(text).not.toContain('—');
     }
-    expect(styles).not.toContain('—');
   });
 
   it('print the agency\'s text as text, never as markup, and carry no script or style of their own', () => {
-    for (const source of [calendarPage, opportunityPage, rowsComponent, jsonEndpoint, csvEndpoint, feedEndpoint]) {
+    for (const source of [calendarPage, opportunityPage, staleNote, rowsSource, jsonEndpoint, csvEndpoint, feedEndpoint]) {
       expect(source).not.toMatch(/set:html|innerHTML|is:inline|outerHTML|insertAdjacentHTML|<style\b|style=/);
     }
-    expect(filterScript).not.toMatch(/innerHTML|outerHTML|insertAdjacentHTML|fetch\(|XMLHttpRequest|localStorage|document\.cookie/);
-  });
-
-  it('use only the site\'s colour tokens and load nothing from another site', () => {
-    // Vitest drops the text of a stylesheet, so this runs on the file's text only where the text is there; scripts/check-dist.mjs checks the built stylesheet.
-    if (styles.trim() === '') return;
-    expect(styles.replace(/%23777/g, '')).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
-    expect(styles).not.toMatch(/@import|url\(\s*['"]?https?:/);
-    expect(styles).toMatch(/var\(--/);
   });
 
   it('say what the opportunity is before what it is not, and give no advice', () => {
     for (const text of [calendarPage, opportunityPage]) {
       expect(text).not.toMatch(/\b(you should|you must|we recommend|apply now|hurry|prepare your|make sure)\b/i);
     }
+  });
+});
+
+describe('where an opportunity stands, and by when', () => {
+  const posted = data.opportunities.filter((o) => o.status !== 'forecasted');
+  const forecasts = data.opportunities.filter((o) => o.status === 'forecasted');
+  const plus = (iso: string, days: number): string => new Date(Date.parse(`${iso}T00:00:00Z`) + days * 86400000).toISOString().slice(0, 10);
+  const firstDue = posted.map((o) => dueOf(o)?.stamp.date ?? '').filter((d) => d !== '').sort()[0]!;
+  const one = posted.find((o) => dueOf(o)?.stamp.date === firstDue)!;
+
+  it('puts every opportunity in one place, and never calls a forecast open', () => {
+    for (const today of [data.day, firstDue, plus(firstDue, 1), '2099-01-01']) {
+      const lists = { open: standing(data, 'open', today), forecast: standing(data, 'forecast', today), past: standing(data, 'past', today) };
+      expect(lists.open.length + lists.forecast.length + lists.past.length).toBe(data.opportunities.length);
+      expect(lists.forecast).toHaveLength(forecasts.length);
+      for (const o of [...lists.open, ...lists.past]) expect(o.status, o.id).toBe('posted');
+      const from = fromDay(data, today);
+      for (const o of lists.open) expect((dueOf(o)?.stamp.date ?? '9999') >= from, o.id).toBe(true);
+      for (const o of lists.past) expect(dueOf(o)!.stamp.date < from, o.id).toBe(true);
+      const dues = lists.open.map((o) => dueOf(o)?.stamp.date ?? '9999');
+      expect(dues).toEqual([...dues].sort());
+    }
+  });
+
+  it('is open on its due date and past it the day after', () => {
+    expect(standingOf(one, firstDue)).toBe('open');
+    expect(standingOf(one, plus(firstDue, 1))).toBe('past');
+    // Files older than the build never make a date that has passed look ahead, and an earlier build day never makes one look passed.
+    expect(standing(data, 'past', '2000-01-01')).toEqual(standing(data, 'past', data.day));
+  });
+
+  it('names the day of the file in every sentence, and says closed of none', () => {
+    for (const today of [data.day, '2099-01-01']) {
+      for (const o of data.opportunities) {
+        const say = standingSentence(o, data, today);
+        expect(say, o.id).toContain(`HRSA’s file of ${dayText(data.day)}`);
+        const due = dueOf(o);
+        if (due) expect(say, o.id).toContain(dayText(due.stamp.date));
+        expect(say).not.toMatch(/closed/i);
+      }
+    }
+    expect(standingSentence(one, data, data.day)).toBe(`Open in HRSA’s file of ${dayText(data.day)}: applications are due on ${dayText(firstDue)}.`);
+    expect(standingSentence(one, data, '2099-01-01')).toMatch(/^The due date has passed: .* If HRSA has moved the date since, its Grants\.gov page says so\.$/);
+    const plan = forecasts.find((o) => dueOf(o))!;
+    expect(standingSentence(plan, data, dueOf(plan)!.stamp.date)).toContain('HRSA estimates that applications will be due on');
+    expect(standingSentence(plan, data, '2099-01-01')).toMatch(/Its estimated due date, .*, has passed\.$/);
+  });
+
+  it('says so when a record gives no due date', () => {
+    const none = { ...one, dates: {} };
+    expect(standingOf(none, '2099-01-01')).toBe('open');
+    expect(standingSentence(none, data, data.day)).toContain('gives no due date for applications');
+    expect(postedRows([none], data.day)[0]!['due']).toBe('Not given');
+    const plan = { ...forecasts[0]!, dates: {} };
+    expect(standingSentence(plan, data, data.day)).toContain('It gives no due date for applications.');
+    expect(forecastRows([plan], data.day)[0]!['due']).toBe('Not given');
+  });
+
+  it('marks every forecast date as an estimate, and one that has passed', () => {
+    for (const [row, o] of forecastRows(forecasts, '2099-01-01').map((r, i) => [r, forecasts[i]!] as const)) {
+      if (dueOf(o)) expect(row['due'], o.id).toMatchObject({ tag: { label: 'Estimated' }, sub: DAY_PASSED });
+    }
+    for (const row of postedRows(posted, data.day)) if (typeof row['due'] !== 'string') expect(row['due']).toMatchObject({ tag: { label: 'Open' } });
+    for (const row of postedRows(posted, '2099-01-01')) if (typeof row['due'] !== 'string') expect(row['due']).toMatchObject({ tag: { label: 'Due date passed' } });
+  });
+
+  it('gives every dated event a row, its own tag and one group of the filter', () => {
+    const { rows, facets } = eventRows(data.events, data);
+    expect(rows).toHaveLength(data.events.length);
+    expect(facets).toHaveLength(data.events.length);
+    rows.forEach((row, i) => {
+      expect(row['day']).toMatchObject({ text: dayText(data.events[i]!.day), tag: { label: data.events[i]!.estimated ? 'Estimated' : 'Firm' } });
+      expect(row['official']).toMatchObject({ href: data.events[i]!.url });
+      expect(EVENT_GROUPS).toContain(facets[i]!['group']);
+    });
   });
 });
 
@@ -341,8 +403,7 @@ describe('the helpers', () => {
     expect(paragraphs('')).toEqual([]);
   });
 
-  it('groups by month, lists the flags and names the listing of the Health Center Program', () => {
-    expect(byMonth(data.events.slice(0, 3))[0]!.label).toBe('October 2026');
+  it('lists the flags and names the listing of the Health Center Program', () => {
     expect(programListingNumbers(data)).toEqual(['93.224']);
     const flagged = data.opportunities.find((o) => o.healthCenterProgram)!;
     expect(flagLabels(flagged)).toContain('Health Center Program listing');

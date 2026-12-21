@@ -390,26 +390,6 @@ export function passed(data: FundingData, today: string = BUILD_DAY): FundingEve
   return data.events.filter((e) => e.day < from);
 }
 
-export interface MonthGroup {
-  month: string;
-  label: string;
-  events: FundingEvent[];
-}
-/** Events grouped by month, in the order given. */
-export function byMonth(events: readonly FundingEvent[]): MonthGroup[] {
-  const groups: MonthGroup[] = [];
-  for (const event of events) {
-    const month = event.day.slice(0, 7);
-    let group = groups[groups.length - 1];
-    if (!group || group.month !== month) {
-      group = { month, label: `${MONTHS[Number(month.slice(5)) - 1]} ${month.slice(0, 4)}`, events: [] };
-      groups.push(group);
-    }
-    group.events.push(event);
-  }
-  return groups;
-}
-
 /** The opportunity an event belongs to, or undefined for a Federal Register date. */
 export function opportunityOf(data: FundingData, event: FundingEvent): Opportunity | undefined {
   return event.source === 'grants.gov' ? data.opportunities.find((o) => o.id === event.sourceId) : undefined;

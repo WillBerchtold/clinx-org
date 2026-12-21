@@ -16,6 +16,7 @@ import {
   eventRows,
   getIndex,
   getState,
+  listedChanges,
   nameOf,
   proposedRows,
   rawFile,
@@ -50,8 +51,7 @@ const owned = import.meta.glob(
     '../src/pages/health-centers/shortage-areas/**/*',
     '../src/pages/data/health-centers/areas/**/*',
     '../src/lib/hc-areas.ts',
-    '../src/styles/hc-areas.css',
-    '../src/scripts/hc-areas-filter.ts',
+    '../src/lib/kit-areas.ts',
     '../scripts/hc/areas.mjs',
   ],
   { eager: true, query: '?raw', import: 'default' },
@@ -221,31 +221,32 @@ describe('every published value is printed as published', () => {
     for (const code of sample) {
       const html = decode(builtPage(`${code.toLowerCase()}/index.html`)!);
       const state = getState(code);
-      for (const r of state.proposed) {
-        expect(html, `${code} ${r.key}`).toContain(`>${r.name}`);
-        expect(html).toContain(`ID ${r.id}`);
-        expect(html).toContain(`${r.designation_date_as_published}</td>`);
-        expect(html).toContain(`${r.last_update_date_as_published}</td>`);
-        expect(html).toContain(countiesText(r.counties));
-      }
-      for (const r of state.recent) {
-        expect(html, `${code} ${r.key}`).toContain(`>${r.name}`);
-        expect(html).toContain(`${r.event_date_as_published}</td>`);
-      }
-      for (const r of state.sites_recent) {
-        expect(html, `${code} ${r.key}`).toContain(`Site ${r.key}`);
-        expect(html).toContain(siteAddress(r));
-      }
-      // Each list is whole: the rows of each table are as many as the file's rows for it.
-      const rowsOf = (table: string): number => {
-        const m = new RegExp(`<table id="${table}"[\\s\\S]*?</table>`).exec(html);
-        return m ? (m[0].match(/<tr role="row"/g) ?? []).length - 1 : 0;
+      // The rows of one table, each as its own HTML. A list is whole: as many rows as the file has for it.
+      const rowsOf = (table: string): string[] => (new RegExp(`<tbody id="${table}-rows">([\\s\\S]*?)</tbody>`).exec(html)?.[1] ?? '').split('<tr ').slice(1);
+      const holds = (rows: string[], find: string, values: string[]): void => {
+        const row = rows.filter((r) => r.includes(find) && values.every((v) => r.includes(v)));
+        expect(row.length, `${code} ${find}: ${values.join(' | ')}`).toBeGreaterThan(0);
       };
-      expect(rowsOf('proposed-table'), `${code} proposed`).toBe(state.proposed.length);
-      expect(rowsOf('designated-table'), `${code} designated`).toBe(eventRows(state, 'designated').length);
-      expect(rowsOf('withdrawn-table'), `${code} withdrawn`).toBe(eventRows(state, 'withdrawn').length);
-      expect(rowsOf('updated-table'), `${code} updated`).toBe(eventRows(state, 'updated').length);
-      expect(rowsOf('sites-table'), `${code} sites`).toBe(siteLists(state).added.length);
+      const proposed = rowsOf('proposed-table');
+      expect(proposed, `${code} proposed`).toHaveLength(state.proposed.length);
+      for (const r of state.proposed) holds(proposed, `ID ${r.id} `, [`>${r.name}<`, `>${r.designation_date_as_published}<`, `>${r.last_update_date_as_published}<`, countiesText(r.counties), r.designation_type, `>${scoreText(r.score)}<`]);
+      for (const event of EVENTS) {
+        const rows = rowsOf(`${event}-table`);
+        const file = eventRows(state, event);
+        expect(rows, `${code} ${event}`).toHaveLength(file.length);
+        for (const r of file) holds(rows, `ID ${r.id} `, [`>${r.name}<`, `>${r.event_date_as_published}<`, `>${r.status}<`, r.designation_type, countiesText(r.counties)]);
+      }
+      const added = siteLists(state).added;
+      const sites = rowsOf('sites-table');
+      expect(sites, `${code} sites`).toHaveLength(added.length);
+      for (const r of added) holds(sites, `Site ${r.key}<`, [siteAddress(r), `>${r.added_to_scope_as_published}<`, r.health_center_number]);
+      for (const r of siteLists(state).notActive) holds(rowsOf('not-active-table'), `Site ${r.key}<`, [siteAddress(r), r.site_status]);
+      expect(rowsOf('changes-table'), `${code} changes`).toHaveLength(listedChanges(state.changes).shown.length);
+      if (code === NO_STATE) {
+        const none = rowsOf('no-state-list');
+        expect(none).toHaveLength(state.no_state_given.length);
+        for (const r of state.no_state_given) holds(none, ` ${r.key}<`, [`>${r.name}<`, `>${r.status}<`]);
+      }
     }
   });
 
@@ -356,8 +357,6 @@ describe('the words of the pages', () => {
       const body = text(file);
       expect(/<style\b|style=|is:inline|<img\b|<iframe\b|fetch\(|XMLHttpRequest/.test(body), file).toBe(false);
     }
-    const css = text('../src/styles/hc-areas.css');
-    expect(/#[0-9a-fA-F]{3,8}\b|rgb\(|hsl\(|url\(|@import/.test(css), 'colours only through the tokens').toBe(false);
   });
 
   it('gives no advice and no reason: the pages never say why a designation changed or what will happen', () => {

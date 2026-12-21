@@ -1,0 +1,24 @@
+---
+/** The files ClinX built from HRSA's: the one of a state, on its page, and the five for every state. */
+import KDownloads from '../kit/KDownloads.astro';
+import { day, getIndex, nameOf, size, stateDownload, tableDownload } from '../../lib/hc-areas';
+
+interface Props {
+  /** The two-letter code of the state whose page this is; left out on the front page. */
+  state?: string;
+}
+const { state } = Astro.props;
+const index = getIndex();
+const date = day(index.snapshot_day);
+const tables = [
+  { file: 'states.json', holds: 'Counts for every state and territory' },
+  { file: 'recent.csv', holds: 'Every designated, withdrawn and updated event of the last 365 days, all states' },
+  { file: 'proposed.csv', holds: 'Every designation HRSA marks Proposed For Withdrawal, all states' },
+  { file: 'sites-recent.csv', holds: 'Health center sites newly in scope, the last 365 days, all states' },
+  { file: 'changes.csv', holds: 'Changes from one ClinX copy to the next, all states' },
+].map((t) => ({ href: tableDownload(t.file), ...t, date, size: size(index.file_bytes[t.file] ?? 0) }));
+const own = state ? [{ href: stateDownload(state), file: `${state.toLowerCase()}.json`, holds: `${nameOf(state)}: everything on this page, with its columns named`, date, size: size(index.file_bytes[`states/${state}.json`] ?? 0) }] : [];
+const point = `The tables ClinX built from those files are open files${state ? ', one for this state and five for all states' : ''}.${state ? '' : ' A file for each state is at /data/health-centers/areas/states/ followed by the state code and .json.'}`;
+---
+
+<KDownloads point={point} files={[...own, ...tables]} asFiled />

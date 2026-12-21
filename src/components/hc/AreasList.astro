@@ -1,0 +1,49 @@
+---
+/**
+ * One list of a shortage area page: a table with a filter above it when it is long enough to need one
+ * (FILTER_OVER), folded under a line that gives its length when it is longer than FOLD_OVER. Every row is
+ * in the page either way. The rows come from src/lib/kit-areas.ts.
+ */
+import KFilter from '../kit/KFilter.astro';
+import KMore from '../kit/KMore.astro';
+import KTable from '../kit/KTable.astro';
+import { num } from '../../lib/hc-areas';
+import { FILTER_OVER, FOLD_OVER } from '../../lib/kit-areas';
+import type { Cell, Column, Facets, FilterChoice, Source } from '../../lib/kit';
+
+interface Props {
+  id: string;
+  title: string;
+  point?: string;
+  columns: readonly Column[];
+  rows: readonly Record<string, Cell>[];
+  source: Source;
+  sorted?: { key: string; dir: 'ascending' | 'descending' };
+  facets?: readonly Facets[];
+  selects?: readonly FilterChoice[];
+  /** What the rows are, for the count and the fold: "designations". */
+  things: string;
+  /** The label of the search box and what a reader may type. */
+  find: string;
+  hint: string;
+}
+const { id, title, point, columns, rows, source, sorted, facets, selects = [], things, find, hint } = Astro.props;
+const fold = rows.length > FOLD_OVER;
+const filter = rows.length > FILTER_OVER;
+const table = { id, title, columns, rows, source, width: 'narrow' as const, ...(point ? { point } : {}), ...(sorted ? { sorted } : {}), ...(facets ? { facets } : {}) };
+const search = { list: `${id}-rows`, label: find, placeholder: hint, things, selects };
+---
+
+{
+  fold ? (
+    <KMore title={`${title}: all ${num(rows.length)}`} meta={`${num(rows.length)} ${things}`}>
+      <KFilter {...search} />
+      <KTable {...table} />
+    </KMore>
+  ) : (
+    <>
+      {filter && <KFilter {...search} />}
+      <KTable {...table} />
+    </>
+  )
+}

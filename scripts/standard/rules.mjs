@@ -639,9 +639,17 @@ function dataDateParts(c, id, dates) {
  * A row may mark the parts of its text that are a date the data sets (`dataDates`, read from `dates`,
  * which `dataDatesOf` makes). Each such part must be, on the page, exactly the date the data gives,
  * digit for digit; the rest of the row is compared as any other row is.
+ *
+ * A row marked `live` holds words made from the daily tables. When its page no longer says them, that
+ * is not a problem: the line goes to `moved`, and so does a finding with no row on that page.
  */
-export function claimsTableProblems(table, pages, dates = {}) {
+export function claimsTableProblems(table, pages, dates = {}, moved = []) {
   const out = [];
+  const movedOn = new Set();
+  const notThere = (c, message) => {
+    if (c.live === true) movedOn.add(c.page);
+    (c.live === true ? moved : out).push(message);
+  };
   if (!table || !Array.isArray(table.claims) || table.claims.length === 0) return ['holds no claims'];
   const ids = new Set();
   // A legacy block's styles are not checked yet, but what it says is still a statement: its words count.
@@ -658,7 +666,7 @@ export function claimsTableProblems(table, pages, dates = {}) {
     if (typeof c.page !== 'string' || typeof c.text !== 'string') continue;
     if (c.dataDates === undefined) {
       if (!text.has(c.page)) out.push(`claim ${id}: ${c.page} is not a built page this table covers`);
-      else if (!text.get(c.page).includes(flat(c.text))) out.push(`claim ${id}: ${c.page} does not say "${c.text}"; the page or the table changed`);
+      else if (!text.get(c.page).includes(flat(c.text))) notThere(c, `claim ${id}: ${c.page} does not say "${c.text}"; the page or the table changed`);
       continue;
     }
     const { problems, parts } = dataDateParts(c, id, dates);
@@ -674,11 +682,11 @@ export function claimsTableProblems(table, pages, dates = {}) {
     if (!raw.has(c.page)) { out.push(`claim ${id}: ${c.page} is not a built page this table covers`); continue; }
     let page = raw.get(c.page);
     for (const p of parts) page = page.replace(notInNumber(p.data), p.mark);
-    if (!flat(page).includes(flat(row))) out.push(`claim ${id}: ${c.page} does not say "${resolved}" (the row's words, with ${parts.map((p) => `"${p.says}" as the data's ${c.dataDates.find((d) => d.says === p.says).is}, ${p.data}`).join('; ')}); the page, the table or the data changed`);
+    if (!flat(page).includes(flat(row))) notThere(c, `claim ${id}: ${c.page} does not say "${resolved}" (the row's words, with ${parts.map((p) => `"${p.says}" as the data's ${c.dataDates.find((d) => d.says === p.says).is}, ${p.data}`).join('; ')}); the page, the table or the data changed`);
   }
   for (const p of pages) {
     const rows = table.claims.filter((c) => c.page === p.url && typeof c.text === 'string').map((c) => flat(said.get(c) ?? c.text));
-    for (const say of findingsOf(p.html)) if (!rows.some((r) => r.includes(flat(say)))) out.push(`${p.url}: the finding "${say}" has no row in the claims table`);
+    for (const say of findingsOf(p.html)) if (!rows.some((r) => r.includes(flat(say)))) (movedOn.has(p.url) ? moved : out).push(`${p.url}: the finding "${say}" has no row in the claims table`);
   }
   return out;
 }

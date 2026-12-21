@@ -656,7 +656,7 @@
 /* With its script: the figure is pinned, each step takes room to pass, and the step in play stands out. */
 .k-story.is-on .k-story-pin {
   position: sticky;
-  top: 0;
+  top: var(--k-parts-h, 0px);
   z-index: 2;
   padding: var(--s3) 0;
   background: var(--bg);
@@ -1080,6 +1080,136 @@
   color: var(--accent);
 }
 
+/* ---------- The parts of a long page on a narrow window: a bar that stays at the top (KParts) ---------- */
+
+/* On a wide window the side panel lists the parts, and on paper nothing does. */
+.k-parts {
+  display: none;
+}
+@media screen and (max-width: 1000px) {
+  /* The bar's height, for whatever else stays at the top of the window while the page is read. */
+  .k-page.has-parts {
+    --k-parts-h: calc(var(--control) + 2px);
+  }
+  /* A part that is jumped to, and a control the keyboard reaches, stops clear of the bar. The stop
+     is set on what is reached and not on the window: a stop on the window would count the bar itself
+     as out of sight, and the page would move each time the keyboard came to the bar. */
+  html:has(.k-parts) {
+    scroll-padding-top: 0;
+  }
+  .k-page.has-parts .k-frame * {
+    scroll-margin-top: calc(var(--control) + var(--s5));
+  }
+  /* The bar runs from edge to edge of the window. Its list opens over the page, so no text moves. */
+  .k-parts {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: block;
+    margin-inline: calc(-1 * var(--gutter));
+    border-block: 1px solid var(--line);
+    background: var(--bg);
+    font-size: var(--text-sm);
+  }
+  /* While the list is open the page behind it steps back; a tap on it closes the list. */
+  .k-parts:has([open])::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: color-mix(in srgb, var(--bg) 70%, transparent);
+  }
+  .k-parts summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content max-content;
+    gap: var(--s3);
+    align-items: center;
+    min-height: var(--control);
+    padding-inline: var(--gutter);
+    list-style: none;
+    cursor: pointer;
+  }
+  .k-parts summary::-webkit-details-marker {
+    display: none;
+  }
+  .k-parts summary:focus-visible,
+  .k-parts a:focus-visible {
+    outline-offset: calc(-1 * var(--s1));
+  }
+  .k-parts-name {
+    overflow: hidden;
+    font-weight: 700;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .k-parts-count {
+    color: var(--muted);
+    font-size: var(--text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+  .k-parts svg {
+    color: var(--accent);
+  }
+  .k-parts [open] svg {
+    transform: rotate(180deg);
+  }
+  .k-parts ol {
+    position: absolute;
+    inset: 100% 0 auto;
+    max-height: calc(100vh - var(--k-parts-h));
+    max-height: calc(100dvh - var(--k-parts-h));
+    padding: 0 var(--gutter);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--ink);
+    background: var(--bg);
+    list-style: none;
+    counter-reset: k-part;
+    overflow-y: auto;
+  }
+  .k-parts li {
+    counter-increment: k-part;
+  }
+  .k-parts li + li {
+    border-top: 1px solid var(--line);
+  }
+  .k-parts a {
+    display: grid;
+    grid-template-columns: var(--s6) minmax(0, 1fr) var(--s2);
+    gap: var(--s2);
+    align-items: baseline;
+    align-content: center;
+    min-height: var(--control);
+    /* Room at each side, taken back from the list, so the focus ring stands clear of the number. */
+    margin-inline: calc(-1 * var(--s3));
+    padding: var(--s3);
+    color: var(--ink);
+    font-weight: 600;
+    line-height: 1.3;
+    text-decoration: none;
+  }
+  .k-parts a::before {
+    content: counter(k-part, decimal-leading-zero);
+    color: var(--muted);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  /* The part being read: its number in the accent, and the site's square mark. */
+  .k-parts a[aria-current] {
+    font-weight: 700;
+  }
+  .k-parts a[aria-current]::before {
+    color: var(--accent);
+  }
+  .k-parts a[aria-current]::after {
+    content: '';
+    align-self: center;
+    width: var(--s2);
+    height: var(--s2);
+    background: var(--accent);
+  }
+}
+
 /* ---------- The bar of controls: one family, one height ---------- */
 
 .k-bar {
@@ -1282,7 +1412,7 @@ a.k-row:hover .k-row-meta svg {
   /* The words stay beside what they point at while a taller column scrolls past, so no column ends in an empty area. */
   .k-split-say {
     position: sticky;
-    top: var(--s6);
+    top: calc(var(--k-parts-h, 0px) + var(--s6));
   }
 }
 

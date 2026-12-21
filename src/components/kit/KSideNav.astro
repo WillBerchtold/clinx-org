@@ -1,7 +1,8 @@
 ---
 /**
  * The side panel of a page inside a section (rubric D3, S3): the way back, the sibling choices (other
- * states, other years, the other pieces), and the parts of this page. On a narrow window it follows the content.
+ * states, other years, the other pieces), and the parts of this page. On a narrow window it follows the content,
+ * and KPage draws the parts again as a bar that stays at the top (KParts).
  */
 import Arrow from '../Arrow.astro';
 
@@ -21,7 +22,7 @@ const { back, groups } = Astro.props;
   <a class="k-back" href={back.href}><Arrow />{back.label}</a>
   {
     groups.map((g) => (
-      <nav class="k-side-group" aria-label={g.label}>
+      <nav class="k-side-group" aria-label={g.label} data-k-parts={g.links.length > 0 && g.links.every((l) => l.href.startsWith('#')) ? '' : undefined}>
         <p class="k-label">{g.label}</p>
         <ul>
           {g.links.map((l) => <li><a href={l.href} aria-current={l.current ? 'page' : undefined}>{l.label}</a></li>)}

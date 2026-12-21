@@ -15,6 +15,29 @@ export type PageType = (typeof PAGE_TYPES)[number];
  */
 export const NEEDS_SIDE: readonly PageType[] = ['story', 'report', 'record', 'directory', 'tool'];
 
+/** One part of a page a reader can jump to. The label is HTML, as its part drew it. */
+export interface PagePart {
+  id: string;
+  label: string;
+}
+
+/** A page with fewer parts than this is short enough to scroll, and gets no bar of parts. */
+export const PARTS_MIN = 4;
+
+/**
+ * The parts of a kit page, read off what its slots drew: the list its side panel carries (the group
+ * whose links all point into the page), or, when the panel lists none, the headings of the sections
+ * KSection drew. A section a page draws for itself is not counted: such a page brings its own way around.
+ */
+export function pageParts(aside: string, main: string): PagePart[] {
+  const listed = /<nav\b[^>]*\sdata-k-parts[\s>=][\s\S]*?<\/nav>/.exec(aside)?.[0];
+  const found =
+    listed !== undefined
+      ? listed.matchAll(/<a\b[^>]*\shref="#([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)
+      : main.matchAll(/<section class="k-section"[^>]*\sid="([^"]+)"[^>]*>[\s\S]*?<h2\b[^>]*>([\s\S]*?)<\/h2>/g);
+  return Array.from(found, (m) => ({ id: m[1] ?? '', label: (m[2] ?? '').trim() }));
+}
+
 /** A link to where something came from: the agency's document or dataset, or the table that lists it. */
 export interface Source {
   href: string;

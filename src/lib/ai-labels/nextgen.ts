@@ -1,7 +1,7 @@
 /**
  * NextGen Ambient Assist's label. The quotations are from NextGen's General Terms and Conditions (footer
  * "August 2026") and its business associate agreement (footer "October 2024"). Neither names Ambient
- * Assist: the terms cover "Assistive Features" in general, and an Order Form, not public, names the
+ * Assist: the terms cover "Assistive Features" in general, and an Order Form, not read, names the
  * products. The limitation of liability and the disclaimer are in capital letters in the original; in the
  * saved copy a page footer falls inside the sentence that sets the cap.
  */
@@ -21,7 +21,7 @@ export const NEXTGEN: Label = {
   description: 'What NextGen’s public general terms and privacy agreement (BAA) ask of a clinic and promise back. They cover AI features in general and never name Ambient Assist.',
   href: TERMS,
   source: 'NextGen General Terms and Conditions',
-  why: 'NextGen’s general terms (August 2026) and BAA cover “Assistive Features” in general and never name Ambient Assist; the party called “Company” is not defined in them; an Order Form, not public, completes the contract.',
+  why: 'NextGen’s general terms (August 2026) and BAA cover “Assistive Features” in general and never name Ambient Assist; the party called “Company” is not defined in them; an Order Form, which we have not read, completes the contract.',
   head: {
     lead: { figure: '12 months’ fees; privacy claims, at least $1,000,000', href: '#cap', say: 'Each side: the fees paid or owed in the 12 months before the event giving rise to the claim. Privacy and security claims: the greater of 2 times 12 months of fees, or $1,000,000. Either party’s fraud or willful misconduct, and some breaches by the clinic, are outside these limits.' },
     beside: { title: 'Your clinic defends NextGen over “Client Data”', href: '#defends', say: 'Your clinic must defend NextGen against third-party claims arising from “Client Data”, which includes patient information; NextGen defends your clinic only against intellectual-property claims.' },
@@ -193,7 +193,7 @@ export const NEXTGEN: Label = {
           {
             title: 'Cover AI features in general', at: '10.3',
             words: ['The Platform Services may include features that use ', { mark: 'automation, machine learning, or other assistive technologies (including large language models) (“Assistive Features”)' }],
-            note: 'The words “Ambient Assist” are not in the general terms or the BAA. Whether Ambient Assist is a Platform Service under these terms is decided by an Order Form, which is not public.',
+            note: 'The words “Ambient Assist” are not in the general terms or the BAA. Whether Ambient Assist is a Platform Service under these terms is decided by an Order Form, which we have not read.',
           },
         ],
       },

@@ -9,6 +9,7 @@ import {
   buildYearView,
   centerKeys,
   centerPath,
+  distinctSites,
   fundingTypes,
   columnParts,
   shortColumn,
@@ -26,6 +27,7 @@ import {
   statePath,
   listByName,
   yearsMissing,
+  plainText,
   recordsSource,
   refreshDay,
   formatDay,
@@ -45,7 +47,7 @@ import mapLib from '../src/lib/hc-records-map.ts?raw';
 import kitLib from '../src/lib/kit-records.ts?raw';
 import openForAddress from '../src/scripts/open-for-address.ts?raw';
 import openWhileFinding from '../src/scripts/open-while-finding.ts?raw';
-import { glancePart, recordsFindings, recordsParts } from '../src/lib/kit-records';
+import { glancePart, recordsFindings, recordsParts, sitesPoint } from '../src/lib/kit-records';
 import type { Cell } from '../src/lib/kit';
 import routeList from '../src/pages/health-centers/records/index.astro?raw';
 import routeLatest from '../src/pages/health-centers/records/[key]/index.astro?raw';
@@ -102,7 +104,10 @@ interface SeenPage {
 }
 const seen: SeenPage[] = [];
 const faults = { tables: [] as string[], sites: [] as string[], values: [] as string[], totals: [] as string[], drawn: [] as string[] };
-const tally = { checked: 0, marks: 0, withheld: 0, held: 0 };
+/** The reports whose list of sites has rows that agree in every column: HRSA's rows, the sites shown, and the rows kept apart. */
+const repeats: Record<string, { rows: number; shown: number; alike: number }> = {};
+const otherStatus: string[] = [];
+const tally = { incomeBars: 0, checked: 0, marks: 0, withheld: 0, held: 0 };
 /** Published names that hold a long dash of their own (HRSA prints some site names with one). */
 const publishedDashes = new Set<string>();
 const fault = (list: string[], text: string): void => {
@@ -132,8 +137,19 @@ for (const key of keys) {
     if (v.tables.reduce((n, t) => n + t.cellCount, 0) > facts.count) fault(faults.tables, `${at}: the tables count more cells than the dictionary has lines`);
 
     // Sites and ZIP code rows.
-    if (v.sites.length !== v.header.sites) fault(faults.sites, `${at}: ${v.sites.length} sites listed, the file says ${v.header.sites}`);
-    if (v.sites.length !== doc.sites.rows.length) fault(faults.sites, `${at}: ${v.sites.length} sites listed, the file holds ${doc.sites.rows.length}`);
+    if (v.siteRows !== v.header.sites) fault(faults.sites, `${at}: ${v.siteRows} rows of sites, the file says ${v.header.sites}`);
+    if (v.siteRows !== doc.sites.rows.length) fault(faults.sites, `${at}: ${v.siteRows} rows of sites, the file holds ${doc.sites.rows.length}`);
+    // Every row of HRSA's list is a site on the page, or told beside the site it repeats. A row that differs in one column is never dropped.
+    if (v.sites.reduce((n, s) => n + s.rows, 0) !== v.siteRows) fault(faults.sites, `${at}: the sites shown do not stand for every row`);
+    const different = new Set((doc.sites.rows as string[][]).map((r) => r.slice(1).join('|'))).size;
+    const alike = v.sitesAlike.reduce((n, a) => n + a.rows, 0);
+    if (v.sites.length !== different + alike - v.sitesAlike.length) fault(faults.sites, `${at}: ${v.sites.length} sites shown for ${different} rows that differ`);
+    if (different !== v.siteRows) repeats[at] = { rows: v.siteRows, shown: v.sites.length, alike };
+    for (const s of v.sites) {
+      if (/&(#\d+|[a-z]+);/.test(`${s.name} ${s.address}`)) fault(faults.sites, `${at}: a character code in "${s.name}", "${s.address}"`);
+      if (/(^|, |[A-Z]{2} )-(,|$)/.test(s.address)) fault(faults.sites, `${at}: a mark in the address "${s.address}"`);
+      if (s.status !== 'Active') otherStatus.push(`${at}: ${s.name}, ${s.status}`);
+    }
     if (v.zips.length !== doc.zip_codes.rows.length) fault(faults.sites, `${at}: ${v.zips.length} ZIP code rows, the file holds ${doc.zip_codes.rows.length}`);
     for (const row of [v.header, ...v.sites]) {
       for (const text of Object.values(row as unknown as Record<string, unknown>)) if (typeof text === 'string' && text.includes('—')) publishedDashes.add(text);
@@ -202,6 +218,14 @@ for (const key of keys) {
 
     // The cells that hold a total sit under their own column.
     for (const g of v.glance) {
+      // The page says that a full bar is the TOTAL line, and that only the table of one column has bars.
+      const { bars, columns, rows } = glancePart(g);
+      if (bars && g.columns.length !== 1) fault(faults.totals, `${at} ${g.id}: bars in ${g.columns.length} columns`);
+      if (bars && g.id === 'glance-income') {
+        const values = rows.map((r) => (r[columns[1]!.key] as { value: number }).value);
+        if (!textOf(rows.at(-1)!['line']).startsWith('TOTAL') || values.at(-1) !== Math.max(...values)) fault(faults.totals, `${at}: the last line of the income table is "${textOf(rows.at(-1)!['line'])}", ${values.at(-1)}`);
+        tally.incomeBars += 1;
+      }
       for (const r of g.rows) {
         if (r.cells.length !== g.columns.length) fault(faults.totals, `${at} ${g.id}: ${r.cells.length} cells for ${g.columns.length} columns`);
         r.cells.forEach((c, i) => {
@@ -375,8 +399,85 @@ describe('a page: counts', () => {
     expect(faults.tables).toEqual([]);
   });
 
-  it('lists as many sites as the file says, and as many ZIP code rows as the file holds', () => {
+  it('stands for every row of the file\'s list of sites, and lists as many ZIP code rows as the file holds', () => {
     expect(faults.sites).toEqual([]);
+  });
+
+  it('shows a site once where HRSA prints it twice, and keeps separate sites that HRSA prints alike', () => {
+    // HRSA's own rows, the sites shown, and the rows kept apart. The lists of 2021 to 2023 name both sites of 09E01144.
+    expect(repeats).toEqual({
+      '056620 2022': { rows: 11, shown: 10, alike: 0 },
+      '056620 2023': { rows: 11, shown: 10, alike: 0 },
+      '056620 2024': { rows: 10, shown: 9, alike: 0 },
+      '056620 2025': { rows: 10, shown: 9, alike: 0 },
+      '076290 2023': { rows: 22, shown: 21, alike: 0 },
+      '076290 2024': { rows: 23, shown: 22, alike: 0 },
+      '076290 2025': { rows: 24, shown: 23, alike: 0 },
+      '083930 2021': { rows: 10, shown: 5, alike: 0 },
+      '083930 2022': { rows: 10, shown: 5, alike: 0 },
+      '083930 2023': { rows: 14, shown: 7, alike: 0 },
+      '083930 2024': { rows: 22, shown: 11, alike: 0 },
+      '083930 2025': { rows: 22, shown: 11, alike: 0 },
+      '09E01144 2024': { rows: 16, shown: 16, alike: 2 },
+      '09E01144 2025': { rows: 21, shown: 21, alike: 2 },
+    });
+    const says = (key: string, year: number): string => recordsFindings(buildYearView(key, year)).find((f) => f.source.href === '#sites')!.say;
+    expect(says('083930', 2025)).toBe('Sites HRSA lists for the health center in 2025. Its list prints 11 of them twice.');
+    expect(says('056620', 2025)).toBe('Sites HRSA lists for the health center in 2025. Its list prints one of them twice.');
+    expect(says('010030', 2025)).toBe('Sites HRSA lists for the health center in 2025.');
+    expect(sitesPoint(buildYearView('083930', 2025))).toBe("The 11 sites on HRSA's list for 2025, in the file's order, as of 12/31/2025 11:59 PM EST. HRSA's list has 22 rows: 11 sites are printed twice, and each is shown here once. HRSA marks each of them Active.");
+    expect(sitesPoint(buildYearView('056620', 2025))).toContain("HRSA's list has 10 rows: one site is printed twice, and it is shown here once.");
+    expect(sitesPoint(buildYearView('09E01144', 2025))).toContain("Two rows are alike, at 4137 Verdugo Rd, Los Angeles, CA 90065-3820. HRSA's lists for 2021, 2022 and 2023 name two such sites there, so each row is shown.");
+  });
+
+  it('takes two rows for one site only when they agree in every column', () => {
+    const columns = ['sheet_row', 'site_name', 'location_type', 'street', 'city', 'state', 'weekly_hours_as_published'];
+    const row = (n: number, name: string, type = 'Permanent', hours = '40.00'): string[] => [String(n), name, type, '1 Main St', 'Helena', 'MT', hours];
+    const shown = (...rows: string[][]): number[] => distinctSites(2025, { 2025: { columns, rows } }).rows.map((r) => r.times);
+    expect(shown(row(2, 'Clinic'), row(3, 'Clinic'))).toEqual([2]);
+    // One address, one name: a mobile unit, or other hours, is a site of its own.
+    expect(shown(row(2, 'Clinic'), row(3, 'Clinic', 'Mobile Van'))).toEqual([1, 1]);
+    expect(shown(row(2, 'Clinic'), row(3, 'Clinic', 'Permanent', '8.00'))).toEqual([1, 1]);
+    // Another year's list names two sites there: both rows stay. A new name for one site does not make it two.
+    const now = { columns, rows: [row(2, 'Clinic'), row(3, 'Clinic')] };
+    const both = distinctSites(2025, { 2024: { columns, rows: [row(2, 'Clinic East'), row(3, 'Clinic West')] }, 2025: now });
+    expect(both.rows.map((r) => r.times)).toEqual([1, 1]);
+    expect(both.alike.map((a) => a.years)).toEqual([[2024]]);
+    expect(distinctSites(2025, { 2024: { columns, rows: [row(2, 'Clinic East')] }, 2025: now }).rows.map((r) => r.times)).toEqual([2]);
+    expect(distinctSites(2025, { 2024: { columns, rows: [row(2, 'Clinic East'), row(3, 'Clinic East')] }, 2025: now }).rows.map((r) => r.times)).toEqual([2]);
+  });
+
+  it('gives the status HRSA marks on the sites: two in all are Terminated', () => {
+    expect(otherStatus).toHaveLength(2);
+    expect(otherStatus.map((s) => s.slice(0, 13)).sort()).toEqual(['04E00480 2025', '04E01082 2023']);
+    expect(otherStatus.every((s) => s.endsWith(', Terminated'))).toBe(true);
+    expect(sitesPoint(buildYearView('04E00480', 2025))).toMatch(/ HRSA marks one of them Terminated\.$/);
+    expect(sitesPoint(buildYearView('010030', 2025))).toMatch(/ HRSA marks each of them Active\.$/);
+  });
+
+  it('prints the characters of a site\'s name and street, not HRSA\'s codes for them', () => {
+    expect(plainText('Women&#39;s Care of the Bluegrass')).toBe("Women's Care of the Bluegrass");
+    expect(plainText('101 Winston Way  STE C &amp; D')).toBe('101 Winston Way  STE C & D');
+    expect(plainText('Calle Jos&#233; &quot;A&quot;')).toBe('Calle José "A"');
+    expect(plainText('A &unknown; B & C')).toBe('A &unknown; B & C');
+    const site = buildYearView('0452070', 2025).sites.find((s) => s.address.startsWith('1106 N Dixie Hwy'));
+    expect(site?.address).toMatch(/, KY$/);
+  });
+
+  it('says for 2021 and 2022 how many cells the file has, and for 2021 how its line numbers read', () => {
+    const cells = (year: number, table?: string): number => linesOf(year).filter((l) => table === undefined || l.table === table).length;
+    expect([2021, 2022, 2023, 2024, 2025].map((y) => cells(y))).toEqual([1050, 1050, 2024, 2025, 2034]);
+    // "Most of the difference is in Tables 3B and 7."
+    for (const year of [2021, 2022]) {
+      const more = cells(2025, 'Table 3B') - cells(year, 'Table 3B') + cells(2025, 'Table 7') - cells(year, 'Table 7');
+      expect(more / (cells(2025) - cells(year))).toBeGreaterThan(0.5);
+    }
+    // "Line 809 is line 8, and Line 2614 is line 26": the same title in the same table a year later.
+    for (const [table, line, later] of [['Table 3B', 'L809', 'L8'], ['Table 4', 'L2614', 'L26']] as const) {
+      const title = (year: number, code: string): string | undefined => linesOf(year).find((l) => l.table === table && l.line === code)?.lineTitle;
+      expect(title(2021, line)).toBeDefined();
+      expect(title(2021, line)).toBe(title(2022, later));
+    }
   });
 
   it('withholds by ClinX the 833 cells the data says it withheld, and no others', () => {
@@ -420,6 +521,7 @@ describe('a page: published values', () => {
 
   it('shows the cells that hold a total as the file holds them, and never a sum of its own', () => {
     expect(faults.totals).toEqual([]);
+    expect(tally.incomeBars).toBe(6470);
     expect(buildYearView('010030', 2025).glance.map((g) => g.id)).toEqual(['glance-patients', 'glance-income', 'glance-insurance', 'glance-visits']);
     // A bar stands beside a published figure only: a mark or a withheld cell carries no value to draw.
     for (const year of [2021, 2025]) {
@@ -430,7 +532,7 @@ describe('a page: published values', () => {
           const value = typeof cell === 'object' && 'value' in cell ? cell.value : undefined;
           expect(value).toBe(c?.kind === 'value' ? Number(c.raw) : undefined);
         }));
-        const figures = g.rows.every((r) => r.cells.every((c) => c?.kind === 'value'));
+        const figures = g.columns.length === 1 && g.rows.every((r) => r.cells.every((c) => c?.kind === 'value'));
         for (const c of columns.slice(1)) expect(c.bar !== undefined).toBe(figures);
       }
     }
@@ -442,6 +544,10 @@ describe('a page: published values', () => {
     expect(patients!.figure).toBe(v.glance.find((g) => g.id === 'glance-patients')!.rows[0]!.cells[0]!.text);
     expect(patients!.say).toBe('Total patients the health center reported for 2025.');
     expect(patients!.source.href).toBe('#table-3b');
+    // Clinic and virtual visits are two columns of one line, and neither is all visits.
+    const shown = buildYearView('045800', 2023);
+    expect(recordsFindings(shown).slice(1, 3).map((f) => f.say)).toEqual(['Clinic Visits in 2023, from the Grand Total line of Table 5.', 'Virtual Visits in 2023, from the Grand Total line of Table 5.']);
+    expect(shown.glance.find((g) => g.id === 'glance-visits')!.rows[0]!.title).toMatch(/^Grand Total/);
   });
 
   it('draws separators and the dollar sign, and leaves everything else as published', () => {
@@ -598,7 +704,7 @@ describe('the built pages', () => {
   it.runIf(built)('print the counts the data holds', () => {
     const html = readFileSync(join(dist, '010030', 'index.html'), 'utf8');
     const v = buildYearView('010030', 2025);
-    expect(html).toContain(`<dt>Sites listed</dt><dd>${v.sites.length}</dd>`);
+    expect(html).toContain(`The ${v.sites.length} sites on HRSA`);
     expect(html).toContain(`file lists ${v.zips.length} ZIP code rows`);
     expect(html).toContain('<h1>HOLYOKE HEALTH CENTER, INC.</h1>');
     // The front page lists every health center once by name, and leads to a page for each state and territory.
@@ -636,7 +742,8 @@ describe('the tables of a page', () => {
     expect(shortColumn('Table 5', 'FTEs (a)')).toBe('FTEs');
     const columns = recordsParts(buildYearView('010030', 2025).tables.find((t) => t.name === 'Table 3B')!).flatMap((p) => p.columns);
     expect(columns.find((c) => c.label === 'Puerto Rican')?.full).toBe('Yes, Puerto Rican (a2)');
-    // Where HRSA's table has no cell for a line and a column, the cell says so.
+    // Where HRSA's table has no cell for a line and a column, the cell says so, and does not say that nothing was asked.
+    expect(NOT_ASKED).toBe('No such cell');
     const staff = recordsParts(buildYearView('045800', 2023).tables.find((t) => t.name === 'Table 5')!)[0]!;
     expect(staff.rows[0]![staff.columns.find((c) => c.label === 'Patients')!.key]).toEqual({ text: '', sub: NOT_ASKED });
     // Titles that share most of their words are told in one sentence under the table, and not in a key.

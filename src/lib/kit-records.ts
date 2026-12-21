@@ -26,6 +26,7 @@ import {
   type YearView,
 } from './hc-records';
 import { sizeOf } from './hc-hub';
+import { numberWord, numberWordCap } from './site';
 import { MEDICARE_DATA, MEDICARE_DOWNLOADS, costReportSource, medicareFile } from './hc-medicare';
 
 // ---------------------------------------------------------------------------------------------
@@ -294,15 +295,16 @@ export function tableSource(view: YearView, table: RTable): Source {
 }
 
 /**
- * A few lines of a table drawn out for the section at a glance. A bar stands beside each figure where every cell
- * is one; a table with a mark in it keeps to its figures, since a mark's words need the bar's room on a phone.
+ * A few lines of a table drawn out for the section at a glance. A bar stands beside each figure where the table has
+ * one column of figures and every cell is one. Two columns side by side get none: each would have its own scale, and
+ * the smaller figure could have the longer bar. A mark's words need the bar's room on a phone.
  */
 export function glancePart(g: GlanceBlock): { columns: Column[]; rows: Record<string, Cell>[]; bars: boolean } {
   const rows = g.rows.map((r) => {
     const line: Line = { line: r.line, title: r.title, cells: r.cells.filter((c): c is RCell => c !== null) };
     return { line: { text: r.title, sub: under(line, line.cells) }, ...Object.fromEntries(r.cells.map((c, at) => [`c${at}`, recordsCell(c)])) } as Record<string, Cell>;
   });
-  const bars = g.rows.every((r) => r.cells.every((c) => c?.kind === 'value' && Number(c.raw) >= 0));
+  const bars = g.columns.length === 1 && g.rows.every((r) => r.cells.every((c) => c?.kind === 'value' && Number(c.raw) >= 0));
   const heads = headings(g.table.name, g.columns.map((c) => c.title));
   return { columns: [{ key: 'line', label: 'Line' }, ...heads.map((h, at): Column => ({ key: `c${at}`, ...h, ...(bars ? { bar: 'max' as const } : {}) }))], rows, bars };
 }
@@ -320,11 +322,35 @@ export function recordsFindings(view: YearView): Finding[] {
     }
   };
   total('glance-patients', () => `Total patients the health center reported for ${view.year}.`);
-  total('glance-visits', (title) => `${title} in ${view.year}, the grand total of the report.`);
+  total('glance-visits', (title) => `${title} in ${view.year}, from the Grand Total line of Table 5.`);
   const count = (n: number): string => n.toLocaleString('en-US');
-  if (view.sites.length > 0) out.push({ figure: count(view.sites.length), say: `${view.sites.length === 1 ? 'Site' : 'Sites'} HRSA lists for the health center in ${view.year}.`, source: { href: '#sites', label: 'HRSA’s list of sites' }, calculated: true });
+  const twice = view.sites.filter((s) => s.rows > 1).length;
+  const printed = twice === 0 ? '' : ` Its list prints ${twice === 1 ? 'one' : twice} of them twice.`;
+  if (view.sites.length > 0) out.push({ figure: count(view.sites.length), say: `${view.sites.length === 1 ? 'Site' : 'Sites'} HRSA lists for the health center in ${view.year}.${printed}`, source: { href: '#sites', label: 'HRSA’s list of sites' }, calculated: true });
   if (out.length < 2) out.push({ figure: count(view.zips.length), say: `ZIP code rows HRSA lists for the health center in ${view.year}.`, source: { href: '#zips', label: 'Patients by ZIP code' }, calculated: true });
   return out;
+}
+
+/**
+ * What stands above the table of sites: how many there are, how the list behind them differs where it does, and the
+ * status HRSA gives them.
+ */
+export function sitesPoint(view: YearView): string {
+  const n = view.sites.length;
+  const out = [`The ${n} ${n === 1 ? 'site' : 'sites'} on HRSA's list for ${view.year}, in the file's order${view.sitesAsOf !== '' ? `, as of ${view.sitesAsOf}` : ''}.`];
+  const twice = view.sites.filter((s) => s.rows > 1).length;
+  if (twice > 0) out.push(`HRSA's list has ${view.siteRows} rows: ${twice === 1 ? 'one site is' : `${twice} sites are`} printed twice, and ${twice === 1 ? 'it is' : 'each is'} shown here once.`);
+  for (const a of view.sitesAlike) {
+    const one = a.years.length === 1;
+    out.push(`${numberWordCap(a.rows)} rows are alike, at ${a.address}. HRSA's ${one ? 'list' : 'lists'} for ${listOfYears(a.years)} ${one ? 'names' : 'name'} ${numberWord(a.rows)} such sites there, so each row is shown.`);
+  }
+  const others = [...new Set(view.sites.map((s) => s.status))].filter((s) => s !== 'Active');
+  if (others.length === 0) out.push(n === 1 ? 'HRSA marks it Active.' : 'HRSA marks each of them Active.');
+  for (const status of others) {
+    const marked = view.sites.filter((s) => s.status === status).length;
+    out.push(`HRSA marks ${n === 1 ? 'it' : `${numberWord(marked)} of them`} ${status}.`);
+  }
+  return out.join(' ');
 }
 
 // ---------------------------------------------------------------------------------------------

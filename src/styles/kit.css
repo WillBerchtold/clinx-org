@@ -2189,6 +2189,14 @@ a.k-pager-side:hover .k-pager-name {
     display: flex;
     width: 100%;
   }
+  /* Links that do not fit on one line of a small phone (five years at 320 px) take a second one. */
+  ul.k-seg {
+    flex-wrap: wrap;
+    height: auto;
+  }
+  ul.k-seg a {
+    min-height: calc(var(--control) - 2 * var(--s1) - 2px);
+  }
   .k-seg label {
     flex: 1;
   }
@@ -2240,6 +2248,10 @@ a.k-pager-side:hover .k-pager-name {
     --k-col: 6rem;
     --k-cell-bar: var(--s6);
     --k-cell-fig: 2.5rem;
+  }
+  /* Figures of five or six digits (KTable figures="long"): the bars still start on one line. */
+  .k-table.figs-long:not(.is-stack) {
+    --k-cell-fig: 3.75rem;
   }
   .k-table:not(.is-stack) col.k-col-bar {
     width: calc(var(--k-cell-fig) + var(--k-cell-bar) + var(--s3) + var(--s4));

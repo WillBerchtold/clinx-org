@@ -34,6 +34,7 @@ import {
   centersWord,
   formatDay,
   fundingTypes,
+  linesOf,
   listByState,
   listOfYears,
   listRows,
@@ -47,7 +48,7 @@ import {
   yearsOf,
   type RTable,
 } from '../../lib/hc-records';
-import { bookLabel, centerFile, centersFile, glancePart, inTwo, linesFile, medicareFiles, recordsFindings, tableSource } from '../../lib/kit-records';
+import { bookLabel, centerFile, centersFile, glancePart, inTwo, linesFile, medicareFiles, recordsFindings, sitesPoint, tableSource } from '../../lib/kit-records';
 import { HC_HOME, HC_NAME } from '../../lib/site';
 import { statePages } from '../../lib/state-pages';
 
@@ -105,10 +106,13 @@ const notes = [
   }),
 ];
 
+// The files of 2021 and 2022 have about half the cells of the later ones, so a line can be missing from them without being withheld.
+const cellsIn = (y: number): string => linesOf(y).length.toLocaleString('en-US');
+const fewer = year < 2023 ? `HRSA's file has ${cellsIn(year)} cells for each health center in this year and ${cellsIn(2025)} in 2025. Most of the difference is in Tables 3B and 7, which have more lines and columns from 2023.` : '';
+
 // ---- Sites ----
 const plain = (t: string): string => (t === '-' ? 'No entry' : t);
 const SITES_OPEN = 12;
-const sitesWord = view.sites.length === 1 ? 'site' : 'sites';
 const sitesTable = {
   id: 'sites-table',
   title: `Sites of ${header.name} in ${year}`,
@@ -123,8 +127,8 @@ const sitesTable = {
     const schedule = [...new Set([plain(s.schedule), plain(s.calendar)].filter((p) => p !== ''))].join(', ');
     const hours = s.hours === '' ? '' : s.hours === '-' ? 'No entry for weekly hours' : `${s.hours} weekly hours`;
     return {
-      site: { text: s.name, sub: s.address },
-      type: { text: s.type, sub: `${s.locationType}, operated by ${s.operatedBy}` },
+      site: { text: plain(s.name), sub: s.address },
+      type: { text: s.type, sub: `${s.locationType}, operated by ${s.operatedBy}${s.status !== 'Active' ? `. HRSA marks this site ${s.status}` : ''}` },
       setting: { text: s.setting, sub: s.area },
       schedule: schedule === '' ? hours : { text: schedule, sub: hours },
     };
@@ -196,7 +200,6 @@ const files = [
         { label: 'Funding types', value: funding.length === 0 ? "No funding flag in HRSA's file is TRUE for this year." : funding.map((f) => `${f.words} (${f.flag})`).join(', ') },
         { label: 'Urban or rural', value: header.urbanRural },
         { label: 'Address', value: address },
-        { label: 'Sites listed', value: String(view.sites.length) },
         { label: 'Health center ID', value: header.key },
         { label: 'Grant number', value: header.grant },
       ]}
@@ -213,8 +216,8 @@ const files = [
 
   {
     (glance.length > 0 || noVisits !== '') && (
-      <KSection id="glance" title="At a glance" {...(glance.length > 0 ? { point: `Figures from the report below, as HRSA published them.${glance.some((g) => g.part.bars) ? " A bar's full width is the largest figure in its column." : ''}` } : {})}>
-        {glance.map((g) => <KTable id={g.id} title={g.heading} columns={g.part.columns} rows={g.part.rows} source={tableSource(view, g.table)} />)}
+      <KSection id="glance" title="At a glance" {...(glance.length > 0 ? { point: `Figures from the report below, as HRSA published them.${glance.some((g) => g.part.bars) ? " In the first table, a bar's full width is the TOTAL line." : ''}` } : {})}>
+        {glance.map((g) => <KTable id={g.id} title={g.heading} columns={g.part.columns} rows={g.part.rows} figures={g.part.bars ? 'long' : undefined} source={tableSource(view, g.table)} />)}
         {noVisits !== '' && <div class="k-prose"><p>{noVisits}</p></div>}
       </KSection>
     )
@@ -222,7 +225,7 @@ const files = [
 
   <KSection id="report" title="The report, table by table" point={`The ${view.tables.length} tables of the ${year} report, in HRSA's order, with HRSA's table codes, line titles and column titles. The words beside a table code are ClinX's plain label for it.`}>
     <div class="k-prose">
-      <p>Under each line's title are its number and the addresses of its cells in HRSA's workbook, in the order of the columns. What each mark means is under <a href="#read-with-care">Read with care</a>.</p>
+      <p>Under each line's title are its number and the addresses of its cells in HRSA's workbook, in the order of the columns. A column with no such cell has no address.{year === 2021 && " In HRSA's 2021 file, two more digits follow many line numbers: Line 809 is line 8, and Line 2614 is line 26. ClinX prints each number as the file has it."} What each mark means is under <a href="#read-with-care">Read with care</a>.</p>
       {notes.length > 0 && <div class="k-prose" id="not-shown">{notes.map((n) => <p>{n}</p>)}</div>}
     </div>
     <KMoreList label={`The tables of the ${year} report`}>
@@ -237,7 +240,7 @@ const files = [
       <KSection
         id="sites"
         title="Sites"
-        point={`The ${view.sites.length} ${sitesWord} on HRSA's list for ${year}, in the file's order${view.sitesAsOf !== '' ? `, as of ${view.sitesAsOf}` : ''}. Active, permanent, seasonal and mobile service delivery sites are included.`}
+        point={sitesPoint(view)}
       >
         {view.sites.length <= SITES_OPEN ? (
           <KTable {...sitesTable} />
@@ -285,16 +288,17 @@ const files = [
           value: `A patient count from 1 to 15 that HRSA printed and ClinX does not repeat. ${view.clinxWithheld === 0 ? 'No cell on this page needed the rule.' : `${view.clinxWithheld} ${view.clinxWithheld === 1 ? 'cell' : 'cells'} on this page ${view.clinxWithheld === 1 ? 'is' : 'are'} withheld this way.`}`,
         },
         { label: TYPED_WORDS, value: 'A cell where the health center typed words. ClinX keeps no typed text.' },
-        { label: NOT_ASKED, value: 'HRSA\'s table has no cell for that line and column.' },
+        { label: NOT_ASKED, value: 'HRSA\'s table has no cell for that line and column, so nothing was reported or withheld there.' },
       ]}
     />
     <div class="k-prose">
       <ul>
         <li>The report is the health center's own. It filed these figures with HRSA, and ClinX shows them as HRSA published them.</li>
         <li>Definitions change between years. A line with the same code can mean something different in another year, so ClinX shows HRSA's years one at a time and calculates no change.</li>
+        {fewer !== '' && <li>{fewer}</li>}
         {view.exponents > 0 && <li>{view.exponents} {view.exponents === 1 ? 'number is' : 'numbers are'} published in the form 1e+05. They are printed as published and marked.</li>}
         <li>No health center is ranked or compared with another here, and no figure is added to another.</li>
-        <li>Counts on this page are counts of rows and cells in HRSA's file as retrieved on {retrieved}.</li>
+        <li>Counts on this page are counts of rows and cells in HRSA's file as retrieved on {retrieved}.{view.sites.some((s) => s.rows > 1) && ' A site that the file prints twice is counted once.'}</li>
       </ul>
     </div>
   </KSection>

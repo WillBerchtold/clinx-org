@@ -55,7 +55,7 @@ export const MARKS: readonly { mark: string; name: MarkName; cell: string; cover
 export const CLINX_WORDS = 'Withheld by ClinX';
 export const TYPED_WORDS = 'Typed text, not kept';
 /** Where HRSA's table has no cell for a line and a column that stand in one table. */
-export const NOT_ASKED = 'Not asked';
+export const NOT_ASKED = 'No such cell';
 
 /** HRSA's table codes with a plain label of ClinX's own beside each. */
 export const TABLE_LABELS: Readonly<Record<string, string>> = {
@@ -512,6 +512,15 @@ export interface SiteRow {
   area: string;
   operatedBy: string;
   address: string;
+  /** How many rows of HRSA's list say this and nothing else: 2 where the list prints a site twice. */
+  rows: number;
+}
+/** Rows that HRSA prints alike for places it lists as separate sites in another year. Each keeps its row on the page. */
+export interface SitesAlike {
+  address: string;
+  rows: number;
+  /** The years whose lists name the sites apart. */
+  years: number[];
 }
 
 export interface ZipRow {
@@ -528,7 +537,11 @@ export interface YearView {
   path: string;
   tables: RTable[];
   glance: GlanceBlock[];
+  /** The sites HRSA lists, each once, in the order of its list. */
   sites: SiteRow[];
+  /** The rows of HRSA's list. More than the sites where it prints a site twice. */
+  siteRows: number;
+  sitesAlike: SitesAlike[];
   /** The day of the site list as HRSA prints it (data_as_of of the first site), or empty. */
   sitesAsOf: string;
   zips: ZipRow[];
@@ -537,6 +550,51 @@ export interface YearView {
   exponents: number;
   workbook: Workbook;
   reads: string;
+}
+
+/** HRSA's file writes some characters of a site's name and street as codes: "&#39;" for an apostrophe. */
+const CODED: Readonly<Record<string, string>> = { amp: '&', quot: '"', apos: "'", lt: '<', gt: '>' };
+export const plainText = (text: string): string =>
+  text
+    .replace(/&(?:#(\d+)|([a-z]+));/g, (code, number: string | undefined, name: string | undefined) => (number !== undefined ? String.fromCodePoint(Number(number)) : (CODED[name!] ?? code)))
+    .replace(/\u00a0/g, ' ');
+
+type SiteList = CenterYearDoc['sites'];
+const siteCell = (list: SiteList, row: string[], name: string): string => row[list.columns.indexOf(name)] ?? '';
+
+/**
+ * The rows of a year's list that stand on the page, and how many of HRSA's rows each stands for.
+ *
+ * What makes two rows the same site: HRSA's list gives a site no number, so two rows are the same site when
+ * they agree in every column (name, type, status, location, setting, schedule, hours, area, operator and
+ * address). The row's own number in the sheet is left out. Rows that differ in one column are two sites,
+ * such as a clinic and its mobile unit at one address.
+ *
+ * One exception: where another year's list has a different name for each of the rows at that address and of
+ * that location type, they are separate sites that HRSA later printed alike. Each keeps its row (`alike`).
+ */
+export function distinctSites(year: number, lists: Readonly<Record<string, SiteList>>): { rows: { row: string[]; times: number }[]; alike: { row: string[]; rows: number; years: number[] }[] } {
+  const list = lists[String(year)]!;
+  const words = (row: string[]): string => JSON.stringify(row.filter((_, at) => list.columns[at] !== 'sheet_row'));
+  const place = (of: SiteList, row: string[]): string => JSON.stringify(['location_type', 'street', 'city', 'state'].map((name) => siteCell(of, row, name)));
+  const groups = new Map<string, string[][]>();
+  for (const row of list.rows) groups.set(words(row), [...(groups.get(words(row)) ?? []), row]);
+
+  const times = new Map<string[], number>();
+  const alike: { row: string[]; rows: number; years: number[] }[] = [];
+  for (const rows of groups.values()) {
+    const first = rows[0]!;
+    const here = place(list, first);
+    const atPlace = list.rows.filter((r) => place(list, r) === here).length;
+    const namesIn = (other: SiteList): number => new Set(other.rows.filter((r) => place(other, r) === here).map((r) => siteCell(other, r, 'site_name'))).size;
+    const apart = rows.length === 1 ? [] : Object.keys(lists).map(Number).filter((y) => namesIn(lists[String(y)]!) >= atPlace);
+    if (apart.length === 0) times.set(first, rows.length);
+    else {
+      alike.push({ row: first, rows: rows.length, years: apart.sort() });
+      for (const row of rows) times.set(row, 1);
+    }
+  }
+  return { rows: list.rows.flatMap((row) => (times.has(row) ? [{ row, times: times.get(row)! }] : [])), alike };
 }
 
 const tableSlug = (name: string): string => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
@@ -767,24 +825,30 @@ export function buildYearView(key: string, year: number): YearView {
   }
 
   const col = (columns: string[], row: string[], name: string): string => row[columns.indexOf(name)] ?? '';
-  const sites: SiteRow[] = doc.sites.rows.map((r) => {
-    const c = doc.sites.columns;
-    const street = col(c, r, 'street');
-    const city = col(c, r, 'city');
+  // A part of an address that HRSA marks as no entry is left out.
+  const addressOf = (row: string[]): string => {
+    const part = (name: string): string => plainText(siteCell(doc.sites, row, name)).replace(/^-$/, '');
+    return [part('street'), part('city'), `${part('state')} ${part('zip')}`.trim()].filter((p) => p !== '').join(', ');
+  };
+  const listed = distinctSites(year, Object.fromEntries(Object.entries(centerDoc(key).years).map(([y, d]) => [y, d.sites])));
+  const sites: SiteRow[] = listed.rows.map(({ row, times }) => {
+    const cell = (name: string): string => siteCell(doc.sites, row, name);
     return {
-      name: col(c, r, 'site_name'),
-      type: col(c, r, 'site_type'),
-      status: col(c, r, 'site_status'),
-      locationType: col(c, r, 'location_type'),
-      setting: col(c, r, 'location_setting'),
-      schedule: col(c, r, 'operational_schedule'),
-      calendar: col(c, r, 'calendar_schedule'),
-      hours: col(c, r, 'weekly_hours_as_published'),
-      area: col(c, r, 'service_area_population'),
-      operatedBy: col(c, r, 'operated_by'),
-      address: [street, city, `${col(c, r, 'state')} ${col(c, r, 'zip')}`.trim()].filter((p) => p !== '').join(', '),
+      name: plainText(cell('site_name')),
+      type: cell('site_type'),
+      status: cell('site_status'),
+      locationType: cell('location_type'),
+      setting: cell('location_setting'),
+      schedule: cell('operational_schedule'),
+      calendar: cell('calendar_schedule'),
+      hours: cell('weekly_hours_as_published'),
+      area: cell('service_area_population'),
+      operatedBy: cell('operated_by'),
+      address: addressOf(row),
+      rows: times,
     };
   });
+  const sitesAlike = listed.alike.map((a) => ({ address: addressOf(a.row), rows: a.rows, years: a.years }));
 
   const zipLabels: [string, string][] = [
     ['uninsured', 'None/Uninsured'],
@@ -806,7 +870,7 @@ export function buildYearView(key: string, year: number): YearView {
     };
   });
 
-  return { key, year, header, years: yearsOf(key), path: centerPath(key, year), tables, glance, sites, sitesAsOf: col(doc.sites.columns, doc.sites.rows[0] ?? [], 'data_as_of'), zips, zipColumns: zipLabels.map((z) => z[1]), clinxWithheld, exponents, workbook, reads: doc.reads };
+  return { key, year, header, years: yearsOf(key), path: centerPath(key, year), tables, glance, sites, siteRows: doc.sites.rows.length, sitesAlike, sitesAsOf: col(doc.sites.columns, doc.sites.rows[0] ?? [], 'data_as_of'), zips, zipColumns: zipLabels.map((z) => z[1]), clinxWithheld, exponents, workbook, reads: doc.reads };
 }
 
 /** The words a mark shows in a cell. */

@@ -126,11 +126,12 @@ const downloads = [
             id="names"
             title="Every health center, A to Z"
             quiet
+            bare
             columns={[
               { key: 'name', label: 'Health center' },
               { key: 'place', label: 'Place', kind: 'words' },
             ]}
-            rows={listByName().map((r) => ({ name: { text: r.name, href: r.path }, place: `${r.city}, ${r.stateName}` }))}
+            rows={listByName().map((r) => ({ name: { text: r.name, href: r.path }, place: `${r.city}, ${r.stateName} (${r.state})` }))}
             source={{ href: DOWNLOADS.centers, label: 'Health centers listed (health-centers.csv)', date: dayOf(latest) }}
           />
         </KMore>

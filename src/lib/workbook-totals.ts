@@ -163,6 +163,22 @@ export const CHANNELS: ReadonlyArray<{ id: string; label: string; cost: string; 
 ];
 
 /**
+ * How a table's Total cell treats its Indeterminate column. The template's total is the five payer cells, but some
+ * filers' Total cell holds those and the Indeterminate cell added together. 'neither' is a total that is not
+ * either sum, to the cent. Null where the Indeterminate cell or the Total holds no figure, or holds 0.
+ */
+export function indeterminateInTotal(view: WorkbookView, schedule: string): 'left out' | 'added' | 'neither' | null {
+  const own = readCell(view.cell(schedule, 'indeterminate'));
+  const total = readCell(view.cell(schedule, 'total'));
+  if (own.kind !== 'figure' || own.value === 0n || total.kind !== 'figure') return null;
+  const payers = sumCells([view], PAYERS.map((p) => [schedule, p.line] as const)).value;
+  const cent = 10n ** BigInt(SUM_SCALE - 2);
+  const same = (a: bigint, b: bigint): boolean => (a > b ? a - b : b - a) < cent;
+  if (same(total.value, payers)) return 'left out';
+  return same(total.value, payers + own.value) ? 'added' : 'neither';
+}
+
+/**
  * Tables in which a workbook's total cell and its five payer cells all hold figures, and how many of
  * those do not add to the table's own total cell (more than a tenth of a cent apart, the tolerance
  * the dataset's own checks use).

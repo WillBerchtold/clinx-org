@@ -4,7 +4,7 @@ import { FORMS, workbookFormSpec } from '../src/lib/forms';
 import { STATE_REGISTRY } from '../src/lib/states';
 import { retrievalDays } from '../src/lib/retrieval-days';
 import { formatDollars, formatPercent, roundDecimal, showCell } from '../src/lib/workbook';
-import { chooseWorkbooks, countedWorkbooks, payerCellsAgree, repeatedFilers, sumCells, CHANNELS, PAYERS } from '../src/lib/workbook-totals';
+import { chooseWorkbooks, countedWorkbooks, indeterminateInTotal, payerCellsAgree, repeatedFilers, sumCells, CHANNELS, PAYERS } from '../src/lib/workbook-totals';
 import filingsCsv from '../src/data/dataset/filings.csv?raw';
 import lineItemsCsv from '../src/data/dataset/line_items.csv?raw';
 import { parseCsv } from '../src/lib/csv';
@@ -322,6 +322,22 @@ describe('the totals of a state of workbooks', () => {
     const got = sumCells(pageCounted, [['contract_acquisition_cost', 'total']]);
     expect(got.left.empty + got.left.words).toBeGreaterThan(0);
     expect(got.workbooks).toBeLessThan(pageCounted.length);
+  });
+
+  it('says of a Total cell only what its own cells show about the Indeterminate column', () => {
+    const paid = 'contract_payments_received';
+    const book = (stem: string) => books.find((b) => b.path === `/scorecard/oh/${stem}/`)!;
+    expect(indeterminateInTotal(book('cah36130000'), paid)).toBe('left out');
+    expect(indeterminateInTotal(book('ch0537630'), paid)).toBe('added');
+    expect(indeterminateInTotal(book('chc4321500'), paid)).toBeNull();
+    for (const b of books) {
+      const own = Number(b.cell(paid, 'indeterminate')?.amountAsFiled ?? '');
+      const total = Number(b.cell(paid, 'total')?.amountAsFiled ?? '');
+      const payers = PAYERS.reduce((sum, p) => sum + (Number(b.cell(paid, p.line)?.amountAsFiled ?? '') || 0), 0);
+      const treated = indeterminateInTotal(b, paid);
+      if (treated === 'left out') expect(total, b.path).toBeCloseTo(payers, 1);
+      if (treated === 'added') expect(total, b.path).toBeCloseTo(payers + own, 1);
+    }
   });
 
   it('compares each table\'s payer cells with its own total cell and reports how many differ, without changing any', () => {

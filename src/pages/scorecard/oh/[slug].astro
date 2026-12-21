@@ -17,7 +17,7 @@ import { count, type Cell, type Finding } from '../../../lib/kit';
 import { REPOSITORIES } from '../../../lib/site';
 import { stateName } from '../../../lib/states';
 import { WITHHELD_SENTENCE, showCell, typedHtml, type ShownCell } from '../../../lib/workbook';
-import { chooseWorkbooks } from '../../../lib/workbook-totals';
+import { chooseWorkbooks, indeterminateInTotal } from '../../../lib/workbook-totals';
 
 /**
  * One page for each Ohio workbook, at the address the assistants server also uses (the filing id without its
@@ -195,9 +195,12 @@ const PAID: Readonly<Record<string, string>> = {
 const beside = (schedule: string): string => {
   const left = showCell(at(schedule, 'indeterminate'), 'usd');
   const differs = (rule: string) => differences.some((d) => d.rule.startsWith(`${schedule}.${rule}`));
+  const treated = indeterminateInTotal(view, schedule);
   return [
-    left.kind === 'figure' && /[1-9]/.test(left.text) ? ` The template's total leaves out the Indeterminate column, which holds ${left.text}.` : '',
-    differs('rows=total') ? " The payers' cells add to a different figure." : '',
+    treated === 'left out' ? ` The template's total leaves out the Indeterminate column, which holds ${left.text}.` : '',
+    treated === 'added' ? ` It is the payers' cells plus the Indeterminate column, which holds ${left.text}.` : '',
+    treated === 'neither' ? ` The Indeterminate column holds ${left.text}.` : '',
+    differs('rows=total') && treated !== 'added' ? " The payers' cells add to a different figure." : '',
     differs('total=') ? ' The actual and estimated totals add to a different figure.' : '',
   ].join('');
 };

@@ -9,7 +9,7 @@
 
 # clinx-org
 
-This is the code for [clinx.org](https://clinx.org), a free website of open healthcare data and small tools for clinics. So far the data covers the federal 340B drug program (the reports states have made public, the state laws, the bills, the federal notices and their dates) and the federally funded health centers (their yearly reports to HRSA, funding dates and shortage areas). The tools work on a report in your browser and keep the file on your computer.
+This is the code for [clinx.org](https://clinx.org), a free website of open healthcare data and small tools for clinics. So far the data covers the federal 340B drug program (the reports states have made public, the state laws, the bills, the federal notices and their dates) and the federally funded health centers (their yearly reports to HRSA, funding dates and shortage areas). The tools work on a report in your browser and keep the file on your computer. A third part, AI in Healthcare, sets out what public contracts, court papers, laws and trials say about AI in health care.
 
 You do not need to be a programmer to find your way around here. This page explains what the site is, where its numbers come from and where each part lives. The deeper notes are in [`docs/`](docs/), one topic to a page.
 
@@ -24,6 +24,8 @@ It also lists the state laws that name 340B, state by state and by kind, each wi
 And it lists the bills in Congress and the state legislatures that name 340B: what each one is, how far it has got, and where to read it on the legislature's own site. A calendar shows the dated steps of those bills and the days each session starts and ends, with a file to add them to your own calendar.
 
 It lists the federal rules and notices that name 340B too: what each one does about 340B in a sentence, the day comments close and the day it takes effect, all on the same calendar. One page sets out the 340B rebate pilot, from the federal notice that opened it.
+
+The [AI in Healthcare](https://clinx.org/ai/) section has labels for AI note-takers (what each one's public documents ask of a clinic or clinician, what its maker agrees to and what trials found), an investigation of who pays when AI goes wrong, a guide to a clinic's first AI policy, and the state laws it has started to read, by use. The [Methods page](https://clinx.org/methods/#ai-labels) says how the labels are made.
 
 An AI assistant can read the laws, bills, notices and calendar as well, and the health centers files, at `clinx.org/mcp`. It only reads, and the site keeps no question it is asked.
 

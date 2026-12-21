@@ -16,6 +16,8 @@ import { recordsSource } from '../../lib/hc-records';
 import { FUNDING_HOME } from '../../lib/hc-funding';
 import { AREAS_PATH } from '../../lib/hc-areas';
 import { medicaidByState, medicaidCounts } from '../../lib/hc-medicare';
+import { LABELS } from '../../lib/ai-labels';
+import { FRONT, OTHERS, PIECES } from '../../lib/ai-section';
 
 const medicaid = medicaidCounts();
 const medicaidStates = medicaid.states.map((s) => stateName(s)).join(' and ');
@@ -55,7 +57,7 @@ const whose = (filingId: string): { name: string; href: string } | null => {
 const DOC_FILE = 'src/data/dataset/METHODS.md';
 const docSource = { href: `${REPOSITORIES.dataset}/blob/main/METHODS.md`, label: 'METHODS.md in the dataset repository' };
 // The file writes some agency addresses as markdown autolinks, <https://…>. Each is handed to the parts
-// as a link written as its address, so the page shows the address and never the angle brackets.
+// as a link written as its address, so the page draws the address as a link and never the angle brackets.
 const methodsText = data.methodsMarkdown.replace(/<(https:\/\/[^<>\s]+)>/g, '[$1]($1)');
 const sections = parseSections(methodsText);
 const intro = sections.find((s) => s.title === '');
@@ -104,6 +106,7 @@ const side = {
         { href: '#health-centers-medicare', label: 'Medicare and Medicaid' },
       ],
     },
+    { label: 'AI in Healthcare', links: [{ href: '#ai-labels', label: 'How the labels are made' }] },
     { label: 'All ClinX data', links: [{ href: '#fetching', label: 'How ClinX fetches public files' }] },
   ],
 };
@@ -113,7 +116,7 @@ const side = {
   type="story"
   title="Methods: how ClinX sources and checks its data"
   crumbs={[{ name: 'Methods', path: '/methods/' }]}
-  description="Where the figures come from, how they were checked, how each measure is calculated, every difference found between the figures of one filing or report, and how the health centers pages are made."
+  description="Where the figures come from, how they were checked, how each measure is calculated, every difference found between the figures of one filing or report, and how the health centers pages and the AI tool labels are made."
 >
   <KHead
     slot="head"
@@ -134,7 +137,7 @@ const side = {
 
   <div class="k-prose">
     <p>
-      This page has three parts. The first is the 340B dataset's methods file, drawn from <a href={docSource.href}>{docSource.label}</a> when the site is built; its words are the dataset's. The second says how the health centers pages are made, and the third how ClinX fetches public files.
+      This page has four parts. The first is the 340B dataset's methods file, drawn from <a href={docSource.href}>{docSource.label}</a> when the site is built; its words are the dataset's. The second says how the health centers pages are made, the third how the AI tool labels are made, and the fourth how ClinX fetches public files.
     </p>
   </div>
   {intro && <KDoc id="doc-intro" blocks={intro.blocks} file={DOC_FILE} source={docSource} />}
@@ -216,6 +219,39 @@ const side = {
       </p>
       <p>
         For each state read so far ({medicaidStates}), ClinX lists {medicaid.fields / Math.max(medicaid.states.length, 1)} fields of how its Medicaid program pays health centers. A field gets a value only when its words are quoted from a saved copy of the state's own document, the quote is found in that copy, and a separate checker agrees that the value says no more than the quote. Until then the field reads not confirmed and holds no value. {medicaid.confirmed === 0 ? 'No field is confirmed yet.' : `${medicaidConfirmed}. The other fields read not confirmed.`} The fields are shown on <a href={`${HC_HOME}#medicaid-heading`}>the health centers page</a>.
+      </p>
+    </div>
+  </KSection>
+
+  <KSection id="ai-labels" title="How the AI tool labels are made" label="AI in Healthcare">
+    <div class="k-prose">
+      <p>
+        A <a href={PIECES.labels.href}>tool label</a> sets out what one AI product's public documents ask of a clinic or clinician, what its maker agrees to, and what trials found. Every label has the same form. The labels so far cover AI note-takers, which listen to a visit and draft the note.
+      </p>
+      <h3 id="ai-labels-chosen">How products are chosen</h3>
+      <p>
+        A rule decides which note-takers are covered. It takes every note-taker with at least 4% of U.S. ambient-scribe revenue in Menlo Ventures' latest estimate for each company (for 2025, published in October 2025). It also takes the note-taker built into each records system used by at least 2% of the 1,356 federally funded health centers that reported to HRSA for 2025.
+      </p>
+      <p>
+        Of the {LABELS.length + OTHERS.length} note-takers covered so far, {LABELS.length} have labels. The <a href={`${FRONT}#more-makers`}>other {OTHERS.length}</a> are listed beside the labels, with what ClinX found on their makers' pages. Heidi is the one exception: the rule does not select it. Menlo Ventures is an investor in Heidi.
+      </p>
+      <h3 id="ai-labels-read">What is read</h3>
+      <p>
+        ClinX reads public documents: a maker's terms, and others such as its privacy agreement (BAA) and privacy policy. For athenaAmbient they include the copies of athenahealth's agreement in two county board packets. Every clause a label quotes is matched to a saved copy of the document. The label lists the documents and the day each one was read.
+      </p>
+      <p>
+        A label also reports published trials and studies of the product. Where ClinX found none, the label says so.
+      </p>
+      <h3 id="ai-labels-claims">What a label claims</h3>
+      <p>
+        A label says what the documents said on the days they were read. A clinic's negotiated contract may differ. The labels are about the documents read, not about the market, and they are not legal or medical advice. Each one lists what ClinX looked for and did not find, and what ClinX has not checked yet. ClinX takes no money from any company named on a label.
+      </p>
+      <h3 id="ai-labels-makers">Makers and corrections</h3>
+      <p>
+        Each label's record shows the day ClinX told the maker about it, or “Not yet”.
+      </p>
+      <p>
+        ClinX will recheck every maker's documents each month, and note the date if one has changed or is no longer posted. It corrects errors, and posts a maker's response of up to 150 words, within five business days. Changes and responses are shown in the label's own record, and corrections are listed in the <a href="/corrections/">corrections log</a>. Anyone can report a mistake through the <a href="/contact/">contact form</a>.
       </p>
     </div>
   </KSection>

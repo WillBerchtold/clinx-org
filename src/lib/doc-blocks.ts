@@ -1,13 +1,20 @@
 /**
  * An outside document as blocks, for the kit part that draws each block itself (KDoc): the dataset's
  * own markdown files (METHODS.md, DATA_DICTIONARY.md). It reads what they use: headings, paragraphs,
- * bullet lists and tables; bold, code and links inside a line (a link is written as its text).
+ * bullet lists and tables; bold, code and links inside a line. A link to a web address, written
+ * [text](https://…), is drawn as a link; any other link is written as its text.
  * The text of a block is kept as the document wrote it. The pages that are not on the kit yet draw
  * the same files with src/lib/markdown.ts; this file takes over as they move.
  */
 import { escapeXml, plainText, slugify } from './markdown';
 
-/** One line's marks as HTML. All text is escaped first. */
+// A link to a web address, in escaped text: http or https, up to a space, a quote, an angle bracket or the
+// first ")", so a link inside parentheses keeps the closing one as text. A full stop right after the link is
+// drawn as the link's last character, not in its address: check-standard reads a tag as a space, so a stop
+// outside the link would read as a change to the document's words.
+const WEB_LINK = /\[([^\]]+)\]\((https?:\/\/(?:(?!&gt;|&lt;|&quot;)[^\s<>"()])+)\)(\.(?=\s|$))?/g;
+
+/** One line's marks as HTML. All text is escaped first, a link's address included. */
 export function inlineHtml(text: string): string {
   // Code spans first, and nothing inside one is read as a mark, so a tag never crosses another.
   return escapeXml(text)
@@ -15,7 +22,10 @@ export function inlineHtml(text: string): string {
     .map((part) =>
       /^`[^`]+`$/.test(part)
         ? `<code>${part.slice(1, -1)}</code>`
-        : part.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>'),
+        : part
+            .replace(WEB_LINK, '<a href="$2">$1$3</a>')
+            .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1')
+            .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>'),
     )
     .join('');
 }

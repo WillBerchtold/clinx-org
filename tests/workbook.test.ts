@@ -3,7 +3,7 @@ import { buildWorkbookViews, getDataset, kindOfId, shiftTwoPlaces, type LineItem
 import { FORMS, workbookFormSpec } from '../src/lib/forms';
 import { STATE_REGISTRY } from '../src/lib/states';
 import { retrievalDays } from '../src/lib/retrieval-days';
-import { formatDollars, formatPercent, roundDecimal, showCell } from '../src/lib/workbook';
+import { besideCells, formatDollars, formatPercent, roundDecimal, showCell } from '../src/lib/workbook';
 import { chooseWorkbooks, countedWorkbooks, indeterminateInTotal, payerCellsAgree, repeatedFilers, sumCells, CHANNELS, PAYERS } from '../src/lib/workbook-totals';
 import filingsCsv from '../src/data/dataset/filings.csv?raw';
 import lineItemsCsv from '../src/data/dataset/line_items.csv?raw';
@@ -322,6 +322,16 @@ describe('the totals of a state of workbooks', () => {
     const got = sumCells(pageCounted, [['contract_acquisition_cost', 'total']]);
     expect(got.left.empty + got.left.words).toBeGreaterThan(0);
     expect(got.workbooks).toBeLessThan(pageCounted.length);
+  });
+
+  it('finds what a filer typed beside a table, and not the template\'s own words there', () => {
+    const beside = (slug: string) => { const v = books.find((b) => b.filing.slug === slug)!; return v.spec.sections.flatMap((s) => besideCells(v.rows, s)); };
+    expect(beside('fp44130').map((b) => `${b.cell} ${b.text}`)).toEqual(['C35 $3,073.29', 'C39 2,210', 'C40 411', 'C41 19%']);
+    expect(beside('chc11332')).toEqual([{ cell: 'J37', short: 'Estimated payments', text: 'Estimated based on average contract price for all payers' }]);
+    expect(beside('dsh360003')).toEqual([]);
+    expect(books.filter((v) => v.spec.sections.some((s) => besideCells(v.rows, s).length > 0)).map((v) => v.filing.slug).sort()).toEqual(
+      ['cah361302', 'chc11332', 'dsh360211', 'fp44130', 'sch36019700', 'tb452022std452191'],
+    );
   });
 
   it('says of a Total cell only what its own cells show about the Indeterminate column', () => {

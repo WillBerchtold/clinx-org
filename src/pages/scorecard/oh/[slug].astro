@@ -16,7 +16,7 @@ import { buildWorkbookViews, findDifferences, formatDate, getDataset, type LineI
 import { count, type Cell, type Finding } from '../../../lib/kit';
 import { REPOSITORIES } from '../../../lib/site';
 import { stateName } from '../../../lib/states';
-import { WITHHELD_SENTENCE, showCell, typedHtml, type ShownCell } from '../../../lib/workbook';
+import { WITHHELD_SENTENCE, besideCells, showCell, typedHtml, type ShownCell } from '../../../lib/workbook';
 import { chooseWorkbooks, indeterminateInTotal } from '../../../lib/workbook-totals';
 
 /**
@@ -78,13 +78,16 @@ const HEADINGS: Readonly<Record<string, { label: string; full: string }>> = {
   'Percentage that were 340B': { label: 'Percent 340B', full: 'Percentage that were 340B' },
 };
 const listed = (cells: readonly string[]): string => (cells.length < 2 ? cells.join('') : `${cells.slice(0, -1).join(', ')} and ${cells.at(-1)}`);
-/** The cells a row was read from, under the payer's name: "Cells D35 to D38" where they run down one column. */
-const readFrom = (found: readonly string[]): string => {
-  const cells = found.filter((cell) => cell !== '');
-  const spots = cells.map((cell) => /^([A-Z]+)(\d+)$/.exec(cell));
-  const run = cells.length > 2 && spots.every((m, i) => m !== null && m[1] === spots[0]?.[1] && Number(m[2]) === Number(spots[0]?.[2]) + i);
-  if (run) return `Cells ${cells[0]} to ${cells.at(-1)}`;
-  return cells.length === 0 ? '' : `Cell${cells.length === 1 ? '' : 's'} ${listed(cells)}`;
+/** The names of some cells, a run of three or more down one column as "D35 to D38". */
+const cellNames = (cells: readonly string[]): string => {
+  const runs: string[][] = [];
+  for (const cell of cells) {
+    const run = runs.at(-1);
+    const [, column, row] = /^([A-Z]+)(\d+)$/.exec(run?.at(-1) ?? '') ?? [];
+    if (run && column && cell === `${column}${Number(row) + 1}`) run.push(cell);
+    else runs.push([cell]);
+  }
+  return listed(runs.flatMap((run) => (run.length > 2 ? [`${run[0]} to ${run.at(-1)}`] : run)));
 };
 /** Whether an amount of the tables is too long for a column of the usual width: a billion dollars, to the cent. */
 const longAmounts = (tables: (typeof spec.sections)[number]['tables'], columns: (typeof spec.sections)[number]['columns']): boolean =>
@@ -92,22 +95,27 @@ const longAmounts = (tables: (typeof spec.sections)[number]['tables'], columns: 
 const TITLES: Readonly<Record<string, string>> = { 'in-house': 'In-house dispensing', contract: 'Contract pharmacies', administered: 'Drugs administered' };
 const sections = spec.sections.map((section) => {
   const holds = section.tables.some((t) => section.columns.some((c) => showCell(at(t.schedule, c.id), t.unit).kind !== 'none'));
-  const grid = (tables: typeof section.tables, what: string, width: 'normal' | 'wide') => ({
+  const readFrom = (tables: typeof section.tables, id: string): string[] => tables.map((t) => at(t.schedule, id)?.sourceCell ?? '').filter((cell) => cell !== '');
+  // The cells a row was read from have a column of their own. Four amounts in the billions leave no room for it, so there they sit under the payer's name.
+  const grid = (tables: typeof section.tables, what: string, width: 'normal' | 'wide', cellsUnder = false) => ({
     id: `table-${section.id}-${what === 'prescriptions' ? 'prescriptions' : 'payments'}`,
     title: `${TITLES[section.id] ?? section.heading}: ${what}`,
     width,
     columns: [
       { key: 'payer', label: 'Payer' },
       ...tables.map((t) => ({ key: t.schedule, ...(HEADINGS[t.short] ?? { label: t.short }) })),
+      ...(cellsUnder ? [] : [{ key: 'cells', label: 'Cells', full: `The cells of the ${spec.noun} the row was read from`, kind: 'words' as const }]),
     ],
     rows: section.columns.map((c): Record<string, Cell> => ({
-      payer: { text: c.heading, marked: c.heading.replaceAll('/', '/<wbr>'), sub: readFrom(tables.map((t) => at(t.schedule, c.id)?.sourceCell ?? '')) },
+      payer: { text: c.heading, marked: c.heading.replaceAll('/', '/<wbr>'), ...(cellsUnder ? { sub: `Cells ${cellNames(readFrom(tables, c.id))}` } : {}) },
       ...Object.fromEntries(tables.map((t) => [t.schedule, drawn(showCell(at(t.schedule, c.id), t.unit))])),
+      cells: cellNames(readFrom(tables, c.id)),
     })),
   });
   const money = section.tables.filter((t) => t.unit === 'usd');
   const scripts = section.tables.filter((t) => t.unit !== 'usd');
-  return { section, holds, grids: holds ? [grid(money, 'cost and payments', money.length > 2 && !longAmounts(money, section.columns) ? 'normal' : 'wide'), grid(scripts, 'prescriptions', 'wide')] : [] };
+  const tight = money.length > 2 && longAmounts(money, section.columns);
+  return { section, holds, extra: besideCells(view.rows, section), grids: holds ? [grid(money, 'cost and payments', money.length > 2 && !tight ? 'normal' : 'wide', tight), grid(scripts, 'prescriptions', 'wide')] : [] };
 });
 const anyFigures = sections.some((s) => s.holds);
 // The template's own words for each column of the tables above, as this workbook prints them.
@@ -177,7 +185,17 @@ const typedQuoted = typed.filter((t) => oddAmount(t.text));
 const npis = view.rows.filter((r) => r.schedule === spec.identity.schedule && r.line.startsWith('npi_')).map((r) => r.answerAsFiled).filter((t) => !isDash(t));
 const typedPeriod = textOf(at(spec.identity.schedule, spec.identity.period));
 const idCell = at(spec.identity.schedule, spec.identity.id);
-const otherCells = view.rows.filter((r) => r.schedule === spec.otherCells);
+// What the filer typed outside the template: in cells no table asks for, and in the cells beside a table of
+// figures. The same words typed in several cells beside the tables are one row.
+const spot = (cell: string): number => { const m = /^([A-Z]+)(\d+)$/.exec(cell); return m ? Number(m[2]) * 1000 + [...m[1]!].reduce((n, l) => n * 26 + l.charCodeAt(0) - 64, 0) : 0; };
+const typedBeside = sections.flatMap(({ section, extra }) => extra.map((b) => ({ ...b, table: TITLES[section.id] ?? section.heading })));
+const otherCells = [
+  ...view.rows.filter((r) => r.schedule === spec.otherCells).map((r) => ({ cells: [r.sourceCell], sub: '', text: r.answerAsFiled !== '' ? r.answerAsFiled : r.amountAsFiled !== '' ? r.amountAsFiled : r.claimsAsFiled })),
+  ...[...new Set(typedBeside.map((b) => b.text))].map((text) => {
+    const same = typedBeside.filter((b) => b.text === text);
+    return { cells: same.map((b) => b.cell), sub: same.length === 1 ? `${same[0]!.table}: ${same[0]!.short}` : [...new Set(same.map((b) => b.table))].join(', '), text };
+  }),
+].sort((a, b) => spot(a.cells[0]!) - spot(b.cells[0]!));
 
 const differences = findDifferences(data, filing.filingId);
 const stem = filing.sourceFile.replace(/\.[^.]+$/, '');
@@ -290,6 +308,7 @@ const amountColumn = { key: 'amount', label: 'Amount' };
 
   <KSection id="reading" title="How to read the figures">
     <p>Figures are shown to the cent. The downloads keep each figure exactly as it is written in the file, and the <a href={cellsHref}>cell file</a> lists the {spec.noun} cell each one was read from.{anyFigures && ' A cell marked “blank” has nothing in it.'}</p>
+    {typedBeside.length > 0 && <p>The filer also typed in cell{typedBeside.length === 1 ? '' : 's'} {cellNames(typedBeside.map((b) => b.cell))}, beside the figures. What {typedBeside.length === 1 ? 'it holds' : 'they hold'} is under <a href="#other-cells">Cells outside the template</a>.</p>}
     {fractionCells && <p>Where the {spec.noun} formats a cell as a percentage it stores a fraction of one, and the page shows it as the {spec.noun}'s cell shows it: 0.25 is 25%. The dataset keeps the stored number.</p>}
     {
       withheldWhy.length > 0 && (
@@ -385,13 +404,13 @@ const amountColumn = { key: 'amount', label: 'Amount' };
 
   {
     otherCells.length > 0 && (
-      <KSection id="other-cells" title="Cells outside the template" point="The filer typed text in cells the template does not ask for. They are listed as found, by cell.">
+      <KSection id="other-cells" title="Cells outside the template" point="The filer typed in cells the template does not ask for. They are listed as found, by cell.">
         <KTable
           id="table-other-cells"
           title="Text in other cells, as typed"
           names="code"
           columns={[{ key: 'cell', label: 'Cell' }, { key: 'text', label: 'Text', kind: 'words' }]}
-          rows={otherCells.map((r): Record<string, Cell> => ({ cell: r.sourceCell, text: typedText(r.answerAsFiled !== '' ? r.answerAsFiled : r.amountAsFiled !== '' ? r.amountAsFiled : r.claimsAsFiled) }))}
+          rows={otherCells.map((r): Record<string, Cell> => ({ cell: { text: cellNames(r.cells), ...(r.sub ? { sub: r.sub } : {}) }, text: typedText(r.text) }))}
           source={source}
         />
       </KSection>

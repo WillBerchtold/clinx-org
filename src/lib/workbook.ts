@@ -9,6 +9,7 @@
  * belongs shows the words. A cell the small-number rule withholds shows a mark and, in words, why.
  */
 import type { LineItem } from './data';
+import type { WorkbookSection } from './forms';
 import { shiftTwoPlaces } from './data';
 import { drawFigure } from './money';
 
@@ -139,6 +140,26 @@ export function showCell(row: LineItem | undefined, unit: 'usd' | 'count' | 'per
   if (shown === null) return { kind: 'words', text: trimmed, why: '', sort: '', at };
   return { kind: 'figure', text: `${formatPercent(shown)}%`, why: '', sort: shown, at };
 }
+
+export interface BesideCell {
+  cell: string;
+  /** The row of the template the cell stands on, in the page's short words. */
+  short: string;
+  text: string;
+}
+
+/** What the template itself prints in the cells beside a table's figures. */
+const TEMPLATE_WORDS: ReadonlySet<string> = new Set(['actual payments', 'estimated payments*', 'total']);
+
+/** What a filer typed in the cells beside one section's figures, where the template asks for nothing. */
+export const besideCells = (rows: readonly LineItem[], section: Pick<WorkbookSection, 'tables'>): BesideCell[] =>
+  rows.flatMap((row) => {
+    const table = section.tables.find((t) => t.schedule === row.schedule);
+    if (!table || !/^cell_[A-Z]+$/.test(row.line)) return [];
+    const shown = showCell(row, table.unit);
+    if (shown.kind === 'none' || TEMPLATE_WORDS.has(shown.text.toLowerCase())) return [];
+    return [{ cell: row.sourceCell, short: table.short, text: shown.kind === 'withheld' ? `Withheld: ${shown.why}` : shown.text }];
+  });
 
 /** The name of a cell, in the workbook's own words, for a cell that is not one of a table's. */
 export const cellLabel = (row: LineItem): string => row.labelAsFiled || row.descriptionAsFiled || row.sourceCell;

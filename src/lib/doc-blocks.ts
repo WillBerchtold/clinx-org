@@ -8,11 +8,11 @@
  */
 import { escapeXml, plainText, slugify } from './markdown';
 
-// A link to a web address, in escaped text: http or https, up to a space, a quote, an angle bracket or the
-// first ")", so a link inside parentheses keeps the closing one as text. A full stop right after the link is
+// A link to a web address, in escaped text: http or https, up to a space, a quote, an asterisk, an angle bracket
+// or the first ")", so a link inside parentheses keeps the closing one as text. A full stop right after the link is
 // drawn as the link's last character, not in its address: check-standard reads a tag as a space, so a stop
 // outside the link would read as a change to the document's words.
-const WEB_LINK = /\[([^\]]+)\]\((https?:\/\/(?:(?!&gt;|&lt;|&quot;)[^\s<>"()])+)\)(\.(?=\s|$))?/g;
+const WEB_LINK = /\[([^\]]+)\]\((https?:\/\/(?:(?!&gt;|&lt;|&quot;)[^\s<>"()*])+)\)(\.(?=\s|$))?/g;
 
 /** One line's marks as HTML. All text is escaped first, a link's address included. */
 export function inlineHtml(text: string): string {

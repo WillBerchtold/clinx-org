@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { CHECK_DAYS, KIND_PAGES, LAW_KINDS, checkIsOld, checkLine, checkSentence, checksSummary, kindCounts, kindOpening, kindPath, lawName, lawsDay, lawsMapSvg, lawsOf, lawsOfKind, lawsPath, ownerOf, parseLaws, savedTextUrl, statesByLaws } from '../src/lib/laws';
+import { CHECK_DAYS, KIND_PAGES, LAW_KINDS, buildDay, checkIsOld, checkLine, checkSentence, checksSummary, kindCounts, kindOpening, kindPath, lawName, lawsDay, lawsMapSvg, lawsOf, lawsOfKind, lawsPath, ownerOf, parseLaws, savedTextUrl, statesByLaws } from '../src/lib/laws';
 import { NOT_NOTED, billsAndLawsLinks, kindRows, lawCite, lawEntries, lawLinkLabel, lawsSource, limitRows } from '../src/lib/kit-laws';
 import { formatDate } from '../src/lib/data';
+import { BUILD_DAY } from '../src/lib/freshness';
 import { KNOWN_LAW_KINDS } from '../scripts/dataset-shape.mjs';
 import { STATES, STATE_REGISTRY } from '../src/lib/states';
 
@@ -113,6 +114,7 @@ describe('state laws', () => {
     const hand = { ...law, checkedBy: 'by hand' as const };
     expect(checkSentence(hand, '2026-12-20')).toBe("Text last checked by hand 17 December 2026; the state's site does not allow automated checks, so a person compares the text.");
     expect(checkLine(hand, '2027-02-01')).toBe('Text checked by hand 17 December 2026, more than 45 days ago.');
+    expect(buildDay()).toBe(BUILD_DAY);
     const summary = checksSummary({ ...data, laws: [law, hand] }, '2026-12-20');
     expect(summary).toBe("Each law's text was last checked against its official page on 17 December 2026. 1 law is on a site that does not allow automated checks and is checked by a person.");
   });

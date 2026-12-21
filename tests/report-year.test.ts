@@ -169,4 +169,12 @@ describe('freshness', () => {
     expect(staleAge('2026-11-16', '2026-12-22')).toBe(36);
     expect(staleAge('2026-11-16', '2026-11-16')).toBeNull();
   });
+  it('takes the day in U.S. Eastern time: 8 p.m. on a day is still that day, in winter and in summer', async () => {
+    const { easternDay } = await import('../src/lib/freshness');
+    expect(easternDay(new Date('2026-12-31T01:00:00Z'))).toBe('2026-12-30');
+    expect(easternDay(new Date('2026-12-31T04:59:59Z'))).toBe('2026-12-30');
+    expect(easternDay(new Date('2026-12-31T05:00:00Z'))).toBe('2026-12-31');
+    expect(easternDay(new Date('2027-07-02T00:00:00Z'))).toBe('2027-07-01');
+    expect(easternDay(new Date('2027-07-02T04:00:00Z'))).toBe('2027-07-02');
+  });
 });

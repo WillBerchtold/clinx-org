@@ -4,7 +4,8 @@
  * order with aria-sort.
  *
  * Markup: table[data-k-sortable]; a sortable heading carries data-k-sort="number" or "text" and
- * aria-sort; a cell may carry data-k-v, the number behind its text. The headings become buttons. On a
+ * aria-sort; a cell may carry data-k-v, the number behind its text. Dates sort as numbers, so a column of
+ * dates carries data-k-words="date" and its orders are named for dates. The headings become buttons. On a
  * phone, where a wide table is drawn as lines and has no heading row, one select does the same job.
  */
 
@@ -13,9 +14,10 @@ export {};
 type Kind = 'number' | 'text';
 type Dir = 'ascending' | 'descending';
 
-const WORDS: Record<Kind, Record<Dir, string>> = {
+const WORDS: Record<Kind | 'date', Record<Dir, string>> = {
   number: { ascending: 'smallest first', descending: 'largest first' },
   text: { ascending: 'A to Z', descending: 'Z to A' },
+  date: { ascending: 'earliest first', descending: 'latest first' },
 };
 
 /** What a cell sorts by. In a column of numbers a cell without a number sorts as empty, whatever its words. */
@@ -33,8 +35,8 @@ function enhance(table: HTMLTableElement, index: number): void {
   const headings = Array.from(table.tHead?.rows[0]?.cells ?? []);
   const figure = table.closest<HTMLElement>('.k-table');
   if (!body || !figure || headings.length === 0) return;
-  const title = figure.querySelector('h3')?.textContent?.trim() ?? 'the table';
-  const columns = headings.map((th, column) => ({ th, column, kind: th.dataset['kSort'] as Kind | undefined, label: th.textContent?.trim() ?? '' })).filter((c) => c.kind === 'number' || c.kind === 'text');
+  const title = figure.querySelector('h3, caption')?.textContent?.trim() ?? 'the table';
+  const columns = headings.map((th, column) => ({ th, column, kind: th.dataset['kSort'] as Kind | undefined, words: WORDS[th.dataset['kWords'] === 'date' ? 'date' : th.dataset['kSort'] === 'number' ? 'number' : 'text'], label: th.textContent?.trim() ?? '' })).filter((c) => c.kind === 'number' || c.kind === 'text');
   if (columns.length === 0) return;
 
   const status = document.createElement('p');
@@ -65,8 +67,8 @@ function enhance(table: HTMLTableElement, index: number): void {
     body.append(...rows.map((r) => r.row));
     for (const c of columns) c.th.setAttribute('aria-sort', c.column === column ? dir : 'none');
     select.value = `${column}:${dir}`;
-    const name = columns.find((c) => c.column === column)?.label ?? '';
-    if (say) status.textContent = `${title}: sorted by ${name}, ${WORDS[kind][dir]}.`;
+    const by = columns.find((c) => c.column === column);
+    if (say && by) status.textContent = `${title}: sorted by ${by.label}, ${by.words[dir]}.`;
   };
 
   for (const c of columns) {
@@ -90,7 +92,7 @@ function enhance(table: HTMLTableElement, index: number): void {
     for (const dir of [first, first === 'ascending' ? 'descending' : 'ascending'] as Dir[]) {
       const option = document.createElement('option');
       option.value = `${c.column}:${dir}`;
-      option.textContent = `${c.label}, ${WORDS[kind][dir]}`;
+      option.textContent = `${c.label}, ${c.words[dir]}`;
       select.append(option);
     }
   }

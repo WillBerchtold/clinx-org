@@ -119,10 +119,10 @@ const sortValue = (c: Column, v: Full): string | undefined => (!c.sort ? undefin
       </colgroup>
       <thead>
         <tr>
-          <th scope="col" aria-sort={ariaSort(nameCol)} data-k-sort={nameCol.sort ? sortKind(nameCol) : undefined}>{nameCol.label}</th>
+          <th scope="col" aria-sort={ariaSort(nameCol)} data-k-sort={nameCol.sort ? sortKind(nameCol) : undefined} data-k-words={nameCol.dates ? 'date' : undefined}>{nameCol.label}</th>
           {
             valueCols.map((c) => (
-              <th scope="col" class:list={{ 'k-num': isFigure(c) }} aria-sort={ariaSort(c)} data-k-sort={c.sort ? sortKind(c) : undefined}>
+              <th scope="col" class:list={{ 'k-num': isFigure(c) }} aria-sort={ariaSort(c)} data-k-sort={c.sort ? sortKind(c) : undefined} data-k-words={c.dates ? 'date' : undefined}>
                 {c.label}
               </th>
             ))
@@ -137,7 +137,7 @@ const sortValue = (c: Column, v: Full): string | undefined => (!c.sort ? undefin
               <tr data-k-item {...facetAttributes(facets?.[i])}>
                 <th scope="row" data-k-v={sortValue(nameCol, name)}>
                   <span class:list={{ 'k-cell-tagged': Boolean(name.tag) }}>
-                    {name.marked !== undefined ? <Fragment set:html={name.marked} /> : name.href ? <a href={name.href}>{name.text}</a> : name.mono ? <code>{name.text}</code> : name.text}
+                    {name.marked !== undefined ? <Fragment set:html={name.marked} /> : name.href ? <a href={name.href} aria-label={name.label}>{name.text}</a> : name.mono ? <code>{name.text}</code> : name.text}
                     {name.tag && <KTag label={name.tag.label} tone={name.tag.tone ?? 'plain'} />}
                   </span>
                   {name.sub && <span class="k-sub">{name.sub}</span>}

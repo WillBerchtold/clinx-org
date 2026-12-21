@@ -4,8 +4,13 @@
  * files are old. A part whose files are more than STALE_AFTER_DAYS old says so on its pages.
  */
 
-/** The day the site is built (YYYY-MM-DD, UTC). */
-export const BUILD_DAY = new Date().toISOString().slice(0, 10);
+/** The day a moment falls on (YYYY-MM-DD) in U.S. Eastern time, the zone HRSA states its deadlines in. */
+export function easternDay(moment: Date): string {
+  return moment.toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+}
+
+/** The day the site is built (YYYY-MM-DD) in U.S. Eastern time, the zone HRSA states its deadlines in. */
+export const BUILD_DAY = easternDay(new Date());
 
 /** Files older than this many days get a plain notice on their pages. */
 export const STALE_AFTER_DAYS = 35;

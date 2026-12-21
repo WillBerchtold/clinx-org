@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import list from '../scripts/brand/share-cards.json';
 import drawn from '../scripts/brand/share-drawn.json';
-import { panels } from '../scripts/brand/share-proof.mjs';
+import { panels, proof } from '../scripts/brand/share-proof.mjs';
+import { COUNTS } from '../src/lib/ai-front';
+import { LABELS } from '../src/lib/ai-labels';
+import { COURT_PAPERS, SOURCES } from '../src/lib/ai-who-pays';
 import { SHARE_CARDS, shareCard, shareCardFor } from '../src/lib/share-cards';
 import { STATE_REGISTRY } from '../src/lib/states';
 
@@ -45,6 +48,11 @@ describe('share cards', () => {
     expect(shareCardFor('/health-centers/').id).toBe('health-centers');
     expect(shareCardFor('/health-centers/records/010030/2024/').id).toBe('health-centers');
     expect(shareCardFor('/health-centers/shortage-areas/ri/').id).toBe('health-centers');
+    expect(shareCardFor('/ai/').id).toBe('ai');
+    expect(shareCardFor('/ai/policy/').id).toBe('ai');
+    expect(shareCardFor('/ai/labels/abridge/').id).toBe('ai');
+    expect(shareCardFor('/ai/note-taking/texas/').id).toBe('ai');
+    expect(shareCardFor('/ai/who-pays/').id).toBe('ai-who-pays');
     expect(shareCardFor('/tools/file-check/').id).toBe('tools');
     expect(shareCardFor('/data/').id).toBe('data');
     expect(shareCardFor('/methods/').id).toBe('methods');
@@ -61,6 +69,14 @@ describe('share cards', () => {
     // If this fails, a figure moved. Draw the cards again: node scripts/brand/make-share-cards.mjs <playwright-core>.
     expect(drawn.cards).toEqual(panels());
     for (const card of list.cards) expect(drawn.cards).toHaveProperty(card.id);
+  });
+
+  it('counts the AI in Healthcare figures as the pages do', () => {
+    const p = proof();
+    expect(p.aiLabels).toBe(LABELS.length);
+    expect([p.aiLaws, p.aiLawStates]).toEqual([COUNTS.laws, COUNTS.states]);
+    expect(p.aiCourtDocuments).toBe(COURT_PAPERS);
+    expect(p.aiWhoPaysDocuments).toBe(Object.keys(SOURCES).length);
   });
 
   it('keeps the reporting-law states in step with the scorecard', () => {

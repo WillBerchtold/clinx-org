@@ -2273,9 +2273,17 @@ th[aria-sort='descending'] button::after {
   color: var(--muted);
   font-size: var(--text-sm);
 }
+/* The name and its line on the left, the link lists on the right. The lists sit in one row of even columns,
+   one column more for each menu group, so a new section never pushes a list onto a row of its own. */
 .foot-grid {
   display: grid;
-  grid-template-columns: minmax(0, 4fr) repeat(4, minmax(0, 2fr));
+  grid-template-columns: minmax(0, 3fr) minmax(0, 10fr);
+  gap: var(--s6);
+}
+.foot-links {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: var(--s6);
 }
 /* The site's own pages, with what its maker sells under them. */
@@ -2330,6 +2338,13 @@ th[aria-sort='descending'] button::after {
 
 /* ---------- Smaller screens ---------- */
 
+/* Between the desktop and the phone layouts the name takes its own row, and the lists keep theirs under it. */
+@media (max-width: 1200px) {
+  .foot-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 900px) {
   .cols {
     grid-template-columns: minmax(0, 1fr);
@@ -2359,10 +2374,10 @@ th[aria-sort='descending'] button::after {
   .m-scale div {
     grid-column: 1 / -1;
   }
-  .foot-grid {
+  .foot-links {
+    grid-auto-flow: row;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .foot-grid > :first-child,
   .foot-grid .foot-wide {
     grid-column: 1 / -1;
   }

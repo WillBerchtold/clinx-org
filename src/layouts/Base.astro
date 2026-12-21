@@ -46,6 +46,24 @@ const footWork = footLinks.filter((link) => WORK.includes(link.href));
 const footSite = [...footLinks.filter((link) => !WORK.includes(link.href)), { href: '/privacy/', label: 'Privacy and security' }, { href: '/terms/', label: 'Terms of use' }, { href: '/corrections/', label: 'Corrections' }];
 // On a narrow screen the footer's lists sit two to a row. A group stays one of the pair while it is no longer than the longest list there (Site, six links); a longer one takes the full width.
 const FOOT_PAIRED = 6;
+// A list left without a partner, alone between two full-width ones, takes the full width too, so no row is half empty.
+const footWide = new Set<string>();
+{
+  let run: string[] = [];
+  const close = (): void => {
+    const first = run[0];
+    if (run.length % 2 === 1 && first !== undefined) footWide.add(first);
+    run = [];
+  };
+  for (const group of footGroups) {
+    if (group.items.length > FOOT_PAIRED) {
+      footWide.add(group.label);
+      close();
+    } else run.push(group.label);
+  }
+  run.push('Data and tools');
+  close();
+}
 // Search opens in place on most pages; on the tools, the demo and the contact pages its link is only a link.
 const searchOn = !searchQuiet(path);
 const fullTitle = path === '/' ? title : `${title} | ${SITE_NAME}`;
@@ -190,54 +208,56 @@ const labels: Node[] = unlisted ? [] : [...about, ...(crumbs.length > 0 ? [trail
             <a class="mark" href="/" aria-label="ClinX home"><Wordmark /></a>
             <p>Open healthcare data and tools, built by Will Berchtold in Rhode Island.</p>
           </div>
-          {
-            footGroups.map((group) => (
-              <nav class:list={{ 'foot-wide': group.items.length > FOOT_PAIRED }} aria-label={group.label}>
-                <h2>{group.label}</h2>
+          <div class="foot-links">
+            {
+              footGroups.map((group) => (
+                <nav class:list={{ 'foot-wide': footWide.has(group.label) }} aria-label={group.label}>
+                  <h2>{group.label}</h2>
+                  <ul>
+                    {group.items.map((link) => (
+                      <li>
+                        <a href={link.href}>{link.label}</a>
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
+              ))
+            }
+            <nav class:list={{ 'foot-wide': footWide.has('Data and tools') }} aria-label="Data and tools">
+              <h2>Data and tools</h2>
+              <ul>
+                {footWork.map((link) => (
+                  <li>
+                    <a href={link.href}>{link.label}</a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+            <div class="foot-pair">
+              <nav aria-label="Site">
+                <h2>Site</h2>
                 <ul>
-                  {group.items.map((link) => (
+                  {footSite.map((link) => (
+                    <li>
+                      <a href={link.href}>{link.label}</a>
+                    </li>
+                  ))}
+                  <li>
+                    <a href="/sponsors/">Support ClinX</a>
+                  </li>
+                </ul>
+              </nav>
+              <nav aria-label="Other products">
+                <h2>Other products</h2>
+                <ul>
+                  {OTHER_PRODUCTS.map((link) => (
                     <li>
                       <a href={link.href}>{link.label}</a>
                     </li>
                   ))}
                 </ul>
               </nav>
-            ))
-          }
-          <nav aria-label="Data and tools">
-            <h2>Data and tools</h2>
-            <ul>
-              {footWork.map((link) => (
-                <li>
-                  <a href={link.href}>{link.label}</a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-          <div class="foot-pair">
-            <nav aria-label="Site">
-              <h2>Site</h2>
-              <ul>
-                {footSite.map((link) => (
-                  <li>
-                    <a href={link.href}>{link.label}</a>
-                  </li>
-                ))}
-                <li>
-                  <a href="/sponsors/">Support ClinX</a>
-                </li>
-              </ul>
-            </nav>
-            <nav aria-label="Other products">
-              <h2>Other products</h2>
-              <ul>
-                {OTHER_PRODUCTS.map((link) => (
-                  <li>
-                    <a href={link.href}>{link.label}</a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
+            </div>
           </div>
         </div>
         <div class="foot-base">

@@ -37,7 +37,7 @@ export function lawFacts(law: Law, kindLabels: ReadonlyMap<LawKind, string>): { 
   ];
   const act = law.act && !shown.has(law.act) ? law.act : '';
   const code = law.citation && !shown.has(law.citation) ? law.citation : '';
-  if (act || code) facts.push({ label: act && code ? 'Act, and in the code' : act ? 'Act' : 'In the code', value: [act, code].filter(Boolean).join('; ') });
+  if (act || code) facts.push({ label: act && code ? 'Act and code' : act ? 'Act' : 'In the code', value: [act, code].filter(Boolean).join('; ') });
   const dates = [`${law.sessionYear} session`];
   if (law.signedDate) dates.push(`signed ${formatDate(law.signedDate)}`);
   if (law.effectiveDate) dates.push(`in effect ${formatDate(law.effectiveDate)}`);

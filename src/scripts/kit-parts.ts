@@ -30,6 +30,7 @@ if (nav && box && name && count) {
     starts.forEach((start, i) => {
       if (start && start.getBoundingClientRect().top <= line) now = i;
     });
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) now = starts.length - 1;
     if (now === at) return;
     at = now;
     links.forEach((a, i) => (i === now ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current')));
@@ -53,5 +54,9 @@ if (nav && box && name && count) {
   });
   document.addEventListener('click', (event) => {
     if (box.open && event.target instanceof Element && (!box.contains(event.target) || event.target.closest('a'))) box.open = false;
+  });
+  // The keyboard has left the bar: close the list, so it never covers what has focus.
+  box.addEventListener('focusout', (event) => {
+    if (event.relatedTarget instanceof Node && !box.contains(event.relatedTarget)) box.open = false;
   });
 }

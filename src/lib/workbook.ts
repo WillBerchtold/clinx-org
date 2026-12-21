@@ -142,3 +142,13 @@ export function showCell(row: LineItem | undefined, unit: 'usd' | 'count' | 'per
 
 /** The name of a cell, in the workbook's own words, for a cell that is not one of a table's. */
 export const cellLabel = (row: LineItem): string => row.labelAsFiled || row.descriptionAsFiled || row.sourceCell;
+
+/** Text a filer typed, as HTML for a table's cell: escaped, with its line breaks kept and no other markup. */
+export const typedHtml = (text: string): string =>
+  text
+    .trim()
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/\s*\n\s*/g, '<br>');

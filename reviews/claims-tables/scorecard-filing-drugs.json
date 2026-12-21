@@ -1,0 +1,158 @@
+{
+  "template": "scorecard/[state]/[slug]/drugs",
+  "covers": [
+    "/scorecard/ri/blackstone-valley/drugs/",
+    "/scorecard/ri/comprehensive-community-action/drugs/",
+    "/scorecard/ri/east-bay-cap/drugs/",
+    "/scorecard/ri/kent-hospital/drugs/",
+    "/scorecard/ri/landmark/drugs/",
+    "/scorecard/ri/miriam-immunology-center/drugs/",
+    "/scorecard/ri/miriam-rise-tb-clinic/drugs/",
+    "/scorecard/ri/miriam-ryan-white/drugs/",
+    "/scorecard/ri/providence-chc/drugs/",
+    "/scorecard/ri/rhode-island-hospital/drugs/",
+    "/scorecard/ri/thundermist/drugs/",
+    "/scorecard/ri/wellone/drugs/",
+    "/scorecard/ri/women-and-infants/drugs/",
+    "/scorecard/ri/wood-river/drugs/"
+  ],
+  "pages": [
+    "/scorecard/ri/rhode-island-hospital/drugs/",
+    "/scorecard/ri/wellone/drugs/"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "page": "/scorecard/ri/rhode-island-hospital/drugs/",
+      "text": "Schedule G of this filer's filing for calendar year 2025 gives an amount and a number of claims for each drug it names. Every row is here as filed, and every amount links to its page of the filing.",
+      "source": "src/data/dataset/line_items.csv schedule G",
+      "check": "973 detail rows for ri-2025-rhode-island-hospital; each amount’s link ends #page= with the row’s page."
+    },
+    {
+      "id": "C2",
+      "page": "/scorecard/ri/rhode-island-hospital/drugs/",
+      "text": "Pharmacists, 340B program staff and people who study drug spending use this page to find a drug by name, ingredient, labeler or NDC, sort the rows, and open the page of the filing an amount was read from.",
+      "source": "ClinX's statement",
+      "check": "Reader named for the kit head. The filter reads the name, the FDA listing and the NDC of each row."
+    },
+    {
+      "id": "C3",
+      "page": "/scorecard/ri/rhode-island-hospital/drugs/",
+      "text": "is the schedule's total, printed as “Total Costs of Prescription Drugs Obtained Through 340B Program Claimed for Reimbursement”.",
+      "source": "src/data/dataset/line_items.csv schedule G, row_kind total",
+      "check": "Page 37 prints 357,096,076.09 beside “Total Costs of Prescription Drugs Obtained Through 340B Program Claimed for Reimbursement”."
+    },
+    {
+      "id": "C4",
+      "page": "/scorecard/ri/rhode-island-hospital/drugs/",
+      "text": "drugs are listed on Schedule G, with an amount and a number of claims for each.",
+      "source": "src/data/dataset/line_items.csv schedule G, row_kind detail",
+      "check": "973 detail rows."
+    },
+    {
+      "id": "C5",
+      "page": "/scorecard/ri/rhode-island-hospital/drugs/",
+      "text": "is the claims total as filed.",
+      "source": "src/data/dataset/line_items.csv schedule G, row_kind total, claims",
+      "check": "Page 37 prints 982,072."
+    },
+    {
+      "id": "C6",
+      "page": "/scorecard/ri/rhode-island-hospital/drugs/",
+      "text": "rows show “fewer than 6” for claims. How to read the rows, below, says what that means.",
+      "source": "src/data/dataset/line_items.csv claims_withheld",
+      "check": "109 rows with claims_withheld fewer_than_6."
+    },
+    {
+      "id": "C7",
+      "page": "/scorecard/ri/rhode-island-hospital/drugs/",
+      "text": "An amount opens the filing PDF at the page it is printed on.",
+      "source": "ClinX's statement",
+      "check": "pdfHref(filing, row.page)."
+    },
+    {
+      "id": "C8",
+      "page": "/scorecard/ri/rhode-island-hospital/drugs/",
+      "text": "The rows that close Schedule G",
+      "source": "src/data/dataset/line_items.csv schedule G, row_kind below_threshold and total",
+      "check": "The row for amounts under $5,000 and the printed total."
+    },
+    {
+      "id": "C9",
+      "page": "/scorecard/ri/rhode-island-hospital/drugs/",
+      "text": "A search does not narrow these rows, and the sum it gives does not include them.",
+      "source": "src/scripts/rows-sum.ts",
+      "check": "The filter’s list is table-drugs-rows; the closing rows are another table."
+    },
+    {
+      "id": "C10",
+      "page": "/scorecard/ri/rhode-island-hospital/drugs/",
+      "text": "A count of 1 to 5 is not shown on this site or in its data files.",
+      "source": "Methods section 9; scripts/check-drug-pages.mjs",
+      "check": "The build check fails on a claims cell of 1 to 5."
+    },
+    {
+      "id": "C11",
+      "page": "/scorecard/ri/rhode-island-hospital/drugs/",
+      "text": "Amounts and counts are the filer's own, in US dollars. The filings describe the amounts in more than one way; Methods says more. They are written here with commas between thousands, and an amount filed with one decimal place is written with two. No value is changed: the filing and the download keep each figure as typed.",
+      "source": "src/data/dataset/line_items.csv amount_as_filed, claims_as_filed; src/lib/money.ts drawFigure",
+      "check": "drawFigure adds commas and a second decimal and changes no value; the download’s fields are as typed."
+    },
+    {
+      "id": "C12",
+      "page": "/scorecard/ri/rhode-island-hospital/drugs/",
+      "text": "No word is changed, spelled out or left out, and shorthand stays as the filer typed it. The filing and the download keep each name as typed, and a search here reads both.",
+      "source": "src/lib/filed-drug-display.ts; tests/filed-drug-display.test.ts",
+      "check": "The tests hold the display to the typed words; a name drawn another way carries its typed spelling for the search."
+    },
+    {
+      "id": "C13",
+      "page": "/scorecard/ri/rhode-island-hospital/drugs/",
+      "text": "It is the name, ingredient, strength, form and labeler that the U.S. Food and Drug Administration's National Drug Code Directory lists for the row's code, as downloaded on",
+      "source": "reference/fda-ndc/names.csv and its source file",
+      "check": "Match a row’s 11-digit code to ndc_11 in names.csv."
+    },
+    {
+      "id": "C14",
+      "page": "/scorecard/ri/rhode-island-hospital/drugs/",
+      "text": "of the 973 rows have one. A row has none when its code is not filed as one 11-digit code or the directory has never listed it.",
+      "source": "reference/fda-ndc/names.csv; scripts/check-drug-pages.mjs",
+      "check": "The build check counts the rows with a listing against names.csv, page by page."
+    },
+    {
+      "id": "C15",
+      "page": "/scorecard/ri/rhode-island-hospital/drugs/",
+      "text": "The link opens the state's own file at the agency; the date is the day it was retrieved.",
+      "source": "src/data/dataset/filings.csv source_url, retrieved_at",
+      "check": "The link is on oag.ri.gov."
+    },
+    {
+      "id": "C16",
+      "page": "/scorecard/ri/wellone/drugs/",
+      "text": "is the schedule's total, printed as “Total Costs of Prescription Drugs Obtained Through 340B Program Claimed for Reimbursement”.",
+      "source": "src/data/dataset/line_items.csv ri-2025-wellone, schedule G, row_kind total",
+      "check": "The total as the filing prints it, in whole dollars."
+    },
+    {
+      "id": "C17",
+      "page": "/scorecard/ri/wellone/drugs/",
+      "text": "drugs are listed on Schedule G, with an amount and a number of claims for each.",
+      "source": "src/data/dataset/line_items.csv ri-2025-wellone, schedule G",
+      "check": "Two detail rows."
+    },
+    {
+      "id": "C18",
+      "page": "/scorecard/ri/wellone/drugs/",
+      "text": "is the claims total as filed.",
+      "source": "src/data/dataset/line_items.csv ri-2025-wellone, schedule G, row_kind total",
+      "check": "The claims total as printed."
+    },
+    {
+      "id": "C19",
+      "page": "/scorecard/ri/wellone/drugs/",
+      "text": "No row shows “fewer than 6” for claims.",
+      "source": "src/data/dataset/line_items.csv claims_withheld",
+      "check": "No row of this filing is left out."
+    }
+  ]
+}

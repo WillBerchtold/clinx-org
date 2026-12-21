@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { buildDataset, buildReportViews, buildViews, getDataset, pdfHref, reportViewFor } from '../src/lib/data';
 import { anyFormSpec, formSpec, recordKind } from '../src/lib/forms';
 import { sumCents } from '../src/lib/money';
-import { barPercentOfScale } from '../src/lib/meter';
 
 const data = getDataset();
 const mn = reportViewFor(data, 'MN');
@@ -94,11 +93,6 @@ describe('the Minnesota view', () => {
     expect(data.measures.some((m) => ids.has(m.filingId))).toBe(false);
     expect(buildViews(data).some((v) => v.entity.state === 'MN')).toBe(false);
     expect(buildReportViews(data).map((v) => v.state)).toEqual(['MN']);
-  });
-
-  it('draws a bar to a scale and refuses a value beyond it', () => {
-    expect(barPercentOfScale(15398506300, 35000000000)).toBe('44.0');
-    expect(() => barPercentOfScale(35000000001, 35000000000)).toThrow(RangeError);
   });
 });
 

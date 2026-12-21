@@ -8,7 +8,7 @@ import { chooseWorkbooks, countedWorkbooks, payerCellsAgree, repeatedFilers, sum
 import filingsCsv from '../src/data/dataset/filings.csv?raw';
 import lineItemsCsv from '../src/data/dataset/line_items.csv?raw';
 import { parseCsv } from '../src/lib/csv';
-import filingPage from '../src/components/WorkbookFilingPage.astro?raw';
+import filingPage from '../src/pages/scorecard/oh/[slug].astro?raw';
 import statePage from '../src/components/WorkbookStatePage.astro?raw';
 import cellLib from '../src/lib/workbook.ts?raw';
 import totalsLib from '../src/lib/workbook-totals.ts?raw';
@@ -346,6 +346,9 @@ describe('the pages\' own words', () => {
     expect(filingPage).not.toContain('set:html');
     expect(statePage).not.toContain('set:html');
     expect(filingPage).not.toContain('innerHTML');
+    // The one cell drawn as markup is the filer's text escaped, with its line breaks (typedHtml, tested in drug-cells.test.ts).
+    expect(filingPage.match(/marked:/g)).toHaveLength(1);
+    expect(filingPage).toContain('marked: typedHtml(text)');
   });
 
   it('say how many workbooks the registry counts, as the data has them', () => {

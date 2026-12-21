@@ -1,0 +1,181 @@
+{
+  "template": "scorecard/oh/[slug]",
+  "covers": [
+    "/scorecard/oh/*"
+  ],
+  "pages": [
+    "/scorecard/oh/cah36130000/",
+    "/scorecard/oh/cah361307/",
+    "/scorecard/oh/dsh360059-and-fqhcla415/"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "page": "/scorecard/oh/cah36130000/",
+      "text": "Everything below is as the workbook stored it, with figures shown to the cent.",
+      "source": "src/data/dataset/line_items.csv oh-2025-cah36130000; src/lib/workbook.ts showCell",
+      "check": "showCell rounds a stored figure to two decimals for the page; the dataset keeps the stored number."
+    },
+    {
+      "id": "C2",
+      "page": "/scorecard/oh/cah36130000/",
+      "text": "Each section follows the Ohio Department of Health's template, in its order and words.",
+      "source": "src/lib/forms.ts (OH); line_items.csv label_as_filed",
+      "check": "The template’s own words for each column are in the table under How to read the figures."
+    },
+    {
+      "id": "C3",
+      "page": "/scorecard/oh/cah36130000/",
+      "text": "Clinic and hospital 340B program staff, and people who follow Ohio's reporting law, use this page to read one filer's figures by payer, see what it reports for costs and uses of the money, and check any figure against the cell of the workbook it was read from.",
+      "source": "ClinX's statement",
+      "check": "Reader named for the kit head. Each row of a payer table names the cells it was read from."
+    },
+    {
+      "id": "C4",
+      "page": "/scorecard/oh/cah36130000/",
+      "text": "in payments received for drugs dispensed in house: the workbook's own Total cell.",
+      "source": "src/data/dataset/line_items.csv oh-2025-cah36130000, in_house_payments_received, line total",
+      "check": "The cell named in the table’s Total row."
+    },
+    {
+      "id": "C5",
+      "page": "/scorecard/oh/cah36130000/",
+      "text": "is the Total cell for payments on drugs that contract pharmacies dispensed. The template's total leaves out the Indeterminate column, which holds $29,451.15.",
+      "source": "src/data/dataset/line_items.csv oh-2025-cah36130000, contract_payments_received, lines total and indeterminate; METHODS.md, Ohio’s rules",
+      "check": "Cells I27 and H27. Methods: the Indeterminate cell is not part of the total, as the template itself says."
+    },
+    {
+      "id": "C6",
+      "page": "/scorecard/oh/cah36130000/",
+      "text": "is the Total cell for payments on drugs administered, for example by infusion or injection. The actual and estimated totals add to a different figure.",
+      "source": "src/data/dataset/line_items.csv oh-2025-cah36130000, administered_payments_total, line total; src/data/dataset/discrepancies.csv, rule administered_payments_total.total=actual+estimated",
+      "check": "Cell I38 holds 0; cells I36 and I37 add to 848,263.36."
+    },
+    {
+      "id": "C7",
+      "page": "/scorecard/oh/cah36130000/",
+      "text": "The name is HRSA's, from its public list of covered entities read on 11 November 2026. The workbook prints the 340B ID and no name.",
+      "source": "src/data/dataset/entities.csv hrsa_name, hrsa_list_date",
+      "check": "The template asks for the 340B ID and has no cell for a name."
+    },
+    {
+      "id": "C8",
+      "page": "/scorecard/oh/cah36130000/",
+      "text": "In-house dispensing: cost and payments",
+      "source": "src/data/dataset/line_items.csv oh-2025-cah36130000, in_house_*",
+      "check": "A row for each payer column of the template; each amount is the stored cell, to the cent."
+    },
+    {
+      "id": "C9",
+      "page": "/scorecard/oh/cah36130000/",
+      "text": "The cells of the workbook the row was read from",
+      "source": "src/data/dataset/line_items.csv source_cell",
+      "check": "Open the workbook at the cells named."
+    },
+    {
+      "id": "C10",
+      "page": "/scorecard/oh/cah36130000/",
+      "text": "Figures are shown to the cent. The downloads keep each figure exactly as it is written in the file, and the cell file lists the workbook cell each one was read from. A cell marked “blank” has nothing in it.",
+      "source": "src/lib/workbook.ts showCell; the dataset repository’s cell file",
+      "check": "Compare a cell file row with the page."
+    },
+    {
+      "id": "C11",
+      "page": "/scorecard/oh/cah36130000/",
+      "text": "The template's words for each column",
+      "source": "src/data/dataset/line_items.csv label_as_filed",
+      "check": "Each row is the label the workbook prints on the template row its column holds."
+    },
+    {
+      "id": "C12",
+      "page": "/scorecard/oh/cah36130000/",
+      "text": "Costs, as the workbook stores them",
+      "source": "src/data/dataset/line_items.csv oh-2025-cah36130000, costs schedule",
+      "check": "Each row names its cell."
+    },
+    {
+      "id": "C13",
+      "page": "/scorecard/oh/cah36130000/",
+      "text": "What the filer typed under the template's questions about how it uses the money 340B brings in. A row of dashes or empty cells is left out.",
+      "source": "src/data/dataset/line_items.csv oh-2025-cah36130000, uses schedule",
+      "check": "The rows with a description or an amount."
+    },
+    {
+      "id": "C14",
+      "page": "/scorecard/oh/cah36130000/",
+      "text": "Two separate programs read each cell of the workbook, and a value is kept when their reads agree.",
+      "source": "src/data/dataset/METHODS.md, section 3, Workbooks (Ohio)",
+      "check": "The first read is workbook.py, the second LibreOffice; both compared cell by cell."
+    },
+    {
+      "id": "C15",
+      "page": "/scorecard/oh/cah36130000/",
+      "text": "The date is the day it was retrieved.",
+      "source": "src/data/dataset/filings.csv retrieved_at",
+      "check": "The workbook’s own retrieved day."
+    },
+    {
+      "id": "C16",
+      "page": "/scorecard/oh/cah361307/",
+      "text": "in payments received for drugs dispensed in house: the workbook's own Total cell.",
+      "source": "src/data/dataset/line_items.csv oh-2025-cah361307, in_house_payments_received, line total",
+      "check": "The cell named in the table’s Total row."
+    },
+    {
+      "id": "C17",
+      "page": "/scorecard/oh/cah361307/",
+      "text": "is the Total cell for payments on drugs that contract pharmacies dispensed.",
+      "source": "src/data/dataset/line_items.csv oh-2025-cah361307, contract_payments_received, line total",
+      "check": "The cell named in the table’s Total row."
+    },
+    {
+      "id": "C18",
+      "page": "/scorecard/oh/cah361307/",
+      "text": "is the Total cell for payments on drugs administered, for example by infusion or injection.",
+      "source": "src/data/dataset/line_items.csv oh-2025-cah361307, administered_payments_total, line total",
+      "check": "The cell named in the table’s Total row."
+    },
+    {
+      "id": "C19",
+      "page": "/scorecard/oh/cah361307/",
+      "text": "A count of prescriptions from 1 to 5 is never published, and neither is a figure that would give one away.",
+      "source": "src/data/dataset/line_items.csv oh-2025-cah361307 claims_withheld; src/data/dataset/METHODS.md, section 9",
+      "check": "The withheld cells of this workbook hold no figure in the dataset."
+    },
+    {
+      "id": "C20",
+      "page": "/scorecard/oh/dsh360059-and-fqhcla415/",
+      "text": "of the template's 3 sections on drugs hold a figure in this workbook.",
+      "source": "src/data/dataset/line_items.csv oh-2025-dsh360059-and-fqhcla415",
+      "check": "No cell of the three drug sections holds a figure; the only text there is the template’s own three headings."
+    },
+    {
+      "id": "C21",
+      "page": "/scorecard/oh/dsh360059-and-fqhcla415/",
+      "text": "cells give the filer's National Provider Identifiers (NPIs).",
+      "source": "src/data/dataset/line_items.csv npi_* lines",
+      "check": "Count the NPI cells that are not a dash or empty."
+    },
+    {
+      "id": "C22",
+      "page": "/scorecard/oh/dsh360059-and-fqhcla415/",
+      "text": "ClinX lists each workbook as posted and cannot say which one the filer means.",
+      "source": "src/lib/workbook-totals.ts chooseWorkbooks",
+      "check": "Two workbooks name the ID DSH360059: DSH360059.xlsx and DSH360059_and_FQHCLA415.xlsx."
+    },
+    {
+      "id": "C23",
+      "page": "/scorecard/oh/dsh360059-and-fqhcla415/",
+      "text": "The totals on the Ohio page add the other.",
+      "source": "src/lib/workbook-totals.ts chooseWorkbooks",
+      "check": "The totals use the file named after the 340B ID typed inside it."
+    },
+    {
+      "id": "C24",
+      "page": "/scorecard/oh/dsh360059-and-fqhcla415/",
+      "text": "No figures in this section.",
+      "source": "src/data/dataset/line_items.csv oh-2025-dsh360059-and-fqhcla415",
+      "check": "Said under each of the three drug sections."
+    }
+  ]
+}

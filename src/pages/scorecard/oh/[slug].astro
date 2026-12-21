@@ -1,31 +1,418 @@
 ---
-import WorkbookFilingPage from '../../../components/WorkbookFilingPage.astro';
-import { buildWorkbookViews, getDataset, type WorkbookView } from '../../../lib/data';
+import KPage from '../../../components/kit/KPage.astro';
+import KHead from '../../../components/kit/KHead.astro';
+import KFindings from '../../../components/kit/KFindings.astro';
+import KFacts from '../../../components/kit/KFacts.astro';
+import KSection from '../../../components/kit/KSection.astro';
+import KNoted from '../../../components/kit/KNoted.astro';
+import KTable from '../../../components/kit/KTable.astro';
+import KDownloads from '../../../components/kit/KDownloads.astro';
+import KPager from '../../../components/kit/KPager.astro';
+import LongFigures from '../../../components/scorecard/LongFigures.astro';
+import ReportDiffs from '../../../components/scorecard/ReportDiffs.astro';
+import ReportQuote from '../../../components/scorecard/ReportQuote.astro';
+import ScorecardSide from '../../../components/scorecard/ScorecardSide.astro';
+import { buildWorkbookViews, findDifferences, formatDate, getDataset, type LineItem, type WorkbookView } from '../../../lib/data';
+import { count, type Cell, type Finding } from '../../../lib/kit';
+import { REPOSITORIES } from '../../../lib/site';
+import { stateName } from '../../../lib/states';
+import { WITHHELD_SENTENCE, showCell, typedHtml, type ShownCell } from '../../../lib/workbook';
+import { chooseWorkbooks } from '../../../lib/workbook-totals';
 
 /**
- * One page for each Ohio workbook, at the address the assistants server also uses (the filing id
- * without its state and year, from worker/mcp/pages.js). It has a route of its own so that these pages
- * carry their own styles and the Rhode Island and Vermont pages carry none of them.
+ * One page for each Ohio workbook, at the address the assistants server also uses (the filing id without its
+ * state and year, from worker/mcp/pages.js). The figures are as the workbook stores them, in the order and
+ * words of the state's template, shown to the cent, each with the cell it was read from. Everything the page
+ * says that depends on the form comes from the form's spec. Every text the filer typed is printed as text.
+ * Nothing on the page is added to another figure, and nothing is ranked.
  */
 export function getStaticPaths() {
   const books = buildWorkbookViews(getDataset()).filter((b) => b.filing.state === 'OH');
   const seen = new Set<string>();
-  return books.map((workbook, at) => {
-    if (seen.has(workbook.filing.slug)) throw new Error(`${workbook.path} is the address of two pages`);
-    seen.add(workbook.filing.slug);
-    if (workbook.filing.slug === 'drugs' || /^\d{4}$/.test(workbook.filing.slug)) throw new Error(`${workbook.path} is also the address of another kind of page`);
+  return books.map((view, at) => {
+    if (seen.has(view.filing.slug)) throw new Error(`${view.path} is the address of two pages`);
+    seen.add(view.filing.slug);
+    if (view.filing.slug === 'drugs' || /^\d{4}$/.test(view.filing.slug)) throw new Error(`${view.path} is also the address of another kind of page`);
     const step = (v: WorkbookView | undefined) => (v ? { href: v.path, name: v.title } : undefined);
-    return { params: { slug: workbook.filing.slug }, props: { workbook, prev: step(books[at - 1]), next: step(books[at + 1]) } };
+    return { params: { slug: view.filing.slug }, props: { view, prev: step(books[at - 1]), next: step(books[at + 1]) } };
   });
 }
 
 interface Props {
-  workbook: WorkbookView;
+  view: WorkbookView;
   prev: { href: string; name: string } | undefined;
   next: { href: string; name: string } | undefined;
 }
 
-const { workbook, prev, next } = Astro.props;
+const { view, prev, next } = Astro.props;
+const data = getDataset();
+const { filing, spec } = view;
+const state = stateName(filing.state);
+const stateHref = `/scorecard/${filing.state.toLowerCase()}/`;
+const retrieved = formatDate(filing.retrievedAt);
+const period = `${spec.periodWord} ${filing.reportingYear}`;
+const first = view.entities[0]!;
+const listDate = first.entity.hrsaListDate;
+const source = { href: filing.sourceUrl, label: `${filing.sourceFile}, the ${spec.noun}`, date: `retrieved ${retrieved}` };
+
+const at = (schedule: string, line: string): LineItem | undefined => view.cell(schedule, line);
+const textOf = (r: LineItem | undefined): string => (r ? (r.unit === 'none' ? r.answerAsFiled : r.amountAsFiled) : '');
+const isDash = (t: string): boolean => t.trim() === '' || t.trim() === '-';
+
+// ---- A cell as the page shows it ----
+// A column of figures holds a short word ("N/A") as typed. Longer words are listed whole under the tables, by cell.
+const SHORT = 14;
+const typed: { cell: string; text: string }[] = [];
+const drawn = (shown: ShownCell, empty = 'blank'): Cell => {
+  if (shown.kind === 'none') return empty;
+  if (shown.kind === 'withheld') return { text: 'Withheld', sub: shown.why };
+  if (shown.kind === 'figure' || shown.text.replace(/\s+/g, ' ').length <= SHORT) return shown.text;
+  typed.push({ cell: shown.at, text: shown.text });
+  return { text: 'Words', sub: `cell ${shown.at}` };
+};
+
+// ---- The figures by payer: a row for each payer, and a column for each row of the template ----
+/** Headings too long for a column of figures: the short form, and the whole one in the table's key. */
+const HEADINGS: Readonly<Record<string, { label: string; full: string }>> = {
+  'Estimated payments': { label: 'Est. payments', full: 'Estimated payments' },
+  'Percentage that were 340B': { label: 'Percent 340B', full: 'Percentage that were 340B' },
+};
+const TITLES: Readonly<Record<string, string>> = { 'in-house': 'In-house dispensing', contract: 'Contract pharmacies', administered: 'Drugs administered' };
+const sections = spec.sections.map((section) => {
+  const holds = section.tables.some((t) => section.columns.some((c) => showCell(at(t.schedule, c.id), t.unit).kind !== 'none'));
+  const grid = (tables: typeof section.tables, what: string, width: 'normal' | 'wide') => ({
+    id: `table-${section.id}-${what === 'prescriptions' ? 'prescriptions' : 'payments'}`,
+    title: `${TITLES[section.id] ?? section.heading}: ${what}`,
+    width,
+    columns: [
+      { key: 'payer', label: 'Payer' },
+      ...tables.map((t) => ({ key: t.schedule, ...(HEADINGS[t.short] ?? { label: t.short }) })),
+      { key: 'cells', label: 'Cells', full: `The cells of the ${spec.noun} the row was read from`, kind: 'words' as const },
+    ],
+    rows: section.columns.map((c): Record<string, Cell> => ({
+      payer: { text: c.heading, marked: c.heading.replaceAll('/', '/<wbr>') },
+      ...Object.fromEntries(tables.map((t) => [t.schedule, drawn(showCell(at(t.schedule, c.id), t.unit))])),
+      cells: tables.map((t) => at(t.schedule, c.id)?.sourceCell ?? '').filter((cell) => cell !== '').join(', '),
+    })),
+  });
+  const money = section.tables.filter((t) => t.unit === 'usd');
+  const scripts = section.tables.filter((t) => t.unit !== 'usd');
+  return { section, holds, grids: holds ? [grid(money, 'cost and payments', money.length > 2 ? 'normal' : 'wide'), grid(scripts, 'prescriptions', 'wide')] : [] };
+});
+const anyFigures = sections.some((s) => s.holds);
+// The template's own words for each column of the tables above, as this workbook prints them.
+const templateWords = sections
+  .filter((s) => s.holds)
+  .flatMap(({ section }) =>
+    section.tables.flatMap((t): Record<string, Cell>[] => {
+      const label = section.columns.map((c) => at(t.schedule, c.id)?.labelAsFiled ?? '').find((l) => l !== '');
+      return label ? [{ column: { text: t.short, sub: section.heading }, words: label }] : [];
+    }),
+  );
+
+const withheldWhy = [...new Set(view.rows.filter((r) => r.claimsWithheld !== '').map((r) => r.claimsWithheld))];
+// Notes the dataset keeps on single cells, other than the one that says a percentage is stored as a fraction.
+// Cells with the same note are named together.
+const noted = view.rows.filter((r) => r.note !== '' && !/fraction of one/.test(r.note));
+const cellNotes = [...new Set(noted.map((r) => r.note))].map((note) => ({ note, cells: noted.filter((r) => r.note === note).map((r) => r.sourceCell) }));
+const listed = (cells: readonly string[]): string => (cells.length < 2 ? cells.join('') : `${cells.slice(0, -1).join(', ')} and ${cells.at(-1)}`);
+const fractionCells = view.rows.some((r) => /fraction of one/.test(r.note));
+
+// ---- A filer with a second workbook on the state's site: say so, and link to the other one ----
+const chosen = chooseWorkbooks(buildWorkbookViews(data).filter((v) => v.filing.state === filing.state)).find((c) => c.group.views.some((v) => v.filing.filingId === filing.filingId));
+const others = chosen ? chosen.group.views.filter((v) => v.filing.filingId !== filing.filingId) : [];
+const usedInTotals = chosen ? chosen.used.filing.filingId === filing.filingId : true;
+
+// ---- Costs, pharmacies and uses ----
+const costShown = spec.costs.rows.map((c) => ({ label: c.label, row: at(spec.costs.schedule, c.line), shown: showCell(at(spec.costs.schedule, c.line), 'usd') }));
+const costsAny = costShown.some((c) => c.shown.kind !== 'none');
+const named = (label: string, cell: string | undefined): Cell => ({ text: label, ...(cell ? { sub: `Cell ${cell}` } : {}) });
+const costRows = costShown.map((c): Record<string, Cell> => ({ cost: named(c.label, c.row?.sourceCell), amount: drawn(c.shown) }));
+const pharmacyCount = showCell(at(spec.pharmacies.schedule, spec.pharmacies.line), 'count');
+const pharmacyNote = at(spec.pharmacies.notesSchedule, spec.pharmacies.notesLine);
+
+const use = (key: string, kind: string) => ({ kind, description: at(spec.uses.schedule, `${key}_description`), amount: at(spec.uses.schedule, `${key}_amount`) });
+const uses = [...spec.uses.programs.map((k) => use(k, 'Program or service')), ...spec.uses.equipment.map((k) => use(k, 'Item')), use(spec.uses.other, 'Other use')].filter((r) => !isDash(textOf(r.description)) || !isDash(textOf(r.amount)));
+/** Text as typed, with its line breaks, for a table cell. */
+const typedText = (text: string): Cell => ({ text, marked: typedHtml(text) });
+// A typed amount no reader could take for dollars and cents ("$196.574.17") is quoted whole under the table.
+const oddAmount = (text: string): boolean => /\$[\d,]+\.\d{3}/.test(text);
+const quotedUses: LineItem[] = [];
+const useWords = (r: LineItem | undefined): Cell => {
+  if (!r || !oddAmount(textOf(r))) return typedText(textOf(r));
+  quotedUses.push(r);
+  return `Quoted under the table, cell ${r.sourceCell}`;
+};
+const useRows = uses.map((r): Record<string, Cell> => {
+  const shown = showCell(r.amount, 'usd');
+  return {
+    kind: named(r.kind, r.description?.sourceCell),
+    description: isDash(textOf(r.description)) ? 'none' : useWords(r.description),
+    amount: isDash(shown.text) ? 'none' : drawn(shown),
+  };
+});
+const narrative = at(spec.uses.schedule, spec.uses.narrative);
+const alternative = at(spec.uses.schedule, spec.uses.alternativeNarrative);
+const usesAny = uses.length > 0 || !isDash(textOf(narrative)) || !isDash(textOf(alternative));
+/** What the filer typed in one cell, paragraph by paragraph. */
+const quotedCell = (text: string, cell: string) => ({
+  paragraphs: text.split(/\n/).map((t) => t.trim()).filter((t) => t !== '').map((line) => ({ text: line })),
+  filing,
+  at: `cell ${cell}`,
+  link: { href: filing.sourceUrl, label: filing.sourceFile },
+});
+const quoted = (r: LineItem | undefined) => quotedCell(textOf(r), r?.sourceCell ?? '');
+const typedPlain = typed.filter((t) => !oddAmount(t.text)).map((t) => ({ label: `Cell ${t.cell}`, value: t.text }));
+const typedQuoted = typed.filter((t) => oddAmount(t.text));
+
+const npis = view.rows.filter((r) => r.schedule === spec.identity.schedule && r.line.startsWith('npi_')).map((r) => r.answerAsFiled).filter((t) => !isDash(t));
+const typedPeriod = textOf(at(spec.identity.schedule, spec.identity.period));
+const idCell = at(spec.identity.schedule, spec.identity.id);
+const otherCells = view.rows.filter((r) => r.schedule === spec.otherCells);
+
+const differences = findDifferences(data, filing.filingId);
+const stem = filing.sourceFile.replace(/\.[^.]+$/, '');
+const cellsHref = `${REPOSITORIES.dataset}/blob/main/${spec.cellsFolder}/${stem}.csv`;
+const adjudicated = view.rows.some((r) => r.verification === 'adjudicated');
+const sizeText = filing.pdfBytes >= 1024 * 1024 ? `${(filing.pdfBytes / (1024 * 1024)).toFixed(1)} MB` : `${Math.max(1, Math.round(filing.pdfBytes / 1024))} KB`;
+
+// ---- The head's findings: the workbook's own payments totals, or what it holds when it has too few ----
+const PAID: Readonly<Record<string, string>> = {
+  'in-house': `in payments received for drugs dispensed in house: the ${spec.noun}'s own Total cell.`,
+  contract: 'is the Total cell for payments on drugs that contract pharmacies dispensed.',
+  administered: 'is the Total cell for payments on drugs administered, for example by infusion or injection.',
+};
+/** What a Total cell leaves out or does not agree with. It is said beside the total, so no total stands bare when the workbook's other cells say more. */
+const beside = (schedule: string): string => {
+  const left = showCell(at(schedule, 'indeterminate'), 'usd');
+  const differs = (rule: string) => differences.some((d) => d.rule.startsWith(`${schedule}.${rule}`));
+  return [
+    left.kind === 'figure' && /[1-9]/.test(left.text) ? ` The template's total leaves out the Indeterminate column, which holds ${left.text}.` : '',
+    differs('rows=total') ? " The payers' cells add to a different figure." : '',
+    differs('total=') ? ' The actual and estimated totals add to a different figure.' : '',
+  ].join('');
+};
+const paid = spec.sections.flatMap((section): Finding[] => {
+  const last = section.tables.filter((t) => t.unit === 'usd').at(-1);
+  const shown = last ? showCell(at(last.schedule, 'total'), 'usd') : null;
+  const say = PAID[section.id];
+  return last && shown?.kind === 'figure' && say ? [{ figure: shown.text, say: say + beside(last.schedule), source: { href: `#${section.id}`, label: section.heading } }] : [];
+});
+const findings: Finding[] =
+  paid.length >= 2
+    ? paid
+    : [
+        { figure: String(sections.filter((s) => s.holds).length), say: `of the template's ${sections.length} sections on drugs hold a figure in this ${spec.noun}.`, source: { href: `#${spec.sections[0]!.id}`, label: spec.sections[0]!.heading }, calculated: true },
+        { figure: count(npis.length), say: `${npis.length === 1 ? 'cell gives' : 'cells give'} the filer's National Provider Identifiers (NPIs).`, source: { href: '#identity', label: `The filer in the ${spec.noun}` }, calculated: true },
+      ];
+
+const facts = [
+  ...view.entities.map((e) => ({ label: '340B ID', value: `${e.id}${e.entity.hrsaName !== '' ? `, ${view.entities.length > 1 && e.entity.hrsaName === view.name ? 'the name above' : e.entity.hrsaName}` : ''}${e.kindName !== '' ? ` (${e.kindName})` : ''}` })),
+  { label: 'Reporting period as typed', value: typedPeriod !== '' ? typedPeriod : filing.periodAsFiled },
+  { label: 'Form', value: filing.formRevision },
+];
+const parts = [
+  ...(others.length > 0 ? [{ id: 'other-workbook', label: `The filer's other ${others.length === 1 ? spec.noun : spec.nounPlural}` }] : []),
+  ...sections.filter((s) => s.holds).map((s) => ({ id: s.section.id, label: s.section.heading })),
+  { id: 'reading', label: 'How to read the figures' },
+  ...(costsAny ? [{ id: 'costs', label: 'Costs of running the program' }] : []),
+  { id: 'pharmacies', label: 'Contract pharmacies' },
+  ...(usesAny ? [{ id: 'uses', label: 'Uses of 340B funds' }] : []),
+  { id: 'identity', label: `The filer in the ${spec.noun}` },
+  ...(otherCells.length > 0 ? [{ id: 'other-cells', label: 'Cells outside the template' }] : []),
+  { id: 'differences', label: 'Differences' },
+  { id: 'source', label: 'Source' },
+];
+const amountColumn = { key: 'amount', label: 'Amount' };
 ---
 
-<WorkbookFilingPage view={workbook} prev={prev} next={next} />
+<KPage
+  type="report"
+  title={`${view.title}: ${spec.titleSuffix(filing.reportingYear)}`}
+  crumbs={[{ name: 'Scorecard', path: '/scorecard/' }, { name: state, path: stateHref }, { name: view.title, path: Astro.url.pathname }]}
+  description={`The figures in the ${view.title} 340B workbook for ${period}, as the workbook stores them, with the differences it contains and its source.`}
+>
+  <KHead
+    slot="head"
+    title={view.title}
+    trail={[{ label: '340B Scorecard', href: '/scorecard/' }, { label: state, href: stateHref }, { label: `${filing.reportingYear} ${spec.noun}` }]}
+    why={`${first.kindName !== '' ? first.kindName : 'Covered entity'}, ${state}, ${period}. Everything below is as the ${spec.noun} ${spec.asWord} it, with figures shown to the cent. Each section follows the ${spec.agency}'s template, in its order and words.`}
+    reader={`Clinic and hospital 340B program staff, and people who follow ${state}'s reporting law,`}
+    use={`use this page to read one filer's figures by payer, see what it reports for costs and uses of the money, and check any figure against the cell of the ${spec.noun} it was read from.`}
+    updated={retrieved}
+    source={{ href: filing.sourceUrl, label: `The ${spec.noun} (Excel)` }}
+  />
+
+  <KFindings slot="findings" items={findings} />
+
+  <KNoted slot="lead">
+    <KFacts rows={facts} />
+    <Fragment slot="note">
+      {
+        view.name !== ''
+          ? `The name is HRSA's, from its public list of covered entities read on ${formatDate(listDate)}. The ${spec.noun} prints the 340B ID and no name.`
+          : `HRSA's list of covered entities does not hold this ID, so the page shows the ID as the ${spec.noun} gives it. The ${spec.noun} prints no name.`
+      }
+    </Fragment>
+  </KNoted>
+
+  {
+    others.length > 0 && (
+      <KSection id="other-workbook" title={`This filer has ${others.length === 1 ? `another ${spec.noun}` : `other ${spec.nounPlural}`} on the state's site`}>
+        <p>
+          This is file {filing.sourceFile}. The {others.length === 1 ? 'other is' : 'others are'}{' '}
+          {others.map((o, i) => <>{i > 0 && (i === others.length - 1 ? ' and ' : ', ')}<a href={o.path}>file {o.filing.sourceFile}</a></>)}. ClinX lists each {spec.noun} as posted and cannot say which one the filer means. The totals on the <a href={stateHref}>{state} page</a> add {usedInTotals ? `this ${spec.noun}` : 'the other'}.
+        </p>
+      </KSection>
+    )
+  }
+
+  {
+    sections.map(({ section, holds, grids }) => (
+      <KSection id={section.id} title={section.heading} point={section.about}>
+        {!holds && <p>No figures in this section.</p>}
+        {grids.map((g) => <KTable id={g.id} title={g.title} columns={g.columns} rows={g.rows} width={g.width} source={source} />)}
+      </KSection>
+    ))
+  }
+
+  <KSection id="reading" title="How to read the figures">
+    <p>Figures are shown to the cent. The downloads keep each figure exactly as it is written in the file, and the <a href={cellsHref}>cell file</a> lists the {spec.noun} cell each one was read from.{anyFigures && ' A cell marked “blank” has nothing in it.'}</p>
+    {fractionCells && <p>Where the {spec.noun} formats a cell as a percentage it stores a fraction of one, and the page shows it as the {spec.noun}'s cell shows it: 0.25 is 25%. The dataset keeps the stored number.</p>}
+    {
+      withheldWhy.length > 0 && (
+        <>
+          <p><strong>Cells marked Withheld.</strong> A count of prescriptions from 1 to 5 is never published, and neither is a figure that would give one away.</p>
+          <ul>{withheldWhy.map((why) => <li>{WITHHELD_SENTENCE[why] ?? why}</li>)}</ul>
+        </>
+      )
+    }
+    {cellNotes.length > 0 && <ul>{cellNotes.map(({ note, cells }) => <li>Cell{cells.length === 1 ? '' : 's'} {listed(cells)}: {note}</li>)}</ul>}
+    {
+      typed.length > 0 && (
+        <>
+          <p><strong>Cells marked Words.</strong> The filer typed words where a figure belongs. They are listed here whole, by cell.</p>
+          {typedPlain.length > 0 && <KFacts rows={typedPlain} />}
+          {typedQuoted.map((t) => <ReportQuote {...quotedCell(t.text, t.cell)} />)}
+        </>
+      )
+    }
+    {
+      templateWords.length > 0 && (
+        <KTable
+          id="table-template"
+          title="The template's words for each column"
+          columns={[{ key: 'column', label: 'Column' }, { key: 'words', label: "The template's words", kind: 'words' }]}
+          rows={templateWords}
+          source={source}
+        />
+      )
+    }
+  </KSection>
+
+  {
+    costsAny && (
+      <KSection id="costs" title="Costs of running the program">
+        <KTable id="table-costs" title={`Costs, as the ${spec.noun} stores them`} columns={[{ key: 'cost', label: 'Cost' }, amountColumn]} rows={costRows} width="wide" source={source}>
+          <Fragment slot="note">Amounts are in US dollars.{' '}</Fragment>
+        </KTable>
+      </KSection>
+    )
+  }
+
+  <KSection id="pharmacies" title="Contract pharmacies">
+    {pharmacyCount.kind === 'none' ? <p>The {spec.noun} gives no number of contract pharmacies.</p> : <KFacts rows={[{ label: 'Number of contract pharmacies as typed', value: pharmacyCount.text }]} />}
+    {
+      !isDash(textOf(pharmacyNote)) && (
+        <>
+          <p>Explanation of the Indeterminate column, as typed:</p>
+          <ReportQuote {...quoted(pharmacyNote)} />
+        </>
+      )
+    }
+  </KSection>
+
+  {
+    usesAny && (
+      <KSection id="uses" title="Uses of 340B funds" point="What the filer typed under the template's questions about how it uses the money 340B brings in. A row of dashes or empty cells is left out.">
+        {uses.length > 0 && (
+          <KTable
+            id="table-uses"
+            title="Uses, as typed"
+            columns={[{ key: 'kind', label: 'Kind' }, { key: 'description', label: 'Description', kind: 'words' }, amountColumn]}
+            names="code"
+            rows={useRows}
+            source={source}
+          />
+        )}
+        {quotedUses.map((r) => <ReportQuote {...quoted(r)} />)}
+        {!isDash(textOf(narrative)) && (
+          <>
+            <p>Narrative, as typed:</p>
+            <ReportQuote {...quoted(narrative)} />
+          </>
+        )}
+        {!isDash(textOf(alternative)) && (
+          <>
+            <p>Narrative given where the entity cannot detail its uses, as typed:</p>
+            <ReportQuote {...quoted(alternative)} />
+          </>
+        )}
+      </KSection>
+    )
+  }
+
+  <KSection id="identity" title={`The filer in the ${spec.noun}`}>
+    <KFacts
+      rows={[
+        { label: '340B ID as typed', value: idCell ? idCell.answerAsFiled : 'none' },
+        { label: 'NPIs as typed', value: npis.length === 0 ? `The ${spec.noun} lists none.` : npis.join(' · ') },
+      ]}
+    />
+  </KSection>
+
+  {
+    otherCells.length > 0 && (
+      <KSection id="other-cells" title="Cells outside the template" point="The filer typed text in cells the template does not ask for. They are listed as found, by cell.">
+        <KTable
+          id="table-other-cells"
+          title="Text in other cells, as typed"
+          names="code"
+          columns={[{ key: 'cell', label: 'Cell' }, { key: 'text', label: 'Text', kind: 'words' }]}
+          rows={otherCells.map((r): Record<string, Cell> => ({ cell: r.sourceCell, text: typedText(r.answerAsFiled !== '' ? r.answerAsFiled : r.amountAsFiled !== '' ? r.amountAsFiled : r.claimsAsFiled) }))}
+          source={source}
+        />
+      </KSection>
+    )
+  }
+
+  <ReportDiffs
+    differences={differences}
+    name={view.title}
+    spec={spec}
+    lead={differences.length === 0 ? '' : `This ${spec.noun} has ${differences.length} place${differences.length === 1 ? '' : 's'} where two of its figures differ. Nothing was changed; both figures are kept as ${spec.asWord}.`}
+  />
+
+  <KDownloads
+    id="source"
+    title="Source"
+    asFiled
+    files={[{ href: filing.sourceUrl, file: filing.sourceFile, holds: `Open the ${spec.noun} on the ${spec.publisher}`, size: sizeText, date: retrieved, sha256: filing.pdfSha256 }]}
+  >
+    <Fragment slot="note">
+      The date is the day it was retrieved. Two separate programs read each cell of the {spec.noun}, and a value is kept when their reads agree.
+      {adjudicated && ' Where they differ, the note on the cell says so and the stored value is kept.'}
+      {' '}The cells of this {spec.noun} are listed one by one in <a href={cellsHref}>the dataset repository</a>.
+    </Fragment>
+  </KDownloads>
+
+  <KPager
+    label={`More ${spec.nounPlural}`}
+    prev={prev && { href: prev.href, label: prev.name, say: `Previous ${spec.noun}` }}
+    next={next && { href: next.href, label: next.name, say: `Next ${spec.noun}` }}
+    all={{ href: stateHref, label: `All ${state} ${spec.nounPlural}` }}
+  />
+
+  <ScorecardSide slot="aside" code={filing.state} parts={parts} current={view.path} />
+</KPage>
+<LongFigures />

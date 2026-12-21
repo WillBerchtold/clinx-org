@@ -55,7 +55,7 @@ A promise on a web page is easy to make. Each one below is kept by something tha
 
 | The promise | How it is kept | Where to look |
 |---|---|---|
-| Every figure links to its source | One component draws every cited figure, and it cannot be used without a source link: the type check fails | `src/components/Cited.astro` |
+| Every figure links to its source | The parts that draw findings, tables and charts cannot be used without a source link: the type check fails | `src/components/kit/KTable.astro`, `src/lib/kit.ts` |
 | The data is the dataset's, unchanged | The dataset is copied in with a fingerprint of each file. The build stops if a copied file differs | `scripts/sync-data.mjs`, `scripts/check-data.mjs` |
 | No trackers, cookies or outside scripts | The page security policy allows nothing from outside the site. A scan of the built site fails if anything slips in | `public/_headers`, `scripts/check-dist.mjs` |
 | A claim count of 1 to 5 is never shown | The dataset leaves it out and the pages say "fewer than 6". The site refuses a dataset copy that holds one | `scripts/dataset-shape.mjs`, `scripts/check-drug-pages.mjs` |

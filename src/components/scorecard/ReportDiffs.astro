@@ -40,5 +40,11 @@ const items: Diff[] = differences.map((d) => ({
 ---
 
 <KSection id="differences" title={`Differences in this ${spec.noun}`} point={lead}>
-  <KDiffs items={items} label={`Differences found within the ${name} ${spec.noun}`} none={`No difference was found between this ${spec.noun}'s own figures by the rules in Methods.`} />
+  {
+    items.length === 0 ? (
+      <p class="k-diffs-none">No difference was found between this {spec.noun}'s own figures by the rules in <a href={methods}>Methods</a>.</p>
+    ) : (
+      <KDiffs items={items} label={`Differences found within the ${name} ${spec.noun}`} />
+    )
+  }
 </KSection>

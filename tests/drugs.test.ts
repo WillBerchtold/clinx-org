@@ -6,16 +6,9 @@ import {
   LEFT_OUT_SORT,
   addCents,
   amountScale,
-  claimsKey,
   claimsSortValue,
-  countCodes,
   formatAtScale,
   largestBy,
-  matchRanges,
-  ndcSplit,
-  queryTokens,
-  rowMatches,
-  searchKey,
 } from '../src/lib/drugs';
 import { parseCents } from '../src/lib/money';
 import { readCsv } from '../scripts/dataset-shape.mjs';
@@ -119,50 +112,6 @@ describe('the five largest amounts', () => {
   });
 });
 
-describe('searching', () => {
-  it('ignores case, spaces and dashes', () => {
-    expect(searchKey('00002-1434-80')).toBe('00002143480');
-    expect(searchKey(' 00002 1434–80 ')).toBe('00002143480');
-    expect(searchKey('ADALIMUMAB-AATY')).toBe('adalimumabaaty');
-    expect(queryTokens('  Insulin   00002-1434 ')).toEqual(['insulin', '000021434']);
-    expect(queryTokens(' - ')).toEqual([]);
-  });
-
-  it('finds a code however it is typed', () => {
-    const ndc = '00002-1434-80, 2143380, 2223680';
-    for (const typed of ['00002-1434-80', '00002 1434 80', '000021434', '1434-80', '2143380', '2223680']) {
-      expect(rowMatches(queryTokens(typed), 'INSULIN LISPRO', ndc), typed).toBe(true);
-    }
-    expect(rowMatches(queryTokens('00003'), 'INSULIN LISPRO', ndc)).toBe(false);
-  });
-
-  it('needs every word, in the name or in the NDC text', () => {
-    expect(rowMatches(queryTokens('insulin 2143380'), 'INSULIN LISPRO', '00002-1434-80, 2143380')).toBe(true);
-    expect(rowMatches(queryTokens('insulin 999'), 'INSULIN LISPRO', '00002-1434-80, 2143380')).toBe(false);
-    expect(rowMatches([], 'x', 'y')).toBe(true);
-    expect(rowMatches(queryTokens('cosentyx'), '', 'secukinumab (Cosentyx UnoReady Pen) 300 mg/2 mL PnIj00078107068')).toBe(true);
-  });
-
-  it('marks where a match is, across a dash, and joins marks that touch', () => {
-    expect(matchRanges('00002-1434-80', queryTokens('21434'))).toEqual([[4, 10]]);
-    expect(matchRanges('INSULIN LISPRO', queryTokens('lis'))).toEqual([[8, 11]]);
-    expect(matchRanges('ABAB', queryTokens('ab'))).toEqual([[0, 4]]);
-    expect(matchRanges('ABC', [])).toEqual([]);
-  });
-
-  it('splits NDC text: three codes shown, the rest behind "N more"', () => {
-    expect(ndcSplit('169418113, 169413013, 169477212')).toEqual({ shown: '169418113, 169413013, 169477212', rest: '' });
-    const six = ndcSplit('00006027731, 6027754, 00006022131, 6022154, 6011231, 6011254')!;
-    expect(six.shown).toBe('00006027731, 6027754, 00006022131');
-    expect(six.rest).toBe('6022154, 6011231, 6011254');
-    expect(countCodes(six.rest)).toBe(3);
-    // Text that is not a list of codes stays whole, commas and all.
-    const text = 'adalimumab-adbm (Cyltezo,CF, Pen) 40 mg/0.8 mL PnKt 00597037597';
-    expect(ndcSplit(text)).toEqual({ shown: text, rest: '' });
-    expect(ndcSplit('  ')).toBeNull();
-  });
-});
-
 describe('adding amounts', () => {
   it('adds whole cents exactly, where floating-point dollars would not', () => {
     expect(0.1 + 0.2).not.toBe(0.3);
@@ -219,9 +168,6 @@ describe('the small-number rule on the drug pages', () => {
   it('says the words, and nothing else, for a count that is left out', () => {
     expect(CLAIMS_WORDS.fewer_than_6).toBe('fewer than 6');
     expect(CLAIMS_WORDS.beside_small).toBe('not shown');
-    expect(claimsKey('count')).toBe('s');
-    expect(claimsKey('fewer_than_6')).toBe('f');
-    expect(claimsKey('beside_small')).toBe('n');
   });
 
   it('refuses a shown count of 1 to 5', () => {

@@ -11,6 +11,7 @@ import KTable from './kit/KTable.astro';
 import KLinks from './kit/KLinks.astro';
 import KNoted from './kit/KNoted.astro';
 import KAtlasMap from './kit/KAtlasMap.astro';
+import LawsRely from './LawsRely.astro';
 import { billsPath, getBills } from '../lib/bills';
 import type { LinkRow } from '../lib/kit';
 import { NOT_NOTED, kindRows, lawCell, lawEntries, lawsSource, limitRows } from '../lib/kit-laws';
@@ -47,7 +48,7 @@ const related: LinkRow[] = [
 ---
 
 <KSection id="laws" title={one ? 'The law' : 'The laws'} {...(one ? {} : { point: 'Oldest session first.' })}>
-  <KEntries id="laws-list" label={`${state.name} laws that name 340B`} entries={entries} />
+  <KEntries id="laws-list" label={`${state.name} laws on the 340B program`} entries={entries} />
 </KSection>
 
 <KSection id="limits" title="Limits and enforcement" {...(blanks ? { point: `“${NOT_NOTED}” means our table records none. The law itself may say more.` } : {})}>
@@ -82,12 +83,7 @@ const related: LinkRow[] = [
   />
 </KSection>
 
-<KSection id="rely" title="Before you rely on a law">
-  <div class="k-prose">
-    <p><strong>Plain-language summaries, not legal advice.</strong> Laws change, and court rulings on them are not covered here. Read the state’s own page before you rely on one.</p>
-    <p>See something missing or out of date? <a href="/contact/">Tell us</a>.</p>
-  </div>
-</KSection>
+<LawsRely />
 
 <KSection id="related" title="Related on ClinX">
   <KLinks rows={related} label="Related on ClinX" />

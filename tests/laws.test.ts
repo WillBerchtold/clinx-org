@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CHECK_DAYS, KIND_PAGES, LAW_KINDS, checkIsOld, checkLine, checkSentence, checksSummary, kindCounts, kindOpening, kindPath, lawName, lawsDay, lawsMapSvg, lawsOf, lawsOfKind, lawsPath, ownerOf, parseLaws, savedTextUrl, statesByLaws } from '../src/lib/laws';
-import { NOT_NOTED, billsAndLawsLinks, kindRows, lawCite, lawEntries, lawsSource, limitRows } from '../src/lib/kit-laws';
+import { NOT_NOTED, billsAndLawsLinks, kindRows, lawCite, lawEntries, lawLinkLabel, lawsSource, limitRows } from '../src/lib/kit-laws';
 import { formatDate } from '../src/lib/data';
 import { KNOWN_LAW_KINDS } from '../scripts/dataset-shape.mjs';
 import { STATES, STATE_REGISTRY } from '../src/lib/states';
@@ -144,7 +144,7 @@ describe('state laws', () => {
         expect(e.passage?.open).toBe(true);
         expect(e.passage?.meta).toBe(`From the law’s text. ${checkSentence(law, '2026-12-18')}`);
         expect(facts['Applies to']).toBe(law.binds);
-        expect(facts['What it covers']).toBe(law.kinds.map((k) => labels.get(k)).join(', '));
+        expect(facts['Kind of law']).toBe(law.kinds.map((k) => labels.get(k)).join(', '));
         expect(e.facts.length).toBeLessThanOrEqual(4);
         // Each name of the law is in the heading, the title or a fact.
         const said = [e.cite, e.title, ...e.facts.filter((f) => f.label.startsWith('Act') || f.label === 'In the code').map((f) => f.value)];
@@ -156,8 +156,12 @@ describe('state laws', () => {
         expect(dates.includes('in effect ')).toBe(law.effectiveDate !== '');
         if (law.signedDate) expect(dates).toContain(`signed ${formatDate(law.signedDate)}`);
         if (law.effectiveDate) expect(dates).toContain(`in effect ${formatDate(law.effectiveDate)}`);
-        expect(e.links.map((l) => l.href)).toEqual([law.sourceUrl, law.moreUrl].filter(Boolean));
-        for (const l of e.links) expect(l.label).toContain(ownerOf(data, law.state, l.href));
+        expect(dates.endsWith(', before it was signed')).toBe(law.signedDate !== '' && law.effectiveDate !== '' && law.effectiveDate < law.signedDate);
+        // The official pages first, each naming who publishes it, then the law's limits lower on the page.
+        const official = [law.sourceUrl, law.moreUrl].filter(Boolean);
+        expect(e.links.map((l) => l.href)).toEqual([...official, '#limits']);
+        for (const l of e.links.slice(0, official.length)) expect(l.label).toContain(ownerOf(data, law.state, l.href));
+        expect(e.passage?.summary).toBe('Where it names the program');
         expect(limits[i]).toMatchObject({ limits: law.limits || NOT_NOTED, enforcement: law.enforcement || NOT_NOTED });
       });
     }
@@ -177,6 +181,18 @@ describe('state laws', () => {
     for (const r of kindRows(data, (k) => k === 'other')) expect(r.say).not.toMatch(/kinds above/);
     expect(billsAndLawsLinks('/laws/').filter((l) => l.current).map((l) => l.href)).toEqual(['/laws/']);
     expect(billsAndLawsLinks('/laws/ri/').some((l) => l.current)).toBe(false);
+  });
+
+  it('gives every law in the list of one kind a link name of its own', () => {
+    for (const { kind } of kindCounts(data)) {
+      const names = lawsOfKind(data, kind).map(lawLinkLabel);
+      expect(new Set(names).size, kind).toBe(names.length);
+    }
+  });
+
+  it('has a left-out law to point to for a state on the list of places with none', () => {
+    const without = new Set(statesByLaws(data).without.map((s) => s.code));
+    expect(data.notListed.filter((n) => without.has(n.state)).length).toBeGreaterThan(1);
   });
 
   it('refuses a check record that leaves a law out', () => {

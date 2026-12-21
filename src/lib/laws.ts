@@ -243,7 +243,7 @@ export function kindPath(kind: LawKind): string {
 export const KIND_PAGES: Record<LawKind, { heading: string; opening?: string }> = {
   'contract-pharmacy': { heading: 'Contract pharmacy laws' },
   'payer-nondiscrimination': { heading: 'Payer and PBM laws' },
-  reporting: { heading: 'Reporting laws' },
+  reporting: { heading: 'Reporting laws', opening: 'These laws have covered entities, or others, report 340B figures to the state or to a body the law names, or have the figures published.' },
   medicaid: { heading: 'Medicaid laws' },
   'use-of-savings': { heading: 'Use-of-savings laws' },
   study: { heading: 'Study and task force laws' },

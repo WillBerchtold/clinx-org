@@ -1,7 +1,7 @@
 ---
 /**
  * The sections of the page of one kind of 340B law (src/pages/laws/[slug]): every law of that kind with
- * its state, its name and what it does, each opening on its state's page; the map of the states that have
+ * its state, its name and what it does, each opening on its state's page; what to know before relying on one; the map of the states that have
  * one; and the other kinds. Everything shown comes from the dataset's laws table (src/lib/laws.ts).
  */
 import KSection from './kit/KSection.astro';
@@ -11,7 +11,8 @@ import KTable from './kit/KTable.astro';
 import KLinks from './kit/KLinks.astro';
 import KNoted from './kit/KNoted.astro';
 import KAtlasMap from './kit/KAtlasMap.astro';
-import { kindRows, lawsSource } from '../lib/kit-laws';
+import LawsRely from './LawsRely.astro';
+import { kindRows, lawLinkLabel, lawsSource } from '../lib/kit-laws';
 import { buildDay, checkLine, getLaws, lawName, lawsMapCards, lawsMapSvg, lawsOfKind, lawsPath, type KindInfo } from '../lib/laws';
 import { stateName } from '../lib/states';
 
@@ -24,7 +25,7 @@ const today = buildDay();
 const own = lawsOfKind(laws, kind.kind);
 const source = lawsSource(laws);
 const rows = own.map((l) => ({
-  state: { text: stateName(l.state), href: `${lawsPath(l.state)}#${l.lawId}`, sub: lawName(l) },
+  state: { text: stateName(l.state), href: `${lawsPath(l.state)}#${l.lawId}`, label: lawLinkLabel(l), sub: lawName(l) },
   what: { text: l.summary, sub: checkLine(l, today) },
   session: { text: l.sessionYear, value: Number(l.sessionYear) },
 }));
@@ -56,6 +57,8 @@ const hint = `${stateName(own[0]!.state)}, or pharmacy`;
     names="code"
   />
 </KSection>
+
+<LawsRely limitsOnStatePage />
 
 <KSection id="states" title="Where these laws are">
   <KNoted>

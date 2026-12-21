@@ -1,7 +1,7 @@
 /**
  * Laws as the entries of a kit list of documents (KEntries), for a state's laws page, and the side
  * panel the laws pages share. Each entry carries the law's bill or act number, its name, what it does,
- * who it applies to, what it covers, its dates, the passage that names 340B, and the official pages.
+ * who it applies to, its kind, its dates, the passage that names the program, and the official pages.
  * Limits and enforcement run to a paragraph, so the page sets them in a table (limitRows). Everything
  * comes from the dataset's laws table (laws.ts).
  */
@@ -10,6 +10,7 @@ import { FAMILY_HOME } from './bill-family';
 import { formatDate } from './data';
 import type { Cell, Entry, LinkRow, Source } from './kit';
 import { KIND_PAGES, LAWS_HOME, checkSentence, kindCounts, kindPath, lawName, lawsDay, ownerOf, type Law, type LawKind, type LawsData } from './laws';
+import { stateName } from './states';
 
 const pdf = (form: string): string => (form.includes('pdf') ? ' (PDF)' : '');
 const plural = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
@@ -33,14 +34,15 @@ export function lawFacts(law: Law, kindLabels: ReadonlyMap<LawKind, string>): { 
   const shown = new Set([lawName(law), lawCite(law)]);
   const facts = [
     { label: 'Applies to', value: law.binds },
-    { label: 'What it covers', value: law.kinds.map((k) => kindLabels.get(k) ?? k).join(', ') },
+    { label: 'Kind of law', value: law.kinds.map((k) => kindLabels.get(k) ?? k).join(', ') },
   ];
   const act = law.act && !shown.has(law.act) ? law.act : '';
   const code = law.citation && !shown.has(law.citation) ? law.citation : '';
   if (act || code) facts.push({ label: act && code ? 'Act and code' : act ? 'Act' : 'In the code', value: [act, code].filter(Boolean).join('; ') });
   const dates = [`${law.sessionYear} session`];
   if (law.signedDate) dates.push(`signed ${formatDate(law.signedDate)}`);
-  if (law.effectiveDate) dates.push(`in effect ${formatDate(law.effectiveDate)}`);
+  // An act in effect from its passage can be signed later; said in one line, the two dates need the word.
+  if (law.effectiveDate) dates.push(`in effect ${formatDate(law.effectiveDate)}${law.signedDate && law.effectiveDate < law.signedDate ? ', before it was signed' : ''}`);
   facts.push({ label: dates.length > 1 ? 'Session and dates' : 'Session', value: dates.length > 1 ? dates.join('; ') : law.sessionYear });
   return facts;
 }
@@ -51,13 +53,14 @@ export function lawEntries(laws: readonly Law[], data: LawsData, today: string):
   return laws.map((law) => {
     const links = [{ href: law.sourceUrl, label: `Read the law, ${ownerOf(data, law.state, law.sourceUrl)}${pdf(law.sourceForm)}` }];
     if (law.moreUrl) links.push({ href: law.moreUrl, label: `Related official page, ${ownerOf(data, law.state, law.moreUrl)}` });
+    links.push({ href: '#limits', label: 'Its limits and enforcement' });
     return {
       id: law.lawId,
       cite: lawCite(law),
       title: lawName(law),
       ours: law.summary,
       facts: lawFacts(law, kindLabels),
-      passage: { summary: 'Where it names 340B', text: law.quote, meta: `From the law’s text. ${checkSentence(law, today)}`, open: true },
+      passage: { summary: 'Where it names the program', text: law.quote, meta: `From the law’s text. ${checkSentence(law, today)}`, open: true },
       links,
     };
   });
@@ -66,6 +69,11 @@ export function lawEntries(laws: readonly Law[], data: LawsData, today: string):
 /** A law as the first cell of a table's row: its number, its name under it, and a link up to its entry. */
 export function lawCell(law: Law): Cell {
   return { text: lawCite(law), href: `#${law.lawId}`, sub: lawName(law) };
+}
+
+/** What a link to a law is called where only its state is shown: two acts can stand on the same section, so the session tells them apart. */
+export function lawLinkLabel(law: Law): string {
+  return `${stateName(law.state)}, ${lawName(law)}, ${law.sessionYear} session`;
 }
 
 /** What the table holds for a law with no limit, or no enforcement, on record. It does not say that the law has none. */

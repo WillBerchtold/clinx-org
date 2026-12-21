@@ -50,7 +50,7 @@ const stateRows = withLaws.map((state) => {
 });
 
 const downloads: Download[] = [
-  { href: '/data/state-laws.csv', file: 'state-laws.csv', holds: 'one row per law: what it does, who it applies to, its dates, the passage that names 340B and its official link', date, size: `${count(total)} rows` },
+  { href: '/data/state-laws.csv', file: 'state-laws.csv', holds: 'one row per law: what it does, who it applies to, its dates, the passage that names the program and its official link', date, size: `${count(total)} rows` },
   { href: '/data/state-laws-not-listed.csv', file: 'state-laws-not-listed.csv', holds: 'laws that came up and are left out of the table, each with the reason', date, size: `${count(laws.notListed.length)} rows` },
   { href: '/data/state-laws-checked.csv', file: 'state-laws-checked.csv', holds: 'the day each law’s text was last compared with its official page and found the same, and whether the monthly check or a person compared it', date, size: `${count(total)} rows` },
   { href: '/data/340b-state-laws.json', file: '340b-state-laws.json', holds: 'both tables in one document, with the kinds and who publishes each official site', date },
@@ -76,7 +76,7 @@ const parts = [
     slot="head"
     title="State 340B laws"
     trail={[{ label: 'State laws' }]}
-    why="A state law can limit what a drug maker, an insurer or a pharmacy benefit manager may do about 340B drugs, and can have a hospital or a health center report its 340B figures."
+    why="A state law can limit what a drug maker, an insurer or a pharmacy benefit manager may do about 340B drugs, and can require a hospital or a health center to report its 340B figures."
     reader="Health center and hospital finance and policy staff, and state associations,"
     use="use this page to pick a state and see what its laws do, who they apply to and where to read them."
     updated={date}
@@ -86,7 +86,7 @@ const parts = [
 
   <KSplit id="map" label="Pick a state" title="Where the laws are">
     <Fragment slot="say">
-      <p>No law is listed for {listWords(without.map((s) => (s.code === 'DC' ? 'the District of Columbia' : s.name)))}.</p>
+      <p>No law is listed for {listWords(without.map((s) => (s.code === 'DC' ? 'the District of Columbia' : s.name)))}. Some of them have a law that was found and left out: <a href="/data/state-laws-not-listed.csv">the not-listed file</a> gives each reason.</p>
     </Fragment>
     <KNoted>
       <KAtlasMap
@@ -114,7 +114,7 @@ const parts = [
       columns={[
         { key: 'name', label: 'State', sort: true },
         { key: 'laws', label: 'Laws', sort: true },
-        { key: 'covers', label: 'What they cover', kind: 'words' },
+        { key: 'covers', label: 'Kinds of law', kind: 'words' },
       ]}
       rows={stateRows}
       sorted={{ key: 'name', dir: 'ascending' }}
@@ -126,6 +126,7 @@ const parts = [
 
   <KSection id="how" title="How the list is put together">
     <div class="k-prose">
+      <p>Each enacted act counts as one law, an act that amends an earlier one included. Two acts passed with the same words count once.</p>
       <p>Laws that were found and left out are listed, with the reason, in <a href="/data/state-laws-not-listed.csv">the not-listed file</a>. <a href="/methods/#10-state-laws">Read the method for state laws</a>.</p>
       <p>{checksSummary(laws, buildDay())}</p>
       <p>Know of a law that should be here? <a href="/contact/">Tell us</a>.</p>

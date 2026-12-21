@@ -12,7 +12,7 @@ import LawsKind from '../../../components/LawsKind.astro';
 import LawsState from '../../../components/LawsState.astro';
 import { KIND_PAGES, LAWS_HOME, getLaws, kindCounts, kindOpening, kindPath, lawsOf, lawsPath, statesByLaws, type KindInfo } from '../../../lib/laws';
 import { billsAndLawsLinks, lawsSource } from '../../../lib/kit-laws';
-import { numberWordCap } from '../../../lib/site';
+import { numberWord } from '../../../lib/site';
 import { statePages } from '../../../lib/state-pages';
 import type { StateTile } from '../../../lib/states';
 
@@ -43,9 +43,9 @@ const stateView = (s: StateTile) => {
     title: `${s.name} 340B laws${coverWords ? `: ${coverWords}` : ''}`,
     name: s.name,
     path: lawsPath(s.code),
-    description: `${s.name} has ${own.length} ${one ? 'law' : 'laws'} about the 340B program. See what ${one ? 'it' : 'each one'} does, who it applies to and where to read it.`,
+    description: `ClinX lists ${own.length} ${s.name} ${one ? 'law' : 'laws'} on the 340B program. See what ${one ? 'it' : 'each one'} does, who it applies to and where to read it.`,
     heading: `${s.name} 340B laws`,
-    why: `${numberWordCap(own.length)} ${s.name} ${one ? 'law names' : 'laws name'} the 340B program.`,
+    why: `ClinX lists ${numberWord(own.length)} ${s.name} ${one ? 'law' : 'laws'} on the 340B program.`,
     use: `use this page to see what ${one ? 'it' : 'each one'} does, who it applies to and where to read it.`,
     parts: [
       { href: '#laws', label: one ? 'The law' : 'The laws' },
@@ -70,6 +70,7 @@ const kindView = (k: KindInfo & { laws: number; states: number }) => {
     use: 'use this page to see each state’s law, what it does and where to read it.',
     parts: [
       { href: '#laws', label: 'The laws' },
+      { href: '#rely', label: 'Before you rely on a law' },
       { href: '#states', label: 'Where these laws are' },
       { href: '#kinds', label: 'Other kinds of law' },
     ],

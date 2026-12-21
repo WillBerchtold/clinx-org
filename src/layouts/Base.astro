@@ -51,7 +51,8 @@ const footWide = new Set<string>();
 {
   let run: string[] = [];
   const close = (): void => {
-    if (run.length % 2 === 1) footWide.add(run[0]);
+    const first = run[0];
+    if (run.length % 2 === 1 && first !== undefined) footWide.add(first);
     run = [];
   };
   for (const group of footGroups) {

@@ -77,6 +77,18 @@ const HEADINGS: Readonly<Record<string, { label: string; full: string }>> = {
   'Estimated payments': { label: 'Est. payments', full: 'Estimated payments' },
   'Percentage that were 340B': { label: 'Percent 340B', full: 'Percentage that were 340B' },
 };
+const listed = (cells: readonly string[]): string => (cells.length < 2 ? cells.join('') : `${cells.slice(0, -1).join(', ')} and ${cells.at(-1)}`);
+/** The cells a row was read from, under the payer's name: "Cells D35 to D38" where they run down one column. */
+const readFrom = (found: readonly string[]): string => {
+  const cells = found.filter((cell) => cell !== '');
+  const spots = cells.map((cell) => /^([A-Z]+)(\d+)$/.exec(cell));
+  const run = cells.length > 2 && spots.every((m, i) => m !== null && m[1] === spots[0]?.[1] && Number(m[2]) === Number(spots[0]?.[2]) + i);
+  if (run) return `Cells ${cells[0]} to ${cells.at(-1)}`;
+  return cells.length === 0 ? '' : `Cell${cells.length === 1 ? '' : 's'} ${listed(cells)}`;
+};
+/** Whether an amount of the tables is too long for a column of the usual width: a billion dollars, to the cent. */
+const longAmounts = (tables: (typeof spec.sections)[number]['tables'], columns: (typeof spec.sections)[number]['columns']): boolean =>
+  tables.some((t) => columns.some((c) => { const shown = showCell(at(t.schedule, c.id), t.unit); return shown.kind === 'figure' && shown.text.length > 15; }));
 const TITLES: Readonly<Record<string, string>> = { 'in-house': 'In-house dispensing', contract: 'Contract pharmacies', administered: 'Drugs administered' };
 const sections = spec.sections.map((section) => {
   const holds = section.tables.some((t) => section.columns.some((c) => showCell(at(t.schedule, c.id), t.unit).kind !== 'none'));
@@ -87,17 +99,15 @@ const sections = spec.sections.map((section) => {
     columns: [
       { key: 'payer', label: 'Payer' },
       ...tables.map((t) => ({ key: t.schedule, ...(HEADINGS[t.short] ?? { label: t.short }) })),
-      { key: 'cells', label: 'Cells', full: `The cells of the ${spec.noun} the row was read from`, kind: 'words' as const },
     ],
     rows: section.columns.map((c): Record<string, Cell> => ({
-      payer: { text: c.heading, marked: c.heading.replaceAll('/', '/<wbr>') },
+      payer: { text: c.heading, marked: c.heading.replaceAll('/', '/<wbr>'), sub: readFrom(tables.map((t) => at(t.schedule, c.id)?.sourceCell ?? '')) },
       ...Object.fromEntries(tables.map((t) => [t.schedule, drawn(showCell(at(t.schedule, c.id), t.unit))])),
-      cells: tables.map((t) => at(t.schedule, c.id)?.sourceCell ?? '').filter((cell) => cell !== '').join(', '),
     })),
   });
   const money = section.tables.filter((t) => t.unit === 'usd');
   const scripts = section.tables.filter((t) => t.unit !== 'usd');
-  return { section, holds, grids: holds ? [grid(money, 'cost and payments', money.length > 2 ? 'normal' : 'wide'), grid(scripts, 'prescriptions', 'wide')] : [] };
+  return { section, holds, grids: holds ? [grid(money, 'cost and payments', money.length > 2 && !longAmounts(money, section.columns) ? 'normal' : 'wide'), grid(scripts, 'prescriptions', 'wide')] : [] };
 });
 const anyFigures = sections.some((s) => s.holds);
 // The template's own words for each column of the tables above, as this workbook prints them.
@@ -115,7 +125,6 @@ const withheldWhy = [...new Set(view.rows.filter((r) => r.claimsWithheld !== '')
 // Cells with the same note are named together.
 const noted = view.rows.filter((r) => r.note !== '' && !/fraction of one/.test(r.note));
 const cellNotes = [...new Set(noted.map((r) => r.note))].map((note) => ({ note, cells: noted.filter((r) => r.note === note).map((r) => r.sourceCell) }));
-const listed = (cells: readonly string[]): string => (cells.length < 2 ? cells.join('') : `${cells.slice(0, -1).join(', ')} and ${cells.at(-1)}`);
 const fractionCells = view.rows.some((r) => /fraction of one/.test(r.note));
 
 // ---- A filer with a second workbook on the state's site: say so, and link to the other one ----

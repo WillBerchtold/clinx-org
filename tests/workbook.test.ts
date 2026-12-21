@@ -346,9 +346,12 @@ describe('the pages\' own words', () => {
     expect(filingPage).not.toContain('set:html');
     expect(statePage).not.toContain('set:html');
     expect(filingPage).not.toContain('innerHTML');
-    // The one cell drawn as markup is the filer's text escaped, with its line breaks (typedHtml, tested in drug-cells.test.ts).
-    expect(filingPage.match(/marked:/g)).toHaveLength(1);
+    // Two cells are drawn as markup: the filer's text escaped, with its line breaks (typedHtml, tested in
+    // drug-cells.test.ts), and a payer's heading from the form's own spec, which may break after a slash.
+    expect(filingPage.match(/marked:/g)).toHaveLength(2);
     expect(filingPage).toContain('marked: typedHtml(text)');
+    expect(filingPage).toContain("marked: c.heading.replaceAll('/', '/<wbr>')");
+    for (const { heading } of spec.sections.flatMap((s) => s.columns)) expect(heading).not.toMatch(/[<>&"]/);
   });
 
   it('say how many workbooks the registry counts, as the data has them', () => {

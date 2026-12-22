@@ -1,7 +1,8 @@
 /**
  * The pictures a link to a page shows when it is shared (1200 by 630), one for each section of the
  * site. The list is scripts/brand/share-cards.json, which also draws them; a page uses the card of
- * its section unless it names another. Pages outside every section use the home page's card.
+ * its section unless it names another. The list is read in order, so a page's own card (/ai/who-pays/)
+ * stands above its section's (/ai/). Pages outside every section use the home page's card.
  */
 import list from '../../scripts/brand/share-cards.json';
 

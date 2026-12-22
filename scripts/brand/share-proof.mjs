@@ -52,6 +52,15 @@ function parseCsv(text) {
   return rows;
 }
 
+/** The part of a file from one piece of its text to the next, so a list is counted on its own. */
+function part(path, from, to) {
+  const text = read(path);
+  const start = text.indexOf(from);
+  const end = text.indexOf(to, start);
+  if (start < 0 || end < 0) throw new Error(`${path} has no ${from}`);
+  return text.slice(start, end);
+}
+
 /** The counts the cards draw, each from the file named beside it. */
 export function proof() {
   const history = json('src/data/registry/history.json');
@@ -103,6 +112,12 @@ export function proof() {
 
   const dataset = json('src/data/dataset/SOURCE.json').dataset_version;
 
+  // AI in Healthcare keeps its records in TypeScript, so they are read as text. A test compares each count with the page's own.
+  const labels = part('src/lib/ai-labels/index.ts', 'LABELS: readonly Label[] = [', '];').split('[').at(-1).split(',').filter((name) => name.trim() !== '');
+  const aiLaws = [...part('src/lib/ai-samples.ts', 'export const LAWS', '\n];').matchAll(/^ {2}\{ state: '([^']+)'/gm)].map((m) => m[1]);
+  const documents = [...part('src/lib/ai-who-pays.ts', 'export const SOURCES', '\n}').matchAll(/ short: '([^']+)'/g)].map((m) => m[1]);
+  const courtNames = [...part('src/lib/ai-who-pays.ts', 'export const COURT_PAPERS', '.includes(').matchAll(/'([^']+)'/g)].map((m) => m[1]);
+
   return {
     arrangements: history.national.arrangements[at],
     arrangementsOn: monthLong(last),
@@ -138,6 +153,14 @@ export function proof() {
     healthCentersFile: 'src/data/health-centers/records/health-centers.csv',
     datasetVersion: dataset,
     datasetFile: 'src/data/dataset/SOURCE.json',
+    aiLabels: labels.length,
+    aiLabelsFile: 'src/lib/ai-labels/index.ts',
+    aiLaws: aiLaws.length,
+    aiLawStates: new Set(aiLaws).size,
+    aiLawsFile: 'src/lib/ai-samples.ts',
+    aiCourtDocuments: documents.filter((name) => courtNames.includes(name)).length,
+    aiWhoPaysDocuments: documents.length,
+    aiWhoPaysFile: 'src/lib/ai-who-pays.ts',
   };
 }
 
@@ -203,6 +226,22 @@ export function panels() {
         stat(num(p.healthCenters), 'Health centers with a report'),
         stat(p.reportYears, 'Report years'),
         stat(num(p.healthCenterPlaces), 'States and territories with a report'),
+      ],
+    },
+    'ai-who-pays': {
+      kind: 'stats',
+      items: [
+        stat(num(p.aiLabels), 'AI note-takers whose public terms we read'),
+        stat(num(p.aiCourtDocuments), 'Court documents read'),
+        stat(num(p.aiWhoPaysDocuments), 'Documents listed on the page, each one linked'),
+      ],
+    },
+    ai: {
+      kind: 'stats',
+      items: [
+        stat(num(p.aiLabels), 'AI note-takers with a label on their public terms'),
+        stat(num(p.aiLaws), `State laws with AI rules read, in ${num(p.aiLawStates)} states`),
+        stat(num(p.aiCourtDocuments), 'Court documents read on who pays'),
       ],
     },
     tools: {

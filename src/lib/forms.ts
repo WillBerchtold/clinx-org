@@ -319,6 +319,14 @@ export type WorkbookKinds = Readonly<Record<string, string>>;
  * A form that is an Excel workbook on the state's own template, one workbook for each filer (Ohio's).
  * The workbook prints a 340B ID and no name. Everything the page says that depends on the form is here.
  */
+export interface UseKind {
+  /** The start of the rows' `line`: "program" for program_1_description and program_1_amount. */
+  line: string;
+  /** What the page calls such a row. */
+  kind: string;
+  label: RegExp;
+}
+
 export interface WorkbookFormSpec extends FormBase {
   layout: 'workbook';
   /** The state body that collects and posts the workbooks. */
@@ -330,7 +338,12 @@ export interface WorkbookFormSpec extends FormBase {
   /** The `schedule` and `line` of the template's single figures and texts. */
   costs: { schedule: string; rows: readonly { line: string; label: string }[] };
   pharmacies: { schedule: string; line: string; notesSchedule: string; notesLine: string };
-  uses: { schedule: string; programs: readonly string[]; equipment: readonly string[]; other: string; narrative: string; alternativeNarrative: string };
+  /**
+   * What the money was used for. The template prints five rows for programs and five for items, and some filers
+   * added more, so a kind of row is named by the start of its `line` and has as many rows as the workbook holds.
+   * `label` is the template's own words for the row; anything else in that cell is a name the filer typed.
+   */
+  uses: { schedule: string; kinds: readonly UseKind[]; narrative: string; alternativeNarrative: string };
   /** The schedule of the cells outside the template, and the schedule of the identity cells. */
   otherCells: string;
   identity: { schedule: string; period: string; id: string; prefix: string; number: string };
@@ -740,9 +753,11 @@ const OH: WorkbookFormSpec = {
   pharmacies: { schedule: 'contract_pharmacies', line: 'count', notesSchedule: 'contract_pharmacy_notes', notesLine: 'indeterminate_explanation' },
   uses: {
     schedule: 'uses',
-    programs: ['program_1', 'program_2', 'program_3', 'program_4', 'program_5'],
-    equipment: ['equipment_1', 'equipment_2', 'equipment_3', 'equipment_4', 'equipment_5'],
-    other: 'other_uses',
+    kinds: [
+      { line: 'program', kind: 'Program or service', label: /^Program\/Service \d+:?/ },
+      { line: 'equipment', kind: 'Item', label: /^Item \d+:?/ },
+      { line: 'other_uses', kind: 'Other use', label: /^Other uses of 340B funds not otherwise listed above:?/ },
+    ],
     narrative: 'narrative',
     alternativeNarrative: 'alternative_narrative',
   },

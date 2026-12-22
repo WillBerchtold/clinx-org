@@ -122,8 +122,8 @@ export const BUDGETS = {
   '/scorecard/': { kb: 220, requests: 13 }, // main 167 KB, 10 files; this build 176 KB, 12 files
   '/scorecard/*/': { kb: 230, requests: 11 }, // main 184 KB, 7 files; this build 188 KB, 10 files
   '/scorecard/*/*/': { kb: 120, requests: 10 }, // main 93 KB, 7 files; this build 93 KB, 9 files
-  '/scorecard/*/*/drugs/': { kb: 1150, requests: 9 }, // main 924 KB, 6 files; this build 925 KB, 8 files
-  '/scorecard/*/drugs/': { kb: 3050, requests: 9 }, // main 2541 KB, 6 files; this build 2541 KB, 8 files
+  '/scorecard/*/*/drugs/': { kb: 1150, requests: 12 }, // before the kit 926 KB, 8 files; on the kit 1048 KB, 11 files: the rows' filter, the sorting and the sum of the rows shown are three small scripts, not one
+  '/scorecard/*/drugs/': { kb: 3050, requests: 11 }, // before the kit 2543 KB, 8 files; on the kit 2104 KB, 10 files, for the same reason
   '/search/': { kb: 70, requests: 9 }, // not on main; this build 58 KB, 8 files
   '/sponsors/': { kb: 20, requests: 8 }, // main 16 KB, 5 files; this build 17 KB, 7 files
   '/terms/': { kb: 30, requests: 8 }, // main 24 KB, 5 files; this build 25 KB, 7 files

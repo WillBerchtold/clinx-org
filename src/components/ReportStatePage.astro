@@ -5,7 +5,6 @@ import KFindings from './kit/KFindings.astro';
 import KSection from './kit/KSection.astro';
 import KTable from './kit/KTable.astro';
 import KNoted from './kit/KNoted.astro';
-import KPicker from './kit/KPicker.astro';
 import KLinks from './kit/KLinks.astro';
 import KFacts from './kit/KFacts.astro';
 import KDownloads from './kit/KDownloads.astro';
@@ -14,8 +13,9 @@ import ReportQuote from './scorecard/ReportQuote.astro';
 import ScorecardSide from './scorecard/ScorecardSide.astro';
 import ReportChecks from './scorecard/ReportChecks.astro';
 import HowRead from './scorecard/HowRead.astro';
+import YearPick from './scorecard/YearPick.astro';
 import { stateReportTitle } from '../lib/state-report-title';
-import { earlierReportViewFor, formatDate, getDataset, pdfHref, reportViewFor, type Discrepancy, type LineItem } from '../lib/data';
+import { formatDate, getDataset, pdfHref, reportViewFor, type Discrepancy, type LineItem } from '../lib/data';
 import { type Cell, type Finding } from '../lib/kit';
 import { filedUsd } from '../lib/filed-usd';
 import { numberWord, numberWordCap } from '../lib/site';
@@ -60,14 +60,6 @@ const unadjusted = totals.filter((t) => !t.group.adjusted);
 const adjusted = totals.filter((t) => t.group.adjusted);
 const cell = (r: LineItem): string => (r.amountAsFiled === '' ? 'blank' : r.amountAsFiled);
 const escape = (text: string): string => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-
-// The earlier year, when the dataset holds one: the picker and the one sentence on the two reports.
-const earlier = report.years.length > 1 ? earlierReportViewFor(data, code) : null;
-const scopes = earlier ? [...new Set(earlier.entities.map((e) => e.scope.answerAsFiled))] : [];
-const scopeCount = (word: string): number => earlier?.entities.filter((e) => e.scope.answerAsFiled === word).length ?? 0;
-const quoted = (word: string): string => `“${word}”`;
-const latestYear = report.years[0]?.year;
-const isEarlier = earlier !== null && year === earlier.year;
 
 const totalRows = [unadjusted, adjusted].map((group) => group.find((t) => t.group.kind === 'total'));
 const findings: Finding[] = [
@@ -117,17 +109,7 @@ const totalsRows = (group: typeof totals): Record<string, Cell>[] =>
 
   <KFindings slot="findings" items={findings} />
 
-  {
-    earlier && (
-      <KNoted slot="bar">
-        <KPicker label="Year of data" options={report.years.map((y) => ({ href: y.path, label: `${y.year} data`, current: y.year === year }))} />
-        <Fragment slot="note">
-          The two reports do not print the same columns, and they may not cover the same thing. The {earlier.year} report's table has a column, {quoted(earlier.earlier.entityTable.scope.heading)}, and marks{' '}
-          {scopes.map((w, i) => `${scopeCount(w)}${i === 0 ? ` of its ${earlier.entities.length} rows` : ''} ${quoted(w)}${i < scopes.length - 1 ? ' and ' : ''}`).join('')}. The {latestYear} report's table has no such column{isEarlier ? <>; <a href={report.years[0]!.path}>the {latestYear} page</a> quotes the paragraph the report prints above it</> : <>; its paragraph above the table is quoted below</>}. Each page shows only what its own report prints, and ClinX shows no change from one year to the other.{' '}
-        </Fragment>
-      </KNoted>
-    )
-  }
+  <YearPick slot="bar" code={code} years={report.years} current={year} />
 
   <KSection id="entities" title="The entities in the report" point={`Listed A to Z by name as ${spec.asWord}: ${numberWord(entities.length)} rows. The report says these net revenue figures are not adjusted; its own words are quoted here.`}>
     <ReportQuote

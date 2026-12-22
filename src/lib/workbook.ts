@@ -9,6 +9,7 @@
  * belongs shows the words. A cell the small-number rule withholds shows a mark and, in words, why.
  */
 import type { LineItem } from './data';
+import type { WorkbookFormSpec, WorkbookSection } from './forms';
 import { shiftTwoPlaces } from './data';
 import { drawFigure } from './money';
 
@@ -140,5 +141,95 @@ export function showCell(row: LineItem | undefined, unit: 'usd' | 'count' | 'per
   return { kind: 'figure', text: `${formatPercent(shown)}%`, why: '', sort: shown, at };
 }
 
+export interface BesideCell {
+  cell: string;
+  /** The row of the template the cell stands on, in the page's short words. */
+  short: string;
+  text: string;
+}
+
+/** What the template itself prints in the cells beside a table's figures. */
+const TEMPLATE_WORDS: ReadonlySet<string> = new Set(['actual payments', 'estimated payments*', 'total']);
+
+/** What a filer typed in the cells beside one section's figures, where the template asks for nothing. */
+export const besideCells = (rows: readonly LineItem[], section: Pick<WorkbookSection, 'tables'>): BesideCell[] =>
+  rows.flatMap((row) => {
+    const table = section.tables.find((t) => t.schedule === row.schedule);
+    if (!table || !/^cell_[A-Z]+$/.test(row.line)) return [];
+    const shown = showCell(row, table.unit);
+    if (shown.kind === 'none' || TEMPLATE_WORDS.has(shown.text.toLowerCase())) return [];
+    return [{ cell: row.sourceCell, short: table.short, text: shown.kind === 'withheld' ? `Withheld: ${shown.why}` : shown.text }];
+  });
+
 /** The name of a cell, in the workbook's own words, for a cell that is not one of a table's. */
 export const cellLabel = (row: LineItem): string => row.labelAsFiled || row.descriptionAsFiled || row.sourceCell;
+
+/** Text a filer typed, as HTML for a table's cell: escaped, with its line breaks kept and no other markup. */
+export const typedHtml = (text: string): string =>
+  text
+    .trim()
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/\s*\n\s*/g, '<br>');
+
+/** The words a filer typed in a row's cell: an answer, or an amount as stored. */
+export const textOf = (row: LineItem | undefined): string => (row ? (row.unit === 'none' ? row.answerAsFiled : row.amountAsFiled) : '');
+
+/** Whether a cell is empty or holds only the dash the template puts in it. */
+export const isDash = (text: string): boolean => text.trim() === '' || text.trim() === '-';
+
+/** What a cell with nothing to read holds: nothing ("blank"), or the dash that is in it. Null for a cell that holds something. */
+export const blankOrDash = (row: LineItem | undefined): string | null => (textOf(row).trim() === '' ? 'blank' : isDash(textOf(row)) ? '-' : null);
+
+/**
+ * The 340B ID as the filer typed it. The template asks for it whole in one cell and again as letters and a number
+ * in two; some filers filled in only the two, and then the page names those cells. Dashes in all three stay a dash.
+ */
+export function typedId(cell: (schedule: string, line: string) => LineItem | undefined, spec: Pick<WorkbookFormSpec, 'identity' | 'noun'>): string {
+  const { schedule, id, prefix, number } = spec.identity;
+  const whole = cell(schedule, id);
+  if (whole && !isDash(textOf(whole))) return whole.answerAsFiled;
+  const parts = [cell(schedule, prefix), cell(schedule, number)].filter((r): r is LineItem => !isDash(textOf(r)));
+  if (parts.length === 0) return textOf(whole).trim() || `The ${spec.noun} gives none.`;
+  return `${parts.map((r) => textOf(r).trim()).join(' ')}, in cell${parts.length === 1 ? '' : 's'} ${parts.map((r) => r.sourceCell).join(' and ')}`;
+}
+
+/**
+ * What a filer typed in a cell no table asks for. A bare number in the column of the uses' amounts, at or below
+ * their first row, is an amount and is drawn as one; every other cell is as stored (some hold provider numbers).
+ */
+export function otherCellText(row: LineItem, firstAmountCell: string | undefined): string {
+  const text = row.answerAsFiled !== '' ? row.answerAsFiled : row.amountAsFiled !== '' ? row.amountAsFiled : row.claimsAsFiled;
+  const [, column, line] = /^([A-Z]+)(\d+)$/.exec(row.sourceCell) ?? [];
+  const [, amounts, first] = /^([A-Z]+)(\d+)$/.exec(firstAmountCell ?? '') ?? [];
+  return column && column === amounts && Number(line) >= Number(first) ? formatDollars(text) : text;
+}
+
+/** One row of the uses of the money: what kind of row it is, the name the filer typed in place of the template's label, if any, and its two cells. */
+export interface UseRow {
+  kind: string;
+  name: string;
+  description: LineItem | undefined;
+  amount: LineItem | undefined;
+}
+
+/**
+ * Every row of the uses that a filer filled in, however many there are, in the order of the template. A row of
+ * dashes or empty cells is left out. A line this page would not show stops the build.
+ */
+export function filledUses(rows: readonly LineItem[], uses: WorkbookFormSpec['uses']): UseRow[] {
+  const found = new Map<string, UseRow & { place: number }>();
+  for (const r of rows) {
+    if (r.schedule !== uses.schedule || r.line === uses.narrative || r.line === uses.alternativeNarrative) continue;
+    const [, key, cell] = /^(.+)_(description|amount)$/.exec(r.line) ?? [];
+    const at = uses.kinds.findIndex((k) => key === k.line || (key?.startsWith(`${k.line}_`) && /^\d+$/.test(key.slice(k.line.length + 1))));
+    if (!key || at < 0) throw new Error(`${r.filingId}: "${r.line}" is not a row of the uses this page shows`);
+    const kind = uses.kinds[at]!;
+    const row = found.get(key) ?? { kind: kind.kind, name: r.labelAsFiled.replace(kind.label, '').trim(), description: undefined, amount: undefined, place: at * 1000 + Number(key.slice(kind.line.length + 1)) };
+    row[cell as 'description' | 'amount'] = r;
+    found.set(key, row);
+  }
+  return [...found.values()].filter((r) => !isDash(textOf(r.description)) || !isDash(textOf(r.amount))).sort((a, b) => a.place - b.place).map(({ place: _place, ...r }) => r);
+}

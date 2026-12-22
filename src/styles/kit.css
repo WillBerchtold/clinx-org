@@ -889,6 +889,15 @@
   gap: var(--s3);
   align-items: center;
 }
+/* With room, the figure's place is as wide as the longest amount, or as the column allows. */
+@media (min-width: 601px) {
+  .k-cell-bar {
+    grid-template-columns: var(--k-cell-bar) minmax(min-content, 7.5rem);
+  }
+  .k-cell-bar > span {
+    text-align: right;
+  }
+}
 .k-cell-bar svg {
   display: block;
   width: 100%;
@@ -2314,8 +2323,8 @@ a.k-pager-side:hover .k-pager-name {
     display: flex;
   }
   .k-table.is-stack .k-cell-bar {
-    --k-cell-bar: var(--s7);
-    --k-cell-fig: 5.5rem;
+    --k-cell-bar: minmax(var(--s6), var(--s7));
+    --k-cell-fig: 7.5rem;
   }
   .k-seg:has(input) {
     display: flex;
@@ -2384,6 +2393,10 @@ a.k-pager-side:hover .k-pager-name {
   /* Figures of five or six digits (KTable figures="long"): the bars still start on one line. */
   .k-table.figs-long:not(.is-stack) {
     --k-cell-fig: 3.75rem;
+  }
+  /* One column of long amounts keeps the room for them. */
+  .k-table.cols-wide:not(.is-stack) {
+    --k-col: 8.5rem;
   }
   .k-table:not(.is-stack) col.k-col-bar {
     width: calc(var(--k-cell-fig) + var(--k-cell-bar) + var(--s3) + var(--s4));

@@ -8,7 +8,7 @@
  * workbook, the totals use the workbook whose file name is the 340B ID typed inside it.
  */
 import type { LineItem, WorkbookView } from './data';
-import { decimalParts, formatDollars } from './workbook';
+import { decimalParts, formatDollars, showCell } from './workbook';
 
 /** Decimal places the sums are kept to. A filed figure has at most 17 digits, so this holds every one exactly. */
 export const SUM_SCALE = 20;
@@ -34,13 +34,17 @@ export function scaledToText(value: bigint): string {
 
 export type LeftOutKind = 'empty' | 'words' | 'withheld';
 
+/** All a sum needs of a workbook: its cells, by schedule and line. */
+export type WorkbookCells = Pick<WorkbookView, 'cell'>;
+
 /** What one cell is for a sum: a figure (exact), or the reason it is left out. */
 export type CellRead = { kind: 'figure'; value: bigint } | { kind: LeftOutKind };
 
 export function readCell(row: LineItem | undefined): CellRead {
   if (!row) return { kind: 'empty' };
   if (row.claimsWithheld !== '') return { kind: 'withheld' };
-  const text = row.amountAsFiled.trim();
+  // A count of prescriptions is in the claims column.
+  const text = (row.unit === 'count' && row.claimsAsFiled !== '' ? row.claimsAsFiled : row.amountAsFiled).trim();
   if (text === '') return { kind: 'empty' };
   const value = toScaled(text);
   return value === null ? { kind: 'words' } : { kind: 'figure', value };
@@ -64,7 +68,7 @@ export interface SumResult {
 }
 
 /** Adds the figures of the named cells ([schedule, line]) of each workbook. */
-export function sumCells(views: readonly WorkbookView[], cells: ReadonlyArray<readonly [string, string]>): SumResult {
+export function sumCells(views: readonly WorkbookCells[], cells: ReadonlyArray<readonly [string, string]>): SumResult {
   let value = 0n;
   let added = 0;
   let books = 0;
@@ -161,6 +165,48 @@ export const CHANNELS: ReadonlyArray<{ id: string; label: string; cost: string; 
   { id: 'contract', label: 'Dispensed through contract pharmacies', cost: 'contract_acquisition_cost', paid: 'contract_payments_received' },
   { id: 'administered', label: 'Administered', cost: 'administered_acquisition_cost', paid: 'administered_payments_total' },
 ];
+
+/**
+ * How a table's Total cell treats its Indeterminate column. The template's total is the five payer cells, but some
+ * filers' Total cell holds those and the Indeterminate cell added together. 'neither' is a total that is not
+ * either sum, to the cent. Null where the Indeterminate cell or the Total holds no figure, or holds 0.
+ */
+export function indeterminateInTotal(view: WorkbookCells, schedule: string): 'left out' | 'added' | 'neither' | null {
+  const own = readCell(view.cell(schedule, 'indeterminate'));
+  const total = readCell(view.cell(schedule, 'total'));
+  if (own.kind !== 'figure' || own.value === 0n || total.kind !== 'figure') return null;
+  const payers = sumCells([view], PAYERS.map((p) => [schedule, p.line] as const)).value;
+  const cent = 10n ** BigInt(SUM_SCALE - 2);
+  const same = (a: bigint, b: bigint): boolean => (a > b ? a - b : b - a) < cent;
+  if (same(total.value, payers)) return 'left out';
+  return same(total.value, payers + own.value) ? 'added' : 'neither';
+}
+
+/**
+ * What the Total cells of actual and of estimated payments add to, for drugs administered, as the page prints it.
+ * The template's own Total cell should hold this sum. An empty cell adds nothing; null when neither cell holds a
+ * figure, or when one holds words or is withheld.
+ */
+export function administeredAdded(view: WorkbookCells): string | null {
+  const sum = sumCells([view], [['administered_payments_actual', 'total'], ['administered_payments_estimated', 'total']]);
+  return sum.cells > 0 && sum.left.words === 0 && sum.left.withheld === 0 ? sum.shown : null;
+}
+
+/** What the page says when the Total cell for payments on drugs administered holds an Excel error, which is no figure. Empty otherwise. */
+export function administeredError(view: WorkbookCells): string {
+  const text = view.cell('administered_payments_total', 'total')?.amountAsFiled.trim() ?? '';
+  const added = administeredAdded(view);
+  return text.startsWith('#') && added !== null ? `The Total cell for payments on drugs administered holds an error, ${text}. The actual and estimated totals add to ${added}.` : '';
+}
+
+/** An acquisition cost typed beside the table of drugs administered while that table's own total is 0, as the page prints it. */
+export function costBesideTable(view: Pick<WorkbookView, 'cell' | 'rows'>): string | null {
+  const schedule = 'administered_acquisition_cost';
+  const total = readCell(view.cell(schedule, 'total'));
+  if (total.kind !== 'figure' || total.value !== 0n) return null;
+  const typed = view.rows.filter((r) => r.schedule === schedule && /^cell_[A-Z]+$/.test(r.line)).map((r) => showCell(r, 'usd')).filter((c) => c.kind === 'figure');
+  return typed.length === 1 ? typed[0]!.text : null;
+}
 
 /**
  * Tables in which a workbook's total cell and its five payer cells all hold figures, and how many of

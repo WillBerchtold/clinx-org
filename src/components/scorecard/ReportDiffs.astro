@@ -3,6 +3,7 @@ import KSection from '../kit/KSection.astro';
 import KDiffs from '../kit/KDiffs.astro';
 import { formatFigure, type Discrepancy } from '../../lib/data';
 import { drawFiguresInText } from '../../lib/money';
+import { roundDecimal } from '../../lib/workbook';
 import type { FormBase } from '../../lib/forms';
 import type { Diff } from '../../lib/kit';
 
@@ -27,12 +28,15 @@ const basis = {
   comparison: `The ${source} does not say the two figures agree. They describe related things and are shown together.`,
 } as const;
 const methods = '/methods/#4-sums-and-comparisons';
+/** A workbook stores some amounts with the leftovers of its own arithmetic ("25662.2900000000009"). They are shown to the cent, as the rest of its page is, unless the difference is under a cent. */
+const shown = (text: string, d: Discrepancy): string =>
+  spec.layout === 'workbook' && d.unit === 'usd' && /\.\d{3,}$/.test(text) && /[1-9]/.test(roundDecimal(d.difference, 2) ?? '') ? (roundDecimal(text, 2) ?? text) : text;
 const items: Diff[] = differences.map((d) => ({
   title: d.description,
   ...(owners ? { owner: owners.get(d) ?? 'The statewide totals' } : {}),
-  a: { label: 'Expected', value: formatFigure(d.expected, d.unit) },
-  b: { label: asWord, value: formatFigure(d.filed, d.unit) },
-  gap: { value: formatFigure(d.difference, d.unit, true) },
+  a: { label: 'Expected', value: formatFigure(shown(d.expected, d), d.unit) },
+  b: { label: asWord, value: formatFigure(shown(d.filed, d), d.unit) },
+  gap: { value: formatFigure(shown(d.difference, d), d.unit, true) },
   note: drawFiguresInText(d.note),
   basis: basis[d.basis],
   rule: { code: d.rule, href: methods, where: 'Methods' },
@@ -40,5 +44,11 @@ const items: Diff[] = differences.map((d) => ({
 ---
 
 <KSection id="differences" title={`Differences in this ${spec.noun}`} point={lead}>
-  <KDiffs items={items} label={`Differences found within the ${name} ${spec.noun}`} none={`No difference was found between this ${spec.noun}'s own figures by the rules in Methods.`} />
+  {
+    items.length === 0 ? (
+      <p class="k-diffs-none">No difference was found between this {spec.noun}'s own figures by the rules in <a href={methods}>Methods</a>.</p>
+    ) : (
+      <KDiffs items={items} label={`Differences found within the ${name} ${spec.noun}`} />
+    )
+  }
 </KSection>

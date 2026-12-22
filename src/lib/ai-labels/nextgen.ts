@@ -205,8 +205,8 @@ export const NEXTGEN: Label = {
     studies: [
       {
         id: 'nextgen-trials', name: 'No independent study found', about: 'Searched on 18 December 2026',
-        says: [{ text: 'On 18 December 2026 we searched PubMed, Europe PMC (which includes medRxiv preprints), and ClinicalTrials.gov, and ran one web search limited to the sites of JAMA Network, NEJM AI and JAMIA. We looked for NextGen Ambient Assist, NextGen ambient and NextGen Healthcare, and found no study. A report in HIT Consultant (28 November 2023) and a Nabla blog post (5 June 2024) say it runs on Nabla’s engine. A 2025 trial of Nabla’s own scribe is not a study of NextGen’s product. The only NextGen figures we found are the maker’s own, in an undated case study and a press release of 24 June 2024. We read all four on 18 December 2026.' }],
-        quiet: 'We found no 2026 source that confirms NextGen Ambient Assist still runs on Nabla’s engine. Studies of Nabla’s own scribe are not counted here. ClinicalTrials.gov was searched through a web search. PubMed was stopped after five queries because of a cookie notice. NEJM AI refused (403). The Nabla trial was read as an abstract only. A Research Square preprint was not read, because of robots.txt.',
+        says: [{ text: 'On 18 December 2026 we searched PubMed, Europe PMC (which includes medRxiv preprints), and ClinicalTrials.gov, and ran one web search limited to the sites of JAMA Network, NEJM AI and JAMIA. We looked for NextGen Ambient Assist, NextGen ambient and NextGen Healthcare, and found no study. HIT Consultant (28 November 2023) reported that Nabla’s technology “powers” it. A Nabla blog post (5 June 2024) says Nabla “has been integrated with” it since October 2023. A 2025 trial of Nabla’s own scribe is not a study of NextGen’s product. The only NextGen figures we found are the maker’s own, in an undated case study and a press release of 24 June 2024. We read all four on 18 December 2026.' }],
+        quiet: 'We found no 2026 source that confirms NextGen Ambient Assist still runs on Nabla’s engine. Studies of Nabla’s own scribe are not counted here. ClinicalTrials.gov was searched through a web search. PubMed was stopped after five queries because of a cookie notice. NEJM AI refused (403). A Research Square preprint was not read, because of robots.txt.',
       },
     ],
   },
@@ -218,7 +218,7 @@ export const NEXTGEN: Label = {
         rows: [
           { dt: 'What NextGen may do with it', dd: '“Business Associate may use or disclose PHI as necessary to perform the Services for, or on behalf of Covered Entity, as set forth in this BAA or in the Master Agreement between the Parties.”', at: 'BAA 2.1' },
           { dt: 'Training AI', dd: 'No training of “general-purpose machine learning or large language models” on it unless the clinic authorizes that in writing and the BAA permits it.', at: 'General terms 10.4' },
-          { dt: 'When the contract ends', dd: 'Thirty days to retrieve data, then NextGen deletes it. The BAA’s return or destroy applies to patient information, with protections kept where that is infeasible.', at: 'General terms 11.4, 11.5; BAA 5.3' },
+          { dt: 'When the contract ends', dd: 'Thirty days to retrieve data. NextGen then deletes it, except what the law or a legal hold requires; backups may keep it for a limited period. The terms give no date for the deletion. The BAA’s return or destroy applies to patient information, with protections kept where that is infeasible.', at: 'General terms 11.4, 11.5; BAA 5.3' },
         ],
       },
       {

@@ -29,7 +29,7 @@ export const NABLA: Label = {
     ],
     notified: NOTIFIED,
     rechecked: '2026-12-17',
-    log: [{ on: '2026-12-22', say: 'Corrected: the journal record of the OHSU trial lists a National Institutes of Health grant. Added: Nabla’s ranges for task load and work exhaustion in the UCLA trial just reach no change, doctors used it in 29.5% of visits, and data it keeps can stay under the BAA’s protections. And 1 smaller addition.' }],
+    log: [{ on: '2026-12-22', say: 'Corrected: for the OHSU trial, the study’s PubMed record lists a National Institutes of Health grant. Added: Nabla’s ranges for task load and work exhaustion in the UCLA trial just reach no change, doctors used it in 29.5% of visits, and data it keeps can stay under the BAA’s protections. And 1 smaller addition.' }],
   },
   party: 'Your clinic',
   user: [
@@ -151,7 +151,7 @@ export const NABLA: Label = {
           { lead: 'In the clinics.', text: 'Of 100 clinicians randomized, 83 were analyzed. Across 16,479 visits, they used an AI scribe in about a third. Notes were copied and pasted into the record system, as the tools were tested “without additional integration”. Total time in the health record fell about 5 minutes a day, for the two tools together. The trial compared the tools with each other and had no group without AI, so that drop is not a randomized result.' },
           { lead: 'Between them.', text: 'Abridge had higher usability scores, 78.5 against 73, and providers preferred it 3 to 1. Nabla had higher speech-recognition error rates.' },
         ],
-        quiet: 'We read the summary and the supplement, not the full paper. The summary does not name a funder; the journal record lists a National Institutes of Health grant (R01 LM014255).',
+        quiet: 'We read the summary and the supplement, not the full paper. The summary does not name a funder; the study’s PubMed record lists a National Institutes of Health grant (R01 LM014255).',
       },
     ],
   },

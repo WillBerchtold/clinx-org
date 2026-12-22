@@ -33,7 +33,7 @@ export const HEIDI: Label = {
     ],
     notified: NOTIFIED,
     rechecked: '2026-12-17',
-    log: [{ on: '2026-12-22', say: 'Corrected: the study’s abstract does not say that the 1.2 minutes are for each note, and it does name a funding source: “None”. The clinic agreement does speak of reporting a security breach, “promptly”, with no number of days. Added: 297 of the 902 clinicians did not use Heidi, Heidi goes on protecting data that cannot feasibly be returned, and other studies exist. And 2 smaller additions.' }],
+    log: [{ on: '2026-12-22', say: 'Corrected: the study’s abstract does not say that the 1.2 minutes are for each note, and it does state the main funding source: “None”. The clinic agreement does speak of reporting a security breach, “promptly”, with no number of days. Added: 297 of the 902 clinicians did not use Heidi, Heidi goes on protecting data that cannot feasibly be returned, and other studies exist. And 2 smaller additions.' }],
   },
   party: 'Your clinic',
   user: [
@@ -161,7 +161,7 @@ export const HEIDI: Label = {
     note: ['Sources: rows marked Section or Opening quote the ', { a: 'Heidi Terms of Use', href: TERMS }, ', U.S. page, with Heidi Health Corp. for U.S. users, under Delaware law. The date, 29 September 2026, is the page’s byline; the terms carry no date of their own. The rows marked BAA quote Heidi’s ', { a: 'business associate agreement', href: BAA }, ', with the same byline. The rows marked Clinic agreement quote Heidi’s ', { a: 'Clinic agreement, standard terms', href: 'https://www.heidihealth.com/en-us/legal/clinic-agreement-standard-t-c' }, ', with a byline of 8 July 2024. Neither document says which clinics are on which.'],
   },
   trials: {
-    point: 'Our searches of PubMed, PubMed Central and ClinicalTrials.gov on 17 December 2026 returned no randomized trial that names Heidi. They also returned smaller studies, most of them simulated, and three preprints by Heidi’s own staff. We do not describe them here.',
+    point: 'Our searches of PubMed, PubMed Central and ClinicalTrials.gov on 17 December 2026 returned no randomized trial that names Heidi. We also found smaller studies, most of them in simulated or scripted settings, and three preprints by Heidi’s own staff. We do not describe them here.',
     studies: [
       {
         id: 'boston', name: 'Boston', about: '902 clinicians in Boston',

@@ -149,7 +149,7 @@ export const SUNOH: Label = {
           {
             title: 'May amend the BAA to comply with the law', at: 'BAA, Amendment',
             words: ['Customer and eClinicalWorks mutually agree that ', { mark: 'eClinicalWorks may amend this Agreement from time to time' }, ' as is necessary for compliance with the requirements of the HIPAA Rules and any other applicable law.'],
-            note: 'The BAA also says that it “may not be amended or modified except by a writing signed by both Parties”. How the two fit is a legal question.',
+            note: 'The BAA also says that it “may not be amended or modified except by a writing signed by both Parties and identified as an amendment to this Agreement”. How the two fit is a legal question.',
           },
           {
             title: 'Sets Massachusetts law for the BAA', at: 'BAA, Governing Law',

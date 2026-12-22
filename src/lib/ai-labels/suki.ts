@@ -30,7 +30,7 @@ export const SUKI: Label = {
     ],
     notified: NOTIFIED,
     rechecked: '2026-12-17',
-    log: [{ on: '2026-12-22', say: 'Corrected: Suki’s BAA points to a time limit for reporting a breach, the federal rule’s 60 days. The terms say the BAA will permit the uses they set out, and those include training. And 3 smaller additions.' }, { on: '2026-12-18', say: 'Added what Suki’s business associate agreement says on breach reports, data use and return of data.' }],
+    log: [{ on: '2026-12-22', say: 'Corrected: Suki’s BAA points to the federal rule for reporting a breach: without unreasonable delay, and within 60 days of discovery. The terms say the BAA will permit the uses they set out, and those include training. And 3 smaller additions.' }, { on: '2026-12-18', say: 'Added what Suki’s business associate agreement says on breach reports, data use and return of data.' }],
   },
   party: 'Your clinic',
   user: [
@@ -128,7 +128,7 @@ export const SUKI: Label = {
           {
             id: 'tsa-10', title: 'Has the customer defend Suki, including over patient data it should not have shared', at: 'Services agreement 10',
             words: ['Customer will ', { mark: 'defend Suki' }, ' against any claim, demand, suit or proceeding made or brought by a third party: (i) alleging that any Customer Data infringes or misappropriates third party’s rights, including intellectual property rights, (ii) arising from use of the Suki Technology in violation of these Terms, an Order or applicable law'],
-            note: 'The list ends with a third case: a claim “that Customer improperly disclosed PHI to Suki”. Suki also promises a defense against infringement claims, as in the terms of service. This agreement gives no time for reporting a breach of patient data. It says a BAA is “incorporated herein”. Suki’s BAA, saved separately, says it serves “a Technology Services Agreement”, the title of this agreement. The BAA names no number of days of its own. It has Suki report breaches “as required at 45 CFR 164.410”, the federal rule, whose limit is 60 days.',
+            note: 'The list ends with a third case: a claim “that Customer improperly disclosed PHI to Suki”. Suki also promises a defense against infringement claims, as in the terms of service. This agreement gives no time for reporting a breach of patient data. It says a BAA is “incorporated herein”. Suki’s BAA, saved separately, says it serves “a Technology Services Agreement”, the title of this agreement. The BAA names no number of days of its own. It has Suki report breaches “as required at 45 CFR 164.410”. That federal rule says without unreasonable delay, and within 60 days of discovery.',
           },
         ],
       },
@@ -172,7 +172,7 @@ export const SUKI: Label = {
     note: ['The terms say the clinic “exclusively owns” its customer data. Suki’s BAA limits patient data to what the services require, Suki’s own management and legal duties and a few other listed uses, and does not mention training. The terms say the BAA “will permit Suki to use such information as set forth in this Agreement” (2.4), and their section 4.1 includes training. The BAA says it serves “a Technology Services Agreement”, the title of the 2022 agreement, and does not name these terms. Suki may also compile usage figures “for Suki’s internal use and other purposes”. Source: ', { a: 'Suki Terms of Service', href: TERMS }, ', sections 2, 4 and 8.'],
   },
   missing: {
-    looked: ['A date on the terms of service', 'Which customers are on the services agreement of 2022', 'In these terms or the BAA, a number of days for reporting a breach; the BAA points to the federal rule, whose limit is 60 days', 'In these terms, which courts hear a dispute, or any arbitration; Suki’s BAA has its own steps: talks between executives, then non-binding mediation, then courts in California'],
+    looked: ['A date on the terms of service', 'Which customers are on the services agreement of 2022', 'In these terms or the BAA, a number of days for reporting a breach; the BAA points to the federal rule: without unreasonable delay, and within 60 days', 'In these terms, which courts hear a dispute, or any arbitration; Suki’s BAA has its own steps: talks between executives, then non-binding mediation, then courts in California'],
     notYet: ['Its trust center: our saved copy holds only its title', 'Its order forms and statements of work, which set the fees', 'FDA status'],
   },
 };

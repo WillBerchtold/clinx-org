@@ -1,7 +1,9 @@
 ---
 /**
  * One state or territory in the pages on Medicaid's work rule: from when the rule can cost someone their
- * coverage there, and every health center in the latest file with its adult Medicaid patients, A to Z.
+ * coverage there, which months count, what meets the rule, what follows when nothing is shown, and every
+ * health center in the latest file with its adult Medicaid patients, A to Z. Printed, the page is a sheet
+ * for the front desk: src/styles/hc-work-rule.css leaves out the menus, the counts and the center list.
  * No center is ranked or set against another; a reader may sort the table. Every count and every sentence
  * on where the state stands comes from src/lib/hc-work-rule.ts.
  */
@@ -16,28 +18,35 @@ import KFacts from '../../../../components/kit/KFacts.astro';
 import KQuote from '../../../../components/kit/KQuote.astro';
 import KDownloads from '../../../../components/kit/KDownloads.astro';
 import KSideNav from '../../../../components/kit/KSideNav.astro';
+import WorkRuleText from '../../../../components/hc/WorkRuleText.astro';
+import '../../../../styles/hc-work-rule.css';
 import { sizeOf } from '../../../../lib/hc-hub';
 import { RECORDS_PATH, centersWord, formatDay } from '../../../../lib/hc-records';
 import {
   WORK_RULE_DATA,
   WORK_RULE_DOWNLOADS,
   WORK_RULE_PATH,
-  ageSentence,
   bites,
   centerRows,
+  checkSentence,
+  dateSentence,
   fileDay,
   kitSource,
+  laterStartSentence,
   latestYear,
+  monthsFinding,
+  ownPage,
   placeRows,
   placeWords,
   ruleStatus,
   saidBy,
   shareText,
+  signedStatementSentence,
   standing,
   stateSentence,
   workRuleFile,
 } from '../../../../lib/hc-work-rule';
-import { count } from '../../../../lib/kit';
+import { count, usd } from '../../../../lib/kit';
 import { HC_HOME, HC_NAME } from '../../../../lib/site';
 import { statePages } from '../../../../lib/state-pages';
 
@@ -58,17 +67,19 @@ const inPlace = where.startsWith('the ') ? 'there' : `in ${where}`;
 const stands = where.startsWith('the ') ? 'Where the rule stands' : `Where ${where} stands`;
 const reached = s.group !== 'not_required' && s.group !== 'outside';
 const broad = reached && s.group !== 'waiver';
-const old = ageSentence();
+const own = ownPage(s);
+const ownLabel = code === 'DC' ? 'The District’s own page' : 'The state’s own page';
 const records = { href: RECORDS_PATH, label: 'HRSA’s Uniform Data System, by health center', date: `${year} reports` };
+// Under a date stands the page it is from: the state's own, wherever that page gives it.
 const said =
-  s.quote && s.said_by === 'state'
-    ? { href: s.quote.url, label: s.quote.label, date: s.quote.day ? formatDay(s.quote.day) : `read on ${checked}` }
+  s.quote && (s.said_by === 'state' || s.group === 'no_pause')
+    ? { href: s.quote.url, label: s.quote.label, date: s.quote.day ? formatDay(s.quote.day) : `read ${checked}` }
     : kitSource(s.group === 'outside' ? 'cfr' : 'tracker');
 
 // A center whose line is empty has no number here, and says so in the table.
 const empty = rows.length - place.counted;
 const meaning = broad
-  ? 'That is the outer edge of who could be asked for proof, not a forecast of who loses coverage: many are excluded, and CMS expects most of the rest to meet the rule.'
+  ? 'The rule covers fewer people: this count takes in 18-year-olds, people 65 and older, and adults who have Medicaid for another reason, such as a disability. It is not a forecast of who loses coverage.'
   : reached
     ? 'The rule reaches only the ones in the state’s waiver program. HRSA’s file does not say how many that is.'
     : 'The work rule does not reach them.';
@@ -77,34 +88,39 @@ const counted = one
   : empty === 0
     ? `the ${rows.length} health centers ${inPlace}`
     : `the ${place.counted === 1 ? 'one health center' : `${place.counted} health centers`} ${inPlace} that gave a number`;
-const main =
+const seen = { figure: count(rows.reduce((sum, r) => sum + r.patients, 0)), say: `patients of every age and insurance were seen at ${one ? `the one health center ${inPlace}` : `the ${rows.length} health centers ${inPlace}`} in ${year}.`, source: records, calculated: !one };
+const adults =
   place.counted === 0
-    ? { figure: 'No entry', say: `for adult Medicaid patients in the ${year} ${one ? 'report of the one health center' : `reports of the ${rows.length} health centers`} ${inPlace}. The work rule does not reach them.`, source: records }
-    : {
-        figure: count(place.medicaid),
-        say: `adults on Medicaid were patients at ${counted} in ${year}. ${meaning}`,
-        source: records,
-        calculated: !one,
-      };
+    ? { figure: 'No entry', say: `for adult Medicaid patients in the ${year} ${one ? 'report of the one health center' : `reports of the ${rows.length} health centers`} ${inPlace}. ${meaning}`, source: records }
+    : { figure: count(place.medicaid), say: `adults on Medicaid were patients at ${counted} in ${year}. ${meaning}`, source: records, calculated: !one };
+// Where no adult Medicaid patient was reported, a large zero says nothing: every patient leads instead.
+const none = place.counted === 0 || place.medicaid === 0;
+const months = monthsFinding(s);
 const lead = {
-  main,
+  main: none ? seen : adults,
+  // The date, the months and the rule come first; the count comes last, and is the one left out of the printed sheet.
   rest: [
-    { figure: bites(s), say: reached ? (s.group === 'waiver' && !s.pause_end ? 'is how members of the waiver program meet the rule, by the state’s account.' : 'is when the rule can start to cost someone there their Medicaid.') : 'is where the rule stands there.', source: said },
-    place.share === null
-      ? { figure: count(rows.reduce((sum, r) => sum + r.patients, 0)), say: `patients of every age and insurance were seen there in ${year}.`, source: records, calculated: !one }
-      : { figure: shareText(place.share), say: `of all the patients ${place.counted === 1 ? 'of that health center' : 'of those health centers'} were adults on Medicaid.`, source: records, calculated: true },
-    ...(reached ? [{ figure: `${rule.hours} hours`, say: 'of work, school or community service in a month is what the rule asks for. Parents of a child 13 or younger, people who are pregnant or medically frail, and others do not have to show it.', source: kitSource('cfr') }] : []),
+    { figure: bites(s), say: dateSentence(s), source: said },
+    ...(months ? [{ ...months, source: { href: s.months!.url, label: s.months!.label, date: s.months!.day ? formatDay(s.months!.day) : `read ${checked}` } }] : []),
+    ...(reached ? [{ figure: `${rule.hours} hours`, say: `in a month of work, community service or a work program meets the rule. So does school at least half time, or ${usd(rule.income_usd * 100)} of household income in the month. The rule leaves out parents of a child 13 or younger, people who are pregnant or medically frail, and others, but the state may ask them to show that.`, source: kitSource('cfr') }] : []),
+    none
+      ? adults
+      : { figure: shareText(place.share!), say: `of all the patients ${place.counted === 1 ? 'of that health center' : 'of those health centers'} were adults on Medicaid.`, source: records, calculated: true },
   ],
 };
+const upper = (words: string): string => words.charAt(0).toUpperCase() + words.slice(1);
 
 const facts = [
   { label: 'Where it stands', value: standing(s) },
-  ...(s.start ? [{ label: 'Rule starts', value: formatDay(s.start) }] : []),
+  ...(s.group === 'no_pause' && s.start !== s.enforced ? [{ label: 'Rule starts', value: formatDay(s.start!) }] : []),
   ...(reached ? [{ label: 'Can cost coverage from', value: bites(s) }] : []),
-  ...(s.first ? [{ label: 'Who comes first', value: s.first }] : []),
+  ...(s.first ? [{ label: 'Who comes first', value: upper(s.first) }] : []),
+  ...(months ? [{ label: 'Checked for someone who applies', value: months.figure }, { label: 'Checked for a member', value: upper(s.months!.members) }] : []),
   { label: 'Who says so', value: saidBy(s) },
+  ...(own ? [{ label: ownLabel, value: own.label, href: own.url }] : []),
   { label: 'Checked on', value: checked },
 ];
+const notes = [s.note, laterStartSentence(s), signedStatementSentence(s)].filter((x): x is string => Boolean(x));
 const long = rows.length >= 12;
 const files = WORK_RULE_DOWNLOADS.filter((d) => d.name !== 'by-insurance.csv').map((d) => ({ href: `${WORK_RULE_DATA}${d.name}`, file: d.name, holds: d.what, date: formatDay(fileDay(d.name)), size: sizeOf(workRuleFile(d.name)) }));
 const here = Astro.url.pathname;
@@ -126,17 +142,33 @@ const others = statePages(code).filter((p) => p.href !== here);
     title={`Medicaid’s work rule in ${where}`}
     trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: 'Work rule', href: WORK_RULE_PATH }, { label: place.name }]}
     why={stateSentence(s)}
-    reader="Health center managers and board members"
-    use={reached ? 'use this page to find their own health center’s row, and the state’s date.' : 'use this page to find their own health center’s row.'}
+    reader={reached ? 'Health center managers and front desk staff' : 'Health center managers'}
+    use={reached ? 'use this page to find the state’s date, what meets the rule, and their own health center’s row.' : 'use this page to find their own health center’s row.'}
     updated={`${checked} for the rule, ${year} for the patients`}
     source={records}
     lead={lead}
   >
     <Fragment slot="next">
-      {old !== '' && <p class="k-note">{old}</p>}
-      <KActions label="Next steps" actions={[{ href: '#centers', label: one ? 'See the health center' : 'Find your health center' }, { href: `${WORK_RULE_PATH}#who`, label: 'Who does not have to show it' }]} />
+      <p class="k-note">{checkSentence()}</p>
+      <KActions
+        label="Next steps"
+        actions={[
+          { href: '#centers', label: one ? 'See the health center' : 'Find your health center' },
+          ...(reached ? [{ href: '#who', label: 'Who the rule leaves out' }] : []),
+          ...(own ? [{ href: own.url, label: ownLabel }] : []),
+        ]}
+      />
+      <p class="k-note wr-prints">This page prints as a sheet for the front desk.</p>
     </Fragment>
   </KHead>
+
+  <KSection id="rule" title={stands}>
+    <KFacts rows={facts} />
+    {notes.map((n) => <p class="k-note">{n}</p>)}
+    {s.quote && <KQuote words={[s.quote.words]} source={{ href: s.quote.url, label: s.quote.label, date: s.quote.day ? formatDay(s.quote.day) : `read ${checked}` }} />}
+  </KSection>
+
+  {reached && <WorkRuleText status={s} />}
 
   <KSection
     id="centers"
@@ -171,18 +203,12 @@ const others = statePages(code).filter((p) => p.href !== here);
     />
   </KSection>
 
-  <KSection id="rule" title={stands}>
-    <KFacts rows={facts} />
-    {s.note && <p class="k-note">{s.note}</p>}
-    {s.quote && <KQuote words={[s.quote.words]} source={{ href: s.quote.url, label: s.quote.label, date: s.quote.day ? formatDay(s.quote.day) : `read on ${checked}` }} />}
-  </KSection>
-
   <KSection id="count" title="Read the count with care">
     <div class="k-prose">
       {
         reached ? (
           <p>
-            The count takes in people the rule leaves out, and HRSA’s form does not tell them apart. It leaves out people who have both Medicare and Medicaid, whom the rule does not cover. The main page says <a href={`${WORK_RULE_PATH}#count`}>what the count holds</a> and <a href={`${WORK_RULE_PATH}#who`}>who is left out of the rule</a>.
+            The count takes in people the rule leaves out, and HRSA’s form does not tell them apart. It leaves out people who have both Medicare and Medicaid, whom the rule does not cover. The main page says <a href={`${WORK_RULE_PATH}#count`}>what the count holds</a> and this page says <a href="#who">who is left out of the rule</a>.
           </p>
         ) : (
           <p>
@@ -194,7 +220,7 @@ const others = statePages(code).filter((p) => p.href !== here);
         A health center is listed in the state of its main address, and its patients may come from other states.
         {empty > 0 && ` ${empty === 1 ? 'One health center' : `${empty} health centers`} here left the line for adult Medicaid patients empty. That is not a zero, and it is in no total.`}
       </p>
-      <p>This is general information, not advice on one person’s case. The state’s Medicaid agency decides who has to show what.</p>
+      <p>{!reached && 'This is general information, not advice on one person’s case. '}The state’s Medicaid agency decides who has to show what.</p>
     </div>
   </KSection>
 
@@ -207,8 +233,9 @@ const others = statePages(code).filter((p) => p.href !== here);
       {
         label: 'On this page',
         links: [
-          { href: '#centers', label: one ? 'The health center' : 'Health centers, A to Z' },
           { href: '#rule', label: stands },
+          ...(reached ? [{ href: '#who', label: 'What meets the rule' }, { href: '#not-shown', label: 'If it is not shown' }] : []),
+          { href: '#centers', label: one ? 'The health center' : 'Health centers, A to Z' },
           { href: '#count', label: 'Read the count with care' },
           { href: '#files', label: 'Downloads' },
         ],

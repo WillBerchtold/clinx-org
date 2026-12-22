@@ -4,7 +4,7 @@
  * states where the rule applies, and from when it can cost someone their coverage in each. The state is the
  * way in: the map and the table lead to a page for each state and territory with every health center there.
  * Every count comes from src/lib/hc-work-rule.ts; every sentence on where a state stands is made there from
- * the status file and the day the site is built.
+ * the status file, names the day it was checked, and does not ask what day it is.
  */
 import KPage from '../../../components/kit/KPage.astro';
 import KHead from '../../../components/kit/KHead.astro';
@@ -18,6 +18,7 @@ import KNoted from '../../../components/kit/KNoted.astro';
 import KQuote from '../../../components/kit/KQuote.astro';
 import KDownloads from '../../../components/kit/KDownloads.astro';
 import KSideNav from '../../../components/kit/KSideNav.astro';
+import WorkRuleText from '../../../components/hc/WorkRuleText.astro';
 import { atlasMapSvg, type MapTile } from '../../../lib/atlas-map';
 import { sizeOf } from '../../../lib/hc-hub';
 import { AREAS_PATH } from '../../../lib/hc-areas';
@@ -30,13 +31,16 @@ import {
   WORK_RULE_DOWNLOADS,
   WORK_RULE_PATH,
   adultsByInsurance,
-  ageSentence,
   bites,
+  checkSentence,
   fileDay,
+  fromTracker,
   insuranceYears,
   isBroad,
   kitSource,
   latestYear,
+  laterStartSummary,
+  lookBackSentence,
   namesOf,
   noPauseSentence,
   pauseByTracker,
@@ -58,7 +62,6 @@ const year = latestYear();
 const checked = formatDay(rule.checked);
 const end = formatDay(rule.pause_end);
 const income = usd(rule.income_usd * 100);
-const old = ageSentence();
 const records = { href: RECORDS_PATH, label: 'HRSA’s Uniform Data System, by health center', date: `${year} reports` };
 
 const broad = totalWhere((g) => isBroad(g));
@@ -71,18 +74,18 @@ const noEntry = all.centers - all.counted;
 const lead = {
   main: {
     figure: count(broad.medicaid),
-    say: `adults on Medicaid were patients at health centers in ${year} in the ${placesCount(broad.places)} where the rule applies broadly. That is the outer edge of who could be asked for proof. It is not a forecast of who loses coverage: many are excluded, and CMS expects most of the rest to meet the rule.`,
+    say: `adults on Medicaid were patients at health centers in ${year} in the ${placesCount(broad.places)} where the rule applies broadly. The rule covers fewer people: this count takes in 18-year-olds, people 65 and older, and adults who have Medicaid for another reason, such as a disability. HRSA’s form does not separate them. It is not a forecast of who loses coverage.`,
     source: records,
     calculated: true,
   },
   rest: [
     {
       figure: `${rule.hours} hours`,
-      say: `of work, school or community service in a month is what the rule asks for, or ${income} of income. Parents of a child 13 or younger, people who are pregnant or medically frail, and others do not have to show it.`,
+      say: `in a month of work, community service or a work program meets the rule. So does school at least half time, or ${income} of household income in the month. The rule leaves out parents of a child 13 or younger, people who are pregnant or medically frail, and others, but the state may ask them to show that.`,
       source: kitSource('cfr'),
     },
-    { figure: count(noPause.medicaid), say: `of those patients are in the ${placesCount(noPause.places)} not using the federal pause. ${noPauseSentence()}`, source: records, calculated: true },
-    { figure: count(putOff.medicaid), say: `are in the ${placesCount(putOff.places)} that put off ending anyone’s Medicaid over the rule through ${end}.`, source: records, calculated: true },
+    { figure: count(noPause.medicaid), say: `of those patients were in the ${placesCount(noPause.places)} not using the federal pause on ${checked}. ${noPauseSentence()}`, source: records, calculated: true },
+    { figure: count(putOff.medicaid), say: `were in the ${placesCount(putOff.places)} where the federal pause, or an approved later start, was due to keep anyone from losing Medicaid over the rule through ${end}.`, source: records, calculated: true },
   ],
 };
 
@@ -90,8 +93,8 @@ const places = placeRows();
 const tones: Record<RuleGroup, Pick<MapTile, 'tone' | 'shade'>> = {
   no_pause: { tone: 'has' },
   pause: { tone: 'has', shade: 'lines' },
-  delay: { tone: 'next' },
-  waiver: { tone: 'has', shade: 'dots' },
+  delay: { tone: 'has', shade: 'dots' },
+  waiver: { tone: 'next' },
   not_required: { tone: 'none' },
   outside: { tone: 'none' },
 };
@@ -142,15 +145,15 @@ const files = WORK_RULE_DOWNLOADS.map((d) => ({ href: `${WORK_RULE_DATA}${d.name
     title="Medicaid’s work rule at health centers"
     trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: 'Work rule' }]}
     why="Under a 2025 law, many adults have to show work, school or service to get Medicaid or keep it. When that can start to cost them their coverage depends on the state."
-    reader="Health center managers and board members, reporters and advocates"
+    reader="Health center managers, front desk staff, reporters and advocates"
     use="use this page to find a state’s date, then every health center there with its count of adult Medicaid patients."
     updated={`${checked} for the states, ${year} for the patients`}
     source={records}
     lead={lead}
   >
     <Fragment slot="next">
-      {old !== '' && <p class="k-note">{old}</p>}
-      <KActions label="Next steps" actions={[{ href: '#states', label: 'Find your state' }, { href: '#who', label: 'Who does not have to show it' }]} />
+      <p class="k-note">{checkSentence()}</p>
+      <KActions label="Next steps" actions={[{ href: '#states', label: 'Find your state' }, { href: '#who', label: 'Who the rule leaves out' }, { href: '#not-shown', label: 'What happens if it is not shown' }]} />
     </Fragment>
   </KHead>
 
@@ -161,14 +164,14 @@ const files = WORK_RULE_DOWNLOADS.map((d) => ({ href: `${WORK_RULE_DATA}${d.name
         legend={[
           { tone: 'has', label: 'No pause' },
           { tone: 'has', shade: 'lines', label: `Pause to ${end}` },
-          { tone: 'next', label: 'Start put off, with federal approval' },
-          { tone: 'has', shade: 'dots', label: 'Reaches only members of a waiver program' },
+          { tone: 'has', shade: 'dots', label: 'Start put off, with federal approval' },
+          { tone: 'next', label: 'Reaches only members of a waiver program' },
           { tone: 'none', label: 'Does not apply' },
         ]}
-        rest="Point at a state to see where it stands."
+        rest="Select a state to open its page."
         cards={cards}
       />
-      <Fragment slot="note">Checked on {checked} against <a href={sourceOf('tracker').url}>KFF’s tracker</a> and the states’ own pages. For {namesOf(byTracker)}, the pause is from KFF: the state’s own page did not mention it, said it was not settled, or could not be opened.</Fragment>
+      <Fragment slot="note">Checked on {checked} against <a href={sourceOf('tracker').url}>KFF’s tracker</a> and the states’ own pages. For {namesOf(byTracker)}, the pause is from KFF: the state’s own page did not mention it, said it was not settled, or could not be opened. That a state is not using the pause, or that the rule does not apply there, is from KFF. The table marks each of them (KFF).</Fragment>
     </KNoted>
     <KBar label="Narrow the table">
       <KFilter
@@ -190,7 +193,7 @@ const files = WORK_RULE_DOWNLOADS.map((d) => ({ href: `${WORK_RULE_DATA}${d.name
         { key: 'share', label: 'Share of all patients', sort: true },
       ]}
       rows={places.map((p) => ({
-        place: { text: p.name, href: p.path, sub: standing(p.status) },
+        place: { text: p.name, href: p.path, sub: `${standing(p.status)}${fromTracker(p.status) ? ' (KFF)' : ''}` },
         from: bites(p.status),
         medicaid: p.counted === 0 ? { text: 'No entry' } : { text: count(p.medicaid), value: p.medicaid },
         share: p.share === null ? { text: 'Not known' } : { text: shareText(p.share), value: Math.round(p.share * 10_000) / 100 },
@@ -201,38 +204,17 @@ const files = WORK_RULE_DOWNLOADS.map((d) => ({ href: `${WORK_RULE_DATA}${d.name
     />
   </KSection>
 
-  <KSection id="who" title="Who has to show it, and who does not" point="Where the rule applies, it covers people aged 19 to 64 who get Medicaid because their income is low, through the 2010 expansion or a waiver program like it. Someone who has Medicare, or who qualifies for Medicaid another way, is not covered by it.">
-    <div class="k-prose">
-      <p>A person meets it with any one of these, for at least one month before applying and at least one month between renewals. A state can ask for more months.</p>
-      <ul>
-        <li>{rule.hours} hours of work, community service or a work program, or a mix of them</li>
-        <li>At least half-time enrollment in an education program</li>
-        <li>Income of {income} or more in the month, which is {rule.hours} hours at the federal minimum wage. Seasonal workers can average six months.</li>
-      </ul>
-      <p>These people are left out of the rule altogether:</p>
-      <ul>
-        <li>Parents, guardians and family caregivers of a child 13 or younger, or of a person with a disability</li>
-        <li>People who are pregnant or have Medicaid after a birth</li>
-        <li>People who are medically frail, which takes in blindness, disability, a substance use disorder, a disabling mental disorder, and a serious or complex medical condition</li>
-        <li>American Indians and Alaska Natives</li>
-        <li>Former foster youth</li>
-        <li>Veterans with a disability rated as total</li>
-        <li>People already under the work rules of food assistance (SNAP), or meeting those of cash assistance (TANF)</li>
-        <li>People in a drug or alcohol treatment program</li>
-        <li>People in jail or prison. For three months after release, they count as meeting the rule.</li>
-      </ul>
-      <p>CMS’s own estimate is that 26 percent of the people it covers fall under one of the larger exclusions or a short-term hardship. Of the rest, it expects 12 percent not to meet the rule. It expects another 7 percent of the people who do meet it, or are excused, to lose coverage over paperwork. Those shares are for everyone in the Medicaid expansion, not for health center patients.</p>
-      <p>From <a href={sourceOf('cfr').url}>the federal code</a>, <a href={sourceOf('rule').url}>CMS’s rule of {formatDay(sourceOf('rule').day)}</a> and <a href={sourceOf('bulletin').url}>its bulletin of {formatDay(sourceOf('bulletin').day)}</a>. On 29 October 2026 a federal court set aside part of the rule, and <a href={sourceOf('letter').url}>CMS says</a> states need not carry that part out. This is general information, not advice on one person’s case.</p>
-    </div>
-  </KSection>
+  <WorkRuleText />
 
-  <KSection id="pause" title="What the pause does" point={`In a state that uses it, a person who has not shown they meet the rule is not refused or dropped for that reason, through ${end}.`}>
+  <KSection id="pause" title="What the pause does" point={`In a state that uses it, a person who has not shown they meet the rule is not refused or dropped for that reason while it lasts. The last day CMS allows is ${end}.`}>
     <KQuote
       words={['CMS is offering all states an optional “hold harmless” period through June 30, 2027, during which states that elect the option may suspend denials of eligibility and disenrollments when applicable individuals do not demonstrate compliance with community engagement.']}
       source={kitSource('letter')}
     />
     <div class="k-prose">
-      <p>The rule itself still starts. The state still has to check each person, and can still end coverage for another reason, such as income. CMS approves each state’s pause as part of a plan, and a state may stop before the last day.{delayed.length > 0 && ` ${namesOf(delayed)} ${delayed.length === 1 ? 'is different: it has' : 'are different: they have'} approval to start the rule later.`}</p>
+      <p>The rule itself still has effect. The state still has to check each person, and can still end coverage for another reason, such as income. CMS approves each state’s pause as part of a plan, and a state may stop before the last day.</p>
+      <p>{lookBackSentence()}</p>
+      <p>Some states asked for something else: to start the rule itself later. {laterStartSummary()}</p>
     </div>
   </KSection>
 
@@ -265,29 +247,18 @@ const files = WORK_RULE_DOWNLOADS.map((d) => ({ href: `${WORK_RULE_DATA}${d.name
     />
   </KSection>
 
-  <KSection id="forecasts" title="What others expect" point="ClinX makes no forecast. These two are the ones it opened and read, and both were made before the federal pause.">
-    <KTable
-      id="forecast-list"
-      title="Published estimates of people losing Medicaid under the rule"
-      columns={[
-        { key: 'who', label: 'Who made it' },
-        { key: 'says', label: 'What it says', kind: 'words' },
-        { key: 'about', label: 'Who it is about', kind: 'words' },
-      ]}
-      rows={[
-        {
-          who: { text: 'CMS, in its rule', href: sourceOf('rule').url, sub: formatDay(sourceOf('rule').day) },
-          says: '2.3 million fewer people enrolled in fiscal year 2027, then 3.1 to 3.3 million fewer in the years after',
-          about: 'Everyone in the Medicaid expansion, not health center patients',
-        },
-        {
-          who: { text: 'Commonwealth Fund', href: sourceOf('forecast').url, sub: formatDay(sourceOf('forecast').day) },
-          says: 'Nearly 2.8 million to nearly 5.6 million could lose coverage over five years, depending on how much proof a state finds on its own',
-          about: 'Adult health center patients, from 2023 reports and the bill as it stood in the House in May 2025, before the law passed',
-        },
-      ]}
-      source={{ href: '#sources', label: 'The documents, listed below' }}
-    />
+  <KSection id="expects" title="What CMS expects" point={`ClinX makes no forecast. These are CMS’s own estimates, from its rule of ${formatDay(sourceOf('rule').day)}, made before the federal pause. They are for everyone in the Medicaid expansion, not for health center patients.`}>
+    <div class="k-prose">
+      <p>CMS expects that:</p>
+      <ul>
+        <li>26 percent of the people the rule covers fall under one of the larger exclusions or a short-term hardship.</li>
+        <li>Of the rest, 12 percent do not meet the rule.</li>
+        <li>Of the people who do meet it, or are excused, 7 percent lose coverage over paperwork.</li>
+        <li>Together that is about 15 percent of everyone in the expansion.</li>
+        <li>In people, it is 2.3 million fewer enrolled in fiscal year 2027, then 3.1 to 3.3 million fewer in the years after.</li>
+      </ul>
+      <p>From <a href={sourceOf('rule').url}>CMS’s rule</a>.</p>
+    </div>
   </KSection>
 
   <KSection id="sources" title="Sources, with their dates">
@@ -317,11 +288,12 @@ const files = WORK_RULE_DOWNLOADS.map((d) => ({ href: `${WORK_RULE_DATA}${d.name
         label: 'On this page',
         links: [
           { href: '#states', label: 'Find your state' },
-          { href: '#who', label: 'Who has to show it' },
+          { href: '#who', label: 'Who the rule leaves out' },
+          { href: '#not-shown', label: 'If it is not shown' },
           { href: '#pause', label: 'What the pause does' },
           { href: '#count', label: 'What the count holds' },
           { href: '#since', label: 'Adults by insurance' },
-          { href: '#forecasts', label: 'What others expect' },
+          { href: '#expects', label: 'What CMS expects' },
           { href: '#sources', label: 'Sources' },
           { href: '#files', label: 'Downloads' },
         ],

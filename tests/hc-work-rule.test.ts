@@ -1,22 +1,32 @@
 import { readdirSync, readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { parseCsv } from '../src/lib/csv';
 import {
   ADULT_LINES,
-  CHECK_DAYS,
   GROUPS,
   MEDICAID_FIELD,
   WORK_RULE_DOWNLOADS,
   adultsByInsurance,
-  ageSentence,
   bites,
   centerRows,
-  checkAge,
+  checkSentence,
+  dateSentence,
+  fromTracker,
   insuranceYears,
   isBroad,
+  januarySentence,
+  laterStartSentence,
+  laterStartSummary,
+  lookBackSentence,
+  monthsFinding,
+  noPauseSentence,
+  ownPage,
+  pauseByTracker,
   placeRows,
   placesCount,
   ruleStatus,
+  saidBy,
+  signedStatementSentence,
   standing,
   stateSentence,
   statusOf,
@@ -101,8 +111,6 @@ describe('the counts, a second way', () => {
   });
 });
 
-const addDays = (day: string, n: number): string => new Date(Date.parse(`${day}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
-
 describe('where the rule stands', () => {
   const places = (group: string): number => ruleStatus().states.filter((s) => s.group === group).length;
 
@@ -119,18 +127,47 @@ describe('where the rule stands', () => {
     for (const s of ruleStatus().states) if (s.quote?.day) expect(s.quote.day <= ruleStatus().checked, s.state).toBe(true);
   });
 
-  it('speaks in the tense of the day the site is built', () => {
-    const ia = statusOf('IA');
-    expect(stateSentence(ia, '2026-11-30')).toMatch(/^Iowa is not using the federal pause .* From 1 December 2026,/);
-    expect(stateSentence(ia, '2026-12-01')).toMatch(/^Iowa is enforcing .* Since 1 December 2026,/);
-    const ri = statusOf('RI');
-    expect(stateSentence(ri, '2026-12-21')).toMatch(/The rule starts on 1 January 2027, but through 30 June 2027 the state is holding off/);
-    expect(stateSentence(ri, '2027-01-01')).toMatch(/The rule started on 1 January 2027, but/);
-    expect(stateSentence(ri, '2027-06-30')).toMatch(/is using the federal pause/);
-    expect(stateSentence(ri, '2027-07-01')).toMatch(/used the federal pause .* Since then/);
-    expect(stateSentence(statusOf('AK'), '2027-07-01')).toMatch(/That day has passed/);
-    expect(stateSentence(statusOf('DC'), '2026-12-21')).toMatch(/^The District of Columbia is using/);
-    for (const s of ruleStatus().states) for (const day of ['2026-12-21', '2027-03-01', '2028-01-01']) expect(stateSentence(s, day), s.state).not.toMatch(/undefined|null|—/);
+  it('says where each kind of place stood on the day it was checked', () => {
+    expect(stateSentence(statusOf('IA'))).toMatch(/^As of 21 December 2026, adults in Iowa .* from 1 December 2026 /);
+    expect(stateSentence(statusOf('RI'))).toMatch(/^On 21 December 2026 Rhode Island was using the federal pause .* asked to start the rule on 1 April 2027 instead of 1 January\. ClinX found no approval that day\.$/);
+    expect(stateSentence(statusOf('NJ'))).toMatch(/asked to start the rule on 1 July 2027 instead of 1 January/);
+    expect(stateSentence(statusOf('AZ'))).toMatch(/its own page said the request had not yet been approved/i);
+    for (const code of ['VA', 'NH']) expect(stateSentence(statusOf(code)), code).toMatch(/planned to use the federal pause .*, subject to federal approval/);
+    expect(stateSentence(statusOf('AK'))).toMatch(/had federal approval to put off .* asked about the month before\.$/);
+    expect(stateSentence(statusOf('DC'))).toMatch(/^On 21 December 2026 the District of Columbia was using/);
+    expect(noPauseSentence()).toBe('Iowa, Montana and Nebraska started in 2026; the first day in the other 8 is 1 January 2027.');
+    expect(lookBackSentence()).toContain('someone who applies in July 2027 has to show at least June 2027');
+  });
+
+  it('gives the months that count for every state with no pause, in the state’s own words', () => {
+    const none = ruleStatus().states.filter((s) => s.group === 'no_pause');
+    expect(none.map((s) => [s.state, s.months!.before]).sort()).toEqual([['AR', 1], ['IA', 1], ['ID', 3], ['IN', 3], ['MO', 1], ['MT', 1], ['ND', 1], ['NE', 1], ['OK', 1], ['SD', 1], ['UT', 1]]);
+    for (const s of none) {
+      expect(s.months!.words.length, s.state).toBeGreaterThan(0);
+      expect(s.first, s.state).toBeTruthy();
+      expect(ownPage(s)?.url, s.state).toMatch(/^https:/);
+      expect(dateSentence(s), s.state).toContain('Who comes first: ');
+    }
+    expect(monthsFinding(statusOf('IN'))).toMatchObject({ figure: 'The three months before', say: expect.stringContaining('that is October, November and December 2026.') });
+    expect(monthsFinding(statusOf('UT'))).toMatchObject({ figure: 'The month before', say: expect.stringContaining('that is December 2026.') });
+    expect(januarySentence()).toMatch(/December 2026 in Arkansas, .* and Utah; and on October, November and December 2026 in Idaho and Indiana\.$/);
+    expect(monthsFinding(statusOf('RI'))).toBeNull();
+  });
+
+  it('names the 18 places on MACPAC’s map whose request the pages did not already tell', () => {
+    const told = ruleStatus().states.filter((s) => laterStartSentence(s) !== '').map((s) => s.state).sort();
+    expect(told).toEqual(['CA', 'CO', 'DC', 'DE', 'HI', 'IL', 'MA', 'MD', 'ME', 'MI', 'NC', 'NM', 'NV', 'NY', 'OR', 'PA', 'VA', 'WA']);
+    expect(ruleStatus().later_start.states.filter((c) => !told.includes(c))).toEqual(['AK', 'NJ', 'RI']);
+    expect(laterStartSummary()).toMatch(/21 places.*Arizona is not on that list.*Alaska only\.$/);
+  });
+
+  it('names the seven states MACPAC says take no signed statement for medical frailty', () => {
+    expect(ruleStatus().states.filter((s) => signedStatementSentence(s) !== '').map((s) => s.state).sort()).toEqual(['AR', 'GA', 'HI', 'ID', 'IN', 'NC', 'OH']);
+  });
+
+  it('marks every standing that rests on KFF alone', () => {
+    expect(pauseByTracker().map((p) => p.code).sort()).toEqual(['AZ', 'CA', 'CO', 'DC', 'HI', 'KY', 'NH', 'NV', 'OH', 'WV']);
+    for (const s of ruleStatus().states) if (s.group === 'no_pause' || s.group === 'not_required') expect(fromTracker(s), s.state).toBe(true);
   });
 
   it('gives each place one standing and one day it bites', () => {
@@ -140,17 +177,51 @@ describe('where the rule stands', () => {
     expect([standing(statusOf('TX')), bites(statusOf('TX'))]).toEqual(['Rule does not apply', 'Does not apply']);
   });
 
-  it('says how old the check is once it is more than a week old', () => {
-    const { checked } = ruleStatus();
-    expect(checkAge(addDays(checked, CHECK_DAYS))).toBeNull();
-    expect(ageSentence(addDays(checked, CHECK_DAYS))).toBe('');
-    expect(checkAge(addDays(checked, CHECK_DAYS + 1))).toBe(CHECK_DAYS + 1);
-    expect(ageSentence(addDays(checked, 40))).toContain('40 days ago');
-  });
-
   it('counts places in words', () => {
     expect(placesCount(totalWhere((g) => isBroad(g)).places)).toBe('40 states and the District of Columbia');
     expect(placesCount(totalWhere((g) => g === 'no_pause').places)).toBe('11 states');
+  });
+});
+
+describe('a page built once stays true', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.resetModules();
+  });
+  type Loader = typeof import('../src/lib/hc-work-rule');
+  /** Every sentence the pages take from the loader, for every place, as built on the day the clock shows. */
+  const said = (m: Loader): string[] => [
+    m.checkSentence(),
+    m.noPauseSentence(),
+    m.januarySentence(),
+    m.lookBackSentence(),
+    m.laterStartSummary(),
+    ...m.ruleStatus().states.flatMap((s) => [m.stateSentence(s), m.dateSentence(s), m.laterStartSentence(s), m.signedStatementSentence(s), m.monthsFinding(s)?.say ?? '', m.bites(s), m.standing(s), m.saidBy(s), s.note ?? '', s.first ?? '']),
+    ...m.WORK_RULE_DOWNLOADS.map((d) => m.workRuleFile(d.name)),
+  ];
+
+  it('says the same on any day it is built', async () => {
+    const now = said(await import('../src/lib/hc-work-rule'));
+    for (const day of ['2026-12-21', '2026-12-30', '2027-01-02', '2027-07-02', '2028-03-01']) {
+      vi.useFakeTimers({ now: new Date(`${day}T12:00:00Z`), toFake: ['Date'] });
+      vi.resetModules();
+      expect(said(await import('../src/lib/hc-work-rule')), day).toEqual(now);
+      vi.useRealTimers();
+    }
+  });
+
+  it('asks nowhere what day it is', () => {
+    for (const file of ['src/lib/hc-work-rule.ts', 'src/components/hc/WorkRuleText.astro', 'src/pages/health-centers/work-rule/index.astro', 'src/pages/health-centers/work-rule/[st]/index.astro']) {
+      expect(readFileSync(file, 'utf8'), file).not.toMatch(/BUILD_DAY|new Date\(\)|Date\.now|lib\/freshness/);
+    }
+  });
+
+  it('uses no word that a later day makes false', () => {
+    const words = [checkSentence(), noPauseSentence(), ...ruleStatus().states.flatMap((s) => [stateSentence(s), dateSentence(s), laterStartSentence(s), saidBy(s), s.note ?? '', s.first ?? ''])];
+    for (const line of words) {
+      expect(line).not.toMatch(/\b(today|tomorrow|yesterday|now|currently|recently|soon|days ago|is using|are using|has started|have started|will|this (week|month|year)|next (week|month|year))\b/i);
+      expect(line).not.toMatch(/undefined|null|—/);
+    }
   });
 });
 

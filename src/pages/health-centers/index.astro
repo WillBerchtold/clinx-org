@@ -63,7 +63,7 @@ const parts = [
     anchor: 'work-rule',
     label: 'Work rule',
     title: 'Medicaid’s work rule, state by state',
-    say: 'When Medicaid’s work rule can start to cost people their coverage in each state, and how many adult Medicaid patients each health center there reported.',
+    say: 'When the rule can start to cost people coverage in each state, and how many adult Medicaid patients each health center reported.',
     facts: [
       { label: `${ruleYear} adult Medicaid patients, where it applies broadly`, value: ruleTotal.medicaid.toLocaleString('en-US') },
       { label: 'States not using the federal pause', value: String(totalWhere((g) => g === 'no_pause').places.length) },
@@ -90,10 +90,11 @@ const groupNote: Record<string, string> = {
   records: `Report years ${partCards()[0]!.facts[1]!.value}. HRSA’s latest file was refreshed on ${days.records}.`,
   medicare: `The rate and the factors from CMS’s rules and files, the cost reports from CMS’s file retrieved on ${costDay}, and the Medicaid fields read from each state’s own documents. Each file is dated as the Medicare and Medicaid page dates it.`,
 };
+/** The files of each part. The work rule's three-line table by insurance is on its own page and the Data page only. */
 const downloads = fileGroups().map((g) => ({
   title: g.id === 'medicare' ? 'Medicare and Medicaid' : g.title,
   note: groupNote[g.id] ?? `${g.day}.`,
-  files: g.files.map((f) => ({ href: f.href, file: f.name, holds: f.what, date: f.date ?? (g.id === 'medicare' ? (medicareDay[f.name] ?? costDay) : groupDay[g.id]!), size: sizeOf(f.text) })),
+  files: g.files.filter((f) => f.name !== 'by-insurance.csv').map((f) => ({ href: f.href, file: f.name, holds: f.what, date: f.date ?? (g.id === 'medicare' ? (medicareDay[f.name] ?? costDay) : groupDay[g.id]!), size: sizeOf(f.text) })),
 }));
 // Every Medicare file must have its own day.
 if (MEDICARE_DOWNLOADS.some((d) => !medicareDay[d.name])) throw new Error('A Medicare download has no day on the health centers page');

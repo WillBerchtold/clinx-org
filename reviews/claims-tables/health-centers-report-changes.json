@@ -1,0 +1,368 @@
+{
+  "template": "health-centers/report-changes/index",
+  "covers": [
+    "/health-centers/report-changes/"
+  ],
+  "pages": [
+    "/health-centers/report-changes/"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "page": "/health-centers/report-changes/",
+      "text": "Since 2021, at least 1 in 11 lines of the health center report ended or changed what they count",
+      "source": "src/lib/hc-report-changes.ts (tally), from src/data/health-centers/records/lines.csv (the list of fields in HRSA’s yearly workbooks for 2021 to 2025, copied 16 November 2026); src/data/health-centers/report-changes/readings.json",
+      "check": "18 ended + 20 not the same count = 38 of 395 lines, 9.6%, or 1 in 10.4. One in 11 is 35.9 lines. The page stops the build when 38 × 11 falls under 395. “At least”: 22 lines that can be read either way and 15 lines with a break that their words do not show are not in it. tests/hc-report-changes.test.ts counts it a second time from lines.csv, sharing only the CSV reader with the loader."
+    },
+    {
+      "id": "C2",
+      "page": "/health-centers/report-changes/",
+      "text": "Every federally funded health center files the same yearly report with HRSA, the agency that funds it. Its lines decide what anyone can know about health centers. This page sets HRSA’s own files for 2021 to 2025 side by side and says which lines can be compared across years. New words do not always mean a new count, so ClinX read every change and gives its reason.",
+      "source": "src/data/health-centers/records/lines.csv (the list of fields in HRSA’s yearly workbooks for 2021 to 2025, copied 16 November 2026); src/data/health-centers/report-changes/readings.json",
+      "check": "Five workbooks, one for each year. Every change of words has a reading with a reason in readings.json, and a change without one stops the build. “Its lines decide” is ClinX’s own remark, narrowed by the section on what the page cannot tell."
+    },
+    {
+      "id": "C3",
+      "page": "/health-centers/report-changes/",
+      "text": "of 395 lines in the 2021 report kept their words in every year to 2025. That does not prove they count the same thing. HRSA’s manuals change what goes on at least 15 of them, and the day for taking a patient’s age moved too.",
+      "source": "src/lib/hc-report-changes.ts (quietLines, ageDay); HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201, pages 76, 84 to 86, 93 and 174; HRSA 2023 UDS Manual, as filed with OMB in 2024: https://www.reginfo.gov/public/do/DownloadDocument?objectID=141230401, pages 30 and 84 to 86; HRSA 2020 UDS Manual, as filed with OMB in September 2020: https://www.reginfo.gov/public/do/DownloadDocument?objectID=104290901",
+      "check": "275 of 395: 395 − 102 − 18. The 15 are Table 6B lines 7, 8 and 9 (page 93), Table 9E line 3 (page 174), and Table 6A lines 3, 4a, 7, 8, 9, 10, 12, 15, 16, 18 and 20d, whose diagnosis codes differ between the 2023 and 2025 manuals. Each has the same words in all five files. The rows that rest on the 2020 manual are not counted. tests/hc-report-changes.test.ts counts it a second time from lines.csv, sharing only the CSV reader with the loader."
+    },
+    {
+      "id": "C4",
+      "page": "/health-centers/report-changes/",
+      "text": "lines got new words. By ClinX’s reading, the new words are only a new label on 60 of them and can be read either way on 22. The other 20 do not count the same thing any more.",
+      "source": "src/lib/hc-report-changes.ts (tally), src/data/health-centers/report-changes/readings.json",
+      "check": "102 = 60 + 22 + 20. A line reworded more than once is counted once, under the reading that changes the count most. It speaks of the words: some lines with only a new label had their codes changed too, and stand in the table of breaks that the words do not show. tests/hc-report-changes.test.ts counts it a second time from lines.csv, sharing only the CSV reader with the loader."
+    },
+    {
+      "id": "C5",
+      "page": "/health-centers/report-changes/",
+      "text": "lines ended: 3 after 2021, 10 after 2022 and 5 after 2024. The last five all held COVID-19 money.",
+      "source": "src/lib/hc-report-changes.ts (changes, kind ended)",
+      "check": "18: Health IT 1d, 1e, 7; Table 7 1a, 1b1, 1b2, 1c, 1d, 1e, 1f, 1g and 2a, Table 9D 8c; Table 9E 1l, 1m, 1n, 1p, 3b. The five held the H8C, H8D, H8E and H8G awards and the Provider Relief Fund by their titles. tests/hc-report-changes.test.ts counts it a second time from lines.csv, sharing only the CSV reader with the loader."
+    },
+    {
+      "id": "C6",
+      "page": "/health-centers/report-changes/",
+      "text": "lines are new since 2021, so they have no earlier years to compare. 94 of them are in Table 7, which now splits health outcomes by many more groups of patients.",
+      "source": "src/lib/hc-report-changes.ts (changes, kind new)",
+      "check": "116 = 2 in 2022, 108 in 2023, 1 in 2024 and 5 in 2025. Table 9E line 1p2 moved and is not among them. tests/hc-report-changes.test.ts counts it a second time from lines.csv, sharing only the CSV reader with the loader."
+    },
+    {
+      "id": "C7",
+      "page": "/health-centers/report-changes/",
+      "text": "Every line of Table 3A, on age and sex, kept its words. No line of Table 3B, on race, ethnicity and language, did. In Table 7, on health outcomes, one of 22 did.",
+      "source": "src/lib/hc-report-changes.ts (byTable)",
+      "check": "Table 3A 39 of 39, Table 3B 0 of 11, Table 7 1 of 22. The page stops the build when one of the three stops being true."
+    },
+    {
+      "id": "C8",
+      "page": "/health-centers/report-changes/",
+      "text": "Table 7 Health outcomes and disparities 22 1 12 11 9 94",
+      "source": "src/lib/hc-report-changes.ts (tally)",
+      "check": "One row of the table, standing for all 13. Same + new words + ended = the lines of 2021 in each row, and the columns add up to 395, 275, 102, 20, 18 and 116. tests/hc-report-changes.test.ts counts it a second time from lines.csv, sharing only the CSV reader with the loader."
+    },
+    {
+      "id": "C9",
+      "page": "/health-centers/report-changes/",
+      "text": "2023 493 108 10 31 25",
+      "source": "src/lib/hc-report-changes.ts (steps)",
+      "check": "One row of the table, standing for all four. 394 + 108 new − 10 ended + 1 moved = 493. tests/hc-report-changes.test.ts counts it a second time from lines.csv, sharing only the CSV reader with the loader."
+    },
+    {
+      "id": "C10",
+      "page": "/health-centers/report-changes/",
+      "text": "One line moved. In 2023 “Other COVID-19-Related Funding from BPHC” went from line 1p of Table 9E to line 1p2, and line 1p took money for vaccination. It is not counted as new.",
+      "source": "src/data/health-centers/records/lines.csv (the list of fields in HRSA’s yearly workbooks for 2021 to 2025, copied 16 November 2026)",
+      "check": "t9e_l1p in 2022 and t9e_l1p2 in 2023 have the same title; t9e_l1p in 2023 is “Expanding COVID-19 Vaccination (ECV)”. tests/hc-report-changes.test.ts counts it a second time from lines.csv, sharing only the CSV reader with the loader."
+    },
+    {
+      "id": "C11",
+      "page": "/health-centers/report-changes/",
+      "text": "Compare years on one side of a break only. A rise or fall across it can come from the new words alone.",
+      "source": "ClinX’s own advice",
+      "check": "It says can, not does: the page says elsewhere that it cannot tell how much a change moved a count."
+    },
+    {
+      "id": "C12",
+      "page": "/health-centers/report-changes/",
+      "text": "10 of the 20 lines from 2021 are here for their column on diabetes alone. ClinX found no such break in their other columns, though the new words over some of them are open to two readings.",
+      "source": "src/lib/hc-report-changes.ts (fates); src/data/health-centers/report-changes/readings.json",
+      "check": "Ten Table 7 lines whose only reading of “not the same count” is the 2025 heading of the diabetes column. The eleventh Table 7 line, 2b2, broke in its title in 2023 too. Their columns for the number of records (2022) and for ages (2023) are “can be read either way”. tests/hc-report-changes.test.ts counts it a second time from lines.csv, sharing only the CSV reader with the loader."
+    },
+    {
+      "id": "C13",
+      "page": "/health-centers/report-changes/",
+      "text": "MEASURE: Percentage of patients 50 through 74 years of age who … MEASURE: Percentage of patients 46 through 75 years of age who …",
+      "source": "src/data/health-centers/records/lines.csv (the list of fields in HRSA’s yearly workbooks for 2021 to 2025, copied 16 November 2026)",
+      "check": "t6b_l19 in 2022 and 2023, cut to the part that changed by the page’s own rule. One row of the table, standing for all 15: each side is cut from HRSA’s title or heading, and the test finds each piece in the full words."
+    },
+    {
+      "id": "C14",
+      "page": "/health-centers/report-changes/",
+      "text": "Colorectal cancer screening Table 6B, line 19 Between 2022 and 2023 HRSA lowered the first age from 50 to 45 (2023 manual, page 92). The title says 46 because age is now taken at the end of the year.",
+      "source": "HRSA 2023 UDS Manual, as filed with OMB in 2024: https://www.reginfo.gov/public/do/DownloadDocument?objectID=141230401, page 92; HRSA 2020 UDS Manual, as filed with OMB in September 2020: https://www.reginfo.gov/public/do/DownloadDocument?objectID=104290901",
+      "check": "Page 92: “changed the denominator age from 50–75 to 45–75”. The birth dates printed in the manuals: 2 January 1945 to 1 January 1970 for 2020, which is 25 years of birth, and 1 January 1948 to 31 December 1977 for 2023, which is 30 years, or ages 46 to 75 on 31 December."
+    },
+    {
+      "id": "C15",
+      "page": "/health-centers/report-changes/",
+      "text": "Other Pacific Islander patients Table 3B, line 2b Between 2022 and 2023 Guamanian or Chamorro patients and Samoan patients got lines of their own, 2c and 2d. The total on line 2 still has them all. Other Pacific Islander The same title",
+      "source": "src/data/health-centers/records/lines.csv (the list of fields in HRSA’s yearly workbooks for 2021 to 2025, copied 16 November 2026)",
+      "check": "t3b_l2b has the title “Other Pacific Islander” in every year; t3b_l2c and t3b_l2d are new in 2023, and line 2 became the sum. The heading of the line got new words that year, and that is not what shows the break."
+    },
+    {
+      "id": "C16",
+      "page": "/health-centers/report-changes/",
+      "text": "Medicine to prevent HIV (PrEP) Table 6A, line 21e Between 2024 and 2025 “Management of all patients on PrEP” became “prescribing and management”. HRSA’s 2023 manual says there is no code for this (page 82). Its 2025 manual names one, Z29.81 (page 81), which may have come in 2024.",
+      "source": "HRSA 2023 UDS Manual, as filed with OMB in 2024: https://www.reginfo.gov/public/do/DownloadDocument?objectID=141230401, page 82; HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201, page 81; src/data/health-centers/records/lines.csv (the list of fields in HRSA’s yearly workbooks for 2021 to 2025, copied 16 November 2026)",
+      "check": "2023: “There are no codes specifically for this.” 2025: “ICD-10-CM code Z29.81 should be used to identify PrEP prescribing and management for health center patients.” The 2024 manual has not been read, so the page says that it may have come in 2024."
+    },
+    {
+      "id": "C17",
+      "page": "/health-centers/report-changes/",
+      "text": "COVID-19 money, total Table 9E, line 1q Between 2024 and 2025 The line is a sum, and lines 1l, 1m and 1n, which ended, are no longer in it.",
+      "source": "src/data/health-centers/records/lines.csv (the list of fields in HRSA’s yearly workbooks for 2021 to 2025, copied 16 November 2026)",
+      "check": "The title went from “Sum of Lines 1l through 1p2” to “Sum of Lines 1o + 1p2”. Line 1p ended too, but its money is on line 1p2, which is in the sum."
+    },
+    {
+      "id": "C18",
+      "page": "/health-centers/report-changes/",
+      "text": "The old heading named a sample of charts or a full count. HRSA’s 2020 manual allowed a sample of 70 charts, and its 2023 manual says that is “no longer available” (page 199). No document ClinX holds gives the year. After 2021 fewer health centers reported exactly 70 records, but some still did.",
+      "source": "HRSA 2020 UDS Manual, as filed with OMB in September 2020: https://www.reginfo.gov/public/do/DownloadDocument?objectID=104290901; HRSA 2023 UDS Manual, as filed with OMB in 2024: https://www.reginfo.gov/public/do/DownloadDocument?objectID=141230401, page 199; src/data/health-centers/records/centers/",
+      "check": "The reason for the 2022 heading of Table 6B, which leaves twelve lines at “can be read either way”. Health centers with exactly 70 in column b on at least one of the twelve: 101 in 2021, then 34, 26, 24 and 15. The page prints no count. tests/hc-report-changes.test.ts counts it a second time from lines.csv, sharing only the CSV reader with the loader."
+    },
+    {
+      "id": "C19",
+      "page": "/health-centers/report-changes/",
+      "text": "Diabetes control Table 7, 105 lines Between 2024 and 2025 A second lab measure can count now, the glucose management indicator (2025 manual, page 129).",
+      "source": "src/data/health-centers/records/lines.csv (the list of fields in HRSA’s yearly workbooks for 2021 to 2025, copied 16 November 2026); HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201, page 129",
+      "check": "105 lines of Table 7 have the new heading of column 3f in 2025. The manual: the measure “has been updated to a glycemic status assessment (hemoglobin A1c [HbA1c] or glucose management indicator [GMI])”."
+    },
+    {
+      "id": "C20",
+      "page": "/health-centers/report-changes/",
+      "text": "These are ClinX’s readings of the words, not HRSA’s. HRSA’s 2025 manual says of the form with the questions on opioid medication (page 210): “There are no key changes to this form.” Yet the first question went from providers who “treat” to providers who “are eligible to treat”, and a provider can be eligible and treat no one.",
+      "source": "HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201, page 210; src/data/health-centers/records/lines.csv (the list of fields in HRSA’s yearly workbooks for 2021 to 2025, copied 16 November 2026) (ode, question 1a, 2024 and 2025)",
+      "check": "The quoted sentence is on page 210 under Appendix E, Other Data Elements. Both titles are HRSA’s. The last clause is ClinX’s own reasoning."
+    },
+    {
+      "id": "C21",
+      "page": "/health-centers/report-changes/",
+      "text": "First prenatal visit, by trimester Table 6B, lines 7 to 9 Between 2024 and 2025 HRSA updated how the trimester of the first visit is set (2025 manual, page 93).",
+      "source": "HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201, page 93",
+      "check": "“Determination for trimester of entry has been updated to last menstrual period or when the prenatal care patient was clinically determined to have been in their first trimester based on documented estimated date of delivery (EDD).”"
+    },
+    {
+      "id": "C22",
+      "page": "/health-centers/report-changes/",
+      "text": "Diagnoses, by code Table 6A, lines 3, 4a, 7 to 10, 12, 15, 16, 18 and 20d Between 2023 and 2025 HRSA changed the diagnosis codes that count (2025 manual, pages 76 and 84 to 86).",
+      "source": "HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201, pages 76 and 84 to 86; HRSA 2023 UDS Manual, as filed with OMB in 2024: https://www.reginfo.gov/public/do/DownloadDocument?objectID=141230401, pages 84 and 85",
+      "check": "Page 76: “Some diagnosis and service codes have been updated.” The codes of both manuals were laid side by side: 3 lost Z86.15 and Z22.7 and gained B90-, J65 and P37.0; 4a lost B17.0 and O98.4-; 7 gained D24.-; 8 leaves out R87.615 and R87.616; 9 leaves out O24.4- where it left out O24.41-; 10 gained Q24-; 12 gained H01.13- and L20.89 and lost L58-; 15 gained H72-; 16 gained Q86-; 18 gained K70-; the list of 20d changed."
+    },
+    {
+      "id": "C23",
+      "page": "/health-centers/report-changes/",
+      "text": "Tests and services, by code Table 6A, lines 21 to 21d, 22, 23, 24b and 26c Between 2023 and 2025 HRSA changed the codes that count (2025 manual, pages 76, 86 and 87).",
+      "source": "HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201, pages 76, 86 and 87; HRSA 2023 UDS Manual, as filed with OMB in 2024: https://www.reginfo.gov/public/do/DownloadDocument?objectID=141230401, pages 86 and 87",
+      "check": "The same comparison for the lines on services. These lines got a new column heading in 2022, so they are not among the 15 with the same words."
+    },
+    {
+      "id": "C24",
+      "page": "/health-centers/report-changes/",
+      "text": "Vaccines, and flu vaccine Table 6A, lines 24 and 24a Between 2023 and 2025 Nine codes, among them those for hepatitis A vaccine, stand on line 24 in the 2023 manual and on line 24a, the flu line, in the 2025 manual. Other codes changed too (page 87 of both manuals).",
+      "source": "HRSA 2023 UDS Manual, as filed with OMB in 2024: https://www.reginfo.gov/public/do/DownloadDocument?objectID=141230401, page 87; HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201, page 87",
+      "check": "90632, 90633, 90634, 90636 and 90644 to 90648 are nine codes. The 2026 form has them on line 24 again."
+    },
+    {
+      "id": "C25",
+      "page": "/health-centers/report-changes/",
+      "text": "Depression screening Table 6B, line 21 Between HRSA’s 2020 and 2023 manuals, so it may lie before 2021 Follow-up counts up to two days after the visit, not only on the day (2023 manual, page 92).",
+      "source": "HRSA 2020 UDS Manual, as filed with OMB in September 2020: https://www.reginfo.gov/public/do/DownloadDocument?objectID=104290901; HRSA 2023 UDS Manual, as filed with OMB in 2024: https://www.reginfo.gov/public/do/DownloadDocument?objectID=141230401, page 92",
+      "check": "2020: “had a follow-up plan documented on the date of the visit”. 2023: “follow-up up to two days after the date of the visit”. Not in any count."
+    },
+    {
+      "id": "C26",
+      "page": "/health-centers/report-changes/",
+      "text": "Statins for patients at risk of heart disease Table 6B, line 17a Between HRSA’s 2020 and 2023 manuals, so it may lie before 2021 A diagnosis of heart disease must be active, and a pregnancy no longer leaves a patient out (2023 manual, page 92).",
+      "source": "HRSA 2020 UDS Manual, as filed with OMB in September 2020: https://www.reginfo.gov/public/do/DownloadDocument?objectID=104290901; HRSA 2023 UDS Manual, as filed with OMB in 2024: https://www.reginfo.gov/public/do/DownloadDocument?objectID=141230401, page 92",
+      "check": "2020: “previously diagnosed with or currently have an active diagnosis”. 2023: “now requiring active diagnosis of ASCVD. Patients who have diagnosis of pregnancy are no longer excluded from the denominator”. Not in any count."
+    },
+    {
+      "id": "C27",
+      "page": "/health-centers/report-changes/",
+      "text": "Tobacco screening Table 6B, line 14a Between HRSA’s 2020 and 2023 manuals, so it may lie before 2021 E-cigarettes count as tobacco (2023 manual, page 92).",
+      "source": "HRSA 2020 UDS Manual, as filed with OMB in September 2020: https://www.reginfo.gov/public/do/DownloadDocument?objectID=104290901; HRSA 2023 UDS Manual, as filed with OMB in 2024: https://www.reginfo.gov/public/do/DownloadDocument?objectID=141230401, page 92",
+      "check": "2020: e-cigarettes “are not currently classified as tobacco”. 2023: “now considers e-cigarette use as tobacco use”. Not in any count."
+    },
+    {
+      "id": "C28",
+      "page": "/health-centers/report-changes/",
+      "text": "Money for vaccination, on line 1p in 2024, is reported here in 2025 (2025 manual, page 174).",
+      "source": "HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201, page 174",
+      "check": "“Funding for Expanding COVID-19 Vaccination (ECV) (activity code H8G) previously reported on line 1p is to now be reported on line 1p2”."
+    },
+    {
+      "id": "C29",
+      "page": "/health-centers/report-changes/",
+      "text": "What is left of the Provider Relief Fund, on line 3b in 2024, is reported here in 2025 (2025 manual, page 174).",
+      "source": "HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201, page 174",
+      "check": "“Any remaining Provider Relief Funds are to be reported on Line 3, Other Federal Grants.”"
+    },
+    {
+      "id": "C30",
+      "page": "/health-centers/report-changes/",
+      "text": "The quality measures follow national definitions that are updated every year. HRSA’s 2025 manual says those of Tables 6B and 7 were revised to match (pages 93 and 129).",
+      "source": "HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201, pages 93 and 129",
+      "check": "Both pages: the specifications “have been revised to align with the CMS eCQMs”, the current version for the year."
+    },
+    {
+      "id": "C31",
+      "page": "/health-centers/report-changes/",
+      "text": "The day for taking a patient’s age moved too, with no new words: 30 June in HRSA’s 2020 manual, 31 December in its 2023 manual (page 30). The figures point to 2022, as Patients by year shows.",
+      "source": "HRSA 2020 UDS Manual, as filed with OMB in September 2020: https://www.reginfo.gov/public/do/DownloadDocument?objectID=104290901, Tables 3A and 4; HRSA 2023 UDS Manual, as filed with OMB in 2024: https://www.reginfo.gov/public/do/DownloadDocument?objectID=141230401, pages 30 and 41; /health-centers/patients/, its section on method",
+      "check": "2020: “Use the individual’s age on June 30 of the reporting period.” 2023: “Use the individual’s age on December 31, 2023.” The patients page shows how patients under 1 and aged 1 shift from 2021 to 2022."
+    },
+    {
+      "id": "C32",
+      "page": "/health-centers/report-changes/",
+      "text": "The list is not complete. ClinX has read HRSA’s manuals for 2020, 2023 and 2025, not those for 2021, 2022 and 2024.",
+      "source": "src/data/health-centers/report-changes/documents.json",
+      "check": "The three manuals are the ones filed with OMB that ClinX holds."
+    },
+    {
+      "id": "C33",
+      "page": "/health-centers/report-changes/",
+      "text": "Line 26 of Table 4 is now called “Total Residents of Public Housing”. The manual still counts every patient of a site in or next to public housing, resident or not (page 47).",
+      "source": "src/data/health-centers/records/lines.csv (the list of fields in HRSA’s yearly workbooks for 2021 to 2025, copied 16 November 2026) (t4_l26, 2025); HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201, page 47",
+      "check": "“report all patients seen at a service delivery site located in or immediately accessible to public housing, regardless of whether the patients are residents of public housing”."
+    },
+    {
+      "id": "C34",
+      "page": "/health-centers/report-changes/",
+      "text": "Table 7, line 2a Last in the 2022 report Asian patients who are not Hispanic or Latino/a From 2023 seven Asian groups have a line each, and no line adds them up.",
+      "source": "src/data/health-centers/records/lines.csv (the list of fields in HRSA’s yearly workbooks for 2021 to 2025, copied 16 November 2026) (t7)",
+      "check": "One row of the table, standing for all 11, which hold the 18 ended lines: 3 + 8 + 1 + 1 + 5. No line of Table 7 in 2023, 2024 or 2025 has a title for all Asian patients. tests/hc-report-changes.test.ts counts it a second time from lines.csv, sharing only the CSV reader with the loader."
+    },
+    {
+      "id": "C35",
+      "page": "/health-centers/report-changes/",
+      "text": "HRSA’s 2025 manual gives a reason for four of the five COVID-19 lines: “Funding is no longer available” (page 174). Its 2023 manual gives one for line 8c of Table 9D: the deadlines for claims to the COVID-19 program for uninsured patients had passed in March and April 2022 (page 158). It also says that Table 7 was “updated to include sub-categories” of patients (page 125), and nine of its lines ended that year. ClinX found no reason for the three health IT questions that ended after 2021.",
+      "source": "HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201, page 174; HRSA 2023 UDS Manual, as filed with OMB in 2024: https://www.reginfo.gov/public/do/DownloadDocument?objectID=141230401, pages 125 and 158",
+      "check": "2025: lines 1l, 1m, 1n and 3b. 2023, page 158: line 8c “has been removed because the deadlines for COVID-19 testing and treatment claims submissions ended on March 22, 2022, and vaccine administration claims ended on April 5, 2022.” Page 125: “This table has been updated to include sub-categories for Asian and Other Pacific Islander”. 3 + 10 + 5 = 18: every line that ended is in this paragraph."
+    },
+    {
+      "id": "C36",
+      "page": "/health-centers/report-changes/",
+      "text": "HRSA also took two sets of lines out of Table 3B: patients by sexual orientation (lines 13 to 19) and patients by gender identity (lines 20 to 26). The 2023 manual prints them (pages 34 and 40), and the 2025 manual says they “are no longer to be reported” (page 29). HRSA’s statement to the White House budget office for the 2025 report says, under Table 3B: “Data elements related to sexual orientation and gender identity will be removed to align with Administration priorities.” None of the five yearly files has these lines, not even those for the years before, so this page cannot show what was reported on them.",
+      "source": "HRSA 2023 UDS Manual, as filed with OMB in 2024: https://www.reginfo.gov/public/do/DownloadDocument?objectID=141230401, pages 34 and 40; HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201, page 29; HRSA, Supporting Statement A for the 2025 report: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159238602, under “Update to Table 3B”; src/data/health-centers/report-changes/hrsa-list.csv; src/data/health-centers/records/lines.csv (the list of fields in HRSA’s yearly workbooks for 2021 to 2025, copied 16 November 2026)",
+      "check": "The sentence is quoted whole. HRSA’s 2024 list of removed fields has 16 for Table 3B, lines 13 to 26, and lines.csv has no such field for any year. tests/hc-report-changes.test.ts counts it a second time from lines.csv, sharing only the CSV reader with the loader."
+    },
+    {
+      "id": "C37",
+      "page": "/health-centers/report-changes/",
+      "text": "Table 3B, lines 1a to 1g Seven Asian groups. Line 1 for all Asian patients is now their sum. 2023",
+      "source": "src/data/health-centers/records/lines.csv (the list of fields in HRSA’s yearly workbooks for 2021 to 2025, copied 16 November 2026)",
+      "check": "One row of the table, standing for all 10, which hold the 116 new lines: 1 + 1 + 7 + 2 + 4 + 1 + 94 + 1 + 3 + 2. tests/hc-report-changes.test.ts counts it a second time from lines.csv, sharing only the CSV reader with the loader."
+    },
+    {
+      "id": "C38",
+      "page": "/health-centers/report-changes/",
+      "text": "140 rows, the latest report first. Lines that changed in the same way share a row. If a line does not come up, its words did not change from 2021 to 2025. The table “Another count, and no word of it in the title” has the ones that may count something else all the same.",
+      "source": "src/lib/hc-report-changes.ts (changeRows, searchText)",
+      "check": "The test finds every change of its own count in the rows, and no row without one. It also searches for each changed line by its number and every word of its title, as the page’s filter does, and finds it."
+    },
+    {
+      "id": "C39",
+      "page": "/health-centers/report-changes/",
+      "text": "HRSA’s form for 2026 leaves out 78 of the 494 lines. The White House budget office approved it on 3 September 2026.",
+      "source": "HRSA 2026 UDS Reporting Tables, filing 202606-0915-002: https://www.reginfo.gov/public/do/DownloadDocument?objectID=170053402; Filing 202606-0915-002: https://www.reginfo.gov/public/do/PRAViewICR?ref_nbr=202606-0915-002; src/data/health-centers/report-changes/documents.json (not_in_2026)",
+      "check": "All 494 lines of the 2025 file were looked up in the form: 3 + 13 + 11 + 12 + 12 + 12 + 14 + 1 = 78 are not there. Lines that only got a new number are not counted (Table 5 lines 26, 27, 27a, 27c and 28, Table 6B line 22, and other data elements 1a, 1b, 2 and 4). The filing’s page: received 23 June 2026, “Approved with change”, concluded 3 September 2026. tests/hc-report-changes.test.ts counts it a second time from lines.csv, sharing only the CSV reader with the loader."
+    },
+    {
+      "id": "C40",
+      "page": "/health-centers/report-changes/",
+      "text": "HRSA set out most of these changes in a notice of 16 June 2026. Its reason for most of the removals is to “reduce the reporting burden”. The notice does not name five of the 78: line 29b of Table 5, lines 3, 12a and 19 of Table 8A and line 1g of Table 9E.",
+      "source": "https://www.govinfo.gov/content/pkg/FR-2026-06-16/html/2026-12046.htm (91 FR 36146); src/data/health-centers/report-changes/documents.json",
+      "check": "The notice names 73. Those words stand under Tables 4, 8A, 9D and 9E and the two forms, 3 + 9 + 12 + 11 + 15 = 50 of the 78 lines, so “most” holds. Tables 5 and 6A have like words. The notice has no “29b”, “Quality Improvement”, “Medical/Other Direct”, “Total with Donations” or line 1g."
+    },
+    {
+      "id": "C41",
+      "page": "/health-centers/report-changes/",
+      "text": "HRSA published a notice on the 2027 report on 9 December 2026, with comments due by 8 February 2027. Among other changes, it would take out lines 18 and 20 of Table 6B, on aspirin for heart disease and on HIV care after a first diagnosis, and add lines on doulas and nutrition staff. The funding calendar lists it.",
+      "source": "Federal Register 2026-24949 (91 FR 80456); src/lib/hc-funding.ts (register and deadlines), the Federal Register’s own fields",
+      "check": "The notice: “Comments on this ICR should be received no later than February 8, 2027.” Under Table 6B, “Section I, Line 18, will be removed” and “Section K, Line 20 will be removed”. It adds line 28a1 for doulas and lines 29c1 to 29c4 for nutrition. The sentence is not shown when the register does not hold the notice."
+    },
+    {
+      "id": "C42",
+      "page": "/health-centers/report-changes/",
+      "text": "Money folded into a total is not lost, but its parts cannot be followed after 2025.",
+      "source": "HRSA 2026 UDS Reporting Tables, filing 202606-0915-002: https://www.reginfo.gov/public/do/DownloadDocument?objectID=170053402",
+      "check": "The form keeps line 11 of Table 8A, the lines for each payer in Table 9D, and lines 1 and 5 of Table 9E."
+    },
+    {
+      "id": "C43",
+      "page": "/health-centers/report-changes/",
+      "text": "The form adds lines too, among them ones on Type 1 diabetes, on screening for autism and for the risk of falls, and on help such as case management and transportation. New questions ask about contracts that pay for value.",
+      "source": "HRSA 2026 UDS Reporting Tables, filing 202606-0915-002: https://www.reginfo.gov/public/do/DownloadDocument?objectID=170053402",
+      "check": "Table 6A lines 9a, 26g and 35 to 38, and Table 6B line 24. Appendix C, questions 17 to 19, on “value-based purchasing (VBP) contracts”."
+    },
+    {
+      "id": "C44",
+      "page": "/health-centers/report-changes/",
+      "text": "Another new question asks whether the health center provides, for people under 19, “services that use puberty blockers, sex hormones, or surgical procedures for the purpose of transforming their physical appearance to align with an identity that differs from their sex” (2026 form, Appendix C). A health center can answer “Not applicable”. HRSA’s statement for 2026 says the question is there “to capture the breadth of integrated primary care services offered by health centers”.",
+      "source": "HRSA 2026 UDS Reporting Tables, filing 202606-0915-002: https://www.reginfo.gov/public/do/DownloadDocument?objectID=170053402, Appendix C; HRSA, Supporting Statement A for the 2026 report: https://www.reginfo.gov/public/do/DownloadDocument?objectID=170377405",
+      "check": "The form: “For individuals under 19 years of age, does your health center provide services that use …?” with the answers Yes, No and Not applicable. The words are HRSA’s; a footnote mark after “procedures” is left out. The statement: “HRSA’s intent for collecting this data element is to capture the breadth of integrated primary care services offered by health centers.”"
+    },
+    {
+      "id": "C45",
+      "page": "/health-centers/report-changes/",
+      "text": "What health centers were told in every year. ClinX has not read HRSA’s manuals for 2021, 2022 and 2024, and 22 lines can still be read either way.",
+      "source": "src/lib/hc-report-changes.ts (tally)",
+      "check": "22 is the count of lines whose reading is “can be read either way”."
+    },
+    {
+      "id": "C46",
+      "page": "/health-centers/report-changes/",
+      "text": "for 2025, the manual still has the older title of Table 3B, line 12, and the older column headings over the services of Table 6A (pages 37 and 86).",
+      "source": "HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201, pages 37 and 86; src/data/health-centers/records/lines.csv (the list of fields in HRSA’s yearly workbooks for 2021 to 2025, copied 16 November 2026)",
+      "check": "Page 37 prints “Patients Best Served in a Language Other than English”; the 2025 workbook has “Patients with Limited English Proficiency”. Page 86 prints “Number of Patients (b)” over the services; the workbook has “Number of Patients with Diagnosis (b)”."
+    },
+    {
+      "id": "C47",
+      "page": "/health-centers/report-changes/",
+      "text": "Six slips in HRSA’s files were put right first, such as a footnote number stuck to a word. The downloads keep HRSA’s text as it is.",
+      "source": "src/lib/hc-report-changes.ts (SLIPS); src/data/health-centers/records/lines.csv (the list of fields in HRSA’s yearly workbooks for 2021 to 2025, copied 16 November 2026)",
+      "check": "Six entries in the list, and the build stops if one no longer matches HRSA’s text. The test finds every title and heading of changes.csv in HRSA’s text, letter for letter."
+    },
+    {
+      "id": "C48",
+      "page": "/health-centers/report-changes/",
+      "text": "The title of this page counts 38 of 395 lines: those that ended and those that are “Not the same count”. It says “at least” because the lines with an open reading and the breaks without new words are left out.",
+      "source": "src/lib/hc-report-changes.ts (tally, quietLines)",
+      "check": "18 + 20 = 38. With the 15 lines whose words stayed the same it would be 53 of 395."
+    },
+    {
+      "id": "C49",
+      "page": "/health-centers/report-changes/",
+      "text": "Each HRSA file has its own list of the fields removed and added that year. It agrees with ClinX’s count for every year, apart from 16 fields on the lines of Table 3B named above. It says nothing of new words.",
+      "source": "src/data/health-centers/report-changes/hrsa-list.csv",
+      "check": "1,210 rows for 2022 to 2025, matched both ways with the fields of lines.csv. The only rows left over are the 16 of Table 3B. tests/hc-report-changes.test.ts counts it a second time from lines.csv, sharing only the CSV reader with the loader."
+    },
+    {
+      "id": "C50",
+      "page": "/health-centers/report-changes/",
+      "text": "ClinX is built by Will Berchtold, who works at a community health center and makes ReferralFinderX, a directory for referral teams.",
+      "source": "/about/",
+      "check": "The same words as on the other health center pages."
+    },
+    {
+      "id": "C51",
+      "page": "/health-centers/report-changes/",
+      "text": "Both files are about the lines of the report. Neither has a value that a health center reported.",
+      "source": "src/lib/hc-report-changes.ts (REPORT_CHANGE_FILES)",
+      "check": "changes.csv and lines.csv hold line numbers, years, titles and readings. The test looks at the columns of both."
+    }
+  ]
+}

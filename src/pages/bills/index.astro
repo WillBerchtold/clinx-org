@@ -25,6 +25,7 @@ import { BILLS_HOME, CONGRESS, billHref, billInWords, billsPath, getBills, lates
 import { LAWS_HOME, LAW_KINDS, getLaws } from '../../lib/laws';
 import { getCalendar } from '../../lib/calendar';
 import { FAMILY_HOME, getFamily } from '../../lib/bill-family';
+import { ACT_PATH } from '../../lib/act-2290';
 import { CONGRESS_119_PATH } from '../../lib/congress-bills';
 import { REPOSITORIES } from '../../lib/site';
 
@@ -122,6 +123,7 @@ const famBills = [...family.members.values()].filter((m) => m.type === 'bill').l
 const doors: LinkRow[] = [
   { href: billsPath(CONGRESS), title: 'Congress', say: `The bills in Congress that name 340B, ${fromCongress}: what each does or would do, and where to read it. ${count(about)} are about the program itself${federalLaws === 0 ? '.' : `; ${federalLawsPart === federalLaws ? `the ${count(federalLaws)} that became law are not about the program as a whole` : `${count(federalLaws)} became law`}${federalEarlierOnly.length ? `; ${names(federalEarlierOnly.map((b) => billInWords(b, congresses.length > 1)))} named 340B only in earlier text, and the law as passed does not` : ''}.`}` },
   { href: CONGRESS_119_PATH, title: 'The 119th Congress as a whole', say: 'How far each of its 340B bills got, what it would do, and which House and Senate bills are one proposal.' },
+  { href: ACT_PATH, title: 'H.R. 2290, the health care extenders act', say: 'What its text says for 340B clinics and health centers, section by section, and when each part starts.' },
   { href: FAMILY_HOME, title: 'The bill family tree', say: 'Many state bills on contract pharmacies share whole passages, word for word: which ones, and which became law.' },
   { href: LAWS_HOME, title: 'State laws', say: 'The 340B laws states already have, by kind.' },
 ];
@@ -193,6 +195,7 @@ const side = {
         { href: BILLS_HOME, label: 'All 340B bills', current: true },
         { href: billsPath(CONGRESS), label: 'Bills in Congress' },
         { href: CONGRESS_119_PATH, label: 'The 119th Congress' },
+        { href: ACT_PATH, label: 'H.R. 2290' },
         { href: FAMILY_HOME, label: 'Bill family tree' },
         { href: LAWS_HOME, label: 'State laws' },
       ],

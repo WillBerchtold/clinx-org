@@ -1,0 +1,346 @@
+---
+/**
+ * Health center patients by kind of insurance, every year held. Page type: report (STANDARD.md): the finding, a map
+ * to each state's page, the country year by year, adults and children apart, the same health centers since 2022,
+ * each state, what changed in law around these years, what the figures cannot say, how they were counted, and the
+ * files. A health center's own years are on its state's page ([st]). The one-year change is on /health-centers/patients/.
+ * Every figure comes from src/lib/hc-insurance.ts, which stops the build when a finding below no longer holds.
+ */
+import KPage from '../../../components/kit/KPage.astro';
+import KHead from '../../../components/kit/KHead.astro';
+import KActions from '../../../components/kit/KActions.astro';
+import KSection from '../../../components/kit/KSection.astro';
+import KSplit from '../../../components/kit/KSplit.astro';
+import KNoted from '../../../components/kit/KNoted.astro';
+import KAtlasMap from '../../../components/kit/KAtlasMap.astro';
+import KMore from '../../../components/kit/KMore.astro';
+import KMoreList from '../../../components/kit/KMoreList.astro';
+import KMultiples from '../../../components/kit/KMultiples.astro';
+import KTable from '../../../components/kit/KTable.astro';
+import KDownloads from '../../../components/kit/KDownloads.astro';
+import KSideNav from '../../../components/kit/KSideNav.astro';
+import { atlasMapSvg } from '../../../lib/atlas-map';
+import { count, type Source } from '../../../lib/kit';
+import { change } from '../../../lib/hc-grants';
+import {
+  AGE_FROM,
+  INSURANCE_DATA,
+  INSURANCE_FILES,
+  INSURANCE_NAME,
+  INSURANCE_PATH,
+  KINDS,
+  firstYear,
+  insuranceCenters,
+  insuranceDay,
+  insuranceFile,
+  insuranceHeadline,
+  insuranceStatePath,
+  insuranceStates,
+  insuranceYears,
+  joinedOrLeft,
+  kindOf,
+  lastYear,
+  millions,
+  nationalLine,
+  nationalLines,
+  patientsIn,
+  reportsIn,
+  rowName,
+  sameChange,
+  sameLines,
+  shown,
+  sinceYears,
+  stateShare,
+  statesWithMorePrivate,
+  titles,
+  total,
+  type Age,
+  type KindId,
+} from '../../../lib/hc-insurance';
+import { PATIENTS_NAME, PATIENTS_PATH, ageDay } from '../../../lib/hc-patients';
+import { WORK_RULE_PATH, checkedDay, ruleStatus, sourceOf, statePagePath } from '../../../lib/hc-work-rule';
+import { sizeOf } from '../../../lib/hc-hub';
+import { RECORDS_PATH, centersWord, formatDay, recordsSource } from '../../../lib/hc-records';
+import { hcNeighbors } from '../../../lib/hc-neighbors';
+import { HC_HOME, HC_NAME } from '../../../lib/site';
+
+const h = insuranceHeadline();
+const [from, to] = [firstYear(), lastYear()];
+const years = insuranceYears();
+const centers = insuranceCenters();
+const states = insuranceStates();
+const day = insuranceDay();
+const books = recordsSource().workbooks;
+const file = (name: string, label: string): Source => ({ href: `${INSURANCE_DATA}${name}`, label: `${label} (${name})`, date: `copied ${day}` });
+const nationalFile = file('national.csv', 'Reports to HRSA, added up');
+const sameFile = file('same-centers.csv', 'Reports to HRSA, the same health centers');
+const statesFile = file('states.csv', 'Reports to HRSA, by state');
+const centersFile = file('centers.csv', 'Reports to HRSA, by health center');
+
+const [privateLine, noneLine, medicaidLine] = (['private', 'none', 'medicaid'] as const).map((k) => nationalLine(k)) as [ReturnType<typeof nationalLine>, ReturnType<typeof nationalLine>, ReturnType<typeof nationalLine>];
+const shareIn = (l: ReturnType<typeof nationalLine>, year: number): string => l.years.find((y) => y.year === year)!.share;
+const size = (text: string): string => text.replace(/[+−]/, '');
+const ages = ageDay();
+
+// What the sentences below take for granted. The build stops when new files turn one.
+const rising = (l: typeof h.privateAdults): boolean => l.years.every((y, i) => i === 0 || y.n > l.years[i - 1]!.n);
+const low = (l: ReturnType<typeof nationalLine>): number => Math.min(...l.years.map((y) => Number.parseFloat(y.share)));
+if (!rising(h.privateAdults) || !rising(h.privateChildren) || low(privateLine) !== Number.parseFloat(shareIn(privateLine, AGE_FROM)) || shareIn(privateLine, from) !== shareIn(noneLine, from) || Math.abs(Number.parseFloat(sameChange(h.noneAdults).replace('−', '-'))) > 3)
+  throw new Error('A sentence on /health-centers/insurance/ no longer holds: read the new counts and rewrite it');
+
+const TITLE = `In ${to}, health centers saw four patients with private insurance for every three with none`;
+const rest = h.same.centers - h.same.more.b;
+const lead = {
+  main: {
+    figure: millions(h.every.private.b),
+    say: `patients had private insurance in ${to}, and ${millions(h.every.none.b)} had none. That is ${shareIn(privateLine, to)} and ${shareIn(noneLine, to)} of all patients in ${count(reportsIn(centers, to))} reports. In ${from} each was ${shareIn(privateLine, from)}. Medicaid covered ${shareIn(medicaidLine, to)} in ${to}, more than any other kind.`,
+    source: nationalFile,
+    calculated: true,
+  },
+  rest: [
+    { figure: count(h.same.more.b), say: `of the ${count(h.same.centers)} health centers that can be compared had more patients with private insurance than with none in ${to}. In ${from} it was ${count(h.same.more.a)}. In ${to}, patients with no insurance were as many or more at the other ${count(rest)}.`, source: centersFile, calculated: true },
+    { figure: size(sameChange(h.privateAdults)), say: `more adults with private insurance in ${to} than in ${AGE_FROM}, at the ${count(h.privateAdults.centers)} health centers whose numbers HRSA published for every year. The number of children with private insurance rose ${size(sameChange(h.privateChildren))}. Both start from ${AGE_FROM}, the year with the smallest private share.`, source: sameFile, calculated: true },
+    { figure: size(sameChange(h.noneChildren)), say: `more children with no insurance in ${to} than in ${AGE_FROM}, at ${count(h.noneChildren.centers)} health centers. The number was even larger in ${to - 1}, then fell in ${to}.`, source: sameFile, calculated: true },
+  ],
+};
+
+// The map: every place with a health center opens its own page.
+const onMap = new Map(states.map((s) => [s.code, s]));
+const mapSvg = atlasMapSvg({
+  id: 'insurance-map',
+  title: 'States and territories with a page of health center patients by insurance',
+  desc: `A map of the 50 states and the District of Columbia, with a row of territories under it. Each opens a page with its patients by insurance from ${from} to ${to}, and a list of its health centers. The table by state further down this page has the same links.`,
+  territories: true,
+  tile: (place) => {
+    const s = onMap.get(place.code);
+    return s ? { tone: 'has', href: insuranceStatePath(s.code), label: `${centersWord(s.centers.length)}, ${from} to ${to}`, card: true } : { tone: 'none' };
+  },
+});
+const mapCards = states.map((s) => ({ code: s.code, name: s.name, note: `${centersWord(s.centers.length)} with a report in any year, ${from} to ${to}.` }));
+
+const lines = nationalLines();
+const charts = (['private', 'none', 'medicaid'] as const).map((id: KindId) => {
+  const l = nationalLine(id);
+  const [a, b] = [l.years[0]!, l.years[l.years.length - 1]!];
+  return {
+    name: l.name,
+    values: l.years.map((y) => y.value),
+    peak: `${Math.max(...l.years.map((y) => y.value)).toFixed(2)} million`,
+    note: `${a.share} of patients in ${a.year}, ${b.share} in ${b.year}`,
+    alt: `${l.name}, patients of all ages: ${l.years.map((y) => `${y.millions} million in ${y.year}`).join(', ')}.`,
+  };
+});
+const yearColumns = years.map((y) => ({ key: `y${y}`, label: String(y) }));
+const allRows = lines.map((l) => ({ what: l.name, ...Object.fromEntries(l.years.map((y) => [`y${y.year}`, { text: y.share, sub: `${y.millions} million` }])) }));
+const ageRows = (age: Age) => KINDS.filter((k) => k[age] !== null).map((k) => ({ what: k.name, ...Object.fromEntries(years.map((y) => [`y${y}`, shown(total(centers, y, k.id, age))])) }));
+
+const since = sinceYears();
+const same = sameLines();
+const sameRows = same.map((l) => ({
+  what: { text: rowName(l.age, l.kind), sub: `at ${count(l.centers)} health centers` },
+  ...Object.fromEntries(l.years.map((y) => [`y${y.year}`, count(y.n)])),
+  change: sameChange(l),
+}));
+const outOf = same[0]!.of;
+
+const STATE_KINDS = ['private', 'none', 'medicaid'] as const;
+const latestRows = states.map((s) => ({ name: { text: s.name, href: insuranceStatePath(s.code) }, private: stateShare(s.centers, to, 'private'), none: stateShare(s.centers, to, 'none') }));
+const stateRows = states.map((s) => ({
+  name: { text: s.name, href: insuranceStatePath(s.code), sub: `${centersWord(reportsIn(s.centers, to))} in ${to}` },
+  ...Object.fromEntries(STATE_KINDS.flatMap((k) => [from, to].map((y) => [`${k}${y}`, stateShare(s.centers, y, k)]))),
+}));
+const [moreFrom, moreTo] = [statesWithMorePrivate(from), statesWithMorePrivate(to)];
+
+const moved = joinedOrLeft(from, to);
+const lineRows = titles().map((t) => ({ name: { text: kindOf(t.kind).name, sub: `Table 4, line ${t.line}` }, title: `“${t.title}”` }));
+
+const rule = ruleStatus();
+const law = (n: string, section: string): { href: string; label: string } => ({ href: `https://www.govinfo.gov/content/pkg/PLAW-${n}/html/PLAW-${n}.htm`, label: `Public Law ${n.replace('publ', '-')}, section ${section}` });
+const LAWS = { keep: law('116publ127', '6008(b)(3)'), keepEnd: law('117publ328', '5131'), credit: law('117publ2', '9661'), creditMore: law('117publ169', '12001') };
+const IRS = 'https://www.irs.gov/affordable-care-act/individuals-and-families/questions-and-answers-on-the-premium-tax-credit';
+const MANUAL = 'https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201';
+const files = INSURANCE_FILES.map((f) => ({ href: `${INSURANCE_DATA}${f.name}`, file: f.name, holds: f.what, date: day, size: sizeOf(insuranceFile(f.name)) }));
+---
+
+<KPage
+  type="report"
+  title={TITLE}
+  description={`The insurance of health center patients from ${from} to ${to}, adults and children apart: private insurance, Medicaid, Medicare, other public insurance and none. For the country, each state and every health center, from their own reports to HRSA.`}
+>
+  <KHead
+    slot="head"
+    title={TITLE}
+    trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: INSURANCE_NAME }]}
+    why={`In ${from} the two groups were the same size. The figures count patients seen, as reported to HRSA, the federal agency that funds health centers, and the reports do not say why that changed.`}
+    reader="Health center leaders, state primary care associations and reporters"
+    use="use this page to set one health center’s five years beside its state’s and the country’s."
+    updated={day}
+    source={{ href: books[String(to)]!.url, label: `HRSA’s health center reports for ${to} (Excel file)` }}
+    lead={lead}
+  >
+    <KActions slot="next" actions={[{ href: '#find', label: 'Find your health center', kind: 'ghost' }]} />
+  </KHead>
+
+  <KSplit id="find" label="Pick a state" title="Find your health center">
+    <Fragment slot="say">
+      <p>Open a state for its patients by insurance, year by year. Under them is a list of its health centers, each with its own {years.length === 5 ? 'five' : count(years.length)} years, adults and children apart.</p>
+      <p>Not sure of the state? Look in <a href={`${RECORDS_PATH}#by-name`}>the list by name</a>.</p>
+    </Fragment>
+    <KNoted>
+      <KAtlasMap svg={mapSvg} legend={[{ tone: 'has', label: 'Opens its health centers' }]} rest={`${centersWord(centers.length)} in ${count(states.length)} states and territories had a report in at least one year, ${from} to ${to}.`} cards={mapCards} />
+      <Fragment slot="note">Source: <a href={RECORDS_PATH}>health center records</a>, every health center in HRSA’s files for {from} to {to}.</Fragment>
+    </KNoted>
+  </KSplit>
+
+  <KSection id="years" title="Year by year" point={`Medicaid covers about half of the patients: ${shareIn(medicaidLine, from)} in ${from} and ${shareIn(medicaidLine, to)} in ${to}. The private share was ${shareIn(privateLine, AGE_FROM)} in ${AGE_FROM} and grew each year after.`}>
+    <KMultiples id="years-chart" label="Patients of all ages by insurance, all reports together" items={charts} scale="shared" ends={[String(from), String(to)]} source={nationalFile} />
+    <KTable
+      id="years-table"
+      title={`Share of all patients, ${from} to ${to}`}
+      point={`Every report of each year: ${count(reportsIn(centers, from))} in ${from} and ${count(reportsIn(centers, to))} in ${to}, with ${millions(patientsIn(centers, from))} and ${millions(patientsIn(centers, to))} patients.`}
+      columns={[{ key: 'what', label: 'Main insurance' }, ...yearColumns]}
+      rows={allRows}
+      source={nationalFile}
+    />
+  </KSection>
+
+  <KSection id="ages" title="Adults and children apart" point={`Read the ${from} column with care. HRSA’s counts suggest health centers used a different date to work out a patient’s age that year. So a few more patients may count as children.`}>
+    <KTable id="adults" title="Patients aged 18 and over" columns={[{ key: 'what', label: 'Main insurance' }, ...yearColumns]} rows={ageRows('adults')} source={nationalFile} />
+    <KTable id="children" title="Patients aged 17 and under" columns={[{ key: 'what', label: 'Main insurance' }, ...yearColumns]} rows={ageRows('children')} source={nationalFile} />
+    <div class="k-prose">
+      <p>“Not shown” means ClinX left the number out. It could reveal a count HRSA withheld, or too much of it is missing. Children on Medicare have no row, because too much of that number is missing.</p>
+    </div>
+  </KSection>
+
+  <KSection id="same" title={`The same health centers, ${since[0]} to ${to}`} point={`A few health centers join or leave the files each year. This table follows only those whose numbers HRSA published for every year shown, out of ${count(outOf)} that reported in all of them.`}>
+    <KTable
+      id="same-table"
+      title="Patients at the same health centers"
+      columns={[{ key: 'what', label: 'Age and insurance' }, ...since.map((y) => ({ key: `y${y}`, label: String(y) })), { key: 'change', label: 'Change', full: `The change from ${since[0]} to ${to}, calculated by ClinX` }]}
+      rows={sameRows}
+      source={sameFile}
+    />
+    <div class="k-prose">
+      <p>The starting year matters. Private insurance had its smallest share in {AGE_FROM}, so a rise counted from {AGE_FROM} is larger than one counted from {from}. With adults and children together, {count(h.same.centers)} health centers can be followed from {from}. Their patients with private insurance rose {size(change(h.same.private.a, h.same.private.b))} by {to}, and their patients with none fell {size(change(h.same.none.a, h.same.none.b))}.</p>
+      <p>Other public insurance is left out here because too few health centers have a number for each year. The change from {to - 1} to {to}, for these and other groups of patients, is under <a href={PATIENTS_PATH}>{PATIENTS_NAME}</a>.</p>
+    </div>
+  </KSection>
+
+  <KSection id="states" title="State by state" point={`In ${count(moreTo)} of ${count(states.length)} states and territories, more patients had private insurance than none in ${to}. In ${from} it was ${count(moreFrom)}. The list runs A to Z.`}>
+    <KTable
+      id="states-table"
+      title={`Share of each state’s patients in ${to}`}
+      opens="A state’s name opens its five years, adults and children apart, and its health centers."
+      columns={[
+        { key: 'name', label: 'State or territory', sort: true },
+        { key: 'private', label: 'Private', sort: true, full: `Private insurance in ${to}` },
+        { key: 'none', label: 'None', sort: true, full: `No insurance in ${to}` },
+      ]}
+      width="narrow"
+      sorted={{ key: 'name', dir: 'ascending' }}
+      rows={latestRows}
+      source={statesFile}
+    />
+    <KMoreList>
+      <KMore title={`${from} beside ${to}, with Medicaid`} meta={`${count(states.length)} rows`}>
+        <p>The number under a name is its health centers with a {to} report. The map above also counts those that reported only in earlier years.</p>
+        <KTable
+          id="states-both"
+          title={`Share of each state’s patients, ${from} and ${to}`}
+          quiet
+          columns={[
+            { key: 'name', label: 'State or territory', sort: true },
+            ...STATE_KINDS.flatMap((k) =>
+              [from, to].map((y) => ({ key: `${k}${y}`, label: `${k === 'private' ? 'Private' : k === 'none' ? 'None' : 'Medicaid'} ${y}`, sort: y === to, ...(k === 'none' ? { full: `No insurance in ${y}` } : {}) })),
+            ),
+          ]}
+          width="narrow"
+          sorted={{ key: 'name', dir: 'ascending' }}
+          rows={stateRows}
+          source={statesFile}
+        />
+      </KMore>
+    </KMoreList>
+    <div class="k-prose">
+      <p>The rest have Medicare or other public insurance. The states file has all {KINDS.length === 5 ? 'five' : count(KINDS.length)} kinds in every year.</p>
+    </div>
+  </KSection>
+
+  <KSection id="law" title="What changed in the law around these years" point="These are dates, not causes. Many things can move these counts, and the reports name none of them.">
+    <div class="k-prose">
+      <ul>
+        <li><strong>Medicaid, {formatDay('2023-03-31')}.</strong> From March 2020, states that took extra federal Medicaid money had to keep people enrolled, with few exceptions (<a href={LAWS.keep.href}>{LAWS.keep.label}</a>). Congress ended that condition on {formatDay('2023-03-31')} (<a href={LAWS.keepEnd.href}>{LAWS.keepEnd.label}</a>). States also change their own Medicaid rules, and this list leaves those out.</li>
+        <li><strong>Marketplace plans, 2021 through 2025.</strong> Congress made the tax credit for these plans larger and opened it to people with higher incomes, first for 2021 and 2022 (<a href={LAWS.credit.href}>{LAWS.credit.label}</a>) and then through 2025 (<a href={LAWS.creditMore.href}>{LAWS.creditMore.label}</a>). <a href={IRS}>The IRS explains the credit</a>. HRSA usually counts a marketplace plan as private insurance and does not split it from a plan through a job. A plan bought with Medicaid money goes under Medicaid where the health center can identify it (<a href={MANUAL}>HRSA’s 2025 manual</a>, pages 40 and 41). So these reports cannot show how much of the rise is marketplace plans.</li>
+        <li><strong>Medicaid’s work rule, {formatDay(rule.start)}.</strong> Under a 2025 law, many adults will have to show work, school or service to have Medicaid (<a href={sourceOf('law').url}>{sourceOf('law').label}</a>). A few states started in 2026, and many are using a pause through {formatDay(rule.pause_end)}. <a href={WORK_RULE_PATH}>Where each state stood on {checkedDay()}</a>.</li>
+      </ul>
+      <p>The {to} reports are the last from before the larger credit ended and before any state began the federal work rule. <a href={statePagePath('GA')}>Georgia’s Pathways program</a> already asked its members for 80 hours a month. The reports cannot say what comes next.</p>
+    </div>
+  </KSection>
+
+  <KSection id="limits" title="What these counts cannot tell you">
+    <div class="k-prose">
+      <ul>
+        <li>How many people in an area have insurance. A health center counts the patients it saw in the year. A patient seen at two health centers is in both counts.</li>
+        <li>Whether anyone gained or lost insurance. The reports follow no person. A share can move because different patients came.</li>
+        <li>What insurance a patient had all year. HRSA asks for the main medical insurance at the last visit of the year (<a href={MANUAL}>HRSA’s 2025 reporting manual</a>, instructions for Table 4).</li>
+        <li>Who had no help with the bill. A patient helped by a state or local program counts as having no insurance if that program is not insurance, even when it paid for the visit. Some patients under 18 are in that group too: those seen for care they can agree to on their own, such as family planning, who do not have a parent’s insurance information (manual, page 39).</li>
+        <li>Who has both Medicare and Medicaid, in these rows. HRSA counts them under Medicare.</li>
+        <li>Which children have CHIP, the Children’s Health Insurance Program, in these rows. They are under Medicaid where the state’s Medicaid program runs it, and under Other public where the state uses a private insurer. Other public also holds state and local government programs with a broad set of benefits (manual, pages 40 and 41).</li>
+        <li>Who paid, or how much. These are patients, not visits or payments.</li>
+        <li>Whether a health center ran the same clinics in every year. One that opened, closed or took over a site is still counted as the same health center.</li>
+        <li>Anything about clinics that do not get HRSA’s health center grants.</li>
+      </ul>
+    </div>
+  </KSection>
+
+  <KSection id="how" title="How we counted" point="Every figure is added up from the reports each time this site is built, and a second count has to agree with the first.">
+    <KTable
+      id="lines"
+      title="The lines, in HRSA’s words"
+      point="The titles are the same in every year."
+      columns={[
+        { key: 'name', label: 'On this page' },
+        { key: 'title', label: 'HRSA’s title for the line', kind: 'words' },
+      ]}
+      rows={lineRows}
+      source={{ href: '/data/health-centers/records/lines.csv', label: 'Lines and columns of the report (lines.csv)', date: `copied ${day}` }}
+    />
+    <div class="k-prose">
+      <ul>
+        <li>HRSA withholds counts of 1 to 15 patients. ClinX adds up the published counts only and does not guess the others, so a total is a little low. For the two groups in the title of this page that is at most {count(h.atMost)} patients, out of more than five million.</li>
+        <li>A blank is not a 0. It adds nothing to a total, and it shows as No entry.</li>
+        <li>At health centers with a count in both years, patients under 1 fell from {count(ages.under.a)} in {ages.from} to {count(ages.under.b)} in {ages.to}, while those aged 1 went from {count(ages.one.a)} to {count(ages.one.b)}. That points to a different day for taking a patient’s age, not to fewer babies. So changes for adults and for children start in {AGE_FROM}.</li>
+        <li>ClinX matches health centers by the number HRSA gives each one. {count(moved.left)} in the files for {from} are not in those for {to}, and {count(moved.joined)} are only in the later ones. HRSA’s files do not say why. Some may have closed, joined another health center or taken a new number.</li>
+        <li>A state’s change needs at least 10 health centers and 10,000 patients in both years, with no health center holding more than half. A change is also left out when it could reveal a withheld count. <a href={`${PATIENTS_PATH}#states`}>The full rule</a> is the one used for the change from {to - 1} to {to}.</li>
+        <li>No health center is ranked. Its row has its own published counts, with no total and no change.</li>
+      </ul>
+    </div>
+  </KSection>
+
+  <KDownloads id="files" title="Downloads" files={files} point="Counts are as HRSA published them, or added up from those. In the files, a dash means no entry, and “withheld (1 to 15)” is a count too small for HRSA to publish. “Not shown” is a number ClinX left out, because it could reveal such a count or too much of it is missing. “Under 1” is a share that is under 1% but not 0." />
+
+  <KSideNav
+    slot="aside"
+    back={{ href: HC_HOME, label: HC_NAME }}
+    groups={[
+      {
+        label: 'On this page',
+        links: [
+          { href: '#find', label: 'Find your health center' },
+          { href: '#years', label: 'Year by year' },
+          { href: '#ages', label: 'Adults and children' },
+          { href: '#same', label: 'The same health centers' },
+          { href: '#states', label: 'State by state' },
+          { href: '#law', label: 'What changed in the law' },
+          { href: '#limits', label: 'What it cannot tell you' },
+          { href: '#how', label: 'How we counted' },
+          { href: '#files', label: 'Downloads' },
+        ],
+      },
+      {
+        label: HC_NAME,
+        links: hcNeighbors(INSURANCE_PATH),
+      },
+    ]}
+  />
+</KPage>

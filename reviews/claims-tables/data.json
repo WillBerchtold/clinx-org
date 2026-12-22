@@ -917,6 +917,111 @@
       "text": "Find a file",
       "source": "src/pages/data/index.astro (fileIndex)",
       "check": "The list under it has one row for each group of files on the page, with the names of the group’s files, as the list below gives them, and their number; each row links to the group’s heading. A group with no address stops the build."
+    },
+    {
+      "id": "C141",
+      "page": "/data/",
+      "text": "Every report of each year: the share of all patients with each kind of insurance, and the adults and children on each line",
+      "source": "src/lib/hc-insurance.ts (INSURANCE_FILES); /data/health-centers/insurance/national.csv",
+      "check": "A row for each of the five kinds and five years. tests/hc-insurance.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C142",
+      "page": "/data/",
+      "text": "Adults and children by insurance, year by year from 2022, for the health centers whose numbers HRSA published each time",
+      "source": "src/lib/hc-insurance.ts (INSURANCE_FILES); /data/health-centers/insurance/same-centers.csv",
+      "check": "Seven rows, one for each line with a printed count at 90% of the health centers that reported in every year. tests/hc-insurance.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C143",
+      "page": "/data/",
+      "text": "Each state and territory in each year: the shares, and the adults and children on each line",
+      "source": "src/lib/hc-insurance.ts (INSURANCE_FILES); /data/health-centers/insurance/states.csv",
+      "check": "A row for each of the 59 states and territories, five kinds and five years. A figure left out is marked not shown. tests/hc-insurance.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C144",
+      "page": "/data/",
+      "text": "The change from 2022 in each state where it can be worked out, at the same health centers",
+      "source": "src/lib/hc-insurance.ts (INSURANCE_FILES); /data/health-centers/insurance/state-changes.csv",
+      "check": "Only the states and lines that pass the rule of the patients page. tests/hc-insurance.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C145",
+      "page": "/data/",
+      "text": "Each health center’s own reports: its adults and children by insurance in every year, as published",
+      "source": "src/lib/hc-insurance.ts (INSURANCE_FILES); /data/health-centers/insurance/centers.csv",
+      "check": "One row for each of the 6,821 reports. A count of 1 to 15 is marked withheld and a blank is a dash. tests/hc-insurance.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C146",
+      "page": "/data/",
+      "text": "Each year from 2021 to 2025: how many health centers reported 0 and how many at least one patient, the patients and providers counted, the moves from the year before, and HRSA’s two questions word for word",
+      "source": "src/lib/hc-opioid.ts (OPIOID_FILES); /data/health-centers/opioid/years.csv",
+      "check": "Five rows, with those columns. The two questions are read from lines.csv, less the digit of a footnote. tests/hc-opioid.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C147",
+      "page": "/data/",
+      "text": "The health centers that reported 0 in 2025 and their patients of all kinds: in all, by rural or urban setting, and by size",
+      "source": "src/lib/hc-opioid.ts (OPIOID_FILES); /data/health-centers/opioid/places.csv",
+      "check": "Seven rows: all health centers, two settings and four sizes. tests/hc-opioid.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C148",
+      "page": "/data/",
+      "text": "Each state and territory in 2025, where it can be shown: how many centers reported 0 and what a 0 means, and how many gave the same answer in all five years",
+      "source": "src/lib/hc-opioid.ts (OPIOID_FILES); /data/health-centers/opioid/states.csv",
+      "check": "A row for each of the 59 states and territories. The 16 that do not pass the rule say no and hold no figure. The last column says what a 0 means, in each row that is shown. tests/hc-opioid.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C149",
+      "page": "/data/",
+      "text": "HRSA changed which patients count in 2023, 2024 and 2025, so a difference between two years is not a count of new care. No file lists health centers.",
+      "source": "src/lib/hc-opioid.ts (OPIOID_FILES); /data/health-centers/opioid/",
+      "check": "Question 1b counts patients of clinicians with a waiver in 2021 and 2022, and of “a provider accounted for in Question 1a” from 2023. Question 1a then drops the waiver (2023), names three medicines (2024) and has “are eligible to treat” (2025). The test looks for every health center’s name in the three files and finds none."
+    },
+    {
+      "id": "C150",
+      "page": "/data/",
+      "text": "Which kind a law is comes from state-laws.csv. The dates were read by hand from the saved text of each law, and the page explains each column.",
+      "source": "src/lib/law-pairs.ts CSV_COLUMNS; src/data/law-pairs/law-pairs.json",
+      "check": "The page prints every column of CSV_COLUMNS with what it holds. The file's days come from the laws table first, and from the text where it says more."
+    },
+    {
+      "id": "C151",
+      "page": "/data/",
+      "text": "The 50 states and the District of Columbia, a row for each: whether it has a delivery rule, a payment rule or both in the laws table, since when, the end dates, the court orders we know of, and the laws themselves.",
+      "source": "src/pages/data/340b-delivery-and-payment-rules.csv.ts",
+      "check": "51 rows: 20 with both, 17 payment only, 2 delivery only, 12 with neither listed. Two carry a court order's day: OK and WV."
+    },
+    {
+      "id": "C152",
+      "page": "/data/",
+      "text": "The words are HRSA’s and the readings are ClinX’s. Neither file has a value that a health center reported.",
+      "source": "src/lib/hc-hub.ts fileGroups() report; src/lib/hc-report-changes.ts (REPORT_CHANGE_FILES)",
+      "check": "The columns of both files are line numbers, years, titles and readings. tests/hc-report-changes.test.ts checks the list of columns."
+    },
+    {
+      "id": "C153",
+      "page": "/data/",
+      "text": "Every change of every line: the report year, HRSA’s full words before and after, ClinX’s reading and the reason for it",
+      "source": "src/lib/hc-report-changes.ts (REPORT_CHANGE_FILES); /data/health-centers/report/changes.csv",
+      "check": "A row for each change from 2022 to 2025. The test counts the changes a second time from lines.csv and finds every title and heading in HRSA’s text, letter for letter."
+    },
+    {
+      "id": "C154",
+      "page": "/data/",
+      "text": "Every line of the report, the years it was in, its latest title, what became of it, and any break ClinX found that its words do not show",
+      "source": "src/lib/hc-report-changes.ts (REPORT_CHANGE_FILES); /data/health-centers/report/lines.csv",
+      "check": "A row for each line that any of the five reports had. The test finds each line in the years the row says and in no other, and compares the lines with a known break with the list in documents.json."
+    },
+    {
+      "id": "C155",
+      "page": "/data/",
+      "text": "One row for each part of H.R. 2290 of the 119th Congress that reaches a 340B clinic or a health center: what the text does, whom it reaches, when it starts, its amounts and words of the section",
+      "source": "src/lib/act-2290.ts (actCsv, CSV_COLUMNS); src/data/act-2290/act.json",
+      "check": "Ten rows. tests/act-2290.test.ts checks one row for each part, each quotation against the saved text, and each amount a second way."
     }
   ]
 }

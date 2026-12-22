@@ -20,12 +20,14 @@ import { datasetNode, hcDatasetId, healthCenterDatasetNodes } from '../../lib/st
 import { fileGroups, partDays, sizeOf } from '../../lib/hc-hub';
 import { COST_REPORT_STATES, MEDICARE_DOWNLOADS, costReportSource, medicaidByState, medicareFile, rateLine } from '../../lib/hc-medicare';
 import { recordsSource } from '../../lib/hc-records';
+import { ACT_CSV, actCsv, actNow } from '../../lib/act-2290';
 import { CONGRESS_119_CSV, congressCsv, congressTable } from '../../lib/congress-bills';
 import { ACCOUNTING_CSV, accountingCsv } from '../../lib/ohio-accounting';
 import { HEALTH_CENTERS_CSV, healthCentersCsv } from '../../lib/ohio-grants';
 import { INDIANA_CSV, indiana, indianaCsv, printedFigures } from '../../lib/indiana-report';
 import { READ_ON, REPORTING_LAWS_CSV, REPORTING_LAWS_PATH, reportingLawsCsv } from '../../lib/reporting-laws';
 import { MONEY_CSV, moneyCsv } from '../../lib/ohio-ways';
+import { PAIRS_CSV, PAIRS_PATH, READ_ON as PAIRS_READ_ON, pairsCsv } from '../../lib/law-pairs';
 import { REACH_CSV, REACH_DAY, REACH_PATH, reachCsv } from '../../lib/reach';
 import { ruleStatus } from '../../lib/hc-work-rule';
 import type { Download, DownloadGroup } from '../../lib/kit';
@@ -162,6 +164,15 @@ const filingGroups: DownloadGroup[] = [
         size: sizeOf(congressCsv()),
         sha256: await sha256Hex(congressCsv()),
       },
+      {
+        href: ACT_CSV,
+        file: ACT_CSV.replace('/data/', ''),
+        id: 'hr-2290',
+        holds: 'One row for each part of H.R. 2290 of the 119th Congress that reaches a 340B clinic or a health center: what the text does, whom it reaches, when it starts, its amounts and words of the section',
+        date: actNow().checked,
+        size: sizeOf(actCsv()),
+        sha256: await sha256Hex(actCsv()),
+      },
     ],
   },
   {
@@ -192,6 +203,22 @@ const filingGroups: DownloadGroup[] = [
         size: sizeOf(reportingLawsCsv()),
         date: formatDate(READ_ON),
         sha256: await sha256Hex(reportingLawsCsv()),
+      },
+    ],
+  },
+  {
+    title: 'Delivery and payment rules by state',
+    id: 'law-pairs-group',
+    href: PAIRS_PATH,
+    note: 'Which kind a law is comes from state-laws.csv. The dates were read by hand from the saved text of each law, and the page explains each column.',
+    files: [
+      {
+        href: PAIRS_CSV,
+        file: PAIRS_CSV.replace('/data/', ''),
+        holds: 'The 50 states and the District of Columbia, a row for each: whether it has a delivery rule, a payment rule or both in the laws table, since when, the end dates, the court orders we know of, and the laws themselves.',
+        size: sizeOf(pairsCsv()),
+        date: formatDate(PAIRS_READ_ON),
+        sha256: await sha256Hex(pairsCsv()),
       },
     ],
   },
@@ -245,7 +272,7 @@ const medicareDay: Record<string, string> = {
 if (MEDICARE_DOWNLOADS.some((d) => !medicareDay[d.name])) throw new Error('A Medicare download has no day on the Data page');
 // The states whose centers' pages list their cost reports, by name.
 const costReportStates = [...COST_REPORT_STATES].map(stateName).sort().join(' and ');
-const groupDay: Record<string, string> = { records: hcDays.records, zips: hcDays.zips, patients: hcDays.patients, care: hcDays.care, sites: hcDays.sites, grants: hcDays.grants, systems: hcDays.systems, peers: hcDays.peers, funding: hcDays.funding, areas: hcDays.areas };
+const groupDay: Record<string, string> = { records: hcDays.records, zips: hcDays.zips, patients: hcDays.patients, insurance: hcDays.insurance, care: hcDays.care, opioid: hcDays.opioid, sites: hcDays.sites, grants: hcDays.grants, systems: hcDays.systems, peers: hcDays.peers, report: hcDays.report, funding: hcDays.funding, areas: hcDays.areas };
 // Under each group: what its files have in common. Each row carries its own day, so a group whose day is only "Files of …"
 // does not say it again; Medicare and Medicaid is described as the health centers page describes it.
 const groupNote = (g: (typeof hcGroups)[number]): string =>

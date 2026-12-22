@@ -1,0 +1,211 @@
+---
+/**
+ * One state's or territory's health center patients by kind of insurance. Page type: directory (STANDARD.md): the
+ * state's own years first, then a filter, one row for each health center with its latest year, and every year of
+ * each in a row that opens. A link to a health center's row (#c-<number>) opens that row.
+ * The lists run A to Z, and no health center is ranked. Every figure comes from src/lib/hc-insurance.ts.
+ */
+import KPage from '../../../../components/kit/KPage.astro';
+import KHead from '../../../../components/kit/KHead.astro';
+import KBar from '../../../../components/kit/KBar.astro';
+import KFilter from '../../../../components/kit/KFilter.astro';
+import KSection from '../../../../components/kit/KSection.astro';
+import KTable from '../../../../components/kit/KTable.astro';
+import KMore from '../../../../components/kit/KMore.astro';
+import KMoreList from '../../../../components/kit/KMoreList.astro';
+import KPager from '../../../../components/kit/KPager.astro';
+import KSideNav from '../../../../components/kit/KSideNav.astro';
+import { count } from '../../../../lib/kit';
+import { centerAnchor, change, grantsStatePath } from '../../../../lib/hc-grants';
+import { AGE_FROM, INSURANCE_DATA, INSURANCE_NAME, INSURANCE_PATH, KINDS, NOT_SHOWN, ROWS, firstYear, gotWords, inYear, insuranceDay, insuranceStatePath, insuranceStates, insuranceYears, lastYear, reportsIn, rowName, shown, stateChange, stateShare, total, type Age, type KindId, type StateInsurance } from '../../../../lib/hc-insurance';
+import { statePagePath } from '../../../../lib/hc-work-rule';
+import { centersWord, placeInWords, recordsSource, statePath } from '../../../../lib/hc-records';
+import { HC_HOME, HC_NAME } from '../../../../lib/site';
+
+export function getStaticPaths() {
+  return insuranceStates().map((s) => ({ params: { st: s.code.toLowerCase() }, props: { code: s.code } }));
+}
+interface Props {
+  code: string;
+}
+const { code } = Astro.props;
+const states = insuranceStates();
+const at = states.findIndex((s) => s.code === code);
+const here = states[at]!;
+const name = placeInWords(code);
+const books = recordsSource().workbooks;
+const day = insuranceDay();
+const years = insuranceYears();
+const [first, latest] = [firstYear(), lastYear()];
+
+// The order the table says it is in is the order it is drawn in: A to Z, a number in a name read as a number.
+const centers = [...here.centers].sort((a, b) => a.row.name.localeCompare(b.row.name, 'en', { sensitivity: 'base', numeric: true }) || a.key.localeCompare(b.key, 'en'));
+const NONE = 'No report';
+// Six columns leave a heading room for about 15 letters on one line, so the row's full name stands in the key under the table.
+const IN_LIST: readonly { age: Age; kind: KindId; label: string }[] = [
+  { age: 'adults', kind: 'none', label: 'Adult, none' },
+  { age: 'adults', kind: 'medicaid', label: 'Adult, Medicaid' },
+  { age: 'adults', kind: 'private', label: 'Adult, private' },
+  { age: 'children', kind: 'none', label: 'Child, none' },
+  { age: 'children', kind: 'medicaid', label: 'Child, Medicaid' },
+  { age: 'children', kind: 'private', label: 'Child, private' },
+];
+const fullName = (l: { age: Age; kind: KindId }): string => `${rowName(l.age, l.kind)} (${l.age === 'adults' ? '18 and over' : '17 and under'})`;
+// Each health center's own table has every row but the two for other public insurance, which are in centers.csv.
+const IN_CENTER = ROWS.filter((r) => r.kind !== 'public');
+const keyOf = (c: { age: Age; kind: KindId }): string => `${c.age}-${c.kind}`;
+const rows = centers.map((c) => {
+  const y = inYear(c, latest);
+  return { name: { text: c.row.name, href: `#${centerAnchor(c.key)}`, sub: c.row.city }, ...Object.fromEntries(IN_LIST.map((l) => [keyOf(l), y ? gotWords(y[l.age][l.kind]) : NONE])) };
+});
+const missing = centers.filter((c) => !inYear(c, latest)).length;
+
+const yearColumns = years.map((y) => ({ key: `y${y}`, label: String(y) }));
+const shareRows = KINDS.map((k) => ({ what: k.name, ...Object.fromEntries(years.map((y) => [`y${y}`, stateShare(here.centers, y, k.id).text])) }));
+const changes = new Map(ROWS.map((r) => [keyOf(r), stateChange(here.centers, r.age, r.kind)]));
+const anyChange = [...changes.values()].some((p) => p !== null);
+const countRows = ROWS.map((r) => {
+  const p = changes.get(keyOf(r));
+  return {
+    what: rowName(r.age, r.kind),
+    ...Object.fromEntries(years.map((y) => [`y${y}`, shown(total(here.centers, y, r.kind, r.age))])),
+    ...(anyChange ? { change: p ? { text: change(p.a, p.b), sub: `at ${count(p.centers)}` } : 'Not calculated' } : {}),
+  };
+});
+const left = [...shareRows, ...countRows].some((r) => Object.values(r).includes(NOT_SHOWN));
+// With one health center the state's counts are that health center's own, already on the page.
+const showState = centers.length >= 2;
+
+// The opening answers for the state: private insurance, none and Medicaid, in the first and the latest year.
+const reports = reportsIn(here.centers, latest);
+const say = (kind: KindId, year: number): string | null => {
+  const s = stateShare(here.centers, year, kind);
+  return s.value === undefined ? null : s.text.replace('Under', 'under');
+};
+const said = ([['private', 'had private insurance'], ['none', 'had no insurance'], ['medicaid', 'had Medicaid']] as const).flatMap(([kind, words]) => {
+  const [a, b] = [say(kind, first), say(kind, latest)];
+  return b === null ? [] : [{ a, b, words }];
+});
+/** "24% had private insurance, 10% had no insurance and 55% had Medicaid". */
+const inWords = (parts: readonly string[]): string => (parts.length < 2 ? parts.join('') : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`);
+const where = reports === 1 ? `at the one health center in ${name} that reported` : `at the ${count(reports)} health centers in ${name} that reported`;
+const answer =
+  said.length === 0
+    ? `The health center patients of ${name} by kind of insurance, from ${first} to ${latest}. There are too few to give shares, so this page has the counts as HRSA published them.`
+    : `In ${latest}, ${inWords(said.map((s, i) => `${s.b} ${i === 0 ? 'of patients ' : ''}${s.words}`))} ${where}.${said.every((s) => s.a !== null) ? ` In ${first}, ${inWords(said.map((s) => `${s.a} ${s.words}`))}.` : ''}`;
+
+const source = { href: `${INSURANCE_DATA}centers.csv`, label: 'Reports to HRSA, by health center (centers.csv)', date: `copied ${day}` };
+const stateSource = { href: `${INSURANCE_DATA}states.csv`, label: 'Reports to HRSA, by state (states.csv)', date: `copied ${day}` };
+const step = (s: StateInsurance | undefined, words: string) => (s ? { href: insuranceStatePath(s.code), label: s.name, say: words } : undefined);
+const filtered = centers.length >= 8;
+---
+
+<KPage
+  type="directory"
+  title={`Health center patients by insurance in ${name}`}
+  description={`Patients at health centers in ${name} by kind of insurance from ${first} to ${latest}, adults and children apart: no insurance, Medicaid, Medicare, other public and private. For the whole of ${name} and each health center.`}
+>
+  <KHead
+    slot="head"
+    title={`Patients by insurance: ${here.name}`}
+    trail={[{ label: HC_NAME, href: HC_HOME }, { label: INSURANCE_NAME, href: INSURANCE_PATH }, { label: here.name }]}
+    why={answer}
+    reader={centers.length === 1 ? 'People who work at this health center, and people who follow it,' : 'People who work at these health centers, and people who follow them,'}
+    use={`use this page to see ${centers.length === 1 ? 'its' : 'their'} patients by insurance year by year, as reported to HRSA.`}
+    updated={day}
+    source={{ href: books[String(latest)]!.url, label: `HRSA’s health center reports for ${latest} (Excel file)` }}
+  />
+  {/* The state's tables and the bar stand in the page's own order, not in KPage's findings and bar slots: a table drawn in a slot that KPage looks into first loses its sort script. */}
+  {
+    showState && (
+      <KSection id="state" title={`All of ${name}, ${first} to ${latest}`} point="Added up by ClinX from every report of each year. Health centers that joined, left or merged move these totals.">
+        <KTable id="shares" title="Share of all patients" columns={[{ key: 'what', label: 'Main insurance' }, ...yearColumns]} rows={shareRows} source={stateSource} />
+        <KTable
+          id="counts"
+          title="Adults and children"
+          width="narrow"
+          {...(anyChange ? { point: `The change is from ${AGE_FROM} to ${latest}, at the health centers whose numbers HRSA published for both years. The number of them is under it.` } : {})}
+          columns={[{ key: 'what', label: 'Age and insurance' }, ...yearColumns, ...(anyChange ? [{ key: 'change', label: 'Change' }] : [])]}
+          rows={countRows}
+          source={stateSource}
+        />
+        <div class="k-prose">
+          {left && <p>“Not shown” means ClinX left the number out. It could reveal a count HRSA withheld, or too much of it is missing.</p>}
+          <p>{anyChange ? '“Not calculated” means' : 'ClinX calculates no change here, because'} too few health centers or patients can be compared, one health center holds more than half of them, or ClinX left the change out to protect a count HRSA withheld. <a href={`${INSURANCE_PATH}#how`}>How we counted</a> has the rule.</p>
+        </div>
+      </KSection>
+    )
+  }
+  {
+    filtered && (
+      <KBar label="Find a health center">
+        <KFilter list="centers-rows" label="Find a health center" placeholder="Name or city" things="health centers" />
+      </KBar>
+    )
+  }
+
+  <KSection id="list" title={`${centersWord(centers.length)}${centers.length > 1 ? ', A to Z' : ''}`} {...(missing > 0 ? { point: `${missing === 1 ? 'One has' : `${count(missing)} have`} no report for ${latest}. The earlier years are in the list under the table.` } : {})}>
+    <KTable
+      id="centers"
+      title={`Patients in ${latest}`}
+      opens={`A name opens that health center’s years, ${first} to ${latest}.`}
+      width="narrow"
+      columns={[{ key: 'name', label: 'Health center', sort: true }, ...IN_LIST.map((l) => ({ key: keyOf(l), label: l.label, full: fullName(l) }))]}
+      sorted={{ key: 'name', dir: 'ascending' }}
+      rows={rows}
+      source={source}
+    />
+  </KSection>
+
+  <KSection id="each" title="Year by year, one health center at a time" point="These tables leave out other public insurance. It is in centers.csv and in the full reports, which the line under each table opens.">
+    <KMoreList label="Health centers, A to Z">
+      {
+        centers.map((c) => (
+          <KMore title={c.row.name} meta={c.row.city}>
+            <KTable
+              id={centerAnchor(c.key)}
+              title={c.row.name}
+              quiet
+              columns={[{ key: 'what', label: 'Age and insurance' }, ...c.years.map((y) => ({ key: `y${y.year}`, label: String(y.year) }))]}
+              rows={IN_CENTER.map((r) => ({ what: rowName(r.age, r.kind), ...Object.fromEntries(c.years.map((y) => [`y${y.year}`, gotWords(y[r.age][r.kind])])) }))}
+              source={{ href: c.row.path, label: 'its reports to HRSA' }}
+            />
+          </KMore>
+        ))
+      }
+    </KMoreList>
+  </KSection>
+
+  <KSection id="care" title="Read with care">
+    <div class="k-prose">
+      <p>These are patients seen in the year, by the main medical insurance they had at the last visit. They are not everyone who lives nearby. “1 to 15” is a count too small for HRSA to publish, and No entry is a blank, not a 0. In {first} health centers seem to have used a different date to work out a patient’s age, so do not compare that year’s adults or children with later ones. See <a href={`${INSURANCE_PATH}#limits`}>what the counts cannot tell you</a> and <a href={`${INSURANCE_PATH}#how`}>how they were counted</a>.</p>
+    </div>
+  </KSection>
+
+  <KPager label="States and territories" prev={step(states[at - 1], 'Before')} next={step(states[at + 1], 'After')} all={{ href: `${INSURANCE_PATH}#states`, label: 'All states' }} />
+
+  <KSideNav
+    slot="aside"
+    back={{ href: INSURANCE_PATH, label: INSURANCE_NAME }}
+    groups={[
+      {
+        label: 'On this page',
+        links: [
+          ...(showState ? [{ href: '#state', label: `All of ${name}` }] : []),
+          { href: '#list', label: 'Health centers' },
+          { href: '#each', label: 'Year by year' },
+          { href: '#care', label: 'Read with care' },
+        ],
+      },
+      {
+        label: here.name,
+        links: [
+          { href: statePath(code), label: 'Health center records' },
+          { href: insuranceStatePath(code), label: INSURANCE_NAME, current: true },
+          { href: grantsStatePath(code), label: 'Federal grants' },
+          { href: statePagePath(code), label: 'Medicaid’s work rule' },
+        ],
+      },
+    ]}
+  />
+</KPage>

@@ -1,0 +1,425 @@
+---
+/**
+ * How the report that health centers file with HRSA has changed, line by line. Page type: report (STANDARD.md): what
+ * became of the first year's lines table by table, the lines that count something else now, breaks that the words do not
+ * show, lines that ended and lines that are new, every change to search, what the approved form for 2026 leaves out, the
+ * limits, the rule and the files. Every line, count and quote comes from src/lib/hc-report-changes.ts. No value that a health
+ * center reported is on this page.
+ */
+import KPage from '../../../components/kit/KPage.astro';
+import KHead from '../../../components/kit/KHead.astro';
+import KActions from '../../../components/kit/KActions.astro';
+import KFindings from '../../../components/kit/KFindings.astro';
+import KSection from '../../../components/kit/KSection.astro';
+import KFilter from '../../../components/kit/KFilter.astro';
+import KTable from '../../../components/kit/KTable.astro';
+import KMore from '../../../components/kit/KMore.astro';
+import KMoreList from '../../../components/kit/KMoreList.astro';
+import KDownloads from '../../../components/kit/KDownloads.astro';
+import KSideNav from '../../../components/kit/KSideNav.astro';
+import { count, type Finding, type Source } from '../../../lib/kit';
+import {
+  DOCUMENTS,
+  NEVER_HELD,
+  REPORT_CHANGES_DATA,
+  REPORT_CHANGES_NAME,
+  REPORT_CHANGES_PATH,
+  REPORT_CHANGE_FILES,
+  TABLES,
+  changeRows,
+  changes,
+  betweenWords,
+  endedLines,
+  fates,
+  firstYear,
+  hiddenBreaks,
+  lastYear,
+  lineWords,
+  listChecks,
+  newLines,
+  notIn2026,
+  otherCounts,
+  quietLines,
+  reportChangeFile,
+  reportChangesDay,
+  reportYears,
+  searchText,
+  tableName,
+  tally,
+  whereWords,
+  yearTally,
+} from '../../../lib/hc-report-changes';
+import { FUNDING_HOME, getFunding } from '../../../lib/hc-funding';
+import { PATIENTS_PATH } from '../../../lib/hc-patients';
+import { sizeOf } from '../../../lib/hc-hub';
+import { RECORDS_PATH, TABLE_LABELS, formatDay, listWords, recordsSource } from '../../../lib/hc-records';
+import { hcNeighbors } from '../../../lib/hc-neighbors';
+import { HC_HOME, HC_NAME, numberWord } from '../../../lib/site';
+
+const [first, last] = [firstYear(), lastYear()];
+const day = reportChangesDay();
+const all = tally();
+const reworded = all.label + all.check + all.other;
+const books = recordsSource().workbooks;
+const file = (name: string, label: string): Source => ({ href: `${REPORT_CHANGES_DATA}${name}`, label: `HRSA’s report files, ${label} (${name})`, date: `retrieved ${day}` });
+const linesFile = file('lines.csv', 'line by line');
+const changesFile = file('changes.csv', 'change by change');
+
+// The first screen says "at least 1 in 11" and names lines: the build stops when a new file makes one of them untrue.
+const ONE_IN = 11;
+const broken = all.other + all.ended;
+if (broken * ONE_IN < all.lines) throw new Error(`${broken} of ${all.lines} lines ended or count something else, fewer than 1 in ${ONE_IN}: rewrite the title of ${REPORT_CHANGES_PATH}`);
+const after = (year: number): number => changes().filter((c) => c.kind === 'ended' && c.year === year).length;
+const endings = reportYears().slice(1).map((y) => ({ last: y - 1, n: after(y) })).filter((e) => e.n > 0);
+const others = otherCounts();
+/** Lines of the first report whose only change to another count is one column: the diabetes column of Table 7. */
+const diabetes = others.find((o) => o.table === 'Table 7' && o.kind === 'heading');
+const byTitle = new Set(others.filter((o) => o !== diabetes).flatMap((o) => o.lines.map((l) => `${o.table}|${l}`)));
+const columnOnly = [...fates()].filter(([key, fate]) => fate === 'other' && !byTitle.has(key)).length;
+const outcomes = newLines().find((n) => n.table === 'Table 7')!;
+const hidden = hiddenBreaks();
+const quiet = quietLines().length;
+const has = (table: string, line: string, year: number, words: string): boolean => changes().some((c) => c.table === table && c.line === line && c.year === year && c.after.includes(words));
+if (!diabetes || !has('Table 6B', '19', 2023, '46 through 75') || !has('Table 6B', '14a', 2024, 'aged 12') || quiet < 2) throw new Error('The findings name lines whose words changed again: read them and rewrite the sentence');
+
+const findings: Finding[] = [
+  {
+    figure: count(all.same),
+    say: `of ${count(all.lines)} lines in the ${first} report kept their words in every year to ${last}. That does not prove they count the same thing. HRSA’s manuals change what goes on at least ${count(quiet)} of them, and the day for taking a patient’s age moved too.`,
+    source: linesFile,
+    calculated: true,
+  },
+  {
+    figure: count(reworded),
+    say: `lines got new words. By ClinX’s reading, the new words are only a new label on ${count(all.label)} of them and can be read either way on ${count(all.check)}. The other ${count(all.other)} do not count the same thing any more.`,
+    source: changesFile,
+    calculated: true,
+  },
+  {
+    figure: count(all.ended),
+    say: `lines ended: ${listWords(endings.map((e) => `${count(e.n)} after ${e.last}`))}. The last ${numberWord(endings[endings.length - 1]!.n)} all held COVID-19 money.`,
+    source: linesFile,
+    calculated: true,
+  },
+  {
+    figure: count(all.added),
+    say: `lines are new since ${first}, so they have no earlier years to compare. ${count(outcomes.lines.length)} of them are in Table 7, which now splits health outcomes by many more groups of patients.`,
+    source: linesFile,
+    calculated: true,
+  },
+];
+
+// Table by table.
+const figure = (n: number) => ({ text: count(n), value: n });
+const tables = TABLES.map((table) => ({ table, t: tally(table) }));
+const tableRows = tables.map(({ table, t }) => ({
+  name: { text: tableName(table), sub: TABLE_LABELS[table]! },
+  lines: figure(t.lines),
+  same: figure(t.same),
+  reworded: figure(t.label + t.check + t.other),
+  other: figure(t.other),
+  ended: figure(t.ended),
+  added: figure(t.added),
+}));
+const [ages, race, results] = ['Table 3A', 'Table 3B', 'Table 7'].map((table) => tally(table)) as [ReturnType<typeof tally>, ReturnType<typeof tally>, ReturnType<typeof tally>];
+if (ages.same !== ages.lines || race.same !== 0 || results.same !== 1) throw new Error('The sentence over the table of tables no longer holds');
+const steps = reportYears().slice(1).map(yearTally);
+const stepRows = [...steps].reverse().map((s) => ({ name: String(s.year), lines: figure(s.lines), added: figure(s.added), ended: figure(s.ended), titles: figure(s.titles), headings: figure(s.headings) }));
+const moves = changes().filter((c) => c.kind === 'moved');
+if (moves.length !== 1 || moves[0]!.line !== '1p2') throw new Error('Another line moved: write about it on the page');
+
+// Lines that count something else, breaks the words do not show, and lines that ended or began.
+const otherRows = others.map((o) => ({
+  name: { text: o.topic, sub: whereWords(o.table, o.lines, o.year) },
+  between: { text: `Between ${o.year - 1} and ${o.year}`, sub: o.why },
+  before: o.before,
+  after: o.after,
+}));
+const hiddenRows = hidden.map((h) => ({
+  name: { text: h.topic, sub: whereWords(h.table, h.lines, h.to, true) },
+  between: betweenWords(h),
+  why: `${h.why.replace(/\.$/, '')}${h.source ? ` (${h.source})` : ''}.`,
+}));
+const endedRows = [...endedLines()].map((e) => ({
+  name: { text: whereWords(e.table, e.lines, e.last), sub: `Last in the ${e.last} report` },
+  asked: e.asked,
+  means: e.means,
+}));
+const covid = endedLines().filter((e) => e.last === last - 1);
+const noFunding = covid.filter((e) => e.quote);
+if (covid.length !== 5 || noFunding.length !== 4 || new Set(noFunding.map((e) => `${e.quote}${e.page}`)).size !== 1) throw new Error('The paragraph on COVID-19 money was written for five lines');
+const noReason = endedLines().filter((e) => e.table === 'Table HIT').flatMap((e) => e.lines);
+if (endings[0]!.last !== first || noReason.length !== endings[0]!.n || endedLines().filter((e) => e.last === 2022 && e.table === 'Table 7').flatMap((e) => e.lines).length !== 9) throw new Error('The paragraph on reasons was written for three health IT questions and nine lines of Table 7');
+const newRows = newLines().map((n) => ({ name: whereWords(n.table, n.lines, n.year), what: n.what, from: String(n.year) }));
+
+// Every change.
+const every = changeRows();
+const everyRows = every.map((r) => ({
+  name: { text: whereWords(r.table, r.lines, r.form), sub: `${r.subject ? `${r.subject}. ` : ''}${r.year} report, ${r.part.toLowerCase()}` },
+  before: r.before,
+  after: r.after,
+  reading: { text: r.reading, sub: r.why },
+}));
+const neverHeld = listChecks().find((c) => c.year === NEVER_HELD.year)!.neverHeld.length;
+
+// The form HRSA filed for the next report.
+const dropped = notIn2026();
+const gone = dropped.reduce((n, p) => n + p.lines.length, 0);
+const droppedRows = dropped.map((p) => ({ name: tableName(p.table), lines: `${count(p.lines.length)} of ${count(p.of)}`, what: p.what }));
+const unnamed = dropped.filter((p) => p.unnamed.length > 0);
+const approvedOn = formatDay(DOCUMENTS.approval.day);
+const noticeDay = formatDay(DOCUMENTS.proposal.day);
+/** The notice on the report after that, as the funding calendar's files hold it. The sentences on it were written for this one. */
+const later = getFunding().register.find((d) => d.documentNumber === DOCUMENTS.next.number);
+
+const files = REPORT_CHANGE_FILES.map((f) => ({ href: `${REPORT_CHANGES_DATA}${f.name}`, file: f.name, holds: f.what, date: day, size: sizeOf(reportChangeFile(f.name)) }));
+const TITLE = `Since ${first}, at least 1 in ${ONE_IN} lines of the health center report ended or changed what they count`;
+---
+
+<KPage
+  type="report"
+  title={TITLE}
+  description={`Which lines of the yearly report that federally funded health centers file with HRSA were added, dropped, reworded or moved from ${first} to ${last}, with the words before and after, and which lines cannot be compared across years.`}
+>
+  <KHead
+    slot="head"
+    title={TITLE}
+    trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: REPORT_CHANGES_NAME }]}
+    why={`Every federally funded health center files the same yearly report with HRSA, the agency that funds it. Its lines decide what anyone can know about health centers. This page sets HRSA’s own files for ${first} to ${last} side by side and says which lines can be compared across years. New words do not always mean a new count, so ClinX read every change and gives its reason.`}
+    reader="Health center staff who file the report, and researchers and reporters who compare years"
+    use="use this page to check a line before setting one year beside another."
+    updated={day}
+    source={{ href: books[String(last)]!.url, label: `HRSA’s health center reports for ${last} (Excel file)` }}
+  >
+    <KActions slot="next" actions={[{ href: '#every', label: 'Search every change', kind: 'ghost' }, { href: '#files', label: 'Download the list', kind: 'ghost' }]} />
+  </KHead>
+
+  <KFindings slot="findings" items={findings} />
+
+  <KSection id="tables" title="Table by table" point={`Every line of Table 3A, on age and sex, kept its words. No line of Table 3B, on race, ethnicity and language, did. In Table 7, on health outcomes, ${numberWord(results.same)} of ${count(results.lines)} did.`}>
+    <KTable
+      id="tables-table"
+      title={`What became of the ${count(all.lines)} lines of the ${first} report`}
+      point="A line is one table and one line number. Its words are its title and the headings of its columns."
+      width="narrow"
+      columns={[
+        { key: 'name', label: 'Table' },
+        { key: 'lines', label: `In ${first}`, full: `Lines in the ${first} report` },
+        { key: 'same', label: 'Same words', full: `Lines with the same title and the same column headings in every report from ${first} to ${last}` },
+        { key: 'reworded', label: 'New words', full: 'Lines whose title or a column heading changed at least once' },
+        { key: 'other', label: 'Other count', full: 'Lines with new words that, by ClinX’s reading, do not count the same thing any more. They are part of the column before' },
+        { key: 'ended', label: 'Ended', full: `Lines that are not in the ${last} report` },
+        { key: 'added', label: 'New', full: `Lines of the ${last} report that were not in the ${first} report` },
+      ]}
+      rows={tableRows}
+      source={linesFile}
+    />
+    <KMoreList>
+      <KMore title="The same changes, year by year" meta={`${steps[0]!.year} to ${last}`}>
+        <KTable
+          id="years-table"
+          title="The same changes, year by year"
+          quiet
+          width="narrow"
+          columns={[
+            { key: 'name', label: 'Report' },
+            { key: 'lines', label: 'Lines' },
+            { key: 'added', label: 'New' },
+            { key: 'ended', label: 'Ended' },
+            { key: 'titles', label: 'Titles', full: 'Lines whose title got new words that year' },
+            { key: 'headings', label: 'Headings', full: 'Lines with new words in a column heading that year' },
+          ]}
+          rows={stepRows}
+          source={changesFile}
+        />
+      </KMore>
+    </KMoreList>
+    <div class="k-prose">
+      <p>One line moved. In 2023 “Other COVID-19-Related Funding from BPHC” went from line 1p of Table 9E to line 1p2, and line 1p took money for vaccination. It is not counted as new.</p>
+    </div>
+  </KSection>
+
+  <KSection id="other" title="Lines that no longer count the same thing" point="Compare years on one side of a break only. A rise or fall across it can come from the new words alone.">
+    <KTable
+      id="other-table"
+      title="Where the count changed, in HRSA’s words"
+      point={`${count(columnOnly)} of the ${count(all.other)} lines from ${first} are here for their column on diabetes alone. ClinX found no such break in their other columns, though the new words over some of them are open to two readings.`}
+      columns={[
+        { key: 'name', label: 'What it counts', kind: 'words' },
+        { key: 'between', label: 'The break', kind: 'words' },
+        { key: 'before', label: 'Words before', kind: 'words' },
+        { key: 'after', label: 'Words after', kind: 'words' },
+      ]}
+      rows={otherRows}
+      source={changesFile}
+    />
+    <div class="k-prose">
+      <p>These are ClinX’s readings of the words, not HRSA’s. HRSA’s {last} manual says of the form with the questions on opioid medication (page 210): “There are no key changes to this form.” Yet the first question went from providers who “treat” to providers who “are eligible to treat”, and a provider can be eligible and treat no one.</p>
+    </div>
+  </KSection>
+
+  <KSection id="same" title="Breaks that the words do not show" point="A line can count something else without saying so. These are the ones ClinX found.">
+    <KTable
+      id="same-table"
+      title="Another count, and no word of it in the title"
+      columns={[
+        { key: 'name', label: 'What it counts', kind: 'words' },
+        { key: 'between', label: 'The break', kind: 'words' },
+        { key: 'why', label: 'What changed', kind: 'words' },
+      ]}
+      rows={hiddenRows}
+      source={{ href: DOCUMENTS.manual.href, label: `HRSA’s ${DOCUMENTS.manual.title}, its manuals for 2020 and 2023, and its report files`, date: `read ${formatDay(DOCUMENTS.manual.read)}` }}
+    />
+    <div class="k-prose">
+      <ul>
+        <li>The list is not complete. ClinX has read HRSA’s manuals for 2020, 2023 and 2025, not those for 2021, 2022 and 2024.</li>
+        <li>The day for taking a patient’s age moved too, with no new words: 30 June in HRSA’s 2020 manual, 31 December in its 2023 manual (page 30). The figures point to 2022, as <a href={`${PATIENTS_PATH}#rule`}>Patients by year</a> shows.</li>
+        <li>The quality measures follow national definitions that are updated every year. HRSA’s {last} manual says those of Tables 6B and 7 were revised to match (pages 93 and 129).</li>
+        <li>It also happens the other way round. Line 26 of Table 4 is now called “Total Residents of Public Housing”. The manual still counts every patient of a site in or next to public housing, resident or not (page 47).</li>
+      </ul>
+    </div>
+  </KSection>
+
+  <KSection id="ended" title="Lines that ended" point="Once a line ends, the report no longer answers its question. A missing figure is not a zero.">
+    <KTable
+      id="ended-table"
+      title="What each one asked, and what its end means"
+      columns={[
+        { key: 'name', label: 'Line', kind: 'words' },
+        { key: 'asked', label: 'What it asked', kind: 'words' },
+        { key: 'means', label: 'What it means for a reader', kind: 'words' },
+      ]}
+      rows={endedRows}
+      source={linesFile}
+    />
+    <div class="k-prose">
+      <p>HRSA’s {last} manual gives a reason for {numberWord(noFunding.length)} of the {numberWord(covid.length)} COVID-19 lines: “{noFunding[0]!.quote}” (page {noFunding[0]!.page}). Its 2023 manual gives one for line 8c of Table 9D: the deadlines for claims to the COVID-19 program for uninsured patients had passed in March and April 2022 (page 158). It also says that Table 7 was “updated to include sub-categories” of patients (page 125), and nine of its lines ended that year. ClinX found no reason for the {numberWord(noReason.length)} health IT questions that ended after {first}.</p>
+      <p>HRSA also took two sets of lines out of {NEVER_HELD.table}: patients by {NEVER_HELD.sets[0].asked} (lines {NEVER_HELD.sets[0].from} to {NEVER_HELD.sets[0].to}) and patients by {NEVER_HELD.sets[1].asked} (lines {NEVER_HELD.sets[1].from} to {NEVER_HELD.sets[1].to}). The 2023 manual prints them (pages 34 and 40), and the {last} manual says they “are no longer to be reported” (page 29). HRSA’s <a href={DOCUMENTS.statement2025.href}>statement to the White House budget office</a> for the {last} report says, under Table 3B: “Data elements related to sexual orientation and gender identity will be removed to align with Administration priorities.” None of the {numberWord(reportYears().length)} yearly files has these lines, not even those for the years before, so this page cannot show what was reported on them.</p>
+    </div>
+  </KSection>
+
+  <KSection id="new" title="Lines that are new" point="A new line has no figure before its first year. Growth from nothing there says nothing about care.">
+    <KTable
+      id="new-table"
+      title="What the new lines ask"
+      columns={[
+        { key: 'name', label: 'Line', kind: 'words' },
+        { key: 'what', label: 'What is new', kind: 'words', room: 'sentence' },
+        { key: 'from', label: 'First report', kind: 'words', room: 'short' },
+      ]}
+      rows={newRows}
+      source={linesFile}
+    />
+  </KSection>
+
+  <KSection id="every" title="Every change, line by line" point={`${count(every.length)} rows, the latest report first. Lines that changed in the same way share a row. If a line does not come up, its words did not change from ${first} to ${last}. The table “Another count, and no word of it in the title” has the ones that may count something else all the same.`}>
+    <KFilter
+      list="every-table-rows"
+      label="Find a line or a word"
+      placeholder="mammogram, opioid, line 19"
+      things="changes"
+      selects={[
+        { key: 'table', label: 'Table', all: 'All tables', options: TABLES.filter((t) => every.some((r) => r.table === t)).map((t) => ({ value: t, label: tableName(t) })) },
+        { key: 'year', label: 'Report', all: 'All years', options: [...steps].reverse().map((s) => ({ value: String(s.year), label: `${s.year}, against ${s.year - 1}` })) },
+      ]}
+    />
+    <KTable
+      id="every-table"
+      title="The words before and after"
+      point="Long titles are cut to the part that changed, and “…” marks what is left out. The file has the full words. Patients by sexual orientation and by gender identity are not here, because no file has those lines."
+      columns={[
+        { key: 'name', label: 'Line', kind: 'words' },
+        { key: 'before', label: 'Before', kind: 'words' },
+        { key: 'after', label: 'After', kind: 'words' },
+        { key: 'reading', label: 'ClinX’s reading', kind: 'words' },
+      ]}
+      rows={everyRows}
+      facets={every.map((r) => ({ table: r.table, year: String(r.year) }))}
+      search={every.map(searchText)}
+      source={changesFile}
+    />
+  </KSection>
+
+  <KSection id="next" title="What changes in the 2026 report" point={`HRSA’s form for 2026 leaves out ${count(gone)} of the ${count(all.last)} lines. The White House budget office approved it on ${approvedOn}.`}>
+    <KTable
+      id="next-table"
+      title={`Lines of the ${last} report that are not in the 2026 form`}
+      point="A line that only got a new number is not counted."
+      columns={[
+        { key: 'name', label: 'Table', kind: 'words' },
+        { key: 'lines', label: 'Lines', kind: 'words', room: 'short' },
+        { key: 'what', label: 'What they hold', kind: 'words', room: 'sentence' },
+      ]}
+      rows={droppedRows}
+      source={{ href: DOCUMENTS.approval.href, label: `HRSA’s filing ${DOCUMENTS.approval.filing} on reginfo.gov`, date: `approved ${approvedOn}` }}
+    />
+    <div class="k-prose">
+      <ul>
+        <li>HRSA set out most of these changes in <a href={DOCUMENTS.proposal.href}>a notice</a> of {noticeDay}. Its reason for most of the removals is to “reduce the reporting burden”. The notice does not name {numberWord(unnamed.reduce((n, p) => n + p.unnamed.length, 0))} of the {count(gone)}: {listWords(unnamed.map((p) => `${lineWords(p.table, p.unnamed, last)} of ${tableName(p.table)}`))}.</li>
+        <li>Money folded into a total is not lost, but its parts cannot be followed after {last}.</li>
+        <li>The form adds lines too, among them ones on Type 1 diabetes, on screening for autism and for the risk of falls, and on help such as case management and transportation. New questions ask about contracts that pay for value.</li>
+        <li>Another new question asks whether the health center provides, for people under 19, “services that use puberty blockers, sex hormones, or surgical procedures for the purpose of transforming their physical appearance to align with an identity that differs from their sex” (<a href={DOCUMENTS.form2026.href}>2026 form</a>, Appendix C). A health center can answer “Not applicable”. HRSA’s <a href={DOCUMENTS.statement2026.href}>statement for 2026</a> says the question is there “to capture the breadth of integrated primary care services offered by health centers”.</li>
+        {later && <li>HRSA published <a href={later.htmlUrl}>a notice on the 2027 report</a> on {formatDay(later.publicationDate)}{later.commentsCloseOn ? `, with comments due by ${formatDay(later.commentsCloseOn)}` : ''}. Among other changes, it would take out lines 18 and 20 of Table 6B, on aspirin for heart disease and on HIV care after a first diagnosis, and add lines on doulas and nutrition staff. <a href={FUNDING_HOME}>The funding calendar</a> lists it.</li>}
+      </ul>
+    </div>
+  </KSection>
+
+  <KSection id="limits" title="What this page cannot tell you">
+    <div class="k-prose">
+      <ul>
+        <li>Whether two years can safely be compared. It shows where the words or the manuals ClinX read point to a break. It cannot promise that there is none.</li>
+        <li>What health centers were told in every year. ClinX has not read HRSA’s manuals for 2021, 2022 and 2024, and {count(all.check)} lines can still be read either way.</li>
+        <li>Why HRSA changed a line, unless a document says so.</li>
+        <li>How much a change moved a count. New words can move it a lot or not at all.</li>
+        <li>What the form itself looked like each year. The words here are those of HRSA’s data files, and they can differ from the form: for {last}, the manual still has the older title of Table 3B, line 12, and the older column headings over the services of Table 6A (pages 37 and 86).</li>
+        <li>Anything about clinics that report to HRSA without its health center grants, which are in other files.</li>
+      </ul>
+    </div>
+  </KSection>
+
+  <KSection id="rule" title="How ClinX compared the years" point="Each report was compared with the one before it, line by line and column by column.">
+    <div class="k-prose">
+      <ul>
+        <li>The titles, headings and line numbers come from the list of fields in HRSA’s file for each year. Capitals, spaces and punctuation do not count as new words.</li>
+        <li>Six slips in HRSA’s files were put right first, such as a footnote number stuck to a word. The downloads keep HRSA’s text as it is.</li>
+        <li>A line has moved when its title stands under a new number and the old number has lost it.</li>
+        <li>ClinX read each change of words and gave it one of three readings. “Not the same count” means the new words add, drop or swap something counted. “New label” means the same thing in other words. All others are “Can be read either way”. Where a manual settled it, the reason names the manual and its page.</li>
+        <li>A line reworded more than once is counted under the reading that changes the count most.</li>
+        <li>The title of this page counts {count(broken)} of {count(all.lines)} lines: those that ended and those that are “Not the same count”. It says “at least” because the lines with an open reading and the breaks without new words are left out.</li>
+        <li>Each HRSA file has its own list of the fields removed and added that year. It agrees with ClinX’s count for every year, apart from {count(neverHeld)} fields on the lines of {NEVER_HELD.table} named above. It says nothing of new words.</li>
+        <li>When HRSA publishes a new year, each new change must be read before this page can show it.</li>
+      </ul>
+      <p>A reading can be wrong. If you file this report and know better, <a href="/contact/">write to ClinX</a>, and name the line and the year.</p>
+      <p>HRSA’s manuals for <a href={DOCUMENTS.manual2020.href}>2020</a>, <a href={DOCUMENTS.manual2023.href}>2023</a> and <a href={DOCUMENTS.manual.href}>2025</a> and its forms for <a href={DOCUMENTS.form.href}>2025</a> and <a href={DOCUMENTS.form2026.href}>2026</a> are public, on reginfo.gov. What each health center reported on these lines is in <a href={RECORDS_PATH}>its own record</a>.</p>
+      <p>ClinX is built by Will Berchtold, who works at a community health center and makes ReferralFinderX, a directory for referral teams. <a href="/about/#independence">How ClinX stays independent</a></p>
+    </div>
+  </KSection>
+
+  <KDownloads id="files" title="Downloads" files={files} point="Both files are about the lines of the report. Neither has a value that a health center reported." />
+
+  <KSideNav
+    slot="aside"
+    back={{ href: HC_HOME, label: HC_NAME }}
+    groups={[
+      {
+        label: 'On this page',
+        links: [
+          { href: '#tables', label: 'Table by table' },
+          { href: '#other', label: 'Not the same count' },
+          { href: '#same', label: 'Not shown by the words' },
+          { href: '#ended', label: 'Lines that ended' },
+          { href: '#new', label: 'Lines that are new' },
+          { href: '#every', label: 'Every change' },
+          { href: '#next', label: 'The 2026 report' },
+          { href: '#limits', label: 'What it cannot tell you' },
+          { href: '#rule', label: 'How ClinX compared' },
+          { href: '#files', label: 'Downloads' },
+        ],
+      },
+      {
+        label: HC_NAME,
+        links: hcNeighbors(REPORT_CHANGES_PATH, { of: RECORDS_PATH, pages: [{ href: REPORT_CHANGES_PATH, label: REPORT_CHANGES_NAME }] }),
+      },
+    ]}
+  />
+</KPage>

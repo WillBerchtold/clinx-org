@@ -1,0 +1,383 @@
+{
+  "template": "laws/delivery-and-payment/index",
+  "covers": [
+    "/laws/delivery-and-payment/"
+  ],
+  "pages": [
+    "/laws/delivery-and-payment/"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "page": "/laws/delivery-and-payment/",
+      "text": "340B lets hospitals and clinics buy drugs at a discount. When an outside pharmacy fills the prescriptions, a drug maker may limit what it delivers there at the 340B price, or an insurer may pay that pharmacy less. Some states have a law on the first, some on the second, and some on both.",
+      "source": "src/data/dataset/state-laws.csv, columns kinds and summary; the kinds list of src/data/dataset/340b-state-laws.json",
+      "check": "It says what the two kinds of law are about, in the kinds' own terms (deliveries to a contract pharmacy; what is paid for a 340B drug), and claims no number."
+    },
+    {
+      "id": "C2",
+      "page": "/laws/delivery-and-payment/",
+      "text": "Pharmacy and 340B leads at clinics and hospitals, and people who work on these laws,",
+      "source": "ClinX's statement",
+      "check": "Purpose; no figure."
+    },
+    {
+      "id": "C3",
+      "page": "/laws/delivery-and-payment/",
+      "text": "of the 50 states and the District of Columbia have both rules in our table. A law listed here may not protect you today: courts have blocked the delivery rules of two of these states for some drug makers, and we do not track every case. Minnesota's delivery rule ends on 1 July 2027. Rules in Missouri, New Mexico and Tennessee leave much out, and the table marks each.",
+      "source": "src/data/dataset/state-laws.csv, column kinds; src/data/law-pairs/law-pairs.json, read by hand from the saved text of each law and from the two court orders",
+      "check": "20: 22 states have a contract-pharmacy law, 37 a payer-nondiscrimination law, and 39 at least one, so 22 + 37 - 39 = 20. tests/law-pairs.test.ts counts them from the CSV as text. The two under a court order: Oklahoma and West Virginia. The limits: Minn. Stat. 62J.96, subdivision 3; RSMo 376.417.1(2); HB 78 (2025), section 1(A)(4); Tenn. Code Ann. 47-18-136(c)."
+    },
+    {
+      "id": "C4",
+      "page": "/laws/delivery-and-payment/",
+      "text": "have a payment rule only. We list no law there on drug makers' deliveries to contract pharmacies.",
+      "source": "src/data/dataset/state-laws.csv, column kinds",
+      "check": "17 = 37 - 20."
+    },
+    {
+      "id": "C5",
+      "page": "/laws/delivery-and-payment/",
+      "text": "have a delivery rule only: Hawaii and Washington. We list no law there on what insurers pay a 340B pharmacy.",
+      "source": "src/data/dataset/state-laws.csv, column kinds",
+      "check": "2 = 22 - 20. Hawaii: hi-2025-hb712. Washington: wa-2026-sb5981."
+    },
+    {
+      "id": "C6",
+      "page": "/laws/delivery-and-payment/",
+      "text": "have neither that we list. That does not prove that they have none.",
+      "source": "src/data/dataset/state-laws.csv, column kinds; src/data/dataset/METHODS.md, section 10",
+      "check": "12 = 51 - 39: AK, DC, FL, ID, KS, MA, NJ, NY, SC, TX, WI, WY. The methods say that a state with no row is one where no such law was found and saved word for word."
+    },
+    {
+      "id": "C7",
+      "page": "/laws/delivery-and-payment/",
+      "text": "of the states that got both did so in 2025, when 13 states passed their first delivery rule.",
+      "source": "src/data/dataset/state-laws.csv, columns kinds and session_year",
+      "check": "12 of 20: the later of a state's two first session years is 2025 for CO, ME, NE, NM, ND, OK, OR, RI, SD, TN, UT, VT. First delivery law of 2025: those 12 and Hawaii."
+    },
+    {
+      "id": "C8",
+      "page": "/laws/delivery-and-payment/",
+      "text": "A \"delivery rule\" says that a drug maker may not deny or restrict 340B drugs going to a pharmacy under contract with a hospital or clinic. A \"payment rule\" says that an insurer, a pharmacy benefit manager (PBM) or both may not pay a pharmacy less or treat it differently because of 340B. In some states it binds only the PBM.",
+      "source": "src/data/dataset/340b-state-laws.json, the kinds contract-pharmacy and payer-nondiscrimination; src/data/dataset/state-laws.csv, column binds",
+      "check": "Short forms of the dataset's two descriptions, which the page prints in full under How we sorted the laws. The binds column names benefit managers alone in, for example, Alabama, Georgia, Maryland, Nebraska, North Dakota, Pennsylvania and South Dakota."
+    },
+    {
+      "id": "C9",
+      "page": "/laws/delivery-and-payment/",
+      "text": "\"Neither listed\" means that our table has no law of either kind for the state. It does not mean that the state has none.",
+      "source": "src/data/dataset/METHODS.md, section 10",
+      "check": "The method's own limit on a state with no row."
+    },
+    {
+      "id": "C10",
+      "page": "/laws/delivery-and-payment/",
+      "text": "Each date is that of the state's first law with the rule. We give the day the rule begins, or the day the act took effect. Where the page we saved prints neither, we give the day of signing or the year of the session.",
+      "source": "src/lib/law-pairs.ts startOf; src/data/dataset/state-laws.csv, columns effective_date, signed_date and session_year",
+      "check": "The order of the four is tested for all 65 laws. The day a rule begins is from the text for Georgia, Tennessee's act of 2025, Kentucky, Nebraska's act of 2025 and Vermont's H.266."
+    },
+    {
+      "id": "C11",
+      "page": "/laws/delivery-and-payment/",
+      "text": "In 13 of the 37 states with a payment rule, the first law reaches contracts made, renewed or changed from a certain day. An older contract can stay outside it.",
+      "source": "src/data/law-pairs/law-pairs.json, read by hand from the saved text of each law",
+      "check": "AL, AZ, CT, DE, IL, IN, NC, NE, OR, PA, UT, VT and WV. Twelve name the day or point to the act's own; Pennsylvania's reaches contracts issued, renewed or amended after its section took effect (HB 1993, sections 14 and 15)."
+    },
+    {
+      "id": "C12",
+      "page": "/laws/delivery-and-payment/",
+      "text": "Hospitals and other clinics are outside the rule.",
+      "source": "src/data/law-pairs/law-pairs.json, read by hand from the saved text of each law",
+      "check": "New Mexico HB 78 (2025), section 1(A)(4): a covered entity is a federally qualified health center or a look-alike."
+    },
+    {
+      "id": "C13",
+      "page": "/laws/delivery-and-payment/",
+      "text": "It sets no rule for commercial insurers.",
+      "source": "src/data/law-pairs/law-pairs.json, read by hand from the saved text of each law; src/data/dataset/state-laws.csv, column limits",
+      "check": "Kentucky SB 50 (2020), section 3(1), on Medicaid managed care; the table's limits say Covers Medicaid managed care only."
+    },
+    {
+      "id": "C14",
+      "page": "/laws/delivery-and-payment/",
+      "text": "Hospitals are outside the rule.",
+      "source": "src/data/law-pairs/law-pairs.json, read by hand from the saved text of each law",
+      "check": "Virginia Code 38.2-3465: Covered entity does not include a hospital. Missouri, RSMo 376.417.1(2): the entities in subparagraphs (A) to (K) of 42 U.S.C. 256b(a)(4); hospitals are (L) to (O)."
+    },
+    {
+      "id": "C15",
+      "page": "/laws/delivery-and-payment/",
+      "text": "Limits in place on or before 1 June 2025 may stay.",
+      "source": "src/data/law-pairs/law-pairs.json, read by hand from the saved text of each law",
+      "check": "Tenn. Code Ann. 47-18-136(c)."
+    },
+    {
+      "id": "C16",
+      "page": "/laws/delivery-and-payment/",
+      "text": "By the end of 2022, 23 states had passed a payment rule and one, Arkansas, a delivery rule. By the end of 2025 it was 36 and 20.",
+      "source": "src/data/dataset/state-laws.csv, columns kinds and session_year",
+      "check": "Payment: 5 + 4 + 6 + 8 = 23, then 6 + 4 + 3 = 36. Delivery: 1, then 1 + 5 + 13 = 20. The test counts each year from the CSV."
+    },
+    {
+      "id": "C17",
+      "page": "/laws/delivery-and-payment/",
+      "text": "In six states, one act brought both rules: Arkansas, Louisiana, Maine, Mississippi, Oklahoma and Rhode Island.",
+      "source": "src/data/dataset/state-laws.csv, columns law_id and kinds",
+      "check": "The state's first law of each kind is the same row: ar-2021-hb1881, la-2023-hb548, me-2025-pl388-part-p, ms-2024-hb728, ok-2025-hb2048, ri-2025-s114."
+    },
+    {
+      "id": "C18",
+      "page": "/laws/delivery-and-payment/",
+      "text": "We searched the saved text of all 65 laws for an end date on a 340B rule. Four carry one that is still to come, and one of them ends a whole rule: Minnesota's delivery rule.",
+      "source": "src/data/law-pairs/law-pairs.json, read by hand from the saved text of each law",
+      "check": "The saved texts were searched for expire, sunset, repeal, terminate, until and effective until, and each hit was read. Minnesota, Montana, Vermont and North Carolina. The test holds each day to the words quoted beside it. Two other dates in the 65 are not among the four: 1 April 2024 in Vermont's act of 2022, which has passed, and 1 January 2031 in its act of 2025, which ends a report."
+    },
+    {
+      "id": "C19",
+      "page": "/laws/delivery-and-payment/",
+      "text": "\"This section expires July 1, 2027.\"",
+      "source": "The saved text of mn-2024-hf4757, Minn. Stat. 62J.96, subdivision 3",
+      "check": "Word for word in the saved page; the section is the delivery rule."
+    },
+    {
+      "id": "C20",
+      "page": "/laws/delivery-and-payment/",
+      "text": "One part of the payment rule: the ban on requiring a 340B marker on a claim. The rest stays.",
+      "source": "The saved text of mt-2021-ch501, MCA 33-2-2410",
+      "check": "The history note: (Subsection (3) terminates June 1, 2029--sec. 34, Ch. 8, L. 2025.) Subsection (3) is the marker rule."
+    },
+    {
+      "id": "C21",
+      "page": "/laws/delivery-and-payment/",
+      "text": "The older copy of the payment rule. This act wrote the rule into a new chapter, which has no end date.",
+      "source": "The saved text of vt-2024-h233, Act 127 of 2024, section 4(a)",
+      "check": "The act repeals 18 V.S.A. chapter 221, subchapter 9 on July 1, 2029 and adds the rule to chapter 77."
+    },
+    {
+      "id": "C22",
+      "page": "/laws/delivery-and-payment/",
+      "text": "The part on what Medicaid managed care pays. We read the date as 2031: the act changes an old year to a new one, and our plain-text copy prints both.",
+      "source": "The saved text of nc-2025-s479, S.L. 2025-69, section 11(a)",
+      "check": "The saved text prints June 30, 2026.2031. with the struck year and the new one side by side."
+    },
+    {
+      "id": "C23",
+      "page": "/laws/delivery-and-payment/",
+      "text": "Five Minnesota bills of 2025 and 2026 would have removed the end date. The one that got furthest, SF 3769, passed the Senate on 7 April 2026.",
+      "source": "src/data/bills/340b-bills.json, place MN, session 2025-2026 Regular Session",
+      "check": "HF 2703, HF 3609, SF 2959, SF 3769 and SF 4365, by the summary of each. The sentence is left out once one of them is law.",
+      "live": true
+    },
+    {
+      "id": "C24",
+      "page": "/laws/delivery-and-payment/",
+      "text": "Vermont's 340B hospital report ends on 1 January 2031. An Illinois act on 340B reports and a study is repealed on 1 July 2032.",
+      "source": "src/data/reporting-laws/reporting-laws.json (ends)",
+      "check": "The two reporting laws with an end date. The page takes both days from that file, and the test pins them."
+    },
+    {
+      "id": "C25",
+      "page": "/laws/delivery-and-payment/",
+      "text": "Virginia's section is printed in two versions, one in effect until 1 July 2027 and one from that day. Both hold the payment rule, so it goes on.",
+      "source": "The saved text beside va-2022-hb1162, Va. Code 38.2-3467",
+      "check": "Both versions of the section are on the saved page, and each forbids the same treatment of a covered entity."
+    },
+    {
+      "id": "C26",
+      "page": "/laws/delivery-and-payment/",
+      "text": "15 laws cover less than others with the same rule, are under a court order, or left us with a question.",
+      "source": "src/data/law-pairs/law-pairs.json, read by hand from the saved text of each law (hard), and from the two court orders (court)",
+      "check": "Thirteen rows on what a law says and two on a court order (Oklahoma and West Virginia), each with the words, where they stand, how the law was counted and why it was hard."
+    },
+    {
+      "id": "C27",
+      "page": "/laws/delivery-and-payment/",
+      "text": "The title names drug makers. The state's own page of the act goes straight to Section 2, on pharmacy benefit managers, and we found no rule for drug makers in it.",
+      "source": "The saved text of de-2024-hb383",
+      "check": "The General Assembly's page of 84 Del. Laws, ch. 408 goes from the enacting words to Section 2; Section 4 still speaks of a Section 1. The table gives the act one kind, payer-nondiscrimination."
+    },
+    {
+      "id": "C28",
+      "page": "/laws/delivery-and-payment/",
+      "text": "Vermont had a payment rule before the date we give. An act of 2021 held one with an end date, and that act is not in our table. The act of 2022 moved the end date to 1 April 2024 for two parts: the ban on a 340B marker, and the ban on closing a network to contract pharmacies or changing their payment rates. The act of 2024 wrote both again, from 1 July 2024.",
+      "source": "/data/state-laws-not-listed.csv, Vermont; the saved texts of vt-2022-h353 and vt-2024-h233",
+      "check": "Act 131 of 2022, section 7, moves the repeal of 18 V.S.A. 9473(g) from January 1, 2023 to April 1, 2024. Subsection (g)(1) is the marker and (g)(2) the network and the rates. Act 127 of 2024 writes both as 18 V.S.A. 3631(h), effective July 1, 2024."
+    },
+    {
+      "id": "C29",
+      "page": "/laws/delivery-and-payment/",
+      "text": "The acts of Alabama, Georgia and Kentucky, and Montana's of 2019, do not use the name 340B. They name the program by its section of federal law, 42 U.S.C. 256b.",
+      "source": "The saved texts of al-2021-sb227, ga-2020-sb313, ky-2020-sb50 and mt-2019-ch215",
+      "check": "A search of the four saved texts for 340B and for 256b."
+    },
+    {
+      "id": "C30",
+      "page": "/laws/delivery-and-payment/",
+      "text": "We searched for laws that name the 340B program. A state may have a general law on pharmacy payment that also reaches a 340B pharmacy, and our table would not show it.",
+      "source": "src/data/dataset/METHODS.md, section 10",
+      "check": "The search covered the 50 states and the District of Columbia, by the name of the program and its section of federal law."
+    },
+    {
+      "id": "C31",
+      "page": "/laws/delivery-and-payment/",
+      "text": "The 2024 budget (SB 28) told the attorney general to spend money \"to enforce the provisions of the Kansas consumer protection act against a manufacturer\" that does certain things. The first is: \"Deny, restrict, prohibit or otherwise interfere with the acquisition of a 340B drug by or delivery of a 340B drug to a pharmacy that is under contract with a 340B-covered entity\".",
+      "source": "SB 28 (2024), enrolled, sections 32(g) and 33(a): https://www.kslegislature.gov/li_2024/b2023_24/measures/documents/sb28_enrolled.pdf",
+      "check": "Both quotations are in both sections word for word: fiscal year 2025 (ended 30 June 2025) and fiscal year 2026 (ended 30 June 2026). The governor's veto message on SB 28 does not name either passage."
+    },
+    {
+      "id": "C32",
+      "page": "/laws/delivery-and-payment/",
+      "text": "A Medicaid law sets what the state pays for a 340B drug. We have no word-for-word copy of it yet, so it is not in our table.",
+      "source": "/data/state-laws-not-listed.csv, New York",
+      "check": "The reason given in the not-listed file."
+    },
+    {
+      "id": "C33",
+      "page": "/laws/delivery-and-payment/",
+      "text": "We do not track every court case. As of 22 December 2026 we know of two states, Oklahoma and West Virginia, where a court order stops the state from enforcing its delivery rule against those who sued. Neither order touches the state's payment rule, and we have found no later order that changes either.",
+      "source": "The two orders, linked in the paragraphs below it; src/data/law-pairs/law-pairs.json (court, courts)",
+      "check": "West Virginia: the order names W. Va. Code 60A-8-6a only. Oklahoma: it names 36 O.S. 5403 and 5404(B), and page 25 says the rest of the act goes into effect on November 1, 2025. Later orders were looked for on govinfo and in the filings of other cases up to 22 December 2026."
+    },
+    {
+      "id": "C34",
+      "page": "/laws/delivery-and-payment/",
+      "text": "The limits we noted mention Medicaid for 25 of the 48 payment laws. Some leave it out altogether, and some leave it out of one part, such as the ban on a 340B marker.",
+      "source": "src/data/dataset/state-laws.csv, columns kinds and limits",
+      "check": "Rows with payer-nondiscrimination: 48; those whose limits hold the word Medicaid: 25. Left out altogether, for example, in Iowa and Louisiana; for the marker only, for example, in Colorado and Montana."
+    },
+    {
+      "id": "C35",
+      "page": "/laws/delivery-and-payment/",
+      "text": "West Virginia's act of 2019 leaves out claims under employer plans governed by a federal law called ERISA.",
+      "source": "src/data/dataset/state-laws.csv, wv-2019-sb489, column limits",
+      "check": "The limits of the row, from the saved text."
+    },
+    {
+      "id": "C36",
+      "page": "/laws/delivery-and-payment/",
+      "text": "65 laws are of one kind or both.",
+      "source": "src/data/dataset/state-laws.csv, column kinds",
+      "check": "23 contract-pharmacy + 48 payer-nondiscrimination - 6 with both = 65."
+    },
+    {
+      "id": "C37",
+      "page": "/laws/delivery-and-payment/",
+      "text": "One row for each of the 51 places: the rules listed, since when, the end dates, the court orders we know of and the laws.",
+      "source": "src/lib/law-pairs.ts pairsCsv",
+      "check": "51 rows in the built file, read back by the test."
+    },
+    {
+      "id": "C38",
+      "page": "/laws/delivery-and-payment/",
+      "text": "We have not read Indiana's state budget of 2025 (HB 1001). Anything it says about 340B is not counted here.",
+      "source": "/data/state-laws-not-listed.csv, Indiana",
+      "check": "The reason given: the budget's text was not read."
+    },
+    {
+      "id": "C39",
+      "page": "/laws/delivery-and-payment/",
+      "text": "We could not read an act of 2024 (HB 226), because the legislature’s site refused the request. The state’s bulletin on the act does not name 340B.",
+      "source": "/data/state-laws-not-listed.csv, Alaska",
+      "check": "The reason given in the not-listed file."
+    },
+    {
+      "id": "C40",
+      "page": "/laws/delivery-and-payment/",
+      "text": "A 2023 act names 340B once, in a list for reports on drug price increases. It sets no rule about the program.",
+      "source": "/data/state-laws-not-listed.csv, Florida",
+      "check": "The reason given in the not-listed file."
+    },
+    {
+      "id": "C41",
+      "page": "/laws/delivery-and-payment/",
+      "text": "Has a 340B law of another kind: a yearly report by hospitals and clinics.",
+      "source": "src/data/dataset/state-laws.csv, id-2025-hb136",
+      "check": "Kind reporting; a covered entity reports before April 1 each year."
+    },
+    {
+      "id": "C42",
+      "page": "/laws/delivery-and-payment/",
+      "text": "A pharmacy law names 340B as the standard for free trial supplies. It sets no rule about the program.",
+      "source": "/data/state-laws-not-listed.csv, South Carolina",
+      "check": "The reason given in the not-listed file."
+    },
+    {
+      "id": "C43",
+      "page": "/laws/delivery-and-payment/",
+      "text": "Has a 340B law of another kind, on the contract for health care in state prisons.",
+      "source": "src/data/dataset/state-laws.csv, tx-2013-sb213",
+      "check": "Kind other; the contract must make the contracting entity eligible for 340B purchasing."
+    },
+    {
+      "id": "C44",
+      "page": "/laws/delivery-and-payment/",
+      "text": "A court may have stopped a law in this table, and a rule may leave out your kind of clinic or plan. Read the law, or ask a lawyer, before you rely on it.",
+      "source": "ClinX's statement",
+      "check": "It stands directly above the table. The page names two orders and marks the limits it found; it does not say that there are no others."
+    },
+    {
+      "id": "C45",
+      "page": "/laws/delivery-and-payment/",
+      "text": "A federal court has told the state not to enforce the rule against some drug makers.",
+      "source": "The orders of 17 December 2024 (S.D. W. Va., No. 2:24-cv-00271) and 31 October 2025 (W.D. Okla., No. CIV-25-726-PRW)",
+      "check": "West Virginia: Defendants are enjoined from enforcing West Virginia Code 60A-8-6a against the Plaintiffs. Oklahoma: enjoins the Attorney General from enforcing 36 O.S. 5403, 5404(B) against Plaintiffs."
+    },
+    {
+      "id": "C46",
+      "page": "/laws/delivery-and-payment/",
+      "text": "The rule names some kinds of hospital and leaves others out.",
+      "source": "src/data/law-pairs/law-pairs.json, read by hand from the saved text of each law",
+      "check": "North Carolina G.S. 58-56A-1(2) names subparagraphs (A), (C), (D), (E), (I), (J), (K), (N) and (O) of 42 U.S.C. 256b(a)(4). Hospitals are (L) to (O): (N) critical access, (O) rural referral centers and sole community; (L) disproportionate share and (M) children's and cancer hospitals are not named."
+    },
+    {
+      "id": "C47",
+      "page": "/laws/delivery-and-payment/",
+      "text": "A later act may have changed the rule. The state's page lists the acts we hold.",
+      "source": "ClinX's statement",
+      "check": "It does not say that the laws table holds each act: Vermont's Act 120 of 2026 is not in it yet."
+    },
+    {
+      "id": "C48",
+      "page": "/laws/delivery-and-payment/",
+      "text": "It held for two budget years, and the second ended on 30 June 2026.",
+      "source": "SB 28 (2024), sections 32(g) and 33(a)",
+      "check": "Fiscal years 2025 and 2026 of the state."
+    },
+    {
+      "id": "C49",
+      "page": "/laws/delivery-and-payment/",
+      "text": "A panel of three appeals judges agreed with the order, two to one. On 28 May 2026 the full appeals court decided to hear the case again, and we have found no ruling from it.",
+      "source": "4th Cir. No. 25-1054: opinion of 31 March 2026 (Doc. 137) and order of 28 May 2026 (Doc. 165), on govinfo",
+      "check": "Judge Richardson wrote, Judge Rushing joined, Judge Benjamin dissented. The order: rehearing en banc is granted; an amended order of 2 June 2026 (Doc. 168) says the same."
+    },
+    {
+      "id": "C50",
+      "page": "/laws/delivery-and-payment/",
+      "text": "the order of 17 December 2024 covers Novartis, AbbVie and PhRMA, a trade group of drug makers, while their cases are open.",
+      "source": "S.D. W. Va., Nos. 2:24-cv-00271, 2:24-cv-00272 and 2:24-cv-00298; the American Hospital Association's copy",
+      "check": "While these cases are pending, Defendants are enjoined from enforcing West Virginia Code 60A-8-6a against the Plaintiffs."
+    },
+    {
+      "id": "C51",
+      "page": "/laws/delivery-and-payment/",
+      "text": "the order of 31 October 2025 binds the attorney general. It covers AbbVie, Novartis and AstraZeneca, while their cases are open.",
+      "source": "W.D. Okla., Nos. CIV-25-726-PRW, CIV-25-727-PRW and CIV-25-1156-PRW, Document 79, page 26, on govinfo",
+      "check": "ENJOINS the Attorney General from enforcing 36 O.S. 5403, 5404(B) against Plaintiffs while these cases are pending."
+    },
+    {
+      "id": "C52",
+      "page": "/laws/delivery-and-payment/",
+      "text": "In April 2026 a federal court barred the state from enforcing its delivery rule against AbbVie and the members of PhRMA. A drug maker's filing at the Supreme Court says that an appeals court put that order on hold on 17 August 2026. We have not seen the appeals court's order.",
+      "source": "D.N.D. No. 1:25-cv-00081, Document 83, 27 April 2026, on govinfo; the petition in No. 26-717, page 29",
+      "check": "The petition's words: stayed pending appeal, Order, No. 26-1860 (8th Cir. Aug. 17, 2026). It is one side's filing, so the page says whose it is."
+    },
+    {
+      "id": "C53",
+      "page": "/laws/delivery-and-payment/",
+      "text": "Appeals courts have let the delivery rules of Arkansas (2024) and Louisiana (2026) stand.",
+      "source": "8th Cir. No. 22-3675, 12 March 2024; 5th Cir. No. 24-30645, 6 July 2026",
+      "check": "Arkansas: We affirm, on summary judgment for the state's side. Louisiana: we AFFIRM summary judgment for Louisiana on all counts."
+    }
+  ]
+}

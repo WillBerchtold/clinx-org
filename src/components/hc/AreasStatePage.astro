@@ -2,7 +2,7 @@
 /**
  * The page of one state or territory in the shortage area tracker (/health-centers/shortage-areas/<st>/).
  * Page type: report (STANDARD.md). The counts on the day of HRSA's files, the designations marked Proposed
- * For Withdrawal, what HRSA's own dates say happened in the 365 days before, the health center sites added
+ * For Withdrawal, the health center sites in a county that one of those covers whole, what HRSA's own dates say happened in the 365 days before, the health center sites added
  * in the same window, and the changes between ClinX's copies. A long list is folded. Every list is whole but
  * the changes, which stop at SHOWN_CHANGES rows, say so, and link to the download with all of them.
  */
@@ -24,9 +24,9 @@ import {
 } from '../../lib/hc-areas';
 import {
   CHANGE_COLUMNS, changeCells, changeChoice, changeFacets, COUNT_TABLE_COLUMNS, countRows, eventCells, eventColumns, hrsaSource, kindChoice, kindFacets, NO_STATE_COLUMNS, noStateCells, NOT_ACTIVE_COLUMNS,
-  notActiveCells, PROPOSED_COLUMNS, proposedCells, SITE_COLUMNS, siteCells, sitesSource,
+  notActiveCells, insideCells, insideChoice, INSIDE_COLUMNS, insideFacets, PROPOSED_COLUMNS, proposedCells, SITE_COLUMNS, siteCells, sitesSource,
 } from '../../lib/kit-areas';
-import { CHANGES_NAME, CHANGES_PATH } from '../../lib/hc-area-changes';
+import { CHANGES_NAME, CHANGES_PATH, cannotTell, centersInside, couldEnd, inside, withoutCounty } from '../../lib/hc-area-changes';
 import { hcNeighbors } from '../../lib/hc-neighbors';
 import { HC_HOME, HC_NAME } from '../../lib/site';
 import { statePages } from '../../lib/state-pages';
@@ -76,6 +76,26 @@ const findings: Finding[] = [
   { figure: num(sitesAdded), say: `health center ${one(sitesAdded, 'site was', 'sites were')} added to scope in the last 365 days.`, source: sites },
 ];
 
+// The health center sites in a county that a marked shortage area covers whole, and the ones the files cannot place.
+const marks = noState ? 0 : (['hpsa-pc', 'hpsa-dh', 'hpsa-mh'] as const).reduce((sum, s) => sum + c.designations[s]['Proposed For Withdrawal'].designations, 0);
+const stand = inside(code);
+const unknown = cannotTell(code);
+const insideRows = centersInside(code);
+const noCounty = withoutCounty(code);
+const showInside = marks > 0 || stand.sites > 0;
+const insidePoint =
+  noCounty.none > 0 && stand.sites === 0
+    ? 'HRSA’s files do not say which health center sites are in a marked area.'
+    : stand.sites === 0
+    ? 'No health center site is in a county that a marked area covers whole.'
+    : `${num(stand.sites)} ${one(stand.sites, 'site is', 'sites are')} in a county that a marked area covers whole. ${stand.withoutOwn === 0 ? `${one(stand.sites, 'Its health center has its own designation', 'Their health centers have their own designations')} for the same kind of care.` : `At ${num(stand.withoutOwn)}, the health center has no designation of its own for that kind of care.`}`;
+const unknownSentence =
+  unknown === 0
+    ? ''
+    : noCounty.none > 0
+      ? `HRSA’s file gives no county for ${num(noCounty.none)} of the ${num(noCounty.all)} marked areas, and no other one covers a whole county. So ClinX cannot say which of the ${num(unknown)} sites in ${name} are in one.`
+      : `${num(unknown)} ${stand.sites > 0 ? 'other ' : ''}${one(unknown, 'site is', 'sites are')} in a county that a marked area names by tract, town or other part. HRSA’s files do not say whether ${one(unknown, 'it is', 'they are')} in it.`;
+
 const eventLists: { id: string; label: string; column: string; full?: string; rows: RecentRow[]; point?: string }[] = [
   { id: 'designated-table', label: 'Designated', column: 'Designated', full: 'HRSA’s designation date', rows: designated },
   { id: 'withdrawn-table', label: 'Withdrawn', column: 'Withdrawn', full: 'HRSA’s withdrawn date', rows: withdrawn },
@@ -98,6 +118,7 @@ const side = [
       { href: '#counts-heading', label: 'Counts on the day' },
       ...(noStateList.length > 0 ? [{ href: `#${NO_STATE_SECTION}`, label: 'Designations with no state' }] : []),
       { href: '#proposed-heading', label: 'Proposed for withdrawal' },
+      ...(showInside ? [{ href: '#inside-heading', label: 'Sites in a marked area' }] : []),
       { href: '#recent-heading', label: 'In the last 365 days' },
       { href: '#sites-heading', label: 'Health center sites added' },
       { href: '#changes-heading', label: 'Changes between copies' },
@@ -177,6 +198,19 @@ const findDesignation = { things: 'designations', find: 'Search the list', hint:
   >
     {proposed.length > 0 && <AreasList id="proposed-table" title="Marked Proposed For Withdrawal" columns={PROPOSED_COLUMNS} rows={proposedCells(proposed)} source={source} sorted={{ key: 'name', dir: 'ascending' }} facets={kindFacets(proposed)} selects={kindChoice(proposed)} {...findDesignation} />}
   </KSection>
+
+  {
+    showInside && (
+      <KSection id="inside-heading" title="Health center sites in a marked area" point={insidePoint}>
+        <div class="k-prose">
+          <p>A marked area is still designated, but some programs may already not accept it. Ask the program before you recruit. <a href={`${CHANGES_PATH}#next`}>What happens next, and what a clinic can do</a>, is on the page about changes.</p>
+          {stand.sites > 0 && <p>HRSA lists a health center’s own designation at one address, so ask the National Health Service Corps whether it covers your site. {couldEnd(code)}</p>}
+          {unknownSentence !== '' && <p>{unknownSentence}</p>}
+        </div>
+        {insideRows.length > 0 && <AreasList id="inside-table" title="The sites, by health center" columns={INSIDE_COLUMNS} rows={insideCells(insideRows)} source={{ href: '/data/health-centers/designations/sites.csv', label: 'ClinX’s list of sites (sites.csv)', date: `copied ${when}` }} sorted={{ key: 'name', dir: 'ascending' }} facets={insideFacets(insideRows)} selects={insideChoice(insideRows)} things="rows" find="Search the list" hint="A health center, a site, a county" />}
+      </KSection>
+    )
+  }
 
   <KSection id="recent-heading" title="In the last 365 days" point={`What happened to the designations from ${from} to ${when}, by HRSA’s own dates.`}>
     <KFacts

@@ -17,9 +17,9 @@
     {
       "id": "C146",
       "page": "/methods/",
-      "text": "This page has nine parts. The first is the 340B dataset's methods file, drawn from METHODS.md in the dataset repository when the site is built; its words are the dataset's. The second says how ClinX adds up Ohio's workbooks, the third how it reads Indiana's report, the fourth what ClinX counts as a penalty in a reporting law, the fifth how it tells where a contract pharmacy is, the sixth how the health centers pages are made, the seventh how the AI tool labels are made, the eighth how the bills of the 119th Congress are counted, and the last how ClinX fetches public files.",
+      "text": "This page has ten parts. The first is the 340B dataset's methods file, drawn from METHODS.md in the dataset repository when the site is built; its words are the dataset's. The second says how ClinX adds up Ohio's workbooks, the third how it reads Indiana's report, the fourth what ClinX counts as a penalty in a reporting law, the fifth how it sorts states by two kinds of law, the sixth how it tells where a contract pharmacy is, the seventh how the health centers pages are made, the eighth how the AI tool labels are made, the ninth how the bills of the 119th Congress are counted, and the last how ClinX fetches public files.",
       "source": "src/pages/methods/index.astro (KDoc parts, file src/data/dataset/METHODS.md); src/data/dataset/METHODS.md",
-      "check": "The page's own order: the dataset's sections, #ohio, #late-reports, #pharmacy-reach, #health-centers, #ai-labels, #congress-119, #fetching."
+      "check": "The page's own order: the dataset's sections, #ohio, #indiana-report, #late-reports, #law-pairs, #pharmacy-reach, #health-centers, #ai-labels, #congress-119, #fetching."
     },
     {
       "id": "C2",
@@ -1424,16 +1424,16 @@
     {
       "id": "C193",
       "page": "/methods/",
-      "text": "sets three of these files beside the list of health center sites of the same day. A health center is matched to its own designation by the number HRSA gives the organization. A county counts when HRSA names it in an area’s list of counties, so a site there can stand outside the area.",
+      "text": "sets three of these files beside the list of health center sites of the same day. A health center is matched to its own designation by the number HRSA gives the organization. A county counts when HRSA names it in an area’s list of counties, so a site there can be outside the area.",
       "source": "scripts/hc/area-sites.mjs",
       "check": "The three shortage area files and the site file of one day, joined by the organization’s number and by county, as the build code does it."
     },
     {
       "id": "C194",
       "page": "/methods/",
-      "text": "Two designations cover the same area only when HRSA lists exactly the same parts for both. Connecticut is left out of the list of counties, because HRSA names many areas there by planning region and sites by the older counties.",
+      "text": "Two designations cover the same area only when HRSA lists exactly the same parts for both. Connecticut is left out of the list of counties, because HRSA’s file gives no county for many of its areas. A site is counted as in a marked area only when every part of that area is a whole county and HRSA lists the site in one of those counties.",
       "source": "scripts/hc/area-sites.mjs",
-      "check": "The rule for the same area, and the 453 Connecticut sites of the file of 17 December 2026 that are not matched to a county."
+      "check": "The rules for the same area and for a site in an area. 35 of Connecticut’s 66 marked areas have no county in the file of 17 December 2026, so its 453 sites are not matched to one."
     },
     {
       "id": "C190",
@@ -1525,6 +1525,69 @@
       "text": "One table of the report splits the nonprofit hospitals in two by size, and its two rows still add up to the whole state. The government-owned hospitals' money is in those rows, and the report does not say how it is divided. Taking all of it out of the large systems' row leaves 62.4%. The row's Medicaid payments are smaller than theirs, so it cannot hold all of it, and the systems' own share is above 62.4%.",
       "source": "src/lib/indiana-report.ts; src/data/dataset/line_items.csv and discrepancies.csv, the rows of in-2025-statewide",
       "check": "Table 1.5's two rows add up to Table 1's State Total in every money column. $2,292,121,379.32 less $295,701,930.88 is $1,996,419,448.44, 62.4% of $3,199,686,926.17. Medicaid payments, page 7: $45,807,710.59 in the GOV row of Table 1 and $30,303,694.16 in the LRG NP row of Table 1.5, so the row cannot hold all of it. tests/indiana-report.test.ts holds both."
+    },
+    {
+      "id": "C223",
+      "page": "/methods/",
+      "text": "five lines of Table 4 in the same workbooks, for patients aged 17 and under and for those 18 and over, and the patient total of Table 3B. The titles of the lines are the same in every year, and a new one stops the build.",
+      "source": "src/lib/hc-insurance.ts; src/data/health-centers/records/lines.csv",
+      "check": "Table 4 lines 7 to 11, columns a and b, and Table 3B line 8 column d. The loader compares the five titles in every year. tests/hc-insurance.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C224",
+      "page": "/methods/",
+      "text": "A total is left out where the rule of the patients page leaves one out, or where the withheld counts could be more than 5% of it.",
+      "source": "src/lib/hc-insurance.ts",
+      "check": "The test applies both conditions a second time to every total."
+    },
+    {
+      "id": "C225",
+      "page": "/methods/",
+      "text": "The page on opioid use disorder reads questions 1a and 1b of the Other Data Elements form in the same workbooks. A 0 counts as none. A withheld count of 1 to 15 counts as at least one patient and is in no total. HRSA changed question 1a in every year since 2021. That changed which patients count in 2023, 2024 and 2025, so the page gives the latest year by itself and sets what was new in the question beside every change. A state is shown by the rule for the patients page, asked of all its patients. No health center is named.",
+      "source": "src/lib/hc-opioid.ts (checkWords, opioidYears, opioidStates)",
+      "check": "The rules as the loader applies them. tests/hc-opioid.test.ts applies them a second time."
+    },
+    {
+      "id": "C226",
+      "page": "/methods/",
+      "text": "HRSA has refreshed its yearly workbook each May since 2023, so the next is expected about May 2027. Before its reports join the page, a person reads the new form, because HRSA's 2026 form gives the question a new number and new words. Until then, a new year or a changed word stops the build.",
+      "source": "src/data/health-centers/records/SOURCE.json (report_last_refreshed); HRSA 2026 UDS form, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=170053402; src/lib/hc-opioid.ts checkWords()",
+      "check": "Refreshed 12 May 2023, 10 May 2024, 8 May 2025 and 7 May 2026. The 2026 form has questions 14a and 14b, with “agreements” for “contracts”."
+    },
+    {
+      "id": "C227",
+      "page": "/methods/",
+      "text": "Delivery and payment rules takes two kinds from the laws table: contract pharmacy access, and payer and PBM non-discrimination. A state has a rule when at least one of its laws is of that kind, whatever the law leaves out. A rule under a court order still counts, and the table marks it. ClinX does not track every case. 65 laws are of one kind or both.",
+      "source": "src/lib/law-pairs.ts places, pairLaws; src/data/dataset/state-laws.csv, column kinds",
+      "check": "23 laws of the first kind and 48 of the second, 6 of them of both. The test counts the states from the CSV."
+    },
+    {
+      "id": "C228",
+      "page": "/methods/",
+      "text": "The date shown is the day the rule begins, where the text gives one. If it does not, it is the day the act took effect, then the day it was signed, then the year of its session. The date is that of the state's first law of the kind.",
+      "source": "src/lib/law-pairs.ts startOf",
+      "check": "The test holds each of the 65 starts to the laws table's own columns."
+    },
+    {
+      "id": "C229",
+      "page": "/methods/",
+      "text": "An end date counts for a whole rule only when it ends every law that carries the rule. A state with nothing listed may still have a rule that does not name the 340B program. Each reading is tied to the saved copy it was made from, so a new copy calls for a new reading.",
+      "source": "src/lib/law-pairs.ts places; tests/law-pairs.test.ts",
+      "check": "Each row of law-pairs.json keeps the SHA-256 of the saved texts, compared with source_sha256 and more_sha256 in state-laws.csv."
+    },
+    {
+      "id": "C230",
+      "page": "/methods/",
+      "text": "The page on report changes compares the lists of lines in the same workbooks, each year with the one before. A line is one table and one line number, and its words are its title and the headings of its columns. Capitals, spaces and punctuation are not counted as new words. Whether a line still counts the same thing after its words changed is ClinX's reading, written out with its reason for every change. A new workbook stops the build until a person has read each change in it. Every workbook since 2022 has HRSA's own list of fields removed and added, and the build stops where that list and the count differ, except on the 16 fields the page names. No reported value is used.",
+      "source": "src/lib/hc-report-changes.ts (changes, listChecks, NEVER_HELD); src/data/health-centers/report-changes/",
+      "check": "The rules as the loader applies them. tests/hc-report-changes.test.ts compares the years and HRSA’s own list a second time."
+    },
+    {
+      "id": "C231",
+      "page": "/methods/",
+      "text": "H.R. 2290 has a page of its own, read from the bill's text and set beside the federal law it changes. One dated entry holds whether the bill is law. The start dates are worked out from it: from the day the bill became law, or, before that, from the day the Senate passed it, as the earliest they can be.",
+      "source": "src/lib/act-2290.ts (actNow, when); src/data/act-2290/act.json (state)",
+      "check": "tests/act-2290.test.ts reads the sentences and the dates in both states. A bill cannot become law before both chambers have passed it, so a rule counted from the Senate vote gives a day it cannot start before."
     }
   ]
 }

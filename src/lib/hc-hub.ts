@@ -1,6 +1,6 @@
 /**
  * The front page of the health centers section, and the pages that mention it. Every number here is read
- * from the copies of the parts (the records, the ZIP codes, patients, care, sites, grants, record systems and peers in them, the funding calendar and the shortage areas)
+ * from the copies of the parts (the records, the ZIP codes, patients, insurance, care, opioid use disorder, sites, grants, record systems and peers in them, the changes of the report, the funding calendar and the shortage areas)
  * when the site is built; none is typed by hand. A count is a count of rows in the agencies' files on the day shown.
  */
 import { MEDICARE_DATA, MEDICARE_DOWNLOADS, costReportSource, medicareFile } from './hc-medicare';
@@ -8,11 +8,14 @@ import { AREAS_PATH, AREAS_DOWNLOADS, day as areasDay, getIndex, num, rawFile as
 import { CHANGES_DATA, CHANGE_FILES, changeFile } from './hc-area-changes';
 import { GRANTS_DATA, GRANTS_NAME, GRANTS_PATH, GRANT_FILES, bigDollars, grantFile, grantYears, grantsDay } from './hc-grants';
 import { CARE_DATA, CARE_FILES, CARE_NAME, CARE_PATH, careDay, careFile, dentalThroughout, everyYear } from './hc-care';
+import { OPIOID_DATA, OPIOID_FILES, OPIOID_NAME, OPIOID_PATH, opioidDay, opioidFile, opioidHeadline } from './hc-opioid';
 import { SYSTEMS_DATA, SYSTEMS_NAME, SYSTEMS_PATH, SYSTEM_FILES, ofFamily, systemFile, systemYears, systemsDay } from './hc-systems';
 import { ZIPS_DATA, ZIPS_NAME, ZIPS_PATH, ZIP_FILES, latestYear, tallyOf, yearSpan, zipFile, zipStates, zipsDay } from './hc-zips';
 import { SITES_DATA, SITES_NAME, SITES_PATH, SITE_FILES, listDay, over40, shareOf, siteFile, today, yearsDay } from './hc-sites';
 import { PATIENTS_DATA, PATIENTS_NAME, PATIENTS_PATH, PATIENT_FILES, LINES as PATIENT_LINES, latestPair, mustCompare, pairChange, patientFile, patientsDay } from './hc-patients';
+import { INSURANCE_DATA, INSURANCE_FILES, INSURANCE_NAME, INSURANCE_PATH, firstYear as firstInsured, insuranceDay, insuranceFile, lastYear as lastInsured, nationalLine } from './hc-insurance';
 import { PEERS_DATA, PEERS_NAME, PEERS_PATH, PEER_FILES, peerFile, peersDay, peersYear, reachOf } from './hc-peers';
+import { REPORT_CHANGES_DATA, REPORT_CHANGES_NAME, REPORT_CHANGES_PATH, REPORT_CHANGE_FILES, reportChangeFile, reportChangesDay, tally } from './hc-report-changes';
 import { FUNDING_FEED, FUNDING_HOME, DOWNLOADS as FUNDING_DOWNLOADS, ahead, dayText, downloadPath, fundingFile, getFunding } from './hc-funding';
 import { WORK_RULE_DATA, WORK_RULE_DOWNLOADS, WORK_RULE_PATH, fileDay, ruleStatus, workRuleFile } from './hc-work-rule';
 import { DATA_PATH, DOWNLOADS as RECORDS_DOWNLOADS, RECORDS_PATH, formatDay, headerRows, listRows, placesWords, rawFile as recordsFile, recordsSource, refreshDay } from './hc-records';
@@ -25,7 +28,7 @@ export interface Fact {
 }
 
 export interface PartCard {
-  id: 'records' | 'zips' | 'patients' | 'care' | 'sites' | 'grants' | 'systems' | 'peers' | 'funding' | 'areas' | 'medicare';
+  id: 'records' | 'zips' | 'patients' | 'insurance' | 'care' | 'opioid' | 'sites' | 'grants' | 'systems' | 'peers' | 'report' | 'funding' | 'areas' | 'medicare';
   label: string;
   title: string;
   say: string;
@@ -44,7 +47,7 @@ export interface HcFile {
   date?: string;
 }
 export interface HcFileGroup {
-  id: 'records' | 'zips' | 'patients' | 'care' | 'sites' | 'grants' | 'systems' | 'peers' | 'funding' | 'areas' | 'medicare' | 'workrule';
+  id: 'records' | 'zips' | 'patients' | 'insurance' | 'care' | 'opioid' | 'sites' | 'grants' | 'systems' | 'peers' | 'report' | 'funding' | 'areas' | 'medicare' | 'workrule';
   title: string;
   page: string;
   day: string;
@@ -67,11 +70,13 @@ export function partCards(): PartCard[] {
   const care = everyYear();
   const lastCare = care[care.length - 1]!;
   const dental = dentalThroughout();
+  const { last: opioid, same: opioidEvery } = opioidHeadline();
   const systems = systemYears();
   const lastSystems = systems[systems.length - 1]!;
   const zips = tallyOf(latestYear());
   const sites = today();
   const peers = reachOf('page');
+  const lines = tally();
   const index = getIndex();
   const primary = index.national_counts.designations['hpsa-pc'];
   return [
@@ -115,6 +120,19 @@ export function partCards(): PartCard[] {
       go: 'Open patients by year',
     },
     {
+      id: 'insurance',
+      label: INSURANCE_NAME,
+      title: 'Private insurance, Medicaid or none, year by year',
+      say: 'The main insurance of health center patients, adults and children apart: every year, for the country, each state and every health center.',
+      facts: [
+        { label: 'Years', value: `${firstInsured()} to ${lastInsured()}` },
+        { label: `Patients with private insurance in ${lastInsured()}`, value: nationalLine('private').years.at(-1)!.share },
+        { label: `Patients with none in ${lastInsured()}`, value: nationalLine('none').years.at(-1)!.share },
+      ],
+      href: INSURANCE_PATH,
+      go: 'Open insurance by year',
+    },
+    {
       id: 'care',
       label: CARE_NAME,
       title: 'Which care each health center reported',
@@ -126,6 +144,19 @@ export function partCards(): PartCard[] {
       ],
       href: CARE_PATH,
       go: 'Open the care pages',
+    },
+    {
+      id: 'opioid',
+      label: OPIOID_NAME,
+      title: 'Medication for opioid use disorder, as reported',
+      say: 'How many health centers reported patients and how many reported none, by setting, size and state, with what HRSA asked in each year.',
+      facts: [
+        { label: `Reported patients in ${opioid.year}`, value: `${num(opioid.some)} of ${num(opioid.reports)}` },
+        { label: `Reported none in ${opioid.year}`, value: num(opioid.none) },
+        { label: 'Reported none in any of five years', value: `${num(opioidEvery.none)} of ${num(opioidEvery.filed)}` },
+      ],
+      href: OPIOID_PATH,
+      go: 'Open the page on opioid use disorder',
     },
     {
       id: 'sites',
@@ -180,6 +211,19 @@ export function partCards(): PartCard[] {
       go: 'Find the peers',
     },
     {
+      id: 'report',
+      label: REPORT_CHANGES_NAME,
+      title: 'Which lines of the report changed',
+      say: 'The lines HRSA added, ended or reworded in the yearly report, with the words before and after, and what cannot be compared from one year to another.',
+      facts: [
+        { label: 'Report years', value: `${source.years[0]} to ${source.latest_year}` },
+        { label: `Lines in the ${source.latest_year} report`, value: num(lines.last) },
+        { label: `Lines of the ${source.years[0]} report with the same words in every year`, value: `${num(lines.same)} of ${num(lines.lines)}` },
+      ],
+      href: REPORT_CHANGES_PATH,
+      go: 'Open the changes',
+    },
+    {
       id: 'funding',
       label: 'Funding and deadlines',
       title: 'HRSA opportunities on one calendar',
@@ -213,17 +257,20 @@ export function partCards(): PartCard[] {
 export const recordsRefreshed = (): string => refreshDay(recordsSource().workbooks[String(recordsSource().latest_year)]!.report_last_refreshed);
 
 /** The day of each part's files, for the line under the cards. */
-export function partDays(): { records: string; zips: string; patients: string; care: string; sites: string; grants: string; systems: string; peers: string; funding: string; areas: string } {
+export function partDays(): { records: string; zips: string; patients: string; insurance: string; care: string; opioid: string; sites: string; grants: string; systems: string; peers: string; report: string; funding: string; areas: string } {
   return {
     // The day the workbooks were copied, as every other part that rests on them says it.
     records: zipsDay(),
     zips: zipsDay(),
     patients: patientsDay(),
+    insurance: insuranceDay(),
     care: careDay(),
+    opioid: opioidDay(),
     sites: listDay(),
     grants: grantsDay(),
     systems: systemsDay(),
     peers: peersDay(),
+    report: reportChangesDay(),
     funding: dayText(getFunding().day),
     areas: areasDay(getIndex().snapshot_day),
   };
@@ -263,12 +310,28 @@ export function fileGroups(): HcFileGroup[] {
       note: 'Totals for the country and the states only. A health center with a withheld count is left out, and no file lists health centers.',
     },
     {
+      id: 'insurance',
+      title: INSURANCE_NAME,
+      page: INSURANCE_PATH,
+      day: `Counted from HRSA’s report files, copied on ${insuranceDay()}`,
+      files: INSURANCE_FILES.map((f) => ({ name: f.name, href: `${INSURANCE_DATA}${f.name}`, what: f.what, text: insuranceFile(f.name) })),
+      note: 'Added up by ClinX from the counts HRSA printed. A count of 1 to 15 patients is marked withheld, and a total ClinX leaves out is marked not shown.',
+    },
+    {
       id: 'care',
       title: CARE_NAME,
       page: CARE_PATH,
       day: `Counted from HRSA’s reports in the copy of ${careDay()}`,
       files: CARE_FILES.map((f) => ({ name: f.name, href: `${CARE_DATA}${f.name}`, what: f.what, text: careFile(f.name) })),
       note: 'These counts are ClinX’s own. A count of 1 to 15 patients is marked withheld.',
+    },
+    {
+      id: 'opioid',
+      title: OPIOID_NAME,
+      page: OPIOID_PATH,
+      day: `Counted from HRSA’s reports in the copy of ${opioidDay()}`,
+      files: OPIOID_FILES.map((f) => ({ name: f.name, href: `${OPIOID_DATA}${f.name}`, what: f.what, text: opioidFile(f.name) })),
+      note: 'HRSA changed which patients count in 2023, 2024 and 2025, so a difference between two years is not a count of new care. No file lists health centers.',
     },
     {
       id: 'sites',
@@ -301,6 +364,14 @@ export function fileGroups(): HcFileGroup[] {
       day: `Matched by ClinX. Its copy of HRSA’s files is from ${peersDay()}`,
       files: PEER_FILES.map((f) => ({ name: f.name, href: `${PEERS_DATA}${f.name}`, what: f.what, text: peerFile(f.name) })),
       note: `The matches and the middle halves are ClinX’s. The figures are HRSA’s, in a copy from ${peersDay()}.`,
+    },
+    {
+      id: 'report',
+      title: REPORT_CHANGES_NAME,
+      page: REPORT_CHANGES_PATH,
+      day: `Compared by ClinX from the lists of lines in HRSA’s report files, copied on ${reportChangesDay()}`,
+      files: REPORT_CHANGE_FILES.map((f) => ({ name: f.name, href: `${REPORT_CHANGES_DATA}${f.name}`, what: f.what, text: reportChangeFile(f.name) })),
+      note: 'The words are HRSA’s and the readings are ClinX’s. Neither file has a value that a health center reported.',
     },
     {
       id: 'funding',

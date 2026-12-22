@@ -9,6 +9,7 @@ import { BILLS_HOME, CONGRESS, billsPath } from './bills';
 import { FAMILY_HOME } from './bill-family';
 import { formatDate } from './data';
 import type { Cell, Entry, LinkRow, Source } from './kit';
+import { PAIRS_PATH } from './law-pairs';
 import { KIND_PAGES, LAWS_HOME, checkSentence, kindCounts, kindPath, lawName, lawsDay, ownerOf, type Law, type LawKind, type LawsData } from './laws';
 import { stateName } from './states';
 
@@ -98,6 +99,7 @@ export function kindRows(data: LawsData, keep?: (kind: LawKind) => boolean): Lin
 export function billsAndLawsLinks(here: string): { href: string; label: string; current: boolean }[] {
   return [
     { href: LAWS_HOME, label: 'All state laws' },
+    { href: PAIRS_PATH, label: 'Delivery and payment rules' },
     { href: BILLS_HOME, label: 'All 340B bills' },
     { href: billsPath(CONGRESS), label: 'Bills in Congress' },
     { href: FAMILY_HOME, label: 'Bill family tree' },

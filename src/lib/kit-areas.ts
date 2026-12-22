@@ -8,7 +8,8 @@ import {
   areaPath, countiesText, dateText, day, EMPTY_COUNTIES, EVENTS, getState, nameOf, NO_STATE, num, scoreText, SERIES, SERIES_INFO, seriesOf, siteAddress, sourceAddress, stateCodes, STATUSES,
   type AreaEvent, type ChangeView, type NoStateRow, type ProposedRow, type RecentRow, type Series, type SiteRow, type StatusCounts,
 } from './hc-areas';
-import type { Cell, Column, Facets, FilterChoice, Source } from './kit';
+import { CARE, CARE_NAMES, careList, type CenterInside } from './hc-area-changes';
+import { facetValues, type Cell, type Column, type Facets, type FilterChoice, type Source } from './kit';
 
 /** A list longer than this is folded under a line that says how many rows it holds. */
 export const FOLD_OVER = 20;
@@ -132,6 +133,31 @@ export const NOT_ACTIVE_COLUMNS: Column[] = [
   { key: 'status', label: 'Status', kind: 'words' },
 ];
 export const notActiveCells = (list: readonly SiteRow[]): Record<string, Cell>[] => list.map((s) => ({ name: siteName(s), center: center(s), address: address(s), status: s.site_status }));
+
+// ---- Sites in a marked area ----
+
+export const INSIDE_COLUMNS: Column[] = [
+  { key: 'name', label: 'Health center', full: 'The health center, and the county its sites are in', sort: true },
+  { key: 'sites', label: 'Its sites there', kind: 'words', full: 'The sites HRSA lists for the health center in that county' },
+  { key: 'scores', label: 'Scores', kind: 'words', full: 'For each kind of care with such an area, HRSA’s score of the marked area and of the health center’s own designation' },
+  { key: 'above', label: 'Area scores higher for', kind: 'words', full: 'The kinds of care in which the marked area has the larger score' },
+];
+/** One row for each health center and county: its sites there, and the two scores for each kind of care. */
+export const insideCells = (list: readonly CenterInside[]): Record<string, Cell>[] =>
+  list.map((r) => ({
+    name: { text: r.center.name, sub: r.county },
+    sites: { text: r.sites.join('; '), sub: `${num(r.sites.length)} ${r.sites.length === 1 ? 'site' : 'sites'}` },
+    scores: r.care.map((c) => `${CARE_NAMES[c.care]}: area ${c.areaScore}, own ${c.ownScore ?? 'none'}`).join('; '),
+    above: careList(r.above),
+  }));
+export const insideFacets = (list: readonly CenterInside[]): Facets[] => list.map((r) => ({ care: facetValues(...r.care.map((c) => c.care.toLowerCase()), ...(r.above.length > 0 ? ['above'] : [])) }));
+/** The kinds of care with a marked area, and the rows where the area scores above the health center's own. */
+export function insideChoice(list: readonly CenterInside[]): FilterChoice[] {
+  const kinds = CARE.filter((k) => list.some((r) => r.care.some((c) => c.care === k)));
+  const above = list.some((r) => r.above.length > 0);
+  if (kinds.length + (above ? 1 : 0) < 2) return [];
+  return [{ key: 'care', label: 'Marked for', all: 'Any kind of care', options: [...kinds.map((k) => ({ value: k.toLowerCase(), label: CARE_NAMES[k] })), ...(above ? [{ value: 'above', label: 'Area scores higher' }] : [])] }];
+}
 
 // ---- Changes between copies ----
 

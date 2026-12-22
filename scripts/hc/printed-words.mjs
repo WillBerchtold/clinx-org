@@ -3,10 +3,11 @@
 // In plain words: the rule refuses the words best, highest, lowest, worst and "top " in any page's text. Three
 // kinds of text on the health centers pages are an agency's own and are printed as published:
 //   1. two of HRSA's own line titles in the records workbooks, which hold the word "best" (on the page of patients
-//      by year only the one on language, which that page quotes to say that HRSA changed it),
+//      by year only the one on language, which that page quotes to say that HRSA changed it; on the page of report
+//      changes that one too, and the first words of the other, for the same reason),
 //   2. the name, street and city of a health center or of one of its sites, as HRSA's files print them
 //      (a health center in Broad Top, Pennsylvania, for example), on the records, the federal
-//      grants, the care, the record systems and the peers pages,
+//      grants, the care, the insurance, the record systems and the peers pages,
 //   3. the paragraphs of HRSA's own descriptions and eligibility texts on the funding pages, and
 //   4. the names in HRSA's shortage area and site files (of a designation, a site or a health center), as the
 //      shortage area pages and the list of every health center's sites print them.
@@ -23,8 +24,10 @@ export const BANNED = /\b(?:highest|lowest|worst|best)\b|\btop\s/i;
 export const RECORDS_PAGES = '/health-centers/records/';
 export const GRANTS_PAGES = '/health-centers/federal-grants/';
 export const CARE_PAGES = '/health-centers/care/';
+export const INSURANCE_PAGES = '/health-centers/insurance/';
 export const SYSTEMS_PAGES = '/health-centers/record-systems/';
 export const PATIENTS_PAGE = '/health-centers/patients/index.html';
+export const REPORT_CHANGES_PAGE = '/health-centers/report-changes/index.html';
 export const PEERS_PAGES = '/health-centers/peers/';
 export const SITES_LIST_PAGE = '/health-centers/sites/centers/index.html';
 export const FUNDING_PAGES = '/health-centers/funding/';
@@ -39,6 +42,8 @@ export const RECORDS_TITLES = [
 ];
 /** The one title the page of patients by year quotes. */
 export const LANGUAGE_TITLE = 'Patients Best Served in a Language Other than English';
+/** The part of the other title that the page of report changes quotes: HRSA changed the word after "which". */
+export const CATEGORY_WORDS = 'which category best describes your health center’s';
 
 const escapeHtml = (t) => t.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 const both = (words) => [...new Set([words, escapeHtml(words)])];
@@ -99,7 +104,7 @@ export const AREAS_NAME_COLUMNS = { 'recent.csv': ['name'], 'proposed.csv': ['na
 export const AREAS_NAME_FIELDS = ['name', 'site_name', 'health_center_name'];
 
 /** The name columns of the counts of sites and designations beside them (src/data/health-centers/area-sites/). */
-export const AREA_SITES_NAME_COLUMNS = { 'centers.csv': ['name'], 'own-withdrawn.csv': ['name', 'city', 'same_address_centers'] };
+export const AREA_SITES_NAME_COLUMNS = { 'centers.csv': ['name'], 'own-withdrawn.csv': ['name', 'city', 'same_address_centers'], 'sites.csv': ['site_name', 'city'] };
 
 /** The names in the site's copy of the shortage area tables that hold a banned word. */
 export function areasNames(root) {
@@ -135,8 +140,9 @@ export function printedHcWords(root) {
 export function withoutPrintedHcWords(page, text, words) {
   let checked = text;
   if (page.startsWith(RECORDS_PAGES)) for (const phrase of words.records) checked = checked.replaceAll(phrase, ' ');
-  if (page === PATIENTS_PAGE) checked = checked.replaceAll(LANGUAGE_TITLE, ' ');
-  if (page.startsWith(GRANTS_PAGES) || page.startsWith(CARE_PAGES) || page.startsWith(SYSTEMS_PAGES) || page.startsWith(PEERS_PAGES)) for (const name of words.names ?? []) checked = checked.replaceAll(name, ' ');
+  if (page === PATIENTS_PAGE || page === REPORT_CHANGES_PAGE) checked = checked.replaceAll(LANGUAGE_TITLE, ' ');
+  if (page === REPORT_CHANGES_PAGE) for (const words of both(CATEGORY_WORDS)) checked = checked.replaceAll(words, ' ');
+  if (page.startsWith(GRANTS_PAGES) || page.startsWith(CARE_PAGES) || page.startsWith(INSURANCE_PAGES) || page.startsWith(SYSTEMS_PAGES) || page.startsWith(PEERS_PAGES)) for (const name of words.names ?? []) checked = checked.replaceAll(name, ' ');
   if (page.startsWith(FUNDING_PAGES)) for (const paragraph of words.funding) checked = checked.replaceAll(paragraph, ' ');
   if (page.startsWith(WORK_RULE_PAGES)) for (const name of words.names ?? []) checked = checked.replaceAll(name, ' ');
   if (page.startsWith(AREAS_PAGES) || page === SITES_LIST_PAGE) for (const phrase of words.areas ?? []) checked = checked.replaceAll(phrase, ' ');

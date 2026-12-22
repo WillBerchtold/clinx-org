@@ -135,9 +135,9 @@ most of them need nothing new.
 | `KFindings` | Two to five figures, each linked to its source; "Calculated by ClinX" where ClinX did the sum |
 | `KSection` | A heading that says what the section shows, and its point in a sentence |
 | `KFigure`, `KTrend`, `KBars` | The lead chart in its frame, drawn on the server, with a note and source line. Its heading is a level 3; where it stands straight under the page's title it takes `level={2}` |
-| `KTable` | Short headings, the agency's full titles in a key, one width for value columns, right-aligned tabular figures, a source line; where its own box is too narrow for its columns beside a name of 7rem (on a phone, at 200% zoom, beside a side panel), a table of more than two value columns becomes a list of lines. A column may draw a bar beside each figure (`bar`: the cell's share of the column's largest value, or of 100), on the server. A column may be sortable (`sort`): the server draws one order, the table says which (`sorted`, checked against the rows at build time, shown as `aria-sort` and a mark on the heading), and the script turns the headings into buttons; on a phone, where a wide table has no heading row, one select sorts it. The name and the columns of words share the width equally unless a column says the room it needs (`room`): `sentence` for the column that carries the row's content in a sentence, which takes the room the others leave while the name is as wide as a name with a tag and the other columns of words are short; `short` for a name, a date or a few words. Where the table becomes lines, room changes nothing. A cell may hold a link and a tag. Where a name and a figure open different things, a line above the table says what each opens (`opens`), and a linked figure may carry its full name for a screen reader, page included (`label`); on a phone a linked figure is a 44 px target |
+| `KTable` | Short headings, the agency's full titles in a key, one width for value columns, right-aligned tabular figures, a source line; where its own box is too narrow for its columns beside a name of 7rem (on a phone, at 200% zoom, beside a side panel), a table of more than two value columns becomes a list of lines. A column may draw a bar beside each figure (`bar`: the cell's share of the column's largest value, or of 100), on the server. A column may be sortable (`sort`): the server draws one order, the table says which (`sorted`, checked against the rows at build time, shown as `aria-sort` and a mark on the heading), and the script turns the headings into buttons; on a phone, where a wide table has no heading row, one select sorts it. The name and the columns of words share the width equally unless a column says the room it needs (`room`): `sentence` for the column that carries the row's content in a sentence, which takes the room the others leave while the name is as wide as a name with a tag and the other columns of words are short; `short` for a name, a date or a few words. Where the table becomes lines, room changes nothing. A cell may hold a link and a tag. Where a name and a figure open different things, a line above the table says what each opens (`opens`), and a linked figure may carry its full name for a screen reader, page included (`label`); on a phone a linked figure is a 44 px target. A cell that only repeats another of its row may be left out of the lines (`columnsOnly`), and the row is then one line |
 | `KSideNav`, `KParts` | The way back, the sibling pages, the parts of the page. On a window too narrow for the panel beside the content (1000 px and under), the panel follows the content and `KPage` draws `KParts` under the head of every page with four or more parts: a slim bar that stays at the top of the window, names the part being read and opens to the list over the page, so no text moves. The parts are the panel's "On this page" list or, on a page whose panel has none, the headings of its sections; with scripts off the bar reads "On this page" and still opens. |
-| `KBar`, `KPicker`, `KFilter` | The controls: one family, one height. A picker is links to pages. The filter is a search box, up to two selects or one group of radio buttons (two to four choices beside "All"), a Clear button and a live count ("Showing 42 of 310 files"); it narrows a `KLinks` list or the rows of a `KTable` by their text and their `facets` (a row may be filed under two choices of one select, a line and its group), and is drawn only when its script runs |
+| `KBar`, `KPicker`, `KFilter` | The controls: one family, one height. A picker is links to pages. The filter is a search box, up to two selects or one group of radio buttons (two to four choices beside "All"), a Clear button and a live count ("Showing 42 of 310 files"); it narrows a `KLinks` list or the rows of a `KTable` by their text and their `facets` (a row may be filed under two choices of one select, a line and its group), and by the words a grouped row stands for and does not show (`search` on a `KTable`), and is drawn only when its script runs |
 | `KNoted` | Any block with a note one fixed gap below it |
 | `KDownloads` | Named, dated files, and one sentence that the files keep figures as filed. A file may carry its `sha256`, shown as one fixed-width line under it; a long list is split into `groups`, each with a heading and a note. A file's row and a group's heading may carry an address (`id`) for links from other pages, each used once on the page; a row reached by its address is marked with an edge. A group's heading may link to the page of this site that tells more of its files (`href`) |
 | `KLinks`, `KSplit`, `KFacts` | Ruled rows of links; words beside what they point at; the facts of one record. A row of `KLinks` whose line is a source's own words, or the names of files, says so (`quoted`), and the check for repeated words leaves that line out. A row may carry an address of its own (`id`) |
@@ -268,6 +268,7 @@ heading level is skipped.
 | `ai/note-taking/texas/index` | record |
 | `ai/policy/index` | record |
 | `ai/who-pays/index` | record |
+| `bills/119-hr-2290/index` | report |
 | `bills/[slug]/index` | record |
 | `bills/congress-119/index` | report |
 | `bills/family/index` | story |
@@ -285,11 +286,15 @@ heading level is skipped.
 | `health-centers/federal-grants/index` | report |
 | `health-centers/care/centers/index` | directory |
 | `health-centers/care/index` | report |
+| `health-centers/insurance/[st]/index` | directory |
+| `health-centers/insurance/index` | report |
 | `health-centers/patients/index` | report |
+| `health-centers/opioid-use-disorder/index` | report |
 | `health-centers/peers/[key]/index` | record |
 | `health-centers/peers/index` | tool |
 | `health-centers/record-systems/centers/index` | directory |
 | `health-centers/record-systems/index` | report |
+| `health-centers/report-changes/index` | report |
 | `health-centers/sites/centers/index` | directory |
 | `health-centers/sites/index` | report |
 | `health-centers/funding/[id]/index` | record |
@@ -307,6 +312,7 @@ heading level is skipped.
 | `health-centers/zip-codes/index` | tool |
 | `index` | hub |
 | `laws/[slug]/index` | record |
+| `laws/delivery-and-payment/index` | report |
 | `laws/index` | directory |
 | `methods/index` | story |
 | `notices/index` | directory |

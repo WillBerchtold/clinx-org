@@ -53,6 +53,7 @@ import {
   type Pair,
   type StateCount,
 } from '../../../lib/hc-patients';
+import { INSURANCE_PATH, insuranceYears } from '../../../lib/hc-insurance';
 import { CARE_PATH } from '../../../lib/hc-care';
 import { change } from '../../../lib/hc-grants';
 import { sizeOf } from '../../../lib/hc-hub';
@@ -301,7 +302,7 @@ const TITLE = `Health centers reported more patients with insurance in ${to}, an
         <li>Adults with both Medicare and Medicaid count as Medicare. They rose {size(pairChange(mustCompare('both-adults')))}, so some of the rise in Medicare is patients who have Medicaid too.</li>
         <li>A plan bought on the Affordable Care Act marketplace usually counts as private insurance. The reports do not split it from a plan through a job.</li>
       </ul>
-      <p>The rules are in <a href={MANUAL}>HRSA’s 2025 reporting manual</a>, as filed with the White House budget office, under Table 4.</p>
+      <p>The rules are in <a href={MANUAL}>HRSA’s 2025 reporting manual</a>, as filed with the White House budget office, under Table 4. For every year since {insuranceYears()[0]}, each state and each health center, see <a href={INSURANCE_PATH}>insurance by year</a>.</p>
     </div>
   </KSection>
 
@@ -396,7 +397,7 @@ const TITLE = `Health centers reported more patients with insurance in ${to}, an
       <ul>
         <li>{count(only.both)} health centers filed for both {from} and {to}. {count(only.onlyFirst)} filed only for {from} and {count(only.onlyLast)} only for {to}, and those {count(only.onlyFirst + only.onlyLast)} are not in the comparison of the two years.</li>
         <li>HRSA withholds counts of 1 to 15 patients and a few whole tables. A withheld count or a blank in either year leaves the health center out of that group in both. ClinX does not guess the missing number, and a blank is not a 0. A printed 0 counts.</li>
-        <li>Groups that sort patients by age start in {ages.to}. From {ages.from} to {ages.to}, patients under 1 fell from {count(ages.under.a)} to {count(ages.under.b)}, while those aged 1 went from {count(ages.one.a)} to {count(ages.one.b)}. That points to a different day for taking a patient’s age, not to fewer babies.</li>
+        <li>Groups that sort patients by age start in {ages.to}. At health centers with a count in both years, patients under 1 fell from {count(ages.under.a)} in {ages.from} to {count(ages.under.b)} in {ages.to}, while those aged 1 went from {count(ages.one.a)} to {count(ages.one.b)}. That points to a different day for taking a patient’s age, not to fewer babies.</li>
         <li>Two titles changed by a word, and ClinX still compares them. “Black/African American” became “Black or African American” in 2024. “Total Homeless” became “Total Homeless Population” in 2025.</li>
         <li>The title of the total for agricultural workers did not change in 2025. The titles of its two parts, which only health centers with farmworker grants fill in, gained the words “or Their Family Members”.</li>
         <li>Two groups are left out because their titles in HRSA’s file changed in {to}. “{language.was}” became “{language.is}”. “{housing.was}” became “{housing.is}”. HRSA’s 2025 manual still describes both in the old way. It counts every patient of a site in or next to public housing, for example, whether or not they live there. So the counts may well be comparable. ClinX leaves them out because it compares only lines whose titles kept their meaning.</li>

@@ -1,0 +1,259 @@
+---
+/**
+ * H.R. 2290 of the 119th Congress, section by section, for clinics that use 340B and for federally funded
+ * health centers. Page type: report (STANDARD.md): what the text changes, whom it reaches and when each part
+ * starts, the paragraph on 340B in its own words, what the text leaves open, and how it was read.
+ * Whether the bill is law, every start date and every sentence that depends on either come from one field of
+ * src/data/act-2290/act.json, through src/lib/act-2290.ts. This page types none of them.
+ */
+import KPage from '../../../components/kit/KPage.astro';
+import KHead from '../../../components/kit/KHead.astro';
+import KSection from '../../../components/kit/KSection.astro';
+import KFacts from '../../../components/kit/KFacts.astro';
+import KTable from '../../../components/kit/KTable.astro';
+import KQuote from '../../../components/kit/KQuote.astro';
+import KNoted from '../../../components/kit/KNoted.astro';
+import KDownloads from '../../../components/kit/KDownloads.astro';
+import KSideNav from '../../../components/kit/KSideNav.astro';
+import { ACT_CSV, ACT_PATH, actFile, actNow, ceilingMonths, howMany, listed, section, startOf, sum } from '../../../lib/act-2290';
+import { BILLS_HOME, CONGRESS, billsPath } from '../../../lib/bills';
+import { CONGRESS_119_PATH, CONGRESS_SESSION } from '../../../lib/congress-bills';
+import { GRANTS_PATH, bigDollars, dollars } from '../../../lib/hc-grants';
+import { formatDay } from '../../../lib/hc-records';
+import type { Lead, Source } from '../../../lib/kit';
+import { LAWS_HOME } from '../../../lib/laws';
+import { HC_HOME, HC_NAME } from '../../../lib/site';
+
+const act = actFile();
+const now = actNow(act);
+const { bill, text, before, earlier } = act;
+const source: Source = { href: text.url, label: text.label, date: formatDay(text.date) };
+const fund = section('401(a)');
+const care = section('405, new paragraph (3)');
+const food = section('405, new paragraph (4)');
+/** What section 401 takes the place of: the amounts earlier laws gave for the first six months of the fiscal year. */
+const [fundBefore, corpsBefore] = [sum(earlier.fund), sum(earlier.corps)];
+
+const lead: Lead = {
+  main: {
+    figure: `${ceilingMonths()} months`,
+    say: `${now.after}, the rule starts. Medicaid managed care contracts that take effect from then on may pay a retail, mail or specialty pharmacy no more than a federal survey price for a 340B drug, plus a dispensing fee. A clinic's own pharmacy may be outside the rule.`,
+    source,
+  },
+  rest: [
+    { figure: bigDollars(sum(care.money)), say: 'is in the act for behavioral health care at health centers in calendar year 2027. The act makes that care a required service.', source, calculated: true },
+    { figure: bigDollars(sum(food.money)), say: 'is in it for nutrition education and the prevention of chronic disease at health centers in the same year.', source, calculated: true },
+    { figure: bigDollars(fund.money![0]!.dollars), say: `is in it for health centers from the Community Health Center Fund in fiscal year 2027, the same as the year before. It replaces ${bigDollars(fundBefore)} from earlier laws for October 2026 to March 2027.`, source, calculated: true },
+  ],
+};
+
+const rows = act.sections.map((s) => {
+  const start = startOf(s);
+  return {
+    section: { text: s.section, sub: s.topic },
+    does: s.does,
+    who: s.who,
+    starts: { text: start.text, ...(start.sub ? { sub: start.sub } : {}) },
+  };
+});
+
+const moneyRows = [
+  { s: fund, what: 'Health centers, from the Community Health Center Fund' },
+  { s: section('401(b)'), what: 'National Health Service Corps' },
+  { s: care, what: 'Behavioral health at health centers' },
+  { s: food, what: 'Nutrition and chronic disease at health centers' },
+].map(({ s, what }) => ({
+  what: { text: what, sub: `Section ${s.section}` },
+  first: { text: dollars(s.money![0]!.dollars), sub: `from ${formatDay(s.money![0]!.from)}` },
+  second: { text: dollars(s.money![1]!.dollars), sub: `from ${formatDay(s.money![1]!.from)}` },
+  both: dollars(sum(s.money)),
+}));
+
+/** The new paragraph on 340B, word for word (act-text.txt holds the section; a test compares them). */
+const ON_340B = [
+  'Special rule for drugs purchased by covered entities.',
+  'If the ingredient cost payment is made for a drug purchased by a covered entity (as defined in subsection (a)(5)(B)), and such drug was subject to an agreement under section 340B of the Public Health Service Act, the ingredient cost payment shall not exceed the applicable national average drug acquisition cost benchmark (as determined under subsection (f)(1)) for such drug.',
+];
+const EFFECT_RULE = 'https://tile.loc.gov/storage-services/service/ll/usrep/usrep498/usrep498395/usrep498395.pdf';
+
+const parts = [
+  { id: 'stands', label: 'Where the act stands' },
+  { id: 'sections', label: 'Section by section' },
+  { id: 'drugs', label: 'What it says about 340B' },
+  { id: 'services', label: 'Behavioral health' },
+  { id: 'money', label: 'The money' },
+  { id: 'open', label: 'What the text leaves open' },
+  { id: 'how', label: 'How it was read' },
+  { id: 'downloads', label: 'Downloads' },
+];
+---
+
+<KPage
+  type="report"
+  title={`${bill.number}: what it means for 340B clinics and health centers`}
+  crumbs={[{ name: 'Bills', path: BILLS_HOME }, { name: `${bill.number}, ${CONGRESS_SESSION}`, path: ACT_PATH }]}
+  description={`The ${bill.act}, Division A of ${bill.number}, section by section: what it changes for a clinic that uses 340B and for a federally funded health center, and when each part starts.`}
+>
+  <KHead
+    slot="head"
+    title={`What ${bill.number} means for 340B clinics and health centers`}
+    trail={[{ label: 'ClinX', href: '/' }, { label: 'Bills', href: BILLS_HOME }, { label: bill.number }]}
+    why={`The bill is named for a memorial, but its Division A is a health care act. ${now.stands}`}
+    reader="Health center leaders, 340B managers and clinic finance staff"
+    use="use this page to see what the text changes for them, section by section, and when each part starts."
+    updated={now.checked}
+    source={source}
+    lead={lead}
+  />
+
+  <KSection id="stands" title="Where the act stands">
+    <KFacts
+      rows={[
+        { label: 'Bill', value: `${bill.number}, ${CONGRESS_SESSION}`, href: bill.url },
+        { label: 'Its name', value: bill.title },
+        { label: 'The part read here', value: `${bill.division}, the ${bill.act}`, href: text.url },
+        { label: 'Passed by both chambers', value: formatDay(bill.senate) },
+        { label: 'Law', value: now.short, href: act.state.url },
+      ]}
+    />
+    {!now.law && (
+      <div class="k-prose">
+        <p>
+          {now.later} {now.old} The page on <a href={CONGRESS_119_PATH}>the {CONGRESS_SESSION}</a> has the other 340B bills.
+        </p>
+        {now.ahead && <p>{now.ahead}</p>}
+      </div>
+    )}
+  </KSection>
+
+  <KSection id="sections" title="Section by section" point={`The ${howMany()} of the act that reach a 340B clinic or a health center.`}>
+    <KTable
+      id="table-sections"
+      title="What each part does, whom it reaches and when it starts"
+      columns={[
+        { key: 'section', label: 'Section', kind: 'words' },
+        { key: 'does', label: 'What the text does', kind: 'words', room: 'sentence' },
+        { key: 'who', label: 'Whom it reaches', kind: 'words' },
+        { key: 'starts', label: 'When it starts', kind: 'words' },
+      ]}
+      rows={rows}
+      source={{ ...source, label: 'H.R. 2290, Division A' }}
+    >
+      <Fragment slot="note">
+        A law that names no start date takes effect on the day it becomes law (<a href={EFFECT_RULE}>Supreme Court, Gozlon-Peretz v. United States, 1991</a>). Other sections touch a clinic's work and are not explained here, among them hepatitis C in Medicaid (112), pharmacist services in Medicare (217), Medicare payment for behavioral health in primary care (218), prior approval in Medicare Advantage (222) and the diabetes programs (402). Sections on hospitals, which can use 340B too, are not covered.
+      </Fragment>
+    </KTable>
+  </KSection>
+
+  <KSection id="drugs" title="What it says about 340B" {...(text.times_340b === 1 ? { point: 'Division A names 340B once, in this paragraph.' } : {})}>
+    <KQuote words={[{ text: ON_340B[0]!, title: true }, ON_340B[1]!]} source={{ href: text.url, label: text.label, date: formatDay(text.date), at: 'section 113(b), new paragraph (6)(D)' }} />
+    <div class="k-prose">
+      <p>
+        The paragraph belongs to a rule on Medicaid managed care. A plan, or the firm that runs its drug benefit, pays the pharmacy a set price for the drug and the dispensing fee the state itself would pay. If a plan charges the state more than the pharmacy got, beyond a fee for running the benefit, federal Medicaid money may not cover the difference.
+      </p>
+      <p>
+        The set price is the national average drug acquisition cost (NADAC). It comes from a monthly federal survey, and stands for an average of what pharmacies pay for the drug. For other drugs the plan pays that price. For a 340B drug it is the most the plan may pay for the drug itself, and the paragraph names no floor. In a month with no survey price for a drug, the most the plan may pay is the wholesale acquisition cost, a list price. The survey price is not the 340B price, which the act leaves alone.
+      </p>
+      <p>
+        The rule covers two kinds of pharmacy: retail pharmacies open to the public, such as chains, independents and supermarkets, and other licensed pharmacies, such as mail and specialty. Both definitions leave out clinics and hospital, not-for-profit and government pharmacies. So a chain store that fills a clinic's 340B prescriptions is in the rule, and a clinic's own pharmacy may not be.
+      </p>
+      <p>
+        There are two sides to this. Where a plan pays a small dispensing fee, the state's fee can bring a pharmacy more, for a 340B drug too. Where a plan pays more for a 340B drug than the survey price, the ceiling brings it down. The text does not show which is common, and ClinX has no figures on it. The act does not say what a pharmacy passes on to the clinic.
+      </p>
+    </div>
+  </KSection>
+
+  <KSection id="services" title="Behavioral health becomes a required service">
+    <KNoted>
+      <p>
+        Federal law sorts a health center's care in two lists. Every center provides the required services, with its own staff or through contracts. Additional services are for particular centers, as appropriate. Before the act, behavioral and mental health and substance use disorder services came first on the additional list. Section 403 moves them to the required one.
+      </p>
+      <p>
+        Two duties are older than the act. Centers already had to refer patients for this care, and those with a grant for homeless people already had to provide substance abuse services. Centers funded only for migratory and seasonal farmworkers can ask HHS, with good cause, to waive a required service. Section 403 does not say how much care is enough, and gives no time to adjust. HHS checks the required services when it approves a grant. It can make a grant of up to one year to a center that does not meet every requirement, if the center promises a plan to meet them.
+      </p>
+      <Fragment slot="note">
+        The law before the act: <a href={before.services}>42 U.S.C. 254b</a>, subsections (a), (b), (e), (h) and (k), read {formatDay(before.read)}.
+      </Fragment>
+    </KNoted>
+  </KSection>
+
+  <KSection id="money" title="The money" point="These are amounts for the whole country. The act does not divide them among health centers.">
+    <KTable
+      id="table-money"
+      title="What sections 401 and 405 give, by period"
+      columns={[
+        { key: 'what', label: 'For', kind: 'words' },
+        { key: 'first', label: 'To 30 September 2027' },
+        { key: 'second', label: 'To 31 December 2027' },
+        { key: 'both', label: 'Together' },
+      ]}
+      width="wide"
+      rows={moneyRows}
+      source={{ ...source, label: 'H.R. 2290, sections 401 and 405' }}
+    >
+      <Fragment slot="note">
+        In the first two rows, the amount to 30 September 2027 takes the place of what earlier laws gave for October 2026 to March 2027, and is not added to it: {dollars(fundBefore)} for health centers and {dollars(corpsBefore)} for the corps (<a href={before.fund}>42 U.S.C. 254b-2(b)</a> and <a href={earlier.url}>{earlier.law}</a>, {earlier.section}). The last two rows are new. <a href={`${GRANTS_PATH}#law`}>Federal grants</a> has the earlier amounts for health centers, and what each one drew.
+      </Fragment>
+    </KTable>
+  </KSection>
+
+  <KSection id="open" title="What the text leaves open">
+    <div class="k-prose">
+      <ul>
+        <li>Whether a plan may pay less for a 340B drug than the survey price. The pricing rule says the payment equals that price, subject to the paragraph on 340B, and that paragraph sets only a ceiling.</li>
+        <li>Whether the 340B ceiling binds payments that the pricing rule leaves out: those to health centers and rural health clinics that Medicaid pays at their own visit rate, to certain Indian health providers, and to pharmacies of neither kind above, such as a clinic's own. The paragraph on 340B does not mention them.</li>
+        <li>How the ceiling fits an older line of <a href={before.drugs}>the same law</a>, which says the section's requirements do not apply to 340B drugs that Medicaid managed care plans dispense. The act does not change it. But it also writes the pricing rule into <a href={before.contracts}>the law on managed care contracts</a>, and makes no exception there for 340B drugs.</li>
+        <li>Which pharmacies fill too few prescriptions to be counted as non-retail. HHS defines that. It may put section 113 in place by instruction, without asking for public comment first.</li>
+        <li>How HHS divides the new money, and whether it reaches look-alikes, which meet the rules for a health center without its grant.</li>
+      </ul>
+      <p>
+        Some words are not in Division A at all: {listed(text.absent)}.
+      </p>
+      <p>
+        The bill's official record lists one estimate by the Congressional Budget Office, of 16 September 2025. It is of the memorial bill, before the health care act was added. ClinX found none of Division A there, and does not say what any clinic would gain or lose.
+      </p>
+    </div>
+  </KSection>
+
+  <KSection id="how" title="How it was read">
+    <div class="k-prose">
+      <p>
+        ClinX read Titles I to IV of Division A in full and searched the other titles for 340B, health centers and the words above. For every section in the table, the bill's text and the <a href={text.record_url}>Congressional Record</a> of {formatDay(text.date)}, pages {text.record_pages}, have the same words.
+      </p>
+      <p>
+        The law before the act is from the United States Code online, read {formatDay(before.read)}, when it held laws up to {before.through}, except {before.except}. {earlier.law} is later, and its amounts for January to March 2027 are from <a href={earlier.url}>its own text</a>, read the same day. The plain sentences are ClinX's own and are not legal advice. {now.counted}
+      </p>
+    </div>
+  </KSection>
+
+  <KDownloads
+    slot="downloads"
+    files={[{ href: ACT_CSV, file: ACT_CSV.replace('/data/', ''), holds: 'the table of sections, with the amounts, the first day of each part and words of each section', date: now.checked, size: `${act.sections.length} rows` }]}
+  />
+
+  <KSideNav
+    slot="aside"
+    back={{ href: BILLS_HOME, label: 'Bills' }}
+    groups={[
+      { label: 'On this page', links: parts.map((p) => ({ href: `#${p.id}`, label: p.label })) },
+      {
+        label: 'Bills and laws',
+        links: [
+          { href: BILLS_HOME, label: 'All 340B bills' },
+          { href: billsPath(CONGRESS), label: 'Bills in Congress' },
+          { href: CONGRESS_119_PATH, label: `The ${CONGRESS_SESSION}` },
+          { href: ACT_PATH, label: bill.number, current: true },
+          { href: LAWS_HOME, label: 'State laws' },
+        ],
+      },
+      {
+        label: HC_NAME,
+        links: [
+          { href: HC_HOME, label: 'All health center pages' },
+          { href: GRANTS_PATH, label: 'Federal grants' },
+          { href: '/health-centers/medicare-medicaid/', label: 'Medicare and Medicaid' },
+        ],
+      },
+    ]}
+  />
+</KPage>

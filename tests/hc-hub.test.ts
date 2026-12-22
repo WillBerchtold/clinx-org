@@ -2,14 +2,17 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
-import { BANNED, LANGUAGE_TITLE, RECORDS_TITLES, areasNames, fundingParagraphs, namesWithBannedWord, printedHcWords, recordsNames, withoutPrintedHcWords } from '../scripts/hc/printed-words.mjs';
+import { BANNED, CATEGORY_WORDS, LANGUAGE_TITLE, RECORDS_TITLES, areasNames, fundingParagraphs, namesWithBannedWord, printedHcWords, recordsNames, withoutPrintedHcWords } from '../scripts/hc/printed-words.mjs';
 import { CHANGES_PATH } from '../src/lib/hc-area-changes';
 import { AREAS_PATH, getIndex, stateCodes } from '../src/lib/hc-areas';
 import { GRANTS_PATH, bigDollars, grantYears } from '../src/lib/hc-grants';
 import { CARE_PATH, dentalThroughout, everyYear } from '../src/lib/hc-care';
+import { INSURANCE_PATH, nationalLine } from '../src/lib/hc-insurance';
+import { OPIOID_PATH, opioidYears } from '../src/lib/hc-opioid';
 import { LINES, PATIENTS_PATH, mustCompare, pairChange } from '../src/lib/hc-patients';
 import { SITES_PATH } from '../src/lib/hc-sites';
 import { PEERS_PATH, reachOf } from '../src/lib/hc-peers';
+import { REPORT_CHANGES_PATH } from '../src/lib/hc-report-changes';
 import { SYSTEMS_PATH, ofFamily, systemYears } from '../src/lib/hc-systems';
 import { ZIPS_PATH, latestYear, tallyOf } from '../src/lib/hc-zips';
 import { FUNDING_HOME, ahead, getFunding, paragraphs } from '../src/lib/hc-funding';
@@ -52,13 +55,17 @@ const names = recordsNames(root);
 
 describe('the front page numbers', () => {
   it('are the counts in the copied files', () => {
-    const [records, zips, patients, care, sites, grants, systems, peers, fund, areas] = cards;
+    const [records, zips, patients, insurance, care, opioid, sites, grants, systems, peers, report, fund, areas] = cards;
     const zipTally = tallyOf(latestYear());
     expect(zips!.facts.map((f) => f.value)).toEqual([`${source.years[0]} to ${source.latest_year}`, zipTally.zips.toLocaleString('en-US'), zipTally.one.toLocaleString('en-US')]);
     const lastSystems = systemYears().at(-1)!;
     const all = mustCompare('all');
     expect(patients!.facts.map((f) => f.value)).toEqual([`${source.latest_year - 1} and ${source.latest_year}`, String(LINES.length), pairChange(all)]);
     expect(patients!.facts[2]!.label).toContain(all.centers.toLocaleString('en-US'));
+    expect(insurance!.facts.map((f) => f.value)).toEqual([`${source.years[0]} to ${source.latest_year}`, nationalLine('private').years.at(-1)!.share, nationalLine('none').years.at(-1)!.share]);
+    const lastOpioid = opioidYears().at(-1)!;
+    expect(opioid!.facts[0]!.value).toBe(`${lastOpioid.some.toLocaleString('en-US')} of ${lastOpioid.reports.toLocaleString('en-US')}`);
+    expect(opioid!.facts[1]!.value).toBe(String(lastOpioid.none));
     // The list of sites, counted here from the file itself.
     const listed = readFileSync(join(root, 'src', 'data', 'health-centers', 'site-hours', 'sites.csv'), 'utf8').trimEnd().split('\n').slice(1).map((l) => l.split(','));
     const total = (rows: string[][]): number => rows.reduce((n, r) => n + Number(r[6]), 0);
@@ -70,6 +77,12 @@ describe('the front page numbers', () => {
     expect(systems!.facts.map((f) => f.value)).toEqual([`${source.years[0]} to ${source.latest_year}`, String(ofFamily(lastSystems, 'ecw').centers), String(ofFamily(lastSystems, 'epic').centers)]);
     const reach = reachOf('page');
     expect(peers!.facts.map((f) => f.value)).toEqual([String(source.latest_year), reach.enough.toLocaleString('en-US'), String(reach.few + reach.none)]);
+    // The lines of each report, counted here from the list of lines itself: the last part of a field's name is its column.
+    const listOfLines = readFileSync(join(root, 'src', 'data', 'health-centers', 'records', 'lines.csv'), 'utf8').trimEnd().split('\n').slice(1);
+    const linesIn = (year: number): number => new Set(listOfLines.filter((l) => l.startsWith(`${year},`)).map((l) => /(?:^|,)(T[0-9A-Za-z]+?_L[0-9A-Za-z.]+?)(?:_|,)/i.exec(l)![1]!.toLowerCase())).size;
+    expect(report!.facts[0]!.value).toBe(`${source.years[0]} to ${source.latest_year}`);
+    expect(report!.facts[1]!.value).toBe(String(linesIn(source.latest_year)));
+    expect(report!.facts[2]!.value).toMatch(new RegExp(`^\\d+ of ${linesIn(source.years[0]!)}$`));
     expect(grants!.facts[0]!.value).toBe(`${source.years[0]} to ${source.latest_year}`);
     expect(grants!.facts[1]!.value).toBe(bigDollars(grantYears().at(-1)!.base));
     expect(grants!.facts[2]!.value).toBe(bigDollars(grantYears().at(-1)!.covid));
@@ -85,24 +98,27 @@ describe('the front page numbers', () => {
   });
 
   it('name the day of each part\'s files, and each card links to its part', () => {
-    expect(cards.map((c) => c.href)).toEqual([RECORDS_PATH, ZIPS_PATH, PATIENTS_PATH, CARE_PATH, SITES_PATH, GRANTS_PATH, SYSTEMS_PATH, PEERS_PATH, FUNDING_HOME, AREAS_PATH]);
+    expect(cards.map((c) => c.href)).toEqual([RECORDS_PATH, ZIPS_PATH, PATIENTS_PATH, INSURANCE_PATH, CARE_PATH, OPIOID_PATH, SITES_PATH, GRANTS_PATH, SYSTEMS_PATH, PEERS_PATH, REPORT_CHANGES_PATH, FUNDING_HOME, AREAS_PATH]);
     const days = partDays();
     expect(days.funding).toMatch(/^\d{1,2} [A-Z][a-z]+ \d{4}$/);
     expect(days.areas).toMatch(/^\d{1,2} [A-Z][a-z]+ \d{4}$/);
     expect(days.grants).toMatch(/^\d{1,2} [A-Z][a-z]+ \d{4}$/);
     expect(days.zips).toMatch(/^\d{1,2} [A-Z][a-z]+ \d{4}$/);
     expect(days.patients).toMatch(/^\d{1,2} [A-Z][a-z]+ \d{4}$/);
+    expect(days.insurance).toMatch(/^\d{1,2} [A-Z][a-z]+ \d{4}$/);
     expect(days.sites).toMatch(/^\d{1,2} [A-Z][a-z]+ \d{4}$/);
+    expect(days.opioid).toBe(days.care);
     expect(days.care).toMatch(/^\d{1,2} [A-Z][a-z]+ \d{4}$/);
     expect(days.systems).toMatch(/^\d{1,2} [A-Z][a-z]+ \d{4}$/);
     expect(days.peers).toMatch(/^\d{1,2} [A-Z][a-z]+ \d{4}$/);
+    expect(days.report).toMatch(/^\d{1,2} [A-Z][a-z]+ \d{4}$/);
     expect(days.records).toMatch(/^\d{1,2} [A-Z][a-z]+ \d{4}$/);
   });
 
   it('list every download with its address and its text, and the addresses are unique and lower case', () => {
     const hrefs = fileGroups().flatMap((g) => g.files.map((f) => f.href));
     expect(new Set(hrefs).size).toBe(hrefs.length);
-    expect(hrefs.length).toBe(3 + 2 + 3 + 4 + 3 + 3 + 5 + 1 + 6 + (5 + 4) + 6 + 3);
+    expect(hrefs.length).toBe(3 + 2 + 3 + 5 + 4 + 3 + 3 + 3 + 5 + 1 + 2 + 6 + (5 + 5) + 6 + 3);
     for (const h of hrefs) expect(h).toMatch(/^\/data\/health-centers\/[a-z]+\/[a-z-]+\.(csv|json)$/);
     for (const g of fileGroups()) for (const f of g.files) expect(f.text.length).toBeGreaterThan(10);
   });
@@ -121,7 +137,7 @@ describe('the menu', () => {
     expect(labels.indexOf('AI in Healthcare')).toBe(0);
     expect(labels.indexOf('340B')).toBe(1);
     expect(labels.indexOf(HC_NAME)).toBe(2);
-    expect(group!.items.map((i) => i.href)).toEqual([RECORDS_PATH, PEERS_PATH, GRANTS_PATH, SYSTEMS_PATH, ZIPS_PATH, PATIENTS_PATH, CARE_PATH, `${HC_HOME}sites/`, FUNDING_HOME, `${HC_HOME}medicare-medicaid/`, WORK_RULE_PATH, AREAS_PATH]);
+    expect(group!.items.map((i) => i.href)).toEqual([RECORDS_PATH, PEERS_PATH, GRANTS_PATH, SYSTEMS_PATH, REPORT_CHANGES_PATH, ZIPS_PATH, PATIENTS_PATH, INSURANCE_PATH, CARE_PATH, OPIOID_PATH, `${HC_HOME}sites/`, FUNDING_HOME, `${HC_HOME}medicare-medicaid/`, WORK_RULE_PATH, AREAS_PATH, '/bills/119-hr-2290/']);
     // A page under another is reached from its parent. Every other page of the section has its line.
     expect(group!.items.map((i) => i.href)).not.toContain(CHANGES_PATH);
     expect(group!.home).toBe(HC_HOME);
@@ -158,7 +174,7 @@ describe('a section with many pages', () => {
   });
   it('lists these pages of 340B, in this order', () => {
     const group = parted.find((g) => g.label === '340B')!;
-    expect(group.items.map((i) => i.href)).toEqual(['/scorecard/', '/scorecard/reporting-laws/', '/scorecard/oh/money/', '/scorecard/oh/accounting/', '/scorecard/in/', '/laws/', '/bills/', '/notices/', '/calendar/', '/registry/', '/registry/reach/', '/rebate-pilot/']);
+    expect(group.items.map((i) => i.href)).toEqual(['/scorecard/', '/scorecard/reporting-laws/', '/scorecard/oh/money/', '/scorecard/oh/accounting/', '/scorecard/in/', '/laws/', '/laws/delivery-and-payment/', '/bills/', '/notices/', '/calendar/', '/registry/', '/registry/reach/', '/rebate-pilot/']);
   });
   it('uses the headings of the health centers front page', () => {
     const hc = parted.find((g) => g.label === HC_NAME)!;
@@ -272,6 +288,14 @@ describe('the allowance in check-dist for the agencies\' own words', () => {
     for (const own of [...RECORDS_TITLES.filter((t) => t !== LANGUAGE_TITLE), ...recordsNames(root).map((n) => `${n} `), `${LANGUAGE_TITLE} is the best title.`, 'the top state']) expect(BANNED.test(withoutPrintedHcWords(page, own, words)), own).toBe(true);
   });
 
+  it('lets the title on language and the first words of the other title through on the page of report changes, and nothing else', () => {
+    const page = '/health-centers/report-changes/index.html';
+    expect(RECORDS_TITLES[0]).toContain(CATEGORY_WORDS);
+    expect(BANNED.test(withoutPrintedHcWords(page, `<td>${LANGUAGE_TITLE}</td><td>If yes, ${CATEGORY_WORDS} …</td>`, words))).toBe(false);
+    for (const own of [...recordsNames(root).map((n) => `${n} `), `${LANGUAGE_TITLE} is the best title.`, 'the category that best describes a health center', 'the top state']) expect(BANNED.test(withoutPrintedHcWords(page, own, words)), own).toBe(true);
+    expect(BANNED.test(withoutPrintedHcWords('/health-centers/patients/index.html', CATEGORY_WORDS, words))).toBe(true);
+  });
+
   it('lets a health center’s own name through in the list of every center’s sites, and not on the report beside it', () => {
     for (const name of areasNames(root).filter((n) => readFileSync(join(root, 'src', 'data', 'health-centers', 'area-sites', 'centers.csv'), 'utf8').includes(n))) {
       expect(BANNED.test(withoutPrintedHcWords('/health-centers/sites/centers/index.html', `${name} `, words)), name).toBe(false);
@@ -314,8 +338,8 @@ describe('the allowance in check-dist for the agencies\' own words', () => {
     }
   });
 
-  it('lets the same names through on the federal grants, care, record systems and peers pages, and no other word there', () => {
-    for (const page of ['/health-centers/federal-grants/pa/index.html', '/health-centers/care/centers/index.html', '/health-centers/record-systems/centers/index.html', '/health-centers/peers/index.html']) {
+  it('lets the same names through on the federal grants, insurance, care, record systems and peers pages, and no other word there', () => {
+    for (const page of ['/health-centers/federal-grants/pa/index.html', '/health-centers/insurance/pa/index.html', '/health-centers/care/centers/index.html', '/health-centers/record-systems/centers/index.html', '/health-centers/peers/index.html']) {
       for (const name of names) expect(BANNED.test(withoutPrintedHcWords(page, `<td>${name} </td>`, words)), name).toBe(false);
       for (const own of ['The highest grant is shown first.', 'the top state', 'the best system', RECORDS_TITLES[1]!]) expect(BANNED.test(withoutPrintedHcWords(page, own, words)), own).toBe(true);
     }

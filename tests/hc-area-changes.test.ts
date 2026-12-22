@@ -4,8 +4,8 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
 import { tableProblems } from '../scripts/hc/area-sites.mjs';
 import {
-  CARE, CHANGE_FILES, bonusAreas, bonusCounties, byCare, careList, careWords, centers, changeFile, countyChanges, countyStates, goneFor, has, holdsAll, markChanges, markedUpdatedAfter, movingAreas, nothingElse, stillPrimary, ownWithdrawn,
-  proposedDesignations, sitesIndex, withSites, withdrawalDay, withdrawnOn, withdrawnUnmarked, withoutAll, type Care,
+  CARE, CHANGE_FILES, aboveOwn, bonusAreas, bonusCounties, bonusSites, byCare, byState, cannotTell, careList, careWords, centers, centersInside, changeFile, couldEnd, countyChanges, countyStates, coveredFor, goneFor, has, holdsAll, inside, markChanges, markedSites, markedUpdatedAfter,
+  movingAreas, nothingElse, physicianSites, stillPrimary, ownWithdrawn, proposedDesignations, sitesIndex, withSites, withdrawalDay, withdrawnOn, withdrawnUnmarked, withoutAll, withoutCounty, type Care,
 } from '../src/lib/hc-area-changes';
 import { parseCsv } from '../src/lib/csv';
 import changesPage from '../src/pages/health-centers/shortage-areas/changes/index.astro?raw';
@@ -159,10 +159,98 @@ describe('the counties', () => {
   });
 });
 
+describe('the sites in a marked area', () => {
+  // Counted from the county's side: the areas of each state's file that are whole counties, the sites counties.csv
+  // gives those counties, and the scores of the two designations, read apart from sites.csv.
+  const wholeKeys = new Set(inFile('areas.csv').filter((a) => a['status'] === 'Proposed For Withdrawal' && a['whole_counties'] === 'yes').map((a) => a['key']!));
+  const score = new Map<string, number>();
+  for (const r of areasProposed.values()) {
+    if (!wholeKeys.has(r['key']!)) continue;
+    for (const place of new Set(r['counties']!.split(';').map((p) => p.trim()))) score.set(`${place}|${r['discipline']}`, Math.max(score.get(`${place}|${r['discipline']}`) ?? -1, Number(r['score'])));
+  }
+  const sitesOf = new Map(inFile('counties.csv').map((r) => [`${r['county']}, ${r['state']}`, Number(r['sites'])]));
+  const covered = new Set([...score.keys()].map((k) => k.split('|')[0]!).filter((p) => (sitesOf.get(p) ?? 0) > 0));
+  const sum = (places: Iterable<string>): number => [...places].reduce((t, p) => t + (sitesOf.get(p) ?? 0), 0);
+  const lines = inFile('sites.csv');
+  const own = new Map(inFile('centers.csv').map((r) => [r['organization_id']!, r]));
+
+  it('match a second count from the counties, for the country, each kind of care and each state', () => {
+    expect(inside().sites).toBe(sum(covered));
+    expect(new Set(lines.map((r) => r['site'])).size).toBe(sum(covered));
+    for (const k of CARE) expect(markedSites().filter((s) => s.care === k), k).toHaveLength(sum([...covered].filter((p) => score.has(`${p}|${k}`))));
+    for (const s of byState()) expect(s.inside.sites, s.state).toBe(sum([...covered].filter((p) => p.endsWith(`, ${s.state}`))));
+    expect(byState().reduce((t, s) => t + s.inside.sites, 0)).toBe(inside().sites);
+    expect(withSites().filter((c) => coveredFor(c).length > 0)).toHaveLength(covered.size);
+  });
+  it('are counted apart where the marked area is for physicians, and where it is a kind Medicare pays its bonus in', () => {
+    const places = (holds: (r: Row) => boolean): string[] => [...new Set([...areasProposed.values()].filter((r) => wholeKeys.has(r['key']!) && r['discipline'] !== 'DH' && holds(r)).flatMap((r) => r['counties']!.split(';').map((p) => p.trim())))];
+    const physician = places(() => true);
+    const geographic = places((r) => /geographic/i.test(r['designation_type']!));
+    expect([physicianSites(), bonusSites()]).toEqual([sum(physician), sum(geographic)]);
+    for (const { state } of byState()) expect([physicianSites(state), bonusSites(state)], state).toEqual([physician, geographic].map((list) => sum(list.filter((p) => p.endsWith(`, ${state}`)))));
+  });
+  it('say what a withdrawal could end only where an area of that kind covers a site', () => {
+    for (const { state, inside: { sites } } of byState()) {
+      expect(couldEnd(state).includes('visa waiver'), state).toBe(physicianSites(state) > 0);
+      expect(couldEnd(state).includes('bonus'), state).toBe(bonusSites(state) > 0);
+      if (physicianSites(state) < sites && physicianSites(state) > 0) expect(couldEnd(state), state).toMatch(new RegExp(`^At ${physicianSites(state)} of the sites, `));
+    }
+  });
+  it('carry the score of the area and of the health center that the two files give', () => {
+    const above = new Set<string>();
+    const aboveCenters = new Set<string>();
+    let without = 0;
+    for (const r of lines) {
+      const area = score.get(`${r['county']}, ${r['state']}|${r['discipline']}`)!;
+      expect(Number(r['area_score']), r['site']).toBe(area);
+      const center = own.get(r['organization_id']!)!;
+      const k = r['discipline']!.toLowerCase();
+      if (center[`own_${k}`] !== 'Designated') without++;
+      else if (area > Number(center[`own_${k}_score`])) { above.add(r['site']!); aboveCenters.add(r['organization_id']!); }
+    }
+    expect([inside().withoutOwn, inside().above, inside().aboveCenters]).toEqual([without, above.size, aboveCenters.size]);
+    expect(inside().aboveElsewhere).toBeLessThanOrEqual(above.size);
+  });
+  it('are apart from the sites the files cannot place, and the rest are in counties no marked area names', () => {
+    const named = new Set([...areasProposed.values()].flatMap((r) => r['counties']!.split(';').map((p) => p.trim())));
+    const free = [...sitesOf].filter(([p]) => !named.has(p)).reduce((t, [, n]) => t + n, 0);
+    const left = Object.values(sitesIndex().sites_in_states_not_matched).reduce((t, n) => t + n, 0);
+    const noCounty = sitesIndex().sites_not_matched_to_a_county - left;
+    expect(inside().sites + cannotTell() + noCounty + free).toBe(sitesIndex().sites);
+    expect(byState().reduce((t, s) => t + s.unknown, 0)).toBe(cannotTell());
+  });
+  it('add up by state to every marked designation', () => {
+    expect(byState().reduce((t, s) => t + s.all, 0)).toBe(proposedDesignations());
+    for (const s of states) for (const r of s.proposed.filter((x) => x['file'] === 'hpsa')) expect(byState().some((b) => b.state === r['state']), r['key']).toBe(true);
+  });
+  it('are listed for their state once, under their health center and county', () => {
+    for (const { state } of byState()) {
+      const rows = centersInside(state);
+      expect(rows.reduce((t, r) => t + r.sites.length, 0), state).toBe(inside(state).sites);
+      expect(new Set(rows.flatMap((r) => (r.above.length > 0 ? [r.center.id] : []))).size, state).toBe(inside(state).aboveCenters);
+    }
+  });
+  it('leave out a state only where HRSA gives no county for some of its areas, and none of its marked areas is whole counties', () => {
+    for (const st of sitesIndex().states_not_matched) {
+      const areas = [...areasProposed.values()].filter((r) => r['state'] === st);
+      expect(withoutCounty(st)).toEqual({ all: areas.length, none: areas.filter((r) => ['', 'Not Determined'].includes(r['counties']!.trim())).length });
+      expect(withoutCounty(st).none).toBeGreaterThan(0);
+      expect(movingAreas().filter((a) => a.move === 'proposed' && a.state === st && a.wholeCounties)).toEqual([]);
+    }
+  });
+  it('compare scores only where both exist', () => {
+    const one = markedSites()[0]!;
+    expect(aboveOwn({ ...one, areaScore: 15, ownScore: 14 })).toBe(true);
+    expect(aboveOwn({ ...one, areaScore: 15, ownScore: 15 })).toBe(false);
+    expect(aboveOwn({ ...one, areaScore: 15, ownScore: null })).toBe(false);
+  });
+});
+
 describe('the files and the words', () => {
   it('hold a row for each row of the page', () => {
     const lines = (name: string): Row[] => parseCsv(changeFile(name));
-    expect(CHANGE_FILES.map((f) => f.name)).toEqual(['counties.csv', 'areas.csv', 'centers.csv', 'own-withdrawn.csv']);
+    expect(CHANGE_FILES.map((f) => f.name)).toEqual(['counties.csv', 'areas.csv', 'sites.csv', 'centers.csv', 'own-withdrawn.csv']);
+    expect(lines('sites.csv')).toHaveLength(markedSites().length);
     expect(lines('counties.csv')).toHaveLength(countyChanges().length);
     expect(lines('counties.csv').filter((r) => r['health_center_sites'] !== '0')).toHaveLength(withSites().length);
     expect(lines('counties.csv').map((r) => [r['designated_geographic_pc'], r['designated_geographic_mh']].join())).toEqual(
@@ -170,7 +258,8 @@ describe('the files and the words', () => {
     );
     expect(lines('areas.csv')).toHaveLength(movingAreas().length);
     expect(lines('centers.csv')).toHaveLength(centers().length);
-    for (const f of CHANGE_FILES) expect(changeFile(f.name), f.name).not.toMatch(/@|\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b|https?:/);
+    // A site's name may hold an @ ("Health Center @ Middle School"), so an email address is told by its ending.
+    for (const f of CHANGE_FILES) expect(changeFile(f.name), f.name).not.toMatch(/[\w.%+-]+@[\w-]+\.[a-z]{2,}|\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b|https?:/i);
   });
   it('say a list of kinds of care in words', () => {
     expect(careWords({ PC: 2, DH: 0, MH: 1 })).toBe('Primary care 2, mental health 1');
@@ -180,7 +269,7 @@ describe('the files and the words', () => {
   });
   it('type no figure: every number of the page comes from the files, a law or a notice', () => {
     const words = changesPage.slice(changesPage.lastIndexOf('---\n')).replace(/\{[^{}]*\}/g, '').replace(/href="[^"]*"/g, '');
-    expect(words.match(/\b\d{3,}\b/g)?.filter((n) => !['330', '365', '2018', '2023', '2024', '2025', '2026', '2027', '254', '42725'].includes(n)) ?? []).toEqual([]);
+    expect(words.match(/\b\d{3,}\b/g)?.filter((n) => !['330', '365', '2018', '2021', '2023', '2024', '2025', '2026', '2027', '254', '42725'].includes(n)) ?? []).toEqual([]);
     for (const text of [changesPage, library]) expect(text).not.toMatch(/\b(?:highest|lowest|worst|best)\b|—|\btop\s/i);
     // The mark is a status in HRSA's file. The page never calls it a proposal or a decision of HRSA's.
     expect(changesPage).not.toMatch(/HRSA (?:proposes|has proposed|will withdraw)|every proposal/i);
@@ -195,5 +284,6 @@ describe('the check on the counted files', () => {
     expect(tableProblems(read({ 'index.json': (t) => t.replace(/"snapshot_day": "[^"]*"/, '"snapshot_day": "2020-01-01"') }), areas)).not.toEqual([]);
     expect(tableProblems(read({ 'areas.csv': (t) => t.split('\n').filter((_, i) => i !== 1).join('\n') }), areas)).not.toEqual([]);
     expect(tableProblems(read({ 'centers.csv': (t) => t.replace('HEALTHCARE', '401-555-0100') }), areas)).not.toEqual([]);
+    expect(tableProblems(read({ 'sites.csv': (t) => t.split('\n').filter((_, i) => i !== 1).join('\n') }), areas)).not.toEqual([]);
   });
 });

@@ -1,0 +1,403 @@
+{
+  "template": "health-centers/opioid-use-disorder/index",
+  "covers": [
+    "/health-centers/opioid-use-disorder/"
+  ],
+  "pages": [
+    "/health-centers/opioid-use-disorder/"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "About five in six health centers reported patients on medication for opioid use disorder in 2025",
+      "source": "src/lib/hc-opioid.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Other Data Elements, question 1b)",
+      "check": "1,136 of 1,356 is 83.8%; five in six is 83.3%. opioidHeadline() stops the build outside 81.5% to 85%. tests/hc-opioid.test.ts counts it a second time from the center files, with no code shared with the loader, and a separate count from HRSA’s five workbooks gave the same figure."
+    },
+    {
+      "id": "C2",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "HRSA, the agency that funds health centers, asks each one how many patients got buprenorphine, methadone or naltrexone for opioid use disorder. New words changed which patients count in 2023, 2024 and 2025, and a federal law ended the waiver that prescribers of buprenorphine had needed. So the years cannot be compared fairly. This page starts with 2025 alone, then shows what holds under any of the wordings.",
+      "source": "src/data/health-centers/records/lines.csv (the list of questions in each year’s HRSA workbook); HHS final rule, 89 FR 7528, 2 February 2024: https://www.federalregister.gov/documents/2024/02/02/2024-01693/medications-for-the-treatment-of-opioid-use-disorder",
+      "check": "Question 1b has the same words in 2021 and 2022 (patients of a clinician with a waiver) and in 2023 and 2024 (of “a provider accounted for in Question 1a”). Question 1a differs in all five years: it drops the waiver in 2023, names three medicines in 2024 and has “are eligible to treat” in 2025. The test checks each of these. The three medicines are named in the questions for 2024 and 2025 and in the 2025 manual, Table 6A, question 16. The law is the Consolidated Appropriations Act, 2023, section 1262."
+    },
+    {
+      "id": "C3",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "of 1,356 health centers reported 0 patients on this medication in 2025. The other 1,136 had at least one. One patient in the whole year is enough for that, so it does not show that anyone who asks can start.",
+      "source": "src/lib/hc-opioid.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Other Data Elements, question 1b)",
+      "check": "1,356 reports: 220 hold a printed 0, 890 a printed count of 16 or more, and 246 a withheld count of 1 to 15. No cell is blank. tests/hc-opioid.test.ts counts it a second time from the center files, with no code shared with the loader, and a separate count from HRSA’s five workbooks gave the same figure."
+    },
+    {
+      "id": "C4",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "of all health center patients went to those 220 in 2025. The reports do not say how many of these people have opioid use disorder, or who gets the medication somewhere else.",
+      "source": "src/lib/hc-opioid.ts places(), from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 3B line 8 column d); places.csv",
+      "check": "3,396,186 of 32,746,392 is 10.4%. The form has no line for opioid use disorder alone: Table 6A line 19 takes in other drugs. tests/hc-opioid.test.ts counts it a second time from the center files, with no code shared with the loader, and a separate count from HRSA’s five workbooks gave the same figure."
+    },
+    {
+      "id": "C5",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "of health centers with fewer than 10,000 patients of all kinds reported 0 in 2025, against 7% of those with 40,000 or more. With fewer patients, a 0 is likelier even where the care is offered.",
+      "source": "src/lib/hc-opioid.ts places(), from question 1b and Table 3B line 8 column d; places.csv",
+      "check": "111 of 464 is 23.9% and 15 of 215 is 7.0%. The second sentence is reasoning, not a count. tests/hc-opioid.test.ts counts it a second time from the center files, with no code shared with the loader, and a separate count from HRSA’s five workbooks gave the same figure."
+    },
+    {
+      "id": "C6",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "A 0 is what a health center entered on the form for 2025. It is not a finding that people there went without treatment.",
+      "source": "src/lib/hc-opioid.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Other Data Elements, question 1b)",
+      "check": "The cell holds a printed 0. The form asks for a count and nothing on need or on care elsewhere."
+    },
+    {
+      "id": "C7",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "A health center may send them to a clinic or treatment program nearby. HRSA’s 2025 manual counts medication given elsewhere only when the health center pays for it.",
+      "source": "HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201, Table 6A, question 16",
+      "check": "The manual: report only when the medication was “prescribed and administered by an eligible health center provider or not provided by the health center, but administered by an eligible provider, and paid for by the health center”. The manual says the count on Table 6A is the same as question 1b."
+    },
+    {
+      "id": "C8",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "43 of the 220 reported at least one provider eligible to treat with these medicines.",
+      "source": "src/lib/hc-opioid.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Other Data Elements, question 1b and 1a)",
+      "check": "Question 1a for 2025 asks for the providers who “are eligible to treat” with buprenorphine, methadone or naltrexone. It is printed for every health center. tests/hc-opioid.test.ts counts it a second time from the center files, with no code shared with the loader, and a separate count from HRSA’s five workbooks gave the same figure."
+    },
+    {
+      "id": "C9",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "The report covers only the work inside its HRSA project.",
+      "source": "HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201, in-scope reporting",
+      "check": "The manual: the data “reflects all activities in the HRSA health center scope of project”."
+    },
+    {
+      "id": "C10",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "At 12 of the 220, more than half were children.",
+      "source": "src/lib/hc-opioid.ts latest(), from Table 4 line 12 column a and Table 3B line 8 column d",
+      "check": "Patients aged 17 and under are more than half of all patients. A withheld count of children is not counted here. tests/hc-opioid.test.ts counts it a second time from the center files, with no code shared with the loader, and a separate count from HRSA’s five workbooks gave the same figure."
+    },
+    {
+      "id": "C11",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "HRSA now asks for this count in two places, and 15 centers put 0 in one and left the other blank.",
+      "source": "src/lib/hc-opioid.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Other Data Elements, question 1b; Table 6A line 26c3 column b)",
+      "check": "Question 1b holds a printed 0 and Table 6A line 26c3 holds HRSA’s mark for no entry at 15 health centers. tests/hc-opioid.test.ts counts it a second time from the center files, with no code shared with the loader, and a separate count from HRSA’s five workbooks gave the same figure."
+    },
+    {
+      "id": "C12",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "194 of the 220 reported 16 or more patients with a drug-related diagnosis. That line of the form takes in opioids, cannabis and other drugs, and leaves out alcohol and tobacco. So it cannot say how many have opioid use disorder.",
+      "source": "src/lib/hc-opioid.ts latest(), from Table 6A line 19 column b; HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201, Table 6A, line 19",
+      "check": "Line 19 is “Other substance-related disorders (excluding tobacco use disorders)”, codes F11 to F19 without F17. F11 is opioids and F12 cannabis; alcohol has its own line, 18. Only printed counts are used. tests/hc-opioid.test.ts counts it a second time from the center files, with no code shared with the loader, and a separate count from HRSA’s five workbooks gave the same figure."
+    },
+    {
+      "id": "C13",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "110 health centers had half of the 236,841 patients in the printed counts. The form does not ask whether new patients can start, how long they wait, or which sites give the medication.",
+      "source": "src/lib/hc-opioid.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Other Data Elements, question 1b); HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201, Appendix E",
+      "check": "The 110 largest printed counts pass half of 236,841, and 109 do not. Appendix E asks for providers and patients and nothing more on this care. tests/hc-opioid.test.ts counts it a second time from the center files, with no code shared with the loader, and a separate count from HRSA’s five workbooks gave the same figure."
+    },
+    {
+      "id": "C14",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "The share is larger at smaller centers and at rural ones. A small center sees fewer people, so a 0 is likelier there even when it offers the care.",
+      "source": "src/lib/hc-opioid.ts places(), from question 1b and Table 3B line 8 column d; places.csv",
+      "check": "By size 24%, 16%, 11% and 7%; rural 20%, urban 13%. The loader stops the build when one of these orders changes. The second sentence is reasoning, not a count. tests/hc-opioid.test.ts counts it a second time from the center files, with no code shared with the loader, and a separate count from HRSA’s five workbooks gave the same figure."
+    },
+    {
+      "id": "C15",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "Reports of 0, by setting and size",
+      "source": "src/lib/hc-opioid.ts places(); places.csv",
+      "check": "All seven rows: 220 of 1,356; rural 116 of 569; urban 104 of 787; by size 111 of 464, 64 of 398, 30 of 279 and 15 of 215. The two settings add up to 1,356 and so do the four sizes. Each share is the third column over the second. tests/hc-opioid.test.ts counts it a second time from the center files, with no code shared with the loader, and a separate count from HRSA’s five workbooks gave the same figure."
+    },
+    {
+      "id": "C16",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "Size is a health center’s patients of all kinds in the year. Rural and urban are HRSA’s labels.",
+      "source": "src/data/health-centers/records/health-centers.csv (urban_rural, from HRSA’s list of health centers in the workbook)",
+      "check": "Every report carries one of the two labels; any other stops the build."
+    },
+    {
+      "id": "C17",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "20% of rural health centers reported 0, against 13% of urban ones. Some of that gap is size: 46% of the rural centers have fewer than 10,000 patients, against 26% of the urban. Among centers of like size, the rural share was larger in 3 of the 4 size groups and smaller in the other.",
+      "source": "src/lib/hc-opioid.ts places(), ruralWithinSize()",
+      "check": "116 of 569 and 104 of 787; 260 of 569 and 204 of 787. Rural against urban by size: 72 of 260 and 39 of 204; 28 of 156 and 36 of 242; 10 of 103 and 20 of 176, the one group where the rural share is smaller; 6 of 50 and 9 of 165. tests/hc-opioid.test.ts counts it a second time from the center files, with no code shared with the loader, and a separate count from HRSA’s five workbooks gave the same figure."
+    },
+    {
+      "id": "C18",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "The table has the 43 states and territories that are large enough to show. In 5 of them, no health center reported 0 in 2025.",
+      "source": "src/lib/hc-opioid.ts opioidStates(); states.csv",
+      "check": "The rule is the patients page’s own code (compare, largeEnough and STATE_RULE in src/lib/hc-patients.ts), asked of all patients in 2021 and 2025. No state is named beside a finding. tests/hc-opioid.test.ts counts it a second time from the center files, with no code shared with the loader, and a separate count from HRSA’s five workbooks gave the same figure."
+    },
+    {
+      "id": "C19",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "Health centers by what they reported, 2025 and all five years",
+      "source": "src/lib/hc-opioid.ts opioidStates(); states.csv",
+      "check": "Every state’s row: reports in 2025, a printed 0 in 2025, and the health centers with five reports and the same answer in all. tests/hc-opioid.test.ts counts it a second time from the center files, with no code shared with the loader, and a separate count from HRSA’s five workbooks gave the same figure."
+    },
+    {
+      "id": "C20",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "A 0 is an answer on a form: the health center counted no patients on this medication. It is not a finding that care is missing. Many states have few health centers, so read the counts, not a rate.",
+      "source": "src/lib/hc-opioid.ts opioidStates(); states.csv, column what_a_reported_0_means",
+      "check": "Question 1b asks for a count and nothing on need or on care elsewhere. The smallest state shown has 11 health centers. The page prints no rate by state, and the table cannot be sorted by the answers. The file says the same in each row that is shown."
+    },
+    {
+      "id": "C21",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "A state is shown by the same rule as on Patients by year, asked of all its patients in 2021 and 2025: at least 10 health centers and 10,000 patients, no center with more than half of them, and not exactly one count withheld. The rule leaves out",
+      "source": "src/lib/hc-patients.ts STATE_RULE; src/lib/hc-opioid.ts opioidStates()",
+      "check": "16 states and territories do not pass. All patients is printed for every health center, so the last condition never decides here. The test applies the rule again in its own code."
+    },
+    {
+      "id": "C22",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "This page gives no number of patients on the medication for any state. By that rule, asked of these patients, only 2 states could be shown.",
+      "source": "src/lib/hc-opioid.ts statesByPatients()",
+      "check": "The same four conditions, asked of question 1b in 2021 and 2025, with a printed 0 as a number. tests/hc-opioid.test.ts counts it a second time from the center files, with no code shared with the loader, and a separate count from HRSA’s five workbooks gave the same figure."
+    },
+    {
+      "id": "C23",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "Each change in the words can move a count by itself. So the last two columns are answers that moved, not health centers that began or ended this care.",
+      "source": "ClinX's statement",
+      "check": "A reading of the five questions, which stand below the table word for word."
+    },
+    {
+      "id": "C24",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "New in the question, and the answers that moved",
+      "source": "src/lib/hc-opioid.ts steps(); src/data/health-centers/records/lines.csv (the list of questions in each year’s HRSA workbook)",
+      "check": "0 to some and some to 0: 50 and 35 in 2022, 119 and 20 in 2023, 62 and 38 in 2024, 165 and 23 in 2025. The words in the second column are ClinX’s summary; checkWords() in the loader stops the build when a question no longer holds the phrases they rest on. The third column is ClinX’s reading. tests/hc-opioid.test.ts counts it a second time from the center files, with no code shared with the loader, and a separate count from HRSA’s five workbooks gave the same figure."
+    },
+    {
+      "id": "C25",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "Only health centers that filed in both years are counted, each year against the one before. 2021 is the first year here.",
+      "source": "src/lib/hc-opioid.ts step()",
+      "check": "1,369, 1,361, 1,359 and 1,355 health centers filed in both years. tests/hc-opioid.test.ts counts it a second time from the center files, with no code shared with the loader, and a separate count from HRSA’s five workbooks gave the same figure."
+    },
+    {
+      "id": "C26",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "2021 to 2022 is the one step where HRSA did not change which patients count. The question about patients has the same words in 2023 and 2024 too, but it points to the question about providers, and that one changed.",
+      "source": "src/data/health-centers/records/lines.csv (the list of questions in each year’s HRSA workbook)",
+      "check": "Question 1b: 2021 and 2022 have the same words, and so have 2023 and 2024; the loader stops the build if not. From 2023 it ends “from a provider accounted for in Question 1a”, and question 1a for 2024 adds methadone and naltrexone."
+    },
+    {
+      "id": "C27",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "Reports of 0 fell by 17 in the whole file, and by 15 at the health centers that filed in both years. At the 1,176 health centers with a printed number in both years, patients rose 3.9%, from 182,175 to 189,330. Without the ten centers that moved the most, they rose 5.4%.",
+      "source": "src/lib/hc-opioid.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Other Data Elements, question 1b); src/data/health-centers/records/lines.csv (the list of questions in each year’s HRSA workbook)",
+      "check": "508 less 491 is 17; 50 went from 0 to some and 35 the other way, which is 15. A printed 0 is a number here. 165,349 to 174,200 without the ten. tests/hc-opioid.test.ts counts it a second time from the center files, with no code shared with the loader, and a separate count from HRSA’s five workbooks gave the same figure."
+    },
+    {
+      "id": "C28",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "Until December 29, 2022, a clinician needed a federal waiver to prescribe buprenorphine for opioid use disorder, and could treat only a set number of patients at a time. A law signed that day ended the waiver.",
+      "source": "HHS final rule, 89 FR 7528, 2 February 2024: https://www.federalregister.gov/documents/2024/02/02/2024-01693/medications-for-the-treatment-of-opioid-use-disorder",
+      "check": "The rule: the Consolidated Appropriations Act, 2023, signed December 29, 2022, “immediately eliminated the requirement for individual practitioners to obtain a waiver”. Practitioners with one were limited to 30, 100 or 275 patients at a time."
+    },
+    {
+      "id": "C29",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "HRSA then dropped it from the question. Some of the rise may be new care, from clinicians who could now prescribe. Some may be patients who already got the medication and now fit the wider words.",
+      "source": "src/data/health-centers/records/lines.csv (the list of questions in each year’s HRSA workbook); HRSA 2023 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=141230401, Appendix E",
+      "check": "The question for 2023 has no waiver, and the manual says why. The last two sentences are ClinX’s reading of what the change can and cannot mean."
+    },
+    {
+      "id": "C30",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "From 2024 to 2025, the providers counted rose from 14,155 to 19,585, or 38.4%. The patients rose 4.9%. More people are eligible to treat than do treat, so the new words alone could raise the count of providers.",
+      "source": "src/lib/hc-opioid.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Other Data Elements, question 1b and 1a); src/data/health-centers/records/lines.csv (the list of questions in each year’s HRSA workbook)",
+      "check": "All health centers in each file: 225,716 to 236,841 patients. The question for 2024 says “treat” and the one for 2025 “are eligible to treat”. The last sentence is marked as a possibility. tests/hc-opioid.test.ts counts it a second time from the center files, with no code shared with the loader, and a separate count from HRSA’s five workbooks gave the same figure."
+    },
+    {
+      "id": "C31",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "That same step has 165 centers going from 0 to some, more than any step before it. It is also the first time the form asked twice.",
+      "source": "src/lib/hc-opioid.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Other Data Elements, question 1b); src/data/health-centers/records/lines.csv (the list of questions in each year’s HRSA workbook)",
+      "check": "50, 119, 62 and 165; the page stops the build when the last is not the largest. Table 6A line 26c3 is in the 2025 file and in none before. tests/hc-opioid.test.ts counts it a second time from the center files, with no code shared with the loader, and a separate count from HRSA’s five workbooks gave the same figure."
+    },
+    {
+      "id": "C32",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "ClinX puts no number on how much came from the words, the law or more care. The reports hold nothing that would support one.",
+      "source": "ClinX's statement",
+      "check": "The files hold counts by health center and year, and no reason for a change."
+    },
+    {
+      "id": "C33",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "HRSA’s words for 2021",
+      "source": "src/data/health-centers/records/lines.csv (the list of questions in each year’s HRSA workbook)",
+      "check": "The quotations are the two titles in HRSA’s file for each year, read at build time and never typed. The digit of a footnote after “midwives,” is left out in 2021 and 2022. The test compares each with lines.csv."
+    },
+    {
+      "id": "C34",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "The 2023 manual says the waiver “is no longer required”, and that HRSA now says “medications for opioid use disorder (MOUD)” where it said “medication assisted treatment (MAT)”.",
+      "source": "HRSA 2023 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=141230401, Appendix E, page 206",
+      "check": "Both sentences stand there, in the notes on the form."
+    },
+    {
+      "id": "C35",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "A draft of the 2024 form, filed in March 2024, still names buprenorphine alone. HRSA’s file of the 2024 reports names three medicines. ClinX goes by the file.",
+      "source": "HRSA, changes to Appendix E for 2024, as filed with OMB in March 2024: https://www.reginfo.gov/public/do/DownloadDocument?objectID=141230301; src/data/health-centers/records/lines.csv (the list of questions in each year’s HRSA workbook)",
+      "check": "The filed text of question 1a has “(i.e., buprenorphine)”; the 2024 file has “(i.e., buprenorphine, methadone, naltrexone)”."
+    },
+    {
+      "id": "C36",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "The 2025 manual says there are “no key changes to this form”, though “are eligible to treat” is not in the 2024 file.",
+      "source": "HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201, Appendix E, page 210; src/data/health-centers/records/lines.csv (the list of questions in each year’s HRSA workbook)",
+      "check": "The manual: “There are no key changes to this form.” Its question 1a has “are eligible to treat”."
+    },
+    {
+      "id": "C37",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "HRSA’s 2025 file prints the question two ways. The heading over the answers still has the words of 2023, which name buprenorphine alone. The file’s list of questions and the 2025 manual have the words used here, and ClinX goes by those.",
+      "source": "https://data.hrsa.gov/DataDownload/StaticDocuments/H80-2025.xlsx, sheets UIIDInfo and OtherDataElements; HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201, Appendix E",
+      "check": "UIIDInfo, Tode_L1a_Ca: “are eligible to treat … (i.e., buprenorphine, methadone, naltrexone)”, as in the manual. OtherDataElements, second row: “treat … (i.e., buprenorphine)”, the text of the 2023 file. In the four other files the two sheets agree."
+    },
+    {
+      "id": "C38",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "ClinX has not read the manuals for 2021 and 2022, or the final one for 2024. For those years it goes by the question as HRSA’s file prints it, without the instructions behind it.",
+      "source": "ClinX's statement",
+      "check": "The White House budget office’s files hold the 2020, 2023 and 2025 manuals and the 2024 changes."
+    },
+    {
+      "id": "C39",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "Read each row by itself. Because the question differed, a rise from one row to the next is not proof of more care.",
+      "source": "src/data/health-centers/records/lines.csv (the list of questions in each year’s HRSA workbook)",
+      "check": "The five questions differ, as the section above shows."
+    },
+    {
+      "id": "C40",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "Health centers with a 0. All the others reported at least one patient, and a count of 1 to 15 is withheld",
+      "source": "src/lib/hc-opioid.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Other Data Elements, question 1b)",
+      "check": "In each year the zeros and the rest add up to the reports: no cell of question 1b is blank. The number with at least one is in years.csv. tests/hc-opioid.test.ts counts it a second time from the center files, with no code shared with the loader, and a separate count from HRSA’s five workbooks gave the same figure."
+    },
+    {
+      "id": "C41",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "Providers who treat with buprenorphine. The question no longer names the waiver",
+      "source": "src/data/health-centers/records/lines.csv (the list of questions in each year’s HRSA workbook)",
+      "check": "The column says in short whose patients question 1b counts in each year; the same list stands on /health-centers/care/ (WHOSE in src/lib/hc-opioid.ts). 2021 and 2022: the four kinds of clinician with a waiver. 2023, 2024 and 2025: the providers of question 1a. The full words stand above the table."
+    },
+    {
+      "id": "C42",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "What all health centers reported",
+      "source": "src/lib/hc-opioid.ts opioidYears(); years.csv",
+      "check": "Every row: 1,373, 1,370, 1,363, 1,359 and 1,356 health centers; 508, 491, 388, 364 and 220 reported 0; 865, 879, 975, 995 and 1,136 at least one; 183,521, 193,244, 206,620, 225,716 and 236,841 patients; 8,869, 10,331, 12,816, 14,155 and 19,585 providers. tests/hc-opioid.test.ts counts it a second time from the center files, with no code shared with the loader, and a separate count from HRSA’s five workbooks gave the same figure."
+    },
+    {
+      "id": "C43",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "177 health centers reported 0 in all five years, and 780 reported patients in all five. The other 395 of the 1,352 that filed every year changed their answer at least once. For 129 of those, 2025 is the first year with patients, so they rest on the newest wording.",
+      "source": "src/lib/hc-opioid.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Other Data Elements, question 1b)",
+      "check": "1,352 less 177 less 780 is 395. 129 have a printed 0 in 2021 to 2024 and at least one patient in 2025. tests/hc-opioid.test.ts counts it a second time from the center files, with no code shared with the loader, and a separate count from HRSA’s five workbooks gave the same figure."
+    },
+    {
+      "id": "C44",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "Some answers went to 0 while more went the other way. Each step has between 20 and 38 centers that reported patients one year and none the next.",
+      "source": "src/lib/hc-opioid.ts steps()",
+      "check": "35, 20, 38 and 23. The loader stops the build if a step has more going to 0 than from it. tests/hc-opioid.test.ts counts it a second time from the center files, with no code shared with the loader, and a separate count from HRSA’s five workbooks gave the same figure."
+    },
+    {
+      "id": "C45",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "The latest reports cover 2025, and they speak of whole organizations. To look for treatment, use FindTreatment.gov, the federal finder.",
+      "source": "https://findtreatment.gov/ (its own description of the site)",
+      "check": "The site describes itself as SAMHSA’s “confidential and anonymous resource for persons seeking treatment for mental and substance use disorders in United States and its territories”. SAMHSA is a federal agency."
+    },
+    {
+      "id": "C46",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "Which of the three medicines a patient got. The form asks for one number.",
+      "source": "HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201, Appendix E, question 1b",
+      "check": "One count of patients for all three."
+    },
+    {
+      "id": "C47",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "Anything about clinics that do not get HRSA’s health center grants, opioid treatment programs among them.",
+      "source": "src/data/health-centers/records/SOURCE.json (H80 workbooks: health centers with an HRSA grant)",
+      "check": "The five workbooks hold health centers with a Health Center Program grant."
+    },
+    {
+      "id": "C48",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "A 0 counts only where the cell holds a 0. No health center left this question blank in any of the five years.",
+      "source": "src/lib/hc-opioid.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Other Data Elements, question 1b)",
+      "check": "6,821 cells: none holds HRSA’s mark for no entry. The loader stops the build on a blank. tests/hc-opioid.test.ts counts it a second time from the center files, with no code shared with the loader, and a separate count from HRSA’s five workbooks gave the same figure."
+    },
+    {
+      "id": "C49",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "HRSA withholds counts of 1 to 15 patients. Such a center counts as having at least one. Its number is in no total, and ClinX does not estimate it.",
+      "source": "src/lib/hc-records.ts MARKS (the key on the Coversheet of HRSA’s workbooks); src/lib/hc-opioid.ts",
+      "check": "HRSA’s key: “suppressed patient counts between 1-15 to protect patient privacy”. The files say nothing on how many counts are withheld in a state, and the test checks that."
+    },
+    {
+      "id": "C50",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "The number of patients is question 1b of the form called Other Data Elements. Providers are question 1a.",
+      "source": "src/data/health-centers/records/lines.csv (the list of questions in each year’s HRSA workbook)",
+      "check": "Tode_L1b_Ca and Tode_L1a_Ca, in every year."
+    },
+    {
+      "id": "C51",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "In 2025 HRSA asked for the patients again, on the table of diagnoses and services. 1,095 health centers gave the same printed number in both places, and 246 have both withheld. None gave two different numbers. The 15 with a blank there count as 0, by their answer to 1b.",
+      "source": "src/lib/hc-opioid.ts latest(), from question 1b and Table 6A line 26c3 column b",
+      "check": "1,095 + 246 + 15 = 1,356; 1,095 is 890 printed counts and 205 zeros. The loader stops the build when two printed numbers differ. tests/hc-opioid.test.ts counts it a second time from the center files, with no code shared with the loader, and a separate count from HRSA’s five workbooks gave the same figure."
+    },
+    {
+      "id": "C52",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "A patient seen at two health centers is in both counts.",
+      "source": "src/data/health-centers/records/SOURCE.json",
+      "check": "Each health center counts its own patients. The reports carry no person’s identity."
+    },
+    {
+      "id": "C53",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "The figures match those on Care by year, which are read from the same cells.",
+      "source": "src/lib/hc-care.ts careCenters()",
+      "check": "The loader takes the count of patients from the care page’s own reader."
+    },
+    {
+      "id": "C54",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "HRSA has refreshed its yearly file each May since 2023, so the reports for 2026 are expected about May 2027. The 2026 form moves this question to number 14 and says “agreements” where it said “contracts”. ClinX will read the new words before it sets 2026 beside any other year.",
+      "source": "src/data/health-centers/records/SOURCE.json (report_last_refreshed); HRSA 2026 UDS form, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=170053402",
+      "check": "The files of 2022 to 2025 were last refreshed on 12 May 2023, 10 May 2024, 8 May 2025 and 7 May 2026. On the 2026 form the questions are 14a and 14b, “with whom the health center has agreements”. careYears() with a year more stops the build."
+    },
+    {
+      "id": "C55",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "ClinX is built by Will Berchtold, who works at a community health center and makes ReferralFinderX, a directory for referral teams.",
+      "source": "/about/",
+      "check": "The same words as on the other health center pages."
+    },
+    {
+      "id": "C56",
+      "page": "/health-centers/opioid-use-disorder/",
+      "text": "No file lists health centers. A state’s row with no figures did not pass the rule for showing a state.",
+      "source": "/data/health-centers/opioid/years.csv, places.csv and states.csv",
+      "check": "years.csv has 5 rows, places.csv 7 and states.csv 59. The test looks for every health center’s name in the three files and finds none."
+    }
+  ]
+}

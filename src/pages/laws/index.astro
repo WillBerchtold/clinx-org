@@ -21,6 +21,7 @@ import { count, type Download, type Finding } from '../../lib/kit';
 import { KIND_PAGES, LAWS_HOME, buildDay, checksSummary, getLaws, kindCounts, kindPath, lawsMapCards, lawsMapSvg, lawsOf, lawsPath, statesByLaws, type LawKind } from '../../lib/laws';
 import { billsAndLawsLinks, kindRows, lawsSource } from '../../lib/kit-laws';
 import { listWords } from '../../lib/hc-records';
+import { PAIRS_PATH } from '../../lib/law-pairs';
 
 const laws = getLaws();
 const { withLaws, without } = statesByLaws(laws);
@@ -100,7 +101,10 @@ const parts = [
   </KSplit>
 
   <KSection id="kinds" title="Or pick a kind of law" point="A law that does two things is counted under both.">
-    <KLinks rows={kindRows(laws)} label="Kinds of law" />
+    <KNoted>
+      <KLinks rows={kindRows(laws)} label="Kinds of law" />
+      <Fragment slot="note">Which states limit both drug makers and insurers, and since when? See <a href={PAIRS_PATH}>delivery and payment rules</a>.</Fragment>
+    </KNoted>
   </KSection>
 
   <KSection id="states" title="State by state">

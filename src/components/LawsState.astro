@@ -15,6 +15,8 @@ import LawsRely from './LawsRely.astro';
 import { billsPath, getBills } from '../lib/bills';
 import type { LinkRow } from '../lib/kit';
 import { NOT_NOTED, kindRows, lawCell, lawEntries, lawsSource, limitRows } from '../lib/kit-laws';
+import { formatDate } from '../lib/data';
+import { COURTS_READ_ON, PAIRS_PATH, billLabel, pairLaws } from '../lib/law-pairs';
 import { buildDay, getLaws, lawName, lawsMapCards, lawsMapSvg, lawsOf, savedTextUrl } from '../lib/laws';
 import { numberWordCap } from '../lib/site';
 import { STATE_REGISTRY, type StateTile } from '../lib/states';
@@ -28,6 +30,8 @@ const own = lawsOf(laws, state.code);
 const one = own.length === 1;
 const source = lawsSource(laws);
 const entries = lawEntries(own, laws, buildDay());
+/** The laws of this state whose rule a court order touches (src/lib/law-pairs.ts), each with the day of the order. */
+const ordered = pairLaws().filter((l) => l.read.court && l.law.state === state.code);
 const blanks = own.some((law) => !law.limits || !law.enforcement);
 
 // The saved words of each official page, in the dataset's public repository.
@@ -48,6 +52,16 @@ const related: LinkRow[] = [
 ---
 
 <KSection id="laws" title={one ? 'The law' : 'The laws'} {...(one ? {} : { point: 'Oldest session first.' })}>
+  {
+    ordered.map((l) => (
+      <div class="k-prose">
+        <p>
+          <strong>Under a court order.</strong> {`A federal court ordered on ${formatDate(l.read.court!.day)} that the delivery rule in ${billLabel(l)} may not be enforced against those who sued, while their cases are open. We last looked for later orders on ${formatDate(COURTS_READ_ON)}. `}
+          <a href={`${PAIRS_PATH}#cannot`}>Who the order covers</a>.
+        </p>
+      </div>
+    ))
+  }
   <KEntries id="laws-list" label={`${state.name} laws on the 340B program`} entries={entries} />
 </KSection>
 

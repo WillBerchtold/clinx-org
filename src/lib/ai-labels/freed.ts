@@ -28,7 +28,7 @@ export const FREED: Label = {
     ],
     notified: NOTIFIED,
     rechecked: '2026-12-17',
-    log: [{ on: '2026-12-22', say: 'Corrected: no study of Freed’s note-taker with practicing clinicians was found. There is one of its phone product.' }],
+    log: [{ on: '2026-12-22', say: 'Corrected: no study of Freed’s note-taker with practicing clinicians was found. There is one of its phone product. “Without prior notice” is said of the terms, not of the fees. Added: what the BAA says on returning or destroying patient data. And 2 smaller additions.' }],
   },
   party: 'Your clinic',
   user: [
@@ -70,7 +70,7 @@ export const FREED: Label = {
           {
             title: 'Takes disputes to arbitration', at: 'Section 20',
             words: ['All disputes will be resolved ', { mark: 'before a neutral arbitrator' }, ' selected jointly by the parties, whose decision will be final, except for a limited right of appeal under the FAA.'],
-            note: 'Each side pays JAMS fees under JAMS rules. Section 21 rules out class actions. An arbitration held in person takes place in the county where the clinic resides.',
+            note: 'Each side pays JAMS fees under JAMS rules. Section 21 rules out class actions. An arbitration held in person takes place in the county where the clinic resides. Either side may use its local small claims court instead, where that court’s rules allow.',
           },
           {
             id: 's14-decide', title: 'Answers alone for decisions based on the output', at: 'Section 14', caps: true,
@@ -117,7 +117,7 @@ export const FREED: Label = {
             note: 'For the rest of your data, the clinic chooses 30 days or the length of the contract. With 30 days, backups are kept seven days more. Data the browser extension reads is kept as long as Freed has “a legitimate business need”. Notes marked as Learned Output stay until deleted.',
           },
           {
-            title: 'Changes the terms and fees at any time, without notice', at: 'Opening',
+            title: 'Changes the terms at any time without notice, and the fees at its discretion', at: 'Opening',
             words: ['We reserve the right, at our sole discretion, to modify, discontinue, or terminate the Platform, or to ', { mark: 'modify the Agreement, at any time and without prior notice' }, '.', { cut: ' If we modify the Agreement, we will post the modification on the Platform. By continuing to access or use the Platform after we have posted a modification on the Platform, you are indicating that you agree to be bound by the modified Agreement.', gap: ' …' }, ' If the modified Agreement is not acceptable to you, ', { mark: 'your only recourse is to cease using the Platform' }, '.'],
             note: 'Section 9 adds: “We may add new fees and charges, or amend fees and charges, at any time using our sole discretion.”',
           },
@@ -146,13 +146,13 @@ export const FREED: Label = {
         rows: [
           { dt: 'What Freed may do with it', dd: 'Provide the service, use it for its internal business purposes, and train its models “with your consent provided via Platform settings”.', at: 'Section 7' },
           { dt: 'What protects it', dd: 'The BAA, which the terms say controls on patient data.', at: 'Section 7; Schedule A' },
-          { dt: 'When the contract ends', dd: 'Export help on written request within 30 days, then deletion. Backups follow data retention policies we have not checked.', at: 'Section 19' },
+          { dt: 'When the contract ends', dd: 'Export help on written request within 30 days, then deletion. Backups follow data retention policies we have not checked. The BAA has Freed return patient data at the clinic’s expense, or destroy it; where both sides agree that neither is feasible, Freed keeps it under the BAA’s protections.', at: 'Section 19; Schedule A, 4(e)' },
         ],
       },
       {
         id: 'data-b', title: 'Once the identity is removed',
         rows: [
-          { dt: 'What Freed may do with it', dd: 'Disclose it “to third parties at its discretion”, and link it with your customer ID to “customize and train” the service.', at: 'Section 7; Schedule A, 2(a)' },
+          { dt: 'What Freed may do with it', dd: 'Disclose it “to third parties at its discretion”, and link it with your customer ID to “customize and train” the service “based on your specific styles and requirements”.', at: 'Section 7; Schedule A, 2(a)' },
           { dt: 'What protects it', dd: 'It “is not subject to the terms of this BAA”.', at: 'Schedule A, 2(a)' },
           { dt: 'When the contract ends', dd: 'The terms say it is and will remain Freed’s property.', at: 'Section 7' },
         ],

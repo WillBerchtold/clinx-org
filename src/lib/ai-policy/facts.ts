@@ -271,7 +271,7 @@ const ALL: readonly Fact[] = [
     id: 'T10', who: 'Suki', cite: 'Terms, section 4.1', href: SUKI,
     say: 'May use customer data to train its models.',
     words: 'for the purpose of using the Customer Data for system tuning, grammar tuning, training of acoustic models and other models, tools and algorithms',
-    note: 'The terms do not say the data is de-identified first. Suki’s separate BAA does not mention training; it lets Suki use patient data “as necessary to perform the Services pursuant to the Services Agreement”, among other uses it lists.',
+    note: 'The terms do not say the data is de-identified first. Suki’s separate BAA does not mention training; it lets Suki use patient data “as necessary to perform the Services pursuant to the Services Agreement”, among other uses it lists. The terms say the BAA “will permit Suki to use such information as set forth in this Agreement” (2.4).',
   }),
   term({
     id: 'T11', who: 'Freed', cite: 'Terms, section 7', href: FREED,

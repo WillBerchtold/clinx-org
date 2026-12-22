@@ -35,14 +35,14 @@ export const NEXTGEN: Label = {
       { doc: 'Business Associate Agreement (footer “October 2024”)', on: '2026-12-18' },
     ],
     rechecked: '2026-12-18',
-    log: [],
+    log: [{ on: '2026-12-22', say: 'Corrected: after the 30 days to retrieve data, NextGen deletes what remains. Added: the only remedy under its warranty, and the 15 days, not 30, to cure unpaid, undisputed fees. And 1 smaller addition.' }],
   },
   party: 'Your clinic',
   by: 'NextGen',
   user: [
     { say: 'Have its own policies require clinical review of AI outputs before use in patient care, and obtain any consents the law requires', at: '10.3 and 4.3', href: '#review' },
     { say: 'Pay all fees for the whole service term, whether or not it uses the service', at: '2.1', href: '#fees' },
-    { say: 'Retrieve its data within 30 days after the service ends; NextGen need not keep it longer', at: '11.4', href: '#retrieve' },
+    { say: 'Retrieve its data within 30 days after the service ends; after that NextGen deletes it', at: '11.4, 11.5', href: '#retrieve' },
   ],
   makes: [
     { say: 'Not use patient or personally identifiable data to train general-purpose models, unless the clinic authorizes it in writing', at: '10.4', href: '#training' },
@@ -86,7 +86,7 @@ export const NEXTGEN: Label = {
           {
             id: 'retrieve', title: 'Retrieves its data within 30 days after the service ends', at: '11.4',
             words: ['Following expiration or termination of a Platform Service, Company will make Client Data ', { mark: 'available to Client for retrieval for thirty (30) days' }, ' (or such other period as may be specified in the applicable Order Form) using Company’s standard data export capabilities and procedures'],
-            note: 'The same section: “Company is not obligated to retain Client Data beyond the data availability period described in this Section, except as required by applicable Law or legal hold.”',
+            note: 'The same section: “Company is not obligated to retain Client Data beyond the data availability period described in this Section, except as required by applicable Law or legal hold.” After the 30 days NextGen deletes what remains, except what the law or a legal hold requires; backups may keep it for a limited period (11.5).',
           },
         ],
       },
@@ -115,7 +115,7 @@ export const NEXTGEN: Label = {
           {
             id: 'warrant', title: 'Warrants that the services perform as its user materials describe', at: '13.3',
             words: ['Company warrants that, during the applicable Service Term, the Platform Services ', { mark: 'will perform in all material respects in accordance with the applicable User Materials' }, '.'],
-            note: 'Features in limited release, beta or preview: “Such features are provided “as is,” without warranty of any kind, and may be modified or discontinued at any time.” (13.5)',
+            note: 'The only remedy is a reasonable effort to fix it; after 90 days, the clinic may end that service and get back prepaid, unused fees. The clinic must report the problem in writing within 30 days of finding it. Features in limited release, beta or preview: “Such features are provided “as is,” without warranty of any kind, and may be modified or discontinued at any time.” (13.5)',
           },
           {
             title: 'Otherwise provides the services “as is”', at: '14.1', caps: true,
@@ -152,6 +152,7 @@ export const NEXTGEN: Label = {
           {
             title: 'Either side may end the agreement for a material breach left uncured for 30 days', at: '11.2',
             words: [{ mark: 'Either Party may terminate this Master Agreement or an applicable Order Form for material breach' }, ' by the other Party, provided that the non-breaching Party gives written notice describing the breach in reasonable detail and the breaching Party ', { mark: 'fails to cure such breach within thirty (30) days' }, ' after receipt of such notice'],
+            note: 'For undisputed fees that are not paid, the clinic has 15 days, not 30.',
           },
           {
             title: 'Sets Delaware law and Delaware courts', at: '17.17',
@@ -204,7 +205,7 @@ export const NEXTGEN: Label = {
     studies: [
       {
         id: 'nextgen-trials', name: 'No independent study found', about: 'Searched on 18 December 2026',
-        says: [{ text: 'On 18 December 2026 we searched PubMed, Europe PMC (which includes medRxiv preprints), ClinicalTrials.gov, JAMA Network, NEJM AI and JAMIA for NextGen Ambient Assist, NextGen ambient and NextGen Healthcare, and found none. A November 2023 news report and a June 2024 Nabla blog post say it runs on Nabla’s engine; a 2025 trial of Nabla’s own scribe is not a study of NextGen’s product, and the only NextGen figures we found are the maker’s own.' }],
+        says: [{ text: 'On 18 December 2026 we searched PubMed, Europe PMC (which includes medRxiv preprints), and ClinicalTrials.gov, and ran one web search limited to the sites of JAMA Network, NEJM AI and JAMIA. We looked for NextGen Ambient Assist, NextGen ambient and NextGen Healthcare, and found no study. A report in HIT Consultant (28 November 2023) and a Nabla blog post (5 June 2024) say it runs on Nabla’s engine. A 2025 trial of Nabla’s own scribe is not a study of NextGen’s product. The only NextGen figures we found are the maker’s own, in an undated case study and a press release of 24 June 2024. We read all four on 18 December 2026.' }],
         quiet: 'We found no 2026 source that confirms NextGen Ambient Assist still runs on Nabla’s engine. Studies of Nabla’s own scribe are not counted here. ClinicalTrials.gov was searched through a web search. PubMed was stopped after five queries because of a cookie notice. NEJM AI refused (403). The Nabla trial was read as an abstract only. A Research Square preprint was not read, because of robots.txt.',
       },
     ],
@@ -217,7 +218,7 @@ export const NEXTGEN: Label = {
         rows: [
           { dt: 'What NextGen may do with it', dd: '“Business Associate may use or disclose PHI as necessary to perform the Services for, or on behalf of Covered Entity, as set forth in this BAA or in the Master Agreement between the Parties.”', at: 'BAA 2.1' },
           { dt: 'Training AI', dd: 'No training of “general-purpose machine learning or large language models” on it unless the clinic authorizes that in writing and the BAA permits it.', at: 'General terms 10.4' },
-          { dt: 'When the contract ends', dd: 'Thirty days to retrieve data; then the BAA’s return or destroy, with protections kept where that is infeasible.', at: 'General terms 11.4; BAA 5.3' },
+          { dt: 'When the contract ends', dd: 'Thirty days to retrieve data, then NextGen deletes it. The BAA’s return or destroy applies to patient information, with protections kept where that is infeasible.', at: 'General terms 11.4, 11.5; BAA 5.3' },
         ],
       },
       {

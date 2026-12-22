@@ -29,7 +29,7 @@ export const ABRIDGE: Label = {
     ],
     notified: NOTIFIED,
     rechecked: '2026-12-17',
-    log: [{ on: '2026-12-22', say: 'Corrected: the 22 minutes on notes were not one of the trial’s main outcomes. The label now says so.' }],
+    log: [{ on: '2026-12-22', say: 'Corrected: the 22 minutes on notes were not one of the trial’s main outcomes. The 38% of notes counts notes from before each practitioner had the AI; after that, it was about two in three. The journal record of the OHSU trial lists a National Institutes of Health grant. Added: the BAA’s protections continue for data Abridge keeps, and other studies name Abridge. And 1 smaller addition.' }],
   },
   party: 'The clinician',
   why: 'These are its public terms for clinicians and its public BAA. A hospital’s own contract may differ.',
@@ -62,7 +62,7 @@ export const ABRIDGE: Label = {
           {
             id: 's12', title: 'Defends Abridge against claims over breaking the terms', at: 'Section 12',
             words: ['You will ', { mark: 'defend Us and our affiliates' }, { cut: ' and our respective employees, partners, officers, directors, agents, successors and assigns (collectively, the “Indemnified Party(ies)”)', gap: ' …' }, ' from and against any and all third party claims, actions, suits, proceedings, and demands arising from or related to ', { mark: 'Your violation of the these Terms' }, { cut: ' (including the or the AUP) (“Claim(s)”), and will indemnify the Indemnified Parties for all reasonable attorneys’ fees incurred and damages and other costs finally awarded against any Indemnified Party in connection with or as a result of, and for amounts paid by an Indemnified Party under a settlement You approve in connection with, a Claim', gap: ' …' }, '.'],
-            note: 'The duty reaches a breach of the terms or their use policy, which include getting patient consent and following all laws. No limit in the terms applies to it. Abridge gives notice of a claim and lets the clinician run the defense; it may hire its own lawyers at its own cost, and the clinician may not settle without its written consent. “the these” is the terms’ own wording.',
+            note: 'The duty reaches a breach of the terms or their use policy, which include getting patient consent and following all laws. No limit in the terms applies to it. Abridge gives notice of a claim and lets the clinician run the defense; it may hire its own lawyers at its own cost, and the clinician may not settle without its written consent, which Abridge may not unreasonably withhold. “the these” is the terms’ own wording.',
           },
           {
             id: 's2e', title: 'Publishes no test results or comparisons without consent', at: 'Section 2(e)(xxiv)',
@@ -127,7 +127,7 @@ export const ABRIDGE: Label = {
           {
             id: 'baa-4-3', title: 'Returns or destroys patient data when the agreement ends', at: 'BAA 4.3',
             words: ['Upon termination of the Underlying Agreement for any reason, Business Associate shall ', { mark: 'return or destroy all Protected Health Information not necessary' }, ' for Business Associate to continue its proper management and administration or to carry out its legal responsibilities.'],
-            note: 'Section 4.4 then says that, “except in certain limited circumstances”, returning or destroying the data “will not be feasible”, and Abridge “will need to retain” it under the terms and privacy policy of its app for patients.',
+            note: 'Section 4.4 then says that, “except in certain limited circumstances”, returning or destroying the data “will not be feasible”, and Abridge “will need to retain” it under the terms and privacy policy of its app for patients. For data it keeps, section 4.3 extends the BAA’s protections and limits its use to the reasons it cannot be returned.',
           },
           {
             id: 'baa-5-9', title: 'Sends disputes under the BAA to courts in Pennsylvania', at: 'BAA 5.9',
@@ -140,13 +140,14 @@ export const ABRIDGE: Label = {
     note: ['Sources: rows marked Section quote the ', { a: 'Abridge Clinician Terms of Use', href: TERMS }, ', and rows marked BAA quote ', { a: 'Abridge’s business associate agreement', href: 'https://www.abridge.com/terms/business-associate-agreement' }, ', which shows no date. The clinician terms are dated 25 November 2025, with Abridge AI Inc., under Pennsylvania law. Section 13 is in capital letters in the original. These are the terms for clinicians; a separate set covers Abridge’s patient app. Abridge may list a clinician among its customers, but not so as to imply an endorsement without consent, in section 18(g).'],
   },
   trials: {
+    point: 'We describe two randomized trials. Other studies name Abridge, some with its staff among the authors, and at least three registered randomized trials had no published results that we could find on 17 December 2026.',
     studies: [
       {
         id: 'wisconsin', name: 'Wisconsin', about: '66 practitioners, randomized',
         cite: { label: 'NEJM AI, December 2025', href: 'https://doi.org/10.1056/aioa2500945' },
         says: [
           { lead: 'What it found.', text: 'It had two main outcomes. Work exhaustion fell 0.44 points on a five-point scale, with a likely range of 0.25 to 0.62. Professional fulfillment did not rise significantly. Time on notes was a secondary outcome.' },
-          { lead: 'Keep in mind.', text: 'The AI was used for 38% of 71,487 notes.' },
+          { lead: 'Keep in mind.', text: 'The AI was used for 38% of the trial’s 71,487 notes. That count includes notes from before each practitioner had it. After that, it was used for about two in three notes, by our arithmetic.' },
         ],
         quiet: 'Paid for by UW Health and an NIH grant; the software company gave no funding, and the health system bought the licenses. The paper thanks “the Abridge team for their technical support and review of the manuscript”.',
       },
@@ -158,7 +159,7 @@ export const ABRIDGE: Label = {
           { lead: 'In the clinics.', text: 'Of 100 clinicians randomized, 83 were analyzed. Across 16,479 visits, they used an AI scribe in about a third. Notes were copied and pasted into the record system, as the tools were tested “without additional integration”. Total time in the health record fell about 5 minutes a day, for the two tools together. The trial compared the tools with each other and had no group without AI, so that drop is not a randomized result.' },
           { lead: 'Between them.', text: 'Abridge had higher usability scores, 78.5 against 73, and providers preferred it 3 to 1. Nabla had higher speech-recognition error rates.' },
         ],
-        quiet: 'We read the summary and the supplement, not the full paper. The summary does not say who funded the trial.',
+        quiet: 'We read the summary and the supplement, not the full paper. The summary does not name a funder; the journal record lists a National Institutes of Health grant (R01 LM014255).',
       },
     ],
   },
@@ -170,7 +171,7 @@ export const ABRIDGE: Label = {
         rows: [
           { dt: 'What Abridge may do with it', dd: 'The clinician terms leave this to the BAA, which they say “shall govern”. The BAA lets Abridge de-identify patient data, and does not mention training.', at: 'Section 7; BAA 2.2.4' },
           { dt: 'What protects it', dd: 'The BAA, which shows no date.' },
-          { dt: 'When the contract ends', dd: 'The BAA says Abridge returns or destroys it, except what it still needs (4.3). It then says that, “except in certain limited circumstances”, this “will not be feasible”, and Abridge will keep it under the terms of its app for patients (4.4).', at: 'BAA 4.3, 4.4' },
+          { dt: 'When the contract ends', dd: 'The BAA says Abridge returns or destroys it, except what it still needs (4.3). It then says that, “except in certain limited circumstances”, this “will not be feasible”, and Abridge will keep it under the terms of its app for patients (4.4). The BAA’s protections continue for what it keeps (4.3).', at: 'BAA 4.3, 4.4' },
         ],
       },
       {
@@ -185,7 +186,7 @@ export const ABRIDGE: Label = {
     note: ['The terms do not say whether patient visits count as what clinicians upload, or whether Abridge trains models on patient data. The BAA does not mention training. Abridge’s privacy policy of 27 August 2026 does not apply to patient data: it says customer data is governed “exclusively” by its agreements with customers, including BAAs. Source: ', { a: 'Abridge Clinician Terms of Use', href: TERMS }, ', sections 6 and 7, and the BAA.'],
   },
   missing: {
-    looked: ['Which disputes go to the Pennsylvania courts the BAA names, and which to arbitration', 'In these terms, any promise by Abridge to defend clinicians against outside claims', 'Whose payments count toward the limit', 'Who funded the OHSU trial: its summary does not say'],
+    looked: ['Which disputes go to the Pennsylvania courts the BAA names, and which to arbitration', 'In these terms, any promise by Abridge to defend clinicians against outside claims', 'Whose payments count toward the limit'],
     notYet: ['FDA status', 'What Abridge claims in its advertising'],
   },
 };

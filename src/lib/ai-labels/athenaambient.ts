@@ -37,7 +37,7 @@ export const ATHENAAMBIENT: Label = {
       { doc: 'Master Services Agreement Third Party Terms (footer “2025.v1”)', on: '2026-12-18' },
     ],
     rechecked: '2026-12-17',
-    log: [{ on: '2026-12-18', say: 'Third-party terms read; they name neither athenaAmbient nor Ambient Notes. Added a dated trials search.' }],
+    log: [{ on: '2026-12-22', say: 'Corrected: the BAA reads the same in the two county copies. The two proposals name different service descriptions, and we have read only the Base one. Two of our web searches did use the name “Ambient Notes”. Added: athenahealth may use or disclose de-identified data as the law permits, and the opening words of Exhibit A 7. And 2 smaller additions.' }, { on: '2026-12-18', say: 'Third-party terms read; they name neither athenaAmbient nor Ambient Notes. Added a dated trials search.' }],
   },
   party: 'Your clinic',
   by: 'athenahealth',
@@ -110,7 +110,7 @@ export const ATHENAAMBIENT: Label = {
           },
           {
             title: 'Keeps its business records, even where they contain patient information', at: 'Both copies, Exhibit A 7',
-            words: ['the business records of Athena and all other records, electronic or otherwise, created or maintained by Athena in performance of the Agreement ', { mark: 'will be and remain the property of Athena, even though they may reflect or contain Client PHI' }, '.'],
+            words: ['Subject to the other requirements and limitations of this Exhibit A, the business records of Athena and all other records, electronic or otherwise, created or maintained by Athena in performance of the Agreement ', { mark: 'will be and remain the property of Athena, even though they may reflect or contain Client PHI' }, '.'],
           },
           {
             id: 'owns', title: 'Treats all patient information as the clinic’s property', at: 'Both copies, Exhibit A 8',
@@ -175,13 +175,13 @@ export const ATHENAAMBIENT: Label = {
     studies: [
       {
         id: 'athenaambient-trials', name: 'No independent study found', about: 'Searched on 18 December 2026',
-        says: [{ text: 'On 18 December 2026 we searched PubMed, Europe PMC (which includes medRxiv preprints), ClinicalTrials.gov, JAMA Network, NEJM AI and JAMIA for athenaAmbient, athenaOne and athenahealth ambient notes, and found none. The only figures we found are athenahealth’s own. One is nearly six minutes saved per visit, reported without a method. The other is on its product page for “Ambient Notes”, a name the page uses instead of athenaAmbient: 90% “report a meaningful reduction in burnout”, 86% “say they can give patients full attention” and 74% “report spending less time documenting”, each “Based on an athenahealth Ambient Notes customer survey, Feb–Mar 2026 (n=153)”, and, on an orthopedics card with no source, 3.6 “Minutes saved per encounter”. The page adds: “Individual customer results may vary.”' }],
-        quiet: 'athenahealth’s website refused our reader, so we could not read its case studies. ClinicalTrials.gov, searched 18 December 2026 (other terms “athenaAmbient” and “athenahealth ambient”): no results. We did not search for “Ambient Notes”.',
+        says: [{ text: 'On 18 December 2026 we searched PubMed, Europe PMC (which includes medRxiv preprints), and ClinicalTrials.gov, and ran one web search limited to the sites of JAMA Network, NEJM AI and JAMIA. We looked for athenaAmbient, athenaOne and athenahealth ambient notes, and found no study. The only figures we found are athenahealth’s own. One is nearly six minutes saved per visit, reported without a method by HIT Consultant, a trade news site, on 13 August 2026 (read 18 December 2026). The other is on its product page for “Ambient Notes”, a name the page uses instead of athenaAmbient: 90% “report a meaningful reduction in burnout”, 86% “say they can give patients full attention” and 74% “report spending less time documenting”, each “Based on an athenahealth Ambient Notes customer survey, Feb–Mar 2026 (n=153)”, and, on an orthopedics card with no source, 3.6 “Minutes saved per encounter”. The page adds: “Individual customer results may vary.”' }],
+        quiet: 'athenahealth’s website refused our reader, so we could not read its case studies. ClinicalTrials.gov, searched 18 December 2026 (other terms “athenaAmbient” and “athenahealth ambient”): no results. Two of our web searches also used the name “Ambient Notes” and found no study of it; the registry search did not use that name.',
       },
     ],
   },
   data: {
-    point: 'Exhibit A, the BAA, differs between the two copies in two words only.',
+    point: 'Exhibit A, the BAA, reads the same in the two copies; only the form number at the foot of one page differs.',
     sides: [
       {
         id: 'data-a', title: 'While it identifies a patient',
@@ -194,12 +194,12 @@ export const ATHENAAMBIENT: Label = {
       {
         id: 'data-b', title: 'Once the identity is removed',
         rows: [
-          { dt: 'What athenahealth may do with it', dd: 'It “will belong exclusively to Athena”. Client may still make its own de-identified data.', at: 'Exhibit A 4(a)(v), both copies' },
+          { dt: 'What athenahealth may do with it', dd: 'Use or disclose it “as permitted by Applicable Law”. It “will belong exclusively to Athena”. Client may still make its own de-identified data.', at: 'Exhibit A 4(a)(v), both copies' },
           { dt: 'What protects it', dd: 'Not addressed in either county copy or in the service description, 4.2, including any use for training AI or sale of the data.' },
         ],
       },
     ],
-    note: ['Which service description is incorporated into a 2024 or 2025 contract, and whether either county bought athenaAmbient, is not shown. Sources: the two county copies and the service description named above.'],
+    note: ['Gunnison’s proposal names the athenaOne Enhanced Service Description, which we have not read. Johnston’s names the Base one, which we quote in its December 2026 version. Neither shows whether the county bought athenaAmbient. Sources: the two county copies and the service description named above.'],
   },
   missing: {
     looked: ['In either county copy, the word “ambient”', 'In either county copy, an indemnity clause', 'A number of days for reporting a breach', 'Whether either county signed, or bought athenaAmbient'],

@@ -13,7 +13,7 @@ compared with the site as last published? It is `npm run check:changes` (`script
 3. No change: it passes. A change: it lists every changed sentence, old and new, grouped; a change in the
    shared header, menu or footer is listed once. Only where nothing but numbers and dates differ does it show
    three examples. The full list, with the pages of each pair, goes to a file whose path it prints. A pattern with
-   more than 100 versions, such as a row of figures on thousands of pages, lists 100 and counts the rest. A changed name is always listed.
+   more than 40 versions, such as a row of figures on thousands of pages, lists 40 and counts the rest. A changed name is always listed.
 4. Publishing is blocked until a record in `records/` names that exact set of changes by its hash. The hash
    covers every change on every page, listed or only counted. If the
    wording changes after the check, the hash changes and the record no longer matches.
@@ -47,6 +47,11 @@ refresh that stops on a claims row writes its own record into the proposal it op
 - `author` and `checkedBy` are neutral labels, and they must differ: nobody checks their own change.
 - `checks` has a note for every group id. A group that holds a number, date, name or claim needs a note that
   names its source, a file path or an address. Plain navigation words may say `wording only`.
+- `pages` is optional, for a new layout of pages that one template makes from a data file. One note may cover the
+  rows and labels under an address, such as `"health-centers/records/": "…"`, when 1,000 or more changed patterns
+  lie there. It names the template that was read and what showed that the figures are the same:
+  `node reviews/tools/same-figures.mjs` finds each old row's name and figures on the new page, and prints the
+  rows it cannot find. A changed sentence is never covered: it needs its own note in `checks`.
 
 Merge one pull request at a time: a publish stops if main or the tag moved while it built. Run a stopped
 or cancelled publish again (Actions, Re-run). If a refresh published and its record step failed, its data is

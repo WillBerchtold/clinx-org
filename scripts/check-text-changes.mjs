@@ -151,7 +151,7 @@ const kindOf = ({ was, now }) => (was === null ? 'added' : now === null ? 'remov
 const sha = (s) => createHash('sha256').update(s).digest('hex');
 // The versions of one pattern that are kept to show; a changed name is always shown. The hash covers every change on
 // every page, shown or not.
-const SHOWN = 100;
+const SHOWN = 40;
 // A sentence cut out of a page keeps the whole page in memory. A copy does not.
 const own = (s) => (s === null ? null : Buffer.from(s).toString());
 
@@ -194,6 +194,11 @@ const NEGATION = /\b(?:not|no|never|without|un[\p{L}]+)\b|n[’']t\b/giu;
 const negations = (s) => (s ?? '').toLowerCase().match(NEGATION)?.sort().join() ?? '';
 export const plainGroup = (g) => [...g.pairs.values()].every((p) => plainText(p.was) && plainText(p.now) && negations(p.was) === negations(p.now));
 
+// Pages made from one template and a data file change by the thousand when the template does. From this many changed
+// patterns up, one note in "pages" may cover the rows and labels under an address. A sentence always needs its own note.
+const MANY = 1000;
+const sentence = (g) => [...g.pairs.values()].some((p) => [p.was, p.now].some((s) => /[.!?]$/.test(s ?? '') && !s.includes(' | ')));
+
 /** Problems with the record that names `hash`, or a note that none does. Every group needs a note in `checks`. */
 export function recordProblems(dir, hash, groups) {
   const files = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.json')) : [];
@@ -206,8 +211,16 @@ export function recordProblems(dir, hash, groups) {
   if (!label.test(r.checkedBy ?? '') || !label.test(r.author ?? '')) p.push('"author" and "checkedBy" must be neutral labels such as "author-1" and "reviewer-2", or a role such as "refresh job"');
   if (r.checkedBy === r.author) p.push('it was checked by its own author');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(r.date ?? '')) p.push('"date" must be a day, YYYY-MM-DD');
+  const covered = new Set();
+  for (const [at, note] of Object.entries(r.pages ?? {})) {
+    const under = groups.filter((g) => [...g.files].every((x) => x.startsWith(at)));
+    if (!/^[a-z0-9-]+\/([a-z0-9-]+\/)+$/.test(at) || under.length < MANY) p.push(`the note for the pages under ${at} does not count: it covers ${under.length} patterns, and one note for many pages needs ${MANY} or more under an address such as health-centers/records/`);
+    else if (typeof note !== 'string' || !SOURCE.test(note)) p.push(`the note for the pages under ${at} names no source`);
+    else for (const g of under) if (!sentence(g)) covered.add(g.id);
+  }
   for (const g of groups) {
     const note = typeof r.checks?.[g.id] === 'string' ? r.checks[g.id].trim() : '';
+    if (!note && covered.has(g.id)) continue;
     if (!note) p.push(`no note in "checks" for ${g.id}`);
     else if (!plainGroup(g) && !SOURCE.test(note)) p.push(`the note for ${g.id} names no source: it holds a number, date, name or claim, so name the file or address it was checked against`);
   }
@@ -239,17 +252,18 @@ const route = (f) => `/${f.replace(/(^|\/)index\.html$/, '$1')}`;
 const quote = (s) => (s === null ? '(nothing)' : `"${s}"`);
 const TITLE = { words: 'Words changed', removed: 'Removed', added: 'Added', names: 'Names changed', numbers: 'Numbers or dates changed' };
 
-/** The report a person reads. Every changed name is shown, up to 100 pairs of any other pattern, and three examples
+/** The report a person reads. Every changed name is shown, up to 40 pairs of any other pattern, and three examples
  *  where only numbers and dates differ. What is left is counted. With `full`, each pair comes with every page it is on. */
 export function reportLines(groups, pages, full = false) {
   const out = [];
-  for (const g of groups) {
+  for (const g of full ? groups : groups.slice(0, 500)) {
     const ps = [...g.pairs.values()], few = g.kind === 'numbers' && !full ? ps.slice(0, 3) : ps;
     const where = g.files.size >= pages * 0.9 && pages > 10 ? `on ${g.files.size} pages (every page: the shared header, menu or footer)` : `on ${g.files.size} page${g.files.size > 1 ? 's' : ''}`;
     out.push('', `[${g.id}] ${TITLE[g.kind]} ${where}${g.more ? `, more than ${ps.length} different versions` : ps.length > 1 ? `, ${ps.length} different versions` : ''}${few.length < ps.length ? ` (only numbers and dates differ; ${few.length} examples, all in the full list)` : ''}:`);
     for (const p of few) out.push(`  on ${full ? p.files.map(route).join(', ') : route(p.files[0]) + (p.files.length > 1 ? ` and ${p.files.length - 1} more` : '')}`, `  was: ${quote(p.was)}`, `  now: ${quote(p.now)}`);
     if (g.more) out.push(`  and ${g.more} more changes of this pattern, all in the hash`);
   }
+  if (!full && groups.length > 500) out.push('', `and ${groups.length - 500} more changed patterns, in the full list`);
   return out;
 }
 
@@ -280,7 +294,7 @@ function main(argv) {
     const rp = recordProblems(join(root, 'reviews/records'), hash, groups);
     if (rp.length) {
       blocks = [...blocks, ...rp];
-      console.log(`\nTo publish, add a record such as reviews/records/${new Date().toISOString().slice(0, 10)}-<name>.json:\n${JSON.stringify({ changes: hash, author: 'author-1', checkedBy: 'reviewer-1', date: 'YYYY-MM-DD', checks: Object.fromEntries(groups.map((g) => [g.id, plainGroup(g) ? 'wording only' : 'the file or address it was checked against'])) }, null, 2)}`);
+      console.log(`\nTo publish, add a record such as reviews/records/${new Date().toISOString().slice(0, 10)}-<name>.json:\n${JSON.stringify({ changes: hash, author: 'author-1', checkedBy: 'reviewer-1', date: 'YYYY-MM-DD', checks: Object.fromEntries(groups.slice(0, 500).map((g) => [g.id, plainGroup(g) ? 'wording only' : 'the file or address it was checked against'])) }, null, 2)}`);
     }
   }
   for (const b of blocks) console.log(`${warn ? '::warning title=Before publishing::' : '  BLOCKS  '}${b}`);

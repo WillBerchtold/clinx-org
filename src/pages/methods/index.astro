@@ -21,7 +21,7 @@ import { FRONT, OTHERS, PIECES } from '../../lib/ai-section';
 import { countedWorkbooks } from '../../lib/workbook-totals';
 import { payerSplits, saysSplit, stateRatios } from '../../lib/workbook-split';
 import { replacedTotals } from '../../lib/ohio-money';
-import { dollars, filers as ohioFilers, sum } from '../../lib/ohio-accounting';
+import { aboveZero, dollars, estimates, filers as ohioFilers, sum } from '../../lib/ohio-accounting';
 import { LARGEST_NAME, listDay, ohioGrants } from '../../lib/ohio-grants';
 import { ACCOUNTING_PATH, HEALTH_CENTERS_PATH } from '../../lib/ohio-pages';
 import { totalsViewFor } from '../../lib/data';
@@ -136,6 +136,7 @@ const side = {
   ],
 };
 const ohioCenters = ohioGrants().centers;
+const ohioEstimates = estimates(aboveZero(ohioFilers()));
 ---
 
 <KPage
@@ -210,10 +211,13 @@ const ohioCenters = ohioGrants().centers;
     <div class="k-prose">
       <h3 id="ohio-money">Payments less drug cost</h3>
       <p>
-        An Ohio workbook has three drug tables: dispensed in house, dispensed through contract pharmacies, and administered. ClinX adds the payments in the three and takes away the acquisition cost in the three. What is left still has to cover staff, pharmacy and administrator fees, and care, so it is not profit.
+        An Ohio workbook has three drug tables: dispensed in house, dispensed through contract pharmacies, and administered. ClinX adds the payments in the three and takes away the acquisition cost in the three. What is left still has to cover staff, pharmacy and administrator fees, and care, so it is not profit. Nor is it the 340B discount, which the workbook does not ask for.
       </p>
       <p>
         A table's own Total cell is used as filed, even where the payer cells beside it add to something else. In {unfilled.tables} tables of {unfilled.workbooks} workbooks that cell was never filled in: it holds 0, or an error, or nothing, while the rows it should add hold figures. ClinX adds those rows instead. {unfilled.administered} of the {unfilled.tables} are payments on drugs administered, where the rows are the actual and the estimated payments.
+      </p>
+      <p>
+        For drugs administered the form takes a filer's own estimate of its payments, on a row beside the actual ones, and its total adds both. {ohioEstimates.filers} filers with more payments than cost used that row. It holds {dollars(ohioEstimates.total)}, or {ohioEstimates.ofClinic.shown} of what they reported for these drugs.
       </p>
       <h3 id="ohio-split">One ratio in every payer column</h3>
       <p>
@@ -227,25 +231,25 @@ const ohioCenters = ohioGrants().centers;
       </p>
       <h3 id="ohio-accounting">What counts as an accounting</h3>
       <p>
-        <a href={ACCOUNTING_PATH}>Where did the money go?</a> sorts the answers of {ohioFilers().length} filers. For each one, ClinX read the form's table of uses, the narrative cells, and any letter, flyer or PDF placed in the workbook. The answers were read twice, the second time without sight of the first result, and the few differences were settled from the cells.
+        <a href={ACCOUNTING_PATH}>Where did the money go?</a> sorts the answers of {ohioFilers().length} filers. For each one, ClinX read the form's table of uses, the narrative cells, and any letter, flyer or PDF placed in the workbook. The answers were read twice, the second time without sight of the first result. All of them were then held against the rule below once more, and differences were settled from the cells.
       </p>
       <p>
-        <strong>A line of figures</strong> needs a use and an amount of its own, on a line of the table or of a list. One amount for all the 340B money is a total and not a line. A percentage is not an amount.
+        <strong>A line of figures</strong> needs a use and an amount of its own, on a line of the table or of a list. A list inside a narrative counts. One amount for all the 340B money is a total and not a line. A percentage is not an amount.
       </p>
       <p>
-        <strong>Amounts in sentences</strong> means that a sentence ties an amount to a named program, service or kind of help. A hospital's own financial assistance counts. So does an amount for a whole health system, when it names one program.
+        <strong>Amounts in sentences</strong> means that a sentence ties an amount to a named program, service or kind of help. A hospital's own financial assistance counts. So does an amount for a whole health system, when it names one program or one kind of help, even if the text does not call it 340B money. A bullet that is a paragraph is read as sentences.
       </p>
       <p>
-        <strong>Words only</strong> covers uses described with no amount, and totals such as community benefit, unpaid care or all savings together. A filer that says no money was left, or that the drugs were free, also gave words.
+        <strong>Words only</strong> covers uses described with no amount, and amounts tied to no one use: a price, or a total such as community benefit, unpaid care or all savings together. A filer that says no money was left, that the drugs were free, or only what care it gives, also gave words.
       </p>
       <p>
         <strong>Nothing attached</strong> is kept for a filer that offers a separate document we did not find. <strong>Neither</strong> means that the cells hold only the form's own labels, a 0, a dash or N/A. A close call went to the kind of answer that says more.
       </p>
       <p>
-        <a href="/scorecard/oh/dsh360003/">University of Cincinnati Medical Center</a> is a close one. Its narrative has bullets with amounts, among them $12 million of copay help and more than $1 million of HIV drugs. The amounts are part of its sentences, so it is counted there. The page shows what the shares would be if it were counted as a line.
+        <a href="/scorecard/oh/dsh360003/">University of Cincinnati Medical Center</a> and <a href="/scorecard/oh/dsh360132/">Kettering Health</a> are close ones. Each gives its amounts in a list inside a narrative, so they count as lines. MetroHealth's two workbooks have bullets too, but each is a paragraph, so they count as amounts in sentences. The page shows what the shares would be if each of these went the other way.
       </p>
       <p>
-        Hospitals and health centers are told apart by the letters of the 340B ID. For three IDs that the Ohio part of HRSA's list does not have, ClinX reads the letters as the workbook gives them.
+        Hospitals and health centers are told apart by the letters of the 340B ID. For three IDs that HRSA's list does not have, ClinX reads the letters as the workbook gives them.
       </p>
       <h3 id="ohio-health-centers">A workbook beside a grant</h3>
       <p>

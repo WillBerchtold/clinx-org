@@ -15,7 +15,8 @@
     "/scorecard/oh/cah36131800/",
     "/scorecard/oh/sch36019700/",
     "/scorecard/oh/ch052900/",
-    "/scorecard/oh/cah361302/"
+    "/scorecard/oh/cah361302/",
+    "/scorecard/oh/chc0823800/"
   ],
   "claims": [
     {
@@ -238,16 +239,16 @@
     {
       "id": "C32",
       "page": "/scorecard/oh/dsh360003/",
-      "text": "Contract pharmacies: acquisition cost, by pharmacy",
-      "source": "src/data/dataset/line_items.csv oh-2025-dsh360003, contract_acquisition_cost",
-      "check": "A row for each block; each row names its cells, the first D24 to I24."
+      "text": "Accredo Whitestown 1447835624",
+      "source": "src/data/dataset/line_items.csv oh-2025-dsh360003, the contract pharmacy schedules",
+      "check": "The first of 11 tables, one for each block. Its rows name their cells, from D24 to D28 for commercial payers to I24 to I28 for the total."
     },
     {
       "id": "C33",
       "page": "/scorecard/oh/dsh360003/",
-      "text": "Contract pharmacies: payments received, by pharmacy",
-      "source": "src/data/dataset/line_items.csv oh-2025-dsh360003, contract_payments_received",
-      "check": "A row for each block; each row names its cells, the first D25 to I25."
+      "text": "It has a block of figures for each contract pharmacy it names and one for all others, and no total over the 11 blocks. The name and number of each pharmacy are as the filer typed them. The reasons for a count marked Withheld are under How to read the figures",
+      "source": "src/data/dataset/line_items.csv oh-2025-dsh360003, the contract pharmacy schedules",
+      "check": "tests/workbook.test.ts: 11 blocks in this workbook, and no other workbook has any."
     },
     {
       "id": "C34",
@@ -535,6 +536,34 @@
       "text": "This workbook has 1 place where two of its figures differ.",
       "source": "src/data/dataset/discrepancies.csv oh-2025-dsh360003, contract_payments_received.pharmacy_10_rows=total",
       "check": "One row. The payers’ cells in row 70 add to 468,205.15 and the Total cell holds 468,324.15."
+    },
+    {
+      "id": "C75",
+      "page": "/scorecard/oh/chc0823800/",
+      "text": "The list gives this ID an address in Weirton, West Virginia. The workbook prints the 340B ID and no name.",
+      "source": "src/data/dataset/entities.csv oh-chc0823800 (hrsa_match: in HRSA's list, outside Ohio); src/data/ohio-health-centers/grants.csv",
+      "check": "HRSA's Covered Entity Daily Export of 23 November 2026 gives CHC08238-00 to CHANGE, INC, Weirton, WV. tests/ohio-health-centers.test.ts."
+    },
+    {
+      "id": "C76",
+      "page": "/scorecard/oh/chc0823800/",
+      "text": "in payments received for drugs dispensed in house: the workbook's own Total cell.",
+      "source": "src/data/dataset/line_items.csv oh-2025-chc0823800, in_house_payments_received, line total",
+      "check": "Cell H18 holds 0."
+    },
+    {
+      "id": "C77",
+      "page": "/scorecard/oh/chc0823800/",
+      "text": "is the Total cell for payments on drugs that contract pharmacies dispensed.",
+      "source": "src/data/dataset/line_items.csv oh-2025-chc0823800, contract_payments_received, line total",
+      "check": "Cell I27 holds 1781419.150000002, shown to the cent."
+    },
+    {
+      "id": "C78",
+      "page": "/scorecard/oh/chc0823800/",
+      "text": "is the Total cell for payments on drugs administered, for example by infusion or injection. The actual and estimated totals add to $182,144.76.",
+      "source": "src/data/dataset/line_items.csv oh-2025-chc0823800, administered_payments_total, _actual and _estimated, line total",
+      "check": "Cell I38 holds 0; I36 holds 182,144.76 and I37 holds 0."
     }
   ]
 }

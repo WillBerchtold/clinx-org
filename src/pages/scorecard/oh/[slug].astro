@@ -17,7 +17,7 @@ import { count, type Cell, type Finding } from '../../../lib/kit';
 import { REPOSITORIES } from '../../../lib/site';
 import { stateName } from '../../../lib/states';
 import { WITHHELD_SENTENCE, besideCells, blankOrDash, filledUses, isDash, otherCellText, showCell, textOf, typedHtml, typedId, formatDollars, type ShownCell } from '../../../lib/workbook';
-import { listDay, listedElsewhere } from '../../../lib/ohio-grants';
+import { listedElsewhere } from '../../../lib/ohio-grants';
 import { otherSheetsLine, otherSheetsOf } from '../../../lib/workbook-sheets';
 import { SPLIT_MARK, payerSplits, saysSplit, splitRatios } from '../../../lib/workbook-split';
 import { administeredAdded, administeredError, blocksOf, chooseWorkbooks, costBesideTable, indeterminateInTotal, sumCells } from '../../../lib/workbook-totals';
@@ -51,12 +51,14 @@ interface Props {
 const { view, prev, next } = Astro.props;
 const data = getDataset();
 const { filing, spec } = view;
-const elsewhere = listedElsewhere(filing.filingId);
 const state = stateName(filing.state);
 const stateHref = `/scorecard/${filing.state.toLowerCase()}/`;
 const retrieved = formatDate(filing.retrievedAt);
 const period = `${spec.periodWord} ${filing.reportingYear}`;
 const first = view.entities[0]!;
+// An ID that HRSA's list gives to an entity with an address in another state: the page says where.
+const elsewhere = first.entity.hrsaMatch === "in HRSA's list, outside Ohio" ? listedElsewhere(filing.filingId) : undefined;
+if (first.entity.hrsaMatch.includes('outside') && !elsewhere) throw new Error(`${filing.filingId}: HRSA's list has this ID outside Ohio, and no address is on file`);
 const listDate = first.entity.hrsaListDate;
 const source = { href: filing.sourceUrl, label: `${filing.sourceFile}, the ${spec.noun}`, date: `retrieved ${retrieved}` };
 
@@ -80,7 +82,7 @@ const HEADINGS: Readonly<Record<string, { label: string; full: string }>> = {
   'Estimated payments': { label: 'Est. payments', full: 'Estimated payments' },
   'Percentage that were 340B': { label: 'Percent 340B', full: 'Percentage that were 340B' },
 };
-/** A payer's heading, short enough to stand over one column of six. */
+/** A payer's heading, short enough to stand beside five columns of figures. */
 const SHORT_PAYER: Readonly<Record<string, string>> = Object.fromEntries(
   spec.sections.flatMap((s) => s.columns).flatMap((c) => { const short = { commercial: 'Commercial', other_third_party: 'Other payers', uninsured: 'Uninsured' }[c.id]; return short ? [[c.heading, short]] : []; }),
 );
@@ -127,23 +129,20 @@ const sections = spec.sections.map((section) => {
   const money = section.tables.filter((t) => t.unit === 'usd');
   const scripts = section.tables.filter((t) => t.unit !== 'usd');
   const tight = money.length > 2 && longAmounts(money, section.columns);
-  // The earlier layout of the template: a block of figures for each contract pharmacy. Each kind of figure is then a
-  // table of its own, with a row for each pharmacy, because the workbook has no block for all of them together.
+  // The earlier layout of the template: a block of figures for each contract pharmacy. Each block is a table of its
+  // own, as in the workbook, with a row for each payer. No table adds the blocks, because the workbook does not.
   const blocks = blocksOf(view, section.tables[0]!.schedule).filter((b) => b !== '');
   const payers = section.columns.filter((c) => blocks.some((b) => at(section.tables[0]!.schedule, `${b}${c.id}`)));
-  const byPharmacy = section.tables.map((t) => ({
-    id: `table-${section.id}-${t.schedule.replace(/^contract_/, '').replaceAll('_', '-')}`,
-    title: `${TITLES[section.id] ?? section.heading}: ${t.short.replace(/^(?!340B)./, (l) => l.toLowerCase())}, by pharmacy`,
-    width: t.unit === 'usd' ? ('normal' as const) : ('narrow' as const),
-    columns: [{ key: 'pharmacy', label: 'Pharmacy' }, ...payers.map((c) => ({ key: c.id, ...(SHORT_PAYER[c.heading] ? { label: SHORT_PAYER[c.heading]!, full: c.heading } : { label: c.heading }) }))],
-    rows: blocks.map((b): Record<string, Cell> => {
-      const cells = payers.map((c) => at(t.schedule, `${b}${c.id}`));
-      const [from, to] = [cells.find((c) => c)?.sourceCell, cells.findLast((c) => c)?.sourceCell];
-      return {
-        pharmacy: { text: textOf(at('contract_pharmacies', `${b}name`)).trim(), sub: `Cells ${from} to ${to}` },
-        ...Object.fromEntries(payers.map((c, i) => [c.id, drawn(showCell(cells[i], t.unit))])),
-      };
-    }),
+  const byPharmacy = blocks.map((b) => ({
+    id: `table-${section.id}-${b.replaceAll('_', '-').replace(/-$/, '')}`,
+    title: textOf(at('contract_pharmacies', `${b}name`)).replace(/\s+/g, ' ').trim(),
+    width: 'normal' as const,
+    columns: [{ key: 'payer', label: 'Payer' }, ...section.tables.map((t) => ({ key: t.schedule, ...(HEADINGS[t.short] ?? { label: t.short }) }))],
+    rows: payers.map((c): Record<string, Cell> => ({
+      payer: { text: SHORT_PAYER[c.heading] ?? c.heading, sub: `Cells ${cellNames(readFrom(section.tables, `${b}${c.id}`))}` },
+      // The reason a cell is withheld does not fit under six columns: the paragraph above the tables links to it.
+      ...Object.fromEntries(section.tables.map((t) => [t.schedule, showCell(at(t.schedule, `${b}${c.id}`), t.unit)] as const).map(([key, shown]) => [key, shown.kind === 'withheld' ? { text: 'Withheld' } : drawn(shown)])),
+    })),
   }));
   return { section, holds: holds || blocks.length > 0, blocks, extra: besideCells(view.rows, section), grids: blocks.length > 0 ? byPharmacy : holds ? [grid(money, 'cost and payments', money.length > 2 && !tight ? 'normal' : 'wide', tight), grid(scripts, 'prescriptions', 'wide')] : [] };
 });
@@ -314,9 +313,7 @@ const amountColumn = { key: 'amount', label: 'Amount' };
     <Fragment slot="note">
       {
         view.name !== ''
-          ? `The name is HRSA's, from its public list of covered entities read on ${formatDate(listDate)}. The ${spec.noun} prints the 340B ID and no name.`
-          : elsewhere
-          ? `HRSA's list of ${listDay} gives this ID to ${elsewhere.name}, a health center in ${elsewhere.city}, ${stateName(elsewhere.state)}. The ${spec.noun} prints no name, so the page shows the ID as the ${spec.noun} gives it.`
+          ? `The name is HRSA's, from its public list of covered entities read on ${formatDate(listDate)}.${elsewhere ? ` The list gives this ID an address in ${elsewhere.city}, ${stateName(elsewhere.state)}.` : ''} The ${spec.noun} prints the 340B ID and no name.`
           : `HRSA's list of covered entities does not hold this ID, so the page shows the ID as the ${spec.noun} gives it. The ${spec.noun} prints no name.`
       }
     </Fragment>
@@ -339,7 +336,7 @@ const amountColumn = { key: 'amount', label: 'Amount' };
         {i === 0 && otherSheets?.hold === 'copies' && <p>{otherSheetsLine(otherSheets)}</p>}
         {!holds && <p>No figures in this section.</p>}
         {copied?.section === section.id && <p>The 0 in this table is not all the filer gave. The Total cell of the sheet “{copied.sheet}” holds an acquisition cost of {formatDollars(copied.cost)} for drugs administered. <a href={filing.sourceUrl}>{filing.sourceFile}</a> has it.</p>}
-        {blocks.length > 0 && <p>This {spec.noun} uses an earlier layout of the template. It has a block of figures for each contract pharmacy it names and one for all others, and no total over the {blocks.length} blocks. The name and number of each pharmacy are as the filer typed them.</p>}
+        {blocks.length > 0 && <p>This {spec.noun} uses an earlier layout of the template. It has a block of figures for each contract pharmacy it names and one for all others, and no total over the {blocks.length} blocks. The name and number of each pharmacy are as the filer typed them. {grids.some((g) => g.rows.some((r) => Object.values(r).some((c) => typeof c === 'object' && 'text' in c && c.text === 'Withheld'))) && <>The reasons for a count marked Withheld are under <a href="#reading">How to read the figures</a>.</>}</p>}
         {grids.map((g, k) => <KTable id={g.id} title={g.title} columns={g.columns} rows={g.rows} width={g.width} source={source} {...(k === 0 && splits.some((x) => x.channel === section.id) ? { point: SPLIT_MARK } : {})} />)}
       </KSection>
     ))

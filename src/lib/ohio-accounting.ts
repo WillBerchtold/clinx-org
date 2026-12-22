@@ -10,7 +10,7 @@ import answersCsv from '../data/ohio-accounting/answers.csv?raw';
 import { parseCsv } from './csv';
 import { buildWorkbookViews, formatDate, getDataset, kindOfId, type WorkbookView } from './data';
 import { toCsv } from './drug-groups';
-import { moneyOf, type FilerMoney, type MoneyChannel } from './ohio-money';
+import { moneyOf, tableTotal, type FilerMoney, type MoneyChannel } from './ohio-money';
 import type { Source } from './kit';
 import { retrievalDays } from './retrieval-days';
 import { SITE_URL } from './site';
@@ -18,7 +18,7 @@ import { STATE_REGISTRY } from './states';
 import { filledUses, formatDollars, roundDecimal, textOf } from './workbook';
 import { otherSheetsOf, sheetNames } from './workbook-sheets';
 import { payerSplits } from './workbook-split';
-import { SUM_SCALE, countedWorkbooks, readCell, scaledToText, toScaled } from './workbook-totals';
+import { CHANNELS, SUM_SCALE, countedWorkbooks, readCell, scaledToText, toScaled } from './workbook-totals';
 
 export const ACCOUNTING_CSV = '/data/ohio-340b-accounting-2025.csv';
 /** The filer whose money moves every share: each headline is given with it and without it. */
@@ -29,7 +29,7 @@ export type AnswerKind = 'line' | 'sentences' | 'words' | 'attachment' | 'neithe
 export const ANSWERS: ReadonlyArray<{ id: AnswerKind; label: string; rule: string }> = [
   { id: 'line', label: 'A line of figures', rule: "At least one named use has an amount of its own on a line, in the form's table or in a list." },
   { id: 'sentences', label: 'Amounts in sentences', rule: 'No such line, but a sentence ties an amount to a named use.' },
-  { id: 'words', label: 'Words only', rule: 'Uses in words, or an amount that is a total and tied to no one use.' },
+  { id: 'words', label: 'Words only', rule: 'An answer in words, or an amount tied to no one use.' },
   { id: 'attachment', label: 'Nothing attached', rule: 'The answer offers a separate narrative. We found none in the workbook.' },
   { id: 'neither', label: 'Neither', rule: "Nothing beyond the form's own labels, a 0, a dash or N/A." },
 ];
@@ -42,7 +42,7 @@ export const GROUPS: ReadonlyArray<{ id: GroupId; label: string }> = [
 /** HRSA's letters for hospitals and health centers; every other kind of filer is a grantee of another program. */
 const HOSPITALS = new Set(['DSH', 'CAH', 'RRC', 'SCH', 'PED']);
 const HEALTH_CENTERS = new Set(['CH', 'CHC', 'FQHCLA']);
-/** The group of a filer, from the letters of its 340B ID. Three IDs are not in the Ohio part of HRSA's list, and their letters are read as the workbook gives them. */
+/** The group of a filer, from the letters of its 340B ID. Three IDs are not in HRSA's list, and their letters are read as the workbook gives them. */
 export function groupOf(view: Pick<WorkbookView, 'entities' | 'spec'>): GroupId {
   const code = kindOfId(view.spec, view.entities[0]!.id).code;
   return HOSPITALS.has(code) ? 'hospital' : HEALTH_CENTERS.has(code) ? 'health-center' : 'other';
@@ -59,9 +59,9 @@ export interface Filer {
   figure: string;
   /** The cells the answer was read from. Empty when it is in a picture or a file inside the workbook. */
   cells: string;
-  /** The filer's own words, each as the cell holds it. For a line of figures: the use on the first line. */
+  /** The filer's own words, each as the cell holds it. For a line of the form's table: the use on the first line. */
   words: string[];
-  /** The amount on that first line, as shown. Empty for every other answer. */
+  /** The amount on that first line, as shown. Empty for a list inside a narrative, whose words hold the amount, and for every other answer. */
   amount: string;
   /** What ClinX adds about the answer. */
   said: string;
@@ -110,7 +110,8 @@ export function filers(): Filer[] {
     const answer = a['answer'] as AnswerKind;
     if (!ANSWERS.some((k) => k.id === answer)) throw new Error(`Ohio: ${id} has the unknown answer "${a['answer']}"`);
     const cells = a['cells']!;
-    const line = answer === 'line' && cells !== '' ? firstLine(view, cells) : null;
+    // A list inside a narrative is kept as words, with the amounts in them. Every other line is read from the form's table.
+    const line = answer === 'line' && cells !== '' && a['words'] === '' ? firstLine(view, cells) : null;
     const more = line && line.more > 0 ? `One of ${line.more + 1} lines.` : '';
     return {
       id, view, answer, cells,
@@ -165,7 +166,10 @@ const STRICT = new Set([
   'cah36130600', 'cah36131000', 'cah36131200', 'dsh360086', 'dsh360089', 'dsh360161', 'dsh360172', 'dsh360236', 'dsh360276',
   'rrc36006400', 'rrc36006600', 'ped36330500', 'sch36004000', 'dsh360059', 'fqhcla415', 'fp44857', 'tb44615',
 ].map((id) => `oh-2025-${id}`));
+const STRICT_SYSTEMS = new Set(['Cleveland Clinic', 'Premier Health']);
 export const UNIVERSITY_OF_CINCINNATI = 'oh-2025-dsh360003';
+export const KETTERING = 'oh-2025-dsh360132';
+const listInNarrative = (f: Filer): boolean => f.id === UNIVERSITY_OF_CINCINNATI || f.sharedText === 'Kettering Health';
 
 /** The same answers sorted by stricter and by more generous rules, to show how far the shares move. */
 export const READINGS: ReadonlyArray<{ id: string; label: string; why: string; kind: (f: Filer) => AnswerKind }> = [
@@ -176,24 +180,24 @@ export const READINGS: ReadonlyArray<{ id: string; label: string; why: string; k
     kind: (f) => (f.answer === 'sentences' || f.answer === 'attachment' || ONE_TOTAL.has(f.id) ? 'line' : f.answer),
   },
   {
-    id: 'strict', label: "A hospital's own financial assistance does not count as a named use",
-    why: 'Nor do four closer calls.',
-    kind: (f) => (STRICT.has(f.id) ? 'words' : f.answer),
+    id: 'metrohealth', label: "MetroHealth's bullets count as lines",
+    why: 'Each is a paragraph, with an amount inside two of them.',
+    kind: (f) => (f.answer === 'sentences' && f.sharedText === 'MetroHealth' ? 'line' : f.answer),
   },
   {
-    id: 'cincinnati', label: 'University of Cincinnati Medical Center counts as a line',
-    why: 'Its amounts stand inside bullets.',
-    kind: (f) => (f.id === UNIVERSITY_OF_CINCINNATI ? 'line' : f.answer),
-  },
-  {
-    id: 'cleveland', label: "Cleveland Clinic's “$28.7 million in subsidized health services” counts as a named use",
-    why: 'Seven hospitals gave the same text. No service is named beside it.',
-    kind: (f) => (f.sharedText === 'Cleveland Clinic' && f.answer === 'words' ? 'sentences' : f.answer),
+    id: 'lists', label: 'Kettering Health and University of Cincinnati Medical Center do not count as lines',
+    why: 'Their lists stand inside a narrative.',
+    kind: (f) => (f.answer === 'line' && listInNarrative(f) ? 'sentences' : f.answer),
   },
   {
     id: 'flyer', label: "Akron Children's flyer does not count as a line",
     why: 'It is a picture. It gives no year for its amounts, and one of its projects opens in 2028.',
     kind: (f) => (f.id === AKRON ? 'words' : f.answer),
+  },
+  {
+    id: 'strict', label: "A hospital's own financial assistance does not count as a named use",
+    why: 'Nor do four closer calls.',
+    kind: (f) => (STRICT.has(f.id) || (f.answer === 'sentences' && STRICT_SYSTEMS.has(f.sharedText)) ? 'words' : f.answer),
   },
 ];
 
@@ -204,6 +208,23 @@ export function channelShares(list: readonly Filer[]): { total: bigint; by: Reco
   const row = (c: MoneyChannel) => ({ less: of(c), ...share(of(c), total) });
   return { total, by: { 'in-house': row('in-house'), contract: row('contract'), administered: row('administered') } };
 }
+
+// ---- What the amounts rest on ----
+/** What the filers entered as their own estimate of payments for drugs given in the clinic, the row "Estimated Payments*" of the form. */
+export const estimated = (f: Filer): bigint => tableTotal(f.view, 'administered_payments_estimated').value;
+export function estimates(list: readonly Filer[]) {
+  const total = sum(list.map(estimated));
+  return {
+    total,
+    filers: list.filter((f) => estimated(f) !== 0n).length,
+    ofClinic: share(total, sum(list.map((f) => f.money.channels.administered.paid.value))),
+    ofAll: share(total, sum(list.map((f) => f.money.paid))),
+  };
+}
+/** Tables that give a drug cost and no payments: the filer's amount is lower than it would be with them. */
+export const costWithoutPayments = (list: readonly Filer[]): { filer: Filer; channel: MoneyChannel; cost: bigint }[] =>
+  list.flatMap((filer) => CHANNELS.map((c) => c.id as MoneyChannel).filter((c) => filer.money.channels[c].cost.value > 0n && filer.money.channels[c].paid.value === 0n)
+    .map((channel) => ({ filer, channel, cost: filer.money.channels[channel].cost.value })));
 
 // ---- What contract pharmacies and administrators were paid ----
 export interface Fees {
@@ -279,13 +300,13 @@ export const cents = (value: number): string => formatDollars(roundDecimal(value
 /** The download: one row for each filer, in the order of the page. */
 export const CSV_COLUMNS: ReadonlyArray<{ key: string; holds: string; value: (f: Filer) => string }> = [
   { key: 'id_340b', holds: 'The 340B ID or IDs the workbook is filed under.', value: (f) => f.view.entities.map((e) => e.id).join(' ') },
-  { key: 'filer', holds: "The filer's name in the Ohio part of HRSA's list, or its ID when that part has no such ID.", value: (f) => f.name },
+  { key: 'filer', holds: "The filer's name in HRSA's list, or its ID when the list has no such ID.", value: (f) => f.name },
   { key: 'group', holds: 'Hospital, health center or other grantee, from the letters of the ID.', value: (f) => ({ hospital: 'hospital', 'health-center': 'health center', other: 'other grantee' })[f.group] },
   { key: 'answer', holds: 'What the filer gave when asked for an accounting, as ClinX sorted it.', value: (f) => ANSWERS.find((a) => a.id === f.answer)!.label },
   { key: 'amount_given', holds: 'use: an amount for a named use. total: an amount tied to no one use. none: no amount. Empty where nothing was given.', value: (f) => f.figure },
   { key: 'cells', holds: 'The cells of the workbook that decided it. Empty for a picture or a PDF.', value: (f) => f.cells },
   { key: 'words', holds: "The filer's own words from those cells. A cut ends with an ellipsis.", value: (f) => f.words.join(' | ') },
-  { key: 'first_amount', holds: 'For a line of figures: the amount beside those words.', value: (f) => f.amount },
+  { key: 'first_amount', holds: "For a line of the form's table: the amount beside those words.", value: (f) => f.amount },
   { key: 'note', holds: 'What ClinX adds about the answer.', value: (f) => f.said },
   { key: 'shared_text', holds: 'The health system whose hospitals filed one text.', value: (f) => f.sharedText },
   { key: 'payments', holds: 'Payments received for 340B drugs, all three ways of dispensing, in dollars.', value: (f) => plain(f, f.money.paid) },

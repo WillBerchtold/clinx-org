@@ -16,40 +16,46 @@ import KDownloads from '../../../../components/kit/KDownloads.astro';
 import ScorecardSide from '../../../../components/scorecard/ScorecardSide.astro';
 import type { Cell } from '../../../../lib/kit';
 import {
-  ACCOUNTING_CSV, ANSWERS, CSV_COLUMNS, GROUPS, LARGEST, READINGS, UNIVERSITY_OF_CINCINNATI,
-  aboveZero, billions, cents, channelShares, dollars, feeShares, fees, filers, heldBy, less, middle, share, sum, uninsured, without, workbooksSource,
+  ACCOUNTING_CSV, ANSWERS, CSV_COLUMNS, GROUPS, KETTERING, LARGEST, READINGS, UNIVERSITY_OF_CINCINNATI,
+  aboveZero, billions, cents, channelShares, costWithoutPayments, dollars, estimated, estimates, feeShares, fees, filers, heldBy, less, middle, share, sum, uninsured, without, workbooksSource,
   type Filer,
 } from '../../../../lib/ohio-accounting';
 import { ACCOUNTING_PATH } from '../../../../lib/ohio-pages';
-import { scaledToText } from '../../../../lib/workbook-totals';
+import { formatDollars } from '../../../../lib/workbook';
+import { CHANNELS, scaledToText, sumCells } from '../../../../lib/workbook-totals';
 
 const all = filers();
 const up = aboveZero(all);
 const rest = without(up, LARGEST);
 const largest = all.find((f) => f.id === LARGEST)!;
-const cincinnati = all.find((f) => f.id === UNIVERSITY_OF_CINCINNATI)!;
+const [cincinnati, kettering] = [UNIVERSITY_OF_CINCINNATI, KETTERING].map((id) => all.find((f) => f.id === id)!) as [Filer, Filer];
 const inGroup = (list: readonly Filer[], id: string): Filer[] => list.filter((f) => f.group === id);
-const noLine = (f: Filer): boolean => f.answer !== 'line';
+const line = (f: Filer): boolean => f.answer === 'line';
+const sentences = (f: Filer): boolean => f.answer === 'sentences';
+const wordsOrNothing = (f: Filer): boolean => !line(f) && !sentences(f);
 const kinds = (f: Filer): string => f.view.entities[0]!.kindName;
 
 const source = workbooksSource();
 const LAW = { href: 'https://codes.ohio.gov/ohio-revised-code/section-3701.88', label: 'Ohio Revised Code, section 3701.88', at: 'division (B)(5)', date: '15 November 2026' };
 const without1 = 'Without Cleveland Clinic Hospital';
 
-const [withAll, withoutLargest] = [heldBy(up, noLine), heldBy(rest, noLine)];
+/** The three shares of the money: a line of figures, an amount in a sentence, and words only or nothing. */
+const split = (list: readonly Filer[]): string[] => [line, sentences, wordsOrNothing].map((kind) => heldBy(list, kind).shown);
+const [three, threeRest] = [split(up), split(rest)];
+const ownEstimates = estimates(up);
 const hospitalChannels = channelShares(inGroup(up, 'hospital'));
 const hospitalRest = channelShares(inGroup(rest, 'hospital'));
 const feeRows = fees(all);
 const feeAll = feeShares(feeRows);
 const lead = {
   main: {
-    figure: withAll.shown,
-    say: `of the money left after drug costs is with filers that gave no line of figures. Without Cleveland Clinic Hospital, the largest filer, it is ${withoutLargest.shown}. That money still has to pay for staff, fees and care.`,
+    figure: three[0]!,
+    say: `of the money left after drug costs came to filers that gave a line of figures. ${three[1]} came to filers that put an amount beside a use in a sentence, and ${three[2]} to filers with words only or nothing. Without Cleveland Clinic Hospital, the largest filer, the shares are ${threeRest.slice(0, 2).join(', ')} and ${threeRest[2]}. That money still has to pay for staff, fees and care.`,
     source: { href: '#answers', label: 'What each filer gave' },
     calculated: true,
   },
   rest: [
-    { figure: billions(less(up)), say: `Payments less drug cost at the ${up.length} filers, of ${all.length}, whose payments were more than the cost. ${share(largest.money.less, less(up)).shown} of it is Cleveland Clinic Hospital's.`, source: { href: '#answers', label: 'What each filer gave' }, calculated: true },
+    { figure: billions(less(up)), say: `Payments less drug cost at the ${up.length} filers, of ${all.length}, whose payments were more than the cost. ${share(largest.money.less, less(up)).shown} of it came to Cleveland Clinic Hospital. ${ownEstimates.ofAll.shown} of the payments behind it are the filers' own estimates.`, source: { href: '#answers', label: 'What each filer gave' }, calculated: true },
     { figure: hospitalChannels.by.administered.shown, say: `of the hospitals' amount came from drugs given in the clinic. Contract pharmacies brought ${hospitalChannels.by.contract.shown}. Without Cleveland Clinic Hospital the shares are ${hospitalRest.by.administered.shown} and ${hospitalRest.by.contract.shown}.`, source: { href: '#channels', label: 'Which way the drugs went' }, calculated: true },
     { figure: feeAll.toPharmacies.shown, say: `of what was left on contract pharmacy drugs went to the pharmacies. Administrators were paid ${feeAll.toAdministrators.shown}.`, source: { href: '#fees', label: 'What pharmacies and administrators were paid' }, calculated: true },
   ],
@@ -71,10 +77,10 @@ const totalsOnly = words.filter((f) => f.figure === 'total');
 
 const readingRows = READINGS.map((r): Record<string, Cell> => {
   const cell = (keep: (f: Filer) => boolean): Cell => ({ text: heldBy(up, keep).shown, sub: `${heldBy(rest, keep).shown} without the largest` });
-  return { reading: { text: r.label, sub: r.why }, line: cell((f) => r.kind(f) !== 'line'), words: cell((f) => r.kind(f) === 'words') };
+  return { reading: { text: r.label, sub: r.why }, line: cell((f) => r.kind(f) === 'line'), words: cell((f) => r.kind(f) === 'words') };
 });
-const generous = READINGS.find((r) => r.id === 'generous')!;
-const byCount = { main: up.filter(noLine).length, generous: up.filter((f) => generous.kind(f) !== 'line').length };
+const [generous, strict] = ['generous', 'strict'].map((id) => READINGS.find((r) => r.id === id)!) as [(typeof READINGS)[number], (typeof READINGS)[number]];
+const byCount = { main: up.filter(line).length, generous: up.filter((f) => generous.kind(f) === 'line').length };
 
 // ---- By group ----
 const groupLists: { label: string; list: Filer[] }[] = [
@@ -85,13 +91,13 @@ const groupLists: { label: string; list: Filer[] }[] = [
 ];
 const groupRows = groupLists.map((g): Record<string, Cell> => ({
   group: { text: g.label, sub: `${g.list.length} filers, ${dollars(less(g.list))}` },
-  line: heldBy(g.list, (f) => f.answer === 'line').shown,
-  sentences: heldBy(g.list, (f) => f.answer === 'sentences').shown,
+  line: heldBy(g.list, line).shown,
+  sentences: heldBy(g.list, sentences).shown,
   words: heldBy(g.list, (f) => f.answer === 'words').shown,
   neither: heldBy(g.list, (f) => f.answer === 'attachment' || f.answer === 'neither').shown,
 }));
 const middleOf = (id: string): string => cents(middle(inGroup(up, id).map((f) => Number(scaledToText(f.money.less)))));
-const lineShare = (id: string): string => heldBy(inGroup(up, id), (f) => f.answer === 'line').shown;
+const lineShare = (id: string): string => heldBy(inGroup(up, id), line).shown;
 
 // ---- Every filer ----
 const CUT = 120;
@@ -106,6 +112,15 @@ const filerRows = all.map((f): Record<string, Cell> => ({
 const filerFacets = all.map((f) => ({ group: f.group, answer: f.answer }));
 const below = all.filter((f) => f.money.less < 0n);
 const zero = all.filter((f) => f.money.less === 0n);
+
+// ---- What the amounts rest on ----
+/** One hospital that states its own 340B savings, on the line for other uses of its workbook. */
+const mountCarmel = all.find((f) => f.id === 'oh-2025-dsh360035')!;
+const itsSavings = formatDollars(mountCarmel.view.rows.find((r) => r.sourceCell === 'D78')!.amountAsFiled);
+const noPayments = costWithoutPayments(all);
+const largestNoPayments = noPayments.reduce((a, b) => (b.cost > a.cost ? b : a));
+/** What the Ohio page adds: the Total cells of the payments tables, as filed. */
+const totalCells = sumCells(all.map((f) => f.view), CHANNELS.map((c) => [c.paid, 'total'] as const));
 
 // ---- Which way the drugs went ----
 const channelRows = [{ label: 'All filers', list: up }, { label: without1, list: rest }, ...groupLists].map((g): Record<string, Cell> => {
@@ -153,19 +168,19 @@ const parts = [
   type="report"
   title="Where did the money go? Ohio's 340B accounts for 2025"
   crumbs={[{ name: 'Scorecard', path: '/scorecard/' }, { name: 'Ohio', path: '/scorecard/oh/' }, { name: 'Where did the money go?', path: ACCOUNTING_PATH }]}
-  description={`Ohio's 340B law asks for a detailed accounting. What each of ${all.length} filers gave for 2025: a line of figures, amounts in sentences, or words only.`}
+  description={`Ohio's 340B law asks for a detailed accounting. What ${all.length} filers gave for 2025: a line of figures (${three[0]} of the money left after drug costs), amounts in sentences (${three[1]}), or words only or nothing (${three[2]}).`}
 >
   <KHead
     slot="head"
     title="Where did the money go?"
     trail={[{ label: 'ClinX', href: '/' }, { label: '340B Scorecard', href: '/scorecard/' }, { label: 'Ohio', href: '/scorecard/oh/' }, { label: 'Where did the money go?' }]}
-    why="Ohio law asks 340B filers for a detailed accounting, and the state's form accepts a narrative from those who cannot give one. For 2025, filers holding most of the money left after drug costs gave no line of figures."
+    why="Ohio law asks hospitals and clinics in the federal 340B drug discount program for a detailed accounting, and the state's form accepts a narrative from those who cannot give one. The answers for 2025 came in three kinds: figures on a line, amounts inside sentences, and words alone or nothing."
     reader="People who read, write or answer to Ohio's 340B reports"
     use="use this page to see what each filer gave, in its own words, and to open its workbook."
     lead={lead}
   />
 
-  <KSection id="answers" title="What each filer gave" point={`The ${up.length} filers with more payments than drug cost, by the kind of answer they gave. The bars divide their money, first with every filer and then without the largest, Cleveland Clinic Hospital.`}>
+  <KSection id="answers" title="What each filer gave" point={`The ${up.length} filers with more payments than drug cost, by the kind of answer they gave. The bars divide what was left after drug costs, first with every filer and then without the largest, Cleveland Clinic Hospital.`}>
     <KTable
       id="table-answers"
       title="How the money divides, by the filer's answer"
@@ -179,7 +194,7 @@ const parts = [
       source={source}
     >
       <Fragment slot="note">
-        The {up.length} filers hold {dollars(less(up))}, or {dollars(less(rest))} without the largest. Of the {words.length} with words only, {totalsOnly.length} state an amount that is a total, and {words.length - totalsOnly.length} state none. The <a href="/methods/#ohio-accounting">methods page</a> has the full rule.
+        Payments less drug cost at the {up.length} filers came to {dollars(less(up))}, or {dollars(less(rest))} without the largest. Of the {words.length} with words only, {totalsOnly.length} state an amount tied to no one use, such as a total or a price, and {words.length - totalsOnly.length} state none. Shares are rounded. The <a href="/methods/#ohio-accounting">methods page</a> has the full rule.
       </Fragment>
     </KTable>
     <KQuote
@@ -188,13 +203,13 @@ const parts = [
     />
     <KNoted>
       <p>
-        The law's saved text does not mention a narrative. The state's form does: “If Covered Entity cannot provide a detailed accounting as requested above, provide a detailed narrative regarding how 340B funds/profits are used.” A filer that wrote a narrative did what the form allows. A line of figures covers the use it names, which may be a small part of the filer's money.
+        The law's saved text does not mention a narrative. The state's form does: “If Covered Entity cannot provide a detailed accounting as requested above, provide a detailed narrative regarding how 340B funds/profits are used.” A filer that wrote a narrative did what the form allows. A line of figures covers the use it names, which may be a small part of the whole amount.
       </p>
       <p>
         There are ordinary reasons to have no such line. A large system may keep no separate account for 340B, because payments for these drugs arrive with all its other payments. Setting costs against them by a share is common accounting, and a filer may prefer words to an estimate.
       </p>
       <Fragment slot="note">
-        Payments less drug cost is not what a filer kept. Wages, dispensing fees, administrators and the care itself are still to be paid from it.
+        Payments less drug cost is not what a filer kept, and it is not the 340B discount. It is everything paid for the drugs, less what the drugs cost. Wages, dispensing fees, administrators and the care itself are still to be paid from it. Some filers put their 340B savings at another amount. One Mount Carmel hospital, <a href={mountCarmel.view.path}>{mountCarmel.view.entities[0]!.id}</a>, gives {itsSavings} for most of 2025, and its payments less drug cost came to {dollars(mountCarmel.money.less)}.
       </Fragment>
     </KNoted>
   </KSection>
@@ -205,7 +220,7 @@ const parts = [
       title="Shares of the money under other rules"
       columns={[
         { key: 'reading', label: 'Rule', kind: 'words' },
-        { key: 'line', label: 'No line of figures' },
+        { key: 'line', label: 'A line of figures' },
         { key: 'words', label: 'Words only' },
       ]}
       width="wide"
@@ -214,15 +229,18 @@ const parts = [
     />
     <KNoted>
       <p>
-        <a href={cincinnati.view.path}>University of Cincinnati Medical Center</a> shows how the rule works. Its narrative says “{cincinnati.words[0]}”. That is an amount and a use, but it stands inside a paragraph's bullets, with no line of its own, so it counts as amounts in sentences.
+        <strong>The finding depends on what counts as a line.</strong> If an amount in a sentence counted too, the {three[0]} would be {heldBy(up, (f) => generous.kind(f) === 'line').shown}. And if a hospital's own financial assistance were not a use, the share with words only would go from {heldBy(up, (f) => f.answer === 'words').shown} to {heldBy(up, (f) => strict.kind(f) === 'words').shown}.
       </p>
       <p>
-        By number of filers the finding is weaker: {byCount.main} of {up.length} gave no such line, and {byCount.generous} under the most generous rule. So this page speaks of money and not of most filers.
+        <a href={cincinnati.view.path}>University of Cincinnati Medical Center</a> and <a href={kettering.view.path}>Kettering Health</a> show how the rule works. Each wrote a list inside its narrative, with a use and an amount on a line, such as “{kettering.words[0]}”. A list counts, so both count as a line of figures. Kettering's amounts are for its whole system, and it says they are “supported in part by 340B savings”. MetroHealth's bullets are paragraphs, so the amounts in them count as sentences.
+      </p>
+      <p>
+        By number of filers the picture is another one: {byCount.main} of {up.length} had a line of figures, and {byCount.generous} under the most generous rule. So this page speaks of money and not of most filers.
       </p>
     </KNoted>
   </KSection>
 
-  <KSection id="groups" title="By kind of filer" point={`Filers that gave a line of figures hold ${lineShare('health-center')} of the health centers' money and ${lineShare('hospital')} of the hospitals'.`}>
+  <KSection id="groups" title="By kind of filer" point={`Filers with a line of figures account for ${lineShare('health-center')} of the health centers' amount and ${lineShare('hospital')} of the hospitals'.`}>
     <KNoted>
       <p>
         ClinX has an interest to declare here. From <a href="/about/#independence">its About page</a>: “Will works at a Rhode Island community health center, and health centers are among the organizations whose public reports are shown here. ClinX is his own project. It is not connected to a workplace and does not speak for it.”
@@ -233,10 +251,10 @@ const parts = [
     </KNoted>
     <KTable
       id="table-groups"
-      title="Each group's money, by the answer given"
+      title="Each group's amount, by the answer given"
       columns={[
         { key: 'group', label: 'Group', kind: 'words' },
-        { key: 'line', label: 'A line of figures' },
+        { key: 'line', label: 'A line', full: 'A line of figures' },
         { key: 'sentences', label: 'In sentences', full: 'Amounts in sentences' },
         { key: 'words', label: 'Words only' },
         { key: 'neither', label: 'Neither', full: 'Neither, or a separate narrative that was not attached' },
@@ -266,7 +284,7 @@ const parts = [
       columns={[
         { key: 'name', label: 'Filer', kind: 'words' },
         { key: 'answer', label: 'Answer', kind: 'words' },
-        { key: 'money', label: 'Payments less drug cost' },
+        { key: 'money', label: 'Amount', full: 'Payments less drug cost' },
       ]}
       rows={filerRows}
       facets={filerFacets}
@@ -292,7 +310,7 @@ const parts = [
       rows={channelRows}
       source={source}
     >
-      <Fragment slot="note">The same {up.length} filers as in the first table. A way of dispensing that cost more than it brought in is subtracted.{' '}</Fragment>
+      <Fragment slot="note">The same {up.length} filers as in the first table. A way of dispensing that cost more than it brought in is subtracted. For the clinic's drugs, {ownEstimates.ofClinic.shown} of the payments are estimates.{' '}</Fragment>
     </KTable>
   </KSection>
 
@@ -310,7 +328,7 @@ const parts = [
       source={source}
     >
       <Fragment slot="note">
-        The last column covers the {feeAll.paying} filers that report a payment to pharmacies and had money left to pay it from. {feeAll.more} of them paid pharmacies more than the drugs left. An administrator may also handle a filer's own pharmacy, and the form does not split its fee.
+        The last column covers the {feeAll.paying} filers that report a payment to pharmacies and had money left to pay it from. {feeAll.more} of them paid pharmacies more than the drugs left. An administrator may also handle a filer's own pharmacy, and the form does not split its fee. Nor does it say whether payments were counted before or after the pharmacy's fee. A fee given in words is not counted.
       </Fragment>
     </KTable>
   </KSection>
@@ -329,7 +347,7 @@ const parts = [
       source={source}
     >
       <Fragment slot="note">
-        Only filers with 100 uninsured prescriptions or more, and a figure for cost and payments. Left out are the state prison agency and the tables with one ratio in every payer column: {own.splitLeftOut} for own pharmacies and {contract.splitLeftOut} for contract pharmacies. <a href="/methods/#ohio-split">How ClinX tells an estimate</a>.
+        Only filers with 100 uninsured prescriptions or more, a figure above 0 for cost, and one for payments. Left out are the state prison agency and the tables with one ratio in every payer column: {own.splitLeftOut} for own pharmacies and {contract.splitLeftOut} for contract pharmacies. <a href="/methods/#ohio-split">How ClinX tells an estimate</a>.
       </Fragment>
     </KTable>
     <KNoted>
@@ -340,10 +358,12 @@ const parts = [
   <KSection id="read-with-care" title="Read it with care">
     <KNoted>
       <p>This is one state and one year. It says nothing about 340B in other places, and there is no earlier Ohio report to set beside it.</p>
+      <p>The form lets a filer estimate its payments for drugs given in the clinic. {ownEstimates.filers} of the {up.length} filers did. Their estimates come to {dollars(ownEstimates.total)}, or {ownEstimates.ofAll.shown} of all payments at the {up.length}, and to {dollars(estimated(largest))} at Cleveland Clinic Hospital.</p>
+      <p>{noPayments.length} tables, from {new Set(noPayments.map((t) => t.filer.id)).size} of the {all.length} filers, give a drug cost and no payments. Some of these filers may have been paid nothing. Where payments were left out, the filer's amount here is too low. The largest is {dollars(largestNoPayments.cost)}, at <a href={largestNoPayments.filer.view.path}>MetroHealth Medical Center</a>.</p>
       <p>Our dataset holds the cells, not the picture. {all.filter((f) => f.cells === '' && f.answer !== 'neither').length} filers answered in a letter, flyer or PDF placed inside the workbook. Each was opened and read to sort it, and its row says what it holds. One hospital's cell offers a narrative that we did not find.</p>
       <p>Minnesota also collects 340B reports for 2025. The state's site refused our automated request, so we could not check whether filers there gave more.</p>
       <Fragment slot="note">
-        The sums use each filer's own totals. Where a total is 0 or cannot be read and its rows hold figures, ClinX <a href="/methods/#ohio-money">adds the rows</a>.
+        The sums use each filer's own totals. Where a total is 0 or cannot be read and its rows hold figures, ClinX <a href="/methods/#ohio-money">adds the rows</a>. That comes to {billions(sum(all.map((f) => f.money.paid)))} in payments for the {all.length} filers. The <a href="/scorecard/oh/">Ohio page</a> adds only the Total cells, so its payments are lower, at {billions(totalCells.value)}.
       </Fragment>
     </KNoted>
   </KSection>

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import grantsCsv from '../src/data/ohio-health-centers/grants.csv?raw';
 import headerCsv from '../src/data/health-centers/records/health-centers.csv?raw';
 import { parseCsv } from '../src/lib/csv';
-import { dollars } from '../src/lib/ohio-accounting';
+import { dollars, filers } from '../src/lib/ohio-accounting';
 import { BANDS, COMPARED, GRANT_COLUMNS, HEALTH_CENTERS_CSV, LARGEST_NAME, healthCentersCsv, largest, listedElsewhere, moreThanGrants, ohioGrants, totals } from '../src/lib/ohio-grants';
 import { inHouse, left, num } from './ohio-recount';
 
@@ -66,6 +66,10 @@ describe('the joining', () => {
   it("says whose ID it is when HRSA's list places it in another state", () => {
     expect(listedElsewhere('oh-2025-chc0823800')).toEqual({ name: 'CHANGE, INC', city: 'Weirton', state: 'WV' });
     expect(listedElsewhere('oh-2025-ch05166')).toBeUndefined();
+    // The dataset says the same in its own column, and its page follows that column.
+    const outside = filers().filter((f) => f.view.entities[0]!.entity.hrsaMatch === "in HRSA's list, outside Ohio");
+    expect(outside.map((f) => [f.id, f.name])).toEqual([['oh-2025-chc0823800', 'CHANGE, INC (Family Medical Care Community Health Center - Hancock County)']]);
+    expect(filers().filter((f) => f.view.entities[0]!.entity.hrsaMatch === "not in HRSA's list").map((f) => f.id).sort()).toEqual(['oh-2025-ch05166', 'oh-2025-ch053086', 'oh-2025-fp44857']);
   });
 });
 

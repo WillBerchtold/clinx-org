@@ -647,7 +647,7 @@
     {
       "id": "C91",
       "page": "/methods/",
-      "text": "The workbooks print no entity name, only a 340B ID, and the dataset does not put a name from anywhere else in name_as_filed . The names in entities.csv columns hrsa_name , hrsa_id_spelling , hrsa_list_date and hrsa_match come from HRSA's public list of covered entities, read on 11 November 2026. The small extract of that list is reference/hrsa-oh-extract.csv , with the export's size and SHA-256 in reference/hrsa-oh-extract.source.toml ( tools/extract_hrsa_oh.py makes both). The ID in the file name and the ID typed in the workbook are both kept: the typed one in opais_ids_as_filed , the file name's in source_file and in the entity's id. In 37 workbooks they differ. An ID that HRSA's list does not hold (four) keeps an empty name and says so in hrsa_match . A workbook that names two or three IDs is one filing for all of them: its first ID is the filing's entity and other_entity_ids in filings.csv lists the rest. Two entities have two workbooks each (DSH360059 and DSH360137), so 241 filings belong to 242 entities.",
+      "text": "The workbooks print no entity name, only a 340B ID, and the dataset does not put a name from anywhere else in name_as_filed . The names in entities.csv columns hrsa_name , hrsa_id_spelling , hrsa_list_date and hrsa_match come from HRSA's public list of covered entities, read on 11 November 2026. The small extract of that list is reference/hrsa-oh-extract.csv , with the export's size and SHA-256 in reference/hrsa-oh-extract.source.toml ( tools/extract_hrsa_oh.py makes both). The ID in the file name and the ID typed in the workbook are both kept: the typed one in opais_ids_as_filed , the file name's in source_file and in the entity's id. In 37 workbooks they differ. The list is national, and an ID that no entity with an Ohio address has is looked for in the rest of it. One is there: CHC0823800 is CHC08238-00, CHANGE, INC, whose address in the list is in Weirton, West Virginia, and its hrsa_match says \"in HRSA's list, outside Ohio\". An ID that HRSA's list does not hold in any state (three) keeps an empty name and says so in hrsa_match . A workbook that names two or three IDs is one filing for all of them: its first ID is the filing's entity and other_entity_ids in filings.csv lists the rest. Two entities have two workbooks each (DSH360059 and DSH360137), so 241 filings belong to 242 entities.",
       "source": "src/data/dataset/METHODS.md, section 6. Vendor names and categories (drawn from the file by KDoc when the site is built)",
       "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version."
     },
@@ -1193,30 +1193,30 @@
     {
       "id": "C171",
       "page": "/methods/",
-      "text": "sorts the answers of 239 filers. For each one, ClinX read the form's table of uses, the narrative cells, and any letter, flyer or PDF placed in the workbook. The answers were read twice, the second time without sight of the first result, and the few differences were settled from the cells.",
+      "text": "sorts the answers of 239 filers. For each one, ClinX read the form's table of uses, the narrative cells, and any letter, flyer or PDF placed in the workbook. The answers were read twice, the second time without sight of the first result. All of them were then held against the rule below once more, and differences were settled from the cells.",
       "source": "src/data/ohio-accounting/answers.csv",
       "check": "One row for each of 239 filers. The second reading sorted every filer again from the same cells before the two were compared."
     },
     {
       "id": "C172",
       "page": "/methods/",
-      "text": "A line of figures needs a use and an amount of its own, on a line of the table or of a list. One amount for all the 340B money is a total and not a line. A percentage is not an amount.",
+      "text": "A line of figures needs a use and an amount of its own, on a line of the table or of a list. A list inside a narrative counts. One amount for all the 340B money is a total and not a line. A percentage is not an amount.",
       "source": "src/data/ohio-accounting/answers.csv, column answer = line",
       "check": "The rule each of the rows was sorted by; tests/ohio-accounting.test.ts holds that a line has a saved cell or a named attachment behind it."
     },
     {
       "id": "C173",
       "page": "/methods/",
-      "text": "Amounts in sentences means that a sentence ties an amount to a named program, service or kind of help. A hospital's own financial assistance counts. So does an amount for a whole health system, when it names one program.",
+      "text": "Amounts in sentences means that a sentence ties an amount to a named program, service or kind of help. A hospital's own financial assistance counts. So does an amount for a whole health system, when it names one program or one kind of help, even if the text does not call it 340B money. A bullet that is a paragraph is read as sentences.",
       "source": "src/data/ohio-accounting/answers.csv, column answer = sentences",
       "check": "The strict reading on the page shows the shares when financial assistance does not count."
     },
     {
       "id": "C174",
       "page": "/methods/",
-      "text": "Words only covers uses described with no amount, and totals such as community benefit, unpaid care or all savings together. A filer that says no money was left, or that the drugs were free, also gave words.",
+      "text": "Words only covers uses described with no amount, and amounts tied to no one use: a price, or a total such as community benefit, unpaid care or all savings together. A filer that says no money was left, that the drugs were free, or only what care it gives, also gave words.",
       "source": "src/data/ohio-accounting/answers.csv, column answer = words",
-      "check": "Of the 64 above zero, 25 have figure = total and 39 have figure = none."
+      "check": "Of the 56 above zero, 17 have figure = total and 39 have figure = none."
     },
     {
       "id": "C175",
@@ -1228,16 +1228,16 @@
     {
       "id": "C176",
       "page": "/methods/",
-      "text": "Its narrative has bullets with amounts, among them $12 million of copay help and more than $1 million of HIV drugs. The amounts are part of its sentences, so it is counted there.",
-      "source": "src/data/dataset/line_items.csv oh-2025-dsh360003, the narrative cells",
-      "check": "The page prints both shares: 88.6% as sorted, 84.6% if this filer is counted as a line."
+      "text": "Each gives its amounts in a list inside a narrative, so they count as lines. MetroHealth's two workbooks have bullets too, but each is a paragraph, so they count as amounts in sentences. The page shows what the shares would be if each of these went the other way.",
+      "source": "src/data/dataset/line_items.csv, the narrative cells of oh-2025-dsh360003, of Kettering Health's five workbooks and of MetroHealth's two",
+      "check": "The page prints the line's share as 18.5% as sorted, 11.4% if Kettering Health and University of Cincinnati Medical Center count as sentences, and 21.7% if MetroHealth counts as a line."
     },
     {
       "id": "C177",
       "page": "/methods/",
-      "text": "Hospitals and health centers are told apart by the letters of the 340B ID. For three IDs that the Ohio part of HRSA's list does not have, ClinX reads the letters as the workbook gives them.",
+      "text": "Hospitals and health centers are told apart by the letters of the 340B ID. For three IDs that HRSA's list does not have, ClinX reads the letters as the workbook gives them.",
       "source": "groupOf in src/lib/ohio-accounting.ts",
-      "check": "ch05166, ch053086 and chc0823800; tests/ohio-accounting.test.ts puts every filer in the group its ID names. The national list gives CHC08238-00 to a center in West Virginia."
+      "check": "ch05166, ch053086 and fp44857 (hrsa_match in src/data/dataset/entities.csv); tests/ohio-accounting.test.ts puts every filer in the group its ID names."
     },
     {
       "id": "C178",
@@ -1273,6 +1273,20 @@
       "text": "The sums are given a second time without Signature Health, whose 340B amount is larger than any other center's.",
       "source": "src/lib/ohio-grants.ts",
       "check": "$35,942,384.53. The build stops if another center has more."
+    },
+    {
+      "id": "C183",
+      "page": "/methods/",
+      "text": "Nor is it the 340B discount, which the workbook does not ask for.",
+      "source": "Ohio's workbook template",
+      "check": "The template asks for payments received and acquisition cost, and has no line for the discount."
+    },
+    {
+      "id": "C184",
+      "page": "/methods/",
+      "text": "For drugs administered the form takes a filer's own estimate of its payments, on a row beside the actual ones, and its total adds both. 70 filers with more payments than cost used that row. It holds $4,326,011,720.57, or 62.1% of what they reported for these drugs.",
+      "source": "src/data/dataset/line_items.csv, administered_payments_estimated and administered_payments_total, through estimates() in src/lib/ohio-accounting.ts",
+      "check": "tests/ohio-accounting.test.ts counts it a second time from the saved cells with ordinary numbers (tests/ohio-recount.ts). In 68 of the 70 the total is the two rows added; in SCH36004000 and TB44615 the filer's total is another figure, and the estimated row is counted as filed."
     }
   ]
 }

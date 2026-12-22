@@ -180,7 +180,7 @@ interface CsvRow { filer: Filer; id: string; center?: Center; said: string }
 /** The download: one row for each health center workbook, the joined ones and the others, by name. */
 export const GRANT_COLUMNS: ReadonlyArray<{ key: string; holds: string; value: (r: CsvRow) => string }> = [
   { key: 'id_340b', holds: "The 340B ID, as HRSA's list writes it.", value: (r) => r.id },
-  { key: 'filer', holds: "The filer's name in the Ohio part of HRSA's list, or its ID.", value: (r) => r.filer.name },
+  { key: 'filer', holds: "The filer's name in HRSA's list, or its ID.", value: (r) => r.filer.name },
   { key: 'joined', holds: 'yes where one report to HRSA has the same grant number.', value: (r) => (r.center ? 'yes' : 'no') },
   { key: 'grant_number', holds: 'The federal grant number both records share. Empty where nothing was joined.', value: (r) => r.center?.grant ?? '' },
   { key: 'payments', holds: 'Payments received for 340B drugs, in dollars.', value: (r) => amount(r.filer.money.paid) },

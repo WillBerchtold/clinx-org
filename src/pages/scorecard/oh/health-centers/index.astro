@@ -142,9 +142,9 @@ const parts = [
   <KSection id="amounts" title="What the amounts are">
     <KFacts
       rows={[
-        { label: 'The 340B amount', value: "What the center was paid for its 340B drugs in calendar year 2025, less what it paid for them. Both are in the workbook it filed with Ohio." },
-        { label: 'Program costs', value: `The workbook has eight lines for the cost of running the program: contract pharmacies, administrators, consultants, software, staff and others. The centers put ${dollars(sums.costs)} on them. ${noCosts.length === 1 ? 'One center gives none.' : `${noCosts.length} centers give none.`} Doctors, nurses and patient care are not on those lines.` },
-        { label: 'Health center grants', value: "Line 1 of Table 9E in the center's report to HRSA. It holds the yearly program grant, building grants and COVID-19 money. Other public and private grants are on other lines and are not counted here." },
+        { label: 'The 340B amount', value: "What the center was paid for its 340B drugs in calendar year 2025, less what it paid for them. Both are in the workbook it filed with Ohio. It is not the 340B discount, which the workbook does not ask for." },
+        { label: 'Program costs', value: `The workbook has eight lines for the cost of running the program: contract pharmacies, administrators, consultants, software, staff and others. The centers put ${dollars(sums.costs)} on them. ${noCosts.length === 1 ? 'One center gives none.' : `${noCosts.length} centers give none.`} The form does not ask there for doctors, nurses or patient care.` },
+        { label: 'Health center grants', value: "Line 1 of Table 9E in the center's report to HRSA. It holds the yearly program grant, building grants and COVID-19 money. It leaves out state and local grants, and other federal grants." },
       ]}
     />
   </KSection>
@@ -161,10 +161,12 @@ const parts = [
       ]}
       rows={groupRows}
       source={workbooks}
-    />
+    >
+      <Fragment slot="note">For the grants, the source is <a href={reportsSource().href}>{reportsSource().label}</a>, {reportsSource().date}.{' '}</Fragment>
+    </KTable>
     <KNoted>
       <p>
-        A pharmacy of its own is part of the answer. {more.every(hasOwn) ? `All ${more.length} centers in the first group were paid for drugs filled there` : `${more.filter(hasOwn).length} of the ${more.length} centers in the first group were paid for drugs filled there`}, and so were {notMore.filter(hasOwn).length} of the {notMore.length} in the second. A center with a pharmacy keeps the dispensing in house, and then has to staff and run it.
+        A pharmacy of its own may be part of the answer. {more.every(hasOwn) ? `All ${more.length} centers in the first group were paid for drugs filled there` : `${more.filter(hasOwn).length} of the ${more.length} centers in the first group were paid for drugs filled there`}, and so were {notMore.filter(hasOwn).length} of the {notMore.length} in the second. A center with a pharmacy keeps the dispensing in house, and then has to staff and run it.
       </p>
       <p>The drugs themselves may be another part. The workbook names none, so we cannot tell how much of an amount comes from a few costly ones.</p>
     </KNoted>
@@ -192,7 +194,9 @@ const parts = [
       facets={centerFacets}
       sorted={{ key: 'name', dir: 'ascending' }}
       source={workbooks}
-    />
+    >
+      <Fragment slot="note">The grants column is from <a href={reportsSource().href}>{reportsSource().label}</a>, {reportsSource().date}.{' '}</Fragment>
+    </KTable>
   </KSection>
 
   <KSection id="not-joined" title="Not on the list" point={`Ohio has ${centers.length + notJoined.length} health center workbooks and HRSA has ${centers.length + noWorkbook.length} reports from Ohio. ${centers.length} of each share a grant number. These are the others.`}>

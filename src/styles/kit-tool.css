@@ -294,6 +294,14 @@
   border-radius: 0 0 var(--r-lg) var(--r-lg);
   background: var(--surface);
 }
+/* The keyboard: a control that takes the focus is scrolled clear of the bar. */
+html:has(.k-tool-foot:not([hidden])) {
+  scroll-padding-bottom: calc(var(--s8) + var(--s5));
+}
+/* On the first step, before there is anything to go on with, the bar rests at the end of the step, so it covers none of it. */
+.k-tool-foot:not(:has(.k-tool-back:not([hidden]))):has(.k-tool-next:disabled) {
+  position: static;
+}
 .k-tool-foot .btn {
   white-space: nowrap;
 }
@@ -910,8 +918,17 @@
     flex: 1;
     width: auto;
   }
+  /* A number is as wide to the finger as a button, and the first and last stay on the edges of the rail. */
   .k-tool-stepper {
+    justify-content: center;
+    min-width: var(--control);
     padding: 0;
+  }
+  .k-tool-steps li:first-child .k-tool-stepper {
+    justify-content: flex-start;
+  }
+  .k-tool-steps li:last-child .k-tool-stepper {
+    justify-content: flex-end;
   }
   .k-tool-step-say {
     position: absolute;

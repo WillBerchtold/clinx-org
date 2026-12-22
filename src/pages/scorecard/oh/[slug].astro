@@ -16,7 +16,7 @@ import { buildWorkbookViews, findDifferences, formatDate, getDataset, type LineI
 import { count, type Cell, type Finding } from '../../../lib/kit';
 import { REPOSITORIES } from '../../../lib/site';
 import { stateName } from '../../../lib/states';
-import { WITHHELD_SENTENCE, besideCells, blankOrDash, isDash, otherCellText, showCell, textOf, typedHtml, typedId, type ShownCell } from '../../../lib/workbook';
+import { WITHHELD_SENTENCE, besideCells, blankOrDash, filledUses, isDash, otherCellText, showCell, textOf, typedHtml, typedId, type ShownCell } from '../../../lib/workbook';
 import { administeredAdded, administeredError, chooseWorkbooks, costBesideTable, indeterminateInTotal } from '../../../lib/workbook-totals';
 
 /**
@@ -146,8 +146,7 @@ const costRows = costShown.map((c): Record<string, Cell> => ({ cost: named(c.lab
 const pharmacyCount = showCell(at(spec.pharmacies.schedule, spec.pharmacies.line), 'count');
 const pharmacyNote = at(spec.pharmacies.notesSchedule, spec.pharmacies.notesLine);
 
-const use = (key: string, kind: string) => ({ kind, description: at(spec.uses.schedule, `${key}_description`), amount: at(spec.uses.schedule, `${key}_amount`) });
-const uses = [...spec.uses.programs.map((k) => use(k, 'Program or service')), ...spec.uses.equipment.map((k) => use(k, 'Item')), use(spec.uses.other, 'Other use')].filter((r) => !isDash(textOf(r.description)) || !isDash(textOf(r.amount)));
+const uses = filledUses(view.rows, spec.uses);
 /** Text as typed, with its line breaks, for a table cell. */
 const typedText = (text: string): Cell => ({ text, marked: typedHtml(text) });
 // A typed amount no reader could take for dollars and cents ("$196.574.17") is quoted whole under the table.
@@ -159,7 +158,7 @@ const useWords = (r: LineItem | undefined): Cell => {
   return `Quoted under the table, cell ${r.sourceCell}`;
 };
 const useRows = uses.map((r): Record<string, Cell> => ({
-  kind: named(r.kind, r.description?.sourceCell),
+  kind: r.name === '' ? named(r.kind, r.description?.sourceCell) : { text: r.name, sub: [r.kind, r.description && `cell ${r.description.sourceCell}`].filter(Boolean).join(', ') },
   description: blankOrDash(r.description) ?? useWords(r.description),
   amount: blankOrDash(r.amount) ?? drawn(showCell(r.amount, 'usd')),
 }));
@@ -184,7 +183,7 @@ const typedPeriod = textOf(at(spec.identity.schedule, spec.identity.period));
 // figures. The same words typed in several cells beside the tables are one row.
 const spot = (cell: string): number => { const m = /^([A-Z]+)(\d+)$/.exec(cell); return m ? Number(m[2]) * 1000 + [...m[1]!].reduce((n, l) => n * 26 + l.charCodeAt(0) - 64, 0) : 0; };
 const typedBeside = sections.flatMap(({ section, extra }) => extra.map((b) => ({ ...b, table: TITLES[section.id] ?? section.heading })));
-const uses1 = at(spec.uses.schedule, `${spec.uses.programs[0]!}_amount`);
+const uses1 = at(spec.uses.schedule, `${spec.uses.kinds[0]!.line}_1_amount`);
 const otherCells = [
   ...view.rows.filter((r) => r.schedule === spec.otherCells).map((r) => ({ cells: [r.sourceCell], sub: '', text: otherCellText(r, uses1?.sourceCell) })),
   ...[...new Set(typedBeside.map((b) => b.text))].map((text) => {

@@ -206,3 +206,30 @@ export function otherCellText(row: LineItem, firstAmountCell: string | undefined
   const [, amounts, first] = /^([A-Z]+)(\d+)$/.exec(firstAmountCell ?? '') ?? [];
   return column && column === amounts && Number(line) >= Number(first) ? formatDollars(text) : text;
 }
+
+/** One row of the uses of the money: what kind of row it is, the name the filer typed in place of the template's label, if any, and its two cells. */
+export interface UseRow {
+  kind: string;
+  name: string;
+  description: LineItem | undefined;
+  amount: LineItem | undefined;
+}
+
+/**
+ * Every row of the uses that a filer filled in, however many there are, in the order of the template. A row of
+ * dashes or empty cells is left out. A line this page would not show stops the build.
+ */
+export function filledUses(rows: readonly LineItem[], uses: WorkbookFormSpec['uses']): UseRow[] {
+  const found = new Map<string, UseRow & { place: number }>();
+  for (const r of rows) {
+    if (r.schedule !== uses.schedule || r.line === uses.narrative || r.line === uses.alternativeNarrative) continue;
+    const [, key, cell] = /^(.+)_(description|amount)$/.exec(r.line) ?? [];
+    const at = uses.kinds.findIndex((k) => key === k.line || (key?.startsWith(`${k.line}_`) && /^\d+$/.test(key.slice(k.line.length + 1))));
+    if (!key || at < 0) throw new Error(`${r.filingId}: "${r.line}" is not a row of the uses this page shows`);
+    const kind = uses.kinds[at]!;
+    const row = found.get(key) ?? { kind: kind.kind, name: r.labelAsFiled.replace(kind.label, '').trim(), description: undefined, amount: undefined, place: at * 1000 + Number(key.slice(kind.line.length + 1)) };
+    row[cell as 'description' | 'amount'] = r;
+    found.set(key, row);
+  }
+  return [...found.values()].filter((r) => !isDash(textOf(r.description)) || !isDash(textOf(r.amount))).sort((a, b) => a.place - b.place).map(({ place: _place, ...r }) => r);
+}

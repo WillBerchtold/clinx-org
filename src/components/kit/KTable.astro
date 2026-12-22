@@ -51,8 +51,8 @@ for (const r of rows) for (const v of Object.values(r)) if (typeof v !== 'string
 const [nameCol, ...valueCols] = columns as [Column, ...Column[]];
 const key = columns.filter((c) => c.full);
 const isFigure = (c: Column): boolean => (c.kind ?? 'figure') === 'figure';
-// A phone has room for a name and two short figures. More columns, or a column of words, become lines.
-const stack = valueCols.length > 2 || (valueCols.length > 1 && valueCols.some((c) => !isFigure(c)));
+// A phone has room for a name and two short figures. More columns, a column of words, or long amounts become lines.
+const stack = valueCols.length > 2 || (valueCols.length > 1 && (width === 'wide' || valueCols.some((c) => !isFigure(c))));
 type Full = Exclude<Cell, string>;
 const cell = (c: Cell | undefined): Full => (typeof c === 'string' ? { text: c } : c ?? { text: '' });
 

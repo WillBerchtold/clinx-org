@@ -25,7 +25,35 @@ export function table(id: string, schedule: string): number {
     return sum + added;
   }, 0);
 }
-export const inHouse = (id: string): number => table(id, 'in_house_payments_received') - table(id, 'in_house_acquisition_cost');
-export const contract = (id: string): number => table(id, 'contract_payments_received') - table(id, 'contract_acquisition_cost');
-export const administered = (id: string): number => table(id, 'administered_payments_total') - table(id, 'administered_acquisition_cost');
-export const left = (id: string): number => inHouse(id) + contract(id) + administered(id);
+
+/** The figure in a cell, or 0. */
+export const n = (id: string, schedule: string, line: string): number => num(`${id}|${schedule}|${line}`) ?? 0;
+/** The payer columns the form's own total adds: all but Indeterminate. */
+export const PAYERS = LINES.slice(0, 5);
+export type Way = 'in-house' | 'contract' | 'administered';
+export const WAY_IDS: Way[] = ['in-house', 'contract', 'administered'];
+const TABLES: Record<Way, [string, string]> = {
+  'in-house': ['in_house_acquisition_cost', 'in_house_payments_received'],
+  contract: ['contract_acquisition_cost', 'contract_payments_received'],
+  administered: ['administered_acquisition_cost', 'administered_payments_total'],
+};
+/** The Indeterminate column of the contract pharmacy table, where the form's total is the five payers without it. */
+export function indeterminate(id: string): { cost: number; paid: number; count: number } | null {
+  const [cost, paid] = ['contract_acquisition_cost', 'contract_payments_received'].map((s) => {
+    const [own, total] = [n(id, s, 'indeterminate'), n(id, s, 'total')];
+    const five = PAYERS.reduce((a, p) => a + n(id, s, p), 0);
+    return own > 0 && total !== 0 && Math.abs(five - total) < 0.005 && Math.abs(own - total) >= 1 ? own : 0;
+  }) as [number, number];
+  return cost > 0 && paid > 0 ? { cost, paid, count: n(id, 'contract_rx_340b', 'indeterminate') } : null;
+}
+/** One filer by the rule for every Ohio page: a table counts with both a cost and payments, and Indeterminate is added where the total leaves it out. */
+export function recount(id: string) {
+  const extra = indeterminate(id);
+  const ways = Object.fromEntries(WAY_IDS.map((w) => {
+    const more = w === 'contract' && extra ? extra : { cost: 0, paid: 0 };
+    const [cost, paid] = [table(id, TABLES[w][0]) + more.cost, table(id, TABLES[w][1]) + more.paid];
+    const counts = cost > 0 && paid > 0;
+    return [w, { cost, paid, counts, left: counts ? paid - cost : 0 }];
+  })) as Record<Way, { cost: number; paid: number; counts: boolean; left: number }>;
+  return { id, extra, ways, left: WAY_IDS.reduce((a, w) => a + ways[w].left, 0), counted: WAY_IDS.some((w) => ways[w].counts) };
+}

@@ -13,7 +13,8 @@ import { formatDate } from './data';
 import { toCsv } from './drug-groups';
 import { formatDay, headerRows, centerPath, linesOf, recordsSource, reportedValue, type HeaderRow } from './hc-records';
 import type { Source } from './kit';
-import { filers, less, sheetNote, sum, type Filer } from './ohio-accounting';
+import { filers, left as leftOf, sheetNote, sum, type Filer } from './ohio-accounting';
+import { notCounted } from './ohio-ways';
 import { SITE_URL } from './site';
 import { otherSheetsOf } from './workbook-sheets';
 import { roundDecimal } from './workbook';
@@ -61,7 +62,7 @@ export interface Center {
   grants: bigint;
   programGrant: bigint;
   compared: Compared;
-  /** What ClinX adds about sheets of the workbook that are not in the amount. */
+  /** What the amount does not hold: a table with one side missing, or another sheet of the workbook. */
   note: string;
 }
 export interface NotJoined {
@@ -69,6 +70,8 @@ export interface NotJoined {
   id: string;
   why: 'not in list' | 'look-alike' | 'another state';
   said: string;
+  /** What the amount does not hold, as for a center. */
+  note: string;
 }
 
 const listRows = parseCsv(grantsCsv);
@@ -91,7 +94,7 @@ function grantCell(report: HeaderRow, uiid: string): bigint {
   return value;
 }
 
-function whyNot(row: Record<string, string>, report: HeaderRow | undefined): Pick<NotJoined, 'why' | 'said'> {
+function whyNot(row: Record<string, string>, report: HeaderRow | undefined): Omit<NotJoined, 'filer' | 'id' | 'note'> {
   const id = row['id_340b']!;
   if (row['in_list'] !== 'yes') {
     const near = reportOf(row['grant_number_of_ids_that_begin_the_same']!);
@@ -120,20 +123,20 @@ export function ohioGrants(): { centers: Center[]; notJoined: NotJoined[]; noWor
     const [id, grant] = [row['id_340b']!, row['grant_number']!];
     const report = grant === '' ? undefined : reportOf(grant);
     if (!report || report.state !== 'OH') {
-      notJoined.push({ filer, id, ...whyNot(row, report) });
+      notJoined.push({ filer, id, note: notCounted(filer), ...whyNot(row, report) });
       continue;
     }
     if (used.has(grant)) throw new Error(`Ohio grants: ${grant} joins both ${used.get(grant)} and ${filer.id}`);
     used.set(grant, filer.id);
     const costCells = COST_LINES.map((c) => readCell(filer.view.cell('costs', c.line))).flatMap((c) => (c.kind === 'figure' && c.value !== 0n ? [c.value] : []));
-    const [left, costs, grants] = [filer.money.less, sum(costCells), grantCell(report, ALL_GRANTS)];
+    const [left, costs, grants] = [filer.money.left, sum(costCells), grantCell(report, ALL_GRANTS)];
     const after = left - costs;
     centers.push({
       filer, id, grant, report, left, costs, costLines: costCells.length, after, grants,
       programGrant: grantCell(report, PROGRAM_GRANT),
       compared: after > grants ? 'more-after' : left > grants ? 'more-before' : 'not-more',
       // A sheet of words does not bear on the amounts; another filled copy of the template does.
-      note: otherSheetsOf(filer.view.filing.sourceFile)?.hold === 'copies' ? sheetNote(filer.view) : '',
+      note: [notCounted(filer), otherSheetsOf(filer.view.filing.sourceFile)?.hold === 'copies' ? sheetNote(filer.view) : ''].filter((t) => t !== '').join(' '),
     });
   }
   const noWorkbook = reports.filter((h) => h.state === 'OH' && !used.has(plain(h.grant))).sort((a, b) => a.name.localeCompare(b.name, 'en'));
@@ -156,7 +159,7 @@ export function largest(): Center {
   return found;
 }
 export const moreThanGrants = (centers: readonly Center[]): Center[] => centers.filter((c) => c.left > c.grants);
-export const totals = (centers: readonly Center[]) => ({ left: less(centers.map((c) => c.filer)), costs: sum(centers.map((c) => c.costs)), grants: sum(centers.map((c) => c.grants)) });
+export const totals = (centers: readonly Center[]) => ({ left: leftOf(centers.map((c) => c.filer)), costs: sum(centers.map((c) => c.costs)), grants: sum(centers.map((c) => c.grants)) });
 
 /** The steps of the comparison, from nothing left to twice the grants or more. Each center is in one of them. */
 export const BANDS: ReadonlyArray<{ label: string; holds: (amount: bigint, grants: bigint) => boolean }> = [
@@ -183,9 +186,9 @@ export const GRANT_COLUMNS: ReadonlyArray<{ key: string; holds: string; value: (
   { key: 'filer', holds: "The filer's name in HRSA's list, or its ID.", value: (r) => r.filer.name },
   { key: 'joined', holds: 'yes where one report to HRSA has the same grant number.', value: (r) => (r.center ? 'yes' : 'no') },
   { key: 'grant_number', holds: 'The federal grant number both records share. Empty where nothing was joined.', value: (r) => r.center?.grant ?? '' },
-  { key: 'payments', holds: 'Payments received for 340B drugs, in dollars.', value: (r) => amount(r.filer.money.paid) },
+  { key: 'payments', holds: 'Payments received for 340B drugs, in dollars. A drug table with one side missing is not in it.', value: (r) => amount(r.filer.money.paid) },
   { key: 'drug_cost', holds: 'Acquisition cost of those drugs.', value: (r) => amount(r.filer.money.cost) },
-  { key: 'payments_less_drug_cost', holds: 'The first amount less the second.', value: (r) => amount(r.filer.money.less) },
+  { key: 'payments_less_drug_cost', holds: 'The first amount less the second.', value: (r) => amount(r.filer.money.left) },
   { key: 'program_costs', holds: `The costs of running the program in the workbook, added: ${COST_LINES.map((c) => c.label).join(', ')}. Empty where the workbook gives none.`, value: (r) => (r.center && r.center.costLines > 0 ? amount(r.center.costs) : '') },
   { key: 'after_program_costs', holds: 'What is left when those costs are taken out too.', value: (r) => (r.center ? amount(r.center.after) : '') },
   { key: 'health_center_grants', holds: 'All health center grants, from line 1 of Table 9E as reported to HRSA.', value: (r) => (r.center ? amount(r.center.grants) : '') },
@@ -197,7 +200,7 @@ export const GRANT_COLUMNS: ReadonlyArray<{ key: string; holds: string; value: (
 ];
 export function healthCentersCsv(): string {
   const { centers, notJoined } = ohioGrants();
-  const byId = new Map([...centers.map((c): [string, CsvRow] => [c.filer.id, { filer: c.filer, id: c.id, center: c, said: c.note }]), ...notJoined.map((n): [string, CsvRow] => [n.filer.id, { filer: n.filer, id: n.id, said: n.said }])]);
+  const byId = new Map([...centers.map((c): [string, CsvRow] => [c.filer.id, { filer: c.filer, id: c.id, center: c, said: c.note }]), ...notJoined.map((n): [string, CsvRow] => [n.filer.id, { filer: n.filer, id: n.id, said: [n.said, n.note].filter((t) => t !== '').join(' ') }])]);
   const rows = filers().flatMap((f) => byId.get(f.id) ?? []);
   return toCsv(GRANT_COLUMNS.map((c) => c.key), rows.map((r) => GRANT_COLUMNS.map((c) => c.value(r))));
 }

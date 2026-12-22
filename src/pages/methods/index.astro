@@ -21,10 +21,10 @@ import { FRONT, OTHERS, PIECES } from '../../lib/ai-section';
 import { countedWorkbooks } from '../../lib/workbook-totals';
 import { payerSplits, saysSplit, stateRatios } from '../../lib/workbook-split';
 import { replacedTotals } from '../../lib/ohio-money';
-import { aboveZero, dollars, estimates, filers as ohioFilers, sum } from '../../lib/ohio-accounting';
+import { dollars, estimates, filers as ohioFilers, sum } from '../../lib/ohio-accounting';
 import { LARGEST_NAME, listDay, ohioGrants } from '../../lib/ohio-grants';
 import { ACCOUNTING_PATH, HEALTH_CENTERS_PATH, MONEY_PATH } from '../../lib/ohio-pages';
-import { MIN_PRESCRIPTIONS, bridge, filerWays } from '../../lib/ohio-ways';
+import { MIN_PRESCRIPTIONS, filerWays, tablesThat } from '../../lib/ohio-ways';
 import { totalsViewFor } from '../../lib/data';
 
 const medicaid = medicaidCounts();
@@ -141,8 +141,9 @@ const side = {
   ],
 };
 const ohioCenters = ohioGrants().centers;
-const ohioSteps = bridge(filerWays());
-const ohioEstimates = estimates(aboveZero(ohioFilers()));
+const [ohioCostOnly, ohioPaymentsOnly] = [tablesThat(filerWays(), 'cost only'), tablesThat(filerWays(), 'payments only')];
+const ohioAdded = filerWays().flatMap((r) => (r.added ? [r.added] : []));
+const ohioEstimates = estimates(ohioFilers());
 ---
 
 <KPage
@@ -217,13 +218,19 @@ const ohioEstimates = estimates(aboveZero(ohioFilers()));
     <div class="k-prose">
       <h3 id="ohio-money">Payments less drug cost</h3>
       <p>
-        An Ohio workbook has three drug tables: dispensed in house, dispensed through contract pharmacies, and administered. ClinX adds the payments in the three and takes away the acquisition cost in the three. What is left still has to cover staff, pharmacy and administrator fees, and care, so it is not profit. Nor is it the 340B discount, which the workbook does not ask for.
+        An Ohio workbook has three drug tables: dispensed in house, dispensed through contract pharmacies, and administered. A table counts when it gives both an acquisition cost and payments above 0. ClinX adds the payments of the tables that count and takes away their cost. What is left still has to cover staff, pharmacy and administrator fees, and care, so it is not profit. Nor is it the 340B discount, which the workbook does not ask for.
+      </p>
+      <p>
+        Every Ohio page that says what was left after drug costs uses this rule. The <a href="/scorecard/oh/">Ohio page</a> itself adds the Total cells as filed. {ohioCostOnly.length} tables have only a cost, which may mean that nothing was paid or that a cell was left empty, and {ohioPaymentsOnly.length} have only payments. Neither kind is counted.
       </p>
       <p>
         A table's own Total cell is used as filed, even where the payer cells beside it add to something else. In {unfilled.tables} tables of {unfilled.workbooks} workbooks that cell was never filled in: it holds 0, or an error, or nothing, while the rows it should add hold figures. ClinX adds those rows instead. {unfilled.administered} of the {unfilled.tables} are payments on drugs administered, where the rows are the actual and the estimated payments.
       </p>
       <p>
-        For drugs administered the form takes a filer's own estimate of its payments, on a row beside the actual ones, and its total adds both. {ohioEstimates.filers} filers with more payments than cost used that row. It holds {dollars(ohioEstimates.total)}, or {ohioEstimates.ofClinic.shown} of what they reported for these drugs.
+        The contract pharmacy table has a column for sales whose payer is not known, headed Indeterminate. The form's total adds the five payer columns and not this one. ClinX adds it when it holds a cost and payments, the total equals the five payer columns to the cent, and the column does not repeat the total. That is so in {ohioAdded.length} workbooks and comes to {dollars(sum(ohioAdded.map((a) => a.paid - a.cost)))}.
+      </p>
+      <p>
+        For drugs administered the form takes a filer's own estimate of its payments, on a row beside the actual ones, and its total adds both. {ohioEstimates.filers} filers used that row in a table that counts. It holds {dollars(ohioEstimates.total)}, or {ohioEstimates.ofClinic.shown} of what they reported for these drugs.
       </p>
       <h3 id="ohio-split">One ratio in every payer column</h3>
       <p>
@@ -237,10 +244,7 @@ const ohioEstimates = estimates(aboveZero(ohioFilers()));
       </p>
       <h3 id="ohio-ways">Which way the money came in</h3>
       <p>
-        <a href={MONEY_PATH}>Where does the money come in?</a> keeps the three drug tables of a workbook apart. A table counts when it gives both an acquisition cost and payments above 0. {ohioSteps.costOnly.count} tables have only a cost, which may mean that nothing was paid or that a cell was left empty, and {ohioSteps.paymentsOnly.count} have only payments. Neither kind is added.
-      </p>
-      <p>
-        The contract pharmacy table has a column for sales whose payer is not known, headed Indeterminate. The form's total adds the five payer columns and not this one. ClinX adds it when it holds a cost and payments, the total equals the five payer columns to the cent, and the column does not repeat the total. That is so in {ohioSteps.indeterminate.count} workbooks and comes to {dollars(ohioSteps.indeterminate.amount)}. The other Ohio pages use the total alone.
+        <a href={MONEY_PATH}>Where does the money come in?</a> keeps the three drug tables of a workbook apart. What each one left follows the rule under <a href="#ohio-money">Payments less drug cost</a>.
       </p>
       <p>
         Fees are the workbook's lines for payments to contract pharmacies and to 340B third-party administrators, set against contract pharmacy payments less drug cost. A filer counts when the first line holds an amount and the drugs left something. For each prescription, the fee is divided by the 340B prescriptions of the contract pharmacy table.
@@ -278,7 +282,7 @@ const ohioEstimates = estimates(aboveZero(ohioFilers()));
         The grants are line 1 of Table 9E in the report. It adds the yearly program grant, building grants and COVID-19 money. Line 1g holds the program grant alone, {dollars(sum(ohioCenters.map((c) => c.programGrant)))} at the {ohioCenters.length} centers. Set beside that line, the 340B amount is larger at {ohioCenters.filter((c) => c.left > c.programGrant).length} centers, and at {ohioCenters.filter((c) => c.after > c.programGrant).length} once program costs are taken out.
       </p>
       <p>
-        Program costs are the workbook's eight cost lines, added. A cell with words or with nothing in it adds nothing. The 340B amount follows the rule under <a href="#ohio-money">Payments less drug cost</a>. The sums are given a second time without {LARGEST_NAME}, whose 340B amount is larger than any other center's.
+        Program costs are the workbook's eight cost lines, added. A cell with words or with nothing in it adds nothing. The 340B amount is payments less drug cost, by the <a href="#ohio-money">rule for every Ohio page</a>. The sums are given a second time without {LARGEST_NAME}, whose 340B amount is larger than any other center's.
       </p>
     </div>
   </KSection>

@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import answersCsv from '../src/data/ohio-accounting/answers.csv?raw';
 import { parseCsv } from '../src/lib/csv';
-import { LARGEST, dollars } from '../src/lib/ohio-accounting';
+import { LARGEST, PRISONS, dollars, estimated, estimates, filers, share } from '../src/lib/ohio-accounting';
 import {
-  MONEY_COLUMNS, MONEY_CSV, besideCommercial, bridge, clinicEstimates, feeLists, feeSummary, filerWays, inGroup, inLargestSystem, isLargest, mainWay, moneyCsv, partWay, sameInBoth, tablesThat, waysOf, withEstimate,
+  MONEY_COLUMNS, MONEY_CSV, besideCommercial, feeLists, feeShare, feeSummary, filerWays, halfEstimates, inGroup, inLargestSystem, isLargest, mainWay, moneyCsv, partWay, payerTotals, sameInBoth, tablesThat, waysOf, withEstimate,
   type FilerWays,
 } from '../src/lib/ohio-ways';
-import { administered, contract, inHouse, num, table } from './ohio-recount';
+import { PAYERS, WAY_IDS as IDS, indeterminate, n, num, recount, table, type Way } from './ohio-recount';
 
 /**
  * Where Ohio's 340B money comes in. Each figure of the page is counted a second time here: from the dataset's own
@@ -17,34 +17,10 @@ const counted = all.filter((r) => r.counted);
 
 // ---- The second count ----
 const answers = parseCsv(answersCsv);
-const PAYERS = ['commercial', 'medicare', 'medicaid', 'other_third_party', 'uninsured'];
-const n = (id: string, schedule: string, line: string): number => num(`${id}|${schedule}|${line}`) ?? 0;
-/** The Indeterminate column of the contract pharmacy table, where the form's total is the five payers without it. */
-function indeterminate(id: string): { cost: number; paid: number; count: number } | null {
-  const [cost, paid] = ['contract_acquisition_cost', 'contract_payments_received'].map((s) => {
-    const [own, total] = [n(id, s, 'indeterminate'), n(id, s, 'total')];
-    const five = PAYERS.reduce((a, p) => a + n(id, s, p), 0);
-    return own > 0 && total !== 0 && Math.abs(five - total) < 0.005 && Math.abs(own - total) >= 1 ? own : 0;
-  }) as [number, number];
-  return cost > 0 && paid > 0 ? { cost, paid, count: n(id, 'contract_rx_340b', 'indeterminate') } : null;
-}
-type Way = 'in-house' | 'contract' | 'administered';
-const TABLES: Record<Way, [string, string]> = {
-  'in-house': ['in_house_acquisition_cost', 'in_house_payments_received'],
-  contract: ['contract_acquisition_cost', 'contract_payments_received'],
-  administered: ['administered_acquisition_cost', 'administered_payments_total'],
-};
-const IDS: Way[] = ['in-house', 'contract', 'administered'];
 const again = answers.map((r) => {
   const id = r['filing_id']!;
-  const extra = indeterminate(id);
-  const ways = Object.fromEntries(IDS.map((w) => {
-    const add = w === 'contract' && extra ? extra : { cost: 0, paid: 0 };
-    const [cost, paid] = [table(id, TABLES[w][0]) + add.cost, table(id, TABLES[w][1]) + add.paid];
-    return [w, { cost, paid, counts: cost > 0 && paid > 0, left: cost > 0 && paid > 0 ? paid - cost : 0 }];
-  })) as Record<Way, { cost: number; paid: number; counts: boolean; left: number }>;
   const group = /^oh-2025-(dsh|cah|rrc|sch|ped)/.test(id) ? 'hospital' : /^oh-2025-(ch\d|chc|fqhcla)/.test(id) ? 'health-center' : 'other';
-  return { id, extra, ways, group, estimate: n(id, 'administered_payments_estimated', 'total'), system: r['shared_text'] === 'Cleveland Clinic', counted: IDS.some((w) => ways[w].counts) };
+  return { ...recount(id), group, estimate: n(id, 'administered_payments_estimated', 'total'), system: r['shared_text'] === 'Cleveland Clinic' };
 });
 type Again = (typeof again)[number];
 const inAgain = again.filter((r) => r.counted);
@@ -68,7 +44,7 @@ describe('which way the money came in', () => {
       ['hospitals without the largest', (r) => r.filer.group === 'hospital' && !isLargest(r), (r) => r.group === 'hospital' && r.id !== LARGEST, 87, ['26.9%', '11.5%', '61.6%']],
       ['health centers', (r) => r.filer.group === 'health-center', (r) => r.group === 'health-center', 51, ['69.0%', '28.3%', '2.7%']],
       ['other grantees', (r) => r.filer.group === 'other', (r) => r.group === 'other', 45, ['40.2%', '59.1%', '0.7%']],
-      ['no estimate', (r) => !withEstimate(r), (r) => r.estimate === 0, 112, ['42.9%', '19.9%', '37.2%']],
+      ['hospitals with no estimate', (r) => r.filer.group === 'hospital' && !withEstimate(r), (r) => r.group === 'hospital' && r.estimate === 0, 26, ['38.6%', '16.2%', '45.1%']],
     ];
     for (const [name, a, b, filers, want] of lists) {
       expect([counted.filter(a).length, inAgain.filter(b).length], name).toEqual([filers, filers]);
@@ -82,15 +58,17 @@ describe('which way the money came in', () => {
   it('agrees with the plain reading wherever a filer fills both sides of its tables and leaves Indeterminate alone', () => {
     const plain = inAgain.filter((r) => !r.extra && IDS.every((w) => r.ways[w].counts || (r.ways[w].cost === 0 && r.ways[w].paid === 0)));
     expect(plain.length).toBeGreaterThan(140);
-    for (const r of plain) expect(add(IDS.map((w) => r.ways[w].left)), r.id).toBeCloseTo(inHouse(r.id) + contract(r.id) + administered(r.id), 1);
+    for (const r of plain) expect(add(IDS.map((w) => r.ways[w].left)), r.id).toBeCloseTo(add([['in_house_payments_received', 'in_house_acquisition_cost'], ['contract_payments_received', 'contract_acquisition_cost'], ['administered_payments_total', 'administered_acquisition_cost']].map(([paid, cost]) => table(r.id, paid!) - table(r.id, cost!))), 1);
   });
 
   it('counts the estimates and how far apart the hospitals are', () => {
-    const e = clinicEstimates(counted);
-    expect([e.filers, e.tables, e.share.shown, dollars(e.total)]).toEqual([71, 131, '62.1%', '$4,326,067,234.47']);
+    const e = estimates(counted.map((r) => r.filer));
+    expect([e.filers, e.ofClinic.shown, dollars(e.total)]).toEqual([71, '62.1%', '$4,326,067,234.47']);
     const mine = again.filter((r) => r.ways.administered.counts);
     expect(mine.filter((r) => r.estimate !== 0)).toHaveLength(71);
     expect(one((100 * add(mine.map((r) => r.estimate))) / add(mine.map((r) => r.ways.administered.paid)))).toBe('62.1%');
+    // Half of the estimates are the largest filer's.
+    expect([share(estimated(filers().find((f) => f.id === LARGEST)!), e.total).shown, one((100 * n(LARGEST, 'administered_payments_estimated', 'total')) / add(mine.map((r) => r.estimate)))]).toEqual(['50.3%', '50.3%']);
     const ratio = (r: Again): number => r.ways.administered.paid / r.ways.administered.cost;
     const hospitals = mine.filter((r) => r.group === 'hospital');
     expect([hospitals.length, median(hospitals.map(ratio)).toFixed(2), ratio(mine.find((r) => r.id === LARGEST)!).toFixed(2)]).toEqual([83, '2.10', '9.26']);
@@ -104,25 +82,29 @@ describe('which way the money came in', () => {
     }
   });
 
+  it('counts the hospitals whose clinic still brings the most if every estimate were half as large', () => {
+    const hospitals = inAgain.filter((r) => r.group === 'hospital');
+    const halved = hospitals.filter((r) => {
+      const of = (w: Way): number => (r.ways[w].counts ? r.ways[w].left - (w === 'administered' ? r.estimate / 2 : 0) : -Infinity);
+      return of('administered') > Math.max(of('in-house'), of('contract'));
+    });
+    expect([inGroup(counted, 'hospital').map(halfEstimates).filter((r) => mainWay(r) === 'administered').length, halved.length, hospitals.length]).toEqual([42, 42, 88]);
+  });
+
   it('adds the Indeterminate column at seven filers and nowhere else', () => {
     const want = ['ch052270', 'chc2657600', 'dsh360012', 'dsh360035', 'dsh360048', 'dsh360137', 'ped363302'].map((id) => `oh-2025-${id}`);
     expect(all.filter((r) => r.added).map((r) => r.filer.id).sort()).toEqual(want);
     expect(again.filter((r) => r.extra).map((r) => r.id).sort()).toEqual(want);
   });
 
-  it('counts the tables with one side missing, and the steps between the two totals', () => {
+  it('counts the tables with one side missing, and what the Indeterminate column adds', () => {
     const half = (keep: (w: { cost: number; paid: number }) => boolean) => again.flatMap((r) => IDS.filter((w) => !r.ways[w].counts && keep(r.ways[w])).map((w) => ({ r, w })));
     const [cost, paid] = [half((w) => w.cost !== 0), half((w) => w.cost === 0 && w.paid !== 0)];
     expect([tablesThat(all, 'cost only').length, tablesThat(all, 'payments only').length]).toEqual([25, 10]);
     expect([cost.length, new Set(cost.map((t) => t.r.id)).size, paid.length]).toEqual([25, 21, 10]);
-    const steps = bridge(all);
-    expect([steps.accounting.count, steps.below.count, steps.indeterminate.count]).toEqual([170, 30, 7]);
-    expect(dollars(steps.costOnly.amount)).toBe('$107,365,276.95');
-    expect(add(cost.map((t) => t.r.ways[t.w].cost - t.r.ways[t.w].paid))).toBeCloseTo(107365276.95, 1);
-    expect(dollars(steps.paymentsOnly.amount)).toBe('-$1,489,852.57');
+    expect(add(cost.map((t) => t.r.ways[t.w].cost))).toBeCloseTo(107365276.95, 1);
     expect(add(paid.map((t) => t.r.ways[t.w].paid))).toBeCloseTo(1489852.57, 1);
     expect(add(again.map((r) => (r.extra ? r.extra.paid - r.extra.cost : 0)))).toBeCloseTo(28959392.1, 1);
-    expect(dollars(steps.indeterminate.amount)).toBe('$28,959,392.10');
   });
 
   it('finds the filers whose own pharmacy and clinic tables are the same', () => {
@@ -166,6 +148,9 @@ describe('what contract pharmacies and administrators were paid', () => {
     expect([rows.filter((r) => r.administrators > 0).length, rows.filter((r) => r.pharmacies > r.left).length]).toEqual([82, 7]);
     const s = feeSummary(lists.paying);
     expect([s.withAdministrator, s.more]).toEqual([82, 7]);
+    // The two together, at the filers that give both amounts: not the sum of the two middles.
+    const both = rows.filter((r) => r.administrators > 0);
+    expect([one(s.both!.middle), one(median(both.map((r) => (100 * (r.pharmacies + r.administrators)) / r.left)))]).toEqual(['38.2%', '38.2%']);
   });
 
   it('shows how much two hospitals move the sum', () => {
@@ -174,6 +159,7 @@ describe('what contract pharmacies and administrators were paid', () => {
     const rest = rows.filter((r) => !big.includes(r));
     const part = (list: typeof rows): string => one((100 * add(list.map((r) => r.pharmacies))) / add(list.map((r) => r.left)));
     expect([one((100 * add(big.map((r) => r.left))) / add(rows.map((r) => r.left))), part(big), part(rest)]).toEqual(['36.3%', '1.5%', '24.7%']);
+    expect(big.map((r) => [part([r]), feeShare(all.find((x) => x.filer.id === r.r.id)!, 'contract_pharmacies')!.shown])).toEqual([['0.7%', '0.7%'], ['3.8%', '3.8%']]);
   });
 
   it('gives the amounts for each prescription, counted twice', () => {
@@ -191,6 +177,8 @@ describe('what contract pharmacies and administrators were paid', () => {
 });
 
 describe('the uninsured column beside the commercial one', () => {
+  /** One payer's cell of a table, or its eleven cells in the workbook that gives each pharmacy a block of its own. */
+  const cellsOf = (id: string, schedule: string, payer: string): number => n(id, schedule, payer) + add(Array.from({ length: 11 }, (_, i) => n(id, schedule, `pharmacy_${i + 1}_${payer}`)));
   const column = (id: string, way: 'in_house' | 'contract', payer: string) => {
     const [count, cost, paid] = [n(id, `${way}_rx_340b`, payer), n(id, `${way}_acquisition_cost`, payer), num(`${id}|${way}_payments_received|${payer}`)];
     return count >= 100 && cost > 0 && paid !== null ? { count, cost: cost / count, paid: paid / count, over: (paid - cost) / count, ratio: paid / cost } : null;
@@ -227,6 +215,22 @@ describe('the uninsured column beside the commercial one', () => {
     const mine = count('in_house').pairs;
     const of = (group: string): string[] => { const list = mine.filter((x) => x.r.group === group); return [String(list.length), median(list.map((x) => x.u.over)).toFixed(2), median(list.map((x) => x.c.over)).toFixed(2)]; };
     expect([of('hospital'), of('health-center')]).toEqual([['23', '7.35', '31.06'], ['33', '7.02', '74.94']]);
+    const { pairs, middle } = besideCommercial(all, 'in-house');
+    const each1 = (group: string): string[] => (['uninsured', 'commercial'] as const).map((p) => middle((r) => r[p].ratio, pairs.filter((r) => r.row.filer.group === group)).toFixed(2));
+    const again1 = (group: string): string[] => { const list = mine.filter((x) => x.r.group === group); return [median(list.map((x) => x.u.ratio)).toFixed(2), median(list.map((x) => x.c.ratio)).toFixed(2)]; };
+    expect([each1('health-center'), each1('hospital')]).toEqual([['2.29', '2.27'], ['2.46', '3.00']]);
+    expect([again1('health-center'), again1('hospital')]).toEqual([['2.29', '2.27'], ['2.46', '3.00']]);
+    expect([mine.filter((x) => x.u.ratio <= x.c.ratio / 2).length, mine.filter((x) => x.u.ratio >= 2 * x.c.ratio).length, pairs.filter((r) => r.uninsured.ratio * 2 <= r.commercial.ratio).length, pairs.filter((r) => r.uninsured.ratio >= r.commercial.ratio * 2).length]).toEqual([11, 12, 11, 12]);
+  });
+
+  it('gives the Ohio page’s two ratios and the prison agency’s part of the first, counted twice', () => {
+    const of = (payer: string, list = again) => ['cost', 'paid'].map((side) => add(list.flatMap((r) => [`in_house_${side === 'cost' ? 'acquisition_cost' : 'payments_received'}`, `contract_${side === 'cost' ? 'acquisition_cost' : 'payments_received'}`, side === 'cost' ? 'administered_acquisition_cost' : 'administered_payments_total'].map((s) => cellsOf(r.id, s, payer))))) as [number, number];
+    const [u, c, prisons] = [of('uninsured'), of('commercial'), of('uninsured', again.filter((r) => r.id === PRISONS))];
+    expect([u[1] / u[0], c[1] / c[0]].map((v) => v.toFixed(2))).toEqual(['1.12', '2.78']);
+    expect([payerTotals('uninsured'), payerTotals('commercial')].map((p) => p.ratio.toFixed(2))).toEqual(['1.12', '2.78']);
+    expect([prisons[0], prisons[1], one((100 * prisons[0]) / u[0])]).toEqual([28127964.68, 0, '34.2%']);
+    const site1 = payerTotals('uninsured', filers().filter((f) => f.id === PRISONS));
+    expect([dollars(site1.cost), site1.paid, share(site1.cost, payerTotals('uninsured').cost).shown]).toEqual(['$28,127,964.68', 0n, '34.2%']);
   });
 });
 

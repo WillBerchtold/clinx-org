@@ -323,6 +323,20 @@
       "text": "Own pharmacies, contract pharmacies and clinic drugs: what each left after drug costs, and what went to pharmacies and administrators.",
       "source": "src/lib/ohio-pages.ts; src/lib/ohio-ways.ts",
       "check": "The page it links, /scorecard/oh/money/, gives the three amounts and the fees for 239 filers."
+    },
+    {
+      "id": "C47",
+      "page": "/scorecard/oh/",
+      "text": "Do not subtract one total from the other. In 51 tables the payments total is 0 beside a cost. Where a cost and payments are both given, $7.03 billion was left after drug costs, at 184 filers:",
+      "source": "src/data/dataset/line_items.csv, through src/lib/ohio-money.ts",
+      "check": "The 51 are the tables of the head's first card. $7,029,851,171.26 at the filers with a table that counts, by the rule every Ohio page uses. tests/ohio-money.test.ts counts it a second time from the saved cells with ordinary numbers (tests/ohio-recount.ts)."
+    },
+    {
+      "id": "C48",
+      "page": "/scorecard/oh/",
+      "text": "The uninsured row holds $28,127,964.68 of drug cost from the state prison agency, which reports no payments for it.",
+      "source": "src/data/dataset/line_items.csv, oh-2025-std43223, the uninsured cells of the three drug tables; payerTotals in src/lib/ohio-ways.ts",
+      "check": "That is 34.2% of the row's $82,352,421.14. The build stops if the agency's payments are no longer 0. tests/ohio-ways.test.ts counts it a second time from the saved cells with ordinary numbers (tests/ohio-recount.ts)."
     }
   ]
 }

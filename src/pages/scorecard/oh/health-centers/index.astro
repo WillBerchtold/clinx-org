@@ -15,7 +15,7 @@ import KDownloads from '../../../../components/kit/KDownloads.astro';
 import ScorecardSide from '../../../../components/scorecard/ScorecardSide.astro';
 import type { Cell } from '../../../../lib/kit';
 import { centerPath } from '../../../../lib/hc-records';
-import { channelShares, dollars, middle, millions, cents, workbooksSource } from '../../../../lib/ohio-accounting';
+import { cents, dollars, middle, millions, share, sum, workbooksSource } from '../../../../lib/ohio-accounting';
 import { BANDS, COMPARED, GRANT_COLUMNS, HEALTH_CENTERS_CSV, LARGEST_NAME, YEAR, largest, listDay, listSource, moreThanGrants, ohioGrants, reportsSource, totals, type Center } from '../../../../lib/ohio-grants';
 import { HEALTH_CENTERS_PATH, MONEY_PATH } from '../../../../lib/ohio-pages';
 import { scaledToText } from '../../../../lib/workbook-totals';
@@ -53,8 +53,8 @@ const noCosts = centers.filter((c) => c.costLines === 0);
 
 // ---- What sets the two groups apart ----
 const middleOf = (list: readonly Center[], of: (c: Center) => bigint): string => cents(middle(list.map((c) => Number(scaledToText(of(c))))));
-const ownShare = (list: readonly Center[]): string => channelShares(list.map((c) => c.filer)).by['in-house'].shown;
-const hasOwn = (c: Center): boolean => c.filer.money.channels['in-house'].paid.value > 0n;
+const ownShare = (list: readonly Center[]): string => share(sum(list.map((c) => c.filer.money.ways['in-house'].left)), totals(list).left).shown;
+const hasOwn = (c: Center): boolean => c.filer.money.ways['in-house'].paid > 0n;
 const groupRows = [
   { label: 'More than the grants', list: more },
   { label: `The same, without ${LARGEST_NAME}`, list: rest(more) },
@@ -81,9 +81,9 @@ const centerFacets = centers.map((c) => ({ compared: c.compared }));
 // ---- The workbooks and reports that were not joined ----
 const lookAlikes = notJoined.filter((n) => n.why === 'look-alike');
 const notJoinedRows = notJoined.map((n): Record<string, Cell> => ({
-  name: { text: n.filer.name, href: n.filer.view.path, sub: n.filer.name === n.id ? '' : `340B ID ${n.id}` },
+  name: { text: n.filer.name, href: n.filer.view.path, sub: [n.filer.name === n.id ? '' : `340B ID ${n.id}${n.note === '' ? '' : '.'}`, n.note].filter((t) => t !== '').join(' ') },
   why: n.why === 'look-alike' ? 'A look-alike' : n.said,
-  left: amount(n.filer.money.less),
+  left: amount(n.filer.money.left),
 }));
 const noWorkbookRows = noWorkbook.map((h): Record<string, Cell> => ({ name: { text: h.name, href: centerPath(h.key, YEAR) }, grant: { text: h.grant, mono: true } }));
 const unlisted = notJoined.filter((n) => n.why === 'not in list');
@@ -142,7 +142,7 @@ const parts = [
   <KSection id="amounts" title="What the amounts are">
     <KFacts
       rows={[
-        { label: 'The 340B amount', value: "What the center was paid for its 340B drugs in calendar year 2025, less what it paid for them. Both are in the workbook it filed with Ohio. It is not the 340B discount, which the workbook does not ask for." },
+        { label: 'The 340B amount', value: "What the center was paid for its 340B drugs in calendar year 2025, less what it paid for them. Both are in the workbook it filed with Ohio. A drug table that gives only one of the two is not counted, and the center's row says so. It is not the 340B discount, which the workbook does not ask for." },
         { label: 'Program costs', value: `The workbook has eight lines for the cost of running the program: contract pharmacies, administrators, consultants, software, staff and others. The centers put ${dollars(sums.costs)} on them. ${noCosts.length === 1 ? 'One center gives none.' : `${noCosts.length} centers give none.`} The form does not ask there for doctors, nurses or patient care.` },
         { label: 'Health center grants', value: "Line 1 of Table 9E in the center's report to HRSA. It holds the yearly program grant, building grants and COVID-19 money. It leaves out state and local grants, and other federal grants." },
       ]}

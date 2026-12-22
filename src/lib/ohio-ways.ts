@@ -1,23 +1,16 @@
 /**
  * Where Ohio's 340B money comes in: payments less drug cost by the way a drug reached the patient, what contract
  * pharmacies and administrators were paid out of it, and the uninsured column beside the commercial one.
- *
- * In plain words, the rule for an amount on this page:
- *  1. A drug table counts when it gives both a cost and payments above 0. With only one of the two there is nothing
- *     to subtract, and a cost with no payments may be a cell left empty.
- *  2. A table's total is the one ohio-money.ts reads.
- *  3. The form's total for contract pharmacies adds five payer columns and leaves the Indeterminate column out.
- *     Where a filer filled that column for cost and for payments, and the total does leave it out, it is added. A
- *     column that repeats the total is not.
- * Every amount is added from the dataset when the site is built, exactly (see workbook-totals.ts).
+ * The rule for an amount is in ohio-money.ts, for this page and for every other. Every amount is added from the dataset
+ * when the site is built, exactly (see workbook-totals.ts).
  */
 import { toCsv } from './drug-groups';
-import { LARGEST, PRISONS, estimated, filers, share, sum, type Filer, type GroupId } from './ohio-accounting';
-import type { MoneyChannel } from './ohio-money';
+import { LARGEST, PRISONS, dollars, estimated, filers, share, sum, type Filer, type GroupId } from './ohio-accounting';
+import type { FilerMoney, MoneyChannel, Way, WayState } from './ohio-money';
 import { SITE_URL } from './site';
 import { roundDecimal } from './workbook';
 import { payerSplits } from './workbook-split';
-import { SUM_SCALE, blocksOf, indeterminateInTotal, readCell, scaledToText } from './workbook-totals';
+import { CHANNELS, SUM_SCALE, blocksOf, readCell, scaledToText, sumCells } from './workbook-totals';
 
 export const MONEY_CSV = '/data/ohio-340b-money-2025.csv';
 const UNIT = 10n ** BigInt(SUM_SCALE);
@@ -29,62 +22,17 @@ export const WAYS: ReadonlyArray<{ id: MoneyChannel; label: string }> = [
   { id: 'administered', label: 'Clinic' },
 ];
 
-export type WayState = 'counted' | 'cost only' | 'payments only' | 'none';
-export interface Way {
-  cost: bigint;
-  paid: bigint;
-  /** Payments less cost of a table that counts; 0 for one that does not. */
-  left: bigint;
-  state: WayState;
-}
-export interface FilerWays {
-  filer: Filer;
-  ways: Record<MoneyChannel, Way>;
-  /** The tables that count, added. */
-  left: bigint;
-  counted: boolean;
-  /** What the Indeterminate column added to the contract pharmacy table. Null when nothing was added. */
-  added: { cost: bigint; paid: bigint; prescriptions: bigint } | null;
-}
+/** A filer beside its three ways and what they left (ohio-money.ts). */
+export interface FilerWays extends FilerMoney { filer: Filer }
 
 const figure = (f: Filer, schedule: string, line: string): bigint | null => {
   const read = readCell(f.view.cell(schedule, line));
   return read.kind === 'figure' ? read.value : null;
 };
 
-/** The Indeterminate column of a contract pharmacy table, when the form's own total leaves it out. */
-export function indeterminateLeftOut(f: Filer): FilerWays['added'] {
-  const [costs, payments] = ['contract_acquisition_cost', 'contract_payments_received'] as const;
-  const out = [costs, payments].map((schedule) => {
-    const [own, total] = [figure(f, schedule, 'indeterminate'), figure(f, schedule, 'total')];
-    if (own === null || total === null || own <= 0n || total === 0n || indeterminateInTotal(f.view, schedule) !== 'left out') return null;
-    // A column within a dollar of the total repeats it.
-    const gap = own > total ? own - total : total - own;
-    return gap < UNIT ? null : own;
-  });
-  const [cost, paid] = out;
-  return cost && paid ? { cost, paid, prescriptions: figure(f, 'contract_rx_340b', 'indeterminate') ?? 0n } : null;
-}
-
-function wayOf(cost: bigint, paid: bigint): Way {
-  const state: WayState = cost > 0n && paid > 0n ? 'counted' : cost !== 0n ? 'cost only' : paid !== 0n ? 'payments only' : 'none';
-  return { cost, paid, left: state === 'counted' ? paid - cost : 0n, state };
-}
-
 let cached: FilerWays[] | null = null;
 /** Every filer, by name, with its three ways. */
-export function filerWays(): FilerWays[] {
-  cached ??= filers().map((filer) => {
-    const added = indeterminateLeftOut(filer);
-    const ways = Object.fromEntries(WAYS.map(({ id }) => {
-      const { cost, paid } = filer.money.channels[id];
-      const more = id === 'contract' && added ? added : { cost: 0n, paid: 0n };
-      return [id, wayOf(cost.value + more.cost, paid.value + more.paid)];
-    })) as Record<MoneyChannel, Way>;
-    return { filer, ways, added, left: sum(Object.values(ways).map((w) => w.left)), counted: Object.values(ways).some((w) => w.state === 'counted') };
-  });
-  return cached;
-}
+export const filerWays = (): FilerWays[] => (cached ??= filers().map((filer) => ({ filer, ...filer.money })));
 
 export const inGroup = (list: readonly FilerWays[], id: GroupId): FilerWays[] => list.filter((r) => r.filer.group === id);
 /** The seven hospitals that filed Cleveland Clinic's one text, the largest filer among them. */
@@ -100,12 +48,6 @@ export function waysOf(list: readonly FilerWays[]) {
   };
   return { filers: list.length, total, by: { 'in-house': row('in-house'), contract: row('contract'), administered: row('administered') } };
 }
-/** Filers' own estimates of what they were paid for drugs given in the clinic, over the tables that count. */
-export function clinicEstimates(list: readonly FilerWays[]) {
-  const mine = list.filter((r) => r.ways.administered.state === 'counted');
-  const total = sum(mine.map((r) => estimated(r.filer)));
-  return { total, filers: mine.filter(withEstimate).length, tables: mine.length, share: share(total, sum(mine.map((r) => r.ways.administered.paid))) };
-}
 /** Filers whose own pharmacy table and clinic table hold the same cost and the same payments. Both tables count. */
 export const sameInBoth = (rows: readonly FilerWays[]): FilerWays[] =>
   rows.filter(({ ways: { 'in-house': own, administered: clinic } }) => own.state === 'counted' && clinic.state === 'counted' && own.cost === clinic.cost && own.paid === clinic.paid);
@@ -113,25 +55,26 @@ export const sameInBoth = (rows: readonly FilerWays[]): FilerWays[] =>
 /** The way that brought a filer the most. Null for a filer with no table that counts. */
 export const mainWay = (r: FilerWays): MoneyChannel | null =>
   WAYS.map((w) => w.id).filter((id) => r.ways[id].state === 'counted').reduce<MoneyChannel | null>((a, b) => (a === null || r.ways[b].left > r.ways[a].left ? b : a), null);
+/** The same filer with its estimates of clinic payments counted at half their size. */
+export const halfEstimates = (r: FilerWays): FilerWays => {
+  const clinic = r.ways.administered;
+  return clinic.state === 'counted' ? { ...r, ways: { ...r.ways, administered: { ...clinic, left: clinic.left - estimated(r.filer) / 2n } } } : r;
+};
 export const tablesThat = (list: readonly FilerWays[], state: WayState): { row: FilerWays; way: MoneyChannel }[] =>
   list.flatMap((row) => WAYS.filter((w) => row.ways[w.id].state === state).map((w) => ({ row, way: w.id })));
 
-/** From the total of the page on accountings to the total of this one, step by step. */
-export function bridge(list: readonly FilerWays[]) {
-  const up = list.filter((r) => r.filer.money.less > 0n);
-  const costOnly = tablesThat(list, 'cost only');
-  const paymentsOnly = tablesThat(list, 'payments only');
-  const of = (t: { row: FilerWays; way: MoneyChannel }): Way => t.row.ways[t.way];
-  const steps = {
-    accounting: { count: up.length, amount: sum(up.map((r) => r.filer.money.less)) },
-    below: { count: list.filter((r) => r.filer.money.less < 0n).length, amount: sum(list.filter((r) => r.filer.money.less < 0n).map((r) => r.filer.money.less)) },
-    indeterminate: { count: list.filter((r) => r.added).length, amount: sum(list.map((r) => (r.added ? r.added.paid - r.added.cost : 0n))) },
-    costOnly: { count: costOnly.length, amount: sum(costOnly.map((t) => of(t).cost - of(t).paid)) },
-    paymentsOnly: { count: paymentsOnly.length, amount: -sum(paymentsOnly.map((t) => of(t).paid - of(t).cost)) },
-  };
-  const total = sum(list.map((r) => r.left));
-  if (sum(Object.values(steps).map((s) => s.amount)) !== total) throw new Error('Ohio: the steps from one total to the other do not add up');
-  return { ...steps, total };
+const IN_TABLE: Record<MoneyChannel, string> = { 'in-house': 'own pharmacy', contract: 'contract pharmacy', administered: 'clinic' };
+/** What a filer's amount does not hold, because the other side of the table is missing. Empty for most filers. */
+export const notCounted = (f: Filer): string =>
+  WAYS.map((w) => ({ name: IN_TABLE[w.id], ...f.money.ways[w.id] })).flatMap((w) =>
+    w.state === 'cost only' ? [`Not counted: ${dollars(w.cost)} of ${w.name} drug cost with no payments.`]
+    : w.state === 'payments only' ? [`Not counted: ${dollars(w.paid)} of ${w.name} payments with no cost.`] : []).join(' ');
+
+/** Payments for each dollar of drug cost in one payer's column, over every workbook and all three ways, as the Ohio page adds them. */
+export function payerTotals(payer: string, list: readonly Filer[] = filers()) {
+  const of = (side: 'cost' | 'paid'): bigint => sumCells(list.map((f) => f.view), CHANNELS.map((c) => [c[side], payer] as const)).value;
+  const [cost, paid] = [of('cost'), of('paid')];
+  return { cost, paid, ratio: number(paid) / number(cost) };
 }
 
 // ---- Middles ----
@@ -191,7 +134,8 @@ export function feeSummary(rows: readonly FeeRow[]) {
     pharmacies: spread(rows.map((r) => (100 * number(r.toPharmacies)) / number(r.left))),
     administrators: spread(withAdministrator.map((r) => (100 * number(r.toAdministrators)) / number(r.left))),
     withAdministrator: withAdministrator.length,
-    both: spread(rows.map((r) => (100 * number(r.toPharmacies + r.toAdministrators)) / number(r.left))),
+    /** Pharmacies and administrators together, at the filers that give both amounts. */
+    both: spread(withAdministrator.map((r) => (100 * number(r.toPharmacies + r.toAdministrators)) / number(r.left))),
     more: rows.filter((r) => r.toPharmacies > r.left).length,
     each: {
       filers: enough.length,

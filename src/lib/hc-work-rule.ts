@@ -207,7 +207,7 @@ export function bites(s: StateStatus): string {
 const inWords = (code: string): string => (/^(District|Federated|Marshall|Northern|U\.S\.)/.test(placeName(code)) ? `the ${placeName(code)}` : placeName(code));
 
 /** What the pause does while it lasts: true before its first day, in it and after it. */
-const WHILE_PAUSED = 'While the pause lasts, no one there is turned down or loses Medicaid over the rule.';
+const WHILE_PAUSED = 'While the pause lasts, no one there is turned down or loses Medicaid over the rule. The state still checks each person, and can still end coverage for another reason, such as income or a renewal form not sent back.';
 
 /** Where a state stands and what that means for a person, in two to four sentences that name their day. */
 export function stateSentence(s: StateStatus): string {
@@ -239,7 +239,7 @@ export function stateSentence(s: StateStatus): string {
 function askedSentence(s: StateStatus): string {
   if (!s.asked) return '';
   return s.asked.start
-    ? `The state had also asked to start the rule on ${formatDay(s.asked.start)} instead of ${formatDay(ruleStatus().start).replace(/ \d{4}$/, '')}. ClinX found no approval that day.`
+    ? `The state had also asked to start the rule on ${formatDay(s.asked.start)} instead of ${formatDay(ruleStatus().start).replace(/ \d{4}$/, '')}. On ${formatDay(ruleStatus().checked)} ClinX had found no approval.`
     : 'The state had also asked to start the rule later. Its own page said the request had not yet been approved.';
 }
 /** What MACPAC's map says of a request to start later, for a place whose own request or approval is not already told. */

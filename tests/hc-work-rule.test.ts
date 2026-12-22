@@ -129,7 +129,7 @@ describe('where the rule stands', () => {
 
   it('says where each kind of place stood on the day it was checked', () => {
     expect(stateSentence(statusOf('IA'))).toMatch(/^As of 21 December 2026, adults in Iowa .* from 1 December 2026 /);
-    expect(stateSentence(statusOf('RI'))).toMatch(/^On 21 December 2026 Rhode Island was using the federal pause .* asked to start the rule on 1 April 2027 instead of 1 January\. ClinX found no approval that day\.$/);
+    expect(stateSentence(statusOf('RI'))).toMatch(/^On 21 December 2026 Rhode Island was using the federal pause .* asked to start the rule on 1 April 2027 instead of 1 January\. On 21 December 2026 ClinX had found no approval\.$/);
     expect(stateSentence(statusOf('NJ'))).toMatch(/asked to start the rule on 1 July 2027 instead of 1 January/);
     expect(stateSentence(statusOf('AZ'))).toMatch(/its own page said the request had not yet been approved/i);
     for (const code of ['VA', 'NH']) expect(stateSentence(statusOf(code)), code).toMatch(/planned to use the federal pause .*, subject to federal approval/);

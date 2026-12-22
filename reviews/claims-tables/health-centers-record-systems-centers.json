@@ -1,0 +1,46 @@
+{
+  "template": "health-centers/record-systems/centers/index",
+  "covers": [
+    "/health-centers/record-systems/centers/"
+  ],
+  "pages": [
+    "/health-centers/record-systems/centers/"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "page": "/health-centers/record-systems/centers/",
+      "text": "This list has the main record system each of 1,356 health centers named for 2025, beside the one it named for 2021.",
+      "source": "src/lib/hc-systems.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table HIT questions 1, 1a1, 1a2, 1b and 1c; Table 3B line 8 column d)",
+      "check": "One row for each report in the 2025 file. tests/hc-systems.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C2",
+      "page": "/health-centers/record-systems/centers/",
+      "text": "A different name in 2025 can be a new system, or an old one with a new owner. All but 4 also reported for 2021.",
+      "source": "src/lib/hc-systems.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table HIT questions 1, 1a1, 1a2, 1b and 1c; Table 3B line 8 column d)",
+      "check": "18 of the 261 health centers whose answer changed never said they had switched. 4 of the 1,356 have no report in the 2021 file; their rows say No report. tests/hc-systems.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C3",
+      "page": "/health-centers/record-systems/centers/",
+      "text": "The product name as the health center typed it, with extra spaces removed. Some typed a version or a certificate number",
+      "source": "src/lib/hc-systems.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table HIT questions 1, 1a1, 1a2, 1b and 1c; Table 3B line 8 column d)",
+      "check": "Question 1a2 as HRSA published it; only runs of spaces are printed as one. Rows such as “6.0.0209” hold a version and no name."
+    },
+    {
+      "id": "C4",
+      "page": "/health-centers/record-systems/centers/",
+      "text": "The company it picked from HRSA’s list, or Other, as named",
+      "source": "src/lib/hc-systems.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table HIT questions 1, 1a1, 1a2, 1b and 1c; Table 3B line 8 column d)",
+      "check": "Question 1a1, with the names typed after Other counted as the rule on the main page says."
+    },
+    {
+      "id": "C5",
+      "page": "/health-centers/record-systems/centers/",
+      "text": "HRSA’s form asks for one main system, so a second one is not shown. Epic through OCHIN is on its own line because OCHIN is a nonprofit network, not the company behind Epic.",
+      "source": "HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201 ; https://ochin.org/purpose/ ; https://ochin.org/network/",
+      "check": "Manual, Appendix D. OCHIN’s pages call it a national nonprofit and describe its network. Read 21 December 2026."
+    }
+  ]
+}

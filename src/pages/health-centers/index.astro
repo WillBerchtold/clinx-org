@@ -41,7 +41,7 @@ const parts = [
       ...c,
       anchor: c.id,
       say: c.id === 'areas' ? AREAS_SAY : c.say,
-      facts: c.id === 'grants' ? [...facts, { label: 'Files copied', value: days.grants }] : c.id === 'funding' ? [...facts, { label: 'Files of', value: days.funding }] : c.id === 'areas' ? [...facts, { label: 'Files of', value: days.areas }] : facts,
+      facts: c.id === 'grants' || c.id === 'systems' ? [...facts, { label: 'Files copied', value: days[c.id] }] : c.id === 'funding' ? [...facts, { label: 'Files of', value: days.funding }] : c.id === 'areas' ? [...facts, { label: 'Files of', value: days.areas }] : facts,
     };
   }),
   {
@@ -85,7 +85,7 @@ const medicareDay: Record<string, string> = {
   'measures.csv': costDay,
   'medicaid.csv': verified.length > 0 ? formatDay(verified[verified.length - 1]!) : costDay,
 };
-const groupDay: Record<string, string> = { records: days.records, grants: days.grants, funding: days.funding, areas: days.areas };
+const groupDay: Record<string, string> = { records: days.records, grants: days.grants, systems: days.systems, funding: days.funding, areas: days.areas };
 const groupNote: Record<string, string> = {
   records: `Report years ${partCards()[0]!.facts[1]!.value}. HRSA’s latest file was refreshed on ${days.records}.`,
   medicare: `The rate and the factors from CMS’s rules and files, the cost reports from CMS’s file retrieved on ${costDay}, and the Medicaid fields read from each state’s own documents. Each file is dated as the Medicare and Medicaid page dates it.`,
@@ -112,7 +112,7 @@ if (MEDICARE_DOWNLOADS.some((d) => !medicareDay[d.name])) throw new Error('A Med
     trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME }]}
     why="Public information about federally funded health centers, packaged from the files that federal agencies and states publish. Each part links to the files it came from."
     reader="Health center finance, grants and operations staff, and the state associations that work with health centers,"
-    use="use this page to reach a health center’s report, its federal grants by year, a funding date, a state’s shortage counts or work rule date, or Medicare’s base rate and the Medicaid fields read so far, and the files behind each."
+    use="use this page to reach a health center’s report, its federal grants by year, the record system it names, a funding date, a state’s shortage counts or work rule date, or Medicare’s base rate and the Medicaid fields read so far, and the files behind each."
   />
 
   <KSection id="parts" title="The parts" point="Each figure is read from ClinX’s dated copy of the files; the day is shown with each part.">

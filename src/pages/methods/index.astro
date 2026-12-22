@@ -127,6 +127,7 @@ const side = {
         { href: '#health-centers', label: 'How the pages are made' },
         { href: '#health-centers-records', label: 'The records' },
         { href: '#health-centers-grants', label: 'Federal grants' },
+        { href: '#health-centers-systems', label: 'Record systems' },
         { href: '#health-centers-funding', label: 'The funding calendar' },
         { href: '#health-centers-areas', label: 'The shortage areas' },
         { href: '#health-centers-medicare', label: 'Medicare and Medicaid' },
@@ -279,11 +280,18 @@ const ohioEstimates = estimates(aboveZero(ohioFilers()));
         The <a href={`${HC_HOME}records/`}>records</a> come from HRSA's yearly Uniform Data System workbooks for {recordYears}. ClinX keeps the rows of the listed health centers and the columns it knows. A value is the text HRSA published. HRSA's three marks are kept and shown in words: no entry, withheld because the number is small, and withheld to protect confidentiality. Text a health center typed into an "other" or "specify" column is not kept.
       </p>
       <p>
+        The <a href={`${HC_HOME}records/#cost`}>count of withheld cost tables</a> covers Table 8A. It counts a health center when every cell of that table carries HRSA's mark for confidential data. In some years HRSA also leaves the health center's name out of the withheld row, and those count the same. A table withheld only in part would stop the build.
+      </p>
+      <p>
         ClinX has one rule of its own. In a column that counts patients, a published whole number from 1 to 15 is withheld, and the page says "Withheld by ClinX".{readTwice ? ' Each workbook is read a second time after LibreOffice converts it to a CSV file, and the two reads are compared cell by cell. They agree on every cell.' : ''}
       </p>
       <h3 id="health-centers-grants">Federal grants</h3>
       <p>
         The <a href={`${HC_HOME}federal-grants/`}>federal grants pages</a> use the grant lines of Table 9E and the patient total of Table 3B in the same workbooks. ClinX calculates the totals, the changes and the dollars for each patient. A year is compared with another only at the health centers that reported in both, and only on a line that kept its meaning. In every report the total has to equal its parts, or the site is not built. A dash reads No entry and adds nothing, and an amount that HRSA's file writes as 1e+05 is written out. What those pages say about the law is read from the official texts, and the page gives the day.
+      </p>
+      <h3 id="health-centers-systems">Record systems</h3>
+      <p>
+        The <a href={`${HC_HOME}record-systems/`}>record systems pages</a> use the first question of the health information technology form in the same workbooks, with the patient total. A health center counts under the company it picked from HRSA's list. A name typed after Other counts with a company only if it holds that company's name, or a product name shown beside the company on those pages. Every other name stays as typed. An answer that is not on the list stops the build. ClinX calculates the counts, the shares and the changes, and the page prints the whole rule.
       </p>
       <h3 id="health-centers-funding">The funding calendar</h3>
       <p>

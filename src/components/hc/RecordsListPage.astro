@@ -4,8 +4,9 @@
  * state's list from the map.
  *
  * In plain words: every health center whose yearly reports to HRSA are on ClinX is in one list, A to Z.
- * The list stays closed until it is opened or searched. The map leads to the list of each state and
- * territory, and the same places are under it as a table. Nothing is ranked.
+ * The list stays closed until it is opened or searched, and a choice beside the search box keeps the
+ * health centers whose cost table HRSA withholds in its latest file. The map leads to the list of each
+ * state and territory, and the same places are under it as a table. Nothing is ranked.
  */
 import KPage from '../kit/KPage.astro';
 import KHead from '../kit/KHead.astro';
@@ -19,6 +20,7 @@ import KAtlasMap from '../kit/KAtlasMap.astro';
 import KDownloads from '../kit/KDownloads.astro';
 import KSideNav from '../kit/KSideNav.astro';
 import { AREAS_PATH } from '../../lib/hc-areas';
+import { COST_FROM, WITHHELD_WORDS, costYears } from '../../lib/hc-cost-tables';
 import { FUNDING_HOME } from '../../lib/hc-funding';
 import {
   DOWNLOADS,
@@ -38,6 +40,7 @@ import {
   statePath,
 } from '../../lib/hc-records';
 import { recordsMapCards, recordsMapKey, recordsMapSvg } from '../../lib/hc-records-map';
+import { SYSTEMS_LIST, SYSTEMS_NAME, SYSTEMS_PATH, share } from '../../lib/hc-systems';
 import { centersFile, coverageFile, linesFile } from '../../lib/kit-records';
 import { HC_HOME, HC_NAME, numberWord, numberWordCap } from '../../lib/site';
 
@@ -83,6 +86,17 @@ const placeRows = [...inLatest.values()]
     here: c.group ? num(c.group.rows.length) : next.has(c.state) ? 'Coming next' : 'To be added',
   }));
 
+// The cost tables HRSA withholds: each year of the count, and the health centers of the latest one for the filter.
+const allCost = costYears();
+const cost = allCost.filter((c) => c.year >= COST_FROM);
+const costNow = cost[cost.length - 1]!;
+const costBefore = allCost.filter((c) => c.year < COST_FROM);
+if (costNow.year !== latest || costNow.all !== listedLatest) throw new Error(`The count of cost tables covers ${costNow.all} health centers for ${costNow.year}, and the list ${listedLatest} for ${latest}`);
+const byName = listByName();
+// A health center that the latest file does not list has no cost table for that year, so it is under neither choice.
+const costFacets = byName.map((r) => (!r.years.includes(latest) ? {} : { cost: costNow.withheld.has(r.key) ? 'withheld' : 'published' }));
+const costSource = { href: '#downloads', label: `HRSA, Uniform Data System workbooks for ${COST_FROM} to ${latest}, Table 8A`, date: `retrieved ${dayOf(latest)}` };
+
 const downloads = [
   {
     title: 'The tables on ClinX',
@@ -119,7 +133,12 @@ const downloads = [
 
   <KSection id="by-name" title="Find a health center" point="A name opens the latest report of that health center. Each is named as the latest HRSA file that lists it names it.">
     <div class="k-block" data-open-while-finding>
-      <KFilter list="names-rows" label="Name or city" things="health centers" />
+      <KFilter
+        list="names-rows"
+        label="Name or city"
+        things="health centers"
+        radio={{ key: 'cost', label: `${latest} cost table`, all: 'All', options: [{ value: 'withheld', label: 'Withheld' }, { value: 'published', label: 'Published' }] }}
+      />
       <KMoreList>
         <KMore title="Every health center, A to Z" meta={num(rows.length)}>
           <KTable
@@ -131,7 +150,8 @@ const downloads = [
               { key: 'name', label: 'Health center' },
               { key: 'place', label: 'Place', kind: 'words' },
             ]}
-            rows={listByName().map((r) => ({ name: { text: r.name, href: r.path }, place: `${r.city}, ${r.stateName} (${r.state})` }))}
+            rows={byName.map((r) => ({ name: { text: r.name, href: r.path }, place: `${r.city}, ${r.stateName} (${r.state})` }))}
+            facets={costFacets}
             source={{ href: DOWNLOADS.centers, label: 'Health centers listed (health-centers.csv)', date: dayOf(latest) }}
           />
         </KMore>
@@ -175,7 +195,38 @@ const downloads = [
       <p>
         A value is printed as HRSA published it. Where HRSA withholds a cell, the cell says so in words, with the reason HRSA gives. For many health centers HRSA withholds whole tables of staffing, cost and revenue, and the page says so above its tables. No health center is ranked or compared with another.
       </p>
+      <p>
+        One answer of every report is also gathered in one list: <a href={SYSTEMS_LIST}>the electronic record system each health center named</a>.
+      </p>
     </div>
+  </KSection>
+
+  <KSection id="cost" title="Cost tables HRSA withholds" point={`Each report has a cost table, Table 8A. In its ${latest} file HRSA withholds that whole table for ${num(costNow.withheld.size)} of ${num(costNow.all)} health centers.`}>
+    <div class="k-prose">
+      <p>
+        It marks every cell with three dashes, and its cover sheet gives the mark's meaning as "{WITHHELD_WORDS}". The files do not say why one table is withheld and another is not. The mark is HRSA's, and it says nothing about how a health center spends its money.
+      </p>
+      <p>
+        To see which health centers these are, choose Withheld beside the search box at the head of this page. That choice needs scripts. Without them, each health center's page says whether the table is withheld. The other tables of their reports are still here, under the same rules.
+      </p>
+    </div>
+    <KTable
+      id="cost-table"
+      title="Health centers whose cost table HRSA's file withholds"
+      columns={[
+        { key: 'year', label: 'Report year' },
+        { key: 'withheld', label: 'Withheld' },
+        { key: 'all', label: 'In the file', full: "Health centers in HRSA's file for that year" },
+        { key: 'share', label: 'Share', full: 'The first figure as a share of the second. ClinX calculated it' },
+      ]}
+      rows={cost.map((c) => ({ year: String(c.year), withheld: num(c.withheld.size), all: num(c.all), share: share(c.withheld.size, c.all) }))}
+      source={costSource}
+    />
+    {costBefore.length > 0 && (
+      <div class="k-prose">
+        <p>The count starts with {COST_FROM}. {costBefore.map((c) => `The ${c.year} file withholds the table for ${num(c.withheld.size)} of ${num(c.all)}`).join('. ')}, so it is not comparable.</p>
+      </div>
+    )}
   </KSection>
 
   <KSection id="source" title="Source">
@@ -201,6 +252,7 @@ const downloads = [
           { href: '#by-name', label: 'Find a health center' },
           { href: '#where', label: 'By state or territory' },
           { href: '#what', label: 'What each page shows' },
+          { href: '#cost', label: 'Cost tables HRSA withholds' },
           { href: '#source', label: 'Source' },
           { href: '#downloads', label: 'Downloads' },
         ],
@@ -209,6 +261,7 @@ const downloads = [
         label: HC_NAME,
         links: [
           { href: RECORDS_PATH, label: 'Records', current: true },
+          { href: SYSTEMS_PATH, label: SYSTEMS_NAME },
           { href: FUNDING_HOME, label: 'Funding' },
           { href: AREAS_PATH, label: 'Shortage areas' },
           { href: `${HC_HOME}medicare-medicaid/`, label: 'Medicare and Medicaid' },

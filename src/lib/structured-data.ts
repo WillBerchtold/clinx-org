@@ -181,7 +181,7 @@ export function datasetNode(data: Dataset, extraFiles: readonly ExtraFile[] = []
 
 /** One group of the health centers files, as the Data page lists it. */
 export interface HcDatasetGroup {
-  id: 'records' | 'grants' | 'funding' | 'areas' | 'medicare' | 'workrule';
+  id: 'records' | 'grants' | 'systems' | 'funding' | 'areas' | 'medicare' | 'workrule';
   files: readonly { name: string; href: string; what: string; sha256?: string }[];
 }
 
@@ -210,6 +210,16 @@ const HC_DATASETS: Record<HcDatasetGroup['id'], { name: string; alternateName: s
       'The others hold the totals of each year and of each state and territory. ' +
       'The amounts are HRSA’s Uniform Data System values; the totals, the changes and the amounts for each patient are calculated by ClinX.',
     keywords: ['health center', 'community health center', 'Health Center Program', 'section 330 grant', 'federal grants', 'COVID-19', 'HRSA', 'Uniform Data System', 'UDS'],
+  },
+  systems: {
+    name: 'Electronic record systems at health centers by year',
+    alternateName: 'ClinX health centers: record systems',
+    description:
+      'Which electronic health record system each federally funded health center told HRSA it uses, each year, as open tables. ' +
+      'One has a row for each health center and year: the company it picked from HRSA’s list, the product name it typed, whether it said it had switched that year, and its patients. ' +
+      'The others hold the health centers and patients of each system by year and by state, where the answer changed, and the rule that groups the names. ' +
+      'The answers are HRSA’s Uniform Data System values; the groups, the counts and the shares are ClinX’s.',
+    keywords: ['health center', 'community health center', 'electronic health record', 'EHR', 'Epic', 'OCHIN', 'eClinicalWorks', 'Athenahealth', 'NextGen', 'HRSA', 'Uniform Data System', 'UDS'],
   },
   funding: {
     name: 'HRSA funding opportunities and dates for health centers',
@@ -251,7 +261,7 @@ const HC_DATASETS: Record<HcDatasetGroup['id'], { name: string; alternateName: s
 
 /**
  * The health centers files, in the form dataset search engines read: one dataset for each part
- * (the records, the grants, the funding calendar, the shortage areas, Medicare, the work rule). The files are the ones the Data page
+ * (the records, the grants, the record systems, the funding calendar, the shortage areas, Medicare, the work rule). The files are the ones the Data page
  * lists, so a file added there is added here. The years are given for the records only, because
  * only the records say which years they hold. No size and no date is stated that the files do not state.
  */

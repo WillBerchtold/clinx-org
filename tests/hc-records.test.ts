@@ -55,6 +55,7 @@ import routeEarlier from '../src/pages/health-centers/records/[key]/[year]/index
 import dataCenter from '../src/pages/data/health-centers/records/centers/[key].json.ts?raw';
 import dataCenters from '../src/pages/data/health-centers/records/health-centers.csv.ts?raw';
 import dataLines from '../src/pages/data/health-centers/records/lines.csv.ts?raw';
+import { costYears } from '../src/lib/hc-cost-tables';
 
 // These tests read every published cell of every health center; a hosted runner needs more than the default five seconds.
 vi.setConfig({ testTimeout: 60_000 });
@@ -712,6 +713,12 @@ describe('the built pages', () => {
     const rowsOf = (html: string, id: string): string[] => /<tbody[^>]*>([\s\S]*?)<\/tbody>/.exec(html.slice(html.indexOf(`id="${id}-rows"`) - 40))?.[1]!.match(/<tr\b[\s\S]*?<\/tr>/g) ?? [];
     expect(rowsOf(list, 'names')).toHaveLength(1377);
     for (const r of listByName()) expect(list, r.key).toContain(`href="${r.path}"`);
+    // The choice on cost tables finds the ones HRSA withholds in the latest year, and no other.
+    const cost = costYears().at(-1)!;
+    const withheld = rowsOf(list, 'names').filter((r) => r.includes('data-k-f-cost="withheld"'));
+    expect(withheld).toHaveLength(cost.withheld.size);
+    for (const r of withheld) expect(cost.withheld.has(/\/health-centers\/records\/([^/"]+)\//.exec(r)![1]!.toUpperCase()), r.slice(0, 200)).toBe(true);
+    expect(rowsOf(list, 'names').filter((r) => r.includes('data-k-f-cost="published"'))).toHaveLength(cost.all - cost.withheld.size);
     expect(listByName().map((r) => r.key).sort()).toEqual(listRows().map((r) => r.key).sort());
     for (const g of listByState()) {
       expect(list).toContain(`href="${statePath(g.code)}"`);

@@ -1308,6 +1308,20 @@
       "text": "use the grant lines of Table 9E and the patient total of Table 3B in the same workbooks. ClinX calculates the totals, the changes and the dollars for each patient. A year is compared with another only at the health centers that reported in both, and only on a line that kept its meaning. In every report the total has to equal its parts, or the site is not built. A dash reads No entry and adds nothing, and an amount that HRSA's file writes as 1e+05 is written out. What those pages say about the law is read from the official texts, and the page gives the day.",
       "source": "src/lib/hc-grants.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 9E lines 1g, 1k, 1q and 1; Table 3B line 8 column d); src/lib/hc-grants-law.ts; src/data/health-centers/grants/law.json",
       "check": "The loader reads lines 1g, 1k, 1q and 1 and Table 3B line 8 column d, stops the build when 1g + 1k + 1q is not line 1, and pairs only centers with both years. The capital line is shown and not compared. law.json holds the official addresses and the day of the check."
+    },
+    {
+      "id": "C166",
+      "page": "/methods/",
+      "text": "covers Table 8A. It counts a health center when every cell of that table carries HRSA's mark for confidential data. In some years HRSA also leaves the health center's name out of the withheld row, and those count the same. A table withheld only in part would stop the build.",
+      "source": "src/lib/hc-cost-tables.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 8A)",
+      "check": "2022 to 2024: the center has no named row in the table, and the rows without a name carry the mark in every cell. 2025: the center’s row is named and every cell is the mark. No report has some cells marked and others not. tests/hc-systems.test.ts counts it a second time."
+    },
+    {
+      "id": "C167",
+      "page": "/methods/",
+      "text": "use the first question of the health information technology form in the same workbooks, with the patient total. A health center counts under the company it picked from HRSA's list. A name typed after Other counts with a company only if it holds that company's name, or a product name shown beside the company on those pages. Every other name stays as typed. An answer that is not on the list stops the build. ClinX calculates the counts, the shares and the changes, and the page prints the whole rule.",
+      "source": "src/lib/hc-systems.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table HIT questions 1, 1a1, 1a2, 1b and 1c; Table 3B line 8 column d)",
+      "check": "Questions 1, 1a1, 1a2, 1b and 1c of Table HIT and Table 3B line 8 column d. lineOf() throws on an answer that is not in LINES. The rule is printed on /health-centers/record-systems/ under How names are grouped."
     }
   ]
 }

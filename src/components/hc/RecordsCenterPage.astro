@@ -23,6 +23,7 @@ import RecordsTable from './RecordsTable.astro';
 import MedicareCostReports from './MedicareCostReports.astro';
 import { COST_REPORT_STATES } from '../../lib/hc-medicare';
 import { grantsCenterPath } from '../../lib/hc-grants';
+import { SYSTEMS_PATH } from '../../lib/hc-systems';
 import {
   CLINX_WORDS,
   MARKS,
@@ -204,6 +205,7 @@ const files = [
         { label: 'Health center ID', value: header.key },
         { label: 'Grant number', value: header.grant },
         { label: 'Federal grants', value: 'See its federal grants, year by year', href: grantsCenterPath(centerKey) },
+        { label: 'Record systems', value: 'See the record systems health centers name', href: SYSTEMS_PATH },
       ]}
     />
     {
@@ -289,7 +291,7 @@ const files = [
           label: CLINX_WORDS,
           value: `A patient count from 1 to 15 that HRSA printed and ClinX does not repeat. ${view.clinxWithheld === 0 ? 'No cell on this page needed the rule.' : `${view.clinxWithheld} ${view.clinxWithheld === 1 ? 'cell' : 'cells'} on this page ${view.clinxWithheld === 1 ? 'is' : 'are'} withheld this way.`}`,
         },
-        { label: TYPED_WORDS, value: 'A cell where the health center typed words. ClinX keeps no typed text.' },
+        { label: TYPED_WORDS, value: 'A cell that asks the health center to describe or specify something in its own words. ClinX does not keep those words.' },
         { label: NOT_ASKED, value: 'HRSA\'s table has no cell for that line and column, so nothing was reported or withheld there.' },
       ]}
     />

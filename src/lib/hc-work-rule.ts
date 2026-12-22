@@ -73,6 +73,8 @@ export interface StateStatus {
   months?: MonthsChecked;
   said_by: 'state' | 'tracker' | 'rule';
   note?: string;
+  /** Words of the note that open its source. */
+  note_link?: { words: string; url: string };
   quote?: StateQuote;
 }
 export interface RuleSource {

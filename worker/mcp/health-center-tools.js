@@ -180,7 +180,7 @@ const findHealthCenters = {
         shown: shown.length,
         health_centers: shown,
         held: { health_centers: records.centers.length, states: records.states, years: records.years, latest_year: records.latestYear },
-        source: 'HRSA (Health Resources and Services Administration), Uniform Data System: the workbook HRSA publishes for each year. The name, city, kinds of funding, urban or rural and number of sites are as the latest year\'s workbook prints them.',
+        source: 'HRSA (Health Resources and Services Administration), Uniform Data System: the workbook HRSA publishes for each year. The name, the city, the kinds of funding and urban or rural are as the latest year\'s workbook prints them. The number of sites is the number of rows in HRSA\'s list of sites, which can print a site twice.',
         ...said({ read_on: book.read_on, hrsa_last_refreshed: book.hrsa_last_refreshed }),
         clinx_page: RECORDS_HOME,
         note: notes.join(' '),
@@ -613,7 +613,7 @@ const without = (row, names) => Object.fromEntries(Object.entries(row).filter(([
 const shortageAreaChanges = {
   name: 'shortage_area_changes',
   title: 'Shortage areas and health center sites in a state',
-  description: 'HRSA\'s shortage designations (primary care, dental health and mental health professional shortage areas, and medically underserved areas and populations) and its list of health center sites, for one state or territory. By default it gives the state\'s counts: designations by kind and status, what was designated, withdrawn or updated in the last 365 days, and sites. With show it lists rows: recent (designations with an event in the last 365 days), proposed (designations HRSA proposes to withdraw), or sites (health center sites added to scope in the last 365 days, and sites that are not active). With no state it gives the national counts and the codes held.',
+  description: 'HRSA\'s shortage designations (primary care, dental health and mental health professional shortage areas, and medically underserved areas and populations) and its list of health center sites, for one state or territory. By default it gives the state\'s counts: designations by kind and status, what was designated, withdrawn or updated in the last 365 days, and sites. With show it lists rows: recent (designations with an event in the last 365 days), proposed (designations HRSA lists as Proposed For Withdrawal), or sites (health center sites added to scope in the last 365 days, and sites that are not active). With no state it gives the national counts and the codes held.',
   inputSchema: {
     type: 'object',
     additionalProperties: false,
@@ -759,7 +759,7 @@ export async function aboutHealthCenters(t) {
       tools: 'shortage_area_changes',
       page: `${SITE}${areas.page ?? '/health-centers/shortage-areas/'}`,
     }),
-    what_clinx_does_not_do: 'ClinX does not rank or judge a health center, put health centers in the order of a figure, or compare one with another. It does not change, round, add up or estimate a published value, and it does not work out a value HRSA withheld. The health center tools give no name, email address or phone number of a contact person.',
+    what_clinx_does_not_do: 'These tools do not rank or judge a health center, put health centers in the order of a figure, or compare one with another. They give each value as HRSA published it: they do not change, round, add up or estimate one, and they do not work out a value HRSA withheld. They give no name, email address or phone number of a contact person.',
     downloads: `${SITE}/data/`,
   };
 }

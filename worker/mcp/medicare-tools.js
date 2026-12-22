@@ -24,7 +24,7 @@ export const MEDICARE_UNREAD = {
   medicaid: unread('The table of Medicaid payment fields'),
 };
 
-const RATE_PAGE = `${SITE}/health-centers/#medicare-heading`;
+const RATE_PAGE = `${SITE}/health-centers/medicare-medicaid/`;
 const DATA = `${SITE}/data/health-centers/medicare/`;
 const NOT_ADVICE = 'Public information about how Medicare and Medicaid pay health centers. Not billing, coding or legal advice.';
 const GROUPS = ['cost', 'medicare', 'revenue', 'visits'];

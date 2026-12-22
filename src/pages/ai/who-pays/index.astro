@@ -38,6 +38,9 @@ const documents = (Object.keys(SOURCES) as SourceKey[]).map((key) => ({
   made: made(key),
   took: Object.values(FACTS).filter((f) => f.source === key).map((f) => `${f.id}: ${f.about.replace(/^[^:]+: /, '')} (${f.at})`).join('. '),
 }));
+// The rule's own words, with its “beside the labels” opened as a link.
+const chosen = CHOSEN.split('beside the labels');
+if (chosen.length !== 2) throw new Error('The selection rule no longer says “beside the labels” once.');
 ---
 
 <KPage
@@ -51,7 +54,7 @@ const documents = (Object.keys(SOURCES) as SourceKey[]).map((key) => ({
     slot="head"
     title="Who pays when AI goes wrong?"
     trail={[{ label: 'AI in Healthcare', href: '/ai/' }, { label: 'Who pays' }]}
-    why={`We read the full public terms of five makers of AI note-takers, a second posted agreement from three of them, the privacy agreement (BAA) of four of them, the public documents behind four more note-takers’ labels, and ${COURT_PAPERS} court documents.${CHOSEN ? ` ${CHOSEN}` : ''} This page is about those nine makers’ public documents and those court records, not about the market. In them, no maker promises to cover a clinic if a patient sues over a wrong note or a visit recorded without consent. None of the rulings we read decides who pays when the AI itself was at fault.`}
+    why={`We read the full public terms of five makers of AI note-takers, a second posted agreement from three of them, the privacy agreement (BAA) of four of them, the public documents behind four more note-takers’ labels, nine makers in all, and ${COURT_PAPERS} court documents. In them, no maker promises to cover a clinic if a patient sues over a wrong note or a visit recorded without consent. None of the rulings we read decides who pays when the AI itself was at fault. This page is about those nine makers’ public documents and those court records, not about the market.`}
     reader="Clinic leaders and compliance staff"
     use="can see what the contracts, the court papers and the insurance rules say."
   />
@@ -74,8 +77,11 @@ const documents = (Object.keys(SOURCES) as SourceKey[]).map((key) => ({
   <KSection id="five" title="What nine contracts say" point="To see what the contracts say, we read nine. Each company’s AI listens to a visit and drafts the note. Of the first five, by their own websites, Abridge serves more than 300 health systems, Freed sells to clinicians from $39 a month, Heidi can be used free, Nabla is in more than 130 health organizations, and Suki also prepares orders.">
     <KNoted>
       <Carry />
-      <Fragment slot="note">To “cover” is to defend the clinic or pay what it is made to pay. A gap in the terms does not settle who pays: that can turn on the facts, the state’s law and a court. These are published terms. A large system may have negotiated others. Nine of the twelve note-takers we cover have labels; the other three are <a href="/ai/#more-makers">listed on the front page</a>.</Fragment>
+      <Fragment slot="note">To “cover” is to defend the clinic or pay what it is made to pay. A gap in the terms does not settle who pays: that can turn on the facts, the state’s law and a court. These are published terms. A large system may have negotiated others.</Fragment>
     </KNoted>
+    <div class="k-prose" id="chosen">
+      <p><strong>How the nine were chosen.</strong> {chosen[0]}<a href="/ai/#more-makers">beside the labels</a>{chosen[1]}</p>
+    </div>
   </KSection>
 
   <KSection id="words" title="The website beside the contract" point="One line from the website of each of the five makers we read first, next to a clause in its terms about the same work. The four labeled since are not set out here. Both can be true: a website describes a product, and a contract says who answers for it. The order ranks nothing. Bold is ours.">

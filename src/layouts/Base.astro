@@ -8,7 +8,7 @@ import bodyFont from '../../node_modules/@fontsource-variable/instrument-sans/fi
 // The dialog's styles come with its script, on first use (src/scripts/search-door.ts).
 import searchStyles from '../styles/search-link.css?url';
 import { CSP_FORM_META, CSP_META, PREVIEW, SITE_NAME, SITE_URL } from '../lib/site';
-import { NAV, OTHER_PRODUCTS, SEARCH_LINK, currentIn, searchQuiet } from '../lib/nav';
+import { FRONT_LABEL, NAV, OTHER_PRODUCTS, SEARCH_LINK, currentIn, searchQuiet } from '../lib/nav';
 import SiteSearch from '../components/SiteSearch.astro';
 import { shareCard, shareCardFor } from '../lib/share-cards';
 import { formatDate, getDataset } from '../lib/data';
@@ -123,6 +123,14 @@ const labels: Node[] = unlisted ? [] : [...about, ...(crumbs.length > 0 ? [trail
                         <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true" focusable="false"><path d="M2.5 4.5 6 8l3.5-3.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" /></svg>
                       </summary>
                       <ul class="nav-panel">
+                        {item.home && item.front && (
+                          <li>
+                            <a href={item.home} aria-current={path === item.home ? 'page' : undefined}>
+                              <strong>{FRONT_LABEL}<span class="visually-hidden"> of {item.label}</span></strong>
+                              <span>{item.front}</span>
+                            </a>
+                          </li>
+                        )}
                         {item.items.map((sub) => (
                           <li>
                             <a href={sub.href} aria-current={here(sub)}>
@@ -166,6 +174,13 @@ const labels: Node[] = unlisted ? [] : [...about, ...(crumbs.length > 0 ? [trail
                           <svg width="14" height="14" viewBox="0 0 12 12" fill="none" aria-hidden="true" focusable="false"><path d="M2.5 4.5 6 8l3.5-3.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" /></svg>
                         </summary>
                         <ul>
+                          {item.home && item.front && (
+                            <li>
+                              <a href={item.home} aria-current={path === item.home ? 'page' : undefined}>
+                                {FRONT_LABEL}<span class="visually-hidden"> of {item.label}</span>
+                              </a>
+                            </li>
+                          )}
                           {item.items.map((sub) => (
                             <li>
                               <a href={sub.href} aria-current={here(sub)}>
@@ -206,7 +221,7 @@ const labels: Node[] = unlisted ? [] : [...about, ...(crumbs.length > 0 ? [trail
         <div class="foot-grid">
           <div>
             <a class="mark" href="/" aria-label="ClinX home"><Wordmark /></a>
-            <p>Open healthcare data and tools, built by Will Berchtold in Rhode Island.</p>
+            <p>Open healthcare data and tools, built by Will Berchtold in New England.</p>
           </div>
           <div class="foot-links">
             {

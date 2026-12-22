@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
 import { tableProblems } from '../scripts/hc/area-sites.mjs';
 import {
-  CARE, CHANGE_FILES, bonusAreas, bonusCounties, byCare, careList, careWords, centers, changeFile, countyChanges, countyStates, goneFor, has, holdsAll, markChanges, markedUpdatedAfter, movingAreas, nothingElse, ownWithdrawn,
+  CARE, CHANGE_FILES, bonusAreas, bonusCounties, byCare, careList, careWords, centers, changeFile, countyChanges, countyStates, goneFor, has, holdsAll, markChanges, markedUpdatedAfter, movingAreas, nothingElse, stillPrimary, ownWithdrawn,
   proposedDesignations, sitesIndex, withSites, withdrawalDay, withdrawnOn, withdrawnUnmarked, withoutAll, type Care,
 } from '../src/lib/hc-area-changes';
 import { parseCsv } from '../src/lib/csv';
@@ -138,14 +138,17 @@ describe('the counties', () => {
     const pays = [...areasWithdrawn.values()].filter((r) => /geographic/i.test(r['designation_type']!) && ['PC', 'MH'].includes(r['discipline']!));
     let some = 0;
     let none = 0;
+    let still = 0;
     for (const [place, r] of places) {
       if (r['sites'] === '0') continue;
       const care = new Set(pays.filter((a) => a['counties']!.split(';').map((c) => c.trim()).includes(place)).map((a) => a['discipline']!));
       if (care.size === 0) continue;
       some++;
       if ((care.has('PC') && r['geographic_pc'] === '0') || (care.has('MH') && r['geographic_mh'] === '0')) none++;
+      if (care.has('MH') && r['geographic_mh'] === '0' && r['geographic_pc'] !== '0') still++;
     }
     expect([bonusCounties().withdrawn.length, bonusCounties().noneNow.length]).toEqual([some, none]);
+    expect(stillPrimary().length).toBe(still);
     expect(some).toBeGreaterThanOrEqual(none);
   });
   it('never have more geographic areas designated than areas', () => {

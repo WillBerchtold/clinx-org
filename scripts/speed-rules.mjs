@@ -131,7 +131,7 @@ export const BUDGETS = {
   '/terms/': { kb: 35, requests: 8 }, // main 24 KB, 5 files; this build 25 KB, 7 files; the menu and the footer gain a link with each new page (22 December 2026)
   '/tools/': { kb: 30, requests: 8 }, // main 16 KB, 5 files; this build 23 KB, 7 files
   '/tools/*/': { kb: 40, requests: 10 }, // main 33 KB, 8 files; this build 33 KB, 9 files
-  '/writing/': { kb: 25, requests: 8 }, // main 20 KB, 5 files; this build 20 KB, 7 files
+  '/writing/': { kb: 32, requests: 8 }, // main 20 KB, 5 files; this build 27 KB: the investigations stand first, each with its own line (22 December 2026)
   '/writing/*/': { kb: 110, requests: 11 }, // main 83 KB, 8 files; this build 83 KB, 10 files
   '/writing/*/*/': { kb: 25, requests: 9 }, // main 17 KB, 7 files; this build 18 KB, 8 files
 };

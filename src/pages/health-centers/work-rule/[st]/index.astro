@@ -164,7 +164,10 @@ const others = statePages(code).filter((p) => p.href !== here);
 
   <KSection id="rule" title={stands}>
     <KFacts rows={facts} />
-    {notes.map((n) => <p class="k-note">{n}</p>)}
+    {notes.map((n) => {
+      const [before, after] = s.note_link && n === s.note ? n.split(s.note_link.words) : [n];
+      return after === undefined ? <p class="k-note">{n}</p> : <p class="k-note">{before}<a href={s.note_link!.url}>{s.note_link!.words}</a>{after}</p>;
+    })}
     {s.quote && <KQuote words={[s.quote.words]} source={{ href: s.quote.url, label: s.quote.label, date: s.quote.day ? formatDay(s.quote.day) : `read ${checked}` }} />}
   </KSection>
 

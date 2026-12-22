@@ -151,6 +151,8 @@ const ASKED: Record<number, string> = {
   2024: 'Providers who treat with buprenorphine, methadone or naltrexone',
   2025: 'Providers who are eligible to treat with one of the three',
 };
+// HHS on the end of the waiver: section 1262 of the Consolidated Appropriations Act, 2023, signed on December 29, 2022.
+const WAIVER_RULE = 'https://www.federalregister.gov/documents/2024/02/02/2024-01693/medications-for-the-treatment-of-opioid-use-disorder';
 const askedRows = years.map((y) => ({ name: String(y.year), asked: ASKED[y.year]!, none: { text: count(y.opioid.none), value: y.opioid.none }, patients: { text: count(y.opioid.patients), value: y.opioid.patients } }));
 const fell = (year: number): number => {
   const i = years.findIndex((y) => y.year === year);
@@ -329,6 +331,7 @@ const files = CARE_FILES.map((f) => ({ href: `${CARE_DATA}${f.name}`, file: f.na
     />
     <div class="k-prose">
       <p>From {from.year} to 2022, under nearly the same question, the health centers with 0 patients fell by {count(fell(2022))}. They fell by {count(fell(2023))} in 2023, {count(fell(2024))} in 2024 and {count(fell(2025))} in {to.year}, the three years with new words. In {to.year} HRSA also began to ask for the same count in a second place on the form, which can prompt an answer that was missed before. ClinX cannot tell a new question from new care here, so it names no health center.</p>
+      <p>A federal rule changed as well. Until December 29, 2022, doctors and other prescribers needed <a href={WAIVER_RULE}>a waiver to prescribe buprenorphine</a> for opioid use disorder. A law signed that day ended the waiver at once. The reports for 2023 are the first for a full year without it, and also the first with new words, so they cannot show how much of the change came from the law.</p>
     </div>
   </KSection>
 
@@ -360,7 +363,7 @@ const files = CARE_FILES.map((f) => ({ href: `${CARE_DATA}${f.name}`, file: f.na
       <ul>
         <li>Mental health, substance use disorder and vision patients, over time. HRSA withholds the table that counts them for {count(tableFiveWithheld(from.year))} of {count(from.all)} health centers in {from.year} and {count(tableFiveWithheld(to.year))} of {count(to.all)} in {to.year}. Eye exams are published, but they can include exams done elsewhere.</li>
         <li>Why a figure went to 0, or rose from it. The form does not ask.</li>
-        <li>Whether people in the area lost care. Another clinic may give it, or the health center may send patients there. Dental care it sends out and does not pay for is not counted.</li>
+        <li>Whether people in the area lost care. Another clinic may give it, or the health center may send patients there. Dental care from a contractor the health center pays is counted. Dental care it sends out and does not pay for is not.</li>
         <li>What is offered today. The latest reports cover {to.year}.</li>
         <li>How good the care is, or how long people wait for it.</li>
         <li>Anything about clinics outside HRSA’s health center grants. They are not in these files.</li>

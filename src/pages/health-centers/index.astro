@@ -1,10 +1,10 @@
 ---
 /**
- * The front page of the health centers section, on the kit: what the section is, its parts side by
- * side with their counts and the day of their files, how it is made, and its downloads. Medicare's rate and
- * the Medicaid fields have their own page; the last part keeps the old anchors (#medicare-heading,
- * #medicaid-heading) so links to them still land on it. Every number comes from the copies of the parts
- * (src/lib/hc-hub.ts, src/lib/hc-medicare.ts).
+ * The front page of the health centers section, on the kit: what the section is, where to start (one
+ * health center's report, then the health centers like it), the other parts in three named groups of
+ * ruled rows, and how the section is made. The files of every part are listed on the Data page. The list
+ * that holds Medicare and Medicaid keeps the old anchor (#medicare-heading) so links to it still land
+ * there. Every number comes from the copies of the parts (src/lib/hc-hub.ts).
  */
 import KPage from '../../components/kit/KPage.astro';
 import KHead from '../../components/kit/KHead.astro';
@@ -12,92 +12,56 @@ import KSection from '../../components/kit/KSection.astro';
 import KSplit from '../../components/kit/KSplit.astro';
 import KFacts from '../../components/kit/KFacts.astro';
 import KActions from '../../components/kit/KActions.astro';
-import KDownloads from '../../components/kit/KDownloads.astro';
-import { fileGroups, partCards, partDays, recordsRefreshed, sizeOf } from '../../lib/hc-hub';
+import KLinks from '../../components/kit/KLinks.astro';
+import { partCards } from '../../lib/hc-hub';
 import { HC_HOME, HC_NAME } from '../../lib/site';
-import { MEDICARE_DOWNLOADS, costReportSource, medicaidByState, medicaidCounts, medicareFile, rateLine } from '../../lib/hc-medicare';
-import { formatDay } from '../../lib/hc-records';
-import { WORK_RULE_PATH, isBroad, latestYear, ruleStatus, totalWhere } from '../../lib/hc-work-rule';
-import { parseCsv } from '../../lib/csv';
+import { rateLine } from '../../lib/hc-medicare';
+import { PEERS_PATH } from '../../lib/hc-peers';
+import { WORK_RULE_PATH } from '../../lib/hc-work-rule';
 
-const days = partDays();
-const costDay = costReportSource().day;
 const rates = rateLine();
-const latest = rates[rates.length - 1]!;
-const medicaid = medicaidCounts();
 const MEDICARE_PAGE = `${HC_HOME}medicare-medicaid/`;
-const ruleYear = latestYear();
-const ruleTotal = totalWhere((g) => isBroad(g));
 
-/** The parts: the ones the library describes, then Medicare and Medicaid and the work rule, read from their copies. */
 /** Where this page words a part more closely than the library's card, so the sentence says no more than the part's page. */
 const AREAS_SAY = 'Shortage areas and underserved areas that HRSA has designated, the ones it marks Proposed For Withdrawal, what HRSA’s own dates say happened in the last 365 days, and the health center sites added to scope in that time.';
-const relabel = (label: string): string =>
-  label === 'Dates ahead' ? `Dates on or after ${days.funding}` : label === 'Opportunities' ? 'HRSA opportunities' : label.replace(/^Health centers, /, 'Health centers in the records, ');
+/** The parts: the ones the library describes, then Medicare and Medicaid and the work rule. */
 const parts = [
-  ...partCards().map((c) => {
-    const facts = c.facts.map((f) => ({ ...f, label: relabel(f.label) }));
-    return {
-      ...c,
-      anchor: c.id,
-      say: c.id === 'areas' ? AREAS_SAY : c.say,
-      facts: c.id === 'zips' || c.id === 'patients' || c.id === 'care' || c.id === 'grants' || c.id === 'systems' || c.id === 'peers' ? [...facts, { label: 'Files copied', value: days[c.id] }] : c.id === 'funding' ? [...facts, { label: 'Files of', value: days.funding }] : c.id === 'areas' || c.id === 'sites' ? [...facts, { label: 'Files of', value: days[c.id] }] : facts,
-    };
-  }),
+  ...partCards().map((c) => ({ id: c.id as string, label: c.label, title: c.title, say: c.id === 'areas' ? AREAS_SAY : c.say, href: c.href })),
   {
     id: 'medicare',
-    anchor: 'medicare-heading',
     label: 'Medicare and Medicaid',
     title: 'Medicare’s rate, cost reports and Medicaid',
     say: `Medicare’s national base rate per visit since ${rates[0]!.year}, the Rhode Island and Massachusetts cost reports CMS publishes, and the Medicaid payment fields read so far in both states.`,
-    facts: [
-      { label: `National base rate per visit, ${latest.year}`, value: `$${latest.rate}` },
-      { label: 'Medicaid fields confirmed', value: `${medicaid.confirmed} of ${medicaid.fields}` },
-      { label: 'Cost report file retrieved', value: costDay },
-    ],
     href: MEDICARE_PAGE,
-    go: 'Open Medicare and Medicaid',
   },
   {
     id: 'workrule',
-    anchor: 'work-rule',
     label: 'Work rule',
     title: 'Medicaid’s work rule, state by state',
     say: 'When the rule can start to cost people coverage in each state, and how many adult Medicaid patients each health center reported.',
-    facts: [
-      { label: `${ruleYear} adult Medicaid patients, where it applies broadly`, value: ruleTotal.medicaid.toLocaleString('en-US') },
-      { label: 'States not using the federal pause', value: String(totalWhere((g) => g === 'no_pause').places.length) },
-      { label: 'States checked on', value: formatDay(ruleStatus().checked) },
-    ],
     href: WORK_RULE_PATH,
-    go: 'Open the work rule',
   },
 ];
-
-/** The day each file's contents are from: one day for each part, and for Medicare and Medicaid
- *  the same day per file as the Medicare and Medicaid page gives. */
-const verified = medicaidByState().flatMap((st) => st.fields).filter((f) => f.confirmed).map((f) => f.verified).sort();
-const medicareDay: Record<string, string> = {
-  'rate.csv': formatDay(latest.date),
-  'gaf.csv': formatDay(parseCsv(medicareFile('gaf.csv')).map((r) => r['retrieved_on']!).sort().pop()!),
-  'fee-schedule.csv': formatDay(latest.date),
-  'cost-reports.csv': costDay,
-  'measures.csv': costDay,
-  'medicaid.csv': verified.length > 0 ? formatDay(verified[verified.length - 1]!) : costDay,
-};
-const groupDay: Record<string, string> = { records: days.records, zips: days.zips, patients: days.patients, care: days.care, sites: days.sites, grants: days.grants, systems: days.systems, peers: days.peers, funding: days.funding, areas: days.areas };
-const groupNote: Record<string, string> = {
-  records: `Report years ${partCards()[0]!.facts[1]!.value}. HRSA’s latest file was refreshed on ${recordsRefreshed()}.`,
-  medicare: `The rate and the factors from CMS’s rules and files, the cost reports from CMS’s file retrieved on ${costDay}, and the Medicaid fields read from each state’s own documents. Each file is dated as the Medicare and Medicaid page dates it.`,
-};
-/** The files of each part. The work rule's three-line table by insurance is on its own page and the Data page only. */
-const downloads = fileGroups().map((g) => ({
-  title: g.id === 'medicare' ? 'Medicare and Medicaid' : g.title,
-  note: groupNote[g.id] ?? `${g.day}.`,
-  files: g.files.filter((f) => f.name !== 'by-insurance.csv').map((f) => ({ href: f.href, file: f.name, holds: f.what, date: f.date ?? (g.id === 'medicare' ? (medicareDay[f.name] ?? costDay) : groupDay[g.id]!), size: sizeOf(f.text) })),
+/** Where a newcomer starts: one health center's report. Its card keeps its counts. */
+const start = partCards().find((c) => c.id === 'records')!;
+const startFacts = start.facts.map((f) => ({ ...f, label: f.label.replace(/^Health centers, /, 'Health centers in the records, ') }));
+/** The other parts, in the order a reader comes to them. A part with no group stops the build. */
+const GROUPS = [
+  { id: 'one', title: 'One health center, and those like it', ids: ['peers', 'grants', 'systems'] },
+  { id: 'who', title: 'Patients and care', ids: ['zips', 'patients', 'care', 'sites'] },
+  { id: 'pay', title: 'Funding, payment and rules', ids: ['funding', 'medicare', 'workrule', 'areas'] },
+];
+const groups = GROUPS.map((g) => ({
+  ...g,
+  rows: g.ids.map((id) => {
+    const part = parts.find((p) => p.id === id);
+    if (!part) throw new Error(`The health centers page groups a part it does not have: ${id}`);
+    return { href: part.href, title: part.title, say: part.say, meta: part.label };
+  }),
 }));
-// Every Medicare file must have its own day.
-if (MEDICARE_DOWNLOADS.some((d) => !medicareDay[d.name])) throw new Error('A Medicare download has no day on the health centers page');
+const placed = new Set([start.id as string, ...GROUPS.flatMap((g) => g.ids)]);
+const left = parts.filter((p) => !placed.has(p.id));
+if (left.length > 0) throw new Error(`The health centers page leaves a part out of its groups: ${left.map((p) => p.id).join(', ')}`);
 ---
 
 <KPage
@@ -112,28 +76,24 @@ if (MEDICARE_DOWNLOADS.some((d) => !medicareDay[d.name])) throw new Error('A Med
     trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME }]}
     why="Public information about federally funded health centers, packaged from the files that federal agencies and states publish. Each part links to the files it came from."
     reader="Health center finance, grants and operations staff, and the state associations that work with health centers,"
-    use="use this page to reach a health center’s report, the patients and the care reported by year, its sites and their hours, its federal grants by year, the record system it names, the health centers like it, a funding date, a state’s shortage counts or work rule date, or Medicare’s base rate and the Medicaid fields read so far, and the files behind each."
+    use="use this page to open one health center’s report, see the health centers like it, and reach every other part of the section."
   />
 
-  <KSection id="parts" title="The parts" point="Each figure is read from ClinX’s dated copy of the files; the day is shown with each part.">
-    {
-      parts.map((p) => (
-        <KSplit id={p.anchor} level={3} label={p.label} title={p.title}>
-          <Fragment slot="say">
-            <p>{p.say}</p>
-            <KActions actions={[{ href: p.href, label: p.go }]} />
-          </Fragment>
-          {p.id === 'medicare' ? (
-            <div id="medicaid-heading">
-              <KFacts rows={p.facts} />
-            </div>
-          ) : (
-            <KFacts rows={p.facts} />
-          )}
-        </KSplit>
-      ))
-    }
-  </KSection>
+  <KSplit id="start" label="Start here" title="Start with one health center">
+    <Fragment slot="say">
+      <p>{start.say}</p>
+      <KActions actions={[{ href: start.href, label: start.go }, { href: PEERS_PATH, label: 'See the health centers like it', kind: 'ghost' }]} />
+    </Fragment>
+    <KFacts rows={startFacts} />
+  </KSplit>
+
+  {
+    groups.map((g) => (
+      <KSection id={g.id} title={g.title}>
+        <KLinks {...(g.id === 'pay' ? { id: 'medicare-heading' } : {})} label={g.title} rows={g.rows} />
+      </KSection>
+    ))
+  }
 
   <KSection id="made" title="How this is made" point="What every part of this section is built from, and what the copies leave out.">
     <div class="k-prose">
@@ -151,6 +111,4 @@ if (MEDICARE_DOWNLOADS.some((d) => !medicareDay[d.name])) throw new Error('A Med
       ]}
     />
   </KSection>
-
-  <KDownloads slot="downloads" point="The files behind these pages, free to download and reuse." groups={downloads} />
 </KPage>

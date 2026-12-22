@@ -1209,21 +1209,21 @@
       "page": "/methods/",
       "text": "Words only covers uses described with no amount, and amounts tied to no one use: a price, or a total such as community benefit, unpaid care or all savings together. A filer that says no money was left, that the drugs were free, or only what care it gives, also gave words.",
       "source": "src/data/ohio-accounting/answers.csv, column answer = words",
-      "check": "Of the 56 above zero, 17 have figure = total and 39 have figure = none."
+      "check": "Of the 61 that count, 15 have figure = total and 46 have figure = none."
     },
     {
       "id": "C175",
       "page": "/methods/",
       "text": "Nothing attached is kept for a filer that offers a separate document we did not find. Neither means that the cells hold only the form's own labels, a 0, a dash or N/A. A close call went to the kind of answer that says more.",
       "source": "src/data/ohio-accounting/answers.csv, column answer = attachment and neither",
-      "check": "One filer above zero offers a narrative that is not in its workbook, Firelands Regional Medical Center."
+      "check": "One filer that counts offers a narrative that is not in its workbook, Firelands Regional Medical Center."
     },
     {
       "id": "C176",
       "page": "/methods/",
       "text": "Each gives its amounts in a list inside a narrative, so they count as lines. MetroHealth's two workbooks have bullets too, but each is a paragraph, so they count as amounts in sentences. The page shows what the shares would be if each of these went the other way.",
       "source": "src/data/dataset/line_items.csv, the narrative cells of oh-2025-dsh360003, of Kettering Health's five workbooks and of MetroHealth's two",
-      "check": "The page prints the line's share as 18.5% as sorted, 11.4% if Kettering Health and University of Cincinnati Medical Center count as sentences, and 21.7% if MetroHealth counts as a line."
+      "check": "The page prints the line's share as 18.5% as sorted, 11.5% if Kettering Health and University of Cincinnati Medical Center count as sentences, and 22.5% if MetroHealth counts as a line."
     },
     {
       "id": "C177",
@@ -1277,9 +1277,9 @@
     {
       "id": "C184",
       "page": "/methods/",
-      "text": "For drugs administered the form takes a filer's own estimate of its payments, on a row beside the actual ones, and its total adds both. 70 filers with more payments than cost used that row. It holds $4,326,011,720.57, or 62.1% of what they reported for these drugs.",
+      "text": "For drugs administered the form takes a filer's own estimate of its payments, on a row beside the actual ones, and its total adds both. 71 filers used that row in a table that counts. It holds $4,326,067,234.47, or 62.1% of what they reported for these drugs.",
       "source": "src/data/dataset/line_items.csv, administered_payments_estimated and administered_payments_total, through estimates() in src/lib/ohio-accounting.ts",
-      "check": "tests/ohio-accounting.test.ts counts it a second time from the saved cells with ordinary numbers (tests/ohio-recount.ts). In 68 of the 70 the total is the two rows added; in SCH36004000 and TB44615 the filer's total is another figure, and the estimated row is counted as filed."
+      "check": "tests/ohio-accounting.test.ts counts it a second time from the saved cells with ordinary numbers (tests/ohio-recount.ts). In 69 of the 71 the total is the two rows added; in SCH36004000 and TB44615 the filer's total is another figure, and the estimated row is counted as filed."
     },
     {
       "id": "C130",
@@ -1322,6 +1322,48 @@
       "text": "use the first question of the health information technology form in the same workbooks, with the patient total. A health center counts under the company it picked from HRSA's list. A name typed after Other counts with a company only if it holds that company's name, or a product name shown beside the company on those pages. Every other name stays as typed. An answer that is not on the list stops the build. ClinX calculates the counts, the shares and the changes, and the page prints the whole rule.",
       "source": "src/lib/hc-systems.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table HIT questions 1, 1a1, 1a2, 1b and 1c; Table 3B line 8 column d)",
       "check": "Questions 1, 1a1, 1a2, 1b and 1c of Table HIT and Table 3B line 8 column d. lineOf() throws on an answer that is not in LINES. The rule is printed on /health-centers/record-systems/ under How names are grouped."
+    },
+    {
+      "id": "C190",
+      "page": "/methods/",
+      "text": "Every Ohio page that says what was left after drug costs uses this rule. The Ohio page itself adds the Total cells as filed. 25 tables have only a cost, which may mean that nothing was paid or that a cell was left empty, and 10 have only payments. Neither kind is counted.",
+      "source": "src/data/dataset/line_items.csv, through src/lib/ohio-money.ts and tablesThat in src/lib/ohio-ways.ts",
+      "check": "moneyOf in src/lib/ohio-money.ts is the one place the amount is worked out; the four Ohio pages, the downloads and this page read it. tests/ohio-ways.test.ts counts it a second time from the saved cells with ordinary numbers (tests/ohio-recount.ts)."
+    },
+    {
+      "id": "C191",
+      "page": "/methods/",
+      "text": "The contract pharmacy table has a column for sales whose payer is not known, headed Indeterminate. The form's total adds the five payer columns and not this one. ClinX adds it when it holds a cost and payments, the total equals the five payer columns to the cent, and the column does not repeat the total. That is so in 7 workbooks and comes to $28,959,392.10.",
+      "source": "src/data/dataset/line_items.csv, through src/lib/ohio-money.ts, indeterminateLeftOut",
+      "check": "The 7 workbooks are named in tests/ohio-ways.test.ts. tests/ohio-ways.test.ts counts it a second time from the saved cells with ordinary numbers (tests/ohio-recount.ts)."
+    },
+    {
+      "id": "C192",
+      "page": "/methods/",
+      "text": "Fees are the workbook's lines for payments to contract pharmacies and to 340B third-party administrators, set against contract pharmacy payments less drug cost. A filer counts when the first line holds an amount and the drugs left something. For each prescription, the fee is divided by the 340B prescriptions of the contract pharmacy table.",
+      "source": "src/lib/ohio-ways.ts, feeLists and feeSummary; schedule costs and contract_rx_340b in src/data/dataset/line_items.csv",
+      "check": "The rule the 105 filers were counted by. tests/ohio-ways.test.ts counts it a second time from the saved cells with ordinary numbers (tests/ohio-recount.ts)."
+    },
+    {
+      "id": "C193",
+      "page": "/methods/",
+      "text": "The uninsured and commercial columns are compared at filers with 100 prescriptions or more and a drug cost in both. Tables with one ratio in every payer column are left out, and so is the state prison agency, whose patients all stand in the uninsured column. The middle of a list is its median, and the middle half runs from its first quartile to its third.",
+      "source": "src/lib/ohio-ways.ts, besideCommercial and partWay; PRISONS in src/lib/ohio-accounting.ts; payerSplits in src/lib/workbook-split.ts",
+      "check": "The prison agency is oh-2025-std43223: its other payer columns hold no prescriptions. tests/ohio-ways.test.ts counts it a second time from the saved cells with ordinary numbers (tests/ohio-recount.ts)."
+    },
+    {
+      "id": "C194",
+      "page": "/methods/",
+      "text": "A table counts when it gives both an acquisition cost and payments above 0. ClinX adds the payments of the tables that count and takes away their cost.",
+      "source": "src/lib/ohio-money.ts, moneyOf",
+      "check": "tests/ohio-money.test.ts counts it a second time from the saved cells with ordinary numbers (tests/ohio-recount.ts)."
+    },
+    {
+      "id": "C195",
+      "page": "/methods/",
+      "text": "keeps the three drug tables of a workbook apart. What each one left follows the rule under",
+      "source": "src/lib/ohio-ways.ts",
+      "check": "The three amounts are the ways of moneyOf in src/lib/ohio-money.ts."
     }
   ]
 }

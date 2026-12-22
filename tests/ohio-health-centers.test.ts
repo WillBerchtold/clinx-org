@@ -5,7 +5,7 @@ import headerCsv from '../src/data/health-centers/records/health-centers.csv?raw
 import { parseCsv } from '../src/lib/csv';
 import { dollars, filers } from '../src/lib/ohio-accounting';
 import { BANDS, COMPARED, GRANT_COLUMNS, HEALTH_CENTERS_CSV, LARGEST_NAME, healthCentersCsv, largest, listedElsewhere, moreThanGrants, ohioGrants, totals } from '../src/lib/ohio-grants';
-import { inHouse, left, num } from './ohio-recount';
+import { num, recount } from './ohio-recount';
 
 /**
  * Ohio's health centers, 340B beside the federal grants. The headline counts and sums are made a second time here:
@@ -23,8 +23,8 @@ const again = list.flatMap((r) => {
   const id = r['filing_id']!;
   const reports = ohio.filter((h) => h['grant_number'] === r['grant_number']);
   if (reports.length !== 1) return [];
-  const amount = left(id);
-  return [{ id, grant: r['grant_number']!, left: amount, after: amount - COSTS.reduce((a, l) => a + (num(`${id}|costs|${l}`) ?? 0), 0), ...grantLines(reports[0]!['health_center']!) }];
+  const { left: amount, ways } = recount(id);
+  return [{ id, grant: r['grant_number']!, left: amount, own: ways['in-house'].left, after: amount - COSTS.reduce((a, l) => a + (num(`${id}|costs|${l}`) ?? 0), 0), ...grantLines(reports[0]!['health_center']!) }];
 });
 const add = (values: readonly number[]): number => values.reduce((a, v) => a + v, 0);
 const middle = (values: readonly number[]): number => {
@@ -84,30 +84,30 @@ describe('the headline figures', () => {
 
   it('adds the amounts, twice, with and without the largest center', () => {
     const all = totals(centers);
-    expect([all.left, all.costs, all.grants].map(dollars)).toEqual(['$278,611,471.85', '$99,956,342.49', '$138,671,495']);
-    expect(add(again.map((r) => r.left))).toBeCloseTo(278611471.85, 1);
+    expect([all.left, all.costs, all.grants].map(dollars)).toEqual(['$278,364,712.63', '$99,956,342.49', '$138,671,495']);
+    expect(add(again.map((r) => r.left))).toBeCloseTo(278364712.63, 1);
     expect(add(again.map((r) => r.left - r.after))).toBeCloseTo(99956342.49, 1);
     expect(add(again.map((r) => r.all))).toBe(138671495);
     const rest = again.filter((r) => r.id !== SIGNATURE);
     expect(largest().filer.id).toBe(SIGNATURE);
     expect(largest().filer.name.toUpperCase()).toContain(LARGEST_NAME.toUpperCase());
     expect(Math.max(...again.map((r) => r.left))).toBe(again.find((r) => r.id === SIGNATURE)!.left);
-    expect([add(rest.map((r) => r.left)) / 1e6, add(rest.map((r) => r.all)) / 1e6].map((v) => v.toFixed(1))).toEqual(['242.7', '136.3']);
+    expect([add(rest.map((r) => r.left)) / 1e6, add(rest.map((r) => r.all)) / 1e6].map((v) => v.toFixed(1))).toEqual(['242.4', '136.3']);
   });
 
   it('puts every center in one band, counted twice', () => {
     const steps: ((a: number, g: number) => boolean)[] = [(a) => a <= 0, (a, g) => a > 0 && a / g < 0.5, (a, g) => a / g >= 0.5 && a <= g, (a, g) => a > g && a / g < 2, (a, g) => a / g >= 2];
-    expect(BANDS.map((b) => centers.filter((c) => b.holds(c.left, c.grants)).length)).toEqual([3, 13, 5, 2, 18]);
-    expect(steps.map((s) => again.filter((r) => s(r.left, r.all)).length)).toEqual([3, 13, 5, 2, 18]);
-    expect(BANDS.map((b) => centers.filter((c) => b.holds(c.after, c.grants)).length)).toEqual([7, 15, 3, 5, 11]);
-    expect(steps.map((s) => again.filter((r) => s(r.after, r.all)).length)).toEqual([7, 15, 3, 5, 11]);
+    expect(BANDS.map((b) => centers.filter((c) => b.holds(c.left, c.grants)).length)).toEqual([3, 14, 4, 2, 18]);
+    expect(steps.map((s) => again.filter((r) => s(r.left, r.all)).length)).toEqual([3, 14, 4, 2, 18]);
+    expect(BANDS.map((b) => centers.filter((c) => b.holds(c.after, c.grants)).length)).toEqual([8, 14, 3, 5, 11]);
+    expect(steps.map((s) => again.filter((r) => s(r.after, r.all)).length)).toEqual([8, 14, 3, 5, 11]);
   });
 
   it('gives the middle center and the own pharmacy share of each group from the saved cells', () => {
-    expect([more, notMore].map((g) => middle(g.map((r) => r.left)).toFixed(2))).toEqual(['11742455.25', '943923.64']);
+    expect([more, notMore].map((g) => middle(g.map((r) => r.left)).toFixed(2))).toEqual(['11742455.25', '742096.48']);
     expect([more, notMore].map((g) => middle(g.map((r) => r.all)))).toEqual([3171580.5, 2638654]);
-    const own = (g: typeof again): string => ((100 * add(g.map((r) => inHouse(r.id)))) / add(g.map((r) => r.left))).toFixed(1);
-    expect([more, more.filter((r) => r.id !== SIGNATURE), notMore].map(own)).toEqual(['75.4', '71.8', '50.8']);
+    const own = (g: typeof again): string => ((100 * add(g.map((r) => r.own))) / add(g.map((r) => r.left))).toFixed(1);
+    expect([more, more.filter((r) => r.id !== SIGNATURE), notMore].map(own)).toEqual(['75.2', '71.6', '53.1']);
   });
 
   it('gives the program grant alone, as Methods prints it', () => {
@@ -123,6 +123,14 @@ describe('what a center’s row says', () => {
     expect(pike.note).toContain('$6,345,098.30');
   });
 
+  it('says which drug table is not counted, and only where one side is missing', () => {
+    const says = [...centers, ...notJoined].filter((c) => c.note.includes('Not counted:')).map((c) => [c.filer.id, c.note.replace(/ The .*$/, '')]);
+    const mine = list.flatMap((r) => { const { id, ways } = recount(r['filing_id']!); return Object.values(ways).filter((w) => !w.counts && (w.cost !== 0 || w.paid !== 0)).map((w) => `${id} ${(w.cost || w.paid).toFixed(2)}`); });
+    expect(says.map(([id, note]) => `${id} ${Number(/\$([\d,.]*\d)/.exec(note!)![1]!.replace(/,/g, '')).toFixed(2)}`).sort()).toEqual(mine.sort());
+    expect(centers.filter((c) => c.note.includes('Not counted:'))).toHaveLength(4);
+    expect(notJoined.filter((c) => c.note !== '')).toHaveLength(1);
+  });
+
   it('knows the one center that gives no program costs', () => {
     expect(centers.filter((c) => c.costLines === 0).map((c) => c.id)).toEqual(['CHC33658-00']);
   });
@@ -136,15 +144,15 @@ describe('the download', () => {
     expect(Object.keys(file[0]!)).toEqual(GRANT_COLUMNS.map((c) => c.key));
     expect(file.filter((r) => r['joined'] === 'yes')).toHaveLength(41);
     expect(file.filter((r) => r['joined'] === 'no').every((r) => r['note'] !== '' && r['health_center_grants'] === '')).toBe(true);
-    expect(add(file.filter((r) => r['joined'] === 'yes').map((r) => Number(r['payments_less_drug_cost'])))).toBeCloseTo(278611471.85, 1);
+    expect(add(file.filter((r) => r['joined'] === 'yes').map((r) => Number(r['payments_less_drug_cost'])))).toBeCloseTo(278364712.63, 1);
   });
 });
 
 describe('the interest ClinX declares', () => {
-  it('is quoted on both pages in the words of the About page', () => {
+  it('is quoted on each page in the words of the About page', () => {
     const plain = (path: string): string => readFileSync(`src/pages/${path}`, 'utf8').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
     const about = plain('about/index.astro');
-    for (const page of ['scorecard/oh/accounting/index.astro', 'scorecard/oh/health-centers/index.astro']) {
+    for (const page of ['scorecard/oh/accounting/index.astro', 'scorecard/oh/health-centers/index.astro', 'scorecard/oh/money/index.astro']) {
       const quote = /its About page: “(Will works at [^”]+)”/.exec(plain(page));
       expect(quote, page).not.toBeNull();
       expect(about).toContain(quote![1]);

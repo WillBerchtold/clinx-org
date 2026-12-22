@@ -59,6 +59,7 @@ export const TEMPLATE_TYPES: Readonly<Record<string, PageType>> = {
   'scorecard/oh/[slug]': 'report',
   'scorecard/oh/accounting/index': 'report',
   'scorecard/oh/health-centers/index': 'report',
+  'scorecard/oh/money/index': 'report',
   'scorecard/oh/index': 'report',
   'search/index': 'directory',
   'sponsors/index': 'story',

@@ -1,6 +1,6 @@
 /**
- * What Ohio's filers gave as "a detailed accounting" for 2025, and three readings of the same workbooks: the way
- * drugs reached patients, what contract pharmacies and administrators were paid, and the uninsured column.
+ * What Ohio's filers gave as "a detailed accounting" for 2025, and how much of the money left after drug costs
+ * (ohio-money.ts) stands behind each kind of answer.
  *
  * How each filer's answer was sorted is a reader's work, so it is kept as a file (src/data/ohio-accounting/answers.csv):
  * the kind of answer, the cells it was read from, and the filer's own words, which a test compares with those cells.
@@ -10,15 +10,14 @@ import answersCsv from '../data/ohio-accounting/answers.csv?raw';
 import { parseCsv } from './csv';
 import { buildWorkbookViews, formatDate, getDataset, kindOfId, type WorkbookView } from './data';
 import { toCsv } from './drug-groups';
-import { moneyOf, tableTotal, type FilerMoney, type MoneyChannel } from './ohio-money';
+import { moneyOf, tableTotal, totalsReplaced, type FilerMoney } from './ohio-money';
 import type { Source } from './kit';
 import { retrievalDays } from './retrieval-days';
 import { SITE_URL } from './site';
 import { STATE_REGISTRY } from './states';
 import { filledUses, formatDollars, roundDecimal, textOf } from './workbook';
 import { otherSheetsOf, sheetNames } from './workbook-sheets';
-import { payerSplits } from './workbook-split';
-import { CHANNELS, SUM_SCALE, countedWorkbooks, readCell, scaledToText, toScaled } from './workbook-totals';
+import { countedWorkbooks, readCell, scaledToText, toScaled } from './workbook-totals';
 
 export const ACCOUNTING_CSV = '/data/ohio-340b-accounting-2025.csv';
 /** The filer whose money moves every share: each headline is given with it and without it. */
@@ -129,11 +128,11 @@ export function filers(): Filer[] {
   return cached;
 }
 
-/** Where the workbooks are, and the days ClinX read them: the source line of every table made from them. */
-export function workbooksSource(): Source & { date: string } {
+/** Where the workbooks are, and the days ClinX read them: the source line of what is made from them. */
+export function workbooksSource(list: readonly Filer[] = filers()): Source & { date: string } {
   const collection = STATE_REGISTRY['OH']?.sources?.find((s) => /collection/i.test(s.label));
   if (!collection) throw new Error('Ohio: the registry names no collection of the workbooks');
-  const days = retrievalDays(filers().map((f) => f.view.filing.retrievedAt)).map((d) => formatDate(d.day));
+  const days = retrievalDays(list.map((f) => f.view.filing.retrievedAt)).map((d) => formatDate(d.day));
   return { href: collection.href, label: "The Ohio Department of Health's collection of the workbooks", date: `retrieved ${days.join(' and ')}` };
 }
 
@@ -141,22 +140,31 @@ export const sum = (values: readonly bigint[]): bigint => values.reduce((a, b) =
 /** One figure's share of another, as a number with one decimal and as the page prints it. A part under 0.05% that is not nothing is said to be under 0.1%. */
 export function share(part: bigint, whole: bigint): { value: number; shown: string } {
   if (whole <= 0n) return { value: 0, shown: 'none' };
-  const value = Number((part * 2000n + whole) / (2n * whole)) / 10;
+  // Rounded half away from zero, so a loss and a gain of one size get one figure.
+  const size = part < 0n ? -part : part;
+  const value = (Number((size * 2000n + whole) / (2n * whole)) / 10) * (part < 0n ? -1 : 1);
   return { value, shown: part > 0n && value === 0 ? 'under 0.1%' : `${value.toFixed(1)}%` };
 }
-/** An amount in billions, to ten million dollars: "$6.94 billion". */
+/** An amount in billions, to ten million dollars: "$7.03 billion". */
 export const billions = (value: bigint): string => `$${roundDecimal(scaledToText(value / 1_000_000_000n), 2) ?? ''} billion`;
-/** An amount in millions, to one hundred thousand dollars: "$278.6 million". */
+/** An amount in millions, to one hundred thousand dollars: "$278.4 million". */
 export const millions = (value: bigint): string => `$${roundDecimal(scaledToText(value / 1_000_000n), 1) ?? ''} million`;
 export const dollars = (value: bigint): string => formatDollars(scaledToText(value));
 
-/** Filers with more payments than drug cost: the ones whose money the page divides. */
-export const aboveZero = (list: readonly Filer[]): Filer[] => list.filter((f) => f.money.less > 0n);
+/** Filers that gave both a cost and payments: the ones whose money the page divides, also where less was paid than the drugs cost. */
+export const withMoney = (list: readonly Filer[]): Filer[] => list.filter((f) => f.money.counted);
 export const without = (list: readonly Filer[], id: string): Filer[] => list.filter((f) => f.id !== id);
-export const less = (list: readonly Filer[]): bigint => sum(list.map((f) => f.money.less));
+export const left = (list: readonly Filer[]): bigint => sum(list.map((f) => f.money.left));
+/** What stands in place of an amount for a filer with no table that counts. One gives a cost in one table and payments in another. */
+export function noAmount(f: Filer): string {
+  const states = new Set(Object.values(f.money.ways).map((w) => w.state));
+  if (states.has('counted')) throw new Error(`${f.id} has an amount`);
+  if (states.has('cost only')) return states.has('payments only') ? 'One side only' : 'Cost only';
+  return states.has('payments only') ? 'Payments only' : 'None';
+}
 
 /** The share of a list's money by a reading of the answers. */
-export const heldBy = (list: readonly Filer[], keep: (f: Filer) => boolean) => share(less(list.filter(keep)), less(list));
+export const heldBy = (list: readonly Filer[], keep: (f: Filer) => boolean) => share(left(list.filter(keep)), left(list));
 
 /** Filers whose one amount covers all of the 340B money: a stricter reader calls it a total, a generous one a line. */
 const ONE_TOTAL = new Set(['oh-2025-dsh360012', 'oh-2025-dsh360035', 'oh-2025-sch36019700']);
@@ -201,98 +209,28 @@ export const READINGS: ReadonlyArray<{ id: string; label: string; why: string; k
   },
 ];
 
-// ---- The way drugs reached patients ----
-export function channelShares(list: readonly Filer[]): { total: bigint; by: Record<MoneyChannel, { less: bigint; value: number; shown: string }> } {
-  const of = (c: MoneyChannel): bigint => sum(list.map((f) => f.money.channels[c].paid.value - f.money.channels[c].cost.value));
-  const total = less(list);
-  const row = (c: MoneyChannel) => ({ less: of(c), ...share(of(c), total) });
-  return { total, by: { 'in-house': row('in-house'), contract: row('contract'), administered: row('administered') } };
-}
-
 // ---- What the amounts rest on ----
 /** What the filers entered as their own estimate of payments for drugs given in the clinic, the row "Estimated Payments*" of the form. */
 export const estimated = (f: Filer): bigint => tableTotal(f.view, 'administered_payments_estimated').value;
+/** The estimates in the clinic tables that count: how much, from how many filers, and as a share of those tables' payments and of all payments. */
 export function estimates(list: readonly Filer[]) {
-  const total = sum(list.map(estimated));
+  const mine = list.filter((f) => f.money.ways.administered.state === 'counted');
+  const total = sum(mine.map(estimated));
   return {
     total,
-    filers: list.filter((f) => estimated(f) !== 0n).length,
-    ofClinic: share(total, sum(list.map((f) => f.money.channels.administered.paid.value))),
+    filers: mine.filter((f) => estimated(f) !== 0n).length,
+    ofClinic: share(total, sum(mine.map((f) => f.money.ways.administered.paid))),
     ofAll: share(total, sum(list.map((f) => f.money.paid))),
   };
 }
-/** Tables that give a drug cost and no payments: the filer's amount is lower than it would be with them. */
-export const costWithoutPayments = (list: readonly Filer[]): { filer: Filer; channel: MoneyChannel; cost: bigint }[] =>
-  list.flatMap((filer) => CHANNELS.map((c) => c.id as MoneyChannel).filter((c) => filer.money.channels[c].cost.value > 0n && filer.money.channels[c].paid.value === 0n)
-    .map((channel) => ({ filer, channel, cost: filer.money.channels[channel].cost.value })));
+/** The state prison agency: its patients have no insurance and pay nothing, so its uninsured column answers another question. */
+export const PRISONS = 'oh-2025-std43223';
 
-// ---- What contract pharmacies and administrators were paid ----
-export interface Fees {
-  filer: Filer;
-  /** Contract pharmacy payments less the cost of the same drugs. */
-  left: bigint;
-  toPharmacies: bigint;
-  toAdministrators: bigint;
-}
-const costLine = (f: Filer, line: string): bigint => { const read = readCell(f.view.cell('costs', line)); return read.kind === 'figure' ? read.value : 0n; };
-/** Filers that report both a cost and payments for drugs that contract pharmacies dispensed. */
-export function fees(list: readonly Filer[]): Fees[] {
-  return list
-    .filter((f) => f.money.channels.contract.cost.value > 0n && f.money.channels.contract.paid.value > 0n)
-    .map((f) => ({ filer: f, left: f.money.channels.contract.paid.value - f.money.channels.contract.cost.value, toPharmacies: costLine(f, 'contract_pharmacies'), toAdministrators: costLine(f, 'third_party_administrators') }));
-}
 /** The middle of a list of numbers: the average of the two middle ones when the list is even. */
 export function middle(values: readonly number[]): number {
   const s = [...values].sort((a, b) => a - b);
   if (s.length === 0) throw new Error('No middle of an empty list');
   return s.length % 2 === 1 ? s[(s.length - 1) / 2]! : (s[s.length / 2 - 1]! + s[s.length / 2]!) / 2;
-}
-const ratio = (a: bigint, b: bigint): number => Number((a * 1_000_000n) / b) / 1_000_000;
-/** The fees of one group of filers: the group's shares, and the filer in the middle. Only filers that report a payment to pharmacies are in the middle. */
-export function feeShares(rows: readonly Fees[]) {
-  const left = sum(rows.map((r) => r.left));
-  const paying = rows.filter((r) => r.toPharmacies > 0n && r.left > 0n);
-  return {
-    filers: rows.length,
-    left,
-    toPharmacies: share(sum(rows.map((r) => r.toPharmacies)), left),
-    toAdministrators: share(sum(rows.map((r) => r.toAdministrators)), left),
-    paying: paying.length,
-    middle: middle(paying.map((r) => ratio(r.toPharmacies, r.left))) * 100,
-    more: paying.filter((r) => r.toPharmacies > r.left).length,
-  };
-}
-
-// ---- The uninsured column ----
-/** The state prison agency: its patients have no insurance and pay nothing, so its column answers another question. */
-const PRISONS = 'oh-2025-std43223';
-const MIN_PRESCRIPTIONS = 100n;
-const UNIT = 10n ** BigInt(SUM_SCALE);
-export interface Uninsured {
-  filer: Filer;
-  prescriptions: bigint;
-  cost: bigint;
-  paid: bigint;
-  /** Paid over drug cost for each prescription, in dollars. */
-  over: number;
-  /** The same for commercial insurance at the same filer, when its cells allow it. */
-  commercial: number | null;
-}
-const perScript = (f: Filer, channel: 'in_house' | 'contract', payer: string): { prescriptions: bigint; cost: bigint; paid: bigint; over: number } | null => {
-  const cell = (schedule: string) => readCell(f.view.cell(schedule, payer));
-  const [cost, paid, count] = [cell(`${channel}_acquisition_cost`), cell(`${channel}_payments_received`), cell(`${channel}_rx_340b`)];
-  if (cost.kind !== 'figure' || paid.kind !== 'figure' || count.kind !== 'figure' || cost.value <= 0n || count.value <= 0n) return null;
-  return { prescriptions: count.value / UNIT, cost: cost.value, paid: paid.value, over: Number(((paid.value - cost.value) * 10_000n) / count.value) / 10_000 };
-};
-/** Filers with 100 uninsured 340B prescriptions or more in one channel, the tables with one ratio for every payer left out. */
-export function uninsured(list: readonly Filer[], channel: 'in-house' | 'contract'): { rows: Uninsured[]; splitLeftOut: number } {
-  const key = channel === 'contract' ? 'contract' : 'in_house';
-  const all = list.flatMap((filer): Uninsured[] => {
-    const own = filer.id === PRISONS ? null : perScript(filer, key, 'uninsured');
-    return own && own.prescriptions >= MIN_PRESCRIPTIONS ? [{ filer, ...own, commercial: perScript(filer, key, 'commercial')?.over ?? null }] : [];
-  });
-  const rows = all.filter((r) => !payerSplits(r.filer.view).some((s) => s.channel === channel));
-  return { rows, splitLeftOut: all.length - rows.length };
 }
 /** Dollars and cents of an ordinary number: "$7.02", "-$1.50". */
 export const cents = (value: number): string => formatDollars(roundDecimal(value.toFixed(6), 2) ?? '');
@@ -309,11 +247,11 @@ export const CSV_COLUMNS: ReadonlyArray<{ key: string; holds: string; value: (f:
   { key: 'first_amount', holds: "For a line of the form's table: the amount beside those words.", value: (f) => f.amount },
   { key: 'note', holds: 'What ClinX adds about the answer.', value: (f) => f.said },
   { key: 'shared_text', holds: 'The health system whose hospitals filed one text.', value: (f) => f.sharedText },
-  { key: 'payments', holds: 'Payments received for 340B drugs, all three ways of dispensing, in dollars.', value: (f) => plain(f, f.money.paid) },
+  { key: 'payments', holds: 'Payments received for 340B drugs, in dollars, added over the drug tables that give both a cost and payments. Empty when none does.', value: (f) => plain(f, f.money.paid) },
   { key: 'drug_cost', holds: 'Acquisition cost of the same drugs, in dollars.', value: (f) => plain(f, f.money.cost) },
-  { key: 'payments_less_drug_cost', holds: 'The first amount less the second. Staff, fees and care are not taken out.', value: (f) => plain(f, f.money.less) },
-  { key: 'totals_replaced', holds: "yes where a total of 0, or one that cannot be read, was replaced by the sum of its own rows.", value: (f) => (Object.values(f.money.channels).some((c) => c.cost.replaced || c.paid.replaced) ? 'yes' : 'no') },
+  { key: 'payments_less_drug_cost', holds: 'The first amount less the second. Staff, fees and care are not taken out.', value: (f) => plain(f, f.money.left) },
+  { key: 'totals_replaced', holds: "yes where a total of 0, or one that cannot be read, was replaced by the sum of its own rows.", value: (f) => (totalsReplaced(f.view).length > 0 ? 'yes' : 'no') },
   { key: 'workbook_page', holds: "The filer's page on ClinX, which links to the state's file.", value: (f) => `${SITE_URL}${f.view.path}` },
 ];
-const plain = (f: Filer, value: bigint): string => (f.money.state === 'none' ? '' : roundDecimal(scaledToText(value), 2) ?? '');
+const plain = (f: Filer, value: bigint): string => (f.money.counted ? roundDecimal(scaledToText(value), 2) ?? '' : '');
 export const accountingCsv = (): string => toCsv(CSV_COLUMNS.map((c) => c.key), filers().map((f) => CSV_COLUMNS.map((c) => c.value(f))));

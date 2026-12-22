@@ -16,7 +16,7 @@ import { buildWorkbookViews, findDifferences, formatDate, getDataset, type LineI
 import { count, type Cell, type Finding } from '../../../lib/kit';
 import { REPOSITORIES } from '../../../lib/site';
 import { stateName } from '../../../lib/states';
-import { WITHHELD_SENTENCE, besideCells, blankOrDash, filledUses, isDash, otherCellText, showCell, textOf, typedHtml, typedId, type ShownCell } from '../../../lib/workbook';
+import { WITHHELD_SENTENCE, besideCells, blankOrDash, filledUses, isDash, otherCellText, showCell, textOf, typedHtml, typedId, unreadRows, type ShownCell } from '../../../lib/workbook';
 import { administeredAdded, administeredError, chooseWorkbooks, costBesideTable, indeterminateInTotal } from '../../../lib/workbook-totals';
 
 /**
@@ -91,6 +91,8 @@ const cellNames = (cells: readonly string[]): string => {
 const longAmounts = (tables: (typeof spec.sections)[number]['tables'], columns: (typeof spec.sections)[number]['columns']): boolean =>
   tables.some((t) => columns.some((c) => { const shown = showCell(at(t.schedule, c.id), t.unit); return shown.kind === 'figure' && shown.text.length > 15; }));
 const TITLES: Readonly<Record<string, string>> = { 'in-house': 'In-house dispensing', contract: 'Contract pharmacies', administered: 'Drugs administered' };
+// Figures the workbook holds and the dataset does not yet: the page says where they are, and never that there are none.
+const unread = unreadRows(view.rows, spec.sections);
 const sections = spec.sections.map((section) => {
   const holds = section.tables.some((t) => section.columns.some((c) => showCell(at(t.schedule, c.id), t.unit).kind !== 'none'));
   const readFrom = (tables: typeof section.tables, id: string): string[] => tables.map((t) => at(t.schedule, id)?.sourceCell ?? '').filter((cell) => cell !== '');
@@ -110,10 +112,12 @@ const sections = spec.sections.map((section) => {
       cells: cellNames(readFrom(tables, c.id)),
     })),
   });
-  const money = section.tables.filter((t) => t.unit === 'usd');
-  const scripts = section.tables.filter((t) => t.unit !== 'usd');
+  // In such a workbook a table without a line was not read, so it is named under the figures and not drawn as blank cells.
+  const notRead = unread ? section.tables.filter((t) => !view.rows.some((r) => r.schedule === t.schedule)) : [];
+  const money = section.tables.filter((t) => t.unit === 'usd' && !notRead.includes(t));
+  const scripts = section.tables.filter((t) => t.unit !== 'usd' && !notRead.includes(t));
   const tight = money.length > 2 && longAmounts(money, section.columns);
-  return { section, holds, extra: besideCells(view.rows, section), grids: holds ? [grid(money, 'cost and payments', money.length > 2 && !tight ? 'normal' : 'wide', tight), grid(scripts, 'prescriptions', 'wide')] : [] };
+  return { section, holds, percentRow: notRead.some((t) => t.unit === 'percent') ? unread?.rowOf(notRead.find((t) => t.unit === 'percent')!.schedule) : undefined, extra: besideCells(view.rows, section), grids: holds ? [grid(money, 'cost and payments', money.length > 2 && !tight ? 'normal' : 'wide', tight), grid(scripts, 'prescriptions', 'wide')] : [] };
 });
 const anyFigures = sections.some((s) => s.holds);
 // The template's own words for each column of the tables above, as this workbook prints them.
@@ -242,11 +246,11 @@ const facts = [
 ];
 const parts = [
   ...(others.length > 0 ? [{ id: 'other-workbook', label: `The filer's other ${others.length === 1 ? spec.noun : spec.nounPlural}` }] : []),
-  ...sections.filter((s) => s.holds).map((s) => ({ id: s.section.id, label: s.section.heading })),
+  ...sections.filter((s) => s.holds || s.section.id === unread?.section).map((s) => ({ id: s.section.id, label: s.section.heading })),
   { id: 'reading', label: 'How to read the figures' },
   ...(costsAny ? [{ id: 'costs', label: 'Costs of running the program' }] : []),
   { id: 'pharmacies', label: 'Contract pharmacies' },
-  ...(usesAny ? [{ id: 'uses', label: 'Uses of 340B funds' }] : []),
+  ...(usesAny || unread ? [{ id: 'uses', label: 'Uses of 340B funds' }] : []),
   { id: 'identity', label: `The filer in the ${spec.noun}` },
   ...(otherCells.length > 0 ? [{ id: 'other-cells', label: 'Cells outside the template' }] : []),
   { id: 'differences', label: 'Differences' },
@@ -297,10 +301,18 @@ const amountColumn = { key: 'amount', label: 'Amount' };
   }
 
   {
-    sections.map(({ section, holds, grids }) => (
+    sections.map(({ section, holds, grids, percentRow }) => (
       <KSection id={section.id} title={section.heading} point={section.about}>
-        {!holds && <p>No figures in this section.</p>}
+        {
+          !holds &&
+            (unread?.section === section.id ? (
+              <p>This {spec.noun} uses an earlier layout of the template, with its contract pharmacies in separate blocks of figures. The figures are in <a href={filing.sourceUrl}>{filing.sourceFile}</a>, between rows {unread.after} and {unread.before}. ClinX has not transcribed them yet.</p>
+            ) : (
+              <p>No figures in this section.</p>
+            ))
+        }
         {grids.map((g) => <KTable id={g.id} title={g.title} columns={g.columns} rows={g.rows} width={g.width} source={source} />)}
+        {holds && percentRow !== undefined && <p>Row {percentRow} of the {spec.noun} holds the percentages, which are not transcribed here yet.</p>}
       </KSection>
     ))
   }
@@ -351,7 +363,7 @@ const amountColumn = { key: 'amount', label: 'Amount' };
   }
 
   <KSection id="pharmacies" title="Contract pharmacies">
-    {pharmacyCount.kind === 'none' ? <p>The {spec.noun} gives no number of contract pharmacies.</p> : <KFacts rows={[{ label: 'Number of contract pharmacies as typed', value: pharmacyCount.text }]} />}
+    {pharmacyCount.kind === 'none' ? (unread ? <p>The number of contract pharmacies is below row {unread.last} of the {spec.noun}. It is still to be transcribed.</p> : <p>The {spec.noun} gives no number of contract pharmacies.</p>) : <KFacts rows={[{ label: 'Number of contract pharmacies as typed', value: pharmacyCount.text }]} />}
     {
       !isDash(textOf(pharmacyNote)) && (
         <>
@@ -361,6 +373,14 @@ const amountColumn = { key: 'amount', label: 'Amount' };
       )
     }
   </KSection>
+
+  {
+    unread && !usesAny && (
+      <KSection id="uses" title="Uses of 340B funds">
+        <p>The filer describes its uses of the money in words, below row {unread.last} of <a href={filing.sourceUrl}>{filing.sourceFile}</a>. ClinX has not transcribed that text yet.</p>
+      </KSection>
+    )
+  }
 
   {
     usesAny && (

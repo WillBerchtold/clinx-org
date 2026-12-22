@@ -307,6 +307,8 @@ export interface WorkbookSection {
   heading: string;
   /** A plain sentence about what the section holds. */
   about: string;
+  /** The row of the template that holds the first of the tables. Each table is one row, and they follow one another. */
+  firstRow: number;
   tables: readonly WorkbookTable[];
   /** The payer columns, left to right. */
   columns: readonly WorkbookColumn[];
@@ -699,6 +701,7 @@ const OH: WorkbookFormSpec = {
       id: 'in-house',
       heading: 'Drugs dispensed in house',
       about: 'Drugs the covered entity dispensed through its own pharmacies.',
+      firstRow: 17,
       columns: [...OH_PAYERS, OH_TOTAL],
       tables: [
         ohTable('in_house_acquisition_cost', 'Acquisition cost', 'usd'),
@@ -712,6 +715,7 @@ const OH: WorkbookFormSpec = {
       id: 'contract',
       heading: 'Drugs dispensed through contract pharmacies',
       about: 'Drugs contract pharmacies dispensed on behalf of the covered entity.',
+      firstRow: 26,
       columns: [...OH_PAYERS, OH_INDETERMINATE, OH_TOTAL],
       tables: [
         ohTable('contract_acquisition_cost', 'Acquisition cost', 'usd'),
@@ -725,6 +729,7 @@ const OH: WorkbookFormSpec = {
       id: 'administered',
       heading: 'Drugs administered',
       about: 'Drugs the covered entity administered, for example by infusion or injection.',
+      firstRow: 35,
       columns: [...OH_PAYERS, OH_TOTAL],
       tables: [
         ohTable('administered_acquisition_cost', 'Acquisition cost', 'usd'),

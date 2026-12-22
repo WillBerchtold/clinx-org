@@ -263,6 +263,8 @@ fails. "Eye" means the reviewer judges it.
 | `health-centers/records/index` | directory |
 | `health-centers/shortage-areas/[st]/index` | report |
 | `health-centers/shortage-areas/index` | hub |
+| `health-centers/work-rule/[st]/index` | report |
+| `health-centers/work-rule/index` | report |
 | `index` | hub |
 | `laws/[slug]/index` | record |
 | `laws/index` | directory |

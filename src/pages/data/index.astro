@@ -20,6 +20,7 @@ import { datasetNode, hcDatasetId, healthCenterDatasetNodes } from '../../lib/st
 import { fileGroups, partDays, sizeOf } from '../../lib/hc-hub';
 import { COST_REPORT_STATES, MEDICARE_DOWNLOADS, costReportSource, medicaidByState, medicareFile, rateLine } from '../../lib/hc-medicare';
 import { recordsSource } from '../../lib/hc-records';
+import { ruleStatus } from '../../lib/hc-work-rule';
 import type { Download, DownloadGroup } from '../../lib/kit';
 
 const data = getDataset();
@@ -182,7 +183,7 @@ const healthCenterGroups: DownloadGroup[] = hcGroups.map((g, n) => ({
     href: f.href,
     file: f.name,
     holds: f.what,
-    date: g.id === 'medicare' ? (medicareDay[f.name] ?? costDay) : groupDay[g.id]!,
+    date: f.date ?? (g.id === 'medicare' ? (medicareDay[f.name] ?? costDay) : groupDay[g.id]!),
     size: sizeOf(f.text),
     sha256: f.sha256,
     ...(n === 0 && i === 0 ? { id: `health-centers-${g.id}` } : {}),
@@ -249,7 +250,7 @@ const fileSections = dictionary.filter((s) => s.title !== '');
         { label: 'Filings and reports retrieved up to', value: formatDate(data.dataDate) },
         { label: 'Bills retrieved', value: `${formatDate(billsRecord.retrieved)} (${billsRecord.bills} bills, ${billsRecord.events.toLocaleString('en-US')} calendar dates)` },
         { label: 'Federal notices retrieved', value: `${formatDate(noticesRetrieved)} (${billsRecord.notices} federal notices)` },
-        { label: 'Health centers files', value: `Records: HRSA refreshed its latest file on ${hcDays.records}. Funding: files of ${hcDays.funding}. Shortage areas: files of ${hcDays.areas}. Medicare: CMS's cost report file retrieved on ${costDay}.` },
+        { label: 'Health centers files', value: `Records: HRSA refreshed its latest file on ${hcDays.records}. Funding: files of ${hcDays.funding}. Shortage areas: files of ${hcDays.areas}. Medicare: CMS's cost report file retrieved on ${costDay}. Work rule: states checked on ${formatDay(ruleStatus().checked)}.` },
         { label: 'Licence', value: 'Data: Creative Commons Attribution 4.0 (CC BY 4.0). Code: MIT.' },
       ]}
     />

@@ -101,7 +101,7 @@ export const BUDGETS = {
   '/calendar/*/': { kb: 160, requests: 10 }, // main 126 KB, 7 files; this build 126 KB, 9 files
   '/contact/': { kb: 25, requests: 9 }, // main 17 KB, 7 files; this build 17 KB, 8 files
   '/contact/*/': { kb: 20, requests: 8 }, // main 16 KB, 6 files; this build 16 KB, 7 files
-  '/corrections/': { kb: 110, requests: 8 }, // main 89 KB, 5 files; this build 91 KB, 7 files
+  '/corrections/': { kb: 130, requests: 8 }, // 112 KB on 21 December 2026; it grows with every entry
   '/data/': { kb: 170, requests: 10 }, // main 140 KB, 7 files; this build 141 KB, 9 files
   '/data/*/': { kb: 45, requests: 10 }, // main 34 KB, 7 files; this build 34 KB, 9 files
   '/health-centers/': { kb: 35, requests: 8 }, // main 28 KB, 5 files; this build 28 KB, 7 files

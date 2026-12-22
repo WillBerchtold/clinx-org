@@ -13,7 +13,8 @@
 //        agree on the side panel. Every kit page is covered by a claims table
 //        (reviews/claims-tables/*.json) whose rows are on the page and cover every finding. A row may mark
 //        a date the data sets (dataDates); that part must be the date in the copied tables the pages
-//        were built from (src/data/bills/), digit for digit.
+//        were built from (src/data/bills/), digit for digit. A row marked live holds words made from the
+//        daily tables: when they move it is printed and does not fail.
 //        An outside document on a page (KDoc, marked data-k-doc with its file's path) keeps its own
 //        figures and phrases; a guard compares its text with the file (docProblems: what it sees and what it does not).
 //        A quotation (KQuote, marked data-k-quote with its document's address) keeps its own figures,
@@ -151,7 +152,9 @@ for (const t of tables) {
   const where = `reviews/claims-tables/${t.name}`;
   if (!Array.isArray(t.pages) || t.pages.length === 0) fail(where, 'names no page ("pages": the built pages its rows are checked against)');
   for (const url of t.pages ?? []) if (!t.kept.some((p) => p.url === url)) fail(where, `names ${url}, which is not a built kit page it covers`);
-  for (const message of claimsTableProblems(t, t.kept, dates)) fail(where, message);
+  const moved = [];
+  for (const message of claimsTableProblems(t, t.kept, dates, moved)) fail(where, message);
+  for (const message of moved) console.log(`check-standard: moved with the data, ${where}: ${message}`);
 }
 if (pages.length === 0) fail('dist', 'holds no kit page; the reference pages under /preview/standard/ should be there');
 

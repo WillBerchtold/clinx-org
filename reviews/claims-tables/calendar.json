@@ -14,6 +14,7 @@
       "id": "C1",
       "page": "/calendar/",
       "text": "1,024 dated steps of 248 of the 251 bills that name the 340B program, in Congress and the state legislatures, with the days each session starts and ends and the dates of federal rules and notices.",
+      "live": true,
       "source": "data/ events.csv and bills.csv (src/lib/calendar.ts getCalendar, src/lib/bills.ts getBills)",
       "check": "Count the bill-step rows (isBillStep) and their distinct bill ids in the calendar table; count every bill in the bills table (as on /bills/). On 4 December 2026: 1,024 bill-step rows from 248 bill ids; 251 bills in the bills table."
     },
@@ -21,6 +22,7 @@
       "id": "C2",
       "page": "/calendar/",
       "text": "53 dated steps of its 340B bills.",
+      "live": true,
       "source": "data/ events.csv (the calendar table, src/lib/calendar.ts getCalendar)",
       "check": "Count Congress (US) rows that are not session days: 53 on 4 December 2026."
     },
@@ -28,6 +30,7 @@
       "id": "C3",
       "page": "/calendar/",
       "text": "The 119th Congress ends on",
+      "live": true,
       "source": "data/ events.csv (the calendar table, src/lib/calendar.ts getCalendar)",
       "check": "The US row of kind 'session ends': its words and day."
     },
@@ -35,6 +38,7 @@
       "id": "C4",
       "page": "/calendar/",
       "text": "59 dates of federal rules and notices.",
+      "live": true,
       "source": "data/ events.csv (the calendar table, src/lib/calendar.ts getCalendar)",
       "check": "Count the FED rows."
     },
@@ -42,6 +46,7 @@
       "id": "C5",
       "page": "/calendar/",
       "text": "9 still ahead: comment deadlines and the days rules take effect.",
+      "live": true,
       "source": "data/ events.csv (the calendar table, src/lib/calendar.ts getCalendar)",
       "check": "Count FED rows on or after the table's retrieved day."
     },
@@ -126,6 +131,7 @@
       "id": "C17",
       "page": "/calendar/congress/",
       "text": "53 dated steps of the 43 bills in Congress that name the 340B program, with the day this Congress ends.",
+      "live": true,
       "source": "data/ events.csv (the calendar table, src/lib/calendar.ts getCalendar) and the bills table",
       "check": "Count US rows that are not session days (53); count US bills in the bills table (43)."
     },
@@ -133,15 +139,17 @@
       "id": "C18",
       "page": "/calendar/agencies/",
       "text": "59 dates of the 27 federal rules and notices that are about the 340B program or have a part on it: the day each was published, the day comments close, the day it takes effect, and other days it sets.",
+      "live": true,
       "source": "data/ events.csv (the calendar table, src/lib/calendar.ts getCalendar)",
       "check": "Count FED rows and their distinct notice ids."
     },
     {
       "id": "C19",
       "page": "/calendar/ri/",
-      "text": "22 dated steps of the 3 bills in the Rhode Island legislature that name the 340B program, with the days its sessions start and end.",
+      "text": "21 dated steps of the 3 bills in the Rhode Island legislature that name the 340B program, with the days its sessions start and end.",
+      "live": true,
       "source": "data/ events.csv (the calendar table, src/lib/calendar.ts getCalendar) and the bills table",
-      "check": "Count RI non-session rows; count RI bills in the bills table."
+      "check": "Count the RI rows that are steps of a bill (isBillStep: no session day, hearing or report due day); count RI bills in the bills table."
     },
     {
       "id": "C20",
@@ -182,6 +190,7 @@
       "id": "C25",
       "page": "/calendar/agencies/",
       "text": "The 340B rebate pilot, from 1 January 2027",
+      "live": true,
       "source": "The notices table (pilotStart in src/lib/notices.ts)",
       "check": "The pilot's start day as the notice sets it."
     },
@@ -195,14 +204,16 @@
     {
       "id": "C27",
       "page": "/calendar/",
-      "text": "Rhode Island 22 dated steps of its 340B bills on the calendar. Select the state to see them.",
+      "text": "Rhode Island 21 dated steps of its 340B bills on the calendar. Select the state to see them.",
+      "live": true,
       "source": "data/ events.csv (the calendar table, src/lib/calendar.ts getCalendar)",
-      "check": "RI rows that are not session days: 22, the figure in the head of /calendar/ri/ (C19). Every state's line is made the same way (calendarAtlasCards)."
+      "check": "RI rows that are steps of a bill (isBillStep): 21, the figure in the head of /calendar/ri/ (C19). Every state's line is made the same way (calendarAtlasCards)."
     },
     {
       "id": "C28",
       "page": "/calendar/",
       "text": "Kansas 111 dated steps of its 340B bills on the calendar. Select the state to see them.",
+      "live": true,
       "source": "data/ events.csv (the calendar table, src/lib/calendar.ts getCalendar)",
       "check": "KS rows that are not session days."
     },
@@ -234,6 +245,7 @@
       "id": "C31",
       "page": "/calendar/",
       "text": "31 January 2027 Each participating hospital's yearly report to the Green Mountain Care Board.",
+      "live": true,
       "source": "src/data/bills/340b-events.json (the calendar table, kind 'report due'; read by src/lib/report-year.ts reportYear); the VT row of 2027-01-31, its 'what' and 'link'",
       "check": "The VT row of kind 'report due' has day 2027-01-31; the words are its 'what' up to ', under <law>' (reportWords), plus a sentence after the law where there is one; its 'source' quotes the law setting that day, and 'The law' opens its 'link'."
     },
@@ -241,6 +253,7 @@
       "id": "C32",
       "page": "/calendar/",
       "text": "1 April 2027 Each 340B covered entity's yearly report to the Commissioner of Health.",
+      "live": true,
       "source": "src/data/bills/340b-events.json (the calendar table, kind 'report due'; read by src/lib/report-year.ts reportYear); the MN row of 2027-04-01, its 'what' and 'link'",
       "check": "The MN row of kind 'report due' has day 2027-04-01; the words are its 'what' up to ', under <law>' (reportWords), plus a sentence after the law where there is one; its 'source' quotes the law setting that day, and 'The law' opens its 'link'."
     },
@@ -248,6 +261,7 @@
       "id": "C33",
       "page": "/calendar/",
       "text": "15 November 2027 The Commissioner of Health's yearly report to the legislature.",
+      "live": true,
       "source": "src/data/bills/340b-events.json (the calendar table, kind 'report due'; read by src/lib/report-year.ts reportYear); the MN row of 2027-11-15, its 'what' and 'link'",
       "check": "The MN row of kind 'report due' has day 2027-11-15; the words are its 'what' up to ', under <law>' (reportWords), plus a sentence after the law where there is one; its 'source' quotes the law setting that day, and 'The law' opens its 'link'."
     },
@@ -255,6 +269,7 @@
       "id": "C34",
       "page": "/calendar/",
       "text": "1 April 2027 Each 340B covered entity's yearly report to the Governor, the Speaker, the Senate President and the Auditor General.",
+      "live": true,
       "source": "src/data/bills/340b-events.json (the calendar table, kind 'report due'; read by src/lib/report-year.ts reportYear); the RI row of 2027-04-01, its 'what' and 'link'",
       "check": "The RI row of kind 'report due' has day 2027-04-01; the words are its 'what' up to ', under <law>' (reportWords), plus a sentence after the law where there is one; its 'source' quotes the law setting that day, and 'The law' opens its 'link'."
     },
@@ -262,6 +277,7 @@
       "id": "C35",
       "page": "/calendar/",
       "text": "1 July 2027 Each 340B covered entity's yearly report to the hospital trade association.",
+      "live": true,
       "source": "src/data/bills/340b-events.json (the calendar table, kind 'report due'; read by src/lib/report-year.ts reportYear); the HI row of 2027-07-01, its 'what' and 'link'",
       "check": "The HI row of kind 'report due' has day 2027-07-01; the words are its 'what' up to ', under <law>' (reportWords), plus a sentence after the law where there is one; its 'source' quotes the law setting that day, and 'The law' opens its 'link'."
     },
@@ -269,6 +285,7 @@
       "id": "C36",
       "page": "/calendar/",
       "text": "1 October 2027 The hospital trade association's public yearly report of what covered entities reported.",
+      "live": true,
       "source": "src/data/bills/340b-events.json (the calendar table, kind 'report due'; read by src/lib/report-year.ts reportYear); the HI row of 2027-10-01, its 'what' and 'link'",
       "check": "The HI row of kind 'report due' has day 2027-10-01; the words are its 'what' up to ', under <law>' (reportWords), plus a sentence after the law where there is one; its 'source' quotes the law setting that day, and 'The law' opens its 'link'."
     },
@@ -276,6 +293,7 @@
       "id": "C37",
       "page": "/calendar/",
       "text": "1 July 2027 Each 340B covered entity's yearly report to the Department of Health.",
+      "live": true,
       "source": "src/data/bills/340b-events.json (the calendar table, kind 'report due'; read by src/lib/report-year.ts reportYear); the OH row of 2027-07-01, its 'what' and 'link'",
       "check": "The OH row of kind 'report due' has day 2027-07-01; the words are its 'what' up to ', under <law>' (reportWords), plus a sentence after the law where there is one; its 'source' quotes the law setting that day, and 'The law' opens its 'link'."
     },
@@ -283,6 +301,7 @@
       "id": "C38",
       "page": "/calendar/",
       "text": "1 August 2027 Each 340B covered entity's yearly report to the General Assembly. Some kinds of entity report from 2029.",
+      "live": true,
       "source": "src/data/bills/340b-events.json (the calendar table, kind 'report due'; read by src/lib/report-year.ts reportYear); the IL row of 2027-08-01, its 'what' and 'link'",
       "check": "The IL row of kind 'report due' has day 2027-08-01; the words are its 'what' up to ', under <law>' (reportWords), plus a sentence after the law where there is one; its 'source' quotes the law setting that day, and 'The law' opens its 'link'."
     },
@@ -290,6 +309,7 @@
       "id": "C39",
       "page": "/calendar/",
       "text": "Colorado, Idaho, Indiana, Maine, and Washington have a reporting law and no due day on the 340B calendar in these months.",
+      "live": true,
       "source": "src/lib/states.ts (statesWith('live') and statesWith('law')); src/data/bills/340b-events.json (the calendar table, kind 'report due'; read by src/lib/report-year.ts reportYear)",
       "check": "The states with a reporting law in the registry, less those with a 'report due' row in the span. It is said of the calendar table, not of the laws: some of these laws set a date the table does not list yet. The map's description (SVG desc) repeats it from the same list: '... have a reporting law and no due day on the 340B calendar in those months.'"
     },
@@ -297,6 +317,7 @@
       "id": "C40",
       "page": "/calendar/",
       "text": "Minnesota and Rhode Island, 1 April",
+      "live": true,
       "source": "src/data/bills/340b-events.json (the calendar table, kind 'report due'; read by src/lib/report-year.ts reportYear)",
       "check": "Each month's line under the slider (shown with scripts on) names the states with a 'report due' row of the calendar table in that month, by day, or says 'None on the calendar'; the lines are of the table, not of every law (see the section point). Checked for all twelve months against the rows above."
     },
@@ -304,6 +325,7 @@
       "id": "C41",
       "page": "/calendar/",
       "text": "None on the calendar from 4 December",
+      "live": true,
       "source": "src/data/bills/340b-events.json (the calendar table, kind 'report due'; read by src/lib/report-year.ts reportYear)",
       "check": "The line under the slider for a month with no 'report due' row in the table: the first month says 'from 4 December' (the table's day; Virginia's 1 December 2026 row is before it), and February, March, May, June and September 2027 say 'None on the calendar' under the month's name. Said of the calendar table, not of the laws: Idaho and Indiana set a day before 1 April that the table has no row for.",
       "dataDates": [

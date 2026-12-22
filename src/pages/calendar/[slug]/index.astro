@@ -27,7 +27,7 @@ import {
   comingUp,
   eventsOf,
   getCalendar,
-  isSessionDay,
+  isBillStep,
   legislatureName,
   past,
   placesWithEvents,
@@ -59,7 +59,7 @@ const federal = place === CONGRESS;
 // Federal agencies write rules and notices; they have no bills, no sessions and no state laws.
 const agencies = place === AGENCIES;
 const national = federal || agencies;
-const steps = events.filter((e) => !isSessionDay(e));
+const steps = events.filter(isBillStep);
 const billCount = getBills().bills.filter((b) => b.place === place).length;
 const stateLaws = national ? [] : lawsOf(getLaws(), place);
 const ahead = comingUp(events, data.retrieved);

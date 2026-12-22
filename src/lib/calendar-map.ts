@@ -5,7 +5,7 @@
  */
 import { atlasMapSvg } from './atlas-map';
 import { STATES, type MapCard } from './state-map';
-import { calendarPath, isSessionDay, type CalendarData } from './calendar';
+import { calendarPath, isBillStep, type CalendarData } from './calendar';
 
 function dateCounts(data: CalendarData): Map<string, number> {
   const counts = new Map<string, number>();
@@ -29,12 +29,12 @@ export function calendarAtlasSvg(data: CalendarData, id: string, options: { curr
 /**
  * One line for each state with dates, shown under the map while the pointer or the keyboard is on it.
  * It counts the dated steps of the state's bills, as the head of the state's page does; a session's
- * first and last day are on the calendar but are not steps.
+ * first and last day, a hearing and the day a report is due are on the calendar but are not steps.
  */
 export function calendarAtlasCards(data: CalendarData): MapCard[] {
   const counts = dateCounts(data);
   const steps = new Map<string, number>();
-  for (const event of data.events) if (!isSessionDay(event)) steps.set(event.place, (steps.get(event.place) ?? 0) + 1);
+  for (const event of data.events) if (isBillStep(event)) steps.set(event.place, (steps.get(event.place) ?? 0) + 1);
   return STATES.filter((s) => counts.has(s.code)).map((s) => {
     const n = steps.get(s.code) ?? 0;
     const note =

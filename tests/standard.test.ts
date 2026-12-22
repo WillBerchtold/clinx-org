@@ -256,6 +256,31 @@ describe('the claims table: a date the data sets (dataDates)', () => {
   });
 });
 
+describe('the claims table: words made from the daily tables (live)', () => {
+  const page = { url: '/x/', html: '<main><p>One bill became law.</p></main>' };
+  const row = (live?: boolean) => ({ id: 'C1', page: '/x/', text: 'Two bills became law.', source: 'src/data/bills/340b-bills.json', check: 'stage', live });
+  const check = (claims: object[], pages = [page]) => {
+    const moved: string[] = [];
+    return { problems: claimsTableProblems({ claims }, pages, {}, moved), moved };
+  };
+  const said = 'claim C1: /x/ does not say "Two bills became law."; the page or the table changed';
+
+  it('prints a live row that moved, and does not fail', () => {
+    expect(check([row(true)])).toEqual({ problems: [], moved: [said] });
+  });
+  it('fails any other row that moved', () => {
+    expect(check([row()])).toEqual({ problems: [said], moved: [] });
+  });
+  it('prints a finding with no row only where a live row of the same page moved', () => {
+    const finding = '<section data-k-part="findings"><p class="k-fig-say">One bill became law.</p></section>';
+    const other = { ...row(true), id: 'C2', text: 'Listed.' };
+    const withFinding = { url: '/x/', html: `<main>${finding}<p>Listed.</p></main>` };
+    const noRow = '/x/: the finding "One bill became law." has no row in the claims table';
+    expect(check([row(true), other], [withFinding])).toEqual({ problems: [], moved: [said, noRow] });
+    expect(check([other], [withFinding])).toEqual({ problems: [noRow], moved: [] });
+  });
+});
+
 describe('an outside document on a page (KDoc)', () => {
   const file = '# Methods\n\nThe program paid **$812.9M** in 2024, as the report prints it.\n\n| Value | Meaning |\n|---|---|\n| `both` | The two reads agree |\n';
   const read = (path: string): string | null => (path === 'src/data/dataset/METHODS.md' ? file : null);

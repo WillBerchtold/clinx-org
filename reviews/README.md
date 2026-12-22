@@ -17,7 +17,8 @@ compared with the site as last published? It is `npm run check:changes` (`script
    wording changes after the check, the hash changes and the record no longer matches.
 5. Data only: when the code is the commit last published and only data files differ (the daily bills refresh,
    the monthly registry refresh), the changes pass and are listed in the run's log. A changed finding still
-   stops the run, because its row in `claims-tables/` no longer matches the page (`npm run check:dist`).
+   stops the run (`npm run check:dist`), unless its row in `claims-tables/` says `"live": true`: those words are
+   counted from the daily tables, so a new day may change them, and the run's log lists them.
 6. A row in `claims-tables/` whose check starts `OWED ` always blocks. It fails closed (no published
    build, an unreadable page, a page with no words). It does not see words drawn by scripts, words inside
    pictures, calendar event text or download rows.

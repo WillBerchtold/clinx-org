@@ -264,7 +264,7 @@ function main(argv) {
   }
   console.log(`\n${NOT_SEEN}`);
   if (since?.looks) console.log('Styles, components or layouts changed. They do not block: look at before-and-after pictures of six sample pages (node reviews/tools/shoot.mjs, reviews/README.md).');
-  if (groups.length && since?.dataOnly) console.log(`\nData only: the code is the commit last published (${since.pub.slice(0, 7)}) and only data files differ, so these ${groups.length} changes pass. Changed findings are checked by the claims tables (npm run check:dist).`);
+  if (groups.length && since?.dataOnly) console.log(`\nData only: the code is the commit last published (${since.pub.slice(0, 7)}) and only data files differ, so these ${groups.length} changes pass. Changed findings are checked by the claims tables, except live rows (npm run check:dist).`);
   else if (groups.length && !problems.length) {
     const rp = recordProblems(join(root, 'reviews/records'), hash, groups);
     if (rp.length) {

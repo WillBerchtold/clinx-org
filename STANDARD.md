@@ -54,7 +54,11 @@ and the reviewer checks the list and the page against each other.
   Purpose and opinion get a row too, with the source "ClinX's statement" and no figure.
 - `text` is quoted from the page. The check compares it with digits blanked, so a data refresh that
   changes a figure does not break it. Quote up to a date, not through it, where the date refreshes.
-- The check fails when a row's words are not on its page, when a finding on a page has no row, and
+- `"live": true` marks a row whose words are made from the bills, notices or calendar tables, which
+  are refreshed every day. When those words move, the check prints the row, and any finding on that
+  page with no row, and does not fail. `npm run check:changes` still stops a change of wording that
+  comes from code until it is reviewed.
+- The check fails when any other row's words are not on its page, when a finding on a page has no row, and
   when a kit page has no table. A statement on the page with no row is the reviewer's to find, and
   it is blocking when it is a factual claim.
 

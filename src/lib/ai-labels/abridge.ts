@@ -18,7 +18,7 @@ export const ABRIDGE: Label = {
     lead: { figure: '$1,000 or more', href: '#s13', say: 'Its clinician terms limit its liability to $1,000 or the amount paid or payable to Abridge in the past 12 months, whichever is more.' },
     beside: { title: 'Your duty to defend Abridge is uncapped', href: '#s12', say: 'The limit protects Abridge only. No limit in the terms applies to the clinician’s duty to defend it against claims over a breach of the terms.' },
     found: [
-      { figure: '22 minutes less', say: 'on notes per 8-hour day, in a randomized trial of 66 practitioners. Likely range: 10 to 33 minutes. Abridge did not fund it.', href: '#wisconsin' },
+      { figure: '22 minutes less', say: 'on notes per 8-hour day, in a randomized trial of 66 practitioners. Likely range: 10 to 33 minutes. Not one of its main outcomes. Abridge did not fund it.', href: '#wisconsin' },
     ],
   },
   record: {
@@ -29,7 +29,7 @@ export const ABRIDGE: Label = {
     ],
     notified: NOTIFIED,
     rechecked: '2026-12-17',
-    log: [],
+    log: [{ on: '2026-12-22', say: 'Corrected: the 22 minutes on notes were not one of the trial’s main outcomes. The label now says so.' }],
   },
   party: 'The clinician',
   why: 'These are its public terms for clinicians and its public BAA. A hospital’s own contract may differ.',
@@ -145,7 +145,7 @@ export const ABRIDGE: Label = {
         id: 'wisconsin', name: 'Wisconsin', about: '66 practitioners, randomized',
         cite: { label: 'NEJM AI, December 2025', href: 'https://doi.org/10.1056/aioa2500945' },
         says: [
-          { lead: 'What it found.', text: 'Work exhaustion fell 0.44 points on a five-point scale, with a likely range of 0.25 to 0.62. Professional fulfillment did not rise significantly.' },
+          { lead: 'What it found.', text: 'It had two main outcomes. Work exhaustion fell 0.44 points on a five-point scale, with a likely range of 0.25 to 0.62. Professional fulfillment did not rise significantly. Time on notes was a secondary outcome.' },
           { lead: 'Keep in mind.', text: 'The AI was used for 38% of 71,487 notes.' },
         ],
         quiet: 'Paid for by UW Health and an NIH grant; the software company gave no funding, and the health system bought the licenses. The paper thanks “the Abridge team for their technical support and review of the manuscript”.',

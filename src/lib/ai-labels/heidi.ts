@@ -20,7 +20,7 @@ export const HEIDI: Label = {
     lead: { figure: '12 months of fees', href: '#s12-3', say: 'Its terms of use limit each side’s liability to the fees paid in the 12 months before, or $100 on a free plan or trial. Its clinic agreement of 8 July 2024 limits Heidi’s liability only.' },
     beside: { title: 'Your duty to cover Heidi is uncapped', href: '#s12-3', say: 'Also outside the limit: your payments, either side’s willful misconduct or fraud, and what the law does not let be limited.' },
     found: [
-      { figure: '1.2 minutes less', say: 'per note after clinicians enrolled, in a study of 902 in Boston. It was not a randomized trial, and one author works at Heidi.', href: '#boston' },
+      { figure: '1.2 minutes less', say: 'time working in the note after clinicians enrolled, in a study of 902 in Boston. The abstract does not say whether that is for each note. It was not a randomized trial, and one author works at Heidi.', href: '#boston' },
     ],
   },
   tie: 'Menlo Ventures, whose estimate we use to choose which note-takers to cover, is an investor in Heidi.',
@@ -33,7 +33,7 @@ export const HEIDI: Label = {
     ],
     notified: NOTIFIED,
     rechecked: '2026-12-17',
-    log: [],
+    log: [{ on: '2026-12-22', say: 'Corrected: the study’s abstract does not say that the 1.2 minutes are for each note, and it does name a funding source: “None”.' }],
   },
   party: 'Your clinic',
   user: [
@@ -167,10 +167,10 @@ export const HEIDI: Label = {
         id: 'boston', name: 'Boston', about: '902 clinicians in Boston',
         cite: { label: 'Annals of Internal Medicine, November 2026', href: 'https://doi.org/10.7326/ANNALS-25-05294' },
         says: [
-          { lead: 'What it found.', text: 'Time in each note fell by 1.2 minutes, with a likely range of 0.68 to 1.74. Heavy users saw a drop of 2.50 minutes, 2.20 more than clinicians who enrolled and did not use it.' },
+          { lead: 'What it found.', text: 'Time working in the note fell by 1.2 minutes, with a likely range of 0.68 to 1.74. We cannot tell from the abstract if that is for each note. Heavy users saw a drop of 2.50 minutes, 2.20 more than clinicians who enrolled and did not use it.' },
           { lead: 'Keep in mind.', text: 'Notes got longer. The study found no difference in closing notes the same day or after hours, or in billed work. It was not randomized.' },
         ],
-        quiet: 'The summary lists no funding source. One of the 12 authors works at Heidi Health. We read the summary only.',
+        quiet: 'The abstract gives the main funding source as “None”. One of the 12 authors works at Heidi Health. We read the abstract only.',
       },
     ],
   },

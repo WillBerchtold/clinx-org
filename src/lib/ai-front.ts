@@ -89,7 +89,7 @@ export interface Stop {
 }
 export const VISIT: readonly Stop[] = [
   { when: 'Before', place: 'The first call', does: 'AI answers the phone or the chat.', figure: 'Utah', say: 'AI that takes health details or gives medical advice for a licensed professional must say it is AI at the start.', fact: 'V1' },
-  { when: 'In the room', place: 'The conversation', does: 'AI listens and drafts the note.', figure: '22 minutes', say: 'less time on notes per 8-hour day, in a randomized trial of 66 clinicians. Likely range: 10 to 33.', fact: 'V2' },
+  { when: 'In the room', place: 'The conversation', does: 'AI listens and drafts the note.', figure: '22 minutes', say: 'less time on notes per 8-hour day, in a randomized trial of 66 clinicians. Likely range: 10 to 33. Not one of its main outcomes.', fact: 'V2' },
   { when: 'In the room', place: 'The diagnosis', does: 'AI reads a scan or suggests a cause.', figure: '1,709', say: 'FDA authorizations of devices with AI, since 1995, are on its list. The FDA says the list is incomplete.', fact: 'V3' },
   { when: 'After', place: 'The message home', does: 'AI writes the letter, text or reply.', figure: 'California', say: 'An AI message about a patient’s health must say so and how to reach a person, unless a licensed provider reviewed it.', fact: 'V4' },
   { when: 'After', place: 'The bill', does: 'AI suggests billing codes.', figure: 'Knowingly', say: 'sending a false claim for federal money, or causing one, makes a person liable. Deliberate ignorance and reckless disregard count.', fact: 'V5' },

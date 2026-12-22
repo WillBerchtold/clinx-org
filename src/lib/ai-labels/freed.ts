@@ -18,7 +18,7 @@ export const FREED: Label = {
     lead: { figure: '$100 or more', href: '#s14-limit', say: 'Its terms limit direct damages to $100 or the fees you paid in the three months before a claim, whichever is more. The limit protects Freed only.' },
     beside: { title: 'No liability', href: '#s14-none', say: 'The same section also says Freed “will have no liability for any harm or damage” from use of the service. How the two fit is a legal question.' },
     found: [
-      { figure: 'No trial found', say: 'Our searches of PubMed, PubMed Central and ClinicalTrials.gov on 17 December 2026 returned no randomized trial of Freed, and no study of it with practicing clinicians.', href: '#trials' },
+      { figure: 'No trial found', say: 'Our searches of PubMed, PubMed Central and ClinicalTrials.gov on 17 December 2026 returned no randomized trial of Freed, and no study of its note-taker with practicing clinicians.', href: '#trials' },
     ],
   },
   record: {
@@ -28,7 +28,7 @@ export const FREED: Label = {
     ],
     notified: NOTIFIED,
     rechecked: '2026-12-17',
-    log: [],
+    log: [{ on: '2026-12-22', say: 'Corrected: no study of Freed’s note-taker with practicing clinicians was found. There is one of its phone product.' }],
   },
   party: 'Your clinic',
   user: [

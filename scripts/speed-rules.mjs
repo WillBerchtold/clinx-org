@@ -101,7 +101,7 @@ export const BUDGETS = {
   '/calendar/*/': { kb: 160, requests: 10 }, // main 126 KB, 7 files; this build 126 KB, 9 files
   '/contact/': { kb: 28, requests: 9 }, // main 17 KB, 7 files; this build 17 KB, 8 files; the menu and the footer gain a link with each new page (22 December 2026)
   '/contact/*/': { kb: 25, requests: 8 }, // main 16 KB, 6 files; this build 16 KB, 7 files; the menu and the footer gain a link with each new page (22 December 2026)
-  '/corrections/': { kb: 190, requests: 8 }, // 150 KB with 137 entries on 22 December 2026; it grows with every entry
+  '/corrections/': { kb: 125, requests: 8 }, // 109 entries on 22 December 2026
   '/data/': { kb: 200, requests: 10 }, // main 140 KB, 7 files; this build 141 KB, 9 files; every table to download is listed here, with its columns and its fingerprint
   '/data/*/': { kb: 45, requests: 10 }, // main 34 KB, 7 files; this build 34 KB, 9 files
   '/health-centers/': { kb: 52, requests: 8 }, // seven parts and the files behind each: 38 KB, 7 files; three more parts, and the menu and the footer gain a link with each new page (22 December 2026)

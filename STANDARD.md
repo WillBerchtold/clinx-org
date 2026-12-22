@@ -109,9 +109,11 @@ tool sits after it, in `KSplit` sections of ruled rows. A wide page carries no s
 its head is the way back, and the check on side panels leaves it out.
 
 Corrections go in the log, never on the page. When a page is corrected, the page carries only the
-corrected text, and the correction is added to `src/data/corrections/log.json`, which `/corrections/`
-draws by section and page: the date, what the page said, what it says now, and the source to check it
-against. No page carries a correction note, a "Corrections" section or a link to its own entries.
+corrected text. The log, `src/data/corrections/log.json`, takes an entry when a source revises a figure
+the site shows, or when someone sends a correction that proves right. What our own checks and reviews
+find is fixed on the page with no entry. `/corrections/` draws the log by section and page: the date,
+what the page said, what it says now, and the source to check it against. No page carries a correction
+note, a "Corrections" section or a link to its own entries.
 
 ## The kit
 

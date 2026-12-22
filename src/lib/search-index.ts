@@ -60,7 +60,7 @@ export const SECTION_ROWS: readonly { href: string; title: string; meta: string;
   { href: '/writing/', title: 'Writing', meta: 'Articles and guides', keys: 'articles|guides' },
   { href: '/about/', title: 'About', meta: 'Who makes ClinX and why' },
   { href: '/privacy/', title: 'Privacy and security', meta: 'What the site keeps and sends', keys: 'privacy|security' },
-  { href: '/corrections/', title: 'Corrections', meta: 'Every correction, dated' },
+  { href: '/corrections/', title: 'Corrections', meta: 'Revised figures and reported mistakes, dated' },
   { href: '/contact/', title: 'Contact', meta: 'Send a message or report a problem', keys: 'email|message' },
 ];
 

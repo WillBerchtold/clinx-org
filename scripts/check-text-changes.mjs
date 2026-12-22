@@ -95,18 +95,18 @@ const COMMON = new Set('a all an and any at both but by each either every few fo
 const names = (s) => { const t = numbers(s); let first = true; return (t.match(/\s/g) ?? []).length < 3 ? t : t.replace(/[\p{L}’'.-]+/gu, (w) => { const keep = first || !/^\p{Lu}/u.test(w) || COMMON.has(w.toLowerCase()); first = false; return keep ? w : 'N'; }); };
 const loose = (s) => numbers(s).replace(/\p{Lu}[\p{L}’'.-]*/gu, 'N');
 const tokens = (s) => new Set(s.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []);
-const like = (a, b) => { const x = tokens(a), y = tokens(b); let n = 0; for (const t of x) if (y.has(t)) n++; return n / Math.max(1, x.size + y.size - n); };
+const like = (x, y) => { let n = 0; for (const t of x) if (y.has(t)) n++; return n / Math.max(1, x.size + y.size - n); };
 
 /** Drops each x that says, letter for letter, what one to four consecutive ys say (markup that split or joined
  *  the same words differently), and those ys. Spaces do not count, except between two digits. */
 function rejoin(xs, ys) {
-  const keepX = new Set(xs.keys()), keepY = new Set(ys.keys()), at = new Map();
-  xs.forEach((x, i) => at.set(flat(x), [...(at.get(flat(x)) ?? []), i]));
+  const keepX = new Set(xs.keys()), keepY = new Set(ys.keys()), at = new Map(), y = ys.map(flat);
+  xs.forEach((x, i) => { const f = flat(x); at.get(f)?.push(i) ?? at.set(f, [i]); });
   for (let j = 0; j < ys.length; j++) {
-    for (let k = 1; k <= 4 && j + k <= ys.length; k++) {
-      const run = ys.slice(j, j + k).map((_, d) => j + d);
-      const i = run.every((r) => keepY.has(r)) ? at.get(flat(run.map((r) => ys[r]).join(' ')))?.find((x) => keepX.has(x)) : undefined;
-      if (i !== undefined) { keepX.delete(i); run.forEach((r) => keepY.delete(r)); break; }
+    for (let k = 0, run = ''; k < 4 && j + k < ys.length && keepY.has(j + k); k++) {
+      run = k ? run + (/[\p{L}\p{N}]$/u.test(run) && /^[\p{L}\p{N}]/u.test(y[j + k]) ? '\u2423' : '') + y[j + k] : y[j];
+      const i = at.get(run)?.find((x) => keepX.has(x));
+      if (i !== undefined) { keepX.delete(i); for (let d = 0; d <= k; d++) keepY.delete(j + d); break; }
     }
   }
   return [xs.filter((_, i) => keepX.has(i)), ys.filter((_, i) => keepY.has(i))];
@@ -120,11 +120,15 @@ export function pageChanges(oldUnits, newUnits) {
   let removed = oldUnits.filter((u) => left.get(u) > 0 && (left.set(u, left.get(u) - 1), true));
   [removed, added] = rejoin(removed, added);
   [added, removed] = rejoin(added, removed);
-  const free = new Set(added.keys()), shape = added.map(names), slow = added.length * removed.length < 40000;
+  const free = new Set(added.keys()), slow = added.length * removed.length < 40000, bags = slow ? added.map(tokens) : [];
+  // The added sentences by pattern, last first: the same pattern goes first, and only then the most words in common.
+  const alike = new Map();
+  for (let i = added.length - 1; i >= 0; i--) { const n = names(added[i]); alike.get(n)?.push(i) ?? alike.set(n, [i]); }
   const pairs = removed.map((was) => {
-    let best = -1, score = 0.34;
-    const w = names(was);
-    for (const i of free) { const s = w === shape[i] ? 2 : slow ? like(was, added[i]) : 0; if (s > score) { best = i; score = s; } }
+    const same = alike.get(names(was)) ?? [];
+    while (same.length && !free.has(same.at(-1))) same.pop();
+    let best = same.at(-1) ?? -1, score = 0.34;
+    if (best < 0 && slow) { const bag = tokens(was); for (const i of free) { const s = like(bag, bags[i]); if (s > score) { best = i; score = s; } } }
     if (best < 0) return { was, now: null };
     free.delete(best);
     return { was, now: added[best] };
@@ -144,8 +148,12 @@ function filesOf(dir, out = [], base = dir) {
 
 const unitsOf = (file, buf) => (file.endsWith('.html') ? pageUnits(buf.toString('utf8')) : file.endsWith('.txt') ? buf.toString('utf8').split('\n').map(squash).filter(Boolean) : downloadUnits(file, buf.toString('utf8')));
 const kindOf = ({ was, now }) => (was === null ? 'added' : now === null ? 'removed' : numbers(was) === numbers(now) ? 'numbers' : names(was) === names(now) ? 'names' : 'words');
-const section = (file) => `/${file.split('/').length > 1 ? file.split('/')[0] + '/' : ''}`;
 const sha = (s) => createHash('sha256').update(s).digest('hex');
+// The versions of one pattern that are kept to show; a changed name is always shown. The hash covers every change on
+// every page, shown or not.
+const SHOWN = 100;
+// A sentence cut out of a page keeps the whole page in memory. A copy does not.
+const own = (s) => (s === null ? null : Buffer.from(s).toString());
 
 /** Compares two built sites. Returns the changes grouped by pattern, their hash, and what could not be read. */
 export function compareSites(oldDir, newDir) {
@@ -153,7 +161,7 @@ export function compareSites(oldDir, newDir) {
   for (const [d, what] of [[oldDir, 'the site as last published'], [newDir, 'the new site']]) if (!d || !existsSync(join(d, 'index.html'))) problems.push(`cannot see ${what}: no built site at ${d ?? '(not given)'}`);
   if (problems.length) return { problems, groups: [], hash: null, pages: 0 };
   const oldFiles = new Set(filesOf(oldDir)), newFiles = new Set(filesOf(newDir));
-  const groups = new Map();
+  const groups = new Map(), all = createHash('sha256');
   for (const file of [...new Set([...oldFiles, ...newFiles])].sort()) {
     const read = (dir, has) => { if (!has) return null; try { return readFileSync(join(dir, file)); } catch (e) { problems.push(`cannot read ${file}: ${e.code ?? e.message}`); return null; } };
     const a = read(oldDir, oldFiles.has(file)), b = read(newDir, newFiles.has(file));
@@ -161,19 +169,21 @@ export function compareSites(oldDir, newDir) {
     let ua = [], ub = [];
     try { ua = a ? unitsOf(file, a) : []; ub = b ? unitsOf(file, b) : []; } catch (e) { problems.push(`cannot read the words of ${file}: ${e.message}`); continue; }
     if (file.endsWith('.html') && ((a && !ua.length) || (b && !ub.length))) { problems.push(`cannot see any words on ${file}`); continue; }
-    for (const c of pageChanges(ua, ub)) {
+    const changes = pageChanges(ua, ub);
+    if (changes.length) all.update(JSON.stringify([file, changes.map((c) => [c.was, c.now])]));
+    for (const c of changes) {
       const kind = kindOf(c), mask = kind === 'numbers' ? loose : names, key = [kind, mask(c.was ?? ''), mask(c.now ?? '')].join('\u0000');
-      const g = groups.get(key) ?? groups.set(key, { id: sha(key).slice(0, 8), kind, pairs: new Map(), files: new Set() }).get(key);
+      const g = groups.get(key) ?? groups.set(key, { id: sha(key).slice(0, 8), kind, pairs: new Map(), more: 0, files: new Set() }).get(key);
       const pk = `${c.was}\u0000${c.now}`;
-      const p = g.pairs.get(pk) ?? g.pairs.set(pk, { ...c, files: [] }).get(pk);
-      p.files.push(file); g.files.add(file);
+      g.files.add(file);
+      const p = g.pairs.get(pk) ?? (kind === 'names' || g.pairs.size < SHOWN ? g.pairs.set(pk, { was: own(c.was), now: own(c.now), files: [] }).get(pk) : null);
+      if (p) p.files.push(file); else g.more++;
     }
   }
   if (!newFiles.size || ![...newFiles].some((f) => f.endsWith('.html'))) problems.push('cannot see any pages in the new site');
   const order = ['words', 'removed', 'added', 'names', 'numbers'];
   const list = [...groups.values()].sort((x, y) => order.indexOf(x.kind) - order.indexOf(y.kind) || y.files.size - x.files.size || x.id.localeCompare(y.id));
-  const set = list.flatMap((g) => [...g.pairs.values()].map((p) => [p.was, p.now, [...new Set(p.files.map(section))].sort()])).sort((x, y) => JSON.stringify(x).localeCompare(JSON.stringify(y)));
-  return { problems, groups: list, hash: list.length ? `sha256:${sha(JSON.stringify(set))}` : null, pages: [...newFiles].filter((f) => f.endsWith('.html')).length };
+  return { problems, groups: list, hash: list.length ? `sha256:${all.digest('hex')}` : null, pages: [...newFiles].filter((f) => f.endsWith('.html')).length };
 }
 
 // A note names a source when it holds an address or a file path. Plain navigation words may say "wording only":
@@ -229,15 +239,16 @@ const route = (f) => `/${f.replace(/(^|\/)index\.html$/, '$1')}`;
 const quote = (s) => (s === null ? '(nothing)' : `"${s}"`);
 const TITLE = { words: 'Words changed', removed: 'Removed', added: 'Added', names: 'Names changed', numbers: 'Numbers or dates changed' };
 
-/** The report a person reads. Every distinct old and new pair is shown, except that a group whose pairs differ only in
- *  numbers and dates shows three examples. With `full`, every pair with every page it is on. */
+/** The report a person reads. Every changed name is shown, up to 100 pairs of any other pattern, and three examples
+ *  where only numbers and dates differ. What is left is counted. With `full`, each pair comes with every page it is on. */
 export function reportLines(groups, pages, full = false) {
   const out = [];
   for (const g of groups) {
     const ps = [...g.pairs.values()], few = g.kind === 'numbers' && !full ? ps.slice(0, 3) : ps;
     const where = g.files.size >= pages * 0.9 && pages > 10 ? `on ${g.files.size} pages (every page: the shared header, menu or footer)` : `on ${g.files.size} page${g.files.size > 1 ? 's' : ''}`;
-    out.push('', `[${g.id}] ${TITLE[g.kind]} ${where}${ps.length > 1 ? `, ${ps.length} different versions` : ''}${few.length < ps.length ? ` (only numbers and dates differ; ${few.length} examples, all in the full list)` : ''}:`);
+    out.push('', `[${g.id}] ${TITLE[g.kind]} ${where}${g.more ? `, more than ${ps.length} different versions` : ps.length > 1 ? `, ${ps.length} different versions` : ''}${few.length < ps.length ? ` (only numbers and dates differ; ${few.length} examples, all in the full list)` : ''}:`);
     for (const p of few) out.push(`  on ${full ? p.files.map(route).join(', ') : route(p.files[0]) + (p.files.length > 1 ? ` and ${p.files.length - 1} more` : '')}`, `  was: ${quote(p.was)}`, `  now: ${quote(p.now)}`);
+    if (g.more) out.push(`  and ${g.more} more changes of this pattern, all in the hash`);
   }
   return out;
 }

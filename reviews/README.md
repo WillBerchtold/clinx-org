@@ -12,8 +12,10 @@ compared with the site as last published? It is `npm run check:changes` (`script
    For downloads it reads the column names only, not the rows.
 3. No change: it passes. A change: it lists every changed sentence, old and new, grouped; a change in the
    shared header, menu or footer is listed once. Only where nothing but numbers and dates differ does it show
-   three examples. The full list, every pair on every page, goes to a file whose path it prints.
-4. Publishing is blocked until a record in `records/` names that exact set of changes by its hash. If the
+   three examples. The full list, with the pages of each pair, goes to a file whose path it prints. A pattern with
+   more than 100 versions, such as a row of figures on thousands of pages, lists 100 and counts the rest. A changed name is always listed.
+4. Publishing is blocked until a record in `records/` names that exact set of changes by its hash. The hash
+   covers every change on every page, listed or only counted. If the
    wording changes after the check, the hash changes and the record no longer matches.
 5. Data only: when the code is the commit last published and only data files differ (the daily bills refresh,
    the monthly registry refresh), the changes pass and are listed in the run's log. A changed finding still

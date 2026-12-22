@@ -1,6 +1,6 @@
 // Types for scripts/check-text-changes.mjs, for the tests.
 export interface Change { was: string | null; now: string | null }
-export interface Group { id: string; kind: 'words' | 'removed' | 'added' | 'names' | 'numbers'; pairs: Map<string, Change & { files: string[] }>; files: Set<string> }
+export interface Group { id: string; kind: 'words' | 'removed' | 'added' | 'names' | 'numbers'; pairs: Map<string, Change & { files: string[] }>; more: number; files: Set<string> }
 export function pageUnits(html: string): string[];
 export function downloadUnits(file: string, text: string): string[];
 export function pageChanges(oldUnits: string[], newUnits: string[]): Change[];

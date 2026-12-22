@@ -22,6 +22,8 @@ const MIN_COLUMNS = 3;
 
 /** The words the pages put on such a table. */
 export const SPLIT_MARK = 'One ratio in every payer column. Read these as an estimate.';
+/** The same where a column too small for the test has a ratio of its own. */
+export const SPLIT_MARK_BUT_ONE = 'One ratio in every payer column but one. Read these as an estimate.';
 
 export interface Ratios {
   /** Payer columns tested. */
@@ -45,7 +47,7 @@ export const within = (r: Ratios, percent: bigint): boolean => r.high > 0n && (r
 export const shownRatio = (value: bigint): string => roundDecimal(scaledToText(value), 2) ?? '';
 
 /** The payer pairs of one drug table of a workbook, in one block of figures. */
-function pairsOf(view: WorkbookCells, channel: string, block: string): { cost: bigint; paid: bigint }[] {
+function pairsOf(view: WorkbookCells, channel: string, block: string): { label: string; cost: bigint; paid: bigint }[] {
   const ch = CHANNELS.find((c) => c.id === channel)!;
   const figure = (schedule: string, line: string): bigint | null => {
     const read = readCell(view.cell(schedule, `${block}${line}`));
@@ -57,7 +59,7 @@ function pairsOf(view: WorkbookCells, channel: string, block: string): { cost: b
     const cost = figure(ch.cost, p.line);
     const parts = own ? [figure('administered_payments_actual', p.line), figure('administered_payments_estimated', p.line)].filter((v) => v !== null) : [];
     const paid = parts.length > 0 ? parts.reduce((a, b) => a + b, 0n) : totals[i]!;
-    return cost === null || paid === null ? [] : [{ cost, paid }];
+    return cost === null || paid === null ? [] : [{ label: p.label, cost, paid }];
   });
 }
 
@@ -66,18 +68,27 @@ export interface PayerSplit {
   /** Payments for each dollar of cost, to two decimals. */
   ratio: string;
   columns: number;
+  /** A column the test leaves out because its cost is small, when its ratio is not the one the others share. */
+  butOne?: { label: string; cost: bigint; paid: bigint };
 }
 
 /** The ratios of one drug table, block by block; a block that cannot be tested is left out. */
 export const tested = (view: WorkbookCells, channel: string): Ratios[] =>
   blocksOf(view, CHANNELS.find((c) => c.id === channel)!.cost).flatMap((b) => ratiosOf(pairsOf(view, channel, b)) ?? []);
 
+/** The one column with a cost of $100 or less that does not fit the ratio of the others, to the two decimals shown. The build stops at two. */
+function smallOdd(view: WorkbookCells, channel: string, r: Ratios): Pick<PayerSplit, 'butOne'> {
+  const odd = pairsOf(view, channel, '').filter((p) => p.cost > 0n && p.cost <= SMALL_COST && shownRatio((p.paid * UNIT) / p.cost) !== shownRatio(r.high));
+  if (odd.length > 1) throw new Error(`${channel}: two small payer columns with a ratio of their own; the page has words for one`);
+  return odd[0] ? { butOne: odd[0] } : {};
+}
+
 /** The drug tables of a workbook that repeat one ratio of payments to cost in every payer column. */
 export function payerSplits(view: WorkbookCells): PayerSplit[] {
   return CHANNELS.flatMap((ch): PayerSplit[] => {
     const [r, ...more] = tested(view, ch.id);
     // The one workbook with a block for each contract pharmacy is not marked as a whole; a test holds that none of its blocks repeats a ratio.
-    return r && more.length === 0 && within(r, 1n) ? [{ channel: ch.id, ratio: shownRatio(r.high), columns: r.columns }] : [];
+    return r && more.length === 0 && within(r, 1n) ? [{ channel: ch.id, ratio: shownRatio(r.high), columns: r.columns, ...smallOdd(view, ch.id, r) }] : [];
   });
 }
 

@@ -81,7 +81,8 @@ describe('the three files for the server that answers assistants', () => {
     expect(linesRoute).toContain('linesIndex()');
     const listed = fileGroups().flatMap((g) => g.files.map((f) => f.href));
     for (const address of Object.values(ASSISTANT_FILES)) expect(listed).not.toContain(address);
-  });
+    // The list of files reads every health center's five reports, which takes a small machine a while.
+  }, 120_000);
 
   it('uses none of the words the site does not print', () => {
     const own = JSON.stringify({ ...recordsIndex(), health_centers: [] }) + JSON.stringify({ ...linesIndex(), texts: [], years: {} }) + JSON.stringify({ ...setsIndex() });

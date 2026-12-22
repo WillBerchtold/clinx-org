@@ -43,9 +43,11 @@ export const NAV: readonly (NavLink | NavGroup)[] = [
     home: '/health-centers/',
     items: [
       { href: '/health-centers/records/', label: 'Records', note: 'What each health center reported to HRSA' },
+      { href: '/health-centers/federal-grants/', label: 'Federal grants', note: 'What each health center drew, year by year' },
       { href: '/health-centers/funding/', label: 'Funding', note: 'HRSA opportunities and Federal Register dates' },
       { href: '/health-centers/shortage-areas/', label: 'Shortage areas', note: 'What HRSA designates, proposes to withdraw and changes' },
       { href: '/health-centers/medicare-medicaid/', label: 'Medicare and Medicaid', note: 'Medicare’s per-visit rate, Medicaid in states read so far' },
+      { href: '/health-centers/work-rule/', label: 'Work rule', note: 'Medicaid’s work rule: each state’s date, each center’s patients' },
     ],
   },
   { href: '/data/', label: 'Data' },

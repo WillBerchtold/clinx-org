@@ -657,6 +657,63 @@
       "text": "One row for each of Ohio's health center workbooks for 2025: payments less drug cost, the program costs the center reported, and the grants in the report to HRSA that has the same grant number.",
       "source": "src/pages/data/ohio-340b-health-center-grants-2025.csv.ts",
       "check": "tests/ohio-health-centers.test.ts: 51 rows, 41 of them joined."
+    },
+    {
+      "id": "C94",
+      "page": "/data/",
+      "text": "Each health center’s adult Medicaid patients as published, all its patients, and the share",
+      "source": "fileGroups() in src/lib/hc-hub.ts; WORK_RULE_DOWNLOADS in src/lib/hc-work-rule.ts",
+      "check": "workrule/by-center.csv as built: 1,356 rows, one per health center in the 2025 file; the counts are the published T4_L8_Cb and T3b_L8_Cd, and share_percent is ClinX’s."
+    },
+    {
+      "id": "C95",
+      "page": "/data/",
+      "text": "Each state and territory: where the rule stands, who says so, the months it checks where ClinX read them, and its health centers’ totals",
+      "source": "fileGroups() in src/lib/hc-hub.ts; src/data/health-centers/work-rule/status.json",
+      "check": "workrule/by-state.csv as built: 59 rows; health_centers adds to 1,356 and adult_medicaid_patients to 8,761,860, the same as by-center.csv; said_by is state, KFF or federal rule on every row. The months are filled for the 11 states not using the pause."
+    },
+    {
+      "id": "C96",
+      "page": "/data/",
+      "text": "Adult patients by main insurance, year by year, for the same health centers",
+      "source": "fileGroups() in src/lib/hc-hub.ts; adultsByInsurance() in src/lib/hc-work-rule.ts",
+      "check": "workrule/by-insurance.csv as built: 3 rows (Medicaid, no insurance, private), each with the number of health centers that gave a number on that line in 2023, 2024 and 2025."
+    },
+    {
+      "id": "C97",
+      "page": "/data/",
+      "text": "The numbers are as the health centers reported them to HRSA; the totals and shares are ClinX’s. Where each state stands is from KFF’s tracker and the states’ own pages.",
+      "source": "fileGroups() work rule note in src/lib/hc-hub.ts",
+      "check": "The note names what is published and what ClinX works out; each state’s page names who says it."
+    },
+    {
+      "id": "C98",
+      "page": "/data/",
+      "text": "Work rule: states checked on 21 December 2026.",
+      "source": "src/data/health-centers/work-rule/status.json",
+      "check": "The status file’s checked day.",
+      "live": true
+    },
+    {
+      "id": "C99",
+      "page": "/data/",
+      "text": "One row for each health center and year: base grant, capital grants, COVID-19 total, all health center grants, patients and dollars for each patient",
+      "source": "GRANT_FILES in src/lib/hc-grants.ts; /data/health-centers/grants/centers.csv",
+      "check": "centers.csv has 6,821 rows, one for each report of 2021 to 2025, with those columns. tests/hc-grants.test.ts checks its rows and sums."
+    },
+    {
+      "id": "C100",
+      "page": "/data/",
+      "text": "The totals of each year: every report, and only the health centers with a report in both years compared",
+      "source": "GRANT_FILES in src/lib/hc-grants.ts; /data/health-centers/grants/years.csv",
+      "check": "years.csv has the five years over every report, then 2022 and 2025 over the 1,353 centers in both."
+    },
+    {
+      "id": "C101",
+      "page": "/data/",
+      "text": "The two years compared, for each state and territory, at the same health centers",
+      "source": "GRANT_FILES in src/lib/hc-grants.ts; /data/health-centers/grants/states.csv",
+      "check": "states.csv has 118 rows, two (2022 and 2025) for each of the 59 states and territories with a center in both years."
     }
   ]
 }

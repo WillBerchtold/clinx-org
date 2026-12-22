@@ -22,6 +22,7 @@ import KSideNav from '../kit/KSideNav.astro';
 import RecordsTable from './RecordsTable.astro';
 import MedicareCostReports from './MedicareCostReports.astro';
 import { COST_REPORT_STATES } from '../../lib/hc-medicare';
+import { grantsCenterPath } from '../../lib/hc-grants';
 import {
   CLINX_WORDS,
   MARKS,
@@ -202,6 +203,7 @@ const files = [
         { label: 'Address', value: address },
         { label: 'Health center ID', value: header.key },
         { label: 'Grant number', value: header.grant },
+        { label: 'Federal grants', value: 'See its federal grants, year by year', href: grantsCenterPath(centerKey) },
       ]}
     />
     {
@@ -294,7 +296,7 @@ const files = [
     <div class="k-prose">
       <ul>
         <li>The report is the health center's own. It filed these figures with HRSA, and ClinX shows them as HRSA published them.</li>
-        <li>Definitions change between years. A line with the same code can mean something different in another year, so ClinX shows HRSA's years one at a time and calculates no change.</li>
+        <li>Definitions change between years. A line with the same code can mean something different in another year, so these pages show HRSA's years one at a time and calculate no change.</li>
         {fewer !== '' && <li>{fewer}</li>}
         {view.exponents > 0 && <li>{view.exponents} {view.exponents === 1 ? 'number is' : 'numbers are'} published in the form 1e+05. They are printed as published and marked.</li>}
         <li>No health center is ranked or compared with another here, and no figure is added to another.</li>

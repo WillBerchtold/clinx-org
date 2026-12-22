@@ -4,7 +4,7 @@
 // kinds of text on the health centers pages are an agency's own and are printed as published:
 //   1. two of HRSA's own line titles in the records workbooks, which hold the word "best",
 //   2. the name, street and city of a health center or of one of its sites, as HRSA's files print them
-//      (a health center in Broad Top, Pennsylvania, for example), and
+//      (a health center in Broad Top, Pennsylvania, for example), on the records and the federal grants pages, and
 //   3. the paragraphs of HRSA's own descriptions and eligibility texts on the funding pages, and
 //   4. the names in HRSA's shortage area and site files (of a designation, a site or a health center), as the
 //      shortage area pages print them.
@@ -19,8 +19,11 @@ import { parseCsv } from './records.mjs';
 export const BANNED = /\b(?:highest|lowest|worst|best)\b|\btop\s/i;
 
 export const RECORDS_PAGES = '/health-centers/records/';
+export const GRANTS_PAGES = '/health-centers/federal-grants/';
 export const FUNDING_PAGES = '/health-centers/funding/';
 export const AREAS_PAGES = '/health-centers/shortage-areas/';
+/** The work rule's pages list the same health centers as the records, by the same published names and cities. */
+export const WORK_RULE_PAGES = '/health-centers/work-rule/';
 
 /** HRSA's own titles, as its workbooks print them, that hold a banned word. Longer first. */
 export const RECORDS_TITLES = [
@@ -109,8 +112,10 @@ export function areasNames(root) {
 export function printedHcWords(root) {
   return {
     records: [...RECORDS_TITLES, ...recordsNames(root)].flatMap(both).sort((a, b) => b.length - a.length),
+    names: recordsNames(root).flatMap(both).sort((a, b) => b.length - a.length),
     funding: fundingParagraphs(root).flatMap(both).sort((a, b) => b.length - a.length),
     areas: areasNames(root).flatMap(both).sort((a, b) => b.length - a.length),
+    names: recordsNames(root).flatMap(both).sort((a, b) => b.length - a.length),
   };
 }
 
@@ -118,7 +123,9 @@ export function printedHcWords(root) {
 export function withoutPrintedHcWords(page, text, words) {
   let checked = text;
   if (page.startsWith(RECORDS_PAGES)) for (const phrase of words.records) checked = checked.replaceAll(phrase, ' ');
+  if (page.startsWith(GRANTS_PAGES)) for (const name of words.names ?? []) checked = checked.replaceAll(name, ' ');
   if (page.startsWith(FUNDING_PAGES)) for (const paragraph of words.funding) checked = checked.replaceAll(paragraph, ' ');
+  if (page.startsWith(WORK_RULE_PAGES)) for (const name of words.names ?? []) checked = checked.replaceAll(name, ' ');
   if (page.startsWith(AREAS_PAGES)) for (const phrase of words.areas ?? []) checked = checked.replaceAll(phrase, ' ');
   return checked;
 }

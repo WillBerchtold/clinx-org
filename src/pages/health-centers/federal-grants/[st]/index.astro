@@ -68,15 +68,15 @@ const stateRows = [
 // With one health center the state's totals are that health center's own row, already on the page.
 const showState = from.centers >= 2;
 
-// The opening answers for the state: its two totals and the change, the COVID-19 money, and the base grant for
-// each patient. It names no cause: in some states the base grant fell too.
+// The opening answers for the state: its two totals and the change, the COVID-19 money, and the base grant,
+// whole and for each patient. It names no cause: in some states the base grant fell too.
 const who = centers.length === 1 ? `The one health center in ${name}` : from.centers === 1 ? `The one health center in ${name} that reported in both years` : `The ${count(from.centers)} health centers in ${name} that reported in both years`;
 // One health center's empty line reads as its row does; in a state's total an empty line adds nothing.
 const leftEmpty = from.centers === 1 && inYear(here.pair.centers[0]!, latest)!.noEntry.includes('covid');
 const answer = [
   `${who} drew ${bigDollars(to.all)} in health center grants in ${to.year}, ${changeFrom(from.all, to.all)} ${bigDollars(from.all)} in ${from.year}.`,
   `${COVID} grants ${leftEmpty ? 'had no entry' : `were ${bigDollars(to.covid)}`}, against ${bigDollars(from.covid)}.`,
-  `The base grant was ${perPatient(to.base, to.patients)} for each patient, against ${perPatient(from.base, from.patients)}.`,
+  `The base grant was ${bigDollars(to.base)}, against ${bigDollars(from.base)}. For each patient it was ${perPatient(to.base, to.patients)}, against ${perPatient(from.base, from.patients)}.`,
 ].join(' ');
 const alone = `The ${COVID} money was one-time, so look at the base grant on its own.`;
 

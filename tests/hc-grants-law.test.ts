@@ -7,16 +7,16 @@ const base: LawFile = {
   sources: { fiscal_year: 2026, name: 'Public Law 1-0', fund: 4600000000, yearly: 1858772000, next: { dollars: 1159452055, from: '2026-10-01', through: '2026-12-31' }, section: 'section 6', url: 'https://www.govinfo.gov/z' },
   law: { name: 'Public Law 1-1', bill: 'H.R. 1', signed: '2026-12-12', from: '2027-01-01', through: '2027-03-31', dollars: 1134246575, section: 'section 1', text_url: 'https://www.govinfo.gov/a', signed_url: 'https://www.whitehouse.gov/a' },
   budget: { name: 'Public Law 1-2', fiscal_year: 2027, through: '2027-03-19', section: 'section 1', url: 'https://www.govinfo.gov/y' },
-  pending: { bill: 'H.R. 2', through: '2027-12-31', house: '2026-12-14', senate: '2026-12-20', section: 'section 4', text_url: 'https://www.govinfo.gov/b', status_url: 'https://www.govinfo.gov/c' },
+  pending: { bill: 'H.R. 2', through: '2027-12-31', year: { fiscal_year: 2027, dollars: 4600000000, replaces: { from: '2026-10-01', through: '2027-03-31' } }, next: { dollars: 1159452055, from: '2027-10-01', through: '2027-12-31' }, house: '2026-12-14', senate: '2026-12-20', section: 'section 4', text_url: 'https://www.govinfo.gov/b', status_url: 'https://www.govinfo.gov/c' },
 };
 
 describe('the sentences on the law', () => {
   it('name the law, its days, its dollars, and where the longer extension stood on the day of the check', () => {
     const now = lawNow(base, '2026-12-22');
-    expect(now.law).toBe('Public Law 1-1, signed 12 December 2026, gives health centers $1,134,246,575 from the fund for 1 January 2027 to 31 March 2027.');
-    expect(now.pending).toBe('On 21 December 2026, a longer extension, H.R. 2, had passed the House (14 December 2026) and the Senate (20 December 2026). Its record on govinfo showed no signature. If it has become law since then, it gives health centers money from the fund through 31 December 2027.');
+    expect(now.law).toBe('Public Law 1-1, signed 12 December 2026, gave health centers $1,134,246,575 from the fund for 1 January 2027 to 31 March 2027.');
+    expect(now.pending).toBe('On 21 December 2026, a longer extension, H.R. 2, had passed the House (14 December 2026) and the Senate (20 December 2026). Its record on govinfo showed no signature. If it has become law since then, it gives health centers $4,600,000,000 from the fund for fiscal year 2027, in place of the amounts here for 1 October 2026 to 31 March 2027, and $1,159,452,055 for 1 October 2027 to 31 December 2027.');
     expect(now.sources).toBe('For fiscal year 2026 (October 2025 to September 2026), Public Law 1-0 gave health centers $4,600,000,000 from the fund, and gave HRSA’s primary health care programs, these grants among them, $1,858,772,000 in the yearly budget. It also gave health centers $1,159,452,055 from the fund for 1 October 2026 to 31 December 2026.');
-    expect(now.budget).toBe('It also extends the short-term yearly budget for fiscal year 2027, Public Law 1-2, to 19 March 2027, unless Congress passes a full budget first.');
+    expect(now.budget).toBe('It also extended the short-term yearly budget for fiscal year 2027, Public Law 1-2, to 19 March 2027, unless Congress passes a full budget first.');
     expect(now.passed).toBe('');
     expect(now.old).toBe('');
   });

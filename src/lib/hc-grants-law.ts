@@ -21,8 +21,9 @@ export interface LawFile {
   law: { name: string; bill: string; signed: string; from: string; through: string; dollars: number; section: string; text_url: string; signed_url: string };
   /** The short-term yearly budget, and the last day the law above gives it. */
   budget: { name: string; fiscal_year: number; through: string; section: string; url: string };
-  /** A longer extension that Congress is working on, or null when there is none. */
-  pending: { bill: string; through: string; house: string | null; senate: string | null; section: string; text_url: string; status_url: string } | null;
+  /** A longer extension that Congress is working on, or null when there is none: what it gives for the fiscal year and which
+   *  amounts already in law it takes the place of, and what it gives after that year. */
+  pending: { bill: string; through: string; year: { fiscal_year: number; dollars: number; replaces: { from: string; through: string } }; next: { dollars: number; from: string; through: string }; house: string | null; senate: string | null; section: string; text_url: string; status_url: string } | null;
 }
 
 export interface LawNow {
@@ -54,10 +55,12 @@ export function lawFile(): LawFile {
 /** What the page says on a given day. `today` is the day the site is built unless a test gives another. */
 export function lawNow(doc: LawFile = lawFile(), today: string = BUILD_DAY): LawNow {
   const { law, pending, checked, budget, sources } = doc;
-  for (const day of [checked, law.signed, law.from, law.through, budget.through, sources.next.from, sources.next.through, ...(pending ? [pending.through, ...[pending.house, pending.senate].filter((d) => d !== null)] : [])]) {
+  for (const day of [checked, law.signed, law.from, law.through, budget.through, sources.next.from, sources.next.through, ...(pending ? [pending.through, pending.year.replaces.from, pending.year.replaces.through, pending.next.from, pending.next.through, ...[pending.house, pending.senate].filter((d) => d !== null)] : [])]) {
     if (!DAY.test(day)) throw new Error(`grants/law.json: not a day: ${day}`);
   }
   if (pending && pending.through <= law.through) throw new Error('grants/law.json: the pending extension ends no later than the law in force');
+  // The amounts it takes the place of are the ones on the page: from the first day after the year's money to the law's last day.
+  if (pending && (pending.year.replaces.from !== sources.next.from || pending.year.replaces.through !== law.through || pending.next.through !== pending.through)) throw new Error('grants/law.json: the pending extension replaces other amounts than the page gives');
   if (law.signed > checked || (pending?.house ?? '') > checked || (pending?.senate ?? '') > checked) throw new Error('grants/law.json: a step is later than the day it was checked');
   const through = formatDay(law.through);
   const on = formatDay(checked);
@@ -76,9 +79,9 @@ export function lawNow(doc: LawFile = lawFile(), today: string = BUILD_DAY): Law
     through,
     checked: on,
     sources: `For fiscal year ${sources.fiscal_year} (October ${sources.fiscal_year - 1} to September ${sources.fiscal_year}), ${sources.name} gave health centers ${usd(sources.fund)} from the fund, and gave HRSA’s primary health care programs, these grants among them, ${usd(sources.yearly)} in the yearly budget. It also gave health centers ${usd(sources.next.dollars)} from the fund for ${formatDay(sources.next.from)} to ${formatDay(sources.next.through)}.`,
-    law: `${law.name}, signed ${formatDay(law.signed)}, gives health centers ${usd(law.dollars)} from the fund for ${formatDay(law.from)} to ${through}.`,
-    budget: `It also extends the short-term yearly budget for fiscal year ${budget.fiscal_year}, ${budget.name}, to ${formatDay(budget.through)}, unless Congress passes a full budget first.`,
-    pending: pending ? `On ${on}, a longer extension, ${pending.bill}, ${steps}. If it has become law since then, it gives health centers money from the fund through ${formatDay(pending.through)}.` : '',
+    law: `${law.name}, signed ${formatDay(law.signed)}, gave health centers ${usd(law.dollars)} from the fund for ${formatDay(law.from)} to ${through}.`,
+    budget: `It also extended the short-term yearly budget for fiscal year ${budget.fiscal_year}, ${budget.name}, to ${formatDay(budget.through)}, unless Congress passes a full budget first.`,
+    pending: pending ? `On ${on}, a longer extension, ${pending.bill}, ${steps}. If it has become law since then, it gives health centers ${usd(pending.year.dollars)} from the fund for fiscal year ${pending.year.fiscal_year}, in place of the amounts here for ${formatDay(pending.year.replaces.from)} to ${formatDay(pending.year.replaces.through)}, and ${usd(pending.next.dollars)} for ${formatDay(pending.next.from)} to ${formatDay(pending.next.through)}.` : '',
     later: `ClinX read these laws on ${on}. If you are reading this more than a week later, or after ${through}, open the official records linked here first.`,
     passed: today > law.through ? `${through} has passed. ClinX has not read a later law, so this page cannot say whether the fund has money after that day.` : '',
     old: age > CHECK_GOOD_FOR ? `ClinX last checked ${age} days before this page was built. The law may have changed since then, so open the official records linked here.` : '',

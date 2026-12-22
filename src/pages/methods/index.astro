@@ -21,6 +21,8 @@ import { FRONT, OTHERS, PIECES } from '../../lib/ai-section';
 import { countedWorkbooks } from '../../lib/workbook-totals';
 import { payerSplits, saysSplit, stateRatios } from '../../lib/workbook-split';
 import { replacedTotals } from '../../lib/ohio-money';
+import { filers as ohioFilers } from '../../lib/ohio-accounting';
+import { ACCOUNTING_PATH } from '../../lib/ohio-pages';
 import { totalsViewFor } from '../../lib/data';
 
 const medicaid = medicaidCounts();
@@ -114,6 +116,7 @@ const side = {
       links: [
         { href: '#ohio-money', label: 'Payments less drug cost' },
         { href: '#ohio-split', label: 'One ratio for every payer' },
+        { href: '#ohio-accounting', label: 'What counts as an accounting' },
       ],
     },
     {
@@ -218,6 +221,28 @@ const side = {
       </p>
       <p>
         <a href="/scorecard/id/">Idaho's statewide report</a> is close to the same pattern. Its ratios run from {idaho.low} to {idaho.high}, about 3% apart, which is outside the 1% test, so that page describes the range in its own words.
+      </p>
+      <h3 id="ohio-accounting">What counts as an accounting</h3>
+      <p>
+        <a href={ACCOUNTING_PATH}>Where did the money go?</a> sorts the answers of {ohioFilers().length} filers. For each one, ClinX read the form's table of uses, the narrative cells, and any letter, flyer or PDF placed in the workbook. The answers were read twice, the second time without sight of the first result, and the few differences were settled from the cells.
+      </p>
+      <p>
+        <strong>A line of figures</strong> needs a use and an amount of its own, on a line of the table or of a list. One amount for all the 340B money is a total and not a line. A percentage is not an amount.
+      </p>
+      <p>
+        <strong>Amounts in sentences</strong> means that a sentence ties an amount to a named program, service or kind of help. A hospital's own financial assistance counts. So does an amount for a whole health system, when it names one program.
+      </p>
+      <p>
+        <strong>Words only</strong> covers uses described with no amount, and totals such as community benefit, unpaid care or all savings together. A filer that says no money was left, or that the drugs were free, also gave words.
+      </p>
+      <p>
+        <strong>Nothing attached</strong> is kept for a filer that offers a separate document we did not find. <strong>Neither</strong> means that the cells hold only the form's own labels, a 0, a dash or N/A. A close call went to the kind of answer that says more.
+      </p>
+      <p>
+        <a href="/scorecard/oh/dsh360003/">University of Cincinnati Medical Center</a> is a close one. Its narrative has bullets with amounts, among them $12 million of copay help and more than $1 million of HIV drugs. The amounts are part of its sentences, so it is counted there. The page shows what the shares would be if it were counted as a line.
+      </p>
+      <p>
+        Hospitals and health centers are told apart by the letters of the 340B ID. For three IDs that HRSA's list does not have, ClinX reads the letters as the workbook gives them.
       </p>
     </div>
   </KSection>

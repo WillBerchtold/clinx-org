@@ -1189,6 +1189,55 @@
       "text": "Its ratios run from 1.98 to 2.04, about 3% apart, which is outside the 1% test, so that page describes the range in its own words.",
       "source": "src/data/dataset/line_items.csv, Idaho's report, acquisition_cost and payments_received by payer",
       "check": "30,834,625.73 / 15,558,352.43 = 1.982 (Other) and 78,847,226.49 / 38,571,842.44 = 2.044 (Medicaid); the gap is 3.0% of the larger."
+    },
+    {
+      "id": "C171",
+      "page": "/methods/",
+      "text": "sorts the answers of 239 filers. For each one, ClinX read the form's table of uses, the narrative cells, and any letter, flyer or PDF placed in the workbook. The answers were read twice, the second time without sight of the first result, and the few differences were settled from the cells.",
+      "source": "src/data/ohio-accounting/answers.csv",
+      "check": "One row for each of 239 filers. The second reading sorted every filer again from the same cells before the two were compared."
+    },
+    {
+      "id": "C172",
+      "page": "/methods/",
+      "text": "A line of figures needs a use and an amount of its own, on a line of the table or of a list. One amount for all the 340B money is a total and not a line. A percentage is not an amount.",
+      "source": "src/data/ohio-accounting/answers.csv, column answer = line",
+      "check": "The rule each of the rows was sorted by; tests/ohio-accounting.test.ts holds that a line has a saved cell or a named attachment behind it."
+    },
+    {
+      "id": "C173",
+      "page": "/methods/",
+      "text": "Amounts in sentences means that a sentence ties an amount to a named program, service or kind of help. A hospital's own financial assistance counts. So does an amount for a whole health system, when it names one program.",
+      "source": "src/data/ohio-accounting/answers.csv, column answer = sentences",
+      "check": "The strict reading on the page shows the shares when financial assistance does not count."
+    },
+    {
+      "id": "C174",
+      "page": "/methods/",
+      "text": "Words only covers uses described with no amount, and totals such as community benefit, unpaid care or all savings together. A filer that says no money was left, or that the drugs were free, also gave words.",
+      "source": "src/data/ohio-accounting/answers.csv, column answer = words",
+      "check": "Of the 64 above zero, 25 have figure = total and 39 have figure = none."
+    },
+    {
+      "id": "C175",
+      "page": "/methods/",
+      "text": "Nothing attached is kept for a filer that offers a separate document we did not find. Neither means that the cells hold only the form's own labels, a 0, a dash or N/A. A close call went to the kind of answer that says more.",
+      "source": "src/data/ohio-accounting/answers.csv, column answer = attachment and neither",
+      "check": "One filer above zero offers a narrative that is not in its workbook, Firelands Regional Medical Center."
+    },
+    {
+      "id": "C176",
+      "page": "/methods/",
+      "text": "Its narrative has bullets with amounts, among them $12 million of copay help and more than $1 million of HIV drugs. The amounts are part of its sentences, so it is counted there.",
+      "source": "src/data/dataset/line_items.csv oh-2025-dsh360003, the narrative cells",
+      "check": "The page prints both shares: 88.6% as sorted, 84.6% if this filer is counted as a line."
+    },
+    {
+      "id": "C177",
+      "page": "/methods/",
+      "text": "Hospitals and health centers are told apart by the letters of the 340B ID. For three IDs that HRSA's list does not have, ClinX reads the letters as the workbook gives them.",
+      "source": "groupOf in src/lib/ohio-accounting.ts",
+      "check": "ch05166, ch053086 and chc0823800; tests/ohio-accounting.test.ts puts every filer in the group its ID names."
     }
   ]
 }

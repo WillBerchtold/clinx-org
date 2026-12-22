@@ -29,6 +29,7 @@ export const SECTION_ROWS: readonly { href: string; title: string; meta: string;
   { href: '/scorecard/', title: '340B Scorecard', meta: 'The 340B figures each state publishes', keys: 'scorecard|reporting states|state reports' },
   { href: '/laws/', title: 'State laws', meta: 'The 340B laws each state has passed', keys: 'statutes|law' },
   { href: '/scorecard/laws-compared/', title: 'Reporting laws compared', meta: 'What each state reporting law asks for' },
+  { href: '/scorecard/oh/accounting/', title: 'Where did the money go?', meta: "What Ohio's 340B filers gave as an accounting for 2025", keys: 'ohio|accounting|contract pharmacy fees|uninsured' },
   { href: '/bills/', title: 'Bills', meta: 'The 340B bills in Congress and the states', keys: 'legislation|bill' },
   { href: '/bills/family/', title: 'Bill family tree', meta: 'Which contract pharmacy bills and laws share their words', keys: 'model bill|contract pharmacy' },
   { href: '/notices/', title: 'Federal notices', meta: 'Federal rules and notices that name 340B', keys: 'federal register|rules|hrsa|notice' },

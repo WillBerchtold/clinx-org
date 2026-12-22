@@ -24,6 +24,7 @@ import { buildDrugReportViews, buildReportViews, buildTotalsViews, buildViews, b
 import { LAWS_HOME, getLaws, lawsOf, lawsPath, statesByLaws } from '../../lib/laws';
 import { numberWordCap } from '../../lib/site';
 import { LAWS_COMPARED_PATH } from '../../lib/laws-compared';
+import { OHIO_PAGES } from '../../lib/ohio-pages';
 import { scorecardHubMapSvg, scorecardMapNotes, scorecardMapWideSvg } from '../../lib/scorecard-hub';
 import { SCORECARD_MAP_KEY } from '../../lib/scorecard-map';
 import { GROUP_IDS, REPORTING_GROUPS, REGISTRY_FIRST_READ, REGISTRY_READ_ON, STATE_REGISTRY, VISIBILITY_LABEL, stateName, statesInGroup, statesWith } from '../../lib/states';
@@ -191,6 +192,10 @@ const sourceRows = (g: (typeof groups)[number]): LinkRow[] =>
       </KSection>
     ))
   }
+
+  <KSection id="read-together" title="One state's filings, read together" point="Ohio's law made every 340B filer send the same workbook. What the workbooks show side by side has pages of its own.">
+    <KLinks rows={OHIO_PAGES.map((p) => ({ href: p.href, title: `Ohio: ${p.label[0]!.toLowerCase()}${p.label.slice(1)}`, say: p.say }))} />
+  </KSection>
 
   <KSection id="laws" title="Every state law we read and kept on 340B" point="Reporting is one kind of law. Contract pharmacy, payer and Medicaid laws are listed too.">
     <KLinks

@@ -19,6 +19,7 @@ import { type Cell, type Finding } from '../lib/kit';
 import { numberWord, numberWordCap } from '../lib/site';
 import { STATE_REGISTRY, stateName } from '../lib/states';
 import { formatDollars, roundDecimal, showCell, typedHtml, type ShownCell } from '../lib/workbook';
+import { OHIO_PAGES } from '../lib/ohio-pages';
 import { OTHER_SHEETS } from '../lib/workbook-sheets';
 import { CHANNELS, PAYERS, SUM_SCALE, blocksOf, countedWorkbooks, payerCellsAgree, readCell, repeatedFilers, sumCells, type SumResult } from '../lib/workbook-totals';
 import { retrievalDays } from '../lib/retrieval-days';
@@ -244,6 +245,14 @@ if (dayOf(data.dataDate) < days.at(-1)!.day) throw new Error(`${name}: the datas
       <ReportChecks code={code} />
     </Fragment>
   </KHead>
+
+  {
+    code === 'OH' && (
+      <KSection id="read-together" title="The workbooks, read together" point="What the filers show side by side, beyond the totals on this page.">
+        <KLinks rows={OHIO_PAGES.map((p) => ({ href: p.href, title: p.label, say: p.say }))} />
+      </KSection>
+    )
+  }
 
   <KSection id="by-channel" title="By how the drug reached the patient" point={`Drugs administered are ${pct(administered.cost.value, allCost.value)} of the acquisition cost${mostPerDollar === administered ? ' and have the most payments for each dollar of cost' : ''}.${smallest ? ` Drugs ${smallest.ch.label.toLowerCase()} are the smallest part of both cost and payments.` : ''}`}>
     <KTable

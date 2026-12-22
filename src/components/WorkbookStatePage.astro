@@ -18,8 +18,9 @@ import { workbookFormSpec } from '../lib/forms';
 import { type Cell, type Finding } from '../lib/kit';
 import { numberWord, numberWordCap } from '../lib/site';
 import { STATE_REGISTRY, stateName } from '../lib/states';
-import { roundDecimal, showCell, typedHtml, unreadRows, type ShownCell } from '../lib/workbook';
-import { CHANNELS, PAYERS, SUM_SCALE, countedWorkbooks, payerCellsAgree, readCell, repeatedFilers, sumCells, type SumResult } from '../lib/workbook-totals';
+import { formatDollars, roundDecimal, showCell, typedHtml, type ShownCell } from '../lib/workbook';
+import { OTHER_SHEETS } from '../lib/workbook-sheets';
+import { CHANNELS, PAYERS, SUM_SCALE, blocksOf, countedWorkbooks, payerCellsAgree, readCell, repeatedFilers, sumCells, type SumResult } from '../lib/workbook-totals';
 import { retrievalDays } from '../lib/retrieval-days';
 
 /**
@@ -93,11 +94,13 @@ const noPayments = (pairs: readonly Pair[]): { count: number; cost: bigint } => 
   let cost = 0n;
   for (const [c, p, line] of pairs) {
     for (const v of counted) {
-      const spent = readCell(v.cell(c, line));
-      const paid = readCell(v.cell(p, line));
-      if (spent.kind === 'figure' && spent.value > 0n && paid.kind === 'figure' && paid.value === 0n) {
-        count += 1;
-        cost += spent.value;
+      for (const block of blocksOf(v, c)) {
+        const spent = readCell(v.cell(c, `${block}${line}`));
+        const paid = readCell(v.cell(p, `${block}${line}`));
+        if (spent.kind === 'figure' && spent.value > 0n && paid.kind === 'figure' && paid.value === 0n) {
+          count += 1;
+          cost += spent.value;
+        }
       }
     }
   }
@@ -163,9 +166,15 @@ const countCell = (c: ShownCell): Cell => {
   if (c.kind === 'figure') return { text: c.text, value: Number(c.sort) };
   return c.text.length > 14 ? { text: c.text, marked: typedHtml(c.text.replace(/\s+(?=\S+$)/, '\n')) } : c.text;
 };
-// Workbooks whose contract pharmacy figures are not transcribed yet: their cells are named so, never left to look empty.
-const unread = new Set(views.filter((v) => unreadRows(v.rows, spec.sections)?.section === 'contract').map((v) => v.filing.filingId));
-const NOT_READ = 'Not transcribed';
+/** A workbook that gives each contract pharmacy a block of its own has no one Total cell: the cell holds their sum, and says so. */
+const totalCell = (v: WorkbookView, schedule: string): Cell => {
+  const blocks = blocksOf(v, schedule);
+  if (blocks.length === 1) return dollarCell(showCell(v.cell(schedule, 'total'), 'usd'));
+  const sum = sumCells([v], [[schedule, 'total']]);
+  return { text: sum.shown, value: centsOf(sum) / 100, sub: `${blocks.length} cells added` };
+};
+// A sheet the dataset does not hold, with a figure where the sheet it does hold has 0: named beside the sums that leave it out.
+const notHeld = OTHER_SHEETS.flatMap((o) => { const v = counted.find((x) => x.filing.sourceFile === o.file); return v && o.figure ? [{ v, ...o.figure }] : []; });
 const facetOf = (kind: string): string => kind.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const shownName = (v: WorkbookView): string => (v.name !== '' ? v.name : v.entities[0]!.id);
 const byName = (a: WorkbookView, b: WorkbookView): number => shownName(a).localeCompare(shownName(b), 'en', { sensitivity: 'base', numeric: true });
@@ -176,8 +185,8 @@ const filerRows = listed.map((v): Record<string, Cell> => {
   return {
     name: { text: shownName(v), href: v.path, sub: `${kindOf(v)} · 340B ID ${ids}${file}` },
     inHouse: dollarCell(showCell(v.cell('in_house_acquisition_cost', 'total'), 'usd')),
-    contract: unread.has(v.filing.filingId) ? NOT_READ : dollarCell(showCell(v.cell('contract_acquisition_cost', 'total'), 'usd')),
-    pharmacies: unread.has(v.filing.filingId) ? NOT_READ : countCell(showCell(v.cell(spec.pharmacies.schedule, spec.pharmacies.line), 'count')),
+    contract: totalCell(v, 'contract_acquisition_cost'),
+    pharmacies: countCell(showCell(v.cell(spec.pharmacies.schedule, spec.pharmacies.line), 'count')),
   };
 });
 const filerFacets = listed.map((v) => ({ kind: facetOf(kindOf(v)) }));
@@ -260,7 +269,7 @@ if (dayOf(data.dataDate) < days.at(-1)!.day) throw new Error(`${name}: the datas
     >
       <Fragment slot="note">
         {`Calculated by ClinX: each amount adds the Total cell of one table from each of the ${numberWord(counted.length)} ${spec.nounPlural}. For drugs administered, the payments table read is the template's TOTAL table, which sits beside its Actual and Estimated payments tables. A cell left out is empty, holds words where a figure belongs, or is withheld. `}
-        {counted.filter((v) => unread.has(v.filing.filingId)).map((v) => <>The contract pharmacy figures of <a href={v.path}>{shownName(v)}</a> are left out too, because they are not transcribed yet.{' '}</>)}
+        {notHeld.map((n) => <>The sums also leave out {formatDollars(n.cost)} of acquisition cost for drugs administered, which <a href={n.v.path}>{shownName(n.v)}</a> gives on a sheet named “{n.sheet}” that ClinX has not copied.{' '}</>)}
       </Fragment>
     </KTable>
   </KSection>
@@ -340,6 +349,7 @@ if (dayOf(data.dataDate) < days.at(-1)!.day) throw new Error(`${name}: the datas
       <p>
         The figures are what the filers reported, and ClinX has not audited them. Each filer made its {spec.noun} in its own way: some left cells empty, some typed words where a figure goes. An empty cell is left out of a total and counted under the figure; a zero is a figure and is added.
       </p>
+      <p>{numberWordCap(OTHER_SHEETS.length)} {spec.nounPlural} have other sheets with words or figures that ClinX has not copied. The page of each one names them.</p>
       <Fragment slot="note">
         {
           leftOut.length > 0 && (

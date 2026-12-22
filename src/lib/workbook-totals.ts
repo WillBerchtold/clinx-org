@@ -5,7 +5,8 @@
  * whole digits (scaled to 20 decimal places), so no floating-point number is ever used and the sum is
  * the exact sum of the filed figures. A cell that is empty, holds words where a figure belongs, or is
  * withheld is left out and counted by reason. Each filer counts once: where a filer has more than one
- * workbook, the totals use the workbook whose file name is the 340B ID typed inside it.
+ * workbook, the totals use the workbook whose file name is the 340B ID typed inside it. One workbook uses an
+ * earlier layout of the template, with a block of figures for each contract pharmacy: each block is added.
  */
 import type { LineItem, WorkbookView } from './data';
 import { decimalParts, formatDollars, showCell } from './workbook';
@@ -50,6 +51,18 @@ export function readCell(row: LineItem | undefined): CellRead {
   return value === null ? { kind: 'words' } : { kind: 'figure', value };
 }
 
+/**
+ * The blocks of figures a schedule has in a workbook, as the start of their lines. The template has one block and its
+ * lines start with nothing. In the earlier layout each contract pharmacy the workbook names has a block of its own,
+ * and that workbook has no total over them.
+ */
+export function blocksOf(view: WorkbookCells, schedule: string): readonly string[] {
+  if (!schedule.startsWith('contract_')) return [''];
+  const named: string[] = [];
+  while (view.cell('contract_pharmacies', `pharmacy_${named.length + 1}_name`)) named.push(`pharmacy_${named.length + 1}_`);
+  return named.length > 0 ? named : [''];
+}
+
 export interface SumResult {
   /** The exact sum. */
   value: bigint;
@@ -67,26 +80,30 @@ export interface SumResult {
   looked: number;
 }
 
-/** Adds the figures of the named cells ([schedule, line]) of each workbook. */
+/** Adds the figures of the named cells ([schedule, line]) of each workbook, in every block the schedule has there. */
 export function sumCells(views: readonly WorkbookCells[], cells: ReadonlyArray<readonly [string, string]>): SumResult {
   let value = 0n;
   let added = 0;
   let books = 0;
+  let looked = 0;
   const left: Record<LeftOutKind, number> = { empty: 0, words: 0, withheld: 0 };
   for (const v of views) {
     let own = 0;
     for (const [schedule, line] of cells) {
-      const read = readCell(v.cell(schedule, line));
-      if (read.kind === 'figure') {
-        value += read.value;
-        added += 1;
-        own += 1;
-      } else left[read.kind] += 1;
+      for (const block of blocksOf(v, schedule)) {
+        const read = readCell(v.cell(schedule, `${block}${line}`));
+        looked += 1;
+        if (read.kind === 'figure') {
+          value += read.value;
+          added += 1;
+          own += 1;
+        } else left[read.kind] += 1;
+      }
     }
     if (own > 0) books += 1;
   }
   const text = scaledToText(value);
-  return { value, text, shown: formatDollars(text), cells: added, workbooks: books, left, looked: views.length * cells.length };
+  return { value, text, shown: formatDollars(text), cells: added, workbooks: books, left, looked };
 }
 
 /** The cells left out, in words: "2 empty and 1 with words". Empty text when none. */
@@ -220,13 +237,15 @@ export function payerCellsAgree(views: readonly WorkbookView[]): { compared: num
   for (const v of views) {
     for (const ch of CHANNELS) {
       for (const schedule of [ch.cost, ch.paid]) {
-        const total = readCell(v.cell(schedule, 'total'));
-        const parts = PAYERS.map((p) => readCell(v.cell(schedule, p.line)));
-        if (total.kind !== 'figure' || parts.some((p) => p.kind !== 'figure')) continue;
-        compared += 1;
-        const added = parts.reduce((s, p) => s + (p.kind === 'figure' ? p.value : 0n), 0n);
-        const gap = added - total.value;
-        if ((gap < 0n ? -gap : gap) > tolerance) differ += 1;
+        for (const block of blocksOf(v, schedule)) {
+          const total = readCell(v.cell(schedule, `${block}total`));
+          const parts = PAYERS.map((p) => readCell(v.cell(schedule, `${block}${p.line}`)));
+          if (total.kind !== 'figure' || parts.some((p) => p.kind !== 'figure')) continue;
+          compared += 1;
+          const added = parts.reduce((s, p) => s + (p.kind === 'figure' ? p.value : 0n), 0n);
+          const gap = added - total.value;
+          if ((gap < 0n ? -gap : gap) > tolerance) differ += 1;
+        }
       }
     }
   }

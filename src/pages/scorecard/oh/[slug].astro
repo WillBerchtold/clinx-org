@@ -16,15 +16,17 @@ import { buildWorkbookViews, findDifferences, formatDate, getDataset, type LineI
 import { count, type Cell, type Finding } from '../../../lib/kit';
 import { REPOSITORIES } from '../../../lib/site';
 import { stateName } from '../../../lib/states';
-import { WITHHELD_SENTENCE, besideCells, blankOrDash, filledUses, isDash, otherCellText, showCell, textOf, typedHtml, typedId, unreadRows, type ShownCell } from '../../../lib/workbook';
-import { administeredAdded, administeredError, chooseWorkbooks, costBesideTable, indeterminateInTotal } from '../../../lib/workbook-totals';
+import { WITHHELD_SENTENCE, besideCells, blankOrDash, filledUses, isDash, otherCellText, showCell, textOf, typedHtml, typedId, formatDollars, type ShownCell } from '../../../lib/workbook';
+import { otherSheetsLine, otherSheetsOf } from '../../../lib/workbook-sheets';
+import { administeredAdded, administeredError, blocksOf, chooseWorkbooks, costBesideTable, indeterminateInTotal, sumCells } from '../../../lib/workbook-totals';
 
 /**
  * One page for each Ohio workbook, at the address the assistants server also uses (the filing id without its
  * state and year, from worker/mcp/pages.js). The figures are as the workbook stores them, in the order and
  * words of the state's template, shown to the cent, each with the cell it was read from. Everything the page
  * says that depends on the form comes from the form's spec. Every text the filer typed is printed as text.
- * Nothing on the page is added to another figure, and nothing is ranked.
+ * Nothing is ranked. One figure is added up: the Total cells of a workbook that gives each contract pharmacy a block
+ * of its own, and the page says that ClinX added them.
  */
 export function getStaticPaths() {
   const books = buildWorkbookViews(getDataset()).filter((b) => b.filing.state === 'OH');
@@ -32,7 +34,7 @@ export function getStaticPaths() {
   return books.map((view, at) => {
     if (seen.has(view.filing.slug)) throw new Error(`${view.path} is the address of two pages`);
     seen.add(view.filing.slug);
-    if (view.filing.slug === 'drugs' || /^\d{4}$/.test(view.filing.slug)) throw new Error(`${view.path} is also the address of another kind of page`);
+    if (['drugs', 'accounting', 'health-centers'].includes(view.filing.slug) || /^\d{4}$/.test(view.filing.slug)) throw new Error(`${view.path} is also the address of another kind of page`);
     const step = (v: WorkbookView | undefined) => (v ? { href: v.path, name: v.title } : undefined);
     return { params: { slug: view.filing.slug }, props: { view, prev: step(books[at - 1]), next: step(books[at + 1]) } };
   });
@@ -75,6 +77,10 @@ const HEADINGS: Readonly<Record<string, { label: string; full: string }>> = {
   'Estimated payments': { label: 'Est. payments', full: 'Estimated payments' },
   'Percentage that were 340B': { label: 'Percent 340B', full: 'Percentage that were 340B' },
 };
+/** A payer's heading, short enough to stand over one column of six. */
+const SHORT_PAYER: Readonly<Record<string, string>> = Object.fromEntries(
+  spec.sections.flatMap((s) => s.columns).flatMap((c) => { const short = { commercial: 'Commercial', other_third_party: 'Other payers', uninsured: 'Uninsured' }[c.id]; return short ? [[c.heading, short]] : []; }),
+);
 const listed = (cells: readonly string[]): string => (cells.length < 2 ? cells.join('') : `${cells.slice(0, -1).join(', ')} and ${cells.at(-1)}`);
 /** The names of some cells, a run of three or more down one column as "D35 to D38". */
 const cellNames = (cells: readonly string[]): string => {
@@ -91,8 +97,8 @@ const cellNames = (cells: readonly string[]): string => {
 const longAmounts = (tables: (typeof spec.sections)[number]['tables'], columns: (typeof spec.sections)[number]['columns']): boolean =>
   tables.some((t) => columns.some((c) => { const shown = showCell(at(t.schedule, c.id), t.unit); return shown.kind === 'figure' && shown.text.length > 15; }));
 const TITLES: Readonly<Record<string, string>> = { 'in-house': 'In-house dispensing', contract: 'Contract pharmacies', administered: 'Drugs administered' };
-// Figures the workbook holds and the dataset does not yet: the page says where they are, and never that there are none.
-const unread = unreadRows(view.rows, spec.sections);
+// Sheets of this workbook that the dataset does not hold: one line beside the part they bear on.
+const otherSheets = otherSheetsOf(filing.sourceFile);
 const sections = spec.sections.map((section) => {
   const holds = section.tables.some((t) => section.columns.some((c) => showCell(at(t.schedule, c.id), t.unit).kind !== 'none'));
   const readFrom = (tables: typeof section.tables, id: string): string[] => tables.map((t) => at(t.schedule, id)?.sourceCell ?? '').filter((cell) => cell !== '');
@@ -112,20 +118,36 @@ const sections = spec.sections.map((section) => {
       cells: cellNames(readFrom(tables, c.id)),
     })),
   });
-  // In such a workbook a table without a line was not read, so it is named under the figures and not drawn as blank cells.
-  const notRead = unread ? section.tables.filter((t) => !view.rows.some((r) => r.schedule === t.schedule)) : [];
-  const money = section.tables.filter((t) => t.unit === 'usd' && !notRead.includes(t));
-  const scripts = section.tables.filter((t) => t.unit !== 'usd' && !notRead.includes(t));
+  const money = section.tables.filter((t) => t.unit === 'usd');
+  const scripts = section.tables.filter((t) => t.unit !== 'usd');
   const tight = money.length > 2 && longAmounts(money, section.columns);
-  return { section, holds, percentRow: notRead.some((t) => t.unit === 'percent') ? unread?.rowOf(notRead.find((t) => t.unit === 'percent')!.schedule) : undefined, extra: besideCells(view.rows, section), grids: holds ? [grid(money, 'cost and payments', money.length > 2 && !tight ? 'normal' : 'wide', tight), grid(scripts, 'prescriptions', 'wide')] : [] };
+  // The earlier layout of the template: a block of figures for each contract pharmacy. Each kind of figure is then a
+  // table of its own, with a row for each pharmacy, because the workbook has no block for all of them together.
+  const blocks = blocksOf(view, section.tables[0]!.schedule).filter((b) => b !== '');
+  const payers = section.columns.filter((c) => blocks.some((b) => at(section.tables[0]!.schedule, `${b}${c.id}`)));
+  const byPharmacy = section.tables.map((t) => ({
+    id: `table-${section.id}-${t.schedule.replace(/^contract_/, '').replaceAll('_', '-')}`,
+    title: `${TITLES[section.id] ?? section.heading}: ${t.short.replace(/^(?!340B)./, (l) => l.toLowerCase())}, by pharmacy`,
+    width: t.unit === 'usd' ? ('normal' as const) : ('narrow' as const),
+    columns: [{ key: 'pharmacy', label: 'Pharmacy' }, ...payers.map((c) => ({ key: c.id, ...(SHORT_PAYER[c.heading] ? { label: SHORT_PAYER[c.heading]!, full: c.heading } : { label: c.heading }) }))],
+    rows: blocks.map((b): Record<string, Cell> => {
+      const cells = payers.map((c) => at(t.schedule, `${b}${c.id}`));
+      const [from, to] = [cells.find((c) => c)?.sourceCell, cells.findLast((c) => c)?.sourceCell];
+      return {
+        pharmacy: { text: textOf(at('contract_pharmacies', `${b}name`)).trim(), sub: `Cells ${from} to ${to}` },
+        ...Object.fromEntries(payers.map((c, i) => [c.id, drawn(showCell(cells[i], t.unit))])),
+      };
+    }),
+  }));
+  return { section, holds: holds || blocks.length > 0, blocks, extra: besideCells(view.rows, section), grids: blocks.length > 0 ? byPharmacy : holds ? [grid(money, 'cost and payments', money.length > 2 && !tight ? 'normal' : 'wide', tight), grid(scripts, 'prescriptions', 'wide')] : [] };
 });
 const anyFigures = sections.some((s) => s.holds);
 // The template's own words for each column of the tables above, as this workbook prints them.
 const templateWords = sections
   .filter((s) => s.holds)
-  .flatMap(({ section }) =>
+  .flatMap(({ section, blocks }) =>
     section.tables.flatMap((t): Record<string, Cell>[] => {
-      const label = section.columns.map((c) => at(t.schedule, c.id)?.labelAsFiled ?? '').find((l) => l !== '');
+      const label = section.columns.map((c) => at(t.schedule, `${blocks[0] ?? ''}${c.id}`)?.labelAsFiled ?? '').find((l) => l !== '');
       return label ? [{ column: { text: t.short, sub: section.heading }, words: label }] : [];
     }),
   );
@@ -225,11 +247,14 @@ const beside = (schedule: string): string => {
     schedule === 'administered_payments_total' && costBeside !== null ? ` Beside that table the filer typed an acquisition cost of ${costBeside}, which no Total cell includes.` : '',
   ].join('');
 };
+const copied = otherSheets?.figure;
 const paid = spec.sections.flatMap((section): Finding[] => {
   const last = section.tables.filter((t) => t.unit === 'usd').at(-1);
+  const blocks = last ? blocksOf(view, last.schedule) : [''];
+  if (last && blocks.length > 1) return [{ figure: sumCells([view], [[last.schedule, 'total']]).shown, say: `in payments on drugs that contract pharmacies dispensed: the Total cells of the ${blocks.length} blocks in the ${spec.noun}, added by ClinX.`, source: { href: `#${section.id}`, label: section.heading }, calculated: true }];
   const shown = last ? showCell(at(last.schedule, 'total'), 'usd') : null;
   const say = PAID[section.id];
-  return last && shown?.kind === 'figure' && say ? [{ figure: shown.text, say: say + beside(last.schedule), source: { href: `#${section.id}`, label: section.heading } }] : [];
+  return last && shown?.kind === 'figure' && say ? [{ figure: shown.text, say: say + beside(last.schedule) + (copied?.section === section.id ? ` The sheet “${copied.sheet}” has costs for such drugs that are not in this figure.` : ''), source: { href: `#${section.id}`, label: section.heading } }] : [];
 });
 const findings: Finding[] =
   paid.length >= 2
@@ -246,11 +271,11 @@ const facts = [
 ];
 const parts = [
   ...(others.length > 0 ? [{ id: 'other-workbook', label: `The filer's other ${others.length === 1 ? spec.noun : spec.nounPlural}` }] : []),
-  ...sections.filter((s) => s.holds || s.section.id === unread?.section).map((s) => ({ id: s.section.id, label: s.section.heading })),
+  ...sections.filter((s) => s.holds).map((s) => ({ id: s.section.id, label: s.section.heading })),
   { id: 'reading', label: 'How to read the figures' },
   ...(costsAny ? [{ id: 'costs', label: 'Costs of running the program' }] : []),
   { id: 'pharmacies', label: 'Contract pharmacies' },
-  ...(usesAny || unread ? [{ id: 'uses', label: 'Uses of 340B funds' }] : []),
+  ...(usesAny || otherSheets?.hold === 'words' ? [{ id: 'uses', label: 'Uses of 340B funds' }] : []),
   { id: 'identity', label: `The filer in the ${spec.noun}` },
   ...(otherCells.length > 0 ? [{ id: 'other-cells', label: 'Cells outside the template' }] : []),
   { id: 'differences', label: 'Differences' },
@@ -301,18 +326,13 @@ const amountColumn = { key: 'amount', label: 'Amount' };
   }
 
   {
-    sections.map(({ section, holds, grids, percentRow }) => (
+    sections.map(({ section, holds, blocks, grids }, i) => (
       <KSection id={section.id} title={section.heading} point={section.about}>
-        {
-          !holds &&
-            (unread?.section === section.id ? (
-              <p>This {spec.noun} uses an earlier layout of the template, with its contract pharmacies in separate blocks of figures. The figures are in <a href={filing.sourceUrl}>{filing.sourceFile}</a>, between rows {unread.after} and {unread.before}. ClinX has not transcribed them yet.</p>
-            ) : (
-              <p>No figures in this section.</p>
-            ))
-        }
+        {i === 0 && otherSheets?.hold === 'copies' && <p>{otherSheetsLine(otherSheets)}</p>}
+        {!holds && <p>No figures in this section.</p>}
+        {copied?.section === section.id && <p>The 0 in this table is not all the filer gave. The Total cell of the sheet “{copied.sheet}” holds an acquisition cost of {formatDollars(copied.cost)} for drugs administered. <a href={filing.sourceUrl}>{filing.sourceFile}</a> has it.</p>}
+        {blocks.length > 0 && <p>This {spec.noun} uses an earlier layout of the template. It has a block of figures for each contract pharmacy it names and one for all others, and no total over the {blocks.length} blocks. The name and number of each pharmacy are as the filer typed them.</p>}
         {grids.map((g) => <KTable id={g.id} title={g.title} columns={g.columns} rows={g.rows} width={g.width} source={source} />)}
-        {holds && percentRow !== undefined && <p>Row {percentRow} of the {spec.noun} holds the percentages, which are not transcribed here yet.</p>}
       </KSection>
     ))
   }
@@ -363,7 +383,7 @@ const amountColumn = { key: 'amount', label: 'Amount' };
   }
 
   <KSection id="pharmacies" title="Contract pharmacies">
-    {pharmacyCount.kind === 'none' ? (unread ? <p>The number of contract pharmacies is below row {unread.last} of the {spec.noun}. It is still to be transcribed.</p> : <p>The {spec.noun} gives no number of contract pharmacies.</p>) : <KFacts rows={[{ label: 'Number of contract pharmacies as typed', value: pharmacyCount.text }]} />}
+    {pharmacyCount.kind === 'none' ? <p>The {spec.noun} gives no number of contract pharmacies.</p> : <KFacts rows={[{ label: 'Number of contract pharmacies as typed', value: pharmacyCount.text }]} />}
     {
       !isDash(textOf(pharmacyNote)) && (
         <>
@@ -375,16 +395,9 @@ const amountColumn = { key: 'amount', label: 'Amount' };
   </KSection>
 
   {
-    unread && !usesAny && (
-      <KSection id="uses" title="Uses of 340B funds">
-        <p>The filer describes its uses of the money in words, below row {unread.last} of <a href={filing.sourceUrl}>{filing.sourceFile}</a>. ClinX has not transcribed that text yet.</p>
-      </KSection>
-    )
-  }
-
-  {
-    usesAny && (
+    (usesAny || otherSheets?.hold === 'words') && (
       <KSection id="uses" title="Uses of 340B funds" point="What the filer typed under the template's questions about how it uses the money 340B brings in. A row of dashes or empty cells is left out.">
+        {otherSheets?.hold === 'words' && <p>{otherSheetsLine(otherSheets)}</p>}
         {uses.length > 0 && (
           <KTable
             id="table-uses"

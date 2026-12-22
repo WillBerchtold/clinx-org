@@ -6,8 +6,6 @@ import { centsToDecimal, foldName, groupDrugRows, toCsv, type DrugGroup } from '
 import { fdaNameFor, fdaTitle, getFdaNames, type FdaName, type FdaNames, type FdaSource } from './fda-names';
 import { filedDrugShown } from './filed-drug-display';
 import { groupDigits, parseCents, parseMicro, ratioMicro, sumCents, type Cents, type Micro } from './money';
-import { roundDecimal } from './workbook';
-import { indeterminateInTotal, type WorkbookCells } from './workbook-totals';
 
 export type { EntityType } from './forms';
 
@@ -289,27 +287,6 @@ function readDrugRow(r: Record<string, string>, spec: DrugScheduleSpec, pageCoun
   };
 }
 
-const LEFT_OUT_NOTE = 'The Indeterminate cell is not part of the total.';
-const LEFT_OUT_RULE = '(the Indeterminate column is not part of the total)';
-
-/**
- * Ohio's contract pharmacy tables: the dataset's note says the Indeterminate cell is not part of the total, and in
- * seven workbooks (25 rows) this Total cell does include it. For those rows the words are put right here.
- * This function goes once the dataset says it itself; until then it leaves any row without the old words alone.
- */
-export function sayIndeterminateAdded(d: Discrepancy, cells: WorkbookCells): Discrepancy {
-  if (!d.note.includes(LEFT_OUT_NOTE) && !d.description.includes(LEFT_OUT_RULE)) return d;
-  const schedule = d.rule.split('.')[0]!;
-  if (indeterminateInTotal(cells, schedule) !== 'added') return d;
-  const own = cells.cell(schedule, 'indeterminate')!;
-  const held = own.unit === 'usd' ? roundDecimal(own.amountAsFiled, 2) : own.claimsAsFiled;
-  return {
-    ...d,
-    description: d.description.replace(LEFT_OUT_RULE, "(the template's Total leaves out the Indeterminate column)"),
-    note: d.note.replace(LEFT_OUT_NOTE, `The Indeterminate cell holds ${held}, and this Total cell includes it.`),
-  };
-}
-
 export function buildDataset(raw: RawDataset): Dataset {
   const files = raw.files;
   const source = JSON.parse(need(files, 'SOURCE.json')) as {
@@ -456,8 +433,7 @@ export function buildDataset(raw: RawDataset): Dataset {
     if (basis !== 'form' && basis !== 'comparison') throw new Error(`Unknown basis: ${basis}`);
     const rule = r['rule']!;
     const filingId = r['filing_id']!;
-    const cells: WorkbookCells = { cell: (schedule, line) => lineItems.find((i) => i.filingId === filingId && i.schedule === schedule && i.line === line) };
-    return sayIndeterminateAdded({
+    return {
       filingId,
       rule,
       basis,
@@ -467,7 +443,7 @@ export function buildDataset(raw: RawDataset): Dataset {
       difference: r['difference']!,
       unit: toUnit(r['unit']!, `${filingId} ${rule}`),
       note: r['note']!,
-    }, cells);
+    };
   });
 
   const attachments: Attachment[] = parseCsv(need(files, 'attachments.csv')).map((r) => ({

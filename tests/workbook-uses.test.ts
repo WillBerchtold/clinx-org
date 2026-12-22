@@ -6,13 +6,12 @@ import lineItemsCsv from '../src/data/dataset/line_items.csv?raw';
 import { parseCsv } from '../src/lib/csv';
 import { buildWorkbookViews, getDataset, type LineItem } from '../src/lib/data';
 import { workbookFormSpec } from '../src/lib/forms';
-import { filledUses, formatDollars, unreadRows } from '../src/lib/workbook';
+import { filledUses, formatDollars } from '../src/lib/workbook';
 
 /**
  * Section 6 of Ohio's workbook asks what the money was used for. The template prints five rows for programs and
  * five for items, and some filers added more. Every row a filer filled in is on that filer's page. The rows are
- * read here from the dataset's own file, not through the code that draws the page. What a page may say of a
- * section without figures is tested here too.
+ * read here from the dataset's own file, not through the code that draws the page.
  */
 const spec = workbookFormSpec('oh-odh-340b-report');
 const books = buildWorkbookViews(getDataset());
@@ -46,34 +45,6 @@ describe('the rows of what the money was used for', () => {
   });
 });
 
-/**
- * The dataset keeps no line for an empty cell, so a section without lines is either empty in the workbook or not
- * transcribed yet. The page may say that it holds no figures only in the first case.
- */
-describe('a section of figures the dataset has not transcribed', () => {
-  const rowOf = (r: LineItem): number => Number(r.sourceCell.replace(/\D/g, ''));
-  const without = (name: string, schedules: RegExp) => books.find((b) => stem(b.path) === name)!.rows.filter((r) => !schedules.test(r.schedule));
-
-  it('is found by the rows of the workbook that lie unread between two sections', () => {
-    const found = books.flatMap((b) => { const u = unreadRows(b.rows, spec.sections); return u ? [`${stem(b.path)}: ${u.section}, rows ${u.after} to ${u.before}, last ${u.last}, percentages ${u.rowOf('in_house_rx_pct')} and ${u.rowOf('administered_rx_pct')}`] : []; });
-    // Read a workbook that joins or leaves this line before you change it: the page says that its figures, its number of contract pharmacies and its words on uses are in the file.
-    expect(found).toEqual(['dsh360003: contract, rows 17 to 83, last 103, percentages 18 and 89']);
-  });
-
-  it('is not taken for a section the filer left empty', () => {
-    expect(unreadRows(without('ch0537630', /^contract_/), spec.sections)).toBeUndefined();
-    expect(unreadRows(without('dsh360211', /^contract_/), spec.sections)).toBeUndefined();
-    expect(unreadRows(without('dsh360059-and-fqhcla415', /^$/), spec.sections)).toBeUndefined();
-  });
-
-  it('rests on the rows of the template, as nearly every workbook has them', () => {
-    for (const s of spec.sections) for (const [i, t] of s.tables.entries()) {
-      const rows = books.flatMap((b) => { const r = b.rows.find((x) => x.schedule === t.schedule); return r ? [rowOf(r)] : []; });
-      expect(rows.filter((n) => n === s.firstRow + i).length, t.schedule).toBeGreaterThan(books.length * 0.95);
-    }
-  });
-});
-
 // Run after `npm run build`; without a build in dist/ these tests are skipped.
 const dist = join(cwd(), 'dist', 'scorecard', 'oh');
 describe.skipIf(!existsSync(dist))('the uses on the built pages', () => {
@@ -100,11 +71,8 @@ describe.skipIf(!existsSync(dist))('the uses on the built pages', () => {
     expect(missing).toEqual([]);
   });
 
-  it('say a section holds no figures, or give no number of pharmacies, only where the workbook has none', () => {
+  it('say a section holds no figures only where the workbook has none', () => {
     const page = (b: (typeof books)[number]): string => text(readFileSync(join(dist, stem(b.path), 'index.html'), 'utf8'));
-    const none = /No figures in this section|gives no number of contract pharmacies/;
-    const untranscribed = books.filter((b) => unreadRows(b.rows, spec.sections));
-    expect(untranscribed.filter((b) => none.test(page(b)) || !/uses an earlier layout of the template/.test(page(b)) || /\bblank\b(?!”)/.test(page(b))).map((b) => stem(b.path))).toEqual([]);
     expect(books.filter((b) => /No figures in this section/.test(page(b))).map((b) => stem(b.path))).toEqual(['dsh360059-and-fqhcla415']);
   });
 });

@@ -59,7 +59,7 @@ One row per filer.
 | `hrsa_id_spelling` | Ohio only: the ID as HRSA writes it (`CAH361300-00`), where the workbook's file name writes `CAH36130000`. Blank when `hrsa_match` says the ID is not in the list, and for every other state |
 | `hrsa_list_date` | Ohio only: the day HRSA's list was saved (`2026-11-11`). Blank for every other state |
 | `hrsa_match` | Ohio only: how the ID was found. `exact`; `with or without the 00 ending` (HRSA's spelling ends in `-00` and the file name's does not, or the other way round); `found by the ID typed in the workbook` (the file name's ID is not in the list and the ID typed in the workbook is); `not in HRSA's list` (neither is, and the name is blank). Blank for every other state |
-| `opais_ids_as_filed` (Ohio) | The 340B ID typed in the workbook, as typed. The ID in the file name is in `entity_id` and in `filings.csv` `source_file`; the two differ in 37 workbooks and both are kept |
+| `opais_ids_as_filed` (Ohio) | The 340B ID typed in the workbook, as typed. The ID in the file name is in `entity_id` and in `filings.csv` `source_file`; the two differ in 37 workbooks and both are kept. Empty for six workbooks that give the ID only in two parts (`id_prefix` and `id_number` in `line_items.csv`) |
 
 ## line_items.csv
 
@@ -72,7 +72,7 @@ One row per printed row of a schedule. This is the dataset.
 | `line` | Rhode Island: the printed line number. `under_5000` is the form's one row for items each below $5,000. `total` is the printed total row. `12@p9` is a line number the filing prints a second time, with the page. `u1`, `u2` are rows printed without a number. Vermont: a key assigned by this dataset, because the page prints no line numbers (see the table below). Minnesota, Idaho and Maine: a key assigned by this dataset (see below). The printed label is in `label_as_filed` |
 | `row_kind` | `detail`, `below_threshold` or `total` |
 | `label_as_filed` | The row's printed description (Schedules A, C, F, H, I and total rows). Vermont: the label the page prints on every row; for a `page_note` row, the text the page prints. Minnesota: the entity name as printed (`table_6_1` rows) or the Dimension as printed (`table_6_2` rows); for a `page_note` row, the text exactly as printed, a wrapped line joined with a space. Idaho: the row's printed label (a payer type, a savings use, a tile's caption, a bar's label), the same way for a `page_note` row |
-| `name_as_filed` | The vendor, pharmacy, category or drug named on the row (Schedules B, D, E, G) |
+| `name_as_filed` | The vendor, pharmacy, category or drug named on the row (Schedules B, D, E, G). In the one Ohio workbook that lists its contract pharmacies one by one, the pharmacy whose block the row is in, on one line |
 | `normalized_vendor` | One spelling for the company named (Schedules B, D, E); blank when the row names several companies or none |
 | `category` | Schedule E only: `third_party_administrator`, `referral_capture`, `consulting_audit` or `other` |
 | `description_as_filed` | Schedule E's description cell; Schedule I's explanation cell. Minnesota: the column heading the figure is printed under (`Net 340B Revenue ($)`, `% of Statewide Net 340B Revenue`, `% of Total`). Idaho: the column heading too (for example `Aggregate Payments Received`, `% of Total Payments`); blank for a tile or a chart label, which have none |
@@ -82,7 +82,7 @@ One row per printed row of a schedule. This is the dataset.
 | `unit` | What the `amount` is: `usd` (dollars), `percent` (a percentage, as printed: Minnesota's `26.1%` is `26.1`), `count` (a number of items: Idaho's claim totals, submissions, child sites and covered entities. Rhode Island's claim counts are in `claims`, beside the amount on the same row), or `none` (the row carries no figure: a Schedule I answer, or text printed on the page, which for Idaho includes a rounded tile such as `$812.9M`, kept in `answer_as_filed`). The unit is fixed by the form and the row's schedule and line |
 | `claims_as_filed` | The claim count as printed (Schedules C and G). Empty when `claims_withheld` is not empty |
 | `claims` | The claim count as a whole number. Empty when `claims_withheld` is not empty |
-| `claims_withheld` | Empty when the figure is published. `reveals_small` is used by Ohio only (see Ohio's keys). `fewer_than_6`: the count on this row is 1 to 5 and is not republished; the filing's PDF prints it on the page in `page`. `beside_small`: the figure is 6 or more (or a printed total) and is not republished, because it would let a reader work out a `fewer_than_6` count from the printed total or the other counts. See METHODS.md section 9 |
+| `claims_withheld` | Empty when the figure is published. `reveals_small` is used by Ohio only (see Ohio's keys). `fewer_than_6`: the count on this row is 1 to 5, or a fraction above 0 and below 6, and is not republished; the filing's PDF prints it on the page in `page`. `beside_small`: the figure is 6 or more (or a printed total) and is not republished, because it would let a reader work out a `fewer_than_6` count from the printed total or the other counts. See METHODS.md section 9 |
 | `answer_as_filed` | Schedule I: `YES`, `NO`, `YES and NO`, or blank |
 | `page` | The PDF page the row is printed on; the first page is 1. Minnesota: 42 to 45 (both reports). Idaho: 2 to 7. Maine: 3 and 5 to 9. Ohio: always 1, the template sheet of the workbook; `source_cell` names the cell |
 | `verification` | `text_and_image`, `two_image_reads`, `two_file_reads` (a workbook cell read by two different programs that agree), `adjudicated` or `unreadable`. See METHODS.md section 3 |
@@ -200,16 +200,19 @@ Each of the 241 workbooks is one filing on the form `oh-odh-340b-report` (the Oh
 | `administered_rx_all`, `administered_rx_340b`, `administered_rx_pct` | Administered drugs: counts and the percentage | `<payer>` | `count`, `percent` |
 | `costs` | Payments to outside parties and the entity's own 340B costs | `contract_pharmacies`, `third_party_administrators`, `consultants`, `software_it`, `other_external`, `staffing`, `internal_it`, `other_internal` | `usd` |
 | `contract_pharmacies` | The entity's number of contract pharmacies | `count`: a number of pharmacies, not of prescriptions, so it is in `amount` | `count` |
+| `contract_pharmacies` | One workbook only: the name and NPI of each contract pharmacy it lists, in `answer_as_filed` | `pharmacy_<n>_name` | `none` |
 | `contract_pharmacy_notes` | The explanation asked for when "Indeterminate" is used | `indeterminate_explanation` | `none` |
 | `identity` | The reporting period, the HRSA ID as typed (`hrsa_id`, or `id_prefix` and `id_number` when the workbook splits it) and the NPIs | `reporting_period`, `hrsa_id`, `id_prefix`, `id_number`, `npi_1`, `npi_2`, ... | `none` |
 | `uses` | How the entity used 340B income | `program_1_description`, `program_1_amount`, ..., `equipment_1_description`, `equipment_1_amount`, ..., `other_uses_description`, `other_uses_amount`, `narrative`, `alternative_narrative` | `usd` for amounts, otherwise `none` |
 | `other_cells` | A cell a filer typed outside the template's cells, kept as text in `answer_as_filed` | `cell_<address>` | `none` |
 
-`<payer>` is `commercial`, `medicare`, `medicaid`, `other_third_party`, `uninsured` or `total` (the TOTAL cell, `row_kind` `total`). In the contract pharmacy tables the template's total leaves out `indeterminate`. A cell a filer typed beside the template's columns in one of these rows is the line `cell_<column letter>` of the row's schedule.
+`<payer>` is `commercial`, `medicare`, `medicaid`, `other_third_party`, `uninsured` or `total` (the TOTAL cell, `row_kind` `total`). In the contract pharmacy tables the template's total leaves out `indeterminate`; where a filer's total includes it, the note in `discrepancies.csv` says so. A cell a filer typed beside the template's columns in one of these rows is the line `cell_<column letter>` of the row's schedule.
+
+One workbook, `oh-2025-dsh360003`, uses an earlier layout that has a block of rows for each contract pharmacy in place of one table. Its rows in the five contract pharmacy schedules have the lines `pharmacy_<n>_<payer>`, where `<n>` is the block's place in the workbook, 1 to 11, and `name_as_filed` is the pharmacy. There is one `total` row for each pharmacy and none for all of them: add the `row_kind` `total` rows of the schedule to get the entity's total. No other Ohio filing has more than one `total` row in a schedule.
 
 The three contact cells (name, e-mail address, telephone number) are never copied into any file; the cells files show `[contact detail withheld]` in their place, and any e-mail address or telephone number anywhere is replaced by a marker.
 
-A withheld Ohio cell has an empty `amount_as_filed`, `amount`, `claims_as_filed` and `claims` and a `claims_withheld` reason: `fewer_than_6` (the count is 1 to 5), `beside_small` (a count or total withheld so that a small count cannot be worked out from the printed sums) or `reveals_small` (a percentage that would give a withheld count away; its figure is the percentage, in `amount`, and is empty). Rows that print words keep them.
+A withheld Ohio cell has an empty `amount_as_filed`, `amount`, `claims_as_filed` and `claims` and a `claims_withheld` reason: `fewer_than_6` (the count is 1 to 5, or a fraction above 0 and below 6), `beside_small` (a count or total withheld so that a small count cannot be worked out from the printed sums, or any other count of a contract pharmacy that has a small one, in the workbook that lists them one by one) or `reveals_small` (a percentage that would give a withheld count away; its figure is the percentage, in `amount`, and is empty). Rows that print words keep them.
 
 ## discrepancies.csv
 

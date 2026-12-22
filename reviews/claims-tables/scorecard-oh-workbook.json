@@ -13,7 +13,9 @@
     "/scorecard/oh/chc11332/",
     "/scorecard/oh/ch050640/",
     "/scorecard/oh/cah36131800/",
-    "/scorecard/oh/sch36019700/"
+    "/scorecard/oh/sch36019700/",
+    "/scorecard/oh/ch052900/",
+    "/scorecard/oh/cah361302/"
   ],
   "claims": [
     {
@@ -201,44 +203,44 @@
     {
       "id": "C27",
       "page": "/scorecard/oh/dsh360003/",
-      "text": "This workbook uses an earlier layout of the template, with its contract pharmacies in separate blocks of figures.",
-      "source": "src/data/dataset/line_items.csv oh-2025-dsh360003, column source_cell; src/lib/workbook.ts unreadRows; the workbook, cells D24 to I78",
-      "check": "The dataset has no line for the contract section, and the first line of the drugs administered is on row 83, where the template has row 35. The workbook has a block for each contract pharmacy it names, and one for all others. tests/workbook-uses.test.ts names every workbook the rule finds."
+      "text": "This workbook uses an earlier layout of the template. It has a block of figures for each contract pharmacy it names and one for all others, and no total over the 11 blocks.",
+      "source": "src/data/dataset/line_items.csv oh-2025-dsh360003, contract_* schedules, lines pharmacy_1_* to pharmacy_11_*; METHODS.md, section 3 (The earlier layout)",
+      "check": "Cells D24 to I78, five rows for each block; ten named pharmacies and All Other Contract Pharmacies."
     },
     {
       "id": "C28",
       "page": "/scorecard/oh/dsh360003/",
-      "text": "between rows 17 and 83. ClinX has not transcribed them yet.",
-      "source": "the workbook, cells D24 to I78",
-      "check": "Row 17 is the last in-house row with a line in the dataset, and row 83 the first of the drugs administered."
+      "text": "in payments on drugs that contract pharmacies dispensed: the Total cells of the 11 blocks in the workbook, added by ClinX.",
+      "source": "src/data/dataset/line_items.csv oh-2025-dsh360003, contract_payments_received, the eleven rows of row_kind total",
+      "check": "They add to 57,522,575.33 (METHODS.md gives the same sum; tests/workbook.test.ts adds them again)."
     },
     {
       "id": "C29",
       "page": "/scorecard/oh/dsh360003/",
-      "text": "Row 18 of the workbook holds the percentages, which are not transcribed here yet.",
-      "source": "the workbook, cells C18 to H18",
-      "check": "The dataset has no line for in_house_rx_pct in this workbook."
+      "text": "The name and number of each pharmacy are as the filer typed them.",
+      "source": "src/data/dataset/line_items.csv oh-2025-dsh360003, contract_pharmacies, lines pharmacy_1_name to pharmacy_11_name",
+      "check": "Column B of the workbook, from B24; the number is the National Provider Identifier the filer typed after the name."
     },
     {
       "id": "C30",
       "page": "/scorecard/oh/dsh360003/",
-      "text": "Row 89 of the workbook holds the percentages, which are not transcribed here yet.",
-      "source": "the workbook, cells D89 to I89",
-      "check": "The dataset has no line for administered_rx_pct in this workbook."
+      "text": "Percent 340B",
+      "source": "src/data/dataset/line_items.csv oh-2025-dsh360003, in_house_rx_pct and administered_rx_pct",
+      "check": "Rows 18 and 89 of the workbook, six cells each."
     },
     {
       "id": "C31",
       "page": "/scorecard/oh/dsh360003/",
-      "text": "The number of contract pharmacies is below row 103 of the workbook. It is still to be transcribed.",
-      "source": "the workbook, cell C108",
-      "check": "The cell holds a number. Row 103 is the last row with a line in the dataset."
+      "text": "Contract pharmacies: acquisition cost, by pharmacy",
+      "source": "src/data/dataset/line_items.csv oh-2025-dsh360003, contract_acquisition_cost",
+      "check": "A row for each block; each row names its cells, the first D24 to I24."
     },
     {
       "id": "C32",
       "page": "/scorecard/oh/dsh360003/",
-      "text": "The filer describes its uses of the money in words, below row 103 of",
-      "source": "the workbook, cell B130",
-      "check": "The narrative stands under question 24 of the workbook."
+      "text": "Contract pharmacies: payments received, by pharmacy",
+      "source": "src/data/dataset/line_items.csv oh-2025-dsh360003, contract_payments_received",
+      "check": "A row for each block; each row names its cells, the first D25 to I25."
     },
     {
       "id": "C33",
@@ -428,6 +430,69 @@
       "text": "$391,638.53",
       "source": "src/data/dataset/line_items.csv oh-2025-sch36019700, other_cells, D82; src/lib/workbook.ts otherCellText",
       "check": "Cell D82 holds 391638.53, under the amounts of the uses."
+    },
+    {
+      "id": "C60",
+      "page": "/scorecard/oh/ch052900/",
+      "text": "in payments received for drugs dispensed in house: the workbook's own Total cell.",
+      "source": "src/data/dataset/line_items.csv oh-2025-ch052900, in_house_payments_received, line total",
+      "check": "The cell holds 13,090,630.87."
+    },
+    {
+      "id": "C61",
+      "page": "/scorecard/oh/ch052900/",
+      "text": "is the Total cell for payments on drugs that contract pharmacies dispensed.",
+      "source": "src/data/dataset/line_items.csv oh-2025-ch052900, contract_payments_received, line total",
+      "check": "The cell holds 2,651,128.82."
+    },
+    {
+      "id": "C62",
+      "page": "/scorecard/oh/ch052900/",
+      "text": "is the Total cell for payments on drugs administered, for example by infusion or injection. The sheet “Omnicell” has costs for such drugs that are not in this figure.",
+      "source": "src/data/dataset/line_items.csv oh-2025-ch052900, administered_payments_total, line total; src/lib/workbook-sheets.ts",
+      "check": "The Total cell on the sheet the dataset holds (Submission) is 0. The Omnicell sheet has an acquisition cost for drugs administered."
+    },
+    {
+      "id": "C63",
+      "page": "/scorecard/oh/ch052900/",
+      "text": "The workbook also has sheets named “Omnicell”, “Pillr” and “WP”, each another filled copy of the template. ClinX has not copied them: the figures here are from the sheet named “Submission”.",
+      "source": "src/data/dataset/METHODS.md, section 6; src/lib/workbook-sheets.ts",
+      "check": "METHODS.md names the three sheets and calls them further filled copies of the template."
+    },
+    {
+      "id": "C64",
+      "page": "/scorecard/oh/ch052900/",
+      "text": "The 0 in this table is not all the filer gave. The Total cell of the sheet “Omnicell” holds an acquisition cost of $6,345,098.30 for drugs administered.",
+      "source": "src/data/dataset/METHODS.md, section 6; src/lib/workbook-sheets.ts",
+      "check": "METHODS.md gives the figure and the sheet; tests/workbook.test.ts compares the two."
+    },
+    {
+      "id": "C65",
+      "page": "/scorecard/oh/cah361302/",
+      "text": "The workbook also has a sheet named “Notes”, which ClinX has not copied. Open the file to read it.",
+      "source": "src/data/dataset/METHODS.md, section 6; src/lib/workbook-sheets.ts",
+      "check": "METHODS.md names the sheet; it holds words that go with the question on uses."
+    },
+    {
+      "id": "C66",
+      "page": "/scorecard/oh/cah361302/",
+      "text": "in payments received for drugs dispensed in house: the workbook's own Total cell.",
+      "source": "src/data/dataset/line_items.csv oh-2025-cah361302, in_house_payments_received, line total",
+      "check": "Cell H18 holds 0."
+    },
+    {
+      "id": "C67",
+      "page": "/scorecard/oh/cah361302/",
+      "text": "is the Total cell for payments on drugs that contract pharmacies dispensed. It is the payers' cells plus the Indeterminate column, which holds $551,442.24.",
+      "source": "src/data/dataset/line_items.csv oh-2025-cah361302, contract_payments_received, lines total and indeterminate; src/lib/workbook-totals.ts indeterminateInTotal",
+      "check": "Cell I27 and the Indeterminate cell each hold 551,442.24; the payer cells add to 0."
+    },
+    {
+      "id": "C68",
+      "page": "/scorecard/oh/cah361302/",
+      "text": "is the Total cell for payments on drugs administered, for example by infusion or injection.",
+      "source": "src/data/dataset/line_items.csv oh-2025-cah361302, administered_payments_total, line total",
+      "check": "Cell I38 holds 1,889,926.56."
     }
   ]
 }

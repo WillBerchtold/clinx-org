@@ -416,7 +416,7 @@
     {
       "id": "C58",
       "page": "/methods/",
-      "text": "Workbooks (Ohio). A workbook has no page image, so a figure is read twice by two different programs and the reads are compared cell by cell. The first read is src/filings340b/workbook.py , which opens the file as a zip of XML with the Python standard library and returns each cell as stored. The second is LibreOffice, which saves the template sheet as a CSV file ( tools/oh_second_read.py ). Two numbers agree when they differ by less than one part in 10^14, which is what a spreadsheet's 15 digits allow; any other value must match letter for letter. Both reads were compared over 71,560 cells of the template sheets and the 40,878 rows of the transcriptions. Every row that agrees is marked two_file_reads . Three rows are marked adjudicated : in one workbook a percentage cell stores a rounded result, LibreOffice works the formula out again and gets the unrounded number, and the stored value is kept (the note on each row says so). The second read of each row is kept in verification/oh/2025/<filing_id>.file-read.csv . A template row is located by the label the workbook prints beside it and a column by its heading, because some filers inserted rows or moved a column; each row names the cell it came from in source_cell .",
+      "text": "Workbooks (Ohio). A workbook has no page image, so a figure is read twice by two different programs and the reads are compared cell by cell. The first read is src/filings340b/workbook.py , which opens the file as a zip of XML with the Python standard library and returns each cell as stored. The second is LibreOffice, which saves the template sheet as a CSV file ( tools/oh_second_read.py ). Two numbers agree when they differ by less than one part in 10^14, which is what a spreadsheet's 15 digits allow; any other value must match letter for letter. Both reads were compared over 71,577 cells of the template sheets and the 41,235 rows of the transcriptions. Every row that agrees is marked two_file_reads . Three rows are marked adjudicated : in one workbook a percentage cell stores a rounded result, LibreOffice works the formula out again and gets the unrounded number, and the stored value is kept (the note on each row says so). The second read of each row is kept in verification/oh/2025/<filing_id>.file-read.csv . A template row is located by the label the workbook prints beside it and a column by its heading, because some filers inserted rows or moved a column; each row names the cell it came from in source_cell .",
       "source": "src/data/dataset/METHODS.md, section 3. How each figure was checked (drawn from the file by KDoc when the site is built)",
       "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version."
     },
@@ -556,7 +556,7 @@
     {
       "id": "C78",
       "page": "/methods/",
-      "text": "Ohio's rules. The template does its own arithmetic, and src/filings340b/ohio.py checks each sum or ratio in each workbook: every table's TOTAL cell equals its five payer cells added (in the contract pharmacy tables the Indeterminate cell is not part of the total, as the template itself says); in the administered drugs table, total payments equal actual payments plus estimated payments; a percentage equals the 340B prescriptions over all prescriptions, times 100 (when the cell is formatted as a percentage the workbook stores a fraction of one and the rule compares against that). A workbook stores figures as binary floating-point numbers, so two figures within a thousandth of a dollar (a billionth of a percentage point) count as equal; the tolerance is recorded with each rule. A percentage a filer typed with fewer decimal places is compared at the places its cell holds, so 63 agrees with 62.69: a rounded percentage is not listed as a difference. A rule is not applied to a cell the small-number rule withholds, nor to a cell that holds words. Where a rule does not hold, data/discrepancies.csv shows both figures. The note for it in reference/discrepancy_notes.csv is written by tools/oh_discrepancy_notes.py from the two numbers and says only what the cells hold (\"The total cell holds X. The five payer cells add to Y.\"). It gives no cause: the dataset does not know one. In this version 216 rules do not hold.",
+      "text": "Ohio's rules. The template does its own arithmetic, and src/filings340b/ohio.py checks each sum or ratio in each workbook: every table's TOTAL cell equals its five payer cells added, and so does each pharmacy's in the workbook that lists its pharmacies one by one (in the contract pharmacy tables the template's Total cell adds the five payer cells and leaves out the Indeterminate cell; seven workbooks hold a figure there and add it in); in the administered drugs table, total payments equal actual payments plus estimated payments; a percentage equals the 340B prescriptions over all prescriptions, times 100 (when the cell is formatted as a percentage the workbook stores a fraction of one and the rule compares against that). A workbook stores figures as binary floating-point numbers, so two figures within a thousandth of a dollar (a billionth of a percentage point) count as equal; the tolerance is recorded with each rule. A percentage a filer typed with fewer decimal places is compared at the places its cell holds, so 63 agrees with 62.69: a rounded percentage is not listed as a difference. A rule is not applied to a cell the small-number rule withholds, nor to a cell that holds words. Where a rule does not hold, data/discrepancies.csv shows both figures. The note for it in reference/discrepancy_notes.csv is written by tools/oh_discrepancy_notes.py from the two numbers and says only what the cells hold (\"The total cell holds X. The five payer cells add to Y.\"). In the contract pharmacy tables it also says whether the Total includes the Indeterminate cell: it does when the payer cells and the Indeterminate cell together equal the Total. It gives no cause: the dataset does not know one. In this version 217 rules do not hold.",
       "source": "src/data/dataset/METHODS.md, section 4. Sums and comparisons (drawn from the file by KDoc when the site is built)",
       "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version."
     },
@@ -640,7 +640,7 @@
     {
       "id": "C90",
       "page": "/methods/",
-      "text": "The workbooks are not in the repository. Each names a staff member and gives an e-mail address and a telephone number. They are kept on the maintainer's machine in sources/oh/2025/originals/ , which git ignores, and every build step and every test works without that folder. Where a PDF's saved text stands in the other states, a plain CSV stands here: sources/oh/2025/cells/<name>.csv lists every filled cell of the template sheet (sheet, cell, value as stored). In it the three contact cells hold the marker [contact detail withheld] , any e-mail address or telephone number is replaced by a marker (the same two patterns as tools/extract_text.py , and a test checks they match), and a cell that the small-number rule withholds holds [withheld: <reason>] . A workbook's other sheets are not copied: workbook-contents.csv lists each by name and the number of cells it fills, and workbook-objects.csv lists every picture, drawing, embedded object, macro or link inside a workbook (84 in all). Nothing inside a workbook is run, followed or obeyed.",
+      "text": "The workbooks are not in the repository. Each names a staff member and gives an e-mail address and a telephone number. They are kept on the maintainer's machine in sources/oh/2025/originals/ , which git ignores, and every build step and every test works without that folder. Where a PDF's saved text stands in the other states, a plain CSV stands here: sources/oh/2025/cells/<name>.csv lists every filled cell of the template sheet (sheet, cell, value as stored). In it the three contact cells hold the marker [contact detail withheld] , any e-mail address or telephone number is replaced by a marker (the same two patterns as tools/extract_text.py , and a test checks they match), and a cell that the small-number rule withholds holds [withheld: <reason>] . A workbook's other sheets are not copied: workbook-contents.csv lists each by name and the number of cells it fills, and workbook-objects.csv lists every picture, drawing, embedded object, macro or link inside a workbook (84 in all). The next paragraph names the other sheets that hold something. Nothing inside a workbook is run, followed or obeyed.",
       "source": "src/data/dataset/METHODS.md, section 6. Vendor names and categories (drawn from the file by KDoc when the site is built)",
       "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version."
     },
@@ -675,7 +675,7 @@
     {
       "id": "C95",
       "page": "/methods/",
-      "text": "A row of kind detail whose claim count is 1, 2, 3, 4 or 5 is small. In data/line_items.csv and in the JSON file, its claims_as_filed and claims are empty and claims_withheld is fewer_than_6 . Its drug name, NDC text, amount, page, verification and every other field stay as filed.",
+      "text": "A row of kind detail whose claim count is 1, 2, 3, 4 or 5 is small. The rule covers fractions too: a workbook cell can store a count that is not a whole number, and any value above 0 and below 6 is small. In data/line_items.csv and in the JSON file, its claims_as_filed and claims are empty and claims_withheld is fewer_than_6 . Its drug name, NDC text, amount, page, verification and every other field stay as filed.",
       "source": "src/data/dataset/METHODS.md, section 9. Small claim counts (drawn from the file by KDoc when the site is built)",
       "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version."
     },
@@ -724,7 +724,7 @@
     {
       "id": "C102",
       "page": "/methods/",
-      "text": "With the private file, the counts are put back in memory. Every sum is recomputed, the text check and the image-read comparison read every cell, and the rule and its subtraction check run on the real counts. The program stops if the file and the claims_withheld marks do not match one to one, or if a count in the file is not 1 to 5 on a fewer_than_6 row. It also stops if verification/<state>/<year>/claim-sums.csv is not what the counts give.",
+      "text": "With the private file, the counts are put back in memory. Every sum is recomputed, the text check and the image-read comparison read every cell, and the rule and its subtraction check run on the real counts. The program stops if the file and the claims_withheld marks do not match one to one, or if a count in the file is not above 0 and below 6 on a fewer_than_6 row. It also stops if verification/<state>/<year>/claim-sums.csv is not what the counts give.",
       "source": "src/data/dataset/METHODS.md, section 9. Small claim counts (drawn from the file by KDoc when the site is built)",
       "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version."
     },
@@ -745,7 +745,7 @@
     {
       "id": "C105",
       "page": "/methods/",
-      "text": "After transcribing a new filing with its counts as read, the maintainer runs uv run filings340b seal . It moves the small counts into the private file, empties them in the transcription and the image-read file, and writes claim-sums.csv . Running it again changes nothing. A test walks every CSV file under transcriptions/ , verification/ and data/ and fails if a claim cell shows a count of 1 to 5.",
+      "text": "After transcribing a new filing with its counts as read, the maintainer runs uv run filings340b seal . It moves the small counts into the private file, empties them in the transcription and the image-read file, and writes claim-sums.csv . Running it again changes nothing. A test walks every CSV file under transcriptions/ , verification/ and data/ and fails if a claim cell shows a count above 0 and below 6.",
       "source": "src/data/dataset/METHODS.md, section 9. Small claim counts (drawn from the file by KDoc when the site is built)",
       "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version."
     },
@@ -780,14 +780,14 @@
     {
       "id": "C110",
       "page": "/methods/",
-      "text": "After the rule, src/filings340b/ohio_recovery.py plays a reader who has the published figures and the template's sums, and keeps the set of whole numbers each withheld count may still be. If one could be narrowed to a single number, the printed total of its row (or its smallest visible neighbour) is withheld too, until none can. tests/test_ohio.py runs the same reader over data/line_items.csv and fails if any withheld count can be recovered. A reader can still narrow some counts to a few values; none can be narrowed to one.",
+      "text": "After the rule, src/filings340b/ohio_recovery.py plays a reader who has the published figures and the template's sums, and keeps the set of whole numbers each withheld count may still be. Where a row prints a fraction, a withheld count need not be a whole number, and the reader works it out when it is the only cell of its sum that is not printed. If one could be narrowed to a single number, the printed total of its row (or its smallest visible neighbour) is withheld too, until none can. tests/test_ohio.py runs the same reader over data/line_items.csv and fails if any withheld count can be recovered. A reader can still narrow some counts to a few values; none can be narrowed to one.",
       "source": "src/data/dataset/METHODS.md, section 9. Small claim counts (drawn from the file by KDoc when the site is built)",
       "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version."
     },
     {
       "id": "C111",
       "page": "/methods/",
-      "text": "In the earlier layout of the template, which lists each contract pharmacy in its own block (one workbook), the prescription counts and percentages of a block that holds a count of 1 to 5 are withheld in the cells file, and a test checks that no small prescription count is left outside the form's lines.",
+      "text": "In the earlier layout of the template, which lists each contract pharmacy in its own block (one workbook), a small count withholds every prescription count of that pharmacy's block (the others are beside_small , zeros included) and every percentage of it ( reveals_small ), because one pharmacy is a narrower group than a whole entity. The sums are worked block by block, and the reader described above tries each block too.",
       "source": "src/data/dataset/METHODS.md, section 9. Small claim counts (drawn from the file by KDoc when the site is built)",
       "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version."
     },
@@ -801,7 +801,7 @@
     {
       "id": "C113",
       "page": "/methods/",
-      "text": "In this version 375 Ohio cells are withheld in 59 workbooks: 153 as fewer_than_6 , 83 as beside_small and 139 as reveals_small ; a sixtieth workbook, the one with the earlier layout, has its small counts withheld in its cells file only. The values are in private/small-counts.csv , which is not committed; filings340b seal moves them out of the transcription, the file read and the cells file. A workbook has no claim-sums file: no Ohio rule uses a withheld cell.",
+      "text": "In this version 399 Ohio cells are withheld in 61 workbooks: 157 as fewer_than_6 , 95 as beside_small and 147 as reveals_small . The values are in private/small-counts.csv , which is not committed; filings340b seal moves them out of the transcription, the file read and the cells file. A workbook has no claim-sums file: no Ohio rule uses a withheld cell.",
       "source": "src/data/dataset/METHODS.md, section 9. Small claim counts (drawn from the file by KDoc when the site is built)",
       "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version."
     },
@@ -1133,6 +1133,27 @@
       "text": "Anyone can report a mistake through the contact form",
       "source": "src/pages/ai/index.astro; src/pages/ai/who-pays/index.astro",
       "check": "Both pages link to the contact page for a mistake. The sentence ends in the link."
+    },
+    {
+      "id": "C163",
+      "page": "/methods/",
+      "text": "No filled cell is left out (Ohio). filings340b textcheck asks of a workbook the same two questions it asks of a PDF. Does every row hold what its cell holds? Is every filled cell of the template sheet carried by a row? A cell that no row carries stops the check, and a test asks the same of all 241 cells files. Four kinds of cell need no row: the template's own words and row numbers, the title rows, the three contact cells, and a cell that holds only spaces or a single dash outside the form's cells.",
+      "source": "src/data/dataset/METHODS.md, section 3. How each figure was checked (drawn from the file by KDoc when the site is built)",
+      "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version."
+    },
+    {
+      "id": "C164",
+      "page": "/methods/",
+      "text": "The earlier layout (Ohio, one workbook). DSH360003 (University of Cincinnati Medical Center) uses an earlier layout of the template. Where the later template has one contract pharmacy table for the whole entity, this one has a block of five rows for each pharmacy: ten named pharmacies and an eleventh block, \"All Other Contract Pharmacies\". The program reads it from the same labels and headings, and stops if a block does not have its five rows or holds a cell beside the columns. The layout prints no total of the eleven blocks, so the dataset has no such row. To get the entity's contract pharmacy total, add the eleven pharmacy_<n>_total rows of a schedule. They come to 30,083,080.88 dollars of acquisition cost and 57,522,575.33 dollars of payments received. These rows were missing from 0.8.0 (16 November 2026) through 0.9.4.",
+      "source": "src/data/dataset/METHODS.md, section 3. How each figure was checked (drawn from the file by KDoc when the site is built)",
+      "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version. The eleven Total cells added a second way (tests/workbook.test.ts): 30,083,080.88 and 57,522,575.33."
+    },
+    {
+      "id": "C165",
+      "page": "/methods/",
+      "text": "What the dataset does not hold from Ohio's workbooks: the words and figures of 14 other sheets in 11 workbooks. Eight hold words, some with figures, that go with the form's section on the use of 340B income or add notes: CAH361302 (\"Notes\"), CAH361309 (\"Use of 340B Funds\"), CAH361320 (\"LINE 23 Supplemental\"), CH050990 (\"Narrative -Section 23\"), DSH360054 (\"LINE 23 Supplemental\"), PED36330300 (\"Narrative\"), STD42304 (\"Narrative\") and STD44118 (\"Narrative\"). Six are further filled copies of the template: CH052900 (\"Omnicell\", \"Pillr\", \"WP\"), CHC2268110 (\"Columbus\", \"St. C\") and STD44857 (\"FP448570.xlsx\"). For those three workbooks the dataset holds only the sheet that workbook-contents.csv marks as the template sheet, and a figure on a further copy can differ from it. In CH052900 , \"Omnicell\" gives a total administered drug cost of 6,345,098.30 dollars (I35); the sheet the dataset holds, \"Submission\", gives 0. Cell comments (in CH051780 , CH05182C and DSH360218 ), page headers and footers, and the words inside pictures are not copied either. An empty or short answer in one of these filings does not mean the filer gave none.",
+      "source": "src/data/dataset/METHODS.md, section 6. Vendor names and categories (drawn from the file by KDoc when the site is built)",
+      "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version. tests/workbook.test.ts holds src/lib/workbook-sheets.ts to the same names."
     }
   ]
 }

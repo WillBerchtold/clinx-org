@@ -90,8 +90,8 @@ describe('dataset loaders', () => {
   });
 
   it('counts rows and differences from the data', () => {
-    expect(data.rowCount).toBe(2989 + 157 + 70 + 105 + 145 + 284 + 40877);
-    expect(data.discrepancies).toHaveLength(22 + 4 + 7 + 3 + 6 + 216);
+    expect(data.rowCount).toBe(2989 + 157 + 70 + 105 + 145 + 284 + 41235);
+    expect(data.discrepancies).toHaveLength(22 + 4 + 7 + 3 + 6 + 217);
   });
 
   it('finds the comparability paragraph in METHODS.md', () => {

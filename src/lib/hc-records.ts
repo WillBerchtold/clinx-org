@@ -210,6 +210,8 @@ function centerDoc(key: string): CenterDoc {
   docCache.set(key, doc);
   return doc;
 }
+/** One cell of a health center's report as HRSA's file holds it, by the code of its line and column. Undefined when the report has no such cell. */
+export const reportedValue = (key: string, year: number, uiid: string): string | undefined => centerDoc(key).years[String(year)]?.values[uiid] ?? undefined;
 
 // ---------------------------------------------------------------------------------------------
 // Addresses

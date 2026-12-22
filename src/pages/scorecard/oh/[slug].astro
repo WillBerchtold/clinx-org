@@ -17,6 +17,7 @@ import { count, type Cell, type Finding } from '../../../lib/kit';
 import { REPOSITORIES } from '../../../lib/site';
 import { stateName } from '../../../lib/states';
 import { WITHHELD_SENTENCE, besideCells, blankOrDash, filledUses, isDash, otherCellText, showCell, textOf, typedHtml, typedId, formatDollars, type ShownCell } from '../../../lib/workbook';
+import { listDay, listedElsewhere } from '../../../lib/ohio-grants';
 import { otherSheetsLine, otherSheetsOf } from '../../../lib/workbook-sheets';
 import { SPLIT_MARK, payerSplits, saysSplit, splitRatios } from '../../../lib/workbook-split';
 import { administeredAdded, administeredError, blocksOf, chooseWorkbooks, costBesideTable, indeterminateInTotal, sumCells } from '../../../lib/workbook-totals';
@@ -50,6 +51,7 @@ interface Props {
 const { view, prev, next } = Astro.props;
 const data = getDataset();
 const { filing, spec } = view;
+const elsewhere = listedElsewhere(filing.filingId);
 const state = stateName(filing.state);
 const stateHref = `/scorecard/${filing.state.toLowerCase()}/`;
 const retrieved = formatDate(filing.retrievedAt);
@@ -313,6 +315,8 @@ const amountColumn = { key: 'amount', label: 'Amount' };
       {
         view.name !== ''
           ? `The name is HRSA's, from its public list of covered entities read on ${formatDate(listDate)}. The ${spec.noun} prints the 340B ID and no name.`
+          : elsewhere
+          ? `HRSA's list of ${listDay} gives this ID to ${elsewhere.name}, a health center in ${elsewhere.city}, ${stateName(elsewhere.state)}. The ${spec.noun} prints no name, so the page shows the ID as the ${spec.noun} gives it.`
           : `HRSA's list of covered entities does not hold this ID, so the page shows the ID as the ${spec.noun} gives it. The ${spec.noun} prints no name.`
       }
     </Fragment>

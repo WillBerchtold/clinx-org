@@ -21,8 +21,9 @@ import { FRONT, OTHERS, PIECES } from '../../lib/ai-section';
 import { countedWorkbooks } from '../../lib/workbook-totals';
 import { payerSplits, saysSplit, stateRatios } from '../../lib/workbook-split';
 import { replacedTotals } from '../../lib/ohio-money';
-import { filers as ohioFilers } from '../../lib/ohio-accounting';
-import { ACCOUNTING_PATH } from '../../lib/ohio-pages';
+import { dollars, filers as ohioFilers, sum } from '../../lib/ohio-accounting';
+import { LARGEST_NAME, listDay, ohioGrants } from '../../lib/ohio-grants';
+import { ACCOUNTING_PATH, HEALTH_CENTERS_PATH } from '../../lib/ohio-pages';
 import { totalsViewFor } from '../../lib/data';
 
 const medicaid = medicaidCounts();
@@ -117,6 +118,7 @@ const side = {
         { href: '#ohio-money', label: 'Payments less drug cost' },
         { href: '#ohio-split', label: 'One ratio for every payer' },
         { href: '#ohio-accounting', label: 'What counts as an accounting' },
+        { href: '#ohio-health-centers', label: 'A workbook beside a grant' },
       ],
     },
     {
@@ -133,6 +135,7 @@ const side = {
     { label: 'All ClinX data', links: [{ href: '#fetching', label: 'How ClinX fetches public files' }] },
   ],
 };
+const ohioCenters = ohioGrants().centers;
 ---
 
 <KPage
@@ -242,7 +245,17 @@ const side = {
         <a href="/scorecard/oh/dsh360003/">University of Cincinnati Medical Center</a> is a close one. Its narrative has bullets with amounts, among them $12 million of copay help and more than $1 million of HIV drugs. The amounts are part of its sentences, so it is counted there. The page shows what the shares would be if it were counted as a line.
       </p>
       <p>
-        Hospitals and health centers are told apart by the letters of the 340B ID. For three IDs that HRSA's list does not have, ClinX reads the letters as the workbook gives them.
+        Hospitals and health centers are told apart by the letters of the 340B ID. For three IDs that the Ohio part of HRSA's list does not have, ClinX reads the letters as the workbook gives them.
+      </p>
+      <h3 id="ohio-health-centers">A workbook beside a grant</h3>
+      <p>
+        <a href={HEALTH_CENTERS_PATH}>340B beside the federal grant</a> joins two records that share no ID. A workbook carries a 340B ID. HRSA's 340B list of {listDay} gives the grant number that goes with it, and the center's yearly report to HRSA is filed under that number. Only an exact number joins the two. A name never does.
+      </p>
+      <p>
+        The grants are line 1 of Table 9E in the report. It adds the yearly program grant, building grants and COVID-19 money. Line 1g holds the program grant alone, {dollars(sum(ohioCenters.map((c) => c.programGrant)))} at the {ohioCenters.length} centers. Set beside that line, the 340B amount is larger at {ohioCenters.filter((c) => c.left > c.programGrant).length} centers, and at {ohioCenters.filter((c) => c.after > c.programGrant).length} once program costs are taken out.
+      </p>
+      <p>
+        Program costs are the workbook's eight cost lines, added. A cell with words or with nothing in it adds nothing. The 340B amount follows the rule under <a href="#ohio-money">Payments less drug cost</a>. The sums are given a second time without {LARGEST_NAME}, whose 340B amount is larger than any other center's.
       </p>
     </div>
   </KSection>

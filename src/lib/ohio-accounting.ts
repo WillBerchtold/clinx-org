@@ -42,7 +42,7 @@ export const GROUPS: ReadonlyArray<{ id: GroupId; label: string }> = [
 /** HRSA's letters for hospitals and health centers; every other kind of filer is a grantee of another program. */
 const HOSPITALS = new Set(['DSH', 'CAH', 'RRC', 'SCH', 'PED']);
 const HEALTH_CENTERS = new Set(['CH', 'CHC', 'FQHCLA']);
-/** The group of a filer, from the letters of its 340B ID. Three IDs are not in HRSA's list as typed, and their letters are read as the workbook gives them. */
+/** The group of a filer, from the letters of its 340B ID. Three IDs are not in the Ohio part of HRSA's list, and their letters are read as the workbook gives them. */
 export function groupOf(view: Pick<WorkbookView, 'entities' | 'spec'>): GroupId {
   const code = kindOfId(view.spec, view.entities[0]!.id).code;
   return HOSPITALS.has(code) ? 'hospital' : HEALTH_CENTERS.has(code) ? 'health-center' : 'other';
@@ -86,7 +86,7 @@ function firstLine(view: WorkbookView, cells: string): { use: string; amount: st
   return { use: tidy(label || textOf(words)), amount: formatDollars(scaledToText(value)), more: at ? withAmount - 1 : 0 };
 }
 /** What ClinX adds to an answer about the sheets of the workbook it has not copied. */
-function sheetNote(view: WorkbookView): string {
+export function sheetNote(view: WorkbookView): string {
   const other = otherSheetsOf(view.filing.sourceFile);
   if (!other) return '';
   if (other.figure) return `The sheet “${other.figure.sheet}” gives ${formatDollars(other.figure.cost)} of drug cost that is not in this amount.`;
@@ -145,6 +145,8 @@ export function share(part: bigint, whole: bigint): { value: number; shown: stri
 }
 /** An amount in billions, to ten million dollars: "$6.94 billion". */
 export const billions = (value: bigint): string => `$${roundDecimal(scaledToText(value / 1_000_000_000n), 2) ?? ''} billion`;
+/** An amount in millions, to one hundred thousand dollars: "$278.6 million". */
+export const millions = (value: bigint): string => `$${roundDecimal(scaledToText(value / 1_000_000n), 1) ?? ''} million`;
 export const dollars = (value: bigint): string => formatDollars(scaledToText(value));
 
 /** Filers with more payments than drug cost: the ones whose money the page divides. */
@@ -277,7 +279,7 @@ export const cents = (value: number): string => formatDollars(roundDecimal(value
 /** The download: one row for each filer, in the order of the page. */
 export const CSV_COLUMNS: ReadonlyArray<{ key: string; holds: string; value: (f: Filer) => string }> = [
   { key: 'id_340b', holds: 'The 340B ID or IDs the workbook is filed under.', value: (f) => f.view.entities.map((e) => e.id).join(' ') },
-  { key: 'filer', holds: "The filer's name in HRSA's list, or its ID when the list has no such ID.", value: (f) => f.name },
+  { key: 'filer', holds: "The filer's name in the Ohio part of HRSA's list, or its ID when that part has no such ID.", value: (f) => f.name },
   { key: 'group', holds: 'Hospital, health center or other grantee, from the letters of the ID.', value: (f) => ({ hospital: 'hospital', 'health-center': 'health center', other: 'other grantee' })[f.group] },
   { key: 'answer', holds: 'What the filer gave when asked for an accounting, as ClinX sorted it.', value: (f) => ANSWERS.find((a) => a.id === f.answer)!.label },
   { key: 'amount_given', holds: 'use: an amount for a named use. total: an amount tied to no one use. none: no amount. Empty where nothing was given.', value: (f) => f.figure },

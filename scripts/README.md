@@ -22,6 +22,7 @@ None of these ship to a reader's browser. They run when the site is built, check
 | `check-drug-pages.mjs` | `npm run check:dist` | The same, for the drug pages: no small claim count, rows match the download |
 | `check-table-head.mjs` | `npm run check:dist`; with `--browser <folder with playwright-core>`, by hand | Fails if the header cells of a table that can be sorted and of one that cannot would differ in size, weight or colour. From the stylesheets of two built pages; with `--browser` it also compares what a browser computes, in the light and the dark scheme |
 | `refresh/` | Once a month | Pulls the federal registry export and the FDA directory, compares, rebuilds |
+| `ohio-grants.mjs` | By hand, when Ohio replaces a health center's workbook | Writes the federal grant number that goes with each Ohio health center's 340B ID, from a saved copy of HRSA's 340B list. The page `/scorecard/oh/health-centers/` joins on it, and the build stops if a workbook has no row |
 | `reference/build-fda-ndc.mjs` | Once a month, or by hand | Rebuilds the drug names file from the FDA directory |
 | `deploy/publish.sh` | Only when a person publishes | Publishes `dist/` with one pinned tool |
 | `brand/build.mjs` | By hand, and when the site is built | Draws the ClinX wordmark, mark and tab icon from one set of letter shapes ([how](brand/README.md)) |

@@ -1235,9 +1235,44 @@
     {
       "id": "C177",
       "page": "/methods/",
-      "text": "Hospitals and health centers are told apart by the letters of the 340B ID. For three IDs that HRSA's list does not have, ClinX reads the letters as the workbook gives them.",
+      "text": "Hospitals and health centers are told apart by the letters of the 340B ID. For three IDs that the Ohio part of HRSA's list does not have, ClinX reads the letters as the workbook gives them.",
       "source": "groupOf in src/lib/ohio-accounting.ts",
-      "check": "ch05166, ch053086 and chc0823800; tests/ohio-accounting.test.ts puts every filer in the group its ID names."
+      "check": "ch05166, ch053086 and chc0823800; tests/ohio-accounting.test.ts puts every filer in the group its ID names. The national list gives CHC08238-00 to a center in West Virginia."
+    },
+    {
+      "id": "C178",
+      "page": "/methods/",
+      "text": "joins two records that share no ID. A workbook carries a 340B ID. HRSA's 340B list of 23 November 2026 gives the grant number that goes with it, and the center's yearly report to HRSA is filed under that number. Only an exact number joins the two. A name never does.",
+      "source": "scripts/ohio-grants.mjs; src/data/ohio-health-centers/grants.csv",
+      "check": "tests/ohio-health-centers.test.ts: 41 of 51 join, each grant number once."
+    },
+    {
+      "id": "C179",
+      "page": "/methods/",
+      "text": "The grants are line 1 of Table 9E in the report. It adds the yearly program grant, building grants and COVID-19 money.",
+      "source": "src/data/health-centers/records/lines.csv, Table 9E",
+      "check": "Line 1 is HRSA's total of its health center grants. The build stops if HRSA renames the line."
+    },
+    {
+      "id": "C180",
+      "page": "/methods/",
+      "text": "Line 1g holds the program grant alone, $133,157,273 at the 41 centers. Set beside that line, the 340B amount is larger at 20 centers, and at 17 once program costs are taken out.",
+      "source": "src/data/dataset/line_items.csv, through src/lib/ohio-money.ts; Table 9E, line 1g",
+      "check": "tests/ohio-health-centers.test.ts counts it a second time from the saved cells and the kept rows of HRSA's workbook, joined again with ordinary numbers."
+    },
+    {
+      "id": "C181",
+      "page": "/methods/",
+      "text": "Program costs are the workbook's eight cost lines, added. A cell with words or with nothing in it adds nothing.",
+      "source": "COST_LINES in src/lib/ohio-grants.ts",
+      "check": "The eight lines are named on the page and in the download."
+    },
+    {
+      "id": "C182",
+      "page": "/methods/",
+      "text": "The sums are given a second time without Signature Health, whose 340B amount is larger than any other center's.",
+      "source": "src/lib/ohio-grants.ts",
+      "check": "$35,942,384.53. The build stops if another center has more."
     }
   ]
 }

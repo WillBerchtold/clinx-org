@@ -6,4 +6,5 @@ export const ACCOUNTING_PATH = '/scorecard/oh/accounting/';
 export const HEALTH_CENTERS_PATH = '/scorecard/oh/health-centers/';
 export const OHIO_PAGES = [
   { href: ACCOUNTING_PATH, label: 'Where did the money go?', say: "What each filer gave as an accounting of its 340B money: figures, amounts in sentences, or words." },
+  { href: HEALTH_CENTERS_PATH, label: '340B beside the federal grant', say: "What 340B left Ohio's health centers after drug costs, next to the federal grants each one received." },
 ] as const;

@@ -83,7 +83,7 @@ function placesTab(s: Schedule): HTMLElement {
       el(
         'div',
         { class: 'sd-panel-head' },
-        el('span', { class: 'cc-badge' }, icon('home', 20)),
+        el('span', { class: 'k-tool-badge' }, icon('home', 20)),
         textBox({ label: 'Site name', key: `site:${site.id}`, value: site.name, extra: 'is-title', set: (now, value) => renameSite(now, site.id, value), read: (now) => now.sites.find((item) => item.id === site.id)?.name ?? '' }),
         removeButton(`Remove ${site.name}`, `site-x:${site.id}`, () => {
           focusNext('site-add');

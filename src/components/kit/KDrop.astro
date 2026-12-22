@@ -1,0 +1,31 @@
+---
+/**
+ * Where a file goes into a tool: a place to drop it, the button that opens the browser's own file
+ * chooser, a second button for the sample, and one line of help. The file chooser is the browser's
+ * control laid over its label, so it is reached by keyboard and named as itself. On a phone, which
+ * has nothing to drop, the buttons take the row and the line about dropping is left out.
+ *
+ * A tool's script marks the part `is-over` while a file is held over it and `is-busy` while one is read.
+ * Slots: `first` a button that leads (the sample, where a tool wants it tried first); `pick` the file
+ * input and then its label, drawn as a button; `more` the buttons after it; `help` the line under them.
+ */
+import { must } from '../../lib/kit';
+
+interface Props {
+  id: string;
+  /** What to drop: "Drop a workbook or a CSV file here". */
+  say: string;
+}
+const { id, say } = Astro.props;
+must(Astro.slots.has('pick'), `${Astro.url.pathname}: a drop holds the file input and its label (the "pick" slot)`);
+---
+
+<div id={id} class="k-drop" data-k-part="drop">
+  <p class="k-drop-say">{say}</p>
+  <div class="k-drop-do">
+    <slot name="first" />
+    <span class="k-drop-pick"><slot name="pick" /></span>
+    <slot name="more" />
+  </div>
+  {Astro.slots.has('help') && <div class="k-drop-help"><slot name="help" /></div>}
+</div>

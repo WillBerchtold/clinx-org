@@ -1,21 +1,11 @@
-/* The File Check page. It sits in the same frame of numbered steps as Cleaner Copy and loads that
-   page's stylesheet first (every class that starts with "cc-"). What is here is what only this
-   page has: three steps where that page has four, and the list of what was found. */
-
-/* ---------- Three steps along the top ---------- */
-
-.cc-steps.has-three {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  max-width: 44rem;
-}
+/*
+  File Check: what only this tool draws inside its working surface. The surface, its steps and the
+  parts every tool shares are the kit's (kit-tool.css). Here are the counts in the colour of their
+  kind, the list of what was found on a sheet, and the list of what the check looks for.
+*/
 
 /* ---------- Step 1: the counts, each in the colour of its kind ---------- */
 
-.fc #cc-loaded {
-  width: 100%;
-  max-width: 56rem;
-  margin-inline: auto;
-}
 .fc-stat dd {
   color: var(--muted);
 }
@@ -31,43 +21,41 @@
 
 /* ---------- Step 2: one sheet, and what was found on it ---------- */
 
-.cc-chooser.is-single {
+.k-tool-chooser.is-single {
   grid-template-columns: minmax(0, 1fr);
-  width: 100%;
-  max-width: 56rem;
-  margin-inline: auto;
+  max-width: 60rem;
 }
-.fc-sheet .cc-sheet-head {
+.fc-sheet .k-tool-sheet-head {
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
 }
-.fc-sheet .cc-sheet-head h3 {
+.fc-sheet .k-tool-sheet-head h3 {
   font: 700 1.375rem/1.2 var(--display);
   letter-spacing: -0.01em;
   overflow-wrap: anywhere;
 }
-.fc-sheet .cc-sheet-head p {
+.fc-sheet .k-tool-sheet-head p {
   margin-top: var(--s1);
 }
 .fc-unsure {
   display: flex;
   align-items: flex-start;
   gap: var(--s3);
-  margin: var(--s4) var(--s5) 0;
+  margin: var(--s4) 0 0;
   padding: var(--s3) var(--s4);
   border-radius: var(--r-md);
   background: var(--surface-2);
 }
 .fc-unsure svg {
   flex: none;
-  margin-top: 0.125rem;
+  margin-top: var(--s1);
   color: var(--accent);
 }
 
 /* A group: to fix, worth a look, good to know */
 .fc-group {
-  padding: var(--s5);
+  padding: var(--s5) 0;
 }
 .fc-group + .fc-group {
   border-top: 1px solid var(--line);
@@ -75,7 +63,7 @@
 .fc-group > header {
   display: flex;
   flex-direction: column;
-  gap: 0.125rem;
+  gap: var(--s1);
   margin-bottom: var(--s4);
 }
 .fc-group h3 {
@@ -84,39 +72,29 @@
   gap: var(--s3);
   font: 700 1.1875rem/1.25 var(--display);
 }
-.fc-group.is-fix h3 .cc-count {
+.fc-group.is-fix h3 .k-tool-count {
   background: var(--warn);
   color: var(--surface);
 }
-.fc-group.is-look h3 .cc-count {
+.fc-group.is-look h3 .k-tool-count {
   background: var(--accent);
   color: var(--surface);
 }
 .fc-finds {
   display: flex;
   flex-direction: column;
-  gap: var(--s3);
   margin: 0;
   padding: 0;
+  border-bottom: 1px solid var(--line);
   list-style: none;
 }
-
-/* One thing that was found */
+/* One thing that was found: a ruled row, with the mark of its column on the left */
 .fc-find {
   display: grid;
   grid-template-columns: 2.75rem minmax(0, 1fr);
   gap: var(--s4);
-  padding: var(--s4) var(--s5) var(--s4) var(--s4);
-  border: 1px solid var(--line);
-  border-left: 4px solid var(--tick);
-  border-radius: var(--r-md);
-  background: var(--bg);
-}
-.fc-find.is-fix {
-  border-left-color: var(--warn);
-}
-.fc-find.is-look {
-  border-left-color: var(--accent);
+  padding: var(--s4) 0;
+  border-top: 1px solid var(--line);
 }
 .fc-mark {
   display: grid;
@@ -181,7 +159,7 @@
   font-size: var(--text-sm);
   cursor: pointer;
 }
-.fc-cells .cc-table {
+.fc-cells .k-tool-table {
   width: 100%;
   margin: var(--s2) 0;
   font-size: var(--text-sm);
@@ -203,16 +181,16 @@
   display: flex;
   align-items: center;
   gap: var(--s4);
-  padding: var(--s6) var(--s5);
+  padding: var(--s5) 0;
 }
-.fc-none .cc-badge {
+.fc-none .k-tool-badge {
   background: var(--ok);
   color: var(--surface);
 }
 .fc-none p {
   display: flex;
   flex-direction: column;
-  gap: 0.125rem;
+  gap: var(--s1);
   font-size: var(--text-sm);
 }
 .fc-none strong {
@@ -233,7 +211,7 @@
   grid-template-columns: 7.5rem minmax(0, 1fr);
   align-items: start;
   gap: var(--s4);
-  padding: 0.625rem 0;
+  padding: var(--s3) 0;
   border-top: 1px solid var(--line);
 }
 .fc-rules li:first-child,
@@ -243,18 +221,10 @@
 .fc-rules li > span:last-child {
   display: flex;
   flex-direction: column;
-  gap: 0.125rem;
+  gap: var(--s1);
 }
 .fc-tag {
   justify-self: start;
-  padding: 0.125rem 0.625rem;
-  border-radius: var(--pill);
-  background: var(--surface-2);
-  color: var(--muted);
-  font: 700 0.6875rem/1.6 var(--body);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  white-space: nowrap;
 }
 .fc-tag.is-fix {
   background: var(--warn-wash);
@@ -265,127 +235,31 @@
   color: var(--accent);
 }
 .fc-plain li {
-  padding: 0.625rem 0;
+  padding: var(--s3) 0;
   border-top: 1px solid var(--line);
 }
 
 /* ---------- Narrow screens ---------- */
 
 @media (max-width: 44rem) {
-  .fc-group {
-    padding: var(--s4);
+  .fc-cells {
+    margin-top: 0;
+  }
+  .fc-cells summary {
+    padding-block: var(--s3);
   }
   .fc-find {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--s3);
-    padding: var(--s4);
   }
   .fc-mark {
     width: 2.25rem;
     height: 2.25rem;
     font-size: 0.9375rem;
   }
-  .fc-unsure {
-    margin-inline: var(--s4);
-  }
   .fc-rules li {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--s1);
-  }
-}
-
-/* ---------- The two lines under the steps: the count of requests, and the tool's test of itself ---------- */
-
-.fc-lines {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  column-gap: var(--s6);
-  border-top: 1px solid var(--line);
-}
-.fc-lines .cc-wire {
-  border-top: 0;
-}
-
-/* ---------- The saved copy: one file that holds the whole tool ---------- */
-
-.fc-keep {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-  gap: var(--s5) var(--s6);
-  align-items: start;
-  margin-top: var(--s7);
-  padding: clamp(1.25rem, 3vw, 2rem);
-  border: 1px solid var(--line);
-  border-radius: var(--r-xl);
-  background: var(--surface);
-}
-.fc-keep-say {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--s4);
-}
-.fc-keep-say p {
-  color: var(--muted);
-}
-.fc-keep-facts {
-  display: grid;
-  grid-template-columns: auto auto auto;
-  justify-content: space-between;
-  gap: var(--s4);
-  margin: 0;
-  padding: var(--s5);
-  border-radius: var(--r-lg);
-  background: var(--bg);
-}
-.fc-keep-facts div {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s1);
-}
-.fc-keep-facts .is-wide {
-  grid-column: 1 / -1;
-}
-.fc-keep-facts dt {
-  font-weight: 700;
-  font-size: var(--text-xs);
-  color: var(--muted);
-}
-.fc-keep-facts dd {
-  margin: 0;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.fc-keep-facts .fc-print {
-  font: 500 var(--text-xs) / 1.6 var(--mono);
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-.fc-keep-how {
-  grid-column: 1 / -1;
-  font-size: var(--text-sm);
-}
-.fc-keep-how summary {
-  font-weight: 700;
-  cursor: pointer;
-}
-.fc-keep-how p {
-  max-width: 46rem;
-  margin-top: var(--s3);
-  color: var(--muted);
-}
-.fc-keep-how code {
-  font: 500 0.8125rem/1.5 var(--mono);
-  color: var(--ink);
-}
-@media (max-width: 52rem) {
-  .fc-keep {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .fc-keep-facts {
-    gap: var(--s3);
-    padding: var(--s4);
   }
 }
 
@@ -395,138 +269,3 @@
   font-size: var(--text-sm);
 }
 
-/* A wide screen shows the chooser above the action bar. The height comes back from the
-   empty padding, a shorter drop, and the step heading that repeats the step's name. */
-@media (min-width: 44.0625rem) {
-  body:has(.fc) .page-head {
-    gap: var(--s3);
-    /* The promises keep a clear step from the tool below them. */
-    padding-block: var(--s4) var(--s5);
-  }
-  .fc .cc-steps {
-    padding: var(--s3) var(--s4) var(--s2);
-  }
-  .fc .cc-step-count {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-    border: 0;
-  }
-  .fc .cc-body {
-    min-height: 0;
-    padding: var(--s4) var(--s5) var(--s3);
-  }
-  .fc #cc-step-1.cc-step {
-    gap: var(--s4);
-  }
-  .fc #cc-step-1 .cc-step-head {
-    align-items: flex-start;
-    text-align: start;
-  }
-  .fc #cc-step-1 .cc-step-head h2 {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-    border: 0;
-  }
-  .fc #cc-step-1 .cc-drop {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas:
-      'mark say actions'
-      'help help help';
-    align-items: center;
-    column-gap: var(--s4);
-    row-gap: var(--s3);
-    max-width: none;
-    padding: var(--s4) var(--s5);
-    text-align: start;
-  }
-  .fc #cc-step-1 .cc-badge.big {
-    grid-area: mark;
-    width: 3rem;
-    height: 3rem;
-  }
-  .fc #cc-step-1 .cc-drop-say {
-    grid-area: say;
-    text-align: start;
-  }
-  .fc #cc-step-1 .cc-drop .btn-row {
-    grid-area: actions;
-    flex-wrap: nowrap;
-    justify-content: flex-end;
-  }
-  .fc #cc-step-1 .cc-drop p.small {
-    grid-area: help;
-    max-width: none;
-    padding-left: calc(3rem + var(--s4));
-    text-align: start;
-  }
-}
-
-/* A phone shows the current step once (the line under the numbers; the heading stays for
-   the screen reader), shortens the drop, and puts the chooser above the action bar. */
-@media (max-width: 44rem) {
-  body:has(.fc) .page-head {
-    gap: var(--s2);
-    padding-block: var(--s3) var(--s2);
-  }
-  body:has(.fc) .lede {
-    font-size: var(--text-base);
-    line-height: 1.35;
-  }
-  .fc .cc-steps {
-    padding: var(--s2);
-  }
-  .fc .cc-body {
-    min-height: 0;
-    padding: var(--s3) var(--s4) var(--s2);
-  }
-  .fc .cc-step {
-    gap: var(--s3);
-  }
-  .fc .cc-step-head h2 {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: 0;
-    padding: 0;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-    border: 0;
-  }
-  .fc .cc-drop {
-    gap: var(--s3);
-    padding: var(--s3) var(--s4);
-  }
-  .fc .cc-drop .btn-row {
-    order: -1;
-    flex-direction: column;
-    align-items: stretch;
-    width: 100%;
-  }
-  .fc .cc-drop .btn-row > .btn {
-    justify-content: center;
-    width: 100%;
-  }
-  .fc .cc-badge.big,
-  .fc .cc-drop-say {
-    display: none;
-  }
-  .fc .cc-foot:not(:has(#cc-back:not([hidden]))) #cc-next {
-    grid-column: 1 / -1;
-    justify-self: stretch;
-    width: 100%;
-  }
-}

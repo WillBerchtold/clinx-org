@@ -32,12 +32,12 @@ function rowEl(person: Person, row: WorkRow): HTMLElement {
   const last = row.stretches[row.stretches.length - 1];
   if (first && last && row.stretches.length === 1) {
     const split = splitOf(first);
-    second = el('button', { type: 'button', class: 'cc-link sd-wh-second', 'data-k': `wh-second:${row.day}`, 'aria-label': `Split ${row.name} into two stretches`, disabled: split === null }, 'Split the day');
+    second = el('button', { type: 'button', class: 'k-tool-link sd-wh-second', 'data-k': `wh-second:${row.day}`, 'aria-label': `Split ${row.name} into two stretches`, disabled: split === null }, 'Split the day');
     second.addEventListener('click', () => {
       if (split) set(split, `wh-second:${row.day}`);
     });
   } else if (first && last) {
-    second = el('button', { type: 'button', class: 'cc-link sd-wh-second', 'data-k': `wh-second:${row.day}`, 'aria-label': `Make ${row.name} one stretch` }, 'Make it one stretch');
+    second = el('button', { type: 'button', class: 'k-tool-link sd-wh-second', 'data-k': `wh-second:${row.day}`, 'aria-label': `Make ${row.name} one stretch` }, 'Make it one stretch');
     second.addEventListener('click', () => set([{ from: first.from, to: last.to }], `wh-second:${row.day}`));
   }
 
@@ -123,7 +123,7 @@ export function workBlock(s: Schedule, person: Person): HTMLElement {
     const now = app.schedule;
     if (now && personOf(now, person.id)) sum.textContent = weekSay(now, person.id);
   });
-  const clear = el('button', { type: 'button', class: 'cc-link', 'data-k': 'wh-clear' }, 'Clear working hours');
+  const clear = el('button', { type: 'button', class: 'k-tool-link', 'data-k': 'wh-clear' }, 'Clear working hours');
   clear.addEventListener('click', () => {
     focusNext('wh-enter');
     commit(clearWork(cur(), person.id), { say: `Cleared the working hours of ${person.name}. Their blocks stay as they are.`, undo: true });

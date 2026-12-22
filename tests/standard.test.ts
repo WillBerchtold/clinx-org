@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { claimsTableProblems, dataDatesOf, declarationsOf, docPieces, docProblems, dollarsWithLongDecimals, dropDocs, dropLegacy, dropQuotes, flat, pageProblems, quotedWords, repeatedPhrases, repeatedSentences, siblingProblems, tokenProblems, typeMap, typeTable, PAGE_TYPES as RULE_TYPES } from '../scripts/standard/rules.mjs';
+import { claimsTableProblems, dataDatesOf, declarationsOf, docPieces, docProblems, dollarsWithLongDecimals, dropDocs, dropLegacy, dropQuotes, flat, isWidePage, pageProblems, quotedWords, repeatedPhrases, repeatedSentences, siblingProblems, tokenProblems, typeMap, typeTable, PAGE_TYPES as RULE_TYPES } from '../scripts/standard/rules.mjs';
 import { PAGE_TYPES } from '../src/lib/kit';
 import { TEMPLATE_TYPES, TYPE_WORDS } from '../src/lib/kit-types';
 
@@ -184,6 +184,15 @@ describe('pages of one section agree on the side panel (S3, D3)', () => {
     const found = siblingProblems(pages);
     expect(found).toHaveLength(1);
     expect(found[0]).toContain('/preview/standard/tool/');
+  });
+  it('a working tool page is wide and carries no side panel, whatever its section does', () => {
+    const pages = [
+      { url: '/writing/a/', type: 'story', side: true },
+      { url: '/writing/a/demo/', type: 'tool', side: false, wide: true },
+    ];
+    expect(siblingProblems(pages)).toEqual([]);
+    expect(isWidePage('<div class="wrap k-page k-type-tool is-wide" data-k-type="tool">')).toBe(true);
+    expect(isWidePage('<div class="wrap k-page k-type-tool" data-k-type="tool">')).toBe(false);
   });
 });
 

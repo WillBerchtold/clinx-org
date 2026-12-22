@@ -1,51 +1,51 @@
 ---
-import '../../../styles/pages.css';
+import KPage from '../../../components/kit/KPage.astro';
+import KHead from '../../../components/kit/KHead.astro';
+import KTool from '../../../components/kit/KTool.astro';
+import KToolStep from '../../../components/kit/KToolStep.astro';
+import KDrop from '../../../components/kit/KDrop.astro';
+import KSection from '../../../components/kit/KSection.astro';
+// What only the demo draws: the count of requests beside the file, and the chart of its totals.
 import '../../../styles/no-phi-demo.css';
-import Base from '../../../layouts/Base.astro';
-import PageHead from '../../../components/PageHead.astro';
 import { ARTICLE_TITLE } from '../../../lib/site';
 ---
 
-<Base title="Demo: totals from a file that stays on your computer" crumbs={[{ name: 'Writing', path: '/writing/' }, { name: ARTICLE_TITLE, path: '/writing/no-phi/' }, { name: 'Demo', path: '/writing/no-phi/demo/' }]} description="A working demo. It reads a sample claims file in the browser, shows totals, and lists ways to check what the page sends while it works.">
-  <div id="demo-area">
-    <PageHead wide title="Totals from a file that never leaves your computer" trail={[{ label: 'Writing', href: '/writing/' }, { label: 'Article', href: '/writing/no-phi/' }, { label: 'Demo' }]}>
-      <p class="lede">
-        This page reads a pharmacy claims file inside your browser and shows the totals. It also displays its own count of requests, taken from your browser's record of what the page has loaded. That count should stay at zero.
-      </p>
-    </PageHead>
+<KPage type="tool" wide title="Demo: totals from a file that stays on your computer" crumbs={[{ name: 'Writing', path: '/writing/' }, { name: ARTICLE_TITLE, path: '/writing/no-phi/' }, { name: 'Demo', path: '/writing/no-phi/demo/' }]} description="A working demo. It reads a sample claims file in the browser, shows totals, and lists ways to check what the page sends while it works.">
+  <KHead
+    slot="head"
+    title="Totals from a file that never leaves your computer"
+    trail={[{ label: 'Writing', href: '/writing/' }, { label: 'Article', href: '/writing/no-phi/' }, { label: 'Demo' }]}
+    why="This page reads a pharmacy claims file inside your browser and shows the totals. It also displays its own count of requests, taken from your browser's record of what the page has loaded. That count should stay at zero."
+    reader="Clinic IT and compliance staff"
+    use="use this page to see whether a page sends anything while it reads a file."
+  />
 
-    <div class="demo">
-      <section class="demo-tool" aria-labelledby="h-input">
-        <h2 id="h-input">Pick a file</h2>
-        <div id="drop" class="demo-drop">
-          <svg class="demo-icon" width="44" height="44" viewBox="0 0 44 44" fill="none" aria-hidden="true" focusable="false">
-            <path d="M12 5h14l8 8v24a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"></path>
-            <path d="M26 5v8h8M16 23h12M16 29h12M16 17h5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
-          </svg>
-          <p class="demo-drop-say">Drop a CSV file here</p>
-          <div class="btn-row">
-            <button id="use-sample" class="btn" type="button">Use the sample file</button>
-            <input id="file" class="visually-hidden" type="file" accept=".csv,text/csv" aria-describedby="drop-help" />
+  <KTool id="demo-area" class="np" label="The demo">
+    <p slot="off" id="demo-off" class="panel cc-off">This demo works in your browser, so it needs scripts turned on.</p>
+    <p slot="status" id="progress" class="k-tool-wire np-status">Nothing read yet.</p>
+    <div class="np-panes">
+      <KToolStep id="input" heading="h-input" title="Pick a file">
+        <KDrop id="drop" say="Drop a CSV file here">
+          <button slot="first" id="use-sample" class="btn accent" type="button">Use the sample file</button>
+          <Fragment slot="pick">
+            <input id="file" type="file" accept=".csv,text/csv" aria-describedby="drop-help" />
             <label for="file" class="btn ghost">Choose a file</label>
-          </div>
-          <p id="drop-help" class="small muted">The sample is 50,000 randomly generated rows, built in your browser's memory. Nothing is downloaded.</p>
-        </div>
-        <p id="progress" class="demo-status">Nothing read yet.</p>
-        <p id="live" class="visually-hidden" role="status" aria-live="polite"></p>
+          </Fragment>
+          <p slot="help" id="drop-help">The sample is 50,000 randomly generated rows, built in your browser's memory. Nothing is downloaded.</p>
+        </KDrop>
         <p class="small muted"><strong>Every id, drug, pharmacy and amount in the sample is invented.</strong> Please do not load real patient data into a demo.</p>
-      </section>
+      </KToolStep>
 
-      <section id="proof" class="demo-proof" aria-labelledby="h-proof">
-        <h2 id="h-proof">Requests made since you picked a file</h2>
+      <KToolStep id="proof" heading="h-proof" title="Requests made since you picked a file" class="np-proof">
         <p class="proof-num"><span id="proof-later-count">0</span></p>
         <ul id="proof-later-list" class="proof-list"></ul>
         <p id="proof-ran" class="proof-ran">The count comes from your browser's own record of what this page has loaded.</p>
-        <details>
-          <summary>Before that, the page loaded <span id="proof-count">0</span> files of its own</summary>
+        <details class="k-tool-fold">
+          <summary><span>Before that, the page loaded <span id="proof-count">0</span> files of its own</span></summary>
           <ul id="proof-load-list" class="proof-list"></ul>
         </details>
         <div class="proof-test">
-          <button id="try-send" class="btn" type="button">Try to send something</button>
+          <button id="try-send" class="btn ghost" type="button">Try to send something</button>
           <p class="small">
             This asks your browser to connect to <code>example.invalid</code>, an address that can never exist. The request carries nothing from your file. Your browser should refuse it.
           </p>
@@ -54,30 +54,28 @@ import { ARTICLE_TITLE } from '../../../lib/site';
             <p id="proof-violation" class="small"></p>
           </div>
         </div>
-      </section>
+      </KToolStep>
     </div>
 
-    <section id="results" class="demo-results" aria-labelledby="h-results" hidden>
-      <h2 id="h-results">Totals</h2>
-      <div id="results-body" class="demo-results-body"></div>
-    </section>
+    <KToolStep id="results" heading="h-results" title="Totals" class="np-results" hidden>
+      <div id="results-body" class="k-tool-result np-results-body"></div>
+    </KToolStep>
+    <p slot="live" id="live" class="visually-hidden" role="status" aria-live="polite"></p>
+  </KTool>
 
-    <div class="after-product">
-      <section class="split" aria-labelledby="h-check">
-        <h2 id="h-check">Check it yourself</h2>
-        <div class="split-body">
-          <ul>
-            <li>Open your browser's developer tools, choose the Network panel, then load a file. No new request appears.</li>
-            <li>Load this page, switch your network off, then use the sample file. It still works, which shows the totals are worked out on your computer. Keep the Network panel open when you switch the network back on, since a page could send something then.</li>
-            <li>Read the page's policy. It contains <code>connect-src 'none'</code>, which tells the browser to refuse the requests the page's code makes itself. It does not stop every method, for example a redirect of the whole tab or a WebRTC connection.</li>
-          </ul>
-          <p><a href="/writing/no-phi/">The article</a> explains how the page is built.</p>
-          <p class="small muted">This is a technical demonstration of a pattern. It makes no legal or compliance claim.</p>
-        </div>
-      </section>
+  <KSection id="check" title="Check it yourself">
+    <div class="k-prose">
+      <ul>
+        <li>Open your browser's developer tools, choose the Network panel, then load a file. No new request appears.</li>
+        <li>Load this page, switch your network off, then use the sample file. It still works, which shows the totals are worked out on your computer. Keep the Network panel open when you switch the network back on, since a page could send something then.</li>
+        <li>Read the page's policy. It contains <code>connect-src 'none'</code>, which tells the browser to refuse the requests the page's code makes itself. It does not stop every method, for example a redirect of the whole tab or a WebRTC connection.</li>
+      </ul>
+      <p><a href="/writing/no-phi/">The article</a> explains how the page is built.</p>
+      <p class="small muted">This is a technical demonstration of a pattern. It makes no legal or compliance claim.</p>
     </div>
-  </div>
+  </KSection>
+
   <script>
     import '../../../scripts/no-phi/main';
   </script>
-</Base>
+</KPage>

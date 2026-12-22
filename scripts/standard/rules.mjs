@@ -533,6 +533,9 @@ export function pageProblems(html) {
 /** True when a built kit page carries the side panel (KSideNav). */
 export const hasSidePanel = (html) => /data-k-part="side"/.test(html);
 
+/** True when a built kit page is a working tool's (KPage `wide`): its surface takes the page's width, and it has no side panel. */
+export const isWidePage = (html) => /<div class="[^"]*\bk-page\b[^"]*\bis-wide\b[^"]*"[^>]*data-k-type="tool"/.test(html);
+
 /** The section a page belongs to: its first path segment ("/scorecard/me/" is in "scorecard"). Pages under /preview/ are grouped by their second segment, since /preview/ holds unrelated drafts. */
 export function sectionOf(url) {
   const parts = url.split('/').filter(Boolean);
@@ -542,7 +545,8 @@ export function sectionOf(url) {
 
 /**
  * Pages of one section must agree on the side panel: when one page of a section carries it, every
- * page of that section that is not a hub carries it too. `pages` is [{ url, type, side }].
+ * page of that section that is not a hub carries it too. A working tool's page (`wide`) takes the
+ * page's width and carries none. `pages` is [{ url, type, side, wide }].
  */
 export function siblingProblems(pages) {
   const out = [];
@@ -550,7 +554,7 @@ export function siblingProblems(pages) {
   for (const p of pages) sections.set(sectionOf(p.url), [...(sections.get(sectionOf(p.url)) ?? []), p]);
   for (const [section, group] of sections) {
     if (!group.some((p) => p.side)) continue;
-    for (const p of group) if (!p.side && p.type !== 'hub') out.push(`${p.url}: has no side panel, and other pages of /${section}/ have one; a ${p.type} page in a section carries KSideNav`);
+    for (const p of group) if (!p.side && p.type !== 'hub' && !p.wide) out.push(`${p.url}: has no side panel, and other pages of /${section}/ have one; a ${p.type} page in a section carries KSideNav`);
   }
   return out;
 }

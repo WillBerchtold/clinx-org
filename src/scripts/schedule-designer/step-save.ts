@@ -85,7 +85,7 @@ function show(finding: Finding): void {
 function findings(sections: readonly FindingSection[]): HTMLElement {
   const box = el('div', { class: 'sd-finds' });
   for (const part of sections) {
-    const section = el('section', { class: `sd-level is-${part.level}` }, el('h3', {}, el('span', { class: 'sd-level-badge' }, icon(part.icon, 18)), part.title, el('span', { class: 'cc-count' }, num(part.count))));
+    const section = el('section', { class: `sd-level is-${part.level}` }, el('h3', {}, el('span', { class: 'sd-level-badge' }, icon(part.icon, 18)), part.title, el('span', { class: 'k-tool-count' }, num(part.count))));
     for (const group of part.groups) {
       const items = group.items.map((finding) => {
         const button = el('button', { type: 'button', class: 'sd-show', 'data-k': `show:${finding.id}` }, 'Show it', icon('right', 14));
@@ -303,11 +303,11 @@ function actions(s: Schedule): HTMLElement {
     // The schedule is in a file. Saving into it is the main action, and the only one that makes the work "Saved".
     // The button names the file. fitSaveName() swaps the name for "this file" where it does not fit on one line.
     const into = saveButton('save-into', 'accent', 'file', el('span', { class: 'sd-save-say' }, `Save into ${handle.name}`), () => void saveInto(false));
-    const other = el('button', { type: 'button', class: 'cc-link', 'data-k': 'save-other' }, 'Save somewhere else');
+    const other = el('button', { type: 'button', class: 'k-tool-link', 'data-k': 'save-other' }, 'Save somewhere else');
     other.addEventListener('click', () => void saveInto(true));
     first = el(
       'div',
-      { class: 'cc-action is-main' },
+      { class: 'k-tool-action is-main' },
       el('span', { class: 'label' }, dirty() ? 'Not saved yet' : 'Saved'),
       el('strong', {}, handle.name),
       el('p', {}, 'Your schedule is in this workbook. Saving writes the week into it, so there is one file to keep.'),
@@ -317,7 +317,7 @@ function actions(s: Schedule): HTMLElement {
     );
     second = el(
       'div',
-      { class: 'cc-action' },
+      { class: 'k-tool-action' },
       el('span', { class: 'label' }, 'A separate copy'),
       el('strong', {}, name),
       el('p', {}, `Your browser puts a copy with your downloads. ${handle.name} stays as it is.`),
@@ -326,7 +326,7 @@ function actions(s: Schedule): HTMLElement {
   } else {
     first = el(
       'div',
-      { class: 'cc-action is-main' },
+      { class: 'k-tool-action is-main' },
       el('span', { class: 'label' }, dirty() ? 'Not saved yet' : app.fileName ? 'Saved' : 'Keep it'),
       el('strong', {}, name),
       el('p', {}, 'An Excel workbook with a sheet for each person, the clinic’s totals and the rooms. This page opens it again when the week needs to change.'),
@@ -335,7 +335,7 @@ function actions(s: Schedule): HTMLElement {
     if (canPick) {
       second = el(
         'div',
-        { class: 'cc-action' },
+        { class: 'k-tool-action' },
         el('span', { class: 'label' }, 'A place you choose'),
         el('strong', {}, 'Pick the folder'),
         el('p', {}, 'Your browser asks where to put the workbook. Later saves go into the same file.'),
@@ -349,9 +349,9 @@ function actions(s: Schedule): HTMLElement {
   });
   const print = el('button', { type: 'button', class: 'btn ghost', 'data-k': 'print', disabled: s.people.length === 0 }, icon('print'), 'Print');
   print.addEventListener('click', () => printWeeks(printWho));
-  const paper = el('div', { class: 'cc-action' }, el('span', { class: 'label' }, 'On paper'), el('strong', {}, 'Print the week'), el('p', {}, 'Each person’s week fills one page, with the counts beside it.'), el('div', { class: 'sd-action-row' }, who, print));
+  const paper = el('div', { class: 'k-tool-action' }, el('span', { class: 'label' }, 'On paper'), el('strong', {}, 'Print the week'), el('p', {}, 'Each person’s week fills one page, with the counts beside it.'), el('div', { class: 'sd-action-row' }, who, print));
 
-  return el('div', { class: `cc-actions${second ? ' has-three' : ''}` }, first, second, paper);
+  return el('div', { class: `k-tool-actions${second ? ' has-three' : ''}` }, first, second, paper);
 }
 
 export function drawCheck(): void {
@@ -362,10 +362,10 @@ export function drawCheck(): void {
   const { fixes, looks } = read;
   byId('sd-check-say').textContent = read.say;
 
-  const stat = (label: string, value: string, note = ''): HTMLElement => el('div', {}, el('dt', {}, label), el('dd', {}, value, el('span', { class: 'cc-stat-note' }, note)));
+  const stat = (label: string, value: string, note = ''): HTMLElement => el('div', {}, el('dt', {}, label), el('dd', {}, value, el('span', { class: 'k-tool-stat-note' }, note)));
   const stats = el(
     'dl',
-    { class: 'cc-stats' },
+    { class: 'k-tool-stats' },
     stat('People', num(s.people.length), plural(s.sites.length, 'site')),
     stat('Appointments', num(clinic.appointments), 'a week'),
     stat('Patient care', hrs(clinic.careMinutes), 'a week'),
@@ -382,13 +382,13 @@ export function drawCheck(): void {
     });
     verdict = el(
       'div',
-      { class: 'cc-verdict sd-verdict-none' },
-      el('span', { class: 'cc-badge' }, icon('info', 22)),
+      { class: 'k-tool-verdict sd-verdict-none' },
+      el('span', { class: 'k-tool-badge' }, icon('info', 22)),
       el('div', {}, el('strong', {}, 'There is nothing to check yet'), el('p', {}, nobody ? 'Nobody is in this schedule. Add a person in Set up, then build their week in Design.' : 'Nobody has any time scheduled. Add time to a week in Design and the page will check it here.')),
       next,
     );
   } else if (read.state === 'ready') {
-    verdict = el('div', { class: 'cc-verdict' }, el('span', { class: 'cc-badge' }, icon('check', 22)), el('div', {}, el('strong', {}, 'This week is ready to save'), el('p', {}, 'No room is taken twice, and nothing on the week needs a second look.')));
+    verdict = el('div', { class: 'k-tool-verdict' }, el('span', { class: 'k-tool-badge' }, icon('check', 22)), el('div', {}, el('strong', {}, 'This week is ready to save'), el('p', {}, 'No room is taken twice, and nothing on the week needs a second look.')));
   }
   // What the last save said stays until the schedule changes.
   const status = said.text && (said.problem || said.about === s) ? el('p', { class: `sd-said${said.problem ? ' is-problem' : ''}`, role: 'status' }, icon(said.problem ? 'alert' : 'check', 18), said.text) : null;

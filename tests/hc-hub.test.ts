@@ -8,6 +8,7 @@ import { AREAS_PATH, getIndex, stateCodes } from '../src/lib/hc-areas';
 import { GRANTS_PATH, bigDollars, grantYears } from '../src/lib/hc-grants';
 import { CARE_PATH, dentalThroughout, everyYear } from '../src/lib/hc-care';
 import { LINES, PATIENTS_PATH, mustCompare, pairChange } from '../src/lib/hc-patients';
+import { SITES_PATH } from '../src/lib/hc-sites';
 import { PEERS_PATH, reachOf } from '../src/lib/hc-peers';
 import { SYSTEMS_PATH, ofFamily, systemYears } from '../src/lib/hc-systems';
 import { ZIPS_PATH, latestYear, tallyOf } from '../src/lib/hc-zips';
@@ -51,13 +52,19 @@ const names = recordsNames(root);
 
 describe('the front page numbers', () => {
   it('are the counts in the copied files', () => {
-    const [records, zips, patients, care, grants, systems, peers, fund, areas] = cards;
+    const [records, zips, patients, care, sites, grants, systems, peers, fund, areas] = cards;
     const zipTally = tallyOf(latestYear());
     expect(zips!.facts.map((f) => f.value)).toEqual([`${source.years[0]} to ${source.latest_year}`, zipTally.zips.toLocaleString('en-US'), zipTally.one.toLocaleString('en-US')]);
     const lastSystems = systemYears().at(-1)!;
     const all = mustCompare('all');
     expect(patients!.facts.map((f) => f.value)).toEqual([`${source.latest_year - 1} and ${source.latest_year}`, String(LINES.length), pairChange(all)]);
     expect(patients!.facts[2]!.label).toContain(all.centers.toLocaleString('en-US'));
+    // The list of sites, counted here from the file itself.
+    const listed = readFileSync(join(root, 'src', 'data', 'health-centers', 'site-hours', 'sites.csv'), 'utf8').trimEnd().split('\n').slice(1).map((l) => l.split(','));
+    const total = (rows: string[][]): number => rows.reduce((n, r) => n + Number(r[6]), 0);
+    const clinics = listed.filter((r) => r[3] === 'Permanent' && r[4] === 'no');
+    expect(sites!.facts.map((f) => f.value)).toEqual([total(listed).toLocaleString('en-US'), `${((100 * total(clinics.filter((r) => Number(r[5]) > 40))) / total(clinics)).toFixed(1)}%`, total(listed.filter((r) => r[3] !== 'Mobile' && r[4] === 'yes')).toLocaleString('en-US')]);
+    expect(sites!.facts[0]!.label).toContain(new Set(listed.map((r) => r[0])).size.toLocaleString('en-US'));
     const dental = dentalThroughout();
     expect(care!.facts.map((f) => f.value)).toEqual([`${source.years[0]} to ${source.latest_year}`, everyYear().at(-1)!.dental.centers.toLocaleString('en-US'), `${dental.dental.toLocaleString('en-US')} of ${dental.reporting.toLocaleString('en-US')}`]);
     expect(systems!.facts.map((f) => f.value)).toEqual([`${source.years[0]} to ${source.latest_year}`, String(ofFamily(lastSystems, 'ecw').centers), String(ofFamily(lastSystems, 'epic').centers)]);
@@ -78,13 +85,14 @@ describe('the front page numbers', () => {
   });
 
   it('name the day of each part\'s files, and each card links to its part', () => {
-    expect(cards.map((c) => c.href)).toEqual([RECORDS_PATH, ZIPS_PATH, PATIENTS_PATH, CARE_PATH, GRANTS_PATH, SYSTEMS_PATH, PEERS_PATH, FUNDING_HOME, AREAS_PATH]);
+    expect(cards.map((c) => c.href)).toEqual([RECORDS_PATH, ZIPS_PATH, PATIENTS_PATH, CARE_PATH, SITES_PATH, GRANTS_PATH, SYSTEMS_PATH, PEERS_PATH, FUNDING_HOME, AREAS_PATH]);
     const days = partDays();
     expect(days.funding).toMatch(/^\d{1,2} [A-Z][a-z]+ \d{4}$/);
     expect(days.areas).toMatch(/^\d{1,2} [A-Z][a-z]+ \d{4}$/);
     expect(days.grants).toMatch(/^\d{1,2} [A-Z][a-z]+ \d{4}$/);
     expect(days.zips).toMatch(/^\d{1,2} [A-Z][a-z]+ \d{4}$/);
     expect(days.patients).toMatch(/^\d{1,2} [A-Z][a-z]+ \d{4}$/);
+    expect(days.sites).toMatch(/^\d{1,2} [A-Z][a-z]+ \d{4}$/);
     expect(days.care).toMatch(/^\d{1,2} [A-Z][a-z]+ \d{4}$/);
     expect(days.systems).toMatch(/^\d{1,2} [A-Z][a-z]+ \d{4}$/);
     expect(days.peers).toMatch(/^\d{1,2} [A-Z][a-z]+ \d{4}$/);
@@ -94,7 +102,7 @@ describe('the front page numbers', () => {
   it('list every download with its address and its text, and the addresses are unique and lower case', () => {
     const hrefs = fileGroups().flatMap((g) => g.files.map((f) => f.href));
     expect(new Set(hrefs).size).toBe(hrefs.length);
-    expect(hrefs.length).toBe(3 + 2 + 3 + 4 + 3 + 5 + 1 + 6 + (5 + 4) + 6 + 3);
+    expect(hrefs.length).toBe(3 + 2 + 3 + 4 + 3 + 3 + 5 + 1 + 6 + (5 + 4) + 6 + 3);
     for (const h of hrefs) expect(h).toMatch(/^\/data\/health-centers\/[a-z]+\/[a-z-]+\.(csv|json)$/);
     for (const g of fileGroups()) for (const f of g.files) expect(f.text.length).toBeGreaterThan(10);
   });
@@ -114,10 +122,11 @@ describe('the menu', () => {
     expect(labels.indexOf('340B')).toBe(1);
     expect(labels.indexOf(HC_NAME)).toBe(2);
     expect(group!.items.map((i) => i.href)).toEqual([RECORDS_PATH, ZIPS_PATH, CARE_PATH, GRANTS_PATH, SYSTEMS_PATH, PEERS_PATH, FUNDING_HOME, AREAS_PATH, `${HC_HOME}medicare-medicaid/`, WORK_RULE_PATH]);
-    // A page under another is reached from its parent, so the menu stays at ten lines or fewer. Patients by year is
-    // reached from the section's front page, for the same reason.
+    // A page under another is reached from its parent, so the menu stays at ten lines or fewer. Patients by year and
+    // the sites are reached from the section's front page, for the same reason.
     expect(group!.items.map((i) => i.href)).not.toContain(CHANGES_PATH);
     expect(group!.items.map((i) => i.href)).not.toContain(PATIENTS_PATH);
+    expect(group!.items.map((i) => i.href)).not.toContain(SITES_PATH);
     expect(group!.items.length).toBeLessThanOrEqual(10);
     expect(group!.home).toBe(HC_HOME);
     for (const item of group!.items) expect(item.note!.length).toBeGreaterThan(10);
@@ -216,6 +225,14 @@ describe('the allowance in check-dist for the agencies\' own words', () => {
     expect(RECORDS_TITLES).toContain(LANGUAGE_TITLE);
     expect(BANNED.test(withoutPrintedHcWords(page, `“${LANGUAGE_TITLE}” became another title.`, words))).toBe(false);
     for (const own of [...RECORDS_TITLES.filter((t) => t !== LANGUAGE_TITLE), ...recordsNames(root).map((n) => `${n} `), `${LANGUAGE_TITLE} is the best title.`, 'the top state']) expect(BANNED.test(withoutPrintedHcWords(page, own, words)), own).toBe(true);
+  });
+
+  it('lets a health center’s own name through in the list of every center’s sites, and not on the report beside it', () => {
+    for (const name of areasNames(root).filter((n) => readFileSync(join(root, 'src', 'data', 'health-centers', 'area-sites', 'centers.csv'), 'utf8').includes(n))) {
+      expect(BANNED.test(withoutPrintedHcWords('/health-centers/sites/centers/index.html', `${name} `, words)), name).toBe(false);
+      expect(BANNED.test(withoutPrintedHcWords('/health-centers/sites/index.html', `${name} `, words)), name).toBe(true);
+    }
+    expect(BANNED.test(withoutPrintedHcWords('/health-centers/sites/centers/index.html', 'the top state', words))).toBe(true);
   });
 
   it('lets both titles through on a records page, and not on the section’s other pages', () => {

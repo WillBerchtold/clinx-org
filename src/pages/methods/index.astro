@@ -15,6 +15,7 @@ import { HC_HOME, REPOSITORIES } from '../../lib/site';
 import { recordsSource } from '../../lib/hc-records';
 import { careYears, schoolsFrom } from '../../lib/hc-care';
 import { PATIENTS_PATH, STATE_RULE } from '../../lib/hc-patients';
+import { SITES_PATH, listDay as sitesListDay } from '../../lib/hc-sites';
 import { FUNDING_HOME } from '../../lib/hc-funding';
 import { AREAS_PATH } from '../../lib/hc-areas';
 import { CHANGES_PATH } from '../../lib/hc-area-changes';
@@ -137,6 +138,7 @@ const side = {
         { href: '#health-centers-zips', label: 'ZIP codes' },
         { href: '#health-centers-patients', label: 'Patients by year' },
         { href: '#health-centers-care', label: 'Care by year' },
+        { href: '#health-centers-sites', label: 'Sites and hours' },
         { href: '#health-centers-grants', label: 'Federal grants' },
         { href: '#health-centers-systems', label: 'Record systems' },
         { href: '#health-centers-peers', label: 'Peers' },
@@ -344,6 +346,10 @@ const ohioEstimates = estimates(ohioFilers());
       <h3 id="health-centers-care">Care by year</h3>
       <p>
         The <a href={`${HC_HOME}care/`}>care pages</a> read four parts of the same workbooks: the dental lines of Table 6A, the school line of Table 4, the prenatal section of Table 6B and the question on opioid medication. A 0 counts as none, and a blank does not. A change counts only at a health center that reported in both years and went between 0 and 16 or more patients. One that merged or left the program is not counted as stopping care. A dental change is named only when a second figure agrees: the report for {care.to - 1} gives the same answer as {care.to}, or the dental visits or costs for {care.to} do. A change at schools is named only when the health center’s list of sites agrees in both years. In either case, nothing else in the report that says 0 may show that care. ClinX counts the others and does not name them. Counts of 1 to 15 patients stay withheld and are left out of the totals. Years are compared only where the line kept its title, and a changed title stops the build. For the school line, ClinX compared the titles from {schoolsFrom()} to {care.to}, but not HRSA’s instructions behind them.
+      </p>
+      <h3 id="health-centers-sites">Sites and hours</h3>
+      <p>
+        The <a href={SITES_PATH}>pages on sites and hours</a> count two lists that are never added together. HRSA's list of service sites of {sitesListDay()} has funded health centers and look-alikes. The site lists in the yearly workbooks have funded health centers only. A site is one kind of place, read in this order: a van if HRSA lists it as mobile, a site at a school if its setting is a school, another seasonal site, or a clinic. The hours are one number for a week, as the health center entered it. A blank, a 0 or more than 168 counts as no hours. The files do not say which days or times, so the pages never speak of evenings or weekends. A word in HRSA's list that the rule does not know stops the copy. The pages do not follow one site from year to year, because the yearly lists give a site no number. They add up no hours for a health center, because an hour at a small school clinic and an hour at a large site are not the same thing.
       </p>
       <h3 id="health-centers-grants">Federal grants</h3>
       <p>

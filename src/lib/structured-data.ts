@@ -181,7 +181,7 @@ export function datasetNode(data: Dataset, extraFiles: readonly ExtraFile[] = []
 
 /** One group of the health centers files, as the Data page lists it. */
 export interface HcDatasetGroup {
-  id: 'records' | 'zips' | 'patients' | 'care' | 'grants' | 'systems' | 'peers' | 'funding' | 'areas' | 'medicare' | 'workrule';
+  id: 'records' | 'zips' | 'patients' | 'care' | 'sites' | 'grants' | 'systems' | 'peers' | 'funding' | 'areas' | 'medicare' | 'workrule';
   files: readonly { name: string; href: string; what: string; sha256?: string }[];
 }
 
@@ -231,6 +231,16 @@ const HC_DATASETS: Record<HcDatasetGroup['id'], { name: string; alternateName: s
       'The others hold the health centers and patients of each year and of each state and territory, and the health centers whose dental or school figures went from none to some or the other way, where a second figure agrees. ' +
       'The values are HRSA’s Uniform Data System values; the counts, the totals and the changes are calculated by ClinX. A count of 1 to 15 patients is withheld.',
     keywords: ['health center', 'community health center', 'dental care', 'school-based health center', 'prenatal care', 'medication for opioid use disorder', 'HRSA', 'Uniform Data System', 'UDS'],
+  },
+  sites: {
+    name: 'Health center sites and weekly hours',
+    alternateName: 'ClinX health centers: sites and hours',
+    description:
+      'How many sites health centers have and how many hours a week each one lists, as open tables: clinics, sites at schools, vans and other seasonal sites, in seven groups by weekly hours. ' +
+      'One has a row for each health center on HRSA’s list of service sites, with funded centers and look-alikes marked. ' +
+      'The others hold the country and each state and territory, and the sites of funded health centers at the end of each report year. ' +
+      'The hours are HRSA’s, as each health center entered them; the kinds and the counts are ClinX’s. No file has a street address or a telephone number.',
+    keywords: ['health center', 'community health center', 'opening hours', 'service delivery site', 'school-based health center', 'mobile clinic', 'FQHC look-alike', 'HRSA'],
   },
   grants: {
     name: 'Federal grants to health centers by year',
@@ -302,7 +312,7 @@ const HC_DATASETS: Record<HcDatasetGroup['id'], { name: string; alternateName: s
 
 /**
  * The health centers files, in the form dataset search engines read: one dataset for each part
- * (the records, the ZIP codes, the patients, the care, the grants, the record systems, the peers, the funding calendar, the shortage areas, Medicare, the work rule). The files are the ones the Data page
+ * (the records, the ZIP codes, the patients, the care, the sites, the grants, the record systems, the peers, the funding calendar, the shortage areas, Medicare, the work rule). The files are the ones the Data page
  * lists, so a file added there is added here. The years are given for the records only, because
  * only the records say which years they hold. No size and no date is stated that the files do not state.
  */

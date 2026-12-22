@@ -1,7 +1,7 @@
 // Copies the health center tables into this site and records where they came from.
 // Usage: node scripts/sync-health-centers.mjs [part ...] [--from path-to-clinx-health-centers]
-// Parts: records, funding, areas, area-sites, medicare. With no part named, every part that has a module is copied.
-// Copying areas also counts area-sites again: the two must be of the same day.
+// Parts: records, funding, areas, area-sites, site-hours, medicare. With no part named, every part that has a module is copied.
+// Copying areas also counts area-sites and site-hours again: the three must be of the same day.
 // Default source: the sibling folder ../clinx-health-centers
 //
 // In plain words: each part has its own small module in scripts/hc/ that knows which files it
@@ -11,7 +11,10 @@ import { existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-export const PARTS = ['records', 'funding', 'areas', 'area-sites', 'medicare'];
+export const PARTS = ['records', 'funding', 'areas', 'area-sites', 'site-hours', 'medicare'];
+
+/** The parts counted from the same lists as the areas, so a copy of the areas counts them again. */
+const WITH_AREAS = ['area-sites', 'site-hours'];
 
 const here = dirname(fileURLToPath(import.meta.url));
 const siteRoot = resolve(here, '..');
@@ -37,7 +40,7 @@ async function main() {
     console.error(`sync-health-centers: no folder at ${engineRoot}`);
     process.exit(1);
   }
-  const chosen = named.length > 0 ? PARTS.filter((p) => named.includes(p) || (p === 'area-sites' && named.includes('areas'))) : PARTS;
+  const chosen = named.length > 0 ? PARTS.filter((p) => named.includes(p) || (WITH_AREAS.includes(p) && named.includes('areas'))) : PARTS;
   for (const part of chosen) {
     const module = await partModule(part);
     if (!module) {

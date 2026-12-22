@@ -29,6 +29,8 @@ export const TEMPLATE_TYPES: Readonly<Record<string, PageType>> = {
   'health-centers/peers/index': 'tool',
   'health-centers/record-systems/centers/index': 'directory',
   'health-centers/record-systems/index': 'report',
+  'health-centers/sites/centers/index': 'directory',
+  'health-centers/sites/index': 'report',
   'health-centers/funding/[id]/index': 'record',
   'health-centers/funding/index': 'directory',
   'health-centers/index': 'hub',

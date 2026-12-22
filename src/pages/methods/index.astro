@@ -13,8 +13,10 @@ import { drawFiguresInText } from '../../lib/money';
 import { stateName } from '../../lib/states';
 import { HC_HOME, REPOSITORIES } from '../../lib/site';
 import { recordsSource } from '../../lib/hc-records';
+import { careYears, schoolsFrom } from '../../lib/hc-care';
 import { FUNDING_HOME } from '../../lib/hc-funding';
 import { AREAS_PATH } from '../../lib/hc-areas';
+import { CHANGES_PATH } from '../../lib/hc-area-changes';
 import { medicaidByState, medicaidCounts } from '../../lib/hc-medicare';
 import { LABELS } from '../../lib/ai-labels';
 import { FRONT, OTHERS, PIECES } from '../../lib/ai-section';
@@ -24,10 +26,12 @@ import { replacedTotals } from '../../lib/ohio-money';
 import { dollars, estimates, filers as ohioFilers, sum } from '../../lib/ohio-accounting';
 import { LARGEST_NAME, listDay, ohioGrants } from '../../lib/ohio-grants';
 import { ACCOUNTING_PATH, HEALTH_CENTERS_PATH, MONEY_PATH } from '../../lib/ohio-pages';
+import { REPORTING_LAWS_PATH, reportingLaws } from '../../lib/reporting-laws';
 import { MIN_PRESCRIPTIONS, filerWays, tablesThat } from '../../lib/ohio-ways';
 import { totalsViewFor } from '../../lib/data';
 
 const medicaid = medicaidCounts();
+const care = careYears();
 const medicaidStates = medicaid.states.map((s) => stateName(s)).join(' and ');
 const lower = (label: string): string => label.charAt(0).toLowerCase() + label.slice(1);
 const medicaidConfirmed = medicaidByState()
@@ -123,13 +127,17 @@ const side = {
         { href: '#ohio-health-centers', label: 'A workbook beside a grant' },
       ],
     },
+    { label: 'Reporting laws', links: [{ href: '#late-reports', label: 'What counts as a penalty' }] },
     {
       label: 'Health centers',
       links: [
         { href: '#health-centers', label: 'How the pages are made' },
         { href: '#health-centers-records', label: 'The records' },
+        { href: '#health-centers-zips', label: 'ZIP codes' },
+        { href: '#health-centers-care', label: 'Care by year' },
         { href: '#health-centers-grants', label: 'Federal grants' },
         { href: '#health-centers-systems', label: 'Record systems' },
+        { href: '#health-centers-peers', label: 'Peers' },
         { href: '#health-centers-funding', label: 'The funding calendar' },
         { href: '#health-centers-areas', label: 'The shortage areas' },
         { href: '#health-centers-medicare', label: 'Medicare and Medicaid' },
@@ -137,6 +145,7 @@ const side = {
       ],
     },
     { label: 'AI in Healthcare', links: [{ href: '#ai-labels', label: 'How the labels are made' }] },
+    { label: 'Federal bills', links: [{ href: '#congress-119', label: 'The 119th Congress' }] },
     { label: 'All ClinX data', links: [{ href: '#fetching', label: 'How ClinX fetches public files' }] },
   ],
 };
@@ -171,7 +180,7 @@ const ohioEstimates = estimates(ohioFilers());
 
   <div class="k-prose">
     <p>
-      This page has five parts. The first is the 340B dataset's methods file, drawn from <a href={docSource.href}>{docSource.label}</a> when the site is built; its words are the dataset's. The second says how ClinX adds up Ohio's workbooks, the third how the health centers pages are made, the fourth how the AI tool labels are made, and the last how ClinX fetches public files.
+      This page has seven parts. The first is the 340B dataset's methods file, drawn from <a href={docSource.href}>{docSource.label}</a> when the site is built; its words are the dataset's. The second says how ClinX adds up Ohio's workbooks, the third what ClinX counts as a penalty in a reporting law, the fourth how the health centers pages are made, the fifth how the AI tool labels are made, the sixth how the bills of the 119th Congress are counted, and the last how ClinX fetches public files.
     </p>
   </div>
   {intro && <KDoc id="doc-intro" blocks={intro.blocks} file={DOC_FILE} source={docSource} />}
@@ -287,6 +296,20 @@ const ohioEstimates = estimates(ohioFilers());
     </div>
   </KSection>
 
+  <KSection id="late-reports" title="What counts as a penalty for a late report" label="340B Scorecard">
+    <div class="k-prose">
+      <p>
+        <a href={REPORTING_LAWS_PATH}>Report due dates and penalties</a> sorts {reportingLaws().length} state laws by one question: does the law's own text say that a late or missing 340B report can bring a fine or the loss of a license? ClinX read each law in full, from the copy saved with the dataset, and kept the words and the section.
+      </p>
+      <p>
+        A law counts as a "yes" when the text ties a fine or the loss of a license to the missed report itself. It counts whether an agency must act or may. A penalty for something else, such as a drug maker that blocks deliveries, does not count. Nor does a general power to enforce the law, a general penalty elsewhere in the code, or a duty that a contract has to carry.
+      </p>
+      <p>
+        A "no" describes the law's text and nothing more. A rule, a contract or another statute may still reach the same filer. Where ClinX knows of one, the law's row says so. ClinX did not read the agencies' rules, the wider codes of Hawaii and Ohio, or the statute on Colorado's hospital report. When a law's saved text changes, a check fails until the law has been read again.
+      </p>
+    </div>
+  </KSection>
+
   <KSection id="health-centers" title="How the health centers pages are made" label="Health centers">
     <div class="k-prose">
       <p>
@@ -305,6 +328,17 @@ const ohioEstimates = estimates(ohioFilers());
       <p>
         ClinX has one rule of its own. In a column that counts patients, a published whole number from 1 to 15 is withheld, and the page says "Withheld by ClinX".{readTwice ? ' Each workbook is read a second time after LibreOffice converts it to a CSV file, and the two reads are compared cell by cell. They agree on every cell.' : ''}
       </p>
+      <h3 id="health-centers-zips">ZIP codes</h3>
+      <p>
+        The <a href={`${HC_HOME}zip-codes/`}>ZIP code page</a> uses the Patients by ZIP Code Table in the same workbooks: one row for each ZIP code a health center named, with its patients and their main medical insurance. The two rows of each report for other ZIP codes and for patients whose home is not known name no ZIP code, so they are left out. In this table HRSA prints no count from 1 to 15, and the page says Withheld there. Where HRSA withholds a kind of insurance, the page withholds more kinds, in a fixed order, until every withheld count could still be at least nine different numbers. The record pages print the rows as HRSA published them. Where the number of patients is withheld, the page withholds all four kinds, a zero too. Counts are never added across health centers to give a number of people, because one person can be a patient of two.
+      </p>
+      <p>
+        HRSA's file does not say which state a ZIP code is in. ClinX files it under the state on HRSA's own addresses of health center sites with the same ZIP code. If there are none, it uses the sites with the same first three digits, when at least nine in ten of them are in one state. If there are none of those either, it uses the nearest first three digits on both sides, when both are in the same state and a health center there reported patients from the ZIP code. A ZIP code that fits none of these is not placed. The state decides which file and which line of the state table a ZIP code is in, and nothing else.
+      </p>
+      <h3 id="health-centers-care">Care by year</h3>
+      <p>
+        The <a href={`${HC_HOME}care/`}>care pages</a> read four parts of the same workbooks: the dental lines of Table 6A, the school line of Table 4, the prenatal section of Table 6B and the question on opioid medication. A 0 counts as none, and a blank does not. A change counts only at a health center that reported in both years and went between 0 and 16 or more patients. One that merged or left the program is not counted as stopping care. A dental change is named only when a second figure agrees: the report for {care.to - 1} gives the same answer as {care.to}, or the dental visits or costs for {care.to} do. A change at schools is named only when the health center’s list of sites agrees in both years. In either case, nothing else in the report that says 0 may show that care. ClinX counts the others and does not name them. Counts of 1 to 15 patients stay withheld and are left out of the totals. Years are compared only where the line kept its title, and a changed title stops the build. For the school line, ClinX compared the titles from {schoolsFrom()} to {care.to}, but not HRSA’s instructions behind them.
+      </p>
       <h3 id="health-centers-grants">Federal grants</h3>
       <p>
         The <a href={`${HC_HOME}federal-grants/`}>federal grants pages</a> use the grant lines of Table 9E and the patient total of Table 3B in the same workbooks. ClinX calculates the totals, the changes and the dollars for each patient. A year is compared with another only at the health centers that reported in both, and only on a line that kept its meaning. In every report the total has to equal its parts, or the site is not built. A dash reads No entry and adds nothing, and an amount that HRSA's file writes as 1e+05 is written out. What those pages say about the law is read from the official texts, and the page gives the day.
@@ -312,6 +346,10 @@ const ohioEstimates = estimates(ohioFilers());
       <h3 id="health-centers-systems">Record systems</h3>
       <p>
         The <a href={`${HC_HOME}record-systems/`}>record systems pages</a> use the first question of the health information technology form in the same workbooks, with the patient total. A health center counts under the company it picked from HRSA's list. A name typed after Other counts with a company only if it holds that company's name, or a product name shown beside the company on those pages. Every other name stays as typed. An answer that is not on the list stops the build. ClinX calculates the counts, the shares and the changes, and the page prints the whole rule.
+      </p>
+      <h3 id="health-centers-peers">Peers</h3>
+      <p>
+        The <a href={`${HC_HOME}peers/`}>peers pages</a> use the latest year of the same workbooks. Two health centers are peers when HRSA labels both urban or both rural, each has between half and twice the other's patients, and their shares of patients with no insurance and with Medicaid as their main insurance are each within 10 percentage points. The match uses HRSA's exact counts. A withheld part of a count adds nothing to it, and a share that ClinX itself withholds is read to the nearest 10 points. The middle half of the peers runs from the 25th to the 75th percentile, found from the printed figures as QUARTILE.INC does in Excel, and only where ten or more peers published the figure. If HRSA renames one of these lines, the pages are not updated until a person has read the change. No health center is ranked or graded.
       </p>
       <h3 id="health-centers-funding">The funding calendar</h3>
       <p>
@@ -327,16 +365,19 @@ const ohioEstimates = estimates(ohioFilers());
       <p>
         The telephone number, web address and billing numbers of a site, and the members of Congress named in the file, are dropped when the file is read. Each new copy is compared with the one before, and the differences are added to a table of changes. A date in HRSA's file may be earlier than the day a copy first shows the change. The files do not say why a designation changed. HRSA's file of 17 December 2026 no longer lists sites that are administrative only; its file of 16 November 2026 did. ClinX counts them as no longer listed by HRSA, not as closed; the pages give their number for each state, and the downloads keep each row.
       </p>
+      <p>
+        The page on <a href={CHANGES_PATH}>shortage area changes and health centers</a> sets three of these files beside the list of health center sites of the same day. A health center is matched to its own designation by the number HRSA gives the organization. A county counts when HRSA names it in an area’s list of counties, so a site there can stand outside the area. Two designations cover the same area only when HRSA lists exactly the same parts for both. Connecticut is left out of the list of counties, because HRSA names many areas there by planning region and sites by the older counties.
+      </p>
 
       <h3 id="health-centers-medicare">Medicare and Medicaid</h3>
       <p>
-        <a href={`${HC_HOME}#medicare-heading`}>Medicare's per-visit rate</a> comes from CMS's own transmittals and rules. Each year's rate is shown with the sentence from CMS that states it. The change from the year before is ClinX's arithmetic, and the build stops unless it matches the update CMS states, quoted in CMS's own words. The area factors come from CMS's factor files.
+        <a href={`${HC_HOME}medicare-medicaid/#rate`}>Medicare's per-visit rate</a> comes from CMS's own transmittals and rules. Each year's rate is shown with the sentence from CMS that states it. The change from the year before is ClinX's arithmetic, and the build stops unless it matches the update CMS states, quoted in CMS's own words. The area factors come from CMS's factor files.
       </p>
       <p>
         The cost reports come from CMS's file of health center cost reports (Form CMS-224-14). ClinX keeps the reports of Rhode Island and Massachusetts health centers and the worksheet cells on a written list, each number as filed. The names of the people who sign a report are not kept, and no number is added to another. A report is tied to a health center in only two ways: its grant number field holds that health center's exact grant number, or a check written down with its reason ties it. That check needs the same Medicare number's other reports to hold the exact grant number, and the report's street number and ZIP code to match the health center's HRSA record. A report that fits neither way reads not_tied and counts toward no health center.
       </p>
       <p>
-        For each state read so far ({medicaidStates}), ClinX lists {medicaid.fields / Math.max(medicaid.states.length, 1)} fields of how its Medicaid program pays health centers. A field gets a value only when its words are quoted from a saved copy of the state's own document, the quote is found in that copy, and a separate checker agrees that the value says no more than the quote. Until then the field reads not confirmed and holds no value. {medicaid.confirmed === 0 ? 'No field is confirmed yet.' : `${medicaidConfirmed}. The other fields read not confirmed.`} The fields are shown on <a href={`${HC_HOME}#medicaid-heading`}>the health centers page</a>.
+        For each state read so far ({medicaidStates}), ClinX lists {medicaid.fields / Math.max(medicaid.states.length, 1)} fields of how its Medicaid program pays health centers. A field gets a value only when its words are quoted from a saved copy of the state's own document, the quote is found in that copy, and a separate checker agrees that the value says no more than the quote. Until then the field reads not confirmed and holds no value. {medicaid.confirmed === 0 ? 'No field is confirmed yet.' : `${medicaidConfirmed}. The other fields read not confirmed.`} The fields are shown on <a href={`${HC_HOME}medicare-medicaid/#medicaid`}>the Medicare and Medicaid page</a>.
       </p>
       <h3 id="health-centers-work-rule">Medicaid’s work rule</h3>
       <p>
@@ -381,6 +422,20 @@ const ohioEstimates = estimates(ohioFilers());
     </div>
   </KSection>
 
+  <KSection id="congress-119" title="How the bills of the 119th Congress are counted" label="Federal bills">
+    <div class="k-prose">
+      <p>
+        <a href="/bills/congress-119/">The page on the 119th Congress</a> takes every federal bill of that Congress from the bills table and puts it at the furthest step the table shows. A committee's vote to send a bill on counts as a committee vote from that day. The official status stays “Introduced” until the report is filed, so the vote is read from the latest step. The table keeps one latest step for each bill and no hearings.
+      </p>
+      <p>
+        A bill of the House and a bill of the Senate count as one proposal in two cases: the official record calls them identical, or their titles are the same once the year is left out. Bills with different titles are separate proposals, even where their texts are close. Each bill carries the kinds of change a reader gave it. Rebate models and the question of who counts as a patient are found by words in the title or in the site's sentence on the bill.
+      </p>
+      <p>
+        The page says what the end of the Congress means by the calendar, U.S. Eastern time, and gives the day the table was read beside every count. A bill that both chambers passed and that is not yet law is kept apart, because it can be signed after the last day. If the bills table ever stops holding that Congress, the page uses a copy of its rows that ClinX saved, and says so with the day of the copy.
+      </p>
+    </div>
+  </KSection>
+
   <KSection id="fetching" title="How ClinX fetches public files" label="All ClinX data">
     <div class="k-prose">
       <p>
@@ -390,7 +445,7 @@ const ohioEstimates = estimates(ohioFilers());
         A program asks for one file at a time. It saves each official file unchanged and records the address it came from, the file's size and its SHA-256, so anyone can check that a saved copy matches what the state published.
       </p>
       <p>
-        If a site shows a robot check, the program stops there. It never answers the check and never works past it. Where a site turns programs away, Claude opens the page in a browser and reads it.
+        If a site shows a robot check, the program stops there. It never answers the check and never works past it. Where a site turns programs away, a person opens the page in a browser and saves it, or the page is left unread and ClinX says so.
       </p>
     </div>
   </KSection>

@@ -682,6 +682,11 @@ export function initDesign(): void {
     if (!target.closest('.sd-keys, .sd-keys-btn')) shutKeys();
     if (!target.closest('.sd-hrs') && !inDropdown(target)) shutHours();
   });
+  // The list of keys holds nothing to press, so it closes when the keyboard goes on from its button. It would lie over the next ones.
+  byId('sd-bar').addEventListener('focusout', (event) => {
+    const to = event.relatedTarget;
+    if (to instanceof Element && !to.closest('.sd-keys, .sd-keys-btn')) shutKeys();
+  });
   // A dropdown that opens, by mouse, touch or keyboard, closes them too. The two lists inside the hours leave the hours open.
   whenDropdownOpens((button) => {
     shutKeys();

@@ -257,7 +257,7 @@ code {
 .site-nav a:hover {
   background: var(--accent-wash);
 }
-.site-nav a[aria-current='page'] {
+.site-nav a[aria-current] {
   background: var(--cta);
   color: var(--cta-ink);
 }
@@ -331,12 +331,25 @@ code {
   color: var(--muted);
   font-size: var(--text-sm);
 }
-.site-nav .nav-panel a[aria-current='page'] {
+.site-nav .nav-panel a[aria-current] {
   background: var(--accent-wash);
   color: var(--ink);
 }
-.nav-panel a[aria-current='page'] strong {
+.nav-panel a[aria-current] strong {
   color: var(--accent);
+}
+/* A group of more than six pages is as tall as a laptop's window. Where the window is that short, the
+   group is set in two columns, read down the first and then the second, so its last pages stay in view. */
+@media (min-width: 1200px) and (max-height: 840px) {
+  .site-nav .nav-panel:has(> li:nth-child(7)) {
+    display: block;
+    width: 42rem;
+    columns: 2;
+    column-gap: var(--s2);
+  }
+  .site-nav .nav-panel:has(> li:nth-child(7)) > li {
+    break-inside: avoid;
+  }
 }
 
 /* Phone and narrow windows: the six links do not fit beside the mark, so they sit behind one
@@ -459,10 +472,10 @@ code {
     transform: translateY(-4px);
   }
 }
-.nav-menu a[aria-current='page'] {
+.nav-menu a[aria-current] {
   color: var(--accent);
 }
-.nav-menu a[aria-current='page']::after {
+.nav-menu a[aria-current]::after {
   content: '';
   flex: none;
   width: 8px;
@@ -541,7 +554,7 @@ code {
   height: 8px;
   border-radius: 0;
   background: var(--accent);
-  animation: beat 2.4s ease-in-out infinite;
+  animation: beat 2.4s ease-in-out 2;
 }
 @keyframes beat {
   0%,
@@ -2505,3 +2518,26 @@ th[aria-sort='descending'] button::after {
 }
 .doc-part:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
 .doc-part + h2 { margin-top: var(--s2); }
+
+/* ---------- High contrast ----------
+   The browser puts the reader's own few colors over ours, so what is chosen gets a line round it in
+   the system's color for a choice, and the keys of the maps and charts keep the colors they explain. */
+@media (forced-colors: active) {
+  :is(a, button)[aria-current]:not(:focus-visible),
+  button[aria-pressed='true']:not(:focus-visible),
+  :is(.seg-opt, .cc-seg-opt, .k-seg) input:checked:not(:focus-visible) + span,
+  :is(.k-story-step[aria-current], .rx-story-step.is-on) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  :is(.k-map-key, .k-map-notes, .k-tag) i,
+  .statemap .key,
+  :is(.rx-key, .rx-ck),
+  .rx-pbar-fill,
+  :is(.bf-k-dot, .bf-k-tile, .bf-k-line, .bf-k-arc, .bf-k-w span),
+  .bf-mark,
+  .ry-mark,
+  .k-tool-dot {
+    forced-color-adjust: none;
+  }
+}

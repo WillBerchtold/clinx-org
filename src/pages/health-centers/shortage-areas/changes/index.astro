@@ -1,0 +1,350 @@
+---
+/**
+ * Shortage area changes beside health centers. Page type: report (STANDARD.md): how many health centers hold
+ * a designation of their own, the ones whose own was withdrawn, what depends on which kind of designation,
+ * what happened to the areas, a list of the counties with a health center site that a change names, what the
+ * files cannot say, how it was counted, and the files. Every figure comes from src/lib/hc-area-changes.ts.
+ */
+import KPage from '../../../../components/kit/KPage.astro';
+import KHead from '../../../../components/kit/KHead.astro';
+import KActions from '../../../../components/kit/KActions.astro';
+import KSection from '../../../../components/kit/KSection.astro';
+import KTable from '../../../../components/kit/KTable.astro';
+import KMore from '../../../../components/kit/KMore.astro';
+import KFilter from '../../../../components/kit/KFilter.astro';
+import KDownloads from '../../../../components/kit/KDownloads.astro';
+import KSideNav from '../../../../components/kit/KSideNav.astro';
+import StaleNote from '../../../../components/hc/StaleNote.astro';
+import {
+  CARE, CARE_NAMES, CHANGES_DATA, CHANGES_NAME, CHANGES_PATH, CHANGE_FILES, bonusAreas, bonusCounties, byCare, careList, careWords, centers, changeFile, countyStates, goneFor, has, holdsAll, markChanges, markedUpdatedAfter, movingAreas, nothingElse,
+  ownWithdrawn, proposedDesignations, sitesIndex, withSites, withdrawalDay, withdrawnOn, withdrawnUnmarked, withoutAll,
+} from '../../../../lib/hc-area-changes';
+import { AREAS_PATH, STALE_SINCE, areaPath, day, getIndex, nameOf, num } from '../../../../lib/hc-areas';
+import { hrsaSource } from '../../../../lib/kit-areas';
+import { RECORDS_PATH } from '../../../../lib/hc-records';
+import { sizeOf } from '../../../../lib/hc-hub';
+import { facetValues, type Source } from '../../../../lib/kit';
+import { hcNeighbors } from '../../../../lib/hc-neighbors';
+import { HC_HOME, HC_NAME, numberWord, numberWordCap } from '../../../../lib/site';
+
+const NOTICE = 'https://www.federalregister.gov/documents/2026/07/01/2026-13309/lists-of-designated-primary-medical-care-mental-health-and-dental-health-professional-shortage-areas';
+const NOTICE_DAY = '2026-07-01';
+/** The two notices in which HRSA says that a marked area is still designated. */
+const NOTICE_2023 = 'https://www.govinfo.gov/content/pkg/FR-2023-07-03/html/2023-14092.htm';
+const NOTICE_2024 = 'https://www.govinfo.gov/content/pkg/FR-2024-01-02/html/2023-28844.htm';
+const LAW = 'https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap6A-subchapII-partD-subpartii-sec254e.htm';
+const PRIORITY = 'https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap6A-subchapII-partD-subpartii-sec254f-1.htm';
+const GRANT_LAW = 'https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap6A-subchapII-partD-subparti-sec254b.htm';
+const SCHOLARS = 'https://www.govinfo.gov/content/pkg/FR-2018-05-21/html/2018-10699.htm';
+const MANUAL = 'https://www.cms.gov/regulations-and-guidance/guidance/manuals/downloads/clm104c12.pdf';
+
+const index = sitesIndex();
+const when = day(index.snapshot_day);
+// The five files, each with its day and its link, are listed at the end of the shortage areas page.
+const source = { ...hrsaSource(when), href: `${AREAS_PATH}#source-heading` };
+const from = day(index.window_start);
+const csvSource = (name: string, label: string): Source => ({ href: `${CHANGES_DATA}${name}`, label: `${label} (${name})`, date: `copied ${when}` });
+const centersFile = csvSource('centers.csv', 'Own designations, by health center');
+const countiesFile = csvSource('counties.csv', 'Counties with a change');
+const areasFile = csvSource('areas.csv', 'Areas marked or withdrawn');
+const goneFile = csvSource('own-withdrawn.csv', 'Own designations withdrawn');
+
+// The health centers.
+const all = centers();
+const own = all.filter(holdsAll);
+const without = withoutAll();
+const ownProposed = index.own_designations['Proposed For Withdrawal'];
+const gone = ownWithdrawn();
+const goneWithSites = gone.filter((g) => g.sites > 0).length;
+const goneReplaced = gone.filter((g) => g.sameAddress.length > 0).length;
+const unmarked = withdrawnUnmarked();
+/** "7 April, 20 August and 8 December 2026": the year once when all are of one year. */
+const daysOf = (isos: readonly string[]): string => {
+  const days = [...new Set(isos)].sort();
+  const oneYear = new Set(days.map((d) => d.slice(0, 4))).size === 1;
+  return list(days.map((d, i) => (oneYear && i < days.length - 1 ? day(d).replace(/ \d{4}$/, '') : day(d))));
+};
+const list = (names: readonly string[]): string => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`);
+
+// The areas.
+const counts = byCare();
+const total = counts[counts.length - 1]!;
+const designations = proposedDesignations();
+const oneDay = withdrawalDay();
+const moves = markChanges();
+const thatDay = withdrawnOn(NOTICE_DAY);
+const later = markedUpdatedAfter('2025-09-30');
+const bonus = bonusCounties();
+const wholeProposed = movingAreas().filter((a) => a.move === 'proposed' && a.wholeCounties).length;
+const underserved = getIndex().national_counts.designations.mua['Proposed For Withdrawal'].designations;
+
+// The counties with a health center site.
+const rows = withSites();
+const proposedIn = rows.filter((c) => has(c, 'proposed'));
+const withdrawnIn = rows.filter((c) => has(c, 'withdrawn'));
+const lost = withdrawnIn.filter((c) => goneFor(c).length > 0);
+const onlyOnes = proposedIn.filter((c) => nothingElse(c).length > 0);
+
+const lead = {
+  main: {
+    figure: num(own.length),
+    say: `of the ${num(all.length)} health centers with a site in HRSA’s list have a shortage designation of their own for primary care, dental health and mental health. ${ownProposed === 0 ? 'None of these is marked Proposed For Withdrawal.' : `Of these designations, ${num(ownProposed)} are marked Proposed For Withdrawal.`}`,
+    source: centersFile,
+    calculated: true,
+  },
+  rest: [
+    { figure: num(gone.length), say: `health centers had their own designation withdrawn in the last 365 days. ${goneWithSites === 0 ? 'HRSA lists no site under their old numbers.' : `HRSA still lists a site under ${num(goneWithSites)} of their numbers.`} At ${num(goneReplaced)} of their addresses it now lists a site of another health center.`, source: goneFile, calculated: true },
+    { figure: `${num(withdrawnIn.length - lost.length)} of ${num(withdrawnIn.length)}`, say: 'counties with a health center site and a withdrawn area still have an area designated for that kind of care. It can cover another part of the county, or only a group of people, and then Medicare’s bonus may not follow.', source: countiesFile, calculated: true },
+    { figure: `${num(onlyOnes.length)} of ${num(proposedIn.length)}`, say: 'counties with a site and a marked area have no other area designated for at least one kind of care. HRSA has not said how many marked areas it will withdraw. Areas for a group of people are counted. Health centers’ own designations are not counted here.', source: countiesFile, calculated: true },
+  ],
+};
+
+const goneRows = gone.map((g) => ({
+  name: { text: g.name, sub: `${g.city}, ${g.state}${g.lookAlike ? ' · look-alike' : ''}` },
+  on: { text: day(g.on), value: Number(g.on.replaceAll('-', '')) },
+  address: g.sameAddress.length > 0 ? g.sameAddress.join('; ') : 'No health center listed',
+  city: num(g.citySites),
+}));
+
+const careRows = counts.map((c) => ({
+  name: c.care === 'all' ? 'All three' : CARE_NAMES[c.care],
+  proposed: num(c.proposed),
+  proposedSame: num(c.proposedSame),
+  withdrawn: num(c.withdrawn),
+  withdrawnSame: num(c.withdrawnSame),
+}));
+
+const dependsRows = [
+  {
+    what: { text: 'National Health Service Corps clinicians', sub: 'Public and nonprofit clinics in shortage areas can apply for them' },
+    which: 'Any shortage designation. A health center’s own is one',
+    then: 'A health center’s own designation is separate from the area’s. A clinic with none of its own needs the area',
+    source: { text: 'HRSA’s yearly notice, 91 FR 40003', href: NOTICE },
+  },
+  {
+    what: { text: 'Medicare’s 10% bonus to physicians', sub: 'Paid on physicians’ services given in the area' },
+    which: 'Only a geographic area: for primary care, or for mental health when a psychiatrist gives the care. A population group, a dental area or a health center’s own designation does not count',
+    then: 'The bonus lasts through 31 December of the year the area is withdrawn',
+    source: { text: 'Medicare’s claims manual, chapter 12, section 90.4', href: MANUAL },
+  },
+  {
+    what: { text: 'Priority for some HRSA residency grants', sub: 'For groups with a clinical training site in a shortage area' },
+    which: 'The notice does not name a kind',
+    then: 'The notice does not say',
+    source: { text: 'HRSA’s notice, the same page', href: NOTICE },
+  },
+];
+
+const countyRows = rows.map((c) => ({
+  name: { text: c.county, sub: nameOf(c.state), href: areaPath(c.state), label: `${c.county}, ${nameOf(c.state)}` },
+  sites: { text: num(c.sites), value: c.sites, sub: `${num(c.centers)} ${c.centers === 1 ? 'health center' : 'health centers'}` },
+  proposed: careWords(c.proposed),
+  only: !has(c, 'proposed') ? 'No area marked' : nothingElse(c).length === 0 ? 'An area stays in the county' : careList(nothingElse(c)),
+  withdrawn: careWords(c.withdrawn),
+}));
+const facets = rows.map((c) => {
+  const under = [...CARE.filter((k) => c.proposed[k] > 0).map((k) => `proposed-${k.toLowerCase()}`), ...(nothingElse(c).length > 0 ? ['only'] : []), ...(has(c, 'withdrawn') ? ['withdrawn'] : [])];
+  return { state: c.state, change: facetValues(...under) };
+});
+const changeOptions = [
+  ...CARE.map((k) => ({ value: `proposed-${k.toLowerCase()}`, label: `${CARE_NAMES[k]} area marked` })),
+  { value: 'only', label: 'No other area for some care' },
+  { value: 'withdrawn', label: 'Area withdrawn' },
+];
+
+const files = CHANGE_FILES.map((f) => ({ href: `${CHANGES_DATA}${f.name}`, file: f.name, holds: f.what, date: when, size: sizeOf(changeFile(f.name)) }));
+---
+
+<KPage
+  type="report"
+  title="Shortage area changes and health centers"
+  crumbs={[{ name: HC_NAME, path: HC_HOME }, { name: 'Shortage areas', path: AREAS_PATH }, { name: CHANGES_NAME, path: CHANGES_PATH }]}
+  description={`Which shortage areas HRSA’s file marks Proposed For Withdrawal, or shows as withdrawn in the last 365 days, what that means for a health center that has its own designation, and the counties with health center sites it touches, from HRSA’s files of ${when}.`}
+>
+  <KHead
+    slot="head"
+    title="Shortage area changes and health centers"
+    trail={[{ label: HC_NAME, href: HC_HOME }, { label: 'Shortage areas', href: AREAS_PATH }, { label: CHANGES_NAME }]}
+    why={`HRSA’s file marks ${num(designations)} shortage designations Proposed For Withdrawal. They are not withdrawn: HRSA has said that marked areas stay designated until it withdraws them. Almost every health center also has a designation of its own, and ${ownProposed === 0 ? 'none of those has the mark' : `${num(ownProposed)} of those have the mark`}. Medicare’s bonus to physicians depends on the area, and only some kinds of area count.`}
+    reader="Development directors, recruiters and chief executives of health centers"
+    use="use this page to see whether their own designation is affected, what a change to the area around them can touch, and which counties have one."
+    updated={when}
+    source={source}
+    lead={lead}
+  >
+    <Fragment slot="next">
+      <StaleNote fileDay={index.snapshot_day} dayText={when} since={STALE_SINCE} source={source} />
+      <KActions actions={[{ href: '#counties', label: 'Find your county', kind: 'ghost' }, { href: '#depends', label: 'What depends on it', kind: 'ghost' }]} />
+    </Fragment>
+  </KHead>
+
+  <KSection id="own" title="A health center’s own designation" point="The law gives it, so it does not depend on the area around the health center.">
+    <div class="k-prose">
+      <p>Federal law says that all Federally qualified health centers that meet its conditions “shall be automatically designated” as having a shortage (<a href={LAW}>42 U.S.C. 254e(a)(1)</a>). <a href={NOTICE}>HRSA’s notice of 1 July 2026</a> says this covers health centers funded under section 330, look-alikes, and tribal and urban Indian clinics. In HRSA’s list it is a line of its own, with its own number and score.</p>
+      {
+        without.length > 0 && (
+          <p>
+            {without.length === 1 ? 'One health center has' : `${numberWordCap(without.length)} health centers have`} a site in the list and no designation of {without.length === 1 ? 'its' : 'their'} own in it, for {without.every((c) => CARE.every((k) => c.own[k].status !== 'Designated')) ? 'any' : 'at least one'} kind of care: {list(without.map((c) => `${c.name} (${c.state})`))}. HRSA’s notice says that a facility missing from its list can still be designated, and is added when it is identified.
+          </p>
+        )
+      }
+      {
+        unmarked.length > 0 && (
+          <p>
+            A missing mark is not a promise. HRSA withdrew the {unmarked.length === 1 ? 'designation' : 'designations'} of {list(unmarked.map((g) => g.name))} on {daysOf(unmarked.map((g) => g.on))}, and its file of {day(moves.from)} still showed {unmarked.length === 1 ? 'it' : 'them'} as Designated.
+          </p>
+        )
+      }
+    </div>
+    {
+      gone.length > 0 && (
+        <KTable
+          id="withdrawn-own"
+          title={`Own designations withdrawn, ${from} to ${when}`}
+          point={`HRSA’s files do not say why. A health center can close, join another or take a new number. At ${num(goneReplaced)} of these ${num(gone.length)} addresses, HRSA’s list now has a site of another health center. “No health center listed” is about that one address. It does not mean that care there has ended.`}
+          columns={[
+            { key: 'name', label: 'Health center', full: 'The name and city on the designation, as HRSA writes them' },
+            { key: 'on', label: 'Withdrawn on', kind: 'words', room: 'short' },
+            { key: 'address', label: 'Now at that address', kind: 'words', full: 'The health center whose site HRSA lists at the address of the designation' },
+            { key: 'city', label: 'Sites in the city', full: 'Health center sites, of any health center, that HRSA lists in the same city' },
+          ]}
+          rows={goneRows}
+          source={goneFile}
+        />
+      )
+    }
+  </KSection>
+
+  <KSection id="depends" title="What depends on a designation" point="Its own designation does not bring a health center everything that an area’s does.">
+    <KTable
+      id="depends-table"
+      title="Which kind of designation counts, and what a withdrawal changes"
+      columns={[
+        { key: 'what', label: 'What' },
+        { key: 'which', label: 'Which designation counts', kind: 'words', room: 'sentence' },
+        { key: 'then', label: 'If the area is withdrawn', kind: 'words', room: 'sentence' },
+        { key: 'source', label: 'Where it says so', kind: 'words' },
+      ]}
+      rows={dependsRows}
+      source={{ href: NOTICE, label: 'HRSA’s notice in the Federal Register, 91 FR 40003, and the manual named in the table' }}
+    />
+    <div class="k-prose">
+      <p>
+        Medicare pays its 10% bonus to physicians only in a geographic area designated for primary care, or for mental health when a psychiatrist gives the care.
+        {
+          bonus.withdrawn.length > 0 && (
+            <Fragment>
+              {' '}A geographic area of one of these kinds was withdrawn in {num(bonus.withdrawn.length)} counties with a health center site. In {num(bonus.noneNow.length)} of them, no geographic area for that kind of care is designated now.
+              {oneDay !== '' && ` All were withdrawn on ${day(oneDay)}, so the bonus in those areas ${index.snapshot_day.slice(0, 4) === oneDay.slice(0, 4) ? 'lasts' : 'lasted'} through 31 December ${oneDay.slice(0, 4)}.`}
+            </Fragment>
+          )
+        }
+      </p>
+      <p>Of the {num(total.proposed)} marked areas, {num(bonusAreas())} are geographic and for primary care or mental health, the kinds the bonus is paid in. Medicare has <a href={`${HC_HOME}medicare-medicaid/`}>a rate of its own for a health center visit</a>, so ask your billing staff whether the bonus reaches any of your services.</p>
+      <p>For a clinic that relies on its area, the mark can count before a withdrawal does. <a href={SCHOLARS}>In 2018 HRSA said</a> that sites “whose withdrawal is being processed” come off the list with priority for Corps scholars. ClinX could not check whether that is still the rule.</p>
+      <p>The Corps gives priority to places with the greatest shortage (<a href={PRIORITY}>42 U.S.C. 254f-1</a>), and HRSA scores each designation. This page does not say which score HRSA uses when a health center has its own designation and also stands in an area with a different score. Ask the Corps before you plan around one. Each health center’s own scores are in <a href={centersFile.href}>centers.csv</a>.</p>
+      <p>Medically underserved areas and populations are another list. The law on health center grants is written around them (<a href={GRANT_LAW}>42 U.S.C. 254b</a>). HRSA’s file marks {num(underserved)} of those designations Proposed For Withdrawal. They are not counted here, and each is on <a href={AREAS_PATH}>its state’s page</a>.</p>
+    </div>
+  </KSection>
+
+  <KSection id="areas" title="What happened to the areas" point={`Proposed For Withdrawal is a status in HRSA’s file, for a designation under review. It is not a withdrawal, and HRSA can lift it.${moves.back + moves.marked > 0 ? ` Between its files of ${day(moves.from)} and ${when}, ${moves.back === 1 ? 'one designation' : `${numberWord(moves.back)} designations`} went back to Designated and ${num(moves.marked)} ${moves.marked === 1 ? 'was' : 'were'} newly marked.` : ''}`}>
+    <KTable
+      id="care-table"
+      title="Areas by kind of care"
+      point="Some areas already have another designation for exactly the same places and the same kind of care. Those are counted beside each total."
+      columns={[
+        { key: 'name', label: 'Kind of care' },
+        { key: 'proposed', label: 'Marked', full: `Marked Proposed For Withdrawal on ${when}` },
+        { key: 'proposedSame', label: 'Also designated', full: 'Of the areas marked, those whose exact counties, tracts or towns are also in a designation marked Designated for the same kind of care' },
+        { key: 'withdrawn', label: 'Withdrawn', full: `Withdrawn from ${from} to ${when}` },
+        { key: 'withdrawnSame', label: 'Designated now', full: 'The same, of the areas withdrawn' },
+      ]}
+      rows={careRows}
+      source={areasFile}
+    />
+    <div class="k-prose">
+      <p>A marked area stays designated until HRSA withdraws it. HRSA’s <a href={NOTICE_2023}>notice of 3 July 2023</a> says its lists include areas “which are proposed for withdrawal but currently remain designated” (88 FR 42725). Its <a href={NOTICE_2024}>notice of 2 January 2024</a> says that marked areas “will remain in a designated status until the second Federal Register notice” of that year (89 FR 82). The notice of 2026 does not repeat those words.</p>
+      <p>HRSA checked its areas against new data in September 2025. Its <a href={NOTICE}>2026 notice</a> says that the ones that did not pass keep the mark while state primary care offices review and update them, and that HRSA intends to address them in the notice it publishes by 1 July 2027.{later > 0 && ` Not every mark comes from that check: ${num(later)} of the ${num(designations)} were last updated after September 2025.`}</p>
+      <p>The same notice tells what followed earlier marks. A second notice for 2023 withdrew the designations still marked and not addressed. The 2024 notice withdrew those that no longer met the rules. The notice of 1 July 2026 withdrew those marked after state offices’ actions between 16 October 2024 and 21 September 2025.{thatDay.all > 0 && ` Of the ${num(thatDay.all)} areas withdrawn that day, ${num(thatDay.same)} have the same area designated now.`} What will happen to the ones marked today is not known.</p>
+      <p>The notice also says that a withdrawal takes effect with the next notice of this kind{oneDay === '' ? '' : `, and every withdrawn area in the table carries one date, ${day(oneDay)}`}.{gone.length > 0 && ` Health centers’ own designations did not follow that calendar: the ${num(gone.length)} centers above have withdrawal dates of ${daysOf(gone.map((g) => g.on))}.`}</p>
+      {lost.length > 0 && <p>In {lost.length === 1 ? 'one county' : `${numberWord(lost.length)} counties`} with sites, no area is now designated for the kind of care that was withdrawn: {list(lost.map((c) => `${c.county}, ${nameOf(c.state)} (${careList(goneFor(c)).toLowerCase()})`))}.</p>}
+      <p>The {num(designations)} designations also include {num(designations - total.proposed - ownProposed)} prisons and other facilities. They are not in the table.</p>
+    </div>
+  </KSection>
+
+  <KSection id="counties" title="Find your county" point={`In ${num(rows.length)} counties that have a health center site, an area has the mark or was withdrawn in the last 365 days. An area can cover part of a county, so your site may stand outside it.`}>
+    <KMore title="Every county on the list, A to Z" meta={`${num(rows.length)} counties`}>
+      <KFilter
+        list="county-table-rows"
+        label="Find a county"
+        placeholder="A county or a state"
+        things="counties"
+        selects={[
+          { key: 'state', label: 'State or territory', all: 'All states', options: countyStates() },
+          { key: 'change', label: 'Change', all: 'All changes', options: changeOptions },
+        ]}
+      />
+      <KTable
+        id="county-table"
+        title="Counties with sites and a change"
+        opens="A county’s name opens its state’s page, which names each area with its score."
+        columns={[
+          { key: 'name', label: 'County', sort: true },
+          { key: 'sites', label: 'Sites', sort: true, full: 'Health center sites HRSA lists in the county, and the health centers they belong to' },
+          { key: 'proposed', label: 'Areas marked', kind: 'words', full: 'Areas marked Proposed For Withdrawal that name the county, by kind of care' },
+          { key: 'only', label: 'No other area for', kind: 'words', full: 'Kinds of care in which an area that names the county has the mark and no other one is designated. A health center’s own designation is not counted. The area that stays can be for a group of people or for another part of the county. Medicare’s bonus needs a geographic one' },
+          { key: 'withdrawn', label: 'Areas withdrawn', kind: 'words', full: 'Areas that name the county and were withdrawn in those 365 days' },
+        ]}
+        sorted={{ key: 'name', dir: 'ascending' }}
+        rows={countyRows}
+        facets={facets}
+        source={countiesFile}
+      />
+    </KMore>
+  </KSection>
+
+  <KSection id="limits" title="What these figures cannot tell you">
+    <div class="k-prose">
+      <ul>
+        <li>Whether a site stands inside an area. Of the {num(total.proposed)} marked areas, {num(wholeProposed)} are made of whole counties. The others name tracts, towns or other parts. Your state’s primary care office reviews these areas and is the place to ask.</li>
+        <li>What HRSA will decide. A marked area can be updated and kept, replaced by a new one, or withdrawn.</li>
+        <li>Why a designation was marked or withdrawn. The files give a status and dates, and no reason.</li>
+        <li>Whether care became easier or harder to find. HRSA’s file gives a ratio of people to providers, not visits or waiting times.</li>
+        <li>Whether anyone lost a clinician or a payment. The files hold neither.</li>
+      </ul>
+    </div>
+  </KSection>
+
+  <KSection id="how" title="How we counted" point={`Everything is counted from HRSA’s files of ${when}. The 365 days start on ${from}.`}>
+    <div class="k-prose">
+      <p>A health center here is an organization with at least one of the {num(index.sites)} service sites HRSA lists. The list includes look-alikes, which meet the program’s rules without its grant, so the count is not the one on <a href={RECORDS_PATH}>the records pages</a>. ClinX matches each one to its own designation by the number HRSA gives the organization.</p>
+      <p>An area is a designation of a place, or of a group of people in it, such as people with low incomes. A county counts when HRSA names it in the area’s list of counties. The county list leaves out {num(index.sites_not_matched_to_a_county)} sites. Most are in Connecticut, where HRSA names many areas by planning region and sites by the older counties. The rest have no county in HRSA’s list.</p>
+      <p>Two designations have the same area when HRSA lists exactly the same parts for both. One can be for everyone there and the other for people with low incomes. A new area with different borders is not counted as the same, so the true number of replacements can be higher.</p>
+    </div>
+  </KSection>
+
+  <KDownloads id="files" title="Downloads" files={files} point="Counted by ClinX from HRSA’s shortage area files and its list of health center sites." />
+
+  <KSideNav
+    slot="aside"
+    back={{ href: AREAS_PATH, label: 'Shortage areas' }}
+    groups={[
+      {
+        label: 'On this page',
+        links: [
+          { href: '#own', label: 'A health center’s own' },
+          { href: '#depends', label: 'What depends on it' },
+          { href: '#areas', label: 'What happened to the areas' },
+          { href: '#counties', label: 'Find your county' },
+          { href: '#limits', label: 'What it cannot tell you' },
+          { href: '#how', label: 'How we counted' },
+          { href: '#files', label: 'Downloads' },
+        ],
+      },
+      {
+        label: HC_NAME,
+        links: hcNeighbors(CHANGES_PATH, { of: AREAS_PATH, pages: [{ href: CHANGES_PATH, label: CHANGES_NAME }] }),
+      },
+    ]}
+  />
+</KPage>

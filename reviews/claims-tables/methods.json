@@ -17,9 +17,9 @@
     {
       "id": "C146",
       "page": "/methods/",
-      "text": "This page has five parts. The first is the 340B dataset's methods file, drawn from METHODS.md in the dataset repository when the site is built; its words are the dataset's. The second says how ClinX adds up Ohio's workbooks, the third how the health centers pages are made, the fourth how the AI tool labels are made, and the last how ClinX fetches public files.",
+      "text": "This page has seven parts. The first is the 340B dataset's methods file, drawn from METHODS.md in the dataset repository when the site is built; its words are the dataset's. The second says how ClinX adds up Ohio's workbooks, the third what ClinX counts as a penalty in a reporting law, the fourth how the health centers pages are made, the fifth how the AI tool labels are made, the sixth how the bills of the 119th Congress are counted, and the last how ClinX fetches public files.",
       "source": "src/pages/methods/index.astro (KDoc parts, file src/data/dataset/METHODS.md); src/data/dataset/METHODS.md",
-      "check": "The page's own order: the dataset's sections, #ohio, #health-centers, #ai-labels, #fetching."
+      "check": "The page's own order: the dataset's sections, #ohio, #late-reports, #health-centers, #ai-labels, #congress-119, #fetching."
     },
     {
       "id": "C2",
@@ -976,7 +976,7 @@
     {
       "id": "C139",
       "page": "/methods/",
-      "text": "For each state read so far (Massachusetts and Rhode Island), ClinX lists 7 fields of how its Medicaid program pays health centers. A field gets a value only when its words are quoted from a saved copy of the state's own document, the quote is found in that copy, and a separate checker agrees that the value says no more than the quote. Until then the field reads not confirmed and holds no value. Massachusetts has 5 of 7 confirmed: how the state pays; how each base rate was set; the yearly update; when services change; when a managed care plan pays less. Rhode Island has 4 of 7 confirmed: how the state pays; the yearly update; when services change; when a managed care plan pays less. The other fields read not confirmed. The fields are shown on the health centers page .",
+      "text": "For each state read so far (Massachusetts and Rhode Island), ClinX lists 7 fields of how its Medicaid program pays health centers. A field gets a value only when its words are quoted from a saved copy of the state's own document, the quote is found in that copy, and a separate checker agrees that the value says no more than the quote. Until then the field reads not confirmed and holds no value. Massachusetts has 5 of 7 confirmed: how the state pays; how each base rate was set; the yearly update; when services change; when a managed care plan pays less. Rhode Island has 4 of 7 confirmed: how the state pays; the yearly update; when services change; when a managed care plan pays less. The other fields read not confirmed. The fields are shown on the Medicare and Medicaid page .",
       "source": "src/lib/hc-medicare.ts (medicaidCounts, medicaidByState) and the Medicare and cost report build programs",
       "check": "How the health centers files are read and kept, as the build code and its data files do it."
     },
@@ -997,9 +997,9 @@
     {
       "id": "C142",
       "page": "/methods/",
-      "text": "If a site shows a robot check, the program stops there. It never answers the check and never works past it. Where a site turns programs away, Claude opens the page in a browser and reads it.",
+      "text": "If a site shows a robot check, the program stops there. It never answers the check and never works past it. Where a site turns programs away, a person opens the page in a browser and saves it, or the page is left unread and ClinX says so.",
       "source": "The ClinX fetch programs (user agent string, one request at a time, manifest of address, size and SHA-256)",
-      "check": "How the fetch programs behave."
+      "check": "How the fetch programs behave. Pages of sites that refuse programs were saved from a browser by a person; those not read are named as unread where they matter."
     },
     {
       "id": "C143",
@@ -1324,35 +1324,42 @@
       "check": "Questions 1, 1a1, 1a2, 1b and 1c of Table HIT and Table 3B line 8 column d. lineOf() throws on an answer that is not in LINES. The rule is printed on /health-centers/record-systems/ under How names are grouped."
     },
     {
-      "id": "C190",
+      "id": "C212",
+      "page": "/methods/",
+      "text": "use the latest year of the same workbooks. Two health centers are peers when HRSA labels both urban or both rural, each has between half and twice the other's patients, and their shares of patients with no insurance and with Medicaid as their main insurance are each within 10 percentage points. The match uses HRSA's exact counts. A withheld part of a count adds nothing to it, and a share that ClinX itself withholds is read to the nearest 10 points. The middle half of the peers runs from the 25th to the 75th percentile, found from the printed figures as QUARTILE.INC does in Excel, and only where ten or more peers published the figure. If HRSA renames one of these lines, the pages are not updated until a person has read the change. No health center is ranked or graded.",
+      "source": "src/lib/hc-peers.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, 2025), Tables 3B, 4, 6A and 9E",
+      "check": "RULES, quarter(), spotOf(), readShare() and idsNow() in src/lib/hc-peers.ts do as said: idsNow() stops the build at a line with a new title. Table 4 files each patient on one insurance line, and line 9 holds those with both Medicare and Medicaid. tests/hc-peers.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C207",
       "page": "/methods/",
       "text": "Every Ohio page that says what was left after drug costs uses this rule. The Ohio page itself adds the Total cells as filed. 25 tables have only a cost, which may mean that nothing was paid or that a cell was left empty, and 10 have only payments. Neither kind is counted.",
       "source": "src/data/dataset/line_items.csv, through src/lib/ohio-money.ts and tablesThat in src/lib/ohio-ways.ts",
       "check": "moneyOf in src/lib/ohio-money.ts is the one place the amount is worked out; the four Ohio pages, the downloads and this page read it. tests/ohio-ways.test.ts counts it a second time from the saved cells with ordinary numbers (tests/ohio-recount.ts)."
     },
     {
-      "id": "C191",
+      "id": "C208",
       "page": "/methods/",
       "text": "The contract pharmacy table has a column for sales whose payer is not known, headed Indeterminate. The form's total adds the five payer columns and not this one. ClinX adds it when it holds a cost and payments, the total equals the five payer columns to the cent, and the column does not repeat the total. That is so in 7 workbooks and comes to $28,959,392.10.",
       "source": "src/data/dataset/line_items.csv, through src/lib/ohio-money.ts, indeterminateLeftOut",
       "check": "The 7 workbooks are named in tests/ohio-ways.test.ts. tests/ohio-ways.test.ts counts it a second time from the saved cells with ordinary numbers (tests/ohio-recount.ts)."
     },
     {
-      "id": "C192",
+      "id": "C209",
       "page": "/methods/",
       "text": "Fees are the workbook's lines for payments to contract pharmacies and to 340B third-party administrators, set against contract pharmacy payments less drug cost. A filer counts when the first line holds an amount and the drugs left something. For each prescription, the fee is divided by the 340B prescriptions of the contract pharmacy table.",
       "source": "src/lib/ohio-ways.ts, feeLists and feeSummary; schedule costs and contract_rx_340b in src/data/dataset/line_items.csv",
       "check": "The rule the 105 filers were counted by. tests/ohio-ways.test.ts counts it a second time from the saved cells with ordinary numbers (tests/ohio-recount.ts)."
     },
     {
-      "id": "C193",
+      "id": "C210",
       "page": "/methods/",
       "text": "The uninsured and commercial columns are compared at filers with 100 prescriptions or more and a drug cost in both. Tables with one ratio in every payer column are left out, and so is the state prison agency, whose patients all stand in the uninsured column. The middle of a list is its median, and the middle half runs from its first quartile to its third.",
       "source": "src/lib/ohio-ways.ts, besideCommercial and partWay; PRISONS in src/lib/ohio-accounting.ts; payerSplits in src/lib/workbook-split.ts",
       "check": "The prison agency is oh-2025-std43223: its other payer columns hold no prescriptions. tests/ohio-ways.test.ts counts it a second time from the saved cells with ordinary numbers (tests/ohio-recount.ts)."
     },
     {
-      "id": "C194",
+      "id": "C211",
       "page": "/methods/",
       "text": "A table counts when it gives both an acquisition cost and payments above 0. ClinX adds the payments of the tables that count and takes away their cost.",
       "source": "src/lib/ohio-money.ts, moneyOf",
@@ -1364,6 +1371,90 @@
       "text": "keeps the three drug tables of a workbook apart. What each one left follows the rule under",
       "source": "src/lib/ohio-ways.ts",
       "check": "The three amounts are the ways of moneyOf in src/lib/ohio-money.ts."
+    },
+    {
+      "id": "C204",
+      "page": "/methods/",
+      "text": "takes every federal bill of that Congress from the bills table and puts it at the furthest step the table shows. A committee's vote to send a bill on counts as a committee vote from that day. The official status stays “Introduced” until the report is filed, so the vote is read from the latest step. The table keeps one latest step for each bill and no hearings.",
+      "source": "src/lib/congress-bills.ts congressTable, reachOf; src/data/bills/340b-bills.json",
+      "check": "H.R. 9504 is the case: stage Introduced, latest step Ordered to be Reported, 1 July 2026. The table has no column for hearings. tests/congress-bills.test.ts reads each step."
+    },
+    {
+      "id": "C205",
+      "page": "/methods/",
+      "text": "A bill of the House and a bill of the Senate count as one proposal in two cases: the official record calls them identical, or their titles are the same once the year is left out. Bills with different titles are separate proposals, even where their texts are close. Each bill carries the kinds of change a reader gave it. Rebate models and the question of who counts as a patient are found by words in the title or in the site's sentence on the bill.",
+      "source": "src/lib/congress-bills.ts congressTable, plainTitle, WORD_TOPICS; src/data/bills/340b-bills.json same_as, title, kinds, summary",
+      "check": "tests/congress-bills.test.ts counts the pairs and the two subjects a second time from the file."
+    },
+    {
+      "id": "C206",
+      "page": "/methods/",
+      "text": "The page says what the end of the Congress means by the calendar, U.S. Eastern time, and gives the day the table was read beside every count. A bill that both chambers passed and that is not yet law is kept apart, because it can be signed after the last day. If the bills table ever stops holding that Congress, the page uses a copy of its rows that ClinX saved, and says so with the day of the copy.",
+      "source": "src/lib/congress-bills.ts congressNow; https://www.govinfo.gov/content/pkg/CDOC-110hdoc49/html/CDOC-110hdoc49.htm; src/data/congress-119/bills.json",
+      "check": "The President has ten days, Sundays excepted, to act on a bill. tests/congress-bills.test.ts reads the sentences for 2, 3 and 4 January 2027. It also hands the page a table without the 119th Congress."
+    },
+    {
+      "id": "C203",
+      "page": "/methods/",
+      "text": "read four parts of the same workbooks: the dental lines of Table 6A, the school line of Table 4, the prenatal section of Table 6B and the question on opioid medication. A 0 counts as none, and a blank does not. A change counts only at a health center that reported in both years and went between 0 and 16 or more patients. One that merged or left the program is not counted as stopping care. A dental change is named only when a second figure agrees: the report for 2024 gives the same answer as 2025, or the dental visits or costs for 2025 do. A change at schools is named only when the health center’s list of sites agrees in both years. In either case, nothing else in the report that says 0 may show that care. ClinX counts the others and does not name them. Counts of 1 to 15 patients stay withheld and are left out of the totals. Years are compared only where the line kept its title, and a changed title stops the build. For the school line, ClinX compared the titles from 2022 to 2025, but not HRSA’s instructions behind them.",
+      "source": "src/lib/hc-care.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 6A lines 27 to 34 column b; Table 4 line 24; the list of sites; Table 6B, the box “Prenatal Care Provided by Referral Only”; Other Data Elements questions 1a and 1b)",
+      "check": "changesOf() counts a center only with 0 in one year and a published count in the other. It names one only when agreed() finds a second figure and the report with 0 has no dental staff, visits or costs, or no listed school site. idsOf() throws when a title no longer starts with the words it was written from; schoolsFrom() finds the first year with today’s title."
+    },
+    {
+      "id": "C200",
+      "page": "/methods/",
+      "text": "uses the Patients by ZIP Code Table in the same workbooks: one row for each ZIP code a health center named, with its patients and their main medical insurance. The two rows of each report for other ZIP codes and for patients whose home is not known name no ZIP code, so they are left out.",
+      "source": "src/lib/hc-zips.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Patients by ZIP Code Table)",
+      "check": "1,356 rows of each of the two kinds in 2025, one for each health center."
+    },
+    {
+      "id": "C201",
+      "page": "/methods/",
+      "text": "Where HRSA withholds a kind of insurance, the page withholds more kinds, in a fixed order, until every withheld count could still be at least nine different numbers. The record pages print the rows as HRSA published them. Where the number of patients is withheld, the page withholds all four kinds, a zero too.",
+      "source": "src/lib/hc-zips.ts hideKinds()",
+      "check": "tests/hc-zips.test.ts tries every row with a total from 16 to 80 and finds at least nine numbers for each hidden count, and checks every row of the files whose number of patients is hidden."
+    },
+    {
+      "id": "C202",
+      "page": "/methods/",
+      "text": "ClinX files it under the state on HRSA's own addresses of health center sites with the same ZIP code. If there are none, it uses the sites with the same first three digits, when at least nine in ten of them are in one state. If there are none of those either, it uses the nearest first three digits on both sides, when both are in the same state and a health center there reported patients from the ZIP code. A ZIP code that fits none of these is not placed.",
+      "source": "src/lib/hc-zips.ts placeAll()",
+      "check": "The three steps are in that order in the code. 99 of the 29,990 ZIP codes of 2025 are not placed."
+    },
+    {
+      "id": "C193",
+      "page": "/methods/",
+      "text": "sets three of these files beside the list of health center sites of the same day. A health center is matched to its own designation by the number HRSA gives the organization. A county counts when HRSA names it in an area’s list of counties, so a site there can stand outside the area.",
+      "source": "scripts/hc/area-sites.mjs",
+      "check": "The three shortage area files and the site file of one day, joined by the organization’s number and by county, as the build code does it."
+    },
+    {
+      "id": "C194",
+      "page": "/methods/",
+      "text": "Two designations cover the same area only when HRSA lists exactly the same parts for both. Connecticut is left out of the list of counties, because HRSA names many areas there by planning region and sites by the older counties.",
+      "source": "scripts/hc/area-sites.mjs",
+      "check": "The rule for the same area, and the 453 Connecticut sites of the file of 17 December 2026 that are not matched to a county."
+    },
+    {
+      "id": "C190",
+      "page": "/methods/",
+      "text": "Report due dates and penalties sorts 14 state laws by one question: does the law's own text say that a late or missing 340B report can bring a fine or the loss of a license? ClinX read each law in full, from the copy saved with the dataset, and kept the words and the section.",
+      "source": "src/data/reporting-laws/reporting-laws.json; src/lib/reporting-laws.ts",
+      "check": "14 laws in the laws table carry the kind reporting, and the file has 14 rows, each with words, a section and the SHA-256 of the saved text it was read from (tests/reporting-laws.test.ts)."
+    },
+    {
+      "id": "C191",
+      "page": "/methods/",
+      "text": "A law counts as a \"yes\" when the text ties a fine or the loss of a license to the missed report itself. It counts whether an agency must act or may. A penalty for something else, such as a drug maker that blocks deliveries, does not count. Nor does a general power to enforce the law, a general penalty elsewhere in the code, or a duty that a contract has to carry.",
+      "source": "src/data/reporting-laws/reporting-laws.json (late)",
+      "check": "Indiana and Illinois HB 4327 say shall; Minnesota says is subject to and Washington says may, and both count. Hawaii's fine is for a manufacturer; Illinois HB 2371 has the attorney general's general authority; Idaho Code 41-117 is the general penalty of the insurance code; Virginia's duty goes into provider agreements. Those do not count."
+    },
+    {
+      "id": "C192",
+      "page": "/methods/",
+      "text": "A \"no\" describes the law's text and nothing more. A rule, a contract or another statute may still reach the same filer. Where ClinX knows of one, the law's row says so. ClinX did not read the agencies' rules, the wider codes of Hawaii and Ohio, or the statute on Colorado's hospital report. When a law's saved text changes, a check fails until the law has been read again.",
+      "source": "src/data/reporting-laws/reporting-laws.json (late.reach); tests/reporting-laws.test.ts",
+      "check": "The test compares the SHA-256 in each row with source_sha256 and more_sha256 in state-laws.csv. The five rows with a way still open: Colorado, Idaho, Illinois HB 2371, Rhode Island and Virginia."
     }
   ]
 }

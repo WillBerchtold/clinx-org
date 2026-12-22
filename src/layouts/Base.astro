@@ -8,7 +8,7 @@ import bodyFont from '../../node_modules/@fontsource-variable/instrument-sans/fi
 // The dialog's styles come with its script, on first use (src/scripts/search-door.ts).
 import searchStyles from '../styles/search-link.css?url';
 import { CSP_FORM_META, CSP_META, PREVIEW, SITE_NAME, SITE_URL } from '../lib/site';
-import { NAV, OTHER_PRODUCTS, SEARCH_LINK, searchQuiet } from '../lib/nav';
+import { NAV, OTHER_PRODUCTS, SEARCH_LINK, currentIn, searchQuiet } from '../lib/nav';
 import SiteSearch from '../components/SiteSearch.astro';
 import { shareCard, shareCardFor } from '../lib/share-cards';
 import { formatDate, getDataset } from '../lib/data';
@@ -34,10 +34,10 @@ interface Props {
 const { title, description, bleed = false, postsForm = false, unlisted = false, crumbs = [], about = [], card } = Astro.props;
 const data = getDataset();
 const path = Astro.url.pathname;
-/** True for the menu link of the section this page is in. */
-const here = (link: { href: string }): boolean => path.startsWith(link.href);
+/** The menu's mark for this page: "page" on its own link, "true" on the link of the section it is in. */
+const here = currentIn(path);
 /** True for the menu group the page is in: one of its pages, or the group's own front page. */
-const groupOn = (group: { items: readonly { href: string }[]; home?: string }): boolean => group.items.some(here) || (group.home !== undefined && path === group.home);
+const groupOn = (group: { items: readonly { href: string }[]; home?: string }): boolean => group.items.some((link) => here(link) !== undefined) || (group.home !== undefined && path === group.home);
 // The footer follows the main menu: the groups (340B, health centers), then the data and the tools, then the rest of the site.
 const footGroups = NAV.flatMap((item) => ('items' in item ? [item] : []));
 const footLinks = NAV.flatMap((item) => ('href' in item ? [item] : []));
@@ -125,7 +125,7 @@ const labels: Node[] = unlisted ? [] : [...about, ...(crumbs.length > 0 ? [trail
                       <ul class="nav-panel">
                         {item.items.map((sub) => (
                           <li>
-                            <a href={sub.href} aria-current={here(sub) ? 'page' : undefined}>
+                            <a href={sub.href} aria-current={here(sub)}>
                               <strong>{sub.label}</strong>
                               {sub.note && <span>{sub.note}</span>}
                             </a>
@@ -136,7 +136,7 @@ const labels: Node[] = unlisted ? [] : [...about, ...(crumbs.length > 0 ? [trail
                   </li>
                 ) : (
                   <li>
-                    <a href={item.href} aria-current={here(item) ? 'page' : undefined}>
+                    <a href={item.href} aria-current={here(item)}>
                       {item.label}
                     </a>
                   </li>
@@ -168,7 +168,7 @@ const labels: Node[] = unlisted ? [] : [...about, ...(crumbs.length > 0 ? [trail
                         <ul>
                           {item.items.map((sub) => (
                             <li>
-                              <a href={sub.href} aria-current={here(sub) ? 'page' : undefined}>
+                              <a href={sub.href} aria-current={here(sub)}>
                                 {sub.label}
                               </a>
                             </li>
@@ -178,7 +178,7 @@ const labels: Node[] = unlisted ? [] : [...about, ...(crumbs.length > 0 ? [trail
                     </li>
                   ) : (
                     <li>
-                      <a href={item.href} aria-current={here(item) ? 'page' : undefined}>
+                      <a href={item.href} aria-current={here(item)}>
                         {item.label}
                       </a>
                     </li>
@@ -262,7 +262,7 @@ const labels: Node[] = unlisted ? [] : [...about, ...(crumbs.length > 0 ? [trail
         </div>
         <div class="foot-base">
           <span>
-            Dataset version {data.version} (<span class="mono">{data.commit.slice(0, 7)}</span>). Filings retrieved {formatDate(data.dataDate)}.
+            Dataset version {data.version} (<span class="mono">{data.commit.slice(0, 7)}</span>). Latest filing retrieved {formatDate(data.dataDate)}.
           </span>
           <span>Code: MIT. Data: CC BY 4.0. No cookies, no trackers, no sign-in.</span>
           <a class="foot-top" href="#top">Back to top</a>

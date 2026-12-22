@@ -27,10 +27,9 @@ import {
   registerNewestFirst,
 } from '../../../lib/hc-funding';
 import { ESTIMATED, FIRM, FIRM_MEANS, STANDING_TAGS, eventRows, forecastRows, groupOptions, kindValue, openMeans, postedRows, registerRows, standing } from '../../../lib/kit-funding';
-import { AREAS_PATH } from '../../../lib/hc-areas';
 import { sizeOf } from '../../../lib/hc-hub';
-import { RECORDS_PATH } from '../../../lib/hc-records';
 import { count, type Column } from '../../../lib/kit';
+import { hcNeighbors } from '../../../lib/hc-neighbors';
 import { HC_HOME, HC_NAME, SITE_URL } from '../../../lib/site';
 
 const data = getFunding();
@@ -111,12 +110,7 @@ const side = [
   },
   {
     label: HC_NAME,
-    links: [
-      { href: RECORDS_PATH, label: 'Records' },
-      { href: FUNDING_HOME, label: 'Funding', current: true },
-      { href: AREAS_PATH, label: 'Shortage areas' },
-      { href: `${HC_HOME}medicare-medicaid/`, label: 'Medicare and Medicaid' },
-    ],
+    links: hcNeighbors(FUNDING_HOME),
   },
 ];
 ---
@@ -124,12 +118,12 @@ const side = [
 <KPage
   type="directory"
   title="Health center funding calendar: HRSA opportunities and Federal Register dates"
-  crumbs={[{ name: HC_NAME, path: HC_HOME }, { name: 'Health center funding calendar', path: FUNDING_HOME }]}
+  crumbs={[{ name: HC_NAME, path: HC_HOME }, { name: 'Funding and deadlines', path: FUNDING_HOME }]}
   description={`The dates of ${data.opportunities.length} HRSA funding opportunities on Grants.gov and of ${data.register.length} Federal Register documents that name health centers, in one list in date order. Each estimated date is marked, and each date links to the agency's own page.`}
 >
   <KHead
     slot="head"
-    title="Funding and deadline calendar"
+    title="Funding and deadlines"
     trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: 'Funding' }]}
     why={`${soonest} This calendar lists which opportunities are open and by when, which are still forecasts, and the Federal Register dates that name health centers.`}
     reader="Health center grant and finance staff, and the state associations that work with them,"

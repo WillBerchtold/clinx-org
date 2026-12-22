@@ -51,9 +51,9 @@ const pdf = (page: number): string => pdfHref(filing, page);
 const pageSource = (page: number) => ({ href: pdf(page), label: `Page ${page} of the report PDF` });
 const t = earlier.entityTable;
 const tt = earlier.totalsTable;
-// The date the report is dated, from its own title ("... Legislature, November 25, 2024").
-const issued = /,\s*([A-Z][a-z]+ \d{1,2}, \d{4})$/.exec(filing.formRevision)?.[1];
-if (!issued) throw new Error(`${code}: the report's title does not end with its date`);
+// The date the report is dated, from its own title, day first ("... Legislature, November 25, 2024").
+const issued = filing.formRevision.replace(/^.*,\s*([A-Z][a-z]+) (\d{1,2}), (\d{4})$/, '$2 $1 $3');
+if (!/^\d{1,2} [A-Z][a-z]+ \d{4}$/.test(issued)) throw new Error(`${code}: the report's title does not end with its date`);
 
 const details = groupings.filter((g) => g.grouping.kind !== 'total');
 const total = groupings.find((g) => g.grouping.kind === 'total')!;

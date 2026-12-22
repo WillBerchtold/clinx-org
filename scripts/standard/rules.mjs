@@ -444,6 +444,7 @@ export function repeatedSentences(html) {
 export function repeatedPhrases(html, size = 5, min = 2) {
   const prose = dropQuotes(dropDocs(dropLegacy(mainOf(html))))
     .replace(/<(table|nav|aside|blockquote)\b[\s\S]*?<\/\1>/gi, '\n')
+    .replace(/<span class="visually-hidden">[^<]*<\/span>/gi, '') // names a link for a screen reader; nobody sees it twice
     .replace(/<p\b(?:\s+[\w-]+(?:="[^"]*")?)*?\s+data-k-quoted(?=[\s>=/])[^>]*>[\s\S]*?<\/p>/gi, '\n')
     .replace(/<ol\b[^>]*\bclass="k-diffs"[\s\S]*?<\/ol>/gi, '\n');
   // Each list of documents is cut out and read as one place; the rest is read chunk by chunk.

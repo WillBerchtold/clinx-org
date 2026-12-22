@@ -41,7 +41,10 @@ export const GREENWAY: Label = {
       { doc: 'Nabla End User License Agreement, on Greenway’s legal site (no date printed)', on: '2026-12-18' },
     ],
     rechecked: '2026-12-18',
-    log: [{ on: '2026-12-22', say: 'Corrected: the clinic’s duty to defend is not limited to claims that output was wrong. It covers claims related to Clinical Assist, except what Greenway’s own breach or misconduct caused. The right to object to a change stands in the Master Agreement too, where silence counts as acceptance. Greenway’s 2026 attachment names Nabla among its partners. Added: Nabla’s license defends users against some infringement claims, Greenway goes on protecting patient data it keeps, and the last words of AI Attachment 4.4. And 9 smaller changes.' }],
+    log: [
+      { on: '2026-12-22', say: 'Corrected: the clinic’s duty to defend is not limited to claims that output was wrong. It covers claims related to Clinical Assist, except what Greenway’s own breach or misconduct caused. The right to object to a change stands in the Master Agreement too, where silence counts as acceptance. Greenway’s 2026 attachment names Nabla among its partners. Added: Nabla’s license defends users against some infringement claims, Greenway goes on protecting patient data it keeps, and the last words of AI Attachment 4.4. And 9 smaller changes.' },
+      { on: '2026-12-22', say: 'Added how many health centers named Greenway for their record system in their 2025 report to HRSA.' },
+    ],
   },
   party: 'Your clinic',
   by: 'Greenway',

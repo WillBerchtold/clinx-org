@@ -1,0 +1,228 @@
+---
+/**
+ * Pick a health center and see the ones like it. Page type: tool (STANDARD.md): the rule in the head, how many health
+ * centers it reaches, a filter over the whole list, then the rule in full with what it leaves out, two other rules
+ * beside it, the measures, what the page cannot say, and the file. A name opens that health center's own page of peers
+ * ([key]/), so the list works with scripts off. Every figure comes from src/lib/hc-peers.ts. Nothing is ranked.
+ */
+import KPage from '../../../components/kit/KPage.astro';
+import KHead from '../../../components/kit/KHead.astro';
+import KFindings from '../../../components/kit/KFindings.astro';
+import KSection from '../../../components/kit/KSection.astro';
+import KFilter from '../../../components/kit/KFilter.astro';
+import KFacts from '../../../components/kit/KFacts.astro';
+import KTable from '../../../components/kit/KTable.astro';
+import KMore from '../../../components/kit/KMore.astro';
+import KMoreList from '../../../components/kit/KMoreList.astro';
+import KDownloads from '../../../components/kit/KDownloads.astro';
+import KSideNav from '../../../components/kit/KSideNav.astro';
+import { count, type Finding, type Source } from '../../../lib/kit';
+import { ENOUGH, FREE_MEASURES, MEASURES, PEERS_DATA, PEERS_NAME, PEERS_PATH, PEER_FILES, RULES, enoughUnder, isInside, isNumber, partWithheld, peerCenters, peerFile, peersCenterPath, peersDay, peersOf, peersYear, publishedBy, reachAtMost, reachOf, shareWords, shiftOf, withheldTables } from '../../../lib/hc-peers';
+import { sizeOf } from '../../../lib/hc-hub';
+import { RECORDS_PATH, listByState, recordsSource } from '../../../lib/hc-records';
+import { hcNeighbors } from '../../../lib/hc-neighbors';
+import { HC_HOME, HC_NAME } from '../../../lib/site';
+
+const year = peersYear();
+const day = peersDay();
+const firstYear = recordsSource().years[0]!;
+const all = peerCenters();
+const file: Source = { href: `${PEERS_DATA}centers.csv`, label: `Reports to HRSA for ${year}, set side by side (centers.csv)`, date: `copied ${day}` };
+const reaches = RULES.map((r) => reachOf(r.id));
+const [reach, closer, state] = reaches as [(typeof reaches)[number], (typeof reaches)[number], (typeof reaches)[number]];
+
+const findings: Finding[] = [
+  { figure: count(reach.enough), say: `of ${count(all.length)} health centers have ten or more peers. Their pages show where each figure falls.`, source: file, calculated: true },
+  { figure: count(reach.few), say: 'have 1 to 9. Their pages name the peers but give no middle half.', source: file, calculated: true },
+  { figure: count(reach.none), say: 'have none. No other health center is close enough on all four points.', source: file, calculated: true },
+];
+
+const rows = all.map((c) => ({ name: { text: c.row.name, href: peersCenterPath(c.key), sub: `${c.row.city}, ${c.row.state}` }, peers: count(peersOf(c.key).length) }));
+const facets = all.map((c) => ({ state: c.row.state }));
+const states = listByState().filter((g) => all.some((c) => c.row.state === g.code)).map((g) => ({ value: g.code, label: g.name }));
+
+// The page says that counting each withheld part at the most it can be leaves the three counts as they are.
+const hidden = all.filter(partWithheld).length;
+const most = reachAtMost();
+if (most.reach.enough !== reach.enough || most.reach.few !== reach.few || most.reach.none !== reach.none) throw new Error('Withheld counts now move the number of health centers with peers: rewrite the note under the rule');
+
+const empty = all.filter((c) => c.emptyCell).length;
+const held = all.filter((c) => c.heldBack).length;
+const incomeOfFew = all.filter((c) => c.incomeOfFew).length;
+const withIncome = all.filter((c) => isNumber(c.figures['poverty']!)).length;
+
+// The other rules: what each reaches, and how often a place holds when it picks the peers.
+const free = FREE_MEASURES.length;
+const [closerAll, stateAll] = [shiftOf('closer', FREE_MEASURES), shiftOf('state', FREE_MEASURES)];
+const base = MEASURES.find((m) => m.id === 'base')!;
+const [closerBase, stateBase] = [shiftOf('closer', [base]), shiftOf('state', [base])];
+if (closerAll.crossed !== 0 || stateAll.crossed === 0 || stateAll.same / stateAll.both >= closerAll.same / closerAll.both) throw new Error('The words under the three rules no longer fit the counts: read them and rewrite the paragraph');
+if (!isInside('closer')) throw new Error('A peer under the closer match is no longer always a peer under the page’s rule: rewrite the paragraph');
+const across = (name: string, sub: string, cell: (r: (typeof reaches)[number]) => string) => ({ what: { text: name, sub }, ...Object.fromEntries(reaches.map((r) => [r.rule.id, cell(r)])) });
+const holds = { page: 'Starting point', closer: shareWords(closerAll.same, closerAll.both), state: shareWords(stateAll.same, stateAll.both) };
+const ruleRows = [
+  across('Ten or more peers', 'health centers', (r) => count(r.enough)),
+  across('1 to 9 peers', 'health centers', (r) => count(r.few)),
+  across('No peers', 'health centers', (r) => count(r.none)),
+  across('Peers of a typical one', 'the middle number', (r) => String(r.middle)),
+  across('Figures in the same place', `below, inside or above the middle half, for the ${free} measures no rule uses, where both rules give a middle half`, (r) => holds[r.rule.id]),
+];
+
+const left = withheldTables();
+const measureRows = MEASURES.map((m) => ({ name: { text: m.label, sub: m.of }, where: m.where, n: count(publishedBy(m)) }));
+const files = PEER_FILES.map((f) => ({ href: `${PEERS_DATA}${f.name}`, file: f.name, holds: f.what, date: day, size: sizeOf(peerFile(f.name)) }));
+---
+
+<KPage
+  type="tool"
+  title="Find the health centers like yours"
+  description={`Pick a federally funded health center and see its peers: same setting, similar size, similar shares of uninsured and Medicaid patients. One written rule for all ${count(all.length)}, with figures from their ${year} reports to HRSA.`}
+>
+  <KHead
+    slot="head"
+    title="Find the health centers like yours"
+    trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: PEERS_NAME }]}
+    why="Two health centers are peers here when four things are true. Both are urban, or both are rural. Each has between half and twice the other’s patients. Their shares of patients with no insurance are within 10 percentage points, and so are their shares on Medicaid."
+    reader="People at a health center who write grants, budgets and board reports, and reporters,"
+    use="use this page to find a health center’s peers and see where its published figures fall among them. It does not say who does better."
+    updated={day}
+    source={{ href: recordsSource().workbooks[String(year)]!.url, label: `HRSA’s health center reports for ${year} (Excel file)` }}
+  />
+
+  <KFindings slot="findings" items={findings} label="How far the rule reaches" />
+
+  <KSection id="find" title="Pick a health center" point={`A name opens its page of peers. The list has the health centers in HRSA’s ${year} file.`}>
+    <div class="k-block" data-open-while-finding>
+      <KFilter
+        list="centers-rows"
+        label="Name or city"
+        things="health centers"
+        selects={[{ key: 'state', label: 'State or territory', all: 'All states', options: states }]}
+      />
+      <KMoreList>
+        <KMore title="Every health center, A to Z" meta={count(all.length)}>
+          <KTable
+            id="centers"
+            title="Every health center and its number of peers"
+            quiet
+            bare
+            columns={[
+              { key: 'name', label: 'Health center' },
+              { key: 'peers', label: 'Peers' },
+            ]}
+            rows={rows}
+            facets={facets}
+            source={file}
+          />
+        </KMore>
+      </KMoreList>
+    </div>
+    <div class="k-prose">
+      <p>One that is missing may have an older report in <a href={RECORDS_PATH}>Records</a>.</p>
+    </div>
+  </KSection>
+
+  <KSection id="rule" title="The rule, and what it leaves out" point="The same test for everyone, made on HRSA’s exact counts before any rounding, with one exception given below. It works in both directions: if one health center is your peer, you are its peer.">
+    <KFacts
+      rows={[
+        { label: 'Setting', value: 'HRSA’s file labels both urban, or both rural.' },
+        { label: 'Patients', value: `In ${year}, neither saw more than twice as many as the other.` },
+        { label: 'No insurance', value: 'Of all patients, children and adults, the two shares are no more than 10 points apart.' },
+        { label: 'Medicaid', value: 'The same test, on patients whose main insurance is Medicaid, CHIP Medicaid included. HRSA files patients who have both Medicare and Medicaid under Medicare.' },
+      ]}
+    />
+    <div class="k-prose">
+      <p>Four numbers cannot describe a health center. The rule does not look at:</p>
+      <ul>
+        <li><strong>State Medicaid rules.</strong> Who is covered and what a visit pays differ from state to state.</li>
+        <li><strong>Special populations.</strong> Some health centers are funded to serve people without homes, farmworkers or residents of public housing.</li>
+        <li><strong>Region and wages.</strong> The same dollar hires fewer people in some places than in others.</li>
+        <li><strong>Services.</strong> A health center that reports no oral exams can be matched with one where many patients had one.</li>
+      </ul>
+      <p>In the tables used here, HRSA hides any count of 1 to 15 patients. For {count(hidden)} health centers that hides a part of an insurance count, and the rule uses the rest. Counting every hidden part as 15 gives the same three totals as at the head of this page, but changes the list of peers at {count(most.lists)} health centers, by {most.fewest} to {most.most} names. At {count(empty)} health centers one of these lines, or a part of it, is empty, and the rule counts that as none.</p>
+      <p>At {count(held)} health centers ClinX also withholds an insurance share that stands beside a hidden count. If the rule uses that share, it reads it to the nearest 10 points.</p>
+    </div>
+  </KSection>
+
+  <KSection id="other-rules" title="Could a rule be bent to flatter someone?" point="Any rule that picks peers could be. So this is one rule for all, and two others stand beside it here.">
+    <KFacts rows={RULES.map((r) => ({ label: r.label, value: `${r.say}.` }))} />
+    <KTable
+      id="rules"
+      title="Three rules, the whole country"
+      columns={[{ key: 'what', label: 'What each gives' }, ...RULES.map((r) => ({ key: r.id, label: r.label }))]}
+      rows={ruleRows}
+      source={file}
+    />
+    <div class="k-prose">
+      <p>Places can be compared only where both rules find ten or more peers: {count(enoughUnder('closer'))} health centers for the closer match and {count(enoughUnder('state'))} for the same state. Every peer under the closer match is also a peer under this rule, so those two agree in part by design.</p>
+      <p>The choice matters. Under the closer match, {count(closerAll.same)} of {count(closerAll.both)} places stay the same, and none jumps from below the middle half to above it or back. With peers from one state, {count(stateAll.same)} of {count(stateAll.both)} stay and {count(stateAll.crossed)} jump. For the base federal grant alone, the place holds at {count(closerBase.same)} of {count(closerBase.both)} health centers and at {count(stateBase.same)} of {count(stateBase.both)}.</p>
+      <p>The page keeps its own rule because the other two leave many more without enough peers: {count(all.length - closer.enough)} and {count(all.length - state.enough)} health centers, against {count(all.length - reach.enough)}. Each health center’s page shows how many of its own places hold. If one changes with the rule, do not rest a case on it.</p>
+    </div>
+  </KSection>
+
+  <KSection id="measures" title="What is compared" point={`${count(MEASURES.length)} measures from the ${year} reports. HRSA’s file has a figure for each at 95 in 100 health centers or more, and no line used here has changed its title since ${firstYear}.`}>
+    <KMoreList>
+      <KMore title="Every measure and its line in HRSA’s file" meta={String(MEASURES.length)}>
+        <KTable
+          id="measures-table"
+          title="Every measure and its line in HRSA’s file"
+          quiet
+          columns={[
+            { key: 'name', label: 'Measure' },
+            { key: 'where', label: 'In HRSA’s file', kind: 'words' },
+            { key: 'n', label: 'Published', full: `Health centers with a figure, of ${count(all.length)}` },
+          ]}
+          rows={measureRows}
+          source={file}
+        />
+      </KMore>
+    </KMoreList>
+    <div class="k-prose">
+      <p><strong>The middle half.</strong> Put the peers’ figures in order. About a quarter of them lie below the 25th percentile and about a quarter above the 75th, or fewer where many have the same figure. What is between is the middle half. ClinX finds it as QUARTILE.INC does in Excel, from the figures as printed, so anyone can repeat it. If fewer than {ENOUGH === 10 ? 'ten' : ENOUGH} peers published a figure, no middle half is given.</p>
+      <p><strong>Not compared.</strong> Visits by type and staff (Table 5), costs (Table 8A) and charges (Table 9D): HRSA withholds these tables for {count(left['Table 5'])}, {count(left['Table 8A'])} and {count(left['Table 9D'])} of {count(all.length)} health centers. Quality of care (Tables 6B and 7): a place among peers would read as a grade. Patients per site: a mobile van and a main clinic each count as one site, so the number would mislead.</p>
+      <p><strong>What the measures leave out.</strong> The base federal grant does not include capital grants, COVID-19 money or other federal grants. State, local and private grants include state and local programs that pay for care of people without insurance. Some patients have other public insurance, which is not shown, so the insurance shares need not add up to 100%. Conditions and oral exams count the patients each health center reported on that line. They show who came in and what was recorded, not how good the care was.</p>
+      <p><strong>Income.</strong> Many patients’ income is not known. At {count(incomeOfFew)} of the {count(withIncome)} health centers with this figure it is unknown for more than half of the patients, so the share describes only the smaller part.</p>
+    </div>
+  </KSection>
+
+  <KSection id="limits" title="What this cannot tell you">
+    <div class="k-prose">
+      <ul>
+        <li>Who does better. Nothing here is ranked or graded, and no place is good or bad.</li>
+        <li>Why a figure falls where it does. The four things above are only some of the reasons.</li>
+        <li>What a health center should get or spend. The middle half shows what is common, not what is right.</li>
+        <li>What HRSA hides. A withheld count is shown as Withheld, and no figure here is made from one. The shares that ClinX withholds read the same.</li>
+        <li>Anything about clinics without a federal health center grant. They are not in this file.</li>
+      </ul>
+      <p>The figures are the health centers’ own reports for {year}, and ClinX has not checked them with the health centers. ClinX calculated the shares, the dollars for each patient and the middle halves. ClinX is built by Will Berchtold, who works at a community health center. <a href="/about/#independence">How ClinX stays independent</a></p>
+    </div>
+  </KSection>
+
+  <KDownloads id="files" title="Download" files={files} />
+
+  <KSideNav
+    slot="aside"
+    back={{ href: HC_HOME, label: HC_NAME }}
+    groups={[
+      {
+        label: 'On this page',
+        links: [
+          { href: '#find', label: 'Pick a health center' },
+          { href: '#rule', label: 'The rule' },
+          { href: '#other-rules', label: 'Two other rules' },
+          { href: '#measures', label: 'What is compared' },
+          { href: '#limits', label: 'What it cannot tell you' },
+          { href: '#files', label: 'Download' },
+        ],
+      },
+      {
+        label: HC_NAME,
+        links: hcNeighbors(PEERS_PATH),
+      },
+    ]}
+  />
+</KPage>
+
+<script>
+  import '../../../scripts/open-while-finding';
+</script>

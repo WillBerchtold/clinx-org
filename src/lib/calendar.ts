@@ -54,7 +54,7 @@ export interface CalendarEvent {
   eventId: string;
   /** The day (ISO). */
   day: string;
-  /** "14:30 UTC" for a hearing with a time, else blank: the event is on that day. */
+  /** "14:30 UTC" for a hearing with a time, else blank: the event is on that day. Pages print it with `localTime`. */
   time: string;
   /** "US" for Congress, "FED" for federal agencies, else a state's two letters. */
   place: string;
@@ -388,6 +388,36 @@ function folded(line: string): string {
   return out.join('\r\n ');
 }
 
+/** The time zone of a state's capital, where its hearings are held. Eastern is left out: it is what a place gets without a line here. */
+const CAPITAL_ZONES: Record<string, string> = {
+  ...Object.fromEntries(['AL', 'AR', 'IA', 'IL', 'KS', 'LA', 'MN', 'MO', 'MS', 'ND', 'NE', 'OK', 'SD', 'TN', 'TX', 'WI'].map((s) => [s, 'America/Chicago'])),
+  ...Object.fromEntries(['CO', 'ID', 'MT', 'NM', 'UT', 'WY'].map((s) => [s, 'America/Denver'])),
+  ...Object.fromEntries(['CA', 'NV', 'OR', 'WA'].map((s) => [s, 'America/Los_Angeles'])),
+  AK: 'America/Juneau',
+  AZ: 'America/Phoenix',
+  HI: 'Pacific/Honolulu',
+};
+
+/**
+ * The moment a timed event starts. Its day is the state's own and its time is in UTC, so an evening
+ * hearing's moment falls on the next UTC day.
+ */
+function startOf(event: CalendarEvent): Date {
+  const zone = CAPITAL_ZONES[event.place] ?? 'America/New_York';
+  const moment = new Date(`${event.day}T${event.time.slice(0, 5)}:00Z`);
+  const localDay = new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(moment);
+  return localDay === event.day ? moment : new Date(moment.getTime() + 86_400_000);
+}
+
+/** "9:30 am Eastern Time" for a hearing with a time, else blank: a reader gets the hour on the clock in the room. */
+export function localTime(event: CalendarEvent): string {
+  if (event.time === '') return '';
+  const zone = CAPITAL_ZONES[event.place] ?? 'America/New_York';
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone: zone, hour: 'numeric', minute: '2-digit', timeZoneName: 'longGeneric' }).formatToParts(startOf(event));
+  const part = (type: string): string => parts.find((p) => p.type === type)?.value ?? '';
+  return `${part('hour')}:${part('minute')} ${part('dayPeriod').toLowerCase()} ${part('timeZoneName')}`;
+}
+
 /**
  * The events as a calendar file (iCalendar, RFC 5545) that calendar apps can open or subscribe to.
  * An event with no time is an all-day event. Every event keeps the same name from one build to the
@@ -409,7 +439,7 @@ export function calendarFile(data: CalendarData, events: readonly CalendarEvent[
       `DTSTAMP:${compact(data.retrieved)}T000000Z`,
       ...(event.time === ''
         ? [`DTSTART;VALUE=DATE:${compact(event.day)}`, `DTEND;VALUE=DATE:${compact(nextDay(event.day))}`]
-        : [`DTSTART:${compact(event.day)}T${event.time.slice(0, 5).replace(':', '')}00Z`]),
+        : [`DTSTART:${startOf(event).toISOString().slice(0, 19).replace(/[-:]/g, '')}Z`]),
       `SUMMARY:${icsText(eventTitle(event))}`,
       `DESCRIPTION:${icsText(details)}`,
       ...(event.where === '' ? [] : [`LOCATION:${icsText(event.where)}`]),

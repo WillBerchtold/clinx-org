@@ -1,0 +1,136 @@
+---
+/**
+ * Every health center of the latest year and the four kinds of care it reported. Page type: directory (STANDARD.md): a
+ * filter by name, state and care, then one row for each health center, A to Z. A row opens the health center's own
+ * report. Every figure comes from src/lib/hc-care.ts. No health center is ranked.
+ */
+import KPage from '../../../../components/kit/KPage.astro';
+import KHead from '../../../../components/kit/KHead.astro';
+import KBar from '../../../../components/kit/KBar.astro';
+import KFilter from '../../../../components/kit/KFilter.astro';
+import KSection from '../../../../components/kit/KSection.astro';
+import KTable from '../../../../components/kit/KTable.astro';
+import KSideNav from '../../../../components/kit/KSideNav.astro';
+import { count, facetValues, type Cell } from '../../../../lib/kit';
+import { CARE_DATA, CARE_LIST, CARE_NAME, CARE_PATH, careDay, careHeadline, careStates, changesOf, countWords, dentalWords, inYear, latestCare, reported, type CareYear, type CountCell } from '../../../../lib/hc-care';
+import { RECORDS_PATH, centerPath, centersWord, recordsSource } from '../../../../lib/hc-records';
+import { HC_HOME, HC_NAME } from '../../../../lib/site';
+
+const { from, to, schools: school } = careHeadline();
+const all = latestCare();
+const day = careDay();
+
+// For sorting: the count, 1 for a small count that is withheld, 0 for none. A cell that is not a count has no number.
+const sorted = (text: string, c: CountCell): Cell => (c.answer === 'blank' ? text : { text, value: c.answer === 'some' ? c.n! : c.answer === 'small' ? 1 : 0 });
+const dentalCell = (y: CareYear | undefined): Cell => (y ? sorted(dentalWords(y), y.dental.exams) : 'No report');
+const cell = (c: CountCell | undefined): Cell => (c ? sorted(countWords(c), c) : 'No report');
+const rows = all.map(({ center, now }) => ({
+  name: { text: center.row.name, href: centerPath(center.key, to.year), sub: `${center.row.city}, ${center.row.state}` },
+  dentalThen: dentalCell(inYear(center, from.year)),
+  dentalNow: dentalCell(now),
+  schoolThen: cell(inYear(center, school.year)?.schools),
+  schoolNow: cell(now.schools),
+  referral: now.prenatal.referralOnly ? 'Yes' : 'No',
+  opioid: cell(now.opioid),
+}));
+
+const [dental, schools] = [changesOf('dental'), changesOf('schools')];
+const keys = (list: typeof dental.toSome): Set<string> => new Set(list.map((c) => c.center.key));
+// Only the changes a second figure agrees with: the others keep their own figures here, and no choice calls them a change.
+const lists = { dentalToSome: keys(dental.toSome), dentalToNone: keys(dental.toNone), schoolsToSome: keys(schools.toSome), schoolsToNone: keys(schools.toNone) };
+const CHOICES: readonly { value: string; label: string; has: (c: (typeof all)[number]) => boolean }[] = [
+  { value: 'dental', label: 'Dental care', has: ({ now }) => reported(now.dental.answer) },
+  { value: 'dental-to-some', label: `Dental: 0 in ${dental.from}, some in ${dental.to}`, has: ({ center }) => lists.dentalToSome.has(center.key) },
+  { value: 'dental-to-none', label: `Dental: some in ${dental.from}, 0 in ${dental.to}`, has: ({ center }) => lists.dentalToNone.has(center.key) },
+  { value: 'schools', label: 'Care at schools', has: ({ now }) => reported(now.schools.answer) },
+  { value: 'schools-to-some', label: `Schools: 0 in ${schools.from}, some in ${schools.to}`, has: ({ center }) => lists.schoolsToSome.has(center.key) },
+  { value: 'schools-to-none', label: `Schools: some in ${schools.from}, 0 in ${schools.to}`, has: ({ center }) => lists.schoolsToNone.has(center.key) },
+  { value: 'referral', label: 'Prenatal care by referral only', has: ({ now }) => now.prenatal.referralOnly },
+  { value: 'opioid', label: 'Opioid medication', has: ({ now }) => reported(now.opioid.answer) },
+];
+const facets = all.map((c) => {
+  const care = CHOICES.filter((x) => x.has(c)).map((x) => x.value);
+  return { state: c.center.row.state, care: care.length === 0 ? 'none' : facetValues(...care) };
+});
+const added = all.filter(({ center }) => !inYear(center, from.year)).length;
+---
+
+<KPage
+  type="directory"
+  title="The care each health center reported"
+  description={`All ${centersWord(all.length)} that reported to HRSA for ${to.year}, with their dental, school and opioid medication patients, and whether prenatal care is by referral only. Search by name, state or kind of care.`}
+>
+  <KHead
+    slot="head"
+    title="Every health center and the care it reported"
+    trail={[{ label: HC_NAME, href: HC_HOME }, { label: CARE_NAME, href: CARE_PATH }, { label: 'All health centers' }]}
+    why={`This list has the patients each of ${centersWord(all.length)} reported for ${to.year} in dental care, at schools and on opioid medication, with an earlier year beside the first two.`}
+    reader="People who plan care, or who send patients to a health center"
+    use="use this page to look one up, or to list those in a state with one kind of care."
+    updated={day}
+    source={{ href: recordsSource().workbooks[String(to.year)]!.url, label: `HRSA’s health center reports for ${to.year} (Excel file)` }}
+  />
+  <KBar label="Find a health center">
+    <KFilter
+      list="centers-rows"
+      label="Find a health center"
+      placeholder="Name or city"
+      things="health centers"
+      selects={[
+        { key: 'state', label: 'State or territory', all: 'All states', options: careStates().map((s) => ({ value: s.code, label: s.name })) },
+        { key: 'care', label: `Reported for ${to.year}`, all: 'Any care', options: CHOICES.map((c) => ({ value: c.value, label: c.label })) },
+      ]}
+    />
+  </KBar>
+
+  <KSection id="list" title={`${centersWord(all.length)}, A to Z`} point={`“1 to 15” is a count too small to publish, and “No entry” is a blank, not a 0. ${added === 0 ? 'Every one' : `All but ${count(added)}`} also reported for ${from.year}.`}>
+    <KTable
+      id="centers"
+      title="Patients by kind of care"
+      opens={`A name opens that health center’s full report for ${to.year}.`}
+      columns={[
+        { key: 'name', label: 'Health center', sort: true },
+        { key: 'dentalThen', label: `Dental, ${from.year}`, sort: true, full: 'Patients with an oral exam. “Other dental” means dental patients, but none with an exam. “Fluoride only” does not count as dental care here' },
+        { key: 'dentalNow', label: `Dental, ${to.year}`, sort: true },
+        { key: 'schoolThen', label: `Schools, ${school.year}`, sort: true, full: `Patients seen at service sites in schools. The line’s title changed after ${from.year}, so the earlier year here is ${school.year}, the first with today’s title` },
+        { key: 'schoolNow', label: `Schools, ${to.year}`, sort: true },
+        { key: 'referral', label: 'Referral only', sort: true, full: `Prenatal care by referral only, as answered for ${to.year}. Yes means it sends all prenatal patients to someone else` },
+        { key: 'opioid', label: `Opioid, ${to.year}`, sort: true, full: `Patients on medication for opioid use disorder. Earlier years asked in other words, so only ${to.year} is shown` },
+      ]}
+      sorted={{ key: 'name', dir: 'ascending' }}
+      width="narrow"
+      rows={rows}
+      facets={facets}
+      source={{ href: `${CARE_DATA}centers.csv`, label: 'Reports to HRSA, all five years (centers.csv)', date: `copied ${day}` }}
+    />
+  </KSection>
+
+  <KSection id="care" title="Read with care">
+    <div class="k-prose">
+      <p>These counts are for {to.year}, not a list of what is open today, so call before you send a patient. Choosing a change, such as “Dental: 0 in {dental.from}, some in {dental.to}”, shows only the health centers where a second figure in the reports agrees. Others may show the same figures in their row. See <a href={`${CARE_PATH}#rule`}>how ClinX counted</a> and <a href={`${CARE_PATH}#limits`}>what the reports cannot tell you</a>.</p>
+    </div>
+  </KSection>
+
+  <KSideNav
+    slot="aside"
+    back={{ href: CARE_PATH, label: CARE_NAME }}
+    groups={[
+      {
+        label: 'On this page',
+        links: [
+          { href: '#list', label: 'Health centers' },
+          { href: '#care', label: 'Read with care' },
+        ],
+      },
+      {
+        label: CARE_NAME,
+        links: [
+          { href: CARE_PATH, label: 'What changed' },
+          { href: CARE_LIST, label: 'All health centers', current: true },
+          { href: `${CARE_PATH}#states`, label: 'State by state' },
+          { href: RECORDS_PATH, label: 'Health center records' },
+        ],
+      },
+    ]}
+  />
+</KPage>

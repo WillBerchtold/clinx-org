@@ -12,7 +12,7 @@
  */
 import { curveNatural, line } from 'd3-shape';
 import { LINK_LABEL, childrenOf, edgeWidth, esc, fmt, fullName, isLaw, memberHref, parentLink, shortName, statusOf, yearOf, type Family, type FamilyData, type Member } from './bill-family';
-import { LAYOUT, layFamily, type LayoutKind } from './family-layout';
+import { FOLD_BOX, FOLD_TAP, LAYOUT, foldPlace, layFamily, type LayoutKind } from './family-layout';
 import { STATES, TILE, stateMapSvg } from './state-map';
 import { stateName } from './states';
 
@@ -225,11 +225,11 @@ const textWidth = (s: string): number => s.length * 6.4;
 export function familyTreeSvg(data: FamilyData, family: Family, o: TreeOptions): string {
   const rows = family.members.map((id) => data.members.get(id)!);
   const M = (id: string): Member => data.members.get(id)!;
-  const fold = o.fold ? 22 : 0;
+  const fold = o.fold ? FOLD_TAP + 1 : 0;
   // Each label sits right of its dot; in the tidy tree a branch's lines leave from the end of its label
   // (the browser measures the labels and lays the tree out again, so this estimate never shows for long).
   const words = (m: Member): string => (o.layout === 'tidy' ? tidyLabel(m) : fullName(m));
-  const lead = new Map(rows.map((m) => [m.id, 10 + textWidth(words(m)) + (o.fold && childrenOf(data, m.id).length ? 23 : 6)]));
+  const lead = new Map(rows.map((m) => [m.id, o.fold && childrenOf(data, m.id).length ? foldPlace(textWidth(words(m))) + FOLD_BOX + 4 : 16 + textWidth(words(m))]));
   const laid = layFamily(
     rows.map((m) => ({ id: m.id, parent: m.parent, order: m.order })),
     o.layout,
@@ -237,7 +237,7 @@ export function familyTreeSvg(data: FamilyData, family: Family, o: TreeOptions):
     lead,
   );
   let right = 0;
-  for (const n of laid.nodes) right = Math.max(right, n.x + 12 + textWidth(words(M(n.id))) + fold);
+  for (const n of laid.nodes) right = Math.max(right, n.x + 12 + textWidth(words(M(n.id))) + (n.under ? fold : 0));
   const x0 = -LAYOUT.tidy.pad;
   const width = Math.ceil(right - x0 + LAYOUT.tidy.pad);
   const top = Math.floor(laid.top);
@@ -255,24 +255,23 @@ export function familyTreeSvg(data: FamilyData, family: Family, o: TreeOptions):
   const nodes = laid.nodes.map((n) => {
     const m = M(n.id);
     const cls = ['ft-n', isLaw(m) ? 'law' : 'bill', hot && !hot.has(m.id) ? 'faint' : ''].filter(Boolean).join(' ');
-    const said = `${fullName(m)}, ${yearOf(m)}, ${statusOf(m)}${m.parent ? `, under ${fullName(M(m.parent))}` : ', at the top of the tree'}`;
+    // The name begins with the words drawn, so a reader who says what they see reaches the link.
+    const said = `${o.layout === 'tidy' ? `${tidyLabel(m)}, ${stateName(m.state)}` : `${fullName(m)}, ${yearOf(m)}`}, ${statusOf(m)}${m.parent ? `, under ${fullName(M(m.parent))}` : ', at the top of the tree'}`;
     let text: string;
-    let fx = 0;
+    const fx = foldPlace(textWidth(words(m)));
     let fy = -7;
     if (o.layout === 'tidy') {
       const t = tag(m);
       text = `<text x="10" dy="0.33em">${esc(t)}${t.includes(yearOf(m)) ? '' : ` <tspan class="ft-y">${yearOf(m)}</tspan>`}</text>`;
-      fx = 10 + textWidth(tidyLabel(m)) + 4;
       fy = -7.5;
     } else {
       const name = fullName(m);
       text = `<text x="12" y="-3">${esc(name)}</text><text class="ft-sub" x="12" y="12">${yearOf(m)} · ${esc(statusOf(m))}</text>`;
-      fx = 12 + textWidth(name) + 6;
       fy = -15;
     }
     const button =
       o.fold && n.under
-        ? `<g class="ft-fold" role="button" tabindex="0" aria-expanded="true" aria-label="Fold the ${n.under} ${n.under === 1 ? 'text' : 'texts'} below ${esc(fullName(m))}" data-fold="${m.id}" transform="translate(${fx.toFixed(1)},${fy})"><rect width="15" height="15" rx="4"/><path d="M4 7.5h7"/><path class="ft-v" d="M7.5 4v7"/><text class="ft-count" x="19" y="11.5"></text></g>`
+        ? `<g class="ft-fold" role="button" tabindex="0" aria-expanded="true" aria-label="Fold the ${n.under} ${n.under === 1 ? 'text' : 'texts'} below ${esc(fullName(m))}" data-fold="${m.id}" transform="translate(${fx.toFixed(1)},${fy})"><rect class="ft-tap" x="${(FOLD_BOX - FOLD_TAP) / 2}" y="${o.layout === 'tidy' ? (FOLD_BOX - FOLD_TAP) / 2 : 3 + FOLD_BOX - FOLD_TAP}" width="${FOLD_TAP}" height="${FOLD_TAP}"/><rect width="${FOLD_BOX}" height="${FOLD_BOX}" rx="4"/><path d="M4 7.5h7"/><path class="ft-v" d="M7.5 4v7"/><text class="ft-count" x="19" y="11.5"></text></g>`
         : '';
     return `<g class="ft-g" data-id="${m.id}" data-parent="${m.parent}" data-order="${m.order}" transform="translate(${n.x.toFixed(1)},${n.y.toFixed(1)})"><g class="ft-in"><a class="${cls}" href="#o-${m.id}" data-id="${m.id}" aria-label="${esc(said)}"><rect class="ft-hit" x="-8" y="-12" width="${Math.ceil(20 + textWidth(words(m)))}" height="24"/>${((s) => `<rect class="ft-dot" x="${-s}" y="${-s}" width="${2 * s}" height="${2 * s}"/>`)(o.layout === 'tidy' ? 5 : 4.5)}${text}</a>${button}</g></g>`;
   });

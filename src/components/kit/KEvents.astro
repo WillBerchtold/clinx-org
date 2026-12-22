@@ -4,7 +4,8 @@
  * happened on the right. Rows, not boxes. A row holds what a table cell cannot: the kind of event,
  * up to two links (the place, the bill or the notice), the official words, short details, and a link
  * to the official page. A second event on the same day sits under the first, and the day is shown once
- * and still read out for each. The official words are a quotation, so the checks read them as the
+ * and still read out for each. The link to the official page says, for a screen reader, which event it
+ * belongs to, so forty of them in a list of links are not all one name. The official words are a quotation, so the checks read them as the
  * source's words and not the page's; a line in ClinX's words (`ours`) is a plain paragraph. The title
  * is the source's own title of the bill or the document, and is marked as quoted (`data-k-quoted`):
  * two bills may carry one title.
@@ -28,6 +29,9 @@ const dayOf = (iso: string): Date => {
 };
 const short = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'UTC' });
 const long = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const plain = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+/** The place, bill or notice an event is about (its kind where it names none), and its day. */
+const about = (e: Dated, day: Date): string => [...(e.links?.length ? e.links.map((l) => l.label) : [e.kind]), plain.format(day)].join(', ');
 for (const e of events) {
   must((e.links?.length ?? 0) <= 2, `${where}: an event takes two links at most beside its kind ("${e.kind}", ${e.day})`);
   must(e.say.trim() !== '' && e.official.href !== '', `${where}: every event has its official words and its official page (${e.kind}, ${e.day})`);
@@ -57,7 +61,7 @@ for (const e of events) {
               {e.ours ? <p class="k-event-say">{e.say}</p> : <blockquote class="k-event-say">{e.say}</blockquote>}
               <p class="k-event-more">
                 {e.more?.filter((part) => part !== '').map((part) => <span>{part}</span>)}
-                <a href={e.official.href}>{e.official.label}</a>
+                <a href={e.official.href}>{e.official.label}<span class="visually-hidden">, {about(e, date)}</span></a>
               </p>
             </div>
           </li>

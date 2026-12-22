@@ -1,0 +1,344 @@
+---
+/**
+ * The federal 340B bills of the 119th Congress as a whole. Page type: report (STANDARD.md): how many there
+ * are and how far they got, what the count leaves out, every bill in a searchable table with House and
+ * Senate twins side by side, what the bills would change, what does not end with a Congress, what comes
+ * after, the limits, the rules of the count, and the file.
+ * Every figure and every sentence that depends on the day comes from src/lib/congress-bills.ts.
+ */
+import KPage from '../../../components/kit/KPage.astro';
+import KHead from '../../../components/kit/KHead.astro';
+import KSection from '../../../components/kit/KSection.astro';
+import KNoted from '../../../components/kit/KNoted.astro';
+import KFilter from '../../../components/kit/KFilter.astro';
+import KTable from '../../../components/kit/KTable.astro';
+import KTagKey from '../../../components/kit/KTagKey.astro';
+import KDownloads from '../../../components/kit/KDownloads.astro';
+import KSideNav from '../../../components/kit/KSideNav.astro';
+import { BILLS_HOME, CONGRESS, billsPath, namedInWords } from '../../../lib/bills';
+import { FAMILY_HOME } from '../../../lib/bill-family';
+import {
+  CLOSE_TEXTS,
+  CONGRESS_119_CSV,
+  CONGRESS_119_PATH,
+  CONGRESS_ENDS,
+  CONGRESS_SESSION,
+  REACHES,
+  REACH_LABELS,
+  RULE_READ_ON,
+  RULE_SOURCES,
+  WORD_TOPICS,
+  closeTextsApart,
+  congressNow,
+  congressTable,
+  inBothChambers,
+  lawsAnd340B,
+  numbersOf,
+  unfinished,
+  withReach,
+  type CongressBill,
+  type Topic,
+} from '../../../lib/congress-bills';
+import { formatDate } from '../../../lib/data';
+import { calendarPath } from '../../../lib/calendar';
+import { count, facetValues, type Cell, type Lead, type Source, type Tag } from '../../../lib/kit';
+import { billEntries, billTagKey } from '../../../lib/kit-bills';
+import { LAWS_HOME, LAW_KINDS, getLaws } from '../../../lib/laws';
+import { numberWord, numberWordCap } from '../../../lib/site';
+
+const table = congressTable();
+const now = congressNow(table);
+const { bills, proposals, from: data } = table;
+const read = formatDate(table.retrieved);
+const end = formatDate(CONGRESS_ENDS);
+// If the bills table stops holding this Congress, the rows are a saved copy, and the source is the file of this page.
+const source: Source = table.saved ? { href: CONGRESS_119_CSV, label: 'A saved copy of the 340B bills table', date: read } : { href: '/data/#bills', label: 'The 340B bills table (bills.csv)', date: read };
+
+// ---- The headline: how many bills end, and how far all of them got ----
+const laws = withReach(table, 'law');
+const ending = unfinished(table);
+const voted = withReach(table, 'voted');
+const oneChamber = withReach(table, 'one');
+const sent = withReach(table, 'sent');
+const passedNone = laws.length > 0 && ['both', 'vetoed', 'one'].every((r) => withReach(table, r as (typeof REACHES)[number]).length === 0);
+const aside = lawsAnd340B(laws);
+const lead: Lead = {
+  main: { figure: `${ending.length} of ${bills.length}`, say: now.bills, source, calculated: true },
+  rest: [
+    { figure: count(laws.length), say: `became law${laws.length > 0 ? `: ${numbersOf(laws)}` : ''}.${aside && ` ${aside}`}`, source, calculated: true },
+    { figure: count(oneChamber.length), say: `passed one chamber and not the other.${passedNone && laws.length > 1 ? ` The ${numberWord(laws.length)} laws are the only bills that either chamber passed.` : ''}`, source, calculated: true },
+    { figure: count(voted.length), say: `got a committee vote and no vote of a chamber${voted.length === 1 ? `: ${voted[0]!.bill.bill}, on ${formatDate(voted[0]!.bill.latestActionDate)}` : voted.length > 1 ? `: ${numbersOf(voted)}` : ''}.`, source, calculated: true },
+    { figure: count(sent.length), say: 'went no further than being sent to a committee.', source, calculated: true },
+  ],
+};
+
+// ---- What the count leaves out: an idea that passed inside another law, and how few bills are about 340B ----
+const roles = (role: string): number => bills.filter((b) => b.bill.role === role).length;
+const PLAN_REPORT = /Medicare Part D pharmacy benefit manager/;
+const passedInside = laws.filter((b) => PLAN_REPORT.test(b.bill.summary));
+const askedToo = ending.filter((b) => PLAN_REPORT.test(b.bill.summary));
+const unread = roles('');
+// Laws whose final text no longer names the program, as the site's sentence on the bill says.
+const dropped = laws.filter((b) => /text that became law does not name the program/i.test(b.bill.summary));
+
+// ---- How far the bills got ----
+/** In a narrow cell a bill's number stays on one line. */
+const which = (list: readonly CongressBill[]): string => numbersOf(list).replace(/\. (?=\d)/g, '.\u00a0');
+const farRows = REACHES.filter((r) => withReach(table, r).length > 0).map((r) => {
+  const here = withReach(table, r);
+  return {
+    step: REACH_LABELS[r],
+    bills: count(here.length),
+    proposals: count(proposals.filter((p) => p.reach === r).length),
+    which: here.length <= 8 ? which(here) : 'In the table of every bill, below',
+  };
+});
+const pairs = inBothChambers(table);
+const byRecord = pairs.filter((p) => p.bills.some((b) => b.twins.some((t) => t.by === 'record')));
+
+// ---- Every bill ----
+const kinds = new Map(getLaws().kinds.map((k) => [k.kind, k.label]));
+const shownRoles = new Set<string>();
+const roleTag = (b: CongressBill): Tag => {
+  const label = b.bill.role ? data.roleLabels.get(b.bill.role)! : namedInWords(b.bill);
+  shownRoles.add(label);
+  return b.bill.role ? { label, tone: 'accent' } : { label };
+};
+const twinLine = (b: CongressBill): string =>
+  b.twins.map((t) => (t.by === 'record' ? `Identical to ${t.number}, says the official record.` : `Same title as ${t.number}.`)).join(' ');
+const lastStep = (b: CongressBill): Cell => {
+  const day = b.bill.latestActionDate ? formatDate(b.bill.latestActionDate) : '';
+  if (b.reach === 'law') return { text: REACH_LABELS.law, sub: [formatDate(b.bill.stageDate), b.bill.law].filter(Boolean).join(', ') };
+  if (b.reach === 'sent') return { text: REACH_LABELS.sent, sub: day };
+  const step = b.reach === 'voted' || b.reach === 'other' ? REACH_LABELS[b.reach] : b.bill.stage;
+  return { text: step, sub: `${day}: “${b.bill.latestAction}”` };
+};
+const billRows = bills.map((b) => ({
+  bill: { text: b.bill.bill, href: b.bill.billUrl, sub: b.bill.title, tag: roleTag(b) },
+  what: { text: b.bill.summary || 'Not read for this table yet.', ...(b.twins.length > 0 ? { sub: twinLine(b) } : {}) },
+  introduced: { text: formatDate(b.bill.introducedDate), sub: `by ${b.bill.sponsor}${b.bill.cosponsors ? `, with ${b.bill.cosponsors} ${b.bill.cosponsors === 1 ? 'cosponsor' : 'cosponsors'}` : ''}` },
+  last: lastStep(b),
+}));
+const tagKey = billTagKey(billEntries(bills.map((b) => b.bill), data, kinds), data).filter((k) => shownRoles.has(k.label));
+
+// ---- What the bills would change ----
+const GLOSS: Readonly<Record<Topic, string>> = {
+  'contract-pharmacy': 'terms a drug maker may set before it sends 340B drugs to an outside pharmacy',
+  'payer-nondiscrimination': 'whether an insurer may treat 340B drugs or pharmacies differently',
+  reporting: 'figures that someone must report or publish',
+  medicaid: 'how 340B drugs are handled in Medicaid',
+  'use-of-savings': 'what money from 340B may be spent on',
+  study: 'a study or a report on the program',
+  other: 'anything the other kinds do not cover',
+  'rebate-model': 'full price first, with the difference paid back later',
+  patient: 'whose prescriptions can be filled at the 340B price',
+};
+type Row = { id: string; label: string; gloss: string; has: (b: CongressBill) => boolean };
+const topicRows: Row[] = [
+  ...LAW_KINDS.map((k): Row => ({ id: k, label: k === 'other' ? 'Something else' : (kinds.get(k) ?? k), gloss: GLOSS[k], has: (b) => b.topics.includes(k) })),
+  ...WORD_TOPICS.map((t): Row => ({ id: t.topic, label: t.label, gloss: GLOSS[t.topic], has: (b) => b.topics.includes(t.topic) })),
+]
+  .map((r) => ({ r, n: bills.filter(r.has).length }))
+  .filter((x) => x.n > 0)
+  .sort((a, b) => b.n - a.n)
+  .map((x) => x.r);
+topicRows.push(
+  { id: 'mention', label: 'Names 340B in passing', gloss: 'no kind is given', has: (b) => b.bill.role === 'mention' },
+  { id: 'unread', label: 'Not read yet', gloss: 'counted by title alone where the title says enough', has: (b) => b.bill.role === '' },
+);
+const shownTopics = topicRows.filter((r) => bills.some(r.has));
+const changeRows = shownTopics.map((r) => {
+  const here = bills.filter(r.has);
+  return { topic: { text: r.label, sub: r.gloss }, bills: count(here.length), proposals: count(proposals.filter((p) => p.bills.some(r.has)).length), which: which(here) };
+});
+const facets = bills.map((b) => ({ topic: facetValues(...shownTopics.filter((r) => r.has(b)).map((r) => r.id)), far: b.reach }));
+
+const parts = [
+  { id: 'leaves-out', label: 'What the count leaves out' },
+  { id: 'how-far', label: 'How far the bills got' },
+  { id: 'every-bill', label: 'Every bill' },
+  { id: 'change', label: 'What they would change' },
+  { id: 'stays', label: 'What does not end' },
+  { id: 'after', label: 'What comes after' },
+  { id: 'limits', label: 'What this page cannot say' },
+  { id: 'how', label: 'How it was counted' },
+  { id: 'downloads', label: 'Downloads' },
+];
+---
+
+<KPage
+  type="report"
+  title={`340B bills of the ${CONGRESS_SESSION}: how far each one got`}
+  crumbs={[{ name: 'Bills', path: BILLS_HOME }, { name: CONGRESS_SESSION, path: CONGRESS_119_PATH }]}
+  description={`The ${bills.length} federal bills of the ${CONGRESS_SESSION} that touch the 340B drug program: what each would do, who introduced it, how far it got, and what the end of that Congress on ${end} means for it.`}
+>
+  <KHead
+    slot="head"
+    title={`How far each 340B bill got in the ${CONGRESS_SESSION}`}
+    trail={[{ label: 'ClinX', href: '/' }, { label: 'Bills', href: BILLS_HOME }, { label: CONGRESS_SESSION }]}
+    why={now.rule}
+    reader="340B managers, association staff and reporters"
+    use="use this page to look up a federal bill by name or number, see how far it got, and read what it would do."
+    updated={read}
+    source={source}
+    lead={lead}
+  />
+
+  <KSection id="leaves-out" title="What the count leaves out" point="A bill can end while its idea passes inside another law.">
+    <div class="k-prose">
+      {now.waiting && <p>{now.waiting}</p>}
+      {now.lag && <p>{now.lag}</p>}
+      {passedInside.length === 1 && askedToo.length > 0 && (
+        <p>
+          {passedInside[0]!.bill.bill}, the {passedInside[0]!.bill.title}, shows it. From 2028 it makes the firms that manage drug benefits for Medicare drug plans report, among other things, the 340B drugs for which they had an arrangement with a covered entity, the program's name for a hospital or clinic in it. {numberWordCap(askedToo.length)} other {askedToo.length === 1 ? 'bill' : 'bills'} here {askedToo.length === 1 ? 'asks' : 'ask'} for a report of that kind, and {askedToo.length === 1 ? 'is' : 'are'} counted as not law.
+        </p>
+      )}
+      {dropped.length > 0 && (
+        <p>
+          It can also go the other way. {numbersOf(dropped)} {dropped.length === 1 ? 'is' : 'are'} here because earlier versions named 340B. The text that became law does not.
+        </p>
+      )}
+      <p>
+        {(roles('main') + unread) * 2 < bills.length ? 'Most of the bills are not about 340B alone. ' : ''}{numberWordCap(roles('main'))} of the {bills.length} are about the program, {numberWord(roles('part'))} have a part on it, and {numberWord(roles('mention'))} name it in passing.{unread > 0 ? ` ${numberWordCap(unread)} ${unread === 1 ? 'has' : 'have'} not been read for this table yet.` : ''}
+      </p>
+      <p>
+        How far a bill got says nothing about its merits. This page counts steps and takes no side on any bill.
+      </p>
+    </div>
+  </KSection>
+
+  <KSection id="how-far" title="How far the bills got" point={`Congress often gets one idea as two bills, one in each chamber. Counted once, the ${bills.length} bills are ${proposals.length} proposals.`}>
+    <KTable
+      id="table-far"
+      title="Bills and proposals, by the furthest step"
+      columns={[
+        { key: 'step', label: 'Furthest step', kind: 'words' },
+        { key: 'bills', label: 'Bills' },
+        { key: 'proposals', label: 'Proposals', full: 'Bills, with a House bill and its Senate twin counted once' },
+        { key: 'which', label: 'Which', kind: 'words' },
+      ]}
+      width="narrow"
+      rows={farRows}
+      source={source}
+    >
+      <Fragment slot="note">
+        {pairs.length > 0 && `${numberWordCap(pairs.length)} ${pairs.length === 1 ? 'proposal stands' : 'proposals stand'} in both chambers. For ${numberWord(byRecord.length)} of them the official record calls the two bills identical. The rest are paired by title. `}
+      </Fragment>
+    </KTable>
+  </KSection>
+
+  <KSection id="every-bill" title="Every bill" point="The furthest along come first, then the bills about 340B itself. A House bill and its Senate twin stand together.">
+    <KFilter
+      list="bills-119-rows"
+      label="Find a bill"
+      placeholder="Name, number or sponsor"
+      things="bills"
+      selects={[
+        { key: 'topic', label: 'What it would change', all: 'Everything', options: shownTopics.map((r) => ({ value: r.id, label: r.label })) },
+        ...(farRows.length > 1 ? [{ key: 'far', label: 'How far it got', all: 'Any step', options: REACHES.filter((r) => withReach(table, r).length > 0).map((r) => ({ value: r, label: REACH_LABELS[r] })) }] : []),
+      ]}
+    />
+    <KTable
+      id="bills-119"
+      title={`The federal 340B bills of the ${CONGRESS_SESSION}`}
+      opens="A bill's number opens its official page."
+      columns={[
+        { key: 'bill', label: 'Bill', kind: 'words' },
+        { key: 'what', label: 'What it would do', kind: 'words', room: 'sentence' },
+        { key: 'introduced', label: 'Introduced', kind: 'words' },
+        { key: 'last', label: 'Furthest step', kind: 'words' },
+      ]}
+      rows={billRows}
+      facets={facets}
+      source={source}
+    >
+      <Fragment slot="note">
+        <KTagKey items={tagKey} />
+      </Fragment>
+    </KTable>
+  </KSection>
+
+  <KSection id="change" title="What the bills would change" point="A bill can stand in more than one row, so the rows add up to more than the number of bills.">
+    <KTable
+      id="table-change"
+      title="Bills and proposals, by what they would change"
+      columns={[
+        { key: 'topic', label: 'What it would change', kind: 'words' },
+        { key: 'bills', label: 'Bills' },
+        { key: 'proposals', label: 'Proposals' },
+        { key: 'which', label: 'Which', kind: 'words' },
+      ]}
+      width="narrow"
+      rows={changeRows}
+      source={source}
+    />
+  </KSection>
+
+  <KSection id="stays" title="What does not end">
+    <div class="k-prose">
+      <p>
+        The rule is about bills. A law does not end with the Congress that passed it. The 340B law itself stays{laws.length > 0 ? `, and so ${laws.length === 1 ? 'does the bill' : `do the ${numberWord(laws.length)} bills`} above that became law, apart from any part with its own end date, such as a year's funding` : ''}. The <a href={LAWS_HOME}>states' own 340B laws</a> stay too. <a href="/notices/">Rules and notices of federal agencies</a>, such as the one behind the <a href="/rebate-pilot/">340B rebate pilot</a>, are not bills, and neither are court cases. <a href={BILLS_HOME}>State bills</a> follow their own legislatures, and the <a href="/calendar/">calendar</a> shows their sessions.
+      </p>
+    </div>
+  </KSection>
+
+  <KSection id="after" title="What comes after">
+    <KNoted>
+      <p>
+        {now.next} Bills are numbered anew in each Congress, so an idea that returns gets a new number and starts at the first step. The same number can belong to another bill two years later. When you hear one, ask which Congress it is from.
+      </p>
+      <p>
+        This page stays with the {CONGRESS_SESSION}, and later bills are not added to it.{!table.saved && <> <a href={billsPath(CONGRESS)}>Bills in Congress</a> has each bill's passage on 340B and its full latest step.</>}
+      </p>
+      <Fragment slot="note">
+        On the rule: <a href={RULE_SOURCES.senate.href}>{RULE_SOURCES.senate.label}</a>; <a href={RULE_SOURCES.house.href}>{RULE_SOURCES.house.label}</a>; <a href={RULE_SOURCES.amendment.href}>{RULE_SOURCES.amendment.label}</a>; <a href={RULE_SOURCES.numbers.href}>{RULE_SOURCES.numbers.label}</a>{now.waiting && <>; <a href={RULE_SOURCES.signing.href}>{RULE_SOURCES.signing.label}</a></>}. Read {formatDate(RULE_READ_ON)}.
+      </Fragment>
+    </KNoted>
+  </KSection>
+
+  <KSection id="limits" title="What this page cannot say">
+    <div class="k-prose">
+      <p>
+        Our table keeps each bill's latest step. It holds no hearings, so a bill that had one is not marked here. A bill that would change 340B without naming it, or its section of federal law, may be missing.
+      </p>
+      <p>
+        The sentences on what a bill would do are ours, and short. Two bills with the same title can differ in places. Read the bill before you rely on either.
+      </p>
+    </div>
+  </KSection>
+
+  <KSection id="how" title="How it was counted">
+    <div class="k-prose">
+      <p>
+        The steps are read from the status files that the Government Publishing Office publishes for every bill{table.saved ? '' : ', and the table is refreshed daily'}. A committee vote counts from the day it is taken, before the committee files its report.
+      </p>
+      <p>
+        A House bill and a Senate bill are one proposal when the official record calls them identical, or when their titles match with the year left out.{closeTextsApart(table) && ` Bills with different titles are counted apart even where the texts are close, as with ${CLOSE_TEXTS.join(' and ')}. Counted by text, there would be fewer proposals.`} The kinds are the ones this site gives state laws. Two more rows go by words: “rebate model” or “paid back later by rebate”, and “definition of patient”, in a bill's title or in our sentence on it. The <a href="/methods/#congress-119">methods page</a> has the same rules.
+      </p>
+    </div>
+  </KSection>
+
+  <KDownloads
+    slot="downloads"
+    files={[{ href: CONGRESS_119_CSV, file: CONGRESS_119_CSV.replace('/data/', ''), holds: "the table on this page, with each bill's latest step in the official words, its twin and its official links", date: read, size: `${bills.length} rows` }]}
+  />
+
+  <KSideNav
+    slot="aside"
+    back={{ href: BILLS_HOME, label: 'Bills' }}
+    groups={[
+      { label: 'On this page', links: parts.map((p) => ({ href: `#${p.id}`, label: p.label })) },
+      {
+        label: 'Bills and laws',
+        links: [
+          { href: BILLS_HOME, label: 'All 340B bills' },
+          { href: billsPath(CONGRESS), label: 'Bills in Congress' },
+          { href: CONGRESS_119_PATH, label: `The ${CONGRESS_SESSION}`, current: true },
+          { href: calendarPath(CONGRESS), label: 'Congress’s 340B calendar' },
+          { href: FAMILY_HOME, label: 'Bill family tree' },
+          { href: LAWS_HOME, label: 'State laws' },
+        ],
+      },
+    ]}
+  />
+</KPage>

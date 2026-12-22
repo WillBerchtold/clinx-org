@@ -26,8 +26,8 @@ import {
   CHANGE_COLUMNS, changeCells, changeChoice, changeFacets, COUNT_TABLE_COLUMNS, countRows, eventCells, eventColumns, hrsaSource, kindChoice, kindFacets, NO_STATE_COLUMNS, noStateCells, NOT_ACTIVE_COLUMNS,
   notActiveCells, PROPOSED_COLUMNS, proposedCells, SITE_COLUMNS, siteCells, sitesSource,
 } from '../../lib/kit-areas';
-import { FUNDING_HOME } from '../../lib/hc-funding';
-import { RECORDS_PATH } from '../../lib/hc-records';
+import { CHANGES_NAME, CHANGES_PATH } from '../../lib/hc-area-changes';
+import { hcNeighbors } from '../../lib/hc-neighbors';
 import { HC_HOME, HC_NAME } from '../../lib/site';
 import { statePages } from '../../lib/state-pages';
 import type { Finding } from '../../lib/kit';
@@ -109,12 +109,7 @@ const side = [
   ...(own.length > 1 ? [{ label: `${name} on ClinX`, links: own.map((p) => ({ ...p, ...(p.href === areaPath(code) ? { current: true } : {}) })) }] : []),
   {
     label: HC_NAME,
-    links: [
-      { href: RECORDS_PATH, label: 'Records' },
-      { href: FUNDING_HOME, label: 'Funding' },
-      { href: AREAS_PATH, label: 'Shortage areas' },
-      { href: `${HC_HOME}medicare-medicaid/`, label: 'Medicare and Medicaid' },
-    ],
+    links: hcNeighbors('', { of: AREAS_PATH, pages: [{ href: CHANGES_PATH, label: CHANGES_NAME }] }),
   },
 ];
 const findDesignation = { things: 'designations', find: 'Search the list', hint: 'A name, a county, a type, an ID' };
@@ -124,7 +119,7 @@ const findDesignation = { things: 'designations', find: 'Search the list', hint:
   type="report"
   title={noState ? `${title}: shortage areas and health center sites` : `${name} shortage areas (HPSA, MUA) and health center sites`}
   crumbs={[{ name: HC_NAME, path: HC_HOME }, { name: 'Shortage areas', path: AREAS_PATH }, { name: title, path: areaPath(code) }]}
-  description={`${noState ? 'Rows with no state' : name} in HRSA’s files of ${when}: designated shortage areas and underserved areas, those HRSA proposes to withdraw, what HRSA’s own dates say happened in the 365 days before, and health center sites added.`}
+  description={`${noState ? 'Rows with no state' : name} in HRSA’s files of ${when}: designated shortage areas and underserved areas, those HRSA marks Proposed For Withdrawal, what HRSA’s own dates say happened in the 365 days before, and health center sites added.`}
 >
   <KHead
     slot="head"

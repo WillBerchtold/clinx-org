@@ -21,6 +21,7 @@ import { formatDate } from '../../../lib/data';
 import { BILLS_HOME, CONGRESS, billsPath, getBills, placeName, sessionsOf, statesWithBills, stepOf } from '../../../lib/bills';
 import { billEntries, billTagKey } from '../../../lib/kit-bills';
 import { FAMILY_HOME } from '../../../lib/bill-family';
+import { CONGRESS_119_PATH } from '../../../lib/congress-bills';
 import { calendarPath, getCalendar, placesWithEvents } from '../../../lib/calendar';
 import { LAWS_HOME, getLaws, lawsOf, lawsPath } from '../../../lib/laws';
 import { statePages } from '../../../lib/state-pages';
@@ -119,6 +120,7 @@ const side = [
     links: [
       { href: BILLS_HOME, label: 'All 340B bills' },
       ...(federal ? [] : [{ href: billsPath(CONGRESS), label: 'Bills in Congress' }]),
+      ...(federal ? [{ href: CONGRESS_119_PATH, label: 'The 119th Congress' }] : []),
       { href: FAMILY_HOME, label: 'Bill family tree' },
       { href: LAWS_HOME, label: 'State laws' },
     ],
@@ -183,7 +185,7 @@ const side = [
   <KSection id="states" title={federal ? 'Bills in the states' : 'Other states'}>
     <KNoted>
       <KAtlasMap svg={mapSvg} legend={[{ tone: 'has', label: 'Has a 340B bill' }, { tone: 'none', label: 'No bill listed' }]} rest="Point at a state to see how many bills name 340B there." cards={mapCards} />
-      <Fragment slot="note">Source: <a href={`${REPOSITORIES.bills}#what-works-today`}>the ClinX bills data</a>, read {read}.</Fragment>
+      <Fragment slot="note">Source: <a href={`${REPOSITORIES.bills}#what-works-today`}>the ClinX bills data</a>, read {read}. <a href={`${BILLS_HOME}#counts`}>Every state in a list</a>.</Fragment>
     </KNoted>
   </KSection>
 

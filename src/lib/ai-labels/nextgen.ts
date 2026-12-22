@@ -35,7 +35,11 @@ export const NEXTGEN: Label = {
       { doc: 'Business Associate Agreement (footer “October 2024”)', on: '2026-12-18' },
     ],
     rechecked: '2026-12-18',
-    log: [{ on: '2026-12-22', say: 'Corrected: after the 30 days to retrieve data, NextGen deletes what remains. Added: the only remedy under its warranty, and the 15 days, not 30, to cure unpaid, undisputed fees. And 1 smaller addition.' }],
+    log: [
+      { on: '2026-12-22', say: 'Corrected: after the 30 days to retrieve data, NextGen deletes what remains. Added: the only remedy under its warranty, and the 15 days, not 30, to cure unpaid, undisputed fees. And 1 smaller addition.' },
+      { on: '2026-12-22', say: 'Added how many health centers named NextGen for their record system in their 2025 report to HRSA.' },
+      { on: '2026-12-21', say: 'Reworded two lines on the Order Form. They said it is not public. They now say we have not read it.' },
+    ],
   },
   party: 'Your clinic',
   by: 'NextGen',

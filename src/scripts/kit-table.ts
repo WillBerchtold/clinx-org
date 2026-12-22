@@ -6,7 +6,9 @@
  * Markup: table[data-k-sortable]; a sortable heading carries data-k-sort="number" or "text" and
  * aria-sort; a cell may carry data-k-v, the number behind its text. Dates sort as numbers, so a column of
  * dates carries data-k-words="date" and its orders are named for dates. The headings become buttons. On a
- * phone, where a wide table is drawn as lines and has no heading row, one select does the same job.
+ * phone, where a wide table is drawn as lines and has no heading row, one select does the same job, and the
+ * buttons leave the keyboard's path: a control nobody can see takes no focus. Whether the heading row is
+ * drawn is read from the page, never from the window's width, so the rule can change in the stylesheet alone.
  */
 
 export {};
@@ -107,6 +109,21 @@ function enhance(table: HTMLTableElement, index: number): void {
   table.before(field);
   table.after(status);
   table.dataset['kSortReady'] = '';
+
+  // The stylesheet decides where the heading row is not drawn (it shrinks the row to a pixel). The figure's
+  // box changes whenever that happens, by the window's width or by the table's own.
+  const head = table.tHead!;
+  const reach = (): void => {
+    const box = head.getBoundingClientRect();
+    const drawnRow = box.width > 1 && box.height > 1;
+    for (const c of columns) {
+      const button = c.th.querySelector('button');
+      if (drawnRow) button?.removeAttribute('tabindex');
+      else button?.setAttribute('tabindex', '-1');
+    }
+  };
+  reach();
+  new ResizeObserver(reach).observe(figure);
 }
 
 document.querySelectorAll<HTMLTableElement>('table[data-k-sortable]:not([data-k-sort-ready])').forEach(enhance);

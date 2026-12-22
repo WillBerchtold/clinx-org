@@ -1,11 +1,26 @@
 import { describe, expect, it } from 'vitest';
 import { GROUP_IDS, REGISTRY_READ_ON, REPORTING_GROUPS, STATES, STATE_REGISTRY, stateName, statesFile, statesFileText, statesInGroup, statesWith, tileMapSvg } from '../src/lib/states';
+import { reportingLaws } from '../src/lib/reporting-laws';
+import dataPage from '../src/pages/data/index.astro?raw';
+import assistantTools from '../src/lib/assistant-tools.ts?raw';
 
 describe('states', () => {
   it('lists the 50 states and the District of Columbia once each', () => {
     expect(STATES.length).toBe(51);
     expect(new Set(STATES.map((s) => s.code)).size).toBe(51);
     expect(new Set(STATES.map((s) => s.name)).size).toBe(51);
+  });
+  it('names the states with a reporting law that the list of reporting states leaves out, wherever the list is described', () => {
+    const withLaw = [...new Set(reportingLaws().map((l) => l.state))];
+    const left = withLaw.filter((code) => !(code in STATE_REGISTRY)).sort();
+    expect(left).toEqual(['CA', 'VA']);
+    expect(Object.keys(STATE_REGISTRY).filter((code) => !withLaw.includes(code))).toEqual([]);
+    expect(Object.keys(STATE_REGISTRY).length).toBe(11);
+    expect(withLaw.length).toBe(13);
+    for (const text of [statesFileText('https://clinx.org'), dataPage, assistantTools]) {
+      expect(text).toMatch(/Eleven of the 13 states/);
+      expect(text).toContain('California and Virginia are left out');
+    }
   });
   it('gives no two states the same tile', () => {
     expect(new Set(STATES.map((s) => `${s.col},${s.row}`)).size).toBe(51);
@@ -35,8 +50,8 @@ describe('states', () => {
     expect(id.status).toBe('live');
     expect(id.href).toBe('/scorecard/id/');
     expect(id.visibility).toBe('totals');
-    expect(id.stands).toContain('Before November 15');
-    expect(id.stands).not.toMatch(/by November 15/);
+    expect(id.stands).toContain('Before 15 November');
+    expect(id.stands).not.toMatch(/by 15 November/);
     expect(id.sources?.map((x) => x.href)).toEqual([
       'https://legislature.idaho.gov/statutesrules/idstat/Title41/T41CH3/SECT41-351/',
       'https://idaho-sco-central-registry-documents.s3.us-gov-west-1.amazonaws.com/340B+Program+Reports/CY2025+340B+Program+Report.pdf',
@@ -88,7 +103,7 @@ describe('kinds of reporting', () => {
     expect(STATE_REGISTRY['ME']!.stands).toContain("post each hospital's report");
     expect(STATE_REGISTRY['ME']!.stands).toContain('summarizes what the hospitals sent');
     expect(STATE_REGISTRY['IN']!.stands).not.toMatch(/public report/);
-    expect(STATE_REGISTRY['IL']!.stands).toContain('August 1, 2027');
+    expect(STATE_REGISTRY['IL']!.stands).toContain('1 August 2027');
     expect(STATE_REGISTRY['IL']!.stands).toContain('a reading of the dates');
     expect(STATE_REGISTRY['WA']!.publicNow).toContain('not a report under this law');
   });

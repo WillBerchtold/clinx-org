@@ -20,8 +20,8 @@ import StaleNote from '../../../components/hc/StaleNote.astro';
 import { atlasMapSvg } from '../../../lib/atlas-map';
 import { AREAS_PATH, areaPath, changesSentence, day, getIndex, getState, nameOf, NO_STATE, NO_STATE_SECTION, num, retiredSentence, retiredSites, SERIES, SERIES_INFO, STALE_SINCE, stateCodes } from '../../../lib/hc-areas';
 import { COUNT_TABLE_COLUMNS, countRows, EVENT_COLUMNS, eventCountRows, hrsaSource, STATE_COLUMNS, stateRows } from '../../../lib/kit-areas';
-import { FUNDING_HOME } from '../../../lib/hc-funding';
-import { RECORDS_PATH } from '../../../lib/hc-records';
+import { CHANGES_NAME, CHANGES_PATH } from '../../../lib/hc-area-changes';
+import { hcNeighbors } from '../../../lib/hc-neighbors';
 import { HC_HOME, HC_NAME } from '../../../lib/site';
 
 const index = getIndex();
@@ -72,12 +72,7 @@ const side = [
   },
   {
     label: HC_NAME,
-    links: [
-      { href: RECORDS_PATH, label: 'Records' },
-      { href: FUNDING_HOME, label: 'Funding' },
-      { href: AREAS_PATH, label: 'Shortage areas', current: true },
-      { href: `${HC_HOME}medicare-medicaid/`, label: 'Medicare and Medicaid' },
-    ],
+    links: hcNeighbors(AREAS_PATH, { of: AREAS_PATH, pages: [{ href: CHANGES_PATH, label: CHANGES_NAME }] }),
   },
 ];
 ---
@@ -86,7 +81,7 @@ const side = [
   type="hub"
   title="Shortage areas and health center sites"
   crumbs={[{ name: HC_NAME, path: HC_HOME }, { name: 'Shortage areas', path: AREAS_PATH }]}
-  description={`HRSA’s shortage area designations, underserved areas and health center sites by state, as of its files of ${when}, with the designations HRSA proposes to withdraw and what its own dates say happened in the last 365 days.`}
+  description={`HRSA’s shortage area designations, underserved areas and health center sites by state, as of its files of ${when}, with the designations HRSA marks Proposed For Withdrawal and what its own dates say happened in the last 365 days.`}
 >
   <KHead
     slot="head"
@@ -102,14 +97,14 @@ const side = [
   </KHead>
 
   <KSplit id="states-heading" title="Pick a state">
-    <p slot="say">Select a state on the map, or a name in the table under it. Each page lists every designation HRSA proposes to withdraw and every one its dates touch in the last 365 days.</p>
+    <p slot="say">Select a state on the map, or a name in the table under it. Each page lists every designation HRSA marks Proposed For Withdrawal and every one its dates touch in the last 365 days. <a href={CHANGES_PATH}>What a withdrawal means for a health center</a> has a page of its own.</p>
     <KNoted>
       <KAtlasMap svg={mapSvg} legend={[{ tone: 'has', label: 'Has a page. Select it to open it' }]} rest={`${num(onMap.length)} states and territories are in HRSA’s files, and each has a page.`} cards={cards} />
       <Fragment slot="note">Source: <a href={source.href}>{source.label}</a>, {source.date}.</Fragment>
     </KNoted>
   </KSplit>
 
-  <KSection id="states-list" title="The states as a table" point="The large figure is the number of designations with the status Designated and that state as primary state. Under it is the number HRSA marks Proposed For Withdrawal. HRSA writes the code XX where a row gives no state, and those rows are the last line of the list.">
+  <KSection id="states-list" title="The states as a table" point="The large figure is the number of designations with the status Designated and that state as primary state. Under it is the number marked Proposed For Withdrawal. HRSA writes the code XX where a row gives no state, and those rows are the last line of the list.">
     <KFilter list="states-table-rows" label="Find a state or territory" placeholder="A name or a two-letter code" things="rows" />
     <KTable id="states-table" title="Designated, and under it proposed for withdrawal, by state and territory" columns={STATE_COLUMNS} rows={stateRows()} source={source} sorted={{ key: 'name', dir: 'ascending' }}>
       <Fragment slot="note">The page of each state also counts Withdrawn designations and the rows HRSA publishes for each count. </Fragment>

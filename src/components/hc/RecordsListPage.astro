@@ -19,9 +19,7 @@ import KNoted from '../kit/KNoted.astro';
 import KAtlasMap from '../kit/KAtlasMap.astro';
 import KDownloads from '../kit/KDownloads.astro';
 import KSideNav from '../kit/KSideNav.astro';
-import { AREAS_PATH } from '../../lib/hc-areas';
 import { COST_FROM, WITHHELD_WORDS, costYears } from '../../lib/hc-cost-tables';
-import { FUNDING_HOME } from '../../lib/hc-funding';
 import {
   DOWNLOADS,
   RECORDS_PATH,
@@ -40,8 +38,12 @@ import {
   statePath,
 } from '../../lib/hc-records';
 import { recordsMapCards, recordsMapKey, recordsMapSvg } from '../../lib/hc-records-map';
-import { SYSTEMS_LIST, SYSTEMS_NAME, SYSTEMS_PATH, share } from '../../lib/hc-systems';
+import { ZIPS_PATH } from '../../lib/hc-zips';
+import { CARE_LIST } from '../../lib/hc-care';
+import { PEERS_PATH } from '../../lib/hc-peers';
+import { SYSTEMS_LIST, share } from '../../lib/hc-systems';
 import { centersFile, coverageFile, linesFile } from '../../lib/kit-records';
+import { hcNeighbors } from '../../lib/hc-neighbors';
 import { HC_HOME, HC_NAME, numberWord, numberWordCap } from '../../lib/site';
 
 const source = recordsSource();
@@ -127,7 +129,7 @@ const downloads = [
     why="Every federally funded health center reports to HRSA each year in the Uniform Data System: who its patients are, what services it gave, its staff, costs and revenue. Here each health center has one page for each year, line by line in HRSA's own words, and every value has the address of its cell."
     reader="Health center finance, grants and operations staff, and the state associations that work with health centers,"
     use={`use this page to open a health center's reports. ClinX has them for ${num(rows.length)} health centers in ${places}, ${span}.`}
-    updated={refreshDay(book.report_last_refreshed)}
+    updated={dayOf(latest)}
     source={bookSource}
   />
 
@@ -193,10 +195,10 @@ const downloads = [
         A page is one health center's report for one year. It opens with the health center's total patients and visits, where HRSA published them, each from one cell of the report. Then come the tables of the report in HRSA's order, with HRSA's line and column titles, then the health center's sites and its patients by ZIP code. A year switch near the head of each page opens the other years.
       </p>
       <p>
-        A value is printed as HRSA published it. Where HRSA withholds a cell, the cell says so in words, with the reason HRSA gives. For many health centers HRSA withholds whole tables of staffing, cost and revenue, and the page says so above its tables. No health center is ranked or compared with another.
+        A value is printed as HRSA published it. Where HRSA withholds a cell, the cell says so in words, with the reason HRSA gives. For many health centers HRSA withholds whole tables of staffing, cost and revenue, and the page says so above its tables. No health center is ranked, and no report page compares two. The <a href={PEERS_PATH}>peers page</a> sets one beside the others like it, by one written rule.
       </p>
       <p>
-        One answer of every report is also gathered in one list: <a href={SYSTEMS_LIST}>the electronic record system each health center named</a>.
+        Some answers of every report are also gathered in two lists: <a href={CARE_LIST}>the care each health center reported</a> and <a href={SYSTEMS_LIST}>the electronic record system each one named</a>. The ZIP code rows of every report can be read the other way around: <a href={ZIPS_PATH}>type a ZIP code and see which health centers reported patients from it</a>.
       </p>
     </div>
   </KSection>
@@ -232,7 +234,7 @@ const downloads = [
   <KSection id="source" title="Source">
     <div class="k-prose">
       <p>
-        The reports are HRSA's Uniform Data System workbooks, which HRSA publishes as one large workbook a year. Counts here are counts of rows in those files on the day each was retrieved.{earlierSentence} In all, {num(reports)} reports are shown.
+        The reports are HRSA's Uniform Data System workbooks, which HRSA publishes as one large workbook a year. Counts here are counts of rows in those files on the day each was retrieved. HRSA says it last refreshed the {latest} file on {refreshDay(book.report_last_refreshed)}.{earlierSentence} In all, {num(reports)} reports are shown.
       </p>
       <p>{book.reads === 'two_reads' ? 'Two separate programs read every cell of each workbook, and they agreed on every cell.' : 'The workbooks were read by one program.'}</p>
     </div>
@@ -259,13 +261,7 @@ const downloads = [
       },
       {
         label: HC_NAME,
-        links: [
-          { href: RECORDS_PATH, label: 'Records', current: true },
-          { href: SYSTEMS_PATH, label: SYSTEMS_NAME },
-          { href: FUNDING_HOME, label: 'Funding' },
-          { href: AREAS_PATH, label: 'Shortage areas' },
-          { href: `${HC_HOME}medicare-medicaid/`, label: 'Medicare and Medicaid' },
-        ],
+        links: hcNeighbors(RECORDS_PATH),
       },
     ]}
   />

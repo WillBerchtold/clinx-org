@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseEvents, type CalendarData, type CalendarEvent, type EventKind } from '../src/lib/calendar';
 import { BUILD_DAY, nextDue, reportWords, reportYear, reportYearMapSvg } from '../src/lib/report-year';
-import { statesWith } from '../src/lib/states';
+import { lastDay, reportingLaws } from '../src/lib/reporting-laws';
 
 const modules = import.meta.glob('../src/data/bills/340b-events.json', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 const real = parseEvents(Object.values(modules)[0]!);
@@ -74,10 +74,13 @@ describe('the twelve months of reports', () => {
     expect(year.months[2]!.year).toBe('');
   });
 
-  it('names every reporting state with no due day in the twelve months', () => {
-    const reporting = [...statesWith('live'), ...statesWith('law')].map((s) => s.code);
+  it('names every state with a reporting law and no due day in the twelve months, with what its law says', () => {
+    const reporting = [...new Set(reportingLaws().map((l) => l.state))];
     const shown = new Set(year.states.map((s) => s.code));
     expect(year.without.map((s) => s.code).sort()).toEqual(reporting.filter((c) => !shown.has(c)).sort());
+    // A law that names a day is never said to have none, even where the calendar has no row for it.
+    expect(year.without.find((s) => s.code === 'ID')!.when).toBe('before 1 April 2027');
+    expect(year.without.find((s) => s.code === 'CO')!.when).toBe('no day in the act');
   });
 
   it('draws one lit mark for each state and month, and does not draw a code over a state whose code sits off it', () => {
@@ -92,6 +95,19 @@ describe('the twelve months of reports', () => {
 });
 
 describe('the twelve months of the real calendar table', () => {
+  it('holds the day of every reporting law that names one, for the filers and for the body that reports next', () => {
+    // The two calendars a reader can subscribe to must agree: the 340B calendar and the reporting laws' due dates.
+    // Compared by month and day, so a table whose year has turned still passes.
+    const held = new Set(real.events.filter((e) => e.kind === 'report due').map((e) => `${e.place} ${e.day.slice(5)}`));
+    for (const law of reportingLaws()) {
+      for (const rule of [law.due, law.next.rule]) {
+        if (rule === null || rule.kind === 'open') continue;
+        const day = rule.kind === 'once' ? rule.day : `2027-${String(rule.month).padStart(2, '0')}-${String(rule.day).padStart(2, '0')}`;
+        expect(held.has(`${law.state} ${lastDay(rule, day).slice(5)}`), `${law.id}: ${rule.words}`).toBe(true);
+      }
+    }
+  });
+
   it('takes every date from a report due row of the table, as the table writes it', () => {
     const year = reportYear(real);
     const rows = new Map(real.events.filter((e) => e.kind === 'report due').map((e) => [`${e.place} ${e.day}`, e]));

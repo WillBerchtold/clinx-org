@@ -601,6 +601,97 @@
       "text": "The Scorecard, Idaho's page and the open list of reporting states said covered entities in Idaho and in Indiana report by April 1 each year. They say before April 1, as both laws do.",
       "source": "src/lib/states.ts (ID and IN stands); the text it replaces, git show origin/main:src/lib/states.ts",
       "check": "origin/main's ID stands says 'report by April 1 each year' and its IN stands 'Reports are due to the Department of Health by April 1 each year'. The saved law texts say 'Before April 1 of each year' (Idaho HB 136, Idaho Code 41-351(2); Indiana SB 118, IC 16-40-6-3(a)). The stands text is printed on /scorecard/, on /scorecard/id/ and in where_it_stands of 340b-reporting-states.json."
+    },
+    {
+      "id": "C95",
+      "page": "/corrections/",
+      "text": "The calendar and the Scorecard said that Idaho, Indiana and Washington have a reporting law and no due day on the calendar in the next 12 months. Each of the three laws names a day. The same list left out California and Virginia, which also have reporting laws. Covered entities report before 1 April in Idaho and Indiana, and by 1 April in Washington. The calendar now holds those days, and the days Idaho’s and Indiana’s state reports are due. Four states have no day on it, and the page says why for each: California, Colorado, Maine and Virginia.",
+      "source": "Report due dates and penalties, with the words of each law (/scorecard/reporting-laws/); the text it replaces, git show origin/main",
+      "check": "origin/main's events.csv has no 'report due' row for ID, IN or WA, and ReportYear.astro named them as states with no due day. At this head the table holds 2027-03-31 (ID, IN), 2027-04-01 (WA) and 2027-11-14 (the state reports of ID and IN), each with the law's words. tests/report-year.test.ts holds the calendar to every day the reporting laws name. origin/main's list is built from the 11 states of STATE_REGISTRY, which leaves out California and Virginia."
+    },
+    {
+      "id": "C96",
+      "page": "/corrections/",
+      "text": "The page counted a proposed rule on Medicare Advantage and Part D for 2028 among the documents open for comment, but its deadline was not under Dates ahead. The document had not been sorted, so the three groups that open the page added up to one less than the total. The document has been read: it mentions 340B once, on Medicare drug price negotiation. Its deadline, 19 January 2027, is under Dates ahead, and so is every other comment deadline still open.",
+      "source": "Federal Register, 91 FR 76314 (https://www.federalregister.gov/documents/2026/11/25/2026-23960/medicare-program-contract-year-2028-policy-and-technical-changes-to-the-medicare-advantage-program); the text it replaces, git show origin/main",
+      "check": "origin/main: 39 documents, 12 main, 15 part, 11 mention and fr-2026-23960 with no role; openForComment counts it, Dates ahead did not. At this head its role is mention, its summary says 340B is named once, comments_close is 2027-01-19, and the page lists it under Dates ahead."
+    },
+    {
+      "id": "C97",
+      "page": "/corrections/",
+      "text": "The table of sources gave a trial’s two scores for how often a note held a significant inaccuracy, 2.7 and 2.8, in the wrong order: it named Nabla first, and Nabla’s is 2.8. The text above the table and Nabla’s label had them right. The table’s short name for another trial, and Abridge’s label, placed that trial in Wisconsin only. The table gives 2.8 for Nabla and 2.7 for DAX Copilot. The other trial took place in clinics in Wisconsin and Illinois, and both places say so.",
+      "source": "Lukac et al., NEJM AI, 2025, results and Table 3 (https://pmc.ncbi.nlm.nih.gov/articles/PMC12768499/); the text it replaces, git show origin/main",
+      "check": "The paper's results: DAX 2.7 (95% CI 2.4 to 3.0), Nabla 2.8 (95% CI 2.6 to 3.0). origin/main's src/lib/ai-front.ts Q1 has 'averaged 2.7 and 2.8' after naming Nabla first. The other trial is Afshar et al., PMC12858090, Study setting: ambulatory clinics in Wisconsin and Illinois."
+    },
+    {
+      "id": "C89",
+      "page": "/corrections/",
+      "text": "The nine labels and the page on who pays said that we recheck every maker’s documents each month. The labels are new, and no monthly recheck had been done yet. They say that we will recheck every maker’s documents each month.",
+      "source": "Methods, how the AI tool labels are made (/methods/); the text it replaces, git show origin/main",
+      "check": "origin/main's src/components/ai/Upkeep.astro: 'We recheck every maker's documents each month.' The labels carry their first reading, of December 2026. Methods already said 'will recheck'."
+    },
+    {
+      "id": "C90",
+      "page": "/corrections/",
+      "text": "The description that search engines show said the page compares 13 state laws. It says the page compares the 340B reporting laws of 13 states. There are 14 laws, because Illinois has two.",
+      "source": "The reporting laws, by state (/laws/reporting/); the text it replaces, git show origin/main",
+      "check": "origin/main's description: 'The 13 state laws that have 340B covered entities report'. The laws table has 14 rows of the kind reporting in 13 states; Illinois has HB 2371 and HB 4327."
+    },
+    {
+      "id": "C91",
+      "page": "/corrections/",
+      "text": "The page described 340b-reporting-states.json, and the file described itself, as the states with a 340B reporting law. It holds 11 of the 13. The page on AI assistants said the same of its reporting_states tool. All say 11 of the 13, and that California and Virginia are left out because neither law has the reports posted.",
+      "source": "Report due dates and penalties, which lists all 13 states (/scorecard/reporting-laws/); the text it replaces, git show origin/main",
+      "check": "STATE_REGISTRY has 11 states, the reporting laws 13; California and Virginia are the two not in the file (tests/states.test.ts). origin/main's src/lib/assistant-tools.ts line 39 has the same words. Neither law has the reports posted: Virginia's go to two committee chairs (Item 291, UUUUU.2), and California makes total revenue figures public on request."
+    },
+    {
+      "id": "C92",
+      "page": "/corrections/",
+      "text": "The page said that every table can be downloaded from the Data page, and that an AI assistant can read the same tables. Most tables can be downloaded there. A few files are on the page they belong to, such as the links between bills, and some tables have no download. An assistant can read many of the tables, not all.",
+      "source": "The Data page (/data/); the text it replaces, git show origin/main",
+      "check": "/data/340b-bill-links.csv is offered on /bills/family/ and not on /data/. The registry history and Reporting laws compared have no download."
+    },
+    {
+      "id": "C93",
+      "page": "/corrections/",
+      "text": "The page said that where a site turns programs away, Claude opens the page in a browser and reads it. A person opens the page in a browser and saves it, or the page is left unread and ClinX says so.",
+      "source": "Methods, how ClinX fetches public files (/methods/#fetching); the text it replaces, git show origin/main",
+      "check": "origin/main's src/pages/methods/index.astro has the old sentence; the new one stands in the section How ClinX fetches public files."
+    },
+    {
+      "id": "C94",
+      "page": "/corrections/",
+      "text": "The page called its latest counts today’s, such as the arrangements in force and the arrangements for each pharmacy. They are the counts for 1 November 2026. The page gives the month or the day, 1 November 2026.",
+      "source": "Registry history (/registry/); the text it replaces, git show origin/main",
+      "check": "The last day of the history file is 1 November 2026, from the export of 23 November 2026 (monthLong(last)). origin/main says 'in force today', '7.5 today' and '46% today'. The chart's last step, the narrow map and the map's own label said Today; they give the month."
+    },
+    {
+      "id": "C86",
+      "page": "/corrections/",
+      "text": "The sentences on six bills left out parts of them: that H.R. 10937 and H.R. 9599 act on rebate models, that H.R. 5256 defines a patient and would override state and local laws on 340B, that S. 5244 covers child sites, that H.R. 8840 orders reports to Congress, and that H.R. 10770 makes an exception for state-run AIDS drug assistance programs. Each sentence says so, and so does the 340B rebate pilot’s page where it names H.R. 10770. “What it covers” follows the texts too: Medicaid is added to H.R. 10937, H.R. 9599 and S. 5244, reporting to H.R. 3222, and a study to H.R. 5256 and H.R. 8840.",
+      "source": "the texts of the bills from the Government Publishing Office (BILLS-119hr10937ih, hr9599ih, hr5256ih, s5244is, hr8840ih, hr10770ih, hr3222ih); src/data/bills/340b-bills.json, summary and kinds",
+      "check": "Read in the bill texts on 22 December 2026: H.R. 10937 section 3(e) ends the rebate pilot and section 3(c) has Medicaid claims checked; H.R. 9599 new section 1150D(a) and (n); H.R. 5256 sections 2(a) and 18; S. 5244 sections 6 and 9; H.R. 8840 section 324; H.R. 10770 section 2(a). The sentences they replace: git show origin/main:src/data/bills/340b-bills.json."
+    },
+    {
+      "id": "C87",
+      "page": "/corrections/",
+      "text": "The sentence on H.R. 7148, the Consolidated Appropriations Act, 2026, said that a Medicare Part D pharmacy benefit manager has to report a list of 340B drugs, and did not say when that starts. It says from 2028. The law sets the report for plan years that begin on or after 1 January 2028.",
+      "source": "BILLS-119hr7148enr, new section 1860D-12(h); src/data/bills/340b-bills.json, summary of us-119-hr7148",
+      "check": "The enrolled text: for plan years beginning on or after January 1, 2028. The sentence it replaces: git show origin/main:src/data/bills/340b-bills.json."
+    },
+    {
+      "id": "C88",
+      "page": "/corrections/",
+      "text": "H.R. 9504 was described as introduced, and the page did not say so, though a committee had since voted for a substitute text. It says that it describes the bill as introduced, and that the substitute text has not been read here.",
+      "source": "BILLS-119hr9504ih; src/data/bills/340b-bills.json, summary, latest_action and text_version of us-119-hr9504",
+      "check": "latest_action, 1 July 2026: Ordered to be Reported in the Nature of a Substitute; text_version Introduced in House. The sentence it replaces: git show origin/main:src/data/bills/340b-bills.json."
+    },
+    {
+      "id": "C98",
+      "page": "/corrections/",
+      "text": "The foot of every page, and the Scorecard card on the home page, gave one day for all filings: retrieved 12 December 2026. They say that the latest filing was retrieved that day. Others were retrieved earlier, from 11 November 2026 on.",
+      "source": "src/data/dataset/filings.csv, retrieved column (the filings download on /data/); the text it replaces, git show origin/main:src/layouts/Base.astro",
+      "check": "origin/main's Base.astro and Scorecard.astro print one day, dataDate, the latest of the filings' retrieved days. In filings.csv the days run from 11 November 2026 (Rhode Island) to that latest day."
     }
   ]
 }

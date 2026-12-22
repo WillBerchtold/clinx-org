@@ -3,8 +3,11 @@
  * The side panel of a page inside a section (rubric D3, S3): the way back, the sibling choices (other
  * states, other years, the other pieces), and the parts of this page. On a narrow window it follows the content,
  * and KPage draws the parts again as a bar that stays at the top (KParts).
+ * A group that shares its name with a list in the footer ("Health centers") says for a screen reader that it
+ * is this section's, so no two landmarks of a page have one name.
  */
 import Arrow from '../Arrow.astro';
+import { FOOT_LISTS } from '../../lib/nav';
 
 interface Group {
   label: string;
@@ -16,13 +19,14 @@ interface Props {
   groups: readonly Group[];
 }
 const { back, groups } = Astro.props;
+const nameOf = (label: string): string => (FOOT_LISTS.includes(label) ? `${label}, this section` : label);
 ---
 
 <aside class="k-side" aria-label="In this section" data-k-part="side">
   <a class="k-back" href={back.href}><Arrow />{back.label}</a>
   {
     groups.map((g) => (
-      <nav class="k-side-group" aria-label={g.label} data-k-parts={g.links.length > 0 && g.links.every((l) => l.href.startsWith('#')) ? '' : undefined}>
+      <nav class="k-side-group" aria-label={nameOf(g.label)} data-k-parts={g.links.length > 0 && g.links.every((l) => l.href.startsWith('#')) ? '' : undefined}>
         <p class="k-label">{g.label}</p>
         <ul>
           {g.links.map((l) => <li><a href={l.href} aria-current={l.current ? 'page' : undefined}>{l.label}</a></li>)}

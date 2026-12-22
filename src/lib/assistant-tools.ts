@@ -36,7 +36,7 @@ export const TOOL_LINES: Readonly<Record<string, string>> = {
   find_notices: 'Federal rules, proposed rules and notices since January 2025 that name 340B, and which of them are open for comment.',
   get_notice: 'One rule or notice: the agency, what it does about 340B, the days it sets and its Federal Register page.',
   calendar: 'The dated steps of bills, the days a state report is due, hearings, session dates and federal dates, for a state or a stretch of days.',
-  reporting_states: 'The states whose law requires 340B reports, grouped by what the public can see of them.',
+  reporting_states: 'Eleven of the 13 states whose law requires 340B reports, grouped by what the public can see of them. California and Virginia are left out, because neither law has the reports posted.',
   find_filings: 'The reports that covered entities and states have filed, by state, year, name or 340B ID.',
   get_filing: 'One filed report, line by line as filed, with the official file it was read from.',
   state_overview: 'The laws, bills, filed reports and next dates for one state, for Congress or for the federal agencies.',
@@ -48,7 +48,7 @@ export const TOOL_LINES: Readonly<Record<string, string>> = {
   medicare_health_center_rate: 'Medicare’s national per-visit rate for health centers by year, with CMS’s own words for each rate and the area factors for Rhode Island and Massachusetts.',
   get_health_center_cost_report: 'One Rhode Island or Massachusetts health center’s Medicare cost reports, each figure as filed, and how each report is tied to the health center.',
   state_medicaid_health_center_payment: 'How a state’s Medicaid program pays health centers, field by field, given only where a field is confirmed against a saved copy of the state’s own document.',
-  about_the_data: 'What the data holds, where each part comes from, when each part was last read, and the licence.',
+  about_the_data: 'What the data holds, where each part comes from, when each part was last read, and the license.',
 };
 
 /** The one lookup that is about every table, so it sits in neither group. */

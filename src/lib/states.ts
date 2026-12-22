@@ -131,17 +131,17 @@ export const STATE_REGISTRY: Readonly<Record<string, StateEntry>> = {
     summary: 'Calendar year 2025',
     visibility: 'posted',
     publicNow: "Each covered entity's own report for calendar year 2025, as a PDF on the state's Form RIOAG-340B, with every schedule.",
-    stands: "Rhode Island's law has each covered entity report by April 1 each year to the Governor, the Speaker of the House, the Senate President and the Auditor General. The Auditor General posts each report on its website.",
+    stands: "Rhode Island's law has each covered entity report by 1 April each year to the Governor, the Speaker of the House, the Senate President and the Auditor General. The Auditor General posts each report on its website.",
     sources: [{ label: 'R.I. Gen. Laws 5-19.3', href: 'https://webserver.rilegislature.gov/PublicLaws/law25/law25288.htm' }],
   },
   CO: {
     status: 'law',
     reportPosted: false,
     readOn: FIRST_ROUND,
-    mapNote: 'No 340B figure is known to be public. The first figures were due to the state on July 1, 2026.',
+    mapNote: 'No 340B figure is known to be public. The first figures were due to the state on 1 July 2026.',
     group: 'not-posted-yet',
     visibility: 'unconfirmed',
-    publicNow: 'No 340B figure is known to be public. The first figures were due to the state on July 1, 2026, for fiscal year 2024. Whether the state will print them for each hospital has not been confirmed.',
+    publicNow: 'No 340B figure is known to be public. The first figures were due to the state on 1 July 2026, for fiscal year 2024. Whether the state will print them for each hospital has not been confirmed.',
     stands: "Hospitals add 340B figures to the community benefit report they send the Department of Health Care Policy and Financing each year, under a law passed in 2025. The figures are the hospital's 340B costs at market rates, its 340B purchase costs, its savings, and a description of how the savings are used. The department publishes a report on community benefit each year. Whether that report will show the 340B figures for each hospital is not yet confirmed.",
     sources: [
       { label: 'Senate Bill 25-071', href: 'https://content.leg.colorado.gov/sites/default/files/2025a_071_signed.pdf' },
@@ -152,11 +152,11 @@ export const STATE_REGISTRY: Readonly<Record<string, StateEntry>> = {
     status: 'law',
     reportPosted: false,
     readOn: '2026-11-15',
-    mapNote: 'Nothing yet. The first yearly report is due no later than October 1, 2027.',
+    mapNote: 'Nothing yet. The first yearly report is due no later than 1 October 2027.',
     group: 'state-totals',
     visibility: 'planned',
-    publicNow: 'Nothing yet. The first yearly report of the figures added together is due no later than October 1, 2027.',
-    stands: "From July 1, 2026, covered entities report each year to the state's hospital trade association on their use of contract pharmacies. The law has the association post a yearly report of the figures added together, the first no later than October 1, 2027.",
+    publicNow: 'Nothing yet. The first yearly report of the figures added together is due no later than 1 October 2027.',
+    stands: "From 1 July 2026, covered entities report each year to the state's hospital trade association on their use of contract pharmacies. The law has the association post a yearly report of the figures added together, the first no later than 1 October 2027.",
     sources: [{ label: 'HRS 481N-6', href: 'https://data.capitol.hawaii.gov/hrscurrent/Vol11_Ch0476-0490/HRS0481N/HRS_0481N-0006.htm' }],
   },
   ID: {
@@ -169,7 +169,7 @@ export const STATE_REGISTRY: Readonly<Record<string, StateEntry>> = {
     summary: "2025 data · statewide totals, from the state's report",
     visibility: 'totals',
     publicNow: "The State Controller's report for 2025, with the figures of all covered entities added together. It gives no figure for any one entity.",
-    stands: "Idaho's law has covered entities report before April 1 each year and keeps those filings confidential. Before November 15 each year the State Controller publishes a report of the figures added together. What is public is that report.",
+    stands: "Idaho's law has covered entities report before 1 April each year and keeps those filings confidential. Before 15 November each year the State Controller publishes a report of the figures added together. What is public is that report.",
     sources: [
       { label: 'Idaho Code 41-351', href: 'https://legislature.idaho.gov/statutesrules/idstat/Title41/T41CH3/SECT41-351/' },
       { label: "The State Controller's report (PDF)", href: 'https://idaho-sco-central-registry-documents.s3.us-gov-west-1.amazonaws.com/340B+Program+Reports/CY2025+340B+Program+Report.pdf' },
@@ -180,12 +180,12 @@ export const STATE_REGISTRY: Readonly<Record<string, StateEntry>> = {
     status: 'law',
     reportPosted: false,
     readOn: FIRST_ROUND,
-    mapNote: 'Nothing is public yet. The first reports can be expected by August 1, 2027.',
+    mapNote: 'Nothing is public yet. The first reports can be expected by 1 August 2027.',
     group: 'not-posted-yet',
     visibility: 'none',
-    publicNow: 'Nothing is public yet. The first reports to the General Assembly can be expected by August 1, 2027.',
+    publicNow: 'Nothing is public yet. The first reports to the General Assembly can be expected by 1 August 2027.',
     stands:
-      'Covered entities report to the General Assembly "On or before August 1, 2026 and each August 1 thereafter", under Section 20 of the act. The act was signed on August 7, 2026, after that first date, so the first reports can be expected by August 1, 2027. That is a reading of the dates; the act does not say it. Hospitals with fewer than 100 beds, critical access hospitals, safety-net hospitals and grantees start in 2029. Section 25 adds a report on 340B in Medicaid, which the Medicaid department makes by January 1, 2028.',
+      'Covered entities report to the General Assembly "On or before August 1, 2026 and each August 1 thereafter", under Section 20 of the act. The act was signed on 7 August 2026, after that first date, so the first reports can be expected by 1 August 2027. That is a reading of the dates; the act does not say it. Hospitals with fewer than 100 beds, critical access hospitals, safety-net hospitals and grantees start in 2029. Section 25 adds a report on 340B in Medicaid, which the Medicaid department makes by 1 January 2028.',
     sources: [{ label: 'Public Act 104-0758', href: 'https://www.ilga.gov/Legislation/PublicActs/View/104-0758' }],
   },
   IN: {
@@ -196,8 +196,8 @@ export const STATE_REGISTRY: Readonly<Record<string, StateEntry>> = {
     group: 'state-totals',
     visibility: 'totals',
     publicNow:
-      "The Department of Health's annual 340B report, dated November 15, 2026, for calendar year 2025. It gives the figures of the reporting entities added together and names none. It is on the department's page, read on December 16, 2026. ClinX has not checked its figures and does not show them yet.",
-    stands: "Reports are due to the Department of Health before April 1 each year, for the calendar year before. The law has the department publish a yearly report of the figures added together. It has published one, dated November 15, 2026.",
+      "The Department of Health's annual 340B report, dated 15 November 2026, for calendar year 2025. It gives the figures of the reporting entities added together and names none. It is on the department's page, read on 16 December 2026. ClinX has not checked its figures and does not show them yet.",
+    stands: "Reports are due to the Department of Health before 1 April each year, for the calendar year before. The law has the department publish a yearly report of the figures added together. It has published one, dated 15 November 2026.",
     sources: [
       { label: 'IC 16-40-6 (Senate Bill 118, 2025)', href: 'https://iga.in.gov/pdf-documents/124/2025/senate/bills/SB0118/SB0118.05.ENRH.pdf' },
       { label: "The department's report (PDF)", href: 'https://www.in.gov/health/cshcr/files/IDOH%20340B%20Report%20FINAL%2011-15-26.pdf' },
@@ -214,7 +214,7 @@ export const STATE_REGISTRY: Readonly<Record<string, StateEntry>> = {
     summary: "Fiscal year 2024 · statewide totals and drug lists, from the state's report",
     visibility: 'totals',
     publicNow:
-      "The Maine Health Data Organization's first annual 340B report, dated April 2, 2026, for fiscal year 2024. It gives four totals for the 27 hospitals added together, a list of the most costly drugs and a list of the most frequently dispensed drugs, and each hospital's own description of how it uses the program. Its tables name no hospital, though a drug row with a hospital count of 1 gives one hospital's figures for that drug. One hospital's own description also gives dollar figures, such as the free care it gave. ClinX shows the totals and both lists, and lists the hospitals' descriptions without copying them.",
+      "The Maine Health Data Organization's first annual 340B report, dated 2 April 2026, for fiscal year 2024. It gives four totals for the 27 hospitals added together, a list of the most costly drugs and a list of the most frequently dispensed drugs, and each hospital's own description of how it uses the program. Its tables name no hospital, though a drug row with a hospital count of 1 gives one hospital's figures for that drug. One hospital's own description also gives dollar figures, such as the free care it gave. ClinX shows the totals and both lists, and lists the hospitals' descriptions without copying them.",
     stands: "Hospitals report each year to the Maine Health Data Organization. The law has the organization post each hospital's report, and also produce and post a report that summarizes what the hospitals sent.",
     sources: [
       { label: '22 M.R.S. 1728', href: 'https://legislature.maine.gov/statutes/22/title22sec1728.html' },
@@ -230,7 +230,7 @@ export const STATE_REGISTRY: Readonly<Record<string, StateEntry>> = {
     href: '/scorecard/mn/',
     summary: "2024 data and 2023 data · one figure per entity, from the state's reports",
     visibility: 'named',
-    publicNow: "The Department of Health's report to the legislature, with one net 340B revenue figure for each entity it names, and a table of statewide totals. ClinX shows two years: the report for 2024 data and the earlier one, of November 25, 2024, for 2023 data.",
+    publicNow: "The Department of Health's report to the legislature, with one net 340B revenue figure for each entity it names, and a table of statewide totals. ClinX shows two years: the report for 2024 data and the earlier one, of 25 November 2024, for 2023 data.",
     stands: "Minnesota's law has the Department of Health collect data from covered entities each year, keeps the data the entities send nonpublic, and has the department send a yearly report to the chairs and ranking minority members of the legislative committees on health care finance and policy. The law does not say the report is posted. In practice, the department posts the report on its website, where ClinX found both years' reports; each prints one net 340B revenue figure for each entity it names.",
     sources: [
       { label: 'Minn. Stat. 62J.461', href: 'https://www.revisor.mn.gov/statutes/cite/62J.461' },
@@ -248,8 +248,8 @@ export const STATE_REGISTRY: Readonly<Record<string, StateEntry>> = {
     summary: 'Calendar year 2025 · 241 workbooks',
     visibility: 'posted',
     publicNow:
-      "Since October 1, 2026 the Department of Health has posted each covered entity's report: 241 Excel workbooks for calendar year 2025, on the department's template. A workbook prints a 340B ID and no name, so ClinX names each filer as HRSA does.",
-    stands: 'Covered entities report to the Department of Health by July 1 each year, starting in 2026. The law tells the department to post what is reported on its website, and it has.',
+      "Since 1 October 2026 the Department of Health has posted each covered entity's report: 241 Excel workbooks for calendar year 2025, on the department's template. A workbook prints a 340B ID and no name, so ClinX names each filer as HRSA does.",
+    stands: 'Covered entities report to the Department of Health by 1 July each year, starting in 2026. The law tells the department to post what is reported on its website, and it has.',
     sources: [
       { label: 'Ohio Revised Code 3701.88', href: 'https://codes.ohio.gov/ohio-revised-code/section-3701.88' },
       { label: "The department's collection of the reports", href: 'https://collection.cloudinary.com/stateofohio/c28ef875c34349e6d43fb68257a0d06d' },
@@ -265,7 +265,7 @@ export const STATE_REGISTRY: Readonly<Record<string, StateEntry>> = {
     summary: 'Fiscal year 2025 · marked draft by the state',
     visibility: 'posted',
     publicNow: "Each hospital's one-page financial detail for fiscal year 2025, marked draft by the state, and a free-text narrative beside it.",
-    stands: "Vermont's law asks hospitals to report. Health centers and other clinics in the 340B program are not covered by it. Hospitals report to the Green Mountain Care Board by January 31 each year, and the Board posts each hospital's report.",
+    stands: "Vermont's law asks hospitals to report. Health centers and other clinics in the 340B program are not covered by it. Hospitals report to the Green Mountain Care Board by 31 January each year, and the Board posts each hospital's report.",
     sources: [
       { label: '18 V.S.A. 9406', href: 'https://legislature.vermont.gov/statutes/section/18/221/09406' },
       { label: "The Board's list of the reports", href: 'https://gmcboard.vermont.gov/node/24841' },
@@ -281,12 +281,12 @@ export const STATE_REGISTRY: Readonly<Record<string, StateEntry>> = {
     status: 'law',
     reportPosted: false,
     readOn: FIRST_ROUND,
-    mapNote: 'No report under the law yet. The law took effect on June 11, 2026.',
+    mapNote: 'No report under the law yet. The law took effect on 11 June 2026.',
     group: 'not-posted-yet',
     visibility: 'partial',
     publicNow:
       "No report under the law yet. In December 2024 the Health Care Authority published a survey report by type of provider, from 109 answers out of 500. It is a sample, so it gives no state totals, and it was not a report under this law.",
-    stands: "Federally qualified health centers and hospitals report to the Health Care Authority by April 1 after each fiscal year, under a law that took effect on June 11, 2026. The authority's yearly report is to show some items for each filer and the rest by type of filer.",
+    stands: "Federally qualified health centers and hospitals report to the Health Care Authority by 1 April after each fiscal year, under a law that took effect on 11 June 2026. The authority's yearly report is to show some items for each filer and the rest by type of filer.",
     sources: [{ label: 'Chapter 227, Laws of 2026', href: 'https://lawfilesext.leg.wa.gov/biennium/2025-26/Pdf/Bills/Session%20Laws/Senate/5981-S2.SL.pdf' }],
   },
 };
@@ -333,12 +333,13 @@ export interface StatesFile {
 
 /**
  * The open file /data/340b-reporting-states.json, written from the registry so the facts are typed once.
- * Only states with a reporting law are listed, in the order of their kind of reporting and then A to Z.
+ * Only states with a reporting law and an entry in the registry are listed, in the order of their kind of
+ * reporting and then A to Z. tests/states.test.ts holds the counts and the two names to the laws' own list.
  */
 export function statesFile(siteUrl: string): StatesFile {
   return {
     about:
-      'The states with a 340B reporting law, grouped by what each state makes public, with what is public today and where to read it. state_report_posted says whether the state has posted a report under its law; on_clinx says whether the Scorecard holds its figures. read_on is the day the state\'s sources were last read.',
+      'Eleven of the 13 states with a 340B reporting law, grouped by what each state makes public, with what is public today and where to read it. California and Virginia are left out, because neither law has the reports posted. state_report_posted says whether the state has posted a report under its law; on_clinx says whether the Scorecard holds its figures. read_on is the day the state\'s sources were last read.',
     updated: REGISTRY_READ_ON,
     groups: REPORTING_GROUPS.map((g) => ({ id: g.id, label: g.label, description: g.description })),
     states: REPORTING_GROUPS.flatMap((g) =>

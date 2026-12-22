@@ -5,7 +5,7 @@
  * In plain words: HRSA lists the areas it designates as short of health workers (primary care,
  * dental health, mental health) and the areas and populations it calls medically underserved, and
  * every health center site. This file reads ClinX's dated copy of those lists for the pages: the
- * counts of one state, the designations HRSA proposes to withdraw, what HRSA's own dates say
+ * counts of one state, the designations HRSA marks Proposed For Withdrawal, what HRSA's own dates say
  * happened in the 365 days before the copy, the sites added in the same window, and the changes
  * between ClinX's copies. A score, a status and a date are HRSA's text and are printed as published.
  * Nothing here ranks a state, adds one count to another or says why something changed.

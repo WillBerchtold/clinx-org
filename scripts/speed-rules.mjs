@@ -91,7 +91,7 @@ export const AHEAD_MARK = '[data-fetch-ahead]';
 export const BUDGET_DEFAULT = { kb: 70, requests: 9 };
 export const BUDGETS = {
   '/': { kb: 55, requests: 9 }, // main 60 KB, 8 files; this build 43 KB, 8 files
-  '/about/': { kb: 40, requests: 10 }, // main 29 KB, 7 files; this build 30 KB, 9 files
+  '/about/': { kb: 45, requests: 10 }, // main 29 KB, 7 files; this build 30 KB, 9 files; the menu and the footer gain a link with each new page (22 December 2026)
   '/ai/': { kb: 170, requests: 16 }, // the section's front page holds its answers, the grid of states and every source with no script
   '/ai/*/': { kb: 165, requests: 11 }, // the policy guide is one page so that it prints as one handout, sources and all, with no script: 151 KB; the investigation is 58 KB
   '/ai/*/*/': { kb: 90, requests: 10 }, // a tool's label holds the sentences of its contracts and its record, so none waits on a script (Greenway's 84 KB with nine contracts side by side and the corrections of 22 December 2026); the Texas answer 22 KB
@@ -99,24 +99,25 @@ export const BUDGETS = {
   '/bills/*/': { kb: 380, requests: 12 }, // main 314 KB, 9 files; this build 315 KB, 11 files
   '/calendar/': { kb: 190, requests: 11 }, // main 156 KB, 8 files; this build 157 KB, 10 files
   '/calendar/*/': { kb: 160, requests: 10 }, // main 126 KB, 7 files; this build 126 KB, 9 files
-  '/contact/': { kb: 25, requests: 9 }, // main 17 KB, 7 files; this build 17 KB, 8 files
-  '/contact/*/': { kb: 20, requests: 8 }, // main 16 KB, 6 files; this build 16 KB, 7 files
-  '/corrections/': { kb: 130, requests: 8 }, // 112 KB on 21 December 2026; it grows with every entry
-  '/data/': { kb: 170, requests: 10 }, // main 140 KB, 7 files; this build 141 KB, 9 files
+  '/contact/': { kb: 28, requests: 9 }, // main 17 KB, 7 files; this build 17 KB, 8 files; the menu and the footer gain a link with each new page (22 December 2026)
+  '/contact/*/': { kb: 25, requests: 8 }, // main 16 KB, 6 files; this build 16 KB, 7 files; the menu and the footer gain a link with each new page (22 December 2026)
+  '/corrections/': { kb: 190, requests: 8 }, // 150 KB with 137 entries on 22 December 2026; it grows with every entry
+  '/data/': { kb: 200, requests: 10 }, // main 140 KB, 7 files; this build 141 KB, 9 files; every table to download is listed here, with its columns and its fingerprint
   '/data/*/': { kb: 45, requests: 10 }, // main 34 KB, 7 files; this build 34 KB, 9 files
-  '/health-centers/': { kb: 43, requests: 8 }, // seven parts and the files behind each: 38 KB, 7 files
+  '/health-centers/': { kb: 52, requests: 8 }, // seven parts and the files behind each: 38 KB, 7 files; three more parts, and the menu and the footer gain a link with each new page (22 December 2026)
   '/health-centers/*/': { kb: 390, requests: 12 }, // the records index is the largest: 374 KB, 12 files, 57 KB as sent; each of its 1,377 names says whether its cost table is withheld, for the choice beside the search box
   '/health-centers/*/*/': { kb: 1100, requests: 13 }, // main 916 KB, 10 files; this build 917 KB, 12 files
+  '/health-centers/*/centers/': { kb: 1250, requests: 13 }, // every health center in one list that reads whole with no script: 1,356 rows of six figures for the care each reported, 1130 KB, 100 KB as sent; the list of record systems 931 KB
   '/health-centers/*/*/*/': { kb: 970, requests: 10 }, // main 800 KB, 7 files; this build 800 KB, 9 files
   '/laws/': { kb: 90, requests: 10 }, // 74 KB: the drawn map is 30 KB of it, and the table of the states reads with no script
   '/laws/*/': { kb: 110, requests: 10 }, // 91 KB for the kind with the most laws, a state's page is up to 70 KB: the drawn map is 30 KB of each
   '/methods/': { kb: 370, requests: 9 }, // main 303 KB, 6 files; this build 304 KB, 8 files
   '/notices/': { kb: 140, requests: 10 }, // main 111 KB, 7 files; this build 111 KB, 9 files
   '/preview/*/': { kb: 170, requests: 16 }, // main 125 KB, 12 files; this build 134 KB, 15 files
-  '/preview/*/*/': { kb: 55, requests: 11 }, // main 44 KB, 7 files; this build 45 KB, 10 files
+  '/preview/*/*/': { kb: 65, requests: 11 }, // main 44 KB, 7 files; this build 45 KB, 10 files; the menu and the footer gain a link with each new page (22 December 2026)
   '/preview/*/*/*/': { kb: 30, requests: 10 }, // main 22 KB, 6 files; this build 22 KB, 9 files
-  '/privacy/': { kb: 30, requests: 8 }, // main 21 KB, 5 files; this build 22 KB, 7 files
-  '/products/': { kb: 20, requests: 9 }, // main 15 KB, 6 files; this build 16 KB, 8 files
+  '/privacy/': { kb: 35, requests: 8 }, // main 21 KB, 5 files; this build 22 KB, 7 files; the menu and the footer gain a link with each new page (22 December 2026)
+  '/products/': { kb: 25, requests: 9 }, // main 15 KB, 6 files; this build 16 KB, 8 files; the menu and the footer gain a link with each new page (22 December 2026)
   '/rebate-pilot/': { kb: 50, requests: 9 }, // main 39 KB, 6 files; this build 40 KB, 8 files
   '/registry/': { kb: 750, requests: 9 }, // main 621 KB, 6 files; this build 621 KB, 8 files
   '/scorecard/': { kb: 220, requests: 13 }, // main 167 KB, 10 files; this build 176 KB, 12 files
@@ -127,8 +128,8 @@ export const BUDGETS = {
   '/scorecard/*/*/drugs/': { kb: 1150, requests: 12 }, // before the kit 926 KB, 8 files; on the kit 1048 KB, 11 files: the rows' filter, the sorting and the sum of the rows shown are three small scripts, not one
   '/scorecard/*/drugs/': { kb: 3050, requests: 11 }, // before the kit 2543 KB, 8 files; on the kit 2104 KB, 10 files, for the same reason
   '/search/': { kb: 85, requests: 9 }, // 70 KB: its list of pages, read with no script, grows with every section
-  '/sponsors/': { kb: 24, requests: 8 }, // 20 KB, much of it the site's menu, which gains a line with each new page
-  '/terms/': { kb: 30, requests: 8 }, // main 24 KB, 5 files; this build 25 KB, 7 files
+  '/sponsors/': { kb: 25, requests: 8 }, // main 16 KB, 5 files; this build 17 KB, 7 files; 20 KB now, because the menu and the footer gain a link with each page
+  '/terms/': { kb: 35, requests: 8 }, // main 24 KB, 5 files; this build 25 KB, 7 files; the menu and the footer gain a link with each new page (22 December 2026)
   '/tools/': { kb: 30, requests: 8 }, // main 16 KB, 5 files; this build 23 KB, 7 files
   '/tools/*/': { kb: 40, requests: 10 }, // main 33 KB, 8 files; this build 33 KB, 9 files
   '/writing/': { kb: 25, requests: 8 }, // main 20 KB, 5 files; this build 20 KB, 7 files

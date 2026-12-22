@@ -52,6 +52,8 @@ export interface Bill {
   latestActionDate: string;
   /** The latest step, in the legislature's own words. */
   latestAction: string;
+  /** The bills the official record calls identical to this one, by number, or none. */
+  sameAs: readonly string[];
   /** The law it became, where the record gives a number. */
   law: string;
   billUrl: string;
@@ -119,6 +121,7 @@ export function parseBills(json: string): BillsData {
       failedVote: text(r, 'failed_vote'),
       latestActionDate: text(r, 'latest_action_date'),
       latestAction: text(r, 'latest_action'),
+      sameAs: text(r, 'same_as').split(/[;,]\s*/).filter((n) => n !== ''),
       law: text(r, 'law'),
       billUrl: text(r, 'bill_url'),
       textVersion: text(r, 'text_version'),

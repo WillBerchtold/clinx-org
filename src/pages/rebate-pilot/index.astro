@@ -20,6 +20,7 @@ import KActions from '../../components/kit/KActions.astro';
 import KSideNav from '../../components/kit/KSideNav.astro';
 import { formatDate } from '../../lib/data';
 import { CONGRESS, billHref, getBills } from '../../lib/bills';
+import { ABOUT_REBATES } from '../../lib/congress-bills';
 import { byMonth, calendarFilePath, calendarPath, eventsOf, getCalendar } from '../../lib/calendar';
 import { datedEvents } from '../../lib/kit-calendar';
 import { AGENCIES, NOTICES_HOME, PILOT_NOTICE, getNotices, noticeHref, typeLabel } from '../../lib/notices';
@@ -45,7 +46,10 @@ const dates = federal.filter((e) => e.noticeId === PILOT_NOTICE);
 // Other rules and notices with a date on the pilot's start day.
 const sameDay = [...new Set(federal.filter((e) => e.day === notice.effective && e.noticeId !== PILOT_NOTICE).map((e) => e.noticeId))].map(need);
 // Bills in Congress whose title names the rebate model.
-const bills = getBills().bills.filter((b) => b.place === CONGRESS && /rebate model/i.test(b.title));
+const inCongress = getBills().bills.filter((b) => b.place === CONGRESS);
+const bills = inCongress.filter((b) => /rebate model/i.test(b.title));
+// The other bills that the Congress page counts under rebate models.
+const wider = inCongress.filter((b) => !bills.includes(b) && ABOUT_REBATES.test(b.summary));
 const drugCount = SELECTED_DRUGS.reduce((n, group) => n + group.drugs.length, 0);
 const clock = [
   { days: 90, what: 'Notice a drug maker’s plan must give covered entities before it starts, with instructions for registering on its data platform.' },
@@ -184,6 +188,20 @@ const drugSource = { href: DRUG_LIST.url, label: `CMS, ${DRUG_LIST.name}`, date:
             In Congress, <a href={billHref(bill)}>{bill.bill}, the {bill.title}</a>, was introduced on {formatDate(bill.introducedDate)}. {bill.summary.replace(/^Would /, 'It would ')}
           </p>
         ))
+      }
+      {
+        wider.length > 0 && (
+          <p>
+            Other bills in Congress would also act on rebates in 340B:{' '}
+            {wider.map((bill, i) => (
+              <>
+                {i === 0 ? '' : i === wider.length - 1 ? ' and ' : ', '}
+                <a href={billHref(bill)}>{bill.bill}, the {bill.title}</a>{i === wider.length - 1 ? '.' : ''}
+              </>
+            ))}
+            The page of each says what it would do and where it stands.
+          </p>
+        )
       }
     </div>
   </KSection>

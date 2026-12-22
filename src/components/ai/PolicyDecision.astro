@@ -3,7 +3,8 @@
  * One decision of the guide, always in the same order: the question, the two rules side by side with what
  * each costs and its wording, what the law says, what we suggest, what is not settled, and one step deeper
  * the exact words of every source. Law is set in ink on a ruled list with its citation. Our suggestion is
- * on a tinted panel that says it is ours. What is not settled has a broken edge.
+ * on a tinted panel that says it is ours. What is not settled has a broken edge. The same three headings stand
+ * in every decision, so each part names its decision for a screen reader.
  */
 import KMore from '../kit/KMore.astro';
 import PolicyBar from './PolicyBar.astro';
@@ -68,8 +69,8 @@ const since = (f: Fact): string => (!f.from ? '' : f.from > READ_ON ? `From ${da
     </section>
   )}
 
-  <section class="pg-law" aria-labelledby={`${id}-law`}>
-    <h3 id={`${id}-law`}><i aria-hidden="true" />What the law says</h3>
+  <section class="pg-law" aria-label={`What the law says: ${d.name}`}>
+    <h3><i aria-hidden="true" />What the law says</h3>
     <div>
       {d.silent && <p class="pg-silent">{d.silent}</p>}
       {d.law.map((g) => (
@@ -90,8 +91,8 @@ const since = (f: Fact): string => (!f.from ? '' : f.from > READ_ON ? `From ${da
   </section>
 
   <div class="pg-after">
-    <section class="pg-suggest" aria-labelledby={`${id}-we`}>
-      <h3 id={`${id}-we`}>What we suggest</h3>
+    <section class="pg-suggest" aria-label={`What we suggest: ${d.name}`}>
+      <h3>What we suggest</h3>
       {d.advice.map((p) => <p>{p}</p>)}
       {d.why.length > 0 && (
         <ul aria-label="What this leans on">
@@ -100,8 +101,8 @@ const since = (f: Fact): string => (!f.from ? '' : f.from > READ_ON ? `From ${da
       )}
       {d.see?.map((s) => <p class="pg-see"><a href={s.href}>{s.label}</a></p>)}
     </section>
-    <section class="pg-open" aria-labelledby={`${id}-open`}>
-      <h3 id={`${id}-open`}>Not settled</h3>
+    <section class="pg-open" aria-label={`Not settled: ${d.name}`}>
+      <h3>Not settled</h3>
       <ul>{d.open.map((p) => <li>{p}</li>)}</ul>
     </section>
   </div>

@@ -560,7 +560,6 @@ svg.rx-narrow {
 .sh-sub {
   fill: var(--ink);
   font-variant-numeric: tabular-nums;
-  opacity: 0.8;
 }
 .sh-tile.b1 .sh-rect { fill: var(--rx-h1); }
 .sh-tile.b2 .sh-rect { fill: var(--rx-h2); }
@@ -661,7 +660,7 @@ svg.rx-narrow {
   font-weight: 700;
 }
 .lm-sub {
-  fill: var(--muted);
+  fill: var(--ink);
   font-variant-numeric: tabular-nums;
 }
 .lm-tile:has(.ly2021, .ly2022, .ly2023, .ly2024) .lm-code,
@@ -1022,7 +1021,7 @@ svg.rx-narrow {
 .la-after { fill: var(--rx-shade); }
 .la-base { stroke: var(--muted); stroke-width: 1; opacity: 0.6; }
 .la-zero { stroke: var(--rx-2); stroke-width: 2; }
-.la-zero-text { fill: var(--rx-2); font-weight: 650; }
+.la-zero-text { fill: var(--ink); font-weight: 650; }
 .la-side { fill: var(--muted); letter-spacing: 0.02em; }
 .la-state {
   fill: none;
@@ -1092,7 +1091,7 @@ svg.rx-narrow {
 .oi { fill: color-mix(in oklab, var(--rx-2) 72%, var(--bg)); background: color-mix(in oklab, var(--rx-2) 72%, var(--bg)); }
 .oo { fill: color-mix(in oklab, var(--rx-2) 32%, var(--bg)); background: color-mix(in oklab, var(--rx-2) 32%, var(--bg)); }
 .rx-cohort-key { align-items: center; }
-.rx-cohort-strip { display: inline-flex; gap: 2px; }
+.rx-cohort-strip { display: inline-flex; flex-wrap: wrap; gap: 2px; }
 .rx-ck { display: inline-block; width: 12px; height: 12px; border-radius: 2px; }
 .rx-cohort-note { margin-top: var(--s3); max-width: 46rem; }
 .rx-layer { transition: opacity 0.15s var(--ease); }
@@ -1156,11 +1155,11 @@ svg.rx-narrow {
   background: var(--surface);
   box-shadow: 0 12px 32px -16px rgb(0 0 0 / 0.35);
   pointer-events: auto;
-  transition: opacity 0.3s var(--ease);
+  transition: border-color 0.3s var(--ease);
 }
-.rx-story-on .rx-story-step { opacity: 0.55; }
+/* The step in play is marked by its edge; the words of the others keep their full strength. */
+.rx-story-on .rx-story-step:not(.is-on) { border-left-color: var(--line); }
 .rx-story-step:first-child { margin-top: 10vh; }
-.rx-story-on .rx-story-step.is-on { opacity: 1; }
 /* The last card needs only to reach the line where it lights; after it, the chart's key follows at once. */
 .rx-story .rx-story-step:last-child { margin-bottom: 0; }
 .rx-story-year { margin: 0 0 var(--s1); font-weight: 750; color: var(--rx-1); letter-spacing: 0.01em; }
@@ -1211,6 +1210,10 @@ svg.rx-narrow {
   .rx-story-map .rx-range { flex-basis: 9rem; }
   .rx-story-map .rx-map-year { margin-bottom: var(--s1); font-size: 1.5rem; }
   .rx-story-map .rx-share-key { gap: var(--s1) var(--s3); font-size: var(--text-xs); }
+}
+/* In a very short window (a page at 400%) a pinned chart would cover its own steps. */
+@media (max-height: 30rem) {
+  .rx-story-pin { position: static; }
 }
 /* Bands above the step's year are dimmed (only once the script sets data-upto). */
 [data-upto="0"] .rx-layer.ck1, [data-upto="0"] .rx-layer.ck2, [data-upto="0"] .rx-layer.ck3, [data-upto="0"] .rx-layer.ck4, [data-upto="0"] .rx-layer.ck5, [data-upto="0"] .rx-layer.ck6, [data-upto="0"] .rx-layer.ck7, [data-upto="0"] .rx-layer.ck8, [data-upto="0"] .rx-layer.ck9, [data-upto="0"] .rx-layer.ck10, [data-upto="0"] .rx-layer.ck11, [data-upto="0"] .rx-layer.ck12, [data-upto="0"] .rx-layer.ck13, [data-upto="0"] .rx-layer.ck14, [data-upto="0"] .rx-layer.ck15, [data-upto="0"] .rx-layer.ck16 { opacity: 0.1; }

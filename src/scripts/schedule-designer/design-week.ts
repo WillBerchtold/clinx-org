@@ -421,9 +421,16 @@ function seePicked(): void {
   else if (at.top < frame.top + edge) scroller.scrollTop -= frame.top + edge - at.top;
 }
 
+/** The height the short guide takes above the strip, with the gap under it. Nothing once it is put away. */
+function guideHeight(): number {
+  const guide = byId('sd-how');
+  return guide.hidden ? 0 : guide.offsetHeight + (parseFloat(getComputedStyle(guide).marginBottom) || 0);
+}
+
 /**
  * On a phone, sets the page so the strip with Look, Add and Erase is at the upper edge of the
- * screen and the week is right under it. The frame is sized for exactly that.
+ * screen, under the short guide while that is open, and the week is right under it. The frame is
+ * sized for exactly that.
  */
 export function sitWeek(): void {
   if (!window.matchMedia(PHONE).matches || app.full || host.hidden) return;
@@ -431,7 +438,7 @@ export function sitWeek(): void {
   const stage = host.parentElement;
   if (!stage) return;
   const gap = parseFloat(getComputedStyle(byId('sd-work')).rowGap) || 0;
-  const by = Math.round(stage.getBoundingClientRect().top - strip.offsetHeight - gap);
+  const by = Math.round(stage.getBoundingClientRect().top - strip.offsetHeight - gap - guideHeight());
   if (by !== 0) window.scrollBy(0, by);
 }
 
@@ -534,7 +541,7 @@ export function fitFrame(): void {
   if (phone) {
     // The strip stays at the upper edge of the screen, and the week begins right under it.
     const stage = host.parentElement ?? host;
-    above = byId('sd-palette').offsetHeight + px(getComputedStyle(byId('sd-work')).rowGap) + (scroller.getBoundingClientRect().top - stage.getBoundingClientRect().top);
+    above = guideHeight() + byId('sd-palette').offsetHeight + px(getComputedStyle(byId('sd-work')).rowGap) + (scroller.getBoundingClientRect().top - stage.getBoundingClientRect().top);
     // An open sheet of details takes its height from the frame, so it never lies over a block.
     held = sheet.hidden ? 0 : sheet.offsetHeight;
     // The day tabs stay under the strip while the page scrolls on.

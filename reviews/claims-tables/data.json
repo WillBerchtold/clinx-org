@@ -52,7 +52,7 @@
     {
       "id": "C7",
       "page": "/data/",
-      "text": "The filings tables (filings, entities, line items, measures, discrepancies, vendors and attachments) in one document, with the dataset version and licence",
+      "text": "The filings tables (filings, entities, line items, measures, discrepancies, vendors and attachments) in one document, with the dataset version and license",
       "source": "dist/data/340b-state-filings.json (top-level keys)",
       "check": "The document's keys are attachments, discrepancies, entities, filings, line_items, measures, vendors, dataset_version and license. It does not hold the two laws CSVs listed in the same group, so the row names the tables it holds; it said 'Every table below' before."
     },
@@ -171,9 +171,9 @@
     {
       "id": "C24",
       "page": "/data/",
-      "text": "The states with a 340B reporting law, grouped by what each state makes public (each filer’s own report, one state report naming entities, state totals only, or nothing public yet), with what is public today, whether the Scorecard holds the state’s figures, and the official sources. Made by this site; it is the same list the Scorecard shows. Its keys are about, updated (YYYY-MM-DD), groups (each with id, label and description) and states. Each state has state, name, group, state_report_posted (whether the state has posted a report under its law), on_clinx, read_on (the day its sources were last read, YYYY-MM-DD), what_is_public, where_it_stands, scorecard_url (null when the Scorecard does not hold the state’s figures) and sources (each with label and url).",
+      "text": "Eleven of the 13 states with a 340B reporting law, grouped by what each state makes public (each filer’s own report, one state report naming entities, state totals only, or nothing public yet), with what is public today, whether the Scorecard holds the state’s figures, and the official sources. California and Virginia are left out, because neither law has the reports posted. Made by this site; it is the same list the Scorecard shows. Its keys are about, updated (YYYY-MM-DD), groups (each with id, label and description) and states. Each state has state, name, group, state_report_posted (whether the state has posted a report under its law), on_clinx, read_on (the day its sources were last read, YYYY-MM-DD), what_is_public, where_it_stands, scorecard_url (null when the Scorecard does not hold the state’s figures) and sources (each with label and url).",
       "source": "src/lib/states.ts (statesFileText); src/pages/data/index.astro",
-      "check": "340b-reporting-states.json as built, compared with the sentence: keys about, updated (2026-12-16, the latest read_on), groups (4: own reports, one state report naming entities, state totals only, none public yet, each with id, label and description) and states (11, each with exactly the keys named). scorecard_url is null for the 5 states with on_clinx false (HI, IN, CO, IL, WA) and a Scorecard address for the 6 on ClinX (OH, RI, VT, MN, ID, ME); sources each have label and url. state_report_posted is true for the 6 on ClinX and for Indiana, false for HI, CO, IL and WA; read_on is 2026-12-16 for Indiana, 2026-11-15 for Hawaii and 2026-11-16 for the rest. statesFileText in src/lib/states.ts writes this file and the Scorecard reads the same list."
+      "check": "340b-reporting-states.json as built, compared with the sentence: keys about, updated (2026-12-16, the latest read_on), groups (4: own reports, one state report naming entities, state totals only, none public yet, each with id, label and description) and states (11, each with exactly the keys named). scorecard_url is null for the 5 states with on_clinx false (HI, IN, CO, IL, WA) and a Scorecard address for the 6 on ClinX (OH, RI, VT, MN, ID, ME); sources each have label and url. state_report_posted is true for the 6 on ClinX and for Indiana, false for HI, CO, IL and WA; read_on is 2026-12-16 for Indiana, 2026-11-15 for Hawaii and 2026-11-16 for the rest. statesFileText in src/lib/states.ts writes this file and the Scorecard reads the same list. The 13 states are those of src/lib/reporting-laws.ts; California and Virginia have no entry in the registry (tests/states.test.ts holds both numbers and both names). California's reports go to state agencies and Virginia's to the state Medicaid agency, as /scorecard/ says."
     },
     {
       "id": "C25",
@@ -453,14 +453,14 @@
       "page": "/data/",
       "text": "The 340B dataset’s version and commit, and the days of the other tables.",
       "source": "The Version facts below",
-      "check": "The rows below give the 340B dataset's version and commit and its last retrieval day, the bills and notices retrieved days, and a day for each health centers part (the records' latest refresh, the funding and areas files' day, the cost report file's retrieved day). The bills, notices and health centers files are not part of the dataset's version."
+      "check": "The rows below give the 340B dataset's version and commit and its last retrieval day, the bills and notices retrieved days, and a day for each health centers part (the day the records' workbooks were copied, the funding and areas files' day, the cost report file's retrieved day). The bills, notices and health centers files are not part of the dataset's version."
     },
     {
       "id": "C65",
       "page": "/data/",
       "text": "Data: Creative Commons Attribution 4.0 (CC BY 4.0). Code: MIT.",
       "source": "LICENSE; /terms/",
-      "check": "Compared with LICENSE (MIT License, the site's code) and /terms/ as built ('under the Creative Commons Attribution 4.0 licence (CC BY 4.0)' for the data; 'The site's code is under the MIT licence')."
+      "check": "Compared with LICENSE (MIT License, the site's code) and /terms/ as built ('under the Creative Commons Attribution 4.0 license (CC BY 4.0)' for the data; 'The site's code is under the MIT license')."
     },
     {
       "id": "C66",
@@ -563,9 +563,9 @@
     {
       "id": "C80",
       "page": "/data/",
-      "text": "Records: HRSA refreshed its latest file on",
-      "source": "partDays() in src/lib/hc-hub.ts (records SOURCE.json report_last_refreshed)",
-      "check": "The records day (7 May 2026 at this head), the same day each records file row and the records group note carry."
+      "text": "Records: files of",
+      "source": "partDays() in src/lib/hc-hub.ts (records SOURCE.json retrieved_utc)",
+      "check": "The records day (16 November 2026 at this head), the same day each records file row carries."
     },
     {
       "id": "C81",
@@ -612,9 +612,9 @@
     {
       "id": "C87",
       "page": "/data/",
-      "text": "followed by the state code and .json. There are 60.",
+      "text": "followed by the state code and .json. There are 60: one for each of 59 states and territories, and XX for the rows that give no state.",
       "source": "fileGroups() in src/lib/hc-hub.ts (areas note: stateCodes())",
-      "check": "The areas note's count is stateCodes().length (60 states and territories at this head), one JSON file each under /data/health-centers/areas/states/. The check ignores digits, so the row holds across refreshes."
+      "check": "stateCodes().length is 60 at this head, one JSON file each under /data/health-centers/areas/states/. One of them, XX, holds the rows with no state, so 59 are states and territories, the number the shortage pages count. The check ignores digits, so the row holds across refreshes."
     },
     {
       "page": "/data/",
@@ -627,14 +627,14 @@
       "page": "/data/",
       "text": "one workbook a year.",
       "source": "recordsSource() in src/lib/hc-records.ts (years, latest_year); records SOURCE.json",
-      "check": "The records group note: report years 2021 to 2025 at this head, one HRSA workbook each; the day the three records files carry is the latest workbook's refresh day (7 May 2026), which the note says next ('the day each file below is dated by').",
+      "check": "The records group note: report years 2021 to 2025 at this head, one HRSA workbook each.",
       "id": "C89"
     },
     {
       "page": "/data/",
-      "text": "the day each file below is dated by.",
-      "source": "partDays() in src/lib/hc-hub.ts",
-      "check": "The records rows carry hcDays.records, the refresh day of the latest workbook, the same day the sentence before it names.",
+      "text": "Each file below is dated by the day ClinX copied it.",
+      "source": "partDays() in src/lib/hc-hub.ts (records SOURCE.json retrieved_utc)",
+      "check": "The records rows carry hcDays.records, the day the workbooks were copied (16 November 2026 at this head). The sentence before gives HRSA's own refresh day.",
       "id": "C90"
     },
     {
@@ -744,11 +744,102 @@
       "check": "names.csv has the 19 answers of the list that name a system or Other, then each spelling typed after Other with its reports by year."
     },
     {
-      "id": "C106",
+      "id": "C127",
+      "page": "/data/",
+      "text": "Every health center with its number of peers under three rules, and for each measure its own figure, the middle half of its peers, how many peers published it, and where it falls. Where fewer than ten peers published a measure, its middle half is left empty. Where a part of an insurance count is hidden, the count the rule used is marked withheld",
+      "source": "PEER_FILES in src/lib/hc-peers.ts; /data/health-centers/peers/centers.csv",
+      "check": "1,356 rows. tests/hc-peers.test.ts compares every row with the pages. Another test fails if a count with a hidden part is given as a number."
+    },
+    {
+      "id": "C128",
+      "page": "/data/",
+      "text": "The matches and the middle halves are ClinX’s. The figures are HRSA’s, in a copy from 16 November 2026.",
+      "source": "src/lib/hc-peers.ts; src/data/health-centers/records/SOURCE.json",
+      "check": "The cells are HRSA’s; the matching, the shares and the percentiles are made in src/lib/hc-peers.ts. The day is the one SOURCE.json gives for the 2025 workbook."
+    },
+    {
+      "id": "C126",
       "page": "/data/",
       "text": "Cost and payments at each Ohio filer's own pharmacies, at contract pharmacies and in the clinic for 2025, with what it paid pharmacies and administrators. A row per filer.",
       "source": "src/pages/data/ohio-340b-money-2025.csv.ts",
       "check": "tests/ohio-ways.test.ts: 239 rows, and a described column for each field."
+    },
+    {
+      "id": "C125",
+      "page": "/data/",
+      "text": "One row for each federal bill of the 119th Congress that touches 340B, worked out from bills.csv: how far it got, its latest step, its House or Senate twin, what it would change, its sponsor and its official links",
+      "source": "src/lib/congress-bills.ts congressCsv; src/data/bills/340b-bills.json",
+      "check": "tests/congress-bills.test.ts checks one row for each bill, in the order of the page. If the bills table stops holding that Congress, the rows and the file's date come from the saved copy in src/data/congress-119/bills.json."
+    },
+    {
+      "id": "C123",
+      "page": "/data/",
+      "text": "Every health center in every year: its dental care and oral exams, its patients and sites at schools, its answer on prenatal referrals, and its patients on opioid medication",
+      "source": "CARE_FILES in src/lib/hc-care.ts; /data/health-centers/care/centers.csv",
+      "check": "centers.csv has 6,821 rows, one for each report of 2021 to 2025, with those columns. tests/hc-care.test.ts checks its rows and that no count of 1 to 15 is printed."
+    },
+    {
+      "id": "C124",
+      "page": "/data/",
+      "text": "How many health centers reported each kind of care in each year, and how many patients",
+      "source": "CARE_FILES in src/lib/hc-care.ts; /data/health-centers/care/years.csv",
+      "check": "years.csv has five rows, 2021 to 2025."
+    },
+    {
+      "id": "C108",
+      "page": "/data/",
+      "text": "The same counts, by state and territory",
+      "source": "CARE_FILES in src/lib/hc-care.ts; /data/health-centers/care/states.csv",
+      "check": "states.csv has a row for each of the 59 states and territories in each year with a report. tests/hc-care.test.ts checks its sums."
+    },
+    {
+      "id": "C109",
+      "page": "/data/",
+      "text": "The health centers whose reports went between none and some in dental care or care at schools, where a second figure agrees, and their figures for both years",
+      "source": "CARE_FILES in src/lib/hc-care.ts; /data/health-centers/care/changes.csv",
+      "check": "changes.csv has 103 rows: 30 and 8 in dental care, 55 and 10 in care at schools. The health centers counted and not named are not in it."
+    },
+    {
+      "id": "C110",
+      "page": "/data/",
+      "text": "These counts are ClinX’s own. A count of 1 to 15 patients is marked withheld.",
+      "source": "CARE_FILES in src/lib/hc-care.ts; /data/health-centers/care/",
+      "check": "The files are written by src/lib/hc-care.ts. tests/hc-care.test.ts checks that no count of 1 to 15 patients is in them."
+    },
+    {
+      "id": "C120",
+      "page": "/data/",
+      "text": "Every ZIP code in the files, with the state it is filed under and how many health centers named it in each year",
+      "source": "ZIP_FILES in src/lib/hc-zips.ts; /data/health-centers/zips/zip-codes.csv",
+      "check": "tests/hc-zips.test.ts compares every row with the center files."
+    },
+    {
+      "id": "C121",
+      "page": "/data/",
+      "text": "ZIP codes the files name, and those a single health center named, by state, in the first year and the latest",
+      "source": "ZIP_FILES in src/lib/hc-zips.ts; /data/health-centers/zips/states.csv",
+      "check": "One line for each state, one for those not placed, and one for all."
+    },
+    {
+      "id": "C122",
+      "page": "/data/",
+      "text": "Each state’s own file, with every health center and its patients, is linked from the state table on the ZIP code page.",
+      "source": "/health-centers/zip-codes/#states-table",
+      "check": "The state table links each file, and the count is its number of lines."
+    },
+    {
+      "id": "C106",
+      "page": "/data/",
+      "text": "Read by hand from the saved text of each law. The page its heading links to says what each column holds.",
+      "source": "src/data/reporting-laws/reporting-laws.json; src/lib/reporting-laws.ts CSV_COLUMNS",
+      "check": "Each row keeps the SHA-256 of the saved text. The page prints every column of CSV_COLUMNS with what it holds."
+    },
+    {
+      "id": "C107",
+      "page": "/data/",
+      "text": "One row for each state law that asks for 340B reports: who files, the next due date, the law's words on a late or missing report with their section, the date set for the body that publishes, and the end date if there is one.",
+      "source": "src/pages/data/340b-reporting-laws.csv.ts",
+      "check": "14 rows: the laws whose kinds include reporting. Columns who_files, filers_next_day, late_words, late_section, next_day and ends."
     }
   ]
 }

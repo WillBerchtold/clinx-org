@@ -762,6 +762,21 @@ function resolveTarget(page, target) {
   else url = resolve('/', dirname(page), pathPart);
   return { url, fragment };
 }
+// The ZIP code lookup keeps its question after the # of its address, as ZIP codes with commas between them, and its script
+// reads it: no part of the page has that id. So a link that asks a question is held to more than an id: each of its ZIP
+// codes must be in the file the lookup would ask for.
+const LOOKUP = '/health-centers/zip-codes/';
+const lookupFiles = new Map();
+function missingFromLookup(zips) {
+  return zips.filter((zip) => {
+    const first = zip.slice(0, 2);
+    if (!lookupFiles.has(first)) {
+      const file = join(dist, 'data', 'health-centers', 'zips', `${first}.js`);
+      lookupFiles.set(first, existsSync(file) ? readFileSync(file, 'utf8') : '');
+    }
+    return !lookupFiles.get(first).includes(`"${zip}":[`);
+  });
+}
 for (const { page, target } of links) {
   const t = target.trim();
   if (t === '' || /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(t)) continue; // external or mailto: not checked here
@@ -771,6 +786,11 @@ for (const { page, target } of links) {
   else if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
   if (!existsSync(file)) {
     fail(page, `link does not resolve to a built file: ${target}`);
+    continue;
+  }
+  if (fragment && url === LOOKUP && /^\d{5}(?:,\d{5})*$/.test(fragment)) {
+    const missing = missingFromLookup(fragment.split(','));
+    if (missing.length > 0) fail(page, `link to ZIP codes the lookup does not hold (${missing.join(', ')}): ${target}`);
     continue;
   }
   if (fragment && file.endsWith('.html')) {

@@ -94,6 +94,12 @@ export interface Column {
   /** Figures are right-aligned in tabular numerals; words are left-aligned. */
   kind?: 'figure' | 'words';
   /**
+   * The room a column of words needs. By default the name and the columns of words share the width
+   * equally. `sentence`: the column carries the row's content in a sentence and takes the room the
+   * others leave. `short`: a name, a date or a few words.
+   */
+  room?: 'short' | 'sentence';
+  /**
    * Draws a bar beside each figure of the column, on the server: `max` is the cell's share of the
    * column's largest value, `share` its share of 100. Each cell of the column carries its `value`.
    */

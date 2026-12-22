@@ -25,6 +25,7 @@ import { BILLS_HOME, CONGRESS, billHref, billsPath, getBills, latestSteps, place
 import { LAWS_HOME, LAW_KINDS, getLaws } from '../../lib/laws';
 import { getCalendar } from '../../lib/calendar';
 import { FAMILY_HOME, getFamily } from '../../lib/bill-family';
+import { CONGRESS_119_PATH } from '../../lib/congress-bills';
 import { REPOSITORIES } from '../../lib/site';
 
 const data = getBills();
@@ -116,6 +117,7 @@ const famBills = [...family.members.values()].filter((m) => m.type === 'bill').l
 
 const doors: LinkRow[] = [
   { href: billsPath(CONGRESS), title: 'Congress', say: `The bills listed for the ${federal[0]?.session ?? ''} that name 340B: what each does or would do, and where to read it. ${count(about)} are about the program itself${federalLaws === 0 ? '.' : `; ${federalLawsPart === federalLaws ? `the ${count(federalLaws)} that became law are not about the program as a whole` : `${count(federalLaws)} became law`}${federalEarlierOnly.length ? `; ${names(federalEarlierOnly.map((b) => b.bill))} named 340B only in earlier text, and the law as passed does not` : ''}.`}` },
+  { href: CONGRESS_119_PATH, title: 'The 119th Congress as a whole', say: 'How far each federal 340B bill got, what it would do, and which House and Senate bills are one proposal.' },
   { href: FAMILY_HOME, title: 'The bill family tree', say: 'Many state bills on contract pharmacies share whole passages, word for word: which ones, and which became law.' },
   { href: LAWS_HOME, title: 'State laws', say: 'The 340B laws states already have, by kind.' },
 ];
@@ -186,6 +188,7 @@ const side = {
       links: [
         { href: BILLS_HOME, label: 'All 340B bills', current: true },
         { href: billsPath(CONGRESS), label: 'Bills in Congress' },
+        { href: CONGRESS_119_PATH, label: 'The 119th Congress' },
         { href: FAMILY_HOME, label: 'Bill family tree' },
         { href: LAWS_HOME, label: 'State laws' },
       ],

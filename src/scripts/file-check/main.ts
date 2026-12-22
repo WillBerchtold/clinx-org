@@ -342,6 +342,20 @@ function renderFile(): void {
   );
 }
 
+/** Show the file just read. The buttons that took it are gone from the page, so the focus they held goes to "Choose another file". */
+function showTaken(): void {
+  const at = document.activeElement;
+  const lost = !at || at === document.body || byId('cc-drop').contains(at);
+  renderFile();
+  if (lost) byId('cc-other').focus();
+}
+
+/** "Choose another file" hides itself, so the focus goes on to the button that chooses one. */
+function chooseAnother(): void {
+  forgetFile();
+  byId('cc-file').focus();
+}
+
 async function take(name: string, read: () => Promise<Uint8Array | null>): Promise<void> {
   if (state.busy) return;
   state.busy = true;
@@ -378,7 +392,7 @@ async function take(name: string, read: () => Promise<Uint8Array | null>): Promi
     // Open on the first sheet that has something to show.
     state.sheet = Math.max(0, report.sheets.findIndex((sheet) => onSheet(report, sheet).length > 0));
     state.reach = STEPS;
-    renderFile();
+    showTaken();
     announce(`${answer.file.name} has been checked. ${verdict(report).title}. Nothing has been changed.`);
   } else {
     showProblem(answer.problem);
@@ -649,7 +663,7 @@ function start(): void {
     if (file) takeFile(file);
   });
   byId('cc-sample').addEventListener('click', () => void take('', async () => null));
-  byId('cc-other').addEventListener('click', forgetFile);
+  byId('cc-other').addEventListener('click', chooseAnother);
 
   // A file dropped anywhere on the page must never open in the tab in place of the tool.
   const drop = byId('cc-drop');

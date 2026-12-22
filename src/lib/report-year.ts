@@ -6,8 +6,8 @@
  * In plain words: the calendar table (src/lib/calendar.ts) lists every day a report is due under a
  * law or a bill. This file keeps the ones that fall from its own date to the end of the twelfth month, groups them by state
  * and by month, and draws the map. Every date and every word about a report comes from that table
- * as it stands; nothing here adds a date. A state with a reporting law (src/lib/states.ts) and no
- * due day in those months is drawn with a dashed edge.
+ * as it stands; nothing here adds a date. A state with a reporting law (src/lib/reporting-laws.ts) and no
+ * due day in those months is drawn with a dashed edge, and what its law says about the day is given in words.
  *
  * The page shows the twelve months one at a time when its script runs (KLapse): each mark carries
  * the month it belongs to (`data-k-at`). With scripts off the map and the list below it read whole.
@@ -16,8 +16,9 @@ import { atlasMapSvg, stateCentre } from './atlas-map';
 import { formatDate } from './data';
 import { BUILD_DAY } from './freshness';
 import { type CalendarData, type CalendarEvent } from './calendar';
+import { reportingLaws, whenText } from './reporting-laws';
 import { STATE_SHAPES } from './state-shapes';
-import { stateName, statesWith } from './states';
+import { stateName } from './states';
 
 /** States whose code the map draws beside them or on open water (atlas-map.ts, CODE_BESIDE and CODE_OFFSHORE): a lit fill does not cover it. */
 const CODE_OFF_SHAPE: ReadonlySet<string> = new Set(['VT', 'NH', 'MA', 'RI', 'CT', 'NJ', 'DE', 'MD', 'DC', 'HI']);
@@ -72,8 +73,8 @@ export interface ReportYear {
   months: DueMonth[];
   /** States with a due day, by their first one. */
   states: DueState[];
-  /** States with a reporting law and no due day in the twelve months, A to Z by name. */
-  without: { code: string; name: string }[];
+  /** States with a reporting law and no due day in the twelve months, A to Z by name, each with what its law says of the filers' day: "every quarter, no day named". */
+  without: { code: string; name: string; when: string }[];
 }
 
 const addMonths = (month: string, n: number): string => {
@@ -121,10 +122,13 @@ export function reportYear(data: CalendarData): ReportYear {
     byState.set(e.place, state);
   }
   const states = [...byState.values()].sort((a, b) => a.days[0]!.day.localeCompare(b.days[0]!.day) || a.name.localeCompare(b.name, 'en'));
-  const reporting = [...statesWith('live'), ...statesWith('law')];
-  const without = reporting
-    .filter((s) => !byState.has(s.code))
-    .map((s) => ({ code: s.code, name: s.name }))
+  // A law that does name a day and has no row here says so too ("by 1 April 2027"), so the page never says it has none.
+  const without = reportingLaws()
+    .filter((l, i, all) => !byState.has(l.state) && all.findIndex((o) => o.state === l.state) === i)
+    .map((l) => {
+      const when = whenText(l.due, from);
+      return { code: l.state, name: l.name, when: `${when.charAt(0).toLowerCase()}${when.slice(1)}` };
+    })
     .sort((a, b) => a.name.localeCompare(b.name, 'en'));
   const dueMonths: DueMonth[] = months.map((month, i) => {
     const label = `${MONTHS[Number(month.slice(5)) - 1]} ${month.slice(0, 4)}`;

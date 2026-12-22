@@ -9,6 +9,7 @@ import KHead from '../../components/kit/KHead.astro';
 import KSplit from '../../components/kit/KSplit.astro';
 import KSection from '../../components/kit/KSection.astro';
 import KLinks from '../../components/kit/KLinks.astro';
+import KMore from '../../components/kit/KMore.astro';
 import KAtlasMap from '../../components/kit/KAtlasMap.astro';
 import KNoted from '../../components/kit/KNoted.astro';
 import KEvents from '../../components/kit/KEvents.astro';
@@ -16,7 +17,7 @@ import KActions from '../../components/kit/KActions.astro';
 import KSideNav from '../../components/kit/KSideNav.astro';
 import { formatDate } from '../../lib/data';
 import { BILLS_HOME, CONGRESS, getBills } from '../../lib/bills';
-import { byMonth, calendarFilePath, calendarPath, comingUp, eventsOf, getCalendar, isBillStep, isSessionDay, latestSteps } from '../../lib/calendar';
+import { byMonth, calendarFilePath, calendarPath, calendarPlaceName, comingUp, eventsOf, getCalendar, isBillStep, isSessionDay, latestSteps, placesWithEvents } from '../../lib/calendar';
 import type { CalendarEvent } from '../../lib/calendar';
 import { calendarAtlasCards, calendarAtlasSvg } from '../../lib/calendar-map';
 import { datedEvents } from '../../lib/kit-calendar';
@@ -37,6 +38,8 @@ const federalSteps = federal.filter((e) => !isSessionDay(e)).length;
 const federalEnd = federal.find((e) => e.kind === 'session ends');
 const agencyDates = eventsOf(data, AGENCIES);
 const agencyAhead = comingUp(agencyDates, data.retrieved).length;
+// The states of the map again, as links in a line of words: a small state is hard to press on a phone's map.
+const states = placesWithEvents(data).filter((place) => place !== CONGRESS && place !== AGENCIES);
 const read = formatDate(data.retrieved);
 const dueYear = reportYear(data);
 const source = { href: '/data/#calendar', label: 'The 340B calendar table (events.csv)', date: read };
@@ -91,6 +94,9 @@ const rowsOf = (list: readonly CalendarEvent[], options: { showPlace?: boolean }
   <KSplit id="places" label="Pick a place" title="Congress, federal agencies or a state">
     <Fragment slot="say">
       <KLinks rows={doors} label="National calendars" />
+      <KMore title="Every state in a list">
+        <p class="k-prose">{states.map((code, i) => <>{i > 0 && ', '}<a href={calendarPath(code)}>{calendarPlaceName(code)}</a></>)}</p>
+      </KMore>
     </Fragment>
     <KNoted>
       <KAtlasMap

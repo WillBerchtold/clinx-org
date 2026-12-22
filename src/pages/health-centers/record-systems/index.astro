@@ -49,12 +49,11 @@ import {
   type MisfitId,
   type Tally,
 } from '../../../lib/hc-systems';
-import { GRANTS_PATH } from '../../../lib/hc-grants';
+import { labelHref } from '../../../lib/ai-labels';
+import { OWN_ID, notLookedAt, ownTakers } from '../../../lib/ai-systems';
 import { sizeOf } from '../../../lib/hc-hub';
-import { RECORDS_PATH, centersWord, recordsSource } from '../../../lib/hc-records';
-import { AREAS_PATH } from '../../../lib/hc-areas';
-import { WORK_RULE_PATH } from '../../../lib/hc-work-rule';
-import { FUNDING_HOME } from '../../../lib/hc-funding';
+import { centersWord, recordsSource } from '../../../lib/hc-records';
+import { hcNeighbors } from '../../../lib/hc-neighbors';
 import { HC_HOME, HC_NAME } from '../../../lib/site';
 
 const { from, to, pair } = headline();
@@ -127,6 +126,15 @@ const [ecw, athena, nextgen] = (['ecw', 'athena', 'nextgen'] as const).map((f) =
 const renamed = pair.moves.find((m) => m.from === 'aprima' && m.to === 'compugroup');
 if (!renamed || renamed.centers < 2 || renamed.said !== 0) throw new Error('The note on names takes the change from Aprima to CompuGroup Medical as its example: read the new counts and rewrite it');
 const later = `${from.year + 1} to ${to.year}`;
+
+// The note-taker each maker sells. The limit is the first figure of the tool's label, worded to stand beside the others.
+const ownRows = ownTakers().map((t): Record<string, Cell> => ({
+  name: t.through ? { text: t.name, sub: `directly or through ${t.through}` } : t.name,
+  taker: t.label ? { text: t.label.name, href: labelHref(t.label.slug) } : t.page ? { text: t.page.name, href: t.page.href, ...(t.page.called ? { sub: t.page.called } : {}) } : 'Not checked yet',
+  limit: t.label ? { text: t.limit ?? t.label.head.lead.figure, sub: t.label.terms } : { text: t.contract!.say, ...(t.contract!.href ? { href: t.contract!.href } : {}) },
+  centers: { text: count(t.named.centers), value: t.named.centers },
+  patients: { text: count(t.named.patients), value: t.named.patients, sub: share(t.named.patients, to.all.patients) },
+}));
 
 const now = answersOf(to.year);
 const other = ofFamily(to, 'other');
@@ -242,9 +250,31 @@ const files = SYSTEM_FILES.map((f) => ({ href: `${SYSTEMS_DATA}${f.name}`, file:
     </div>
   </KSection>
 
+  <KSection id={OWN_ID} title="The AI note-taker each company sells" point="Some of these companies also sell software that listens to a visit and drafts the note. Naming a record system says nothing about using that software.">
+    <KTable
+      id="note-takers-table"
+      title={`Health centers that named each company in ${to.year}, and the note-taker it sells`}
+      opens="HRSA does not ask who uses these note-takers: the counts are for the record system. A note-taker’s name opens its ClinX label, or the company’s own page where there is no label."
+      columns={[
+        { key: 'name', label: 'System', sort: true },
+        { key: 'centers', label: 'Named the system', sort: true },
+        { key: 'patients', label: 'Their patients', sort: true, full: `Everyone those health centers saw in ${to.year}, and their share of patients at all health centers. It is not a count of recorded visits` },
+        { key: 'taker', label: 'AI note-taker', kind: 'words' },
+        { key: 'limit', label: 'Limit on what it owes', kind: 'words', full: 'The most the company would owe a clinic in total, not for each claim, under the terms named below each figure. The label gives the exceptions' },
+      ]}
+      sorted={{ key: 'centers', dir: 'descending' }}
+      rows={ownRows}
+      source={yearsFile}
+    />
+    <div class="k-prose">
+      <p>A company can sell more than one record system, so ask whether the note-taker works with yours. The public contracts we read for athenahealth and NextGen do not name the note-taker itself, and their labels say so.</p>
+      <p>We saved the Epic and Veradigm pages on 22 December 2026 and have read no contract for either tool. Oracle’s site refused our program that day, so we have not checked what it sells. We have not looked at the other companies on HRSA’s list, which {count(notLookedAt())} health centers named, or at systems counted as Other.</p>
+    </div>
+  </KSection>
+
   <KSection id="form" title="What the form asks" point="HRSA asks for one main system, picked from a list of companies, with the product’s name typed beside it.">
     <div class="k-prose">
-      <p>A health center with more than one record system is told to report the one that will replace the others, or the one used for primary medical care. Answers describe December 31 of the year (<a href={MANUAL}>HRSA’s 2025 reporting manual</a>, Appendix D).</p>
+      <p>A health center with more than one record system is told to report the one that will replace the others, or the one used for primary medical care. Answers describe 31 December of the year (<a href={MANUAL}>HRSA’s 2025 reporting manual</a>, Appendix D).</p>
       <p>In {to.year}, {count(now.more)} of {count(now.all)} health centers said they use more than one electronic record, data collection or data analytics system. The question takes in reporting tools and systems for one service, such as dental, so it does not count second record systems alone. Its wording changed after {from.year}, so ClinX does not compare it with that year.</p>
       <p>{count(now.none)} health centers said they had no record system in use at the end of {to.year}.</p>
     </div>
@@ -305,6 +335,7 @@ const files = SYSTEM_FILES.map((f) => ({ href: `${SYSTEMS_DATA}${f.name}`, file:
           { href: '#years', label: 'Year by year' },
           { href: '#states', label: 'State by state' },
           { href: '#moves', label: 'Where the answer changed' },
+          { href: `#${OWN_ID}`, label: 'The AI note-taker it sells' },
           { href: '#form', label: 'What the form asks' },
           { href: '#rule', label: 'How names are grouped' },
           { href: '#limits', label: 'What it cannot tell you' },
@@ -313,16 +344,7 @@ const files = SYSTEM_FILES.map((f) => ({ href: `${SYSTEMS_DATA}${f.name}`, file:
       },
       {
         label: HC_NAME,
-        links: [
-          { href: RECORDS_PATH, label: 'Records' },
-          { href: SYSTEMS_PATH, label: SYSTEMS_NAME, current: true },
-          { href: SYSTEMS_LIST, label: `All ${centersWord(to.all.centers)}` },
-          { href: GRANTS_PATH, label: 'Federal grants' },
-          { href: FUNDING_HOME, label: 'Funding' },
-          { href: AREAS_PATH, label: 'Shortage areas' },
-          { href: '/health-centers/medicare-medicaid/', label: 'Medicare and Medicaid' },
-          { href: WORK_RULE_PATH, label: 'Work rule' },
-        ],
+        links: hcNeighbors(SYSTEMS_PATH, { of: SYSTEMS_PATH, pages: [{ href: SYSTEMS_LIST, label: `All ${centersWord(to.all.centers)}` }] }),
       },
     ]}
   />

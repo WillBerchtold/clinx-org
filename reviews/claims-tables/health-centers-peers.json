@@ -1,0 +1,319 @@
+{
+  "template": "health-centers/peers/index",
+  "covers": [
+    "/health-centers/peers/"
+  ],
+  "pages": [
+    "/health-centers/peers/"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "page": "/health-centers/peers/",
+      "text": "Two health centers are peers here when four things are true. Both are urban, or both are rural. Each has between half and twice the other’s patients. Their shares of patients with no insurance are within 10 percentage points, and so are their shares on Medicaid.",
+      "source": "RULES, \"page\", in src/lib/hc-peers.ts",
+      "check": "The four tests of the rule in code, in the same order. tests/hc-peers.test.ts tries each limit: exactly twice the patients and exactly ten points are inside, one more is outside."
+    },
+    {
+      "id": "C2",
+      "page": "/health-centers/peers/",
+      "text": "use this page to find a health center’s peers and see where its published figures fall among them. It does not say who does better.",
+      "source": "the pages under /health-centers/peers/",
+      "check": "Every name opens a page of its peers. No page and no column of the file holds a rank, a grade or a score; a test holds that."
+    },
+    {
+      "id": "C3",
+      "page": "/health-centers/peers/",
+      "text": "1,199 of 1,356 health centers have ten or more peers. Their pages show where each figure falls.",
+      "source": "src/lib/hc-peers.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, 2025)",
+      "check": "reachOf(\"page\"): 1,199. tests/hc-peers.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C4",
+      "page": "/health-centers/peers/",
+      "text": "144 have 1 to 9. Their pages name the peers but give no middle half.",
+      "source": "src/lib/hc-peers.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, 2025)",
+      "check": "reachOf(\"page\"): 144. tests/hc-peers.test.ts counts it a second time from the center files, with no code shared with the loader. The page of such a health center has a list of names and its own figures only."
+    },
+    {
+      "id": "C5",
+      "page": "/health-centers/peers/",
+      "text": "13 have none. No other health center is close enough on all four points.",
+      "source": "src/lib/hc-peers.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, 2025)",
+      "check": "reachOf(\"page\"): 13. 1,199 + 144 + 13 = 1,356. tests/hc-peers.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C6",
+      "page": "/health-centers/peers/",
+      "text": "The list has the health centers in HRSA’s 2025 file.",
+      "source": "src/data/health-centers/records/health-centers.csv, rows of 2025",
+      "check": "1,356 rows, one for each name in the list. A test compares the two."
+    },
+    {
+      "id": "C7",
+      "page": "/health-centers/peers/",
+      "text": "One that is missing may have an older report in Records",
+      "source": "src/data/health-centers/records/health-centers.csv; /health-centers/records/",
+      "check": "21 health centers in the records have a last report from 2021 to 2024, so they are not in the 2025 file."
+    },
+    {
+      "id": "C8",
+      "page": "/health-centers/peers/",
+      "text": "The same test for everyone, made on HRSA’s exact counts before any rounding, with one exception given below. It works in both directions: if one health center is your peer, you are its peer.",
+      "source": "near(), halfToTwice() and RULES in src/lib/hc-peers.ts",
+      "check": "The shares are compared as whole numbers, by cross-multiplying. The exception is the share that ClinX itself withholds, read to the nearest 10 points (readShare). A test holds that every match is found from both sides."
+    },
+    {
+      "id": "C9",
+      "page": "/health-centers/peers/",
+      "text": "In 2025, neither saw more than twice as many as the other.",
+      "source": "halfToTwice() in src/lib/hc-peers.ts; Table 3B, line 8, column d",
+      "check": "a ≤ 2b and b ≤ 2a, on the patient totals."
+    },
+    {
+      "id": "C10",
+      "page": "/health-centers/peers/",
+      "text": "Of all patients, children and adults, the two shares are no more than 10 points apart.",
+      "source": "sharesNear() in src/lib/hc-peers.ts; Table 4, line 7, columns a and b, over Table 3B, line 8",
+      "check": "Columns a (0 to 17) and b (18 and older) are added. The test is on exact counts."
+    },
+    {
+      "id": "C11",
+      "page": "/health-centers/peers/",
+      "text": "The same test, on patients whose main insurance is Medicaid, CHIP Medicaid included. HRSA files patients who have both Medicare and Medicaid under Medicare.",
+      "source": "src/data/health-centers/records/lines.csv, 2025, Table 4, lines 8, 8b, 9 and 12",
+      "check": "Line 8 is \"Total Medicaid (Line 8a + 8b)\", 8b is \"CHIP Medicaid\", and 9 is \"Medicare (Inclusive of dually eligible and other Title XVIII beneficiaries)\". Line 12, all patients, is the sum of lines 7 to 11, so each patient is on one line. The rule reads line 8, columns a and b."
+    },
+    {
+      "id": "C12",
+      "page": "/health-centers/peers/",
+      "text": "State Medicaid rules. Who is covered and what a visit pays differ from state to state.",
+      "source": "/health-centers/medicare-medicaid/ and /health-centers/work-rule/",
+      "check": "The Medicaid page shows two states paying by different methods; the work rule pages show states with and without the adult expansion. The rule reads no field on either."
+    },
+    {
+      "id": "C13",
+      "page": "/health-centers/peers/",
+      "text": "Special populations. Some health centers are funded to serve people without homes, farmworkers or residents of public housing.",
+      "source": "src/data/health-centers/records/health-centers.csv, columns funding_ho, funding_msaw and funding_ph",
+      "check": "The flags are HRSA’s own: Homeless, Migrant and Seasonal Agricultural Workers, Public Housing. The rule reads none of them."
+    },
+    {
+      "id": "C14",
+      "page": "/health-centers/peers/",
+      "text": "Region and wages. The same dollar hires fewer people in some places than in others.",
+      "source": "src/data/health-centers/medicare/gaf.csv (CMS’s geographic adjustment factors for health centers)",
+      "check": "CMS adjusts its health center rate by area for this reason. The rule reads no wage or price."
+    },
+    {
+      "id": "C15",
+      "page": "/health-centers/peers/",
+      "text": "Services. A health center that reports no oral exams can be matched with one where many patients had one.",
+      "source": "src/lib/hc-peers.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, 2025), Table 6A, line 28, column b",
+      "check": "153 health centers report none, and 140 of them have a peer where a fifth of patients or more had one. A test holds that there are such pairs."
+    },
+    {
+      "id": "C16",
+      "page": "/health-centers/peers/",
+      "text": "In the tables used here, HRSA hides any count of 1 to 15 patients. For 65 health centers that hides a part of an insurance count, and the rule uses the rest. Counting every hidden part as 15 gives the same three totals as at the head of this page, but changes the list of peers at 63 health centers, by 1 to 4 names. At 12 health centers one of these lines, or a part of it, is empty, and the rule counts that as none.",
+      "source": "src/lib/hc-peers.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, 2025), Table 4, lines 7 and 8; the cover sheet’s key to its marks",
+      "check": "The figures here come from Tables 3B, 4, 6A and 9E. HRSA’s Table 5 for 2021 and 2022 prints some small counts, so the sentence is not about every table. The cover sheet: \"suppressed patient counts between 1-15 to protect patient privacy\". 65 health centers have such a mark in one of the four cells. reachAtMost() repeats the match with 15 for each hidden cell: 1,199, 144 and 13 again. The build stops if that changes. 63 lists then gain or lose a name. 12 health centers have a dash in one or more of the four cells: 6 of them in both columns of a line, 6 in the children’s column only. The test repeats all of these counts."
+    },
+    {
+      "id": "C44",
+      "page": "/health-centers/peers/",
+      "text": "At 6 health centers ClinX also withholds an insurance share that stands beside a hidden count. If the rule uses that share, it reads it to the nearest 10 points.",
+      "source": "heldBy() and readShare() in src/lib/hc-peers.ts",
+      "check": "The share is chosen by one written order and is Withheld everywhere: on the pages, in the file and in the middle halves of others. The build stops at more than ten health centers. A test reads the file, the figures and the lists of names for all 1,356 health centers and fails if they say more about a hidden insurance count than HRSA’s mark does."
+    },
+    {
+      "id": "C17",
+      "page": "/health-centers/peers/",
+      "text": "Any rule that picks peers could be. So this is one rule for all, and two others stand beside it here.",
+      "source": "RULES in src/lib/hc-peers.ts",
+      "check": "All 1,356 health centers go through one function. The two other rules are counted in the same way in the table below the sentence."
+    },
+    {
+      "id": "C18",
+      "page": "/health-centers/peers/",
+      "text": "Same setting, two thirds to one and a half times the patients, both shares within 5 points.",
+      "source": "RULES, \"closer\", in src/lib/hc-peers.ts",
+      "check": "As in code."
+    },
+    {
+      "id": "C19",
+      "page": "/health-centers/peers/",
+      "text": "Same state or territory, half to twice the patients, nothing else.",
+      "source": "RULES, \"state\", in src/lib/hc-peers.ts",
+      "check": "As in code. The state is the one HRSA’s file lists."
+    },
+    {
+      "id": "C20",
+      "page": "/health-centers/peers/",
+      "text": "Ten or more peers health centers 1,199 467 808",
+      "source": "src/lib/hc-peers.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, 2025)",
+      "check": "reachOf() for the three rules. tests/hc-peers.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C21",
+      "page": "/health-centers/peers/",
+      "text": "1 to 9 peers health centers 144 777 518",
+      "source": "src/lib/hc-peers.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, 2025)",
+      "check": "reachOf() for the three rules. tests/hc-peers.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C22",
+      "page": "/health-centers/peers/",
+      "text": "No peers health centers 13 112 30",
+      "source": "src/lib/hc-peers.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, 2025)",
+      "check": "reachOf() for the three rules; each column adds up to 1,356. tests/hc-peers.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C23",
+      "page": "/health-centers/peers/",
+      "text": "Peers of a typical one the middle number 42 7 12",
+      "source": "src/lib/hc-peers.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, 2025)",
+      "check": "The median of the number of peers over all 1,356 health centers. tests/hc-peers.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C24",
+      "page": "/health-centers/peers/",
+      "text": "Figures in the same place below, inside or above the middle half, for the 12 measures no rule uses, where both rules give a middle half Starting point 83.0% 67.9%",
+      "source": "src/lib/hc-peers.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, 2025)",
+      "check": "shiftOf() over the 12 measures that are not in the rule: 4,591 of 5,533 and 5,934 of 8,740. tests/hc-peers.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C25",
+      "page": "/health-centers/peers/",
+      "text": "Places can be compared only where both rules find ten or more peers: 467 health centers for the closer match and 741 for the same state. Every peer under the closer match is also a peer under this rule, so those two agree in part by design.",
+      "source": "src/lib/hc-peers.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, 2025)",
+      "check": "enoughUnder() and isInside(). The closer rule asks for less distance on each of the same four points. The build stops if a peer under it is not a peer under the page’s rule. tests/hc-peers.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C26",
+      "page": "/health-centers/peers/",
+      "text": "The choice matters. Under the closer match, 4,591 of 5,533 places stay the same, and none jumps from below the middle half to above it or back. With peers from one state, 5,934 of 8,740 stay and 61 jump. For the base federal grant alone, the place holds at 392 of 467 health centers and at 563 of 741.",
+      "source": "src/lib/hc-peers.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, 2025)",
+      "check": "shiftOf(). A place is compared where both rules give ten or more peers with a published figure. tests/hc-peers.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C27",
+      "page": "/health-centers/peers/",
+      "text": "The page keeps its own rule because the other two leave many more without enough peers: 889 and 548 health centers, against 157.",
+      "source": "src/lib/hc-peers.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, 2025)",
+      "check": "1,356 less 467, 808 and 1,199."
+    },
+    {
+      "id": "C28",
+      "page": "/health-centers/peers/",
+      "text": "14 measures from the 2025 reports. HRSA’s file has a figure for each at 95 in 100 health centers or more, and no line used here has changed its title since 2021.",
+      "source": "MEASURES in src/lib/hc-peers.ts; src/data/health-centers/records/lines.csv",
+      "check": "The fewest is 1,291 of 1,356 (95.2%), for private insurance, without the shares that ClinX withholds. The build stops under 95% or if a title differs in any year. A test compares the titles of 2021 to 2025."
+    },
+    {
+      "id": "C29",
+      "page": "/health-centers/peers/",
+      "text": "Put the peers’ figures in order. About a quarter of them lie below the 25th percentile and about a quarter above the 75th, or fewer where many have the same figure. What is between is the middle half. ClinX finds it as QUARTILE.INC does in Excel, from the figures as printed, so anyone can repeat it. If fewer than ten peers published a figure, no middle half is given.",
+      "source": "quarter() and spotOf() in src/lib/hc-peers.ts",
+      "check": "The straight line between the two nearest figures at (n − 1)/4 and 3(n − 1)/4, which is QUARTILE.INC. Where many figures are the same, a percentile can equal the smallest or the largest, and then none lies beyond it. tests/hc-peers.test.ts counts it a second time from the center files, with no code shared with the loader. Another test holds that no middle half is given under ten."
+    },
+    {
+      "id": "C30",
+      "page": "/health-centers/peers/",
+      "text": "Visits by type and staff (Table 5), costs (Table 8A) and charges (Table 9D): HRSA withholds these tables for 645, 675 and 693 of 1,356 health centers.",
+      "source": "src/data/health-centers/records/centers/*.json (HRSA UDS, 2025)",
+      "check": "withheldTables(): every cell of the table is marked \"---\". tests/hc-peers.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C31",
+      "page": "/health-centers/peers/",
+      "text": "Quality of care (Tables 6B and 7): a place among peers would read as a grade.",
+      "source": "ClinX’s choice",
+      "check": "A choice, given with its reason. No measure is taken from either table; a test holds that."
+    },
+    {
+      "id": "C32",
+      "page": "/health-centers/peers/",
+      "text": "Patients per site: a mobile van and a main clinic each count as one site, so the number would mislead.",
+      "source": "the list of sites in src/data/health-centers/records/centers/*.json, columns location_type and location_setting",
+      "check": "HRSA’s list gives each site one row whatever its type; Mobile Van is one of its types."
+    },
+    {
+      "id": "C33",
+      "page": "/health-centers/peers/",
+      "text": "The base federal grant does not include capital grants, COVID-19 money or other federal grants. State, local and private grants include state and local programs that pay for care of people without insurance.",
+      "source": "src/data/health-centers/records/lines.csv, 2025, Table 9E, lines 1g, 1k, 1q, 5, 6a and 9",
+      "check": "Line 1g adds lines 1a to 1e. Line 1k is \"Capital Development Grants\", 1q \"Total COVID-19 Supplemental\" and 5 \"Total Other Federal Grants\"; none is in 1g. Line 9 adds lines 6, 6a, 7 and 8, and 6a is \"State/Local Indigent Care Programs\"."
+    },
+    {
+      "id": "C34",
+      "page": "/health-centers/peers/",
+      "text": "Some patients have other public insurance, which is not shown, so the insurance shares need not add up to 100%.",
+      "source": "src/data/health-centers/records/lines.csv and centers/*.json, 2025, Table 4, line 10",
+      "check": "Line 10 holds 0.6% of all patients, but more than 5% at 33 health centers and 44.7% at one. Children with Medicare are not shown either."
+    },
+    {
+      "id": "C35",
+      "page": "/health-centers/peers/",
+      "text": "Conditions and oral exams count the patients each health center reported on that line. They show who came in and what was recorded, not how good the care was.",
+      "source": "src/data/health-centers/records/lines.csv, 2025, Table 6A, column b",
+      "check": "Column b is \"Number of Patients with Diagnosis (b)\"."
+    },
+    {
+      "id": "C36",
+      "page": "/health-centers/peers/",
+      "text": "Many patients’ income is not known. At 297 of the 1,336 health centers with this figure it is unknown for more than half of the patients, so the share describes only the smaller part.",
+      "source": "src/data/health-centers/records/centers/*.json (HRSA UDS, 2025), Table 4, lines 1, 5 and 6",
+      "check": "Line 5 over line 6 is more than one half at 297 of the 1,336. The second count in tests/hc-peers.test.ts finds the same health centers."
+    },
+    {
+      "id": "C37",
+      "page": "/health-centers/peers/",
+      "text": "Nothing here is ranked or graded, and no place is good or bad.",
+      "source": "the pages under /health-centers/peers/",
+      "check": "Lists are A to Z. A place is said in one of three words, in one color."
+    },
+    {
+      "id": "C38",
+      "page": "/health-centers/peers/",
+      "text": "What a health center should get or spend. The middle half shows what is common, not what is right.",
+      "source": "ClinX’s statement",
+      "check": "A limit of the method."
+    },
+    {
+      "id": "C39",
+      "page": "/health-centers/peers/",
+      "text": "What HRSA hides. A withheld count is shown as Withheld, and no figure here is made from one. The shares that ClinX withholds read the same.",
+      "source": "readFigure(), addUp() and heldBy() in src/lib/hc-peers.ts",
+      "check": "A share that ClinX withholds has the same word, on the pages and in the file. ClinX’s copy holds the mark and no number. Tests hold that a figure with a withheld part has no number and that the middle halves are the same with those health centers taken away."
+    },
+    {
+      "id": "C40",
+      "page": "/health-centers/peers/",
+      "text": "Anything about clinics without a federal health center grant. They are not in this file.",
+      "source": "HRSA’s 2025 workbook",
+      "check": "The file lists Health Center Program awardees."
+    },
+    {
+      "id": "C41",
+      "page": "/health-centers/peers/",
+      "text": "The figures are the health centers’ own reports for 2025, and ClinX has not checked them with the health centers. ClinX calculated the shares, the dollars for each patient and the middle halves.",
+      "source": "src/lib/hc-peers.ts",
+      "check": "The cells are HRSA’s; every division is in src/lib/hc-peers.ts."
+    },
+    {
+      "id": "C42",
+      "page": "/health-centers/peers/",
+      "text": "ClinX is built by Will Berchtold, who works at a community health center.",
+      "source": "/about/",
+      "check": "As on the About page."
+    },
+    {
+      "id": "C43",
+      "page": "/health-centers/peers/",
+      "text": "Every health center with its number of peers under three rules, and for each measure its own figure, the middle half of its peers, how many peers published it, and where it falls. Where fewer than ten peers published a measure, its middle half is left empty. Where a part of an insurance count is hidden, the count the rule used is marked withheld",
+      "source": "PEER_FILES in src/lib/hc-peers.ts; /data/health-centers/peers/centers.csv",
+      "check": "1,356 rows. tests/hc-peers.test.ts compares every row with the pages. Another test fails if a count with a hidden part is given as a number."
+    }
+  ]
+}

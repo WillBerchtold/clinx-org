@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
 import { parseCsv } from '../src/lib/csv';
 import { COST_FROM, WITHHELD_WORDS, costYears } from '../src/lib/hc-cost-tables';
+import { LABELS } from '../src/lib/ai-labels';
+import { namedMaker, notLookedAt, ownTakers } from '../src/lib/ai-systems';
 import { FAMILIES, LEADING, LINES, OTHER, SYSTEM_FILES, TYPED, answersOf, comparedYears, familyLabel, headline, latestCenters, lineOf, misfits, movesOf, ofFamily, ofLine, otherNames, share, shortName, systemCenters, systemFile, systemStates, systemYears, titlesOf } from '../src/lib/hc-systems';
 import { nationalPatients } from '../src/lib/hc-national';
 import listPage from '../src/components/hc/RecordsListPage.astro?raw';
@@ -72,6 +74,47 @@ describe('the yearly counts', () => {
     for (const y of years) {
       const rows = again.filter((r) => r.year === y);
       expect(answersOf(y)).toEqual({ all: rows.length, more: rows.filter((r) => r.more).length, switched: rows.filter((r) => r.switched).length, none: rows.filter((r) => r.pick === '-').length });
+    }
+  });
+});
+
+describe('the note-taker each maker sells', () => {
+  const rows = again.filter((r) => r.year === last);
+  const group = (name: string) => rows.filter((r) => r.group === name);
+
+  it('stands beside the health centers and patients of a second count, most named first', () => {
+    const takers = ownTakers();
+    for (const t of takers) expect(t.named, t.name).toEqual(tally(group(t.name)));
+    expect(takers.map((t) => t.named.centers)).toEqual(takers.map((t) => t.named.centers).sort((a, b) => b - a));
+    const outside = rows.filter((r) => r.pick !== '-' && r.group !== 'Other, as named' && !takers.some((t) => t.name === r.group));
+    expect(notLookedAt()).toBe(outside.length);
+  });
+  it('has a label, or says what was read of the maker’s own page and contract', () => {
+    for (const t of ownTakers()) expect(Boolean(t.label), t.name).toBe(!t.contract);
+  });
+  it('words three limits so they can be read side by side, each from the sentence on its label', () => {
+    const own: Record<string, [string, string][]> = {
+      athenaambient: [['12 months of fees', '12 months of fees'], ['one copy doubles it for some confidentiality and patient-data breaches', 'doubled for a confidentiality breach']],
+      nextgen: [['12 months’ fees', '12 months’ fees'], ['2 times that or $1,000,000, whichever is more', 'the greater of 2 times 12 months of fees, or $1,000,000']],
+      greenway: [['3 months of Clinical Assist fees or $25,000, whichever is less', 'the lesser of the Clinical Assist fees paid in the 3 months before'], ['$25,000', 'or $25,000']],
+    };
+    for (const t of ownTakers()) {
+      expect(Boolean(t.limit), t.name).toBe(Boolean(t.label && own[t.label.slug]));
+      if (!t.limit || !t.label) continue;
+      const lead = `${t.label.head.lead.figure} ${t.label.head.lead.say}`;
+      for (const [mine, theirs] of own[t.label.slug]!) {
+        expect(t.limit).toContain(mine);
+        expect(lead).toContain(theirs);
+      }
+    }
+  });
+  it('puts the count on the four labels whose maker sells a record system, and on no other', () => {
+    const makers: Record<string, string> = { sunoh: 'eClinicalWorks', athenaambient: 'Athenahealth', nextgen: 'NextGen', greenway: 'Greenway Health' };
+    for (const l of LABELS) {
+      const name = makers[l.slug];
+      expect(namedMaker(l.slug), l.slug).toEqual(name ? { centers: group(name).length, year: last } : null);
+      if (name) expect(l.maker.toLowerCase()).toContain(name.toLowerCase());
+      expect(l.record.log.some((e) => e.on === '2026-12-22' && e.say.startsWith('Added how many health centers named ')), l.slug).toBe(Boolean(name));
     }
   });
 });

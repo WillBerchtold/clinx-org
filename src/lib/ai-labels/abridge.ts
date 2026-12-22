@@ -143,7 +143,7 @@ export const ABRIDGE: Label = {
     point: 'We describe two randomized trials. Other studies name Abridge, some with its staff among the authors, and at least three registered randomized trials had no published results that we could find on 17 December 2026.',
     studies: [
       {
-        id: 'wisconsin', name: 'Wisconsin', about: '66 practitioners, randomized',
+        id: 'wisconsin', name: 'Wisconsin and Illinois', about: '66 practitioners, randomized',
         cite: { label: 'NEJM AI, December 2025', href: 'https://doi.org/10.1056/aioa2500945' },
         says: [
           { lead: 'What it found.', text: 'It had two main outcomes. Work exhaustion fell 0.44 points on a five-point scale, with a likely range of 0.25 to 0.62. Professional fulfillment did not rise significantly. Time on notes was a secondary outcome.' },

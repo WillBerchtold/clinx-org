@@ -2,9 +2,10 @@
 /**
  * One health center's report to HRSA for one year (Uniform Data System): the cells HRSA publishes as one
  * cell at a glance, then every table in HRSA's order, the sites, the patients by ZIP code, a note on reading
- * the report, and the source. A value is printed as published and no value is added to another. No page
- * compares this health center with another or one HRSA year with another. For a health center in a state whose
- * Medicare cost reports ClinX holds, the page also lists those reports by fiscal year, as filed.
+ * the report, and the source. A value is printed as published and no value is added to another. No report
+ * page compares this health center with another or one HRSA year with another; the peers page, linked from the
+ * facts, sets it beside the ones like it. For a health center in a state whose Medicare cost reports ClinX
+ * holds, the page also lists those reports by fiscal year, as filed.
  */
 import KPage from '../kit/KPage.astro';
 import KHead from '../kit/KHead.astro';
@@ -23,7 +24,11 @@ import RecordsTable from './RecordsTable.astro';
 import MedicareCostReports from './MedicareCostReports.astro';
 import { COST_REPORT_STATES } from '../../lib/hc-medicare';
 import { grantsCenterPath } from '../../lib/hc-grants';
+import { CARE_PATH } from '../../lib/hc-care';
 import { SYSTEMS_PATH } from '../../lib/hc-systems';
+import { ZIPS_PATH } from '../../lib/hc-zips';
+import { hashOf } from '../../lib/zip-lookup';
+import { PEERS_NAME, hasPeersPage, peersCenterPath, peersYear } from '../../lib/hc-peers';
 import {
   CLINX_WORDS,
   MARKS,
@@ -146,6 +151,15 @@ const zipHeads = [
   { label: 'Private' },
   { label: 'Total' },
 ];
+// Up to ten of its ZIP codes, for a link to the lookup of who else reports patients from them: those with the most of
+// its patients that year. A count HRSA hides is 15 or fewer, so it never comes before one that is shown.
+const LOOK_UP = 10;
+const totalOf = (z: (typeof view.zips)[number]): number => Number(z.cells[z.cells.length - 1]!.text.replaceAll(',', '')) || 0;
+const named = view.zips.filter((z) => /^\d{5}$/.test(z.zip));
+const shownMost = named.filter((z) => totalOf(z) > 0).sort((a, b) => totalOf(b) - totalOf(a) || a.zip.localeCompare(b.zip)).slice(0, LOOK_UP);
+const lookUp = named.length > LOOK_UP && shownMost.length > 0 ? shownMost : named.slice(0, LOOK_UP);
+const zipWords = `${lookUp.length} ZIP ${lookUp.length === 1 ? 'code' : 'codes'}`;
+const lookUpWords = named.length <= LOOK_UP ? `Look up its ${zipWords}` : shownMost.length > 0 ? `Look up the ${zipWords} with the most of its patients` : `Look up ${zipWords} of its list`;
 const zipColumns = [{ key: 'zip', label: 'ZIP code' }, ...zipHeads.map((h, n) => ({ key: `c${n}`, ...h }))];
 
 // ---- The way on: the health centers before and after in the list, on the same year where they have it ----
@@ -182,7 +196,7 @@ const files = [
     why={`${place}. The Uniform Data System report that this health center filed with HRSA for ${year}, as HRSA published it. Each value is in HRSA's words and has the address of its cell in HRSA's workbook.`}
     reader="Health center finance, grants and operations staff"
     use="use this page to look up what the health center told HRSA about its patients, services, staff, costs and revenue."
-    updated={refreshed}
+    updated={retrieved}
     source={book}
   />
 
@@ -204,8 +218,10 @@ const files = [
         { label: 'Address', value: address },
         { label: 'Health center ID', value: header.key },
         { label: 'Grant number', value: header.grant },
+        { label: 'Care by year', value: 'See care at health centers, year by year', href: CARE_PATH },
         { label: 'Federal grants', value: 'See its federal grants, year by year', href: grantsCenterPath(centerKey) },
         { label: 'Record systems', value: 'See the record systems health centers name', href: SYSTEMS_PATH },
+        ...(hasPeersPage(centerKey) ? [{ label: PEERS_NAME, value: `See the health centers like it in ${peersYear()}`, href: peersCenterPath(centerKey) }] : []),
       ]}
     />
     {
@@ -264,6 +280,11 @@ const files = [
       <KSection id="zips" title="Patients by ZIP code" point={`HRSA's ${year} file has no ZIP code rows for this health center.`} />
     ) : (
       <KSection id="zips" title="Patients by ZIP code" point={`HRSA's file lists ${view.zips.length} ZIP code rows for this health center in ${year}, with its patients by insurance in each, in the file's order. A mark stands where HRSA withholds a count.`}>
+        {lookUp.length > 0 && (
+          <div class="k-prose">
+            <p>Other health centers may report patients from the same places. <a href={`${ZIPS_PATH}${hashOf(lookUp.map((z) => z.zip))}`}>{lookUpWords}</a></p>
+          </div>
+        )}
         <KMoreList>
           <KMore title="ZIP code rows" meta={`${view.zips.length} ${view.zips.length === 1 ? 'row' : 'rows'}`}>
             <KTable
@@ -300,7 +321,7 @@ const files = [
         <li>The report is the health center's own. It filed these figures with HRSA, and ClinX shows them as HRSA published them.</li>
         <li>Definitions change between years. A line with the same code can mean something different in another year, so these pages show HRSA's years one at a time and calculate no change.</li>
         {fewer !== '' && <li>{fewer}</li>}
-        {view.exponents > 0 && <li>{view.exponents} {view.exponents === 1 ? 'number is' : 'numbers are'} published in the form 1e+05. They are printed as published and marked.</li>}
+        {view.exponents > 0 && <li>{view.exponents} {view.exponents === 1 ? 'number is' : 'numbers are'} published in the form 1e+05. {view.exponents === 1 ? 'It is' : 'They are'} printed as published and marked.</li>}
         <li>No health center is ranked or compared with another here, and no figure is added to another.</li>
         <li>Counts on this page are counts of rows and cells in HRSA's file as retrieved on {retrieved}.{view.sites.some((s) => s.rows > 1) && ' A site that the file prints twice is counted once.'}</li>
       </ul>

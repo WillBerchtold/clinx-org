@@ -40,7 +40,7 @@ svg.fm { display: block; width: 100%; height: auto; font-family: var(--body); ov
 .fm .pick .tile { stroke: var(--ink); stroke-width: 3; }
 .fm-still .fm-arc { opacity: 0.95; }
 
-/* The readout card for a state: over the side of the map away from the state. */
+/* The readout card for a state: over the side of the map away from the state (on a phone, under the map). */
 .bf-scard {
   top: var(--s7);
   right: 0;
@@ -106,11 +106,13 @@ svg.ft { display: block; width: auto; max-width: 100%; height: auto; margin-inli
 /* The fold buttons show only when the script can fold. */
 .ft-fold { display: none; cursor: pointer; outline: none; }
 .ft-js .ft-fold { display: inline; }
-.ft-fold rect { fill: var(--surface); stroke: var(--line); stroke-width: 1; }
+/* The square drawn is 15 units; a clear one around it, clear of the name too, takes the press (24 px or more on a screen). */
+.ft-fold .ft-tap { fill: transparent; }
+.ft-fold rect:not(.ft-tap) { fill: var(--surface); stroke: var(--line); stroke-width: 1; }
 .ft-fold path { stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; }
 .ft-fold[aria-expanded='true'] .ft-v { display: none; }
-.ft-fold:hover rect, .ft-fold:focus-visible rect { stroke: var(--rx-2); stroke-width: 1.5; }
-.ft-fold:focus-visible rect { stroke: var(--focus); stroke-width: 2; }
+.ft-fold:hover rect:not(.ft-tap) { stroke: var(--rx-2); stroke-width: 1.5; }
+.ft-fold:focus-visible rect:not(.ft-tap) { stroke: var(--focus); stroke-width: 2; }
 .ft-count { font-size: 11px; font-weight: 650; fill: var(--muted); }
 
 /* ---------- Part 2: the words that travel ---------- */
@@ -333,8 +335,9 @@ button.bf-chip:hover { border-color: var(--rx-2); }
 
 /* ---------- Narrower screens ---------- */
 
-@media (max-width: 60rem) {
-  .bf-card:not(.bf-scard) { position: static; width: auto; margin-top: var(--s4); }
+/* Beside the one-column tree, many screens tall, the card opened rides at the foot of the screen. */
+@media (max-width: 64rem) {
+  .bf-card:not(.bf-scard) { position: sticky; bottom: var(--s2); width: auto; max-height: 55vh; margin-top: var(--s4); overflow-y: auto; }
 }
 @media (max-width: 56rem) {
   .bf-travel { grid-template-columns: minmax(0, 1fr); }
@@ -350,10 +353,10 @@ button.bf-chip:hover { border-color: var(--rx-2); }
   .bf-mapstory .rx-map-year { font-size: 1.35rem; }
   .bf-mapstory .rx-lapse { margin-top: 0; padding: var(--s2) var(--s3); gap: var(--s2) var(--s3); }
   .bf-mapstory .rx-range { flex-basis: 9rem; }
-  /* The readout cards ride at the foot of the screen. */
-  .bf-card { position: sticky; bottom: var(--s2); max-height: 55vh; overflow-y: auto; padding: var(--s3) var(--s4); }
-  .bf-scard { position: fixed; left: var(--s4); right: var(--s4); bottom: var(--s2); top: auto; width: auto; max-height: 50vh; }
-  .bf-scard.on-left { left: var(--s4); right: var(--s4); }
+  .bf-card { padding: var(--s3) var(--s4); }
+  /* A state's card stands in the page's flow, under the map; the map leaves its pin while the card is open. */
+  .bf-scard { position: static; width: auto; max-height: none; margin-top: var(--s4); }
+  .bf-mapstory:has(.bf-scard:not([hidden])) .rx-story-pin { position: static; }
 }
 /* The state codes drawn again above the arcs, ringed in their tile's colour so a crossing arc never hides one. */
 .fm-labs { pointer-events: none; }
@@ -374,9 +377,6 @@ button.bf-chip:hover { border-color: var(--rx-2); }
 .bf-card .bf-c-quote { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; line-clamp: 5; overflow: hidden; }
 .rx-kicker a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
 
-/* Story cards out of focus keep their text at full contrast; only the edge quietens. */
-.bf-mapstory.rx-story-on .rx-story-step { opacity: 1; }
-.bf-mapstory.rx-story-on .rx-story-step:not(.is-on) { border-left-color: var(--line); }
 
 /* Nine small families: three across on a wide screen, so every row is full. */
 @media (min-width: 64rem) { .bf-multiples { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

@@ -2521,7 +2521,7 @@ button.sd-ch-name:hover {
   color: var(--accent);
 }
 .sd-state.is-met {
-  background: color-mix(in srgb, var(--ok) 14%, var(--surface));
+  background: color-mix(in srgb, var(--ok) 8%, var(--surface));
   color: var(--ok);
 }
 .sd-state.is-over {
@@ -4289,19 +4289,7 @@ button.sd-teamchip:focus-visible {
     padding: var(--s2) var(--s2) var(--s1);
     background: var(--surface);
   }
-  /* The short guide is a sheet over the foot of the week, so the week itself is on the first screen. */
-  .sd-how {
-    position: fixed;
-    inset: auto 0 var(--sd-foot-h, 4.5rem);
-    z-index: 60;
-    margin: 0;
-  }
-  .sd-how-panel {
-    border-width: 1px 0 0;
-    border-radius: var(--r-lg) var(--r-lg) 0 0;
-    background: linear-gradient(var(--accent-wash), var(--accent-wash)), var(--surface);
-    box-shadow: 0 -14px 30px -18px color-mix(in srgb, var(--ink) 55%, transparent);
-  }
+
   .sd-ch-long {
     display: none;
   }
@@ -4810,6 +4798,25 @@ button.sd-teamchip:focus-visible {
 @media (max-width: 22rem) {
   .sd .sd-swatches {
     grid-template-columns: repeat(4, 2.75rem);
+  }
+}
+/* In a very short window, a page enlarged to 400% for one, nothing stays at an edge of the screen: the strip, the day tabs, the details and the notice lie in the page. */
+@media (max-height: 30rem) {
+  .sd-design:not(.is-full) .sd-palette,
+  .sd-design:not(.is-full) .sd-daytabs,
+  .sd-design:not(.is-full) .sd-pick {
+    position: static;
+  }
+  .sd-design:not(.is-full) .sd-notice-slot {
+    bottom: var(--s3);
+  }
+}
+/* High contrast: the colors of the kinds of time are what these small squares show. What is chosen is marked in layout.css. */
+@media (forced-colors: active) {
+  .sd-dot,
+  .sd-swatch-btn,
+  .sd-swatch-opt {
+    forced-color-adjust: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {

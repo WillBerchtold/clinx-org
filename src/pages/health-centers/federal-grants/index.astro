@@ -46,8 +46,7 @@ import {
 import { lawFile, lawNow } from '../../../lib/hc-grants-law';
 import { sizeOf } from '../../../lib/hc-hub';
 import { RECORDS_PATH, centersWord, recordsSource } from '../../../lib/hc-records';
-import { AREAS_PATH } from '../../../lib/hc-areas';
-import { FUNDING_HOME } from '../../../lib/hc-funding';
+import { hcNeighbors } from '../../../lib/hc-neighbors';
 import { HC_HOME, HC_NAME } from '../../../lib/site';
 
 const { pair, fewerMorePatients, baseSmaller, baseEachSmaller, every, prices } = headline();
@@ -331,13 +330,7 @@ const files = GRANT_FILES.map((f) => ({ href: `${GRANTS_DATA}${f.name}`, file: f
       },
       {
         label: HC_NAME,
-        links: [
-          { href: RECORDS_PATH, label: 'Records' },
-          { href: GRANTS_PATH, label: 'Federal grants', current: true },
-          { href: FUNDING_HOME, label: 'Funding' },
-          { href: AREAS_PATH, label: 'Shortage areas' },
-          { href: '/health-centers/medicare-medicaid/', label: 'Medicare and Medicaid' },
-        ],
+        links: hcNeighbors(GRANTS_PATH),
       },
     ]}
   />

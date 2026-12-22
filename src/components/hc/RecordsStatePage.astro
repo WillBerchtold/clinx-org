@@ -74,7 +74,7 @@ const here = statePath(code);
     why={`HRSA's Uniform Data System files for ${span} list ${centersWord(rows.length)} for ${place}. ${one ? 'Its reports are' : 'They are'} here, ${one ? 'one page for each year' : 'A to Z by name, with one page for each health center and year'}.`}
     reader="Health center finance, grants and operations staff, and the state associations that work with health centers,"
     use="use this page to open what a health center reported to HRSA: its patients, services, staff, costs and revenue."
-    updated={refreshDay(book.report_last_refreshed)}
+    updated={dayOf(latest)}
     source={{ href: book.url, label: `HRSA, Uniform Data System workbook for ${latest}`, date: `retrieved ${dayOf(latest)}` }}
   />
 
@@ -124,7 +124,7 @@ const here = statePath(code);
   <KSection id="places" title="Other states and territories">
     <KNoted>
       <KAtlasMap svg={recordsMapSvg('records-state-map', code)} legend={recordsMapKey()} rest="Point at a state or territory to see how many health centers it has." cards={recordsMapCards()} />
-      <Fragment slot="note">Source: <a href={DOWNLOADS.coverage}>Health centers by state and year (coverage.csv)</a>, {dayOf(latest)}.</Fragment>
+      <Fragment slot="note">Source: <a href={DOWNLOADS.coverage}>Health centers by state and year (coverage.csv)</a>, {dayOf(latest)}. HRSA says it last refreshed its {latest} file on {refreshDay(book.report_last_refreshed)}. <a href={`${RECORDS_PATH}#where`}>Every state and territory in a list</a>.</Fragment>
     </KNoted>
   </KSection>
 

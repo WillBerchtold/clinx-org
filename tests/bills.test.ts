@@ -62,7 +62,8 @@ describe('bills', () => {
     const shown: string[] = [];
     for (const place of places) {
       const sessions = sessionsOf(data, place);
-      expect(sessions.length).toBeGreaterThan(0);
+      // Early in a new Congress the table may hold no federal bill yet.
+      if (place !== CONGRESS) expect(sessions.length).toBeGreaterThan(0);
       for (let i = 1; i < sessions.length; i++) expect(sessions[i - 1]!.sessionEnd >= sessions[i]!.sessionEnd).toBe(true);
       for (const session of sessions) {
         expect(session.mentions.every((b) => b.role === 'mention')).toBe(true);

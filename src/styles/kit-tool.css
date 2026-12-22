@@ -302,6 +302,15 @@ html:has(.k-tool-foot:not([hidden])) {
 .k-tool-foot:not(:has(.k-tool-back:not([hidden]))):has(.k-tool-next:disabled) {
   position: static;
 }
+/* In a very short window, a page enlarged to 400% for one, the bar would take half the height, so it rests at the end of the step. */
+@media (max-height: 30rem) {
+  .k-tool-foot {
+    position: static;
+  }
+  html:has(.k-tool-foot:not([hidden])) {
+    scroll-padding-bottom: 0;
+  }
+}
 .k-tool-foot .btn {
   white-space: nowrap;
 }

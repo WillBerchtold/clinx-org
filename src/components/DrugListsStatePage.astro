@@ -39,9 +39,9 @@ const year = filing.reportingYear;
 const pdf = (page: number) => pdfHref(filing, page);
 const pageLabel = (page: number) => `Page ${page} of the report PDF`;
 const count = report.count;
-// The date the report is dated, from its own title ("... Report, April 2, 2026").
-const issued = /,\s*([A-Z][a-z]+ \d{1,2}, \d{4})$/.exec(filing.formRevision)?.[1];
-if (!issued) throw new Error(`${code}: the report's title does not end with its date`);
+// The date the report is dated, from its own title, day first ("... Report, April 2, 2026").
+const issued = filing.formRevision.replace(/^.*,\s*([A-Z][a-z]+) (\d{1,2}), (\d{4})$/, '$2 $1 $3');
+if (!/^\d{1,2} [A-Z][a-z]+ \d{4}$/.test(issued)) throw new Error(`${code}: the report's title does not end with its date`);
 
 // The summary's sentences, each once, in the order printed (two figures share one sentence).
 const sentences = [...new Set(summary.map((s) => s.sentence))].map((text) => ({ text, page: summary.find((s) => s.sentence === text)!.row.page }));

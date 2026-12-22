@@ -1,0 +1,411 @@
+---
+/**
+ * Where care at health centers changed, by their own reports. Page type: report (STANDARD.md): four kinds of care year
+ * by year, the health centers whose dental or school figures went from none to some or the other way, prenatal care by
+ * referral, the opioid question beside its changing words, each state, what the reports cannot show, the rule and the
+ * files. The list of every health center is on its own page (centers/). Every figure comes from src/lib/hc-care.ts.
+ * The page says what health centers reported, not what they did or why, and it ranks none of them. A health center is
+ * named only where a second figure of its own reports agrees; the others are counted.
+ */
+import KPage from '../../../components/kit/KPage.astro';
+import KHead from '../../../components/kit/KHead.astro';
+import KActions from '../../../components/kit/KActions.astro';
+import KFindings from '../../../components/kit/KFindings.astro';
+import KSection from '../../../components/kit/KSection.astro';
+import KMultiples from '../../../components/kit/KMultiples.astro';
+import KTable from '../../../components/kit/KTable.astro';
+import KMore from '../../../components/kit/KMore.astro';
+import KMoreList from '../../../components/kit/KMoreList.astro';
+import KDownloads from '../../../components/kit/KDownloads.astro';
+import KSideNav from '../../../components/kit/KSideNav.astro';
+import { count, type Cell, type Finding, type Source } from '../../../lib/kit';
+import {
+  CARE_DATA,
+  CARE_FILES,
+  CARE_LIST,
+  CARE_NAME,
+  CARE_PATH,
+  careCenters,
+  careDay,
+  careFile,
+  careHeadline,
+  careStates,
+  changesOf,
+  dentalThroughout,
+  everyYear,
+  inYear,
+  notInLatest,
+  onlyLatestZero,
+  prenatalPair,
+  printed,
+  tableFiveWithheld,
+  unnamed,
+  type Change,
+  type ChangeKind,
+} from '../../../lib/hc-care';
+import { sizeOf } from '../../../lib/hc-hub';
+import { centerPath, centersWord, recordsSource } from '../../../lib/hc-records';
+import { hcNeighbors } from '../../../lib/hc-neighbors';
+import { HC_HOME, HC_NAME } from '../../../lib/site';
+
+const { from, to, schools: school } = careHeadline();
+const years = everyYear();
+const day = careDay();
+const books = recordsSource().workbooks;
+const file = (name: string, label: string): Source => ({ href: `${CARE_DATA}${name}`, label: `Reports to HRSA, ${label} (${name})`, date: `copied ${day}` });
+const yearsFile = file('years.csv', 'by year');
+const centersFile = file('centers.csv', 'by health center');
+const changesFile = file('changes.csv', 'where the answer changed');
+const [dental, schools] = [changesOf('dental'), changesOf('schools')];
+const throughout = dentalThroughout();
+const left = notInLatest();
+
+const findings: Finding[] = [
+  {
+    figure: count(throughout.dental),
+    say: `of the ${count(throughout.reporting)} health centers that reported every year from ${from.year} to ${to.year} had dental patients in all five. ${count(dental.toSome.length)} went from none to some, and ${count(dental.toNone.length)} from some to none. ClinX does not name ${count(unnamed(dental))} more, because their own reports did not confirm the change.`,
+    source: centersFile,
+    calculated: true,
+  },
+  {
+    figure: count(to.schools.centers),
+    say: `health centers reported patients at sites in schools in ${to.year}, against ${count(school.schools.centers)} in ${school.year}. Those patients went from ${count(school.schools.patients)} to ${count(to.schools.patients)}. Part of the rise may be better counting: ${count(schools.against.toSome)} health centers that went from 0 to some had already listed a school site for ${schools.from}.`,
+    source: yearsFile,
+    calculated: true,
+  },
+  {
+    figure: `${Math.round((to.dental.exams / from.dental.exams - 1) * 100)}%`,
+    say: `more patients got an oral exam in ${to.year} than in ${from.year}, a pandemic year: ${count(to.dental.exams)}, against ${count(from.dental.exams)}. The number of health centers with dental patients stayed about the same: ${count(to.dental.centers)}, against ${count(from.dental.centers)}.`,
+    source: yearsFile,
+    calculated: true,
+  },
+  {
+    figure: count(to.prenatal.referralOnly),
+    say: `of ${count(to.all)} health centers, about 1 in 3, said they gave prenatal care by referral only in ${to.year}. In ${from.year} it was ${count(from.prenatal.referralOnly)} of ${count(from.all)}.`,
+    source: yearsFile,
+    calculated: true,
+  },
+];
+
+// The charts: health centers that reported each kind of care, on one scale. A mark stands at the year a question took
+// the words it has now.
+type Pick = (y: (typeof years)[number]) => number;
+const chart = (name: string, of: Pick, mark?: number) => ({
+  name,
+  values: years.map(of),
+  peak: count(Math.max(...years.map(of))),
+  ...(mark === undefined ? {} : { mark: years.findIndex((y) => y.year === mark) }),
+  note: `${count(of(from))} in ${from.year}, ${count(of(to))} in ${to.year}`,
+  alt: `${name}, health centers that reported it: ${years.map((y) => `${count(of(y))} in ${y.year}`).join(', ')}.`,
+});
+const charts = [
+  chart('Dental care', (y) => y.dental.centers),
+  chart('Care at schools', (y) => y.schools.centers, school.year),
+  chart('Opioid medication', (y) => y.opioid.centers, to.year),
+];
+const yearRow = (name: Cell, of: Pick, patients?: Pick): Record<string, Cell> => ({
+  name,
+  ...Object.fromEntries(years.map((y) => [`y${y.year}`, patients ? { text: count(of(y)), sub: count(patients(y)) } : count(of(y))])),
+});
+const yearRows = [
+  yearRow({ text: 'Dental care', sub: 'patients with an oral exam' }, (y) => y.dental.centers, (y) => y.dental.exams),
+  yearRow({ text: 'Care at schools', sub: `patients there; the title was different in ${from.year}` }, (y) => y.schools.centers, (y) => y.schools.patients),
+  yearRow({ text: 'Prenatal care, not by referral only', sub: 'prenatal patients' }, (y) => y.prenatal.own, (y) => y.prenatal.ownPatients),
+  yearRow('Prenatal care by referral only', (y) => y.prenatal.referralOnly),
+  yearRow({ text: 'Opioid medication', sub: `patients; new words in 2023, 2024 and ${to.year}` }, (y) => y.opioid.centers, (y) => y.opioid.patients),
+  yearRow('All health centers in the file', (y) => y.all),
+];
+
+// The health centers that changed, A to Z, with what they reported in each year.
+const changeRows = (kind: ChangeKind, list: readonly Change[]): Record<string, Cell>[] =>
+  list.map(({ center }) => ({
+    name: { text: center.row.name, href: centerPath(center.key, to.year), sub: `${center.row.city}, ${center.row.state}` },
+    ...Object.fromEntries(
+      years.filter((y) => y.year >= changesOf(kind).from).map(({ year }) => {
+        const y = inYear(center, year);
+        return [`y${year}`, y ? printed(y, kind) : 'No report'];
+      }),
+    ),
+  }));
+const changeColumns = (kind: ChangeKind) => [{ key: 'name', label: 'Health center' }, ...years.filter((y) => y.year >= changesOf(kind).from).map((y) => ({ key: `y${y.year}`, label: String(y.year) }))];
+// Named changes whose 0 has no dental staff, visits or costs beside it that could be read.
+const unchecked = { toSome: dental.toSome.filter((c) => !c.from.dental.checked).length, toNone: dental.toNone.filter((c) => !c.to.dental.checked).length };
+
+const prenatal = prenatalPair();
+const prenatalRows = [
+  { name: 'No in both years', centers: count(prenatal.ownTwice) },
+  { name: 'Yes in both years', centers: count(prenatal.referralTwice) },
+  { name: `No in ${from.year}, Yes in ${to.year}`, centers: count(prenatal.toReferral) },
+  { name: `Yes in ${from.year}, No in ${to.year}`, centers: count(prenatal.toOwn) },
+];
+
+// Who had to give the medicine, by the words of HRSA's question in each year. careHeadline() stops the build when the
+// words of a year are not the ones these lines were written from.
+const WAIVER = 'Doctors, nurse practitioners, physician assistants and nurse midwives who held a federal waiver';
+const ASKED: Record<number, string> = {
+  2021: WAIVER,
+  2022: WAIVER,
+  2023: 'Providers who treat with buprenorphine. The question no longer names the waiver',
+  2024: 'Providers who treat with buprenorphine, methadone or naltrexone',
+  2025: 'Providers who are eligible to treat with one of the three',
+};
+const askedRows = years.map((y) => ({ name: String(y.year), asked: ASKED[y.year]!, none: { text: count(y.opioid.none), value: y.opioid.none }, patients: { text: count(y.opioid.patients), value: y.opioid.patients } }));
+const fell = (year: number): number => {
+  const i = years.findIndex((y) => y.year === year);
+  return years[i - 1]!.opioid.none - years[i]!.opioid.none;
+};
+
+const states = careStates();
+const at = (s: (typeof states)[number], year: number) => s.years.find((y) => y.year === year)!;
+const figure = (n: number): Cell => ({ text: count(n), value: n });
+const stateRows = states.map((s) => ({
+  name: s.name,
+  centers: figure(at(s, to.year).all),
+  dentalThen: figure(at(s, from.year).dental.centers),
+  dentalNow: figure(at(s, to.year).dental.centers),
+  schoolThen: figure(at(s, school.year).schools.centers),
+  schoolNow: figure(at(s, to.year).schools.centers),
+  referral: figure(at(s, to.year).prenatal.referralOnly),
+}));
+const moreAtSchools = states.filter((s) => at(s, to.year).schools.centers > at(s, school.year).schools.centers).length;
+const fewerAtSchools = states.filter((s) => at(s, to.year).schools.centers < at(s, school.year).schools.centers).length;
+
+// The page says a health center is counted by what it reported, names the places where two parts of a report differ, and
+// writes one count in the singular.
+if (careCenters().length < to.all || to.schools.unlisted === 0 || to.schools.idle === 0 || unchecked.toSome === 0 || unchecked.toNone === 0 || onlyLatestZero('schools') === 0 || dental.small.toNone === 0 || dental.against.toSome !== 1) throw new Error('A caution on /health-centers/care/ no longer holds: read the new counts and rewrite it');
+
+const MANUAL = 'https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201';
+const files = CARE_FILES.map((f) => ({ href: `${CARE_DATA}${f.name}`, file: f.name, holds: f.what, date: day, size: sizeOf(careFile(f.name)) }));
+---
+
+<KPage
+  type="report"
+  title="Where care at health centers changed, by their own reports"
+  description={`Dental care, care at schools, prenatal care and opioid medication at federally funded health centers, ${from.year} to ${to.year}: how many reported each, how many patients, by state, and which health centers’ reports went from none to some or the other way.`}
+>
+  <KHead
+    slot="head"
+    title="Where care at health centers changed, by their own reports"
+    trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: CARE_NAME }]}
+    why={`Every year, each federally funded health center tells HRSA, the agency that funds it, how many patients got each kind of care. This page follows four kinds from ${from.year} to ${to.year}, and names the health centers whose dental or school figures changed between 0 and some patients, when a second figure agrees.`}
+    reader="Health center planners, primary care associations, state officials and reporters"
+    use="use this page to see where the reports changed, and which health center to ask about it."
+    updated={day}
+    source={{ href: books[String(to.year)]!.url, label: `HRSA’s health center reports for ${to.year} (Excel file)` }}
+  >
+    <KActions slot="next" actions={[{ href: CARE_LIST, label: 'Find a health center', kind: 'ghost' }, { href: '#states', label: 'See each state', kind: 'ghost' }]} />
+  </KHead>
+
+  <KFindings slot="findings" items={findings} />
+
+  <KSection id="years" title="Year by year" point={`About as many health centers reported dental care in ${to.year} as in ${from.year}. The same is true of prenatal care beyond a referral. More reported care at schools. More also reported opioid medication, but HRSA changed that question three times.`}>
+    <KMultiples
+      id="years-chart"
+      label="Health centers that reported each kind of care, by year"
+      items={charts}
+      scale="shared"
+      markMeans="the year the title of HRSA’s question took the words it has now"
+      ends={[String(from.year), String(to.year)]}
+      source={yearsFile}
+    />
+    <KTable
+      id="years-table"
+      title="Health centers and their patients"
+      point="The large figure is health centers that reported the care. The small one is their patients."
+      width="narrow"
+      columns={[{ key: 'name', label: 'Kind of care' }, ...years.map((y) => ({ key: `y${y.year}`, label: String(y.year) }))]}
+      rows={yearRows}
+      source={yearsFile}
+    />
+  </KSection>
+
+  <KSection id="dental" title="Dental care" point={`${count(dental.toSome.length)} health centers reported 0 dental patients for ${dental.from} and some for ${dental.to}. ${count(dental.toNone.length)} reported some for ${dental.from} and 0 for ${dental.to}.`}>
+    <div class="k-prose">
+      <p>Read both lists with care:</p>
+      <ul>
+        <li>One 0 can be a mistake. For {count(unchecked.toSome)} of the {count(dental.toSome.length)} that went to some, HRSA’s files give no dental staff, visits or costs for {dental.from}, so ClinX could not check that 0. For {count(unchecked.toNone)} of the {count(dental.toNone.length)} that went to none, they give none for {dental.to}, and ClinX relied on the 0 in {dental.to - 1} too.</li>
+        <li>In {from.year}, a pandemic year, a dental clinic may have been closed for a while. Some patients after a 0 may mean that it opened again.</li>
+        <li>A health center that took over another clinic can go from 0 to some with no new care in the area.</li>
+      </ul>
+    </div>
+    <KMoreList>
+      <KMore title={`0 dental patients in ${dental.from}, some in ${dental.to}`} meta={centersWord(dental.toSome.length)}>
+        <KTable
+          id="dental-to-some"
+          title={`0 dental patients in ${dental.from}, some in ${dental.to}`}
+          quiet
+          width="narrow"
+          columns={changeColumns('dental')}
+          rows={changeRows('dental', dental.toSome)}
+          source={changesFile}
+        />
+      </KMore>
+      <KMore title={`Dental patients in ${dental.from}, 0 in ${dental.to}`} meta={centersWord(dental.toNone.length)}>
+        <KTable
+          id="dental-to-none"
+          title={`Dental patients in ${dental.from}, 0 in ${dental.to}`}
+          quiet
+          width="narrow"
+          columns={changeColumns('dental')}
+          rows={changeRows('dental', dental.toNone)}
+          source={changesFile}
+        />
+      </KMore>
+    </KMoreList>
+    <div class="k-prose">
+      <p>The figures are patients with an oral exam. “Other dental” means a health center reported dental patients that year, but none with an exam. “Fluoride only” is not counted as dental care, because a medical provider may give fluoride too. “1 to 15” is a count too small to publish. “No entry” is a blank, which does not mean none.</p>
+      <p>Not on the lists: {count(dental.against.toNone)} health centers with a 0 on every dental line in {dental.to} that still reported dental costs, and {count(dental.against.toSome)} like it in {dental.from}. For {count(dental.unconfirmed.toSome + dental.unconfirmed.toNone)} more, no second figure agreed with the change. Also left off are {count(dental.small.toNone)} that went from 15 patients or fewer to none{dental.small.toSome === 0 ? '' : `, and ${count(dental.small.toSome)} that went the other way`}.</p>
+      <p>{count(left.centers)} health centers in the {from.year} file are not in the {to.year} file. They may have merged, changed grant numbers or left the program, and ClinX does not count that as stopping care. {count(left.dental)} of them had dental patients in {from.year}, so the total rose less than the lists suggest.</p>
+      <p>The rise in patients does not come from health centers that joined the file. At the {count(dental.both)} that reported in both years, patients with an oral exam went from {count(dental.patients.from)} to {count(dental.patients.to)}.</p>
+    </div>
+  </KSection>
+
+  <KSection id="schools" title="Care at schools" point={`${count(schools.toSome.length)} health centers went from none to some and ${count(schools.toNone.length)} from some to none, in both their patients and their list of sites.`}>
+    <div class="k-prose">
+      <p>HRSA counts anyone with a visit of any kind, from medical to dental to counseling, at a health center’s site on the grounds of a preschool or a school through grade 12. The care is meant for the students, but family, staff and neighbors can count. A mobile unit parked at a school counts as a site. Students who got only a vaccine or a screening do not count.</p>
+      <p>The line’s title changed after {from.year}, so the page compares {schools.from} with {schools.to}. ClinX compared the titles of those years, but not HRSA’s instructions behind them.</p>
+    </div>
+    <KMoreList>
+      <KMore title={`0 patients at schools in ${schools.from}, some in ${schools.to}`} meta={centersWord(schools.toSome.length)}>
+        <KTable
+          id="schools-to-some"
+          title={`0 patients at schools in ${schools.from}, some in ${schools.to}`}
+          quiet
+          width="narrow"
+          columns={changeColumns('schools')}
+          rows={changeRows('schools', schools.toSome)}
+          source={changesFile}
+        />
+      </KMore>
+      <KMore title={`Patients at schools in ${schools.from}, 0 in ${schools.to}`} meta={centersWord(schools.toNone.length)}>
+        <KTable
+          id="schools-to-none"
+          title={`Patients at schools in ${schools.from}, 0 in ${schools.to}`}
+          quiet
+          width="narrow"
+          columns={changeColumns('schools')}
+          rows={changeRows('schools', schools.toNone)}
+          source={changesFile}
+        />
+      </KMore>
+    </KMoreList>
+    <div class="k-prose">
+      <p>For {count(schools.unconfirmed.toSome)} more that went to some and {count(schools.unconfirmed.toNone)} that went to none, the list of sites did not show the change, so ClinX counts them and does not name them. Another {count(schools.against.toSome)} and {count(schools.against.toNone)} listed a school site in the year they reported 0 patients, and are not named either.</p>
+      <p>The lists can still hold mistakes. For {count(onlyLatestZero('schools'))} of the {count(schools.toNone.length)}, only the {to.year} report says 0. And the two parts of a report do not always agree: in {to.year}, {count(to.schools.idle)} health centers listed a site in a school and reported 0 patients there. Another {count(to.schools.unlisted)} reported patients at schools and listed no such site.</p>
+      <p>The lists of sites grew too: {count(school.schools.sites)} sites in schools for {school.year}, and {count(to.schools.sites)} for {to.year}.</p>
+    </div>
+  </KSection>
+
+  <KSection id="prenatal" title="Prenatal care" point="Health centers must provide prenatal care themselves or by referral. The patients they report include those they sent elsewhere, so ClinX uses the box that says “by referral only”.">
+    <KTable
+      id="prenatal-table"
+      title={`“Prenatal care by referral only”, ${from.year} and ${to.year}`}
+      point={`The answers of the ${count(prenatal.both)} health centers that reported in both years.`}
+      width="narrow"
+      columns={[{ key: 'name', label: 'Answer' }, { key: 'centers', label: 'Health centers' }]}
+      rows={prenatalRows}
+      source={centersFile}
+    />
+    <div class="k-prose">
+      <p>ClinX does not list the health centers that changed their answer, because the answer is one yes-or-no box, and nothing else in the report confirms a change. {count(prenatal.backAndForth)} health centers changed it more than once in five years. And {count(to.prenatal.delivering)} that said referral only in {to.year} also reported 16 or more deliveries by their own providers.</p>
+      <p>The rule on what to provide and what to count is in <a href={MANUAL}>HRSA’s 2025 reporting manual</a>, under Table 6B.</p>
+    </div>
+  </KSection>
+
+  <KSection id="opioid" title="Medication for opioid use disorder" point={`${count(from.opioid.none)} health centers reported 0 patients on this medication in ${from.year}, and ${count(to.opioid.none)} in ${to.year}. HRSA changed the question three times in those years, so this is not a count of health centers that began to give it.`}>
+    <KTable
+      id="opioid-table"
+      title="The question and the answers, year by year"
+      columns={[
+        { key: 'name', label: 'Year', room: 'short' },
+        { key: 'asked', label: 'Whose patients counted', kind: 'words', full: 'ClinX’s summary of HRSA’s question on opioid medication in that year’s form' },
+        { key: 'none', label: 'Reported 0', full: 'Health centers that answered 0 patients' },
+        { key: 'patients', label: 'Patients', full: 'Patients on medication for opioid use disorder, at all health centers' },
+      ]}
+      rows={askedRows}
+      source={yearsFile}
+    />
+    <div class="k-prose">
+      <p>From {from.year} to 2022, under nearly the same question, the health centers with 0 patients fell by {count(fell(2022))}. They fell by {count(fell(2023))} in 2023, {count(fell(2024))} in 2024 and {count(fell(2025))} in {to.year}, the three years with new words. In {to.year} HRSA also began to ask for the same count in a second place on the form, which can prompt an answer that was missed before. ClinX cannot tell a new question from new care here, so it names no health center.</p>
+    </div>
+  </KSection>
+
+  <KSection id="states" title="State by state" point={`From ${school.year} to ${to.year}, more health centers reported care at schools in ${count(moreAtSchools)} states and territories, and fewer in ${count(fewerAtSchools)}.`}>
+    <KTable
+      id="states-table"
+      title="Health centers that reported the care, by state"
+      columns={[
+        { key: 'name', label: 'State or territory', sort: true },
+        { key: 'centers', label: `All, ${to.year}`, sort: true, full: `Every health center in HRSA’s file for ${to.year}` },
+        { key: 'dentalThen', label: `Dental, ${from.year}`, sort: true },
+        { key: 'dentalNow', label: `Dental, ${to.year}`, sort: true },
+        { key: 'schoolThen', label: `Schools, ${school.year}`, sort: true },
+        { key: 'schoolNow', label: `Schools, ${to.year}`, sort: true },
+        { key: 'referral', label: 'Referral only', sort: true, full: `Health centers that answered “by referral only” for prenatal care in ${to.year}` },
+      ]}
+      sorted={{ key: 'name', dir: 'ascending' }}
+      width="narrow"
+      rows={stateRows}
+      source={file('states.csv', 'by state')}
+    />
+    <div class="k-prose">
+      <p>To see the health centers behind a figure, open <a href={CARE_LIST}>the full list</a>, then pick the state and the care.</p>
+    </div>
+  </KSection>
+
+  <KSection id="limits" title="What these reports cannot tell you">
+    <div class="k-prose">
+      <ul>
+        <li>Mental health, substance use disorder and vision patients, over time. HRSA withholds the table that counts them for {count(tableFiveWithheld(from.year))} of {count(from.all)} health centers in {from.year} and {count(tableFiveWithheld(to.year))} of {count(to.all)} in {to.year}. Eye exams are published, but they can include exams done elsewhere.</li>
+        <li>Why a figure went to 0, or rose from it. The form does not ask.</li>
+        <li>Whether people in the area lost care. Another clinic may give it, or the health center may send patients there. Dental care it sends out and does not pay for is not counted.</li>
+        <li>What is offered today. The latest reports cover {to.year}.</li>
+        <li>How good the care is, or how long people wait for it.</li>
+        <li>Anything about clinics outside HRSA’s health center grants. They are not in these files.</li>
+      </ul>
+    </div>
+  </KSection>
+
+  <KSection id="rule" title="How ClinX counted" point="A health center is counted by what it reported, line by line. ClinX added the figures and changed none of them.">
+    <div class="k-prose">
+      <ul>
+        <li>None means the line holds a 0. A blank is not a 0: HRSA’s manual does not say what it means, so it counts as neither some nor none.</li>
+        <li>Dental care is eight lines of Table 6A, from emergency care to dentures. It is none only when all eight hold a 0.</li>
+        <li>Counts of 1 to 15 patients are withheld. The health center still counts as reporting the care, but its patients are not in the totals.</li>
+        <li>A health center counts a patient once on a line. A person seen at two health centers is in both counts.</li>
+        <li>A change counts only at a health center with a report for each of the two years: 0 in one, and at least 16 patients on one line in the other.</li>
+        <li>A dental change is named only when a second figure agrees: the report for {to.year - 1} gives the same answer as {to.year}, or the dental visits or costs for {to.year} do. ClinX counts the others and does not name them. To confirm a 0, it reads the {to.year - 1} report without the fluoride line.</li>
+        <li>A change in care at schools is named only when the list of sites agrees: no school in the year with 0 patients, and at least one in the other.</li>
+        <li>A few rows appear twice in HRSA’s lists of sites. ClinX counts each site once.</li>
+      </ul>
+      <p>ClinX is built by Will Berchtold, who works at a community health center and makes ReferralFinderX, a directory for referral teams. <a href="/about/#independence">How ClinX stays independent</a></p>
+    </div>
+  </KSection>
+
+  <KDownloads id="files" title="Downloads" files={files} point="centers.csv holds all five years of every health center. A dash means the health center made no entry." />
+
+  <KSideNav
+    slot="aside"
+    back={{ href: HC_HOME, label: HC_NAME }}
+    groups={[
+      {
+        label: 'On this page',
+        links: [
+          { href: '#years', label: 'Year by year' },
+          { href: '#dental', label: 'Dental care' },
+          { href: '#schools', label: 'Care at schools' },
+          { href: '#prenatal', label: 'Prenatal care' },
+          { href: '#opioid', label: 'Opioid medication' },
+          { href: '#states', label: 'State by state' },
+          { href: '#limits', label: 'What it cannot tell you' },
+          { href: '#rule', label: 'How ClinX counted' },
+          { href: '#files', label: 'Downloads' },
+        ],
+      },
+      {
+        label: HC_NAME,
+        links: hcNeighbors(CARE_PATH, { of: CARE_PATH, pages: [{ href: CARE_LIST, label: `All ${centersWord(to.all)}` }] }),
+      },
+    ]}
+  />
+</KPage>

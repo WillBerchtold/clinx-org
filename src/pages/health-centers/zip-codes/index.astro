@@ -1,0 +1,190 @@
+---
+/**
+ * The ZIP code lookup: which health centers reported patients from a ZIP code, year by year. Page type: tool
+ * (STANDARD.md). The surface is drawn by src/scripts/zip-lookup.ts from the files made in src/lib/hc-zips.ts, one for
+ * each first two digits. After it, for every reader and with scripts off: how many ZIP codes one health center alone
+ * named, how to read a count, HRSA's own map, what the page cannot say, and each state's count with its file.
+ */
+import KPage from '../../../components/kit/KPage.astro';
+import KHead from '../../../components/kit/KHead.astro';
+import KPromises from '../../../components/kit/KPromises.astro';
+import KTool from '../../../components/kit/KTool.astro';
+import KToolStep from '../../../components/kit/KToolStep.astro';
+import KField from '../../../components/kit/KField.astro';
+import KSection from '../../../components/kit/KSection.astro';
+import KTable from '../../../components/kit/KTable.astro';
+import KLinks from '../../../components/kit/KLinks.astro';
+import KDownloads from '../../../components/kit/KDownloads.astro';
+import '../../../styles/zip-lookup.css';
+import { count } from '../../../lib/kit';
+import { HRSA_HIDES_TO, STATE_FILE_WHAT, ZIPS_DATA, ZIPS_NAME, ZIPS_PATH, ZIP_FILES, centersOf, lookupFile, rowsOf, tallyOf, yearSpan, zipFile, zipStates, zipsDay, UNPLACED } from '../../../lib/hc-zips';
+import { MOST_ZIPS, NOT_LISTED, WITHHELD, firstTwo } from '../../../lib/zip-lookup';
+import { hcNeighborRows } from '../../../lib/hc-neighbors';
+import { sizeOf } from '../../../lib/hc-hub';
+import { RECORDS_PATH } from '../../../lib/hc-records';
+import { HC_HOME, HC_NAME } from '../../../lib/site';
+
+const [from, to] = yearSpan();
+const [then, now] = [tallyOf(from), tallyOf(to)];
+const day = zipsDay();
+const pct = (part: number, whole: number): string => `${((100 * part) / whole).toFixed(1)}%`;
+
+const states = zipStates();
+const unplaced = states.find((s) => s.code === UNPLACED);
+const stateRows = states.map((s) => ({
+  name: s.name,
+  zips: { text: count(s.now.zips), value: s.now.zips },
+  one: { text: count(s.now.one), value: s.now.one },
+  share: s.now.zips === 0 ? '' : { text: pct(s.now.one, s.now.zips), value: (100 * s.now.one) / s.now.zips },
+  file: { text: s.file, href: `${ZIPS_DATA}${s.file}`, label: `${s.file}, ${s.name}`, sub: sizeOf(zipFile(s.file)) },
+}));
+
+const EXAMPLE = ['02907', '02908', '02909'];
+if (EXAMPLE.some((z) => !lookupFile(firstTwo(z)).zips[z])) throw new Error('A ZIP code of the example is not in the files');
+
+const CENSUS = 'https://www.census.gov/programs-surveys/geography/guidance/geo-areas/zctas.html';
+const MANUAL = 'https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201';
+const GEOCARE_NOTE = 'https://content.govdelivery.com/accounts/USHHSHRSA/bulletins/3881fd8';
+const GEOCARE_USE = 'https://content.govdelivery.com/accounts/USHHSHRSA/bulletins/388ffd6';
+---
+
+<KPage
+  type="tool"
+  wide
+  title="Health center patients by ZIP code: who reports patients from yours"
+  crumbs={[
+    { name: HC_NAME, path: HC_HOME },
+    { name: ZIPS_NAME, path: ZIPS_PATH },
+  ]}
+  description={`Type one or more ZIP codes and see which federally funded health centers reported patients from each, how many, and by which insurance, from ${from} to ${to}. Save the answer as a CSV file.`}
+>
+  <KHead
+    slot="head"
+    title="Which health centers report patients from your ZIP code"
+    trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: ZIPS_NAME }]}
+    why={`Health centers with a federal grant tell HRSA which ZIP codes their patients live in. Their ${to} reports name ${count(now.zips)}, and ${count(now.one)} of those are named by one health center only. One health center can run many clinics, and small numbers of patients are reported without a ZIP code.`}
+    reader="Health center planners, referral coordinators and county officials"
+    use="use this page to see who reports patients from the ZIP codes they work with."
+  >
+    <KPromises items={[`Takes up to ${MOST_ZIPS} ZIP codes at once`, 'The full ZIP code stays in your browser', 'Saves as a CSV file']} />
+  </KHead>
+
+  <KTool id="zl" class="zl" label="ZIP code lookup, the tool">
+    <p slot="off" id="zl-off" class="panel cc-off">The lookup runs in your browser, so it needs scripts turned on. Without them, the same counts are in <a href="#states-table">a file for each state</a>, and <a href={RECORDS_PATH}>each health center’s record</a> lists its own ZIP codes.</p>
+    <Fragment slot="status">
+      <p class="k-tool-wire"><span class="k-tool-dot" aria-hidden="true"></span><span>A lookup asks this site for one file, named by the first two digits</span></p>
+    </Fragment>
+
+    <KToolStep id="zl-step" heading="zl-h" title="Look up ZIP codes" quiet>
+      <div class="zl-ask">
+        <KField id="zl-zips" name="zips" label="ZIP codes" kind="textarea" rows={2} hint="One or more, with spaces, commas or line breaks between them. You can paste a column from a spreadsheet." />
+        <div class="zl-do">
+          <button id="zl-go" class="btn accent" type="button">Look up</button>
+          <button id="zl-example" class="k-tool-link" type="button" data-zips={EXAMPLE.join(', ')}>Try {EXAMPLE.join(', ')}</button>
+        </div>
+      </div>
+      <p id="zl-problem" class="k-tool-problem" role="alert" hidden></p>
+      <p id="zl-notes" class="zl-note" hidden></p>
+      <div id="zl-out" class="zl-out" hidden></div>
+      <dl id="zl-key" class="zl-key" hidden>
+        <dt>{WITHHELD}</dt>
+        <dd>In this table HRSA prints no count from 1 to {HRSA_HIDES_TO}, so a withheld number of patients is never zero. For insurance this page withholds more than HRSA does, at times a zero too. Where the number of patients is withheld, so is all of their insurance.</dd>
+        <dt>{NOT_LISTED}</dt>
+        <dd>The health center named no patients from this ZIP code that year. It may still have had some: HRSA tells health centers to put ZIP codes with 10 or fewer patients together.</dd>
+        <dt>No total</dt>
+        <dd>One person can be a patient of two health centers, and each counts them. Adding the counts does not give a number of people.</dd>
+      </dl>
+    </KToolStep>
+
+    <div slot="foot" id="zl-foot" class="k-tool-foot" hidden>
+      <button id="zl-copy" class="btn ghost k-tool-back" type="button">Copy a link to this</button>
+      <p id="zl-tally" class="k-tool-tally"></p>
+      <button id="zl-save" class="btn accent k-tool-next" type="button">Save as CSV</button>
+    </div>
+    <p slot="live" id="zl-live" class="visually-hidden" role="status" aria-live="polite"></p>
+  </KTool>
+
+  <KSection id="one" title={`${count(now.one)} ZIP codes are in one health center’s report and no other`} point={`That is ${pct(now.one, now.zips)} of the ${count(now.zips)} ZIP codes these health centers named in ${to}. ZIP codes that none of them named are not counted. In ${from} it was ${count(then.one)} of ${count(then.zips)}, ${pct(then.one, then.zips)}.`}>
+    <div class="k-prose">
+      <p>This is a finding about reports, not about need or competition. Weigh four things beside it.</p>
+      <ul>
+        <li><strong>One health center is not one clinic.</strong> It is an organization. In the {to} file, {count(centersOf(to).spread)} of the {count(centersOf(to).all)} list care sites at more than one address.</li>
+        <li><strong>Few of the patients live there.</strong> Those ZIP codes hold {pct(now.oneShown, now.shown)} of the patients in the {to} counts HRSA shows. In {count(now.oneHidden)} of them the one count is withheld, so it is from 1 to {HRSA_HIDES_TO}.</li>
+        <li><strong>A second health center may be there and not show.</strong> HRSA tells health centers to put ZIP codes with 10 or fewer of their patients together under “Other ZIP Codes” (<a href={MANUAL}>2025 reporting manual</a>, Patients by ZIP Code Table).</li>
+        <li><strong>Other clinics are not in these files.</strong> They hold health centers with a federal grant. Private doctors, hospitals, rural health clinics and look-alikes, which meet HRSA’s rules without that grant, are not here.</li>
+      </ul>
+      <p><a href="#states">See each state’s share</a></p>
+    </div>
+  </KSection>
+
+  <KSection id="read" title="How to read a count">
+    <div class="k-prose">
+      <ul>
+        <li><strong>Where the patient lives, not where the clinic is.</strong> A health center reports the last ZIP code it has on file that year. For a person with no home address, it can report the ZIP code where they got care.</li>
+        <li><strong>One kind of insurance for each patient.</strong> It is their main medical insurance at the last visit of the year. A patient with both Medicare and Medicaid counts under Medicare.</li>
+        <li><strong>Some counts are withheld.</strong> In this table HRSA prints no count from 1 to {HRSA_HIDES_TO}, to protect patients. Where it withholds a kind of insurance, this page withholds more kinds beside it. A health center’s record page prints the rows as HRSA published them.</li>
+        <li><strong>Years side by side.</strong> Each year is its own report. {count(centersOf(from).all)} health centers are in HRSA’s file for {from} and {count(centersOf(to).all)} for {to}, because some join, leave or merge. A change can come from that, or from addresses brought up to date, and not only from more or fewer patients.</li>
+        <li><strong>A ZIP code is not an area on a map.</strong> The Postal Service gives ZIP codes to delivery routes, and some are only for post office boxes (<a href={CENSUS}>Census Bureau</a>). HRSA’s file does not mark them, and it gives no county. Check a ZIP code that reaches past your county line before you count it.</li>
+      </ul>
+      <p>Of the {count(rowsOf(to).all)} rows in HRSA’s {to} table, {count(rowsOf(to).named)} name a ZIP code. The rest are each health center’s two lines for other ZIP codes and for patients whose home is not known. They cannot be tied to a place, so they are not here.</p>
+    </div>
+  </KSection>
+
+  <KSection id="hrsa-map" title="HRSA has its own map" point="The Health Center Program GeoCare Navigator is HRSA’s mapping tool. It replaced the UDS Mapper in 2024.">
+    <div class="k-prose">
+      <p>HRSA says its tool shows the program’s geographic reach, its growth and its penetration, which is the share of the people in a place who are patients. It also shows data about the people in each ZIP code (<a href={GEOCARE_NOTE}>HRSA, 1 February 2024</a>). You can use it to make service area maps for an application (<a href={GEOCARE_USE}>HRSA, 6 February 2024</a>).</p>
+      <p>This page does less. It has no map and no count of the people who live in a ZIP code. What it gives is every named health center’s reported count for five years side by side, a link to its full report, and a file you can keep. For an application, use HRSA’s tool and the notice itself: HRSA sets each service area there. ClinX has not compared its counts with the ones in HRSA’s tool.</p>
+      <p class="k-actions"><a class="btn ghost" href="https://geocarenavigator.hrsa.gov/">Open HRSA’s GeoCare Navigator</a></p>
+    </div>
+  </KSection>
+
+  <KSection id="limits" title="What this page cannot tell you">
+    <div class="k-prose">
+      <ul>
+        <li>How many people in a ZIP code go to a health center. The counts overlap, and small ones are withheld or left out.</li>
+        <li>Whether a ZIP code needs more care, or whether a health center should apply to serve it.</li>
+        <li>Why a health center’s count rose or fell.</li>
+        <li>Whether a health center is taking new patients. Call it, or open its record for its sites.</li>
+      </ul>
+      <p>ClinX is built by Will Berchtold, who works at a community health center and makes ReferralFinderX, a directory for referral teams. <a href="/about/#independence">How ClinX stays independent</a></p>
+    </div>
+  </KSection>
+
+  <KSection id="states" title="State by state">
+    <KTable
+      id="states-table"
+      title={`ZIP codes named by one health center only, by state, ${to}`}
+      point="Each state’s file holds every one of its ZIP codes with all the health centers that named it, in all five years."
+      opens="A file name opens that state’s CSV file."
+      columns={[
+        { key: 'name', label: 'State or territory', sort: true },
+        { key: 'zips', label: 'ZIP codes', sort: true, full: `ZIP codes at least one health center named in its ${to} report` },
+        { key: 'one', label: 'One health center', sort: true, full: 'Of them, those named by a single health center, from any state' },
+        { key: 'share', label: 'Share', sort: true, full: 'The second count as a share of the first. ClinX calculated it' },
+        { key: 'file', label: 'File', kind: 'words' },
+      ]}
+      sorted={{ key: 'name', dir: 'ascending' }}
+      rows={stateRows}
+      source={{ href: `${ZIPS_DATA}states.csv`, label: 'Reports to HRSA, ZIP codes by state (states.csv)', date: `copied ${day}` }}
+    />
+    <div class="k-prose">
+      <p>HRSA’s file does not say which state a ZIP code is in. ClinX files each one under a single state, by the addresses of health center sites that share its first three digits.{unplaced && ` ${count(unplaced.now.zips)} of the ${to} ZIP codes could not be placed that way and have their own file.`} Health centers from any state are listed, so a ZIP code near a state line shows both sides. <a href="/methods/#health-centers-zips">How the filing works</a></p>
+    </div>
+  </KSection>
+
+  <KSection id="more" title="More on health centers">
+    <KLinks label="More on health centers" rows={hcNeighborRows(ZIPS_PATH)} />
+  </KSection>
+
+  <KDownloads
+    slot="downloads"
+    id="files"
+    title="Files for the whole country"
+    point={`Each state’s own file is in the table above. ${STATE_FILE_WHAT}.`}
+    files={ZIP_FILES.map((f) => ({ href: `${ZIPS_DATA}${f.name}`, file: f.name, holds: f.what, date: day, size: sizeOf(zipFile(f.name)) }))}
+  />
+
+  <script>
+    import '../../../scripts/zip-lookup';
+  </script>
+</KPage>

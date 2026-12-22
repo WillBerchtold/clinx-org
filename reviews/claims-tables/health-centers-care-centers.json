@@ -1,0 +1,60 @@
+{
+  "template": "health-centers/care/centers/index",
+  "covers": [
+    "/health-centers/care/centers/"
+  ],
+  "pages": [
+    "/health-centers/care/centers/"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "page": "/health-centers/care/centers/",
+      "text": "This list has the patients each of 1,356 health centers reported for 2025 in dental care, at schools and on opioid medication, with an earlier year beside the first two.",
+      "source": "src/lib/hc-care.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 6A lines 27 to 34 column b; Table 4 line 24; Other Data Elements question 1b)",
+      "check": "One row for each report in the 2025 file; 2021 beside dental care and 2022 beside care at schools. tests/hc-care.test.ts counts it a second time from the center files, with no code shared with the loader. A separate count straight from HRSA’s five workbooks gave the same figures."
+    },
+    {
+      "id": "C2",
+      "page": "/health-centers/care/centers/",
+      "text": "“1 to 15” is a count too small to publish, and “No entry” is a blank, not a 0. All but 4 also reported for 2021.",
+      "source": "src/lib/hc-care.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 6A lines 27 to 34 column b)",
+      "check": "4 of the 1,356 have no report in the 2021 file; their rows say No report."
+    },
+    {
+      "id": "C3",
+      "page": "/health-centers/care/centers/",
+      "text": "Patients with an oral exam. “Other dental” means dental patients, but none with an exam. “Fluoride only” does not count as dental care here",
+      "source": "src/lib/hc-care.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 6A lines 27 to 34 column b)",
+      "check": "Table 6A line 28 column b. The words stand where that line has no count above 0 and another dental line does."
+    },
+    {
+      "id": "C4",
+      "page": "/health-centers/care/centers/",
+      "text": "Patients seen at service sites in schools. The line’s title changed after 2021, so the earlier year here is 2022, the first with today’s title",
+      "source": "src/lib/hc-care.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 4 line 24)",
+      "check": "The title of the line is the same from 2022 on."
+    },
+    {
+      "id": "C5",
+      "page": "/health-centers/care/centers/",
+      "text": "Prenatal care by referral only, as answered for 2025. Yes means it sends all prenatal patients to someone else",
+      "source": "HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201",
+      "check": "Table 6B: the box is checked only if prenatal care is provided “only through direct formal written referral to another provider”."
+    },
+    {
+      "id": "C6",
+      "page": "/health-centers/care/centers/",
+      "text": "Choosing a change, such as “Dental: 0 in 2021, some in 2025”, shows only the health centers where a second figure in the reports agrees. Others may show the same figures in their row.",
+      "source": "src/lib/hc-care.ts changesOf(); the rule under How ClinX counted on /health-centers/care/",
+      "check": "The four choices hold the 30, 8, 55 and 10 health centers named on the care page. The 10 in dental care and 79 in care at schools that ClinX counts and does not name are in none of them."
+    },
+    {
+      "id": "C7",
+      "page": "/health-centers/care/centers/",
+      "text": "Patients on medication for opioid use disorder. Earlier years asked in other words, so only 2025 is shown",
+      "source": "src/lib/hc-care.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Other Data Elements questions 1a and 1b)",
+      "check": "The titles of question 1a in lines.csv: “treat” in 2024 and “are eligible to treat” in 2025."
+    }
+  ]
+}

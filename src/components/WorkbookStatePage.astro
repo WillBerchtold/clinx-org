@@ -19,7 +19,7 @@ import { type Cell, type Finding } from '../lib/kit';
 import { numberWord, numberWordCap } from '../lib/site';
 import { STATE_REGISTRY, stateName } from '../lib/states';
 import { formatDollars, roundDecimal, showCell, typedHtml, type ShownCell } from '../lib/workbook';
-import { PRISONS, billions as inBillions, dollars, filers, left, withMoney } from '../lib/ohio-accounting';
+import { PRISONS, billions as inBillions, dollars, filers, groupOf, left, withMoney } from '../lib/ohio-accounting';
 import { MONEY_PATH, OHIO_PAGES } from '../lib/ohio-pages';
 import { payerTotals } from '../lib/ohio-ways';
 import { OTHER_SHEETS } from '../lib/workbook-sheets';
@@ -151,6 +151,14 @@ const kindOf = (v: WorkbookView): string => (v.entities[0]!.kindName !== '' ? v.
 const kindCounts = new Map<string, number>();
 for (const v of counted) kindCounts.set(kindOf(v), (kindCounts.get(kindOf(v)) ?? 0) + 1);
 const kinds = [...kindCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'en'));
+// Ohio's other pages put look-alikes, and the health centers whose ID HRSA's list does not have, with the health centers.
+const hcKinds = new Map<string, number>();
+if (code === 'OH') for (const v of counted) if (groupOf(v) === 'health-center') hcKinds.set(kindOf(v), (hcKinds.get(kindOf(v)) ?? 0) + 1);
+const hcAll = [...hcKinds.values()].reduce((a, n) => a + n, 0);
+const lookAlikes = hcKinds.get('Health center look-alike') ?? 0;
+const hcNoList = hcKinds.get(NOT_LISTED) ?? 0;
+if (code === 'OH' && (hcKinds.get('Community health center') ?? 0) + lookAlikes + hcNoList !== hcAll) throw new Error('A kind of health center in Ohio has no words on this page');
+const hcLine = code === 'OH' ? ` With ${numberWord(lookAlikes)} look-alikes and ${numberWord(hcNoList)} filers whose ID HRSA's list does not have, the other Ohio pages count ${numberWord(hcAll)} health centers.` : '';
 
 // Ohio: what the tables with both a cost and payments left, and the agency in the uninsured row that reports no payments.
 const both = code === 'OH' ? withMoney(filers()) : [];
@@ -317,7 +325,7 @@ if (dayOf(data.dataDate) < days.at(-1)!.day) throw new Error(`${name}: the datas
     </KTable>
   </KSection>
 
-  <KSection id="who-filed" title="Who filed" point={`The ${numberWord(counted.length)} filers counted above, by the kind of entity HRSA lists for the first 340B ID in each workbook.${kinds[0]![0] !== NOT_LISTED ? ` ${kinds[0]![0]}s are the largest group, ${kinds[0]![1]} of the ${counted.length}.` : ''}`}>
+  <KSection id="who-filed" title="Who filed" point={`The ${numberWord(counted.length)} filers counted above, by the kind of entity HRSA lists for the first 340B ID in each workbook.${kinds[0]![0] !== NOT_LISTED ? ` ${kinds[0]![0]}s are the largest group, ${kinds[0]![1]} of the ${counted.length}.` : ''}${hcLine}`}>
     <KTable
       id="table-kinds"
       title={`Filers counted in the totals, by kind of entity`}

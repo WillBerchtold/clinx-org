@@ -128,10 +128,16 @@ async function processFile(file: File): Promise<void> {
   }
 }
 
+/** The control that had the focus when the demo became busy. */
+let heldFocus: HTMLElement | null = null;
+
 function setBusy(busy: boolean): void {
-  byId<HTMLButtonElement>("use-sample").disabled = busy;
-  byId<HTMLInputElement>("file").disabled = busy;
+  const controls = [byId<HTMLButtonElement>("use-sample"), byId<HTMLInputElement>("file")];
+  if (busy) heldFocus = controls.find((c) => c === document.activeElement) ?? null;
+  for (const c of controls) c.disabled = busy;
   byId("demo-area").setAttribute("aria-busy", String(busy));
+  // A disabled control drops the focus. It gets it back when it works again, unless the reader has moved on.
+  if (!busy && document.activeElement === document.body) heldFocus?.focus();
 }
 
 /* ---------- Rendering ---------- */

@@ -20,6 +20,9 @@
 //        A quotation (KQuote, marked data-k-quote with its document's address) keeps its own figures,
 //        sentences and phrases inside its quoted words, the blockquote that opens the part, and nowhere
 //        else: the source line under them is the page's own text and is checked (quotedWords).
+//        Every built page, on the kit or not, is also held to what a screen reader and a voice command go by
+//        (standard/access-rules.mjs): one id a page, regions and controls named apart, one current page in
+//        a list, no heading level skipped.
 //     --phrases also lists the runs of five words a page uses in two places (allowed; for the builder).
 //   node scripts/check-standard.mjs --browser <folder with playwright-core> [--only <path>] [--all] [dist-folder]
 //     Also opens kit pages in a browser, from the dist folder on disk, at 375 and 1366 px in the light
@@ -42,6 +45,7 @@ import { createRequire } from 'node:module';
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CONTROL_PX, PAGE_TYPES, RADII_PX, SPACING_PX, claimsTableProblems, dataDatesOf, docProblems, hasSidePanel, isWidePage, pageProblems, siblingProblems, tokenProblems, typeMap, typeTable, repeatedPhrases } from './standard/rules.mjs';
+import { accessProblems } from './standard/access-rules.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -129,9 +133,11 @@ const STANDALONE = '/tools/schedule-designer/clinx-schedule-designer.html';
 for (const file of walk(dist, (p) => p.endsWith('.html')).sort()) {
   const html = readFileSync(file, 'utf8');
   const type = /data-k-type="([^"]*)"/.exec(html)?.[1];
-  if (type === undefined) continue;
   const url = '/' + relative(dist, file).replace(/index\.html$/, '');
   if (url === STANDALONE) continue;
+  // Every page of the site, on the kit or not: what a screen reader and a voice command go by.
+  for (const message of accessProblems(html)) fail(url, message);
+  if (type === undefined) continue;
   pages.push({ url, type, side: hasSidePanel(html), wide: isWidePage(html) });
   // The bar of parts: read from the sections, read from the side panel, and kept off the page with its own bar.
   const bar = { '/search/': true, '/methods/': true, '/ai/policy/': false }[url];

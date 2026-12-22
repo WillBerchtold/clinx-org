@@ -14,6 +14,7 @@ import KAtlasMap from './kit/KAtlasMap.astro';
 import LawsRely from './LawsRely.astro';
 import { kindRows, lawLinkLabel, lawsSource } from '../lib/kit-laws';
 import { buildDay, checkLine, getLaws, lawName, lawsMapCards, lawsMapSvg, lawsOfKind, lawsPath, type KindInfo } from '../lib/laws';
+import { REPORTING_LAWS_PATH } from '../lib/reporting-laws';
 import { stateName } from '../lib/states';
 
 interface Props {
@@ -36,6 +37,11 @@ const hint = `${stateName(own[0]!.state)}, or pharmacy`;
 ---
 
 <KSection id="laws" title="The laws">
+  {kind.kind === 'reporting' && (
+    <div class="k-prose">
+      <p>When each report is due, and what each law says if one is late: <a href={REPORTING_LAWS_PATH}>Report due dates and penalties</a>.</p>
+    </div>
+  )}
   {long && (
     <KBar label="Find a law">
       <KFilter list="kind-laws-rows" label="Find a state or a word" placeholder={hint} things="laws" />

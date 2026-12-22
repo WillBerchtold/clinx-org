@@ -103,6 +103,10 @@ describe('a sentence said twice', () => {
     expect(repeatedPhrases(`<main><div class="k-map">${line('Ohio')}${line('Utah')}${line('Iowa')}</div></main>`, 5, 3)).toEqual([]);
     expect(repeatedSentences(`<main><div class="k-map">${line('Ohio')}${line('Utah')}</div></main>`)).toEqual([]);
   });
+  it('leaves out the words that name a link for a screen reader only', () => {
+    const link = (label: string) => `<p><a href="/x/">${label}<span class="visually-hidden">, Ohio 340B laws, 17 December 2026</span></a></p>`;
+    expect(repeatedPhrases(`<main>${link('The act')}${link('The note')}${link('The code')}</main>`, 5, 3)).toEqual([]);
+  });
   it('skips parts not yet on the kit', () => {
     expect(dropLegacy('<p>a</p><div data-k-legacy="map"><div><p>x</p></div></div><p>b</p>')).toBe('<p>a</p><p>b</p>');
   });

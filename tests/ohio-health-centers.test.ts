@@ -16,7 +16,7 @@ const COSTS = ['contract_pharmacies', 'third_party_administrators', 'consultants
 const list = parseCsv(grantsCsv);
 const ohio = parseCsv(headerCsv).filter((r) => r['year'] === '2025' && r['state'] === 'OH');
 const grantLines = (key: string): { all: number; program: number } => {
-  const { values } = (JSON.parse(readFileSync(new URL(`../src/data/health-centers/records/centers/${key}.json`, import.meta.url), 'utf8')) as { years: Record<string, { values: Record<string, string> }> }).years['2025']!;
+  const { values } = (JSON.parse(readFileSync(`src/data/health-centers/records/centers/${key}.json`, 'utf8')) as { years: Record<string, { values: Record<string, string> }> }).years['2025']!;
   return { all: Number(values['T9e_L1_Ca']), program: Number(values['T9e_L1g_Ca']) };
 };
 const again = list.flatMap((r) => {
@@ -133,5 +133,17 @@ describe('the download', () => {
     expect(file.filter((r) => r['joined'] === 'yes')).toHaveLength(41);
     expect(file.filter((r) => r['joined'] === 'no').every((r) => r['note'] !== '' && r['health_center_grants'] === '')).toBe(true);
     expect(add(file.filter((r) => r['joined'] === 'yes').map((r) => Number(r['payments_less_drug_cost'])))).toBeCloseTo(278611471.85, 1);
+  });
+});
+
+describe('the interest ClinX declares', () => {
+  it('is quoted on both pages in the words of the About page', () => {
+    const plain = (path: string): string => readFileSync(`src/pages/${path}`, 'utf8').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
+    const about = plain('about/index.astro');
+    for (const page of ['scorecard/oh/accounting/index.astro', 'scorecard/oh/health-centers/index.astro']) {
+      const quote = /its About page: “(Will works at [^”]+)”/.exec(plain(page));
+      expect(quote, page).not.toBeNull();
+      expect(about).toContain(quote![1]);
+    }
   });
 });

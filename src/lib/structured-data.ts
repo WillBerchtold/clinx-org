@@ -181,7 +181,7 @@ export function datasetNode(data: Dataset, extraFiles: readonly ExtraFile[] = []
 
 /** One group of the health centers files, as the Data page lists it. */
 export interface HcDatasetGroup {
-  id: 'records' | 'funding' | 'areas' | 'medicare';
+  id: 'records' | 'grants' | 'funding' | 'areas' | 'medicare';
   files: readonly { name: string; href: string; what: string; sha256?: string }[];
 }
 
@@ -200,6 +200,16 @@ const HC_DATASETS: Record<HcDatasetGroup['id'], { name: string; alternateName: s
       'One has the lines and columns of the reports: HRSA’s table, line and column titles, and the kind of value each holds. ' +
       'Every value is kept as HRSA published it.',
     keywords: ['health center', 'community health center', 'federally qualified health center', 'Health Center Program', 'HRSA', 'Uniform Data System', 'UDS'],
+  },
+  grants: {
+    name: 'Federal grants to health centers by year',
+    alternateName: 'ClinX health centers: federal grants',
+    description:
+      'What federally funded health centers reported drawing in federal health center grants each calendar year, as open tables. ' +
+      'One has a row for each health center and year: the base grant, capital grants, the COVID-19 total, all health center grants, patients and dollars for each patient. ' +
+      'The others hold the totals of each year and of each state and territory. ' +
+      'The amounts are HRSA’s Uniform Data System values; the totals, the changes and the amounts for each patient are calculated by ClinX.',
+    keywords: ['health center', 'community health center', 'Health Center Program', 'section 330 grant', 'federal grants', 'COVID-19', 'HRSA', 'Uniform Data System', 'UDS'],
   },
   funding: {
     name: 'HRSA funding opportunities and dates for health centers',
@@ -231,7 +241,7 @@ const HC_DATASETS: Record<HcDatasetGroup['id'], { name: string; alternateName: s
 
 /**
  * The health centers files, in the form dataset search engines read: one dataset for each part
- * (the records, the funding calendar, the shortage areas, Medicare). The files are the ones the Data page
+ * (the records, the grants, the funding calendar, the shortage areas, Medicare). The files are the ones the Data page
  * lists, so a file added there is added here. The years are given for the records only, because
  * only the records say which years they hold. No size and no date is stated that the files do not state.
  */

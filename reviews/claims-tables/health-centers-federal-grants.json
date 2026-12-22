@@ -1,0 +1,298 @@
+{
+  "template": "health-centers/federal-grants/index",
+  "covers": [
+    "/health-centers/federal-grants/"
+  ],
+  "pages": [
+    "/health-centers/federal-grants/"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "page": "/health-centers/federal-grants/",
+      "text": "HRSA’s grants to health centers have fallen since 2022 because one-time COVID-19 money is running out. The base grant, which includes the supplements HRSA adds to it, was about the same for each patient in 2025 as in 2022, while prices rose about 10%.",
+      "source": "src/lib/hc-grants.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 9E lines 1g, 1k, 1q and 1; Table 3B line 8 column d) ; src/data/health-centers/grants/prices.json ; https://www.govinfo.gov/content/pkg/FR-2024-01-17/html/2024-00796.htm ; https://www.govinfo.gov/content/pkg/FR-2025-01-17/html/2025-01377.htm ; https://www.govinfo.gov/content/pkg/FR-2026-01-15/html/2026-00755.htm ; HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201 ; https://www.govinfo.gov/content/pkg/PLAW-117publ2/html/PLAW-117publ2.htm",
+      "check": "Same centers, 2022 to 2025: line 1 fell 2,556,285,952, line 1q fell 2,993,116,792, line 1g and line 1k rose. Line 1g for each patient: $164.96 in 2022 and $166.01 in 2025 ($161.99 and $159.18 between). Supplements are reported on the lines that make up 1g (manual, PDF pages 174 and 175). Prices: 1.041 × 1.029 × 1.0263 = 1.0994. The build stops when the two amounts for each patient differ by 2% or more."
+    },
+    {
+      "id": "C2",
+      "page": "/health-centers/federal-grants/",
+      "text": "less in federal health center grants in 2025 than in 2022, at the 1,353 health centers that reported both years: $5.69 billion, down from $8.24 billion. COVID-19 money fell by more than the whole drop.",
+      "source": "src/lib/hc-grants.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 9E lines 1g, 1k, 1q and 1; Table 3B line 8 column d)",
+      "check": "Line 1 at the 1,353 centers in both files: 8,241,292,398 in 2022 and 5,685,006,446 in 2025, a fall of 31.0%. Line 1q fell 2,993,116,792; line 1g rose 435,246,489. tests/hc-grants.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C3",
+      "page": "/health-centers/federal-grants/",
+      "text": "is the fall in COVID-19 money. The whole drop was smaller, $2.56 billion, because the base grant went up.",
+      "source": "src/lib/hc-grants.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 9E lines 1g, 1k, 1q and 1; Table 3B line 8 column d)",
+      "check": "Same centers: line 1q 3,154,009,401 to 160,892,609 (−2,993,116,792); line 1 −2,556,285,952; line 1g 4,995,713,906 to 5,430,960,395 (+435,246,489); line 1k +1,584,351. tests/hc-grants.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C4",
+      "page": "/health-centers/federal-grants/",
+      "text": "was the base grant for each patient in 2025, against $164.96 in 2022. Prices rose about 10% in between, so each of those dollars buys less.",
+      "source": "src/lib/hc-grants.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 9E lines 1g, 1k, 1q and 1; Table 3B line 8 column d) ; src/data/health-centers/grants/prices.json ; https://www.govinfo.gov/content/pkg/FR-2024-01-17/html/2024-00796.htm ; https://www.govinfo.gov/content/pkg/FR-2025-01-17/html/2025-01377.htm ; https://www.govinfo.gov/content/pkg/FR-2026-01-15/html/2026-00755.htm",
+      "check": "Same centers: 5,430,960,395 / 32,714,334 = $166.01; 4,995,713,906 / 30,284,836 = $164.96. Sums divided, not a mean of centers. Prices: 4.1%, 2.9% and 2.63% together are 9.94%. tests/hc-grants.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C5",
+      "page": "/health-centers/federal-grants/",
+      "text": "health centers saw more patients in 2025 than in 2022 and drew fewer grant dollars.",
+      "source": "src/lib/hc-grants.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 9E lines 1g, 1k, 1q and 1; Table 3B line 8 column d)",
+      "check": "789 of the 1,353 have a larger Table 3B line 8 and a smaller Table 9E line 1 in 2025 than in 2022. tests/hc-grants.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C6",
+      "page": "/health-centers/federal-grants/",
+      "text": "Its row gives the base grant, the COVID-19 money, all health center grants, patients and dollars for each patient, for every year it reported.",
+      "source": "src/pages/health-centers/federal-grants/[st]/index.astro",
+      "check": "Each center’s open row on its state page is a table with those columns and one line for each year in its file."
+    },
+    {
+      "id": "C7",
+      "page": "/health-centers/federal-grants/",
+      "text": "Each report there links back to its row here.",
+      "source": "src/components/hc/RecordsYearSwitch.astro",
+      "check": "The year line of every report page links to the center’s row on its state’s grants page."
+    },
+    {
+      "id": "C8",
+      "page": "/health-centers/federal-grants/",
+      "text": "The base grant stayed between $5.04 billion and $5.44 billion a year. The COVID-19 money peaked in 2022 and has fallen every year since.",
+      "source": "src/lib/hc-grants.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 9E lines 1g, 1k, 1q and 1; Table 3B line 8 column d)",
+      "check": "Line 1g, every report: 5,181,329,158; 5,042,113,995; 5,078,647,217; 5,162,830,119; 5,439,443,072 (2021 to 2025). Line 1q: 2,197,928,638; 3,200,908,861; 1,984,794,862; 530,278,806; 160,939,685. tests/hc-grants.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C9",
+      "page": "/health-centers/federal-grants/",
+      "text": "All charts share one scale. The figure above each chart is its largest value.",
+      "source": "src/pages/health-centers/federal-grants/index.astro (the charts’ max)",
+      "check": "The three charts are given the same maximum, the largest yearly total."
+    },
+    {
+      "id": "C10",
+      "page": "/health-centers/federal-grants/",
+      "text": "A few health centers join or leave the files each year, so these totals are not a comparison of the same health centers. The next table is.",
+      "source": "src/lib/hc-grants.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 9E lines 1g, 1k, 1q and 1; Table 3B line 8 column d)",
+      "check": "Reports: 1,373, 1,370, 1,363, 1,359 and 1,356. 1,377 different health centers over the five years."
+    },
+    {
+      "id": "C11",
+      "page": "/health-centers/federal-grants/",
+      "text": "One-time COVID-19 money, with the building grants the American Rescue Plan paid for",
+      "source": "HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201",
+      "check": "Manual, Table 9E: “American Rescue Plan (ARP), including ARP capital improvement grants” is line 1o, part of line 1q."
+    },
+    {
+      "id": "C12",
+      "page": "/health-centers/federal-grants/",
+      "text": "HRSA’s own total: the two before it, and capital grants, which are for buildings",
+      "source": "src/lib/hc-grants.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 9E lines 1g, 1k, 1q and 1; Table 3B line 8 column d)",
+      "check": "Line 1 is the sum of lines 1g, 1k and 1q in HRSA’s title; the loader stops the build when a report’s parts do not equal it."
+    },
+    {
+      "id": "C35",
+      "page": "/health-centers/federal-grants/",
+      "text": "All grants also holds capital grants, which have no column here. They are in years.csv",
+      "source": "src/lib/hc-grants.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 9E lines 1g, 1k, 1q and 1; Table 3B line 8 column d)",
+      "check": "Line 1 = 1g + 1k + 1q. years.csv has the column capital_grants_1k."
+    },
+    {
+      "id": "C13",
+      "page": "/health-centers/federal-grants/",
+      "text": "ClinX compares two years only at health centers that reported in both, and only on a line that kept its meaning. HRSA changed what the capital line names, so its two amounts are shown and not compared.",
+      "source": "src/data/health-centers/records/lines.csv; src/lib/hc-grants.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 9E lines 1g, 1k, 1q and 1; Table 3B line 8 column d)",
+      "check": "Titles of line 1k: 2022 “Capital Development Grants, including School-Based Service Site Capital Grants”, 2025 “Capital Development Grants”. The row prints both amounts and “Not compared”."
+    },
+    {
+      "id": "C36",
+      "page": "/health-centers/federal-grants/",
+      "text": "These are totals for the whole country. The base grant itself was smaller in 2025 at 399 of the 1,353 health centers, and the base grant for each patient was smaller at 606.",
+      "source": "src/lib/hc-grants.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 9E lines 1g, 1k, 1q and 1; Table 3B line 8 column d)",
+      "check": "Line 1g is smaller in 2025 than in 2022 at 399 centers; line 1g divided by Table 3B line 8 is smaller at 606. tests/hc-grants.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C14",
+      "page": "/health-centers/federal-grants/",
+      "text": "Two more titles changed a little. The line for all grants gained one word and still adds the same three lines. The COVID-19 line kept its name, but the lines it adds up changed as programs opened and closed, so read its fall as the end of those programs together.",
+      "source": "src/data/health-centers/records/lines.csv",
+      "check": "Line 1: “Total BPHC Grants (Sum of Lines 1g + 1k + 1q)” to 2023, “Total HRSA’s BPHC Grants (…)” from 2024. Line 1q: “(Sum of Lines 1l through 1p)”, then “(… 1p2)”, then “(Sum of Lines 1o + 1p2)” in 2025."
+    },
+    {
+      "id": "C15",
+      "page": "/health-centers/federal-grants/",
+      "text": "2022 is the starting year because it had the most COVID-19 money. Starting from 2021 gives a smaller drop: 22.6%, at 1,352 health centers.",
+      "source": "src/lib/hc-grants.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 9E lines 1g, 1k, 1q and 1; Table 3B line 8 column d)",
+      "check": "Line 1q is largest in 2022. At the 1,352 centers in both the 2021 and 2025 files line 1 fell 22.6%. tests/hc-grants.test.ts checks the starting year."
+    },
+    {
+      "id": "C16",
+      "page": "/health-centers/federal-grants/",
+      "text": "The COVID-19 money was not a yearly grant. In 2022, $3.05 billion of the $3.15 billion came from the American Rescue Plan Act.",
+      "source": "src/lib/hc-grants.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 9E lines 1g, 1k, 1q and 1; Table 3B line 8 column d); line 1o ; https://www.govinfo.gov/content/pkg/PLAW-117publ2/html/PLAW-117publ2.htm",
+      "check": "Same centers, 2022: line 1o $3.05 billion of line 1q $3,154,009,401."
+    },
+    {
+      "id": "C17",
+      "page": "/health-centers/federal-grants/",
+      "text": "That law set aside one sum of $7,600,000,000 for health centers and similar clinics in 2021, to use until it was spent (Public Law 117-2, section 2601(a)).",
+      "source": "https://www.govinfo.gov/content/pkg/PLAW-117publ2/html/PLAW-117publ2.htm",
+      "check": "Section 2601(a): $7,600,000,000 for fiscal year 2021, “to remain available until expended”, for section 330 grantees and Federally qualified health centers that are not grantees, with a share for Native Hawaiian health programs. Read 21 December 2026."
+    },
+    {
+      "id": "C18",
+      "page": "/health-centers/federal-grants/",
+      "text": "Each row covers only the health centers with a report for both years.",
+      "source": "src/lib/hc-grants.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 9E lines 1g, 1k, 1q and 1; Table 3B line 8 column d) (grantStates)",
+      "check": "Each state’s pair holds the centers with a report in 2022 and in 2025; the states add up to the national pair in tests/hc-grants.test.ts."
+    },
+    {
+      "id": "C19",
+      "page": "/health-centers/federal-grants/",
+      "text": "Two sources pay these grants: HRSA’s yearly budget and the Community Health Center Fund. The fund’s money comes with an end date, and Congress has to extend it.",
+      "source": "https://www.govinfo.gov/content/pkg/PLAW-119publ75/html/PLAW-119publ75.htm ; https://www.govinfo.gov/content/pkg/BILLS-119hr1520enr/html/BILLS-119hr1520enr.htm",
+      "check": "Public Law 119-75 funds both: section 6401 (the fund) and HRSA’s primary health care programs in its yearly budget. Public Law 119-163 then gives health centers an amount from the fund for a fixed period. Read 21 December 2026."
+    },
+    {
+      "id": "C20",
+      "page": "/health-centers/federal-grants/",
+      "text": "Public Law 119-163, signed 12 December 2026, gives health centers $1,134,246,575 from the fund for 1 January 2027 to 31 March 2027.",
+      "source": "src/data/health-centers/grants/law.json, read 21 December 2026 ; https://www.govinfo.gov/content/pkg/BILLS-119hr1520enr/html/BILLS-119hr1520enr.htm ; https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-1520-signed-into-law/",
+      "check": "H.R. 1520 as enrolled, division D, section 101(a): $1,134,246,575 for the period 1 January 2027 to 31 March 2027. The White House notice names Public Law 119-163 and the day it was signed."
+    },
+    {
+      "id": "C37",
+      "page": "/health-centers/federal-grants/",
+      "text": "It also extends the short-term yearly budget for fiscal year 2027, Public Law 119-103, to 19 March 2027, unless Congress passes a full budget first.",
+      "source": "src/data/health-centers/grants/law.json, read 21 December 2026 ; https://www.govinfo.gov/content/pkg/BILLS-119hr1520enr/html/BILLS-119hr1520enr.htm ; https://www.govinfo.gov/content/pkg/PLAW-119publ103/html/PLAW-119publ103.htm",
+      "check": "H.R. 1520, division A, section 101(1) puts 19 March 2027 in place of the date in section 106(3) of Public Law 119-103. Section 101(8) of that law continues the Labor-HHS budget of Public Law 119-75; section 106 ends it earlier when the full-year budget becomes law."
+    },
+    {
+      "id": "C21",
+      "page": "/health-centers/federal-grants/",
+      "text": "On 21 December 2026, a longer extension, H.R. 2290, had passed the House (14 December 2026) and the Senate (20 December 2026). Its record on govinfo showed no signature. If it has become law since then, it gives health centers money from the fund through 31 December 2027. Its official record shows where it stands",
+      "source": "src/data/health-centers/grants/law.json, read 21 December 2026 ; https://www.govinfo.gov/content/pkg/CREC-2026-12-14/html/CREC-2026-12-14-pt1-PgH7072.htm ; https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr2290.xml",
+      "check": "Section 401 of the text the House passed; the bill’s status record gives the days of the two votes and no law number. The sentence names the day of the check and holds whether or not the bill has become law since (tests/hc-grants-law.test.ts)."
+    },
+    {
+      "id": "C22",
+      "page": "/health-centers/federal-grants/",
+      "text": "For fiscal year 2026 (October 2025 to September 2026), Public Law 119-75 gave health centers $4,600,000,000 from the fund, and gave HRSA’s primary health care programs, these grants among them, $1,858,772,000 in the yearly budget. It also gave health centers $1,159,452,055 from the fund for 1 October 2026 to 31 December 2026.",
+      "source": "src/data/health-centers/grants/law.json, read 21 December 2026 ; https://www.govinfo.gov/content/pkg/PLAW-119publ75/html/PLAW-119publ75.htm",
+      "check": "Section 6401(a), subparagraphs (J) and (K): $4,600,000,000 for fiscal year 2026 and $1,159,452,055 for 1 October to 31 December 2026, both for health centers; the National Health Service Corps has its own amounts in (b). Division B, title II, HRSA, Primary Health Care: $1,858,772,000, for the health center program and the other programs under that heading."
+    },
+    {
+      "id": "C38",
+      "page": "/health-centers/federal-grants/",
+      "text": "ClinX read these laws on 21 December 2026. If you are reading this more than a week later, or after 31 March 2027, open the official records linked here first.",
+      "source": "src/lib/hc-grants-law.ts ; src/data/health-centers/grants/law.json, read 21 December 2026",
+      "check": "Always shown, so it needs no rebuild. The days are the file’s checked day and the last day of the fund’s money."
+    },
+    {
+      "id": "C23",
+      "page": "/health-centers/federal-grants/",
+      "text": "Grants are one part of its income. Its full report also has what patients and insurers paid.",
+      "source": "src/data/health-centers/records/lines.csv (Table 9D and Table 9E)",
+      "check": "Table 9D is patient service revenue by payer; Table 9E is other revenue, grants included. Both are on each report page."
+    },
+    {
+      "id": "C39",
+      "page": "/health-centers/federal-grants/",
+      "text": "These are the health center grants from HRSA’s Bureau of Primary Health Care. Other federal grants, such as Ryan White Part C, are on another line of the same report (Table 9E, line 5): $796.9 million in 2025 at the health centers compared here.",
+      "source": "src/lib/hc-grants.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 9E line 5) ; src/data/health-centers/records/lines.csv",
+      "check": "Line 5, “Total Other Federal Grants”, at the 1,353 centers: 796,947,597 in 2025 (875,703,172 in 2022). tests/hc-grants.test.ts adds lines 2, 3, 3a and 3b a second time from the center files and gets line 5 in every report."
+    },
+    {
+      "id": "C24",
+      "page": "/health-centers/federal-grants/",
+      "text": "HRSA asks for the cash drawn during the calendar year, and money awarded in one year can be drawn in a later one (HRSA’s 2025 reporting manual, instructions for Table 9E).",
+      "source": "HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201",
+      "check": "Manual, PDF pages 174 and 175: Table 9E reports cash receipts or drawdowns of the calendar year, not awards."
+    },
+    {
+      "id": "C25",
+      "page": "/health-centers/federal-grants/",
+      "text": "How much of a grant came from the fund with the end date. HRSA’s tables do not say.",
+      "source": "src/data/health-centers/records/lines.csv",
+      "check": "No line of Table 9E names the Community Health Center Fund."
+    },
+    {
+      "id": "C26",
+      "page": "/health-centers/federal-grants/",
+      "text": "The line also holds the supplements HRSA adds to it, such as money for behavioral health or HIV prevention.",
+      "source": "HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201",
+      "check": "Manual, instructions for lines 1a to 1g (PDF page 175): supplemental awards are reported on the lines that add up to line 1g."
+    },
+    {
+      "id": "C40",
+      "page": "/health-centers/federal-grants/",
+      "text": "By the government’s consumer price index, prices rose 4.1% from 2022 to 2023, 2.9% to 2024 and 2.63% to 2025, as the yearly poverty guideline notices of the Department of Health and Human Services state it.",
+      "source": "src/data/health-centers/grants/prices.json ; https://www.govinfo.gov/content/pkg/FR-2024-01-17/html/2024-00796.htm ; https://www.govinfo.gov/content/pkg/FR-2025-01-17/html/2025-01377.htm ; https://www.govinfo.gov/content/pkg/FR-2026-01-15/html/2026-00755.htm",
+      "check": "Each notice names the percent price increase between the two calendar years in the CPI-U: 4.1 (FR Doc. 2024-00796), 2.9 (2025-01377), 2.63 (2026-00755). Read 21 December 2026."
+    },
+    {
+      "id": "C27",
+      "page": "/health-centers/federal-grants/",
+      "text": "A health center that passes grant money on to a partner reports the full amount.",
+      "source": "HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201",
+      "check": "Manual, PDF pages 174 and 179: the grant recipient reports the full amount drawn, passed-through money included."
+    },
+    {
+      "id": "C28",
+      "page": "/health-centers/federal-grants/",
+      "text": "Only health centers with one report these lines.",
+      "source": "src/data/health-centers/records/SOURCE.json; HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201",
+      "check": "The files copied are the reports of Health Center Program awardees (H80). The manual (PDF page 175) tells look-alikes not to report HRSA grant receipts here."
+    },
+    {
+      "id": "C29",
+      "page": "/health-centers/federal-grants/",
+      "text": "Every figure is added up from the reports each time this site is built, and a second count has to agree with the first.",
+      "source": "src/lib/hc-grants.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 9E lines 1g, 1k, 1q and 1; Table 3B line 8 column d); tests/hc-grants.test.ts",
+      "check": "The loader reads the center files at build time; no figure is typed into the page."
+    },
+    {
+      "id": "C30",
+      "page": "/health-centers/federal-grants/",
+      "text": "ClinX matches health centers by the number HRSA gives each one. 20 health centers reported in only one of the two years, and the comparison leaves them out. HRSA’s files do not say why. Some may have closed, joined another health center or taken a new number. If one joined another, its later grants and patients count with the other.",
+      "source": "src/lib/hc-grants.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 9E lines 1g, 1k, 1q and 1; Table 3B line 8 column d)",
+      "check": "The key is HRSA’s number for the center in each workbook (health_center in health-centers.csv); a match by grant number gives the same 1,353. 1,370 in 2022 and 1,356 in 2025, 1,353 in both: 17 only in 2022 and 3 only in 2025. The reasons are given as possible, and no center is named."
+    },
+    {
+      "id": "C41",
+      "page": "/health-centers/federal-grants/",
+      "text": "Counting every report instead gives nearly the same result: 31.7% less in all grants, and a base grant of $165.22 for each patient in 2022 and $166.11 in 2025.",
+      "source": "src/lib/hc-grants.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 9E lines 1g, 1k, 1q and 1; Table 3B line 8 column d)",
+      "check": "1,370 and 1,356 reports: line 1 8,334,831,747 to 5,694,190,782; line 1g 5,042,113,995 / 30,517,276 and 5,439,443,072 / 32,746,392. tests/hc-grants.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C31",
+      "page": "/health-centers/federal-grants/",
+      "text": "A dash in HRSA’s files means the health center made no entry. It shows here as No entry and adds nothing to a total.",
+      "source": "src/lib/hc-grants.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 9E lines 1g, 1k, 1q and 1; Table 3B line 8 column d); src/data/health-centers/records/SOURCE.json",
+      "check": "The section’s own rule for a dash. The parts add up to line 1 on every report with the dash counted as nothing."
+    },
+    {
+      "id": "C32",
+      "page": "/health-centers/federal-grants/",
+      "text": "HRSA’s files write 51 round amounts on these lines in a short form, such as 1e+05 for $100,000. They are written out here, and in each case the parts add up to the total on the same report.",
+      "source": "src/lib/hc-grants.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 9E lines 1g, 1k, 1q and 1; Table 3B line 8 column d)",
+      "check": "51 cells of the lines used match a number with an exponent. Each report that holds one satisfies 1g + 1k + 1q = 1."
+    },
+    {
+      "id": "C33",
+      "page": "/health-centers/federal-grants/",
+      "text": "In June 2026 HRSA proposed to drop the separate lines and keep only the total (91 FR 36146).",
+      "source": "https://www.govinfo.gov/content/pkg/FR-2026-06-16/html/2026-12046.htm",
+      "check": "Notice of 16 June 2026, document 2026-12046: under Table 9E, lines 1a to 1e and 1k to 1q “will be removed” and grants “reported on a single, total line”. A proposal, open for comment to 16 July 2026; what HRSA made final was not read. Read 21 December 2026."
+    },
+    {
+      "id": "C34",
+      "page": "/health-centers/federal-grants/",
+      "text": "Amounts are whole dollars as reported. A dash stands where the health center made no entry.",
+      "source": "src/lib/hc-grants.ts (grantFile)",
+      "check": "centers.csv keeps each cell of the report, with the short form written out; a dash stays a dash."
+    }
+  ]
+}

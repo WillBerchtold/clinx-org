@@ -13,6 +13,7 @@ import ReportDiffs from '../../../components/scorecard/ReportDiffs.astro';
 import ReportQuote from '../../../components/scorecard/ReportQuote.astro';
 import ScorecardSide from '../../../components/scorecard/ScorecardSide.astro';
 import { buildWorkbookViews, findDifferences, formatDate, getDataset, type LineItem, type WorkbookView } from '../../../lib/data';
+import idCells from '../../../data/ohio-id-cells.json';
 import { count, type Cell, type Finding } from '../../../lib/kit';
 import { REPOSITORIES } from '../../../lib/site';
 import { stateName } from '../../../lib/states';
@@ -415,7 +416,7 @@ const amountColumn = { key: 'amount', label: 'Amount' };
   <KSection id="identity" title={`The filer in the ${spec.noun}`}>
     <KFacts
       rows={[
-        { label: '340B ID as typed', value: typedId(at, spec) },
+        { label: '340B ID as typed', value: typedId(at, spec, idCells.cells.find((c) => c.filingId === filing.filingId)) },
         { label: 'NPIs as typed', value: npis.length === 0 ? `The ${spec.noun} lists none.` : npis.join(' · ') },
       ]}
     />
@@ -440,6 +441,7 @@ const amountColumn = { key: 'amount', label: 'Amount' };
     differences={differences}
     name={view.title}
     spec={spec}
+    notCompared={unread && 'contract pharmacy figures'}
     lead={differences.length === 0 ? '' : `This ${spec.noun} has ${differences.length} place${differences.length === 1 ? '' : 's'} where two of its figures differ. Nothing was changed; both figures are the ${spec.noun}'s own, shown to the cent.`}
   />
 

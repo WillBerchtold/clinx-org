@@ -2,17 +2,18 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { cwd } from 'node:process';
 import { describe, expect, it } from 'vitest';
+import idCells from '../src/data/ohio-id-cells.json';
 import lineItemsCsv from '../src/data/dataset/line_items.csv?raw';
 import { parseCsv } from '../src/lib/csv';
 import { buildWorkbookViews, getDataset, type LineItem } from '../src/lib/data';
 import { workbookFormSpec } from '../src/lib/forms';
-import { filledUses, formatDollars, unreadRows } from '../src/lib/workbook';
+import { filledUses, formatDollars, typedId, unreadRows } from '../src/lib/workbook';
 
 /**
  * Section 6 of Ohio's workbook asks what the money was used for. The template prints five rows for programs and
  * five for items, and some filers added more. Every row a filer filled in is on that filer's page. The rows are
  * read here from the dataset's own file, not through the code that draws the page. What a page may say of a
- * section without figures is tested here too.
+ * section without figures, and the ID it gives, are tested here too.
  */
 const spec = workbookFormSpec('oh-odh-340b-report');
 const books = buildWorkbookViews(getDataset());
@@ -74,6 +75,33 @@ describe('a section of figures the dataset has not transcribed', () => {
   });
 });
 
+describe('the 340B ID a filer typed', () => {
+  const second = (b: (typeof books)[number]) => idCells.cells.find((c) => c.filingId === b.filing.filingId);
+  const shown = (b: (typeof books)[number]): string => typedId((schedule, line) => b.rows.find((r) => r.schedule === schedule && r.line === line), spec, second(b));
+
+  it('is shown whole where it sits in two cells', () => {
+    expect(books.filter(second).map((b) => `${stem(b.path)}: ${shown(b)}`).sort()).toEqual([
+      'dsh360003: DSH 360003, in cells C7 and D7',
+      'dsh360059-and-fqhcla415: DSH|360059 and FQHCLA|415, in cells C7 and D7',
+    ]);
+  });
+
+  it('holds the number of every ID the workbook is listed under, so no second cell is missed', () => {
+    const digits = (id: string): string => /[1-9]\d*/.exec(id)![0];
+    const short = books.filter((b) => b.entities.some((e) => !shown(b).includes(digits(e.id))));
+    // One filer typed a dash in all three cells, and one typed another identifier.
+    expect(short.map((b) => `${stem(b.path)}: ${shown(b)}`).sort()).toEqual(['std432152: -', 'std445026: DOH0764127']);
+  });
+
+  it('takes a second cell only from the workbook it was read from, and only while the dataset lacks it', () => {
+    for (const c of idCells.cells) {
+      const b = books.find((x) => x.filing.filingId === c.filingId)!;
+      expect(b.filing.pdfSha256, c.filingId).toBe(c.workbookSha256);
+      expect(b.rows.filter((r) => r.sourceCell === c.cell), c.filingId).toEqual([]);
+    }
+  });
+});
+
 // Run after `npm run build`; without a build in dist/ these tests are skipped.
 const dist = join(cwd(), 'dist', 'scorecard', 'oh');
 describe.skipIf(!existsSync(dist))('the uses on the built pages', () => {
@@ -102,7 +130,7 @@ describe.skipIf(!existsSync(dist))('the uses on the built pages', () => {
 
   it('say a section holds no figures, or give no number of pharmacies, only where the workbook has none', () => {
     const page = (b: (typeof books)[number]): string => text(readFileSync(join(dist, stem(b.path), 'index.html'), 'utf8'));
-    const none = /No figures in this section|gives no number of contract pharmacies/;
+    const none = /No figures in this section|gives no number of contract pharmacies|this workbook's own figures by the rules/;
     const untranscribed = books.filter((b) => unreadRows(b.rows, spec.sections));
     expect(untranscribed.filter((b) => none.test(page(b)) || !/uses an earlier layout of the template/.test(page(b)) || /\bblank\b(?!”)/.test(page(b))).map((b) => stem(b.path))).toEqual([]);
     expect(books.filter((b) => /No figures in this section/.test(page(b))).map((b) => stem(b.path))).toEqual(['dsh360059-and-fqhcla415']);

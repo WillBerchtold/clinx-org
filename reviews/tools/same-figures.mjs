@@ -15,7 +15,7 @@ const before = opt('--before'), after = opt('--after'), under = opt('--under'), 
 const pages = (dir) => readdirSync(join(before, dir), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? pages(join(dir, e.name)) : e.name.endsWith('.html') ? [join(dir, e.name)] : []));
 const REF = '(?:Table\\w+ )?[A-Z]{1,3}\\d+', CELL = new RegExp(`^(.*?)(?:^| )(${REF})$`), CELLS = new RegExp(`(?:^| )(?:· )?((?:Table\\w+ )?)([A-Z]{1,3}\\d+(?:, [A-Z]{1,3}\\d+)*)$`);
 const value = (part) => part.replace(/^.*: /, '').trim(), squash = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '');
-const figures = (row) => [...new Set((row.replace(/\((?:[^()]|\([^()]*\))*\b(?:page|line)s? \d[^()]*\)/gi, ' ').match(/[^\s|]*\d[^\s|]*/g) ?? []).map((f) => f.replace(/^[$(]+|[.,;:)]+$/g, '')))];
+const figures = (row) => [...new Set((row.replace(/&#\d+;/g, ' ').replace(/\((?:[^()]|\([^()]*\))*\b(?:page|line)s? \d[^()]*\)/gi, ' ').match(/[^\s|]*\d[^\s|]*/g) ?? []).map((f) => f.replace(/^[$(]+|[.,;:)]+$/g, '')))];
 
 /** The page's rows, its named cells, and where each figure stands. A note inside a row's first cell splits the row in
  *  two units, so the short units just before a row count as its first cell. */

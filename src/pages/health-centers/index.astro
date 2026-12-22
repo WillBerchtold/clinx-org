@@ -1,8 +1,8 @@
 ---
 /**
- * The front page of the health centers section, on the kit: what the section is, its four parts side by
+ * The front page of the health centers section, on the kit: what the section is, its parts side by
  * side with their counts and the day of their files, how it is made, and its downloads. Medicare's rate and
- * the Medicaid fields have their own page; the fourth part keeps the old anchors (#medicare-heading,
+ * the Medicaid fields have their own page; the last part keeps the old anchors (#medicare-heading,
  * #medicaid-heading) so links to them still land on it. Every number comes from the copies of the parts
  * (src/lib/hc-hub.ts, src/lib/hc-medicare.ts).
  */
@@ -26,7 +26,7 @@ const latest = rates[rates.length - 1]!;
 const medicaid = medicaidCounts();
 const MEDICARE_PAGE = `${HC_HOME}medicare-medicaid/`;
 
-/** The four parts: the three the library describes, then Medicare and Medicaid, read from their copies. */
+/** The parts: the ones the library describes, then Medicare and Medicaid, read from their copies. */
 /** Where this page words a part more closely than the library's card, so the sentence says no more than the part's page. */
 const AREAS_SAY = 'Shortage areas and underserved areas that HRSA has designated, the designations it proposes to withdraw, what HRSA’s own dates say happened in the last 365 days, and the health center sites added to scope in that time.';
 const relabel = (label: string): string =>
@@ -38,7 +38,7 @@ const parts = [
       ...c,
       anchor: c.id,
       say: c.id === 'areas' ? AREAS_SAY : c.say,
-      facts: c.id === 'funding' ? [...facts, { label: 'Files of', value: days.funding }] : c.id === 'areas' ? [...facts, { label: 'Files of', value: days.areas }] : facts,
+      facts: c.id === 'grants' ? [...facts, { label: 'Files copied', value: days.grants }] : c.id === 'funding' ? [...facts, { label: 'Files of', value: days.funding }] : c.id === 'areas' ? [...facts, { label: 'Files of', value: days.areas }] : facts,
     };
   }),
   {
@@ -57,7 +57,7 @@ const parts = [
   },
 ];
 
-/** The day each file's contents are from: one day for each of the first three parts, and for Medicare and Medicaid
+/** The day each file's contents are from: one day for each part, and for Medicare and Medicaid
  *  the same day per file as the Medicare and Medicaid page gives. */
 const verified = medicaidByState().flatMap((st) => st.fields).filter((f) => f.confirmed).map((f) => f.verified).sort();
 const medicareDay: Record<string, string> = {
@@ -68,7 +68,7 @@ const medicareDay: Record<string, string> = {
   'measures.csv': costDay,
   'medicaid.csv': verified.length > 0 ? formatDay(verified[verified.length - 1]!) : costDay,
 };
-const groupDay: Record<string, string> = { records: days.records, funding: days.funding, areas: days.areas };
+const groupDay: Record<string, string> = { records: days.records, grants: days.grants, funding: days.funding, areas: days.areas };
 const groupNote: Record<string, string> = {
   records: `Report years ${partCards()[0]!.facts[1]!.value}. HRSA’s latest file was refreshed on ${days.records}.`,
   medicare: `The rate and the factors from CMS’s rules and files, the cost reports from CMS’s file retrieved on ${costDay}, and the Medicaid fields read from each state’s own documents. Each file is dated as the Medicare and Medicaid page dates it.`,
@@ -94,10 +94,10 @@ if (MEDICARE_DOWNLOADS.some((d) => !medicareDay[d.name])) throw new Error('A Med
     trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME }]}
     why="Public information about federally funded health centers, packaged from the files that federal agencies and states publish. Each part links to the files it came from."
     reader="Health center finance, grants and operations staff, and the state associations that work with health centers,"
-    use="use this page to reach a health center’s report, a funding date, a state’s shortage counts, or Medicare’s base rate and the Medicaid fields read so far, and the files behind each."
+    use="use this page to reach a health center’s report, its federal grants by year, a funding date, a state’s shortage counts, or Medicare’s base rate and the Medicaid fields read so far, and the files behind each."
   />
 
-  <KSection id="parts" title="The four parts" point="Each figure is read from ClinX’s dated copy of the files; the day is shown with each part.">
+  <KSection id="parts" title="The parts" point="Each figure is read from ClinX’s dated copy of the files; the day is shown with each part.">
     {
       parts.map((p) => (
         <KSplit id={p.anchor} level={3} label={p.label} title={p.title}>

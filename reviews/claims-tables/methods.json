@@ -920,9 +920,9 @@
     {
       "id": "C130",
       "page": "/methods/",
-      "text": "A published value is printed as the agency published it. If ClinX calculates a number, the page says it was calculated by ClinX. Every page states the day of the file it shows and links to the agency's own file or page. A count is a count of rows in the agency's file on that day. No health center, area or state is ranked or compared with another.",
+      "text": "A published value is printed as the agency published it, except where a page says otherwise. If ClinX calculates a number, the page says it was calculated by ClinX. Every page states the day of the file it shows and links to the agency's own file or page. A count is a count of rows in the agency's file on that day. No health center, area or state is ranked or compared with another.",
       "source": "src/lib/hc-records.ts, src/lib/hc-funding.ts, src/lib/hc-areas.ts, src/lib/hc-medicare.ts and the health centers build programs",
-      "check": "How the health centers files are read and kept, as the build code and its data files do it."
+      "check": "How the health centers files are read and kept, as the build code and its data files do it. The exception: a Medicaid field is a short reading of the state’s words, and the grants pages print a dash as No entry and write out an amount given as 1e+05; each page says so."
     },
     {
       "id": "C131",
@@ -1133,6 +1133,13 @@
       "text": "Anyone can report a mistake through the contact form",
       "source": "src/pages/ai/index.astro; src/pages/ai/who-pays/index.astro",
       "check": "Both pages link to the contact page for a mistake. The sentence ends in the link."
+    },
+    {
+      "id": "C163",
+      "page": "/methods/",
+      "text": "use the grant lines of Table 9E and the patient total of Table 3B in the same workbooks. ClinX calculates the totals, the changes and the dollars for each patient. A year is compared with another only at the health centers that reported in both, and only on a line that kept its meaning. In every report the total has to equal its parts, or the site is not built. A dash reads No entry and adds nothing, and an amount that HRSA's file writes as 1e+05 is written out. What those pages say about the law is read from the official texts, and the page gives the day.",
+      "source": "src/lib/hc-grants.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 9E lines 1g, 1k, 1q and 1; Table 3B line 8 column d); src/lib/hc-grants-law.ts; src/data/health-centers/grants/law.json",
+      "check": "The loader reads lines 1g, 1k, 1q and 1 and Table 3B line 8 column d, stops the build when 1g + 1k + 1q is not line 1, and pairs only centers with both years. The capital line is shown and not compared. law.json holds the official addresses and the day of the check."
     }
   ]
 }

@@ -159,7 +159,7 @@ export const left = (list: readonly Filer[]): bigint => sum(list.map((f) => f.mo
 export function noAmount(f: Filer): string {
   const states = new Set(Object.values(f.money.ways).map((w) => w.state));
   if (states.has('counted')) throw new Error(`${f.id} has an amount`);
-  if (states.has('cost only')) return states.has('payments only') ? 'Cost or payments only' : 'Cost only';
+  if (states.has('cost only')) return states.has('payments only') ? 'One side only' : 'Cost only';
   return states.has('payments only') ? 'Payments only' : 'None';
 }
 

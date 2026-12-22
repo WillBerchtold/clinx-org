@@ -122,9 +122,9 @@ describe('where the money went', () => {
     const count = (list: readonly string[]): Record<string, number> => Object.fromEntries([...new Set(list)].sort().map((k) => [k, list.filter((x) => x === k).length]));
     const mine = again.filter((r) => !r.counted).map((r) => {
       const some = WAY_IDS.map((w) => r.ways[w]).filter((w) => w.cost !== 0 || w.paid !== 0);
-      return some.length === 0 ? 'None' : some.every((w) => w.paid === 0) ? 'Cost only' : some.every((w) => w.cost === 0) ? 'Payments only' : 'Cost or payments only';
+      return some.length === 0 ? 'None' : some.every((w) => w.paid === 0) ? 'Cost only' : some.every((w) => w.cost === 0) ? 'Payments only' : 'One side only';
     });
-    expect(count(out.map(noAmount))).toEqual({ 'Cost only': 10, 'Cost or payments only': 1, None: 39, 'Payments only': 5 });
+    expect(count(out.map(noAmount))).toEqual({ 'Cost only': 10, 'One side only': 1, None: 39, 'Payments only': 5 });
     expect(count(mine)).toEqual(count(out.map(noAmount)));
     expect([all.filter((f) => f.money.left < 0n).length, up.filter((r) => r.left < 0).length]).toEqual([17, 17]);
   });

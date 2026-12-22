@@ -115,6 +115,11 @@ export interface Sorted {
 
 /** What a list item or a table row is filed under, for KFilter's choices: `{ type: 'hub', state: 'RI' }`. */
 export type Facets = Readonly<Record<string, string>>;
+/** An item filed under more than one choice of the same facet: a line and the group it is part of. */
+export function facetValues(...values: readonly string[]): string {
+  if (values.some((v) => v === '' || v.includes('|'))) throw new Error(`A facet value is empty or holds a bar: ${values.join(' ')}`);
+  return values.join('|');
+}
 
 /** The data attributes that carry an item's facets to the filter script. */
 export function facetAttributes(facets: Facets | undefined): Record<string, string> {

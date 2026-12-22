@@ -21,7 +21,8 @@
  *      "Professional EHR", are left as they are.
  *   4. Every other name stays "Other, as named".
  * An answer that is not on the list stops the build: nothing is ever guessed.
- * Nothing is ranked: lists are A to Z, with Epic's lines first because the page opens with them.
+ * Nothing is ranked: lists are A to Z, with Epic's lines first. The page's findings are the four systems named by the
+ * most health centers, told in one form of words.
  */
 import { centerPath, formatDay, headerRows, linesOf, listByName, listByState, listRows, placeName, rawFile, recordsSource, type ListRow } from './hc-records';
 import { count } from './kit';
@@ -91,6 +92,17 @@ export const lineById = (id: LineId): Line => LINES.find((l) => l.id === id)!;
 export const familyLabel = (id: FamilyId): string => FAMILY_LABELS[id] ?? LINES.find((l) => l.family === id)!.label;
 /** The families in the order the tables list them: Epic, then A to Z, then the names left as they are and no system. */
 export const FAMILIES: readonly FamilyId[] = [...new Set(LINES.map((l) => l.family))];
+
+/**
+ * Products typed beside a company they do not belong to, in the latest year. The company picked still decides where
+ * the health center counts, and the page says how many there are.
+ */
+const MISFITS = [
+  { id: 'ge', family: 'ge', name: /athena ?practice/i },
+  { id: 'nextgen', family: 'nextgen', name: /\bepic/i },
+  { id: 'epic', family: 'epic', name: /vista/i },
+] as const satisfies readonly { id: string; family: FamilyId; name: RegExp }[];
+export type MisfitId = (typeof MISFITS)[number]['id'];
 
 /** The line one report is counted on. An answer that is not on HRSA's list stops the build. */
 export function lineOf(pick: string, product: string, where: string): Line {
@@ -286,8 +298,12 @@ export interface Pair {
   movedSaid: number;
   stayed: number;
   stayedSaid: number;
-  /** Of the health centers that came to Epic from another family, how many named it directly and how many through OCHIN. */
-  toEpic: { all: number; direct: number; ochin: number };
+  /** Of `stayedSaid`, those that had named the other line of the same company in the report before the one that says so. */
+  stayedSaidOtherLine: number;
+  /** Of the health centers counted elsewhere first and with Epic in the latest year: the line, and how many said they switched. */
+  toEpic: { all: number; direct: number; ochin: number; said: number };
+  /** Those counted with Epic first and elsewhere in the latest year, and how many of them still typed Epic as the product. */
+  fromEpic: { all: number; said: number; typedEpic: number };
   /** Health centers that named Epic both times and changed line: from OCHIN to direct, and the other way. */
   epicLines: { toDirect: number; toOchin: number };
 }
@@ -300,14 +316,19 @@ export function samePair(centers: readonly SystemCenter[] = systemCenters()): Pa
   const both = centers.filter((c) => inYear(c, from) && inYear(c, to));
   const named = both.filter((c) => inYear(c, from)!.line.id !== 'none' && inYear(c, to)!.line.id !== 'none');
   const moves = new Map<string, Move>();
-  const pair: Pair = { reported: both.length, named: named.length, from: countOf(both, from), to: countOf(both, to), moves: [], moved: 0, movedSaid: 0, stayed: 0, stayedSaid: 0, toEpic: { all: 0, direct: 0, ochin: 0 }, epicLines: { toDirect: 0, toOchin: 0 } };
+  const pair: Pair = { reported: both.length, named: named.length, from: countOf(both, from), to: countOf(both, to), moves: [], moved: 0, movedSaid: 0, stayed: 0, stayedSaid: 0, stayedSaidOtherLine: 0, toEpic: { all: 0, direct: 0, ochin: 0, said: 0 }, fromEpic: { all: 0, said: 0, typedEpic: 0 }, epicLines: { toDirect: 0, toOchin: 0 } };
   for (const c of named) {
     const a = inYear(c, from)!.line;
     const b = inYear(c, to)!.line;
     const said = c.years.some((y) => y.year > from && y.switched);
     if (a.family === b.family) {
       pair.stayed += 1;
-      if (said) pair.stayedSaid += 1;
+      if (said) {
+        pair.stayedSaid += 1;
+        const before = c.years.flatMap((y, i) => (y.year > from && y.switched && i > 0 ? [{ was: c.years[i - 1]!.line, is: y.line }] : []));
+        if (before.some((b) => b.was.family !== b.is.family)) throw new Error(`${c.key} said it switched, came from another company and is counted under the same name in ${from} and ${to}: the page has no words for that`);
+        if (before.some((b) => b.was.id !== b.is.id)) pair.stayedSaidOtherLine += 1;
+      }
       if (a.id !== b.id && b.id === 'epicdirect') pair.epicLines.toDirect += 1;
       if (a.id !== b.id && b.id === 'epicochin') pair.epicLines.toOchin += 1;
       continue;
@@ -317,6 +338,12 @@ export function samePair(centers: readonly SystemCenter[] = systemCenters()): Pa
     if (b.family === 'epic') {
       pair.toEpic.all += 1;
       pair.toEpic[b.id === 'epicochin' ? 'ochin' : 'direct'] += 1;
+      if (said) pair.toEpic.said += 1;
+    }
+    if (a.family === 'epic') {
+      pair.fromEpic.all += 1;
+      if (said) pair.fromEpic.said += 1;
+      if (/\bepic/i.test(inYear(c, to)!.product)) pair.fromEpic.typedEpic += 1;
     }
     const key = `${a.family}>${b.family}`;
     const m = moves.get(key) ?? { from: a.family, to: b.family, centers: 0, said: 0 };
@@ -325,25 +352,28 @@ export function samePair(centers: readonly SystemCenter[] = systemCenters()): Pa
   pair.moves = [...moves.values()].sort((x, y) => byName(familyLabel(x.from), familyLabel(y.from)) || byName(familyLabel(x.to), familyLabel(y.to)));
   return pair;
 }
+/** The health centers counted elsewhere first and with this family in the latest year, and the other way round. */
+export const movesOf = (pair: Pair, id: FamilyId): { to: number; from: number } => ({
+  to: pair.moves.filter((m) => m.to === id).reduce((n, m) => n + m.centers, 0),
+  from: pair.moves.filter((m) => m.from === id).reduce((n, m) => n + m.centers, 0),
+});
 /** A to Z the way a reader looks a name up: capitals and hyphens do not count. */
 export const byName = (a: string, b: string): number => a.localeCompare(b, 'en', { sensitivity: 'base', numeric: true });
 
+/** The four systems the page's findings tell, in their order: those named by the most health centers in the latest year. */
+export const LEADING = ['ecw', 'epic', 'athena', 'nextgen'] as const satisfies readonly FamilyId[];
 /**
- * The page's findings: Epic is named by more health centers and covers a larger share of patients than in the first
- * year, directly and through OCHIN alike, the same holds at the health centers that reported in both years, and
- * eClinicalWorks is the system most often named in both. If new files make one of these untrue, the build stops here,
- * and the page needs new words.
+ * What the page's sentences take as given: LEADING are the four systems named by the most health centers, in that
+ * order, and none of the health centers that no longer count with Epic said it had switched. If new files make one
+ * of these untrue, the build stops here, and the page needs new words.
  */
 export function headline(): { from: YearCount; to: YearCount; pair: Pair } {
   const all = systemYears();
   const from = all[0]!;
   const to = all[all.length - 1]!;
   const pair = samePair();
-  const rose = (a: Tally, b: Tally, x: YearCount, y: YearCount): boolean => b.centers > a.centers && b.patients / y.all.patients > a.patients / x.all.patients;
-  const holds =
-    (['epicdirect', 'epicochin'] as const).every((id) => rose(ofLine(from, id), ofLine(to, id), from, to)) &&
-    rose(ofFamily(pair.from, 'epic'), ofFamily(pair.to, 'epic'), pair.from, pair.to) &&
-    [from, to].every((y) => FAMILIES.every((f) => f === 'ecw' || ofFamily(y, f).centers < ofFamily(y, 'ecw').centers));
+  const order = FAMILIES.filter((f) => f !== 'other' && f !== 'none').sort((a, b) => ofFamily(to, b).centers - ofFamily(to, a).centers);
+  const holds = LEADING.every((f, i) => order[i] === f && ofFamily(to, f).centers > ofFamily(to, order[i + 1]!).centers) && pair.fromEpic.all > 1 && pair.fromEpic.said === 0;
   if (!holds) throw new Error('The findings on /health-centers/record-systems/ no longer hold. Read the new counts and rewrite its first screen');
   return { from, to, pair };
 }
@@ -372,6 +402,28 @@ export function systemStates(): StateSystems[] {
       const most = systems.filter(([, t]) => t.centers === named).map(([id]) => id).sort((a, b) => byName(familyLabel(a), familyLabel(b)));
       return { code: g.code, name: placeName(g.code), centers: y.all.centers, most, named };
     });
+}
+
+export interface Misfit {
+  id: MisfitId;
+  centers: number;
+  /** The states and territories where counting one of them by the product it typed would change the most named system. */
+  decides: { state: string; ahead: number; most: FamilyId; next: FamilyId }[];
+}
+/** The health centers of the latest year whose typed product does not fit the company they picked (MISFITS). */
+export function misfits(): Misfit[] {
+  const { to } = comparedYears();
+  return MISFITS.map(({ id, family, name }) => {
+    const found = systemCenters().filter((c) => inYear(c, to)?.line.family === family && inYear(c, to)!.pick !== OTHER && name.test(inYear(c, to)!.product));
+    const decides = [...new Set(found.map((c) => c.row.state))].flatMap((code) => {
+      const y = countOf(systemCenters().filter((c) => c.row.state === code), to);
+      const [first, second] = [...y.family].filter(([f]) => f !== 'other' && f !== 'none').sort(([, a], [, b]) => b.centers - a.centers);
+      const ahead = first && second ? first[1].centers - second[1].centers : Infinity;
+      const here = found.filter((c) => c.row.state === code).length;
+      return first && second && first[0] === family && ahead <= here ? [{ state: placeName(code), ahead, most: first[0], next: second[0] }] : [];
+    });
+    return { id, centers: found.length, decides };
+  });
 }
 
 export interface NameCount {
@@ -486,7 +538,7 @@ export interface SystemFile {
 }
 /** The files offered, each made from the same counts the pages show. */
 export const SYSTEM_FILES: readonly SystemFile[] = [
-  { name: 'centers.csv', what: 'Every health center in every year: the company it picked, the product name it typed, where ClinX counts it, whether it said it had switched, and its patients', text: centersCsv },
+  { name: 'centers.csv', what: `Every health center in every year: the company it picked, the product name it typed, where ClinX counts it, whether it said it had switched, and its patients. The question on more than one system was worded differently in ${comparedYears().from}`, text: centersCsv },
   { name: 'years.csv', what: 'Health centers and patients of each system in each year, with their shares', text: yearsCsv },
   { name: 'states.csv', what: 'The same for each state and territory', text: statesCsv },
   { name: 'moves.csv', what: 'Every pair of systems with a health center counted in one in the first year and in the other in the latest', text: movesCsv },

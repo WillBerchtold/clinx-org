@@ -92,7 +92,7 @@ export function partCards(): PartCard[] {
       id: 'systems',
       label: SYSTEMS_NAME,
       title: 'The record system each health center names',
-      say: 'The electronic record system each health center told HRSA it uses: every year, every state, and the changes from one system to another.',
+      say: 'The electronic record system each health center told HRSA it uses: every year, every state, and where the answer changed.',
       facts: [
         { label: 'Years', value: `${systems[0]!.year} to ${lastSystems.year}` },
         { label: `Named eClinicalWorks in ${lastSystems.year}`, value: num(ofFamily(lastSystems, 'ecw').centers) },

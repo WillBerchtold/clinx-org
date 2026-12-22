@@ -217,7 +217,7 @@ const HC_DATASETS: Record<HcDatasetGroup['id'], { name: string; alternateName: s
     description:
       'Which electronic health record system each federally funded health center told HRSA it uses, each year, as open tables. ' +
       'One has a row for each health center and year: the company it picked from HRSA’s list, the product name it typed, whether it said it had switched that year, and its patients. ' +
-      'The others hold the health centers and patients of each system by year and by state, the changes from one system to another, and the rule that groups the names. ' +
+      'The others hold the health centers and patients of each system by year and by state, where the answer changed, and the rule that groups the names. ' +
       'The answers are HRSA’s Uniform Data System values; the groups, the counts and the shares are ClinX’s.',
     keywords: ['health center', 'community health center', 'electronic health record', 'EHR', 'Epic', 'OCHIN', 'eClinicalWorks', 'Athenahealth', 'NextGen', 'HRSA', 'Uniform Data System', 'UDS'],
   },

@@ -4,9 +4,10 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
 import { parseCsv } from '../src/lib/csv';
 import { COST_FROM, WITHHELD_WORDS, costYears } from '../src/lib/hc-cost-tables';
-import { FAMILIES, LINES, OTHER, SYSTEM_FILES, TYPED, answersOf, comparedYears, familyLabel, headline, latestCenters, lineOf, ofFamily, ofLine, otherNames, share, shortName, systemCenters, systemFile, systemStates, systemYears, titlesOf } from '../src/lib/hc-systems';
+import { FAMILIES, LEADING, LINES, OTHER, SYSTEM_FILES, TYPED, answersOf, comparedYears, familyLabel, headline, latestCenters, lineOf, misfits, movesOf, ofFamily, ofLine, otherNames, share, shortName, systemCenters, systemFile, systemStates, systemYears, titlesOf } from '../src/lib/hc-systems';
 import { nationalPatients } from '../src/lib/hc-national';
 import listPage from '../src/components/hc/RecordsListPage.astro?raw';
+import systemsList from '../src/pages/health-centers/record-systems/centers/index.astro?raw';
 import opener from '../src/scripts/open-while-finding.ts?raw';
 
 // These tests read every report of every health center; a hosted runner needs more than the default five seconds.
@@ -94,15 +95,46 @@ describe('the first and the latest year at the same health centers', () => {
     for (const r of moved) count.set(`${a.get(r.key)!.group} > ${r.group}`, (count.get(`${a.get(r.key)!.group} > ${r.group}`) ?? 0) + 1);
     expect(Object.fromEntries(pair.moves.map((m) => [`${familyLabel(m.from)} > ${familyLabel(m.to)}`, m.centers]))).toEqual(Object.fromEntries(count));
     const toEpic = moved.filter((r) => r.group === 'Epic');
-    expect(pair.toEpic).toEqual({ all: toEpic.length, direct: toEpic.filter((r) => r.epic === 'direct').length, ochin: toEpic.filter((r) => r.epic === 'ochin').length });
+    expect(pair.toEpic).toEqual({ all: toEpic.length, direct: toEpic.filter((r) => r.epic === 'direct').length, ochin: toEpic.filter((r) => r.epic === 'ochin').length, said: toEpic.filter((r) => saidSo.has(r.key)).length });
+    const fromEpic = moved.filter((r) => a.get(r.key)!.group === 'Epic');
+    expect(pair.fromEpic).toEqual({ all: fromEpic.length, said: 0, typedEpic: fromEpic.filter((r) => /epic/i.test(r.product)).length });
+    expect(fromEpic.filter((r) => saidSo.has(r.key))).toEqual([]);
     const lines = named.filter((r) => r.group === 'Epic' && a.get(r.key)!.group === 'Epic' && r.epic !== a.get(r.key)!.epic);
     expect(pair.epicLines).toEqual({ toDirect: lines.filter((r) => r.epic === 'direct').length, toOchin: lines.filter((r) => r.epic === 'ochin').length });
+  });
+  it('give the changes to and from each company the page names', () => {
+    const { pair } = headline();
+    for (const f of LEADING) {
+      const name = familyLabel(f);
+      expect(movesOf(pair, f), name).toEqual({ to: moved.filter((r) => r.group === name).length, from: moved.filter((r) => a.get(r.key)!.group === name).length });
+    }
+  });
+  it('say what the health centers counted under the same name, but switched, had named in the report before', () => {
+    const { pair } = headline();
+    const stayedSaid = named.filter((r) => !moved.includes(r) && saidSo.has(r.key));
+    let otherLine = 0;
+    for (const { key } of stayedSaid) {
+      const mine = again.filter((r) => r.key === key).sort((x, y) => x.year - y.year);
+      const before = mine.flatMap((r, i) => (r.switched && r.year > first && i > 0 ? [[mine[i - 1]!, r] as const] : []));
+      expect(before.length, key).toBeGreaterThan(0);
+      for (const [was, is] of before) expect(was.group, key).toBe(is.group);
+      if (before.some(([was, is]) => was.pick !== is.pick && was.pick !== OTHER && is.pick !== OTHER)) otherLine += 1;
+    }
+    expect(pair.stayedSaidOtherLine).toBe(otherLine);
   });
   it('stay a comparison of the same questions: the company and the product kept their titles', () => {
     for (const name of ['company', 'product', 'patients'] as const) expect(titlesOf(name), name).toHaveLength(1);
     // The question on using more than one system did not keep its words after the first year, and the page says so.
     expect(titlesOf('more')[0]!.years).toEqual([first]);
     for (const t of titlesOf('more').slice(1)) expect(t.title).toMatch(/^Do you use more than one EHR, data collection, and\/or data analytics system across your organization\?/);
+  });
+});
+
+describe('the four findings', () => {
+  it('are the four systems most health centers named in the latest year, in that order', () => {
+    const by = new Map<string, number>();
+    for (const r of of(last).values()) if (!['Other, as named', 'No record system'].includes(r.group)) by.set(r.group, (by.get(r.group) ?? 0) + 1);
+    expect(LEADING.map(familyLabel)).toEqual([...by].sort(([, x], [, y]) => y - x).slice(0, 4).map(([g]) => g));
   });
 });
 
@@ -119,6 +151,17 @@ describe('the rule that groups names', () => {
     expect(lineOf(OTHER, 'Athena Practice', 'x').id).toBe('athena');
     expect(lineOf(OTHER, 'Professional EHR', 'x').id).toBe('other');
     expect(lineOf(OTHER, 'MEDENT', 'x').id).toBe('other');
+  });
+  it('counts the typed products that do not fit the company picked, and the one state where they decide', () => {
+    const rows = [...of(last).values()];
+    const ge = rows.filter((r) => r.pick.startsWith('GE Healthcare') && /athena/i.test(r.product));
+    const nextgen = rows.filter((r) => (r.pick.startsWith('NextGen') || r.pick.startsWith('OSIS')) && /epic/i.test(r.product));
+    const epic = rows.filter((r) => r.pick !== OTHER && r.group === 'Epic' && /vista/i.test(r.product));
+    expect(Object.fromEntries(misfits().map((m) => [m.id, m.centers]))).toEqual({ ge: ge.length, nextgen: nextgen.length, epic: epic.length });
+    const decided = misfits().flatMap((m) => m.decides);
+    expect(decided.map((d) => d.state)).toEqual(['Ohio']);
+    const ohio = latestCenters().filter((c) => c.center.row.state === 'OH').map((c) => of(last).get(c.center.key)!.group);
+    expect(decided[0]!.ahead).toBe(ohio.filter((g) => g === 'NextGen').length - ohio.filter((g) => g === 'eClinicalWorks').length);
   });
   it('stops the build at an answer that is not on the list, and at a name that holds two companies', () => {
     expect(() => lineOf('A New Company', 'x', 'x')).toThrow(/not an answer on the list/);
@@ -157,6 +200,13 @@ describe('the list of health centers', () => {
     expect(new Set(list.map((c) => c.center.key)).size).toBe(again.filter((r) => r.year === last).length);
     expect(list.filter((c) => !c.then).length).toBe([...of(last).keys()].filter((k) => !of(first).has(k)).length);
     for (let i = 1; i < list.length; i += 1) expect(list[i - 1]!.center.row.name.localeCompare(list[i]!.center.row.name, 'en', { sensitivity: 'base', numeric: true })).toBeLessThanOrEqual(0);
+  });
+  it('can be narrowed to one line of a company, or to its two lines together', () => {
+    expect(systemsList).toContain('twoLines.has(now.line.family) ? facetValues(now.line.id, together(now.line.family)) : now.line.id');
+    expect(systemsList).toContain('twoLines.has(f) ? [...lines, { value: together(f), label: `${familyLabel(f)}, together` }] : lines');
+    const two = FAMILIES.filter((f) => LINES.filter((l) => l.family === f && latestCenters().some((c) => c.now.line.id === l.id)).length > 1);
+    expect(two).toEqual(['epic', 'nextgen']);
+    expect(systemsList).toContain("new Set<FamilyId>(['epic', 'nextgen'])");
   });
   it('prints a name left as Other as the health center typed it', () => {
     const y = systemCenters().flatMap((c) => c.years).find((r) => r.line.id === 'other')!;

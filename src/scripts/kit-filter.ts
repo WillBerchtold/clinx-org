@@ -4,7 +4,8 @@
  *
  * Markup: a box with data-k-filter="<list id>" (hidden until this script runs) holding one search
  * input, selects and radio buttons with data-k-by="<facet>", and a button with data-k-clear; the
- * list's items carry data-k-item and their facets as data-k-f-<facet>; an element with
+ * list's items carry data-k-item and their facets as data-k-f-<facet> (more than one value of a facet
+ * is joined with |); an element with
  * data-k-count="<list id>" says how many are shown.
  */
 
@@ -37,7 +38,7 @@ function enhance(box: HTMLElement): void {
     const facets = picked();
     let shown = 0;
     items.forEach((item, i) => {
-      const match = words.every((w) => texts[i]!.includes(w)) && facets.every(([key, value]) => item.getAttribute(`data-k-f-${key}`) === value);
+      const match = words.every((w) => texts[i]!.includes(w)) && facets.every(([key, value]) => (item.getAttribute(`data-k-f-${key}`) ?? '').split('|').includes(value));
       item.hidden = !match;
       if (match) shown += 1;
     });

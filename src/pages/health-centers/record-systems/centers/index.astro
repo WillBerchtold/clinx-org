@@ -11,8 +11,8 @@ import KFilter from '../../../../components/kit/KFilter.astro';
 import KSection from '../../../../components/kit/KSection.astro';
 import KTable from '../../../../components/kit/KTable.astro';
 import KSideNav from '../../../../components/kit/KSideNav.astro';
-import { count } from '../../../../lib/kit';
-import { LINES, SYSTEMS_DATA, SYSTEMS_LIST, SYSTEMS_NAME, SYSTEMS_PATH, comparedYears, latestCenters, shortName, systemStates, systemsDay } from '../../../../lib/hc-systems';
+import { count, facetValues } from '../../../../lib/kit';
+import { FAMILIES, LINES, SYSTEMS_DATA, SYSTEMS_LIST, SYSTEMS_NAME, SYSTEMS_PATH, comparedYears, familyLabel, latestCenters, shortName, systemStates, systemsDay, type FamilyId } from '../../../../lib/hc-systems';
 import { RECORDS_PATH, centerPath, centersWord, recordsSource } from '../../../../lib/hc-records';
 import { HC_HOME, HC_NAME } from '../../../../lib/site';
 
@@ -27,9 +27,15 @@ const rows = all.map(({ center: { key, row }, now, then }) => ({
   patients: { text: count(now.patients), value: now.patients },
   then: then ? (then.line.id === 'none' ? NONE : shortName(then)) : 'No report',
 }));
-const facets = all.map(({ center, now }) => ({ state: center.row.state, system: now.line.id }));
+// Epic and NextGen have two lines each. A health center on one of them is under its line and under the two together.
+const together = (f: FamilyId): string => `${f}-together`;
+const twoLines = new Set<FamilyId>(['epic', 'nextgen']);
+const facets = all.map(({ center, now }) => ({ state: center.row.state, system: twoLines.has(now.line.family) ? facetValues(now.line.id, together(now.line.family)) : now.line.id }));
 const used = new Set(all.map((c) => c.now.line.id));
-const systems = LINES.filter((l) => used.has(l.id)).map((l) => ({ value: l.id, label: l.label }));
+const systems = FAMILIES.flatMap((f) => {
+  const lines = LINES.filter((l) => l.family === f && used.has(l.id)).map((l) => ({ value: l.id as string, label: l.label }));
+  return twoLines.has(f) ? [...lines, { value: together(f), label: `${familyLabel(f)}, together` }] : lines;
+});
 const states = systemStates().map((s) => ({ value: s.code, label: s.name }));
 const added = all.filter((c) => !c.then).length;
 ---
@@ -62,14 +68,14 @@ const added = all.filter((c) => !c.then).length;
     />
   </KBar>
 
-  <KSection id="list" title={`${centersWord(all.length)}, A to Z`} point={`${added === 0 ? 'Every one' : `All but ${count(added)}`} also reported for ${from}.`}>
+  <KSection id="list" title={`${centersWord(all.length)}, A to Z`} point={`A different name in ${to} can be a new system, or an old one with a new owner. ${added === 0 ? 'Every one' : `All but ${count(added)}`} also reported for ${from}.`}>
     <KTable
       id="centers"
       title={`Main record system, ${to} and ${from}`}
       opens={`A name opens that health center’s full report for ${to}.`}
       columns={[
         { key: 'name', label: 'Health center', sort: true },
-        { key: 'system', label: 'As it named it', kind: 'words', sort: true, full: 'The product name, exactly as the health center typed it' },
+        { key: 'system', label: 'As it named it', kind: 'words', sort: true, full: 'The product name as the health center typed it, with extra spaces removed. Some typed a version or a certificate number' },
         { key: 'counted', label: 'Counted as', kind: 'words', sort: true, full: 'The company it picked from HRSA’s list, or Other, as named' },
         { key: 'patients', label: 'Patients', sort: true, full: `Patients seen in ${to}` },
         { key: 'then', label: `${from} system`, kind: 'words', sort: true, full: `Where its answer for ${from} is counted` },
@@ -83,7 +89,7 @@ const added = all.filter((c) => !c.then).length;
 
   <KSection id="care" title="Read with care">
     <div class="k-prose">
-      <p>HRSA’s form asks for one main system, so a second one is not shown. A different name in {to} can be a new system or an old one with a new owner. Epic through OCHIN is on its own line because OCHIN is a nonprofit network, not the company behind Epic. See <a href={`${SYSTEMS_PATH}#rule`}>how names are grouped</a> and <a href={`${SYSTEMS_PATH}#limits`}>what the answers cannot tell you</a>.</p>
+      <p>HRSA’s form asks for one main system, so a second one is not shown. Epic through OCHIN is on its own line because OCHIN is a nonprofit network, not the company behind Epic. See <a href={`${SYSTEMS_PATH}#rule`}>how names are grouped</a> and <a href={`${SYSTEMS_PATH}#limits`}>what the answers cannot tell you</a>.</p>
     </div>
   </KSection>
 

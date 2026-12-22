@@ -104,8 +104,8 @@ export const BUDGETS = {
   '/corrections/': { kb: 130, requests: 8 }, // 112 KB on 21 December 2026; it grows with every entry
   '/data/': { kb: 170, requests: 10 }, // main 140 KB, 7 files; this build 141 KB, 9 files
   '/data/*/': { kb: 45, requests: 10 }, // main 34 KB, 7 files; this build 34 KB, 9 files
-  '/health-centers/': { kb: 43, requests: 8 }, // six parts and the files behind each, record systems the latest: 36 KB, 7 files
-  '/health-centers/*/': { kb: 340, requests: 12 }, // main 351 KB, 9 files; this build 278 KB, 11 files
+  '/health-centers/': { kb: 43, requests: 8 }, // seven parts and the files behind each: 38 KB, 7 files
+  '/health-centers/*/': { kb: 390, requests: 12 }, // the records index is the largest: 374 KB, 12 files, 57 KB as sent; each of its 1,377 names says whether its cost table is withheld, for the choice beside the search box
   '/health-centers/*/*/': { kb: 1100, requests: 13 }, // main 916 KB, 10 files; this build 917 KB, 12 files
   '/health-centers/*/*/*/': { kb: 970, requests: 10 }, // main 800 KB, 7 files; this build 800 KB, 9 files
   '/laws/': { kb: 90, requests: 10 }, // 74 KB: the drawn map is 30 KB of it, and the table of the states reads with no script

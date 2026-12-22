@@ -1,9 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { facetAttributes, pageParts } from '../src/lib/kit';
+import { facetAttributes, facetValues, pageParts } from '../src/lib/kit';
+import filterScript from '../src/scripts/kit-filter.ts?raw';
 
 describe('facetAttributes', () => {
   it('writes one data attribute for each facet', () => {
     expect(facetAttributes({ type: 'tool', status: 'live' })).toEqual({ 'data-k-f-type': 'tool', 'data-k-f-status': 'live' });
+  });
+
+  it('files an item under two choices of one facet, and the filter reads both', () => {
+    expect(facetAttributes({ system: facetValues('line', 'group') })).toEqual({ 'data-k-f-system': 'line|group' });
+    expect(() => facetValues('a|b', 'c')).toThrow(/bar/);
+    expect(filterScript).toContain(".split('|').includes(value)");
   });
 
   it('writes nothing for an item with no facets', () => {

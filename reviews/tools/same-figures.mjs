@@ -8,6 +8,7 @@
 //   node reviews/tools/same-figures.mjs --before <dist> --after <dist> --under health-centers/records/ [--show 20]
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { pageUnits } from '../../scripts/check-text-changes.mjs';
 
 const opt = (n, f) => { const i = process.argv.indexOf(n); return i >= 0 ? process.argv[i + 1] : f; };
@@ -40,27 +41,42 @@ function read(file) {
   return { cells, rows, at };
 }
 
-let seen = 0, both = 0, same = 0, whole = 0, turned = 0;
-const odd = new Map(), note = (kind, line) => { const o = odd.get(kind); if (o) o.n++; else odd.set(kind, { n: 1, line }); }, shape = (s) => s.replace(/\d[\d,.]*/g, '#').slice(0, 70);
-for (const file of pages(under)) {
-  seen++;
-  if (!existsSync(join(after, file))) { note('page gone', file); continue; }
-  both++;
-  const a = read(join(before, file)), b = read(join(after, file));
-  const now = new Map(); for (const [ref, v] of b.cells) now.get(ref)?.push(v) ?? now.set(ref, [v]);
-  for (const [ref, was] of a.cells) {
-    if (!was) continue;
-    const there = now.get(ref) ?? [], i = there.findIndex((v) => squash(v) === squash(was));
-    if (i >= 0) { same++; there.splice(i, 1); } else note(`cell ${shape(was)}, now ${there.length ? shape(there[0]) : 'gone'}`, `${file} ${ref}: "${was}", now ${there.map((v) => `"${v}"`).join(' or ') || 'gone'}`);
+/** Compare some of the pages: the counts, and what was not found by kind. */
+function check(files) {
+  let both = 0, same = 0, whole = 0, turned = 0;
+  const odd = new Map(), note = (kind, line) => { const o = odd.get(kind); if (o) o.n++; else odd.set(kind, { n: 1, line }); }, shape = (s) => s.replace(/\d[\d,.]*/g, '#').slice(0, 70);
+  for (const file of files) {
+    if (!existsSync(join(after, file))) { note('page gone', file); continue; }
+    both++;
+    const a = read(join(before, file)), b = read(join(after, file));
+    const now = new Map(); for (const [ref, v] of b.cells) now.get(ref)?.push(v) ?? now.set(ref, [v]);
+    for (const [ref, was] of a.cells) {
+      if (!was) continue;
+      const there = now.get(ref) ?? [], i = there.findIndex((v) => squash(v) === squash(was));
+      if (i >= 0) { same++; there.splice(i, 1); } else note(`cell ${shape(was)}, now ${there.length ? shape(there[0]) : 'gone'}`, `${file} ${ref}: "${was}", now ${there.map((v) => `"${v}"`).join(' or ') || 'gone'}`);
+    }
+    for (const { text, parts, named, set } of a.rows) {
+      if (named || parts.length < 2 || !set.size) continue;
+      const has = (f) => b.at.get(f) ?? [], want = [...set], rarest = want.map(has).sort((x, y) => x.length - y.length)[0];
+      if (rarest.some((i) => want.every((f) => b.rows[i].near.has(f)))) { whole++; continue; }
+      const lost = parts.slice(1).filter((p) => { const names = [squash(p.match(/^([^:]*): /)?.[1] ?? parts[0]), squash(parts[0])]; return !figures(p.replace(/^[^:]*: /, '')).every((f) => has(f).some((i) => names.some((n) => b.rows[i].plain.includes(n)))); });
+      if (!lost.length) turned++; else note(`row ${shape(text)}`, `${file}: ${lost[0].slice(0, 160)}`);
+    }
   }
-  for (const { text, parts, named, set } of a.rows) {
-    if (named || parts.length < 2 || !set.size) continue;
-    const has = (f) => b.at.get(f) ?? [], want = [...set], rarest = want.map(has).sort((x, y) => x.length - y.length)[0];
-    if (rarest.some((i) => want.every((f) => b.rows[i].near.has(f)))) { whole++; continue; }
-    const lost = parts.slice(1).filter((p) => { const names = [squash(p.match(/^([^:]*): /)?.[1] ?? parts[0]), squash(parts[0])]; return !figures(p.replace(/^[^:]*: /, '')).every((f) => has(f).some((i) => names.some((n) => b.rows[i].plain.includes(n)))); });
-    if (!lost.length) turned++; else note(`row ${shape(text)}`, `${file}: ${lost[0].slice(0, 160)}`);
-  }
+  return { both, same, whole, turned, odd };
 }
-const list = [...odd.entries()].sort((x, y) => y[1].n - x[1].n);
-console.log(`${both} of ${seen} pages under ${under} are in both builds. ${same} named cells show the same value. ${whole} other rows have all their figures in one new row; ${turned} have each figure beside its column's or its row's name. ${list.reduce((n, [, o]) => n + o.n, 0)} to look at, of ${list.length} kinds.`);
-for (const [kind, o] of list.slice(0, show)) console.log(`${o.n} x ${kind}, such as ${o.line}`);
+
+if (!isMainThread) parentPort.postMessage(check(workerData));
+else {
+  // Every fifth page to each of five threads, so 7,000 pages take about a minute.
+  const files = pages(under), odd = new Map(), THREADS = 5;
+  let both = 0, same = 0, whole = 0, turned = 0;
+  const parts = await Promise.all(Array.from({ length: THREADS }, (_, n) => new Promise((done, fail) => new Worker(new URL(import.meta.url), { workerData: files.filter((_, i) => i % THREADS === n), argv: process.argv.slice(2) }).on('message', done).on('error', fail))));
+  for (const part of parts) {
+    both += part.both; same += part.same; whole += part.whole; turned += part.turned;
+    for (const [kind, o] of part.odd) { const had = odd.get(kind); if (had) had.n += o.n; else odd.set(kind, o); }
+  }
+  const list = [...odd.entries()].sort((x, y) => y[1].n - x[1].n);
+  console.log(`${both} of ${files.length} pages under ${under} are in both builds. ${same} named cells show the same value. ${whole} other rows have all their figures in one new row; ${turned} have each figure beside its column's or its row's name. ${list.reduce((n, [, o]) => n + o.n, 0)} to look at, of ${list.length} kinds.`);
+  for (const [kind, o] of list.slice(0, show)) console.log(`${o.n} x ${kind}, such as ${o.line}`);
+}

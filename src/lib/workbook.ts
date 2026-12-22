@@ -186,10 +186,16 @@ export const blankOrDash = (row: LineItem | undefined): string | null => (textOf
 /**
  * The 340B ID as the filer typed it. The template asks for it whole in one cell and again as letters and a number
  * in two; some filers filled in only the two, and then the page names those cells. Dashes in all three stay a dash.
+ * An earlier layout of the template has two cells for it; `second` is the one the dataset does not hold (ohio-id-cells.json).
  */
-export function typedId(cell: (schedule: string, line: string) => LineItem | undefined, spec: Pick<WorkbookFormSpec, 'identity' | 'noun'>): string {
+export function typedId(cell: (schedule: string, line: string) => LineItem | undefined, spec: Pick<WorkbookFormSpec, 'identity' | 'noun'>, second?: { cell: string; text: string }): string {
   const { schedule, id, prefix, number } = spec.identity;
   const whole = cell(schedule, id);
+  if (whole && second) {
+    // The letters in one cell and the number in the next are one ID; two cells with a number each are two.
+    const first = textOf(whole).trim();
+    return `${first}${/\d/.test(first) ? ' and ' : ' '}${second.text}, in cells ${whole.sourceCell} and ${second.cell}`;
+  }
   if (whole && !isDash(textOf(whole))) return whole.answerAsFiled;
   const parts = [cell(schedule, prefix), cell(schedule, number)].filter((r): r is LineItem => !isDash(textOf(r)));
   if (parts.length === 0) return textOf(whole).trim() || `The ${spec.noun} gives none.`;

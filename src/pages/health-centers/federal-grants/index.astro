@@ -75,7 +75,7 @@ const lead = {
   },
   rest: [
     { figure: bigDollars(from.covid - to.covid), say: `is the fall in ${COVID} money. The whole drop was smaller, ${bigDollars(from.all - to.all)}, because the base grant went up.`, source: yearsFile, calculated: true },
-    { figure: perPatient(to.base, to.patients), say: `was the base grant for each patient in ${to.year}, against ${perPatient(from.base, from.patients)} in ${from.year}. Prices rose ${dearer} in between, so each of those dollars buys less.`, source: yearsFile, calculated: true },
+    { figure: perPatient(to.base, to.patients), say: `was the base grant for each patient in ${to.year}, against ${perPatient(from.base, from.patients)} in ${from.year}. Consumer prices rose ${dearer} in between, so each of those dollars buys less.`, source: yearsFile, calculated: true },
     { figure: `${count(fewerMorePatients)} of ${count(same)}`, say: `health centers saw more patients in ${to.year} than in ${from.year} and drew fewer grant dollars.`, source: { ...yearsFile, href: `${GRANTS_DATA}centers.csv`, label: 'Reports to HRSA, by health center (centers.csv)' }, calculated: true },
   ],
 };
@@ -168,7 +168,7 @@ const files = GRANT_FILES.map((f) => ({ href: `${GRANTS_DATA}${f.name}`, file: f
     slot="head"
     title="Federal grants to health centers"
     trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: 'Federal grants' }]}
-    why={`HRSA’s grants to health centers have fallen since ${from.year} because one-time ${COVID} money is running out. The base grant, which includes the supplements HRSA adds to it, was about the same for each patient in ${to.year} as in ${from.year}, while prices rose ${dearer}.`}
+    why={`HRSA’s grants to health centers have fallen since ${from.year} because one-time ${COVID} money is running out. The base grant, which includes the supplements HRSA adds to it, was about the same for each patient in ${to.year} as in ${from.year}, while consumer prices rose ${dearer}.`}
     reader="Health center managers and board members, and anyone who reports or works on their funding,"
     use="use this page to find a health center’s five years, see its state, and see what changed across the country, as reported to HRSA."
     updated={day}
@@ -282,7 +282,7 @@ const files = GRANT_FILES.map((f) => ({ href: `${GRANTS_DATA}${f.name}`, file: f
         <li>Every federal dollar. These are the health center grants from HRSA’s Bureau of Primary Health Care. Other federal grants, such as Ryan White Part C, are on another line of the same report ({CELLS.other.table}, line 5): {bigDollars(to.other)} in {to.year} at the health centers compared here.</li>
         <li>How much a health center was awarded. HRSA asks for the cash drawn during the calendar year, and money awarded in one year can be drawn in a later one (<a href={MANUAL}>HRSA’s 2025 reporting manual</a>, instructions for Table 9E).</li>
         <li>How much of a grant came from the fund with the end date. HRSA’s tables do not say.</li>
-        <li>What a dollar still buys. No amount is adjusted for inflation. By the government’s consumer price index, prices rose {prices.steps.map((s, i) => <>{i === 0 ? '' : i === prices.steps.length - 1 ? ' and ' : ', '}<a href={s.url}>{s.percent}%{i === 0 ? ` from ${s.from}` : ''} to {s.to}</a></>)}, as the yearly poverty guideline notices of the Department of Health and Human Services state it.</li>
+        <li>What a dollar still buys. No amount is adjusted for inflation. By the government’s consumer price index, prices rose {prices.steps.map((s, i) => <>{i === 0 ? '' : i === prices.steps.length - 1 ? ' and ' : ', '}<a href={s.url}>{s.percent}%{i === 0 ? ` from ${s.from}` : ''} to {s.to}</a></>)}, as the yearly poverty guideline notices of the Department of Health and Human Services state it. That index follows what households pay, not a health center’s own costs, such as staff pay.</li>
         <li>What the base grant pays for. The line also holds the supplements HRSA adds to it, such as money for behavioral health or HIV prevention.</li>
         <li>Who spent it. A health center that passes grant money on to a partner reports the full amount.</li>
         <li>Anything about clinics with no health center grant. Only health centers with one report these lines.</li>

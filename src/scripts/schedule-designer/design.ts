@@ -313,7 +313,7 @@ function drawHow(s: Schedule): void {
     sitWeek();
   });
   if (how === 'line') {
-    const whole = el('button', { type: 'button', class: 'cc-link sd-how-open', 'data-k': 'how-open' }, 'How this works');
+    const whole = el('button', { type: 'button', class: 'k-tool-link sd-how-open', 'data-k': 'how-open' }, 'How this works');
     whole.addEventListener('click', () => {
       how = 'open';
       emit('look');
@@ -382,7 +382,7 @@ function drawNotice(s: Schedule): void {
     return;
   }
   const say = `${room} is already taken by ${[...others].join(' and ')} on ${dayName(notice.day)}, ${clockRange(notice.from, notice.to)}.`;
-  const keep = el('button', { type: 'button', class: 'cc-link', 'data-k': 'notice-keep' }, 'Keep it here');
+  const keep = el('button', { type: 'button', class: 'k-tool-link', 'data-k': 'notice-keep' }, 'Keep it here');
   keep.addEventListener('click', () => {
     app.notice = null;
     emit('look');
@@ -573,13 +573,13 @@ export function drawDesign(why: Why = 'look'): void {
   const line = byId('sd-status');
   const lineSay = app.status || (!nobody && (app.view === 'person' || app.view === 'day') ? modeHint() : '');
   // With a finger the Undo button in the bar is off the screen, so the line that reports a change carries one.
-  const undoButton = (): HTMLElement => el('button', { type: 'button', class: 'cc-link sd-status-undo', 'data-k': 'status-undo' }, 'Undo');
+  const undoButton = (): HTMLElement => el('button', { type: 'button', class: 'k-tool-link sd-status-undo', 'data-k': 'status-undo' }, 'Undo');
   // The answer to a fill is drawn plainly, with Undo for every pointer, and its reasons wait behind "Why".
   const answer = answerOffered();
   const answered = app.status !== '' && app.status === answer.line;
   line.classList.toggle('is-answer', answered);
   if (answered) {
-    const why = answer.why === '' ? null : el('button', { type: 'button', class: 'cc-link sd-status-why', 'data-k': 'status-why', 'aria-expanded': answer.open ? 'true' : 'false' }, 'Why');
+    const why = answer.why === '' ? null : el('button', { type: 'button', class: 'k-tool-link sd-status-why', 'data-k': 'status-why', 'aria-expanded': answer.open ? 'true' : 'false' }, 'Why');
     fill(line, el('span', { class: 'sd-status-say' }, lineSay), answer.undo && canUndo() ? undoButton() : null, why, why && answer.open ? el('span', { class: 'sd-status-more' }, answer.why) : null);
   } else if (app.status !== '' && pointing() === 'touch' && canUndo() && (app.status === undoOffered() || app.status === 'Undone.')) fill(line, lineSay, ' ', undoButton());
   else line.textContent = lineSay;

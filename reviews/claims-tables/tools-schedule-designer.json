@@ -1,0 +1,193 @@
+{
+  "template": "tools/schedule-designer/index",
+  "covers": [
+    "/tools/schedule-designer/"
+  ],
+  "pages": [
+    "/tools/schedule-designer/"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "page": "/tools/schedule-designer/",
+      "text": "Build each person's week on a grid and watch the appointment counts and hours add up as you go.",
+      "source": "src/scripts/schedule-designer/design-week.ts and engine/tally.ts",
+      "check": "Open the sample: the side of the Design step shows slots and hours for the person."
+    },
+    {
+      "id": "C2",
+      "page": "/tools/schedule-designer/",
+      "text": "When it looks right, save it as an Excel workbook that this page can open again.",
+      "source": "src/scripts/schedule-designer/engine/workbook.ts; tests/schedule-designer/workbook.test.ts",
+      "check": "A saved workbook reads back to the same schedule."
+    },
+    {
+      "id": "C3",
+      "page": "/tools/schedule-designer/",
+      "text": "Clinic managers and schedulers use this page to plan a template week before it goes into the scheduling system.",
+      "source": "ClinX's statement",
+      "check": "Purpose; matches \"Mock up a template week\" under the tool."
+    },
+    {
+      "id": "C4",
+      "page": "/tools/schedule-designer/",
+      "text": "Runs in your browser",
+      "source": "src/scripts/schedule-designer/",
+      "check": "The page scan test finds no network call and no worker."
+    },
+    {
+      "id": "C5",
+      "page": "/tools/schedule-designer/",
+      "text": "Opens no connection",
+      "source": "public/_headers (the policy of /tools/*) and the page's scripts",
+      "check": "connect-src 'none' in the policy of the page."
+    },
+    {
+      "id": "C6",
+      "page": "/tools/schedule-designer/",
+      "text": "Keeps nothing unless you choose otherwise",
+      "source": "src/scripts/schedule-designer/remember.ts; tests/schedule-designer/page-scan.test.ts",
+      "check": "One module writes one record, and only when the person turns on the switch."
+    },
+    {
+      "id": "C7",
+      "page": "/tools/schedule-designer/",
+      "text": "No connection can be opened from this page",
+      "source": "public/_headers (the policy of /tools/*) and the page's scripts",
+      "check": "connect-src 'none' in the policy of the page."
+    },
+    {
+      "id": "C8",
+      "page": "/tools/schedule-designer/",
+      "text": "An invented clinic with two sites, eight providers and three support staff.",
+      "source": "src/scripts/schedule-designer/engine/sample.ts; tests/schedule-designer/sample.test.ts",
+      "check": "Count the sites and people of sampleSchedule()."
+    },
+    {
+      "id": "C9",
+      "page": "/tools/schedule-designer/",
+      "text": "An empty week with one site and a few kinds of time.",
+      "source": "src/scripts/schedule-designer/engine/edit.ts (a new schedule)",
+      "check": "Start new and read Set up."
+    },
+    {
+      "id": "C10",
+      "page": "/tools/schedule-designer/",
+      "text": "Choose a workbook this page saved earlier, or drop it on this card.",
+      "source": "src/scripts/schedule-designer/step-start.ts",
+      "check": "The card takes a dropped file and the button opens the chooser."
+    },
+    {
+      "id": "C11",
+      "page": "/tools/schedule-designer/",
+      "text": "This is a template week. It holds no patients and no real appointments.",
+      "source": "src/scripts/schedule-designer/engine/types.ts",
+      "check": "The schedule's types hold places, kinds of time, people and blocks."
+    },
+    {
+      "id": "C12",
+      "page": "/tools/schedule-designer/",
+      "text": "The schedule lives in this tab until you save it.",
+      "source": "src/scripts/schedule-designer/state.ts",
+      "check": "The state is held in memory; remember.ts keeps only where the file is."
+    },
+    {
+      "id": "C13",
+      "page": "/tools/schedule-designer/",
+      "text": "Each person's week snaps to a grid of 15 or 20 minutes. You can switch the grid at any time and the blocks keep their true times.",
+      "source": "src/scripts/schedule-designer/slots.ts; tests/schedule-designer/slots.test.ts",
+      "check": "The grid switch in the Design step offers 15 and 20 minutes."
+    },
+    {
+      "id": "C14",
+      "page": "/tools/schedule-designer/",
+      "text": "Enter a person's working hours and their week shows when they are at work.",
+      "source": "src/scripts/schedule-designer/setup-work.ts and engine/work.ts",
+      "check": "Set working hours for a person and open their week."
+    },
+    {
+      "id": "C15",
+      "page": "/tools/schedule-designer/",
+      "text": "The page shows when two people are in one room and which rooms are free.",
+      "source": "src/scripts/schedule-designer/engine/rooms.ts; tests/schedule-designer/rooms.test.ts",
+      "check": "The Rooms view and the check list room clashes."
+    },
+    {
+      "id": "C16",
+      "page": "/tools/schedule-designer/",
+      "text": "A week can be filled from the patient time of the providers a person works with, and each provider's week shows when somebody is with them.",
+      "source": "src/scripts/schedule-designer/engine/team.ts; tests/schedule-designer/team.test.ts",
+      "check": "Open a support person in the sample."
+    },
+    {
+      "id": "C17",
+      "page": "/tools/schedule-designer/",
+      "text": "The saved file is an ordinary Excel workbook with a sheet for each person.",
+      "source": "src/scripts/schedule-designer/engine/workbook.ts",
+      "check": "Save the sample and open it in a spreadsheet program."
+    },
+    {
+      "id": "C18",
+      "page": "/tools/schedule-designer/",
+      "text": "What the page writes into the workbook, what it reads back, and what to know before you rely on it.",
+      "source": "/writing/saved-as-a-workbook/",
+      "check": "The article covers the three."
+    },
+    {
+      "id": "C19",
+      "page": "/tools/schedule-designer/",
+      "text": "The workbook you save holds the whole set-up and the week.",
+      "source": "src/scripts/schedule-designer/engine/workbook.ts",
+      "check": "The workbook reads back to the same set-up and week."
+    },
+    {
+      "id": "C20",
+      "page": "/tools/schedule-designer/",
+      "text": "In Edge the page can remember where your file is and save changes back into it.",
+      "source": "src/scripts/schedule-designer/remember.ts and kept.ts",
+      "check": "The switch is offered where the browser has the file access interface."
+    },
+    {
+      "id": "C21",
+      "page": "/tools/schedule-designer/",
+      "text": "Edge asks you before the page opens the file again.",
+      "source": "The File System Access interface (permission is asked again in a new visit)",
+      "check": "kept.ts asks for permission before it reads the remembered file."
+    },
+    {
+      "id": "C22",
+      "page": "/tools/schedule-designer/",
+      "text": "to begin an empty week with the set-up from an earlier workbook. That workbook stays as it was.",
+      "source": "src/scripts/schedule-designer/engine/edit.ts; tests/schedule-designer/from-setup.test.ts",
+      "check": "The earlier file is read and never written."
+    },
+    {
+      "id": "C23",
+      "page": "/tools/schedule-designer/",
+      "text": "In other browsers you open and save the workbook by hand.",
+      "source": "src/scripts/schedule-designer/step-save.ts",
+      "check": "Without the file access interface, saving makes a download."
+    },
+    {
+      "id": "C24",
+      "page": "/tools/schedule-designer/",
+      "text": "The whole tool also comes as one file.",
+      "source": "scripts/standalone.mjs",
+      "check": "The build writes clinx-schedule-designer.html beside the page."
+    },
+    {
+      "id": "C25",
+      "page": "/tools/schedule-designer/",
+      "text": "It loads nothing from anywhere and opens no connection.",
+      "source": "scripts/check-dist.mjs (checkStandalone)",
+      "check": "The check refuses any address outside the file and any network call."
+    },
+    {
+      "id": "C26",
+      "page": "/tools/schedule-designer/",
+      "text": "The checksum file beside it holds the SHA-256 of the copy",
+      "source": "scripts/standalone.mjs",
+      "check": "The build writes the .sha256 file from the copy's bytes."
+    }
+  ]
+}

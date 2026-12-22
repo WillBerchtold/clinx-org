@@ -57,7 +57,7 @@ function department(s: Schedule, id: string): HTMLElement | null {
     el(
       'div',
       { class: 'sd-panel-head' },
-      el('span', { class: 'cc-badge' }, icon('sheet', 20)),
+      el('span', { class: 'k-tool-badge' }, icon('sheet', 20)),
       textBox({ label: 'Department name', key: `dept:${dept.id}`, value: dept.name, extra: 'is-title', set: (now, value) => renameDepartment(now, dept.id, value), read: (now) => now.departments.find((item) => item.id === dept.id)?.name ?? '' }),
       removeButton(`Remove ${dept.name}`, `dept-x:${dept.id}`, () => {
         focusNext('dept-add');
@@ -156,7 +156,7 @@ function otherTime(s: Schedule): HTMLElement {
   return el(
     'section',
     { class: 'sd-panel sd-dept' },
-    el('div', { class: 'sd-panel-head' }, el('span', { class: 'cc-badge' }, icon('clock', 20)), el('h3', { class: 'sd-panel-title' }, 'Other time')),
+    el('div', { class: 'sd-panel-head' }, el('span', { class: 'k-tool-badge' }, icon('clock', 20)), el('h3', { class: 'sd-panel-title' }, 'Other time')),
     el('p', { class: 'sd-panel-say' }, 'Time that is not with patients. Paid time counts toward contract hours. Unpaid time, such as lunch, does not.'),
     el('ul', { class: 'sd-kinds' }, ...rows),
     addButton('Add a kind of time', 'act-add', () => {

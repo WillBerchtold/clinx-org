@@ -1,0 +1,24 @@
+---
+/**
+ * Two to four short promises under a tool's head, each a few words a reader can hold the tool to:
+ * "Runs in your browser", "Opens no connection". The check mark is a drawing; the words say it all.
+ */
+import { must } from '../../lib/kit';
+
+interface Props {
+  items: readonly string[];
+}
+const { items } = Astro.props;
+must(items.length >= 2 && items.length <= 4 && items.every((p) => p.trim().length > 0), `${Astro.url.pathname}: a tool makes two to four promises`);
+---
+
+<ul class="k-promises" data-k-part="promises">
+  {
+    items.map((p) => (
+      <li>
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4 10.5 4 4 8-9" /></svg>
+        {p}
+      </li>
+    ))
+  }
+</ul>

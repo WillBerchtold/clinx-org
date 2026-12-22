@@ -1,0 +1,69 @@
+---
+/**
+ * The working surface of a tool: where a person puts something in (a file, pasted text, choices), sees
+ * it worked on in the page, and takes something away. One frame. Along its top a rail holds the steps
+ * of the work and the lines the page keeps true while it works ("No connection can be opened from
+ * this page"). Under the rail is the body, one KToolStep after another, and at the foot a bar with the
+ * way back, where things stand, and the next step.
+ *
+ * The surface is drawn hidden: a tool's own script shows it, and until then the reader has the line in
+ * the `off` slot, which says the tool needs scripts. What the script draws inside the surface is made
+ * from the parts in kit-tool.css (the file it was given, counts, a verdict, a problem, things to take
+ * away), so every tool shows its states the same way. The state of a part is a class its script sets:
+ * `is-current` and `is-done` on a step, `is-counting` and `is-warn` on a line of the rail, `is-over` and
+ * `is-busy` on a KDrop, `is-problem` on the tally.
+ *
+ * A page with this part says `wide` on KPage: the surface takes the whole width of the page.
+ * Slots: `off` the line shown with scripts off; `status` the lines of the rail, each a
+ * `k-tool-wire` with a `k-tool-dot`; `where` the line that names the step in play on a phone;
+ * (default) the steps; `foot` the bar along the bottom, a `k-tool-foot`; `live` a line a screen
+ * reader hears.
+ */
+import '../../styles/kit-tool.css';
+import { must } from '../../lib/kit';
+
+interface Props {
+  /** The id a tool's script finds the surface by. The list of steps is `<id>-steps`, the body `<id>-body`. */
+  id: string;
+  /** What the surface is, for a screen reader: "File Check, the tool". */
+  label: string;
+  /** The names of the steps, in order. Left out, the tool is one step and the rail holds only its lines. */
+  steps?: readonly string[];
+  /** A class of the tool's own, for what only this tool draws. */
+  class?: string;
+}
+const { id, label, steps = [], class: own } = Astro.props;
+must(steps.length === 0 || (steps.length >= 2 && steps.length <= 5), `${Astro.url.pathname}: a tool has two to five steps, or none to show`);
+must(Astro.slots.has('off'), `${Astro.url.pathname}: a tool says what a reader with scripts off gets (the "off" slot)`);
+---
+
+<slot name="off" />
+<div id={id} class:list={['k-tool', own]} role="group" aria-label={label} data-k-part="tool" hidden>
+  <div class="k-tool-rail">
+    {
+      steps.length > 0 && (
+        <ol id={`${id}-steps`} class="k-tool-steps">
+          {steps.map((name, i) => (
+            <li>
+              <button type="button" class="k-tool-stepper" data-go={i + 1} disabled>
+                <span class="k-tool-num" aria-hidden="true">
+                  <span>{i + 1}</span>
+                  <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="m4 10.5 4 4 8-9" /></svg>
+                </span>
+                <span class="k-tool-step-say">
+                  <span class="k-tool-step-count">Step {i + 1}</span>
+                  <span class="k-tool-step-name">{name}</span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ol>
+      )
+    }
+    <div class="k-tool-lines"><slot name="status" /></div>
+  </div>
+  <slot name="where" />
+  <div id={`${id}-body`} class="k-tool-body"><slot /></div>
+  <slot name="foot" />
+  <slot name="live" />
+</div>

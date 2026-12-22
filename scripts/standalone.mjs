@@ -63,8 +63,8 @@ body = body.replace(
 );
 // The page offers the download. The copy says what it is.
 body = body.replace(
-  one(body, /<section id="sd-own"[\s\S]*?<\/section>/g, '"Keep your own copy" section')[0],
-  `<section id="sd-own" class="cc-about sd-own" aria-labelledby="sd-own-h"><h2 id="sd-own-h">Keep your own copy</h2><div class="sd-own-card"><div class="sd-own-say"><p>This file is the whole tool. It works from your computer, loads nothing from anywhere and opens no connection. You can keep it wherever you keep your workbooks.</p><p>This is version ${version}, released ${released}. The copy does not update itself. For the current one, go to ${WHERE} in your browser. A checksum file is published beside the download there. It holds the SHA-256 of the copy, for checking that a file is the one published.</p></div></div></section>`,
+  one(body, /<section\b[^>]*\sid="sd-own"[\s\S]*?<\/section>/g, '"Keep your own copy" section')[0],
+  `<section class="k-split k-ruled" aria-labelledby="sd-own-h" id="sd-own" data-k-part="split"><div class="k-split-say"><h2 id="sd-own-h">Keep your own copy</h2></div><div class="k-split-show"><div class="k-prose"><p>This file is the whole tool. It works from your computer, loads nothing from anywhere and opens no connection. You can keep it wherever you keep your workbooks.</p><p>This is version ${version}, released ${released}. The copy does not update itself. For the current one, go to ${WHERE} in your browser. A checksum file is published beside the download there. It holds the SHA-256 of the copy, for checking that a file is the one published.</p></div></div></section>`,
 );
 // The card that opens the article about the tool leads to the site, so the copy leaves it out.
 body = body.replace(one(body, /<a class="cc-read"[\s\S]*?<\/a>/g, 'article card')[0], '');

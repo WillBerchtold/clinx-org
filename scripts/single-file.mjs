@@ -27,7 +27,7 @@ const TOOLS = {
     page: 'tools/file-check/index.html',
     address: '/tools/file-check/',
     // The page's part about the saved copy. A saved copy does not offer a copy of itself.
-    leaveOut: /<section id="fc-keep"[\s\S]*?<\/section>/,
+    leaveOut: /<section\b[^>]*\sid="fc-keep"[\s\S]*?<\/section>/,
     noteBefore: '<p id="cc-off"',
     file: 'tools/file-check/clinx-file-check.html.bin',
     savedAs: 'clinx-file-check.html',

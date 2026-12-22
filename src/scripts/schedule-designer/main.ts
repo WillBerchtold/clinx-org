@@ -24,7 +24,7 @@ const NEXT_SAY = ['Continue', 'Design the week', 'Check and save', ''];
 
 function drawFrame(): void {
   const s = app.schedule;
-  for (const button of byId('sd-steps').querySelectorAll<HTMLButtonElement>('.cc-stepper')) {
+  for (const button of byId('sd-steps').querySelectorAll<HTMLButtonElement>('.k-tool-stepper')) {
     const n = Number(button.dataset['go']);
     const current = n === app.step;
     button.classList.toggle('is-current', current);
@@ -58,7 +58,7 @@ function drawFrame(): void {
   const tally = byId('sd-tally');
   tally.classList.toggle('is-toast', app.toast !== null);
   if (app.toast) {
-    const again = app.toast.undo ? el('button', { type: 'button', class: 'cc-link', 'data-k': 'toast-undo' }, 'Undo') : null;
+    const again = app.toast.undo ? el('button', { type: 'button', class: 'k-tool-link', 'data-k': 'toast-undo' }, 'Undo') : null;
     again?.addEventListener('click', () => {
       if (undo()) announce('Undone.');
     });
@@ -133,7 +133,7 @@ function start(): void {
   initKept();
 
   byId('sd-steps').addEventListener('click', (event) => {
-    const button = (event.target as Element).closest<HTMLButtonElement>('.cc-stepper');
+    const button = (event.target as Element).closest<HTMLButtonElement>('.k-tool-stepper');
     if (!button || button.disabled) return;
     const step = Number(button.dataset['go']) as StepNumber;
     if (step === 3) showEdited();

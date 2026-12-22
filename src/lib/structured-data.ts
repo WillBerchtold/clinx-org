@@ -73,7 +73,7 @@ export function founderNode(): Node {
     description: 'Will Berchtold is the founder of ClinX and of ReferralFinderX, a directory of specialist offices for referral teams.',
     url: `${SITE_URL}/about/`,
     image: `${SITE_URL}/founder/will-berchtold-960.jpg`,
-    homeLocation: { '@type': 'Place', name: 'Rhode Island' },
+    homeLocation: { '@type': 'Place', name: 'New England' },
     worksFor: { '@type': 'Organization', '@id': `${REFERRALFINDERX_URL}/#org`, name: 'ReferralFinderX', url: `${REFERRALFINDERX_URL}/` },
     sameAs: [REFERRALFINDERX_FOUNDER_URL, LINKEDIN_URL, X_URL, GITHUB_URL],
   };

@@ -169,7 +169,7 @@ describe('the mentions', () => {
     expect(centers).toBeGreaterThan(scorecard);
     expect(homePage.slice(scorecard + 1, centers)).not.toContain('title:');
     expect(homePage).toContain('<KChoice');
-    expect(homePage.toLowerCase()).not.toMatch(/\bnew\b/);
+    expect(homePage.replaceAll('New England', '').toLowerCase()).not.toMatch(/\bnew\b/);
   });
   it('put the downloads on the Data page, grouped by part, and the three parts on the Methods page', () => {
     expect(dataPage).toContain("id: n === 0 ? 'health-centers' : `health-centers-${g.id}`");

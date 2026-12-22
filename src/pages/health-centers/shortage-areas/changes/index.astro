@@ -16,7 +16,7 @@ import KDownloads from '../../../../components/kit/KDownloads.astro';
 import KSideNav from '../../../../components/kit/KSideNav.astro';
 import StaleNote from '../../../../components/hc/StaleNote.astro';
 import {
-  CARE, CARE_NAMES, CHANGES_DATA, CHANGES_NAME, CHANGES_PATH, CHANGE_FILES, bonusAreas, bonusCounties, byCare, careList, careWords, centers, changeFile, countyStates, goneFor, has, holdsAll, markChanges, markedUpdatedAfter, movingAreas, nothingElse,
+  CARE, CARE_NAMES, CHANGES_DATA, CHANGES_NAME, CHANGES_PATH, CHANGE_FILES, bonusAreas, bonusCounties, byCare, careList, careWords, centers, changeFile, countyStates, goneFor, has, holdsAll, markChanges, markedUpdatedAfter, movingAreas, nothingElse, stillPrimary,
   ownWithdrawn, proposedDesignations, sitesIndex, withSites, withdrawalDay, withdrawnOn, withdrawnUnmarked, withoutAll,
 } from '../../../../lib/hc-area-changes';
 import { AREAS_PATH, STALE_SINCE, areaPath, day, getIndex, nameOf, num } from '../../../../lib/hc-areas';
@@ -75,6 +75,7 @@ const moves = markChanges();
 const thatDay = withdrawnOn(NOTICE_DAY);
 const later = markedUpdatedAfter('2025-09-30');
 const bonus = bonusCounties();
+const still = stillPrimary().length;
 const wholeProposed = movingAreas().filter((a) => a.move === 'proposed' && a.wholeCounties).length;
 const underserved = getIndex().national_counts.designations.mua['Proposed For Withdrawal'].designations;
 
@@ -236,6 +237,7 @@ const files = CHANGE_FILES.map((f) => ({ href: `${CHANGES_DATA}${f.name}`, file:
             <Fragment>
               {' '}A geographic area of one of these kinds was withdrawn in {num(bonus.withdrawn.length)} counties with a health center site. In {num(bonus.noneNow.length)} of them, no geographic area for that kind of care is designated now.
               {oneDay !== '' && ` All were withdrawn on ${day(oneDay)}, so the bonus in those areas ${index.snapshot_day.slice(0, 4) === oneDay.slice(0, 4) ? 'lasts' : 'lasted'} through 31 December ${oneDay.slice(0, 4)}.`}
+              {still > 0 && ` In ${num(still)} of the ${num(bonus.noneNow.length)}, a geographic area for primary care is still designated, and Medicare can pay a psychiatrist the bonus there.`}
             </Fragment>
           )
         }

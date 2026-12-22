@@ -50,10 +50,13 @@ function stateOf(args, { agencies = false } = {}) {
   return code;
 }
 
+// Each session numbers its bills from 1 again, so a bill's number is said with its session.
 const briefBill = (bill) => said({
   bill_id: bill.bill_id,
   place: bill.jurisdiction,
   bill: bill.bill,
+  session: bill.session,
+  session_end: bill.session_end,
   title: bill.title,
   stage: bill.stage,
   stage_date: bill.stage_date,
@@ -645,6 +648,7 @@ export const TOOLS = [
         bills: {
           count: bills.length,
           by_stage: count(bills, (b) => stageGroup(b.stage)),
+          by_session: count([...bills].sort((a, b) => (b.session_end || '').localeCompare(a.session_end || '')), (b) => b.session),
           became_law: bills.filter((b) => b.stage === 'Became law').map((b) => ({ bill_id: b.bill_id, bill: b.bill, title: b.title })),
           ...(bills.some((b) => stageGroup(b.stage) === 'Did not pass') ? { did_not_pass: bills.filter((b) => stageGroup(b.stage) === 'Did not pass').map((b) => ({ bill_id: b.bill_id, bill: b.bill, title: b.title })) } : {}),
         },

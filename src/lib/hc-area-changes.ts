@@ -246,6 +246,8 @@ export function bonusCounties(): { withdrawn: CountyChange[]; noneNow: CountyCha
   const withdrawn = withSites().filter((c) => BONUS_CARE.some((k) => c.geographicWithdrawn[k] > 0));
   return { withdrawn, noneNow: withdrawn.filter((c) => BONUS_CARE.some((k) => c.geographicWithdrawn[k] > 0 && c.geographic[k] === 0)) };
 }
+/** Of the counties with no such area now, the ones that still have a geographic primary care area: Medicare pays the bonus to psychiatrists there as it does to other physicians. */
+export const stillPrimary = (): CountyChange[] => bonusCounties().noneNow.filter((c) => c.geographic.PC > 0);
 export const has = (c: CountyChange, move: Move): boolean => CARE.some((k) => c[move][k] > 0);
 
 /** "Primary care 2, dental health 1", or None. */

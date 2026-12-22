@@ -4,6 +4,17 @@ import KHead from '../../components/kit/KHead.astro';
 import KSection from '../../components/kit/KSection.astro';
 import KLinks from '../../components/kit/KLinks.astro';
 import { ARTICLE_TITLE, CHECKING_ARTICLE_TITLE, CLEANER_COPY, CLEANER_COPY_ARTICLE_TITLE, RENTING_ARTICLE_TITLE, SCHEDULE_DESIGNER, SCHEDULE_DESIGNER_ARTICLE_TITLE, WHOSE_ARTICLE_TITLE, WORKBOOK_ARTICLE_TITLE } from '../../lib/site';
+import { NAV } from '../../lib/nav';
+
+/** The investigations stand in their own sections. The menu's words name them here too, so the two cannot disagree. */
+const INVESTIGATIONS = ['/ai/who-pays/', '/scorecard/oh/money/', '/scorecard/oh/accounting/'];
+const investigations = INVESTIGATIONS.map((href) => {
+  for (const group of NAV) {
+    const link = 'items' in group ? group.items.find((item) => item.href === href) : undefined;
+    if (link?.note) return { href, title: link.label, say: link.note, meta: group.label };
+  }
+  throw new Error(`The Writing page names an investigation the menu does not have: ${href}`);
+});
 
 /** What a piece of writing ends with: the tool or demo its last button opens. */
 const cleanerCopy = { href: '/tools/cleaner-copy/', kind: 'Tool', name: CLEANER_COPY };
@@ -81,18 +92,22 @@ const ends = [...new Set(pieces.map((p) => p.goesWith))].map((g) => ({
 }));
 ---
 
-<KPage type="hub" title="Writing" crumbs={[{ name: 'Writing', path: '/writing/' }]} description="Articles, an essay and an analysis from ClinX: why its tools work in the browser, how they are built, how to check a page yourself, and what the 340B registry shows about contract pharmacies.">
+<KPage type="hub" title="Writing" crumbs={[{ name: 'Writing', path: '/writing/' }]} description="Investigations of AI contracts and 340B money, an analysis of the 340B registry, and articles on how ClinX builds its tools and how to check a page yourself.">
   <KHead
     slot="head"
     title="Writing"
     trail={[{ label: 'ClinX', href: '/' }, { label: 'Writing' }]}
-    why="Why the tools here work in the browser, how they are built, how to check a page yourself, and one analysis of the 340B registry."
-    reader="Clinic staff weighing a tool or reading about 340B contract pharmacies,"
+    why="Investigations of AI contracts and 340B money, one analysis of the 340B registry, and pieces on how the tools here are built and how to check a page yourself."
+    reader="Reporters, and clinic staff weighing a tool or reading about 340B,"
     use="use this page to find the piece on it."
   />
 
-  <KSection id="pieces" title="Every piece, newest first">
-    <KLinks label="Every piece" rows={pieces.map((p) => ({ href: p.href, title: p.title, say: p.say, meta: `${p.kind} · ${p.minutes} minute read` }))} />
+  <KSection id="investigations" title="Investigations" point="Each one is a page in its own section, beside the records it was built from.">
+    <KLinks label="Investigations" rows={investigations} />
+  </KSection>
+
+  <KSection id="pieces" title="Every article, essay and analysis, newest first">
+    <KLinks label="Every article, essay and analysis" rows={pieces.map((p) => ({ href: p.href, title: p.title, say: p.say, meta: `${p.kind} · ${p.minutes} minute read` }))} />
   </KSection>
 
   <KSection id="ends" title="Where the pieces lead" point="The last button of each piece opens one of these.">

@@ -7,15 +7,23 @@ import KSplit from '../components/kit/KSplit.astro';
 import KLinks from '../components/kit/KLinks.astro';
 import Scorecard from '../components/choices/Scorecard.astro';
 import Patients from '../components/choices/Patients.astro';
-import Terms from '../components/choices/Terms.astro';
+import Cover from '../components/choices/Cover.astro';
 import Week from '../components/choices/Week.astro';
 import { founderNode, organizationNode, siteNode } from '../lib/structured-data';
 import { HC_NAME, PROJECT_NAME } from '../lib/site';
 import { RECORDS_PATH } from '../lib/hc-records';
+import { COMPARED } from '../lib/ai-samples';
+import { must } from '../lib/kit';
+import { NAV } from '../lib/nav';
+
+// The lead card is the investigation. Its sentence names how many makers were read: a tenth maker stops the build here.
+must(Object.keys(COMPARED).length === 9, 'The home page says nine makers of AI note-takers were read; the count has changed');
+// The other pages of the AI section, as the menu names them.
+const aiPages = NAV.flatMap((item) => ('items' in item && item.home === '/ai/' ? item.items : [])).filter((link) => link.href !== '/ai/who-pays/');
 
 const areas = [
-  { title: 'AI in Healthcare', href: '/ai/', preview: Terms,
-    say: 'What we know today, the rules by state and what comes next.', action: 'Open AI in Healthcare' },
+  { title: 'Who pays when AI goes wrong?', subject: 'who pays when AI goes wrong', href: '/ai/who-pays/', preview: Cover,
+    say: 'Nine AI note-taker makers’ public documents: none promises to cover a clinic over a wrong note. A signed contract may differ.', action: 'Read who pays when AI goes wrong' },
   { title: PROJECT_NAME, href: '/scorecard/', preview: Scorecard,
     say: 'Choose a state to see the 340B reports it has made public.', action: 'Open the 340B Scorecard' },
   { title: HC_NAME, href: RECORDS_PATH, preview: Patients,
@@ -36,10 +44,10 @@ const areas = [
     slot="head"
     hero
     compact
-    title="Open data and tools for clinics"
-    reader="Clinic finance teams"
-    use="can trace a figure to its source."
-    why="Your own files stay on your computer."
+    title="Open data, reporting and tools for clinics"
+    reader="Clinics, reporters and policy staff"
+    use="can read what 340B filings, health center reports and AI tools’ contracts say, each traced to its source."
+    why="ClinX is built by Will Berchtold, who works in community health in New England."
   >
     <a class="k-head-search" href="/search/" data-search-open>
       <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -49,6 +57,14 @@ const areas = [
     </a>
   </KHead>
   <KChoice id="work" label="Explore ClinX" items={areas} />
+
+  <KSplit id="work-ai" title="AI in Healthcare">
+    <Fragment slot="say">
+      <p>What we know today, the rules by state and what comes next.</p>
+      <div class="btn-row"><a class="btn ghost" href="/ai/">Open AI in Healthcare</a></div>
+    </Fragment>
+    <KLinks label="AI in Healthcare" rows={aiPages.map((link) => ({ href: link.href, title: link.label, ...(link.note ? { say: link.note } : {}) }))} />
+  </KSplit>
 
   <KSplit id="work-data" title="More public data">
     <Fragment slot="say">
@@ -77,7 +93,6 @@ const areas = [
 
   <KSplit id="maker" title="Built by someone who does the work">
     <Fragment slot="say">
-      <p>ClinX is built by Will Berchtold, who works in community health in Rhode Island.</p>
       <div class="btn-row"><a class="btn ghost" href="/about/">About Will and ClinX</a></div>
     </Fragment>
     <KLinks label="Other products" rows={[{ href: '/products/', title: 'ReferralFinderX', say: 'A directory of specialist offices for referral teams, built by the same person. It is separate from ClinX.' }]} />

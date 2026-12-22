@@ -10,13 +10,19 @@ export interface NavGroup {
   items: readonly NavLink[];
   /** A page of the group that is not one of its items (a section's front page): the group shows as the current one there too. */
   home?: string;
+  /** What the front page holds, in a few words. With it the menu's list opens with a line to the front page. */
+  front?: string;
 }
+
+/** The name the menu gives a section's front page, at the head of the section's list. */
+export const FRONT_LABEL = 'Overview';
 
 /** The main menu. AI in Healthcare is the first group: the investigation, the policy guide, the tool labels and the first answer by state. 340B is a group: the Scorecard, the state laws, the bills, the federal notices, the calendar and the rebate pilot sit side by side under it. Health centers is the second group: the records, the funding calendar, the shortage areas, and how Medicare and Medicaid pay. */
 export const NAV: readonly (NavLink | NavGroup)[] = [
   {
     label: 'AI in Healthcare',
     home: '/ai/',
+    front: 'What we know today, the rules by state and what comes next',
     items: [
       { href: '/ai/who-pays/', label: 'Who pays when AI goes wrong?', note: 'What contracts, court papers and insurance rules say' },
       { href: '/ai/policy/', label: 'Your first AI policy', note: 'Ten decisions for a clinic, with sample wording for staff' },
@@ -42,6 +48,7 @@ export const NAV: readonly (NavLink | NavGroup)[] = [
   {
     label: 'Health centers',
     home: '/health-centers/',
+    front: 'Where to start, and every part of the section',
     items: [
       { href: '/health-centers/records/', label: 'Records', note: 'What each health center reported to HRSA' },
       { href: '/health-centers/zip-codes/', label: 'ZIP codes', note: 'Which health centers report patients from a ZIP code' },

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildWorkbookViews, getDataset, totalsViewFor } from '../src/lib/data';
-import { countedWorkbooks } from '../src/lib/workbook-totals';
+import { countedWorkbooks, scaledToText } from '../src/lib/workbook-totals';
 import { payerSplits, saysSplit, stateRatios, tested, within } from '../src/lib/workbook-split';
 import lineItemsCsv from '../src/data/dataset/line_items.csv?raw';
 import { parseCsv } from '../src/lib/csv';
@@ -44,6 +44,10 @@ describe('tables that repeat one ratio in every payer column', () => {
     const by = (t: string) => marked.filter((m) => m.channel === t).length;
     expect([by('in-house'), by('contract'), by('administered')]).toEqual([10, 14, 10]);
     expect(new Set(marked.map((m) => m.slug)).size).toBe(23);
+  });
+
+  it('have one small column that does not share the ratio, on one page, and that page says so', () => {
+    expect(marked.filter((m) => m.butOne).map((m) => [m.slug, m.channel, m.ratio, m.butOne!.label, scaledToText(m.butOne!.cost), scaledToText(m.butOne!.paid)])).toEqual([['rrc36007600', 'administered', '0.38', 'Uninsured or self-pay', '2', '8']]);
   });
 
   it('are twenty filers on the TOTAL table alone; the Actual and Estimated tables add three', () => {

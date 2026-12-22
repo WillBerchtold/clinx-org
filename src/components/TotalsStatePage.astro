@@ -21,6 +21,7 @@ import { type Cell, type Finding } from '../lib/kit';
 import { filedUsd } from '../lib/filed-usd';
 import { numberWord, numberWordCap } from '../lib/site';
 import { STATE_REGISTRY, stateName } from '../lib/states';
+import { stateRatios } from '../lib/workbook-split';
 
 /**
  * A state's page when the state prints a report of statewide totals only: the report's headline
@@ -73,6 +74,9 @@ const parts = [
   { id: 'sources', label: 'Where the figures come from' },
   { id: 'downloads', label: 'Downloads' },
 ];
+// Payments over cost, payer by payer. Where the ratios nearly agree, the payments table says so and the reading part says why.
+const ratios = stateRatios(report);
+const ratioMark = ratios ? `Nearly one ratio in every payer row: $${ratios.low} to $${ratios.high} in payments for each dollar of acquisition cost. Read these as an estimate.` : undefined;
 const payerShort = (unit: 'usd' | 'count') => ({ row: 'Payer', figure: unit === 'usd' ? 'Amount' : 'Claims', pct: 'Share' });
 ---
 
@@ -146,7 +150,7 @@ const payerShort = (unit: 'usd' | 'count') => ({ row: 'Payer', figure: unit === 
     title="Totals by payer type"
     point={`The report splits ${numberWord(payerTables.length)} totals by who paid. Each table is shown as ${spec.asWord}, under the report's own heading. In each table the bars are drawn to one scale: the full width is the table's ${payerTables[0]!.rows.at(-1)!.row.label} row.`}
   >
-    {payerTables.map((t) => <TotalsBlock table={t} filing={filing} spec={spec} year={year} short={payerShort(t.spec.figureUnit)} />)}
+    {payerTables.map((t) => <TotalsBlock table={t} filing={filing} spec={spec} year={year} short={payerShort(t.spec.figureUnit)} mark={t.spec.schedule === 'payments_received' ? ratioMark : undefined} />)}
   </KSection>
 
   <KSection id="savings" title="Use of savings" point={`The report's last table gives the amount of 340B savings applied to each use, as ${spec.asWord}. The names of the uses are the report's own words.`}>
@@ -173,6 +177,7 @@ const payerShort = (unit: 'usd' | 'count') => ({ row: 'Payer', figure: unit === 
         No measure is calculated for {name}. The other states' measures are worked out for each filer, and this report has one set of figures for the whole state. So {name}'s figures are shown as the state printed them, and the states are not added together or compared. <a href="/methods/#5-measures">Methods</a> sets out each calculation.{' '}
       </Fragment>
     </KNoted>
+    {ratios && <p>In the payer tables, payments run from {ratios.low} to {ratios.high} times acquisition cost in all {numberWord(ratios.rows)} rows. A statewide total split by one set of shares would look like this. So would a state where every payer pays about alike. The report does not say how its rows were made. <a href="/methods/#ohio-split">Methods</a> has the test ClinX uses on Ohio's workbooks, which this table does not quite meet.</p>}
     <HowRead words="Each figure was copied from the report's PDF, then checked against the PDF's own text and against a separate read of the page images." />
   </KSection>
 

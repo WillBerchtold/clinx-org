@@ -18,6 +18,10 @@ import { AREAS_PATH } from '../../lib/hc-areas';
 import { medicaidByState, medicaidCounts } from '../../lib/hc-medicare';
 import { LABELS } from '../../lib/ai-labels';
 import { FRONT, OTHERS, PIECES } from '../../lib/ai-section';
+import { countedWorkbooks } from '../../lib/workbook-totals';
+import { payerSplits, saysSplit, stateRatios } from '../../lib/workbook-split';
+import { replacedTotals } from '../../lib/ohio-money';
+import { totalsViewFor } from '../../lib/data';
 
 const medicaid = medicaidCounts();
 const medicaidStates = medicaid.states.map((s) => stateName(s)).join(' and ');
@@ -30,6 +34,15 @@ const medicaidConfirmed = medicaidByState()
   .join('. ');
 const data = getDataset();
 const views = buildViews(data);
+// Ohio: the workbooks counted once each, the tables whose Total cell was never filled in, and the tables with one ratio.
+const ohio = countedWorkbooks(buildWorkbookViews(data).filter((v) => v.filing.state === 'OH')).counted;
+const unfilled = replacedTotals(ohio);
+const splitTables = ohio.flatMap((v) => payerSplits(v).map((s) => ({ filer: v.filing.filingId, channel: s.channel })));
+const splitFilers = new Set(splitTables.map((s) => s.filer)).size;
+const splitIn = (channel: string): number => splitTables.filter((s) => s.channel === channel).length;
+const sayTheySplit = ohio.filter((v) => payerSplits(v).length > 0 && saysSplit(v));
+const idaho = stateRatios(totalsViewFor(data, 'ID'));
+if (sayTheySplit.length !== 2 || !idaho) throw new Error('Methods: the part on split payer figures no longer fits the data');
 const byFiling = new Map(views.map((v) => [v.filing.filingId, v]));
 // A workbook's differences are on that workbook's own page, under HRSA's name.
 const workbooks = new Map(buildWorkbookViews(data).map((b) => [b.filing.filingId, b]));
@@ -97,6 +110,13 @@ const side = {
   groups: [
     { label: '340B Scorecard', links: numbered.map((s) => ({ href: `#${s.id}`, label: title(s) })) },
     {
+      label: "Ohio's workbooks",
+      links: [
+        { href: '#ohio-money', label: 'Payments less drug cost' },
+        { href: '#ohio-split', label: 'One ratio for every payer' },
+      ],
+    },
+    {
       label: 'Health centers',
       links: [
         { href: '#health-centers', label: 'How the pages are made' },
@@ -137,7 +157,7 @@ const side = {
 
   <div class="k-prose">
     <p>
-      This page has four parts. The first is the 340B dataset's methods file, drawn from <a href={docSource.href}>{docSource.label}</a> when the site is built; its words are the dataset's. The second says how the health centers pages are made, the third how the AI tool labels are made, and the fourth how ClinX fetches public files.
+      This page has five parts. The first is the 340B dataset's methods file, drawn from <a href={docSource.href}>{docSource.label}</a> when the site is built; its words are the dataset's. The second says how ClinX adds up Ohio's workbooks, the third how the health centers pages are made, the fourth how the AI tool labels are made, and the last how ClinX fetches public files.
     </p>
   </div>
   {intro && <KDoc id="doc-intro" blocks={intro.blocks} file={DOC_FILE} source={docSource} />}
@@ -179,6 +199,28 @@ const side = {
       </KSection>
     ))
   }
+
+  <KSection id="ohio" title="How ClinX adds up Ohio's workbooks" label="340B Scorecard">
+    <div class="k-prose">
+      <h3 id="ohio-money">Payments less drug cost</h3>
+      <p>
+        An Ohio workbook has three drug tables: dispensed in house, dispensed through contract pharmacies, and administered. ClinX adds the payments in the three and takes away the acquisition cost in the three. What is left still has to cover staff, pharmacy and administrator fees, and care, so it is not profit.
+      </p>
+      <p>
+        A table's own Total cell is used as filed, even where the payer cells beside it add to something else. In {unfilled.tables} tables of {unfilled.workbooks} workbooks that cell was never filled in: it holds 0, or an error, or nothing, while the rows it should add hold figures. ClinX adds those rows instead. {unfilled.administered} of the {unfilled.tables} are payments on drugs administered, where the rows are the actual and the estimated payments.
+      </p>
+      <h3 id="ohio-split">One ratio in every payer column</h3>
+      <p>
+        For each payer in a drug table, ClinX divides payments by acquisition cost. A table is marked when at least three payers have a cost over $100 and their ratios are no more than 1% apart. {splitTables.length} tables from {splitFilers} filers are marked: {splitIn('in-house')} for drugs dispensed in house, {splitIn('contract')} for contract pharmacies and {splitIn('administered')} for drugs administered. The cause is most likely one total split by a share, so what the table says about any single payer is an estimate.
+      </p>
+      <p>
+        Splitting a total is ordinary accounting, and the template does not ask how the payer figures were made. Two filers say in the workbook that they did it: <a href="/scorecard/oh/chc11332/">Community Health Centers of Greater Dayton</a> and <a href="/scorecard/oh/cah36132900/">Wyandot Memorial Hospital</a>.
+      </p>
+      <p>
+        <a href="/scorecard/id/">Idaho's statewide report</a> is close to the same pattern. Its ratios run from {idaho.low} to {idaho.high}, about 3% apart, which is outside the 1% test, so that page describes the range in its own words.
+      </p>
+    </div>
+  </KSection>
 
   <KSection id="health-centers" title="How the health centers pages are made" label="Health centers">
     <div class="k-prose">

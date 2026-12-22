@@ -17,9 +17,9 @@
     {
       "id": "C146",
       "page": "/methods/",
-      "text": "This page has four parts. The first is the 340B dataset's methods file, drawn from METHODS.md in the dataset repository when the site is built; its words are the dataset's. The second says how the health centers pages are made, the third how the AI tool labels are made, and the fourth how ClinX fetches public files.",
+      "text": "This page has five parts. The first is the 340B dataset's methods file, drawn from METHODS.md in the dataset repository when the site is built; its words are the dataset's. The second says how ClinX adds up Ohio's workbooks, the third how the health centers pages are made, the fourth how the AI tool labels are made, and the last how ClinX fetches public files.",
       "source": "src/pages/methods/index.astro (KDoc parts, file src/data/dataset/METHODS.md); src/data/dataset/METHODS.md",
-      "check": "Each 340B section is drawn by KDoc from parseSections(METHODS.md) at build time; the link opens METHODS.md in the dataset repository; the health centers section follows, then the AI tool labels, then the section on how ClinX fetches public files."
+      "check": "The page's own order: the dataset's sections, #ohio, #health-centers, #ai-labels, #fetching."
     },
     {
       "id": "C2",
@@ -1154,6 +1154,41 @@
       "text": "What the dataset does not hold from Ohio's workbooks: the words and figures of 14 other sheets in 11 workbooks. Eight hold words, some with figures, that go with the form's section on the use of 340B income or add notes: CAH361302 (\"Notes\"), CAH361309 (\"Use of 340B Funds\"), CAH361320 (\"LINE 23 Supplemental\"), CH050990 (\"Narrative -Section 23\"), DSH360054 (\"LINE 23 Supplemental\"), PED36330300 (\"Narrative\"), STD42304 (\"Narrative\") and STD44118 (\"Narrative\"). Six are further filled copies of the template: CH052900 (\"Omnicell\", \"Pillr\", \"WP\"), CHC2268110 (\"Columbus\", \"St. C\") and STD44857 (\"FP448570.xlsx\"). For those three workbooks the dataset holds only the sheet that workbook-contents.csv marks as the template sheet, and a figure on a further copy can differ from it. In CH052900 , \"Omnicell\" gives a total administered drug cost of 6,345,098.30 dollars (I35); the sheet the dataset holds, \"Submission\", gives 0. Cell comments (in CH051780 , CH05182C and DSH360218 ), page headers and footers, and the words inside pictures are not copied either. An empty or short answer in one of these filings does not mean the filer gave none.",
       "source": "src/data/dataset/METHODS.md, section 6. Vendor names and categories (drawn from the file by KDoc when the site is built)",
       "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version. tests/workbook.test.ts holds src/lib/workbook-sheets.ts to the same names."
+    },
+    {
+      "id": "C166",
+      "page": "/methods/",
+      "text": "In 38 tables of 36 workbooks that cell was never filled in: it holds 0, or an error, or nothing, while the rows it should add hold figures.",
+      "source": "src/data/dataset/line_items.csv, the Total and payer cells of Ohio's drug tables; src/lib/ohio-money.ts replacedTotals",
+      "check": "tests/ohio-money.test.ts counts them a second time from the file: 34 administered payments (30 hold 0, 4 hold #VALUE!), 2 contract payments and 1 contract cost that hold 0, and 1 in-house payments cell with a mistyped number."
+    },
+    {
+      "id": "C167",
+      "page": "/methods/",
+      "text": "34 of the 38 are payments on drugs administered, where the rows are the actual and the estimated payments.",
+      "source": "src/data/dataset/line_items.csv, administered_payments_actual, _estimated and _total",
+      "check": "tests/ohio-money.test.ts: 30 that hold 0 and 4 that hold #VALUE!."
+    },
+    {
+      "id": "C168",
+      "page": "/methods/",
+      "text": "34 tables from 23 filers are marked: 10 for drugs dispensed in house, 14 for contract pharmacies and 10 for drugs administered.",
+      "source": "src/data/dataset/line_items.csv; src/lib/workbook-split.ts payerSplits",
+      "check": "tests/workbook-split.test.ts counts them a second time with ordinary numbers. On the Total payments table alone there are 30 tables from 20 filers; reading the Actual and Estimated rows where that table is all 0 adds 4 tables and 3 filers."
+    },
+    {
+      "id": "C169",
+      "page": "/methods/",
+      "text": "Two filers say in the workbook that they did it: Community Health Centers of Greater Dayton and Wyandot Memorial Hospital",
+      "source": "src/data/dataset/line_items.csv oh-2025-chc11332 and oh-2025-cah36132900, contract_pharmacy_notes, indeterminate_explanation",
+      "check": "Cell I32 of each: \"aggregate acquistion cost allocated based on payments received\" and \"Based on Payor Mix\". The build stops if either cell changes."
+    },
+    {
+      "id": "C170",
+      "page": "/methods/",
+      "text": "Its ratios run from 1.98 to 2.04, about 3% apart, which is outside the 1% test, so that page describes the range in its own words.",
+      "source": "src/data/dataset/line_items.csv, Idaho's report, acquisition_cost and payments_received by payer",
+      "check": "30,834,625.73 / 15,558,352.43 = 1.982 (Other) and 78,847,226.49 / 38,571,842.44 = 2.044 (Medicaid); the gap is 3.0% of the larger."
     }
   ]
 }

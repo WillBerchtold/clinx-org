@@ -18,6 +18,7 @@ import { REPOSITORIES } from '../../../lib/site';
 import { stateName } from '../../../lib/states';
 import { WITHHELD_SENTENCE, besideCells, blankOrDash, filledUses, isDash, otherCellText, showCell, textOf, typedHtml, typedId, formatDollars, type ShownCell } from '../../../lib/workbook';
 import { otherSheetsLine, otherSheetsOf } from '../../../lib/workbook-sheets';
+import { SPLIT_MARK, payerSplits, saysSplit, splitRatios } from '../../../lib/workbook-split';
 import { administeredAdded, administeredError, blocksOf, chooseWorkbooks, costBesideTable, indeterminateInTotal, sumCells } from '../../../lib/workbook-totals';
 
 /**
@@ -99,6 +100,9 @@ const longAmounts = (tables: (typeof spec.sections)[number]['tables'], columns: 
 const TITLES: Readonly<Record<string, string>> = { 'in-house': 'In-house dispensing', contract: 'Contract pharmacies', administered: 'Drugs administered' };
 // Sheets of this workbook that the dataset does not hold: one line beside the part they bear on.
 const otherSheets = otherSheetsOf(filing.sourceFile);
+// Drug tables that repeat one ratio of payments to cost for every payer: marked on the table, and explained once below.
+const splits = payerSplits(view);
+const ownSplit = splits.length > 0 ? saysSplit(view) : null;
 const sections = spec.sections.map((section) => {
   const holds = section.tables.some((t) => section.columns.some((c) => showCell(at(t.schedule, c.id), t.unit).kind !== 'none'));
   const readFrom = (tables: typeof section.tables, id: string): string[] => tables.map((t) => at(t.schedule, id)?.sourceCell ?? '').filter((cell) => cell !== '');
@@ -332,13 +336,14 @@ const amountColumn = { key: 'amount', label: 'Amount' };
         {!holds && <p>No figures in this section.</p>}
         {copied?.section === section.id && <p>The 0 in this table is not all the filer gave. The Total cell of the sheet “{copied.sheet}” holds an acquisition cost of {formatDollars(copied.cost)} for drugs administered. <a href={filing.sourceUrl}>{filing.sourceFile}</a> has it.</p>}
         {blocks.length > 0 && <p>This {spec.noun} uses an earlier layout of the template. It has a block of figures for each contract pharmacy it names and one for all others, and no total over the {blocks.length} blocks. The name and number of each pharmacy are as the filer typed them.</p>}
-        {grids.map((g) => <KTable id={g.id} title={g.title} columns={g.columns} rows={g.rows} width={g.width} source={source} />)}
+        {grids.map((g, k) => <KTable id={g.id} title={g.title} columns={g.columns} rows={g.rows} width={g.width} source={source} {...(k === 0 && splits.some((x) => x.channel === section.id) ? { point: SPLIT_MARK } : {})} />)}
       </KSection>
     ))
   }
 
   <KSection id="reading" title="How to read the figures">
     <p>Dollar figures are shown to the cent, counts as {spec.asWord}. The downloads keep each figure exactly as it is written in the file, and the <a href={cellsHref}>cell file</a> lists the {spec.noun} cell each one was read from.{(anyFigures || anyBlank) && ' A cell marked “blank” has nothing in it.'}</p>
+    {splits.length > 0 && <p><strong>One ratio in every payer column.</strong> Payments divided by acquisition cost come to {splitRatios(splits)}, whichever payer is read. That is what a total looks like after it is split by a share. {ownSplit ? <>The filer says it splits: cell {ownSplit.cell} reads “{ownSplit.words}”.</> : 'The template does not ask how the payer figures were made, and splitting a total is ordinary accounting.'} <a href="/methods/#ohio-split">Methods</a> gives the test.</p>}
     {typedBeside.length > 0 && <p>The filer also typed in cell{typedBeside.length === 1 ? '' : 's'} {cellNames(typedBeside.map((b) => b.cell))}, beside the figures. What {typedBeside.length === 1 ? 'it holds' : 'they hold'} is under <a href="#other-cells">Cells outside the template</a>.</p>}
     {fractionCells && <p>Where the {spec.noun} formats a cell as a percentage it stores a fraction of one, and the page shows it as the {spec.noun}'s cell shows it: 0.25 is 25%. The dataset keeps the stored number.</p>}
     {

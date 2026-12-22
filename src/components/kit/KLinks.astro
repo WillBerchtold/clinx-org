@@ -2,6 +2,8 @@
 /**
  * A ruled list of links: the doors of a hub, the pieces of a section, the records of a directory.
  * Rows, not boxes, so a list never becomes a box inside a box (rubric S3).
+ * A line that is a source's own words (`quoted`) is marked `data-k-quoted`, so the check for repeated
+ * words leaves it out: two bills may take the same step.
  * `data-k-bare` marks a row with no tag and no meta, whose only meta is its arrow.
  */
 import Arrow from '../Arrow.astro';
@@ -22,7 +24,7 @@ const { rows, id, label } = Astro.props;
     rows.map((r) => (
       <li data-k-item {...facetAttributes(r.facets)}>
         <a class="k-row" href={r.href} data-k-bare={!r.tag && !r.meta ? '' : undefined}>
-          <span class="k-row-main"><strong>{r.title}</strong>{r.say && <span>{r.say}</span>}</span>
+          <span class="k-row-main"><strong>{r.title}</strong>{r.say && <span data-k-quoted={r.quoted ? '' : undefined}>{r.say}</span>}</span>
           <span class="k-row-meta">{r.tag && <KTag label={r.tag.label} tone={r.tag.tone ?? 'plain'} />}{r.meta}<Arrow /></span>
         </a>
       </li>

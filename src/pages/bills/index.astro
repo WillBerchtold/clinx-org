@@ -21,7 +21,7 @@ import { STATES } from '../../lib/state-map';
 import { count, type Download, type Finding, type LinkRow, type Source } from '../../lib/kit';
 import { formatDate } from '../../lib/data';
 import { stateName } from '../../lib/states';
-import { BILLS_HOME, CONGRESS, billHref, billsPath, getBills, latestSteps, placeName, statesWithBills, stepOf } from '../../lib/bills';
+import { BILLS_HOME, CONGRESS, billHref, billInWords, billsPath, getBills, latestSteps, placeName, sessionsOf, statesWithBills, stepOf } from '../../lib/bills';
 import { LAWS_HOME, LAW_KINDS, getLaws } from '../../lib/laws';
 import { getCalendar } from '../../lib/calendar';
 import { FAMILY_HOME, getFamily } from '../../lib/bill-family';
@@ -32,6 +32,9 @@ const data = getBills();
 const retrieved = formatDate(data.retrieved);
 const states = statesWithBills(data);
 const federal = data.bills.filter((b) => b.place === CONGRESS);
+// The table keeps the bills of every Congress from its first one on, so a count of federal bills names that one.
+const congresses = sessionsOf(data, CONGRESS);
+const fromCongress = `from the ${congresses.at(-1)?.session ?? 'first Congress in the table'} on`;
 const stateBills = data.bills.filter((b) => b.place !== CONGRESS);
 const about = federal.filter((b) => b.role === 'main').length;
 const federalLawBills = federal.filter((b) => stepOf(b) === 5);
@@ -81,7 +84,7 @@ const findings: Finding[] = [
   { figure: count(states.length), say: `states have a bill listed here that names 340B, in sessions from 2025 on`, source: stateOrigin, calculated: true },
   { figure: count(stateLaws.length), say: `of the ${count(stateBills.length)} state bills listed here became law, in ${words(lawStates.size, 'state', 'states')}`, source: stateOrigin, calculated: true },
   { figure: count(cp.length), say: `of the ${count(stateBills.length - unread.length)} state bills read so far deal with contract pharmacies, more than any other kind`, source: table, calculated: true },
-  { figure: count(federal.length), say: `bills in the ${federal[0]?.session ?? 'Congress'} listed here name or named 340B`, source: federalOrigin, calculated: true },
+  { figure: count(federal.length), say: `bills in Congress listed here, ${fromCongress}, name or named 340B`, source: federalOrigin, calculated: true },
 ];
 
 const kindLabel = new Map(laws.kinds.map((k) => [k.kind, k.label]));
@@ -106,6 +109,7 @@ const newest: LinkRow[] = latestSteps(data, 6).map((bill) => ({
   href: bill.billUrl || billHref(bill),
   title: `${placeName(bill.place)} ${bill.bill}`,
   say: bill.latestAction,
+  quoted: true,
   meta: formatDate(bill.latestActionDate),
 }));
 
@@ -116,8 +120,8 @@ const family = getFamily();
 const famBills = [...family.members.values()].filter((m) => m.type === 'bill').length;
 
 const doors: LinkRow[] = [
-  { href: billsPath(CONGRESS), title: 'Congress', say: `The bills listed for the ${federal[0]?.session ?? ''} that name 340B: what each does or would do, and where to read it. ${count(about)} are about the program itself${federalLaws === 0 ? '.' : `; ${federalLawsPart === federalLaws ? `the ${count(federalLaws)} that became law are not about the program as a whole` : `${count(federalLaws)} became law`}${federalEarlierOnly.length ? `; ${names(federalEarlierOnly.map((b) => b.bill))} named 340B only in earlier text, and the law as passed does not` : ''}.`}` },
-  { href: CONGRESS_119_PATH, title: 'The 119th Congress as a whole', say: 'How far each federal 340B bill got, what it would do, and which House and Senate bills are one proposal.' },
+  { href: billsPath(CONGRESS), title: 'Congress', say: `The bills in Congress that name 340B, ${fromCongress}: what each does or would do, and where to read it. ${count(about)} are about the program itself${federalLaws === 0 ? '.' : `; ${federalLawsPart === federalLaws ? `the ${count(federalLaws)} that became law are not about the program as a whole` : `${count(federalLaws)} became law`}${federalEarlierOnly.length ? `; ${names(federalEarlierOnly.map((b) => billInWords(b, congresses.length > 1)))} named 340B only in earlier text, and the law as passed does not` : ''}.`}` },
+  { href: CONGRESS_119_PATH, title: 'The 119th Congress as a whole', say: 'How far each of its 340B bills got, what it would do, and which House and Senate bills are one proposal.' },
   { href: FAMILY_HOME, title: 'The bill family tree', say: 'Many state bills on contract pharmacies share whole passages, word for word: which ones, and which became law.' },
   { href: LAWS_HOME, title: 'State laws', say: 'The 340B laws states already have, by kind.' },
 ];

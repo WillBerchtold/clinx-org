@@ -69,7 +69,7 @@ const pilotDay = agencies ? pilotStart(getNotices()) : '';
 const title = national ? `340B calendar for ${federal ? 'Congress' : 'federal agencies'}` : `${name} 340B calendar`;
 // The window's title says what the dates are, in the words a search uses.
 const fullTitle = national ? title : billCount > 0 ? `${title}: bill steps, hearings and session dates` : `${title}: session dates`;
-const sessionWords = federal ? 'the day this Congress ends' : 'the days its sessions start and end';
+const sessionWords = federal ? (events.filter((e) => e.kind === 'session ends').length > 1 ? 'the day each Congress ends' : 'the day this Congress ends') : 'the days its sessions start and end';
 const lede = agencies
   ? `${numberWordCap(events.length)} dates of the ${documents} federal rules and notices that are about the 340B program or have a part on it: the day each was published, the day comments close, the day it takes effect, and other days it sets.`
   : billCount > 0

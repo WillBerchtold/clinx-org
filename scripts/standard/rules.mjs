@@ -432,8 +432,9 @@ export function repeatedSentences(html) {
  * Runs of five words that a page uses in `min` or more places (rubric Q4, nothing said three times).
  * Left out: legacy parts, outside documents (KDoc), the quoted words of a quotation (KQuote), tables, the list of figures that differ (KDiffs: rows of records, like a
  * table), the side panel and other navigation, source lines, and quotations (a source's own words
- * are data, and an agency repeats its phrases from year to year), which are a blockquote or a
- * paragraph marked `data-k-quoted` (an official title, which two bills may share). A label that
+ * are data, and an agency repeats its phrases from year to year), which are a blockquote, or a
+ * paragraph or a span marked `data-k-quoted` (an official title, which two bills may share; a
+ * legislature's words for a step). A marked span holds plain words, no tag of its own. A label that
  * many rows of a list share word for word ("One state report with totals only") is data and counts
  * as one place. A list of documents (KEntries) is one place as a whole: its entries are records, so
  * an agency's name on forty of them, or two related documents described in like words, is not the
@@ -445,7 +446,7 @@ export function repeatedPhrases(html, size = 5, min = 2) {
   const prose = dropQuotes(dropDocs(dropLegacy(mainOf(html))))
     .replace(/<(table|nav|aside|blockquote)\b[\s\S]*?<\/\1>/gi, '\n')
     .replace(/<span class="visually-hidden">[^<]*<\/span>/gi, '') // names a link for a screen reader; nobody sees it twice
-    .replace(/<p\b(?:\s+[\w-]+(?:="[^"]*")?)*?\s+data-k-quoted(?=[\s>=/])[^>]*>[\s\S]*?<\/p>/gi, '\n')
+    .replace(/<(p|span)\b(?:\s+[\w-]+(?:="[^"]*")?)*?\s+data-k-quoted(?=[\s>=/])[^>]*>[\s\S]*?<\/\1>/gi, '\n')
     .replace(/<ol\b[^>]*\bclass="k-diffs"[\s\S]*?<\/ol>/gi, '\n');
   // Each list of documents is cut out and read as one place; the rest is read chunk by chunk.
   const lists = [];

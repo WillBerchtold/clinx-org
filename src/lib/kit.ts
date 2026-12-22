@@ -227,6 +227,8 @@ export interface Entry {
   id: string;
   /** The document's own number or citation, the heading of the entry: "91 FR 48883". */
   cite: string;
+  /** What tells its links from those of another entry with the same number, for a screen reader: "of the 119th Congress". */
+  of?: string;
   /** The official title, word for word as the source has it. Never ClinX's own wording: the checks read it as the source's. */
   title: string;
   /** Up to three tags: the document's role, its type, a status. A page with more than one tag says what each means (KTagKey). */
@@ -280,6 +282,8 @@ export interface LinkRow {
   title: string;
   /** One line under the title. Left out where the title says it all. */
   say?: string;
+  /** True where `say` is a source's own words, such as a legislature's words for a step: the checks read it as a quotation. */
+  quoted?: boolean;
   /** A short figure or date at the right: "264 bills", "7 May 2026". */
   meta?: string;
   /** A tag at the right, before the figure or date: a status, "Draft", "Estimated". */

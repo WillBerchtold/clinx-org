@@ -101,7 +101,7 @@ function stateRows(): SearchRow[] {
   const congress: [string, string][] = [['340B bills', billsPath(CONGRESS)]];
   if (placesWithEvents(getCalendar()).includes(CONGRESS)) congress.push(['340B calendar', calendarPath(CONGRESS)]);
   congress.push(['Federal notices', '/notices/']);
-  out.push(row(G['States'], 'Congress', '', 'United States', keys('US Congress', 'federal', 'House', 'Senate'), 'US', 0, '', congress));
+  out.push(row(G['States'], 'Congress', '', 'United States', keys('US Congress', 'federal', 'House', 'Senate', 'new Congress', 'reintroduced'), 'US', 0, '', congress));
   return out;
 }
 

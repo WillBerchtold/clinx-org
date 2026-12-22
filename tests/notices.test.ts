@@ -3,7 +3,8 @@ import { NOTICE_COLUMNS, NOTICE_TYPES as SHAPE_TYPES, billsProblems } from '../s
 import { BILL_ROLES } from '../src/lib/bills';
 import { parseEvents } from '../src/lib/calendar';
 import { AGENCIES, NOTICE_TYPES, PILOT_NOTICE, TYPE_NOTES, namedInWords, noticeHref, openForComment, parseNotices, pilotStart, rankOf, typeLabel, writerOf, type Notice } from '../src/lib/notices';
-import { CLAIM_FIELDS, DRUG_LIST, SELECTED_DRUGS } from '../src/lib/pilot';
+import { CONGRESS, getBills, type Bill } from '../src/lib/bills';
+import { CLAIM_FIELDS, DRUG_LIST, SELECTED_DRUGS, rebateBills } from '../src/lib/pilot';
 
 // The notices table is read from the copy this site was built from, so these tests follow the real table.
 const modules = import.meta.glob('../src/data/bills/*', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
@@ -115,6 +116,33 @@ describe('the rebate pilot page', () => {
     expect(pilotStart(data)).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(byIdOrFail('fr-2025-14619').citation).not.toBe('');
     expect(byIdOrFail('fr-2026-03042').citation).not.toBe('');
+  });
+
+  it('tells the bills that can still pass, or are law, from those that ended with their Congress', () => {
+    const base = getBills().bills[0]!;
+    const bill = (n: number, session: string, sessionEnd: string, more: Partial<Bill> = {}): Bill => ({ ...base, billId: `us-${n}`, place: CONGRESS, bill: `H.R. ${n}`, title: '340B Rebate Model Delay Act', stage: 'Introduced', role: 'main', session, sessionEnd, ...more });
+    const bills = [
+      bill(1, '119th Congress', '2027-01-03'),
+      bill(2, '119th Congress', '2027-01-03', { stage: 'Became law' }),
+      bill(3, '119th Congress', '2027-01-03', { stage: 'Sent to the President' }),
+      bill(4, '120th Congress', '2029-01-03'),
+      bill(5, '120th Congress', '2029-01-03', { title: 'Another Act', summary: 'Would name 340B once.' }),
+      bill(6, '119th Congress', '2027-01-03', { place: 'RI' }),
+      bill(7, '119th Congress', '2027-01-03', { title: 'A Wider Act', summary: 'Would end the 340B Rebate Model Pilot Program.' }),
+      bill(8, '120th Congress', '2029-01-03', { title: 'A Wider Act', summary: 'Would end the 340B Rebate Model Pilot Program.' }),
+    ];
+    const on = (retrieved: string) => {
+      const { open, wider, ended } = rebateBills({ ...getBills(), retrieved, bills });
+      const names = (list: Bill[]) => list.map((b) => b.bill);
+      return [names(open), names(wider), ended.map((e) => [e.session, e.sessionEnd, names(e.bills), names(e.wider)])];
+    };
+    expect(on('2026-12-22')).toEqual([['H.R. 1', 'H.R. 2', 'H.R. 3', 'H.R. 4'], ['H.R. 7', 'H.R. 8'], []]);
+    expect(on('2027-01-12')).toEqual([['H.R. 2', 'H.R. 3', 'H.R. 4'], ['H.R. 8'], [['119th Congress', '2027-01-03', ['H.R. 1'], ['H.R. 7']]]]);
+    expect(on('2027-03-01')).toEqual([['H.R. 2', 'H.R. 4'], ['H.R. 8'], [['119th Congress', '2027-01-03', ['H.R. 1', 'H.R. 3'], ['H.R. 7']]]]);
+    // A bill is named with its Congress only while bills of two of them stand on the page.
+    const several = (list: Bill[]) => rebateBills({ ...getBills(), bills: list }).several;
+    expect(several(bills)).toBe(true);
+    expect(several(bills.filter((b) => b.session === '119th Congress'))).toBe(false);
   });
 
   it('lists each selected drug once, with its ingredient, and the claim fields as two lists', () => {

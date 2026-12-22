@@ -18,7 +18,7 @@ import KSideNav from '../../../components/kit/KSideNav.astro';
 import { atlasMapSvg } from '../../../lib/atlas-map';
 import { STATES } from '../../../lib/state-map';
 import { formatDate } from '../../../lib/data';
-import { BILLS_HOME, CONGRESS, billsPath, getBills, placeName, sessionsOf, statesWithBills, stepOf } from '../../../lib/bills';
+import { BILLS_HOME, CONGRESS, billInWords, billsPath, getBills, placeName, sessionsOf, statesWithBills, stepOf } from '../../../lib/bills';
 import { billEntries, billTagKey } from '../../../lib/kit-bills';
 import { FAMILY_HOME } from '../../../lib/bill-family';
 import { CONGRESS_119_PATH } from '../../../lib/congress-bills';
@@ -50,6 +50,7 @@ const all = sessions.flatMap((s) => [...s.bills, ...s.mentions]);
 const name = placeName(place);
 const federal = place === CONGRESS;
 const one = all.length === 1;
+const several = sessions.length > 1;
 const becameLaw = all.filter((b) => stepOf(b) === 5).length;
 const title = federal ? '340B bills in Congress' : `${name} 340B bills`;
 // The window's title uses the word a search uses, with the count: "Rhode Island 340B legislation: 4 bills".
@@ -63,7 +64,7 @@ const why =
     ? `${numberWordCap(all.length)} ${one ? 'bill' : 'bills'} in ${where} ${one ? 'names' : 'name'} the 340B program.${lawLine}`
     : earlier.length === all.length
       ? `${numberWordCap(all.length)} ${one ? 'bill' : 'bills'} in ${where} named the 340B program in an earlier version; ${one ? 'its' : 'their'} newest text does not.${lawLine}`
-      : `${numberWordCap(all.length)} bills in ${where} name or named the 340B program; ${listWords(earlier.map((b) => b.bill))} named it only in an earlier version.${lawLine}`;
+      : `${numberWordCap(all.length)} bills in ${where} name or named the 340B program; ${listWords(earlier.map((b) => billInWords(b, several)))} named it only in an earlier version.${lawLine}`;
 const nameWord = earlier.length === 0 ? (one ? 'names' : 'name') : earlier.length === all.length ? 'named' : 'name or named';
 const read = formatDate(data.retrieved);
 const source = { href: '/data/#bills', label: 'The 340B bills table (bills.csv)', date: read };
@@ -90,12 +91,13 @@ const mapCards = STATES.filter((s) => counts.has(s.code)).map((s) => {
 // The entries: one list of the bills about 340B, newest session first, and one of the bills that only
 // mention it. Where the place has more than one session, each entry names its own. The legend sits once,
 // under the first list, and covers the tags of the whole page.
-const several = sessions.length > 1;
 const bills = billEntries(sessions.flatMap((s) => s.bills), data, kindLabels, { session: several });
 const mentions = billEntries(sessions.flatMap((s) => s.mentions), data, kindLabels, { session: several });
 const tagKey = billTagKey([...bills, ...mentions], data);
 const sessionWhen = (s: { session: string; sessionEnd: string }) => `${s.sessionEnd < data.retrieved ? 'ended' : 'runs to'} ${formatDate(s.sessionEnd)}`;
-const point = sessions.map((s) => `${s.session}, ${sessionWhen(s)}`).join('; ') + '.';
+// The head counts every bill in Congress together, so two Congresses side by side each say how many are theirs.
+const sessionCount = (s: { bills: unknown[]; mentions: unknown[] }): string => (federal && several ? `, ${s.bills.length + s.mentions.length} ${s.bills.length + s.mentions.length === 1 ? 'bill' : 'bills'}` : '');
+const point = sessions.map((s) => `${s.session}${sessionCount(s)}, ${sessionWhen(s)}`).join('; ') + '.';
 
 // The side panel: the parts of this page, the other bills pages, and this state's other pages on ClinX.
 const here = Astro.url.pathname;

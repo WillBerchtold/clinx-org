@@ -9,6 +9,8 @@
  * page can show them. If the notice or the list changes, this file is where to change them; the
  * dates on the page come from the notices table and need no change here.
  */
+import { CONGRESS, isFinished, sessionsOf, stepOf, type Bill, type BillsData } from './bills';
+import { ABOUT_REBATES } from './congress-bills';
 
 /** The address of the page. */
 export const PILOT_HOME = '/rebate-pilot/';
@@ -89,3 +91,40 @@ export const CLAIM_FIELDS = {
 
 /** Where the agency says it posts approved plans and its findings. This site cannot read that page for you. */
 export const HRSA_340B = 'https://www.hrsa.gov/opa';
+
+/** The bills on rebates of one Congress that ended with it. */
+export interface EndedBills {
+  session: string;
+  sessionEnd: string;
+  /** The ones whose title names the rebate model. */
+  bills: Bill[];
+  /** The other ones on rebates in 340B. */
+  wider: Bill[];
+}
+
+export interface RebateBills {
+  /** Bills whose title names the rebate model that can still pass, or are law. */
+  open: Bill[];
+  /** Other bills whose sentence in the table is on rebates in 340B, the same way. */
+  wider: Bill[];
+  /** The bills of both sorts that ended with their Congress, by Congress. */
+  ended: EndedBills[];
+  /** True where bills of two Congresses stand together, so each is named with its own. */
+  several: boolean;
+}
+
+/** The bills in Congress on rebates in 340B. A bill that ended is not told as one that would do something. */
+export function rebateBills(data: BillsData): RebateBills {
+  const inTitle = (b: Bill): boolean => /rebate model/i.test(b.title);
+  const all = data.bills.filter((b) => b.place === CONGRESS && (inTitle(b) || ABOUT_REBATES.test(b.summary)));
+  const over = (b: Bill): boolean => isFinished(data, b) && stepOf(b) < 5;
+  const ended = sessionsOf(data, CONGRESS)
+    .filter((s) => s.sessionEnd < data.retrieved)
+    .map((s) => {
+      const bills = all.filter((b) => b.session === s.session && over(b));
+      return { session: s.session, sessionEnd: s.sessionEnd, bills: bills.filter(inTitle), wider: bills.filter((b) => !inTitle(b)) };
+    })
+    .filter((s) => s.bills.length + s.wider.length > 0);
+  const open = all.filter((b) => !over(b));
+  return { open: open.filter(inTitle), wider: open.filter((b) => !inTitle(b)), ended, several: new Set(all.map((b) => b.session)).size > 1 };
+}

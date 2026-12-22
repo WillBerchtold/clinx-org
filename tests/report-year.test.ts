@@ -120,8 +120,10 @@ describe('the twelve months of the real calendar table', () => {
         expect(day.day >= year.from && day.day <= year.to).toBe(true);
       }
     }
-    // A first month with no row from the table's day says so from that day, not of the whole month.
-    if (year.months[0]!.frame.startsWith('None')) expect(year.months[0]!.frame).toBe(`None on the calendar from ${Number(year.from.slice(8, 10))} ${year.months[0]!.label.split(' ')[0]}`);
+    // A first month with no row from the table's day says so from that day, not of the whole month,
+    // unless the table's day is the first of the month.
+    const from = year.from.endsWith('-01') ? '' : ` from ${Number(year.from.slice(8, 10))} ${year.months[0]!.label.split(' ')[0]}`;
+    if (year.months[0]!.frame.startsWith('None')) expect(year.months[0]!.frame).toBe(`None on the calendar${from}`);
   });
 });
 
@@ -165,10 +167,13 @@ describe('the next report due in one state', () => {
     expect(nextDue(table('2026-12-14', [event('2026-04-01', 'RI', 'Only a past day')]), 'RI', '2026-12-14')).toBeUndefined();
   });
   it('finds the next day for each state the report pages show, in the real table', () => {
+    // Asked as on 14 December 2026, on a table of that day: the table keeps every due day it has had,
+    // and a state may have no day ahead of today until its next one is set.
+    const day = '2026-12-14';
     for (const code of ['RI', 'VT', 'OH', 'MN']) {
-      const due = nextDue(real, code, real.retrieved);
+      const due = nextDue({ ...real, retrieved: day }, code, day);
       expect(due, code).toBeDefined();
-      expect(due!.day >= real.retrieved).toBe(true);
+      expect(due!.day >= day).toBe(true);
     }
   });
 });

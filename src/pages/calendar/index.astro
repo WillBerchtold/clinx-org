@@ -35,7 +35,8 @@ const ahead = comingUp(data.events, data.retrieved);
 const newest = latestSteps(data, 12);
 const federal = eventsOf(data, CONGRESS);
 const federalSteps = federal.filter((e) => !isSessionDay(e)).length;
-const federalEnd = federal.find((e) => e.kind === 'session ends');
+// The calendar keeps the last day of every Congress; the one named is the next to come.
+const federalEnd = federal.find((e) => e.kind === 'session ends' && e.day >= data.retrieved);
 const agencyDates = eventsOf(data, AGENCIES);
 const agencyAhead = comingUp(agencyDates, data.retrieved).length;
 // The states of the map again, as links in a line of words: a small state is hard to press on a phone's map.

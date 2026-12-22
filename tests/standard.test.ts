@@ -170,6 +170,18 @@ describe('the same words in three places (Q4, repetition)', () => {
     const after = (n: number) => `<p data-k-quoted>A title</p><p>The file you choose stays on your computer always (${n}).</p>`;
     expect(repeatedPhrases(`<main>${after(1)}${after(2)}${after(3)}</main>`, 5, 3).length).toBeGreaterThan(0);
   });
+  it('does not count a span marked as a legislature\'s own words, and still counts an unmarked one', () => {
+    // Three bills whose newest step begins alike, as rows of links.
+    const row = (mark: string, n: number) => `<li><a href="/b/${n}"><strong>H.R. ${n}</strong><span${mark}>Referred to the Committee on Energy and Commerce, and in addition to ${n} others.</span></a></li>`;
+    const three = (mark: string) => `<main><ul>${[1, 2, 3].map((n) => row(mark, n)).join('')}</ul></main>`;
+    expect(repeatedPhrases(three(' data-k-quoted'), 5, 3)).toEqual([]);
+    expect(repeatedPhrases(three(' data-k-quoted=""'), 5, 3)).toEqual([]);
+    expect(repeatedPhrases(three(''), 5, 3).length).toBeGreaterThan(0);
+    expect(repeatedPhrases(three(' data-k-quoted-no'), 5, 3).length).toBeGreaterThan(0);
+    // A marked span ends at its own end: the words after it still count.
+    const after = (n: number) => `<p><span data-k-quoted>Read twice.</span> The file you choose stays on your computer always (${n}).</p>`;
+    expect(repeatedPhrases(`<main>${after(1)}${after(2)}${after(3)}</main>`, 5, 3).length).toBeGreaterThan(0);
+  });
   it('does not count a label many rows share, a table or the side panel', () => {
     const label = '<li>One state report with totals only</li>';
     const html = `<main><ul>${label}${label}${label}${label}</ul><table><tr><td>the rule of the year two thousand</td></tr><tr><td>the rule of the year two thousand</td></tr><tr><td>the rule of the year two thousand</td></tr></table></main>`;

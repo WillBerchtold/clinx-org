@@ -74,7 +74,7 @@ export const QUESTIONS: readonly { side: 'clinic' | 'maker'; title: string; shor
   },
   {
     side: 'maker', title: 'Defends the clinic against patent and copyright claims over its product', short: 'Defend clinics on patents and copyright',
-    say: 'Not stated in the terms of Abridge, Freed and Heidi, or in either athenahealth county copy. eClinicalWorks’ addendum takes its AI products out of the license agreement’s indemnification. Not addressed in Greenway’s Clinical Assist Attachment, AI attachment or Master Agreement. The Nabla license that Greenway’s clinics agree to follow has Nabla defend users against claims that its software infringes a U.S. patent, copyright or trade secret, with exceptions.',
+    say: 'Not stated in the terms of Abridge, Freed and Heidi, or in either athenahealth county copy. eClinicalWorks’ addendum takes its AI products out of the license agreement’s indemnification. Not addressed in Greenway’s Clinical Assist Attachment, AI attachment or Master Agreement. The Nabla license that Greenway’s clinics agree to follow has Nabla defend users against claims that its software infringes U.S. patents, copyrights or trade secrets, with exceptions.',
     answers: {
       Nabla: { yes: true, at: 'Section 12', words: 'Company agrees to defend you and your affiliates, against any third party claim … to the extent such claim arises from infringement by the Services of such party’s copyrights, trademarks, trade secrets or patents issued as of the Effective Date.' },
       Abridge: { yes: false },

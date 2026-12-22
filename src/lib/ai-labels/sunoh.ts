@@ -35,7 +35,7 @@ export const SUNOH: Label = {
       { doc: 'eClinicalWorks Terms and Conditions (license terms)', on: '2026-12-18' },
     ],
     rechecked: '2026-12-17',
-    log: [{ on: '2026-12-22', say: 'Added: Sunoh’s home page said that “patient data is not used to train Sunoh”, the BAA also says it may be changed only in a writing both sides sign, and eClinicalWorks may give de-identified data to outside vendors the clinic uses. And 1 smaller addition.' }, { on: '2026-12-18', say: 'Added the cap in eClinicalWorks’ posted license terms and a dated trials search.' }],
+    log: [{ on: '2026-12-22', say: 'Added: Sunoh’s home page said that “patient data is not used to train Sunoh”, the BAA also says it may be changed only in a writing both sides sign, and the clinic’s outside vendors may get de-identified data from eClinicalWorks. And 1 smaller addition.' }, { on: '2026-12-18', say: 'Added the cap in eClinicalWorks’ posted license terms and a dated trials search.' }],
   },
   party: 'Your clinic',
   by: 'eClinicalWorks',

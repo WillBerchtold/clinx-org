@@ -41,7 +41,7 @@ export const GREENWAY: Label = {
       { doc: 'Nabla End User License Agreement, on Greenway’s legal site (no date printed)', on: '2026-12-18' },
     ],
     rechecked: '2026-12-18',
-    log: [{ on: '2026-12-22', say: 'Corrected: the clinic’s duty to defend reaches any claim related to Clinical Assist, not only claims that output was wrong. The right to object to a change stands in the Master Agreement too, where silence counts as acceptance. Greenway’s 2026 attachment names Nabla among its partners. Added: Nabla’s license defends users against some infringement claims, Greenway goes on protecting patient data it keeps, and the last words of AI Attachment 4.4. And 9 smaller changes.' }],
+    log: [{ on: '2026-12-22', say: 'Corrected: the clinic’s duty to defend is not limited to claims that output was wrong. It covers claims related to Clinical Assist, except what Greenway’s own breach or misconduct caused. The right to object to a change stands in the Master Agreement too, where silence counts as acceptance. Greenway’s 2026 attachment names Nabla among its partners. Added: Nabla’s license defends users against some infringement claims, Greenway goes on protecting patient data it keeps, and the last words of AI Attachment 4.4. And 9 smaller changes.' }],
   },
   party: 'Your clinic',
   by: 'Greenway',
@@ -226,7 +226,7 @@ export const GREENWAY: Label = {
         ],
       },
     ],
-    note: ['Sources: Greenway’s ', { a: 'Clinical Assist Attachment', href: GCA }, ', ', { a: 'Artificial Intelligence Services Attachment', href: AI }, ', ', { a: 'Business Associate Agreement', href: BAA }, ' and ', { a: 'Master Agreement', href: MASTER }, ', saved on 18 December 2026. Rows with a bare section number quote the Clinical Assist Attachment. On 18 December 2026 we saved a Greenway “BUSINESS ASSOCIATE AGREEMENT” (footer “2026 v1”) from legalcontracts.greenwayhealth.com/Business_Associate_Agreement.pdf, the address Greenway’s legal documentation page linked for it on 17 December 2026. The PDF names no page of its own; its section 5.5 names “legalcontracts@greenwayhealth.com”.'],
+    note: ['Sources: Greenway’s ', { a: 'Clinical Assist Attachment', href: GCA }, ', ', { a: 'Artificial Intelligence Services Attachment', href: AI }, ', ', { a: 'Business Associate Agreement', href: BAA }, ' and ', { a: 'Master Agreement', href: MASTER }, ', saved on 18 December 2026. Rows with a bare section number quote the Clinical Assist Attachment. On 18 December 2026 we saved a Greenway “BUSINESS ASSOCIATE AGREEMENT” (footer “2026 v1”) from legalcontracts.greenwayhealth.com/Business_Associate_Agreement.pdf, the address Greenway’s legal documentation page linked for it on 17 December 2026. The PDF names no page of its own; its section 5.5 gives an email address for the place where terms are posted.'],
   },
   trials: {
     studies: [

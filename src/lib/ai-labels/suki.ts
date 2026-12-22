@@ -30,7 +30,7 @@ export const SUKI: Label = {
     ],
     notified: NOTIFIED,
     rechecked: '2026-12-17',
-    log: [{ on: '2026-12-22', say: 'Corrected: Suki’s BAA points to the federal rule for reporting a breach: without unreasonable delay, and within 60 days of discovery. The terms say the BAA will permit the uses they set out, and those include training. And 3 smaller additions.' }, { on: '2026-12-18', say: 'Added what Suki’s business associate agreement says on breach reports, data use and return of data.' }],
+    log: [{ on: '2026-12-22', say: 'Corrected: Suki’s BAA points to the federal rule for reporting a breach: no unreasonable delay, and no later than 60 days after discovery. The terms say the BAA will permit the uses they set out, and those include training. And 3 smaller additions.' }, { on: '2026-12-18', say: 'Added what Suki’s business associate agreement says on breach reports, data use and return of data.' }],
   },
   party: 'Your clinic',
   user: [

@@ -351,7 +351,7 @@ export const OWED_MORE: readonly { maker: Compared; scope: string; limit: { say:
   {
     maker: 'Greenway Clinical Assist', scope: 'Greenway’s Clinical Assist Attachment, AI attachment and Master Agreement. Term, renewal and warranties sit in an unsaved attachment.',
     limit: { say: 'The lesser of the Clinical Assist fees paid in the 3 months before Greenway receives written notice of a formal claim, or $25,000, reduced by any earlier credits or refunds.', at: 'Clinical Assist Attachment 14.3. Limits Greenway only.' },
-    covers: { say: 'Not addressed in the Clinical Assist Attachment, the AI attachment or the Master Agreement. The Nabla license that Greenway’s clinics agree to follow has Nabla defend users against claims that its software infringes a U.S. patent, copyright or trade secret, with exceptions.', at: 'As saved on 18 December 2026; Nabla license, section 8' },
+    covers: { say: 'Not addressed in the Clinical Assist Attachment, the AI attachment or the Master Agreement. The Nabla license that Greenway’s clinics agree to follow has Nabla defend users against claims that its software infringes U.S. patents, copyrights or trade secrets, with exceptions.', at: 'As saved on 18 December 2026; Nabla license, section 8' },
     checks: { say: 'The client: no output is final until an authorized provider or other qualified user has reviewed and approved it.', at: 'Clinical Assist Attachment 8.1' },
     consent: { say: 'The client and its providers.', at: 'Clinical Assist Attachment 8.1' },
   },

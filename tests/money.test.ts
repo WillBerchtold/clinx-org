@@ -74,6 +74,12 @@ describe('drawFiguresInText', () => {
       expect(drawFiguresInText(text)).toBe(text);
     }
   });
+
+  it('leaves the identifier of a pharmacy as it is', () => {
+    expect(drawFiguresInText('pharmacy 10 of its list (A SPECIALTY PHARMACY 1184605099). The total cell holds 468324.15.')).toBe(
+      'pharmacy 10 of its list (A SPECIALTY PHARMACY 1184605099). The total cell holds 468,324.15.',
+    );
+  });
 });
 
 describe('parseCents', () => {

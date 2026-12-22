@@ -141,11 +141,12 @@ export function drawFigure(text: string, kind: 'money' | 'count' = 'count'): str
 
 /**
  * Bare figures inside a sentence of the dataset's own notes, drawn the same way: "prints 441658
- * claims" becomes "prints 441,658 claims". Years, line numbers and codes are left alone.
+ * claims" becomes "prints 441,658 claims". Years, line numbers and codes are left alone, and so is a National
+ * Provider Identifier: ten digits that begin with 1 or 2, with no cents. The notes write an amount with its cents.
  */
 export function drawFiguresInText(text: string): string {
   return text
-    .replace(/(?<![\w.,#/-])\d{5,}(?:\.\d+)?(?![\w/-]|,\d|\.\d)/g, (figure) => drawFigure(figure))
+    .replace(/(?<![\w.,#/-])\d{5,}(?:\.\d+)?(?![\w/-]|,\d|\.\d)/g, (figure) => (/^[12]\d{9}$/.test(figure) ? figure : drawFigure(figure)))
     .replace(/\b(prints|total of) (\d{4})(?![\d,.]\d|\w)/g, (_all, lead: string, figure: string) => `${lead} ${drawFigure(figure)}`);
 }
 

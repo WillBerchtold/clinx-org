@@ -434,9 +434,9 @@ describe('what a workbook\'s own cells say', () => {
     expect(id('tb45801std45801fp45801')).toMatch(/^STD, TB, FP 45801, in cells D10 and E10$/);
     for (const stem of ['ch051780', 'fp44691', 'fqhcla438']) expect(id(stem), stem).toMatch(/, in cells D10 and E10$/);
     expect(id('cah361302')).toBe(book('cah361302').cell('identity', 'hrsa_id')!.answerAsFiled);
-    // Four more typed a dash in the cell for the whole ID.
+    // Four more typed a dash in the cell for the whole ID, and two use a layout with two cells side by side.
     expect(books.filter((b) => /in cells? [A-Z]/.test(typedId(b.cell, spec))).map((b) => b.path.split('/').at(-2)).sort()).toEqual(
-      ['ch050640', 'ch051780', 'dsh360003', 'fp43604', 'fp44691', 'fqhcla438', 'std436247', 'tb43624', 'tb456903', 'tb45801std45801fp45801'],
+      ['ch050640', 'ch051780', 'dsh360003', 'dsh360059-and-fqhcla415', 'fp43604', 'fp44691', 'fqhcla438', 'std436247', 'tb43624', 'tb456903', 'tb45801std45801fp45801'],
     );
     expect(id('std432152')).toBe('-');
     expect(typedId(() => undefined, spec)).toBe('The workbook gives none.');

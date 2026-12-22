@@ -6,12 +6,13 @@ import lineItemsCsv from '../src/data/dataset/line_items.csv?raw';
 import { parseCsv } from '../src/lib/csv';
 import { buildWorkbookViews, getDataset, type LineItem } from '../src/lib/data';
 import { workbookFormSpec } from '../src/lib/forms';
-import { filledUses, formatDollars } from '../src/lib/workbook';
+import { filledUses, formatDollars, typedId } from '../src/lib/workbook';
 
 /**
  * Section 6 of Ohio's workbook asks what the money was used for. The template prints five rows for programs and
  * five for items, and some filers added more. Every row a filer filled in is on that filer's page. The rows are
- * read here from the dataset's own file, not through the code that draws the page.
+ * read here from the dataset's own file, not through the code that draws the page. The ID a page gives is tested
+ * here too.
  */
 const spec = workbookFormSpec('oh-odh-340b-report');
 const books = buildWorkbookViews(getDataset());
@@ -42,6 +43,24 @@ describe('the rows of what the money was used for', () => {
   it('stops on a line of the uses that the page would not show', () => {
     const odd = { ...books[0]!.rows.find((r) => r.schedule === 'uses')!, line: 'grant_1_amount' } as LineItem;
     expect(() => filledUses([odd], spec.uses)).toThrow(/grant_1_amount/);
+  });
+});
+
+describe('the 340B ID a filer typed', () => {
+  const shown = (b: (typeof books)[number]): string => typedId((schedule, line) => b.rows.find((r) => r.schedule === schedule && r.line === line), spec);
+
+  it('is shown whole where an earlier layout of the template has two cells for it', () => {
+    expect(books.filter((b) => /in cells C7 and D7$/.test(shown(b))).map((b) => `${stem(b.path)}: ${shown(b)}`).sort()).toEqual([
+      'dsh360003: DSH 360003, in cells C7 and D7',
+      'dsh360059-and-fqhcla415: DSH|360059 and FQHCLA|415, in cells C7 and D7',
+    ]);
+  });
+
+  it('holds the number of every ID the workbook is listed under, so no second cell is missed', () => {
+    const digits = (id: string): string => /[1-9]\d*/.exec(id)![0];
+    const short = books.filter((b) => b.entities.some((e) => !shown(b).includes(digits(e.id))));
+    // One filer typed a dash in all three cells, and one typed another identifier.
+    expect(short.map((b) => `${stem(b.path)}: ${shown(b)}`).sort()).toEqual(['std432152: -', 'std445026: DOH0764127']);
   });
 });
 

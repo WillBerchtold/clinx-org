@@ -15,7 +15,7 @@ export const ABRIDGE: Label = {
   href: TERMS,
   source: 'Abridge Clinician Terms of Use',
   head: {
-    lead: { figure: '$1,000 or more', href: '#s13', say: 'Its clinician terms limit its liability to $1,000 or the amount paid or payable to Abridge in the past 12 months, whichever is more.' },
+    lead: { figure: '$1,000, or 12 months’ fees if more', href: '#s13', say: 'Its clinician terms limit its liability to $1,000 or the amount paid or payable to Abridge in the past 12 months, whichever is more.' },
     beside: { title: 'Your duty to defend Abridge is uncapped', href: '#s12', say: 'The limit protects Abridge only. No limit in the terms applies to the clinician’s duty to defend it against claims over a breach of the terms.' },
     found: [
       { figure: '22 minutes less', say: 'on notes per 8-hour day, in a randomized trial of 66 practitioners. Likely range: 10 to 33 minutes. Not one of its main outcomes. Abridge did not fund it.', href: '#wisconsin' },
@@ -29,7 +29,7 @@ export const ABRIDGE: Label = {
     ],
     notified: NOTIFIED,
     rechecked: '2026-12-17',
-    log: [{ on: '2026-12-22', say: 'Corrected: the 22 minutes on notes were not one of the trial’s main outcomes. The 38% of notes counts notes from before each practitioner had the AI; after that, it was about two in three. For the OHSU trial, the study’s PubMed record lists a National Institutes of Health grant. Added: the BAA’s protections continue for data Abridge keeps, and other studies name Abridge. And 1 smaller addition.' }],
+    log: [{ on: '2026-12-22', say: 'Read again. The 22 minutes on notes were not one of the trial’s main outcomes. The 38% of notes counts notes from before each practitioner had the AI; after that, it was about two in three. For the OHSU trial, the study’s PubMed record lists a National Institutes of Health grant. Added: the BAA’s protections continue for data Abridge keeps, and other studies name Abridge.' }],
   },
   party: 'The clinician',
   why: 'These are its public terms for clinicians and its public BAA. A hospital’s own contract may differ.',

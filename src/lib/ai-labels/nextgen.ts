@@ -23,7 +23,7 @@ export const NEXTGEN: Label = {
   source: 'NextGen General Terms and Conditions',
   why: 'NextGen’s general terms (August 2026) and BAA cover “Assistive Features” in general and never name Ambient Assist; the party called “Company” is not defined in them; an Order Form, which we have not read, completes the contract.',
   head: {
-    lead: { figure: '12 months’ fees; privacy claims, at least $1,000,000', href: '#cap', say: 'Each side: the fees paid or owed in the 12 months before the event giving rise to the claim. Privacy and security claims: the greater of 2 times 12 months of fees, or $1,000,000. Either party’s fraud or willful misconduct, and some breaches by the clinic, are outside these limits.' },
+    lead: { figure: '12 months’ fees; privacy claims, twice that or $1,000,000 if more', href: '#cap', say: 'Each side: the fees paid or owed in the 12 months before the event giving rise to the claim. Privacy and security claims: the greater of 2 times 12 months of fees, or $1,000,000. Either party’s fraud or willful misconduct, and some breaches by the clinic, are outside these limits.' },
     beside: { title: 'Your clinic defends NextGen over “Client Data”', href: '#defends', say: 'Your clinic must defend NextGen against third-party claims arising from “Client Data”, which includes patient information; NextGen defends your clinic only against intellectual-property claims.' },
     found: [
       { figure: 'No study found', say: 'We found no trial or published study of NextGen Ambient Assist.', href: '#trials' },
@@ -36,7 +36,7 @@ export const NEXTGEN: Label = {
     ],
     rechecked: '2026-12-18',
     log: [
-      { on: '2026-12-22', say: 'Corrected: after the 30 days to retrieve data, NextGen deletes what remains. Added: the only remedy under its warranty, and the 15 days, not 30, to cure unpaid, undisputed fees. And 1 smaller addition.' },
+      { on: '2026-12-22', say: 'Read again. After the 30 days to retrieve data, NextGen deletes what remains. Added: the only remedy under its warranty, and the 15 days, not 30, to cure unpaid, undisputed fees.' },
       { on: '2026-12-22', say: 'Added how many health centers named NextGen for their record system in their 2025 report to HRSA.' },
       { on: '2026-12-21', say: 'Reworded two lines on the Order Form. They said it is not public. They now say we have not read it.' },
     ],

@@ -15,7 +15,7 @@ export const NABLA: Label = {
   href: TERMS,
   source: 'Nabla Terms of Service',
   head: {
-    lead: { figure: '$500 or more', href: '#s11', say: 'Its terms of service limit its liability to $500 or six months of fees for the service, whichever is more. That limit protects Nabla only. Its master subscription agreement limits both sides to 12 months of fees.' },
+    lead: { figure: '$500, or 6 months’ fees if more', href: '#s11', say: 'Its terms of service limit its liability to $500 or six months of fees for the service, whichever is more. That limit protects Nabla only. Its master subscription agreement limits both sides to 12 months of fees.' },
     beside: { title: 'Claims given up', href: '#s20', say: 'Users also release Nabla from claims that arise from using the service, except for fraud, deception, misrepresentation and some others. How this fits with the limit is a legal question. The master subscription agreement has no such release.' },
     found: [
       { figure: '9.5% less time', say: 'in each note than usual care, in a UCLA trial of 238 physicians. Likely range: 1.8% to 17.2%. UCLA groups paid for it.', href: '#ucla' },
@@ -29,7 +29,7 @@ export const NABLA: Label = {
     ],
     notified: NOTIFIED,
     rechecked: '2026-12-17',
-    log: [{ on: '2026-12-22', say: 'Corrected: for the OHSU trial, the study’s PubMed record lists a National Institutes of Health grant. Added: Nabla’s ranges for task load and work exhaustion in the UCLA trial just reach no change, doctors used it in 29.5% of visits, and data it keeps can stay under the BAA’s protections. And 1 smaller addition.' }],
+    log: [{ on: '2026-12-22', say: 'Read again. For the OHSU trial, the study’s PubMed record lists a National Institutes of Health grant. Added: Nabla’s ranges for task load and work exhaustion in the UCLA trial just reach no change, doctors used it in 29.5% of visits, and data it keeps can stay under the BAA’s protections.' }],
   },
   party: 'Your clinic',
   user: [

@@ -26,8 +26,8 @@ export const GREENWAY: Label = {
   source: 'Greenway Clinical Assist Attachment',
   why: 'The Clinical Assist Attachment names the product and has its own cap. Term, renewal, warranties, support and acceptable use are handed to a Subscription Services Attachment that is listed on Greenway’s index but not saved.',
   head: {
-    lead: { figure: 'Lesser of 3 months’ fees or $25,000', href: '#cap', say: 'Greenway’s total liability arising out of or relating to Clinical Assist: the lesser of the Clinical Assist fees paid in the 3 months before Greenway receives written notice of a formal claim, or $25,000, reduced by any earlier credits or refunds. It limits Greenway only. Section 14.4 says section 14 does not modify Greenway’s obligations under the BAA.' },
-    beside: { title: 'Your clinic defends Greenway and Nabla', href: '#defends', say: 'Your clinic defends Greenway and its partners, Nabla among them, against any claim related to Clinical Assist, including over its use, clinical and billing decisions, missing consents, and any claim that output was wrong, “regardless of the merit of such claim”. The exception is what Greenway’s breach of the agreement, violation of law, gross negligence, willful misconduct or failure to comply with the BAA caused. Greenway owes nothing for losses from the clinic’s use of or reliance on output.' },
+    lead: { figure: 'Lesser of 3 months’ fees or $25,000', href: '#cap', say: 'Greenway’s total liability arising out of or relating to Clinical Assist: the lesser of the Clinical Assist fees paid in the 3 months before Greenway receives written notice of a formal claim, or $25,000, less anything Greenway has already credited, refunded or paid the clinic for claims about Clinical Assist. It limits Greenway only. Section 14.4 says section 14 limits no liability that the law does not let Greenway limit. It also leaves Greenway’s duties under the BAA as they are, except where the attachment names the BAA.' },
+    beside: { title: 'Your clinic defends Greenway and Nabla', href: '#defends', say: 'Your clinic defends Greenway and its partners, Nabla among them, against any claim related to Clinical Assist, including over its use, clinical and billing decisions, missing consents, and any claim that output was wrong, “regardless of the merit of such claim”. The exception is what Greenway’s breach of the agreement, violation of law, gross negligence, willful misconduct or failure to comply with the BAA caused. As far as the law allows, Greenway owes nothing for losses based on the clinic’s use of or reliance on output.' },
     found: [
       { figure: 'No study found', say: 'We found no trial or published study of Greenway Clinical Assist.', href: '#trials' },
     ],
@@ -42,7 +42,8 @@ export const GREENWAY: Label = {
     ],
     rechecked: '2026-12-18',
     log: [
-      { on: '2026-12-22', say: 'Corrected: the clinic’s duty to defend is not limited to claims that output was wrong. It covers claims related to Clinical Assist, except what Greenway’s own breach or misconduct caused. The right to object to a change stands in the Master Agreement too, where silence counts as acceptance. Greenway’s 2026 attachment names Nabla among its partners. Added: Nabla’s license defends users against some infringement claims, Greenway goes on protecting patient data it keeps, and the last words of AI Attachment 4.4. And 9 smaller changes.' },
+      { on: '2026-12-22', say: 'Read again. The clinic’s duty to defend is not limited to claims that output was wrong. It covers claims related to Clinical Assist, except what Greenway’s own breach or misconduct caused. The right to object to a change stands in the Master Agreement too, where silence counts as acceptance. Greenway’s 2026 attachment names Nabla among its partners. Added: Nabla’s license defends users against some infringement claims, Greenway goes on protecting patient data it keeps, and the last words of AI Attachment 4.4.' },
+      { on: '2026-12-22', say: 'Read section 14 of the attachment again. The summary now also says which credits lower the limit, and that the limits apply only where the law allows them.' },
       { on: '2026-12-22', say: 'Added how many health centers named Greenway for their record system in their 2025 report to HRSA.' },
     ],
   },
@@ -129,8 +130,8 @@ export const GREENWAY: Label = {
             note: 'The amount is reduced by any credits, refunds or payments Greenway already made for claims about Clinical Assist. The cap names Greenway only. The Master Agreement’s general cap is the lesser of 12 months of fees for the software or service, or $100,000 (5.2). For Clinical Assist the lower figure is the one the attachment states.',
           },
           {
-            id: 'output-claims', title: 'Owes nothing for losses from use of or reliance on output', at: '14.2', caps: true,
-            words: [{ mark: 'Greenway will not be obligated to compensate Client for any damages, losses, claims, or liabilities of any kind' }, ' to the extent based on or arising from Client’s or its users’ or providers’ ', { mark: 'use of, reliance on, modification of, acceptance of, failure to review' }, ', submission of, communication of, or other action or omission relating to any GCA Output'],
+            id: 'output-claims', title: 'As far as the law allows, owes nothing for losses from use of or reliance on output', at: '14.2', caps: true,
+            words: ['To the maximum extent permitted by applicable law, ', { mark: 'Greenway will not be obligated to compensate Client for any damages, losses, claims, or liabilities of any kind' }, ' to the extent based on or arising from Client’s or its users’ or providers’ ', { mark: 'use of, reliance on, modification of, acceptance of, failure to review' }, ', submission of, communication of, or other action or omission relating to any GCA Output'],
           },
           {
             title: 'Does not guarantee that output is accurate', at: '8.3',

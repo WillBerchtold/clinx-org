@@ -1,0 +1,207 @@
+{
+  "template": "tools/fax-desk/index",
+  "covers": [
+    "/tools/fax-desk/"
+  ],
+  "pages": [
+    "/tools/fax-desk/"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "page": "/tools/fax-desk/",
+      "text": "Split one fax into a file for each patient. Join files into one packet, turn sideways pages, remove blank ones, and save a fax TIFF as a PDF.",
+      "source": "src/scripts/fax-desk/desk.ts (cutAt, joinToAbove, turn, remove) and engine/tiff.ts",
+      "check": "tests/browser/fax-desk.mjs does each of the five and reads the saved files with another program."
+    },
+    {
+      "id": "C2",
+      "page": "/tools/fax-desk/",
+      "text": "People at a clinic’s front desk use this page to sort a fax before it goes into the chart.",
+      "source": "ClinX's statement",
+      "check": "Purpose; matches the three steps of the tool."
+    },
+    {
+      "id": "C3",
+      "page": "/tools/fax-desk/",
+      "text": "Runs in your browser",
+      "source": "src/scripts/fax-desk/main.ts, worker.ts and pictures.ts",
+      "check": "The file is read by two workers from this site; tests/fax-desk/page-scan.test.ts finds no network call in the scripts."
+    },
+    {
+      "id": "C4",
+      "page": "/tools/fax-desk/",
+      "text": "Opens no connection",
+      "source": "public/_headers and tests/browser/fax-desk.mjs",
+      "check": "The policy sets connect-src 'none'; the browser test reads the network logs of the page and of both workers and finds no request after the tool is ready."
+    },
+    {
+      "id": "C5",
+      "page": "/tools/fax-desk/",
+      "text": "Keeps no copy of a fax",
+      "source": "tests/browser/fax-desk.mjs (keepsNothing)",
+      "check": "After \"Clear the desk\" no file name or word of a page is found in the memory of the page or its workers, and storage, cookies and databases are empty."
+    },
+    {
+      "id": "C6",
+      "page": "/tools/fax-desk/",
+      "text": "No connection can be opened from this page",
+      "source": "public/_headers (the policy of every page)",
+      "check": "connect-src 'none' in the policy of the page."
+    },
+    {
+      "id": "C7",
+      "page": "/tools/fax-desk/",
+      "text": "Testing itself",
+      "source": "src/scripts/fax-desk/engine/selftest.ts",
+      "check": "The worker splits, joins and turns the sample and packs a page as a fax before the first file is taken; main.ts keeps the file button off until it passes, and a file dropped earlier waits, or is refused if the test fails."
+    },
+    {
+      "id": "C8",
+      "page": "/tools/fax-desk/",
+      "text": "PDF files and fax TIFFs, one or several at a time. The files you open are not changed.",
+      "source": "src/scripts/fax-desk/worker.ts (kindOf) and main.ts (openAll)",
+      "check": "The kind is told from the first bytes; the browser gives the page a copy of the bytes and no way to write the file."
+    },
+    {
+      "id": "C9",
+      "page": "/tools/fax-desk/",
+      "text": "The sample is one fax of nine invented pages: three patients, a cover sheet, a blank page and a page that came through sideways.",
+      "source": "src/scripts/fax-desk/engine/sample.ts",
+      "check": "SHEETS has nine entries: a cover, a null for the blank page, one marked sideways, and three names after \"Patient:\". tests/fax-desk/selftest.test.ts counts the pages."
+    },
+    {
+      "id": "C10",
+      "page": "/tools/fax-desk/",
+      "text": "Go to the first page of the next patient and start a new file there. Drag a page to move it.",
+      "source": "src/scripts/fax-desk/sort.ts",
+      "check": "The button, the key N and the drag are each used in tests/browser/fax-desk.mjs."
+    },
+    {
+      "id": "C11",
+      "page": "/tools/fax-desk/",
+      "text": "They work when a page in the list has the focus, and in the large view on the page it shows.",
+      "source": "src/scripts/fax-desk/sort.ts (onKeys)",
+      "check": "The letter keys are read only when the focus is on a page or on the large picture; undo works anywhere on the step but in a name."
+    },
+    {
+      "id": "C12",
+      "page": "/tools/fax-desk/",
+      "text": "Give each file a name, then save it. Each one has been opened again and its pages compared with what the screen showed, except a page with a comment that is left out.",
+      "source": "src/scripts/fax-desk/main.ts (makeFiles, checks)",
+      "check": "Every made file is opened with PDF.js, and the number, shape and turn of its pages are held to what was asked for. Then each page is drawn small and compared, dot by dot, with the page on the screen, before a Save button is drawn. The browser test swaps in a worker that puts the wrong page in a file and finds no Save button."
+    },
+    {
+      "id": "C13",
+      "page": "/tools/fax-desk/",
+      "text": "A black box drawn over a name only covers it. The name can still be copied out of the file.",
+      "source": "src/scripts/fax-desk/engine/pdf.ts (copier) and tests/fax-desk/pdf.test.ts",
+      "check": "A page's drawing is carried over whole, so text under a box stays text. The test copies a page with words under a filled box and finds the words in the saved file."
+    },
+    {
+      "id": "C14",
+      "page": "/tools/fax-desk/",
+      "text": "To keep a page from someone, remove the whole page.",
+      "source": "src/scripts/fax-desk/engine/pdf.ts and tests/fax-desk/pdf.test.ts",
+      "check": "The test that a saved file holds nothing of the pages left out."
+    },
+    {
+      "id": "C15",
+      "page": "/tools/fax-desk/",
+      "text": "Nothing is filed for you. When you clear the desk or close the page, what is left is the files you saved and the fax you started with.",
+      "source": "src/scripts/fax-desk/main.ts (clearDesk, save)",
+      "check": "The page writes to the downloads folder only, when a Save button is pressed, and to no storage."
+    },
+    {
+      "id": "C16",
+      "page": "/tools/fax-desk/",
+      "text": "Links, bookmarks, sticky notes and the title stored in a PDF are not copied.",
+      "source": "src/scripts/fax-desk/engine/pdf.ts and tests/fax-desk/pdf.test.ts",
+      "check": "The copier takes the page's drawing, fonts and pictures, and draws the look of form answers and stamps into the page. The test finds no link, outline or Info entry in the saved file."
+    },
+    {
+      "id": "C17",
+      "page": "/tools/fax-desk/",
+      "text": "A digital signature still shows on its page, but a program can no longer check it.",
+      "source": "src/scripts/fax-desk/engine/pdf.ts",
+      "check": "The look of a signature field is drawn into the page; the signed bytes are not carried over."
+    },
+    {
+      "id": "C18",
+      "page": "/tools/fax-desk/",
+      "text": "A file with a password, one too damaged to read, and a form with answers it cannot draw are not opened, and the page says why. Damage inside a picture may not be noticed, so look at each page.",
+      "source": "src/scripts/fax-desk/engine/pdf.ts, engine/tiff.ts and tests/browser/fax-desk.mjs (refuse)",
+      "check": "The browser test opens a cut PDF, a cut TIFF, a file that is neither, one with a password and an empty one, and prints what the page says of each. The tool does not look for damage inside a picture: a page that looks blank is read to its end, and a page whose picture or font cannot be drawn is marked and kept."
+    },
+    {
+      "id": "C19",
+      "page": "/tools/fax-desk/",
+      "text": "Everything the tool needs arrives with this page, before you open a file. After that, clinx.org’s own rules for the page stop it from opening a connection.",
+      "source": "src/scripts/fax-desk/main.ts (start) and public/_headers",
+      "check": "The file button is off until both libraries and both workers have arrived; the policy allows this site's own scripts and no connection."
+    },
+    {
+      "id": "C20",
+      "page": "/tools/fax-desk/",
+      "text": "A file you save holds the pages you put in it, with the fonts and pictures those pages use. Words and pictures used only on other pages do not go along. If one picture runs across two pages, the whole picture goes with each of them.",
+      "source": "src/scripts/fax-desk/engine/pdf.ts and tests/fax-desk/pdf.test.ts",
+      "check": "The test unpacks every stream of a split file and finds no word, font or picture of the pages left out, also when the file lists one shared set of pictures for all pages. Another test splits a file whose two pages show the two halves of one picture and finds the whole picture in each file. The page marks such pages, and the save step names the files."
+    },
+    {
+      "id": "C21",
+      "page": "/tools/fax-desk/",
+      "text": "Fax machines and fax services often save a TIFF, a kind of picture file that can hold many pages.",
+      "source": "IETF RFC 2306, Tag Image File Format (TIFF), F Profile for Facsimile (March 1998), sections 3.1 and 3.7.3 (https://www.rfc-editor.org/rfc/rfc2306.txt)",
+      "check": "It calls the fax form of TIFF in common use for many years, and says files of many pages are the standard case."
+    },
+    {
+      "id": "C22",
+      "page": "/tools/fax-desk/",
+      "text": "The tool reads each page line by line and writes the same dots into a PDF. Nothing is redrawn or made smaller.",
+      "source": "src/scripts/fax-desk/engine/ccitt.ts, engine/tiff.ts and tests/fax-desk/tiff.test.ts",
+      "check": "13 files written by libtiff, in Group 3 and Group 4 and both bit orders: the dots read back from the PDF equal the dots of the picture they were made from."
+    },
+    {
+      "id": "C23",
+      "page": "/tools/fax-desk/",
+      "text": "Many faxes have fewer dots down the page than across it. The tool uses both numbers, so a page comes out in its true shape.",
+      "source": "IETF RFC 2306, sections 3.2 and 3.8.2 (https://www.rfc-editor.org/rfc/rfc2306.txt)",
+      "check": "Standard resolution is 204 dots to the inch across and 98 down; almost all fax products support it. tests/fax-desk/tiff.test.ts opens 204 by 98 files and finds the page size in points."
+    },
+    {
+      "id": "C24",
+      "page": "/tools/fax-desk/",
+      "text": "If a few lines were damaged on the way, the page says how many. If too much is missing to trust, the file is not opened.",
+      "source": "src/scripts/fax-desk/engine/tiff.ts (bandsOf) and tests/fax-desk/tiff.test.ts",
+      "check": "A Group 3 page with a hurt line opens with a note that counts the lines; more than one line in five, or any damage in a Group 4 page, turns the file away."
+    },
+    {
+      "id": "C25",
+      "page": "/tools/fax-desk/",
+      "text": "Two open source libraries, kept on clinx.org and loaded on this page only.",
+      "source": "vendor/vendor.json and scripts/check-dist.mjs",
+      "check": "check-dist holds the three files to their SHA-256 and fails if another page's script names one."
+    },
+    {
+      "id": "C26",
+      "page": "/tools/fax-desk/",
+      "text": "pdf-lib 1.17.1",
+      "source": "vendor/vendor.json",
+      "check": "Name, version, license, holder and size come from vendor.json. tests/fax-desk/page-scan.test.ts counts the bytes of each file and holds them to it: 525,099 bytes are 513 KB."
+    },
+    {
+      "id": "C27",
+      "page": "/tools/fax-desk/",
+      "text": "PDF.js 4.10.38",
+      "source": "vendor/vendor.json",
+      "check": "Two files, 352,645 and 1,375,838 bytes, together 1,688 KB."
+    },
+    {
+      "id": "C28",
+      "page": "/tools/fax-desk/",
+      "text": "Their licenses, in full",
+      "source": "vendor/LICENSES.txt",
+      "check": "The license page of each library was read at its publisher. tests/fax-desk/page-scan.test.ts finds the copyright line and the permission text of each in the file the link opens."
+    }
+  ]
+}

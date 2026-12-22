@@ -58,7 +58,7 @@ export type Topic = LawKind | 'rebate-model' | 'patient';
 export const ABOUT_REBATES = /rebate model|paid back later by rebate/i;
 
 /**
- * Two subjects readers ask for that sit inside "Other" or beside other kinds. A bill is counted when
+ * Two subjects readers ask for that sit inside the kind `other` or beside other kinds. A bill is counted when
  * these words are in its title or in the site's sentence on it. Medicare's own drug inflation
  * rebates are another subject and do not match.
  */
@@ -264,7 +264,7 @@ export function congressNow(table: CongressTable, today: string = BUILD_DAY): Co
     waiting:
       both.length === 0
         ? ''
-        : `${numbersOf(both)} passed both chambers, and on ${read} ${ourTable} did not show ${one ? 'it' : 'them'} as law. ${one ? 'It is' : 'They are'} not counted among the bills that end. The President has ten days to sign a bill, not counting Sundays, and those days can run past the end of the Congress. A bill still unsigned when they run out, after Congress has adjourned for good, does not become law.`,
+        : `${numbersOf(both)} passed both chambers, and on ${read} ${ourTable} did not show ${one ? 'it' : 'them'} as law. ${one ? 'It is' : 'They are'} not counted among the bills that end. The President has ten days to sign a bill or send it back, not counting Sundays, from the day it arrives. If they run out while Congress is in session, the bill becomes law unsigned; if Congress has adjourned for good, it does not. Those days can run past the end of the Congress.`,
     lag: table.saved
       ? `The rows on this page are a saved copy of our bills table as of ${read}. The table no longer holds this Congress, and a step taken after that day is not here.`
       : early

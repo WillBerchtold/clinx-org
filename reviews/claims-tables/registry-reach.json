@@ -1,0 +1,340 @@
+{
+  "template": "registry/reach/index",
+  "covers": [
+    "/registry/reach/"
+  ],
+  "pages": [
+    "/registry/reach/"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "page": "/registry/reach/",
+      "text": "Hospitals and clinics in the federal 340B drug discount program can contract with outside pharmacies to dispense for them. Most of those contracts are with a pharmacy in the hospital’s or clinic’s own state. This page counts the ones that are not, and names the pharmacies that hold half of them.",
+      "source": "src/data/registry/reach.json",
+      "check": "140,458 of 232,040 arrangements (60.5%) have a pharmacy in the site's state. The 27 pharmacies of the table have 46,679 of the 91,582 that do not (51.0%). tests/reach.test.ts counts both from the pairs of states."
+    },
+    {
+      "id": "C2",
+      "page": "/registry/reach/",
+      "text": "pharmacies hold half of the 91,582 arrangements that cross a state line. By their names, 23 belong to companies that also own a health insurer or a pharmacy benefit manager, and 4 are Walmart’s. Such a pharmacy may ship to patients in many states, so its distance is not a sign of anything wrong. The registry gives addresses and dates, not prescriptions, money or patients.",
+      "source": "src/data/registry/reach.json (large, states); src/lib/reach.ts",
+      "check": "The 27 have 46,679, which is half or more of 91,582; the first 26 have less than half (tests/reach.test.ts). 16 carry the names Caremark, CVS or ProCare, 6 Accredo or Express Scripts, 1 Optum and 4 Walmart or Wal-Mart. Each has arrangements in 49 or more other places. The registry's export has no field for prescriptions, money or patients."
+    },
+    {
+      "id": "C3",
+      "page": "/registry/reach/",
+      "text": "of the hospital and clinic sites with a contract pharmacy have at least one in their own state: 11,618 of 12,436. The other 818 have them only in other states.",
+      "source": "src/data/registry/reach.json (filers)",
+      "check": "5,906 sites with pharmacies only in their state and 5,712 with some in it and some outside are 11,618; 818 have them only outside. 11,618 of 12,436 is 93.4%. A separate count in another language gives the same three numbers."
+    },
+    {
+      "id": "C4",
+      "page": "/registry/reach/",
+      "text": "states have most of their arrangements inside the state once insurer-owned mail, specialty and infusion pharmacies are left out. Alaska is the exception. Count every pharmacy and it is 32 of 50.",
+      "source": "src/data/registry/reach.json (states, all and insurer)",
+      "check": "Without insurer-owned pharmacies, more than half are inside in 49 of the 50 states; Alaska has 48.4%. With them, 32 of 50 (tests/reach.test.ts, from the pairs of states). The District of Columbia and the territories are not among the 50."
+    },
+    {
+      "id": "C5",
+      "page": "/registry/reach/",
+      "text": "An arrangement is one site’s contract with one pharmacy, as registered with HRSA. 232,040 were in force on 21 December 2026. In 30% of them the pharmacy is in the site’s own ZIP code area, and in 31% more it is elsewhere in the state.",
+      "source": "src/data/registry/reach.json (states)",
+      "check": "68,638 (29.6%) and 71,820 (31.0%) of 232,040. The pairs of states add up to the same total and the same 140,458 inside state lines (tests/reach.test.ts)."
+    },
+    {
+      "id": "C6",
+      "page": "/registry/reach/",
+      "text": "Insurer-owned means a pharmacy whose name or address line ties it to the mail, specialty or infusion business of a company that also owns a health insurer or a pharmacy benefit manager. These pharmacies hold 27.6% of all arrangements.",
+      "source": "scripts/registry-reach.mjs (OWNERS), the rule of the registry history with Genoa apart; src/data/registry/reach.json",
+      "check": "64,085 of 232,040 is 27.62% (tests/reach.test.ts). 2,330 of them match only on an address line, each a trade name such as DBA EXPRESS SCRIPTS; no street name is left among the matches. The article on owners prints 27.6% by the same rule for an earlier day (src/data/registry/whose-2026-11.json)."
+    },
+    {
+      "id": "C7",
+      "page": "/registry/reach/",
+      "text": "A ZIP code area here is the first three digits of the ZIP code. It can be one part of a big city or a wide stretch of a rural state, so it is a rough sign of near, not a distance. This page gives no miles.",
+      "source": "scripts/registry-reach.mjs (the band of each arrangement)",
+      "check": "The script compares the first three digits of the two ZIP codes and the two states. It holds no coordinates."
+    },
+    {
+      "id": "C8",
+      "page": "/registry/reach/",
+      "text": "Genoa’s pharmacies belong to UnitedHealth too, but more than nine in ten of their arrangements are in the site’s own state. They count with the rest here, as they do in Whose pharmacies?",
+      "source": "The registry on 21 December 2026; src/data/registry/whose-2026-11.json (genoa)",
+      "check": "On 21 December 2026, 93.3% of 2,561 Genoa arrangements were inside the state. The article counts Genoa apart from the insurer-owned group."
+    },
+    {
+      "id": "C9",
+      "page": "/registry/reach/",
+      "text": "3,693 pharmacies have an arrangement with a site in another state. The 27 listed here have 46,679 of the 91,582. Each has contracts with sites in 49 or more other states and territories.",
+      "source": "src/data/registry/reach.json (pharmacies.across, large)",
+      "check": "The out column adds up to 46,679. The places column runs from 49 to 51, with the District of Columbia counted as a place."
+    },
+    {
+      "id": "C10",
+      "page": "/registry/reach/",
+      "text": "Our reading is that most of these ship by mail. The registry does not say so. What points that way: each has contracts in at least 49 other states and territories, and more than eight in ten of its contracts are outside its own state.",
+      "source": "ClinX's reading, marked as ours; src/data/registry/reach.json (large: out, in, places)",
+      "check": "The largest share at home is Tampa, 17.0%, so every one has at least 83% outside its state. The places run from 49 to 51, with the District of Columbia counted as a place. tests/reach.test.ts checks both for each of the 27. One of the four Walmart rows is named CENTRAL FILL, which may fill for stores, so the sentence says most."
+    },
+    {
+      "id": "C11",
+      "page": "/registry/reach/",
+      "text": "CVS Health has 16, Cigna 6, Walmart 4 and UnitedHealth 1 of the 27. 4,404 sites have a contract with at least one of them across a state line.",
+      "source": "src/data/registry/reach.json (large, filers_with_large)",
+      "check": "Counted from the names of the 27 rows. 4,404 was counted a second way by a separate program over the same day."
+    },
+    {
+      "id": "C12",
+      "page": "/registry/reach/",
+      "text": "Contracts inside state lines are spread far wider: it takes 3,864 of 30,171 pharmacies to hold half of them.",
+      "source": "src/data/registry/reach.json (pharmacies.half_inside, pharmacies.inside)",
+      "check": "Pharmacies in order of their arrangements inside the state, added until they reach half of 140,458. Counted a second way by a separate program."
+    },
+    {
+      "id": "C13",
+      "page": "/registry/reach/",
+      "text": "The second line of each row is the name as the registry has it, and some names there are cut short. The ProCare pharmacies are counted as CVS Health’s, a judgment explained in Whose pharmacies?",
+      "source": "src/data/registry/reach.json (large.name); src/pages/writing/whose-pharmacies/index.astro",
+      "check": "Very many names in the export are exactly 40 characters long, and several of the 27 stop there in the middle of a word. The article gives the count with and without ProCare."
+    },
+    {
+      "id": "C14",
+      "page": "/registry/reach/",
+      "text": "The share of arrangements inside the site’s state fell from 86% on 1 January 2017 to 61% on 21 December 2026. With insurer-owned pharmacies left out, it went from 91% to 81%.",
+      "source": "src/data/registry/reach.json (years, states)",
+      "check": "38,811 of 44,963 is 86.3% and 140,458 of 232,040 is 60.5%. Without insurer-owned pharmacies 90.8% and 80.8%. The yearly totals agree with the monthly history the site had before, to within one in 2,000 (tests/reach.test.ts)."
+    },
+    {
+      "id": "C15",
+      "page": "/registry/reach/",
+      "text": "That a few pharmacies hold half of what crosses a state line is not new. It took between 19 and 26 of them on each 1 January.",
+      "source": "src/data/registry/reach.json (years.half)",
+      "check": "23, 19, 19, 20, 23, 25, 24, 26, 26 and 26 for 2017 to 2026."
+    },
+    {
+      "id": "C16",
+      "page": "/registry/reach/",
+      "text": "Earlier days are counted from the dates in the registry’s records as they stand now. Only from January 2017 does the registry list both the contracts that ended and the sites that left, so the count starts there. Records HRSA removed outright are missing. In the years checked, a count like this came out 2.5% to at least 6.6% below the counts published at the time.",
+      "source": "README.md of https://github.com/WillBerchtold/clinx-340b-registry (The history before the daily record); src/pages/registry/index.astro (ENDED_ARRANGEMENTS_FROM, ENDED_ENTITIES_FROM)",
+      "check": "The README gives 2.5 to at least 6.6% lower for the years checked, which are 2016, 2017 and 2021 to 2026. In the registry of 21 December 2026 the ended contracts start in October 2016, with one stray date before it, and the sites that left start in January 2017."
+    },
+    {
+      "id": "C17",
+      "page": "/registry/reach/",
+      "text": "Leave insurer-owned pharmacies out, and more than half of the arrangements stay inside the state in 49 of the 50 states. The exception is Alaska, at 48%. In the District of Columbia it is 40%, and another 36% are in Maryland or Virginia.",
+      "source": "src/data/registry/reach.json (states AK, DC)",
+      "check": "Alaska 48.4%. The District 40.1% inside and 36% in the two states that border it, Maryland and Virginia."
+    },
+    {
+      "id": "C18",
+      "page": "/registry/reach/",
+      "text": "A low share inside a state is not a sign of misuse. A small state with a city across its border, or a state with few pharmacies, can have more of its contract pharmacies over a line.",
+      "source": "ClinX's statement",
+      "check": "It says what the figures cannot show. No state is named."
+    },
+    {
+      "id": "C19",
+      "page": "/registry/reach/",
+      "text": "The table gives counts, not shares, for places with fewer than 100 arrangements: Northern Mariana Islands and U.S. Virgin Islands. Alaska, Hawaii and the territories border no state. A territory with no arrangement in force is not listed. Shares are rounded, so a row can add up to 99% or 101%. Oklahoma’s 50% is just under half.",
+      "source": "src/data/registry/reach.json (states MP, VI)",
+      "check": "7 and 12 arrangements. Puerto Rico has 162. Guam and American Samoa have sites in the registry and no arrangement in force, so they are not in the file. Oklahoma is at 49.9%; Iowa and North Dakota also print as 50% and are over half (tests/reach.test.ts)."
+    },
+    {
+      "id": "C20",
+      "page": "/registry/reach/",
+      "text": "22 states have a law on what drug makers may do about contract pharmacies. We read each for one thing: does its text say where the pharmacy is? In their own text, three speak of pharmacies outside the state: Hawaii, Illinois and South Dakota. Louisiana and West Virginia do so through a definition they point to. Five tie the arrangement to the state in some way, six say any place the hospital or clinic authorizes, and eight do not say. Some laws do more than one of these. Each is listed once, by its most direct words about place.",
+      "source": "src/data/registry/reach-laws.json, read by hand from the saved text of each law; the definitions at the addresses in the rows (definition.url); src/data/dataset/state-laws.csv (kinds)",
+      "check": "23 laws of the table carry the kind contract-pharmacy, in 22 states; Utah's 2025 act was rewritten by its 2026 act, which stands for the state. 3, 5, 6 and 8 add up to 22 (tests/reach.test.ts). Every quotation was found word for word in the saved text. Louisiana’s R.S. 37:1164(38) and W. Va. Code 30-5-4 were read on the states’ own sites on 22 December 2026: each covers “any place outside of this state” that serves residents."
+    },
+    {
+      "id": "C21",
+      "page": "/registry/reach/",
+      "text": "The figure does not explain the law, and the law does not explain the figure. They stand side by side so that a reader can see how many contracts the wording could matter to.",
+      "source": "ClinX's statement",
+      "check": "The page draws no line from a law to a share."
+    },
+    {
+      "id": "C22",
+      "page": "/registry/reach/",
+      "text": "Where a law does not say, we do not say either. Ten of the 22 take the meaning of “pharmacy” from another section of the state’s code. We read five of those sections. Louisiana’s and West Virginia’s take in pharmacies elsewhere that dispense to the state’s residents. Hawaii’s, Missouri’s and Rhode Island’s say nothing of inside or outside the state. We have not read the other five, for Arkansas, Colorado, Illinois, Mississippi and Washington, and they may settle it.",
+      "source": "src/data/registry/reach-laws.json, read by hand from the saved text of each law (defined_at, definition)",
+      "check": "Each of the 22 saved texts was searched for a definition of pharmacy kept elsewhere: ten have one, and the row names the section (tests/reach.test.ts). HRS 461-1, R.S. 37:1164(38), RSMo 338.210, R.I. Gen. Laws 5-19.1-2 and W. Va. Code 30-5-4 were read on the states’ own sites on 22 December 2026."
+    },
+    {
+      "id": "C23",
+      "page": "/registry/reach/",
+      "text": "Oklahoma’s law also sets a distance. A hospital or clinic there “shall contract with any willing pharmacy upon mutually agreeable terms within a fifteen-mile radius” of its location (36 O.S. 5403(C)).",
+      "source": "The saved text of HB 2048 (2025), section 4, new section 5403 of Title 36, subsection C",
+      "check": "“A 340B entity shall contract with any willing pharmacy upon mutually agreeable terms within a fifteen-mile radius of the 340B entity's location.”"
+    },
+    {
+      "id": "C24",
+      "page": "/registry/reach/",
+      "text": "This is a reading of the texts, not legal advice. Court rulings are not covered.",
+      "source": "ClinX's statement",
+      "check": "Only the saved texts of the laws and five definitions on the states’ own sites were read for this page, on 22 December 2026."
+    },
+    {
+      "id": "C25",
+      "page": "/registry/reach/",
+      "text": "How much is dispensed. A registered contract may fill thousands of prescriptions or none. The registry has no prescriptions and no dollars.",
+      "source": "The fields of the registry's export (the public registry history)",
+      "check": "The export has names, addresses, IDs and dates."
+    },
+    {
+      "id": "C26",
+      "page": "/registry/reach/",
+      "text": "Whether a site has its own pharmacy. Only outside pharmacies under contract are counted, so the 818 sites with none in their state may still have one in the building.",
+      "source": "src/data/registry/reach.json (filers)",
+      "check": "818 sites, as in the second finding. The count is of contract pharmacy arrangements only."
+    },
+    {
+      "id": "C27",
+      "page": "/registry/reach/",
+      "text": "One 340B ID. A hospital or a health center has one for each place it registered, so one organization can be many sites. By organization, 10,819 of 11,591 have a contract pharmacy in the state of at least one site that uses it.",
+      "source": "src/data/registry/reach.json (organizations)",
+      "check": "11,591 less the 772 with none is 10,819. Sites are joined to an organization by the registry's own parent number."
+    },
+    {
+      "id": "C28",
+      "page": "/registry/reach/",
+      "text": "The two states share a border on land or across a river. States that meet only at a corner or across a lake do not count.",
+      "source": "scripts/registry-reach.mjs (BORDERS)",
+      "check": "tests/reach.test.ts keeps its own list of neighbors and gets the same count for the country and for each state."
+    },
+    {
+      "id": "C29",
+      "page": "/registry/reach/",
+      "text": "A few sites list the same pharmacy more than once with different dates. Each listing in force is counted, as on the registry history page.",
+      "source": "scripts/registry-reach.mjs",
+      "check": "44 of the 232,040 are a second listing of the same site and pharmacy."
+    },
+    {
+      "id": "C30",
+      "page": "/registry/reach/",
+      "text": "This count was made for 21 December 2026 and does not update by itself. HRSA posts the registry each day and ClinX keeps a public record of each day, so anyone can rebuild this one and run the same count.",
+      "source": "https://github.com/WillBerchtold/clinx-340b-registry; scripts/registry-reach.mjs",
+      "check": "The day was rebuilt from the public base and the daily changes, each with a check, and the file's SHA-256 is in src/data/registry/reach.json (source_sha256). scripts/README.md gives the steps; no scheduled job runs them."
+    },
+    {
+      "id": "C31",
+      "page": "/registry/reach/",
+      "text": "The texts were last checked against the official pages on 17 December 2026.",
+      "source": "src/lib/laws.ts (textChecked)",
+      "check": "All 22 laws of the table have that one date."
+    },
+    {
+      "id": "C32",
+      "page": "/registry/reach/",
+      "text": "Where the patients live. A pharmacy three states away may mail a drug to a patient next door to the clinic.",
+      "source": "The fields of the registry's export",
+      "check": "There is no field for a patient."
+    },
+    {
+      "id": "C33",
+      "page": "/registry/reach/",
+      "text": "Who owns a pharmacy. ClinX matched owners by name or address line, and one can be missed.",
+      "source": "scripts/registry-reach.mjs (OWNERS)",
+      "check": "The match is a list of words in the pharmacy's name and address lines."
+    },
+    {
+      "id": "C34",
+      "page": "/registry/reach/",
+      "text": "The contract began on or before 21 December 2026 and had not ended, and the site had not left the program.",
+      "source": "scripts/registry-reach.mjs",
+      "check": "The rule of the registry history: begun by the day, and neither the contract nor the site ended by it."
+    },
+    {
+      "id": "C35",
+      "page": "/registry/reach/",
+      "text": "The state in the pharmacy’s address is the state in the site’s street address.",
+      "source": "scripts/registry-reach.mjs",
+      "check": "The two state codes are compared. The mailing and shipping addresses are not used."
+    },
+    {
+      "id": "C36",
+      "page": "/registry/reach/",
+      "text": "The registry history page counts the first day of each month, so its latest total differs a little from this one.",
+      "source": "src/data/registry/history.json",
+      "check": "Its last point is November 2026; this page counts 21 December 2026."
+    },
+    {
+      "id": "C37",
+      "page": "/registry/reach/",
+      "text": "One row for each of the 54 places: arrangements by distance band, insurer-owned pharmacies, sites, and the words of its law on place.",
+      "source": "src/pages/data/340b-pharmacy-reach.csv.ts",
+      "check": "54 rows under the header, 22 of them with a law (tests/reach.test.ts)."
+    },
+    {
+      "id": "C38",
+      "page": "/registry/reach/",
+      "text": "A pharmacy that ships can fill prescriptions for clinics in many states from one building, and the registry lists it at that building’s address. The registry shows the contract. It does not show who chose the pharmacy: the clinic, the patient or the patient’s insurer.",
+      "source": "The fields of the registry’s export",
+      "check": "The export has one address for each pharmacy and no field for the reason or the choice."
+    },
+    {
+      "id": "C39",
+      "page": "/registry/reach/",
+      "text": "Nearly all new contracts begin on the first day of a quarter. 12,617 more are registered to begin on 1 January 2027, and the registry already ends 428 of those by that day.",
+      "source": "src/data/registry/reach.json (next, starts)",
+      "check": "85,363 of the 86,580 arrangements that begin on or after 1 January 2025 begin on the first day of a quarter, 98.6%. Of the 12,617, 12,189 have no end date and 428 have one on or before 1 January 2027. tests/reach.test.ts holds the three numbers."
+    },
+    {
+      "id": "C40",
+      "page": "/registry/reach/",
+      "text": "Where a drug was filled or sent. The registry gives one listed address for each pharmacy. A company can fill or ship from another building.",
+      "source": "The fields of the registry’s export",
+      "check": "A contract pharmacy has one address in the export and no second one for where it fills or ships."
+    },
+    {
+      "id": "C41",
+      "page": "/registry/reach/",
+      "text": "The words quoted for Maine and South Dakota stand in a second official text, linked here.",
+      "source": "src/data/dataset/state-laws.csv (more_url); src/data/registry/reach-laws.json (in_more)",
+      "check": "Each quotation was looked for in both saved texts of its law. Only these two are missing from the first: 24-A M.R.S. 7753 and section 2 of SL 2025, ch. 198 are in the second."
+    },
+    {
+      "id": "C42",
+      "page": "/registry/reach/",
+      "text": "“any place within or outside this state, licensed by the State Board of Pharmacy, where drugs are dispensed, and pharmaceutical care is provided to residents of this state”",
+      "source": "src/data/registry/reach-laws.json, read by hand from the saved text of each law (sd-2025-sb154)",
+      "check": "The whole definition, word for word from section 2 of the act. Its condition, a state license and residents of the state, is in the quotation."
+    },
+    {
+      "id": "C43",
+      "page": "/registry/reach/",
+      "text": "This is the definition of a pharmacy. The act also protects delivery to “a location that is authorized to receive the drug by a 340B entity or pharmacy”.",
+      "source": "src/data/registry/reach-laws.json, read by hand from the saved text of each law (sd-2025-sb154)",
+      "check": "Word for word from section 3 of the act."
+    },
+    {
+      "id": "C44",
+      "page": "/registry/reach/",
+      "text": "This is half of the definition of a contract pharmacy. The other half is a pharmacy in Illinois. Section 15(b) also bars limits on the “number, location, ownership, or type” of these pharmacies.",
+      "source": "src/data/registry/reach-laws.json, read by hand from the saved text of each law (il-2026-hb2371)",
+      "check": "Section 10 has both halves. Section 15(b): “including restrictions relating to the number, location, ownership, or type of 340B contract pharmacy”."
+    },
+    {
+      "id": "C45",
+      "page": "/registry/reach/",
+      "text": "The words place the patients in the state. They do not place the pharmacy. The definition of a pharmacy it points to also covers places outside the state that serve its residents (R.S. 37:1164(38)).",
+      "source": "src/data/registry/reach-laws.json, read by hand from the saved text of each law (la-2023-hb548); https://legis.la.gov/legis/Law.aspx?d=93075",
+      "check": "R.S. 37:1164(38), read 22 December 2026: “any place outside of this state where drugs are dispensed and pharmacy primary care is provided to residents of this state”."
+    },
+    {
+      "id": "C46",
+      "page": "/registry/reach/",
+      "text": "The definition of a pharmacy it points to also covers places outside the state that serve its residents (W. Va. Code 30-5-4).",
+      "source": "src/data/registry/reach-laws.json, read by hand from the saved text of each law (wv-2024-sb325); https://code.wvlegislature.gov/30-5-4/",
+      "check": "W. Va. Code 30-5-4, read 22 December 2026: “any place outside of this state where drugs are dispensed and pharmacist care is provided to residents of this state”."
+    },
+    {
+      "id": "C47",
+      "page": "/registry/reach/",
+      "text": "“In this state” can go with the pharmacy, the covered entity or the dispensing, and we do not pick one.",
+      "source": "src/data/registry/reach-laws.json, read by hand from the saved text of each law (or-2025-hb2385); src/data/dataset/state-laws.csv (summary)",
+      "check": "The act: “to receive and dispense 340B drugs on behalf of the covered entity in this state”. The laws table's summary gives the same words (tests/reach.test.ts)."
+    }
+  ]
+}

@@ -1,0 +1,396 @@
+{
+  "template": "reporters/index",
+  "covers": [
+    "/reporters/"
+  ],
+  "pages": [
+    "/reporters/"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "page": "/reporters/",
+      "text": "ClinX is a free public site. It copies public records on health centers and on 340B, the federal program that lets some hospitals and clinics buy drugs at a discount, into open tables. It also reads the contracts, court papers and laws on AI in healthcare. Each figure links to the page that shows its source or its sum.",
+      "source": "/data/; /about/; /ai/; /sponsors/; /scorecard/oh/money/",
+      "check": "The Data page lists the open tables; /about/ (claims row C47) says what the AI pages set out; /sponsors/ says the site is free to use. The words for 340B are those of the head of /scorecard/oh/money/. Each fact links to the page that works it out, and each figure in the state table to the list it counts."
+    },
+    {
+      "id": "C2",
+      "page": "/reporters/",
+      "text": "One fact for each beat. Each is counted again whenever the site is built, and the day under it is the day its source was read.",
+      "source": "src/lib/reporters.ts (reporterFacts)",
+      "check": "The four facts are worked out by functions at build time, and no figure is typed on the page (tests/reporters.test.ts). Each date is the reading or retrieval day of its data file."
+    },
+    {
+      "id": "C3",
+      "page": "/reporters/",
+      "text": "makers of AI note-takers promise, in the public terms ClinX read, to defend a clinic or pay for it if a patient sues over a wrong note. Five makers’ terms do not address it. The other four limit their promise to claims of copying, or leave AI products out of it. A clinic’s own contract may differ, and a gap in the terms does not settle who pays.",
+      "source": "src/lib/ai-who-pays.ts (CLAIMS, OWED, OWED_MORE); src/lib/ai-labels/*.ts (rechecked)",
+      "check": "The nine makers’ answers on what they cover: five none or not addressed, one that takes the AI products out of its promise, three that promise only for claims of a copied patent, copyright or secret. The build stops if that split changes. Read again on 17 and 18 December 2026. The last sentence is the note on /ai/who-pays/. tests/reporters.test.ts counts it a second time from the files, with none of the functions the page uses."
+    },
+    {
+      "id": "C4",
+      "page": "/reporters/",
+      "text": "of the $7.03 billion left from 340B payments after drug costs came in on drugs given in a clinic or infusion room, at 184 of the 239 hospitals and clinics that filed a 340B report with Ohio for 2025. Cleveland Clinic Hospital holds 40.3% of that money; without it the share is 56.1%. The filers estimated 62.1% of the payments for those drugs. What is left still has to cover staff, fees and care, so it is not profit.",
+      "source": "src/data/dataset/line_items.csv and src/data/ohio-accounting/answers.csv, through src/lib/ohio-ways.ts and src/lib/ohio-accounting.ts (estimates)",
+      "check": "68.5% at the 184 of 239 filers with a table that holds both a cost and payments; the same figures as the first two findings of /scorecard/oh/money/. The hospital is named because its share of the money moves the result: 40.3% is the total less the total without it, over the total. The last sentence is the reason on /methods/#ohio-money. tests/ohio-recount.ts adds the cells again, and tests/reporters.test.ts compares the total, the three shares and the estimates."
+    },
+    {
+      "id": "C5",
+      "page": "/reporters/",
+      "text": "fewer patients with no insurance in 2025 than in 2024, at the 1,276 health centers whose reports show the number for both years: 5,600,510, against 5,817,611. Someone who got insurance leaves this count and may still be a patient.",
+      "source": "src/lib/hc-patients.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 3B line 8 column d; Table 4 line 7)",
+      "check": "−3.7%, children and adults together, the same function as on /health-centers/patients/, whose own caution the last sentence is. The build stops if it turns. tests/reporters.test.ts counts it a second time from the files, with none of the functions the page uses."
+    },
+    {
+      "id": "C6",
+      "page": "/reporters/",
+      "text": "states have a law that limits what a drug maker may do about 340B drugs at contract pharmacies. In 37 states a law limits what an insurer or a pharmacy benefit manager may do about 340B drugs. Court rulings on these laws are not covered here.",
+      "source": "src/data/dataset/340b-state-laws.json (laws; state, kinds); src/components/LawsRely.astro",
+      "check": "States with at least one law of the kind contract-pharmacy: 22; payer-nondiscrimination: 37. A law can hold both kinds. The last sentence is the caution on the page it opens. tests/reporters.test.ts counts it a second time from the files, with none of the functions the page uses."
+    },
+    {
+      "id": "C7",
+      "page": "/reporters/",
+      "text": "What contracts, court papers and insurance rules say about who carries the loss.",
+      "source": "/ai/who-pays/",
+      "check": "The parts of that page: what nine contracts say, the court cases, the insurance rules."
+    },
+    {
+      "id": "C8",
+      "page": "/reporters/",
+      "text": "Public terms and trials of nine AI note-takers, each read in the same form.",
+      "source": "src/lib/ai-labels/*.ts",
+      "check": "Nine labels, one type (src/lib/ai-labels.ts)."
+    },
+    {
+      "id": "C9",
+      "page": "/reporters/",
+      "text": "Ohio, filer by filer: payments at own pharmacies, at contract pharmacies and in the clinic.",
+      "source": "/scorecard/oh/money/",
+      "check": "The three ways of that page’s table."
+    },
+    {
+      "id": "C10",
+      "page": "/reporters/",
+      "text": "What each Ohio filer answered when the state asked for an accounting.",
+      "source": "/scorecard/oh/accounting/",
+      "check": "The page sorts the answer of every filer."
+    },
+    {
+      "id": "C11",
+      "page": "/reporters/",
+      "text": "Contract pharmacies in the federal registry, month by month since 2010.",
+      "source": "/registry/",
+      "check": "The registry series starts in 2010, one count for each month."
+    },
+    {
+      "id": "C12",
+      "page": "/reporters/",
+      "text": "When it can start to cost coverage in each state, and the adult Medicaid patients at every health center.",
+      "source": "/health-centers/work-rule/",
+      "check": "The state table and the health center tables of that page."
+    },
+    {
+      "id": "C13",
+      "page": "/reporters/",
+      "text": "What each health center drew, and the pandemic money that is running out.",
+      "source": "/health-centers/federal-grants/",
+      "check": "The two parts of that page."
+    },
+    {
+      "id": "C14",
+      "page": "/reporters/",
+      "text": "Which electronic record system each one names, and where the answer changed.",
+      "source": "/health-centers/record-systems/",
+      "check": "The two parts of that page."
+    },
+    {
+      "id": "C15",
+      "page": "/reporters/",
+      "text": "Every 340B law ClinX lists, by state and by kind, with its official text.",
+      "source": "/laws/",
+      "check": "Each law has a link to its official text."
+    },
+    {
+      "id": "C16",
+      "page": "/reporters/",
+      "text": "Bills in Congress and the states that name 340B, with the latest step of each.",
+      "source": "/bills/",
+      "check": "Each bill has its latest step and that step’s day."
+    },
+    {
+      "id": "C17",
+      "page": "/reporters/",
+      "text": "When hospitals and clinics must file, and what each law says about a late report.",
+      "source": "/scorecard/reporting-laws/",
+      "check": "The columns of that page’s table."
+    },
+    {
+      "id": "C18",
+      "page": "/reporters/",
+      "text": "Hearings, bill steps and federal deadlines, in date order.",
+      "source": "/calendar/",
+      "check": "The kinds of entry the calendar holds."
+    },
+    {
+      "id": "C19",
+      "page": "/reporters/",
+      "text": "Which health centers reported patients from it, how many, and by which insurance.",
+      "source": "/health-centers/zip-codes/",
+      "check": "The columns of that page’s table, from the health centers’ yearly reports."
+    },
+    {
+      "id": "C20",
+      "page": "/reporters/",
+      "text": "Its yearly reports to HRSA: patients, services, staff, costs and revenue.",
+      "source": "/health-centers/records/",
+      "check": "The tables on a health center’s own page."
+    },
+    {
+      "id": "C21",
+      "page": "/reporters/",
+      "text": "How many sites a health center lists, and how many of its clinics list more than 40 hours a week.",
+      "source": "/health-centers/sites/centers/",
+      "check": "The columns of that page’s table."
+    },
+    {
+      "id": "C22",
+      "page": "/reporters/",
+      "text": "Where the state posts each filer’s own:",
+      "source": "src/lib/states.ts (statesInGroup, own-reports)",
+      "check": "The states of the first group of /scorecard/, by name. The build stops if fewer than two are left."
+    },
+    {
+      "id": "C23",
+      "page": "/reporters/",
+      "text": "States publish different parts of their 340B reports, so their figures are not directly comparable and are not added up across states.",
+      "source": "/methods/#not-comparable",
+      "check": "The same rule as on Methods."
+    },
+    {
+      "id": "C24",
+      "page": "/reporters/",
+      "text": "It is not profit, and it is not the 340B discount. In Ohio, 37.8% of the payments behind it are the filers’ own estimates, which the form allows.",
+      "source": "/methods/#ohio-money; src/lib/ohio-accounting.ts (estimates)",
+      "check": "The share of all payments that filers marked as estimated, the same function and figure as on /scorecard/oh/money/."
+    },
+    {
+      "id": "C25",
+      "page": "/reporters/",
+      "text": "The federal registry records registrations. It holds no prescriptions, no patients, no prices and no money. An arrangement is not a pharmacy either: one pharmacy can have many.",
+      "source": "/writing/whose-pharmacies/#cannot-say",
+      "check": "The same limits as in that piece: an arrangement is one registered pair of a 340B entity and a pharmacy."
+    },
+    {
+      "id": "C26",
+      "page": "/reporters/",
+      "text": "HRSA withholds some small counts, and ClinX withholds a published count of patients from 1 to 15. A blank is not a zero.",
+      "source": "/methods/#health-centers-records",
+      "check": "Methods (claims row C132): in a column that counts patients, a published whole number from 1 to 15 is withheld."
+    },
+    {
+      "id": "C27",
+      "page": "/reporters/",
+      "text": "The work rule covers fewer people than the reports count: the counts take in 18-year-olds and people 65 and older. ClinX makes no forecast.",
+      "source": "/health-centers/work-rule/#count",
+      "check": "That page’s own limit: the count is every Medicaid patient aged 18 or older, so it holds 18-year-olds and people 65 or older, and it is not a forecast."
+    },
+    {
+      "id": "C28",
+      "page": "/reporters/",
+      "text": "A label says what the documents said on the days they were read. A contract a clinic negotiated may differ.",
+      "source": "/methods/#ai-labels-claims",
+      "check": "The same limit as on Methods (claims row C157)."
+    },
+    {
+      "id": "C29",
+      "page": "/reporters/",
+      "text": "use it in any story or chart, with credit. The code is under the MIT license. The filings and files themselves are public records of the agency that published them.",
+      "source": "LICENSE; /terms/; /data/",
+      "check": "CC BY 4.0 for the data, MIT for the code. /terms/ says the official files are public records of the agencies that published them."
+    },
+    {
+      "id": "C30",
+      "page": "/reporters/",
+      "text": "Source: ClinX analysis of 340B workbooks filed with the Ohio Department of Health for 2025, clinx.org/scorecard/oh/money/",
+      "source": "/scorecard/oh/money/; src/data/dataset/filings.csv",
+      "check": "The sum is ClinX’s, the records are the filers’ workbooks for the agency and the year, and the page holds the figure."
+    },
+    {
+      "id": "C31",
+      "page": "/reporters/",
+      "text": "A health center’s yearly report, and a filer’s 340B report, each have a page of their own.",
+      "source": "/health-centers/records/; /scorecard/",
+      "check": "One page for each health center and for each filing, both built from the data."
+    },
+    {
+      "id": "C32",
+      "page": "/reporters/",
+      "text": "Most can be downloaded as CSV files from the Data page, each with the day it was made and what its columns hold.",
+      "source": "/data/",
+      "check": "The Data page lists the files with their dates and columns."
+    },
+    {
+      "id": "C33",
+      "page": "/reporters/",
+      "text": "ClinX is built by Will Berchtold, alongside his work in community health. He works at a New England community health center. Health centers can buy drugs at 340B prices, and their public reports are shown here, so his field has a stake in these figures. ClinX is his own project. It is not connected to a workplace and does not speak for it.",
+      "source": "/about/; /scorecard/",
+      "check": "The words of About (claims rows C15 and C19). Health centers are among the filers of the 340B reports on the Scorecard."
+    },
+    {
+      "id": "C34",
+      "page": "/reporters/",
+      "text": "Separately, he designed and built ReferralFinderX , a free, open-source directory for referral teams.",
+      "source": "/about/",
+      "check": "The words of About."
+    },
+    {
+      "id": "C35",
+      "page": "/reporters/",
+      "text": "ClinX is free to use and has no ads. It takes sponsorship, by card or through GitHub Sponsors. It does not accept sponsorship from drug makers, pharmacy benefit managers, contract pharmacies, or others with a direct financial stake in 340B figures. No sponsor sees, shapes, reviews or approves any data, wording or method before it is published.",
+      "source": "/sponsors/",
+      "check": "The words of Sponsors: its head and its two ways to give, and claims rows C6 and C7."
+    },
+    {
+      "id": "C36",
+      "page": "/reporters/",
+      "text": "The form and the address reach the same inbox.",
+      "source": "src/lib/site.ts (CONTACT_EMAIL)",
+      "check": "Both go to CONTACT_EMAIL, as on /contact/."
+    },
+    {
+      "id": "C37",
+      "page": "/reporters/",
+      "text": "A confirmed correction is made on the page and listed, dated, in",
+      "source": "/corrections/",
+      "check": "The rule of the log, as on /about/ (claims row C17)."
+    },
+    {
+      "id": "C38",
+      "page": "/reporters/",
+      "text": "How many 340B laws, 340B bills and health centers are listed for each, and when Medicaid’s work rule can start to cost people coverage there. The list includes three independent nations in HRSA’s files: Micronesia, the Marshall Islands and Palau.",
+      "source": "src/lib/reporters.ts (stateRows): src/data/dataset/340b-state-laws.json; src/data/bills/340b-bills.json; src/data/health-centers/records/health-centers.csv; src/data/health-centers/work-rule/status.json; src/lib/state-map.ts",
+      "check": "59 rows. The columns add up to all state laws, all state bills and all health centers in HRSA’s file for 2025, and each link is a page the state has (tests/reporters.test.ts). The three nations are the freely associated states of the site’s map."
+    },
+    {
+      "id": "C39",
+      "page": "/reporters/",
+      "text": "How many contract pharmacy arrangements are at the mail and specialty pharmacies of companies that also own a pharmacy benefit manager or an insurer.",
+      "source": "/writing/whose-pharmacies/",
+      "check": "The piece counts the mail, specialty and infusion pharmacies of those companies, by pharmacy name. Its retail stores are not in the count."
+    },
+    {
+      "id": "C40",
+      "page": "/reporters/",
+      "text": "Which groups of patients grew and which shrank: by insurance, children, agricultural workers and more.",
+      "source": "/health-centers/patients/",
+      "check": "The groups of that page’s table, from the largest rise to the largest fall."
+    },
+    {
+      "id": "C41",
+      "page": "/reporters/",
+      "text": "“This covers the hospitals and clinics that filed in Ohio for 2025.”",
+      "source": "/scorecard/oh/",
+      "check": "The workbooks on the Ohio page are for 2025."
+    },
+    {
+      "id": "C42",
+      "page": "/reporters/",
+      "text": "“This is what was left after drug costs, before staff, fees and care.”",
+      "source": "/methods/#ohio-money",
+      "check": "What the figure is, as on Methods."
+    },
+    {
+      "id": "C43",
+      "page": "/reporters/",
+      "text": "“The pharmacy is registered as a 340B contract pharmacy.”",
+      "source": "/writing/whose-pharmacies/#cannot-say",
+      "check": "All that the registry records."
+    },
+    {
+      "id": "C44",
+      "page": "/reporters/",
+      "text": "“No count is shown for this group.”",
+      "source": "/methods/#health-centers-records",
+      "check": "True of any blank, whatever its reason."
+    },
+    {
+      "id": "C45",
+      "page": "/reporters/",
+      "text": "“Health centers reported this many adult Medicaid patients in 2025.”",
+      "source": "/health-centers/work-rule/#count",
+      "check": "What that page’s count holds; the year is the latest file’s."
+    },
+    {
+      "id": "C46",
+      "page": "/reporters/",
+      "text": "“The maker’s public terms said this on the day they were read.”",
+      "source": "/methods/#ai-labels-claims",
+      "check": "The limit on Methods, as a sentence to print."
+    },
+    {
+      "id": "C47",
+      "page": "/reporters/",
+      "text": "For a figure exactly as filed, name the filer and the agency. A figure marked “Calculated by ClinX” is ClinX’s sum and not the agency’s, so credit ClinX and name the records.",
+      "source": "/methods/; STANDARD.md (KFindings)",
+      "check": "The mark stands on every figure ClinX worked out."
+    },
+    {
+      "id": "C48",
+      "page": "/reporters/",
+      "text": "ClinX is built with AI from Anthropic and others. It takes no money from any company named on its AI pages.",
+      "source": "/ai/; /ai/who-pays/",
+      "check": "The words of those two pages."
+    },
+    {
+      "id": "C49",
+      "page": "/reporters/",
+      "text": "State laws on 340B that ClinX has read and lists, as of 17 December 2026. Some were found and left out; the State laws page gives the reasons",
+      "source": "/laws/; src/data/dataset/340b-state-laws.json; public/data/state-laws-not-listed.csv",
+      "check": "The latest reading day in the laws table. The State laws page links the not-listed file, which gives each reason."
+    },
+    {
+      "id": "C50",
+      "page": "/reporters/",
+      "text": "whether or not they became law. Some only mention it",
+      "source": "/bills/; src/data/bills/340b-bills.json",
+      "check": "The scope of the bills table, sessions from 2025 on. The Bills page counts the state bills that only name 340B in passing."
+    },
+    {
+      "id": "C51",
+      "page": "/reporters/",
+      "text": "Health centers in HRSA’s file of 2025 reports, retrieved",
+      "source": "src/data/health-centers/records/health-centers.csv (year)",
+      "check": "One row for each health center in the file for 2025, by the state it lists: the count of the work rule pages. The state’s records page says how many of its list are only in the files of earlier years."
+    },
+    {
+      "id": "C52",
+      "page": "/reporters/",
+      "text": "From when a person can be refused or lose Medicaid over the work rule, checked",
+      "source": "src/lib/hc-work-rule.ts (bites, checkedDay)",
+      "check": "The same dates as on the work rule pages, with the day they were checked."
+    },
+    {
+      "id": "C53",
+      "page": "/reporters/",
+      "text": "“Met by income on file”: the rule reaches only members of a waiver program, and the state says the income it has on file shows they meet it",
+      "source": "/health-centers/work-rule/tn/",
+      "check": "The words of that page, from the state’s own."
+    },
+    {
+      "id": "C54",
+      "page": "/reporters/",
+      "text": "State totals for groups of hospitals, beside the 13 things the law has each hospital report.",
+      "source": "/scorecard/in/",
+      "check": "The page sets the 13 items of the act beside the public report, whose figures are totals for groups of hospitals."
+    },
+    {
+      "id": "C55",
+      "page": "/reporters/",
+      "text": "Arrangements by state: with a pharmacy near the clinic, elsewhere in its state, or across a state line.",
+      "source": "/registry/reach/",
+      "check": "The page's four groups: same ZIP code area, elsewhere in the state, a state next door, farther. The last two are across a state line."
+    }
+  ]
+}

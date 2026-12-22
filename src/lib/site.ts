@@ -114,6 +114,8 @@ export const CLEANER_COPY_ARTICLE_TITLE = 'Getting a clinic report ready for AI 
 export const CLEANER_COPY_ARTICLE_PUBLISHED = '2026-11-16';
 /** The tool that looks through a report for what would trip up a script or a pivot table. */
 export const FILE_CHECK = 'File Check';
+/** The tool that sorts the pages of a fax: splits, joins, turns, removes, and saves a TIFF as a PDF. */
+export const FAX_DESK = 'Fax Desk';
 /** The tool for designing a clinic's template week. The name is written here once. */
 export const SCHEDULE_DESIGNER = 'Schedule Designer';
 /** The version the standalone copy of the tool prints (scripts/standalone.mjs). Raise it when the tool changes in a way a person would notice. */
@@ -136,6 +138,7 @@ export const TOOL_LINKS: readonly NavLink[] = [
   { href: '/tools/schedule-designer/', label: SCHEDULE_DESIGNER, note: "A clinic's template week, saved as a workbook" },
   { href: '/tools/cleaner-copy/', label: CLEANER_COPY, note: 'A copy of a report with randomized values in the columns you choose' },
   { href: '/tools/file-check/', label: FILE_CHECK, note: 'What in a report will trip up a script or a pivot table' },
+  { href: '/tools/fax-desk/', label: FAX_DESK, note: 'One fax split into a file for each patient, or several files joined into one' },
 ];
 /** The article about what a workbook holds outside its cells, and the day it goes public. */
 export const WORKBOOK_ARTICLE_TITLE = 'What an Excel workbook carries besides its cells';

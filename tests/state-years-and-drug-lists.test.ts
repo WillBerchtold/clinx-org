@@ -5,7 +5,7 @@
  * form and not from the state's code, and that a changed row stops the build.
  */
 import { describe, expect, it } from 'vitest';
-import { buildDataset, buildDrugReportViews, buildEarlierReportViews, buildReportViews, buildTotalsViews, buildViews, drugReportViewFor, earlierReportViewFor, getDataset, hospitalNames, pdfHref, reportPath, reportViewFor } from '../src/lib/data';
+import { buildDataset, buildDrugReportViews, buildEarlierReportViews, buildGroupedTotalsViews, buildReportViews, buildTotalsViews, buildViews, drugReportViewFor, earlierReportViewFor, getDataset, hospitalNames, pdfHref, reportPath, reportViewFor } from '../src/lib/data';
 import { FORMS, anyFormSpec, drugListsFormSpec, formSpec, reportFormSpec, totalsFormSpec } from '../src/lib/forms';
 import { KNOWN_FORMS } from '../scripts/dataset-shape.mjs';
 import { STATE_REGISTRY } from '../src/lib/states';
@@ -38,12 +38,13 @@ describe('the forms the site reads', () => {
     expect([...KNOWN_FORMS].sort()).toEqual(Object.keys(FORMS).sort());
   });
 
-  it('gives each state one kind of page: Idaho totals, Maine drug lists, Minnesota a report of two years', () => {
+  it('gives each state one kind of page: Idaho totals, Indiana totals by group, Maine drug lists, Minnesota a report of two years', () => {
     expect(buildTotalsViews(data).map((v) => v.state)).toEqual(['ID']);
+    expect(buildGroupedTotalsViews(data).map((v) => v.state)).toEqual(['IN']);
     expect(buildDrugReportViews(data).map((v) => v.state)).toEqual(['ME']);
     expect(buildReportViews(data).map((v) => v.state)).toEqual(['MN']);
     expect(buildEarlierReportViews(data).map((v) => v.state)).toEqual(['MN']);
-    expect(buildViews(data).some((v) => ['ME', 'MN', 'ID'].includes(v.entity.state))).toBe(false);
+    expect(buildViews(data).some((v) => ['ME', 'MN', 'ID', 'IN'].includes(v.entity.state))).toBe(false);
   });
 });
 

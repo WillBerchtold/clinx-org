@@ -33,6 +33,7 @@ export const NO_START = ['/tools/*', '/writing/no-phi/*', '/writing/check-a-page
 export const NEVER_FETCHED = [
   '/tools/',
   '/tools',
+  '/tools/fax-desk/',
   '/tools/file-check/',
   '/tools/schedule-designer/',
   '/tools/schedule-designer/clinx-schedule-designer',
@@ -91,7 +92,7 @@ export const AHEAD_MARK = '[data-fetch-ahead]';
 export const BUDGET_DEFAULT = { kb: 70, requests: 9 };
 export const BUDGETS = {
   '/': { kb: 55, requests: 9 }, // main 60 KB, 8 files; this build 43 KB, 8 files
-  '/about/': { kb: 45, requests: 10 }, // main 29 KB, 7 files; this build 30 KB, 9 files; the menu and the footer gain a link with each new page (22 December 2026)
+  '/about/': { kb: 55, requests: 10 }, // 45 KB, 9 files, a third of it the menu and the footer, which gain a link with each new page (22 December 2026)
   '/ai/': { kb: 170, requests: 16 }, // the section's front page holds its answers, the grid of states and every source with no script
   '/ai/*/': { kb: 165, requests: 11 }, // the policy guide is one page so that it prints as one handout, sources and all, with no script: 151 KB; the investigation is 58 KB
   '/ai/*/*/': { kb: 90, requests: 10 }, // a tool's label holds the sentences of its contracts and its record, so none waits on a script (Greenway's 84 KB with nine contracts side by side and the corrections of 22 December 2026); the Texas answer 22 KB
@@ -101,7 +102,8 @@ export const BUDGETS = {
   '/calendar/*/': { kb: 160, requests: 10 }, // main 126 KB, 7 files; this build 126 KB, 9 files
   '/contact/': { kb: 28, requests: 9 }, // main 17 KB, 7 files; this build 17 KB, 8 files; the menu and the footer gain a link with each new page (22 December 2026)
   '/contact/*/': { kb: 25, requests: 8 }, // main 16 KB, 6 files; this build 16 KB, 7 files; the menu and the footer gain a link with each new page (22 December 2026)
-  '/data/': { kb: 200, requests: 10 }, // main 140 KB, 7 files; this build 141 KB, 9 files; every table to download is listed here, with its columns and its fingerprint
+  '/data/': { kb: 150, requests: 10 }, // 127 KB: every table to download is listed here, with its fingerprint; the data dictionary has its own page (22 December 2026)
+  '/data/dictionary/': { kb: 125, requests: 10 }, // 103 KB: every column of every file of the 340B dataset, read with no script (22 December 2026)
   '/data/*/': { kb: 45, requests: 10 }, // main 34 KB, 7 files; this build 34 KB, 9 files
   '/health-centers/': { kb: 58, requests: 8 }, // ten parts and the files behind each, 52 KB: each part adds a card and its downloads, about 3 KB (22 December 2026)
   '/health-centers/*/': { kb: 390, requests: 12 }, // the records index is the largest: 374 KB, 12 files, 57 KB as sent; each of its 1,377 names says whether its cost table is withheld, for the choice beside the search box
@@ -119,6 +121,8 @@ export const BUDGETS = {
   '/products/': { kb: 25, requests: 9 }, // main 15 KB, 6 files; this build 16 KB, 8 files; the menu and the footer gain a link with each new page (22 December 2026)
   '/rebate-pilot/': { kb: 50, requests: 9 }, // main 39 KB, 6 files; this build 40 KB, 8 files
   '/registry/': { kb: 750, requests: 9 }, // main 621 KB, 6 files; this build 621 KB, 8 files
+  '/reporters/': { kb: 105, requests: 12 }, // 89 KB, 11 files: a row of links for each of 59 states and territories, read with no script
+  '/registry/*/': { kb: 140, requests: 11 }, // 120 KB: five figures for each of 54 places, the 27 pharmacies and the words of 22 laws, read with no script; one page today, and a second page of this kind should be measured before it uses this
   '/scorecard/': { kb: 220, requests: 13 }, // main 167 KB, 10 files; this build 176 KB, 12 files
   '/scorecard/*/': { kb: 230, requests: 11 }, // main 184 KB, 7 files; this build 188 KB, 10 files
   '/scorecard/*/accounting/': { kb: 200, requests: 11 }, // 175 KB: a row for each filer with its own words, read with no script
@@ -126,12 +130,12 @@ export const BUDGETS = {
   '/scorecard/*/*/': { kb: 120, requests: 10 }, // main 93 KB, 7 files; this build 93 KB, 9 files
   '/scorecard/*/*/drugs/': { kb: 1150, requests: 12 }, // before the kit 926 KB, 8 files; on the kit 1048 KB, 11 files: the rows' filter, the sorting and the sum of the rows shown are three small scripts, not one
   '/scorecard/*/drugs/': { kb: 3050, requests: 11 }, // before the kit 2543 KB, 8 files; on the kit 2104 KB, 10 files, for the same reason
-  '/search/': { kb: 85, requests: 9 }, // 70 KB: its list of pages, read with no script, grows with every section
+  '/search/': { kb: 100, requests: 9 }, // 86 KB: its list of pages, read with no script, grows with every section and every new page (22 December 2026)
   '/sponsors/': { kb: 25, requests: 8 }, // main 16 KB, 5 files; this build 17 KB, 7 files; 20 KB now, because the menu and the footer gain a link with each page
   '/terms/': { kb: 35, requests: 8 }, // main 24 KB, 5 files; this build 25 KB, 7 files; the menu and the footer gain a link with each new page (22 December 2026)
-  '/tools/': { kb: 30, requests: 8 }, // main 16 KB, 5 files; this build 23 KB, 7 files
-  '/tools/*/': { kb: 40, requests: 10 }, // main 33 KB, 8 files; this build 33 KB, 9 files
-  '/writing/': { kb: 32, requests: 8 }, // main 20 KB, 5 files; this build 27 KB: the investigations stand first, each with its own line (22 December 2026)
+  '/tools/': { kb: 38, requests: 8 }, // main 16 KB, 5 files; this build 23 KB, 7 files; 32 KB with a fourth tool, whose card draws the pages of its sample
+  '/tools/*/': { kb: 48, requests: 10 }, // 40 KB, 9 files; the menu and the footer gain a link with each new page (22 December 2026)
+  '/writing/': { kb: 28, requests: 8 }, // main 20 KB, 5 files; this build 20 KB, 7 files; 27 KB with three more pieces: who pays when AI goes wrong, and the two on Ohio's 340B money (22 December 2026)
   '/writing/*/': { kb: 110, requests: 11 }, // main 83 KB, 8 files; this build 83 KB, 10 files
   '/writing/*/*/': { kb: 25, requests: 9 }, // main 17 KB, 7 files; this build 18 KB, 8 files
 };
@@ -315,9 +319,9 @@ export function pageRequests(html) {
   return found.size;
 }
 
-/** The ceiling for a page at this path: its section, with a star for each level under it. */
+/** The ceiling for a page at this path: its own, or that of its section, with a star for each level under it. */
 export function budgetFor(path) {
-  return BUDGETS[budgetKey(path, true)] ?? BUDGETS[budgetKey(path, false)] ?? BUDGET_DEFAULT;
+  return BUDGETS[path] ?? BUDGETS[budgetKey(path, true)] ?? BUDGETS[budgetKey(path, false)] ?? BUDGET_DEFAULT;
 }
 
 /**

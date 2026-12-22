@@ -18,7 +18,7 @@ export const SUKI: Label = {
     lead: { figure: 'Fees under the SOW', href: '#s7', say: 'Its terms of service limit each side’s direct damages to what the clinic paid “under the applicable SOW” (statement of work) in the 12 months before a claim. They do not say whether subscription fees count. Its services agreement of 1 December 2022 limits Suki’s liability only.' },
     beside: { title: 'Duties to cover each other are uncapped', href: '#s7', say: 'Also outside the limit: the clinic’s fees, confidentiality, and the license rules, which bind only the clinic.' },
     found: [
-      { figure: '31% against 20%', say: 'of notes held invented content: Suki’s, against notes doctors wrote from the same recordings. Every author has ties to Suki.', href: '#frontiers' },
+      { figure: '31% against 20%', say: 'of notes held invented content: Suki’s, against notes doctors wrote from the same recordings. Reviewers still preferred Suki’s notes, 47% to 39%. Every author has ties to Suki.', href: '#frontiers' },
     ],
   },
   record: {
@@ -30,7 +30,7 @@ export const SUKI: Label = {
     ],
     notified: NOTIFIED,
     rechecked: '2026-12-17',
-    log: [{ on: '2026-12-22', say: 'Corrected: Suki’s BAA points to the federal rule for reporting a breach: no unreasonable delay, and no later than 60 days after discovery. The terms say the BAA will permit the uses they set out, and those include training. And 3 smaller additions.' }, { on: '2026-12-18', say: 'Added what Suki’s business associate agreement says on breach reports, data use and return of data.' }],
+    log: [{ on: '2026-12-22', say: 'Read again. Suki’s BAA points to the federal rule for reporting a breach: no unreasonable delay, and no later than 60 days after discovery. The terms say the BAA will permit the uses they set out, and those include training.' }, { on: '2026-12-18', say: 'Added what Suki’s business associate agreement says on breach reports, data use and return of data.' }],
   },
   party: 'Your clinic',
   user: [
@@ -143,7 +143,7 @@ export const SUKI: Label = {
         cite: { label: 'Frontiers in Artificial Intelligence, October 2025', href: 'https://doi.org/10.3389/frai.2025.1691499' },
         says: [
           { lead: 'What it found.', text: 'Doctors who were not at the visits wrote notes from the same recordings. Reviewers found invented content in 31% of Suki’s notes and 20% of the doctors’. They rated overall quality 4.20 out of 5 for Suki and 4.25 for the doctors. Suki’s notes were more thorough and better organized; the doctors’ were rated more accurate, succinct and consistent. Reviewers still preferred Suki’s, 47% to 39%.' },
-          { lead: 'Keep in mind.', text: 'This was not a trial with patients. The recordings came from Suki’s own database. All the authors have ties to Suki, which helped pay the publication fees.' },
+          { lead: 'Keep in mind.', text: 'This was not a trial with patients. The recordings came from Suki’s own database. All the authors have ties to Suki, which helped pay the publication fees. The paper says the funder had no part in the study’s design, analysis or writing.' },
         ],
         quiet: 'We read the full paper on 17 December 2026.',
       },

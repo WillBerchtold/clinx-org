@@ -29,7 +29,7 @@ The [AI in Healthcare](https://clinx.org/ai/) section has labels for AI note-tak
 
 An AI assistant can read the laws, bills, notices and calendar as well, and the health centers files, at `clinx.org/mcp`. It only reads, and the site keeps no question it is asked.
 
-Six states are in the scorecard today: Rhode Island, Vermont, Minnesota (two years of its report), Idaho, Maine and Ohio (241 Excel workbooks, one for each covered entity). Each state has its own form, so the site never adds two states together or sets them side by side as if they were alike.
+Seven states are in the scorecard today: Rhode Island, Vermont, Minnesota (two years of its report), Idaho, Maine, Ohio (241 Excel workbooks from 239 hospitals and clinics) and Indiana (one report of totals for its hospitals). Each state has its own form, so the site never adds two states together or sets them side by side as if they were alike.
 
 ## Where the numbers come from
 

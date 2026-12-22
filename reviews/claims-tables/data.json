@@ -17,9 +17,9 @@
     {
       "id": "C2",
       "page": "/data/",
-      "text": "Anyone checking a filing, a bill or a health center table against its source, use this page to download the named file and match its SHA-256, and, for the 340B dataset, to read what each column means.",
+      "text": "Anyone checking a filing, a bill or a health center table against its source, use this page to download the named file and match its SHA-256.",
       "source": "ClinX's statement",
-      "check": "The reader the page is written for and what it is for. Every file has a download and a SHA-256 line; the data dictionary below is the 340B dataset's own (DATA_DICTIONARY.md) and defines that dataset's columns only, which the sentence now says."
+      "check": "The reader the page is written for and what it is for. Every file has a download and a SHA-256 line; what each column of the 340B dataset means is on /data/dictionary/, which this page links to, so the sentence does not promise it here."
     },
     {
       "id": "C3",
@@ -157,9 +157,9 @@
     {
       "id": "C22",
       "page": "/data/",
-      "text": "The 340B calendar, one row per date: every dated step of a listed bill in the legislature’s own words, hearings with a listed bill on the agenda, the days each session starts and ends, the days reports are due under state laws, and the dates of federal rules and notices",
+      "text": "The 340B calendar, one row per date: the main dated steps of a listed bill in the legislature’s own words, hearings with a listed bill on the agenda, the days each session starts and ends, the days reports are due under state laws, and the dates of federal rules and notices",
       "source": "billFiles in src/pages/data/index.astro; src/data/bills/",
-      "check": "events.csv as built (1,363 rows), compared with each part: kinds introduced, sent to committee, reported by committee, failed in committee, vote on passage, sent for signature, signed, vetoed and became law carry a bill_id in bills.csv; the one hearing carries a bill_id; session starts and ends (131 and 135); 13 'report due' rows tie to a state law and no bill (Virginia, Minnesota, Vermont, Rhode Island, Hawaii, Ohio, Illinois); notice published, comments close, takes effect and date set by a notice carry a notice_id. The report-due rows were not in the old sentence; added in this pass."
+      "check": "events.csv as built (1,363 rows), compared with each part: kinds introduced, sent to committee, reported by committee, failed in committee, vote on passage, sent for signature, signed, vetoed and became law carry a bill_id in bills.csv; the one hearing carries a bill_id; session starts and ends (131 and 135); 13 'report due' rows tie to a state law and no bill (Virginia, Minnesota, Vermont, Rhode Island, Hawaii, Ohio, Illinois); notice published, comments close, takes effect and date set by a notice carry a notice_id. The report-due rows were not in the old sentence; added in this pass. \"The main dated steps\", because one chamber agreeing to the other's changes is not a kind of event in events.csv: H.R. 2290's votes of 14 and 20 December 2026 are not in it."
     },
     {
       "id": "C23",
@@ -173,7 +173,7 @@
       "page": "/data/",
       "text": "Eleven of the 13 states with a 340B reporting law, grouped by what each state makes public (each filer’s own report, one state report naming entities, state totals only, or nothing public yet), with what is public today, whether the Scorecard holds the state’s figures, and the official sources. California and Virginia are left out, because neither law has the reports posted. Made by this site; it is the same list the Scorecard shows. Its keys are about, updated (YYYY-MM-DD), groups (each with id, label and description) and states. Each state has state, name, group, state_report_posted (whether the state has posted a report under its law), on_clinx, read_on (the day its sources were last read, YYYY-MM-DD), what_is_public, where_it_stands, scorecard_url (null when the Scorecard does not hold the state’s figures) and sources (each with label and url).",
       "source": "src/lib/states.ts (statesFileText); src/pages/data/index.astro",
-      "check": "340b-reporting-states.json as built, compared with the sentence: keys about, updated (2026-12-16, the latest read_on), groups (4: own reports, one state report naming entities, state totals only, none public yet, each with id, label and description) and states (11, each with exactly the keys named). scorecard_url is null for the 5 states with on_clinx false (HI, IN, CO, IL, WA) and a Scorecard address for the 6 on ClinX (OH, RI, VT, MN, ID, ME); sources each have label and url. state_report_posted is true for the 6 on ClinX and for Indiana, false for HI, CO, IL and WA; read_on is 2026-12-16 for Indiana, 2026-11-15 for Hawaii and 2026-11-16 for the rest. statesFileText in src/lib/states.ts writes this file and the Scorecard reads the same list. The 13 states are those of src/lib/reporting-laws.ts; California and Virginia have no entry in the registry (tests/states.test.ts holds both numbers and both names). California's reports go to state agencies and Virginia's to the state Medicaid agency, as /scorecard/ says."
+      "check": "340b-reporting-states.json as built, compared with the sentence: keys about, updated (2026-12-22, the latest read_on), groups (4: own reports, one state report naming entities, state totals only, none public yet, each with id, label and description) and states (11, each with exactly the keys named). scorecard_url is null for the 4 states with on_clinx false (HI, CO, IL, WA) and a Scorecard address for the 7 on ClinX (OH, RI, VT, MN, ID, IN, ME); sources each have label and url. state_report_posted is true for the 7 on ClinX, false for HI, CO, IL and WA; read_on is 2026-12-22 for Indiana, 2026-11-15 for Hawaii and 2026-11-16 for the rest. statesFileText in src/lib/states.ts writes this file and the Scorecard reads the same list. The 13 states are those of src/lib/reporting-laws.ts; California and Virginia have no entry in the registry (tests/states.test.ts holds both numbers and both names). California's reports go to state agencies and Virginia's to the state Medicaid agency, as /scorecard/ says."
     },
     {
       "id": "C25",
@@ -484,13 +484,6 @@
       "check": "DATA_DICTIONARY.md has a section for each of the dataset's files (filings.csv, entities.csv, line_items.csv, the state keys, discrepancies.csv, measures.csv, vendors.csv, attachments.csv, the two laws files, 340b-state-laws.json and the working files). It does not define the bills, notices, calendar, reporting-states, drug or health centers files, so the point names the 340B dataset."
     },
     {
-      "id": "C69",
-      "page": "/data/",
-      "text": "This part is the dataset's data dictionary, drawn from DATA_DICTIONARY.md in the dataset repository when the site is built; its words are the dataset's.",
-      "source": "src/pages/data/index.astro (KDoc parts, file src/data/dataset/DATA_DICTIONARY.md)",
-      "check": "Each dictionary section is drawn by KDoc from parseSections(DATA_DICTIONARY.md) at build time; the link opens the file in the dataset repository. Same shape as the methods page."
-    },
-    {
       "id": "C70",
       "page": "/data/",
       "text": "340B: filings, state laws, bills, federal notices, the calendar. Health centers: the records, funding opportunities and their dates, shortage areas and sites, Medicare’s rate and cost reports, and the Medicaid fields confirmed so far",
@@ -620,7 +613,7 @@
       "page": "/data/",
       "text": "each file is dated by the last of those days, except the state laws files, dated by the day the laws were last read.",
       "source": "src/pages/data/index.astro (dataSpan, lawsDay: dayOf of every filing's retrieved_at, and the latest retrieved of the laws table)",
-      "check": "The 340B group's note: filings were retrieved from 11 November to 12 December 2026 (Ohio's three replaced workbooks last), and every dataset file row except the three state laws files carries the last day. The laws files (340b-state-laws.json, state-laws.csv, state-laws-not-listed.csv) carry the latest retrieved of the laws table, 16 November 2026. The drug-rows file is dated by its own filings' last retrieved day. 340b-reporting-states.json is dated by REGISTRY_READ_ON, the file's own updated value. rate.csv is dated 'up to' the latest statement day.",
+      "check": "The 340B group's note: filings were retrieved from 11 November to 22 December 2026 (Indiana's report last), and every dataset file row except the three state laws files carries the last day. The laws files (340b-state-laws.json, state-laws.csv, state-laws-not-listed.csv) carry the latest retrieved of the laws table, 16 November 2026. The drug-rows file is dated by its own filings' last retrieved day. 340b-reporting-states.json is dated by REGISTRY_READ_ON, the file's own updated value. rate.csv is dated 'up to' the latest statement day.",
       "id": "C88"
     },
     {
@@ -896,6 +889,34 @@
       "text": "The hours are what each health center entered. The yearly file has funded health centers only, so its totals are not those of the other two.",
       "source": "src/lib/hc-hub.ts fileGroups() sites",
       "check": "18,434 sites in HRSA’s list of 17 December 2026, with look-alikes; 16,662 in the yearly list of 2025, without them."
+    },
+    {
+      "id": "C137",
+      "page": "/data/",
+      "text": "ClinX’s own count of the 340B registry as it stood on the day shown. The page explains each column.",
+      "source": "src/data/registry/reach.json; src/lib/reach.ts CSV_COLUMNS",
+      "check": "The page prints every column of CSV_COLUMNS with what it holds, and the day."
+    },
+    {
+      "id": "C138",
+      "page": "/data/",
+      "text": "A row for every place with a contract pharmacy arrangement, 50 states among them: how many arrangements are with a pharmacy in the same ZIP code area, elsewhere in the state, in a state next door or farther, and the words of its contract pharmacy law on place.",
+      "source": "src/pages/data/340b-pharmacy-reach.csv.ts",
+      "check": "54 rows: 50 states, the District of Columbia, Puerto Rico, the U.S. Virgin Islands and the Northern Mariana Islands. 22 rows have a law."
+    },
+    {
+      "id": "C139",
+      "page": "/data/",
+      "text": "The 287 figures in Indiana's 340B report for 2025, one to a row, with each figure's table, page and group of hospitals, exactly as printed.",
+      "source": "src/lib/indiana-report.ts (printedFigures, indianaCsv); src/data/dataset/line_items.csv, the rows of in-2025-statewide",
+      "check": "287 rows with a figure: 269 from the nine tables and 18 from sentences. tests/indiana-report.test.ts counts them a second way."
+    },
+    {
+      "id": "C140",
+      "page": "/data/",
+      "text": "Find a file",
+      "source": "src/pages/data/index.astro (fileIndex)",
+      "check": "The list under it has one row for each group of files on the page, with the names of the group’s files, as the list below gives them, and their number; each row links to the group’s heading. A group with no address stops the build."
     }
   ]
 }

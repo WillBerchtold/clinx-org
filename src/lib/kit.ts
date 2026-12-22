@@ -279,10 +279,12 @@ export interface DownloadGroup {
 /** A row of a ruled list of links. */
 export interface LinkRow {
   href: string;
+  /** An address of the row's own, where an older link names what the row now leads to. */
+  id?: string;
   title: string;
   /** One line under the title. Left out where the title says it all. */
   say?: string;
-  /** True where `say` is a source's own words, such as a legislature's words for a step: the checks read it as a quotation. */
+  /** True where `say` is not the page's own words: a source's, such as a legislature's words for a step, or the names of files. The checks read it as a quotation. */
   quoted?: boolean;
   /** A short figure or date at the right: "264 bills", "7 May 2026". */
   meta?: string;

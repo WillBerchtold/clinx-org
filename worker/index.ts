@@ -1,7 +1,8 @@
 /**
  * The only program that runs on the server for ClinX.org. The host serves every page and file by
  * itself and sends this program only the paths under /api/, the door for assistants, /mcp, the
- * short address to give, /give, and any address with no file (see wrangler.jsonc).
+ * short address to give, /give, and any address with no file (see wrangler.jsonc). A few of those
+ * addresses are sent on to the page that holds what they name (MOVED); the rest get "Page not found".
  */
 import { handleAssistants, type AssistantsEnv } from './assistants';
 import { handleContact, type ContactEnv } from './contact';
@@ -10,12 +11,28 @@ import { GIVE_PATHS, handleGive } from './give';
 /** Everything the host hands the program. The door for assistants needs the site's files to answer from. */
 export type SiteEnv = ContactEnv & Partial<Pick<AssistantsEnv, 'ASSETS' | 'MCP_LIMIT' | 'MCP_USAGE'>>;
 
+/**
+ * Addresses with no file that a reader reaches by shortening a longer one, each with the page that holds
+ * what they were looking for. An address listed here must have no file of its own: the host answers from a
+ * file first, so a line for a page that exists never runs (tests/not-found.test.ts holds both).
+ */
+export const MOVED: Readonly<Record<string, string>> = {
+  '/ai/labels/': '/ai/#labels',
+  '/ai/labels': '/ai/#labels',
+};
+/** A browser does not keep the answer, and it carries the two headers of public/_headers that mean something without a page. */
+const MOVED_HEADERS = { 'Cache-Control': 'no-store', 'Strict-Transport-Security': 'max-age=31536000; includeSubDomains', 'X-Content-Type-Options': 'nosniff' };
+
 export default {
   async fetch(request: Request, env: SiteEnv): Promise<Response> {
     const { pathname } = new URL(request.url);
     if (pathname === '/api/contact') return handleContact(request, env);
     if ((GIVE_PATHS as readonly string[]).includes(pathname)) return handleGive(request);
     if (pathname === '/mcp' && env.ASSETS) return handleAssistants(request, { ...env, ASSETS: env.ASSETS });
+    const to = MOVED[pathname];
+    if (to && (request.method === 'GET' || request.method === 'HEAD')) {
+      return new Response(null, { status: 302, headers: { Location: to, ...MOVED_HEADERS } });
+    }
     return notFound(request, env);
   },
 };

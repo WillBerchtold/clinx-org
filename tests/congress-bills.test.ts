@@ -120,8 +120,8 @@ describe('the last day', () => {
       expect(unfinished(t).map((b) => b.bill.bill)).toEqual(['H.R. 2']);
       const said = congressNow(t, day).waiting;
       expect(said).toContain('H.R. 5 passed both chambers');
-      expect(said).toContain('ten days to sign a bill, not counting Sundays, and those days can run past the end of the Congress');
-      expect(said).toContain('A bill still unsigned when they run out, after Congress has adjourned for good, does not become law');
+      expect(said).toContain('ten days to sign a bill or send it back, not counting Sundays, from the day it arrives');
+      expect(said).toContain('the bill becomes law unsigned; if Congress has adjourned for good, it does not. Those days can run past the end of the Congress');
     }
     // Signed on 8 January: the table shows it as law, and the sentence goes away.
     const signed = table([law, { ...both, stage: 'Became law', law: 'Public Law 119-999' }, bill('H.R. 2')], '2027-01-09');

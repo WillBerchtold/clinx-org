@@ -1,0 +1,526 @@
+/*
+  Fax Desk: what only this tool draws inside its working surface. The surface, its steps and the parts
+  every tool shares are the kit's (kit-tool.css). Here are the pages in their files, the page to read
+  beside them, the bar of things to do with a page, and the list of files to save.
+
+  A page of a fax is white whatever the theme is, so its frame is drawn and the paper is left alone.
+*/
+
+.fd-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s5);
+}
+.fd-problem p + p {
+  margin-top: var(--s2);
+}
+
+/* ---------- Step 1: the files that are open ---------- */
+
+.fd-files {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  list-style: none;
+}
+.fd-files li + li .k-tool-file {
+  border-top: 0;
+}
+.fd-notes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  padding: var(--s3) 0 var(--s3) var(--s5);
+  border-bottom: 1px solid var(--line);
+  color: var(--warn);
+  font-size: var(--text-sm);
+}
+
+/* ---------- Step 2: the bar ---------- */
+
+.fd-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1);
+  margin: 0 calc(-1 * var(--s5));
+  padding: var(--s2) var(--s5);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.fd-bar .btn {
+  margin-right: var(--s3);
+}
+.fd-bar .btn:hover {
+  transform: none;
+}
+.fd-do-undo {
+  margin-left: auto;
+}
+.fd-do,
+.fd-small {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  min-width: var(--control);
+  height: var(--control);
+  padding: 0 var(--s3);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--ink);
+  font: 600 var(--text-sm) / 1.2 var(--body);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.fd-small {
+  padding: 0;
+  color: var(--muted);
+}
+.fd-do svg {
+  color: var(--accent);
+}
+.fd-do:hover,
+.fd-small:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.fd-do:disabled,
+.fd-do[aria-disabled='true'],
+.fd-small:disabled {
+  background: none;
+  color: var(--muted);
+  opacity: 0.55;
+  cursor: default;
+}
+.fd-do:disabled svg,
+.fd-do[aria-disabled='true'] svg {
+  color: inherit;
+}
+.fd-bar .btn[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: default;
+}
+/* What was just done, and how many pages are chosen. It stays in view with the buttons. */
+.fd-say {
+  flex: 1 0 100%;
+}
+.fd-say,
+.fd-line p {
+  margin-right: auto;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.fd-say strong {
+  color: var(--ink);
+}
+/* Something to know about the page being read, or about a file to save. */
+.fd-note {
+  color: var(--warn);
+  font-size: var(--text-sm);
+}
+.fd-note:empty {
+  display: none;
+}
+.fd-pane .fd-note {
+  padding-bottom: var(--s2);
+}
+.fd-big .fd-note {
+  padding: 0 var(--s4) var(--s2);
+}
+
+/* ---------- Step 2: the files on the left, one page to read on the right ---------- */
+
+.fd-work {
+  /* The room the bar takes at the top of the window. */
+  --fd-top: calc(var(--control) + 3.5rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
+  align-items: start;
+  gap: var(--s5);
+}
+.fd-groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s5);
+}
+.fd-group-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 var(--s4);
+  padding: var(--s2) 0;
+  border-top: 1px solid var(--ink);
+}
+.fd-group-head h3 {
+  font: 700 var(--text-lg) / 1.25 var(--display);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.fd-group-do {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+}
+/* How many pages a file has, and the way to join it to the one above. */
+.fd-group-sub {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+  min-height: var(--s6);
+}
+.fd-name {
+  display: inline-flex;
+  flex: 1 1 12rem;
+  align-items: center;
+  gap: var(--s1);
+  min-width: 0;
+  max-width: 22rem;
+}
+.fd-name input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  height: var(--control);
+  padding: 0 var(--s3);
+  border: 1px solid var(--choice-edge);
+  border-radius: var(--r-sm);
+  background: var(--bg);
+  color: var(--ink);
+  font: 600 1rem / 1.2 var(--body);
+}
+.fd-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  gap: var(--s3);
+  padding: 0;
+  list-style: none;
+}
+.fd-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s1);
+  padding: var(--s2);
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  /* A page reached with a key stops clear of the bars above and below. */
+  scroll-margin: var(--fd-top) 0 calc(var(--control) + 2rem);
+  cursor: pointer;
+  user-select: none;
+}
+.fd-tile:hover {
+  background: var(--surface-2);
+}
+.fd-tile[aria-selected='true'] {
+  border-color: var(--accent);
+  background: var(--accent-wash);
+}
+.fd-tile:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+/* The mark for the page that is shown at the right. */
+.fd-tile.is-current .fd-number {
+  background: var(--accent);
+  color: var(--surface);
+}
+.fd-picture {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 9.75rem;
+}
+.fd-picture canvas {
+  max-width: 100%;
+  max-height: 100%;
+  outline: 1px solid var(--tick);
+}
+.fd-under {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 1.5rem;
+}
+.fd-number {
+  min-width: 1.75rem;
+  padding: 0 var(--s1);
+  border-radius: var(--r-xs);
+  font: 700 var(--text-sm) / 1.6 var(--body);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.fd-chip {
+  color: var(--warn);
+  font: 600 var(--text-xs) / 1.3 var(--body);
+}
+.fd-tick {
+  position: absolute;
+  top: var(--s1);
+  left: var(--s1);
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1px solid var(--choice-edge);
+  border-radius: var(--r-xs);
+  background: var(--surface);
+  color: transparent;
+}
+.fd-tile[aria-selected='true'] .fd-tick {
+  border-color: var(--choice-on);
+  background: var(--choice-on);
+  color: var(--choice-on-ink);
+}
+
+/* Dragging: a bar where the pages would go, and a place that starts a new file. */
+.fd-tile.is-before::before,
+.fd-tile.is-after::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(-1 * var(--s2));
+  width: var(--s1);
+  background: var(--accent);
+}
+.fd-tile.is-after::before {
+  right: calc(-1 * var(--s2));
+  left: auto;
+}
+.fd-new {
+  visibility: hidden;
+  margin-top: var(--s4);
+  padding: var(--s4);
+  border: 1px dashed var(--choice-edge);
+  border-radius: var(--r-md);
+  color: var(--muted);
+  font-weight: 600;
+  font-size: var(--text-sm);
+  text-align: center;
+}
+.is-dragging .fd-new {
+  visibility: visible;
+}
+.fd-new.is-over {
+  border-style: solid;
+  border-color: var(--accent);
+  background: var(--accent-wash);
+  color: var(--ink);
+}
+
+/* The page to read: as wide as the pane, from its top, where a fax says who it is about. */
+.fd-pane {
+  position: sticky;
+  top: var(--fd-top);
+  min-width: 0;
+}
+.fd-pane-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+}
+.fd-pane-head p {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fd-page {
+  overflow: auto;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+.fd-page canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.fd-pane .fd-page {
+  height: calc(100vh - var(--fd-top) - 10.25rem);
+  min-height: 16rem;
+  max-height: 39rem;
+}
+.fd-page:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+
+/* One page, large. */
+.fd-big {
+  width: min(64rem, calc(100vw - 2 * var(--s4)));
+  max-width: none;
+  height: calc(100vh - 2 * var(--s4));
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  color: var(--ink);
+}
+.fd-big[open] {
+  display: flex;
+  flex-direction: column;
+}
+.fd-big::backdrop {
+  background: color-mix(in srgb, var(--band) 70%, transparent);
+}
+.fd-big-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1);
+  padding: var(--s2) var(--s4);
+}
+.fd-big-bar p {
+  flex: 1 1 8rem;
+  font-weight: 700;
+}
+.fd-big .fd-page {
+  flex: 1;
+  border-width: 1px 0 0;
+}
+
+.fd-keys {
+  border-bottom: 1px solid var(--line);
+}
+
+/* ---------- Step 3: the files to save ---------- */
+
+.fd-saves {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border-top: 1px solid var(--ink);
+  list-style: none;
+}
+.fd-saves li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(8rem, auto) auto;
+  align-items: center;
+  gap: var(--s2) var(--s4);
+  padding: var(--s3) 0;
+  border-bottom: 1px solid var(--line);
+}
+.fd-saves .fd-name {
+  max-width: none;
+}
+
+/* The list of keys: its rules run the whole width of the fold. */
+.k-tool-fold-body > .k-facts {
+  width: 100%;
+}
+
+/* ---------- Narrow windows ---------- */
+
+@media (max-width: 74rem) {
+  /* The buttons of the bar take two rows from here down. */
+  .fd-work {
+    --fd-top: calc(2 * var(--control) + 3.75rem);
+  }
+}
+@media (max-width: 68rem) {
+  .fd-work {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+  }
+}
+@media (max-width: 56rem) {
+  /* The page to read opens over the window from here down, so the list has the whole width. */
+  .fd-work {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fd-pane {
+    position: static;
+    grid-row: 1;
+    border-bottom: 1px solid var(--line);
+  }
+  .fd-pane .fd-page {
+    display: none;
+  }
+  .fd-saves li {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .fd-saves .fd-name {
+    grid-column: 2 / -1;
+  }
+  .fd-saves li > .small {
+    grid-column: 2;
+  }
+}
+@media (max-width: 47rem) {
+  .fd-bar {
+    margin: 0 calc(-1 * var(--s4));
+    padding: var(--s2) var(--s4);
+  }
+  /* The words stay for a screen reader; the marks take one row under the main button. */
+  .fd-bar {
+    gap: var(--s1) 0;
+  }
+  .fd-bar .fd-do {
+    flex: 1;
+    padding: 0;
+  }
+  /* Room for two lines, so the pages below stay where they are when the words change. */
+  .fd-say {
+    min-height: 3rem;
+  }
+  .fd-work {
+    --fd-top: calc(2 * var(--control) + 5rem);
+  }
+  .fd-tile {
+    scroll-margin-bottom: calc(var(--control) + 4rem);
+  }
+  /* The page and the way to the next one take the first row, and what can be done with it the second. */
+  .fd-big-bar p {
+    flex-basis: calc(100% - 2 * var(--control) - 2 * var(--s1));
+  }
+  .fd-big-bar .btn {
+    margin-left: auto;
+  }
+  .fd-bar .fd-do span,
+  .fd-big-bar .fd-do span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .fd-do-undo {
+    margin-left: 0;
+  }
+  .fd-bar .btn {
+    justify-content: center;
+    width: 100%;
+    margin-right: 0;
+  }
+  .fd-tiles {
+    grid-template-columns: repeat(auto-fill, minmax(6.25rem, 1fr));
+    gap: var(--s2);
+  }
+  .fd-row .btn {
+    justify-content: center;
+    width: 100%;
+  }
+  .fd-group-head {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: var(--s1);
+  }
+  .fd-group-head .fd-name {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    max-width: none;
+  }
+}

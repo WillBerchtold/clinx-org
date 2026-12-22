@@ -37,8 +37,8 @@ describe('states', () => {
       }
     }
   });
-  it('has Idaho, Maine, Minnesota, Ohio, Rhode Island and Vermont live, and keeps Vermont\'s law and Board links', () => {
-    expect(statesWith('live').map((s) => s.code)).toEqual(['ID', 'ME', 'MN', 'OH', 'RI', 'VT']);
+  it('has Idaho, Indiana, Maine, Minnesota, Ohio, Rhode Island and Vermont live, and keeps Vermont\'s law and Board links', () => {
+    expect(statesWith('live').map((s) => s.code)).toEqual(['ID', 'IN', 'ME', 'MN', 'OH', 'RI', 'VT']);
     const vt = STATE_REGISTRY['VT']!;
     expect(vt.href).toBe('/scorecard/vt/');
     expect(vt.summary).toBe('Fiscal year 2025 · marked draft by the state');
@@ -124,7 +124,7 @@ describe('kinds of reporting', () => {
       expect(st.sources.length).toBeGreaterThan(0);
       for (const src of st.sources) expect(src.url).toMatch(/^https:\/\//);
     }
-    expect(file.states.filter((s) => s.on_clinx).map((s) => s.state).sort()).toEqual(['ID', 'ME', 'MN', 'OH', 'RI', 'VT']);
+    expect(file.states.filter((s) => s.on_clinx).map((s) => s.state).sort()).toEqual(['ID', 'IN', 'ME', 'MN', 'OH', 'RI', 'VT']);
     expect(statesFileText('https://clinx.org').endsWith('\n')).toBe(true);
     // No person's name, address or number goes in the file.
     expect(statesFileText('https://clinx.org')).not.toMatch(/@[a-z0-9-]+\.|\b\d{3}[-. ]\d{3}[-. ]\d{4}\b/i);
@@ -192,13 +192,15 @@ describe('one dated entry per state', () => {
     }
   });
 
-  it('has Indiana as a state that posted a totals report, not in the scorecard', () => {
+  it('has Indiana as a state whose totals report is in the scorecard, and says what it leaves out', () => {
     const e = STATE_REGISTRY['IN']!;
-    expect(e.status).toBe('law');
+    expect(e.status).toBe('live');
+    expect(e.href).toBe('/scorecard/in/');
     expect(e.reportPosted).toBe(true);
     expect(e.visibility).toBe('totals');
-    expect(e.readOn).toBe('2026-12-16');
-    expect(e.publicNow).toContain('does not show them yet');
+    expect(e.readOn).toBe('2026-12-22');
+    expect(e.publicNow).toContain('It does not say how hospitals used their savings.');
+    for (const words of [e.mapNote, e.publicNow, e.summary]) expect(words).not.toMatch(/\byet\b/);
     expect(e.sources?.map((x) => x.href)).toContain('https://www.in.gov/health/cshcr/files/IDOH%20340B%20Report%20FINAL%2011-15-26.pdf');
     expect(e.sources?.at(-1)?.href).toBe('https://www.in.gov/health/cshcr/reports-on-healthcare-facilities/');
   });

@@ -1,0 +1,34 @@
+---
+import { SAMPLE_SHEETS } from '../../scripts/fax-desk/engine/sample';
+
+// The nine pages of the sample fax across the top, and under them the file each patient's pages go into.
+const pages = SAMPLE_SHEETS;
+const patients = [...new Set(pages.flatMap((p) => (p.patient ? [p.patient] : [])))];
+if (patients.length !== 3) throw new Error('The sample fax should hold three patients');
+const x = (i: number) => 8 + i * 40;
+const groups = patients.map((patient) => {
+  const own = pages.filter((p) => p.patient === patient);
+  const from = x(own[0]!.page - 1);
+  const to = x(own.at(-1)!.page - 1) + 24;
+  return { patient, count: own.length, from, to, middle: (from + to) / 2 };
+});
+const words = groups.map((g) => `${g.patient}, ${g.count} pages`).join('. ');
+---
+<p class="k-choice-caption"><b>Sample fax</b> {pages.length} pages in, {groups.length} files out</p>
+<svg class="k-choice-drawing" viewBox="0 0 360 176" role="img" aria-label={`One fax of ${pages.length} pages. ${words}. The cover page and a blank page are left out.`}>
+  {pages.map((p, i) => (
+    <g transform={`translate(${x(i)} 24)`}>
+      {p.sideways
+        ? <rect x="-3" y="5" width="30" height="23" rx="2" fill="none" stroke="currentColor" stroke-width="1.5" />
+        : <rect x="0" y="0" width="24" height="32" rx="2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray={p.patient ? undefined : '3 3'} />}
+      {!p.blank && (p.sideways ? <path d="M3 11V22M9 11V22M15 11V19" stroke="currentColor" stroke-width="1.5" /> : <path d="M5 8H19M5 14H19M5 20H14" stroke="currentColor" stroke-width="1.5" />)}
+    </g>
+  ))}
+  {groups.map((g) => (
+    <g>
+      <path class="k-choice-emphasis" d={`M${g.from} 66V72H${g.to}V66M${g.middle} 72V96`} stroke="currentColor" stroke-width="2" fill="none" />
+      <text x={g.middle} y="116" text-anchor="middle">{g.patient}</text>
+      <text x={g.middle} y="136" text-anchor="middle">{g.count} pages</text>
+    </g>
+  ))}
+</svg>

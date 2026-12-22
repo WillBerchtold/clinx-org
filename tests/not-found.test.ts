@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import worker, { type SiteEnv } from '../worker/index';
 import config from '../wrangler.jsonc?raw';
+import headersFile from '../public/_headers?raw';
 
 /**
  * An address with no file. The host hands it to the program, which sends the "Page not found" page
@@ -86,5 +87,36 @@ describe('an address with no file', () => {
     expect(res.status).toBe(404);
     expect(await res.text()).toBe('');
     expect(asked).toEqual(['POST /no-such-page/']);
+  });
+});
+
+describe('an address a reader reaches by shortening a longer one', () => {
+  it('is sent on to the page that holds what it names, and the browser does not keep the answer', async () => {
+    const { MOVED } = await import('../worker/index');
+    const { env, asked } = host();
+    for (const [from, to] of Object.entries(MOVED)) {
+      const res = await worker.fetch(new Request(`${SITE}${from}`), env);
+      expect(res.status, from).toBe(302);
+      expect(res.headers.get('Location'), from).toBe(to);
+      expect(res.headers.get('Cache-Control'), from).toBe('no-store');
+      // The two security headers of public/_headers that mean something on an answer with no page.
+      for (const name of ['Strict-Transport-Security', 'X-Content-Type-Options']) expect(headersFile, from).toContain(`  ${name}: ${res.headers.get(name)}\n`);
+    }
+    expect(asked).toEqual([]);
+    expect(MOVED['/ai/labels/']).toBe('/ai/#labels');
+  });
+  it('has no page of its own, and leads to a page that has one', async () => {
+    const { MOVED } = await import('../worker/index');
+    const pages = Object.keys(import.meta.glob('../src/pages/**/index.astro'));
+    const has = (path: string): boolean => pages.includes(`../src/pages${path.replace(/#.*$/, '').replace(/\/$/, '')}/index.astro`);
+    for (const [from, to] of Object.entries(MOVED)) {
+      expect(has(from.endsWith('/') ? from : `${from}/`), from).toBe(false);
+      expect(has(to), to).toBe(true);
+    }
+  });
+  it('still answers any other missing address, and a post to a moved one, as before', async () => {
+    const { env } = host();
+    expect((await worker.fetch(new Request(`${SITE}/ai/labels/nothing/`), env)).status).toBe(404);
+    expect((await worker.fetch(new Request(`${SITE}/ai/labels/`, { method: 'POST' }), env)).status).toBe(404);
   });
 });

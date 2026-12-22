@@ -75,7 +75,7 @@ const isExternal = (v) => /^(?:[a-z][a-z0-9+.-]*:)?\/\//i.test(v.trim());
 const BANNED_WORDS = /\b(?:highest|lowest|worst|best)\b|\btop\s/i;
 // Labels the Minnesota Department of Health prints in its own report contain the word "Top" ("Top 25, unadjusted").
 // They are shown as printed on the Minnesota page, marked as the report's words, and the dataset's METHODS.md quotes
-// the same label on /methods/ and its data dictionary, shown on /data/. Exactly these phrases are let through on exactly these pages; the same word anywhere else
+// the same label on /methods/ and its data dictionary, shown on /data/dictionary/. Exactly these phrases are let through on exactly these pages; the same word anywhere else
 // in page text, or in our own words, still fails. Longer phrases first.
 const PRINTED_LABELS = [
   { page: '/scorecard/mn/index.html', phrase: 'Appendix Table 6.1: Top net 340B revenue by Covered Entity, unadjusted' },
@@ -83,15 +83,15 @@ const PRINTED_LABELS = [
   { page: '/scorecard/mn/index.html', phrase: 'generated the top 90% of statewide net 340B revenue' },
   { page: '/scorecard/mn/index.html', phrase: 'Top 25' },
   { page: '/methods/index.html', phrase: 'Top 25' },
-  { page: '/data/index.html', phrase: 'Top 25' },
+  { page: '/data/dictionary/index.html', phrase: 'Top 25' },
   // Minnesota's report of 25 November 2024 (2023 data) prints the same kind of paragraph above its Table 5.
   { page: '/scorecard/mn/2023/index.html', phrase: 'generated the top 90% of statewide net 340B revenue' },
   // Maine's report names its two lists "Top 3 Most Costly ..." and "Top 3 Most Frequently Dispensed ...", and each sentence
   // above a list says "top 3". They are shown as printed, with the report's own titles quoted.
   { page: '/scorecard/me/index.html', phrase: 'Top 3' },
   { page: '/scorecard/me/index.html', phrase: 'top 3' },
-  // The data dictionary (shown on /data/) describes Maine's hospital count as the hospitals with the NDC "in their top three".
-  { page: '/data/index.html', phrase: 'in their top three' },
+  // The data dictionary (shown on /data/dictionary/) describes Maine's hospital count as the hospitals with the NDC "in their top three".
+  { page: '/data/dictionary/index.html', phrase: 'in their top three' },
   // The investigation quotes the makers' websites word for word.
   { page: '/ai/who-pays/index.html', phrase: 'uses industry best practices' },
   { page: '/ai/who-pays/index.html', phrase: 'meets the highest standards' },
@@ -171,6 +171,7 @@ const scriptPages = new Map(); // script file -> Set of the pages that load it
 // page checks below and has its own, further down (checkStandalone). Every other file is checked as before.
 const STANDALONE = '/tools/schedule-designer/clinx-schedule-designer.html';
 const STANDALONE_PAGE = '/tools/schedule-designer/index.html';
+const FAX_PAGE = '/tools/fax-desk/index.html';
 // Schedule Designer can remember where a person's file is when they ask it to: one record, in one
 // browser database of this name. Only the script of that one page, and the copy, may name a database.
 const DESIGNER_DATABASE = 'clinx-schedule-designer';
@@ -374,11 +375,36 @@ for (const file of cssFiles) {
   if (/@import/i.test(css)) fail(urlOf(file), '@import in CSS');
 }
 
+// The libraries the Fax Desk loads (vendor/). They are other people's code, kept byte for byte as published, so
+// they are held to their SHA-256 on record and not to the word scan below: PDF.js can fetch a file by address,
+// which this site never asks it to do and the policy of every page refuses. Only that one tool's scripts may name them.
+const vendorPath = join(root, 'vendor', 'vendor.json');
+const vendored = new Map(JSON.parse(readFileSync(vendorPath, 'utf8')).files.map((f) => [f.sha256, f.file]));
+const vendoredFiles = new Map(); // address in the build -> the file in vendor/
+for (const file of files.filter((f) => f.endsWith('.js'))) {
+  const known = vendored.get(createHash('sha256').update(readFileSync(file)).digest('hex'));
+  if (known) vendoredFiles.set(urlOf(file), known);
+}
+for (const name of vendored.values()) if (![...vendoredFiles.values()].includes(name)) fail(`vendor/${name}`, 'is not in the build with the SHA-256 that vendor/vendor.json gives it');
+for (const file of files.filter((f) => /\.(js|html|css)$/.test(f))) {
+  const name = urlOf(file);
+  if (vendoredFiles.has(name)) continue;
+  const text = readFileSync(file, 'utf8');
+  for (const address of vendoredFiles.keys()) {
+    if (!text.includes(address.split('/').pop())) continue;
+    // The page's own script (the main script, and the drawing part inside it) and its worker.
+    const users = [...(scriptPages.get(name) ?? [])];
+    const isWorker = /\/_astro\/worker-[^/]*\.js$/.test(name) && files.some((f) => f.endsWith('.js') && (scriptPages.get(urlOf(f)) ?? new Set()).has(FAX_PAGE) && readFileSync(f, 'utf8').includes(name.split('/').pop()));
+    if (!isWorker && !(users.length === 1 && users[0] === FAX_PAGE)) fail(name, `names the library file ${address}, which only ${FAX_PAGE} may load`);
+  }
+}
+
 // Scripts: nothing on this site may connect anywhere. The one exception is the demo's
 // "Try to send something" button: a single request to a reserved address that the policy refuses.
 for (const file of files.filter((f) => f.endsWith('.js'))) {
   const js = readFileSync(file, 'utf8');
   const name = urlOf(file);
+  if (vendoredFiles.has(name)) continue;
   // The script that Schedule Designer's page loads, and no other page does, may name the one database.
   const users = scriptPages.get(name) ?? new Set();
   const isDesigner = users.size === 1 && users.has(STANDALONE_PAGE);

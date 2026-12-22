@@ -44,8 +44,8 @@ export interface RowKey {
 /** What every form says, whoever made the record. */
 export interface FormBase {
   id: string;
-  /** 'schedules': a cover page and lettered schedules. 'one-page': a single page of figures. 'state-report': tables in a state's own report, one row per entity. 'state-totals': a state's own report that prints statewide totals only. 'state-drug-lists': a state's own report that prints statewide totals and lists of drugs, no row naming a filer. */
-  layout: 'schedules' | 'one-page' | 'state-report' | 'state-totals' | 'state-drug-lists' | 'workbook';
+  /** 'schedules': a cover page and lettered schedules. 'one-page': a single page of figures. 'state-report': tables in a state's own report, one row per entity. 'state-totals': a state's own report that prints statewide totals only. 'state-drug-lists': a state's own report that prints statewide totals and lists of drugs, no row naming a filer. 'state-grouped-totals': a state's own report whose tables print totals for groups of filers and for the state, no row naming a filer. */
+  layout: 'schedules' | 'one-page' | 'state-report' | 'state-totals' | 'state-grouped-totals' | 'state-drug-lists' | 'workbook';
   /** The kinds of record a filing of this form may be. */
   recordKinds: readonly RecordKind[];
   /** One filing of this form, and the word for the period it covers. */
@@ -239,6 +239,74 @@ export interface TotalsFormSpec extends FormBase {
   notes: { schedule: string; summary: readonly string[]; closing: readonly string[]; notDrawn: readonly string[] };
 }
 
+/** A row of a table of grouped totals: one group of filers, or the state. Its cells' lines are `<id>_<column>`. */
+export interface GroupedRow {
+  id: string;
+  /** The row's label exactly as the report prints it. */
+  label: string;
+  /** What the label stands for, from the note the report prints under the table. */
+  meaning: string;
+  kind: RowKind;
+}
+
+/** A column of a table of grouped totals. */
+export interface GroupedColumn {
+  id: string;
+  /** The column's heading exactly as the report prints it. */
+  heading: string;
+  unit: 'usd' | 'count';
+}
+
+/** One table of a report that prints its totals by group of filers. */
+export interface GroupedTableSpec {
+  /** The schedule in line_items.csv. */
+  schedule: string;
+  /** The table's number and its title, as the report prints them. */
+  number: string;
+  heading: string;
+  /** The page of the PDF the table is on. */
+  page: number;
+  /** The groups in the order printed; the last row is the total. */
+  rows: readonly GroupedRow[];
+  columns: readonly GroupedColumn[];
+  /** Columns whose cells the last column adds together (a table by payer). */
+  adds?: { of: readonly string[]; to: string };
+  /** A second figure printed inside a cell of the table: its line and the row it is on. */
+  second?: { line: string; row: string; heading: string; what: string };
+}
+
+/** A figure a report gives in a sentence: its line, the words beside it, and the table cell or cells it repeats. */
+export interface GroupedSentence {
+  line: string;
+  label: string;
+  unit: 'usd' | 'count';
+  repeats: readonly (readonly [schedule: string, line: string])[];
+}
+
+/** Two figures of one report that the dataset lists as different, and the cells each is made of. */
+export interface GroupedComparison {
+  rule: string;
+  expected: readonly (readonly [schedule: string, line: string])[];
+  filed: readonly (readonly [schedule: string, line: string])[];
+}
+
+/**
+ * A form on which a state prints totals for groups of filers and for the state (Indiana): one record, no row
+ * that names a filer, and none of the three measures.
+ */
+export interface GroupedTotalsFormSpec extends FormBase {
+  layout: 'state-grouped-totals';
+  /** The state body that prints the report. */
+  agency: string;
+  tables: readonly GroupedTableSpec[];
+  sentences: { schedule: string; figures: readonly GroupedSentence[] };
+  comparisons: readonly GroupedComparison[];
+  /** The line whose count the site's lists give for the state, and the word for what is counted. */
+  countOf: { schedule: string; line: string; noun: string };
+  /** The report's own sentences: `note_1` to `note_<count>`. */
+  notes: { schedule: string; count: number };
+}
+
 /** One of a drug report's lists of drugs: a share sentence, then three figures for each drug. */
 export interface DrugListSpec {
   /** The schedule in line_items.csv; also the list's anchor on the page. */
@@ -355,7 +423,7 @@ export interface WorkbookFormSpec extends FormBase {
   cellsFolder: string;
 }
 
-export type AnyFormSpec = FormSpec | ReportFormSpec | TotalsFormSpec | DrugListsFormSpec | WorkbookFormSpec;
+export type AnyFormSpec = FormSpec | ReportFormSpec | TotalsFormSpec | GroupedTotalsFormSpec | DrugListsFormSpec | WorkbookFormSpec;
 
 const A = (line: string): RowKey => ({ schedule: 'A', line, kind: 'detail' });
 
@@ -773,7 +841,127 @@ const OH: WorkbookFormSpec = {
   titleSuffix: (year) => `340B report, calendar year ${year}`,
 };
 
-export const FORMS: Readonly<Record<string, AnyFormSpec>> = { [RI.id]: RI, [VT.id]: VT, [MN.id]: MN, [ID.id]: ID, [ME.id]: ME, [OH.id]: OH };
+/** Indiana's report, dated 15 November 2026: one PDF of totals by group of hospital, no hospital named. */
+const IN_ROWS: Readonly<Record<string, GroupedRow>> = {
+  gov: { id: 'gov', label: 'GOV', meaning: 'Government-owned', kind: 'detail' },
+  np: { id: 'np', label: 'NP', meaning: 'Nonprofit', kind: 'detail' },
+  lrg_np: { id: 'lrg_np', label: 'LRG NP', meaning: 'Large nonprofit systems', kind: 'detail' },
+  sml_np: { id: 'sml_np', label: 'SML NP', meaning: 'Smaller nonprofits', kind: 'detail' },
+  sch: { id: 'sch', label: 'SCH', meaning: 'Sole community hospitals', kind: 'detail' },
+  rrc: { id: 'rrc', label: 'RRC', meaning: 'Rural referral centers', kind: 'detail' },
+  cah: { id: 'cah', label: 'CAH', meaning: 'Critical access hospitals', kind: 'detail' },
+  dsh: { id: 'dsh', label: 'DSH', meaning: 'Disproportionate share hospitals', kind: 'detail' },
+  total: { id: 'total', label: 'State Total', meaning: 'Whole state', kind: 'total' },
+  np_total: { id: 'total', label: 'NP Total', meaning: 'All nonprofits', kind: 'total' },
+};
+const inRows = (...ids: string[]): GroupedRow[] => ids.map((id) => IN_ROWS[id]!);
+const IN_PAYERS = [['commercial', 'Commercial'], ['medicaid', 'Medicaid'], ['medicare', 'Medicare'], ['uninsured', 'Uninsured']] as const;
+const IN_REPORTS: GroupedColumn = { id: 'reports', heading: 'Reports', unit: 'count' };
+const IN_MONEY: readonly GroupedColumn[] = [
+  IN_REPORTS,
+  { id: 'acquisition_cost', heading: 'Acquisition Cost', unit: 'usd' },
+  ...IN_PAYERS.map(([id, name]): GroupedColumn => ({ id: `payments_${id}`, heading: `Drug Revenue (${name})`, unit: 'usd' })),
+  ...IN_PAYERS.map(([id, name]): GroupedColumn => ({ id: `contract_pharmacy_${id}`, heading: `Contract Pharmacy Payments (${name})`, unit: 'usd' })),
+  { id: 'management_fees', heading: 'Third-Party 340B Management Fees', unit: 'usd' },
+  { id: 'other_admin', heading: 'Other 340B Administrative Expenses', unit: 'usd' },
+  { id: 'prescriptions', heading: 'Paid 340B Prescriptions Dispensed', unit: 'count' },
+  { id: 'operating_costs', heading: 'Total Operating Costs', unit: 'usd' },
+];
+const inByPayer = (what: 'payments' | 'claims'): Pick<GroupedTableSpec, 'columns' | 'adds'> => ({
+  columns: [
+    IN_REPORTS,
+    ...IN_PAYERS.map(([id, name]): GroupedColumn => ({ id: `${what}_${id}`, heading: name, unit: what === 'payments' ? 'usd' : 'count' })),
+    { id: `${what}_all_payers`, heading: 'Total', unit: what === 'payments' ? 'usd' : 'count' },
+  ],
+  adds: { of: IN_PAYERS.map(([id]) => `${what}_${id}`), to: `${what}_all_payers` },
+});
+const inCare = (patients: string): readonly GroupedColumn[] => [
+  { id: 'reports', heading: '#', unit: 'count' },
+  { id: 'charity_care_costs', heading: 'The total costs for charity care of the 340B covered entity.', unit: 'usd' },
+  { id: 'sliding_fee_patients', heading: patients, unit: 'count' },
+];
+const inTotal = (schedule: string, column: string) => [schedule, `total_${column}`] as const;
+const inPharmacies = IN_PAYERS.map(([id]) => inTotal('table_1', `contract_pharmacy_${id}`));
+
+const IN: GroupedTotalsFormSpec = {
+  id: 'in-idoh-340b-report',
+  layout: 'state-grouped-totals',
+  recordKinds: ['state_report_totals'],
+  noun: 'report',
+  nounPlural: 'reports',
+  periodWord: 'calendar year',
+  asWord: 'printed',
+  publisher: 'Indiana Department of Health website',
+  agency: 'Department of Health',
+  shownSchedules: ['table_1', 'table_1_5', 'table_2', 'table_3', 'table_4', 'table_5', 'table_6', 'table_7', 'table_7_5', 'statewide', 'page_note'],
+  withheldSchedules: [],
+  tables: [
+    { schedule: 'table_1', number: 'Table 1', heading: 'Financial Data Summary by Covered Entity Ownership', page: 7, rows: inRows('gov', 'np', 'total'), columns: IN_MONEY },
+    {
+      schedule: 'table_1_5',
+      number: 'Table 1.5',
+      heading: 'Financial Data Summary by Covered Entity Ownership Based on Size of Nonprofit Entity',
+      page: 7,
+      rows: inRows('lrg_np', 'sml_np', 'total'),
+      columns: IN_MONEY,
+      second: { line: 'lrg_np_systems', row: 'lrg_np', heading: 'Reports', what: 'Systems behind the reports' },
+    },
+    { schedule: 'table_2', number: 'Table 2', heading: 'Financial Data Summary by Covered Entity Designation', page: 8, rows: inRows('sch', 'rrc', 'cah', 'dsh', 'total'), columns: IN_MONEY },
+    { schedule: 'table_3', number: 'Table 3', heading: 'Revenue Summary by Payer Type (by Covered Entity Ownership)', page: 8, rows: inRows('gov', 'np', 'total'), ...inByPayer('payments') },
+    { schedule: 'table_4', number: 'Table 4', heading: 'Revenue Summary by Payer Type (by Covered Entity Designation)', page: 9, rows: inRows('sch', 'rrc', 'cah', 'dsh', 'total'), ...inByPayer('payments') },
+    { schedule: 'table_5', number: 'Table 5', heading: 'Number of Claims by Payer Type (by Covered Entity Ownership)', page: 9, rows: inRows('gov', 'np', 'total'), ...inByPayer('claims') },
+    { schedule: 'table_6', number: 'Table 6', heading: 'Number of Claims by Payer Type (by Covered Entity Designation)', page: 10, rows: inRows('sch', 'rrc', 'cah', 'dsh', 'total'), ...inByPayer('claims') },
+    {
+      schedule: 'table_7',
+      number: 'Table 7',
+      heading: 'Costs of Charity Care and Patients Served by Covered Entity Ownership',
+      page: 11,
+      rows: inRows('gov', 'np', 'total'),
+      columns: inCare('The number of low-income patients of the 340B covered entity served by a sliding fee scale.'),
+    },
+    {
+      schedule: 'table_7_5',
+      number: 'Table 7.5',
+      heading: 'Costs of Charity Care and Patients Served by Covered Entity Ownership Based on Size of Nonprofit Entity',
+      page: 11,
+      rows: inRows('lrg_np', 'sml_np', 'np_total'),
+      columns: inCare('The number of low-income patients of the 340B covered entity who were served by a sliding fee scale for a prescription drug dispensed or administered under the 340B program.'),
+    },
+  ],
+  sentences: {
+    schedule: 'statewide',
+    figures: [
+      { line: 'acquisition_cost', label: 'in acquisition cost', unit: 'usd', repeats: [inTotal('table_1', 'acquisition_cost')] },
+      { line: 'payments_all_payers', label: 'in payments received across the four payer categories', unit: 'usd', repeats: [inTotal('table_3', 'payments_all_payers')] },
+      // The sentence and the four cells of Table 1 differ, so it repeats nothing: see `comparisons`.
+      { line: 'contract_pharmacy_payments', label: 'in contract-pharmacy payments', unit: 'usd', repeats: [] },
+      { line: 'management_fees', label: 'in third-party 340B management fees', unit: 'usd', repeats: [inTotal('table_1', 'management_fees')] },
+      { line: 'other_admin', label: 'in other 340B administrative expenses', unit: 'usd', repeats: [inTotal('table_1', 'other_admin')] },
+      { line: 'prescriptions', label: 'paid 340B prescriptions dispensed', unit: 'count', repeats: [inTotal('table_1', 'prescriptions')] },
+      { line: 'operating_costs', label: 'in total operating costs', unit: 'usd', repeats: [inTotal('table_1', 'operating_costs')] },
+      { line: 'claims_all_payers', label: 'claims', unit: 'count', repeats: [inTotal('table_5', 'claims_all_payers')] },
+      { line: 'payments_commercial', label: 'Commercial payments account for', unit: 'usd', repeats: [inTotal('table_3', 'payments_commercial')] },
+      { line: 'payments_medicaid', label: 'Medicaid,', unit: 'usd', repeats: [inTotal('table_3', 'payments_medicaid')] },
+      { line: 'payments_medicare', label: 'Medicare,', unit: 'usd', repeats: [inTotal('table_3', 'payments_medicare')] },
+      { line: 'payments_uninsured', label: 'and uninsured,', unit: 'usd', repeats: [inTotal('table_3', 'payments_uninsured')] },
+      { line: 'claims_commercial', label: 'commercial', unit: 'count', repeats: [inTotal('table_5', 'claims_commercial')] },
+      { line: 'claims_medicaid', label: 'Medicaid', unit: 'count', repeats: [inTotal('table_5', 'claims_medicaid')] },
+      { line: 'claims_medicare', label: 'Medicare', unit: 'count', repeats: [inTotal('table_5', 'claims_medicare')] },
+      { line: 'claims_uninsured', label: 'uninsured', unit: 'count', repeats: [inTotal('table_5', 'claims_uninsured')] },
+      { line: 'sliding_fee_patients', label: 'low-income patients served through a sliding fee scale', unit: 'count', repeats: [inTotal('table_7', 'sliding_fee_patients')] },
+      { line: 'charity_care_costs', label: 'in aggregate charity-care costs', unit: 'usd', repeats: [inTotal('table_7', 'charity_care_costs')] },
+    ],
+  },
+  comparisons: [
+    { rule: 'table_1_5.total_reports=table_1.total_reports', expected: [inTotal('table_1', 'reports')], filed: [inTotal('table_1_5', 'reports')] },
+    { rule: 'statewide.contract_pharmacy_payments=table_1.total_contract_pharmacy', expected: inPharmacies, filed: [['statewide', 'contract_pharmacy_payments']] },
+  ],
+  countOf: { schedule: 'table_1', line: 'total_reports', noun: 'reports' },
+  notes: { schedule: 'page_note', count: 27 },
+  titleSuffix: (year) => `340B report, ${year} data`,
+};
+
+export const FORMS: Readonly<Record<string, AnyFormSpec>> = { [RI.id]: RI, [VT.id]: VT, [MN.id]: MN, [ID.id]: ID, [ME.id]: ME, [OH.id]: OH, [IN.id]: IN };
 
 /** Any form the site knows; an unknown id stops the build. */
 export function anyFormSpec(id: string): AnyFormSpec {
@@ -785,7 +973,7 @@ export function anyFormSpec(id: string): AnyFormSpec {
 /** A form on which entities file their own figures (the three measures exist). */
 export function formSpec(id: string): FormSpec {
   const spec = anyFormSpec(id);
-  if (spec.layout === 'state-report' || spec.layout === 'state-totals' || spec.layout === 'state-drug-lists' || spec.layout === 'workbook') throw new Error(`The form "${id}" is a state's report about entities, not a filing`);
+  if (spec.layout === 'state-report' || spec.layout === 'state-totals' || spec.layout === 'state-grouped-totals' || spec.layout === 'state-drug-lists' || spec.layout === 'workbook') throw new Error(`The form "${id}" is a state's report about entities, not a filing`);
   return spec;
 }
 
@@ -800,6 +988,13 @@ export function reportFormSpec(id: string): ReportFormSpec {
 export function totalsFormSpec(id: string): TotalsFormSpec {
   const spec = anyFormSpec(id);
   if (spec.layout !== 'state-totals') throw new Error(`The form "${id}" is not a state's report of statewide totals`);
+  return spec;
+}
+
+/** A form on which a state prints totals for groups of filers. */
+export function groupedTotalsFormSpec(id: string): GroupedTotalsFormSpec {
+  const spec = anyFormSpec(id);
+  if (spec.layout !== 'state-grouped-totals') throw new Error(`The form "${id}" is not a state's report of totals by group of filers`);
   return spec;
 }
 

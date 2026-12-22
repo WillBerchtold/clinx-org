@@ -4,11 +4,12 @@
  *
  * Markup: a box with data-k-filter="<list id>" (hidden until this script runs) holding one search
  * input, selects and radio buttons with data-k-by="<facet>", and a button with data-k-clear; the
- * list's items carry data-k-item and their facets as data-k-f-<facet>; an element with
+ * list's items carry data-k-item and their facets as data-k-f-<facet> (more than one value of a facet
+ * is joined with |); an element with
  * data-k-count="<list id>" says how many are shown.
  */
 
-export {};
+import { plain, searchWords } from './filter-words';
 
 function enhance(box: HTMLElement): void {
   const listId = box.dataset['kFilter'] ?? '';
@@ -16,7 +17,7 @@ function enhance(box: HTMLElement): void {
   const input = box.querySelector<HTMLInputElement>('input[type="search"]');
   if (!list || !input) return;
   const items = Array.from(list.querySelectorAll<HTMLElement>('[data-k-item]'));
-  const texts = items.map((item) => (item.dataset['kSearch'] ?? item.textContent ?? '').toLowerCase());
+  const texts = items.map((item) => plain(item.dataset['kSearch'] ?? item.textContent ?? ''));
   const selects = Array.from(box.querySelectorAll<HTMLSelectElement>('select[data-k-by]'));
   const radios = Array.from(box.querySelectorAll<HTMLInputElement>('input[type="radio"][data-k-by]'));
   const clear = box.querySelector<HTMLButtonElement>('[data-k-clear]');
@@ -33,11 +34,11 @@ function enhance(box: HTMLElement): void {
   };
 
   const apply = (): void => {
-    const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+    const words = searchWords(input.value);
     const facets = picked();
     let shown = 0;
     items.forEach((item, i) => {
-      const match = words.every((w) => texts[i]!.includes(w)) && facets.every(([key, value]) => item.getAttribute(`data-k-f-${key}`) === value);
+      const match = words.every((w) => texts[i]!.includes(w)) && facets.every(([key, value]) => (item.getAttribute(`data-k-f-${key}`) ?? '').split('|').includes(value));
       item.hidden = !match;
       if (match) shown += 1;
     });

@@ -3,12 +3,14 @@ import { buildWorkbookViews, getDataset, kindOfId, shiftTwoPlaces, type LineItem
 import { FORMS, workbookFormSpec } from '../src/lib/forms';
 import { STATE_REGISTRY } from '../src/lib/states';
 import { retrievalDays } from '../src/lib/retrieval-days';
-import { formatDollars, formatPercent, roundDecimal, showCell } from '../src/lib/workbook';
-import { chooseWorkbooks, countedWorkbooks, payerCellsAgree, repeatedFilers, sumCells, CHANNELS, PAYERS } from '../src/lib/workbook-totals';
+import { besideCells, blankOrDash, formatDollars, formatPercent, otherCellText, roundDecimal, showCell, textOf, typedId } from '../src/lib/workbook';
+import { administeredAdded, administeredError, blocksOf, chooseWorkbooks, costBesideTable, countedWorkbooks, indeterminateInTotal, payerCellsAgree, repeatedFilers, sumCells, CHANNELS, PAYERS } from '../src/lib/workbook-totals';
+import { OTHER_SHEETS, otherSheetsLine } from '../src/lib/workbook-sheets';
+import methodsMd from '../src/data/dataset/METHODS.md?raw';
 import filingsCsv from '../src/data/dataset/filings.csv?raw';
 import lineItemsCsv from '../src/data/dataset/line_items.csv?raw';
 import { parseCsv } from '../src/lib/csv';
-import filingPage from '../src/components/WorkbookFilingPage.astro?raw';
+import filingPage from '../src/pages/scorecard/oh/[slug].astro?raw';
 import statePage from '../src/components/WorkbookStatePage.astro?raw';
 import cellLib from '../src/lib/workbook.ts?raw';
 import totalsLib from '../src/lib/workbook-totals.ts?raw';
@@ -263,11 +265,15 @@ describe('the totals of a state of workbooks', () => {
     const left = { empty: 0, words: 0, withheld: 0 };
     for (const f of counted) {
       for (const [sch, line] of cells) {
-        const v = scaled(f['filing_id']!, sch, line);
-        if (typeof v === 'bigint') {
-          sum += v;
-          added += 1;
-        } else left[v as 'empty' | 'words' | 'withheld'] += 1;
+        // The one workbook of the earlier layout has a line for each contract pharmacy ("pharmacy_3_total"), not one for all.
+        const own = f['filing_id'] === 'oh-2025-dsh360003' && sch.startsWith('contract_') ? items.filter((r) => r['filing_id'] === f['filing_id'] && r['schedule'] === sch && r['line']!.endsWith(`_${line}`)).map((r) => r['line']!) : [line];
+        for (const l of own) {
+          const v = scaled(f['filing_id']!, sch, l);
+          if (typeof v === 'bigint') {
+            sum += v;
+            added += 1;
+          } else left[v as 'empty' | 'words' | 'withheld'] += 1;
+        }
       }
     }
     return { sum, added, left };
@@ -296,9 +302,13 @@ describe('the totals of a state of workbooks', () => {
         const want = expected([[sched, 'total']]);
         expect(got.shown, sched).toBe(shown(want.sum));
         expect(got.cells, sched).toBe(want.added);
-        expect(got.workbooks, sched).toBe(want.added);
+        const blocks = sched.startsWith('contract_') ? 11 : 1;
+        expect(got.workbooks, sched).toBe(want.added - blocks + 1);
         expect(got.left, sched).toEqual(want.left);
-        expect(got.cells + got.left.empty + got.left.words + got.left.withheld).toBe(pageCounted.length);
+        expect(got.cells + got.left.empty + got.left.words + got.left.withheld).toBe(pageCounted.length + blocks - 1);
+        // Again by the kind of row, which is how the dataset says to add these tables.
+        const byKind = items.filter((r) => r['schedule'] === sched && r['row_kind'] === 'total' && counted.some((f) => f['filing_id'] === r['filing_id']));
+        expect(shown(byKind.reduce((sum, r) => { const v = scaled(r['filing_id']!, sched, r['line']!); return typeof v === 'bigint' ? sum + v : sum; }, 0n)), sched).toBe(got.shown);
       }
     }
   });
@@ -318,10 +328,45 @@ describe('the totals of a state of workbooks', () => {
     }
   });
 
+  it('adds the eleven blocks of the one workbook that gives each contract pharmacy its own', () => {
+    const blocks = books.filter((b) => blocksOf(b, 'contract_acquisition_cost').length > 1);
+    expect(blocks.map((b) => b.filing.slug)).toEqual(['dsh360003']);
+    expect(blocksOf(blocks[0]!, 'contract_acquisition_cost')).toHaveLength(11);
+    expect(blocksOf(blocks[0]!, 'in_house_acquisition_cost')).toEqual(['']);
+    expect(sumCells(blocks, [['contract_acquisition_cost', 'total']]).shown).toBe('$30,083,080.88');
+    expect(sumCells(blocks, [['contract_payments_received', 'total']]).shown).toBe('$57,522,575.33');
+  });
+
   it('leaves out a cell with words and a cell that is empty, and never reads either as a zero', () => {
     const got = sumCells(pageCounted, [['contract_acquisition_cost', 'total']]);
     expect(got.left.empty + got.left.words).toBeGreaterThan(0);
     expect(got.workbooks).toBeLessThan(pageCounted.length);
+  });
+
+  it('finds what a filer typed beside a table, and not the template\'s own words there', () => {
+    const beside = (slug: string) => { const v = books.find((b) => b.filing.slug === slug)!; return v.spec.sections.flatMap((s) => besideCells(v.rows, s)); };
+    expect(beside('fp44130').map((b) => `${b.cell} ${b.text}`)).toEqual(['C35 $3,073.29', 'C39 2,210', 'C40 411', 'C41 19%']);
+    expect(beside('chc11332')).toEqual([{ cell: 'J37', short: 'Estimated payments', text: 'Estimated based on average contract price for all payers' }]);
+    expect(beside('dsh360003')).toEqual([]);
+    expect(books.filter((v) => v.spec.sections.some((s) => besideCells(v.rows, s).length > 0)).map((v) => v.filing.slug).sort()).toEqual(
+      ['cah361302', 'chc11332', 'dsh360211', 'fp44130', 'sch36019700', 'tb452022std452191'],
+    );
+  });
+
+  it('says of a Total cell only what its own cells show about the Indeterminate column', () => {
+    const paid = 'contract_payments_received';
+    const book = (stem: string) => books.find((b) => b.path === `/scorecard/oh/${stem}/`)!;
+    expect(indeterminateInTotal(book('cah36130000'), paid)).toBe('left out');
+    expect(indeterminateInTotal(book('ch0537630'), paid)).toBe('added');
+    expect(indeterminateInTotal(book('chc4321500'), paid)).toBeNull();
+    for (const b of books) {
+      const own = Number(b.cell(paid, 'indeterminate')?.amountAsFiled ?? '');
+      const total = Number(b.cell(paid, 'total')?.amountAsFiled ?? '');
+      const payers = PAYERS.reduce((sum, p) => sum + (Number(b.cell(paid, p.line)?.amountAsFiled ?? '') || 0), 0);
+      const treated = indeterminateInTotal(b, paid);
+      if (treated === 'left out') expect(total, b.path).toBeCloseTo(payers, 1);
+      if (treated === 'added') expect(total, b.path).toBeCloseTo(payers + own, 1);
+    }
   });
 
   it('compares each table\'s payer cells with its own total cell and reports how many differ, without changing any', () => {
@@ -329,6 +374,93 @@ describe('the totals of a state of workbooks', () => {
     expect(compared).toBeGreaterThan(500);
     expect(differ).toBeGreaterThanOrEqual(0);
     expect(differ).toBeLessThan(compared);
+  });
+});
+
+describe('what a workbook\'s own cells say', () => {
+  const book = (stem: string) => books.find((b) => b.path === `/scorecard/oh/${stem}/`)!;
+  const LEFT_OUT = 'The Indeterminate cell is not part of the total.';
+
+  // The 25 contract pharmacy tables whose Total cell includes the Indeterminate cell, and the figure that cell holds.
+  const ADDED: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+    cah361302: { contract_acquisition_cost: '157533.86', contract_payments_received: '551442.24', contract_rx_all: '45606', contract_rx_340b: '2621' },
+    ch0516380: { contract_acquisition_cost: '17860.12', contract_payments_received: '36784.44' },
+    ch0537630: { contract_acquisition_cost: '1466128.90', contract_payments_received: '4125534.83', contract_rx_all: '35454', contract_rx_340b: '35454' },
+    ch058470: { contract_acquisition_cost: '1005291.00', contract_payments_received: '2588889.34', contract_rx_all: '3937', contract_rx_340b: '3937' },
+    chc08753: { contract_acquisition_cost: '13246543.28', contract_payments_received: '22447902.59', contract_rx_all: '37152', contract_rx_340b: '37152' },
+    chc11332: { contract_acquisition_cost: '213223.90', contract_payments_received: '523276.99', contract_rx_all: '76489' },
+    chc12886: { contract_acquisition_cost: '1195881.56', contract_payments_received: '3059582.99', contract_rx_all: '3595', contract_rx_340b: '3595' },
+  };
+
+  it('says in each of the 25 notes that this Total cell includes the Indeterminate cell, and what that cell holds', () => {
+    const now = data.discrepancies.filter((d) => /this Total cell includes it\.$/.test(d.note));
+    const wanted = Object.entries(ADDED).flatMap(([stem, tables]) => Object.entries(tables).map(([schedule, held]) => ({ id: book(stem).filing.filingId, rule: `${schedule}.rows=total`, held })));
+    expect(wanted).toHaveLength(25);
+    expect(now).toHaveLength(25);
+    for (const w of wanted) {
+      const d = now.find((x) => x.filingId === w.id && x.rule === w.rule)!;
+      expect(d, `${w.id} ${w.rule}`).toBeDefined();
+      expect(d.note.replace(/(?<=\d),(?=\d{3})/g, '')).toContain(`The Indeterminate cell holds ${w.held}, and this Total cell includes it.`);
+      expect(d.note).not.toContain(LEFT_OUT);
+      expect(d.description).toContain("(the template's Total leaves out the Indeterminate column)");
+    }
+    // The two rows left with the old words are true: that filer's Indeterminate cells hold 0.
+    expect(data.discrepancies.filter((d) => d.note.includes(LEFT_OUT)).map((d) => d.filingId)).toEqual([book('ch059880'), book('ch059880')].map((b) => b.filing.filingId));
+  });
+
+  it('adds the actual and estimated totals of drugs administered from the same cells the page shows', () => {
+    const sums = { ped363300: '$201,131,389.08', dsh360051: '$121,422,758', dsh360008: '$18,604,434.56', chc2268110: '$12,274,069.73', sch36019700: '$2,569,152', chc11332: '$22,567' };
+    for (const [stem, sum] of Object.entries(sums)) expect(administeredAdded(book(stem)), stem).toBe(sum);
+    const differ = data.discrepancies.filter((d) => d.rule === 'administered_payments_total.total=actual+estimated');
+    expect(differ).toHaveLength(36);
+    // One of them left the cell for actual payments empty, which adds nothing.
+    expect(administeredAdded(book('rrc36047'))).toBe('$8,978,753');
+    for (const d of differ) expect(administeredAdded(books.find((b) => b.filing.filingId === d.filingId)!), d.filingId).toMatch(/^\$[\d,]+(\.\d\d)?$/);
+  });
+
+  it('says so when the Total cell of drugs administered holds an Excel error, in four workbooks', () => {
+    const said = books.filter((b) => administeredError(b) !== '').map((b) => [b.path.split('/').at(-2), /add to (.*)\.$/.exec(administeredError(b))![1]]);
+    expect(Object.fromEntries(said)).toEqual({ cah36131800: '$1,792,011.01', cah36132800: '$5,135,279.99', dsh360068: '$87,251,304', dsh360259: '$11,663,132.40' });
+    expect(administeredError(book('cah36131800'))).toMatch(/^The Total cell for payments on drugs administered holds an error, #VALUE!\. /);
+  });
+
+  it('names an acquisition cost typed beside a table whose own total is 0, in one workbook', () => {
+    expect(books.filter((b) => costBesideTable(b) !== null).map((b) => [b.path.split('/').at(-2), costBesideTable(b)])).toEqual([['fp44130', '$3,073.29']]);
+  });
+
+  it('reads the 340B ID from the two cells for its letters and number when the cell for the whole ID is empty', () => {
+    const id = (stem: string) => typedId(book(stem).cell, spec);
+    expect(id('ch050640')).toBe('CH 50640, in cells D10 and E10');
+    expect(id('tb45801std45801fp45801')).toMatch(/^STD, TB, FP 45801, in cells D10 and E10$/);
+    for (const stem of ['ch051780', 'fp44691', 'fqhcla438']) expect(id(stem), stem).toMatch(/, in cells D10 and E10$/);
+    expect(id('cah361302')).toBe(book('cah361302').cell('identity', 'hrsa_id')!.answerAsFiled);
+    // Four more typed a dash in the cell for the whole ID, and two use a layout with two cells side by side.
+    expect(books.filter((b) => /in cells? [A-Z]/.test(typedId(b.cell, spec))).map((b) => b.path.split('/').at(-2)).sort()).toEqual(
+      ['ch050640', 'ch051780', 'dsh360003', 'dsh360059-and-fqhcla415', 'fp43604', 'fp44691', 'fqhcla438', 'std436247', 'tb43624', 'tb456903', 'tb45801std45801fp45801'],
+    );
+    expect(id('std432152')).toBe('-');
+    expect(typedId(() => undefined, spec)).toBe('The workbook gives none.');
+    expect(books.filter((b) => typedId(b.cell, spec) === 'The workbook gives none.')).toEqual([]);
+  });
+
+  it('shows a dash the filer typed as a dash and an empty cell as blank', () => {
+    expect(blankOrDash(row({ unit: 'none', answerAsFiled: ' - ' }))).toBe('-');
+    expect(blankOrDash(row({ amountAsFiled: '' }))).toBe('blank');
+    expect(blankOrDash(undefined)).toBe('blank');
+    expect(blankOrDash(row({ amountAsFiled: '0' }))).toBeNull();
+    expect(textOf(row({ unit: 'none', answerAsFiled: 'Care coordination' }))).toBe('Care coordination');
+  });
+
+  it('draws a bare number under the uses\' amounts as an amount, and leaves every other cell as stored', () => {
+    const other = (stem: string, cell: string): string => {
+      const b = book(stem);
+      return otherCellText(b.rows.find((r) => r.schedule === spec.otherCells && r.sourceCell === cell)!, b.cell('uses', 'program_1_amount')?.sourceCell);
+    };
+    expect(other('sch36019700', 'D82')).toBe('$391,638.53');
+    expect(['D89', 'D90', 'D91', 'D92'].map((c) => other('ch050560', c))).toEqual(['$182,137.84', '-$101,001', '-$83,398.05', '-$2,231.21']);
+    expect(other('ch050960', 'D79')).toBe('$189,845.39');
+    expect(other('ch052270', 'D14')).toBe('1568970333');
+    expect(other('ch0537630', 'E61')).toBe('7829655.2200000035');
   });
 });
 
@@ -346,6 +478,12 @@ describe('the pages\' own words', () => {
     expect(filingPage).not.toContain('set:html');
     expect(statePage).not.toContain('set:html');
     expect(filingPage).not.toContain('innerHTML');
+    // Two cells are drawn as markup: the filer's text escaped, with its line breaks (typedHtml, tested in
+    // drug-cells.test.ts), and a payer's heading from the form's own spec, which may break after a slash.
+    expect(filingPage.match(/marked:/g)).toHaveLength(2);
+    expect(filingPage).toContain('marked: typedHtml(text)');
+    expect(filingPage).toContain("marked: c.heading.replaceAll('/', '/<wbr>')");
+    for (const { heading } of spec.sections.flatMap((s) => s.columns)) expect(heading).not.toMatch(/[<>&"]/);
   });
 
   it('say how many workbooks the registry counts, as the data has them', () => {
@@ -368,5 +506,28 @@ describe('the days the workbooks were retrieved', () => {
       { day: '2026-11-16', count: 238 },
       { day: '2026-12-12', count: 3 },
     ]);
+  });
+});
+
+describe('sheets the dataset does not hold', () => {
+  const methods = methodsMd.split('\n').find((l) => l.startsWith("What the dataset does not hold from Ohio's workbooks"))!;
+  it('are the ones the methods name, workbook by workbook', () => {
+    expect(OTHER_SHEETS).toHaveLength(11);
+    expect(OTHER_SHEETS.reduce((n, o) => n + o.sheets.length, 0)).toBe(14);
+    expect(methods).toContain('14 other sheets in 11 workbooks');
+    const named = [...methods.matchAll(/`([A-Z0-9]+)` \(((?:"[^"]+"(?:, )?)+)\)/g)].map((m) => `${m[1]}.xlsx: ${m[2]!.replace(/"/g, '')}`).sort();
+    expect(OTHER_SHEETS.map((o) => `${o.file}: ${o.sheets.join(', ')}`).sort()).toEqual(named);
+    for (const o of OTHER_SHEETS) expect(books.filter((b) => b.filing.sourceFile === o.file), o.file).toHaveLength(1);
+  });
+
+  it('are said on the page of each filing, and a figure on one is given only where the page shows 0', () => {
+    expect(otherSheetsLine(OTHER_SHEETS.find((o) => o.file === 'CH052900.xlsx')!)).toBe('The workbook also has sheets named “Omnicell”, “Pillr” and “WP”, each another filled copy of the template. ClinX has not copied them: the figures here are from the sheet named “Submission”.');
+    expect(otherSheetsLine(OTHER_SHEETS.find((o) => o.file === 'CAH361302.xlsx')!)).toBe('The workbook also has a sheet named “Notes”, which ClinX has not copied. Open the file to read it.');
+    for (const o of OTHER_SHEETS.filter((x) => x.figure)) {
+      const b = books.find((x) => x.filing.sourceFile === o.file)!;
+      expect(showCell(b.cell('administered_acquisition_cost', 'total'), 'usd').text, o.file).toBe('$0');
+      expect(methods.replaceAll(',', ''), o.file).toContain(o.figure!.cost);
+    }
+    for (const o of OTHER_SHEETS) expect(o.hold === 'copies', o.file).toBe(o.read !== undefined);
   });
 });

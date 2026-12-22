@@ -1,0 +1,214 @@
+{
+  "template": "scorecard/reporting-laws/index",
+  "covers": [
+    "/scorecard/reporting-laws/"
+  ],
+  "pages": [
+    "/scorecard/reporting-laws/"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "page": "/scorecard/reporting-laws/",
+      "text": "13 states have laws that make hospitals or clinics report on 340B. This page gives the next day to file, where a law names one, and its own words on a report that comes late or not at all.",
+      "source": "src/data/dataset/state-laws.csv (kinds)",
+      "check": "14 rows of the laws table carry the kind reporting; they are in 13 states, with two in Illinois. tests/reporting-laws.test.ts counts it a second way."
+    },
+    {
+      "id": "C2",
+      "page": "/scorecard/reporting-laws/",
+      "text": "state laws that ask for 340B reports say that a late or missing one can bring a fine or the loss of a license: California, Illinois (HB 4327), Indiana, Minnesota and Washington.",
+      "source": "src/data/reporting-laws/reporting-laws.json, read by hand from the saved text of each law; src/lib/reporting-laws.ts (late.names)",
+      "check": "5 of 14. The words of four give an amount per day: IC 16-40-6-4, Minn. Stat. 62J.461 subd. 4(a), section 15(c) of HB 4327 and section 5(4) of E2SSB 5981. California: Welfare and Institutions Code 14124.45(e)(3) and 14124.47. The same five have a late report, or a lost license, in the enforcement column of state-laws.csv. tests/reporting-laws.test.ts counts it a second way."
+    },
+    {
+      "id": "C3",
+      "page": "/scorecard/reporting-laws/",
+      "text": "do not say that. It does not mean nothing can follow: in five of the nine, an officer, a contract or another statute may still reach the report.",
+      "source": "src/data/reporting-laws/reporting-laws.json, read by hand from the saved text of each law; src/lib/reporting-laws.ts (late.names, late.reach)",
+      "check": "9 of 14: Colorado, Hawaii, Idaho, Illinois HB 2371, Maine, Ohio, Rhode Island, Vermont and Virginia. The five: R.I. Gen. Laws 5-19.3-7(1) and section 40(a) of Illinois HB 2371 (an officer), Virginia Item 291 UUUUU.3 (provider agreements), Idaho Code 41-117 (the code's general penalty) and C.R.S. 25.5-1-703 (Colorado's statute on the hospital report). tests/reporting-laws.test.ts counts it a second way."
+    },
+    {
+      "id": "C4",
+      "page": "/scorecard/reporting-laws/",
+      "text": "of those nine laws have reports in the Scorecard. Ohio, Rhode Island and Vermont post each filer's own. For Idaho and Maine we have the state's combined figures.",
+      "source": "src/lib/states.ts (STATE_REGISTRY, status live and group); src/data/reporting-laws/reporting-laws.json, read by hand from the saved text of each law; src/lib/reporting-laws.ts",
+      "check": "5 of 9. The registry's group is own-reports for the first three and state-totals for the other two. The sixth live state, Minnesota, is one of the five laws with a fine. tests/reporting-laws.test.ts counts it a second way."
+    },
+    {
+      "id": "C5",
+      "page": "/scorecard/reporting-laws/",
+      "text": "of the laws that also set a task for an agency or association name a penalty for that body if it is late.",
+      "source": "src/data/reporting-laws/reporting-laws.json, read by hand from the saved text of each law; src/lib/reporting-laws.ts (next.late)",
+      "check": "0 of 13; the Colorado act gives nobody a report to make. Every saved text was searched for fail, penalty, fine, violation, sanction and enforce, and no passage found is a penalty for the publishing body."
+    },
+    {
+      "id": "C6",
+      "page": "/scorecard/reporting-laws/",
+      "text": "say when they end: Vermont and Illinois (HB 4327).",
+      "source": "src/data/reporting-laws/reporting-laws.json, read by hand from the saved text of each law; src/lib/reporting-laws.ts (ends)",
+      "check": "2 of 14. Act 55 of 2025, section 3: 18 V.S.A. 9406 is repealed on January 1, 2031. HB 4327, section 95: repealed on July 1, 2032. tests/reporting-laws.test.ts counts it a second way."
+    },
+    {
+      "id": "C7",
+      "page": "/scorecard/reporting-laws/",
+      "text": "9 of the 14 laws name a day of the year, and come first here, the nearest day at the top. The other 5 leave the day to an agency or name none. A \"covered entity\" is a hospital or clinic in the 340B drug discount program.",
+      "source": "src/data/reporting-laws/reporting-laws.json, read by hand from the saved text of each law; src/lib/reporting-laws.ts (due)",
+      "check": "Named: Vermont, Idaho, Indiana, Minnesota, Rhode Island, Washington, Hawaii, Ohio and Illinois HB 2371. None: California, Colorado, Illinois HB 4327, Maine and Virginia. The dates are worked out on the day the site is built. tests/reporting-laws.test.ts counts it a second way."
+    },
+    {
+      "id": "C8",
+      "page": "/scorecard/reporting-laws/",
+      "text": "The saved texts of all 14 laws were last checked against the official pages on 17 December 2026. We read them for this page on 22 December 2026. The check is of the words. It does not cover court rulings.",
+      "source": "src/data/dataset/state-laws-checked.csv (checked); src/data/reporting-laws/reporting-laws.json (read)",
+      "check": "All 14 rows have 2026-12-17 in the column checked; the result is unchanged for 13, and for Idaho that the page changed and the law text did not. The check compares texts and says nothing of rulings."
+    },
+    {
+      "id": "C9",
+      "page": "/scorecard/reporting-laws/",
+      "text": "The calendar file holds the next date of each law that names one, for filers and for the bodies that publish. A calendar app can open it once, or subscribe to its address and keep it up to date.",
+      "source": "src/pages/scorecard/reporting-laws/due-dates.ics.ts",
+      "check": "Written by dueEvents() from the rows of the page. tests/reporting-laws.test.ts counts it a second way."
+    },
+    {
+      "id": "C10",
+      "page": "/scorecard/reporting-laws/",
+      "text": "Where a law says \"before\" a day, the calendar shows the day before it, the last one in time.",
+      "source": "src/lib/reporting-laws.ts lastDay()",
+      "check": "Idaho and Indiana say before April 1 and before November 15: the events are on 31 March and 14 November. tests/reporting-laws.test.ts counts it a second way."
+    },
+    {
+      "id": "C11",
+      "page": "/scorecard/reporting-laws/",
+      "text": "We read each law for one thing: whether its own text says that a late or missing report can bring a fine or the loss of a license. Five do and nine do not.",
+      "source": "src/data/reporting-laws/reporting-laws.json, read by hand from the saved text of each law; src/lib/reporting-laws.ts (late.names)",
+      "check": "5 and 9 of 14, as in the first two findings. tests/reporting-laws.test.ts counts it a second way."
+    },
+    {
+      "id": "C12",
+      "page": "/scorecard/reporting-laws/",
+      "text": "In four it is a fine for each day. In California it is the loss of licenses, after a final ruling.",
+      "source": "src/data/reporting-laws/reporting-laws.json, read by hand from the saved text of each law; src/lib/reporting-laws.ts (late)",
+      "check": "The words of Illinois HB 4327, Indiana, Minnesota and Washington give an amount per day. California: 14124.45(e)(3), then 14124.47 after a final determination. tests/reporting-laws.test.ts counts it a second way."
+    },
+    {
+      "id": "C13",
+      "page": "/scorecard/reporting-laws/",
+      "text": "The section does not mention late reports. It sits in the Idaho Insurance Code, whose general penalty (41-117) covers \"Each violation of this code\" with no greater penalty elsewhere: up to $1,000 for a person and $5,000 for anyone else. How far it reaches is not settled in the text, so we cannot tell whether it covers a clinic's report.",
+      "source": "https://legislature.idaho.gov/statutesrules/idstat/Title41/T41CH1/SECT41-117/, read 22 December 2026; saved text of id-2025-hb136",
+      "check": "41-117: an administrative penalty of not more than $1,000 for any individual or natural person and not more than $5,000 for any other person, and a court fine or jail upon conviction. The reporting section is 41-351, in the same title, and has no word on a late report."
+    },
+    {
+      "id": "C14",
+      "page": "/scorecard/reporting-laws/",
+      "text": "The fine applies when the information is not in within 30 calendar days of the department's date. The act does not say from which day the days are counted.",
+      "source": "saved text of il-2026-hb4327, section 15(c)",
+      "check": "\"Failure ... to submit all requested information ... within 30 calendar days from the time frame specified by the Department shall result in a fine\" of an amount \"per day the information is past due\". Nothing says whether the first 30 days count."
+    },
+    {
+      "id": "C15",
+      "page": "/scorecard/reporting-laws/",
+      "text": "Five of the nine are close calls. Rhode Island's auditor general may take \"appropriate actions to ensure compliance\", and the Illinois attorney general may enforce the whole of HB 2371. Virginia makes reporting \"a condition of participation\" in Medicaid. Idaho's section sits in a code with a general penalty. Colorado's figures go inside a report that has a statute of its own. Count all five and the split is 10 and 4.",
+      "source": "src/data/reporting-laws/reporting-laws.json, read by hand from the saved text of each law; src/lib/reporting-laws.ts (late.reach)",
+      "check": "R.I. Gen. Laws 5-19.3-7(1): \"Investigate complaints and take appropriate actions to ensure compliance with this chapter\". HB 2371 section 40(a): \"The Attorney General is authorized to enforce this Act under its general authority under the Attorney General Act.\" Virginia Item 291 UUUUU.3: \"as a condition of participation\". Idaho Code 41-117. C.R.S. 25-3-134(2), which names section 25.5-1-703(3). 5 and 5 are 10; 9 less 5 is 4. tests/reporting-laws.test.ts counts it a second way."
+    },
+    {
+      "id": "C16",
+      "page": "/scorecard/reporting-laws/",
+      "text": "In the other four, Hawaii, Maine, Ohio and Vermont, we found nothing in the law's text on a late report. Hawaii's fine and Vermont's right to sue are about drug makers.",
+      "source": "src/data/reporting-laws/reporting-laws.json, read by hand from the saved text of each law; src/lib/reporting-laws.ts (late)",
+      "check": "HRS 481N-4(b) and 18 V.S.A. 4684(a) are about manufacturers. 22 M.R.S. 1728 and R.C. 3701.88 have no word on a late report. tests/reporting-laws.test.ts counts it a second way."
+    },
+    {
+      "id": "C17",
+      "page": "/scorecard/reporting-laws/",
+      "text": "We did not read the wider codes of Hawaii and Ohio, or the statute on Colorado's hospital report. Any of them may say more.",
+      "source": "the 14 saved texts of the laws (src/data/dataset/state-laws.csv, source_text and more_text)",
+      "check": "None of the three is among the saved texts, and none was opened for this page."
+    },
+    {
+      "id": "C18",
+      "page": "/scorecard/reporting-laws/",
+      "text": "Counted by state, 5 of 13 have a law that says a late report can bring one of the two. Illinois has two reporting laws, one of each kind.",
+      "source": "src/data/reporting-laws/reporting-laws.json, read by hand from the saved text of each law; src/lib/reporting-laws.ts",
+      "check": "California, Illinois, Indiana, Minnesota and Washington. tests/reporting-laws.test.ts counts it a second way."
+    },
+    {
+      "id": "C19",
+      "page": "/scorecard/reporting-laws/",
+      "text": "Most of these laws also set a task for an agency or, in Hawaii, an association. Eight of them give it a day.",
+      "source": "src/data/reporting-laws/reporting-laws.json, read by hand from the saved text of each law; src/lib/reporting-laws.ts (next)",
+      "check": "13 of 14 set a task. A day: Hawaii, Idaho, Illinois (both), Indiana, Minnesota, Virginia and Washington. tests/reporting-laws.test.ts counts it a second way."
+    },
+    {
+      "id": "C20",
+      "page": "/scorecard/reporting-laws/",
+      "text": "The law has asked for this yearly drug price report since 2021. The first 340B filings are due by 1 April 2027, so January 2028 is the first report that can hold them.",
+      "source": "saved text of wa-2026-sb5981, sections 5(1) and 11(3)",
+      "check": "Section 11(3): \"Beginning January 1, 2021, and by each January 1st thereafter\". Section 5(1): on or before April 1st after the fiscal year ends; the act took effect on 11 June 2026. tests/reporting-laws.test.ts counts it a second way."
+    },
+    {
+      "id": "C21",
+      "page": "/scorecard/reporting-laws/",
+      "text": "None of these 13 laws names a penalty for the agency or association. California's says one thing about a late agency: \"Failure to reach a conclusion within 60 calendar days shall not excuse noncompliance\" (section 14124.46(a)(1)).",
+      "source": "src/data/reporting-laws/reporting-laws.json, read by hand from the saved text of each law; src/lib/reporting-laws.ts (next.late); saved text of ca-2024-prop34 (more_text)",
+      "check": "The same reading as the fourth finding. The California sentence ends \"with Section 14124.44\"; its saved copy has two columns, so it was read by eye."
+    },
+    {
+      "id": "C22",
+      "page": "/scorecard/reporting-laws/",
+      "text": "These dates were behind us on 22 December 2026. \"Not found\" means that ClinX did not find a report on the day shown. It does not mean that nobody sent one.",
+      "source": "src/lib/states.ts (readOn, publicNow); src/data/reporting-laws/reporting-laws.json, read by hand from the saved text of each law; src/lib/reporting-laws.ts (passed, found)",
+      "check": "12 rows. Illinois HB 4327 and Washington have no date behind them. The day shown is the day the state's entry in the registry was last read, or the day in the row. Virginia: https://rga.lis.virginia.gov/Overdue/12.1.2026/30731, read 22 December 2026."
+    },
+    {
+      "id": "C23",
+      "page": "/scorecard/reporting-laws/",
+      "text": "Two laws carry their own end date. The rest name none, and any legislature can change or repeal a law sooner.",
+      "source": "src/data/reporting-laws/reporting-laws.json, read by hand from the saved text of each law; src/lib/reporting-laws.ts (ends)",
+      "check": "2 of 14. tests/reporting-laws.test.ts counts it a second way."
+    },
+    {
+      "id": "C24",
+      "page": "/scorecard/reporting-laws/",
+      "text": "Virginia is a case of its own. Its rule is a paragraph of the state budget for fiscal years 2027 and 2028, not a section of the code.",
+      "source": "saved text of va-2026-hb30, Item 291, paragraph UUUUU",
+      "check": "The item's two columns are headed First Year - FY2027 and Second Year - FY2028."
+    },
+    {
+      "id": "C25",
+      "page": "/scorecard/reporting-laws/",
+      "text": "The paragraph gives no end date, so it is not in the count.",
+      "source": "saved text of va-2026-hb30",
+      "check": "Paragraph UUUUU has four numbered parts and none gives an end date."
+    },
+    {
+      "id": "C26",
+      "page": "/scorecard/reporting-laws/",
+      "text": "Its 340B figures go inside a yearly hospital report that has a statute of its own. The legislature's summary of a 2023 act on that report says that remedies can include weekly fines of $5,000 to $20,000. We have not read that statute (C.R.S. 25.5-1-703), so we cannot say whether its fines reach the 340B figures.",
+      "source": "https://leg.colorado.gov/bills/hb23-1243, read 22 December 2026; C.R.S. 25-3-134(2)",
+      "check": "The summary of HB23-1243 (signed 5 May 2023) lists weekly fines between $5,000 and $20,000 for each violation among the remedial actions. C.R.S. 25-3-134(2) puts the 340B figures in the report under section 25.5-1-703(3)."
+    },
+    {
+      "id": "C27",
+      "page": "/scorecard/reporting-laws/",
+      "text": "A posted report does not show that everyone filed. The Scorecard has what a state made public. It does not have a list of everyone who had to report.",
+      "source": "src/lib/states.ts",
+      "check": "The registry holds what each state posted, and no list of those who had to file."
+    },
+    {
+      "id": "C28",
+      "page": "/scorecard/reporting-laws/",
+      "text": "This is a reading of the laws and not legal advice. We read the text of each reporting law, not the agency's rules, forms or notices, which may set more.",
+      "source": "src/data/dataset/state-laws.csv (source_text)",
+      "check": "The 14 saved texts are the laws' own; no agency rule was read for this page."
+    },
+    {
+      "id": "C29",
+      "page": "/scorecard/reporting-laws/",
+      "text": "One row for each of the 14 laws: who files, by when, the words on a late report, the publisher's date and the end date.",
+      "source": "src/pages/data/340b-reporting-laws.csv.ts",
+      "check": "14 rows under the header. tests/reporting-laws.test.ts counts it a second way."
+    }
+  ]
+}

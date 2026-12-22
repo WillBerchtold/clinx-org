@@ -46,6 +46,15 @@ export const LAYOUT = {
   indent: { row: 40, step: 18, pad: 10 },
 } as const;
 
+/**
+ * The fold button after a label, in SVG units: the square drawn, and the clear square that takes the press. The tree
+ * is drawn at about 0.8 of its units on a wide screen, so 30 units are the 24 px a target needs.
+ */
+export const FOLD_BOX = 15;
+export const FOLD_TAP = 30;
+/** Where the drawn square starts, right of its dot, so the clear one begins where the label's own link ends. */
+export const foldPlace = (label: number): number => 13 + label + (FOLD_TAP - FOLD_BOX) / 2;
+
 const tidyLink = linkHorizontal<{ source: [number, number]; target: [number, number] }, [number, number]>()
   .source((l) => l.source)
   .target((l) => l.target);

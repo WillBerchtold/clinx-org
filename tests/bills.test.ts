@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { BILL_ROLES, CONGRESS, didNotPass, isFinished, NAMED_IN, STEPS, billHref, billsMapSvg, billsPath, hostOf, inPageOrder, latestSteps, namedInWords, parseBills, placeName, sessionOver, sessionsOf, statesWithBills, stepOf, type Bill } from '../src/lib/bills';
+import { BILL_ROLES, CONGRESS, billInWords, didNotPass, isFinished, NAMED_IN, STEPS, billHref, billsMapSvg, billsPath, hostOf, inPageOrder, latestSteps, namedInWords, parseBills, placeName, sessionOver, sessionsOf, statesWithBills, stepOf, type Bill } from '../src/lib/bills';
+import { billEntries } from '../src/lib/kit-bills';
 import { LAW_KINDS } from '../src/lib/laws';
 import { BILL_COLUMNS, BILL_FILES, BILL_ROLES as SHAPE_ROLES, NAMED_IN as SHAPE_NAMED_IN, billsProblems } from '../scripts/bills-shape.mjs';
 import { STATES } from '../src/lib/states';
@@ -62,7 +63,8 @@ describe('bills', () => {
     const shown: string[] = [];
     for (const place of places) {
       const sessions = sessionsOf(data, place);
-      expect(sessions.length).toBeGreaterThan(0);
+      // Early in a new Congress the table may hold no federal bill yet.
+      if (place !== CONGRESS) expect(sessions.length).toBeGreaterThan(0);
       for (let i = 1; i < sessions.length; i++) expect(sessions[i - 1]!.sessionEnd >= sessions[i]!.sessionEnd).toBe(true);
       for (const session of sessions) {
         expect(session.mentions.every((b) => b.role === 'mention')).toBe(true);
@@ -91,6 +93,31 @@ describe('bills', () => {
     expect(sessionOver(data, made({ sessionEnd: '2025-05-02', stage: 'Introduced' }))).toBe(true);
     expect(sessionOver(data, made({ sessionEnd: '2025-05-02', stage: 'Became law' }))).toBe(false);
     expect(sessionOver(data, made({ sessionEnd: '2999-01-01', stage: 'Introduced' }))).toBe(false);
+  });
+
+  it('leaves a bill both chambers of Congress passed open for 30 days after the last day, because it can still be signed', () => {
+    const base = data.bills[0]!;
+    const on = (retrieved: string, over: Partial<typeof base>) => sessionOver({ ...data, retrieved }, { ...base, place: CONGRESS, session: '119th Congress', sessionEnd: '2027-01-03', stage: 'Passed both chambers', ...over });
+    expect(on('2027-01-04', {})).toBe(false);
+    expect(on('2027-01-13', { stage: 'Sent to the President' })).toBe(false);
+    expect(on('2027-02-02', {})).toBe(false);
+    expect(on('2027-02-03', {})).toBe(true);
+    // A bill only one chamber passed, a vetoed bill and a state's bill end with their session.
+    expect(on('2027-01-03', { stage: 'Passed the House' })).toBe(false);
+    expect(on('2027-01-04', { stage: 'Passed the House' })).toBe(true);
+    expect(on('2027-01-04', { stage: 'Vetoed' })).toBe(true);
+    expect(on('2027-01-04', { place: 'RI' })).toBe(true);
+    expect(on('2027-03-01', { stage: 'Became law' })).toBe(false);
+  });
+
+  it('names a bill with its session only where the page holds more than one', () => {
+    const bill = { ...data.bills[0]!, bill: 'H.R. 1', session: '119th Congress' };
+    expect(billInWords(bill, false)).toBe('H.R. 1');
+    expect(billInWords(bill, true)).toBe('H.R. 1 of the 119th Congress');
+    // Two entries with one number tell their links apart for a screen reader; a number that stands once stays as it is.
+    const next = { ...bill, billId: 'us-120-hr1', session: '120th Congress' };
+    const two = [{ ...bill, place: CONGRESS }, { ...next, place: CONGRESS }, { ...bill, billId: 'us-119-hr2', place: CONGRESS, bill: 'H.R. 2' }];
+    expect(billEntries(two, { ...data, bills: two }, new Map()).map((e) => [e.cite, e.of])).toEqual([['H.R. 1', 'of the 119th Congress'], ['H.R. 1', 'of the 120th Congress'], ['H.R. 2', undefined]]);
   });
 
   it('reads the stage "Did not pass" as a finished bill, and the shape check accepts it', () => {

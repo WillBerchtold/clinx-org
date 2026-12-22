@@ -1,5 +1,6 @@
 // A large file: 50,000 rows by 12 columns. The check runs in the person's browser, so it has to finish in a few seconds.
 
+import { cpuUsage } from 'node:process';
 import { describe, expect, it } from 'vitest';
 import { checkFile } from '../../src/scripts/file-check/engine/index.js';
 import { type Cell, csv, workbook } from './fixtures/workbooks';
@@ -34,6 +35,12 @@ function rows(): Cell[][] {
   return out;
 }
 
+/** Milliseconds of processor time spent since `started`: the tool's own work, however busy the machine is with other work. */
+function workMs(started: ReturnType<typeof cpuUsage>): number {
+  const spent = cpuUsage(started);
+  return (spent.user + spent.system) / 1000;
+}
+
 describe('File Check engine: a large file', () => {
   it('a workbook of 50,000 rows by 12 columns is checked in a few seconds, and one wrong cell in it is found', async () => {
     const cells = rows();
@@ -43,10 +50,10 @@ describe('File Check engine: a large file', () => {
     if (amount) amount[5] = '412.50';
     if (again) again[0] = 'C-100123';
     const bytes = await workbook([{ name: 'Claims', rows: cells }]);
-    const started = performance.now();
+    const started = cpuUsage();
     const report = await checkFile(bytes, 'workbook');
-    const took = performance.now() - started;
-    console.log(`File Check, workbook of ${ROWS.toLocaleString('en-US')} rows by 12 columns (${(bytes.length / 1e6).toFixed(1)} MB): ${Math.round(took)} ms`);
+    const took = workMs(started);
+    console.log(`File Check, workbook of ${ROWS.toLocaleString('en-US')} rows by 12 columns (${(bytes.length / 1e6).toFixed(1)} MB): ${Math.round(took)} ms of processor time`);
     expect(report.sheets).toEqual([{ name: 'Claims', rows: ROWS, columns: 12, headingRow: 1, headingsSure: true, hidden: false }]);
     expect(report.findings.map((finding) => [finding.rule, finding.column, finding.count, finding.where])).toEqual([
       ['number-as-text', 'F', 1, ['F40001']],
@@ -62,10 +69,10 @@ describe('File Check engine: a large file', () => {
     if (line) line[9] = 'pending';
     lines[48_000]?.push('extra');
     const bytes = csv(lines);
-    const started = performance.now();
+    const started = cpuUsage();
     const report = await checkFile(bytes, 'csv');
-    const took = performance.now() - started;
-    console.log(`File Check, CSV file of ${ROWS.toLocaleString('en-US')} rows by 12 columns (${(bytes.length / 1e6).toFixed(1)} MB): ${Math.round(took)} ms`);
+    const took = workMs(started);
+    console.log(`File Check, CSV file of ${ROWS.toLocaleString('en-US')} rows by 12 columns (${(bytes.length / 1e6).toFixed(1)} MB): ${Math.round(took)} ms of processor time`);
     expect(report.sheets).toEqual([{ name: 'CSV file', rows: ROWS, columns: 12, headingRow: 1, headingsSure: true, hidden: false }]);
     expect(report.findings.map((finding) => [finding.rule, finding.column ?? '', finding.count, finding.where])).toEqual([
       ['uneven-rows', '', 1, ['row 48,001']],

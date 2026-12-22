@@ -181,6 +181,14 @@ export function cellNotes(): { cells: number; noEntry: number; short: number } {
   return { cells: all.length * PARTS.length, noEntry: all.reduce((n, y) => n + y.noEntry.length, 0), short: all.reduce((n, y) => n + y.short.length, 0) };
 }
 export const inYear = (c: GrantCenter, year: number): GrantYear | undefined => c.years.find((y) => y.year === year);
+let yearsCache: Map<string, GrantYear[]> | undefined;
+/** Every year one health center reported, earliest first, for the strip of amounts on its record page. */
+export function yearsDrawn(key: string): GrantYear[] {
+  yearsCache ??= new Map(grantCenters().map((c) => [c.key, c.years]));
+  const years = yearsCache.get(key);
+  if (!years) throw new Error(`No health center ${key}`);
+  return years;
+}
 
 // ---------------------------------------------------------------------------------------------
 // Totals

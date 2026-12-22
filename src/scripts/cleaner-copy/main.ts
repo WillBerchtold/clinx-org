@@ -323,7 +323,7 @@ function choicesChanged(): void {
 // ---------- Step 2: the file ----------
 
 function stat(label: string, value: string, note = ''): HTMLElement {
-  return el('div', {}, el('dt', {}, label), el('dd', {}, value, el('span', { class: 'cc-stat-note' }, note)));
+  return el('div', {}, el('dt', {}, label), el('dd', {}, value, el('span', { class: 'k-tool-stat-note' }, note)));
 }
 
 function showProblem(text: string): void {
@@ -377,6 +377,20 @@ function renderFile(): void {
   );
 }
 
+/** Show the file just read. The buttons that took it are gone from the page, so the focus they held goes to "Choose another file". */
+function showTaken(): void {
+  const at = document.activeElement;
+  const lost = !at || at === document.body || byId('cc-drop').contains(at);
+  renderFile();
+  if (lost) byId('cc-other').focus();
+}
+
+/** "Choose another file" hides itself, so the focus goes on to the button that chooses one. */
+function chooseAnother(): void {
+  forgetFile();
+  byId('cc-file').focus();
+}
+
 async function take(name: string, read: () => Promise<Uint8Array | null>): Promise<void> {
   if (state.busy) return;
   state.busy = true;
@@ -410,7 +424,7 @@ async function take(name: string, read: () => Promise<Uint8Array | null>): Promi
     state.made = null;
     state.failed = '';
     state.reach = 3;
-    renderFile();
+    showTaken();
     announce(`${answer.file.name} has been read. Nothing has been changed.`);
   } else {
     showProblem(answer.ok ? 'The file could not be read.' : answer.problem);
@@ -455,8 +469,8 @@ function renderSheetList(): void {
       const say = total === 0 ? 'No cells with a value' : coded ? `${replaced}, ${num(coded)} coded` : replaced;
       const button = el(
         'button',
-        { type: 'button', class: 'cc-sheet-tab', 'aria-current': index === state.sheet ? 'true' : undefined },
-        el('span', { class: 'cc-sheet-name' }, nameInCopy(sheet).trim() || sheet.name, sheet.state !== 'visible' && el('span', { class: 'cc-chip' }, 'Hidden')),
+        { type: 'button', class: 'k-tool-sheet-tab', 'aria-current': index === state.sheet ? 'true' : undefined },
+        el('span', { class: 'k-tool-sheet-name' }, nameInCopy(sheet).trim() || sheet.name, sheet.state !== 'visible' && el('span', { class: 'k-tool-chip' }, 'Hidden')),
         el('span', { class: 'small muted' }, say),
       );
       button.addEventListener('click', () => {
@@ -476,7 +490,7 @@ function renderSheet(): void {
     panel.replaceChildren();
     return;
   }
-  const head = el('div', { class: 'cc-sheet-head' });
+  const head = el('div', { class: 'k-tool-sheet-head' });
 
   if (file.kind === 'workbook') {
     const input = el('input', { id: 'cc-rename', type: 'text', maxlength: '40', value: nameInCopy(sheet), autocomplete: 'off', spellcheck: 'false', 'aria-describedby': 'cc-rename-help' });
@@ -508,7 +522,7 @@ function renderSheet(): void {
   }
 
   const changed = (): boolean => Boolean(state.keep.get(sheet.name)?.size || state.code.get(sheet.name)?.size);
-  const reset = el('button', { type: 'button', class: 'cc-link', hidden: !changed() }, 'Randomize every column on this sheet');
+  const reset = el('button', { type: 'button', class: 'k-tool-link', hidden: !changed() }, 'Randomize every column on this sheet');
   reset.addEventListener('click', () => {
     state.keep.delete(sheet.name);
     state.code.delete(sheet.name);
@@ -526,7 +540,7 @@ function renderSheet(): void {
       'li',
       { class: `cc-col is-${modeOf(sheet.name, column.column)}` },
       el('span', { class: 'cc-letter', 'aria-hidden': 'true' }, column.column),
-      el('span', { class: 'cc-col-say' }, el('strong', {}, heading || '(no heading)', fewValues(column) && el('span', { class: 'cc-chip' }, 'Few different values')), el('span', { class: 'small muted' }, meta.join(' · '))),
+      el('span', { class: 'cc-col-say' }, el('strong', {}, heading || '(no heading)', fewValues(column) && el('span', { class: 'k-tool-chip' }, 'Few different values')), el('span', { class: 'small muted' }, meta.join(' · '))),
       group,
     );
     for (const option of MODES) {
@@ -770,7 +784,7 @@ function verdict(check: Check): { ok: boolean; title: string; say: string } {
 }
 
 function fold(title: string, count: number | null, ...body: Child[]): HTMLElement {
-  return el('details', { class: 'cc-fold' }, el('summary', {}, el('span', {}, title), count !== null && el('span', { class: 'cc-count' }, num(count))), el('div', { class: 'cc-fold-body' }, ...body));
+  return el('details', { class: 'k-tool-fold' }, el('summary', {}, el('span', {}, title), count !== null && el('span', { class: 'k-tool-count' }, num(count))), el('div', { class: 'k-tool-fold-body' }, ...body));
 }
 
 function renderResult(): void {
@@ -786,7 +800,7 @@ function renderResult(): void {
   if (state.failed || !file || !made) {
     byId('cc-result-say').textContent = 'The copy could not be made.';
     result.replaceChildren(
-      el('div', { class: 'cc-verdict is-warn' }, el('span', { class: 'cc-badge' }, icon('alert', 22)), el('div', {}, el('strong', {}, 'The copy could not be made'), el('p', {}, state.failed || 'Go back a step and try again.'))),
+      el('div', { class: 'k-tool-verdict is-warn' }, el('span', { class: 'k-tool-badge' }, icon('alert', 22)), el('div', {}, el('strong', {}, 'The copy could not be made'), el('p', {}, state.failed || 'Go back a step and try again.'))),
     );
     return;
   }
@@ -814,15 +828,15 @@ function renderResult(): void {
   const text = description(made.described, file.kind);
   const describeLabel = el('span', {}, 'Copy the description');
   const describeButton = el('button', { type: 'button', class: 'btn ghost' }, icon('copy'), describeLabel);
-  const describedFold = made.described.length > 0 ? (fold('The description, to read before you paste it', null, el('pre', { class: 'cc-pre' }, text)) as HTMLDetailsElement) : null;
+  const describedFold = made.described.length > 0 ? (fold('The description, to read before you paste it', null, el('pre', { class: 'k-tool-pre' }, text)) as HTMLDetailsElement) : null;
   describeButton.addEventListener('click', () => void copyText(text, describeButton, describeLabel, describedFold));
 
   const actions = el(
     'div',
-    { class: legendBytes ? 'cc-actions has-three' : 'cc-actions' },
+    { class: legendBytes ? 'k-tool-actions has-three' : 'k-tool-actions' },
     el(
       'section',
-      { class: 'cc-action is-main' },
+      { class: 'k-tool-action is-main' },
       el('span', { class: 'label' }, 'The copy'),
       el('strong', {}, copyName(file)),
       el('p', { class: 'small muted' }, `${size(made.bytes.length)}. Made and checked in ${seconds(made.ms)}. It goes to your downloads folder.`),
@@ -831,7 +845,7 @@ function renderResult(): void {
     made.described.length > 0 &&
       el(
         'section',
-        { class: 'cc-action' },
+        { class: 'k-tool-action' },
         el('span', { class: 'label' }, 'A description'),
         el('strong', {}, file.kind === 'csv' ? 'The same file, in words' : 'The same workbook, in words'),
         el('p', { class: 'small muted' }, `${file.kind === 'csv' ? 'Headings, kinds of value' : 'Sheets, headings, kinds of value, formulas'} and a few randomized rows, as text to paste into a chat. Often that is all an assistant needs.`),
@@ -840,7 +854,7 @@ function renderResult(): void {
     legendBytes &&
       el(
         'section',
-        { class: 'cc-action is-private' },
+        { class: 'k-tool-action is-private' },
         el('span', { class: 'label' }, 'The legend, real data'),
         el('strong', {}, legendName(file)),
         el('p', { class: 'small' }, `${plural(codesIn(made.legend), 'code')} for ${plural(codedCount(), 'column')}, each beside the real value it stands for. Keep this file with the real report. Do not send it with the copy.`),
@@ -859,7 +873,7 @@ function renderResult(): void {
       el('p', {}, 'These texts from your file can still be found in the copy, and the page cannot say why. They are shown only here, on your computer.'),
       el(
         'table',
-        { class: 'cc-table' },
+        { class: 'k-tool-table' },
         el('caption', { class: 'visually-hidden' }, 'Texts that could not be accounted for'),
         el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, 'Text'), el('th', { scope: 'col' }, 'Part of the file'), el('th', { scope: 'col' }, 'Where in it'))),
         el('tbody', {}, ...open.slice(0, 200).map((item) => el('tr', {}, el('td', { class: 'mono' }, item.value), el('td', {}, item.where), el('td', {}, item.sits)))),
@@ -870,7 +884,7 @@ function renderResult(): void {
     checkBody.push(
       el(
         'table',
-        { class: 'cc-table' },
+        { class: 'k-tool-table' },
         el('caption', { class: 'visually-hidden' }, 'Matches that are accounted for'),
         el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, 'Why it can still be found'), el('th', { scope: 'col' }, 'Part of the file'), el('th', { scope: 'col', class: 'is-num' }, 'How many'))),
         el('tbody', {}, ...explained.map((group) => el('tr', {}, el('td', {}, REASONS[group.kind]), el('td', {}, group.where, el('span', { class: 'small muted cc-sits' }, group.sits)), el('td', { class: 'is-num' }, num(group.count))))),
@@ -882,7 +896,7 @@ function renderResult(): void {
   const outside = el(
     'ul',
     { class: 'cc-lines' },
-    ...report.outsideTheCells.map((item) => el('li', {}, el('span', {}, el('strong', {}, item.what), el('span', { class: 'small muted' }, cap(item.action))), el('span', { class: 'cc-count' }, num(item.count)))),
+    ...report.outsideTheCells.map((item) => el('li', {}, el('span', {}, el('strong', {}, item.what), el('span', { class: 'small muted' }, cap(item.action))), el('span', { class: 'k-tool-count' }, num(item.count)))),
   );
 
   // What is still as it was.
@@ -903,10 +917,10 @@ function renderResult(): void {
   summaryButton.addEventListener('click', () => void copyText(summaryText, summaryButton, summaryLabel));
 
   result.replaceChildren(
-    el('div', { class: said.ok ? 'cc-verdict' : 'cc-verdict is-warn' }, el('span', { class: 'cc-badge' }, icon(said.ok ? 'check' : 'alert', 22)), el('div', {}, el('strong', {}, said.title), el('p', {}, said.say))),
+    el('div', { class: said.ok ? 'k-tool-verdict' : 'k-tool-verdict is-warn' }, el('span', { class: 'k-tool-badge' }, icon(said.ok ? 'check' : 'alert', 22)), el('div', {}, el('strong', {}, said.title), el('p', {}, said.say))),
     el(
       'dl',
-      { class: 'cc-stats' },
+      { class: 'k-tool-stats' },
       stat('Different texts replaced', num(report.replaced.differentTexts)),
       stat('Numbers replaced', num(report.replaced.number)),
       stat('Dates replaced', num(report.replaced.date)),
@@ -915,12 +929,12 @@ function renderResult(): void {
     actions,
     el(
       'div',
-      { class: 'cc-folds' },
+      { class: 'k-tool-folds' },
       fold('What the check found', check.ran ? check.items.length : null, ...checkBody),
       fold('What was changed outside the cells', report.outsideTheCells.length, report.outsideTheCells.length ? outside : el('p', {}, 'Nothing outside the cells needed changing.')),
       fold('What is still as it was', null, el('ul', { class: 'cc-lines' }, ...still)),
       describedFold,
-      fold('A summary without values, for reporting a problem', null, el('p', {}, 'Counts and places only. It holds no value, heading, sheet name or file name from your file.'), el('pre', { class: 'cc-pre' }, summaryText), summaryButton),
+      fold('A summary without values, for reporting a problem', null, el('p', {}, 'Counts and places only. It holds no value, heading, sheet name or file name from your file.'), el('pre', { class: 'k-tool-pre' }, summaryText), summaryButton),
     ),
   );
 }
@@ -988,7 +1002,7 @@ function start(): void {
     if (file) takeFile(file);
   });
   byId('cc-sample').addEventListener('click', () => void take('', async () => null));
-  byId('cc-other').addEventListener('click', forgetFile);
+  byId('cc-other').addEventListener('click', chooseAnother);
 
   // A file dropped anywhere on the page must never open in the tab in place of the tool.
   const drop = byId('cc-drop');

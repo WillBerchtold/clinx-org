@@ -1,0 +1,151 @@
+{
+  "template": "scorecard/[state]/drugs",
+  "covers": [
+    "/scorecard/ri/drugs/"
+  ],
+  "pages": [
+    "/scorecard/ri/drugs/"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "page": "/scorecard/ri/drugs/",
+      "text": "Schedule G of a Rhode Island filing gives an amount and a number of claims for each of its rows. This page sets the 2,364 rows of all 14 filings for calendar year 2025 side by side, by drug code. Every amount as filed links to its page of the filing.",
+      "source": "src/data/dataset/line_items.csv schedule G, row_kind detail",
+      "check": "2,364 detail rows in 14 Rhode Island filings for 2025."
+    },
+    {
+      "id": "C2",
+      "page": "/scorecard/ri/drugs/",
+      "text": "Pharmacists, 340B program staff and people who study drug spending use this page to see which filers list a drug, what each reported for it, and how the same drug is named from one filing to the next.",
+      "source": "ClinX's statement",
+      "check": "Reader named for the kit head. Each drug on several filings opens a list of its filed rows: filer, line, name, amount, claims."
+    },
+    {
+      "id": "C3",
+      "page": "/scorecard/ri/drugs/",
+      "text": "of the 1,271 drug codes (NDC) filed as one 11-digit code are on two or more filings.",
+      "source": "src/lib/drug-groups.ts",
+      "check": "Group the detail rows by ndc_11 in the download: count the codes, and the codes with more than one filing_id."
+    },
+    {
+      "id": "C4",
+      "page": "/scorecard/ri/drugs/",
+      "text": "rows are on Schedule G of the 14 filings for calendar year 2025.",
+      "source": "src/data/dataset/line_items.csv schedule G, row_kind detail",
+      "check": "2,364, the number of lines in the download."
+    },
+    {
+      "id": "C5",
+      "page": "/scorecard/ri/drugs/",
+      "text": "rows show “fewer than 6” for claims.",
+      "source": "src/data/dataset/line_items.csv claims_withheld",
+      "check": "Count of claims_withheld fewer_than_6 among the detail rows."
+    },
+    {
+      "id": "C6",
+      "page": "/scorecard/ri/drugs/",
+      "text": "The filings describe the Schedule G amounts in more than one way, so an amount added across filers may add figures that were not measured alike.",
+      "source": "src/data/dataset/METHODS.md; the printed labels of the Schedule G totals",
+      "check": "Compare label_as_filed of the 14 Schedule G totals."
+    },
+    {
+      "id": "C7",
+      "page": "/scorecard/ri/drugs/",
+      "text": "An amount with a link is as filed and opens its page of the filing. An amount without one was added by this site from the rows under it.",
+      "source": "src/pages/scorecard/[state]/drugs.astro amountCell",
+      "check": "A drug with one row links to its page; a drug with several adds amount_cents of its rows (tests/drug-groups.test.ts)."
+    },
+    {
+      "id": "C8",
+      "page": "/scorecard/ri/drugs/",
+      "text": "Rows are put together when each one's NDC cell is filed as one 11-digit code, written as eleven digits or with dashes as 5-4-2. Nothing is guessed. A shorter code is not padded with zeros and a cell that lists several codes is not split",
+      "source": "src/lib/drug-groups.ts ndcKey; tests/drug-groups.test.ts",
+      "check": "The tests hold the rule."
+    },
+    {
+      "id": "C9",
+      "page": "/scorecard/ri/drugs/",
+      "text": "of them, on the filing of WellOne Primary Medical and Dental Care (A), name no drug.",
+      "source": "src/data/dataset/line_items.csv ri-2025-wellone, schedule G",
+      "check": "Its two rows are Walgreens and Wellpartner, each marked “see separate tab”."
+    },
+    {
+      "id": "C10",
+      "page": "/scorecard/ri/drugs/",
+      "text": "Data as of 11 November 2026",
+      "source": "src/data/dataset/filings.csv retrieved_at, the 14 Rhode Island filings",
+      "check": "The latest day one of the 14 was retrieved."
+    },
+    {
+      "id": "C11",
+      "page": "/scorecard/ri/drugs/",
+      "text": "Where the U.S. Food and Drug Administration's National Drug Code Directory lists a code, the name shown is the FDA's, and the line under it gives the listed ingredient, strength, form and labeler (the firm named on the label).",
+      "source": "reference/fda-ndc/names.csv",
+      "check": "The build check finds the listed firm in each listed code’s row."
+    },
+    {
+      "id": "C12",
+      "page": "/scorecard/ri/drugs/",
+      "text": "No filer wrote them, and each filer's own wording is kept beside them, in the rows under the drug and in the download.",
+      "source": "src/lib/state-drug-csv; the download’s name_as_filed",
+      "check": "Each filed row shows its name as filed."
+    },
+    {
+      "id": "C13",
+      "page": "/scorecard/ri/drugs/",
+      "text": "the directory does not list, and for a row that is not grouped, the name shown is the one filed most often; when names are filed equally often, the shortest.",
+      "source": "src/lib/drug-groups.ts; tests/drug-groups.test.ts",
+      "check": "The tests hold the rule."
+    },
+    {
+      "id": "C14",
+      "page": "/scorecard/ri/drugs/",
+      "text": "so a filer's name is written one way on this page: capitals, spaces, unit names such as mg and mL, a zero before a decimal point, and commas in long numbers.",
+      "source": "src/lib/filed-drug-display.ts",
+      "check": "The tests hold the display to the typed words."
+    },
+    {
+      "id": "C15",
+      "page": "/scorecard/ri/drugs/",
+      "text": "some filers write whole dollars. Figures are written here with commas between thousands, and an amount filed with one decimal place is written with two; the filing and the download keep each figure as typed.",
+      "source": "src/data/dataset/line_items.csv amount_as_filed",
+      "check": "WellOne and Wood River filed whole dollars."
+    },
+    {
+      "id": "C16",
+      "page": "/scorecard/ri/drugs/",
+      "text": "A count of 1 to 5 is not shown on this site or in its data files. Where a filer's count is left out, the added figure covers the other filers and reads “at least”.",
+      "source": "src/lib/drug-groups.ts claimsShown; Methods section 9",
+      "check": "scripts/check-drug-pages.mjs fails on a claims cell of 1 to 5."
+    },
+    {
+      "id": "C17",
+      "page": "/scorecard/ri/drugs/",
+      "text": "A filing can close Schedule G with one row for all its drugs under $5,000, and it prints a total. Those rows are on each filer's own drug page and are not part of this page.",
+      "source": "src/data/dataset/line_items.csv schedule G, row_kind below_threshold and total",
+      "check": "2,364 is the count of detail rows only."
+    },
+    {
+      "id": "C18",
+      "page": "/scorecard/ri/drugs/",
+      "text": "A name opens the filer's own drug page, with its rows in the order filed.",
+      "source": "src/pages/scorecard/[state]/[slug]/drugs.astro",
+      "check": "Each of the 14 links is a drug page."
+    },
+    {
+      "id": "C19",
+      "page": "/scorecard/ri/drugs/",
+      "text": "All 2,364 rows, one line per row as filed, with the filer, the page of the filing and a link to it",
+      "source": "public/data/drug-rows-ri-2025.csv",
+      "check": "scripts/check-drug-pages.mjs counts the lines."
+    },
+    {
+      "id": "C20",
+      "page": "/scorecard/ri/drugs/",
+      "text": "Two fields are this site's:",
+      "source": "src/lib/data.ts stateDrugCsv",
+      "check": "ndc_11 and group_name; the eight fda_ fields come from names.csv."
+    }
+  ]
+}

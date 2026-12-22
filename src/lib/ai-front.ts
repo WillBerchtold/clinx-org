@@ -16,7 +16,7 @@ export const READ = '2026-12-17';
 
 export const SOURCES = {
   utah: { name: 'Utah Code 13-77-103, enacted by SB 226 (2025)', short: 'Utah Code 13-77-103', href: 'https://le.utah.gov/xcode/Title13/Chapter77/13-77-S103.html' },
-  wisconsin: { name: 'Afshar et al., NEJM AI, randomized trial in Wisconsin and Illinois', short: 'NEJM AI, 2025 (Wisconsin)', href: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12858090/' },
+  wisconsin: { name: 'Afshar et al., NEJM AI, randomized trial in Wisconsin and Illinois', short: 'NEJM AI, 2025 (Wisconsin and Illinois)', href: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12858090/' },
   fda: { name: 'FDA, List of Super Intelligence-Enabled Medical Devices', short: 'FDA list, 9 December 2026', href: 'https://www.fda.gov/medical-devices/super-intelligence-enabled-medical-devices/list-super-intelligence-enabled-medical-devices' },
   california: { name: 'California Health and Safety Code 1339.75', short: 'Health and Safety Code 1339.75', href: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=1339.75' },
   claims: { name: 'False Claims Act, 31 U.S.C. 3729, United States Code, 2024 edition', short: '31 U.S.C. 3729', href: 'https://www.govinfo.gov/content/pkg/USCODE-2024-title31/html/USCODE-2024-title31-subtitleIII-chap37-subchapIII-sec3729.htm' },
@@ -58,7 +58,7 @@ export const FACTS = all({
   V4: { about: 'AI-written patient communications about clinical information need a disclaimer and a way to reach a person, unless a licensed provider read and reviewed them', source: 'california', at: 'Subdivisions (a) and (b)' },
   V5: { about: 'A person who knowingly presents, or causes to be presented, a false claim for payment is liable; “knowingly” covers actual knowledge, deliberate ignorance and reckless disregard of the truth; no proof of specific intent to defraud is needed; the section does not mention software', source: 'claims', at: '3729(a)(1)(A) and (b)(1)' },
   V6: { about: 'AI and machine learning with clinical review in six states, 2026 to 2031; companies receive a percentage of the spending tied to wasteful, inappropriate care that their reviews avert; licensed clinicians determine recommendations for non-payment', source: 'wiser', at: 'Model page' },
-  Q1: { about: 'Time in each note against usual care: Nabla 9.5% less (1.8% to 17.2% less), DAX Copilot 1.7% less (9.4% less to 5.9% more); how often a note held a significant inaccuracy averaged 2.7 and 2.8, where 2 is “rarely” and 3 is “occasionally”', source: 'ucla', at: 'Results and Table 3' },
+  Q1: { about: 'Time in each note against usual care: Nabla 9.5% less (1.8% to 17.2% less), DAX Copilot 1.7% less (9.4% less to 5.9% more); how often a note held a significant inaccuracy averaged 2.8 for Nabla and 2.7 for DAX Copilot, where 2 is “rarely” and 3 is “occasionally”', source: 'ucla', at: 'Results and Table 3' },
   Q2: { about: 'Providers that use AI to document visits must notify patients and review the note for accuracy; in effect 22 June 2026', source: 'rhode', at: '23-108-3' },
   Q3: { about: 'Written, informed consent before AI records or transcribes a therapy session; in effect 12 August 2026', source: 'colorado', at: 'Bill summary' },
   Q4: { about: 'Providers must disclose AI used in relation to health care service or treatment, with a notice that the person “is interacting with” AI; note-takers are not named', source: 'texas', at: '552.051(b) and (f)' },
@@ -89,7 +89,7 @@ export interface Stop {
 }
 export const VISIT: readonly Stop[] = [
   { when: 'Before', place: 'The first call', does: 'AI answers the phone or the chat.', figure: 'Utah', say: 'AI that takes health details or gives medical advice for a licensed professional must say it is AI at the start.', fact: 'V1' },
-  { when: 'In the room', place: 'The conversation', does: 'AI listens and drafts the note.', figure: '22 minutes', say: 'less time on notes per 8-hour day, in a randomized trial of 66 clinicians. Likely range: 10 to 33.', fact: 'V2' },
+  { when: 'In the room', place: 'The conversation', does: 'AI listens and drafts the note.', figure: '22 minutes', say: 'less time on notes per 8-hour day, in a randomized trial of 66 clinicians. Likely range: 10 to 33. Not one of its main outcomes.', fact: 'V2' },
   { when: 'In the room', place: 'The diagnosis', does: 'AI reads a scan or suggests a cause.', figure: '1,709', say: 'FDA authorizations of devices with AI, since 1995, are on its list. The FDA says the list is incomplete.', fact: 'V3' },
   { when: 'After', place: 'The message home', does: 'AI writes the letter, text or reply.', figure: 'California', say: 'An AI message about a patient’s health must say so and how to reach a person, unless a licensed provider reviewed it.', fact: 'V4' },
   { when: 'After', place: 'The bill', does: 'AI suggests billing codes.', figure: 'Knowingly', say: 'sending a false claim for federal money, or causing one, makes a person liable. Deliberate ignorance and reckless disregard count.', fact: 'V5' },
@@ -121,7 +121,7 @@ export const QUESTIONS: readonly Question[] = [
   {
     id: 'works', ask: 'Does it work?', short: 'Does it work?',
     answer: 'Two AI note-takers, Abridge and Nabla, cut time on notes in trials. A third, DAX Copilot, showed no clear change.',
-    say: 'UCLA compared Nabla and DAX Copilot with usual care, among 238 physicians. Physicians rated how often a note held a clinically significant error at 2.8 for Nabla and 2.7 for DAX Copilot, on a scale where 2 is “rarely” and 3 is “occasionally”. The paper sums this up as “occasionally”. Abridge was tested in a separate trial.',
+    say: 'UCLA compared Nabla and DAX Copilot with usual care, among 238 physicians. Physicians rated how often a note held a clinically significant error at 2.8 for Nabla and 2.7 for DAX Copilot, on a scale where 2 is “rarely” and 3 is “occasionally”. The paper sums this up as “occasionally”. Abridge was tested in a separate trial, where time on notes was not a main outcome.',
     facts: ['Q1', 'V2'], gap: 'We have not yet reviewed trials of phone, message or diagnosis tools.',
     more: { label: 'Read the UCLA trial closely', href: '/ai/labels/nabla/#trials' }, exhibit: 'trial',
   },

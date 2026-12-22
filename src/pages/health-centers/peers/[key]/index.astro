@@ -1,0 +1,215 @@
+---
+/**
+ * One health center and its peers. Page type: record (STANDARD.md): where each published figure falls among the peers,
+ * how much two other rules would change, how peers are picked, what to keep in mind, and the peers by name. With fewer
+ * than ten peers it lists them first and gives the health center's own figures alone. Every figure comes from src/lib/hc-peers.ts. Nothing is ranked or graded.
+ */
+import KPage from '../../../../components/kit/KPage.astro';
+import KHead from '../../../../components/kit/KHead.astro';
+import KSection from '../../../../components/kit/KSection.astro';
+import KFacts from '../../../../components/kit/KFacts.astro';
+import KTable from '../../../../components/kit/KTable.astro';
+import KSideNav from '../../../../components/kit/KSideNav.astro';
+import PeersList from '../../../../components/hc/PeersList.astro';
+import { count, type Source } from '../../../../lib/kit';
+import { ENOUGH, FREE_MEASURES, PEERS_DATA, PEERS_NAME, PEERS_PATH, RULES, centerByKey, isNumber, outOf, peerCenters, peersCenterPath, peersDay, peersOf, peersYear, shown, spotsOf, type Figure, type RuleId } from '../../../../lib/hc-peers';
+import { grantsCenterPath } from '../../../../lib/hc-grants';
+import { RECORDS_PATH, centerPath, centersWord, recordsSource, slugOf } from '../../../../lib/hc-records';
+import { HC_HOME, HC_NAME } from '../../../../lib/site';
+
+export function getStaticPaths() {
+  return peerCenters().map((c) => ({ params: { key: slugOf(c.key) }, props: { centerKey: c.key } }));
+}
+interface Props {
+  centerKey: string;
+}
+const { centerKey } = Astro.props;
+const center = centerByKey(centerKey);
+const { name, city, state } = center.row;
+const year = peersYear();
+const day = peersDay();
+const peers = peersOf(centerKey);
+const spots = spotsOf(centerKey);
+const enough = peers.length >= ENOUGH;
+const place = `${city}, ${state}`;
+const file: Source = { href: `${PEERS_DATA}centers.csv`, label: `Reports to HRSA for ${year}, set side by side (centers.csv)`, date: `copied ${day}` };
+const figureOf = (c: typeof center, id: string): Figure => c.figures[id]!;
+
+// ---- Where each figure falls ----
+const FEW = 'Too few';
+const figureRows = spots.map((s) => {
+  const { label, unit, inRule } = s.measure;
+  const of = outOf(center, s.measure);
+  const own = { name: { text: label, sub: inRule ? `${of}, used by the rule` : of }, own: shown(s.own, unit) };
+  if (!enough) return own;
+  return {
+    ...own,
+    low: s.low === undefined ? FEW : shown(s.low, unit),
+    high: s.high === undefined ? FEW : shown(s.high, unit),
+    place: s.place ?? 'Not placed',
+    n: `${count(s.published)} of ${count(s.peers)}`,
+  };
+});
+// The marks to explain: those among its own figures, and those in the two shares the list gives for each peer.
+const marked = (mark: Figure) => spots.some((s) => s.own === mark) || peers.some((p) => p.figures['uninsured'] === mark || p.figures['medicaid'] === mark);
+const short = enough && spots.some((s) => s.low === undefined);
+const empty = marked('none');
+
+// ---- The rule at this health center ----
+const reach = (id: 'uninsured' | 'medicaid'): string => {
+  const f = figureOf(center, id);
+  if (!isNumber(f)) return f === 'withheld' ? 'Withheld here, so no range is given.' : 'No entry in HRSA’s file, so the rule counted none.';
+  return `${shown(f, 'share')} of patients here, so about ${shown(Math.max(0, f - 100), 'share')} to ${shown(Math.min(1000, f + 100), 'share')} at a peer.`;
+};
+const ruleRows = [
+  { label: 'Setting', value: `${center.setting}, the same at every peer.` },
+  { label: 'Patients', value: `${count(center.patients)} here, so ${count(Math.ceil(center.patients / 2))} to ${count(center.patients * 2)} at a peer.` },
+  { label: 'No insurance', value: reach('uninsured') },
+  { label: 'Medicaid', value: reach('medicaid') },
+];
+
+// ---- The same places under the other rules ----
+const free = new Set(FREE_MEASURES.map((m) => m.id));
+const holds = (rule: RuleId): string => {
+  if (rule === 'page') return 'As above';
+  const pairs = spotsOf(centerKey, rule).flatMap((s, i) => (free.has(s.measure.id) && s.place && spots[i]!.place ? [s.place === spots[i]!.place] : []));
+  return pairs.length === 0 ? 'Too few peers' : `${pairs.filter(Boolean).length} of ${pairs.length}`;
+};
+const otherRows = RULES.map((r) => ({ rule: { text: r.label, sub: r.say }, peers: count(peersOf(centerKey, r.id).length), holds: holds(r.id) }));
+
+const why = enough
+  ? `${place}. ${centersWord(peers.length)} are close to this one on four points: setting, number of patients, share with no insurance and share on Medicaid. This page puts its published figures for ${year} beside theirs.`
+  : peers.length > 0
+    ? `${place}. Only ${centersWord(peers.length)} ${peers.length === 1 ? 'is' : 'are'} close to this one on four points: setting, number of patients, share with no insurance and share on Medicaid. That is too few to compare figures with, so this page names ${peers.length === 1 ? 'it' : 'them'} and compares nothing.`
+    : `${place}. No other health center is close to this one on all four points of the rule: setting, number of patients, share with no insurance and share on Medicaid. So it has no peers here, and its figures stand alone.`;
+const list = { href: '#peers', label: peers.length === 1 ? 'Its one peer' : `Its ${count(peers.length)} peers` };
+const parts = [
+  ...(peers.length > 0 && !enough ? [list] : []),
+  { href: '#figures', label: enough ? 'Where its figures fall' : 'Its own figures' },
+  { href: '#other-rules', label: 'Two other rules' },
+  { href: '#rule', label: 'How peers are picked' },
+  { href: '#care', label: 'Read with care' },
+  ...(enough ? [list] : []),
+];
+---
+
+<KPage
+  type="record"
+  title={`Health centers like ${name}, ${place}`}
+  crumbs={[
+    { name: HC_NAME, path: HC_HOME },
+    { name: PEERS_NAME, path: PEERS_PATH },
+    { name, path: peersCenterPath(centerKey) },
+  ]}
+  description={`${enough ? `The ${count(peers.length)} health centers like ${name} in ${place} by one written rule, and where its published figures for ${year} fall among them.` : `How many health centers are like ${name} in ${place} by one written rule, with its own published figures for ${year}.`} No ranking and no grade.`}
+>
+  <KHead
+    slot="head"
+    title={`Health centers like ${name}`}
+    trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: PEERS_NAME, href: PEERS_PATH }, { label: name }]}
+    why={why}
+    reader="People who write its grants, budgets and board reports, and reporters,"
+    use={enough ? 'use this page to see its published figures beside those of the health centers the rule picks. It does not say who does better.' : 'use this page to see its own figures, and that the rule finds too few health centers to compare them with.'}
+    updated={day}
+    source={{ href: recordsSource().workbooks[String(year)]!.url, label: `HRSA’s health center reports for ${year} (Excel file)` }}
+  />
+
+  {peers.length > 0 && !enough && <PeersList centerKey={centerKey} source={file} />}
+
+  <KSection
+    id="figures"
+    title={enough ? 'Where its figures fall' : 'Its own figures'}
+    point={enough ? 'About a quarter of the peers lie below the middle half and a quarter above it, or fewer where many have the same figure. A place is not a grade. Many things the rule does not look at move a figure up or down.' : `A middle half needs ten or more peers, so none is shown.`}
+  >
+    <KTable
+      id="figures-table"
+      title={enough ? `Its figures and the middle half of its peers, ${year}` : `Its published figures, ${year}`}
+      quiet={!enough}
+      width="narrow"
+      columns={
+        enough
+          ? [
+              { key: 'name', label: 'Measure' },
+              { key: 'own', label: 'This one' },
+              { key: 'low', label: 'Peers, 25th', full: 'The 25th percentile of its peers, where the middle half starts' },
+              { key: 'high', label: 'Peers, 75th', full: 'The 75th percentile of its peers, where the middle half ends' },
+              { key: 'place', label: 'It falls', full: 'Below, inside or above the middle half' },
+              { key: 'n', label: 'Counted', full: 'Peers whose figure is published, of all its peers' },
+            ]
+          : [
+              { key: 'name', label: 'Measure' },
+              { key: 'own', label: 'This one' },
+            ]
+      }
+      rows={figureRows}
+      source={file}
+    />
+  </KSection>
+
+  <KSection id="other-rules" title="If the rule were different" point={enough ? 'If a place changes with the rule, do not rest a case on it.' : 'The other rules are shown for comparison. This page does not use them.'}>
+    <KTable
+      id="rules"
+      title="Three rules at this health center"
+      quiet
+      columns={
+        enough
+          ? [
+              { key: 'rule', label: 'Rule' },
+              { key: 'peers', label: 'Peers' },
+              { key: 'holds', label: 'Same place', full: 'How many figures fall in the same place as above: of the measures no rule uses, those with a middle half under both rules' },
+            ]
+          : [
+              { key: 'rule', label: 'Rule' },
+              { key: 'peers', label: 'Peers' },
+            ]
+      }
+      rows={otherRows}
+      source={file}
+    />
+  </KSection>
+
+  <KSection id="rule" title="How peers are picked" point="All four have to hold.">
+    <KFacts rows={ruleRows} />
+    <div class="k-prose">
+      <p>The rule leaves out state Medicaid rules, special populations, region, wages and services. <a href={`${PEERS_PATH}#rule`}>The rule in full, and why these matter</a></p>
+    </div>
+  </KSection>
+
+  <KSection id="care" title="Read with care">
+    <div class="k-prose">
+      <ul>
+        <li>These figures are what the health centers told HRSA for {year}. ClinX calculated the shares, the dollars for each patient and any middle half.</li>
+        <li>Visits, staff, costs and charges are not here, because HRSA withholds them for about half of all health centers.</li>
+        <li>Withheld means that HRSA hides a count of 1 to 15 patients, or that ClinX withholds a share beside one. No figure on this page is made from a hidden count, and the rule used none.</li>
+        {enough && <li>The rule picks peers with similar shares of patients with no insurance and on Medicaid. So those two rows are close by design, and their places say little.</li>}
+        {short && <li>Too few means that fewer than ten peers published that figure, so it has no middle half.</li>}
+        {empty && <li>No entry means a health center left the line empty in its report. That is not the same as zero.</li>}
+      </ul>
+    </div>
+  </KSection>
+
+  {enough && <PeersList centerKey={centerKey} source={file} />}
+
+  <KSideNav
+    slot="aside"
+    back={{ href: PEERS_PATH, label: 'Pick another' }}
+    groups={[
+      { label: 'On this page', links: parts },
+      {
+        label: 'This health center',
+        links: [
+          { href: centerPath(centerKey, year), label: 'Its report to HRSA' },
+          { href: grantsCenterPath(centerKey), label: 'Its federal grants' },
+          { href: peersCenterPath(centerKey), label: 'Its peers', current: true },
+        ],
+      },
+      {
+        label: HC_NAME,
+        links: [
+          { href: RECORDS_PATH, label: 'Records' },
+          { href: PEERS_PATH, label: PEERS_NAME },
+        ],
+      },
+    ]}
+  />
+</KPage>

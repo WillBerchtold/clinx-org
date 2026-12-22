@@ -1,0 +1,23 @@
+---
+/**
+ * The sum of the amounts a filter leaves on show, for a KTable with an Amount column. It is drawn by its
+ * script, and only while the filter narrows the rows; with scripts off nothing is offered.
+ */
+import type { AmountScale } from '../../lib/drugs';
+
+interface Props {
+  /** The id of the table's rows: `<table id>-rows`. */
+  list: string;
+  /** Whole dollars (0) or cents (2), as the filer printed them. */
+  scale: AmountScale;
+  /** The heading of the column that is added. */
+  column?: string;
+}
+const { list, scale, column = 'Amount' } = Astro.props;
+---
+
+<p class="k-count" data-rows-sum={list} data-scale={scale} data-column={column} role="status" hidden></p>
+
+<script>
+  import '../../scripts/rows-sum';
+</script>

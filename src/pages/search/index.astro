@@ -15,6 +15,7 @@ import { CONGRESS, billsPath, getBills, statesWithBills } from '../../lib/bills'
 import { listRows, RECORDS_PATH } from '../../lib/hc-records';
 import { getLaws, lawsOf, lawsPath, statesByLaws } from '../../lib/laws';
 import { STATE_REGISTRY, STATES } from '../../lib/states';
+import { SECTION_ROWS } from '../../lib/search-index';
 import { TOOL_LINKS } from '../../lib/site';
 import type { LinkRow } from '../../lib/kit';
 
@@ -30,15 +31,25 @@ const scorecard: LinkRow[] = [...STATES]
   });
 scorecard.push({ href: '/scorecard/', title: 'Every state', say: 'What each state with a reporting law makes public' });
 scorecard.push({ href: '/scorecard/laws-compared/', title: 'Reporting laws compared', say: 'What each state reporting law asks for' });
+scorecard.push({ href: '/scorecard/reporting-laws/', title: 'Report due dates and penalties', say: 'When state 340B reports are due, and what each law says if one is late' });
+scorecard.push({ href: '/scorecard/oh/money/', title: 'Where does the money come in?', say: "Ohio's 340B payments less drug cost, by pharmacy and clinic" });
+scorecard.push({ href: '/scorecard/oh/accounting/', title: 'Where did the money go?', say: "What Ohio's 340B filers gave as an accounting for 2025" });
+scorecard.push({ href: '/scorecard/oh/health-centers/', title: '340B beside the federal grant', say: "What 340B left Ohio's health centers, next to their grants" });
 
 const centers = listRows().length;
 const healthCenters: LinkRow[] = [
   { href: '/health-centers/', title: 'Health centers', say: 'The front page of the section' },
   { href: `${RECORDS_PATH}#by-name`, title: 'Every health center, A to Z', meta: count(centers, 'health center', 'health centers') },
   { href: RECORDS_PATH, title: 'Health center records by state', say: 'What each health center reported to HRSA' },
+  { href: '/health-centers/zip-codes/', title: 'ZIP codes', say: 'Which health centers report patients from a ZIP code' },
+  { href: '/health-centers/patients/', title: 'Patients by year', say: 'Which patients health centers reported more of, and fewer of' },
+  { href: '/health-centers/care/', title: 'Care by year', say: 'Dental, school, prenatal and opioid care, as reported' },
   { href: '/health-centers/federal-grants/', title: 'Federal grants', say: 'What each health center drew, year by year' },
-  { href: '/health-centers/funding/', title: 'Funding', say: 'HRSA opportunities and Federal Register dates' },
-  { href: '/health-centers/shortage-areas/', title: 'Shortage areas', say: 'What HRSA designates, proposes to withdraw and changes' },
+  { href: '/health-centers/record-systems/', title: 'Record systems', say: 'The electronic record system each health center names' },
+  { href: '/health-centers/peers/', title: 'Peers', say: 'Health centers of like size, setting and patients' },
+  { href: '/health-centers/funding/', title: 'Funding and deadlines', say: 'HRSA opportunities and Federal Register dates' },
+  { href: '/health-centers/shortage-areas/', title: 'Shortage areas', say: 'What HRSA designates, marks Proposed For Withdrawal and changes' },
+  { href: '/health-centers/shortage-areas/changes/', title: 'Shortage area changes', say: 'What a withdrawal means for a health center' },
   { href: '/health-centers/medicare-medicaid/', title: 'Medicare and Medicaid', say: 'How Medicare and Medicaid pay health centers' },
   { href: '/health-centers/work-rule/', title: 'Medicaid’s work rule', say: 'Each state’s date, and each health center’s adult Medicaid patients' },
 ];
@@ -48,6 +59,7 @@ const billsOf = (place: string): number => bills.bills.filter((b) => b.place ===
 const billPlaces: LinkRow[] = [
   { href: '/bills/', title: 'All bills', meta: count(bills.bills.length, 'bill', 'bills') },
   { href: '/bills/family/', title: 'Bill family tree', say: 'Which contract pharmacy bills and laws share their words' },
+  { href: '/bills/congress-119/', title: 'The 119th Congress', say: 'How far each of its 340B bills got, and what it would do' },
   { href: billsPath(CONGRESS), title: 'Congress', meta: count(billsOf(CONGRESS), 'bill', 'bills') },
   ...statesWithBills(bills).map((s) => ({ href: billsPath(s.code), title: s.name, meta: count(billsOf(s.code), 'bill', 'bills') })),
 ];
@@ -57,6 +69,9 @@ const lawPlaces: LinkRow[] = [
   { href: '/laws/', title: 'All state laws', meta: count(laws.laws.length, 'law', 'laws') },
   ...statesByLaws(laws).withLaws.map((s) => ({ href: lawsPath(s.code), title: s.name, meta: count(lawsOf(laws, s.code).length, 'law', 'laws') })),
 ];
+
+// The pages of AI in Healthcare, as the box above finds them.
+const ai: LinkRow[] = SECTION_ROWS.filter((r) => r.href.startsWith('/ai/')).map((r): LinkRow => ({ href: r.href, title: r.title, say: r.meta }));
 
 // The pages about ClinX itself.
 const site: LinkRow[] = [
@@ -77,7 +92,7 @@ const more: LinkRow[] = [
   { href: '/registry/', title: 'Registry history', say: 'Contract pharmacies, month by month since 2010' },
   { href: '/rebate-pilot/', title: 'Rebate pilot', say: 'What the federal rebate pilot changes' },
   { href: '/data/', title: 'Data', say: 'The open data files, to download' },
-  { href: '/data/assistants/', title: 'For AI assistants', say: 'Look up the open tables from an AI assistant' },
+  { href: '/data/assistants/', title: 'Use ClinX with an AI assistant', say: 'Look up the open tables from an AI assistant' },
   { href: '/methods/', title: 'Methods', say: 'How each figure is read and worked out' },
   { href: '/writing/', title: 'Writing', say: 'Articles and guides' },
 ];
@@ -95,11 +110,15 @@ const more: LinkRow[] = [
 
   <KSearch slot="bar" />
 
+  <KSection id="ai" title="AI in Healthcare" point="The front page, the guides, and one page for each note-taking product read so far.">
+    <KLinks label="AI in Healthcare" rows={ai} />
+  </KSection>
+
   <KSection id="scorecard" title="Scorecard states" point="The states whose 340B figures the Scorecard holds, each with its report.">
     <KLinks label="Scorecard states" rows={scorecard} />
   </KSection>
 
-  <KSection id="health-centers" title="Health centers" point="Each health center's report to HRSA, and the grants, funding, shortage areas and payment pages beside them.">
+  <KSection id="health-centers" title="Health centers" point="Each health center's report to HRSA, its patients by ZIP code and by year, and the care, grants, record systems, peers, funding, shortage areas and payment pages beside them.">
     <KLinks label="Health centers" rows={healthCenters} />
   </KSection>
 

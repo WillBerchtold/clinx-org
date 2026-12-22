@@ -170,14 +170,14 @@ export function drawStart(): void {
   let card: HTMLElement[] | null = null;
   if (app.handle && memory.can) {
     card = [
-      el('span', { class: 'cc-badge big' }, icon('file', 28)),
+      el('span', { class: 'k-tool-badge big' }, icon('file', 28)),
       el('div', { class: 'sd-lead-say' }, el('h3', {}, `${app.handle.name} is open`), el('p', {}, 'Check and save can write the week back into this file.')),
       el('div', { class: 'sd-lead-do' }, rememberSwitch('start')),
     ];
   } else if (kept) {
     const carry = el('button', { type: 'button', class: 'btn accent', 'data-k': 'continue' }, 'Continue', icon('right'));
     carry.addEventListener('click', () => void carryOn());
-    const drop = el('button', { type: 'button', class: 'cc-link', 'data-k': 'forget' }, 'Forget this file');
+    const drop = el('button', { type: 'button', class: 'k-tool-link', 'data-k': 'forget' }, 'Forget this file');
     drop.addEventListener('click', () => {
       void forgetKept().then(() => {
         announce(`${kept.name} is forgotten. Nothing is kept on this computer.`);
@@ -185,7 +185,7 @@ export function drawStart(): void {
       });
     });
     card = [
-      el('span', { class: 'cc-badge big' }, icon('file', 28)),
+      el('span', { class: 'k-tool-badge big' }, icon('file', 28)),
       el('div', { class: 'sd-lead-say' }, el('h3', {}, `Continue with ${kept.name}`), el('p', {}, `Last used here ${whenSay(kept.when, Date.now())}.`)),
       el('div', { class: 'sd-lead-do' }, carry, drop),
     ];

@@ -1,0 +1,291 @@
+{
+  "template": "health-centers/zip-codes/index",
+  "covers": [
+    "/health-centers/zip-codes/"
+  ],
+  "pages": [
+    "/health-centers/zip-codes/"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "page": "/health-centers/zip-codes/",
+      "text": "Health centers with a federal grant tell HRSA which ZIP codes their patients live in.",
+      "source": "HRSA 2025 UDS Manual, Patients by ZIP Code Table, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201",
+      "check": "The table asks for patients by ZIP code of residence and is part of every yearly report. The files hold health centers with a Health Center Program award."
+    },
+    {
+      "id": "C2",
+      "page": "/health-centers/zip-codes/",
+      "text": "Their 2025 reports name 29,990, and 10,378 of those are named by one health center only.",
+      "source": "src/lib/hc-zips.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Patients by ZIP Code Table)",
+      "check": "ZIP codes with a row in 2025, and those with a row from one health center. tests/hc-zips.test.ts counts it a second time from the center files, with no code shared with the library."
+    },
+    {
+      "id": "C3",
+      "page": "/health-centers/zip-codes/",
+      "text": "Health center planners, referral coordinators and county officials",
+      "source": "ClinX's statement",
+      "check": "Who the page is for."
+    },
+    {
+      "id": "C4",
+      "page": "/health-centers/zip-codes/",
+      "text": "use this page to see who reports patients from the ZIP codes they work with.",
+      "source": "ClinX's statement",
+      "check": "What the lookup does."
+    },
+    {
+      "id": "C5",
+      "page": "/health-centers/zip-codes/",
+      "text": "Takes up to 60 ZIP codes at once",
+      "source": "src/lib/zip-lookup.ts MOST_ZIPS",
+      "check": "readZips keeps the first 60 and says how many were left out; tested in tests/hc-zips.test.ts."
+    },
+    {
+      "id": "C6",
+      "page": "/health-centers/zip-codes/",
+      "text": "The full ZIP code stays in your browser",
+      "source": "src/scripts/zip-lookup.ts load(); public/_headers (connect-src 'none')",
+      "check": "The only request is an import of /data/health-centers/zips/ and the first two digits. The address keeps the ZIP codes after #, which a browser does not send."
+    },
+    {
+      "id": "C7",
+      "page": "/health-centers/zip-codes/",
+      "text": "Saves as a CSV file",
+      "source": "src/scripts/zip-lookup.ts saveCsv()",
+      "check": "The button saves the rows shown, with the columns of the state files, and a line for each ZIP code no health center named."
+    },
+    {
+      "id": "C8",
+      "page": "/health-centers/zip-codes/",
+      "text": "The lookup runs in your browser, so it needs scripts turned on. Without them, the same counts are in a file for each state, and each health center’s record lists its own ZIP codes.",
+      "source": "src/lib/hc-zips.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Patients by ZIP Code Table)",
+      "check": "With scripts off the state table and its CSV links are on the page. tests/hc-zips.test.ts shows the state files hold the same rows as the lookup files."
+    },
+    {
+      "id": "C9",
+      "page": "/health-centers/zip-codes/",
+      "text": "10,378 ZIP codes are in one health center’s report and no other",
+      "source": "src/lib/hc-zips.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Patients by ZIP Code Table)",
+      "check": "tests/hc-zips.test.ts counts it a second time from the center files, with no code shared with the library."
+    },
+    {
+      "id": "C10",
+      "page": "/health-centers/zip-codes/",
+      "text": "That is 34.6% of the 29,990 ZIP codes these health centers named in 2025. ZIP codes that none of them named are not counted. In 2021 it was 11,178 of 30,112, 37.1%.",
+      "source": "src/lib/hc-zips.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Patients by ZIP Code Table)",
+      "check": "10,378 / 29,990 = 34.6% and 11,178 / 30,112 = 37.1%. The count starts from the rows of the reports, so a ZIP code with no row is in neither number. tests/hc-zips.test.ts counts it a second time from the center files, with no code shared with the library."
+    },
+    {
+      "id": "C11",
+      "page": "/health-centers/zip-codes/",
+      "text": "In this table HRSA prints no count from 1 to 15, so a withheld number of patients is never zero. For insurance this page withholds more than HRSA does, at times a zero too. Where the number of patients is withheld, so is all of their insurance.",
+      "source": "src/lib/hc-zips.ts hideKinds(); HRSA's cover sheet for the mark --",
+      "check": "The page takes a hidden number of patients only from HRSA's mark --. hideKinds() hides all four kinds where the number of patients is hidden, and in some other rows, a kind HRSA printed as 0 or as no entry with them. tests/hc-zips.test.ts checks every row of the files."
+    },
+    {
+      "id": "C12",
+      "page": "/health-centers/zip-codes/",
+      "text": "The health center named no patients from this ZIP code that year. It may still have had some: HRSA tells health centers to put ZIP codes with 10 or fewer patients together.",
+      "source": "HRSA 2025 UDS Manual, Patients by ZIP Code Table, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201",
+      "check": "Not listed is shown where a year's table has no row for the ZIP code. The manual combines ZIP codes with 10 or fewer patients in one row, Other ZIP Codes."
+    },
+    {
+      "id": "C13",
+      "page": "/health-centers/zip-codes/",
+      "text": "One person can be a patient of two health centers, and each counts them. Adding the counts does not give a number of people.",
+      "source": "HRSA 2025 UDS Manual, Patients by ZIP Code Table, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201",
+      "check": "Each report counts its own patients once. Nothing in the table marks a patient of a second health center."
+    },
+    {
+      "id": "C14",
+      "page": "/health-centers/zip-codes/",
+      "text": "It has a line for each ZIP code and health center, with the patients reported in each year and their insurance in the latest. The word Withheld stands where a count is withheld.",
+      "source": "src/lib/hc-zips.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Patients by ZIP Code Table)",
+      "check": "tests/hc-zips.test.ts reads the state files line by line against the lookup files."
+    },
+    {
+      "id": "C15",
+      "page": "/health-centers/zip-codes/",
+      "text": "This is a finding about reports, not about need or competition.",
+      "source": "ClinX's statement",
+      "check": "It limits what the count can be used to say."
+    },
+    {
+      "id": "C16",
+      "page": "/health-centers/zip-codes/",
+      "text": "Those ZIP codes hold 5.7% of the patients in the 2025 counts HRSA shows.",
+      "source": "src/lib/hc-zips.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Patients by ZIP Code Table)",
+      "check": "1,810,022 of 31,883,809 patients in rows with a printed total. tests/hc-zips.test.ts counts it a second time from the center files, with no code shared with the library."
+    },
+    {
+      "id": "C17",
+      "page": "/health-centers/zip-codes/",
+      "text": "In 2,085 of them the one count is withheld, so it is from 1 to 15.",
+      "source": "src/lib/hc-zips.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Patients by ZIP Code Table); HRSA's mark -- is given in the workbook's cover sheet",
+      "check": "Rows with the mark -- as their total, in ZIP codes with one row. tests/hc-zips.test.ts counts it a second time from the center files, with no code shared with the library."
+    },
+    {
+      "id": "C18",
+      "page": "/health-centers/zip-codes/",
+      "text": "HRSA tells health centers to put ZIP codes with 10 or fewer of their patients together under “Other ZIP Codes”",
+      "source": "HRSA 2025 UDS Manual, Patients by ZIP Code Table, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201",
+      "check": "The instructions for the table combine ZIP codes with 10 or fewer patients in one row, Other ZIP Codes."
+    },
+    {
+      "id": "C19",
+      "page": "/health-centers/zip-codes/",
+      "text": "They hold health centers with a federal grant. Private doctors, hospitals, rural health clinics and look-alikes, which meet HRSA’s rules without that grant, are not here.",
+      "source": "HRSA UDS workbooks of awardees, as described on /methods/",
+      "check": "The workbooks list health centers with a Health Center Program award. Look-alikes report in a separate file, as the work rule page says."
+    },
+    {
+      "id": "C20",
+      "page": "/health-centers/zip-codes/",
+      "text": "ZIP codes named by one health center only, by state, 2025",
+      "source": "src/lib/hc-zips.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Patients by ZIP Code Table); /data/health-centers/zips/states.csv",
+      "check": "One line for each state and territory. The test shows the lines add up to 29,990 and 10,378. The share is the second count over the first."
+    },
+    {
+      "id": "C21",
+      "page": "/health-centers/zip-codes/",
+      "text": "Each state’s file holds every one of its ZIP codes with all the health centers that named it, in all five years.",
+      "source": "src/lib/hc-zips.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Patients by ZIP Code Table)",
+      "check": "tests/hc-zips.test.ts: the rows of the state files are the rows of the lookup files, each once."
+    },
+    {
+      "id": "C22",
+      "page": "/health-centers/zip-codes/",
+      "text": "HRSA’s file does not say which state a ZIP code is in. ClinX files each one under a single state, by the addresses of health center sites that share its first three digits.",
+      "source": "src/lib/hc-zips.ts placeAll()",
+      "check": "The table has a ZIP code and a type column, and no state. The whole rule is on /methods/#health-centers-zips."
+    },
+    {
+      "id": "C23",
+      "page": "/health-centers/zip-codes/",
+      "text": "99 of the 2025 ZIP codes could not be placed that way and have their own file.",
+      "source": "src/lib/hc-zips.ts placeAll(); /data/health-centers/zips/not-placed.csv",
+      "check": "The last line of the state table."
+    },
+    {
+      "id": "C24",
+      "page": "/health-centers/zip-codes/",
+      "text": "A health center reports the last ZIP code it has on file that year. For a person with no home address, it can report the ZIP code where they got care.",
+      "source": "HRSA 2025 UDS Manual, Patients by ZIP Code Table, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201",
+      "check": "The manual asks for the most recent ZIP code on file, and allows the service location's ZIP code where there is no residence."
+    },
+    {
+      "id": "C25",
+      "page": "/health-centers/zip-codes/",
+      "text": "It is their main medical insurance at the last visit of the year. A patient with both Medicare and Medicaid counts under Medicare.",
+      "source": "HRSA 2025 UDS Manual, Patients by ZIP Code Table, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201",
+      "check": "The manual asks for the primary medical insurance at the last visit, and puts patients with both under Medicare."
+    },
+    {
+      "id": "C26",
+      "page": "/health-centers/zip-codes/",
+      "text": "In this table HRSA prints no count from 1 to 15, to protect patients. Where it withholds a kind of insurance, this page withholds more kinds beside it. A health center’s record page prints the rows as HRSA published them.",
+      "source": "src/lib/hc-zips.ts hideKinds(); HRSA's cover sheet for the mark --",
+      "check": "HRSA's cover sheet: \"suppressed patient counts between 1-15 to protect patient privacy\". hideKinds() is tested in tests/hc-zips.test.ts. The record pages show each cell of the table with HRSA's marks in words."
+    },
+    {
+      "id": "C27",
+      "page": "/health-centers/zip-codes/",
+      "text": "1,373 health centers are in HRSA’s file for 2021 and 1,356 for 2025, because some join, leave or merge.",
+      "source": "src/data/health-centers/records/health-centers.csv",
+      "check": "Rows with year 2021, and with year 2025."
+    },
+    {
+      "id": "C28",
+      "page": "/health-centers/zip-codes/",
+      "text": "The Postal Service gives ZIP codes to delivery routes, and some are only for post office boxes",
+      "source": "https://www.census.gov/programs-surveys/geography/guidance/geo-areas/zctas.html",
+      "check": "The Census Bureau's page says post offices assign ZIP Codes to delivery routes, and names post office box-only ZIP Codes. Read 22 December 2026."
+    },
+    {
+      "id": "C29",
+      "page": "/health-centers/zip-codes/",
+      "text": "Of the 99,299 rows in HRSA’s 2025 table, 96,587 name a ZIP code. The rest are each health center’s two lines for other ZIP codes and for patients whose home is not known.",
+      "source": "src/lib/hc-zips.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Patients by ZIP Code Table)",
+      "check": "99,299 less 96,587 is 2,712, two for each of 1,356 health centers. tests/hc-zips.test.ts counts it a second time from the center files, with no code shared with the library."
+    },
+    {
+      "id": "C30",
+      "page": "/health-centers/zip-codes/",
+      "text": "The Health Center Program GeoCare Navigator is HRSA’s mapping tool. It replaced the UDS Mapper in 2024.",
+      "source": "https://content.govdelivery.com/accounts/USHHSHRSA/bulletins/3881fd8",
+      "check": "HRSA's bulletin of 1 February 2024 says the new tool replaces the UDS Mapper, which was to close in March 2024. Read again 22 December 2026."
+    },
+    {
+      "id": "C31",
+      "page": "/health-centers/zip-codes/",
+      "text": "HRSA says its tool shows the program’s geographic reach, its growth and its penetration, which is the share of the people in a place who are patients. It also shows data about the people in each ZIP code",
+      "source": "https://content.govdelivery.com/accounts/USHHSHRSA/bulletins/3881fd8",
+      "check": "The bulletin names reach, penetration and growth, and geographic and demographic data at the ZIP code level. The words after penetration are ClinX's explanation of the term."
+    },
+    {
+      "id": "C32",
+      "page": "/health-centers/zip-codes/",
+      "text": "You can use it to make service area maps for an application",
+      "source": "https://content.govdelivery.com/accounts/USHHSHRSA/bulletins/388ffd6",
+      "check": "HRSA's bulletin of 6 February 2024."
+    },
+    {
+      "id": "C33",
+      "page": "/health-centers/zip-codes/",
+      "text": "ClinX has not compared its counts with the ones in HRSA’s tool.",
+      "source": "ClinX's statement",
+      "check": "No comparison was made."
+    },
+    {
+      "id": "C34",
+      "page": "/health-centers/zip-codes/",
+      "text": "Whether a health center is taking new patients.",
+      "source": "ClinX's statement",
+      "check": "The table has no such field."
+    },
+    {
+      "id": "C35",
+      "page": "/health-centers/zip-codes/",
+      "text": "ClinX is built by Will Berchtold, who works at a community health center and makes ReferralFinderX, a directory for referral teams.",
+      "source": "/about/",
+      "check": "As the About page says it."
+    },
+    {
+      "id": "C36",
+      "page": "/health-centers/zip-codes/",
+      "text": "Every ZIP code in the files, with the state it is filed under and how many health centers named it in each year",
+      "source": "ZIP_FILES in src/lib/hc-zips.ts; /data/health-centers/zips/zip-codes.csv",
+      "check": "tests/hc-zips.test.ts compares every row with the center files."
+    },
+    {
+      "id": "C37",
+      "page": "/health-centers/zip-codes/",
+      "text": "ZIP codes the files name, and those a single health center named, by state, in the first year and the latest",
+      "source": "ZIP_FILES in src/lib/hc-zips.ts; /data/health-centers/zips/states.csv",
+      "check": "One line for each state, one for those not placed, and one for all."
+    },
+    {
+      "id": "C38",
+      "page": "/health-centers/zip-codes/",
+      "text": "One health center can run many clinics, and small numbers of patients are reported without a ZIP code.",
+      "source": "src/lib/hc-zips.ts centersOf(), from src/data/health-centers/records/centers/*.json (HRSA UDS, list of sites); HRSA 2025 UDS Manual, Patients by ZIP Code Table, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201",
+      "check": "The list of sites has 16,675 rows for 1,356 health centers in 2025. The manual combines ZIP codes with 10 or fewer patients in one row, Other ZIP Codes."
+    },
+    {
+      "id": "C39",
+      "page": "/health-centers/zip-codes/",
+      "text": "It is an organization. In the 2025 file, 1,281 of the 1,356 list care sites at more than one address.",
+      "source": "src/lib/hc-zips.ts centersOf(), from src/data/health-centers/records/centers/*.json (HRSA UDS, list of sites)",
+      "check": "One address is one street number in one ZIP code, so two spellings or two suites of a building count once. Every site in the list is a service delivery site or an administrative and service delivery site. tests/hc-zips.test.ts counts it a second time from the center files, with no code shared with the library."
+    },
+    {
+      "id": "C40",
+      "page": "/health-centers/zip-codes/",
+      "text": "HRSA’s file does not mark them, and it gives no county.",
+      "source": "src/data/health-centers/records/centers/*.json, zip_codes",
+      "check": "The columns of the table are the ZIP code, its type and the counts. None names a county or marks a post office box."
+    }
+  ]
+}

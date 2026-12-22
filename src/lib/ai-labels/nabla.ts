@@ -29,7 +29,7 @@ export const NABLA: Label = {
     ],
     notified: NOTIFIED,
     rechecked: '2026-12-17',
-    log: [],
+    log: [{ on: '2026-12-22', say: 'Corrected: for the OHSU trial, the study’s PubMed record lists a National Institutes of Health grant. Added: Nabla’s ranges for task load and work exhaustion in the UCLA trial just reach no change, doctors used it in 29.5% of visits, and data it keeps can stay under the BAA’s protections. And 1 smaller addition.' }],
   },
   party: 'Your clinic',
   user: [
@@ -94,7 +94,7 @@ export const NABLA: Label = {
           {
             id: 's3-9', title: 'Returns or deletes patient data when you leave', at: 'Section 3.9',
             words: [{ cut: 'In addition, upon termination of the Services, ', gap: '… ' }, 'we will, ', { mark: 'at your option' }, ', either ', { mark: 'return all your information' }, ', account data and patient information to you ', { mark: 'or delete' }, ' all said information and data.'],
-            note: 'Appendix I, section 15 makes an exception where return or destruction “is not feasible” in Nabla’s reasonable judgment.',
+            note: 'Appendix I, section 15 makes an exception where return or destruction “is not feasible” in Nabla’s reasonable judgment. Where both sides agree that it is not, what Nabla keeps stays under the BAA’s protections.',
           },
         ],
       },
@@ -138,10 +138,10 @@ export const NABLA: Label = {
           { name: 'DAX Copilot', at: -1.7, from: -9.4, to: 5.9, figure: '1.7% less', say: 'range 9.4% less to 5.9% more' },
         ],
         says: [
-          { lead: 'In its favor.', text: 'Nabla’s whole range sits on the side of less time in each note. The other product’s crosses the line, so its effect is not clear. Well-being scores improved with both, in secondary results the trial did not formally test.' },
-          { lead: 'Keep in mind.', text: 'Time fell 41 seconds a note with Nabla and 18 seconds without AI, from about four and a half minutes. Time spent editing the draft inside the AI tool was not counted, so the savings may be overstated. Physicians rated how often a note held a clinically significant error at 2.8 for Nabla and 2.7 for DAX Copilot, on a scale where 2 is “rarely” and 3 is “occasionally”. The paper sums this up as “occasionally”.' },
+          { lead: 'In its favor.', text: 'Nabla’s whole range sits on the side of less time in each note. The other product’s crosses the line, so its effect is not clear. Well-being scores improved with both, in secondary results the trial did not formally test. For Nabla, the ranges for task load and work exhaustion just reach no change.' },
+          { lead: 'Keep in mind.', text: 'Doctors used Nabla in 29.5% of visits; the 9.5% covers all visits. Time fell 41 seconds a note with Nabla and 18 seconds without AI, from about four and a half minutes. Time spent editing the draft inside the AI tool was not counted, so the savings may be overstated. Physicians rated how often a note held a clinically significant error at 2.8 for Nabla and 2.7 for DAX Copilot, on a scale where 2 is “rarely” and 3 is “occasionally”. The paper sums this up as “occasionally”.' },
         ],
-        quiet: 'Paid for by UCLA groups. The makers gave training and support.',
+        quiet: 'Paid for by UCLA groups. The makers gave training and support. We read the full paper on 17 December 2026.',
       },
       {
         id: 'ohsu', name: 'OHSU', about: '100 providers, Nabla against Abridge',
@@ -151,7 +151,7 @@ export const NABLA: Label = {
           { lead: 'In the clinics.', text: 'Of 100 clinicians randomized, 83 were analyzed. Across 16,479 visits, they used an AI scribe in about a third. Notes were copied and pasted into the record system, as the tools were tested “without additional integration”. Total time in the health record fell about 5 minutes a day, for the two tools together. The trial compared the tools with each other and had no group without AI, so that drop is not a randomized result.' },
           { lead: 'Between them.', text: 'Abridge had higher usability scores, 78.5 against 73, and providers preferred it 3 to 1. Nabla had higher speech-recognition error rates.' },
         ],
-        quiet: 'We read the summary and the supplement, not the full paper. The summary does not say who funded the trial.',
+        quiet: 'We read the summary and the supplement, not the full paper. The summary does not name a funder; the study’s PubMed record lists a National Institutes of Health grant (R01 LM014255).',
       },
     ],
   },
@@ -178,7 +178,7 @@ export const NABLA: Label = {
     note: ['The terms say data is de-identified “in accordance with HIPAA regulations”, and that “audio data does not include patient audio”. They do not say what that second sentence means. Nabla’s privacy policy of 27 August 2026, in section 8, names who may receive de-identified health information: companies it has business relationships with, and academic researchers or institutions. It says this is done within its contracts with customers and HIPAA’s rules. Source: ', { a: 'Nabla Terms of Service', href: TERMS }, ', section 9 and Appendix I.'],
   },
   missing: {
-    looked: ['Which customers sign the master subscription agreement', 'Which of the two privacy policies on Nabla’s page applies to whom', 'Who paid for the licenses in the UCLA trial', 'Who funded the OHSU trial: its summary does not say', 'What large health systems negotiate in private'],
+    looked: ['Which customers sign the master subscription agreement', 'Which of the two privacy policies on Nabla’s page applies to whom', 'Who paid for the licenses in the UCLA trial', 'What large health systems negotiate in private'],
     notYet: ['Its trust center', 'FDA status', 'What Nabla claims in its advertising'],
   },
 };

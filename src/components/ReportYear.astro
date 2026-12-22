@@ -16,6 +16,8 @@ import KLapse from './kit/KLapse.astro';
 import { must } from '../lib/kit';
 import { reportYearMapSvg, type ReportYear } from '../lib/report-year';
 import { formatDate } from '../lib/data';
+import { REPORTING_LAWS_PATH } from '../lib/reporting-laws';
+import { numberWordCap } from '../lib/site';
 
 interface Props {
   /** A unique id on the page. */
@@ -29,7 +31,7 @@ const where = `${Astro.url.pathname}: the year of reports`;
 must(year.months.length === 12, `${where} has twelve months`);
 must(year.states.length > 0, `${where} has a state with a report due`);
 const svg = reportYearMapSvg(year, `${id}-map`);
-const withoutNames = year.without.map((s) => s.name);
+const without = year.without.map((s) => `${s.name} (${s.when})`);
 const listed = (names: readonly string[]): string => (names.length <= 1 ? names.join('') : `${names.slice(0, -1).join(', ')}${names.length > 2 ? ',' : ''} and ${names[names.length - 1]}`);
 ---
 
@@ -80,6 +82,6 @@ const listed = (names: readonly string[]): string => (names.length <= 1 ? names.
         })
       }
     </ol>
-    {year.without.length > 0 && <p class="ry-without">{listed(withoutNames)} {year.without.length === 1 ? 'has' : 'have'} a reporting law and no due day on the 340B calendar in these months.</p>}
+    {year.without.length > 0 && <p class="ry-without">{numberWordCap(without.length)} more {without.length === 1 ? 'state has a reporting law' : 'states have reporting laws'} and no due day on the calendar in these months: {listed(without)}. What each law says is under <a href={REPORTING_LAWS_PATH}>Report due dates and penalties</a>.</p>}
   </div>
 </div>

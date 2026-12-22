@@ -20,7 +20,7 @@ const sides = ['Promise to cover the clinic', 'Make no such promise'] as const;
           <h4>{c.title}</h4>
           <p class:list={['ai-carry-yes', { 'is-none': c.by.length === 0 }]}><span>{sides[0]}</span>{c.by.length === 0 ? <b>None of the nine</b> : c.by.map((m) => <b>{m}</b>)}</p>
           <p class="ai-carry-no"><span>{sides[1]}</span>{not.map((m) => <b>{m}</b>)}</p>
-          {c.silent.length > 0 && <p class="ai-carry-silent">Do not address it: {makers.filter((m) => c.silent.includes(m)).join(', ')}</p>}
+          {c.silent.length > 0 && <p class="ai-carry-silent">Do not address it: {makers.filter((m) => c.silent.includes(m)).join(', ')}{c.note && `. ${c.note}`}</p>}
         </li>
       );
     })}

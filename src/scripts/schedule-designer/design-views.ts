@@ -93,7 +93,7 @@ export function drawRooms(root: HTMLElement): void {
   const rooms: RoomUse[] = site ? roomUse(s, app.day, site.id) : [];
   if (!site || rooms.length === 0) {
     drawnFor = '';
-    fill(root, el('div', { class: 'sd-empty' }, el('span', { class: 'cc-badge' }, icon('room', 22)), el('p', {}, site ? `${site.name} has no rooms yet. Add rooms in Set up.` : 'Add a site in Set up to see its rooms.')));
+    fill(root, el('div', { class: 'sd-empty' }, el('span', { class: 'k-tool-badge' }, icon('room', 22)), el('p', {}, site ? `${site.name} has no rooms yet. Add rooms in Set up.` : 'Add a site in Set up to see its rooms.')));
     return;
   }
   const perPage = Math.max(1, Math.min(rooms.length, Math.floor((root.clientWidth - GUTTER) / 112) || rooms.length));
@@ -170,7 +170,7 @@ export function nobodyCard(): HTMLElement {
     app.setupTab = 'people';
     go(2);
   });
-  return el('div', { class: 'sd-empty' }, el('span', { class: 'cc-badge' }, icon('person', 22)), el('p', {}, el('strong', {}, 'Nobody is in this schedule yet.'), ' Add a person in Set up, then come back here to build their week.'), add);
+  return el('div', { class: 'sd-empty' }, el('span', { class: 'k-tool-badge' }, icon('person', 22)), el('p', {}, el('strong', {}, 'Nobody is in this schedule yet.'), ' Add a person in Set up, then come back here to build their week.'), add);
 }
 
 /** A morning or an afternoon as a chip. Patient care names the place, and other time names itself. */

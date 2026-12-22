@@ -24,9 +24,9 @@
     {
       "id": "C3",
       "page": "/health-centers/",
-      "text": "use this page to reach a health center’s report, its federal grants by year, a funding date, a state’s shortage counts or work rule date, or Medicare’s base rate and the Medicaid fields read so far, and the files behind each.",
+      "text": "use this page to reach a health center’s report, the patients and the care reported by year, its federal grants by year, the record system it names, the health centers like it, a funding date, a state’s shortage counts or work rule date, or Medicare’s base rate and the Medicaid fields read so far, and the files behind each.",
       "source": "the parts of the section and the downloads",
-      "check": "Records list, federal grants pages (each center’s years on its state’s page), funding calendar, shortage pages (counts and designations proposed for withdrawal by state), work rule pages (a date for each state), and the Medicare and Medicaid page (the national base rate before the area factor; the Medicaid fields, 9 of 14 confirmed) are each one button away; each part’s files are in the downloads. Corrected 3 Dec 2026 from \"a shortage designation or how a visit is paid\" (overstated)."
+      "check": "Records list, patients page (totals for the country and the states), care pages (every center in one list), federal grants pages (each center’s years on its state’s page), record systems pages (every center in one list), peers page (every center in one list, each with a page of its own), funding calendar, shortage pages (counts and designations proposed for withdrawal by state), work rule pages (a date for each state), and the Medicare and Medicaid page (the national base rate before the area factor; the Medicaid fields, 9 of 14 confirmed) are each one button away; each part’s files are in the downloads. Corrected 3 Dec 2026 from \"a shortage designation or how a visit is paid\" (overstated)."
     },
     {
       "id": "C4",
@@ -61,7 +61,7 @@
       "page": "/health-centers/",
       "text": "7 May 2026",
       "source": "recordsSource().workbooks[latest].report_last_refreshed",
-      "check": "refreshDay() of the latest workbook's refresh date; the same day labels the records downloads."
+      "check": "refreshDay() of the latest workbook's refresh date. The downloads are dated by the day ClinX copied the workbooks, which is another day."
     },
     {
       "id": "C9",
@@ -101,7 +101,7 @@
     {
       "id": "C14",
       "page": "/health-centers/",
-      "text": "Shortage areas and underserved areas that HRSA has designated, the designations it proposes to withdraw, what HRSA’s own dates say happened in the last 365 days, and the health center sites added to scope in that time.",
+      "text": "Shortage areas and underserved areas that HRSA has designated, the ones it marks Proposed For Withdrawal, what HRSA’s own dates say happened in the last 365 days, and the health center sites added to scope in that time.",
       "source": "src/pages/health-centers/shortage-areas/index.astro lede and sections; recent.csv; sites-recent.csv",
       "check": "The shortage page shows designated and Proposed For Withdrawal counts by state, \"what HRSA’s own dates say happened in the last 365 days\" (its lede), and sites-recent.csv lists sites added to scope in the last 365 days. Corrected 3 Dec 2026 from \"what changed in the last year, and the health center sites it lists\" (said more than the page shows)."
     },
@@ -194,7 +194,7 @@
       "page": "/health-centers/",
       "text": "The files behind these pages, free to download and reuse.",
       "source": "fileGroups()",
-      "check": "Same words as before; the licence line under the list says CC BY 4.0."
+      "check": "Same words as before; the license line under the list says CC BY 4.0."
     },
     {
       "id": "C28",
@@ -208,7 +208,7 @@
       "page": "/health-centers/",
       "text": "Report years 2021 to 2025. HRSA’s latest file was refreshed on 7 May 2026.",
       "source": "records SOURCE.json",
-      "check": "The records files hold report years 2021 to 2025; the latest workbook (2025) was refreshed 7 May 2026, the day shown beside each records file."
+      "check": "The records files hold report years 2021 to 2025; the latest workbook (2025) was refreshed 7 May 2026; the day beside each records file is the day ClinX copied it."
     },
     {
       "id": "C30",
@@ -273,6 +273,139 @@
       "text": "Counted from HRSA’s report files, copied on 16 November 2026.",
       "source": "src/data/health-centers/records/SOURCE.json; fileGroups() grants",
       "check": "The day the workbooks were copied, as SOURCE.json gives it. The three files are written from the copies when the site is built."
+    },
+    {
+      "id": "C39",
+      "page": "/health-centers/",
+      "text": "The electronic record system each health center told HRSA it uses: every year, every state, and where the answer changed.",
+      "source": "src/lib/hc-hub.ts partCards() systems; /health-centers/record-systems/",
+      "check": "The record systems pages show each year, each state and the answers that changed from 2021 to 2025, and list every health center."
+    },
+    {
+      "id": "C40",
+      "page": "/health-centers/",
+      "text": "Named eClinicalWorks in 2025 438",
+      "source": "src/lib/hc-systems.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table HIT questions 1, 1a1, 1a2, 1b and 1c; Table 3B line 8 column d)",
+      "check": "438 of 1,356 reports. tests/hc-systems.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C41",
+      "page": "/health-centers/",
+      "text": "Named Epic in 2025, directly or through OCHIN 321",
+      "source": "src/lib/hc-systems.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table HIT questions 1, 1a1, 1a2, 1b and 1c; Table 3B line 8 column d)",
+      "check": "156 directly and 165 through OCHIN. tests/hc-systems.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C49",
+      "page": "/health-centers/",
+      "text": "Pick a health center and see the ones like it by one written rule, with where its published figures fall among theirs. Nothing is ranked.",
+      "source": "src/lib/hc-hub.ts partCards() peers; /health-centers/peers/",
+      "check": "Each name on the peers page opens its peers and its figures beside their middle half. No page or file holds a rank."
+    },
+    {
+      "id": "C50",
+      "page": "/health-centers/",
+      "text": "Health centers with ten or more peers 1,199",
+      "source": "src/lib/hc-peers.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, 2025)",
+      "check": "reachOf(\"page\").enough. tests/hc-peers.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C51",
+      "page": "/health-centers/",
+      "text": "With fewer, or none 157",
+      "source": "src/lib/hc-peers.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, 2025)",
+      "check": "144 with 1 to 9 and 13 with none. tests/hc-peers.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C52",
+      "page": "/health-centers/",
+      "text": "Matched by ClinX. Its copy of HRSA’s files is from 16 November 2026.",
+      "source": "src/data/health-centers/records/SOURCE.json; fileGroups() peers",
+      "check": "The day the 2025 workbook was copied, as SOURCE.json gives it."
+    },
+    {
+      "id": "C46",
+      "page": "/health-centers/",
+      "text": "Dental care, care at schools, prenatal care and opioid medication: how many health centers reported each, every state, and whose reports went from none to some or the other way.",
+      "source": "src/lib/hc-hub.ts partCards() care; /health-centers/care/",
+      "check": "The care page has the four kinds by year and by state, and names the health centers whose dental and school figures changed, where a second figure agrees."
+    },
+    {
+      "id": "C47",
+      "page": "/health-centers/",
+      "text": "Reported dental care in 2025 1,171",
+      "source": "src/lib/hc-care.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 6A lines 27 to 34 column b)",
+      "check": "1,171 of 1,356 reports have a count on a dental line other than fluoride. tests/hc-care.test.ts counts it a second time from the center files, with no code shared with the loader. A separate count straight from HRSA’s five workbooks gave the same figures."
+    },
+    {
+      "id": "C48",
+      "page": "/health-centers/",
+      "text": "Reported dental care in every year 1,119 of 1,352",
+      "source": "src/lib/hc-care.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 6A lines 27 to 34 column b)",
+      "check": "1,352 health centers have a report in each of the five years, and 1,119 of them have a count on a dental line other than fluoride in all five. tests/hc-care.test.ts counts it a second time from the center files, with no code shared with the loader. A separate count straight from HRSA’s five workbooks gave the same figures."
+    },
+    {
+      "id": "C42",
+      "page": "/health-centers/",
+      "text": "Type one or more ZIP codes and see each health center that reported patients from them, how many, year by year, and by which insurance.",
+      "source": "src/lib/hc-hub.ts partCards() zips; /health-centers/zip-codes/",
+      "check": "The ZIP code page lists each health center with its patients for five years, and the kinds of insurance of the latest year."
+    },
+    {
+      "id": "C43",
+      "page": "/health-centers/",
+      "text": "ZIP codes health centers named in 2025 29,990",
+      "source": "src/lib/hc-zips.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Patients by ZIP Code Table)",
+      "check": "Rows of 2025 that name a ZIP code, each ZIP code once. tests/hc-zips.test.ts counts it a second time from the center files, with no code shared with the library."
+    },
+    {
+      "id": "C44",
+      "page": "/health-centers/",
+      "text": "Of them, named by one health center only 10,378",
+      "source": "src/lib/hc-zips.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Patients by ZIP Code Table)",
+      "check": "tests/hc-zips.test.ts counts it a second time from the center files, with no code shared with the library."
+    },
+    {
+      "id": "C45",
+      "page": "/health-centers/",
+      "text": "Every ZIP code in the files, with the state it is filed under and how many health centers named it in each year",
+      "source": "ZIP_FILES in src/lib/hc-zips.ts; /data/health-centers/zips/zip-codes.csv",
+      "check": "tests/hc-zips.test.ts compares every row with the center files."
+    },
+    {
+      "id": "C53",
+      "page": "/health-centers/",
+      "text": "Children, people with and without insurance, agricultural workers, veterans and more: the same health centers from one year to the next, for the country and for each state large enough to show.",
+      "source": "src/lib/hc-hub.ts partCards() patients; /health-centers/patients/",
+      "check": "The groups are rows of the table there. A state is shown only by the three conditions the page gives."
+    },
+    {
+      "id": "C54",
+      "page": "/health-centers/",
+      "text": "Years compared 2024 and 2025",
+      "source": "src/lib/hc-patients.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Tables 3A, 3B and 4)",
+      "check": "latestPair(): the last two years of the records."
+    },
+    {
+      "id": "C55",
+      "page": "/health-centers/",
+      "text": "Groups of patients 32",
+      "source": "src/lib/hc-patients.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Tables 3A, 3B and 4)",
+      "check": "The number of lines in LINES, each a row of the page’s table."
+    },
+    {
+      "id": "C56",
+      "page": "/health-centers/",
+      "text": "All patients at the same 1,355 health centers +1.1%",
+      "source": "src/lib/hc-patients.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Tables 3A, 3B and 4)",
+      "check": "32,365,678 to 32,732,008. tests/hc-patients.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C57",
+      "page": "/health-centers/",
+      "text": "Compared by ClinX from HRSA’s report files of 16 November 2026.",
+      "source": "src/data/health-centers/records/SOURCE.json; fileGroups() patients",
+      "check": "The day the workbooks were copied, as SOURCE.json gives it."
     }
   ]
 }

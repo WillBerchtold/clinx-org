@@ -1,32 +1,26 @@
 ---
 /**
- * A plain notice, in the site's note style, on a page whose files are more than STALE_AFTER_DAYS old on the day
- * the site is built (src/lib/freshness.ts). Nothing is drawn while the files are newer than that.
+ * On a page whose files are more than STALE_AFTER_DAYS old on the day the site is built
+ * (src/lib/freshness.ts): how old they are, set large, and what may have changed since. For the `next`
+ * slot of KHead, so it is read before any status or date. Nothing is drawn while the files are newer.
  *
  *   fileDay  the day of the files (YYYY-MM-DD)
  *   dayText  the same day in words, as the page writes it
  *   since    what may have changed since, and where to check, in one or two sentences
+ *   source   the files, as a link
  */
+import KCallout from '../kit/KCallout.astro';
 import { staleAge } from '../../lib/freshness';
+import type { Source } from '../../lib/kit';
 
 interface Props {
   fileDay: string;
   dayText: string;
   since: string;
+  source: Source;
 }
-const { fileDay, dayText, since } = Astro.props;
+const { fileDay, dayText, since, source } = Astro.props;
 const age = staleAge(fileDay);
 ---
 
-{
-  age !== null && (
-    <section class="section" aria-labelledby="stale-heading">
-      <div class="note">
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8.5" stroke="currentColor" stroke-width="2"></circle><path d="M10 9v5M10 6v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
-        <div>
-          <p><strong id="stale-heading">These files are {age} days old.</strong> ClinX last read them on {dayText} and has not read a newer copy since. {since}</p>
-        </div>
-      </div>
-    </section>
-  )
-}
+{age !== null && <KCallout figure={`${age} days`} say={`is how old these files are. ClinX last read them on ${dayText} and has not read a newer copy since. ${since}`} source={source} />}

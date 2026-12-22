@@ -32,6 +32,8 @@ const pdf = (url: string): string => (/\.pdf(?:$|\?)/i.test(url) ? ' (PDF)' : ''
 export function billEntries(bills: readonly Bill[], data: BillsData, kindLabels: ReadonlyMap<LawKind, string>, options: { session?: boolean } = {}): Entry[] {
   return bills.map((bill) => {
     const over = sessionOver(data, bill);
+    // Each session numbers its bills from 1 again, so a number can stand twice on a page.
+    const twice = data.bills.some((b) => b !== bill && b.place === bill.place && b.bill === bill.bill);
     const tags: Tag[] = [bill.role ? { label: data.roleLabels.get(bill.role)!, tone: 'accent' } : { label: namedInWords(bill) }];
     if (bill.stage === 'Became law') tags.push(BECAME_LAW);
     else if (bill.stage === DID_NOT_PASS) tags.push(FAILED);
@@ -71,6 +73,7 @@ export function billEntries(bills: readonly Bill[], data: BillsData, kindLabels:
     return {
       id: bill.billId,
       cite: bill.bill,
+      ...(twice ? { of: `of the ${bill.session}` } : {}),
       title: bill.title,
       tags,
       ...(bill.summary ? { ours: bill.summary } : {}),

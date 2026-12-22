@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { cwd } from 'node:process';
 import { parseCsv } from './csv';
 import { numberWord } from './site';
-import { MAP_PLACES, STATES, type MapCard, type MapTile, type StateTile } from './state-map';
+import { MAP_PLACES, STATES } from './state-map';
 
 const csvTexts = import.meta.glob('../data/health-centers/records/*.csv', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 // One file for each health center. There are too many, and they are too large together, to load them
@@ -54,6 +54,8 @@ export const MARKS: readonly { mark: string; name: MarkName; cell: string; cover
 ];
 export const CLINX_WORDS = 'Withheld by ClinX';
 export const TYPED_WORDS = 'Typed text, not kept';
+/** Where HRSA's table has no cell for a line and a column that stand in one table. */
+export const NOT_ASKED = 'No such cell';
 
 /** HRSA's table codes with a plain label of ClinX's own beside each. */
 export const TABLE_LABELS: Readonly<Record<string, string>> = {
@@ -71,10 +73,8 @@ export const TABLE_LABELS: Readonly<Record<string, string>> = {
   ODE: 'Other data elements',
   WFC: 'Workforce training',
 };
-/** Tables of questions with an answer beside each: each answer has its own column title, so they are listed cell by cell. */
+/** Tables of questions with an answer beside each. */
 const QUESTION_TABLES = new Set(['Table HIT', 'ODE', 'WFC']);
-/** The tables readers open most, drawn open at first. */
-const OPEN_TABLES = new Set(['Table 3A', 'Table 3B', 'Table 4']);
 
 // ---------------------------------------------------------------------------------------------
 // The files
@@ -210,6 +210,8 @@ function centerDoc(key: string): CenterDoc {
   docCache.set(key, doc);
   return doc;
 }
+/** One cell of a health center's report as HRSA's file holds it, by the code of its line and column. Undefined when the report has no such cell. */
+export const reportedValue = (key: string, year: number, uiid: string): string | undefined => centerDoc(key).years[String(year)]?.values[uiid] ?? undefined;
 
 // ---------------------------------------------------------------------------------------------
 // Addresses
@@ -474,19 +476,16 @@ export interface RBlock {
   columns: { id: string; title: string }[];
   /** Each row's cells are aligned with the block's columns; a column the line does not have is null. */
   rows: RRow[];
-  /** Set when a wide block was split by HRSA's column sections: which columns this part holds, as in "columns 1a to 1d". */
-  part?: string;
 }
 
 export interface RTable {
   id: string;
   name: string;
   label: string;
-  open: boolean;
   sheets: { sheet: string; row: string | null; status: SheetStatus['status'] }[];
   status: 'present' | 'unnamed' | 'absent';
-  /** grid: one column for each column of HRSA's dictionary. list: the column titles differ from line to line, so each cell has its own line. */
-  layout: 'grid' | 'list';
+  /** True for a table of questions with an answer beside each. */
+  questions: boolean;
   /** The lines in HRSA's order, grouped in blocks. A block ends where a column code gets another title (Table 4 puts several small tables in one). */
   blocks: RBlock[];
   lineCount: number;
@@ -498,7 +497,6 @@ export interface RTable {
 export interface GlanceBlock {
   id: string;
   heading: string;
-  where: string;
   table: RTable;
   columns: { id: string; title: string }[];
   rows: RRow[];
@@ -516,6 +514,15 @@ export interface SiteRow {
   area: string;
   operatedBy: string;
   address: string;
+  /** How many rows of HRSA's list say this and nothing else: 2 where the list prints a site twice. */
+  rows: number;
+}
+/** Rows that HRSA prints alike for places it lists as separate sites in another year. Each keeps its row on the page. */
+export interface SitesAlike {
+  address: string;
+  rows: number;
+  /** The years whose lists name the sites apart. */
+  years: number[];
 }
 
 export interface ZipRow {
@@ -532,7 +539,11 @@ export interface YearView {
   path: string;
   tables: RTable[];
   glance: GlanceBlock[];
+  /** The sites HRSA lists, each once, in the order of its list. */
   sites: SiteRow[];
+  /** The rows of HRSA's list. More than the sites where it prints a site twice. */
+  siteRows: number;
+  sitesAlike: SitesAlike[];
   /** The day of the site list as HRSA prints it (data_as_of of the first site), or empty. */
   sitesAsOf: string;
   zips: ZipRow[];
@@ -543,76 +554,132 @@ export interface YearView {
   reads: string;
 }
 
-const tableSlug = (name: string): string => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+/** HRSA's file writes some characters of a site's name and street as codes: "&#39;" for an apostrophe. */
+const CODED: Readonly<Record<string, string>> = { amp: '&', quot: '"', apos: "'", lt: '<', gt: '>' };
+export const plainText = (text: string): string =>
+  text
+    .replace(/&(?:#(\d+)|([a-z]+));/g, (code, number: string | undefined, name: string | undefined) => (number !== undefined ? String.fromCodePoint(Number(number)) : (CODED[name!] ?? code)))
+    .replace(/\u00a0/g, ' ');
 
-const GLANCE_SPECS: { id: string; heading: string; table: string; lines: string[]; columns: string[]; where: string }[] = [
-  { id: 'glance-patients', heading: 'Total patients', table: 'Table 3B', lines: ['L8'], columns: ['Cd'], where: 'Table 3B, line 8' },
-  { id: 'glance-income', heading: 'Patients by income as a share of the poverty guideline', table: 'Table 4', lines: ['L1', 'L2', 'L3', 'L4', 'L5', 'L6'], columns: ['Ca'], where: 'Table 4, lines 1 to 6' },
-  { id: 'glance-insurance', heading: 'Patients by insurance', table: 'Table 4', lines: ['L7', 'L8', 'L9', 'L10', 'L11', 'L12'], columns: ['Ca', 'Cb'], where: 'Table 4, lines 7 to 12' },
-  { id: 'glance-visits', heading: 'Total visits', table: 'Table 5', lines: ['L34'], columns: ['Cb', 'Cb2'], where: 'Table 5, line 34' },
-];
+type SiteList = CenterYearDoc['sites'];
+const siteCell = (list: SiteList, row: string[], name: string): string => row[list.columns.indexOf(name)] ?? '';
 
-/** The largest published figure in a glance block: the one scale for its bars. Zero when no cell holds a number. */
-export function glanceScale(b: GlanceBlock): number {
-  let max = 0;
-  for (const r of b.rows) {
-    for (const c of r.cells) {
-      const n = c !== null && c.kind === 'value' ? Number(c.raw) : Number.NaN;
-      if (Number.isFinite(n) && n > max) max = n;
+/**
+ * The rows of a year's list that stand on the page, and how many of HRSA's rows each stands for.
+ *
+ * What makes two rows the same site: HRSA's list gives a site no number, so two rows are the same site when
+ * they agree in every column (name, type, status, location, setting, schedule, hours, area, operator and
+ * address). The row's own number in the sheet is left out. Rows that differ in one column are two sites,
+ * such as a clinic and its mobile unit at one address.
+ *
+ * One exception: where another year's list has a different name for each of the rows at that address and of
+ * that location type, they are separate sites that HRSA later printed alike. Each keeps its row (`alike`).
+ */
+export function distinctSites(year: number, lists: Readonly<Record<string, SiteList>>): { rows: { row: string[]; times: number }[]; alike: { row: string[]; rows: number; years: number[] }[] } {
+  const list = lists[String(year)]!;
+  const words = (row: string[]): string => JSON.stringify(row.filter((_, at) => list.columns[at] !== 'sheet_row'));
+  const place = (of: SiteList, row: string[]): string => JSON.stringify(['location_type', 'street', 'city', 'state'].map((name) => siteCell(of, row, name)));
+  const groups = new Map<string, string[][]>();
+  for (const row of list.rows) groups.set(words(row), [...(groups.get(words(row)) ?? []), row]);
+
+  const times = new Map<string[], number>();
+  const alike: { row: string[]; rows: number; years: number[] }[] = [];
+  for (const rows of groups.values()) {
+    const first = rows[0]!;
+    const here = place(list, first);
+    const atPlace = list.rows.filter((r) => place(list, r) === here).length;
+    const namesIn = (other: SiteList): number => new Set(other.rows.filter((r) => place(other, r) === here).map((r) => siteCell(other, r, 'site_name'))).size;
+    const apart = rows.length === 1 ? [] : Object.keys(lists).map(Number).filter((y) => namesIn(lists[String(y)]!) >= atPlace);
+    if (apart.length === 0) times.set(first, rows.length);
+    else {
+      alike.push({ row: first, rows: rows.length, years: apart.sort() });
+      for (const row of rows) times.set(row, 1);
     }
   }
-  return max;
+  return { rows: list.rows.flatMap((row) => (times.has(row) ? [{ row, times: times.get(row)! }] : [])), alike };
 }
 
-/** A bar's width as a percentage of the scale, to one decimal. A figure above zero keeps a sliver; a mark or a zero has no bar. */
-export function glanceBar(c: RCell, scale: number): number {
-  const n = Number(c.raw);
-  if (c.kind !== 'value' || c.raw === '' || !Number.isFinite(n) || n <= 0 || scale <= 0) return 0;
-  return Math.min(100, Math.max(1, Math.round((n / scale) * 1000) / 10));
-}
+const tableSlug = (name: string): string => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
-/** A table with this many value columns or more is laid out as a dense table: short headings, and a key with HRSA's titles. */
-export const DENSE_FROM = 6;
+/** The lines at a glance. A line or column code of the 2021 file that carries a suffix (L809, Cd09) stands beside the later one. */
+const GLANCE_SPECS: { id: string; heading: string; table: string; lines: string[]; columns: string[] }[] = [
+  { id: 'glance-patients', heading: 'Total patients', table: 'Table 3B', lines: ['L8', 'L809'], columns: ['Cd', 'Cd09'] },
+  { id: 'glance-income', heading: 'Patients by income as a share of the poverty guideline', table: 'Table 4', lines: ['L1', 'L2', 'L3', 'L4', 'L5', 'L6'], columns: ['Ca'] },
+  { id: 'glance-insurance', heading: 'Patients by insurance', table: 'Table 4', lines: ['L7', 'L8', 'L9', 'L10', 'L11', 'L12'], columns: ['Ca', 'Cb', 'CMIa13', 'CMIb13'] },
+  { id: 'glance-visits', heading: 'Total visits', table: 'Table 5', lines: ['L34', 'L3410'], columns: ['Cb', 'Cb2', 'Cb219'] },
+];
 
-/** A dense table with more columns than this, holding a figure longer than WIDE_FIGURE_LENGTH characters, is shown as two tables. */
-const WIDE_FIGURES_MAX_COLUMNS = 7;
-const WIDE_FIGURE_LENGTH = 9;
-
-/** Short headings for the columns of HRSA's widest tables. HRSA's own title of each column is printed in the key above the table. */
+/**
+ * Short headings for HRSA's long column titles: a heading stands on one line over its figures, on a phone too.
+ * HRSA's own title of each is printed in the key under the table.
+ */
 const SHORT_COLUMNS: Record<string, [RegExp, string][]> = {
+  'Table 3A': [
+    [/^Male Patients/, 'Male'],
+    [/^Female Patients/, 'Female'],
+  ],
   'Table 3B': [
     [/^Yes, Mexican/, 'Mexican'],
     [/^Yes, Puerto Rican/, 'Puerto Rican'],
     [/^Yes, Cuban/, 'Cuban'],
-    [/^Yes, Another Hispanic/, 'Another Hispanic origin'],
+    [/^Yes, Another Hispanic/, 'Another origin'],
     [/^Yes, Hispanic, Latino\/a, Spanish Origin, Combined/, 'Hispanic, combined'],
     [/^Total Hispanic/, 'Total Hispanic'],
+    [/^Hispanic or Latino/, 'Hispanic'],
+    [/^Non-Hispanic/, 'Non-Hispanic'],
     [/^Not Hispanic/, 'Not Hispanic'],
     [/^Unreported/, 'Unreported'],
     [/^Total \(d\)/, 'Total'],
   ],
+  'Table 4': [
+    [/^Number of Patients/, 'Patients'],
+    [/^0-17 years old/, '0-17 years'],
+    [/^18 and older/, '18 and older'],
+    [/^Other Public Including Non-Medicaid CHIP/, 'Other public'],
+  ],
+  'Table 5': [
+    [/^Clinic Visits/, 'Clinic visits'],
+    [/^Virtual Visits/, 'Virtual visits'],
+  ],
+  'Table 6A': [
+    [/^Number of Visits/, 'Visits'],
+    [/^Number of Patients/, 'Patients'],
+  ],
+  'Table 6B': [
+    [/^Number of Patients/, 'Patients'],
+    [/^Patients Having First Visit with Health Center/, 'At the center'],
+    [/^Patients Having First Visit with Another Provider/, 'Elsewhere'],
+  ],
   'Table 7': [
     [/^Prenatal Care Patients Who Delivered/, 'Delivered'],
-    [/^Live Births: <1500 grams/, 'Births, <1500 g'],
-    [/^Live Births: 1500–2499 grams/, 'Births, 1500–2499 g'],
-    [/^Live Births: >= 2500 grams/, 'Births, >= 2500 g'],
-    [/^Total Patients 18 through \d+ Years of Age with Hypertension/, 'Hypertension, patients'],
-    [/^Patients with Hypertension Controlled/, 'Hypertension controlled'],
-    [/^Total Patients 18 through \d+ Years of Age with Diabetes/, 'Diabetes, patients'],
+    [/^Live Births: <1500 grams/, '<1500 g'],
+    [/^Live Births: 1500–2499 grams/, '1500–2499 g'],
+    [/^Live Births: >= 2500 grams/, '>= 2500 g'],
+    [/^Total Patients 18 through \d+ Years of Age with Hypertension/, 'Hypertension'],
+    [/^Patients with Hypertension Controlled/, 'Controlled'],
+    [/^Total Patients 18 through \d+ Years of Age with Diabetes/, 'Diabetes'],
     [/^Number of Records Reviewed/, 'Records reviewed'],
-    [/^Number Charts Sampled or EHR Total/, 'Charts sampled or EHR total'],
-    [/^Patients with HbA1c >9% or No Test/, 'HbA1c >9% or no test'],
-    [/^Patients with Glycemic Status Assessment >9%, Missing, or No Test/, 'Glycemic status >9%, missing or no test'],
+    [/^Number Charts Sampled or EHR Total/, 'Charts or EHR'],
+    [/^Patients with HbA1c >9% or No Test/, '>9% or no test'],
+    [/^Patients with Glycemic Status Assessment >9%, Missing, or No Test/, '>9% or no test'],
+  ],
+  'Table 8A': [
+    [/^Allocation of Facility and Non-Clinical/, 'Allocation'],
+    [/^Total Cost After Allocation/, 'After allocation'],
   ],
   'Table 9D': [
     [/^Full Charges This Period/, 'Full charges'],
     [/^Amount Collected This Period/, 'Collected'],
-    [/^Collection of Reconciliation\/Wraparound Current Year/, 'Wraparound, current year'],
-    [/^Collection of Reconciliation\/Wraparound Previous Years/, 'Wraparound, previous years'],
+    [/^Collection of Reconciliation\/Wraparound Current Year/, 'Wraparound, current'],
+    [/^Collection of Reconciliation\/Wraparound Previous Years/, 'Wraparound, prior'],
     [/^Collection of Other Payments/, 'Other payments'],
     [/^Penalty\/Payback/, 'Penalty or payback'],
-    [/^Sliding Fee Discounts/, 'Sliding fee discounts'],
-    [/^Bad Debt Write-Off/, 'Bad debt write-off'],
+    [/^Sliding Fee Discounts/, 'Sliding fee'],
+    [/^Bad Debt Write-Off/, 'Bad debt'],
+  ],
+  WFC: [
+    [/^Pre-Graduate\/Certificate/, 'Pre-graduate'],
+    [/^Post-Graduate Training/, 'Post-graduate'],
   ],
 };
 
@@ -622,7 +689,7 @@ export function columnParts(title: string): { words: string; code: string } {
   return m ? { words: m[1]!, code: m[2]! } : { words: title, code: '' };
 }
 
-/** The heading of a column in a dense table: a short one where ClinX has written it, else HRSA's words without the code. */
+/** The heading of a column: a short one where ClinX has written it, else HRSA's words without the code. */
 export function shortColumn(table: string, title: string): string {
   const hit = (SHORT_COLUMNS[table] ?? []).find(([re]) => re.test(title));
   return hit ? hit[1] : columnParts(title).words;
@@ -645,39 +712,10 @@ function makeBlocks(rows: { line: string; title: string; cells: RCell[] }[]): RB
     for (const c of row.cells) if (!cur.titles.has(c.column)) cur.titles.set(c.column, c.columnTitle);
     cur.rows.push(row);
   }
-  return blocks.flatMap((b) => {
+  return blocks.map((b) => {
     const columns = [...b.titles.entries()].map(([id, title]) => ({ id, title }));
-    const whole: RBlock = { columns, rows: b.rows.map((r) => ({ line: r.line, title: r.title, cells: columns.map((c) => r.cells.find((x) => x.column === c.id) ?? null) })) };
-    return splitBySection(whole);
+    return { columns, rows: b.rows.map((r) => ({ line: r.line, title: r.title, cells: columns.map((c) => r.cells.find((x) => x.column === c.id) ?? null) })) };
   });
-}
-
-/**
- * A dense block whose column codes all open with a section digit (1a, 1b, 2a, ...) becomes one block for each
- * section, in HRSA's order, each with the lines that have a cell in it. A dense block of long figures becomes two.
- * Any other block is returned as it is.
- */
-export function splitBySection(block: RBlock): RBlock[] {
-  if (block.columns.length < DENSE_FROM) return [block];
-  const section = block.columns.map((c) => /^[0-9]/.exec(columnParts(c.title).code)?.[0] ?? '');
-  const names = [...new Set(section)];
-  const part = (keep: number[]): RBlock => {
-    const columns = keep.map((i) => block.columns[i]!);
-    const names = columns.map((c) => columnParts(c.title).code || columnParts(c.title).words);
-    const rows = block.rows.map((r) => ({ line: r.line, title: r.title, cells: keep.map((i) => r.cells[i] ?? null) })).filter((r) => r.cells.some((c) => c !== null));
-    return { columns, rows, part: names.length > 1 ? `columns ${names[0]} to ${names[names.length - 1]}` : `column ${names[0]}` };
-  };
-  const all = block.columns.map((_, i) => i);
-  if (!names.includes('') && names.length >= 2) return names.map((name) => part(all.filter((i) => section[i] === name)));
-  // Long figures (dollar amounts) in more than seven columns do not fit a page: two tables, cut where the letter of the column code changes, as near the middle as that allows.
-  const longest = Math.max(0, ...block.rows.flatMap((r) => r.cells.map((c) => (c !== null && c.kind === 'value' ? c.text.length : 0))));
-  if (block.columns.length <= WIDE_FIGURES_MAX_COLUMNS || longest <= WIDE_FIGURE_LENGTH) return [block];
-  const letter = block.columns.map((c) => columnParts(c.title).code.replace(/[0-9]/g, ''));
-  const cuts = all.slice(1).filter((i) => letter[i] !== letter[i - 1]);
-  if (cuts.length === 0) return [block];
-  const middle = block.columns.length / 2;
-  const cut = cuts.reduce((near, i) => (Math.abs(i - middle) < Math.abs(near - middle) ? i : near));
-  return [part(all.slice(0, cut)), part(all.slice(cut))];
 }
 
 export function buildYearView(key: string, year: number): YearView {
@@ -758,17 +796,14 @@ export function buildYearView(key: string, year: number): YearView {
     }
     const ordered = rowOrder.map((k) => rowMap.get(k)!);
     const blocks = makeBlocks(ordered as unknown as { line: string; title: string; cells: RCell[] }[]);
-    // Where nearly every line has its own column titles (questions, with an answer beside each), a list of cells reads better than a grid.
-    const layout: RTable['layout'] = QUESTION_TABLES.has(name) || blocks.length * 2 > ordered.length ? 'list' : 'grid';
     const onlyMark = status === 'present' && cellCount > 0 && nonMark === 0 && marksSeen.size === 1 ? MARK_OF[[...marksSeen][0]!]! : null;
     return {
       id: tableSlug(name),
       name,
       label: TABLE_LABELS[name] ?? '',
-      open: OPEN_TABLES.has(name),
       sheets,
       status,
-      layout,
+      questions: QUESTION_TABLES.has(name),
       blocks,
       lineCount: ordered.length,
       cellCount,
@@ -788,28 +823,34 @@ export function buildYearView(key: string, year: number): YearView {
     if (at.length === 0) continue;
     const columns = at.map((i) => block.columns[i]!);
     const rows = block.rows.filter((r) => spec.lines.includes(r.line)).map((r) => ({ ...r, cells: at.map((i) => r.cells[i] ?? null) }));
-    glance.push({ id: spec.id, heading: spec.heading, where: spec.where, table, columns, rows });
+    glance.push({ id: spec.id, heading: spec.heading, table, columns, rows });
   }
 
   const col = (columns: string[], row: string[], name: string): string => row[columns.indexOf(name)] ?? '';
-  const sites: SiteRow[] = doc.sites.rows.map((r) => {
-    const c = doc.sites.columns;
-    const street = col(c, r, 'street');
-    const city = col(c, r, 'city');
+  // A part of an address that HRSA marks as no entry is left out.
+  const addressOf = (row: string[]): string => {
+    const part = (name: string): string => plainText(siteCell(doc.sites, row, name)).replace(/^-$/, '');
+    return [part('street'), part('city'), `${part('state')} ${part('zip')}`.trim()].filter((p) => p !== '').join(', ');
+  };
+  const listed = distinctSites(year, Object.fromEntries(Object.entries(centerDoc(key).years).map(([y, d]) => [y, d.sites])));
+  const sites: SiteRow[] = listed.rows.map(({ row, times }) => {
+    const cell = (name: string): string => siteCell(doc.sites, row, name);
     return {
-      name: col(c, r, 'site_name'),
-      type: col(c, r, 'site_type'),
-      status: col(c, r, 'site_status'),
-      locationType: col(c, r, 'location_type'),
-      setting: col(c, r, 'location_setting'),
-      schedule: col(c, r, 'operational_schedule'),
-      calendar: col(c, r, 'calendar_schedule'),
-      hours: col(c, r, 'weekly_hours_as_published'),
-      area: col(c, r, 'service_area_population'),
-      operatedBy: col(c, r, 'operated_by'),
-      address: [street, city, `${col(c, r, 'state')} ${col(c, r, 'zip')}`.trim()].filter((p) => p !== '').join(', '),
+      name: plainText(cell('site_name')),
+      type: cell('site_type'),
+      status: cell('site_status'),
+      locationType: cell('location_type'),
+      setting: cell('location_setting'),
+      schedule: cell('operational_schedule'),
+      calendar: cell('calendar_schedule'),
+      hours: cell('weekly_hours_as_published'),
+      area: cell('service_area_population'),
+      operatedBy: cell('operated_by'),
+      address: addressOf(row),
+      rows: times,
     };
   });
+  const sitesAlike = listed.alike.map((a) => ({ address: addressOf(a.row), rows: a.rows, years: a.years }));
 
   const zipLabels: [string, string][] = [
     ['uninsured', 'None/Uninsured'],
@@ -831,7 +872,7 @@ export function buildYearView(key: string, year: number): YearView {
     };
   });
 
-  return { key, year, header, years: yearsOf(key), path: centerPath(key, year), tables, glance, sites, sitesAsOf: col(doc.sites.columns, doc.sites.rows[0] ?? [], 'data_as_of'), zips, zipColumns: zipLabels.map((z) => z[1]), clinxWithheld, exponents, workbook, reads: doc.reads };
+  return { key, year, header, years: yearsOf(key), path: centerPath(key, year), tables, glance, sites, siteRows: doc.sites.rows.length, sitesAlike, sitesAsOf: col(doc.sites.columns, doc.sites.rows[0] ?? [], 'data_as_of'), zips, zipColumns: zipLabels.map((z) => z[1]), clinxWithheld, exponents, workbook, reads: doc.reads };
 }
 
 /** The words a mark shows in a cell. */
@@ -857,53 +898,14 @@ export function cellWords(cell: RCell): string {
   }
 }
 
-/**
- * The map of the records pages: the same tiles and the same cards on the front page and beside each
- * state's list. A filled tile leads to the page of that state or territory.
- */
-function latestCoverage(): Map<string, CoverageRow> {
+/** How many health centers HRSA's latest file lists in each state and territory it names. */
+export function latestCoverage(): Map<string, CoverageRow> {
   const latest = recordsSource().latest_year;
   return new Map(coverageRows().filter((c) => c.year === latest).map((c) => [c.state, c]));
 }
-const yearSpan = (): string => `${recordsSource().years[0]} to ${recordsSource().latest_year}`;
 /** The states whose reports are coming next: in HRSA's latest file, named in NEXT_STATES, and with no report here yet. */
 export function nextStates(): Set<string> {
   const inLatest = latestCoverage();
   const have = new Set(listByState().map((g) => g.code));
   return new Set(NEXT_STATES.filter((code) => inLatest.has(code) && !have.has(code)));
-}
-/** One tile of the records map. `current` is the place whose page the map is on, when it is on one. */
-export function recordsTile(place: StateTile, current = ''): MapTile {
-  const group = listByState().find((g) => g.code === place.code);
-  if (group) return { tone: 'has', href: statePath(place.code), label: `${centersWord(group.rows.length)}, reports for ${yearSpan()}`, current: place.code === current, card: true };
-  if (nextStates().has(place.code)) return { tone: 'next', card: true };
-  return latestCoverage().has(place.code) ? { tone: 'none', card: true } : { tone: 'none' };
-}
-/**
- * The card of each place on the records map: what HRSA's latest file lists there and what ClinX shows.
- * The short form is for the small map beside a state's list: one line, the count of health centers.
- */
-export function recordsCards(short = false): MapCard[] {
-  const latest = recordsSource().latest_year;
-  const inLatest = latestCoverage();
-  const groups = new Map(listByState().map((g) => [g.code, g]));
-  const next = nextStates();
-  return MAP_PLACES.flatMap((place): MapCard[] => {
-    const count = inLatest.get(place.code);
-    if (!count) return [];
-    const group = groups.get(place.code);
-    const fileRow = { label: `Health centers in HRSA's ${latest} file`, values: [count.healthCenters.toLocaleString('en-US')] };
-    if (next.has(place.code)) return [{ code: place.code, name: place.name, kicker: 'Coming next', rows: [fileRow], note: 'Their reports are being added next.' }];
-    if (!group) return [{ code: place.code, name: place.name, kicker: 'To be added', rows: [fileRow], note: 'Their reports are not on ClinX yet.' }];
-    if (short) return [{ code: place.code, name: place.name, rows: [{ label: 'Health centers with a report here', values: [group.rows.length.toLocaleString('en-US')] }] }];
-    return [
-      {
-        code: place.code,
-        name: place.name,
-        kicker: 'Reports shown',
-        rows: [fileRow, { label: 'Health centers with a report here', values: [group.rows.length.toLocaleString('en-US')] }, { label: 'Report years', values: [yearSpan()] }],
-        go: `Select the tile to open the list for ${placeInWords(place.code)}.`,
-      },
-    ];
-  });
 }

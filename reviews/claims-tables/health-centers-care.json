@@ -1,0 +1,277 @@
+{
+  "template": "health-centers/care/index",
+  "covers": [
+    "/health-centers/care/"
+  ],
+  "pages": [
+    "/health-centers/care/"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "page": "/health-centers/care/",
+      "text": "Every year, each federally funded health center tells HRSA, the agency that funds it, how many patients got each kind of care. This page follows four kinds from 2021 to 2025, and names the health centers whose dental or school figures changed between 0 and some patients, when a second figure agrees.",
+      "source": "src/lib/hc-care.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 6A lines 27 to 34 column b; Table 4 line 24; the list of sites; Table 6B, the box “Prenatal Care Provided by Referral Only”; Other Data Elements questions 1a and 1b) ; HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201",
+      "check": "The yearly report is the Uniform Data System; the manual describes each table. The four kinds are the sections of the page; the names are in the dental and school tables and in changes.csv."
+    },
+    {
+      "id": "C2",
+      "page": "/health-centers/care/",
+      "text": "more patients got an oral exam in 2025 than in 2021, a pandemic year: 4,873,935, against 3,863,960. The number of health centers with dental patients stayed about the same: 1,171, against 1,169.",
+      "source": "src/lib/hc-care.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 6A lines 27 to 34 column b)",
+      "check": "Sum of the published counts on line 28 (oral exams): 3,863,960 in 2021 and 4,873,935 in 2025, 26.1% more, printed as 26%. Health centers with a count on any dental line but fluoride: 1,169 of 1,373 and 1,171 of 1,356. The reports of 2021 count 929,137 patients with COVID-19 (Table 6A line 4c, published counts). The loader stops the build if the two counts of centers differ by more than 1%. tests/hc-care.test.ts counts it a second time from the center files, with no code shared with the loader. A separate count straight from HRSA’s five workbooks gave the same figures."
+    },
+    {
+      "id": "C3",
+      "page": "/health-centers/care/",
+      "text": "of the 1,352 health centers that reported every year from 2021 to 2025 had dental patients in all five. 30 went from none to some, and 8 from some to none. ClinX does not name 10 more, because their own reports did not confirm the change.",
+      "source": "src/lib/hc-care.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 6A lines 27 to 34 column b; Table 5 line 19; Table 8A line 5)",
+      "check": "1,352 health centers have a report in each of the five years; 1,119 of them (82.8%) have a count on a dental line other than fluoride in all five. 33 went from 0 on all eight lines to a published count, and 15 the other way. 30 and 8 are named, because a second figure agrees. The other 10: 1 and 3 whose report with the 0 has dental costs, and 2 and 4 with no second figure. 30 + 8 + 10 = 48. tests/hc-care.test.ts counts it a second time from the center files, with no code shared with the loader. A separate count straight from HRSA’s five workbooks gave the same figures."
+    },
+    {
+      "id": "C4",
+      "page": "/health-centers/care/",
+      "text": "health centers reported patients at sites in schools in 2025, against 570 in 2022. Those patients went from 952,222 to 1,218,910. Part of the rise may be better counting: 41 health centers that went from 0 to some had already listed a school site for 2022.",
+      "source": "src/lib/hc-care.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 4 line 24; the list of sites)",
+      "check": "Reports with a count above 0 on line 24: 538 published and 32 withheld small counts in 2022, 626 and 20 in 2025. Patients are the sum of the published counts. 41 of the 109 that went from 0 to a published count have a site with the setting “School” in their report for 2022. That this may be better counting is ClinX’s caution. 2021 is not compared, because the title of the line changed after it. tests/hc-care.test.ts counts it a second time from the center files, with no code shared with the loader. A separate count straight from HRSA’s five workbooks gave the same figures."
+    },
+    {
+      "id": "C5",
+      "page": "/health-centers/care/",
+      "text": "of 1,356 health centers, about 1 in 3, said they gave prenatal care by referral only in 2025. In 2021 it was 461 of 1,373.",
+      "source": "src/lib/hc-care.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 6B, the box “Prenatal Care Provided by Referral Only”)",
+      "check": "The box reads True in 443 of 1,356 reports (32.7%) and in 461 of 1,373 (33.6%). tests/hc-care.test.ts counts it a second time from the center files, with no code shared with the loader. A separate count straight from HRSA’s five workbooks gave the same figures."
+    },
+    {
+      "id": "C6",
+      "page": "/health-centers/care/",
+      "text": "About as many health centers reported dental care in 2025 as in 2021. The same is true of prenatal care beyond a referral. More reported care at schools. More also reported opioid medication, but HRSA changed that question three times.",
+      "source": "src/lib/hc-care.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 6A lines 27 to 34 column b; Table 4 line 24; the list of sites; Table 6B, the box “Prenatal Care Provided by Referral Only”; Other Data Elements questions 1a and 1b)",
+      "check": "Health centers, first and latest year: dental 1,169 and 1,171; prenatal not by referral only 888 and 887; schools 570 (2022) and 646; opioid medication 865 and 1,136. HRSA’s titles of questions 1a and 1b changed in 2023, 2024 and 2025. The loader stops the build when one of these no longer holds."
+    },
+    {
+      "id": "C7",
+      "page": "/health-centers/care/",
+      "text": "The upright line marks the year the title of HRSA’s question took the words it has now.",
+      "source": "src/lib/hc-care.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 4 line 24; the list of sites; Other Data Elements questions 1a and 1b)",
+      "check": "The mark is drawn at 2022 for care at schools (the title of Table 4 line 24 is the same from 2022 on) and at 2025 for opioid medication (question 1a reads “are eligible to treat” in 2025 only)."
+    },
+    {
+      "id": "C8",
+      "page": "/health-centers/care/",
+      "text": "30 health centers reported 0 dental patients for 2021 and some for 2025. 8 reported some for 2021 and 0 for 2025.",
+      "source": "src/lib/hc-care.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 6A lines 27 to 34 column b; Table 5 line 19; Table 8A line 5)",
+      "check": "The two lists on the page, by the rule under How ClinX counted. tests/hc-care.test.ts counts it a second time from the center files, with no code shared with the loader. A separate count straight from HRSA’s five workbooks gave the same figures."
+    },
+    {
+      "id": "C9",
+      "page": "/health-centers/care/",
+      "text": "One 0 can be a mistake. For 29 of the 30 that went to some, HRSA’s files give no dental staff, visits or costs for 2021, so ClinX could not check that 0. For 3 of the 8 that went to none, they give none for 2025, and ClinX relied on the 0 in 2024 too.",
+      "source": "src/lib/hc-care.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 6A lines 27 to 34 column b; Table 5 line 19 columns a, b and c; Table 8A line 5 columns a, b and c)",
+      "check": "In those reports each of the six staff, visit, patient and cost cells is missing, blank or marked confidential. The 3 are Ammonoosuc, Capstone and Northeastern Oklahoma: each has 0 for 2024 on the seven dental lines other than fluoride. tests/hc-care.test.ts counts both a second time."
+    },
+    {
+      "id": "C10",
+      "page": "/health-centers/care/",
+      "text": "In 2021, a pandemic year, a dental clinic may have been closed for a while. Some patients after a 0 may mean that it opened again.",
+      "source": "ClinX’s caution, not a count; Table 6A line 4c of the 2021 reports (patients with COVID-19)",
+      "check": "Said as a possibility. The published counts on that line add to 929,137 patients in 2021. The reports do not say why a line holds 0."
+    },
+    {
+      "id": "C11",
+      "page": "/health-centers/care/",
+      "text": "“Fluoride only” is not counted as dental care, because a medical provider may give fluoride too.",
+      "source": "HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201",
+      "check": "Table 6A, Dental Services, lines 27 to 34: “Except for fluoride treatment, which may also be provided by a medical provider, these services may be performed only by a dental provider”. 27 reports of 2025 have fluoride and no other dental line."
+    },
+    {
+      "id": "C12",
+      "page": "/health-centers/care/",
+      "text": "Not on the lists: 3 health centers with a 0 on every dental line in 2025 that still reported dental costs, and 1 like it in 2021. For 6 more, no second figure agreed with the change. Also left off are 6 that went from 15 patients or fewer to none.",
+      "source": "src/lib/hc-care.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 6A lines 27 to 34 column b; Table 5 line 19; Table 8A line 5)",
+      "check": "The three of 2025 have an amount on Table 8A line 5 and nothing above 0 in the staff and visits that are published; so has the one of 2021. The 6 with no second figure are 4 that went to none and 2 that went to some. The last 6 only ever had withheld counts of 1 to 15 on a dental line in 2021. None went from 0 to a withheld count. tests/hc-care.test.ts counts it a second time from the center files, with no code shared with the loader. A separate count straight from HRSA’s five workbooks gave the same figures."
+    },
+    {
+      "id": "C13",
+      "page": "/health-centers/care/",
+      "text": "21 health centers in the 2021 file are not in the 2025 file. They may have merged, changed grant numbers or left the program, and ClinX does not count that as stopping care. 18 of them had dental patients in 2021, so the total rose less than the lists suggest.",
+      "source": "src/lib/hc-care.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 6A lines 27 to 34 column b)",
+      "check": "1,373 reports in 2021 less the 1,352 health centers with a report in both years. 18 of the 21 have a count on a dental line other than fluoride in 2021. The total went from 1,169 to 1,171, and the lists differ by 22. Why a health center left the file is not in the file; the three reasons are possibilities. tests/hc-care.test.ts counts it a second time from the center files, with no code shared with the loader. A separate count straight from HRSA’s five workbooks gave the same figures."
+    },
+    {
+      "id": "C14",
+      "page": "/health-centers/care/",
+      "text": "The rise in patients does not come from health centers that joined the file. At the 1,352 that reported in both years, patients with an oral exam went from 3,826,571 to 4,869,379.",
+      "source": "src/lib/hc-care.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 6A line 28 column b)",
+      "check": "tests/hc-care.test.ts counts it a second time from the center files, with no code shared with the loader. A separate count straight from HRSA’s five workbooks gave the same figures."
+    },
+    {
+      "id": "C15",
+      "page": "/health-centers/care/",
+      "text": "55 health centers went from none to some and 10 from some to none, in both their patients and their list of sites.",
+      "source": "src/lib/hc-care.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 4 line 24; the list of sites)",
+      "check": "Line 24 went between 0 and a published count, and the list of sites has no site with the setting “School” in the year with 0 and at least one in the other year. tests/hc-care.test.ts counts it a second time from the center files, with no code shared with the loader. A separate count straight from HRSA’s five workbooks gave the same figures."
+    },
+    {
+      "id": "C16",
+      "page": "/health-centers/care/",
+      "text": "HRSA counts anyone with a visit of any kind, from medical to dental to counseling, at a health center’s site on the grounds of a preschool or a school through grade 12. The care is meant for the students, but family, staff and neighbors can count.",
+      "source": "HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201",
+      "check": "Table 4 line 24: patients with countable visits in any service category (medical, dental, mental health, substance use disorder, other professional, vision or enabling) at in-scope school-based service sites on school grounds, preschool through secondary school, without colleges. “Services are targeted to the students at the school but may also be provided to siblings or parents and may be provided to school staff or patients residing in the immediate vicinity of the school.”"
+    },
+    {
+      "id": "C17",
+      "page": "/health-centers/care/",
+      "text": "The line’s title changed after 2021, so the page compares 2022 with 2025. ClinX compared the titles of those years, but not HRSA’s instructions behind them.",
+      "source": "src/lib/hc-care.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 4 line 24; the list of sites) ; the titles in src/data/health-centers/records/lines.csv",
+      "check": "The title was “Total School-Based Health Center Patients” in 2021 and is “Total School-Based Service Site Patients” since 2022. ClinX has HRSA’s manual for 2025 and no copy of the one for 2022."
+    },
+    {
+      "id": "C18",
+      "page": "/health-centers/care/",
+      "text": "The lists can still hold mistakes. For 3 of the 10, only the 2025 report says 0.",
+      "source": "src/lib/hc-care.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 4 line 24; the list of sites)",
+      "check": "The other 7 also have a 0 on line 24 for 2023 or 2024. tests/hc-care.test.ts counts the years with none a second time."
+    },
+    {
+      "id": "C19",
+      "page": "/health-centers/care/",
+      "text": "in 2025, 56 health centers listed a site in a school and reported 0 patients there. Another 63 reported patients at schools and listed no such site.",
+      "source": "src/lib/hc-care.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 4 line 24; the list of sites)",
+      "check": "Site list: location setting “School”. tests/hc-care.test.ts counts it a second time from the center files, with no code shared with the loader. A separate count straight from HRSA’s five workbooks gave the same figures."
+    },
+    {
+      "id": "C20",
+      "page": "/health-centers/care/",
+      "text": "A mobile unit parked at a school counts as a site. Students who got only a vaccine or a screening do not count.",
+      "source": "HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201",
+      "check": "Table 4 line 24: “including at an in-scope mobile unit when it is parked at or on the grounds of a school”, and “DO NOT include, as patients, students who only receive screening services or mass treatment, such as vaccinations or fluoride treatments, at a school.”"
+    },
+    {
+      "id": "C21",
+      "page": "/health-centers/care/",
+      "text": "For 13 more that went to some and 17 that went to none, the list of sites did not show the change, so ClinX counts them and does not name them. Another 41 and 8 listed a school site in the year they reported 0 patients, and are not named either.",
+      "source": "src/lib/hc-care.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 4 line 24; the list of sites)",
+      "check": "109 went from 0 to a published count: 55 named, 13 with no school site listed in either year, 41 with one listed in 2022. 35 went the other way: 10 named, 17 with none listed in either year, 8 with one listed in 2025. tests/hc-care.test.ts counts it a second time from the center files, with no code shared with the loader. A separate count straight from HRSA’s five workbooks gave the same figures."
+    },
+    {
+      "id": "C22",
+      "page": "/health-centers/care/",
+      "text": "The lists of sites grew too: 3,669 sites in schools for 2022, and 4,494 for 2025.",
+      "source": "src/lib/hc-care.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, the list of sites, location setting “School”)",
+      "check": "Rows with the setting School, each site once: three rows of 2025 repeat another row word for word. tests/hc-care.test.ts counts it a second time from the center files, with no code shared with the loader. A separate count straight from HRSA’s five workbooks gave the same figures."
+    },
+    {
+      "id": "C23",
+      "page": "/health-centers/care/",
+      "text": "Health centers must provide prenatal care themselves or by referral. The patients they report include those they sent elsewhere, so ClinX uses the box that says “by referral only”.",
+      "source": "HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201",
+      "check": "Table 6B: “All health centers are required to provide prenatal care to patients, either directly or by referral”, and lines 1 to 6 include patients who “were referred by the health center to another provider for all their prenatal care”."
+    },
+    {
+      "id": "C24",
+      "page": "/health-centers/care/",
+      "text": "The answers of the 1,352 health centers that reported in both years.",
+      "source": "src/lib/hc-care.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 6B, the box “Prenatal Care Provided by Referral Only”)",
+      "check": "No in both years 806, Yes in both 351, No then Yes 91, Yes then No 104: together 1,352. tests/hc-care.test.ts counts it a second time from the center files, with no code shared with the loader. A separate count straight from HRSA’s five workbooks gave the same figures."
+    },
+    {
+      "id": "C25",
+      "page": "/health-centers/care/",
+      "text": "because the answer is one yes-or-no box, and nothing else in the report confirms a change. 75 health centers changed it more than once in five years. And 7 that said referral only in 2025 also reported 16 or more deliveries by their own providers.",
+      "source": "src/lib/hc-care.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 6B, the box “Prenatal Care Provided by Referral Only”; Table 7 line 2, deliveries performed by health center’s providers)",
+      "check": "The prenatal patients on lines 1 to 6 include those referred out, so they do not show who gave the care. 195 of the 1,352 answers differ between 2021 and 2025. tests/hc-care.test.ts counts it a second time from the center files, with no code shared with the loader. A separate count straight from HRSA’s five workbooks gave the same figures."
+    },
+    {
+      "id": "C26",
+      "page": "/health-centers/care/",
+      "text": "508 health centers reported 0 patients on this medication in 2021, and 220 in 2025. HRSA changed the question three times in those years, so this is not a count of health centers that began to give it.",
+      "source": "src/lib/hc-care.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Other Data Elements question 1b)",
+      "check": "The cell holds 0 in 508 of 1,373 reports and in 220 of 1,356. HRSA’s titles of questions 1a and 1b changed in 2023, 2024 and 2025. tests/hc-care.test.ts counts it a second time from the center files, with no code shared with the loader. A separate count straight from HRSA’s five workbooks gave the same figures."
+    },
+    {
+      "id": "C27",
+      "page": "/health-centers/care/",
+      "text": "ClinX’s summary of HRSA’s question on opioid medication in that year’s form",
+      "source": "src/lib/hc-care.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Other Data Elements questions 1a and 1b) ; the titles of the two questions in src/data/health-centers/records/lines.csv",
+      "check": "2021 and 2022: physicians, certified nurse practitioners, physician assistants and certified nurse midwives with a Drug Addiction Treatment Act waiver. 2023: providers who “treat opioid use disorder with medications … (i.e., buprenorphine)”. 2024: “(i.e., buprenorphine, methadone, naltrexone)”. 2025: providers who “are eligible to treat”. The loader stops the build if these words are not in the titles."
+    },
+    {
+      "id": "C28",
+      "page": "/health-centers/care/",
+      "text": "From 2021 to 2022, under nearly the same question, the health centers with 0 patients fell by 17. They fell by 103 in 2023, 24 in 2024 and 144 in 2025, the three years with new words. In 2025 HRSA also began to ask for the same count in a second place on the form, which can prompt an answer that was missed before.",
+      "source": "src/lib/hc-care.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Other Data Elements questions 1a and 1b) ; HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201",
+      "check": "Zeros: 508, 491, 388, 364, 220. The second place is Table 6A line 26c3, new in the 2025 lines; the manual’s note to question 1b points to it. That it can prompt an answer is ClinX’s caution."
+    },
+    {
+      "id": "C29",
+      "page": "/health-centers/care/",
+      "text": "From 2022 to 2025, more health centers reported care at schools in 30 states and territories, and fewer in 11.",
+      "source": "src/lib/hc-care.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 4 line 24)",
+      "check": "Each of the 59 states and territories, health centers with a count above 0 in 2022 and in 2025; /data/health-centers/care/states.csv, column school_centers."
+    },
+    {
+      "id": "C30",
+      "page": "/health-centers/care/",
+      "text": "HRSA withholds the table that counts them for 1,279 of 1,373 health centers in 2021 and 645 of 1,356 in 2025. Eye exams are published, but they can include exams done elsewhere.",
+      "source": "src/lib/hc-care.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 5 line 20 column c) ; HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201",
+      "check": "Table 5 has no named row, or the mark for confidential data in every cell, in those reports. Eye exams are Table 6A line 26d. tests/hc-care.test.ts counts it a second time from the center files, with no code shared with the loader. A separate count straight from HRSA’s five workbooks gave the same figures."
+    },
+    {
+      "id": "C31",
+      "page": "/health-centers/care/",
+      "text": "Another clinic may give it, or the health center may send patients there. Dental care it sends out and does not pay for is not counted.",
+      "source": "HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201",
+      "check": "Table 6A lines 27 to 34: services by a dental provider of the health center “or by an in-scope dental contractor paid by the health center”."
+    },
+    {
+      "id": "C32",
+      "page": "/health-centers/care/",
+      "text": "None means the line holds a 0. A blank is not a 0: HRSA’s manual does not say what it means, so it counts as neither some nor none.",
+      "source": "HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201",
+      "check": "The manual was searched for a rule on blank cells in Tables 4, 6A and 6B and has none. 33 reports of 2025 have a blank and no count on the dental lines."
+    },
+    {
+      "id": "C33",
+      "page": "/health-centers/care/",
+      "text": "Dental care is eight lines of Table 6A, from emergency care to dentures. It is none only when all eight hold a 0.",
+      "source": "HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201 ; src/lib/hc-care.ts",
+      "check": "Lines 27 to 34: emergency, oral exams, cleanings, sealants, fluoride, restorative, oral surgery and rehabilitative services (root canals, gums, dentures, braces)."
+    },
+    {
+      "id": "C34",
+      "page": "/health-centers/care/",
+      "text": "Counts of 1 to 15 patients are withheld. The health center still counts as reporting the care, but its patients are not in the totals.",
+      "source": "src/lib/hc-care.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 6A lines 27 to 34 column b; Table 4 line 24) ; the withholding rule on /methods/",
+      "check": "HRSA’s mark for a count of 1 to 15, or ClinX’s own rule for a published one."
+    },
+    {
+      "id": "C35",
+      "page": "/health-centers/care/",
+      "text": "A dental change is named only when a second figure agrees: the report for 2024 gives the same answer as 2025, or the dental visits or costs for 2025 do. ClinX counts the others and does not name them. To confirm a 0, it reads the 2024 report without the fluoride line.",
+      "source": "src/lib/hc-care.ts agreed() and changesOf()",
+      "check": "To none: 0 for 2024 on the seven lines that only a dental provider may do, or a published 0 for 2025 on Table 5 line 19 column b or Table 8A line 5 column a. To some: dental patients for 2024, or an amount above 0 on one of those two lines for 2025. Fluoride is left out of the 2024 check because one of the 8, Ammonoosuc, left that line blank for 2024 and has 0 on the other seven. tests/hc-care.test.ts applies the rule a second time."
+    },
+    {
+      "id": "C36",
+      "page": "/health-centers/care/",
+      "text": "A change in care at schools is named only when the list of sites agrees: no school in the year with 0 patients, and at least one in the other.",
+      "source": "src/lib/hc-care.ts agreed() and changesOf()",
+      "check": "The list of sites of each report, setting “School”. tests/hc-care.test.ts applies the rule a second time."
+    },
+    {
+      "id": "C37",
+      "page": "/health-centers/care/",
+      "text": "A few rows appear twice in HRSA’s lists of sites. ClinX counts each site once.",
+      "source": "src/lib/hc-care.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, the list of sites)",
+      "check": "Rows with the setting School that repeat another row word for word: 2 in 2023, 3 in 2024 and 3 in 2025."
+    },
+    {
+      "id": "C38",
+      "page": "/health-centers/care/",
+      "text": "centers.csv holds all five years of every health center. A dash means the health center made no entry.",
+      "source": "CARE_FILES in src/lib/hc-care.ts; /data/health-centers/care/centers.csv",
+      "check": "6,821 rows, one for each report of 2021 to 2025. A dash is HRSA’s own mark for no entry."
+    }
+  ]
+}

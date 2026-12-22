@@ -18,8 +18,10 @@ interface Props {
   year: string;
   /** The short name of the first column and of the figure column. */
   short: { row: string; figure: string; pct: string };
+  /** A line under the table's heading: how to take its figures. */
+  mark?: string | undefined;
 }
-const { table: t, filing, spec, year, short } = Astro.props;
+const { table: t, filing, spec, year, short, mark } = Astro.props;
 const pdf = (page: number) => pdfHref(filing, page);
 const pageLabel = (page: number) => `Page ${page} of the report PDF`;
 const samePage = (rows: readonly LineItem[]): number => {
@@ -54,6 +56,8 @@ const rows = [...t.rows.slice(0, -1), total].map((r) => ({ name: r.row.label, fi
     { key: 'pct', label: short.pct, full: t.spec.pctHeading },
   ]}
   rows={rows}
+  width="wide"
+  {...(mark ? { point: mark } : {})}
   source={{ href: pdf(t.page), label: pageLabel(t.page) }}
 />
 {

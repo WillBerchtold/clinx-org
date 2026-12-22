@@ -77,7 +77,7 @@ const findings: Finding[] = [
 
 // Vermont: 18 V.S.A. 9406 is headed 'Repealed effective January 1, 2031'; the registry's sentence leaves
 // that out, so this page adds it until the registry is corrected in its own review.
-const stands = code === 'VT' && entry?.stands ? `${entry.stands} The section is repealed effective January 1, 2031.` : entry?.stands;
+const stands = code === 'VT' && entry?.stands ? `${entry.stands} The section is repealed effective 1 January 2031.` : entry?.stands;
 const parts = [
   { id: 'shares', label: 'Shares by group' },
   ...(notice !== '' ? [{ id: 'draft', label: 'Marked as draft' }] : []),
@@ -125,6 +125,7 @@ const asc = (a: string, b: string): number => a.localeCompare(b, 'en', { sensiti
 
   <KFigure
     slot="lead"
+    level={2}
     id="shares"
     title="Payments to contract pharmacies and outside vendors as a share of 340B margin, by group"
     point={`Bars are drawn to one scale: the full width is ${SCALE}%. The groups are not ranked.`}
@@ -206,7 +207,7 @@ const asc = (a: string, b: string): number => a.localeCompare(b, 'en', { sensiti
     drugs && (
       <KSection id="drugs" title="Drugs across all filers" point={`${drugs.rowCount.toLocaleString('en-US')} rows from ${drugs.views.length} filings.`}>
         <p>
-          {drugs.drug.scheduleName} of each filing lists drugs, with an amount and a number of claims for each. One page sets the rows of all {drugs.views.length} filings side by side, by drug code, so one drug can be read across filers. The rows can also be downloaded as one file. <Draft />
+          {drugs.drug.scheduleName} of a filing gives an amount and a number of claims for each of its rows. One page sets the rows of all {drugs.views.length} filings side by side, by drug code, so one drug can be read across filers. The rows can also be downloaded as one file. <Draft />
         </p>
         <KLinks rows={[{ href: drugs.path, title: 'See drugs across all filers' }]} />
       </KSection>

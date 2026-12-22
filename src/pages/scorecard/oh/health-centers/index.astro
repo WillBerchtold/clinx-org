@@ -1,0 +1,254 @@
+---
+/**
+ * Ohio's health centers for 2025: 340B payments less drug cost, the same after the program costs each center
+ * reported, and its federal health center grants (src/lib/ohio-grants.ts). In name order, with the workbooks that
+ * could not be joined and why. Every amount is added when the site is built.
+ */
+import KPage from '../../../../components/kit/KPage.astro';
+import KHead from '../../../../components/kit/KHead.astro';
+import KSection from '../../../../components/kit/KSection.astro';
+import KTable from '../../../../components/kit/KTable.astro';
+import KFilter from '../../../../components/kit/KFilter.astro';
+import KNoted from '../../../../components/kit/KNoted.astro';
+import KFacts from '../../../../components/kit/KFacts.astro';
+import KDownloads from '../../../../components/kit/KDownloads.astro';
+import ScorecardSide from '../../../../components/scorecard/ScorecardSide.astro';
+import type { Cell } from '../../../../lib/kit';
+import { centerPath } from '../../../../lib/hc-records';
+import { cents, dollars, middle, millions, share, sum, workbooksSource } from '../../../../lib/ohio-accounting';
+import { BANDS, COMPARED, GRANT_COLUMNS, HEALTH_CENTERS_CSV, LARGEST_NAME, YEAR, largest, listDay, listSource, moreThanGrants, ohioGrants, reportsSource, totals, type Center } from '../../../../lib/ohio-grants';
+import { HEALTH_CENTERS_PATH, MONEY_PATH } from '../../../../lib/ohio-pages';
+import { scaledToText } from '../../../../lib/workbook-totals';
+
+const { centers, notJoined, noWorkbook } = ohioGrants();
+const more = moreThanGrants(centers);
+const notMore = centers.filter((c) => !more.includes(c));
+const stillMore = centers.filter((c) => c.compared === 'more-after');
+const one = largest();
+const rest = (list: readonly Center[]): Center[] => list.filter((c) => c !== one);
+const [sums, sumsRest] = [totals(centers), totals(rest(centers))];
+const amount = (v: bigint): { text: string; value: number } => ({ text: dollars(v), value: Number(scaledToText(v)) });
+
+const workbooks = workbooksSource();
+const lead = {
+  main: {
+    figure: `${more.length} of ${centers.length}`,
+    say: 'Ohio health centers had more left from 340B after drug costs than they reported in federal health center grants. That money still has to pay for staff, fees and care.',
+    source: { href: '#centers', label: 'Each center' },
+    calculated: true,
+  },
+  rest: [
+    { figure: `${stillMore.length} of ${centers.length}`, say: 'still had more than the grants once the costs of running the program, as they reported them, were taken out too.', source: { href: '#comparison', label: 'How the amounts compare' }, calculated: true },
+    { figure: millions(sums.left), say: `Payments less drug cost at the ${centers.length} centers, next to ${millions(sums.grants)} in grants. Without ${LARGEST_NAME}, the largest, it is ${millions(sumsRest.left)} next to ${millions(sumsRest.grants)}.`, source: { href: '#apart', label: 'What sets the groups apart' }, calculated: true },
+  ],
+};
+
+// ---- How the amounts compare ----
+const inBand = (band: (typeof BANDS)[number], of: (c: Center) => bigint): Cell => {
+  const n = centers.filter((c) => band.holds(of(c), c.grants)).length;
+  return { text: String(n), value: Math.round((n * 1000) / centers.length) / 10 };
+};
+const bandRows = BANDS.map((b): Record<string, Cell> => ({ band: b.label, before: inBand(b, (c) => c.left), after: inBand(b, (c) => c.after) }));
+const noCosts = centers.filter((c) => c.costLines === 0);
+
+// ---- What sets the two groups apart ----
+const middleOf = (list: readonly Center[], of: (c: Center) => bigint): string => cents(middle(list.map((c) => Number(scaledToText(of(c))))));
+const ownShare = (list: readonly Center[]): string => share(sum(list.map((c) => c.filer.money.ways['in-house'].left)), totals(list).left).shown;
+const hasOwn = (c: Center): boolean => c.filer.money.ways['in-house'].paid > 0n;
+const groupRows = [
+  { label: 'More than the grants', list: more },
+  { label: `The same, without ${LARGEST_NAME}`, list: rest(more) },
+  { label: 'Not more', list: notMore },
+].map((g): Record<string, Cell> => {
+  const t = totals(g.list);
+  return {
+    group: { text: g.label, sub: `${g.list.length} centers` },
+    left: dollars(t.left),
+    grants: dollars(t.grants),
+    own: ownShare(g.list),
+  };
+});
+
+// ---- Every center ----
+const centerRows = centers.map((c): Record<string, Cell> => ({
+  name: { text: c.filer.name, href: c.filer.view.path, sub: [`340B ID ${c.id} · grant ${c.grant}.`, c.note, c.costLines === 0 ? 'The workbook gives no program costs.' : ''].filter((t) => t !== '').join(' ') },
+  left: amount(c.left),
+  after: amount(c.after),
+  grants: { ...amount(c.grants), href: centerPath(c.report.key, YEAR), label: `${dollars(c.grants)}, the report of ${c.filer.name} to HRSA` },
+}));
+const centerFacets = centers.map((c) => ({ compared: c.compared }));
+
+// ---- The workbooks and reports that were not joined ----
+const lookAlikes = notJoined.filter((n) => n.why === 'look-alike');
+const notJoinedRows = notJoined.map((n): Record<string, Cell> => ({
+  name: { text: n.filer.name, href: n.filer.view.path, sub: [n.filer.name === n.id ? '' : `340B ID ${n.id}${n.note === '' ? '' : '.'}`, n.note].filter((t) => t !== '').join(' ') },
+  why: n.why === 'look-alike' ? 'A look-alike' : n.said,
+  left: amount(n.filer.money.left),
+}));
+const noWorkbookRows = noWorkbook.map((h): Record<string, Cell> => ({ name: { text: h.name, href: centerPath(h.key, YEAR) }, grant: { text: h.grant, mono: true } }));
+const unlisted = notJoined.filter((n) => n.why === 'not in list');
+
+const parts = [
+  { id: 'comparison', label: 'How the amounts compare' },
+  { id: 'amounts', label: 'What the amounts are' },
+  { id: 'apart', label: 'What sets the groups apart' },
+  { id: 'centers', label: 'Look up a center' },
+  { id: 'not-joined', label: 'Not on the list' },
+  { id: 'read-with-care', label: 'Read it with care' },
+  { id: 'downloads', label: 'Downloads' },
+];
+---
+
+<KPage
+  type="report"
+  title="340B beside the federal grant: Ohio's health centers in 2025"
+  crumbs={[{ name: 'Scorecard', path: '/scorecard/' }, { name: 'Ohio', path: '/scorecard/oh/' }, { name: '340B beside the federal grant', path: HEALTH_CENTERS_PATH }]}
+  description={`What 340B left ${centers.length} Ohio health centers after drug costs in 2025, next to the federal health center grants each one reported to HRSA.`}
+>
+  <KHead
+    slot="head"
+    title="340B beside the federal grant"
+    trail={[{ label: 'ClinX', href: '/' }, { label: '340B Scorecard', href: '/scorecard/' }, { label: 'Ohio', href: '/scorecard/oh/' }, { label: '340B beside the federal grant' }]}
+    why={`Ohio's health centers filed 340B workbooks for 2025, and they told HRSA what federal grants they had that year. This page sets the two amounts side by side for the ${centers.length} centers whose records share a grant number.`}
+    reader="Health center leaders and boards, and people who write 340B policy"
+    use="use this page to see how much each source brought in, and to open both records."
+    lead={lead}
+  />
+
+  <KSection id="comparison" title="How the amounts compare" point={`The ${centers.length} centers, by the size of the 340B amount next to their own grants.`}>
+    <KNoted>
+      <p>
+        ClinX has an interest to declare here. From <a href="/about/#independence">its About page</a>: “Will works at a Rhode Island community health center, and health centers are among the organizations whose public reports are shown here. ClinX is his own project. It is not connected to a workplace and does not speak for it.”
+      </p>
+    </KNoted>
+    <KTable
+      id="table-comparison"
+      title="Number of centers at each size"
+      width="narrow"
+      columns={[
+        { key: 'band', label: 'Next to the grants', kind: 'words' },
+        { key: 'before', label: '340B amount', full: '340B payments less drug cost', bar: 'share' },
+        { key: 'after', label: 'After costs', full: 'The same after the program costs the center reported', bar: 'share' },
+      ]}
+      rows={bandRows}
+      source={workbooks}
+    >
+      <Fragment slot="note">
+        Grants are from <a href={reportsSource().href}>{reportsSource().label}</a>, {reportsSource().date}. Each column adds to {centers.length}.{' '}
+      </Fragment>
+    </KTable>
+  </KSection>
+
+  <KSection id="amounts" title="What the amounts are">
+    <KFacts
+      rows={[
+        { label: 'The 340B amount', value: "What the center was paid for its 340B drugs in calendar year 2025, less what it paid for them. Both are in the workbook it filed with Ohio. A drug table that gives only one of the two is not counted, and the center's row says so. It is not the 340B discount, which the workbook does not ask for." },
+        { label: 'Program costs', value: `The workbook has eight lines for the cost of running the program: contract pharmacies, administrators, consultants, software, staff and others. The centers put ${dollars(sums.costs)} on them. ${noCosts.length === 1 ? 'One center gives none.' : `${noCosts.length} centers give none.`} The form does not ask there for doctors, nurses or patient care.` },
+        { label: 'Health center grants', value: "Line 1 of Table 9E in the center's report to HRSA. It holds the yearly program grant, building grants and COVID-19 money. It leaves out state and local grants, and other federal grants." },
+      ]}
+    />
+  </KSection>
+
+  <KSection id="apart" title="What sets the groups apart" point={`Mostly the 340B amount and not the grant. The middle center in the first group had ${middleOf(more, (c) => c.left)} from 340B and ${middleOf(more, (c) => c.grants)} in grants. The middle one in the second had ${middleOf(notMore, (c) => c.left)} and ${middleOf(notMore, (c) => c.grants)}.`}>
+    <KTable
+      id="table-apart"
+      title="The two groups, added up"
+      columns={[
+        { key: 'group', label: 'Group', kind: 'words' },
+        { key: 'left', label: '340B amount', full: '340B payments less drug cost' },
+        { key: 'grants', label: 'Grants', full: 'Health center grants reported to HRSA' },
+        { key: 'own', label: 'Own pharmacy', full: "The share of the 340B amount that came through the centers' own pharmacies" },
+      ]}
+      rows={groupRows}
+      source={workbooks}
+    >
+      <Fragment slot="note">For the grants, the source is <a href={reportsSource().href}>{reportsSource().label}</a>, {reportsSource().date}. For what contract pharmacies and clinic drugs brought, see <a href={MONEY_PATH}>Where does the money come in?</a>{' '}</Fragment>
+    </KTable>
+    <KNoted>
+      <p>
+        A pharmacy of its own may be part of the answer. {more.every(hasOwn) ? `All ${more.length} centers in the first group were paid for drugs filled there` : `${more.filter(hasOwn).length} of the ${more.length} centers in the first group were paid for drugs filled there`}, and so were {notMore.filter(hasOwn).length} of the {notMore.length} in the second. A center with a pharmacy keeps the dispensing in house, and then has to staff and run it.
+      </p>
+      <p>The drugs themselves may be another part. The workbook names none, so we cannot tell how much of an amount comes from a few costly ones.</p>
+    </KNoted>
+  </KSection>
+
+  <KSection id="centers" title="Look up a center" point={`The ${centers.length} centers in name order, each with its two records.`}>
+    <KFilter
+      list="table-centers-rows"
+      label="Find a center"
+      placeholder="Name, 340B ID or grant number"
+      things="centers"
+      selects={[{ key: 'compared', label: 'Next to the grants', all: 'All centers', options: COMPARED.map((c) => ({ value: c.id, label: c.label })) }]}
+    />
+    <KTable
+      id="table-centers"
+      title="Both amounts, center by center"
+      opens="A name opens the workbook. A grants figure opens the report to HRSA."
+      columns={[
+        { key: 'name', label: 'Health center', kind: 'words' },
+        { key: 'left', label: '340B amount', full: '340B payments less drug cost' },
+        { key: 'after', label: 'After costs', full: 'The same after the program costs the center reported' },
+        { key: 'grants', label: 'Grants', full: 'Health center grants reported to HRSA' },
+      ]}
+      rows={centerRows}
+      facets={centerFacets}
+      sorted={{ key: 'name', dir: 'ascending' }}
+      source={workbooks}
+    >
+      <Fragment slot="note">The grants column is from <a href={reportsSource().href}>{reportsSource().label}</a>, {reportsSource().date}.{' '}</Fragment>
+    </KTable>
+  </KSection>
+
+  <KSection id="not-joined" title="Not on the list" point={`Ohio has ${centers.length + notJoined.length} health center workbooks and HRSA has ${centers.length + noWorkbook.length} reports from Ohio. ${centers.length} of each share a grant number. These are the others.`}>
+    <KTable
+      id="table-not-joined"
+      title="Workbooks with no report to set beside them"
+      columns={[
+        { key: 'name', label: 'Filer', kind: 'words' },
+        { key: 'why', label: 'Why', kind: 'words' },
+        { key: 'left', label: '340B amount', full: '340B payments less drug cost' },
+      ]}
+      rows={notJoinedRows}
+      source={listSource()}
+    >
+      <Fragment slot="note">
+        A look-alike meets the rules for a health center and gets no health center grant. {lookAlikes.length} of the {notJoined.length} are look-alikes.{' '}
+      </Fragment>
+    </KTable>
+    <KTable
+      id="table-no-workbook"
+      title="Reports with no workbook to set beside them"
+      width="wide"
+      columns={[
+        { key: 'name', label: 'Health center', kind: 'words' },
+        { key: 'grant', label: 'Grant number' },
+      ]}
+      rows={noWorkbookRows}
+      source={reportsSource()}
+    >
+      <Fragment slot="note">
+        We do not know whether these centers filed. {unlisted.length === 2 ? 'Two of them' : `${unlisted.length} of them`} hold the IDs that begin like the unlisted ones above, and we still join on an exact number only.{' '}
+      </Fragment>
+    </KTable>
+  </KSection>
+
+  <KSection id="read-with-care" title="Read it with care">
+    <KNoted>
+      <p>The page compares the size of two sums. It does not show that either is more than a center needs, or what would close without it.</p>
+      <p>Program costs are what each center chose to count. Two centers with the same pharmacy may put different amounts on those lines, so the count after costs is the softer of the two.</p>
+      <p>A workbook is filed under one 340B ID, and a center can hold several. We cannot tell whether every workbook covers all of a center's sites. If one does not, its 340B amount is too low here.</p>
+      <Fragment slot="note">
+        One state and one year. The <a href="/methods/#ohio-health-centers">methods page</a> says how the records were joined, and what changes if the program grant is counted alone.
+      </Fragment>
+    </KNoted>
+  </KSection>
+
+  <KDownloads
+    files={[{ href: HEALTH_CENTERS_CSV, file: HEALTH_CENTERS_CSV.replace('/data/', ''), holds: `One row for each of the ${centers.length + notJoined.length} health center workbooks: both amounts and the grant number that joins them, or why there is none. HRSA's list is of ${listDay}.`, date: workbooks.date }]}
+  />
+  <KSection id="columns" title="What each column of the file holds">
+    <KFacts rows={GRANT_COLUMNS.map((c) => ({ label: c.key, value: c.holds }))} />
+  </KSection>
+
+  <ScorecardSide slot="aside" code="OH" current={HEALTH_CENTERS_PATH} parts={parts} />
+</KPage>

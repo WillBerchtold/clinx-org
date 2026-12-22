@@ -18,12 +18,15 @@ import Upkeep from './Upkeep.astro';
 import { dayOf } from '../../lib/ai-samples';
 import type { Label } from '../../lib/ai-labels/types';
 import { labelHref } from '../../lib/ai-labels';
+import { OWN_HREF, namedMaker } from '../../lib/ai-systems';
+import { count } from '../../lib/kit';
 
 interface Props {
   label: Label;
 }
 const { label: l } = Astro.props;
 const back = { href: '#label', label: 'Back to the label' };
+const named = namedMaker(l.slug);
 const title = l.title ?? `${l.name}: what its public terms say`;
 ---
 
@@ -111,6 +114,7 @@ const title = l.title ?? `${l.name}: what its public terms say`;
       <section aria-labelledby="miss-a"><h3 id="miss-a">We looked and did not find</h3><ul>{l.missing.looked.map((t) => <li>{t}</li>)}</ul></section>
       <section aria-labelledby="miss-b"><h3 id="miss-b">We have not checked yet</h3><ul>{l.missing.notYet.map((t) => <li>{t}</li>)}</ul></section>
     </div>
+    {named && <div class="k-prose"><p>{count(named.centers)} health centers <a href={OWN_HREF}>named this company</a> for their record system in their {named.year} report to HRSA. That says nothing about how many use {l.name}.</p></div>}
   </KSection>
 
   <KSection id="record" title="This label’s record">

@@ -215,10 +215,10 @@ export const WAYS: readonly { wrong: string; today: string; link?: { words: stri
  * the makers whose documents hold no clause on covering the clinic at all; they stand on neither side.
  */
 const SILENT: readonly Compared[] = ['Abridge', 'athenaAmbient', 'Freed', 'Greenway Clinical Assist', 'Heidi'];
-export const CLAIMS: readonly { title: string; by: readonly Compared[]; silent: readonly Compared[]; facts: readonly FactId[] }[] = [
+export const CLAIMS: readonly { title: string; by: readonly Compared[]; silent: readonly Compared[]; note?: string; facts: readonly FactId[] }[] = [
   { title: 'A patient sues over a wrong note', by: [], silent: SILENT, facts: [] },
   { title: 'A patient sues because a visit was recorded without consent', by: [], silent: SILENT, facts: [] },
-  { title: 'A claim that the product itself copies someone’s patent, copyright or trade secret', by: ['Nabla', 'NextGen Ambient Assist', 'Suki'], silent: SILENT, facts: ['N7', 'S8'] },
+  { title: 'A claim that the product itself copies someone’s patent, copyright or trade secret', by: ['Nabla', 'NextGen Ambient Assist', 'Suki'], silent: SILENT, note: 'Greenway’s own documents do not; the Nabla license that its clinics agree to follow does, in section 8.', facts: ['N7', 'S8'] },
 ];
 
 /** Where the few words that introduce each maker come from: its own website. */
@@ -351,7 +351,7 @@ export const OWED_MORE: readonly { maker: Compared; scope: string; limit: { say:
   {
     maker: 'Greenway Clinical Assist', scope: 'Greenway’s Clinical Assist Attachment, AI attachment and Master Agreement. Term, renewal and warranties sit in an unsaved attachment.',
     limit: { say: 'The lesser of the Clinical Assist fees paid in the 3 months before Greenway receives written notice of a formal claim, or $25,000, reduced by any earlier credits or refunds.', at: 'Clinical Assist Attachment 14.3. Limits Greenway only.' },
-    covers: { say: 'Not addressed in the Clinical Assist Attachment, the AI attachment or the Master Agreement.', at: 'As saved on 18 December 2026' },
+    covers: { say: 'Not addressed in the Clinical Assist Attachment, the AI attachment or the Master Agreement. The Nabla license that Greenway’s clinics agree to follow has Nabla defend users against claims that its software infringes U.S. patents, copyrights or trade secrets, with exceptions.', at: 'As saved on 18 December 2026; Nabla license, section 8' },
     checks: { say: 'The client: no output is final until an authorized provider or other qualified user has reviewed and approved it.', at: 'Clinical Assist Attachment 8.1' },
     consent: { say: 'The client and its providers.', at: 'Clinical Assist Attachment 8.1' },
   },

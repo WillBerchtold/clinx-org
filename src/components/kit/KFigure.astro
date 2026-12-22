@@ -14,14 +14,17 @@ interface Props {
   source: Source;
   /** True when the figure needs no frame of its own (a table-like list, or a drawing with its own ground). */
   bare?: boolean;
+  /** The level of its heading: 3 inside a section, 2 where the figure stands straight under the page's title. */
+  level?: 2 | 3;
 }
-const { id, title, point, source, bare = false } = Astro.props;
+const { id, title, point, source, bare = false, level = 3 } = Astro.props;
+const Heading = `h${level}` as const;
 ---
 
 <figure class="k-figure k-noted" id={id} data-k-part="figure">
   <div class="k-block">
     <figcaption class="k-figure-head k-block">
-      <h3>{title}</h3>
+      <Heading>{title}</Heading>
       {point && <p class="k-point">{point}</p>}
     </figcaption>
     <div class:list={{ 'k-figure-frame': !bare }}><slot /></div>

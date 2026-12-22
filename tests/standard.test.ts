@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { claimsTableProblems, dataDatesOf, declarationsOf, docPieces, docProblems, dollarsWithLongDecimals, dropDocs, dropLegacy, dropQuotes, flat, pageProblems, quotedWords, repeatedPhrases, repeatedSentences, siblingProblems, tokenProblems, typeMap, typeTable, PAGE_TYPES as RULE_TYPES } from '../scripts/standard/rules.mjs';
+import { claimsTableProblems, dataDatesOf, declarationsOf, docPieces, docProblems, dollarsWithLongDecimals, dropDocs, dropLegacy, dropQuotes, flat, isWidePage, pageProblems, quotedWords, repeatedPhrases, repeatedSentences, siblingProblems, tokenProblems, typeMap, typeTable, PAGE_TYPES as RULE_TYPES } from '../scripts/standard/rules.mjs';
 import { PAGE_TYPES } from '../src/lib/kit';
 import { TEMPLATE_TYPES, TYPE_WORDS } from '../src/lib/kit-types';
 
@@ -103,6 +103,10 @@ describe('a sentence said twice', () => {
     expect(repeatedPhrases(`<main><div class="k-map">${line('Ohio')}${line('Utah')}${line('Iowa')}</div></main>`, 5, 3)).toEqual([]);
     expect(repeatedSentences(`<main><div class="k-map">${line('Ohio')}${line('Utah')}</div></main>`)).toEqual([]);
   });
+  it('leaves out the words that name a link for a screen reader only', () => {
+    const link = (label: string) => `<p><a href="/x/">${label}<span class="visually-hidden">, Ohio 340B laws, 17 December 2026</span></a></p>`;
+    expect(repeatedPhrases(`<main>${link('The act')}${link('The note')}${link('The code')}</main>`, 5, 3)).toEqual([]);
+  });
   it('skips parts not yet on the kit', () => {
     expect(dropLegacy('<p>a</p><div data-k-legacy="map"><div><p>x</p></div></div><p>b</p>')).toBe('<p>a</p><p>b</p>');
   });
@@ -166,6 +170,18 @@ describe('the same words in three places (Q4, repetition)', () => {
     const after = (n: number) => `<p data-k-quoted>A title</p><p>The file you choose stays on your computer always (${n}).</p>`;
     expect(repeatedPhrases(`<main>${after(1)}${after(2)}${after(3)}</main>`, 5, 3).length).toBeGreaterThan(0);
   });
+  it('does not count a span marked as a legislature\'s own words, and still counts an unmarked one', () => {
+    // Three bills whose newest step begins alike, as rows of links.
+    const row = (mark: string, n: number) => `<li><a href="/b/${n}"><strong>H.R. ${n}</strong><span${mark}>Referred to the Committee on Energy and Commerce, and in addition to ${n} others.</span></a></li>`;
+    const three = (mark: string) => `<main><ul>${[1, 2, 3].map((n) => row(mark, n)).join('')}</ul></main>`;
+    expect(repeatedPhrases(three(' data-k-quoted'), 5, 3)).toEqual([]);
+    expect(repeatedPhrases(three(' data-k-quoted=""'), 5, 3)).toEqual([]);
+    expect(repeatedPhrases(three(''), 5, 3).length).toBeGreaterThan(0);
+    expect(repeatedPhrases(three(' data-k-quoted-no'), 5, 3).length).toBeGreaterThan(0);
+    // A marked span ends at its own end: the words after it still count.
+    const after = (n: number) => `<p><span data-k-quoted>Read twice.</span> The file you choose stays on your computer always (${n}).</p>`;
+    expect(repeatedPhrases(`<main>${after(1)}${after(2)}${after(3)}</main>`, 5, 3).length).toBeGreaterThan(0);
+  });
   it('does not count a label many rows share, a table or the side panel', () => {
     const label = '<li>One state report with totals only</li>';
     const html = `<main><ul>${label}${label}${label}${label}</ul><table><tr><td>the rule of the year two thousand</td></tr><tr><td>the rule of the year two thousand</td></tr><tr><td>the rule of the year two thousand</td></tr></table></main>`;
@@ -184,6 +200,15 @@ describe('pages of one section agree on the side panel (S3, D3)', () => {
     const found = siblingProblems(pages);
     expect(found).toHaveLength(1);
     expect(found[0]).toContain('/preview/standard/tool/');
+  });
+  it('a working tool page is wide and carries no side panel, whatever its section does', () => {
+    const pages = [
+      { url: '/writing/a/', type: 'story', side: true },
+      { url: '/writing/a/demo/', type: 'tool', side: false, wide: true },
+    ];
+    expect(siblingProblems(pages)).toEqual([]);
+    expect(isWidePage('<div class="wrap k-page k-type-tool is-wide" data-k-type="tool">')).toBe(true);
+    expect(isWidePage('<div class="wrap k-page k-type-tool" data-k-type="tool">')).toBe(false);
   });
 });
 

@@ -22,4 +22,5 @@ declare module 'node:url' {
 }
 declare module 'node:process' {
   export function cwd(): string;
+  export function cpuUsage(since?: { user: number; system: number }): { user: number; system: number };
 }

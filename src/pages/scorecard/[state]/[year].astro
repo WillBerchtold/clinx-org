@@ -1,11 +1,36 @@
 ---
-import EarlierReportPage from '../../../components/EarlierReportPage.astro';
-import { buildEarlierReportViews, getDataset } from '../../../lib/data';
+import KPage from '../../../components/kit/KPage.astro';
+import KHead from '../../../components/kit/KHead.astro';
+import KFindings from '../../../components/kit/KFindings.astro';
+import KSection from '../../../components/kit/KSection.astro';
+import KTable from '../../../components/kit/KTable.astro';
+import KLinks from '../../../components/kit/KLinks.astro';
+import KFacts from '../../../components/kit/KFacts.astro';
+import KDownloads from '../../../components/kit/KDownloads.astro';
+import LongFigures from '../../../components/scorecard/LongFigures.astro';
+import ReportDiffs from '../../../components/scorecard/ReportDiffs.astro';
+import ReportQuote from '../../../components/scorecard/ReportQuote.astro';
+import ScorecardSide from '../../../components/scorecard/ScorecardSide.astro';
+import YearPick from '../../../components/scorecard/YearPick.astro';
+import { buildEarlierReportViews, earlierReportViewFor, formatDate, getDataset, pdfHref, type LineItem } from '../../../lib/data';
+import { escapeHtml } from '../../../lib/drug-cells';
+import { filedUsd } from '../../../lib/filed-usd';
+import type { Cell, Column, Finding } from '../../../lib/kit';
+import { numberWord, numberWordCap } from '../../../lib/site';
+import { stateReportTitle } from '../../../lib/state-report-title';
+import { STATE_REGISTRY, stateName } from '../../../lib/states';
 
 /**
- * The page of an earlier year of a state's report, at /scorecard/<state>/<year>/. The latest year is the
- * state's own address and is not built here. A year is four digits, and an entity page's address is made
- * from a name, so the two cannot meet; the build stops if they ever would (see getStaticPaths in [slug].astro).
+ * The page of an earlier year of a state's report, at /scorecard/<state>/<year>/ (Minnesota's 2023 data).
+ * The latest year is the state's own address and is not built here. A year is four digits, and an entity
+ * page's address is made from a name, so the two cannot meet; the build stops if they ever would (see
+ * getStaticPaths in [slug].astro).
+ *
+ * It shows only the columns and tables that report prints: each entity's scope of reported data, net 340B
+ * revenue, share of the statewide figure and share attributed to the state's own programs, then the report's
+ * table of totals by grouping and payer. Nothing is carried from the other year, and no change between the
+ * years is printed. The words that depend on the form come from forms.ts; the figures and the report's own
+ * sentences come from the dataset.
  */
 export function getStaticPaths() {
   return buildEarlierReportViews(getDataset()).map((v) => ({ params: { state: v.state.toLowerCase(), year: v.year }, props: { code: v.state } }));
@@ -16,6 +41,173 @@ interface Props {
 }
 
 const { code } = Astro.props;
+const report = earlierReportViewFor(getDataset(), code);
+const { spec, filing, entities, groupings, notes, earlier, year } = report;
+const name = stateName(code);
+const entry = STATE_REGISTRY[code];
+const stateHref = `/scorecard/${code.toLowerCase()}/`;
+const agency = spec.agency.startsWith(name) ? spec.agency : `${name} ${spec.agency}`;
+const pdf = (page: number): string => pdfHref(filing, page);
+const pageSource = (page: number) => ({ href: pdf(page), label: `Page ${page} of the report PDF` });
+const t = earlier.entityTable;
+const tt = earlier.totalsTable;
+// The date the report is dated, from its own title, day first ("... Legislature, November 25, 2024").
+const issued = filing.formRevision.replace(/^.*,\s*([A-Z][a-z]+) (\d{1,2}), (\d{4})$/, '$2 $1 $3');
+if (!/^\d{1,2} [A-Z][a-z]+ \d{4}$/.test(issued)) throw new Error(`${code}: the report's title does not end with its date`);
+
+const details = groupings.filter((g) => g.grouping.kind !== 'total');
+const total = groupings.find((g) => g.grouping.kind === 'total')!;
+const shared = entities.filter((e) => e.otherYear).length;
+
+// ---- Cells: a figure as the report prints it, linked to its page, with its full name for a screen reader ----
+const printed = (r: LineItem): string => (r.amountAsFiled === '' ? 'blank' : r.amountAsFiled);
+const dollars = (r: LineItem): string => (r.amountAsFiled === '' ? 'blank' : filedUsd(r.amountAsFiled));
+const figure = (text: string, what: string, page: number): Exclude<Cell, string> => ({ text, href: pdf(page), label: `${text}, ${what}, page ${page} of the report PDF` });
+const entityRows = entities.map((e): Record<string, Cell> => ({
+  name: {
+    text: e.name,
+    marked: `<span id="${escapeHtml(e.anchor)}"></span>${escapeHtml(e.name)}${e.otherYear ? ` <a class="k-sub" href="${escapeHtml(e.otherYear.href)}" aria-label="${escapeHtml(`${e.name}, also named in the ${e.otherYear.year} data`)}">Also named in the ${escapeHtml(e.otherYear.year)} data</a>` : ''}`,
+  },
+  scope: figure(e.scope.answerAsFiled, `scope for ${e.name}`, e.scope.page),
+  net: { ...figure(printed(e.net), `net revenue of ${e.name}`, e.net.page), ...(e.netCents === null ? {} : { value: e.netCents }) },
+  pct: { ...figure(printed(e.pct), `share of the statewide figure, ${e.name}`, e.pct.page), ...(e.pctValue === '' ? {} : { value: Number(e.pctValue) }) },
+  programs: { ...figure(printed(e.programs), `share attributed to state programs, ${e.name}`, e.programs.page), ...(e.programsValue === '' ? {} : { value: Number(e.programsValue) }) },
+}));
+
+// A payer's heading that carries its own short form ("... (MHCP)") is headed by it, with the full title in the key.
+const shortHeading = (heading: string): Pick<Column, 'label' | 'full'> => {
+  const short = /\(([A-Z]{2,6})\)$/.exec(heading)?.[1];
+  return short ? { label: short, full: heading } : { label: heading };
+};
+const totalsColumns: Column[] = [{ key: 'grouping', label: 'Grouping', full: tt.groupingHeading }, ...tt.payers.map((p, i): Column => ({ key: `p${i}`, ...shortHeading(p.heading) }))];
+const totalsRows = [...details, total].map((g): Record<string, Cell> => ({
+  grouping: { text: g.grouping.label, ...(g.majorType ? { sub: `${tt.majorTypeHeading}: ${g.majorType.answerAsFiled}` } : {}) },
+  ...Object.fromEntries(g.cells.map((c, i) => [`p${i}`, figure(printed(c.row), `${g.grouping.label}, ${c.payer.heading}`, c.row.page)])),
+}));
+
+// ---- The head's findings: the report's own total, and the words it marks most rows with ----
+const totalCell = total.cells[total.cells.length - 1]!.row;
+const scopeCounts = [...new Set(entities.map((e) => e.scope.answerAsFiled))].map((word) => ({ word, n: entities.filter((e) => e.scope.answerAsFiled === word).length }));
+const mostScope = scopeCounts.reduce((a, b) => (b.n > a.n ? b : a));
+const findings: Finding[] = [
+  { figure: dollars(totalCell), say: `is the net 340B revenue in the report's Total row, for the whole state, as ${spec.asWord}.`, source: pageSource(totalCell.page) },
+  { figure: `${mostScope.n} of ${entities.length}`, say: `entities in the report's table are marked “${mostScope.word}” under “${t.scope.heading}”.`, source: { href: '#entities', label: 'The entities' } },
+];
+
+const parts = [
+  { id: 'entities', label: 'The entities' },
+  { id: 'statewide', label: 'Totals by grouping and payer' },
+  ...(report.differences.length > 0 ? [{ id: 'differences', label: 'Differences' }] : []),
+  { id: 'read-with-care', label: 'Read it with care' },
+  { id: 'sources', label: 'Where the figures come from' },
+  { id: 'downloads', label: 'Downloads' },
+];
 ---
 
-<EarlierReportPage code={code} />
+<KPage
+  type="report"
+  title={`${stateReportTitle(name)}: ${year} data by entity`}
+  crumbs={[{ name: 'Scorecard', path: '/scorecard/' }, { name, path: stateHref }, { name: `${year} data`, path: `${stateHref}${year}/` }]}
+  description={`Net 340B revenue for the ${entities.length} entities named in the ${agency}'s report of ${issued}, ${year} data, as printed, with its totals by grouping and payer and the places where its figures differ. Every figure links to its page of the report.`}
+>
+  <KHead
+    slot="head"
+    title={`${stateReportTitle(name)}: ${year} data`}
+    trail={[{ label: '340B Scorecard', href: '/scorecard/' }, { label: name, href: stateHref }, { label: `${year} data, state report` }]}
+    why={`This is the earlier of the two reports ClinX holds for ${name}. The ${spec.agency}'s report of ${issued} names ${numberWord(entities.length)} entities and prints one net 340B revenue figure for each, for ${year}. The entities' own filings are not public.`}
+    reader={`Clinic and hospital 340B program staff, and people who follow ${name}'s reporting law,`}
+    use="use this page to read the figures as the state printed them, and to open the page of the report that any figure comes from."
+    updated={formatDate(filing.retrievedAt)}
+    source={{ href: pdf(1), label: 'The report (PDF)' }}
+  />
+
+  <KFindings slot="findings" items={findings} />
+
+  <YearPick slot="bar" code={code} years={report.years} current={year} />
+
+  <KSection
+    id="entities"
+    title="The entities in the report"
+    point={`Listed A to Z by name as ${spec.asWord}: ${numberWord(entities.length)} rows.${shared > 0 ? ` ${numberWordCap(shared)} of the entities are also named in the report for the other year, and their rows link to each other.` : ''}`}
+  >
+    <ReportQuote
+      paragraphs={[{ text: notes.entityTableTitle.labelAsFiled, strong: true }, { text: notes.aboveEntityTable.labelAsFiled }]}
+      filing={filing}
+      at="above the table, title and paragraph"
+      link={pageSource(notes.aboveEntityTable.page)}
+    />
+    <KTable
+      id="table-entities"
+      title={`Entities named in the report, ${year} data: scope of reported data and net 340B revenue as ${spec.asWord}`}
+      opens="A figure opens the report's PDF at the page it is printed on."
+      columns={[
+        { key: 'name', label: 'Name', full: `Name as ${spec.asWord}`, sort: true },
+        { key: 'scope', label: 'Scope', full: t.scope.heading, kind: 'words', sort: true },
+        { key: 'net', label: 'Net revenue', full: t.net.heading, bar: 'max', sort: true },
+        { key: 'pct', label: 'Statewide', full: t.pct.heading, sort: true },
+        { key: 'programs', label: 'State programs', full: t.programs.heading, sort: true },
+      ]}
+      sorted={{ key: 'name', dir: 'ascending' }}
+      rows={entityRows}
+      width="narrow"
+      source={pageSource(notes.aboveEntityTable.page)}
+    >
+      <Fragment slot="note">Net revenue is in US dollars. Bars are drawn to one scale: the full width is the largest net revenue in the table.{' '}</Fragment>
+    </KTable>
+    <ReportQuote
+      paragraphs={[{ text: notes.entityTableSource.labelAsFiled }, { text: notes.entityTableNote.labelAsFiled }]}
+      filing={filing}
+      at="under the table, two lines"
+      link={pageSource(notes.entityTableNote.page)}
+    />
+  </KSection>
+
+  <KSection
+    id="statewide"
+    title="Totals by grouping and payer"
+    point={`The report's second table gives net 340B revenue for the whole state, as ${spec.asWord}: ${numberWord(details.length)} groupings of entities, each split by who paid, and a total row. The first column keeps the grouping's major type as the report prints it.`}
+  >
+    <ReportQuote paragraphs={[{ text: notes.totalsTableTitle.labelAsFiled, strong: true }]} filing={filing} at="above the table, title" link={pageSource(notes.totalsTableTitle.page)} />
+    <KTable id="table-statewide" title={`Statewide net 340B revenue as ${spec.asWord}, ${year} data, by grouping and payer`} columns={totalsColumns} rows={totalsRows} width="narrow" source={pageSource(totalCell.page)}>
+      <Fragment slot="note">Amounts are in US dollars. The names of the groupings and the payers are the report's own words.{' '}</Fragment>
+    </KTable>
+    <ReportQuote paragraphs={[{ text: notes.totalsTableSource.labelAsFiled }]} filing={filing} at="under the table, one line" link={pageSource(notes.totalsTableSource.page)} />
+  </KSection>
+
+  {
+    report.differences.length > 0 && (
+      <ReportDiffs
+        differences={report.differences}
+        name={name}
+        spec={spec}
+        lead={`${numberWordCap(report.differences.length)} places where two figures of the report differ. Nothing was changed; both figures are kept as ${spec.asWord}. All are about the statewide totals.`}
+      />
+    )
+  }
+
+  <KSection id="read-with-care" title="Read it with care">
+    <p>This is a table the state published, with one figure for each entity. It is not what the entities filed. The paragraph quoted above the table says the data are incomplete, because most entities reported only pharmacy-dispensed drugs.</p>
+    <p>The report for the other year prints other columns, and the two may not cover the same thing. ClinX does not set one beside the other or work out a change between them. The other states' measures cannot be calculated from this table: it prints no acquisition cost and no payments to pharmacies or vendors. <a href="/methods/#5-measures">Methods</a> sets out each calculation.</p>
+  </KSection>
+
+  <KSection id="sources" title="Where the figures come from" {...(entry?.stands ? { point: entry.stands } : {})}>
+    {entry?.sources && <KLinks rows={entry.sources.map((src) => ({ href: src.href, title: src.label }))} />}
+    <KFacts
+      rows={[
+        { label: 'Title', value: filing.formRevision },
+        { label: 'Pages used', value: `${report.pages.first} to ${report.pages.last} of ${filing.pageCount}` },
+      ]}
+    />
+  </KSection>
+
+  <KDownloads
+    slot="downloads"
+    asFiled
+    files={[{ href: pdf(1), file: filing.sourceFile, holds: `Open the report on the ${spec.publisher}`, date: formatDate(filing.retrievedAt), sha256: filing.pdfSha256 }]}
+  >
+    <Fragment slot="note">The link opens the state's own file at the agency; the date is the day it was retrieved.{' '}</Fragment>
+  </KDownloads>
+
+  <ScorecardSide slot="aside" code={code} parts={parts} current={`${stateHref}${year}/`} />
+</KPage>
+<LongFigures />

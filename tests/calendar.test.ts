@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EVENT_COLUMNS, EVENT_KINDS as SHAPE_KINDS, billsProblems } from '../scripts/bills-shape.mjs';
 import { CONGRESS, parseBills } from '../src/lib/bills';
-import { EVENT_KINDS, byMonth, byYear, calendarFile, calendarFilePath, calendarPath, calendarPlaceName, comingUp, eventNoticeHref, eventTitle, eventsOf, fileEvents, isBillStep, isNoticeDay, isSessionDay, kindLabel, latestSteps, parseEvents, past, placesWithEvents, weekdayOf } from '../src/lib/calendar';
+import { EVENT_KINDS, byMonth, byYear, calendarFile, calendarFilePath, calendarPath, calendarPlaceName, comingUp, eventNoticeHref, eventTitle, eventsOf, fileEvents, isBillStep, isNoticeDay, isSessionDay, localTime, kindLabel, latestSteps, parseEvents, past, placesWithEvents, weekdayOf } from '../src/lib/calendar';
 import { AGENCIES, parseNotices } from '../src/lib/notices';
 
 // The calendar is read from the copy this site was built from, so these tests follow the real table.
@@ -179,6 +179,19 @@ describe('the calendar file', () => {
     const timed = calendarFile(data, [{ ...step, kind: 'hearing', day: '2027-02-28', time: '14:30 UTC', where: 'Room 101' }], 'x');
     expect(timed).toContain('DTSTART:20270228T143000Z');
     expect(timed).toContain('LOCATION:Room 101');
+  });
+
+  it('gives a reader the hour on the clock in the room, and the file the same moment', () => {
+    const hearing = { ...step, kind: 'hearing' as const, where: '' };
+    const morning = { ...hearing, place: 'OH', day: '2026-12-01', time: '14:30 UTC' };
+    expect(localTime(morning)).toBe('9:30 am Eastern Time');
+    expect(calendarFile(data, [morning], 'x')).toContain('DTSTART:20261201T143000Z');
+    // Half past six in the evening in Austin is already the next day in UTC.
+    const evening = { ...hearing, place: 'TX', day: '2027-02-10', time: '00:30 UTC' };
+    expect(localTime(evening)).toBe('6:30 pm Central Time');
+    expect(calendarFile(data, [evening], 'x')).toContain('DTSTART:20270211T003000Z');
+    expect(localTime({ ...hearing, place: 'AZ', day: '2026-07-01', time: '17:00 UTC' })).toMatch(/^10:00 am /);
+    expect(localTime({ ...hearing, time: '' })).toBe('');
   });
 
   it('keeps lines to 75 bytes and escapes commas, semicolons and line breaks', () => {

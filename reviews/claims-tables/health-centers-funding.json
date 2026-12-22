@@ -1,0 +1,186 @@
+{
+  "template": "health-centers/funding/index",
+  "covers": [
+    "/health-centers/funding/"
+  ],
+  "pages": [
+    "/health-centers/funding/"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "page": "/health-centers/funding/",
+      "text": "This calendar lists which opportunities are open and by when, which are still forecasts, and the Federal Register dates that name health centers.",
+      "source": "src/lib/kit-funding.ts standing(), eventRows()",
+      "check": "The sentence before it gives the earliest due date of the open notices and the day of HRSA’s file, or says that the file has no open opportunity with a due date ahead. The page holds a table of open notices, one of forecasts, one of posted notices whose due date has passed (drawn only when there are any), and the dates of the Federal Register documents."
+    },
+    {
+      "id": "C2",
+      "page": "/health-centers/funding/",
+      "text": "Health center grant and finance staff, and the state associations that work with them,",
+      "source": "the page",
+      "check": "Reader named for the kit head; no figure."
+    },
+    {
+      "id": "C3",
+      "page": "/health-centers/funding/",
+      "text": "open for applications in HRSA’s file: posted there, with a due date that had not passed when this page was built.",
+      "source": "src/data/health-centers/funding/opportunities.json status, dates.application_due; src/lib/kit-funding.ts standingOf()",
+      "check": "Count the objects with status posted whose application_due is on or after the later of the file’s day and the build day: 12 on 21 December 2026, the earliest due 30 December 2026 (three), the last 16 February 2027. The source line under the figure gives the day of the file. The file holds no status for a closed notice, so the page never calls one closed."
+    },
+    {
+      "id": "C4",
+      "page": "/health-centers/funding/",
+      "text": "forecast in HRSA’s file, not yet posted there. Their dates are estimates.",
+      "source": "src/data/health-centers/funding/opportunities.json status, dates.est_*",
+      "check": "Count the objects with status forecasted: 38. Every one has only est_ dates for the notice, the due date, the award and the start."
+    },
+    {
+      "id": "C5",
+      "page": "/health-centers/funding/",
+      "text": "dates ahead, from the opportunities and the documents together.",
+      "source": "src/data/health-centers/funding/deadlines.json; src/lib/hc-funding.ts ahead()",
+      "check": "Count the events on or after the later of the file’s day and the build day: 121 of 134 on 21 December 2026."
+    },
+    {
+      "id": "C6",
+      "page": "/health-centers/funding/",
+      "text": "Federal Register documents that name health centers.",
+      "source": "src/data/health-centers/funding/register.json",
+      "check": "Count the documents: 32. Each answers at least one of the two questions the page prints."
+    },
+    {
+      "id": "C7",
+      "page": "/health-centers/funding/",
+      "text": "earliest due date first. The title opens its page here, with every date, amount and text as HRSA published it.",
+      "source": "src/data/health-centers/funding/opportunities.json",
+      "check": "50 objects, 12 posted and 38 forecasted. The tables under it hold 50 rows between them, each linked to /health-centers/funding/<id>/."
+    },
+    {
+      "id": "C8",
+      "page": "/health-centers/funding/",
+      "text": "Forecast is HRSA’s word for an opportunity it expects to post on Grants.gov. Its dates are a plan, and they move. HRSA had not posted these on",
+      "source": "Grants.gov status “forecasted”; src/data/health-centers/funding/opportunities.json",
+      "check": "The day in the sentence is the day of the file, and the next one sends the reader to Grants.gov in case one has opened since. Where the day HRSA expected to post a notice is before the day the page is measured from, the row says so. A posted notice keeps the estimates of its forecast beside its own dates (dates.earlier_est_*), and they differ."
+    },
+    {
+      "id": "C9",
+      "page": "/health-centers/funding/",
+      "text": "which opportunities are open and by when",
+      "source": "src/lib/kit-funding.ts standingOf(), openMeans()",
+      "check": "The key of the tag Open says “posted on Grants.gov in HRSA’s file, with a due date that had not passed on” and names the day the due dates are compared with: the later of the file’s day and the build day. It adds “the day this page was built” only when the build day is the later one."
+    },
+    {
+      "id": "C10",
+      "page": "/health-centers/funding/",
+      "text": "HRSA’s estimate in a forecast. It can change.",
+      "source": "src/data/health-centers/funding/opportunities.json est_ dates",
+      "check": "The tag Estimated is drawn only on est_ dates and on events with estimated true."
+    },
+    {
+      "id": "C11",
+      "page": "/health-centers/funding/",
+      "text": "a date the agency does not label as an estimate. The agency can still change it.",
+      "source": "src/data/health-centers/funding/deadlines.json estimated",
+      "check": "The tag Firm is drawn only on events with estimated false: application due dates in the records of posted notices, and comment and effective dates of documents. The page of an opportunity uses the same words."
+    },
+    {
+      "id": "C12",
+      "page": "/health-centers/funding/",
+      "text": "Ahead and passed are measured from the day this page was built, so a date that has passed is never listed as ahead.",
+      "source": "src/lib/hc-funding.ts fromDay()",
+      "check": "fromDay is the later of the file’s day and BUILD_DAY; ahead() keeps events on or after it."
+    },
+    {
+      "id": "C13",
+      "page": "/health-centers/funding/",
+      "text": "The day applications are due: HRSA’s estimate in a forecast, or the day in the record of a posted notice.",
+      "source": "src/lib/hc-funding.ts KIND_NOTES",
+      "check": "The five kinds of date. The due date of a posted notice is dates.application_due of its Grants.gov record; the attached notice was not read."
+    },
+    {
+      "id": "C14",
+      "page": "/health-centers/funding/",
+      "text": "The title, description or eligibility text holds one of these words: health center, federally qualified, FQHC, look-alike, 330. The match is on words, so it also matches a title such as Teaching Health Center Graduate Medical Education.",
+      "source": "src/data/health-centers/funding/opportunities.json namesHealthCenters, matchedTerms",
+      "check": "11 opportunities have the flag; every matchedTerms entry is one of the five words. HRSA-27-084 is the Teaching Health Center example."
+    },
+    {
+      "id": "C15",
+      "page": "/health-centers/funding/",
+      "text": "The opportunity carries assistance listing 93.224, which ClinX lists as the Health Center Program’s.",
+      "source": "src/lib/hc-funding.ts programListingNumbers()",
+      "check": "5 opportunities carry 93.224, all of them among the 11 that name health centers. In the filter “Whose date” each date is in one group, the listing first, and the number beside a group counts the dates it shows: 5, 15, 96 and 5 of 121 on 21 December 2026."
+    },
+    {
+      "id": "C16",
+      "page": "/health-centers/funding/",
+      "text": "The files hold every dated event from 60 days before",
+      "source": "src/data/health-centers/funding/deadlines.json",
+      "check": "The earliest event is within 60 days before the file’s day; the count after it is the events before the day the page is measured from."
+    },
+    {
+      "id": "C17",
+      "page": "/health-centers/funding/",
+      "text": "each about the twelve months before that day. Question 1: which documents from HRSA contain the phrase “health center”. Question 2: which documents from any agency contain the phrase “federally qualified health center”.",
+      "source": "src/data/health-centers/funding/index.json",
+      "check": "The two saved queries and their date range. Reviewed sentence, kept."
+    },
+    {
+      "id": "C18",
+      "page": "/health-centers/funding/",
+      "text": "A document that answers both questions is listed once. The title opens it at the Federal Register.",
+      "source": "src/data/health-centers/funding/register.json",
+      "check": "No document number repeats. Each title links to www.federalregister.gov."
+    },
+    {
+      "id": "C19",
+      "page": "/health-centers/funding/",
+      "text": "An estimated date has “(estimated)” in its title, and each event links to the agency’s own page.",
+      "source": "the calendar file at /health-centers/funding.ics",
+      "check": "Open the file: every event of an est_ date has “(estimated)” in SUMMARY, and every event has a URL."
+    },
+    {
+      "id": "C20",
+      "page": "/health-centers/funding/",
+      "text": "The list covers the opportunities HRSA has forecast or posted on Grants.gov and the Federal Register documents that the two questions found. It leaves out opportunities of other agencies, notices that closed or were archived before the first download, and documents that do not use the two phrases. Foundations, states and other sources of money a health center has are not covered.",
+      "source": "src/data/health-centers/funding/index.json",
+      "check": "Every opportunity is of agency HHS-HRSA with status forecasted or posted. Reviewed sentences, kept."
+    },
+    {
+      "id": "C21",
+      "page": "/health-centers/funding/",
+      "text": "Days are written out from the agency’s own date, and no time zone is applied. The tables show no hour. HRSA’s note on the hour is on each opportunity’s page. Amounts on an opportunity’s page are as published, and ClinX adds none of them together.",
+      "source": "src/lib/hc-funding.ts dayText(), moneyText(); src/data/health-centers/funding/opportunities.json application_due_note",
+      "check": "All 50 records carry the same note: submitted no later than 11:59 p.m., ET, on the listed due date. Each opportunity’s page prints it under its due date. The sentence under “Open for applications” quotes it when every open record carries the same one."
+    },
+    {
+      "id": "C22",
+      "page": "/health-centers/funding/",
+      "text": "The contact details HRSA attaches to an opportunity are not kept, and email addresses and phone numbers inside a text were removed by pattern.",
+      "source": "src/data/health-centers/funding/opportunities.json",
+      "check": "Search the file for an @ sign or a phone number: none. Reviewed sentence, kept."
+    },
+    {
+      "id": "C23",
+      "page": "/health-centers/funding/",
+      "text": "which means HRSA had not moved them in the file of that day.",
+      "source": "src/lib/hc-funding.ts estimatedBeforeDay()",
+      "check": "Counts estimated dates of forecasts before the file’s day; the same number is in the point of the passed table."
+    },
+    {
+      "id": "C24",
+      "page": "/health-centers/funding/",
+      "text": "The six files hold the same rows as this page, free to download and reuse.",
+      "source": "src/lib/hc-funding.ts DOWNLOADS",
+      "check": "Six files: opportunities, deadlines and register, each as CSV and JSON."
+    },
+    {
+      "id": "C25",
+      "page": "/health-centers/funding/",
+      "text": "days after posting",
+      "source": "src/lib/kit-funding.ts daysToApply()",
+      "check": "Under each due date of a posted notice: the days from dates.notice_posted to dates.application_due. For example 363532: 40. Forecasts have none."
+    }
+  ]
+}

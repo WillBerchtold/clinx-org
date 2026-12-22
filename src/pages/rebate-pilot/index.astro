@@ -5,7 +5,7 @@
  *
  * In plain words: one federal notice (91 FR 48883) opened the pilot. Every statement on this page
  * is taken from that notice; nothing here is advice or prediction. The dates, the other federal
- * changes that start the same day and the bill in Congress come from the site's own tables, so they
+ * changes that start the same day and the bills in Congress come from the site's own tables, so they
  * stay current. The drug list and the claim fields are copied by hand in src/lib/pilot.ts.
  */
 import KPage from '../../components/kit/KPage.astro';
@@ -19,11 +19,12 @@ import KLinks from '../../components/kit/KLinks.astro';
 import KActions from '../../components/kit/KActions.astro';
 import KSideNav from '../../components/kit/KSideNav.astro';
 import { formatDate } from '../../lib/data';
-import { CONGRESS, billHref, getBills } from '../../lib/bills';
+import { CONGRESS, billHref, billsPath, getBills, stepOf, type Bill } from '../../lib/bills';
 import { byMonth, calendarFilePath, calendarPath, eventsOf, getCalendar } from '../../lib/calendar';
 import { datedEvents } from '../../lib/kit-calendar';
 import { AGENCIES, NOTICES_HOME, PILOT_NOTICE, getNotices, noticeHref, typeLabel } from '../../lib/notices';
-import { CLAIM_FIELDS, DRUG_LIST, HRSA_340B, PILOT_HOME, SELECTED_DRUGS } from '../../lib/pilot';
+import { CLAIM_FIELDS, DRUG_LIST, HRSA_340B, PILOT_HOME, SELECTED_DRUGS, rebateBills } from '../../lib/pilot';
+import { numberWord, numberWordCap } from '../../lib/site';
 
 const notices = getNotices();
 const byId = new Map(notices.notices.map((n) => [n.noticeId, n]));
@@ -44,8 +45,17 @@ const federal = eventsOf(calendar, AGENCIES);
 const dates = federal.filter((e) => e.noticeId === PILOT_NOTICE);
 // Other rules and notices with a date on the pilot's start day.
 const sameDay = [...new Set(federal.filter((e) => e.day === notice.effective && e.noticeId !== PILOT_NOTICE).map((e) => e.noticeId))].map(need);
-// Bills in Congress whose title names the rebate model.
-const bills = getBills().bills.filter((b) => b.place === CONGRESS && /rebate model/i.test(b.title));
+// Bills in Congress on rebates in 340B: the ones whose title names the rebate model, told in full while they
+// are one or two, the other ones, and the ones that ended with their Congress.
+// A title is Congress's own words, and bills may share one, so it is marked as quoted.
+const { open: bills, wider, ended, several } = rebateBills(getBills());
+/** The bills of a list by Congress, so a sentence names each Congress once and not at every bill. */
+const byCongress = (list: Bill[]): Bill[][] => (several ? [...new Set(list.map((b) => b.session))].map((session) => list.filter((b) => b.session === session)) : [list]);
+/** "Congress", or "the 120th Congress" where the page tells of two and all of a list are of one. */
+const congressOf = (list: Bill[]): string => (several && byCongress(list).length === 1 ? `the ${list[0]!.session}` : 'Congress');
+const lawSince = (bill: Bill): string => (stepOf(bill) === 5 ? `, law since ${formatDate(bill.stageDate)}` : '');
+/** What stands between an item and the one before it in a list in a sentence. */
+const before = (i: number, all: readonly unknown[], comma: string): string => (i === 0 ? '' : i === all.length - 1 ? `${comma === ';' ? ';' : ''} and ` : `${comma} `);
 const drugCount = SELECTED_DRUGS.reduce((n, group) => n + group.drugs.length, 0);
 const clock = [
   { days: 90, what: 'Notice a drug maker’s plan must give covered entities before it starts, with instructions for registering on its data platform.' },
@@ -179,11 +189,40 @@ const drugSource = { href: DRUG_LIST.url, label: `CMS, ${DRUG_LIST.name}`, date:
         <li><strong>{formatDate(notice.published)}.</strong> HRSA published <a href={noticeHref(notice.noticeId)}>the revised pilot</a> ({notice.citation}), the one this page describes.</li>
       </ul>
       {
-        bills.map((bill) => (
+        bills.length <= 2 && bills.map((bill) => (
           <p>
-            In Congress, <a href={billHref(bill)}>{bill.bill}, the {bill.title}</a>, was introduced on {formatDate(bill.introducedDate)}. {bill.summary.replace(/^Would /, 'It would ')}
+            In {congressOf([bill])}, <a href={billHref(bill)}>{bill.bill}, the <span data-k-quoted>{bill.title}</span></a>, was introduced on {formatDate(bill.introducedDate)}{stepOf(bill) === 5 && ` and became law on ${formatDate(bill.stageDate)}`}. {bill.summary.replace(/^Would /, 'It would ')}
           </p>
         ))
+      }
+      {
+        bills.length > 2 && (
+          <p>
+            In {congressOf(bills)}, {numberWord(bills.length)} bills have the rebate model in their titles{byCongress(bills).map((group, _, all) => <>{all.length > 1 ? `. Of the ${group[0]!.session}: ` : ': '}{group.map((bill, i) => <>{before(i, group, ';')}<a href={billHref(bill)}>{bill.bill}, the <span data-k-quoted>{bill.title}</span></a>{lawSince(bill)}</>)}</>)}. When each was introduced and what it would do is on the page of <a href={billsPath(CONGRESS)}>bills in Congress</a>.
+          </p>
+        )
+      }
+      {
+        wider.length > 0 && (
+          <p>
+            {wider.length === 1 ? 'Another bill' : 'Other bills'} in {congressOf(wider)} would also act on rebates in 340B{byCongress(wider).map((group, _, all) => <>{all.length > 1 ? `. Of the ${group[0]!.session}: ` : ': '}{group.map((bill, i) => <>{before(i, group, ',')}<a href={billHref(bill)}>{bill.bill}, the <span data-k-quoted>{bill.title}</span></a>{lawSince(bill)}</>)}</>)}. {wider.length === 1 ? 'Its page' : 'The page of each'} says what it would do and where it stands.
+          </p>
+        )
+      }
+      {
+        ended.length > 0 && (
+          <p>
+            {ended.map(({ session, sessionEnd, bills: named, wider: others }) => {
+              const first = named.length > 0 ? named : others;
+              return (
+                <>
+                  {numberWordCap(first.length)} {first.length === 1 ? 'bill' : 'bills'} of the {session} {named.length > 0 ? `with the rebate model in ${named.length === 1 ? 'its title' : 'their titles'}` : 'that would have acted on rebates in 340B'}, {first.map((bill, i) => <>{before(i, first, ',')}<a href={billHref(bill)}>{bill.bill}</a></>)}, did not become law before that Congress ended on {formatDate(sessionEnd)}.{' '}
+                  {named.length > 0 && others.length > 0 && <>Nor did {numberWord(others.length)} {others.length === 1 ? 'other' : 'others'} that would have acted on rebates in 340B: {others.map((bill, i) => <>{before(i, others, ',')}<a href={billHref(bill)}>{bill.bill}</a></>)}.{' '}</>}
+                </>
+              );
+            })}
+          </p>
+        )
       }
     </div>
   </KSection>

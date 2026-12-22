@@ -291,7 +291,6 @@ const templateRows: LinkRow[] = templates.map(([name, t]) => ({ href: pathOf(t),
 const typeCount = (t: PageType): number => templates.filter(([, x]) => x === t).length;
 // The types, the one with the most templates first.
 const typesByCount = [...PAGE_TYPES].sort((a, b) => typeCount(b) - typeCount(a) || TYPE_WORDS[a].name.localeCompare(TYPE_WORDS[b].name, 'en'));
-const topType = typesByCount[0]!;
 
 const TITLES: Record<PageType, string> = {
   hub: 'The ClinX design standard',
@@ -373,6 +372,8 @@ const side = { back: { href: ROOT, label: 'Design standard' }, groups: [{ label:
               { part: 'KTag, KTagKey', does: 'A small label on a thing, and the line that says what each label means', see: { text: 'Directory', href: `${pathOf('directory')}#states` } },
               { part: 'KCode', does: 'An address or a command to copy', see: { text: 'This page', href: '#checks' } },
               { part: 'KForm, KField, KTrap', does: 'A form that posts to this site: labelled fields, one button', see: { text: 'This page', href: '#form' } },
+              { part: 'KTool, KToolStep, KDrop', does: 'The working surface of a tool: its steps, where a file goes in, and the bar that stays at its foot', see: { text: 'File Check', href: '/tools/file-check/' } },
+              { part: 'KPromises', does: 'Two to four short promises under the head of a tool', see: { text: 'Schedule Designer', href: '/tools/schedule-designer/' } },
               { part: 'KPager', does: 'The record before and the record after, and the list they belong to', see: { text: 'Record', href: pathOf('record') } },
               { part: 'KEvents', does: 'A dated list: the day, the kind, the links, the official words', see: { text: 'This page', href: '#events' } },
               { part: 'KDoc', does: 'An outside document in its own words, its tables as kit tables', see: { text: 'This page', href: '#doc' } },
@@ -545,7 +546,7 @@ const side = { back: { href: ROOT, label: 'Design standard' }, groups: [{ label:
   }
   {
     view === 'report' && (
-      <KFigure slot="lead" id="rate-chart" title={`The base rate rose every year from ${first.year} to ${last.year}`} point="One rate for the whole country, before each area's factor is applied." source={rateFile}>
+      <KFigure slot="lead" level={2} id="rate-chart" title={`The base rate rose every year from ${first.year} to ${last.year}`} point="One rate for the whole country, before each area's factor is applied." source={rateFile}>
         <div class="k-block">
           <KTrend marks points={rates.map((r) => ({ at: String(r.year), value: cents(r), shown: usd(cents(r)) }))} label="Medicare's base rate for a health center visit" scale={(v) => usd(Math.round(v))} />
           <KLapse for="rate-chart" label="Year marked on the chart" start={String(last.year)} frames={rates.map((r) => ({ at: String(r.year), label: `${r.year}: ${usd(cents(r))}` }))} />
@@ -740,7 +741,7 @@ const side = { back: { href: ROOT, label: 'Design standard' }, groups: [{ label:
   }
   {
     view === 'story' && (
-      <KFigure slot="lead" title="Shapes failed on every template, finish and wording on most" point={`Templates that failed each rubric item, of ${swept.length}.`} source={sweepSource}>
+      <KFigure slot="lead" level={2} title="Shapes failed on every template, finish and wording on most" point={`Templates that failed each rubric item, of ${swept.length}.`} source={sweepSource}>
         <KBars rows={failCounts.map(([item, n]) => ({ name: ITEM_WORDS[item] ?? item, value: n, shown: String(n) }))} max={swept.length} />
       </KFigure>
     )
@@ -798,7 +799,7 @@ const side = { back: { href: ROOT, label: 'Design standard' }, groups: [{ label:
         <KSection id="templates" title="Every template and its type">
           <KLinks id="template-list" rows={templateRows} label="Templates and their page types" />
         </KSection>
-        <KSection id="by-type" title="How many templates each type has" point={`${TYPE_WORDS[topType].name} pages are the most common: ${typeCount(topType)} of the ${templates.length} templates.`}>
+        <KSection id="by-type" title="How many templates each type has" point={`No type has more than ${typeCount(typesByCount[0]!)} of the ${templates.length} templates.`}>
           <KTable
             id="type-table"
             title="Templates by page type"

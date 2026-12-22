@@ -4,7 +4,7 @@
  * words, the details, and the link to the official page.
  */
 import { getBills } from './bills';
-import { calendarPath, calendarPlaceName, eventBillHref, eventNoticeHref, isNoticeDay, isSessionDay, kindLabel, type CalendarEvent } from './calendar';
+import { calendarPath, calendarPlaceName, eventBillHref, eventNoticeHref, isNoticeDay, isSessionDay, kindLabel, localTime, type CalendarEvent } from './calendar';
 import type { Dated } from './kit';
 import { getNotices } from './notices';
 
@@ -29,7 +29,7 @@ export function datedEvents(events: readonly CalendarEvent[], options: { showPla
       say: event.what,
       // A day a notice sets is named in a few words of ours.
       ours: event.kind === 'date set by a notice',
-      more: [event.time, event.body, event.where].filter((part) => part !== ''),
+      more: [localTime(event), event.body, event.where].filter((part) => part !== ''),
       official: { href: event.link, label: session ? 'The legislature’s site' : notice ? 'Federal Register' : 'Official page' },
     };
   });

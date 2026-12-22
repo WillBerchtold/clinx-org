@@ -21,8 +21,6 @@ import KSideNav from '../../../components/kit/KSideNav.astro';
 import WorkRuleText from '../../../components/hc/WorkRuleText.astro';
 import { atlasMapSvg, type MapTile } from '../../../lib/atlas-map';
 import { sizeOf } from '../../../lib/hc-hub';
-import { AREAS_PATH } from '../../../lib/hc-areas';
-import { FUNDING_HOME } from '../../../lib/hc-funding';
 import { RECORDS_PATH, centersWord, formatDay } from '../../../lib/hc-records';
 import {
   GROUPS,
@@ -55,6 +53,7 @@ import {
   type RuleGroup,
 } from '../../../lib/hc-work-rule';
 import { count, usd } from '../../../lib/kit';
+import { hcNeighbors } from '../../../lib/hc-neighbors';
 import { HC_HOME, HC_NAME } from '../../../lib/site';
 
 const rule = ruleStatus();
@@ -237,7 +236,7 @@ const files = WORK_RULE_DOWNLOADS.map((d) => ({ href: `${WORK_RULE_DATA}${d.name
     </div>
   </KSection>
 
-  <KSection id="since" title={`Adult patients by insurance, ${years[0]} to ${years[years.length - 1]}`} point="The years before the rule, for later comparison. Each line adds up only the health centers that reported a number on it in every year shown, and HRSA’s wording of each line is the same in every year. ClinX calculates no change between the years.">
+  <KSection id="since" title={`Adult patients by insurance, ${years[0]} to ${years[years.length - 1]}`} point="The years before the rule, for later comparison. Each line adds up only the health centers that reported a number on it in every year shown, and HRSA’s wording of each line is the same in every year. This page calculates no change between the years.">
     <KTable
       id="insurance"
       title="Adult patients at the same health centers, by main medical insurance"
@@ -300,13 +299,7 @@ const files = WORK_RULE_DOWNLOADS.map((d) => ({ href: `${WORK_RULE_DATA}${d.name
       },
       {
         label: HC_NAME,
-        links: [
-          { href: RECORDS_PATH, label: 'Records' },
-          { href: FUNDING_HOME, label: 'Funding' },
-          { href: AREAS_PATH, label: 'Shortage areas' },
-          { href: `${HC_HOME}medicare-medicaid/`, label: 'Medicare and Medicaid' },
-          { href: WORK_RULE_PATH, label: 'Work rule', current: true },
-        ],
+        links: hcNeighbors(WORK_RULE_PATH),
       },
     ]}
   />

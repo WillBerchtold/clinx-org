@@ -140,8 +140,21 @@ function wire(svg: SVGSVGElement, d: ChartData): void {
   hit.addEventListener('pointerdown', at);
   hit.addEventListener('pointerleave', hide);
 
-  // Keys: the chart takes focus, and the arrows step a month (with Shift, a year).
+  // Keys: the chart takes focus, and the arrows step a month (with Shift, a year). A line for screen readers says
+  // the month the keys stop at; the pointer leaves it alone, so it never reads out a chart being swept.
   svg.setAttribute('tabindex', '0');
+  const desc = svg.querySelector('desc');
+  if (desc) desc.textContent += ' Left and Right move by month, with Shift by year.';
+  const aloud = document.createElement('p');
+  aloud.className = 'visually-hidden';
+  aloud.setAttribute('aria-live', 'polite');
+  svg.after(aloud);
+  const share = (v: number): string => `${(v * 100).toFixed(v < 0.1 ? 1 : 0)}%`;
+  const said = (i: number): string => {
+    // Bands few enough to say one by one are the chart's figures; the opening chart's bands are not.
+    const parts = d.percent && layers.length ? layers : d.series;
+    return `${month(d.months[i]!)}: ${parts.map((s) => `${s.label} ${d.percent ? share(s.values[i] ?? 0) : (s.values[i] ?? 0) % 1 ? (s.values[i] ?? 0).toFixed(1) : fmt(s.values[i] ?? 0)}`).join(', ')}`;
+  };
   svg.addEventListener('keydown', (e) => {
     const step = e.shiftKey ? 12 : 1;
     let i = last < 0 ? n - 1 : last;
@@ -153,7 +166,9 @@ function wire(svg: SVGSVGElement, d: ChartData): void {
     else return;
     e.preventDefault();
     last = -2;
-    show(Math.max(0, Math.min(n - 1, i)));
+    i = Math.max(0, Math.min(n - 1, i));
+    show(i);
+    aloud.textContent = said(i);
   });
   svg.addEventListener('blur', hide);
 }
@@ -216,7 +231,7 @@ if (cmp && controls && range && cmp.dataset.lapse) {
     const m = L.months[i]!;
     const today = i === last && !m.endsWith('-01');
     const mon = MONTHS[Number(m.slice(5, 7)) - 1] ?? 'January';
-    yearEl.textContent = today ? 'Today' : m.slice(0, 4);
+    yearEl.textContent = today ? 'Latest' : m.slice(0, 4);
     if (labelEl) labelEl.textContent = `${mon.slice(0, 3)} ${m.slice(0, 4)}`;
     range.setAttribute('aria-valuetext', `${mon} ${m.slice(0, 4)}`);
     note.textContent = m < '2017-01' ? 'Before 2017 the registry no longer lists every ended arrangement: shares are a lower bound.' : '';

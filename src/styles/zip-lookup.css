@@ -1,0 +1,137 @@
+/*
+  The ZIP code lookup: what only this tool draws inside its working surface (KTool). The surface, its
+  bar and its small parts are the kit's (kit-tool.css), and its tables are drawn as KTable draws them.
+*/
+
+/* The box and its button: one line on a wide screen, the button under the box on a phone. */
+.zl-ask {
+  display: grid;
+  grid-template-columns: minmax(0, 32rem) auto;
+  align-items: start;
+  gap: var(--s3) var(--s4);
+}
+.zl-ask .k-form-field {
+  grid-column: 1;
+}
+.zl-ask .k-form-field textarea.k-control {
+  min-height: calc(var(--control) + var(--s5));
+}
+/* The button lines up with the box, below the label. */
+.zl-do {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s5);
+  padding-top: calc(var(--text-sm) * 1.3 + var(--s2));
+}
+.zl-note {
+  max-width: var(--measure);
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+/* One ZIP code: its number, a sentence, its table. Ruled, not boxed. */
+.zl-out {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s6);
+}
+.zl-zip {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  min-width: 0;
+  padding-top: var(--s4);
+  border-top: 1px solid var(--ink);
+}
+.zl-zip-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+}
+.zl-zip-head h3 {
+  font: 700 1.375rem/1.2 var(--display);
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+.zl-zip-head h3:focus {
+  outline: none;
+}
+.zl-zip-head p {
+  max-width: var(--measure);
+}
+.zl-zip .k-table table {
+  border-top-color: var(--line);
+}
+.zl-fold {
+  padding-bottom: var(--s4);
+}
+/* In a list of more than three, each ZIP code is a closed line: its number, how many health centers named it, a mark. */
+.zl-closed > summary h3 {
+  flex: 1;
+  font: 700 1.125rem/1.2 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+.zl-closed > summary > span {
+  color: var(--muted);
+  font-weight: 400;
+  font-size: var(--text-sm);
+}
+.zl-open {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  padding-top: var(--s2);
+}
+.zl-open > p {
+  max-width: var(--measure);
+}
+/* The insurance inside an open ZIP code is closed until it is opened itself, so its mark points down. */
+.zl-closed .k-tool-fold:not([open]) > summary::after {
+  transform: rotate(45deg);
+}
+/* The ZIP code in a row's heading goes down to its table. The site draws a button in a heading as a sort
+   button, with a mark and a margin of its own: this one is a plain link in shape. */
+.zl-overview .k-tool-link {
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+.zl-overview .k-tool-link::after {
+  content: none;
+}
+/* The kinds of insurance have long names, so their headings may break. */
+.zl-fold .k-table thead .k-num {
+  white-space: normal;
+}
+/* The words that explain a cell with no number, under the tables they belong to. */
+.zl-key {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--s2) var(--s4);
+  max-width: 60rem;
+  padding-top: var(--s4);
+  border-top: 1px solid var(--line);
+  font-size: var(--text-sm);
+}
+.zl-key dt {
+  font-weight: 700;
+}
+.zl-key dd {
+  margin: 0;
+  color: var(--muted);
+}
+@media (max-width: 600px) {
+  .zl-ask {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .zl-do {
+    padding-top: 0;
+  }
+  .zl-key {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .zl-key dd {
+    margin-bottom: var(--s2);
+  }
+}

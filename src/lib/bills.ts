@@ -8,6 +8,7 @@
  * their order on a page, a five-step measure of how far a bill has got, and a map of the states
  * that have one. Nothing here adds to or changes what the table says.
  */
+import { daysBetween } from './freshness';
 import { LAW_KINDS, lawsPath, type LawKind } from './laws';
 import { stateMapSvg, type MapCard } from './state-map';
 import { STATES, stateName, type StateTile } from './states';
@@ -52,6 +53,8 @@ export interface Bill {
   latestActionDate: string;
   /** The latest step, in the legislature's own words. */
   latestAction: string;
+  /** The bills the official record calls identical to this one, by number, or none. */
+  sameAs: readonly string[];
   /** The law it became, where the record gives a number. */
   law: string;
   billUrl: string;
@@ -119,6 +122,7 @@ export function parseBills(json: string): BillsData {
       failedVote: text(r, 'failed_vote'),
       latestActionDate: text(r, 'latest_action_date'),
       latestAction: text(r, 'latest_action'),
+      sameAs: text(r, 'same_as').split(/[;,]\s*/).filter((n) => n !== ''),
       law: text(r, 'law'),
       billUrl: text(r, 'bill_url'),
       textVersion: text(r, 'text_version'),
@@ -222,9 +226,22 @@ export function isFinished(data: BillsData, bill: Bill): boolean {
   return stepOf(bill) === 5 || didNotPass(bill) || sessionOver(data, bill);
 }
 
-/** True where the bill's session was over when the table was built and the bill had not become law. */
+/** Days after a Congress ends in which a bill both chambers passed can still be signed: the President has ten days, Sundays left out, from the day it arrives. */
+const SIGNING_DAYS = 30;
+
+/**
+ * True where the bill's session was over when the table was built and the bill had not become law.
+ * A bill both chambers of Congress passed can still become law for a few weeks after the last day.
+ */
 export function sessionOver(data: BillsData, bill: Bill): boolean {
-  return bill.sessionEnd < data.retrieved && stepOf(bill) < 5 && !didNotPass(bill);
+  if (stepOf(bill) === 5 || didNotPass(bill)) return false;
+  const waits = bill.place === CONGRESS && stepOf(bill) === 4 && bill.stage !== 'Vetoed';
+  return daysBetween(bill.sessionEnd, data.retrieved) > (waits ? SIGNING_DAYS : 0);
+}
+
+/** A bill's number in a sentence, with its session where the page holds more than one: each Congress numbers its bills from 1 again ("H.R. 1 of the 119th Congress"). */
+export function billInWords(bill: Bill, several: boolean): string {
+  return several ? `${bill.bill} of the ${bill.session}` : bill.bill;
 }
 
 /**

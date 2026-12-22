@@ -1,0 +1,423 @@
+---
+/**
+ * Where Ohio's 340B money comes in (src/lib/ohio-ways.ts): payments less drug cost by the way a drug reached the
+ * patient, what contract pharmacies and administrators were paid, and the uninsured column beside the commercial one.
+ * Every amount is added from the dataset when the site is built. Each share that Cleveland Clinic Hospital moves is
+ * printed with it and without it, and the page counts the filers each figure leaves out.
+ */
+import KPage from '../../../../components/kit/KPage.astro';
+import KHead from '../../../../components/kit/KHead.astro';
+import KSection from '../../../../components/kit/KSection.astro';
+import KTable from '../../../../components/kit/KTable.astro';
+import KFilter from '../../../../components/kit/KFilter.astro';
+import KNoted from '../../../../components/kit/KNoted.astro';
+import KQuote from '../../../../components/kit/KQuote.astro';
+import KFacts from '../../../../components/kit/KFacts.astro';
+import KDownloads from '../../../../components/kit/KDownloads.astro';
+import ScorecardSide from '../../../../components/scorecard/ScorecardSide.astro';
+import type { Cell } from '../../../../lib/kit';
+import { GROUPS, PRISONS, billions, dollars, estimated, estimates, millions, share, workbooksSource, type GroupId } from '../../../../lib/ohio-accounting';
+import type { MoneyChannel, Way } from '../../../../lib/ohio-money';
+import { MONEY_PATH } from '../../../../lib/ohio-pages';
+import {
+  FEW, MONEY_COLUMNS, MONEY_CSV, WAYS, besideCommercial, feeCell, feeLists, feeShare, feeSummary, filerWays, halfEstimates, inGroup, inLargestSystem, isLargest, mainWay, partWay, payerTotals, sameInBoth, shareOf, tablesThat, waysOf, withEstimate,
+  type FilerWays, type Spread,
+} from '../../../../lib/ohio-ways';
+import { textOf } from '../../../../lib/workbook';
+import { SUM_SCALE, scaledToText } from '../../../../lib/workbook-totals';
+
+const all = filerWays();
+const counted = all.filter((r) => r.counted);
+const byId = (id: string): FilerWays => all.find((r) => r.filer.id === `oh-2025-${id}`)!;
+/** What a filer typed in one cell of its workbook. */
+const said = (r: FilerWays, cell: string): string => {
+  const row = r.filer.view.rows.find((x) => x.sourceCell === cell);
+  const words = (textOf(row) || (row?.amountAsFiled ?? '')).trim();
+  if (words === '') throw new Error(`${r.filer.id}: cell ${cell} holds no words`);
+  return words;
+};
+const source = workbooksSource();
+const count = (n: number): string => n.toLocaleString('en-US');
+const percent = (n: number): string => `${n.toFixed(1)}%`;
+/** Rounded, for the line under a group's name: a billion or more in billions, less in millions. */
+const about = (value: bigint): string => (value >= 10n ** BigInt(SUM_SCALE + 9) ? billions(value) : millions(value));
+/** An amount for one prescription, always with its cents. */
+const each = (value: number): string => `${value < 0 ? '-' : ''}$${Math.abs(value).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const number = (value: bigint): number => Number(scaledToText(value));
+
+// ---- The three ways ----
+const largest = counted.find(isLargest)!;
+const rest = counted.filter((r) => !isLargest(r));
+const system = counted.filter(inLargestSystem);
+const noSystem = counted.filter((r) => !inLargestSystem(r));
+const hospitals = inGroup(counted, 'hospital');
+const noEstimate = hospitals.filter((r) => !withEstimate(r));
+const [ways, waysRest, waysNoSystem, waysNoEstimate] = [counted, rest, noSystem, noEstimate].map(waysOf) as [ReturnType<typeof waysOf>, ReturnType<typeof waysOf>, ReturnType<typeof waysOf>, ReturnType<typeof waysOf>];
+const byGroup = (id: GroupId) => waysOf(inGroup(counted, id));
+const guess = estimates(counted.map((r) => r.filer));
+const wayRows = [
+  { label: 'All filers', list: counted },
+  { label: 'Without Cleveland Clinic Hospital', list: rest },
+  { label: 'Without it and its sister hospitals', list: noSystem },
+  { label: 'Hospitals', list: hospitals },
+  { label: 'Hospitals without Cleveland Clinic Hospital', list: hospitals.filter((r) => !isLargest(r)) },
+  { label: 'Health centers', list: inGroup(counted, 'health-center') },
+  { label: 'Other grantees', list: inGroup(counted, 'other') },
+].map((g): Record<string, Cell> => {
+  const w = waysOf(g.list);
+  const cell = (id: MoneyChannel): Cell => ({ text: w.by[id].shown, value: w.by[id].value });
+  return { group: { text: g.label, sub: `${w.filers} filers, ${about(w.total)}` }, own: cell('in-house'), contract: cell('contract'), clinic: cell('administered') };
+});
+/** Payments for each dollar of drug cost, clinic drugs. */
+const clinicRatio = (r: FilerWays): number => number(r.ways.administered.paid) / number(r.ways.administered.cost);
+const hospitalClinics = hospitals.filter((r) => r.ways.administered.state === 'counted');
+const middleRatio = partWay(hospitalClinics.map(clinicRatio), 0.5);
+const mostFrom = (list: readonly FilerWays[], id: MoneyChannel): number => list.filter((r) => mainWay(r) === id).length;
+const centers = inGroup(counted, 'health-center');
+const hospitalsHalved = hospitals.map(halfEstimates);
+
+// ---- Fees ----
+const lists = feeLists(all);
+const paying = lists.paying;
+const feesOf = (id: GroupId | null) => feeSummary(id === null ? paying : paying.filter((r) => r.row.filer.group === id));
+const fees = feesOf(null);
+const biggest = [...paying].sort((a, b) => (b.left > a.left ? 1 : -1)).slice(0, 2);
+const others = feeSummary(paying.filter((r) => !biggest.includes(r)));
+const bigTwo = feeSummary(biggest);
+const TOO_FEW: Cell = { text: 'Too few' };
+const middleCell = (s: Spread | null, show: (n: number) => string): Cell => (s === null ? TOO_FEW : { text: show(s.middle), sub: `${show(s.low)} to ${show(s.high)}` });
+const feeGroups: { label: string; id: GroupId | null }[] = [{ label: 'All filers', id: null }, ...GROUPS];
+const feeRows = feeGroups.map(({ label, id }): Record<string, Cell> => {
+  const s = feesOf(id);
+  return {
+    group: { text: label, sub: `${s.filers} filers, ${dollars(s.left)} left` },
+    pharmacies: middleCell(s.pharmacies, percent), pharmaciesSum: s.toPharmacies.shown,
+    administrators: middleCell(s.administrators, percent), administratorsSum: s.toAdministrators.shown,
+  };
+});
+const eachRows = feeGroups.map(({ label, id }): Record<string, Cell> => {
+  const s = feesOf(id).each;
+  return { group: { text: label, sub: `${s.filers} filers` }, left: middleCell(s.left, each), pharmacies: middleCell(s.pharmacies, each), administrators: middleCell(s.administrators, each) };
+});
+const noFee = lists.above.length - paying.length;
+const notAbove = lists.tables.length - lists.above.length;
+
+/** Two reasons a filer can report more for its pharmacies than the drugs left; the second in one filer's own words. */
+const withDrugCost = byId('chc4321500');
+if (!/Including med cost/.test(said(withDrugCost, 'C46'))) throw new Error('Ohio: cell C46 of chc4321500 no longer says that it holds drug cost');
+const infusions = byId('dsh360137');
+if (biggest[0] !== paying.find((r) => r.row === infusions) || !/infusion contract data/.test(said(infusions, 'I32'))) throw new Error('Ohio: cell I32 of dsh360137 no longer speaks of infusions under contract');
+
+// ---- The uninsured column ----
+const prisons = all.find((r) => r.filer.id === PRISONS)!;
+const [own, contract] = [besideCommercial(all, 'in-house'), besideCommercial(all, 'contract')];
+type Beside = typeof own;
+const besideRow = (measure: Cell, of: (u: Beside, payer: 'uninsured' | 'commercial') => string): Record<string, Cell> => ({
+  measure, ownUninsured: of(own, 'uninsured'), ownCommercial: of(own, 'commercial'), contractUninsured: of(contract, 'uninsured'), contractCommercial: of(contract, 'commercial'),
+});
+const besideRows = [
+  besideRow('Prescriptions', (u, p) => count(u.pairs.reduce((a, r) => a + r[p].prescriptions, 0))),
+  besideRow({ text: 'Drug cost', sub: 'For each prescription' }, (u, p) => each(u.middle((r) => r[p].cost))),
+  besideRow({ text: 'Paid', sub: 'For each prescription' }, (u, p) => each(u.middle((r) => r[p].paid))),
+  besideRow({ text: 'Paid over drug cost', sub: 'For each prescription' }, (u, p) => each(u.middle((r) => r[p].over))),
+  besideRow({ text: 'Paid for each $1 of drug cost', sub: 'Payments divided by cost' }, (u, p) => each(u.middle((r) => r[p].ratio))),
+];
+const HALF = 2;
+const farApart = {
+  half: own.pairs.filter((r) => r.uninsured.ratio * HALF <= r.commercial.ratio).length,
+  double: own.pairs.filter((r) => r.uninsured.ratio >= r.commercial.ratio * HALF).length,
+};
+/** The same two columns as the Ohio page adds them, and how much of the first one's cost is the state prison agency's. */
+const [ohioUninsured, ohioCommercial] = [payerTotals('uninsured'), payerTotals('commercial')];
+const prisonsUninsured = payerTotals('uninsured', [prisons.filer]);
+if (prisonsUninsured.paid !== 0n) throw new Error('Ohio: the state prison agency now reports payments in its uninsured column');
+const lowerOver = own.pairs.filter((r) => r.uninsured.over < r.commercial.over).length;
+const lowerRatio = own.pairs.filter((r) => r.uninsured.ratio < r.commercial.ratio).length;
+const lowerRatioContract = contract.pairs.filter((r) => r.uninsured.ratio < r.commercial.ratio).length;
+const belowCost = (u: Beside): number => u.pairs.filter((r) => r.uninsured.over < 0).length;
+const groupMiddle = (id: GroupId, measure: 'over' | 'ratio', p: 'uninsured' | 'commercial'): string => each(own.middle((r) => r[p][measure], own.pairs.filter((r) => r.row.filer.group === id)));
+
+// ---- Every filer ----
+const kinds = (r: FilerWays): string => r.filer.view.entities[0]!.kindName;
+const wayCell = (r: FilerWays, id: MoneyChannel): Cell => {
+  const w: Way = r.ways[id];
+  if (w.state === 'none') return { text: 'None' };
+  if (w.state === 'cost only') return { text: 'Cost only', sub: dollars(w.cost) };
+  if (w.state === 'payments only') return { text: 'Payments only', sub: dollars(w.paid) };
+  const marks = [shareOf(r, id)?.shown ?? '', id === 'contract' && r.added ? 'with Indeterminate' : ''].filter((t) => t !== '');
+  return { text: dollars(w.left), value: number(w.left), ...(marks.length > 0 ? { sub: marks.join(', ') } : {}) };
+};
+const feeText = (r: FilerWays): Cell => {
+  const fee = feeCell(r.filer, 'contract_pharmacies');
+  if (fee === null || fee === 0n) return { text: 'None' };
+  const part = feeShare(r, 'contract_pharmacies');
+  return { text: part === null ? 'No share' : part.value > 100 ? 'Over 100%' : part.shown, sub: dollars(fee) };
+};
+const filerRows = all.map((r): Record<string, Cell> => ({
+  name: { text: r.filer.name, href: r.filer.view.path, sub: [kinds(r), `340B ID ${r.filer.view.entities.map((e) => e.id).join(', ')}`].filter((t) => t !== '').join(' · ') },
+  own: wayCell(r, 'in-house'), contract: wayCell(r, 'contract'), clinic: wayCell(r, 'administered'), fee: feeText(r),
+}));
+const filerFacets = all.map((r) => ({ group: r.filer.group, way: mainWay(r) ?? 'none' }));
+
+// ---- Who is left out ----
+const costOnly = tablesThat(all, 'cost only');
+const paymentsOnly = tablesThat(all, 'payments only');
+const filersIn = (tables: readonly { row: FilerWays }[]): number => new Set(tables.map((t) => t.row.filer.id)).size;
+const onlyOneSide = all.filter((r) => !r.counted && Object.values(r.ways).some((w) => w.state !== 'none')).length;
+const outRow = (figure: string, n: number, out: string): Record<string, Cell> => ({ figure, counted: { text: String(n) }, out });
+const besideOut = (u: Beside, prisons: string): string =>
+  `${u.splitLeftOut} whose payer columns all show one ratio, so they read as an estimate${prisons}. ${u.rows.length - u.pairs.length} more have under 100 commercial prescriptions. The rest have under 100 uninsured ones, or a cell with no usable figure.`;
+const outRows = [
+  outRow('The three shares', counted.length, `${all.length - counted.length}: ${onlyOneSide} with only a cost or only payments in each table they filled, and ${all.length - counted.length - onlyOneSide} with 0 or no figures.`),
+  outRow('Shares paid to pharmacies', paying.length, `${all.length - lists.tables.length} with no contract pharmacy table that counts, ${notAbove} paid less than the drugs cost, and ${noFee} that give no amount paid to pharmacies: a 0, a dash or words.`),
+  outRow('Fees for each prescription', fees.each.filers, `Of the ${paying.length} above, ${fees.each.few} with under 100 prescriptions and ${fees.each.withheld} whose count is withheld because a part of it is small.`),
+  outRow('Uninsured beside commercial, own pharmacies', own.pairs.length, besideOut(own, ', and the state prison agency')),
+  outRow('Uninsured beside commercial, contract pharmacies', contract.pairs.length, besideOut(contract, '')),
+];
+const largestCostOnly = costOnly.reduce((a, b) => (b.row.ways[b.way].cost > a.row.ways[a.way].cost ? b : a));
+
+// ---- Quoted ----
+const toledo = byId('dsh360048');
+const toledoSays = said(toledo, 'I32');
+const maryRutan = byId('sch36019700');
+const maryRutanSays = said(maryRutan, 'J37');
+
+const lead = {
+  main: {
+    figure: ways.by.administered.shown,
+    say: `of the money left after drug costs at ${counted.length} of ${all.length} filers came in on drugs given in a clinic or infusion room. One hospital and the filers' own estimates weigh on it. Without Cleveland Clinic Hospital the share is ${waysRest.by.administered.shown}, and without its ${system.length - 1} sister hospitals too it is ${waysNoSystem.by.administered.shown}. Own pharmacies brought ${ways.by['in-house'].shown} and contract pharmacies ${ways.by.contract.shown}.`,
+    source: { href: '#ways', label: 'Which way it came in' },
+    calculated: true,
+  },
+  rest: [
+    { figure: guess.ofClinic.shown, say: `of the payments for those clinic drugs are the filers' own estimates, which the form allows. Cleveland Clinic Hospital entered ${share(estimated(largest.filer), guess.total).shown} of them. At the ${noEstimate.length} hospitals that entered no estimate, the clinic brought ${waysNoEstimate.by.administered.shown}, next to ${byGroup('hospital').by.administered.shown} at all ${hospitals.length} hospitals.`, source: { href: '#ways', label: 'Which way it came in' }, calculated: true },
+    { figure: percent(fees.pharmacies!.middle), say: `of what contract pharmacy drugs left after their cost was paid to the pharmacies, at the middle filer of ${paying.length}. The ${paying.length}, of ${all.length}, are those that had such money left and gave an amount. Together they paid ${fees.toPharmacies.shown}, mostly because two large hospitals report small payments.`, source: { href: '#fees', label: 'What pharmacies and administrators were paid' }, calculated: true },
+    { figure: `${lowerRatio} of ${own.pairs.length}`, say: `filers' own pharmacies were paid less for each $1 of drug cost in the uninsured column than in the commercial one. At the other ${own.pairs.length - lowerRatio} it was the same or more. The form does not say who paid, or what any patient was asked to pay.`, source: { href: '#uninsured', label: 'The uninsured column' }, calculated: true },
+  ],
+};
+
+const parts = [
+  { id: 'ways', label: 'Which way it came in' },
+  { id: 'fees', label: 'Pharmacies and administrators' },
+  { id: 'uninsured', label: 'The uninsured column' },
+  { id: 'filers', label: 'Look up a filer' },
+  { id: 'left-out', label: 'Who is left out' },
+  { id: 'read-with-care', label: 'Read it with care' },
+  { id: 'downloads', label: 'Downloads' },
+];
+---
+
+<KPage
+  type="report"
+  title="Where does the money come in? Ohio's 340B payments for 2025"
+  crumbs={[{ name: 'Scorecard', path: '/scorecard/' }, { name: 'Ohio', path: '/scorecard/oh/' }, { name: 'Where does the money come in?', path: MONEY_PATH }]}
+  description="What 340B drugs left Ohio's filers after drug costs in 2025, at their own pharmacies, at contract pharmacies and in the clinic, with fees and every filer."
+>
+  <KHead
+    slot="head"
+    title="Where does the money come in?"
+    trail={[{ label: 'ClinX', href: '/' }, { label: '340B Scorecard', href: '/scorecard/' }, { label: 'Ohio', href: '/scorecard/oh/' }, { label: 'Where does the money come in?' }]}
+    why="Hospitals and clinics in the federal 340B program buy drugs at a discount and are paid for them in three places: at their own pharmacy, at an outside pharmacy under contract, and in the clinic. Ohio's workbooks for 2025 show the cost and the payments of each."
+    reader="Clinic finance leads, legislative staff and reporters"
+    use="use this page to see which of the three brings the money, what is paid out to pharmacies, and how one filer compares with its group."
+    lead={lead}
+  />
+
+  <KSection id="ways" title="Which way it came in" point={`Payments less drug cost, by where the patient got the drug. For hospitals most of it is clinic drugs. For health centers ${byGroup('health-center').by['in-house'].shown} is their own pharmacies.`}>
+    <KTable
+      id="table-ways"
+      title="How the money divides among the three"
+      columns={[
+        { key: 'group', label: 'Group', kind: 'words' },
+        { key: 'own', label: 'Own pharmacy', bar: 'share' },
+        { key: 'contract', label: 'Contract', full: 'Contract pharmacies', bar: 'share' },
+        { key: 'clinic', label: 'Clinic', full: 'Drugs given in a clinic or infusion room', bar: 'share' },
+      ]}
+      rows={wayRows}
+      source={source}
+    >
+      <Fragment slot="note">
+        Payments less drug cost is not profit and not the 340B discount. Wages, fees and care are still to be paid from it. The sister hospitals are the {system.length - 1} that filed the same written answer as Cleveland Clinic Hospital. Other grantees are clinics funded for HIV care, family planning, tuberculosis, sexually transmitted disease or hemophilia.{' '}
+      </Fragment>
+    </KTable>
+    <KNoted>
+      <p>
+        <strong>The strongest objection is the estimates.</strong> The form lets a filer estimate what it was paid for these drugs, and its cells give no method. <a href={maryRutan.filer.view.path}>Mary Rutan Hospital</a> wrote why it had to: “{maryRutanSays}”. {guess.filers} filers entered estimates, for {dollars(guess.total)}. Of that, {dollars(estimated(largest.filer))} is <a href={largest.filer.view.path}>Cleveland Clinic Hospital's</a>.
+      </p>
+      <p>
+        The hospitals' figures for these drugs are far apart. Cleveland Clinic Hospital reports payments of {each(clinicRatio(largest))} for each $1 of drug cost, and the middle hospital of {hospitalClinics.length} reports {each(middleRatio)}. The workbooks do not say why. A method that counts more of the visit would give more.
+      </p>
+      <p>
+        Counting filers and not dollars, the clinic brought the largest amount at {mostFrom(hospitals, 'administered')} of {hospitals.length} hospitals. If every estimate were half as large, it would be {mostFrom(hospitalsHalved, 'administered')} of {hospitals.length}. Among {centers.length} health centers it did so at {mostFrom(centers, 'administered') === 0 ? 'none' : mostFrom(centers, 'administered')}: at {mostFrom(centers, 'in-house')} it was their own pharmacy, and at {mostFrom(centers, 'contract')} contract pharmacies.
+      </p>
+      <Fragment slot="note">
+        ClinX has an interest to declare where health centers stand beside hospitals. From <a href="/about/#independence">its About page</a>: “Will works at a Rhode Island community health center, and health centers are among the organizations whose public reports are shown here. ClinX is his own project. It is not connected to a workplace and does not speak for it.”
+      </Fragment>
+    </KNoted>
+  </KSection>
+
+  <KSection id="fees" title="What contract pharmacies and administrators were paid" point={`${paying.length} filers report paying their contract pharmacies out of ${dollars(fees.left)} those drugs left. An administrator is a company that sorts out which prescriptions are 340B.`}>
+    <KTable
+      id="table-fees"
+      title="Fees as a share of what the drugs left"
+      columns={[
+        { key: 'group', label: 'Group', kind: 'words' },
+        { key: 'pharmacies', label: 'Pharmacies', full: 'Paid to pharmacies by the middle filer' },
+        { key: 'pharmaciesSum', label: 'Pharmacies, sum', full: "All the group's payments to pharmacies over all its money" },
+        { key: 'administrators', label: 'Administrators', full: 'Paid to administrators by the middle filer of those that give an amount' },
+        { key: 'administratorsSum', label: 'Administrators, sum', full: "All the group's payments to administrators" },
+      ]}
+      rows={feeRows}
+      source={source}
+    >
+      <Fragment slot="note">
+        Payments to pharmacies include dispensing fees and shares of profit, by the form's own words. The small print is the range of the middle half of filers. The two middle shares cannot be added. At the {fees.withAdministrator} filers that give both amounts, the two together took {percent(fees.both!.middle)} at the middle filer. A middle is printed for {FEW} filers or more.{' '}
+      </Fragment>
+    </KTable>
+    <KTable
+      id="table-each"
+      title="The same money, for each 340B prescription"
+      columns={[
+        { key: 'group', label: 'Group', kind: 'words' },
+        { key: 'left', label: 'Left after drug cost' },
+        { key: 'pharmacies', label: 'To pharmacies' },
+        { key: 'administrators', label: 'To administrators' },
+      ]}
+      width="wide"
+      rows={eachRows}
+      source={source}
+    >
+      <Fragment slot="note">The middle filer. The small print is the range of the middle half. Each column has a middle of its own, so one row is not one filer. Only filers with 100 prescriptions or more.{' '}</Fragment>
+    </KTable>
+    <KNoted>
+      <p>
+        <strong>The middle filer and the sum tell different stories.</strong> <a href={biggest[0]!.row.filer.view.path}>University Hospitals Cleveland Medical Center</a> and <a href={biggest[1]!.row.filer.view.path}>The Good Samaritan Hospital of Cincinnati</a> hold {share(bigTwo.left, fees.left).shown} of this money. They report paying pharmacies {feeShare(biggest[0]!.row, 'contract_pharmacies')!.shown} and {feeShare(biggest[1]!.row, 'contract_pharmacies')!.shown} of what was left. University Hospitals says it reports infusions under contract here too, so its amount is not only for prescriptions. Without the two, the sum comes to {others.toPharmacies.shown}.
+      </p>
+      <p>
+        <strong>A payment is not the pharmacy's profit.</strong> That would also need the pharmacy's own costs. At {fees.more} filers this line is larger than what the drugs left. That can happen when payments are counted after the pharmacy took its fee, or when the line also holds the cost of the drugs, as <a href={withDrugCost.filer.view.path}>one other filer</a> says of its own.
+      </p>
+      <p>
+        A small fee may be a matter of bookkeeping. The form does not say whether payments are counted before or after the pharmacy keeps its fee. If a filer wrote down only what reached it, part of the fee is in neither figure, and its share here is too low.
+      </p>
+      <p>
+        Administrators may also handle a filer's own pharmacy. The form asks for one amount, so the share set against contract pharmacy money can be too high.
+      </p>
+    </KNoted>
+  </KSection>
+
+  <KSection id="uninsured" title="The uninsured column beside the commercial one" point={`For each prescription, the uninsured column brought fewer dollars over drug cost than the commercial one at ${lowerOver} of ${own.pairs.length} filers' own pharmacies. For each $1 of that cost, it brought less at ${lowerRatio}.`}>
+    <KTable
+      id="table-uninsured"
+      title="What the middle filer was paid"
+      columns={[
+        { key: 'measure', label: 'Measure', kind: 'words' },
+        { key: 'ownUninsured', label: 'Own, uninsured', full: `Own pharmacies, ${own.pairs.length} filers` },
+        { key: 'ownCommercial', label: 'Own, commercial', full: 'The same filers' },
+        { key: 'contractUninsured', label: 'Contract, uninsured', full: `Contract pharmacies, ${contract.pairs.length} filers` },
+        { key: 'contractCommercial', label: 'Contract, commercial', full: 'The same filers as the column before' },
+      ]}
+      rows={besideRows}
+      source={source}
+    >
+      <Fragment slot="note">
+        Filers with 100 prescriptions or more in both columns. The first row adds them up. In the others each cell has its own middle filer, so a column does not add.{' '}
+      </Fragment>
+    </KTable>
+    <KNoted>
+      <p>
+        <strong>This is what the filer was paid, by anyone.</strong> The form's column is headed “Uninsured/Self-Pay”. It does not say who paid: the patient, a charity fund or a grant. It does not show what any patient was asked to pay, so these figures cannot answer that.
+      </p>
+      <p>
+        Most of the gap in dollars goes with what the drugs cost. The middle filer's cost for a prescription was {each(own.middle((r) => r.uninsured.cost))} in the uninsured column and {each(own.middle((r) => r.commercial.cost))} in the commercial one. What is paid over the cost also has to pay for filling the prescription.
+      </p>
+      <p>
+        The <a href="/scorecard/oh/">Ohio page</a> gives {each(ohioUninsured.ratio)} and {each(ohioCommercial.ratio)} for these two columns. It adds every filer and all three ways, clinic drugs too. {share(prisonsUninsured.cost, ohioUninsured.cost).shown} of its uninsured drug cost is the state prison agency's, which reports no payments. This page leaves that agency out of the comparison.
+      </p>
+      <p>
+        At contract pharmacies the uninsured column is lower on both measures: against drug cost, at {lowerRatioContract} of {contract.pairs.length} filers. {belowCost(contract)} of the {contract.pairs.length} were paid less than the drugs cost, and {belowCost(own)} of {own.pairs.length} in own pharmacies. {contract.pairs.length} filers are a small group to judge by.
+      </p>
+      <p>
+        By kind of filer, the middle health center's own pharmacies were paid {groupMiddle('health-center', 'over', 'uninsured')} over cost in the uninsured column and {groupMiddle('health-center', 'over', 'commercial')} in the commercial one. For the middle hospital it was {groupMiddle('hospital', 'over', 'uninsured')} and {groupMiddle('hospital', 'over', 'commercial')}. For each $1 of cost, the middle health center's were paid {groupMiddle('health-center', 'ratio', 'uninsured')} and {groupMiddle('health-center', 'ratio', 'commercial')}, and the middle hospital's {groupMiddle('hospital', 'ratio', 'uninsured')} and {groupMiddle('hospital', 'ratio', 'commercial')}. Filers differ widely: at {farApart.half} of the {own.pairs.length} the uninsured figure was half the commercial one or less, and at {farApart.double} it was double or more.
+      </p>
+    </KNoted>
+  </KSection>
+
+  <KSection id="filers" title="Look up a filer" point={`All ${all.length} filers by name, with what each of the three left after drug cost and what went to contract pharmacies. A name opens the filer's page and the state's own file.`}>
+    <KFilter
+      list="table-filers-rows"
+      label="Find a filer"
+      placeholder="Name or 340B ID"
+      things="filers"
+      selects={[
+        { key: 'group', label: 'Kind of filer', all: 'All kinds', options: GROUPS.map((g) => ({ value: g.id, label: g.label })) },
+        { key: 'way', label: 'Most of it from', all: 'Any of the three', options: [...WAYS.map((w) => ({ value: w.id, label: w.label })), { value: 'none', label: 'Not counted' }] },
+      ]}
+    />
+    <KTable
+      id="table-filers"
+      title="Each filer's three amounts"
+      columns={[
+        { key: 'name', label: 'Filer', kind: 'words' },
+        { key: 'own', label: 'Own pharmacy' },
+        { key: 'contract', label: 'Contract', full: 'Contract pharmacies' },
+        { key: 'clinic', label: 'Clinic' },
+        { key: 'fee', label: 'To pharmacies', full: 'Paid to contract pharmacies, as a share of what those drugs left' },
+      ]}
+      rows={filerRows}
+      facets={filerFacets}
+      sorted={{ key: 'name', dir: 'ascending' }}
+      source={source}
+    >
+      <Fragment slot="note">
+        Under an amount is its share of the filer's three. No share is given when one of them is below 0. “None” is a 0, a blank or words. “Cost only” and “Payments only” mark a table with one side missing, which is not counted. “Over 100%” has ordinary reasons, given under the <a href="#fees">fees tables</a>.{' '}
+      </Fragment>
+    </KTable>
+  </KSection>
+
+  <KSection id="left-out" title="Who is left out" point={`${all.length} filers are in the table above. Each figure on this page counts the ones whose workbook can answer that question.`}>
+    <KTable
+      id="table-left-out"
+      title="Filers counted and left out, by figure"
+      columns={[
+        { key: 'figure', label: 'Figure', kind: 'words' },
+        { key: 'counted', label: 'Counted' },
+        { key: 'out', label: 'Left out', kind: 'words' },
+      ]}
+      rows={outRows}
+      source={source}
+    >
+      <Fragment slot="note">
+        In the three shares, a drug table counts when it has both a cost and payments. {costOnly.length} tables from {filersIn(costOnly)} filers have a cost alone. The largest is {dollars(largestCostOnly.row.ways[largestCostOnly.way].cost)} of clinic drugs at <a href={largestCostOnly.row.filer.view.path}>MetroHealth Medical Center</a>. {paymentsOnly.length} have payments alone. The methods page says how ClinX finds <a href="/methods/#ohio-split">one ratio in every payer column</a>.{' '}
+      </Fragment>
+    </KTable>
+    <KNoted>
+      <p>
+        The form has a column for contract pharmacy sales whose payer is not known, called Indeterminate. Its locked total does not add that column. <a href={toledo.filer.view.path}>University of Toledo Medical Center</a> put {dollars(toledo.added!.paid)} of its {dollars(toledo.ways.contract.paid)} there, and wrote:
+      </p>
+    </KNoted>
+    <KQuote words={[toledoSays]} source={{ href: toledo.filer.view.path, label: "Cell I32 of the hospital's workbook", date: workbooksSource([toledo.filer]).date }} />
+    <KNoted>
+      <p>
+        So this page adds that column at the {all.filter((r) => r.added).length} filers whose total leaves it out.
+      </p>
+    </KNoted>
+  </KSection>
+
+  <KSection id="read-with-care" title="Read it with care">
+    <KNoted>
+      <p>The workbooks cover one state and one year. ClinX has not audited them, and an amount typed wrong is wrong here too.</p>
+      <p>Money left after drug cost is not a measure of need or of care given. A filer with much of it may also have more patients, or costlier drugs.</p>
+      <p>Filers do not all draw the lines alike. Two Mount Carmel hospitals say their contract pharmacy is one Mount Carmel owns, and University Hospitals reports infusions under contract among contract pharmacies. {sameInBoth(counted).length} filers gave one cost and one payment amount for both their own pharmacy and the clinic. Both are counted.</p>
+      <Fragment slot="note">The <a href="/methods/#ohio-ways">methods page</a> has the rules for every figure on this page.</Fragment>
+    </KNoted>
+  </KSection>
+
+  <KDownloads
+    files={[{ href: MONEY_CSV, file: MONEY_CSV.replace('/data/', ''), holds: `One row for each of the ${all.length} filers: cost, payments and what was left in each of the three, the fees, and the uninsured and commercial columns for each prescription.`, date: source.date }]}
+  />
+  <KSection id="columns" title="What each column of the file holds">
+    <KFacts rows={MONEY_COLUMNS.map((c) => ({ label: c.key, value: c.holds }))} />
+  </KSection>
+
+  <ScorecardSide slot="aside" code="OH" current={MONEY_PATH} parts={parts} />
+</KPage>

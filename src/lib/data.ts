@@ -432,15 +432,16 @@ export function buildDataset(raw: RawDataset): Dataset {
     const basis = r['basis'];
     if (basis !== 'form' && basis !== 'comparison') throw new Error(`Unknown basis: ${basis}`);
     const rule = r['rule']!;
+    const filingId = r['filing_id']!;
     return {
-      filingId: r['filing_id']!,
+      filingId,
       rule,
       basis,
       description: r['description']!,
       expected: r['expected']!,
       filed: r['filed']!,
       difference: r['difference']!,
-      unit: toUnit(r['unit']!, `${r['filing_id']} ${rule}`),
+      unit: toUnit(r['unit']!, `${filingId} ${rule}`),
       note: r['note']!,
     };
   });
@@ -1485,7 +1486,28 @@ export interface DrugView {
   /** The first and last PDF page the schedule is printed on. */
   firstPage: number;
   lastPage: number;
+  /** Set when the rows name no drug; null for every filing that lists its drugs. */
+  noDrugs: NoDrugs | null;
   path: string;
+}
+
+/** A schedule whose rows point somewhere else for the drugs, as filed. */
+export interface NoDrugs {
+  /** What the rows name, without the words that point elsewhere: "Walgreens and Wellpartner". */
+  names: string;
+  /** The words typed where a drug's code goes, for example "see separate tab". */
+  marked: string;
+  /** The added pages of the same PDF that hold the filer's drug lists, when the dataset records them. */
+  lists: { firstPage: number; lastPage: number } | null;
+}
+
+/** The rows name no drug when every one of them says "see ..." where the code of a drug goes. */
+export function noDrugsIn(rows: readonly DrugRow[], drug: Pick<DrugScheduleSpec, 'schedule'>, attachments: readonly Attachment[]): NoDrugs | null {
+  const marked = rows[0]?.ndcAsFiled.trim() ?? '';
+  if (!/^see\s/i.test(marked) || rows.some((r) => r.ndcAsFiled.trim() !== marked)) return null;
+  const lists = attachments.find((a) => a.documentUrl === '' && new RegExp(`\\b(Schedule|Tab) ${drug.schedule}\\b`).test(a.titleAsFiled));
+  const names = rows.map((r) => r.nameAsFiled.replace(`(${marked})`, '').trim());
+  return { names: names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`, marked, lists: lists ? { firstPage: lists.firstPage, lastPage: lists.lastPage } : null };
 }
 
 export const LARGEST_COUNT = 5;
@@ -1528,6 +1550,7 @@ export function buildDrugViews(data: Dataset): DrugView[] {
       scale: amountScale(own.map((r) => r.amountAsFiled)),
       firstPage: Math.min(...pages),
       lastPage: Math.max(...pages),
+      noDrugs: noDrugsIn(rows, drug, data.attachments.filter((a) => a.filingId === filing.filingId)),
       path: `${entity.path}drugs/`,
     });
     // Stops the build on a shown count of 1 to 5 (readDrugRow has already refused one).

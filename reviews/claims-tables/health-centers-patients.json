@@ -1,0 +1,396 @@
+{
+  "template": "health-centers/patients/index",
+  "covers": [
+    "/health-centers/patients/"
+  ],
+  "pages": [
+    "/health-centers/patients/"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "page": "/health-centers/patients/",
+      "text": "Health centers reported more patients with insurance in 2025, and fewer without it",
+      "source": "src/lib/hc-patients.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 3B line 8 column d; Table 4 line 7)",
+      "check": "At the 1,276 health centers with both cells of line 7 printed in both years: all patients less line 7 went from 26,129,223 to 26,707,265 (+2.2%), and line 7 from 5,817,611 to 5,600,510 (−3.7%). patientsHeadline() stops the build when either turns. tests/hc-patients.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C2",
+      "page": "/health-centers/patients/",
+      "text": "Every year, each federally funded health center tells HRSA, the agency that funds it, who its patients were. This page compares the same health centers in 2024 and 2025, for 32 groups of patients whose title on HRSA’s form kept its meaning. The reports are totals and follow no person. They do not say why a group grew or shrank, or whether anyone stopped getting care.",
+      "source": "src/lib/hc-patients.ts (LINES, checkTitles); src/data/health-centers/records/lines.csv; HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201",
+      "check": "The yearly report is the Uniform Data System. LINES has 32 entries. checkTitles() compares HRSA’s title of every cell in each year with the one of 2025 and stops the build on a difference that is not written down. The tables hold counts for a year, with no person, no reason and no link from one year to the next."
+    },
+    {
+      "id": "C3",
+      "page": "/health-centers/patients/",
+      "text": "more patients in 2025 than in 2024, at the 1,355 health centers that filed in both years: 32,732,008, against 32,365,678. 772 of them reported more, and 583 fewer.",
+      "source": "src/lib/hc-patients.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 3B line 8 column d)",
+      "check": "Printed at all 1,355 in both years. +1.13%. 772 + 583 + 0 = 1,355. tests/hc-patients.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C4",
+      "page": "/health-centers/patients/",
+      "text": "more adults with private insurance: 6,159,640, against 5,795,810. Adults on Medicare rose 5.4%. Medicaid stayed about level.",
+      "source": "src/lib/hc-patients.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 4 lines 11, 9 and 8, columns a and b)",
+      "check": "Private, 18 and over: 1,341 health centers, +6.28%. Medicare, 18 and over: 3,600,892 to 3,794,147 at 1,339, +5.37%. Medicaid: adults 8,792,311 to 8,758,167 (−0.4%), children 6,794,385 to 6,794,522 (0.0%). The loader stops the build if a Medicaid change reaches 0.5%. tests/hc-patients.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C5",
+      "page": "/health-centers/patients/",
+      "text": "fewer children with no insurance: 1,056,011, against 1,157,077. They had risen 14.1% the year before, so there were still more than in 2023. Adults with no insurance fell 2.5%.",
+      "source": "src/lib/hc-patients.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 4 line 7, columns a and b)",
+      "check": "Children 0 to 17: 1,279 health centers, −8.73%. 2023 to 2024: +14.1% at its own same health centers. 2023 to 2025: 1,013,275 to 1,054,186 at 1,268, +4.0%. Adults: 4,695,104 to 4,577,080 at 1,350, −2.5%. tests/hc-patients.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C6",
+      "page": "/health-centers/patients/",
+      "text": "fewer agricultural workers and family members: 1,026,381, against 1,101,417. A few health centers make up most of the fall: it is 1.5% without the ten that moved the most, and 4.9% without the one that did. The count had risen 9.5% the year before, under a slightly different title.",
+      "source": "src/lib/hc-patients.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 4 line 16)",
+      "check": "1,022 health centers, −6.81%. Without the health center with the largest change in patients −4.86%, and without the ten −1.55%: 742,014 to 730,548. Those ten all fell, by 63,570 of the 75,036 in all. 2023 to 2024: 1,005,131 to 1,100,479 at 1,007, +9.5%. The title was “Total Agricultural Workers or Their Family Members” in 2023 and “Total Migratory and Seasonal Agricultural Workers or Their Family Members” from 2024. No health center is named here or on the page. tests/hc-patients.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C7",
+      "page": "/health-centers/patients/",
+      "text": "Patients with insurance of any kind rose 2.2%, and patients with none fell 3.7%.",
+      "source": "src/lib/hc-patients.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 3B line 8 column d; Table 4 line 7)",
+      "check": "insured(): 26,129,223 to 26,707,265 and 5,817,611 to 5,600,510, at 1,276 health centers. tests/hc-patients.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C8",
+      "page": "/health-centers/patients/",
+      "text": "Groups overlap: one patient can be a child, on Medicaid and without a home. So the rows do not add up.",
+      "source": "HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201, Tables 3A, 3B and 4",
+      "check": "Each table counts all patients by one trait, and the special groups of Table 4 are not mutually exclusive by the manual’s words."
+    },
+    {
+      "id": "C9",
+      "page": "/health-centers/patients/",
+      "text": "Agricultural workers and their families Table 4, line 16 −6.8% 1,101,417 1,026,381 417 451 fell −4.9% 1,022 333 left out",
+      "source": "src/lib/hc-patients.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 4 line 16)",
+      "check": "One row of the table, standing for all 32: each is latestPairs(), with the health centers counted and left out, both totals, the change, how many rose and fell, and the change without the largest move. tests/hc-patients.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C10",
+      "page": "/health-centers/patients/",
+      "text": "The largest rise is not a group of patients. It is patients whose ethnicity was not reported, up 16.2%.",
+      "source": "src/lib/hc-patients.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 3B line 8 column c)",
+      "check": "1,670,694 to 1,940,806 at 1,200 health centers, the first row of the table. tests/hc-patients.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C11",
+      "page": "/health-centers/patients/",
+      "text": "In 4 rows one health center decides whether the change is a rise or a fall: “Children on Medicaid”, “Hispanic, Latino or of Spanish origin”, “White” and “Children with other public insurance”.",
+      "source": "src/lib/hc-patients.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 3B lines 5 and 8; Table 4 lines 8 and 10)",
+      "check": "oneDecides: without some one health center the change of the line turns or is nothing. The list is computed. Net changes: +137, −4,702, −26,693 and −1,901. tests/hc-patients.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C12",
+      "page": "/health-centers/patients/",
+      "text": "People 65 and over are ten counts added together, and one withheld count leaves a health center out. That is why 378 are missing from that row.",
+      "source": "src/lib/hc-patients.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 3A lines 34 to 38, columns a and b)",
+      "check": "Five age lines, each for two columns. 977 of 1,355 health centers have all ten printed in both years; 378 do not, each for a withheld count. tests/hc-patients.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C13",
+      "page": "/health-centers/patients/",
+      "text": "The rise in all patients slowed from 3.7% in 2024 to 1.1% in 2025. Children with no insurance and agricultural workers fell after a year of larger rises.",
+      "source": "src/lib/hc-patients.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 3B line 8 column d; Table 4 lines 7 and 16)",
+      "check": "All patients +3.7% then +1.1%; children with no insurance +14.1% then −8.7%; agricultural workers +9.5% (the title changed) then −6.8%. The page stops the build when one of these no longer holds. tests/hc-patients.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C14",
+      "page": "/health-centers/patients/",
+      "text": "The upright line marks 2024, when HRSA added “Migratory and Seasonal” to the title of the line on agricultural workers. In 2023, “Dependents” in that title had become “Family Members”.",
+      "source": "src/data/health-centers/records/lines.csv (Table 4 line 16)",
+      "check": "2022: “Total Agricultural Workers or Dependents”. 2023: “Total Agricultural Workers or Their Family Members”. 2024 and 2025: “Total Migratory and Seasonal Agricultural Workers or Their Family Members”. The test reads all four. charts.csv gives both years."
+    },
+    {
+      "id": "C15",
+      "page": "/health-centers/patients/",
+      "text": "Each chart follows the health centers whose count was printed in all four years, so its totals are a little smaller than those in the table above.",
+      "source": "src/lib/hc-patients.ts (series); /data/health-centers/patients/charts.csv",
+      "check": "The years are 2022 to 2025. Health centers: 1,353, 890, 1,331, 1,348, 1,241 and 892, each fewer than in the table. tests/hc-patients.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C16",
+      "page": "/health-centers/patients/",
+      "text": "Children with no insurance Not compared +4.3% +14.1% −8.7%",
+      "source": "src/lib/hc-patients.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 4 line 7 column a)",
+      "check": "One row of the year table, standing for all 32: each pair of years at its own same health centers. tests/hc-patients.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C17",
+      "page": "/health-centers/patients/",
+      "text": "“Not compared” means HRSA’s title for the group was different in one of the two years, or that ages were not taken the same way.",
+      "source": "src/lib/hc-patients.ts (LINES, from); src/data/health-centers/records/lines.csv",
+      "check": "A line starts in the first year with the title it has now; lines by age start in 2022."
+    },
+    {
+      "id": "C18",
+      "page": "/health-centers/patients/",
+      "text": "HRSA asks for the main medical insurance a patient had at the last visit of the year.",
+      "source": "HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201, Table 4",
+      "check": "The manual: report the primary medical insurance patients had at the time of their last visit, whether or not it was billed."
+    },
+    {
+      "id": "C19",
+      "page": "/health-centers/patients/",
+      "text": "At the 1,276 health centers with both counts of uninsured patients, 26,707,265 patients had insurance in 2025, against 26,129,223 in 2024. 5,600,510 had none, against 5,817,611.",
+      "source": "src/lib/hc-patients.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 3B line 8 column d; Table 4 line 7)",
+      "check": "All patients less the two cells of line 7. The form has no line for unknown insurance, so a patient not on line 7 is on one of the insurance lines. tests/hc-patients.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C20",
+      "page": "/health-centers/patients/",
+      "text": "The fall in uninsured patients followed a rise. From 2023 to 2025, adults with no insurance were about level, at +0.1%, and children with none rose 4.0%.",
+      "source": "src/lib/hc-patients.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 4 line 7)",
+      "check": "Adults 4,574,652 to 4,577,080; children 1,013,275 to 1,054,186 at 1,268 health centers. From 2023 to 2024 they rose 2.6% and 14.1%. tests/hc-patients.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C21",
+      "page": "/health-centers/patients/",
+      "text": "Adults with both Medicare and Medicaid count as Medicare. They rose 9.2%, so some of the rise in Medicare is patients who have Medicaid too.",
+      "source": "src/lib/hc-patients.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 4 lines 9 and 9a, column b); HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201",
+      "check": "The manual: patients with both go on line 9 and line 9a and not on Medicaid. Line 9a: 1,378,320 to 1,505,067 at 1,302 health centers, 126,747 more, against 193,255 more on line 9. tests/hc-patients.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C22",
+      "page": "/health-centers/patients/",
+      "text": "A plan bought on the Affordable Care Act marketplace usually counts as private insurance.",
+      "source": "HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201, Table 4",
+      "check": "The manual puts insurance bought through the federal or state exchanges on line 11, private. The exception, plans a state buys with Medicaid money, goes on the Medicaid line when it can be told apart, hence “usually”."
+    },
+    {
+      "id": "C23",
+      "page": "/health-centers/patients/",
+      "text": "The rules are in HRSA’s 2025 reporting manual, as filed with the White House budget office, under Table 4.",
+      "source": "HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201",
+      "check": "The copy ClinX read is the one HRSA filed for review of the form with the Office of Management and Budget, on that office’s site."
+    },
+    {
+      "id": "C24",
+      "page": "/health-centers/patients/",
+      "text": "451 health centers reported fewer in 2025, 417 reported more, and 154 reported the same number, 141 of them 0 in both years.",
+      "source": "src/lib/hc-patients.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 4 line 16)",
+      "check": "451 + 417 + 154 = 1,022. The files give the 141 and the other 13 in two columns. tests/hc-patients.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C25",
+      "page": "/health-centers/patients/",
+      "text": "the line counts migratory and seasonal farm workers, their family members, and former migratory workers who stopped because of age or disability. The farm work must have been a person’s main job at some time in the 24 months before the last visit.",
+      "source": "HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201, Table 4, lines 14 to 16",
+      "check": "The manual’s instructions for lines 14, 15 and 16, in plain words: principal employment in agriculture within 24 months of the last visit, family members who use the center, and aged and disabled former migratory workers."
+    },
+    {
+      "id": "C26",
+      "page": "/health-centers/patients/",
+      "text": "A few health centers make up most of it. Without the one that moved the most, the fall is 4.9%. Without the ten that moved the most, it is 1.5%.",
+      "source": "src/lib/hc-patients.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 4 line 16)",
+      "check": "withoutMost(): the ten with the largest change, up or down. Their part of the net fall is 63,570 of 75,036 (85%). patientsHeadline() stops the build if it is half or less. tests/hc-patients.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C27",
+      "page": "/health-centers/patients/",
+      "text": "333 of the 1,355 health centers are left out, 273 of them because HRSA withheld a count.",
+      "source": "src/lib/hc-patients.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 4 line 16)",
+      "check": "1,355 less 1,022 = 333. 273 have a withheld count in at least one of the two years; the other 60 have a blank and no withheld count."
+    },
+    {
+      "id": "C28",
+      "page": "/health-centers/patients/",
+      "text": "From 2023 to 2024 the count went from 1,005,131 to 1,100,479. HRSA added the words “Migratory and Seasonal” to the title in 2024, so the two years may not count quite the same people.",
+      "source": "src/lib/hc-patients.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 4 line 16); src/data/health-centers/records/lines.csv",
+      "check": "agriculturalBefore(): 1,007 health centers with a printed count in both. Said with the caution on the title, and in no table. tests/hc-patients.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C29",
+      "page": "/health-centers/patients/",
+      "text": "At health centers with a count in both 2023 and 2025, there were 1.7% more in 2025, with the same caution about the title.",
+      "source": "src/lib/hc-patients.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 4 line 16)",
+      "check": "990 health centers, 1,004,030 to 1,021,219. tests/hc-patients.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C30",
+      "page": "/health-centers/patients/",
+      "text": "16 states are large enough to compare. The count fell in 11, rose in 4 and stayed level in 1. California had 51% of the patients counted here in 2024, and 66% of the fall.",
+      "source": "src/lib/hc-patients.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 4 line 16)",
+      "check": "statesOn(): all 16 with at least 10 health centers and 10,000 of these patients in each year, the 12 shown and the 4 not shown, by the change as it is printed. South Carolina, 10,664 to 10,662, prints 0.0% and is level. California 565,472 of 1,101,417 (51.3%), and 49,359 of 75,036 (65.8%). tests/hc-patients.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C31",
+      "page": "/health-centers/patients/",
+      "text": "It leaves out 4 of the 16 states. In those, the count fell in 3 and rose in 1.",
+      "source": "src/lib/hc-patients.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 4 line 16); src/lib/hc-patients.ts (STATE_RULE, statesOn)",
+      "check": "The four do not pass the second or the third condition of the rule. No state is named. tests/hc-patients.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C32",
+      "page": "/health-centers/patients/",
+      "text": "California −8.7% 565,472 516,113 57 69 fell −4.9%",
+      "source": "src/lib/hc-patients.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 4 line 16)",
+      "check": "One row of the table, standing for all twelve. 141 health centers. The last figure is the change without the largest mover in the state. tests/hc-patients.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C33",
+      "page": "/health-centers/patients/",
+      "text": "Patients with no race reported rose 6.7%. Those with no ethnicity reported rose 16.2%.",
+      "source": "src/lib/hc-patients.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 3B line 7 column d; line 8 column c)",
+      "check": "5,733,151 to 6,116,872 at 1,324 health centers; 1,670,694 to 1,940,806 at 1,200. tests/hc-patients.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C34",
+      "page": "/health-centers/patients/",
+      "text": "Patients of more than one race fell by 40,722, for example, while those with no race reported rose by 383,721.",
+      "source": "src/lib/hc-patients.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 3B lines 6 and 7 column d)",
+      "check": "825,345 less 784,623; 6,116,872 less 5,733,151. The two lines are counted at 1,189 and 1,324 health centers. tests/hc-patients.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C35",
+      "page": "/health-centers/patients/",
+      "text": "Patients whose income was not known fell 2.9%, and 0.3% without the five health centers that moved the most. Part of the 3.5% rise at or under the poverty line may be incomes that went unrecorded a year earlier.",
+      "source": "src/lib/hc-patients.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 4 lines 1 and 5)",
+      "check": "10,456,810 to 10,152,637 at 1,324 health centers, and 10,053,055 to 10,019,272 without five; 14,775,004 to 15,293,258 at 1,352. That part of the rise may be better records is ClinX’s caution. tests/hc-patients.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C36",
+      "page": "/health-centers/patients/",
+      "text": "43 states and territories have at least 10 health centers and 10,000 adults with private insurance. That count rose in 37 and fell in 6. 30 have that many children with no insurance. That count fell in 23 and rose in 7.",
+      "source": "src/lib/hc-patients.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 4 lines 11 and 7); src/lib/hc-patients.ts (statesOn)",
+      "check": "Every state large enough in both years, shown in the table or not. tests/hc-patients.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C37",
+      "page": "/health-centers/patients/",
+      "text": "Tennessee −1.3% −0.1% without +3.3% +3.8% +1.8% without +0.9% −1.2% without −7.1% −0.6% without −13.4% −5.0% without",
+      "source": "src/lib/hc-patients.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 3B line 8; Table 3A lines 34 to 38; Table 4 lines 7, 8 and 11); /data/health-centers/patients/states.csv",
+      "check": "One row of the table, standing for all 43. The second figure stands where one health center moved at least half as much as the state. tests/hc-patients.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C38",
+      "page": "/health-centers/patients/",
+      "text": "Where one health center moved at least half as much as the whole state, a second figure gives the change without it. “Not shown” means the figure did not pass the three conditions under the table. It does not mean no change.",
+      "source": "src/lib/hc-patients.ts (Pair.leans, STATE_RULE, patientStates)",
+      "check": "leans: twice the largest move is at least the net change. A state and line with no pair prints Not shown. The three conditions are the next row."
+    },
+    {
+      "id": "C39",
+      "page": "/health-centers/patients/",
+      "text": "At least 10 health centers are counted, with at least 10,000 patients in the group in each of the two years. No health center has more than half of the patients in either year. The number of health centers in the state with a withheld count is not exactly one in either year.",
+      "source": "src/lib/hc-patients.ts (STATE_RULE, patientStates)",
+      "check": "The three conditions as the loader applies them. tests/hc-patients.test.ts applies them a second time to every state and group, with its own code."
+    },
+    {
+      "id": "C40",
+      "page": "/health-centers/patients/",
+      "text": "So a state is left out for its size or for what HRSA withheld, never for which way a count moved or how far. For adults with private insurance that leaves out 5 of the 43 states, where the count rose in 3 and fell in 2. For children with no insurance it leaves out 12 of 30, where it fell in 8 and rose in 4.",
+      "source": "src/lib/hc-patients.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 4 lines 11 and 7); src/lib/hc-patients.ts (statesOn)",
+      "check": "None of the three conditions reads the change. The size is asked of both years, so that a state that fell below 10,000 and one that rose past it are treated alike. tests/hc-patients.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C41",
+      "page": "/health-centers/patients/",
+      "text": "One health center moved at least half as much as the whole state in 108 of the 216 figures here. The states file gives every change again without the one that moved the most.",
+      "source": "src/lib/hc-patients.ts (Pair.leans, statesCsv); /data/health-centers/patients/states.csv",
+      "check": "216 figures in six columns. The file has the column change_percent_without_the_one_that_moved_most. tests/hc-patients.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C42",
+      "page": "/health-centers/patients/",
+      "text": "Whether anyone stopped getting care. The reports count patients each year and do not follow a person.",
+      "source": "HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201",
+      "check": "A report is a set of totals for a calendar year. It holds no person and no link from one year to the next."
+    },
+    {
+      "id": "C43",
+      "page": "/health-centers/patients/",
+      "text": "Whether a health center ran the same clinics in both years. One that opened, closed, took over or gave up sites is still counted as the same health center.",
+      "source": "src/lib/hc-patients.ts (reports), from src/data/health-centers/records/centers/*.json; src/data/health-centers/records/health-centers.csv",
+      "check": "A health center is matched from year to year by its own number in HRSA’s file. Its list of sites plays no part."
+    },
+    {
+      "id": "C44",
+      "page": "/health-centers/patients/",
+      "text": "1,355 health centers filed for both 2024 and 2025. 4 filed only for 2024 and 1 only for 2025, and those 5 are not in the comparison of the two years.",
+      "source": "src/lib/hc-patients.ts (onlyOneYear), from src/data/health-centers/records/centers/*.json",
+      "check": "1,359 reports for 2024 and 1,356 for 2025. tests/hc-patients.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C45",
+      "page": "/health-centers/patients/",
+      "text": "HRSA withholds counts of 1 to 15 patients and a few whole tables. A withheld count or a blank in either year leaves the health center out of that group in both. ClinX does not guess the missing number, and a blank is not a 0.",
+      "source": "src/lib/hc-records.ts (MARKS); src/lib/hc-patients.ts (reports, compare)",
+      "check": "The marks are HRSA’s own, as the records pages explain them. A cell counts only when it holds digits; 0 is a printed count."
+    },
+    {
+      "id": "C46",
+      "page": "/health-centers/patients/",
+      "text": "From 2021 to 2022, patients under 1 fell from 608,895 to 463,781, while those aged 1 went from 422,779 to 423,057. That points to a different day for taking a patient’s age, not to fewer babies.",
+      "source": "src/lib/hc-patients.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 3A lines 1 and 2, columns a and b)",
+      "check": "At the health centers with all four cells of a line printed in the two years. The cause is ClinX’s reading of the two figures, and is said as such. The loader stops the build when the figures no longer look like that. tests/hc-patients.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C47",
+      "page": "/health-centers/patients/",
+      "text": "“Black/African American” became “Black or African American” in 2024. “Total Homeless” became “Total Homeless Population” in 2025.",
+      "source": "src/data/health-centers/records/lines.csv (Table 3B line 3; Table 4 line 23)",
+      "check": "HRSA’s titles, without the note “All health centers report this line”. The test reads both from the file."
+    },
+    {
+      "id": "C48",
+      "page": "/health-centers/patients/",
+      "text": "The title of the total for agricultural workers did not change in 2025. The titles of its two parts, which only health centers with farmworker grants fill in, gained the words “or Their Family Members”.",
+      "source": "src/data/health-centers/records/lines.csv (Table 4 lines 14, 15 and 16)",
+      "check": "Lines 14 and 15 say “330g awardees only”, the grants for migratory and seasonal farm workers. The test compares the titles of 2024 and 2025."
+    },
+    {
+      "id": "C49",
+      "page": "/health-centers/patients/",
+      "text": "Two groups are left out because their titles in HRSA’s file changed in 2025. “Patients Best Served in a Language Other than English” became “Patients with Limited English Proficiency”. “Total Patients Served at a Health Center Located In or Immediately Accessible to a Public Housing Site” became “Total Residents of Public Housing”.",
+      "source": "src/data/health-centers/records/lines.csv (Table 3B line 12; Table 4 line 26)",
+      "check": "Read from HRSA’s titles at build time, without the note at the end and the footnote number."
+    },
+    {
+      "id": "C50",
+      "page": "/health-centers/patients/",
+      "text": "HRSA’s 2025 manual still describes both in the old way. It counts every patient of a site in or next to public housing, for example, whether or not they live there. So the counts may well be comparable. ClinX leaves them out because it compares only lines whose titles kept their meaning.",
+      "source": "HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201, Table 3B line 12; Table 4 line 26",
+      "check": "The manual’s section on line 12 keeps the old heading and asks for the same patients. On line 26 it asks for all patients of a site located in or immediately accessible to public housing, whether or not they are residents."
+    },
+    {
+      "id": "C51",
+      "page": "/health-centers/patients/",
+      "text": "HRSA’s manual for 2025 lists no key changes to its tables on age, insurance, income and these other groups. For the table on race and ethnicity it lists only questions that were dropped.",
+      "source": "HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201",
+      "check": "Tables 3A and 4: “There are no key changes to this table.” Table 3B: lines 13 to 26 are no longer reported."
+    },
+    {
+      "id": "C52",
+      "page": "/health-centers/patients/",
+      "text": "HRSA counts a patient as without a home if that was so at any time in the year. The count includes people in transitional or supportive housing, people staying with others for a time, and some who found a home in the last 12 months. The count of veterans has only patients who said they served.",
+      "source": "HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201, Table 4, lines 23 and 25",
+      "check": "Line 23: patients known to have experienced homelessness at the time of any service in the year. Lines 17 to 22 name transitional housing, permanent supportive housing, doubling up, and people housed when first seen who were without a home in the previous 12 months. Line 25: only those who affirmatively say they served."
+    },
+    {
+      "id": "C53",
+      "page": "/health-centers/patients/",
+      "text": "ClinX’s record pages show one health center’s years one at a time and calculate no change. This page does calculate it, for many health centers together and only for unchanged lines.",
+      "source": "src/components/hc/RecordsCenterPage.astro; src/lib/hc-patients.ts",
+      "check": "The record pages print the same promise. This page prints totals of many health centers and names none."
+    },
+    {
+      "id": "C54",
+      "page": "/health-centers/patients/",
+      "text": "ClinX is built by Will Berchtold, who works at a community health center and makes ReferralFinderX, a directory for referral teams.",
+      "source": "/about/",
+      "check": "The same words as on the other health center pages."
+    },
+    {
+      "id": "C55",
+      "page": "/health-centers/patients/",
+      "text": "No file lists health centers. A state’s row with no figures did not pass the three conditions above.",
+      "source": "/data/health-centers/patients/national.csv, states.csv and charts.csv",
+      "check": "national.csv has 102 rows, states.csv 59 × 32 and charts.csv 6. The test looks for every health center’s name in the three files and finds none."
+    }
+  ]
+}

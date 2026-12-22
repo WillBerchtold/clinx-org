@@ -1,0 +1,1055 @@
+/*
+  The working tool (KTool, KToolStep, KDrop, KPromises; STANDARD.md): a surface where a person puts
+  something in, sees it worked on in the page, and takes something away.
+
+  The rules of kit.css hold here: spacing, corners and colours are tokens, and a parent's gap sets
+  the distance between two blocks. The first half is what a page composes. The second half is what
+  a tool's script draws inside the surface: the file it was given, counts, a verdict, a problem,
+  what there is to take away. A tool's own sheet holds only what that one tool draws.
+*/
+
+/* ---------- The head of a tool's page: short, so the surface is on the first screen ---------- */
+
+.k-type-tool.is-wide .k-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+  grid-template-areas:
+    'trail trail'
+    'title reader'
+    'why promises';
+  align-items: end;
+  gap: var(--s3) var(--s7);
+}
+.k-type-tool.is-wide .k-head .kicker {
+  grid-area: trail;
+}
+.k-type-tool.is-wide .k-head h1 {
+  grid-area: title;
+  font-size: clamp(2rem, 3.6vw, 2.75rem);
+}
+.k-type-tool.is-wide .k-why {
+  grid-area: why;
+  align-self: start;
+}
+.k-type-tool.is-wide .k-reader {
+  grid-area: reader;
+  font-size: var(--text-sm);
+}
+.k-type-tool.is-wide .k-promises {
+  grid-area: promises;
+  align-self: start;
+  flex-direction: column;
+}
+@media (max-width: 56rem) {
+  .k-type-tool.is-wide .k-head {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'trail'
+      'title'
+      'why'
+      'reader'
+      'promises';
+  }
+  .k-type-tool.is-wide .k-promises {
+    flex-direction: row;
+  }
+}
+
+/* ---------- The promises under a tool's head ---------- */
+
+.k-promises {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s5);
+  padding: 0;
+  list-style: none;
+  font-weight: 600;
+  font-size: var(--text-sm);
+}
+.k-promises li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+}
+.k-promises svg {
+  flex: none;
+  color: var(--ok);
+}
+
+/* ---------- The surface ---------- */
+
+.k-tool-sprite {
+  position: absolute;
+}
+.k-tool [hidden],
+.k-tool[hidden],
+.cc-off[hidden] {
+  display: none !important;
+}
+/* The line a reader with scripts off gets in place of the surface. */
+.k-page .cc-off {
+  max-width: var(--measure);
+  padding: var(--s4) var(--s5);
+}
+.k-tool {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+
+/* The rail: the steps on the left, and on the right the lines the page keeps true while it works. */
+.k-tool-rail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s1) var(--s5);
+  padding: var(--s2) var(--s5);
+  border-bottom: 1px solid var(--line);
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  background: var(--bg);
+}
+.k-tool-steps {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: 0;
+  list-style: none;
+}
+.k-tool-steps li {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+/* The line that joins one step to the next. */
+.k-tool-steps li + li::before {
+  content: '';
+  width: var(--s4);
+  height: 1px;
+  background: var(--tick);
+}
+.k-tool-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  height: var(--control);
+  padding: 0 var(--s2) 0 0;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--muted);
+  font: 600 var(--text-sm) / 1.2 var(--body);
+  text-align: left;
+  cursor: pointer;
+}
+.k-tool-stepper:disabled {
+  cursor: default;
+}
+.k-tool-num {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid var(--choice-edge);
+  border-radius: var(--r-xs);
+  background: var(--surface);
+  color: var(--muted);
+  font: 700 var(--text-sm) / 1 var(--body);
+  font-variant-numeric: tabular-nums;
+}
+.k-tool-num svg {
+  display: none;
+}
+.k-tool-stepper.is-current {
+  color: var(--ink);
+  font-weight: 700;
+}
+.k-tool-stepper.is-current .k-tool-num {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--bg);
+}
+.k-tool-stepper.is-done {
+  color: var(--ink);
+}
+.k-tool-stepper.is-done .k-tool-num {
+  border-color: var(--accent);
+  background: var(--accent-wash);
+  color: var(--accent);
+}
+.k-tool-stepper.is-done .k-tool-num span {
+  display: none;
+}
+.k-tool-stepper.is-done .k-tool-num svg {
+  display: block;
+}
+.k-tool-stepper.is-done:hover .k-tool-step-name {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.k-tool-step-say {
+  display: flex;
+  flex-direction: column;
+}
+/* "Step 1" is read out; the number in its square says it to the eye. */
+.k-tool-step-count {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.k-tool-step-name {
+  white-space: nowrap;
+}
+/* On a phone the steps are their numbers, and this line names the one in play. */
+.k-tool-where {
+  display: none;
+}
+.k-tool-lines {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1) var(--s5);
+  min-width: 0;
+}
+/* `cc-wire`, `cc-off` and `cc-read` are older names that the tests of one tool and the scripts
+   that make the saved copies still find these parts by. They are drawn as the kit's. */
+.k-tool-wire,
+.cc-wire {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  color: var(--muted);
+  font-weight: 600;
+  font-size: var(--text-xs);
+  line-height: 1.4;
+}
+/* A square mark: the line is true while it is green. */
+.k-tool-dot {
+  flex: none;
+  width: var(--s2);
+  height: var(--s2);
+  background: var(--ok);
+}
+.k-tool-wire.is-counting,
+.cc-wire.is-counting {
+  color: var(--ink);
+}
+.k-tool-wire.is-warn .k-tool-dot,
+.cc-wire.is-warn .k-tool-dot {
+  background: var(--warn);
+}
+
+/* The body: one step at a time. */
+.k-tool-body {
+  padding: var(--s5);
+}
+.k-tool-step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s5);
+  min-width: 0;
+}
+.k-tool-step-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+.k-tool-step-head h2 {
+  font-size: var(--text-lg);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.k-tool-step-head h2:focus {
+  outline: none;
+}
+.k-tool-step-head p {
+  max-width: var(--measure);
+  color: var(--muted);
+}
+.k-tool-step.is-quiet > .k-tool-step-head {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The bar along the bottom: back, where things stand, and the next step. */
+.k-tool-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s4);
+  padding: var(--s3) var(--s5);
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 var(--r-lg) var(--r-lg);
+  background: var(--surface);
+}
+/* The keyboard: a control that takes the focus is scrolled clear of the bar. */
+html:has(.k-tool-foot:not([hidden])) {
+  scroll-padding-bottom: calc(var(--s8) + var(--s5));
+}
+/* On the first step, before there is anything to go on with, the bar rests at the end of the step, so it covers none of it. */
+.k-tool-foot:not(:has(.k-tool-back:not([hidden]))):has(.k-tool-next:disabled) {
+  position: static;
+}
+/* In a very short window, a page enlarged to 400% for one, the bar would take half the height, so it rests at the end of the step. */
+@media (max-height: 30rem) {
+  .k-tool-foot {
+    position: static;
+  }
+  html:has(.k-tool-foot:not([hidden])) {
+    scroll-padding-bottom: 0;
+  }
+}
+.k-tool-foot .btn {
+  white-space: nowrap;
+}
+.k-tool-foot .btn:hover {
+  transform: none;
+}
+.k-tool-back {
+  grid-column: 1;
+  justify-self: start;
+}
+.k-tool-next {
+  grid-column: 3;
+  justify-self: end;
+}
+.k-tool-tally {
+  grid-column: 2;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: var(--text-sm);
+  text-align: center;
+}
+.k-tool-tally.is-problem {
+  color: var(--warn);
+}
+.k-tool .btn.is-done {
+  box-shadow: inset 0 0 0 2px var(--ok);
+}
+
+/* ---------- Where a file goes in (KDrop) ---------- */
+
+.k-drop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s3) var(--s5);
+  min-height: 11rem;
+  align-content: center;
+  padding: var(--s6) var(--s5);
+  border: 1px dashed var(--choice-edge);
+  border-radius: var(--r-md);
+  background: var(--bg);
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
+}
+.k-drop.is-over {
+  border-style: solid;
+  border-color: var(--accent);
+  background: var(--accent-wash);
+}
+.k-drop.is-busy {
+  opacity: 0.6;
+  pointer-events: none;
+}
+.k-drop-say {
+  font: 700 clamp(1.375rem, 2.4vw, 1.75rem) / 1.15 var(--display);
+  letter-spacing: -0.02em;
+}
+.k-drop-do {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3);
+}
+/* The browser's own file control lies over its label, so it is clicked and focused as itself. */
+.k-drop-pick {
+  position: relative;
+  display: inline-flex;
+}
+.k-drop-pick input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.k-drop-pick input::file-selector-button {
+  cursor: pointer;
+}
+.k-drop-pick input:focus-visible + label {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.k-drop-pick input:disabled {
+  cursor: not-allowed;
+}
+.k-drop-pick input:disabled + label {
+  opacity: 0.45;
+}
+.k-drop-help {
+  grid-column: 1 / -1;
+  max-width: var(--measure);
+  color: var(--muted);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
+/* ---------- What a tool's script draws: small parts ---------- */
+
+.k-tool-badge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--control);
+  height: var(--control);
+  border-radius: var(--r-sm);
+  background: var(--accent-wash);
+  color: var(--accent);
+}
+.k-tool-chip {
+  display: inline-block;
+  margin-left: var(--s2);
+  padding: 0 var(--s2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xs);
+  background: var(--surface);
+  color: var(--muted);
+  font: 600 var(--text-xs) / 1.6 var(--body);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+/* A button that reads as a link: a second way, beside the main one. */
+.k-tool-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: 600 var(--text-sm) / 1.3 var(--body);
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.k-tool-link:hover {
+  color: var(--ink);
+}
+.k-tool-count {
+  flex: none;
+  min-width: var(--s6);
+  padding: 0 var(--s2);
+  border-radius: var(--r-xs);
+  background: var(--surface-2);
+  font-weight: 700;
+  font-size: var(--text-xs);
+  line-height: 1.7;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* ---------- A problem, and work under way ---------- */
+
+.k-tool-problem {
+  max-width: 60rem;
+  padding: var(--s3) var(--s4);
+  border-left: 4px solid var(--warn);
+  border-radius: var(--r-xs);
+  background: var(--warn-wash);
+  color: var(--warn);
+  font-weight: 600;
+}
+.k-tool-working {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s3);
+  padding: var(--s6) 0;
+  color: var(--muted);
+}
+.k-tool-working progress {
+  width: min(100%, 22rem);
+  height: var(--s2);
+  accent-color: var(--accent);
+}
+
+/* ---------- The file the tool was given, and its counts ---------- */
+
+.k-tool-loaded {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s5);
+  max-width: 60rem;
+}
+.k-tool-file {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  padding: var(--s3) 0;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+.k-tool-file-say {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--s1);
+  min-width: 0;
+}
+.k-tool-file-say strong {
+  overflow: hidden;
+  font: 700 var(--text-lg) / 1.25 var(--display);
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Counts: a label over its figure, in columns ruled apart. No boxes. */
+.k-tool-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-bottom: 1px solid var(--line);
+}
+.k-tool-stats div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  padding: 0 var(--s4) var(--s4);
+  border-left: 1px solid var(--line);
+}
+.k-tool-stats div:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+.k-tool-stats dt {
+  color: var(--muted);
+  font-weight: 600;
+  font-size: var(--text-xs);
+  line-height: 1.3;
+}
+.k-tool-stats dd {
+  margin: 0;
+  font: 700 clamp(1.5rem, 3vw, 2rem) / 1.1 var(--display);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.k-tool-stat-note {
+  display: block;
+  min-height: 1.3em;
+  margin-top: var(--s1);
+  color: var(--muted);
+  font: 600 var(--text-xs) / 1.3 var(--body);
+  letter-spacing: 0;
+}
+.k-tool-pre {
+  max-height: 22rem;
+  margin: 0;
+  padding: var(--s4);
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--bg);
+  font: 400 var(--text-xs) / 1.55 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Sheets on the left, one sheet's work on the right ---------- */
+
+.k-tool-chooser {
+  display: grid;
+  grid-template-columns: minmax(12rem, 15rem) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--s5);
+}
+.k-tool-sheets {
+  position: sticky;
+  top: var(--s4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  min-width: 0;
+}
+.k-tool-sheets h3 {
+  color: var(--muted);
+  font: 600 var(--text-xs) / 1.4 var(--body);
+}
+.k-tool-sheets ul {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border-top: 1px solid var(--ink);
+  list-style: none;
+}
+.k-tool-sheets li {
+  border-bottom: 1px solid var(--line);
+}
+.k-tool-sheet-tab {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--s1);
+  width: 100%;
+  min-height: var(--control);
+  padding: var(--s2) var(--s3);
+  border: 0;
+  border-left: 4px solid transparent;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.k-tool-sheet-tab:hover {
+  background: var(--surface-2);
+}
+.k-tool-sheet-tab[aria-current] {
+  border-left-color: var(--accent);
+  background: var(--accent-wash);
+}
+.k-tool-sheet-name {
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* One sheet: ruled, not boxed, so the surface holds no box inside a box. */
+.k-tool-sheet {
+  min-width: 0;
+}
+.k-tool-sheet-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  padding: var(--s3) 0 var(--s4);
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+
+/* ---------- The result: a verdict, what to take away, detail to open ---------- */
+
+.k-tool-result {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s5);
+  max-width: 60rem;
+}
+.k-tool-verdict {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  padding: var(--s4);
+  border-left: 4px solid var(--ok);
+  border-radius: var(--r-xs);
+  background: color-mix(in srgb, var(--ok) 9%, var(--surface));
+}
+.k-tool-verdict .k-tool-badge {
+  background: var(--ok);
+  color: var(--surface);
+}
+.k-tool-verdict strong {
+  display: block;
+  font: 700 var(--text-lg) / 1.25 var(--display);
+  letter-spacing: -0.01em;
+}
+.k-tool-verdict p {
+  font-size: var(--text-sm);
+}
+.k-tool-verdict.is-warn {
+  border-left-color: var(--warn);
+  background: var(--warn-wash);
+}
+.k-tool-verdict.is-warn .k-tool-badge {
+  background: var(--warn);
+}
+/* Two or three things to take away: a choice among a few, so each is a card. */
+.k-tool-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--s4);
+}
+.k-tool-action {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s2);
+  padding: var(--s5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--bg);
+}
+.k-tool-action.is-main {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.k-tool-action.is-private {
+  border-color: var(--warn);
+  background: var(--warn-wash);
+}
+.k-tool-action.is-private .label {
+  color: var(--warn);
+}
+.k-tool-action strong {
+  font: 700 var(--text-lg) / 1.25 var(--display);
+  overflow-wrap: anywhere;
+}
+.k-tool-action p {
+  margin-bottom: var(--s3);
+}
+.k-tool-action .btn {
+  margin-top: auto;
+}
+@media (min-width: 60rem) {
+  .k-tool-actions.has-three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.k-tool-folds {
+  border-bottom: 1px solid var(--line);
+}
+.k-tool-fold {
+  border-top: 1px solid var(--line);
+}
+.k-tool-fold summary {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  min-height: var(--control);
+  padding: var(--s2) 0;
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+.k-tool-fold summary::-webkit-details-marker {
+  display: none;
+}
+.k-tool-fold summary > span:first-child {
+  flex: 1;
+}
+.k-tool-fold summary::after {
+  content: '';
+  flex: none;
+  width: var(--s2);
+  height: var(--s2);
+  margin-right: var(--s1);
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: rotate(45deg);
+  transition: transform 0.2s;
+}
+.k-tool-fold[open] summary::after {
+  transform: rotate(-135deg);
+}
+.k-tool-fold summary:hover {
+  color: var(--accent);
+}
+.k-tool-fold-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s3);
+  padding-bottom: var(--s5);
+  font-size: var(--text-sm);
+}
+.k-tool-fold-body > * {
+  max-width: 100%;
+}
+.k-tool-fold-body .k-tool-pre,
+.k-tool-fold-body .k-tool-table {
+  width: 100%;
+}
+/* A small table inside the surface: what the tool found, row by row. */
+.k-tool-table {
+  border-collapse: collapse;
+}
+.k-tool-table th {
+  padding: var(--s2) var(--s3);
+  color: var(--muted);
+  font-weight: 600;
+  font-size: var(--text-xs);
+  text-align: left;
+}
+.k-tool-table td {
+  padding: var(--s2) var(--s3);
+  border-top: 1px solid var(--line);
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.k-tool-table th:first-child,
+.k-tool-table td:first-child {
+  padding-left: 0;
+}
+.k-tool-table .is-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Things to know, inside a step ---------- */
+
+/* Two to four points before the work starts: a number, a name, a sentence. Ruled, no boxes. */
+.k-tool-points {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--s5);
+  padding: 0;
+  list-style: none;
+  counter-reset: k-tool-point;
+}
+.k-tool-points li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  padding-top: var(--s3);
+  border-top: 1px solid var(--ink);
+  counter-increment: k-tool-point;
+}
+.k-tool-points li::before {
+  content: counter(k-tool-point);
+  color: var(--accent);
+  font: 700 var(--text-sm) / 1 var(--body);
+  font-variant-numeric: tabular-nums;
+}
+.k-tool-points h3 {
+  font: 700 var(--text-lg) / 1.2 var(--display);
+  letter-spacing: -0.01em;
+}
+.k-tool-points p {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+/* A short ruled list under a small heading: limits, and what is good to know. */
+.k-tool-limits {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  max-width: 60rem;
+}
+.k-tool-limits h3 {
+  color: var(--muted);
+  font: 600 var(--text-xs) / 1.4 var(--body);
+}
+.k-tool-limits ul {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+.k-tool-limits li {
+  padding: var(--s3) 0;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text-sm);
+}
+
+/* ---------- After the tool ---------- */
+
+/* The link to what was written about the tool, as one ruled row. The copies a person keeps are
+   made from the page by a script that finds this link by its class and leaves it out. */
+.cc-read {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  align-items: center;
+  gap: var(--s1) var(--s5);
+  padding: var(--s4) 0;
+  border-bottom: 1px solid var(--line);
+  color: inherit;
+  text-decoration: none;
+}
+.cc-read > span {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  min-width: 0;
+}
+.cc-read strong {
+  font: 700 var(--text-lg) / 1.2 var(--display);
+  letter-spacing: -0.015em;
+}
+.cc-read .muted {
+  max-width: var(--measure);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+.cc-read svg {
+  flex: none;
+  color: var(--accent);
+  transition: transform 0.2s;
+}
+.cc-read:hover strong {
+  color: var(--accent);
+}
+.cc-read:hover svg {
+  transform: translateX(4px);
+}
+/* A row of a ruled list that is not a link, and a phrase set strong inside its sentence. */
+.k-row-main span strong {
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+/* ---------- Narrow windows ---------- */
+
+@media (max-width: 56rem) {
+  .k-tool-chooser {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .k-tool-sheets {
+    position: static;
+  }
+}
+/* 47rem: from there up the names of four steps fit beside each other (cleaner copy has the longest). */
+@media (max-width: 47rem) {
+  .k-tool-rail {
+    padding: var(--s2) var(--s4);
+  }
+  .k-tool-steps {
+    width: 100%;
+  }
+  .k-tool-steps li + li {
+    flex: 1;
+  }
+  .k-tool-steps li + li::before {
+    flex: 1;
+    width: auto;
+  }
+  /* A number is as wide to the finger as a button, and the first and last stay on the edges of the rail. */
+  .k-tool-stepper {
+    justify-content: center;
+    min-width: var(--control);
+    padding: 0;
+  }
+  .k-tool-steps li:first-child .k-tool-stepper {
+    justify-content: flex-start;
+  }
+  .k-tool-steps li:last-child .k-tool-stepper {
+    justify-content: flex-end;
+  }
+  .k-tool-step-say {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .k-tool-where {
+    display: block;
+    padding: var(--s2) var(--s4);
+    border-bottom: 1px solid var(--line);
+    font-weight: 700;
+    font-size: var(--text-sm);
+  }
+  /* The line above already names the step, so its heading is read out and not shown twice. */
+  .k-tool-where ~ .k-tool-body .k-tool-step-head h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .k-tool-body {
+    padding: var(--s4);
+  }
+  .k-tool-step {
+    gap: var(--s4);
+  }
+  .k-drop {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    padding: var(--s4);
+  }
+  /* A phone has nothing to drop: the buttons come first and take the row. */
+  .k-drop-say {
+    display: none;
+  }
+  .k-drop-do {
+    flex-direction: column;
+  }
+  .k-drop-do .btn,
+  .k-drop-pick {
+    justify-content: center;
+    width: 100%;
+  }
+  .k-tool-file {
+    flex-wrap: wrap;
+    gap: var(--s1) var(--s4);
+  }
+  .k-tool-file-say {
+    flex-basis: 100%;
+  }
+  .k-tool-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: var(--s4);
+  }
+  .k-tool-stats div:nth-child(odd) {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .k-tool-verdict {
+    align-items: flex-start;
+  }
+  .k-tool-foot {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--s2) var(--s3);
+    padding: var(--s3) var(--s4);
+  }
+  .k-tool-tally {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  .k-tool-tally:empty {
+    display: none;
+  }
+  .k-tool-back {
+    grid-column: 1;
+  }
+  .k-tool-next {
+    grid-column: 2;
+    justify-content: center;
+  }
+  /* With no way back shown, the next step takes the row. */
+  .k-tool-foot:not(:has(.k-tool-back:not([hidden]))) .k-tool-next {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+  }
+  .k-tool-foot .btn {
+    padding-inline: var(--s4);
+  }
+}
+
+/* The floating Back to top link would lie over the bar that stays at the foot of the window.
+   The steps move the view themselves, so the link is not shown on a page with that bar. */
+body:has(.k-tool-foot) .to-top {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .k-drop,
+  .k-tool-fold summary::after,
+  .cc-read svg {
+    transition: none;
+  }
+}
+
+/* A fingerprint: 64 characters that wrap inside their column. */
+.k-tool-print {
+  font: 500 var(--text-xs) / 1.6 var(--mono);
+  overflow-wrap: anywhere;
+}

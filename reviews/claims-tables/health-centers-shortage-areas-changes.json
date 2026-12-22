@@ -1,0 +1,550 @@
+{
+  "template": "health-centers/shortage-areas/changes/index",
+  "covers": [
+    "/health-centers/shortage-areas/changes/"
+  ],
+  "pages": [
+    "/health-centers/shortage-areas/changes/"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "HRSA’s file marks 2,453 shortage designations Proposed For Withdrawal.",
+      "source": "src/data/health-centers/areas/proposed.csv, file hpsa",
+      "check": "2,453 rows of the three shortage area files with the status Proposed For Withdrawal in the file of 17 December 2026. tests/hc-area-changes.test.ts counts it a second time from the file of each state in src/data/health-centers/areas/states/."
+    },
+    {
+      "id": "C2",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "They are not withdrawn: HRSA has said that marked areas stay designated until it withdraws them.",
+      "source": "88 FR 42725, 3 July 2023 (govinfo.gov, document 2023-14092); 89 FR 82, 2 January 2024 (govinfo.gov, document 2023-28844)",
+      "check": "“which are proposed for withdrawal but currently remain designated” (2023); “will remain in a designated status until the second Federal Register notice” (2024). The notice of 1 July 2026 does not repeat the words, so the page says “has said”."
+    },
+    {
+      "id": "C3",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "Almost every health center also has a designation of its own, and none of those has the mark.",
+      "source": "src/data/health-centers/area-sites/centers.csv; src/data/health-centers/area-sites/index.json own_designations",
+      "check": "1,527 of 1,530, 99.8%, in all three kinds of care. 0 of the marked rows have the type Federally Qualified Health Center or its look-alike. tests/hc-area-changes.test.ts counts it a second time from the file of each state in src/data/health-centers/areas/states/."
+    },
+    {
+      "id": "C4",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "Medicare’s bonus to physicians depends on the area, and only some kinds of area count.",
+      "source": "Medicare Claims Processing Manual, chapter 12, sections 90.4 to 90.4.2 (cms.gov, clm104c12.pdf)",
+      "check": "The bonus is paid only in geographic areas, for primary care, and for mental health when a psychiatrist gives the care (section 90.4)."
+    },
+    {
+      "id": "C5",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "use this page to see whether their own designation is affected, what a change to the area around them can touch, and which counties have one.",
+      "source": "the page",
+      "check": "Reader named for the kit head; no figure."
+    },
+    {
+      "id": "C6",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "of the 1,530 health centers with a site in HRSA’s list have a shortage designation of their own for primary care, dental health and mental health. None of these is marked Proposed For Withdrawal.",
+      "source": "src/data/health-centers/area-sites/centers.csv own_pc, own_dh, own_mh; index.json own_designations",
+      "check": "1,527 of 1,530 rows have Designated in all three columns; no own designation has the status Proposed For Withdrawal. tests/hc-area-changes.test.ts counts it a second time from the file of each state in src/data/health-centers/areas/states/."
+    },
+    {
+      "id": "C7",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "health centers had their own designation withdrawn in the last 365 days. HRSA lists no site under their old numbers. At 5 of their addresses it now lists a site of another health center.",
+      "source": "src/data/health-centers/area-sites/own-withdrawn.csv sites_in_list, same_address_centers",
+      "check": "14 health centers, 42 designations, withdrawn from 17 December 2025 to 17 December 2026; sites_in_list is 0 for each, by HRSA’s organization number; 5 rows name another health center at the address. tests/hc-area-changes.test.ts counts it a second time from the file of each state in src/data/health-centers/areas/states/."
+    },
+    {
+      "id": "C8",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "counties with a health center site and a withdrawn area still have an area designated for that kind of care. It can cover another part of the county, or only a group of people, and then Medicare’s bonus may not follow.",
+      "source": "/data/health-centers/designations/counties.csv withdrawn_365_days_*, designated_*, made by src/lib/hc-area-changes.ts; Medicare Claims Processing Manual, chapter 12, sections 90.4 to 90.4.2 (cms.gov, clm104c12.pdf)",
+      "check": "322 counties with a site and an area withdrawn in the 365 days; in 320 every kind of care that was withdrawn has an area marked Designated that names the county. The count takes geographic and population areas alike, and the bonus only the first. tests/hc-area-changes.test.ts counts it a second time from the file of each state in src/data/health-centers/areas/states/."
+    },
+    {
+      "id": "C9",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "counties with a site and a marked area have no other area designated for at least one kind of care. HRSA has not said how many marked areas it will withdraw. Areas for a group of people are counted. Health centers’ own designations are not counted here.",
+      "source": "/data/health-centers/designations/counties.csv proposed_*, designated_*, made by src/lib/hc-area-changes.ts; 91 FR 40003, 1 July 2026 (federalregister.gov, document 2026-13309)",
+      "check": "961 counties with a site and a marked area; in 318 at least one kind of care has a marked area and none with the status Designated. The notice says HRSA intends to address the marked areas by 1 July 2027 and gives no number. tests/hc-area-changes.test.ts counts it a second time from the file of each state in src/data/health-centers/areas/states/."
+    },
+    {
+      "id": "C10",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "The law gives it, so it does not depend on the area around the health center.",
+      "source": "42 U.S.C. 254e(a)(1), 2024 edition (govinfo.gov)",
+      "check": "The section designates Federally qualified health centers automatically, with no test of the area around them."
+    },
+    {
+      "id": "C11",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "Federal law says that all Federally qualified health centers that meet its conditions “shall be automatically designated” as having a shortage",
+      "source": "42 U.S.C. 254e(a)(1), 2024 edition (govinfo.gov)",
+      "check": "The words in quotation marks are the section’s. Its condition is the one on fees and on not refusing care for inability to pay."
+    },
+    {
+      "id": "C12",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "says this covers health centers funded under section 330, look-alikes, and tribal and urban Indian clinics. In HRSA’s list it is a line of its own, with its own number and score.",
+      "source": "91 FR 40003, 1 July 2026 (federalregister.gov, document 2026-13309); src/data/health-centers/area-sites/centers.csv",
+      "check": "The notice’s part on facilities designated automatically. The file has one designation for each center and kind of care, with an identifier and a score."
+    },
+    {
+      "id": "C13",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "Three health centers have a site in the list and no designation of their own in it, for any kind of care:",
+      "source": "src/data/health-centers/area-sites/centers.csv",
+      "check": "3 rows with no status in any of the three columns: Kansas Department of Health & Environment, Navarro County and The Harris Center. Names as HRSA writes them."
+    },
+    {
+      "id": "C14",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "A missing mark is not a promise. HRSA withdrew the designations of PUEBLO OF JEMEZ and UNITY HEALTH ON MAIN on",
+      "source": "src/data/health-centers/areas/changes.csv field status; src/data/health-centers/area-sites/own-withdrawn.csv",
+      "check": "Three rows each go from Designated in the file of 16 November 2026 to Withdrawn in the file of 17 December; HRSA’s withdrawn date is 8 December 2026. tests/hc-area-changes.test.ts reads the lines a second time."
+    },
+    {
+      "id": "C15",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "still showed them as Designated.",
+      "source": "src/data/health-centers/areas/changes.csv from_day, before",
+      "check": "The column before says Designated for the six rows, from the file of 16 November 2026."
+    },
+    {
+      "id": "C16",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "HRSA’s notice says that a facility missing from its list can still be designated, and is added when it is identified.",
+      "source": "91 FR 40003, 1 July 2026 (federalregister.gov, document 2026-13309)",
+      "check": "“Absence from this list does not exclude them from HPSA designation; facilities eligible for automatic designation are included in the database when they are identified.”"
+    },
+    {
+      "id": "C17",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "HRSA’s files do not say why. A health center can close, join another or take a new number.",
+      "source": "src/data/health-centers/area-sites/own-withdrawn.csv",
+      "check": "The files have a status and dates and no reason. The second sentence names what can happen and says it of no center in the table."
+    },
+    {
+      "id": "C18",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "of these 14 addresses, HRSA’s list now has a site of another health center. “No health center listed” is about that one address. It does not mean that care there has ended.",
+      "source": "src/data/health-centers/area-sites/own-withdrawn.csv same_address_centers, other_sites_in_city",
+      "check": "5 rows name a health center at the same address: Flagstaff, Bandon, McKees Rocks, Pasadena and Sheboygan. The match is by street address and ZIP Code; Missoula has none at the address and 17 sites in the city."
+    },
+    {
+      "id": "C19",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "The health center whose site HRSA lists at the address of the designation",
+      "source": "src/data/health-centers/area-sites/own-withdrawn.csv same_address_centers; scripts/hc/area-sites.mjs",
+      "check": "The street address, without its suite, and the ZIP Code are the same."
+    },
+    {
+      "id": "C20",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "Health center sites, of any health center, that HRSA lists in the same city",
+      "source": "src/data/health-centers/area-sites/own-withdrawn.csv",
+      "check": "A count of sites with the same city and state in HRSA’s list."
+    },
+    {
+      "id": "C21",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "Its own designation does not bring a health center everything that an area’s does.",
+      "source": "Medicare Claims Processing Manual, chapter 12, sections 90.4 to 90.4.2 (cms.gov, clm104c12.pdf)",
+      "check": "“Medicare incentive payments are available only in geographic HPSAs.”"
+    },
+    {
+      "id": "C22",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "Public and nonprofit clinics in shortage areas can apply for them",
+      "source": "91 FR 40003, 1 July 2026 (federalregister.gov, document 2026-13309)",
+      "check": "“Public or private nonprofit entities are eligible to apply for assignment of National Health Service Corps personnel” in or to these areas."
+    },
+    {
+      "id": "C23",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "Any shortage designation. A health center’s own is one",
+      "source": "91 FR 40003, 1 July 2026 (federalregister.gov, document 2026-13309)",
+      "check": "The notice says it of designated areas, population groups and facilities alike; section 254e counts an automatic designation as one."
+    },
+    {
+      "id": "C24",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "A health center’s own designation is separate from the area’s. A clinic with none of its own needs the area",
+      "source": "42 U.S.C. 254e(a)(1); 91 FR 40003, 1 July 2026 (federalregister.gov, document 2026-13309)",
+      "check": "The section designates the facility itself. A clinic with neither has none to apply with."
+    },
+    {
+      "id": "C25",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "Paid on physicians’ services given in the area",
+      "source": "42 U.S.C. 1395l(m); Medicare Claims Processing Manual, chapter 12, sections 90.4 to 90.4.2 (cms.gov, clm104c12.pdf)",
+      "check": "10 percent on physicians’ services furnished in an area designated under section 254e(a)(1)(A)."
+    },
+    {
+      "id": "C26",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "Only a geographic area: for primary care, or for mental health when a psychiatrist gives the care. A population group, a dental area or a health center’s own designation does not count",
+      "source": "Medicare Claims Processing Manual, chapter 12, sections 90.4 to 90.4.2 (cms.gov, clm104c12.pdf)",
+      "check": "“Medicare incentive payments are available only in geographic HPSAs.” The section leaves dental areas out and pays in a mental health area for psychiatrists only."
+    },
+    {
+      "id": "C27",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "The bonus lasts through 31 December of the year the area is withdrawn",
+      "source": "Medicare Claims Processing Manual, chapter 12, sections 90.4 to 90.4.2 (cms.gov, clm104c12.pdf)",
+      "check": "The section keeps an area that loses its designation eligible through the end of the calendar year."
+    },
+    {
+      "id": "C28",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "For groups with a clinical training site in a shortage area",
+      "source": "91 FR 40003, 1 July 2026 (federalregister.gov, document 2026-13309)",
+      "check": "“Entities with clinical training sites located in HPSAs are eligible to receive priority for certain residency training program grants administered by HRSA.”"
+    },
+    {
+      "id": "C29",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "The notice does not name a kind",
+      "source": "91 FR 40003, 1 July 2026 (federalregister.gov, document 2026-13309)",
+      "check": "The same sentence names no kind of designation."
+    },
+    {
+      "id": "C30",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "The notice does not say",
+      "source": "91 FR 40003, 1 July 2026 (federalregister.gov, document 2026-13309)",
+      "check": "The notice gives no rule for a grant after a withdrawal."
+    },
+    {
+      "id": "C31",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "Medicare pays its 10% bonus to physicians only in a geographic area designated for primary care, or for mental health when a psychiatrist gives the care.",
+      "source": "42 U.S.C. 1395l(m); Medicare Claims Processing Manual, chapter 12, sections 90.4 to 90.4.2 (cms.gov, clm104c12.pdf)",
+      "check": "“Medicare incentive payments are available only in geographic HPSAs.” Psychiatrists are paid it in mental health areas; dental areas are not recognized."
+    },
+    {
+      "id": "C32",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "A geographic area of one of these kinds was withdrawn in 136 counties with a health center site. In 60 of them, no geographic area for that kind of care is designated now.",
+      "source": "/data/health-centers/designations/areas.csv designation_type, withdrawn_on; counties.csv designated_geographic_pc, designated_geographic_mh; src/lib/hc-area-changes.ts bonusCounties()",
+      "check": "169 geographic areas withdrawn in primary care or mental health name 136 counties with a site; in 60, at least one of the withdrawn kinds has 0 geographic areas marked Designated. tests/hc-area-changes.test.ts counts it a second time from the file of each state in src/data/health-centers/areas/states/."
+    },
+    {
+      "id": "C33",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "so the bonus in those areas lasts through 31 December",
+      "source": "src/data/health-centers/areas/recent.csv event_date_iso; Medicare Claims Processing Manual, chapter 12, sections 90.4 to 90.4.2 (cms.gov, clm104c12.pdf)",
+      "check": "All 169 carry 1 July 2026, and all were designated before 2026. Section 90.4.1: services in areas “de-designated throughout the year will continue to be eligible for the HPSA bonus through the end of the calendar year.”"
+    },
+    {
+      "id": "C34",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "marked areas, 699 are geographic and for primary care or mental health, the kinds the bonus is paid in.",
+      "source": "src/data/health-centers/area-sites/areas.csv discipline, kind; Medicare Claims Processing Manual, chapter 12, sections 90.4 to 90.4.2 (cms.gov, clm104c12.pdf)",
+      "check": "2,438 marked areas; 699 of a geographic type in primary care or mental health. tests/hc-area-changes.test.ts counts it a second time from the file of each state in src/data/health-centers/areas/states/."
+    },
+    {
+      "id": "C35",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "a rate of its own for a health center visit",
+      "source": "/health-centers/medicare-medicaid/ and its claims table",
+      "check": "The page gives Medicare’s rate for a health center visit with CMS’s sentence. Whether the bonus reaches a service is left to the reader’s billing staff."
+    },
+    {
+      "id": "C36",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "For a clinic that relies on its area, the mark can count before a withdrawal does.",
+      "source": "83 FR 23470, 21 May 2018 (govinfo.gov, document 2018-10699)",
+      "check": "The next sentence of the page gives the case. The notices of 2016 and 2017 on Corps scholars say “withdrawn or proposed for withdrawal” in the same place."
+    },
+    {
+      "id": "C37",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "that sites “whose withdrawal is being processed” come off the list with priority for Corps scholars. ClinX could not check whether that is still the rule.",
+      "source": "83 FR 23470, 21 May 2018 (govinfo.gov, document 2018-10699)",
+      "check": "“whose HPSA designation has been withdrawn or whose withdrawal is being processed, will be removed from the priority listing.” The same notice says later lists are published on a website of HRSA, which was not read."
+    },
+    {
+      "id": "C38",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "The Corps gives priority to places with the greatest shortage",
+      "source": "42 U.S.C. 254f-1(a)(1), 2024 edition (govinfo.gov)",
+      "check": "The section gives priority to entities that serve areas, groups or facilities with the greatest shortage."
+    },
+    {
+      "id": "C39",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "and HRSA scores each designation. This page does not say which score HRSA uses when a health center has its own designation and also stands in an area with a different score.",
+      "source": "src/data/health-centers/area-sites/centers.csv own_pc_score, own_dh_score, own_mh_score",
+      "check": "Scores are in the file as published. No source read for this page says which one counts, so the page says so."
+    },
+    {
+      "id": "C40",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "Medically underserved areas and populations are another list. The law on health center grants is written around them",
+      "source": "42 U.S.C. 254b(a)(1), 2024 edition (govinfo.gov)",
+      "check": "The section defines a health center as one that serves a medically underserved population."
+    },
+    {
+      "id": "C41",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "HRSA’s file marks 47 of those designations Proposed For Withdrawal. They are not counted here,",
+      "source": "src/data/health-centers/areas/index.json national_counts.designations.mua",
+      "check": "47 with the status Proposed For Withdrawal."
+    },
+    {
+      "id": "C42",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "Proposed For Withdrawal is a status in HRSA’s file, for a designation under review. It is not a withdrawal, and HRSA can lift it.",
+      "source": "91 FR 40003, 1 July 2026 (federalregister.gov, document 2026-13309); src/data/health-centers/areas/changes.csv",
+      "check": "“the state PCOs will be allowed additional time to review and update designations.” One designation, LI-Atlantic Beach, Florida, dental health, went back to Designated."
+    },
+    {
+      "id": "C43",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "one designation went back to Designated and 15 were newly marked.",
+      "source": "src/data/health-centers/areas/changes.csv field status",
+      "check": "Between the files of 16 November and 17 December 2026: 1 row from Proposed For Withdrawal to Designated, 15 rows from Designated to Proposed For Withdrawal. tests/hc-area-changes.test.ts reads the lines a second time."
+    },
+    {
+      "id": "C44",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "Some areas already have another designation for exactly the same places and the same kind of care. Those are counted beside each total.",
+      "source": "src/data/health-centers/area-sites/areas.csv same_area_in_force",
+      "check": "714 of 2,438 marked and 248 of 477 withdrawn. The table gives them by kind of care. tests/hc-area-changes.test.ts adds up the rows of areas.csv again."
+    },
+    {
+      "id": "C45",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "Of the areas marked, those whose exact counties, tracts or towns are also in a designation marked Designated for the same kind of care",
+      "source": "scripts/hc/area-sites.mjs",
+      "check": "The list of parts of the two designations is the same, part for part."
+    },
+    {
+      "id": "C46",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "says its lists include areas “which are proposed for withdrawal but currently remain designated”",
+      "source": "88 FR 42725, 3 July 2023 (govinfo.gov, document 2023-14092)",
+      "check": "The words in quotation marks are the notice’s, from its summary."
+    },
+    {
+      "id": "C47",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "A marked area stays designated until HRSA withdraws it.",
+      "source": "88 FR 42725, 3 July 2023 (govinfo.gov, document 2023-14092); 89 FR 82, 2 January 2024 (govinfo.gov, document 2023-28844)",
+      "check": "The two notices quoted in the same paragraph."
+    },
+    {
+      "id": "C48",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "says that marked areas “will remain in a designated status until the second Federal Register notice” of that year",
+      "source": "89 FR 82, 2 January 2024 (govinfo.gov, document 2023-28844)",
+      "check": "The words in quotation marks are the notice’s, on the two notices it planned for 2024."
+    },
+    {
+      "id": "C49",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "The notice of 2026 does not repeat those words.",
+      "source": "91 FR 40003, 1 July 2026 (federalregister.gov, document 2026-13309)",
+      "check": "Its text was searched for “remain designated” and “designated status”; it says marked areas “will be maintained in a proposed for withdrawal status”."
+    },
+    {
+      "id": "C50",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "HRSA checked its areas against new data in September 2025.",
+      "source": "91 FR 40003, 1 July 2026 (federalregister.gov, document 2026-13309)",
+      "check": "The notice’s September 2025 National Shortage Designation Update."
+    },
+    {
+      "id": "C51",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "says that the ones that did not pass keep the mark while state primary care offices review and update them, and that HRSA intends to address them in the notice it publishes by",
+      "source": "91 FR 40003, 1 July 2026 (federalregister.gov, document 2026-13309)",
+      "check": "“HRSA intends to address those HPSAs with the publication of the FRN on or before July 1, 2027.”"
+    },
+    {
+      "id": "C52",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "Not every mark comes from that check: 538 of the 2,453 were last updated after September 2025.",
+      "source": "src/data/health-centers/areas/proposed.csv last_update_date_iso; changes.csv",
+      "check": "1,915 of the marked rows were last updated in September 2025 and 538 later. 15 got the mark after 16 November 2026. tests/hc-area-changes.test.ts counts it a second time from the file of each state in src/data/health-centers/areas/states/."
+    },
+    {
+      "id": "C53",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "A second notice for 2023 withdrew the designations still marked and not addressed. The 2024 notice withdrew those that no longer met the rules.",
+      "source": "91 FR 40003, 1 July 2026 (federalregister.gov, document 2026-13309)",
+      "check": "“a second FRN in November 2023 that withdrew any HPSA designations not addressed and still in a proposed for withdrawal status. In 2024, HRSA reverted to a once-annual FRN posting that served to withdraw any HPSAs that no longer met criteria for designation.”"
+    },
+    {
+      "id": "C54",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "withdrew those marked after state offices’ actions between 16 October 2024 and 21 September 2025.",
+      "source": "91 FR 40003, 1 July 2026 (federalregister.gov, document 2026-13309)",
+      "check": "“HPSAs that were placed in a proposed for withdrawal status due to state primary care office (PCO) actions between October 16, 2024, and September 21, 2025, will be withdrawn.”"
+    },
+    {
+      "id": "C55",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "areas withdrawn that day, 248 have the same area designated now. What will happen to the ones marked today is not known.",
+      "source": "src/data/health-centers/area-sites/areas.csv same_area_in_force; src/data/health-centers/areas/recent.csv event_date_iso",
+      "check": "477 areas carry 1 July 2026; 248 have a designation with exactly the same parts marked Designated for the same care. tests/hc-area-changes.test.ts counts both again."
+    },
+    {
+      "id": "C56",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "The notice also says that a withdrawal takes effect with the next notice of this kind, and every withdrawn area in the table carries one date,",
+      "source": "91 FR 40003, 1 July 2026 (federalregister.gov, document 2026-13309); src/data/health-centers/areas/recent.csv",
+      "check": "“The effective date of a withdrawal will be the next publication of a notice.” All 477 carry 1 July 2026, the day of the notice. tests/hc-area-changes.test.ts counts it a second time from the file of each state in src/data/health-centers/areas/states/."
+    },
+    {
+      "id": "C57",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "Health centers’ own designations did not follow that calendar: the 14 centers above have withdrawal dates of",
+      "source": "src/data/health-centers/area-sites/own-withdrawn.csv withdrawn_on",
+      "check": "7 April, 20 August and 8 December 2026; none is the day of a notice."
+    },
+    {
+      "id": "C58",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "counties with sites, no area is now designated for the kind of care that was withdrawn:",
+      "source": "/data/health-centers/designations/counties.csv, made by src/lib/hc-area-changes.ts",
+      "check": "2 counties: Madison County, Mississippi, dental health; Utah County, Utah, primary care. tests/hc-area-changes.test.ts counts it a second time from the file of each state in src/data/health-centers/areas/states/."
+    },
+    {
+      "id": "C59",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "designations also include 15 prisons and other facilities. They are not in the table.",
+      "source": "src/data/health-centers/areas/proposed.csv designation_type",
+      "check": "11 correctional facilities and 4 other facilities: 2,453 less 2,438."
+    },
+    {
+      "id": "C60",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "counties that have a health center site, an area has the mark or was withdrawn in the last 365 days. An area can cover part of a county, so your site may stand outside it.",
+      "source": "/data/health-centers/designations/counties.csv, made by src/lib/hc-area-changes.ts",
+      "check": "1,131 counties with one site or more, 961 with a marked area and 322 with a withdrawn one, some with both. tests/hc-area-changes.test.ts counts it a second time from the file of each state in src/data/health-centers/areas/states/."
+    },
+    {
+      "id": "C61",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "A county’s name opens its state’s page, which names each area with its score.",
+      "source": "src/components/hc/AreasStatePage.astro",
+      "check": "Each link goes to /health-centers/shortage-areas/ and the state."
+    },
+    {
+      "id": "C62",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "Health center sites HRSA lists in the county, and the health centers they belong to",
+      "source": "/data/health-centers/designations/counties.csv health_center_sites, health_centers",
+      "check": "Sites and organizations are two counts, and the table shows both."
+    },
+    {
+      "id": "C63",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "Kinds of care in which an area that names the county has the mark and no other one is designated. A health center’s own designation is not counted.",
+      "source": "src/lib/hc-area-changes.ts nothingElse()",
+      "check": "A kind of care with a marked area and none with the status Designated. tests/hc-area-changes.test.ts works it out again."
+    },
+    {
+      "id": "C64",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "The area that stays can be for a group of people or for another part of the county. Medicare’s bonus needs a geographic one",
+      "source": "src/lib/hc-area-changes.ts; Medicare Claims Processing Manual, chapter 12, sections 90.4 to 90.4.2 (cms.gov, clm104c12.pdf)",
+      "check": "The count takes both kinds of area. counties.csv gives the geographic ones apart, in designated_geographic_pc and designated_geographic_mh."
+    },
+    {
+      "id": "C65",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "Whether a site stands inside an area. Of the 2,438 marked areas, 1,136 are made of whole counties. The others name tracts, towns or other parts.",
+      "source": "src/data/health-centers/area-sites/areas.csv whole_counties",
+      "check": "1,136 areas whose every part is a whole county in HRSA’s file."
+    },
+    {
+      "id": "C66",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "Your state’s primary care office reviews these areas and is the place to ask.",
+      "source": "91 FR 40003, 1 July 2026 (federalregister.gov, document 2026-13309)",
+      "check": "The notice gives the review to the state primary care offices."
+    },
+    {
+      "id": "C67",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "What HRSA will decide. A marked area can be updated and kept, replaced by a new one, or withdrawn.",
+      "source": "91 FR 40003, 1 July 2026 (federalregister.gov, document 2026-13309); src/data/health-centers/areas/changes.csv",
+      "check": "The notice lets states update an area; the changes file has one that went back to Designated; the table counts the same area designated anew."
+    },
+    {
+      "id": "C68",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "Why a designation was marked or withdrawn. The files give a status and dates, and no reason.",
+      "source": "HRSA’s files",
+      "check": "No column of the files gives a reason."
+    },
+    {
+      "id": "C69",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "Whether care became easier or harder to find. HRSA’s file gives a ratio of people to providers, not visits or waiting times.",
+      "source": "HRSA’s shortage area files, column HPSA Formal Ratio",
+      "check": "The files have a ratio and a goal for it, and nothing on visits or waiting."
+    },
+    {
+      "id": "C70",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "Whether anyone lost a clinician or a payment. The files hold neither.",
+      "source": "HRSA’s files",
+      "check": "No column on placements or payments."
+    },
+    {
+      "id": "C71",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "Everything is counted from HRSA’s files of",
+      "source": "src/data/health-centers/area-sites/index.json snapshot_day, window_start",
+      "check": "The day of the copy and the day 365 days before it."
+    },
+    {
+      "id": "C72",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "A health center here is an organization with at least one of the 18,434 service sites HRSA lists. The list includes look-alikes, which meet the program’s rules without its grant, so the count is not the one on",
+      "source": "src/data/health-centers/area-sites/index.json sites",
+      "check": "18,434 rows of HRSA’s site file, 1,530 organizations by their number."
+    },
+    {
+      "id": "C73",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "ClinX matches each one to its own designation by the number HRSA gives the organization.",
+      "source": "scripts/hc/area-sites.mjs",
+      "check": "The BHCMIS organization number is in both files."
+    },
+    {
+      "id": "C74",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "An area is a designation of a place, or of a group of people in it, such as people with low incomes. A county counts when HRSA names it in the area’s list of counties.",
+      "source": "scripts/hc/area-sites.mjs",
+      "check": "The geographic and population types of the file, and its list of counties."
+    },
+    {
+      "id": "C75",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "The county list leaves out 691 sites. Most are in Connecticut, where HRSA names many areas by planning region and sites by the older counties. The rest have no county in HRSA’s list.",
+      "source": "src/data/health-centers/area-sites/index.json sites_not_matched_to_a_county",
+      "check": "691: 453 in Connecticut and 238 with no county in the file."
+    },
+    {
+      "id": "C76",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "Two designations have the same area when HRSA lists exactly the same parts for both. One can be for everyone there and the other for people with low incomes. A new area with different borders is not counted as the same, so the true number of replacements can be higher.",
+      "source": "scripts/hc/area-sites.mjs",
+      "check": "The rule as the build code does it, and what it leaves out."
+    },
+    {
+      "id": "C77",
+      "page": "/health-centers/shortage-areas/changes/",
+      "text": "Counted by ClinX from HRSA’s shortage area files and its list of health center sites.",
+      "source": "src/data/health-centers/area-sites/SOURCE.json",
+      "check": "Four files, each with its size and day."
+    }
+  ]
+}

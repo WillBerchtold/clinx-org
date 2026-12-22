@@ -13,13 +13,17 @@ import KSideNav from '../../../components/kit/KSideNav.astro';
 import KTable from '../../../components/kit/KTable.astro';
 import KNoted from '../../../components/kit/KNoted.astro';
 import type { Finding } from '../../../lib/kit';
-import { LAWS_HOME, kindPath, lawsPath } from '../../../lib/laws';
+import { LAWS_HOME, kindPath, lawsPath, type Law } from '../../../lib/laws';
 import { COMPARED_READ_ON, LAWS_COMPARED_PATH, PUBLIC_FORM_LABEL, lawsCompared, type PublicForm } from '../../../lib/laws-compared';
+import { REPORTING_LAWS_PATH } from '../../../lib/reporting-laws';
 import { STATE_REGISTRY, stateName } from '../../../lib/states';
 
 const rows = lawsCompared();
 const day = (iso: string): string => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const readOn = day(COMPARED_READ_ON);
+// The day, or the days, the saved texts were last checked against the official pages.
+const checked = [...new Set(rows.flatMap((r) => r.laws.map((l: Law) => l.textChecked)))].sort();
+const checkedOn = checked.length === 1 ? `on ${day(checked[0]!)}` : `between ${day(checked[0]!)} and ${day(checked.at(-1)!)}`;
 const listNames = (names: readonly string[]): string => (names.length <= 1 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`);
 const withForm = (...forms: PublicForm[]): string[] => rows.filter((r) => forms.includes(r.form)).map((r) => r.name);
 const lawsName = (r: (typeof rows)[number]): string => r.laws.map((l) => l.citation || `${l.bill} (${l.act})`).join('; ');
@@ -51,7 +55,7 @@ const inScorecard = Object.entries(STATE_REGISTRY)
   type="report"
   title="State 340B reporting laws compared: what each makes public"
   crumbs={[{ name: 'Scorecard', path: '/scorecard/' }, { name: 'Reporting laws compared', path: LAWS_COMPARED_PATH }]}
-  description={`The ${rows.length} state laws that have 340B covered entities report, side by side: what is reported, who files, who receives it, how often, and what each law makes public.`}
+  description={`The 340B reporting laws of ${rows.length} states, side by side: what is reported, who files, who receives it, how often, and what each law makes public.`}
 >
   <KHead
     slot="head"
@@ -64,7 +68,7 @@ const inScorecard = Object.entries(STATE_REGISTRY)
 
   <KFindings slot="findings" items={findings} />
 
-  <KSection id="public" title="What each law makes public" point={`Each row reads one state's law, from the text saved on ${readOn}. Where a law is silent, the row says so. The state's name opens its laws page, which links to the official text.`}>
+  <KSection id="public" title="What each law makes public" point={`Each row reads one state's law, from the saved text as we read it on ${readOn}. The saved texts were last checked against the official pages ${checkedOn}. Where a law is silent, the row says so. The state's name opens its laws page, which links to the official text.`}>
     <KTable
       id="laws-public"
       title="What the law makes public, by state"
@@ -108,7 +112,7 @@ const inScorecard = Object.entries(STATE_REGISTRY)
   <KSection id="read-with-care" title="Read it with care">
     <KNoted>
       <p>These tables read what each law says. They do not say what a state has posted so far, and some laws set a first date that has not come yet. For the states in the Scorecard, listed in the side panel, each state's own page reads the reports the state has made public so far.</p>
-      <Fragment slot="note">Reporting is one kind of 340B law among several. <a href={LAWS_HOME}>State laws</a> lists every law in the table.</Fragment>
+      <Fragment slot="note">Reporting is one kind of 340B law among several. <a href={LAWS_HOME}>State laws</a> lists every law in the table. The dates, and what each law says if a report is late, are on <a href={REPORTING_LAWS_PATH}>Report due dates and penalties</a>.</Fragment>
     </KNoted>
   </KSection>
 

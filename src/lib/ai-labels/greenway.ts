@@ -27,7 +27,7 @@ export const GREENWAY: Label = {
   why: 'The Clinical Assist Attachment names the product and has its own cap. Term, renewal, warranties, support and acceptable use are handed to a Subscription Services Attachment that is listed on Greenway’s index but not saved.',
   head: {
     lead: { figure: 'Lesser of 3 months’ fees or $25,000', href: '#cap', say: 'Greenway’s total liability arising out of or relating to Clinical Assist: the lesser of the Clinical Assist fees paid in the 3 months before Greenway receives written notice of a formal claim, or $25,000, reduced by any earlier credits or refunds. It limits Greenway only. Section 14.4 says section 14 does not modify Greenway’s obligations under the BAA.' },
-    beside: { title: 'Your clinic defends Greenway and Nabla', href: '#defends', say: 'Your clinic defends Greenway and its partners, Nabla among them, against any claim that Clinical Assist output was wrong, “regardless of the merit of such claim”, except to the extent caused by Greenway’s breach of the agreement, violation of law, gross negligence, willful misconduct or failure to comply with the BAA; Greenway owes nothing for losses from the clinic’s use of or reliance on output.' },
+    beside: { title: 'Your clinic defends Greenway and Nabla', href: '#defends', say: 'Your clinic defends Greenway and its partners, Nabla among them, against any claim related to Clinical Assist, including over its use, clinical and billing decisions, missing consents, and any claim that output was wrong, “regardless of the merit of such claim”. The exception is what Greenway’s breach of the agreement, violation of law, gross negligence, willful misconduct or failure to comply with the BAA caused. Greenway owes nothing for losses from the clinic’s use of or reliance on output.' },
     found: [
       { figure: 'No study found', say: 'We found no trial or published study of Greenway Clinical Assist.', href: '#trials' },
     ],
@@ -41,13 +41,16 @@ export const GREENWAY: Label = {
       { doc: 'Nabla End User License Agreement, on Greenway’s legal site (no date printed)', on: '2026-12-18' },
     ],
     rechecked: '2026-12-18',
-    log: [],
+    log: [
+      { on: '2026-12-22', say: 'Corrected: the clinic’s duty to defend is not limited to claims that output was wrong. It covers claims related to Clinical Assist, except what Greenway’s own breach or misconduct caused. The right to object to a change stands in the Master Agreement too, where silence counts as acceptance. Greenway’s 2026 attachment names Nabla among its partners. Added: Nabla’s license defends users against some infringement claims, Greenway goes on protecting patient data it keeps, and the last words of AI Attachment 4.4. And 9 smaller changes.' },
+      { on: '2026-12-22', say: 'Added how many health centers named Greenway for their record system in their 2025 report to HRSA.' },
+    ],
   },
   party: 'Your clinic',
   by: 'Greenway',
   user: [
     { say: 'Obtain all required patient consents and notices, including under laws on recording', at: '8.1 and 9', href: '#consent' },
-    { say: 'Review, edit and approve all output before it is used; none is final until a provider approves it', at: '8.1', href: '#review' },
+    { say: 'Review, edit and approve all output before it is used; none is final until a provider or another qualified user approves it', at: '8.1', href: '#review' },
     { say: 'Let Greenway use service data, including clinical data, to develop and train its own products and models', at: 'AI Attachment 3.2, 2.2', href: '#training' },
   ],
   makes: [
@@ -80,8 +83,8 @@ export const GREENWAY: Label = {
             words: ['Reliance on any information provided by Greenway Clinical Assist, Greenway, or any Third-Party Partner is ', { mark: 'solely at Client’s and the applicable provider’s own risk' }, '.'],
           },
           {
-            id: 'defends', title: 'Defends Greenway and its partners against claims that output was wrong', at: '13',
-            words: [{ mark: '(e) any claim that Greenway Clinical Assist output was inaccurate, incomplete, misleading, noncompliant, or unsuitable' }, ' for Client’s intended use, ', { mark: 'regardless of the merit of such claim' }],
+            id: 'defends', title: 'Defends Greenway and its partners against claims related to Clinical Assist', at: '13',
+            words: [{ mark: 'arising from or related to Greenway Clinical Assist' }, ', including without limitation: (a) Client’s or its users’ or providers’ ', { mark: 'use of, reliance on' }, ', modification of, acceptance of, or failure to review any GCA Output; (b) ', { mark: 'clinical, coding, billing, reimbursement, documentation, submission, or patient-care decisions' }, '; (c) Client’s ', { mark: 'failure to obtain required patient consents' }, ', notices, authorizations, or permissions; (d) Client’s or its users’ or providers’ violation of law or breach of the Agreement; or (e) any claim that Greenway Clinical Assist ', { mark: 'output was inaccurate, incomplete, misleading, noncompliant, or unsuitable' }, ' for Client’s intended use, ', { mark: 'regardless of the merit of such claim' }],
             note: 'The section opens: “Client shall defend, indemnify, and hold harmless Greenway and its affiliates, and their respective officers, directors, employees, agents, licensors, suppliers, subcontractors, insurers, and Third-Party Partners”. Section 7 names a partner: “including Nabla Technologies, Inc.”',
           },
           {
@@ -96,19 +99,24 @@ export const GREENWAY: Label = {
           {
             title: 'Agrees that data may flow before a provider signs up', at: '1.4',
             words: ['Client acknowledges and agrees that ', { mark: 'such data flows may be enabled before any particular Provider completes registration' }, ' for, activates, accesses, or uses the Greenway Clinical Assist Services'],
+            note: 'The section adds that such processing stays subject to the agreement and the BAA.',
           },
           {
             title: 'Pays for a trial that is not canceled', at: '1.3',
-            words: ['if Client does not cancel before the trial ends in the manner specified by Greenway or in accordance with proper notice under the Master Agreement, the Greenway Clinical Assist Services ', { mark: 'will continue as a paid subscription for each Provider who registered for or was enabled to use' }, ' the Greenway Clinical Assist Services during the trial'],
+            words: ['Unless otherwise stated in the applicable Ordering Document, if Client does not cancel before the trial ends in the manner specified by Greenway or in accordance with proper notice under the Master Agreement, the Greenway Clinical Assist Services ', { mark: 'will continue as a paid subscription for each Provider who registered for or was enabled to use' }, ' the Greenway Clinical Assist Services during the trial'],
           },
           {
             title: 'May not reduce its licenses during the term', at: '15.1',
-            words: ['Customer ', { mark: 'may not reduce the number of subscribed Providers, licenses, seats, assets, or other contracted units' }, ' during the then-current subscription term'],
+            words: ['Unless expressly stated otherwise in the applicable Ordering Document, Customer ', { mark: 'may not reduce the number of subscribed Providers, licenses, seats, assets, or other contracted units' }, ' during the then-current subscription term'],
+          },
+          {
+            title: 'May not use the AI to build or benchmark a competing product', at: 'AI Attachment 4.5',
+            words: ['Client shall not use AI Functionality, AI Outputs, Learnings, workflows, methodologies, or derivative information generated through the Services to ', { mark: 'develop, train, benchmark, validate, improve, or support any competing' }, ' revenue cycle management, artificial intelligence, machine learning, recommendation, automation, analytics, clinical support, patient engagement, or healthcare technology product or service.'],
           },
           {
             title: 'Follows Nabla’s license', at: '7',
             words: ['Client and its users and providers ', { mark: 'agree to comply with the Nabla end-user license agreement or terms of use' }, ' made available at legalcontracts.greenwayhealth.com'],
-            note: 'The Nabla End User License Agreement saved from that site prints no date. It says: “This EULA shall apply only to the Software made available to you or your company by an authorized reseller of the Software.” It limits Nabla’s liability to the fees paid in the three months before the first event giving rise to liability (section 9), under Delaware law.',
+            note: 'The Nabla End User License Agreement saved from that site prints no date. It says: “This EULA shall apply only to the Software made available to you or your company by an authorized reseller of the Software.” In it, Nabla defends users against claims that its software infringes a U.S. patent, copyright or trade secret, with exceptions (section 8). It limits Nabla’s liability to the fees paid in the three months before the first event giving rise to liability (section 9), under Delaware law.',
           },
         ],
       },
@@ -140,7 +148,7 @@ export const GREENWAY: Label = {
           {
             title: 'May change the agreements on 30 days’ notice', at: 'Master Agreement 1.1.1',
             words: ['Greenway reserves the right to ', { mark: 'unilaterally amend the Master Agreement, Business Associate Agreement, or any Attachment at any time' }, ' by providing thirty (30) days’ advance written notice of the proposed change(s).'],
-            note: 'BAA 5.5: “During that thirty (30) day notice period, Client will have the opportunity to object to any proposed change(s) and remain on the prior version.”',
+            note: 'The same section lets the client object within the 30 days and stay on the prior version. Under it, silence counts as acceptance, and at renewal the versions then posted apply. BAA 5.5 gives the same right to object to a change in the BAA, and says nothing about silence. It also lets the client object within 30 days after a renewal starts; the two sides then discuss which version applies.',
           },
           {
             title: 'Sets Florida law', at: 'Master Agreement 8.14',
@@ -161,8 +169,13 @@ export const GREENWAY: Label = {
             words: ['Greenway may use Learnings derived through operation of the Services ', { mark: 'across its customer base' }, ' for service improvement, product development, analytics, benchmarking, automation, and AI Functionality, provided Greenway ', { mark: 'does not disclose one customer’s Confidential Information to another customer' }, '.'],
           },
           {
+            title: 'Owns statistics it compiles from the clinic’s use', at: 'Master Agreement 4.6',
+            words: ['Client acknowledges that Greenway ', { mark: 'may compile Statistics based on Client’s use of the Services, including any health information' }, ' that is input or processed through the Services.'],
+            note: 'The same section says the Statistics belong to Greenway, which may make them public within the law, if they do not identify the clinic or its confidential information.',
+          },
+          {
             title: 'Keeps models and Learnings after the agreement ends', at: 'AI Attachment 4.4',
-            words: ['Expiration or termination of the Agreement ', { mark: 'shall not require Greenway to delete, discontinue use of, or otherwise impair' }, ' any Underlying Technology, Learnings, models, workflows, methodologies, analytics, or product improvements created, developed, trained, refined, or improved before such expiration or termination'],
+            words: ['Expiration or termination of the Agreement ', { mark: 'shall not require Greenway to delete, discontinue use of, or otherwise impair' }, ' any Underlying Technology, Learnings, models, workflows, methodologies, analytics, or product improvements created, developed, trained, refined, or improved before such expiration or termination, provided Greenway ', { mark: 'continues to comply with its obligations regarding Client Data, Confidential Information, and PHI' }, '.'],
           },
           {
             title: 'Need not keep prompts or temporary output', at: 'AI Attachment 8.2',
@@ -172,6 +185,7 @@ export const GREENWAY: Label = {
           {
             id: 'breach', title: 'Reports a breach within 60 calendar days at the latest', at: 'BAA 3.1(e)',
             words: [{ mark: 'without unreasonable delay, and in any event no later than sixty (60) calendar days after discovery' }, ', notify Client of any Breach of Unsecured PHI as required by 45 C.F.R. § 164.410.'],
+            note: 'Greenway pays for the notices the law requires only where its own failure is the sole cause, and it sends them or approves the cost first.',
           },
           {
             id: 'deid', title: 'May de-identify patient information and owns the result', at: 'BAA 2.6',
@@ -186,6 +200,7 @@ export const GREENWAY: Label = {
           {
             id: 'return', title: 'Returns or destroys patient information at the end, if feasible', at: 'BAA 4.4',
             words: [{ mark: 'if feasible to do so, Business Associate will return or destroy all PHI' }, ' received from, or created or received by, Business Associate on behalf of, Client and retain no copies of such information.'],
+            note: 'What it keeps stays under the BAA’s protections.',
           },
           {
             title: 'Says which document wins', at: 'BAA 5.12',
@@ -214,14 +229,14 @@ export const GREENWAY: Label = {
         ],
       },
     ],
-    note: ['Sources: Greenway’s ', { a: 'Clinical Assist Attachment', href: GCA }, ', ', { a: 'Artificial Intelligence Services Attachment', href: AI }, ', ', { a: 'Business Associate Agreement', href: BAA }, ' and ', { a: 'Master Agreement', href: MASTER }, ', saved on 18 December 2026. Rows with a bare section number quote the Clinical Assist Attachment. On 18 December 2026 we saved a Greenway “BUSINESS ASSOCIATE AGREEMENT” (footer “2026 v1”) from legalcontracts.greenwayhealth.com/Business_Associate_Agreement.pdf, the address Greenway’s legal documentation page linked for it on 17 December 2026. The PDF itself prints no web address.'],
+    note: ['Sources: Greenway’s ', { a: 'Clinical Assist Attachment', href: GCA }, ', ', { a: 'Artificial Intelligence Services Attachment', href: AI }, ', ', { a: 'Business Associate Agreement', href: BAA }, ' and ', { a: 'Master Agreement', href: MASTER }, ', saved on 18 December 2026. Rows with a bare section number quote the Clinical Assist Attachment. On 18 December 2026 we saved a Greenway “BUSINESS ASSOCIATE AGREEMENT” (footer “2026 v1”) from legalcontracts.greenwayhealth.com/Business_Associate_Agreement.pdf, the address Greenway’s legal documentation page linked for it on 17 December 2026. The PDF names no page of its own; its section 5.5 gives an email address for the place where terms are posted.'],
   },
   trials: {
     studies: [
       {
         id: 'greenway-trials', name: 'No independent study found', about: 'Searched on 18 December 2026',
-        says: [{ text: 'On 18 December 2026 we searched PubMed, Europe PMC (which includes medRxiv preprints), ClinicalTrials.gov, JAMA Network, NEJM AI and JAMIA for Greenway Clinical Assist, Greenway Health, Intergy, Prime Suite and Novare, and found none. An April 2024 trade report says it was built on Nabla’s ambient AI; a 2025 trial of Nabla’s own scribe is not a study of Greenway’s product, and the only Greenway figures we found are the maker’s own, up to 2.5 hours a day, reported without a method.' }],
-        quiet: 'We found no 2026 source confirming that Nabla is still the engine. Studies of Nabla’s own scribe are not counted here. ClinicalTrials.gov was searched through a web search. PubMed was stopped by a cookie notice. The Clinical Assist PDF overview and the gated part of the Novare case study were not read.',
+        says: [{ text: 'On 18 December 2026 we searched PubMed, Europe PMC (which includes medRxiv preprints), and ClinicalTrials.gov, and ran one web search limited to the sites of JAMA Network, NEJM AI and JAMIA. We looked for Greenway Clinical Assist, Greenway Health, Intergy, Prime Suite and Novare, and found no study. A trade report in Hospital Management (10 April 2024, read 18 December 2026) says it “integrates Nabla’s ambient AI assistant with Greenway’s Prime Suite and Intergy EHR”. A 2025 trial of Nabla’s own scribe is not a study of Greenway’s product. The only Greenway figures we found are the maker’s own, up to 2.5 hours a day on its product page (read 18 December 2026), reported without a method.' }],
+        quiet: 'Greenway’s 2026 attachment says the product “may be supported by or include” technology from partners, “including Nabla Technologies, Inc.” (section 7). We found no 2026 source that says Nabla is the engine. Studies of Nabla’s own scribe are not counted here. ClinicalTrials.gov was searched through a web search. PubMed was stopped by a cookie notice. The Clinical Assist PDF overview and the gated part of the Novare case study were not read.',
       },
     ],
   },
@@ -233,7 +248,7 @@ export const GREENWAY: Label = {
         rows: [
           { dt: 'What Greenway may do with it', dd: 'Use Service Data, which includes clinical information, to “develop, train, test, validate, improve” its products and models, “subject to applicable law and the Business Associate Agreement, where applicable”.', at: 'AI Attachment 3.2, 3.1, 2.2' },
           { dt: 'What protects it', dd: 'The BAA. No “third-party AI provider” may use it “to train or improve that provider’s own models”.', at: 'BAA 5.12; AI Attachment 5.2' },
-          { dt: 'When the contract ends', dd: 'Return or destroy “if feasible to do so”. Models and Learnings trained earlier need not be deleted.', at: 'BAA 4.4; AI Attachment 4.4' },
+          { dt: 'When the contract ends', dd: 'Return or destroy “if feasible to do so”. Models and Learnings trained earlier need not be deleted. Greenway must keep protecting patient data it keeps (BAA 4.4), and its duties on patient data continue (AI Attachment 4.4).', at: 'BAA 4.4; AI Attachment 4.4' },
         ],
       },
       {
@@ -247,7 +262,7 @@ export const GREENWAY: Label = {
     note: ['Sources: the four documents named above.'],
   },
   missing: {
-    looked: ['A duty of Greenway to defend the clinic', 'Sale of data', 'In the AI attachment, the words “Clinical Assist”', 'A web address printed in the BAA'],
+    looked: ['A duty of Greenway to defend the clinic', 'Sale of data', 'In the AI attachment, the words “Clinical Assist”', 'A link to the BAA’s own page printed in the BAA'],
     notYet: ['The Subscription Services Attachment (term, renewal, warranties, support for Clinical Assist)', 'The Support Services Attachment', 'A Purchase Schedule or online enrollment terms'],
   },
 };

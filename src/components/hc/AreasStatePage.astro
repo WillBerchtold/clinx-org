@@ -1,54 +1,37 @@
 ---
-import '../../styles/home.css';
-import '../../styles/scorecard.css';
-import '../../styles/hc-areas.css';
-import Base from '../../layouts/Base.astro';
-import { HC_HOME, HC_NAME } from '../../lib/site';
-import OnPage from '../OnPage.astro';
-import PageHead from '../PageHead.astro';
-import StatePages from '../StatePages.astro';
+/**
+ * The page of one state or territory in the shortage area tracker (/health-centers/shortage-areas/<st>/).
+ * Page type: report (STANDARD.md). The counts on the day of HRSA's files, the designations marked Proposed
+ * For Withdrawal, what HRSA's own dates say happened in the 365 days before, the health center sites added
+ * in the same window, and the changes between ClinX's copies. A long list is folded. Every list is whole but
+ * the changes, which stop at SHOWN_CHANGES rows, say so, and link to the download with all of them.
+ */
+import KPage from '../kit/KPage.astro';
+import KHead from '../kit/KHead.astro';
+import KFindings from '../kit/KFindings.astro';
+import KSection from '../kit/KSection.astro';
+import KTable from '../kit/KTable.astro';
+import KFacts from '../kit/KFacts.astro';
+import KSideNav from '../kit/KSideNav.astro';
 import AreasCare from './AreasCare.astro';
-import AreasCountsTable from './AreasCountsTable.astro';
-import AreasDesignations from './AreasDesignations.astro';
-import AreasFilter from './AreasFilter.astro';
+import AreasDownloads from './AreasDownloads.astro';
+import AreasList from './AreasList.astro';
 import AreasSource from './AreasSource.astro';
 import StaleNote from './StaleNote.astro';
 import {
-  AREAS_PATH,
-  areaPath,
-  kindCounts,
-  listedChanges,
-  lostState,
-  lostStateSentence,
-  NO_STATE_LIST,
-  retiredSentence,
-  retiredSites,
-  SHOWN_CHANGES,
-  stateDownload,
-  changesSentence,
-  day,
-  eventCountsByKind,
-  eventRows,
-  getState,
-  nameOf,
-  NO_STATE,
-  num,
-  proposedRows,
-  SERIES,
-  SERIES_INFO,
-  seriesOf,
-  siteAddress,
-  siteLists,
-  STALE_SINCE,
-  UPDATED_MEANS,
+  AREAS_PATH, areaPath, changesSentence, day, eventCountsByKind, eventRows, getState, kindCounts, listedChanges, lostState, lostStateSentence, nameOf, NO_STATE, NO_STATE_SECTION, noStateRows, num, proposedRows, RETIRED_KIND, retiredSentence, retiredSites,
+  SERIES, SERIES_INFO, SHOWN_CHANGES, siteLists, STALE_SINCE, stateDownload, UPDATED_MEANS, type RecentRow,
 } from '../../lib/hc-areas';
+import {
+  CHANGE_COLUMNS, changeCells, changeChoice, changeFacets, COUNT_TABLE_COLUMNS, countRows, eventCells, eventColumns, hrsaSource, kindChoice, kindFacets, NO_STATE_COLUMNS, noStateCells, NOT_ACTIVE_COLUMNS,
+  notActiveCells, PROPOSED_COLUMNS, proposedCells, SITE_COLUMNS, siteCells, sitesSource,
+} from '../../lib/kit-areas';
+import { CHANGES_NAME, CHANGES_PATH } from '../../lib/hc-area-changes';
+import { hcNeighbors } from '../../lib/hc-neighbors';
+import { HC_HOME, HC_NAME } from '../../lib/site';
+import { statePages } from '../../lib/state-pages';
+import type { Finding } from '../../lib/kit';
 
-/**
- * The page of one state or territory in the shortage area tracker (/health-centers/shortage-areas/<st>/):
- * counts on the day of HRSA's files, the designations marked Proposed For Withdrawal, what HRSA's own dates say
- * happened in the 365 days before, the health center sites added in the same window, and the changes between
- * ClinX's copies. Every list is whole.
- */
 interface Props {
   code: string;
 }
@@ -57,353 +40,201 @@ const state = getState(code);
 const name = nameOf(code);
 const when = day(state.snapshot_day);
 const from = day(state.window_start);
+const c = state.counts;
+const noState = code === NO_STATE;
+const title = noState ? 'Rows with no state in HRSA’s files' : name;
+
 const proposed = proposedRows(state);
 const designated = eventRows(state, 'designated');
 const withdrawn = eventRows(state, 'withdrawn');
 const updated = eventRows(state, 'updated');
 const updatedByKind = eventCountsByKind(updated);
 const { added, notActive } = siteLists(state);
-const c = state.counts;
-const noState = code === NO_STATE;
-const title = noState ? 'Rows with no state in HRSA’s files' : name;
-const places = noState ? 'the rows of HRSA’s files that give no state' : name;
 const changes = listedChanges(state.changes);
-const retired = retiredSentence(retiredSites(state.changes), noState ? 'the rows with no state' : name);
+const retiredCount = retiredSites(state.changes);
+const retired = retiredSentence(retiredCount, noState ? 'sites with no state' : name);
 const lost = lostState(state);
 const lostSentence = lostStateSentence(lost.count, state.snapshot_day, lost.copyDay, name);
-const kinds = kindCounts(state.changes.filter((r) => r.kind !== 'site kind no longer listed by HRSA'));
-// The summary line at the top, from the same counts as the table below it.
-const designatedIn = (series: readonly string[]): number => series.reduce((sum, s) => sum + c.designations[s as keyof typeof c.designations].Designated.designations, 0);
+const kinds = kindCounts(state.changes.filter((r) => r.kind !== RETIRED_KIND));
+// The file of a named state also lists the designations it lost to no state: its page says how many and links to this list.
+const noStateList = noState ? noStateRows(state) : [];
+
+const source = hrsaSource(when);
+const sites = sitesSource(when);
+
+// The figures at the head, from the same counts as the table below them.
+const designatedIn = (series: readonly (keyof typeof c.designations)[]): number => series.reduce((sum, s) => sum + c.designations[s].Designated.designations, 0);
 const hpsas = designatedIn(['hpsa-pc', 'hpsa-dh', 'hpsa-mh']);
 const muas = designatedIn(['mua']);
 const proposedCount = SERIES.reduce((sum, s) => sum + c.designations[s]['Proposed For Withdrawal'].designations, 0);
 const sitesAdded = c.sites_added_to_scope_in_window;
-const plural = (n: number, one: string, many: string): string => `${num(n)} ${n === 1 ? one : many}`;
-const summary = `HRSA lists ${plural(hpsas, 'designated health professional shortage area', 'designated health professional shortage areas')} and ${plural(muas, 'medically underserved area or population', 'medically underserved areas or populations')} for ${name}. It marks ${num(proposedCount)} Proposed For Withdrawal and added ${plural(sitesAdded, 'health center site', 'health center sites')} to scope in the 365 days to ${when}.`;
-const pageTitle = noState ? title : `${name} shortage areas`;
+const one = (n: number, single: string, many: string): string => (n === 1 ? single : many);
+const findings: Finding[] = [
+  { figure: num(hpsas), say: `${one(hpsas, 'health professional shortage area is', 'health professional shortage areas are')} designated${noState ? ' with no state' : ''}, across primary care, dental health and mental health.`, source, calculated: true },
+  { figure: num(muas), say: `${one(muas, 'medically underserved area or population is', 'medically underserved areas or populations are')} designated.`, source },
+  { figure: num(proposedCount), say: `${one(proposedCount, 'designation is', 'designations are')} marked Proposed For Withdrawal.`, source, calculated: true },
+  { figure: num(sitesAdded), say: `health center ${one(sitesAdded, 'site was', 'sites were')} added to scope in the last 365 days.`, source: sites },
+];
 
+const eventLists: { id: string; label: string; column: string; full?: string; rows: RecentRow[]; point?: string }[] = [
+  { id: 'designated-table', label: 'Designated', column: 'Designated', full: 'HRSA’s designation date', rows: designated },
+  { id: 'withdrawn-table', label: 'Withdrawn', column: 'Withdrawn', full: 'HRSA’s withdrawn date', rows: withdrawn },
+  { id: 'updated-table', label: 'Updated', column: 'Updated', full: 'HRSA’s last update date', rows: updated },
+];
+const countOf = (rows: readonly unknown[]): string => (rows.length === 0 ? 'None' : `${num(rows.length)} ${one(rows.length, 'designation', 'designations')}`);
 
+const elsewhere = c.designations_from_other_primary_states_with_components_here;
+const facts = [
+  ...Object.entries(c.sites).map(([status, n]) => ({ label: `Health center sites with the status ${status}`, value: num(n) })),
+  { label: 'Designations with a component in another state', value: num(c.designations_with_components_in_other_states) },
+  { label: noState ? 'Designations of a named state that also have a component with no state' : `Designations of another state with a component in ${name}`, value: elsewhere === 0 ? '0' : `${num(elsewhere)}, counted under ${elsewhere === 1 ? 'its' : 'their'} own primary state` },
+];
+
+const own = noState ? [] : statePages(code);
+const side = [
+  {
+    label: 'On this page',
+    links: [
+      { href: '#counts-heading', label: 'Counts on the day' },
+      ...(noStateList.length > 0 ? [{ href: `#${NO_STATE_SECTION}`, label: 'Designations with no state' }] : []),
+      { href: '#proposed-heading', label: 'Proposed for withdrawal' },
+      { href: '#recent-heading', label: 'In the last 365 days' },
+      { href: '#sites-heading', label: 'Health center sites added' },
+      { href: '#changes-heading', label: 'Changes between copies' },
+      { href: '#read-with-care', label: 'Read with care' },
+      { href: '#source-heading', label: 'Source' },
+      { href: '#downloads', label: 'Downloads' },
+    ],
+  },
+  ...(own.length > 1 ? [{ label: `${name} on ClinX`, links: own.map((p) => ({ ...p, ...(p.href === areaPath(code) ? { current: true } : {}) })) }] : []),
+  {
+    label: HC_NAME,
+    links: hcNeighbors('', { of: AREAS_PATH, pages: [{ href: CHANGES_PATH, label: CHANGES_NAME }] }),
+  },
+];
+const findDesignation = { things: 'designations', find: 'Search the list', hint: 'A name, a county, a type, an ID' };
 ---
 
-<Base
+<KPage
+  type="report"
   title={noState ? `${title}: shortage areas and health center sites` : `${name} shortage areas (HPSA, MUA) and health center sites`}
   crumbs={[{ name: HC_NAME, path: HC_HOME }, { name: 'Shortage areas', path: AREAS_PATH }, { name: title, path: areaPath(code) }]}
-  description={`${noState ? 'Rows with no state' : name} in HRSA’s files of ${when}: designated shortage areas and underserved areas, those HRSA proposes to withdraw, what HRSA’s own dates say happened in the 365 days before, and health center sites added.`}
+  description={`${noState ? 'Rows with no state' : name} in HRSA’s files of ${when}: designated shortage areas and underserved areas, those HRSA marks Proposed For Withdrawal, what HRSA’s own dates say happened in the 365 days before, and health center sites added.`}
 >
-  <PageHead title={pageTitle} trail={[{ label: HC_NAME, href: HC_HOME }, { label: 'Shortage areas', href: AREAS_PATH }, { label: title }]}>
-    {
-      noState ? (
-        <p class="lede">
-          What HRSA’s files of {when} show for {places}: the designated shortage areas and underserved areas, the designations HRSA marks Proposed For Withdrawal, what HRSA’s own dates say happened from {from} to {when}, and the health center sites HRSA added to scope in the same 365 days.
-        </p>
-      ) : (
-        <p class="lede">{summary}</p>
-      )
+  <KHead
+    slot="head"
+    title={noState ? title : `${name} shortage areas`}
+    trail={[{ label: HC_NAME, href: HC_HOME }, { label: 'Shortage areas', href: AREAS_PATH }, { label: title }]}
+    why={
+      noState
+        ? 'HRSA writes the code XX where a row gives no state. These rows have a page so that the counts of all the pages cover every row in HRSA’s files.'
+        : `The shortage areas and underserved areas HRSA has designated for ${name}, the ones it marks Proposed For Withdrawal, and the health center sites it added to scope in the last year.`
     }
-    {noState && <p class="lede">HRSA writes the code XX where a row gives no state. These rows have a page so that the counts of all the pages cover every row in HRSA’s files.</p>}
-    <p class="hc-day"><strong>Files of {when}</strong><span>Counts are counts of rows in HRSA’s files on that day.</span></p>
-    <OnPage
-      title={title}
-      items={[
-        { id: 'counts-heading', label: 'Counts on the day' },
-        { id: 'proposed-heading', label: 'Proposed for withdrawal' },
-        { id: 'recent-heading', label: 'In the last 365 days' },
-        { id: 'sites-heading', label: 'Health center sites added' },
-        { id: 'changes-heading', label: 'Changes between copies' },
-        { id: 'read-with-care', label: 'Read with care' },
-        { id: 'source-heading', label: 'Source' },
-      ]}
-    />
-  </PageHead>
+    reader="Health center planning, grant and recruitment staff"
+    use="use this page to look up a designation, its score and its status, and to see what HRSA’s own dates say has happened to it."
+    updated={when}
+    source={source}
+  >
+    <StaleNote slot="next" fileDay={state.snapshot_day} dayText={when} since={STALE_SINCE} source={source} />
+  </KHead>
 
-  <StaleNote fileDay={state.snapshot_day} dayText={when} since={STALE_SINCE} />
+  <KFindings slot="findings" items={findings} />
 
-  <section class="section" aria-labelledby="counts-heading">
-    <div class="section-head">
-      <h2 id="counts-heading">Counts on {when}</h2>
-      <p>By kind of area and status. Under each count is the number of rows HRSA publishes for those designations.</p>
-    </div>
-    <AreasCountsTable counts={c.designations} caption={`${title}: designations in HRSA’s files of ${when}, by kind of area and status`} />
-    {lostSentence !== '' && <p>{lostSentence} <a href={`${areaPath(NO_STATE)}#${NO_STATE_LIST}`}>The list of designations with no state</a> names the state HRSA’s earlier file gave each.</p>}
+  <KSection id="counts-heading" title={`Counts on ${when}`} point="Designations by kind of area and status. Under each count is the number of rows HRSA publishes for those designations.">
+    <KTable id="counts" title={noState ? 'Designations with no state, by kind and status' : `${title}: designations by kind and status`} columns={COUNT_TABLE_COLUMNS} rows={countRows(c.designations)} source={source} />
+    <KFacts rows={facts} />
     {
-      noState && state.no_state_given.length > 0 && (
-        <>
-          <p>
-            {num(state.no_state_given.length)} {state.no_state_given.length === 1 ? 'designation has' : 'designations have'} no state in HRSA’s files of {when}. Each is listed, with the state an earlier copy of HRSA’s file gave it under the same ID, where one did.
-          </p>
-          <div class="table-wrap wide stack hc-list">
-            <table id={NO_STATE_LIST} data-sortable>
-              <caption><span>Designations with no state in HRSA’s files of {when}, and the state an earlier copy gave each</span></caption>
-              <thead role="rowgroup">
-                <tr role="row">
-                  <th role="columnheader" scope="col" data-sort="text">Name</th>
-                  <th role="columnheader" scope="col" data-sort="text">Kind of area</th>
-                  <th role="columnheader" scope="col" data-sort="text">Status</th>
-                  <th role="columnheader" scope="col" data-sort="text">Last state given</th>
-                  <th role="columnheader" scope="col" data-sort="text">In HRSA’s file of</th>
-                </tr>
-              </thead>
-              <tbody role="rowgroup">
-                {
-                  state.no_state_given.map((r) => (
-                    <tr role="row">
-                      <th role="rowheader" scope="row" data-value={r.name}>
-                        {r.name}
-                        <span class="hc-id">{r.file} {r.key}</span>
-                      </th>
-                      <td role="cell" data-label="Kind of area" data-value={SERIES_INFO[seriesOf(r)].short}>{SERIES_INFO[seriesOf(r)].short}</td>
-                      <td role="cell" data-label="Status" data-value={r.status}>{r.status}</td>
-                      <td role="cell" class:list={{ 'hc-words': r.last_state_given === '' }} data-label="Last state given" data-value={r.last_state_given}>{r.last_state_given === '' ? 'None in ClinX’s copies' : nameOf(r.last_state_given)}</td>
-                      <td role="cell" class="hc-date" data-label="In HRSA’s file of" data-value={r.last_state_given_in_copy_of}>{r.last_state_given_in_copy_of === '' ? '' : day(r.last_state_given_in_copy_of)}</td>
-                    </tr>
-                  ))
-                }
-              </tbody>
-            </table>
-          </div>
-        </>
-      )
-    }
-    <ul class="hc-facts">
-      {
-        Object.entries(c.sites).map(([status, n]) => (
-          <li>
-            <span class="hc-fact-n">{num(n)}</span>
-            <span class="hc-fact-what">health center sites in HRSA’s sites file with the state {code} and the status {status}</span>
-          </li>
-        ))
-      }
-      <li>
-        <span class="hc-fact-n">{num(c.designations_with_components_in_other_states)}</span>
-        <span class="hc-fact-what">designations of {places} with a component in another state</span>
-      </li>
-      <li>
-        <span class="hc-fact-n">{num(c.designations_from_other_primary_states_with_components_here)}</span>
-        <span class="hc-fact-what">designations of another primary state with a component in {noState ? 'rows with no state' : name}. They are counted under their own primary state.</span>
-      </li>
-    </ul>
-  </section>
-
-  <section class="section" aria-labelledby="proposed-heading">
-    <div class="section-head">
-      <h2 id="proposed-heading">Proposed for withdrawal</h2>
-      <p>The status HRSA gives in its file. The page says nothing about what follows.</p>
-    </div>
-    {
-      proposed.length === 0 ? (
-        <p>HRSA’s files of {when} have no designation of {places} with the status Proposed For Withdrawal.</p>
-      ) : (
-        <>
-          <p>
-            {num(proposed.length)} {proposed.length === 1 ? 'designation has' : 'designations have'} the status Proposed For Withdrawal. Every one is listed, by kind of area and then by name.
-          </p>
-          <AreasDesignations id="proposed-table" variant="proposed" rows={proposed} caption={`${title}: designations HRSA marks Proposed For Withdrawal, ${when}`} />
-        </>
-      )
-    }
-  </section>
-
-  <section class="section" aria-labelledby="recent-heading">
-    <div class="section-head">
-      <h2 id="recent-heading">In the last 365 days</h2>
-      <p>From {from} to {when}, by HRSA’s own dates.</p>
-    </div>
-    <p>
-      A designation is listed under designated when HRSA’s designation date falls in these days, and under withdrawn when HRSA’s withdrawn date does. The status column shows the status in HRSA’s file on {when}, which can differ from what the event suggests. A designation with more than one date in the window is listed once for each.
-    </p>
-
-    <h3 id="designated-heading">Designated: {num(designated.length)}</h3>
-    {
-      designated.length === 0 ? (
-        <p>No designation of {places} has a designation date in these days.</p>
-      ) : (
-        <AreasDesignations id="designated-table" variant="event" dateLabel="Date designated" rows={designated} caption={`${title}: designations with a designation date from ${from} to ${when}`} />
-      )
-    }
-
-    <h3 id="withdrawn-heading">Withdrawn: {num(withdrawn.length)}</h3>
-    {
-      withdrawn.length === 0 ? (
-        <p>No designation of {places} has a withdrawn date in these days.</p>
-      ) : (
-        <AreasDesignations id="withdrawn-table" variant="event" dateLabel="Date withdrawn" rows={withdrawn} caption={`${title}: designations with a withdrawn date from ${from} to ${when}`} />
-      )
-    }
-
-    <h3 id="updated-heading">Updated: {num(updated.length)}</h3>
-    <p>{UPDATED_MEANS}</p>
-    {
-      updated.length === 0 ? (
-        <p>No designation of {places} has a last update date in these days.</p>
-      ) : (
-        <>
-          <p>By kind of area: {SERIES.map((s, i) => `${i > 0 ? ', ' : ''}${SERIES_INFO[s].short.toLowerCase()} ${num(updatedByKind[s])}`).join('')}.</p>
-          <details class="hc-fold">
-            <summary>Show the {num(updated.length)} updated {updated.length === 1 ? 'row' : 'rows'}</summary>
-            <AreasDesignations id="updated-table" variant="event" dateLabel="Last update date" rows={updated} caption={`${title}: designations with a last update date from ${from} to ${when}`} />
-          </details>
-        </>
-      )
-    }
-  </section>
-
-  <section class="section" aria-labelledby="sites-heading">
-    <div class="section-head">
-      <h2 id="sites-heading">Health center sites added in the last 365 days</h2>
-      <p>HRSA’s date “Site Added to Scope this Date”, from {from} to {when}.</p>
-    </div>
-    {
-      added.length === 0 ? (
-        <p>No site in HRSA’s sites file for {places} has a date added to scope in these days.</p>
-      ) : (
-        <>
-          <p>{num(added.length)} {added.length === 1 ? 'site' : 'sites'}, newest first. Each is a service delivery or look-alike site of a health center, with the address HRSA publishes.</p>
-          <AreasFilter target="sites-table" textLabel="Site, health center, city or county" />
-          <div class="table-wrap wide stack hc-list">
-            <table id="sites-table" data-sortable>
-              <caption><span>{title}: health center sites added to scope from {from} to {when}</span></caption>
-              <thead role="rowgroup">
-                <tr role="row">
-                  <th role="columnheader" scope="col" data-sort="text">Site</th>
-                  <th role="columnheader" scope="col" data-sort="text">Health center</th>
-                  <th role="columnheader" scope="col" data-sort="text">Added to scope</th>
-                  <th role="columnheader" scope="col">Address</th>
-                  <th role="columnheader" scope="col" data-sort="text">County</th>
-                </tr>
-              </thead>
-              <tbody role="rowgroup">
-                {
-                  added.map((s) => (
-                    <tr role="row">
-                      <th role="rowheader" scope="row" data-value={s.site_name}>
-                        {s.site_name}
-                        <span class="hc-id">Site {s.key}</span>
-                      </th>
-                      <td role="cell" data-label="Health center" data-value={s.health_center_name}>
-                        {s.health_center_name}
-                        <span class="hc-id">Number {s.health_center_number}</span>
-                      </td>
-                      <td role="cell" class="hc-date" data-label="Added to scope" data-value={s.added_to_scope_iso}>{s.added_to_scope_as_published}</td>
-                      <td role="cell" class="hc-counties" data-label="Address">{siteAddress(s)}</td>
-                      <td role="cell" data-label="County" data-value={s.county}>{s.county === '' ? 'No county in HRSA’s file' : s.county}</td>
-                    </tr>
-                  ))
-                }
-              </tbody>
-            </table>
-          </div>
-        </>
-      )
-    }
-    {
-      notActive.length > 0 && (
-        <>
-          <h3 id="not-active-heading">Sites whose status is not Active: {num(notActive.length)}</h3>
-          <div class="table-wrap wide stack hc-list">
-            <table id="not-active-table" data-sortable>
-              <caption><span>{title}: sites whose status in HRSA’s file is not Active, {when}</span></caption>
-              <thead role="rowgroup">
-                <tr role="row">
-                  <th role="columnheader" scope="col" data-sort="text">Site</th>
-                  <th role="columnheader" scope="col" data-sort="text">Health center</th>
-                  <th role="columnheader" scope="col" data-sort="text">Status</th>
-                  <th role="columnheader" scope="col">Address</th>
-                </tr>
-              </thead>
-              <tbody role="rowgroup">
-                {
-                  notActive.map((s) => (
-                    <tr role="row">
-                      <th role="rowheader" scope="row" data-value={s.site_name}>
-                        {s.site_name}
-                        <span class="hc-id">Site {s.key}</span>
-                      </th>
-                      <td role="cell" data-label="Health center">{s.health_center_name}<span class="hc-id">Number {s.health_center_number}</span></td>
-                      <td role="cell" data-label="Status" data-value={s.site_status}>{s.site_status}</td>
-                      <td role="cell" class="hc-counties" data-label="Address">{siteAddress(s)}</td>
-                    </tr>
-                  ))
-                }
-              </tbody>
-            </table>
-          </div>
-        </>
-      )
-    }
-  </section>
-
-  <section class="section" aria-labelledby="changes-heading">
-    <div class="section-head">
-      <h2 id="changes-heading">Changes between ClinX’s copies</h2>
-      <p>Taken from the differences between two dated copies of HRSA’s files.</p>
-    </div>
-    <p>{changesSentence(state.snapshot_day, changes.total)}</p>
-    {retired !== '' && <p>{retired} They are in the download for {title}, not in the table below.</p>}
-    {
-      kinds.length > 0 && (
-        <ul class="hc-facts" aria-label="Changes by kind">
-          {kinds.map((k) => (
-            <li>
-              <span class="hc-fact-n">{num(k.count)}</span>
-              <span class="hc-fact-what">{k.kind}</span>
-            </li>
-          ))}
-        </ul>
-      )
-    }
-    {
-      changes.total > SHOWN_CHANGES && (
-        <p>
-          {num(SHOWN_CHANGES)} of {num(changes.total)} changes are listed here, grouped by kind. <a href={stateDownload(code)}>The download</a> has all of them.
-        </p>
-      )
-    }
-    {
-      changes.shown.length > 0 && (
-        <div class="table-wrap wide stack hc-list">
-          <table id="changes-table" data-sortable>
-            <caption><span>{title}: changes between ClinX’s copies of HRSA’s files</span></caption>
-            <thead role="rowgroup">
-              <tr role="row">
-                <th role="columnheader" scope="col" data-sort="text">Name</th>
-                <th role="columnheader" scope="col" data-sort="text">From copy of</th>
-                <th role="columnheader" scope="col" data-sort="text">To copy of</th>
-                <th role="columnheader" scope="col" data-sort="text">Kind of change</th>
-                <th role="columnheader" scope="col" data-sort="text">Field</th>
-                <th role="columnheader" scope="col">Before</th>
-                <th role="columnheader" scope="col">After</th>
-              </tr>
-            </thead>
-            <tbody role="rowgroup">
-              {
-                changes.shown.map((ch) => (
-                  <tr role="row">
-                    <th role="rowheader" scope="row" data-value={ch.name}>
-                      {ch.name}
-                      <span class="hc-id">{ch.ref}</span>
-                    </th>
-                    <td role="cell" class="hc-date" data-label="From copy of" data-value={ch.fromIso}>{ch.from}</td>
-                    <td role="cell" class="hc-date" data-label="To copy of" data-value={ch.toIso}>{ch.to}</td>
-                    <td role="cell" data-label="Kind of change" data-value={ch.kind}>{ch.kind}</td>
-                    <td role="cell" data-label="Field" data-value={ch.field}>{ch.field}</td>
-                    <td role="cell" class:list={['hc-counties', { 'hc-words': ch.beforeEmpty }]} data-label="Before">{ch.before}</td>
-                    <td role="cell" class:list={['hc-counties', { 'hc-words': ch.afterEmpty }]} data-label="After">{ch.after}</td>
-                  </tr>
-                ))
-              }
-            </tbody>
-          </table>
+      lostSentence !== '' && (
+        <div class="k-prose">
+          <p>{lostSentence} <a href={`${areaPath(NO_STATE)}#${NO_STATE_SECTION}`}>The list of designations with no state</a> names the state HRSA’s earlier file gave each.</p>
         </div>
       )
     }
-    <p class="small muted">A row says what changed in HRSA’s file between two copies and never why. An address added is one HRSA’s file gives where the earlier copy gave none, and an address no longer given the other way round. An address written differently keeps the same street address, city, state and five-digit ZIP Code once a suite, room or floor and the style are set aside; any other difference is an address changed. A designation HRSA removes from its file is listed as no longer listed, and the page does not say whether it was withdrawn.</p>
-  </section>
+  </KSection>
+
+  {
+    noStateList.length > 0 && (
+      <KSection
+        id={NO_STATE_SECTION}
+        title="Designations with no state"
+        point={`HRSA’s files give no state for ${num(noStateList.length)} ${noStateList.length === 1 ? 'designation' : 'designations'}. Each is listed, with the state an earlier copy of HRSA’s file gave it under the same ID, where one did.`}
+      >
+        <AreasList id="no-state-list" title="Designations with their last state" columns={NO_STATE_COLUMNS} rows={noStateCells(noStateList)} source={source} sorted={{ key: 'name', dir: 'ascending' }} facets={kindFacets(noStateList)} selects={kindChoice(noStateList)} things="designations" find="Search the list" hint="A name, a state, an ID" />
+      </KSection>
+    )
+  }
+
+  <KSection
+    id="proposed-heading"
+    title="Proposed for withdrawal"
+    point={
+      proposed.length === 0
+        ? noState
+          ? `In HRSA’s files of ${when}, no designation without a state has the status Proposed For Withdrawal.`
+          : `HRSA’s files of ${when} have no designation of ${name} with the status Proposed For Withdrawal.`
+        : `${num(proposed.length)} ${proposed.length === 1 ? 'designation has' : 'designations have'} the status Proposed For Withdrawal. Every one is listed, A to Z by name.`
+    }
+  >
+    {proposed.length > 0 && <AreasList id="proposed-table" title="Marked Proposed For Withdrawal" columns={PROPOSED_COLUMNS} rows={proposedCells(proposed)} source={source} sorted={{ key: 'name', dir: 'ascending' }} facets={kindFacets(proposed)} selects={kindChoice(proposed)} {...findDesignation} />}
+  </KSection>
+
+  <KSection id="recent-heading" title="In the last 365 days" point={`What happened to the designations from ${from} to ${when}, by HRSA’s own dates.`}>
+    <KFacts
+      rows={[
+        { label: 'Designated', value: countOf(designated) },
+        { label: 'Withdrawn', value: countOf(withdrawn) },
+        { label: 'Updated', value: updated.length === 0 ? 'None' : `${countOf(updated)}: ${SERIES.map((s) => `${SERIES_INFO[s].short.toLowerCase()} ${num(updatedByKind[s])}`).join(', ')}` },
+      ]}
+    />
+    {
+      eventLists.some((e) => e.rows.length > 0) && (
+        <div class="k-prose">
+          <p>A designation is listed under designated when HRSA’s designation date falls in these days, and under withdrawn when HRSA’s withdrawn date does. The status column shows the status in HRSA’s file on {when}, which can differ from what the event suggests. A designation with more than one date in the window is listed once for each.</p>
+          <p>{UPDATED_MEANS}</p>
+        </div>
+      )
+    }
+    {
+      eventLists.filter((e) => e.rows.length > 0).map((e) => (
+        <AreasList id={e.id} title={e.label} columns={eventColumns(e.column, e.full)} rows={eventCells(e.rows)} source={source} sorted={{ key: 'date', dir: 'descending' }} facets={kindFacets(e.rows)} selects={kindChoice(e.rows)} {...findDesignation} find={`Search the ${e.label.toLowerCase()} designations`} />
+      ))
+    }
+  </KSection>
+
+  <KSection
+    id="sites-heading"
+    title="Health center sites added"
+    point={
+      added.length === 0
+        ? `No site ${noState ? 'without a state' : `of ${name}`} in HRSA’s sites file has a date added to scope from ${from} to ${when}.`
+        : `${num(added.length)} ${added.length === 1 ? 'site' : 'sites'} with a date added to scope from ${from} to ${when}, newest first. Each is a service delivery or look-alike site of a health center, with the address HRSA publishes.`
+    }
+  >
+    {added.length > 0 && <AreasList id="sites-table" title="Sites added to scope" columns={SITE_COLUMNS} rows={siteCells(added)} source={sites} sorted={{ key: 'added', dir: 'descending' }} things="sites" find="Search the sites" hint="A site, a health center, a city or county" />}
+    {notActive.length > 0 && <AreasList id="not-active-table" title="Sites whose status is not Active" columns={NOT_ACTIVE_COLUMNS} rows={notActiveCells(notActive)} source={sites} things="sites" find="Search these sites" hint="A site, a health center, a city or county" />}
+  </KSection>
+
+  <KSection id="changes-heading" title="Changes between ClinX’s copies" point={`Taken from the differences between two dated copies of HRSA’s files. ${changesSentence(state.snapshot_day, changes.total, retiredCount)}`}>
+    {kinds.length > 0 && <KFacts rows={kinds.map((k) => ({ label: k.kind[0]!.toUpperCase() + k.kind.slice(1), value: num(k.count) }))} />}
+    {
+      (retired !== '' || changes.shown.length > 0) && (
+        <div class="k-prose">
+          {retired !== '' && <p>{retired} {retiredCount === 1 ? 'It is' : 'They are'} in <a href={stateDownload(code)}>this page’s own download</a>{changes.shown.length > 0 ? ', not in the table below' : ''}.</p>}
+          {changes.total > SHOWN_CHANGES && <p>{num(SHOWN_CHANGES)} of {num(changes.total)} changes are listed here, newest copy first and then by kind. <a href={stateDownload(code)}>The download</a> has all of them.</p>}
+          {
+            changes.shown.length > 0 && (
+              <p>A row says what changed in HRSA’s file between two copies and never why. An address added is one HRSA’s file gives where the earlier copy gave none, and an address no longer given the other way round. An address written differently keeps the same street address, city, state and five-digit ZIP Code once a suite, room or floor and the style are set aside; any other difference is an address changed. A designation HRSA removes from its file is listed as no longer listed, and the page does not say whether it was withdrawn.</p>
+            )
+          }
+        </div>
+      )
+    }
+    {changes.shown.length > 0 && <AreasList id="changes-table" title="Changes, newest copy first" columns={CHANGE_COLUMNS} rows={changeCells(changes.shown)} source={source} sorted={{ key: 'copy', dir: 'descending' }} facets={changeFacets(changes.shown)} selects={changeChoice(changes.shown)} things="changes" find="Search the changes" hint="A name, a field, an address" />}
+  </KSection>
 
   <AreasCare state />
-  <AreasSource state={code} />
-  <StatePages code={code} class="state-pages-foot" />
-</Base>
+  <AreasSource />
+  <AreasDownloads slot="downloads" state={code} />
 
-<script>
-  import '../../scripts/hc-areas-filter';
-</script>
+  <KSideNav slot="aside" back={{ href: AREAS_PATH, label: 'Shortage areas' }} groups={side} />
+</KPage>

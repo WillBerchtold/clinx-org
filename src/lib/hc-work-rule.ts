@@ -542,11 +542,9 @@ export const WORK_RULE_DOWNLOADS: readonly { name: string; what: string }[] = [
   { name: 'by-state.csv', what: 'Each state and territory: where the rule stands, who says so, the months it checks where ClinX read them, and its health centers’ totals' },
   { name: 'by-insurance.csv', what: 'Adult patients by main insurance, year by year, for the same health centers' },
 ];
-/** The day a file's contents are from: the day HRSA refreshed its workbook, or the day the status was checked where the file carries it. */
+/** The day a file's contents are from: the day ClinX copied HRSA's workbook, or the day the status was checked where the file carries it. */
 export function fileDay(name: string): string {
-  const m = /^(\d{2})\/(\d{2})\/(\d{4})/.exec(recordsSource().workbooks[String(latestYear())]!.report_last_refreshed);
-  if (!m) throw new Error('No refresh day for the latest workbook');
-  return name === 'by-state.csv' ? ruleStatus().checked : `${m[3]}-${m[1]}-${m[2]}`;
+  return name === 'by-state.csv' ? ruleStatus().checked : recordsSource().workbooks[String(latestYear())]!.retrieved_utc.slice(0, 10);
 }
 
 /** Names of places in a sentence: "Iowa, Montana and Nebraska". */

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseEvents, type CalendarData, type CalendarEvent, type EventKind } from '../src/lib/calendar';
 import { BUILD_DAY, nextDue, reportWords, reportYear, reportYearMapSvg } from '../src/lib/report-year';
-import { statesWith } from '../src/lib/states';
+import { lastDay, reportingLaws } from '../src/lib/reporting-laws';
 
 const modules = import.meta.glob('../src/data/bills/340b-events.json', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 const real = parseEvents(Object.values(modules)[0]!);
@@ -74,10 +74,13 @@ describe('the twelve months of reports', () => {
     expect(year.months[2]!.year).toBe('');
   });
 
-  it('names every reporting state with no due day in the twelve months', () => {
-    const reporting = [...statesWith('live'), ...statesWith('law')].map((s) => s.code);
+  it('names every state with a reporting law and no due day in the twelve months, with what its law says', () => {
+    const reporting = [...new Set(reportingLaws().map((l) => l.state))];
     const shown = new Set(year.states.map((s) => s.code));
     expect(year.without.map((s) => s.code).sort()).toEqual(reporting.filter((c) => !shown.has(c)).sort());
+    // A law that names a day is never said to have none, even where the calendar has no row for it.
+    expect(year.without.find((s) => s.code === 'ID')!.when).toBe('before 1 April 2027');
+    expect(year.without.find((s) => s.code === 'CO')!.when).toBe('no day in the act');
   });
 
   it('draws one lit mark for each state and month, and does not draw a code over a state whose code sits off it', () => {
@@ -92,6 +95,19 @@ describe('the twelve months of reports', () => {
 });
 
 describe('the twelve months of the real calendar table', () => {
+  it('holds the day of every reporting law that names one, for the filers and for the body that reports next', () => {
+    // The two calendars a reader can subscribe to must agree: the 340B calendar and the reporting laws' due dates.
+    // Compared by month and day, so a table whose year has turned still passes.
+    const held = new Set(real.events.filter((e) => e.kind === 'report due').map((e) => `${e.place} ${e.day.slice(5)}`));
+    for (const law of reportingLaws()) {
+      for (const rule of [law.due, law.next.rule]) {
+        if (rule === null || rule.kind === 'open') continue;
+        const day = rule.kind === 'once' ? rule.day : `2027-${String(rule.month).padStart(2, '0')}-${String(rule.day).padStart(2, '0')}`;
+        expect(held.has(`${law.state} ${lastDay(rule, day).slice(5)}`), `${law.id}: ${rule.words}`).toBe(true);
+      }
+    }
+  });
+
   it('takes every date from a report due row of the table, as the table writes it', () => {
     const year = reportYear(real);
     const rows = new Map(real.events.filter((e) => e.kind === 'report due').map((e) => [`${e.place} ${e.day}`, e]));
@@ -104,8 +120,10 @@ describe('the twelve months of the real calendar table', () => {
         expect(day.day >= year.from && day.day <= year.to).toBe(true);
       }
     }
-    // A first month with no row from the table's day says so from that day, not of the whole month.
-    if (year.months[0]!.frame.startsWith('None')) expect(year.months[0]!.frame).toBe(`None on the calendar from ${Number(year.from.slice(8, 10))} ${year.months[0]!.label.split(' ')[0]}`);
+    // A first month with no row from the table's day says so from that day, not of the whole month,
+    // unless the table's day is the first of the month.
+    const from = year.from.endsWith('-01') ? '' : ` from ${Number(year.from.slice(8, 10))} ${year.months[0]!.label.split(' ')[0]}`;
+    if (year.months[0]!.frame.startsWith('None')) expect(year.months[0]!.frame).toBe(`None on the calendar${from}`);
   });
 });
 
@@ -149,10 +167,13 @@ describe('the next report due in one state', () => {
     expect(nextDue(table('2026-12-14', [event('2026-04-01', 'RI', 'Only a past day')]), 'RI', '2026-12-14')).toBeUndefined();
   });
   it('finds the next day for each state the report pages show, in the real table', () => {
+    // Asked as on 14 December 2026, on a table of that day: the table keeps every due day it has had,
+    // and a state may have no day ahead of today until its next one is set.
+    const day = '2026-12-14';
     for (const code of ['RI', 'VT', 'OH', 'MN']) {
-      const due = nextDue(real, code, real.retrieved);
+      const due = nextDue({ ...real, retrieved: day }, code, day);
       expect(due, code).toBeDefined();
-      expect(due!.day >= real.retrieved).toBe(true);
+      expect(due!.day >= day).toBe(true);
     }
   });
 });
@@ -168,5 +189,13 @@ describe('freshness', () => {
     expect(staleAge('2026-11-16', '2026-12-21')).toBeNull();
     expect(staleAge('2026-11-16', '2026-12-22')).toBe(36);
     expect(staleAge('2026-11-16', '2026-11-16')).toBeNull();
+  });
+  it('takes the day in U.S. Eastern time: 8 p.m. on a day is still that day, in winter and in summer', async () => {
+    const { easternDay } = await import('../src/lib/freshness');
+    expect(easternDay(new Date('2026-12-31T01:00:00Z'))).toBe('2026-12-30');
+    expect(easternDay(new Date('2026-12-31T04:59:59Z'))).toBe('2026-12-30');
+    expect(easternDay(new Date('2026-12-31T05:00:00Z'))).toBe('2026-12-31');
+    expect(easternDay(new Date('2027-07-02T00:00:00Z'))).toBe('2027-07-01');
+    expect(easternDay(new Date('2027-07-02T04:00:00Z'))).toBe('2027-07-02');
   });
 });

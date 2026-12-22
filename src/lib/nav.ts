@@ -1,7 +1,7 @@
 // The menu and the footer's link lists: the site's chrome, drawn by the layout on every page. They live apart
 // from site.ts so that the files and data the site serves (which read site.ts for its address and names) do
 // not depend on the menu.
-// Nothing outside src/layouts/ and the pages that list the sections should import this file.
+// Nothing outside src/layouts/, the side panel and the pages that list the sections should import this file.
 import type { NavLink } from './site';
 
 /** A menu entry that opens a short list of pages instead of going to one. */
@@ -28,6 +28,9 @@ export const NAV: readonly (NavLink | NavGroup)[] = [
     label: '340B',
     items: [
       { href: '/scorecard/', label: 'Scorecard', note: 'The 340B figures each state publishes' },
+      { href: '/scorecard/reporting-laws/', label: 'Report due dates', note: 'When state 340B reports are due, and what each law says if one is late' },
+      { href: '/scorecard/oh/money/', label: 'Where does the money come in?', note: "Ohio's 340B payments, by pharmacy and clinic" },
+      { href: '/scorecard/oh/accounting/', label: 'Where did the money go?', note: "What Ohio's 340B filers gave as an accounting" },
       { href: '/laws/', label: 'State laws', note: 'The 340B laws each state has passed' },
       { href: '/bills/', label: 'Bills', note: 'The 340B bills in Congress and the states' },
       { href: '/notices/', label: 'Federal notices', note: 'Federal rules and notices that name 340B' },
@@ -41,9 +44,13 @@ export const NAV: readonly (NavLink | NavGroup)[] = [
     home: '/health-centers/',
     items: [
       { href: '/health-centers/records/', label: 'Records', note: 'What each health center reported to HRSA' },
+      { href: '/health-centers/zip-codes/', label: 'ZIP codes', note: 'Which health centers report patients from a ZIP code' },
+      { href: '/health-centers/care/', label: 'Care by year', note: 'Dental, school, prenatal and opioid care, as reported' },
       { href: '/health-centers/federal-grants/', label: 'Federal grants', note: 'What each health center drew, year by year' },
+      { href: '/health-centers/record-systems/', label: 'Record systems', note: 'The electronic record system each health center names' },
+      { href: '/health-centers/peers/', label: 'Peers', note: 'Health centers of like size, setting and patients' },
       { href: '/health-centers/funding/', label: 'Funding', note: 'HRSA opportunities and Federal Register dates' },
-      { href: '/health-centers/shortage-areas/', label: 'Shortage areas', note: 'What HRSA designates, proposes to withdraw and changes' },
+      { href: '/health-centers/shortage-areas/', label: 'Shortage areas', note: 'What HRSA designates, marks Proposed For Withdrawal and changes' },
       { href: '/health-centers/medicare-medicaid/', label: 'Medicare and Medicaid', note: 'Medicare’s per-visit rate, Medicaid in states read so far' },
       { href: '/health-centers/work-rule/', label: 'Work rule', note: 'Medicaid’s work rule: each state’s date, each center’s patients' },
     ],
@@ -58,6 +65,22 @@ export const NAV: readonly (NavLink | NavGroup)[] = [
 
 /** What ClinX's maker sells, kept out of the main menu: the foot of every page lists these under their own heading. */
 export const OTHER_PRODUCTS: readonly NavLink[] = [{ href: '/products/', label: 'ReferralFinderX' }];
+
+/** The names of the footer's lists: its groups are the menu's, then the data and the tools, the site and the other products. */
+export const FOOT_LISTS: readonly string[] = [...NAV.flatMap((item) => ('items' in item ? [item.label] : [])), 'Data and tools', 'Site', 'Other products'];
+
+/**
+ * How the menu marks the page a reader is on: "page" on the link to that very page, "true" on the link of
+ * the section it sits in, and nothing on the others. Of two sections that hold it (the Scorecard, and its
+ * page of report due dates) only the closer one is marked.
+ */
+export function currentIn(path: string): (link: { href: string }) => 'page' | 'true' | undefined {
+  const holds = NAV.flatMap((item) => ('items' in item ? item.items : [item]))
+    .map((link) => link.href)
+    .filter((href) => path.startsWith(href));
+  const closest = holds.reduce((a, b) => (b.length > a.length ? b : a), '');
+  return ({ href }) => (closest === '' || href !== closest ? undefined : href === path ? 'page' : 'true');
+}
 
 /** The search link in the header, kept apart from NAV so the menus and the footer do not list it. */
 export const SEARCH_LINK: NavLink = { href: '/search/', label: 'Search' };

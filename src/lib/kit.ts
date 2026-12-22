@@ -15,6 +15,29 @@ export type PageType = (typeof PAGE_TYPES)[number];
  */
 export const NEEDS_SIDE: readonly PageType[] = ['story', 'report', 'record', 'directory', 'tool'];
 
+/** One part of a page a reader can jump to. The label is HTML, as its part drew it. */
+export interface PagePart {
+  id: string;
+  label: string;
+}
+
+/** A page with fewer parts than this is short enough to scroll, and gets no bar of parts. */
+export const PARTS_MIN = 4;
+
+/**
+ * The parts of a kit page, read off what its slots drew: the list its side panel carries (the group
+ * whose links all point into the page), or, when the panel lists none, the headings of the sections
+ * KSection drew. A section a page draws for itself is not counted: such a page brings its own way around.
+ */
+export function pageParts(aside: string, main: string): PagePart[] {
+  const listed = /<nav\b[^>]*\sdata-k-parts[\s>=][\s\S]*?<\/nav>/.exec(aside)?.[0];
+  const found =
+    listed !== undefined
+      ? listed.matchAll(/<a\b[^>]*\shref="#([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)
+      : main.matchAll(/<section class="k-section"[^>]*\sid="([^"]+)"[^>]*>[\s\S]*?<h2\b[^>]*>([\s\S]*?)<\/h2>/g);
+  return Array.from(found, (m) => ({ id: m[1] ?? '', label: (m[2] ?? '').trim() }));
+}
+
 /** A link to where something came from: the agency's document or dataset, or the table that lists it. */
 export interface Source {
   href: string;
@@ -71,6 +94,12 @@ export interface Column {
   /** Figures are right-aligned in tabular numerals; words are left-aligned. */
   kind?: 'figure' | 'words';
   /**
+   * The room a column of words needs. By default the name and the columns of words share the width
+   * equally. `sentence`: the column carries the row's content in a sentence and takes the room the
+   * others leave. `short`: a name, a date or a few words.
+   */
+  room?: 'short' | 'sentence';
+  /**
    * Draws a bar beside each figure of the column, on the server: `max` is the cell's share of the
    * column's largest value, `share` its share of 100. Each cell of the column carries its `value`.
    */
@@ -80,6 +109,8 @@ export interface Column {
    * carry one, else by their text. The server draws one order and the table says which (`sorted`).
    */
   sort?: boolean;
+  /** The column holds dates, so its two orders are called earliest first and latest first. */
+  dates?: boolean;
 }
 
 /** The order a table's rows are drawn in: by which column, and which way. */
@@ -90,6 +121,11 @@ export interface Sorted {
 
 /** What a list item or a table row is filed under, for KFilter's choices: `{ type: 'hub', state: 'RI' }`. */
 export type Facets = Readonly<Record<string, string>>;
+/** An item filed under more than one choice of the same facet: a line and the group it is part of. */
+export function facetValues(...values: readonly string[]): string {
+  if (values.some((v) => v === '' || v.includes('|'))) throw new Error(`A facet value is empty or holds a bar: ${values.join(' ')}`);
+  return values.join('|');
+}
 
 /** The data attributes that carry an item's facets to the filter script. */
 export function facetAttributes(facets: Facets | undefined): Record<string, string> {
@@ -191,6 +227,8 @@ export interface Entry {
   id: string;
   /** The document's own number or citation, the heading of the entry: "91 FR 48883". */
   cite: string;
+  /** What tells its links from those of another entry with the same number, for a screen reader: "of the 119th Congress". */
+  of?: string;
   /** The official title, word for word as the source has it. Never ClinX's own wording: the checks read it as the source's. */
   title: string;
   /** Up to three tags: the document's role, its type, a status. A page with more than one tag says what each means (KTagKey). */
@@ -244,6 +282,8 @@ export interface LinkRow {
   title: string;
   /** One line under the title. Left out where the title says it all. */
   say?: string;
+  /** True where `say` is a source's own words, such as a legislature's words for a step: the checks read it as a quotation. */
+  quoted?: boolean;
   /** A short figure or date at the right: "264 bills", "7 May 2026". */
   meta?: string;
   /** A tag at the right, before the figure or date: a status, "Draft", "Estimated". */

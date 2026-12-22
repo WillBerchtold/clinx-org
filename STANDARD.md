@@ -98,44 +98,54 @@ check then fails if other pages of its section carry the panel.
 | record | One bill, law, notice, date, grant, year | head, side panel | KFacts, a picker of siblings, sections |
 | directory | A long list to search | head, side panel | KBar with KFilter, KLinks or KTable, the state map |
 | story | An article, a method, a policy, a message | head, side panel | lead figure, `k-prose` |
-| tool | A form, a checker, a look-up | head, side panel | KBar, the tool, one section of plain words |
+| tool | A form, a checker, a look-up, a working tool | head, side panel (none on a working tool) | KBar, the tool, one section of plain words; on a working tool KPromises, KTool, then KSplit |
 
 A page outside every section (the home page, a page that is not listed) passes `alone` and needs no side panel.
 
+A working tool is a page where a person puts something in (a file, pasted text, choices), sees it
+worked on in the page, and takes something away. Its page says `wide` on `KPage`: the working surface
+(`KTool`) comes first and takes the whole width of the page, the head is short, and what explains the
+tool sits after it, in `KSplit` sections of ruled rows. A wide page carries no side panel; the trail in
+its head is the way back, and the check on side panels leaves it out.
+
 Corrections go in the log, never on the page. When a page is corrected, the page carries only the
-corrected text, and the correction is added to `src/data/corrections/log.json`, which `/corrections/`
-draws by section and page: the date, what the page said, what it says now, and the source to check it
-against. No page carries a correction note, a "Corrections" section or a link to its own entries.
+corrected text. The log, `src/data/corrections/log.json`, takes an entry when a source revises a figure
+the site shows, or when someone sends a correction that proves right. What our own checks and reviews
+find is fixed on the page with no entry. `/corrections/` draws the log by section and page: the date,
+what the page said, what it says now, and the source to check it against. No page carries a correction
+note, a "Corrections" section or a link to its own entries.
 
 ## The kit
 
 Parts are in `src/components/kit/`, styles in `src/styles/kit.css`, types and helpers in `src/lib/kit.ts`.
 
 A rule goes in the narrowest sheet that serves it. The kit's sheets hold what every page with that part
-needs. A rule for one page, or for a few, goes in a sheet only those pages import, named for what it
-styles: `hc-records-find.css` holds the records list's finder, `cleaner-copy-chooser.css` Cleaner Copy's
-file step. A change to a sheet many pages load changes the look of each of those pages, though most of
-them need nothing new.
+needs: `kit.css` the parts of every page, `kit-choice.css` the choice cards, `kit-tool.css` the working
+tool. A rule for one page goes in a sheet only that page imports, named for what it styles:
+`file-check.css` holds the list File Check draws of what it found, `schedule-designer.css` the week
+Schedule Designer draws. Such a sheet is held to the same tokens as the kit's, and holds nothing a
+second tool needs. A change to a sheet many pages load changes the look of each of those pages, though
+most of them need nothing new.
 
 | Part | Holds |
 |---|---|
-| `KPage` | The frame: head, findings, controls, lead figure, sections, downloads, side panel |
+| `KPage` | The frame: head, the bar of parts on a narrow window, findings, controls, lead figure, sections, downloads, side panel |
 | `KHead` | The trail, the title, why it matters, the named reader and what they use the page for, date, source. It may hold the page's findings as a `lead`: one figure large, two to four beside it, each with its sentence and source. A page with a lead has no `KFindings`. Under the date, before the lead, it may hold what a reader checks next (`next`): the law, the next due date, the official source, a way to the page's list |
 | `KFindings` | Two to five figures, each linked to its source; "Calculated by ClinX" where ClinX did the sum |
 | `KSection` | A heading that says what the section shows, and its point in a sentence |
-| `KFigure`, `KTrend`, `KBars` | The lead chart in its frame, drawn on the server, with a note and source line |
-| `KTable` | Short headings, the agency's full titles in a key, one width for value columns, right-aligned tabular figures, a source line; on a phone, more than two value columns become a list of lines. A column may draw a bar beside each figure (`bar`: the cell's share of the column's largest value, or of 100), on the server. A column may be sortable (`sort`): the server draws one order, the table says which (`sorted`, checked against the rows at build time, shown as `aria-sort` and a mark on the heading), and the script turns the headings into buttons; on a phone, where a wide table has no heading row, one select sorts it. A cell may hold a link and a tag. Where a name and a figure open different things, a line above the table says what each opens (`opens`), and a linked figure may carry its full name for a screen reader, page included (`label`); on a phone a linked figure is a 44 px target |
-| `KSideNav` | The way back, the sibling pages, the parts of the page |
-| `KBar`, `KPicker`, `KFilter` | The controls: one family, one height. A picker is links to pages. The filter is a search box, up to two selects or one group of radio buttons (two to four choices beside "All"), a Clear button and a live count ("Showing 42 of 310 files"); it narrows a `KLinks` list or the rows of a `KTable` by their text and their `facets`, and is drawn only when its script runs |
+| `KFigure`, `KTrend`, `KBars` | The lead chart in its frame, drawn on the server, with a note and source line. Its heading is a level 3; where it stands straight under the page's title it takes `level={2}` |
+| `KTable` | Short headings, the agency's full titles in a key, one width for value columns, right-aligned tabular figures, a source line; where its own box is too narrow for its columns beside a name of 7rem (on a phone, at 200% zoom, beside a side panel), a table of more than two value columns becomes a list of lines. A column may draw a bar beside each figure (`bar`: the cell's share of the column's largest value, or of 100), on the server. A column may be sortable (`sort`): the server draws one order, the table says which (`sorted`, checked against the rows at build time, shown as `aria-sort` and a mark on the heading), and the script turns the headings into buttons; on a phone, where a wide table has no heading row, one select sorts it. The name and the columns of words share the width equally unless a column says the room it needs (`room`): `sentence` for the column that carries the row's content in a sentence, which takes the room the others leave while the name is as wide as a name with a tag and the other columns of words are short; `short` for a name, a date or a few words. Where the table becomes lines, room changes nothing. A cell may hold a link and a tag. Where a name and a figure open different things, a line above the table says what each opens (`opens`), and a linked figure may carry its full name for a screen reader, page included (`label`); on a phone a linked figure is a 44 px target |
+| `KSideNav`, `KParts` | The way back, the sibling pages, the parts of the page. On a window too narrow for the panel beside the content (1000 px and under), the panel follows the content and `KPage` draws `KParts` under the head of every page with four or more parts: a slim bar that stays at the top of the window, names the part being read and opens to the list over the page, so no text moves. The parts are the panel's "On this page" list or, on a page whose panel has none, the headings of its sections; with scripts off the bar reads "On this page" and still opens. |
+| `KBar`, `KPicker`, `KFilter` | The controls: one family, one height. A picker is links to pages. The filter is a search box, up to two selects or one group of radio buttons (two to four choices beside "All"), a Clear button and a live count ("Showing 42 of 310 files"); it narrows a `KLinks` list or the rows of a `KTable` by their text and their `facets` (a row may be filed under two choices of one select, a line and its group), and is drawn only when its script runs |
 | `KNoted` | Any block with a note one fixed gap below it |
 | `KDownloads` | Named, dated files, and one sentence that the files keep figures as filed. A file may carry its `sha256`, shown as one fixed-width line under it; a long list is split into `groups`, each with a heading and a note. A file's row and a group's heading may carry an address (`id`) for links from other pages, each used once on the page; a row reached by its address is marked with an edge. A group's heading may link to the page of this site that tells more of its files (`href`) |
-| `KLinks`, `KSplit`, `KFacts` | Ruled rows of links; words beside what they point at; the facts of one record |
+| `KLinks`, `KSplit`, `KFacts` | Ruled rows of links; words beside what they point at; the facts of one record. A row of `KLinks` whose line is a source's own words says so (`quoted`), and the check for repeated words leaves that line out |
 | `KChoice` | Two to four main choices. Each card is one link, led by a sample drawn from the destination’s data, with its name, one sentence and a named action. The first card leads the group. The link’s name is its action, which names the card’s subject; its sentence and the sample’s text (its caption and drawing’s text equivalent) are the link’s description. |
 | `KActions` | One to three links drawn as buttons, the first the main one. One height; on a phone each takes the row |
 | `KTag`, `KTagKey` | A small label on a thing ("Draft", "Estimated", "Firm", a bill's status) in one of four tones, and the one line that says what each tag on the page means. A row of `KLinks` and a value of `KFacts` take a `tag` |
 | `KCode` | An address, a command or a snippet to copy: fixed-width, wraps inside its frame, labelled. The Copy button is drawn only when its script runs. A word or two of code in a sentence or a cell is `<code>` (a table cell says `mono`) |
 | `KMore`, `KMoreList` | Detail a reader opens, in the row style. The browser's own `<details>`: the content is in the page with scripts off, and with its script every one opens for printing |
-| `KForm`, `KField`, `KTrap` | A form that posts to a path on this site: fields on a two-column grid (one column on a phone), each with its label above and its hint below, one Send button, and a line beside it that says where what is typed goes. It is an ordinary form and works with scripts off. A field is required unless it says "optional" in its label; a field the browser finds wrong after the reader has used it gets a warning edge, and the browser's own message says what is wrong. A long text may show how much of its limit is used, once its script runs. `KTrap` is the box people never see, for a server that drops what automated senders put in it. The page says `postsForm` on `KPage`. Hidden fields that a page's own script fills in go in the `hidden` slot. `sample` draws the fields as a group that is not a form and sends nothing, for a reference page |
+| `KForm`, `KField`, `KTrap` | A form that posts to a path on this site: fields on a two-column grid (one column on a phone), each with its label above and its hint below, one Send button, and a line beside it that says where what is typed goes. It is an ordinary form and works with scripts off. A field is required unless it says "optional" in its label; a field the browser finds wrong after the reader has used it gets a warning edge and, once its script runs, a line under it that says what to do; with scripts off the browser's own message says what is wrong. A long text may show how much of its limit is used, once its script runs. `KTrap` is the box people never see, for a server that drops what automated senders put in it. The page says `postsForm` on `KPage`. Hidden fields that a page's own script fills in go in the `hidden` slot. `sample` draws the fields as a group that is not a form and sends nothing, for a reference page |
 | `KEvents` | A dated list under a heading (a month): a day on the left, what happened on the right, in the order given. A row holds the kind of event, up to two links (the place, the bill or the notice), a title, the official words, short details and a link to the official page, which a table cell cannot. The official words are a quotation (`<blockquote>`); a line in ClinX's own words (`ours`) is a paragraph. The title is the source's own title, word for word, and is marked as quoted (`data-k-quoted`), so the check for repeated words leaves it out as it does a quotation: two bills may carry one title. A second event on the same day sits under the first; the day is drawn once and read out for each. `datedEvents` in `src/lib/kit-calendar.ts` turns calendar events into its rows |
 | `KEntries` | A list of documents (rules, notices, filings), ruled as one list, in the order given. An entry holds the document's own number as its heading, up to three tags, the official title, one sentence in ClinX's words, one to six facts on four columns of one width (two on a phone), the other days the document sets, a passage a reader can open (the browser's own `<details>`, a quotation), and one to three links, the official page first. The title is the source's own, word for word, and is marked as quoted (`data-k-quoted`), so the check for repeated words leaves it out: two documents may share most of a title. That check reads the whole list as one place, because its entries are records: an agency named on many of them, or two related documents described in like words, is not the page saying a thing again, and words the list shares with the rest of the page still count. A page whose entries carry more than one tag says what each means (`KTagKey`). A `KFilter` narrows the entries by the list's id. `noticeEntries` in `src/lib/kit-notices.ts` turns Federal Register documents into its entries, and `noticeTagKey` gives their legend |
 | `KDiffs` | Pairs of figures that differ: what was compared, both figures as printed and the gap side by side, a note, whether the source itself says they agree, and the rule that found the pair. With nothing to list, one sentence says so |
@@ -149,10 +159,21 @@ them need nothing new.
 | `KDoc` | An outside document in its own words: a section of a markdown file ClinX publishes unchanged. Paragraphs, sub-headings and lists are running text; each markdown table is a `KTable` whose title is spoken, not shown (`quiet`), because the document's own line leads into it, and whose source line names the document. The part carries the file's path (`data-k-doc`), and the page says once, above the first of them, whose document it is |
 | `KQuote` | A quotation from an outside document: its words exactly as it printed them, one paragraph for each of the document's, set behind a rule with no quotation marks of the page's own and no box; a line the document sets as a title is set strong. Under the words, one gap below, the source line: the document's name as a link to it (a PDF or a page), where in it the words stand when the page says so (a page number, a section), and the document's date. The part carries the document's address (`data-k-quote`). The words are a `<blockquote>`, and the source line is the page's own text |
 | `KSearch` | The site search box in a page (`/search/`): a label, one box with Clear, the line that says the search stays in the browser, and the results under it, grouped. Drawn only when its script runs; with scripts off the page's lists of links are the search. Nothing is sent: the box is matched in the browser against an index built with the site. Any link to `/search/` marked `data-search-open` opens the same search in a dialog on pages that carry its script |
+| `KTool`, `KToolStep` | The working surface of a tool: one frame, hidden until the tool's script shows it, with a line in its place for a reader whose scripts are off (`off`). Along the top a rail holds the steps (two to five; a number in a square, the name beside it, a check mark once a step is done; on a phone the numbers alone, with one line that names the step in play) and the lines the page keeps true while it works, each with a square mark ("No connection can be opened from this page"). Under the rail the body shows one `KToolStep` at a time: its name as a heading that takes the focus when the step opens, one sentence, and the work. At the foot a bar stays in view with the way back, where things stand and the next step. On the first step it rests at the end of the step until there is something to go on with, so it covers no control. A tool with one step leaves the steps out. What a tool's script draws inside the surface it makes from the parts in `kit-tool.css`, so every tool shows its states the same way: the file it was given as a ruled row (`k-tool-file`), counts as figures in columns ruled apart (`k-tool-stats`), a verdict with an edge in the colour of its kind (`k-tool-verdict`, `is-warn`), a problem (`k-tool-problem`, an alert), work under way (`k-tool-working`), sheets beside one sheet's work (`k-tool-chooser`), two or three things to take away as cards (`k-tool-actions`), detail to open (`k-tool-fold`), and a short ruled list of limits (`k-tool-limits`) or numbered points (`k-tool-points`). A state is a class the script sets: `is-current` and `is-done` on a step, `is-counting` and `is-warn` on a line of the rail, `is-problem` on the tally. Three older names stay, because tests and the scripts that make the saved copies find parts by them: `cc-off` on the scripts-off line, `cc-wire` on a line of the rail, `cc-read` on the link to what was written about the tool |
+| `KDrop` | Where a file goes into a tool: a place to drop it, the browser's own file chooser laid over its label (so the keyboard reaches it and a screen reader names it), a button for the sample, and one line of help. `is-over` while a file is held over it, `is-busy` while one is read. On a phone the buttons take the row and the line about dropping is left out |
+| `KPromises` | Two to four short promises under a tool's head, each a few words with a check mark: "Runs in your browser", "Opens no connection" |
 | `KImage`, `KPerson` | A picture in a fixed shape (square, portrait, wide) with required alt text, its stored size and `srcset`; a logo is shown `whole`, at one small size (`size="mark"`) and, when it is drawn in light colours, on a ground that is dark in both themes (`ground="dark"`); a person as one ruled block: portrait, role and name, one to four facts, one to three actions |
 
 Rules of the kit:
 
+- A working tool feels like an application: the surface is on the first screen at 1366 by 768 with its
+  first control in reach, nothing in it is a box inside a box, and its empty, working, done and error
+  states are each drawn by a part. Inside the surface, cards are for a choice among two to four things
+  (ways to begin, things to take away); what a tool found is ruled rows. A picture in a tile is used for
+  a state (a verdict, nothing found), never as a row of ornaments over cards.
+- With scripts off a working tool shows one line that says so, and the sections after it. What its
+  script draws from what a person puts in is not content of the page: the check that compares a page
+  with scripts on and off (D2) leaves the surface out, as it does a search box's results.
 - Use cards for two to four main choices and ruled rows for lists, even short ones. Each
   `KChoice` sample is a server-rendered component with a text equivalent and no links or controls.
   Show at most one dated figure with its source per card. Give the samples different shapes and
@@ -209,7 +230,10 @@ Rules of the kit:
 ## Rubric item by item
 
 "Kit" means the part does it and the build fails without it. "Check" means `scripts/check-standard.mjs`
-fails. "Eye" means the reviewer judges it.
+fails. "Eye" means the reviewer judges it. The check also holds every built page, on the kit or not, to what a
+screen reader and a voice command go by (`scripts/standard/access-rules.mjs`): an id is used once, two regions
+never share a name, a control's name holds the words it shows, one link in a list is the current page, and no
+heading level is skipped.
 
 | Item | What holds it | How a builder proves it |
 |---|---|---|
@@ -224,8 +248,8 @@ fails. "Eye" means the reviewer judges it.
 | T1 no sideways scroll | Check: `scrollWidth` is no wider than the window at 375 and 1366 px, and no block scrolls on its own | Check passes |
 | T2 designed tables | Kit: `KTable` | Every table is a `KTable` (the check fails on a bare `<table>`) |
 | D1 dollar figures as filed | Kit: `usd()` for the figures ClinX computes; a filed figure is shown as filed. Check: no dollar figure with more than two decimals ("$9,764.98509282327"), unless it stands inside an outside document (`KDoc`) or the quoted words of a quotation (`KQuote`) as that document printed it. The source line of a quotation is checked | Check passes |
-| D2 works with scripts off | Kit: charts are drawn on the server, pickers are links, the filter appears only with its script. Check: every figure is there with scripts off | Check passes |
-| D3 shallow navigation | Kit: every page but a hub cannot build without `KSideNav`, unless it stands `alone`. Check: when one page of a section has the side panel, every page of it that is not a hub has it | Build and check pass |
+| D2 works with scripts off | Kit: charts are drawn on the server, pickers are links, the filter appears only with its script, a working tool shows a line in its place. Check: every figure is there with scripts off; what a tool's surface (`KTool`) draws is left out | Check passes |
+| D3 shallow navigation | Kit: every page but a hub cannot build without `KSideNav`, unless it stands `alone` or is a working tool's (`wide`). Check: when one page of a section has the side panel, every page of it that is not a hub or wide has it | Build and check pass |
 | D4 the state map | Kit: `KMap`, the site's one map, on the kit's tokens. A page not yet moved keeps the older `StateMap` inside `data-k-legacy`, where the checks skip it and list it as owed. **Eye**: does a page that asks for a state lead with it | A page that asks for a state leads with it |
 | Q1 visual quality | **Eye**. The kit sets the floor; the reviewer compares with the reference pages | The review |
 | Q2 sober shapes | Check: corner radii are 4, 6, 8 or 10 px; every control is 44 px high | Check passes |
@@ -244,6 +268,7 @@ fails. "Eye" means the reviewer judges it.
 | `ai/policy/index` | record |
 | `ai/who-pays/index` | record |
 | `bills/[slug]/index` | record |
+| `bills/congress-119/index` | report |
 | `bills/family/index` | story |
 | `bills/index` | directory |
 | `calendar/[slug]/index` | record |
@@ -256,6 +281,13 @@ fails. "Eye" means the reviewer judges it.
 | `data/index` | hub |
 | `health-centers/federal-grants/[st]/index` | directory |
 | `health-centers/federal-grants/index` | report |
+| `health-centers/care/centers/index` | directory |
+| `health-centers/care/index` | report |
+| `health-centers/patients/index` | report |
+| `health-centers/peers/[key]/index` | record |
+| `health-centers/peers/index` | tool |
+| `health-centers/record-systems/centers/index` | directory |
+| `health-centers/record-systems/index` | report |
 | `health-centers/funding/[id]/index` | record |
 | `health-centers/funding/index` | directory |
 | `health-centers/index` | hub |
@@ -264,9 +296,11 @@ fails. "Eye" means the reviewer judges it.
 | `health-centers/records/[key]/index` | report |
 | `health-centers/records/index` | directory |
 | `health-centers/shortage-areas/[st]/index` | report |
+| `health-centers/shortage-areas/changes/index` | report |
 | `health-centers/shortage-areas/index` | hub |
 | `health-centers/work-rule/[st]/index` | report |
 | `health-centers/work-rule/index` | report |
+| `health-centers/zip-codes/index` | tool |
 | `index` | hub |
 | `laws/[slug]/index` | record |
 | `laws/index` | directory |
@@ -285,7 +319,11 @@ fails. "Eye" means the reviewer judges it.
 | `scorecard/index` | hub |
 | `scorecard/laws-compared/index` | report |
 | `scorecard/oh/[slug]` | report |
+| `scorecard/oh/accounting/index` | report |
+| `scorecard/oh/health-centers/index` | report |
+| `scorecard/oh/money/index` | report |
 | `scorecard/oh/index` | report |
+| `scorecard/reporting-laws/index` | report |
 | `search/index` | directory |
 | `sponsors/index` | story |
 | `terms/index` | story |
@@ -311,3 +349,4 @@ fails. "Eye" means the reviewer judges it.
 - Owed, outside this standard for now: `src/styles/state-map.css` and the shared `.btn`, `.seg` and
   chip styles in `src/styles/layout.css` still carry spacing that is not on the scale. The kit sets
   them right inside a kit page; moving the fix into the shared files is one review of the pictures.
+  The segmented controls and switches a tool draws after its first screen are those shared styles.

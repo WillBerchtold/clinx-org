@@ -377,6 +377,20 @@
       "text": "the version of the connector protocol it says it uses.",
       "source": "worker/assistants.ts COUNT_COLUMNS (version); worker/mcp/usage.js describeRequest (version is a listed protocol version or 'other')",
       "check": "The column holds only a known protocol version string or 'other'."
+    },
+    {
+      "id": "C54",
+      "page": "/privacy/",
+      "text": "asks this site for one file for each first two digits you type, so the host sees those two digits. The full ZIP code stays in your browser.",
+      "source": "src/scripts/zip-lookup.ts load(); src/lib/zip-lookup.ts lookupAddress()",
+      "check": "The only request of a lookup is /data/health-centers/zips/ with the first two digits and .js. What follows # in an address is not sent by a browser."
+    },
+    {
+      "id": "C55",
+      "page": "/privacy/",
+      "text": "Search and the ZIP code lookup each load a file of this site as a script, which this rule allows.",
+      "source": "src/scripts of the search page and the ZIP code page; public/_headers",
+      "check": "The page rule refuses connections (connect-src 'none') and allows scripts of this site. Search loads its index and the ZIP code page loads one file for each lookup as a script from this site."
     }
   ]
 }

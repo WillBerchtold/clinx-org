@@ -17,9 +17,9 @@
     {
       "id": "C146",
       "page": "/methods/",
-      "text": "This page has four parts. The first is the 340B dataset's methods file, drawn from METHODS.md in the dataset repository when the site is built; its words are the dataset's. The second says how the health centers pages are made, the third how the AI tool labels are made, and the fourth how ClinX fetches public files.",
+      "text": "This page has seven parts. The first is the 340B dataset's methods file, drawn from METHODS.md in the dataset repository when the site is built; its words are the dataset's. The second says how ClinX adds up Ohio's workbooks, the third what ClinX counts as a penalty in a reporting law, the fourth how the health centers pages are made, the fifth how the AI tool labels are made, the sixth how the bills of the 119th Congress are counted, and the last how ClinX fetches public files.",
       "source": "src/pages/methods/index.astro (KDoc parts, file src/data/dataset/METHODS.md); src/data/dataset/METHODS.md",
-      "check": "Each 340B section is drawn by KDoc from parseSections(METHODS.md) at build time; the link opens METHODS.md in the dataset repository; the health centers section follows, then the AI tool labels, then the section on how ClinX fetches public files."
+      "check": "The page's own order: the dataset's sections, #ohio, #late-reports, #health-centers, #ai-labels, #congress-119, #fetching."
     },
     {
       "id": "C2",
@@ -416,7 +416,7 @@
     {
       "id": "C58",
       "page": "/methods/",
-      "text": "Workbooks (Ohio). A workbook has no page image, so a figure is read twice by two different programs and the reads are compared cell by cell. The first read is src/filings340b/workbook.py , which opens the file as a zip of XML with the Python standard library and returns each cell as stored. The second is LibreOffice, which saves the template sheet as a CSV file ( tools/oh_second_read.py ). Two numbers agree when they differ by less than one part in 10^14, which is what a spreadsheet's 15 digits allow; any other value must match letter for letter. Both reads were compared over 71,560 cells of the template sheets and the 40,878 rows of the transcriptions. Every row that agrees is marked two_file_reads . Three rows are marked adjudicated : in one workbook a percentage cell stores a rounded result, LibreOffice works the formula out again and gets the unrounded number, and the stored value is kept (the note on each row says so). The second read of each row is kept in verification/oh/2025/<filing_id>.file-read.csv . A template row is located by the label the workbook prints beside it and a column by its heading, because some filers inserted rows or moved a column; each row names the cell it came from in source_cell .",
+      "text": "Workbooks (Ohio). A workbook has no page image, so a figure is read twice by two different programs and the reads are compared cell by cell. The first read is src/filings340b/workbook.py , which opens the file as a zip of XML with the Python standard library and returns each cell as stored. The second is LibreOffice, which saves the template sheet as a CSV file ( tools/oh_second_read.py ). Two numbers agree when they differ by less than one part in 10^14, which is what a spreadsheet's 15 digits allow; any other value must match letter for letter. Both reads were compared over 71,577 cells of the template sheets and the 41,235 rows of the transcriptions. Every row that agrees is marked two_file_reads . Three rows are marked adjudicated : in one workbook a percentage cell stores a rounded result, LibreOffice works the formula out again and gets the unrounded number, and the stored value is kept (the note on each row says so). The second read of each row is kept in verification/oh/2025/<filing_id>.file-read.csv . A template row is located by the label the workbook prints beside it and a column by its heading, because some filers inserted rows or moved a column; each row names the cell it came from in source_cell .",
       "source": "src/data/dataset/METHODS.md, section 3. How each figure was checked (drawn from the file by KDoc when the site is built)",
       "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version."
     },
@@ -556,7 +556,7 @@
     {
       "id": "C78",
       "page": "/methods/",
-      "text": "Ohio's rules. The template does its own arithmetic, and src/filings340b/ohio.py checks each sum or ratio in each workbook: every table's TOTAL cell equals its five payer cells added (in the contract pharmacy tables the Indeterminate cell is not part of the total, as the template itself says); in the administered drugs table, total payments equal actual payments plus estimated payments; a percentage equals the 340B prescriptions over all prescriptions, times 100 (when the cell is formatted as a percentage the workbook stores a fraction of one and the rule compares against that). A workbook stores figures as binary floating-point numbers, so two figures within a thousandth of a dollar (a billionth of a percentage point) count as equal; the tolerance is recorded with each rule. A percentage a filer typed with fewer decimal places is compared at the places its cell holds, so 63 agrees with 62.69: a rounded percentage is not listed as a difference. A rule is not applied to a cell the small-number rule withholds, nor to a cell that holds words. Where a rule does not hold, data/discrepancies.csv shows both figures. The note for it in reference/discrepancy_notes.csv is written by tools/oh_discrepancy_notes.py from the two numbers and says only what the cells hold (\"The total cell holds X. The five payer cells add to Y.\"). It gives no cause: the dataset does not know one. In this version 216 rules do not hold.",
+      "text": "Ohio's rules. The template does its own arithmetic, and src/filings340b/ohio.py checks each sum or ratio in each workbook: every table's TOTAL cell equals its five payer cells added, and so does each pharmacy's in the workbook that lists its pharmacies one by one (in the contract pharmacy tables the template's Total cell adds the five payer cells and leaves out the Indeterminate cell; seven workbooks hold a figure there and add it in); in the administered drugs table, total payments equal actual payments plus estimated payments; a percentage equals the 340B prescriptions over all prescriptions, times 100 (when the cell is formatted as a percentage the workbook stores a fraction of one and the rule compares against that). A workbook stores figures as binary floating-point numbers, so two figures within a thousandth of a dollar (a billionth of a percentage point) count as equal; the tolerance is recorded with each rule. A percentage a filer typed with fewer decimal places is compared at the places its cell holds, so 63 agrees with 62.69: a rounded percentage is not listed as a difference. A rule is not applied to a cell the small-number rule withholds, nor to a cell that holds words. Where a rule does not hold, data/discrepancies.csv shows both figures. The note for it in reference/discrepancy_notes.csv is written by tools/oh_discrepancy_notes.py from the two numbers and says only what the cells hold (\"The total cell holds X. The five payer cells add to Y.\"). In the contract pharmacy tables it also says whether the Total includes the Indeterminate cell: it does when the payer cells and the Indeterminate cell together equal the Total. It gives no cause: the dataset does not know one. In this version 217 rules do not hold.",
       "source": "src/data/dataset/METHODS.md, section 4. Sums and comparisons (drawn from the file by KDoc when the site is built)",
       "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version."
     },
@@ -640,14 +640,14 @@
     {
       "id": "C90",
       "page": "/methods/",
-      "text": "The workbooks are not in the repository. Each names a staff member and gives an e-mail address and a telephone number. They are kept on the maintainer's machine in sources/oh/2025/originals/ , which git ignores, and every build step and every test works without that folder. Where a PDF's saved text stands in the other states, a plain CSV stands here: sources/oh/2025/cells/<name>.csv lists every filled cell of the template sheet (sheet, cell, value as stored). In it the three contact cells hold the marker [contact detail withheld] , any e-mail address or telephone number is replaced by a marker (the same two patterns as tools/extract_text.py , and a test checks they match), and a cell that the small-number rule withholds holds [withheld: <reason>] . A workbook's other sheets are not copied: workbook-contents.csv lists each by name and the number of cells it fills, and workbook-objects.csv lists every picture, drawing, embedded object, macro or link inside a workbook (84 in all). Nothing inside a workbook is run, followed or obeyed.",
+      "text": "The workbooks are not in the repository. Each names a staff member and gives an e-mail address and a telephone number. They are kept on the maintainer's machine in sources/oh/2025/originals/ , which git ignores, and every build step and every test works without that folder. Where a PDF's saved text stands in the other states, a plain CSV stands here: sources/oh/2025/cells/<name>.csv lists every filled cell of the template sheet (sheet, cell, value as stored). In it the three contact cells hold the marker [contact detail withheld] , any e-mail address or telephone number is replaced by a marker (the same two patterns as tools/extract_text.py , and a test checks they match), and a cell that the small-number rule withholds holds [withheld: <reason>] . A workbook's other sheets are not copied: workbook-contents.csv lists each by name and the number of cells it fills, and workbook-objects.csv lists every picture, drawing, embedded object, macro or link inside a workbook (84 in all). The next paragraph names the other sheets that hold something. Nothing inside a workbook is run, followed or obeyed.",
       "source": "src/data/dataset/METHODS.md, section 6. Vendor names and categories (drawn from the file by KDoc when the site is built)",
       "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version."
     },
     {
       "id": "C91",
       "page": "/methods/",
-      "text": "The workbooks print no entity name, only a 340B ID, and the dataset does not put a name from anywhere else in name_as_filed . The names in entities.csv columns hrsa_name , hrsa_id_spelling , hrsa_list_date and hrsa_match come from HRSA's public list of covered entities, read on 11 November 2026. The small extract of that list is reference/hrsa-oh-extract.csv , with the export's size and SHA-256 in reference/hrsa-oh-extract.source.toml ( tools/extract_hrsa_oh.py makes both). The ID in the file name and the ID typed in the workbook are both kept: the typed one in opais_ids_as_filed , the file name's in source_file and in the entity's id. In 37 workbooks they differ. An ID that HRSA's list does not hold (four) keeps an empty name and says so in hrsa_match . A workbook that names two or three IDs is one filing for all of them: its first ID is the filing's entity and other_entity_ids in filings.csv lists the rest. Two entities have two workbooks each (DSH360059 and DSH360137), so 241 filings belong to 242 entities.",
+      "text": "The workbooks print no entity name, only a 340B ID, and the dataset does not put a name from anywhere else in name_as_filed . The names in entities.csv columns hrsa_name , hrsa_id_spelling , hrsa_list_date and hrsa_match come from HRSA's public list of covered entities, read on 11 November 2026. The small extract of that list is reference/hrsa-oh-extract.csv , with the export's size and SHA-256 in reference/hrsa-oh-extract.source.toml ( tools/extract_hrsa_oh.py makes both). The ID in the file name and the ID typed in the workbook are both kept: the typed one in opais_ids_as_filed , the file name's in source_file and in the entity's id. In 37 workbooks they differ. The list is national, and an ID that no entity with an Ohio address has is looked for in the rest of it. One is there: CHC0823800 is CHC08238-00, CHANGE, INC, whose address in the list is in Weirton, West Virginia, and its hrsa_match says \"in HRSA's list, outside Ohio\". An ID that HRSA's list does not hold in any state (three) keeps an empty name and says so in hrsa_match . A workbook that names two or three IDs is one filing for all of them: its first ID is the filing's entity and other_entity_ids in filings.csv lists the rest. Two entities have two workbooks each (DSH360059 and DSH360137), so 241 filings belong to 242 entities.",
       "source": "src/data/dataset/METHODS.md, section 6. Vendor names and categories (drawn from the file by KDoc when the site is built)",
       "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version."
     },
@@ -675,7 +675,7 @@
     {
       "id": "C95",
       "page": "/methods/",
-      "text": "A row of kind detail whose claim count is 1, 2, 3, 4 or 5 is small. In data/line_items.csv and in the JSON file, its claims_as_filed and claims are empty and claims_withheld is fewer_than_6 . Its drug name, NDC text, amount, page, verification and every other field stay as filed.",
+      "text": "A row of kind detail whose claim count is 1, 2, 3, 4 or 5 is small. The rule covers fractions too: a workbook cell can store a count that is not a whole number, and any value above 0 and below 6 is small. In data/line_items.csv and in the JSON file, its claims_as_filed and claims are empty and claims_withheld is fewer_than_6 . Its drug name, NDC text, amount, page, verification and every other field stay as filed.",
       "source": "src/data/dataset/METHODS.md, section 9. Small claim counts (drawn from the file by KDoc when the site is built)",
       "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version."
     },
@@ -724,7 +724,7 @@
     {
       "id": "C102",
       "page": "/methods/",
-      "text": "With the private file, the counts are put back in memory. Every sum is recomputed, the text check and the image-read comparison read every cell, and the rule and its subtraction check run on the real counts. The program stops if the file and the claims_withheld marks do not match one to one, or if a count in the file is not 1 to 5 on a fewer_than_6 row. It also stops if verification/<state>/<year>/claim-sums.csv is not what the counts give.",
+      "text": "With the private file, the counts are put back in memory. Every sum is recomputed, the text check and the image-read comparison read every cell, and the rule and its subtraction check run on the real counts. The program stops if the file and the claims_withheld marks do not match one to one, or if a count in the file is not above 0 and below 6 on a fewer_than_6 row. It also stops if verification/<state>/<year>/claim-sums.csv is not what the counts give.",
       "source": "src/data/dataset/METHODS.md, section 9. Small claim counts (drawn from the file by KDoc when the site is built)",
       "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version."
     },
@@ -745,7 +745,7 @@
     {
       "id": "C105",
       "page": "/methods/",
-      "text": "After transcribing a new filing with its counts as read, the maintainer runs uv run filings340b seal . It moves the small counts into the private file, empties them in the transcription and the image-read file, and writes claim-sums.csv . Running it again changes nothing. A test walks every CSV file under transcriptions/ , verification/ and data/ and fails if a claim cell shows a count of 1 to 5.",
+      "text": "After transcribing a new filing with its counts as read, the maintainer runs uv run filings340b seal . It moves the small counts into the private file, empties them in the transcription and the image-read file, and writes claim-sums.csv . Running it again changes nothing. A test walks every CSV file under transcriptions/ , verification/ and data/ and fails if a claim cell shows a count above 0 and below 6.",
       "source": "src/data/dataset/METHODS.md, section 9. Small claim counts (drawn from the file by KDoc when the site is built)",
       "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version."
     },
@@ -780,14 +780,14 @@
     {
       "id": "C110",
       "page": "/methods/",
-      "text": "After the rule, src/filings340b/ohio_recovery.py plays a reader who has the published figures and the template's sums, and keeps the set of whole numbers each withheld count may still be. If one could be narrowed to a single number, the printed total of its row (or its smallest visible neighbour) is withheld too, until none can. tests/test_ohio.py runs the same reader over data/line_items.csv and fails if any withheld count can be recovered. A reader can still narrow some counts to a few values; none can be narrowed to one.",
+      "text": "After the rule, src/filings340b/ohio_recovery.py plays a reader who has the published figures and the template's sums, and keeps the set of whole numbers each withheld count may still be. Where a row prints a fraction, a withheld count need not be a whole number, and the reader works it out when it is the only cell of its sum that is not printed. If one could be narrowed to a single number, the printed total of its row (or its smallest visible neighbour) is withheld too, until none can. tests/test_ohio.py runs the same reader over data/line_items.csv and fails if any withheld count can be recovered. A reader can still narrow some counts to a few values; none can be narrowed to one.",
       "source": "src/data/dataset/METHODS.md, section 9. Small claim counts (drawn from the file by KDoc when the site is built)",
       "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version."
     },
     {
       "id": "C111",
       "page": "/methods/",
-      "text": "In the earlier layout of the template, which lists each contract pharmacy in its own block (one workbook), the prescription counts and percentages of a block that holds a count of 1 to 5 are withheld in the cells file, and a test checks that no small prescription count is left outside the form's lines.",
+      "text": "In the earlier layout of the template, which lists each contract pharmacy in its own block (one workbook), a small count withholds every prescription count of that pharmacy's block (the others are beside_small , zeros included) and every percentage of it ( reveals_small ), because one pharmacy is a narrower group than a whole entity. The sums are worked block by block, and the reader described above tries each block too.",
       "source": "src/data/dataset/METHODS.md, section 9. Small claim counts (drawn from the file by KDoc when the site is built)",
       "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version."
     },
@@ -801,7 +801,7 @@
     {
       "id": "C113",
       "page": "/methods/",
-      "text": "In this version 375 Ohio cells are withheld in 59 workbooks: 153 as fewer_than_6 , 83 as beside_small and 139 as reveals_small ; a sixtieth workbook, the one with the earlier layout, has its small counts withheld in its cells file only. The values are in private/small-counts.csv , which is not committed; filings340b seal moves them out of the transcription, the file read and the cells file. A workbook has no claim-sums file: no Ohio rule uses a withheld cell.",
+      "text": "In this version 399 Ohio cells are withheld in 61 workbooks: 157 as fewer_than_6 , 95 as beside_small and 147 as reveals_small . The values are in private/small-counts.csv , which is not committed; filings340b seal moves them out of the transcription, the file read and the cells file. A workbook has no claim-sums file: no Ohio rule uses a withheld cell.",
       "source": "src/data/dataset/METHODS.md, section 9. Small claim counts (drawn from the file by KDoc when the site is built)",
       "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version."
     },
@@ -918,13 +918,6 @@
       "check": "How the health centers files are read and kept, as the build code and its data files do it."
     },
     {
-      "id": "C130",
-      "page": "/methods/",
-      "text": "A published value is printed as the agency published it, except where a page says otherwise. If ClinX calculates a number, the page says it was calculated by ClinX. Every page states the day of the file it shows and links to the agency's own file or page. A count is a count of rows in the agency's file on that day, except where a page says it adds up the health centers' own figures. ClinX does not rank health centers, areas or states. Their lists open in A to Z order or by date, and a reader can sort some of them.",
-      "source": "src/lib/hc-records.ts, src/lib/hc-funding.ts, src/lib/hc-areas.ts, src/lib/hc-medicare.ts, src/lib/hc-grants.ts, src/lib/hc-work-rule.ts and the health centers build programs",
-      "check": "How the health centers files are read and kept, as the build code and its data files do it. The exception: a Medicaid field is a short reading of the state’s words, and the grants pages print a dash as No entry and write out an amount given as 1e+05; each page says so. The grants and work rule pages add up the health centers’ own figures, and mark each sum as calculated by ClinX."
-    },
-    {
       "id": "C131",
       "page": "/methods/",
       "text": "The records come from HRSA's yearly Uniform Data System workbooks for 2021 to 2025. ClinX keeps the rows of the listed health centers and the columns it knows. A value is the text HRSA published. HRSA's three marks are kept and shown in words: no entry, withheld because the number is small, and withheld to protect confidentiality. Text a health center typed into an \"other\" or \"specify\" column is not kept.",
@@ -983,7 +976,7 @@
     {
       "id": "C139",
       "page": "/methods/",
-      "text": "For each state read so far (Massachusetts and Rhode Island), ClinX lists 7 fields of how its Medicaid program pays health centers. A field gets a value only when its words are quoted from a saved copy of the state's own document, the quote is found in that copy, and a separate checker agrees that the value says no more than the quote. Until then the field reads not confirmed and holds no value. Massachusetts has 5 of 7 confirmed: how the state pays; how each base rate was set; the yearly update; when services change; when a managed care plan pays less. Rhode Island has 4 of 7 confirmed: how the state pays; the yearly update; when services change; when a managed care plan pays less. The other fields read not confirmed. The fields are shown on the health centers page .",
+      "text": "For each state read so far (Massachusetts and Rhode Island), ClinX lists 7 fields of how its Medicaid program pays health centers. A field gets a value only when its words are quoted from a saved copy of the state's own document, the quote is found in that copy, and a separate checker agrees that the value says no more than the quote. Until then the field reads not confirmed and holds no value. Massachusetts has 5 of 7 confirmed: how the state pays; how each base rate was set; the yearly update; when services change; when a managed care plan pays less. Rhode Island has 4 of 7 confirmed: how the state pays; the yearly update; when services change; when a managed care plan pays less. The other fields read not confirmed. The fields are shown on the Medicare and Medicaid page .",
       "source": "src/lib/hc-medicare.ts (medicaidCounts, medicaidByState) and the Medicare and cost report build programs",
       "check": "How the health centers files are read and kept, as the build code and its data files do it."
     },
@@ -1004,9 +997,9 @@
     {
       "id": "C142",
       "page": "/methods/",
-      "text": "If a site shows a robot check, the program stops there. It never answers the check and never works past it. Where a site turns programs away, Claude opens the page in a browser and reads it.",
+      "text": "If a site shows a robot check, the program stops there. It never answers the check and never works past it. Where a site turns programs away, a person opens the page in a browser and saves it, or the page is left unread and ClinX says so.",
       "source": "The ClinX fetch programs (user agent string, one request at a time, manifest of address, size and SHA-256)",
-      "check": "How the fetch programs behave."
+      "check": "How the fetch programs behave. Pages of sites that refuse programs were saved from a browser by a person; those not read are named as unread where they matter."
     },
     {
       "id": "C143",
@@ -1123,7 +1116,7 @@
     {
       "id": "C161",
       "page": "/methods/",
-      "text": "Changes and responses are shown in the label's own record, and corrections are listed in the corrections log",
+      "text": "Changes and responses are shown in the label's own record. A correction that a maker or a reader asked for is also listed in the corrections log",
       "source": "src/components/ai/LabelPage.astro, “Changes and responses”; src/components/ai/Upkeep.astro (shown on /ai/who-pays/ and every label)",
       "check": "The record has a part for changes and responses; the upkeep text names the corrections log. The sentence ends in the link."
     },
@@ -1135,25 +1128,340 @@
       "check": "Both pages link to the contact page for a mistake. The sentence ends in the link."
     },
     {
+      "id": "C163",
+      "page": "/methods/",
+      "text": "No filled cell is left out (Ohio). filings340b textcheck asks of a workbook the same two questions it asks of a PDF. Does every row hold what its cell holds? Is every filled cell of the template sheet carried by a row? A cell that no row carries stops the check, and a test asks the same of all 241 cells files. Four kinds of cell need no row: the template's own words and row numbers, the title rows, the three contact cells, and a cell that holds only spaces or a single dash outside the form's cells.",
+      "source": "src/data/dataset/METHODS.md, section 3. How each figure was checked (drawn from the file by KDoc when the site is built)",
+      "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version."
+    },
+    {
       "id": "C164",
+      "page": "/methods/",
+      "text": "The earlier layout (Ohio, one workbook). DSH360003 (University of Cincinnati Medical Center) uses an earlier layout of the template. Where the later template has one contract pharmacy table for the whole entity, this one has a block of five rows for each pharmacy: ten named pharmacies and an eleventh block, \"All Other Contract Pharmacies\". The program reads it from the same labels and headings, and stops if a block does not have its five rows or holds a cell beside the columns. The layout prints no total of the eleven blocks, so the dataset has no such row. To get the entity's contract pharmacy total, add the eleven pharmacy_<n>_total rows of a schedule. They come to 30,083,080.88 dollars of acquisition cost and 57,522,575.33 dollars of payments received. These rows were missing from 0.8.0 (16 November 2026) through 0.9.4.",
+      "source": "src/data/dataset/METHODS.md, section 3. How each figure was checked (drawn from the file by KDoc when the site is built)",
+      "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version. The eleven Total cells added a second way (tests/workbook.test.ts): 30,083,080.88 and 57,522,575.33."
+    },
+    {
+      "id": "C165",
+      "page": "/methods/",
+      "text": "What the dataset does not hold from Ohio's workbooks: the words and figures of 14 other sheets in 11 workbooks. Eight hold words, some with figures, that go with the form's section on the use of 340B income or add notes: CAH361302 (\"Notes\"), CAH361309 (\"Use of 340B Funds\"), CAH361320 (\"LINE 23 Supplemental\"), CH050990 (\"Narrative -Section 23\"), DSH360054 (\"LINE 23 Supplemental\"), PED36330300 (\"Narrative\"), STD42304 (\"Narrative\") and STD44118 (\"Narrative\"). Six are further filled copies of the template: CH052900 (\"Omnicell\", \"Pillr\", \"WP\"), CHC2268110 (\"Columbus\", \"St. C\") and STD44857 (\"FP448570.xlsx\"). For those three workbooks the dataset holds only the sheet that workbook-contents.csv marks as the template sheet, and a figure on a further copy can differ from it. In CH052900 , \"Omnicell\" gives a total administered drug cost of 6,345,098.30 dollars (I35); the sheet the dataset holds, \"Submission\", gives 0. Cell comments (in CH051780 , CH05182C and DSH360218 ), page headers and footers, and the words inside pictures are not copied either. An empty or short answer in one of these filings does not mean the filer gave none.",
+      "source": "src/data/dataset/METHODS.md, section 6. Vendor names and categories (drawn from the file by KDoc when the site is built)",
+      "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version. tests/workbook.test.ts holds src/lib/workbook-sheets.ts to the same names."
+    },
+    {
+      "id": "C188",
+      "page": "/methods/",
+      "text": "In 38 tables of 36 workbooks that cell was never filled in: it holds 0, or an error, or nothing, while the rows it should add hold figures.",
+      "source": "src/data/dataset/line_items.csv, the Total and payer cells of Ohio's drug tables; src/lib/ohio-money.ts replacedTotals",
+      "check": "tests/ohio-money.test.ts counts them a second time from the file: 34 administered payments (30 hold 0, 4 hold #VALUE!), 2 contract payments and 1 contract cost that hold 0, and 1 in-house payments cell with a mistyped number."
+    },
+    {
+      "id": "C189",
+      "page": "/methods/",
+      "text": "34 of the 38 are payments on drugs administered, where the rows are the actual and the estimated payments.",
+      "source": "src/data/dataset/line_items.csv, administered_payments_actual, _estimated and _total",
+      "check": "tests/ohio-money.test.ts: 30 that hold 0 and 4 that hold #VALUE!."
+    },
+    {
+      "id": "C168",
+      "page": "/methods/",
+      "text": "34 tables from 23 filers are marked: 10 for drugs dispensed in house, 14 for contract pharmacies and 10 for drugs administered.",
+      "source": "src/data/dataset/line_items.csv; src/lib/workbook-split.ts payerSplits",
+      "check": "tests/workbook-split.test.ts counts them a second time with ordinary numbers. On the Total payments table alone there are 30 tables from 20 filers; reading the Actual and Estimated rows where that table is all 0 adds 4 tables and 3 filers."
+    },
+    {
+      "id": "C169",
+      "page": "/methods/",
+      "text": "Two filers say in the workbook that they did it: Community Health Centers of Greater Dayton and Wyandot Memorial Hospital",
+      "source": "src/data/dataset/line_items.csv oh-2025-chc11332 and oh-2025-cah36132900, contract_pharmacy_notes, indeterminate_explanation",
+      "check": "Cell I32 of each: \"aggregate acquistion cost allocated based on payments received\" and \"Based on Payor Mix\". The build stops if either cell changes."
+    },
+    {
+      "id": "C170",
+      "page": "/methods/",
+      "text": "Its ratios run from 1.98 to 2.04, about 3% apart, which is outside the 1% test, so that page describes the range in its own words.",
+      "source": "src/data/dataset/line_items.csv, Idaho's report, acquisition_cost and payments_received by payer",
+      "check": "30,834,625.73 / 15,558,352.43 = 1.982 (Other) and 78,847,226.49 / 38,571,842.44 = 2.044 (Medicaid); the gap is 3.0% of the larger."
+    },
+    {
+      "id": "C171",
+      "page": "/methods/",
+      "text": "sorts the answers of 239 filers. For each one, ClinX read the form's table of uses, the narrative cells, and any letter, flyer or PDF placed in the workbook. The answers were read twice, the second time without sight of the first result. All of them were then held against the rule below once more, and differences were settled from the cells.",
+      "source": "src/data/ohio-accounting/answers.csv",
+      "check": "One row for each of 239 filers. The second reading sorted every filer again from the same cells before the two were compared."
+    },
+    {
+      "id": "C172",
+      "page": "/methods/",
+      "text": "A line of figures needs a use and an amount of its own, on a line of the table or of a list. A list inside a narrative counts. One amount for all the 340B money is a total and not a line. A percentage is not an amount.",
+      "source": "src/data/ohio-accounting/answers.csv, column answer = line",
+      "check": "The rule each of the rows was sorted by; tests/ohio-accounting.test.ts holds that a line has a saved cell or a named attachment behind it."
+    },
+    {
+      "id": "C173",
+      "page": "/methods/",
+      "text": "Amounts in sentences means that a sentence ties an amount to a named program, service or kind of help. A hospital's own financial assistance counts. So does an amount for a whole health system, when it names one program or one kind of help, even if the text does not call it 340B money. A bullet that is a paragraph is read as sentences.",
+      "source": "src/data/ohio-accounting/answers.csv, column answer = sentences",
+      "check": "The strict reading on the page shows the shares when financial assistance does not count."
+    },
+    {
+      "id": "C174",
+      "page": "/methods/",
+      "text": "Words only covers uses described with no amount, and amounts tied to no one use: a price, or a total such as community benefit, unpaid care or all savings together. A filer that says no money was left, that the drugs were free, or only what care it gives, also gave words.",
+      "source": "src/data/ohio-accounting/answers.csv, column answer = words",
+      "check": "Of the 61 that count, 15 have figure = total and 46 have figure = none."
+    },
+    {
+      "id": "C175",
+      "page": "/methods/",
+      "text": "Nothing attached is kept for a filer that offers a separate document we did not find. Neither means that the cells hold only the form's own labels, a 0, a dash or N/A. A close call went to the kind of answer that says more.",
+      "source": "src/data/ohio-accounting/answers.csv, column answer = attachment and neither",
+      "check": "One filer that counts offers a narrative that is not in its workbook, Firelands Regional Medical Center."
+    },
+    {
+      "id": "C176",
+      "page": "/methods/",
+      "text": "Each gives its amounts in a list inside a narrative, so they count as lines. MetroHealth's two workbooks have bullets too, but each is a paragraph, so they count as amounts in sentences. The page shows what the shares would be if each of these went the other way.",
+      "source": "src/data/dataset/line_items.csv, the narrative cells of oh-2025-dsh360003, of Kettering Health's five workbooks and of MetroHealth's two",
+      "check": "The page prints the line's share as 18.5% as sorted, 11.5% if Kettering Health and University of Cincinnati Medical Center count as sentences, and 22.5% if MetroHealth counts as a line."
+    },
+    {
+      "id": "C177",
+      "page": "/methods/",
+      "text": "Hospitals and health centers are told apart by the letters of the 340B ID. For three IDs that HRSA's list does not have, ClinX reads the letters as the workbook gives them.",
+      "source": "groupOf in src/lib/ohio-accounting.ts",
+      "check": "ch05166, ch053086 and fp44857 (hrsa_match in src/data/dataset/entities.csv); tests/ohio-accounting.test.ts puts every filer in the group its ID names."
+    },
+    {
+      "id": "C178",
+      "page": "/methods/",
+      "text": "joins two records that share no ID. A workbook carries a 340B ID. HRSA's 340B list of 23 November 2026 gives the grant number that goes with it, and the center's yearly report to HRSA is filed under that number. Only an exact number joins the two. A name never does.",
+      "source": "scripts/ohio-grants.mjs; src/data/ohio-health-centers/grants.csv",
+      "check": "tests/ohio-health-centers.test.ts: 41 of 51 join, each grant number once."
+    },
+    {
+      "id": "C179",
+      "page": "/methods/",
+      "text": "The grants are line 1 of Table 9E in the report. It adds the yearly program grant, building grants and COVID-19 money.",
+      "source": "src/data/health-centers/records/lines.csv, Table 9E",
+      "check": "Line 1 is HRSA's total of its health center grants. The build stops if HRSA renames the line."
+    },
+    {
+      "id": "C180",
+      "page": "/methods/",
+      "text": "Line 1g holds the program grant alone, $133,157,273 at the 41 centers. Set beside that line, the 340B amount is larger at 20 centers, and at 17 once program costs are taken out.",
+      "source": "src/data/dataset/line_items.csv, through src/lib/ohio-money.ts; Table 9E, line 1g",
+      "check": "tests/ohio-health-centers.test.ts counts it a second time from the saved cells and the kept rows of HRSA's workbook, joined again with ordinary numbers."
+    },
+    {
+      "id": "C181",
+      "page": "/methods/",
+      "text": "Program costs are the workbook's eight cost lines, added. A cell with words or with nothing in it adds nothing.",
+      "source": "COST_LINES in src/lib/ohio-grants.ts",
+      "check": "The eight lines are named on the page and in the download."
+    },
+    {
+      "id": "C182",
+      "page": "/methods/",
+      "text": "The sums are given a second time without Signature Health, whose 340B amount is larger than any other center's.",
+      "source": "src/lib/ohio-grants.ts",
+      "check": "$35,942,384.53. The build stops if another center has more."
+    },
+    {
+      "id": "C183",
+      "page": "/methods/",
+      "text": "Nor is it the 340B discount, which the workbook does not ask for.",
+      "source": "Ohio's workbook template",
+      "check": "The template asks for payments received and acquisition cost, and has no line for the discount."
+    },
+    {
+      "id": "C184",
+      "page": "/methods/",
+      "text": "For drugs administered the form takes a filer's own estimate of its payments, on a row beside the actual ones, and its total adds both. 71 filers used that row in a table that counts. It holds $4,326,067,234.47, or 62.1% of what they reported for these drugs.",
+      "source": "src/data/dataset/line_items.csv, administered_payments_estimated and administered_payments_total, through estimates() in src/lib/ohio-accounting.ts",
+      "check": "tests/ohio-accounting.test.ts counts it a second time from the saved cells with ordinary numbers (tests/ohio-recount.ts). In 69 of the 71 the total is the two rows added; in SCH36004000 and TB44615 the filer's total is another figure, and the estimated row is counted as filed."
+    },
+    {
+      "id": "C130",
+      "page": "/methods/",
+      "text": "A published value is printed as the agency published it, except where a page says otherwise. If ClinX calculates a number, the page says it was calculated by ClinX. Every page states the day of the file it shows and links to the agency's own file or page. A count is a count of rows in the agency's file on that day, except where a page says it adds up the health centers' own figures. ClinX does not rank health centers, areas or states. Their lists open in A to Z order or by date, and a reader can sort some of them.",
+      "source": "src/lib/hc-records.ts, src/lib/hc-funding.ts, src/lib/hc-areas.ts, src/lib/hc-medicare.ts, src/lib/hc-grants.ts, src/lib/hc-work-rule.ts and the health centers build programs",
+      "check": "How the health centers files are read and kept, as the build code and its data files do it. The exception: a Medicaid field is a short reading of the state’s words, and the grants pages print a dash as No entry and write out an amount given as 1e+05; each page says so. The grants and work rule pages add up the health centers’ own figures, and mark each sum as calculated by ClinX."
+    },
+    {
+      "id": "C185",
       "page": "/methods/",
       "text": "The work rule pages take one line from each health center's latest report: patients aged 18 or older whose main insurance was Medicaid (Table 4, line 8, column b). ClinX adds the lines up by state and works out each share of all patients. A line a health center left empty is shown as no entry, and is in no total. A test counts every total a second time from other lines of the same reports.",
       "source": "src/lib/hc-work-rule.ts; tests/hc-work-rule.test.ts",
       "check": "The loader reads T4_L8_Cb and T3b_L8_Cd; the test adds lines 8a and 8b, and takes the other insurance lines from line 12."
     },
     {
-      "id": "C165",
+      "id": "C186",
       "page": "/methods/",
       "text": "Where each state stands is kept in one small file with the day it was checked. The choice on the federal pause comes from the state's own page where that page says it, and otherwise from KFF's tracker; each state's page says which. Any words quoted from a state are copied from its page. Every page gives the day of that check, and every sentence about a state is written to stay true after it.",
       "source": "src/data/health-centers/work-rule/status.json; src/lib/hc-work-rule.ts (saidBy, checkSentence)",
       "check": "said_by is state, tracker or rule on every row; the test builds every sentence on five days up to March 2028 and finds them the same."
     },
     {
-      "id": "C163",
+      "id": "C187",
       "page": "/methods/",
       "text": "use the grant lines of Table 9E and the patient total of Table 3B in the same workbooks. ClinX calculates the totals, the changes and the dollars for each patient. A year is compared with another only at the health centers that reported in both, and only on a line that kept its meaning. In every report the total has to equal its parts, or the site is not built. A dash reads No entry and adds nothing, and an amount that HRSA's file writes as 1e+05 is written out. What those pages say about the law is read from the official texts, and the page gives the day.",
       "source": "src/lib/hc-grants.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 9E lines 1g, 1k, 1q and 1; Table 3B line 8 column d); src/lib/hc-grants-law.ts; src/data/health-centers/grants/law.json",
       "check": "The loader reads lines 1g, 1k, 1q and 1 and Table 3B line 8 column d, stops the build when 1g + 1k + 1q is not line 1, and pairs only centers with both years. The capital line is shown and not compared. law.json holds the official addresses and the day of the check."
+    },
+    {
+      "id": "C166",
+      "page": "/methods/",
+      "text": "covers Table 8A. It counts a health center when every cell of that table carries HRSA's mark for confidential data. In some years HRSA also leaves the health center's name out of the withheld row, and those count the same. A table withheld only in part would stop the build.",
+      "source": "src/lib/hc-cost-tables.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 8A)",
+      "check": "2022 to 2024: the center has no named row in the table, and the rows without a name carry the mark in every cell. 2025: the center’s row is named and every cell is the mark. No report has some cells marked and others not. tests/hc-systems.test.ts counts it a second time."
+    },
+    {
+      "id": "C167",
+      "page": "/methods/",
+      "text": "use the first question of the health information technology form in the same workbooks, with the patient total. A health center counts under the company it picked from HRSA's list. A name typed after Other counts with a company only if it holds that company's name, or a product name shown beside the company on those pages. Every other name stays as typed. An answer that is not on the list stops the build. ClinX calculates the counts, the shares and the changes, and the page prints the whole rule.",
+      "source": "src/lib/hc-systems.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table HIT questions 1, 1a1, 1a2, 1b and 1c; Table 3B line 8 column d)",
+      "check": "Questions 1, 1a1, 1a2, 1b and 1c of Table HIT and Table 3B line 8 column d. lineOf() throws on an answer that is not in LINES. The rule is printed on /health-centers/record-systems/ under How names are grouped."
+    },
+    {
+      "id": "C212",
+      "page": "/methods/",
+      "text": "use the latest year of the same workbooks. Two health centers are peers when HRSA labels both urban or both rural, each has between half and twice the other's patients, and their shares of patients with no insurance and with Medicaid as their main insurance are each within 10 percentage points. The match uses HRSA's exact counts. A withheld part of a count adds nothing to it, and a share that ClinX itself withholds is read to the nearest 10 points. The middle half of the peers runs from the 25th to the 75th percentile, found from the printed figures as QUARTILE.INC does in Excel, and only where ten or more peers published the figure. If HRSA renames one of these lines, the pages are not updated until a person has read the change. No health center is ranked or graded.",
+      "source": "src/lib/hc-peers.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, 2025), Tables 3B, 4, 6A and 9E",
+      "check": "RULES, quarter(), spotOf(), readShare() and idsNow() in src/lib/hc-peers.ts do as said: idsNow() stops the build at a line with a new title. Table 4 files each patient on one insurance line, and line 9 holds those with both Medicare and Medicaid. tests/hc-peers.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C207",
+      "page": "/methods/",
+      "text": "Every Ohio page that says what was left after drug costs uses this rule. The Ohio page itself adds the Total cells as filed. 25 tables have only a cost, which may mean that nothing was paid or that a cell was left empty, and 10 have only payments. Neither kind is counted.",
+      "source": "src/data/dataset/line_items.csv, through src/lib/ohio-money.ts and tablesThat in src/lib/ohio-ways.ts",
+      "check": "moneyOf in src/lib/ohio-money.ts is the one place the amount is worked out; the four Ohio pages, the downloads and this page read it. tests/ohio-ways.test.ts counts it a second time from the saved cells with ordinary numbers (tests/ohio-recount.ts)."
+    },
+    {
+      "id": "C208",
+      "page": "/methods/",
+      "text": "The contract pharmacy table has a column for sales whose payer is not known, headed Indeterminate. The form's total adds the five payer columns and not this one. ClinX adds it when it holds a cost and payments, the total equals the five payer columns to the cent, and the column does not repeat the total. That is so in 7 workbooks and comes to $28,959,392.10.",
+      "source": "src/data/dataset/line_items.csv, through src/lib/ohio-money.ts, indeterminateLeftOut",
+      "check": "The 7 workbooks are named in tests/ohio-ways.test.ts. tests/ohio-ways.test.ts counts it a second time from the saved cells with ordinary numbers (tests/ohio-recount.ts)."
+    },
+    {
+      "id": "C209",
+      "page": "/methods/",
+      "text": "Fees are the workbook's lines for payments to contract pharmacies and to 340B third-party administrators, set against contract pharmacy payments less drug cost. A filer counts when the first line holds an amount and the drugs left something. For each prescription, the fee is divided by the 340B prescriptions of the contract pharmacy table.",
+      "source": "src/lib/ohio-ways.ts, feeLists and feeSummary; schedule costs and contract_rx_340b in src/data/dataset/line_items.csv",
+      "check": "The rule the 105 filers were counted by. tests/ohio-ways.test.ts counts it a second time from the saved cells with ordinary numbers (tests/ohio-recount.ts)."
+    },
+    {
+      "id": "C210",
+      "page": "/methods/",
+      "text": "The uninsured and commercial columns are compared at filers with 100 prescriptions or more and a drug cost in both. Tables with one ratio in every payer column are left out, and so is the state prison agency, whose patients all stand in the uninsured column. The middle of a list is its median, and the middle half runs from its first quartile to its third.",
+      "source": "src/lib/ohio-ways.ts, besideCommercial and partWay; PRISONS in src/lib/ohio-accounting.ts; payerSplits in src/lib/workbook-split.ts",
+      "check": "The prison agency is oh-2025-std43223: its other payer columns hold no prescriptions. tests/ohio-ways.test.ts counts it a second time from the saved cells with ordinary numbers (tests/ohio-recount.ts)."
+    },
+    {
+      "id": "C211",
+      "page": "/methods/",
+      "text": "A table counts when it gives both an acquisition cost and payments above 0. ClinX adds the payments of the tables that count and takes away their cost.",
+      "source": "src/lib/ohio-money.ts, moneyOf",
+      "check": "tests/ohio-money.test.ts counts it a second time from the saved cells with ordinary numbers (tests/ohio-recount.ts)."
+    },
+    {
+      "id": "C195",
+      "page": "/methods/",
+      "text": "keeps the three drug tables of a workbook apart. What each one left follows the rule under",
+      "source": "src/lib/ohio-ways.ts",
+      "check": "The three amounts are the ways of moneyOf in src/lib/ohio-money.ts."
+    },
+    {
+      "id": "C204",
+      "page": "/methods/",
+      "text": "takes every federal bill of that Congress from the bills table and puts it at the furthest step the table shows. A committee's vote to send a bill on counts as a committee vote from that day. The official status stays “Introduced” until the report is filed, so the vote is read from the latest step. The table keeps one latest step for each bill and no hearings.",
+      "source": "src/lib/congress-bills.ts congressTable, reachOf; src/data/bills/340b-bills.json",
+      "check": "H.R. 9504 is the case: stage Introduced, latest step Ordered to be Reported, 1 July 2026. The table has no column for hearings. tests/congress-bills.test.ts reads each step."
+    },
+    {
+      "id": "C205",
+      "page": "/methods/",
+      "text": "A bill of the House and a bill of the Senate count as one proposal in two cases: the official record calls them identical, or their titles are the same once the year is left out. Bills with different titles are separate proposals, even where their texts are close. Each bill carries the kinds of change a reader gave it. Rebate models and the question of who counts as a patient are found by words in the title or in the site's sentence on the bill.",
+      "source": "src/lib/congress-bills.ts congressTable, plainTitle, WORD_TOPICS; src/data/bills/340b-bills.json same_as, title, kinds, summary",
+      "check": "tests/congress-bills.test.ts counts the pairs and the two subjects a second time from the file."
+    },
+    {
+      "id": "C206",
+      "page": "/methods/",
+      "text": "The page says what the end of the Congress means by the calendar, U.S. Eastern time, and gives the day the table was read beside every count. A bill that both chambers passed and that is not yet law is kept apart, because it can be signed after the last day. If the bills table ever stops holding that Congress, the page uses a copy of its rows that ClinX saved, and says so with the day of the copy.",
+      "source": "src/lib/congress-bills.ts congressNow; https://www.govinfo.gov/content/pkg/CDOC-110hdoc49/html/CDOC-110hdoc49.htm; src/data/congress-119/bills.json",
+      "check": "The President has ten days, Sundays excepted, to act on a bill. tests/congress-bills.test.ts reads the sentences for 2, 3 and 4 January 2027. It also hands the page a table without the 119th Congress."
+    },
+    {
+      "id": "C203",
+      "page": "/methods/",
+      "text": "read four parts of the same workbooks: the dental lines of Table 6A, the school line of Table 4, the prenatal section of Table 6B and the question on opioid medication. A 0 counts as none, and a blank does not. A change counts only at a health center that reported in both years and went between 0 and 16 or more patients. One that merged or left the program is not counted as stopping care. A dental change is named only when a second figure agrees: the report for 2024 gives the same answer as 2025, or the dental visits or costs for 2025 do. A change at schools is named only when the health center’s list of sites agrees in both years. In either case, nothing else in the report that says 0 may show that care. ClinX counts the others and does not name them. Counts of 1 to 15 patients stay withheld and are left out of the totals. Years are compared only where the line kept its title, and a changed title stops the build. For the school line, ClinX compared the titles from 2022 to 2025, but not HRSA’s instructions behind them.",
+      "source": "src/lib/hc-care.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 6A lines 27 to 34 column b; Table 4 line 24; the list of sites; Table 6B, the box “Prenatal Care Provided by Referral Only”; Other Data Elements questions 1a and 1b)",
+      "check": "changesOf() counts a center only with 0 in one year and a published count in the other. It names one only when agreed() finds a second figure and the report with 0 has no dental staff, visits or costs, or no listed school site. idsOf() throws when a title no longer starts with the words it was written from; schoolsFrom() finds the first year with today’s title."
+    },
+    {
+      "id": "C200",
+      "page": "/methods/",
+      "text": "uses the Patients by ZIP Code Table in the same workbooks: one row for each ZIP code a health center named, with its patients and their main medical insurance. The two rows of each report for other ZIP codes and for patients whose home is not known name no ZIP code, so they are left out.",
+      "source": "src/lib/hc-zips.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Patients by ZIP Code Table)",
+      "check": "1,356 rows of each of the two kinds in 2025, one for each health center."
+    },
+    {
+      "id": "C201",
+      "page": "/methods/",
+      "text": "Where HRSA withholds a kind of insurance, the page withholds more kinds, in a fixed order, until every withheld count could still be at least nine different numbers. The record pages print the rows as HRSA published them. Where the number of patients is withheld, the page withholds all four kinds, a zero too.",
+      "source": "src/lib/hc-zips.ts hideKinds()",
+      "check": "tests/hc-zips.test.ts tries every row with a total from 16 to 80 and finds at least nine numbers for each hidden count, and checks every row of the files whose number of patients is hidden."
+    },
+    {
+      "id": "C202",
+      "page": "/methods/",
+      "text": "ClinX files it under the state on HRSA's own addresses of health center sites with the same ZIP code. If there are none, it uses the sites with the same first three digits, when at least nine in ten of them are in one state. If there are none of those either, it uses the nearest first three digits on both sides, when both are in the same state and a health center there reported patients from the ZIP code. A ZIP code that fits none of these is not placed.",
+      "source": "src/lib/hc-zips.ts placeAll()",
+      "check": "The three steps are in that order in the code. 99 of the 29,990 ZIP codes of 2025 are not placed."
+    },
+    {
+      "id": "C193",
+      "page": "/methods/",
+      "text": "sets three of these files beside the list of health center sites of the same day. A health center is matched to its own designation by the number HRSA gives the organization. A county counts when HRSA names it in an area’s list of counties, so a site there can stand outside the area.",
+      "source": "scripts/hc/area-sites.mjs",
+      "check": "The three shortage area files and the site file of one day, joined by the organization’s number and by county, as the build code does it."
+    },
+    {
+      "id": "C194",
+      "page": "/methods/",
+      "text": "Two designations cover the same area only when HRSA lists exactly the same parts for both. Connecticut is left out of the list of counties, because HRSA names many areas there by planning region and sites by the older counties.",
+      "source": "scripts/hc/area-sites.mjs",
+      "check": "The rule for the same area, and the 453 Connecticut sites of the file of 17 December 2026 that are not matched to a county."
+    },
+    {
+      "id": "C190",
+      "page": "/methods/",
+      "text": "Report due dates and penalties sorts 14 state laws by one question: does the law's own text say that a late or missing 340B report can bring a fine or the loss of a license? ClinX read each law in full, from the copy saved with the dataset, and kept the words and the section.",
+      "source": "src/data/reporting-laws/reporting-laws.json; src/lib/reporting-laws.ts",
+      "check": "14 laws in the laws table carry the kind reporting, and the file has 14 rows, each with words, a section and the SHA-256 of the saved text it was read from (tests/reporting-laws.test.ts)."
+    },
+    {
+      "id": "C191",
+      "page": "/methods/",
+      "text": "A law counts as a \"yes\" when the text ties a fine or the loss of a license to the missed report itself. It counts whether an agency must act or may. A penalty for something else, such as a drug maker that blocks deliveries, does not count. Nor does a general power to enforce the law, a general penalty elsewhere in the code, or a duty that a contract has to carry.",
+      "source": "src/data/reporting-laws/reporting-laws.json (late)",
+      "check": "Indiana and Illinois HB 4327 say shall; Minnesota says is subject to and Washington says may, and both count. Hawaii's fine is for a manufacturer; Illinois HB 2371 has the attorney general's general authority; Idaho Code 41-117 is the general penalty of the insurance code; Virginia's duty goes into provider agreements. Those do not count."
+    },
+    {
+      "id": "C192",
+      "page": "/methods/",
+      "text": "A \"no\" describes the law's text and nothing more. A rule, a contract or another statute may still reach the same filer. Where ClinX knows of one, the law's row says so. ClinX did not read the agencies' rules, the wider codes of Hawaii and Ohio, or the statute on Colorado's hospital report. When a law's saved text changes, a check fails until the law has been read again.",
+      "source": "src/data/reporting-laws/reporting-laws.json (late.reach); tests/reporting-laws.test.ts",
+      "check": "The test compares the SHA-256 in each row with source_sha256 and more_sha256 in state-laws.csv. The five rows with a way still open: Colorado, Idaho, Illinois HB 2371, Rhode Island and Virginia."
+    },
+    {
+      "id": "C213",
+      "page": "/methods/",
+      "text": "The patients page compares two years at the same health centers, from Tables 3A, 3B and 4 of the same workbooks. A health center counts for a group of patients only if HRSA printed its number in both years. A withheld count or a blank leaves it out, and ClinX does not guess what is missing. A group is compared only over years in which HRSA's title for it kept its meaning. The page names the two titles that changed by a word, and any other change stops the build. A state's change is shown only when at least 10 health centers are counted, with 10,000 patients or more in each year, and no health center has more than half of them. A state where HRSA withheld exactly one count is not shown. Which way a count moved, and how far, plays no part. Where one health center moved at least half as much as the whole state, the page also gives the change without it. The page names no health center and gives no reason for a change.",
+      "source": "src/lib/hc-patients.ts (compare, checkTitles, STATE_RULE, patientStates)",
+      "check": "The rules as the loader applies them. tests/hc-patients.test.ts applies them a second time."
     }
   ]
 }

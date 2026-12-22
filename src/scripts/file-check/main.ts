@@ -319,7 +319,7 @@ function showProblem(text: string): void {
 
 function verdictBox(report: CheckReport): HTMLElement {
   const said = verdict(report);
-  return el('div', { class: said.ok ? 'cc-verdict' : 'cc-verdict is-warn' }, el('span', { class: 'cc-badge' }, icon(said.ok ? 'check' : 'search', 22)), el('div', {}, el('strong', {}, said.title), el('p', {}, said.say)));
+  return el('div', { class: said.ok ? 'k-tool-verdict' : 'k-tool-verdict is-warn' }, el('span', { class: 'k-tool-badge' }, icon(said.ok ? 'check' : 'search', 22)), el('div', {}, el('strong', {}, said.title), el('p', {}, said.say)));
 }
 
 function renderFile(): void {
@@ -340,6 +340,20 @@ function renderFile(): void {
       return stat(title, num(count), count ? `fc-stat is-${weight}` : 'fc-stat');
     }),
   );
+}
+
+/** Show the file just read. The buttons that took it are gone from the page, so the focus they held goes to "Choose another file". */
+function showTaken(): void {
+  const at = document.activeElement;
+  const lost = !at || at === document.body || byId('cc-drop').contains(at);
+  renderFile();
+  if (lost) byId('cc-other').focus();
+}
+
+/** "Choose another file" hides itself, so the focus goes on to the button that chooses one. */
+function chooseAnother(): void {
+  forgetFile();
+  byId('cc-file').focus();
 }
 
 async function take(name: string, read: () => Promise<Uint8Array | null>): Promise<void> {
@@ -378,7 +392,7 @@ async function take(name: string, read: () => Promise<Uint8Array | null>): Promi
     // Open on the first sheet that has something to show.
     state.sheet = Math.max(0, report.sheets.findIndex((sheet) => onSheet(report, sheet).length > 0));
     state.reach = STEPS;
-    renderFile();
+    showTaken();
     announce(`${answer.file.name} has been checked. ${verdict(report).title}. Nothing has been changed.`);
   } else {
     showProblem(answer.problem);
@@ -423,7 +437,7 @@ function findingCard(finding: Finding, sure: boolean): HTMLElement {
       el('summary', {}, finding.examples.length < finding.count ? `Show ${num(finding.examples.length)} of the ${num(finding.count)} cells` : finding.examples.length === 1 ? 'Show the cell' : 'Show the cells'),
       el(
         'table',
-        { class: 'cc-table' },
+        { class: 'k-tool-table' },
         el('caption', { class: 'visually-hidden' }, 'Cells from your file'),
         el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, 'Cell'), el('th', { scope: 'col' }, 'What it holds'))),
         el('tbody', {}, ...finding.examples.map((example) => el('tr', {}, el('td', { class: 'fc-at' }, example.at), el('td', { class: 'mono fc-value' }, example.value)))),
@@ -455,8 +469,8 @@ function renderSheetList(): void {
       const found = onSheet(report, sheet);
       const button = el(
         'button',
-        { type: 'button', class: 'cc-sheet-tab', 'aria-current': index === state.sheet ? 'true' : undefined },
-        el('span', { class: 'cc-sheet-name' }, sheet.name, sheet.hidden && el('span', { class: 'cc-chip' }, 'Hidden')),
+        { type: 'button', class: 'k-tool-sheet-tab', 'aria-current': index === state.sheet ? 'true' : undefined },
+        el('span', { class: 'k-tool-sheet-name' }, sheet.name, sheet.hidden && el('span', { class: 'k-tool-chip' }, 'Hidden')),
         el('span', { class: 'small muted' }, found.length ? cap(sayCounts(found)) : 'Nothing found'),
       );
       button.addEventListener('click', () => {
@@ -485,9 +499,9 @@ function renderList(): void {
   const found = onSheet(report, sheet);
   const head = el(
     'div',
-    { class: 'cc-sheet-head' },
+    { class: 'k-tool-sheet-head' },
     el('div', {}, el('h3', {}, report.kind === 'csv' ? file.name : sheet.name), el('p', { class: 'small muted' }, saySheet(report, sheet))),
-    el('span', { class: 'cc-count' }, num(found.length)),
+    el('span', { class: 'k-tool-count' }, num(found.length)),
   );
   const unsure = sheet.headingRow !== null && !sheet.headingsSure && found.length > 0 && el('p', { class: 'fc-unsure small' }, icon('info', 18), `Row ${num(sheet.headingRow)} was taken as the row of headings, and it may be a row of data. The list names these columns by letter.`);
   const groups = WEIGHTS.map(({ weight, title, say }) => {
@@ -496,11 +510,11 @@ function renderList(): void {
     return el(
       'section',
       { class: `fc-group is-${weight}` },
-      el('header', {}, el('h3', {}, title, el('span', { class: 'cc-count' }, num(group.length))), el('p', { class: 'small muted' }, say)),
+      el('header', {}, el('h3', {}, title, el('span', { class: 'k-tool-count' }, num(group.length))), el('p', { class: 'small muted' }, say)),
       el('ul', { class: 'fc-finds' }, ...group.map((finding) => findingCard(finding, sheet.headingsSure))),
     );
   });
-  const none = found.length === 0 && el('div', { class: 'fc-none' }, el('span', { class: 'cc-badge' }, icon('check', 22)), el('p', {}, el('strong', {}, 'Nothing found here'), 'The check found nothing on this sheet that would trip up a script or a pivot table.'));
+  const none = found.length === 0 && el('div', { class: 'fc-none' }, el('span', { class: 'k-tool-badge' }, icon('check', 22)), el('p', {}, el('strong', {}, 'Nothing found here'), 'The check found nothing on this sheet that would trip up a script or a pivot table.'));
   box.replaceChildren(...[head, unsure, ...groups, none].filter((part): part is HTMLElement => part instanceof HTMLElement));
 }
 
@@ -543,7 +557,7 @@ async function copyText(text: string, button: HTMLButtonElement, label: HTMLElem
 }
 
 function fold(title: string, open: boolean, ...body: Child[]): HTMLDetailsElement {
-  return el('details', { class: 'cc-fold', open }, el('summary', {}, el('span', {}, title)), el('div', { class: 'cc-fold-body' }, ...body));
+  return el('details', { class: 'k-tool-fold', open }, el('summary', {}, el('span', {}, title)), el('div', { class: 'k-tool-fold-body' }, ...body));
 }
 
 function renderTake(): void {
@@ -554,7 +568,7 @@ function renderTake(): void {
   const holds = `Counts and cell places${named ? ', with your headings' : ''}${report.kind === 'workbook' ? ' and sheet names' : ''}. No value from a cell is in it.`;
   byId('fc-take-say').textContent = report.findings.length ? 'The same list as plain text, to keep or to hand to whoever will fix the file.' : 'The check found nothing. The short note below says so.';
 
-  const listFold = fold('The list, to read before you share it', report.findings.length <= 6, el('pre', { class: 'cc-pre' }, file.text));
+  const listFold = fold('The list, to read before you share it', report.findings.length <= 6, el('pre', { class: 'k-tool-pre' }, file.text));
   const copyLabel = el('span', {}, 'Copy the list');
   const copyButton = el('button', { type: 'button', class: 'btn accent' }, icon('copy'), copyLabel);
   copyButton.addEventListener('click', () => void copyText(file.text, copyButton, copyLabel, listFold));
@@ -568,13 +582,13 @@ function renderTake(): void {
     verdictBox(report),
     el(
       'div',
-      { class: 'cc-actions' },
-      el('section', { class: 'cc-action is-main' }, el('span', { class: 'label' }, 'For a chat or a ticket'), el('strong', {}, 'The list, ready to paste'), el('p', { class: 'small muted' }, `${holds} An assistant can write the fixes from it.`), copyButton),
-      el('section', { class: 'cc-action' }, el('span', { class: 'label' }, 'For your records'), el('strong', {}, listName(file)), el('p', { class: 'small muted' }, `The same list as a text file. ${holds} It goes to your downloads folder.`), saveButton),
+      { class: 'k-tool-actions' },
+      el('section', { class: 'k-tool-action is-main' }, el('span', { class: 'label' }, 'For a chat or a ticket'), el('strong', {}, 'The list, ready to paste'), el('p', { class: 'small muted' }, `${holds} An assistant can write the fixes from it.`), copyButton),
+      el('section', { class: 'k-tool-action' }, el('span', { class: 'label' }, 'For your records'), el('strong', {}, listName(file)), el('p', { class: 'small muted' }, `The same list as a text file. ${holds} It goes to your downloads folder.`), saveButton),
     ),
     el(
       'div',
-      { class: 'cc-folds' },
+      { class: 'k-tool-folds' },
       listFold,
       fold(
         'What this check looks for',
@@ -649,7 +663,7 @@ function start(): void {
     if (file) takeFile(file);
   });
   byId('cc-sample').addEventListener('click', () => void take('', async () => null));
-  byId('cc-other').addEventListener('click', forgetFile);
+  byId('cc-other').addEventListener('click', chooseAnother);
 
   // A file dropped anywhere on the page must never open in the tab in place of the tool.
   const drop = byId('cc-drop');

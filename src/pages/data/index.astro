@@ -20,6 +20,11 @@ import { datasetNode, hcDatasetId, healthCenterDatasetNodes } from '../../lib/st
 import { fileGroups, partDays, sizeOf } from '../../lib/hc-hub';
 import { COST_REPORT_STATES, MEDICARE_DOWNLOADS, costReportSource, medicaidByState, medicareFile, rateLine } from '../../lib/hc-medicare';
 import { recordsSource } from '../../lib/hc-records';
+import { CONGRESS_119_CSV, congressCsv, congressTable } from '../../lib/congress-bills';
+import { ACCOUNTING_CSV, accountingCsv } from '../../lib/ohio-accounting';
+import { HEALTH_CENTERS_CSV, healthCentersCsv } from '../../lib/ohio-grants';
+import { READ_ON, REPORTING_LAWS_CSV, REPORTING_LAWS_PATH, reportingLawsCsv } from '../../lib/reporting-laws';
+import { MONEY_CSV, moneyCsv } from '../../lib/ohio-ways';
 import { ruleStatus } from '../../lib/hc-work-rule';
 import type { Download, DownloadGroup } from '../../lib/kit';
 
@@ -68,7 +73,7 @@ const hcDatasets = healthCenterDatasetNodes(hcGroups, recordsSource().years).map
 });
 
 const describe: Record<string, string> = {
-  '340b-state-filings.json': 'The filings tables (filings, entities, line items, measures, discrepancies, vendors and attachments) in one document, with the dataset version and licence',
+  '340b-state-filings.json': 'The filings tables (filings, entities, line items, measures, discrepancies, vendors and attachments) in one document, with the dataset version and license',
   'filings.csv': 'One row per filing, or per row a state printed about an entity, with the form it was made on and its kind of record',
   'entities.csv': 'One row per filer, or per entity a state names, with the type and city as printed where a state prints them',
   'line_items.csv': 'One row per printed row of a schedule, of a one-page report, or of a state report\'s tables',
@@ -94,6 +99,11 @@ const dataSpan = filingDays[0] === filingDays.at(-1)
   : `Filings retrieved from ${formatDate(filingDays[0]!)} to ${dataDay}; each file is dated by the last of those days, except the state laws files, dated by the day the laws were last read.`;
 const billsDay = formatDate(billsRecord.retrieved);
 const noticesDay = formatDate(noticesRetrieved);
+/** A file the site makes from Ohio's workbooks, dated by the last day one of them was retrieved. */
+const ohioFile = async (href: string, text: string, holds: string): Promise<Download> => ({
+  href, file: href.replace('/data/', ''), holds, size: sizeOf(text), sha256: await sha256Hex(text),
+  date: formatDate(data.filings.filter((f) => f.state === 'OH').map((f) => dayOf(f.retrievedAt)).sort().at(-1)!),
+});
 const filingGroups: DownloadGroup[] = [
   {
     title: '340B state filings',
@@ -103,17 +113,39 @@ const filingGroups: DownloadGroup[] = [
     files: data.downloads.map((name): Download => ({ href: `/data/${name}`, file: name, holds: describe[name] ?? '', date: isLawsFile(name) ? lawsDay : dataDay, size: sizeOfBytes(data.sizes[name]!), sha256: data.hashes[name]! })),
   },
   {
+    title: "Ohio's filers read together",
+    id: 'ohio-read-together',
+    href: '/scorecard/oh/',
+    note: 'Made by this site from the Ohio workbooks in line_items.csv. The pages “Where does the money come in?”, “Where did the money go?” and “340B beside the federal grant” say what each column holds.',
+    files: [
+      await ohioFile(MONEY_CSV, moneyCsv(), "Cost and payments at each Ohio filer's own pharmacies, at contract pharmacies and in the clinic for 2025, with what it paid pharmacies and administrators. A row per filer."),
+      await ohioFile(ACCOUNTING_CSV, accountingCsv(), "One row for each of Ohio's filers for 2025: what it gave as an accounting, its own words with the cells they are in, and its payments and drug cost."),
+      await ohioFile(HEALTH_CENTERS_CSV, healthCentersCsv(), "One row for each of Ohio's health center workbooks for 2025: payments less drug cost, the program costs the center reported, and the grants in the report to HRSA that has the same grant number."),
+    ],
+  },
+  {
     title: 'Bills, federal notices and the calendar',
     id: 'bills-notices-calendar',
     href: '/bills/',
-    files: billFiles.map((file): Download => ({
-      href: `/data/${file.name}`,
-      file: file.name,
-      holds: file.what,
-      date: file.name.includes('notices') ? noticesDay : billsDay,
-      sha256: billsRecord.files[file.name]!,
-      ...('id' in file ? { id: file.id } : {}),
-    })),
+    files: [
+      ...billFiles.map((file): Download => ({
+        href: `/data/${file.name}`,
+        file: file.name,
+        holds: file.what,
+        date: file.name.includes('notices') ? noticesDay : billsDay,
+        sha256: billsRecord.files[file.name]!,
+        ...('id' in file ? { id: file.id } : {}),
+      })),
+      {
+        href: CONGRESS_119_CSV,
+        file: CONGRESS_119_CSV.replace('/data/', ''),
+        id: 'congress-119',
+        holds: 'One row for each federal bill of the 119th Congress that touches 340B, worked out from bills.csv: how far it got, its latest step, its House or Senate twin, what it would change, its sponsor and its official links',
+        date: formatDate(congressTable().retrieved),
+        size: sizeOf(congressCsv()),
+        sha256: await sha256Hex(congressCsv()),
+      },
+    ],
   },
   {
     title: 'States with a reporting law',
@@ -124,9 +156,25 @@ const filingGroups: DownloadGroup[] = [
         href: '/data/340b-reporting-states.json',
         file: '340b-reporting-states.json',
         id: 'reporting-states',
-        holds: 'The states with a 340B reporting law, grouped by what each state makes public (each filer’s own report, one state report naming entities, state totals only, or nothing public yet), with what is public today, whether the Scorecard holds the state’s figures, and the official sources. Made by this site; it is the same list the Scorecard shows. Its keys are about, updated (YYYY-MM-DD), groups (each with id, label and description) and states. Each state has state, name, group, state_report_posted (whether the state has posted a report under its law), on_clinx, read_on (the day its sources were last read, YYYY-MM-DD), what_is_public, where_it_stands, scorecard_url (null when the Scorecard does not hold the state’s figures) and sources (each with label and url).',
+        holds: 'Eleven of the 13 states with a 340B reporting law, grouped by what each state makes public (each filer’s own report, one state report naming entities, state totals only, or nothing public yet), with what is public today, whether the Scorecard holds the state’s figures, and the official sources. California and Virginia are left out, because neither law has the reports posted. Made by this site; it is the same list the Scorecard shows. Its keys are about, updated (YYYY-MM-DD), groups (each with id, label and description) and states. Each state has state, name, group, state_report_posted (whether the state has posted a report under its law), on_clinx, read_on (the day its sources were last read, YYYY-MM-DD), what_is_public, where_it_stands, scorecard_url (null when the Scorecard does not hold the state’s figures) and sources (each with label and url).',
         date: formatDate(REGISTRY_READ_ON),
         sha256: statesFileHash,
+      },
+    ],
+  },
+  {
+    title: 'Report due dates and penalties',
+    id: 'reporting-laws-group',
+    href: REPORTING_LAWS_PATH,
+    note: 'Read by hand from the saved text of each law. The page its heading links to says what each column holds.',
+    files: [
+      {
+        href: REPORTING_LAWS_CSV,
+        file: REPORTING_LAWS_CSV.replace('/data/', ''),
+        holds: "One row for each state law that asks for 340B reports: who files, the next due date, the law's words on a late or missing report with their section, the date set for the body that publishes, and the end date if there is one.",
+        size: sizeOf(reportingLawsCsv()),
+        date: formatDate(READ_ON),
+        sha256: await sha256Hex(reportingLawsCsv()),
       },
     ],
   },
@@ -152,8 +200,8 @@ const latestRate = rates[rates.length - 1]!;
 const costDay = costReportSource().day;
 const verified = medicaidByState().flatMap((st) => st.fields).filter((f) => f.confirmed).map((f) => f.verified).sort();
 const medicareDay: Record<string, string> = {
-  // Each year's rate is stated on its own day; the day shown is the latest, the 2027 rule.
-  'rate.csv': `up to ${formatDay(latestRate.date)}`,
+  // Each year's rate is stated on its own day; the day shown is the latest, the 2027 rule, as on the Medicare page.
+  'rate.csv': formatDay(latestRate.date),
   'gaf.csv': formatDay(parseCsv(medicareFile('gaf.csv')).map((r) => r['retrieved_on']!).sort().pop()!),
   'fee-schedule.csv': formatDay(latestRate.date),
   'cost-reports.csv': costDay,
@@ -163,14 +211,14 @@ const medicareDay: Record<string, string> = {
 if (MEDICARE_DOWNLOADS.some((d) => !medicareDay[d.name])) throw new Error('A Medicare download has no day on the Data page');
 // The states whose centers' pages list their cost reports, by name.
 const costReportStates = [...COST_REPORT_STATES].map(stateName).sort().join(' and ');
-const groupDay: Record<string, string> = { records: hcDays.records, grants: hcDays.grants, funding: hcDays.funding, areas: hcDays.areas };
+const groupDay: Record<string, string> = { records: hcDays.records, zips: hcDays.zips, patients: hcDays.patients, care: hcDays.care, grants: hcDays.grants, systems: hcDays.systems, peers: hcDays.peers, funding: hcDays.funding, areas: hcDays.areas };
 // Under each group: what its files have in common. Each row carries its own day, so a group whose day is only "Files of …"
 // does not say it again; Medicare and Medicaid is described as the health centers page describes it.
 const groupNote = (g: (typeof hcGroups)[number]): string =>
   g.id === 'medicare'
     ? `The rate and the factors from CMS’s rules and files, the cost reports from CMS’s file retrieved on ${costDay}, and the Medicaid fields read from each state’s own documents. Each ${costReportStates} health center’s page lists its cost reports.`
     : g.id === 'records'
-      ? `Report years ${recordsSource().years[0]} to ${recordsSource().latest_year}, one workbook a year. ${g.day}, the day each file below is dated by. ${g.note}`
+      ? `Report years ${recordsSource().years[0]} to ${recordsSource().latest_year}, one workbook a year. ${g.day}. Each file below is dated by the day ClinX copied it. ${g.note}`
       : g.note;
 // Each group's heading is the address another page links to (#health-centers-records, …). The first group's heading is
 // also where links to the health centers files land (#health-centers), so its first file carries the group's own address.
@@ -250,8 +298,8 @@ const fileSections = dictionary.filter((s) => s.title !== '');
         { label: 'Filings and reports retrieved up to', value: formatDate(data.dataDate) },
         { label: 'Bills retrieved', value: `${formatDate(billsRecord.retrieved)} (${billsRecord.bills} bills, ${billsRecord.events.toLocaleString('en-US')} calendar dates)` },
         { label: 'Federal notices retrieved', value: `${formatDate(noticesRetrieved)} (${billsRecord.notices} federal notices)` },
-        { label: 'Health centers files', value: `Records: HRSA refreshed its latest file on ${hcDays.records}. Funding: files of ${hcDays.funding}. Shortage areas: files of ${hcDays.areas}. Medicare: CMS's cost report file retrieved on ${costDay}. Work rule: states checked on ${formatDay(ruleStatus().checked)}.` },
-        { label: 'Licence', value: 'Data: Creative Commons Attribution 4.0 (CC BY 4.0). Code: MIT.' },
+        { label: 'Health centers files', value: `Records: files of ${hcDays.records}. Funding: files of ${hcDays.funding}. Shortage areas: files of ${hcDays.areas}. Medicare: CMS's cost report file retrieved on ${costDay}. Work rule: states checked on ${formatDay(ruleStatus().checked)}.` },
+        { label: 'License', value: 'Data: Creative Commons Attribution 4.0 (CC BY 4.0). Code: MIT.' },
       ]}
     />
     <KCode code={data.commit} label="Dataset commit" />

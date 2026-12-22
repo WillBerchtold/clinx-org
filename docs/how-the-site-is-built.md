@@ -54,7 +54,7 @@ The fourth entry under 340B in the menu, Calendar, shows when things happen: the
 
 ## Every figure has a source
 
-A figure is drawn by one component, `src/components/Cited.astro`. It links to the filing's PDF at the page the figure was read from. A sum of several filings links to the table that lists them.
+The parts that draw a figure (`src/components/kit/`) cannot be used without a source: a table, a chart and a headline finding each name theirs, and the type check fails without one. A figure from a filing links to the filing's PDF at the page it was read from. A sum of several filings links to the table that lists them.
 
 ## Small claim counts are not shown
 
@@ -66,7 +66,7 @@ Details of the person who signed a filing are not in the data at all.
 
 Every table, chart and form is plain HTML. The scripts in `src/scripts/` add comforts on top: sortable columns, the drug search, the phone menu, the bar that follows you down a long page. With scripts off, the tools that need them stay hidden and everything else still reads.
 
-Charts are SVG drawn at build time (`src/lib/meter.ts`, `src/lib/states.ts`). The numbers a chart shows are also on the page as text or in a table.
+Charts are SVG drawn at build time (`src/components/kit/`, `src/lib/states.ts`). The numbers a chart shows are also on the page as text or in a table.
 
 ## Nothing comes from outside the site
 

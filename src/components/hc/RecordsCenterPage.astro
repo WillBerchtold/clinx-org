@@ -1,47 +1,64 @@
 ---
-import '../../styles/home.css';
-import '../../styles/scorecard.css';
-import '../../styles/hc-records.css';
-import Base from '../../layouts/Base.astro';
-import { HC_HOME, HC_NAME } from '../../lib/site';
-import OnPage from '../OnPage.astro';
-import PageHead from '../PageHead.astro';
-import Pager from '../Pager.astro';
-import RecordsTable from './RecordsTable.astro';
-import RecordsYearSwitch from './RecordsYearSwitch.astro';
-import MedicareCostReports from './MedicareCostReports.astro';
-import { COST_REPORT_STATES } from '../../lib/hc-medicare';
-import {
-  DOWNLOADS,
-  MARKS,
-  RECORDS_PATH,
-  buildYearView,
-  cellWords,
-  centerDownload,
-  centerPath,
-  formatDay,
-  fundingTypes,
-  glanceBar,
-  glanceScale,
-  listOfYears,
-  listRows,
-  megabytes,
-  nameSentence,
-  refreshDay,
-  placeInWords,
-  statePath,
-  yearsMissing,
-  yearsOf,
-  type RCell,
-} from '../../lib/hc-records';
-
 /**
  * One health center's report to HRSA for one year (Uniform Data System): the cells HRSA publishes as one
  * cell at a glance, then every table in HRSA's order, the sites, the patients by ZIP code, a note on reading
- * the report, and the source. A value is printed as published and no value is added to another. No page
- * compares this health center with another or one HRSA year with another. For a health center in a state whose
- * Medicare cost reports ClinX holds, the page also lists those reports by fiscal year, as filed.
+ * the report, and the source. A value is printed as published and no value is added to another. No report
+ * page compares this health center with another or one HRSA year with another. The page of its latest report also
+ * lists the federal grants of every year held, as amounts and nothing more, from the same cells as the grants pages.
+ * "More on this health center" leads to its other pages; the peers page sets it beside the ones like it. For a
+ * health center in a state whose Medicare cost reports ClinX holds, the page also lists those reports by fiscal
+ * year, as filed.
  */
+import KPage from '../kit/KPage.astro';
+import KHead from '../kit/KHead.astro';
+import KFindings from '../kit/KFindings.astro';
+import KBar from '../kit/KBar.astro';
+import KPicker from '../kit/KPicker.astro';
+import KSection from '../kit/KSection.astro';
+import KFacts from '../kit/KFacts.astro';
+import KTable from '../kit/KTable.astro';
+import KMore from '../kit/KMore.astro';
+import KMoreList from '../kit/KMoreList.astro';
+import KDownloads from '../kit/KDownloads.astro';
+import KPager from '../kit/KPager.astro';
+import KSideNav from '../kit/KSideNav.astro';
+import RecordsTable from './RecordsTable.astro';
+import MedicareCostReports from './MedicareCostReports.astro';
+import { COST_REPORT_STATES } from '../../lib/hc-medicare';
+import { GRANTS_DATA, amountOf, grantsCenterPath, grantsDay } from '../../lib/hc-grants';
+import { grantStrip, moreOf, whyItEnds } from '../../lib/hc-record-parts';
+import { ZIPS_PATH } from '../../lib/hc-zips';
+import { hashOf } from '../../lib/zip-lookup';
+import {
+  CLINX_WORDS,
+  MARKS,
+  RECORDS_PATH,
+  NOT_ASKED,
+  TYPED_WORDS,
+  buildYearView,
+  cellWords,
+  centerPath,
+  centersWord,
+  formatDay,
+  fundingTypes,
+  linesOf,
+  listByState,
+  listOfYears,
+  listRows,
+  listWords,
+  megabytes,
+  nameSentence,
+  placeInWords,
+  refreshDay,
+  statePath,
+  yearsMissing,
+  yearsOf,
+  type RTable,
+} from '../../lib/hc-records';
+import { bookLabel, centerFile, centersFile, glancePart, inTwo, linesFile, medicareFiles, recordsFindings, sitesPoint, tableSource } from '../../lib/kit-records';
+import { HC_HOME, HC_NAME } from '../../lib/site';
+import { statePages } from '../../lib/state-pages';
+
 interface Props {
   centerKey: string;
   year: number;
@@ -49,59 +66,125 @@ interface Props {
 const { centerKey, year } = Astro.props;
 const view = buildYearView(centerKey, year);
 const { header, workbook } = view;
-const funding = fundingTypes(header);
-const renamed = nameSentence(centerKey);
-const retrieved = formatDay(workbook.retrieved_utc.slice(0, 10));
-const refreshed = refreshDay(workbook.report_last_refreshed);
 const list = listRows();
 const at = list.findIndex((r) => r.key === centerKey);
-// The step to a neighbour opens its report for the same year, or its latest where it has none for this year.
-const stepOf = (r: (typeof list)[number] | undefined) => (r ? { href: centerPath(r.key, yearsOf(r.key).includes(year) ? year : r.lastYear), name: r.name } : undefined);
 const here = list[at]!;
+const place = `${header.city}, ${header.state}`;
+const retrieved = formatDay(workbook.retrieved_utc.slice(0, 10));
+const refreshed = refreshDay(workbook.report_last_refreshed);
+const book = { href: workbook.url, label: `HRSA, Uniform Data System workbook for ${year}`, date: `retrieved ${retrieved}` };
+
+// ---- Who the health center is ----
+const funding = fundingTypes(header);
+const address = [header.street, header.addressLine2 !== '' && header.addressLine2 !== '-' ? header.addressLine2 : '', `${header.city}, ${header.state} ${header.zip}`].filter((p) => p !== '').join(', ');
+const renamed = nameSentence(centerKey);
 const missing = yearsMissing(centerKey);
 const notListed = missing.length === 0 ? '' : `HRSA's ${missing.length === 1 ? 'file' : 'files'} for ${listOfYears(missing)} ${missing.length === 1 ? 'does' : 'do'} not list this health center's ID. Its reports here are for ${listOfYears(view.years)}.`;
-const prev = stepOf(list[at - 1]);
-const next = stepOf(list[at + 1]);
+
+// ---- Its federal grants, year by year: only on the page of its latest report, so an earlier report stays one year ----
+const grants = grantStrip(centerKey, year);
+const ended = whyItEnds(centerKey);
+const writtenOut = grants.some((y) => y.short.includes('base') || y.short.includes('covid'));
+
+// ---- At a glance: the two tables of patients, and what is said where the total visits are not a figure ----
+const glance = view.glance
+  .filter((g) => ['glance-income', 'glance-insurance'].includes(g.id) && g.table.status === 'present' && g.table.onlyMark === null)
+  .map((g) => ({ ...g, part: glancePart(g) }));
+const visits = view.glance.find((g) => g.id === 'glance-visits');
+const unread = (visits?.rows[0]?.cells ?? []).filter((c) => c !== null && c.kind !== 'value');
+const noVisits =
+  !visits || unread.length === 0
+    ? ''
+    : visits.table.status !== 'present'
+      ? `Total visits are not shown: ${visits.table.name} has no named row for this health center.`
+      : visits.table.onlyMark !== null
+        ? `Total visits are not shown: every cell of ${visits.table.name} carries HRSA's mark for ${cellWords(unread[0]!).toLowerCase()}.`
+        : `Not a figure in the ${year} report: ${listWords(unread.map((c) => `${c!.columnTitle}, cell ${c!.ref} (${cellWords(c!).toLowerCase()})`))}.`;
+
+// ---- The tables that show no lines, told once above the list ----
+const names = (tables: readonly RTable[]): string => listWords(tables.map((t) => t.name));
+const unnamed = view.tables.filter((t) => t.status === 'unnamed');
+const absent = view.tables.filter((t) => t.status === 'absent');
+const marked = MARKS.map((m) => ({ ...m, tables: view.tables.filter((t) => t.onlyMark === m.name) })).filter((m) => m.tables.length > 0);
+const notes = [
+  ...(unnamed.length > 0
+    ? [`HRSA's ${year} file has no row with this health center's ID in ${names(unnamed)}. ${unnamed.length === 1 ? 'It holds' : 'In each, it holds'} rows whose ID is --- and whose every cell is ---, suppressed health center confidential data, as many as there are health centers in the file without a named row. ClinX counts this health center among them and does not say which of those rows is its own.`]
+    : []),
+  ...(absent.length > 0 ? [`HRSA's ${year} file has no row for this health center in ${names(absent)}.`] : []),
+  ...marked.map((m) => {
+    const cells = m.tables.map((t) => String(t.cellCount));
+    const one = m.tables.length === 1;
+    return `HRSA marks every cell of ${names(m.tables)} ${m.mark}. ${one ? 'The table has' : 'The tables have'} ${listWords(cells)} cells, and they are not listed one by one.`;
+  }),
+];
+
+// The files of 2021 and 2022 have about half the cells of the later ones, so a line can be missing from them without being withheld.
+const cellsIn = (y: number): string => linesOf(y).length.toLocaleString('en-US');
+const fewer = year < 2023 ? `HRSA's file has ${cellsIn(year)} cells for each health center in this year and ${cellsIn(2025)} in 2025. Most of the difference is in Tables 3B and 7, which have more lines and columns from 2023.` : '';
+
+// ---- Sites ----
 const plain = (t: string): string => (t === '-' ? 'No entry' : t);
-const shortLine = (line: string): string => (/^L[0-9]/.test(line) ? `Line ${line.slice(1)}` : line);
-const cellWordsOf = (c: RCell): string => cellWords(c);
-// At a glance: a block of one line becomes one tile for each of its cells; a block of several lines is a table with bars.
-const single = (g: (typeof view.glance)[number]): boolean => g.rows.length === 1 && g.table.status === 'present';
-const tiles = view.glance.filter(single).flatMap((g) =>
-  g.rows[0]!.cells.flatMap((c, i) =>
-    c === null
-      ? []
-      : [{
-          figure: c.kind === 'value' ? c.text : cellWordsOf(c) || 'No entry',
-          words: c.kind !== 'value',
-          label: g.columns.length === 1 ? g.heading : g.columns[i]!.title,
-          where: g.where,
-          ref: c.ref,
-        }],
-  ),
-);
-const cards = view.glance.filter((g) => !single(g));
-if (view.sites.length > 0) tiles.push({ figure: view.sites.length.toLocaleString('en-US'), words: false, label: view.sites.length === 1 ? 'Site listed' : 'Sites listed', where: 'HRSA’s list of sites', ref: '' });
-// A slash-joined label may wrap after its slash, never inside a word.
-const slashParts = (text: string): string[] => text.split('/');
-const place = `${header.city}, ${header.state}`;
-const sitesWord = view.sites.length === 1 ? 'site' : 'sites';
-const address = [header.street, header.addressLine2 !== '' && header.addressLine2 !== '-' ? header.addressLine2 : '', `${header.city}, ${header.state} ${header.zip}`].filter((p) => p !== '').join(', ');
+const SITES_OPEN = 12;
+const sitesTable = {
+  id: 'sites-table',
+  title: `Sites of ${header.name} in ${year}`,
+  quiet: true,
+  columns: [
+    { key: 'site', label: 'Site' },
+    { key: 'type', label: 'Type', kind: 'words' as const, full: 'Site type, with the location type and who operates the site under it' },
+    { key: 'setting', label: 'Setting', kind: 'words' as const, full: 'Location setting, with the service area under it' },
+    { key: 'schedule', label: 'Schedule', kind: 'words' as const, full: 'Operating schedule and calendar, with the weekly hours under them' },
+  ],
+  rows: view.sites.map((s) => {
+    const schedule = [...new Set([plain(s.schedule), plain(s.calendar)].filter((p) => p !== ''))].join(', ');
+    const hours = s.hours === '' ? '' : s.hours === '-' ? 'No entry for weekly hours' : `${s.hours} weekly hours`;
+    return {
+      site: { text: plain(s.name), sub: s.address },
+      type: { text: s.type, sub: `${s.locationType}, operated by ${s.operatedBy}${s.status !== 'Active' ? `. HRSA marks this site ${s.status}` : ''}` },
+      setting: { text: s.setting, sub: s.area },
+      schedule: schedule === '' ? hours : { text: schedule, sub: hours },
+    };
+  }),
+  source: { ...book, label: bookLabel(year, 'list of sites') },
+};
+
+// ---- Patients by ZIP code ----
+const zipHeads = [
+  { label: 'Uninsured', full: 'None/Uninsured' },
+  { label: 'Medicaid/CHIP', full: 'Medicaid, CHIP and other public' },
+  { label: 'Medicare' },
+  { label: 'Private' },
+  { label: 'Total' },
+];
+// Up to ten of its ZIP codes, for a link to the lookup of who else reports patients from them: those with the most of
+// its patients that year. A count HRSA hides is 15 or fewer, so it never comes before one that is shown.
+const LOOK_UP = 10;
+const totalOf = (z: (typeof view.zips)[number]): number => Number(z.cells[z.cells.length - 1]!.text.replaceAll(',', '')) || 0;
+const named = view.zips.filter((z) => /^\d{5}$/.test(z.zip));
+const shownMost = named.filter((z) => totalOf(z) > 0).sort((a, b) => totalOf(b) - totalOf(a) || a.zip.localeCompare(b.zip)).slice(0, LOOK_UP);
+const lookUp = named.length > LOOK_UP && shownMost.length > 0 ? shownMost : named.slice(0, LOOK_UP);
+const zipWords = `${lookUp.length} ZIP ${lookUp.length === 1 ? 'code' : 'codes'}`;
+const lookUpWords = named.length <= LOOK_UP ? `Look up its ${zipWords}` : shownMost.length > 0 ? `Look up the ${zipWords} with the most of its patients` : `Look up ${zipWords} of its list`;
+const zipColumns = [{ key: 'zip', label: 'ZIP code' }, ...zipHeads.map((h, n) => ({ key: `c${n}`, ...h }))];
+
+// ---- The way on: the health centers before and after in the list, on the same year where they have it ----
+const stepOf = (r: (typeof list)[number] | undefined, say: string) => (r ? { href: centerPath(r.key, yearsOf(r.key).includes(year) ? year : r.lastYear), label: r.name, say } : undefined);
+const prev = stepOf(list[at - 1], 'Previous health center');
+const next = stepOf(list[at + 1], 'Next health center');
 
 const costReports = COST_REPORT_STATES.includes(header.state);
-const items = [
-  ...(view.glance.length > 0 ? [{ id: 'glance', label: 'At a glance' }] : []),
-  { id: 'report', label: 'The report, table by table' },
-  ...view.tables.map((t) => ({ id: t.id, label: t.label !== '' ? `${t.name}: ${t.label}` : t.name })),
-  { id: 'sites', label: 'Sites' },
-  { id: 'zips', label: 'Patients by ZIP code' },
-  ...(costReports ? [{ id: 'medicare', label: 'Medicare cost reports' }] : []),
-  { id: 'read-with-care', label: 'Read with care' },
-  { id: 'source', label: 'Source' },
+const count = listByState().find((g) => g.code === here.state)!.rows.length;
+const files = [
+  centerFile(centerKey),
+  centersFile(),
+  linesFile(),
+  { href: workbook.url, file: workbook.file, holds: `HRSA's workbook for ${year}, with every health center`, date: `retrieved ${retrieved}`, size: megabytes(workbook.bytes), sha256: workbook.sha256 },
+  ...(costReports ? medicareFiles() : []),
 ];
 ---
 
-<Base
+<KPage
+  type="report"
   title={`${header.name}, ${year} report`}
   crumbs={[
     { name: HC_NAME, path: HC_HOME },
@@ -111,276 +194,216 @@ const items = [
   ]}
   description={`What ${header.name} (${place}) reported to HRSA for ${year} in the Uniform Data System, table by table in HRSA's words, with each value's address in HRSA's workbook, its sites and its source.`}
 >
-  <PageHead wide title={header.name} trail={[{ label: HC_NAME, href: HC_HOME }, { label: 'Records', href: RECORDS_PATH }, { label: here.stateName, href: statePath(here.state) }, { label: `${year} report` }]}>
-    <p class="lede">
-      {place}. The Uniform Data System report that this health center filed with HRSA for {year}, as HRSA published it. Each value is in HRSA's words and has the address of its cell in HRSA's workbook.
-    </p>
-    {renamed !== '' && <p class="small muted">{renamed}</p>}
-    {notListed !== '' && <p class="small muted">{notListed}</p>}
-    <dl class="facts hcr-facts">
-      <dt>Funding types</dt>
-      <dd>
-        {
-          funding.length === 0 ? (
-            "No funding flag in HRSA's file is TRUE for this year."
-          ) : (
-            <ul>
-              {funding.map((f) => <li>{f.words} <span class="hcr-flag">({f.flag})</span></li>)}
-            </ul>
-          )
-        }
-      </dd>
-      <dt>Urban or rural</dt>
-      <dd>{header.urbanRural}</dd>
-      <dt>Address</dt>
-      <dd>{address}</dd>
-      <dt>Sites listed</dt>
-      <dd>{view.sites.length}</dd>
-      <dt>Health center ID</dt>
-      <dd><span class="mono">{header.key}</span>, grant number <span class="mono">{header.grant}</span></dd>
-    </dl>
-    <RecordsYearSwitch centerKey={centerKey} years={view.years} current={year} />
-  </PageHead>
+  <KHead
+    slot="head"
+    title={header.name}
+    trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: 'Records', href: RECORDS_PATH }, { label: here.stateName, href: statePath(here.state) }, { label: `${year} report` }]}
+    why={`${place}. The Uniform Data System report that this health center filed with HRSA for ${year}, as HRSA published it. Each value is in HRSA's words and has the address of its cell in HRSA's workbook.`}
+    reader="Health center finance, grants and operations staff"
+    use="use this page to look up what the health center told HRSA about its patients, services, staff, costs and revenue."
+    updated={retrieved}
+    source={book}
+  />
 
-  <OnPage title={header.name} items={items} />
+  <KFindings slot="findings" items={recordsFindings(view)} label={`${header.name} in ${year}`} />
 
   {
-    view.glance.length > 0 && (
-      <section class="hcr-section" aria-labelledby="glance">
-        <h2 id="glance">At a glance</h2>
-        <p>Figures from the report below, as HRSA published them, each with its table, line and cell.</p>
-        {
-          tiles.length > 0 && (
-            <ul class:list={['stats', 'hcr-tiles', `n${Math.min(tiles.length, 4)}`]}>
-              {tiles.map((t) => (
-                <li>
-                  <strong class:list={[{ 'hcr-tile-words': t.words }]}>{t.figure}</strong>
-                  <span>{t.label}</span>
-                  <small>{t.where}{t.ref !== '' && `, cell ${t.ref}`}</small>
-                </li>
-              ))}
-            </ul>
-          )
-        }
-        {
-          cards.length > 0 && (
-            <div class="hcr-glance">
-              {cards.map((b) => {
-                const scale = glanceScale(b);
-                return (
-                  <section class="hcr-card" aria-labelledby={b.id}>
-                    <h3 id={b.id}>{b.heading}</h3>
-                    <p class="hcr-where">{b.where}</p>
-                    {b.table.status !== 'present' ? (
-                      <p class="hcr-sentence">HRSA's {year} file has no named row for this health center in {b.table.name}. The table below says more.</p>
-                    ) : (
-                      <div class="table-wrap wide stack hcr-grid hcr-bars">
-                        <table role="table">
-                          <caption class="visually-hidden">{b.heading}, {header.name}, {year}</caption>
-                          <thead role="rowgroup">
-                            <tr role="row">
-                              <th role="columnheader" scope="col">Line</th>
-                              {b.columns.map((c) => <th role="columnheader" scope="col" class="num">{c.title}</th>)}
-                            </tr>
-                          </thead>
-                          <tbody role="rowgroup">
-                            {b.rows.map((r) => (
-                              <tr role="row" class="tone-plain">
-                                <th role="rowheader" scope="row"><span class="hcr-line">{shortLine(r.line)}</span>{r.title}</th>
-                                {r.cells.map((c, i) => (
-                                  <td role="cell" class={c === null ? 'num blank' : 'num share'} data-label={b.columns[i]!.title}>
-                                    {c !== null && (c.kind === 'value' ? (
-                                      <>
-                                        <span class="rail">
-                                          <span class="rail-track">
-                                            {glanceBar(c, scale) > 0 && <svg class="bar" width={`${glanceBar(c, scale)}%`} height="8" aria-hidden="true" focusable="false" />}
-                                          </span>
-                                          <span class="bar-figure">{c.text}</span>
-                                        </span>
-                                        <span class="hcr-ref">{c.ref}</span>
-                                      </>
-                                    ) : c.kind === 'empty' ? null : (
-                                      <><span class:list={['hcr-mark', { 'hcr-clinx': c.kind === 'clinx', 'hcr-typed': c.kind === 'typed' }]}>{cellWordsOf(c)}</span>{c.ref !== '' && <span class="hcr-ref">{c.ref}</span>}</>
-                                    ))}
-                                  </td>
-                                ))}
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    )}
-                  </section>
-                );
-              })}
-            </div>
-          )
-        }
-        {cards.some((b) => b.table.status === 'present') && <p class="small muted">In each table the bars share one scale. The full width is the largest figure in that table.</p>}
-      </section>
+    view.years.length > 1 && (
+      <KBar slot="bar" label="Choose a report">
+        <KPicker label="Report year" options={[...view.years].sort((a, b) => b - a).map((y) => ({ href: centerPath(centerKey, y), label: String(y), current: y === year }))} />
+      </KBar>
     )
   }
 
-  <section class="hcr-section" aria-labelledby="report">
-    <h2 id="report">The report, table by table</h2>
-    <p>The {view.tables.length} tables of the {year} report, in HRSA's order, with HRSA's table codes, line titles and column titles. The words beside a table code are ClinX's plain label for it. A table that opens shows its lines; the others open when selected.</p>
-    <div class="hcr-legend">
-      <dl>
-        {MARKS.map((m) => (
-          <>
-            <dt><span class="hcr-sym">{m.mark}</span> {m.cell}</dt>
-            <dd>HRSA's cover sheet: {m.cover}.</dd>
-          </>
-        ))}
-        <dt>{'Withheld by ClinX'}</dt>
-        <dd>A patient count from 1 to 15 that HRSA printed and ClinX does not repeat.</dd>
-        <dt>{'Typed text, not kept'}</dt>
-        <dd>A cell where the health center typed words. ClinX keeps no typed text.</dd>
-      </dl>
-      <p>Counts on this page are counts of rows and cells in HRSA's file as retrieved on {retrieved}.</p>
+  <KSection id="center" title="The health center">
+    <KFacts
+      rows={[
+        { label: 'Funding types', value: funding.length === 0 ? "No funding flag in HRSA's file is TRUE for this year." : funding.map((f) => `${f.words} (${f.flag})`).join(', ') },
+        { label: 'Urban or rural', value: header.urbanRural },
+        { label: 'Address', value: address },
+        { label: 'Health center ID', value: header.key },
+        { label: 'Grant number', value: header.grant },
+      ]}
+    />
+    {
+      (renamed !== '' || notListed !== '') && (
+        <div class="k-prose">
+          {renamed !== '' && <p>{renamed}</p>}
+          {notListed !== '' && <p>{notListed}</p>}
+        </div>
+      )
+    }
+  </KSection>
+
+  <KSection id="more" title="More on this health center">
+    <KFacts rows={moreOf(centerKey, year)} />
+  </KSection>
+
+  {
+    (glance.length > 0 || noVisits !== '') && (
+      <KSection id="glance" title="At a glance" {...(glance.length > 0 ? { point: `Figures from the report below, as HRSA published them.${glance.some((g) => g.part.bars) ? " In the first table, a bar's full width is the TOTAL line." : ''}` } : {})}>
+        {glance.map((g) => <KTable id={g.id} title={g.heading} columns={g.part.columns} rows={g.part.rows} figures={g.part.bars ? 'long' : undefined} source={tableSource(view, g.table)} />)}
+        {noVisits !== '' && <div class="k-prose"><p>{noVisits}</p></div>}
+      </KSection>
+    )
+  }
+
+  {
+    grants.length > 0 && (
+      <KSection id="grants" title="Federal grants by year" point="What the health center told HRSA it drew in each calendar year. COVID-19 grants were one-time, so they have their own column.">
+        <KTable
+          id="grants-table"
+          title={`Federal health center grants ${header.name} reported, by year`}
+          quiet
+          bare
+          columns={[
+            { key: 'year', label: 'Year' },
+            { key: 'base', label: 'Base grant', full: 'Table 9E, line 1g, with the supplements HRSA adds to it' },
+            { key: 'covid', label: 'COVID-19', full: 'Table 9E, line 1q, the COVID-19 total, with the building grants the American Rescue Plan paid for' },
+          ]}
+          rows={grants.map((y) => ({ year: String(y.year), base: amountOf(y, 'base'), covid: amountOf(y, 'covid') }))}
+          source={{ href: `${GRANTS_DATA}centers.csv`, label: 'Reports to HRSA, by health center (centers.csv)', date: `copied ${grantsDay()}` }}
+        />
+        <div class="k-prose">
+          {ended !== '' && <p>{ended}</p>}
+          <p>These are dollars drawn in the year, not awarded. Money awarded in one year can be drawn in a later one. No entry means the health center left the line empty.</p>
+          <p>HRSA's capital grants (line 1k) are in neither column. Building grants that the American Rescue Plan paid for are in the COVID-19 column. Other federal grants, such as Ryan White Part C and the Provider Relief Fund, are on line 5 and are not in this table. <a href={grantsCenterPath(centerKey)}>All its health center grants, with patients and dollars for each patient</a></p>
+        </div>
+      </KSection>
+    )
+  }
+
+  <KSection id="report" title="The report, table by table" point={`The ${view.tables.length} tables of the ${year} report, in HRSA's order, with HRSA's table codes, line titles and column titles. The words beside a table code are ClinX's plain label for it.`}>
+    <div class="k-prose">
+      <p>Under each line's title are its number and the addresses of its cells in HRSA's workbook, in the order of the columns. A column with no such cell has no address.{year === 2021 && " In HRSA's 2021 file, two more digits follow many line numbers: Line 809 is line 8, and Line 2614 is line 26. ClinX prints each number as the file has it."} What each mark means is under <a href="#read-with-care">Read with care</a>.</p>
+      {notes.length > 0 && <div class="k-prose" id="not-shown">{notes.map((n) => <p>{n}</p>)}</div>}
     </div>
-    {view.tables.map((t) => <RecordsTable table={t} year={year} center={header.name} />)}
-  </section>
+    <KMoreList label={`The tables of the ${year} report`}>
+      {view.tables.map((t) => <RecordsTable table={t} view={view} note="#not-shown" />)}
+    </KMoreList>
+  </KSection>
 
-  <section class="hcr-section" aria-labelledby="sites">
-    <h2 id="sites">Sites</h2>
-    {
-      view.sites.length === 0 ? (
-        <p>HRSA's {year} file lists no site for this health center.</p>
-      ) : (
-        <>
-          <p>
-            The {view.sites.length} {sitesWord} that HRSA lists for this health center in {year}, in the file's order{view.sitesAsOf !== '' ? `, as of ${view.sitesAsOf}` : ''}. Active, permanent, seasonal and mobile service delivery sites are included.
-          </p>
-          <div class="table-wrap wide stack hcr-plain hcr-sites">
-            <table role="table">
-              <caption><span>Sites of {header.name} in {year}</span></caption>
-              <thead role="rowgroup">
-                <tr role="row">
-                  <th role="columnheader" scope="col">Site</th>
-                  <th role="columnheader" scope="col">Address</th>
-                  <th role="columnheader" scope="col">Site type</th>
-                  <th role="columnheader" scope="col">Location type</th>
-                  <th role="columnheader" scope="col">Setting</th>
-                  <th role="columnheader" scope="col">Schedule</th>
-                  <th role="columnheader" scope="col" class="num">Weekly hours</th>
-                  <th role="columnheader" scope="col">Service area</th>
-                  <th role="columnheader" scope="col">Operated by</th>
-                </tr>
-              </thead>
-              <tbody role="rowgroup">
-                {view.sites.map((s) => (
-                  <tr role="row">
-                    <th role="rowheader" scope="row">{s.name}</th>
-                    <td role="cell" class="hcr-text" data-label="Address">{s.address}</td>
-                    <td role="cell" class="hcr-text" data-label="Site type">{slashParts(s.type).map((part, i) => (i === 0 ? part : <>/<wbr />{part}</>))}</td>
-                    <td role="cell" class="hcr-text" data-label="Location type">{s.locationType}</td>
-                    <td role="cell" class="hcr-text" data-label="Setting">{s.setting}</td>
-                    <td role="cell" class="hcr-text" data-label="Schedule">{[plain(s.schedule), plain(s.calendar)].filter((p) => p !== '').join(', ')}</td>
-                    <td role="cell" class="num" data-label="Weekly hours">{plain(s.hours)}</td>
-                    <td role="cell" class="hcr-text" data-label="Service area">{s.area}</td>
-                    <td role="cell" class="hcr-text" data-label="Operated by">{slashParts(s.operatedBy).map((part, i) => (i === 0 ? part : <>/<wbr />{part}</>))}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+  {
+    view.sites.length === 0 ? (
+      <KSection id="sites" title="Sites" point={`HRSA's ${year} file lists no site for this health center.`} />
+    ) : (
+      <KSection
+        id="sites"
+        title="Sites"
+        point={sitesPoint(view)}
+      >
+        {view.sites.length <= SITES_OPEN ? (
+          <KTable {...sitesTable} />
+        ) : (
+          <KMoreList>
+            <KMore title={`Sites in ${year}`} meta={`${view.sites.length} sites`}>
+              <KTable {...sitesTable} />
+            </KMore>
+          </KMoreList>
+        )}
+      </KSection>
+    )
+  }
+
+  {
+    view.zips.length === 0 ? (
+      <KSection id="zips" title="Patients by ZIP code" point={`HRSA's ${year} file has no ZIP code rows for this health center.`} />
+    ) : (
+      <KSection id="zips" title="Patients by ZIP code" point={`HRSA's file lists ${view.zips.length} ZIP code rows for this health center in ${year}, with its patients by insurance in each, in the file's order. A mark stands where HRSA withholds a count.`}>
+        {lookUp.length > 0 && (
+          <div class="k-prose">
+            <p>Other health centers may report patients from the same places. <a href={`${ZIPS_PATH}${hashOf(lookUp.map((z) => z.zip))}`}>{lookUpWords}</a></p>
           </div>
-        </>
-      )
-    }
-  </section>
-
-  <section class="hcr-section" aria-labelledby="zips">
-    <h2 id="zips">Patients by ZIP code</h2>
-    {
-      view.zips.length === 0 ? (
-        <p>HRSA's {year} file has no ZIP code rows for this health center.</p>
-      ) : (
-        <>
-          <p>HRSA's file lists {view.zips.length} ZIP code rows for this health center in {year}, with its patients by insurance in each, in the file's order. A mark stands where HRSA withholds a count.</p>
-          <details class="hcr-table">
-            <summary>
-              <h3 id="zip-table">ZIP code rows</h3>
-              <span class="hcr-sub">{view.zips.length} rows</span>
-            </summary>
-            <div class="table-wrap wide stack hcr-plain hcr-zips">
-              <table role="table">
-                <caption><span>Patients by ZIP code and insurance, {header.name}, {year}</span></caption>
-                <thead role="rowgroup">
-                  <tr role="row">
-                    <th role="columnheader" scope="col">ZIP code</th>
-                    {view.zipColumns.map((c) => <th role="columnheader" scope="col" class="num">{c}</th>)}
-                  </tr>
-                </thead>
-                <tbody role="rowgroup">
-                  {view.zips.map((z) => (
-                    <tr role="row">
-                      <th role="rowheader" scope="row">{z.zip !== '-' ? z.zip : z.type}</th>
-                      {z.cells.map((c) => (
-                        <td role="cell" class="num" data-label={c.label}>
-                          {c.mark ? <span class="hcr-mark">{MARKS.find((m) => m.name === c.mark)!.cell}</span> : c.text}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </details>
-        </>
-      )
-    }
-  </section>
+        )}
+        <KMoreList>
+          <KMore title="ZIP code rows" meta={`${view.zips.length} ${view.zips.length === 1 ? 'row' : 'rows'}`}>
+            <KTable
+              id="zip-table"
+              title={`Patients by ZIP code and insurance, ${header.name}, ${year}`}
+              quiet
+              width="narrow"
+              columns={zipColumns}
+              rows={view.zips.map((z) => ({ zip: z.zip !== '-' ? z.zip : z.type, ...Object.fromEntries(z.cells.map((c, n) => [`c${n}`, c.mark ? inTwo(MARKS.find((m) => m.name === c.mark)!.cell) : c.text])) }))}
+              source={{ ...book, label: bookLabel(year, 'patients by ZIP code') }}
+            />
+          </KMore>
+        </KMoreList>
+      </KSection>
+    )
+  }
 
   {costReports && <MedicareCostReports centerKey={centerKey} name={header.name} />}
 
-  <section class="hcr-section hcr-care" aria-labelledby="read-with-care">
-    <h2 id="read-with-care">Read with care</h2>
-    <ul>
-      <li>The report is the health center's own. It filed these figures with HRSA, and ClinX shows them as HRSA published them.</li>
-      <li>HRSA withholds some cells. The mark -- stands where a patient count of 1 to 15 is withheld, and the mark --- where confidential data is withheld. The cell says which.</li>
-      <li>
-        ClinX has a rule of its own for small counts. In a column that counts patients, a whole number from 1 to 15 is not repeated here, and the cell reads Withheld by ClinX.
-        {view.clinxWithheld === 0 ? ' No cell on this page needed the rule.' : ` ${view.clinxWithheld} ${view.clinxWithheld === 1 ? 'cell' : 'cells'} on this page ${view.clinxWithheld === 1 ? 'is' : 'are'} withheld this way.`}
-      </li>
-      <li>Definitions change between years. A line with the same code can mean something different in another year, so these pages show HRSA's years one at a time and calculate no change.</li>
-      <li>Text that a health center typed into a cell is not kept. Those cells read Typed text, not kept.</li>
-      {view.exponents > 0 && <li>{view.exponents} {view.exponents === 1 ? 'number is' : 'numbers are'} published in the form 1e+05. They are printed as published and marked.</li>}
-      <li>No health center is ranked or compared with another here, and no figure is added to another.</li>
-    </ul>
-  </section>
-
-  <section class="hcr-section hcr-source" aria-labelledby="source">
-    <h2 id="source">Source</h2>
-    <dl class="facts panel">
-      <dt>Workbook</dt>
-      <dd><a href={workbook.url}>Open {workbook.file} on data.hrsa.gov</a></dd>
-      <dt>Size</dt>
-      <dd>{megabytes(workbook.bytes)}</dd>
-      <dt>Retrieved</dt>
-      <dd>{retrieved}</dd>
-      <dt>Report last refreshed by HRSA</dt>
-      <dd>{refreshed}</dd>
-      <dt>SHA-256</dt>
-      <dd><span class="mono">{workbook.sha256}</span></dd>
-      <dt>This health center in the workbook</dt>
-      <dd>Row {header.sheetRow} of the sheet HealthCenterInfo. The small code under a value is the column letter and row of its cell in the sheet of its table.</dd>
-      <dt>How it was read</dt>
-      <dd>
+  <KSection id="read-with-care" title="Read with care" point="HRSA's file has three marks, given here in the words of its cover sheet. Those after them are ClinX's own.">
+    <KFacts
+      rows={[
+        ...MARKS.map((m) => ({ label: m.cell, value: `HRSA's mark ${m.mark}, for ${m.cover}.` })),
         {
-          view.reads === 'two_reads'
-            ? 'Two separate programs read every cell of the workbook, and they agreed on every cell.'
-            : 'One program read the workbook. A second read has not been made.'
-        }
-      </dd>
-    </dl>
-    <ul class="hcr-links">
-      <li><a class="btn ghost" href={centerDownload(centerKey)}>This health center, all years (JSON)</a></li>
-      <li><a class="btn ghost" href={DOWNLOADS.centers}>All health centers listed (CSV)</a></li>
-      <li><a class="btn ghost" href={DOWNLOADS.lines}>Lines and columns of the report (CSV)</a></li>
-    </ul>
-    <p class="small muted">The report covers {listOfYears(view.years)}. This page shows {year}.</p>
-  </section>
+          label: CLINX_WORDS,
+          value: `A patient count from 1 to 15 that HRSA printed and ClinX does not repeat. ${view.clinxWithheld === 0 ? 'No cell on this page needed the rule.' : `${view.clinxWithheld} ${view.clinxWithheld === 1 ? 'cell' : 'cells'} on this page ${view.clinxWithheld === 1 ? 'is' : 'are'} withheld this way.`}`,
+        },
+        { label: TYPED_WORDS, value: 'A cell that asks the health center to describe or specify something in its own words. ClinX does not keep those words.' },
+        { label: NOT_ASKED, value: 'HRSA\'s table has no cell for that line and column, so nothing was reported or withheld there.' },
+      ]}
+    />
+    <div class="k-prose">
+      <ul>
+        <li>The report is the health center's own. It filed these figures with HRSA, and ClinX shows them as HRSA published them.</li>
+        <li>Definitions change between years. A line with the same code can mean something different in another year, so these pages show HRSA's years one at a time and calculate no change.{grants.length > 1 && ' The grants table is the exception: it lists several years and works out no change. The programs that HRSA adds up in the COVID-19 line changed over those years.'}</li>
+        {fewer !== '' && <li>{fewer}</li>}
+        {view.exponents > 0 && <li>{view.exponents} {view.exponents === 1 ? 'number is' : 'numbers are'} published in the form 1e+05. {view.exponents === 1 ? 'It is' : 'They are'} printed as published and marked.</li>}
+        {writtenOut && <li>HRSA's file has an amount of the grants table in a short form, such as 1e+05 for 100,000. That table writes it out.</li>}
+        <li>No health center is ranked or compared with another here, and no figure is added to another.</li>
+        <li>Counts on this page are counts of rows and cells in HRSA's file as retrieved on {retrieved}.{view.sites.some((s) => s.rows > 1) && ' A site that the file prints twice is counted once.'}</li>
+      </ul>
+    </div>
+  </KSection>
 
-  <Pager label="More health centers" noun="health center" prev={prev} next={next} up={{ href: statePath(here.state), label: `Health centers in ${placeInWords(here.state)}` }} />
-</Base>
+  <KSection id="source" title="Source">
+    <KFacts
+      rows={[
+        { label: 'Workbook', value: `Open ${workbook.file} on data.hrsa.gov`, href: workbook.url },
+        { label: 'Retrieved', value: retrieved },
+        { label: 'Report last refreshed by HRSA', value: refreshed },
+        { label: 'This health center in the workbook', value: `Row ${header.sheetRow} of the sheet HealthCenterInfo. The address of a cell is the column letter and row in the sheet of its table.` },
+        { label: 'How it was read', value: view.reads === 'two_reads' ? 'Two separate programs read every cell of the workbook, and they agreed on every cell.' : 'One program read the workbook. A second read has not been made.' },
+      ]}
+    />
+  </KSection>
+
+  {
+    (prev || next) && <KPager label="More health centers" prev={prev} next={next} all={{ href: statePath(here.state), label: `Health centers in ${placeInWords(here.state)}` }} />
+  }
+
+  <KDownloads slot="downloads" files={files} asFiled>
+    <Fragment slot="note">The tables ClinX put together are free to reuse under CC BY 4.0. The workbook is HRSA's own file.</Fragment>
+  </KDownloads>
+
+  <KSideNav
+    slot="aside"
+    back={{ href: statePath(here.state), label: `${here.stateName}: ${centersWord(count)}` }}
+    groups={[
+      {
+        label: 'On this page',
+        links: [
+          { href: '#center', label: 'The health center' },
+          { href: '#more', label: 'More on this health center' },
+          ...(glance.length > 0 || noVisits !== '' ? [{ href: '#glance', label: 'At a glance' }] : []),
+          ...(grants.length > 0 ? [{ href: '#grants', label: 'Federal grants by year' }] : []),
+          { href: '#report', label: 'The report, table by table' },
+          { href: '#sites', label: 'Sites' },
+          { href: '#zips', label: 'Patients by ZIP code' },
+          ...(costReports ? [{ href: '#medicare', label: 'Medicare cost reports' }] : []),
+          { href: '#read-with-care', label: 'Read with care' },
+          { href: '#source', label: 'Source' },
+          { href: '#downloads', label: 'Downloads' },
+        ],
+      },
+      { label: `${here.stateName} on ClinX`, links: statePages(here.state) },
+    ]}
+  />
+</KPage>
+
+<script>
+  import '../../scripts/open-for-address';
+</script>

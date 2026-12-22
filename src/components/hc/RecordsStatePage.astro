@@ -1,26 +1,34 @@
 ---
-import '../../styles/home.css';
-import '../../styles/scorecard.css';
-import '../../styles/laws.css';
-import '../../styles/hc-records.css';
-import Base from '../../layouts/Base.astro';
-import PageHead from '../PageHead.astro';
-import StatePages from '../StatePages.astro';
-import StateMap from '../StateMap.astro';
-import { areaPath, getIndex } from '../../lib/hc-areas';
-import { DOWNLOADS, RECORDS_PATH, centerPath, centersWord, coverageRows, listByState, placeInWords, recordsCards, recordsSource, recordsTile, statePath } from '../../lib/hc-records';
-import { HC_HOME, HC_NAME, numberWordCap } from '../../lib/site';
-import { stateMapSvg } from '../../lib/state-map';
-
 /**
  * The health centers of one state or territory whose Uniform Data System reports ClinX shows
  * (/health-centers/records/<two letters>/).
  *
- * In plain words: the list of that place's health centers, A to Z by name, each as the latest HRSA file
- * that lists it names it, with a link to each year's report. Beside the list is the way to the other
- * states and territories: the same map as the records front page, with this place marked.
- * Nothing is ranked.
+ * In plain words: what the place's health centers drew in federal grants in the latest year, added up, and how
+ * many of their cost tables HRSA withholds; its health centers, A to Z by name, each leading to its latest report; then the
+ * health centers HRSA's file of each year lists there, each leading to its report for that year; then the
+ * map to the other places. Nothing is ranked.
  */
+import KPage from '../kit/KPage.astro';
+import KHead from '../kit/KHead.astro';
+import KSection from '../kit/KSection.astro';
+import KFilter from '../kit/KFilter.astro';
+import KTable from '../kit/KTable.astro';
+import KMore from '../kit/KMore.astro';
+import KMoreList from '../kit/KMoreList.astro';
+import KNoted from '../kit/KNoted.astro';
+import KFacts from '../kit/KFacts.astro';
+import KAtlasMap from '../kit/KAtlasMap.astro';
+import KDownloads from '../kit/KDownloads.astro';
+import KSideNav from '../kit/KSideNav.astro';
+import { DOWNLOADS, RECORDS_PATH, centerPath, centersWord, formatDay, headerRows, listByState, listOfYears, placeInWords, recordsSource, refreshDay, statePath } from '../../lib/hc-records';
+import { GRANTS_DATA, dollars, grantsDay, grantsStatePath } from '../../lib/hc-grants';
+import { stateTotals } from '../../lib/hc-record-parts';
+import { count } from '../../lib/kit';
+import { recordsMapCards, recordsMapKey, recordsMapSvg } from '../../lib/hc-records-map';
+import { bookLabel, centersFile, coverageFile } from '../../lib/kit-records';
+import { HC_HOME, HC_NAME, numberWordCap } from '../../lib/site';
+import { statePages } from '../../lib/state-pages';
+
 interface Props {
   code: string;
 }
@@ -31,139 +39,140 @@ const name = group.name;
 const place = placeInWords(code);
 const rows = group.rows;
 const source = recordsSource();
-const years = source.years;
 const latest = source.latest_year;
-const span = `${years[0]} to ${latest}`;
+const span = `${source.years[0]} to ${latest}`;
 const one = rows.length === 1;
+const book = source.workbooks[String(latest)]!;
+const dayOf = (year: number): string => formatDay(source.workbooks[String(year)]!.retrieved_utc.slice(0, 10));
 
-// How many health centers HRSA's file of each year lists for this place.
-const perYear = years.map((year) => ({ year, count: coverageRows().find((c) => c.state === code && c.year === year)?.healthCenters ?? 0 }));
-const inLatest = perYear[perYear.length - 1]!.count;
-const earlierOnly = rows.length - inLatest;
+// The health centers HRSA's file of each year lists for this place, named as that file names them, newest year first.
+const perYear = [...source.years]
+  .reverse()
+  .map((year) => ({ year, centers: headerRows().filter((h) => h.state === code && h.year === year).sort((a, b) => a.name.localeCompare(b.name, 'en') || a.key.localeCompare(b.key, 'en')) }));
+const earlierOnly = rows.length - perYear[0]!.centers.length;
 const earlierSentence =
   earlierOnly === 0
     ? ''
     : earlierOnly === 1
       ? ` One of them is listed only in the files of earlier years.`
       : ` ${numberWordCap(earlierOnly)} of them are listed only in the files of earlier years.`;
-
-const hasAreas = getIndex().states.includes(code);
-const mapSvg = stateMapSvg({
-  id: 'records-state-map',
-  title: 'Other states and territories',
-  desc: `A map of the states and territories as tiles. Each tile leads to the list of that place's health centers. This page is the list for ${place}.`,
-  tile: (p) => recordsTile(p, code),
-  territories: true,
-});
+// The latest year's grants, added up, and how many cost tables HRSA withholds: nothing where the place has one health center.
+const totals = stateTotals(code);
+const yearsWords = (years: readonly number[]): string => (years.length > 2 ? `${Math.min(...years)} to ${Math.max(...years)}` : listOfYears([...years].sort((a, b) => a - b)));
 // A short list needs no filter.
 const withFilter = rows.length >= 12;
+const here = statePath(code);
 ---
 
-<Base
+<KPage
+  type="directory"
   title={`${name} health center UDS reports, ${span}`}
   crumbs={[
     { name: HC_NAME, path: HC_HOME },
     { name: 'Health center records', path: RECORDS_PATH },
-    { name, path: statePath(code) },
+    { name, path: here },
   ]}
   description={`The ${centersWord(rows.length)} of ${place} in HRSA's Uniform Data System files, ${span}, A to Z by name, each with a link to every year's report.`}
 >
-  <PageHead title={`${name} health centers`} trail={[{ label: HC_NAME, href: HC_HOME }, { label: 'Records', href: RECORDS_PATH }, { label: name }]}>
-    <p class="lede">
-      HRSA's Uniform Data System files for {span} list {centersWord(rows.length)} for {place}. {one ? 'Its reports are' : 'They are'} here, {one ? 'one page for each year' : 'A to Z by name, with one page for each health center and year'}.
-    </p>
-  </PageHead>
+  <KHead
+    slot="head"
+    title={`${name} health centers`}
+    trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: 'Records', href: RECORDS_PATH }, { label: name }]}
+    why={`HRSA's Uniform Data System files for ${span} list ${centersWord(rows.length)} for ${place}. ${one ? 'Its reports are' : 'They are'} here, ${one ? 'one page for each year' : 'A to Z by name, with one page for each health center and year'}.`}
+    reader="Health center finance, grants and operations staff, and the state associations that work with health centers,"
+    use="use this page to open what a health center reported to HRSA: its patients, services, staff, costs and revenue."
+    updated={dayOf(latest)}
+    source={{ href: book.url, label: `HRSA, Uniform Data System workbook for ${latest}`, date: `retrieved ${dayOf(latest)}` }}
+  />
 
-  <div class="law-layout hcr-state">
-    <div class="hcr-state-main">
-      <h2 id="list" class="visually-hidden">The health centers</h2>
-      <ul class="hcr-yearcounts" aria-label={`Health centers HRSA's file lists for ${place}, by year`}>
-        {
-          perYear.map((y) => (
-            <li>
-              <span class="label">{y.year} file</span>
-              <strong>{y.count.toLocaleString('en-US')}</strong>
-            </li>
-          ))
-        }
-      </ul>
-      <p class="small muted">
-        Health centers HRSA's file of each year lists for {place}. A name below is as the latest file that lists the health center gives it.{earlierSentence} Select a name to open the latest report, or a year to open that year's.
-      </p>
+  {
+    totals && (
+      <KSection id="totals" title={`Grants and cost tables, ${latest}`}>
+        <KNoted>
+          <KFacts
+            rows={[
+              { label: 'Health center grants drawn', value: `${dollars(totals.drew)}, reported by ${centersWord(totals.centers)}` },
+              { label: 'Cost tables HRSA withholds', value: `${totals.withheld === 0 ? 'None' : count(totals.withheld)} of the ${count(totals.centers)}` },
+            ]}
+          />
+          <Fragment slot="note">
+            ClinX added up HRSA's health center grants: base, COVID-19 and capital (Table 9E, line 1). Other federal grants, such as Ryan White Part C, are on another line and are not in this total. {totals.comparedCenters !== totals.centers && `The grants page compares ${totals.comparedFrom} with ${latest}, so it counts only the ${count(totals.comparedCenters)} that reported in both. `}<a href={grantsStatePath(code)}>Each health center's grants</a>. <a href={`${RECORDS_PATH}#cost`}>What a withheld cost table means</a>. Sources: <a href={`${GRANTS_DATA}centers.csv`}>Reports to HRSA, by health center (centers.csv)</a>, copied {grantsDay()}, and <a href={book.url}>HRSA's {latest} workbook</a>.
+          </Fragment>
+        </KNoted>
+      </KSection>
+    )
+  }
 
-      {
-        withFilter && (
-          <>
-            <div class="hcr-filter hcr-filter-one" data-filter hidden>
-              <label>
-                Name or city
-                <input type="search" data-filter-text autocomplete="off" spellcheck="false" />
-              </label>
-            </div>
-            <p class="hcr-count" data-filter-count aria-live="polite" />
-          </>
-        )
-      }
-
-      <div class="table-wrap wide stack hcr-list">
-        <table data-filter-table role="table">
-          <caption><span>{name}: health centers with a report on ClinX</span></caption>
-          <thead role="rowgroup">
-            <tr role="row">
-              <th role="columnheader" scope="col">Health center</th>
-              <th role="columnheader" scope="col">City</th>
-              <th role="columnheader" scope="col">Reports</th>
-            </tr>
-          </thead>
-          <tbody role="rowgroup">
-            {
-              rows.map((r) => (
-                <tr role="row" data-search={`${r.name} ${r.city}`.toLowerCase()} data-kind={r.state}>
-                  <th role="rowheader" scope="row"><a href={r.path}>{r.name}</a></th>
-                  <td role="cell" data-label="City">{r.city}</td>
-                  <td role="cell" data-label="Reports">
-                    <ul class="hcr-years">
-                      {[...r.years].sort((a, b) => b - a).map((y) => <li><a href={centerPath(r.key, y)}>{y}</a></li>)}
-                    </ul>
-                  </td>
-                </tr>
-              ))
-            }
-          </tbody>
-        </table>
-      </div>
-      {withFilter && <p class="small muted" data-filter-none hidden>No health center matches. Clear the box to see all of them.</p>}
-
-      <ul class="hcr-links">
-        <li><a class="btn ghost" href={DOWNLOADS.centers}>All health centers listed (CSV)</a></li>
-        <li><a class="btn ghost" href={DOWNLOADS.coverage}>Health centers by state and year (CSV)</a></li>
-      </ul>
+  <KSection id="list" title={one ? 'The health center' : 'The health centers'} point={`A name is as the latest file that lists the health center gives it, and opens its latest report.${earlierSentence}`}>
+    <div class="k-block">
+      {withFilter && <KFilter list="centers-rows" label="Name or city" things="health centers" />}
+      <KTable
+        id="centers"
+        title={`${name}: health centers with a report on ClinX`}
+        quiet
+        columns={[
+          { key: 'name', label: 'Health center' },
+          { key: 'years', label: 'Reports', kind: 'words' },
+        ]}
+        rows={rows.map((r) => ({ name: { text: r.name, href: r.path, sub: r.city }, years: yearsWords(r.years) }))}
+        source={{ href: DOWNLOADS.centers, label: 'Health centers listed (health-centers.csv)', date: dayOf(latest) }}
+      />
     </div>
+  </KSection>
 
-    <aside class="law-aside" aria-label="More health center records">
-      <a class="law-score" href={RECORDS_PATH}>
-        <span class="label">Health center records</span>
-        <strong>All states and territories</strong>
-        <span>The map, and every health center by name</span>
-      </a>
-      <div class="law-map">
-        <h2 class="label">Other states and territories</h2>
-        <StateMap strip svg={mapSvg} legend={[{ tone: 'has', label: 'Select a tile to open its list' }]} rest={{ note: 'Point at a tile to see how many health centers it has.' }} cards={recordsCards(true)} />
-      </div>
+  <KSection id="years" title="By report year" point={`The health centers HRSA's file of each year lists for ${place}, named as that file names them. A name opens the report for that year.`}>
+    <KMoreList label={`Health centers HRSA's file lists for ${place}, by year`}>
       {
-        hasAreas && (
-          <a class="law-score" href={areaPath(code)}>
-            <span class="label">Shortage areas</span>
-            <strong>{name}</strong>
-            <span>Shortage areas and health center sites in HRSA's files</span>
-          </a>
-        )
+        perYear.map(({ year, centers }) => (
+          <KMore title={`${year} file`} meta={centersWord(centers.length)}>
+            {centers.length === 0 ? (
+              <p>HRSA's {year} file lists no health center for {place}.</p>
+            ) : (
+              <KTable
+                id={`file-${year}`}
+                title={`${name}: health centers in HRSA's ${year} file`}
+                quiet
+                columns={[
+                  { key: 'name', label: 'Health center' },
+                  { key: 'city', label: 'City', kind: 'words' },
+                ]}
+                rows={centers.map((h) => ({ name: { text: h.name, href: centerPath(h.key, year) }, city: h.city }))}
+                source={{ href: source.workbooks[String(year)]!.url, label: bookLabel(year), date: `retrieved ${dayOf(year)}` }}
+              />
+            )}
+          </KMore>
+        ))
       }
-      <StatePages code={code} />
-    </aside>
-  </div>
-</Base>
+    </KMoreList>
+  </KSection>
 
-<script>
-  import '../../scripts/filter-table';
-</script>
+  <KSection id="places" title="Other states and territories">
+    <KNoted>
+      <KAtlasMap svg={recordsMapSvg('records-state-map', code)} legend={recordsMapKey()} rest="Point at a state or territory to see how many health centers it has." cards={recordsMapCards()} />
+      <Fragment slot="note">Source: <a href={DOWNLOADS.coverage}>Health centers by state and year (coverage.csv)</a>, {dayOf(latest)}. HRSA says it last refreshed its {latest} file on {refreshDay(book.report_last_refreshed)}. <a href={`${RECORDS_PATH}#where`}>Every state and territory in a list</a>.</Fragment>
+    </KNoted>
+  </KSection>
+
+  <KDownloads
+    slot="downloads"
+    files={[centersFile(), coverageFile()]}
+  />
+
+  <KSideNav
+    slot="aside"
+    back={{ href: RECORDS_PATH, label: 'Health center records' }}
+    groups={[
+      {
+        label: 'On this page',
+        links: [
+          ...(totals ? [{ href: '#totals', label: `Grants and cost tables, ${latest}` }] : []),
+          { href: '#list', label: one ? 'The health center' : 'The health centers' },
+          { href: '#years', label: 'By report year' },
+          { href: '#places', label: 'Other states and territories' },
+          { href: '#downloads', label: 'Downloads' },
+        ],
+      },
+      { label: `${name} on ClinX`, links: statePages(code).map((p) => ({ href: p.href, label: p.label, current: p.href === here })) },
+    ]}
+  />
+</KPage>

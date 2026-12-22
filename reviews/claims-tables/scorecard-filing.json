@@ -1,0 +1,357 @@
+{
+  "template": "scorecard/[state]/[slug]",
+  "covers": [
+    "/scorecard/ri/*",
+    "/scorecard/vt/*"
+  ],
+  "pages": [
+    "/scorecard/ri/rhode-island-hospital/",
+    "/scorecard/ri/wellone/",
+    "/scorecard/vt/northwestern/"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "page": "/scorecard/ri/rhode-island-hospital/",
+      "text": "Hospital filing, Rhode Island, calendar year 2025. Everything below is as filed, or calculated from what was filed.",
+      "source": "src/data/dataset/entities.csv entity_type; src/data/dataset/filings.csv ri-2025-rhode-island-hospital",
+      "check": "The entity is a hospital; reporting_year is 2025. Each table names what is calculated by ClinX; every other figure is a cell of line_items.csv."
+    },
+    {
+      "id": "C2",
+      "page": "/scorecard/ri/rhode-island-hospital/",
+      "text": "Clinic and hospital 340B program staff, and people who follow Rhode Island's reporting law, use this page to read one filer's figures, see what it paid pharmacies and vendors, and open the page of the filing that any figure was read from.",
+      "source": "ClinX's statement",
+      "check": "Reader named for the kit head. Each figure links to the page of the PDF it was read from (pdfHref with the row’s page)."
+    },
+    {
+      "id": "C3",
+      "page": "/scorecard/ri/rhode-island-hospital/",
+      "text": "Data as of 11 November 2026",
+      "source": "src/data/dataset/filings.csv retrieved_at",
+      "check": "retrieved_at 2026-11-11T23:56:14Z, as a US East Coast day."
+    },
+    {
+      "id": "C4",
+      "page": "/scorecard/ri/rhode-island-hospital/",
+      "text": "is payments to contract pharmacies and outside vendors as a share of the 340B margin shown in this filing.",
+      "source": "src/data/dataset/measures.csv external_share_of_margin; Methods section 5",
+      "check": "(51,279,393.77 + 7,217,846.70) / (815,169,802.88 - 357,096,076.44) = 58,497,240.47 / 458,073,726.44 = 12.8%."
+    },
+    {
+      "id": "C5",
+      "page": "/scorecard/ri/rhode-island-hospital/",
+      "text": "is gross margin: Schedule A line 2 minus line 1.",
+      "source": "src/data/dataset/measures.csv gross_margin",
+      "check": "815,169,802.88 - 357,096,076.44 = 458,073,726.44."
+    },
+    {
+      "id": "C6",
+      "page": "/scorecard/ri/rhode-island-hospital/",
+      "text": "is external cost: Schedule A line 3 plus line 4.",
+      "source": "src/data/dataset/measures.csv external_cost",
+      "check": "51,279,393.77 + 7,217,846.70 = 58,497,240.47."
+    },
+    {
+      "id": "C7",
+      "page": "/scorecard/ri/rhode-island-hospital/",
+      "text": "Form RIOAG-340B (Revised January 2026)",
+      "source": "src/data/dataset/filings.csv form_revision",
+      "check": "The form’s own name and revision."
+    },
+    {
+      "id": "C8",
+      "page": "/scorecard/ri/rhode-island-hospital/",
+      "text": "Reporting basis as filed Cash",
+      "source": "src/data/dataset/filings.csv reporting_basis_as_filed",
+      "check": "As typed on the form."
+    },
+    {
+      "id": "C9",
+      "page": "/scorecard/ri/rhode-island-hospital/",
+      "text": "Recertification date as filed 8/27/2025",
+      "source": "src/data/dataset/filings.csv recertification_date_as_filed",
+      "check": "As typed on the form."
+    },
+    {
+      "id": "C10",
+      "page": "/scorecard/ri/rhode-island-hospital/",
+      "text": "340B ID numbers as filed DSH410007",
+      "source": "src/data/dataset/entities.csv opais_ids_as_filed",
+      "check": "As typed on the form."
+    },
+    {
+      "id": "C11",
+      "page": "/scorecard/ri/rhode-island-hospital/",
+      "text": "Total Aggregated Acquisition Cost for All 340B Program Drugs",
+      "source": "src/data/dataset/line_items.csv schedule A",
+      "check": "The six labels and amounts are the form’s, lines 1 to 6, each linked to its page."
+    },
+    {
+      "id": "C12",
+      "page": "/scorecard/ri/rhode-island-hospital/",
+      "text": "Amounts are in US dollars at the scale the filer used: some filers report whole dollars, others cents. Figures on this page are written with commas between thousands; the filing PDF and the downloads keep each one as typed.",
+      "source": "src/data/dataset/line_items.csv amount_as_filed; src/lib/money.ts drawFigure",
+      "check": "drawFigure adds commas and changes no digit; two Rhode Island filers (WellOne, Wood River) filed whole dollars."
+    },
+    {
+      "id": "C13",
+      "page": "/scorecard/ri/rhode-island-hospital/",
+      "text": "External cost divided by gross margin, shown as a percentage to one decimal",
+      "source": "Methods section 5",
+      "check": "formatPercentMicro(shareMicro, 1)."
+    },
+    {
+      "id": "C14",
+      "page": "/scorecard/ri/rhode-island-hospital/",
+      "text": "Calculated by ClinX. A value opens the PDF at the page its figures are on.",
+      "source": "ClinX's statement",
+      "check": "Each value’s link ends #page= with the page of its Schedule A lines."
+    },
+    {
+      "id": "C15",
+      "page": "/scorecard/ri/rhode-island-hospital/",
+      "text": "Schedule E rows added up by category. The category is given only from the filer's own words on each row.",
+      "source": "src/data/dataset/measures.csv schedule_e_*; src/data/dataset/line_items.csv category; METHODS.md",
+      "check": "Add the Schedule E rows of each category: third-party administrator 6,960,350.05; consulting and audit 29,000.00; other 36,735.28 + 24,005.00 + 167,756.37 = 228,496.65; referral capture 0.00."
+    },
+    {
+      "id": "C16",
+      "page": "/scorecard/ri/rhode-island-hospital/",
+      "text": "Calculated by ClinX: the sum of the Schedule E rows in each category.",
+      "source": "src/data/dataset/measures.csv schedule_e_*",
+      "check": "As the row above."
+    },
+    {
+      "id": "C17",
+      "page": "/scorecard/ri/rhode-island-hospital/",
+      "text": "Schedule D lists contract pharmacies. Schedule E lists outside vendors. Names are as filed. Where one company is named in different ways across filings, the normalized name is shown under the name as filed.",
+      "source": "The form’s schedule titles; src/data/dataset/line_items.csv normalized_vendor",
+      "check": "Schedule D supports Schedule A line 3 (contract pharmacies); Schedule E supports line 4 (outside entities, vendors)."
+    },
+    {
+      "id": "C18",
+      "page": "/scorecard/ri/rhode-island-hospital/",
+      "text": "Schedule D and Schedule E rows as filed, in the order printed",
+      "source": "src/data/dataset/line_items.csv schedules D and E",
+      "check": "Ten rows: five on Schedule D, five on Schedule E, in line order."
+    },
+    {
+      "id": "C19",
+      "page": "/scorecard/ri/rhode-island-hospital/",
+      "text": "Bars are drawn to one scale: the full width is the largest amount among these rows.",
+      "source": "src/components/kit/KTable.astro (bar max)",
+      "check": "The longest bar is 42,134,193.85."
+    },
+    {
+      "id": "C20",
+      "page": "/scorecard/ri/rhode-island-hospital/",
+      "text": "The totals printed under them",
+      "source": "src/data/dataset/line_items.csv row_kind total, schedules D and E",
+      "check": "51,279,393.77 and 7,217,846.70, the totals the form prints."
+    },
+    {
+      "id": "C21",
+      "page": "/scorecard/ri/rhode-island-hospital/",
+      "text": "Schedule G lists the drugs, with an amount and a number of claims for each, as filed. The full list is on its own page.",
+      "source": "src/lib/forms.ts; the form’s Schedule G",
+      "check": "973 detail rows, on /scorecard/ri/rhode-island-hospital/drugs/."
+    },
+    {
+      "id": "C22",
+      "page": "/scorecard/ri/rhode-island-hospital/",
+      "text": "Total as filed $357,096,076.09",
+      "source": "src/data/dataset/line_items.csv schedule G, row_kind total",
+      "check": "Page 37 of the PDF prints 357,096,076.09."
+    },
+    {
+      "id": "C23",
+      "page": "/scorecard/ri/rhode-island-hospital/",
+      "text": "Claims total as filed 982,072",
+      "source": "src/data/dataset/line_items.csv schedule G, row_kind total, claims",
+      "check": "Page 37 of the PDF prints 982,072."
+    },
+    {
+      "id": "C24",
+      "page": "/scorecard/ri/rhode-island-hospital/",
+      "text": "The five largest amounts on Schedule G",
+      "source": "src/lib/drugs.ts largestBy",
+      "check": "The five largest amount cells of the 973 rows; the largest is 32,042,093.78 on line 1."
+    },
+    {
+      "id": "C25",
+      "page": "/scorecard/ri/rhode-island-hospital/",
+      "text": "Bars are drawn to one scale: the full width is the largest of the five amounts. A name opens the PDF at the page it is printed on.",
+      "source": "src/components/kit/KBars.astro",
+      "check": "The longest bar is the first row’s."
+    },
+    {
+      "id": "C26",
+      "page": "/scorecard/ri/rhode-island-hospital/",
+      "text": "This filing has 3 places where two of its figures differ. Nothing was changed; both figures are kept as filed.",
+      "source": "src/data/dataset/discrepancies.csv",
+      "check": "Three rows for ri-2025-rhode-island-hospital: H.rows=total, H.total=A6, C.claims=G.claims."
+    },
+    {
+      "id": "C27",
+      "page": "/scorecard/ri/rhode-island-hospital/",
+      "text": "These pages are in the PDF. They are not transcribed.",
+      "source": "src/data/dataset/attachments.csv",
+      "check": "Two rows: pages 2 to 4 and page 40."
+    },
+    {
+      "id": "C28",
+      "page": "/scorecard/ri/rhode-island-hospital/",
+      "text": "The link opens the state's own file at the agency; the date is the day it was retrieved.",
+      "source": "src/data/dataset/filings.csv source_url, retrieved_at",
+      "check": "The link is on oag.ri.gov, the Rhode Island Attorney General’s site."
+    },
+    {
+      "id": "C29",
+      "page": "/scorecard/ri/wellone/",
+      "text": "is payments to contract pharmacies and outside vendors as a share of the 340B margin shown in this filing.",
+      "source": "src/data/dataset/measures.csv external_share_of_margin; Methods section 5",
+      "check": "(751,043 + 989,081) / (9,405,631 - 3,996,714) = 1,740,124 / 5,408,917 = 32.2%."
+    },
+    {
+      "id": "C30",
+      "page": "/scorecard/ri/wellone/",
+      "text": "is gross margin: Schedule A line 2 minus line 1.",
+      "source": "src/data/dataset/measures.csv gross_margin",
+      "check": "9,405,631 - 3,996,714 = 5,408,917."
+    },
+    {
+      "id": "C31",
+      "page": "/scorecard/ri/wellone/",
+      "text": "is external cost: Schedule A line 3 plus line 4.",
+      "source": "src/data/dataset/measures.csv external_cost",
+      "check": "751,043 + 989,081 = 1,740,124."
+    },
+    {
+      "id": "C32",
+      "page": "/scorecard/ri/wellone/",
+      "text": "Schedule G has two rows, Walgreens and Wellpartner, and names no drug. The drug lists are on pages 9 to 80 of the PDF. They are not transcribed.",
+      "source": "src/data/dataset/line_items.csv ri-2025-wellone, schedule G; src/data/dataset/attachments.csv",
+      "check": "Page 8 of the PDF: two rows, each with “see separate tab” where the drug code goes. Attachments: Tab G Supplemental Detail, pages 9 to 80."
+    },
+    {
+      "id": "C33",
+      "page": "/scorecard/ri/wellone/",
+      "text": "The two amounts on Schedule G",
+      "source": "src/data/dataset/line_items.csv ri-2025-wellone, schedule G",
+      "check": "3,379,842 and 273,031."
+    },
+    {
+      "id": "C34",
+      "page": "/scorecard/vt/northwestern/",
+      "text": "Hospital report, Vermont, fiscal year 2025. Everything below is as printed, or calculated from what was printed.",
+      "source": "src/data/dataset/filings.csv vt-2025-northwestern",
+      "check": "One page (page_count 1), posted by the Green Mountain Care Board."
+    },
+    {
+      "id": "C35",
+      "page": "/scorecard/vt/northwestern/",
+      "text": "Clinic and hospital 340B program staff, and people who follow Vermont's reporting law, use this page to read one filer's figures, see what it paid pharmacies and vendors, and open the page of the report that any figure was read from.",
+      "source": "ClinX's statement",
+      "check": "Reader named for the kit head."
+    },
+    {
+      "id": "C36",
+      "page": "/scorecard/vt/northwestern/",
+      "text": "is gross margin: Total 340B Payments Received minus 340B Prescription Drug Acquisition Costs.",
+      "source": "src/data/dataset/measures.csv gross_margin",
+      "check": "1,194,329.00 - 1,197,956.00 = -3,627.00."
+    },
+    {
+      "id": "C37",
+      "page": "/scorecard/vt/northwestern/",
+      "text": "is external cost: Payments Made to Contract Pharmacies plus Payments Made to Outside Vendors.",
+      "source": "src/data/dataset/measures.csv external_cost",
+      "check": "188,714.00 + 129,797.00 = 318,511.00."
+    },
+    {
+      "id": "C38",
+      "page": "/scorecard/vt/northwestern/",
+      "text": "The share is not calculated: the gross margin is not above zero.",
+      "source": "src/data/dataset/measures.csv external_share_of_margin (empty); Methods section 5",
+      "check": "The margin is -3,627.00, so no share is given."
+    },
+    {
+      "id": "C39",
+      "page": "/scorecard/vt/northwestern/",
+      "text": "Submission as printed As Submitted to the Green Mountain Care Board in 2026",
+      "source": "src/data/dataset/filings.csv submission_as_filed",
+      "check": "As printed on the page."
+    },
+    {
+      "id": "C40",
+      "page": "/scorecard/vt/northwestern/",
+      "text": "The state marks this report as draft. The page prints:",
+      "source": "src/data/dataset/filings.csv status_as_filed, status_notice_as_filed",
+      "check": "status_as_filed is draft; the notice is quoted word for word."
+    },
+    {
+      "id": "C41",
+      "page": "/scorecard/vt/northwestern/",
+      "text": "NOTE: This is draft and may be adjusted for accuracy in the final GMCB dashboard publication.",
+      "source": "src/data/dataset/filings.csv status_notice_as_filed",
+      "check": "The words the page prints."
+    },
+    {
+      "id": "C42",
+      "page": "/scorecard/vt/northwestern/",
+      "text": "The figures are shown as they stood on the Board's website on 11 November 2026.",
+      "source": "src/data/dataset/filings.csv retrieved_at",
+      "check": "retrieved_at 2026-11-12T01:59:55Z, as a US East Coast day."
+    },
+    {
+      "id": "C43",
+      "page": "/scorecard/vt/northwestern/",
+      "text": "Every row of the page, in the order it prints them and grouped as the page groups them.",
+      "source": "src/data/dataset/line_items.csv vt-2025-northwestern",
+      "check": "Twelve rows, in line order; the group is the row’s schedule."
+    },
+    {
+      "id": "C44",
+      "page": "/scorecard/vt/northwestern/",
+      "text": "Amounts are in US dollars, shown as printed. The operating margin is a percentage. N/R is shown as printed. It is not read as zero and adds nothing to a sum.",
+      "source": "src/data/dataset/line_items.csv amount_as_filed, unit",
+      "check": "Two cells print N/R; both have no value in the dataset."
+    },
+    {
+      "id": "C45",
+      "page": "/scorecard/vt/northwestern/",
+      "text": "NMC did not report 340B administered drug revenue they received either in the",
+      "source": "src/data/dataset/line_items.csv schedule page_note",
+      "check": "The text the page prints below the figures, quoted word for word."
+    },
+    {
+      "id": "C46",
+      "page": "/scorecard/vt/northwestern/",
+      "text": "The gross margin is not above zero Not calculated",
+      "source": "src/data/dataset/measures.csv external_share_of_margin",
+      "check": "As the finding’s note."
+    },
+    {
+      "id": "C47",
+      "page": "/scorecard/vt/northwestern/",
+      "text": "No difference was found between this report's own figures by the rules in Methods",
+      "source": "src/data/dataset/discrepancies.csv",
+      "check": "No row for vt-2025-northwestern."
+    },
+    {
+      "id": "C48",
+      "page": "/scorecard/vt/northwestern/",
+      "text": "The hospital's 340B narrative reporting, a separate PDF listed beside the financial reporting detail on the state's page. It is not transcribed.",
+      "source": "src/data/dataset/attachments.csv note, document_url",
+      "check": "The document’s address, SHA-256 and eight pages are in its row."
+    },
+    {
+      "id": "C49",
+      "page": "/scorecard/vt/northwestern/",
+      "text": "The Board's page for it: Open the page that lists the report",
+      "source": "src/data/dataset/filings.csv cover_page_url",
+      "check": "The Board’s page that lists the report."
+    }
+  ]
+}

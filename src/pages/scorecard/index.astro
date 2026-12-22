@@ -24,6 +24,8 @@ import { buildDrugReportViews, buildReportViews, buildTotalsViews, buildViews, b
 import { LAWS_HOME, getLaws, lawsOf, lawsPath, statesByLaws } from '../../lib/laws';
 import { numberWordCap } from '../../lib/site';
 import { LAWS_COMPARED_PATH } from '../../lib/laws-compared';
+import { REPORTING_LAWS_PATH } from '../../lib/reporting-laws';
+import { OHIO_PAGES } from '../../lib/ohio-pages';
 import { scorecardHubMapSvg, scorecardMapNotes, scorecardMapWideSvg } from '../../lib/scorecard-hub';
 import { SCORECARD_MAP_KEY } from '../../lib/scorecard-map';
 import { GROUP_IDS, REPORTING_GROUPS, REGISTRY_FIRST_READ, REGISTRY_READ_ON, STATE_REGISTRY, VISIBILITY_LABEL, stateName, statesInGroup, statesWith } from '../../lib/states';
@@ -182,7 +184,7 @@ const sourceRows = (g: (typeof groups)[number]): LinkRow[] =>
             id={`${g.id}-law`}
             title={`The law in each state: ${g.label}`}
             quiet
-            columns={[{ key: 'state', label: 'State', kind: 'words' }, { key: 'stands', label: 'Who reports, to whom, and what is published', kind: 'words' }]}
+            columns={[{ key: 'state', label: 'State', kind: 'words', room: 'short' }, { key: 'stands', label: 'Who reports, to whom, and what is published', kind: 'words' }]}
             rows={g.states.map((s) => ({ state: s.name, stands: STATE_REGISTRY[s.code]!.stands! }))}
             source={registryFile}
           />
@@ -192,10 +194,15 @@ const sourceRows = (g: (typeof groups)[number]): LinkRow[] =>
     ))
   }
 
+  <KSection id="read-together" title="One state's filings, read together" point="Ohio's law made every 340B filer send the same workbook. What the workbooks show side by side has pages of its own.">
+    <KLinks rows={OHIO_PAGES.map((p) => ({ href: p.href, title: `Ohio: ${p.label[0]!.toLowerCase()}${p.label.slice(1)}`, say: p.say }))} />
+  </KSection>
+
   <KSection id="laws" title="Every state law we read and kept on 340B" point="Reporting is one kind of law. Contract pharmacy, payer and Medicaid laws are listed too.">
     <KLinks
       rows={[
         { href: LAWS_COMPARED_PATH, title: 'Reporting laws compared', say: 'The reporting laws side by side: what each asks for, who files, who receives it, how often, and what it makes public.' },
+        { href: REPORTING_LAWS_PATH, title: 'Report due dates and penalties', say: 'The next day to file, what each law says about a late or missing report, and which laws have an end date.' },
         { href: LAWS_HOME, title: `${laws.laws.length} laws in ${lawStates} states`, say: `What each law does, who it applies to and where to read it. ${laws.notListed.length} more items are in the not-listed file below, each with the reason it was left out.` },
       ]}
     />

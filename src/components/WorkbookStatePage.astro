@@ -18,8 +18,12 @@ import { workbookFormSpec } from '../lib/forms';
 import { type Cell, type Finding } from '../lib/kit';
 import { numberWord, numberWordCap } from '../lib/site';
 import { STATE_REGISTRY, stateName } from '../lib/states';
-import { roundDecimal, showCell, type ShownCell } from '../lib/workbook';
-import { CHANNELS, PAYERS, SUM_SCALE, countedWorkbooks, payerCellsAgree, readCell, repeatedFilers, sumCells, type SumResult } from '../lib/workbook-totals';
+import { formatDollars, roundDecimal, showCell, typedHtml, type ShownCell } from '../lib/workbook';
+import { PRISONS, billions as inBillions, dollars, filers, groupOf, left, withMoney } from '../lib/ohio-accounting';
+import { MONEY_PATH, OHIO_PAGES } from '../lib/ohio-pages';
+import { payerTotals } from '../lib/ohio-ways';
+import { OTHER_SHEETS } from '../lib/workbook-sheets';
+import { CHANNELS, PAYERS, SUM_SCALE, blocksOf, countedWorkbooks, payerCellsAgree, readCell, repeatedFilers, sumCells, type SumResult } from '../lib/workbook-totals';
 import { retrievalDays } from '../lib/retrieval-days';
 
 /**
@@ -93,11 +97,13 @@ const noPayments = (pairs: readonly Pair[]): { count: number; cost: bigint } => 
   let cost = 0n;
   for (const [c, p, line] of pairs) {
     for (const v of counted) {
-      const spent = readCell(v.cell(c, line));
-      const paid = readCell(v.cell(p, line));
-      if (spent.kind === 'figure' && spent.value > 0n && paid.kind === 'figure' && paid.value === 0n) {
-        count += 1;
-        cost += spent.value;
+      for (const block of blocksOf(v, c)) {
+        const spent = readCell(v.cell(c, `${block}${line}`));
+        const paid = readCell(v.cell(p, `${block}${line}`));
+        if (spent.kind === 'figure' && spent.value > 0n && paid.kind === 'figure' && paid.value === 0n) {
+          count += 1;
+          cost += spent.value;
+        }
       }
     }
   }
@@ -145,6 +151,19 @@ const kindOf = (v: WorkbookView): string => (v.entities[0]!.kindName !== '' ? v.
 const kindCounts = new Map<string, number>();
 for (const v of counted) kindCounts.set(kindOf(v), (kindCounts.get(kindOf(v)) ?? 0) + 1);
 const kinds = [...kindCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'en'));
+// Ohio's other pages put look-alikes, and the health centers whose ID HRSA's list does not have, with the health centers.
+const hcKinds = new Map<string, number>();
+if (code === 'OH') for (const v of counted) if (groupOf(v) === 'health-center') hcKinds.set(kindOf(v), (hcKinds.get(kindOf(v)) ?? 0) + 1);
+const hcAll = [...hcKinds.values()].reduce((a, n) => a + n, 0);
+const lookAlikes = hcKinds.get('Health center look-alike') ?? 0;
+const hcNoList = hcKinds.get(NOT_LISTED) ?? 0;
+if (code === 'OH' && (hcKinds.get('Community health center') ?? 0) + lookAlikes + hcNoList !== hcAll) throw new Error('A kind of health center in Ohio has no words on this page');
+const hcLine = code === 'OH' ? ` With ${numberWord(lookAlikes)} look-alikes and ${numberWord(hcNoList)} filers whose ID HRSA's list does not have, the other Ohio pages count ${numberWord(hcAll)} health centers.` : '';
+
+// Ohio: what the tables with both a cost and payments left, and the agency in the uninsured row that reports no payments.
+const both = code === 'OH' ? withMoney(filers()) : [];
+const prisons = code === 'OH' ? payerTotals('uninsured', filers().filter((f) => f.id === PRISONS)) : null;
+if (prisons && (prisons.cost === 0n || prisons.paid !== 0n)) throw new Error(`${name}: the note under the table by payer no longer fits the state prison agency's workbook`);
 
 // ---- The list of the workbooks ----
 const repeated = repeatedFilers(views);
@@ -158,7 +177,20 @@ const dollarCell = (c: ShownCell): Cell => {
   const [whole, cents = '00'] = (negative ? rounded.slice(1) : rounded).split('.');
   return { text: `${negative ? '-' : ''}$${withCommas(whole!)}.${cents.padEnd(2, '0')}`, value: Number(rounded) };
 };
-const countCell = (c: ShownCell): Cell => (c.kind === 'figure' ? { text: c.text, value: Number(c.sort) } : c.text);
+/** A number, or the words a filer typed in its place: a long run of words goes over two lines, to stay in its column. */
+const countCell = (c: ShownCell): Cell => {
+  if (c.kind === 'figure') return { text: c.text, value: Number(c.sort) };
+  return c.text.length > 14 ? { text: c.text, marked: typedHtml(c.text.replace(/\s+(?=\S+$)/, '\n')) } : c.text;
+};
+/** A workbook that gives each contract pharmacy a block of its own has no one Total cell: the cell holds their sum, and says so. */
+const totalCell = (v: WorkbookView, schedule: string): Cell => {
+  const blocks = blocksOf(v, schedule);
+  if (blocks.length === 1) return dollarCell(showCell(v.cell(schedule, 'total'), 'usd'));
+  const sum = sumCells([v], [[schedule, 'total']]);
+  return { text: sum.shown, value: centsOf(sum) / 100, sub: `${blocks.length} cells added` };
+};
+// A sheet the dataset does not hold, with a figure where the sheet it does hold has 0: named beside the sums that leave it out.
+const notHeld = OTHER_SHEETS.flatMap((o) => { const v = counted.find((x) => x.filing.sourceFile === o.file); return v && o.figure ? [{ v, ...o.figure }] : []; });
 const facetOf = (kind: string): string => kind.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const shownName = (v: WorkbookView): string => (v.name !== '' ? v.name : v.entities[0]!.id);
 const byName = (a: WorkbookView, b: WorkbookView): number => shownName(a).localeCompare(shownName(b), 'en', { sensitivity: 'base', numeric: true });
@@ -169,7 +201,7 @@ const filerRows = listed.map((v): Record<string, Cell> => {
   return {
     name: { text: shownName(v), href: v.path, sub: `${kindOf(v)} · 340B ID ${ids}${file}` },
     inHouse: dollarCell(showCell(v.cell('in_house_acquisition_cost', 'total'), 'usd')),
-    contract: dollarCell(showCell(v.cell('contract_acquisition_cost', 'total'), 'usd')),
+    contract: totalCell(v, 'contract_acquisition_cost'),
     pharmacies: countCell(showCell(v.cell(spec.pharmacies.schedule, spec.pharmacies.line), 'count')),
   };
 });
@@ -229,6 +261,14 @@ if (dayOf(data.dataDate) < days.at(-1)!.day) throw new Error(`${name}: the datas
     </Fragment>
   </KHead>
 
+  {
+    code === 'OH' && (
+      <KSection id="read-together" title="The workbooks, read together" point="What the filers show side by side, beyond the totals on this page.">
+        <KLinks rows={OHIO_PAGES.map((p) => ({ href: p.href, title: p.label, say: p.say }))} />
+      </KSection>
+    )
+  }
+
   <KSection id="by-channel" title="By how the drug reached the patient" point={`Drugs administered are ${pct(administered.cost.value, allCost.value)} of the acquisition cost${mostPerDollar === administered ? ' and have the most payments for each dollar of cost' : ''}.${smallest ? ` Drugs ${smallest.ch.label.toLowerCase()} are the smallest part of both cost and payments.` : ''}`}>
     <KTable
       id="table-channels"
@@ -253,6 +293,8 @@ if (dayOf(data.dataDate) < days.at(-1)!.day) throw new Error(`${name}: the datas
     >
       <Fragment slot="note">
         {`Calculated by ClinX: each amount adds the Total cell of one table from each of the ${numberWord(counted.length)} ${spec.nounPlural}. For drugs administered, the payments table read is the template's TOTAL table, which sits beside its Actual and Estimated payments tables. A cell left out is empty, holds words where a figure belongs, or is withheld. `}
+        {notHeld.map((n) => <>The sums also leave out {formatDollars(n.cost)} of acquisition cost for drugs administered, which <a href={n.v.path}>{shownName(n.v)}</a> gives on a sheet named “{n.sheet}” that ClinX has not copied.{' '}</>)}
+        {code === 'OH' && <>Do not subtract one total from the other. In {allNoPay.count} tables the payments total is 0 beside a cost. Where a cost and payments are both given, {inBillions(left(both))} was left after drug costs, at {both.length} filers: <a href={MONEY_PATH}>Where does the money come in?</a>{' '}</>}
       </Fragment>
     </KTable>
   </KSection>
@@ -278,11 +320,12 @@ if (dayOf(data.dataDate) < days.at(-1)!.day) throw new Error(`${name}: the datas
     >
       <Fragment slot="note">
         {`Calculated by ClinX: each amount adds a payer's cells across the three ways of dispensing. A filer's payer cells do not always add to its own Total cell: in ${agree.differ} of the ${agree.compared.toLocaleString('en-US')} tables where the Total and all five payer cells hold figures, they differ by more than a tenth of a cent. ClinX has corrected none of them, so this table does not add to the totals above. `}
+        {prisons && `The uninsured row holds ${dollars(prisons.cost)} of drug cost from the state prison agency, which reports no payments for it. `}
       </Fragment>
     </KTable>
   </KSection>
 
-  <KSection id="who-filed" title="Who filed" point={`The ${numberWord(counted.length)} filers counted above, by the kind of entity HRSA lists for the first 340B ID in each workbook.${kinds[0]![0] !== NOT_LISTED ? ` ${kinds[0]![0]}s are the largest group, ${kinds[0]![1]} of the ${counted.length}.` : ''}`}>
+  <KSection id="who-filed" title="Who filed" point={`The ${numberWord(counted.length)} filers counted above, by the kind of entity HRSA lists for the first 340B ID in each workbook.${kinds[0]![0] !== NOT_LISTED ? ` ${kinds[0]![0]}s are the largest group, ${kinds[0]![1]} of the ${counted.length}.` : ''}${hcLine}`}>
     <KTable
       id="table-kinds"
       title={`Filers counted in the totals, by kind of entity`}
@@ -332,6 +375,7 @@ if (dayOf(data.dataDate) < days.at(-1)!.day) throw new Error(`${name}: the datas
       <p>
         The figures are what the filers reported, and ClinX has not audited them. Each filer made its {spec.noun} in its own way: some left cells empty, some typed words where a figure goes. An empty cell is left out of a total and counted under the figure; a zero is a figure and is added.
       </p>
+      <p>{numberWordCap(OTHER_SHEETS.length)} {spec.nounPlural} have other sheets with words or figures that ClinX has not copied. The page of each one names them.</p>
       <Fragment slot="note">
         {
           leftOut.length > 0 && (

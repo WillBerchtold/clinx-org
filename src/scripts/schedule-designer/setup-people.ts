@@ -196,7 +196,7 @@ function detail(s: Schedule, person: Person): HTMLElement {
     return el(
       'li',
       { class: 'sd-aside' },
-      el('span', { class: 'sd-aside-name' }, activity ? dot(activity.colour) : null, name, activity && !activity.paid ? el('span', { class: 'cc-chip' }, 'Unpaid') : null),
+      el('span', { class: 'sd-aside-name' }, activity ? dot(activity.colour) : null, name, activity && !activity.paid ? el('span', { class: 'k-tool-chip' }, 'Unpaid') : null),
       el(
         'span',
         { class: 'sd-kind-len' },
@@ -443,6 +443,6 @@ export function drawPeople(s: Schedule): HTMLElement {
     el('div', { class: 'sd-people-list' }, el('p', { class: 'sd-people-h' }, plural(s.people.length, 'person', 'people'), el('span', {}, 'Target')), list.length > 0 ? el('ul', {}, ...list) : null, add),
     current
       ? detail(s, current)
-      : el('div', { class: 'sd-panel sd-empty' }, el('span', { class: 'cc-badge' }, icon('person', 22)), el('p', {}, s.departments.length === 0 ? 'Add a department in Kinds of time first. Every person belongs to one.' : 'Nobody is in the schedule yet. Add the first person to start their week.')),
+      : el('div', { class: 'sd-panel sd-empty' }, el('span', { class: 'k-tool-badge' }, icon('person', 22)), el('p', {}, s.departments.length === 0 ? 'Add a department in Kinds of time first. Every person belongs to one.' : 'Nobody is in the schedule yet. Add the first person to start their week.')),
   );
 }

@@ -5,7 +5,7 @@
  * In plain words: HRSA lists the areas it designates as short of health workers (primary care,
  * dental health, mental health) and the areas and populations it calls medically underserved, and
  * every health center site. This file reads ClinX's dated copy of those lists for the pages: the
- * counts of one state, the designations HRSA proposes to withdraw, what HRSA's own dates say
+ * counts of one state, the designations HRSA marks Proposed For Withdrawal, what HRSA's own dates say
  * happened in the 365 days before the copy, the sites added in the same window, and the changes
  * between ClinX's copies. A score, a status and a date are HRSA's text and are printed as published.
  * Nothing here ranks a state, adds one count to another or says why something changed.
@@ -256,9 +256,15 @@ export function siteAddress(site: Pick<SiteRow, 'address' | 'city' | 'postal_cod
   return parts.length === 0 ? 'No address in HRSA’s file' : parts.join(', ');
 }
 
-/** The designations HRSA marks Proposed For Withdrawal, by kind and then by name. Never shortened. */
+/** A to Z the way a table on the page sorts its words in the browser: no case, numbers as numbers. */
+const atoz = (a: string, b: string): number => a.localeCompare(b, 'en', { sensitivity: 'base', numeric: true });
+/** The designations HRSA marks Proposed For Withdrawal, A to Z by name. Never shortened. */
 export function proposedRows(state: StateFile): ProposedRow[] {
-  return [...state.proposed].sort((a, b) => seriesRank(a) - seriesRank(b) || a.name.localeCompare(b.name, 'en') || a.key.localeCompare(b.key, 'en'));
+  return [...state.proposed].sort((a, b) => atoz(a.name, b.name) || seriesRank(a) - seriesRank(b) || atoz(a.key, b.key));
+}
+/** The designations HRSA's file gives no state, A to Z by name. Never shortened. */
+export function noStateRows(state: StateFile): NoStateRow[] {
+  return [...state.no_state_given].sort((a, b) => atoz(a.name, b.name) || atoz(a.key, b.key));
 }
 /** The rows of one event in the window, newest date first, then by kind and name. */
 export function eventRows(state: StateFile, event: AreaEvent): RecentRow[] {
@@ -368,8 +374,8 @@ export function retiredSentence(count: number, place: string): string {
   return `HRSA’s file no longer lists administrative sites. ${num(count)} such ${count === 1 ? 'row' : 'rows'} ${place === '' ? '' : `for ${place} `}${count === 1 ? 'is' : 'are'} gone; that is a change in the file, not a count of closings.`;
 }
 
-/** The anchor of the list of designations with no state, on the page of XX. */
-export const NO_STATE_LIST = 'no-state-list';
+/** The anchor of the section that lists the designations with no state, on the page of XX; the list itself can be folded. */
+export const NO_STATE_SECTION = 'no-state';
 /** The designations of a state's file that HRSA's file now gives no state, by the day of the copy that last gave this state. */
 export function lostState(state: StateFile): { count: number; copyDay: string } {
   const rows = state.state === NO_STATE ? [] : state.no_state_given;
@@ -385,11 +391,14 @@ export function lostStateSentence(count: number, fileDay: string, copyDay: strin
 
 /** The day ClinX took its first copy of HRSA's files. */
 export const FIRST_COPY_DAY = '2026-11-16';
-/** The sentence that opens the section on changes between copies: says the truth for the rows the state file holds. */
-export function changesSentence(snapshotDay: string, rows: number): string {
+/**
+ * The sentence that opens the section on changes between copies: says the truth for the rows the state file holds.
+ * `retired` is the number of administrative sites the file stopped listing, which a sentence of its own gives below.
+ */
+export function changesSentence(snapshotDay: string, rows: number, retired = 0): string {
   if (rows > 0) return `${num(rows)} ${rows === 1 ? 'change' : 'changes'} between ClinX’s copies of HRSA’s files, as listed in the file of ${day(snapshotDay)}.`;
   if (snapshotDay === FIRST_COPY_DAY) return `ClinX took its first copy of HRSA’s files on ${day(FIRST_COPY_DAY)}. Changes between copies will be listed here from the next copy on.`;
-  return `ClinX compared its copies of HRSA’s files up to ${day(snapshotDay)} and lists no change for this state.`;
+  return `ClinX compared its copies of HRSA’s files up to ${day(snapshotDay)} and lists no change for this state${retired > 0 ? ' other than the administrative sites below' : ''}.`;
 }
 
 /** What the shortage area pages say when their files are old (src/components/hc/StaleNote.astro). */

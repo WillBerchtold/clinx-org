@@ -20,10 +20,10 @@ export const HEIDI: Label = {
     lead: { figure: '12 months of fees', href: '#s12-3', say: 'Its terms of use limit each side’s liability to the fees paid in the 12 months before, or $100 on a free plan or trial. Its clinic agreement of 8 July 2024 limits Heidi’s liability only.' },
     beside: { title: 'Your duty to cover Heidi is uncapped', href: '#s12-3', say: 'Also outside the limit: your payments, either side’s willful misconduct or fraud, and what the law does not let be limited.' },
     found: [
-      { figure: '1.2 minutes less', say: 'per note after clinicians enrolled, in a study of 902 in Boston. It was not a randomized trial, and one author works at Heidi.', href: '#boston' },
+      { figure: '1.2 minutes less', say: 'time working in the note after clinicians enrolled, in a study of 902 in Boston, 297 of whom did not use it. The abstract does not say whether that is for each note. It was not a randomized trial, and one author works at Heidi.', href: '#boston' },
     ],
   },
-  tie: 'Menlo Ventures, whose estimate we use to choose which note-takers to cover, is an investor in Heidi.',
+  tie: 'Menlo Ventures, whose estimate we use to choose which note-takers to cover, is an investor in Heidi, as its portfolio page showed on 17 December 2026.',
   record: {
     read: [
       { doc: 'Terms of Use', on: '2026-12-17' },
@@ -33,7 +33,7 @@ export const HEIDI: Label = {
     ],
     notified: NOTIFIED,
     rechecked: '2026-12-17',
-    log: [],
+    log: [{ on: '2026-12-22', say: 'Corrected: the study’s abstract does not say that the 1.2 minutes are for each note, and it does state the main funding source: “None”. The clinic agreement does speak of reporting a security breach, “promptly”, with no number of days. Added: 297 of the 902 clinicians did not use Heidi, Heidi goes on protecting data that cannot feasibly be returned, and other studies exist. And 2 smaller additions.' }],
   },
   party: 'Your clinic',
   user: [
@@ -68,7 +68,7 @@ export const HEIDI: Label = {
           {
             id: 's16-3', title: 'Takes disputes to arbitration', at: 'Section 16.3',
             words: ['If we cannot resolve the Dispute informally, it will be resolved by ', { mark: 'final and binding arbitration on an individual basis' }, { cut: ', administered by National Arbitration and Mediation (NAM) under its Comprehensive Dispute Resolution Rules and Procedures and, where applicable, its Supplemental Rules for Mass Arbitration Filings; if NAM is unavailable, the parties will select the American Arbitration Association under its Consumer Arbitration Rules', gap: ' …' }, '.'],
-            note: 'A user may opt out within 30 days. The arbitration section does not apply to an organization with its own negotiated agreement. Time limits for claims pause during the 60 days of informal resolution that come first, in section 16.2.',
+            note: 'A user may opt out within 30 days. The arbitration section does not apply to an organization with its own negotiated agreement. Time limits for claims pause during the 60 days of informal resolution that come first, in section 16.2. Either side may use small claims court instead (16.5(a)).',
           },
         ],
       },
@@ -93,7 +93,7 @@ export const HEIDI: Label = {
           {
             id: 'baa-9-3', title: 'Returns and destroys patient data when the agreement ends', at: 'BAA 9.3',
             words: ['On expiry or termination of the Agreement, Business Associate will, in accordance with the timelines and procedures of the DPA (Section 14): ', { mark: 'return PHI to Covered Entity' }, ' (including through export functionality) and ', { mark: 'destroy PHI' }, ', including PHI held by subcontractors, retaining no copies — except that PHI in backup and archival systems will be ', { mark: 'destroyed within 90 days' }, ', and will remain isolated, protected and subject to this BAA in the interim.'],
-            note: 'On written request, Heidi certifies the destruction in writing. The DPA is Heidi’s data processing agreement, which we have not read.',
+            note: 'On written request, Heidi certifies the destruction in writing. The DPA is Heidi’s data processing agreement, which we have not read. Where return or destruction is not feasible, Heidi tells the clinic and keeps protecting the data (9.4).',
           },
           {
             title: 'Rules out some losses, for both sides', at: 'Section 12.2',
@@ -144,7 +144,7 @@ export const HEIDI: Label = {
           {
             id: 'ca-13', title: 'Has the clinic cover and release Heidi; for patient claims, no exception for Heidi’s negligence', at: 'Clinic agreement 13',
             words: ['You must at all times ', { mark: 'indemnify and hold harmless and release Heidi' }, ' and our related bodies corporate from and against any loss, liability, demand, claim, action or expense', { cut: ' (however arising and whether present or future, fixed or unascertained, actual or contingent) incurred or suffered by any of Heidi or its related bodies corporate', gap: ' …' }, ' relating to or arising from: any claim made by a patient in relation to any act or omission of you, ', { mark: 'except to the extent the loss is attributable to the unlawful, or wilful misconduct of Heidi' }, ' or its related bodies corporate'],
-            note: 'The terms of use leave out what Heidi’s negligence caused. For patient claims and the clinic’s use of Heidi, this agreement leaves out only Heidi’s unlawful or willful misconduct; for infringement claims, it leaves out what Heidi’s own acts caused. Its section 3.1 says it and the order form “shall exclusively govern” the clinic’s use of Heidi. It refers to “contract details above” that are not on the page, and holds no time for reporting a breach: the BAA it refers to is not on the page. Its dispute clause, 15.2, is unfinished: it ends “by e.g., arbitration?”.',
+            note: 'The terms of use leave out what Heidi’s negligence caused. For patient claims and the clinic’s use of Heidi, this agreement leaves out only Heidi’s unlawful or willful misconduct; for infringement claims, it leaves out what Heidi’s own acts caused. Its section 3.1 says it and the order form “shall exclusively govern” the clinic’s use of Heidi. It refers to “contract details above” that are not on the page. It sets no number of days for reporting a breach: section 8 says each side must “promptly notify” the other of a security breach of confidential information, and the BAA it refers to is not on the page. Its dispute clause, 15.2, is unfinished: it ends “by e.g., arbitration?”.',
           },
         ],
       },
@@ -161,16 +161,16 @@ export const HEIDI: Label = {
     note: ['Sources: rows marked Section or Opening quote the ', { a: 'Heidi Terms of Use', href: TERMS }, ', U.S. page, with Heidi Health Corp. for U.S. users, under Delaware law. The date, 29 September 2026, is the page’s byline; the terms carry no date of their own. The rows marked BAA quote Heidi’s ', { a: 'business associate agreement', href: BAA }, ', with the same byline. The rows marked Clinic agreement quote Heidi’s ', { a: 'Clinic agreement, standard terms', href: 'https://www.heidihealth.com/en-us/legal/clinic-agreement-standard-t-c' }, ', with a byline of 8 July 2024. Neither document says which clinics are on which.'],
   },
   trials: {
-    point: 'Our searches of PubMed, PubMed Central and ClinicalTrials.gov on 17 December 2026 returned no randomized trial that names Heidi.',
+    point: 'Our searches of PubMed, PubMed Central and ClinicalTrials.gov on 17 December 2026 returned no randomized trial that names Heidi. We also found smaller studies, most of them in simulated or scripted settings, and three preprints by Heidi’s own staff. We do not describe them here.',
     studies: [
       {
         id: 'boston', name: 'Boston', about: '902 clinicians in Boston',
         cite: { label: 'Annals of Internal Medicine, November 2026', href: 'https://doi.org/10.7326/ANNALS-25-05294' },
         says: [
-          { lead: 'What it found.', text: 'Time in each note fell by 1.2 minutes, with a likely range of 0.68 to 1.74. Heavy users saw a drop of 2.50 minutes, 2.20 more than clinicians who enrolled and did not use it.' },
+          { lead: 'What it found.', text: 'Time working in the note fell by 1.2 minutes, with a likely range of 0.68 to 1.74. We cannot tell from the abstract if that is for each note. The 902 include 297 who enrolled and did not use it; the 1.2 minutes covers everyone who enrolled. Heavy users saw a drop of 2.50 minutes, 2.20 more than clinicians who enrolled and did not use it.' },
           { lead: 'Keep in mind.', text: 'Notes got longer. The study found no difference in closing notes the same day or after hours, or in billed work. It was not randomized.' },
         ],
-        quiet: 'The summary lists no funding source. One of the 12 authors works at Heidi Health. We read the summary only.',
+        quiet: 'The abstract gives the main funding source as “None”. One of the 12 authors works at Heidi Health. We read the abstract only.',
       },
     ],
   },

@@ -9,6 +9,7 @@ import { grantsStatePath } from './hc-grants';
 import { listByState, statePath as recordsStatePath } from './hc-records';
 import { ruleStatus, statePagePath } from './hc-work-rule';
 import { getLaws, lawsOf, lawsPath } from './laws';
+import { OHIO_PAGES } from './ohio-pages';
 import { STATE_REGISTRY } from './states';
 
 export interface StatePage {
@@ -29,6 +30,7 @@ export function statePages(code: string): StatePage[] {
   const entry = STATE_REGISTRY[code];
   const pages: (StatePage | false)[] = [
     entry?.status === 'live' && !!entry.href && { href: entry.href, label: '340B hospital report' },
+    ...(code === 'OH' ? OHIO_PAGES.map((p) => ({ href: p.href, label: p.label })) : []),
     lawsOf(getLaws(), code).length > 0 && { href: lawsPath(code), label: '340B laws' },
     statesWithBills(getBills()).some((s) => s.code === code) && { href: billsPath(code), label: '340B bills' },
     placesWithEvents(getCalendar()).includes(code) && { href: calendarPath(code), label: '340B calendar' },

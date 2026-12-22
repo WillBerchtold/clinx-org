@@ -30,7 +30,7 @@ const { svg, json, first, firstYear, lastYear, now, source, steps } = Astro.prop
 <div class="rx-story rx-story-map bf-mapstory" data-story data-fm data-fm-json={json}>
   <div class="rx-story-pin">
     <div class="rx-lapse" hidden data-lapse-controls>
-      <button type="button" class="rx-play" data-play aria-label={`Play the family from ${first}`}><span class="rx-play-icon" aria-hidden="true"></span><span data-play-label>Play</span></button>
+      <button type="button" class="rx-play" data-play><span class="rx-play-icon" aria-hidden="true"></span><span data-play-label>Play</span><span class="visually-hidden"> the family from {first}</span></button>
       <label class="rx-range">
         <span class="visually-hidden">Month shown on the map</span>
         <span class="rx-range-end" aria-hidden="true">{firstYear}</span>
@@ -44,9 +44,9 @@ const { svg, json, first, firstYear, lastYear, now, source, steps } = Astro.prop
         <Fragment set:html={svg} />
         <figcaption class="bf-src">{source}</figcaption>
       </figure>
-      <aside class="bf-card bf-scard" hidden data-fm-card aria-live="polite">
+      <aside class="bf-card bf-scard" hidden data-fm-card aria-labelledby="fm-card-name">
         <p class="bf-c-kicker" data-fm-kicker></p>
-        <p class="bf-c-name" data-fm-name></p>
+        <p class="bf-c-name" id="fm-card-name" data-fm-name></p>
         <ol class="bf-s-texts" data-fm-texts></ol>
         <p class="bf-c-go"><button type="button" class="bf-c-close" data-fm-close>Close</button></p>
       </aside>

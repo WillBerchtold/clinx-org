@@ -28,7 +28,16 @@ import { numberWordCap } from '../../lib/site';
 
 const data = getNotices();
 const calendar = getCalendar();
-const ahead = comingUp(eventsOf(calendar, AGENCIES), calendar.retrieved);
+// The calendar lists no date of a document that only mentions 340B, or of one not yet sorted. Its comment
+// deadline is added here while it is open, so this list holds every document counted as open for comment.
+const agencyDays = eventsOf(calendar, AGENCIES);
+const alsoOpen: CalendarEvent[] = data.notices
+  .filter((n) => openForComment(n, data.retrieved) && !agencyDays.some((e) => e.noticeId === n.noticeId && e.kind === 'comments close'))
+  .map((n) => ({
+    eventId: `${n.noticeId}-comments`, day: n.commentsClose, time: '', place: AGENCIES, kind: 'comments close', billId: '', bill: '',
+    noticeId: n.noticeId, what: n.title, body: n.agencies[n.agencies.length - 1]!, where: '', link: n.noticeUrl, source: 'the Federal Register',
+  }));
+const ahead = [...comingUp(agencyDays, calendar.retrieved), ...alsoOpen].sort((a, b) => a.day.localeCompare(b.day));
 const pilotDay = pilotStart(data);
 const first = data.notices[data.notices.length - 1]!;
 const since = formatDate(first.published).replace(/^\d+ /, '');
@@ -95,7 +104,7 @@ const rowsOf = (list: readonly CalendarEvent[]) =>
 
   {
     ahead.length > 0 && (
-      <KSection id="ahead" title="Dates ahead" point="Comment deadlines and the days rules take effect, for the documents about 340B or with a part on it, from the federal agencies calendar. Every document’s own dates are in its entry below.">
+      <KSection id="ahead" title="Dates ahead" point="Comment deadlines and the days rules take effect, for the documents about 340B or with a part on it, from the federal agencies calendar. A comment deadline still open is here for every document. Every document’s own dates are in its entry below.">
         {byMonth(ahead).map((group) => (
           <KEvents id={`ahead-${group.month}`} title={group.label} events={rowsOf(group.events)} />
         ))}
@@ -105,7 +114,7 @@ const rowsOf = (list: readonly CalendarEvent[]) =>
 
   <KSection id="documents" title="Every document" point={order}>
     <KFilter
-      list="documents"
+      list="documents-list"
       label="Search the documents"
       placeholder="A citation, a word of the title, an agency"
       things="documents"
@@ -115,7 +124,7 @@ const rowsOf = (list: readonly CalendarEvent[]) =>
       ]}
     />
     <KNoted>
-      <KEntries id="documents" label="Federal Register documents that name 340B" entries={entries} />
+      <KEntries id="documents-list" label="Federal Register documents that name 340B" entries={entries} />
       <Fragment slot="note"><KTagKey items={noticeTagKey(entries, data)} /></Fragment>
     </KNoted>
   </KSection>

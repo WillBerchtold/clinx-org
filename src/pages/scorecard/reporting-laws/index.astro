@@ -1,0 +1,256 @@
+---
+/**
+ * When each state's 340B reports are due, what each law's own text says if one is late or missing, what it asks of
+ * the body that must publish them, and when a law ends (src/lib/reporting-laws.ts). The page beside it,
+ * /scorecard/laws-compared/, says what each law has reported and makes public; this one does not say it again.
+ * Next dates are worked out on the day the site is built; dates that have passed are as of the day the laws were read.
+ */
+import KPage from '../../../components/kit/KPage.astro';
+import KHead from '../../../components/kit/KHead.astro';
+import KSection from '../../../components/kit/KSection.astro';
+import KSideNav from '../../../components/kit/KSideNav.astro';
+import KTable from '../../../components/kit/KTable.astro';
+import KNoted from '../../../components/kit/KNoted.astro';
+import KFacts from '../../../components/kit/KFacts.astro';
+import KActions from '../../../components/kit/KActions.astro';
+import KDownloads from '../../../components/kit/KDownloads.astro';
+import type { Cell, Lead } from '../../../lib/kit';
+import { formatDate } from '../../../lib/data';
+import { LAWS_HOME, kindPath } from '../../../lib/laws';
+import { LAWS_COMPARED_PATH } from '../../../lib/laws-compared';
+import {
+  CSV_COLUMNS, READ_ON, REPORTING_LAWS_CSV, REPORTING_LAWS_FEED, REPORTING_LAWS_PATH,
+  byNextDue, closeCall, dueText, entryPath, lawLabel, namesNone, namesOne, reportingLaws, stateList, weekendNote, whenText,
+  type Passed, type ReportingLaw, type Rule,
+} from '../../../lib/reporting-laws';
+import { numberWord, numberWordCap } from '../../../lib/site';
+import { STATE_REGISTRY, stateName } from '../../../lib/states';
+
+const laws = reportingLaws();
+const readOn = formatDate(READ_ON);
+const list = (some: readonly ReportingLaw[]): string => stateList(some, laws);
+const outOf = (some: readonly ReportingLaw[], of: readonly ReportingLaw[] = laws): string => `${some.length} of ${of.length}`;
+
+const named = laws.filter(namesOne);
+/** The laws whose consequence is a fine that grows by the day. */
+const daily = named.filter((l) => /per day|for each day/.test(l.late.words));
+const unnamed = laws.filter(namesNone);
+const close = unnamed.filter(closeCall);
+const silent = unnamed.filter((l) => !closeCall(l));
+const inScorecard = (l: ReportingLaw): boolean => l.found?.state === 'scorecard';
+const shown = unnamed.filter(inScorecard);
+const shownAs = (group: string): ReportingLaw[] => shown.filter((l) => STATE_REGISTRY[l.state]!.group === group);
+const dated = laws.filter((l) => l.due.kind === 'yearly');
+const undated = laws.filter((l) => l.due.kind !== 'yearly');
+const publisherDated = laws.filter((l) => l.next.rule !== null && l.next.rule.kind !== 'open');
+const publishers = laws.filter((l) => l.next.rule !== null);
+const publisherLate = publishers.filter((l) => l.next.late);
+const ending = laws.filter((l) => l.ends !== null).sort((a, b) => a.ends!.day.localeCompare(b.ends!.day));
+const passed = laws.filter((l) => l.found !== null);
+const states = [...new Set(laws.map((l) => l.state))];
+/** The day, or the days, the saved texts were last checked against the official pages. */
+const checked = [...new Set(laws.map((l) => l.law.textChecked))].sort();
+const checkedOn = checked.length === 1 ? `on ${formatDate(checked[0]!)}` : `between ${formatDate(checked[0]!)} and ${formatDate(checked.at(-1)!)}`;
+const statesNamed = [...new Set(named.map((l) => l.state))];
+
+const lead: Lead = {
+  main: {
+    figure: outOf(named),
+    say: `state laws that ask for 340B reports say that a late or missing one can bring a fine or the loss of a license: ${list(named)}.`,
+    source: { href: '#penalty', label: 'The words of each' },
+    calculated: true,
+  },
+  rest: [
+    { figure: outOf(unnamed), say: `do not say that. It does not mean nothing can follow: in ${numberWord(close.length)} of the ${numberWord(unnamed.length)}, an officer, a contract or another statute may still reach the report.`, source: { href: '#not-said', label: 'What each of them does say' }, calculated: true },
+    { figure: outOf(shown, unnamed), say: `of those ${numberWord(unnamed.length)} laws have reports in the Scorecard. ${list(shownAs('own-reports'))} post each filer's own. For ${list(shownAs('state-totals'))} we have the state's combined figures.`, source: { href: '#passed', label: 'What we found' }, calculated: true },
+    { figure: outOf(publisherLate, publishers), say: 'of the laws that also set a task for an agency or association name a penalty for that body if it is late.', source: { href: '#publishers', label: "The publishers' dates" }, calculated: true },
+    { figure: outOf(ending), say: `say when they end: ${list(ending)}.`, source: { href: '#ends', label: 'When a law ends' }, calculated: true },
+  ],
+};
+
+const tableSource = { href: kindPath('reporting'), label: "Each law's text, as saved in the laws table", date: `read ${readOn}` };
+const lawCell = (l: ReportingLaw): Cell => ({ text: l.name, href: entryPath(l), label: `${l.name}, ${lawLabel(l)}`, sub: lawLabel(l) });
+const quoted = (r: { words: string; at: string }): string => `"${r.words}" (${r.at})`;
+const withSay = (words: string, say?: string): string => (say ? `${words}. ${say}` : words);
+const dueSay = (rule: Rule): string => [weekendNote(rule), rule.say].filter(Boolean).join(' ');
+const passedText = (p: Passed): string => (p.day === '' ? p.what : `${dueText(p, p.day)}: ${p.what}`);
+
+const parts = [
+  { id: 'due', label: 'Next dates to file' },
+  { id: 'late', label: 'If a report is late or missing' },
+  { id: 'publishers', label: "The publishers' dates" },
+  { id: 'passed', label: 'Dates that have passed' },
+  { id: 'ends', label: 'When a law ends' },
+  { id: 'read-with-care', label: 'Read it with care' },
+  { id: 'downloads', label: 'Downloads' },
+];
+const live = Object.entries(STATE_REGISTRY)
+  .filter(([, entry]) => entry.status === 'live' && entry.href)
+  .map(([code, entry]) => ({ href: entry.href!, label: stateName(code) }))
+  .sort((a, b) => a.label.localeCompare(b.label, 'en'));
+---
+
+<KPage
+  type="report"
+  title="State 340B reporting laws: due dates, penalties and end dates"
+  crumbs={[{ name: 'Scorecard', path: '/scorecard/' }, { name: 'Report due dates and penalties', path: REPORTING_LAWS_PATH }]}
+  description={`When each state's 340B report is due, what the law says if one is late or missing, and when the law ends: ${laws.length} laws in ${states.length} states, in the laws' own words.`}
+>
+  <KHead
+    slot="head"
+    title="When 340B reports are due, and what the law says if one is late"
+    trail={[{ label: 'ClinX', href: '/' }, { label: '340B Scorecard', href: '/scorecard/' }, { label: 'Report due dates and penalties' }]}
+    why={`${states.length} states have laws that make hospitals or clinics report on 340B. This page gives the next day to file, where a law names one, and its own words on a report that comes late or not at all.`}
+    reader="340B managers and finance leads who have to file, and reporters who follow the filings,"
+    use="use this page to find a date, a penalty and the section it stands in."
+    updated={readOn}
+    lead={lead}
+  >
+    <KActions slot="next" actions={[{ href: '#due', label: 'See the next dates', kind: 'ghost' }, { href: REPORTING_LAWS_FEED, label: 'Calendar file (.ics)', kind: 'ghost' }]} />
+  </KHead>
+
+  <KSection id="due" title="The next dates to file" point={`${dated.length} of the ${laws.length} laws name a day of the year, and come first here, the nearest day at the top. The other ${undated.length} leave the day to an agency or name none. A "covered entity" is a hospital or clinic in the 340B drug discount program.`}>
+    <KTable
+      id="report-due"
+      title="Next report due, by law"
+      opens="A state's name opens the law's entry, with its official text."
+      columns={[
+        { key: 'state', label: 'State and law', kind: 'words', room: 'short' },
+        { key: 'due', label: 'Next report due', kind: 'words', room: 'sentence' },
+        { key: 'who', label: 'Who files', kind: 'words', room: 'sentence' },
+        { key: 'to', label: 'Who receives it', kind: 'words' },
+      ]}
+      rows={byNextDue(laws).map((l) => ({ state: lawCell(l), due: { text: whenText(l.due), sub: withSay(quoted(l.due), dueSay(l.due)) }, who: l.who, to: l.to }))}
+      source={tableSource}
+    />
+    <KNoted>
+      <p>The saved texts of all {laws.length} laws were last checked against the official pages {checkedOn}. We read them for this page on {readOn}. The check is of the words. It does not cover court rulings.</p>
+      <p>The <a href={REPORTING_LAWS_FEED}>calendar file</a> holds the next date of each law that names one, for filers and for the bodies that publish. A calendar app can open it once, or subscribe to its address and keep it up to date.</p>
+      <Fragment slot="note">Where a law says "before" a day, the calendar shows the day before it, the last one in time.</Fragment>
+    </KNoted>
+  </KSection>
+
+  <KSection id="late" title="If a report is late or missing" point={`We read each law for one thing: whether its own text says that a late or missing report can bring a fine or the loss of a license. ${numberWordCap(named.length)} do and ${numberWord(unnamed.length)} do not.`}>
+    <KTable
+      id="penalty"
+      title={`The law says what a late report leads to: ${named.length} laws`}
+      columns={[
+        { key: 'state', label: 'State and law', kind: 'words', room: 'short' },
+        { key: 'what', label: 'What the law says happens', kind: 'words' },
+        { key: 'words', label: "The law's words", kind: 'words' },
+      ]}
+      rows={named.map((l) => ({ state: lawCell(l), what: { text: l.late.short, sub: l.late.say }, words: { text: `"${l.late.words}"`, sub: l.late.at } }))}
+      source={tableSource}
+    />
+    <KNoted>
+      <p>In {numberWord(daily.length)} it is a fine for each day. In California it is the loss of licenses, after a final ruling.</p>
+    </KNoted>
+    <KTable
+      id="not-said"
+      title={`The law does not say what a late report leads to: ${unnamed.length} laws`}
+      point="Each row gives the nearest words we found."
+      columns={[
+        { key: 'state', label: 'State and law', kind: 'words', room: 'short' },
+        { key: 'what', label: 'What the text does say', kind: 'words' },
+        { key: 'words', label: "The law's words", kind: 'words' },
+      ]}
+      rows={unnamed.map((l) => ({ state: lawCell(l), what: { text: l.late.short, sub: l.late.say }, words: { text: `"${l.late.words}"`, sub: l.late.at, ...(l.late.href ? { href: l.late.href, label: `"${l.late.words}", ${l.late.at}` } : {}) } }))}
+      source={tableSource}
+    />
+    <KNoted>
+      <p>{numberWordCap(close.length)} of the {numberWord(unnamed.length)} are close calls. Rhode Island's auditor general may take "appropriate actions to ensure compliance", and the Illinois attorney general may enforce the whole of HB 2371. Virginia makes reporting "a condition of participation" in Medicaid. Idaho's section sits in a code with a general penalty. Colorado's figures go inside a report that has a statute of its own. Count all {numberWord(close.length)} and the split is {named.length + close.length} and {silent.length}.</p>
+      <p>In the other {numberWord(silent.length)}, {list(silent)}, we found nothing in the law's text on a late report. Hawaii's fine and Vermont's right to sue are about drug makers.</p>
+      <p>We did not read the wider codes of Hawaii and Ohio, or the statute on Colorado's hospital report. Any of them may say more.</p>
+      <Fragment slot="note">Counted by state, {statesNamed.length} of {states.length} have a law that says a late report can bring one of the two. Illinois has two reporting laws, one of each kind.</Fragment>
+    </KNoted>
+  </KSection>
+
+  <KSection id="publishers" title="The publishers have dates too" point={`Most of these laws also set a task for an agency or, in Hawaii, an association. ${numberWordCap(publisherDated.length)} of them give it a day.`}>
+    <KTable
+      id="publisher-dates"
+      title="Who must publish or report next, and by when"
+      columns={[
+        { key: 'state', label: 'State and law', kind: 'words', room: 'short' },
+        { key: 'who', label: 'Who, and what they must do', kind: 'words' },
+        { key: 'when', label: 'By when', kind: 'words' },
+      ]}
+      rows={laws.map((l) => ({
+        state: lawCell(l),
+        who: l.next.who ? { text: l.next.who, sub: l.next.does } : l.next.does,
+        when: l.next.rule ? { text: whenText(l.next.rule), sub: withSay(quoted(l.next.rule), l.next.rule.say) } : 'None',
+      }))}
+      source={tableSource}
+    />
+    <KNoted>
+      <p>None of these {publishers.length} laws names a penalty for the agency or association. California's says one thing about a late agency: "Failure to reach a conclusion within 60 calendar days shall not excuse noncompliance" (section 14124.46(a)(1)).</p>
+      <Fragment slot="note">What each report must show, and how much of it the public can see, is on <a href={LAWS_COMPARED_PATH}>Reporting laws compared</a>.</Fragment>
+    </KNoted>
+  </KSection>
+
+  <KSection id="passed" title="Dates that have passed, and what we found" point={`These dates were behind us on ${readOn}. "Not found" means that ClinX did not find a report on the day shown. It does not mean that nobody sent one.`}>
+    <KTable
+      id="passed-dates"
+      title="What was due, and what is public"
+      columns={[
+        { key: 'state', label: 'State and law', kind: 'words', room: 'short' },
+        { key: 'due', label: 'What was due', kind: 'words', room: 'sentence' },
+        { key: 'found', label: 'What ClinX found', kind: 'words', room: 'sentence' },
+        { key: 'looked', label: 'Day we looked', kind: 'words' },
+      ]}
+      rows={passed.map((l) => {
+        const href = l.found!.state === 'scorecard' ? STATE_REGISTRY[l.state]!.href : l.found!.href;
+        return {
+          state: lawCell(l),
+          due: l.passed.map(passedText).join('. '),
+          found: { text: l.found!.short, sub: l.found!.say, ...(href ? { href, label: `${l.found!.short}, ${l.name}` } : {}) },
+          looked: formatDate(l.found!.looked),
+        };
+      })}
+      source={{ href: '/data/340b-reporting-states.json', label: 'The registry of reporting states, and the pages it names' }}
+    />
+  </KSection>
+
+  <KSection id="ends" title="When a law ends" point={`${numberWordCap(ending.length)} laws carry their own end date. The rest name none, and any legislature can change or repeal a law sooner.`}>
+    <KTable
+      id="end-dates"
+      title="End dates in the text"
+      columns={[
+        { key: 'state', label: 'State and law', kind: 'words', room: 'short' },
+        { key: 'day', label: 'Ends', kind: 'words' },
+        { key: 'words', label: "The law's words", kind: 'words' },
+      ]}
+      rows={ending.map((l) => ({ state: lawCell(l), day: { text: formatDate(l.ends!.day), sub: l.ends!.say }, words: { text: `"${l.ends!.words}"`, sub: l.ends!.at } }))}
+      source={tableSource}
+    />
+    <KNoted>
+      <p>Virginia is a case of its own. Its rule is a paragraph of the state budget for fiscal years 2027 and 2028, not a section of the code.</p>
+      <Fragment slot="note">The paragraph gives no end date, so it is not in the count.</Fragment>
+    </KNoted>
+  </KSection>
+
+  <KSection id="read-with-care" title="Read it with care">
+    <KNoted>
+      <p><strong>A law that does not mention a late report can still be enforced.</strong> Colorado shows how. Its 340B figures go inside a yearly hospital report that has a statute of its own. <a href="https://leg.colorado.gov/bills/hb23-1243">The legislature's summary of a 2023 act</a> on that report says that remedies can include weekly fines of $5,000 to $20,000. We have not read that statute (C.R.S. 25.5-1-703), so we cannot say whether its fines reach the 340B figures.</p>
+      <p><strong>A posted report does not show that everyone filed.</strong> The Scorecard has what a state made public. It does not have a list of everyone who had to report.</p>
+      <p><strong>This is a reading of the laws and not legal advice.</strong> We read the text of each reporting law, not the agency's rules, forms or notices, which may set more. Ask the state office that receives the report before you rely on a date.</p>
+      <Fragment slot="note">How we decided what counts is in <a href="/methods/#late-reports">Methods</a>. <a href={LAWS_HOME}>State laws</a> has the 340B laws of other kinds.</Fragment>
+    </KNoted>
+  </KSection>
+
+  <KDownloads
+    files={[{ href: REPORTING_LAWS_CSV, file: REPORTING_LAWS_CSV.replace('/data/', ''), holds: `One row for each of the ${laws.length} laws: who files, by when, the words on a late report, the publisher's date and the end date.`, date: readOn }]}
+  />
+  <KSection id="columns" title="What each column of the file holds">
+    <KFacts rows={CSV_COLUMNS.map((c) => ({ label: c.key, value: c.holds }))} />
+  </KSection>
+
+  <KSideNav
+    slot="aside"
+    back={{ href: '/scorecard/', label: '340B Scorecard' }}
+    groups={[
+      { label: 'Reporting laws', links: [{ href: REPORTING_LAWS_PATH, label: 'Report due dates and penalties', current: true }, { href: LAWS_COMPARED_PATH, label: 'What each law makes public' }] },
+      { label: 'States in the Scorecard', links: live },
+      { label: 'On this page', links: parts.map((p) => ({ href: `#${p.id}`, label: p.label })) },
+    ]}
+  />
+</KPage>

@@ -1,0 +1,52 @@
+---
+/**
+ * The peers of one health center by name, with the three numbers the rule reads. The page draws it first where the
+ * peers are few and last where they are many. A button saves the list as a CSV file, made in the browser from the
+ * table (src/scripts/save-table.ts); without scripts it is not drawn.
+ */
+import KSection from '../kit/KSection.astro';
+import KTable from '../kit/KTable.astro';
+import { count, type Source } from '../../lib/kit';
+import { isNumber, peersOf, peersYear, shown, type Figure } from '../../lib/hc-peers';
+import { centerPath, slugOf } from '../../lib/hc-records';
+
+interface Props {
+  centerKey: string;
+  source: Source;
+}
+const { centerKey, source } = Astro.props;
+const year = peersYear();
+const peers = peersOf(centerKey);
+const share = (f: Figure) => ({ text: shown(f, 'share'), ...(isNumber(f) ? { value: f / 10 } : {}) });
+const sort = peers.length > 1;
+const rows = peers.map((p) => ({
+  name: { text: p.row.name, href: centerPath(p.key, year), sub: `${p.row.city}, ${p.row.state}` },
+  patients: { text: count(p.patients), value: p.patients },
+  uninsured: share(p.figures['uninsured']!),
+  medicaid: share(p.figures['medicaid']!),
+}));
+---
+
+<KSection id="peers" title={peers.length === 1 ? 'Its one peer' : `Its ${count(peers.length)} peers`} point={peers.length === 1 ? 'The name opens its report.' : 'Listed A to Z, not by how close they are. A name opens that health center’s report.'}>
+  <KTable
+    id="peers-table"
+    title="The peers by name"
+    quiet
+    columns={[
+      { key: 'name', label: 'Health center', sort },
+      { key: 'patients', label: 'Patients', sort },
+      { key: 'uninsured', label: 'No insurance', sort },
+      { key: 'medicaid', label: 'Medicaid', sort },
+    ]}
+    {...(sort ? { sorted: { key: 'name', dir: 'ascending' as const } } : {})}
+    rows={rows}
+    source={source}
+  />
+  <p class="k-actions">
+    <button type="button" class="btn ghost" data-save-table="peers-table" data-save-as={`peers-of-${slugOf(centerKey)}-${year}.csv`} hidden>Save this list (CSV)</button>
+  </p>
+</KSection>
+
+<script>
+  import '../../scripts/save-table';
+</script>

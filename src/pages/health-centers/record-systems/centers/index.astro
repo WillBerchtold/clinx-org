@@ -1,0 +1,118 @@
+---
+/**
+ * Every health center and the record system it named, in the latest year and the first. Page type: directory
+ * (STANDARD.md): a filter by name, state and system, then one row for each health center, A to Z. A row opens the
+ * health center's own report. Every figure comes from src/lib/hc-systems.ts. No health center is ranked.
+ */
+import KPage from '../../../../components/kit/KPage.astro';
+import KHead from '../../../../components/kit/KHead.astro';
+import KBar from '../../../../components/kit/KBar.astro';
+import KFilter from '../../../../components/kit/KFilter.astro';
+import KSection from '../../../../components/kit/KSection.astro';
+import KTable from '../../../../components/kit/KTable.astro';
+import KSideNav from '../../../../components/kit/KSideNav.astro';
+import { count, facetValues } from '../../../../lib/kit';
+import { FAMILIES, LINES, SYSTEMS_DATA, SYSTEMS_LIST, SYSTEMS_NAME, SYSTEMS_PATH, comparedYears, familyLabel, latestCenters, shortName, systemStates, systemsDay, type FamilyId } from '../../../../lib/hc-systems';
+import { RECORDS_PATH, centerPath, centersWord, recordsSource } from '../../../../lib/hc-records';
+import { HC_HOME, HC_NAME } from '../../../../lib/site';
+
+const { from, to } = comparedYears();
+const all = latestCenters();
+const day = systemsDay();
+const NONE = 'No system in use';
+const rows = all.map(({ center: { key, row }, now, then }) => ({
+  name: { text: row.name, href: centerPath(key, to), sub: `${row.city}, ${row.state}` },
+  system: now.line.id === 'none' ? NONE : now.product,
+  counted: now.line.id === 'none' ? NONE : now.line.label,
+  patients: { text: count(now.patients), value: now.patients },
+  then: then ? (then.line.id === 'none' ? NONE : shortName(then)) : 'No report',
+}));
+// Epic and NextGen have two lines each. A health center on one of them is under its line and under the two together.
+const together = (f: FamilyId): string => `${f}-together`;
+const twoLines = new Set<FamilyId>(['epic', 'nextgen']);
+const facets = all.map(({ center, now }) => ({ state: center.row.state, system: twoLines.has(now.line.family) ? facetValues(now.line.id, together(now.line.family)) : now.line.id }));
+const used = new Set(all.map((c) => c.now.line.id));
+const systems = FAMILIES.flatMap((f) => {
+  const lines = LINES.filter((l) => l.family === f && used.has(l.id)).map((l) => ({ value: l.id as string, label: l.label }));
+  return twoLines.has(f) ? [...lines, { value: together(f), label: `${familyLabel(f)}, together` }] : lines;
+});
+const states = systemStates().map((s) => ({ value: s.code, label: s.name }));
+const added = all.filter((c) => !c.then).length;
+---
+
+<KPage
+  type="directory"
+  title="The record system each health center named"
+  description={`All ${centersWord(all.length)} that reported to HRSA for ${to}, with the electronic record system each one named, its patients, and the system it named in ${from}. Search by name, state or system.`}
+>
+  <KHead
+    slot="head"
+    title="Every health center and its record system"
+    trail={[{ label: HC_NAME, href: HC_HOME }, { label: SYSTEMS_NAME, href: SYSTEMS_PATH }, { label: 'All health centers' }]}
+    why={`This list has the main record system each of ${centersWord(all.length)} named for ${to}, beside the one it named for ${from}.`}
+    reader="People who work at a health center or with one"
+    use="use this page to look up its system, or to find others that use the same one."
+    updated={day}
+    source={{ href: recordsSource().workbooks[String(to)]!.url, label: `HRSA’s health center reports for ${to} (Excel file)` }}
+  />
+  <KBar label="Find a health center">
+    <KFilter
+      list="centers-rows"
+      label="Find a health center"
+      placeholder="Name, city or product"
+      things="health centers"
+      selects={[
+        { key: 'state', label: 'State or territory', all: 'All states', options: states },
+        { key: 'system', label: 'Record system', all: 'All systems', options: systems },
+      ]}
+    />
+  </KBar>
+
+  <KSection id="list" title={`${centersWord(all.length)}, A to Z`} point={`A different name in ${to} can be a new system, or an old one with a new owner. ${added === 0 ? 'Every one' : `All but ${count(added)}`} also reported for ${from}.`}>
+    <KTable
+      id="centers"
+      title={`Main record system, ${to} and ${from}`}
+      opens={`A name opens that health center’s full report for ${to}.`}
+      columns={[
+        { key: 'name', label: 'Health center', sort: true },
+        { key: 'system', label: 'As it named it', kind: 'words', sort: true, full: 'The product name as the health center typed it, with extra spaces removed. Some typed a version or a certificate number' },
+        { key: 'counted', label: 'Counted as', kind: 'words', sort: true, full: 'The company it picked from HRSA’s list, or Other, as named' },
+        { key: 'patients', label: 'Patients', sort: true, full: `Patients seen in ${to}` },
+        { key: 'then', label: `${from} system`, kind: 'words', sort: true, full: `Where its answer for ${from} is counted` },
+      ]}
+      sorted={{ key: 'name', dir: 'ascending' }}
+      rows={rows}
+      facets={facets}
+      source={{ href: `${SYSTEMS_DATA}centers.csv`, label: 'Reports to HRSA, all five years (centers.csv)', date: `copied ${day}` }}
+    />
+  </KSection>
+
+  <KSection id="care" title="Read with care">
+    <div class="k-prose">
+      <p>HRSA’s form asks for one main system, so a second one is not shown. Epic through OCHIN is on its own line because OCHIN is a nonprofit network, not the company behind Epic. See <a href={`${SYSTEMS_PATH}#rule`}>how names are grouped</a> and <a href={`${SYSTEMS_PATH}#limits`}>what the answers cannot tell you</a>.</p>
+    </div>
+  </KSection>
+
+  <KSideNav
+    slot="aside"
+    back={{ href: SYSTEMS_PATH, label: SYSTEMS_NAME }}
+    groups={[
+      {
+        label: 'On this page',
+        links: [
+          { href: '#list', label: 'Health centers' },
+          { href: '#care', label: 'Read with care' },
+        ],
+      },
+      {
+        label: SYSTEMS_NAME,
+        links: [
+          { href: SYSTEMS_PATH, label: 'What changed' },
+          { href: SYSTEMS_LIST, label: 'All health centers', current: true },
+          { href: `${SYSTEMS_PATH}#states`, label: 'State by state' },
+          { href: RECORDS_PATH, label: 'Health center records' },
+        ],
+      },
+    ]}
+  />
+</KPage>

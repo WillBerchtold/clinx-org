@@ -30,6 +30,7 @@ const dayOf = (iso: string): string => {
   return long.format(new Date(`${iso}T00:00:00Z`));
 };
 const ids = new Set<string>();
+const named = (e: Entry): string => (e.of ? `${e.cite} ${e.of}` : e.cite);
 for (const e of entries) {
   must(/^[a-z][a-z0-9-]*$/.test(e.id) && !ids.has(e.id), `${where}: every entry has an id of its own, in lower-case letters, digits and hyphens ("${e.id}")`);
   ids.add(e.id);
@@ -78,7 +79,7 @@ for (const e of entries) {
             <details class="k-entry-more" open={e.passage.open}>
               <summary>
                 <span>{e.passage.summary}</span>
-                <span class="visually-hidden">, {e.cite}</span>
+                <span class="visually-hidden">, {named(e)}</span>
                 {e.passage.meta && <span class="k-entry-more-meta">{e.passage.meta}</span>}
                 <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true" focusable="false"><path d="M4 7l5 5 5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
               </summary>
@@ -91,7 +92,7 @@ for (const e of entries) {
             {e.links.map((l) => (
               <a href={l.href}>
                 {l.label}
-                <span class="visually-hidden">, {e.cite}</span>
+                <span class="visually-hidden">, {named(e)}</span>
               </a>
             ))}
           </p>

@@ -1,0 +1,123 @@
+{
+  "template": "scorecard/[state]/[year]",
+  "covers": [
+    "/scorecard/mn/*"
+  ],
+  "pages": [
+    "/scorecard/mn/2023/"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "page": "/scorecard/mn/2023/",
+      "text": "This is the earlier of the two reports ClinX holds for Minnesota. The Minnesota Department of Health's report of 25 November 2024 names 26 entities and prints one net 340B revenue figure for each, for 2023. The entities' own filings are not public.",
+      "source": "src/data/dataset/filings.csv mn-2023-*; src/data/dataset/METHODS.md (Minnesota)",
+      "check": "2024report.pdf: 26 rows in Appendix Table 5; the law keeps the entities’ filings with the department."
+    },
+    {
+      "id": "C2",
+      "page": "/scorecard/mn/2023/",
+      "text": "Clinic and hospital 340B program staff, and people who follow Minnesota's reporting law, use this page to read the figures as the state printed them, and to open the page of the report that any figure comes from.",
+      "source": "ClinX's statement",
+      "check": "Reader named for the kit head."
+    },
+    {
+      "id": "C3",
+      "page": "/scorecard/mn/2023/",
+      "text": "is the net 340B revenue in the report's Total row, for the whole state, as printed.",
+      "source": "src/data/dataset/line_items.csv mn-2023-statewide, table 6, Total row, Total column",
+      "check": "Page 45 prints 630,262,352."
+    },
+    {
+      "id": "C4",
+      "page": "/scorecard/mn/2023/",
+      "text": "entities in the report's table are marked “Dispensed Only” under “Scope of Reported Data”.",
+      "source": "src/data/dataset/line_items.csv mn-2023-*",
+      "check": "Count the scope answers: 21 “Dispensed Only”, 5 “Administered & Dispensed”."
+    },
+    {
+      "id": "C5",
+      "page": "/scorecard/mn/2023/",
+      "text": "The two reports do not print the same columns, and they may not cover the same thing. The 2023 report's table has a column, “Scope of Reported Data”, and marks 21 of its 26 rows “Dispensed Only” and 5 “Administered & Dispensed”. The 2024 report's table has no such column; the 2024 page quotes the paragraph the report prints above it. Each page shows only what its own report prints, and ClinX shows no change from one year to the other.",
+      "source": "src/data/dataset/line_items.csv mn-2023-*; src/data/dataset/line_items.csv mn-2024-*",
+      "check": "Compare Appendix Table 5 of the two PDFs."
+    },
+    {
+      "id": "C6",
+      "page": "/scorecard/mn/2023/",
+      "text": "of the entities are also named in the report for the other year, and their rows link to each other.",
+      "source": "src/lib/data.ts buildEarlierReportViews",
+      "check": "Match the entity slugs of mn-2023-* and mn-2024-*."
+    },
+    {
+      "id": "C7",
+      "page": "/scorecard/mn/2023/",
+      "text": "There were 26 Covered Entities that together generated the top 90% of statewide net 340B revenue in Minnesota.",
+      "source": "src/data/dataset/line_items.csv mn-2023-* page notes",
+      "check": "The report’s own paragraph, quoted word for word from page 42."
+    },
+    {
+      "id": "C8",
+      "page": "/scorecard/mn/2023/",
+      "text": "Entities named in the report, 2023 data: scope of reported data and net 340B revenue as printed",
+      "source": "src/data/dataset/line_items.csv mn-2023-*",
+      "check": "26 rows; each figure links to page 42, 43 or 44."
+    },
+    {
+      "id": "C9",
+      "page": "/scorecard/mn/2023/",
+      "text": "Net revenue is in US dollars. Bars are drawn to one scale: the full width is the largest net revenue in the table.",
+      "source": "src/components/kit/KTable.astro (bar max)",
+      "check": "The longest bar is 129,598,482."
+    },
+    {
+      "id": "C10",
+      "page": "/scorecard/mn/2023/",
+      "text": "Note: Minnesota prohibits the use of contract pharmacies for both managed care and fee for service",
+      "source": "src/data/dataset/line_items.csv mn-2023-* page notes",
+      "check": "The report’s own note, quoted word for word from page 44."
+    },
+    {
+      "id": "C11",
+      "page": "/scorecard/mn/2023/",
+      "text": "The report's second table gives net 340B revenue for the whole state, as printed: five groupings of entities, each split by who paid, and a total row. The first column keeps the grouping's major type as the report prints it.",
+      "source": "src/data/dataset/line_items.csv mn-2023-statewide",
+      "check": "Appendix Table 6, page 45: five groupings and a Total row."
+    },
+    {
+      "id": "C12",
+      "page": "/scorecard/mn/2023/",
+      "text": "Amounts are in US dollars. The names of the groupings and the payers are the report's own words.",
+      "source": "src/data/dataset/line_items.csv mn-2023-statewide",
+      "check": "The heading of the table reads ($)."
+    },
+    {
+      "id": "C13",
+      "page": "/scorecard/mn/2023/",
+      "text": "places where two figures of the report differ. Nothing was changed; both figures are kept as printed. All are about the statewide totals.",
+      "source": "src/data/dataset/discrepancies.csv",
+      "check": "Six rows, all for mn-2023-statewide."
+    },
+    {
+      "id": "C14",
+      "page": "/scorecard/mn/2023/",
+      "text": "This is a table the state published, with one figure for each entity. It is not what the entities filed. The paragraph quoted above the table says the data are incomplete, because most entities reported only pharmacy-dispensed drugs.",
+      "source": "src/data/dataset/line_items.csv mn-2023-* page notes",
+      "check": "The quoted paragraph on page 42."
+    },
+    {
+      "id": "C15",
+      "page": "/scorecard/mn/2023/",
+      "text": "The report for the other year prints other columns, and the two may not cover the same thing. ClinX does not set one beside the other or work out a change between them. The other states' measures cannot be calculated from this table: it prints no acquisition cost and no payments to pharmacies or vendors.",
+      "source": "Methods section 5",
+      "check": "The measures need acquisition cost and payments to pharmacies and vendors; the table has neither."
+    },
+    {
+      "id": "C16",
+      "page": "/scorecard/mn/2023/",
+      "text": "The link opens the state's own file at the agency; the date is the day it was retrieved.",
+      "source": "src/data/dataset/filings.csv source_url, retrieved_at",
+      "check": "The link is on health.mn.gov."
+    }
+  ]
+}

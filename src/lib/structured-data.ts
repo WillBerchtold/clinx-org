@@ -22,7 +22,7 @@ export const ORG_ID = `${SITE_URL}/#org`;
 export const FOUNDER_ID = `${SITE_URL}/about/#will-berchtold`;
 export const DATASET_ID = `${SITE_URL}/data/#dataset`;
 
-const DATA_LICENCE = 'https://creativecommons.org/licenses/by/4.0/';
+const DATA_LICENSE = 'https://creativecommons.org/licenses/by/4.0/';
 
 /** The site itself. Search engines take the site's name from this. */
 export function siteNode(): Node {
@@ -151,7 +151,7 @@ export function datasetNode(data: Dataset, extraFiles: readonly ExtraFile[] = []
     sameAs: REPOSITORIES.dataset,
     identifier: REPOSITORIES.dataset,
     version: data.version,
-    license: DATA_LICENCE,
+    license: DATA_LICENSE,
     isAccessibleForFree: true,
     inLanguage: 'en-US',
     creator: creatorNode(),
@@ -181,7 +181,7 @@ export function datasetNode(data: Dataset, extraFiles: readonly ExtraFile[] = []
 
 /** One group of the health centers files, as the Data page lists it. */
 export interface HcDatasetGroup {
-  id: 'records' | 'grants' | 'funding' | 'areas' | 'medicare' | 'workrule';
+  id: 'records' | 'zips' | 'patients' | 'care' | 'grants' | 'systems' | 'peers' | 'funding' | 'areas' | 'medicare' | 'workrule';
   files: readonly { name: string; href: string; what: string; sha256?: string }[];
 }
 
@@ -195,11 +195,42 @@ const HC_DATASETS: Record<HcDatasetGroup['id'], { name: string; alternateName: s
     alternateName: 'ClinX health centers: public records',
     description:
       'What federally funded health centers reported to HRSA in the Uniform Data System, as open files. ' +
-      'One file has a row for each health center and year: its name, address, funding flags and number of sites, as HRSA published them. ' +
+      'One file has a row for each health center and year: its name, address, funding flags and number of rows in HRSA’s list of sites, as HRSA published them. ' +
       'One has a row for each state or territory and year: the number of health centers HRSA’s file lists there, and whether their reports are on ClinX. ' +
       'One has the lines and columns of the reports: HRSA’s table, line and column titles, and the kind of value each holds. ' +
       'Every value is kept as HRSA published it.',
     keywords: ['health center', 'community health center', 'federally qualified health center', 'Health Center Program', 'HRSA', 'Uniform Data System', 'UDS'],
+  },
+  zips: {
+    name: 'Health center patients by ZIP code',
+    alternateName: 'ClinX health centers: ZIP codes',
+    description:
+      'Which federally funded health centers reported patients from each ZIP code to HRSA, each year, as open tables. ' +
+      'One has a row for each ZIP code: the state it is filed under and how many health centers named it in each year. ' +
+      'One has a row for each state and territory: how many ZIP codes the files name, and how many are named by one health center only. ' +
+      'Each state has a file of its own on the ZIP code page, with every health center and its patients. ' +
+      'The patients are HRSA’s Uniform Data System values, with small counts hidden; the counts of health centers and the state of each ZIP code are ClinX’s.',
+    keywords: ['health center', 'community health center', 'ZIP code', 'patient origin', 'Health Center Program', 'HRSA', 'Uniform Data System', 'UDS'],
+  },
+  patients: {
+    name: 'Health center patients by year',
+    alternateName: 'ClinX health centers: patients by year',
+    description:
+      'Which patients federally funded health centers reported more of and fewer of from one year to the next, as open tables: by age, insurance, income, race and ethnicity, and for agricultural workers, veterans, people without a home and patients at sites in schools. ' +
+      'Each row compares the same health centers in two years, and gives the number counted and left out, their patients in both years, the change, and how many reported more or fewer. ' +
+      'Years are compared only where HRSA’s title for the group kept its meaning. ' +
+      'The values are HRSA’s Uniform Data System values; the totals and the changes are calculated by ClinX. A state’s figure is given only where the count is large enough. No table lists health centers.',
+    keywords: ['health center', 'community health center', 'patient characteristics', 'uninsured', 'Medicaid', 'agricultural workers', 'HRSA', 'Uniform Data System', 'UDS'],
+  },
+  care: {
+    name: 'Care reported by health centers by year',
+    alternateName: 'ClinX health centers: care by year',
+    description:
+      'Which care each federally funded health center reported to HRSA, each year, as open tables: dental care, care at schools, prenatal care and medication for opioid use disorder. ' +
+      'One has a row for each health center and year: its patients with an oral exam, its patients and sites at schools, whether prenatal care is by referral only, and its patients on opioid medication. ' +
+      'The others hold the health centers and patients of each year and of each state and territory, and the health centers whose dental or school figures went from none to some or the other way, where a second figure agrees. ' +
+      'The values are HRSA’s Uniform Data System values; the counts, the totals and the changes are calculated by ClinX. A count of 1 to 15 patients is withheld.',
+    keywords: ['health center', 'community health center', 'dental care', 'school-based health center', 'prenatal care', 'medication for opioid use disorder', 'HRSA', 'Uniform Data System', 'UDS'],
   },
   grants: {
     name: 'Federal grants to health centers by year',
@@ -210,6 +241,25 @@ const HC_DATASETS: Record<HcDatasetGroup['id'], { name: string; alternateName: s
       'The others hold the totals of each year and of each state and territory. ' +
       'The amounts are HRSA’s Uniform Data System values; the totals, the changes and the amounts for each patient are calculated by ClinX.',
     keywords: ['health center', 'community health center', 'Health Center Program', 'section 330 grant', 'federal grants', 'COVID-19', 'HRSA', 'Uniform Data System', 'UDS'],
+  },
+  systems: {
+    name: 'Electronic record systems at health centers by year',
+    alternateName: 'ClinX health centers: record systems',
+    description:
+      'Which electronic health record system each federally funded health center told HRSA it uses, each year, as open tables. ' +
+      'One has a row for each health center and year: the company it picked from HRSA’s list, the product name it typed, whether it said it had switched that year, and its patients. ' +
+      'The others hold the health centers and patients of each system by year and by state, where the answer changed, and the rule that groups the names. ' +
+      'The answers are HRSA’s Uniform Data System values; the groups, the counts and the shares are ClinX’s.',
+    keywords: ['health center', 'community health center', 'electronic health record', 'EHR', 'Epic', 'OCHIN', 'eClinicalWorks', 'Athenahealth', 'NextGen', 'HRSA', 'Uniform Data System', 'UDS'],
+  },
+  peers: {
+    name: 'Health centers and their peers',
+    alternateName: 'ClinX health centers: peers',
+    description:
+      'For each federally funded health center, how many others are like it by one written rule: the same setting, urban or rural, between half and twice the patients, and shares of uninsured and Medicaid patients within 10 percentage points. ' +
+      'The table has one row for each health center in HRSA’s latest report year, with its own published figures and, where ten or more peers published a figure, the 25th and 75th percentile of the peers. ' +
+      'It holds no rank and no grade. The figures are from HRSA’s Uniform Data System; the shares, the matches and the percentiles are calculated by ClinX.',
+    keywords: ['health center', 'community health center', 'peer group', 'comparison', 'percentile', 'HRSA', 'Uniform Data System', 'UDS'],
   },
   funding: {
     name: 'HRSA funding opportunities and dates for health centers',
@@ -225,7 +275,8 @@ const HC_DATASETS: Record<HcDatasetGroup['id'], { name: string; alternateName: s
     alternateName: 'ClinX health centers: shortage areas',
     description:
       'HRSA’s shortage designations and its list of health center sites, as open files: the primary care, dental health and mental health professional shortage areas, and the medically underserved areas and populations. ' +
-      'The files hold the counts for every state and territory, every designated, withdrawn and updated event of the last 365 days, every designation HRSA marks Proposed For Withdrawal, the health center sites added to scope in the last 365 days, and the changes between ClinX’s copies.',
+      'The files hold the counts for every state and territory, every designated, withdrawn and updated event of the last 365 days, every designation HRSA marks Proposed For Withdrawal, the health center sites added to scope in the last 365 days, and the changes between ClinX’s copies. ' +
+      'With them, ClinX’s counts of the counties, areas and health centers that a withdrawal, or the mark Proposed For Withdrawal, touches.',
     keywords: ['health professional shortage area', 'HPSA', 'medically underserved area', 'MUA', 'medically underserved population', 'health center site', 'HRSA'],
   },
   medicare: {
@@ -251,7 +302,7 @@ const HC_DATASETS: Record<HcDatasetGroup['id'], { name: string; alternateName: s
 
 /**
  * The health centers files, in the form dataset search engines read: one dataset for each part
- * (the records, the grants, the funding calendar, the shortage areas, Medicare, the work rule). The files are the ones the Data page
+ * (the records, the ZIP codes, the patients, the care, the grants, the record systems, the peers, the funding calendar, the shortage areas, Medicare, the work rule). The files are the ones the Data page
  * lists, so a file added there is added here. The years are given for the records only, because
  * only the records say which years they hold. No size and no date is stated that the files do not state.
  */
@@ -267,7 +318,7 @@ export function healthCenterDatasetNodes(groups: readonly HcDatasetGroup[], reco
       alternateName: about.alternateName,
       description: about.description,
       url: `${SITE_URL}/data/#health-centers-${g.id}`,
-      license: DATA_LICENCE,
+      license: DATA_LICENSE,
       isAccessibleForFree: true,
       inLanguage: 'en-US',
       creator: creatorNode(),

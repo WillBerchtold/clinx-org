@@ -21,6 +21,7 @@ import { atlasMapSvg } from '../../../lib/atlas-map';
 import { count, type Source } from '../../../lib/kit';
 import {
   CELLS,
+  COVID,
   GRANTS_DATA,
   GRANTS_PATH,
   GRANT_FILES,
@@ -49,12 +50,14 @@ import { AREAS_PATH } from '../../../lib/hc-areas';
 import { FUNDING_HOME } from '../../../lib/hc-funding';
 import { HC_HOME, HC_NAME } from '../../../lib/site';
 
-const { pair, fewerMorePatients } = headline();
+const { pair, fewerMorePatients, baseSmaller, baseEachSmaller, every, prices } = headline();
 const { from, to } = pair;
 const same = from.centers;
 const years = grantYears();
 const first = years[0]!;
 const last = years[years.length - 1]!;
+/** Percent, in whole numbers: the sentence says "about". */
+const dearer = `about ${Math.round(prices.percent)}%`;
 const states = grantStates();
 const notes = cellNotes();
 
@@ -66,13 +69,13 @@ const statesFile: Source = { href: `${GRANTS_DATA}states.csv`, label: 'Reports t
 const lead = {
   main: {
     figure: change(from.all, to.all).replace('−', ''),
-    say: `less in federal health center grants in ${to.year} than in ${from.year}, at the ${count(same)} health centers that reported both years: ${bigDollars(to.all)}, down from ${bigDollars(from.all)}. All of that drop is COVID-19 money.`,
+    say: `less in federal health center grants in ${to.year} than in ${from.year}, at the ${count(same)} health centers that reported both years: ${bigDollars(to.all)}, down from ${bigDollars(from.all)}. ${COVID} money fell by more than the whole drop.`,
     source: yearsFile,
     calculated: true,
   },
   rest: [
-    { figure: bigDollars(from.covid - to.covid), say: `is the fall in COVID-19 money. That is more than the whole drop of ${bigDollars(from.all - to.all)}, because the base grant went up.`, source: yearsFile, calculated: true },
-    { figure: perPatient(to.base, to.patients), say: `was the base grant for each patient in ${to.year}, against ${perPatient(from.base, from.patients)} in ${from.year}. Neither figure is adjusted for inflation.`, source: yearsFile, calculated: true },
+    { figure: bigDollars(from.covid - to.covid), say: `is the fall in ${COVID} money. The whole drop was smaller, ${bigDollars(from.all - to.all)}, because the base grant went up.`, source: yearsFile, calculated: true },
+    { figure: perPatient(to.base, to.patients), say: `was the base grant for each patient in ${to.year}, against ${perPatient(from.base, from.patients)} in ${from.year}. Prices rose ${dearer} in between, so each of those dollars buys less.`, source: yearsFile, calculated: true },
     { figure: `${count(fewerMorePatients)} of ${count(same)}`, say: `health centers saw more patients in ${to.year} than in ${from.year} and drew fewer grant dollars.`, source: { ...yearsFile, href: `${GRANTS_DATA}centers.csv`, label: 'Reports to HRSA, by health center (centers.csv)' }, calculated: true },
   ],
 };
@@ -165,19 +168,19 @@ const files = GRANT_FILES.map((f) => ({ href: `${GRANTS_DATA}${f.name}`, file: f
     slot="head"
     title="Federal grants to health centers"
     trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: 'Federal grants' }]}
-    why={`Federal grants to health centers have fallen since ${from.year} because one-time COVID-19 money is running out. The base grant that HRSA pays every year held at about the same dollars for each patient, before inflation.`}
+    why={`HRSA’s grants to health centers have fallen since ${from.year} because one-time ${COVID} money is running out. The base grant, which includes the supplements HRSA adds to it, was about the same for each patient in ${to.year} as in ${from.year}, while prices rose ${dearer}.`}
     reader="Health center managers and board members, and anyone who reports or works on their funding,"
     use="use this page to find a health center’s five years, see its state, and see what changed across the country, as reported to HRSA."
     updated={day}
     source={{ href: books[String(last.year)]!.url, label: `HRSA’s health center reports for ${last.year} (Excel file)` }}
     lead={lead}
   >
-    <KActions slot="next" actions={[{ href: '#find', label: 'Find your health center', kind: 'ghost' }, { href: '#law', label: 'What the law says now', kind: 'ghost' }]} />
+    <KActions slot="next" actions={[{ href: '#find', label: 'Find your health center', kind: 'ghost' }, { href: '#law', label: 'The law behind the money', kind: 'ghost' }]} />
   </KHead>
 
   <KSplit id="find" label="Pick a state" title="Find your health center">
     <Fragment slot="say">
-      <p>Open a state and find the health center in its list. Its row gives the base grant, the COVID-19 money, all health center grants, patients and dollars for each patient, for every year it reported.</p>
+      <p>Open a state and find the health center in its list. Its row gives the base grant, the {COVID} money, all health center grants, patients and dollars for each patient, for every year it reported.</p>
       <p>Not sure of the state? Look in <a href={`${RECORDS_PATH}#by-name`}>the list by name</a>. Each report there links back to its row here.</p>
     </Fragment>
     <KNoted>
@@ -186,7 +189,7 @@ const files = GRANT_FILES.map((f) => ({ href: `${GRANTS_DATA}${f.name}`, file: f
     </KNoted>
   </KSplit>
 
-  <KSection id="years" title="Year by year" point={`The base grant stayed between ${bigDollars(Math.min(...years.map((y) => y.base)))} and ${bigDollars(Math.max(...years.map((y) => y.base)))} a year. The COVID-19 money peaked in ${from.year} and has fallen every year since.`}>
+  <KSection id="years" title="Year by year" point={`The base grant stayed between ${bigDollars(Math.min(...years.map((y) => y.base)))} and ${bigDollars(Math.max(...years.map((y) => y.base)))} a year. The ${COVID} money peaked in ${from.year} and has fallen every year since.`}>
     <KMultiples
       id="years-chart"
       label="Grants drawn each year, all health centers together"
@@ -210,6 +213,9 @@ const files = GRANT_FILES.map((f) => ({ href: `${GRANTS_DATA}${f.name}`, file: f
       rows={yearRows}
       source={yearsFile}
     />
+    <div class="k-prose">
+      <p>All grants also holds capital grants, which have no column here. They are in <a href={yearsFile.href}>years.csv</a>.</p>
+    </div>
   </KSection>
 
   <KSection
@@ -231,9 +237,10 @@ const files = GRANT_FILES.map((f) => ({ href: `${GRANTS_DATA}${f.name}`, file: f
       source={yearsFile}
     />
     <div class="k-prose">
-      <p>Two more titles changed a little. The line for all grants gained one word and still adds the same three lines. The COVID-19 line kept its name, but the programs under it changed as they opened and closed, so read its fall as the end of those programs together.</p>
-      <p>{from.year} is the starting year because it had the most COVID-19 money. Starting from {first.year} gives a smaller drop: {change(early.from.all, early.to.all).replace('−', '')}, at {count(early.from.centers)} health centers.</p>
-      <p>The COVID-19 money was not a yearly grant. In {from.year}, {bigDollars(from.arp)} of the {bigDollars(from.covid)} came from the American Rescue Plan Act. That law set aside one sum of $7,600,000,000 for health centers in 2021, to use until it was spent (<a href="https://www.govinfo.gov/content/pkg/PLAW-117publ2/html/PLAW-117publ2.htm">Public Law 117-2, section 2601</a>).</p>
+      <p>These are totals for the whole country. The base grant itself was smaller in {to.year} at {count(baseSmaller)} of the {count(same)} health centers, and the base grant for each patient was smaller at {count(baseEachSmaller)}.</p>
+      <p>Two more titles changed a little. The line for all grants gained one word and still adds the same three lines. The {COVID} line kept its name, but the lines it adds up changed as programs opened and closed, so read its fall as the end of those programs together.</p>
+      <p>{from.year} is the starting year because it had the most {COVID} money. Starting from {first.year} gives a smaller drop: {change(early.from.all, early.to.all).replace('−', '')}, at {count(early.from.centers)} health centers.</p>
+      <p>The {COVID} money was not a yearly grant. In {from.year}, {bigDollars(from.arp)} of the {bigDollars(from.covid)} came from the American Rescue Plan Act. That law set aside one sum of $7,600,000,000 for health centers and similar clinics in 2021, to use until it was spent (<a href="https://www.govinfo.gov/content/pkg/PLAW-117publ2/html/PLAW-117publ2.htm">Public Law 117-2, section 2601(a)</a>).</p>
     </div>
   </KSection>
 
@@ -257,13 +264,14 @@ const files = GRANT_FILES.map((f) => ({ href: `${GRANTS_DATA}${f.name}`, file: f
     />
   </KSection>
 
-  <KSection id="law" title="What the law says now" point="Two sources pay these grants: HRSA’s yearly budget and the Community Health Center Fund. The fund’s money comes with an end date, and Congress has to extend it.">
+  <KSection id="law" title={`What the law said on ${now.checked}`} point="Two sources pay these grants: HRSA’s yearly budget and the Community Health Center Fund. The fund’s money comes with an end date, and Congress has to extend it.">
     <div class="k-prose">
       {now.passed && <p><strong>{now.passed}</strong></p>}
       {now.old && <p><strong>{now.old}</strong></p>}
-      <p>{now.law} Read <a href={law.law.text_url}>the law’s text ({law.law.bill}, {law.law.section})</a> and <a href={law.law.signed_url}>the notice of its signing</a>.</p>
-      {law.pending && <p>{now.pending} Read <a href={law.pending.text_url}>its text ({law.pending.section})</a> and <a href={law.pending.status_url}>its official record</a>.</p>}
-      <p>{now.sources} Read <a href={law.sources.url}>that law</a>.</p>
+      <p>{now.law} {now.budget} Read <a href={law.law.text_url}>the law’s text ({law.law.bill}, {law.law.section})</a>, <a href={law.law.signed_url}>the notice of its signing</a> and <a href={law.budget.url}>the budget it extends ({law.budget.section})</a>.</p>
+      {law.pending && <p>{now.pending} <a href={law.pending.status_url}>Its official record</a> shows where it stands, and <a href={law.pending.text_url}>its text is in the Congressional Record ({law.pending.section})</a>.</p>}
+      <p>{now.sources} Read <a href={law.sources.url}>that law ({law.sources.section})</a>.</p>
+      <p>{now.later}</p>
     </div>
   </KSection>
 
@@ -271,9 +279,10 @@ const files = GRANT_FILES.map((f) => ({ href: `${GRANTS_DATA}${f.name}`, file: f
     <div class="k-prose">
       <ul>
         <li>Whether a health center is short of money. Grants are one part of its income. Its full report also has what patients and insurers paid.</li>
+        <li>Every federal dollar. These are the health center grants from HRSA’s Bureau of Primary Health Care. Other federal grants, such as Ryan White Part C, are on another line of the same report ({CELLS.other.table}, line 5): {bigDollars(to.other)} in {to.year} at the health centers compared here.</li>
         <li>How much a health center was awarded. HRSA asks for the cash drawn during the calendar year, and money awarded in one year can be drawn in a later one (<a href={MANUAL}>HRSA’s 2025 reporting manual</a>, instructions for Table 9E).</li>
         <li>How much of a grant came from the fund with the end date. HRSA’s tables do not say.</li>
-        <li>What a dollar still buys. No amount is adjusted for inflation.</li>
+        <li>What a dollar still buys. No amount is adjusted for inflation. By the government’s consumer price index, prices rose {prices.steps.map((s, i) => <>{i === 0 ? '' : i === prices.steps.length - 1 ? ' and ' : ', '}<a href={s.url}>{s.percent}%{i === 0 ? ` from ${s.from}` : ''} to {s.to}</a></>)}, as the yearly poverty guideline notices of the Department of Health and Human Services state it.</li>
         <li>What the base grant pays for. The line also holds the supplements HRSA adds to it, such as money for behavioral health or HIV prevention.</li>
         <li>Who spent it. A health center that passes grant money on to a partner reports the full amount.</li>
         <li>Anything about clinics with no health center grant. Only health centers with one report these lines.</li>
@@ -294,8 +303,9 @@ const files = GRANT_FILES.map((f) => ({ href: `${GRANTS_DATA}${f.name}`, file: f
       source={{ href: '/data/health-centers/records/lines.csv', label: 'Lines and columns of the report (lines.csv)', date: `copied ${day}` }}
     />
     <div class="k-prose">
-      <p>{count(onlyOne)} health centers reported in only one of the two years compared. HRSA’s files do not say why, and the comparison leaves them out.</p>
-      <p>A dash in HRSA’s files means the health center made no entry. It shows here as No entry and adds nothing to a total. HRSA’s files write {count(notes.short)} round amounts in a short form, such as 1e+05 for $100,000. They are written out here, and in each case the parts add up to the total on the same report.</p>
+      <p>ClinX matches health centers by the number HRSA gives each one. {count(onlyOne)} health centers reported in only one of the two years, and the comparison leaves them out. HRSA’s files do not say why. Some may have closed, joined another health center or taken a new number. If one joined another, its later grants and patients count with the other.</p>
+      <p>Counting every report instead gives nearly the same result: {change(every.from.all, every.to.all).replace('−', '')} less in all grants, and a base grant of {perPatient(every.from.base, every.from.patients)} for each patient in {from.year} and {perPatient(every.to.base, every.to.patients)} in {to.year}.</p>
+      <p>A dash in HRSA’s files means the health center made no entry. It shows here as No entry and adds nothing to a total. HRSA’s files write {count(notes.short)} round amounts on these lines in a short form, such as 1e+05 for $100,000. They are written out here, and in each case the parts add up to the total on the same report.</p>
       <p>Later years may not split this way. In June 2026 HRSA proposed to drop the separate lines and keep only the total (<a href="https://www.govinfo.gov/content/pkg/FR-2026-06-16/html/2026-12046.htm">91 FR 36146</a>).</p>
     </div>
   </KSection>
@@ -313,7 +323,7 @@ const files = GRANT_FILES.map((f) => ({ href: `${GRANTS_DATA}${f.name}`, file: f
           { href: '#years', label: 'Year by year' },
           { href: '#same', label: 'The same health centers' },
           { href: '#states', label: 'State by state' },
-          { href: '#law', label: 'What the law says now' },
+          { href: '#law', label: `What the law said on ${now.checked}` },
           { href: '#limits', label: 'What it cannot tell you' },
           { href: '#how', label: 'How we counted' },
           { href: '#files', label: 'Downloads' },

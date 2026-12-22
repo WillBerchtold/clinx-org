@@ -3,20 +3,20 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { parseCsv } from '../src/lib/csv';
-import { GRANT_FILES, bigDollars, change, comparedYears, grantCenters, grantFile, grantStates, grantYears, headline, perPatient, readCell, samePair, titlesOf } from '../src/lib/hc-grants';
+import { COVID, GRANT_FILES, bigDollars, change, changeFrom, comparedYears, grantCenters, grantFile, grantStates, grantYears, headline, perPatient, pricesBetween, readCell, samePair, titlesOf } from '../src/lib/hc-grants';
 import { nationalPatients } from '../src/lib/hc-national';
 
 // The second count. It shares no code with the loader: it reads every health center's file itself, finds the
 // cells by HRSA's line numbers without regard to case, and adds them up year by year.
 const dir = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'data', 'health-centers', 'records', 'centers');
-type Row = { key: string; year: number; g: number; k: number; q: number; arp: number; all: number; patients: number };
+type Row = { key: string; year: number; g: number; k: number; q: number; arp: number; all: number; other: number; five: number; patients: number };
 const again: Row[] = [];
 for (const name of readdirSync(dir).filter((f) => f.endsWith('.json'))) {
   const doc = JSON.parse(readFileSync(join(dir, name), 'utf8')) as { key: string; years: Record<string, { values: Record<string, string> }> };
   for (const [year, report] of Object.entries(doc.years)) {
     const cells = new Map(Object.entries(report.values).map(([id, v]) => [id.toUpperCase(), v]));
     const n = (id: string): number => (cells.get(id) === '-' ? 0 : Number(cells.get(id)));
-    again.push({ key: doc.key, year: Number(year), g: n('T9E_L1G_CA'), k: n('T9E_L1K_CA'), q: n('T9E_L1Q_CA'), arp: n('T9E_L1O_CA'), all: n('T9E_L1_CA'), patients: n('T3B_L8_CD') });
+    again.push({ key: doc.key, year: Number(year), g: n('T9E_L1G_CA'), k: n('T9E_L1K_CA'), q: n('T9E_L1Q_CA'), arp: n('T9E_L1O_CA'), all: n('T9E_L1_CA'), other: ['T9E_L2_CA', 'T9E_L3_CA', 'T9E_L3A_CA', 'T9E_L3B_CA'].reduce((t, id) => t + (cells.has(id) ? n(id) : 0), 0), five: n('T9E_L5_CA'), patients: n('T3B_L8_CD') });
   }
 }
 const sum = (rows: readonly Row[], of: (r: Row) => number): number => rows.reduce((t, r) => t + of(r), 0);
@@ -30,6 +30,10 @@ describe('the yearly totals', () => {
       expect([t.centers, t.base, t.capital, t.covid, t.arp, t.all, t.patients], String(t.year)).toEqual([rows.length, sum(rows, (r) => r.g), sum(rows, (r) => r.k), sum(rows, (r) => r.q), sum(rows, (r) => r.arp), sum(rows, (r) => r.all), sum(rows, (r) => r.patients)]);
       expect(t.base + t.capital + t.covid).toBe(t.all);
     }
+  });
+  it('hold other federal grants, line 5, which a second count gets from the lines under it', () => {
+    for (const r of again) expect(r.other, `${r.key} ${r.year}`).toBe(r.five);
+    for (const t of grantYears()) expect(t.other, String(t.year)).toBe(sum(again.filter((r) => r.year === t.year), (r) => r.other));
   });
   it('count the same health centers and patients as the national page of the section', () => {
     expect(grantYears().map((t) => [t.year, t.centers, t.patients])).toEqual(nationalPatients().map((t) => [t.year, t.centers, t.patients]));
@@ -47,19 +51,46 @@ describe('the two years compared', () => {
     expect(from).toBe(years[covid.indexOf(Math.max(...covid))]);
   });
   it('hold only the health centers that reported in both, and match the second count', () => {
-    const { pair, fewer, fewerMorePatients } = headline();
+    const { pair, fewer, fewerMorePatients, baseSmaller, baseEachSmaller } = headline();
     const old = both.map((r) => before.get(r.key)!);
     expect(pair.centers.length).toBe(both.length);
     for (const [t, rows] of [[pair.from, old], [pair.to, both]] as const) {
-      expect([t.base, t.capital, t.covid, t.arp, t.all, t.patients]).toEqual([sum(rows, (r) => r.g), sum(rows, (r) => r.k), sum(rows, (r) => r.q), sum(rows, (r) => r.arp), sum(rows, (r) => r.all), sum(rows, (r) => r.patients)]);
+      expect([t.base, t.capital, t.covid, t.arp, t.all, t.other, t.patients]).toEqual([sum(rows, (r) => r.g), sum(rows, (r) => r.k), sum(rows, (r) => r.q), sum(rows, (r) => r.arp), sum(rows, (r) => r.all), sum(rows, (r) => r.other), sum(rows, (r) => r.patients)]);
     }
     const less = both.filter((r) => r.all < before.get(r.key)!.all);
     expect(fewer).toBe(less.length);
     expect(fewerMorePatients).toBe(less.filter((r) => r.patients > before.get(r.key)!.patients).length);
+    expect(baseSmaller).toBe(both.filter((r) => r.g < before.get(r.key)!.g).length);
+    expect(baseEachSmaller).toBe(both.filter((r) => r.g / r.patients < before.get(r.key)!.g / before.get(r.key)!.patients).length);
+  });
+  it('are beside the totals of every report, from the second count too', () => {
+    const { every } = headline();
+    for (const t of [every.from, every.to]) {
+      const rows = again.filter((r) => r.year === t.year);
+      expect([t.centers, t.base, t.all, t.patients]).toEqual([rows.length, sum(rows, (r) => r.g), sum(rows, (r) => r.all), sum(rows, (r) => r.patients)]);
+    }
   });
   it('add up over the states and territories to the same totals', () => {
     const { pair } = headline();
     for (const side of ['from', 'to'] as const) for (const k of ['centers', 'base', 'capital', 'covid', 'all', 'patients'] as const) expect(grantStates().reduce((t, s) => t + s.pair[side][k], 0), `${side} ${k}`).toBe(pair[side][k]);
+  });
+});
+
+describe('prices', () => {
+  it('rose by the yearly steps multiplied together, each from an HHS notice', () => {
+    const { from, to } = comparedYears();
+    const { steps, percent } = headline().prices;
+    expect(steps.map((s) => s.to)).toEqual(years.filter((y) => y > from && y <= to));
+    for (const s of steps) expect(s.url).toMatch(/^https:\/\/www\.govinfo\.gov\/content\/pkg\/FR-/);
+    let level = 1;
+    for (const s of steps) level += (level * Number(s.percent)) / 100;
+    expect(percent).toBeCloseTo((level - 1) * 100, 8);
+  });
+  it('stop the build when a year has no step', () => {
+    const step = (a: number) => ({ from: a, to: a + 1, percent: '10', url: 'x' });
+    expect(pricesBetween(2001, 2003, [step(2001), step(2002)]).percent).toBeCloseTo(21, 8);
+    expect(() => pricesBetween(2001, 2003, [step(2001)])).toThrow();
+    expect(() => pricesBetween(2001, 2003, [step(2001), step(2001)])).toThrow();
   });
 });
 
@@ -122,6 +153,10 @@ describe('the figures as written', () => {
     expect(change(1000, 1087)).toBe('+8.7%');
     expect(change(1000, 1000)).toBe('0.0%');
     expect(change(0, 5)).toBe('No amount to compare');
+    expect(changeFrom(1000, 690)).toBe('down 31.0% from');
+    expect(changeFrom(1000, 1087)).toBe('up 8.7% from');
+    expect(() => changeFrom(0, 5)).toThrow();
+    expect(COVID.replace('\u2011', '-')).toBe('COVID-19');
     expect(samePair([], 2022, 2025).centers).toEqual([]);
   });
 });

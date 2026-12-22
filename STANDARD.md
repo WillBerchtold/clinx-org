@@ -113,7 +113,7 @@ Parts are in `src/components/kit/`, styles in `src/styles/kit.css`, types and he
 
 A rule goes in the narrowest sheet that serves it. The kit's sheets hold what every page with that part
 needs. A rule for one page, or for a few, goes in a sheet only those pages import, named for what it
-styles: `hc-records-find.css` holds the records list's finder, `cleaner-copy-chooser.css` Cleaner Copy's
+styles: `file-check.css` holds File Check's steps, `cleaner-copy-chooser.css` Cleaner Copy's
 file step. A change to a sheet many pages load changes the look of each of those pages, though most of
 them need nothing new.
 

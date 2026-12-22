@@ -1,16 +1,28 @@
 ---
-import '../../styles/home.css';
-import '../../styles/scorecard.css';
-import '../../styles/hc-records.css';
-import '../../styles/hc-records-find.css';
-import Base from '../../layouts/Base.astro';
-import OnPage from '../OnPage.astro';
-import PageHead from '../PageHead.astro';
-import StateMap from '../StateMap.astro';
+/**
+ * The front page of the health center records: find a health center by its name or city, or open a
+ * state's list from the map.
+ *
+ * In plain words: every health center whose yearly reports to HRSA are on ClinX is in one list, A to Z.
+ * The list stays closed until it is opened or searched. The map leads to the list of each state and
+ * territory, and the same places are under it as a table. Nothing is ranked.
+ */
+import KPage from '../kit/KPage.astro';
+import KHead from '../kit/KHead.astro';
+import KSection from '../kit/KSection.astro';
+import KFilter from '../kit/KFilter.astro';
+import KMore from '../kit/KMore.astro';
+import KMoreList from '../kit/KMoreList.astro';
+import KTable from '../kit/KTable.astro';
+import KNoted from '../kit/KNoted.astro';
+import KAtlasMap from '../kit/KAtlasMap.astro';
+import KDownloads from '../kit/KDownloads.astro';
+import KSideNav from '../kit/KSideNav.astro';
+import { AREAS_PATH } from '../../lib/hc-areas';
+import { FUNDING_HOME } from '../../lib/hc-funding';
 import {
   DOWNLOADS,
   RECORDS_PATH,
-  centersWord,
   coverageRows,
   formatDay,
   listByName,
@@ -19,254 +31,193 @@ import {
   listWords,
   megabytes,
   nextStates,
+  placeName,
   placesWords,
-  recordsCards,
   recordsSource,
-  recordsTile,
   refreshDay,
   statePath,
 } from '../../lib/hc-records';
+import { recordsMapCards, recordsMapKey, recordsMapSvg } from '../../lib/hc-records-map';
+import { centersFile, coverageFile, linesFile } from '../../lib/kit-records';
 import { HC_HOME, HC_NAME, numberWord, numberWordCap } from '../../lib/site';
-import { MAP_PLACES, stateMapSvg } from '../../lib/state-map';
 
-/**
- * The list of the health centers whose Uniform Data System reports ClinX shows, and where they are.
- *
- * In plain words: a map shows which states and territories have reports here, with the number of health
- * centers HRSA's latest file lists in each. A tile leads to the page of that place, which lists its health
- * centers. The same places are under the map as a list, for a reader who would sooner read than point.
- * Then every health center is listed A to Z by name, closed until it is opened, with a search box that
- * narrows it. Nothing is ranked.
- */
 const source = recordsSource();
 const rows = listRows();
 const groups = listByState();
-const byName = listByName();
-const years = source.years;
 const latest = source.latest_year;
-const first = years[0]!;
-const span = `${first} to ${latest}`;
+const span = `${source.years[0]} to ${latest}`;
 const num = (n: number): string => n.toLocaleString('en-US');
 const places = placesWords(groups.map((g) => g.code));
 const total = numberWord(rows.length);
-const workbooks = years.map((y) => ({ year: y, w: source.workbooks[String(y)]! }));
+const book = source.workbooks[String(latest)]!;
+const dayOf = (year: number): string => formatDay(source.workbooks[String(year)]!.retrieved_utc.slice(0, 10));
+const bookSource = { href: book.url, label: `HRSA, Uniform Data System workbook for ${latest}`, date: `retrieved ${dayOf(latest)}` };
 
 // The latest file's count of health centers in every state and territory, and whether its reports are here.
 const inLatest = new Map(coverageRows().filter((c) => c.year === latest).map((c) => [c.state, c]));
-for (const code of inLatest.keys()) if (!MAP_PLACES.some((p) => p.code === code)) throw new Error(`coverage.csv lists ${code}, and the map has no tile for it`);
 const groupOf = new Map(groups.map((g) => [g.code, g]));
 const listedLatest = [...inLatest.values()].reduce((sum, c) => sum + c.healthCenters, 0);
 const shownLatest = [...inLatest.values()].filter((c) => c.covered).reduce((sum, c) => sum + c.healthCenters, 0);
 const earlierOnly = rows.length - shownLatest;
 const reports = rows.reduce((sum, r) => sum + r.years.length, 0);
-// The states being added next: outlined on the map. One whose reports have arrived is no longer "next".
-const next = nextStates();
-const nextNames = MAP_PLACES.filter((p) => next.has(p.code)).map((p) => p.name).sort((a, b) => a.localeCompare(b, 'en'));
-const toCome = inLatest.size - groups.length - next.size;
-// True once every state and territory in HRSA's latest file has its reports here.
 const complete = groups.length === inLatest.size;
+const next = nextStates();
+const nextNames = [...next].map(placeName).sort((a, b) => a.localeCompare(b, 'en'));
 // Health centers that an earlier file lists and the latest file does not.
 const earlierSentence =
   earlierOnly === 0
     ? ''
     : earlierOnly === 1
-      ? ' One more is listed only in the files of earlier years, and has a page for each of those years.'
-      : ` ${numberWordCap(earlierOnly)} more are listed only in the files of earlier years, and each has a page for each of its years.`;
+      ? ' One health center is listed only in the files of earlier years, and has a page for each of those years.'
+      : ` ${numberWordCap(earlierOnly)} health centers are listed only in the files of earlier years, and each has a page for each of its years.`;
 
-const mapSvg = stateMapSvg({
-  id: 'records-map',
-  title: 'Where the health center reports are',
-  desc: `A map of the states and territories as tiles. ${complete ? 'Every tile is a place whose health centers have their reports on ClinX, and leads to the list of that place.' : `A filled tile is a place whose health centers have their reports on ClinX: ${groups.map((g) => g.name).join(', ')}. A filled tile leads to the list of that place.`}${next.size > 0 ? ` An outlined tile is a state whose reports are coming next: ${nextNames.join(', ')}.` : ''}${toCome > 0 ? ` The reports of the other ${toCome} are still to be added.` : ''} The table under the map gives every count.`,
-  tile: (place) => recordsTile(place),
-  territories: true,
-});
-const rest = {
-  kicker: `HRSA's ${latest} file`,
-  name: 'All states and territories',
-  rows: [
-    { label: 'Health centers HRSA lists', values: [num(listedLatest)] },
-    { label: 'Of them, with reports on ClinX', values: [num(shownLatest)] },
-    { label: 'Places with reports on ClinX', values: [`${groups.length} of ${inLatest.size}`] },
-  ],
-  note: complete
-    ? `Every state and territory in HRSA's ${latest} file has its reports here.`
-    : next.size > 0
-      ? 'ClinX is adding the reports state by state. The filled tiles have them now, and the outlined tiles are coming next.'
-      : 'ClinX is adding the reports state by state. The filled tiles have them now.',
-};
-const allPlaces = [...MAP_PLACES].filter((p) => inLatest.has(p.code)).sort((a, b) => a.name.localeCompare(b.name, 'en'));
+const wherePoint = complete
+  ? `HRSA's ${latest} file lists ${num(listedLatest)} health centers in ${inLatest.size} states and territories. ClinX shows the reports of all of them. Select a state or territory to open its list.`
+  : `HRSA's ${latest} file lists ${num(listedLatest)} health centers in ${inLatest.size} states and territories. ClinX shows the reports of ${num(shownLatest)} of them so far, in ${places}. Select a filled state to open its list.${next.size > 0 ? ` Coming next: ${listWords(nextNames)}.` : ''}`;
+const placeRows = [...inLatest.values()]
+  .map((c) => ({ ...c, name: placeName(c.state), group: groupOf.get(c.state) }))
+  .sort((a, b) => a.name.localeCompare(b.name, 'en'))
+  .map((c) => ({
+    place: c.group ? { text: c.name, href: statePath(c.state) } : c.name,
+    listed: num(c.healthCenters),
+    here: c.group ? num(c.group.rows.length) : next.has(c.state) ? 'Coming next' : 'To be added',
+  }));
 
-// The finder comes first, before this list; the list names the parts after it.
-const items = [
-  { id: 'where', label: 'By state or territory' },
-  { id: 'what', label: 'What each page shows' },
-  { id: 'source', label: 'Source' },
+const downloads = [
+  {
+    title: 'The tables on ClinX',
+    note: "Each health center's page links to that health center's file with all its years (JSON).",
+    files: [centersFile(), coverageFile(), linesFile()],
+  },
+  {
+    title: "HRSA's workbooks",
+    note: `One workbook a year, on data.hrsa.gov, each with the day it was retrieved.`,
+    files: [...source.years].reverse().map((year) => {
+      const w = source.workbooks[String(year)]!;
+      return { href: w.url, file: w.file, holds: `Reports for ${year}`, date: dayOf(year), size: megabytes(w.bytes), sha256: w.sha256 };
+    }),
+  },
 ];
 ---
 
-<Base
+<KPage
+  type="directory"
   title="Health center records"
   crumbs={[{ name: HC_NAME, path: HC_HOME }, { name: 'Health center records', path: RECORDS_PATH }]}
   description={`What ${total} federally funded health centers in ${places} reported to HRSA in the Uniform Data System, ${span}, table by table in HRSA's own words, with every value's address in HRSA's workbook.`}
 >
-  <PageHead wide title="Health center records" trail={[{ label: HC_NAME, href: HC_HOME }, { label: 'Records' }]}>
-    <p class="lede">
-      Every federally funded health center reports to HRSA each year in the Uniform Data System: who its patients are, what services it gave, its staff, costs and revenue. HRSA publishes the reports as one large workbook a year. Here each health center has one page for each year, line by line in HRSA's own words, and every value has the address of its cell.
-    </p>
-    <p class="small muted">
-      The reports here are from {places}: {total} health centers, {span}.{!complete && ' More states are being added.'}
-    </p>
-  </PageHead>
+  <KHead
+    slot="head"
+    title="Health center records"
+    trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: 'Records' }]}
+    why="Every federally funded health center reports to HRSA each year in the Uniform Data System: who its patients are, what services it gave, its staff, costs and revenue. Here each health center has one page for each year, line by line in HRSA's own words, and every value has the address of its cell."
+    reader="Health center finance, grants and operations staff, and the state associations that work with health centers,"
+    use={`use this page to open a health center's reports. ClinX has them for ${num(rows.length)} health centers in ${places}, ${span}.`}
+    updated={refreshDay(book.report_last_refreshed)}
+    source={bookSource}
+  />
 
-  <section class="hcr-section hcr-find" aria-labelledby="by-name">
-    <h2 id="by-name">Find a health center</h2>
-    <div class="hcr-find-row">
-      <div class="hcr-filter hcr-filter-one" data-find hidden>
-        <label>
-          Name or city
-          <input type="search" data-find-text autocomplete="off" spellcheck="false" />
-        </label>
-      </div>
-      <a class="hcr-route" href="#where">Or choose a state or territory on the map</a>
+  <KSection id="by-name" title="Find a health center" point="A name opens the latest report of that health center. Each is named as the latest HRSA file that lists it names it.">
+    <div class="k-block" data-open-while-finding>
+      <KFilter list="names-rows" label="Name or city" things="health centers" />
+      <KMoreList>
+        <KMore title="Every health center, A to Z" meta={num(rows.length)}>
+          <KTable
+            id="names"
+            title="Every health center, A to Z"
+            quiet
+            bare
+            columns={[
+              { key: 'name', label: 'Health center' },
+              { key: 'place', label: 'Place', kind: 'words' },
+            ]}
+            rows={listByName().map((r) => ({ name: { text: r.name, href: r.path }, place: `${r.city}, ${r.stateName} (${r.state})` }))}
+            source={{ href: DOWNLOADS.centers, label: 'Health centers listed (health-centers.csv)', date: dayOf(latest) }}
+          />
+        </KMore>
+      </KMoreList>
     </div>
-    <p class="hcr-count" data-find-count aria-live="polite"></p>
+  </KSection>
 
-    <details class="hcr-table hcr-names" data-find-list>
-      <summary>
-        <h3 id="names" data-find-title>Every health center, A to Z</h3>
-        <span class="hcr-sub" data-find-sub>{centersWord(rows.length)}, each with its city and its state or territory</span>
-      </summary>
-      <ul class="hcr-namelist">
-        {
-          byName.map((r) => (
-            <li data-state={r.state.toLowerCase()}>
-              <a href={r.path}>{r.name}</a>
-              <span>
-                {r.city}, {r.stateName}
-              </span>
-            </li>
-          ))
-        }
-      </ul>
-    </details>
-    <div class="hcr-more" data-find-more hidden>
-      <button type="button" class="btn ghost" data-find-next>Show 20 more</button>
-      <button type="button" class="btn ghost" data-find-all>Show all</button>
+  <KSection id="where" title="By state or territory" point={wherePoint}>
+    <KNoted>
+      <KAtlasMap
+        svg={recordsMapSvg('records-map')}
+        legend={recordsMapKey()}
+        rest="Point at a state or territory to see how many health centers it has."
+        cards={recordsMapCards()}
+      />
+      <Fragment slot="note">Source: <a href={bookSource.href}>{bookSource.label}</a>, {bookSource.date}.</Fragment>
+    </KNoted>
+    <KMoreList>
+      <KMore title="The same as a list" meta={`${inLatest.size} states and territories`}>
+        <KTable
+          id="places-table"
+          title="Health centers by state or territory"
+          quiet
+          columns={[
+            { key: 'place', label: 'State or territory' },
+            { key: 'listed', label: `${latest} file`, full: `Health centers in HRSA's ${latest} file` },
+            { key: 'here', label: 'Reports here', full: `Health centers with a report on ClinX for any year from ${span}` },
+          ]}
+          rows={placeRows}
+          source={{ href: DOWNLOADS.coverage, label: 'Health centers by state and year (coverage.csv)', date: dayOf(latest) }}
+        />
+      </KMore>
+    </KMoreList>
+  </KSection>
+
+  <KSection id="what" title="What each page shows">
+    <div class="k-prose">
+      <p>
+        A page is one health center's report for one year. It opens with the health center's total patients and visits, where HRSA published them, each from one cell of the report. Then come the tables of the report in HRSA's order, with HRSA's line and column titles, then the health center's sites and its patients by ZIP code. A year switch near the head of each page opens the other years.
+      </p>
+      <p>
+        A value is printed as HRSA published it. Where HRSA withholds a cell, the cell says so in words, with the reason HRSA gives. For many health centers HRSA withholds whole tables of staffing, cost and revenue, and the page says so above its tables. No health center is ranked or compared with another.
+      </p>
     </div>
-    <p class="small muted" data-find-none hidden>No health center matches. Clear the box to start again.</p>
-    <p class="small muted">
-      All {num(rows.length)} health centers are in one list, A to Z, each as the latest HRSA file that lists it names it. A name opens the latest report of that health center.
-    </p>
-  </section>
+  </KSection>
 
-  <div class="hcr-onpage">
-    <OnPage title="Health center records" items={items} />
-  </div>
-
-  <section class="hcr-section" aria-labelledby="where">
-    <h2 id="where">By state or territory</h2>
-    <p>
-      HRSA's {latest} file lists {num(listedLatest)} health centers in {inLatest.size} states and territories. {complete ? 'ClinX shows the reports of all of them. Select a tile to open the list of that state or territory.' : `ClinX shows the reports of ${num(shownLatest)} of them so far, in ${places}. Select a filled tile to open the list of that state.`}{next.size > 0 && ` Coming next: ${listWords(nextNames)}.`}
-    </p>
-    <StateMap
-      svg={mapSvg}
-      legend={[
-        { tone: 'has' as const, label: 'Reports shown. Select a tile to open its list' },
-        ...(next.size > 0 ? [{ tone: 'next' as const, label: 'Coming next' }] : []),
-        ...(toCome > 0 ? [{ tone: 'none' as const, label: 'To be added' }] : []),
-      ]}
-      rest={rest}
-      cards={recordsCards()}
-    />
-    <details class="hcr-table hcr-places">
-      <summary>
-        <h3 id="places-table">The same as a list</h3>
-        <span class="hcr-sub">{inLatest.size} states and territories, A to Z, each with its count</span>
-      </summary>
-      <div class="table-wrap wide stack hcr-plain">
-        <table role="table">
-          <caption><span>Health centers in HRSA's {latest} file, and where their reports are on ClinX</span></caption>
-          <thead role="rowgroup">
-            <tr role="row">
-              <th role="columnheader" scope="col">State or territory</th>
-              <th role="columnheader" scope="col" class="num">Health centers in HRSA's {latest} file</th>
-              <th role="columnheader" scope="col">Reports on ClinX</th>
-            </tr>
-          </thead>
-          <tbody role="rowgroup">
-            {
-              allPlaces.map((p) => (
-                <tr role="row">
-                  <th role="rowheader" scope="row">{groupOf.has(p.code) ? <a href={statePath(p.code)}>{p.name}</a> : p.name}</th>
-                  <td role="cell" class="num" data-label={`In HRSA's ${latest} file`}>{num(inLatest.get(p.code)!.healthCenters)}</td>
-                  <td role="cell" data-label="Reports on ClinX">
-                    {groupOf.has(p.code) ? `${centersWord(groupOf.get(p.code)!.rows.length)}, ${span}` : next.has(p.code) ? 'Coming next' : 'To be added'}
-                  </td>
-                </tr>
-              ))
-            }
-          </tbody>
-        </table>
-      </div>
-    </details>
-    <ul class="hcr-links">
-      <li><a class="btn ghost" href={DOWNLOADS.coverage}>Health centers by state and year (CSV)</a></li>
-    </ul>
-  </section>
-
-  <section class="hcr-section" aria-labelledby="what">
-    <h2 id="what">What each page shows</h2>
-    <p>
-      A page is one health center's report for one year. It opens with a few cells that HRSA publishes as one cell, each with its table and line. Then come the tables of the report in HRSA's order, with HRSA's line and column titles, then the health center's sites and its patients by ZIP code. A year switch at the head of each page opens the other years.
-    </p>
-    <p>
-      A value is printed as HRSA published it. Where HRSA withholds a cell, the cell says so in words, with the reason HRSA gives. For many health centers HRSA withholds whole tables of staffing, cost and revenue, and the page says that in one sentence where the table is. No health center is ranked or compared with another.
-    </p>
-  </section>
-
-  <section class="hcr-section hcr-source" aria-labelledby="source">
-    <h2 id="source">Source</h2>
-    <p>
-      The reports are HRSA's Uniform Data System workbooks. Counts here are counts of rows in those files on the day each was retrieved. The {latest} file lists {num(shownLatest)} health centers in {places}.{earlierSentence} In all, {num(reports)} reports are shown. HRSA last refreshed the {latest} file on {refreshDay(source.workbooks[String(latest)]!.report_last_refreshed)}.
-    </p>
-    <div class="table-wrap wide stack hcr-plain">
-      <table role="table">
-        <caption><span>The five workbooks, with the day each was retrieved</span></caption>
-        <thead role="rowgroup">
-          <tr role="row">
-            <th role="columnheader" scope="col">Report year</th>
-            <th role="columnheader" scope="col">Workbook on data.hrsa.gov</th>
-            <th role="columnheader" scope="col" class="num">Size</th>
-            <th role="columnheader" scope="col">Retrieved</th>
-            <th role="columnheader" scope="col">SHA-256</th>
-          </tr>
-        </thead>
-        <tbody role="rowgroup">
-          {
-            [...workbooks].reverse().map(({ year, w }) => (
-              <tr role="row">
-                <th role="rowheader" scope="row">{year}</th>
-                <td role="cell" class="hcr-text" data-label="Workbook"><a href={w.url}>{w.file}</a></td>
-                <td role="cell" class="num" data-label="Size">{megabytes(w.bytes)}</td>
-                <td role="cell" data-label="Retrieved">{formatDay(w.retrieved_utc.slice(0, 10))}</td>
-                <td role="cell" class="hcr-text" data-label="SHA-256"><span class="mono">{w.sha256}</span></td>
-              </tr>
-            ))
-          }
-        </tbody>
-      </table>
+  <KSection id="source" title="Source">
+    <div class="k-prose">
+      <p>
+        The reports are HRSA's Uniform Data System workbooks, which HRSA publishes as one large workbook a year. Counts here are counts of rows in those files on the day each was retrieved.{earlierSentence} In all, {num(reports)} reports are shown.
+      </p>
+      <p>{book.reads === 'two_reads' ? 'Two separate programs read every cell of each workbook, and they agreed on every cell.' : 'The workbooks were read by one program.'}</p>
     </div>
-    <p>
-      {source.workbooks[String(latest)]!.reads === 'two_reads' ? 'Two separate programs read every cell of each workbook, and they agreed on every cell.' : 'The workbooks were read by one program.'}
-    </p>
-    <ul class="hcr-links">
-      <li><a class="btn ghost" href={DOWNLOADS.centers}>Health centers listed (CSV)</a></li>
-      <li><a class="btn ghost" href={DOWNLOADS.lines}>Lines and columns of the reports (CSV)</a></li>
-    </ul>
-    <p class="small muted">Each health center's page links to that health center's file with all its years (JSON).</p>
-  </section>
-</Base>
+  </KSection>
+
+  <KDownloads slot="downloads" groups={downloads}>
+    <Fragment slot="note">The tables ClinX put together are free to reuse under CC BY 4.0. The workbooks are HRSA's own files.</Fragment>
+  </KDownloads>
+
+  <KSideNav
+    slot="aside"
+    back={{ href: HC_HOME, label: HC_NAME }}
+    groups={[
+      {
+        label: 'On this page',
+        links: [
+          { href: '#by-name', label: 'Find a health center' },
+          { href: '#where', label: 'By state or territory' },
+          { href: '#what', label: 'What each page shows' },
+          { href: '#source', label: 'Source' },
+          { href: '#downloads', label: 'Downloads' },
+        ],
+      },
+      {
+        label: HC_NAME,
+        links: [
+          { href: RECORDS_PATH, label: 'Records', current: true },
+          { href: FUNDING_HOME, label: 'Funding' },
+          { href: AREAS_PATH, label: 'Shortage areas' },
+          { href: `${HC_HOME}medicare-medicaid/`, label: 'Medicare and Medicaid' },
+        ],
+      },
+    ]}
+  />
+</KPage>
 
 <script>
-  import '../../scripts/find-in-list';
+  import '../../scripts/open-while-finding';
 </script>

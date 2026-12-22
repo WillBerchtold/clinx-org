@@ -166,7 +166,7 @@ describe('where the rule stands', () => {
   });
 
   it('marks every standing that rests on KFF alone', () => {
-    expect(pauseByTracker().map((p) => p.code).sort()).toEqual(['AZ', 'CA', 'CO', 'DC', 'HI', 'KY', 'NH', 'NV', 'OH', 'WV']);
+    expect(pauseByTracker().map((p) => p.code).sort()).toEqual(['AZ', 'CA', 'CO', 'DC', 'HI', 'KY', 'NH', 'NV', 'OH', 'VT', 'WV']);
     for (const s of ruleStatus().states) if (s.group === 'no_pause' || s.group === 'not_required') expect(fromTracker(s), s.state).toBe(true);
   });
 

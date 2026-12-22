@@ -22,6 +22,7 @@ import { COST_REPORT_STATES, MEDICARE_DOWNLOADS, costReportSource, medicaidBySta
 import { recordsSource } from '../../lib/hc-records';
 import { ACCOUNTING_CSV, accountingCsv } from '../../lib/ohio-accounting';
 import { HEALTH_CENTERS_CSV, healthCentersCsv } from '../../lib/ohio-grants';
+import { MONEY_CSV, moneyCsv } from '../../lib/ohio-ways';
 import { ruleStatus } from '../../lib/hc-work-rule';
 import type { Download, DownloadGroup } from '../../lib/kit';
 
@@ -113,8 +114,9 @@ const filingGroups: DownloadGroup[] = [
     title: "Ohio's filers read together",
     id: 'ohio-read-together',
     href: '/scorecard/oh/',
-    note: 'Made by this site from the Ohio workbooks in line_items.csv. The pages “Where did the money go?” and “340B beside the federal grant” say what each column holds.',
+    note: 'Made by this site from the Ohio workbooks in line_items.csv. The pages “Where does the money come in?”, “Where did the money go?” and “340B beside the federal grant” say what each column holds.',
     files: [
+      await ohioFile(MONEY_CSV, moneyCsv(), "Cost and payments at each Ohio filer's own pharmacies, at contract pharmacies and in the clinic for 2025, with what it paid pharmacies and administrators. A row per filer."),
       await ohioFile(ACCOUNTING_CSV, accountingCsv(), "One row for each of Ohio's filers for 2025: what it gave as an accounting, its own words with the cells they are in, and its payments and drug cost."),
       await ohioFile(HEALTH_CENTERS_CSV, healthCentersCsv(), "One row for each of Ohio's health center workbooks for 2025: payments less drug cost, the program costs the center reported, and the grants in the report to HRSA that has the same grant number."),
     ],

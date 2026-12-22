@@ -1322,6 +1322,34 @@
       "text": "use the first question of the health information technology form in the same workbooks, with the patient total. A health center counts under the company it picked from HRSA's list. A name typed after Other counts with a company only if it holds that company's name, or a product name shown beside the company on those pages. Every other name stays as typed. An answer that is not on the list stops the build. ClinX calculates the counts, the shares and the changes, and the page prints the whole rule.",
       "source": "src/lib/hc-systems.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table HIT questions 1, 1a1, 1a2, 1b and 1c; Table 3B line 8 column d)",
       "check": "Questions 1, 1a1, 1a2, 1b and 1c of Table HIT and Table 3B line 8 column d. lineOf() throws on an answer that is not in LINES. The rule is printed on /health-centers/record-systems/ under How names are grouped."
+    },
+    {
+      "id": "C190",
+      "page": "/methods/",
+      "text": "keeps the three drug tables of a workbook apart. A table counts when it gives both an acquisition cost and payments above 0. 25 tables have only a cost, which may mean that nothing was paid or that a cell was left empty, and 10 have only payments. Neither kind is added.",
+      "source": "src/data/dataset/line_items.csv, through src/lib/ohio-ways.ts, filerWays and tablesThat",
+      "check": "tests/ohio-ways.test.ts counts it a second time from the saved cells with ordinary numbers (tests/ohio-recount.ts)."
+    },
+    {
+      "id": "C191",
+      "page": "/methods/",
+      "text": "The contract pharmacy table has a column for sales whose payer is not known, headed Indeterminate. The form's total adds the five payer columns and not this one. ClinX adds it when it holds a cost and payments, the total equals the five payer columns to the cent, and the column does not repeat the total. That is so in 7 workbooks and comes to $28,959,392.10. The other Ohio pages use the total alone.",
+      "source": "src/data/dataset/line_items.csv, through src/lib/ohio-ways.ts, indeterminateLeftOut",
+      "check": "The 7 workbooks are named in tests/ohio-ways.test.ts. tests/ohio-ways.test.ts counts it a second time from the saved cells with ordinary numbers (tests/ohio-recount.ts)."
+    },
+    {
+      "id": "C192",
+      "page": "/methods/",
+      "text": "Fees are the workbook's lines for payments to contract pharmacies and to 340B third-party administrators, set against contract pharmacy payments less drug cost. A filer counts when the first line holds an amount and the drugs left something. For each prescription, the fee is divided by the 340B prescriptions of the contract pharmacy table.",
+      "source": "src/lib/ohio-ways.ts, feeLists and feeSummary; schedule costs and contract_rx_340b in src/data/dataset/line_items.csv",
+      "check": "The rule the 105 filers were counted by. tests/ohio-ways.test.ts counts it a second time from the saved cells with ordinary numbers (tests/ohio-recount.ts)."
+    },
+    {
+      "id": "C193",
+      "page": "/methods/",
+      "text": "The uninsured and commercial columns are compared at filers with 100 prescriptions or more and a drug cost in both. Tables with one ratio in every payer column are left out, and so is the state prison agency, whose patients all stand in the uninsured column. The middle of a list is its median, and the middle half runs from its first quartile to its third.",
+      "source": "src/lib/ohio-ways.ts, besideCommercial and partWay; PRISONS in src/lib/ohio-accounting.ts; payerSplits in src/lib/workbook-split.ts",
+      "check": "The prison agency is oh-2025-std43223: its other payer columns hold no prescriptions. tests/ohio-ways.test.ts counts it a second time from the saved cells with ordinary numbers (tests/ohio-recount.ts)."
     }
   ]
 }

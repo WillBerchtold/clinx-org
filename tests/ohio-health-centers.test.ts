@@ -141,10 +141,10 @@ describe('the download', () => {
 });
 
 describe('the interest ClinX declares', () => {
-  it('is quoted on both pages in the words of the About page', () => {
+  it('is quoted on each page in the words of the About page', () => {
     const plain = (path: string): string => readFileSync(`src/pages/${path}`, 'utf8').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
     const about = plain('about/index.astro');
-    for (const page of ['scorecard/oh/accounting/index.astro', 'scorecard/oh/health-centers/index.astro']) {
+    for (const page of ['scorecard/oh/accounting/index.astro', 'scorecard/oh/health-centers/index.astro', 'scorecard/oh/money/index.astro']) {
       const quote = /its About page: “(Will works at [^”]+)”/.exec(plain(page));
       expect(quote, page).not.toBeNull();
       expect(about).toContain(quote![1]);

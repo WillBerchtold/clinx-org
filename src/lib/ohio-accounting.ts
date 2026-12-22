@@ -265,7 +265,7 @@ export function feeShares(rows: readonly Fees[]) {
 
 // ---- The uninsured column ----
 /** The state prison agency: its patients have no insurance and pay nothing, so its column answers another question. */
-const PRISONS = 'oh-2025-std43223';
+export const PRISONS = 'oh-2025-std43223';
 const MIN_PRESCRIPTIONS = 100n;
 const UNIT = 10n ** BigInt(SUM_SCALE);
 export interface Uninsured {

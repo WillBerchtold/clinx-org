@@ -29,6 +29,7 @@ export const SECTION_ROWS: readonly { href: string; title: string; meta: string;
   { href: '/scorecard/', title: '340B Scorecard', meta: 'The 340B figures each state publishes', keys: 'scorecard|reporting states|state reports' },
   { href: '/laws/', title: 'State laws', meta: 'The 340B laws each state has passed', keys: 'statutes|law' },
   { href: '/scorecard/laws-compared/', title: 'Reporting laws compared', meta: 'What each state reporting law asks for' },
+  { href: '/scorecard/oh/money/', title: 'Where does the money come in?', meta: "Ohio's 340B payments less drug cost, by pharmacy and clinic", keys: 'ohio|contract pharmacy|in-house pharmacy|infusion|dispensing fees|third-party administrator|tpa|uninsured|self-pay' },
   { href: '/scorecard/oh/accounting/', title: 'Where did the money go?', meta: "What Ohio's 340B filers gave as an accounting for 2025", keys: 'ohio|accounting|contract pharmacy fees|uninsured' },
   { href: '/scorecard/oh/health-centers/', title: '340B beside the federal grant', meta: "What 340B left Ohio's health centers, next to their grants", keys: 'ohio|health center|fqhc|section 330|grant' },
   { href: '/bills/', title: 'Bills', meta: 'The 340B bills in Congress and the states', keys: 'legislation|bill' },

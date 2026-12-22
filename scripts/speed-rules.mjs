@@ -122,11 +122,12 @@ export const BUDGETS = {
   '/scorecard/': { kb: 220, requests: 13 }, // main 167 KB, 10 files; this build 176 KB, 12 files
   '/scorecard/*/': { kb: 230, requests: 11 }, // main 184 KB, 7 files; this build 188 KB, 10 files
   '/scorecard/*/accounting/': { kb: 210, requests: 11 }, // 182 KB: a row for each filer with its own words, read with no script
+  '/scorecard/*/money/': { kb: 240, requests: 11 }, // 213 KB: a row for each filer with its three amounts and its fee, read with no script
   '/scorecard/*/*/': { kb: 120, requests: 10 }, // main 93 KB, 7 files; this build 93 KB, 9 files
   '/scorecard/*/*/drugs/': { kb: 1150, requests: 12 }, // before the kit 926 KB, 8 files; on the kit 1048 KB, 11 files: the rows' filter, the sorting and the sum of the rows shown are three small scripts, not one
   '/scorecard/*/drugs/': { kb: 3050, requests: 11 }, // before the kit 2543 KB, 8 files; on the kit 2104 KB, 10 files, for the same reason
   '/search/': { kb: 85, requests: 9 }, // 70 KB: its list of pages, read with no script, grows with every section
-  '/sponsors/': { kb: 20, requests: 8 }, // main 16 KB, 5 files; this build 17 KB, 7 files
+  '/sponsors/': { kb: 24, requests: 8 }, // 20 KB, much of it the site's menu, which gains a line with each new page
   '/terms/': { kb: 30, requests: 8 }, // main 24 KB, 5 files; this build 25 KB, 7 files
   '/tools/': { kb: 30, requests: 8 }, // main 16 KB, 5 files; this build 23 KB, 7 files
   '/tools/*/': { kb: 40, requests: 10 }, // main 33 KB, 8 files; this build 33 KB, 9 files

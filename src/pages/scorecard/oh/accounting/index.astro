@@ -20,7 +20,7 @@ import {
   aboveZero, billions, cents, channelShares, costWithoutPayments, dollars, estimated, estimates, feeShares, fees, filers, heldBy, less, middle, share, sum, uninsured, without, workbooksSource,
   type Filer,
 } from '../../../../lib/ohio-accounting';
-import { ACCOUNTING_PATH } from '../../../../lib/ohio-pages';
+import { ACCOUNTING_PATH, MONEY_PATH } from '../../../../lib/ohio-pages';
 import { formatDollars } from '../../../../lib/workbook';
 import { CHANNELS, scaledToText, sumCells } from '../../../../lib/workbook-totals';
 
@@ -310,7 +310,7 @@ const parts = [
       rows={channelRows}
       source={source}
     >
-      <Fragment slot="note">The same {up.length} filers as in the first table. A way of dispensing that cost more than it brought in is subtracted. For the clinic's drugs, {ownEstimates.ofClinic.shown} of the payments are estimates.{' '}</Fragment>
+      <Fragment slot="note">The same {up.length} filers as in the first table. A way of dispensing that cost more than it brought in is subtracted. For the clinic's drugs, {ownEstimates.ofClinic.shown} of the payments are estimates. <a href={MONEY_PATH}>Where does the money come in?</a> has each filer's three amounts. It leaves out tables with no payments and adds a column the form's total skips, so its shares differ a little.{' '}</Fragment>
     </KTable>
   </KSection>
 
@@ -328,7 +328,7 @@ const parts = [
       source={source}
     >
       <Fragment slot="note">
-        The last column covers the {feeAll.paying} filers that report a payment to pharmacies and had money left to pay it from. {feeAll.more} of them paid pharmacies more than the drugs left. An administrator may also handle a filer's own pharmacy, and the form does not split its fee. Nor does it say whether payments were counted before or after the pharmacy's fee. A fee given in words is not counted.
+        The last column covers the {feeAll.paying} filers that report a payment to pharmacies and had money left to pay it from. {feeAll.more} of them paid pharmacies more than the drugs left. An administrator may also handle a filer's own pharmacy, and the form does not split its fee. Nor does it say whether payments were counted before or after the pharmacy's fee. A fee given in words is not counted. <a href={`${MONEY_PATH}#fees`}>The fees for each prescription</a> are on a page of their own.
       </Fragment>
     </KTable>
   </KSection>
@@ -351,7 +351,7 @@ const parts = [
       </Fragment>
     </KTable>
     <KNoted>
-      <p>The amount is what the filer was paid for the prescription. The form does not say how much of it the patient paid, or what a fee for filling the prescription costs the pharmacy.</p>
+      <p>The amount is what the filer was paid for the prescription. The form does not say how much of it the patient paid, or what a fee for filling the prescription costs the pharmacy. The commercial column pays more partly because its drugs cost more: <a href={`${MONEY_PATH}#uninsured`}>the two columns against drug cost</a>.</p>
     </KNoted>
   </KSection>
 

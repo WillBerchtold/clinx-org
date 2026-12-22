@@ -195,7 +195,7 @@ const HC_DATASETS: Record<HcDatasetGroup['id'], { name: string; alternateName: s
     alternateName: 'ClinX health centers: public records',
     description:
       'What federally funded health centers reported to HRSA in the Uniform Data System, as open files. ' +
-      'One file has a row for each health center and year: its name, address, funding flags and number of sites, as HRSA published them. ' +
+      'One file has a row for each health center and year: its name, address, funding flags and number of rows in HRSA’s list of sites, as HRSA published them. ' +
       'One has a row for each state or territory and year: the number of health centers HRSA’s file lists there, and whether their reports are on ClinX. ' +
       'One has the lines and columns of the reports: HRSA’s table, line and column titles, and the kind of value each holds. ' +
       'Every value is kept as HRSA published it.',

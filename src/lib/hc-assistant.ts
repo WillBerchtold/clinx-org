@@ -73,7 +73,7 @@ export function recordsIndex(): RecordsIndex {
     .sort((a, b) => a.key.localeCompare(b.key, 'en'));
   return {
     about:
-      'The health centers that have a records page on ClinX, one entry for each, in the order of their keys. The name, city, funding types, urban or rural and the number of sites are as HRSA’s file for the health center’s latest year prints them. The key is the health center’s number in HRSA’s Uniform Data System files. Each health center’s own file holds every published value of every year.',
+      'The health centers that have a records page on ClinX, one entry for each, in the order of their keys. The name, city, funding types, urban or rural are as HRSA’s file for the health center’s latest year prints them. The number of sites is the number of rows in HRSA’s list of sites, which can print a site twice. The key is the health center’s number in HRSA’s Uniform Data System files. Each health center’s own file holds every published value of every year.',
     years: [...source.years],
     latest_year: source.latest_year,
     states: [...source.states],

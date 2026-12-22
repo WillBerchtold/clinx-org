@@ -180,7 +180,7 @@ const findHealthCenters = {
         shown: shown.length,
         health_centers: shown,
         held: { health_centers: records.centers.length, states: records.states, years: records.years, latest_year: records.latestYear },
-        source: 'HRSA (Health Resources and Services Administration), Uniform Data System: the workbook HRSA publishes for each year. The name, city, kinds of funding, urban or rural and number of sites are as the latest year\'s workbook prints them.',
+        source: 'HRSA (Health Resources and Services Administration), Uniform Data System: the workbook HRSA publishes for each year. The name, city, kinds of funding, urban or rural are as the latest year\'s workbook prints them. The number of sites is the number of rows in HRSA\'s list of sites, which can print a site twice.',
         ...said({ read_on: book.read_on, hrsa_last_refreshed: book.hrsa_last_refreshed }),
         clinx_page: RECORDS_HOME,
         note: notes.join(' '),

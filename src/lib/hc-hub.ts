@@ -118,7 +118,7 @@ export function fileGroups(): HcFileGroup[] {
       page: RECORDS_PATH,
       day: `HRSA’s latest file was refreshed on ${refreshDay(recordsSource().workbooks[String(recordsSource().latest_year)]!.report_last_refreshed)}`,
       files: [
-        { name: 'health-centers.csv', href: RECORDS_DOWNLOADS.centers, what: 'One row for each health center and year: name, address, funding flags and the number of sites, as HRSA published them', text: recordsFile('health-centers.csv') },
+        { name: 'health-centers.csv', href: RECORDS_DOWNLOADS.centers, what: 'One row for each health center and year: name, address, funding flags and the number of rows in HRSA’s list of sites, as HRSA published them', text: recordsFile('health-centers.csv') },
         { name: 'coverage.csv', href: RECORDS_DOWNLOADS.coverage, what: 'One row for each state or territory and year: the number of health centers HRSA’s file lists there, and whether their reports are on ClinX', text: recordsFile('coverage.csv') },
         { name: 'lines.csv', href: RECORDS_DOWNLOADS.lines, what: 'The lines and columns of the reports: HRSA’s table, line and column titles, and the kind of value each holds', text: recordsFile('lines.csv') },
       ],

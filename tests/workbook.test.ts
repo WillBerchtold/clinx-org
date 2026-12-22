@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { buildWorkbookViews, getDataset, kindOfId, shiftTwoPlaces, type LineItem } from '../src/lib/data';
+import { buildWorkbookViews, getDataset, kindOfId, sayIndeterminateAdded, shiftTwoPlaces, type Discrepancy, type LineItem } from '../src/lib/data';
 import { FORMS, workbookFormSpec } from '../src/lib/forms';
 import { STATE_REGISTRY } from '../src/lib/states';
 import { retrievalDays } from '../src/lib/retrieval-days';
-import { besideCells, formatDollars, formatPercent, roundDecimal, showCell } from '../src/lib/workbook';
-import { chooseWorkbooks, countedWorkbooks, indeterminateInTotal, payerCellsAgree, repeatedFilers, sumCells, CHANNELS, PAYERS } from '../src/lib/workbook-totals';
+import { besideCells, blankOrDash, formatDollars, formatPercent, otherCellText, roundDecimal, showCell, textOf, typedId } from '../src/lib/workbook';
+import { administeredAdded, administeredError, chooseWorkbooks, costBesideTable, countedWorkbooks, indeterminateInTotal, payerCellsAgree, repeatedFilers, sumCells, CHANNELS, PAYERS } from '../src/lib/workbook-totals';
 import filingsCsv from '../src/data/dataset/filings.csv?raw';
 import lineItemsCsv from '../src/data/dataset/line_items.csv?raw';
 import { parseCsv } from '../src/lib/csv';
@@ -355,6 +355,102 @@ describe('the totals of a state of workbooks', () => {
     expect(compared).toBeGreaterThan(500);
     expect(differ).toBeGreaterThanOrEqual(0);
     expect(differ).toBeLessThan(compared);
+  });
+});
+
+describe('what a workbook\'s own cells say', () => {
+  const book = (stem: string) => books.find((b) => b.path === `/scorecard/oh/${stem}/`)!;
+  const LEFT_OUT = 'The Indeterminate cell is not part of the total.';
+
+  // The 25 contract pharmacy tables whose Total cell includes the Indeterminate cell, and the figure that cell holds.
+  const ADDED: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+    cah361302: { contract_acquisition_cost: '157533.86', contract_payments_received: '551442.24', contract_rx_all: '45606', contract_rx_340b: '2621' },
+    ch0516380: { contract_acquisition_cost: '17860.12', contract_payments_received: '36784.44' },
+    ch0537630: { contract_acquisition_cost: '1466128.90', contract_payments_received: '4125534.83', contract_rx_all: '35454', contract_rx_340b: '35454' },
+    ch058470: { contract_acquisition_cost: '1005291.00', contract_payments_received: '2588889.34', contract_rx_all: '3937', contract_rx_340b: '3937' },
+    chc08753: { contract_acquisition_cost: '13246543.28', contract_payments_received: '22447902.59', contract_rx_all: '37152', contract_rx_340b: '37152' },
+    chc11332: { contract_acquisition_cost: '213223.90', contract_payments_received: '523276.99', contract_rx_all: '76489' },
+    chc12886: { contract_acquisition_cost: '1195881.56', contract_payments_received: '3059582.99', contract_rx_all: '3595', contract_rx_340b: '3595' },
+  };
+
+  it('says in each of the 25 notes that this Total cell includes the Indeterminate cell, and what that cell holds', () => {
+    const now = data.discrepancies.filter((d) => /this Total cell includes it\.$/.test(d.note));
+    const wanted = Object.entries(ADDED).flatMap(([stem, tables]) => Object.entries(tables).map(([schedule, held]) => ({ id: book(stem).filing.filingId, rule: `${schedule}.rows=total`, held })));
+    expect(wanted).toHaveLength(25);
+    expect(now).toHaveLength(25);
+    for (const w of wanted) {
+      const d = now.find((x) => x.filingId === w.id && x.rule === w.rule)!;
+      expect(d, `${w.id} ${w.rule}`).toBeDefined();
+      expect(d.note).toContain(`The Indeterminate cell holds ${w.held}, and this Total cell includes it.`);
+      expect(d.note).not.toContain(LEFT_OUT);
+      expect(d.description).toContain("(the template's Total leaves out the Indeterminate column)");
+    }
+    // The two rows left with the old words are true: that filer's Indeterminate cells hold 0.
+    expect(data.discrepancies.filter((d) => d.note.includes(LEFT_OUT)).map((d) => d.filingId)).toEqual([book('ch059880'), book('ch059880')].map((b) => b.filing.filingId));
+  });
+
+  it('leaves a row alone once the dataset has the new words, and a row whose total leaves the column out', () => {
+    const cells = book('chc11332');
+    const d: Discrepancy = data.discrepancies.find((x) => x.filingId === cells.filing.filingId && x.rule === 'contract_payments_received.rows=total')!;
+    expect(sayIndeterminateAdded(d, cells)).toBe(d);
+    const old = { ...d, note: `The total cell holds 1. ${LEFT_OUT}` };
+    expect(sayIndeterminateAdded(old, cells).note).toBe('The total cell holds 1. The Indeterminate cell holds 523276.99, and this Total cell includes it.');
+    expect(sayIndeterminateAdded(old, book('cah36130000'))).toBe(old);
+  });
+
+  it('adds the actual and estimated totals of drugs administered from the same cells the page shows', () => {
+    const sums = { ped363300: '$201,131,389.08', dsh360051: '$121,422,758', dsh360008: '$18,604,434.56', chc2268110: '$12,274,069.73', sch36019700: '$2,569,152', chc11332: '$22,567' };
+    for (const [stem, sum] of Object.entries(sums)) expect(administeredAdded(book(stem)), stem).toBe(sum);
+    const differ = data.discrepancies.filter((d) => d.rule === 'administered_payments_total.total=actual+estimated');
+    expect(differ).toHaveLength(36);
+    // One of them left the cell for actual payments empty, which adds nothing.
+    expect(administeredAdded(book('rrc36047'))).toBe('$8,978,753');
+    for (const d of differ) expect(administeredAdded(books.find((b) => b.filing.filingId === d.filingId)!), d.filingId).toMatch(/^\$[\d,]+(\.\d\d)?$/);
+  });
+
+  it('says so when the Total cell of drugs administered holds an Excel error, in four workbooks', () => {
+    const said = books.filter((b) => administeredError(b) !== '').map((b) => [b.path.split('/').at(-2), /add to (.*)\.$/.exec(administeredError(b))![1]]);
+    expect(Object.fromEntries(said)).toEqual({ cah36131800: '$1,792,011.01', cah36132800: '$5,135,279.99', dsh360068: '$87,251,304', dsh360259: '$11,663,132.40' });
+    expect(administeredError(book('cah36131800'))).toMatch(/^The Total cell for payments on drugs administered holds an error, #VALUE!\. /);
+  });
+
+  it('names an acquisition cost typed beside a table whose own total is 0, in one workbook', () => {
+    expect(books.filter((b) => costBesideTable(b) !== null).map((b) => [b.path.split('/').at(-2), costBesideTable(b)])).toEqual([['fp44130', '$3,073.29']]);
+  });
+
+  it('reads the 340B ID from the two cells for its letters and number when the cell for the whole ID is empty', () => {
+    const id = (stem: string) => typedId(book(stem).cell, spec);
+    expect(id('ch050640')).toBe('CH 50640, in cells D10 and E10');
+    expect(id('tb45801std45801fp45801')).toMatch(/^STD, TB, FP 45801, in cells D10 and E10$/);
+    for (const stem of ['ch051780', 'fp44691', 'fqhcla438']) expect(id(stem), stem).toMatch(/, in cells D10 and E10$/);
+    expect(id('cah361302')).toBe(book('cah361302').cell('identity', 'hrsa_id')!.answerAsFiled);
+    // Four more typed a dash in the cell for the whole ID.
+    expect(books.filter((b) => /in cells? [A-Z]/.test(typedId(b.cell, spec))).map((b) => b.path.split('/').at(-2)).sort()).toEqual(
+      ['ch050640', 'ch051780', 'fp43604', 'fp44691', 'fqhcla438', 'std436247', 'tb43624', 'tb456903', 'tb45801std45801fp45801'],
+    );
+    expect(id('std432152')).toBe('-');
+    expect(typedId(() => undefined, spec)).toBe('The workbook gives none.');
+    expect(books.filter((b) => typedId(b.cell, spec) === 'The workbook gives none.')).toEqual([]);
+  });
+
+  it('shows a dash the filer typed as a dash and an empty cell as blank', () => {
+    expect(blankOrDash(row({ unit: 'none', answerAsFiled: ' - ' }))).toBe('-');
+    expect(blankOrDash(row({ amountAsFiled: '' }))).toBe('blank');
+    expect(blankOrDash(undefined)).toBe('blank');
+    expect(blankOrDash(row({ amountAsFiled: '0' }))).toBeNull();
+    expect(textOf(row({ unit: 'none', answerAsFiled: 'Care coordination' }))).toBe('Care coordination');
+  });
+
+  it('draws a bare number under the uses\' amounts as an amount, and leaves every other cell as stored', () => {
+    const other = (stem: string, cell: string): string => {
+      const b = book(stem);
+      return otherCellText(b.rows.find((r) => r.schedule === spec.otherCells && r.sourceCell === cell)!, b.cell('uses', 'program_1_amount')?.sourceCell);
+    };
+    expect(other('sch36019700', 'D82')).toBe('$391,638.53');
+    expect(['D89', 'D90', 'D91', 'D92'].map((c) => other('ch050560', c))).toEqual(['$182,137.84', '-$101,001', '-$83,398.05', '-$2,231.21']);
+    expect(other('ch050960', 'D79')).toBe('$189,845.39');
+    expect(other('ch052270', 'D14')).toBe('1568970333');
+    expect(other('ch0537630', 'E61')).toBe('7829655.2200000035');
   });
 });
 

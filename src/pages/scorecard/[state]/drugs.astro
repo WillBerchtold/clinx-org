@@ -16,6 +16,7 @@ import { CLAIMS_WORDS, formatAtScale } from '../../../lib/drugs';
 import { filedDrugShown } from '../../../lib/filed-drug-display';
 import { count, type Cell } from '../../../lib/kit';
 import { drawFigure } from '../../../lib/money';
+import { numberWordCap } from '../../../lib/site';
 import { stateName } from '../../../lib/states';
 
 /**
@@ -38,11 +39,14 @@ interface Props {
 
 const { view } = Astro.props;
 const { drug, spec, groups } = view;
-const data = getDataset();
 const state = stateName(view.state);
 const stateHref = `/scorecard/${view.state.toLowerCase()}/`;
 const year = view.reportingYear;
 const filers = view.views;
+// The page's own date: the latest day one of these filings was retrieved.
+const retrieved = formatDate(filers.map((v) => v.filing.retrievedAt).sort().at(-1)!);
+// Rows that name no drug: they stay on their own, and the page says whose they are.
+const noDrugs = filers.filter((v) => v.noDrugs !== null);
 const filerOfId = new Map(filers.map((v) => [v.filing.filingId, v]));
 const filerOf = (r: DrugRow) => filerOfId.get(r.filingId)!;
 const pdf = (r: DrugRow): string => pdfHref(filerOf(r).filing, r.page);
@@ -104,7 +108,7 @@ const lead = {
     calculated: true,
   },
   rest: [
-    { figure: count(view.rowCount), say: `${drug.noun} rows are in the ${filers.length} filings for ${spec.periodWord} ${year}.`, source: { href: '#filers', label: 'The filings' }, calculated: true },
+    { figure: count(view.rowCount), say: `rows are on ${drug.scheduleName} of the ${filers.length} filings for ${spec.periodWord} ${year}.`, source: { href: '#filers', label: 'The filings' }, calculated: true },
     { figure: count(view.fewerThan6), say: `${view.fewerThan6 === 1 ? 'row shows' : 'rows show'} “${CLAIMS_WORDS.fewer_than_6}” for claims.`, source: { href: '/methods/#9-small-claim-counts', label: 'What this means' }, calculated: true },
   ],
 };
@@ -128,10 +132,10 @@ const csvBytes = new TextEncoder().encode(stateDrugCsv(view)).length;
     slot="head"
     title={`${state}: drugs across all filers`}
     trail={[{ label: '340B Scorecard', href: '/scorecard/' }, { label: state, href: stateHref }, { label: 'Drugs' }]}
-    why={`${drug.scheduleName} of each ${state} filing lists drugs, with an amount and a number of claims for each. This page sets the ${count(view.rowCount)} rows of all ${filers.length} filings for calendar year ${year} side by side, by drug code. Every amount as filed links to its page of the filing.`}
+    why={`${drug.scheduleName} of a ${state} filing gives an amount and a number of claims for each of its rows. This page sets the ${count(view.rowCount)} rows of all ${filers.length} filings for calendar year ${year} side by side, by drug code. Every amount as filed links to its page of the filing.`}
     reader="Pharmacists, 340B program staff and people who study drug spending"
     use="use this page to see which filers list a drug, what each reported for it, and how the same drug is named from one filing to the next."
-    updated={formatDate(data.dataDate)}
+    updated={retrieved}
     lead={lead}
   >
     <KActions slot="next" actions={[{ href: '#downloads', label: 'Download the rows', kind: 'ghost' }]} />
@@ -145,7 +149,7 @@ const csvBytes = new TextEncoder().encode(stateDrugCsv(view)).length;
     <KFilter
       list="table-drugs-rows"
       label="Search name, ingredient, labeler, NDC or filer"
-      things="drugs"
+      things="lines"
       radio={{ key: 'filers', label: 'Filers', all: 'All', options: [{ value: 'more', label: 'Two or more' }, { value: 'one', label: 'One' }] }}
     />
     <RowsSum list="table-drugs-rows" scale={2} />
@@ -169,7 +173,7 @@ const csvBytes = new TextEncoder().encode(stateDrugCsv(view)).length;
   </KSection>
 
   <KSection id="how" title="How this page is put together">
-    <p><strong>Grouping.</strong> Rows are put together when each one's NDC cell is filed as one 11-digit code, written as eleven digits or with dashes as 5-4-2. Nothing is guessed. A shorter code is not padded with zeros and a cell that lists several codes is not split{view.aloneCount > 0 && `: those ${count(view.aloneCount)} rows stay on their own, with the cell as filed`}.</p>
+    <p><strong>Grouping.</strong> Rows are put together when each one's NDC cell is filed as one 11-digit code, written as eleven digits or with dashes as 5-4-2. Nothing is guessed. A shorter code is not padded with zeros and a cell that lists several codes is not split{view.aloneCount > 0 && `: those ${count(view.aloneCount)} rows stay on their own, with the cell as filed`}.{noDrugs.map((v) => ` ${numberWordCap(v.rows.length)} of them, on the filing of ${v.entity.nameAsFiled}, ${v.rows.length === 1 ? 'names' : 'name'} no ${drug.noun}.`)}</p>
     <p>
       <strong>Name shown.</strong> Filers write one drug's name in different ways. Where the U.S. Food and Drug Administration's <a href={view.fda.source.page} rel="noopener">National Drug Code Directory</a> lists a code, the name shown is the FDA's, and the line under it gives the listed ingredient, strength, form and labeler (the firm named on the label). The directory, as downloaded on {formatDate(view.fda.source.retrieved)}, lists {count(view.fda.named)} of the {count(view.codeCount)} codes on this page{view.fda.byProduct > 0 && `; for ${count(view.fda.byProduct)} of them it lists the product but not that package`}. {view.fda.kept > 0 && `The directory drops a drug when it leaves the market; for ${count(view.fda.kept)} of the codes it no longer lists, the name is kept as it was last listed, with that day. `}These names are the FDA's. No filer wrote them, and each filer's own wording is kept beside them, in the rows under the drug and in the download. The directory's firms type their listings in different ways, so on this page its capitals, strengths and unit names are written one way (“.5 mg/1” is shown as “0.5 mg”). The download gives every field exactly as the directory lists it.
     </p>
@@ -187,7 +191,7 @@ const csvBytes = new TextEncoder().encode(stateDrugCsv(view)).length;
   <KDownloads
     slot="downloads"
     title="Download"
-    files={[{ href: view.csvPath, file: view.csvName, holds: `All ${count(view.rowCount)} rows, one line per row as filed, with the filer, the page of the filing and a link to it`, size: `${Math.max(1, Math.round(csvBytes / 1024)).toLocaleString('en-US')} KB`, date: formatDate(data.dataDate) }]}
+    files={[{ href: view.csvPath, file: view.csvName, holds: `All ${count(view.rowCount)} rows, one line per row as filed, with the filer, the page of the filing and a link to it`, size: `${Math.max(1, Math.round(csvBytes / 1024)).toLocaleString('en-US')} KB`, date: retrieved }]}
   >
     <Fragment slot="note">
       Two fields are this site's: <code>ndc_11</code>, the code the row is grouped by (blank for a row on its own), and <code>group_name</code>, the name filed most often for that code. Eight fields that begin <code>fda_</code> carry the FDA directory's listing for the code, with the day of the copy that listed it, and are blank when it lists none. Data: CC BY 4.0.

@@ -16,8 +16,8 @@ import { buildWorkbookViews, findDifferences, formatDate, getDataset, type LineI
 import { count, type Cell, type Finding } from '../../../lib/kit';
 import { REPOSITORIES } from '../../../lib/site';
 import { stateName } from '../../../lib/states';
-import { WITHHELD_SENTENCE, besideCells, showCell, typedHtml, type ShownCell } from '../../../lib/workbook';
-import { chooseWorkbooks, indeterminateInTotal } from '../../../lib/workbook-totals';
+import { WITHHELD_SENTENCE, besideCells, blankOrDash, isDash, otherCellText, showCell, textOf, typedHtml, typedId, type ShownCell } from '../../../lib/workbook';
+import { administeredAdded, administeredError, chooseWorkbooks, costBesideTable, indeterminateInTotal } from '../../../lib/workbook-totals';
 
 /**
  * One page for each Ohio workbook, at the address the assistants server also uses (the filing id without its
@@ -56,8 +56,6 @@ const listDate = first.entity.hrsaListDate;
 const source = { href: filing.sourceUrl, label: `${filing.sourceFile}, the ${spec.noun}`, date: `retrieved ${retrieved}` };
 
 const at = (schedule: string, line: string): LineItem | undefined => view.cell(schedule, line);
-const textOf = (r: LineItem | undefined): string => (r ? (r.unit === 'none' ? r.answerAsFiled : r.amountAsFiled) : '');
-const isDash = (t: string): boolean => t.trim() === '' || t.trim() === '-';
 
 // ---- A cell as the page shows it ----
 // A column of figures holds a short word ("N/A") as typed. Longer words are listed whole under the tables, by cell.
@@ -160,14 +158,12 @@ const useWords = (r: LineItem | undefined): Cell => {
   quotedUses.push(r);
   return `Quoted under the table, cell ${r.sourceCell}`;
 };
-const useRows = uses.map((r): Record<string, Cell> => {
-  const shown = showCell(r.amount, 'usd');
-  return {
-    kind: named(r.kind, r.description?.sourceCell),
-    description: isDash(textOf(r.description)) ? 'none' : useWords(r.description),
-    amount: isDash(shown.text) ? 'none' : drawn(shown),
-  };
-});
+const useRows = uses.map((r): Record<string, Cell> => ({
+  kind: named(r.kind, r.description?.sourceCell),
+  description: blankOrDash(r.description) ?? useWords(r.description),
+  amount: blankOrDash(r.amount) ?? drawn(showCell(r.amount, 'usd')),
+}));
+const anyBlank = useRows.some((r) => r['description'] === 'blank' || r['amount'] === 'blank');
 const narrative = at(spec.uses.schedule, spec.uses.narrative);
 const alternative = at(spec.uses.schedule, spec.uses.alternativeNarrative);
 const usesAny = uses.length > 0 || !isDash(textOf(narrative)) || !isDash(textOf(alternative));
@@ -184,13 +180,13 @@ const typedQuoted = typed.filter((t) => oddAmount(t.text));
 
 const npis = view.rows.filter((r) => r.schedule === spec.identity.schedule && r.line.startsWith('npi_')).map((r) => r.answerAsFiled).filter((t) => !isDash(t));
 const typedPeriod = textOf(at(spec.identity.schedule, spec.identity.period));
-const idCell = at(spec.identity.schedule, spec.identity.id);
 // What the filer typed outside the template: in cells no table asks for, and in the cells beside a table of
 // figures. The same words typed in several cells beside the tables are one row.
 const spot = (cell: string): number => { const m = /^([A-Z]+)(\d+)$/.exec(cell); return m ? Number(m[2]) * 1000 + [...m[1]!].reduce((n, l) => n * 26 + l.charCodeAt(0) - 64, 0) : 0; };
 const typedBeside = sections.flatMap(({ section, extra }) => extra.map((b) => ({ ...b, table: TITLES[section.id] ?? section.heading })));
+const uses1 = at(spec.uses.schedule, `${spec.uses.programs[0]!}_amount`);
 const otherCells = [
-  ...view.rows.filter((r) => r.schedule === spec.otherCells).map((r) => ({ cells: [r.sourceCell], sub: '', text: r.answerAsFiled !== '' ? r.answerAsFiled : r.amountAsFiled !== '' ? r.amountAsFiled : r.claimsAsFiled })),
+  ...view.rows.filter((r) => r.schedule === spec.otherCells).map((r) => ({ cells: [r.sourceCell], sub: '', text: otherCellText(r, uses1?.sourceCell) })),
   ...[...new Set(typedBeside.map((b) => b.text))].map((text) => {
     const same = typedBeside.filter((b) => b.text === text);
     return { cells: same.map((b) => b.cell), sub: same.length === 1 ? `${same[0]!.table}: ${same[0]!.short}` : [...new Set(same.map((b) => b.table))].join(', '), text };
@@ -209,6 +205,9 @@ const PAID: Readonly<Record<string, string>> = {
   contract: 'is the Total cell for payments on drugs that contract pharmacies dispensed.',
   administered: 'is the Total cell for payments on drugs administered, for example by infusion or injection.',
 };
+const added = administeredAdded(view);
+const costBeside = costBesideTable(view);
+const errorTotal = administeredError(view);
 /** What a Total cell leaves out or does not agree with. It is said beside the total, so no total stands bare when the workbook's other cells say more. */
 const beside = (schedule: string): string => {
   const left = showCell(at(schedule, 'indeterminate'), 'usd');
@@ -219,7 +218,8 @@ const beside = (schedule: string): string => {
     treated === 'added' ? ` It is the payers' cells plus the Indeterminate column, which holds ${left.text}.` : '',
     treated === 'neither' ? ` The Indeterminate column holds ${left.text}.` : '',
     differs('rows=total') && treated !== 'added' ? " The payers' cells add to a different figure." : '',
-    differs('total=') ? ' The actual and estimated totals add to a different figure.' : '',
+    differs('total=') && added !== null ? ` The actual and estimated totals add to ${added}.` : '',
+    schedule === 'administered_payments_total' && costBeside !== null ? ` Beside that table the filer typed an acquisition cost of ${costBeside}, which no Total cell includes.` : '',
   ].join('');
 };
 const paid = spec.sections.flatMap((section): Finding[] => {
@@ -266,14 +266,14 @@ const amountColumn = { key: 'amount', label: 'Amount' };
     slot="head"
     title={view.title}
     trail={[{ label: '340B Scorecard', href: '/scorecard/' }, { label: state, href: stateHref }, { label: `${filing.reportingYear} ${spec.noun}` }]}
-    why={`${first.kindName !== '' ? first.kindName : 'Covered entity'}, ${state}, ${period}. Everything below is as the ${spec.noun} ${spec.asWord} it, with figures shown to the cent. Each section follows the ${spec.agency}'s template, in its order and words.`}
+    why={`${first.kindName !== '' ? first.kindName : 'Covered entity'}, ${state}, ${period}. Everything below is as the ${spec.noun} ${spec.asWord} it: dollar figures are shown to the cent, counts as ${spec.asWord}. Each section follows the ${spec.agency}'s template, in its order and words.`}
     reader={`Clinic and hospital 340B program staff, and people who follow ${state}'s reporting law,`}
     use={`use this page to read one filer's figures by payer, see what it reports for costs and uses of the money, and check any figure against the cell of the ${spec.noun} it was read from.`}
     updated={retrieved}
     source={{ href: filing.sourceUrl, label: `The ${spec.noun} (Excel)` }}
   />
 
-  <KFindings slot="findings" items={findings} />
+  <KFindings slot="findings" items={findings}>{errorTotal !== '' && <Fragment slot="note">{errorTotal}</Fragment>}</KFindings>
 
   <KNoted slot="lead">
     <KFacts rows={facts} />
@@ -307,7 +307,7 @@ const amountColumn = { key: 'amount', label: 'Amount' };
   }
 
   <KSection id="reading" title="How to read the figures">
-    <p>Figures are shown to the cent. The downloads keep each figure exactly as it is written in the file, and the <a href={cellsHref}>cell file</a> lists the {spec.noun} cell each one was read from.{anyFigures && ' A cell marked “blank” has nothing in it.'}</p>
+    <p>Dollar figures are shown to the cent, counts as {spec.asWord}. The downloads keep each figure exactly as it is written in the file, and the <a href={cellsHref}>cell file</a> lists the {spec.noun} cell each one was read from.{(anyFigures || anyBlank) && ' A cell marked “blank” has nothing in it.'}</p>
     {typedBeside.length > 0 && <p>The filer also typed in cell{typedBeside.length === 1 ? '' : 's'} {cellNames(typedBeside.map((b) => b.cell))}, beside the figures. What {typedBeside.length === 1 ? 'it holds' : 'they hold'} is under <a href="#other-cells">Cells outside the template</a>.</p>}
     {fractionCells && <p>Where the {spec.noun} formats a cell as a percentage it stores a fraction of one, and the page shows it as the {spec.noun}'s cell shows it: 0.25 is 25%. The dataset keeps the stored number.</p>}
     {
@@ -396,7 +396,7 @@ const amountColumn = { key: 'amount', label: 'Amount' };
   <KSection id="identity" title={`The filer in the ${spec.noun}`}>
     <KFacts
       rows={[
-        { label: '340B ID as typed', value: idCell ? idCell.answerAsFiled : 'none' },
+        { label: '340B ID as typed', value: typedId(at, spec) },
         { label: 'NPIs as typed', value: npis.length === 0 ? `The ${spec.noun} lists none.` : npis.join(' · ') },
       ]}
     />
@@ -407,7 +407,7 @@ const amountColumn = { key: 'amount', label: 'Amount' };
       <KSection id="other-cells" title="Cells outside the template" point="The filer typed in cells the template does not ask for. They are listed as found, by cell.">
         <KTable
           id="table-other-cells"
-          title="Text in other cells, as typed"
+          title="What the filer typed in other cells"
           names="code"
           columns={[{ key: 'cell', label: 'Cell' }, { key: 'text', label: 'Text', kind: 'words' }]}
           rows={otherCells.map((r): Record<string, Cell> => ({ cell: { text: cellNames(r.cells), ...(r.sub ? { sub: r.sub } : {}) }, text: typedText(r.text) }))}
@@ -421,7 +421,7 @@ const amountColumn = { key: 'amount', label: 'Amount' };
     differences={differences}
     name={view.title}
     spec={spec}
-    lead={differences.length === 0 ? '' : `This ${spec.noun} has ${differences.length} place${differences.length === 1 ? '' : 's'} where two of its figures differ. Nothing was changed; both figures are kept as ${spec.asWord}.`}
+    lead={differences.length === 0 ? '' : `This ${spec.noun} has ${differences.length} place${differences.length === 1 ? '' : 's'} where two of its figures differ. Nothing was changed; both figures are the ${spec.noun}'s own, shown to the cent.`}
   />
 
   <KDownloads

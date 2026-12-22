@@ -9,7 +9,7 @@
  * belongs shows the words. A cell the small-number rule withholds shows a mark and, in words, why.
  */
 import type { LineItem } from './data';
-import type { WorkbookSection } from './forms';
+import type { WorkbookFormSpec, WorkbookSection } from './forms';
 import { shiftTwoPlaces } from './data';
 import { drawFigure } from './money';
 
@@ -173,3 +173,36 @@ export const typedHtml = (text: string): string =>
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/\s*\n\s*/g, '<br>');
+
+/** The words a filer typed in a row's cell: an answer, or an amount as stored. */
+export const textOf = (row: LineItem | undefined): string => (row ? (row.unit === 'none' ? row.answerAsFiled : row.amountAsFiled) : '');
+
+/** Whether a cell is empty or holds only the dash the template puts in it. */
+export const isDash = (text: string): boolean => text.trim() === '' || text.trim() === '-';
+
+/** What a cell with nothing to read holds: nothing ("blank"), or the dash that is in it. Null for a cell that holds something. */
+export const blankOrDash = (row: LineItem | undefined): string | null => (textOf(row).trim() === '' ? 'blank' : isDash(textOf(row)) ? '-' : null);
+
+/**
+ * The 340B ID as the filer typed it. The template asks for it whole in one cell and again as letters and a number
+ * in two; some filers filled in only the two, and then the page names those cells. Dashes in all three stay a dash.
+ */
+export function typedId(cell: (schedule: string, line: string) => LineItem | undefined, spec: Pick<WorkbookFormSpec, 'identity' | 'noun'>): string {
+  const { schedule, id, prefix, number } = spec.identity;
+  const whole = cell(schedule, id);
+  if (whole && !isDash(textOf(whole))) return whole.answerAsFiled;
+  const parts = [cell(schedule, prefix), cell(schedule, number)].filter((r): r is LineItem => !isDash(textOf(r)));
+  if (parts.length === 0) return textOf(whole).trim() || `The ${spec.noun} gives none.`;
+  return `${parts.map((r) => textOf(r).trim()).join(' ')}, in cell${parts.length === 1 ? '' : 's'} ${parts.map((r) => r.sourceCell).join(' and ')}`;
+}
+
+/**
+ * What a filer typed in a cell no table asks for. A bare number in the column of the uses' amounts, at or below
+ * their first row, is an amount and is drawn as one; every other cell is as stored (some hold provider numbers).
+ */
+export function otherCellText(row: LineItem, firstAmountCell: string | undefined): string {
+  const text = row.answerAsFiled !== '' ? row.answerAsFiled : row.amountAsFiled !== '' ? row.amountAsFiled : row.claimsAsFiled;
+  const [, column, line] = /^([A-Z]+)(\d+)$/.exec(row.sourceCell) ?? [];
+  const [, amounts, first] = /^([A-Z]+)(\d+)$/.exec(firstAmountCell ?? '') ?? [];
+  return column && column === amounts && Number(line) >= Number(first) ? formatDollars(text) : text;
+}

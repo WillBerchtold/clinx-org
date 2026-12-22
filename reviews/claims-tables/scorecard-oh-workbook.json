@@ -8,15 +8,19 @@
     "/scorecard/oh/cah361307/",
     "/scorecard/oh/dsh360059-and-fqhcla415/",
     "/scorecard/oh/ch0537630/",
-    "/scorecard/oh/fp44130/"
+    "/scorecard/oh/fp44130/",
+    "/scorecard/oh/chc11332/",
+    "/scorecard/oh/ch050640/",
+    "/scorecard/oh/cah36131800/",
+    "/scorecard/oh/sch36019700/"
   ],
   "claims": [
     {
       "id": "C1",
       "page": "/scorecard/oh/cah36130000/",
-      "text": "Everything below is as the workbook stored it, with figures shown to the cent.",
+      "text": "Everything below is as the workbook stored it: dollar figures are shown to the cent, counts as stored.",
       "source": "src/data/dataset/line_items.csv oh-2025-cah36130000; src/lib/workbook.ts showCell",
-      "check": "showCell rounds a stored figure to two decimals for the page; the dataset keeps the stored number."
+      "check": "showCell rounds a stored amount to two decimals for the page and leaves a count as it is; the dataset keeps the stored number."
     },
     {
       "id": "C2",
@@ -49,7 +53,7 @@
     {
       "id": "C6",
       "page": "/scorecard/oh/cah36130000/",
-      "text": "is the Total cell for payments on drugs administered, for example by infusion or injection. The actual and estimated totals add to a different figure.",
+      "text": "is the Total cell for payments on drugs administered, for example by infusion or injection. The actual and estimated totals add to $848,263.36.",
       "source": "src/data/dataset/line_items.csv oh-2025-cah36130000, administered_payments_total, line total; src/data/dataset/discrepancies.csv, rule administered_payments_total.total=actual+estimated",
       "check": "Cell I38 holds 0; cells I36 and I37 add to 848,263.36."
     },
@@ -77,7 +81,7 @@
     {
       "id": "C10",
       "page": "/scorecard/oh/cah36130000/",
-      "text": "Figures are shown to the cent. The downloads keep each figure exactly as it is written in the file, and the cell file lists the workbook cell each one was read from. A cell marked “blank” has nothing in it.",
+      "text": "Dollar figures are shown to the cent, counts as stored. The downloads keep each figure exactly as it is written in the file, and the cell file lists the workbook cell each one was read from. A cell marked “blank” has nothing in it.",
       "source": "src/lib/workbook.ts showCell; the dataset repository’s cell file",
       "check": "Compare a cell file row with the page."
     },
@@ -196,7 +200,7 @@
     {
       "id": "C27",
       "page": "/scorecard/oh/ch0537630/",
-      "text": "is the Total cell for payments on drugs administered, for example by infusion or injection. The actual and estimated totals add to a different figure.",
+      "text": "is the Total cell for payments on drugs administered, for example by infusion or injection. The actual and estimated totals add to $1,954.77.",
       "source": "src/data/dataset/line_items.csv oh-2025-ch0537630, administered_payments_total, line total; src/data/dataset/discrepancies.csv",
       "check": "The Total cell holds 0; the estimated payments total holds 1,954.77."
     },
@@ -217,9 +221,9 @@
     {
       "id": "C30",
       "page": "/scorecard/oh/fp44130/",
-      "text": "is the Total cell for payments on drugs administered, for example by infusion or injection.",
-      "source": "src/data/dataset/line_items.csv oh-2025-fp44130, administered_payments_total, line total",
-      "check": "Cell I38 holds 0."
+      "text": "is the Total cell for payments on drugs administered, for example by infusion or injection. Beside that table the filer typed an acquisition cost of $3,073.29, which no Total cell includes.",
+      "source": "src/data/dataset/line_items.csv oh-2025-fp44130, administered_payments_total, line total; administered_acquisition_cost, lines cell_C and total",
+      "check": "Cell I38 holds 0. Cell C35 holds 3073.29, and that table’s own Total cell holds 0."
     },
     {
       "id": "C31",
@@ -234,6 +238,125 @@
       "text": "The filer typed in cells the template does not ask for. They are listed as found, by cell.",
       "source": "src/data/dataset/line_items.csv oh-2025-fp44130, line cell_*",
       "check": "Each row names its cell."
+    },
+    {
+      "id": "C33",
+      "page": "/scorecard/oh/chc11332/",
+      "text": "in payments received for drugs dispensed in house: the workbook's own Total cell.",
+      "source": "src/data/dataset/line_items.csv oh-2025-chc11332, in_house_payments_received, line total",
+      "check": "Cell H18 holds 0."
+    },
+    {
+      "id": "C34",
+      "page": "/scorecard/oh/chc11332/",
+      "text": "is the Total cell for payments on drugs that contract pharmacies dispensed. It is the payers' cells plus the Indeterminate column, which holds $523,276.99.",
+      "source": "src/data/dataset/line_items.csv oh-2025-chc11332, contract_payments_received; src/lib/workbook-totals.ts indeterminateInTotal",
+      "check": "Cell I27 holds 1,085,913.36: the payer cells add to 562,636.37 and cell H27 holds 523,276.99."
+    },
+    {
+      "id": "C35",
+      "page": "/scorecard/oh/chc11332/",
+      "text": "is the Total cell for payments on drugs administered, for example by infusion or injection. The actual and estimated totals add to $22,567.",
+      "source": "src/data/dataset/line_items.csv oh-2025-chc11332, administered_payments_*, line total",
+      "check": "Cell I38 holds 0; I36 holds 0 and I37 holds 22567."
+    },
+    {
+      "id": "C36",
+      "page": "/scorecard/oh/chc11332/",
+      "text": "The Indeterminate cell holds 213,223.90, and this Total cell includes it.",
+      "source": "src/data/dataset/line_items.csv oh-2025-chc11332, contract_acquisition_cost; tests/workbook.test.ts (25 rows)",
+      "check": "198,949.72 + 213,223.90 = 412,173.62, the Total cell."
+    },
+    {
+      "id": "C37",
+      "page": "/scorecard/oh/chc11332/",
+      "text": "(the template's Total leaves out the Indeterminate column)",
+      "source": "src/data/dataset/METHODS.md, Ohio’s rules",
+      "check": "The template’s own Total adds the five payer cells."
+    },
+    {
+      "id": "C38",
+      "page": "/scorecard/oh/chc11332/",
+      "text": "Nothing was changed; both figures are the workbook's own, shown to the cent.",
+      "source": "src/data/dataset/discrepancies.csv",
+      "check": "Eight rows for oh-2025-chc11332."
+    },
+    {
+      "id": "C39",
+      "page": "/scorecard/oh/ch050640/",
+      "text": "in payments received for drugs dispensed in house: the workbook's own Total cell.",
+      "source": "src/data/dataset/line_items.csv oh-2025-ch050640, in_house_payments_received, line total",
+      "check": "Cell H18 holds 12,708,722.27."
+    },
+    {
+      "id": "C40",
+      "page": "/scorecard/oh/ch050640/",
+      "text": "is the Total cell for payments on drugs that contract pharmacies dispensed.",
+      "source": "src/data/dataset/line_items.csv oh-2025-ch050640, contract_payments_received, line total",
+      "check": "Cell I27 holds 11,276,445.01."
+    },
+    {
+      "id": "C41",
+      "page": "/scorecard/oh/ch050640/",
+      "text": "is the Total cell for payments on drugs administered, for example by infusion or injection.",
+      "source": "src/data/dataset/line_items.csv oh-2025-ch050640, administered_payments_total, line total",
+      "check": "Cell I38 holds 0."
+    },
+    {
+      "id": "C42",
+      "page": "/scorecard/oh/ch050640/",
+      "text": "CH 50640, in cells D10 and E10",
+      "source": "src/data/dataset/line_items.csv oh-2025-ch050640, id_prefix and id_number; src/lib/workbook.ts typedId",
+      "check": "D10 holds CH and E10 holds 50640; the cell for the whole ID is empty."
+    },
+    {
+      "id": "C43",
+      "page": "/scorecard/oh/cah36131800/",
+      "text": "in payments received for drugs dispensed in house: the workbook's own Total cell.",
+      "source": "src/data/dataset/line_items.csv oh-2025-cah36131800, in_house_payments_received, line total",
+      "check": "Cell H18 holds 47,281.06."
+    },
+    {
+      "id": "C44",
+      "page": "/scorecard/oh/cah36131800/",
+      "text": "is the Total cell for payments on drugs that contract pharmacies dispensed.",
+      "source": "src/data/dataset/line_items.csv oh-2025-cah36131800, contract_payments_received, line total",
+      "check": "Cell I27 holds 142,104.59."
+    },
+    {
+      "id": "C45",
+      "page": "/scorecard/oh/cah36131800/",
+      "text": "The Total cell for payments on drugs administered holds an error, #VALUE!. The actual and estimated totals add to $1,792,011.01.",
+      "source": "src/data/dataset/line_items.csv oh-2025-cah36131800, administered_payments_*, line total; src/lib/workbook-totals.ts administeredError",
+      "check": "Cell I38 holds #VALUE!; I36 holds 0 and I37 holds 1,792,011.01."
+    },
+    {
+      "id": "C46",
+      "page": "/scorecard/oh/sch36019700/",
+      "text": "in payments received for drugs dispensed in house: the workbook's own Total cell.",
+      "source": "src/data/dataset/line_items.csv oh-2025-sch36019700, in_house_payments_received, line total",
+      "check": "Cell H18 holds 0."
+    },
+    {
+      "id": "C47",
+      "page": "/scorecard/oh/sch36019700/",
+      "text": "is the Total cell for payments on drugs that contract pharmacies dispensed.",
+      "source": "src/data/dataset/line_items.csv oh-2025-sch36019700, contract_payments_received, line total",
+      "check": "Cell I27 holds 0."
+    },
+    {
+      "id": "C48",
+      "page": "/scorecard/oh/sch36019700/",
+      "text": "is the Total cell for payments on drugs administered, for example by infusion or injection. The actual and estimated totals add to $2,569,152.",
+      "source": "src/data/dataset/line_items.csv oh-2025-sch36019700, administered_payments_*, line total",
+      "check": "Cell I38 holds 0; I36 holds 0 and I37 holds 2569152."
+    },
+    {
+      "id": "C49",
+      "page": "/scorecard/oh/sch36019700/",
+      "text": "$391,638.53",
+      "source": "src/data/dataset/line_items.csv oh-2025-sch36019700, other_cells, D82; src/lib/workbook.ts otherCellText",
+      "check": "Cell D82 holds 391638.53, under the amounts of the uses."
     }
   ]
 }

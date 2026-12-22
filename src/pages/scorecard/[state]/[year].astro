@@ -12,7 +12,7 @@ import ReportDiffs from '../../../components/scorecard/ReportDiffs.astro';
 import ReportQuote from '../../../components/scorecard/ReportQuote.astro';
 import ScorecardSide from '../../../components/scorecard/ScorecardSide.astro';
 import YearPick from '../../../components/scorecard/YearPick.astro';
-import { buildEarlierReportViews, earlierReportViewFor, formatDate, getDataset, pdfHref, type Discrepancy, type LineItem } from '../../../lib/data';
+import { buildEarlierReportViews, earlierReportViewFor, formatDate, getDataset, pdfHref, type LineItem } from '../../../lib/data';
 import { escapeHtml } from '../../../lib/drug-cells';
 import { filedUsd } from '../../../lib/filed-usd';
 import type { Cell, Column, Finding } from '../../../lib/kit';
@@ -55,7 +55,6 @@ const tt = earlier.totalsTable;
 const issued = /,\s*([A-Z][a-z]+ \d{1,2}, \d{4})$/.exec(filing.formRevision)?.[1];
 if (!issued) throw new Error(`${code}: the report's title does not end with its date`);
 
-const owners = new Map<Discrepancy, string | null>(report.differences.map((d) => [d, null]));
 const details = groupings.filter((g) => g.grouping.kind !== 'total');
 const total = groupings.find((g) => g.grouping.kind === 'total')!;
 const shared = entities.filter((e) => e.otherYear).length;
@@ -67,7 +66,7 @@ const figure = (text: string, what: string, page: number): Exclude<Cell, string>
 const entityRows = entities.map((e): Record<string, Cell> => ({
   name: {
     text: e.name,
-    marked: `<span id="${escapeHtml(e.anchor)}"></span>${escapeHtml(e.name)}${e.otherYear ? ` <a class="k-sub" href="${escapeHtml(e.otherYear.href)}">Also named in the ${escapeHtml(e.otherYear.year)} data</a>` : ''}`,
+    marked: `<span id="${escapeHtml(e.anchor)}"></span>${escapeHtml(e.name)}${e.otherYear ? ` <a class="k-sub" href="${escapeHtml(e.otherYear.href)}" aria-label="${escapeHtml(`${e.name}, also named in the ${e.otherYear.year} data`)}">Also named in the ${escapeHtml(e.otherYear.year)} data</a>` : ''}`,
   },
   scope: figure(e.scope.answerAsFiled, `scope for ${e.name}`, e.scope.page),
   net: { ...figure(printed(e.net), `net revenue of ${e.name}`, e.net.page), ...(e.netCents === null ? {} : { value: e.netCents }) },
@@ -119,6 +118,7 @@ const parts = [
     reader={`Clinic and hospital 340B program staff, and people who follow ${name}'s reporting law,`}
     use="use this page to read the figures as the state printed them, and to open the page of the report that any figure comes from."
     updated={formatDate(filing.retrievedAt)}
+    source={{ href: pdf(1), label: 'The report (PDF)' }}
   />
 
   <KFindings slot="findings" items={findings} />
@@ -180,7 +180,6 @@ const parts = [
         differences={report.differences}
         name={name}
         spec={spec}
-        owners={owners}
         lead={`${numberWordCap(report.differences.length)} places where two figures of the report differ. Nothing was changed; both figures are kept as ${spec.asWord}. All are about the statewide totals.`}
       />
     )
@@ -206,7 +205,7 @@ const parts = [
     asFiled
     files={[{ href: pdf(1), file: filing.sourceFile, holds: `Open the report on the ${spec.publisher}`, date: formatDate(filing.retrievedAt), sha256: filing.pdfSha256 }]}
   >
-    <Fragment slot="note">The link opens the state's own file at the agency.{' '}</Fragment>
+    <Fragment slot="note">The link opens the state's own file at the agency; the date is the day it was retrieved.{' '}</Fragment>
   </KDownloads>
 
   <ScorecardSide slot="aside" code={code} parts={parts} current={`${stateHref}${year}/`} />

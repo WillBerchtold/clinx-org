@@ -19,6 +19,7 @@ import ScorecardSide from '../../../components/scorecard/ScorecardSide.astro';
 import { stateName } from '../../../lib/states';
 import {
   CATEGORY_LABEL,
+  LARGEST_COUNT,
   buildEarlierReportViews,
   buildViews,
   compareNames,
@@ -36,6 +37,7 @@ import {
 import { drawFigure, drawFiguresInText, formatPercentMicro, parseCents } from '../../../lib/money';
 import { count, usd, type Cell, type Finding } from '../../../lib/kit';
 import { filedDrugShown } from '../../../lib/filed-drug-display';
+import { numberWord } from '../../../lib/site';
 
 /**
  * One filing: a Rhode Island form with its schedules, or a Vermont report of one page. The figures stand as
@@ -116,6 +118,13 @@ const schedLabel: Record<string, string> = { D: 'Schedule D, contract pharmacy',
 
 // The drug schedule, when the form has one: a section here and a page of its own.
 const drugView = drugViewFor(data, id);
+const noDrugs = drugView?.noDrugs ?? null;
+const drugPoint = !drugView
+  ? ''
+  : noDrugs
+    ? `${drugView.drug.scheduleName} has ${numberWord(drugView.rows.length)} ${drugView.rows.length === 1 ? 'row' : 'rows'}, ${noDrugs.names}, and names no drug.${noDrugs.lists ? ` The drug lists are on pages ${noDrugs.lists.firstPage} to ${noDrugs.lists.lastPage} of the PDF. They are not transcribed.` : ''}`
+    : `${drugView.drug.scheduleName} lists the drugs, with an amount and a number of claims for each, as filed. The full list is on its own page.`;
+const drugAmounts = !drugView || drugView.largest.length === LARGEST_COUNT ? 'five largest amounts' : `${numberWord(drugView.largest.length)} amounts`;
 
 const differences = findDifferences(data, id);
 const attachments = data.attachments.filter((a) => a.filingId === id);
@@ -350,7 +359,7 @@ const measureRows: Record<string, Cell>[] = [
 
   {
     drugView && (
-      <KSection id="drugs" title={`Drugs in this ${spec.noun}`} point={`${drugView.drug.scheduleName} lists the drugs, with an amount and a number of claims for each, as filed. The full list is on its own page.`}>
+      <KSection id="drugs" title={`Drugs in this ${spec.noun}`} point={drugPoint}>
         <KFacts
           rows={[
             { label: `Rows on ${drugView.drug.scheduleName}`, value: count(drugView.rows.length) },
@@ -358,13 +367,15 @@ const measureRows: Record<string, Cell>[] = [
             { label: 'Claims total as filed', value: drawFigure(drugView.total.claimsAsFiled), href: pdf(drugView.total.page) },
           ]}
         />
-        <KFigure title={`The five largest amounts on ${drugView.drug.scheduleName}`} source={pageOf(drugView.firstPage)}>
+        <KFigure title={`The ${drugAmounts} on ${drugView.drug.scheduleName}`} source={pageOf(drugView.firstPage)}>
           <KBars rows={drugView.largest.map((r) => ({ name: r.nameAsFiled === '' ? '(no name printed)' : filedDrugShown(r.nameAsFiled), value: r.amountCents, shown: drawFigure(r.amountAsFiled, 'money'), href: pdf(r.page) }))} />
-          <Fragment slot="note">Bars are drawn to one scale: the full width is the largest of the five amounts. A name opens the PDF at the page it is printed on.{' '}</Fragment>
+          <Fragment slot="note">Bars are drawn to one scale: the full width is the largest of the {numberWord(drugView.largest.length)} amounts. A name opens the PDF at the page it is printed on.{' '}</Fragment>
         </KFigure>
         <KLinks
           rows={[
-            { href: drugView.path, title: `See all ${count(drugView.rows.length)} drug rows`, say: 'Each with its code, amount and claims, to search and sort.' },
+            drugView.noDrugs
+              ? { href: drugView.path, title: `See the ${count(drugView.rows.length)} rows of ${drugView.drug.scheduleName}`, say: 'Each with its amount and claims.' }
+              : { href: drugView.path, title: `See all ${count(drugView.rows.length)} drug rows`, say: 'Each with its code, amount and claims, to search and sort.' },
             { href: `/scorecard/${entity.state.toLowerCase()}/drugs/`, title: 'Drugs across all filers', say: `The drug rows of every ${state} filing, side by side.` },
           ]}
         />
@@ -468,7 +479,7 @@ const measureRows: Record<string, Cell>[] = [
     code={entity.state}
     parts={parts}
     current={entity.path}
-    {...(drugView ? { filing: { label: `This ${spec.noun}`, links: [{ href: entity.path, label: `The ${spec.noun}` }, { href: drugView.path, label: 'Its drug list' }] } } : {})}
+    {...(drugView ? { filing: { label: `This ${spec.noun}`, links: [{ href: entity.path, label: `The ${spec.noun}` }, { href: drugView.path, label: drugView.noDrugs ? `Its ${drugView.drug.scheduleName}` : 'Its drug list' }] } } : {})}
   />
 </KPage>
 <LongFigures />

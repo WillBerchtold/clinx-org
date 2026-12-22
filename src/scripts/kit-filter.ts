@@ -8,7 +8,7 @@
  * data-k-count="<list id>" says how many are shown.
  */
 
-export {};
+import { plain, searchWords } from './filter-words';
 
 function enhance(box: HTMLElement): void {
   const listId = box.dataset['kFilter'] ?? '';
@@ -16,7 +16,7 @@ function enhance(box: HTMLElement): void {
   const input = box.querySelector<HTMLInputElement>('input[type="search"]');
   if (!list || !input) return;
   const items = Array.from(list.querySelectorAll<HTMLElement>('[data-k-item]'));
-  const texts = items.map((item) => (item.dataset['kSearch'] ?? item.textContent ?? '').toLowerCase());
+  const texts = items.map((item) => plain(item.dataset['kSearch'] ?? item.textContent ?? ''));
   const selects = Array.from(box.querySelectorAll<HTMLSelectElement>('select[data-k-by]'));
   const radios = Array.from(box.querySelectorAll<HTMLInputElement>('input[type="radio"][data-k-by]'));
   const clear = box.querySelector<HTMLButtonElement>('[data-k-clear]');
@@ -33,7 +33,7 @@ function enhance(box: HTMLElement): void {
   };
 
   const apply = (): void => {
-    const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+    const words = searchWords(input.value);
     const facets = picked();
     let shown = 0;
     items.forEach((item, i) => {

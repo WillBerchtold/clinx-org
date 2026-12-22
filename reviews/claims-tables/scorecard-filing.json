@@ -6,6 +6,7 @@
   ],
   "pages": [
     "/scorecard/ri/rhode-island-hospital/",
+    "/scorecard/ri/wellone/",
     "/scorecard/vt/northwestern/"
   ],
   "claims": [
@@ -207,111 +208,146 @@
     },
     {
       "id": "C29",
+      "page": "/scorecard/ri/wellone/",
+      "text": "is payments to contract pharmacies and outside vendors as a share of the 340B margin shown in this filing.",
+      "source": "src/data/dataset/measures.csv external_share_of_margin; Methods section 5",
+      "check": "(751,043 + 989,081) / (9,405,631 - 3,996,714) = 1,740,124 / 5,408,917 = 32.2%."
+    },
+    {
+      "id": "C30",
+      "page": "/scorecard/ri/wellone/",
+      "text": "is gross margin: Schedule A line 2 minus line 1.",
+      "source": "src/data/dataset/measures.csv gross_margin",
+      "check": "9,405,631 - 3,996,714 = 5,408,917."
+    },
+    {
+      "id": "C31",
+      "page": "/scorecard/ri/wellone/",
+      "text": "is external cost: Schedule A line 3 plus line 4.",
+      "source": "src/data/dataset/measures.csv external_cost",
+      "check": "751,043 + 989,081 = 1,740,124."
+    },
+    {
+      "id": "C32",
+      "page": "/scorecard/ri/wellone/",
+      "text": "Schedule G has two rows, Walgreens and Wellpartner, and names no drug. The drug lists are on pages 9 to 80 of the PDF. They are not transcribed.",
+      "source": "src/data/dataset/line_items.csv ri-2025-wellone, schedule G; src/data/dataset/attachments.csv",
+      "check": "Page 8 of the PDF: two rows, each with “see separate tab” where the drug code goes. Attachments: Tab G Supplemental Detail, pages 9 to 80."
+    },
+    {
+      "id": "C33",
+      "page": "/scorecard/ri/wellone/",
+      "text": "The two amounts on Schedule G",
+      "source": "src/data/dataset/line_items.csv ri-2025-wellone, schedule G",
+      "check": "3,379,842 and 273,031."
+    },
+    {
+      "id": "C34",
       "page": "/scorecard/vt/northwestern/",
       "text": "Hospital report, Vermont, fiscal year 2025. Everything below is as printed, or calculated from what was printed.",
       "source": "src/data/dataset/filings.csv vt-2025-northwestern",
       "check": "One page (page_count 1), posted by the Green Mountain Care Board."
     },
     {
-      "id": "C30",
+      "id": "C35",
       "page": "/scorecard/vt/northwestern/",
       "text": "Clinic and hospital 340B program staff, and people who follow Vermont's reporting law, use this page to read one filer's figures, see what it paid pharmacies and vendors, and open the page of the report that any figure was read from.",
       "source": "ClinX's statement",
       "check": "Reader named for the kit head."
     },
     {
-      "id": "C31",
+      "id": "C36",
       "page": "/scorecard/vt/northwestern/",
       "text": "is gross margin: Total 340B Payments Received minus 340B Prescription Drug Acquisition Costs.",
       "source": "src/data/dataset/measures.csv gross_margin",
       "check": "1,194,329.00 - 1,197,956.00 = -3,627.00."
     },
     {
-      "id": "C32",
+      "id": "C37",
       "page": "/scorecard/vt/northwestern/",
       "text": "is external cost: Payments Made to Contract Pharmacies plus Payments Made to Outside Vendors.",
       "source": "src/data/dataset/measures.csv external_cost",
       "check": "188,714.00 + 129,797.00 = 318,511.00."
     },
     {
-      "id": "C33",
+      "id": "C38",
       "page": "/scorecard/vt/northwestern/",
       "text": "The share is not calculated: the gross margin is not above zero.",
       "source": "src/data/dataset/measures.csv external_share_of_margin (empty); Methods section 5",
       "check": "The margin is -3,627.00, so no share is given."
     },
     {
-      "id": "C34",
+      "id": "C39",
       "page": "/scorecard/vt/northwestern/",
       "text": "Submission as printed As Submitted to the Green Mountain Care Board in 2026",
       "source": "src/data/dataset/filings.csv submission_as_filed",
       "check": "As printed on the page."
     },
     {
-      "id": "C35",
+      "id": "C40",
       "page": "/scorecard/vt/northwestern/",
       "text": "The state marks this report as draft. The page prints:",
       "source": "src/data/dataset/filings.csv status_as_filed, status_notice_as_filed",
       "check": "status_as_filed is draft; the notice is quoted word for word."
     },
     {
-      "id": "C36",
+      "id": "C41",
       "page": "/scorecard/vt/northwestern/",
       "text": "NOTE: This is draft and may be adjusted for accuracy in the final GMCB dashboard publication.",
       "source": "src/data/dataset/filings.csv status_notice_as_filed",
       "check": "The words the page prints."
     },
     {
-      "id": "C37",
+      "id": "C42",
       "page": "/scorecard/vt/northwestern/",
       "text": "The figures are shown as they stood on the Board's website on 11 November 2026.",
       "source": "src/data/dataset/filings.csv retrieved_at",
       "check": "retrieved_at 2026-11-12T01:59:55Z, as a US East Coast day."
     },
     {
-      "id": "C38",
+      "id": "C43",
       "page": "/scorecard/vt/northwestern/",
       "text": "Every row of the page, in the order it prints them and grouped as the page groups them.",
       "source": "src/data/dataset/line_items.csv vt-2025-northwestern",
       "check": "Twelve rows, in line order; the group is the row’s schedule."
     },
     {
-      "id": "C39",
+      "id": "C44",
       "page": "/scorecard/vt/northwestern/",
       "text": "Amounts are in US dollars, shown as printed. The operating margin is a percentage. N/R is shown as printed. It is not read as zero and adds nothing to a sum.",
       "source": "src/data/dataset/line_items.csv amount_as_filed, unit",
       "check": "Two cells print N/R; both have no value in the dataset."
     },
     {
-      "id": "C40",
+      "id": "C45",
       "page": "/scorecard/vt/northwestern/",
       "text": "NMC did not report 340B administered drug revenue they received either in the",
       "source": "src/data/dataset/line_items.csv schedule page_note",
       "check": "The text the page prints below the figures, quoted word for word."
     },
     {
-      "id": "C41",
+      "id": "C46",
       "page": "/scorecard/vt/northwestern/",
       "text": "The gross margin is not above zero Not calculated",
       "source": "src/data/dataset/measures.csv external_share_of_margin",
       "check": "As the finding’s note."
     },
     {
-      "id": "C42",
+      "id": "C47",
       "page": "/scorecard/vt/northwestern/",
       "text": "No difference was found between this report's own figures by the rules in Methods",
       "source": "src/data/dataset/discrepancies.csv",
       "check": "No row for vt-2025-northwestern."
     },
     {
-      "id": "C43",
+      "id": "C48",
       "page": "/scorecard/vt/northwestern/",
       "text": "The hospital's 340B narrative reporting, a separate PDF listed beside the financial reporting detail on the state's page. It is not transcribed.",
       "source": "src/data/dataset/attachments.csv note, document_url",
       "check": "The document’s address, SHA-256 and eight pages are in its row."
     },
     {
-      "id": "C44",
+      "id": "C49",
       "page": "/scorecard/vt/northwestern/",
       "text": "The Board's page for it: Open the page that lists the report",
       "source": "src/data/dataset/filings.csv cover_page_url",

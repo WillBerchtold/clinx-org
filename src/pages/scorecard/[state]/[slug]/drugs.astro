@@ -15,6 +15,7 @@ import { CLAIMS_WORDS } from '../../../../lib/drugs';
 import { claimsCell, fdaCell, filedNameCell } from '../../../../lib/drug-cells';
 import { fdaNameForCell, getFdaNames } from '../../../../lib/fda-names';
 import { count, type Cell } from '../../../../lib/kit';
+import { numberWord } from '../../../../lib/site';
 import { stateName } from '../../../../lib/states';
 
 /**
@@ -24,6 +25,8 @@ import { stateName } from '../../../../lib/states';
  *
  * Beside a row stands the name the FDA's National Drug Code Directory lists for its code, when the code is
  * filed as one 11-digit code and the directory lists it. That column is the FDA's and says so; the name is the filer's.
+ *
+ * A filing's rows can name no drug and point to added pages instead (`noDrugs`). Its page says so and calls no row a drug.
  */
 export function getStaticPaths() {
   const views = buildDrugViews(getDataset());
@@ -48,14 +51,13 @@ interface Props {
 }
 
 const { view, prev, next } = Astro.props;
-const { entity, filing, spec, drug, rows, below, total } = view;
+const { entity, filing, spec, drug, rows, below, total, noDrugs } = view;
 const name = entity.nameAsFiled;
 const state = stateName(entity.state);
 const stateHref = `/scorecard/${entity.state.toLowerCase()}/`;
 const allHref = `${stateHref}drugs/`;
 const year = filing.reportingYear;
 const listed = count(rows.length);
-const noun = rows.length === 1 ? drug.noun : drug.nounPlural;
 const pdf = (page: number): string => pdfHref(filing, page);
 const pageOf = (page: number) => ({ href: pdf(page), label: `${drug.scheduleName}, page ${page} of the ${spec.noun} PDF` });
 /** A filed figure, its link to the page it is printed on, and the link's full name for a screen reader. */
@@ -81,8 +83,15 @@ const closing = [...(below ? [{ r: below, what: 'row for amounts under $5,000' }
   claims: figure(drawFigure(r.claimsAsFiled), `claims, ${what}`, r.page),
 }));
 
+const rowsWord = rows.length === 1 ? 'row is' : 'rows are';
 const lead = {
-  main: { figure: listed, say: `${noun} ${rows.length === 1 ? 'is' : 'are'} listed on ${drug.scheduleName}, with an amount and a number of claims for each.`, source: { href: '#drug-rows', label: 'The rows below' } },
+  main: {
+    figure: listed,
+    say: noDrugs
+      ? `${rowsWord} on ${drug.scheduleName}, each with an amount and a number of claims. ${rows.length === 1 ? 'It is not' : rows.length === 2 ? 'Neither is' : 'None is'} a ${drug.noun}.`
+      : `${rowsWord} listed on ${drug.scheduleName}, each with an amount and a number of claims.`,
+    source: { href: '#drug-rows', label: 'The rows below' },
+  },
   rest: [
     { figure: `$${money(total)}`, say: `is the schedule's total, printed as “${total.labelAsFiled}”.`, source: pageOf(total.page) },
     { figure: drawFigure(total.claimsAsFiled), say: 'is the claims total as filed.', source: pageOf(total.page) },
@@ -90,8 +99,14 @@ const lead = {
 };
 const few = view.fewerThan6 === 0 ? 'No row shows' : view.fewerThan6 === 1 ? '1 row shows' : `${count(view.fewerThan6)} rows show`;
 
+// Where the rows name no drug: what they are, and where the filer's own drug lists stand.
+const lists = noDrugs?.lists ?? null;
+const why = noDrugs
+  ? `${drug.scheduleName} of this filer's ${spec.noun} for ${spec.periodWord} ${year} names no ${drug.noun}. It has ${numberWord(rows.length)} ${rows.length === 1 ? 'row' : 'rows'}, ${noDrugs.names}, ${rows.length === 1 ? '' : 'each '}marked “${noDrugs.marked}”.${lists ? ` The ${drug.noun} lists are on pages ${lists.firstPage} to ${lists.lastPage} of the PDF, which ClinX has not transcribed.` : ''}`
+  : `${drug.scheduleName} of this filer's ${spec.noun} for ${spec.periodWord} ${year} gives an amount and a number of claims for each ${drug.noun} it names. Every row is here as ${spec.asWord}, and every amount links to its page of the ${spec.noun}.`;
+
 const parts = [
-  { id: 'drug-rows', label: `The ${drug.noun} rows` },
+  { id: 'drug-rows', label: noDrugs ? 'The rows' : `The ${drug.noun} rows` },
   { id: 'reading', label: 'How to read the rows' },
   { id: 'source', label: 'Source' },
 ];
@@ -101,26 +116,31 @@ const parts = [
   type="report"
   title={`${name}: ${drug.nounPlural} in the ${year} 340B filing`}
   crumbs={[{ name: 'Scorecard', path: '/scorecard/' }, { name: state, path: stateHref }, { name, path: Astro.url.pathname.replace(/drugs\/$/, '') }, { name: drug.nounPlural[0]!.toUpperCase() + drug.nounPlural.slice(1), path: Astro.url.pathname }]}
-  description={`Every ${drug.noun} row of ${drug.scheduleName} of the ${name} 340B filing for calendar year ${year}, as filed, with its amount and number of claims. Search the rows. Every amount links to its page of the filing.`}
+  description={`Every ${noDrugs ? '' : `${drug.noun} `}row of ${drug.scheduleName} of the ${name} 340B filing for calendar year ${year}, as filed, with its amount and number of claims. Search the rows. Every amount links to its page of the filing.`}
 >
   <KHead
     slot="head"
     title={`${name}: ${drug.nounPlural}`}
     trail={[{ label: '340B Scorecard', href: '/scorecard/' }, { label: state, href: stateHref }, { label: name, href: entity.path }, { label: 'Drugs' }]}
-    why={`${drug.scheduleName} of this filer's ${spec.noun} for ${spec.periodWord} ${year} gives an amount and a number of claims for each ${drug.noun} it names. Every row is here as ${spec.asWord}, and every amount links to its page of the ${spec.noun}.`}
+    why={why}
     reader="Pharmacists, 340B program staff and people who study drug spending"
-    use={`use this page to find a drug by name, ingredient, labeler or NDC, sort the rows, and open the page of the ${spec.noun} an amount was read from.`}
+    use={`use this page to ${noDrugs ? 'read the rows as filed' : `find a drug by name, ingredient, labeler or NDC, sort the rows,`} and open the page of the ${spec.noun} an amount was read from.`}
     updated={formatDate(filing.retrievedAt)}
     source={{ href: pdf(view.firstPage), label: `${drug.scheduleName} (PDF)` }}
     lead={lead}
   />
 
-  <KSection id="drug-rows" title={`All ${listed} ${drug.noun} rows`} point={`${few} “${CLAIMS_WORDS.fewer_than_6}” for claims. How to read the rows, below, says what that means.`}>
+  <KSection
+    id="drug-rows"
+    title={noDrugs ? `The ${listed} ${rows.length === 1 ? 'row' : 'rows'} of ${drug.scheduleName}` : `All ${listed} ${drug.noun} rows`}
+    {...(noDrugs ? {} : { point: `${few} “${CLAIMS_WORDS.fewer_than_6}” for claims, and the filings describe the amounts in more than one way. How to read the rows, below, says more on both.` })}
+  >
+    {lists && <p>The filer's {drug.noun} lists <a href={pdf(lists.firstPage)}>start on page {lists.firstPage} of the PDF</a>.</p>}
     <KFilter
       list="table-drugs-rows"
       label="Search name, ingredient, labeler or NDC"
       things="rows"
-      radio={{ key: 'claims', label: 'Claims', all: 'All rows', options: [{ value: 'shown', label: 'Counts shown' }, { value: 'fewer', label: 'Fewer than 6' }] }}
+      {...(view.fewerThan6 > 0 ? { radio: { key: 'claims', label: 'Claims', all: 'All rows', options: [{ value: 'shown', label: 'Counts shown' }, { value: 'fewer', label: 'Fewer than 6' }] } } : {})}
     />
     <RowsSum list="table-drugs-rows" scale={view.scale} />
     <KTable
@@ -198,7 +218,7 @@ const parts = [
     code={entity.state}
     parts={parts}
     current={view.path}
-    filing={{ label: `This ${spec.noun}`, links: [{ href: entity.path, label: `The ${spec.noun}` }, { href: view.path, label: 'Its drug list' }] }}
+    filing={{ label: `This ${spec.noun}`, links: [{ href: entity.path, label: `The ${spec.noun}` }, { href: view.path, label: noDrugs ? `Its ${drug.scheduleName}` : 'Its drug list' }] }}
   />
 </KPage>
 <LongFigures />

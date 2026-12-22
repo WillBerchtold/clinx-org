@@ -1,0 +1,219 @@
+---
+/**
+ * One state's or territory's health centers and their federal grants. Page type: directory (STANDARD.md): the
+ * state's own totals first, then a filter, one row for each health center with its latest year, and the five
+ * years of each in a row that opens. A link to a health center's row (#c-<number>) opens that row.
+ * The lists run A to Z, and no health center is ranked. Every figure comes from src/lib/hc-grants.ts.
+ */
+import KPage from '../../../../components/kit/KPage.astro';
+import KHead from '../../../../components/kit/KHead.astro';
+import KBar from '../../../../components/kit/KBar.astro';
+import KFilter from '../../../../components/kit/KFilter.astro';
+import KSection from '../../../../components/kit/KSection.astro';
+import KTable from '../../../../components/kit/KTable.astro';
+import KMore from '../../../../components/kit/KMore.astro';
+import KMoreList from '../../../../components/kit/KMoreList.astro';
+import KPager from '../../../../components/kit/KPager.astro';
+import KSideNav from '../../../../components/kit/KSideNav.astro';
+import { count } from '../../../../lib/kit';
+import { COVID, GRANTS_DATA, GRANTS_PATH, amountOf, basePerPatient, bigDollars, centerAnchor, change, changeFrom, dollars, grantStates, grantsDay, grantsStatePath, inYear, perPatient, type GrantYear, type StateGrants } from '../../../../lib/hc-grants';
+import { centerPath, centersWord, placeInWords, recordsSource, statePath } from '../../../../lib/hc-records';
+import { AREAS_PATH, areaPath, getIndex } from '../../../../lib/hc-areas';
+import { HC_HOME, HC_NAME } from '../../../../lib/site';
+
+export function getStaticPaths() {
+  return grantStates().map((s) => ({ params: { st: s.code.toLowerCase() }, props: { code: s.code } }));
+}
+interface Props {
+  code: string;
+}
+const { code } = Astro.props;
+const states = grantStates();
+const at = states.findIndex((s) => s.code === code);
+const here = states[at]!;
+const { from, to } = here.pair;
+const name = placeInWords(code);
+const books = recordsSource().workbooks;
+const day = grantsDay();
+const latest = to.year;
+const firstYear = recordsSource().years[0]!;
+
+// The order the table says it is in is the order it is drawn in: A to Z, a number in a name read as a number.
+const centers = [...here.centers].sort((a, b) => a.row.name.localeCompare(b.row.name, 'en', { sensitivity: 'base', numeric: true }) || a.key.localeCompare(b.key, 'en'));
+/** All grants of one report. A capital grant has no column of its own, so the total that holds one says so. */
+const allOf = (y: GrantYear) => ({ text: amountOf(y, 'all'), value: y.all, ...(y.capital > 0 ? { sub: 'with capital' } : {}) });
+const NONE = 'No report';
+const rows = centers.map((c) => {
+  const y = inYear(c, latest);
+  const figure = (text: string, value: number) => ({ text, value });
+  return {
+    name: { text: c.row.name, href: `#${centerAnchor(c.key)}`, sub: c.row.city },
+    base: y ? figure(amountOf(y, 'base'), y.base) : NONE,
+    covid: y ? figure(amountOf(y, 'covid'), y.covid) : NONE,
+    all: y ? allOf(y) : NONE,
+    patients: y ? figure(count(y.patients), y.patients) : NONE,
+    each: y ? figure(basePerPatient(y), y.base / y.patients) : NONE,
+  };
+});
+const missing = centers.filter((c) => !inYear(c, latest)).length;
+
+const stateRows = [
+  { what: 'All health center grants', a: dollars(from.all), b: dollars(to.all), c: change(from.all, to.all) },
+  { what: 'Base grant', a: dollars(from.base), b: dollars(to.base), c: change(from.base, to.base) },
+  { what: 'COVID-19 grants', a: dollars(from.covid), b: dollars(to.covid), c: change(from.covid, to.covid) },
+  { what: 'Capital grants', a: dollars(from.capital), b: dollars(to.capital), c: 'Not compared' },
+  { what: 'Patients', a: count(from.patients), b: count(to.patients), c: change(from.patients, to.patients) },
+  { what: 'Base grant for each patient', a: perPatient(from.base, from.patients), b: perPatient(to.base, to.patients), c: change(from.base / from.patients, to.base / to.patients) },
+];
+// With one health center the state's totals are that health center's own row, already on the page.
+const showState = from.centers >= 2;
+
+// The opening answers for the state: its two totals and the change, the COVID-19 money, and the base grant,
+// whole and for each patient. It names no cause: in some states the base grant fell too.
+const who = centers.length === 1 ? `The one health center in ${name}` : from.centers === 1 ? `The one health center in ${name} that reported in both years` : `The ${count(from.centers)} health centers in ${name} that reported in both years`;
+// One health center's empty line reads as its row does; in a state's total an empty line adds nothing.
+const leftEmpty = from.centers === 1 && inYear(here.pair.centers[0]!, latest)!.noEntry.includes('covid');
+const answer = [
+  `${who} drew ${bigDollars(to.all)} in health center grants in ${to.year}, ${changeFrom(from.all, to.all)} ${bigDollars(from.all)} in ${from.year}.`,
+  `${COVID} grants ${leftEmpty ? 'had no entry' : `were ${bigDollars(to.covid)}`}, against ${bigDollars(from.covid)}.`,
+  `The base grant was ${bigDollars(to.base)}, against ${bigDollars(from.base)}. For each patient it was ${perPatient(to.base, to.patients)}, against ${perPatient(from.base, from.patients)}.`,
+].join(' ');
+const alone = `The ${COVID} money was one-time, so look at the base grant on its own.`;
+
+const source = { href: `${GRANTS_DATA}centers.csv`, label: 'Reports to HRSA, by health center (centers.csv)', date: `copied ${day}` };
+const step = (s: StateGrants | undefined, say: string) => (s ? { href: grantsStatePath(s.code), label: s.name, say } : undefined);
+const filtered = centers.length >= 8;
+---
+
+<KPage
+  type="directory"
+  title={`Federal grants to health centers in ${name}`}
+  description={`Every health center in ${name} with the federal health center grants it reported drawing from ${firstYear} to ${latest}: base grant, COVID-19 money, all grants, patients and dollars for each patient.`}
+>
+  <KHead
+    slot="head"
+    title={`Federal grants: ${here.name}`}
+    trail={[{ label: HC_NAME, href: HC_HOME }, { label: 'Federal grants', href: GRANTS_PATH }, { label: here.name }]}
+    why={answer}
+    reader={centers.length === 1 ? 'People who work at this health center, and people who follow it,' : 'People who work at these health centers, and people who follow them,'}
+    use={`use this page to see ${centers.length === 1 ? 'its' : 'their'} grants and patients year by year, as reported to HRSA.`}
+    updated={day}
+    source={{ href: books[String(latest)]!.url, label: `HRSA’s health center reports for ${latest} (Excel file)` }}
+  />
+  {/* The totals and the bar stand in the page's own order, not in KPage's findings and bar slots: a table drawn in a slot that KPage looks into first loses its sort script. */}
+  {
+    showState && (
+      <KSection id="state" title={`All of ${name}, ${from.year} and ${to.year}`} point={`Added up by ClinX, from the ${count(from.centers)} health centers that reported in both years.`}>
+        <KTable
+          id="state-table"
+          title="The same health centers in both years"
+          columns={[
+            { key: 'what', label: 'As reported to HRSA' },
+            { key: 'a', label: String(from.year) },
+            { key: 'b', label: String(to.year) },
+            { key: 'c', label: 'Change' },
+          ]}
+          rows={stateRows}
+          source={{ ...source, href: `${GRANTS_DATA}states.csv`, label: 'Reports to HRSA, by state (states.csv)' }}
+        />
+        <div class="k-prose">
+          <p>{alone} HRSA changed what the capital line names, so its two amounts are not compared.</p>
+        </div>
+      </KSection>
+    )
+  }
+  {
+    filtered && (
+      <KBar label="Find a health center">
+        <KFilter list="centers-rows" label="Find a health center" placeholder="Name or city" things="health centers" />
+      </KBar>
+    )
+  }
+
+  <KSection id="list" title={`${centersWord(centers.length)}${centers.length > 1 ? ', A to Z' : ''}`} {...(missing > 0 ? { point: `${missing === 1 ? 'One has' : `${count(missing)} have`} no report for ${latest}. The earlier years are in the list under the table.` } : {})}>
+    <KTable
+      id="centers"
+      title={`Grants drawn in ${latest}`}
+      opens={`A name opens that health center’s years, ${firstYear} to ${latest}.`}
+      width="narrow"
+      columns={[
+        { key: 'name', label: 'Health center', sort: true },
+        { key: 'base', label: 'Base grant', sort: true },
+        { key: 'covid', label: 'COVID-19', sort: true, full: 'One-time COVID-19 grants' },
+        { key: 'all', label: 'All grants', sort: true, full: 'Base, COVID-19 and capital grants added together, HRSA’s own total. Where it says with capital, part of it was a grant for buildings' },
+        { key: 'patients', label: 'Patients', sort: true },
+        { key: 'each', label: 'Base per patient', sort: true, full: 'The base grant divided by patients, calculated by ClinX' },
+      ]}
+      sorted={{ key: 'name', dir: 'ascending' }}
+      rows={rows}
+      source={source}
+    />
+    {!showState && <div class="k-prose"><p>{alone}</p></div>}
+  </KSection>
+
+  <KSection id="each" title="Year by year, one health center at a time" point="A year opens the full report for that year.">
+    <KMoreList label="Health centers, A to Z">
+      {
+        centers.map((c) => (
+          <KMore title={c.row.name} meta={c.row.city}>
+            <KTable
+              id={centerAnchor(c.key)}
+              title={c.row.name}
+              quiet
+              width="narrow"
+              columns={[
+                { key: 'year', label: 'Year' },
+                { key: 'base', label: 'Base grant' },
+                { key: 'covid', label: 'COVID-19' },
+                { key: 'all', label: 'All grants' },
+                { key: 'patients', label: 'Patients' },
+                { key: 'each', label: 'Base per patient' },
+              ]}
+              rows={c.years.map((y) => ({
+                year: { text: String(y.year), href: centerPath(c.key, y.year) },
+                base: amountOf(y, 'base'),
+                covid: amountOf(y, 'covid'),
+                all: allOf(y),
+                patients: count(y.patients),
+                each: basePerPatient(y),
+              }))}
+              source={{ href: c.row.path, label: 'its reports to HRSA' }}
+            />
+          </KMore>
+        ))
+      }
+    </KMoreList>
+  </KSection>
+
+  <KSection id="care" title="Read with care">
+    <div class="k-prose">
+      <p>These are dollars drawn during the calendar year, not the amount awarded, and they are not adjusted for inflation. Grants are one part of a health center’s income, so a smaller amount does not show that it is short of money. No entry means the health center left the line empty. See <a href={`${GRANTS_PATH}#limits`}>what the figures cannot tell you</a> and <a href={`${GRANTS_PATH}#how`}>how they were counted</a>.</p>
+    </div>
+  </KSection>
+
+  <KPager label="States and territories" prev={step(states[at - 1], 'Before')} next={step(states[at + 1], 'After')} all={{ href: `${GRANTS_PATH}#states`, label: 'All states' }} />
+
+  <KSideNav
+    slot="aside"
+    back={{ href: GRANTS_PATH, label: 'Federal grants' }}
+    groups={[
+      {
+        label: 'On this page',
+        links: [
+          ...(showState ? [{ href: '#state', label: `All of ${name}` }] : []),
+          { href: '#list', label: 'Health centers' },
+          { href: '#each', label: 'Year by year' },
+          { href: '#care', label: 'Read with care' },
+        ],
+      },
+      {
+        label: here.name,
+        links: [
+          { href: statePath(code), label: 'Health center records' },
+          { href: grantsStatePath(code), label: 'Federal grants', current: true },
+          { href: getIndex().states.includes(code) ? areaPath(code) : AREAS_PATH, label: 'Shortage areas' },
+        ],
+      },
+    ]}
+  />
+</KPage>

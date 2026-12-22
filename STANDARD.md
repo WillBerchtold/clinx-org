@@ -254,6 +254,8 @@ fails. "Eye" means the reviewer judges it.
 | `corrections/index` | story |
 | `data/assistants/index` | story |
 | `data/index` | hub |
+| `health-centers/federal-grants/[st]/index` | directory |
+| `health-centers/federal-grants/index` | report |
 | `health-centers/funding/[id]/index` | record |
 | `health-centers/funding/index` | directory |
 | `health-centers/index` | hub |
@@ -263,6 +265,8 @@ fails. "Eye" means the reviewer judges it.
 | `health-centers/records/index` | directory |
 | `health-centers/shortage-areas/[st]/index` | report |
 | `health-centers/shortage-areas/index` | hub |
+| `health-centers/work-rule/[st]/index` | report |
+| `health-centers/work-rule/index` | report |
 | `index` | hub |
 | `laws/[slug]/index` | record |
 | `laws/index` | directory |

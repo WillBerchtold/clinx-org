@@ -101,9 +101,11 @@ const side = {
       links: [
         { href: '#health-centers', label: 'How the pages are made' },
         { href: '#health-centers-records', label: 'The records' },
+        { href: '#health-centers-grants', label: 'Federal grants' },
         { href: '#health-centers-funding', label: 'The funding calendar' },
         { href: '#health-centers-areas', label: 'The shortage areas' },
         { href: '#health-centers-medicare', label: 'Medicare and Medicaid' },
+        { href: '#health-centers-work-rule', label: 'Medicaid’s work rule' },
       ],
     },
     { label: 'AI in Healthcare', links: [{ href: '#ai-labels', label: 'How the labels are made' }] },
@@ -186,7 +188,7 @@ const side = {
         The <a href={HC_HOME}>health centers pages</a> are built from files that federal agencies offer for download. A separate program saves each file unchanged, keeps only the fields on a written list for each part, and writes plain tables from what it kept. A field that is not on the list is dropped when the file is read, so nothing that names a person is kept. Each part has a check that rebuilds its tables from the kept files and compares them with the tables on file.
       </p>
       <p>
-        A published value is printed as the agency published it. If ClinX calculates a number, the page says it was calculated by ClinX. Every page states the day of the file it shows and links to the agency's own file or page. A count is a count of rows in the agency's file on that day. No health center, area or state is ranked or compared with another.
+        A published value is printed as the agency published it, except where a page says otherwise. If ClinX calculates a number, the page says it was calculated by ClinX. Every page states the day of the file it shows and links to the agency's own file or page. A count is a count of rows in the agency's file on that day, except where a page says it adds up the health centers' own figures. ClinX does not rank health centers, areas or states. Their lists open in A to Z order or by date, and a reader can sort some of them.
       </p>
       <h3 id="health-centers-records">The records</h3>
       <p>
@@ -194,6 +196,10 @@ const side = {
       </p>
       <p>
         ClinX has one rule of its own. In a column that counts patients, a published whole number from 1 to 15 is withheld, and the page says "Withheld by ClinX".{readTwice ? ' Each workbook is read a second time after LibreOffice converts it to a CSV file, and the two reads are compared cell by cell. They agree on every cell.' : ''}
+      </p>
+      <h3 id="health-centers-grants">Federal grants</h3>
+      <p>
+        The <a href={`${HC_HOME}federal-grants/`}>federal grants pages</a> use the grant lines of Table 9E and the patient total of Table 3B in the same workbooks. ClinX calculates the totals, the changes and the dollars for each patient. A year is compared with another only at the health centers that reported in both, and only on a line that kept its meaning. In every report the total has to equal its parts, or the site is not built. A dash reads No entry and adds nothing, and an amount that HRSA's file writes as 1e+05 is written out. What those pages say about the law is read from the official texts, and the page gives the day.
       </p>
       <h3 id="health-centers-funding">The funding calendar</h3>
       <p>
@@ -219,6 +225,13 @@ const side = {
       </p>
       <p>
         For each state read so far ({medicaidStates}), ClinX lists {medicaid.fields / Math.max(medicaid.states.length, 1)} fields of how its Medicaid program pays health centers. A field gets a value only when its words are quoted from a saved copy of the state's own document, the quote is found in that copy, and a separate checker agrees that the value says no more than the quote. Until then the field reads not confirmed and holds no value. {medicaid.confirmed === 0 ? 'No field is confirmed yet.' : `${medicaidConfirmed}. The other fields read not confirmed.`} The fields are shown on <a href={`${HC_HOME}#medicaid-heading`}>the health centers page</a>.
+      </p>
+      <h3 id="health-centers-work-rule">Medicaid’s work rule</h3>
+      <p>
+        The <a href={`${HC_HOME}work-rule/`}>work rule pages</a> take one line from each health center's latest report: patients aged 18 or older whose main insurance was Medicaid (Table 4, line 8, column b). ClinX adds the lines up by state and works out each share of all patients. A line a health center left empty is shown as no entry, and is in no total. A test counts every total a second time from other lines of the same reports.
+      </p>
+      <p>
+        Where each state stands is kept in one small file with the day it was checked. The choice on the federal pause comes from the state's own page where that page says it, and otherwise from KFF's tracker; each state's page says which. Any words quoted from a state are copied from its page. Every page gives the day of that check, and every sentence about a state is written to stay true after it.
       </p>
     </div>
   </KSection>

@@ -1,12 +1,14 @@
 /**
  * The front page of the health centers section, and the pages that mention it. Every number here is read
- * from the copies of the three parts (the records, the funding calendar and the shortage areas) when the
- * site is built; none is typed by hand. A count is a count of rows in the agencies' files on the day shown.
+ * from the copies of the parts (the records, the grants in them, the funding calendar and the shortage areas)
+ * when the site is built; none is typed by hand. A count is a count of rows in the agencies' files on the day shown.
  */
 import { MEDICARE_DATA, MEDICARE_DOWNLOADS, costReportSource, medicareFile } from './hc-medicare';
 import { AREAS_PATH, AREAS_DOWNLOADS, day as areasDay, getIndex, num, rawFile as areasFile, stateCodes, SERIES, SERIES_INFO } from './hc-areas';
+import { GRANTS_DATA, GRANTS_NAME, GRANTS_PATH, GRANT_FILES, bigDollars, grantFile, grantYears, grantsDay } from './hc-grants';
 import { FUNDING_FEED, FUNDING_HOME, DOWNLOADS as FUNDING_DOWNLOADS, ahead, dayText, downloadPath, fundingFile, getFunding } from './hc-funding';
-import { DATA_PATH, DOWNLOADS as RECORDS_DOWNLOADS, RECORDS_PATH, headerRows, listRows, placesWords, rawFile as recordsFile, recordsSource, refreshDay } from './hc-records';
+import { WORK_RULE_DATA, WORK_RULE_DOWNLOADS, WORK_RULE_PATH, fileDay, ruleStatus, workRuleFile } from './hc-work-rule';
+import { DATA_PATH, DOWNLOADS as RECORDS_DOWNLOADS, RECORDS_PATH, formatDay, headerRows, listRows, placesWords, rawFile as recordsFile, recordsSource, refreshDay } from './hc-records';
 
 export { HC_HOME, HC_NAME } from './site';
 
@@ -16,7 +18,7 @@ export interface Fact {
 }
 
 export interface PartCard {
-  id: 'records' | 'funding' | 'areas' | 'medicare';
+  id: 'records' | 'grants' | 'funding' | 'areas' | 'medicare';
   label: string;
   title: string;
   say: string;
@@ -31,9 +33,11 @@ export interface HcFile {
   href: string;
   what: string;
   text: string;
+  /** The day of this file, as shown, where the files of its group do not share one. */
+  date?: string;
 }
 export interface HcFileGroup {
-  id: 'records' | 'funding' | 'areas' | 'medicare';
+  id: 'records' | 'grants' | 'funding' | 'areas' | 'medicare' | 'workrule';
   title: string;
   page: string;
   day: string;
@@ -42,7 +46,7 @@ export interface HcFileGroup {
   note: string;
 }
 
-/** The three cards of the front page. */
+/** The cards of the front page. */
 export function partCards(): PartCard[] {
   const source = recordsSource();
   const rows = listRows();
@@ -50,6 +54,8 @@ export function partCards(): PartCard[] {
   const funding = getFunding();
   const forecasts = funding.opportunities.filter((o) => o.status === 'forecasted').length;
   const posted = funding.opportunities.length - forecasts;
+  const grants = grantYears();
+  const lastGrants = grants[grants.length - 1]!;
   const index = getIndex();
   const primary = index.national_counts.designations['hpsa-pc'];
   return [
@@ -65,6 +71,19 @@ export function partCards(): PartCard[] {
       ],
       href: RECORDS_PATH,
       go: 'Open the records',
+    },
+    {
+      id: 'grants',
+      label: GRANTS_NAME,
+      title: 'What each health center drew, year by year',
+      say: 'The base grant, the pandemic money that is running out, and dollars for each patient, for every health center, each state and the country.',
+      facts: [
+        { label: 'Years', value: `${grants[0]!.year} to ${lastGrants.year}` },
+        { label: `Base grant drawn in ${lastGrants.year}, all health centers`, value: bigDollars(lastGrants.base) },
+        { label: `COVID-19 grants drawn in ${lastGrants.year}`, value: bigDollars(lastGrants.covid) },
+      ],
+      href: GRANTS_PATH,
+      go: 'Open the grants',
     },
     {
       id: 'funding',
@@ -97,17 +116,18 @@ export function partCards(): PartCard[] {
 }
 
 /** The day of each part's files, for the line under the cards. */
-export function partDays(): { records: string; funding: string; areas: string } {
+export function partDays(): { records: string; grants: string; funding: string; areas: string } {
   const source = recordsSource();
   const latest = source.workbooks[String(source.latest_year)]!;
   return {
     records: refreshDay(latest.report_last_refreshed),
+    grants: grantsDay(),
     funding: dayText(getFunding().day),
     areas: areasDay(getIndex().snapshot_day),
   };
 }
 
-/** The files the four parts offer, grouped by part, as the Data page and the front page list them. */
+/** The files the parts offer, grouped by part, as the Data page and the front page list them. */
 export function fileGroups(): HcFileGroup[] {
   const funding = getFunding();
   const index = getIndex();
@@ -123,6 +143,14 @@ export function fileGroups(): HcFileGroup[] {
         { name: 'lines.csv', href: RECORDS_DOWNLOADS.lines, what: 'The lines and columns of the reports: HRSA’s table, line and column titles, and the kind of value each holds', text: recordsFile('lines.csv') },
       ],
       note: `One file for each health center, with all its years and every cell address, is linked from that health center’s pages. There are ${num(new Set(headerRows().map((h) => h.key)).size)}, at ${DATA_PATH}centers/ followed by the center’s number and .json.`,
+    },
+    {
+      id: 'grants',
+      title: GRANTS_NAME,
+      page: GRANTS_PATH,
+      day: `Counted from HRSA’s report files, copied on ${grantsDay()}`,
+      files: GRANT_FILES.map((f) => ({ name: f.name, href: `${GRANTS_DATA}${f.name}`, what: f.what, text: grantFile(f.name) })),
+      note: `Added up by ClinX from HRSA’s report files, copied on ${grantsDay()}.`,
     },
     {
       id: 'funding',
@@ -153,6 +181,14 @@ export function fileGroups(): HcFileGroup[] {
       day: `CMS’s cost report file retrieved on ${costReportSource().day}`,
       files: MEDICARE_DOWNLOADS.map((d) => ({ name: d.name, href: `${MEDICARE_DATA}${d.name}`, what: d.what, text: medicareFile(d.name) })),
       note: 'Cost reports are held for Rhode Island and Massachusetts so far. Each Rhode Island and Massachusetts health center’s page lists its own.',
+    },
+    {
+      id: 'workrule',
+      title: 'Medicaid’s work rule',
+      page: WORK_RULE_PATH,
+      day: `Where each state stands was checked on ${formatDay(ruleStatus().checked)}`,
+      files: WORK_RULE_DOWNLOADS.map((d) => ({ name: d.name, href: `${WORK_RULE_DATA}${d.name}`, what: d.what, text: workRuleFile(d.name), date: formatDay(fileDay(d.name)) })),
+      note: 'The numbers are as the health centers reported them to HRSA; the totals and shares are ClinX’s. Where each state stands is from KFF’s tracker and the states’ own pages.',
     },
   ];
 }

@@ -69,7 +69,7 @@ const drugCell = (g: StateDrugGroup): Cell => {
 const filedRow = (r: DrugRow): string => {
   const claims = claimsCell(r).text;
   const name = r.nameAsFiled === '' ? '(no name printed)' : `${escapeHtml(filedDrugShown(r.nameAsFiled))}${hiddenWords(typedName(r.nameAsFiled))}`;
-  return `<li>${filerLink(r)}${sub(name)}${sub(`<a href="${escapeHtml(pdf(r))}" aria-label="${escapeHtml(cite(r))}">${escapeHtml(amountText(r))}</a> · claims: ${escapeHtml(claims)}`)}</li>`;
+  return `<div role="listitem">${filerLink(r)}${sub(name)}${sub(`<a href="${escapeHtml(pdf(r))}" aria-label="${escapeHtml(cite(r))}">${escapeHtml(amountText(r))}</a> · claims: ${escapeHtml(claims)}`)}</div>`;
 };
 const filedBy = (g: StateDrugGroup): Cell => {
   const n = g.filingIds.length;
@@ -81,7 +81,7 @@ const filedBy = (g: StateDrugGroup): Cell => {
   const who = `${n} ${n === 1 ? 'filer' : 'filers'}`;
   const words = g.rows.length === n ? who : `${g.rows.length} rows from ${who}`;
   const named = g.fda && g.name !== '' ? sub(`${g.names.length > 1 ? 'Most often named' : 'Named'} ${escapeHtml(filedDrugShown(g.name))}`) : '';
-  return { text: words, value: n, marked: `<details><summary>${words}<span class="visually-hidden">: the filed rows for ${escapeHtml(g.shownName || g.ndcText)}</span></summary><ul>${g.rows.map(filedRow).join('')}</ul></details>${named}` };
+  return { text: words, value: n, marked: `<details><summary>${words}<span class="visually-hidden">: the filed rows for ${escapeHtml(g.shownName || g.ndcText)}</span></summary><div role="list">${g.rows.map(filedRow).join('')}</div></details>${named}` };
 };
 const amountCell = (g: StateDrugGroup): Cell => {
   const single = g.rows.length === 1 ? g.rows[0]! : null;

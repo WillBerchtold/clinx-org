@@ -153,7 +153,7 @@ else {
   const rows = tableRows(html, 'table-drugs') ?? [];
   allGroups = rows.length;
   // Every row as filed is on the page once: alone in its drug's row, or in the list behind "N filers".
-  const filedRows = rows.map((r) => [...(r.cells.get('Filed by')?.html ?? '').matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => words(m[1])));
+  const filedRows = rows.map((r) => [...(r.cells.get('Filed by')?.html ?? '').matchAll(/<div role="listitem">([\s\S]*?)<\/div>/g)].map((m) => words(m[1])));
   const onPage = filedRows.reduce((sum, list) => sum + Math.max(1, list.length), 0);
   if (onPage !== detailTotal) fail(where, `${onPage} rows as filed on the page, ${detailTotal} in the data`);
 

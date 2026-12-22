@@ -24,9 +24,9 @@
     {
       "id": "C3",
       "page": "/health-centers/",
-      "text": "use this page to reach a health center’s report, its federal grants by year, a funding date, a state’s shortage counts, or Medicare’s base rate and the Medicaid fields read so far, and the files behind each.",
+      "text": "use this page to reach a health center’s report, its federal grants by year, the record system it names, a funding date, a state’s shortage counts, or Medicare’s base rate and the Medicaid fields read so far, and the files behind each.",
       "source": "the parts of the section and the downloads",
-      "check": "Records list, federal grants pages (each center’s years on its state’s page), funding calendar, shortage pages (counts and designations proposed for withdrawal by state), and the Medicare and Medicaid page (the national base rate before the area factor; the Medicaid fields, 9 of 14 confirmed) are each one button away; each part’s files are in the downloads. Corrected 3 Dec 2026 from \"a shortage designation or how a visit is paid\" (overstated)."
+      "check": "Records list, federal grants pages (each center’s years on its state’s page), record systems pages (every center in one list), funding calendar, shortage pages (counts and designations proposed for withdrawal by state), and the Medicare and Medicaid page (the national base rate before the area factor; the Medicaid fields, 9 of 14 confirmed) are each one button away; each part’s files are in the downloads. Corrected 3 Dec 2026 from \"a shortage designation or how a visit is paid\" (overstated)."
     },
     {
       "id": "C4",
@@ -244,6 +244,27 @@
       "text": "Counted from HRSA’s report files, copied on 16 November 2026.",
       "source": "src/data/health-centers/records/SOURCE.json; fileGroups() grants",
       "check": "The day the workbooks were copied, as SOURCE.json gives it. The three files are written from the copies when the site is built."
+    },
+    {
+      "id": "C35",
+      "page": "/health-centers/",
+      "text": "The electronic record system each health center told HRSA it uses: every year, every state, and the changes from one system to another.",
+      "source": "src/lib/hc-hub.ts partCards() systems; /health-centers/record-systems/",
+      "check": "The record systems pages show each year, each state and the moves from 2021 to 2025, and list every health center."
+    },
+    {
+      "id": "C36",
+      "page": "/health-centers/",
+      "text": "Named eClinicalWorks in 2025 438",
+      "source": "src/lib/hc-systems.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table HIT questions 1, 1a1, 1a2, 1b and 1c; Table 3B line 8 column d)",
+      "check": "438 of 1,356 reports. tests/hc-systems.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C37",
+      "page": "/health-centers/",
+      "text": "Named Epic in 2025, directly or through OCHIN 321",
+      "source": "src/lib/hc-systems.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table HIT questions 1, 1a1, 1a2, 1b and 1c; Table 3B line 8 column d)",
+      "check": "156 directly and 165 through OCHIN. tests/hc-systems.test.ts counts it a second time from the center files, with no code shared with the loader."
     }
   ]
 }

@@ -1,0 +1,294 @@
+---
+/**
+ * Which electronic record system health centers name, the whole picture. Page type: report (STANDARD.md): the change
+ * from the first year of the files to the latest, every year, each state, the moves from one system to another, what
+ * the form asks, the rule that groups names, what the answers cannot say, and the files. The list of every health
+ * center is on its own page (centers/). Every figure comes from src/lib/hc-systems.ts. No system is ranked or praised.
+ */
+import KPage from '../../../components/kit/KPage.astro';
+import KHead from '../../../components/kit/KHead.astro';
+import KActions from '../../../components/kit/KActions.astro';
+import KFindings from '../../../components/kit/KFindings.astro';
+import KSection from '../../../components/kit/KSection.astro';
+import KMultiples from '../../../components/kit/KMultiples.astro';
+import KTable from '../../../components/kit/KTable.astro';
+import KDownloads from '../../../components/kit/KDownloads.astro';
+import KSideNav from '../../../components/kit/KSideNav.astro';
+import { count, type Cell, type Finding, type Source } from '../../../lib/kit';
+import {
+  FAMILIES,
+  LINES,
+  OTHER,
+  SYSTEMS_DATA,
+  SYSTEMS_LIST,
+  SYSTEMS_NAME,
+  SYSTEMS_PATH,
+  SYSTEM_FILES,
+  answersOf,
+  familyLabel,
+  headline,
+  latestCenters,
+  lineById,
+  ofFamily,
+  ofLine,
+  otherNames,
+  share,
+  shareValue,
+  systemFile,
+  systemStates,
+  systemYears,
+  systemsDay,
+  type FamilyId,
+  type LineId,
+  type Tally,
+} from '../../../lib/hc-systems';
+import { GRANTS_PATH } from '../../../lib/hc-grants';
+import { sizeOf } from '../../../lib/hc-hub';
+import { RECORDS_PATH, centersWord, recordsSource } from '../../../lib/hc-records';
+import { AREAS_PATH } from '../../../lib/hc-areas';
+import { FUNDING_HOME } from '../../../lib/hc-funding';
+import { HC_HOME, HC_NAME } from '../../../lib/site';
+
+const { from, to, pair } = headline();
+const years = systemYears();
+const day = systemsDay();
+const books = recordsSource().workbooks;
+const file = (name: string, label: string): Source => ({ href: `${SYSTEMS_DATA}${name}`, label: `Reports to HRSA, ${label} (${name})`, date: `copied ${day}` });
+const yearsFile = file('years.csv', 'by year');
+
+const shares = (a: Tally, b: Tally): [string, string] => [share(a.patients, from.all.patients), share(b.patients, to.all.patients)];
+const finding = (a: Tally, b: Tally, say: (before: string, was: string, is: string) => string): Finding => ({ figure: count(b.centers), say: say(count(a.centers), ...shares(a, b)), source: yearsFile, calculated: true });
+const findings: Finding[] = [
+  finding(ofLine(from, 'epicdirect'), ofLine(to, 'epicdirect'), (before, was, is) => `health centers named Epic directly in ${to.year}, against ${before} in ${from.year}. Their share of all health center patients went from ${was} to ${is}.`),
+  finding(ofLine(from, 'epicochin'), ofLine(to, 'epicochin'), (before, was, is) => `named Epic through OCHIN, against ${before}. OCHIN is a national nonprofit, not the company behind Epic. Its share of patients went from ${was} to ${is}.`),
+  finding(ofFamily(from, 'epic'), ofFamily(to, 'epic'), (before, was, is) => `is the two Epic lines together, against ${before}. Together they had ${was} of patients, and now have ${is}.`),
+  finding(ofFamily(from, 'ecw'), ofFamily(to, 'ecw'), (before, was, is) => `named eClinicalWorks, against ${before}. It is the system most often named in both years. Its patients were ${was} of the total, then ${is}.`),
+];
+
+// The charts: Epic's two lines, then every other system named by at least 2 in 100 health centers in the latest year.
+const SHARE_DRAWN = 0.02;
+const drawn = FAMILIES.filter((f) => f !== 'epic' && f !== 'other' && f !== 'none' && ofFamily(to, f).centers >= SHARE_DRAWN * to.all.centers);
+const chart = (name: string, of: (y: (typeof years)[number]) => Tally) => {
+  const values = years.map((y) => of(y).centers);
+  return {
+    name,
+    values,
+    peak: count(Math.max(...values)),
+    note: `${count(values[0]!)} in ${from.year}, ${count(values[values.length - 1]!)} in ${to.year}`,
+    alt: `${name}, health centers that named it: ${years.map((y) => `${count(of(y).centers)} in ${y.year}`).join(', ')}.`,
+  };
+};
+const charts = [
+  ...(['epicdirect', 'epicochin'] as const).map((id) => chart(lineById(id).label, (y) => ofLine(y, id))),
+  ...drawn.map((f) => chart(familyLabel(f), (y) => ofFamily(y, f))),
+];
+
+// Every line of the count, year by year. A family with two lines on HRSA's list shows both, then the two together.
+const yearCells = (of: (y: (typeof years)[number]) => Tally): Record<string, Cell> =>
+  Object.fromEntries(years.map((y) => [`y${y.year}`, { text: count(of(y).centers), sub: share(of(y).patients, y.all.patients) }]));
+const yearRows = FAMILIES.flatMap((f): Record<string, Cell>[] => {
+  const lines = LINES.filter((l) => l.family === f);
+  if (lines.length === 1) return [{ name: familyLabel(f), ...yearCells((y) => ofFamily(y, f)) }];
+  return [...lines.map((l) => ({ name: l.label, ...yearCells((y) => ofLine(y, l.id)) })), { name: `${familyLabel(f)}, together`, ...yearCells((y) => ofFamily(y, f)) }];
+});
+
+const states = systemStates();
+const stateRows = states.map((s) => ({
+  name: s.name,
+  centers: { text: count(s.centers), value: s.centers },
+  most: s.most.length === 0 ? 'None on HRSA’s list' : s.most.map(familyLabel).join(' and '),
+  named: { text: s.most.length > 1 ? `${count(s.named)} each` : count(s.named), value: s.named },
+  share: { text: s.most.length > 1 ? `${share(s.named, s.centers)} each` : share(s.named, s.centers), value: shareValue(s.named, s.centers) },
+}));
+const mostIn = (f: FamilyId): number => states.filter((s) => s.most.length === 1 && s.most[0] === f).length;
+const tied = states.filter((s) => s.most.length > 1).length;
+
+// The moves drawn: from one system to another by five or more health centers. The rest are in moves.csv.
+const MOVES_FROM = 5;
+const moves = pair.moves.filter((m) => m.centers >= MOVES_FROM);
+const moveRows = moves.map((m) => ({ from: familyLabel(m.from), to: familyLabel(m.to), centers: { text: count(m.centers), value: m.centers }, said: { text: count(m.said), value: m.said } }));
+const inTable = moves.reduce((n, m) => n + m.centers, 0);
+const leftEpic = pair.moves.filter((m) => m.from === 'epic').reduce((n, m) => n + m.centers, 0);
+const later = `${from.year + 1} to ${to.year}`;
+
+const now = answersOf(to.year);
+const other = ofFamily(to, 'other');
+const typed = otherNames().filter((n) => n.line.id !== 'other');
+const typedIn = (id: LineId): string => typed.filter((n) => n.line.id === id).map((n) => n.name).join('; ');
+const ruleRows = LINES.filter((l) => l.id !== 'none').map((l) => ({
+  name: { text: l.label, ...(LINES.filter((x) => x.family === l.family).length > 1 ? { sub: `added into ${familyLabel(l.family)}` } : {}) },
+  pick: l.pick,
+  typed: l.id === 'other' ? 'Every other name' : typedIn(l.id) || 'None',
+  centers: count(ofLine(to, l.id).centers),
+}));
+// The page says some health centers gave Athena Practice as the product of GE Healthcare. If none does, the build stops.
+if (!systemFile('centers.csv').includes('GE Healthcare (e.g. Centricity),Athena Practice,')) throw new Error('No health center that picked GE Healthcare typed Athena Practice: rewrite the note under the moves');
+
+const MANUAL = 'https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201';
+const files = SYSTEM_FILES.map((f) => ({ href: `${SYSTEMS_DATA}${f.name}`, file: f.name, holds: f.what, date: day, size: sizeOf(systemFile(f.name)) }));
+---
+
+<KPage
+  type="report"
+  title="Electronic record systems at health centers, year by year"
+  description={`Which electronic health record system each federally funded health center told HRSA it uses, from ${from.year} to ${to.year}: Epic, eClinicalWorks, Athenahealth, NextGen and the rest, by state, with the moves between them.`}
+>
+  <KHead
+    slot="head"
+    title="Which record system each health center uses"
+    trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: SYSTEMS_NAME }]}
+    why="Every year, each federally funded health center tells HRSA which electronic record system it uses. This page puts five years of those answers in one place, so anyone can look up a health center, see its state and see what changed."
+    reader="Health center managers, their technology staff, and people who work with them or report on them"
+    use="use this page to see which systems health centers name, as reported to HRSA."
+    updated={day}
+    source={{ href: books[String(to.year)]!.url, label: `HRSA’s health center reports for ${to.year} (Excel file)` }}
+  >
+    <KActions slot="next" actions={[{ href: SYSTEMS_LIST, label: 'Find a health center', kind: 'ghost' }, { href: '#states', label: 'See each state', kind: 'ghost' }]} />
+  </KHead>
+
+  <KFindings slot="findings" items={findings}>
+    <Fragment slot="note">A record system can bring its own AI tools. Of the hospitals that used predictive AI in 2024, 80% had some from the company that makes their record system (<a href="https://healthit.gov/data/data-briefs/hospital-trends-use-evaluation-and-governance-predictive-ai-2023-2024/">federal health IT office, data brief 80</a>). That survey asked hospitals, not health centers.</Fragment>
+  </KFindings>
+
+  <KSection id="years" title="Year by year" point={`Each health center counts once a year, under the one main system it named. ${count(latestCenters().length)} health centers reported for ${to.year}.`}>
+    <KMultiples
+      id="years-chart"
+      label="Health centers that named each system, by year"
+      items={charts}
+      scale="shared"
+      ends={[String(from.year), String(to.year)]}
+      source={yearsFile}
+    />
+    <KTable
+      id="years-table"
+      title={`Every system, ${from.year} to ${to.year}`}
+      point="The large figure is health centers. The small one is their share of all patients seen that year."
+      width="narrow"
+      columns={[{ key: 'name', label: 'System' }, ...years.map((y) => ({ key: `y${y.year}`, label: String(y.year) }))]}
+      rows={yearRows}
+      source={yearsFile}
+    />
+    <div class="k-prose">
+      <p>The charts show the systems named by at least 2% of health centers in {to.year}. Some health centers join or leave HRSA’s files each year. At the {count(pair.reported)} that reported in both {from.year} and {to.year}, Epic went from {count(ofFamily(pair.from, 'epic').centers)} to {count(ofFamily(pair.to, 'epic').centers)}, and from {share(ofFamily(pair.from, 'epic').patients, pair.from.all.patients)} to {share(ofFamily(pair.to, 'epic').patients, pair.to.all.patients)} of their patients.</p>
+    </div>
+  </KSection>
+
+  <KSection id="states" title="State by state" point={`eClinicalWorks is the one most named in ${count(mostIn('ecw'))} states and territories, and Epic in ${count(mostIn('epic'))}. In ${count(tied)}, two systems are tied.`}>
+    <KTable
+      id="states-table"
+      title={`The system named by the most health centers, ${to.year}`}
+      point="Where only a few health centers report, one answer makes a large share."
+      columns={[
+        { key: 'name', label: 'State or territory', sort: true },
+        { key: 'centers', label: 'Health centers', sort: true },
+        { key: 'most', label: 'Most named system', kind: 'words', sort: true, full: 'Epic counts both of its lines, and NextGen both of its lines. Names left as Other are not counted as one system' },
+        { key: 'named', label: 'Named it', sort: true, full: 'Health centers that named that system' },
+        { key: 'share', label: 'Share', sort: true, full: 'The same, as a share of the health centers in that state. ClinX calculated it' },
+      ]}
+      sorted={{ key: 'name', dir: 'ascending' }}
+      rows={stateRows}
+      source={file('states.csv', 'by state')}
+    />
+    <div class="k-prose">
+      <p>To see every health center in one state, open <a href={SYSTEMS_LIST}>the full list</a> and pick the state.</p>
+    </div>
+  </KSection>
+
+  <KSection id="moves" title={`From one system to another, ${from.year} to ${to.year}`} point={`${count(pair.named)} health centers named a system in both years. ${count(pair.stayed)} count under the same name both times, and ${count(pair.moved)} under a different one.`}>
+    <KTable
+      id="moves-table"
+      title={`Changes made by ${MOVES_FROM} or more health centers`}
+      columns={[
+        { key: 'from', label: `Named in ${from.year}`, sort: true },
+        { key: 'to', label: `Named in ${to.year}`, kind: 'words', sort: true },
+        { key: 'centers', label: 'Health centers', sort: true },
+        { key: 'said', label: 'Said they switched', sort: true, full: `Of them, how many told HRSA in a report for ${later} that they had switched systems that year` },
+      ]}
+      sorted={{ key: 'from', dir: 'ascending' }}
+      rows={moveRows}
+      source={file('moves.csv', 'moves between systems')}
+    />
+    <div class="k-prose">
+      <p>The table holds {count(inTable)} of the {count(pair.moved)} changes. The others were made by fewer than {MOVES_FROM} health centers each and are in the file. {count(pair.toEpic.all)} health centers came to Epic from another system: {count(pair.toEpic.direct)} now name it directly and {count(pair.toEpic.ochin)} through OCHIN. {count(leftEpic)} left Epic for another. Inside Epic, {count(pair.epicLines.toOchin)} went from the direct line to OCHIN and {count(pair.epicLines.toDirect)} the other way.</p>
+      <p>A new name is not always a new system, because companies rename and sell their products. Some health centers that picked GE Healthcare gave Athena Practice as the product, for example. HRSA also asks each year whether the health center switched. {count(pair.movedSaid)} of the {count(pair.moved)} answered Yes at least once for {later}. So did {count(pair.stayedSaid)} of the {count(pair.stayed)}, and HRSA’s files do not say what those had used before. A health center left as Other in both years is among the {count(pair.stayed)}, even if it typed two different names.</p>
+    </div>
+  </KSection>
+
+  <KSection id="form" title="What the form asks" point="HRSA asks for one main system, picked from a list of companies, with the product’s name typed beside it.">
+    <div class="k-prose">
+      <p>A health center with more than one record system is told to report the one that will replace the others, or the one used for primary medical care. Answers describe December 31 of the year (<a href={MANUAL}>HRSA’s 2025 reporting manual</a>, Appendix D).</p>
+      <p>In {to.year}, {count(now.more)} of {count(now.all)} health centers said they use more than one electronic record, data collection or data analytics system. The question takes in reporting tools and systems for one service, such as dental, so it does not count second record systems alone. Its wording changed after {from.year}, so ClinX does not compare it with that year.</p>
+      <p>{count(now.none)} health centers said they had no record system in use at the end of {to.year}.</p>
+    </div>
+  </KSection>
+
+  <KSection id="rule" title="How names are grouped" point="The company a health center picked from HRSA’s list decides where it counts. A name typed after Other counts with a company only if it holds that company’s name or the name of its product.">
+    <KTable
+      id="rule-table"
+      title="Every answer on the list, and every typed name counted with it"
+      columns={[
+        { key: 'name', label: 'On this page' },
+        { key: 'pick', label: 'HRSA’s list says', kind: 'words' },
+        { key: 'typed', label: 'Typed after Other', kind: 'words', full: `Product names typed by health centers that picked “${OTHER}”, in any year, exactly as typed` },
+        { key: 'centers', label: String(to.year), full: `Health centers counted on this line in ${to.year}` },
+      ]}
+      rows={ruleRows}
+      source={file('names.csv', 'names and where they count')}
+    />
+    <div class="k-prose">
+      <ul>
+        <li>Epic and NextGen each have two entries on HRSA’s list: the company itself, and one other organization named with it (OCHIN for Epic, OSIS for NextGen). Each entry keeps its own line here before the two are added together.</li>
+        <li>{count(other.centers)} health centers, with {share(other.patients, to.all.patients)} of patients, are left as {familyLabel('other')} in {to.year}. Their names are printed as typed in <a href={SYSTEMS_LIST}>the full list</a>, and every spelling from every year is in names.csv.</li>
+        <li>If the typed product does not fit the company picked, the company picked still decides.</li>
+        <li>A health center that picked Other also typed a company’s name in a separate box. ClinX does not keep typed answers from boxes like that one, so a few health centers may belong with a company on the list.</li>
+      </ul>
+    </div>
+  </KSection>
+
+  <KSection id="limits" title="What these answers cannot tell you">
+    <div class="k-prose">
+      <ul>
+        <li>What a system costs, or how good it is. HRSA does not ask.</li>
+        <li>Why a health center moved, or whether the move helped anyone.</li>
+        <li>What to buy. ClinX reports what health centers said and recommends no system.</li>
+        <li>Who runs the system day to day. A health center can name Epic directly and still get it from a hospital or another network. HRSA’s list sets only OCHIN apart.</li>
+        <li>How a system is used. These are the health centers’ own answers, and ClinX has not checked them with the companies.</li>
+        <li>Anything about clinics outside HRSA’s health center grants. They are not in these files.</li>
+      </ul>
+      <p>ClinX is built by Will Berchtold, who works at a community health center and makes ReferralFinderX, a directory for referral teams. <a href="/about/#independence">How ClinX stays independent</a></p>
+    </div>
+  </KSection>
+
+  <KDownloads id="files" title="Downloads" files={files} point="centers.csv holds all five years of every health center. A dash means the health center made no entry." />
+
+  <KSideNav
+    slot="aside"
+    back={{ href: HC_HOME, label: HC_NAME }}
+    groups={[
+      {
+        label: 'On this page',
+        links: [
+          { href: '#years', label: 'Year by year' },
+          { href: '#states', label: 'State by state' },
+          { href: '#moves', label: 'From one to another' },
+          { href: '#form', label: 'What the form asks' },
+          { href: '#rule', label: 'How names are grouped' },
+          { href: '#limits', label: 'What it cannot tell you' },
+          { href: '#files', label: 'Downloads' },
+        ],
+      },
+      {
+        label: HC_NAME,
+        links: [
+          { href: RECORDS_PATH, label: 'Records' },
+          { href: SYSTEMS_PATH, label: SYSTEMS_NAME, current: true },
+          { href: SYSTEMS_LIST, label: `All ${centersWord(to.all.centers)}` },
+          { href: GRANTS_PATH, label: 'Federal grants' },
+          { href: FUNDING_HOME, label: 'Funding' },
+          { href: AREAS_PATH, label: 'Shortage areas' },
+          { href: '/health-centers/medicare-medicaid/', label: 'Medicare and Medicaid' },
+        ],
+      },
+    ]}
+  />
+</KPage>

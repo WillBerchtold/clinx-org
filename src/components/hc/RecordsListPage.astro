@@ -26,6 +26,8 @@ import {
   refreshDay,
   statePath,
 } from '../../lib/hc-records';
+import { COST_FROM, WITHHELD_WORDS, costYears } from '../../lib/hc-cost-tables';
+import { SYSTEMS_LIST } from '../../lib/hc-systems';
 import { HC_HOME, HC_NAME, numberWord, numberWordCap } from '../../lib/site';
 import { MAP_PLACES, stateMapSvg } from '../../lib/state-map';
 
@@ -36,7 +38,8 @@ import { MAP_PLACES, stateMapSvg } from '../../lib/state-map';
  * centers HRSA's latest file lists in each. A tile leads to the page of that place, which lists its health
  * centers. The same places are under the map as a list, for a reader who would sooner read than point.
  * Then every health center is listed A to Z by name, closed until it is opened, with a search box that
- * narrows it. Nothing is ranked.
+ * narrows it, and a switch that keeps the health centers whose cost table HRSA withholds for the latest year.
+ * Nothing is ranked.
  */
 const source = recordsSource();
 const rows = listRows();
@@ -94,12 +97,19 @@ const rest = {
       ? 'ClinX is adding the reports state by state. The filled tiles have them now, and the outlined tiles are coming next.'
       : 'ClinX is adding the reports state by state. The filled tiles have them now.',
 };
+// The cost tables HRSA withholds: each year of the count, and the health centers of the latest one for the switch.
+const cost = costYears().filter((c) => c.year >= COST_FROM);
+const costNow = cost[cost.length - 1]!;
+const costBefore = costYears().filter((c) => c.year < COST_FROM);
+const portion = (part: number, whole: number): string => `${((part / whole) * 100).toFixed(1)}%`;
+if (costNow.year !== latest || costNow.all !== listedLatest) throw new Error(`The count of cost tables covers ${costNow.all} health centers for ${costNow.year}, and the list ${listedLatest} for ${latest}`);
 const allPlaces = [...MAP_PLACES].filter((p) => inLatest.has(p.code)).sort((a, b) => a.name.localeCompare(b.name, 'en'));
 
 // The finder comes first, before this list; the list names the parts after it.
 const items = [
   { id: 'where', label: 'By state or territory' },
   { id: 'what', label: 'What each page shows' },
+  { id: 'cost', label: 'Cost tables HRSA withholds' },
   { id: 'source', label: 'Source' },
 ];
 ---
@@ -127,6 +137,7 @@ const items = [
           <input type="search" data-find-text autocomplete="off" spellcheck="false" />
         </label>
       </div>
+      <label class="switch hcr-only" data-find-also hidden><input type="checkbox" role="switch" data-find-only="cost" /><span aria-hidden="true"></span> {latest} cost table withheld ({num(costNow.withheld.size)})</label>
       <a class="hcr-route" href="#where">Or choose a state or territory on the map</a>
     </div>
     <p class="hcr-count" data-find-count aria-live="polite"></p>
@@ -139,7 +150,7 @@ const items = [
       <ul class="hcr-namelist">
         {
           byName.map((r) => (
-            <li data-state={r.state.toLowerCase()}>
+            <li data-state={r.state.toLowerCase()} data-cost={costNow.withheld.has(r.key) ? '' : undefined}>
               <a href={r.path}>{r.name}</a>
               <span>
                 {r.city}, {r.stateName}
@@ -222,6 +233,49 @@ const items = [
     <p>
       A value is printed as HRSA published it. Where HRSA withholds a cell, the cell says so in words, with the reason HRSA gives. For many health centers HRSA withholds whole tables of staffing, cost and revenue, and the page says that in one sentence where the table is. No health center is ranked or compared with another.
     </p>
+    <p>
+      One answer of every report is also gathered in one list: <a href={SYSTEMS_LIST}>the electronic record system each health center named</a>.
+    </p>
+  </section>
+
+  <section class="hcr-section" aria-labelledby="cost">
+    <h2 id="cost">Cost tables HRSA withholds</h2>
+    <p>
+      Each report has a cost table, Table 8A. In its {latest} file HRSA withholds that whole table for {num(costNow.withheld.size)} of {num(costNow.all)} health centers. It marks every cell with three dashes, and its cover sheet gives the mark's meaning as "{WITHHELD_WORDS}". The files do not say why one table is withheld and another is not. The mark is HRSA's, and it says nothing about how a health center spends its money.
+    </p>
+    <p>
+      To see which health centers these are, turn on the switch beside the search box at the head of this page. Everything else HRSA published in their reports is still here.
+    </p>
+    <div class="table-wrap wide stack hcr-plain">
+      <table role="table">
+        <caption><span>Health centers whose cost table HRSA's file withholds</span></caption>
+        <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">Report year</th>
+            <th role="columnheader" scope="col" class="num">Cost table withheld</th>
+            <th role="columnheader" scope="col" class="num">Health centers in the file</th>
+            <th role="columnheader" scope="col" class="num">Share, calculated by ClinX</th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          {
+            cost.map((c) => (
+              <tr role="row">
+                <th role="rowheader" scope="row">{c.year}</th>
+                <td role="cell" class="num" data-label="Cost table withheld">{num(c.withheld.size)}</td>
+                <td role="cell" class="num" data-label="In the file">{num(c.all)}</td>
+                <td role="cell" class="num" data-label="Share">{portion(c.withheld.size, c.all)}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+    {costBefore.length > 0 && (
+      <p class="small muted">
+        The count starts with {COST_FROM}. {costBefore.map((c) => `The ${c.year} file withholds the table for ${num(c.withheld.size)} of ${num(c.all)}`).join('. ')}, so it is not comparable.
+      </p>
+    )}
   </section>
 
   <section class="hcr-section hcr-source" aria-labelledby="source">

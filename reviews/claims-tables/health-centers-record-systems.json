@@ -1,0 +1,235 @@
+{
+  "template": "health-centers/record-systems/index",
+  "covers": [
+    "/health-centers/record-systems/"
+  ],
+  "pages": [
+    "/health-centers/record-systems/"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "page": "/health-centers/record-systems/",
+      "text": "Every year, each federally funded health center tells HRSA which electronic record system it uses.",
+      "source": "HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201 ; src/lib/hc-systems.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table HIT questions 1, 1a1, 1a2, 1b and 1c; Table 3B line 8 column d)",
+      "check": "Appendix D of the manual is the health information technology form, part of every yearly report. All 6,821 reports of 2021 to 2025 answer question 1."
+    },
+    {
+      "id": "C2",
+      "page": "/health-centers/record-systems/",
+      "text": "health centers named Epic directly in 2025, against 89 in 2021. Their share of all health center patients went from 12.3% to 19.5%.",
+      "source": "src/lib/hc-systems.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table HIT questions 1, 1a1, 1a2, 1b and 1c; Table 3B line 8 column d)",
+      "check": "Company picked “Epic Systems Corporation (not including OCHIN)”, or an EpicCare name typed after Other: 89 of 1,373 reports in 2021, 156 of 1,356 in 2025. Patients divided by the patients of every report: 30,193,278 in 2021 and 32,746,392 in 2025. tests/hc-systems.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C3",
+      "page": "/health-centers/record-systems/",
+      "text": "named Epic through OCHIN, against 90. OCHIN is a national nonprofit, not the company behind Epic. Its share of patients went from 6.5% to 12.4%.",
+      "source": "src/lib/hc-systems.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table HIT questions 1, 1a1, 1a2, 1b and 1c; Table 3B line 8 column d) ; https://ochin.org/purpose/ ; https://ochin.org/network/",
+      "check": "Company picked “OCHIN Epic (Epic Systems Corporation)”: 90 in 2021, 165 in 2025. OCHIN’s own page calls it “a national nonprofit consultancy”, and its network page speaks of patients “on OCHIN Epic”. Read 21 December 2026. tests/hc-systems.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C4",
+      "page": "/health-centers/record-systems/",
+      "text": "is the two Epic lines together, against 179. Together they had 18.8% of patients, and now have 31.8%.",
+      "source": "src/lib/hc-systems.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table HIT questions 1, 1a1, 1a2, 1b and 1c; Table 3B line 8 column d)",
+      "check": "89 + 90 = 179 and 156 + 165 = 321. 2021 share: 18.848%, written 18.8%. tests/hc-systems.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C5",
+      "page": "/health-centers/record-systems/",
+      "text": "named eClinicalWorks, against 419. It is the system most often named in both years. Its patients were 25.9% of the total, then 27.4%.",
+      "source": "src/lib/hc-systems.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table HIT questions 1, 1a1, 1a2, 1b and 1c; Table 3B line 8 column d)",
+      "check": "419 of 1,373 and 438 of 1,356. No other company, Epic’s two lines together included, has as many health centers in either year; the loader stops the build when that is no longer so. tests/hc-systems.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C6",
+      "page": "/health-centers/record-systems/",
+      "text": "A record system can bring its own AI tools. Of the hospitals that used predictive AI in 2024, 80% had some from the company that makes their record system (federal health IT office, data brief 80). That survey asked hospitals, not health centers.",
+      "source": "https://healthit.gov/data/data-briefs/hospital-trends-use-evaluation-and-governance-predictive-ai-2023-2024/",
+      "check": "ASTP Data Brief 80: “In 2024, 80% of hospitals used predictive AI sourced from their EHR developer”. Its Table 2 gives the base: the 1,587 non-federal acute care hospitals that used predictive AI in 2024, 80% with AI from the developer and 20% with other sources only. The page does not say that the record system decides which tools a clinic may use: the source does not. Read 21 December 2026."
+    },
+    {
+      "id": "C7",
+      "page": "/health-centers/record-systems/",
+      "text": "Each health center counts once a year, under the one main system it named. 1,356 health centers reported for 2025.",
+      "source": "src/lib/hc-systems.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table HIT questions 1, 1a1, 1a2, 1b and 1c; Table 3B line 8 column d)",
+      "check": "One company answer in each report; 1,356 reports in the 2025 file."
+    },
+    {
+      "id": "C8",
+      "page": "/health-centers/record-systems/",
+      "text": "All charts share one scale. The figure above each chart is its largest value.",
+      "source": "src/pages/health-centers/record-systems/index.astro (KMultiples, scale \"shared\")",
+      "check": "The six charts are given one maximum, the largest yearly count."
+    },
+    {
+      "id": "C9",
+      "page": "/health-centers/record-systems/",
+      "text": "The charts show the systems named by at least 2% of health centers in 2025. Some health centers join or leave HRSA’s files each year. At the 1,352 that reported in both 2021 and 2025, Epic went from 173 to 317, and from 18.8% to 31.8% of their patients.",
+      "source": "src/lib/hc-systems.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table HIT questions 1, 1a1, 1a2, 1b and 1c; Table 3B line 8 column d)",
+      "check": "2% of 1,356 is 27.1: Epic, Athenahealth, eClinicalWorks, Greenway Health and NextGen are over it, and the next company has 20. 1,373 reports in 2021, 1,356 in 2025, 1,352 centers in both. tests/hc-systems.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C10",
+      "page": "/health-centers/record-systems/",
+      "text": "eClinicalWorks is the one most named in 20 states and territories, and Epic in 11. In 4, two systems are tied.",
+      "source": "src/lib/hc-systems.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table HIT questions 1, 1a1, 1a2, 1b and 1c; Table 3B line 8 column d)",
+      "check": "Each state’s reports of 2025, by company, names left as Other not counted as one system. Tied: Connecticut, Kentucky, Louisiana and Michigan. tests/hc-systems.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C11",
+      "page": "/health-centers/record-systems/",
+      "text": "Epic counts both of its lines, and NextGen both of its lines. Names left as Other are not counted as one system",
+      "source": "src/lib/hc-systems.ts (systemStates)",
+      "check": "The families are used, not the lines; “other” and “none” are left out of the comparison."
+    },
+    {
+      "id": "C12",
+      "page": "/health-centers/record-systems/",
+      "text": "1,345 health centers named a system in both years. 1,084 count under the same name both times, and 261 under a different one.",
+      "source": "src/lib/hc-systems.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table HIT questions 1, 1a1, 1a2, 1b and 1c; Table 3B line 8 column d)",
+      "check": "Of the 1,352 in both files, 7 had no system in at least one of the two years. 1,084 + 261 = 1,345. tests/hc-systems.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C13",
+      "page": "/health-centers/record-systems/",
+      "text": "The table holds 206 of the 261 changes. The others were made by fewer than 5 health centers each and are in the file. 147 health centers came to Epic from another system: 73 now name it directly and 74 through OCHIN. 3 left Epic for another. Inside Epic, 7 went from the direct line to OCHIN and 4 the other way.",
+      "source": "src/lib/hc-systems.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table HIT questions 1, 1a1, 1a2, 1b and 1c; Table 3B line 8 column d) ; /data/health-centers/systems/moves.csv",
+      "check": "The 13 rows of 5 or more add up to 206; moves.csv holds every pair. tests/hc-systems.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C14",
+      "page": "/health-centers/record-systems/",
+      "text": "Of them, how many told HRSA in a report for 2022 to 2025 that they had switched systems that year",
+      "source": "src/lib/hc-systems.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table HIT questions 1, 1a1, 1a2, 1b and 1c; Table 3B line 8 column d) ; src/data/health-centers/records/lines.csv",
+      "check": "Question 1b, “Did you switch to your current EHR from a previous system this year?” (2025: “during the calendar year?”), answered Yes in any report of 2022 to 2025."
+    },
+    {
+      "id": "C15",
+      "page": "/health-centers/record-systems/",
+      "text": "A new name is not always a new system, because companies rename and sell their products. Some health centers that picked GE Healthcare gave Athena Practice as the product, for example.",
+      "source": "src/lib/hc-systems.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table HIT questions 1, 1a1, 1a2, 1b and 1c; Table 3B line 8 column d)",
+      "check": "Product names typed in the reports: “Athena Practice (formerly GE Centricity Practice Solutions)”, “athenaPractice (Formerly Centricity)”, “Athena IDX formerly named Centricity”. Reports that picked “GE Healthcare (e.g. Centricity)” and typed Athena Practice are in each of the five files. The build stops when there is none."
+    },
+    {
+      "id": "C16",
+      "page": "/health-centers/record-systems/",
+      "text": "243 of the 261 answered Yes at least once for 2022 to 2025. So did 73 of the 1,084, and HRSA’s files do not say what those had used before. A health center left as Other in both years is among the 1,084, even if it typed two different names.",
+      "source": "src/lib/hc-systems.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table HIT questions 1, 1a1, 1a2, 1b and 1c; Table 3B line 8 column d)",
+      "check": "Question 1b over the years after the first. The form asks whether, not from what. The build counts two answers left as Other as the same name. tests/hc-systems.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C17",
+      "page": "/health-centers/record-systems/",
+      "text": "HRSA asks for one main system, picked from a list of companies, with the product’s name typed beside it.",
+      "source": "HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201",
+      "check": "Manual, Appendix D, question 1a: vendor from a list, then product name (pages 203 to 205)."
+    },
+    {
+      "id": "C18",
+      "page": "/health-centers/record-systems/",
+      "text": "A health center with more than one record system is told to report the one that will replace the others, or the one used for primary medical care. Answers describe December 31 of the year (HRSA’s 2025 reporting manual, Appendix D).",
+      "source": "HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201",
+      "check": "Manual, Appendix D: “report the EHR that will be the successor system or the EHR used for capturing primary medical care”; the form reports status as of December 31."
+    },
+    {
+      "id": "C19",
+      "page": "/health-centers/record-systems/",
+      "text": "In 2025, 582 of 1,356 health centers said they use more than one electronic record, data collection or data analytics system. The question takes in reporting tools and systems for one service, such as dental, so it does not count second record systems alone. Its wording changed after 2021, so ClinX does not compare it with that year.",
+      "source": "src/lib/hc-systems.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table HIT questions 1, 1a1, 1a2, 1b and 1c; Table 3B line 8 column d) ; src/data/health-centers/records/lines.csv ; HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201",
+      "check": "Question 1c answered Yes. 2021 title: “more than one EHR or data system”; from 2022: “more than one EHR, data collection, and/or data analytics system”. tests/hc-systems.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C20",
+      "page": "/health-centers/record-systems/",
+      "text": "6 health centers said they had no record system in use at the end of 2025.",
+      "source": "src/lib/hc-systems.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table HIT questions 1, 1a1, 1a2, 1b and 1c; Table 3B line 8 column d)",
+      "check": "Question 1 answered No: 6 reports. The loader stops the build when a report with a system names no company, or the other way round."
+    },
+    {
+      "id": "C21",
+      "page": "/health-centers/record-systems/",
+      "text": "The company a health center picked from HRSA’s list decides where it counts. A name typed after Other counts with a company only if it holds that company’s name or the name of its product.",
+      "source": "src/lib/hc-systems.ts (LINES, TYPED, lineOf)",
+      "check": "The rule as the code applies it. For each name in TYPED, a health center that picked the company from the list typed the same name (tests/hc-systems.test.ts)."
+    },
+    {
+      "id": "C22",
+      "page": "/health-centers/record-systems/",
+      "text": "Product names typed by health centers that picked “Other (Please specify)”, in any year, exactly as typed",
+      "source": "src/lib/hc-systems.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table HIT questions 1, 1a1, 1a2, 1b and 1c; Table 3B line 8 column d)",
+      "check": "The column is made from otherNames(): every spelling in the five files that TYPED counts with a company. Runs of spaces are printed as one."
+    },
+    {
+      "id": "C23",
+      "page": "/health-centers/record-systems/",
+      "text": "Epic and NextGen each have two entries on HRSA’s list: the company itself, and one other organization named with it (OCHIN for Epic, OSIS for NextGen). Each entry keeps its own line here before the two are added together.",
+      "source": "src/lib/hc-systems.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table HIT questions 1, 1a1, 1a2, 1b and 1c; Table 3B line 8 column d) ; HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201",
+      "check": "The four answers, word for word: “Epic Systems Corporation (not including OCHIN)”, “OCHIN Epic (Epic Systems Corporation)”, “NextGen Healthcare (not including OSIS)”, “OSIS (NextGen Ambulatory EHR)”."
+    },
+    {
+      "id": "C24",
+      "page": "/health-centers/record-systems/",
+      "text": "39 health centers, with 2.9% of patients, are left as Other, as named in 2025. Their names are printed as typed in the full list, and every spelling from every year is in names.csv.",
+      "source": "src/lib/hc-systems.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table HIT questions 1, 1a1, 1a2, 1b and 1c; Table 3B line 8 column d) ; /data/health-centers/systems/names.csv",
+      "check": "Picked “Other (Please specify)” and typed a name that TYPED does not hold: 39 reports in 2025. tests/hc-systems.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C25",
+      "page": "/health-centers/record-systems/",
+      "text": "If the typed product does not fit the company picked, the company picked still decides.",
+      "source": "src/lib/hc-systems.ts (lineOf)",
+      "check": "The typed name is read only when the company picked is “Other (Please specify)”."
+    },
+    {
+      "id": "C26",
+      "page": "/health-centers/record-systems/",
+      "text": "A health center that picked Other also typed a company’s name in a separate box. ClinX does not keep typed answers from boxes like that one, so a few health centers may belong with a company on the list.",
+      "source": "HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201 ; src/data/health-centers/records/SOURCE.json",
+      "check": "The records keep no text typed into an “other” or “specify” column (Methods, The records), so the second box cannot be used."
+    },
+    {
+      "id": "C27",
+      "page": "/health-centers/record-systems/",
+      "text": "What a system costs, or how good it is. HRSA does not ask.",
+      "source": "HRSA 2025 UDS Manual, as filed with OMB: https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201",
+      "check": "Appendix D has no question on price or quality of the system."
+    },
+    {
+      "id": "C28",
+      "page": "/health-centers/record-systems/",
+      "text": "Who runs the system day to day. A health center can name Epic directly and still get it from a hospital or another network. HRSA’s list sets only OCHIN apart.",
+      "source": "src/lib/hc-systems.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table HIT questions 1, 1a1, 1a2, 1b and 1c; Table 3B line 8 column d)",
+      "check": "Reports that picked Epic directly typed “EPIC System Ambulatory Hosted by Providence/Tegria” and “Epic Community Connect”. For Epic, the list has one other entry, OCHIN’s."
+    },
+    {
+      "id": "C29",
+      "page": "/health-centers/record-systems/",
+      "text": "How a system is used. These are the health centers’ own answers, and ClinX has not checked them with the companies.",
+      "source": "src/lib/hc-systems.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table HIT questions 1, 1a1, 1a2, 1b and 1c; Table 3B line 8 column d)",
+      "check": "ClinX’s statement about its own work: no company was asked."
+    },
+    {
+      "id": "C30",
+      "page": "/health-centers/record-systems/",
+      "text": "Anything about clinics outside HRSA’s health center grants. They are not in these files.",
+      "source": "src/data/health-centers/records/SOURCE.json",
+      "check": "The files copied are the reports of Health Center Program awardees (H80)."
+    },
+    {
+      "id": "C31",
+      "page": "/health-centers/record-systems/",
+      "text": "ClinX is built by Will Berchtold, who works at a community health center and makes ReferralFinderX, a directory for referral teams.",
+      "source": "/about/ ; src/components/ai/LabelPage.astro",
+      "check": "The interest as the site already states it."
+    },
+    {
+      "id": "C32",
+      "page": "/health-centers/record-systems/",
+      "text": "centers.csv holds all five years of every health center. A dash means the health center made no entry.",
+      "source": "src/lib/hc-systems.ts (centersCsv)",
+      "check": "6,821 rows, one for each report. HRSA’s own mark for no entry is kept."
+    }
+  ]
+}

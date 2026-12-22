@@ -50,6 +50,7 @@ import routeEarlier from '../src/pages/health-centers/records/[key]/[year]/index
 import dataCenter from '../src/pages/data/health-centers/records/centers/[key].json.ts?raw';
 import dataCenters from '../src/pages/data/health-centers/records/health-centers.csv.ts?raw';
 import dataLines from '../src/pages/data/health-centers/records/lines.csv.ts?raw';
+import { costYears } from '../src/lib/hc-cost-tables';
 
 // These tests read every published cell of every health center; a hosted runner needs more than the default five seconds.
 vi.setConfig({ testTimeout: 60_000 });
@@ -550,7 +551,9 @@ describe('the built pages', () => {
     expect(html).toContain('<h1>HOLYOKE HEALTH CENTER, INC.</h1>');
     // The front page lists every health center once by name, and leads to a page for each state and territory.
     const list = readFileSync(join(dist, 'index.html'), 'utf8');
-    expect((list.match(/<li data-state="[a-z]{2}">/g) ?? []).length).toBe(1377);
+    expect((list.match(/<li data-state="[a-z]{2}"(?: data-cost)?>/g) ?? []).length).toBe(1377);
+    // The switch on cost tables finds the ones HRSA withholds in the latest year, and no other.
+    expect((list.match(/<li data-state="[a-z]{2}" data-cost>/g) ?? []).length).toBe(costYears().at(-1)!.withheld.size);
     expect(listByName().map((r) => r.key).sort()).toEqual(listRows().map((r) => r.key).sort());
     for (const g of listByState()) {
       expect(list).toContain(`href="${statePath(g.code)}"`);

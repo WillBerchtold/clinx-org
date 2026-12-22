@@ -104,7 +104,7 @@ export const BUDGETS = {
   '/corrections/': { kb: 110, requests: 8 }, // main 89 KB, 5 files; this build 91 KB, 7 files
   '/data/': { kb: 170, requests: 10 }, // main 140 KB, 7 files; this build 141 KB, 9 files
   '/data/*/': { kb: 45, requests: 10 }, // main 34 KB, 7 files; this build 34 KB, 9 files
-  '/health-centers/': { kb: 35, requests: 8 }, // main 28 KB, 5 files; this build 28 KB, 7 files
+  '/health-centers/': { kb: 43, requests: 8 }, // six parts and the files behind each, record systems the latest: 36 KB, 7 files
   '/health-centers/*/': { kb: 340, requests: 12 }, // main 351 KB, 9 files; this build 278 KB, 11 files
   '/health-centers/*/*/': { kb: 1100, requests: 13 }, // main 916 KB, 10 files; this build 917 KB, 12 files
   '/health-centers/*/*/*/': { kb: 970, requests: 10 }, // main 800 KB, 7 files; this build 800 KB, 9 files

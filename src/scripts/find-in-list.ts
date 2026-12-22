@@ -6,6 +6,8 @@
  * `data-find-text`; a `details` element with `data-find-list` whose items are `li` elements, each
  * with the words to match as its own text and, in `data-state`, the two letters of its state;
  * `data-find-count` for the count and `data-find-none` for no match.
+ * A checkbox with `data-find-only="<name>"`, anywhere on the page, keeps only the items that carry `data-<name>`;
+ * the element with `data-find-also` around it is hidden until this script runs.
  * Matches are shown twenty at a time: `data-find-more` holds a `data-find-next` and a
  * `data-find-all` button. While a search is typed, the list's heading (`data-find-title`) and
  * its line (`data-find-sub`) name the matches instead of the whole list. Before printing, the
@@ -20,6 +22,7 @@ function enhance(box: HTMLElement): void {
   const count = document.querySelector<HTMLElement>('[data-find-count]');
   const none = document.querySelector<HTMLElement>('[data-find-none]');
   if (!text || !list) return;
+  const only = document.querySelector<HTMLInputElement>('input[data-find-only]');
   const items = Array.from(list.querySelectorAll<HTMLElement>('li'));
   // The words to match, read once: the item's own text (name, city, state) and its state's two letters.
   // Each part (the name, the place) is read on its own, so two parts never run together as one word.
@@ -30,6 +33,7 @@ function enhance(box: HTMLElement): void {
     const place = parts.length > 1 ? parts.pop()!.replace(/,(?=[^,]*$)/, ' ') : '';
     return `${[...parts, place].join(' ')} ${item.dataset['state'] ?? ''}`.replace(/\s+/g, ' ').trim().toLowerCase();
   });
+  const kept = items.map((item) => only !== null && item.hasAttribute(`data-${only.dataset['findOnly'] ?? ''}`));
   const total = items.length.toLocaleString('en-US');
   const step = 20;
   let limit = step;
@@ -44,10 +48,11 @@ function enhance(box: HTMLElement): void {
 
   const apply = (): void => {
     const words = text.value.toLowerCase().split(/\s+/).filter(Boolean);
-    const searching = words.length > 0;
+    const narrowed = only?.checked ?? false;
+    const searching = words.length > 0 || narrowed;
     const matches: HTMLElement[] = [];
     for (let i = 0; i < items.length; i += 1) {
-      if (words.every((w) => haystacks[i]!.includes(w))) matches.push(items[i]!);
+      if ((!narrowed || kept[i]) && words.every((w) => haystacks[i]!.includes(w))) matches.push(items[i]!);
     }
     const shown = matches.length;
     show(matches, searching ? limit : Infinity);
@@ -91,10 +96,12 @@ function enhance(box: HTMLElement): void {
     first?.querySelector<HTMLAnchorElement>('a')?.focus();
   };
 
-  text.addEventListener('input', () => {
+  const again = (): void => {
     limit = step;
     apply();
-  });
+  };
+  text.addEventListener('input', again);
+  only?.addEventListener('change', again);
   next?.addEventListener('click', () => grow(limit + step));
   all?.addEventListener('click', () => grow(Infinity));
 
@@ -112,6 +119,7 @@ function enhance(box: HTMLElement): void {
     apply();
   });
   box.hidden = false;
+  document.querySelectorAll<HTMLElement>('[data-find-also]').forEach((also) => (also.hidden = false));
   apply();
 }
 

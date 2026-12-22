@@ -1,18 +1,21 @@
 ---
-// This page uses the same frame of numbered steps as Cleaner Copy, so it loads that page's
-// stylesheet first. The stylesheet after it holds what only this page has.
-import '../../../styles/pages.css';
-import '../../../styles/cleaner-copy.css';
-import '../../../styles/schedule-designer.css';
-import Base from '../../../layouts/Base.astro';
+import KPage from '../../../components/kit/KPage.astro';
+import KHead from '../../../components/kit/KHead.astro';
+import KPromises from '../../../components/kit/KPromises.astro';
+import KTool from '../../../components/kit/KTool.astro';
+import KToolStep from '../../../components/kit/KToolStep.astro';
+import KSplit from '../../../components/kit/KSplit.astro';
 import Arrow from '../../../components/Arrow.astro';
-import PageHead from '../../../components/PageHead.astro';
+// What only Schedule Designer draws inside the surface: the set-up, the week and its counts.
+import '../../../styles/schedule-designer.css';
 import { SCHEDULE_DESIGNER, SCHEDULE_DESIGNER_ARTICLE_TITLE } from '../../../lib/site';
 
 const STEPS = ['Start', 'Set up', 'Design', 'Check and save'];
 ---
 
-<Base
+<KPage
+  type="tool"
+  wide
   title={`${SCHEDULE_DESIGNER}: plan a clinic's template week`}
   crumbs={[
     { name: 'Tools', path: '/tools/' },
@@ -20,7 +23,18 @@ const STEPS = ['Start', 'Set up', 'Design', 'Check and save'];
   ]}
   description="Plan a clinic's template week in your browser. Build each person's week on a grid, watch the appointment counts and hours add up, and save it as an Excel workbook."
 >
-  <svg class="cc-sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <KHead
+    slot="head"
+    title={SCHEDULE_DESIGNER}
+    trail={[{ label: 'Tools', href: '/tools/' }, { label: SCHEDULE_DESIGNER }]}
+    why="Build each person's week on a grid and watch the appointment counts and hours add up as you go. When it looks right, save it as an Excel workbook that this page can open again."
+    reader="Clinic managers and schedulers"
+    use="use this page to plan a template week before it goes into the scheduling system."
+  >
+    <KPromises items={['Runs in your browser', 'Opens no connection', 'Keeps nothing unless you choose otherwise']} />
+  </KHead>
+
+  <svg class="k-tool-sprite" width="0" height="0" aria-hidden="true" focusable="false">
     <symbol id="sd-i-check" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m4 10.5 4 4 8-9"></path></symbol>
     <symbol id="sd-i-right" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"></path></symbol>
     <symbol id="sd-i-left" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10H4M9 5l-5 5 5 5"></path></symbol>
@@ -58,171 +72,123 @@ const STEPS = ['Start', 'Set up', 'Design', 'Check and save'];
     <symbol id="sd-i-sheet" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.500 4h13v12h-13zM3.500 8h13M3.500 12h13M8 4v12"></path></symbol>
   </svg>
 
-  <PageHead wide title={SCHEDULE_DESIGNER} trail={[{ label: 'Tools', href: '/tools/' }, { label: SCHEDULE_DESIGNER }]}>
-    <p class="lede">Build each person's week on a grid and watch the appointment counts and hours add up as you go. When it looks right, save it as an Excel workbook that this page can open again.</p>
-    <ul class="cc-promises">
-      <li><svg width="16" height="16" aria-hidden="true" focusable="false"><use href="#sd-i-check"></use></svg>Runs in your browser</li>
-      <li><svg width="16" height="16" aria-hidden="true" focusable="false"><use href="#sd-i-check"></use></svg>Opens no connection</li>
-      <li><svg width="16" height="16" aria-hidden="true" focusable="false"><use href="#sd-i-check"></use></svg>Keeps nothing unless you choose otherwise</li>
-    </ul>
-  </PageHead>
+  <KTool id="sd" class="sd" label={SCHEDULE_DESIGNER} steps={STEPS}>
+    <Fragment slot="off"><p id="sd-off" class="panel cc-off">This tool works in your browser, so it needs scripts turned on. <a href="/writing/saved-as-a-workbook/">The article</a> explains what it does.</p></Fragment>
+    <Fragment slot="status"><div id="sd-wire" class="cc-wire sd-wire">
+      <span class="sd-wire-part"><span class="k-tool-dot" aria-hidden="true"></span><span id="sd-wire-say">No connection can be opened from this page</span></span>
+      <span id="sd-saved" class="sd-saved" hidden></span>
+    </div></Fragment>
+    <p slot="where" id="sd-where" class="k-tool-where" aria-hidden="true"></p>
 
-  <p id="sd-off" class="panel cc-off">This tool works in your browser, so it needs scripts turned on. <a href="/writing/saved-as-a-workbook/">The article</a> explains what it does.</p>
-
-  <div id="sd" class="cc sd" hidden>
-    <div class="cc-rail">
-      <ol id="sd-steps" class="cc-steps">
-        {
-          STEPS.map((label, i) => (
-            <li>
-              <button type="button" class="cc-stepper" data-go={i + 1} disabled>
-                <span class="cc-num" aria-hidden="true">
-                  <span>{i + 1}</span>
-                  <svg width="16" height="16" focusable="false">
-                    <use href="#sd-i-check" />
-                  </svg>
-                </span>
-                <span class="cc-step-say">
-                  <span class="cc-step-count">Step {i + 1}</span>
-                  <span class="cc-step-name">{label}</span>
-                </span>
-              </button>
-            </li>
-          ))
-        }
-      </ol>
-      <div id="sd-wire" class="cc-wire sd-wire">
-        <span class="sd-wire-part"><span class="cc-wire-dot" aria-hidden="true"></span><span id="sd-wire-say">No connection can be opened from this page</span></span>
-        <span id="sd-saved" class="sd-saved" hidden></span>
+    <KToolStep id="sd-step-1" heading="sd-h-1" title="Start">
+      <p slot="point" id="sd-start-say">Choose how to begin. The sample clinic is a quick way to see what the tool does.</p>
+      <div id="sd-lead" class="sd-lead" hidden></div>
+      <p id="sd-lost" class="k-tool-problem" role="alert" hidden></p>
+      <div id="sd-confirm" class="sd-confirm" role="alertdialog" aria-labelledby="sd-confirm-say" hidden>
+        <p id="sd-confirm-say"></p>
+        <div class="btn-row">
+          <button id="sd-confirm-yes" class="btn" type="button">Replace it</button>
+          <button id="sd-confirm-no" class="btn ghost" type="button">Keep working on it</button>
+        </div>
       </div>
-    </div>
-    <p id="sd-where" class="cc-where" aria-hidden="true"></p>
-
-    <div id="sd-body" class="cc-body">
-      <!-- Step 1 -->
-      <section id="sd-step-1" class="cc-step" aria-labelledby="sd-h-1">
-        <header class="cc-step-head">
-          <h2 id="sd-h-1" tabindex="-1">Start</h2>
-          <p id="sd-start-say">Choose how to begin. The sample clinic is a quick way to see what the tool does.</p>
-        </header>
-        <div id="sd-lead" class="sd-lead" hidden></div>
-        <p id="sd-lost" class="cc-problem" role="alert" hidden></p>
-        <div id="sd-confirm" class="sd-confirm" role="alertdialog" aria-labelledby="sd-confirm-say" hidden>
-          <p id="sd-confirm-say"></p>
-          <div class="btn-row">
-            <button id="sd-confirm-yes" class="btn" type="button">Replace it</button>
-            <button id="sd-confirm-no" class="btn ghost" type="button">Keep working on it</button>
+      <ul class="sd-starts">
+        <li id="sd-sample-card" class="sd-start is-main">
+          <h3>Open the sample clinic</h3>
+          <p>An invented clinic with two sites, eight providers and three support staff. Its week is already filled in, so you can try everything.</p>
+          <button id="sd-sample" class="btn accent" type="button">Open the sample</button>
+        </li>
+        <li class="sd-start">
+          <h3>Start a new schedule</h3>
+          <p>An empty week with one site and a few kinds of time. You add your own places and people next.</p>
+          <button id="sd-new" class="btn ghost" type="button">Start new</button>
+        </li>
+        <li id="sd-drop" class="sd-start">
+          <h3>Open a saved schedule</h3>
+          <div class="sd-start-words">
+            <p id="sd-open-help">Choose a workbook this page saved earlier, or drop it on this card.</p>
+            <button id="sd-open-setup" class="k-tool-link sd-start-alt" type="button">Use a saved schedule's set-up</button>
           </div>
-        </div>
-        <ul class="sd-starts">
-          <li id="sd-sample-card" class="sd-start is-main">
-            <span class="cc-badge big"><svg width="28" height="28" aria-hidden="true" focusable="false"><use href="#sd-i-spark"></use></svg></span>
-            <h3>Open the sample clinic</h3>
-            <p>An invented clinic with two sites, eight providers and three support staff. Its week is already filled in, so you can try everything.</p>
-            <button id="sd-sample" class="btn accent" type="button">Open the sample</button>
-          </li>
-          <li class="sd-start">
-            <span class="cc-badge big"><svg width="28" height="28" aria-hidden="true" focusable="false"><use href="#sd-i-new"></use></svg></span>
-            <h3>Start a new schedule</h3>
-            <p>An empty week with one site and a few kinds of time. You add your own places and people next.</p>
-            <button id="sd-new" class="btn ghost" type="button">Start new</button>
-          </li>
-          <li id="sd-drop" class="sd-start">
-            <span class="cc-badge big"><svg width="28" height="28" aria-hidden="true" focusable="false"><use href="#sd-i-open"></use></svg></span>
-            <h3>Open a saved schedule</h3>
-            <div class="sd-start-words">
-              <p id="sd-open-help">Choose a workbook this page saved earlier, or drop it on this card.</p>
-              <button id="sd-open-setup" class="cc-link sd-start-alt" type="button">Use a saved schedule's set-up</button>
-            </div>
-            <input id="sd-file" class="visually-hidden" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-describedby="sd-open-help" tabindex="-1" />
-            <button id="sd-open" class="btn ghost" type="button">Choose a file</button>
-          </li>
+          <input id="sd-file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-describedby="sd-open-help" tabindex="-1" hidden />
+          <button id="sd-open" class="btn ghost" type="button">Choose a file</button>
+        </li>
+      </ul>
+      <p id="sd-problem" class="k-tool-problem" role="alert" hidden></p>
+      <div class="k-tool-limits">
+        <h3>Good to know</h3>
+        <ul>
+          <li>This is a template week. It holds no patients and no real appointments.</li>
+          <li>The schedule lives in this tab until you save it. Save the workbook before you close the page.</li>
+          <li>Each person's week snaps to a grid of 15 or 20 minutes. You can switch the grid at any time and the blocks keep their true times.</li>
         </ul>
-        <p id="sd-problem" class="cc-problem" role="alert" hidden></p>
-        <div class="cc-limits">
-          <h3>Good to know</h3>
-          <ul>
-            <li>This is a template week. It holds no patients and no real appointments.</li>
-            <li>The schedule lives in this tab until you save it. Save the workbook before you close the page.</li>
-            <li>Each person's week snaps to a grid of 15 or 20 minutes. You can switch the grid at any time and the blocks keep their true times.</li>
-          </ul>
-        </div>
-      </section>
+      </div>
+    </KToolStep>
 
-      <!-- Step 2 -->
-      <section id="sd-step-2" class="cc-step" aria-labelledby="sd-h-2" hidden>
-        <header class="cc-step-head">
-          <h2 id="sd-h-2" tabindex="-1">Set up</h2>
-          <p>Name the places, the kinds of time and the people. You can come back and change any of it later.</p>
-        </header>
-        <div id="sd-from" class="sd-from" role="status" hidden>
-          <svg width="18" height="18" aria-hidden="true" focusable="false"><use href="#sd-i-info"></use></svg>
-          <p id="sd-from-say"></p>
-          <button id="sd-from-close" class="cc-link" type="button">Dismiss</button>
-        </div>
-        <div id="sd-setup" class="sd-setup"></div>
-      </section>
+    <KToolStep id="sd-step-2" heading="sd-h-2" title="Set up" hidden>
+      <p slot="point">Name the places, the kinds of time and the people. You can come back and change any of it later.</p>
+      <div id="sd-from" class="sd-from" role="status" hidden>
+        <svg width="18" height="18" aria-hidden="true" focusable="false"><use href="#sd-i-info"></use></svg>
+        <p id="sd-from-say"></p>
+        <button id="sd-from-close" class="k-tool-link" type="button">Dismiss</button>
+      </div>
+      <div id="sd-setup" class="sd-setup"></div>
+    </KToolStep>
 
-      <!-- Step 3 -->
-      <section id="sd-step-3" class="cc-step sd-step-design" aria-labelledby="sd-h-3" hidden>
-        <h2 id="sd-h-3" class="visually-hidden" tabindex="-1">Design</h2>
-        <div id="sd-design" class="sd-design">
-          <div id="sd-bar" class="sd-bar"></div>
-          <div id="sd-how" class="sd-how" hidden></div>
-          <div id="sd-work" class="sd-work">
-            <div id="sd-palette" class="sd-palette"></div>
-            <div class="sd-stage">
-              <div id="sd-notice" class="sd-notice-slot" role="status" hidden></div>
-              <div id="sd-canvas" class="sd-canvas-host"></div>
-              <div id="sd-pick" class="sd-pick" hidden></div>
-              <div id="sd-view" class="sd-view" hidden></div>
-              <div id="sd-under" class="sd-under">
-                <p id="sd-status" class="sd-status"></p>
-              </div>
+    <KToolStep id="sd-step-3" heading="sd-h-3" title="Design" class="sd-step-design" quiet hidden>
+      <div id="sd-design" class="sd-design">
+        <div id="sd-bar" class="sd-bar"></div>
+        <div id="sd-how" class="sd-how" hidden></div>
+        <div id="sd-work" class="sd-work">
+          <div id="sd-palette" class="sd-palette"></div>
+          <div class="sd-stage">
+            <div id="sd-notice" class="sd-notice-slot" role="status" hidden></div>
+            <div id="sd-canvas" class="sd-canvas-host"></div>
+            <div id="sd-pick" class="sd-pick" hidden></div>
+            <div id="sd-view" class="sd-view" hidden></div>
+            <div id="sd-under" class="sd-under">
+              <p id="sd-status" class="sd-status"></p>
             </div>
-            <div id="sd-side" class="sd-side"></div>
           </div>
+          <div id="sd-side" class="sd-side"></div>
         </div>
-      </section>
+      </div>
+    </KToolStep>
 
-      <!-- Step 4 -->
-      <section id="sd-step-4" class="cc-step" aria-labelledby="sd-h-4" hidden>
-        <header class="cc-step-head">
-          <h2 id="sd-h-4" tabindex="-1">Check and save</h2>
-          <p id="sd-check-say">The page has read the whole week.</p>
-        </header>
-        <div id="sd-check" class="sd-check"></div>
-      </section>
-    </div>
+    <KToolStep id="sd-step-4" heading="sd-h-4" title="Check and save" hidden>
+      <p slot="point" id="sd-check-say">The page has read the whole week.</p>
+      <div id="sd-check" class="sd-check"></div>
+    </KToolStep>
 
-    <div id="sd-foot" class="cc-foot" hidden>
-      <button id="sd-back" class="btn ghost" type="button"><svg width="18" height="18" aria-hidden="true" focusable="false"><use href="#sd-i-left"></use></svg><span class="sd-back-say">Back</span></button>
-      <div id="sd-tally" class="cc-tally" role="status"></div>
-      <button id="sd-next" class="btn accent" type="button"><span id="sd-next-say">Continue</span><svg width="18" height="18" aria-hidden="true" focusable="false"><use href="#sd-i-right"></use></svg></button>
+    <div slot="foot" id="sd-foot" class="k-tool-foot" hidden>
+      <button id="sd-back" class="btn ghost k-tool-back" type="button"><svg width="18" height="18" aria-hidden="true" focusable="false"><use href="#sd-i-left"></use></svg><span class="sd-back-say">Back</span></button>
+      <div id="sd-tally" class="k-tool-tally" role="status"></div>
+      <button id="sd-next" class="btn accent k-tool-next" type="button"><span id="sd-next-say">Continue</span><svg width="18" height="18" aria-hidden="true" focusable="false"><use href="#sd-i-right"></use></svg></button>
     </div>
-    <p id="sd-live" class="visually-hidden" role="status" aria-live="polite"></p>
-  </div>
+    <p slot="live" id="sd-live" class="visually-hidden" role="status" aria-live="polite"></p>
+  </KTool>
 
   <div id="sd-print" class="sd-print" aria-hidden="true"></div>
 
-  <section class="cc-about sd-about" aria-labelledby="sd-about-h">
-    <h2 id="sd-about-h">What you can do with it</h2>
-    <ul class="cc-uses sd-about-list">
+  <KSplit id="sd-about" title="What you can do with it">
+    <ul class="k-rows">
       <li>
-        <h3>Mock up a template week</h3>
-        <p>Lay out each person's appointments and other time, and see whether the hours meet their contract before anyone rebuilds it in the scheduling system. Enter a person's working hours and their week shows when they are at work.</p>
+        <div class="k-row">
+          <span class="k-row-main"><strong>Mock up a template week</strong><span>Lay out each person's appointments and other time, and see whether the hours meet their contract before anyone rebuilds it in the scheduling system. Enter a person's working hours and their week shows when they are at work.</span></span>
+        </div>
       </li>
       <li>
-        <h3>See rooms beside the schedule</h3>
-        <p>A block of time can name a room. The page shows when two people are in one room and which rooms are free.</p>
+        <div class="k-row">
+          <span class="k-row-main"><strong>See rooms beside the schedule</strong><span>A block of time can name a room. The page shows when two people are in one room and which rooms are free.</span></span>
+        </div>
       </li>
       <li>
-        <h3>Plan support staff beside providers</h3>
-        <p>Support staff, such as medical assistants, have weeks of their own. A week can be filled from the patient time of the providers a person works with, and each provider's week shows when somebody is with them.</p>
+        <div class="k-row">
+          <span class="k-row-main"><strong>Plan support staff beside providers</strong><span>Support staff, such as medical assistants, have weeks of their own. A week can be filled from the patient time of the providers a person works with, and each provider's week shows when somebody is with them.</span></span>
+        </div>
       </li>
       <li>
-        <h3>Keep it as a workbook</h3>
-        <p>The saved file is an ordinary Excel workbook with a sheet for each person. This page opens it again when the week needs to change.</p>
+        <div class="k-row">
+          <span class="k-row-main"><strong>Keep it as a workbook</strong><span>The saved file is an ordinary Excel workbook with a sheet for each person. This page opens it again when the week needs to change.</span></span>
+        </div>
       </li>
     </ul>
     <a class="cc-read" href="/writing/saved-as-a-workbook/">
@@ -233,45 +199,45 @@ const STEPS = ['Start', 'Set up', 'Design', 'Check and save'];
       </span>
       <Arrow />
     </a>
-  </section>
+  </KSplit>
 
-  <section class="cc-about sd-pickup" aria-labelledby="sd-pickup-h">
-    <h2 id="sd-pickup-h">Picking up where you left off</h2>
-    <ul class="cc-uses sd-pickup-list">
+  <KSplit id="sd-pickup" title="Picking up where you left off">
+    <ul class="k-rows">
       <li>
-        <h3>The workbook holds your work</h3>
-        <p>The workbook you save holds the whole set-up and the week. Open it here again and carry on from where you stopped.</p>
+        <div class="k-row">
+          <span class="k-row-main"><strong>The workbook holds your work</strong><span>The workbook you save holds the whole set-up and the week. Open it here again and carry on from where you stopped.</span></span>
+        </div>
       </li>
       <li>
-        <h3>Remembering your file in Edge</h3>
-        <p>In Edge the page can remember where your file is and save changes back into it. Turn on <strong>Remember this file on this computer</strong> to use it. Edge asks you before the page opens the file again.</p>
+        <div class="k-row">
+          <span class="k-row-main"><strong>Remembering your file in Edge</strong><span>In Edge the page can remember where your file is and save changes back into it. Turn on <strong>Remember this file on this computer</strong> to use it. Edge asks you before the page opens the file again.</span></span>
+        </div>
       </li>
       <li>
-        <h3>A new season from the last one</h3>
-        <p>On the Start step, choose <strong>Use a saved schedule's set-up</strong> to begin an empty week with the set-up from an earlier workbook. That workbook stays as it was.</p>
+        <div class="k-row">
+          <span class="k-row-main"><strong>A new season from the last one</strong><span>On the Start step, choose <strong>Use a saved schedule's set-up</strong> to begin an empty week with the set-up from an earlier workbook. That workbook stays as it was.</span></span>
+        </div>
       </li>
       <li>
-        <h3>Other browsers</h3>
-        <p>In other browsers you open and save the workbook by hand. You choose it each time, and saving puts a copy with your downloads. The page offers to remember your file wherever the browser supports it.</p>
+        <div class="k-row">
+          <span class="k-row-main"><strong>Other browsers</strong><span>In other browsers you open and save the workbook by hand. You choose it each time, and saving puts a copy with your downloads. The page offers to remember your file wherever the browser supports it.</span></span>
+        </div>
       </li>
     </ul>
-  </section>
+  </KSplit>
 
-  <section id="sd-own" class="cc-about sd-own" aria-labelledby="sd-own-h">
-    <h2 id="sd-own-h">Keep your own copy</h2>
-    <div class="sd-own-card">
-      <div class="sd-own-say">
-        <p>The whole tool also comes as one file. Save it on your computer and open it in your browser whenever you need it. It loads nothing from anywhere and opens no connection.</p>
-        <p>The copy does not update itself, so come back to this page for the current one. The checksum file beside it holds the SHA-256 of the copy, for checking that the file you have is the one published here.</p>
-      </div>
-      <div class="sd-own-do">
-        <a class="btn accent" href="/tools/schedule-designer/clinx-schedule-designer.html" download><svg width="18" height="18" aria-hidden="true" focusable="false"><use href="#sd-i-save"></use></svg>Download the copy</a>
-        <a class="cc-link" href="/tools/schedule-designer/clinx-schedule-designer.html.sha256" download>Download its checksum</a>
-      </div>
+  <KSplit id="sd-own" title="Keep your own copy">
+    <div class="k-prose">
+      <p>The whole tool also comes as one file. Save it on your computer and open it in your browser whenever you need it. It loads nothing from anywhere and opens no connection.</p>
+      <p>The copy does not update itself, so come back to this page for the current one. The checksum file beside it holds the SHA-256 of the copy, for checking that the file you have is the one published here.</p>
     </div>
-  </section>
+    <p class="k-actions">
+      <a class="btn accent" href="/tools/schedule-designer/clinx-schedule-designer.html" download><svg width="18" height="18" aria-hidden="true" focusable="false"><use href="#sd-i-save"></use></svg>Download the copy</a>
+      <a class="btn ghost" href="/tools/schedule-designer/clinx-schedule-designer.html.sha256" download>Download its checksum</a>
+    </p>
+  </KSplit>
 
   <script>
     import '../../../scripts/schedule-designer/main';
   </script>
-</Base>
+</KPage>

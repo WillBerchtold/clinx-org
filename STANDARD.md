@@ -98,9 +98,15 @@ check then fails if other pages of its section carry the panel.
 | record | One bill, law, notice, date, grant, year | head, side panel | KFacts, a picker of siblings, sections |
 | directory | A long list to search | head, side panel | KBar with KFilter, KLinks or KTable, the state map |
 | story | An article, a method, a policy, a message | head, side panel | lead figure, `k-prose` |
-| tool | A form, a checker, a look-up | head, side panel | KBar, the tool, one section of plain words |
+| tool | A form, a checker, a look-up, a working tool | head, side panel (none on a working tool) | KBar, the tool, one section of plain words; on a working tool KPromises, KTool, then KSplit |
 
 A page outside every section (the home page, a page that is not listed) passes `alone` and needs no side panel.
+
+A working tool is a page where a person puts something in (a file, pasted text, choices), sees it
+worked on in the page, and takes something away. Its page says `wide` on `KPage`: the working surface
+(`KTool`) comes first and takes the whole width of the page, the head is short, and what explains the
+tool sits after it, in `KSplit` sections of ruled rows. A wide page carries no side panel; the trail in
+its head is the way back, and the check on side panels leaves it out.
 
 Corrections go in the log, never on the page. When a page is corrected, the page carries only the
 corrected text, and the correction is added to `src/data/corrections/log.json`, which `/corrections/`
@@ -112,10 +118,12 @@ against. No page carries a correction note, a "Corrections" section or a link to
 Parts are in `src/components/kit/`, styles in `src/styles/kit.css`, types and helpers in `src/lib/kit.ts`.
 
 A rule goes in the narrowest sheet that serves it. The kit's sheets hold what every page with that part
-needs. A rule for one page, or for a few, goes in a sheet only those pages import, named for what it
-styles: `file-check.css` holds File Check's steps, `cleaner-copy-chooser.css` Cleaner Copy's
-file step. A change to a sheet many pages load changes the look of each of those pages, though most of
-them need nothing new.
+needs: `kit.css` the parts of every page, `kit-choice.css` the choice cards, `kit-tool.css` the working
+tool. A rule for one page goes in a sheet only that page imports, named for what it styles:
+`file-check.css` holds the list File Check draws of what it found, `schedule-designer.css` the week
+Schedule Designer draws. Such a sheet is held to the same tokens as the kit's, and holds nothing a
+second tool needs. A change to a sheet many pages load changes the look of each of those pages, though
+most of them need nothing new.
 
 | Part | Holds |
 |---|---|
@@ -149,10 +157,21 @@ them need nothing new.
 | `KDoc` | An outside document in its own words: a section of a markdown file ClinX publishes unchanged. Paragraphs, sub-headings and lists are running text; each markdown table is a `KTable` whose title is spoken, not shown (`quiet`), because the document's own line leads into it, and whose source line names the document. The part carries the file's path (`data-k-doc`), and the page says once, above the first of them, whose document it is |
 | `KQuote` | A quotation from an outside document: its words exactly as it printed them, one paragraph for each of the document's, set behind a rule with no quotation marks of the page's own and no box; a line the document sets as a title is set strong. Under the words, one gap below, the source line: the document's name as a link to it (a PDF or a page), where in it the words stand when the page says so (a page number, a section), and the document's date. The part carries the document's address (`data-k-quote`). The words are a `<blockquote>`, and the source line is the page's own text |
 | `KSearch` | The site search box in a page (`/search/`): a label, one box with Clear, the line that says the search stays in the browser, and the results under it, grouped. Drawn only when its script runs; with scripts off the page's lists of links are the search. Nothing is sent: the box is matched in the browser against an index built with the site. Any link to `/search/` marked `data-search-open` opens the same search in a dialog on pages that carry its script |
+| `KTool`, `KToolStep` | The working surface of a tool: one frame, hidden until the tool's script shows it, with a line in its place for a reader whose scripts are off (`off`). Along the top a rail holds the steps (two to five; a number in a square, the name beside it, a check mark once a step is done; on a phone the numbers alone, with one line that names the step in play) and the lines the page keeps true while it works, each with a square mark ("No connection can be opened from this page"). Under the rail the body shows one `KToolStep` at a time: its name as a heading that takes the focus when the step opens, one sentence, and the work. At the foot a bar stays in view with the way back, where things stand and the next step. A tool with one step leaves the steps out. What a tool's script draws inside the surface it makes from the parts in `kit-tool.css`, so every tool shows its states the same way: the file it was given as a ruled row (`k-tool-file`), counts as figures in columns ruled apart (`k-tool-stats`), a verdict with an edge in the colour of its kind (`k-tool-verdict`, `is-warn`), a problem (`k-tool-problem`, an alert), work under way (`k-tool-working`), sheets beside one sheet's work (`k-tool-chooser`), two or three things to take away as cards (`k-tool-actions`), detail to open (`k-tool-fold`), and a short ruled list of limits (`k-tool-limits`) or numbered points (`k-tool-points`). A state is a class the script sets: `is-current` and `is-done` on a step, `is-counting` and `is-warn` on a line of the rail, `is-problem` on the tally. Three older names stay, because tests and the scripts that make the saved copies find parts by them: `cc-off` on the scripts-off line, `cc-wire` on a line of the rail, `cc-read` on the link to what was written about the tool |
+| `KDrop` | Where a file goes into a tool: a place to drop it, the browser's own file chooser laid over its label (so the keyboard reaches it and a screen reader names it), a button for the sample, and one line of help. `is-over` while a file is held over it, `is-busy` while one is read. On a phone the buttons take the row and the line about dropping is left out |
+| `KPromises` | Two to four short promises under a tool's head, each a few words with a check mark: "Runs in your browser", "Opens no connection" |
 | `KImage`, `KPerson` | A picture in a fixed shape (square, portrait, wide) with required alt text, its stored size and `srcset`; a logo is shown `whole`, at one small size (`size="mark"`) and, when it is drawn in light colours, on a ground that is dark in both themes (`ground="dark"`); a person as one ruled block: portrait, role and name, one to four facts, one to three actions |
 
 Rules of the kit:
 
+- A working tool feels like an application: the surface is on the first screen at 1366 by 768 with its
+  first control in reach, nothing in it is a box inside a box, and its empty, working, done and error
+  states are each drawn by a part. Inside the surface, cards are for a choice among two to four things
+  (ways to begin, things to take away); what a tool found is ruled rows. A picture in a tile is used for
+  a state (a verdict, nothing found), never as a row of ornaments over cards.
+- With scripts off a working tool shows one line that says so, and the sections after it. What its
+  script draws from what a person puts in is not content of the page: the check that compares a page
+  with scripts on and off (D2) leaves the surface out, as it does a search box's results.
 - Use cards for two to four main choices and ruled rows for lists, even short ones. Each
   `KChoice` sample is a server-rendered component with a text equivalent and no links or controls.
   Show at most one dated figure with its source per card. Give the samples different shapes and
@@ -224,8 +243,8 @@ fails. "Eye" means the reviewer judges it.
 | T1 no sideways scroll | Check: `scrollWidth` is no wider than the window at 375 and 1366 px, and no block scrolls on its own | Check passes |
 | T2 designed tables | Kit: `KTable` | Every table is a `KTable` (the check fails on a bare `<table>`) |
 | D1 dollar figures as filed | Kit: `usd()` for the figures ClinX computes; a filed figure is shown as filed. Check: no dollar figure with more than two decimals ("$9,764.98509282327"), unless it stands inside an outside document (`KDoc`) or the quoted words of a quotation (`KQuote`) as that document printed it. The source line of a quotation is checked | Check passes |
-| D2 works with scripts off | Kit: charts are drawn on the server, pickers are links, the filter appears only with its script. Check: every figure is there with scripts off | Check passes |
-| D3 shallow navigation | Kit: every page but a hub cannot build without `KSideNav`, unless it stands `alone`. Check: when one page of a section has the side panel, every page of it that is not a hub has it | Build and check pass |
+| D2 works with scripts off | Kit: charts are drawn on the server, pickers are links, the filter appears only with its script, a working tool shows a line in its place. Check: every figure is there with scripts off; what a tool's surface (`KTool`) draws is left out | Check passes |
+| D3 shallow navigation | Kit: every page but a hub cannot build without `KSideNav`, unless it stands `alone` or is a working tool's (`wide`). Check: when one page of a section has the side panel, every page of it that is not a hub or wide has it | Build and check pass |
 | D4 the state map | Kit: `KMap`, the site's one map, on the kit's tokens. A page not yet moved keeps the older `StateMap` inside `data-k-legacy`, where the checks skip it and list it as owed. **Eye**: does a page that asks for a state lead with it | A page that asks for a state leads with it |
 | Q1 visual quality | **Eye**. The kit sets the floor; the reviewer compares with the reference pages | The review |
 | Q2 sober shapes | Check: corner radii are 4, 6, 8 or 10 px; every control is 44 px high | Check passes |
@@ -307,3 +326,4 @@ fails. "Eye" means the reviewer judges it.
 - Owed, outside this standard for now: `src/styles/state-map.css` and the shared `.btn`, `.seg` and
   chip styles in `src/styles/layout.css` still carry spacing that is not on the scale. The kit sets
   them right inside a kit page; moving the fix into the shared files is one review of the pictures.
+  The segmented controls and switches a tool draws after its first screen are those shared styles.

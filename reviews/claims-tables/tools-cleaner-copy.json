@@ -1,0 +1,137 @@
+{
+  "template": "tools/cleaner-copy/index",
+  "covers": [
+    "/tools/cleaner-copy/"
+  ],
+  "pages": [
+    "/tools/cleaner-copy/"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "page": "/tools/cleaner-copy/",
+      "text": "Give it a report. Get back a copy with the same sheets, headings and formulas, and randomized values in the columns you choose.",
+      "source": "src/scripts/cleaner-copy/engine/workbook.js; tests/cleaner-copy/engine-sample.test.ts",
+      "check": "Run the sample: the copy keeps sheets, headings and formulas and replaces the values of every column not left as it is."
+    },
+    {
+      "id": "C2",
+      "page": "/tools/cleaner-copy/",
+      "text": "People who build clinic reports use this page to make a copy to build a script or a layout on.",
+      "source": "ClinX's statement",
+      "check": "Purpose; matches the limits listed in step 1."
+    },
+    {
+      "id": "C3",
+      "page": "/tools/cleaner-copy/",
+      "text": "Runs in your browser",
+      "source": "src/scripts/cleaner-copy/main.ts and worker.ts",
+      "check": "The file is read by a worker made from this folder; the page scan test finds no network call."
+    },
+    {
+      "id": "C4",
+      "page": "/tools/cleaner-copy/",
+      "text": "Opens no connection",
+      "source": "public/_headers (the policy of /tools/*) and the page's scripts",
+      "check": "connect-src 'none' in the policy of the page."
+    },
+    {
+      "id": "C5",
+      "page": "/tools/cleaner-copy/",
+      "text": "Keeps nothing afterwards",
+      "source": "tests/cleaner-copy/page-scan.test.ts",
+      "check": "The scripts use no storage of any kind."
+    },
+    {
+      "id": "C6",
+      "page": "/tools/cleaner-copy/",
+      "text": "No connection can be opened from this page",
+      "source": "public/_headers (the policy of /tools/*) and the page's scripts",
+      "check": "connect-src 'none' in the policy of the page."
+    },
+    {
+      "id": "C7",
+      "page": "/tools/cleaner-copy/",
+      "text": "The page reads the file inside your browser. It cannot open a connection, so it has no way to send the file anywhere.",
+      "source": "public/_headers (the policy of /tools/*) and the page's scripts",
+      "check": "The policy refuses connections, forms and frames."
+    },
+    {
+      "id": "C8",
+      "page": "/tools/cleaner-copy/",
+      "text": "You see every column first. Each value is replaced with a random one of the same shape, unless you leave its column alone.",
+      "source": "src/scripts/cleaner-copy/engine/fake.js and main.ts (step 3)",
+      "check": "Step 3 lists every column with its three choices; randomized is the default."
+    },
+    {
+      "id": "C9",
+      "page": "/tools/cleaner-copy/",
+      "text": "When the copy is made, the page searches it for every text it replaced and tells you what it found.",
+      "source": "src/scripts/cleaner-copy/engine/check.js",
+      "check": "The check runs after the copy and the verdict reports it."
+    },
+    {
+      "id": "C10",
+      "page": "/tools/cleaner-copy/",
+      "text": "A column you leave alone stays exactly as it is.",
+      "source": "src/scripts/cleaner-copy/engine/workbook.js; tests/cleaner-copy/engine-choices.test.ts",
+      "check": "A kept column's cells are unchanged in the copy."
+    },
+    {
+      "id": "C11",
+      "page": "/tools/cleaner-copy/",
+      "text": "Totals and trends in the copy are randomized along with the values.",
+      "source": "src/scripts/cleaner-copy/engine/fake.js",
+      "check": "Numbers are replaced by random numbers of the same shape."
+    },
+    {
+      "id": "C12",
+      "page": "/tools/cleaner-copy/",
+      "text": "The page tells you what it replaced and what it could not check.",
+      "source": "src/scripts/cleaner-copy/main.ts (the result)",
+      "check": "Step 4 lists what was replaced and what is still as it was."
+    },
+    {
+      "id": "C13",
+      "page": "/tools/cleaner-copy/",
+      "text": "An Excel workbook (.xlsx or .xlsm) or a CSV file. Nothing is changed in this step.",
+      "source": "src/scripts/cleaner-copy/engine/kind.js",
+      "check": "kindOf accepts these kinds; loading only describes the file."
+    },
+    {
+      "id": "C14",
+      "page": "/tools/cleaner-copy/",
+      "text": "The sample report is a small clinic workbook with invented patients.",
+      "source": "src/scripts/cleaner-copy/engine/sample.js",
+      "check": "The sample is built into the script."
+    },
+    {
+      "id": "C15",
+      "page": "/tools/cleaner-copy/",
+      "text": "Every column gets randomized values unless you choose otherwise. A column can also be coded, or left exactly as it is.",
+      "source": "src/scripts/cleaner-copy/main.ts (modeOf)",
+      "check": "The default mode is randomized; the other two are coded and left as it is."
+    },
+    {
+      "id": "C16",
+      "page": "/tools/cleaner-copy/",
+      "text": "An assistant can write the Excel script or the report layout from a copy that has the same shape as your report.",
+      "source": "ClinX's statement",
+      "check": "Purpose; the copy keeps sheets, headings and formulas."
+    },
+    {
+      "id": "C17",
+      "page": "/tools/cleaner-copy/",
+      "text": "The second step lists hidden sheets, macros, saved connections and built-in queries in plain words.",
+      "source": "src/scripts/cleaner-copy/engine/describe.js and connections.js",
+      "check": "Load the sample: the list under the counts names what the file holds."
+    },
+    {
+      "id": "C18",
+      "page": "/tools/cleaner-copy/",
+      "text": "How the tool works, what it checks, and where it stops helping.",
+      "source": "/writing/cleaner-copy/",
+      "check": "The article covers the three."
+    }
+  ]
+}

@@ -101,7 +101,7 @@ async function processFile(file: File): Promise<void> {
 
   filePicked = true;
   byId("results").hidden = true;
-  byId("demo-area").classList.remove("done");
+  byId("demo-area").classList.remove("is-done");
   setBusy(true);
   try {
     const reader = file
@@ -137,13 +137,13 @@ function setBusy(busy: boolean): void {
 /* ---------- Rendering ---------- */
 
 function table(caption: string, headers: string[], rows: string[][]): HTMLDivElement {
-  const head = el("tr", {}, ...headers.map((h, i) => el("th", i === 0 ? { scope: "col" } : { scope: "col", class: "num" }, h)));
+  const head = el("tr", {}, ...headers.map((h, i) => el("th", i === 0 ? { scope: "col" } : { scope: "col", class: "is-num" }, h)));
   const body = rows.map((r) =>
-    el("tr", {}, ...r.map((c, i) => (i === 0 ? el("th", { scope: "row" }, c) : el("td", { class: "num" }, c)))),
+    el("tr", {}, ...r.map((c, i) => (i === 0 ? el("th", { scope: "row" }, c) : el("td", { class: "is-num", "data-label": headers[i] ?? "" }, c)))),
   );
-  const t = el("table", {}, el("caption", {}, caption), el("thead", {}, head), el("tbody", {}, ...body));
-  // The wrapper scrolls sideways on a narrow screen, so the page itself never does.
-  return el("div", { class: "table-wrap", tabindex: "0", role: "group", "aria-label": caption }, t);
+  const t = el("table", { class: "k-tool-table np-table" }, el("caption", {}, caption), el("thead", {}, head), el("tbody", {}, ...body));
+  // On a narrow screen each row is drawn as a list of its cells, so nothing scrolls sideways.
+  return el("div", { class: "np-table-wrap" }, t);
 }
 
 /** Dollars and cents, for tables. */
@@ -157,11 +157,11 @@ const dollars = (cents: number): string => {
   return cents < 0 ? `-$${whole}` : `$${whole}`;
 };
 
-function tiles(items: [string, string][]): HTMLUListElement {
+function tiles(items: [string, string][]): HTMLElement {
   return el(
-    "ul",
-    { class: "stats", "aria-label": "Totals for all counted rows" },
-    ...items.map(([value, label]) => el("li", {}, el("strong", {}, value), el("span", {}, label))),
+    "dl",
+    { class: "k-tool-stats", "aria-label": "Totals for all counted rows" },
+    ...items.map(([value, label]) => el("div", {}, el("dt", {}, label), el("dd", {}, value))),
   );
 }
 
@@ -219,7 +219,7 @@ function barChart(months: [string, Sums][]): HTMLElement {
       svg.append(t);
     }
   });
-  return el("figure", { class: "demo-figure" }, el("figcaption", {}, "Paid, by month of fill date"), svg);
+  return el("figure", { class: "np-figure" }, el("figcaption", {}, "Paid, by month of fill date"), svg);
 }
 
 function renderResults(t: TotalsState, ms: number, size: number): void {
@@ -256,7 +256,7 @@ function renderResults(t: TotalsState, ms: number, size: number): void {
     ),
   );
   byId("results").hidden = false;
-  byId("demo-area").classList.add("done");
+  byId("demo-area").classList.add("is-done");
   byId("proof-ran").textContent =
     `Your browser read ${t.rowsRead.toLocaleString("en-US")} rows in ${seconds} seconds. Requests made while it did: ${laterEntries.length}.`;
   byId("live").textContent = `Finished. ${t.total.rows} rows counted, ${skippedTotal} skipped, in ${(ms / 1000).toFixed(1)} seconds. Requests made: ${laterEntries.length}.`;
@@ -279,12 +279,12 @@ function start(): void {
 
   drop.addEventListener("dragover", (e) => {
     e.preventDefault();
-    drop.classList.add("over");
+    drop.classList.add("is-over");
   });
-  drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+  drop.addEventListener("dragleave", () => drop.classList.remove("is-over"));
   drop.addEventListener("drop", (e) => {
     e.preventDefault();
-    drop.classList.remove("over");
+    drop.classList.remove("is-over");
     const f = e.dataTransfer?.files[0];
     if (f) void processFile(f);
   });
@@ -304,6 +304,9 @@ function start(): void {
       },
     );
   });
+  // The surface is drawn hidden, with a line for a reader whose scripts are off.
+  byId("demo-area").hidden = false;
+  byId("demo-off").hidden = true;
   renderProof();
   /* The page's own files (fonts included) finish loading before a file can be picked,
      so nothing of the page's own can be counted as a request made afterwards. */

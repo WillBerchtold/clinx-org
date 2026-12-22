@@ -41,7 +41,7 @@ import { homedir } from 'node:os';
 import { createRequire } from 'node:module';
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CONTROL_PX, PAGE_TYPES, RADII_PX, SPACING_PX, claimsTableProblems, dataDatesOf, docProblems, hasSidePanel, pageProblems, siblingProblems, tokenProblems, typeMap, typeTable, repeatedPhrases } from './standard/rules.mjs';
+import { CONTROL_PX, PAGE_TYPES, RADII_PX, SPACING_PX, claimsTableProblems, dataDatesOf, docProblems, hasSidePanel, isWidePage, pageProblems, siblingProblems, tokenProblems, typeMap, typeTable, repeatedPhrases } from './standard/rules.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -122,12 +122,17 @@ const coveredBy = (url) => {
   const exact = tables.filter((t) => (t.covers ?? []).includes(url));
   return exact.length > 0 ? exact : tables.filter((t) => (t.covers ?? []).some((c) => c.endsWith('*') && url.startsWith(c.slice(0, -1))));
 };
+// One file holds a kit page's markup and is not a page of the site: the standalone copy of Schedule
+// Designer, a download made from that tool's page (scripts/standalone.mjs). It has no menu and no
+// footer, and scripts/check-dist.mjs holds it to its own rules.
+const STANDALONE = '/tools/schedule-designer/clinx-schedule-designer.html';
 for (const file of walk(dist, (p) => p.endsWith('.html')).sort()) {
   const html = readFileSync(file, 'utf8');
   const type = /data-k-type="([^"]*)"/.exec(html)?.[1];
   if (type === undefined) continue;
   const url = '/' + relative(dist, file).replace(/index\.html$/, '');
-  pages.push({ url, type, side: hasSidePanel(html) });
+  if (url === STANDALONE) continue;
+  pages.push({ url, type, side: hasSidePanel(html), wide: isWidePage(html) });
   // The bar of parts: read from the sections, read from the side panel, and kept off the page with its own bar.
   const bar = { '/search/': true, '/methods/': true, '/ai/policy/': false }[url];
   if (bar !== undefined && html.includes('data-k-part="parts"') !== bar) fail(url, bar ? 'the bar of parts is missing (KParts)' : 'has its own sticky bar, so it takes no bar of parts');
@@ -262,9 +267,10 @@ const MEASURE = ({ spacing, radii, control }) => {
   }
 
   // The text, without the status line of a filter (it counts what a script narrowed, and is not content),
-  // nor what a search box draws from what is typed in it (its results, examples and messages).
+  // what a search box draws from what is typed in it (its results, examples and messages), and the
+  // working surface of a tool, which a script draws from what a person puts into it.
   const copy = kit.cloneNode(true);
-  copy.querySelectorAll('[data-k-count], [data-k-search="page"] > [data-k-search-out], script, style').forEach((el) => el.remove());
+  copy.querySelectorAll('[data-k-count], [data-k-search="page"] > [data-k-search-out], [data-k-part="tool"], script, style').forEach((el) => el.remove());
   out.text = copy.textContent;
   return out;
 };

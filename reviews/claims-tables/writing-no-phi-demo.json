@@ -1,0 +1,95 @@
+{
+  "template": "writing/no-phi/demo",
+  "covers": [
+    "/writing/no-phi/demo/"
+  ],
+  "pages": [
+    "/writing/no-phi/demo/"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "page": "/writing/no-phi/demo/",
+      "text": "This page reads a pharmacy claims file inside your browser and shows the totals.",
+      "source": "src/scripts/no-phi/main.ts and totals.ts",
+      "check": "Use the sample file and read the totals."
+    },
+    {
+      "id": "C2",
+      "page": "/writing/no-phi/demo/",
+      "text": "It also displays its own count of requests, taken from your browser's record of what the page has loaded. That count should stay at zero.",
+      "source": "src/scripts/no-phi/main.ts (the PerformanceObserver)",
+      "check": "The count is the resource entries recorded after a file was picked."
+    },
+    {
+      "id": "C3",
+      "page": "/writing/no-phi/demo/",
+      "text": "Clinic IT and compliance staff use this page to watch what a page sends while it reads a file.",
+      "source": "ClinX's statement",
+      "check": "Purpose; matches \"Check it yourself\"."
+    },
+    {
+      "id": "C4",
+      "page": "/writing/no-phi/demo/",
+      "text": "The sample is 50,000 randomly generated rows, built in your browser's memory. Nothing is downloaded.",
+      "source": "src/scripts/no-phi/sample.ts (DEFAULT_ROWS); tests/no-phi/sample.test.ts",
+      "check": "DEFAULT_ROWS is 50000 and the file is made in the script."
+    },
+    {
+      "id": "C5",
+      "page": "/writing/no-phi/demo/",
+      "text": "Every id, drug, pharmacy and amount in the sample is invented.",
+      "source": "src/scripts/no-phi/sample.ts",
+      "check": "The generator makes every field from a seed."
+    },
+    {
+      "id": "C6",
+      "page": "/writing/no-phi/demo/",
+      "text": "The count comes from your browser's own record of what this page has loaded.",
+      "source": "src/scripts/no-phi/main.ts",
+      "check": "Entries come from the browser's resource timing record."
+    },
+    {
+      "id": "C7",
+      "page": "/writing/no-phi/demo/",
+      "text": "This asks your browser to connect to example.invalid , an address that can never exist.",
+      "source": "RFC 2606 (the .invalid name); src/scripts/no-phi/main.ts",
+      "check": "The one network call names https://example.invalid/."
+    },
+    {
+      "id": "C8",
+      "page": "/writing/no-phi/demo/",
+      "text": "The request carries nothing from your file. Your browser should refuse it.",
+      "source": "src/scripts/no-phi/main.ts; public/_headers",
+      "check": "The body is the word test, and connect-src 'none' refuses the request."
+    },
+    {
+      "id": "C9",
+      "page": "/writing/no-phi/demo/",
+      "text": "Open your browser's developer tools, choose the Network panel, then load a file. No new request appears.",
+      "source": "src/scripts/no-phi/",
+      "check": "The scripts make no request when a file is read."
+    },
+    {
+      "id": "C10",
+      "page": "/writing/no-phi/demo/",
+      "text": "It still works, which shows the totals are worked out on your computer.",
+      "source": "src/scripts/no-phi/totals.ts",
+      "check": "Switch the network off and use the sample."
+    },
+    {
+      "id": "C11",
+      "page": "/writing/no-phi/demo/",
+      "text": "which tells the browser to refuse the requests the page's code makes itself. It does not stop every method, for example a redirect of the whole tab or a WebRTC connection.",
+      "source": "The Content Security Policy standard (connect-src); public/_headers",
+      "check": "connect-src covers fetch, XMLHttpRequest, WebSocket and EventSource; navigation and WebRTC are outside it."
+    },
+    {
+      "id": "C12",
+      "page": "/writing/no-phi/demo/",
+      "text": "This is a technical demonstration of a pattern. It makes no legal or compliance claim.",
+      "source": "ClinX's statement",
+      "check": "A limit the page states."
+    }
+  ]
+}

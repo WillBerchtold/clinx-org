@@ -1,0 +1,158 @@
+{
+  "template": "tools/file-check/index",
+  "covers": [
+    "/tools/file-check/"
+  ],
+  "pages": [
+    "/tools/file-check/"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "page": "/tools/file-check/",
+      "text": "Give it a report. Get a list of what will trip up a script or a pivot table, with the cells each thing is in and what to do about it.",
+      "source": "src/scripts/file-check/engine/rules.js and src/scripts/file-check/main.ts",
+      "check": "Run the sample report: each thing found names its cells and has a line that starts \"What to do\"."
+    },
+    {
+      "id": "C2",
+      "page": "/tools/file-check/",
+      "text": "People who build clinic reports use this page to check a file before a script or a pivot table reads it.",
+      "source": "ClinX's statement",
+      "check": "Purpose; matches the three uses listed under the tool."
+    },
+    {
+      "id": "C3",
+      "page": "/tools/file-check/",
+      "text": "Runs in your browser",
+      "source": "src/scripts/file-check/main.ts and worker.ts",
+      "check": "The file is read by a worker made from this folder; tests/file-check/page-scan.test.ts finds no network call in the scripts."
+    },
+    {
+      "id": "C4",
+      "page": "/tools/file-check/",
+      "text": "Opens no connection",
+      "source": "public/_headers (the policy of /tools/*) and the page's scripts",
+      "check": "The policy sets connect-src 'none' for the page; the line in the rail counts the requests the browser records."
+    },
+    {
+      "id": "C5",
+      "page": "/tools/file-check/",
+      "text": "Changes nothing in the file",
+      "source": "src/scripts/file-check/engine/index.js",
+      "check": "The engine reads the bytes and returns a report; nothing writes the file back. The only download is the list as text."
+    },
+    {
+      "id": "C6",
+      "page": "/tools/file-check/",
+      "text": "No connection can be opened from this page",
+      "source": "public/_headers (the policy of /tools/*) and the page's scripts",
+      "check": "connect-src 'none' in the policy of the page."
+    },
+    {
+      "id": "C7",
+      "page": "/tools/file-check/",
+      "text": "An Excel workbook (.xlsx or .xlsm) or a CSV file.",
+      "source": "src/scripts/cleaner-copy/engine/kind.js",
+      "check": "kindOf accepts a workbook that holds xl/workbook.xml and a CSV file, and says why for any other kind."
+    },
+    {
+      "id": "C8",
+      "page": "/tools/file-check/",
+      "text": "The page reads it inside your browser and changes nothing in it.",
+      "source": "src/scripts/file-check/worker.ts",
+      "check": "The worker takes the bytes and posts back a report."
+    },
+    {
+      "id": "C9",
+      "page": "/tools/file-check/",
+      "text": "The sample report is a small workbook of invented visits with the usual kinds of mess in it.",
+      "source": "src/scripts/file-check/sample.ts",
+      "check": "The sample is built in the script from invented rows."
+    },
+    {
+      "id": "C10",
+      "page": "/tools/file-check/",
+      "text": "What needs fixing comes first. Each thing names its cells and says what to do about it.",
+      "source": "src/scripts/file-check/main.ts (the groups of a sheet)",
+      "check": "The groups are drawn in the order to fix, worth a look, good to know."
+    },
+    {
+      "id": "C11",
+      "page": "/tools/file-check/",
+      "text": "The same list as plain text, to keep or to hand to whoever will fix the file.",
+      "source": "src/scripts/file-check/engine/words.js",
+      "check": "Step 3 offers the list to copy and as a text file."
+    },
+    {
+      "id": "C12",
+      "page": "/tools/file-check/",
+      "text": "A pivot table needs one row of headings, a heading on each column, and no empty rows.",
+      "source": "Microsoft's guidance on source data for a PivotTable",
+      "check": "The rules for headings and empty rows in src/scripts/file-check/engine/rules.js check for these."
+    },
+    {
+      "id": "C13",
+      "page": "/tools/file-check/",
+      "text": "A script stops on the one cell that is text in a column of numbers. The list names that cell before the script meets it.",
+      "source": "src/scripts/file-check/engine/rules.js (numbers stored as text)",
+      "check": "Run the sample: the finding names the cell."
+    },
+    {
+      "id": "C14",
+      "page": "/tools/file-check/",
+      "text": "The list holds no value from a cell, so it can go into a chat or a ticket to say what is wrong with a file.",
+      "source": "src/scripts/file-check/engine/words.js; tests/file-check/engine-words.test.ts",
+      "check": "The text of the list holds addresses and headings, never a cell's value."
+    },
+    {
+      "id": "C15",
+      "page": "/tools/file-check/",
+      "text": "When someone needs the shape of the whole report, make a copy with randomized values.",
+      "source": "/tools/cleaner-copy/",
+      "check": "Cleaner Copy does this."
+    },
+    {
+      "id": "C16",
+      "page": "/tools/file-check/",
+      "text": "This page is sent fresh each time it is opened. The saved copy is one file that holds the whole tool.",
+      "source": "scripts/single-file.mjs and public/_headers",
+      "check": "The saved copy is one HTML file kept in public/."
+    },
+    {
+      "id": "C17",
+      "page": "/tools/file-check/",
+      "text": "It works with the network off, and it stays the same until you replace it.",
+      "source": "tests/file-check/saved-copy.test.ts",
+      "check": "The file names no other file and is held to its fingerprint on record."
+    },
+    {
+      "id": "C18",
+      "page": "/tools/file-check/",
+      "text": "Each copy checks the sample report built into it before it reads a file, and stops if the answer is not the one it expects.",
+      "source": "src/scripts/file-check/selftest.ts and main.ts (take)",
+      "check": "take() waits for the self test and shows a problem when it failed."
+    },
+    {
+      "id": "C19",
+      "page": "/tools/file-check/",
+      "text": "Fingerprint (SHA-256)",
+      "source": "src/lib/saved-copies.json",
+      "check": "The page prints version, date, size and sha256 from the record; the test compares the record with the file."
+    },
+    {
+      "id": "C20",
+      "page": "/tools/file-check/",
+      "text": "A fingerprint is a line of 64 characters worked out from every byte of a file.",
+      "source": "The SHA-256 standard (FIPS 180-4)",
+      "check": "A SHA-256 digest is 256 bits, written as 64 hexadecimal characters."
+    },
+    {
+      "id": "C21",
+      "page": "/tools/file-check/",
+      "text": "On a Mac, open Terminal, type shasum -a 256 and a space, drag the saved file into the window and press Return.",
+      "source": "macOS shasum manual; Microsoft's Get-FileHash documentation",
+      "check": "Both commands print the SHA-256 of a file; Get-FileHash prints capitals."
+    }
+  ]
+}

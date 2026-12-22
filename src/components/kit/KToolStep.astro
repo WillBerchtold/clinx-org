@@ -1,0 +1,28 @@
+---
+/**
+ * One step of a KTool: its name as a heading, one sentence on what happens in it, and the work. A
+ * tool's script shows one step at a time and moves the focus to the heading of the step it opens.
+ * Slots: `point` the sentence under the heading, a paragraph; (default) the work of the step.
+ */
+interface Props {
+  /** The id a tool's script shows and hides the step by. */
+  id: string;
+  /** The id of the heading, which takes the focus when the step opens. */
+  heading: string;
+  title: string;
+  /** Every step but the one a tool opens on starts hidden. */
+  hidden?: boolean;
+  /** The heading is read out and not shown: a step that is all working surface, named by the rail. */
+  quiet?: boolean;
+  class?: string;
+}
+const { id, heading, title, hidden = false, quiet = false, class: own } = Astro.props;
+---
+
+<section id={id} class:list={['k-tool-step', own, { 'is-quiet': quiet }]} aria-labelledby={heading} hidden={hidden}>
+  <header class="k-tool-step-head">
+    <h2 id={heading} tabindex="-1">{title}</h2>
+    <slot name="point" />
+  </header>
+  <slot />
+</section>

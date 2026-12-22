@@ -350,14 +350,14 @@ export const OWED_MORE: readonly { maker: Compared; scope: string; limit: { say:
   },
   {
     maker: 'Greenway Clinical Assist', scope: 'Greenway’s Clinical Assist Attachment, AI attachment and Master Agreement. Term, renewal and warranties sit in an unsaved attachment.',
-    limit: { say: 'The lesser of the Clinical Assist fees paid in the 3 months before Greenway receives written notice of a formal claim, or $25,000, reduced by any earlier credits or refunds.', at: 'Clinical Assist Attachment 14.3. Limits Greenway only.' },
+    limit: { say: 'The lesser of the Clinical Assist fees paid in the 3 months before Greenway receives written notice of a formal claim, or $25,000, less anything Greenway has already credited, refunded or paid the clinic for claims about Clinical Assist.', at: 'Clinical Assist Attachment 14.3. Limits Greenway only.' },
     covers: { say: 'Not addressed in the Clinical Assist Attachment, the AI attachment or the Master Agreement. The Nabla license that Greenway’s clinics agree to follow has Nabla defend users against claims that its software infringes U.S. patents, copyrights or trade secrets, with exceptions.', at: 'As saved on 18 December 2026; Nabla license, section 8' },
     checks: { say: 'The client: no output is final until an authorized provider or other qualified user has reviewed and approved it.', at: 'Clinical Assist Attachment 8.1' },
     consent: { say: 'The client and its providers.', at: 'Clinical Assist Attachment 8.1' },
   },
   {
     maker: 'NextGen Ambient Assist', scope: 'NextGen’s general terms; they never name Ambient Assist.',
-    limit: { say: 'The fees paid or owed in the 12 months before the event giving rise to the claim. For privacy and security claims, the greater of two times 12 months of fees, or $1,000,000.', at: 'General terms 15.2. Limits both sides.' },
+    limit: { say: 'The fees paid or owed in the 12 months before the event giving rise to the claim. For privacy and security claims, the greater of two times 12 months of fees, or $1,000,000. Either party’s fraud or willful misconduct, and some breaches by the clinic, are outside these limits.', at: 'General terms 15.2. Limits both sides.' },
     covers: { say: 'Claims that the services infringe a U.S. patent, copyright, trademark or trade secret.', at: 'General terms 16.1' },
     checks: { say: 'The client, whose policies must require clinical or professional review of AI output before use in patient care.', at: 'General terms 10.3' },
     consent: { say: 'The client, for the notices and consents the law requires.', at: 'General terms 4.3' },

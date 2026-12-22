@@ -189,15 +189,17 @@ export const STATE_REGISTRY: Readonly<Record<string, StateEntry>> = {
     sources: [{ label: 'Public Act 104-0758', href: 'https://www.ilga.gov/Legislation/PublicActs/View/104-0758' }],
   },
   IN: {
-    status: 'law',
+    status: 'live',
     reportPosted: true,
-    readOn: '2026-12-16',
-    mapNote: 'One report for 2025 from the Department of Health, of totals only. Not in the scorecard yet.',
+    readOn: '2026-12-22',
+    mapNote: 'One report for 2025 from the Department of Health: totals by group of hospitals, and no hospital named.',
     group: 'state-totals',
+    href: '/scorecard/in/',
+    summary: "2025 data · statewide totals, from the state's report",
     visibility: 'totals',
     publicNow:
-      "The Department of Health's annual 340B report, dated 15 November 2026, for calendar year 2025. It gives the figures of the reporting entities added together and names none. It is on the department's page, read on 16 December 2026. ClinX has not checked its figures and does not show them yet.",
-    stands: "Reports are due to the Department of Health before 1 April each year, for the calendar year before. The law has the department publish a yearly report of the figures added together. It has published one, dated 15 November 2026.",
+      "The Department of Health's first annual 340B report, dated 15 November 2026, for calendar year 2025. It gives the figures of 70 hospital reports added together, for the state and for groups of hospitals, and names no hospital. It does not say how hospitals used their savings.",
+    stands: "Reports are due to the Department of Health before 1 April each year, for the calendar year before. The law keeps each hospital's filing confidential and has the department publish a yearly report of the figures added together.",
     sources: [
       { label: 'IC 16-40-6 (Senate Bill 118, 2025)', href: 'https://iga.in.gov/pdf-documents/124/2025/senate/bills/SB0118/SB0118.05.ENRH.pdf' },
       { label: "The department's report (PDF)", href: 'https://www.in.gov/health/cshcr/files/IDOH%20340B%20Report%20FINAL%2011-15-26.pdf' },

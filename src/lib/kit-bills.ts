@@ -42,7 +42,7 @@ export function billEntries(bills: readonly Bill[], data: BillsData, kindLabels:
 
     const facts: { label: string; value: string }[] = [];
     if (bill.stage) facts.push({ label: 'How far it has got', value: `${bill.stage}${bill.stageDate ? `, ${formatDate(bill.stageDate)}` : ''}${options.session ? `, in the ${bill.session}` : ''}` });
-    // "Other" alone tells a reader nothing, so a bill whose only kind it is has no line for it.
+    // The kind "other" alone tells a reader nothing, so a bill whose only kind it is has no line for it.
     if (bill.kinds.some((k) => k !== 'other')) facts.push({ label: 'What it covers', value: bill.kinds.map((k) => kindLabels.get(k) ?? k).join(', ') });
     if (bill.latestAction) facts.push({ label: 'Latest step', value: `${bill.latestActionDate ? `${formatDate(bill.latestActionDate)}: ` : ''}${undated(bill.latestAction, bill.latestActionDate)}` });
     // A failed vote that is also the latest step is said once, as the latest step.

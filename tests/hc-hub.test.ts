@@ -121,13 +121,9 @@ describe('the menu', () => {
     expect(labels.indexOf('AI in Healthcare')).toBe(0);
     expect(labels.indexOf('340B')).toBe(1);
     expect(labels.indexOf(HC_NAME)).toBe(2);
-    expect(group!.items.map((i) => i.href)).toEqual([RECORDS_PATH, ZIPS_PATH, CARE_PATH, GRANTS_PATH, SYSTEMS_PATH, PEERS_PATH, FUNDING_HOME, AREAS_PATH, `${HC_HOME}medicare-medicaid/`, WORK_RULE_PATH]);
-    // A page under another is reached from its parent, so the menu stays at ten lines or fewer. Patients by year and
-    // the sites are reached from the section's front page, for the same reason.
+    expect(group!.items.map((i) => i.href)).toEqual([RECORDS_PATH, PEERS_PATH, GRANTS_PATH, SYSTEMS_PATH, ZIPS_PATH, PATIENTS_PATH, CARE_PATH, `${HC_HOME}sites/`, FUNDING_HOME, `${HC_HOME}medicare-medicaid/`, WORK_RULE_PATH, AREAS_PATH]);
+    // A page under another is reached from its parent. Every other page of the section has its line.
     expect(group!.items.map((i) => i.href)).not.toContain(CHANGES_PATH);
-    expect(group!.items.map((i) => i.href)).not.toContain(PATIENTS_PATH);
-    expect(group!.items.map((i) => i.href)).not.toContain(SITES_PATH);
-    expect(group!.items.length).toBeLessThanOrEqual(10);
     expect(group!.home).toBe(HC_HOME);
     for (const item of group!.items) expect(item.note!.length).toBeGreaterThan(10);
   });
@@ -136,6 +132,55 @@ describe('the menu', () => {
       expect(BANNED.test(item.note!)).toBe(false);
       expect(item.note).not.toContain('—');
     }
+  });
+});
+
+describe('a section with many pages', () => {
+  const parted = NAV.filter((item): item is NavGroup => 'items' in item && item.parts !== undefined);
+  it('sets them under two to four short headings of five pages at most, so no list is a wall', () => {
+    expect(parted.map((g) => g.label)).toEqual(['340B', HC_NAME]);
+    for (const g of parted) {
+      expect(g.parts!.length, g.label).toBeGreaterThanOrEqual(2);
+      expect(g.parts!.length, g.label).toBeLessThanOrEqual(4);
+      for (const part of g.parts!) {
+        expect(part.items.length, part.label).toBeGreaterThanOrEqual(1);
+        expect(part.items.length, part.label).toBeLessThanOrEqual(5);
+        expect(part.label.length, part.label).toBeLessThanOrEqual(40);
+        // In a column a longer note takes a third line; with five pages under each heading the panel would then run off a laptop's window.
+        for (const page of part.items) expect(page.note!.length, page.note).toBeLessThanOrEqual(60);
+      }
+      // The flat list the footer's count, the About page and the marks read is the parts, in order.
+      expect(g.items).toEqual(g.parts!.flatMap((part) => part.items));
+      expect(new Set(g.items.map((i) => i.href)).size).toBe(g.items.length);
+    }
+    // A group of more than seven pages has headings.
+    for (const item of NAV) if ('items' in item && item.items.length > 7) expect(item.parts, item.label).toBeDefined();
+  });
+  it('lists these pages of 340B, in this order', () => {
+    const group = parted.find((g) => g.label === '340B')!;
+    expect(group.items.map((i) => i.href)).toEqual(['/scorecard/', '/scorecard/reporting-laws/', '/scorecard/oh/money/', '/scorecard/oh/accounting/', '/scorecard/in/', '/laws/', '/bills/', '/notices/', '/calendar/', '/registry/', '/registry/reach/', '/rebate-pilot/']);
+  });
+  it('uses the headings of the health centers front page', () => {
+    const hc = parted.find((g) => g.label === HC_NAME)!;
+    for (const part of hc.parts!) expect(hubPage, part.label).toContain(`title: '${part.label}'`);
+  });
+  it('lists every page of the health centers section that has a card on the front page', () => {
+    const hc = parted.find((g) => g.label === HC_NAME)!;
+    const hrefs = hc.items.map((i) => i.href);
+    for (const card of partCards()) expect(hrefs, card.href).toContain(card.href);
+  });
+  it('is drawn under its headings in the wide menu, the phone menu and the foot of the page', () => {
+    const layout = readFileSync(join(root, 'src', 'layouts', 'Base.astro'), 'utf8');
+    expect(layout.match(/item\.parts\.map\(/g)?.length).toBe(2);
+    expect(layout).toContain('group.parts.map(');
+    // Each heading and its pages are one item of the list, so a screen reader says them together with no id to carry.
+    expect(layout.match(/<li>\s*<p>\{part\.label\}<\/p>\s*<ul>/g)?.length).toBe(2);
+  });
+  it('names the section in its "Overview" link in both menus, and shuts one list of the wide menu as another opens, with no script', () => {
+    const layout = readFileSync(join(root, 'src', 'layouts', 'Base.astro'), 'utf8');
+    expect(layout.match(/\{FRONT_LABEL\}/g)?.length).toBe(4);
+    expect(layout.match(/\{FRONT_LABEL\}<span class="visually-hidden"> of \{item\.label\}<\/span>/g)?.length).toBe(4);
+    expect(layout).toContain('<details name="menu" class:list={[\'nav-drop\'');
   });
 });
 

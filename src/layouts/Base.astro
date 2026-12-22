@@ -43,7 +43,7 @@ const footGroups = NAV.flatMap((item) => ('items' in item ? [item] : []));
 const footLinks = NAV.flatMap((item) => ('href' in item ? [item] : []));
 const WORK = ['/data/', '/methods/', '/tools/', '/writing/'];
 const footWork = footLinks.filter((link) => WORK.includes(link.href));
-const footSite = [...footLinks.filter((link) => !WORK.includes(link.href)), { href: '/privacy/', label: 'Privacy and security' }, { href: '/terms/', label: 'Terms of use' }, { href: '/corrections/', label: 'Corrections' }];
+const footSite = [...footLinks.filter((link) => !WORK.includes(link.href)), { href: '/reporters/', label: 'For reporters' }, { href: '/privacy/', label: 'Privacy and security' }, { href: '/terms/', label: 'Terms of use' }, { href: '/corrections/', label: 'Corrections' }];
 // On a narrow screen the footer's lists sit two to a row. A group stays one of the pair while it is no longer than the longest list there (Site, six links); a longer one takes the full width.
 const FOOT_PAIRED = 6;
 // A list left without a partner, alone between two full-width ones, takes the full width too, so no row is half empty.
@@ -116,30 +116,55 @@ const labels: Node[] = unlisted ? [] : [...about, ...(crumbs.length > 0 ? [trail
             {
               NAV.map((item) =>
                 'items' in item ? (
-                  <li>
-                    <details class:list={['nav-drop', { on: groupOn(item) }]}>
-                      <summary>
-                        {item.label}
-                        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true" focusable="false"><path d="M2.5 4.5 6 8l3.5-3.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" /></svg>
-                      </summary>
-                      <ul class="nav-panel">
-                        {item.home && item.front && (
-                          <li>
+                  <li class:list={{ 'has-parts': item.parts }}>
+                    <details name="menu" class:list={['nav-drop', { on: groupOn(item) }]}>
+                      <summary>{item.label}</summary>
+                      {item.parts ? (
+                        <div class="nav-panel nav-parted">
+                          {item.home && item.front && (
                             <a href={item.home} aria-current={path === item.home ? 'page' : undefined}>
                               <strong>{FRONT_LABEL}<span class="visually-hidden"> of {item.label}</span></strong>
                               <span>{item.front}</span>
                             </a>
-                          </li>
-                        )}
-                        {item.items.map((sub) => (
-                          <li>
-                            <a href={sub.href} aria-current={here(sub)}>
-                              <strong>{sub.label}</strong>
-                              {sub.note && <span>{sub.note}</span>}
-                            </a>
-                          </li>
-                        ))}
-                      </ul>
+                          )}
+                          <ul class="nav-cols">
+                            {item.parts.map((part) => (
+                              <li>
+                                <p>{part.label}</p>
+                                <ul>
+                                  {part.items.map((sub) => (
+                                    <li>
+                                      <a href={sub.href} aria-current={here(sub)}>
+                                        <strong>{sub.label}</strong>
+                                        {sub.note && <span>{sub.note}</span>}
+                                      </a>
+                                    </li>
+                                  ))}
+                                </ul>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ) : (
+                        <ul class="nav-panel">
+                          {item.home && item.front && (
+                            <li>
+                              <a href={item.home} aria-current={path === item.home ? 'page' : undefined}>
+                                <strong>{FRONT_LABEL}<span class="visually-hidden"> of {item.label}</span></strong>
+                                <span>{item.front}</span>
+                              </a>
+                            </li>
+                          )}
+                          {item.items.map((sub) => (
+                            <li>
+                              <a href={sub.href} aria-current={here(sub)}>
+                                <strong>{sub.label}</strong>
+                                {sub.note && <span>{sub.note}</span>}
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
                     </details>
                   </li>
                 ) : (
@@ -169,26 +194,49 @@ const labels: Node[] = unlisted ? [] : [...about, ...(crumbs.length > 0 ? [trail
                   'items' in item ? (
                     <li>
                       <details class:list={['nav-fold', { on: groupOn(item) }]} open={groupOn(item)}>
-                        <summary>
-                          {item.label}
-                          <svg width="14" height="14" viewBox="0 0 12 12" fill="none" aria-hidden="true" focusable="false"><path d="M2.5 4.5 6 8l3.5-3.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" /></svg>
-                        </summary>
-                        <ul>
-                          {item.home && item.front && (
-                            <li>
-                              <a href={item.home} aria-current={path === item.home ? 'page' : undefined}>
-                                {FRONT_LABEL}<span class="visually-hidden"> of {item.label}</span>
-                              </a>
-                            </li>
-                          )}
-                          {item.items.map((sub) => (
-                            <li>
-                              <a href={sub.href} aria-current={here(sub)}>
-                                {sub.label}
-                              </a>
-                            </li>
-                          ))}
-                        </ul>
+                        <summary>{item.label}</summary>
+                        {item.parts ? (
+                          <ul class="nav-fold-parts">
+                            {item.home && item.front && (
+                              <li class="nav-front">
+                                <a href={item.home} aria-current={path === item.home ? 'page' : undefined}>
+                                  {FRONT_LABEL}<span class="visually-hidden"> of {item.label}</span>
+                                </a>
+                              </li>
+                            )}
+                            {item.parts.map((part) => (
+                              <li>
+                                <p>{part.label}</p>
+                                <ul>
+                                  {part.items.map((sub) => (
+                                    <li>
+                                      <a href={sub.href} aria-current={here(sub)}>
+                                        {sub.label}
+                                      </a>
+                                    </li>
+                                  ))}
+                                </ul>
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <ul>
+                            {item.home && item.front && (
+                              <li>
+                                <a href={item.home} aria-current={path === item.home ? 'page' : undefined}>
+                                  {FRONT_LABEL}<span class="visually-hidden"> of {item.label}</span>
+                                </a>
+                              </li>
+                            )}
+                            {item.items.map((sub) => (
+                              <li>
+                                <a href={sub.href} aria-current={here(sub)}>
+                                  {sub.label}
+                                </a>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
                       </details>
                     </li>
                   ) : (
@@ -228,13 +276,28 @@ const labels: Node[] = unlisted ? [] : [...about, ...(crumbs.length > 0 ? [trail
               footGroups.map((group) => (
                 <nav class:list={{ 'foot-wide': footWide.has(group.label) }} aria-label={group.label}>
                   <h2>{group.label}</h2>
-                  <ul>
-                    {group.items.map((link) => (
-                      <li>
-                        <a href={link.href}>{link.label}</a>
-                      </li>
-                    ))}
-                  </ul>
+                  {group.parts ? (
+                    group.parts.map((part) => (
+                      <>
+                        <h3>{part.label}</h3>
+                        <ul>
+                          {part.items.map((link) => (
+                            <li>
+                              <a href={link.href}>{link.label}</a>
+                            </li>
+                          ))}
+                        </ul>
+                      </>
+                    ))
+                  ) : (
+                    <ul>
+                      {group.items.map((link) => (
+                        <li>
+                          <a href={link.href}>{link.label}</a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </nav>
               ))
             }

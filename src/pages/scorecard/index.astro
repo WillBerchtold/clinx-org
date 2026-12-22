@@ -20,7 +20,7 @@ import ReportYear from '../../components/ReportYear.astro';
 import { CALENDAR_HOME, getCalendar } from '../../lib/calendar';
 import { reportYear } from '../../lib/report-year';
 import type { Finding, LinkRow } from '../../lib/kit';
-import { buildDrugReportViews, buildReportViews, buildTotalsViews, buildViews, buildWorkbookViews, countPhrase, formatDate, getDataset } from '../../lib/data';
+import { buildDrugReportViews, buildGroupedTotalsViews, buildReportViews, buildTotalsViews, buildViews, buildWorkbookViews, countPhrase, formatDate, getDataset } from '../../lib/data';
 import { LAWS_HOME, getLaws, lawsOf, lawsPath, statesByLaws } from '../../lib/laws';
 import { numberWordCap } from '../../lib/site';
 import { LAWS_COMPARED_PATH } from '../../lib/laws-compared';
@@ -33,7 +33,7 @@ import { GROUP_IDS, REPORTING_GROUPS, REGISTRY_FIRST_READ, REGISTRY_READ_ON, STA
 const data = getDataset();
 const views = buildViews(data);
 const reports = buildReportViews(data);
-const totalsReports = buildTotalsViews(data);
+const totalsReports = [...buildTotalsViews(data), ...buildGroupedTotalsViews(data)];
 const drugReports = buildDrugReportViews(data);
 const workbooks = buildWorkbookViews(data);
 const live = statesWith('live');
@@ -118,7 +118,7 @@ const stateRows = (g: (typeof groups)[number]): LinkRow[] =>
     // The row gives how many the scorecard holds. The year and the kind of report are in the state's sentence on the map.
     const held = e.status === 'live' ? `In the scorecard: ${count}` : lawLabel(e.visibility, e.reportPosted);
     // A live state opens its scorecard page. A law-only state opens the last official source: the page where
-    // its reports are to appear when the registry lists one (Colorado, Indiana), else the law.
+    // its reports are to appear when the registry lists one (Colorado), else the law.
     const href = e.status === 'live' && e.href ? e.href : e.sources[e.sources.length - 1]!.href;
     // The row adds no sentence: the state's sentence is on the map and its law is in the table below.
     // Only where the state's own list says a filer did not report does the row say so.

@@ -6,12 +6,12 @@ import KSideNav from '../../components/kit/KSideNav.astro';
 import KTable from '../../components/kit/KTable.astro';
 import KActions from '../../components/kit/KActions.astro';
 import KDoc from '../../components/kit/KDoc.astro';
-import { buildViews, buildWorkbookViews, compareNames, formatFigure, getDataset } from '../../lib/data';
+import { buildViews, buildWorkbookViews, compareNames, formatDate, formatFigure, getDataset } from '../../lib/data';
 import { anyFormSpec } from '../../lib/forms';
 import { parseSections, type Block } from '../../lib/doc-blocks';
 import { drawFiguresInText } from '../../lib/money';
 import { stateName } from '../../lib/states';
-import { HC_HOME, REPOSITORIES } from '../../lib/site';
+import { HC_HOME, REPOSITORIES, numberWord, numberWordCap } from '../../lib/site';
 import { recordsSource } from '../../lib/hc-records';
 import { careYears, schoolsFrom } from '../../lib/hc-care';
 import { PATIENTS_PATH, STATE_RULE } from '../../lib/hc-patients';
@@ -27,12 +27,19 @@ import { payerSplits, saysSplit, stateRatios } from '../../lib/workbook-split';
 import { replacedTotals } from '../../lib/ohio-money';
 import { dollars, estimates, filers as ohioFilers, sum } from '../../lib/ohio-accounting';
 import { LARGEST_NAME, listDay, ohioGrants } from '../../lib/ohio-grants';
+import { LAW_ITEMS, indiana, itemsThat, shareFloor } from '../../lib/indiana-report';
 import { ACCOUNTING_PATH, HEALTH_CENTERS_PATH, MONEY_PATH } from '../../lib/ohio-pages';
+import { LAWS_READ_ON, REACH_PATH, definitions, type PlaceLaw } from '../../lib/reach';
+import { REGISTRY_REPO } from '../../lib/registry';
 import { REPORTING_LAWS_PATH, reportingLaws } from '../../lib/reporting-laws';
 import { MIN_PRESCRIPTIONS, filerWays, tablesThat } from '../../lib/ohio-ways';
 import { totalsViewFor } from '../../lib/data';
 
 const medicaid = medicaidCounts();
+// Where a contract pharmacy is: the laws that keep their definition of a pharmacy in another section, read and not read.
+const defined = definitions();
+const definedRead = defined.all.filter((l) => l.definition);
+const names = (laws: readonly PlaceLaw[]): string => `${laws.slice(0, -1).map((l) => l.name).join(', ')} and ${laws.at(-1)?.name}`;
 const care = careYears();
 const medicaidStates = medicaid.states.map((s) => stateName(s)).join(' and ');
 const lower = (label: string): string => label.charAt(0).toLowerCase() + label.slice(1);
@@ -129,7 +136,9 @@ const side = {
         { href: '#ohio-health-centers', label: 'A workbook beside a grant' },
       ],
     },
+    { label: "Indiana's report", links: [{ href: '#indiana-report', label: 'Totals, and what they leave out' }] },
     { label: 'Reporting laws', links: [{ href: '#late-reports', label: 'What counts as a penalty' }] },
+    { label: 'The 340B registry', links: [{ href: '#pharmacy-reach', label: 'Where a pharmacy is' }] },
     {
       label: 'Health centers',
       links: [
@@ -184,7 +193,7 @@ const ohioEstimates = estimates(ohioFilers());
 
   <div class="k-prose">
     <p>
-      This page has seven parts. The first is the 340B dataset's methods file, drawn from <a href={docSource.href}>{docSource.label}</a> when the site is built; its words are the dataset's. The second says how ClinX adds up Ohio's workbooks, the third what ClinX counts as a penalty in a reporting law, the fourth how the health centers pages are made, the fifth how the AI tool labels are made, the sixth how the bills of the 119th Congress are counted, and the last how ClinX fetches public files.
+      This page has nine parts. The first is the 340B dataset's methods file, drawn from <a href={docSource.href}>{docSource.label}</a> when the site is built; its words are the dataset's. The second says how ClinX adds up Ohio's workbooks, the third how it reads Indiana's report, the fourth what ClinX counts as a penalty in a reporting law, the fifth how it tells where a contract pharmacy is, the sixth how the health centers pages are made, the seventh how the AI tool labels are made, the eighth how the bills of the 119th Congress are counted, and the last how ClinX fetches public files.
     </p>
   </div>
   {intro && <KDoc id="doc-intro" blocks={intro.blocks} file={DOC_FILE} source={docSource} />}
@@ -300,6 +309,23 @@ const ohioEstimates = estimates(ohioFilers());
     </div>
   </KSection>
 
+  <KSection id="indiana-report" title="How ClinX reads Indiana's report" label="340B Scorecard">
+    <div class="k-prose">
+      <p>
+        <a href="/scorecard/in/">Indiana's report</a> gives totals for groups of hospitals and names none. ClinX copied every figure from the PDF, then read each one a second time from pictures of the pages, without sight of the first copy. When the site is built, each column is added up again and held against the total the report prints. The {indiana().differences.length} places that do not agree are listed on the page, and nothing was changed.
+      </p>
+      <p>
+        <strong>What the law asks for.</strong> The law lists {LAW_ITEMS.length} things for each hospital to report, besides who it is. ClinX set each one beside the report's tables. {itemsThat('yes').length} are there, {itemsThat('part').length} is there in part, because the law asks for a number and a percentage and the report gives the number, and {itemsThat('no').length} are not there. The count follows the law's own numbered list.
+      </p>
+      <p>
+        <strong>What was left.</strong> The report prints payments and drug costs and does not subtract one from the other. ClinX does, and says so beside the result.
+      </p>
+      <p>
+        <strong>The large systems' share.</strong> One table of the report splits the nonprofit hospitals in two by size, and its two rows still add up to the whole state. The government-owned hospitals' money is in those rows, and the report does not say how it is divided. Taking all of it out of the large systems' row leaves {shareFloor().shown}. The row's Medicaid payments are smaller than theirs, so it cannot hold all of it, and the systems' own share is above {shareFloor().shown}.
+      </p>
+    </div>
+  </KSection>
+
   <KSection id="late-reports" title="What counts as a penalty for a late report" label="340B Scorecard">
     <div class="k-prose">
       <p>
@@ -310,6 +336,23 @@ const ohioEstimates = estimates(ohioFilers());
       </p>
       <p>
         A "no" describes the law's text and nothing more. A rule, a contract or another statute may still reach the same filer. Where ClinX knows of one, the law's row says so. ClinX did not read the agencies' rules, the wider codes of Hawaii and Ohio, or the statute on Colorado's hospital report. When a law's saved text changes, a check fails until the law has been read again.
+      </p>
+    </div>
+  </KSection>
+
+  <KSection id="pharmacy-reach" title="How ClinX tells where a contract pharmacy is" label="The 340B registry">
+    <div class="k-prose">
+      <p>
+        <a href={REACH_PATH}>Where 340B contract pharmacies are</a> compares two addresses in the federal registry: the site’s street address and its pharmacy’s address. Each arrangement goes in one of four groups. The pharmacy has the site’s first three ZIP code digits and is in its state, or it is elsewhere in the state, in a state that shares a border, or in any other state.
+      </p>
+      <p>
+        An arrangement counts on a day when it had begun, had not ended, and its site had not left the program. The day’s registry is rebuilt from <a href={REGISTRY_REPO}>ClinX’s public daily record</a>, which has a check for each day. For this day a second program, written apart in another language, counted the arrangements, the groups and the pharmacies that hold half, and got the same numbers. A test in the site’s code counts the main totals again from the pairs of states.
+      </p>
+      <p>
+        The registry names no owner. ClinX matches the names and address lines of mail, specialty and infusion pharmacies to seven companies that also own a health insurer or a pharmacy benefit manager, by the rule that the <a href="/writing/whose-pharmacies/">article on owners</a> explains. Genoa’s pharmacies belong to one of the seven, but most of their contracts are with sites in their own state, so they are not in that group.
+      </p>
+      <p>
+        ClinX read each state’s contract pharmacy law, from the copy saved with the dataset, for its words on where a pharmacy is. A law that says nothing about place is listed as saying nothing. {numberWordCap(defined.all.length)} of the laws take the meaning of “pharmacy” from another section of the state’s code. ClinX read {numberWord(definedRead.length)} of those sections on the states’ own sites on {formatDate(LAWS_READ_ON)}: the ones for {names(definedRead)}. The ones for {names(defined.unread)} were not read. A check fails when a law’s saved text changes, until it has been read again.
       </p>
     </div>
   </KSection>

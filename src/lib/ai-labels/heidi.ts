@@ -33,7 +33,7 @@ export const HEIDI: Label = {
     ],
     notified: NOTIFIED,
     rechecked: '2026-12-17',
-    log: [{ on: '2026-12-22', say: 'Corrected: the study’s abstract does not say that the 1.2 minutes are for each note, and it does state the main funding source: “None”. The clinic agreement does speak of reporting a security breach, “promptly”, with no number of days. Added: 297 of the 902 clinicians did not use Heidi, Heidi goes on protecting data that cannot feasibly be returned, and other studies exist. And 2 smaller additions.' }],
+    log: [{ on: '2026-12-22', say: 'Read again. The study’s abstract does not say that the 1.2 minutes are for each note, and it does state the main funding source: “None”. The clinic agreement does speak of reporting a security breach, “promptly”, with no number of days. Added: 297 of the 902 clinicians did not use Heidi, Heidi goes on protecting data that cannot feasibly be returned, and other studies exist.' }],
   },
   party: 'Your clinic',
   user: [

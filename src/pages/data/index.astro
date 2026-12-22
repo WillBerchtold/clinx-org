@@ -6,7 +6,7 @@ import KDownloads from '../../components/kit/KDownloads.astro';
 import KFacts from '../../components/kit/KFacts.astro';
 import KCode from '../../components/kit/KCode.astro';
 import KLinks from '../../components/kit/KLinks.astro';
-import KDoc from '../../components/kit/KDoc.astro';
+import KActions from '../../components/kit/KActions.astro';
 import { buildStateDrugViews, dayOf, formatDate, getDataset, stateDrugCsv } from '../../lib/data';
 import { getBillsRecord } from '../../lib/bills';
 import { getNotices } from '../../lib/notices';
@@ -23,8 +23,10 @@ import { recordsSource } from '../../lib/hc-records';
 import { CONGRESS_119_CSV, congressCsv, congressTable } from '../../lib/congress-bills';
 import { ACCOUNTING_CSV, accountingCsv } from '../../lib/ohio-accounting';
 import { HEALTH_CENTERS_CSV, healthCentersCsv } from '../../lib/ohio-grants';
+import { INDIANA_CSV, indiana, indianaCsv, printedFigures } from '../../lib/indiana-report';
 import { READ_ON, REPORTING_LAWS_CSV, REPORTING_LAWS_PATH, reportingLawsCsv } from '../../lib/reporting-laws';
 import { MONEY_CSV, moneyCsv } from '../../lib/ohio-ways';
+import { REACH_CSV, REACH_DAY, REACH_PATH, reachCsv } from '../../lib/reach';
 import { ruleStatus } from '../../lib/hc-work-rule';
 import type { Download, DownloadGroup } from '../../lib/kit';
 
@@ -52,7 +54,7 @@ const billFiles = [
   { name: '340b-bills.json', what: 'The bills table as one document, with the roles and kinds it uses' },
   { name: 'notices.csv', id: 'notices', what: 'One row per document in the Federal Register since January 2025 that names 340B (a rule, a proposed rule, a notice or a presidential document): its title, agency and dates as the Federal Register gives them, one sentence on what it does about 340B once it has been read, and its official links' },
   { name: '340b-notices.json', what: 'The notices table as one document, with the other days each document sets, in its own words' },
-  { name: 'events.csv', id: 'calendar', what: 'The 340B calendar, one row per date: every dated step of a listed bill in the legislature’s own words, hearings with a listed bill on the agenda, the days each session starts and ends, the days reports are due under state laws, and the dates of federal rules and notices' },
+  { name: 'events.csv', id: 'calendar', what: 'The 340B calendar, one row per date: the main dated steps of a listed bill in the legislature’s own words, hearings with a listed bill on the agenda, the days each session starts and ends, the days reports are due under state laws, and the dates of federal rules and notices' },
   { name: '340b-events.json', what: 'The calendar in one document, with what each kind of event means' },
 ];
 // The states with a reporting law, grouped by what each state makes public: written by this site from its own registry.
@@ -124,6 +126,21 @@ const filingGroups: DownloadGroup[] = [
     ],
   },
   {
+    title: "Indiana's report as one table",
+    id: 'indiana-report',
+    href: '/scorecard/in/',
+    files: [
+      {
+        href: INDIANA_CSV,
+        file: INDIANA_CSV.replace('/data/', ''),
+        holds: `The ${printedFigures().length} figures in Indiana's 340B report for 2025, one to a row, with each figure's table, page and group of hospitals, exactly as printed.`,
+        date: formatDate(indiana().filing.retrievedAt),
+        size: sizeOf(indianaCsv()),
+        sha256: await sha256Hex(indianaCsv()),
+      },
+    ],
+  },
+  {
     title: 'Bills, federal notices and the calendar',
     id: 'bills-notices-calendar',
     href: '/bills/',
@@ -178,8 +195,25 @@ const filingGroups: DownloadGroup[] = [
       },
     ],
   },
+  {
+    title: 'Where 340B contract pharmacies are',
+    id: 'pharmacy-reach-group',
+    href: REACH_PATH,
+    note: 'ClinX’s own count of the 340B registry as it stood on the day shown. The page explains each column.',
+    files: [
+      {
+        href: REACH_CSV,
+        file: REACH_CSV.replace('/data/', ''),
+        holds: 'A row for every place with a contract pharmacy arrangement, 50 states among them: how many arrangements are with a pharmacy in the same ZIP code area, elsewhere in the state, in a state next door or farther, and the words of its contract pharmacy law on place.',
+        size: sizeOf(reachCsv()),
+        date: formatDate(REACH_DAY),
+        sha256: await sha256Hex(reachCsv()),
+      },
+    ],
+  },
   ...drugFiles.map(({ view, sha256 }): DownloadGroup => ({
     title: `Drug rows: ${stateName(view.state)}, ${view.reportingYear}`,
+    id: `drug-rows-${view.state.toLowerCase()}-${view.reportingYear}`,
     href: `${view.path}#how`,
     note: 'How the file is put together is on the page its heading links to.',
     files: [
@@ -238,12 +272,17 @@ const healthCenterGroups: DownloadGroup[] = hcGroups.map((g, n) => ({
   })),
 }));
 
-// The data dictionary is the dataset's own file, drawn section by section (KDoc), the way Methods draws METHODS.md.
-const DOC_FILE = 'src/data/dataset/DATA_DICTIONARY.md';
-const docSource = { href: `${REPOSITORIES.dataset}/blob/main/DATA_DICTIONARY.md`, label: 'DATA_DICTIONARY.md in the dataset repository' };
-const dictionary = parseSections(data.dictionaryMarkdown.replace(/<(https:\/\/[^<>\s]+)>/g, '[$1]($1)'));
-const intro = dictionary.find((s) => s.title === '');
-const fileSections = dictionary.filter((s) => s.title !== '');
+// The data dictionary has its own page (/data/dictionary/). This page lists its parts, each a link to that part.
+// An address that used to name a part of this page (/data/#line-items-csv) is sent on to it: src/scripts/moved-part.ts.
+// Each row carries its part's address, so with scripts off the reader lands on the row that leads there.
+const DICTIONARY = '/data/dictionary/';
+const dictionaryParts = parseSections(data.dictionaryMarkdown).filter((sec) => sec.title !== '');
+// Every group of files, as a short list at the head of the page: its name, its files by name, how many, and a link to it.
+// The names are marked as not the page's own words: three groups each hold a centers.csv, a years.csv and a states.csv.
+const fileIndex = [...filingGroups, ...healthCenterGroups].map((g) => {
+  if (!g.id) throw new Error(`data/index: the group "${g.title}" needs an address, so the list at the head of the page can link to it`);
+  return { href: `#${g.id}`, title: g.title, say: g.files.map((f) => f.file).join(', '), quoted: true, meta: g.files.length === 1 ? '1 file' : `${g.files.length} files` };
+});
 ---
 
 <KPage
@@ -259,8 +298,12 @@ const fileSections = dictionary.filter((s) => s.title !== '');
     trail={[{ label: 'ClinX', href: '/' }, { label: 'Data' }]}
     why="Each file listed here is offered with the day it is from and its SHA-256, so a copy can be checked against what this site serves."
     reader="Anyone checking a filing, a bill or a health center table against its source,"
-    use="use this page to download the named file and match its SHA-256, and, for the 340B dataset, to read what each column means."
+    use="use this page to download the named file and match its SHA-256."
   />
+
+  <KSection id="find" title="Find a file">
+    <KLinks label="The groups of files on this page" rows={fileIndex} />
+  </KSection>
 
   <KDownloads
     id="downloads"
@@ -270,6 +313,11 @@ const fileSections = dictionary.filter((s) => s.title !== '');
   >
     <Fragment slot="note">The data ClinX has put together is free to reuse under CC BY 4.0; the official files it was read from are public records of the agencies that published them, as the <a href="/terms/">terms</a> say.</Fragment>
   </KDownloads>
+
+  <KSection id="data-dictionary" title="Data dictionary" point="What each file of the 340B dataset holds, column by column.">
+    <KLinks label="The parts of the data dictionary" rows={dictionaryParts.map((sec) => ({ id: sec.id, href: `${DICTIONARY}#${sec.id}`, title: sec.title }))} />
+    <KActions actions={[{ href: DICTIONARY, label: 'Open the data dictionary' }]} />
+  </KSection>
 
   <KSection id="assistants" title="Ask through an AI assistant" point="The same files, read by an AI assistant that you ask in plain words.">
     <div class="k-prose">
@@ -324,19 +372,8 @@ const fileSections = dictionary.filter((s) => s.title !== '');
     }
   </KSection>
 
-  <KSection id="data-dictionary" title="Data dictionary" point="What each file of the 340B dataset holds, column by column.">
-    <div class="k-prose">
-      <p>
-        This part is the dataset's data dictionary, drawn from <a href={docSource.href}>{docSource.label}</a> when the site is built; its words are the dataset's.
-      </p>
-    </div>
-    {intro && <KDoc id="doc-intro" blocks={intro.blocks} file={DOC_FILE} source={docSource} />}
-  </KSection>
-  {
-    fileSections.map((s) => (
-      <KSection id={s.id} title={s.title} label="Data dictionary">
-        <KDoc id={`doc-${s.id}`} blocks={s.blocks} file={DOC_FILE} source={docSource} />
-      </KSection>
-    ))
-  }
 </KPage>
+
+<script>
+  import '../../scripts/moved-part';
+</script>

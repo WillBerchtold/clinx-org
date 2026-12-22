@@ -135,7 +135,7 @@ const GLOSS: Readonly<Record<Topic, string>> = {
 };
 type Row = { id: string; label: string; gloss: string; has: (b: CongressBill) => boolean };
 const topicRows: Row[] = [
-  ...LAW_KINDS.map((k): Row => ({ id: k, label: k === 'other' ? 'Something else' : (kinds.get(k) ?? k), gloss: GLOSS[k], has: (b) => b.topics.includes(k) })),
+  ...LAW_KINDS.map((k): Row => ({ id: k, label: kinds.get(k) ?? k, gloss: GLOSS[k], has: (b) => b.topics.includes(k) })),
   ...WORD_TOPICS.map((t): Row => ({ id: t.topic, label: t.label, gloss: GLOSS[t.topic], has: (b) => b.topics.includes(t.topic) })),
 ]
   .map((r) => ({ r, n: bills.filter(r.has).length }))

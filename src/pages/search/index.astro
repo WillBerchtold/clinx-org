@@ -11,6 +11,7 @@ import KHead from '../../components/kit/KHead.astro';
 import KSection from '../../components/kit/KSection.astro';
 import KLinks from '../../components/kit/KLinks.astro';
 import KSearch from '../../components/kit/KSearch.astro';
+import KMore from '../../components/kit/KMore.astro';
 import { CONGRESS, billsPath, getBills, statesWithBills } from '../../lib/bills';
 import { listRows, RECORDS_PATH } from '../../lib/hc-records';
 import { getLaws, lawsOf, lawsPath, statesByLaws } from '../../lib/laws';
@@ -62,14 +63,13 @@ const billPlaces: LinkRow[] = [
   { href: '/bills/family/', title: 'Bill family tree', say: 'Which contract pharmacy bills and laws share their words' },
   { href: '/bills/congress-119/', title: 'The 119th Congress', say: 'How far each of its 340B bills got, and what it would do' },
   { href: billsPath(CONGRESS), title: 'Congress', meta: count(billsOf(CONGRESS), 'bill', 'bills') },
-  ...statesWithBills(bills).map((s) => ({ href: billsPath(s.code), title: s.name, meta: count(billsOf(s.code), 'bill', 'bills') })),
 ];
+// The two long lists, a row for each state, open from one row: on a phone they were a hundred rows under the box.
+const billStates: LinkRow[] = statesWithBills(bills).map((s) => ({ href: billsPath(s.code), title: s.name, meta: count(billsOf(s.code), 'bill', 'bills') }));
 
 const laws = getLaws();
-const lawPlaces: LinkRow[] = [
-  { href: '/laws/', title: 'All state laws', meta: count(laws.laws.length, 'law', 'laws') },
-  ...statesByLaws(laws).withLaws.map((s) => ({ href: lawsPath(s.code), title: s.name, meta: count(lawsOf(laws, s.code).length, 'law', 'laws') })),
-];
+const lawPlaces: LinkRow[] = [{ href: '/laws/', title: 'All state laws', meta: count(laws.laws.length, 'law', 'laws') }];
+const lawStates: LinkRow[] = statesByLaws(laws).withLaws.map((s) => ({ href: lawsPath(s.code), title: s.name, meta: count(lawsOf(laws, s.code).length, 'law', 'laws') }));
 
 // The pages of AI in Healthcare, as the box above finds them.
 const ai: LinkRow[] = SECTION_ROWS.filter((r) => r.href.startsWith('/ai/')).map((r): LinkRow => ({ href: r.href, title: r.title, say: r.meta }));
@@ -91,8 +91,10 @@ const more: LinkRow[] = [
   { href: '/calendar/', title: 'Calendar', say: 'Bill steps, hearings and federal deadlines' },
   { href: '/notices/', title: 'Federal notices', say: 'Federal rules and notices that name 340B' },
   { href: '/registry/', title: 'Registry history', say: 'Contract pharmacies, month by month since 2010' },
+  { href: '/registry/reach/', title: 'Where the pharmacies are', say: 'Contract pharmacies near the clinic, in its state or beyond' },
   { href: '/rebate-pilot/', title: 'Rebate pilot', say: 'What the federal rebate pilot changes' },
   { href: '/data/', title: 'Data', say: 'The open data files, to download' },
+  { href: '/data/dictionary/', title: 'Data dictionary', say: 'What each file of the 340B dataset holds, column by column' },
   { href: '/data/assistants/', title: 'Use ClinX with an AI assistant', say: 'Look up the open tables from an AI assistant' },
   { href: '/methods/', title: 'Methods', say: 'How each figure is read and worked out' },
   { href: '/writing/', title: 'Writing', say: 'Articles and guides' },
@@ -128,10 +130,16 @@ const more: LinkRow[] = [
   </KSection>
   <KSection id="bills" title="Bills by place" point="Congress and each state with a listed 340B bill.">
     <KLinks label="Bills by place" rows={billPlaces} />
+    <KMore title="Bills, state by state" meta={count(billStates.length, 'state', 'states')}>
+      <KLinks label="Bills, state by state" rows={billStates} />
+    </KMore>
   </KSection>
 
   <KSection id="laws" title="State laws by state" point="Each state with a 340B law in the table.">
     <KLinks label="State laws by state" rows={lawPlaces} />
+    <KMore title="Laws, state by state" meta={count(lawStates.length, 'state', 'states')}>
+      <KLinks label="Laws, state by state" rows={lawStates} />
+    </KMore>
   </KSection>
 
   <KSection id="site" title="About ClinX" point="Who builds the site, how to reach it, and its policies.">

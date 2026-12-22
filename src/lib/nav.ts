@@ -12,6 +12,23 @@ export interface NavGroup {
   home?: string;
   /** What the front page holds, in a few words. With it the menu's list opens with a line to the front page. */
   front?: string;
+  /**
+   * The same pages under two to four short headings, where a section has more pages than one list reads
+   * well: columns in the wide menu, short headed lists in the phone menu and at the foot of the page.
+   * `items` is then every page of the parts, in their order (see `parted`).
+   */
+  parts?: readonly NavPart[];
+}
+
+/** A heading inside a section's list, and the pages under it: five at most, each with a note of 60 characters at most, so a column stays short. */
+export interface NavPart {
+  label: string;
+  items: readonly NavLink[];
+}
+
+/** A section's pages under headings: the parts, and every page of them as one list for the code that wants one. */
+function parted(parts: readonly NavPart[]): { parts: readonly NavPart[]; items: readonly NavLink[] } {
+  return { parts, items: parts.flatMap((part) => part.items) };
 }
 
 /** The name the menu gives a section's front page, at the head of the section's list. */
@@ -32,35 +49,70 @@ export const NAV: readonly (NavLink | NavGroup)[] = [
   },
   {
     label: '340B',
-    items: [
-      { href: '/scorecard/', label: 'Scorecard', note: 'The 340B figures each state publishes' },
-      { href: '/scorecard/reporting-laws/', label: 'Report due dates', note: 'When state 340B reports are due, and what each law says if one is late' },
-      { href: '/scorecard/oh/money/', label: 'Where does the money come in?', note: "Ohio's 340B payments, by pharmacy and clinic" },
-      { href: '/scorecard/oh/accounting/', label: 'Where did the money go?', note: "What Ohio's 340B filers gave as an accounting" },
-      { href: '/laws/', label: 'State laws', note: 'The 340B laws each state has passed' },
-      { href: '/bills/', label: 'Bills', note: 'The 340B bills in Congress and the states' },
-      { href: '/notices/', label: 'Federal notices', note: 'Federal rules and notices that name 340B' },
-      { href: '/calendar/', label: 'Calendar', note: 'Bill steps, hearings and federal deadlines' },
-      { href: '/registry/', label: 'Registry history', note: 'Contract pharmacies, month by month since 2010' },
-      { href: '/rebate-pilot/', label: 'Rebate pilot', note: 'What the federal rebate pilot changes' },
-    ],
+    ...parted([
+      {
+        label: 'What states report',
+        items: [
+          { href: '/scorecard/', label: 'Scorecard', note: 'The 340B figures each state publishes' },
+          { href: '/scorecard/reporting-laws/', label: 'Report due dates', note: 'When reports are due, and what each law says if one is late' },
+          { href: '/scorecard/oh/money/', label: 'Where does the money come in?', note: "Ohio's 340B payments, by pharmacy and clinic" },
+          { href: '/scorecard/oh/accounting/', label: 'Where did the money go?', note: "What Ohio's 340B filers gave as an accounting" },
+          { href: '/scorecard/in/', label: "Indiana's first report", note: 'What the state adds up, and what it leaves out' },
+        ],
+      },
+      {
+        label: 'Laws, bills and dates',
+        items: [
+          { href: '/laws/', label: 'State laws', note: 'The 340B laws each state has passed' },
+          { href: '/bills/', label: 'Bills', note: 'The 340B bills in Congress and the states' },
+          { href: '/notices/', label: 'Federal notices', note: 'Federal rules and notices that name 340B' },
+          { href: '/calendar/', label: 'Calendar', note: 'Bill steps, hearings and federal deadlines' },
+        ],
+      },
+      {
+        label: 'The federal program',
+        items: [
+          { href: '/registry/', label: 'Registry history', note: 'Contract pharmacies, month by month since 2010' },
+          { href: '/registry/reach/', label: 'Where the pharmacies are', note: 'Contract pharmacies near the clinic, in its state or beyond' },
+          { href: '/rebate-pilot/', label: 'Rebate pilot', note: 'What the federal rebate pilot changes' },
+        ],
+      },
+    ]),
   },
   {
     label: 'Health centers',
     home: '/health-centers/',
     front: 'Where to start, and every part of the section',
-    items: [
-      { href: '/health-centers/records/', label: 'Records', note: 'What each health center reported to HRSA' },
-      { href: '/health-centers/zip-codes/', label: 'ZIP codes', note: 'Which health centers report patients from a ZIP code' },
-      { href: '/health-centers/care/', label: 'Care by year', note: 'Dental, school, prenatal and opioid care, as reported' },
-      { href: '/health-centers/federal-grants/', label: 'Federal grants', note: 'What each health center drew, year by year' },
-      { href: '/health-centers/record-systems/', label: 'Record systems', note: 'The electronic record system each health center names' },
-      { href: '/health-centers/peers/', label: 'Peers', note: 'Health centers of like size, setting and patients' },
-      { href: '/health-centers/funding/', label: 'Funding', note: 'HRSA opportunities and Federal Register dates' },
-      { href: '/health-centers/shortage-areas/', label: 'Shortage areas', note: 'What HRSA designates, marks Proposed For Withdrawal and changes' },
-      { href: '/health-centers/medicare-medicaid/', label: 'Medicare and Medicaid', note: 'Medicare’s per-visit rate, Medicaid in states read so far' },
-      { href: '/health-centers/work-rule/', label: 'Work rule', note: 'Medicaid’s work rule: each state’s date, each center’s patients' },
-    ],
+    // The three headings are the ones the section's front page groups its parts under.
+    ...parted([
+      {
+        label: 'One health center, and those like it',
+        items: [
+          { href: '/health-centers/records/', label: 'Records', note: 'What each health center reported to HRSA' },
+          { href: '/health-centers/peers/', label: 'Peers', note: 'Health centers of like size, setting and patients' },
+          { href: '/health-centers/federal-grants/', label: 'Federal grants', note: 'What each health center drew, year by year' },
+          { href: '/health-centers/record-systems/', label: 'Record systems', note: 'The electronic record system each health center names' },
+        ],
+      },
+      {
+        label: 'Patients and care',
+        items: [
+          { href: '/health-centers/zip-codes/', label: 'ZIP codes', note: 'Which health centers report patients from a ZIP code' },
+          { href: '/health-centers/patients/', label: 'Patients by year', note: 'Patients by group, from one year to the next' },
+          { href: '/health-centers/care/', label: 'Care by year', note: 'Dental, school, prenatal and opioid care, as reported' },
+          { href: '/health-centers/sites/', label: 'Sites and hours', note: 'Weekly hours of clinics, school sites and vans' },
+        ],
+      },
+      {
+        label: 'Funding, payment and rules',
+        items: [
+          { href: '/health-centers/funding/', label: 'Funding', note: 'HRSA opportunities and Federal Register dates' },
+          { href: '/health-centers/medicare-medicaid/', label: 'Medicare and Medicaid', note: 'Medicare’s per-visit rate, Medicaid in states read so far' },
+          { href: '/health-centers/work-rule/', label: 'Work rule', note: 'Each state’s date, and each center’s patients' },
+          { href: '/health-centers/shortage-areas/', label: 'Shortage areas', note: 'What HRSA designates, and what it changes' },
+        ],
+      },
+    ]),
   },
   { href: '/data/', label: 'Data' },
   { href: '/methods/', label: 'Methods' },

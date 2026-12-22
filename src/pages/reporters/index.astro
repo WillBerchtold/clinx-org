@@ -1,0 +1,182 @@
+---
+/**
+ * For reporters: what the site holds by beat with one fact for each, how to look up one place, what the
+ * figures do not carry, how to cite, who makes it and whom to write to, and a row for every state. The
+ * facts, the rows and the limits are made in src/lib/reporters.ts from the same helpers as the pages they
+ * open. Nothing here needs a script; the filter over the states is drawn only when its script runs.
+ */
+import KPage from '../../components/kit/KPage.astro';
+import KHead from '../../components/kit/KHead.astro';
+import KFindings from '../../components/kit/KFindings.astro';
+import KSection from '../../components/kit/KSection.astro';
+import KSideNav from '../../components/kit/KSideNav.astro';
+import KLinks from '../../components/kit/KLinks.astro';
+import KTable from '../../components/kit/KTable.astro';
+import KBar from '../../components/kit/KBar.astro';
+import KFilter from '../../components/kit/KFilter.astro';
+import KCode from '../../components/kit/KCode.astro';
+import KActions from '../../components/kit/KActions.astro';
+import { BEATS, REPORTERS_NAME, REPORTERS_PATH, limits, lookups, reporterFacts, stateRows } from '../../lib/reporters';
+import { formatDate } from '../../lib/data';
+import { checkedDay, latestYear } from '../../lib/hc-work-rule';
+import { getBills } from '../../lib/bills';
+import { getLaws, lawsDay } from '../../lib/laws';
+import { patientsDay } from '../../lib/hc-patients';
+import { MONEY_PATH } from '../../lib/ohio-pages';
+import { CITE_DATA, CONTACT_EMAIL, SITE_URL, citeLine } from '../../lib/site';
+
+const PARTS = [
+  { id: 'here', title: 'What is here, by beat' },
+  { id: 'look-up', title: 'Look up one place or name' },
+  { id: 'limits', title: 'What the figures cannot say' },
+  { id: 'cite', title: 'Cite, link and reuse' },
+  { id: 'interests', title: 'Who makes it, and the interests' },
+  { id: 'contact', title: 'Contact and corrections' },
+  { id: 'states', title: 'Every state and territory' },
+] as const;
+const title = (id: (typeof PARTS)[number]['id']): string => PARTS.find((p) => p.id === id)!.title;
+/** A credit under a chart or in a story, for a figure ClinX worked out: who did the sum, from whose records, and where to check it. */
+const credit = `Source: ClinX analysis of 340B workbooks filed with the Ohio Department of Health for 2025, ${SITE_URL.replace('https://', '')}${MONEY_PATH}`;
+const rows = stateRows();
+---
+
+<KPage
+  type="story"
+  title="For reporters: what ClinX holds and how to cite it"
+  description="For reporters on AI in healthcare, 340B, health centers and state law: one checked fact for each beat, how to look up a state or a ZIP code, what the figures cannot say, and how to cite them."
+  crumbs={[{ name: REPORTERS_NAME, path: REPORTERS_PATH }]}
+>
+  <KHead
+    slot="head"
+    title={REPORTERS_NAME}
+    trail={[{ label: 'ClinX', href: '/' }, { label: REPORTERS_NAME }]}
+    why="ClinX is a free public site. It copies public records on health centers and on 340B, the federal program that lets some hospitals and clinics buy drugs at a discount, into open tables. It also reads the contracts, court papers and laws on AI in healthcare. Each figure links to the page that shows its source or its sum."
+    reader="Reporters, editors and researchers"
+    use="use this page to find the right page, look up one state or town, see what a figure cannot say, and cite it."
+  />
+
+  <KFindings slot="findings" items={reporterFacts()} label="One fact for each beat">
+    <Fragment slot="note">One fact for each beat. Each is counted again whenever the site is built, and the day under it is the day its source was read. Check it on the page it opens before you print it.</Fragment>
+  </KFindings>
+
+  <KSection id="here" title={title('here')}>
+    {
+      BEATS.map((b) => (
+        <div class="k-block">
+          <h3 class="k-label">{b.label}</h3>
+          <KLinks label={b.label} rows={b.rows} />
+        </div>
+      ))
+    }
+  </KSection>
+
+  <KSection id="look-up" title={title('look-up')} point="Start from a place, a ZIP code or an organization’s name.">
+    <KLinks label="Ways to look something up" rows={lookups()} />
+  </KSection>
+
+  <KSection id="limits" title={title('limits')} point="Six readings that go past what the records show, each with a sentence that holds.">
+    <KTable
+      id="limits-table"
+      title="Before you print it"
+      columns={[
+        { key: 'name', label: 'The reading', kind: 'words' },
+        { key: 'why', label: 'Why it does not hold', kind: 'words', room: 'sentence' },
+        { key: 'instead', label: 'Write instead', kind: 'words', room: 'short' },
+        { key: 'read', label: 'Read more', kind: 'words', room: 'short' },
+      ]}
+      rows={limits()}
+      source={{ href: '/methods/', label: 'Methods, and the page each row opens' }}
+    />
+  </KSection>
+
+  <KSection id="cite" title={title('cite')}>
+    <div class="k-prose">
+      <p>The data is under Creative Commons Attribution 4.0 (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>): use it in any story or chart, with credit. The code is under the MIT license. The filings and files themselves are public records of the agency that published them.</p>
+      <p>For a figure exactly as filed, name the filer and the agency. A figure marked “Calculated by ClinX” is ClinX’s sum and not the agency’s, so credit ClinX and name the records.</p>
+    </div>
+    <KCode code={credit} label="A credit line for a figure ClinX calculated, with Ohio as the example" />
+    <KCode code={citeLine(CITE_DATA, '/data/')} label="The full citation of the data" />
+    <div class="k-prose">
+      <p><strong>One record.</strong> A health center’s yearly report, and a filer’s 340B report, each have a page of their own. Link to that page and not to a list, so a reader lands on the figure and its source.</p>
+      <p><strong>The tables.</strong> Most can be downloaded as CSV files from the Data page, each with the day it was made and what its columns hold.</p>
+    </div>
+    <KActions actions={[{ href: '/data/', label: 'Download the tables' }, { href: '/methods/', label: 'Read the methods', kind: 'ghost' }]} />
+  </KSection>
+
+  <KSection id="interests" title={title('interests')}>
+    <div class="k-prose">
+      <p>ClinX is built by Will Berchtold, alongside his work in community health. He works at a New England community health center. Health centers can buy drugs at 340B prices, and their public reports are shown here, so his field has a stake in these figures. ClinX is his own project. It is not connected to a workplace and does not speak for it.</p>
+      <p>Separately, he designed and built <a href="/products/">ReferralFinderX</a>, a free, open-source directory for referral teams.</p>
+      <p>ClinX is free to use and has no ads. It takes sponsorship, by card or through GitHub Sponsors. It does not accept sponsorship from drug makers, pharmacy benefit managers, contract pharmacies, or others with a direct financial stake in 340B figures. No sponsor sees, shapes, reviews or approves any data, wording or method before it is published.</p>
+      <p>ClinX is built with AI from Anthropic and others. It takes no money from any company named on its AI pages.</p>
+    </div>
+    <KActions actions={[{ href: '/about/', label: 'About ClinX', kind: 'ghost' }, { href: '/sponsors/', label: 'How sponsorship works', kind: 'ghost' }]} />
+  </KSection>
+
+  <KSection id="contact" title={title('contact')}>
+    <div class="k-prose">
+      <p>Write to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>, or use <a href="/contact/">the contact form</a>, about a figure, a record you cannot find or how something was counted. The form and the address reach the same inbox.</p>
+      <p>If a figure here does not match its source, please say so. A confirmed correction is made on the page and listed, dated, in <a href="/corrections/">the corrections log</a>.</p>
+    </div>
+  </KSection>
+
+  <KSection id="states" title={title('states')} point="How many 340B laws, 340B bills and health centers are listed for each, and when Medicaid’s work rule can start to cost people coverage there. The list includes three independent nations in HRSA’s files: Micronesia, the Marshall Islands and Palau.">
+    <KBar label="Find a state">
+      <KFilter list="state-table-rows" label="Find a state" placeholder="Type a state’s name" things="states and territories" />
+    </KBar>
+    <KTable
+      id="state-table"
+      title="The pages of each state"
+      opens="Each number and date opens its page. From there, the state’s other pages are listed beside it."
+      width="narrow"
+      columns={[
+        { key: 'name', label: 'State', room: 'short', sort: true },
+        { key: 'laws', label: '340B laws', sort: true, full: `State laws on 340B that ClinX has read and lists, as of ${formatDate(lawsDay(getLaws()))}. Some were found and left out; the State laws page gives the reasons` },
+        { key: 'bills', label: '340B bills', sort: true, full: `Bills in sessions from 2025 on that name 340B, retrieved ${formatDate(getBills().retrieved)}, whether or not they became law. Some only mention it` },
+        { key: 'centers', label: 'Health centers', sort: true, full: `Health centers in HRSA’s file of ${latestYear()} reports, retrieved ${patientsDay()}. The page a number opens also lists any found only in the files of earlier years` },
+        { key: 'rule', label: 'Work rule from', full: `From when a person can be refused or lose Medicaid over the work rule, checked ${checkedDay()}. “Met by income on file”: the rule reaches only members of a waiver program, and the state says the income it has on file shows they meet it`, kind: 'words', room: 'short' },
+      ]}
+      rows={rows}
+      sorted={{ key: 'name', dir: 'ascending' }}
+      source={{ href: '/data/', label: 'the state laws, the bills, the health center records and the work rule file on the Data page' }}
+    />
+  </KSection>
+
+  <KSideNav slot="aside" back={{ href: '/', label: 'ClinX' }} groups={[{ label: 'On this page', links: PARTS.map((p) => ({ href: `#${p.id}`, label: p.title })) }]} />
+</KPage>
+
+<style>
+  /* These facts are sentences, not short labels, so each takes a row of its own: the kit's one-column findings, the
+     figure at the left and the words beside it, at every width. On a phone the figure stands above its words. */
+  :global(.k-page .k-findings.n-4) {
+    --k-n: 1;
+  }
+  :global(.k-page .k-findings.n-4 ul .k-finding) {
+    display: grid;
+    grid-template-columns: 10rem minmax(0, 1fr);
+    gap: var(--s2) var(--s5);
+    padding: var(--s5) 0;
+    border-left: 0;
+  }
+  :global(.k-page .k-findings.n-4 ul .k-finding + .k-finding) {
+    border-top: 1px solid var(--line);
+  }
+  :global(.k-page .k-findings.n-4 .k-fig) {
+    grid-row: 1 / span 2;
+  }
+  :global(.k-page .k-findings.n-4 .k-fig-say) {
+    grid-column: 2;
+    max-width: var(--measure);
+    font-size: var(--text-base);
+  }
+  :global(.k-page .k-findings.n-4 .k-fig-src) {
+    grid-column: 2;
+  }
+  @media (max-width: 600px) {
+    :global(.k-page .k-findings.n-4 ul .k-finding) {
+      display: flex;
+      flex-direction: column;
+      padding: var(--s4) 0;
+    }
+  }
+</style>

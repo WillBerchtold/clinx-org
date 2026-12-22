@@ -1,0 +1,59 @@
+---
+/**
+ * The data dictionary of the 340B dataset, on its own page: the dataset's own file, drawn section by
+ * section (KDoc), the way Methods draws METHODS.md. Each section keeps the address it had on the Data page.
+ */
+import KPage from '../../../components/kit/KPage.astro';
+import KHead from '../../../components/kit/KHead.astro';
+import KSection from '../../../components/kit/KSection.astro';
+import KSideNav from '../../../components/kit/KSideNav.astro';
+import KDoc from '../../../components/kit/KDoc.astro';
+import { getDataset } from '../../../lib/data';
+import { parseSections } from '../../../lib/doc-blocks';
+import { REPOSITORIES } from '../../../lib/site';
+
+const data = getDataset();
+const DOC_FILE = 'src/data/dataset/DATA_DICTIONARY.md';
+const docSource = { href: `${REPOSITORIES.dataset}/blob/main/DATA_DICTIONARY.md`, label: 'DATA_DICTIONARY.md in the dataset repository' };
+const dictionary = parseSections(data.dictionaryMarkdown.replace(/<(https:\/\/[^<>\s]+)>/g, '[$1]($1)'));
+const intro = dictionary.find((s) => s.title === '');
+const fileSections = dictionary.filter((s) => s.title !== '');
+const side = {
+  back: { href: '/data/', label: 'Data' },
+  groups: [{ label: 'On this page', links: fileSections.map((s) => ({ href: `#${s.id}`, label: s.title })) }],
+};
+---
+
+<KPage
+  type="story"
+  title="Data dictionary: the 340B dataset, column by column"
+  crumbs={[{ name: 'Data', path: '/data/' }, { name: 'Data dictionary', path: '/data/dictionary/' }]}
+  description="What each file of ClinX’s 340B state filings dataset holds, column by column: filings, entities, line items, measures, discrepancies, vendors, attachments and the state laws files."
+>
+  <KHead
+    slot="head"
+    title="Data dictionary"
+    trail={[{ label: 'ClinX', href: '/' }, { label: 'Data', href: '/data/' }, { label: 'Data dictionary' }]}
+    why="What each file of the 340B dataset holds, column by column."
+    reader="Anyone reading a file of the 340B dataset"
+    use="can look up what a column means before using it."
+  />
+
+  <KSection id="about" title="Where these words come from">
+    <div class="k-prose">
+      <p>
+        This page is the dataset's data dictionary, drawn from <a href={docSource.href}>{docSource.label}</a> when the site is built; its words are the dataset's.
+      </p>
+    </div>
+    {intro && <KDoc id="doc-intro" blocks={intro.blocks} file={DOC_FILE} source={docSource} />}
+  </KSection>
+  {
+    fileSections.map((s) => (
+      <KSection id={s.id} title={s.title} label="Data dictionary">
+        <KDoc id={`doc-${s.id}`} blocks={s.blocks} file={DOC_FILE} source={docSource} />
+      </KSection>
+    ))
+  }
+
+  <KSideNav slot="aside" back={side.back} groups={side.groups} />
+</KPage>

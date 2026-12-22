@@ -2,13 +2,15 @@
 
 Every file in `data/` is UTF-8 with a header row and `\n` line ends. `340b-state-filings.json` holds the filings tables in one document, with `dataset_version` and `license`; `340b-state-laws.json` does the same for the state laws. Columns ending `_as_filed` are copied from the filing without correction.
 
-Six states are in the dataset (Minnesota with two reports), and each record names the form it was made on (`filings.csv`, column `form`). Rhode Island's form prints schedule letters and line numbers. Vermont's page, Minnesota's tables, Idaho's report, Maine's report and Ohio's workbooks print none, so for those states `schedule` and `line` in `line_items.csv` hold short keys assigned by this dataset (listed under `line_items.csv` below). A column that does not apply to a form is blank for that form's records; a blank is never a zero.
+Seven states are in the dataset (Minnesota with two reports), and each record names the form it was made on (`filings.csv`, column `form`). Rhode Island's form prints schedule letters and line numbers. Vermont's page, Minnesota's tables, Idaho's, Maine's and Indiana's reports and Ohio's workbooks print none, so for those states `schedule` and `line` in `line_items.csv` hold short keys assigned by this dataset (listed under `line_items.csv` below). A column that does not apply to a form is blank for that form's records; a blank is never a zero.
 
 Rhode Island and Vermont records are an entity's own filing. Minnesota's are not: they are the figures the Minnesota Department of Health printed about the covered entities it names, in its report to the legislature, one figure each (the report is titled 2025 and covers 2024 data). For Minnesota, "as filed" in a column name means as printed in the State's report, and a "filing" is one printed row of the report's Appendix Table 6.1, or the statewide record. `filings.csv` column `record_kind` tells the three kinds apart.
 
 Ohio's records are each covered entity's own report, posted by the Department of Health as an Excel workbook. For Ohio, "as filed" means as the workbook stores it, and a "page" is the template sheet (page 1).
 
 Idaho's one record is the State Controller's report of statewide totals; the entities' own filings are confidential and the report names none of them. For Idaho, "as filed" means as printed in that report.
+
+Indiana's one record is the Department of Health's report of statewide totals; the hospitals' own filings are confidential and the report names none of them. For Indiana, "as filed" means as printed in that report.
 
 Maine's one record is the Maine Health Data Organization's first report, on the 27 hospitals that reported; it holds no hospital's own filing. Its drug-table figures are totals across the hospitals that named each drug, and a row's hospital count can be 1. For Maine, "as filed" means as printed in that report. Minnesota has two reports, one for 2023 data (the report dated 25 November 2024, whose tables are Appendix Tables 5 and 6) and one for 2024 data (Appendix Tables 6.1 and 6.2). Each has its own records and its own `reporting_year`.
 
@@ -18,11 +20,11 @@ One row per filing.
 
 | Column | Meaning |
 |---|---|
-| `filing_id` | State, reporting year and a short name, for example `ri-2025-east-bay-cap`. Minnesota: `mn-<year>-<key>` (year 2023 or 2024), with a key assigned by this dataset from the printed name, and `mn-<year>-statewide`. Idaho: `id-2025-statewide`. Maine: `me-2024-statewide` |
+| `filing_id` | State, reporting year and a short name, for example `ri-2025-east-bay-cap`. Minnesota: `mn-<year>-<key>` (year 2023 or 2024), with a key assigned by this dataset from the printed name, and `mn-<year>-statewide`. Idaho: `id-2025-statewide`. Maine: `me-2024-statewide`. Indiana: `in-2025-statewide` |
 | `entity_id` | The filer, constant across years |
 | `state` | Two-letter state code |
-| `reporting_year` | The year the filing covers. Rhode Island: the calendar year. Vermont: the year of the period the page prints as `FY2025` (see `period_as_filed`). Minnesota: the data year, 2023 or 2024 (the reports are titled 2024 and 2025). Idaho: the calendar year the report covers. Maine: 2024, the fiscal year the report covers (`period_as_filed` prints `fiscal year 2024`) |
-| `form_revision` | The form and revision, or the document's title, as printed on the pages. Minnesota: `340B Covered Entity Report, 2025`. Idaho: `Idaho 340B Drug Pricing Program, Inaugural Report, Calendar Year 2025`. Minnesota 2023 data: `340B Covered Entity Report: Report to the Minnesota Legislature, November 25, 2024`. Maine: `1st Annual 340B Drug Program Transparency Report, April 2, 2026` |
+| `reporting_year` | The year the filing covers. Rhode Island: the calendar year. Vermont: the year of the period the page prints as `FY2025` (see `period_as_filed`). Minnesota: the data year, 2023 or 2024 (the reports are titled 2024 and 2025). Idaho and Indiana: the calendar year the report covers. Maine: 2024, the fiscal year the report covers (`period_as_filed` prints `fiscal year 2024`) |
+| `form_revision` | The form and revision, or the document's title, as printed on the pages. Minnesota: `340B Covered Entity Report, 2025`. Idaho: `Idaho 340B Drug Pricing Program, Inaugural Report, Calendar Year 2025`. Minnesota 2023 data: `340B Covered Entity Report: Report to the Minnesota Legislature, November 25, 2024`. Maine: `1st Annual 340B Drug Program Transparency Report, April 2, 2026`. Indiana: `Annual 340B Report pursuant to IC §16-40-6, Nov. 15, 2026` |
 | `reporting_basis_as_filed` | Cash or accrual, as printed on the cover page. Blank for Vermont: its page prints none |
 | `recertification_date_as_filed` | As printed on the cover page. Blank for Vermont: its page prints none |
 | `corporate_address_as_filed` | As printed on the cover page. Blank for Vermont: its page prints none |
@@ -33,13 +35,13 @@ One row per filing.
 | `pdf_bytes` | Size of the PDF |
 | `page_count` | Pages in the PDF |
 | `scanned` | `true` when the PDF has no text layer |
-| `form` | The form the filing was made on: `ri-oag-340b` (Rhode Island's Form RIOAG-340B), `vt-gmcb-340b-financial` (Vermont's 340B Program Financial Reporting Detail) `mn-mdh-340b-report` (Minnesota's report to the legislature: Appendix Tables 6.1 and 6.2 for 2024 data, Appendix Tables 5 and 6 for 2023 data), `id-sco-340b-report` (the Idaho State Controller's statewide report), `me-mhdo-340b-report` (the Maine Health Data Organization's report) or `oh-odh-340b-report` (the Ohio Department of Health's covered entity reporting template, an Excel workbook). It decides the rows, units, sums and measures that apply |
+| `form` | The form the filing was made on: `ri-oag-340b` (Rhode Island's Form RIOAG-340B), `vt-gmcb-340b-financial` (Vermont's 340B Program Financial Reporting Detail) `mn-mdh-340b-report` (Minnesota's report to the legislature: Appendix Tables 6.1 and 6.2 for 2024 data, Appendix Tables 5 and 6 for 2023 data), `id-sco-340b-report` (the Idaho State Controller's statewide report), `me-mhdo-340b-report` (the Maine Health Data Organization's report), `in-idoh-340b-report` (the Indiana Department of Health's statewide report) or `oh-odh-340b-report` (the Ohio Department of Health's covered entity reporting template, an Excel workbook). It decides the rows, units, sums and measures that apply |
 | `status_as_filed` | The status the page prints. Vermont: `draft`. Blank for Rhode Island: its form prints none |
 | `status_notice_as_filed` | The notice that carries the status, quoted exactly as printed (its line break written as a space). Blank for Rhode Island |
 | `period_as_filed` | The period the page prints. Vermont: `FY2025`. Blank for Rhode Island |
 | `submission_as_filed` | The line the page prints about its submission. Vermont: `As Submitted to the Green Mountain Care Board in 2026`. Blank for Rhode Island |
-| `cover_page_url` | The state web page that lists the document, when the manifest records one (Vermont). Blank for Rhode Island, Minnesota and Idaho |
-| `record_kind` | `filing`: an entity's own filing (Rhode Island, Vermont, Ohio). `state_report_row`: one printed row of Minnesota's Table 6.1, a figure the State published about one entity. `state_report_totals`: the one record (`mn-2024-statewide`) that holds Minnesota's Table 6.2 and the report's running text around the tables; it is not an entity. Idaho's only record (`id-2025-statewide`) is of this kind: the whole statewide report. So is Maine's (`me-2024-statewide`), and Minnesota's 2023 statewide record (`mn-2023-statewide`) holds Table 6 and the running text around Tables 5 and 6 |
+| `cover_page_url` | The state web page that lists the document, when the manifest records one (Vermont). Blank for Rhode Island, Minnesota, Idaho and Indiana |
+| `record_kind` | `filing`: an entity's own filing (Rhode Island, Vermont, Ohio). `state_report_row`: one printed row of Minnesota's Table 6.1, a figure the State published about one entity. `state_report_totals`: the one record (`mn-2024-statewide`) that holds Minnesota's Table 6.2 and the report's running text around the tables; it is not an entity. Idaho's only record (`id-2025-statewide`) is of this kind: the whole statewide report. So are Maine's (`me-2024-statewide`) and Indiana's (`in-2025-statewide`), and Minnesota's 2023 statewide record (`mn-2023-statewide`) holds Table 6 and the running text around Tables 5 and 6 |
 | `other_entity_ids` | Ohio: when a workbook names more than one 340B ID, it is one filing for all of them. `entity_id` is the first ID (the one in the file name) and this column lists the others, separated by `; `. Blank everywhere else |
 
 ## entities.csv
@@ -50,7 +52,7 @@ One row per filer.
 |---|---|
 | `entity_id` | The filer |
 | `state` | Two-letter state code |
-| `entity_type` | `health_center` or `hospital` (Rhode Island); `hospital` (Vermont). Minnesota: `hospital` when the printed type (`entity_type_as_filed`) contains the word Hospital, `other` for any other printed type, and `state_total` for the statewide record. Idaho and Maine: `state_total`. Nothing is read into an abbreviation |
+| `entity_type` | `health_center` or `hospital` (Rhode Island); `hospital` (Vermont). Minnesota: `hospital` when the printed type (`entity_type_as_filed`) contains the word Hospital, `other` for any other printed type, and `state_total` for the statewide record. Idaho, Maine and Indiana: `state_total`. Nothing is read into an abbreviation |
 | `name_as_filed` | The covered entity name on the cover page (Vermont: the name printed as the page's heading; Minnesota: the name in the Covered Entity Name column, with a wrapped name joined by single spaces). Blank for `mn-statewide`, `id-statewide` and `me-statewide`: the reports print no name for them |
 | `opais_ids_as_filed` | The 340B ID numbers on the cover page. Blank for Vermont and Minnesota: they print none |
 | `entity_type_as_filed` | Minnesota: the 340B Covered Entity Type column, as printed (for example `Disproportionate Share Hospital`, `CHD Treatment Center`). Blank for Rhode Island, Vermont and `mn-statewide` |
@@ -68,23 +70,23 @@ One row per printed row of a schedule. This is the dataset.
 | Column | Meaning |
 |---|---|
 | `filing_id` | The filing |
-| `schedule` | Rhode Island: `A` to `I`. Vermont: a key assigned by this dataset, because the page prints no schedule letters: `payments`, `acquisition`, `expenses`, `result`, or `page_note` for text the page prints below the figures. Minnesota 2024 data: `table_6_1` (an entity's two figures), `table_6_2` (the totals table), or `page_note` (the report's running text around the tables). Minnesota 2023 data: `table_5` (an entity's four cells), `table_6` (the totals table) or `page_note`. Maine: `summary`, `top3_costly`, `top3_frequent` or `page_note`. Idaho: `key_highlights`, `key_financial_metrics`, `submissions`, `acquisition_cost`, `payments_received`, `contract_pharmacy_payments`, `claims`, `savings_use`, or `page_note` (see below) |
-| `line` | Rhode Island: the printed line number. `under_5000` is the form's one row for items each below $5,000. `total` is the printed total row. `12@p9` is a line number the filing prints a second time, with the page. `u1`, `u2` are rows printed without a number. Vermont: a key assigned by this dataset, because the page prints no line numbers (see the table below). Minnesota, Idaho and Maine: a key assigned by this dataset (see below). The printed label is in `label_as_filed` |
+| `schedule` | Rhode Island: `A` to `I`. Vermont: a key assigned by this dataset, because the page prints no schedule letters: `payments`, `acquisition`, `expenses`, `result`, or `page_note` for text the page prints below the figures. Minnesota 2024 data: `table_6_1` (an entity's two figures), `table_6_2` (the totals table), or `page_note` (the report's running text around the tables). Minnesota 2023 data: `table_5` (an entity's four cells), `table_6` (the totals table) or `page_note`. Maine: `summary`, `top3_costly`, `top3_frequent` or `page_note`. Idaho: `key_highlights`, `key_financial_metrics`, `submissions`, `acquisition_cost`, `payments_received`, `contract_pharmacy_payments`, `claims`, `savings_use`, or `page_note`. Indiana: `table_1` to `table_7`, `table_1_5`, `table_7_5`, `statewide` or `page_note` (see below) |
+| `line` | Rhode Island: the printed line number. `under_5000` is the form's one row for items each below $5,000. `total` is the printed total row. `12@p9` is a line number the filing prints a second time, with the page. `u1`, `u2` are rows printed without a number. Vermont: a key assigned by this dataset, because the page prints no line numbers (see the table below). Minnesota, Idaho, Maine and Indiana: a key assigned by this dataset (see below). The printed label is in `label_as_filed` |
 | `row_kind` | `detail`, `below_threshold` or `total` |
-| `label_as_filed` | The row's printed description (Schedules A, C, F, H, I and total rows). Vermont: the label the page prints on every row; for a `page_note` row, the text the page prints. Minnesota: the entity name as printed (`table_6_1` rows) or the Dimension as printed (`table_6_2` rows); for a `page_note` row, the text exactly as printed, a wrapped line joined with a space. Idaho: the row's printed label (a payer type, a savings use, a tile's caption, a bar's label), the same way for a `page_note` row |
+| `label_as_filed` | The row's printed description (Schedules A, C, F, H, I and total rows). Vermont: the label the page prints on every row; for a `page_note` row, the text the page prints. Minnesota: the entity name as printed (`table_6_1` rows) or the Dimension as printed (`table_6_2` rows); for a `page_note` row, the text exactly as printed, a wrapped line joined with a space. Idaho: the row's printed label (a payer type, a savings use, a tile's caption, a bar's label), the same way for a `page_note` row. Indiana: the row's printed label; for a `statewide` row, the words printed beside the figure; for a `page_note` row, the sentence |
 | `name_as_filed` | The vendor, pharmacy, category or drug named on the row (Schedules B, D, E, G). In the one Ohio workbook that lists its contract pharmacies one by one, the pharmacy whose block the row is in, on one line |
 | `normalized_vendor` | One spelling for the company named (Schedules B, D, E); blank when the row names several companies or none |
 | `category` | Schedule E only: `third_party_administrator`, `referral_capture`, `consulting_audit` or `other` |
-| `description_as_filed` | Schedule E's description cell; Schedule I's explanation cell. Minnesota: the column heading the figure is printed under (`Net 340B Revenue ($)`, `% of Statewide Net 340B Revenue`, `% of Total`). Idaho: the column heading too (for example `Aggregate Payments Received`, `% of Total Payments`); blank for a tile or a chart label, which have none |
+| `description_as_filed` | Schedule E's description cell; Schedule I's explanation cell. Minnesota: the column heading the figure is printed under (`Net 340B Revenue ($)`, `% of Statewide Net 340B Revenue`, `% of Total`). Idaho: the column heading too (for example `Aggregate Payments Received`, `% of Total Payments`); blank for a tile or a chart label, which have none. Indiana: the column heading; blank for a figure given in a sentence |
 | `ndc_as_filed` | Schedule G's National Drug Code cell, punctuation kept |
 | `amount_as_filed` | The amount as printed, without the `$` sign. `-` is a printed dash. Blank is an empty cell. Parentheses, a minus sign and a `%` sign are kept as printed. `N/R` and `N/A` are kept as printed |
 | `amount` | The amount as a number, at the scale filed. A dash is `0`. Blank when the cell is empty or prints words (`N/A`, `N/R`). A percentage is the number without its `%` sign (`-33.30%` is `-33.30`); its `unit` says it is a percentage |
-| `unit` | What the `amount` is: `usd` (dollars), `percent` (a percentage, as printed: Minnesota's `26.1%` is `26.1`), `count` (a number of items: Idaho's claim totals, submissions, child sites and covered entities. Rhode Island's claim counts are in `claims`, beside the amount on the same row), or `none` (the row carries no figure: a Schedule I answer, or text printed on the page, which for Idaho includes a rounded tile such as `$812.9M`, kept in `answer_as_filed`). The unit is fixed by the form and the row's schedule and line |
+| `unit` | What the `amount` is: `usd` (dollars), `percent` (a percentage, as printed: Minnesota's `26.1%` is `26.1`), `count` (a number of items: Idaho's claim totals, submissions, child sites and covered entities; Indiana's reports, hospital systems, prescriptions, claims and patients. Rhode Island's claim counts are in `claims`, beside the amount on the same row), or `none` (the row carries no figure: a Schedule I answer, or text printed on the page, which for Idaho includes a rounded tile such as `$812.9M`, kept in `answer_as_filed`). The unit is fixed by the form and the row's schedule and line |
 | `claims_as_filed` | The claim count as printed (Schedules C and G). Empty when `claims_withheld` is not empty |
 | `claims` | The claim count as a whole number. Empty when `claims_withheld` is not empty |
 | `claims_withheld` | Empty when the figure is published. `reveals_small` is used by Ohio only (see Ohio's keys). `fewer_than_6`: the count on this row is 1 to 5, or a fraction above 0 and below 6, and is not republished; the filing's PDF prints it on the page in `page`. `beside_small`: the figure is 6 or more (or a printed total) and is not republished, because it would let a reader work out a `fewer_than_6` count from the printed total or the other counts. See METHODS.md section 9 |
 | `answer_as_filed` | Schedule I: `YES`, `NO`, `YES and NO`, or blank |
-| `page` | The PDF page the row is printed on; the first page is 1. Minnesota: 42 to 45 (both reports). Idaho: 2 to 7. Maine: 3 and 5 to 9. Ohio: always 1, the template sheet of the workbook; `source_cell` names the cell |
+| `page` | The PDF page the row is printed on; the first page is 1. Minnesota: 42 to 45 (both reports). Idaho: 2 to 7. Maine: 3 and 5 to 9. Indiana: 3 to 12. Ohio: always 1, the template sheet of the workbook; `source_cell` names the cell |
 | `verification` | `text_and_image`, `two_image_reads`, `two_file_reads` (a workbook cell read by two different programs that agree), `adjudicated` or `unreadable`. See METHODS.md section 3 |
 | `note` | A note the filer printed beside the row (`Printed note: …`), or what was seen when a row was adjudicated |
 | `source_cell` | Ohio only: the address of the workbook cell the row was read from (`I19`). Rows are found by the label printed beside them, so a workbook whose filer inserted rows names the cell it actually used. Blank for every other state |
@@ -185,6 +187,24 @@ The one record (`id-2025-statewide`) has a row for every cell the report prints.
 
 `<payer>` is `commercial`, `medicare`, `medicaid`, `self_pay`, `other`, `uninsured` or `total` (the TOTAL row, `row_kind` `total`). `<use>` is `under_reimbursement`, `uncompensated_care`, `patient_financial_assistance`, `prescription_assistance`, `community_health`, `subsidized_services`, `health_professional_education`, `access_barriers`, `other_uses` or `total`; the printed wording of each is in `label_as_filed`.
 
+### Indiana's keys
+
+The one record (`in-2025-statewide`) has a row for every cell of the report's nine tables. The tables are numbered as the report numbers them. The keys are assigned by this dataset; `label_as_filed` is the row's printed label and `description_as_filed` the column heading.
+
+| `schedule` | What it is | `line` |
+|---|---|---|
+| `table_1`, `table_1_5`, `table_2` | Reports, dollars and prescriptions by ownership, by size of nonprofit, and by federal designation | `<row>_<figure>` |
+| `table_3`, `table_4` | Payments received by payer, by ownership and by designation | `<row>_reports`, `<row>_payments_<payer>` |
+| `table_5`, `table_6` | Number of claims by payer, by ownership and by designation | `<row>_reports`, `<row>_claims_<payer>` |
+| `table_7`, `table_7_5` | Reports, charity care costs and patients on a sliding fee scale, by ownership and by size of nonprofit | `<row>_reports`, `<row>_charity_care_costs`, `<row>_sliding_fee_patients` |
+| `table_1_5` | The second number of the cell printed `35 (representing 5 hospital systems)` | `lrg_np_systems` |
+| `statewide` | A figure the report gives in a sentence | the figure's key: `contract_pharmacy_payments`, or one of those below |
+| `page_note` | A sentence of the report, in `label_as_filed` | `note_1`, `note_2`, ... |
+
+`<row>` is `gov` (government) or `np` (nonprofit); `lrg_np` (nonprofit with more than $2 billion in prior-year reported revenue) or `sml_np` (the other nonprofits); `sch`, `rrc`, `cah` or `dsh` (Sole Community Hospital, Rural Referral Center, Critical Access Hospital, Disproportionate Share Hospital); or `total` (the table's last row, `row_kind` `total`). `<figure>` is `reports`, `acquisition_cost`, `payments_<payer>`, `contract_pharmacy_<payer>`, `management_fees`, `other_admin`, `prescriptions` or `operating_costs`. `<payer>` is `commercial`, `medicaid`, `medicare`, `uninsured` or, for the Total column, `all_payers`. `unit` is `usd` for a figure printed with a dollar sign and `count` for the others.
+
+Do not add the rows of `table_1_5` to those of `table_1`: both tables' last rows are the amounts of all 70 reports.
+
 ### Ohio's keys
 
 Each of the 241 workbooks is one filing on the form `oh-odh-340b-report` (the Ohio Department of Health's ORC 3701.88 covered entity reporting template). The workbook has no pages: the template sheet is page 1 and every row says `page` 1. Every key is assigned by this dataset. `label_as_filed` is the label the workbook prints beside the row and `description_as_filed` is the heading of the column; `source_cell` is the cell. A prescription count is kept in the claim columns (`claims_as_filed`, `claims`) so that the small-number rule can apply to it; every other figure is in `amount_as_filed` and `amount`, exactly as the workbook stores it (`602.56000000000006` is kept as stored). A cell that holds words or an error where a figure belongs (`N/A`, `#DIV/0!`) keeps the words and has no amount. A formula cell is read as its stored result; when the file stores none, the row's `note` says so. A percentage row whose cell is formatted as a percentage stores a fraction of one, and its `note` says so.
@@ -221,7 +241,7 @@ One row per place where two figures in one filing differ.
 | Column | Meaning |
 |---|---|
 | `filing_id` | The filing |
-| `rule` | The rule's short name, for example `B.total=A1`. Minnesota's rules compare figures across the report's records and sit on the record they describe (METHODS.md section 4). Idaho's and Maine's are all on their one record |
+| `rule` | The rule's short name, for example `B.total=A1`. Minnesota's rules compare figures across the report's records and sit on the record they describe (METHODS.md section 4). Idaho's, Maine's and Indiana's are all on their one record |
 | `basis` | `form` when the form itself says the two figures agree; `comparison` when it does not and the figures are only shown together |
 | `description` | The rule in words |
 | `expected` | The figure the rule is measured against |
@@ -237,7 +257,7 @@ One row per filing and measure.
 | Column | Meaning |
 |---|---|
 | `filing_id` | The filing |
-| `measure` | `gross_margin`, `external_cost`, `external_share_of_margin`, or `schedule_e_<category>` (Rhode Island only: Vermont's page has no Schedule E). Minnesota has no measures: its tables print no acquisition cost and no payments to pharmacies or vendors, so this file has no Minnesota rows. Idaho has none either: its record is a statewide total |
+| `measure` | `gross_margin`, `external_cost`, `external_share_of_margin`, or `schedule_e_<category>` (Rhode Island only: Vermont's page has no Schedule E). Minnesota has no measures: its tables print no acquisition cost and no payments to pharmacies or vendors, so this file has no Minnesota rows. Idaho, Maine and Indiana have none either: each has one record, a statewide total |
 | `formula` | The calculation in words, naming the rows of the filing's own form |
 | `value` | The result; blank when it cannot be calculated |
 

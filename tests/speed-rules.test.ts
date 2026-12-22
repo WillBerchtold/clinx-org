@@ -100,6 +100,12 @@ describe('page ceilings', () => {
     expect(budgetFor('/nowhere/')).toEqual(BUDGET_DEFAULT);
   });
 
+  it('gives a page named in full its own ceiling, and its neighbors theirs', () => {
+    expect(budgetFor('/data/dictionary/')).toBe(BUDGETS['/data/dictionary/']);
+    expect(budgetFor('/data/assistants/')).toBe(BUDGETS['/data/*/']);
+    expect(budgetFor('/data/assistants/').kb * 2).toBeLessThan(budgetFor('/data/dictionary/').kb);
+  });
+
   it('gives the Scorecard drug lists a ceiling of their own, apart from the filer pages beside them', () => {
     expect(budgetKey('/scorecard/ri/2023/', true)).toBe('/scorecard/*/2023/');
     expect(budgetFor('/scorecard/ri/2023/')).toBe(BUDGETS['/scorecard/*/*/']);

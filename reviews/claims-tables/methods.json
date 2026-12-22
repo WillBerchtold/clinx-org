@@ -17,9 +17,9 @@
     {
       "id": "C146",
       "page": "/methods/",
-      "text": "This page has seven parts. The first is the 340B dataset's methods file, drawn from METHODS.md in the dataset repository when the site is built; its words are the dataset's. The second says how ClinX adds up Ohio's workbooks, the third what ClinX counts as a penalty in a reporting law, the fourth how the health centers pages are made, the fifth how the AI tool labels are made, the sixth how the bills of the 119th Congress are counted, and the last how ClinX fetches public files.",
+      "text": "This page has nine parts. The first is the 340B dataset's methods file, drawn from METHODS.md in the dataset repository when the site is built; its words are the dataset's. The second says how ClinX adds up Ohio's workbooks, the third how it reads Indiana's report, the fourth what ClinX counts as a penalty in a reporting law, the fifth how it tells where a contract pharmacy is, the sixth how the health centers pages are made, the seventh how the AI tool labels are made, the eighth how the bills of the 119th Congress are counted, and the last how ClinX fetches public files.",
       "source": "src/pages/methods/index.astro (KDoc parts, file src/data/dataset/METHODS.md); src/data/dataset/METHODS.md",
-      "check": "The page's own order: the dataset's sections, #ohio, #late-reports, #health-centers, #ai-labels, #congress-119, #fetching."
+      "check": "The page's own order: the dataset's sections, #ohio, #late-reports, #pharmacy-reach, #health-centers, #ai-labels, #congress-119, #fetching."
     },
     {
       "id": "C2",
@@ -136,7 +136,7 @@
     {
       "id": "C18",
       "page": "/methods/",
-      "text": "Watching the source pages. No state announces a new report, so a small program looks at each state's source page once a day ( tools/watch_sources.py , run by .github/workflows/watch.yml ; the pages are listed in watch/sources.csv ). For a page that lists reports it keeps the links of the kind the reports use. For Ohio it keeps the name, size and upload time of every file in the Department of Health's public collection. For Indiana it keeps the words in the part of the page set aside for these reports, which said only \"Coming soon!\" on 16 November 2026. For a report that could be replaced in place (Maine's and Idaho's) it keeps the file's size and SHA-256. What it saw is saved in watch/seen/ , and when that differs from the day before it opens an issue saying what was added, removed or replaced. It changes nothing in the dataset; a new report still has to be retrieved, read twice and entered as sections 2 and 3 describe. A page that cannot be read is not counted as a change, and after three days in a row it is raised once. The program gives its name on every request ( ClinX Open Data Reader , with the address of the page that explains how ClinX reads public files), asks for one page at a time, and leaves a site alone when it answers with a check for robots. Maine's server leaves out one certificate of its chain, so the public intermediate certificate is kept in watch/certs/ ; the check of a site's certificate is never switched off. Colorado's Department of Health Care Policy and Financing turns programs away, so its page is not on the list and is read in a browser from time to time.",
+      "text": "Watching the source pages. No state announces a new report, so a small program looks at each state's source page once a day ( tools/watch_sources.py , run by .github/workflows/watch.yml ; the pages are listed in watch/sources.csv ). For a page that lists reports it keeps the links of the kind the reports use. For Ohio it keeps the name, size and upload time of every file in the Department of Health's public collection. For Indiana it keeps the words in the part of the page set aside for these reports, which said only \"Coming soon!\" on 16 November 2026 and has linked the first report since 30 November. For a report that could be replaced in place (Maine's, Idaho's and Indiana's) it keeps the file's size and SHA-256. What it saw is saved in watch/seen/ , and when that differs from the day before it opens an issue saying what was added, removed or replaced. It changes nothing in the dataset; a new report still has to be retrieved, read twice and entered as sections 2 and 3 describe. A page that cannot be read is not counted as a change, and after three days in a row it is raised once. The program gives its name on every request ( ClinX Open Data Reader , with the address of the page that explains how ClinX reads public files), asks for one page at a time, and leaves a site alone when it answers with a check for robots. Maine's server leaves out one certificate of its chain, so the public intermediate certificate is kept in watch/certs/ ; the check of a site's certificate is never switched off. Colorado's Department of Health Care Policy and Financing turns programs away, so its page is not on the list and is read in a browser from time to time.",
       "source": "src/data/dataset/METHODS.md, section 1. Sources (drawn from the file by KDoc when the site is built)",
       "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version."
     },
@@ -654,14 +654,14 @@
     {
       "id": "C92",
       "page": "/methods/",
-      "text": "filings340b build writes every file in data/ from the archived PDFs' manifest, the transcriptions and the reference files. Each filing names its form ( form in its .meta.toml file), and the form decides which rows may appear, their units, and which sums and measures apply; nothing is assumed from the state. Each record also has a record_kind ( meta.toml , record_kind ): filing for an entity's own filing (Rhode Island, Vermont; the default), state_report_row for a row the State published about one entity (each Minnesota Table 6.1 row), and state_report_totals for the one record that holds the State's totals and running text ( mn-2024-statewide , and Idaho's only record, id-2025-statewide ). The form says which kinds it allows. It uses no clock and no network, so the same inputs always give the same bytes. filings340b check rebuilds in memory and compares; continuous integration runs it on every change.",
+      "text": "filings340b build writes every file in data/ from the archived PDFs' manifest, the transcriptions and the reference files. Each filing names its form ( form in its .meta.toml file), and the form decides which rows may appear, their units, and which sums and measures apply; nothing is assumed from the state. Each record also has a record_kind ( meta.toml , record_kind ): filing for an entity's own filing (Rhode Island, Vermont; the default), state_report_row for a row the State published about one entity (each Minnesota Table 6.1 row), and state_report_totals for the one record that holds the State's totals and running text ( mn-2024-statewide , and the only records of Idaho, id-2025-statewide , and Indiana, in-2025-statewide ). The form says which kinds it allows. It uses no clock and no network, so the same inputs always give the same bytes. filings340b check rebuilds in memory and compares; continuous integration runs it on every change.",
       "source": "src/data/dataset/METHODS.md, section 7. Rebuilding (drawn from the file by KDoc when the site is built)",
       "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version."
     },
     {
       "id": "C93",
       "page": "/methods/",
-      "text": "The dataset follows semantic versioning. A correction to a published figure is a patch release and is listed in the changelog with the filing, schedule and line. A new state or year is a minor release (0.2.0 added Vermont, 0.3.0 added Minnesota, 0.5.0 added Idaho, 0.7.0 added Maine and Minnesota's earlier year, 0.8.0 added Ohio), and so is a new table (0.6.0 added the state laws). A change to a column's meaning is a major release.",
+      "text": "The dataset follows semantic versioning. A correction to a published figure is a patch release and is listed in the changelog with the filing, schedule and line. A new state or year is a minor release (0.2.0 added Vermont, 0.3.0 added Minnesota, 0.5.0 added Idaho, 0.7.0 added Maine and Minnesota's earlier year, 0.8.0 added Ohio, 0.10.0 added Indiana), and so is a new table (0.6.0 added the state laws). A change to a column's meaning is a major release.",
       "source": "src/data/dataset/METHODS.md, section 8. Versions (drawn from the file by KDoc when the site is built)",
       "check": "Words as in the dataset's METHODS.md; any count or figure matches the dataset's data/ files of this version."
     },
@@ -1469,6 +1469,62 @@
       "text": "The pages on sites and hours count two lists that are never added together. HRSA's list of service sites of 17 December 2026 has funded health centers and look-alikes. The site lists in the yearly workbooks have funded health centers only. A site is one kind of place, read in this order: a van if HRSA lists it as mobile, a site at a school if its setting is a school, another seasonal site, or a clinic. The hours are one number for a week, as the health center entered it. A blank, a 0 or more than 168 counts as no hours. The files do not say which days or times, so the pages never speak of evenings or weekends. A word in HRSA's list that the rule does not know stops the copy. The pages do not follow one site from year to year, because the yearly lists give a site no number. They add up no hours for a health center, because an hour at a small school clinic and an hour at a large site are not the same thing.",
       "source": "src/lib/hc-sites.ts (kindOf, hoursOf); scripts/hc/site-hours.mjs",
       "check": "The rules as the loader and the copy apply them. tests/hc-sites.test.ts applies them a second time, and gives the copy words it does not know."
+    },
+    {
+      "id": "C215",
+      "page": "/methods/",
+      "text": "Where 340B contract pharmacies are compares two addresses in the federal registry: the site’s street address and its pharmacy’s address. Each arrangement goes in one of four groups. The pharmacy has the site’s first three ZIP code digits and is in its state, or it is elsewhere in the state, in a state that shares a border, or in any other state.",
+      "source": "scripts/registry-reach.mjs",
+      "check": "The four bands of the script, in its order: zip, state, next, far."
+    },
+    {
+      "id": "C216",
+      "page": "/methods/",
+      "text": "An arrangement counts on a day when it had begun, had not ended, and its site had not left the program. The day’s registry is rebuilt from ClinX’s public daily record, which has a check for each day. For this day a second program, written apart in another language, counted the arrangements, the groups and the pharmacies that hold half, and got the same numbers. A test in the site’s code counts the main totals again from the pairs of states.",
+      "source": "scripts/registry-reach.mjs; tests/reach.test.ts",
+      "check": "The rule of the registry history: begun on or before the day, and neither the contract nor the site ended by it. The JavaScript count and a Python count of the same day gave the same totals for every group, the 27 pharmacies and each year. tests/reach.test.ts checks the file against the pairs of states and the monthly history."
+    },
+    {
+      "id": "C217",
+      "page": "/methods/",
+      "text": "The registry names no owner. ClinX matches the names and address lines of mail, specialty and infusion pharmacies to seven companies that also own a health insurer or a pharmacy benefit manager, by the rule that the article on owners explains. Genoa’s pharmacies belong to one of the seven, but most of their contracts are with sites in their own state, so they are not in that group.",
+      "source": "scripts/registry-reach.mjs (OWNERS)",
+      "check": "CVS Health, Cigna, UnitedHealth, Elevance, Humana, Centene and Prime Therapeutics. 93.3% of Genoa's arrangements on 21 December 2026 were in the site's state."
+    },
+    {
+      "id": "C218",
+      "page": "/methods/",
+      "text": "ClinX read each state’s contract pharmacy law, from the copy saved with the dataset, for its words on where a pharmacy is. A law that says nothing about place is listed as saying nothing. Ten of the laws take the meaning of “pharmacy” from another section of the state’s code. ClinX read five of those sections on the states’ own sites on 22 December 2026: the ones for Hawaii, Louisiana, Missouri, Rhode Island and West Virginia. The ones for Arkansas, Colorado, Illinois, Mississippi and Washington were not read. A check fails when a law’s saved text changes, until it has been read again.",
+      "source": "src/data/registry/reach-laws.json, read by hand from the saved text of each law; tests/reach.test.ts; src/lib/reach.ts definitions",
+      "check": "23 rows, each with the SHA-256 of the saved text it was read from, compared with state-laws.csv. The ten sections are in the rows (defined_at), and the five that were read have the address they were read at (definition.url); tests/reach.test.ts holds both lists."
+    },
+    {
+      "id": "C219",
+      "page": "/methods/",
+      "text": "Indiana's report gives totals for groups of hospitals and names none. ClinX copied every figure from the PDF, then read each one a second time from pictures of the pages, without sight of the first copy. When the site is built, each column is added up again and held against the total the report prints. The 2 places that do not agree are listed on the page, and nothing was changed.",
+      "source": "src/lib/indiana-report.ts; src/data/dataset/line_items.csv and discrepancies.csv, the rows of in-2025-statewide; the dataset's METHODS.md, section 3",
+      "check": "314 of 314 rows agreed between the two reads. discrepancies.csv has two rows for the record, and /scorecard/in/#differences lists both."
+    },
+    {
+      "id": "C220",
+      "page": "/methods/",
+      "text": "The law lists 13 things for each hospital to report, besides who it is. ClinX set each one beside the report's tables. 9 are there, 1 is there in part, because the law asks for a number and a percentage and the report gives the number, and 3 are not there. The count follows the law's own numbered list.",
+      "source": "IC 16-40-6-3(a), saved as sources/laws/in/in-2025-sb118.txt in the dataset; LAW_ITEMS in src/lib/indiana-report.ts",
+      "check": "Items 2 to 14 of the list. In part: item 11 (sliding fee). Not there: items 6, 10 and 14. tests/indiana-report.test.ts holds the counts."
+    },
+    {
+      "id": "C221",
+      "page": "/methods/",
+      "text": "The report prints payments and drug costs and does not subtract one from the other. ClinX does, and says so beside the result.",
+      "source": "src/lib/indiana-report.ts; src/data/dataset/line_items.csv and discrepancies.csv, the rows of in-2025-statewide",
+      "check": "No table or sentence of the report prints the difference; /scorecard/in/ marks it as calculated."
+    },
+    {
+      "id": "C222",
+      "page": "/methods/",
+      "text": "One table of the report splits the nonprofit hospitals in two by size, and its two rows still add up to the whole state. The government-owned hospitals' money is in those rows, and the report does not say how it is divided. Taking all of it out of the large systems' row leaves 62.4%. The row's Medicaid payments are smaller than theirs, so it cannot hold all of it, and the systems' own share is above 62.4%.",
+      "source": "src/lib/indiana-report.ts; src/data/dataset/line_items.csv and discrepancies.csv, the rows of in-2025-statewide",
+      "check": "Table 1.5's two rows add up to Table 1's State Total in every money column. $2,292,121,379.32 less $295,701,930.88 is $1,996,419,448.44, 62.4% of $3,199,686,926.17. Medicaid payments, page 7: $45,807,710.59 in the GOV row of Table 1 and $30,303,694.16 in the LRG NP row of Table 1.5, so the row cannot hold all of it. tests/indiana-report.test.ts holds both."
     }
   ]
 }

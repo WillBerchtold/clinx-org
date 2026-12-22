@@ -9,6 +9,39 @@ The site serves two typefaces from its own files. Both are licensed under the SI
 
 Each package carries the full licence text in its `LICENSE` file.
 
+## Libraries served by the site
+
+The Fax Desk page (`/tools/fax-desk/`) uses three files from `vendor/`, unchanged from the packages their publishers put on npm:
+
+- `pdf-lib` 1.17.1, MIT licence, Copyright (c) 2019 Andrew Dillon. The file also holds pako (MIT and Zlib), tslib (Apache License 2.0), @pdf-lib/standard-fonts (MIT) and @pdf-lib/upng (MIT).
+- PDF.js 4.10.38 (`pdfjs-dist`, two files), Apache License 2.0, Copyright 2024 Mozilla Foundation. The worker file also holds OpenJPEG (BSD 2-Clause).
+
+`vendor/LICENSES.txt` has the full text of each of these licenses and every copyright line. The site serves the same text at `/tools/fax-desk/licenses.txt`. `vendor/README.md` and `vendor/vendor.json` give each file's size and SHA-256.
+
+The license of pdf-lib:
+
+> MIT License
+>
+> Copyright (c) 2019 Andrew Dillon
+>
+> Permission is hereby granted, free of charge, to any person obtaining a copy
+> of this software and associated documentation files (the "Software"), to deal
+> in the Software without restriction, including without limitation the rights
+> to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+> copies of the Software, and to permit persons to whom the Software is
+> furnished to do so, subject to the following conditions:
+>
+> The above copyright notice and this permission notice shall be included in all
+> copies or substantial portions of the Software.
+>
+> THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+> IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+> FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+> AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+> LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+> OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+> SOFTWARE.
+
 ## Names and logos
 
 The MIT licence covers the code in this repository. It does not cover the names "ClinX" and "ReferralFinderX" or their logos. `public/brand/referralfinderx-mark.svg` is a trademark of its owner and is shown here with permission. Please do not reuse it.

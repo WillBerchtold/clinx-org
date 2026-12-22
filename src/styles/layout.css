@@ -285,8 +285,22 @@ code {
 .nav-drop summary::-webkit-details-marker {
   display: none;
 }
-.nav-drop summary svg {
+/* The arrow of a row that opens is drawn here, not in the page, where every page would carry it six times. */
+.nav-drop summary::after,
+.nav-fold summary::after {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin: 0 3px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-1.4px) rotate(45deg);
   transition: transform 0.25s var(--ease);
+}
+.nav-drop[open] summary::after,
+.nav-fold[open] summary::after {
+  transform: translateY(1.4px) rotate(225deg);
 }
 .nav-drop summary:hover,
 .nav-drop[open] summary {
@@ -295,9 +309,6 @@ code {
 .nav-drop.on summary {
   background: var(--cta);
   color: var(--cta-ink);
-}
-.nav-drop[open] summary svg {
-  transform: rotate(180deg);
 }
 .site-nav .nav-panel {
   position: absolute;
@@ -337,6 +348,61 @@ code {
 }
 .nav-panel a[aria-current] strong {
   color: var(--accent);
+}
+/* A section with many pages sets them under two to four short headings, side by side. The panel is as wide
+   as the menu itself and hangs from it, not from its own entry, so it is in view wherever the entry sits
+   and however narrow the window that still shows the menu. */
+.site-nav {
+  position: relative;
+}
+.site-nav li.has-parts {
+  position: static;
+}
+.site-nav .nav-parted {
+  right: 0;
+  display: block;
+  width: auto;
+  min-width: 0;
+  padding: var(--s3);
+}
+.site-nav .nav-parted > a {
+  margin-bottom: var(--s2);
+  border-bottom: 1px solid var(--line);
+  border-radius: var(--r-md) var(--r-md) 0 0;
+}
+.site-nav .nav-cols {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--s2);
+  margin: 0;
+}
+.site-nav .nav-cols ul {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+}
+.site-nav .nav-cols a {
+  padding: var(--s2) var(--s4);
+}
+.nav-cols p,
+.nav-fold p {
+  margin: 0;
+  padding: var(--s2) var(--s4) var(--s1);
+  color: var(--ink);
+  font: 600 var(--text-xs) / 1.3 var(--body);
+}
+.foot-grid h3 {
+  margin-top: var(--s3);
+  color: var(--muted);
+  font: 600 var(--text-xs) / 1.3 var(--body);
+  letter-spacing: 0;
+}
+.foot-grid h3 + ul {
+  margin-top: var(--s1);
+}
+.foot-grid h2 + h3 {
+  margin-top: var(--s2);
 }
 /* A group of more than six pages is as tall as a laptop's window. Where the window is that short, the
    group is set in two columns, read down the first and then the second, so its last pages stay in view. */
@@ -438,24 +504,36 @@ code {
 .nav-fold summary::-webkit-details-marker {
   display: none;
 }
-.nav-fold summary svg {
+.nav-fold summary::after {
+  width: 7px;
+  height: 7px;
+  margin: 0 3.5px;
   color: var(--muted);
-  transition: transform 0.25s var(--ease);
-}
-.nav-fold[open] summary svg {
-  transform: rotate(180deg);
 }
 .nav-fold.on summary {
   color: var(--accent);
 }
 /* The pages of a section are set in under a rule, not in a box of their own. */
-.nav-fold ul {
+.nav-fold ul,
+.nav-front {
   margin: 0 var(--s2) var(--s3) var(--s4);
   padding: 0 0 0 var(--s1);
   border-left: 2px solid var(--line);
 }
 .nav-fold[open] ul {
   animation: nav-fold-in 0.22s var(--ease);
+}
+/* Under headings, each heading's own list has the rule, not the list that holds them all. */
+.nav-fold .nav-fold-parts {
+  margin: 0;
+  padding: 0 0 var(--s2);
+  border-left: 0;
+}
+.nav-fold[open] ul ul {
+  animation: none;
+}
+.nav-fold p {
+  padding-left: calc(var(--s4) + var(--s3) + var(--s1) + 2px);
 }
 .nav-fold li + li {
   border-top: 0;

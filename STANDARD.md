@@ -140,7 +140,7 @@ most of them need nothing new.
 | `KBar`, `KPicker`, `KFilter` | The controls: one family, one height. A picker is links to pages. The filter is a search box, up to two selects or one group of radio buttons (two to four choices beside "All"), a Clear button and a live count ("Showing 42 of 310 files"); it narrows a `KLinks` list or the rows of a `KTable` by their text and their `facets` (a row may be filed under two choices of one select, a line and its group), and is drawn only when its script runs |
 | `KNoted` | Any block with a note one fixed gap below it |
 | `KDownloads` | Named, dated files, and one sentence that the files keep figures as filed. A file may carry its `sha256`, shown as one fixed-width line under it; a long list is split into `groups`, each with a heading and a note. A file's row and a group's heading may carry an address (`id`) for links from other pages, each used once on the page; a row reached by its address is marked with an edge. A group's heading may link to the page of this site that tells more of its files (`href`) |
-| `KLinks`, `KSplit`, `KFacts` | Ruled rows of links; words beside what they point at; the facts of one record. A row of `KLinks` whose line is a source's own words says so (`quoted`), and the check for repeated words leaves that line out |
+| `KLinks`, `KSplit`, `KFacts` | Ruled rows of links; words beside what they point at; the facts of one record. A row of `KLinks` whose line is a source's own words, or the names of files, says so (`quoted`), and the check for repeated words leaves that line out. A row may carry an address of its own (`id`) |
 | `KChoice` | Two to four main choices. Each card is one link, led by a sample drawn from the destination’s data, with its name, one sentence and a named action. The first card leads the group. The link’s name is its action, which names the card’s subject; its sentence and the sample’s text (its caption and drawing’s text equivalent) are the link’s description. |
 | `KActions` | One to three links drawn as buttons, the first the main one. One height; on a phone each takes the row |
 | `KTag`, `KTagKey` | A small label on a thing ("Draft", "Estimated", "Firm", a bill's status) in one of four tones, and the one line that says what each tag on the page means. A row of `KLinks` and a value of `KFacts` take a `tag` |
@@ -279,6 +279,7 @@ heading level is skipped.
 | `contact/sent/index` | story |
 | `corrections/index` | story |
 | `data/assistants/index` | story |
+| `data/dictionary/index` | story |
 | `data/index` | hub |
 | `health-centers/federal-grants/[st]/index` | directory |
 | `health-centers/federal-grants/index` | report |
@@ -314,11 +315,14 @@ heading level is skipped.
 | `products/index` | hub |
 | `rebate-pilot/index` | story |
 | `registry/index` | directory |
+| `reporters/index` | story |
+| `registry/reach/index` | report |
 | `scorecard/[state]/[slug]` | report |
 | `scorecard/[state]/[slug]/drugs` | report |
 | `scorecard/[state]/[year]` | report |
 | `scorecard/[state]/drugs` | report |
 | `scorecard/[state]/index` | report |
+| `scorecard/in/index` | report |
 | `scorecard/index` | hub |
 | `scorecard/laws-compared/index` | report |
 | `scorecard/oh/[slug]` | report |
@@ -331,6 +335,7 @@ heading level is skipped.
 | `sponsors/index` | story |
 | `terms/index` | story |
 | `tools/cleaner-copy/index` | tool |
+| `tools/fax-desk/index` | tool |
 | `tools/file-check/index` | tool |
 | `tools/index` | hub |
 | `tools/schedule-designer/index` | tool |

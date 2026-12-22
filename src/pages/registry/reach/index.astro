@@ -1,0 +1,378 @@
+---
+/**
+ * Where 340B contract pharmacies are, state by state. Page type: report (STANDARD.md): how far the pharmacies are from
+ * the hospitals and clinics that use them, the few that hold half of what crosses a state line, each year since 2017,
+ * every state, what each contract pharmacy law says about a pharmacy's place, and what the registry cannot say.
+ * /registry/ has the monthly history and /writing/whose-pharmacies/ has the owners; this page does not say them again.
+ * Every figure comes from src/lib/reach.ts, which reads one day of the registry (scripts/registry-reach.mjs).
+ */
+import KPage from '../../../components/kit/KPage.astro';
+import KHead from '../../../components/kit/KHead.astro';
+import KActions from '../../../components/kit/KActions.astro';
+import KSection from '../../../components/kit/KSection.astro';
+import KTable from '../../../components/kit/KTable.astro';
+import KFilter from '../../../components/kit/KFilter.astro';
+import KMultiples from '../../../components/kit/KMultiples.astro';
+import KNoted from '../../../components/kit/KNoted.astro';
+import KFacts from '../../../components/kit/KFacts.astro';
+import KDownloads from '../../../components/kit/KDownloads.astro';
+import KSideNav from '../../../components/kit/KSideNav.astro';
+import { formatDate } from '../../../lib/data';
+import { sizeOf } from '../../../lib/hc-hub';
+import { count, percent, type Cell, type Lead, type Source } from '../../../lib/kit';
+import { LAWS_HOME, kindPath } from '../../../lib/laws';
+import { REGISTRY_HOME, REGISTRY_REPO } from '../../../lib/registry';
+import {
+  CSV_COLUMNS, FEW, KINDS, LAWS_READ_ON, REACH, REACH_CSV, REACH_DAY, REACH_PATH, SAYS, SAYS_LABEL,
+  allSites, byKind, definitions, fiftyStates, inWords, mostlyInside, nation, placeLawPath, placeLaws, reachCsv, reachStates,
+  type PlaceLaw, type Says, type Split,
+} from '../../../lib/reach';
+import { numberWord, numberWordCap } from '../../../lib/site';
+
+const day = formatDate(REACH_DAY);
+const { all, insurer, rest } = nation();
+const across = all.next + all.far;
+const sites = allSites();
+const states = reachStates();
+const fifty = fiftyStates();
+const inside = fifty.filter((s) => mostlyInside(s.rest));
+const notInside = fifty.filter((s) => !mostlyInside(s.rest));
+const insideAll = fifty.filter((s) => mostlyInside(s.all));
+const dc = states.find((s) => s.code === 'DC')!;
+const share = (n: number, of: number, decimals = 0): string => percent(n / of, decimals);
+const list = (names: readonly string[]): string => (names.length < 2 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);
+// A state that prints as 50% and is just under half, so it is not among those with most inside.
+const justUnder = fifty.filter((s) => share(s.all.inside, s.all.n) === '50%' && !mostlyInside(s.all));
+
+const large = REACH.large;
+const held = large.reduce((sum, p) => sum + p.out, 0);
+const byCompany = [...new Set(large.map((p) => p.company))].map((name) => ({ name, n: large.filter((p) => p.company === name).length })).sort((a, b) => b.n - a.n);
+const walmart = large.filter((p) => p.company === 'Walmart').length;
+const owned = large.length - walmart;
+const years = REACH.years;
+const first = years[0]!;
+const lastYear = years.at(-1)!;
+const halves = years.map((y) => y.half);
+
+const registry: Source = { href: REGISTRY_REPO, label: 'HRSA’s 340B registry, from ClinX’s daily record', date: day };
+
+const lead: Lead = {
+  main: {
+    figure: count(large.length),
+    say: `pharmacies hold half of the ${count(across)} arrangements that cross a state line. By their names, ${owned} belong to companies that also own a health insurer or a pharmacy benefit manager, and ${walmart} are Walmart’s. Such a pharmacy may ship to patients in many states, so its distance is not a sign of anything wrong. The registry gives addresses and dates, not prescriptions, money or patients.`,
+    source: { href: '#few', label: `The ${count(large.length)} pharmacies` },
+    calculated: true,
+  },
+  rest: [
+    { figure: share(sites.inside, sites.n), say: `of the hospital and clinic sites with a contract pharmacy have at least one in their own state: ${count(sites.inside)} of ${count(sites.n)}. The other ${count(sites.onlyOut)} have them only in other states.`, source: { href: '#states', label: 'State by state' }, calculated: true },
+    { figure: `${inside.length} of ${fifty.length}`, say: `states have most of their arrangements inside the state once insurer-owned mail, specialty and infusion pharmacies are left out. ${list(notInside.map((s) => s.name))} is the exception. Count every pharmacy and it is ${insideAll.length} of ${fifty.length}.`, source: { href: '#states', label: 'State by state' }, calculated: true },
+  ],
+};
+
+// ---- How near the pharmacies are ----
+const bandCells = (s: Split): Record<string, Cell> => ({
+  zip: { text: share(s.zip, s.n), value: (s.zip / s.n) * 100 },
+  elsewhere: { text: share(s.elsewhere, s.n), value: (s.elsewhere / s.n) * 100 },
+  next: { text: share(s.next, s.n), value: (s.next / s.n) * 100 },
+  far: { text: share(s.far, s.n), value: (s.far / s.n) * 100 },
+});
+const groups = [{ name: 'All sites', ...nation() }, ...KINDS.map((name, i) => ({ name, ...byKind(i) }))];
+const farRows = (which: 'all' | 'rest') => groups.map((g) => ({ name: { text: g.name, sub: `${count(g[which].n)} arrangements` }, ...bandCells(g[which]) }));
+const farColumns = [
+  { key: 'name', label: 'Whose arrangements' },
+  { key: 'zip', label: 'Same ZIP area', full: 'The pharmacy’s ZIP code starts with the same three digits as the site’s, in the same state' },
+  { key: 'elsewhere', label: 'Rest of the state', full: 'Another ZIP code area of the site’s own state' },
+  { key: 'next', label: 'State next door', full: 'A state that shares a border with the site’s state' },
+  { key: 'far', label: 'Farther', full: 'Any other state' },
+];
+
+// ---- The few that hold half ----
+const largeRows = large.map((p) => ({
+  place: { text: `${inWords(p.city)}, ${p.state}`, sub: p.name },
+  company: p.company,
+  out: { text: count(p.out), value: p.out },
+  places: { text: count(p.places), value: p.places },
+  in: { text: count(p.in), value: p.in },
+}));
+
+// ---- Since 2017 ----
+const total = (v: readonly number[]): number => v.reduce((a, b) => a + b, 0);
+const line = (name: string, i: 0 | 1 | 2) => {
+  const values = years.map((y) => y.all[i]);
+  return {
+    name,
+    values,
+    peak: count(Math.max(...values)),
+    note: `${count(values[0]!)} in ${first.day.slice(0, 4)}, ${count(values.at(-1)!)} in ${lastYear.day.slice(0, 4)}`,
+    alt: `${name}, arrangements in force on 1 January: ${years.map((y) => `${count(y.all[i])} in ${y.day.slice(0, 4)}`).join(', ')}.`,
+  };
+};
+const yearRow = (when: string, a: readonly number[], ins: readonly number[], half: number) => ({
+  day: when,
+  in: count(a[0]!),
+  next: count(a[1]!),
+  far: count(a[2]!),
+  share: share(a[0]!, total(a)),
+  rest: share(a[0]! - ins[0]!, total(a) - total(ins)),
+  half: count(half),
+});
+const yearRows = [
+  ...years.map((y) => yearRow(formatDate(y.day), y.all, y.insurer, y.half)),
+  yearRow(day, [all.inside, all.next, all.far], [insurer.inside, insurer.next, insurer.far], large.length),
+];
+
+// ---- State by state ----
+const stateCell = (n: number, of: number, few: boolean): Cell => (few ? { text: `${count(n)} of ${count(of)}`, value: (n / of) * 100 } : { text: share(n, of), value: (n / of) * 100 });
+const stateRows = states.map((s) => {
+  const few = s.all.n < FEW;
+  return {
+    name: { text: s.name, sub: `${count(s.all.n)} in force` },
+    in: stateCell(s.all.inside, s.all.n, few),
+    next: s.borders ? stateCell(s.all.next, s.all.n, few) : { text: 'No border', value: -1 },
+    far: stateCell(s.all.far, s.all.n, few),
+    rest: stateCell(s.rest.inside, s.rest.n, few),
+    none: { text: `${count(s.sites.onlyOut)} of ${count(s.sites.n)}`, value: (s.sites.onlyOut / s.sites.n) * 100 },
+  };
+});
+const facets = states.map((s) => ({ law: s.law ? 'yes' : 'no' }));
+const fewStates = states.filter((s) => s.all.n < FEW);
+
+// ---- The laws ----
+const laws = placeLaws();
+const says = (kind: Says): PlaceLaw[] => laws.filter((l) => l.says === kind);
+const named = (kind: Says): string => list(says(kind).map((l) => l.name));
+const defined = definitions(laws);
+/** What stands before a name in a list of links: nothing, a comma or "and". */
+const before = (i: number, n: number): string => (i === 0 ? '' : i === n - 1 ? ' and ' : ', ');
+const inSecond = laws.filter((l) => l.quotedAt);
+const byState = new Map(states.map((s) => [s.code, s]));
+const lawRows = SAYS.flatMap(says).map((l) => {
+  const s = byState.get(l.state)!;
+  return {
+    state: { text: l.name, href: placeLawPath(l), label: `${l.name}, ${l.law.bill || l.law.act}`, sub: l.law.bill || l.law.act },
+    says: { text: SAYS_LABEL[l.says], ...(l.note ? { sub: l.note } : {}) },
+    words: { text: `“${l.words}”`, sub: l.at },
+    out: { text: share(s.all.next + s.all.far, s.all.n), value: ((s.all.next + s.all.far) / s.all.n) * 100 },
+  };
+});
+const checked = [...new Set(laws.map((l) => l.law.textChecked))].sort();
+
+const csv = reachCsv();
+const parts = [
+  { id: 'where', label: 'How near the pharmacies are' },
+  { id: 'few', label: `The ${count(large.length)} that hold half` },
+  { id: 'since', label: 'Each year since 2017' },
+  { id: 'states', label: 'State by state' },
+  { id: 'laws', label: 'What state laws say on place' },
+  { id: 'limits', label: 'What it cannot tell you' },
+  { id: 'how', label: 'How we counted' },
+  { id: 'downloads', label: 'Downloads' },
+];
+---
+
+<KPage
+  type="report"
+  title="Where 340B contract pharmacies are, state by state"
+  crumbs={[{ name: 'Registry history', path: REGISTRY_HOME }, { name: 'Where the pharmacies are', path: REACH_PATH }]}
+  description={`How many 340B contract pharmacy arrangements are with a pharmacy in the same ZIP area, the same state, a state next door or farther, for every state, on ${day}, beside what each state’s own law says about where a pharmacy may be.`}
+>
+  <KHead
+    slot="head"
+    title="Where 340B contract pharmacies are, state by state"
+    trail={[{ label: 'ClinX', href: '/' }, { label: 'Registry history', href: REGISTRY_HOME }, { label: 'Where the pharmacies are' }]}
+    why="Hospitals and clinics in the federal 340B drug discount program can contract with outside pharmacies to dispense for them. Most of those contracts are with a pharmacy in the hospital’s or clinic’s own state. This page counts the ones that are not, and names the pharmacies that hold half of them."
+    reader="Hospital and clinic directors, legislative staff and reporters"
+    use="use this page to find a state’s figures, read what its law says about where a pharmacy is, and see what the federal registry cannot show."
+    updated={day}
+    source={{ href: REGISTRY_REPO, label: 'ClinX’s daily record of HRSA’s 340B registry' }}
+    lead={lead}
+  >
+    <KActions slot="next" actions={[{ href: '#states', label: 'Find a state', kind: 'ghost' }, { href: '#limits', label: 'What it cannot tell you', kind: 'ghost' }]} />
+  </KHead>
+
+  <KSection id="where" title="How near the pharmacies are" point={`An arrangement is one site’s contract with one pharmacy, as registered with HRSA. ${count(all.n)} were in force on ${day}. In ${share(all.zip, all.n)} of them the pharmacy is in the site’s own ZIP code area, and in ${share(all.elsewhere, all.n)} more it is elsewhere in the state.`}>
+    <KTable
+      id="far-all"
+      title="Every arrangement, by where the pharmacy is"
+      columns={farColumns}
+      rows={farRows('all')}
+      source={registry}
+    />
+    <KTable
+      id="far-rest"
+      title="The same, with insurer-owned pharmacies left out"
+      point={`Insurer-owned means a pharmacy whose name or address line ties it to the mail, specialty or infusion business of a company that also owns a health insurer or a pharmacy benefit manager. These pharmacies hold ${share(insurer.n, all.n, 1)} of all arrangements.`}
+      columns={farColumns.map(({ key, label }) => ({ key, label }))}
+      rows={farRows('rest')}
+      source={registry}
+    />
+    <KNoted>
+      <p>A ZIP code area here is the first three digits of the ZIP code. It can be one part of a big city or a wide stretch of a rural state, so it is a rough sign of near, not a distance. This page gives no miles.</p>
+      <Fragment slot="note">Genoa’s pharmacies belong to UnitedHealth too, but more than nine in ten of their arrangements are in the site’s own state. They count with the rest here, as they do in <a href="/writing/whose-pharmacies/">Whose pharmacies?</a></Fragment>
+    </KNoted>
+  </KSection>
+
+  <KSection id="few" title={`${count(large.length)} pharmacies hold half of what crosses a state line`} point={`${count(REACH.pharmacies.across)} pharmacies have an arrangement with a site in another state. The ${count(large.length)} listed here have ${count(held)} of the ${count(across)}. Each has contracts with sites in ${Math.min(...large.map((p) => p.places))} or more other states and territories.`}>
+    <KTable
+      id="large"
+      title={`The ${count(large.length)} pharmacies with the most arrangements in other states`}
+      columns={[
+        { key: 'place', label: 'Pharmacy, by its address', sort: true },
+        { key: 'company', label: 'Company', kind: 'words', room: 'short', sort: true, full: 'Matched by ClinX from the pharmacy’s registered name. The registry does not record an owner' },
+        { key: 'out', label: 'In other states', sort: true, full: 'Arrangements with sites in other states' },
+        { key: 'places', label: 'Places', sort: true, full: 'Other states, districts and territories those sites are in' },
+        { key: 'in', label: 'In its own state', sort: true, full: 'Arrangements with sites in the pharmacy’s own state' },
+      ]}
+      sorted={{ key: 'out', dir: 'descending' }}
+      width="narrow"
+      rows={largeRows}
+      source={registry}
+    />
+    <KNoted>
+      <p><strong>Our reading is that most of these ship by mail.</strong> The registry does not say so. What points that way: each has contracts in at least {Math.min(...large.map((p) => p.places))} other states and territories, and more than eight in ten of its contracts are outside its own state.</p>
+      <p>A pharmacy that ships can fill prescriptions for clinics in many states from one building, and the registry lists it at that building’s address. The registry shows the contract. It does not show who chose the pharmacy: the clinic, the patient or the patient’s insurer.</p>
+      <p>{list(byCompany.map((c, i) => `${c.name} ${i === 0 ? 'has ' : ''}${c.n}`))} of the {count(large.length)}. {count(REACH.filers_with_large)} sites have a contract with at least one of them across a state line.</p>
+      <p>Contracts inside state lines are spread far wider: it takes {count(REACH.pharmacies.half_inside)} of {count(REACH.pharmacies.inside)} pharmacies to hold half of them.</p>
+      <Fragment slot="note">The second line of each row is the name as the registry has it, and some names there are cut short. The ProCare pharmacies are counted as CVS Health’s, a judgment explained in <a href="/writing/whose-pharmacies/">Whose pharmacies?</a></Fragment>
+    </KNoted>
+  </KSection>
+
+  <KSection id="since" title="Each year since 2017" point={`The share of arrangements inside the site’s state fell from ${share(first.all[0], total(first.all))} on ${formatDate(first.day)} to ${share(all.inside, all.n)} on ${day}. With insurer-owned pharmacies left out, it went from ${share(first.all[0] - first.insurer[0], total(first.all) - total(first.insurer))} to ${share(rest.inside, rest.n)}.`}>
+    <KMultiples
+      id="since-chart"
+      label="Arrangements in force on 1 January, by where the pharmacy is"
+      items={[line('In the site’s state', 0), line('A state next door', 1), line('Farther', 2)]}
+      scale="shared"
+      ends={[first.day.slice(0, 4), lastYear.day.slice(0, 4)]}
+      source={registry}
+    />
+    <KTable
+      id="since-table"
+      title="Arrangements in force, by where the pharmacy is"
+      columns={[
+        { key: 'day', label: 'Day' },
+        { key: 'in', label: 'In the state' },
+        { key: 'next', label: 'Next door' },
+        { key: 'far', label: 'Farther' },
+        { key: 'share', label: 'Share in state' },
+        { key: 'rest', label: 'Others in state', full: 'The share in the state once insurer-owned pharmacies are left out' },
+        { key: 'half', label: 'Hold half', full: 'How many pharmacies it takes to hold half of the arrangements that cross a state line' },
+      ]}
+      rows={yearRows}
+      width="narrow"
+      source={registry}
+    />
+    <div class="k-prose">
+      <p>That a few pharmacies hold half of what crosses a state line is not new. It took between {Math.min(...halves)} and {Math.max(...halves)} of them on each 1 January.</p>
+      <p>Earlier days are counted from the dates in the registry’s records as they stand now. Only from January 2017 does the registry list both the contracts that ended and the sites that left, so the count starts there. Records HRSA removed outright are missing. In the years checked, a count like this came out 2.5% to at least 6.6% below the counts published at the time.</p>
+      <p><a href={REGISTRY_HOME}>Registry history</a> has every month and the map of each state’s share.</p>
+    </div>
+  </KSection>
+
+  <KSection id="states" title="State by state" point={`Leave insurer-owned pharmacies out, and more than half of the arrangements stay inside the state in ${inside.length} of the ${fifty.length} states. The exception is ${list(notInside.map((s) => `${s.name}, at ${share(s.rest.inside, s.rest.n)}`))}. In the District of Columbia it is ${share(dc.rest.inside, dc.rest.n)}, and another ${share(dc.rest.next, dc.rest.n)} are in Maryland or Virginia.`}>
+    <KFilter
+      list="by-state-rows"
+      label="Find a state"
+      placeholder="State or territory"
+      things="places"
+      radio={{ key: 'law', label: 'Contract pharmacy law', all: 'All places', options: [{ value: 'yes', label: 'Has a law' }, { value: 'no', label: 'No law listed' }] }}
+    />
+    <KTable
+      id="by-state"
+      title={`Where each state’s contract pharmacies are, ${day}`}
+      columns={[
+        { key: 'name', label: 'State or territory', sort: true, full: 'Under each name, its arrangements in force that day' },
+        { key: 'in', label: 'In the state', sort: true, full: 'The share of the state’s arrangements whose pharmacy is in the state' },
+        { key: 'next', label: 'Next door', sort: true, full: 'The share with a pharmacy in a state that shares a border' },
+        { key: 'far', label: 'Farther', sort: true, full: 'The share with a pharmacy in any other state' },
+        { key: 'rest', label: 'Others in state', sort: true, full: 'The share in the state once insurer-owned pharmacies are left out' },
+        { key: 'none', label: 'None in state', sort: true, full: 'Sites whose every contract pharmacy is in another state, of all sites that have one' },
+      ]}
+      sorted={{ key: 'name', dir: 'ascending' }}
+      rows={stateRows}
+      facets={facets}
+      source={registry}
+    />
+    <KNoted>
+      <p>A low share inside a state is not a sign of misuse. A small state with a city across its border, or a state with few pharmacies, can have more of its contract pharmacies over a line.</p>
+      <Fragment slot="note">The table gives counts, not shares, for places with fewer than {FEW} arrangements: {list(fewStates.map((s) => s.name))}. Alaska, Hawaii and the territories border no state. A territory with no arrangement in force is not listed. Shares are rounded, so a row can add up to 99% or 101%.{justUnder.length > 0 && ` ${list(justUnder.map((s) => `${s.name}’s`))} 50% is just under half.`}</Fragment>
+    </KNoted>
+  </KSection>
+
+  <KSection id="laws" title="What state laws say about where a pharmacy is" point={`${laws.length} states have a law on what drug makers may do about contract pharmacies. We read each for one thing: does its text say where the pharmacy is? In their own text, ${numberWord(says('outside').length)} speak of pharmacies outside the state: ${named('outside')}. ${list(defined.outside.map((l) => l.name))} do so through a definition they point to. ${numberWordCap(says('tied').length)} tie the arrangement to the state in some way, ${numberWord(says('any').length)} say any place the hospital or clinic authorizes, and ${numberWord(says('silent').length)} do not say. Some laws do more than one of these. Each is listed once, by its most direct words about place.`}>
+    <KTable
+      id="law-place"
+      title="The words of each law, beside the state’s own figure"
+      opens="A state’s name opens the law’s entry, with its official text."
+      columns={[
+        { key: 'state', label: 'State and law', kind: 'words', room: 'short' },
+        { key: 'says', label: 'What the text says', kind: 'words' },
+        { key: 'words', label: 'The law’s words', kind: 'words', room: 'sentence' },
+        { key: 'out', label: 'Out of state', full: `The share of the state’s arrangements whose pharmacy is in another state, on ${day}. Insurer-owned pharmacies are counted` },
+      ]}
+      rows={lawRows}
+      source={{ href: kindPath('contract-pharmacy'), label: 'Each law’s text, as saved in the laws table', date: `read ${formatDate(LAWS_READ_ON)}` }}
+    />
+    <KNoted>
+      <p><strong>The figure does not explain the law, and the law does not explain the figure.</strong> They stand side by side so that a reader can see how many contracts the wording could matter to.</p>
+      <p>Where a law does not say, we do not say either. {numberWordCap(defined.all.length)} of the {laws.length} take the meaning of “pharmacy” from another section of the state’s code. We read {numberWord(defined.outside.length + defined.silent.length)} of those sections. {defined.outside.map((l, i, all) => <>{before(i, all.length)}<a href={l.definition!.url}>{l.name}’s</a></>)} take in pharmacies elsewhere that dispense to the state’s residents. {defined.silent.map((l, i, all) => <>{before(i, all.length)}<a href={l.definition!.url}>{l.name}’s</a></>)} say nothing of inside or outside the state. We have not read the other {numberWord(defined.unread.length)}, for {list(defined.unread.map((l) => l.name))}, and they may settle it.</p>
+      <p>Oklahoma’s law also sets a distance. A hospital or clinic there “shall contract with any willing pharmacy upon mutually agreeable terms within a fifteen-mile radius” of its location (36 O.S. 5403(C)).</p>
+      <Fragment slot="note">This is a reading of the texts, not legal advice. Court rulings are not covered. The texts were last checked against the official pages {checked.length === 1 ? `on ${formatDate(checked[0]!)}` : `between ${formatDate(checked[0]!)} and ${formatDate(checked.at(-1)!)}`}. <a href={LAWS_HOME}>State laws</a> has what else each law does. The words quoted for {inSecond.map((l, i, all) => <>{before(i, all.length)}<a href={l.quotedAt}>{l.name}</a></>)} stand in a second official text, linked here.</Fragment>
+    </KNoted>
+  </KSection>
+
+  <KSection id="limits" title="What the registry cannot tell you">
+    <div class="k-prose">
+      <ul>
+        <li>How much is dispensed. A registered contract may fill thousands of prescriptions or none. The registry has no prescriptions and no dollars.</li>
+        <li>Where a drug was filled or sent. The registry gives one listed address for each pharmacy. A company can fill or ship from another building.</li>
+        <li>Where the patients live. A pharmacy three states away may mail a drug to a patient next door to the clinic.</li>
+        <li>How far a patient travels, or how many miles lie between a site and its pharmacy.</li>
+        <li>Whether a site has its own pharmacy. Only outside pharmacies under contract are counted, so the {count(sites.onlyOut)} sites with none in their state may still have one in the building.</li>
+        <li>Who owns a pharmacy. ClinX matched owners by name or address line, and one can be missed.</li>
+        <li>Why a site chose a pharmacy, or whether a contract follows a state’s law or a drug maker’s rules.</li>
+      </ul>
+    </div>
+  </KSection>
+
+  <KSection id="how" title="How we counted" point={`This count was made for ${day} and does not update by itself. HRSA posts the registry each day and ClinX keeps a public record of each day, so anyone can rebuild this one and run the same count.`}>
+    <KFacts
+      rows={[
+        { label: 'A site', value: `One 340B ID. A hospital or a health center has one for each place it registered, so one organization can be many sites. By organization, ${count(REACH.organizations.all - REACH.organizations.none_inside)} of ${count(REACH.organizations.all)} have a contract pharmacy in the state of at least one site that uses it.` },
+        { label: 'In force', value: `The contract began on or before ${day} and had not ended, and the site had not left the program.` },
+        { label: 'In the state', value: 'The state in the pharmacy’s address is the state in the site’s street address.' },
+        { label: 'Next door', value: 'The two states share a border on land or across a river. States that meet only at a corner or across a lake do not count.' },
+        { label: 'After this day', value: `Nearly all new contracts begin on the first day of a quarter. ${count(REACH.next.begin)} more are registered to begin on ${formatDate(REACH.next.day)}, and the registry already ends ${count(REACH.next.ended)} of those by that day.` },
+        { label: 'Counted twice', value: 'A few sites list the same pharmacy more than once with different dates. Each listing in force is counted, as on the registry history page.' },
+      ]}
+    />
+    <div class="k-prose">
+      <p>The registry history page counts the first day of each month, so its latest total differs a little from this one. <a href="/methods/#pharmacy-reach">Methods</a> has the rules and how the count was checked.</p>
+    </div>
+  </KSection>
+
+  <KDownloads
+    id="downloads"
+    title="Downloads"
+    files={[{ href: REACH_CSV, file: REACH_CSV.replace('/data/', ''), holds: `One row for each of the ${states.length} places: arrangements by distance band, insurer-owned pharmacies, sites, and the words of its law on place.`, date: day, size: sizeOf(csv) }]}
+  />
+  <KSection id="columns" title="What each column of the file holds">
+    <KFacts rows={CSV_COLUMNS.map((c) => ({ label: c.key, value: c.holds }))} />
+  </KSection>
+
+  <KSideNav
+    slot="aside"
+    back={{ href: REGISTRY_HOME, label: 'Registry history' }}
+    groups={[
+      { label: 'On this page', links: parts.map((p) => ({ href: `#${p.id}`, label: p.label })) },
+      {
+        label: 'Beside this page',
+        links: [
+          { href: REGISTRY_HOME, label: 'Every month since 2010' },
+          { href: '/writing/whose-pharmacies/', label: 'Whose pharmacies?' },
+          { href: kindPath('contract-pharmacy'), label: 'Contract pharmacy laws' },
+        ],
+      },
+    ]}
+  />
+</KPage>

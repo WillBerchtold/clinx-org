@@ -1,0 +1,224 @@
+---
+import KPage from '../../../components/kit/KPage.astro';
+import KHead from '../../../components/kit/KHead.astro';
+import KPromises from '../../../components/kit/KPromises.astro';
+import KTool from '../../../components/kit/KTool.astro';
+import KToolStep from '../../../components/kit/KToolStep.astro';
+import KDrop from '../../../components/kit/KDrop.astro';
+import KSplit from '../../../components/kit/KSplit.astro';
+import KFacts from '../../../components/kit/KFacts.astro';
+import KMore from '../../../components/kit/KMore.astro';
+// What only the Fax Desk draws inside the surface: the pages, the reading pane and the files to save.
+import '../../../styles/fax-desk.css';
+import { FAX_DESK } from '../../../lib/site';
+import vendor from '../../../../vendor/vendor.json';
+
+const STEPS = ['Open the files', 'Sort the pages', 'Save the files'];
+
+/** The two libraries, with the size of everything each one brings to the page. */
+const libraries = [...new Set(vendor.files.map((f) => f.package))].map((name) => {
+  const parts = vendor.files.filter((f) => f.package === name);
+  const first = parts[0]!;
+  const kb = Math.round(parts.reduce((sum, f) => sum + f.bytes, 0) / 1024);
+  return { label: `${first.name} ${first.version}`, value: `${first.license} license, ${first.holder}. ${kb.toLocaleString('en-US')} KB. ${first.does}.` };
+});
+
+const KEYS = [
+  { label: 'Arrow keys', value: 'Go from page to page' },
+  { label: 'Shift and an arrow key', value: 'Choose a run of pages' },
+  { label: 'Space', value: 'Choose a page or leave it out of the choice' },
+  { label: 'N', value: 'Start a new file at this page' },
+  { label: 'J', value: 'Join this file to the file above it' },
+  { label: 'L and R', value: 'Turn left, turn right' },
+  { label: '[ and ]', value: 'Move earlier, move later' },
+  { label: 'Delete', value: 'Remove the chosen pages' },
+  { label: 'Enter', value: 'Open the page large' },
+  { label: 'Ctrl and Z, or Command and Z', value: 'Undo' },
+];
+---
+
+<KPage
+  type="tool"
+  wide
+  title={`${FAX_DESK}: split, join, turn and convert faxes in your browser`}
+  crumbs={[
+    { name: 'Tools', path: '/tools/' },
+    { name: FAX_DESK, path: '/tools/fax-desk/' },
+  ]}
+  description="Split one fax into a file for each patient, join several files into one packet, turn sideways pages, remove blank ones and turn a fax TIFF into a PDF. It runs in your browser and sends nothing."
+>
+  <KHead
+    slot="head"
+    title={FAX_DESK}
+    trail={[{ label: 'Tools', href: '/tools/' }, { label: FAX_DESK }]}
+    why="Split one fax into a file for each patient. Join files into one packet, turn sideways pages, remove blank ones, and save a fax TIFF as a PDF."
+    reader="People at a clinic’s front desk"
+    use="use this page to sort a fax before it goes into the chart."
+  >
+    <KPromises items={['Runs in your browser', 'Opens no connection', 'Keeps no copy of a fax']} />
+  </KHead>
+
+  <svg class="k-tool-sprite" width="0" height="0" aria-hidden="true" focusable="false">
+    <symbol id="fd-i-check" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 10.5 4 4 8-9"></path></symbol>
+    <symbol id="fd-i-right" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"></path></symbol>
+    <symbol id="fd-i-left" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10H4M9 5l-5 5 5 5"></path></symbol>
+    <symbol id="fd-i-up" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 16V4M5 9l5-5 5 5"></path></symbol>
+    <symbol id="fd-i-down" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4v12M5 11l5 5 5-5"></path></symbol>
+    <symbol id="fd-i-save" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v10M5.5 9l4.5 4.5L14.5 9M4 16.5h12"></path></symbol>
+    <symbol id="fd-i-cut" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 3v14M8 3h4.5l4 4v10H8zM12.5 3v4h4"></path></symbol>
+    <symbol id="fd-i-turn-left" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v4.5h4.5M4.4 8.3a6.5 6.5 0 1 1-.6 4"></path></symbol>
+    <symbol id="fd-i-turn-right" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4v4.5h-4.5M15.6 8.3a6.5 6.5 0 1 0 .6 4"></path></symbol>
+    <symbol id="fd-i-remove" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h12M8 5.5V3.5h4v2M5.5 5.5l.7 11h7.6l.7-11M8.5 8.5v5M11.5 8.5v5"></path></symbol>
+    <symbol id="fd-i-undo" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 4 3.5 8l4 4M3.5 8h8a4.5 4.5 0 0 1 0 9H8"></path></symbol>
+    <symbol id="fd-i-redo" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12.5 4 4 4-4 4M16.5 8h-8a4.5 4.5 0 0 0 0 9H12"></path></symbol>
+    <symbol id="fd-i-large" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5h4.5V8M8 16.5H3.5V12M16.5 3.5l-5.5 5.5M3.5 16.5 9 11"></path></symbol>
+  </svg>
+
+  <KTool id="fd" class="fd" label={FAX_DESK} steps={STEPS}>
+    <p slot="off" id="fd-off" class="panel cc-off">This tool works in your browser, so it needs scripts turned on.</p>
+    <Fragment slot="status">
+      <p class="k-tool-wire" id="fd-wire"><span class="k-tool-dot" aria-hidden="true"></span><span id="fd-wire-say">No connection can be opened from this page</span></p>
+      <p class="k-tool-wire" id="fd-selftest"><span class="k-tool-dot" aria-hidden="true"></span><span id="fd-selftest-say">Testing itself</span></p>
+    </Fragment>
+    <p slot="where" id="fd-where" class="k-tool-where" aria-hidden="true"></p>
+
+    <KToolStep id="fd-step-1" heading="fd-h-1" title="Open the files">
+      <p slot="point">PDF files and fax TIFFs, one or several at a time. The files you open are not changed.</p>
+      <div id="fd-problem" class="k-tool-problem fd-problem" role="alert" hidden></div>
+      <KDrop id="fd-drop" say="Drop a fax here">
+        <Fragment slot="pick">
+          <input id="fd-file" type="file" multiple accept=".pdf,.tif,.tiff,application/pdf,image/tiff" aria-describedby="fd-drop-help" />
+          <label for="fd-file" class="btn accent">Choose files</label>
+        </Fragment>
+        <button slot="more" id="fd-sample" class="btn ghost" type="button">Try the sample fax</button>
+        <p slot="help" id="fd-drop-help">The sample is one fax of nine invented pages: three patients, a cover sheet, a blank page and a page that came through sideways.</p>
+      </KDrop>
+      <div id="fd-working" class="k-tool-working" hidden></div>
+      <div id="fd-loaded" class="k-tool-loaded" hidden>
+        <ul id="fd-files" class="fd-files"></ul>
+        <p id="fd-opened-say" class="small muted"></p>
+        <div class="fd-row">
+          <button id="fd-more" class="btn ghost" type="button">Open more files</button>
+          <button id="fd-straight" class="k-tool-link" type="button">Nothing to sort? Go straight to saving</button>
+          <button id="fd-clear" class="k-tool-link" type="button">Clear the desk</button>
+        </div>
+      </div>
+    </KToolStep>
+
+    <KToolStep id="fd-step-2" heading="fd-h-2" title="Sort the pages" hidden>
+      <p slot="point">Go to the first page of the next patient and start a new file there. Drag a page to move it.</p>
+      <div class="fd-bar" role="group" aria-label="What to do with the chosen pages">
+        <button id="fd-do-cut" class="btn accent" type="button"><svg width="18" height="18" aria-hidden="true" focusable="false"><use href="#fd-i-cut"></use></svg>Start a new file here</button>
+        <button id="fd-do-left" class="fd-do" type="button"><svg width="18" height="18" aria-hidden="true" focusable="false"><use href="#fd-i-turn-left"></use></svg><span>Turn left</span></button>
+        <button id="fd-do-right" class="fd-do" type="button"><svg width="18" height="18" aria-hidden="true" focusable="false"><use href="#fd-i-turn-right"></use></svg><span>Turn right</span></button>
+        <button id="fd-do-earlier" class="fd-do" type="button"><svg width="18" height="18" aria-hidden="true" focusable="false"><use href="#fd-i-left"></use></svg><span>Move earlier</span></button>
+        <button id="fd-do-later" class="fd-do" type="button"><svg width="18" height="18" aria-hidden="true" focusable="false"><use href="#fd-i-right"></use></svg><span>Move later</span></button>
+        <button id="fd-do-remove" class="fd-do" type="button"><svg width="18" height="18" aria-hidden="true" focusable="false"><use href="#fd-i-remove"></use></svg><span>Remove</span></button>
+        <button id="fd-do-undo" class="fd-do fd-do-undo" type="button"><svg width="18" height="18" aria-hidden="true" focusable="false"><use href="#fd-i-undo"></use></svg><span>Undo</span></button>
+        <button id="fd-do-redo" class="fd-do" type="button"><svg width="18" height="18" aria-hidden="true" focusable="false"><use href="#fd-i-redo"></use></svg><span>Redo</span></button>
+        <p class="fd-say small"><strong id="fd-did"></strong> <span id="fd-chosen"></span></p>
+      </div>
+      <div class="fd-row fd-line">
+        <p id="fd-blank-say" class="small"></p>
+        <button id="fd-blank-choose" class="k-tool-link" type="button" hidden>Choose them</button>
+        <button id="fd-do-all" class="k-tool-link" type="button">Choose every page</button>
+        <button id="fd-do-join" class="k-tool-link" type="button" hidden>Join all into one file</button>
+      </div>
+      <div id="fd-work" class="fd-work">
+        <div class="fd-desk">
+          <div id="fd-groups" class="fd-groups"></div>
+          <p id="fd-new" class="fd-new">Drop pages here to start a new file</p>
+        </div>
+        <div class="fd-pane" role="group" aria-label="The page to read">
+          <div class="fd-pane-head">
+            <p id="fd-pane-say" class="small"></p>
+            <button id="fd-pane-prev" class="fd-small" type="button" title="Page before"><svg width="18" height="18" aria-hidden="true" focusable="false"><use href="#fd-i-left"></use></svg><span class="visually-hidden">Page before</span></button>
+            <button id="fd-pane-next" class="fd-small" type="button" title="Page after"><svg width="18" height="18" aria-hidden="true" focusable="false"><use href="#fd-i-right"></use></svg><span class="visually-hidden">Page after</span></button>
+            <button id="fd-pane-large" class="fd-small" type="button" title="Open the page large"><svg width="18" height="18" aria-hidden="true" focusable="false"><use href="#fd-i-large"></use></svg><span class="visually-hidden">Open the page large</span></button>
+          </div>
+          <p id="fd-pane-note" class="fd-note"></p>
+          <div id="fd-pane-page" class="fd-page" tabindex="0" role="group" aria-label="Picture of the page, which can be scrolled"></div>
+        </div>
+      </div>
+      <details class="k-tool-fold fd-keys">
+        <summary><span>Keys that do the same</span></summary>
+        <div class="k-tool-fold-body">
+          <p class="muted">They work when a page in the list has the focus, and in the large view on the page it shows.</p>
+          <KFacts rows={KEYS} />
+        </div>
+      </details>
+      <dialog id="fd-big" class="fd-big" aria-label="One page, large">
+        <div class="fd-big-bar">
+          <p id="fd-big-say" class="small" aria-live="polite"></p>
+          <button id="fd-big-prev" class="fd-small" type="button"><svg width="18" height="18" aria-hidden="true" focusable="false"><use href="#fd-i-left"></use></svg><span class="visually-hidden">Page before</span></button>
+          <button id="fd-big-next" class="fd-small" type="button"><svg width="18" height="18" aria-hidden="true" focusable="false"><use href="#fd-i-right"></use></svg><span class="visually-hidden">Page after</span></button>
+          <button id="fd-big-cut" class="fd-do" type="button"><svg width="18" height="18" aria-hidden="true" focusable="false"><use href="#fd-i-cut"></use></svg><span>Start a new file here</span></button>
+          <button id="fd-big-left" class="fd-do" type="button"><svg width="18" height="18" aria-hidden="true" focusable="false"><use href="#fd-i-turn-left"></use></svg><span>Turn left</span></button>
+          <button id="fd-big-right" class="fd-do" type="button"><svg width="18" height="18" aria-hidden="true" focusable="false"><use href="#fd-i-turn-right"></use></svg><span>Turn right</span></button>
+          <button id="fd-big-remove" class="fd-do" type="button"><svg width="18" height="18" aria-hidden="true" focusable="false"><use href="#fd-i-remove"></use></svg><span>Remove</span></button>
+          <button id="fd-big-close" class="btn ghost" type="button">Close</button>
+        </div>
+        <p id="fd-big-note" class="fd-note"></p>
+        <div id="fd-big-page" class="fd-page" tabindex="0" role="group" aria-label="Picture of the page, large, which can be scrolled"></div>
+      </dialog>
+    </KToolStep>
+
+    <KToolStep id="fd-step-3" heading="fd-h-3" title="Save the files" hidden>
+      <p slot="point">Give each file a name, then save it. Each one has been opened again and its pages compared with what the screen showed, except a page with a comment that is left out.</p>
+      <div id="fd-out" class="k-tool-result"></div>
+    </KToolStep>
+
+    <div slot="foot" class="k-tool-foot">
+      <button id="fd-back" class="btn ghost k-tool-back" type="button"><svg width="18" height="18" aria-hidden="true" focusable="false"><use href="#fd-i-left"></use></svg>Back</button>
+      <p id="fd-tally" class="k-tool-tally" aria-live="polite"></p>
+      <button id="fd-next" class="btn accent k-tool-next" type="button" disabled><span id="fd-next-say">Sort the pages</span><svg width="18" height="18" aria-hidden="true" focusable="false"><use href="#fd-i-right"></use></svg></button>
+    </div>
+    <p slot="live" id="fd-live" class="visually-hidden" role="status" aria-live="polite"></p>
+  </KTool>
+
+  <KSplit id="limits" title="What it does not do">
+    <ul class="k-rows">
+      <li>
+        <div class="k-row">
+          <span class="k-row-main"><strong>It does not black out words</strong><span>A black box drawn over a name only covers it. The name can still be copied out of the file. To keep a page from someone, remove the whole page.</span></span>
+        </div>
+      </li>
+      <li>
+        <div class="k-row">
+          <span class="k-row-main"><strong>It is not a medical record</strong><span>Nothing is filed for you. When you clear the desk or close the page, what is left is the files you saved and the fax you started with.</span></span>
+        </div>
+      </li>
+      <li>
+        <div class="k-row">
+          <span class="k-row-main"><strong>It leaves some extras behind</strong><span>Links, bookmarks, sticky notes and the title stored in a PDF are not copied. A digital signature still shows on its page, but a program can no longer check it.</span></span>
+        </div>
+      </li>
+      <li>
+        <div class="k-row">
+          <span class="k-row-main"><strong>It turns some files away</strong><span>A file with a password, one too damaged to read, and a form with answers it cannot draw are not opened, and the page says why. Damage inside a picture may not be noticed, so look at each page.</span></span>
+        </div>
+      </li>
+    </ul>
+  </KSplit>
+
+  <KSplit id="how" title="How it handles a fax">
+    <Fragment slot="say">
+      <p>Everything the tool needs arrives with this page, before you open a file. After that, clinx.org’s own rules for the page stop it from opening a connection.</p>
+      <p>A file you save holds the pages you put in it, with the fonts and pictures those pages use. Words and pictures used only on other pages do not go along. If one picture runs across two pages, the whole picture goes with each of them.</p>
+    </Fragment>
+    <KMore title="What happens to a fax TIFF">
+      <p>Fax machines and fax services often save a TIFF, a kind of picture file that can hold many pages. The tool reads each page line by line and writes the same dots into a PDF. Nothing is redrawn or made smaller.</p>
+      <p>Many faxes have fewer dots down the page than across it. The tool uses both numbers, so a page comes out in its true shape.</p>
+      <p>If a few lines were damaged on the way, the page says how many. If too much is missing to trust, the file is not opened.</p>
+    </KMore>
+    <KMore title="The code it uses">
+      <p>Two open source libraries, kept on clinx.org and loaded on this page only.</p>
+      <KFacts rows={libraries} />
+      <p><a href="/tools/fax-desk/licenses.txt">Their licenses, in full</a></p>
+    </KMore>
+  </KSplit>
+
+  <script>
+    import '../../../scripts/fax-desk/main';
+  </script>
+</KPage>

@@ -16,9 +16,11 @@ export interface Neighbor {
 
 /** The list for a side panel. `here` is the page the reader is on; `under` are pages kept under one of the list, right after it. */
 export function hcNeighbors(here: string, under: { of: string; pages: readonly Neighbor[] } | null = null): Neighbor[] {
+  // A page the menu itself lists is not listed again under another.
+  const listed = new Set(ITEMS.map((n) => n.href));
   return ITEMS.flatMap((n): Neighbor[] => [
     { href: n.href, label: n.label, ...(n.href === here ? { current: true } : {}) },
-    ...(under?.of === n.href ? under.pages.map((p) => ({ ...p, ...(p.href === here ? { current: true } : {}) })) : []),
+    ...(under?.of === n.href ? under.pages.filter((p) => !listed.has(p.href)).map((p) => ({ ...p, ...(p.href === here ? { current: true } : {}) })) : []),
   ]);
 }
 

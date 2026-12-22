@@ -34,9 +34,9 @@ export const SUNOH: Label = {
       { doc: 'healow Terms of Use Agreement', on: '2026-12-17' },
       { doc: 'eClinicalWorks Terms and Conditions (license terms)', on: '2026-12-18' },
     ],
-    rechecked: '2026-12-17',
+    rechecked: '2026-12-18',
     log: [
-      { on: '2026-12-22', say: 'Added: Sunoh’s home page said that “patient data is not used to train Sunoh”, the BAA also says it may be changed only in a writing both sides sign, and the clinic’s outside vendors may get de-identified data from eClinicalWorks. And 1 smaller addition.' },
+      { on: '2026-12-22', say: 'Added: Sunoh’s home page said that “patient data is not used to train Sunoh”, the BAA also says it may be changed only in a writing both sides sign, and the clinic’s outside vendors may get de-identified data from eClinicalWorks.' },
       { on: '2026-12-22', say: 'Added how many health centers named eClinicalWorks for their record system in their 2025 report to HRSA.' },
       { on: '2026-12-21', say: 'Reworded two lines on the license agreement a clinic signs. They said it is not public. They now say it is not on the eClinicalWorks pages we read.' },
       { on: '2026-12-18', say: 'Added the cap in eClinicalWorks’ posted license terms and a dated trials search.' },

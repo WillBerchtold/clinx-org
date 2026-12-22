@@ -1,6 +1,6 @@
 import { parseCsv } from './csv';
 import { filingSlug } from '../../worker/mcp/pages.js';
-import { anyFormSpec, drugListsFormSpec, entityType as toEntityType, formSpec, recordKind as toRecordKind, reportFormSpec, totalsFormSpec, type DrugListSpec, type DrugListsFormSpec, type DrugReportFigure, type DrugScheduleSpec, type EarlierGrouping, type EarlierPayer, type EarlierReportSpec, type EntityType, type FormSpec, type RecordKind, type ReportFormSpec, type ReportGroup, type RowKey, type SubmissionRow, type TotalsFigure, type TotalsFormSpec, type TotalsRow, type TotalsTableSpec, type WorkbookFormSpec, workbookFormSpec, workbookSchedules } from './forms';
+import { anyFormSpec, drugListsFormSpec, entityType as toEntityType, formSpec, groupedTotalsFormSpec, recordKind as toRecordKind, reportFormSpec, totalsFormSpec, type DrugListSpec, type DrugListsFormSpec, type DrugReportFigure, type DrugScheduleSpec, type EarlierGrouping, type EarlierPayer, type EarlierReportSpec, type EntityType, type FormSpec, type GroupedRow, type GroupedSentence, type GroupedTableSpec, type GroupedTotalsFormSpec, type RecordKind, type ReportFormSpec, type ReportGroup, type RowKey, type RowKind, type SubmissionRow, type TotalsFigure, type TotalsFormSpec, type TotalsRow, type TotalsTableSpec, type WorkbookFormSpec, workbookFormSpec, workbookSchedules } from './forms';
 import { amountScale, claimsSortValue, largestBy, type AmountScale, type ClaimsStatus } from './drugs';
 import { centsToDecimal, foldName, groupDrugRows, toCsv, type DrugGroup } from './drug-groups';
 import { fdaNameFor, fdaTitle, getFdaNames, type FdaName, type FdaNames, type FdaSource } from './fda-names';
@@ -19,11 +19,12 @@ export type { EntityType } from './forms';
  * loaded as rows (and G as drug rows); for
  * Vermont's form every printed row of the page is loaded (it has no claim counts); for Minnesota's
  * form the two tables and the page notes; for Idaho's form every printed cell of the statewide report
- * and its page notes (its claim counts are statewide totals in the amount column, never a drug row's).
+ * and its page notes (its claim counts are statewide totals in the amount column, never a drug row's);
+ * for Indiana's form every cell of the report's tables, the figures in its sentences and its page notes.
  * Which rows a filing's form allows is set in forms.ts; a row outside the list stops the build. A
  * record's kind and its form's layout decide which view reads it: buildViews reads filings,
  * buildReportViews a state's report with a row for each entity, buildTotalsViews a state's report of
- * statewide totals only.
+ * statewide totals only, buildGroupedTotalsViews a state's report of totals by group of filers.
  */
 
 /** The two kinds of filer whose own filings carry the three measures. */
@@ -1144,6 +1145,133 @@ export function buildTotalsViews(data: Dataset): TotalsView[] {
 export function totalsViewFor(data: Dataset, state: string): TotalsView {
   const found = buildTotalsViews(data).find((v) => v.state === state);
   if (!found) throw new Error(`${state}: no report of statewide totals in the dataset`);
+  return found;
+}
+
+// ---------------------------------------------------------------------------
+// A state's own report that prints totals for groups of filers and for the state (Indiana): one record, no row
+// that names a filer. Nothing here branches on the state: the tables, their rows and their columns are in forms.ts.
+
+/** One printed figure of a table of grouped totals. */
+export interface GroupedCell {
+  row: LineItem;
+  /** The cell as the report prints it. */
+  printed: string;
+  /** Whole cents for dollars, the plain number for a count. */
+  value: number;
+}
+
+export interface GroupedTableView {
+  spec: GroupedTableSpec;
+  rows: { row: GroupedRow; cells: Readonly<Record<string, GroupedCell>> }[];
+  /** The second figure printed inside a cell, when the table has one. */
+  second: GroupedCell | null;
+}
+
+export interface GroupedTotalsView {
+  state: string;
+  spec: GroupedTotalsFormSpec;
+  filing: Filing;
+  tables: GroupedTableView[];
+  /** The figures the report gives in sentences, by line. */
+  sentences: { figure: GroupedSentence; cell: GroupedCell }[];
+  /** The report's own sentences, by line (`note_1`). */
+  notes: ReadonlyMap<string, LineItem>;
+  count: number;
+  differences: Discrepancy[];
+  /** The first and last page of the PDF a figure or a quoted sentence comes from. */
+  pages: { first: number; last: number };
+}
+
+export function buildGroupedTotalsViews(data: Dataset): GroupedTotalsView[] {
+  const records = data.filings.filter((f) => f.recordKind !== 'filing' && anyFormSpec(f.form).layout === 'state-grouped-totals');
+  const states = [...new Set(records.map((f) => f.state))].sort();
+  return states.map((state) => {
+    const mine = records.filter((f) => f.state === state);
+    if (mine.length !== 1 || mine[0]!.recordKind !== 'state_report_totals') throw new Error(`${state}: expected one statewide record, found ${mine.length}`);
+    const filing = mine[0]!;
+    const spec = groupedTotalsFormSpec(filing.form);
+    const who = filing.filingId;
+    const rows = data.lineItems.filter((r) => r.filingId === who);
+    const used = new Set<LineItem>();
+    const take = (schedule: string, line: string): LineItem => {
+      const row = oneRow(rows, schedule, line, who);
+      if (row.page > filing.pageCount) throw new Error(`${who}: page ${row.page} is beyond the ${filing.pageCount} pages of the report`);
+      used.add(row);
+      return row;
+    };
+    const cell = (row: LineItem, label: string, heading: string, unit: 'usd' | 'count', kind: RowKind): GroupedCell => {
+      const where = `${who} ${row.schedule} ${row.line}`;
+      if (row.labelAsFiled !== label) throw new Error(`${where}: labelled "${row.labelAsFiled}", expected "${label}"`);
+      if (row.descriptionAsFiled !== heading) throw new Error(`${where}: under the heading "${row.descriptionAsFiled}", expected "${heading}"`);
+      if (row.unit !== unit) throw new Error(`${where}: the unit is ${row.unit}, expected ${unit}`);
+      if (row.rowKind !== kind) throw new Error(`${where}: a ${row.rowKind} row, expected ${kind}`);
+      const value = unit === 'usd' ? row.amountCents : parseCount(row.amountAsFiled, where);
+      if (value === null || value < 0) throw new Error(`${where}: the figure "${row.amountAsFiled}" cannot be read`);
+      return { row, printed: row.amountAsFiled, value };
+    };
+
+    const tables = spec.tables.map((t): GroupedTableView => {
+      const tableRows = t.rows.map((row) => {
+        const cells = Object.fromEntries(t.columns.map((c) => [c.id, cell(take(t.schedule, `${row.id}_${c.id}`), row.label, c.heading, c.unit, row.kind)]));
+        for (const c of Object.values(cells)) if (c.row.page !== t.page) throw new Error(`${who}: ${t.schedule} ${c.row.line} is on page ${c.row.page}, expected page ${t.page}`);
+        return { row, cells };
+      });
+      const total = tableRows[tableRows.length - 1]!;
+      if (total.row.kind !== 'total' || tableRows.filter((r) => r.row.kind === 'total').length !== 1) throw new Error(`${who}: ${t.schedule} must end with its one total row`);
+      // The report's rows add up to its total row in every column, and its payer columns to its Total column.
+      for (const c of t.columns) {
+        const added = tableRows.slice(0, -1).reduce((sum, r) => sum + r.cells[c.id]!.value, 0);
+        if (added !== total.cells[c.id]!.value) throw new Error(`${who}: the rows of ${t.schedule} do not add up to its total in the column ${c.id}`);
+      }
+      if (t.adds) {
+        for (const r of tableRows) {
+          if (t.adds.of.reduce((sum, id) => sum + r.cells[id]!.value, 0) !== r.cells[t.adds.to]!.value) throw new Error(`${who}: the payers of ${t.schedule}, row ${r.row.label}, do not add up to its Total`);
+        }
+      }
+      let second: GroupedCell | null = null;
+      if (t.second) {
+        const on = tableRows.find((r) => r.row.id === t.second!.row)!.row;
+        second = cell(take(t.schedule, t.second.line), on.label, t.second.heading, 'count', on.kind);
+      }
+      return { spec: t, rows: tableRows, second };
+    });
+
+    const valueOf = (keys: readonly (readonly [string, string])[]): number =>
+      keys.reduce((sum, [schedule, line]) => {
+        const row = oneRow(rows, schedule, line, who);
+        return sum + (row.unit === 'usd' ? row.amountCents! : parseCount(row.amountAsFiled, `${who} ${schedule} ${line}`));
+      }, 0);
+    const sentences = spec.sentences.figures.map((figure) => {
+      const c = cell(take(spec.sentences.schedule, figure.line), figure.label, '', figure.unit, 'detail');
+      if (figure.repeats.length > 0 && valueOf(figure.repeats) !== c.value) throw new Error(`${who}: the sentence figure ${figure.line} differs from the table it repeats, and the form does not say so`);
+      return { figure, cell: c };
+    });
+    const notes = new Map(Array.from({ length: spec.notes.count }, (_, i) => [`note_${i + 1}`, take(spec.notes.schedule, `note_${i + 1}`)] as const));
+    const count = valueOf([[spec.countOf.schedule, spec.countOf.line]]);
+
+    const stray = rows.filter((r) => !used.has(r));
+    if (stray.length > 0) throw new Error(`${who}: ${stray.length} row(s) the page does not know, the first is ${stray[0]!.schedule} ${stray[0]!.line}`);
+
+    // Every difference the dataset lists is worked out again here from the cells the form names for it.
+    const differences = data.discrepancies.filter((d) => d.filingId === who);
+    if (differences.length !== spec.comparisons.length) throw new Error(`${who}: the dataset lists ${differences.length} difference(s), and the form knows ${spec.comparisons.length}`);
+    for (const d of differences) {
+      const c = spec.comparisons.find((x) => x.rule === d.rule);
+      if (!c) throw new Error(`${who}: the dataset lists a difference the form does not know, ${d.rule}`);
+      const read = (text: string): number | null => (d.unit === 'usd' ? parseCents(text) : Number(text));
+      if (read(d.expected) !== valueOf(c.expected) || read(d.filed) !== valueOf(c.filed)) throw new Error(`${who}: the listed difference ${d.rule} is not what the report's rows give`);
+    }
+
+    const pages = [...used].map((r) => r.page).sort((a, b) => a - b);
+    return { state, spec, filing, tables, sentences, notes, count, differences, pages: { first: pages[0]!, last: pages[pages.length - 1]! } };
+  });
+}
+
+/** The view of one state's report of totals by group; a state without one stops the build. */
+export function groupedTotalsViewFor(data: Dataset, state: string): GroupedTotalsView {
+  const found = buildGroupedTotalsViews(data).find((v) => v.state === state);
+  if (!found) throw new Error(`${state}: no report of totals by group in the dataset`);
   return found;
 }
 

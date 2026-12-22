@@ -1,0 +1,369 @@
+---
+/**
+ * Indiana's first yearly 340B report, for 2025: what it adds up, and what the law has each hospital send in that
+ * it does not carry (src/lib/indiana-report.ts). The report prints totals for groups of hospitals and names none,
+ * so there is no page per filer and none of the three measures. Every sum and share is worked out from the
+ * report's own cells when the site is built.
+ */
+import KPage from '../../../components/kit/KPage.astro';
+import KHead from '../../../components/kit/KHead.astro';
+import KSection from '../../../components/kit/KSection.astro';
+import KTable from '../../../components/kit/KTable.astro';
+import KFilter from '../../../components/kit/KFilter.astro';
+import KNoted from '../../../components/kit/KNoted.astro';
+import KLinks from '../../../components/kit/KLinks.astro';
+import KMore from '../../../components/kit/KMore.astro';
+import KMoreList from '../../../components/kit/KMoreList.astro';
+import KFacts from '../../../components/kit/KFacts.astro';
+import KDownloads from '../../../components/kit/KDownloads.astro';
+import HowRead from '../../../components/scorecard/HowRead.astro';
+import ReportChecks from '../../../components/scorecard/ReportChecks.astro';
+import ReportDiffs from '../../../components/scorecard/ReportDiffs.astro';
+import ReportQuote from '../../../components/scorecard/ReportQuote.astro';
+import ScorecardSide from '../../../components/scorecard/ScorecardSide.astro';
+import { formatDate, pdfHref } from '../../../lib/data';
+import {
+  CSV_COLUMNS, INDIANA_CSV, LAW_ITEMS, SHOWN_LABEL, USES_ELSEWHERE,
+  afterPrintedCosts, billions, cellOf, groupMoney, indiana, itemsThat, largePayments, noteOf, pageSource, payerRows, pdf,
+  printedFigures, share, shareFloor, state, systemRows, systemsCount,
+} from '../../../lib/indiana-report';
+import type { Cell } from '../../../lib/kit';
+import { getLaws } from '../../../lib/laws';
+import { formatUsd, groupDigits } from '../../../lib/money';
+import { numberWord, numberWordCap } from '../../../lib/site';
+import { stateReportTitle } from '../../../lib/state-report-title';
+import { STATE_REGISTRY, stateName } from '../../../lib/states';
+
+const CODE = 'IN';
+const name = stateName(CODE);
+const entry = STATE_REGISTRY[CODE]!;
+const report = indiana();
+const { filing, spec, differences } = report;
+const year = filing.reportingYear;
+const whole = state();
+const read = formatDate(filing.retrievedAt);
+const law = getLaws().laws.find((l) => l.lawId === 'in-2025-sb118')!;
+const count = (n: number): string => groupDigits(String(n));
+
+// ---- What the law asks for, beside the report ----
+const asked = LAW_ITEMS.length;
+const [full, part, missing] = [itemsThat('yes'), itemsThat('part'), itemsThat('no')];
+// What is missing comes first; inside each kind the law's own order holds.
+const lawRows = [...missing, ...part, ...full].map((i): Record<string, Cell> => ({
+  asks: { text: i.asks, sub: `Item ${i.item}` },
+  shown: SHOWN_LABEL[i.shown],
+  says: { text: i.says, href: pdf(i.page), label: `${i.says}, page ${i.page} of the report PDF` },
+}));
+const asking = USES_ELSEWHERE.filter((u) => u.asks);
+const usesRows = USES_ELSEWHERE.map((u): Record<string, Cell> => ({
+  state: { text: stateName(u.code), href: u.href },
+  asks: u.asks ? 'Yes' : 'No',
+  sees: u.sees,
+}));
+
+// ---- The money ----
+const moneyRow = (g: ReturnType<typeof state>): Record<string, Cell> => ({
+  group: { text: g.label, sub: `${count(g.reports)} reports` },
+  cost: { text: formatUsd(g.cost), value: g.cost },
+  paid: { text: formatUsd(g.paid), value: g.paid },
+  left: { text: formatUsd(g.left), value: g.left },
+});
+const kinds = groupMoney('designation').slice(0, -1).sort((a, b) => b.paid - a.paid);
+const owners = groupMoney('ownership').slice(0, -1);
+const payers = payerRows();
+const claims = cellOf('table_5', 'total', 'claims_all_payers').value;
+const [medicaid] = payers.filter((p) => p.id === 'medicaid');
+const medicaidPaid = share(medicaid!.paid, whole.paid).shown;
+const medicaidClaims = share(medicaid!.claims, claims).shown;
+
+// ---- The large systems ----
+const systems = systemRows();
+const large = systems.find((s) => s.id === 'reports')!.large;
+const largeShare = share(largePayments(), whole.paid).shown;
+const costsShare = (() => { const s = systems.find((r) => r.id === 'operating_costs')!; return share(s.large, s.whole).shown; })();
+const floor = shareFloor().shown;
+const drawn = (value: number, unit: 'usd' | 'count'): string => (unit === 'usd' ? formatUsd(value) : count(value));
+const systemsRows = systems.map((s): Record<string, Cell> => {
+  const of = share(s.large, s.whole);
+  return { measure: s.label, large: drawn(s.large, s.unit), whole: drawn(s.whole, s.unit), share: { text: of.shown, value: of.value } };
+});
+
+// ---- Every figure ----
+const figures = printedFigures();
+const figureRows = figures.map((f): Record<string, Cell> => ({
+  measure: { text: f.measure, sub: f.group },
+  figure: { text: f.cell.printed, href: pdf(f.cell.row.page) },
+  table: f.table,
+}));
+const slug = (t: string): string => t.toLowerCase().replaceAll(/[^a-z0-9]+/g, '-');
+const figureFacets = figures.map((f) => ({ table: slug(f.table), group: slug(f.group) }));
+const options = (of: (f: (typeof figures)[number]) => string) => [...new Set(figures.map(of))].map((label) => ({ value: slug(label), label }));
+
+// ---- Two counts that look alike ----
+const prescriptions = cellOf('table_1', 'total', 'prescriptions').value;
+const sole = { reports: cellOf('table_2', 'sch', 'reports').value, prescriptions: cellOf('table_2', 'sch', 'prescriptions').value, claims: cellOf('table_6', 'sch', 'claims_all_payers').value };
+const split = [1, 7].map((t) => ['gov', 'np'].map((g) => cellOf(`table_${t}`, g, 'reports').value)) as [number[], number[]];
+
+const lead = {
+  main: {
+    figure: billions(whole.left),
+    say: `is what ${whole.reports} hospital reports for ${year} show left from their payments for 340B drugs once the drugs were paid for. The law has each hospital tell the state how it uses any savings. The public report does not say. The amount is not savings or profit: staff, pharmacies and care are still to be paid from it.`,
+    source: { href: '#money', label: 'What came in and what the drugs cost' },
+    calculated: true,
+  },
+  rest: [
+    { figure: `${missing.length} of ${asked}`, say: `things each hospital must report are not in the public report, and ${numberWord(part.length)} more is there in part. The law asks only for a report that adds the filings together, and words and policies cannot be added.`, source: { href: '#left-out', label: 'The law beside the report' }, calculated: true },
+    { figure: largeShare, say: `of the payments are in the row for ${numberWord(systemsCount())} large nonprofit systems, along with ${large} of the ${whole.reports} reports and ${costsShare} of the operating costs. The row may also hold some payments to government-owned hospitals, because the report does not say where it put them. The systems' own share is above ${floor} either way.`, source: { href: '#systems', label: 'The large systems' }, calculated: true },
+  ],
+};
+
+const parts = [
+  { id: 'left-out', label: 'The law beside the report' },
+  { id: 'money', label: 'What came in' },
+  { id: 'systems', label: 'The large systems' },
+  { id: 'differences', label: 'Differences' },
+  { id: 'read-with-care', label: 'Read it with care' },
+  { id: 'figures', label: 'Every figure' },
+  { id: 'sources', label: 'Where the figures come from' },
+  { id: 'downloads', label: 'Downloads' },
+];
+---
+
+<KPage
+  type="report"
+  title={`${stateReportTitle(name)}: ${year} statewide totals`}
+  crumbs={[{ name: 'Scorecard', path: '/scorecard/' }, { name, path: '/scorecard/in/' }]}
+  description={`${name}'s first yearly 340B report, for ${year}: ${billions(whole.paid)} in payments for drugs that cost ${billions(whole.cost)}, from ${whole.reports} hospital reports. What the law asks each hospital for, and what the public report leaves out.`}
+>
+  <KHead
+    slot="head"
+    title={stateReportTitle(name)}
+    trail={[{ label: '340B Scorecard', href: '/scorecard/' }, { label: `${year} data, state report` }]}
+    why={`340B is the federal program that lets some hospitals and clinics buy drugs at a discount. ${name} now has the hospitals in the program report each year, keeps every filing confidential, and publishes the totals. The first report is dated 15 November 2026.`}
+    reader={`People who read, write or answer to ${name}'s 340B law`}
+    use="use this page to see what the public report adds up and what it leaves out, and to open the page of the report that any figure comes from."
+    updated={read}
+    lead={lead}
+  >
+    <ReportChecks code={CODE} />
+  </KHead>
+
+  <KSection id="left-out" title="The law beside the report" point={`Besides saying who it is, each hospital sends the state ${asked} things a year. The public report leaves out ${numberWord(missing.length)} of them, shows ${numberWord(part.length)} in part and shows ${numberWord(full.length)}.`}>
+    <KTable
+      id="table-law"
+      title={`What ${name}'s law asks each hospital for, and what the public report shows`}
+      opens="A link opens the page of the state's report."
+      columns={[
+        { key: 'asks', label: 'The law asks for', kind: 'words' },
+        { key: 'shown', label: 'Shown', kind: 'words', room: 'short' },
+        { key: 'says', label: 'What the report has', kind: 'words' },
+      ]}
+      rows={lawRows}
+      source={{ href: law.sourceUrl, label: `${law.citation}, section 3(a)`, date: formatDate(law.retrieved) }}
+    />
+    <ReportQuote paragraphs={[{ text: noteOf('note_27').text }]} filing={filing} at="its list of limits" link={{ href: pdf(noteOf('note_27').page), label: `Page ${noteOf('note_27').page} of the report PDF` }} />
+    <KNoted>
+      <p>
+        <strong>The case for the report as it stands.</strong> The law asks the department for a report that adds the filings together, and this one does. A policy cannot be added. Neither can an answer in words, or a percentage without the counts behind it. The filings are confidential by law, so the department could not post them.
+      </p>
+      <p>
+        <strong>Why the use of savings is a harder gap, in our view.</strong> The law asks for an amount there as well as an explanation, and amounts can be added. Idaho's law asks for the same thing in nearly the same words and also keeps filings confidential. Idaho's report prints a total for each kind of use.
+      </p>
+      <Fragment slot="note">
+        We have not seen the filings or the form. The report's own list of fields gives the format of this answer as <a href={pdf(14)}>“Narrative and/or dollars [verify]”</a>, so some hospitals may have sent words and no amount. Nothing here says that a hospital left the question blank.
+      </Fragment>
+    </KNoted>
+    <KTable
+      id="table-uses"
+      title="What other states make public about the use of 340B money"
+      point={`${numberWordCap(asking.length)} other states ask how the money is used and have a public report. All ${numberWord(asking.length)} show the answers in some form.`}
+      opens="A state's name opens its page."
+      columns={[
+        { key: 'state', label: 'State', kind: 'words', room: 'short' },
+        { key: 'asks', label: 'Law asks', kind: 'words', room: 'short' },
+        { key: 'sees', label: 'What the public sees', kind: 'words', room: 'sentence' },
+      ]}
+      rows={usesRows}
+      source={{ href: '/scorecard/laws-compared/', label: 'Reporting laws compared' }}
+    >
+      <Fragment slot="note">
+        The laws do not ask in the same words. Ohio's asks about 340B profits and Vermont's about revenue. The answers differ too: some give amounts, some give words, and some are blank.
+      </Fragment>
+    </KTable>
+  </KSection>
+
+  <KSection id="money" title="What came in and what the drugs cost" point={`Hospitals reported ${billions(whole.paid)} in payments for 340B drugs that cost them ${billions(whole.cost)}. The last column is our subtraction.`}>
+    <KTable
+      id="table-money"
+      title="Payments and drug cost, by kind of hospital and by owner"
+      columns={[
+        { key: 'group', label: 'Hospitals', kind: 'words' },
+        { key: 'cost', label: 'Drug cost', full: 'Acquisition Cost' },
+        { key: 'paid', label: 'Payments', full: 'Payments received, all four payer groups' },
+        { key: 'left', label: 'What was left', full: 'Payments less drug cost' },
+      ]}
+      width="wide"
+      rows={[...kinds, ...owners, whole].map(moneyRow)}
+      source={pageSource(7, 9)}
+    >
+      <Fragment slot="note">
+        The first {numberWord(kinds.length)} rows divide the {whole.reports} reports by federal type, and the next {numberWord(owners.length)} divide the same reports by owner. Disproportionate share hospitals serve many low-income patients. Critical access hospitals are small rural ones.
+      </Fragment>
+    </KTable>
+    <ReportQuote paragraphs={[{ text: `${noteOf('note_13').text} ${noteOf('note_14').text}` }]} filing={filing} at="beside its totals" link={{ href: pdf(noteOf('note_14').page), label: `Page ${noteOf('note_14').page} of the report PDF` }} />
+    <KNoted>
+      <p>
+        The report prints the two amounts and does not subtract them. It speaks of a calculated net program measure and prints no figure for it. What was left is not the 340B discount, which is the gap between the 340B price and the price a hospital would have paid without it. The report does not give that.
+      </p>
+      <p>
+        Other costs come out of it. Taking off every other 340B cost the report prints, with the larger of its two totals for contract pharmacies, leaves {billions(afterPrintedCosts())}. The report has no figure for what the staff or the care cost.
+      </p>
+      <Fragment slot="note">
+        Payments may be too low beside cost. The state's guidance had hospitals leave out drugs paid for inside one larger payment when the drug's part could not be told apart, and the report names no such exception for what drugs cost.
+      </Fragment>
+    </KNoted>
+    <KTable
+      id="table-payers"
+      title="Who paid, and for how many claims"
+      point={`Medicaid is ${medicaidClaims} of the claims and ${medicaidPaid} of the payments.`}
+      columns={[
+        { key: 'payer', label: 'Payer', kind: 'words' },
+        { key: 'paid', label: 'Payments', full: 'Payments, and their share of all payments' },
+        { key: 'claims', label: 'Claims', full: 'Claims, and their share of all claims' },
+        { key: 'each', label: 'Per claim', full: 'Payments divided by claims' },
+      ]}
+      width="wide"
+      rows={payers.map((p): Record<string, Cell> => ({
+        payer: p.label,
+        paid: { text: formatUsd(p.paid), value: p.paid, sub: share(p.paid, whole.paid).shown },
+        claims: { text: count(p.claims), value: p.claims, sub: share(p.claims, claims).shown },
+        each: { text: formatUsd(p.each), value: p.each },
+      }))}
+      source={pageSource(9)}
+    >
+      <Fragment slot="note">
+        A lower amount per claim does not show that a payer pays less for the same drug. One payer's claims may be for costlier drugs than another's, and the report does not break claims down by drug. The uninsured group is wider than its name: the state's guidance also puts workers' compensation, auto claims and some grants there.
+      </Fragment>
+    </KTable>
+  </KSection>
+
+  <KSection id="systems" title="The large systems" point={`The report gives a row of its own to large nonprofits, which it defines as more than $2 billion in revenue the year before. The row holds ${large} reports from ${numberWord(systemsCount())} systems.`}>
+    <KTable
+      id="table-systems"
+      title="The large systems' row beside the whole state"
+      columns={[
+        { key: 'measure', label: 'What is counted', kind: 'words' },
+        { key: 'large', label: 'Large systems' },
+        { key: 'whole', label: 'Whole state' },
+        { key: 'share', label: 'Share', full: "The large systems' share of the whole state", bar: 'share' },
+      ]}
+      width="wide"
+      rows={systemsRows}
+      source={pageSource(7)}
+    >
+      <Fragment slot="note">
+        Charity care costs and patients on a sliding fee are from page 11, which lists government-owned hospitals apart, so those two rows are the systems' alone. Charity care is a hospital's whole cost for it, not a 340B amount. The report says that groups of hospitals differ in size, patients and services, and that its tables do not adjust for that. It also says that it does not, by itself, establish a direct link between charity care costs and its 340B measures.
+      </Fragment>
+    </KTable>
+    <KNoted>
+      <p>
+        <strong>Size may explain much of this.</strong> Their row has {costsShare} of the operating costs, so a large share of the payments is no surprise. Some operating costs may be for a cost-report year that does not match {year}, the report says.
+      </p>
+      <p>
+        <strong>The row may hold more than it says.</strong> Table 1.5 splits only the nonprofits, yet its two rows add up to the whole state, government-owned hospitals included. So the two rows hold their money too, and the report does not say how it is divided. The large systems' row cannot hold all of it: government-owned hospitals had {cellOf('table_1', 'gov', 'payments_medicaid').printed} in Medicaid payments, and the row has {cellOf('table_1_5', 'lrg_np', 'payments_medicaid').printed}. Even with all of it taken out, the systems' share of payments would be {floor}, so their own share is above that. The contract pharmacy columns point to the other row.
+      </p>
+      <Fragment slot="note">
+        In Table 1.5 the large systems' row has {cellOf('table_1_5', 'lrg_np', 'contract_pharmacy_medicaid').printed} in Medicaid contract pharmacy payments, and government-owned hospitals had {cellOf('table_1', 'gov', 'contract_pharmacy_medicaid').printed}. For that column, at least, their money is in the row for smaller nonprofits.
+      </Fragment>
+    </KNoted>
+  </KSection>
+
+  <ReportDiffs
+    differences={differences}
+    name={name}
+    spec={spec}
+    lead={`${numberWordCap(differences.length)} places where two figures of the report differ. Nothing was changed, and both figures are kept as printed.`}
+  />
+
+  <KSection id="read-with-care" title="Read it with care">
+    <KNoted>
+      <p>
+        <strong>Reports are not hospitals.</strong> The state asked a parent hospital to send one report for itself and its sites. The public report does not say how many were due, or whether any hospital did not send one. So a total that moves next year may only show that more or fewer hospitals reported.
+      </p>
+      <p>
+        <strong>Only hospitals report.</strong> The law covers the hospital types in the federal 340B statute. Health centers and other clinics in {name} may use 340B too, and none of their figures are here.
+      </p>
+      <p>
+        <strong>Two counts do not fit together.</strong> The report has {count(claims)} claims and {count(prescriptions)} paid prescriptions, and says the two are not the same thing. The {numberWord(sole.reports)} sole community hospitals have {share(sole.prescriptions, prescriptions).shown} of the prescriptions and {share(sole.claims, claims).shown} of the claims. Hospitals may have read the question in different ways, so this page draws nothing from the prescription counts.
+      </p>
+      <p>
+        <strong>The figures are the hospitals' own.</strong> They could estimate where they had no actual figure, if they explained how. The department checked the arithmetic and does not say that it verified each amount.
+      </p>
+      <p>
+        <strong>One hospital was government-owned for half of {year}.</strong> It then joined a nonprofit system. It counts as government-owned in some tables ({split[0].join(' and ')} reports) and as nonprofit in others ({split[1].join(' and ')}).
+      </p>
+      <Fragment slot="note">
+        This is one state and one year, and there is no earlier report to set beside it. We do not rank {name}'s dollars against other states'. Idaho's totals add clinics to hospitals, and Minnesota's figure is what was left after pharmacies and administrators were paid as well. <a href="/methods/#indiana-report">How ClinX reads this report</a>.
+      </Fragment>
+    </KNoted>
+    <HowRead words="Each figure was copied from the report's PDF, then read a second time from pictures of its pages, without sight of the first copy." />
+  </KSection>
+
+  <KSection id="figures" title="Every figure in the report" point={`All ${figures.length} figures from the report's ${numberWord(report.tables.length)} tables and the text of its findings, as printed. A figure opens its page of the PDF.`}>
+    <KMoreList>
+      <KMore title="The full list, table by table" meta={`${figures.length} figures`}>
+        <KFilter
+          list="table-figures-rows"
+          label="Find a figure"
+          placeholder="Medicaid, charity care, claims"
+          things="figures"
+          selects={[
+            { key: 'table', label: 'Table', all: 'All tables', options: options((f) => f.table) },
+            { key: 'group', label: 'Hospitals', all: 'All hospitals', options: options((f) => f.group) },
+          ]}
+        />
+        <KTable
+          id="table-figures"
+          title={`The report's figures for ${year}`}
+          columns={[
+            { key: 'measure', label: 'What is counted', kind: 'words' },
+            { key: 'figure', label: 'As printed' },
+            { key: 'table', label: 'Where', kind: 'words' },
+          ]}
+          width="wide"
+          rows={figureRows}
+          facets={figureFacets}
+          source={pageSource(6, 11)}
+        />
+      </KMore>
+    </KMoreList>
+  </KSection>
+
+  <KSection id="sources" title="Where the figures come from" {...(entry.stands ? { point: entry.stands } : {})}>
+    <KLinks rows={entry.sources!.map((s) => ({ href: s.href, title: s.label }))} />
+    <KFacts
+      rows={[
+        { label: 'Title', value: filing.formRevision },
+        { label: 'Period', value: filing.periodAsFiled },
+        { label: 'Pages used', value: `${report.pages.first} to ${report.pages.last} of ${filing.pageCount}` },
+      ]}
+    />
+  </KSection>
+
+  <KDownloads
+    files={[
+      { href: INDIANA_CSV, file: INDIANA_CSV.replace('/data/', ''), holds: `One row for each of the ${figures.length} figures: its table, page and group, the words beside it, and the figure as printed.`, date: read },
+      { href: pdfHref(filing, 1), file: filing.sourceFile, holds: `The state's report, on the ${spec.publisher}.`, date: read, sha256: filing.pdfSha256 },
+    ]}
+  />
+  <KSection id="columns" title="What each column of the file holds">
+    <KFacts rows={CSV_COLUMNS.map((c) => ({ label: c.key, value: c.holds }))} />
+  </KSection>
+
+  <ScorecardSide slot="aside" code={CODE} parts={parts} />
+</KPage>
+
+<script>
+  // A link to the table inside the closed list opens it.
+  import '../../../scripts/open-for-address';
+</script>

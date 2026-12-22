@@ -15,7 +15,7 @@ export const FREED: Label = {
   href: TERMS,
   source: 'Freed Platform Terms of Use',
   head: {
-    lead: { figure: '$100 or more', href: '#s14-limit', say: 'Its terms limit direct damages to $100 or the fees you paid in the three months before a claim, whichever is more. The limit protects Freed only.' },
+    lead: { figure: '$100, or 3 months’ fees if more', href: '#s14-limit', say: 'Its terms limit direct damages to $100 or the fees you paid in the three months before a claim, whichever is more. The limit protects Freed only.' },
     beside: { title: 'No liability', href: '#s14-none', say: 'The same section also says Freed “will have no liability for any harm or damage” from use of the service. How the two fit is a legal question.' },
     found: [
       { figure: 'No trial found', say: 'Our searches of PubMed, PubMed Central and ClinicalTrials.gov on 17 December 2026 returned no randomized trial of Freed, and no study of its note-taker with practicing clinicians.', href: '#trials' },
@@ -28,13 +28,13 @@ export const FREED: Label = {
     ],
     notified: NOTIFIED,
     rechecked: '2026-12-17',
-    log: [{ on: '2026-12-22', say: 'Corrected: no study of Freed’s note-taker with practicing clinicians was found. There is one of its phone product. “Without prior notice” is said of the terms, not of the fees. Added: what the BAA says on returning or destroying patient data. And 2 smaller additions.' }],
+    log: [{ on: '2026-12-22', say: 'Read again. No study of Freed’s note-taker with practicing clinicians was found. There is one of its phone product. “Without prior notice” is said of the terms, not of the fees. Added: what the BAA says on returning or destroying patient data.' }],
   },
   party: 'Your clinic',
   user: [
     { say: 'Get all necessary consents from patients, including written consent to record visits', at: 'Section 16', href: '#s16' },
     { say: 'Let Freed train its AI on your data if you consent in settings, and on de-identified data without that consent', at: 'Section 7', href: '#data-a' },
-    { say: 'Cover Freed for claims, including over your own negligence', at: 'Section 17', href: '#s17' },
+    { say: 'Cover Freed for outside claims that arise from your breach, misuse, negligence or violation of law or of someone’s rights', at: 'Section 17', href: '#s17' },
   ],
   makes: [
     { say: 'Report a breach of patient data within 10 days', at: 'Schedule A, 2(k)', href: '#a2k' },
@@ -53,7 +53,7 @@ export const FREED: Label = {
             note: 'Whether written consent to record is needed for every visit, or only where a law requires it, is a legal question. The sentence can be read both ways.',
           },
           {
-            id: 's17', title: 'Covers Freed for claims, including over the clinic’s own negligence', at: 'Section 17',
+            id: 's17', title: 'Covers Freed for outside claims that arise from the clinic’s breach, misuse, negligence or violation of law or of someone’s rights', at: 'Section 17',
             words: ['You will ', { mark: 'indemnify, defend, and hold Freed' }, { cut: ', its affiliates, and our and their respective shareholders, members, officers, directors, employees, agents, and representatives (collectively, “Freed Indemnitees”)', gap: ' …' }, ' harmless from and against any and all damages, liabilities, losses, costs, and expenses', { cut: ', including reasonable attorney’s fees (collectively, “Losses”) incurred by any Freed Indemnitee', gap: ' …' }, ' in connection with a ', { mark: 'third-party claim' }, ', action, or proceeding', { cut: ' (each, a “Claim”)', gap: ' …' }, ' arising from your or your Authorized User’s (i) breach of this Agreement', { cut: ', including but not limited to, any breach of your representations and warranties', gap: ' …' }, '; (ii) misuse of the Platform, the Output, and/or the Content; (iii) ', { mark: 'negligence' }, ', gross negligence, willful misconduct, fraud, misrepresentation or violation of law; or (iv) violation of any third-party right', { cut: ', including without limitation any copyright, trademark, property, or privacy right', gap: ' …' }, '; provided, however, that the foregoing obligations shall be subject to our: (i) ', { mark: 'promptly notifying you' }, ' of the Claim; (ii) providing you, at your expense, with reasonable cooperation in the defense of the Claim; and (iii) providing you with ', { mark: 'sole control over the defense' }, ' and negotiations for a settlement or compromise.'],
             note: 'The terms set no limit on this duty.',
           },

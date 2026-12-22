@@ -8,7 +8,7 @@ The site is served by Cloudflare. `wrangler.jsonc` is the whole configuration, a
 
 - the files in `dist/` are served as they are;
 - one address, `clinx.org`, and no spare or preview addresses;
-- one program, `worker/index.ts`, which runs only for paths under `/api/`, for `/mcp` and for `/give`, and for an address with no file, which it answers with the "Page not found" page and asks the browser not to keep.
+- one program, `worker/index.ts`, which runs only for paths under `/api/`, for `/mcp` and for `/give`, and for an address with no file: it sends a few, such as `/ai/labels/`, on to the page that holds what they name, answers the rest with the "Page not found" page, and asks the browser not to keep either answer.
 
 The security headers come from `public/_headers`, which the build copies into `dist/`. The page security policy is also repeated in a tag on every page, so it holds on any host.
 

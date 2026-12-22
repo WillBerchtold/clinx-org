@@ -7,7 +7,8 @@ import { MEDICARE_DATA, MEDICARE_DOWNLOADS, costReportSource, medicareFile } fro
 import { AREAS_PATH, AREAS_DOWNLOADS, day as areasDay, getIndex, num, rawFile as areasFile, stateCodes, SERIES, SERIES_INFO } from './hc-areas';
 import { GRANTS_DATA, GRANTS_NAME, GRANTS_PATH, GRANT_FILES, bigDollars, grantFile, grantYears, grantsDay } from './hc-grants';
 import { FUNDING_FEED, FUNDING_HOME, DOWNLOADS as FUNDING_DOWNLOADS, ahead, dayText, downloadPath, fundingFile, getFunding } from './hc-funding';
-import { DATA_PATH, DOWNLOADS as RECORDS_DOWNLOADS, RECORDS_PATH, headerRows, listRows, placesWords, rawFile as recordsFile, recordsSource, refreshDay } from './hc-records';
+import { WORK_RULE_DATA, WORK_RULE_DOWNLOADS, WORK_RULE_PATH, fileDay, ruleStatus, workRuleFile } from './hc-work-rule';
+import { DATA_PATH, DOWNLOADS as RECORDS_DOWNLOADS, RECORDS_PATH, formatDay, headerRows, listRows, placesWords, rawFile as recordsFile, recordsSource, refreshDay } from './hc-records';
 
 export { HC_HOME, HC_NAME } from './site';
 
@@ -32,9 +33,11 @@ export interface HcFile {
   href: string;
   what: string;
   text: string;
+  /** The day of this file, as shown, where the files of its group do not share one. */
+  date?: string;
 }
 export interface HcFileGroup {
-  id: 'records' | 'grants' | 'funding' | 'areas' | 'medicare';
+  id: 'records' | 'grants' | 'funding' | 'areas' | 'medicare' | 'workrule';
   title: string;
   page: string;
   day: string;
@@ -178,6 +181,14 @@ export function fileGroups(): HcFileGroup[] {
       day: `CMS’s cost report file retrieved on ${costReportSource().day}`,
       files: MEDICARE_DOWNLOADS.map((d) => ({ name: d.name, href: `${MEDICARE_DATA}${d.name}`, what: d.what, text: medicareFile(d.name) })),
       note: 'Cost reports are held for Rhode Island and Massachusetts so far. Each Rhode Island and Massachusetts health center’s page lists its own.',
+    },
+    {
+      id: 'workrule',
+      title: 'Medicaid’s work rule',
+      page: WORK_RULE_PATH,
+      day: `Where each state stands was checked on ${formatDay(ruleStatus().checked)}`,
+      files: WORK_RULE_DOWNLOADS.map((d) => ({ name: d.name, href: `${WORK_RULE_DATA}${d.name}`, what: d.what, text: workRuleFile(d.name), date: formatDay(fileDay(d.name)) })),
+      note: 'The numbers are as the health centers reported them to HRSA; the totals and shares are ClinX’s. Where each state stands is from KFF’s tracker and the states’ own pages.',
     },
   ];
 }

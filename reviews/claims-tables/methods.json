@@ -920,9 +920,9 @@
     {
       "id": "C130",
       "page": "/methods/",
-      "text": "A published value is printed as the agency published it, except where a page says otherwise. If ClinX calculates a number, the page says it was calculated by ClinX. Every page states the day of the file it shows and links to the agency's own file or page. A count is a count of rows in the agency's file on that day. ClinX does not rank health centers, areas or states. Their lists open in A to Z order or by date, and a reader can sort some of them.",
-      "source": "src/lib/hc-records.ts, src/lib/hc-funding.ts, src/lib/hc-areas.ts, src/lib/hc-medicare.ts and the health centers build programs",
-      "check": "How the health centers files are read and kept, as the build code and its data files do it. The exception: a Medicaid field is a short reading of the state’s words, and the grants pages print a dash as No entry and write out an amount given as 1e+05; each page says so."
+      "text": "A published value is printed as the agency published it, except where a page says otherwise. If ClinX calculates a number, the page says it was calculated by ClinX. Every page states the day of the file it shows and links to the agency's own file or page. A count is a count of rows in the agency's file on that day, except where a page says it adds up the health centers' own figures. ClinX does not rank health centers, areas or states. Their lists open in A to Z order or by date, and a reader can sort some of them.",
+      "source": "src/lib/hc-records.ts, src/lib/hc-funding.ts, src/lib/hc-areas.ts, src/lib/hc-medicare.ts, src/lib/hc-grants.ts, src/lib/hc-work-rule.ts and the health centers build programs",
+      "check": "How the health centers files are read and kept, as the build code and its data files do it. The exception: a Medicaid field is a short reading of the state’s words, and the grants pages print a dash as No entry and write out an amount given as 1e+05; each page says so. The grants and work rule pages add up the health centers’ own figures, and mark each sum as calculated by ClinX."
     },
     {
       "id": "C131",
@@ -1133,6 +1133,20 @@
       "text": "Anyone can report a mistake through the contact form",
       "source": "src/pages/ai/index.astro; src/pages/ai/who-pays/index.astro",
       "check": "Both pages link to the contact page for a mistake. The sentence ends in the link."
+    },
+    {
+      "id": "C164",
+      "page": "/methods/",
+      "text": "The work rule pages take one line from each health center's latest report: patients aged 18 or older whose main insurance was Medicaid (Table 4, line 8, column b). ClinX adds the lines up by state and works out each share of all patients. A line a health center left empty is shown as no entry, and is in no total. A test counts every total a second time from other lines of the same reports.",
+      "source": "src/lib/hc-work-rule.ts; tests/hc-work-rule.test.ts",
+      "check": "The loader reads T4_L8_Cb and T3b_L8_Cd; the test adds lines 8a and 8b, and takes the other insurance lines from line 12."
+    },
+    {
+      "id": "C165",
+      "page": "/methods/",
+      "text": "Where each state stands is kept in one small file with the day it was checked. The choice on the federal pause comes from the state's own page where that page says it, and otherwise from KFF's tracker; each state's page says which. Any words quoted from a state are copied from its page. When the check is more than 7 days old, the pages say how old it is.",
+      "source": "src/data/health-centers/work-rule/status.json; src/lib/hc-work-rule.ts (saidBy, ageSentence, CHECK_DAYS)",
+      "check": "said_by is state, tracker or rule on every row; the age sentence is tested at 7 and 8 days."
     },
     {
       "id": "C163",

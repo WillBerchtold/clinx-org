@@ -8,6 +8,7 @@ import { GRANTS_PATH, bigDollars, grantYears } from '../src/lib/hc-grants';
 import { FUNDING_HOME, ahead, getFunding, paragraphs } from '../src/lib/hc-funding';
 import { fileGroups, partCards, partDays } from '../src/lib/hc-hub';
 import { RECORDS_PATH, listRows, recordsSource } from '../src/lib/hc-records';
+import { WORK_RULE_PATH } from '../src/lib/hc-work-rule';
 import { HC_HOME, HC_NAME } from '../src/lib/site';
 import { NAV, type NavGroup } from '../src/lib/nav';
 import hubPage from '../src/pages/health-centers/index.astro?raw';
@@ -69,7 +70,7 @@ describe('the front page numbers', () => {
   it('list every download with its address and its text, and the addresses are unique and lower case', () => {
     const hrefs = fileGroups().flatMap((g) => g.files.map((f) => f.href));
     expect(new Set(hrefs).size).toBe(hrefs.length);
-    expect(hrefs.length).toBe(3 + 3 + 6 + 5 + 6);
+    expect(hrefs.length).toBe(3 + 3 + 6 + 5 + 6 + 3);
     for (const h of hrefs) expect(h).toMatch(/^\/data\/health-centers\/[a-z]+\/[a-z-]+\.(csv|json)$/);
     for (const g of fileGroups()) for (const f of g.files) expect(f.text.length).toBeGreaterThan(10);
   });
@@ -88,7 +89,7 @@ describe('the menu', () => {
     expect(labels.indexOf('AI in Healthcare')).toBe(0);
     expect(labels.indexOf('340B')).toBe(1);
     expect(labels.indexOf(HC_NAME)).toBe(2);
-    expect(group!.items.map((i) => i.href)).toEqual([RECORDS_PATH, GRANTS_PATH, FUNDING_HOME, AREAS_PATH, `${HC_HOME}medicare-medicaid/`]);
+    expect(group!.items.map((i) => i.href)).toEqual([RECORDS_PATH, GRANTS_PATH, FUNDING_HOME, AREAS_PATH, `${HC_HOME}medicare-medicaid/`, WORK_RULE_PATH]);
     expect(group!.home).toBe(HC_HOME);
     for (const item of group!.items) expect(item.note!.length).toBeGreaterThan(10);
   });
@@ -220,6 +221,13 @@ describe('the allowance in check-dist for the agencies\' own words', () => {
     const page = '/health-centers/federal-grants/pa/index.html';
     for (const name of recordsNames(root)) expect(BANNED.test(withoutPrintedHcWords(page, `<td>${name} </td>`, words)), name).toBe(false);
     for (const own of ['The highest grant is shown first.', 'the top state', RECORDS_TITLES[1]!]) expect(BANNED.test(withoutPrintedHcWords(page, own, words)), own).toBe(true);
+  });
+
+  it('lets the same names through on the work rule pages, and none of HRSA’s titles', () => {
+    const [name] = recordsNames(root) as [string];
+    expect(BANNED.test(withoutPrintedHcWords('/health-centers/work-rule/pa/index.html', `<td>${name} </td>`, words))).toBe(false);
+    expect(BANNED.test(withoutPrintedHcWords('/health-centers/work-rule/pa/index.html', 'the top state', words))).toBe(true);
+    for (const title of RECORDS_TITLES) expect(BANNED.test(withoutPrintedHcWords('/health-centers/work-rule/index.html', title, words))).toBe(true);
   });
 
   it('still holds the site\'s own words on a records page to the rule', () => {

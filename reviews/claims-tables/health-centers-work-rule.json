@@ -1,0 +1,193 @@
+{
+  "template": "health-centers/work-rule/index",
+  "covers": [
+    "/health-centers/work-rule/"
+  ],
+  "pages": [
+    "/health-centers/work-rule/"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "page": "/health-centers/work-rule/",
+      "text": "Under a 2025 law, many adults have to show work, school or service to get Medicaid or keep it. When that can start to cost them their coverage depends on the state.",
+      "source": "Public Law 119-21, section 71119 (Congress), https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm; Letter to state Medicaid directors, SMD 26-006 (CMS), https://www.medicaid.gov/Federal-Policy-Guidance/Downloads/smd26006.pdf",
+      "check": "Section 71119 makes showing 80 hours of work, service or a work program, half-time school or the income equivalent a condition of Medicaid for adults covered through the expansion. The letter lets a state hold off on denials and disenrollments through 30 June 2027, so the day differs by state (status.json)."
+    },
+    {
+      "id": "C2",
+      "page": "/health-centers/work-rule/",
+      "text": "adults on Medicaid were patients at health centers in 2025 in the 40 states and the District of Columbia where the rule applies broadly. That is the outer edge of who could be asked for proof. It is not a forecast of who loses coverage: many are excluded, and CMS expects most of the rest to meet the rule.",
+      "source": "src/data/health-centers/records/centers/*.json, field T4_L8_Cb (HRSA UDS Table 4, line 8, column b), added in src/lib/hc-work-rule.ts; src/data/health-centers/work-rule/status.json (which states); Interim final rule, 91 FR 33348 (CMS), https://www.govinfo.gov/content/pkg/FR-2026-06-03/pdf/2026-11094.pdf",
+      "check": "Figure 7,783,059: the 41 places in groups no_pause, pause and delay, counted again from the raw center files by lines 8a and 8b and by what the other insurance lines leave (tests/hc-work-rule.test.ts). \"Many are excluded\" and \"most of the rest\": the rule estimates 26 percent excluded or in hardship, and that 12 percent of the rest would not meet it (91 FR 33457 to 33461).",
+      "live": true
+    },
+    {
+      "id": "C3",
+      "page": "/health-centers/work-rule/",
+      "text": "of work, school or community service in a month is what the rule asks for, or $580.00 of income. Parents of a child 13 or younger, people who are pregnant or medically frail, and others do not have to show it.",
+      "source": "42 CFR 435.550 to 435.563 (eCFR), https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-C/part-435/subpart-F",
+      "check": "435.552 (80 hours, or income of 80 times the federal minimum wage of $7.25, which is $580) and 435.554 (parents and caregivers of a child 13 or younger, pregnancy, medical frailty and the others). Read whole on 21 December 2026."
+    },
+    {
+      "id": "C4",
+      "page": "/health-centers/work-rule/",
+      "text": "of those patients are in the 11 states not using the federal pause. Iowa, Montana and Nebraska have started; the other 8 start on 1 January 2027.",
+      "source": "src/data/health-centers/records/centers/*.json, field T4_L8_Cb (HRSA UDS Table 4, line 8, column b), added in src/lib/hc-work-rule.ts; src/data/health-centers/work-rule/status.json",
+      "check": "Figure 678,804: AR, ID, IN, IA, MO, MT, NE, ND, OK, SD and UT, counted again from the raw center files. Iowa 1 December 2026, Montana October 2026 and Nebraska 1 May 2026 are each state’s own dates, linked in by-state.csv. The sentence changes with the day.",
+      "live": true
+    },
+    {
+      "id": "C5",
+      "page": "/health-centers/work-rule/",
+      "text": "are in the 29 states and the District of Columbia that put off ending anyone’s Medicaid over the rule through 30 June 2027.",
+      "source": "src/data/health-centers/records/centers/*.json, field T4_L8_Cb (HRSA UDS Table 4, line 8, column b), added in src/lib/hc-work-rule.ts; src/data/health-centers/work-rule/status.json",
+      "check": "Figure 7,104,255: the states and D.C. in groups pause and delay, counted again; it is also 7,783,059 less 678,804. Alaska is the one state in group delay: it holds approval to start later, so nobody’s coverage ends over the rule there before the same day.",
+      "live": true
+    },
+    {
+      "id": "C6",
+      "page": "/health-centers/work-rule/",
+      "text": "Checked on 21 December 2026 against KFF’s tracker and the states’ own pages. For Arizona, California, Colorado, the District of Columbia, Hawaii, Kentucky, Nevada, New Hampshire, Ohio and West Virginia, the pause is from KFF: the state’s own page did not mention it, said it was not settled, or could not be opened.",
+      "source": "src/data/health-centers/work-rule/status.json, said_by and note for each state; Medicaid work requirements tracker (KFF), https://www.kff.org/medicaid/medicaid-work-requirements-tracker-overview/",
+      "check": "The ten are the rows in group pause with said_by \"tracker\". Each one’s own page says which of the three reasons it was. The other pausing states are quoted in their own words on their pages.",
+      "live": true
+    },
+    {
+      "id": "C7",
+      "page": "/health-centers/work-rule/",
+      "text": "Where the rule applies, it covers people aged 19 to 64 who get Medicaid because their income is low, through the 2010 expansion or a waiver program like it. Someone who has Medicare, or who qualifies for Medicaid another way, is not covered by it.",
+      "source": "42 CFR 435.550 to 435.563 (eCFR), https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-C/part-435/subpart-F, 435.551; Public Law 119-21, section 71119 (Congress), https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm",
+      "check": "The definition of an applicable individual: the adult group at 435.119, or a section 1115 demonstration with minimum essential coverage, aged 19 to 64, not pregnant, not entitled to Medicare and not otherwise eligible."
+    },
+    {
+      "id": "C8",
+      "page": "/health-centers/work-rule/",
+      "text": "A person meets it with any one of these, for at least one month before applying and at least one month between renewals. A state can ask for more months.",
+      "source": "42 CFR 435.550 to 435.563 (eCFR), https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-C/part-435/subpart-F, 435.556",
+      "check": "One to three consecutive months before the month of application, as the state chooses; one or more months between renewals."
+    },
+    {
+      "id": "C9",
+      "page": "/health-centers/work-rule/",
+      "text": "Income of $580.00 or more in the month, which is 80 hours at the federal minimum wage. Seasonal workers can average six months.",
+      "source": "42 CFR 435.550 to 435.563 (eCFR), https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-C/part-435/subpart-F, 435.552",
+      "check": "80 x $7.25 = $580. Seasonal workers: average monthly income over the preceding six months."
+    },
+    {
+      "id": "C10",
+      "page": "/health-centers/work-rule/",
+      "text": "Parents, guardians and family caregivers of a child 13 or younger, or of a person with a disability",
+      "source": "42 CFR 435.550 to 435.563 (eCFR), https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-C/part-435/subpart-F, 435.554",
+      "check": "This row stands for the whole list of nine: each line was read against the exclusions in 435.554 (and 435.553 for the three months after release)."
+    },
+    {
+      "id": "C11",
+      "page": "/health-centers/work-rule/",
+      "text": "American Indians and Alaska Natives",
+      "source": "Bulletin on American Indians and Alaska Natives (CMS), https://www.medicaid.gov/federal-policy-guidance/downloads/cib12182026.pdf",
+      "check": "The bulletin and 435.554 name American Indians, Alaska Natives and others eligible for the Indian Health Service as excluded."
+    },
+    {
+      "id": "C12",
+      "page": "/health-centers/work-rule/",
+      "text": "CMS’s own estimate is that 26 percent of the people it covers fall under one of the larger exclusions or a short-term hardship. Of the rest, it expects 12 percent not to meet the rule. It expects another 7 percent of the people who do meet it, or are excused, to lose coverage over paperwork. Those shares are for everyone in the Medicaid expansion, not for health center patients.",
+      "source": "Interim final rule, 91 FR 33348 (CMS), https://www.govinfo.gov/content/pkg/FR-2026-06-03/pdf/2026-11094.pdf",
+      "check": "91 FR 33457 to 33461: 26 percent excluded or in hardship, 74 percent to show or be deemed; 12 percent of those not meeting it; 7 percent net loss for procedural reasons. The estimate is for the adult group, made before the pause."
+    },
+    {
+      "id": "C13",
+      "page": "/health-centers/work-rule/",
+      "text": "On 29 October 2026 a federal court set aside part of the rule, and CMS says states need not carry that part out.",
+      "source": "Letter to state Medicaid directors, SMD 26-006 (CMS), https://www.medicaid.gov/Federal-Policy-Guidance/Downloads/smd26006.pdf",
+      "check": "The letter names Massachusetts v. Oz (D. Mass.) and tells states about the vacated part."
+    },
+    {
+      "id": "C14",
+      "page": "/health-centers/work-rule/",
+      "text": "In a state that uses it, a person who has not shown they meet the rule is not refused or dropped for that reason, through 30 June 2027.",
+      "source": "Letter to state Medicaid directors, SMD 26-006 (CMS), https://www.medicaid.gov/Federal-Policy-Guidance/Downloads/smd26006.pdf",
+      "check": "The letter: electing states may suspend denials and disenrollments for not demonstrating compliance, through June 30, 2027. The sentence is quoted under it."
+    },
+    {
+      "id": "C15",
+      "page": "/health-centers/work-rule/",
+      "text": "The rule itself still starts. The state still has to check each person, and can still end coverage for another reason, such as income. CMS approves each state’s pause as part of a plan, and a state may stop before the last day. Alaska is different: it has approval to start the rule later.",
+      "source": "Letter to state Medicaid directors, SMD 26-006 (CMS), https://www.medicaid.gov/Federal-Policy-Guidance/Downloads/smd26006.pdf; https://health.alaska.gov/en/education/stay-covered-by-medicaid/",
+      "check": "The letter’s conditions on the option; Alaska’s Department of Health, quoted on the Alaska page.",
+      "live": true
+    },
+    {
+      "id": "C16",
+      "page": "/health-centers/work-rule/",
+      "text": "It is every patient aged 18 or older whose main medical insurance was Medicaid in 2025, as each health center reported it to HRSA (Table 4, line 8, column b). HRSA’s form does not say who came in through the expansion, so nobody can be taken out.",
+      "source": "src/data/health-centers/records/lines.csv (Table 4, line 8 \"Total Medicaid (Line 8a + 8b)\", column b \"18 and older\")",
+      "check": "HRSA’s own titles for the line and column; the form splits line 8 into 8a (Medicaid) and 8b (CHIP Medicaid) only."
+    },
+    {
+      "id": "C17",
+      "page": "/health-centers/work-rule/",
+      "text": "People with both Medicare and Medicaid are filed under Medicare. The rule does not cover them.",
+      "source": "src/data/health-centers/records/lines.csv (Table 4, lines 9 and 9a); 42 CFR 435.551",
+      "check": "Line 9a, dually eligible (Medicare and Medicaid), is a part of line 9, Medicare. A person entitled to Medicare is not an applicable individual."
+    },
+    {
+      "id": "C18",
+      "page": "/health-centers/work-rule/",
+      "text": "HRSA’s file is of health centers with a federal grant. Look-alikes, which have none, report separately and are not here.",
+      "source": "src/data/health-centers/records/SOURCE.json (HRSA’s awardee workbook)",
+      "check": "The workbook is HRSA’s for awardees; HRSA publishes look-alikes in another file, which ClinX does not hold."
+    },
+    {
+      "id": "C19",
+      "page": "/health-centers/work-rule/",
+      "text": "5 of the 1,356 health centers left the line empty; they are shown as No entry and are in no total.",
+      "source": "src/data/health-centers/records/centers/*.json, field T4_L8_Cb (HRSA UDS Table 4, line 8, column b), added in src/lib/hc-work-rule.ts",
+      "check": "Counted again: 1,356 rows for 2025; five with HRSA’s \"-\" on the line (SC 1, IA 1, FM 3)."
+    },
+    {
+      "id": "C20",
+      "page": "/health-centers/work-rule/",
+      "text": "In Georgia, Tennessee and Wisconsin, where the rule reaches only a waiver program, health centers had 204,336 adult Medicaid patients. HRSA’s file does not say how many of them are in the program, so they are not in the total at the head of this page.",
+      "source": "src/data/health-centers/records/centers/*.json, field T4_L8_Cb (HRSA UDS Table 4, line 8, column b), added in src/lib/hc-work-rule.ts; src/data/health-centers/work-rule/status.json; Fact sheet on the rule (CMS), https://www.cms.gov/newsroom/fact-sheets/medicaid-community-engagement-requirement-certain-individuals-interim-final-rule-comment-period-cms",
+      "check": "Counted again: GA 63,813, TN 61,403, WI 79,120, together 204,336.",
+      "live": true
+    },
+    {
+      "id": "C21",
+      "page": "/health-centers/work-rule/",
+      "text": "Each line adds up only the health centers that reported a number on it in every year shown, and HRSA’s wording of each line is the same in every year. ClinX calculates no change between the years.",
+      "source": "src/lib/hc-work-rule.ts adultsByInsurance(); lines.csv titles for 2023, 2024 and 2025",
+      "check": "The build stops if a year words one of the three lines differently. The sums and the number of health centers are counted again in tests/hc-work-rule.test.ts."
+    },
+    {
+      "id": "C22",
+      "page": "/health-centers/work-rule/",
+      "text": "ClinX makes no forecast. These two are the ones it opened and read, and both were made before the federal pause.",
+      "source": "Interim final rule, 91 FR 33348 (CMS), https://www.govinfo.gov/content/pkg/FR-2026-06-03/pdf/2026-11094.pdf; Estimate of health center patients who could lose Medicaid (Commonwealth Fund), https://www.commonwealthfund.org/blog/2025/community-health-center-patients-medicaid-coverage-work-requirements; Letter to state Medicaid directors, SMD 26-006 (CMS), https://www.medicaid.gov/Federal-Policy-Guidance/Downloads/smd26006.pdf",
+      "check": "Dates: 30 May 2025 and 3 June 2026, both before the letter of 13 November 2026."
+    },
+    {
+      "id": "C23",
+      "page": "/health-centers/work-rule/",
+      "text": "2.3 million fewer people enrolled in fiscal year 2027, then 3.1 to 3.3 million fewer in the years after",
+      "source": "Interim final rule, 91 FR 33348 (CMS), https://www.govinfo.gov/content/pkg/FR-2026-06-03/pdf/2026-11094.pdf",
+      "check": "91 FR 33461, the enrollment effect by fiscal year."
+    },
+    {
+      "id": "C24",
+      "page": "/health-centers/work-rule/",
+      "text": "Nearly 2.8 million to nearly 5.6 million could lose coverage over five years, depending on how much proof a state finds on its own",
+      "source": "Estimate of health center patients who could lose Medicaid (Commonwealth Fund), https://www.commonwealthfund.org/blog/2025/community-health-center-patients-medicaid-coverage-work-requirements",
+      "check": "The post’s two scenarios, for adult health center patients, from 2023 UDS counts and the House bill of May 2025."
+    },
+    {
+      "id": "C25",
+      "page": "/health-centers/work-rule/",
+      "text": "Two lists of the states using the pause differ by one: KFF had 32 with the District of Columbia on 21 December 2026, HFMA 31 on 16 December 2026. KFF’s list takes in Alaska, whose own site says it has federal approval to start later, so this page lists it apart. Both lists take in Georgia and Wisconsin, listed here under waiver programs.",
+      "source": "Medicaid work requirements tracker (KFF), https://www.kff.org/medicaid/medicaid-work-requirements-tracker-overview/; List of states using the pause (HFMA), https://www.hfma.org/payment-reimbursement-and-managed-care/medicaid-work-requirements-state-decisions-2027/; src/data/health-centers/work-rule/status.json",
+      "check": "29 in group pause, with Georgia, Wisconsin and Alaska, is KFF’s 32; without Alaska it is HFMA’s 31.",
+      "live": true
+    }
+  ]
+}

@@ -181,7 +181,7 @@ export function datasetNode(data: Dataset, extraFiles: readonly ExtraFile[] = []
 
 /** One group of the health centers files, as the Data page lists it. */
 export interface HcDatasetGroup {
-  id: 'records' | 'grants' | 'funding' | 'areas' | 'medicare';
+  id: 'records' | 'grants' | 'funding' | 'areas' | 'medicare' | 'workrule';
   files: readonly { name: string; href: string; what: string; sha256?: string }[];
 }
 
@@ -237,11 +237,21 @@ const HC_DATASETS: Record<HcDatasetGroup['id'], { name: string; alternateName: s
       'Each number keeps its worksheet, line and column.',
     keywords: ['federally qualified health center', 'FQHC PPS', 'Medicare', 'cost report', 'CMS-224-14', 'HCRIS', 'CMS'],
   },
+  workrule: {
+    name: 'Medicaid’s work rule and health center patients',
+    alternateName: 'ClinX health centers: the work rule',
+    description:
+      'How many adult Medicaid patients each federally funded health center reported to HRSA for its latest year, with all its patients and the share. ' +
+      'With it, one row for each state and territory: where Medicaid’s work rule stands there, from when it can end a person’s coverage, who says so, the day that was checked, and the totals of its health centers. ' +
+      'And adult patients by main insurance, year by year, for the same health centers. ' +
+      'The numbers are as reported to HRSA; the totals and shares are ClinX’s.',
+    keywords: ['Medicaid', 'work requirements', 'community engagement', 'health center', 'Uniform Data System', 'HRSA', 'CMS'],
+  },
 };
 
 /**
  * The health centers files, in the form dataset search engines read: one dataset for each part
- * (the records, the grants, the funding calendar, the shortage areas, Medicare). The files are the ones the Data page
+ * (the records, the grants, the funding calendar, the shortage areas, Medicare, the work rule). The files are the ones the Data page
  * lists, so a file added there is added here. The years are given for the records only, because
  * only the records say which years they hold. No size and no date is stated that the files do not state.
  */

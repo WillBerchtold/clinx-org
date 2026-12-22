@@ -91,6 +91,13 @@ describe('the scripts and the styles', () => {
   it('lets the mark on a head stop, and nothing on every page move without end', () => {
     for (const name of ['styles/layout.css', 'styles/kit.css']) expect(source(name), name).not.toMatch(/animation[^;]*\binfinite\b/);
   });
+  it('lets the keyboard into the registry tables that scroll', () => {
+    const page = source('pages/registry/index.astro');
+    for (const box of ['rx-mail', 'rx-pairs']) {
+      expect(page).toMatch(new RegExp(`<div class="${box}" role="region" aria-labelledby="${box}-cap" tabindex="0">`));
+      expect(page).toMatch(new RegExp(`<caption[^>]* id="${box}-cap">`));
+    }
+  });
   it('keeps what is chosen in sight in high contrast', () => {
     const css = source('styles/layout.css');
     const block = css.slice(css.indexOf('@media (forced-colors: active)'));

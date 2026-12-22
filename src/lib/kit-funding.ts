@@ -71,6 +71,19 @@ export function standingSentence(o: Opportunity, data: FundingData, today: strin
   return `A forecast in HRSA’s file of ${file}, not yet posted there. ${by}`;
 }
 
+/**
+ * The days a posted notice gives to apply: from the day it was posted to the day applications are due, as both stand in
+ * the file. A forecast has none, since both of its days are estimates, and nor has a record whose days are out of order.
+ */
+export function daysToApply(o: Opportunity): number | undefined {
+  const [posted, due] = [o.dates['notice_posted'], o.dates['application_due']];
+  if (o.status !== 'posted' || !posted || !due) return undefined;
+  const days = (Date.parse(`${due.date}T00:00:00Z`) - Date.parse(`${posted.date}T00:00:00Z`)) / 86_400_000;
+  return days >= 0 ? days : undefined;
+}
+/** "30 days", "1 day". */
+export const daysText = (n: number): string => `${n} ${n === 1 ? 'day' : 'days'}`;
+
 /** A day as a number, so a table sorts by the calendar and not by the words: 2027-03-09 -> 20270309. */
 export const dayValue = (iso: string): number => Number(iso.replaceAll('-', ''));
 
@@ -88,9 +101,10 @@ function opportunityCell(o: Opportunity, note: string): Cell {
 export function postedRows(list: readonly Opportunity[], from: string): Record<string, Cell>[] {
   return list.map((o) => {
     const posted = o.dates['notice_posted'];
+    const days = daysToApply(o);
     return {
       name: opportunityCell(o, posted ? `Posted ${dayText(posted.date)}` : ''),
-      due: dayCell(dueOf(o)?.stamp.date, 'Not given', { tag: STANDING_TAGS[standingOf(o, from)] }),
+      due: dayCell(dueOf(o)?.stamp.date, 'Not given', { tag: STANDING_TAGS[standingOf(o, from)], ...(days === undefined ? {} : { sub: `${daysText(days)} after posting` }) }),
     };
   });
 }

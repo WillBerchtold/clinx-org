@@ -3,7 +3,8 @@
  * The health centers of one state or territory whose Uniform Data System reports ClinX shows
  * (/health-centers/records/<two letters>/).
  *
- * In plain words: that place's health centers, A to Z by name, each leading to its latest report; then the
+ * In plain words: what the place's health centers drew in federal grants in the latest year, added up, and how
+ * many of their cost tables HRSA withholds; its health centers, A to Z by name, each leading to its latest report; then the
  * health centers HRSA's file of each year lists there, each leading to its report for that year; then the
  * map to the other places. Nothing is ranked.
  */
@@ -15,10 +16,14 @@ import KTable from '../kit/KTable.astro';
 import KMore from '../kit/KMore.astro';
 import KMoreList from '../kit/KMoreList.astro';
 import KNoted from '../kit/KNoted.astro';
+import KFacts from '../kit/KFacts.astro';
 import KAtlasMap from '../kit/KAtlasMap.astro';
 import KDownloads from '../kit/KDownloads.astro';
 import KSideNav from '../kit/KSideNav.astro';
 import { DOWNLOADS, RECORDS_PATH, centerPath, centersWord, formatDay, headerRows, listByState, listOfYears, placeInWords, recordsSource, refreshDay, statePath } from '../../lib/hc-records';
+import { GRANTS_DATA, dollars, grantsDay, grantsStatePath } from '../../lib/hc-grants';
+import { stateTotals } from '../../lib/hc-record-parts';
+import { count } from '../../lib/kit';
 import { recordsMapCards, recordsMapKey, recordsMapSvg } from '../../lib/hc-records-map';
 import { bookLabel, centersFile, coverageFile } from '../../lib/kit-records';
 import { HC_HOME, HC_NAME, numberWordCap } from '../../lib/site';
@@ -51,6 +56,8 @@ const earlierSentence =
     : earlierOnly === 1
       ? ` One of them is listed only in the files of earlier years.`
       : ` ${numberWordCap(earlierOnly)} of them are listed only in the files of earlier years.`;
+// The latest year's grants, added up, and how many cost tables HRSA withholds: nothing where the place has one health center.
+const totals = stateTotals(code);
 const yearsWords = (years: readonly number[]): string => (years.length > 2 ? `${Math.min(...years)} to ${Math.max(...years)}` : listOfYears([...years].sort((a, b) => a - b)));
 // A short list needs no filter.
 const withFilter = rows.length >= 12;
@@ -77,6 +84,24 @@ const here = statePath(code);
     updated={dayOf(latest)}
     source={{ href: book.url, label: `HRSA, Uniform Data System workbook for ${latest}`, date: `retrieved ${dayOf(latest)}` }}
   />
+
+  {
+    totals && (
+      <KSection id="totals" title={`Grants and cost tables, ${latest}`}>
+        <KNoted>
+          <KFacts
+            rows={[
+              { label: 'Health center grants drawn', value: `${dollars(totals.drew)}, reported by ${centersWord(totals.centers)}` },
+              { label: 'Cost tables HRSA withholds', value: `${totals.withheld === 0 ? 'None' : count(totals.withheld)} of the ${count(totals.centers)}` },
+            ]}
+          />
+          <Fragment slot="note">
+            ClinX added up HRSA's health center grants: base, COVID-19 and capital (Table 9E, line 1). Other federal grants, such as Ryan White Part C, are on another line and are not in this total. {totals.comparedCenters !== totals.centers && `The grants page compares ${totals.comparedFrom} with ${latest}, so it counts only the ${count(totals.comparedCenters)} that reported in both. `}<a href={grantsStatePath(code)}>Each health center's grants</a>. <a href={`${RECORDS_PATH}#cost`}>What a withheld cost table means</a>. Sources: <a href={`${GRANTS_DATA}centers.csv`}>Reports to HRSA, by health center (centers.csv)</a>, copied {grantsDay()}, and <a href={book.url}>HRSA's {latest} workbook</a>.
+          </Fragment>
+        </KNoted>
+      </KSection>
+    )
+  }
 
   <KSection id="list" title={one ? 'The health center' : 'The health centers'} point={`A name is as the latest file that lists the health center gives it, and opens its latest report.${earlierSentence}`}>
     <div class="k-block">
@@ -140,6 +165,7 @@ const here = statePath(code);
       {
         label: 'On this page',
         links: [
+          ...(totals ? [{ href: '#totals', label: `Grants and cost tables, ${latest}` }] : []),
           { href: '#list', label: one ? 'The health center' : 'The health centers' },
           { href: '#years', label: 'By report year' },
           { href: '#places', label: 'Other states and territories' },

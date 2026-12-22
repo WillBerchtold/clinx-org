@@ -9,7 +9,7 @@
  */
 import grantsCsv from '../data/ohio-health-centers/grants.csv?raw';
 import { parseCsv } from './csv';
-import { formatDate } from './data';
+import { formatDate, type WorkbookView } from './data';
 import { toCsv } from './drug-groups';
 import { formatDay, headerRows, centerPath, linesOf, recordsSource, reportedValue, type HeaderRow } from './hc-records';
 import type { Source } from './kit';
@@ -143,6 +143,11 @@ export function ohioGrants(): { centers: Center[]; notJoined: NotJoined[]; noWor
   cached = { centers, notJoined, noWorkbook };
   return cached;
 }
+
+/** The workbook page of the health center with this key, where the two share a grant number. For the link on its record. */
+export const workbookOf = (key: string): WorkbookView | undefined => ohioGrants().centers.find((c) => c.report.key === key)?.filer.view;
+/** The other way: the report to HRSA with the grant number of a filing's 340B ID, or nothing where none was joined. */
+export const reportFor = (filingId: string): HeaderRow | undefined => ohioGrants().centers.find((c) => c.filer.id === filingId)?.report;
 
 /** Whose ID it is, for a filer that HRSA's list places in another state: the name in the list, the city and the state. */
 export function listedElsewhere(filingId: string): { name: string; city: string; state: string } | undefined {

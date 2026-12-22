@@ -22,9 +22,8 @@ import {
   FUNDING_HOME, countText, dayText, downloadPath, fromDay, getFunding, isWebAddress, moneyText, opportunityDates, opportunityPath, paragraphs, programListingNumbers, statusLabel,
   type Opportunity,
 } from '../../../../lib/hc-funding';
-import { DAY_PASSED, ESTIMATED, FIRM, FIRM_MEANS, STANDING_TAGS, dueOf, openMeans, standingOf, standingSentence } from '../../../../lib/kit-funding';
-import { AREAS_PATH } from '../../../../lib/hc-areas';
-import { RECORDS_PATH } from '../../../../lib/hc-records';
+import { DAY_PASSED, ESTIMATED, FIRM, FIRM_MEANS, STANDING_TAGS, daysText, daysToApply, dueOf, openMeans, standingOf, standingSentence } from '../../../../lib/kit-funding';
+import { hcNeighbors } from '../../../../lib/hc-neighbors';
 import { HC_HOME, HC_NAME } from '../../../../lib/site';
 
 export function getStaticPaths() {
@@ -60,9 +59,11 @@ const anyFirm = dates.some((d) => !d.estimated);
 const midnight = due?.stamp.asPublished.includes('12:00:00 AM') ? ' The 12:00:00 AM under As published is how the record stores a day. It is not the hour applications are due.' : '';
 const gone = (iso: string): string => (iso < from ? `. ${DAY_PASSED}` : '');
 const first = forecast ? o.dates['forecast_posted'] : o.dates['notice_posted'];
+const days = daysToApply(o);
 const facts = [
   { label: 'Status', value: first ? `${forecast ? 'Forecast since' : 'Posted'} ${dayText(first.date)}` : statusLabel(o.status), tag: STANDING_TAGS[where] },
   { label: 'Applications due', value: due ? `${dayText(due.stamp.date)}${gone(due.stamp.date)}` : 'Not given', ...(due ? { tag: due.estimated ? ESTIMATED : FIRM } : {}) },
+  ...(days !== undefined ? [{ label: 'Posting to due date', value: `${daysText(days)}, by the dates in the Grants.gov record. The notice itself can set other dates.` }] : []),
   ...(o.applicationDueNote !== '' ? [{ label: 'HRSA’s note on the due date', value: o.applicationDueNote }] : []),
   ...(forecast && o.dates['est_notice_posting'] ? [{ label: 'Notice expected', value: `${dayText(o.dates['est_notice_posting'].date)}${gone(o.dates['est_notice_posting'].date)}`, tag: ESTIMATED }] : []),
 ];
@@ -117,12 +118,7 @@ const side = [
   },
   {
     label: HC_NAME,
-    links: [
-      { href: RECORDS_PATH, label: 'Records' },
-      { href: FUNDING_HOME, label: 'Funding' },
-      { href: AREAS_PATH, label: 'Shortage areas' },
-      { href: `${HC_HOME}medicare-medicaid/`, label: 'Medicare and Medicaid' },
-    ],
+    links: hcNeighbors(''),
   },
 ];
 ---

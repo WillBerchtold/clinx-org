@@ -65,7 +65,8 @@
     "/health-centers/records/ca/",
     "/health-centers/records/ma/",
     "/health-centers/records/fm/",
-    "/health-centers/records/gu/"
+    "/health-centers/records/gu/",
+    "/health-centers/records/nj/"
   ],
   "claims": [
     {
@@ -200,6 +201,48 @@
       "text": "The health centers HRSA's file of each year lists for Guam, named as that file names them. A name opens the report for that year.",
       "source": "src/data/health-centers/records/health-centers.csv, columns year and state",
       "check": "Rows for GU by year: 2021: 1, 2022: 1, 2023: 1, 2024: 1, 2025: 1. Each opens as a list of that length."
+    },
+    {
+      "id": "C20",
+      "page": "/health-centers/records/ca/",
+      "text": "Health center grants drawn $771,588,950, reported by 170 health centers",
+      "source": "src/lib/hc-record-parts.ts stateTotals(); src/data/health-centers/records/centers, 2025, t9e_l1_ca",
+      "check": "Base, COVID-19 and capital grants of every health center HRSA lists there for 2025, added up again line by line in tests/hc-record-parts.test.ts. HRSA withholds no grant cell."
+    },
+    {
+      "id": "C21",
+      "page": "/health-centers/records/ca/",
+      "text": "Cost tables HRSA withholds 110 of the 170",
+      "source": "src/lib/hc-record-parts.ts stateTotals(); src/data/health-centers/records/centers, 2025, Table8A",
+      "check": "Counts reports whose every cost cell is withheld. Each report's own page already says so, and no cost is on this page."
+    },
+    {
+      "id": "C22",
+      "page": "/health-centers/records/ca/",
+      "text": "ClinX added up HRSA's health center grants: base, COVID-19 and capital (Table 9E, line 1). Other federal grants, such as Ryan White Part C, are on another line and are not in this total.",
+      "source": "src/lib/hc-grants.ts totalOf()",
+      "check": "Table 9E, lines 1g, 1q and 1k. Their sum equals line 1 in every report. Other federal grants are line 5: $141,113,971 in California for 2025, beside the total shown."
+    },
+    {
+      "id": "C23",
+      "page": "/health-centers/records/fm/",
+      "text": "Health center grants drawn $3,972,132, reported by 4 health centers",
+      "source": "src/lib/hc-record-parts.ts stateTotals(); src/data/health-centers/records/centers, 2025, t9e_l1_ca",
+      "check": "Base, COVID-19 and capital grants of every health center HRSA lists there for 2025, added up again line by line in tests/hc-record-parts.test.ts. HRSA withholds no grant cell."
+    },
+    {
+      "id": "C24",
+      "page": "/health-centers/records/fm/",
+      "text": "Cost tables HRSA withholds 3 of the 4",
+      "source": "src/lib/hc-record-parts.ts stateTotals(); src/data/health-centers/records/centers, 2025, Table8A",
+      "check": "Counts reports whose every cost cell is withheld. Each report's own page already says so, and no cost is on this page."
+    },
+    {
+      "id": "C25",
+      "page": "/health-centers/records/nj/",
+      "text": "The grants page compares 2022 with 2025, so it counts only the 22 that reported in both.",
+      "source": "src/lib/hc-record-parts.ts stateTotals(); src/data/health-centers/records/health-centers.csv, columns year and state",
+      "check": "New Jersey has 23 health centers in the 2025 file, and 22 of them are in the 2022 file too. The sentence is drawn only where the two counts differ: Alaska, New Jersey and New York."
     }
   ]
 }

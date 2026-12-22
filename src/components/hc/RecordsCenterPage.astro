@@ -3,9 +3,11 @@
  * One health center's report to HRSA for one year (Uniform Data System): the cells HRSA publishes as one
  * cell at a glance, then every table in HRSA's order, the sites, the patients by ZIP code, a note on reading
  * the report, and the source. A value is printed as published and no value is added to another. No report
- * page compares this health center with another or one HRSA year with another; the peers page, linked from the
- * facts, sets it beside the ones like it. For a health center in a state whose Medicare cost reports ClinX
- * holds, the page also lists those reports by fiscal year, as filed.
+ * page compares this health center with another or one HRSA year with another. The page of its latest report also
+ * lists the federal grants of every year held, as amounts and nothing more, from the same cells as the grants pages.
+ * "More on this health center" leads to its other pages; the peers page sets it beside the ones like it. For a
+ * health center in a state whose Medicare cost reports ClinX holds, the page also lists those reports by fiscal
+ * year, as filed.
  */
 import KPage from '../kit/KPage.astro';
 import KHead from '../kit/KHead.astro';
@@ -23,12 +25,10 @@ import KSideNav from '../kit/KSideNav.astro';
 import RecordsTable from './RecordsTable.astro';
 import MedicareCostReports from './MedicareCostReports.astro';
 import { COST_REPORT_STATES } from '../../lib/hc-medicare';
-import { grantsCenterPath } from '../../lib/hc-grants';
-import { CARE_PATH } from '../../lib/hc-care';
-import { SYSTEMS_PATH } from '../../lib/hc-systems';
+import { GRANTS_DATA, amountOf, grantsCenterPath, grantsDay } from '../../lib/hc-grants';
+import { grantStrip, moreOf, whyItEnds } from '../../lib/hc-record-parts';
 import { ZIPS_PATH } from '../../lib/hc-zips';
 import { hashOf } from '../../lib/zip-lookup';
-import { PEERS_NAME, hasPeersPage, peersCenterPath, peersYear } from '../../lib/hc-peers';
 import {
   CLINX_WORDS,
   MARKS,
@@ -80,6 +80,11 @@ const address = [header.street, header.addressLine2 !== '' && header.addressLine
 const renamed = nameSentence(centerKey);
 const missing = yearsMissing(centerKey);
 const notListed = missing.length === 0 ? '' : `HRSA's ${missing.length === 1 ? 'file' : 'files'} for ${listOfYears(missing)} ${missing.length === 1 ? 'does' : 'do'} not list this health center's ID. Its reports here are for ${listOfYears(view.years)}.`;
+
+// ---- Its federal grants, year by year: only on the page of its latest report, so an earlier report stays one year ----
+const grants = grantStrip(centerKey, year);
+const ended = whyItEnds(centerKey);
+const writtenOut = grants.some((y) => y.short.includes('base') || y.short.includes('covid'));
 
 // ---- At a glance: the two tables of patients, and what is said where the total visits are not a figure ----
 const glance = view.glance
@@ -218,10 +223,6 @@ const files = [
         { label: 'Address', value: address },
         { label: 'Health center ID', value: header.key },
         { label: 'Grant number', value: header.grant },
-        { label: 'Care by year', value: 'See care at health centers, year by year', href: CARE_PATH },
-        { label: 'Federal grants', value: 'See its federal grants, year by year', href: grantsCenterPath(centerKey) },
-        { label: 'Record systems', value: 'See the record systems health centers name', href: SYSTEMS_PATH },
-        ...(hasPeersPage(centerKey) ? [{ label: PEERS_NAME, value: `See the health centers like it in ${peersYear()}`, href: peersCenterPath(centerKey) }] : []),
       ]}
     />
     {
@@ -234,11 +235,40 @@ const files = [
     }
   </KSection>
 
+  <KSection id="more" title="More on this health center">
+    <KFacts rows={moreOf(centerKey, year)} />
+  </KSection>
+
   {
     (glance.length > 0 || noVisits !== '') && (
       <KSection id="glance" title="At a glance" {...(glance.length > 0 ? { point: `Figures from the report below, as HRSA published them.${glance.some((g) => g.part.bars) ? " In the first table, a bar's full width is the TOTAL line." : ''}` } : {})}>
         {glance.map((g) => <KTable id={g.id} title={g.heading} columns={g.part.columns} rows={g.part.rows} figures={g.part.bars ? 'long' : undefined} source={tableSource(view, g.table)} />)}
         {noVisits !== '' && <div class="k-prose"><p>{noVisits}</p></div>}
+      </KSection>
+    )
+  }
+
+  {
+    grants.length > 0 && (
+      <KSection id="grants" title="Federal grants by year" point="What the health center told HRSA it drew in each calendar year. COVID-19 grants were one-time, so they have their own column.">
+        <KTable
+          id="grants-table"
+          title={`Federal health center grants ${header.name} reported, by year`}
+          quiet
+          bare
+          columns={[
+            { key: 'year', label: 'Year' },
+            { key: 'base', label: 'Base grant', full: 'Table 9E, line 1g, with the supplements HRSA adds to it' },
+            { key: 'covid', label: 'COVID-19', full: 'Table 9E, line 1q, the COVID-19 total, with the building grants the American Rescue Plan paid for' },
+          ]}
+          rows={grants.map((y) => ({ year: String(y.year), base: amountOf(y, 'base'), covid: amountOf(y, 'covid') }))}
+          source={{ href: `${GRANTS_DATA}centers.csv`, label: 'Reports to HRSA, by health center (centers.csv)', date: `copied ${grantsDay()}` }}
+        />
+        <div class="k-prose">
+          {ended !== '' && <p>{ended}</p>}
+          <p>These are dollars drawn in the year, not awarded. Money awarded in one year can be drawn in a later one. No entry means the health center left the line empty.</p>
+          <p>HRSA's capital grants (line 1k) are in neither column. Building grants that the American Rescue Plan paid for are in the COVID-19 column. Other federal grants, such as Ryan White Part C and the Provider Relief Fund, are on line 5 and are not in this table. <a href={grantsCenterPath(centerKey)}>All its health center grants, with patients and dollars for each patient</a></p>
+        </div>
       </KSection>
     )
   }
@@ -319,9 +349,10 @@ const files = [
     <div class="k-prose">
       <ul>
         <li>The report is the health center's own. It filed these figures with HRSA, and ClinX shows them as HRSA published them.</li>
-        <li>Definitions change between years. A line with the same code can mean something different in another year, so these pages show HRSA's years one at a time and calculate no change.</li>
+        <li>Definitions change between years. A line with the same code can mean something different in another year, so these pages show HRSA's years one at a time and calculate no change.{grants.length > 1 && ' The grants table is the exception: it lists several years and works out no change. The programs that HRSA adds up in the COVID-19 line changed over those years.'}</li>
         {fewer !== '' && <li>{fewer}</li>}
         {view.exponents > 0 && <li>{view.exponents} {view.exponents === 1 ? 'number is' : 'numbers are'} published in the form 1e+05. {view.exponents === 1 ? 'It is' : 'They are'} printed as published and marked.</li>}
+        {writtenOut && <li>HRSA's file has an amount of the grants table in a short form, such as 1e+05 for 100,000. That table writes it out.</li>}
         <li>No health center is ranked or compared with another here, and no figure is added to another.</li>
         <li>Counts on this page are counts of rows and cells in HRSA's file as retrieved on {retrieved}.{view.sites.some((s) => s.rows > 1) && ' A site that the file prints twice is counted once.'}</li>
       </ul>
@@ -356,7 +387,9 @@ const files = [
         label: 'On this page',
         links: [
           { href: '#center', label: 'The health center' },
+          { href: '#more', label: 'More on this health center' },
           ...(glance.length > 0 || noVisits !== '' ? [{ href: '#glance', label: 'At a glance' }] : []),
+          ...(grants.length > 0 ? [{ href: '#grants', label: 'Federal grants by year' }] : []),
           { href: '#report', label: 'The report, table by table' },
           { href: '#sites', label: 'Sites' },
           { href: '#zips', label: 'Patients by ZIP code' },

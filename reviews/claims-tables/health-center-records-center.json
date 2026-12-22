@@ -12,7 +12,8 @@
     "/health-centers/records/010330/2022/",
     "/health-centers/records/083930/",
     "/health-centers/records/09e01144/",
-    "/health-centers/records/04e00480/"
+    "/health-centers/records/04e00480/",
+    "/health-centers/records/0537630/"
   ],
   "claims": [
     {
@@ -186,9 +187,9 @@
     {
       "id": "C25",
       "page": "/health-centers/records/010030/",
-      "text": "Definitions change between years. A line with the same code can mean something different in another year, so these pages show HRSA's years one at a time and calculate no change.",
+      "text": "Definitions change between years. A line with the same code can mean something different in another year, so these pages show HRSA's years one at a time and calculate no change. The grants table is the exception: it lists several years and works out no change. The programs that HRSA adds up in the COVID-19 line changed over those years.",
       "source": "src/data/health-centers/records/lines.csv",
-      "check": "For example Table 3B, line 8: the columns of 2021 and their titles differ from those of 2025. No page prints two years of HRSA's report."
+      "check": "For example Table 3B, line 8: the columns of 2021 and their titles differ from those of 2025. The grants table is the one place with several of HRSA's years; it is on the page of the latest report only, with amounts and no change worked out (tests/hc-record-parts.test.ts). Line 1q is the sum of lines 1l to 1p in 2021 and 2022, of 1l to 1p2 in 2023 and 2024, and of 1o and 1p2 in 2025; the title of line 1o names one program in 2021 and three from 2022 (lines.csv)."
     },
     {
       "id": "C26",
@@ -256,9 +257,9 @@
     {
       "id": "C35",
       "page": "/health-centers/records/010030/",
-      "text": "A cost report covers the health center’s own fiscal year, which is often July to June. The HRSA report above covers a calendar year. They are not the same year.",
+      "text": "A cost report covers the health center’s own fiscal year, which is often July to June. The HRSA report above covers a calendar year. They are not the same year. The two also have different rules, so their costs and visits can differ.",
       "source": "CMS Form CMS-224-14; HRSA's Uniform Data System manual",
-      "check": "Same words as before. The fiscal years are the reports' own begin and end days."
+      "check": "The fiscal years are the reports' own begin and end days. Medicare's cost report follows Medicare's cost and visit rules, and HRSA's report follows HRSA's manual."
     },
     {
       "id": "C36",
@@ -770,6 +771,118 @@
       "text": "Other health centers may report patients from the same places. Look up the 10 ZIP codes with the most of its patients",
       "source": "src/components/hc/RecordsCenterPage.astro; src/data/health-centers/records/centers/010030.json, year 2025, zip_codes",
       "check": "The link holds the ten ZIP codes with the largest printed totals of that year."
+    },
+    {
+      "id": "C109",
+      "page": "/health-centers/records/010030/",
+      "text": "What the health center told HRSA it drew in each calendar year. COVID-19 grants were one-time, so they have their own column.",
+      "source": "src/data/health-centers/records/centers/010030.json, each year, t9e_l1g_ca and t9e_l1q_ca; src/lib/hc-grants.ts yearsDrawn()",
+      "check": "HRSA's manual has Table 9E report money drawn down in the calendar year. For 010030: 2021 $6,642,341 and $677,803; 2025 $4,773,109 and $434,379. Every health center and year is read again from the kept files in tests/hc-record-parts.test.ts. Drawn, not awarded: the table and the words under it say so."
+    },
+    {
+      "id": "C110",
+      "page": "/health-centers/records/010030/",
+      "text": "Table 9E, line 1g, with the supplements HRSA adds to it",
+      "source": "src/data/health-centers/records/centers/010030.json, each year, t9e_l1g_ca and t9e_l1q_ca; src/lib/hc-grants.ts yearsDrawn()",
+      "check": "The same words for line 1g as on the grants pages. A supplement that HRSA adds to the base grant is inside line 1g and is not a figure of its own."
+    },
+    {
+      "id": "C111",
+      "page": "/health-centers/records/010030/",
+      "text": "Table 9E, line 1q, the COVID-19 total, with the building grants the American Rescue Plan paid for",
+      "source": "src/data/health-centers/records/centers/010030.json, each year, t9e_l1g_ca and t9e_l1q_ca; src/lib/hc-grants.ts yearsDrawn()",
+      "check": "Line 1q is HRSA's own total of the COVID-19 lines. HRSA's 2025 manual, PDF page 175: “American Rescue Plan (ARP), including ARP capital improvement grants” is line 1o, part of line 1q."
+    },
+    {
+      "id": "C112",
+      "page": "/health-centers/records/010030/",
+      "text": "HRSA's capital grants (line 1k) are in neither column. Building grants that the American Rescue Plan paid for are in the COVID-19 column. Other federal grants, such as Ryan White Part C and the Provider Relief Fund, are on line 5 and are not in this table. All its health center grants, with patients and dollars for each patient",
+      "source": "src/data/health-centers/records/lines.csv, Table9E, lines 1k, 1o, 1q, 2, 3b and 5; /health-centers/federal-grants/ma/",
+      "check": "HRSA's 2025 manual, PDF page 175: “American Rescue Plan (ARP), including ARP capital improvement grants” is line 1o, part of line 1q. Line 5 is “Total Other Federal Grants”: the sum of lines 2 (Ryan White Part C) to 3b (Provider Relief Fund), and in 2025, when the form has no line 3b, of lines 2 to 3a. The link opens the row of this health center on the grants page of its state."
+    },
+    {
+      "id": "C113",
+      "page": "/health-centers/records/010030/2021/",
+      "text": "Federal grants See its federal grants, year by year",
+      "source": "src/lib/hc-record-parts.ts moreOf()",
+      "check": "The page of an earlier report has no grants table: it stays with its own year and links to the grants page."
+    },
+    {
+      "id": "C114",
+      "page": "/health-centers/records/010030/",
+      "text": "Care by year Find its care in the list for 2025",
+      "source": "src/lib/hc-record-parts.ts moreOf(); /health-centers/care/centers/",
+      "check": "The list has one row for each health center with a report for 2025. A health center with no report for 2025 gets a link to the care page."
+    },
+    {
+      "id": "C115",
+      "page": "/health-centers/records/010030/",
+      "text": "Record systems Find its row in the record systems list for 2025",
+      "source": "src/lib/hc-record-parts.ts moreOf(); /health-centers/record-systems/centers/",
+      "check": "The list has one row for each health center with a report for 2025. Six of them named no system, so the link promises the row and not a name."
+    },
+    {
+      "id": "C116",
+      "page": "/health-centers/records/010030/",
+      "text": "Medicare See its Medicare cost reports, further down this page",
+      "source": "src/data/health-centers/medicare; src/lib/hc-medicare.ts costReportsOf()",
+      "check": "Drawn only in Massachusetts and Rhode Island, and only where ClinX holds a cost report of the health center: 010030 has 10."
+    },
+    {
+      "id": "C117",
+      "page": "/health-centers/records/0537630/",
+      "text": "340B report See the workbook it filed with Ohio for 2025, matched by grant number",
+      "source": "src/data/ohio-health-centers/grants.csv, grant_number H80CS08783; src/lib/ohio-grants.ts workbookOf()",
+      "check": "The grant number of the filer of ch0537630 is the grant number of 0537630 in HRSA's 2025 file. 41 of 51 workbooks join this way, and no other record page has the row."
+    },
+    {
+      "id": "C118",
+      "page": "/health-centers/records/02e01399/",
+      "text": "See the record systems health centers name",
+      "source": "src/lib/hc-record-parts.ts moreOf()",
+      "check": "02E01399 has no row in HRSA's 2025 file, so its links go to the pages and not to the lists of 2025."
+    },
+    {
+      "id": "C119",
+      "page": "/health-centers/records/0537630/",
+      "text": "Total patients the health center reported for 2025.",
+      "source": "src/data/health-centers/records/centers/0537630.json, year 2025, Table3B, line 8, the total column",
+      "check": "The cell the finding links to. Line 8 in the copy: T3b_L8_Cd 72978. The same number is the total of Table 4, line 6."
+    },
+    {
+      "id": "C120",
+      "page": "/health-centers/records/0537630/",
+      "text": "Clinic Visits in 2025, from the Grand Total line of Table 5.",
+      "source": "src/data/health-centers/records/centers/0537630.json, year 2025, Table5, line 34",
+      "check": "T5_L34_Cb: 260465. In lines.csv the title of line 34 is \"Grand Total (Lines 15+19+20+21+22+22d+23+29+29a+29b+33)\", and the column is \"Clinic Visits (b)\"."
+    },
+    {
+      "id": "C121",
+      "page": "/health-centers/records/0537630/",
+      "text": "Virtual Visits in 2025, from the Grand Total line of Table 5.",
+      "source": "src/data/health-centers/records/centers/0537630.json, year 2025, Table5, line 34",
+      "check": "T5_L34_Cb2: 18606. In lines.csv the title of line 34 is \"Grand Total (Lines 15+19+20+21+22+22d+23+29+29a+29b+33)\", and the column is \"Virtual Visits (b2)\"."
+    },
+    {
+      "id": "C122",
+      "page": "/health-centers/records/0537630/",
+      "text": "Sites HRSA lists for the health center in 2025.",
+      "source": "src/data/health-centers/records/centers/0537630.json, year 2025, sites",
+      "check": "Count of rows: 17. Rows that differ in a column other than sheet_row: 17."
+    },
+    {
+      "id": "C123",
+      "page": "/health-centers/records/010030/",
+      "text": "These are dollars drawn in the year, not awarded. Money awarded in one year can be drawn in a later one. No entry means the health center left the line empty.",
+      "source": "src/lib/hc-grants.ts amountOf()",
+      "check": "HRSA's manual has Table 9E report money drawn down in the calendar year, whatever the year of the award. A dash in HRSA's file is its mark for no data entry by the health center; a zero is printed as $0."
+    },
+    {
+      "id": "C124",
+      "page": "/health-centers/records/02e01399/",
+      "text": "HRSA's files for 2022, 2023, 2024 and 2025 have no row under this ID, so the table ends with 2021. The files do not say why. It may have closed, joined another health center or taken a new number.",
+      "source": "src/lib/hc-record-parts.ts whyItEnds(); src/data/health-centers/records/health-centers.csv, columns health_center and year",
+      "check": "02E01399 has one row, for 2021. The sentences are drawn on the 21 health centers with no row for 2025. The three reasons are the ones the federal grants page gives."
     }
   ]
 }

@@ -2,7 +2,8 @@
 //
 // In plain words: the rule refuses the words best, highest, lowest, worst and "top " in any page's text. Three
 // kinds of text on the health centers pages are an agency's own and are printed as published:
-//   1. two of HRSA's own line titles in the records workbooks, which hold the word "best",
+//   1. two of HRSA's own line titles in the records workbooks, which hold the word "best" (on the page of patients
+//      by year only the one on language, which that page quotes to say that HRSA changed it),
 //   2. the name, street and city of a health center or of one of its sites, as HRSA's files print them
 //      (a health center in Broad Top, Pennsylvania, for example), on the records, the federal
 //      grants, the care, the record systems and the peers pages, and
@@ -23,6 +24,7 @@ export const RECORDS_PAGES = '/health-centers/records/';
 export const GRANTS_PAGES = '/health-centers/federal-grants/';
 export const CARE_PAGES = '/health-centers/care/';
 export const SYSTEMS_PAGES = '/health-centers/record-systems/';
+export const PATIENTS_PAGE = '/health-centers/patients/index.html';
 export const PEERS_PAGES = '/health-centers/peers/';
 export const FUNDING_PAGES = '/health-centers/funding/';
 export const AREAS_PAGES = '/health-centers/shortage-areas/';
@@ -34,6 +36,8 @@ export const RECORDS_TITLES = [
   'If yes, which category best describes your health center’s role in the health professional education/training process? (Select all that apply.)',
   'Patients Best Served in a Language Other than English',
 ];
+/** The one title the page of patients by year quotes. */
+export const LANGUAGE_TITLE = 'Patients Best Served in a Language Other than English';
 
 const escapeHtml = (t) => t.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 const both = (words) => [...new Set([words, escapeHtml(words)])];
@@ -130,6 +134,7 @@ export function printedHcWords(root) {
 export function withoutPrintedHcWords(page, text, words) {
   let checked = text;
   if (page.startsWith(RECORDS_PAGES)) for (const phrase of words.records) checked = checked.replaceAll(phrase, ' ');
+  if (page === PATIENTS_PAGE) checked = checked.replaceAll(LANGUAGE_TITLE, ' ');
   if (page.startsWith(GRANTS_PAGES) || page.startsWith(CARE_PAGES) || page.startsWith(SYSTEMS_PAGES) || page.startsWith(PEERS_PAGES)) for (const name of words.names ?? []) checked = checked.replaceAll(name, ' ');
   if (page.startsWith(FUNDING_PAGES)) for (const paragraph of words.funding) checked = checked.replaceAll(paragraph, ' ');
   if (page.startsWith(WORK_RULE_PAGES)) for (const name of words.names ?? []) checked = checked.replaceAll(name, ' ');

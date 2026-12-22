@@ -1,0 +1,437 @@
+---
+/**
+ * Which patients health centers reported more of and fewer of than the year before. Page type: report (STANDARD.md):
+ * every group of patients in the latest two years, the same groups year by year, what moves between the insurance lines,
+ * agricultural workers and their families, answers left out, each state, what the counts cannot show, the rule and the
+ * files. Every figure comes from src/lib/hc-patients.ts, which compares the same health centers in both years and only
+ * where HRSA kept a line's title. No health center is named, and nothing here says why a count changed.
+ */
+import KPage from '../../../components/kit/KPage.astro';
+import KHead from '../../../components/kit/KHead.astro';
+import KActions from '../../../components/kit/KActions.astro';
+import KFindings from '../../../components/kit/KFindings.astro';
+import KSection from '../../../components/kit/KSection.astro';
+import KMultiples from '../../../components/kit/KMultiples.astro';
+import KFilter from '../../../components/kit/KFilter.astro';
+import KTable from '../../../components/kit/KTable.astro';
+import KMore from '../../../components/kit/KMore.astro';
+import KMoreList from '../../../components/kit/KMoreList.astro';
+import KDownloads from '../../../components/kit/KDownloads.astro';
+import KSideNav from '../../../components/kit/KSideNav.astro';
+import { count, type Cell, type Finding, type Source } from '../../../lib/kit';
+import {
+  CHARTS,
+  GROUPS,
+  LEFT_OUT,
+  LINES,
+  PATIENTS_DATA,
+  PATIENTS_NAME,
+  PATIENTS_PATH,
+  PATIENT_FILES,
+  STATE_RULE,
+  ageDay,
+  agriculturalBefore,
+  changeNumber,
+  insured,
+  latestPair,
+  latestPairs,
+  mustCompare,
+  onlyOneYear,
+  pairChange,
+  patientFile,
+  patientStates,
+  patientYears,
+  patientsDay,
+  patientsHeadline,
+  restChange,
+  series,
+  statesOn,
+  titleOf,
+  withoutMost,
+  yearly,
+  type GroupId,
+  type Pair,
+  type StateCount,
+} from '../../../lib/hc-patients';
+import { CARE_PATH } from '../../../lib/hc-care';
+import { change } from '../../../lib/hc-grants';
+import { sizeOf } from '../../../lib/hc-hub';
+import { RECORDS_PATH, listWords, placeInWords, recordsSource } from '../../../lib/hc-records';
+import { hcNeighbors } from '../../../lib/hc-neighbors';
+import { HC_HOME, HC_NAME } from '../../../lib/site';
+
+const { from, to } = latestPair();
+const h = patientsHeadline();
+const cover = insured();
+const before = agriculturalBefore();
+const day = patientsDay();
+const only = onlyOneYear();
+const books = recordsSource().workbooks;
+const file = (name: string, label: string): Source => ({ href: `${PATIENTS_DATA}${name}`, label: `Reports to HRSA, ${label} (${name})`, date: `retrieved ${day}` });
+const nationalFile = file('national.csv', 'by group of patients');
+const statesFile = file('states.csv', 'by state');
+/** A change without its sign, for a sentence that says rose or fell: "8.7%". */
+const size = (percent: string): string => percent.replace(/^[+−]/, '');
+const yearBefore = mustCompare('uninsured-children', from - 1, from);
+const allBefore = mustCompare('all', from - 1, from);
+const childrenSince = mustCompare('uninsured-children', from - 1, to);
+const adultsSince = mustCompare('uninsured-adults', from - 1, to);
+/** The change without the health centers that moved the most: ten for agricultural workers, five for income not known. */
+const [farmTen, incomeFive] = [withoutMost('agricultural', 10).rest, withoutMost('income-unknown', 5).rest];
+
+const findings: Finding[] = [
+  {
+    figure: size(pairChange(h.all)),
+    say: `more patients in ${to} than in ${from}, at the ${count(h.all.centers)} health centers that filed in both years: ${count(h.all.b)}, against ${count(h.all.a)}. ${count(h.all.up)} of them reported more, and ${count(h.all.down)} fewer.`,
+    source: nationalFile,
+    calculated: true,
+  },
+  {
+    figure: size(pairChange(h.privateAdults)),
+    say: `more adults with private insurance: ${count(h.privateAdults.b)}, against ${count(h.privateAdults.a)}. Adults on Medicare rose ${size(pairChange(h.medicare))}. Medicaid stayed about level.`,
+    source: nationalFile,
+    calculated: true,
+  },
+  {
+    figure: size(pairChange(h.noneChildren)),
+    say: `fewer children with no insurance: ${count(h.noneChildren.b)}, against ${count(h.noneChildren.a)}. They had risen ${size(pairChange(yearBefore))} the year before, so there were still more than in ${from - 1}. Adults with no insurance fell ${size(pairChange(h.noneAdults))}.`,
+    source: nationalFile,
+    calculated: true,
+  },
+  {
+    figure: size(pairChange(h.agricultural)),
+    say: `fewer agricultural workers and family members: ${count(h.agricultural.b)}, against ${count(h.agricultural.a)}. A few health centers make up most of the fall: it is ${size(change(farmTen.a, farmTen.b))} without the ten that moved the most, and ${size(restChange(h.agricultural))} without the one that did. The count had risen ${size(change(before.a, before.b))} the year before, under a slightly different title.`,
+    source: nationalFile,
+    calculated: true,
+  },
+];
+
+// Every line in the latest two years.
+const figure = (n: number): Cell => ({ text: count(n), value: n });
+/** Health centers that reported more, with those that reported fewer under them. */
+const rose = (p: Pair): Cell => ({ text: count(p.up), value: p.up, sub: `${count(p.down)} fell` });
+const percent = (p: Pair): Cell => ({ text: pairChange(p), value: changeNumber(p) });
+const pairs = latestPairs();
+if (pairs.length !== LINES.length) throw new Error('One line cannot be printed for the country: read the rule on withheld counts and say so on the page');
+const lineRows = pairs.map((p) => ({
+  name: { text: p.line.name, sub: p.line.where },
+  change: percent(p),
+  a: figure(p.a),
+  b: figure(p.b),
+  up: rose(p),
+  rest: { text: restChange(p), value: ((p.rest.b - p.rest.a) / p.rest.a) * 100 },
+  centers: { text: count(p.centers), value: p.centers, sub: `${count(p.left.all)} left out` },
+}));
+/** The rows whose direction turns on one health center, by name, in the order of the table. */
+const unclear = pairs.filter((p) => p.oneDecides).map((p) => p.line.name);
+if (unclear.length < 2) throw new Error('The sentence on rows that one health center decides was written for more than one');
+const groups = (Object.keys(GROUPS) as GroupId[]).filter((g) => g !== 'all').map((g) => ({ value: g, label: GROUPS[g] }));
+
+// The charts: one line each, at the health centers with a printed count in every year.
+const chart = (id: string) => {
+  const s = series(id);
+  const [first, last] = [s.values[0]!, s.values[s.values.length - 1]!];
+  return {
+    name: s.line.name,
+    meta: `${count(s.centers)} centers`,
+    values: s.values,
+    peak: count(Math.max(...s.values)),
+    ...(s.mark === undefined ? {} : { mark: s.years.indexOf(s.mark) }),
+    note: `${count(first)} in ${s.years[0]}, ${count(last)} in ${to}`,
+    alt: `${s.line.name} at the same ${count(s.centers)} health centers: ${s.years.map((y, i) => `${count(s.values[i]!)} in ${y}`).join(', ')}.`,
+  };
+};
+const chartYears = series('all').years;
+const yearsSource = file('charts.csv', 'year by year');
+const charts = CHARTS.map(chart);
+const chartRows = CHARTS.map((id) => {
+  const s = series(id);
+  return { name: { text: s.line.name, sub: `${count(s.centers)} centers` }, ...Object.fromEntries(s.years.map((y, i) => [`y${y}`, count(s.values[i]!)])) };
+});
+const steps = patientYears().slice(1);
+const yearRows = LINES.map((l) => ({
+  name: l.name,
+  ...Object.fromEntries(yearly(l).map(({ to: year, pair }): [string, Cell] => [`y${year}`, pair === undefined ? 'Not compared' : pair === null ? 'Not shown' : pairChange(pair)])),
+}));
+
+// The states.
+const states = patientStates();
+/** A state's change. Where one health center moved at least half as much as the state, the change without it stands below. */
+const cell = (p: Pair | null | undefined): Cell => (p ? { text: pairChange(p), value: changeNumber(p), ...(p.leans ? { sub: `${restChange(p)} without` } : {}) } : 'Not shown');
+const STATE_LINES = ['all', 'older', 'private-adults', 'medicaid-adults', 'uninsured-adults', 'uninsured-children'] as const;
+const shownStates = states.filter((s) => STATE_LINES.some((id) => s.pairs.get(id)));
+const notShown = states.filter((s) => !shownStates.includes(s));
+const stateRows = shownStates.map((s) => ({ name: s.name, ...Object.fromEntries(STATE_LINES.map((id) => [id, cell(s.pairs.get(id))])) }));
+const figures = shownStates.flatMap((s) => STATE_LINES.map((id) => s.pairs.get(id))).filter((p) => p !== null && p !== undefined);
+const leaning = figures.filter((p) => p.leans).length;
+/** Every state large enough, shown or not: a count of states over the shown ones alone would pass for the country. */
+const [privateStates, childStates, farmStates] = [statesOn('private-adults'), statesOn('uninsured-children'), statesOn('agricultural')];
+/** "fell in 11, rose in 4 and stayed level in 1": the larger count first, and level only where there is one. */
+const went = (c: StateCount): string => {
+  const parts = [{ n: c.up, say: `rose in ${count(c.up)}` }, { n: c.down, say: `fell in ${count(c.down)}` }].sort((x, y) => y.n - x.n);
+  return listWords([...parts, { n: c.level, say: `stayed level in ${count(c.level)}` }].filter((p) => p.n > 0).map((p) => p.say));
+};
+const farmRows = states.flatMap((s) => {
+  const p = s.pairs.get('agricultural');
+  return p ? [{ name: s.name, change: percent(p), a: figure(p.a), b: figure(p.b), up: rose(p), rest: restChange(p) }] : [];
+});
+const california = states.find((s) => s.code === 'CA')?.pairs.get('agricultural');
+if (!california) throw new Error('California’s count of agricultural workers is not shown, and the page speaks of it');
+const shareOf = (part: number, whole: number): string => `${Math.round((part / whole) * 100)}%`;
+const california2 = { patients: shareOf(california.a, h.agricultural.a), fall: shareOf(california.a - california.b, h.agricultural.a - h.agricultural.b) };
+
+const races = mustCompare('multiracial');
+const ages = ageDay();
+const [language, housing] = LEFT_OUT.map((l) => {
+  const title = (year: number): string => titleOf(l.cell, year).line.replace(/\d? \(All health centers report this line\)$/, '');
+  if (title(from) === title(to)) throw new Error(`${l.cell} has one title in ${from} and ${to}: it can be compared now`);
+  return { was: title(from), is: title(to) };
+}) as [{ was: string; is: string }, { was: string; is: string }];
+// The sentences below take a direction for granted: the build stops when a new file turns one.
+if (changeNumber(allBefore) <= changeNumber(h.all) || changeNumber(yearBefore) <= Math.abs(changeNumber(h.noneChildren)) || before.b / before.a - 1 <= 1 - h.agricultural.b / h.agricultural.a || childrenSince.b <= childrenSince.a || Math.abs(changeNumber(adultsSince)) > 0.5 || before.now.b <= before.now.a || races.b >= races.a || california.b >= california.a || farmStates.large.down <= farmStates.large.up || privateStates.large.up <= privateStates.large.down || childStates.large.down <= childStates.large.up || incomeFive.b >= incomeFive.a)
+
+  throw new Error('A sentence on /health-centers/patients/ no longer holds: read the new counts and rewrite it');
+
+const MANUAL = 'https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201';
+const files = PATIENT_FILES.map((f) => ({ href: `${PATIENTS_DATA}${f.name}`, file: f.name, holds: f.what, date: day, size: sizeOf(patientFile(f.name)) }));
+const TITLE = `Health centers reported more patients with insurance in ${to}, and fewer without it`;
+---
+
+<KPage
+  type="report"
+  title={TITLE}
+  description={`Which patients federally funded health centers reported more of and fewer of in ${to} than in ${from}: by age, insurance, income, race and ethnicity, and for agricultural workers, veterans and people without a home. The same health centers in both years, with state figures.`}
+>
+  <KHead
+    slot="head"
+    title={TITLE}
+    trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: PATIENTS_NAME }]}
+    why={`Every year, each federally funded health center tells HRSA, the agency that funds it, who its patients were. This page compares the same health centers in ${from} and ${to}, for ${LINES.length} groups of patients whose title on HRSA’s form kept its meaning. The reports are totals and follow no person. They do not say why a group grew or shrank, or whether anyone stopped getting care.`}
+    reader="Health center leaders, primary care associations, state officials and reporters"
+    use="use this page to see which groups grew and which shrank, and to set your own counts beside the country’s."
+    updated={day}
+    source={{ href: books[String(to)]!.url, label: `HRSA’s health center reports for ${to} (Excel file)` }}
+  >
+    <KActions slot="next" actions={[{ href: '#lines', label: 'See every group', kind: 'ghost' }, { href: RECORDS_PATH, label: 'Find one health center', kind: 'ghost' }]} />
+  </KHead>
+
+  <KFindings slot="findings" items={findings} />
+
+  <KSection id="lines" title={`Every group, ${from} and ${to}`} point={`Patients with insurance of any kind rose ${size(change(cover.a, cover.b))}, and patients with none fell ${size(change(cover.none.a, cover.none.b))}. The table has each group, from the largest rise to the largest fall.`}>
+    <KFilter
+      list="lines-table-rows"
+      label="Find a group"
+      placeholder="Medicaid, veterans, children"
+      things="groups"
+      selects={[{ key: 'group', label: 'Kind of group', all: 'All kinds', options: groups }]}
+    />
+    <KTable
+      id="lines-table"
+      title="Patients in both years, group by group"
+      point="Groups overlap: one patient can be a child, on Medicaid and without a home. So the rows do not add up."
+      columns={[
+        { key: 'name', label: 'Patients', sort: true },
+        { key: 'change', label: 'Change', sort: true },
+        { key: 'a', label: String(from), sort: true, full: `Patients in ${from}, where a health center is counted in both years` },
+        { key: 'b', label: String(to), sort: true },
+        { key: 'up', label: 'Rose at', sort: true, full: `Health centers that reported more in ${to} than in ${from}, over those that reported fewer. The rest reported the same number in both years, or 0 in both. The files count the two apart` },
+        { key: 'rest', label: 'Without one', sort: true, full: 'The change when the health center with the largest move, up or down, is left out. A figure far from the change beside it rests on one place' },
+        { key: 'centers', label: 'Centers', sort: true, full: 'Health centers with a printed count in both years. The number left out stands below' },
+      ]}
+      sorted={{ key: 'change', dir: 'descending' }}
+      width="narrow"
+      rows={lineRows}
+      facets={pairs.map((p) => ({ group: p.line.group }))}
+      source={nationalFile}
+    />
+    <div class="k-prose">
+      <p>The largest rise is not a group of patients. It is patients whose ethnicity was not reported, up {size(pairChange(h.ethnicityUnknown))}. See <a href="#unknown">answers left out</a>.</p>
+      <p>In {count(unclear.length)} rows one health center decides whether the change is a rise or a fall: {listWords(unclear.map((n) => `“${n}”`))}. Read those as no clear change.</p>
+      <p>People 65 and over are ten counts added together, and one withheld count leaves a health center out. That is why {count(h.older.left.all)} are missing from that row.</p>
+    </div>
+  </KSection>
+
+  <KSection id="years" title="Year by year" point={`The rise in all patients slowed from ${size(pairChange(allBefore))} in ${from} to ${size(pairChange(h.all))} in ${to}. Children with no insurance and agricultural workers fell after a year of larger rises.`}>
+    <KMultiples
+      id="years-chart"
+      label="Patients in six groups, by year"
+      items={charts}
+      scale="own"
+      markMeans={`${from}, when HRSA added “Migratory and Seasonal” to the title of the line on agricultural workers. In ${from - 1}, “Dependents” in that title had become “Family Members”`}
+      ends={[String(chartYears[0]), String(to)]}
+      source={yearsSource}
+    />
+    <div class="k-prose">
+      <p>Each chart follows the health centers whose count was printed in all {chartYears.length === 4 ? 'four' : count(chartYears.length)} years, so its totals are a little smaller than those in the table above.</p>
+    </div>
+    <KMoreList>
+      <KMore title="Every group, each year beside the next" meta={`${steps[0]! - 1} to ${to}`}>
+        <KTable
+          id="years-table"
+          title="Every group, each year beside the next"
+          quiet
+          width="narrow"
+          columns={[{ key: 'name', label: 'Patients' }, ...steps.map((y) => ({ key: `y${y}`, label: `To ${y}`, full: `From ${y - 1} to ${y}` }))]}
+          rows={yearRows}
+          source={nationalFile}
+        />
+      </KMore>
+      <KMore title="The counts behind the charts" meta={`${chartYears[0]} to ${to}`}>
+        <KTable
+          id="charts-table"
+          title="The counts behind the charts"
+          quiet
+          columns={[{ key: 'name', label: 'Patients' }, ...chartYears.map((y) => ({ key: `y${y}`, label: String(y) }))]}
+          rows={chartRows}
+          source={yearsSource}
+        />
+      </KMore>
+    </KMoreList>
+    <div class="k-prose">
+      <p>“Not compared” means HRSA’s title for the group was different in one of the two years, or that ages were not taken the same way. <a href="#rule">How ClinX counted</a> has the details.</p>
+    </div>
+  </KSection>
+
+  <KSection id="insurance" title="Insurance" point="A patient has one main insurance in these reports, so a gain on one line can be a loss on another.">
+    <div class="k-prose">
+      <ul>
+        <li>HRSA asks for the main medical insurance a patient had at the last visit of the year. Someone who got insurance during the year leaves the line for no insurance and is still a patient. So a fall on that line does not mean those patients stopped coming.</li>
+        <li>At the {count(cover.centers)} health centers with both counts of uninsured patients, {count(cover.b)} patients had insurance in {to}, against {count(cover.a)} in {from}. {count(cover.none.b)} had none, against {count(cover.none.a)}.</li>
+        <li>The fall in uninsured patients followed a rise. From {from - 1} to {to}, adults with no insurance were about level, at {pairChange(adultsSince)}, and children with none rose {size(pairChange(childrenSince))}.</li>
+        <li>Adults with both Medicare and Medicaid count as Medicare. They rose {size(pairChange(mustCompare('both-adults')))}, so some of the rise in Medicare is patients who have Medicaid too.</li>
+        <li>A plan bought on the Affordable Care Act marketplace usually counts as private insurance. The reports do not split it from a plan through a job.</li>
+      </ul>
+      <p>The rules are in <a href={MANUAL}>HRSA’s 2025 reporting manual</a>, as filed with the White House budget office, under Table 4.</p>
+    </div>
+  </KSection>
+
+  <KSection id="agricultural" title="Agricultural workers and their families" point={`${count(h.agricultural.down)} health centers reported fewer in ${to}, ${count(h.agricultural.up)} reported more, and ${count(h.agricultural.level + h.agricultural.zero)} reported the same number, ${count(h.agricultural.zero)} of them 0 in both years.`}>
+    <div class="k-prose">
+      <p>By <a href={MANUAL}>HRSA’s manual</a>, the line counts migratory and seasonal farm workers, their family members, and former migratory workers who stopped because of age or disability. The farm work must have been a person’s main job at some time in the 24 months before the last visit.</p>
+      <p>Five cautions belong with the fall:</p>
+      <ul>
+        <li>It does not say why. A count can change because different patients came, because their work changed, or because a health center asked and recorded in another way.</li>
+        <li>A few health centers make up most of it. Without the one that moved the most, the fall is {size(restChange(h.agricultural))}. Without the ten that moved the most, it is {size(change(farmTen.a, farmTen.b))}.</li>
+        <li>{count(h.agricultural.left.all)} of the {count(only.both)} health centers are left out, {count(h.agricultural.left.withheld)} of them because HRSA withheld a count.</li>
+        <li>It follows a rise. From {from - 1} to {from} the count went from {count(before.a)} to {count(before.b)}. HRSA added the words “Migratory and Seasonal” to the title in {from}, so the two years may not count quite the same people.</li>
+        <li>At health centers with a count in both {before.year} and {to}, there were {size(change(before.now.a, before.now.b))} more in {to}, with the same caution about the title.</li>
+      </ul>
+    </div>
+    <KTable
+      id="agricultural-table"
+      title="States where the count is large enough to show"
+      point={`${count(farmStates.large.all)} states are large enough to compare. The count ${went(farmStates.large)}. California had ${california2.patients} of the patients counted here in ${from}, and ${california2.fall} of the fall.`}
+      width="narrow"
+      columns={[
+        { key: 'name', label: 'State', sort: true },
+        { key: 'change', label: 'Change', sort: true },
+        { key: 'a', label: String(from), sort: true },
+        { key: 'b', label: String(to), sort: true },
+        { key: 'up', label: 'Rose at', sort: true, full: 'Health centers whose count rose, over those whose count fell' },
+        { key: 'rest', label: 'Without one', full: 'The change with the largest mover in the state left out' },
+      ]}
+      sorted={{ key: 'name', dir: 'ascending' }}
+      rows={farmRows}
+      source={statesFile}
+    />
+    <div class="k-prose">
+      <p>The rule for showing a state is under <a href="#states">State by state</a>. It leaves out {count(farmStates.hidden.all)} of the {count(farmStates.large.all)} states. In those, the count {went(farmStates.hidden)}.</p>
+    </div>
+  </KSection>
+
+  <KSection id="unknown" title="Answers left out" point={`Patients with no race reported rose ${size(pairChange(h.raceUnknown))}. Those with no ethnicity reported rose ${size(pairChange(h.ethnicityUnknown))}.`}>
+    <div class="k-prose">
+      <p>A patient whose answer is missing is not on any other line for that question. So a small fall in one race is not proof that fewer patients of that race came. Patients of more than one race fell by {count(races.a - races.b)}, for example, while those with no race reported rose by {count(h.raceUnknown.b - h.raceUnknown.a)}.</p>
+      <p>Income went the other way. Patients whose income was not known fell {size(pairChange(h.incomeUnknown))}, and {size(change(incomeFive.a, incomeFive.b))} without the five health centers that moved the most. Part of the {size(pairChange(h.incomeLow))} rise at or under the poverty line may be incomes that went unrecorded a year earlier.</p>
+    </div>
+  </KSection>
+
+  <KSection id="states" title="State by state" point={`${count(privateStates.large.all)} states and territories have at least ${count(STATE_RULE.centers)} health centers and ${count(STATE_RULE.patients)} adults with private insurance. That count ${went(privateStates.large)}. ${count(childStates.large.all)} have that many children with no insurance. That count ${went(childStates.large)}.`}>
+    <KTable
+      id="states-table"
+      title={`Change from ${from} to ${to}, by state`}
+      point="Where one health center moved at least half as much as the whole state, a second figure gives the change without it. “Not shown” means the figure did not pass the three conditions under the table. It does not mean no change."
+      columns={[
+        { key: 'name', label: 'State or territory', sort: true },
+        { key: 'all', label: 'All patients', sort: true },
+        { key: 'older', label: '65 and over', sort: true },
+        { key: 'private-adults', label: 'Private', sort: true, full: 'Adults with private insurance' },
+        { key: 'medicaid-adults', label: 'Medicaid', sort: true, full: 'Adults on Medicaid' },
+        { key: 'uninsured-adults', label: 'Uninsured', sort: true, full: 'Adults with no insurance' },
+        { key: 'uninsured-children', label: 'Uninsured kids', sort: true, full: 'Children with no insurance' },
+      ]}
+      sorted={{ key: 'name', dir: 'ascending' }}
+      width="narrow"
+      rows={stateRows}
+      source={statesFile}
+    />
+    <div class="k-prose">
+      <p>A state’s change is shown only when all of these hold:</p>
+      <ul>
+        <li>At least {STATE_RULE.centers} health centers are counted, with at least {count(STATE_RULE.patients)} patients in the group in each of the two years.</li>
+        <li>No health center has more than half of the patients in either year.</li>
+        <li>The number of health centers in the state with a withheld count is not exactly one in either year.</li>
+      </ul>
+      <p>So a state is left out for its size or for what HRSA withheld, never for which way a count moved or how far. For adults with private insurance that leaves out {count(privateStates.hidden.all)} of the {count(privateStates.large.all)} states, where the count {went(privateStates.hidden)}. For children with no insurance it leaves out {count(childStates.hidden.all)} of {count(childStates.large.all)}, where it {went(childStates.hidden)}.</p>
+      <p>One health center moved at least half as much as the whole state in {count(leaning)} of the {count(figures.length)} figures here. The states file gives every change again without the one that moved the most.</p>
+      <p>No figure in the table passes for {listWords(notShown.map((s) => placeInWords(s.code)))}. The states file has all {LINES.length} groups.</p>
+    </div>
+  </KSection>
+
+  <KSection id="limits" title="What these counts cannot tell you">
+    <div class="k-prose">
+      <ul>
+        <li>Why a count changed. The reports give numbers and no reason, and this page suggests none.</li>
+        <li>Whether anyone stopped getting care. The reports count patients each year and do not follow a person. Someone counted in {from} may have gone to another clinic, or may be on another line now.</li>
+        <li>How many people there are. A patient seen at two health centers is in both counts.</li>
+        <li>Whether a health center ran the same clinics in both years. One that opened, closed, took over or gave up sites is still counted as the same health center.</li>
+        <li>What happened at one health center. <a href={RECORDS_PATH}>Its own record</a> has its counts for each year, as HRSA printed them.</li>
+        <li>Anything after December {to}, or about clinics that do not get HRSA’s health center grants.</li>
+      </ul>
+    </div>
+  </KSection>
+
+  <KSection id="rule" title="How ClinX counted" point="Two years are compared at the same health centers, and only where HRSA’s title for the group kept its meaning.">
+    <div class="k-prose">
+      <ul>
+        <li>{count(only.both)} health centers filed for both {from} and {to}. {count(only.onlyFirst)} filed only for {from} and {count(only.onlyLast)} only for {to}, and those {count(only.onlyFirst + only.onlyLast)} are not in the comparison of the two years.</li>
+        <li>HRSA withholds counts of 1 to 15 patients and a few whole tables. A withheld count or a blank in either year leaves the health center out of that group in both. ClinX does not guess the missing number, and a blank is not a 0. A printed 0 counts.</li>
+        <li>Groups that sort patients by age start in {ages.to}. From {ages.from} to {ages.to}, patients under 1 fell from {count(ages.under.a)} to {count(ages.under.b)}, while those aged 1 went from {count(ages.one.a)} to {count(ages.one.b)}. That points to a different day for taking a patient’s age, not to fewer babies.</li>
+        <li>Two titles changed by a word, and ClinX still compares them. “Black/African American” became “Black or African American” in 2024. “Total Homeless” became “Total Homeless Population” in 2025.</li>
+        <li>The title of the total for agricultural workers did not change in 2025. The titles of its two parts, which only health centers with farmworker grants fill in, gained the words “or Their Family Members”.</li>
+        <li>Two groups are left out because their titles in HRSA’s file changed in {to}. “{language.was}” became “{language.is}”. “{housing.was}” became “{housing.is}”. HRSA’s 2025 manual still describes both in the old way. It counts every patient of a site in or next to public housing, for example, whether or not they live there. So the counts may well be comparable. ClinX leaves them out because it compares only lines whose titles kept their meaning.</li>
+        <li>HRSA’s manual for 2025 lists no key changes to its tables on age, insurance, income and these other groups. For the table on race and ethnicity it lists only questions that were dropped. For the years before 2024, ClinX compared titles and not the instructions behind them.</li>
+        <li>HRSA counts a patient as without a home if that was so at any time in the year. The count includes people in transitional or supportive housing, people staying with others for a time, and some who found a home in the last 12 months. The count of veterans has only patients who said they served.</li>
+      </ul>
+      <p>ClinX’s <a href={RECORDS_PATH}>record pages</a> show one health center’s years one at a time and calculate no change. This page does calculate it, for many health centers together and only for unchanged lines.</p>
+      <p>ClinX is built by Will Berchtold, who works at a community health center and makes ReferralFinderX, a directory for referral teams. <a href="/about/#independence">How ClinX stays independent</a></p>
+    </div>
+  </KSection>
+
+  <KDownloads id="files" title="Downloads" files={files} point="No file lists health centers. A state’s row with no figures did not pass the three conditions above." />
+
+  <KSideNav
+    slot="aside"
+    back={{ href: HC_HOME, label: HC_NAME }}
+    groups={[
+      {
+        label: 'On this page',
+        links: [
+          { href: '#lines', label: 'Every group' },
+          { href: '#years', label: 'Year by year' },
+          { href: '#insurance', label: 'Insurance' },
+          { href: '#agricultural', label: 'Agricultural workers' },
+          { href: '#unknown', label: 'Answers left out' },
+          { href: '#states', label: 'State by state' },
+          { href: '#limits', label: 'What it cannot tell you' },
+          { href: '#rule', label: 'How ClinX counted' },
+          { href: '#files', label: 'Downloads' },
+        ],
+      },
+      {
+        label: HC_NAME,
+        links: hcNeighbors(PATIENTS_PATH, { of: CARE_PATH, pages: [{ href: PATIENTS_PATH, label: PATIENTS_NAME }] }),
+      },
+    ]}
+  />
+</KPage>

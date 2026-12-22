@@ -1,6 +1,6 @@
 /**
  * The front page of the health centers section, and the pages that mention it. Every number here is read
- * from the copies of the parts (the records, the ZIP codes, care, grants, record systems and peers in them, the funding calendar and the shortage areas)
+ * from the copies of the parts (the records, the ZIP codes, patients, care, grants, record systems and peers in them, the funding calendar and the shortage areas)
  * when the site is built; none is typed by hand. A count is a count of rows in the agencies' files on the day shown.
  */
 import { MEDICARE_DATA, MEDICARE_DOWNLOADS, costReportSource, medicareFile } from './hc-medicare';
@@ -10,6 +10,7 @@ import { GRANTS_DATA, GRANTS_NAME, GRANTS_PATH, GRANT_FILES, bigDollars, grantFi
 import { CARE_DATA, CARE_FILES, CARE_NAME, CARE_PATH, careDay, careFile, dentalThroughout, everyYear } from './hc-care';
 import { SYSTEMS_DATA, SYSTEMS_NAME, SYSTEMS_PATH, SYSTEM_FILES, ofFamily, systemFile, systemYears, systemsDay } from './hc-systems';
 import { ZIPS_DATA, ZIPS_NAME, ZIPS_PATH, ZIP_FILES, latestYear, tallyOf, yearSpan, zipFile, zipStates, zipsDay } from './hc-zips';
+import { PATIENTS_DATA, PATIENTS_NAME, PATIENTS_PATH, PATIENT_FILES, LINES as PATIENT_LINES, latestPair, mustCompare, pairChange, patientFile, patientsDay } from './hc-patients';
 import { PEERS_DATA, PEERS_NAME, PEERS_PATH, PEER_FILES, peerFile, peersDay, peersYear, reachOf } from './hc-peers';
 import { FUNDING_FEED, FUNDING_HOME, DOWNLOADS as FUNDING_DOWNLOADS, ahead, dayText, downloadPath, fundingFile, getFunding } from './hc-funding';
 import { WORK_RULE_DATA, WORK_RULE_DOWNLOADS, WORK_RULE_PATH, fileDay, ruleStatus, workRuleFile } from './hc-work-rule';
@@ -23,7 +24,7 @@ export interface Fact {
 }
 
 export interface PartCard {
-  id: 'records' | 'zips' | 'care' | 'grants' | 'systems' | 'peers' | 'funding' | 'areas' | 'medicare';
+  id: 'records' | 'zips' | 'patients' | 'care' | 'grants' | 'systems' | 'peers' | 'funding' | 'areas' | 'medicare';
   label: string;
   title: string;
   say: string;
@@ -42,7 +43,7 @@ export interface HcFile {
   date?: string;
 }
 export interface HcFileGroup {
-  id: 'records' | 'zips' | 'care' | 'grants' | 'systems' | 'peers' | 'funding' | 'areas' | 'medicare' | 'workrule';
+  id: 'records' | 'zips' | 'patients' | 'care' | 'grants' | 'systems' | 'peers' | 'funding' | 'areas' | 'medicare' | 'workrule';
   title: string;
   page: string;
   day: string;
@@ -61,6 +62,7 @@ export function partCards(): PartCard[] {
   const posted = funding.opportunities.length - forecasts;
   const grants = grantYears();
   const lastGrants = grants[grants.length - 1]!;
+  const patients = mustCompare('all');
   const care = everyYear();
   const lastCare = care[care.length - 1]!;
   const dental = dentalThroughout();
@@ -96,6 +98,19 @@ export function partCards(): PartCard[] {
       ],
       href: ZIPS_PATH,
       go: 'Look up a ZIP code',
+    },
+    {
+      id: 'patients',
+      label: PATIENTS_NAME,
+      title: 'Which patients they reported more of, and fewer of',
+      say: 'Children, people with and without insurance, agricultural workers, veterans and more: the same health centers from one year to the next, for the country and for each state large enough to show.',
+      facts: [
+        { label: 'Years compared', value: `${latestPair().from} and ${latestPair().to}` },
+        { label: 'Groups of patients', value: num(PATIENT_LINES.length) },
+        { label: `All patients at the same ${num(patients.centers)} health centers`, value: pairChange(patients) },
+      ],
+      href: PATIENTS_PATH,
+      go: 'Open patients by year',
     },
     {
       id: 'care',
@@ -183,11 +198,12 @@ export function partCards(): PartCard[] {
 export const recordsRefreshed = (): string => refreshDay(recordsSource().workbooks[String(recordsSource().latest_year)]!.report_last_refreshed);
 
 /** The day of each part's files, for the line under the cards. */
-export function partDays(): { records: string; zips: string; care: string; grants: string; systems: string; peers: string; funding: string; areas: string } {
+export function partDays(): { records: string; zips: string; patients: string; care: string; grants: string; systems: string; peers: string; funding: string; areas: string } {
   return {
     // The day the workbooks were copied, as every other part that rests on them says it.
     records: zipsDay(),
     zips: zipsDay(),
+    patients: patientsDay(),
     care: careDay(),
     grants: grantsDay(),
     systems: systemsDay(),
@@ -221,6 +237,14 @@ export function fileGroups(): HcFileGroup[] {
       day: `From HRSA’s tables of patients by ZIP code, copied ${zipsDay()}`,
       files: ZIP_FILES.map((f) => ({ name: f.name, href: `${ZIPS_DATA}${f.name}`, what: f.what, text: zipFile(f.name) })),
       note: `Each state’s own file, with every health center and its patients, is linked from the state table on the ZIP code page. There are ${num(zipStates().length)}, with one for the ZIP codes that could not be placed in a state.`,
+    },
+    {
+      id: 'patients',
+      title: PATIENTS_NAME,
+      page: PATIENTS_PATH,
+      day: `Compared by ClinX from HRSA’s report files of ${patientsDay()}`,
+      files: PATIENT_FILES.map((f) => ({ name: f.name, href: `${PATIENTS_DATA}${f.name}`, what: f.what, text: patientFile(f.name) })),
+      note: 'Totals for the country and the states only. A health center with a withheld count is left out, and no file lists health centers.',
     },
     {
       id: 'care',

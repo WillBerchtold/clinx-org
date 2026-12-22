@@ -24,9 +24,9 @@
     {
       "id": "C3",
       "page": "/health-centers/",
-      "text": "use this page to reach a health center’s report, the care it reported, its federal grants by year, the record system it names, the health centers like it, a funding date, a state’s shortage counts or work rule date, or Medicare’s base rate and the Medicaid fields read so far, and the files behind each.",
+      "text": "use this page to reach a health center’s report, the patients and the care reported by year, its federal grants by year, the record system it names, the health centers like it, a funding date, a state’s shortage counts or work rule date, or Medicare’s base rate and the Medicaid fields read so far, and the files behind each.",
       "source": "the parts of the section and the downloads",
-      "check": "Records list, care pages (every center in one list), federal grants pages (each center’s years on its state’s page), record systems pages (every center in one list), peers page (every center in one list, each with a page of its own), funding calendar, shortage pages (counts and designations proposed for withdrawal by state), work rule pages (a date for each state), and the Medicare and Medicaid page (the national base rate before the area factor; the Medicaid fields, 9 of 14 confirmed) are each one button away; each part’s files are in the downloads. Corrected 3 Dec 2026 from \"a shortage designation or how a visit is paid\" (overstated)."
+      "check": "Records list, patients page (totals for the country and the states), care pages (every center in one list), federal grants pages (each center’s years on its state’s page), record systems pages (every center in one list), peers page (every center in one list, each with a page of its own), funding calendar, shortage pages (counts and designations proposed for withdrawal by state), work rule pages (a date for each state), and the Medicare and Medicaid page (the national base rate before the area factor; the Medicaid fields, 9 of 14 confirmed) are each one button away; each part’s files are in the downloads. Corrected 3 Dec 2026 from \"a shortage designation or how a visit is paid\" (overstated)."
     },
     {
       "id": "C4",
@@ -371,6 +371,41 @@
       "text": "Every ZIP code in the files, with the state it is filed under and how many health centers named it in each year",
       "source": "ZIP_FILES in src/lib/hc-zips.ts; /data/health-centers/zips/zip-codes.csv",
       "check": "tests/hc-zips.test.ts compares every row with the center files."
+    },
+    {
+      "id": "C53",
+      "page": "/health-centers/",
+      "text": "Children, people with and without insurance, agricultural workers, veterans and more: the same health centers from one year to the next, for the country and for each state large enough to show.",
+      "source": "src/lib/hc-hub.ts partCards() patients; /health-centers/patients/",
+      "check": "The groups are rows of the table there. A state is shown only by the three conditions the page gives."
+    },
+    {
+      "id": "C54",
+      "page": "/health-centers/",
+      "text": "Years compared 2024 and 2025",
+      "source": "src/lib/hc-patients.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Tables 3A, 3B and 4)",
+      "check": "latestPair(): the last two years of the records."
+    },
+    {
+      "id": "C55",
+      "page": "/health-centers/",
+      "text": "Groups of patients 32",
+      "source": "src/lib/hc-patients.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Tables 3A, 3B and 4)",
+      "check": "The number of lines in LINES, each a row of the page’s table."
+    },
+    {
+      "id": "C56",
+      "page": "/health-centers/",
+      "text": "All patients at the same 1,355 health centers +1.1%",
+      "source": "src/lib/hc-patients.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Tables 3A, 3B and 4)",
+      "check": "32,365,678 to 32,732,008. tests/hc-patients.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C57",
+      "page": "/health-centers/",
+      "text": "Compared by ClinX from HRSA’s report files of 16 November 2026.",
+      "source": "src/data/health-centers/records/SOURCE.json; fileGroups() patients",
+      "check": "The day the workbooks were copied, as SOURCE.json gives it."
     }
   ]
 }

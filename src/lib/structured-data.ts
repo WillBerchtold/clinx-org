@@ -181,7 +181,7 @@ export function datasetNode(data: Dataset, extraFiles: readonly ExtraFile[] = []
 
 /** One group of the health centers files, as the Data page lists it. */
 export interface HcDatasetGroup {
-  id: 'records' | 'zips' | 'care' | 'grants' | 'systems' | 'peers' | 'funding' | 'areas' | 'medicare' | 'workrule';
+  id: 'records' | 'zips' | 'patients' | 'care' | 'grants' | 'systems' | 'peers' | 'funding' | 'areas' | 'medicare' | 'workrule';
   files: readonly { name: string; href: string; what: string; sha256?: string }[];
 }
 
@@ -211,6 +211,16 @@ const HC_DATASETS: Record<HcDatasetGroup['id'], { name: string; alternateName: s
       'Each state has a file of its own on the ZIP code page, with every health center and its patients. ' +
       'The patients are HRSA’s Uniform Data System values, with small counts hidden; the counts of health centers and the state of each ZIP code are ClinX’s.',
     keywords: ['health center', 'community health center', 'ZIP code', 'patient origin', 'Health Center Program', 'HRSA', 'Uniform Data System', 'UDS'],
+  },
+  patients: {
+    name: 'Health center patients by year',
+    alternateName: 'ClinX health centers: patients by year',
+    description:
+      'Which patients federally funded health centers reported more of and fewer of from one year to the next, as open tables: by age, insurance, income, race and ethnicity, and for agricultural workers, veterans, people without a home and patients at sites in schools. ' +
+      'Each row compares the same health centers in two years, and gives the number counted and left out, their patients in both years, the change, and how many reported more or fewer. ' +
+      'Years are compared only where HRSA’s title for the group kept its meaning. ' +
+      'The values are HRSA’s Uniform Data System values; the totals and the changes are calculated by ClinX. A state’s figure is given only where the count is large enough. No table lists health centers.',
+    keywords: ['health center', 'community health center', 'patient characteristics', 'uninsured', 'Medicaid', 'agricultural workers', 'HRSA', 'Uniform Data System', 'UDS'],
   },
   care: {
     name: 'Care reported by health centers by year',
@@ -292,7 +302,7 @@ const HC_DATASETS: Record<HcDatasetGroup['id'], { name: string; alternateName: s
 
 /**
  * The health centers files, in the form dataset search engines read: one dataset for each part
- * (the records, the ZIP codes, the care, the grants, the record systems, the peers, the funding calendar, the shortage areas, Medicare, the work rule). The files are the ones the Data page
+ * (the records, the ZIP codes, the patients, the care, the grants, the record systems, the peers, the funding calendar, the shortage areas, Medicare, the work rule). The files are the ones the Data page
  * lists, so a file added there is added here. The years are given for the records only, because
  * only the records say which years they hold. No size and no date is stated that the files do not state.
  */

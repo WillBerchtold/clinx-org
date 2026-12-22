@@ -14,6 +14,7 @@ import { stateName } from '../../lib/states';
 import { HC_HOME, REPOSITORIES } from '../../lib/site';
 import { recordsSource } from '../../lib/hc-records';
 import { careYears, schoolsFrom } from '../../lib/hc-care';
+import { PATIENTS_PATH, STATE_RULE } from '../../lib/hc-patients';
 import { FUNDING_HOME } from '../../lib/hc-funding';
 import { AREAS_PATH } from '../../lib/hc-areas';
 import { CHANGES_PATH } from '../../lib/hc-area-changes';
@@ -134,6 +135,7 @@ const side = {
         { href: '#health-centers', label: 'How the pages are made' },
         { href: '#health-centers-records', label: 'The records' },
         { href: '#health-centers-zips', label: 'ZIP codes' },
+        { href: '#health-centers-patients', label: 'Patients by year' },
         { href: '#health-centers-care', label: 'Care by year' },
         { href: '#health-centers-grants', label: 'Federal grants' },
         { href: '#health-centers-systems', label: 'Record systems' },
@@ -334,6 +336,10 @@ const ohioEstimates = estimates(ohioFilers());
       </p>
       <p>
         HRSA's file does not say which state a ZIP code is in. ClinX files it under the state on HRSA's own addresses of health center sites with the same ZIP code. If there are none, it uses the sites with the same first three digits, when at least nine in ten of them are in one state. If there are none of those either, it uses the nearest first three digits on both sides, when both are in the same state and a health center there reported patients from the ZIP code. A ZIP code that fits none of these is not placed. The state decides which file and which line of the state table a ZIP code is in, and nothing else.
+      </p>
+      <h3 id="health-centers-patients">Patients by year</h3>
+      <p>
+        The <a href={PATIENTS_PATH}>patients page</a> compares two years at the same health centers, from Tables 3A, 3B and 4 of the same workbooks. A health center counts for a group of patients only if HRSA printed its number in both years. A withheld count or a blank leaves it out, and ClinX does not guess what is missing. A group is compared only over years in which HRSA's title for it kept its meaning. The page names the two titles that changed by a word, and any other change stops the build. A state's change is shown only when at least {STATE_RULE.centers} health centers are counted, with {STATE_RULE.patients.toLocaleString('en-US')} patients or more in each year, and no health center has more than half of them. A state where HRSA withheld exactly one count is not shown. Which way a count moved, and how far, plays no part. Where one health center moved at least half as much as the whole state, the page also gives the change without it. The page names no health center and gives no reason for a change.
       </p>
       <h3 id="health-centers-care">Care by year</h3>
       <p>

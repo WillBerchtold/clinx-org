@@ -840,6 +840,34 @@
       "text": "One row for each state law that asks for 340B reports: who files, the next due date, the law's words on a late or missing report with their section, the date set for the body that publishes, and the end date if there is one.",
       "source": "src/pages/data/340b-reporting-laws.csv.ts",
       "check": "14 rows: the laws whose kinds include reporting. Columns who_files, filers_next_day, late_words, late_section, next_day and ends."
+    },
+    {
+      "id": "C129",
+      "page": "/data/",
+      "text": "Each group of patients, each year beside the next: the health centers counted and left out, their patients in both years, the change with and without the one health center that moved the most, and how many went up or down",
+      "source": "src/lib/hc-patients.ts (PATIENT_FILES); /data/health-centers/patients/national.csv",
+      "check": "102 rows: a row for each of the 32 groups and each pair of years it can be compared in, with those columns. tests/hc-patients.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C130",
+      "page": "/data/",
+      "text": "The latest two years for each group in each state and territory, where the figure can be shown: the change with and without the one health center that moved the most",
+      "source": "src/lib/hc-patients.ts (PATIENT_FILES); /data/health-centers/patients/states.csv",
+      "check": "A row for each of the 59 states and territories and 32 groups. A row that does not pass the rule says no and holds no figure. The test applies the rule a second time."
+    },
+    {
+      "id": "C131",
+      "page": "/data/",
+      "text": "The counts behind the six charts, at the health centers with a printed count in every year",
+      "source": "src/lib/hc-patients.ts (PATIENT_FILES); /data/health-centers/patients/charts.csv",
+      "check": "Six rows, with the patients of 2022 to 2025 and the number of health centers. tests/hc-patients.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C132",
+      "page": "/data/",
+      "text": "Totals for the country and the states only. A health center with a withheld count is left out, and no file lists health centers.",
+      "source": "src/lib/hc-patients.ts (PATIENT_FILES); /data/health-centers/patients/",
+      "check": "The test looks for every health center’s name in the three files and finds none."
     }
   ]
 }

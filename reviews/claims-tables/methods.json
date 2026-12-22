@@ -1455,6 +1455,13 @@
       "text": "A \"no\" describes the law's text and nothing more. A rule, a contract or another statute may still reach the same filer. Where ClinX knows of one, the law's row says so. ClinX did not read the agencies' rules, the wider codes of Hawaii and Ohio, or the statute on Colorado's hospital report. When a law's saved text changes, a check fails until the law has been read again.",
       "source": "src/data/reporting-laws/reporting-laws.json (late.reach); tests/reporting-laws.test.ts",
       "check": "The test compares the SHA-256 in each row with source_sha256 and more_sha256 in state-laws.csv. The five rows with a way still open: Colorado, Idaho, Illinois HB 2371, Rhode Island and Virginia."
+    },
+    {
+      "id": "C213",
+      "page": "/methods/",
+      "text": "The patients page compares two years at the same health centers, from Tables 3A, 3B and 4 of the same workbooks. A health center counts for a group of patients only if HRSA printed its number in both years. A withheld count or a blank leaves it out, and ClinX does not guess what is missing. A group is compared only over years in which HRSA's title for it kept its meaning. The page names the two titles that changed by a word, and any other change stops the build. A state's change is shown only when at least 10 health centers are counted, with 10,000 patients or more in each year, and no health center has more than half of them. A state where HRSA withheld exactly one count is not shown. Which way a count moved, and how far, plays no part. Where one health center moved at least half as much as the whole state, the page also gives the change without it. The page names no health center and gives no reason for a change.",
+      "source": "src/lib/hc-patients.ts (compare, checkTitles, STATE_RULE, patientStates)",
+      "check": "The rules as the loader applies them. tests/hc-patients.test.ts applies them a second time."
     }
   ]
 }

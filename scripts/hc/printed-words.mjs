@@ -6,10 +6,10 @@
 //      by year only the one on language, which that page quotes to say that HRSA changed it),
 //   2. the name, street and city of a health center or of one of its sites, as HRSA's files print them
 //      (a health center in Broad Top, Pennsylvania, for example), on the records, the federal
-//      grants, the care, the record systems and the peers pages, and
+//      grants, the care, the record systems and the peers pages,
 //   3. the paragraphs of HRSA's own descriptions and eligibility texts on the funding pages, and
 //   4. the names in HRSA's shortage area and site files (of a designation, a site or a health center), as the
-//      shortage area pages print them.
+//      shortage area pages and the list of every health center's sites print them.
 // Exactly that text is let through, on exactly those pages. ClinX's own sentences on the same pages are still
 // held to the rule: only a stretch of text equal to the agency's phrase is taken out before the rule is applied.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -26,6 +26,7 @@ export const CARE_PAGES = '/health-centers/care/';
 export const SYSTEMS_PAGES = '/health-centers/record-systems/';
 export const PATIENTS_PAGE = '/health-centers/patients/index.html';
 export const PEERS_PAGES = '/health-centers/peers/';
+export const SITES_LIST_PAGE = '/health-centers/sites/centers/index.html';
 export const FUNDING_PAGES = '/health-centers/funding/';
 export const AREAS_PAGES = '/health-centers/shortage-areas/';
 /** The work rule's pages list the same health centers as the records, by the same published names and cities. */
@@ -138,6 +139,6 @@ export function withoutPrintedHcWords(page, text, words) {
   if (page.startsWith(GRANTS_PAGES) || page.startsWith(CARE_PAGES) || page.startsWith(SYSTEMS_PAGES) || page.startsWith(PEERS_PAGES)) for (const name of words.names ?? []) checked = checked.replaceAll(name, ' ');
   if (page.startsWith(FUNDING_PAGES)) for (const paragraph of words.funding) checked = checked.replaceAll(paragraph, ' ');
   if (page.startsWith(WORK_RULE_PAGES)) for (const name of words.names ?? []) checked = checked.replaceAll(name, ' ');
-  if (page.startsWith(AREAS_PAGES)) for (const phrase of words.areas ?? []) checked = checked.replaceAll(phrase, ' ');
+  if (page.startsWith(AREAS_PAGES) || page === SITES_LIST_PAGE) for (const phrase of words.areas ?? []) checked = checked.replaceAll(phrase, ' ');
   return checked;
 }

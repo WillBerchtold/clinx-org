@@ -1,0 +1,377 @@
+---
+/**
+ * Where health centers see patients and how many hours a week each site lists. Page type: report (STANDARD.md): the
+ * hours by kind of place, how the yearly lists changed, each state, what the hours cannot show, the rule and the
+ * files. Every figure comes from src/lib/hc-sites.ts. The hours are one number for a week as the health center entered
+ * it, so nothing here says evening or weekend, and nothing tells a patient when to go. No health center is named here;
+ * the list under this page has them A to Z.
+ */
+import KPage from '../../../components/kit/KPage.astro';
+import KHead from '../../../components/kit/KHead.astro';
+import KActions from '../../../components/kit/KActions.astro';
+import KFindings from '../../../components/kit/KFindings.astro';
+import KSection from '../../../components/kit/KSection.astro';
+import KFigure from '../../../components/kit/KFigure.astro';
+import KBars from '../../../components/kit/KBars.astro';
+import KMultiples from '../../../components/kit/KMultiples.astro';
+import KTable from '../../../components/kit/KTable.astro';
+import KMore from '../../../components/kit/KMore.astro';
+import KMoreList from '../../../components/kit/KMoreList.astro';
+import KDownloads from '../../../components/kit/KDownloads.astro';
+import KSideNav from '../../../components/kit/KSideNav.astro';
+import { count, percent, type Cell, type Finding, type Source } from '../../../lib/kit';
+import {
+  BANDS,
+  FEW_CLINICS,
+  KINDS,
+  KIND_NAMES,
+  LIST_ADDRESS,
+  SITES_DATA,
+  SITES_LIST,
+  SITES_NAME,
+  SITES_PATH,
+  SITE_FILES,
+  WORK_WEEK,
+  from40,
+  growth,
+  listDay,
+  moved,
+  oneAtSchools,
+  over40,
+  over45,
+  sameForAll,
+  shareOf,
+  siteFile,
+  siteStates,
+  sitesHeadline,
+  stateGrowth,
+  today,
+  yearSites,
+  yearsDay,
+  type Kind,
+  type StateSites,
+  type Tally,
+} from '../../../lib/hc-sites';
+import { sizeOf } from '../../../lib/hc-hub';
+import { hcNeighbors } from '../../../lib/hc-neighbors';
+import { CARE_PATH, everyYear } from '../../../lib/hc-care';
+import { NO_STATE } from '../../../lib/hc-areas';
+import { RECORDS_PATH } from '../../../lib/hc-records';
+import { HC_HOME, HC_NAME } from '../../../lib/site';
+
+const now = today();
+const { clinic, school } = now.kinds;
+const day = listDay();
+const list: Source = { href: `${SITES_DATA}states.csv`, label: 'HRSA’s list of service sites, counted (states.csv)', date: day };
+const yearsFile: Source = { href: `${SITES_DATA}years.csv`, label: 'Site lists in the yearly reports to HRSA (years.csv)', date: `copied ${yearsDay()}` };
+
+/** The build stops here when a new file no longer bears out a sentence below. */
+const stop = (): never => {
+  throw new Error('A sentence on /health-centers/sites/ no longer holds: read the new counts and rewrite it');
+};
+const g = growth();
+const years = yearSites();
+const [from, to] = [g.from.year, g.to.year];
+// The sentences below take these directions for granted: the build stops when a new file turns one.
+if (g.kinds.clinic <= 0 || g.kinds.school <= 0 || g.kinds.van <= 0 || g.kinds.seasonal >= 0 || g.schoolsAndVans <= 0.5 || g.to.schoolDoors <= g.from.schoolDoors || over40(g.to.kinds.school) / g.to.kinds.school.sites <= over40(g.from.kinds.school) / g.from.kinds.school.sites || over40(g.to.all) / g.to.all.sites >= over40(g.from.all) / g.from.all.sites) stop();
+// One health center makes the whole rise in the share at schools: its sites went from 40 hours to above 40, and without it the share did not rise.
+const one = oneAtSchools();
+const longPart = (t: Tally): number => over40(t) / t.sites;
+if (one.from.hours !== 40 || one.to.hours <= 40 || longPart(one.to.others) > longPart(one.from.others)) stop();
+// Today one health center lists a large part of the school sites over 40 hours, and the share without it is lower.
+const { oneAtSchools: lead } = now;
+if (lead.over40 / over40(school) < 0.2 || longPart(lead.others) >= longPart(school)) stop();
+
+const findings: Finding[] = [
+  {
+    figure: shareOf(over40(clinic), clinic),
+    say: `of clinics list more than 40 hours a week: ${count(over40(clinic))} of ${count(clinic.sites)}. That can be a plain week: Monday to Friday, 8 to 5, is ${WORK_WEEK} hours. A clinic here is a permanent site that is not at a school. The hours are what each health center entered, and some may be out of date.`,
+    source: list,
+    calculated: true,
+  },
+  {
+    figure: shareOf(over45(clinic), clinic),
+    say: `of clinics list more than ${WORK_WEEK} hours. That is more than Monday to Friday, 8 to 5, can hold, so by their entries some of their hours fall outside it. The list has no days or times.`,
+    source: list,
+    calculated: true,
+  },
+  {
+    figure: shareOf(over40(school), school),
+    say: `of sites at schools are over 40 hours: ${count(over40(school))} of ${count(school.sites)}. One health center lists ${count(lead.over40)} of the ${count(over40(school))}, and without it the share is ${shareOf(over40(lead.others), lead.others)}. Another ${shareOf(school.bands.at40, school)} are at exactly 40, and ${shareOf(school.bands.under20, school)} are under 20. HRSA lists ${count(now.schoolSeasonal)} as seasonal.`,
+    source: list,
+    calculated: true,
+  },
+  {
+    figure: moved(g.all),
+    say: `more sites in ${to} than in ${from}, at health centers with a federal grant: ${count(g.to.all.sites)}, against ${count(g.from.all.sites)}. Schools and vans were ${percent(g.schoolsAndVans, 0)} of the rise.`,
+    source: yearsFile,
+    calculated: true,
+  },
+];
+
+// The hours by kind of place.
+const PLACE_NAMES: Readonly<Record<Kind, string>> = { clinic: 'Clinics', school: 'Sites at schools', van: 'Vans', seasonal: 'Other seasonal sites' };
+const bars = KINDS.map((k) => ({ name: PLACE_NAMES[k], value: over40(now.kinds[k]) / now.kinds[k].sites, shown: shareOf(over40(now.kinds[k]), now.kinds[k]) })).sort((a, b) => b.value - a.value);
+const share = (part: number, t: Tally): Cell => ({ text: shareOf(part, t), sub: count(part) });
+const columns = [...KINDS.map((k) => ({ key: k as string, tally: now.kinds[k] })), { key: 'all', tally: now.all }];
+const bandRows = [
+  ...BANDS.map((b) => ({ name: b.label, ...Object.fromEntries(columns.map((c) => [c.key, share(c.tally.bands[b.id], c.tally)])) })),
+  { name: 'No hours given', ...Object.fromEntries(columns.map((c) => [c.key, share(c.tally.bands.none, c.tally)])) },
+  { name: 'All sites', ...Object.fromEntries(columns.map((c) => [c.key, count(c.tally.sites)])) },
+];
+const under40 = now.all.bands.under20 + now.all.bands.to40;
+
+// The yearly lists.
+const charts = (['clinic', 'school', 'van'] as const).map((k) => {
+  const values = years.map((y) => y.kinds[k].sites);
+  return {
+    name: PLACE_NAMES[k],
+    meta: moved(g.kinds[k]),
+    values,
+    peak: count(Math.max(...values)),
+    note: `${count(values[0]!)} in ${from}, ${count(values[values.length - 1]!)} in ${to}`,
+    alt: `${PLACE_NAMES[k]} in the yearly lists: ${years.map((y, i) => `${count(values[i]!)} in ${y.year}`).join(', ')}.`,
+  };
+});
+const yearColumns = years.map((y) => ({ key: `y${y.year}`, label: String(y.year) }));
+const yearRow = (name: string, of: (y: (typeof years)[number]) => number): Record<string, Cell> => ({ name, ...Object.fromEntries(years.map((y) => [`y${y.year}`, count(of(y))])), change: moved(of(g.to) - of(g.from)) });
+const yearRows = [
+  ...KINDS.map((k) => yearRow(PLACE_NAMES[k], (y) => y.kinds[k].sites)),
+  yearRow('All sites', (y) => y.all.sites),
+  yearRow('Health centers with a list', (y) => y.centers),
+  yearRow('With a site at a school', (y) => y.withSchool),
+  yearRow('With a van', (y) => y.withVan),
+];
+const shareRow = (name: string, of: (y: (typeof years)[number]) => Tally): Record<string, Cell> => ({ name, ...Object.fromEntries(years.map((y) => [`y${y.year}`, shareOf(over40(of(y)), of(y))])) });
+const shareRows = [...KINDS.map((k) => shareRow(PLACE_NAMES[k], (y) => y.kinds[k])), shareRow('All sites', (y) => y.all)];
+const span = (of: (y: typeof g.from) => Tally): string => `from ${shareOf(over40(of(g.from)), of(g.from))} to ${shareOf(over40(of(g.to)), of(g.to))}`;
+const growthRows = stateGrowth().map((s) => ({
+  name: s.name,
+  from: { text: count(s.from.all), value: s.from.all },
+  to: { text: count(s.to.all), value: s.to.all },
+  all: { text: moved(s.to.all - s.from.all), value: s.to.all - s.from.all },
+  school: { text: moved(s.to.school - s.from.school), value: s.to.school - s.from.school },
+  van: { text: moved(s.to.van - s.from.van), value: s.to.van - s.from.van },
+}));
+
+// The states.
+const states = siteStates();
+const placed = states.filter((s) => s.code !== NO_STATE);
+const unplaced = states.find((s) => s.code === NO_STATE);
+const clinicShare = (s: StateSites, part: number): Cell => {
+  const all = s.kinds.clinic.sites;
+  if (all === 0) return 'No clinics';
+  return all < FEW_CLINICS ? { text: `${count(part)} of ${count(all)}`, value: part / all } : { text: percent(part / all), value: part / all, sub: count(part) };
+};
+const figure = (n: number): Cell => ({ text: count(n), value: n });
+const stateRows = placed.map((s) => ({
+  name: { text: s.name, sub: `${count(s.all.sites)} ${s.all.sites === 1 ? 'site' : 'sites'}` },
+  clinics: figure(s.kinds.clinic.sites),
+  from40: clinicShare(s, from40(s.kinds.clinic)),
+  over40: clinicShare(s, over40(s.kinds.clinic)),
+  over45: clinicShare(s, over45(s.kinds.clinic)),
+  schools: figure(s.kinds.school.sites),
+  vans: figure(s.kinds.van.sites),
+}));
+/** California has so many of the clinics that the country's share leans on it. */
+const california = states.find((s) => s.code === 'CA');
+if (!california) throw new Error('HRSA’s list has no site in California, and the page speaks of it');
+const ca = california.kinds.clinic;
+const elsewhere = (of: (t: Tally) => number): number => (of(clinic) - of(ca)) / (clinic.sites - ca.sites);
+const at40 = (t: Tally): number => t.bands.at40;
+/** How far California stands below the rest of the country in a share of its clinics. */
+const below = (of: (t: Tally) => number): number => elsewhere(of) - of(ca) / ca.sites;
+// The gap over 40 hours is almost all at exactly 40, and at 40 or more there is none to speak of.
+if (below(over40) <= 0 || -below(at40) / below(over40) < 0.9 || Math.abs(below(from40)) >= 0.01) stop();
+
+/** Sites in schools on the care page, which counts the vans there too. */
+const careSchools = everyYear().find((y) => y.year === to)?.schools.sites ?? 0;
+if (careSchools <= g.to.kinds.school.sites) stop();
+
+const same = sameForAll();
+const LAW = 'https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap6A-subchapII-partD-subparti-sec254b.htm';
+const files = SITE_FILES.map((f) => ({ href: `${SITES_DATA}${f.name}`, file: f.name, holds: f.what, date: f.name === 'years.csv' ? yearsDay() : day, size: sizeOf(siteFile(f.name)) }));
+const TITLE = sitesHeadline();
+---
+
+<KPage
+  type="report"
+  title={TITLE}
+  description={`The weekly hours that health centers list for ${count(now.all.sites)} sites: clinics, sites at schools, vans and seasonal sites, for the country and each state, and how the yearly lists of sites changed from ${from} to ${to}.`}
+>
+  <KHead
+    slot="head"
+    title={TITLE}
+    trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: SITES_NAME }]}
+    why={`HRSA, the federal agency behind the health center program, keeps a list of the sites where health centers see patients. The list gives each site one number: its hours in a week. This page counts all ${count(now.all.sites)} sites on it. It is not a guide to when a site is open. A health center’s own website has today’s hours.`}
+    reader="Health center operations leads and boards, state associations, reporters and patient advocates"
+    use="use this page to compare the sites and hours they know with their state and the country."
+    updated={day}
+    source={{ href: LIST_ADDRESS, label: 'HRSA’s list of service sites (CSV file)' }}
+  >
+    <KActions slot="next" actions={[{ href: SITES_LIST, label: 'Find one health center', kind: 'ghost' }, { href: '#states', label: 'See every state', kind: 'ghost' }]} />
+  </KHead>
+
+  <KFindings slot="findings" items={findings} />
+
+  <KSection id="hours" title="Weekly hours, by kind of place" point={`Of all ${count(now.all.sites)} sites, ${shareOf(over40(now.all), now.all)} are over 40 hours, ${shareOf(now.all.bands.at40, now.all)} are at exactly 40 and ${shareOf(under40, now.all)} are under it.`}>
+    <KFigure title="Sites over 40 hours a week" point="Each bar is a share of the sites of that kind." source={list}>
+      <KBars rows={bars} max={1} />
+    </KFigure>
+    <KTable
+      id="hours-table"
+      title="Hours in a week"
+      point="The large figure is the share of the sites in that column. The number of sites is under it."
+      columns={[
+        { key: 'name', label: 'Weekly hours' },
+        { key: 'clinic', label: KIND_NAMES.clinic, full: 'Permanent sites that are not at a school' },
+        { key: 'school', label: KIND_NAMES.school, full: 'Sites HRSA lists as located with a school, all year or part of it' },
+        { key: 'van', label: KIND_NAMES.van, full: 'Sites HRSA lists as mobile' },
+        { key: 'seasonal', label: KIND_NAMES.seasonal, full: 'Sites HRSA lists as seasonal that are not at a school' },
+        { key: 'all', label: 'All sites' },
+      ]}
+      width="narrow"
+      rows={bandRows}
+      source={list}
+    />
+    <div class="k-prose">
+      <ul>
+        <li>A site with a short week often has a longer one beside it. {count(now.centersOver40)} of the {count(now.centers)} health centers have at least one site over 40 hours, and {count(now.upTo40.besideLonger)} of the {count(now.upTo40.sites)} sites at 40 or under belong to one of them.</li>
+        <li>Exactly 40 is the most common entry. It can be the true number or a round one. Nothing on the list tells which.</li>
+        <li>{count(now.always.sites)} sites, at {count(now.always.centers)} health centers, list all 168 hours of the week. They are in the row for 60 or more.</li>
+        <li>Two types of health center are counted together. The {count(now.funded.sites)} sites of funded health centers are {shareOf(over40(now.funded), now.funded)} over 40 hours. The {count(now.lookAlike.sites)} sites of look-alikes, which meet the program’s rules without its grant, are {shareOf(over40(now.lookAlike), now.lookAlike)}.</li>
+        <li>For boards: the law on health center grants names setting the hours of service among the duties of a center’s governing board, with some exceptions (<a href={LAW}>42 U.S.C. 254b(k)(3)(H)</a>).</li>
+      </ul>
+    </div>
+  </KSection>
+
+  <KSection id="change" title={`How the lists changed, ${from} to ${to}`} point={`Clinics rose by ${count(g.kinds.clinic)}, sites at schools by ${count(g.kinds.school)} and vans by ${count(g.kinds.van)}. Other seasonal sites fell by ${count(-g.kinds.seasonal)}.`}>
+    <KMultiples id="change-chart" label="Sites in the yearly lists, by kind" items={charts} scale="own" ends={[String(from), String(to)]} source={yearsFile} />
+    <KTable
+      id="change-table"
+      title="Sites at the end of each year"
+      point="These lists come with the yearly reports of health centers with a federal grant. They have no look-alikes, so their totals are not the ones above."
+      columns={[{ key: 'name', label: 'Sites' }, ...yearColumns, { key: 'change', label: 'Change', full: `From ${from} to ${to}` }]}
+      width="narrow"
+      rows={yearRows}
+      source={yearsFile}
+    />
+    <div class="k-prose">
+      <ul>
+        <li>The share of clinics with more than 40 hours went {span((y) => y.kinds.clinic)}. At schools it went {span((y) => y.kinds.school)}, but one health center accounts for the rise. It listed {count(one.from.sites)} school sites at {one.from.hours} hours in {from}, and {count(one.to.sites)} at {one.to.hours} hours in {to}. Without it, the school share was {shareOf(over40(one.from.others), one.from.others)} in {from} and {shareOf(over40(one.to.others), one.to.others)} in {to}.</li>
+        <li>For all sites the share went {span((y) => y.all)}, because sites at schools and vans, most with shorter weeks, became a larger part of the list.</li>
+        <li>From {from} to {to}, {count(g.up)} health centers listed more sites, {count(g.down)} fewer and {count(g.same)} the same number. {count(g.onlyFirst)} had a list only in {from}, and {count(g.onlyLast)} only in {to}.</li>
+        <li>{count(g.moreSchools)} health centers listed more school sites in {to} than in {from}, and {count(g.fewerSchools)} listed fewer. The ten with the largest rise listed {count(g.tenSchools)} more between them.</li>
+        <li>One school building can be on the list under two names. Counted by address, schools still rose, from {count(g.from.schoolDoors)} to {count(g.to.schoolDoors)}.</li>
+        <li>This page does not say which sites were added or are no longer listed. The yearly lists give a site no number, and a name or an address can be written a new way the next year. So only the totals are compared.</li>
+      </ul>
+    </div>
+    <KMoreList>
+      <KMore title="Sites with more than 40 hours, each year" meta={`${from} to ${to}`}>
+        <KTable id="share-table" title="Sites with more than 40 hours, each year" quiet width="narrow" columns={[{ key: 'name', label: 'Share of' }, ...yearColumns]} rows={shareRows} source={yearsFile} />
+        <div class="k-prose">
+          <p>One health center accounts for the rise in the row for schools. The list above gives the share without it.</p>
+        </div>
+      </KMore>
+      <KMore title="Sites in each state, first year and last" meta={`${from} and ${to}`}>
+        <KTable
+          id="growth-table"
+          title="Sites in each state, first year and last"
+          quiet
+          width="narrow"
+          columns={[
+            { key: 'name', label: 'State', sort: true },
+            { key: 'from', label: String(from), sort: true },
+            { key: 'to', label: String(to), sort: true },
+            { key: 'all', label: 'Change', sort: true, full: 'All sites' },
+            { key: 'school', label: 'Schools', sort: true, full: 'Change in sites at schools' },
+            { key: 'van', label: 'Vans', sort: true, full: 'Change in vans' },
+          ]}
+          sorted={{ key: 'name', dir: 'ascending' }}
+          rows={growthRows}
+          source={yearsFile}
+        />
+      </KMore>
+    </KMoreList>
+  </KSection>
+
+  <KSection id="states" title="State by state" point="The shares are of clinics only, so a state with many school sites or vans can be read beside one with few.">
+    <KTable
+      id="states-table"
+      title="Sites and clinic hours in each state"
+      point={`Where a state has fewer than ${FEW_CLINICS} clinics, the numbers stand in place of a percentage.`}
+      columns={[
+        { key: 'name', label: 'State', sort: true },
+        { key: 'clinics', label: 'Clinics', sort: true, full: 'Permanent sites that are not at a school' },
+        { key: 'from40', label: '40 or more', sort: true, full: 'Clinics at 40 weekly hours or above, as a share of the state’s clinics, with their number under it' },
+        { key: 'over40', label: 'Over 40', sort: true, full: 'Clinics above 40, the same way' },
+        { key: 'over45', label: 'Over 45', sort: true, full: 'Clinics above 45, the same way' },
+        { key: 'schools', label: 'Schools', sort: true, full: 'Sites at schools' },
+        { key: 'vans', label: 'Vans', sort: true },
+      ]}
+      sorted={{ key: 'name', dir: 'ascending' }}
+      width="narrow"
+      rows={stateRows}
+      source={list}
+    />
+    <div class="k-prose">
+      <p>California has {count(ca.sites)} of the {count(clinic.sites)} clinics, and {shareOf(over40(ca), ca)} of them are over 40 hours. In the rest of the country together it is {percent(elsewhere(over40))}. Almost all of that difference is at exactly 40 hours, which {shareOf(at40(ca), ca)} of California’s clinics list, against {percent(elsewhere(at40))} elsewhere. At 40 hours or more the two are alike: {shareOf(from40(ca), ca)} and {percent(elsewhere(from40))}. The list does not explain why.</p>
+      {unplaced && <p>HRSA’s list gives no state for {count(unplaced.all.sites)} sites, {count(unplaced.kinds.school.sites)} of them at schools. They are in no row of this table, so some states have more sites than their row says. The {count(placed.length)} rows are states and territories.</p>}
+      <p><a href={SITES_LIST}>Every health center has a line of its own</a>, A to Z, with its sites by kind.</p>
+    </div>
+  </KSection>
+
+  <KSection id="limits" title="What the list cannot tell you">
+    <div class="k-prose">
+      <ul>
+        <li>What counts as an hour. HRSA’s column is called “Operating Hours per Week”, and the file does not define it. ClinX has not read HRSA’s instructions for it.</li>
+        <li>Which days, or which hours of the day. There is one number for the week, so nothing here counts evenings or weekends.</li>
+        <li>Whether a number is right today. Each health center enters its own, and the list does not say when it was last checked.</li>
+        <li>What a site offers in those hours: who is there, whether a dentist or a doctor is in, or whether new patients are seen.</li>
+        <li>How busy a site is. One open for 10 hours and one open for 60 are one site each.</li>
+        <li>Whether a school clinic closes in summer. HRSA marks {count(now.schoolSeasonal)} of them seasonal and the rest permanent, and gives no dates.</li>
+        <li>Whether each number was entered with care. {count(same.centers)} of the {count(same.of)} health centers with five sites or more give one number for all their sites, {count(same.sites)} sites in all. It can be true, or one number entered for every site.</li>
+      </ul>
+    </div>
+  </KSection>
+
+  <KSection id="rule" title="How ClinX counted" point="Each site is one kind of place, read in this order from HRSA’s own words.">
+    <div class="k-prose">
+      <ul>
+        <li><strong>Vans</strong> are the sites HRSA lists as mobile. A van that parks at a school is a van.</li>
+        <li><strong>Sites at schools</strong> are the rest of those HRSA lists as located with a school, whether permanent or seasonal. The <a href={CARE_PATH}>care page</a> counts vans at schools too, so its number is larger: {count(careSchools)} for {to}, against {count(g.to.kinds.school.sites)} here.</li>
+        <li><strong>Other seasonal sites</strong> are seasonal and not at a school.</li>
+        <li><strong>Clinics</strong> are all other sites: permanent, and not at a school. Some are in a hospital, a shelter or another organization’s building.</li>
+        <li>HRSA’s list holds service sites only. A site that HRSA marks as administrative alone is not on it. Some sites have a name that sounds like an office. They count here, because HRSA lists them as service sites.</li>
+        <li>A site with a blank for its hours, a 0, or more than the 168 hours in a week counts as giving no hours. It stays in the total the shares are of. {now.all.bands.none === 0 ? 'No site' : count(now.all.bands.none)} in the list of {day} {now.all.bands.none === 1 ? 'is' : 'are'} counted so.</li>
+        <li>In the yearly lists, rows that agree in every column are one site, by the same rule as on the <a href={RECORDS_PATH}>record pages</a>. Each list is of 31 December.</li>
+        <li>A site is one line on HRSA’s list. Two lines can be one building, such as a clinic and the van that parks there.</li>
+      </ul>
+      <p>ClinX is built by Will Berchtold, who works at a community health center and makes ReferralFinderX, a directory for referral teams. <a href="/about/#independence">How ClinX stays independent</a></p>
+    </div>
+  </KSection>
+
+  <KDownloads id="files" title="Downloads" files={files} point="The files hold counts. They have no street address, telephone number or name of a person." />
+
+  <KSideNav
+    slot="aside"
+    back={{ href: HC_HOME, label: HC_NAME }}
+    groups={[
+      {
+        label: 'On this page',
+        links: [
+          { href: '#hours', label: 'Hours by kind of place' },
+          { href: '#change', label: 'How the lists changed' },
+          { href: '#states', label: 'State by state' },
+          { href: '#limits', label: 'What it cannot tell you' },
+          { href: '#rule', label: 'How ClinX counted' },
+          { href: '#files', label: 'Downloads' },
+        ],
+      },
+      {
+        label: HC_NAME,
+        links: hcNeighbors(SITES_PATH, { of: CARE_PATH, pages: [{ href: SITES_PATH, label: SITES_NAME }, { href: SITES_LIST, label: 'Sites of every health center' }] }),
+      },
+    ]}
+  />
+</KPage>

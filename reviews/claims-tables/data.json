@@ -868,6 +868,34 @@
       "text": "Totals for the country and the states only. A health center with a withheld count is left out, and no file lists health centers.",
       "source": "src/lib/hc-patients.ts (PATIENT_FILES); /data/health-centers/patients/",
       "check": "The test looks for every health center’s name in the three files and finds none."
+    },
+    {
+      "id": "C133",
+      "page": "/data/",
+      "text": "Every health center in the list: its sites by kind and by weekly hours, and the most hours any one of them lists",
+      "source": "src/lib/hc-sites.ts (SITE_FILES); /data/health-centers/sites/centers.csv",
+      "check": "1,530 rows, one for each organization number in HRSA’s list. tests/hc-sites.test.ts counts it a second time from the file, with no code shared with the page."
+    },
+    {
+      "id": "C134",
+      "page": "/data/",
+      "text": "The country, every state and territory, and the sites with no state: sites by kind and by weekly hours",
+      "source": "src/lib/hc-sites.ts (SITE_FILES); /data/health-centers/sites/states.csv",
+      "check": "Five rows (all sites and four kinds) for the country and each of the 60 state codes. tests/hc-sites.test.ts counts it a second time from the file, with no code shared with the page."
+    },
+    {
+      "id": "C135",
+      "page": "/data/",
+      "text": "Sites of funded health centers at the end of each report year, by kind, for the country with their hours and for each state",
+      "source": "src/lib/hc-sites.ts (SITE_FILES); /data/health-centers/sites/years.csv",
+      "check": "2021 to 2025, from the site sheet of HRSA’s yearly workbooks, which is of 31 December. tests/hc-sites.test.ts counts the yearly lists a second time."
+    },
+    {
+      "id": "C136",
+      "page": "/data/",
+      "text": "The hours are what each health center entered. The yearly file has funded health centers only, so its totals are not those of the other two.",
+      "source": "src/lib/hc-hub.ts fileGroups() sites",
+      "check": "18,434 sites in HRSA’s list of 17 December 2026, with look-alikes; 16,662 in the yearly list of 2025, without them."
     }
   ]
 }

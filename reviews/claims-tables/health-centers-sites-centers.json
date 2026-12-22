@@ -1,0 +1,53 @@
+{
+  "template": "health-centers/sites/centers/index",
+  "covers": [
+    "/health-centers/sites/centers/"
+  ],
+  "pages": [
+    "/health-centers/sites/centers/"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "page": "/health-centers/sites/centers/",
+      "text": "This list has the sites of each of 1,530 health centers, counted from HRSA’s list. It shows how many of a health center’s clinics list more than 40 hours a week.",
+      "source": "src/data/health-centers/site-hours/sites.csv (HRSA, Health Center Service Delivery and Look-Alike Sites (CSV file), 17 December 2026)",
+      "check": "1,530 organization numbers in the list. tests/hc-sites.test.ts counts it a second time from the file, with no code shared with the page."
+    },
+    {
+      "id": "C2",
+      "page": "/health-centers/sites/centers/",
+      "text": "It is not a guide to when a site is open: a health center’s own website has today’s hours.",
+      "source": "Plain advice on where current hours are",
+      "check": "The list has no days or times and no date of its last check."
+    },
+    {
+      "id": "C3",
+      "page": "/health-centers/sites/centers/",
+      "text": "Over 40 counts the clinics that list more than 40 hours a week. A 0 is not a sign of poor service: 162 health centers with clinics have none over 40, and at 106 of them every clinic lists exactly 40. Each health center enters its own hours, and some may be out of date.",
+      "source": "src/data/health-centers/site-hours/sites.csv (HRSA, Health Center Service Delivery and Look-Alike Sites (CSV file), 17 December 2026)",
+      "check": "1,527 organization numbers have a clinic, and 162 of them have none above 40.00. At 106 of the 162 every clinic is at 40.00. The list has no date of a last check. tests/hc-sites.test.ts counts it a second time from the file, with no code shared with the page."
+    },
+    {
+      "id": "C4",
+      "page": "/health-centers/sites/centers/",
+      "text": "A health center with sites in more than one state is found under each of them, and its row counts all of its sites.",
+      "source": "src/lib/hc-sites.ts siteCenters()",
+      "check": "53 health centers have sites in more than one state, not counting sites with no state. The filter holds every code of a row, the one for no state too."
+    },
+    {
+      "id": "C5",
+      "page": "/health-centers/sites/centers/",
+      "text": "A name opens that health center’s latest yearly report. 1,343 have one here. A look-alike, or a center new to the grant, may have none.",
+      "source": "src/data/health-centers/site-hours/sites.csv (HRSA, Health Center Service Delivery and Look-Alike Sites (CSV file), 17 December 2026); src/data/health-centers/records/",
+      "check": "1,343 of the 1,530 organization numbers have a record on the site. Of the other 187, 114 are look-alikes only, 64 are of both types and 9 are funded."
+    },
+    {
+      "id": "C6",
+      "page": "/health-centers/sites/centers/",
+      "text": "101 seasonal sites that are not at a school are in the Sites column and in no other. The names are as HRSA’s list prints them. A few names have more than one row, because HRSA lists them under more than one number. The number is in the download.",
+      "source": "src/data/health-centers/site-hours/sites.csv (HRSA, Health Center Service Delivery and Look-Alike Sites (CSV file), 17 December 2026); src/data/health-centers/area-sites/centers.csv",
+      "check": "Location type Seasonal and not at a school: 101. The names are copied from the list, letter case and all. Seven names stand in two rows or three, four of them in one state. centers.csv has HRSA’s number in its first column. tests/hc-sites.test.ts counts it a second time from the file, with no code shared with the page."
+    }
+  ]
+}

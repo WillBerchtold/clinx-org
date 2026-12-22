@@ -110,10 +110,11 @@ its head is the way back, and the check on side panels leaves it out.
 
 Corrections go in the log, never on the page. When a page is corrected, the page carries only the
 corrected text. The log, `src/data/corrections/log.json`, takes an entry when a source revises a figure
-the site shows, or when someone sends a correction that proves right. What our own checks and reviews
-find is fixed on the page with no entry. `/corrections/` draws the log by section and page: the date,
-what the page said, what it says now, and the source to check it against. No page carries a correction
-note, a "Corrections" section or a link to its own entries.
+the site shows, when someone sends a correction that proves right, or when a figure we had already sent
+or posted elsewhere changes. What our own checks and reviews find is otherwise fixed on the page with no
+entry. `/corrections/` draws the log by section and page: the date, what the page said, what it says now,
+and the source to check it against. No page carries a correction note, a "Corrections" section or a link
+to its own entries.
 
 ## The kit
 
@@ -288,6 +289,8 @@ heading level is skipped.
 | `health-centers/peers/index` | tool |
 | `health-centers/record-systems/centers/index` | directory |
 | `health-centers/record-systems/index` | report |
+| `health-centers/sites/centers/index` | directory |
+| `health-centers/sites/index` | report |
 | `health-centers/funding/[id]/index` | record |
 | `health-centers/funding/index` | directory |
 | `health-centers/index` | hub |

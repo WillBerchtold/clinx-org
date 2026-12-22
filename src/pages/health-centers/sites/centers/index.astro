@@ -1,0 +1,120 @@
+---
+/**
+ * Every health center on HRSA's list of service sites, with its sites by kind and its clinics over 40 hours. Page type:
+ * directory (STANDARD.md): a filter by name, state and type, then one row for each health center, A to Z. A name opens
+ * the health center's own record where HRSA's yearly reports have one. Every figure comes from src/lib/hc-sites.ts. No
+ * health center is ranked, and no sum of hours is given for one.
+ */
+import KPage from '../../../../components/kit/KPage.astro';
+import KHead from '../../../../components/kit/KHead.astro';
+import KBar from '../../../../components/kit/KBar.astro';
+import KFilter from '../../../../components/kit/KFilter.astro';
+import KSection from '../../../../components/kit/KSection.astro';
+import KTable from '../../../../components/kit/KTable.astro';
+import KSideNav from '../../../../components/kit/KSideNav.astro';
+import { count, facetValues } from '../../../../lib/kit';
+import { LIST_ADDRESS, SITES_DATA, SITES_LIST, SITES_NAME, SITES_PATH, TYPE_NAMES, listDay, over40, siteCenters, siteStates, stateWords, today, type CenterType } from '../../../../lib/hc-sites';
+import { RECORDS_PATH, centersWord } from '../../../../lib/hc-records';
+import { HC_HOME, HC_NAME } from '../../../../lib/site';
+
+const all = siteCenters();
+const day = listDay();
+const figure = (n: number) => ({ text: count(n), value: n });
+const rows = all.map((c) => ({
+  name: { text: c.name, ...(c.href ? { href: c.href } : {}), sub: stateWords(c.state) },
+  sites: figure(c.all.sites),
+  clinics: figure(c.kinds.clinic.sites),
+  over40: figure(over40(c.kinds.clinic)),
+  schools: figure(c.kinds.school.sites),
+  vans: figure(c.kinds.van.sites),
+}));
+const facets = all.map((c) => ({ state: facetValues(...c.states), type: c.type }));
+const states = siteStates().map((s) => ({ value: s.code, label: s.name }));
+const types = (Object.keys(TYPE_NAMES) as CenterType[]).map((t) => ({ value: t, label: TYPE_NAMES[t] }));
+const withRecord = all.filter((c) => c.href).length;
+const seasonal = all.reduce((n, c) => n + c.kinds.seasonal.sites, 0);
+const none = today().noClinicOver40;
+/** Names that stand in more than one row: HRSA gives each row its own number. */
+const twice = [...Map.groupBy(all, (c) => c.name.toLowerCase()).values()].filter((of) => of.length > 1).length;
+if (twice < 2 || twice > 20) throw new Error(`${twice} names have more than one row on ${SITES_LIST}, and the page says a few: read the list and rewrite the sentence`);
+---
+
+<KPage
+  type="directory"
+  title="The sites of every health center, by kind and hours"
+  description={`All ${centersWord(all.length)} on HRSA’s list of service sites, A to Z: how many sites each has, how many are clinics, at schools or vans, and how many of its clinics list more than 40 hours a week. Search by name or state.`}
+>
+  <KHead
+    slot="head"
+    title="Every health center and its sites"
+    trail={[{ label: HC_NAME, href: HC_HOME }, { label: SITES_NAME, href: SITES_PATH }, { label: 'All health centers' }]}
+    why={`This list has the sites of each of ${centersWord(all.length)}, counted from HRSA’s list. It shows how many of a health center’s clinics list more than 40 hours a week. It is not a guide to when a site is open: a health center’s own website has today’s hours.`}
+    reader="People who work at a health center or with one"
+    use="use this page to check what the list says about its sites, or to find others with a similar mix of sites."
+    updated={day}
+    source={{ href: LIST_ADDRESS, label: 'HRSA’s list of service sites (CSV file)' }}
+  />
+  <KBar label="Find a health center">
+    <KFilter
+      list="centers-rows"
+      label="Find a health center"
+      placeholder="Name or state"
+      things="health centers"
+      selects={[
+        { key: 'state', label: 'State or territory', all: 'All states', options: states },
+        { key: 'type', label: 'Type', all: 'All types', options: types },
+      ]}
+    />
+  </KBar>
+
+  <KSection id="list" title={`${centersWord(all.length)}, A to Z`} point={`Over 40 counts the clinics that list more than 40 hours a week. A 0 is not a sign of poor service: ${count(none.centers)} health centers with clinics have none over 40, and at ${count(none.allAt40)} of them every clinic lists exactly 40. Each health center enters its own hours, and some may be out of date.`}>
+    <KTable
+      id="centers"
+      title="Sites by kind, and clinics over 40 hours"
+      point="A health center with sites in more than one state is found under each of them, and its row counts all of its sites."
+      opens={`A name opens that health center’s latest yearly report. ${count(withRecord)} have one here. A look-alike, or a center new to the grant, may have none.`}
+      columns={[
+        { key: 'name', label: 'Health center', sort: true },
+        { key: 'sites', label: 'Sites', sort: true, full: 'All service sites on the list' },
+        { key: 'clinics', label: 'Clinics', sort: true, full: 'Permanent sites that are not at a school' },
+        { key: 'over40', label: 'Over 40', sort: true, full: 'Clinics above 40 weekly hours' },
+        { key: 'schools', label: 'Schools', sort: true, full: 'Sites at schools, permanent or seasonal' },
+        { key: 'vans', label: 'Vans', sort: true, full: 'Sites HRSA lists as mobile' },
+      ]}
+      sorted={{ key: 'name', dir: 'ascending' }}
+      width="narrow"
+      rows={rows}
+      facets={facets}
+      source={{ href: `${SITES_DATA}centers.csv`, label: 'HRSA’s list of service sites, by health center (centers.csv)', date: day }}
+    />
+  </KSection>
+
+  <KSection id="care" title="Read with care">
+    <div class="k-prose">
+      <p>{count(seasonal)} seasonal sites that are not at a school are in the Sites column and in no other. The names are as HRSA’s list prints them. A few names have more than one row, because HRSA lists them under more than one number. The number is in the download. See <a href={`${SITES_PATH}#rule`}>how each site is sorted</a> and <a href={`${SITES_PATH}#limits`}>what the list cannot tell you</a>.</p>
+    </div>
+  </KSection>
+
+  <KSideNav
+    slot="aside"
+    back={{ href: SITES_PATH, label: SITES_NAME }}
+    groups={[
+      {
+        label: 'On this page',
+        links: [
+          { href: '#list', label: 'Health centers' },
+          { href: '#care', label: 'Read with care' },
+        ],
+      },
+      {
+        label: SITES_NAME,
+        links: [
+          { href: SITES_PATH, label: 'Hours and kinds of site' },
+          { href: SITES_LIST, label: 'All health centers', current: true },
+          { href: `${SITES_PATH}#states`, label: 'State by state' },
+          { href: RECORDS_PATH, label: 'Health center records' },
+        ],
+      },
+    ]}
+  />
+</KPage>

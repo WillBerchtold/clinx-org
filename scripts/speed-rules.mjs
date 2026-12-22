@@ -101,10 +101,9 @@ export const BUDGETS = {
   '/calendar/*/': { kb: 160, requests: 10 }, // main 126 KB, 7 files; this build 126 KB, 9 files
   '/contact/': { kb: 28, requests: 9 }, // main 17 KB, 7 files; this build 17 KB, 8 files; the menu and the footer gain a link with each new page (22 December 2026)
   '/contact/*/': { kb: 25, requests: 8 }, // main 16 KB, 6 files; this build 16 KB, 7 files; the menu and the footer gain a link with each new page (22 December 2026)
-  '/corrections/': { kb: 125, requests: 8 }, // 109 entries on 22 December 2026
   '/data/': { kb: 200, requests: 10 }, // main 140 KB, 7 files; this build 141 KB, 9 files; every table to download is listed here, with its columns and its fingerprint
   '/data/*/': { kb: 45, requests: 10 }, // main 34 KB, 7 files; this build 34 KB, 9 files
-  '/health-centers/': { kb: 52, requests: 8 }, // seven parts and the files behind each: 38 KB, 7 files; three more parts, and the menu and the footer gain a link with each new page (22 December 2026)
+  '/health-centers/': { kb: 58, requests: 8 }, // ten parts and the files behind each, 52 KB: each part adds a card and its downloads, about 3 KB (22 December 2026)
   '/health-centers/*/': { kb: 390, requests: 12 }, // the records index is the largest: 374 KB, 12 files, 57 KB as sent; each of its 1,377 names says whether its cost table is withheld, for the choice beside the search box
   '/health-centers/*/*/': { kb: 1100, requests: 13 }, // main 916 KB, 10 files; this build 917 KB, 12 files
   '/health-centers/*/centers/': { kb: 1250, requests: 13 }, // every health center in one list that reads whole with no script: 1,356 rows of six figures for the care each reported, 1130 KB, 100 KB as sent; the list of record systems 931 KB

@@ -101,15 +101,15 @@ export const BUDGETS = {
   '/calendar/*/': { kb: 160, requests: 10 }, // main 126 KB, 7 files; this build 126 KB, 9 files
   '/contact/': { kb: 25, requests: 9 }, // main 17 KB, 7 files; this build 17 KB, 8 files
   '/contact/*/': { kb: 20, requests: 8 }, // main 16 KB, 6 files; this build 16 KB, 7 files
-  '/corrections/': { kb: 110, requests: 8 }, // main 89 KB, 5 files; this build 91 KB, 7 files
+  '/corrections/': { kb: 130, requests: 8 }, // 112 KB on 21 December 2026; it grows with every entry
   '/data/': { kb: 170, requests: 10 }, // main 140 KB, 7 files; this build 141 KB, 9 files
   '/data/*/': { kb: 45, requests: 10 }, // main 34 KB, 7 files; this build 34 KB, 9 files
   '/health-centers/': { kb: 43, requests: 8 }, // six parts and the files behind each, record systems the latest: 36 KB, 7 files
   '/health-centers/*/': { kb: 340, requests: 12 }, // main 351 KB, 9 files; this build 278 KB, 11 files
   '/health-centers/*/*/': { kb: 1100, requests: 13 }, // main 916 KB, 10 files; this build 917 KB, 12 files
   '/health-centers/*/*/*/': { kb: 970, requests: 10 }, // main 800 KB, 7 files; this build 800 KB, 9 files
-  '/laws/': { kb: 50, requests: 10 }, // main 38 KB, 7 files; this build 38 KB, 9 files
-  '/laws/*/': { kb: 75, requests: 10 }, // main 61 KB, 7 files; this build 61 KB, 9 files
+  '/laws/': { kb: 90, requests: 10 }, // 74 KB: the drawn map is 30 KB of it, and the table of the states reads with no script
+  '/laws/*/': { kb: 110, requests: 10 }, // 91 KB for the kind with the most laws, a state's page is up to 70 KB: the drawn map is 30 KB of each
   '/methods/': { kb: 370, requests: 9 }, // main 303 KB, 6 files; this build 304 KB, 8 files
   '/notices/': { kb: 140, requests: 10 }, // main 111 KB, 7 files; this build 111 KB, 9 files
   '/preview/*/': { kb: 170, requests: 16 }, // main 125 KB, 12 files; this build 134 KB, 15 files
@@ -122,8 +122,8 @@ export const BUDGETS = {
   '/scorecard/': { kb: 220, requests: 13 }, // main 167 KB, 10 files; this build 176 KB, 12 files
   '/scorecard/*/': { kb: 230, requests: 11 }, // main 184 KB, 7 files; this build 188 KB, 10 files
   '/scorecard/*/*/': { kb: 120, requests: 10 }, // main 93 KB, 7 files; this build 93 KB, 9 files
-  '/scorecard/*/*/drugs/': { kb: 1150, requests: 9 }, // main 924 KB, 6 files; this build 925 KB, 8 files
-  '/scorecard/*/drugs/': { kb: 3050, requests: 9 }, // main 2541 KB, 6 files; this build 2541 KB, 8 files
+  '/scorecard/*/*/drugs/': { kb: 1150, requests: 12 }, // before the kit 926 KB, 8 files; on the kit 1048 KB, 11 files: the rows' filter, the sorting and the sum of the rows shown are three small scripts, not one
+  '/scorecard/*/drugs/': { kb: 3050, requests: 11 }, // before the kit 2543 KB, 8 files; on the kit 2104 KB, 10 files, for the same reason
   '/search/': { kb: 70, requests: 9 }, // not on main; this build 58 KB, 8 files
   '/sponsors/': { kb: 20, requests: 8 }, // main 16 KB, 5 files; this build 17 KB, 7 files
   '/terms/': { kb: 30, requests: 8 }, // main 24 KB, 5 files; this build 25 KB, 7 files

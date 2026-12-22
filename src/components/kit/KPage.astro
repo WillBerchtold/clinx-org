@@ -6,6 +6,8 @@
  *
  * Slots, in the order they are drawn:
  *   head         KHead (required)
+ *   (parts)      KParts, drawn here and not by the page: on a narrow window, the bar of the page's
+ *                parts, when it has four or more (the side panel's list, or else its sections)
  *   findings     KFindings (required on a report, expected on a hub and a data story), unless the head carries a lead
  *   bar          KBar: the pickers and filters
  *   lead         KFigure: the visual that carries the point
@@ -16,7 +18,8 @@
  */
 import '../../styles/kit.css';
 import Base from '../../layouts/Base.astro';
-import { NEEDS_SIDE, PAGE_TYPES, must, type PageType } from '../../lib/kit';
+import KParts from './KParts.astro';
+import { NEEDS_SIDE, PAGE_TYPES, PARTS_MIN, must, pageParts, type PageType } from '../../lib/kit';
 import type { ComponentProps } from 'astro/types';
 
 type BaseProps = Omit<ComponentProps<typeof Base>, 'bleed'>;
@@ -30,24 +33,30 @@ must(PAGE_TYPES.includes(type), `"${type}" is not a page type`);
 // A slot filled from a condition counts as present even when it draws nothing, so each is drawn to see.
 const drawn = async (name: string): Promise<boolean> => Astro.slots.has(name) && (await Astro.slots.render(name)).trim() !== '';
 must(await drawn('head'), `${Astro.url.pathname}: a kit page needs its head (KHead in the "head" slot)`);
-const side = await drawn('aside');
+const aside = Astro.slots.has('aside') ? await Astro.slots.render('aside') : '';
+const side = aside.trim() !== '';
 must(side || alone || !NEEDS_SIDE.includes(type), `${Astro.url.pathname}: a ${type} page needs the side panel (KSideNav in the "aside" slot)`);
 // The findings sit in their own slot, or in the head as its lead; never both.
 const led = (await Astro.slots.render('head')).includes('data-k-part="findings"');
 const found = await drawn('findings');
 must(type !== 'report' || found || led, `${Astro.url.pathname}: a report page leads with its findings (KFindings in the "findings" slot, or a lead in KHead)`);
 must(!(found && led), `${Astro.url.pathname}: the head's lead is the page's findings, so the page has no KFindings as well`);
+// The sections are drawn once, here, and read for their headings; a second drawing would lose a part's script.
+const main = Astro.slots.has('default') ? await Astro.slots.render('default') : '';
+const parts = pageParts(aside, main);
+const nav = parts.length >= PARTS_MIN;
 ---
 
 <Base bleed {...base}>
-  <div class:list={['wrap', 'k-page', `k-type-${type}`]} data-k-type={type}>
+  <div class:list={['wrap', 'k-page', `k-type-${type}`, { 'has-parts': nav }]} data-k-type={type}>
     <slot name="head" />
+    {nav && <KParts parts={parts} />}
     <div class:list={['k-frame', { 'has-side': side }]}>
       <div class="k-main">
         <slot name="findings" />
         <slot name="bar" />
         <slot name="lead" />
-        <slot />
+        <Fragment set:html={main} />
         <slot name="downloads" />
         <slot name="corrections" />
       </div>

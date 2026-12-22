@@ -8,7 +8,8 @@ import { AREAS_PATH, AREAS_DOWNLOADS, day as areasDay, getIndex, num, rawFile as
 import { GRANTS_DATA, GRANTS_NAME, GRANTS_PATH, GRANT_FILES, bigDollars, grantFile, grantYears, grantsDay } from './hc-grants';
 import { SYSTEMS_DATA, SYSTEMS_NAME, SYSTEMS_PATH, SYSTEM_FILES, ofFamily, systemFile, systemYears, systemsDay } from './hc-systems';
 import { FUNDING_FEED, FUNDING_HOME, DOWNLOADS as FUNDING_DOWNLOADS, ahead, dayText, downloadPath, fundingFile, getFunding } from './hc-funding';
-import { DATA_PATH, DOWNLOADS as RECORDS_DOWNLOADS, RECORDS_PATH, headerRows, listRows, placesWords, rawFile as recordsFile, recordsSource, refreshDay } from './hc-records';
+import { WORK_RULE_DATA, WORK_RULE_DOWNLOADS, WORK_RULE_PATH, fileDay, ruleStatus, workRuleFile } from './hc-work-rule';
+import { DATA_PATH, DOWNLOADS as RECORDS_DOWNLOADS, RECORDS_PATH, formatDay, headerRows, listRows, placesWords, rawFile as recordsFile, recordsSource, refreshDay } from './hc-records';
 
 export { HC_HOME, HC_NAME } from './site';
 
@@ -33,9 +34,11 @@ export interface HcFile {
   href: string;
   what: string;
   text: string;
+  /** The day of this file, as shown, where the files of its group do not share one. */
+  date?: string;
 }
 export interface HcFileGroup {
-  id: 'records' | 'grants' | 'systems' | 'funding' | 'areas' | 'medicare';
+  id: 'records' | 'grants' | 'systems' | 'funding' | 'areas' | 'medicare' | 'workrule';
   title: string;
   page: string;
   day: string;
@@ -152,7 +155,7 @@ export function fileGroups(): HcFileGroup[] {
       page: RECORDS_PATH,
       day: `HRSA’s latest file was refreshed on ${refreshDay(recordsSource().workbooks[String(recordsSource().latest_year)]!.report_last_refreshed)}`,
       files: [
-        { name: 'health-centers.csv', href: RECORDS_DOWNLOADS.centers, what: 'One row for each health center and year: name, address, funding flags and the number of sites, as HRSA published them', text: recordsFile('health-centers.csv') },
+        { name: 'health-centers.csv', href: RECORDS_DOWNLOADS.centers, what: 'One row for each health center and year: name, address, funding flags and the number of rows in HRSA’s list of sites, as HRSA published them', text: recordsFile('health-centers.csv') },
         { name: 'coverage.csv', href: RECORDS_DOWNLOADS.coverage, what: 'One row for each state or territory and year: the number of health centers HRSA’s file lists there, and whether their reports are on ClinX', text: recordsFile('coverage.csv') },
         { name: 'lines.csv', href: RECORDS_DOWNLOADS.lines, what: 'The lines and columns of the reports: HRSA’s table, line and column titles, and the kind of value each holds', text: recordsFile('lines.csv') },
       ],
@@ -203,6 +206,14 @@ export function fileGroups(): HcFileGroup[] {
       day: `CMS’s cost report file retrieved on ${costReportSource().day}`,
       files: MEDICARE_DOWNLOADS.map((d) => ({ name: d.name, href: `${MEDICARE_DATA}${d.name}`, what: d.what, text: medicareFile(d.name) })),
       note: 'Cost reports are held for Rhode Island and Massachusetts so far. Each Rhode Island and Massachusetts health center’s page lists its own.',
+    },
+    {
+      id: 'workrule',
+      title: 'Medicaid’s work rule',
+      page: WORK_RULE_PATH,
+      day: `Where each state stands was checked on ${formatDay(ruleStatus().checked)}`,
+      files: WORK_RULE_DOWNLOADS.map((d) => ({ name: d.name, href: `${WORK_RULE_DATA}${d.name}`, what: d.what, text: workRuleFile(d.name), date: formatDay(fileDay(d.name)) })),
+      note: 'The numbers are as the health centers reported them to HRSA; the totals and shares are ClinX’s. Where each state stands is from KFF’s tracker and the states’ own pages.',
     },
   ];
 }

@@ -129,7 +129,8 @@ const PRINTED_NOTICE_WORDS = existsSync(noticesFile)
   : [];
 // A workbook filer's own words (what it typed in a cell of its Excel workbook) are shown as typed on that filer's page.
 // Where one of them holds a word this check bans ("the highest quality care"), exactly that text is let through on the
-// Ohio pages; our own words on those pages are still checked.
+// Ohio pages; our own words on those pages are still checked. A cell typed on several lines is drawn as several
+// paragraphs, so each line that holds such a word is let through on its own, whole.
 const filedPath = join(root, 'src', 'data', 'dataset', '340b-state-filings.json');
 const PRINTED_WORKBOOK_WORDS = existsSync(filedPath)
   ? [
@@ -137,7 +138,9 @@ const PRINTED_WORKBOOK_WORDS = existsSync(filedPath)
         JSON.parse(readFileSync(filedPath, 'utf8'))
           .line_items.filter((r) => String(r.filing_id).startsWith('oh-'))
           .flatMap((r) => [r.answer_as_filed, r.description_as_filed, r.label_as_filed, r.name_as_filed, r.note])
-          .filter((words) => typeof words === 'string' && BANNED_WORDS.test(words)),
+          .filter((words) => typeof words === 'string')
+          .flatMap((words) => [words, ...words.split('\n').map((line) => line.trim())])
+          .filter((words) => BANNED_WORDS.test(words)),
       ),
     ]
       .flatMap((words) => [words, escapeHtml(words)])

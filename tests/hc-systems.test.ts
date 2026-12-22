@@ -7,7 +7,7 @@ import { COST_FROM, WITHHELD_WORDS, costYears } from '../src/lib/hc-cost-tables'
 import { FAMILIES, LINES, OTHER, SYSTEM_FILES, TYPED, answersOf, comparedYears, familyLabel, headline, latestCenters, lineOf, ofFamily, ofLine, otherNames, share, shortName, systemCenters, systemFile, systemStates, systemYears, titlesOf } from '../src/lib/hc-systems';
 import { nationalPatients } from '../src/lib/hc-national';
 import listPage from '../src/components/hc/RecordsListPage.astro?raw';
-import finder from '../src/scripts/find-in-list.ts?raw';
+import opener from '../src/scripts/open-while-finding.ts?raw';
 
 // These tests read every report of every health center; a hosted runner needs more than the default five seconds.
 vi.setConfig({ testTimeout: 60_000 });
@@ -196,11 +196,12 @@ describe('the cost tables HRSA withholds', () => {
   it('are counted from the first year the files can be compared: before it nearly every table is withheld', () => {
     for (const c of costYears()) expect(c.withheld.size / c.all > 0.9, String(c.year)).toBe(c.year < COST_FROM);
   });
-  it('are given in HRSA\'s words and by a switch on the list, which works beside the name box', () => {
+  it('are given in HRSA\'s words and by a choice beside the name box, which opens the list', () => {
     expect(WITHHELD_WORDS).toBe('suppressed health center confidential data');
-    expect(listPage).toContain('data-find-only="cost"');
-    expect(listPage).toContain("data-cost={costNow.withheld.has(r.key) ? '' : undefined}");
-    expect(finder).toContain('data-find-also');
+    expect(listPage).toContain("options: [{ value: 'withheld', label: 'Withheld' }, { value: 'published', label: 'Published' }]");
+    expect(listPage).toContain("costNow.withheld.has(r.key) ? 'withheld' : 'published'");
+    expect(listPage).toContain('facets={costFacets}');
+    expect(opener).toContain('data-k-by');
   });
 });
 

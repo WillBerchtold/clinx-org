@@ -40,7 +40,7 @@ export function kindLabel(kind: Kind): string {
 /** What each kind of date is, in a sentence. */
 export const KIND_NOTES: Readonly<Record<Kind, string>> = {
   'notice expected': 'The day HRSA expects to post the funding notice, from a forecast.',
-  'application due': 'The day applications are due: HRSA’s estimate in a forecast, or the day stated in a posted notice.',
+  'application due': 'The day applications are due: HRSA’s estimate in a forecast, or the day in the record of a posted notice.',
   'award expected': 'The day HRSA expects to make awards, from a forecast.',
   'comments close': 'The last day the Federal Register document takes comments.',
   'takes effect': 'The day the Federal Register document says its rule or notice takes effect.',
@@ -388,26 +388,6 @@ export function ahead(data: FundingData, today: string = BUILD_DAY): FundingEven
 export function passed(data: FundingData, today: string = BUILD_DAY): FundingEvent[] {
   const from = fromDay(data, today);
   return data.events.filter((e) => e.day < from);
-}
-
-export interface MonthGroup {
-  month: string;
-  label: string;
-  events: FundingEvent[];
-}
-/** Events grouped by month, in the order given. */
-export function byMonth(events: readonly FundingEvent[]): MonthGroup[] {
-  const groups: MonthGroup[] = [];
-  for (const event of events) {
-    const month = event.day.slice(0, 7);
-    let group = groups[groups.length - 1];
-    if (!group || group.month !== month) {
-      group = { month, label: `${MONTHS[Number(month.slice(5)) - 1]} ${month.slice(0, 4)}`, events: [] };
-      groups.push(group);
-    }
-    group.events.push(event);
-  }
-  return groups;
 }
 
 /** The opportunity an event belongs to, or undefined for a Federal Register date. */

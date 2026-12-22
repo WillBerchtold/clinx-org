@@ -17,6 +17,7 @@ import { fileGroups, partCards, partDays, sizeOf } from '../../lib/hc-hub';
 import { HC_HOME, HC_NAME } from '../../lib/site';
 import { MEDICARE_DOWNLOADS, costReportSource, medicaidByState, medicaidCounts, medicareFile, rateLine } from '../../lib/hc-medicare';
 import { formatDay } from '../../lib/hc-records';
+import { WORK_RULE_PATH, isBroad, latestYear, ruleStatus, totalWhere } from '../../lib/hc-work-rule';
 import { parseCsv } from '../../lib/csv';
 
 const days = partDays();
@@ -25,8 +26,10 @@ const rates = rateLine();
 const latest = rates[rates.length - 1]!;
 const medicaid = medicaidCounts();
 const MEDICARE_PAGE = `${HC_HOME}medicare-medicaid/`;
+const ruleYear = latestYear();
+const ruleTotal = totalWhere((g) => isBroad(g));
 
-/** The parts: the ones the library describes, then Medicare and Medicaid, read from their copies. */
+/** The parts: the ones the library describes, then Medicare and Medicaid and the work rule, read from their copies. */
 /** Where this page words a part more closely than the library's card, so the sentence says no more than the part's page. */
 const AREAS_SAY = 'Shortage areas and underserved areas that HRSA has designated, the designations it proposes to withdraw, what HRSA’s own dates say happened in the last 365 days, and the health center sites added to scope in that time.';
 const relabel = (label: string): string =>
@@ -55,6 +58,20 @@ const parts = [
     href: MEDICARE_PAGE,
     go: 'Open Medicare and Medicaid',
   },
+  {
+    id: 'workrule',
+    anchor: 'work-rule',
+    label: 'Work rule',
+    title: 'Medicaid’s work rule, state by state',
+    say: 'When the rule can start to cost people coverage in each state, and how many adult Medicaid patients each health center reported.',
+    facts: [
+      { label: `${ruleYear} adult Medicaid patients, where it applies broadly`, value: ruleTotal.medicaid.toLocaleString('en-US') },
+      { label: 'States not using the federal pause', value: String(totalWhere((g) => g === 'no_pause').places.length) },
+      { label: 'States checked on', value: formatDay(ruleStatus().checked) },
+    ],
+    href: WORK_RULE_PATH,
+    go: 'Open the work rule',
+  },
 ];
 
 /** The day each file's contents are from: one day for each part, and for Medicare and Medicaid
@@ -73,10 +90,11 @@ const groupNote: Record<string, string> = {
   records: `Report years ${partCards()[0]!.facts[1]!.value}. HRSA’s latest file was refreshed on ${days.records}.`,
   medicare: `The rate and the factors from CMS’s rules and files, the cost reports from CMS’s file retrieved on ${costDay}, and the Medicaid fields read from each state’s own documents. Each file is dated as the Medicare and Medicaid page dates it.`,
 };
+/** The files of each part. The work rule's three-line table by insurance is on its own page and the Data page only. */
 const downloads = fileGroups().map((g) => ({
   title: g.id === 'medicare' ? 'Medicare and Medicaid' : g.title,
   note: groupNote[g.id] ?? `${g.day}.`,
-  files: g.files.map((f) => ({ href: f.href, file: f.name, holds: f.what, date: g.id === 'medicare' ? (medicareDay[f.name] ?? costDay) : groupDay[g.id]!, size: sizeOf(f.text) })),
+  files: g.files.filter((f) => f.name !== 'by-insurance.csv').map((f) => ({ href: f.href, file: f.name, holds: f.what, date: f.date ?? (g.id === 'medicare' ? (medicareDay[f.name] ?? costDay) : groupDay[g.id]!), size: sizeOf(f.text) })),
 }));
 // Every Medicare file must have its own day.
 if (MEDICARE_DOWNLOADS.some((d) => !medicareDay[d.name])) throw new Error('A Medicare download has no day on the health centers page');
@@ -94,7 +112,7 @@ if (MEDICARE_DOWNLOADS.some((d) => !medicareDay[d.name])) throw new Error('A Med
     trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME }]}
     why="Public information about federally funded health centers, packaged from the files that federal agencies and states publish. Each part links to the files it came from."
     reader="Health center finance, grants and operations staff, and the state associations that work with health centers,"
-    use="use this page to reach a health center’s report, its federal grants by year, the record system it names, a funding date, a state’s shortage counts, or Medicare’s base rate and the Medicaid fields read so far, and the files behind each."
+    use="use this page to reach a health center’s report, its federal grants by year, the record system it names, a funding date, a state’s shortage counts or work rule date, or Medicare’s base rate and the Medicaid fields read so far, and the files behind each."
   />
 
   <KSection id="parts" title="The parts" point="Each figure is read from ClinX’s dated copy of the files; the day is shown with each part.">
@@ -120,9 +138,9 @@ if (MEDICARE_DOWNLOADS.some((d) => !medicareDay[d.name])) throw new Error('A Med
   <KSection id="made" title="How this is made" point="What every part of this section is built from, and what the copies leave out.">
     <div class="k-prose">
       <ul>
-        <li><strong>Agency files.</strong> The records, the funding calendar and the shortage areas start from HRSA's yearly workbooks and daily files, the opportunity records on Grants.gov and the documents of the Federal Register. Medicare's rate, area factors and cost reports start from CMS's rules and files, and the Medicaid fields from each state's own documents. A figure is printed as the file gives it, except where a page says otherwise: a Medicaid field is ClinX's short reading of the state's words, and the records withhold some small patient counts.</li>
+        <li><strong>Agency files.</strong> The records, the funding calendar and the shortage areas start from HRSA's yearly workbooks and daily files, the opportunity records on Grants.gov and the documents of the Federal Register. Medicare's rate, area factors and cost reports start from CMS's rules and files, and the Medicaid fields from each state's own documents. The work rule pages add up HRSA's figures, and take where each state stands from KFF's tracker and the states' own pages. A figure is printed as the file gives it, except where a page says otherwise: a Medicaid field is ClinX's short reading of the state's words, and the records withhold some small patient counts.</li>
         <li><strong>Dated copies.</strong> ClinX keeps a copy of each file. Every page says the day of the file it shows.</li>
-        <li><strong>A link to the source.</strong> Each part links to the agency's own files or pages: the records to HRSA's workbooks, the funding dates to Grants.gov and the Federal Register, the shortage areas to HRSA's files, the rates to CMS's transmittals and rules, the Medicaid fields to each state's document, and a health center's cost reports to CMS's file.</li>
+        <li><strong>A link to the source.</strong> Each part links to the agency's own files or pages: the records to HRSA's workbooks, the funding dates to Grants.gov and the Federal Register, the shortage areas to HRSA's files, the rates to CMS's transmittals and rules, the Medicaid fields to each state's document, the work rule to the law, CMS's rule and each state's page, and a health center's cost reports to CMS's file.</li>
         <li><strong>No personal names.</strong> The copies hold no name, phone number or email address of a person. They hold the names and addresses of organizations and their sites, which are public.</li>
       </ul>
     </div>

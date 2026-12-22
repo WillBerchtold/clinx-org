@@ -18,7 +18,7 @@ import { workbookFormSpec } from '../lib/forms';
 import { type Cell, type Finding } from '../lib/kit';
 import { numberWord, numberWordCap } from '../lib/site';
 import { STATE_REGISTRY, stateName } from '../lib/states';
-import { roundDecimal, showCell, type ShownCell } from '../lib/workbook';
+import { roundDecimal, showCell, typedHtml, unreadRows, type ShownCell } from '../lib/workbook';
 import { CHANNELS, PAYERS, SUM_SCALE, countedWorkbooks, payerCellsAgree, readCell, repeatedFilers, sumCells, type SumResult } from '../lib/workbook-totals';
 import { retrievalDays } from '../lib/retrieval-days';
 
@@ -158,7 +158,14 @@ const dollarCell = (c: ShownCell): Cell => {
   const [whole, cents = '00'] = (negative ? rounded.slice(1) : rounded).split('.');
   return { text: `${negative ? '-' : ''}$${withCommas(whole!)}.${cents.padEnd(2, '0')}`, value: Number(rounded) };
 };
-const countCell = (c: ShownCell): Cell => (c.kind === 'figure' ? { text: c.text, value: Number(c.sort) } : c.text);
+/** A number, or the words a filer typed in its place: a long run of words goes over two lines, to stay in its column. */
+const countCell = (c: ShownCell): Cell => {
+  if (c.kind === 'figure') return { text: c.text, value: Number(c.sort) };
+  return c.text.length > 14 ? { text: c.text, marked: typedHtml(c.text.replace(/\s+(?=\S+$)/, '\n')) } : c.text;
+};
+// Workbooks whose contract pharmacy figures are not transcribed yet: their cells are named so, never left to look empty.
+const unread = new Set(views.filter((v) => unreadRows(v.rows, spec.sections)?.section === 'contract').map((v) => v.filing.filingId));
+const NOT_READ = 'Not transcribed';
 const facetOf = (kind: string): string => kind.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const shownName = (v: WorkbookView): string => (v.name !== '' ? v.name : v.entities[0]!.id);
 const byName = (a: WorkbookView, b: WorkbookView): number => shownName(a).localeCompare(shownName(b), 'en', { sensitivity: 'base', numeric: true });
@@ -169,8 +176,8 @@ const filerRows = listed.map((v): Record<string, Cell> => {
   return {
     name: { text: shownName(v), href: v.path, sub: `${kindOf(v)} · 340B ID ${ids}${file}` },
     inHouse: dollarCell(showCell(v.cell('in_house_acquisition_cost', 'total'), 'usd')),
-    contract: dollarCell(showCell(v.cell('contract_acquisition_cost', 'total'), 'usd')),
-    pharmacies: countCell(showCell(v.cell(spec.pharmacies.schedule, spec.pharmacies.line), 'count')),
+    contract: unread.has(v.filing.filingId) ? NOT_READ : dollarCell(showCell(v.cell('contract_acquisition_cost', 'total'), 'usd')),
+    pharmacies: unread.has(v.filing.filingId) ? NOT_READ : countCell(showCell(v.cell(spec.pharmacies.schedule, spec.pharmacies.line), 'count')),
   };
 });
 const filerFacets = listed.map((v) => ({ kind: facetOf(kindOf(v)) }));
@@ -253,6 +260,7 @@ if (dayOf(data.dataDate) < days.at(-1)!.day) throw new Error(`${name}: the datas
     >
       <Fragment slot="note">
         {`Calculated by ClinX: each amount adds the Total cell of one table from each of the ${numberWord(counted.length)} ${spec.nounPlural}. For drugs administered, the payments table read is the template's TOTAL table, which sits beside its Actual and Estimated payments tables. A cell left out is empty, holds words where a figure belongs, or is withheld. `}
+        {counted.filter((v) => unread.has(v.filing.filingId)).map((v) => <>The contract pharmacy figures of <a href={v.path}>{shownName(v)}</a> are left out too, because they are not transcribed yet.{' '}</>)}
       </Fragment>
     </KTable>
   </KSection>

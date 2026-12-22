@@ -1,0 +1,42 @@
+---
+/**
+ * For a page whose headline findings are long dollar amounts ("$458,073,726.44"). The kit's finding is sized for
+ * a short figure: three such amounts in a row run into each other, and on a phone one breaks mid-number beside
+ * its words. On these pages three amounts take the size the kit gives a figure beside a lead, and where the row
+ * is too narrow for them each finding stacks: the figure on its own line, unbroken, the words under it. It draws
+ * nothing.
+ */
+---
+
+<style is:global>
+  .k-page .k-findings.n-3 .k-fig {
+    font-size: 1.75rem;
+  }
+  @media (max-width: 1199px) {
+    .k-page .k-findings.n-3 {
+      --k-n: 1;
+    }
+    .k-page .k-findings.n-3 .k-finding,
+    .k-page .k-findings.n-3 .k-finding + .k-finding {
+      padding: var(--s4) 0;
+      border-left: 0;
+      gap: var(--s1);
+    }
+    .k-page .k-findings.n-3 .k-finding + .k-finding {
+      border-top: 1px solid var(--line);
+    }
+  }
+  @media (max-width: 600px) {
+    .k-page .k-findings .k-finding,
+    .k-page .k-lead-rest .k-finding {
+      display: flex;
+      flex-direction: column;
+      gap: var(--s1);
+    }
+    .k-page .k-findings .k-fig,
+    .k-page .k-lead-rest .k-fig {
+      white-space: nowrap;
+      overflow-wrap: normal;
+    }
+  }
+</style>

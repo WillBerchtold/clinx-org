@@ -8,8 +8,10 @@
  */
 import { parseCsv } from './csv';
 import { formatDate } from './data';
+import { BUILD_DAY } from './freshness';
 import { REPOSITORIES } from './site';
-import { stateMapSvg, type MapCard } from './state-map';
+import { atlasMapSvg } from './atlas-map';
+import type { MapCard } from './state-map';
 import { STATES, stateName, type StateTile } from './states';
 
 /** The kinds a law may have, in the order the dataset lists them. Must match KNOWN_LAW_KINDS in scripts/dataset-shape.mjs. */
@@ -205,9 +207,9 @@ export function checksSummary(data: LawsData, today: string): string {
   return words.join(' ');
 }
 
-/** Today's date as the build sees it (ISO). */
+/** Today's date as the build sees it (ISO), the same day the rest of the site measures from. */
 export function buildDay(): string {
-  return new Date().toISOString().slice(0, 10);
+  return BUILD_DAY;
 }
 
 let cached: LawsData | undefined;
@@ -242,7 +244,7 @@ export function kindPath(kind: LawKind): string {
 export const KIND_PAGES: Record<LawKind, { heading: string; opening?: string }> = {
   'contract-pharmacy': { heading: 'Contract pharmacy laws' },
   'payer-nondiscrimination': { heading: 'Payer and PBM laws' },
-  reporting: { heading: 'Reporting laws' },
+  reporting: { heading: 'Reporting laws', opening: 'These laws have covered entities, or others, report 340B figures to the state or to a body the law names, or have the figures published.' },
   medicaid: { heading: 'Medicaid laws' },
   'use-of-savings': { heading: 'Use-of-savings laws' },
   study: { heading: 'Study and task force laws' },
@@ -271,6 +273,21 @@ export function lawsOfKind(data: LawsData, kind: LawKind): Law[] {
     .sort((a, b) => stateName(a.state).localeCompare(stateName(b.state), 'en') || a.sessionYear.localeCompare(b.sessionYear) || a.lawId.localeCompare(b.lawId));
 }
 
+/** The day the laws were last read (ISO): the latest day any row of the table was read. The data page dates the laws files by it. */
+export function lawsDay(data: LawsData): string {
+  return data.laws.reduce((day, l) => (l.retrieved > day ? l.retrieved : day), '');
+}
+
+/** The kinds with at least one listed law, in the order of the table, each with its count of laws and of states. */
+export function kindCounts(data: LawsData): (KindInfo & { laws: number; states: number })[] {
+  return data.kinds
+    .map((k) => {
+      const own = lawsOfKind(data, k.kind);
+      return { ...k, laws: own.length, states: new Set(own.map((l) => l.state)).size };
+    })
+    .filter((k) => k.laws > 0);
+}
+
 /** States with at least one listed law, and states with none, each A to Z by name. */
 export function statesByLaws(data: LawsData): { withLaws: StateTile[]; without: StateTile[] } {
   const has = new Set(data.laws.map((l) => l.state));
@@ -292,8 +309,8 @@ export function savedTextUrl(data: LawsData, path: string): string {
 }
 
 /**
- * The map of states as inline SVG, for the laws pages. A state with a listed law is drawn filled
- * and is a link to its page; a state with none is a plain tile. With `kind`, only states with a
+ * The map of states as inline SVG, for the laws pages (KAtlasMap). A state with a listed law is drawn
+ * filled and is a link to its page; a state with none is plain. With `kind`, only states with a
  * law of that kind are filled. `current` marks the state whose page the map is on.
  */
 export function lawsMapSvg(data: LawsData, id: string, options: { current?: string; kind?: LawKind } = {}): string {
@@ -301,10 +318,10 @@ export function lawsMapSvg(data: LawsData, id: string, options: { current?: stri
   const counts = lawCounts(data, kind);
   const filled = [...STATES].filter((s) => counts.has(s.code)).sort((a, b) => a.name.localeCompare(b.name, 'en'));
   const what = kind === undefined ? 'a 340B law' : 'a law of this kind';
-  return stateMapSvg({
+  return atlasMapSvg({
     id,
     title: `States with ${what}`,
-    desc: `A grid of the 50 states and the District of Columbia. With ${what}: ${filled.map((s) => s.name).join(', ')}.`,
+    desc: `A map of the 50 states and the District of Columbia. With ${what}: ${filled.map((s) => s.name).join(', ')}.`,
     tile: (s) => {
       const n = counts.get(s.code) ?? 0;
       if (n === 0) return { tone: 'none' };
@@ -323,8 +340,8 @@ function lawCounts(data: LawsData, kind?: LawKind): Map<string, number> {
   return counts;
 }
 
-/** One line for each state with a law, shown under the map while its tile is pointed at. */
+/** One line for each state with a law, shown under the map while the state is pointed at. */
 export function lawsMapCards(data: LawsData, options: { kind?: LawKind } = {}): MapCard[] {
   const counts = lawCounts(data, options.kind);
-  return STATES.filter((s) => counts.has(s.code)).map((s) => ({ code: s.code, name: s.name, note: `${lawCountWords(counts.get(s.code)!, options.kind)}. Select the tile to read ${counts.get(s.code) === 1 ? 'it' : 'them'}.` }));
+  return STATES.filter((s) => counts.has(s.code)).map((s) => ({ code: s.code, name: s.name, note: `${lawCountWords(counts.get(s.code)!, options.kind)}. Select the state to read ${counts.get(s.code) === 1 ? 'it' : 'them'}.` }));
 }

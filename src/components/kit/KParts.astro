@@ -1,0 +1,32 @@
+---
+/**
+ * The parts of a long page on a narrow window, where the side panel follows the content: a slim bar
+ * under the head that stays at the top of the window while the page is read. It opens to the list
+ * of parts over the page, so no text moves. KPage draws it; a page does not.
+ *
+ * It is the browser's own <details>, so the list opens with scripts off, where the bar reads
+ * "On this page". With its script the bar names the part being read, and Escape, a tap outside or
+ * a choice closes the list. The script (src/scripts/kit-parts.ts) rides in the file every page
+ * already loads, so the bar adds no request.
+ */
+import type { PagePart } from '../../lib/kit';
+
+interface Props {
+  parts: readonly PagePart[];
+}
+const { parts } = Astro.props;
+---
+
+<nav class="k-parts" aria-label="Parts of this page" data-k-part="parts">
+  <details>
+    <summary>
+      <span class="visually-hidden">Parts of this page: </span>
+      <span class="k-parts-name" data-k-parts-name>On this page</span>
+      <span class="k-parts-count" data-k-parts-count>{parts.length} parts</span>
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true" focusable="false"><path d="M4 7l5 5 5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+    </summary>
+    <ol>
+      {parts.map((p) => <li><a href={`#${p.id}`} set:html={p.label} /></li>)}
+    </ol>
+  </details>
+</nav>

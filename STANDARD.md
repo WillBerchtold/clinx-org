@@ -113,19 +113,19 @@ Parts are in `src/components/kit/`, styles in `src/styles/kit.css`, types and he
 
 A rule goes in the narrowest sheet that serves it. The kit's sheets hold what every page with that part
 needs. A rule for one page, or for a few, goes in a sheet only those pages import, named for what it
-styles: `hc-records-find.css` holds the records list's finder, `cleaner-copy-chooser.css` Cleaner Copy's
+styles: `file-check.css` holds File Check's steps, `cleaner-copy-chooser.css` Cleaner Copy's
 file step. A change to a sheet many pages load changes the look of each of those pages, though most of
 them need nothing new.
 
 | Part | Holds |
 |---|---|
-| `KPage` | The frame: head, findings, controls, lead figure, sections, downloads, side panel |
+| `KPage` | The frame: head, the bar of parts on a narrow window, findings, controls, lead figure, sections, downloads, side panel |
 | `KHead` | The trail, the title, why it matters, the named reader and what they use the page for, date, source. It may hold the page's findings as a `lead`: one figure large, two to four beside it, each with its sentence and source. A page with a lead has no `KFindings`. Under the date, before the lead, it may hold what a reader checks next (`next`): the law, the next due date, the official source, a way to the page's list |
 | `KFindings` | Two to five figures, each linked to its source; "Calculated by ClinX" where ClinX did the sum |
 | `KSection` | A heading that says what the section shows, and its point in a sentence |
 | `KFigure`, `KTrend`, `KBars` | The lead chart in its frame, drawn on the server, with a note and source line |
 | `KTable` | Short headings, the agency's full titles in a key, one width for value columns, right-aligned tabular figures, a source line; on a phone, more than two value columns become a list of lines. A column may draw a bar beside each figure (`bar`: the cell's share of the column's largest value, or of 100), on the server. A column may be sortable (`sort`): the server draws one order, the table says which (`sorted`, checked against the rows at build time, shown as `aria-sort` and a mark on the heading), and the script turns the headings into buttons; on a phone, where a wide table has no heading row, one select sorts it. A cell may hold a link and a tag. Where a name and a figure open different things, a line above the table says what each opens (`opens`), and a linked figure may carry its full name for a screen reader, page included (`label`); on a phone a linked figure is a 44 px target |
-| `KSideNav` | The way back, the sibling pages, the parts of the page |
+| `KSideNav`, `KParts` | The way back, the sibling pages, the parts of the page. On a window too narrow for the panel beside the content (1000 px and under), the panel follows the content and `KPage` draws `KParts` under the head of every page with four or more parts: a slim bar that stays at the top of the window, names the part being read and opens to the list over the page, so no text moves. The parts are the panel's "On this page" list or, on a page whose panel has none, the headings of its sections; with scripts off the bar reads "On this page" and still opens. |
 | `KBar`, `KPicker`, `KFilter` | The controls: one family, one height. A picker is links to pages. The filter is a search box, up to two selects or one group of radio buttons (two to four choices beside "All"), a Clear button and a live count ("Showing 42 of 310 files"); it narrows a `KLinks` list or the rows of a `KTable` by their text and their `facets`, and is drawn only when its script runs |
 | `KNoted` | Any block with a note one fixed gap below it |
 | `KDownloads` | Named, dated files, and one sentence that the files keep figures as filed. A file may carry its `sha256`, shown as one fixed-width line under it; a long list is split into `groups`, each with a heading and a note. A file's row and a group's heading may carry an address (`id`) for links from other pages, each used once on the page; a row reached by its address is marked with an edge. A group's heading may link to the page of this site that tells more of its files (`href`) |
@@ -267,6 +267,8 @@ fails. "Eye" means the reviewer judges it.
 | `health-centers/records/index` | directory |
 | `health-centers/shortage-areas/[st]/index` | report |
 | `health-centers/shortage-areas/index` | hub |
+| `health-centers/work-rule/[st]/index` | report |
+| `health-centers/work-rule/index` | report |
 | `index` | hub |
 | `laws/[slug]/index` | record |
 | `laws/index` | directory |

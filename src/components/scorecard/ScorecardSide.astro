@@ -1,7 +1,8 @@
 ---
 /**
- * The side panel of every Scorecard page about one state: the way back to the Scorecard, the states it
- * shows, the other pages ClinX has for this state, and the parts of the page being read.
+ * The side panel of every Scorecard page about one state: the way back to the Scorecard, the pages of one
+ * filing when the page is about one, the states the Scorecard shows, the other pages ClinX has for this
+ * state, and the parts of the page being read. Only the page being read is marked as the current one.
  */
 import KSideNav from '../kit/KSideNav.astro';
 import { STATE_REGISTRY, stateName } from '../../lib/states';
@@ -14,8 +15,10 @@ interface Props {
   parts: readonly { id: string; label: string }[];
   /** The path of the page being read. Left out: the state's own Scorecard page. */
   current?: string;
+  /** The pages of one filing, under their own heading: the filing and its drug list. */
+  filing?: { label: string; links: readonly { href: string; label: string }[] };
 }
-const { code, parts, current } = Astro.props;
+const { code, parts, current, filing } = Astro.props;
 const here = current ?? `/scorecard/${code.toLowerCase()}/`;
 const live = Object.entries(STATE_REGISTRY)
   .filter(([, entry]) => entry.status === 'live' && entry.href)
@@ -29,7 +32,8 @@ const pages = statePages(code).map((p) => (p.href === STATE_REGISTRY[code]?.href
 <KSideNav
   back={{ href: '/scorecard/', label: '340B Scorecard' }}
   groups={[
-    { label: 'States in the Scorecard', links: live.map((s) => ({ href: s.href, label: s.name, current: s.code === code })) },
+    ...(filing ? [{ label: filing.label, links: filing.links.map((l) => ({ ...l, current: l.href === here })) }] : []),
+    { label: 'States in the Scorecard', links: live.map((s) => ({ href: s.href, label: s.name, current: s.href === here })) },
     { label: `${stateName(code)} pages`, links: pages.map((p) => ({ href: p.href, label: p.label, current: p.href === here })) },
     { label: 'On this page', links: parts.map((p) => ({ href: `#${p.id}`, label: p.label })) },
   ]}

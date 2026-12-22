@@ -7,12 +7,14 @@
  * - `[data-page-bar]` (pages with a contents list, see OnPage.astro): a slim bar fixed to the top of the
  *   window, shown once the contents list has scrolled away. It names the part being read and opens a menu
  *   of all parts.
+ * - `[data-k-part="parts"]` (kit pages with four or more parts, see KParts.astro): ./kit-parts.
  *
  * No styles are written from here: everything is a class or an attribute, so the page's content security
  * policy needs no exception.
  */
 
-export {};
+// The bar of parts on a kit page (KParts) is loaded here, so it costs a page no request of its own.
+import './kit-parts';
 
 const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const root = document.documentElement;

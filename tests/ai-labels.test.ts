@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { COMPARED, type Piece } from '../src/lib/ai-samples';
 import { LABELS } from '../src/lib/ai-labels';
+import { CHOSEN } from '../src/lib/ai-section';
+import methodsPage from '../src/pages/methods/index.astro?raw';
 
 /** The quotation as the page shows it: each cut replaced by its gap. */
 const shown = (words: readonly Piece[]): string =>
@@ -11,6 +13,13 @@ const whole = (words: readonly Piece[]): string =>
 const texts = (p: Piece): string[] => (typeof p === 'string' ? [p] : 'mark' in p ? [p.mark] : [p.cut]);
 
 describe('the tool labels', () => {
+  it('states the same rule for choosing products on the Methods page', () => {
+    for (const part of ['at least 4% of U.S. ambient-scribe revenue', 'published October 2025', 'at least 2% of the 1,356 federally funded health centers that reported to HRSA for 2025']) {
+      expect(CHOSEN).toContain(part);
+      expect(methodsPage.replace('published in October', 'published October')).toContain(part);
+    }
+  });
+
   it('has one label for each maker, each at its own address', () => {
     expect(new Set(LABELS.map((l) => l.slug)).size).toBe(LABELS.length);
     for (const l of LABELS) {

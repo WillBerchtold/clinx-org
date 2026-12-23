@@ -69,7 +69,7 @@ const localityName = (raw) => raw.replace(/^\d+\s+/, '').toLowerCase().replace(/
 
 // ---- The rate ------------------------------------------------------------------------------------
 
-const medicareRate = {
+export const medicareRate = {
   name: 'medicare_health_center_rate',
   title: 'Medicare\'s per-visit rate for health centers',
   description: 'Medicare\'s national per-visit rate for federally qualified health centers (the FQHC PPS base rate) each year from 2020, with the change from the year before and the sentence from CMS that states the rate, the document, its date and its address. With state (RI or MA), it also gives each area\'s factor (the FQHC geographic adjustment factor) where CMS\'s factor files for that year are held, and the rate times the factor, labelled as ClinX\'s arithmetic and not rounded. For 2026 and 2027 it also gives the physician fee schedule\'s conversion factor, quoted from the same rule.',
@@ -81,6 +81,7 @@ const medicareRate = {
       state: { type: 'string', description: 'RI or MA, for the area factors.' },
     },
   },
+  light: true,
   async run(t, args) {
     const year = yearOf(args);
     const rate = await need(t.hc?.medicareRate, MEDICARE_UNREAD.rate);
@@ -89,7 +90,10 @@ const medicareRate = {
     if (year !== undefined && !held.includes(year)) throw new InputError(`the rate is held for ${held[0]} to ${held[held.length - 1]}; ${echo(args.year)} is not among them`);
     const rows = rate.rates.filter((r) => year === undefined || r.calendar_year === year);
     const factorsFor = (y) => rate.factors.filter((f) => f.calendar_year === y && f.state === state);
+    // The sentence to read out: the year asked for, or the last two held.
+    const told = rows.slice(-2).map((r) => `$${r.base_rate_usd} for ${r.calendar_year}`).join(' and ');
     const answer = {
+      answer: `CMS gives Medicare’s national base rate per visit for health centers as ${told}.`,
       rates: rows.map((r) => {
         const factors = state ? factorsFor(r.calendar_year) : [];
         return said({

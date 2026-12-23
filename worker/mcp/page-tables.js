@@ -1,4 +1,4 @@
-// Three small files the site writes from its own pages, and the parts of an answer made from them.
+// Five small files the site writes from its own pages, and the parts of an answer made from them.
 //
 // In plain words:
 //   - the delivery and payment rules: for each state, whether the laws table holds a rule on
@@ -6,9 +6,11 @@
 //     neither, with the start dates, the rules that end and the court orders;
 //   - where contract pharmacies are: for each state, how many of the arrangements registered with
 //     HRSA are near the site, elsewhere in the state, next door or farther away;
-//   - what H.R. 2290 says for 340B clinics and health centers, section by section.
+//   - what H.R. 2290 says for 340B clinics and health centers, section by section;
+//   - who can act when a state's 340B law is broken, law by law, and where the courts stand;
+//   - the federal poverty guidelines, for each year the site holds.
 //
-// None of them has a tool of its own. Each answers a question an older tool was already asked: a
+// The last two are read by the tools in src/clinic-tools.js. The first three have no tool of their own. Each answers a question an older tool was already asked: a
 // state at a glance (state_overview), the laws on the books (find_laws) and one bill (get_bill). The
 // words are the pages' own, and an answer says no more than its page.
 //
@@ -22,12 +24,16 @@ export const PAGE_FILES = {
   rules: '340b-delivery-and-payment-rules.json',
   reach: '340b-pharmacy-reach.json',
   act: 'hr-2290-sections.json',
+  broken: '340b-when-broken.json',
+  poverty: 'poverty-guidelines.json',
 };
 /** What a tool says when one of them cannot be read. */
 export const PAGE_UNREAD = {
   rules: unread('The table of delivery and payment rules'),
   reach: unread('The table of where contract pharmacies are'),
   act: unread('The table of the bill\'s sections'),
+  broken: unread('The table of who can act when a law is broken'),
+  poverty: unread('The table of the federal poverty guidelines'),
 };
 
 const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -57,13 +63,34 @@ export function shapeAct(file) {
   return file;
 }
 
-/** The three pieces, each a function that resolves to `{ value, problem }`. `keeper` and `read` come from src/tables.js. */
+const isCourt = (court) => isObject(court) && typeof court.lead === 'string' && court.lead !== '' && typeof court.says === 'string' && court.says !== '';
+/** Who can act when a law is broken, one row for each law, with the states' names and pages. */
+export function shapeBroken(file) {
+  const strings = ['law_id', 'state', 'law', 'about', 'page', 'clinic_may_sue', 'pharmacy_may_sue', 'sue', 'sue_more', 'no_enforcer', 'complaint', 'complaint_note'];
+  if (!isObject(file) || !Array.isArray(file.states) || !Array.isArray(file.laws) || !isCourt(file.no_ruling) || !isObject(file.federal) || typeof file.not_said !== 'string' || typeof file.court_rulings_looked_for_on !== 'string'
+    || file.states.some((s) => !isObject(s) || typeof s.state !== 'string' || typeof s.name !== 'string' || typeof s.page !== 'string')
+    // A law whose court standing is missing, and not said to be null, is not let through: an answer always gives it.
+    || file.laws.some((law) => !isObject(law) || strings.some((name) => typeof law[name] !== 'string') || !(law.court === null || isCourt(law.court)) || !areWords(law.amounts) || !areWords(law.other_names) || !Array.isArray(law.agencies))) throw wrong('the table of who can act when a law is broken');
+  return { ...file, byState: new Map(file.states.map((s) => [s.state, s])), byId: new Map(file.laws.map((law) => [law.law_id.toLowerCase(), law])) };
+}
+
+/** The federal poverty guidelines: the years held, newest first. */
+export function shapePoverty(file) {
+  const isPlace = (p) => isObject(p) && Array.isArray(p.figures) && p.figures.length > 0 && p.figures.every(Number.isInteger) && Number.isInteger(p.more);
+  if (!isObject(file) || !Array.isArray(file.years) || file.years.length === 0
+    || file.years.some((y) => !isObject(y) || !Number.isInteger(y.year) || typeof y.citation !== 'string' || typeof y.published !== 'string' || !isObject(y.places) || !['states', 'alaska', 'hawaii'].every((p) => isPlace(y.places[p])))) throw wrong('the table of the federal poverty guidelines');
+  return file.years;
+}
+
+/** The five pieces, each a function that resolves to `{ value, problem }`. `keeper` and `read` come from src/tables.js. */
 export function pageTables({ read, keeper }) {
   const piece = (name, shape) => keeper(async () => shape(await read(name)), { required: false });
   return {
     rules: piece(PAGE_FILES.rules, shapeRules),
     reach: piece(PAGE_FILES.reach, shapeReach),
     act: piece(PAGE_FILES.act, shapeAct),
+    broken: piece(PAGE_FILES.broken, shapeBroken),
+    poverty: piece(PAGE_FILES.poverty, shapePoverty),
   };
 }
 
@@ -187,9 +214,21 @@ export async function sectionsOf(t, billId) {
   };
 }
 
-/** The part of about_the_data that describes the three files. */
+/**
+ * For get_law: who can act on a law never goes out without where the courts stand on it. When that cannot be read,
+ * or holds nothing on this law, both are left out.
+ */
+export async function withStanding(t, law) {
+  if (law.who_can_act === undefined) return law;
+  const { who_can_act: who, ...rest } = law;
+  const broken = await maybe(t.pages?.broken);
+  const row = broken?.byId.get(String(law.law_id).toLowerCase());
+  return row ? { ...rest, who_can_act: who, where_the_courts_stand: (row.court ?? broken.no_ruling).says } : rest;
+}
+
+/** The part of about_the_data that describes the five files. */
 export async function aboutPageTables(t) {
-  const [rules, reach, act] = await Promise.all([maybe(t.pages?.rules), maybe(t.pages?.reach), maybe(t.pages?.act)]);
+  const [rules, reach, act, broken, poverty] = await Promise.all(['rules', 'reach', 'act', 'broken', 'poverty'].map((name) => maybe(t.pages?.[name])));
   return {
     delivery_and_payment_rules: rules
       ? { about: rules.about, states: rules.states.length, laws_read_on: rules.read_on, court_orders_looked_for_on: rules.courts_read_on, tools: 'find_laws with rule, state_overview', page: page(rules.page) }
@@ -200,5 +239,11 @@ export async function aboutPageTables(t) {
     bill_section_by_section: act
       ? { about: act.about, bill_id: act.bill_id, checked: act.checked, tools: 'get_bill', page: page(act.page) }
       : { unavailable: PAGE_UNREAD.act },
+    who_can_act_when_a_law_is_broken: broken
+      ? { about: broken.about, laws: broken.laws.length, laws_read_on: broken.laws_read_on, court_rulings_looked_for_on: broken.court_rulings_looked_for_on, tools: 'when_a_law_is_broken, get_law', page: page(broken.page) }
+      : { unavailable: PAGE_UNREAD.broken },
+    poverty_guidelines: poverty
+      ? { years: poverty.map((y) => y.year), source: poverty.map((y) => y.citation).join('; '), tools: 'poverty_level', page: page('/tools/sliding-fee/') }
+      : { unavailable: PAGE_UNREAD.poverty },
   };
 }

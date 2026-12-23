@@ -1,0 +1,172 @@
+{
+  "template": "copilot/it/index",
+  "covers": [
+    "/copilot/it/"
+  ],
+  "pages": [
+    "/copilot/it/"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "page": "/copilot/it/",
+      "text": "The ClinX agent lets your staff look up public clinic figures from inside Microsoft 365 Copilot, each with its source.",
+      "source": "src/copilot-agent/declarativeAgent.json",
+      "check": "The instructions name five lookups and ask for the link and the source line with each answer."
+    },
+    {
+      "id": "C2",
+      "page": "/copilot/it/",
+      "text": "It reads public ClinX data and changes nothing.",
+      "source": "src/copilot-agent/ai-plugin.json; /data/assistants/",
+      "check": "Its one connection is to lookups that only read."
+    },
+    {
+      "id": "C3",
+      "page": "/copilot/it/",
+      "text": "ClinX is free and independent of Microsoft.",
+      "source": "ClinX’s statement",
+      "check": "No price, no account; no agreement with, or endorsement by, Microsoft."
+    },
+    {
+      "id": "C4",
+      "page": "/copilot/it/",
+      "text": "The file asks for no access to your files, mail or chats.",
+      "source": "src/copilot-agent/manifest.json and declarativeAgent.json",
+      "check": "The manifest has no permissions, sign-in or bot part and the agent lists no capabilities (Microsoft’s name for access to files, mail and the like); tests/copilot/agent.test.ts holds it."
+    },
+    {
+      "id": "C23",
+      "page": "/copilot/it/",
+      "text": "Five, all written into the file. ClinX cannot add one without a new file, and you decide whether to upload that.",
+      "source": "src/copilot-agent/ai-plugin.json and mcp-tools.json; https://learn.microsoft.com/plugins/plugin-dynamic-tool-discovery, read 23 December 2026",
+      "check": "The file names its five lookups instead of asking the address for a list. Microsoft: such a list does not change until the file is updated and published again."
+    },
+    {
+      "id": "C5",
+      "page": "/copilot/it/",
+      "text": "The few values a lookup needs, such as a state, a health center’s name, or a family’s size and income. For the rebate sum, that is what your clinic pays for 340B drugs. ClinX does not keep costs or incomes.",
+      "source": "the inputs of the five lookups at https://clinx.org/mcp/clinic",
+      "check": "rebate_cash takes costs and days (and drug names, amounts and prices if given instead); /privacy/#assistants says the numbers sent for the two sums are used for the answer and not kept; poverty_level a family’s size and income, health_center_picture a name, grant number or ZIP code, when_a_law_is_broken a state and a law, medicare_health_center_rate a year."
+    },
+    {
+      "id": "C6",
+      "page": "/copilot/it/",
+      "text": "Copilot takes the values from the question and, Microsoft says, may draw on other data the person can open.",
+      "source": "https://learn.microsoft.com/copilot/plan/microsoft-365-copilot-privacy, Extensibility, read 23 December 2026",
+      "check": "Microsoft: the query is based on the user’s prompt, Copilot activity history, and data the user has access to in Microsoft 365."
+    },
+    {
+      "id": "C7",
+      "page": "/copilot/it/",
+      "text": "No lookup needs or asks for anything that identifies a patient.",
+      "source": "the inputs of the five lookups; src/copilot-agent/declarativeAgent.json, rule 6",
+      "check": "No input is a name, birth date, address or record number of a person, and the agent is told never to ask for one."
+    },
+    {
+      "id": "C8",
+      "page": "/copilot/it/",
+      "text": "Which lookup it was, at which ClinX address, the state, which options were set, whether an answer was found, and the calling program’s name and protocol version. Not what was typed or who asked. Counts are dropped after three months.",
+      "source": "/privacy/#assistants; worker/mcp/usage.js",
+      "check": "The privacy page’s list, shorter, and the address (/mcp or /mcp/clinic) the lookup came to. The one part left out, the public law, bill, notice or filing that was opened, is not something these five lookups count."
+    },
+    {
+      "id": "C9",
+      "page": "/copilot/it/",
+      "text": "None, because everything it reads is public. Microsoft allows this but means it for development and testing, so weigh it against your own rules.",
+      "source": "src/copilot-agent/ai-plugin.json (auth None); /data/; https://learn.microsoft.com/plugins/plugin-authentication-none, read 23 December 2026",
+      "check": "The lookups read the site’s own public files. Microsoft’s page supports no sign-in and says it is intended for development and testing."
+    },
+    {
+      "id": "C10",
+      "page": "/copilot/it/",
+      "text": "Without a paid Copilot license, use depends on Microsoft’s rules. Its pages disagree on whether it is included (yes, pay-as-you-go), so your trial will show it.",
+      "source": "https://learn.microsoft.com/plugins/prerequisites and https://learn.microsoft.com/copilot/plan/copilot-overview, read 23 December 2026",
+      "check": "The first marks custom actions as included for Copilot Chat with no usage billing; the second says custom agents there are pay-as-you-go."
+    },
+    {
+      "id": "C11",
+      "page": "/copilot/it/",
+      "text": "The AI Administrator role is enough.",
+      "source": "https://learn.microsoft.com/microsoft-agent-365/admin/agent-roles-perms, read 23 December 2026",
+      "check": "Microsoft’s table: the Global Administrator and the AI Administrator may install and manage agents; it asks for the role with the fewest permissions."
+    },
+    {
+      "id": "C12",
+      "page": "/copilot/it/",
+      "text": "We checked the file against Microsoft’s published formats.",
+      "source": "tests/copilot/agent.test.ts; Microsoft’s app manifest 1.31, declarative agent v1.9 and plugin v2.4 formats",
+      "check": "The parts that must be there, their names, their lengths and the size of each icon."
+    },
+    {
+      "id": "C13",
+      "page": "/copilot/it/",
+      "text": "We have not tried it in a Microsoft 365 organization, so start with yourself.",
+      "source": "ClinX’s statement",
+      "check": "True on 23 December 2026. Change it on the day the file has been added to one."
+    },
+    {
+      "id": "C14",
+      "page": "/copilot/it/",
+      "text": "In the Microsoft 365 admin center, open Agents, All agents, Add agent",
+      "source": "https://learn.microsoft.com/microsoft-agent-365/admin/agent-registry-overview#upload-custom-agent, read 23 December 2026",
+      "check": "Step 1 there."
+    },
+    {
+      "id": "C15",
+      "page": "/copilot/it/",
+      "text": "Choose clinx-agent.zip and check the name and icon: ClinX.",
+      "source": "the same",
+      "check": "Steps 2 and 3 there: Choose file, then verify the agent’s name, icon and host products."
+    },
+    {
+      "id": "C16",
+      "page": "/copilot/it/",
+      "text": "Under Publish and Deploy, choose who gets it. Try it with Just me first.",
+      "source": "the same",
+      "check": "Steps 4 and 5 there; the note names Just me for a small audience."
+    },
+    {
+      "id": "C17",
+      "page": "/copilot/it/",
+      "text": "Choose a policy template, review the permissions and finish.",
+      "source": "the same",
+      "check": "The steps after Deploy there."
+    },
+    {
+      "id": "C18",
+      "page": "/copilot/it/",
+      "text": "Copilot asks you to allow the first lookup.",
+      "source": "https://learn.microsoft.com/plugins/plugin-confirmation-prompts, read 23 December 2026",
+      "check": "The first use of an action asks the person to allow it."
+    },
+    {
+      "id": "C19",
+      "page": "/copilot/it/",
+      "text": "Block, in the same place, stops it for everyone.",
+      "source": "https://learn.microsoft.com/microsoft-agent-365/admin/agent-actions, read 23 December 2026",
+      "check": "Block keeps anyone in the organization from using it."
+    },
+    {
+      "id": "C20",
+      "page": "/copilot/it/",
+      "text": "In All agents, select ClinX, then Uninstall",
+      "source": "the same",
+      "check": "Uninstall removes it."
+    },
+    {
+      "id": "C21",
+      "page": "/copilot/it/",
+      "text": "For any assistant that takes the address of an MCP server. No key.",
+      "source": "src/lib/copilot-agent.ts (CLINIC_ADDRESS)",
+      "check": "The same address as in the agent file; tests/copilot/agent.test.ts compares them."
+    },
+    {
+      "id": "C22",
+      "page": "/copilot/it/",
+      "text": "Will Berchtold builds and maintains ClinX, a free site of open data and tools for US health clinics.",
+      "source": "/about/",
+      "check": "The About page says the same."
+    }
+  ]
+}

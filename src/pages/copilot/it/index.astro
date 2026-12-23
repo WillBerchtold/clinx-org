@@ -1,0 +1,86 @@
+---
+/**
+ * The page a clinic's IT admin gets: what the agent is, what it sees, how to add it and how to take it off.
+ * It prints as one sheet (src/styles/copilot-it.css). Microsoft's steps and names are from its own pages, read
+ * on the day in READ; its two pages on the license disagree, and both are linked.
+ */
+import KPage from '../../../components/kit/KPage.astro';
+import KHead from '../../../components/kit/KHead.astro';
+import KSplit from '../../../components/kit/KSplit.astro';
+import KActions from '../../../components/kit/KActions.astro';
+import KCode from '../../../components/kit/KCode.astro';
+import '../../../styles/copilot-it.css';
+import { AGENT_PATH, CLINIC_ADDRESS, COPILOT_IT_PATH, COPILOT_NAME, COPILOT_PATH } from '../../../lib/copilot-agent';
+import { formatDate } from '../../../lib/data';
+import { MAKER_NAME } from '../../../lib/site';
+
+const READ = '2026-12-23';
+const LEARN = 'https://learn.microsoft.com';
+---
+
+<KPage
+  type="story"
+  alone
+  title="Add ClinX to Copilot: for IT"
+  crumbs={[{ name: COPILOT_NAME, path: COPILOT_PATH }, { name: 'For IT', path: COPILOT_IT_PATH }]}
+  description="What the ClinX agent for Microsoft 365 Copilot is, what it can see, how to add it in the admin center and how to take it off."
+>
+  <KHead
+    slot="head"
+    title="Add ClinX to Copilot"
+    trail={[{ label: 'ClinX', href: '/' }, { label: COPILOT_NAME, href: COPILOT_PATH }, { label: 'For IT' }]}
+    why="The ClinX agent lets your staff look up public clinic figures from inside Microsoft 365 Copilot, each with its source."
+    reader="IT admins at clinics"
+    use="use this page to decide, add it and take it off."
+  />
+
+  <KSplit id="sees" title="What it sees">
+    <Fragment slot="say">
+      <p>It reads public ClinX data and changes nothing.</p>
+      <p>ClinX is free and independent of Microsoft.</p>
+    </Fragment>
+    <ul class="k-rows">
+      <li><div class="k-row"><span class="k-row-main"><strong>Your data</strong><span>The file asks for no access to your files, mail or chats.</span></span></div></li>
+      <li><div class="k-row"><span class="k-row-main"><strong>Its lookups</strong><span>Five, all written into the file. ClinX cannot add one without a new file, and you decide whether to upload that.</span></span></div></li>
+      <li><div class="k-row"><span class="k-row-main"><strong>What ClinX receives</strong><span>The few values a lookup needs, such as a state, a health center’s name, or a family’s size and income. For the rebate sum, that is what your clinic pays for 340B drugs. ClinX does not keep costs or incomes. Copilot takes the values from the question and, <a href={`${LEARN}/copilot/plan/microsoft-365-copilot-privacy`}>Microsoft says</a>, may draw on other data the person can open. No lookup needs or asks for anything that identifies a patient.</span></span></div></li>
+      <li><div class="k-row"><span class="k-row-main"><strong>What ClinX counts</strong><span>Which lookup it was, at which ClinX address, the state, which options were set, whether an answer was found, and the calling program’s name and protocol version. Not what was typed or who asked. Counts are dropped after three months. <a href="/privacy/#assistants">Privacy</a></span></span></div></li>
+      <li><div class="k-row"><span class="k-row-main"><strong>Sign-in</strong><span>None, because everything it reads is public. Microsoft <a href={`${LEARN}/plugins/plugin-authentication-none`}>allows this</a> but means it for development and testing, so weigh it against your own rules.</span></span></div></li>
+      <li><div class="k-row"><span class="k-row-main"><strong>Copilot license</strong><span>Without a paid Copilot license, use depends on Microsoft’s rules. Its pages disagree on whether it is included (<a href={`${LEARN}/plugins/prerequisites`}>yes</a>, <a href={`${LEARN}/copilot/plan/copilot-overview`}>pay-as-you-go</a>), so your trial will show it.</span></span></div></li>
+    </ul>
+  </KSplit>
+
+  <KSplit id="add" title="Add it">
+    <Fragment slot="say">
+      <p>The AI Administrator role is enough.</p>
+      <p>We checked the file against Microsoft’s published formats. We have not tried it in a Microsoft 365 organization, so start with yourself.</p>
+      <KActions actions={[{ href: AGENT_PATH, label: 'Download the agent file', download: true }]} />
+    </Fragment>
+    <div class="k-prose">
+      <ol>
+        <li>In the <a href="https://admin.microsoft.com/">Microsoft 365 admin center</a>, open <strong>Agents</strong>, <strong>All agents</strong>, <strong>Add agent</strong>.</li>
+        <li>Choose <strong>clinx-agent.zip</strong> and check the name and icon: ClinX.</li>
+        <li>Under <strong>Publish</strong> and <strong>Deploy</strong>, choose who gets it. Try it with <strong>Just me</strong> first.</li>
+        <li>Choose a policy template, review the permissions and finish.</li>
+        <li>In Copilot, open ClinX and ask one of the questions it suggests. Copilot asks you to allow the first lookup.</li>
+      </ol>
+      <p>Steps from <a href={`${LEARN}/microsoft-agent-365/admin/agent-registry-overview#upload-custom-agent`}>Microsoft’s own page</a>, read {formatDate(READ)}.</p>
+    </div>
+  </KSplit>
+
+  <KSplit id="remove" title="Take it off">
+    <div class="k-prose">
+      <p>In <strong>All agents</strong>, select ClinX, then <strong>Uninstall</strong>. <strong>Block</strong>, in the same place, stops it for everyone.</p>
+    </div>
+  </KSplit>
+
+  <KSplit id="address" title="Add it another way">
+    <Fragment slot="say"><p>For any assistant that takes the address of an MCP server. No key.</p></Fragment>
+    <KCode label="The address" code={CLINIC_ADDRESS} />
+  </KSplit>
+
+  <KSplit id="maker" title="Who makes it">
+    <div class="k-prose">
+      <p>{MAKER_NAME} builds and maintains ClinX, a free site of open data and tools for US health clinics. Questions: <a href="/contact/">contact ClinX</a>.</p>
+    </div>
+  </KSplit>
+</KPage>

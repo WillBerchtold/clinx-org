@@ -1,5 +1,5 @@
 /**
- * The door for assistants, at /mcp.
+ * The door for assistants, at /mcp, and the short door, at /mcp/clinic, with five of the tools.
  *
  * In plain words: an AI assistant can look things up in the site's open data (the 340B tables of
  * filed reports, laws, bills, federal notices and the calendar, and the health centers files) by
@@ -10,14 +10,14 @@
  *   - it reads the tables from the site's own files, the same ones anyone can download, so an
  *     answer always matches the pages and nothing is fetched from anywhere else;
  *   - it turns away one address that asks far too often;
- *   - it counts what is asked by kind (which tool, which state, found or not), so the work goes
+ *   - it counts what is asked by kind (which door, which tool, which state, found or not), so the work goes
  *     where it is used. It never keeps the words someone searched for, and never who asked.
  *
  * It only reads. There is no sign-in, no cookie, and nothing to change.
  */
 import { respond } from './mcp/http.js';
 import { makeTables } from './mcp/tables.js';
-import type { Asked, Tables } from './mcp/index.js';
+import type { Asked, Door, Tables } from './mcp/index.js';
 
 /** What the program is given by the host. */
 export interface AssistantsEnv {
@@ -31,18 +31,20 @@ export interface AssistantsEnv {
   SITE_ORIGIN: string;
 }
 
+/** The address of each door. A test holds them to the addresses in worker/mcp/core.js and to wrangler.jsonc. */
+export const DOOR_AT: Readonly<Record<string, Door>> = { '/mcp': 'full', '/mcp/clinic': 'clinic' };
 /** The page that explains this door to a person. */
 export const ASSISTANTS_PAGE = '/data/assistants/';
 /** How long an address that asked too often is asked to wait, in seconds. */
 export const WAIT_SECONDS = 60;
 
 /** The order of the columns in a count. scripts/usage/mcp-usage.mjs reads them back by this order. */
-export const COUNT_COLUMNS = ['method', 'tool', 'outcome', 'place', 'filters', 'looked_up', 'client', 'version'] as const;
+export const COUNT_COLUMNS = ['method', 'tool', 'outcome', 'place', 'filters', 'looked_up', 'client', 'version', 'door'] as const;
 
 /** One request as a row of the counts. `outcome` is also "limited" for an address turned away. */
 export type Counted = Omit<Asked, 'outcome'> & { outcome: Asked['outcome'] | 'limited' };
 
-const BLANK: Counted = { method: '', tool: '', outcome: 'limited', place: '', filters: '', looked_up: '', client: '', version: '' };
+const LIMITED: Omit<Counted, 'door'> = { method: '', tool: '', outcome: 'limited', place: '', filters: '', looked_up: '', client: '', version: '' };
 
 /** Adds one request to the counts. A count that cannot be written is dropped; the answer is never held up. */
 export function count(env: Pick<AssistantsEnv, 'MCP_USAGE'>, asked: Counted): void {
@@ -75,8 +77,8 @@ export function forgetTables(): void {
 
 const PLAIN = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
 
-/** Handles one request to /mcp. */
-export async function handleAssistants(request: Request, env: AssistantsEnv): Promise<Response> {
+/** Handles one request to one of the doors. */
+export async function handleAssistants(request: Request, env: AssistantsEnv, door: Door = 'full'): Promise<Response> {
   // A person who opens the address in a browser is sent to the page that explains it.
   if (request.method === 'GET' && (request.headers.get('Accept') ?? '').includes('text/html')) {
     return new Response(null, { status: 303, headers: { ...PLAIN, Location: ASSISTANTS_PAGE } });
@@ -87,11 +89,11 @@ export async function handleAssistants(request: Request, env: AssistantsEnv): Pr
     const visitor = request.headers.get('CF-Connecting-IP') ?? 'unknown';
     const { success } = await env.MCP_LIMIT.limit({ key: visitor });
     if (!success) {
-      count(env, BLANK);
+      count(env, { ...LIMITED, door });
       const body = { jsonrpc: '2.0', id: null, error: { code: -32000, message: `Too many requests from this address. Try again in ${WAIT_SECONDS} seconds.` } };
       return new Response(JSON.stringify(body), { status: 429, headers: { ...PLAIN, 'Content-Type': 'application/json', 'Retry-After': String(WAIT_SECONDS), 'Access-Control-Allow-Origin': '*' } });
     }
   }
 
-  return respond(request, { tables: tablesFrom(env), origins: 'any', counted: (asked) => count(env, asked) });
+  return respond(request, { tables: tablesFrom(env), origins: 'any', counted: (asked) => count(env, asked), door });
 }

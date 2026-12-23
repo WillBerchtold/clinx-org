@@ -211,6 +211,20 @@
       "check": "Read the lookedUp line: a health center answer carries none of those ids, so the column stays empty."
     },
     {
+      "id": "C57",
+      "page": "/privacy/",
+      "text": "which of the site’s two addresses for assistants it came to.",
+      "source": "worker/assistants.ts COUNT_COLUMNS (door), DOOR_AT",
+      "check": "The column holds 'full' or 'clinic', for /mcp and /mcp/clinic."
+    },
+    {
+      "id": "C58",
+      "page": "/privacy/",
+      "text": "The numbers sent for the two sums, on cash tied up by a rebate and on the poverty guideline, are used for the answer and not kept.",
+      "source": "worker/mcp/clinic-tools.js (rebate_cash and poverty_level, each marked private); worker/mcp/usage.js (describeRequest)",
+      "check": "Neither tool stores or sends anything. For these two the count holds the tool's name and no input: a private tool's filters are left out, neither has a state, and neither opens a row of a table. Tests in tests/assistants.test.ts."
+    },
+    {
       "id": "C27",
       "page": "/privacy/",
       "text": "A count never holds the words searched for, a date or anything else typed in, an internet address, or anything that could tell one person from another.",
@@ -381,7 +395,7 @@
     {
       "id": "C47",
       "page": "/privacy/",
-      "text": "the version of the connector protocol it says it uses.",
+      "text": "the version of the connector protocol it says it uses;",
       "source": "worker/assistants.ts COUNT_COLUMNS (version); worker/mcp/usage.js describeRequest (version is a listed protocol version or 'other')",
       "check": "The column holds only a known protocol version string or 'other'."
     },

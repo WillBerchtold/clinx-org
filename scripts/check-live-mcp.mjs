@@ -3,7 +3,7 @@
 //
 // In plain words: the tests in tests/ prove the program on a developer's computer. This proves
 // the published one. It downloads the open tables as any reader can (the filed reports as their index, which is how the server reads them), asks clinx.org/mcp the
-// same things through each of its twenty-one tools, and fails if an answer and a table disagree. It
+// same things through each of its twenty-five tools, and fails if an answer and a table disagree. It
 // also sends a few mistaken and oversized requests and checks each is turned away politely.
 // The health center questions pass only once the health center files are published too.
 // It only reads, it sends about eighty requests, and it is run by hand after a publish.
@@ -11,8 +11,8 @@ const SITE = (process.argv[2] ?? 'https://clinx.org').replace(/\/$/, '');
 const headers = { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', 'MCP-Protocol-Version': '2025-06-18', 'User-Agent': 'clinx-check' };
 let id = 0; const results = [];
 const ok = (name, pass, detail = '') => { results.push(pass); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? '  ' + detail : ''}`); };
-async function rpc(method, params, extra = {}) {
-  const r = await fetch(`${SITE}/mcp`, { method: 'POST', headers: { ...headers, ...extra }, body: JSON.stringify({ jsonrpc: '2.0', id: ++id, method, params }) });
+async function rpc(method, params, extra = {}, path = '/mcp') {
+  const r = await fetch(`${SITE}${path}`, { method: 'POST', headers: { ...headers, ...extra }, body: JSON.stringify({ jsonrpc: '2.0', id: ++id, method, params }) });
   return { status: r.status, body: await r.json().catch(() => null), headers: r.headers };
 }
 const call = async (name, args = {}) => { const { body } = await rpc('tools/call', { name, arguments: args }); return body?.result; };
@@ -28,7 +28,7 @@ const disc = await rpc('server/discover', {}, { 'MCP-Protocol-Version': '2026-07
 ok('server/discover (newer protocol)', disc.status === 200 && !!disc.body?.result, JSON.stringify(disc.body?.result ?? disc.body).slice(0, 110));
 const list = await rpc('tools/list', {});
 const names = list.body?.result?.tools?.map((t) => t.name) ?? [];
-ok('tools/list has twenty-one tools', names.length === 21, names.join(', '));
+ok('tools/list has twenty-five tools', names.length === 25, names.join(', '));
 
 const about = await answer('about_the_data');
 ok('about_the_data counts match the published files', about.counts.laws === laws.laws.length && about.counts.bills === bills.bills.length && about.counts.notices === notices.notices.length && about.counts.calendar_dates === events.events.length, JSON.stringify(about.counts));
@@ -147,6 +147,21 @@ for (const topic of ['grants', 'insurance', 'care', 'opioid']) {
 }
 const changed = await answer('health_center_years', { topic: 'report-changes', table: 'Table 6B', line: '19' });
 ok('health_center_years lists the changes of a line', changed.matched === changesFile.changes.filter((c) => c.table === 'Table 6B' && c.lines.includes('19')).length && changed.matched > 0, `${changed.matched} changes`);
+
+// The four finished answers, against the files as published, and the short door.
+const [brokenFile, povertyFile, pictureFile] = await Promise.all(['340b-when-broken.json', 'poverty-guidelines.json', 'health-centers/pictures.json'].map(table));
+const brokenOne = brokenFile.laws.find((law) => law.court);
+const brokenAnswer = await answer('when_a_law_is_broken', { state: brokenOne.state, law: brokenOne.law_id });
+ok('when_a_law_is_broken gives where the courts stand as published', brokenAnswer.answer.endsWith(brokenOne.court.says.slice(1)), brokenOne.law);
+const whole = await answer('get_law', { law_id: brokenOne.law_id });
+ok('get_law gives who can act only beside where the courts stand', whole.law.who_can_act === undefined || whole.law.where_the_courts_stand === brokenOne.court.says);
+const newest = povertyFile.years[0];
+ok('poverty_level uses the published guideline', (await answer('poverty_level', { people: 4, income: 0, paid: 'monthly' })).figures.guideline === newest.places.states.figures[3], String(newest.year));
+const drawn = pictureFile.centers[0];
+ok('health_center_picture gives the published sentences', (await answer('health_center_picture', { health_center: drawn.key })).answer.includes(drawn.say[1]), drawn.name);
+ok('rebate_cash works out a sum with a link', (await answer('rebate_cash', { cost_now: 20000, cost_full_price: 110000, days_to_send_claim: 20 })).page.includes('#v1&'));
+const short = await rpc('tools/list', {}, {}, '/mcp/clinic');
+ok('the short door lists five tools', short.body?.result?.tools?.length === 5 && short.body.result.tools.every((t) => names.includes(t.name)));
 
 for (const [name, args] of [['find_laws', { state: 'ZZ' }], ['get_health_center_report', { health_center: 'no-such-key' }], ['shortage_area_changes', { state: 'ZZ' }], ['get_bill', { bill_id: 'no-such-bill' }], ['calendar', { from: 'next week' }], ['find_bills', { state: 'FED' }], ['no_such_tool', {}]]) {
   const r = await rpc('tools/call', { name, arguments: args });

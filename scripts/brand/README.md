@@ -28,7 +28,11 @@ rsvg-convert -w 1024 clinx-mark.svg        -o clinx-mark-1024.png
 rsvg-convert -w 1024 clinx-mark-square.svg -o clinx-mark-square-1024.png
 rsvg-convert -w 180  clinx-mark-square.svg -o ../apple-touch-icon.png
 rsvg-convert -w 32   clinx-mark.svg        -o ../favicon-32.png
+rsvg-convert -w 192  clinx-mark-square.svg -o ../../src/copilot-agent/color.png
+sed 's/fill="#[0-9a-fA-F]*"/fill="#ffffff"/g' clinx-mark.svg | rsvg-convert -w 32 -o ../../src/copilot-agent/outline.png
 ```
+
+The last two are the icons of the agent file for Microsoft Copilot: the mark on its square, and the mark alone in white on nothing.
 
 `public/favicon.ico` holds the mark at 16, 32 and 48 pixels for older browsers; ImageMagick joins three PNGs into one: `magick 16.png 32.png 48.png favicon.ico`.
 

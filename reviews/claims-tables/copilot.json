@@ -1,0 +1,102 @@
+{
+  "template": "copilot/index",
+  "covers": [
+    "/copilot/"
+  ],
+  "pages": [
+    "/copilot/"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "page": "/copilot/",
+      "text": "ClinX finds the figures and does the arithmetic. Copilot writes the words.",
+      "source": "src/scripts/rebate-cash/words.ts (asPrompt); src/lib/clinic-picture-shared.ts (pictureText)",
+      "check": "Both texts hold finished figures and end with a request to write; neither asks the assistant to look up or work out a number."
+    },
+    {
+      "id": "C2",
+      "page": "/copilot/",
+      "text": "Nothing to set up. Press “Copy for Copilot” on one of these pages, paste into Copilot and send.",
+      "source": "src/pages/tools/rebate-cash/index.astro (#rc-prompt); src/pages/health-centers/picture/[key].astro (#cp-prompt)",
+      "check": "Both buttons copy plain text in the browser. No file, sign-in or setting is needed on ClinX."
+    },
+    {
+      "id": "C3",
+      "page": "/copilot/",
+      "text": "Any other AI assistant works too.",
+      "source": "src/scripts/rebate-cash/words.ts (asPrompt); src/lib/clinic-picture-shared.ts (pictureText)",
+      "check": "The text is plain and names no assistant."
+    },
+    {
+      "id": "C4",
+      "page": "/copilot/",
+      "text": "The cash a 340B rebate ties up, from your own numbers.",
+      "source": "/tools/rebate-cash/",
+      "check": "The tool works from the numbers typed in and holds no 340B prices."
+    },
+    {
+      "id": "C5",
+      "page": "/copilot/",
+      "text": "Where a health center’s patients live and what changed.",
+      "source": "/health-centers/picture/",
+      "check": "What the map and the three facts of each picture show."
+    },
+    {
+      "id": "C6",
+      "page": "/copilot/",
+      "text": "- 25 ZIP codes hold about three of every four patients. That share counts only ZIP codes with a printed count.",
+      "source": "src/lib/clinic-picture-shared.ts (pictureText), from the page /health-centers/picture/020490/",
+      "check": "The text the button on that page gives, made by the same code when the site is built. The figure is C3 of health-centers-picture-key.json."
+    },
+    {
+      "id": "C7",
+      "page": "/copilot/",
+      "text": "- 42 other health centers reported patients from at least one of them in 2025.",
+      "source": "the same",
+      "check": "The second fact of that page."
+    },
+    {
+      "id": "C8",
+      "page": "/copilot/",
+      "text": "- 13 of 25 ZIP codes had more patients than in 2022; 12 had fewer.",
+      "source": "the same",
+      "check": "The third fact of that page. It counts ZIP codes whose number of patients rose; it does not say the number of ZIP codes changed."
+    },
+    {
+      "id": "C9",
+      "page": "/copilot/",
+      "text": "The last line says what to write. Change it to what you need.",
+      "source": "PICTURE_ASK and PROMPT_ASK in the two files above",
+      "check": "Both texts end with that one line; tests/clinic-picture/prompt.test.ts and tests/rebate-cash/prompt.test.ts hold it."
+    },
+    {
+      "id": "C10",
+      "page": "/copilot/",
+      "text": "Your IT team can add ClinX to Copilot. Then you ask, and Copilot looks it up: a rebate’s cash, a family’s percent of the poverty guidelines, a health center’s patients, who can act when a state’s 340B law is broken, Medicare’s rate per visit.",
+      "source": "src/copilot-agent/declarativeAgent.json",
+      "check": "The five lookups the agent names, in the same order."
+    },
+    {
+      "id": "C11",
+      "page": "/copilot/",
+      "text": "It only reads public data and needs no sign-in.",
+      "source": "src/copilot-agent/ai-plugin.json (auth None); /privacy/",
+      "check": "The agent has one connection, to the lookups at clinx.org, which change nothing and take no key."
+    },
+    {
+      "id": "C12",
+      "page": "/copilot/",
+      "text": "Whether your Copilot license covers it is for their trial to show.",
+      "source": "https://learn.microsoft.com/plugins/prerequisites and https://learn.microsoft.com/copilot/plan/copilot-overview, read 23 December 2026",
+      "check": "The first page marks custom actions as included for Copilot Chat; the second says custom agents there are pay-as-you-go. The page for IT links both."
+    },
+    {
+      "id": "C13",
+      "page": "/copilot/",
+      "text": "ClinX is independent of Microsoft.",
+      "source": "ClinX’s statement",
+      "check": "No agreement with, or endorsement by, Microsoft."
+    }
+  ]
+}

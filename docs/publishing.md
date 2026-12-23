@@ -8,7 +8,7 @@ The site is served by Cloudflare. `wrangler.jsonc` is the whole configuration, a
 
 - the files in `dist/` are served as they are;
 - one address, `clinx.org`, and no spare or preview addresses;
-- one program, `worker/index.ts`, which runs only for paths under `/api/`, for `/mcp` and for `/give`, and for an address with no file: it sends a few, such as `/ai/labels/`, on to the page that holds what they name, answers the rest with the "Page not found" page, and asks the browser not to keep either answer.
+- one program, `worker/index.ts`, which runs only for paths under `/api/`, for `/mcp`, `/mcp/clinic` and `/give`, and for an address with no file: it sends a few, such as `/ai/labels/`, on to the page that holds what they name, answers the rest with the "Page not found" page, and asks the browser not to keep either answer.
 
 The security headers come from `public/_headers`, which the build copies into `dist/`. The page security policy is also repeated in a tag on every page, so it holds on any host.
 
@@ -94,12 +94,14 @@ The form sends through the host's mail service, which clinx.org is set up for. I
 
 ## The door for assistants
 
-`https://clinx.org/mcp` lets an AI assistant look things up in the open data: the 340B tables (filed reports, state laws, bills, federal notices and the calendar) and the health centers files (the records, figures by year, the funding calendar and the shortage areas). It also reads the small files behind three pages: the state rules on delivery and payment, where contract pharmacies are, and H.R. 2290. It speaks the Model Context Protocol (MCP), which is how assistants are given outside sources to read. It only reads.
+`https://clinx.org/mcp` lets an AI assistant look things up in the open data: the 340B tables (filed reports, state laws, bills, federal notices and the calendar) and the health centers files (the records, figures by year, the funding calendar and the shortage areas). It also reads the small files behind six pages: the state rules on delivery and payment, where contract pharmacies are, H.R. 2290, who can act when a law is broken, the poverty guidelines and the clinic pictures. It speaks the Model Context Protocol (MCP), which is how assistants are given outside sources to read. It only reads.
+
+`https://clinx.org/mcp/clinic` is the same program with five of its tools and a short introduction, for an assistant that has little room to read. Four of the five give a finished answer in a few sentences: the cash a 340B rebate ties up, an income as a percent of the poverty guideline, where a health center's patients live, and who can act when a state's 340B law is broken.
 
 What happens to a question:
 
 1. The assistant posts a small request to `/mcp`, for example "find the bills in Rhode Island".
-2. `worker/assistants.ts` hands it to the program in `worker/mcp/`, which reads the tables from the site's own files in `/data/`, the same ones anyone can download. Nothing is fetched from anywhere else. A health centers file, or a file behind one of the three pages, is read only when a question needs it; if one cannot be read, that question is answered with a plain sentence saying so and every other question is answered as usual.
+2. `worker/assistants.ts` hands it to the program in `worker/mcp/`, which reads the tables from the site's own files in `/data/`, the same ones anyone can download. Nothing is fetched from anywhere else. A health centers file, or a file behind one of the six pages, is read only when a question needs it; if one cannot be read, that question is answered with a plain sentence saying so and every other question is answered as usual.
 3. The rows go back to the assistant, each with its official link.
 
 What the program will not do:
@@ -108,6 +110,8 @@ What the program will not do:
 - **It keeps no question.** No words searched for, no dates typed, and no internet address are stored or logged.
 - **It sets a limit and says so.** About 200 questions a minute from one address (an assistant service sends many people's questions from a few shared addresses); past that it answers "too many requests" and a time to try again. The host does this count, approximately ([how approximately](#checking-the-published-door)), and the site keeps none of it.
 - **It sends a person who opens the address in a browser** to the page that explains it, `/data/assistants/`.
+
+Two of the tools use the same arithmetic as the tools at `/tools/rebate-cash/` and `/tools/sliding-fee/`. `node scripts/make-mcp-engines.mjs <folder of clinx-mcp>` makes the program's copy from `src/scripts/` here; `tests/mcp-engines.test.ts` fails when the two differ. So a change to that arithmetic is made here, then written there, committed there and copied back.
 
 The program that answers lives in its own repository, [clinx-mcp](https://github.com/WillBerchtold/clinx-mcp), with its own tests. `npm run sync:mcp` copies it into `worker/mcp/` and records a fingerprint of each file and the commit it came from. `npm run check:data` fails if a copy was changed here, or was made from work that was not committed.
 
@@ -123,7 +127,7 @@ curl -s http://127.0.0.1:8799/mcp -H 'Content-Type: application/json' -H 'Accept
 
 ## The counts for the door for assistants
 
-The site counts what assistants ask for by kind, so the work can go to the tables that are used. Each question adds one row with eight plain values and nothing else:
+The site counts what assistants ask for by kind, so the work can go to the tables that are used. Each question adds one row with nine plain values and nothing else:
 
 | Value | Example | Never |
 |---|---|---|
@@ -135,6 +139,9 @@ The site counts what assistants ask for by kind, so the work can go to the table
 | The public row opened | `ri-2025-hb5634` | an id that was typed and not found |
 | The name the assistant program gives itself | a chat app's or an editor's name | a person, an address, a device |
 | The protocol version | `2025-06-18` | |
+| Which address it came to | `full` for `/mcp`, `clinic` for `/mcp/clinic` | |
+
+For the two tools that work out a sum (`rebate_cash` and `poverty_level`) not even the names of the filled boxes are kept.
 
 The rows go to the host's counting service (Workers Analytics Engine, the set named `clinx_mcp_usage` in `wrangler.jsonc`), which keeps them for three months. The Privacy page says the same to readers. A change to what is counted is a change to that page too.
 

@@ -69,6 +69,8 @@ export const SECTION_ROWS: readonly { href: string; title: string; meta: string;
   { href: '/health-centers/work-rule/', title: 'Medicaid’s work rule', meta: 'Each state’s date, and each health center’s adult Medicaid patients', keys: 'work requirements|community engagement|80 hours|hold harmless' },
   { href: '/data/', title: 'Data', meta: 'The open data files, to download', keys: 'download|csv|json|open data' },
   { href: '/data/dictionary/', title: 'Data dictionary', meta: 'What each file of the 340B dataset holds, column by column', keys: 'columns|fields|schema|codebook' },
+  { href: '/copilot/', title: 'ClinX in Copilot', meta: 'Paste finished figures into Microsoft Copilot, or ask your IT team to add ClinX', keys: 'microsoft copilot|ai assistant|copy for copilot' },
+  { href: '/copilot/it/', title: 'Add ClinX to Copilot: for IT', meta: 'What the agent sees, how to add it and how to take it off', keys: 'microsoft 365|admin center|declarative agent|agent file|it admin' },
   { href: '/data/assistants/', title: 'Use ClinX with an AI assistant', meta: 'Look up the open tables from an AI assistant', keys: 'mcp|claude|chatgpt|connector' },
   { href: '/methods/', title: 'Methods', meta: 'How each figure is read and worked out', keys: 'methodology|how it works' },
   { href: '/tools/', title: 'Tools', meta: 'Tools that run in the browser', keys: 'tool' },

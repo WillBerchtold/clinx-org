@@ -6,6 +6,9 @@
 // doors (src/stdio.js for a program on your own computer, src/http.js for the web) both hand
 // their messages to `handle` below.
 //
+// On the web the server has two addresses: /mcp with every tool, and /mcp/clinic with five of them
+// and a short introduction, for an assistant that has little room to read (see DOORS below).
+//
 // The Model Context Protocol changed shape in its 2026-07-28 revision: before it, a client
 // opened with an `initialize` message and the two sides agreed a version once; since it, every
 // request names its version inside `params._meta` and there is no opening handshake. Both kinds
@@ -13,6 +16,8 @@
 // is answered the newer way; everything else is answered the older way.
 
 import { TOOLS, InputError } from './tools.js';
+import { healthCenterPicture, povertyLevel, rebateCash, whenALawIsBroken } from './clinic-tools.js';
+import { medicareRate } from './medicare-tools.js';
 import { echo } from './inputs.js';
 
 // The picture a client may show beside the server's name: the ClinX mark, a purple dot on a pale
@@ -26,8 +31,8 @@ const ICONS = [
 export const SERVER = {
   name: 'clinx-340b',
   title: 'ClinX open data: 340B and health centers',
-  version: '0.5.0',
-  description: 'ClinX\'s open data for clinics, in two groups. 340B: state laws on the books, bills in Congress and the state legislatures, federal rules and notices, the reports covered entities and states have filed, the states whose law requires reports, each state\'s rules on delivery and payment, where contract pharmacies are, and a calendar of their dates. Health centers: what each health center reported to HRSA and how it changed by year, HRSA\'s funding opportunities and their dates, shortage designations and health center sites by state, Medicare\'s per-visit rate for health centers, the Rhode Island and Massachusetts Medicare cost reports, and the states\' Medicaid payment to health centers where confirmed.',
+  version: '0.6.0',
+  description: 'ClinX\'s open data for clinics, in two groups. 340B: state laws on the books, bills in Congress and the state legislatures, federal rules and notices, the reports covered entities and states have filed, the states whose law requires reports, each state\'s rules on delivery and payment, where contract pharmacies are, and a calendar of their dates. Health centers: what each health center reported to HRSA and how it changed by year, HRSA\'s funding opportunities and their dates, shortage designations and health center sites by state, where each health center\'s patients live, Medicare\'s per-visit rate for health centers, the Rhode Island and Massachusetts Medicare cost reports, and the states\' Medicaid payment to health centers where confirmed. And finished answers to four questions a clinic asks: the cash tied up while a 340B rebate is on its way, an income as a percent of the federal poverty guideline, where a health center\'s patients live, and who can act when a state\'s 340B law is broken.',
   websiteUrl: 'https://clinx.org',
   icons: ICONS,
 };
@@ -45,9 +50,40 @@ export const INSTRUCTIONS = [
   'find_laws and get_law cover state laws already on the books, and find_laws with rule says which states have a rule on delivery to contract pharmacies or on what a 340B pharmacy is paid; find_bills and get_bill cover bills in Congress (state "US") and the state legislatures; find_notices and get_notice cover the rules, proposed rules and notices federal agencies publish in the Federal Register (place "FED"), with comment deadlines and effective dates; calendar gives dated steps, hearings, session days and federal dates; reporting_states lists the states whose law requires 340B reports, grouped by what the public can see; find_filings and get_filing cover the reports covered entities and states have filed, with every figure exactly as filed; state_overview gives one state, Congress or the federal agencies at a glance, with the state\'s delivery and payment rules and where the contract pharmacies that its sites use are; about_the_data says where the tables come from and when each was last brought up to date.',
   'The health center tools: find_health_centers lists the health centers whose yearly reports to HRSA (the Uniform Data System) are held; get_health_center_report gives one health center\'s report for a year, table by table, with every value exactly as HRSA published it; health_center_years gives grants, insurance, dental, school and prenatal care and medication for opioid use disorder by year for one health center, a state or the country, and says which lines of the report cannot be compared across years; find_funding_opportunities covers HRSA\'s funding opportunities on Grants.gov, forecasts and posted notices; health_center_calendar gives their dated lines and the Federal Register\'s; shortage_area_changes gives HRSA\'s shortage designations and health center sites for a state or territory, with what changed in the last 365 days.',
   'The Medicare and Medicaid tools: medicare_health_center_rate gives Medicare\'s per-visit rate for health centers each year with the sentence from CMS that states it; get_health_center_cost_report gives a Rhode Island or Massachusetts health center\'s Medicare cost reports, each figure as filed with its worksheet, line and column; state_medicaid_health_center_payment gives a state\'s Medicaid payment fields only where each was confirmed against a saved copy of the state\'s own document, and says plainly when a field or a state is not confirmed. None of it is billing advice.',
+  'Four tools give a finished answer to read out as it is, with a page to check it on: rebate_cash works out the cash tied up while a 340B rebate is on its way; poverty_level turns a family\'s income into a percent of the federal poverty guideline (send no name or other details about a person); health_center_picture says where one health center\'s patients live; when_a_law_is_broken says who can act when a state\'s 340B law is broken and where the courts stand.',
   'Every row carries a link to the official page: cite it. Summaries are a reading aid written with Claude, Anthropic\'s AI model, from the official text. They are not legal advice, and a bill\'s summary can trail a newer version of its text. A bill at the stage Did not pass is finished. For a federal rule or notice the Federal Register governs. A filed report is given exactly as the official file prints it, a claim count of 1 to 5 is never given, and ClinX ranks no filer. Dates on the calendar can move.',
   'In a health center report a cell HRSA marked is given as the mark and its meaning, never as a number, and a withheld value is never worked out. Where an answer has read_with_care or across_years, pass on what it says with the figures. ClinX ranks no health center and compares none with another. A forecast date is HRSA\'s estimate and can move.',
 ].join(' ');
+
+/** What the short door says of itself. It has a name of its own, so a client that uses both doors can tell them apart. */
+export const CLINIC_SERVER = {
+  ...SERVER,
+  name: 'clinx-clinic',
+  title: 'ClinX tools for clinics',
+  description: 'Five tools for a clinic, each with a short answer: the cash tied up while a 340B rebate is on its way, an income as a percent of the federal poverty guideline, where a health center\'s patients live, who can act when a state\'s 340B law is broken, and Medicare\'s per-visit rate for health centers.',
+};
+export const CLINIC_INSTRUCTIONS = 'Short, finished answers for US health clinics from ClinX (clinx.org). Call the tool that fits, then read out its `answer` as it is and give the `page` link. Do no arithmetic of your own and add no facts. If a tool asks for something, ask the person for it. Never send a name or other details about a patient.';
+
+/**
+ * The two addresses of the web door. `full` has every tool. `clinic` has five, with less to read:
+ * the whole list of an assistant's tools is read again with each question put to it.
+ */
+export const DOORS = {
+  full: { path: '/mcp', server: SERVER, instructions: INSTRUCTIONS, tools: TOOLS },
+  clinic: {
+    path: '/mcp/clinic',
+    server: CLINIC_SERVER,
+    instructions: CLINIC_INSTRUCTIONS,
+    tools: [rebateCash, povertyLevel, healthCenterPicture, whenALawIsBroken, medicareRate].map((tool) => {
+      const whole = TOOLS.find((t) => t.name === tool.name);
+      return tool === medicareRate
+        ? { ...whole, description: 'Use this for Medicare’s national per-visit rate for federally qualified health centers (the FQHC PPS base rate) in a year, with the sentence from CMS that states it. Send the year. Read out `answer`. Not billing advice.' }
+        : whole;
+    }),
+  },
+};
+/** The name of the door at a web address's path, or undefined when there is none there. */
+export const doorAt = (pathname) => Object.keys(DOORS).find((name) => DOORS[name].path === pathname);
 
 /** What a tool says when the tables cannot be fetched. */
 export const UNREACHABLE = 'The tables at clinx.org could not be reached just now. Try again in a minute.';
@@ -71,10 +107,12 @@ const describe = ({ name, title, description, inputSchema, annotations }) => ({ 
 export const isModern = (message) => typeof message?.params?._meta?.[VERSION_KEY] === 'string' && !LEGACY.includes(message.params._meta[VERSION_KEY]);
 
 /**
- * Answer one message. `tables` is a function that resolves to the tables (see src/tables.js).
+ * Answer one message. `tables` is a function that resolves to the tables (see src/tables.js), and
+ * `door` the name of the door it came to (see DOORS).
  * Returns the reply, or null when the message was a notification, which gets no reply.
  */
-export async function handle(message, tables) {
+export async function handle(message, tables, door = 'full') {
+  const { server: SERVED, instructions, tools } = DOORS[door];
   if (message === null || typeof message !== 'object' || Array.isArray(message) || message.jsonrpc !== '2.0' || typeof message.method !== 'string') {
     return fail(message?.id, CODE.request, 'Not a JSON-RPC 2.0 request');
   }
@@ -92,23 +130,23 @@ export async function handle(message, tables) {
     if (capabilities === null || typeof capabilities !== 'object') return fail(id, CODE.params, `Missing ${CAPABILITIES_KEY} in params._meta`);
   }
   // The newer protocol wants two extra things on every answer: that it is complete, and who answered.
-  const done = (result) => ({ jsonrpc: '2.0', id, result: modern ? { resultType: 'complete', ...result, _meta: { [SERVER_KEY]: SERVER } } : result });
+  const done = (result) => ({ jsonrpc: '2.0', id, result: modern ? { resultType: 'complete', ...result, _meta: { [SERVER_KEY]: SERVED } } : result });
 
   switch (method) {
     case 'server/discover':
-      return { jsonrpc: '2.0', id, result: { resultType: 'complete', supportedVersions: MODERN, capabilities: { tools: {} }, instructions: INSTRUCTIONS, ttlMs: HOUR_MS, cacheScope: 'public', _meta: { [SERVER_KEY]: SERVER } } };
+      return { jsonrpc: '2.0', id, result: { resultType: 'complete', supportedVersions: MODERN, capabilities: { tools: {} }, instructions, ttlMs: HOUR_MS, cacheScope: 'public', _meta: { [SERVER_KEY]: SERVED } } };
 
     case 'initialize': {
       const asked = params.protocolVersion;
       const agreed = LEGACY.includes(asked) ? asked : LEGACY[0];
       // The website and the icon became part of what a server may say about itself in the
       // 2025-11-25 revision. A client that agreed an earlier one is told what it was told before.
-      const more = agreed === '2025-11-25' ? { websiteUrl: SERVER.websiteUrl, icons: SERVER.icons } : {};
+      const more = agreed === '2025-11-25' ? { websiteUrl: SERVED.websiteUrl, icons: SERVED.icons } : {};
       return done({
         protocolVersion: agreed,
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: SERVER.name, title: SERVER.title, version: SERVER.version, ...more },
-        instructions: INSTRUCTIONS,
+        serverInfo: { name: SERVED.name, title: SERVED.title, version: SERVED.version, ...more },
+        instructions,
       });
     }
 
@@ -116,10 +154,10 @@ export async function handle(message, tables) {
       return done({});
 
     case 'tools/list':
-      return done({ tools: TOOLS.map(describe), ...(modern ? { ttlMs: HOUR_MS, cacheScope: 'public' } : {}) });
+      return done({ tools: tools.map(describe), ...(modern ? { ttlMs: HOUR_MS, cacheScope: 'public' } : {}) });
 
     case 'tools/call': {
-      const tool = typeof params.name === 'string' ? TOOLS.find((t) => t.name === params.name) : undefined;
+      const tool = typeof params.name === 'string' ? tools.find((t) => t.name === params.name) : undefined;
       if (!tool) return fail(id, CODE.params, `Unknown tool: ${echo(params.name)}`);
       const args = params.arguments ?? {};
       if (typeof args !== 'object' || Array.isArray(args)) return fail(id, CODE.params, 'arguments must be an object');
@@ -149,7 +187,8 @@ async function call(tool, args, tables) {
   if (extra.length) return said(`${tool.name} does not take ${extra.map(echo).join(', ')}. It takes: ${known.join(', ') || 'nothing'}.`);
   let held;
   try {
-    held = await tables();
+    // A tool that needs none of the main tables does not wait for them (src/tables.js).
+    held = tool.light && tables.light ? tables.light() : await tables();
   } catch {
     return said(UNREACHABLE);
   }
@@ -163,7 +202,7 @@ async function call(tool, args, tables) {
 }
 
 /** Answer a line of text (stdio) or a request body (HTTP): parse it, answer it, never throw. */
-export async function answer(text, tables) {
+export async function answer(text, tables, door = 'full') {
   let message;
   try {
     message = JSON.parse(text);
@@ -172,7 +211,7 @@ export async function answer(text, tables) {
   }
   if (Array.isArray(message)) return fail(null, CODE.request, 'One message at a time: batches are not supported');
   try {
-    return await handle(message, tables);
+    return await handle(message, tables, door);
   } catch {
     return fail(message?.id, CODE.internal, 'The server could not answer this request');
   }

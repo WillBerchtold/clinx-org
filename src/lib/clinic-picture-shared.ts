@@ -283,3 +283,31 @@ export const opening = (text: string): string => text.charAt(0).toUpperCase() + 
 /** The first fact's line: how much the suggested areas hold; a list of the clinic's own is only counted. */
 export const areaLine = (n: number, own: boolean, share: string): string => (own ? `ZIP code${n === 1 ? '' : 's'} in your service area` : `ZIP code${n === 1 ? ' holds' : 's hold'} ${patientsOf(share)}`);
 export const othersLine = (n: number, zips: number, year: number): string => `other health center${n === 1 ? '' : 's'} reported patients from ${zips === 0 ? 'a chosen ZIP code' : zips === 1 ? 'that ZIP code' : 'at least one of them'} in ${year}`;
+
+// ---------------------------------------------------------------------------------------------
+// The three facts as a short text for an AI assistant
+
+/** The three facts as the page shows them: each a figure and its line. */
+export interface ShownFacts { core: string; coreSay: string; others: string; othersSay: string; change: string; changeSay: string }
+/** The most ZIP codes the text names; a longer list is only counted. */
+export const MOST_NAMED = 10;
+/** The last line of the text: what to write. The person can change it before they send it. */
+export const PICTURE_ASK = 'Using only these figures, write three sentences for our board.';
+/** `own` is true once the reader has set a service area of their own; the first line then counts it and gives no share. */
+export function pictureText(name: string, year: number, address: string, own: boolean, zips: readonly string[], f: ShownFacts): string {
+  const which = zips.length > 0 && zips.length <= MOST_NAMED ? ` (${zips.join(', ')})` : '';
+  const area = own ? `Our service area: ${f.core} ZIP code${f.core === '1' ? '' : 's'}${which}.` : `${f.core} ${f.coreSay.replace(/^ZIP codes?/, (words) => words + which)}.`;
+  // A line that already speaks of printed counts needs no second word on them.
+  const of = own || area.endsWith('with a printed count.') ? '' : ' That share counts only ZIP codes with a printed count.';
+  return [
+    `Where patients of ${name} live, ${year}`,
+    '',
+    `- ${area}${of}`,
+    `- ${f.others} ${f.othersSay}.`,
+    `- ${f.change}${f.change.includes(' of ') ? ' ZIP codes' : ''} ${f.changeSay}.`,
+    '',
+    `Source: health centers’ yearly reports to HRSA (Uniform Data System), on ClinX: ${address}`,
+    '',
+    PICTURE_ASK,
+  ].join('\n');
+}

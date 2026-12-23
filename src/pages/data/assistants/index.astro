@@ -9,6 +9,7 @@ import KTable from '../../../components/kit/KTable.astro';
 import KActions from '../../../components/kit/KActions.astro';
 import { ASSISTANTS_ADDRESS, CLAUDE_ADD_LINK, VSCODE_ADD_LINK, VSCODE_SETTINGS, assistantToolGroups } from '../../../lib/assistant-tools';
 import { EXAMPLE_YEAR, assistantExample, reportLinesNaming340b } from '../../../lib/assistant-example';
+import { CLINIC_ADDRESS, COPILOT_NAME, COPILOT_PATH } from '../../../lib/copilot-agent';
 import { PREVIEW, REPOSITORIES } from '../../../lib/site';
 
 // Every lookup the server offers, read from its own definitions. With none read, the build stops.
@@ -53,6 +54,7 @@ if (reportLinesNaming340b() !== 0) throw new Error('A line of the HRSA report no
 const PARTS = [
   { id: 'address', title: 'The address' },
   { id: 'add', title: 'How to add it' },
+  { id: 'copilot', title: 'Microsoft Copilot' },
   { id: 'answers', title: 'What it can answer' },
   { id: 'questions', title: 'Questions to try' },
   { id: 'example', title: 'A worked example' },
@@ -137,6 +139,14 @@ const side = {
       <h3 id="add-other">Any other assistant</h3>
       <p>Find where the assistant adds a connector or a remote MCP server, and give it the address <code>{ASSISTANTS_ADDRESS}</code>. It needs no key and no sign-in. If it asks for the kind of connection, choose HTTP, which some assistants call Streamable HTTP.</p>
     </div>
+  </KSection>
+
+  <KSection id="copilot" title={title('copilot')}>
+    <div class="k-prose">
+      <p><a href={COPILOT_PATH}>{COPILOT_NAME}</a> shows what to paste today and what to send your IT team.</p>
+      <p>Copilot uses a lighter address, good for any assistant with tight limits. It has five lookups: the cash a 340B rebate ties up, a family’s percent of the poverty guidelines, a health center’s patients by ZIP code, who can act when a state’s 340B law is broken, and Medicare’s rate per visit.</p>
+    </div>
+    <KCode code={CLINIC_ADDRESS} label="The lighter address" />
   </KSection>
 
   <KSection id="answers" title={title('answers')} point={`The assistant has ${count} lookups to choose from. You ask your question and the assistant picks the lookup. Each one reads a table and changes nothing.`}>

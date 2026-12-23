@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { ASSISTANTS_PAGE, COUNT_COLUMNS, WAIT_SECONDS, forgetTables, handleAssistants, type AssistantsEnv } from '../worker/assistants';
+import { ASSISTANTS_PAGE, COUNT_COLUMNS, DOOR_AT, WAIT_SECONDS, forgetTables, handleAssistants, type AssistantsEnv } from '../worker/assistants';
 import worker, { type SiteEnv } from '../worker/index';
+import robots from '../src/pages/robots.txt.ts?raw';
 import config from '../wrangler.jsonc?raw';
+import { DOORS } from '../worker/mcp/core.js';
 import { split } from '../worker/mcp/split.js';
 import { FILES, reportFile } from '../worker/mcp/tables.js';
 import { HC_FILES, areaFile, centerFile } from '../worker/mcp/health-centers.js';
@@ -11,6 +13,9 @@ import { rawFile as areasFile } from '../src/lib/hc-areas';
 import { fundingFile } from '../src/lib/hc-funding';
 import { centerKeys, rawFile as recordsFile } from '../src/lib/hc-records';
 import { medicareJson } from '../src/lib/hc-medicare';
+import { PICTURE_ANSWERS, pictureAnswers } from '../src/lib/clinic-picture-answers';
+import { tablesForScript } from '../src/lib/poverty-guidelines';
+import { BROKEN_ANSWERS, brokenAnswers } from '../src/lib/when-broken-answers';
 
 /**
  * The door for assistants, checked against the files this site was built from (public/data and src/data/health-centers).
@@ -36,6 +41,7 @@ const healthCenterText = (name: string): string | undefined => {
   if (name === HC_FILES.medicareRate) return medicareJson('rate');
   if (name === HC_FILES.costReports) return medicareJson('cost-reports');
   if (name === HC_FILES.medicaid) return medicareJson('medicaid');
+  if (`/data/${name}` === PICTURE_ANSWERS) return once(name, pictureAnswers);
   if (`/data/${name}` === ASSISTANT_DATA.changes) return once(name, reportChanges);
   if (`/data/${name}` === yearsFile(COUNTRY)) return once(name, countryYears);
   const place = yearsStates().find((code) => yearsFile(code) === `/data/${name}`);
@@ -58,6 +64,8 @@ const tableText = (name: string): string | undefined => {
   if (`/data/${name}` === ASSISTANT_DATA.rules) return once(name, rulesFile);
   if (`/data/${name}` === ASSISTANT_DATA.reach) return once(name, reachFile);
   if (`/data/${name}` === ASSISTANT_DATA.act) return once(name, actSections);
+  if (`/data/${name}` === BROKEN_ANSWERS) return once(name, brokenAnswers);
+  if (name === 'poverty-guidelines.json') return once(name, () => ({ page: '/tools/sliding-fee/', years: tablesForScript() }));
   const id = Object.keys(CUT.reports).find((k) => reportFile(k) === name);
   if (id !== undefined) return JSON.stringify(CUT.reports[id]);
   return TABLES[`../public/data/${name}`];
@@ -108,7 +116,7 @@ describe('the door for assistants: answers', () => {
   it('lists the tools and answers a question from the site\'s own files', async () => {
     const { env, asked } = makeEnv();
     const listed = (await (await handleAssistants(ask({ jsonrpc: '2.0', id: 1, method: 'tools/list' }), env)).json()) as Reply;
-    expect(listed.result.tools.map((t) => t.name)).toEqual(['find_bills', 'get_bill', 'find_laws', 'get_law', 'find_notices', 'get_notice', 'calendar', 'reporting_states', 'find_filings', 'get_filing', 'state_overview', 'find_health_centers', 'get_health_center_report', 'health_center_years', 'find_funding_opportunities', 'health_center_calendar', 'shortage_area_changes', 'medicare_health_center_rate', 'get_health_center_cost_report', 'state_medicaid_health_center_payment', 'about_the_data']);
+    expect(listed.result.tools.map((t) => t.name)).toEqual(['find_bills', 'get_bill', 'find_laws', 'get_law', 'find_notices', 'get_notice', 'calendar', 'reporting_states', 'find_filings', 'get_filing', 'state_overview', 'when_a_law_is_broken', 'rebate_cash', 'find_health_centers', 'get_health_center_report', 'health_center_years', 'find_funding_opportunities', 'health_center_calendar', 'shortage_area_changes', 'health_center_picture', 'poverty_level', 'medicare_health_center_rate', 'get_health_center_cost_report', 'state_medicaid_health_center_payment', 'about_the_data']);
     expect(asked).toEqual([]);
 
     const response = await handleAssistants(ask(call('about_the_data')), env);
@@ -121,14 +129,14 @@ describe('the door for assistants: answers', () => {
     const built = JSON.parse(tableText('340b-notices.json')!) as { notices: unknown[] };
     expect(about.counts.notices).toBe(built.notices.length);
     expect(about.counts.bills).toBeGreaterThan(200);
-    expect([...asked].sort()).toEqual(['/data/340b-bills.json', ASSISTANT_DATA.rules, '/data/340b-events.json', '/data/340b-filings-index.json', '/data/340b-notices.json', ASSISTANT_DATA.reach, '/data/340b-reporting-states.json', '/data/340b-state-laws.json', '/data/health-centers/index.json', '/data/health-centers/medicare/cost-reports.json', '/data/health-centers/medicare/medicaid.json', '/data/health-centers/medicare/rate.json', ASSISTANT_DATA.act]);
+    expect([...asked].sort()).toEqual(['/data/340b-bills.json', ASSISTANT_DATA.rules, '/data/340b-events.json', '/data/340b-filings-index.json', '/data/340b-notices.json', ASSISTANT_DATA.reach, '/data/340b-reporting-states.json', '/data/340b-state-laws.json', BROKEN_ANSWERS, '/data/health-centers/index.json', '/data/health-centers/medicare/cost-reports.json', '/data/health-centers/medicare/medicaid.json', '/data/health-centers/medicare/rate.json', ASSISTANT_DATA.act, '/data/poverty-guidelines.json']);
     // Of the health center files, about_the_data reads the small page of facts about the three sets and the three Medicare files.
     expect(about.health_centers.records.health_centers).toBe(recordsIndex().health_centers.length);
     expect(about.health_centers.funding.read_on).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(about.health_centers.shortage_areas.read_on).toMatch(/^\d{4}-\d{2}-\d{2}$/);
 
     await handleAssistants(ask(call('find_bills', { state: 'RI' })), env);
-    expect(asked).toHaveLength(13);
+    expect(asked).toHaveLength(15);
   });
 
   it('answers the health center questions from the site\'s own files, each value as the file holds it', async () => {
@@ -196,12 +204,15 @@ describe('the door for assistants: answers', () => {
   it('goes on answering about 340B when the health center files cannot be read, and says so for a health center question', async () => {
     const { env, points } = makeEnv({ missing: (pathname) => pathname.startsWith('/data/health-centers/') });
     const reply = async (name: string, args: Record<string, unknown> = {}) => ((await (await handleAssistants(ask(call(name, args)), env)).json()) as Reply).result;
-    for (const name of ['find_health_centers', 'health_center_years', 'find_funding_opportunities', 'health_center_calendar', 'shortage_area_changes', 'medicare_health_center_rate', 'get_health_center_cost_report', 'state_medicaid_health_center_payment']) {
-      const refused = await reply(name, ({ health_center_years: { topic: 'grants', state: 'RI' }, get_health_center_cost_report: { health_center: '010480' }, state_medicaid_health_center_payment: { state: 'RI' } } as Record<string, Record<string, unknown>>)[name] ?? {});
+    for (const name of ['find_health_centers', 'health_center_years', 'find_funding_opportunities', 'health_center_calendar', 'shortage_area_changes', 'health_center_picture', 'medicare_health_center_rate', 'get_health_center_cost_report', 'state_medicaid_health_center_payment']) {
+      const refused = await reply(name, ({ health_center_years: { topic: 'grants', state: 'RI' }, health_center_picture: { health_center: '010580' }, get_health_center_cost_report: { health_center: '010480' }, state_medicaid_health_center_payment: { state: 'RI' } } as Record<string, Record<string, unknown>>)[name] ?? {});
       expect(refused.isError, name).toBe(true);
       expect(refused.content[0]!.text, name).toMatch(/could not be read just now.*The other tools still work\. Try again in a minute\.$/);
     }
     expect((await reply('find_bills', { state: 'RI' })).isError).toBe(false);
+    // Neither of these reads a health center file.
+    expect((await reply('poverty_level', { people: 1, income: 100, paid: 'weekly' })).isError).toBe(false);
+    expect((await reply('when_a_law_is_broken', { state: 'RI' })).isError).toBe(false);
     expect((await reply('get_notice', { notice_id: 'fr-2026-15633' })).isError).toBe(false);
     const about = read(await reply('about_the_data'));
     expect(about.counts.bills).toBeGreaterThan(200);
@@ -212,10 +223,13 @@ describe('the door for assistants: answers', () => {
       ['find_funding_opportunities', 'tables unreachable'],
       ['health_center_calendar', 'tables unreachable'],
       ['shortage_area_changes', 'tables unreachable'],
+      ['health_center_picture', 'tables unreachable'],
       ['medicare_health_center_rate', 'tables unreachable'],
       ['get_health_center_cost_report', 'tables unreachable'],
       ['state_medicaid_health_center_payment', 'tables unreachable'],
       ['find_bills', 'answered'],
+      ['poverty_level', 'answered'],
+      ['when_a_law_is_broken', 'answered'],
       ['get_notice', 'answered'],
       ['about_the_data', 'answered'],
     ]);
@@ -379,7 +393,7 @@ describe('the door for assistants: answers', () => {
     const whole: SiteEnv = { ...env, EMAIL: { send: async () => undefined }, CONTACT_TO: 'owner@example.org', CONTACT_FROM: 'form@example.org' };
     const response = await worker.fetch(ask({ jsonrpc: '2.0', id: 1, method: 'ping' }), whole);
     expect(response.status).toBe(200);
-    for (const path of ['/mcp/', '/mcp/anything', '/api/mcp']) {
+    for (const path of ['/mcp/', '/mcp/anything', '/mcp/clinic/', '/api/mcp']) {
       const other = await worker.fetch(new Request(`${SITE}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }), whole);
       expect(other.status).toBe(404);
     }
@@ -402,6 +416,67 @@ describe('the door for assistants: answers', () => {
     expect(points).toEqual([]);
     const program = await handleAssistants(new Request(`${SITE}/mcp`, { headers: { Accept: 'text/event-stream' } }), env);
     expect(program.status).toBe(405);
+  });
+});
+
+describe('the short door, /mcp/clinic', () => {
+  const clinic = (body: unknown): Request => new Request(`${SITE}/mcp/clinic`, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', 'CF-Connecting-IP': '203.0.113.7' }, body: JSON.stringify(body) });
+  const whole = (env: AssistantsEnv): SiteEnv => ({ ...env, EMAIL: { send: async () => undefined }, CONTACT_TO: 'to@example.org', CONTACT_FROM: 'form@example.org' });
+  const sent = async (env: AssistantsEnv, name: string, args: Record<string, unknown>): Promise<string> => {
+    const text = await (await worker.fetch(clinic(call(name, args)), whole(env))).text();
+    expect(text.length / 4, `${name} ${JSON.stringify(args)}`).toBeLessThan(450);
+    return ((JSON.parse(text) as Reply).result.content[0]!).text;
+  };
+
+  it('is at the address the server gives it, and so is the other', () => {
+    expect(DOOR_AT).toEqual(Object.fromEntries(Object.entries(DOORS).map(([name, { path }]) => [path, name])));
+    for (const path of Object.keys(DOOR_AT)) expect(config).toContain(`"${path}"`);
+  });
+
+  it('lists five tools in at most 1,800 tokens, and answers each from the site\'s own files without the main tables', async () => {
+    const { env, asked, points } = makeEnv();
+    const text = await (await worker.fetch(clinic({ jsonrpc: '2.0', id: 1, method: 'tools/list' }), whole(env))).text();
+    expect(text.length / 4).toBeLessThan(1800);
+    expect((JSON.parse(text) as Reply).result.tools.map((t) => t.name)).toEqual(['rebate_cash', 'poverty_level', 'health_center_picture', 'when_a_law_is_broken', 'medicare_health_center_rate']);
+    expect(await sent(env, 'rebate_cash', { drugs: 'Drug A | 100 | 100 | 500', days_to_send_claim: 20 })).toContain('https://clinx.org/tools/rebate-cash/#v1&');
+    expect(await sent(env, 'poverty_level', { people: 4, income: 1150, paid: 'every two weeks' })).toContain('90.6% of the guideline');
+    expect(await sent(env, 'health_center_picture', { health_center: '010580' })).toContain('about three of every four patients live in six ZIP codes');
+    expect(await sent(env, 'when_a_law_is_broken', { state: 'ND' })).toContain('its order is reported to be on hold');
+    expect([...asked].sort()).toEqual([BROKEN_ANSWERS, PICTURE_ANSWERS, '/data/poverty-guidelines.json'].sort());
+    expect(points.map(row).map((r) => [r.method, r.tool, r.outcome, r.place, r.filters, r.door])).toEqual([
+      ['tools/list', '', 'answered', '', '', 'clinic'],
+      ['tools/call', 'rebate_cash', 'answered', '', '', 'clinic'],
+      ['tools/call', 'poverty_level', 'answered', '', '', 'clinic'],
+      ['tools/call', 'health_center_picture', 'answered', '', 'health_center', 'clinic'],
+      ['tools/call', 'when_a_law_is_broken', 'answered', 'ND', '', 'clinic'],
+    ]);
+    expect(JSON.stringify(points)).not.toMatch(/1150|010580|Drug A/);
+  });
+
+  it('shares the limit, sends a browser to the page, and is closed to crawlers', async () => {
+    const { env, points } = makeEnv({ allow: () => false });
+    expect((await worker.fetch(clinic(call('poverty_level')), whole(env))).status).toBe(429);
+    expect(row(points[0]!)).toMatchObject({ outcome: 'limited', door: 'clinic' });
+    const seen = await worker.fetch(new Request(`${SITE}/mcp/clinic`, { headers: { Accept: 'text/html' } }), whole(env));
+    expect([seen.status, seen.headers.get('Location')]).toEqual([303, ASSISTANTS_PAGE]);
+    // A line of robots.txt closes every address that begins with it.
+    const closed = [...robots.matchAll(/Disallow: (\/[a-z]+)/g)].map((m) => m[1]!);
+    for (const path of Object.keys(DOOR_AT)) expect(closed.some((start) => path.startsWith(start)), path).toBe(true);
+  });
+
+  it('gives get_law\'s "who can act" only beside where the courts stand, for every law', async () => {
+    const { env } = makeEnv();
+    const standing = new Map(brokenAnswers().laws.map((law) => [law.law_id, law.court?.says ?? brokenAnswers().no_ruling.says]));
+    for (const id of ['nd-2025-hb1473', 'wv-2024-sb325', 'md-2024-hb1056', 'al-2021-sb227']) {
+      const { law } = read(((await (await handleAssistants(ask(call('get_law', { law_id: id })), env)).json()) as Reply).result);
+      expect(law.who_can_act, id).toBeDefined();
+      expect(law.where_the_courts_stand, id).toBe(standing.get(id));
+    }
+    forgetTables();
+    const without = makeEnv({ missing: (pathname) => pathname === BROKEN_ANSWERS }).env;
+    const { law } = read(((await (await handleAssistants(ask(call('get_law', { law_id: 'nd-2025-hb1473' })), without)).json()) as Reply).result);
+    expect(law.who_can_act).toBeUndefined();
+    expect(law.law_id).toBe('nd-2025-hb1473');
   });
 });
 
@@ -431,8 +506,8 @@ describe('the door for assistants: what is counted', () => {
     await handleAssistants(ask(call('find_bills', { state: 'tx', kind: 'contract-pharmacy', text: 'words nobody else should see' })), env);
     await handleAssistants(ask(call('get_notice', { notice_id: 'fr-2026-15633' })), env);
     expect(points.map(row)).toEqual([
-      { method: 'tools/call', tool: 'find_bills', outcome: 'answered', place: 'TX', filters: 'kind=contract-pharmacy text', looked_up: '', client: '', version: '' },
-      { method: 'tools/call', tool: 'get_notice', outcome: 'answered', place: '', filters: 'notice_id', looked_up: 'fr-2026-15633', client: '', version: '' },
+      { method: 'tools/call', tool: 'find_bills', outcome: 'answered', place: 'TX', filters: 'kind=contract-pharmacy text', looked_up: '', client: '', version: '', door: 'full' },
+      { method: 'tools/call', tool: 'get_notice', outcome: 'answered', place: '', filters: 'notice_id', looked_up: 'fr-2026-15633', client: '', version: '', door: 'full' },
     ]);
     expect(points.map((p) => [p.indexes, p.doubles])).toEqual([[['find_bills'], [1]], [['get_notice'], [1]]]);
   });
@@ -444,9 +519,9 @@ describe('the door for assistants: what is counted', () => {
     await handleAssistants(ask(call('shortage_area_changes', { state: 'ri', show: 'proposed', kind: 'hpsa-pc' })), env);
     await handleAssistants(ask(call('health_center_years', { topic: 'insurance', health_center: key })), env);
     expect(points.map(row)).toEqual([
-      { method: 'tools/call', tool: 'get_health_center_report', outcome: 'answered', place: '', filters: 'health_center table text', looked_up: '', client: '', version: '' },
-      { method: 'tools/call', tool: 'shortage_area_changes', outcome: 'answered', place: 'RI', filters: 'kind=hpsa-pc show=proposed', looked_up: '', client: '', version: '' },
-      { method: 'tools/call', tool: 'health_center_years', outcome: 'answered', place: '', filters: 'health_center topic=insurance', looked_up: '', client: '', version: '' },
+      { method: 'tools/call', tool: 'get_health_center_report', outcome: 'answered', place: '', filters: 'health_center table text', looked_up: '', client: '', version: '', door: 'full' },
+      { method: 'tools/call', tool: 'shortage_area_changes', outcome: 'answered', place: 'RI', filters: 'kind=hpsa-pc show=proposed', looked_up: '', client: '', version: '', door: 'full' },
+      { method: 'tools/call', tool: 'health_center_years', outcome: 'answered', place: '', filters: 'health_center topic=insurance', looked_up: '', client: '', version: '', door: 'full' },
     ]);
     expect(JSON.stringify(points)).not.toContain(key);
   });
@@ -468,7 +543,7 @@ describe('the door for assistants: what is counted', () => {
       expect(point.blobs).toHaveLength(COUNT_COLUMNS.length);
       expect(point.indexes).toHaveLength(1);
     }
-    expect(row(points[5]!).outcome).toBe('limited');
+    expect(row(points[5]!)).toMatchObject({ outcome: 'limited', door: 'full' });
   });
 
   it('gives the answer even when the count cannot be written', async () => {
@@ -479,8 +554,8 @@ describe('the door for assistants: what is counted', () => {
 });
 
 describe('the host configuration', () => {
-  it('sends only /api/, /mcp and /give to the program, and names the files, the limiter and the counts as the program expects', () => {
-    expect(config).toContain('"run_worker_first": ["/api/*", "/mcp", "/give", "/give/"]');
+  it('sends only /api/, the two doors and /give to the program, and names the files, the limiter and the counts as the program expects', () => {
+    expect(config).toContain('"run_worker_first": ["/api/*", "/mcp", "/mcp/clinic", "/give", "/give/"]');
     expect(config).toContain('"binding": "ASSETS"');
     expect(config).toMatch(/"name": "MCP_LIMIT", "namespace_id": "1002", "simple": \{ "limit": 200, "period": 60 \}/);
     expect(config).toContain('"analytics_engine_datasets": [{ "binding": "MCP_USAGE", "dataset": "clinx_mcp_usage" }]');

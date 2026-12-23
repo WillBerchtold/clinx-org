@@ -9,7 +9,7 @@ const sources = new Map<string, string>(Object.entries(scripts).map(([path, text
 
 describe('Rebate Cash: source scan of the page', () => {
   it('finds the page scripts', () => {
-    expect([...sources.keys()].sort()).toEqual(['src/scripts/rebate-cash/engine.ts', 'src/scripts/rebate-cash/main.ts', 'src/scripts/rebate-cash/words.ts']);
+    expect([...sources.keys()].sort()).toEqual(['src/scripts/rebate-cash/engine.ts', 'src/scripts/rebate-cash/link.ts', 'src/scripts/rebate-cash/main.ts', 'src/scripts/rebate-cash/words.ts']);
   });
 
   for (const word of ['fetch' + '(', 'XMLHttpRequest', 'WebSocket', 'sendBeacon', 'EventSource', 'importScripts', 'import(', 'localStorage', 'sessionStorage', 'indexedDB', 'document.cookie', 'innerHTML', 'eval(']) {

@@ -276,6 +276,8 @@ heading level is skipped.
 | `calendar/[slug]/index` | record |
 | `calendar/index` | directory |
 | `contact/index` | tool |
+| `copilot/index` | story |
+| `copilot/it/index` | story |
 | `contact/problem/index` | story |
 | `contact/sent/index` | story |
 | `corrections/index` | story |

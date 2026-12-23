@@ -14,7 +14,8 @@
 //
 // Beside the records stand two kinds of file made from the same reports for the pages that read them
 // across years: the yearly figures of each state and of the country, and how the lines of the report
-// changed.
+// changed. And one file holds a few sentences about where each health center's patients live, from the
+// page with its map.
 //
 // The server reads them the way it reads the 340B tables (src/tables.js): small files are read
 // at most once an hour, and a big file (one health center's records, one state's shortage areas) is
@@ -40,6 +41,7 @@ export const HC_FILES = {
   costReports: 'health-centers/medicare/cost-reports.json',
   medicaid: 'health-centers/medicare/medicaid.json',
   changes: 'health-centers/report/changes.json',
+  pictures: 'health-centers/pictures.json',
 };
 /** The file of one health center's records, from its key. The site writes the names in lower case. */
 export const centerFile = (key) => `health-centers/records/centers/${String(key).toLowerCase()}.json`;
@@ -214,6 +216,20 @@ export function shapeChanges(file) {
   return file;
 }
 
+/**
+ * Where each health center's patients live, in the words of its page, and who reported patients from which ZIP code.
+ * HRSA prints no count of 1 to 15, so a file that gives one is not read.
+ */
+export function shapePictures(file) {
+  const isCenter = (c) => isObject(c) && ['key', 'grant_number', 'name', 'city', 'state'].every((name) => typeof c[name] === 'string');
+  if (!isObject(file) || !Number.isInteger(file.year) || typeof file.page !== 'string' || typeof file.source !== 'string' || !isObject(file.zip_codes) || !Array.isArray(file.centers) || !Array.isArray(file.without)
+    || file.centers.some((c) => !isCenter(c) || !areWords(c.say) || c.say.length !== 3 || !Array.isArray(c.first) || c.first.some((z) => !Array.isArray(z) || !Number.isInteger(z[2]) || z[2] <= 15))
+    || file.without.some((c) => !isCenter(c) || typeof c.page !== 'string' || typeof c.why !== 'string' || !Number.isInteger(c.last_year))) {
+    throw wrong('the file of health center pictures');
+  }
+  return file;
+}
+
 /** One health center's records. */
 export function shapeCenter(file) {
   if (!isObject(file) || typeof file.key !== 'string' || !isObject(file.years)) throw wrong('a health center\'s file');
@@ -260,6 +276,7 @@ export function healthCenters({ read, keeper, now, keepMs }) {
     costReports: piece(HC_FILES.costReports, shapeCostReports),
     medicaid: piece(HC_FILES.medicaid, shapeMedicaid),
     changes: piece(HC_FILES.changes, shapeChanges),
+    pictures: piece(HC_FILES.pictures, shapePictures),
     center: big(centerFile, shapeCenter),
     area: big(areaFile, shapeArea),
     years: big(yearsFile, shapeYears),

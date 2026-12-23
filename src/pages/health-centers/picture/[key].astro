@@ -16,7 +16,7 @@ import { NOW, PICTURE_NAME, PICTURE_PATH, PICTURE_YEARS, picturePath, othersCoun
 import { wordsOf } from '../../../lib/zip-lookup';
 import { count } from '../../../lib/kit';
 import { centerKeys, formatDay, RECORDS_PATH, slugOf } from '../../../lib/hc-records';
-import { HC_HOME, HC_NAME } from '../../../lib/site';
+import { HC_HOME, HC_NAME, SITE_URL } from '../../../lib/site';
 
 export const getStaticPaths: GetStaticPaths = () => pictureKeys().map((key) => ({ params: { key: key.toLowerCase() }, props: { key } }));
 const { key } = Astro.props as { key: string };
@@ -90,6 +90,7 @@ const share = (who: { shares: Record<string, readonly [number | null, number | n
           </li>
         ))}
       </ul>
+      <p class="cp-prompt"><button type="button" class="cp-text-btn" id="cp-prompt" data-name={name} data-year={year} data-address={`${SITE_URL}${picturePath(key)}`} disabled>Copy for Copilot</button> <span>or any AI assistant. <a href="/copilot/">How to use it</a></span><span class="visually-hidden" id="cp-prompt-say" role="status" aria-live="polite"></span></p>
       <div class="cp-draft" id="draft">
         <h2>The need section, as a Word draft</h2>
         <p class="cp-area"><span id="cp-area-say">Your service area: <b>{doc.core.length} ZIP code{doc.core.length === 1 ? '' : 's'}</b></span> <button type="button" class="cp-text-btn" id="cp-area-change" aria-expanded="false" aria-controls="cp-pick">Change</button></p>

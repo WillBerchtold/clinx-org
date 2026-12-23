@@ -9,6 +9,7 @@
 //   - a number typed for one way of buying shows up in the other;
 //   - a wrong box is not marked, named and read out, or focus is lost when a drug is added or taken away;
 //   - a page the browser kept in memory comes back with the last figures on it;
+//   - a link with numbers does not fill the boxes, writes over numbers typed by hand, or stays in the address;
 //   - the browser makes any request after the page is ready, or the policy has to refuse something;
 //   - anything is written to cookies, storage, a database or a cache, or to the console;
 //   - the page is wider than a phone's screen, at 390 or 320 pixels.
@@ -76,13 +77,13 @@ async function answer(route) {
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM });
 const said = [];
-async function open(how = {}) {
+async function open(how = {}, hash = '') {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, permissions: ['clipboard-read', 'clipboard-write'], ...how });
   await context.route('**/*', answer);
   const page = await context.newPage();
   page.on('console', (m) => said.push(m.text()));
   page.on('pageerror', (e) => said.push(String(e)));
-  await page.goto(origin + PAGE, { waitUntil: 'load' });
+  await page.goto(origin + PAGE + hash, { waitUntil: 'load' });
   await page.evaluate(() => document.fonts.ready);
   return page;
 }
@@ -258,9 +259,44 @@ await page.locator('#rc-copy').press('Enter');
 check(/made-up/i.test(await page.evaluate(() => navigator.clipboard.readText())), 'the copied text says the numbers are made up');
 await shot(page, 'example-1440');
 
+// ---------- A short text for an AI assistant ----------
+
+await page.locator('#rc-prompt').press('Enter');
+const forAssistant = await page.evaluate(() => navigator.clipboard.readText());
+check(forAssistant.includes('$53,100') && /made-up/i.test(forAssistant) && !forAssistant.includes('Drug A') && forAssistant.split(/\s+/).length <= 170, 'the short text holds the answer, says the numbers are made up, names no drug and is short', forAssistant);
+equal(await text(page, '#rc-prompt'), 'Copied', 'and the button says so');
+
+// ---------- Opened from a link with numbers ----------
+
+const quiet = asked.length;
+const LINK = '#v1&way=total&total-now=20000&total-full=110000&first=buy&send=20&pay=10';
+const link = await open({}, LINK);
+// 90,000 a month between the prices, out for 30 days.
+equal(await figure(link), '$90,000', 'a link fills the boxes and the answer is there');
+equal([await link.locator('#total-now').inputValue(), await link.locator('#send').inputValue()], ['20,000', '20'], 'with its numbers in the boxes');
+equal(await text(link, '#rc-from-link'), 'Filled in from the link you opened. Check each number against your own records.', 'the page says where they came from');
+equal(await link.evaluate(() => location.href), origin + PAGE, 'and the numbers leave the address');
+await shot(link, 'from-link-1440');
+await link.locator('#total-now').fill('30000');
+await link.evaluate((hash) => { location.hash = hash; }, LINK.replace('110000', '120000'));
+await link.waitForTimeout(200);
+equal([await link.locator('#total-now').inputValue(), await link.evaluate(() => location.hash)], ['30000', ''], 'a second link does not write over a number typed by hand');
+check((await text(link, '#rc-from-link')).startsWith('The link you opened holds other numbers.'), 'it asks first', await text(link, '#rc-from-link'));
+await link.locator('#rc-from-link button').press('Enter');
+equal(await figure(link), '$100,000', 'and fills the boxes once told to');
+await link.locator('#rc-clear').press('Enter');
+check(await link.locator('#rc-from-link').isHidden(), 'Clear takes the line away');
+await link.context().close();
+for (const [bad, what] of [['#v1&way=total&total-now=x&total-full=110000&send=20', 'a link with one bad number leaves that box blank and says so'], ['#v1&%E0%A4%A', 'a broken link breaks nothing'], ['#calc', 'another address part is let be']]) {
+  const p = await open({}, bad);
+  const told = await p.locator('#rc-from-link').innerText();
+  check((await p.locator('.rc-needs').count()) === 1 && (bad.includes('=x') ? told.includes('Part of the link could not be read') : !told.includes('Filled in')), what, told);
+  await p.context().close();
+}
+
 // ---------- What it leaves behind ----------
 
-equal([...asked.slice(ready, leaving), ...asked.slice(again)].filter((u) => !/favicon|icon/.test(u)), [], 'no request after the page was ready');
+equal([...asked.slice(ready, leaving), ...asked.slice(again, quiet)].filter((u) => !/favicon|icon/.test(u)), [], 'no request after the page was ready');
 check((await text(page, '#rc-wire-say')).startsWith('0 ') || /no request/i.test(await text(page, '#rc-wire-say')), 'the page counts no request', await text(page, '#rc-wire-say'));
 equal(await page.evaluate(async () => [document.cookie, localStorage.length, sessionStorage.length, (await indexedDB.databases()).length, (await caches.keys()).length, location.href]), ['', 0, 0, 0, 0, origin + PAGE], 'nothing is kept in the browser and the address is unchanged');
 equal(said, [], 'nothing is written to the console');

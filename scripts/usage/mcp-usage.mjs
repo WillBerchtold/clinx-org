@@ -1,8 +1,8 @@
-// Shows how the door for assistants (clinx.org/mcp) is being used.
+// Shows how the doors for assistants (clinx.org/mcp and clinx.org/mcp/clinic) are being used.
 // Usage: node scripts/usage/mcp-usage.mjs [--days 30] [--json]
 //
-// In plain words: every question an assistant sends to clinx.org/mcp adds one row to a set of
-// counts kept by the site's host. A row says what kind of question it was (which tool, which
+// In plain words: every question an assistant sends to one of them adds one row to a set of
+// counts kept by the site's host. A row says what kind of question it was (which door, which tool, which
 // state, which filters, found or not) and never the words someone typed or who asked
 // (worker/assistants.ts writes the rows; the privacy page says the same to readers). This reads
 // those counts back and prints them as short tables, so the work can go where the use is.
@@ -24,7 +24,7 @@ import { fileURLToPath } from 'node:url';
 export const DATASET = 'clinx_mcp_usage';
 
 /** The columns of a count, in the order worker/assistants.ts writes them (COUNT_COLUMNS). A test keeps the two in step. */
-export const COLUMNS = ['method', 'tool', 'outcome', 'place', 'filters', 'looked_up', 'client', 'version'];
+export const COLUMNS = ['method', 'tool', 'outcome', 'place', 'filters', 'looked_up', 'client', 'version', 'door'];
 
 /** The host stores the columns as blob1, blob2, and so on. */
 const blob = (column) => `blob${COLUMNS.indexOf(column) + 1}`;
@@ -44,6 +44,12 @@ export function questions(days) {
       title: 'Requests a day',
       columns: ['day', 'requests'],
       sql: `SELECT toStartOfInterval(timestamp, INTERVAL '1' DAY) AS day, ${count} ${from} GROUP BY day ORDER BY day`,
+    },
+    {
+      title: 'Which address was used',
+      note: 'full: /mcp, with every tool. clinic: /mcp/clinic, with five. A dash is a request from before there were two.',
+      columns: ['door', 'requests'],
+      sql: `SELECT ${blob('door')} AS door, ${count} ${from} GROUP BY door ORDER BY requests DESC`,
     },
     {
       title: 'What was asked for, and how it went',
@@ -98,7 +104,7 @@ export function table(columns, rows) {
 /** The whole report as plain text. `answers` is one list of rows per question, in order. */
 export function report(days, asked, answers) {
   const total = (answers[0] ?? []).reduce((sum, row) => sum + Number(row.requests), 0);
-  const out = [`How clinx.org/mcp was used in the last ${days} day${days === 1 ? '' : 's'}`, `${total.toLocaleString('en-US')} request${total === 1 ? '' : 's'} in all. Counted by kind: never the words typed, never who asked.`];
+  const out = [`How the doors for assistants at clinx.org were used in the last ${days} day${days === 1 ? '' : 's'}`, `${total.toLocaleString('en-US')} request${total === 1 ? '' : 's'} in all. Counted by kind: never the words typed, never who asked.`];
   asked.forEach((question, i) => {
     out.push('', question.title);
     if (question.note) out.push(`  ${question.note}`);

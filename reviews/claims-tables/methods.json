@@ -1707,6 +1707,13 @@
       "text": "A drug's name comes from Medicaid's list, by its code. A code the list does not hold is shown alone.",
       "source": "src/scripts/pharmacy-payments/engine/compare.ts; src/data/nadac/prices.js",
       "check": "tests/pharmacy-payments/names.test.ts, the files with invented names in the drug name column."
+    },
+    {
+      "id": "C249",
+      "page": "/methods/",
+      "text": "A record links to the 340B report the health center filed with Ohio or Rhode Island, and that report links back. Each 340B ID on the filing is looked up in HRSA's 340B list for its grant number. The two are linked only where that number is the one on the report to HRSA, never because the names look alike. The list is of 23 November 2026 for Ohio and 11 November 2026 for Rhode Island.",
+      "source": "src/data/ohio-health-centers/grants.csv and src/data/rhode-island-health-centers/grants.csv, list_day; src/lib/ohio-grants.ts workbookOf(); src/lib/ri-grants.ts riFilingOf()",
+      "check": "tests/hc-record-parts.test.ts: 42 workbooks of Ohio and 7 filings of Rhode Island, each linked both ways, and no other filing. The seven are matched a second time without the list, by the health center number or the grant number inside the ID."
     }
   ]
 }

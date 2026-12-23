@@ -56,6 +56,10 @@ The names in `reference/fda-ndc/names.csv` are taken from the National Drug Code
 
 The prices in `src/data/nadac/prices.js` are taken from NADAC, the National Average Drug Acquisition Cost, a public file of the Centers for Medicare & Medicaid Services (https://www.medicaid.gov/medicaid/nadac) in the public domain in the United States. `src/data/nadac/about.json` records each file it was made from, with its address, size and SHA-256. No price is changed. CMS has not reviewed or endorsed this site.
 
+## Poverty guidelines
+
+The figures in `src/data/poverty-guidelines/` are taken from the U.S. Department of Health and Human Services' yearly notice in the Federal Register, published at https://www.govinfo.gov and in the public domain in the United States. Each year's file names its notice, the day it was checked and the SHA-256 of the notice's PDF, and stands beside a copy of the notice's text. The copy leaves out the names and telephone numbers of the people to ask. No figure is changed. The Department has not reviewed or endorsed this site.
+
 ## Data
 
 The filings dataset shown on the site is published separately under CC BY 4.0.

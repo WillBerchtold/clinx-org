@@ -37,6 +37,8 @@ export const NEVER_FETCHED = [
   '/tools/file-check/',
   '/tools/rebate-cash/',
   '/tools/pharmacy-payments/',
+  '/tools/sliding-fee/',
+  '/tools/record-reader/',
   '/tools/schedule-designer/',
   '/tools/schedule-designer/clinx-schedule-designer',
   '/tools/schedule-designer/clinx-schedule-designer.html',
@@ -106,7 +108,7 @@ export const BUDGETS = {
   '/contact/*/': { kb: 25, requests: 8 }, // main 16 KB, 6 files; this build 16 KB, 7 files; the menu and the footer gain a link with each new page (22 December 2026)
   '/data/': { kb: 170, requests: 10 }, // every table to download is listed here, with its fingerprint, and each new part adds about 5 KB (the cost per visit files and the charges and payments files on 22 December 2026); the data dictionary has its own page
   '/data/dictionary/': { kb: 125, requests: 10 }, // 103 KB: every column of every file of the 340B dataset, read with no script (22 December 2026)
-  '/data/*/': { kb: 45, requests: 10 }, // main 34 KB, 7 files; this build 34 KB, 9 files
+  '/data/*/': { kb: 47, requests: 10 }, // main 34 KB, 7 files; this build 34 KB, 9 files; 45 KB on /data/assistants/ with the menu and the footer, which gain a link with each new page (23 December 2026)
   '/health-centers/': { kb: 58, requests: 8 }, // ten parts and the files behind each, 52 KB: each part adds a card and its downloads, about 3 KB (22 December 2026)
   '/health-centers/*/': { kb: 390, requests: 12 }, // the records index is the largest: 374 KB, 12 files, 57 KB as sent; each of its 1,377 names says whether its cost table is withheld, for the choice beside the search box
   '/health-centers/*/*/': { kb: 1100, requests: 13 }, // main 916 KB, 10 files; this build 917 KB, 12 files
@@ -136,7 +138,7 @@ export const BUDGETS = {
   '/search/': { kb: 100, requests: 9 }, // 86 KB: its list of pages, read with no script, grows with every section and every new page (22 December 2026)
   '/sponsors/': { kb: 25, requests: 8 }, // main 16 KB, 5 files; this build 17 KB, 7 files; 20 KB now, because the menu and the footer gain a link with each page
   '/terms/': { kb: 35, requests: 8 }, // main 24 KB, 5 files; this build 25 KB, 7 files; the menu and the footer gain a link with each new page (22 December 2026)
-  '/tools/': { kb: 38, requests: 8 }, // main 16 KB, 5 files; this build 23 KB, 7 files; 32 KB with a fourth tool, whose card draws the pages of its sample
+  '/tools/': { kb: 43, requests: 8 }, // main 16 KB, 5 files; this build 23 KB, 7 files; 32 KB with a fourth tool, whose card draws the pages of its sample; 39 KB with the rows for the front desk and the records office (23 December 2026)
   '/tools/*/': { kb: 48, requests: 10 }, // 40 KB, 9 files; the menu and the footer gain a link with each new page (22 December 2026)
   '/writing/': { kb: 33, requests: 8 }, // main 20 KB, 5 files; this build 20 KB, 7 files; 27 KB with three more pieces: who pays when AI goes wrong, and the two on Ohio's 340B money (22 December 2026); 28 KB with the four new health centers pages in the menu and the foot
   '/writing/*/': { kb: 110, requests: 11 }, // main 83 KB, 8 files; this build 83 KB, 10 files

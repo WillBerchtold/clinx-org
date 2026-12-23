@@ -1,0 +1,318 @@
+---
+/**
+ * Sliding Fee: a family's yearly income from its pay stubs, its percent of the federal poverty guideline, and
+ * the discount class that is on the clinic's own schedule.
+ *
+ * In plain words: a person at the front desk types the family's size and each pay, and the page shows the sum
+ * and the percent while they type. The clinic's schedule is typed once and saved to a file the clinic keeps;
+ * without that file the page gives the percent only and offers no usual schedule in its place. The arithmetic
+ * is in src/scripts/sliding-fee/engine.ts, in whole cents. The guidelines are in src/data/poverty-guidelines/,
+ * one file a year. The page says which class holds an income. It never says that a family qualifies.
+ */
+import KPage from '../../../components/kit/KPage.astro';
+import KHead from '../../../components/kit/KHead.astro';
+import KPromises from '../../../components/kit/KPromises.astro';
+import KTool from '../../../components/kit/KTool.astro';
+import KToolStep from '../../../components/kit/KToolStep.astro';
+import KSplit from '../../../components/kit/KSplit.astro';
+import KQuote from '../../../components/kit/KQuote.astro';
+import KFacts from '../../../components/kit/KFacts.astro';
+import KNoted from '../../../components/kit/KNoted.astro';
+import KTable from '../../../components/kit/KTable.astro';
+// What only Sliding Fee draws inside the surface: the pay lines, the answer, the schedule, and the sheet it prints.
+import '../../../styles/sliding-fee.css';
+import { formatDate } from '../../../lib/data';
+import { GUIDELINE_YEARS, NEWEST, tablesForScript } from '../../../lib/poverty-guidelines';
+import { SLIDING_FEE } from '../../../lib/site';
+import { PLACES, PLACE_NAME, TIMES, guideline, readFamily, yearly } from '../../../scripts/sliding-fee/engine';
+import { LONGEST } from '../../../scripts/sliding-fee/clinic';
+import { EXAMPLE_FAMILY } from '../../../scripts/sliding-fee/example';
+import { reportOf, usd } from '../../../scripts/sliding-fee/words';
+
+const PATH = '/tools/sliding-fee/';
+const STATUTE = 'https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap6A-subchapII-partD-subparti-sec254b.htm';
+const CORPS = 'https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap6A-subchapII-partD-subpartii-sec254g.htm';
+const RULE = 'https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol1/pdf/CFR-2025-title42-vol1-sec51c-303.pdf';
+const MANUAL = 'https://bphc.hrsa.gov/sites/default/files/bphc/hc-compliance-manual.pdf';
+const BOARD = 'https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol1/pdf/CFR-2025-title42-vol1-sec51c-304.pdf';
+
+const { year } = NEWEST;
+const source = { label: `The ${year} notice, ${NEWEST.citation}`, href: NEWEST.pdf, date: formatDate(NEWEST.published) };
+
+// The sum by hand, for the invented family of the example, worked out by the tool's own code.
+const family = readFamily(EXAMPLE_FAMILY).family;
+if (!family) throw new Error(`${PATH}: the example does not work out`);
+const report = reportOf(family, NEWEST, null);
+const first = family.incomes[0]!;
+const twice = yearly(first.amount, 'twice-month');
+
+// HRSA's manual, chapter 9 and page 62 of chapter 16. The notes on a typed schedule (manual.ts) say the same with the same pages.
+const ASKS = [
+  { of: 'At or below 100%', say: 'A full discount, or a flat nominal charge. That charge is nominal “from the perspective of the patient”, and less than what the first class above 100% pays (page 33).' },
+  { of: 'Over 100%, up to 200%', say: 'At least three classes, with discounts that change with income (page 34).' },
+  { of: 'Over 200%', say: 'No discount from the schedule (page 34). Another grant or subsidy may support more (page 62).' },
+  { of: 'What decides the class', say: 'Income and family size only (page 33), by the current guidelines (page 34).' },
+  { of: 'A patient with insurance', say: 'Pays no more out of pocket than under their class, where law and contract allow: in the manual’s example, $40 and not the $60 co-pay (page 35).' },
+  { of: 'A review of the program', say: 'At least once every three years (page 35).' },
+  { of: 'Left to the health center', say: 'How to document income and family size, whether to take a patient’s own statement, how often to reassess, how many classes to have past three, and whether a class pays a percentage or a flat fee (page 36).' },
+];
+
+const sizes = NEWEST.places.states.figures.map((_, i) => i + 1);
+const rows = [
+  ...sizes.map((people) => ({ people: String(people), ...Object.fromEntries(PLACES.map((place) => [place, usd(guideline(NEWEST, place, people))])) })),
+  { people: `Each person past ${sizes.length}`, ...Object.fromEntries(PLACES.map((place) => [place, `add ${usd(BigInt(NEWEST.places[place].more) * 100n)}`])) },
+];
+---
+
+<KPage
+  type="tool"
+  wide
+  title={`${SLIDING_FEE}: pay stubs to a percent of the poverty guideline`}
+  crumbs={[
+    { name: 'Tools', path: '/tools/' },
+    { name: SLIDING_FEE, path: PATH },
+  ]}
+  description={`Type the family’s size and each pay. See the yearly income, its percent of the ${year} federal poverty guideline, and the discount class on your clinic’s own schedule. It runs in your browser and prints a sheet to sign.`}
+>
+  <KHead
+    slot="head"
+    title={SLIDING_FEE}
+    trail={[{ label: 'Tools', href: '/tools/' }, { label: SLIDING_FEE }]}
+    why="From pay stubs to one yearly income, its percent of the federal poverty guideline, and the discount class on your clinic’s own schedule."
+    reader="Front desk and enrollment staff at health centers"
+    use="use this page while the patient is at the desk."
+  >
+    <KPromises items={['Runs in your browser', 'Opens no connection', 'Keeps nothing you type']} />
+  </KHead>
+
+  <KTool id="sf" class="sf" label={SLIDING_FEE}>
+    <p slot="off" id="cc-off" class="panel cc-off">The boxes work in your browser, so they need scripts turned on. The sum and the guidelines are written out below for paper.</p>
+    <p slot="status" class="k-tool-wire" id="sf-wire"><span class="k-tool-dot" aria-hidden="true"></span><span id="sf-wire-say">No connection can be opened from this page</span></p>
+
+    <KToolStep id="sf-step" heading="sf-h" title="The family">
+      <div id="sf-clinic" class="sf-clinic">
+        <p id="sf-clinic-say" class="sf-clinic-say"></p>
+        <div class="sf-clinic-do">
+          <span id="sf-pick" class="k-drop-pick"><input id="sf-file" type="file" accept=".json,application/json" /><label class="btn ghost" for="sf-file">Open your clinic’s file</label></span>
+          <button id="sf-setup-open" class="btn ghost" type="button">Set up a schedule</button>
+          <button id="sf-close" class="btn ghost" type="button" hidden>Close it</button>
+        </div>
+      </div>
+      <p id="sf-problem" class="k-tool-problem" role="alert" hidden></p>
+      <div id="sf-limits" class="k-tool-verdict is-warn" hidden></div>
+
+      <div class="sf-cols">
+        <div id="sf-form" class="sf-form">
+          <div class="sf-who">
+            <div class="k-form-field">
+              <label for="sf-people">People in the family</label>
+              <input class="k-control" id="sf-people" type="text" inputmode="numeric" autocomplete="off" />
+            </div>
+            <fieldset class="sf-place">
+              <legend>Guidelines for</legend>
+              <div class="k-seg">
+                {PLACES.map((place) => <label><input class="visually-hidden" type="radio" name="sf-place" value={place} checked={place === 'states'} /><span>{PLACE_NAME[place]}</span></label>)}
+              </div>
+            </fieldset>
+            <p id="sf-own-family" class="sf-own" hidden></p>
+            <p class="k-form-hint sf-territory"><span>In Puerto Rico or another territory? <a href="#territories">Read what the notice says</a>.</span></p>
+          </div>
+
+          <fieldset class="sf-set">
+            <legend>Income</legend>
+            <p class="k-form-hint">One line for each job or other income. Type the pay for one pay period, not the year-to-date total. For an hourly rate, type the rate times the hours in a usual week. Your clinic’s policy says what counts, and whether to use pay before or after taxes.</p>
+            <p id="sf-own-income" class="sf-own" hidden></p>
+            <div id="sf-rows" class="sf-rows"></div>
+            <button id="sf-add" class="k-tool-link" type="button">Add another income</button>
+          </fieldset>
+        </div>
+
+        <section class="sf-answer" aria-labelledby="sf-answer-h">
+          <h3 id="sf-answer-h" tabindex="-1">Percent of the guideline</h3>
+          <div id="sf-years" class="sf-years" hidden></div>
+          <div id="sf-made-up" class="k-tool-verdict is-warn" hidden></div>
+          <div id="sf-result" class="sf-result"></div>
+        </section>
+      </div>
+    </KToolStep>
+
+    <KToolStep id="sf-setup" heading="sf-setup-h" title="Your clinic’s schedule" hidden>
+      <p slot="point">Copy it from your clinic’s own policy. You type it once, and it is saved as a file for you to keep.</p>
+      <div id="sf-setup-form" class="sf-setup-form">
+        <fieldset class="sf-set">
+          <legend>Discount classes</legend>
+          <p class="k-form-hint">Each class takes in its own limit. If your schedule reads “101% to 125%”, type 125: an income at 100.4% then falls in that class too.</p>
+          <div id="sf-classes" class="sf-classes"></div>
+          <button id="sf-class-add" class="k-tool-link" type="button">Add a class</button>
+          <div id="sf-manual" class="sf-manual" hidden></div>
+        </fieldset>
+
+        <fieldset class="sf-set">
+          <legend>The guidelines you use</legend>
+          <div class="sf-place">
+            <div class="k-seg">
+              {PLACES.map((place) => <label><input class="visually-hidden" type="radio" name="sf-setup-place" value={place} checked={place === 'states'} /><span>{PLACE_NAME[place]}</span></label>)}
+            </div>
+          </div>
+          <div class="sf-days">
+            {GUIDELINE_YEARS.map((y) => (
+              <div class="k-form-field">
+                <label for={`sf-day-${y.year}`}>First day your clinic used the {y.year} guidelines <span class="k-form-optional">optional</span></label>
+                <input class="k-control" id={`sf-day-${y.year}`} data-year={y.year} type="date" min="2020-01-01" max="2099-12-31" />
+              </div>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset class="sf-set">
+          <legend>In your clinic’s words <span class="k-form-optional">optional</span></legend>
+          <div class="sf-words">
+            <div class="k-form-field">
+              <label for="sf-name">Name of the clinic, and of the schedule if you have more than one</label>
+              <input class="k-control" id="sf-name" type="text" autocomplete="off" maxlength={LONGEST.clinic} />
+            </div>
+            <div class="k-form-field">
+              <label for="sf-def-family">Who counts as family</label>
+              <textarea class="k-control" id="sf-def-family" maxlength={LONGEST.family} aria-describedby="sf-def-hint"></textarea>
+            </div>
+            <div class="k-form-field">
+              <label for="sf-def-income">What counts as income</label>
+              <textarea class="k-control" id="sf-def-income" maxlength={LONGEST.income}></textarea>
+            </div>
+            <p class="k-form-hint" id="sf-def-hint">These two show beside the boxes and on the printed sheet.</p>
+            <div class="k-form-field">
+              <label for="sf-sheet">Wording for the printed sheet, above the signatures</label>
+              <textarea class="k-control" id="sf-sheet" maxlength={LONGEST.sheet}></textarea>
+            </div>
+          </div>
+        </fieldset>
+      </div>
+    </KToolStep>
+
+    <div slot="foot" id="sf-foot" class="k-tool-foot">
+      <button id="sf-next" class="btn ghost k-tool-back" type="button" hidden>Next family</button>
+      <p id="sf-tally" class="k-tool-tally"></p>
+      <button id="sf-print" class="btn accent k-tool-next" type="button" disabled>Print the sheet</button>
+    </div>
+    <div slot="foot" id="sf-setup-foot" class="k-tool-foot" hidden>
+      <button id="sf-cancel" class="btn ghost k-tool-back" type="button">Cancel</button>
+      <p id="sf-setup-tally" class="k-tool-tally"></p>
+      <button id="sf-save" class="btn accent k-tool-next" type="button">Save the file and use it</button>
+    </div>
+    <p slot="live" id="sf-live" class="visually-hidden" role="status" aria-live="polite"></p>
+  </KTool>
+  <div id="sf-data" data-years={JSON.stringify(tablesForScript())} hidden></div>
+  <div id="sf-paper" class="sf-paper" aria-hidden="true"></div>
+
+  <KSplit id="by-hand" title="Work it out by hand">
+    <Fragment slot="say">
+      <p>Turn each pay into a yearly amount and add them up. Divide by the guideline for the family’s size.</p>
+      <p>Every two weeks is {TIMES['two-weeks'].toString()} pays a year. Twice a month is {TIMES['twice-month'].toString()}. Mixing them up is an easy slip: for a pay of {usd(first.amount)} it moves the year by {usd(first.year - twice)}.</p>
+    </Fragment>
+    <KNoted>
+      <div class="k-prose">
+        <p><strong>An invented family of {family.people} in the 48 states:</strong></p>
+        <ol>
+          {report.incomes.map((i) => <li>{i.label}: {i.sum}</li>)}
+          <li>Together: {report.total}</li>
+          <li>The {year} guideline for {family.people} people is {report.guideline.sum}</li>
+          <li>{report.divide}</li>
+        </ol>
+      </div>
+      <Fragment slot="note">A weekly pay counts {TIMES.week.toString()} times and a monthly one {TIMES.month.toString()}. The tool adds in whole cents and rounds only the percent it shows, to one decimal. It finds the class from the exact amounts.</Fragment>
+    </KNoted>
+  </KSplit>
+
+  <KTable
+    id="guidelines"
+    title={`The ${year} federal poverty guidelines`}
+    point="Dollars a year, by the number of people in the family."
+    columns={[{ key: 'people', label: 'People' }, ...PLACES.map((place) => ({ key: place, label: PLACE_NAME[place] }))]}
+    rows={rows}
+    source={{ ...source, date: `published ${source.date}, checked ${formatDate(NEWEST.checked)}` }}
+  />
+
+  <KSplit id="year" title="When the guidelines change">
+    <Fragment slot="say">
+      <p>This page uses the {year} guidelines. The notice says the law asks for an update at least once a year.</p>
+      <p>On the day new ones come out, nothing changes on this page by itself. We add the new table beside this one. The day in your clinic’s file then decides when your sums move to it. Without a file, the page uses the newest table it holds.</p>
+    </Fragment>
+    <KQuote words={[`Effective Date: ${NEWEST.quotes.effective}`]} source={{ ...source, at: 'under Dates' }} />
+    <p>So a program’s office can set another day. The notice names none for health centers. Type the day your own clinic made the change, and the printed sheet shows it.</p>
+  </KSplit>
+
+  <KSplit id="territories" title="Puerto Rico and other territories">
+    <Fragment slot="say">
+      <p>The notice has no table for them, so this tool has none. Ask the federal office that runs your program which guidelines to use.</p>
+    </Fragment>
+    <KQuote words={[NEWEST.quotes.territories]} source={source} />
+  </KSplit>
+
+  <KSplit id="income" title="What counts as income, and as family">
+    <Fragment slot="say">
+      <p>The notice leaves both to each program. Where the law does not define them, it says, the body that runs or funds the program does. A health center’s board adopts the policy on who gets a discount.</p>
+      <p>That is why this tool has no list of what to count. Your clinic’s own words go in its file and show beside the boxes.</p>
+    </Fragment>
+    <KQuote words={[NEWEST.quotes.definitions]} source={source} />
+  </KSplit>
+
+  <KSplit id="law" title="What the federal rule says about these discounts">
+    <Fragment slot="say">
+      <p>This rule is for community health centers that are funded under it. Sites with a National Health Service Corps member have a law of their own, which also asks for discounts based on ability to pay (<a href={CORPS}>42 U.S.C. 254g(b)(1)(B)</a>). Any clinic can use the tool with its own schedule.</p>
+      <p>The law behind this rule asks for a schedule of discounts “adjusted on the basis of the patient’s ability to pay” (<a href={STATUTE}>42 U.S.C. 254b(k)(3)(G)</a>). It names no percent.</p>
+      <p>It also asks the center to assure that “no patient will be denied health care services due to an individual’s inability to pay for such services”.</p>
+    </Fragment>
+    <KFacts
+      rows={[
+        { label: 'At or below 100%', value: 'A full discount. “Nominal fees” may be collected where that “is consistent with project goals”.' },
+        { label: 'Over 100%, up to 200%', value: 'This rule names no classes and no amounts here. They come from your clinic’s schedule.' },
+        { label: 'Over 200%', value: 'No discount under this rule.' },
+      ]}
+    />
+    <KQuote
+      words={['Provided, That such schedule of discounts shall provide for a full discount to individuals and families with annual incomes at or below those set forth in the poverty guidelines updated periodically in the Federal Register by the U.S. Department of Health and Human Services under the authority of 42 U.S.C. 9902(2); and for no discount to individuals and families with annual incomes greater than twice those set forth in such Guidelines, except that nominal fees for services may be collected from individuals with annual incomes at or below such levels where imposition of such fees is consistent with project goals.']}
+      source={{ href: RULE, label: '42 CFR 51c.303(f)', date: 'as of 1 October 2025' }}
+    />
+    <p>A health center’s board adopts the policy on “eligibility for services including criteria for partial payment schedules” (<a href={BOARD}>42 CFR 51c.304(d)(3)(iii)</a>).</p>
+  </KSplit>
+
+  <KSplit id="manual" title="What HRSA’s manual asks for">
+    <Fragment slot="say">
+      <p>The rule sets the discounts. HRSA’s compliance manual says how a health center shows that it meets the rule, and chapter 9 is on these discounts.</p>
+      <p>The manual is for health centers that apply for or receive grants under HRSA’s Health Center Program, and for look-alikes. Other clinics may follow other rules.</p>
+      <p>When you type your schedule, the tool compares four points and puts a note beside it where the two differ. It stops nothing. No note does not mean that a schedule meets the manual.</p>
+    </Fragment>
+    <KNoted>
+      <ul class="k-rows">
+        {ASKS.map((ask) => <li><div class="k-row"><span class="k-row-main"><strong>{ask.of}</strong><span>{ask.say}</span></span></div></li>)}
+      </ul>
+      <Fragment slot="note">Source: HRSA, <a href={MANUAL}>Health Center Program Compliance Manual</a>, technical revision of 20 November 2025, read on 23 December 2026. The pages are the printed ones.</Fragment>
+    </KNoted>
+  </KSplit>
+
+  <KSplit id="limits" title="A pay stub is not a year">
+    <Fragment slot="say">
+      <p>This is the weak point of any sum like this one. The tool multiplies what you type, and it cannot know if the stub shows a usual pay.</p>
+    </Fragment>
+    <ul class="k-rows">
+      <li><div class="k-row"><span class="k-row-main"><strong>Pay that moves</strong><span>Overtime, seasonal work, tips, or a job that began this spring. Follow your clinic’s policy on how many stubs to average. Type the average. Monthly always counts twelve months, so for work that lasts part of the year, add up the pay and choose Yearly if your policy counts it that way.</span></span></div></li>
+      <li><div class="k-row"><span class="k-row-main"><strong>A year with one more payday</strong><span>Now and then a year holds 27 paydays two weeks apart, or 53 weekly ones. The tool always counts {TIMES['two-weeks'].toString()} and {TIMES.week.toString()}.</span></span></div></li>
+      <li><div class="k-row"><span class="k-row-main"><strong>Schedules that round</strong><span>If your clinic drops or rounds the part of a percent before it looks up the class, its answer can differ from this one near a limit. This tool does not round. It warns you within two points of a limit, so you can check by your own rule.</span></span></div></li>
+      <li><div class="k-row"><span class="k-row-main"><strong>Other programs</strong><span>This page gives no answer about Medicaid, the Marketplace or any other program. The notice says programs differ in what they mean by income and family.</span></span></div></li>
+    </ul>
+  </KSplit>
+
+  <KSplit id="keeps" title="What stays on your computer">
+    <Fragment slot="say">
+      <p>This page sends nothing and keeps nothing. Close it and the family’s numbers are gone. Your browser may still keep copies of what you save or print.</p>
+    </Fragment>
+    <ul class="k-rows">
+      <li><div class="k-row"><span class="k-row-main"><strong>The clinic’s file</strong><span>It goes to your downloads folder. It holds your schedule and your wording, and nothing about a patient. Put it where everyone at the front desk can open it.</span></span></div></li>
+      <li><div class="k-row"><span class="k-row-main"><strong>The printed sheet</strong><span>The print window can also save it as a PDF, and a printer or a downloads folder may hold a copy. The sheet has a blank line for the name, to write by hand. The page asks for no name, and it puts none in a file’s name.</span></span></div></li>
+    </ul>
+  </KSplit>
+
+  <script>
+    import '../../../scripts/sliding-fee/main';
+  </script>
+</KPage>

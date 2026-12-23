@@ -84,7 +84,9 @@ const TOOL_KEYS: Readonly<Record<string, string>> = {
   '/tools/cleaner-copy/': 'deidentify|randomize|cleaner copy',
   '/tools/file-check/': 'file check|pivot table|csv check',
   '/tools/fax-desk/': 'fax|split pdf|merge pdf|join pdf|rotate pdf|tiff to pdf',
+  '/tools/record-reader/': 'ccda|c-cda|ccd|cda|xml|summary of care|continuity of care|health summary|direct message|outside records',
   '/tools/rebate-cash/': '340b rebate calculator|cash flow|cash tied up|working capital|float|wac|rebate model',
+  '/tools/sliding-fee/': 'sliding fee calculator|sliding scale|sfds|poverty level|fpl|fpg|poverty guidelines|family income|household size|discount|front desk',
   '/tools/pharmacy-payments/': 'contract pharmacy|payments|reimbursement|nadac|claims|tpa|ndc',
 };
 

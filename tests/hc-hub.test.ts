@@ -144,7 +144,7 @@ describe('the menu', () => {
     expect(labels.indexOf('AI in Healthcare')).toBe(0);
     expect(labels.indexOf('340B')).toBe(1);
     expect(labels.indexOf(HC_NAME)).toBe(2);
-    expect(group!.items.map((i) => i.href)).toEqual([RECORDS_PATH, PEERS_PATH, GRANTS_PATH, SYSTEMS_PATH, REPORT_CHANGES_PATH, ZIPS_PATH, PATIENTS_PATH, INSURANCE_PATH, PAYERS_PATH, CARE_PATH, OPIOID_PATH, `${HC_HOME}sites/`, COST_PATH, FUNDING_HOME, `${HC_HOME}medicare-medicaid/`, WORK_RULE_PATH, AREAS_PATH, '/bills/119-hr-2290/']);
+    expect(group!.items.map((i) => i.href)).toEqual([RECORDS_PATH, PEERS_PATH, GRANTS_PATH, SYSTEMS_PATH, REPORT_CHANGES_PATH, ZIPS_PATH, PATIENTS_PATH, INSURANCE_PATH, PAYERS_PATH, '/tools/sliding-fee/', CARE_PATH, OPIOID_PATH, `${HC_HOME}sites/`, COST_PATH, FUNDING_HOME, `${HC_HOME}medicare-medicaid/`, WORK_RULE_PATH, AREAS_PATH, '/bills/119-hr-2290/']);
     // A page under another is reached from its parent. Every other page of the section has its line.
     expect(group!.items.map((i) => i.href)).not.toContain(CHANGES_PATH);
     expect(group!.home).toBe(HC_HOME);

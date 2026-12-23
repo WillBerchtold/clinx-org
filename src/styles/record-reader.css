@@ -1,0 +1,616 @@
+/*
+  Record Reader: what only this tool draws inside its working surface. The surface, its steps and the
+  parts every tool shares are the kit's (kit-tool.css). Here is a clinical record on the screen and on
+  paper: whose it is, what to know first, the sections in the sender's order, and the flags the page adds.
+*/
+
+.rr-found {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+.rr-found .btn {
+  flex: none;
+}
+.rr-bad strong {
+  overflow-wrap: anywhere;
+}
+
+/* ---------- The head of the record ---------- */
+
+.rr-running {
+  display: none;
+}
+.rr-flow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s5);
+}
+.rr-id {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+.rr-state {
+  align-self: flex-start;
+  padding: var(--s1) var(--s3);
+  border-radius: var(--r-xs);
+  background: var(--warn-wash);
+  color: var(--warn);
+  font: 700 var(--text-xs) / 1.4 var(--body);
+}
+.rr-name {
+  font: 700 clamp(1.5rem, 1.2rem + 1.4vw, 2.125rem) / 1.15 var(--display);
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.rr-born {
+  font-weight: 600;
+}
+.rr-id .k-facts {
+  margin-top: var(--s3);
+}
+.rr .k-facts dd {
+  white-space: pre-line;
+  unicode-bidi: plaintext;
+}
+/* What the count came to is a check of the copy, so it is not green: green would be read as "this record is complete". */
+.rr .k-tool-verdict:not(.is-warn) {
+  border-left-color: var(--tick);
+  background: var(--surface-2);
+}
+
+/* ---------- Read this first ---------- */
+
+.rr-first h3 {
+  padding-bottom: var(--s2);
+  font: 700 var(--text-lg) / 1.25 var(--display);
+  letter-spacing: -0.01em;
+}
+.rr-first ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  padding: 0;
+  list-style: none;
+}
+.rr-first li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s1);
+  padding: var(--s3) var(--s4);
+  border-left: 4px solid var(--warn);
+  border-radius: var(--r-xs);
+  background: var(--warn-wash);
+}
+.rr-first li > span:first-child {
+  max-width: 80ch;
+}
+.rr-first li.is-stop {
+  color: var(--warn);
+  font-weight: 700;
+}
+.rr-first li.is-know {
+  border-left-color: var(--line);
+  background: var(--surface-2);
+}
+.rr-go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--s4);
+  font-size: var(--text-sm);
+}
+.rr-paper {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3) var(--s4);
+}
+.rr-paper p {
+  flex: 1 1 20rem;
+  max-width: 60ch;
+}
+
+/* ---------- The list of sections ---------- */
+
+.rr-list ul {
+  max-height: calc(100vh - 10rem);
+  overflow-y: auto;
+}
+.rr-list .k-tool-sheet-name {
+  white-space: normal;
+}
+.rr-holds {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+.rr-count {
+  color: var(--warn);
+  font-weight: 700;
+}
+.rr-list .is-level-2 {
+  padding-left: var(--s5);
+}
+.rr-list :is(.is-level-3, .is-level-4) {
+  padding-left: var(--s6);
+}
+
+/* ---------- One section ---------- */
+
+.rr-sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s6);
+  min-width: 0;
+}
+.rr-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  min-width: 0;
+  padding-top: var(--s3);
+  border-top: 1px solid var(--ink);
+}
+.rr-section:is(.is-level-2, .is-level-3, .is-level-4) {
+  margin-left: var(--s4);
+  border-top-color: var(--line);
+}
+.rr-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s1) var(--s4);
+}
+.rr-section-head :is(h3, h4, h5, h6) {
+  margin-right: auto;
+  scroll-margin-top: var(--s4);
+  font: 700 var(--text-lg) / 1.25 var(--display);
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.rr-section-head :is(h4, h5, h6) {
+  font-size: var(--text-base);
+}
+.rr-section-head :is(h3, h4, h5, h6):focus {
+  outline: none;
+}
+.rr-section-head :is(h3, h4, h5, h6):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+.rr-say {
+  max-width: var(--measure);
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.rr-cut {
+  padding: var(--s3) var(--s4);
+  border-top: 4px solid var(--warn);
+  background: var(--warn-wash);
+  color: var(--warn);
+  font-weight: 700;
+}
+
+/* ---------- The sender's text ---------- */
+
+.rr-text {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.rr-text .rr-para + .rr-para,
+.rr-text * + :is(.rr-framed, ul, ol, .rr-para) {
+  margin-top: var(--s3);
+}
+.rr-text ul {
+  padding-left: var(--s5);
+}
+/* Room for numbers of two digits, which stand to the left of their item. */
+.rr-text ol {
+  padding-left: var(--s6);
+}
+.rr-text li + li {
+  margin-top: var(--s1);
+}
+.rr-label {
+  display: block;
+}
+.rr-lines {
+  white-space: pre-line;
+}
+.rr-whole {
+  white-space: nowrap;
+}
+.rr-b {
+  font-weight: 700;
+}
+.rr-i {
+  font-style: italic;
+}
+.rr-u {
+  text-decoration: underline;
+}
+.rr-m {
+  font-family: var(--mono);
+  font-size: 0.92em;
+}
+/* The sender's own mark on a result. It is made heavier, in the color of the text, and says no more than the sender did. */
+.rr-alert {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+.rr-del {
+  text-decoration: line-through;
+}
+.rr-aside,
+.rr-note {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.rr-note {
+  display: inline-block;
+  padding: 0 var(--s2);
+  border-left: 2px solid var(--tick);
+}
+.rr-note-name {
+  font-weight: 700;
+}
+.rr-wide {
+  padding-bottom: var(--s2);
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.rr-wide[hidden] {
+  display: none;
+}
+.rr-table-box {
+  position: relative;
+}
+/* The side where more of the table follows. */
+.rr-table-box.is-more::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: var(--s5);
+  background: linear-gradient(to left, color-mix(in srgb, var(--ink) 22%, transparent), transparent);
+  pointer-events: none;
+}
+.rr-table {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.rr-table table {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+.rr-table caption {
+  padding: 0 0 var(--s2);
+  font-weight: 700;
+  text-align: left;
+}
+.rr-table :is(th, td) {
+  min-width: 4.5rem;
+  padding: var(--s2) var(--s3);
+  border: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+  overflow-wrap: break-word;
+}
+.rr-table th {
+  background: var(--surface-2);
+  font-weight: 700;
+}
+.rr-plain {
+  padding: var(--s4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xs);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.rr-file {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s2);
+}
+
+.rr-head-section {
+  border-top: 0;
+}
+
+/* ---------- What the page adds: flags, and the codes ---------- */
+
+.rr-mark {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s2);
+  width: fit-content;
+  margin-top: var(--s1);
+  padding: var(--s1) var(--s3);
+  border-left: 4px solid var(--warn);
+  border-radius: var(--r-xs);
+  background: var(--warn-wash);
+  color: var(--warn);
+  font: 600 var(--text-sm) / 1.4 var(--body);
+}
+.rr-mark svg {
+  flex: none;
+  align-self: center;
+}
+.rr-mark.is-error {
+  font-weight: 700;
+}
+.rr-mark-row td {
+  border-top: 0;
+  background: var(--warn-wash);
+}
+.rr-mark-row .rr-mark {
+  margin: 0;
+  padding-block: 0;
+  background: none;
+}
+.rr-loose {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  padding-left: var(--s4);
+  border-left: 2px solid var(--tick);
+  font-size: var(--text-sm);
+}
+.rr-loose ul {
+  padding-left: var(--s4);
+}
+.rr-codes {
+  padding: var(--s4);
+  border: 1px dashed var(--tick);
+  border-radius: var(--r-xs);
+}
+.rr-codes-say {
+  padding-bottom: var(--s3);
+  font-weight: 700;
+}
+.rr-entries {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  padding: 0;
+  font-size: var(--text-sm);
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+.rr-entries .is-in-1 {
+  padding-left: var(--s4);
+}
+.rr-entries .is-in-2 {
+  padding-left: var(--s6);
+}
+.rr-entries .is-in-3 {
+  padding-left: var(--s7);
+}
+.rr-entry-said {
+  display: block;
+}
+.rr-entry-more {
+  display: block;
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
+@media (max-width: 47rem) {
+  /* All of it: a list that ends in the middle looks whole on a phone. */
+  .rr-list ul {
+    max-height: none;
+  }
+  .rr .k-facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .rr .k-facts dd + dt {
+    padding-top: var(--s2);
+  }
+  .rr-section:is(.is-level-2, .is-level-3, .is-level-4) {
+    margin-left: var(--s2);
+  }
+}
+
+/* ---------- On paper: the record and nothing around it ---------- */
+
+/* For a moment before printing, each table is as narrow as it can be with no word broken: see paper.ts. */
+:root.rr-measure {
+  font-size: 11px;
+}
+:root.rr-measure .rr-table table {
+  width: min-content;
+  font-size: var(--text-xs);
+}
+:root.rr-measure .rr-table :is(th, td) {
+  min-width: 0;
+  padding: 0 var(--s1);
+  overflow-wrap: normal;
+}
+
+@media print {
+  @page {
+    margin: 12mm 14mm 16mm;
+
+    @bottom-right {
+      content: 'Page ' counter(page) ' of ' counter(pages);
+      font: 9px sans-serif;
+    }
+  }
+  /* For a record with a table too wide for an upright page. */
+  @page rr-sideways {
+    size: landscape;
+  }
+  :root.rr-sideways body {
+    page: rr-sideways;
+  }
+  /* Paper is white, also when the screen is dark: the browser's own black on white. */
+  :root:has(#rr-step-2:not([hidden])) {
+    color-scheme: light;
+    --bg: Canvas;
+    --surface: Canvas;
+    --surface-2: Canvas;
+    --ink: CanvasText;
+    --muted: CanvasText;
+    --warn: CanvasText;
+    --warn-wash: Canvas;
+    font-size: 11px;
+  }
+  body:has(#rr-step-2:not([hidden])) :is(.site-header, .site-footer, .k-head, .k-split, .k-tool-rail, .k-tool-where, .k-tool-foot, .k-tool-step-head, .rr-paper, .rr-list, .rr-behind, .rr-back, .rr-wide, .rr-go > button + span, .rr-file .btn) {
+    display: none;
+  }
+  body:has(#rr-step-2:not([hidden])),
+  body:has(#rr-step-2:not([hidden])) :is(main, .k-page, .k-tool-body) {
+    display: block;
+    min-height: 0;
+    max-width: none;
+    padding: 0;
+  }
+  body:has(#rr-step-2:not([hidden])) :is(.k-tool, .k-tool-step) {
+    display: block;
+    max-width: none;
+    overflow: visible;
+    border: 0;
+    box-shadow: none;
+  }
+  /* A table's head is printed again on every page. The line with the patient, the sender and the date is one. */
+  .rr-sheet {
+    display: table;
+    width: 100%;
+    /* One wide table must not widen the page for every section. */
+    table-layout: fixed;
+  }
+  .rr-running {
+    display: table-header-group;
+    /* Without this, Chrome prints the line on the first page only. */
+    break-inside: avoid;
+    font: 600 var(--text-xs) / 1.4 var(--body);
+  }
+  .rr-running p:last-child {
+    padding-bottom: var(--s3);
+  }
+  .rr-flow {
+    display: table-row-group;
+  }
+  .rr-flow > * {
+    margin-bottom: var(--s4);
+  }
+  .rr-sections,
+  .rr-section,
+  .k-tool-chooser,
+  .rr-first ul {
+    display: block;
+  }
+  .rr-section {
+    margin-bottom: var(--s4);
+  }
+  .rr-section > * + *,
+  .rr-first li + li {
+    margin-top: var(--s2);
+  }
+  .rr-first li,
+  .rr-mark {
+    border: 1px solid CanvasText;
+    border-left-width: 4px;
+  }
+  .rr-first .k-tool-link {
+    min-height: 0;
+    padding: 0;
+    color: inherit;
+    text-decoration: none;
+  }
+  .rr-section-head :is(h3, h4, h5, h6):focus-visible {
+    outline: none;
+  }
+  .rr-mark-row .rr-mark {
+    border-width: 0 0 0 4px;
+  }
+  .rr-table {
+    overflow: visible;
+  }
+  .rr-table-box.is-more::after {
+    display: none;
+  }
+  .rr-table :is(th, td) {
+    min-width: 0;
+    padding: 0 var(--s1);
+    border-color: CanvasText;
+    /* Any word may be broken to keep the table on the paper, whatever paper and margins a person chooses. */
+    overflow-wrap: anywhere;
+  }
+  /* Where paper.ts found that the table fits, and it does on this paper, no word is broken. */
+  .rr-text {
+    container: rr-text / inline-size;
+  }
+  .rr-table .rr-whole {
+    white-space: normal;
+  }
+  .rr-table .is-blocks .rr-whole {
+    white-space: nowrap;
+  }
+  @container rr-text (min-width: 670px) {
+    .rr-table .is-narrow :is(th, td) {
+      overflow-wrap: break-word;
+    }
+    .rr-table .is-narrow .rr-whole {
+      white-space: nowrap;
+    }
+  }
+  @container rr-text (min-width: 930px) {
+    .rr-table .is-wide :is(th, td) {
+      overflow-wrap: break-word;
+    }
+    .rr-table .is-wide .rr-whole {
+      white-space: nowrap;
+    }
+  }
+  /* A table too wide for any page: one block for each row, each value with its heading. */
+  .rr-table .is-blocks,
+  .rr-table .is-blocks > :is(caption, thead, tbody, tfoot),
+  .rr-table .is-blocks > * > tr,
+  .rr-table .is-blocks > * > tr > :is(th, td) {
+    display: block;
+    border: 0;
+  }
+  .rr-table .is-blocks > * > tr {
+    padding: var(--s1) 0;
+    border-bottom: 1px solid CanvasText;
+  }
+  .rr-table .is-blocks > thead > tr > th {
+    display: inline;
+  }
+  .rr-table .is-blocks > thead > tr > th:not(:last-child)::after {
+    content: ', ';
+  }
+  .rr-table .is-blocks [data-head]::before {
+    content: attr(data-head);
+    font-weight: 700;
+  }
+  .rr-table table {
+    font-size: var(--text-xs);
+  }
+  .rr-section-head,
+  .rr-table caption,
+  .rr-table thead {
+    break-after: avoid;
+  }
+  .rr-table tr,
+  .rr-first li,
+  .rr-mark {
+    break-inside: avoid;
+  }
+  .rr-mark-row {
+    break-before: avoid;
+  }
+  .rr-head > summary::after {
+    display: none;
+  }
+}

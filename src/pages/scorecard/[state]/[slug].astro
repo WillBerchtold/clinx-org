@@ -38,6 +38,8 @@ import { drawFigure, drawFiguresInText, formatPercentMicro, parseCents } from '.
 import { count, usd, type Cell, type Finding } from '../../../lib/kit';
 import { filedDrugShown } from '../../../lib/filed-drug-display';
 import { numberWord } from '../../../lib/site';
+import { centerPath } from '../../../lib/hc-records';
+import { riReportFor } from '../../../lib/ri-grants';
 
 /**
  * One filing: a Rhode Island form with its schedules, or a Vermont report of one page. The figures stand as
@@ -135,6 +137,8 @@ const pageNotes = rows.filter((r) => r.schedule === 'page_note');
 const noFigureCells = [...new Set(figureRows.filter((r) => r.unit === 'usd' && r.amountCents === null).map((r) => r.amountAsFiled))];
 const GROUP: Record<string, string> = { payments: 'Payments', acquisition: 'Acquisition', expenses: 'Expenses', result: 'Result' };
 const notice = filing.statusNoticeAsFiled;
+// A health center whose 340B IDs and report to HRSA share one grant number: a link to that report. Never on a name.
+const report = riReportFor(filing.filingId);
 
 const facts = onePage
   ? [
@@ -148,6 +152,7 @@ const facts = onePage
       { label: 'Reporting basis as filed', value: filing.reportingBasisAsFiled },
       { label: 'Recertification date as filed', value: filing.recertificationDateAsFiled },
       { label: '340B ID numbers as filed', value: entity.opaisIdsAsFiled },
+      ...(report ? [{ label: 'Health center record', value: `See its report to HRSA for ${report.year}, matched by grant number`, href: centerPath(report.key, report.year) }] : []),
     ];
 
 const parts = onePage

@@ -21,6 +21,7 @@ import { PEERS_NAME, hasPeersPage, peersCenterPath, peersYear } from './hc-peers
 import { headerRows, lastYearOf, listOfYears, recordsSource, yearsMissing } from './hc-records';
 import { SYSTEMS_LIST, SYSTEMS_PATH } from './hc-systems';
 import { YEAR as OHIO_YEAR, workbookOf } from './ohio-grants';
+import { riFilingOf } from './ri-grants';
 
 /** The years of the strip, earliest first. An earlier report's page has none: it stays with its own year and links to the grants page. */
 export const grantStrip = (key: string, year: number): GrantYear[] => (year === lastYearOf(key) ? yearsDrawn(key) : []);
@@ -39,7 +40,9 @@ export function moreOf(key: string, year: number): { label: string; value: strin
   const latest = peersYear();
   const header = headerRows().find((h) => h.key === key && h.year === year);
   if (!header) throw new Error(`No report of ${key} for ${year}`);
+  // The 340B report it filed with a state, where ClinX shows it: Ohio's workbooks and Rhode Island's forms.
   const workbook = workbookOf(key);
+  const form = riFilingOf(key);
   // Nothing where HRSA withholds the payment table in every year.
   const paid = payersCenterPath(key);
   return [
@@ -58,6 +61,7 @@ export function moreOf(key: string, year: number): { label: string; value: strin
           { label: 'Record systems', value: 'See the record systems health centers name', href: SYSTEMS_PATH },
         ]),
     ...(workbook ? [{ label: '340B report', value: `See the workbook it filed with Ohio for ${OHIO_YEAR}, matched by grant number`, href: workbook.path }] : []),
+    ...(form ? [{ label: '340B report', value: `See the form it filed with Rhode Island for ${form.report.year}, matched by grant number`, href: form.entity.path }] : []),
     ...(COST_REPORT_STATES.includes(header.state) && costReportsOf(key).length > 0 ? [{ label: 'Medicare', value: 'See its Medicare cost reports, further down this page', href: '#medicare' }] : []),
   ];
 }

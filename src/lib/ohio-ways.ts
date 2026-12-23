@@ -121,10 +121,12 @@ export function feeLists(list: readonly FilerWays[]) {
   return { tables, above, paying };
 }
 export const MIN_PRESCRIPTIONS = 100n;
+/** The filers with a count of prescriptions large enough to divide by. */
+const withPrescriptions = (rows: readonly FeeRow[]): FeeRow[] => rows.filter((r) => r.prescriptions !== null && r.prescriptions >= MIN_PRESCRIPTIONS * UNIT);
 export function feeSummary(rows: readonly FeeRow[]) {
   const left = sum(rows.map((r) => r.left));
   const withAdministrator = rows.filter((r) => r.toAdministrators > 0n);
-  const enough = rows.filter((r) => r.prescriptions !== null && r.prescriptions >= MIN_PRESCRIPTIONS * UNIT);
+  const enough = withPrescriptions(rows);
   const each = (list: readonly FeeRow[], of: (r: FeeRow) => bigint): Spread | null => spread(list.map((r) => number(of(r)) / number(r.prescriptions!)));
   return {
     filers: rows.length,
@@ -146,6 +148,20 @@ export function feeSummary(rows: readonly FeeRow[]) {
       administrators: each(enough.filter((r) => r.toAdministrators > 0n), (r) => r.toAdministrators),
     },
   };
+}
+/** Those filers in three groups of about the same size, by what their drugs cost for each prescription. `from` is in whole dollars, 0 for the first group. */
+export function feesByDrugCost(rows: readonly FeeRow[]): { from: number; rows: FeeRow[] }[] {
+  const costOf = (r: FeeRow): number => number(r.row.ways.contract.cost) / number(r.prescriptions!);
+  const list = withPrescriptions(rows).sort((a, b) => costOf(a) - costOf(b));
+  if (list.length < 3 * FEW) throw new Error('Ohio fees: too few filers to sort into three groups by drug cost');
+  const starts = [0, 1, 2, 3].map((k) => Math.floor((list.length * k) / 3));
+  return [0, 1, 2].map((k) => {
+    const at = starts[k]!;
+    const from = k === 0 ? 0 : Math.floor(costOf(list[at]!));
+    // The limit is printed, so it has to part the filers as the list does.
+    if (k > 0 && costOf(list[at - 1]!) >= from) throw new Error(`Ohio fees: $${from} does not part the filers by drug cost`);
+    return { from, rows: list.slice(at, starts[k + 1]) };
+  });
 }
 
 // ---- The uninsured column beside the commercial one ----

@@ -58,3 +58,15 @@ After a new dataset version with new drug codes, the names file can be rebuilt w
 Every added, changed, kept and dropped name is listed in the report. `--accept-changes` is for the case where a person has read the report and the unusual change is real.
 
 The directory's files are data. The script copies their text as listed and runs nothing from them.
+
+## Record Reader, by hand
+
+[Record Reader](https://clinx.org/tools/record-reader/) is held to published rules that change, so it has checks of its own. No job runs them.
+
+| When | What to do |
+|---|---|
+| After any change to the page | Build, then run `node tests/browser/record-reader.mjs <folder with playwright-core>`. With `--samples <list.json>` it also opens every record in a list. |
+| January and July | Look at the current version of [C-CDA](https://hl7.org/cda/us/ccda/) (5.0.0 in December 2026) and of [HL7 Terminology](https://terminology.hl7.org/) (7.5.0). If one has moved, read the four guidance pages the tool names again, then the lists in `engine/words.ts` and `engine/entries.ts`. |
+| January | Fetch the public sample records again, outside this repository, and run the browser test over them. Compare how many flags and unmatched entries it finds with the year before. |
+| January, and after a large browser release | Print the invented record and one with a wide table in Chrome, Safari and Firefox. Look for the patient on every page, the page numbers, and whole words at the right edge. |
+| When the [test method for transitions of care](https://healthit.gov/test-method/transitions-care/) changes | Read the sentence about showing a record again. The page points to it. |

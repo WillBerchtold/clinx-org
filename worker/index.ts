@@ -1,10 +1,10 @@
 /**
  * The only program that runs on the server for ClinX.org. The host serves every page and file by
- * itself and sends this program only the paths under /api/, the door for assistants, /mcp, the
- * short address to give, /give, and any address with no file (see wrangler.jsonc). A few of those
+ * itself and sends this program only the paths under /api/, the doors for assistants, /mcp and
+ * /mcp/clinic, the short address to give, /give, and any address with no file (see wrangler.jsonc). A few of those
  * addresses are sent on to the page that holds what they name (MOVED); the rest get "Page not found".
  */
-import { handleAssistants, type AssistantsEnv } from './assistants';
+import { DOOR_AT, handleAssistants, type AssistantsEnv } from './assistants';
 import { handleContact, type ContactEnv } from './contact';
 import { GIVE_PATHS, handleGive } from './give';
 
@@ -28,7 +28,8 @@ export default {
     const { pathname } = new URL(request.url);
     if (pathname === '/api/contact') return handleContact(request, env);
     if ((GIVE_PATHS as readonly string[]).includes(pathname)) return handleGive(request);
-    if (pathname === '/mcp' && env.ASSETS) return handleAssistants(request, { ...env, ASSETS: env.ASSETS });
+    const door = Object.hasOwn(DOOR_AT, pathname) ? DOOR_AT[pathname] : undefined;
+    if (door && env.ASSETS) return handleAssistants(request, { ...env, ASSETS: env.ASSETS }, door);
     const to = MOVED[pathname];
     if (to && (request.method === 'GET' || request.method === 'HEAD')) {
       return new Response(null, { status: 302, headers: { Location: to, ...MOVED_HEADERS } });

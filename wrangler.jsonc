@@ -20,21 +20,21 @@
     "html_handling": "auto-trailing-slash",
     // The program reads the open tables from these same files, under this name.
     "binding": "ASSETS",
-    // Only /api/, /mcp and /give reach the program first. Every other request is answered from the
+    // Only /api/, /mcp, /mcp/clinic and /give reach the program first. Every other request is answered from the
     // files, and reaches the program only when no file matches.
-    "run_worker_first": ["/api/*", "/mcp", "/give", "/give/"]
+    "run_worker_first": ["/api/*", "/mcp", "/mcp/clinic", "/give", "/give/"]
   },
   // The form's mail can go to this one address and nowhere else.
   "send_email": [{ "name": "EMAIL", "destination_address": "will@clinx.org" }],
   // At most 5 posts a minute from one visitor address (the host counts approximately).
-  // At most 200 questions a minute to /mcp from one visitor address (counted the same way). The
+  // At most 200 questions a minute to the two /mcp addresses from one visitor address (counted the same way). The
   // allowance is wide because an assistant service sends the questions of many people from a few
   // shared addresses, so one address is not one person.
   "ratelimits": [
     { "name": "CONTACT_LIMIT", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } },
     { "name": "MCP_LIMIT", "namespace_id": "1002", "simple": { "limit": 200, "period": 60 } }
   ],
-  // Counts of what assistants ask at /mcp, by kind: which tool, which state, found or not. Never
+  // Counts of what assistants ask at /mcp and /mcp/clinic, by kind: which door, which tool, which state, found or not. Never
   // the words searched for, never an address. The host keeps them three months, then drops them.
   "analytics_engine_datasets": [{ "binding": "MCP_USAGE", "dataset": "clinx_mcp_usage" }],
   "vars": {

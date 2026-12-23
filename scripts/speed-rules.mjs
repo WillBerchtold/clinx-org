@@ -53,6 +53,8 @@ export const NEVER_FETCHED = [
   '/preview/standard/',
   '/api/contact',
   '/mcp',
+  '/copilot/clinx-agent.zip',
+  '/mcp/clinic',
   '/give',
   '/give/',
   '/data/discrepancies.csv',

@@ -1,0 +1,48 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/copilot/plugin/v2.4/schema.json",
+  "schema_version": "v2.4",
+  "name_for_human": "ClinX",
+  "namespace": "clinx",
+  "description_for_human": "Public figures for US health clinics, each with its source. Reads only.",
+  "description_for_model": "Looks up public ClinX data for US health clinics and does the arithmetic. Each result has the figures, a link to clinx.org and the source. Reads only.",
+  "privacy_policy_url": "https://clinx.org/privacy/",
+  "legal_info_url": "https://clinx.org/terms/",
+  "functions": [
+    {
+      "name": "rebate_cash"
+    },
+    {
+      "name": "poverty_level"
+    },
+    {
+      "name": "health_center_picture"
+    },
+    {
+      "name": "when_a_law_is_broken"
+    },
+    {
+      "name": "medicare_health_center_rate"
+    }
+  ],
+  "runtimes": [
+    {
+      "type": "RemoteMCPServer",
+      "auth": {
+        "type": "None"
+      },
+      "spec": {
+        "url": "https://clinx.org/mcp/clinic",
+        "mcp_tool_description": {
+          "file": "mcp-tools.json"
+        }
+      },
+      "run_for_functions": [
+        "rebate_cash",
+        "poverty_level",
+        "health_center_picture",
+        "when_a_law_is_broken",
+        "medicare_health_center_rate"
+      ]
+    }
+  ]
+}

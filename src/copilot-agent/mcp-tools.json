@@ -1,0 +1,212 @@
+{
+  "tools": [
+    {
+      "name": "rebate_cash",
+      "title": "Cash tied up while a 340B rebate is on its way",
+      "description": "Use this when a clinic asks how much cash it needs if 340B drugs are bought at full price and the discount comes back later as a rebate. Send cost_now and cost_full_price: two monthly totals are enough, and keep each drug’s 340B price inside the clinic. Send the days too. Read out `answer` and give the `page` link, which opens the same numbers.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "days_to_send_claim"
+        ],
+        "properties": {
+          "cost_now": {
+            "type": "number",
+            "description": "Ask for this first: the total for a month at the 340B price, in dollars."
+          },
+          "cost_full_price": {
+            "type": "number",
+            "description": "With cost_now: the total for the same month at full price (WAC)."
+          },
+          "drugs": {
+            "type": "string",
+            "description": "Only in place of the two totals. Up to 10 drugs: name | packages a month | price now | full price, with ; between drugs. Example: Drug A | 100 | 100 | 500; Drug B | 50 | 200 | 1200"
+          },
+          "days_to_send_claim": {
+            "type": "integer",
+            "description": "Days from buying to sending the claim."
+          },
+          "days_to_be_paid": {
+            "type": "integer",
+            "description": "Days from the claim to money in the bank. Default 10."
+          },
+          "days_to_pay_wholesaler": {
+            "type": "integer",
+            "description": "Days until the wholesaler’s bill is paid. Default 0."
+          },
+          "percent_refused": {
+            "type": "number",
+            "description": "Percent of claims refused for good, such as 2 for 2%. Default 0."
+          },
+          "percent_late": {
+            "type": "number",
+            "description": "Percent of claims paid late, such as 5 for 5%. Default 0."
+          },
+          "days_late": {
+            "type": "integer",
+            "description": "With percent_late: how many more days those take."
+          },
+          "pharmacy_dispenses_first": {
+            "type": "boolean",
+            "description": "True when a pharmacy dispenses first and the clinic restocks it later. Days then count from the dispense."
+          },
+          "days_to_restock": {
+            "type": "integer",
+            "description": "Then also: days from the dispense to the restocking order."
+          }
+        }
+      },
+      "annotations": {
+        "title": "Cash tied up while a 340B rebate is on its way",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "poverty_level",
+      "title": "Income as a percent of the federal poverty guideline",
+      "description": "Use this to turn a family’s income into a yearly amount and a percent of the federal poverty guideline (FPL), and to see if it is at or under 100, 138 and 200 percent. Send only the numbers: no names, dates of birth or other details about a person. Read out `answer`.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "people"
+        ],
+        "properties": {
+          "people": {
+            "type": "integer",
+            "description": "People in the family."
+          },
+          "income": {
+            "type": "number",
+            "description": "Dollars for one pay period, not the year to date. 0 for none."
+          },
+          "paid": {
+            "type": "string",
+            "enum": [
+              "weekly",
+              "every two weeks",
+              "twice a month",
+              "monthly",
+              "yearly"
+            ],
+            "description": "How often that is paid."
+          },
+          "incomes": {
+            "type": "string",
+            "description": "In place of income and paid, for up to 10 incomes. Example: 1150 every two weeks; 300 monthly"
+          },
+          "place": {
+            "type": "string",
+            "enum": [
+              "states",
+              "alaska",
+              "hawaii"
+            ],
+            "description": "states is the 48 states and DC. Default states."
+          }
+        }
+      },
+      "annotations": {
+        "title": "Income as a percent of the federal poverty guideline",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "health_center_picture",
+      "title": "Where one health center’s patients live",
+      "description": "Use this for one federally funded health center’s service area: the ZIP codes most of its patients live in, how many other health centers report patients from them, and what changed. Send a name or HRSA grant number, or a ZIP code to see who serves it. The `page` has the map and a Word draft of the need section.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "health_center": {
+            "type": "string",
+            "description": "Name, or HRSA grant number such as H80CS00057."
+          },
+          "city": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "description": "RI or Rhode Island."
+          },
+          "zip": {
+            "type": "string",
+            "description": "Five digits: health centers with patients from there."
+          }
+        }
+      },
+      "annotations": {
+        "title": "Where one health center’s patients live",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "when_a_law_is_broken",
+      "title": "Who can act when a state’s 340B law is broken",
+      "description": "Use this when a drug maker, insurer or benefit manager may have broken a state’s 340B law. Says for each law whether the clinic or the pharmacy may sue, which agency can act, the amounts, where a complaint goes, and where the courts stand. Read out `answer`, the part on the courts included.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "state"
+        ],
+        "properties": {
+          "state": {
+            "type": "string",
+            "description": "ND or North Dakota."
+          },
+          "law": {
+            "type": "string",
+            "description": "One law by its bill or act number, such as HB 1473 or Act 1103, when the state has several."
+          }
+        }
+      },
+      "annotations": {
+        "title": "Who can act when a state’s 340B law is broken",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "medicare_health_center_rate",
+      "title": "Medicare's per-visit rate for health centers",
+      "description": "Use this for Medicare’s national per-visit rate for federally qualified health centers (the FQHC PPS base rate) in a year, with the sentence from CMS that states it. Send the year. Read out `answer`. Not billing advice.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "year": {
+            "type": "integer",
+            "minimum": 1990,
+            "maximum": 2100,
+            "description": "One calendar year, such as 2027. Default: every year held."
+          },
+          "state": {
+            "type": "string",
+            "description": "RI or MA, for the area factors."
+          }
+        }
+      },
+      "annotations": {
+        "title": "Medicare's per-visit rate for health centers",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    }
+  ]
+}

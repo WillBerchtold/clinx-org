@@ -1,8 +1,14 @@
 // The shapes of the pieces a host uses, for programs written in TypeScript.
 // The code itself is plain JavaScript; this file only describes it.
 
-/** A function that resolves to the tables, fetched at most once an hour. */
-export type Tables = () => Promise<Record<string, unknown>>;
+/**
+ * A function that resolves to the tables, fetched at most once an hour. `light` gives only the pieces that are
+ * read when they are asked for, for a tool that needs none of the main tables.
+ */
+export type Tables = (() => Promise<Record<string, unknown>>) & { light?: () => Record<string, unknown> };
+
+/** The two addresses of the web door: `full` is /mcp with every tool, `clinic` is /mcp/clinic with five. */
+export type Door = 'full' | 'clinic';
 
 /** What was asked, by kind. Nothing in it can tell one asker from another (see usage.js). */
 export interface Asked {
@@ -21,4 +27,6 @@ export interface Asked {
   client: string;
   /** The protocol version asked for, where the request names one. */
   version: string;
+  /** Which of the two addresses it came to. */
+  door: Door;
 }

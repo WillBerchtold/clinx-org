@@ -12,11 +12,15 @@
 //     name, a state's code, a kind of bill), or when it is the id of a public row the server
 //     found and gave back.
 //
+// The two tools that work out a sum (a clinic's cash, a family's income) are counted by name only: not
+// even which of their inputs were used.
+//
 // The server itself keeps nothing. A host that wants counts passes a `counted` function to the
 // web door (src/http.js) and decides where the descriptions go.
 
-import { MODERN, LEGACY, UNREACHABLE, answerOf } from './core.js';
-import { TOOLS, isPlace, FILINGS_UNREAD, REPORTING_UNREAD } from './tools.js';
+import { DOORS, MODERN, LEGACY, UNREACHABLE, answerOf } from './core.js';
+import { PICTURES_UNREAD } from './clinic-tools.js';
+import { isPlace, FILINGS_UNREAD, REPORTING_UNREAD } from './tools.js';
 import { HC_UNREAD } from './health-center-tools.js';
 import { MEDICARE_UNREAD } from './medicare-tools.js';
 import { PAGE_UNREAD } from './page-tables.js';
@@ -27,7 +31,7 @@ const CLIENT_KEY = 'io.modelcontextprotocol/clientInfo';
 const VERSION_KEY = 'io.modelcontextprotocol/protocolVersion';
 
 /** A request that never became a message: the wrong kind of web request, or not JSON. */
-export const NOT_A_REQUEST = Object.freeze({ method: 'not a request', tool: '', outcome: 'refused', place: '', filters: '', looked_up: '', client: '', version: '' });
+export const NOT_A_REQUEST = Object.freeze({ method: 'not a request', tool: '', outcome: 'refused', place: '', filters: '', looked_up: '', client: '', version: '', door: 'full' });
 
 /** The name a client program gives itself, cut down to plain letters so it cannot carry anything else. */
 function programName(value) {
@@ -51,16 +55,16 @@ function filtersOf(tool, args) {
 function outcomeOf(reply) {
   if (reply === null || reply === undefined) return 'no answer';
   if (reply.error) return 'refused';
-  if (reply.result?.isError) return [UNREACHABLE, FILINGS_UNREAD, REPORTING_UNREAD, ...Object.values(HC_UNREAD), ...Object.values(MEDICARE_UNREAD), ...Object.values(YEARS_UNREAD), ...Object.values(PAGE_UNREAD)].includes(reply.result.content?.[0]?.text) ? 'tables unreachable' : 'mistake';
+  if (reply.result?.isError) return [UNREACHABLE, FILINGS_UNREAD, REPORTING_UNREAD, ...Object.values(HC_UNREAD), ...Object.values(MEDICARE_UNREAD), ...Object.values(YEARS_UNREAD), ...Object.values(PAGE_UNREAD), PICTURES_UNREAD].includes(reply.result.content?.[0]?.text) ? 'tables unreachable' : 'mistake';
   return 'answered';
 }
 
 /**
  * Describe one request and its answer. `message` is the parsed request (anything at all), `reply`
- * the answer the server gave (null for a notification).
+ * the answer the server gave (null for a notification), `door` the name of the door it came to.
  */
-export function describeRequest(message, reply) {
-  if (message === null || typeof message !== 'object' || Array.isArray(message) || typeof message.method !== 'string') return NOT_A_REQUEST;
+export function describeRequest(message, reply, door = 'full') {
+  if (message === null || typeof message !== 'object' || Array.isArray(message) || typeof message.method !== 'string') return { ...NOT_A_REQUEST, door };
   const params = message.params !== null && typeof message.params === 'object' && !Array.isArray(message.params) ? message.params : {};
   const meta = params._meta !== null && typeof params._meta === 'object' ? params._meta : {};
   const method = METHODS.includes(message.method) ? message.method : message.method.startsWith('notifications/') ? 'notification' : 'other';
@@ -75,13 +79,13 @@ export function describeRequest(message, reply) {
   let filters = '';
   let lookedUp = '';
   if (method === 'tools/call') {
-    const known = typeof params.name === 'string' ? TOOLS.find((t) => t.name === params.name) : undefined;
+    const known = typeof params.name === 'string' ? DOORS[door].tools.find((t) => t.name === params.name) : undefined;
     tool = known ? known.name : 'unknown';
     const args = params.arguments !== null && typeof params.arguments === 'object' && !Array.isArray(params.arguments) ? params.arguments : {};
     if (known) {
       const code = typeof args.state === 'string' ? args.state.trim().toUpperCase() : '';
       place = isPlace(code) ? code : '';
-      filters = filtersOf(known, args);
+      filters = known.private ? '' : filtersOf(known, args);
       // The id comes from the answer, not from what was typed: it is a public row the server found.
       // The answer is sent as text only; the server keeps the object it was written from beside the
       // reply (answerOf in src/core.js), so the id is read from that and the text is not read again.
@@ -89,5 +93,5 @@ export function describeRequest(message, reply) {
       lookedUp = found?.bill?.bill_id ?? found?.law?.law_id ?? found?.notice?.notice_id ?? found?.filing?.filing_id ?? '';
     }
   }
-  return { method, tool, outcome, place, filters, looked_up: lookedUp, client, version };
+  return { method, tool, outcome, place, filters, looked_up: lookedUp, client, version, door };
 }

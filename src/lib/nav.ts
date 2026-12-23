@@ -45,6 +45,7 @@ export const NAV: readonly (NavLink | NavGroup)[] = [
       { href: '/ai/policy/', label: 'Your first AI policy', note: 'Ten decisions for a clinic, with sample wording for staff' },
       { href: '/ai/#labels', label: 'Tool labels', note: 'Nine AI note-takers’ public terms and trials, each in the same form' },
       { href: '/ai/note-taking/texas/', label: 'Note-taking in Texas', note: 'Whether the law says to tell the patient' },
+      { href: '/copilot/', label: 'ClinX in Copilot', note: 'Paste finished figures, or have IT add ClinX' },
     ],
   },
   {

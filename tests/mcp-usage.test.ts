@@ -24,6 +24,8 @@ describe('the reader of the counts', () => {
     const places = asked.find((question) => question.title.includes('places'))!;
     expect(places.sql).toContain('blob4 AS place');
     expect(places.sql).toContain("blob1 = 'tools/call'");
+    // The door is the last column, so the counts from before there were two still read right.
+    expect(asked.find((question) => question.columns[0] === 'door')!.sql).toContain('blob9 AS door');
   });
 
   it('refuses a number of days the host does not keep', () => {
@@ -38,7 +40,7 @@ describe('the reader of the counts', () => {
     expect(table(['place', 'requests'], [])).toBe('  (none in this period)');
     const asked = questions(30);
     const text = report(30, asked, [[{ day: '2027-01-12 00:00:00', requests: 40 }, { day: '2027-01-13 00:00:00', requests: '2' }]]);
-    expect(text).toContain('How clinx.org/mcp was used in the last 30 days');
+    expect(text).toContain('How the doors for assistants at clinx.org were used in the last 30 days');
     expect(text).toContain('42 requests in all');
     expect(text).toContain('  2027-01-12        40');
     for (const { title } of asked) expect(text).toContain(title);

@@ -46,6 +46,8 @@ export interface Report {
   figure: string;
   /** The line under it: when, and for how long. */
   under: string;
+  /** What the drugs cost in a month, now and at full price. Said where the inputs are not listed. */
+  costs: string;
   /** Two to four sentences to read out or paste. */
   director: string;
   /** How much more can be out when the buying comes in lumps. Null when nothing is on its way back. */
@@ -168,6 +170,7 @@ export function reportOf(plan: Plan, a: Answer): Report {
     label: 'Cash to have on hand while you wait',
     figure: usd(a.peak),
     under,
+    costs: `These drugs cost us ${usd(a.now)} a month now and ${usd(a.full)} a month at full price.`,
     director,
     uneven,
     stats: [
@@ -224,5 +227,28 @@ export function asText(report: Report, on: string, address: string, madeUp: stri
     '',
     `${RESTS_ON} ${LEFT_OUT}`,
     '',
+  ].join('\n');
+}
+
+/** Where the short text says it came from. */
+export const PROMPT_SOURCE = 'clinx.org/tools/rebate-cash/';
+/** The last line of the short text: what to write. The person can change it before they send it. */
+export const PROMPT_ASK = 'Using only these figures, write a short email to our director.';
+
+/**
+ * The finished figures as a short text for an AI assistant, which then has nothing to look up or work out.
+ * It holds the totals only: never a drug's name, and never a price for one drug.
+ */
+export function asPrompt(report: Report, on: string, madeUp: string | null): string {
+  return [
+    ...(madeUp === null ? [] : [`${madeUp}.`, '']),
+    HEAD,
+    '',
+    `${report.costs} ${report.director}`,
+    '',
+    `This is an estimate from our clinic’s own numbers, worked out on ${on}.${report.uneven === null ? '' : ' It spreads our buying evenly over the month.'}`,
+    `Source: ClinX Rebate Cash, ${PROMPT_SOURCE}`,
+    '',
+    PROMPT_ASK,
   ].join('\n');
 }

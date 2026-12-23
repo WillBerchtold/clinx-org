@@ -332,7 +332,7 @@ describe('the files as they are served', () => {
   const routes = import.meta.glob('../src/pages/data/**/*.json.ts', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 
   it('have an address each, the one the server asks for', () => {
-    const made: Record<string, string> = { [ASSISTANT_DATA.rules]: 'rulesFile()', [ASSISTANT_DATA.reach]: 'reachFile()', [ASSISTANT_DATA.act]: 'actSections()', [ASSISTANT_DATA.changes]: 'reportChanges()' };
+    const made: Record<string, string> = { [ASSISTANT_DATA.rules]: 'rulesFile()', [ASSISTANT_DATA.reach]: 'reachFile()', [ASSISTANT_DATA.act]: 'actSections()', [ASSISTANT_DATA.changes]: 'reportChanges()', '/data/health-centers/pictures.json': 'pictureAnswers()', '/data/340b-when-broken.json': 'brokenAnswers()', '/data/poverty-guidelines.json': 'tablesForScript()' };
     for (const [address, maker] of Object.entries(made)) expect(routes[`../src/pages${address}.ts`], address).toContain(maker);
     expect(routes['../src/pages/data/health-centers/years/[place].json.ts']).toContain('stateYears(');
     expect(yearsFile('RI')).toBe('/data/health-centers/years/ri.json');

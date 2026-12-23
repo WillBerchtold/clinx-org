@@ -80,9 +80,9 @@
     {
       "id": "C11",
       "page": "/data/assistants/",
-      "text": "The assistant has 21 lookups to choose from.",
+      "text": "The assistant has 25 lookups to choose from.",
       "source": "worker/mcp/tools.js, health-center-tools.js, year-tools.js, medicare-tools.js (read by assistantToolGroups)",
-      "check": "The page counts the lookups from the server's own definitions at build time: 21."
+      "check": "The page counts the lookups from the server's own definitions at build time: 25."
     },
     {
       "id": "C12",
@@ -426,6 +426,20 @@
       "text": "and which states have a rule on deliveries to contract pharmacies or on what a 340B pharmacy is paid.",
       "source": "worker/mcp/tools.js find_laws (rule); src/lib/assistant-data.ts rulesFile()",
       "check": "find_laws with rule delivery, payment, both or neither lists the states of the rules table."
+    },
+    {
+      "id": "C63",
+      "page": "/data/assistants/",
+      "text": "Copilot uses a lighter address, good for any assistant with tight limits.",
+      "source": "src/copilot-agent/ai-plugin.json; src/lib/copilot-agent.ts (CLINIC_ADDRESS)",
+      "check": "The agent file names https://clinx.org/mcp/clinic, which lists five lookups in place of the whole list."
+    },
+    {
+      "id": "C64",
+      "page": "/data/assistants/",
+      "text": "It has five lookups: the cash a 340B rebate ties up, a family’s percent of the poverty guidelines, a health center’s patients by ZIP code, who can act when a state’s 340B law is broken, and Medicare’s rate per visit.",
+      "source": "the list of lookups at https://clinx.org/mcp/clinic",
+      "check": "rebate_cash, poverty_level, health_center_picture, when_a_law_is_broken and medicare_health_center_rate."
     }
   ]
 }

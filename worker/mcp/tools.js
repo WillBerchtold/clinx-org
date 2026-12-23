@@ -4,14 +4,15 @@
 // was last brought up to date, so whoever asks can check it at the source.
 //
 // The tools are in groups by subject. This file holds the 340B tools, the overview of one state
-// and about_the_data. The health center tools are in src/health-center-tools.js and are listed
-// with the rest below.
+// and about_the_data. The health center tools are in src/health-center-tools.js, and the four that
+// answer in a few finished sentences in src/clinic-tools.js. All are listed with the rest below.
 
 import { filingPath, latestYears } from './pages.js';
 import { InputError, LIMIT, SITE, clip, countOf, dayOf, echo, fitRows, freeText, holds, idOf, leftOutForSize, oneOf, said, tally, text, wholeNumber, words, yearOf, yesNo } from './inputs.js';
 import { HEALTH_CENTER_TOOLS, aboutHealthCenters } from './health-center-tools.js';
+import { rebateCash, whenALawIsBroken } from './clinic-tools.js';
 import { MEDICARE_TOOLS, aboutMedicare } from './medicare-tools.js';
-import { RULES, aboutPageTables, reachOf, rulesOf, sectionsOf, statesWithRule } from './page-tables.js';
+import { RULES, aboutPageTables, reachOf, rulesOf, sectionsOf, statesWithRule, withStanding } from './page-tables.js';
 
 // The helpers that check an input live in src/inputs.js; the class is passed on from here for the files that take it from this one.
 export { InputError };
@@ -337,14 +338,14 @@ export const TOOLS = [
   {
     name: 'get_law',
     title: 'One state 340B law in full',
-    description: 'Everything the table holds about one state law, by its law_id from find_laws: citation, who it binds, what it limits, how it is enforced, dates, the passage that names 340B and the link to the official text.',
+    description: 'Everything the table holds about one state law, by its law_id from find_laws: citation, who it binds, what it limits, how it is enforced, who can act and where the courts stand, dates, the passage that names 340B and the link to the official text.',
     inputSchema: { type: 'object', additionalProperties: false, required: ['law_id'], properties: { law_id: { type: 'string' } } },
-    run(t, args) {
+    async run(t, args) {
       if (typeof args.law_id !== 'string' || !args.law_id) throw new InputError('law_id is required; find_laws returns it');
       const law = t.laws.find((l) => text(l.law_id) === text(args.law_id));
       if (!law) throw new InputError(`no law with the id ${echo(args.law_id)}; use find_laws to look one up`);
       const { source_text: _a, more_text: _b, source_sha256: _c, more_sha256: _d, ...rest } = law;
-      return { law: { ...rest, clinx_page: `${SITE}/laws/${law.state.toLowerCase()}/` }, dataset_version: t.lawsVersion, note: CAUTION };
+      return { law: { ...await withStanding(t, rest), clinx_page: `${SITE}/laws/${law.state.toLowerCase()}/` }, dataset_version: t.lawsVersion, note: CAUTION };
     },
   },
   {
@@ -719,6 +720,8 @@ export const TOOLS = [
       };
     },
   },
+  whenALawIsBroken,
+  rebateCash,
   ...HEALTH_CENTER_TOOLS,
   ...MEDICARE_TOOLS,
   {

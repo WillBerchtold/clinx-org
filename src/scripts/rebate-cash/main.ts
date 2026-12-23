@@ -1,9 +1,10 @@
 // The Rebate Cash page: reads the boxes, shows the answer beside them as they are typed, and copies or
-// prints it. It stores nothing in the browser and makes no request. The arithmetic is in engine.ts and the
-// words in words.ts; this file only draws.
+// prints it. A link can fill the boxes (link.ts). It stores nothing in the browser and makes no request. The
+// arithmetic is in engine.ts and the words in words.ts; this file only draws.
 import { requestsSince, wireSay } from '../schedule-designer/wire';
 import { MOST_DRUGS, answer, billOf, drugBox, read, readAmount, readCells, type BoxName, type Boxes, type DrugBoxes, type Plan, type Reading } from './engine';
-import { HEAD, LEFT_OUT, RESTS_ON, ROUNDING, asText, days, price, reportOf, workedOut, type Report } from './words';
+import { boxesFrom, type Filled } from './link';
+import { HEAD, LEFT_OUT, RESTS_ON, ROUNDING, asPrompt, asText, days, price, reportOf, workedOut, type Report } from './words';
 
 type Child = Node | string | null | undefined | false;
 type Attrs = Record<string, string | boolean | undefined>;
@@ -34,6 +35,12 @@ let rows: number[] = [];
 let lastRow = 0;
 /** The boxes the example filled in and nobody has typed in since. */
 const madeUp = new Set<BoxName>();
+/** The boxes a link filled in and nobody has typed in since. */
+const fromLink = new Set<BoxName>();
+/** What the page says about the link that was opened, after the first words. '' when there is nothing to add. */
+let linkSay = '';
+/** A link opened while the boxes held the reader's own numbers: it waits for their choice. */
+let waiting: Filled | null = null;
 /** The boxes the reader has left at least once: only these are marked wrong. */
 const left = new Set<BoxName>();
 let shown: { plan: Plan; report: Report } | null = null;
@@ -44,6 +51,12 @@ let gone = false;
 
 const way = (): Boxes['way'] => (document.querySelector<HTMLInputElement>('input[name="rc-way"]:checked')?.value === 'drugs' ? 'drugs' : 'total');
 const first = (): Boxes['first'] => (document.querySelector<HTMLInputElement>('input[name="rc-first"]:checked')?.value === 'dispense' ? 'dispense' : 'buy');
+
+/** The reader has typed in this box, so it no longer holds what the example or a link put there. */
+function typedOver(name: BoxName): void {
+  madeUp.delete(name);
+  fromLink.delete(name);
+}
 
 /** Shows the boxes of the two choices made. What the other choice holds stays out of sight and out of the sum. */
 function showChosen(): void {
@@ -83,7 +96,7 @@ function removeRow(id: number): void {
   const at = rows.indexOf(id);
   byId(`rc-row-${id}`).remove();
   rows.splice(at, 1);
-  for (const cell of CELLS) madeUp.delete(drugBox(id, cell.key));
+  for (const cell of CELLS) typedOver(drugBox(id, cell.key));
   if (rows.length === 0) addRow();
   update();
   box(drugBox(rows[Math.min(at, rows.length - 1)]!, 'name')).focus();
@@ -119,7 +132,7 @@ function paste(event: ClipboardEvent): void {
     line.slice(0, CELLS.length - fromCell).forEach((value, j) => {
       const target = box(drugBox(rows[fromRow + i]!, CELLS[fromCell + j]!.key));
       target.value = value;
-      madeUp.delete(target.id);
+      typedOver(target.id);
       left.add(target.id);
     });
   });
@@ -233,7 +246,7 @@ function showAnswer(plan: Plan, report: Report): void {
     purchase(plan),
   );
   byId('rc-detail').replaceChildren(
-    el('section', { class: 'rc-words' }, el('h3', {}, 'In words, for an email'), el('p', { id: 'rc-director' }, report.director), el('div', { class: 'rc-take' }, printButton(), report.keep !== null && el('p', { class: 'rc-keep' }, report.keep))),
+    el('section', { class: 'rc-words' }, el('h3', {}, 'In words, for an email'), el('p', { id: 'rc-director' }, report.director), el('div', { class: 'rc-take' }, printButton(), report.keep !== null && el('p', { class: 'rc-keep' }, report.keep)), el('p', { class: 'rc-note' }, '“Copy for Copilot” takes a shorter text with the totals only. It works in any AI assistant. ', el('a', { href: '/copilot/' }, 'How to use it'))),
     el('section', {}, el('h3', {}, 'The sum'), sums(report), el('p', { class: 'rc-note' }, ROUNDING)),
     el('section', {}, el('h3', {}, 'Month by month'), monthTable(report), el('p', { class: 'rc-note' }, report.months.note)),
   );
@@ -275,7 +288,8 @@ function showWaiting(reading: Reading): void {
 }
 
 /** Which boxes in play still hold the example's numbers: a box out of sight counts for nothing. */
-const madeUpNow = (): BoxName[] => [...madeUp].filter((name) => box(name).closest('[hidden]') === null);
+const inPlay = (names: Set<BoxName>): BoxName[] => [...names].filter((name) => box(name).closest('[hidden]') === null);
+const madeUpNow = (): BoxName[] => inPlay(madeUp);
 const madeUpSay = (): string | null => (madeUpNow().length > 0 ? 'Made-up numbers: this is an example' : null);
 
 function showMadeUp(): void {
@@ -283,6 +297,25 @@ function showMadeUp(): void {
   const note = byId('rc-made-up');
   note.hidden = count === 0;
   if (count > 0) note.replaceChildren(el('p', {}, el('strong', {}, 'Made-up numbers'), `${count} ${count === 1 ? 'box still holds' : 'boxes still hold'} the example. Type over ${count === 1 ? 'it' : 'them'}, or clear the boxes.`));
+}
+
+const LINK_SAY = 'Filled in from the link you opened. Check each number against your own records.';
+
+/** Says that a link filled the boxes, for as long as one of them holds what it put there. */
+function showLink(): void {
+  const note = byId('rc-from-link');
+  const line = (...words: Child[]): void => note.replaceChildren(el('p', {}, ...words));
+  note.hidden = false;
+  if (waiting) {
+    const use = el('button', { type: 'button', class: 'k-tool-link' }, 'Use the link’s numbers');
+    use.addEventListener('click', () => {
+      if (waiting) fillFrom(waiting);
+      byId('rc-answer-h').focus();
+    });
+    line('The link you opened holds other numbers. The boxes still hold yours. ', use);
+  } else if (inPlay(fromLink).length > 0) line(LINK_SAY, linkSay);
+  else if (linkSay !== '' && !typedIn()) line(linkSay);
+  else note.hidden = true;
 }
 
 function announce(text: string): void {
@@ -296,11 +329,11 @@ function update(): void {
   nameRows(now.drugs);
   markWrong(reading);
   showMadeUp();
+  showLink();
   window.clearTimeout(later);
   window.clearTimeout(sayLater);
   byId('rc-clear').hidden = !typedIn();
-  const copy = byId<HTMLButtonElement>('rc-copy');
-  copy.disabled = reading.plan === null;
+  for (const id of ['rc-copy', 'rc-prompt']) byId<HTMLButtonElement>(id).disabled = reading.plan === null;
   if (reading.plan) {
     gone = false;
     const before = shown?.report.figure;
@@ -342,6 +375,9 @@ const EXAMPLE_DRUGS = [
 
 function empty(): void {
   madeUp.clear();
+  fromLink.clear();
+  linkSay = '';
+  waiting = null;
   left.clear();
   for (const id of rows) byId(`rc-row-${id}`).remove();
   rows = [];
@@ -373,17 +409,66 @@ function clear(): void {
   announce('The boxes are clear.');
 }
 
+// ---------- A link that fills the boxes ----------
+
+/** "20000" as the page writes it: "20,000". */
+const commas = (value: string): string => value.replace(/^\d+/, (whole) => Number(whole).toLocaleString('en-US'));
+
+function fillFrom(link: Filled): void {
+  empty();
+  const put = (name: BoxName, value: string): void => {
+    if (value === '') return;
+    box(name).value = value;
+    fromLink.add(name);
+  };
+  const choose = (group: string, value: string): void => {
+    byId('rc-form').querySelector<HTMLInputElement>(`input[name="${group}"][value="${value}"]`)!.checked = true;
+  };
+  choose('rc-way', link.way);
+  choose('rc-first', link.first);
+  put('total-now', commas(link.totalNow));
+  put('total-full', commas(link.totalFull));
+  link.drugs.forEach((d, i) => {
+    const id = rows[i] ?? addRow();
+    put(drugBox(id, 'name'), d.name);
+    for (const cell of ['packages', 'now', 'full'] as const) put(drugBox(id, cell), commas(d[cell]));
+  });
+  for (const [name, value] of [['send', link.send], ['claim', link.claim], ['order', link.order], ['pay', link.pay ?? ''], ['terms', link.terms], ['refused', link.refused], ['late', link.late], ['late-days', link.lateDays]] as const) put(name, value);
+  if (fromLink.size === 0) linkSay = 'The link you opened could not be read. Type your numbers here.';
+  else if (link.skipped.length > 0) linkSay = ' Part of the link could not be read, so look for boxes left blank.';
+  update();
+  announce(byId('rc-from-link').textContent ?? '');
+}
+
+/**
+ * Reads the part of the address after the #. The browser sends it to no one. It is taken out of the address
+ * as soon as it is read: the numbers in the boxes can change, and an address passed on should hold no prices.
+ */
+function openLink(): void {
+  const link = boxesFrom(location.hash);
+  if (!link) return;
+  history.replaceState(history.state, '', location.pathname + location.search);
+  const own = [...byId('rc-form').querySelectorAll<HTMLInputElement>('input.k-control')].some((i) => i.value !== i.defaultValue && !madeUp.has(i.id) && !fromLink.has(i.id));
+  if (!own) {
+    fillFrom(link);
+    return;
+  }
+  waiting = link;
+  showLink();
+  announce('The link you opened holds other numbers. The boxes still hold yours.');
+}
+
 // ---------- Taking it away ----------
 
 const ADDRESS = 'clinx.org/tools/rebate-cash/';
 /** Today, by the reader's own clock: "22 December 2026". */
 const today = (): string => new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
-async function copyResult(): Promise<void> {
-  if (!shown) return;
-  const text = asText(shown.report, today(), ADDRESS, madeUpSay());
-  const button = byId<HTMLButtonElement>('rc-copy');
-  const label = byId('rc-copy-say');
+/** Copies a text with one of the two buttons, which says so for a moment and then goes back to its own words. */
+async function copyText(id: 'rc-copy' | 'rc-prompt', text: string): Promise<void> {
+  const button = byId<HTMLButtonElement>(id);
+  const label = byId(`${id}-say`);
+  label.dataset.say ??= label.textContent ?? '';
   let done = false;
   try {
     await navigator.clipboard.writeText(text);
@@ -404,7 +489,7 @@ async function copyResult(): Promise<void> {
     announce('Your browser did not allow the copy. The text is selected at the end of the tool, ready to copy.');
   }
   window.setTimeout(() => {
-    label.textContent = 'Copy the result';
+    label.textContent = label.dataset.say ?? '';
     button.classList.remove('is-done');
   }, 2200);
 }
@@ -477,7 +562,7 @@ function watchRequests(): void {
 
 const form = byId('rc-form');
 form.addEventListener('input', (event) => {
-  if (event.target instanceof HTMLInputElement) madeUp.delete(event.target.id);
+  if (event.target instanceof HTMLInputElement) typedOver(event.target.id);
   update();
 });
 form.addEventListener('focusout', (event) => {
@@ -501,7 +586,8 @@ byId('rc-add').addEventListener('click', () => {
   box(drugBox(id, 'name')).focus();
 });
 byId('rc-clear').addEventListener('click', clear);
-byId('rc-copy').addEventListener('click', () => void copyResult());
+byId('rc-copy').addEventListener('click', () => shown && void copyText('rc-copy', asText(shown.report, today(), ADDRESS, madeUpSay())));
+byId('rc-prompt').addEventListener('click', () => shown && void copyText('rc-prompt', asPrompt(shown.report, today(), madeUpSay())));
 // A browser can keep a page that was left and show it again as it was. On a shared computer the next person
 // would see the last one's prices, so the page comes back empty.
 window.addEventListener('pageshow', (event) => {
@@ -509,6 +595,8 @@ window.addEventListener('pageshow', (event) => {
   empty();
   update();
 });
+// A link opened in a tab that already shows the page changes only the part after the #.
+window.addEventListener('hashchange', openLink);
 window.addEventListener('beforeprint', drawPaper);
 window.addEventListener('afterprint', () => document.documentElement.classList.remove('rc-printing'));
 
@@ -517,4 +605,5 @@ addRow();
 byId('cc-off').hidden = true;
 byId('rc').hidden = false;
 update();
+openLink();
 watchRequests();

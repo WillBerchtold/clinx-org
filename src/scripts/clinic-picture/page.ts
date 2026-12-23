@@ -6,6 +6,7 @@
  * a site, and nowhere else. Nothing is stored.
  */
 import './find';
+import { pictureText } from '../../lib/clinic-picture-shared';
 import type { PictureMapHandle } from './map';
 import type { Center, SiteFigures, Source } from './draft/types';
 
@@ -24,8 +25,13 @@ if (root && map) {
   let told = '';
   const tell = (words: string): void => { told = words; if (note) note.textContent = words; };
 
+  const prompt = byId<HTMLButtonElement>('cp-prompt');
+  if (prompt) prompt.disabled = false;
+
   root.addEventListener('cp:change', (e) => {
     const d = (e as CustomEvent<Change>).detail;
+    // The text is taken from the facts as they stand, so it waits until they follow a list of the reader's own.
+    if (prompt) prompt.disabled = d.zips.length === 0 || (d.own && !d.ready);
     if (since && since.value !== String(d.fromPlace)) since.value = String(d.fromPlace);
     // The line under the title names the same year.
     const lead = document.querySelector('.k-head .k-why');
@@ -113,6 +119,17 @@ if (root && map) {
     if (bad.length) tell(`${bad.join(', ')} ${bad.length === 1 ? 'is' : 'are'} not in this health center’s reports.`);
   }
 
+  // The three facts as a short text for an AI assistant: what the page shows at that moment, and nothing else.
+  prompt?.addEventListener('click', () => {
+    const shown = (sel: string): string => document.querySelector(sel)?.textContent?.trim() ?? '';
+    const own = document.querySelector<HTMLElement>('[data-fact-note="core"]')?.hidden === true;
+    void copyFacts(prompt, pictureText(prompt.dataset['name']!, Number(prompt.dataset['year']), prompt.dataset['address']!, own, [...map.zips()].sort(), {
+      core: shown('[data-fact="core"]'), coreSay: shown('[data-fact-say="core"]'),
+      others: shown('[data-fact="others"]'), othersSay: shown('[data-fact-say="others"]'),
+      change: shown('[data-fact="change"]'), changeSay: shown('[data-fact-say="change"]'),
+    }));
+  });
+
   // The Word draft. Its code and the figures it needs are fetched from this site on the first press; the file is made here.
   if (get) {
     get.disabled = map.zips().length === 0;
@@ -126,6 +143,27 @@ if (root && map) {
         .finally(() => get.removeAttribute('aria-disabled'));
     });
   }
+}
+
+/** Copies the text and says so on the button. A browser that refuses gets the text on the page, already selected. */
+async function copyFacts(button: HTMLButtonElement, text: string): Promise<void> {
+  const words = 'Copy for Copilot', say = byId('cp-prompt-say');
+  byId('cp-by-hand')?.remove();
+  try {
+    await navigator.clipboard.writeText(text);
+    button.textContent = 'Copied';
+    if (say) say.textContent = 'Copied.';
+  } catch {
+    const pre = Object.assign(document.createElement('pre'), { id: 'cp-by-hand', className: 'cp-by-hand', tabIndex: 0, textContent: text });
+    button.closest('p')?.after(pre);
+    pre.focus();
+    window.getSelection()?.selectAllChildren(pre);
+    if (say) say.textContent = 'Your browser did not allow the copy. The text is selected, ready to copy.';
+  }
+  window.setTimeout(() => {
+    button.textContent = words;
+    if (say) say.textContent = '';
+  }, 2200);
 }
 
 interface DraftFile { center: Center; site: SiteFigures; mapSources: Source[] }

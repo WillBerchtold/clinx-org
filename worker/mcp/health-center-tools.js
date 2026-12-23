@@ -11,6 +11,7 @@
 //
 // The files and their shapes are in src/health-centers.js.
 
+import { healthCenterPicture, povertyLevel } from './clinic-tools.js';
 import { InputError, LIMIT, SITE, clip, countOf, dayOf, echo, fitRows, holds, leftOutForSize, maybe, need, oneOf, said, tally, text, unread, wholeNumber, words, yearOf, yesNo } from './inputs.js';
 import { aboutYears, acrossYears, formLine, healthCenterYears, lineKey, tableKey } from './year-tools.js';
 
@@ -701,7 +702,7 @@ const shortageAreaChanges = {
   },
 };
 
-export const HEALTH_CENTER_TOOLS = [findHealthCenters, getHealthCenterReport, healthCenterYears, findFundingOpportunities, healthCenterCalendar, shortageAreaChanges];
+export const HEALTH_CENTER_TOOLS = [findHealthCenters, getHealthCenterReport, healthCenterYears, findFundingOpportunities, healthCenterCalendar, shortageAreaChanges, healthCenterPicture, povertyLevel];
 
 /** The part of about_the_data that describes the health center sets. */
 export async function aboutHealthCenters(t) {

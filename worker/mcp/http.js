@@ -20,14 +20,15 @@ const STATUS = { [CODE.parse]: 400, [CODE.request]: 400, [CODE.params]: 400, [CO
  * `origins` says which web pages may call: 'any' for a public host (the data is public and no
  * credentials exist to steal), 'local' when run on a person's own computer, where a page from
  * elsewhere must not be able to reach it.
+ * `door` is the name of the address it came to: 'full' (/mcp) or 'clinic' (/mcp/clinic). See DOORS in src/core.js.
  * `counted`, when a host gives one, is handed a short description of each request by kind (which
- * tool, which state, found or not) and never anything about who asked or the words they used:
+ * tool, which state, which door, found or not) and never anything about who asked or the words they used:
  * see src/usage.js. A failure inside it never changes the answer.
  */
-export async function respond(request, { tables, origins = 'local', counted }) {
+export async function respond(request, { tables, origins = 'local', counted, door = 'full' }) {
   const count = (asked) => {
     try {
-      counted?.(asked);
+      counted?.({ ...asked, door });
     } catch {
       // Counting is a courtesy to the host. It must never cost an asker their answer.
     }
@@ -70,14 +71,14 @@ export async function respond(request, { tables, origins = 'local', counted }) {
     ];
     for (const [name, header, inBody] of pairs) {
       if (header !== null && header !== String(inBody)) {
-        count(describeRequest(message, { error: true }));
+        count(describeRequest(message, { error: true }, door));
         return json(400, { jsonrpc: '2.0', id: message.id ?? null, error: { code: CODE.headers, message: `Header mismatch: ${name} header value '${header}' does not match body value '${String(inBody)}'` } }, origin, origins);
       }
     }
   }
 
-  const reply = await answer(body, tables);
-  count(describeRequest(message, reply));
+  const reply = await answer(body, tables, door);
+  count(describeRequest(message, reply, door));
   if (reply === null) return new Response(null, { status: 202, headers: shared(origin, origins) });
   // Older clients expect every JSON-RPC answer, errors included, under a plain 200.
   const status = reply.error && (isModern(message) || reply.error.code === CODE.parse) ? STATUS[reply.error.code] ?? 400 : 200;

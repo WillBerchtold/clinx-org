@@ -1,0 +1,70 @@
+---
+/**
+ * ClinX in Copilot, for the person at a clinic: what works today by copying and pasting, and what to send
+ * the IT team to ask Copilot directly. The example is a real text, made by the code behind the button.
+ */
+import KPage from '../../components/kit/KPage.astro';
+import KHead from '../../components/kit/KHead.astro';
+import KSplit from '../../components/kit/KSplit.astro';
+import KLinks from '../../components/kit/KLinks.astro';
+import KCode from '../../components/kit/KCode.astro';
+import KNoted from '../../components/kit/KNoted.astro';
+import { pictureDoc, pictureFacts, plainName } from '../../lib/clinic-picture';
+import { NOW, PICTURE_NAME, PICTURE_PATH, PICTURE_YEARS, picturePath, pictureText } from '../../lib/clinic-picture-shared';
+import { COPILOT_IT_PATH, COPILOT_NAME, COPILOT_PATH } from '../../lib/copilot-agent';
+import { REBATE_CASH, SITE_URL } from '../../lib/site';
+
+const key = '020490';
+const doc = pictureDoc(key);
+const [core, others, change] = pictureFacts(doc);
+if (!core || !others || !change) throw new Error(`${COPILOT_PATH} needs the three facts of its example`);
+const example = pictureText(plainName(doc.name), PICTURE_YEARS[NOW], `${SITE_URL}${picturePath(key)}`, false, [...doc.core].sort(), {
+  core: core.figure, coreSay: core.text, others: others.figure, othersSay: others.text, change: change.figure, changeSay: change.text,
+});
+const request = `Hi, could you add ClinX to our Microsoft Copilot? It looks up public figures for health clinics, such as the poverty guidelines and Medicare’s rate per visit, and gives the source. It only reads public data and needs no sign-in. The file, the steps and how to take it off are here: ${SITE_URL}${COPILOT_IT_PATH}`;
+---
+
+<KPage
+  type="story"
+  alone
+  title={COPILOT_NAME}
+  crumbs={[{ name: COPILOT_NAME, path: COPILOT_PATH }]}
+  description="Copy finished clinic figures from ClinX and paste them into Microsoft Copilot, or ask your IT team to add ClinX so you can ask it directly."
+>
+  <KHead
+    slot="head"
+    title={COPILOT_NAME}
+    trail={[{ label: 'ClinX', href: '/' }, { label: COPILOT_NAME }]}
+    why="ClinX finds the figures and does the arithmetic. Copilot writes the words."
+    reader="Clinic staff with Microsoft Copilot at work"
+    use="use this page to get a paragraph or an email from figures they can check."
+  />
+
+  <KSplit id="today" title="Today: copy and paste">
+    <Fragment slot="say">
+      <p>Nothing to set up. Press “Copy for Copilot” on one of these pages, paste into Copilot and send. Any other AI assistant works too.</p>
+      <KLinks
+        label="Pages with the button"
+        rows={[
+          { href: '/tools/rebate-cash/', title: REBATE_CASH, say: 'The cash a 340B rebate ties up, from your own numbers.' },
+          { href: PICTURE_PATH, title: PICTURE_NAME, say: 'Where a health center’s patients live and what changed.' },
+        ]}
+      />
+    </Fragment>
+    <KNoted>
+      <KCode label="What it copies, from one Clinic Picture" code={example} />
+      <Fragment slot="note">The last line says what to write. Change it to what you need.</Fragment>
+    </KNoted>
+  </KSplit>
+
+  <KSplit id="ask" title="Next: ask in your own words">
+    <Fragment slot="say">
+      <p>Your IT team can add ClinX to Copilot. Then you ask, and Copilot looks it up: a rebate’s cash, a family’s percent of the poverty guidelines, a health center’s patients, who can act when a state’s 340B law is broken, Medicare’s rate per visit.</p>
+      <p>Send them this message. <a href={COPILOT_IT_PATH}>The page for IT</a> has the rest.</p>
+    </Fragment>
+    <KNoted>
+      <KCode label="Message to your IT team" code={request} />
+      <Fragment slot="note">Whether your Copilot license covers it is for their trial to show. ClinX is independent of Microsoft.</Fragment>
+    </KNoted>
+  </KSplit>
+</KPage>

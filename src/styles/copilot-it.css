@@ -1,0 +1,75 @@
+/* The page for an IT admin, printed: one sheet. The menus stay on the screen, a link prints its address,
+   and the download stands as a line, so the sheet says where the file is. */
+@media print {
+  @page {
+    margin: 12mm 15mm;
+  }
+  /* Paper is white, also when the screen is dark: the browser's own black on white. */
+  :root {
+    color-scheme: light;
+    --bg: Canvas;
+    --surface: Canvas;
+    --ink: CanvasText;
+    --muted: CanvasText;
+  }
+  html {
+    font-size: 11.5px;
+  }
+  .site-header,
+  .site-footer,
+  .k-meta,
+  .k-reader,
+  .k-parts {
+    display: none;
+  }
+  body,
+  main,
+  .k-page {
+    min-height: 0;
+    padding-block: 0;
+  }
+  .k-page {
+    --k-gap-section: var(--s4);
+    --k-gap-block: var(--s3);
+    --k-gap-part: var(--s2);
+    --k-gap-line: var(--s1);
+  }
+  .k-page,
+  .k-main {
+    display: block;
+  }
+  .k-page .k-split {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    gap: var(--s4);
+    margin-top: var(--s4);
+    padding-top: var(--s3);
+    break-inside: avoid;
+  }
+  .k-split-say {
+    position: static;
+  }
+  .k-page .k-split-say h2 {
+    font-size: 1.3rem;
+  }
+  .k-page .k-row {
+    padding-block: var(--s1);
+  }
+  .k-page .btn {
+    display: inline;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: CanvasText;
+    white-space: normal;
+  }
+  /* On paper a link is its address. */
+  main .k-split a[href^='https:']::after {
+    content: ' (' attr(href) ')';
+    overflow-wrap: anywhere;
+  }
+  main .k-split a[href^='/']::after {
+    content: ' (clinx.org' attr(href) ')';
+    overflow-wrap: anywhere;
+  }
+}

@@ -24,9 +24,9 @@
     {
       "id": "C3",
       "page": "/data/assistants/",
-      "text": "340B: filings, state laws, bills, federal notices, the calendar. Health centers: the records, funding opportunities and their dates, shortage areas and sites, Medicare's rate and cost reports, and the Medicaid fields confirmed so far",
-      "source": "worker/mcp/tools.js, health-center-tools.js, medicare-tools.js",
-      "check": "Each part named has a lookup in the server's definitions; the Medicaid lookup gives only confirmed fields."
+      "text": "340B: filings, state laws with their rules on delivery and payment, bills, federal notices, the calendar, and a count of contract pharmacy arrangements by state. Health centers: the records, some figures by year, funding opportunities and their dates, shortage areas and sites, Medicare's rate and cost reports, and the Medicaid fields confirmed so far",
+      "source": "worker/mcp/tools.js, page-tables.js, health-center-tools.js, year-tools.js, medicare-tools.js",
+      "check": "Each part named has a lookup in the server's definitions: the rules and the pharmacy counts are in state_overview and find_laws, the figures by year in health_center_years; the Medicaid lookup gives only confirmed fields."
     },
     {
       "id": "C4",
@@ -80,9 +80,9 @@
     {
       "id": "C11",
       "page": "/data/assistants/",
-      "text": "The assistant has 20 lookups to choose from.",
-      "source": "worker/mcp/tools.js, health-center-tools.js, medicare-tools.js (read by assistantToolGroups)",
-      "check": "The page counts the lookups from the server's own definitions at build time: 20."
+      "text": "The assistant has 21 lookups to choose from.",
+      "source": "worker/mcp/tools.js, health-center-tools.js, year-tools.js, medicare-tools.js (read by assistantToolGroups)",
+      "check": "The page counts the lookups from the server's own definitions at build time: 21."
     },
     {
       "id": "C12",
@@ -95,8 +95,8 @@
       "id": "C13",
       "page": "/data/assistants/",
       "text": "Each of these can be answered from the tables as they stand today.",
-      "source": "src/data (filings, laws, calendar, notices, health center records, funding, shortage areas)",
-      "check": "Each question maps to data held on 3 Dec 2026. The contract pharmacy question asks for the date only where the laws table gives one: nine states with a contract pharmacy law have no effective date in 340b-state-laws.json."
+      "source": "src/data (filings, laws, calendar, notices, health center records, funding, shortage areas); src/lib/assistant-data.ts (the state rules, pharmacy counts, H.R. 2290 and figures by year)",
+      "check": "Each question maps to data held on 22 Dec 2026. The first contract pharmacy question asks for the date only where the laws table gives one: some states with a contract pharmacy law have no effective date in 340b-state-laws.json. The six questions added on 22 Dec 2026 are asked through the server in tests/assistants.test.ts, and each answer is compared with the site's own files."
     },
     {
       "id": "C14",
@@ -370,6 +370,62 @@
       "text": "A health center comes with its page on this site, and a list of shortage areas with its state's page.",
       "source": "worker/mcp/health-center-tools.js (find_health_centers clinx_page) and the shortage-area tool; the live server at https://clinx.org/mcp",
       "check": "find_health_centers returns clinx_page https://clinx.org/health-centers/records/<key>/ on each row; shortage_area_changes for a state returns clinx_page https://clinx.org/health-centers/shortage-areas/<st>/ (checked 4 Dec 2026, RI)."
+    },
+    {
+      "id": "C55",
+      "page": "/data/assistants/",
+      "text": "A state's rule on delivery or payment comes with its date, what kind of date that is, and the court orders ClinX found.",
+      "source": "src/lib/assistant-data.ts rulesFile(); worker/mcp/page-tables.js",
+      "check": "rulesFile() gives since, since_is and court_order for each rule from the same functions as /laws/delivery-and-payment/; tests/assistant-data.test.ts compares them with the page's CSV file."
+    },
+    {
+      "id": "C56",
+      "page": "/data/assistants/",
+      "text": "Where the laws table lists no rule, the state can still have one.",
+      "source": "src/lib/assistant-data.ts rulesFile() limits; /laws/delivery-and-payment/",
+      "check": "The first limit in every answer on the rules: neither listed does not mean that the state has none, since a general law on pharmacy payment can also reach a 340B pharmacy."
+    },
+    {
+      "id": "C57",
+      "page": "/data/assistants/",
+      "text": "Figures by year come with a note on what HRSA changed in its questions, and a withheld count stays withheld.",
+      "source": "src/lib/assistant-data.ts topicWords(); worker/mcp/year-tools.js",
+      "check": "Each topic's limits name the changed line, title or age rule; tests/assistant-data.test.ts finds no patient count from 1 to 15 in any of the files and as many withheld marks as in the downloads."
+    },
+    {
+      "id": "C58",
+      "page": "/data/assistants/",
+      "text": "For H.R. 2290, also what each part would do and when it starts.",
+      "source": "src/lib/assistant-data.ts actSections(); worker/mcp/page-tables.js",
+      "check": "get_bill for us-119-hr2290 adds the sections of /bills/119-hr-2290/ with their starts; no other bill has them."
+    },
+    {
+      "id": "C59",
+      "page": "/data/assistants/",
+      "text": "For a state, also its delivery and payment rules, and where its sites’ contract pharmacies are.",
+      "source": "src/lib/assistant-data.ts rulesFile(), reachFile(); worker/mcp/page-tables.js",
+      "check": "state_overview adds both for a state; the pharmacy counts are those of /registry/reach/ for the pharmacies that the state's sites use."
+    },
+    {
+      "id": "C60",
+      "page": "/data/assistants/",
+      "text": "Lines that changed meaning are marked.",
+      "source": "src/lib/assistant-data.ts reportChanges(); worker/mcp/year-tools.js",
+      "check": "get_health_center_report adds across_years for the lines shown that ClinX reads as not the same count, as breaks without new words, or as ended (/health-centers/report-changes/)."
+    },
+    {
+      "id": "C61",
+      "page": "/data/assistants/",
+      "text": "Grants, patients by insurance, dental, school and prenatal care, and opioid medication by year, for one health center, a state or the country, and the lines of the report that changed meaning.",
+      "source": "worker/mcp/year-tools.js; src/lib/assistant-data.ts stateYears(), countryYears(), reportChanges()",
+      "check": "health_center_years has the topics grants, insurance, care, opioid and report-changes, each for a health center, a state or the country."
+    },
+    {
+      "id": "C62",
+      "page": "/data/assistants/",
+      "text": "and which states have a rule on deliveries to contract pharmacies or on what a 340B pharmacy is paid.",
+      "source": "worker/mcp/tools.js find_laws (rule); src/lib/assistant-data.ts rulesFile()",
+      "check": "find_laws with rule delivery, payment, both or neither lists the states of the rules table."
     }
   ]
 }

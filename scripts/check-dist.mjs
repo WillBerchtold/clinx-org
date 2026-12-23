@@ -182,6 +182,18 @@ function checkDesignerDatabase(where, js) {
   if (!js.includes(DESIGNER_DATABASE)) fail(where, `the script names a database but not ${DESIGNER_DATABASE}`);
 }
 
+// Pharmacy Payments can remember which column is which when a person asks it to: one record, under this
+// name, in the browser's storage. Only the script of that one page may name the storage, and only to
+// read, write and remove that record.
+const PAYMENTS_PAGE = '/tools/pharmacy-payments/index.html';
+const PAYMENTS_RECORD = 'clinx-pharmacy-payments';
+function checkPaymentsRecord(where, js) {
+  if (!js.includes('localStorage')) return;
+  if (js.split('localStorage').length - 1 !== 1) fail(where, 'the script must name the browser storage in exactly one place');
+  if (js.split(PAYMENTS_RECORD).length - 1 !== 1) fail(where, `the script must name its one record, ${PAYMENTS_RECORD}, in exactly one place`);
+  for (const call of ['getItem', 'setItem', 'removeItem']) if (js.split(`${call}(`).length - 1 !== 1) fail(where, `the script must call ${call} in exactly one place`);
+}
+
 // The data a page gives search engines must be well-formed, must describe this page, and must name
 // only pages and files this site really has.
 function checkLabels(page, raw, listed) {
@@ -408,11 +420,14 @@ for (const file of files.filter((f) => f.endsWith('.js'))) {
   // The script that Schedule Designer's page loads, and no other page does, may name the one database.
   const users = scriptPages.get(name) ?? new Set();
   const isDesigner = users.size === 1 && users.has(STANDALONE_PAGE);
+  const isPayments = users.size === 1 && users.has(PAYMENTS_PAGE);
   for (const word of SCRIPT_WORDS) {
     if (word === 'indexedDB' && isDesigner) continue;
+    if (word === 'localStorage' && isPayments) continue;
     if (js.includes(word)) fail(name, `script uses ${word}`);
   }
   if (isDesigner) checkDesignerDatabase(name, js);
+  if (isPayments) checkPaymentsRecord(name, js);
   const calls = js.split('fetch(').length - 1;
   const isDemo = /\/_astro\/demo\.[^/]*\.js$/.test(name);
   if (calls > (isDemo ? 1 : 0)) fail(name, `script has ${calls} network call(s)`);

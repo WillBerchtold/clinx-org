@@ -2,12 +2,14 @@
 /**
  * The pick between the years of one state's report, and one plain sentence about the two reports. The
  * sentence says only what the two reports print: the earlier report has a scope column, the latest has
- * none, and the figures of one year are never carried into the other year's table. A state whose
+ * none, and the figures of one year are never carried into the other year's table. The note links to the page
+ * that reads the two years together. A state whose
  * dataset holds one year gets nothing.
  */
 import KBar from '../kit/KBar.astro';
 import KNoted from '../kit/KNoted.astro';
 import KPicker from '../kit/KPicker.astro';
+import { TWO_YEARS_PATH } from '../../lib/minnesota-pages';
 import { earlierReportViewFor, getDataset, type ReportYear } from '../../lib/data';
 
 interface Props {
@@ -34,7 +36,7 @@ const isEarlier = earlier !== null && current === earlier.year;
       </KBar>
       <Fragment slot="note">
         The two reports do not print the same columns, and they may not cover the same thing. The {earlier.year} report's table has a column, {quoted(earlier.earlier.entityTable.scope.heading)}, and marks{' '}
-        {scopes.map((w, i) => `${scopeCount(w)}${i === 0 ? ` of its ${earlier.entities.length} rows` : ''} ${quoted(w)}${i < scopes.length - 1 ? ' and ' : ''}`).join('')}. The {latestYear} report's table has no such column{isEarlier ? <>; <a href={years[0]!.path}>the {latestYear} page</a> quotes the paragraph the report prints above it</> : <>; its paragraph above the table is quoted below</>}. Each page shows only what its own report prints, and ClinX shows no change from one year to the other.{' '}
+        {scopes.map((w, i) => `${scopeCount(w)}${i === 0 ? ` of its ${earlier.entities.length} rows` : ''} ${quoted(w)}${i < scopes.length - 1 ? ' and ' : ''}`).join('')}. The {latestYear} report's table has no such column{isEarlier ? <>; <a href={years[0]!.path}>the {latestYear} page</a> quotes the paragraph the report prints above it</> : <>; its paragraph above the table is quoted below</>}. Each page shows only what its own report prints. <a href={TWO_YEARS_PATH}>{earlier.year} beside {latestYear}</a> is a page of its own.{' '}
       </Fragment>
     </KNoted>
   )

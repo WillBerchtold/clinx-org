@@ -101,7 +101,7 @@ describe('more on this health center', () => {
       expect(labels.includes('Peers')).toBe(latest);
       expect(labels.filter((l) => l === 'Care by year' || l === 'Record systems')).toHaveLength(2);
       expect(new Set(labels).size).toBe(labels.length);
-      expect(labels.length).toBeLessThanOrEqual(5);
+      expect(labels.length).toBeLessThanOrEqual(6);
     }
   });
   it('promises a row in the record systems list and no name, since six health centers named no system', () => {

@@ -17,9 +17,9 @@
     {
       "id": "C146",
       "page": "/methods/",
-      "text": "This page has ten parts. The first is the 340B dataset's methods file, drawn from METHODS.md in the dataset repository when the site is built; its words are the dataset's. The second says how ClinX adds up Ohio's workbooks, the third how it reads Indiana's report, the fourth what ClinX counts as a penalty in a reporting law, the fifth how it sorts states by two kinds of law, the sixth how it tells where a contract pharmacy is, the seventh how the health centers pages are made, the eighth how the AI tool labels are made, the ninth how the bills of the 119th Congress are counted, and the last how ClinX fetches public files.",
+      "text": "This page has twelve parts. The first is the 340B dataset's methods file, drawn from METHODS.md in the dataset repository when the site is built; its words are the dataset's. The second says how ClinX adds up Ohio's workbooks, the third how it reads Indiana's report, the fourth how it sets Minnesota's two years side by side, the fifth what ClinX counts as a penalty in a reporting law, the sixth how it sorts states by two kinds of law, the seventh how it tells where a contract pharmacy is, the eighth how the health centers pages are made, the ninth how the AI tool labels are made, the tenth how the bills of the 119th Congress are counted, the eleventh how Pharmacy Payments compares a claims file with Medicaid's public price, and the last how ClinX fetches public files.",
       "source": "src/pages/methods/index.astro (KDoc parts, file src/data/dataset/METHODS.md); src/data/dataset/METHODS.md",
-      "check": "The page's own order: the dataset's sections, #ohio, #indiana-report, #late-reports, #law-pairs, #pharmacy-reach, #health-centers, #ai-labels, #congress-119, #fetching."
+      "check": "The page's own order: the dataset's sections, #ohio, #indiana-report, #minnesota-two-years, #late-reports, #law-pairs, #pharmacy-reach, #health-centers, #ai-labels, #congress-119, #pharmacy-payments, #fetching."
     },
     {
       "id": "C2",
@@ -969,7 +969,7 @@
     {
       "id": "C138",
       "page": "/methods/",
-      "text": "The cost reports come from CMS's file of health center cost reports (Form CMS-224-14). ClinX keeps the reports of Rhode Island and Massachusetts health centers and the worksheet cells on a written list, each number as filed. The names of the people who sign a report are not kept, and no number is added to another. A report is tied to a health center in only two ways: its grant number field holds that health center's exact grant number, or a check written down with its reason ties it. That check needs the same Medicare number's other reports to hold the exact grant number, and the report's street number and ZIP code to match the health center's HRSA record. A report that fits neither way reads not_tied and counts toward no health center.",
+      "text": "The cost reports come from CMS's file of health center cost reports (Form CMS-224-14). For the health center records, ClinX keeps the reports of Rhode Island and Massachusetts and the worksheet cells on a written list, each number as filed. The cost per visit pages use a few cells of every report in the country. The names of the people who sign a report are not kept, and no number is added to another. A report is tied to a health center in only two ways: its grant number field holds that health center's exact grant number, or a check written down with its reason ties it. That check needs the same Medicare number's other reports to hold the exact grant number, and the report's street number and ZIP code to match the health center's HRSA record. A report that fits neither way reads not_tied and counts toward no health center.",
       "source": "src/lib/hc-medicare.ts (medicaidCounts, medicaidByState) and the Medicare and cost report build programs",
       "check": "How the health centers files are read and kept, as the build code and its data files do it."
     },
@@ -1588,6 +1588,125 @@
       "text": "H.R. 2290 has a page of its own, read from the bill's text and set beside the federal law it changes. One dated entry holds whether the bill is law. The start dates are worked out from it: from the day the bill became law, or, before that, from the day the Senate passed it, as the earliest they can be.",
       "source": "src/lib/act-2290.ts (actNow, when); src/data/act-2290/act.json (state)",
       "check": "tests/act-2290.test.ts reads the sentences and the dates in both states. A bill cannot become law before both chambers have passed it, so a rule counted from the Senate vote gives a day it cannot start before."
+    },
+    {
+      "id": "C232",
+      "page": "/methods/",
+      "text": "read six figures from each full Medicare cost report (Form CMS-224-14) in CMS's national file. The worksheet with the names of the people who prepared a report is never read. Figures for the country, a state or a size use reports that cover 350 to 380 days, and a group needs at least 10 of them. A report counts as above Medicare's rate only if its cost per visit is more than the base rate on the report's last day times the largest area factor in its state. ClinX divides each report's cost by its visits again and compares the answer with the figure filed. A test counts the main figures a second time.",
+      "source": "scripts/cost-reports.mjs; src/lib/hc-cost-visits.ts (YEAR_LONG, SMALLEST_GROUP, rateBeside); tests/hc-cost-visits.test.ts",
+      "check": "The script asks for named cells only, and a test refuses the worksheets that hold names. The six figures are all visits, their cost, the cost per visit, Medicare's medical and its mental health visits, and Medicare's payments."
+    },
+    {
+      "id": "C233",
+      "page": "/methods/",
+      "text": "2023 beside 2024 rests on two kinds of figures. The 2024 page and the 2023 page hold the amounts of named entities. The 119 other figures, such as payments by kind of entity, were copied from the two PDFs into one file, each with its table and page, and the tables were then read again from pictures of the pages.",
+      "source": "src/lib/minnesota-two-years.ts; src/data/minnesota-two-years/printed.csv; src/data/dataset/line_items.csv, the rows of mn-2023-* and mn-2024-*",
+      "check": "printed.csv has 119 rows (tests/minnesota-two-years.test.ts), each with its table and page: Tables 1 and 2 of the first report (pages 14 and 19), and Tables 1, 3 and 4 and Figure 2 of the second (pages 13, 20, 21 and 18). Five are from sentences on pages 13 and 23 of the second."
+    },
+    {
+      "id": "C234",
+      "page": "/methods/",
+      "text": "Who is in both years. An entity is in both when the two reports print the same name, kind and city, or when the names differ only in punctuation. 15 of the 26 names on each list match. North Memorial in Robbinsdale is a judgment, because its name lost the word “Hospital”. Two names in Hibbing were not joined, because neither report says that they are the same.",
+      "source": "src/data/dataset/METHODS.md, \"How the two Minnesota reports were matched\"; src/data/dataset/filings.csv",
+      "check": "The dataset gives one entity_id to a matched pair. The test counts 15 ids with a row in both years."
+    },
+    {
+      "id": "C235",
+      "page": "/methods/",
+      "text": "What is worked out. ClinX adds, subtracts and divides printed figures, and says so beside the result. It gives no change for a single entity in the searchable table, because the first report marks most of its entities as counting only pharmacy drugs. Sums of named entities are set beside the state's total before missing payments were added, since the entities' own figures leave those payments out as well.",
+      "source": "src/lib/minnesota-two-years.ts; src/data/minnesota-two-years/printed.csv; src/data/dataset/line_items.csv, the rows of mn-2023-* and mn-2024-*",
+      "check": "21 of the 26 rows of the first report are marked Dispensed Only. The second report, page 42, says its named figures are not adjusted for estimated missing reimbursements."
+    },
+    {
+      "id": "C236",
+      "page": "/methods/",
+      "text": "What the drugs cost. Part 5 of the dataset's words says that Minnesota's tables print no acquisition cost. That holds for the tables the dataset copies. Table 2 of the first report and Table 3 of the second print it for the state and for groups.",
+      "source": "src/data/dataset/METHODS.md, section 5; Minnesota 340B Covered Entity Report, 25 November 2024, Table 2, page 19; 340B Covered Entity Report, 2025, 27 February 2026, Table 3, page 20",
+      "check": "The dataset copies Appendix Tables 5 and 6 of the first report and 6.1 and 6.2 of the second. The drug_cost rows of src/data/minnesota-two-years/printed.csv are from Tables 2 and 3."
+    },
+    {
+      "id": "C237",
+      "page": "/methods/",
+      "text": "use Table 9D of the same workbooks, which has what each health center charged and collected in the year, by who paid. HRSA withholds the whole table for about half of the health centers. A withheld table is in no figure, and ClinX does not estimate it.",
+      "source": "src/lib/hc-payers.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 9D)",
+      "check": "693 of the 1,356 reports of 2025, 51%. tests/hc-payers.test.ts counts the figures a second time from the center files."
+    },
+    {
+      "id": "C238",
+      "page": "/methods/",
+      "text": "The middle is the median of those figures, and it is given only for 10 or more health centers. Dollars are added up for the whole published group of a year, and for the health centers published in every year from 2022. Changes are worked out at those same health centers. Dollars for each Medicaid patient divide line 3 by the Medicaid patients of Table 4. A line whose title changes, or a table withheld in part, stops the build.",
+      "source": "src/lib/hc-payers.ts (the rules at its head)",
+      "check": "The tests go through every state, year and payer."
+    },
+    {
+      "id": "C239",
+      "page": "/methods/",
+      "text": "The public price beside them is NADAC, which Medicaid publishes at data.medicaid.gov .",
+      "source": "https://www.medicaid.gov/medicaid/nadac; https://data.medicaid.gov (NADAC (National Average Drug Acquisition Cost) 2026)",
+      "check": "The catalog lists the file, with the U.S. government's public domain label as its license."
+    },
+    {
+      "id": "C240",
+      "page": "/methods/",
+      "text": "ClinX holds a copy with the drug's code, name and unit and its price on each of 51 weekly lists, 7 January 2026 to 23 December 2026. It was made from one file of 1,539,703 rows. No price in the copy is rounded or changed.",
+      "source": "src/data/nadac/about.json, written by scripts/nadac-prices.mjs from Medicaid's file",
+      "check": "tests/pharmacy-payments/prices.test.ts counts the lists and codes in the copy and compares 115 of Medicaid's own rows with it to the last digit; a separate program compared every row of the file with the copy."
+    },
+    {
+      "id": "C241",
+      "page": "/methods/",
+      "text": "A claim's public price is the price for one unit, on the list in force on the fill date, times the quantity filled.",
+      "source": "src/data/nadac/about.json; src/scripts/pharmacy-payments/engine/compare.ts",
+      "check": "tests/pharmacy-payments/second.ts works it out a second time from Medicaid's own rows."
+    },
+    {
+      "id": "C242",
+      "page": "/methods/",
+      "text": "A claim filled after the newest list is compared with the newest list, and the page counts such claims. A claim filled before the first list has no public price.",
+      "source": "src/data/nadac/about.json; src/scripts/pharmacy-payments/engine/compare.ts",
+      "check": "tests/pharmacy-payments/rows.test.ts, 'sets a claim beside the price in force on its day'. A list is in force for seven days, so the count starts a week after the newest."
+    },
+    {
+      "id": "C243",
+      "page": "/methods/",
+      "text": "The patient's part is added when the person says the paid column leaves it out, and a fee is added back when the person says it was taken out.",
+      "source": "src/scripts/pharmacy-payments/engine/compare.ts (whole)",
+      "check": "tests/pharmacy-payments/compare.test.ts: the same claims written before and after the fee give the same totals."
+    },
+    {
+      "id": "C244",
+      "page": "/methods/",
+      "text": "The comparison with the public price adds up both sides over the same claims before it divides.",
+      "source": "src/scripts/pharmacy-payments/engine/compare.ts (pricedPaid, publicValue); format.ts (against)",
+      "check": "Both sums take only claims that have a public price."
+    },
+    {
+      "id": "C245",
+      "page": "/methods/",
+      "text": "A drug stands apart between two pharmacies, or two payers, when each side has at least 5 claims and one side was paid at least 5% more for a unit. The dollars beside it are that difference times the units of the side paid less.",
+      "source": "src/scripts/pharmacy-payments/engine/compare.ts (FEW, APART, pairs)",
+      "check": "The second calculation in tests/pharmacy-payments/ finds the same drugs in the same order with the same dollars."
+    },
+    {
+      "id": "C246",
+      "page": "/methods/",
+      "text": "The page lists the pharmacies and payers it will name before it compares, so the person can look for a name that is not one. One with fewer than 5 claims is added up with the others like it and not named.",
+      "source": "src/scripts/pharmacy-payments/engine/compare.ts (isNamed, namesIn); src/scripts/pharmacy-payments/report.ts (named)",
+      "check": "tests/pharmacy-payments/names.test.ts: every pharmacy and payer named in the saved tables is in the list, and the line of small groups brings the lines to the whole."
+    },
+    {
+      "id": "C247",
+      "page": "/methods/",
+      "text": "A column of pharmacies or payers that is filled on 10 rows or more gets no table when it has more than 5 different values and more than one for every three rows, because a column of people looks like that.",
+      "source": "src/scripts/pharmacy-payments/engine/compare.ts (tooMixed)",
+      "check": "tests/pharmacy-payments/rows.test.ts, 'makes no table of a pharmacy or payer column with mostly different values, also in a small file'. Under ten rows the rule is not used: there, at most one name can have 5 claims."
+    },
+    {
+      "id": "C248",
+      "page": "/methods/",
+      "text": "A drug's name comes from Medicaid's list, by its code. A code the list does not hold is shown alone.",
+      "source": "src/scripts/pharmacy-payments/engine/compare.ts; src/data/nadac/prices.js",
+      "check": "tests/pharmacy-payments/names.test.ts, the files with invented names in the drug name column."
     }
   ]
 }

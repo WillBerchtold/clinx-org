@@ -11,6 +11,7 @@ import { filingPath, latestYears } from './pages.js';
 import { InputError, LIMIT, SITE, clip, countOf, dayOf, echo, fitRows, freeText, holds, idOf, leftOutForSize, oneOf, said, tally, text, wholeNumber, words, yearOf, yesNo } from './inputs.js';
 import { HEALTH_CENTER_TOOLS, aboutHealthCenters } from './health-center-tools.js';
 import { MEDICARE_TOOLS, aboutMedicare } from './medicare-tools.js';
+import { RULES, aboutPageTables, reachOf, rulesOf, sectionsOf, statesWithRule } from './page-tables.js';
 
 // The helpers that check an input live in src/inputs.js; the class is passed on from here for the files that take it from this one.
 export { InputError };
@@ -35,20 +36,29 @@ const noted = (leftOut, note) => (leftOut ? `${leftOut} ${note}` : note);
 
 const PLACES = new Set('AK AL AR AZ CA CO CT DE FL GA HI IA ID IL IN KS KY LA MA MD ME MI MN MO MS MT NC ND NE NH NJ NM NV NY OH OK OR PA RI SC SD TN TX UT VA VT WA WI WV WY US'.split(' '));
 
-/** True for a code the tables use for a place: a state, US for Congress, FED for federal agencies. */
+// The laws and bills tables have no rows for these. The tables of rules and of contract pharmacies do for some.
+const DISTRICT_AND_TERRITORIES = new Set(['DC', 'PR', 'VI', 'GU', 'MP', 'AS']);
+
+/** True for the codes a host may count as a place: a state, US for Congress, FED for federal agencies. */
 export const isPlace = (code) => PLACES.has(code) || code === AGENCIES;
 
-/** The place asked for. Tools about bills and laws do not take FED; the calendar and the overview do. */
-function stateOf(args, { agencies = false } = {}) {
+/**
+ * The place asked for. Tools about bills and laws do not take FED; the calendar and the overview do.
+ * The overview and a question about a rule also take DC and the territories.
+ */
+function stateOf(args, { agencies = false, wider = false } = {}) {
   if (args.state === undefined || args.state === '') return undefined;
   const code = typeof args.state === 'string' ? args.state.trim().toUpperCase() : '';
   if (code === AGENCIES) {
     if (agencies) return code;
     throw new InputError('FED is federal agencies, which publish rules and notices, not bills or laws: use find_notices, or calendar with state FED');
   }
-  if (!PLACES.has(code)) throw new InputError(`state must be the two-letter code of one of the fifty states, such as RI, or US for Congress${agencies ? ', or FED for federal agencies' : ''}`);
+  if (wider && DISTRICT_AND_TERRITORIES.has(code)) return code;
+  if (!PLACES.has(code)) throw new InputError(`state must be the two-letter code of one of the fifty states, such as RI, ${wider ? 'or of DC or a territory, ' : ''}or US for Congress${agencies ? ', or FED for federal agencies' : ''}`);
   return code;
 }
+
+const healthCentersIn = (state) => `For health centers in ${state} use find_health_centers, health_center_years and shortage_area_changes with state ${state}. They are separate sets, read from HRSA's files.`;
 
 // Each session numbers its bills from 1 again, so a bill's number is said with its session.
 const briefBill = (bill) => said({
@@ -281,20 +291,20 @@ export const TOOLS = [
   {
     name: 'get_bill',
     title: 'One 340B bill in full',
-    description: 'Everything the table holds about one bill, by its bill_id from find_bills: sponsor, stage, latest step in the legislature\'s own words, the passage that names 340B, links to the official page and text, and its dated steps.',
+    description: 'Everything the table holds about one bill, by its bill_id from find_bills: sponsor, stage, latest step in the legislature\'s own words, the passage that names 340B, links to the official page and text, and its dated steps. For H.R. 2290 of the 119th Congress (us-119-hr2290) also what it says for 340B clinics and health centers, section by section, and when each part would start.',
     inputSchema: { type: 'object', additionalProperties: false, required: ['bill_id'], properties: { bill_id: { type: 'string', description: 'For example ri-2025-h5634 or us-119-hr4581.' } } },
-    run(t, args) {
+    async run(t, args) {
       if (typeof args.bill_id !== 'string' || !args.bill_id) throw new InputError('bill_id is required; find_bills returns it');
       const bill = t.bills.find((b) => b.bill_id === args.bill_id.toLowerCase());
       if (!bill) throw new InputError(`no bill with the id ${echo(args.bill_id)}; use find_bills to look one up`);
       const steps = t.events.filter((e) => e.bill_id === bill.bill_id).map(briefEvent);
-      return { bill: { ...bill, clinx_page: `${SITE}/bills/${place(bill.jurisdiction)}/` }, dated_steps: steps, retrieved: t.billsRetrieved, note: CAUTION };
+      return { bill: { ...bill, clinx_page: `${SITE}/bills/${place(bill.jurisdiction)}/` }, dated_steps: steps, ...await sectionsOf(t, bill.bill_id), retrieved: t.billsRetrieved, note: CAUTION };
     },
   },
   {
     name: 'find_laws',
     title: 'Find state 340B laws',
-    description: 'Search the state laws on the books that name the 340B program (not bills: laws already passed). Filter by state, kind, or words in the citation, title and summary.',
+    description: 'Search the state laws on the books that name the 340B program (not bills: laws already passed). Filter by state, kind, or words in the citation, title and summary. With rule it answers by state instead: which states have a rule on delivering 340B drugs to contract pharmacies, on what a 340B pharmacy is paid, both or neither, since when, which rules end and which are under a court order.',
     inputSchema: {
       type: 'object',
       additionalProperties: false,
@@ -302,11 +312,17 @@ export const TOOLS = [
         state: STATE,
         kind: { type: 'string', description: 'What the law does, for example contract-pharmacy, payer-nondiscrimination or reporting. about_the_data lists the kinds.' },
         text: { type: 'string', description: 'Words to look for in the citation, title and summary.' },
+        rule: { type: 'string', enum: RULES, description: 'All states with a delivery rule, a payment rule, both or neither. Goes with state, not with kind, text or limit.' },
         limit: LIMIT,
       },
     },
-    run(t, args) {
-      const state = stateOf(args);
+    async run(t, args) {
+      const rule = oneOf(args, 'rule', RULES);
+      const state = stateOf(args, { wider: rule !== undefined });
+      if (rule) {
+        if (['kind', 'text', 'limit'].some((name) => args[name] !== undefined && args[name] !== '')) throw new InputError('rule answers by state: give it alone or with state, without kind, text or limit');
+        return { ...await statesWithRule(t, rule, state), note: CAUTION };
+      }
       const kinds = t.lawKinds.map((k) => k.kind);
       const kind = oneOf(args, 'kind', kinds.length ? kinds : KINDS);
       const needles = words(args);
@@ -315,7 +331,7 @@ export const TOOLS = [
         .filter((l) => holds(text(`${l.citation} ${l.title} ${l.summary} ${l.act} ${l.bill}`), needles))
         .sort((a, b) => a.state.localeCompare(b.state) || (b.effective_date || '').localeCompare(a.effective_date || ''));
       const asked = clip(found, args.limit).map(briefLaw);
-      return fitRows(asked, (laws) => ({ matched: found.length, laws, dataset_version: t.lawsVersion, note: noted(leftOutForSize(laws, asked, found.length, 'state, kind or text'), CAUTION) }));
+      return fitRows(asked, (laws) => ({ matched: found.length, laws, ...(found.length === 0 ? { nothing_listed: 'ClinX\'s laws table holds no law that fits. That is not proof that there is none.' } : {}), dataset_version: t.lawsVersion, note: noted(leftOutForSize(laws, asked, found.length, 'state, kind or text'), CAUTION) }));
     },
   },
   {
@@ -613,11 +629,21 @@ export const TOOLS = [
   {
     name: 'state_overview',
     title: '340B in one place',
-    description: 'A short picture of 340B law and legislation in one state (or US for Congress): how many laws are on the books and of what kind, how many bills name 340B and how far they have gone, which group of reporting states it is in (what the public can see of its 340B reports) and how many filed reports ClinX holds for it, and the next dates on the calendar, with links to the pages that hold the detail. With FED it gives the federal agencies instead: how many rules and notices name 340B, which are open for comment, and the next federal dates.',
+    description: 'A short picture of 340B law and legislation in one state, DC or a territory (or US for Congress): how many laws are on the books and of what kind, whether they hold a rule on delivery to contract pharmacies and on what a 340B pharmacy is paid and since when, where the contract pharmacies its sites use are, how many bills name 340B and how far they have gone, which group of reporting states it is in (what the public can see of its 340B reports) and how many filed reports ClinX holds for it, and the next dates on the calendar, with links to the pages that hold the detail. With FED it gives the federal agencies instead: how many rules and notices name 340B, which are open for comment, and the next federal dates.',
     inputSchema: { type: 'object', additionalProperties: false, required: ['state'], properties: { state: PLACE } },
-    run(t, args) {
-      const state = stateOf(args, { agencies: true });
+    async run(t, args) {
+      const state = stateOf(args, { agencies: true, wider: true });
       if (!state) throw new InputError('state is required: a two-letter code such as RI, US for Congress, or FED for federal agencies');
+      if (DISTRICT_AND_TERRITORIES.has(state)) {
+        const [rules, reach] = await Promise.all([rulesOf(t, state), reachOf(t, state)]);
+        return {
+          place: state,
+          delivery_and_payment_rules: rules,
+          where_contract_pharmacies_are: reach,
+          health_centers: healthCentersIn(state),
+          note: `ClinX's tables of laws, bills and filed reports have no rows for ${state}. That is not proof that it has no 340B law. ${CAUTION}`,
+        };
+      }
       const count = (rows, key) => rows.reduce((all, row) => { for (const k of [].concat(key(row))) all[k] = (all[k] ?? 0) + 1; return all; }, {});
       const coming = t.events.filter((e) => e.jurisdiction === state && e.day >= t.today).sort((a, b) => a.day.localeCompare(b.day));
       if (state === AGENCIES) {
@@ -641,10 +667,13 @@ export const TOOLS = [
       // Reports filed with the state, and which group of reporting states it is in. Congress has neither.
       const filed = state === 'US' ? undefined : t.filings ? t.filings.filings.filter((f) => f.state === state) : null;
       const reportingHere = state === 'US' ? undefined : reportingOf(t, state);
+      // The rules on delivery and payment, and where contract pharmacies are, are a state's too.
+      const [rules, reach] = state === 'US' ? [] : await Promise.all([rulesOf(t, state), reachOf(t, state)]);
       const scorecard = reportingHere?.entry.scorecard_url ?? (filed?.length ? `${SITE}/scorecard/${place(state)}/` : undefined);
       return {
         place: state,
         laws: { count: laws.length, by_kind: count(laws, (l) => l.kinds), list: laws.map((l) => ({ law_id: l.law_id, citation: l.citation, kinds: l.kinds })) },
+        ...(state === 'US' ? {} : { delivery_and_payment_rules: rules, where_contract_pharmacies_are: reach }),
         bills: {
           count: bills.length,
           by_stage: count(bills, (b) => stageGroup(b.stage)),
@@ -676,7 +705,7 @@ export const TOOLS = [
             },
         }),
         coming_up: coming.slice(0, 5).map(briefEvent),
-        ...(state === 'US' ? {} : { health_centers: `For health centers in ${state} use find_health_centers and shortage_area_changes with state ${state}. They are separate sets, read from HRSA's files.` }),
+        ...(state === 'US' ? {} : { health_centers: healthCentersIn(state) }),
         pages: {
           ...(laws.length ? { laws: `${SITE}/laws/${place(state)}/` } : {}),
           ...(bills.length ? { bills: `${SITE}/bills/${place(state)}/` } : {}),
@@ -699,7 +728,7 @@ export const TOOLS = [
     inputSchema: { type: 'object', additionalProperties: false },
     async run(t) {
       return {
-        what: 'Open data from ClinX (clinx.org), a platform of tools for clinics, in two groups. The 340B tables: state laws on the books that name the federal 340B drug pricing program, bills in Congress and the state legislatures that name it, rules and notices federal agencies have published in the Federal Register that name it, a calendar of the bills\' dated steps, session days, report due days and the notices\' dates, the reports that covered entities and states have filed about 340B, and the list of states whose law requires 340B reports. The health center sets (see health_centers below): what each health center reported to HRSA, HRSA\'s funding opportunities and their dates, and HRSA\'s shortage designations and health center sites; and how Medicare and Medicaid pay health centers (see medicare_and_medicaid below).',
+        what: 'Open data from ClinX (clinx.org), a platform of tools for clinics, in two groups. The 340B tables: state laws on the books that name the federal 340B drug pricing program, bills in Congress and the state legislatures that name it, rules and notices federal agencies have published in the Federal Register that name it, a calendar of the bills\' dated steps, session days, report due days and the notices\' dates, the reports that covered entities and states have filed about 340B, the list of states whose law requires 340B reports, each state\'s rules on delivery and payment, and where contract pharmacies are. The health center sets (see health_centers below): what each health center reported to HRSA, year by year, HRSA\'s funding opportunities and their dates, and HRSA\'s shortage designations and health center sites; and how Medicare and Medicaid pay health centers (see medicare_and_medicaid below).',
         counts: { laws: t.laws.length, bills: t.bills.length, notices: t.notices.length, calendar_dates: t.events.length },
         up_to_date_as_of: {
           laws: `dataset version ${t.lawsVersion}`,
@@ -731,6 +760,7 @@ export const TOOLS = [
             groups: t.reporting.groups.map((g) => ({ id: g.id, label: g.label, states: t.reporting.states.filter((s) => s.group === g.id).length })),
           }
           : { unavailable: REPORTING_UNREAD },
+        ...await aboutPageTables(t),
         health_centers: await aboutHealthCenters(t),
         medicare_and_medicaid: await aboutMedicare(t),
         today: t.today,

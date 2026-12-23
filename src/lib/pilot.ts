@@ -70,6 +70,53 @@ export const SELECTED_DRUGS: readonly { year: number; drugs: readonly SelectedDr
   },
 ];
 
+/** The days the notice counts, all calendar days: its sections VIII.B.1, C.3 and C.4, and the notice a plan gives before it starts. */
+export const CLOCKS = {
+  /** Before a plan starts, for covered entities to hear of it. */
+  notice: 90,
+  /** The least time from the day a drug is dispensed to send the claim data. */
+  claim: 45,
+  /** For the maker to pay the rebate or deny it, once the data is complete. */
+  pay: 10,
+  /** Before the start day, for packages dispensed and not yet replenished. */
+  grace: 15,
+} as const;
+
+/**
+ * Where the pilot stood on the day it was last checked, for the page of the Rebate Cash tool. It is copied by
+ * hand and goes out of date: check it again when HRSA approves or ends a plan, or a court rules, and change
+ * `checked` with it. HRSA's own list of approved plans could not be read (its site refused the request), so the
+ * makers and drugs are as the hospitals' association, a law firm and the community health centers' association
+ * give them, and the three agree.
+ */
+export const PILOT_STATUS = {
+  checked: '2026-12-22',
+  approved: '2026-10-01',
+  /**
+   * Each maker with an approved plan, and its drugs under the names SELECTED_DRUGS gives them. `including` is a
+   * form of a drug that the plan's sources name and that list does not; it is no drug of its own in a count.
+   */
+  plans: [
+    { maker: 'AbbVie', drugs: ['Imbruvica', 'Linzess', 'Vraylar'] },
+    { maker: 'Amgen', drugs: ['Enbrel', 'Otezla'], including: { drug: 'Otezla', form: 'Otezla XR' } },
+    { maker: 'Astellas', drugs: ['Xtandi'] },
+    { maker: 'AstraZeneca', drugs: ['Farxiga'] },
+    { maker: 'Boehringer Ingelheim', drugs: ['Jardiance', 'Ofev', 'Tradjenta'] },
+    { maker: 'Bristol Myers Squibb', drugs: ['Eliquis', 'Pomalyst'] },
+    { maker: 'GSK', drugs: ['Breo Ellipta', 'Trelegy Ellipta'] },
+    { maker: 'Merck', drugs: ['Januvia', 'Janumet, Janumet XR'] },
+    { maker: 'Pfizer', drugs: ['Ibrance'] },
+    { maker: 'Teva', drugs: ['Austedo, Austedo XR'] },
+  ],
+  /** The hospitals' case against this pilot: the federal court in Maine refused, and in the appeals court the hospitals asked and the government answered. */
+  court: { refused: '2026-12-04', asked: '2026-12-18', answered: '2026-12-21' },
+  sources: {
+    plans: { label: 'American Hospital Association, the ten makers', href: 'https://www.aha.org/news/headline/2026-10-01-hrsa-approves-10-drug-companies-participation-340b-rebate-model-pilot-program' },
+    drugs: { label: 'National Association of Community Health Centers, the drugs', href: 'https://www.nachc.org/policy-advocacy/policy-priorities/340b-drug-pricing-program/340b-rebate-model-pilot-program/' },
+    court: { label: 'Georgetown University, the court papers', href: 'https://litigationtracker.law.georgetown.edu/litigation/american-hospital-association-et-al-v-kennedy-et-al-aha-ii/' },
+  },
+} as const;
+
 /** The claim fields a plan may ask a covered entity for, as the notice's table prints them. */
 export const CLAIM_FIELDS = {
   pharmacy: ['Date of Service', 'Date Prescribed', 'Rx number', 'Fill number', 'NDC-11', 'Quantity Dispensed', 'Prescriber ID', 'Service Provider ID', '340B ID', 'RX BIN', 'RX PCN'],

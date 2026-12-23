@@ -30,8 +30,8 @@ export interface AssistantToolGroup {
 /** One line for a reader, by the lookup's name. */
 export const TOOL_LINES: Readonly<Record<string, string>> = {
   find_bills: 'Bills in Congress and the state legislatures that name 340B, by state, by how far they have gone, or by words in the title.',
-  get_bill: 'One bill: its sponsor, how far it has gone, each dated step and the passage that names 340B.',
-  find_laws: 'State laws on the books that name 340B, by state or by what the law does, such as contract pharmacy or reporting.',
+  get_bill: 'One bill: its sponsor, how far it has gone, each dated step and the passage that names 340B. For H.R. 2290, also what each part would do and when it starts.',
+  find_laws: 'State laws on the books that name 340B, by state or by what the law does, and which states have a rule on deliveries to contract pharmacies or on what a 340B pharmacy is paid.',
   get_law: 'One law: who it binds, what it limits, how it is enforced, its dates and the link to the official text.',
   find_notices: 'Federal rules, proposed rules and notices since January 2025 that name 340B, and which of them are open for comment.',
   get_notice: 'One rule or notice: the agency, what it does about 340B, the days it sets and its Federal Register page.',
@@ -39,9 +39,10 @@ export const TOOL_LINES: Readonly<Record<string, string>> = {
   reporting_states: 'Eleven of the 13 states whose law requires 340B reports, grouped by what the public can see of them. California and Virginia are left out, because neither law has the reports posted.',
   find_filings: 'The reports that covered entities and states have filed, by state, year, name or 340B ID.',
   get_filing: 'One filed report, line by line as filed, with the official file it was read from.',
-  state_overview: 'The laws, bills, filed reports and next dates for one state, for Congress or for the federal agencies.',
+  state_overview: 'The laws, bills, filed reports and next dates for one state, for Congress or for the federal agencies. For a state, also its delivery and payment rules, and where its sites’ contract pharmacies are.',
   find_health_centers: 'The health centers whose yearly reports to HRSA are held, by state, name, city or year, in the order of their names.',
-  get_health_center_report: 'One health center’s report for a year, one table at a time, each value as HRSA published it apart from small patient counts and typed text.',
+  get_health_center_report: 'One health center’s report for a year, one table at a time, each value as HRSA published it apart from small patient counts and typed text. Lines that changed meaning are marked.',
+  health_center_years: 'Grants, patients by insurance, dental, school and prenatal care, and opioid medication by year, for one health center, a state or the country, and the lines of the report that changed meaning.',
   find_funding_opportunities: 'HRSA’s funding opportunities on Grants.gov, forecast and posted, with each due date as published.',
   health_center_calendar: 'The days a funding notice is expected, applications are due and awards are expected, and the Federal Register dates for the Health Center Program.',
   shortage_area_changes: 'Shortage designations and health center sites in a state: the counts, what changed in the last 365 days, and designations proposed for withdrawal.',

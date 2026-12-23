@@ -1,0 +1,433 @@
+---
+/**
+ * What health centers charged and collected, by who paid. Page type: report (STANDARD.md): the finding, a map to each
+ * state's page, the payers in the latest year, the same health centers since 2022, what Medicaid's and patients'
+ * dollars are made of, money for each Medicaid patient, each state with enough published, who is missing, what the
+ * figures cannot say, how they were counted, and the files. A health center's own years are on its state's page ([st]).
+ * Every figure comes from src/lib/hc-payers.ts, which stops the build when a finding below no longer holds.
+ */
+import KPage from '../../../components/kit/KPage.astro';
+import KHead from '../../../components/kit/KHead.astro';
+import KActions from '../../../components/kit/KActions.astro';
+import KSection from '../../../components/kit/KSection.astro';
+import KSplit from '../../../components/kit/KSplit.astro';
+import KNoted from '../../../components/kit/KNoted.astro';
+import KAtlasMap from '../../../components/kit/KAtlasMap.astro';
+import KMultiples from '../../../components/kit/KMultiples.astro';
+import KTable from '../../../components/kit/KTable.astro';
+import KMore from '../../../components/kit/KMore.astro';
+import KDownloads from '../../../components/kit/KDownloads.astro';
+import KSideNav from '../../../components/kit/KSideNav.astro';
+import { atlasMapSvg } from '../../../lib/atlas-map';
+import { count, type Source } from '../../../lib/kit';
+import { bigDollars } from '../../../lib/hc-grants';
+import { INSURANCE_PATH } from '../../../lib/hc-insurance';
+import {
+  COMPARED,
+  ENOUGH,
+  PAYERS,
+  PAYERS_DATA,
+  PAYERS_FILES,
+  PAYERS_NAME,
+  PAYERS_PATH,
+  SINCE,
+  TOO_FEW,
+  cents,
+  centsIn,
+  checkFindings,
+  columnTitles,
+  comparedStates,
+  countryMiddle,
+  covidLineYears,
+  forOne,
+  lastYear,
+  medicaidDollar,
+  middleIn,
+  moneyOf,
+  pagedStates,
+  patientDollar,
+  payerOf,
+  payersCenters,
+  payersDay,
+  payersFile,
+  payersStatePath,
+  payersStates,
+  percent,
+  perDollar,
+  perMedicaidPatient,
+  publishedIn,
+  reportsIn,
+  sameCenters,
+  sameLine,
+  sideBySide,
+  sinceWithheld,
+  sinceYears,
+  tableOf,
+  titles,
+  withoutEarlier,
+  yearCounts,
+  type PayerId,
+} from '../../../lib/hc-payers';
+import { sizeOf } from '../../../lib/hc-hub';
+import { RECORDS_PATH, recordsSource } from '../../../lib/hc-records';
+import { REPORT_CHANGES_PATH } from '../../../lib/hc-report-changes';
+import { hcNeighbors } from '../../../lib/hc-neighbors';
+import { HC_HOME, HC_NAME } from '../../../lib/site';
+import { TERRITORIES } from '../../../lib/state-map';
+
+checkFindings();
+const to = lastYear();
+const since = sinceYears();
+const day = payersDay();
+const centers = payersCenters();
+const same = sameCenters();
+const states = payersStates();
+const paged = pagedStates();
+const compared = comparedStates();
+const books = recordsSource().workbooks;
+const file = (name: string, label: string): Source => ({ href: `${PAYERS_DATA}${name}`, label: `${label} (${name})`, date: `copied ${day}` });
+const payerFile = file('by-payer.csv', 'Reports to HRSA, by who paid');
+const publishedFile = file('who-is-published.csv', 'Reports to HRSA, tables published and withheld');
+const statesFile = file('states.csv', 'Reports to HRSA, by state');
+const centersFile = file('centers.csv', 'Reports to HRSA, by health center');
+const MANUAL = 'https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201';
+
+const RATE_LAW = 'https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396a.htm';
+
+const years = yearCounts();
+const latest = years[years.length - 1]!;
+const sinceCount = years.find((y) => y.year === SINCE)!;
+const at = (id: PayerId): ReturnType<typeof countryMiddle> => countryMiddle(to, id);
+const over = centers.filter((c) => (perDollar(tableOf(c, to)?.by.medicaid) ?? 0) > 1).length;
+const now = patientDollar('published', to);
+// Where Medicaid's middle was between the first year and the last: checkFindings() holds it to a fall and a return.
+const dip = sameLine('medicaid').years.find((y) => y.year === 2023)!;
+const off = (amount: number, d = now): number => amount / d.charged;
+
+const TITLE = `In ${to}, the middle health center with published figures collected ${cents(at('medicaid').middle)} of each dollar it charged Medicaid, and ${centsIn(at('patients').middle)} of each it charged patients`;
+const lead = {
+  main: {
+    figure: cents(at('medicaid').middle),
+    say: `of each dollar charged to Medicaid came in at the middle one of ${count(at('medicaid').n)} health centers: half collected more and half less. It was ${cents(at('medicare').middle)} for Medicare, ${centsIn(at('private').middle)} for private insurance and ${centsIn(at('patients').middle)} for patients themselves. A charge is a health center’s own list price. It is not what a visit costs, or what an insurer agreed to pay.`,
+    source: payerFile,
+    calculated: true,
+  },
+  rest: [
+    { figure: count(over), say: `of those ${count(at('medicaid').n)} were paid more by Medicaid than their own list prices came to. That is how the payment works, not overcharging: Medicaid can owe a set rate for each visit, whatever the price list says. And money for earlier years counts in the year it arrives.`, source: centersFile, calculated: true },
+    { figure: cents(off(now.sliding)), say: `of each dollar charged to patients was taken off as a sliding fee discount, set by income and family size. ${centsIn(off(now.badDebt))} cents were written off as bad debt. This adds up the dollars of all ${count(latest.published)}.`, source: payerFile, calculated: true },
+    { figure: '2 cents or less', say: `is how far each of the four middles moved from ${SINCE} to ${to}, at the health centers whose figures were published every time. Medicaid’s went down to ${cents(dip.middle)} in ${dip.year} and came back.`, source: payerFile, calculated: true },
+  ],
+};
+
+// The map: every place with a published table in any year opens its own page.
+const onMap = new Map(paged.map((s) => [s.code, s]));
+const inWords = (code: string): string => {
+  const s = onMap.get(code)!;
+  return `${count(publishedIn(s.centers, to))} of ${count(reportsIn(s.centers, to))} published for ${to}`;
+};
+const mapSvg = atlasMapSvg({
+  id: 'payers-map',
+  title: 'States and territories with a page of charges and payments',
+  desc: 'A map of the 50 states and the District of Columbia, with a row of territories under it. Each one with a published figure opens a page that lists its health centers. The table by state further down has links to the states with enough of them for a middle.',
+  territories: true,
+  tile: (place) => (onMap.has(place.code) ? { tone: 'has', href: payersStatePath(place.code), label: inWords(place.code), card: true } : { tone: 'none' }),
+});
+const mapCards = paged.map((s) => ({ code: s.code, name: s.name, note: `${inWords(s.code)}.` }));
+
+const payerRows = PAYERS.map((p) => {
+  const m = at(p.id);
+  return { what: p.name, middle: forOne(m.middle), half: `${forOne(m.low)} to ${forOne(m.high)}`, n: count(m.n) };
+});
+const allMoney = moneyOf('published', to, 'all');
+const moneyRows = PAYERS.map((p) => {
+  const m = moneyOf('published', to, p.id);
+  return { what: p.name, charged: bigDollars(m.charged), collected: bigDollars(m.collected), share: percent(m.collected / allMoney.collected) };
+});
+const medicaidShare = percent(moneyOf('published', to, 'medicaid').collected / allMoney.collected);
+
+const yearColumns = since.map((y) => ({ key: `y${y}`, label: String(y) }));
+const sameLines = [...COMPARED, 'all' as const].map((id) => sameLine(id));
+const charts = sameLines.slice(0, COMPARED.length).map((l) => {
+  const cell = l.years.map((y) => centsIn(y.middle));
+  return {
+    name: payerOf(l.id).name,
+    values: cell,
+    peak: `${Math.max(...cell)} cents`,
+    note: `${cell[0]} cents in ${since[0]}, ${cell[cell.length - 1]} in ${to}`,
+    alt: `${payerOf(l.id).name}, collected at the middle health center for each dollar charged: ${l.years.map((y, i) => `${cell[i]} cents in ${y.year}`).join(', ')}.`,
+  };
+});
+const sameRows = sameLines.map((l) => ({ what: { text: payerOf(l.id).name, sub: `${count(l.n)} health centers` }, ...Object.fromEntries(l.years.map((y) => [`y${y.year}`, forOne(y.middle)])) }));
+
+const medicaid = since.map((y) => medicaidDollar(y));
+const part = (name: string, say: string, of: (d: (typeof medicaid)[number]) => number) => ({ what: { text: name, sub: say }, ...Object.fromEntries(medicaid.map((d) => [`y${d.year}`, { text: percent(of(d) / d.collected, 1), sub: bigDollars(of(d)) }])) });
+const medicaidRows = [
+  part('Usual payments', 'for visits, and plans’ monthly payments, less money paid back', (d) => d.usual),
+  part('Settlements for the same year', 'up to the health center’s own rate', (d) => d.current),
+  part('Settlements for earlier years', 'paid in this year', (d) => d.earlier),
+  part('Quality and other payments', 'with bonuses, shared risk and court settlements', (d) => d.other),
+];
+const lastMedicaid = medicaid[medicaid.length - 1]!;
+const medicaidLine = sameLine('medicaid').years;
+
+const patientYears = since.map((y) => patientDollar('same', y));
+const slice = (name: string, of: (d: (typeof patientYears)[number]) => number, say?: string) => ({ what: say ? { text: name, sub: say } : name, ...Object.fromEntries(patientYears.map((d) => [`y${d.year}`, { text: forOne(of(d) / d.charged), sub: bigDollars(of(d)) }])) });
+const patientRows = [slice('Collected from patients', (d) => d.collected), slice('Sliding fee discounts', (d) => d.sliding), slice('Bad debt written off', (d) => d.badDebt), slice('Change in what patients owe', (d) => d.rest, 'from the start of the year to its end')];
+
+const each = perMedicaidPatient();
+const eachRows = [
+  { what: 'Collected from Medicaid', ...Object.fromEntries(each.years.map((y) => [`y${y.year}`, { text: forOne(y.collected.middle), sub: `${forOne(y.collected.low)} to ${forOne(y.collected.high)}` }])) },
+  { what: 'Charged to Medicaid', ...Object.fromEntries(each.years.map((y) => [`y${y.year}`, { text: forOne(y.charged.middle), sub: `${forOne(y.charged.low)} to ${forOne(y.charged.high)}` }])) },
+];
+const [eachFirst, eachLast] = [each.years[0]!, each.years[each.years.length - 1]!];
+
+const IN_STATES = ['medicaid', 'medicare', 'private', 'patients', 'all'] as const;
+const STATE_LABEL: Record<(typeof IN_STATES)[number], string> = { medicaid: 'Medicaid', medicare: 'Medicare', private: 'Private', patients: 'Patients', all: 'All' };
+// The list has one place that is not a state, and the sentence over it names it.
+if (compared.filter((s) => s.code === 'DC' || TERRITORIES.some((t) => t.code === s.code)).map((s) => s.code).join() !== 'PR') throw new Error(`${PAYERS_PATH}: the places with ${ENOUGH} or more published are no longer states and Puerto Rico. Rewrite the sentence`);
+const stateRows = compared.map((s) => ({
+  name: { text: s.name, href: payersStatePath(s.code), sub: `${count(publishedIn(s.centers, to))} of ${count(reportsIn(s.centers, to))}` },
+  ...Object.fromEntries(
+    IN_STATES.map((id) => {
+      const m = middleIn(s.centers, to, id);
+      return [id, m ? { text: forOne(m.middle), value: m.middle } : { text: TOO_FEW }];
+    }),
+  ),
+}));
+
+const yearRows = years.map((y) => ({ year: String(y.year), reports: count(y.reports), published: count(y.published), withheld: count(y.withheld), patients: percent(y.patients) }));
+const sides = sideBySide();
+const pair = (what: string, of: (g: typeof sides.published) => string) => ({ what, published: of(sides.published), withheld: of(sides.withheld) });
+const sideRows = [
+  pair('Health centers', (g) => count(g.centers)),
+  pair('Patients at the middle one', (g) => count(Math.round(g.size))),
+  pair('Labeled urban by HRSA', (g) => percent(g.urban)),
+  pair('Patients with Medicaid', (g) => percent(g.insured.medicaid)),
+  pair('Patients with private insurance', (g) => percent(g.insured.private)),
+  pair('Patients with no insurance', (g) => percent(g.insured.none)),
+  pair('Patients with Medicare', (g) => percent(g.insured.medicare)),
+];
+const gone = COMPARED.map((id) => ({ id, ...sinceWithheld(id) }));
+const goneAll = sinceWithheld('all');
+const goneRows = gone.map((g) => ({ what: payerOf(g.id).name, still: forOne(g.still.middle), since: forOne(g.since.middle) }));
+
+const lineRows = [
+  ...titles().map((t) => ({ name: { text: payerOf(t.id).name, sub: `Table 9D, line ${t.line}` }, title: `“${t.title}”` })),
+  ...columnTitles().map((c) => ({ name: { text: ({ a: 'Charged', b: 'Collected', c1: 'Settlements for the same year', c2: 'Settlements for earlier years', c3: 'Quality and other payments', c4: 'Paid back', e: 'Sliding fee discounts', f: 'Bad debt written off' } as Record<string, string>)[c.column]!, sub: `Table 9D, column ${c.column}` }, title: `“${c.title.replace('/', '/\u200b')}”` })), // a place to break the long word on a phone
+];
+const covid = covidLineYears();
+const files = PAYERS_FILES.map((f) => ({ href: `${PAYERS_DATA}${f.name}`, file: f.name, holds: f.what, date: day, size: sizeOf(payersFile(f.name)) }));
+---
+
+<KPage
+  type="report"
+  title={TITLE}
+  description={`What health centers charged Medicaid, Medicare, private insurance and patients from ${SINCE} to ${to}, and what they collected, with sliding fee discounts and bad debt. For the health centers whose figures HRSA publishes.`}
+>
+  <KHead
+    slot="head"
+    title={TITLE}
+    trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: PAYERS_NAME }]}
+    why={`HRSA, the federal agency that funds health centers, withholds these figures for ${count(latest.withheld)} of the ${count(latest.reports)} that reported for ${to}. Those served ${percent(1 - latest.patients)} of all patients. This page is about the other ${count(latest.published)}, and has no total for the country.`}
+    reader="Health center finance leads, state primary care associations and reporters"
+    use="use this page to set one health center’s payments beside the middle of those published."
+    updated={day}
+    source={{ href: books[String(to)]!.url, label: `HRSA’s health center reports for ${to} (Excel file)` }}
+    lead={lead}
+  >
+    <KActions slot="next" actions={[{ href: '#find', label: 'Find your health center', kind: 'ghost' }]} />
+  </KHead>
+
+  <KSplit id="find" label="Pick a state" title="Find your health center">
+    <Fragment slot="say">
+      <p>Open a state for a list of its health centers. Each one with a published table has its own years there, beside the middle for the country.</p>
+      <p>Not sure of the state? Look in <a href={`${RECORDS_PATH}#by-name`}>the list by name</a>.</p>
+    </Fragment>
+    <KNoted>
+      <KAtlasMap svg={mapSvg} legend={[{ tone: 'has', label: 'Opens its health centers' }]} rest={`${count(paged.length)} of ${count(states.length)} states and territories have a table HRSA published in at least one year.`} cards={mapCards} />
+      <Fragment slot="note">Source: <a href={RECORDS_PATH}>health center records</a>, every report in HRSA’s files for {years[0]!.year} to {to}.</Fragment>
+    </KNoted>
+  </KSplit>
+
+  <KSection id="payers" title={`Who paid in ${to}`} point={`Medicaid paid ${medicaidShare} of all the money these ${count(latest.published)} health centers collected for care.`}>
+    <KTable
+      id="payers-table"
+      title="What came in for each $1 charged"
+      point="Half of the health centers fall inside the middle half. A quarter are under it and a quarter over it."
+      columns={[
+        { key: 'what', label: 'Charged to' },
+        { key: 'middle', label: 'Middle' },
+        { key: 'half', label: 'Middle half' },
+        { key: 'n', label: 'Centers', full: 'Health centers with a charge and a payment on the line' },
+      ]}
+      rows={payerRows}
+      source={payerFile}
+    />
+    <KTable
+      id="money"
+      title="The dollars, added together"
+      columns={[
+        { key: 'what', label: 'Charged to' },
+        { key: 'charged', label: 'Charged' },
+        { key: 'collected', label: 'Collected' },
+        { key: 'share', label: 'Share', full: 'The payer’s share of everything collected' },
+      ]}
+      rows={moneyRows}
+      source={payerFile}
+    />
+    <div class="k-prose">
+      <p>A plan that a private insurer runs for Medicaid counts as Medicaid, and a Medicare Advantage plan as Medicare. Private insurance also holds marketplace plans, Tricare and workers’ compensation. Other public programs are state and local ones, such as family planning programs and some children’s insurance (<a href={MANUAL}>HRSA’s 2025 manual</a>, pages 163 and 164).</p>
+    </div>
+  </KSection>
+
+  <KSection id="years" title={`The same health centers, ${since[0]} to ${to}`} point={`HRSA published the table of ${count(same.length)} health centers in all ${since.length === 4 ? 'four' : count(since.length)} years. Following only them keeps the change in who is published out of the figures.`}>
+    <KMultiples id="years-chart" label="Cents collected for each dollar charged, at the middle health center" items={charts} scale="shared" ends={[String(since[0]), String(to)]} source={payerFile} />
+    <KTable id="years-table" title="The middle, year by year" columns={[{ key: 'what', label: 'Charged to' }, ...yearColumns]} rows={sameRows} source={centersFile} />
+    <div class="k-prose">
+      <p>Other public programs are left out here. Their line held the COVID‑19 program for uninsured patients until {covid[covid.length - 1]}, so later years count something else. <a href={REPORT_CHANGES_PATH}>Every change to the report</a> has a page of its own.</p>
+    </div>
+  </KSection>
+
+  <KSection id="medicaid" title="What Medicaid’s money is made of" point={`Federal law has Medicaid pay each health center a set rate for a visit, or another way they agree on that pays at least as much. Where a plan or a state first pays less, Medicaid settles the difference later. That is why a year’s money is not only for that year’s visits.`}>
+    <KTable id="medicaid-table" title="Shares of what Medicaid paid" point={`The ${count(same.length)} health centers together.`} columns={[{ key: 'what', label: 'Kind of money' }, ...yearColumns]} rows={medicaidRows} source={{ href: RECORDS_PATH, label: 'Health center records, Table 9D, columns b to c3', date: `copied ${day}` }} />
+    <div class="k-prose">
+      <p>Leave out the money for earlier years, and the middle for {to} is {cents(withoutEarlier(to))} on the dollar, not {centsIn(medicaidLine[medicaidLine.length - 1]!.middle)}. These health centers also paid back {bigDollars(lastMedicaid.paidBack)} to Medicaid in {to}, for overpayments and missed goals. The usual payments above are what is left after that. In some states Medicaid pays the full rate at once, so there is usually nothing left to settle (manual, page 167). The set rate is in <a href={RATE_LAW}>42 U.S.C. 1396a(bb)</a>.</p>
+    </div>
+  </KSection>
+
+  <KSection id="patients" title="What happens to a dollar charged to patients" point="At these health centers, more than half of it comes off as a discount. That discount is a condition of being a health center, so a small amount collected from patients is what the program is built to do.">
+    <KTable id="patients-table" title="Out of each $1 charged to patients" point="The same health centers, added together." columns={[{ key: 'what', label: 'What became of it' }, ...yearColumns]} rows={patientRows} source={{ href: RECORDS_PATH, label: 'Health center records, Table 9D, line 13', date: `copied ${day}` }} />
+    <div class="k-prose">
+      <ul>
+        <li>These charges are not only for people with no insurance. They hold the copays and deductibles of insured patients, and care their insurance does not cover.</li>
+        <li>When a state or local program pays for people with no insurance, that money is reported in another table. So “collected from patients” is what patients paid.</li>
+        <li>Bad debt here is only what patients did not pay: the amount written off, or the change in what the health center sets aside for it. Bills an insurer never paid are not reported as bad debt (manual, pages 164, 169 and 170).</li>
+      </ul>
+    </div>
+  </KSection>
+
+  <KSection id="each" title="For each Medicaid patient" point={`Medicaid’s money for each patient went up at the middle health center, from ${forOne(eachFirst.collected.middle)} in ${eachFirst.year} to ${forOne(eachLast.collected.middle)} in ${eachLast.year}. Charges went up too, which is why the cents of each dollar barely moved.`}>
+    <KTable id="each-table" title="Dollars for each patient with Medicaid" point={`The middle of ${count(each.n)} health centers with every number published, with the middle half under it.`} columns={[{ key: 'what', label: 'Money' }, ...yearColumns]} rows={eachRows} source={{ href: `${INSURANCE_PATH}#files`, label: 'Medicaid patients from the insurance files, and dollars from the records', date: `copied ${day}` }} />
+    <div class="k-prose">
+      <p>These dollars are not adjusted for inflation. Patients are counted by their insurance at the last visit of the year, and money by who paid for each visit, so the two do not match person for person. Money that Medicaid adds for people who also have Medicare is in the dollars, and those people are not in the count. HRSA’s manual gives the same division as an example, for Medicaid (page 173).</p>
+      <p>There is no such figure for the others. HRSA says other public programs are generally not comparable this way. Private insurance includes workers’ compensation and plans that add to Medicare, whose patients are counted elsewhere. For Medicare, too many counts of patients are withheld. And charges to patients include people who have insurance.</p>
+    </div>
+  </KSection>
+
+  <KSection id="states" title="State by state" point={`${count(compared.length - 1)} states and Puerto Rico have ${ENOUGH} or more health centers published for ${to}, the fewest this page gives a middle for. Each figure is the middle health center’s. The list runs A to Z.`}>
+    <KTable
+      id="states-table"
+      title={`Collected for each $1 charged, ${to}`}
+      opens="A state’s name opens its health centers. Under it is how many of its reports have the table published."
+      columns={[{ key: 'name', label: 'State', sort: true }, ...IN_STATES.map((id) => ({ key: id, label: STATE_LABEL[id], sort: true, full: `Charged to ${id === 'all' ? 'anyone' : id === 'patients' ? 'patients themselves' : id === 'private' ? 'private insurance' : payerOf(id).name}` }))]}
+      width="narrow"
+      sorted={{ key: 'name', dir: 'ascending' }}
+      rows={stateRows}
+      source={statesFile}
+    />
+    <div class="k-prose">
+      <p>Do not read this as which state’s Medicaid program pays well. Health centers set their own prices, and prices differ from state to state. In most states the table is missing many health centers.</p>
+    </div>
+  </KSection>
+
+  <KSection id="missing" title="Who is missing" point={`HRSA’s files mark a withheld table “health center confidential data”. They do not say why one is withheld and another is not. The mark says nothing about how a health center is run.`}>
+    <KTable
+      id="published"
+      title="Reports with this table published"
+      columns={[
+        { key: 'year', label: 'Year' },
+        { key: 'reports', label: 'Reports' },
+        { key: 'published', label: 'Published' },
+        { key: 'withheld', label: 'Withheld' },
+        { key: 'patients', label: 'Patients', full: 'The published health centers’ share of all patients' },
+      ]}
+      width="narrow"
+      rows={yearRows}
+      source={publishedFile}
+    />
+    <KTable
+      id="sides"
+      title={`The two groups in ${to}`}
+      point="The withheld ones are larger, and more of their patients have Medicaid. From tables that HRSA publishes for every health center."
+      columns={[{ key: 'what', label: 'Compared' }, { key: 'published', label: 'Published' }, { key: 'withheld', label: 'Withheld' }]}
+      rows={sideRows}
+      source={{ href: '/data/health-centers/records/health-centers.csv', label: 'Health center records (health-centers.csv)', date: `copied ${day}` }}
+    />
+    <KTable
+      id="gone"
+      title={`Collected for each $1 charged in ${SINCE}`}
+      point={`HRSA published ${count(sinceCount.published)} tables for ${SINCE}. ${count(goneAll.still.n)} of those health centers are published for ${to} too, and ${count(goneAll.since.n)} are now withheld.`}
+      columns={[{ key: 'what', label: 'Charged to' }, { key: 'still', label: 'Still published' }, { key: 'since', label: 'Withheld now' }]}
+      rows={goneRows}
+      source={centersFile}
+    />
+    <div class="k-prose">
+      <p>In {SINCE} the two groups were close for Medicaid and private insurance. Those now withheld had collected less of each dollar from Medicare and from patients. This check reaches {count(goneAll.since.n)} of the {count(latest.withheld)} now withheld. The other {count(latest.withheld - goneAll.since.n)} had no published table for {SINCE}. So this page’s figures for {to} could differ from the figures for all health centers, and this page cannot say by how much.</p>
+    </div>
+  </KSection>
+
+  <KSection id="limits" title="What these figures cannot tell you">
+    <div class="k-prose">
+      <ul>
+        <li>Whether a payer covers the cost of care. Charges come from a price list. The list has to rest on local prices and the health center’s own costs (manual, page 162), but a charge is not the cost of a visit. Where a payer pays a set rate, a health center that raises its prices collects fewer cents of each dollar, with no change in what it is paid.</li>
+        <li>What share of one year’s bills was paid. Charges are for visits in the year. Payments are what came in during the year, and some of them are for earlier visits (manual, page 171).</li>
+        <li>How good a health center is at billing. The mix of care, the state’s Medicaid rules, late settlements and the price list all move the figure.</li>
+        <li>What a pharmacy adds. Drugs that an outside pharmacy dispenses for a health center under 340B, the federal drug discount program, are charged at that pharmacy’s retail price and are in these dollars. The table does not split them out (manual, page 166).</li>
+        <li>All of a health center’s income. Grants and other money that is not for a patient’s care are in another table.</li>
+      </ul>
+    </div>
+  </KSection>
+
+  <KSection id="how" title="How we counted" point="Every figure is worked out from the reports each time this site is built, and a second count has to agree with the first.">
+    <KMore title="The lines and columns, in HRSA’s words" meta={`${lineRows.length} titles`}>
+      <KTable
+        id="lines"
+        title="HRSA’s titles"
+        quiet
+        columns={[
+          { key: 'name', label: 'On this page' },
+          { key: 'title', label: 'HRSA’s title', kind: 'words' },
+        ]}
+        rows={lineRows}
+        source={{ href: '/data/health-centers/records/lines.csv', label: 'Lines and columns of the report (lines.csv)', date: `copied ${day}` }}
+      />
+    </KMore>
+    <div class="k-prose">
+      <ul>
+        <li>The middle is the median. Each health center’s own figure is worked out first, and then the middle one is found, so a large health center counts the same as a small one. It is not the same health center for each payer, or in each year.</li>
+        <li>A figure needs an amount collected and a charge above zero. A blank is not a zero.</li>
+        <li>No middle stands on fewer than {ENOUGH} health centers. ClinX adds up dollars for the whole group only.</li>
+        <li>The titles above are the same in every year from {SINCE}, but for line 9, which had one more part until {covid[covid.length - 1]}.</li>
+      </ul>
+    </div>
+  </KSection>
+
+  <KDownloads id="files" title="Downloads" files={files} point="Dollars are as the health centers reported them. In the files, a dash means no entry, or a figure that does not apply or cannot be worked out. “Withheld” is a table HRSA did not publish, and “too few” is a middle that would stand on fewer than ten health centers." />
+
+  <KSideNav
+    slot="aside"
+    back={{ href: HC_HOME, label: HC_NAME }}
+    groups={[
+      {
+        label: 'On this page',
+        links: [
+          { href: '#find', label: 'Find your health center' },
+          { href: '#payers', label: 'Who paid' },
+          { href: '#years', label: 'The same health centers' },
+          { href: '#medicaid', label: 'Medicaid’s money' },
+          { href: '#patients', label: 'Charged to patients' },
+          { href: '#each', label: 'For each Medicaid patient' },
+          { href: '#states', label: 'State by state' },
+          { href: '#missing', label: 'Who is missing' },
+          { href: '#limits', label: 'What it cannot tell you' },
+          { href: '#how', label: 'How we counted' },
+          { href: '#files', label: 'Downloads' },
+        ],
+      },
+      {
+        label: HC_NAME,
+        links: hcNeighbors(PAYERS_PATH),
+      },
+    ]}
+  />
+</KPage>

@@ -52,6 +52,10 @@ The portrait in `public/founder/` is a photograph of the site's author. It is no
 
 The names in `reference/fda-ndc/names.csv` are taken from the National Drug Code Directory, a public file of the U.S. Food and Drug Administration (https://www.accessdata.fda.gov/cder/ndctext.zip). `reference/fda-ndc/SOURCE.json` records the day it was downloaded and the SHA-256 of the file. The text is kept as the directory lists it. The FDA has not reviewed or endorsed this site, and a listing in the directory does not mean the FDA has approved a drug.
 
+## Drug prices
+
+The prices in `src/data/nadac/prices.js` are taken from NADAC, the National Average Drug Acquisition Cost, a public file of the Centers for Medicare & Medicaid Services (https://www.medicaid.gov/medicaid/nadac) in the public domain in the United States. `src/data/nadac/about.json` records each file it was made from, with its address, size and SHA-256. No price is changed. CMS has not reviewed or endorsed this site.
+
 ## Data
 
 The filings dataset shown on the site is published separately under CC BY 4.0.

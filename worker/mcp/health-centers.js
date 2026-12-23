@@ -12,6 +12,10 @@
 //     sentence for it, the Rhode Island and Massachusetts Medicare cost reports as filed, and each
 //     state's Medicaid payment fields read so far (a field has a value only once confirmed).
 //
+// Beside the records stand two kinds of file made from the same reports for the pages that read them
+// across years: the yearly figures of each state and of the country, and how the lines of the report
+// changed.
+//
 // The server reads them the way it reads the 340B tables (src/tables.js): small files are read
 // at most once an hour, and a big file (one health center's records, one state's shortage areas) is
 // read only when someone asks about that health center or that state, a few kept for an hour.
@@ -35,11 +39,16 @@ export const HC_FILES = {
   medicareRate: 'health-centers/medicare/rate.json',
   costReports: 'health-centers/medicare/cost-reports.json',
   medicaid: 'health-centers/medicare/medicaid.json',
+  changes: 'health-centers/report/changes.json',
 };
 /** The file of one health center's records, from its key. The site writes the names in lower case. */
 export const centerFile = (key) => `health-centers/records/centers/${String(key).toLowerCase()}.json`;
 /** The file of one state's or territory's shortage areas, from its two letters. */
 export const areaFile = (code) => `health-centers/areas/states/${String(code).toLowerCase()}.json`;
+/** The file of one state's or territory's yearly figures, from its two letters; `us` is the country. */
+export const yearsFile = (code) => `health-centers/years/${String(code).toLowerCase()}.json`;
+/** The subjects a file of yearly figures holds. */
+export const YEAR_TOPICS = ['grants', 'insurance', 'care', 'opioid'];
 
 // How many of the big files are kept in memory after they are read. Each is read again after an hour.
 const KEEP_BIG = 4;
@@ -182,6 +191,29 @@ export function shapeMedicaid(file) {
   return { about: file.about ?? '', note: file.note ?? '', states: file.states };
 }
 
+const areWords = (list) => Array.isArray(list) && list.every((word) => typeof word === 'string');
+/** A table with its column names written once: every row has a place for each. */
+const isBlock = (block) => isObject(block) && areWords(block.columns) && Array.isArray(block.rows) && block.rows.every((row) => Array.isArray(row) && row.length === block.columns.length);
+
+/** The yearly figures of one state, or of the country. `state` is null where the page gives no row for the state. */
+export function shapeYears(file) {
+  if (!isObject(file) || typeof file.state !== 'string' || !isObject(file.topics)) throw wrong('the file of yearly figures');
+  for (const topic of YEAR_TOPICS) {
+    const held = file.topics[topic];
+    if (!isObject(held) || typeof held.page !== 'string' || !areWords(held.limits) || !(held.state === null || isBlock(held.state)) || (held.centers !== undefined && !isBlock(held.centers))) throw wrong('the file of yearly figures');
+  }
+  return file;
+}
+
+/** How the lines of the report changed from year to year. */
+export function shapeChanges(file) {
+  if (!isObject(file) || !areWords(file.limits) || !isObject(file.readings)
+    || ['changes', 'breaks_without_new_words', 'ended'].some((name) => !Array.isArray(file[name]) || file[name].some((row) => !isObject(row) || typeof row.table !== 'string' || !areWords(row.lines)))) {
+    throw wrong('the list of how the report changed');
+  }
+  return file;
+}
+
 /** One health center's records. */
 export function shapeCenter(file) {
   if (!isObject(file) || typeof file.key !== 'string' || !isObject(file.years)) throw wrong('a health center\'s file');
@@ -198,9 +230,9 @@ export function shapeArea(file) {
  * The health center pieces. `read` reads one file by name, `keeper` makes something fetched at
  * most once an hour (both come from src/tables.js), and `now` tells the time.
  *
- * Each of `sets`, `records`, `lines`, `opportunities`, `deadlines` and `areas` is a function that
- * resolves to `{ value, problem }`: the piece, or `null` and the reason when it cannot be read.
- * `center(key)` and `area(code)` read one big file and throw when it cannot be read.
+ * `center(key)`, `area(code)` and `years(code)` read one big file and throw when it cannot be read.
+ * Every other piece is a function that resolves to `{ value, problem }`: the piece, or `null` and the
+ * reason when it cannot be read.
  */
 export function healthCenters({ read, keeper, now, keepMs }) {
   const piece = (name, shape) => keeper(async () => shape(await read(name)), { required: false });
@@ -227,7 +259,9 @@ export function healthCenters({ read, keeper, now, keepMs }) {
     medicareRate: piece(HC_FILES.medicareRate, shapeMedicareRate),
     costReports: piece(HC_FILES.costReports, shapeCostReports),
     medicaid: piece(HC_FILES.medicaid, shapeMedicaid),
+    changes: piece(HC_FILES.changes, shapeChanges),
     center: big(centerFile, shapeCenter),
     area: big(areaFile, shapeArea),
+    years: big(yearsFile, shapeYears),
   };
 }

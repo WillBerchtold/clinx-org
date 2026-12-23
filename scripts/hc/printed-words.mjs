@@ -7,7 +7,8 @@
 //      changes that one too, and the first words of the other, for the same reason),
 //   2. the name, street and city of a health center or of one of its sites, as HRSA's files print them
 //      (a health center in Broad Top, Pennsylvania, for example), on the records, the federal
-//      grants, the care, the insurance, the record systems and the peers pages,
+//      grants, the care, the insurance, the charges and payments, the record systems and the peers pages, and as CMS's cost report file
+//      prints them on the cost per visit pages, which set its capitals as ordinary words,
 //   3. the paragraphs of HRSA's own descriptions and eligibility texts on the funding pages, and
 //   4. the names in HRSA's shortage area and site files (of a designation, a site or a health center), as the
 //      shortage area pages and the list of every health center's sites print them.
@@ -25,6 +26,8 @@ export const RECORDS_PAGES = '/health-centers/records/';
 export const GRANTS_PAGES = '/health-centers/federal-grants/';
 export const CARE_PAGES = '/health-centers/care/';
 export const INSURANCE_PAGES = '/health-centers/insurance/';
+export const COST_PAGES = '/health-centers/cost-per-visit/';
+export const PAYERS_PAGES = '/health-centers/payers/';
 export const SYSTEMS_PAGES = '/health-centers/record-systems/';
 export const PATIENTS_PAGE = '/health-centers/patients/index.html';
 export const REPORT_CHANGES_PAGE = '/health-centers/report-changes/index.html';
@@ -125,12 +128,20 @@ export function areasNames(root) {
   return [...found];
 }
 
+/** The names and cities in CMS's cost report file that hold a banned word. The file prints them in capitals. */
+export function costReportNames(root) {
+  const paths = ['centers.csv', 'other-names.csv'].map((name) => join(root, 'src', 'data', 'medicare-cost-reports', name)).filter((path) => existsSync(path));
+  return [...new Set(paths.flatMap((path) => parseCsv(readFileSync(path, 'utf8')).records).flatMap((r) => [r.name_as_filed, r.city_as_filed]).filter((w) => BANNED.test(`${w} `)))];
+}
+const escapeRule = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 /** Everything the allowance needs, read once. */
 export function printedHcWords(root) {
   return {
     records: [...RECORDS_TITLES, ...recordsNames(root)].flatMap(both).sort((a, b) => b.length - a.length),
     names: recordsNames(root).flatMap(both).sort((a, b) => b.length - a.length),
     funding: fundingParagraphs(root).flatMap(both).sort((a, b) => b.length - a.length),
+    costs: costReportNames(root).flatMap(both).sort((a, b) => b.length - a.length),
     areas: areasNames(root).flatMap(both).sort((a, b) => b.length - a.length),
     names: recordsNames(root).flatMap(both).sort((a, b) => b.length - a.length),
   };
@@ -142,7 +153,8 @@ export function withoutPrintedHcWords(page, text, words) {
   if (page.startsWith(RECORDS_PAGES)) for (const phrase of words.records) checked = checked.replaceAll(phrase, ' ');
   if (page === PATIENTS_PAGE || page === REPORT_CHANGES_PAGE) checked = checked.replaceAll(LANGUAGE_TITLE, ' ');
   if (page === REPORT_CHANGES_PAGE) for (const words of both(CATEGORY_WORDS)) checked = checked.replaceAll(words, ' ');
-  if (page.startsWith(GRANTS_PAGES) || page.startsWith(CARE_PAGES) || page.startsWith(INSURANCE_PAGES) || page.startsWith(SYSTEMS_PAGES) || page.startsWith(PEERS_PAGES)) for (const name of words.names ?? []) checked = checked.replaceAll(name, ' ');
+  if (page.startsWith(GRANTS_PAGES) || page.startsWith(CARE_PAGES) || page.startsWith(INSURANCE_PAGES) || page.startsWith(PAYERS_PAGES) || page.startsWith(SYSTEMS_PAGES) || page.startsWith(PEERS_PAGES)) for (const name of words.names ?? []) checked = checked.replaceAll(name, ' ');
+  if (page.startsWith(COST_PAGES)) for (const name of words.costs ?? []) checked = checked.replace(new RegExp(escapeRule(name), 'gi'), ' ');
   if (page.startsWith(FUNDING_PAGES)) for (const paragraph of words.funding) checked = checked.replaceAll(paragraph, ' ');
   if (page.startsWith(WORK_RULE_PAGES)) for (const name of words.names ?? []) checked = checked.replaceAll(name, ' ');
   if (page.startsWith(AREAS_PAGES) || page === SITES_LIST_PAGE) for (const phrase of words.areas ?? []) checked = checked.replaceAll(phrase, ' ');

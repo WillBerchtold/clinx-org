@@ -68,7 +68,14 @@
       "page": "/privacy/",
       "text": "They store nothing in your browser unless you ask: in Schedule Designer, Remember this file on this computer keeps the file's name, where it is and when you last used it, until you choose Forget this file",
       "source": "src/scripts/schedule-designer/remember.ts (browserStore: one record of handle, name and when, written only when the switch is on; clear deletes the database); src/scripts/schedule-designer/kept.ts (the switch's label); src/scripts/schedule-designer/step-start.ts (the Forget this file link)",
-      "check": "grep src for localStorage, sessionStorage, indexedDB and document.cookie: only remember.ts names a browser store. Its read never creates the database; write keeps the three fields; clear deletes the database. The file handle is the pointer to where the file is."
+      "check": "grep src for localStorage, sessionStorage, indexedDB and document.cookie: only Schedule Designer's remember.ts and Pharmacy Payments' remember.ts name a browser store (the second is the next row's). Its read never creates the database; write keeps the three fields; clear deletes the database. The file handle is the pointer to where the file is."
+    },
+    {
+      "id": "C56",
+      "page": "/privacy/",
+      "text": "In Pharmacy Payments, Remember these columns on this computer keeps the column headings you chose and whether the fee was taken out, until you choose Forget what was kept .",
+      "source": "src/scripts/pharmacy-payments/remember.ts (one record of up to six layouts: the chosen headings and whether the fee is still in the payment); src/pages/tools/pharmacy-payments/index.astro (the box and the button)",
+      "check": "tests/pharmacy-payments/rows.test.ts reads the record: it holds headings and no cell. page-scan.test.ts finds the store named in that one file, and written only when the box is ticked. scripts/check-dist.mjs allows it for that page alone."
     },
     {
       "id": "C9",

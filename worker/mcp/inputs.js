@@ -74,6 +74,28 @@ export const leftOutForSize = (kept, asked, matched, filters) => (kept.length < 
   ? `Showing ${kept.length} of ${matched}, as many whole rows as fit in one answer: narrow it with ${filters} to see the rest.`
   : '');
 
+// ---- A file that could not be read ---------------------------------------------------------------
+//
+// Most files are optional: when one cannot be read, the tool that needs it says so in one plain
+// sentence and every other tool goes on answering (src/tables.js).
+
+/** The sentence a tool answers with when a file it needs cannot be read. */
+export const unread = (what) => `${what} could not be read just now, so this question cannot be answered. The other tools still work. Try again in a minute.`;
+/** A piece a tool needs: the piece, or the tool's plain answer that it cannot be read. */
+export async function need(get, message) {
+  const value = await maybe(get);
+  if (!value) throw new InputError(message);
+  return value;
+}
+/** A piece an answer can do without: the piece, or null. */
+export async function maybe(get) {
+  try {
+    return get ? (await get()).value : null;
+  } catch {
+    return null;
+  }
+}
+
 /** A count with its word, so that one of something is never written as a plural: "1 line", "12 lines". */
 export const countOf = (count, one, many) => `${count} ${count === 1 ? one : many}`;
 

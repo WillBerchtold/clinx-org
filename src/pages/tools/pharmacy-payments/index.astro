@@ -1,0 +1,232 @@
+---
+import KPage from '../../../components/kit/KPage.astro';
+import KHead from '../../../components/kit/KHead.astro';
+import KPromises from '../../../components/kit/KPromises.astro';
+import KTool from '../../../components/kit/KTool.astro';
+import KToolStep from '../../../components/kit/KToolStep.astro';
+import KDrop from '../../../components/kit/KDrop.astro';
+import KSplit from '../../../components/kit/KSplit.astro';
+import KFacts from '../../../components/kit/KFacts.astro';
+import KMore from '../../../components/kit/KMore.astro';
+// What only this tool draws inside the surface: the choice of columns, and the comparison as it prints.
+import '../../../styles/pharmacy-payments.css';
+import { formatDate } from '../../../lib/data';
+import { PHARMACY_PAYMENTS } from '../../../lib/site';
+import nadac from '../../../data/nadac/about.json';
+
+const STEPS = ['Open the export', 'Say which column is which', 'Read the comparison'];
+
+/** The questions of the second step. Each names a column of the person's file. */
+const GROUPS: { title: string; fields: { role: string; label: string; help?: string }[] }[] = [
+  {
+    title: 'What was paid',
+    fields: [
+      { role: 'paid', label: 'Paid' },
+      { role: 'patientPart', label: 'Patient’s part', help: 'Only if the paid column leaves it out' },
+      { role: 'fee', label: 'Fee', help: 'What the pharmacy or the administrator keeps, not a fee a plan paid' },
+    ],
+  },
+  {
+    title: 'Who filled it, who paid',
+    fields: [
+      { role: 'pharmacy', label: 'Pharmacy' },
+      { role: 'payer', label: 'Payer' },
+    ],
+  },
+  {
+    title: 'What was filled',
+    fields: [
+      { role: 'code', label: 'Drug code (NDC)' },
+      { role: 'quantity', label: 'Quantity' },
+      { role: 'unit', label: 'Unit of the quantity', help: 'Each, milliliter or gram' },
+    ],
+  },
+  {
+    title: 'When, and what became of it',
+    fields: [
+      { role: 'date', label: 'Fill date' },
+      { role: 'status', label: 'Claim status', help: 'Paid, reversed, rejected' },
+    ],
+  },
+];
+
+const list = [
+  { label: 'Lists held here', value: `${nadac.lists} weekly lists, ${formatDate(nadac.first)} to ${formatDate(nadac.last)}` },
+  { label: 'Drug codes', value: `${nadac.newest.codes.toLocaleString('en-US')} on the newest list` },
+  { label: 'Units', value: `Each for ${nadac.newest.units.EA.toLocaleString('en-US')} codes, a milliliter for ${nadac.newest.units.ML.toLocaleString('en-US')}, a gram for ${nadac.newest.units.GM.toLocaleString('en-US')}` },
+  { label: 'Published by', value: nadac.publisher, href: nadac.page },
+];
+---
+
+<KPage
+  type="tool"
+  wide
+  title={`${PHARMACY_PAYMENTS}: compare contract pharmacy payments`}
+  crumbs={[
+    { name: 'Tools', path: '/tools/' },
+    { name: PHARMACY_PAYMENTS, path: '/tools/pharmacy-payments/' },
+  ]}
+  description="Open the claims export from your pharmacy or administrator and compare what was paid by pharmacy, by payer and by drug, beside Medicaid's public price. It runs in your browser, and the file stays on your computer."
+>
+  <KHead
+    slot="head"
+    title={PHARMACY_PAYMENTS}
+    trail={[{ label: 'Tools', href: '/tools/' }, { label: PHARMACY_PAYMENTS }]}
+    why="Open a claims export. See payments by pharmacy, by payer and by drug, beside Medicaid’s public price."
+    reader="340B teams"
+    use="print the comparison for the monthly meeting."
+  >
+    <KPromises items={['Runs in your browser', 'Opens no connection', 'Leaves out columns that look like patients']} />
+  </KHead>
+
+  <svg class="k-tool-sprite" width="0" height="0" aria-hidden="true" focusable="false">
+    <symbol id="pp-i-right" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"></path></symbol>
+    <symbol id="pp-i-left" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10H4M9 5l-5 5 5 5"></path></symbol>
+    <symbol id="pp-i-save" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v10M5.5 9l4.5 4.5L14.5 9M4 16.5h12"></path></symbol>
+    <symbol id="pp-i-print" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7.5V3h8v4.5M6 14H3.5V7.5h13V14H14M6 11.5h8V17H6z"></path></symbol>
+  </svg>
+
+  <KTool id="pp" class="pp" label={PHARMACY_PAYMENTS} steps={STEPS}>
+    <p slot="off" id="pp-off" class="panel cc-off">This tool works in your browser, so it needs scripts turned on.</p>
+    <Fragment slot="status">
+      <p class="k-tool-wire" id="pp-wire"><span class="k-tool-dot" aria-hidden="true"></span><span id="pp-wire-say">No connection can be opened from this page</span></p>
+      <p class="k-tool-wire" id="pp-selftest"><span class="k-tool-dot" aria-hidden="true"></span><span id="pp-selftest-say">Testing itself on the made-up file</span></p>
+    </Fragment>
+    <p slot="where" id="pp-where" class="k-tool-where" aria-hidden="true"></p>
+
+    <KToolStep id="pp-step-1" heading="pp-h-1" title="Open the export">
+      <p slot="point">The claims or payment report from your pharmacy or administrator, as an Excel workbook (.xlsx or .xlsm) or a CSV file with a row for each claim. The page reads it inside your browser and changes nothing in it.</p>
+      <p id="pp-problem" class="k-tool-problem" role="alert" hidden></p>
+      <KDrop id="pp-drop" say="Drop a workbook or a CSV file here">
+        <Fragment slot="pick">
+          <input id="pp-file" type="file" accept=".xlsx,.xlsm,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-describedby="pp-drop-help" />
+          <label for="pp-file" class="btn accent">Choose a file</label>
+        </Fragment>
+        <button slot="more" id="pp-sample" class="btn ghost" type="button">Try it with a made-up file</button>
+        <p slot="help" id="pp-drop-help">The made-up file holds a month of claims. Its pharmacies, plans, people and payments are invented.</p>
+      </KDrop>
+      <div id="pp-loaded" class="k-tool-loaded" hidden>
+        <div class="k-tool-file">
+          <div class="k-tool-file-say">
+            <strong id="pp-file-name"></strong>
+            <span id="pp-file-meta" class="small muted"></span>
+          </div>
+          <button id="pp-other" class="k-tool-link" type="button">Choose another file</button>
+        </div>
+        <div id="pp-sheet-pick" class="k-field" hidden>
+          <label for="pp-sheet">Sheet to read</label>
+          <select id="pp-sheet" class="k-control"></select>
+        </div>
+        <dl id="pp-file-stats" class="k-tool-stats"></dl>
+        <p id="pp-left-out" class="small muted pp-left-out"></p>
+      </div>
+    </KToolStep>
+
+    <KToolStep id="pp-step-2" heading="pp-h-2" title="Say which column is which" hidden>
+      <p slot="point">The page guessed from the headings, and chose a pharmacy or a payer only where the heading says so plainly. Look over the first rows below and change what is wrong.</p>
+      <p id="pp-problem-2" class="k-tool-problem" role="alert" hidden></p>
+      <p id="pp-recalled" class="small muted" hidden>These are the columns you chose last time. They were kept on this computer because you asked.</p>
+      <div class="pp-roles">
+        {
+          GROUPS.map((group) => (
+            <fieldset class="pp-group">
+              <legend>{group.title}</legend>
+              {group.fields.map((field) => (
+                <div class="k-field">
+                  <label for={`pp-role-${field.role}`}>{field.label}</label>
+                  <select id={`pp-role-${field.role}`} class="k-control" aria-describedby={field.help ? `pp-help-${field.role}` : undefined} />
+                  {field.help && <p id={`pp-help-${field.role}`} class="pp-help">{field.help}</p>}
+                </div>
+              ))}
+            </fieldset>
+          ))
+        }
+      </div>
+      <fieldset id="pp-fee" class="pp-fee" hidden>
+        <legend>What does the paid column hold?</legend>
+        <div class="k-seg">
+          <label><input id="pp-fee-in" class="visually-hidden" type="radio" name="pp-fee" value="in" checked /><span>Before the fee</span></label>
+          <label><input id="pp-fee-out" class="visually-hidden" type="radio" name="pp-fee" value="out" /><span>After the fee</span></label>
+        </div>
+        <p class="pp-help">After the fee means the fee was already taken out. It is then added back, so that payments are compared alike.</p>
+      </fieldset>
+      <section id="pp-names" class="pp-look pp-names" aria-labelledby="pp-names-h" hidden>
+        <h3 id="pp-names-h">Names in the tables</h3>
+        <p id="pp-names-say">These names will be in the tables, on paper and in the saved file. If one of them is a person, choose another column, or none.</p>
+        <div id="pp-names-lists" class="pp-names-lists"></div>
+      </section>
+      <section class="pp-look" aria-labelledby="pp-look-h">
+        <h3 id="pp-look-h">The first rows, as the page reads them</h3>
+        <p class="small muted">They show which column is which, and are not printed or saved.</p>
+        <div id="pp-preview" class="pp-preview" tabindex="0" role="region" aria-labelledby="pp-look-h"></div>
+        <p id="pp-left-out-2" class="small muted pp-left-out"></p>
+      </section>
+      <div class="pp-keep">
+        <label class="pp-check"><input id="pp-remember" type="checkbox" aria-describedby="pp-remember-help" /><span>Remember these columns on this computer</span></label>
+        <p id="pp-remember-help" class="pp-help">It keeps the headings you chose and your answer about the fee. It keeps nothing from under them. Clear the box to forget them.</p>
+        <button id="pp-forget" class="k-tool-link" type="button" hidden>Forget what was kept</button>
+      </div>
+    </KToolStep>
+
+    <KToolStep id="pp-step-3" heading="pp-h-3" title="Read the comparison" hidden>
+      <div id="pp-result" class="k-tool-result pp-result"></div>
+    </KToolStep>
+
+    <div slot="foot" class="k-tool-foot">
+      <button id="pp-back" class="btn ghost k-tool-back" type="button"><svg width="18" height="18" aria-hidden="true" focusable="false"><use href="#pp-i-left"></use></svg>Back</button>
+      <p id="pp-tally" class="k-tool-tally" aria-live="polite"></p>
+      <button id="pp-next" class="btn accent k-tool-next" type="button" disabled><span id="pp-next-say">Say which column is which</span><svg width="18" height="18" aria-hidden="true" focusable="false"><use href="#pp-i-right"></use></svg></button>
+    </div>
+    <p slot="live" id="pp-live" class="visually-hidden" role="status" aria-live="polite"></p>
+  </KTool>
+
+  <KSplit id="public-price" title="What the public price is">
+    <Fragment slot="say">
+      <p>NADAC, the National Average Drug Acquisition Cost, is Medicaid’s average of what retail community pharmacies pay to buy a drug. It comes from a monthly survey that pharmacies answer by choice.</p>
+      <p>Each claim is held against the weekly list in force on the day it was filled. A claim filled after the newest list is held against that one, and the comparison says how many. Between surveys, some prices are moved when a drug’s published price changes.</p>
+    </Fragment>
+    <KFacts rows={list} />
+    <ul class="k-rows">
+      <li><div class="k-row"><span class="k-row-main"><strong>It is not a 340B price</strong><span>The survey asks pharmacies to leave out what they bought at 340B prices. The gap between a payment and this price is not a 340B saving.</span></span></div></li>
+      <li><div class="k-row"><span class="k-row-main"><strong>It is not what a plan owes</strong><span>A plan pays under its contract. A payment under the public price can be what the contract says.</span></span></div></li>
+      <li><div class="k-row"><span class="k-row-main"><strong>It holds no fee for filling</strong><span>A payment often includes a dispensing fee, and the public price does not. On a cheap drug the fee can be most of the payment.</span></span></div></li>
+      <li><div class="k-row"><span class="k-row-main"><strong>It leaves out later discounts</strong><span>Rebates and discounts that are not on the invoice are not in the average.</span></span></div></li>
+    </ul>
+  </KSplit>
+
+  <KSplit id="reading" title="What to hold against it">
+    <Fragment slot="say"><p>A comparison of averages can mislead. These are the ways this one can.</p></Fragment>
+    <ul class="k-rows">
+      <li><div class="k-row"><span class="k-row-main"><strong>Pharmacies fill different drugs</strong><span>One that fills more insulin is paid more for a claim, under the same contract. Read the tables of single drugs before you read a pharmacy’s average.</span></span></div></li>
+      <li><div class="k-row"><span class="k-row-main"><strong>Pharmacies serve different plans</strong><span>Two pharmacies can be paid differently for one drug because their patients have different plans. Look at the payers before you put it down to the pharmacy.</span></span></div></li>
+      <li><div class="k-row"><span class="k-row-main"><strong>A small fill costs more for a unit</strong><span>The same dispensing fee is spread over 30 tablets or over 90. A gap in cents on a cheap drug may be only that.</span></span></div></li>
+      <li><div class="k-row"><span class="k-row-main"><strong>A few claims are not a pattern</strong><span>No average is shown for fewer than 5 claims, and every average says how many claims it rests on. Pharmacies and payers with fewer are added up and not named.</span></span></div></li>
+      <li><div class="k-row"><span class="k-row-main"><strong>A file can use a word its own way</strong><span>Paid can mean the plan’s payment, the plan’s and the patient’s together, or what is left after fees. Ask whoever made the file.</span></span></div></li>
+    </ul>
+  </KSplit>
+
+  <KSplit id="codes" title="What the page does with your file">
+    <Fragment slot="say"><p>Whatever cannot be matched is counted and shown with its dollars.</p></Fragment>
+    <KMore title="Columns about patients">
+      <p>Columns whose headings look like a patient, a prescription, a claim or a prescriber are left out before anything else is read. So is a column whose cells look like names, phone numbers, email addresses or Social Security numbers. A column under an unusual heading can get past this, so look over the first rows.</p>
+      <p>A name typed inside another column, such as the payer, is not found. The page lists the names that will be in the tables before it compares, and a drug’s name comes from the public list, not from your file. Read the tables before you print or share them.</p>
+    </KMore>
+    <KMore title="Drug codes">
+      <p>The public list writes each code as 11 digits. Dashes show where a missing zero goes. Zeros that a spreadsheet dropped are put back in front. A code of ten digits with no dashes is used only when one reading of it is on the list. The comparison counts how many codes were read each way.</p>
+    </KMore>
+    <KMore title="Reversals and amounts below zero">
+      <p>An amount or a quantity below zero is matched to a claim of the same pharmacy, payer, drug, quantity and amount, and both rows are set aside. A claim the file marks as reversed is matched first. A row with no match is shown with its dollars and is in no average. When you say the fee was taken out, it is added back first, so a fee larger than the payment does not look like a reversal.</p>
+    </KMore>
+    <KMore title="Quantities in packages">
+      <p>Some files count an inhaler as 1, and the public price is for a gram. When a drug is priced by the gram or the milliliter, the quantity is a whole number of 10 or less, and the payment less $15 is at least twice the public price, the claim is set aside from that comparison. A pen or syringe that holds less than a milliliter is set aside too, when the payment is nearer to the price of that many pens than of that many milliliters. You can put such claims back.</p>
+      <p>A pack of tablets or patches, or a bottle of a cheap eye drop, counted as 1 is not caught. It makes the payment look far above the public price. If the file has a unit column, choose it.</p>
+    </KMore>
+    <KMore title="What stays on your computer">
+      <p>The file is read in the browser’s memory and is let go when you open another or close the page. The whole price list arrives with the page, before you choose a file, so the site cannot tell which drugs are in yours. The headings you chose and your answer about the fee are kept only if you tick the box.</p>
+    </KMore>
+  </KSplit>
+
+  <script>
+    import '../../../scripts/pharmacy-payments/main';
+  </script>
+</KPage>

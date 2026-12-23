@@ -3,10 +3,10 @@
 //
 // In plain words: the tests in tests/ prove the program on a developer's computer. This proves
 // the published one. It downloads the open tables as any reader can (the filed reports as their index, which is how the server reads them), asks clinx.org/mcp the
-// same things through each of its twenty tools, and fails if an answer and a table disagree. It
+// same things through each of its twenty-one tools, and fails if an answer and a table disagree. It
 // also sends a few mistaken and oversized requests and checks each is turned away politely.
 // The health center questions pass only once the health center files are published too.
-// It only reads, it sends about sixty-five requests, and it is run by hand after a publish.
+// It only reads, it sends about eighty requests, and it is run by hand after a publish.
 const SITE = (process.argv[2] ?? 'https://clinx.org').replace(/\/$/, '');
 const headers = { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', 'MCP-Protocol-Version': '2025-06-18', 'User-Agent': 'clinx-check' };
 let id = 0; const results = [];
@@ -28,7 +28,7 @@ const disc = await rpc('server/discover', {}, { 'MCP-Protocol-Version': '2026-07
 ok('server/discover (newer protocol)', disc.status === 200 && !!disc.body?.result, JSON.stringify(disc.body?.result ?? disc.body).slice(0, 110));
 const list = await rpc('tools/list', {});
 const names = list.body?.result?.tools?.map((t) => t.name) ?? [];
-ok('tools/list has twenty tools', names.length === 20, names.join(', '));
+ok('tools/list has twenty-one tools', names.length === 21, names.join(', '));
 
 const about = await answer('about_the_data');
 ok('about_the_data counts match the published files', about.counts.laws === laws.laws.length && about.counts.bills === bills.bills.length && about.counts.notices === notices.notices.length && about.counts.calendar_dates === events.events.length, JSON.stringify(about.counts));
@@ -129,6 +129,24 @@ for (const st of Object.keys(mcMedicaid.states)) {
   const confirmed = held.filter((f) => f.status === 'confirmed').length;
   ok('state_medicaid_health_center_payment ' + st + ' gives a value only for a confirmed field', mc.confirmed === confirmed + ' of ' + held.length + ' fields' && mc.fields.every((f) => (f.status === 'confirmed') === (f.value !== undefined)), mc.confirmed);
 }
+
+// The files behind three pages and the yearly figures, against the files as published.
+const [ruleFile, reachFile, actFile, changesFile] = await Promise.all(['340b-delivery-and-payment-rules.json', '340b-pharmacy-reach.json', 'hr-2290-sections.json', 'health-centers/report/changes.json'].map(table));
+const bothRules = await answer('find_laws', { rule: 'both' });
+ok('find_laws with rule lists the states of the rules file', bothRules.states.map((s) => s.state).join() === ruleFile.states.filter((s) => s.rules === 'both').map((s) => s.state).join(), `${bothRules.matched} of ${ruleFile.states.length}`);
+const riOverview = await answer('state_overview', { state: 'RI' });
+ok('state_overview gives the state\'s rules and pharmacy counts as published', riOverview.delivery_and_payment_rules.delivery.since === ruleFile.states.find((s) => s.state === 'RI').delivery.since && riOverview.where_contract_pharmacies_are.arrangements === reachFile.states.find((s) => s.state === 'RI').arrangements);
+const act = await answer('get_bill', { bill_id: actFile.bill_id });
+ok('get_bill gives H.R. 2290 part by part', act.section_by_section?.sections?.length === actFile.sections.length, `${actFile.sections.length} parts`);
+ok('get_bill says whether H.R. 2290 was law on the day of the check, and what to know before repeating a part', typeof actFile.is_law_when_checked === 'boolean' && act.section_by_section?.is_law_when_checked === actFile.is_law_when_checked && act.section_by_section?.read_with_care?.join() === actFile.limits.join());
+for (const topic of ['grants', 'insurance', 'care', 'opioid']) {
+  const place = await table(`health-centers/years/${hcOne.state.toLowerCase()}.json`);
+  const got = await answer('health_center_years', { topic, health_center: hcOne.key });
+  const want = place.topics[topic].centers.rows.filter((r) => r[0] === hcOne.key).map((r) => JSON.stringify(r.slice(1)));
+  ok(`health_center_years ${topic} gives a health center's years as published`, got.years.length > 0 && got.years.map((y) => JSON.stringify(Object.values(y))).join() === want.join(), `${got.years.length} years`);
+}
+const changed = await answer('health_center_years', { topic: 'report-changes', table: 'Table 6B', line: '19' });
+ok('health_center_years lists the changes of a line', changed.matched === changesFile.changes.filter((c) => c.table === 'Table 6B' && c.lines.includes('19')).length && changed.matched > 0, `${changed.matched} changes`);
 
 for (const [name, args] of [['find_laws', { state: 'ZZ' }], ['get_health_center_report', { health_center: 'no-such-key' }], ['shortage_area_changes', { state: 'ZZ' }], ['get_bill', { bill_id: 'no-such-bill' }], ['calendar', { from: 'next week' }], ['find_bills', { state: 'FED' }], ['no_such_tool', {}]]) {
   const r = await rpc('tools/call', { name, arguments: args });

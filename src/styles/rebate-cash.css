@@ -1,0 +1,562 @@
+/*
+  Rebate Cash: what only this tool draws inside its working surface. The surface and the parts every
+  tool shares are the kit's (kit-tool.css, kit.css). Here are the boxes with their units, the drugs in
+  rows, the answer beside them, the line of days, the months, and the sheet it prints.
+*/
+
+/* ---------- The boxes on the left, the answer on the right ---------- */
+
+.rc-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--s7);
+}
+.rc-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s6);
+  min-width: 0;
+}
+.rc-set {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.rc-set legend {
+  box-sizing: border-box;
+  width: 100%;
+  margin-bottom: var(--s4);
+  padding: var(--s3) 0 0;
+  border-top: 1px solid var(--ink);
+  font: 700 var(--text-lg) / 1.2 var(--display);
+  letter-spacing: -0.01em;
+}
+.rc-set legend .k-form-optional {
+  font: 500 var(--text-sm) / 1.2 var(--body);
+  letter-spacing: 0;
+}
+.rc-way {
+  align-self: flex-start;
+}
+.rc-way label {
+  position: relative;
+}
+/* Each question is a line of a worksheet: the words on the left, the box on the right, all boxes in one column. */
+.rc-fields {
+  display: flex;
+  flex-direction: column;
+}
+.rc-fields .k-form-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 13rem;
+  align-content: start;
+  gap: var(--s1) var(--s4);
+  padding: var(--s3) 0;
+}
+.rc-fields .k-form-field + .k-form-field {
+  border-top: 1px solid var(--line);
+}
+/* With the first question out of sight, the one that takes its place starts the list. */
+.rc-fields .k-form-field:first-child[hidden] + .k-form-field {
+  border-top: 0;
+}
+.rc-fields .rc-box {
+  grid-template-columns: var(--s4) minmax(0, 1fr) 2.25rem;
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  align-self: start;
+}
+.rc-fields .k-control {
+  grid-column: 2;
+}
+/* An amount has its sign in front and nothing behind, so its box runs to the edge. */
+.rc-fields .rc-unit + .k-control {
+  grid-column: 2 / -1;
+}
+.rc-fields .k-form-hint,
+.rc-fields label {
+  grid-column: 1;
+}
+.rc-fields .k-form-hint {
+  display: block;
+}
+.rc-fields .k-form-wrong {
+  grid-column: 1 / -1;
+}
+.rc-box {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-width: 0;
+}
+.rc-fields .rc-box {
+  display: grid;
+}
+.rc-box .k-control {
+  flex: 1;
+  font-variant-numeric: tabular-nums;
+}
+.rc-unit {
+  flex: none;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+.rc-note {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.rc .k-control[aria-invalid] {
+  border-color: var(--warn);
+  box-shadow: inset 0 0 0 1px var(--warn);
+}
+
+/* ---------- The drugs ---------- */
+
+.rc-drugs {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s3);
+}
+.rc-rows {
+  width: 100%;
+  border-bottom: 1px solid var(--line);
+}
+.rc-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1.1fr);
+  gap: var(--s2) var(--s3);
+  padding: var(--s3) 0 var(--s1);
+  border-top: 1px solid var(--line);
+}
+.rc-row .k-form-field {
+  grid-column: auto;
+}
+.rc-row label {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+.rc-row-end {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+  min-height: var(--control);
+}
+.rc-row-gap {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+.rc-remove {
+  margin-left: auto;
+}
+
+/* ---------- The answer ---------- */
+
+.rc-answer {
+  position: sticky;
+  top: var(--s5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  min-width: 0;
+  padding: var(--s5);
+  border-radius: var(--r-md);
+  background: var(--bg);
+}
+.rc-answer h3,
+.rc-detail h3 {
+  font: 700 var(--text-lg) / 1.2 var(--display);
+  letter-spacing: -0.01em;
+}
+.rc-answer h3:focus {
+  outline: none;
+}
+.rc-result {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s5);
+  transition: opacity 0.15s;
+}
+.rc-result.is-old,
+.rc-detail.is-old {
+  opacity: 0.45;
+}
+.rc-figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+.rc-figure-label {
+  color: var(--muted);
+  font-weight: 600;
+  font-size: var(--text-sm);
+}
+.rc-figure-value {
+  color: var(--accent);
+  font: 700 clamp(2.5rem, 5vw, 3.75rem) / 1 var(--display);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.rc-figure-under {
+  max-width: 44ch;
+}
+/* What the big figure leaves open: the reader who orders once a month must see it beside the figure. */
+.rc-figure-uneven {
+  max-width: 52ch;
+  padding-left: var(--s3);
+  border-left: 2px solid var(--accent);
+  font-size: var(--text-sm);
+}
+.rc-stats {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  border-bottom: 1px solid var(--line);
+}
+.rc-stats div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: baseline;
+  gap: var(--s4);
+  padding: var(--s3) 0;
+  border-top: 1px solid var(--line);
+}
+.rc-stats dt {
+  font-weight: 600;
+  font-size: var(--text-sm);
+  line-height: 1.35;
+}
+.rc-stats dd {
+  margin: 0;
+  font: 700 var(--text-lg) / 1.2 var(--display);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.rc-stats dd span {
+  display: block;
+  margin-top: var(--s1);
+  color: var(--muted);
+  font: 500 var(--text-xs) / 1.4 var(--body);
+}
+
+/* What the answer still waits for: each a way to its box. */
+.rc-needs ul {
+  padding: 0;
+  list-style: none;
+}
+.rc-needs li {
+  border-bottom: 1px solid var(--line);
+}
+.rc-needs .k-tool-link {
+  width: 100%;
+}
+.rc-try {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s3);
+}
+
+/* One purchase, day by day down a line. The heavy part of the line is the clinic's own money. */
+.rc-purchase {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+.rc-purchase h4 {
+  margin: 0;
+  font: 600 var(--text-sm) / 1.3 var(--body);
+}
+.rc-days {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+.rc-days li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr);
+  gap: var(--s3);
+  padding: 0 0 var(--s4) var(--s5);
+}
+.rc-days li:last-child {
+  padding-bottom: 0;
+}
+.rc-days li::before,
+.rc-days li:not(:last-child)::after {
+  position: absolute;
+  background: var(--muted);
+  content: '';
+}
+.rc-days li::before {
+  top: 0.35em;
+  left: 0;
+  z-index: 1;
+  width: var(--s2);
+  height: var(--s2);
+}
+.rc-days li:not(:last-child)::after {
+  top: 0.7em;
+  bottom: -0.7em;
+  left: calc(var(--s1) - 0.5px);
+  width: 1px;
+}
+.rc-days li.is-out::before,
+.rc-days li.is-out + li::before {
+  background: var(--accent);
+}
+.rc-days li.is-out:not(:last-child)::after {
+  left: calc(var(--s1) - 2px);
+  width: 4px;
+  background: var(--accent);
+}
+
+/* ---------- Under both: the words, the sum, the months ---------- */
+
+.rc-detail {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--s6) var(--s7);
+  padding-top: var(--s5);
+  border-top: 1px solid var(--ink);
+}
+.rc-detail section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  min-width: 0;
+}
+.rc-words {
+  grid-column: 1 / -1;
+}
+.rc-words > p {
+  max-width: var(--measure);
+  font-size: var(--text-lg);
+  line-height: 1.5;
+}
+.rc-take {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3) var(--s4);
+}
+.rc-keep {
+  font-weight: 600;
+}
+.rc-detail .k-tool-pre {
+  grid-column: 1 / -1;
+}
+.rc-sum {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  padding-left: var(--s5);
+}
+.rc-sum strong,
+.rc-sum span {
+  display: block;
+}
+.rc-sum span {
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+}
+.rc-months {
+  width: 100%;
+}
+.rc-scroll {
+  overflow-x: auto;
+}
+.rc-months thead th {
+  vertical-align: bottom;
+  white-space: normal;
+}
+.rc-months .is-num:last-child {
+  padding-right: 0;
+}
+.rc-months tbody th {
+  padding-left: 0;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  font-size: var(--text-sm);
+  vertical-align: top;
+}
+.rc-months td {
+  font-size: var(--text-sm);
+  overflow-wrap: normal;
+}
+.rc-months .is-level .rc-cash {
+  font-weight: 700;
+}
+.rc-level {
+  display: block;
+  color: var(--accent);
+  font-size: var(--text-xs);
+}
+.rc-bar {
+  display: block;
+  height: var(--s1);
+  margin: var(--s1) 0 var(--s1) auto;
+  background: var(--accent);
+}
+
+@media (max-width: 60rem) {
+  .rc-cols,
+  .rc-detail {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s6);
+  }
+  .rc-answer {
+    position: static;
+  }
+}
+@media (max-width: 40rem) {
+  /* Two long choices side by side wrap inside their halves and do not push past the edge. */
+  .rc-way {
+    height: auto;
+    min-height: var(--control);
+  }
+  .rc-way label > span {
+    white-space: normal;
+    text-align: center;
+    padding-block: var(--s2);
+  }
+  .rc-fields .k-form-field {
+    grid-template-columns: minmax(0, 1fr) 10.5rem;
+    column-gap: var(--s3);
+  }
+  /* The box stands beside its question, and the hint runs under both. */
+  .rc-fields .rc-box {
+    grid-row: 1;
+  }
+  .rc-fields .k-form-hint {
+    grid-column: 1 / -1;
+  }
+  .rc-fields label {
+    align-self: center;
+  }
+  .rc-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rc-cell.is-name,
+  .rc-cell.is-packages {
+    grid-column: 1 / -1;
+  }
+  .rc-answer {
+    padding: var(--s4);
+  }
+  .rc-months :is(th, td) {
+    padding-inline: var(--s1);
+  }
+}
+/* On a very narrow screen, or a page enlarged to 400%, a label stands above its box and one button above the other. */
+@media (max-width: 22rem) {
+  .rc-fields .k-form-field {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rc-fields .rc-box {
+    display: flex;
+    grid-row: auto;
+    grid-column: 1;
+  }
+  .rc .k-tool-foot {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rc .k-tool-foot > .btn {
+    grid-column: 1;
+    justify-self: stretch;
+  }
+}
+
+/* ---------- On paper: the result alone, black on white ---------- */
+
+.rc-paper {
+  display: none;
+}
+@media print {
+  .rc-printing {
+    color-scheme: light;
+    --bg: Canvas;
+    --surface: Canvas;
+    --ink: CanvasText;
+    --muted: CanvasText;
+    --accent: CanvasText;
+    font-size: 12px;
+  }
+  .rc-printing body > :not(main),
+  .rc-printing .k-page > :not(.k-frame),
+  .rc-printing .k-main > :not(.rc-paper) {
+    display: none !important;
+  }
+  .rc-printing :is(main, .k-page, .k-frame, .k-main) {
+    display: block;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+  }
+  .rc-printing .rc-paper {
+    display: block;
+  }
+  .rc-paper > * {
+    margin-block: 0 var(--s3);
+  }
+  .rc-paper .rc-bar {
+    display: none;
+  }
+  .rc-paper h2 {
+    font: 700 var(--text-lg) / 1.2 var(--display);
+  }
+  .rc-paper-kicker {
+    font-weight: 600;
+  }
+  .rc-paper-warn {
+    padding: var(--s3);
+    border: 2px solid var(--ink);
+    font-weight: 700;
+  }
+  .rc-paper-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: var(--s5);
+  }
+  .rc-paper section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s3);
+  }
+  .rc-paper-in {
+    display: grid;
+    grid-template-columns: fit-content(62%) minmax(0, 1fr);
+    gap: var(--s1) var(--s3);
+    margin: 0;
+  }
+  .rc-paper-in dd {
+    margin: 0;
+    font-weight: 600;
+  }
+  .rc-paper ol {
+    gap: var(--s2);
+  }
+  .rc-paper :is(p, dd, dt, li, span) {
+    line-height: 1.4;
+  }
+  .rc-paper p,
+  .rc-paper tr,
+  .rc-paper li {
+    break-inside: avoid;
+  }
+}

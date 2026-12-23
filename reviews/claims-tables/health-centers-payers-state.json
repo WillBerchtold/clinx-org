@@ -1,0 +1,169 @@
+{
+  "template": "health-centers/payers/[st]/index",
+  "covers": [
+    "/health-centers/payers/*"
+  ],
+  "pages": [
+    "/health-centers/payers/ri/",
+    "/health-centers/payers/ca/",
+    "/health-centers/payers/ak/",
+    "/health-centers/payers/mp/",
+    "/health-centers/payers/sd/"
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "page": "/health-centers/payers/ri/",
+      "text": "HRSA, the federal agency that funds health centers, published this table for 4 of the 8 health centers in Rhode Island that reported for 2025, and withholds the other 4.",
+      "source": "src/lib/hc-payers.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 9D, lines 3, 6, 9, 12, 13 and 14)",
+      "check": "Eight reports of 2025 in the state, and four with every cell of Table 9D marked withheld. tests/hc-payers.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C2",
+      "page": "/health-centers/payers/ri/",
+      "text": "5 health centers with a published table, A to Z Published in at least one year from 2021 to 2025. A charge is a health center’s own list price, and not what a payer agreed to pay.",
+      "source": "src/lib/hc-payers.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 9D, lines 3, 6, 9, 12, 13 and 14); https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201 (HRSA’s 2025 UDS manual, Table 9D)",
+      "check": "Health centers of the state with an open Table 9D in one year or more. The manual, pages 165 and 166, says that column a holds full charges by the health center’s fee schedule. tests/hc-payers.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C3",
+      "page": "/health-centers/payers/ri/",
+      "text": "THE PROVIDENCE COMMUNITY HLTH CENTERS, INC. Providence $0.76 $0.62 $0.43 $0.28 $0.66",
+      "source": "src/lib/hc-payers.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 9D, lines 3, 6, 9, 12, 13 and 14)",
+      "check": "Report of 2025: column b over column a of lines 3, 6, 12, 13 and 14. tests/hc-payers.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C4",
+      "page": "/health-centers/payers/ri/",
+      "text": "COMPREHENSIVE COMMUNITY ACTION, INC Cranston Withheld Withheld Withheld Withheld Withheld",
+      "source": "src/lib/hc-payers.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 9D, lines 3, 6, 9, 12, 13 and 14)",
+      "check": "Every cell of Table 9D is marked “---” in its report of 2025. The words stand for the mark."
+    },
+    {
+      "id": "C5",
+      "page": "/health-centers/payers/ri/",
+      "text": "The first six rows are what came in for each $1 charged. Discounts and bad debt are out of each $1 charged to patients. The last row is Medicaid’s dollars for each patient who has it. The last column is the middle for the last year shown. A year not shown was withheld by HRSA, or has no report.",
+      "source": "src/pages/health-centers/payers/[st]/index.astro (own); src/lib/hc-payers.ts",
+      "check": "perDollar(), offPerDollar() and eachMedicaidPatient() for each published year, beside countryMiddle(), countryOff() and countryEach() for the last of them."
+    },
+    {
+      "id": "C6",
+      "page": "/health-centers/payers/ri/",
+      "text": "Medicaid $1.07 $0.98 $0.80 $0.76 $0.83",
+      "source": "src/lib/hc-payers.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 9D, lines 3, 6, 9, 12, 13 and 14)",
+      "check": "Line 3, column b over column a, in the published reports of 2022 to 2025 of one health center, and the middle of 2025. tests/hc-payers.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C7",
+      "page": "/health-centers/payers/ri/",
+      "text": "Sliding fee discounts $0.54 $0.52 $0.68 $0.59 $0.52",
+      "source": "src/lib/hc-payers.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 9D, lines 3, 6, 9, 12, 13 and 14)",
+      "check": "Line 13, column e over column a, in the same reports, and the middle of 2025. tests/hc-payers.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C8",
+      "page": "/health-centers/payers/ri/",
+      "text": "Bad debt written off $0.11 $0.09 $0.04 $0.11 $0.09",
+      "source": "src/lib/hc-payers.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 9D, lines 3, 6, 9, 12, 13 and 14)",
+      "check": "Line 13, column f over column a, in the same reports, and the middle of 2025. tests/hc-payers.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C9",
+      "page": "/health-centers/payers/ri/",
+      "text": "For each Medicaid patient $1,555 $1,425 $1,597 $1,631 $1,205",
+      "source": "src/lib/hc-payers.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 9D line 3; Table 4 line 8, columns a and b)",
+      "check": "Line 3 column b over the patients of Table 4 line 8, both ages, and the middle of 2025. tests/hc-payers.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C10",
+      "page": "/health-centers/payers/ri/",
+      "text": "HRSA has published this table in no year for 3 health centers here. That says nothing about how they are run. Their record pages show the tables HRSA does publish.",
+      "source": "src/lib/hc-payers.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 9D, lines 3, 6, 9, 12, 13 and 14)",
+      "check": "Three health centers of the state have no open Table 9D from 2021 to 2025. Their other tables are on their record pages. tests/hc-payers.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C11",
+      "page": "/health-centers/payers/ri/",
+      "text": "A figure over $1.00 is not by itself an error. Medicaid can owe more than the list price for a visit, and money for earlier years counts in the year it arrives. ClinX prints what was reported and corrects nothing. A figure far from a health center’s other years may come from a line with few charges, or from a slip in the report. Open the report to see the dollars.",
+      "source": "https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201 (HRSA’s 2025 UDS manual, Table 9D); src/pages/health-centers/payers/[st]/index.astro",
+      "check": "Pages 165 to 168: charges are from the price list, settlements up to the health center’s rate are in column b, and column c2 holds those of earlier years. The page prints the reported amounts as they are, and each health center’s table links to its reports."
+    },
+    {
+      "id": "C12",
+      "page": "/health-centers/payers/ri/",
+      "text": "A small amount from patients mostly shows the sliding fee discounts that health centers must give. It does not, by itself, show poor billing.",
+      "source": "src/lib/hc-payers.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 9D, lines 3, 6, 9, 12, 13 and 14); https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201 (HRSA’s 2025 UDS manual, Table 9D)",
+      "check": "At the 663 published health centers of 2025, 60% of line 13 column a is in column e. The manual, page 162, has the duty."
+    },
+    {
+      "id": "C13",
+      "page": "/health-centers/payers/ri/",
+      "text": "Payments, discounts and bad debt can add up to more than $1.00. Some of them are for charges of earlier years.",
+      "source": "https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201 (HRSA’s 2025 UDS manual, Table 9D)",
+      "check": "Pages 169 to 171: the amounts are reported in the year they are received or written off, whenever the visit was."
+    },
+    {
+      "id": "C14",
+      "page": "/health-centers/payers/ri/",
+      "text": "“No charges” means the health center reported 0, and “No entry” is a blank. “No figure” means the sum could not be done: the count of Medicaid patients is withheld, blank or 0, or the amount collected from Medicaid is blank.",
+      "source": "src/lib/hc-payers.ts (lineWords, eachMedicaidPatient)",
+      "check": "tests/hc-payers.test.ts checks each of the words."
+    },
+    {
+      "id": "C15",
+      "page": "/health-centers/payers/ri/",
+      "text": "A new price list moves every figure for each $1, even when payments stay the same.",
+      "source": "src/lib/hc-payers.ts (perDollar)",
+      "check": "The charge is under the line of every figure for each $1 charged."
+    },
+    {
+      "id": "C16",
+      "page": "/health-centers/payers/ca/",
+      "text": "published this table for 62 of the 170 health centers in California that reported for 2025, and withholds the other 108. The middle one of those published collected $0.84 for each $1 charged to Medicaid, and $0.19 for each $1 charged to patients.",
+      "source": "src/lib/hc-payers.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 9D, lines 3, 6, 9, 12, 13 and 14)",
+      "check": "170 reports of 2025 and 62 open tables; medians of lines 3 and 13, column b over column a. tests/hc-payers.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C17",
+      "page": "/health-centers/payers/ca/",
+      "text": "These stand on the published health centers only. A middle needs 10 or more of them.",
+      "source": "src/lib/hc-payers.ts (the rules at its head)",
+      "check": "Rule 2. The tests go through every state, year and payer."
+    },
+    {
+      "id": "C18",
+      "page": "/health-centers/payers/ca/",
+      "text": "Medicaid $0.84 $0.83 62",
+      "source": "src/lib/hc-payers.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 9D, lines 3, 6, 9, 12, 13 and 14)",
+      "check": "Line 3: the middle of the state, the middle of the country and the health centers in the state’s. tests/hc-payers.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C19",
+      "page": "/health-centers/payers/ca/",
+      "text": "Other public programs $0.38 $0.47 44",
+      "source": "src/lib/hc-payers.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 9D, lines 3, 6, 9, 12, 13 and 14)",
+      "check": "Line 9: the middle of the state, the middle of the country and the health centers in the state’s. tests/hc-payers.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C20",
+      "page": "/health-centers/payers/ak/",
+      "text": "Medicare Too few $0.56 Too few",
+      "source": "src/lib/hc-payers.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 9D, lines 3, 6, 9, 12, 13 and 14)",
+      "check": "Rule 2: fewer than ten of Alaska’s published reports of 2025 have a figure on line 6. tests/hc-payers.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C21",
+      "page": "/health-centers/payers/mp/",
+      "text": "withholds this table in the one report from the Northern Mariana Islands for 2025. It published one health center’s in an earlier year.",
+      "source": "src/lib/hc-payers.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 9D, lines 3, 6, 9, 12, 13 and 14)",
+      "check": "One report of 2025, withheld, and an open table in the report of 2022. tests/hc-payers.test.ts counts it a second time from the center files, with no code shared with the loader."
+    },
+    {
+      "id": "C22",
+      "page": "/health-centers/payers/sd/",
+      "text": "published this table for all 4 health centers in South Dakota that reported for 2025.",
+      "source": "src/lib/hc-payers.ts, from src/data/health-centers/records/centers/*.json (HRSA UDS, Table 9D, lines 3, 6, 9, 12, 13 and 14)",
+      "check": "Four reports of 2025, each with an open Table 9D. tests/hc-payers.test.ts counts it a second time from the center files, with no code shared with the loader."
+    }
+  ]
+}

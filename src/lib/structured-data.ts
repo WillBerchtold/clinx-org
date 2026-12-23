@@ -181,7 +181,7 @@ export function datasetNode(data: Dataset, extraFiles: readonly ExtraFile[] = []
 
 /** One group of the health centers files, as the Data page lists it. */
 export interface HcDatasetGroup {
-  id: 'records' | 'zips' | 'patients' | 'insurance' | 'care' | 'opioid' | 'sites' | 'grants' | 'systems' | 'peers' | 'report' | 'funding' | 'areas' | 'medicare' | 'workrule';
+  id: 'records' | 'zips' | 'patients' | 'insurance' | 'payers' | 'care' | 'opioid' | 'sites' | 'costs' | 'grants' | 'systems' | 'peers' | 'report' | 'funding' | 'areas' | 'medicare' | 'workrule';
   files: readonly { name: string; href: string; what: string; sha256?: string }[];
 }
 
@@ -261,6 +261,25 @@ const HC_DATASETS: Record<HcDatasetGroup['id'], { name: string; alternateName: s
       'The others hold the country, the same health centers from year to year, each state and territory, and the change in each state where it can be worked out. ' +
       'The counts are HRSA’s Uniform Data System values; the totals, the shares and the changes are calculated by ClinX.',
     keywords: ['health center', 'community health center', 'health insurance', 'uninsured patients', 'Medicaid', 'private insurance', 'payer mix', 'HRSA', 'Uniform Data System', 'UDS'],
+  },
+  costs: {
+    name: 'Cost per visit at health centers, from Medicare cost reports',
+    alternateName: 'ClinX health centers: cost per visit',
+    description:
+      'What a visit costs federally qualified health centers by their own Medicare cost reports (Form CMS-224-14), as open tables: the middle report and the quarter points of each year, and how many reports are above Medicare’s rate. ' +
+      'The files hold the country, each state and territory, and groups by number of visits and by kind of organization. ' +
+      'The cost per visit is each health center’s own figure for all its patients; the middles, the quarter points and the counts are calculated by ClinX. A cost above the rate is not proof of a loss or of waste.',
+    keywords: ['federally qualified health center', 'FQHC', 'cost per visit', 'Medicare cost report', 'CMS-224-14', 'HCRIS', 'FQHC PPS', 'CMS'],
+  },
+  payers: {
+    name: 'Health center charges and payments by payer and year',
+    alternateName: 'ClinX health centers: charges and payments',
+    description:
+      'What federally funded health centers reported charging and collecting for care each year, by who paid: Medicaid, Medicare, other public programs, private insurance and patients, with sliding fee discounts and bad debt, as open tables. ' +
+      'One has a row for each health center and year, marked withheld where HRSA does not publish the table, which is more than half of them over the five years. ' +
+      'The others hold the number published each year, the middle health center of the country and of each state with enough published, and the same health centers from year to year. ' +
+      'The dollars are HRSA’s Uniform Data System values; the amounts for each dollar charged, the middles and the sums are calculated by ClinX.',
+    keywords: ['health center', 'community health center', 'patient revenue', 'charges and collections', 'Medicaid', 'Medicare', 'private insurance', 'sliding fee discount', 'bad debt', 'payer mix', 'HRSA', 'Uniform Data System', 'UDS'],
   },
   grants: {
     name: 'Federal grants to health centers by year',
@@ -342,7 +361,7 @@ const HC_DATASETS: Record<HcDatasetGroup['id'], { name: string; alternateName: s
 
 /**
  * The health centers files, in the form dataset search engines read: one dataset for each part
- * (the records, the ZIP codes, the patients, the insurance, the care, the opioid use disorder page, the sites, the grants, the record systems, the peers, the changes of the report, the funding calendar, the shortage areas, Medicare, the work rule). The files are the ones the Data page
+ * (the records, the ZIP codes, the patients, the insurance, the charges and payments, the care, the opioid use disorder page, the sites, the cost per visit, the grants, the record systems, the peers, the changes of the report, the funding calendar, the shortage areas, Medicare, the work rule). The files are the ones the Data page
  * lists, so a file added there is added here. The years are given for the records only, because
  * only the records say which years they hold. No size and no date is stated that the files do not state.
  */

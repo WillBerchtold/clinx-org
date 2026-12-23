@@ -286,8 +286,12 @@ heading level is skipped.
 | `health-centers/federal-grants/index` | report |
 | `health-centers/care/centers/index` | directory |
 | `health-centers/care/index` | report |
+| `health-centers/cost-per-visit/[st]/index` | directory |
+| `health-centers/cost-per-visit/index` | report |
 | `health-centers/insurance/[st]/index` | directory |
 | `health-centers/insurance/index` | report |
+| `health-centers/payers/[st]/index` | directory |
+| `health-centers/payers/index` | report |
 | `health-centers/patients/index` | report |
 | `health-centers/opioid-use-disorder/index` | report |
 | `health-centers/peers/[key]/index` | record |
@@ -331,6 +335,7 @@ heading level is skipped.
 | `scorecard/in/index` | report |
 | `scorecard/index` | hub |
 | `scorecard/laws-compared/index` | report |
+| `scorecard/mn/two-years/index` | report |
 | `scorecard/oh/[slug]` | report |
 | `scorecard/oh/accounting/index` | report |
 | `scorecard/oh/health-centers/index` | report |
@@ -342,8 +347,10 @@ heading level is skipped.
 | `terms/index` | story |
 | `tools/cleaner-copy/index` | tool |
 | `tools/fax-desk/index` | tool |
+| `tools/rebate-cash/index` | tool |
 | `tools/file-check/index` | tool |
 | `tools/index` | hub |
+| `tools/pharmacy-payments/index` | tool |
 | `tools/schedule-designer/index` | tool |
 | `writing/check-a-page/index` | story |
 | `writing/cleaner-copy/index` | story |

@@ -27,7 +27,7 @@ It lists the federal rules and notices that name 340B too: what each one does ab
 
 The [AI in Healthcare](https://clinx.org/ai/) section has labels for AI note-takers (what each one's public documents ask of a clinic or clinician, what its maker agrees to and what trials found), an investigation of who pays when AI goes wrong, a guide to a clinic's first AI policy, and the state laws it has started to read, by use. The [Methods page](https://clinx.org/methods/#ai-labels) says how the labels are made.
 
-An AI assistant can read the laws, bills, notices and calendar as well, and the health centers files, at `clinx.org/mcp`. It only reads, and the site keeps no question it is asked.
+An AI assistant can read the laws, bills, notices and calendar as well, and the health centers files with some figures by year, at `clinx.org/mcp`. It only reads, and the site keeps no question it is asked.
 
 Seven states are in the scorecard today: Rhode Island, Vermont, Minnesota (two years of its report), Idaho, Maine, Ohio (241 Excel workbooks from 239 hospitals and clinics) and Indiana (one report of totals for its hospitals). Each state has its own form, so the site never adds two states together or sets them side by side as if they were alike.
 

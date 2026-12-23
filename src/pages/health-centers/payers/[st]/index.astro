@@ -1,0 +1,268 @@
+---
+/**
+ * What one state's or territory's health centers charged and collected, by who paid. Page type: directory
+ * (STANDARD.md): the state's middle beside the country's where ten or more are published, then a filter, one row for
+ * each health center with a published table, and its years in a row that opens. A link to a health center's row
+ * (#c-<number>) opens that row. Health centers whose table HRSA withholds in every year are named with a link to their
+ * reports, and nothing is said about their figures. The lists run A to Z, and no health center is ranked. A state has
+ * no page where HRSA has published no table at all. Every figure comes from src/lib/hc-payers.ts.
+ */
+import KPage from '../../../../components/kit/KPage.astro';
+import KHead from '../../../../components/kit/KHead.astro';
+import KBar from '../../../../components/kit/KBar.astro';
+import KFilter from '../../../../components/kit/KFilter.astro';
+import KSection from '../../../../components/kit/KSection.astro';
+import KTable from '../../../../components/kit/KTable.astro';
+import KMore from '../../../../components/kit/KMore.astro';
+import KMoreList from '../../../../components/kit/KMoreList.astro';
+import KPager from '../../../../components/kit/KPager.astro';
+import KSideNav from '../../../../components/kit/KSideNav.astro';
+import { count } from '../../../../lib/kit';
+import { centerAnchor, grantsStatePath } from '../../../../lib/hc-grants';
+import { INSURANCE_NAME, insuranceStatePath } from '../../../../lib/hc-insurance';
+import {
+  ENOUGH,
+  PAYERS,
+  PAYERS_DATA,
+  PAYERS_NAME,
+  PAYERS_PATH,
+  TOO_FEW,
+  WITHHELD,
+  countryEach,
+  countryMiddle,
+  countryOff,
+  eachMedicaidPatient,
+  forOne,
+  inYear,
+  lastYear,
+  lineWords,
+  middleIn,
+  offPerDollar,
+  pagedStates,
+  payersDay,
+  payersStatePath,
+  payersYears,
+  publishedIn,
+  publishedYears,
+  reportsIn,
+  tableOf,
+  type PayerId,
+  type PayersCenter,
+  type StatePayers,
+} from '../../../../lib/hc-payers';
+import { centersWord, placeInWords, recordsSource, statePath } from '../../../../lib/hc-records';
+import { HC_HOME, HC_NAME } from '../../../../lib/site';
+import { TERRITORIES } from '../../../../lib/state-map';
+
+export function getStaticPaths() {
+  return pagedStates().map((s) => ({ params: { st: s.code.toLowerCase() }, props: { code: s.code } }));
+}
+interface Props {
+  code: string;
+}
+const { code } = Astro.props;
+const states = pagedStates();
+const at = states.findIndex((s) => s.code === code);
+const here = states[at]!;
+const name = placeInWords(code);
+const isState = code !== 'DC' && !TERRITORIES.some((t) => t.code === code);
+const books = recordsSource().workbooks;
+const day = payersDay();
+const [first, latest] = [payersYears()[0]!, lastYear()];
+
+// The order the table says it is in is the order it is drawn in: A to Z, a number in a name read as a number.
+const byName = [...here.centers].sort((a, b) => a.row.name.localeCompare(b.row.name, 'en', { sensitivity: 'base', numeric: true }) || a.key.localeCompare(b.key, 'en'));
+const centers = byName.filter((c) => publishedYears(c).length > 0);
+const never = byName.filter((c) => publishedYears(c).length === 0);
+const [reports, published] = [reportsIn(here.centers, latest), publishedIn(here.centers, latest)];
+
+const IN_LIST = ['medicaid', 'medicare', 'private', 'patients', 'all'] as const;
+const LABEL: Record<(typeof IN_LIST)[number], string> = { medicaid: 'Medicaid', medicare: 'Medicare', private: 'Private', patients: 'Patients', all: 'All' };
+const full = (id: PayerId): string => `Charged to ${({ medicaid: 'Medicaid', medicare: 'Medicare', public: 'other public programs', private: 'private insurance', patients: 'patients themselves', all: 'anyone' } as const)[id]}`;
+const rows = centers.map((c) => {
+  const [year, table] = [inYear(c, latest), tableOf(c, latest)];
+  return { name: { text: c.row.name, href: `#${centerAnchor(c.key)}`, sub: c.row.city }, ...Object.fromEntries(IN_LIST.map((id) => [id, table ? lineWords(table.by[id]) : year ? WITHHELD : 'No report'])) };
+});
+
+const showState = published >= ENOUGH;
+const stateRows = PAYERS.map((p) => {
+  const m = middleIn(here.centers, latest, p.id);
+  return { what: p.name, here: m ? forOne(m.middle) : TOO_FEW, country: forOne(countryMiddle(latest, p.id).middle), n: m ? count(m.n) : TOO_FEW };
+});
+
+/** One health center's published years, with the middle of the country for the last of them. */
+const NOTHING = 'No entry';
+const money = (v: number | undefined): string => (v === undefined ? NOTHING : forOne(v));
+function own(c: PayersCenter) {
+  const years = publishedYears(c);
+  const last = years[years.length - 1]!;
+  const across = (cell: (year: number) => string) => Object.fromEntries(years.map((y) => [`y${y}`, cell(y)]));
+  return {
+    years,
+    last,
+    rows: [
+      ...PAYERS.map((p) => ({ what: p.name, ...across((y) => lineWords(tableOf(c, y)!.by[p.id])), middle: forOne(countryMiddle(last, p.id).middle) })),
+      { what: 'Sliding fee discounts', ...across((y) => money(offPerDollar(tableOf(c, y)!, 'sliding'))), middle: forOne(countryOff(last, 'sliding').middle) },
+      { what: 'Bad debt written off', ...across((y) => money(offPerDollar(tableOf(c, y)!, 'badDebt'))), middle: forOne(countryOff(last, 'badDebt').middle) },
+      { what: 'For each Medicaid patient', ...across((y) => (eachMedicaidPatient(c, y) === undefined ? 'No figure' : `$${count(Math.round(eachMedicaidPatient(c, y)!))}`)), middle: `$${count(Math.round(countryEach(last).middle))}` },
+    ],
+  };
+}
+
+const others = reports - published;
+const who =
+  published === 0
+    ? `HRSA, the federal agency that funds health centers, withholds this table in ${reports === 1 ? `the one report from ${name} for ${latest}` : `all ${count(reports)} reports from ${name} for ${latest}`}. It published ${centers.length === 1 ? 'one health center’s' : `${count(centers.length)} health centers’`} in an earlier year.`
+    : others === 0
+      ? `HRSA, the federal agency that funds health centers, published this table for ${reports === 1 ? `the one health center in ${name}` : `all ${count(reports)} health centers in ${name}`} that reported for ${latest}.`
+      : `HRSA, the federal agency that funds health centers, published this table for ${count(published)} of the ${count(reports)} health centers in ${name} that reported for ${latest}, and withholds ${others === 1 ? 'the other one' : `the other ${count(others)}`}.`;
+const middle = (id: PayerId): string => forOne(middleIn(here.centers, latest, id)!.middle);
+const answer = showState ? `${who} The middle one of those published collected ${middle('medicaid')} for each $1 charged to Medicaid, and ${middle('patients')} for each $1 charged to patients.` : who;
+
+const source = { href: `${PAYERS_DATA}centers.csv`, label: 'Reports to HRSA, by health center (centers.csv)', date: `copied ${day}` };
+const stateSource = { href: `${PAYERS_DATA}states.csv`, label: 'Reports to HRSA, by state (states.csv)', date: `copied ${day}` };
+const step = (s: StatePayers | undefined, words: string) => (s ? { href: payersStatePath(s.code), label: s.name, say: words } : undefined);
+const filtered = centers.length >= 8;
+---
+
+<KPage
+  type="directory"
+  title={`What health centers in ${name} charged and collected`}
+  description={`What health centers in ${name} collected for each dollar they charged Medicaid, Medicare, private insurance and patients, year by year to ${latest}, where HRSA publishes the figures.`}
+>
+  <KHead
+    slot="head"
+    title={`Charges and payments: ${here.name}`}
+    trail={[{ label: HC_NAME, href: HC_HOME }, { label: PAYERS_NAME, href: PAYERS_PATH }, { label: here.name }]}
+    why={answer}
+    reader="Finance leads at health centers, and people who follow them,"
+    use="use this page to set one health center’s payments beside the middle for the country."
+    updated={day}
+    source={{ href: books[String(latest)]!.url, label: `HRSA’s health center reports for ${latest} (Excel file)` }}
+  />
+  {
+    showState && (
+      <KSection id="state" title={`The middle health center, ${latest}`} point={`These stand on the published health centers only. A middle needs ${ENOUGH} or more of them.`}>
+        <KTable
+          id="middles"
+          title="What came in for each $1 charged"
+          columns={[
+            { key: 'what', label: 'Charged to' },
+            { key: 'here', label: isState ? 'This state' : 'Here', full: `The middle health center in ${name}` },
+            { key: 'country', label: 'Country', full: 'The middle of every published health center' },
+            { key: 'n', label: 'Centers', full: `Health centers in ${name} with a charge and a payment on the line` },
+          ]}
+          rows={stateRows}
+          source={stateSource}
+        />
+      </KSection>
+    )
+  }
+  {
+    filtered && (
+      <KBar label="Find a health center">
+        <KFilter list="centers-rows" label="Find a health center" placeholder="Name or city" things="health centers" />
+      </KBar>
+    )
+  }
+
+  <KSection
+    id="list"
+    title={`${centersWord(centers.length)} with a published table${centers.length > 1 ? ', A to Z' : ''}`}
+    point={`Published in at least one year from ${first} to ${latest}. A charge is a health center’s own list price, and not what a payer agreed to pay.`}
+  >
+    <KTable
+      id="centers"
+      title={`Collected for each $1 charged, ${latest}`}
+      opens="A name opens that health center’s published years."
+      width="narrow"
+      columns={[{ key: 'name', label: 'Health center', sort: true }, ...IN_LIST.map((id) => ({ key: id, label: LABEL[id], full: full(id) }))]}
+      sorted={{ key: 'name', dir: 'ascending' }}
+      rows={rows}
+      source={source}
+    />
+  </KSection>
+
+  <KSection id="each" title="Year by year, one health center at a time" point="The first six rows are what came in for each $1 charged. Discounts and bad debt are out of each $1 charged to patients. The last row is Medicaid’s dollars for each patient who has it. The last column is the middle for the last year shown. A year not shown was withheld by HRSA, or has no report.">
+    <KMoreList label="Health centers, A to Z">
+      {
+        centers.map((c) => {
+          const o = own(c);
+          return (
+            <KMore title={c.row.name} meta={c.row.city}>
+              <KTable
+                id={centerAnchor(c.key)}
+                title={c.row.name}
+                quiet
+                columns={[{ key: 'what', label: 'Charged to' }, ...o.years.map((y) => ({ key: `y${y}`, label: String(y) })), { key: 'middle', label: `Middle, ${o.last}` }]}
+                rows={o.rows}
+                source={{ href: c.row.path, label: 'its reports to HRSA, with the dollars' }}
+              />
+            </KMore>
+          );
+        })
+      }
+    </KMoreList>
+  </KSection>
+
+  {
+    never.length > 0 && (
+      <KSection id="withheld" title="Withheld in every year" point={`HRSA has published this table in no year for ${never.length === 1 ? 'one health center' : `${count(never.length)} health centers`} here. That says nothing about how ${never.length === 1 ? 'it is' : 'they are'} run. Their record pages show the tables HRSA does publish.`}>
+        <KMoreList>
+          <KMore title={never.length === 1 ? 'The health center' : 'The health centers, A to Z'} meta={centersWord(never.length)}>
+            <div class="k-prose">
+              <ul>
+                {never.map((c) => (
+                  <li>
+                    <a href={c.row.path}>{c.row.name}</a>, {c.row.city}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </KMore>
+        </KMoreList>
+      </KSection>
+    )
+  }
+
+  <KSection id="care" title="Read with care">
+    <div class="k-prose">
+      <ul>
+        <li>A figure over $1.00 is not by itself an error. Medicaid can owe more than the list price for a visit, and money for earlier years counts in the year it arrives. ClinX prints what was reported and corrects nothing. A figure far from a health center’s other years may come from a line with few charges, or from a slip in the report. Open the report to see the dollars.</li>
+        <li>A small amount from patients mostly shows the sliding fee discounts that health centers must give. It does not, by itself, show poor billing.</li>
+        <li>Payments, discounts and bad debt can add up to more than $1.00. Some of them are for charges of earlier years.</li>
+        <li>“No charges” means the health center reported 0, and “No entry” is a blank. “No figure” means the sum could not be done: the count of Medicaid patients is withheld, blank or 0, or the amount collected from Medicaid is blank.</li>
+        <li>A new price list moves every figure for each $1, even when payments stay the same.</li>
+      </ul>
+      <p>See <a href={`${PAYERS_PATH}#limits`}>what these figures cannot tell you</a> and <a href={`${PAYERS_PATH}#how`}>how they were counted</a>.</p>
+    </div>
+  </KSection>
+
+  <KPager label="States and territories" prev={step(states[at - 1], 'Before')} next={step(states[at + 1], 'After')} all={{ href: `${PAYERS_PATH}#find`, label: 'All states' }} />
+
+  <KSideNav
+    slot="aside"
+    back={{ href: PAYERS_PATH, label: PAYERS_NAME }}
+    groups={[
+      {
+        label: 'On this page',
+        links: [
+          ...(showState ? [{ href: '#state', label: 'The middle health center' }] : []),
+          { href: '#list', label: 'Health centers' },
+          { href: '#each', label: 'Year by year' },
+          ...(never.length > 0 ? [{ href: '#withheld', label: 'Withheld in every year' }] : []),
+          { href: '#care', label: 'Read with care' },
+        ],
+      },
+      {
+        label: here.name,
+        links: [
+          { href: statePath(code), label: 'Health center records' },
+          { href: insuranceStatePath(code), label: INSURANCE_NAME },
+          { href: payersStatePath(code), label: PAYERS_NAME, current: true },
+          { href: grantsStatePath(code), label: 'Federal grants' },
+        ],
+      },
+    ]}
+  />
+</KPage>

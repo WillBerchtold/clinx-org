@@ -4,8 +4,10 @@
  * dictionary of report lines in a compact form, and one page of facts about the three health center
  * sets (the day each was read, and the national counts of the shortage areas). Everything here is
  * read from the same copies the pages are built from (src/data/health-centers); nothing is typed by
- * hand, no value is changed, and no count is added to another.
+ * hand, no value is changed, and no count is added to another. The figures by year have files of
+ * their own (src/lib/assistant-data.ts); here is only where they are.
  */
+import { yearsFacts } from './assistant-data';
 import { AREAS_DOWNLOADS, AREAS_PATH, getIndex, rawFile as areasFile } from './hc-areas';
 import { FUNDING_DATA, FUNDING_HOME, getFunding } from './hc-funding';
 import { DATA_PATH, RECORDS_PATH, TABLE_LABELS, centerDownload, centerKeys, centerPath, fundingTypes, headerRows, linesOf, recordsSource } from './hc-records';
@@ -135,6 +137,7 @@ export interface SetsIndex {
   records: Record<string, unknown>;
   funding: Record<string, unknown>;
   areas: Record<string, unknown>;
+  years: Record<string, unknown>;
   home: string;
 }
 
@@ -147,7 +150,7 @@ export function setsIndex(): SetsIndex {
   const areas = getIndex();
   const states = JSON.parse(areasFile('states.json')) as { notes: Record<string, string> };
   return {
-    about: 'The three sets of public health center information on ClinX, with the day each was read from the agency’s files. The counts are counts of rows in those files on that day.',
+    about: 'The three sets of public health center information on ClinX, with the day each was read from the agency’s files. The counts are counts of rows in those files on that day. Under years is what is made from the first set by year.',
     records: {
       what: 'What each health center reported to HRSA in the Uniform Data System, as HRSA publishes it in one workbook for each year.',
       source: 'HRSA, Health Center Program Uniform Data System, awardee workbooks',
@@ -183,6 +186,7 @@ export function setsIndex(): SetsIndex {
       page: AREAS_PATH,
       files: AREAS_DOWNLOADS,
     },
+    years: yearsFacts(),
     home: HC_HOME,
   };
 }

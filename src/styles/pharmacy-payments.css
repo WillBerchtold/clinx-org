@@ -1,0 +1,348 @@
+/*
+  Pharmacy Payments: what only this tool draws inside its working surface. The surface, its steps and the
+  parts every tool shares are the kit's (kit-tool.css), and so are the tables (kit.css). Here are the
+  questions about the columns, the head of the comparison, and the comparison on paper.
+*/
+
+/* ---------- Step 1 ---------- */
+
+.pp-left-out {
+  max-width: var(--measure);
+}
+
+/* ---------- Step 2: which column is which ---------- */
+
+.pp-roles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--s5);
+}
+.pp-group,
+.pp-fee {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.pp-group legend,
+.pp-fee legend {
+  width: 100%;
+  padding: 0;
+  font-weight: 700;
+}
+.pp-group legend {
+  margin-bottom: var(--s4);
+  padding-top: var(--s3);
+  border-top: 1px solid var(--ink);
+}
+.pp-group select.k-control {
+  width: 100%;
+  min-width: 0;
+}
+.pp-fee {
+  align-items: flex-start;
+  gap: var(--s2);
+}
+.pp-fee[hidden] {
+  display: none;
+}
+.pp-fee legend {
+  margin-bottom: var(--s2);
+}
+.pp-help {
+  max-width: var(--measure);
+  color: var(--muted);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+}
+.pp-look {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  min-width: 0;
+}
+.pp-look[hidden] {
+  display: none;
+}
+.pp-look h3 {
+  font: 700 var(--text-lg) / 1.25 var(--display);
+}
+.pp-look > p {
+  max-width: var(--measure);
+}
+/* The names that will be in the tables: pharmacies on one side, payers on the other. */
+.pp-names-lists {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--s5);
+}
+.pp-names-lists > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  min-width: 0;
+}
+.pp-names h4 {
+  margin: 0;
+  padding-top: var(--s3);
+  border-top: 1px solid var(--ink);
+  font-weight: 700;
+}
+.pp-name-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pp-name-list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--s4);
+  overflow-wrap: anywhere;
+}
+.pp-name-list span {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+/* The rows can be wider than the page, so they scroll in their own box and never push the page. */
+.pp-preview {
+  overflow-x: auto;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+.pp-preview[hidden] {
+  display: none;
+}
+.pp-preview table {
+  min-width: 100%;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+.pp-preview th {
+  color: var(--ink);
+  vertical-align: bottom;
+}
+.pp-preview td {
+  white-space: nowrap;
+}
+.pp-heading {
+  display: block;
+  color: var(--muted);
+  font: 400 var(--text-xs) / 1.4 var(--mono);
+}
+.pp-keep {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s1);
+}
+.pp-check {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  min-height: var(--control);
+  font-weight: 600;
+  cursor: pointer;
+}
+.pp-check input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+/* ---------- Step 3: the comparison ---------- */
+
+.pp-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3) var(--s5);
+  padding-bottom: var(--s4);
+  border-bottom: 1px solid var(--ink);
+}
+.pp-head-say {
+  display: flex;
+  flex: 1 1 20rem;
+  flex-direction: column;
+  gap: var(--s1);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pp-period {
+  font: 700 var(--text-lg) / 1.25 var(--display);
+  letter-spacing: -0.01em;
+}
+.pp-take {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3);
+}
+.pp-said {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  max-width: var(--measure);
+  padding: 0;
+  list-style: none;
+}
+.pp-result {
+  gap: var(--s6);
+}
+.pp-result > .k-table h3 {
+  font: 700 var(--text-lg) / 1.25 var(--display);
+}
+/* The last row of a table of groups is all of them together. Drawn as lines on a phone, it needs no mark. */
+@container k-table (min-width: 35.01rem) {
+  .pp-result :is(#pp-by-pharmacy, #pp-by-payer) tbody tr:nth-last-child(2) > * {
+    border-bottom-color: var(--ink);
+  }
+}
+/* A long heading takes two lines, so it stays over its own figures. */
+.pp-result .k-table thead .k-num {
+  white-space: normal;
+}
+/* Payments run to the millions, so these figures are set smaller than a count is. */
+.pp-result .k-tool-stats dd {
+  font-size: 1.5rem;
+}
+/* What only the printed page says. */
+.pp-paper {
+  display: none;
+}
+.pp-row-name {
+  color: var(--ink);
+  font-weight: 400;
+}
+.k-tool-table .pp-row-name {
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  font-weight: 400;
+  font-size: inherit;
+}
+/* The line under the headings is theirs already. */
+.k-tool-table tr:first-child .pp-row-name {
+  border-top: 0;
+}
+.pp-result .k-tool-fold-body .k-tool-table {
+  max-width: 44rem;
+}
+.pp-result .k-tool-table .is-num {
+  white-space: nowrap;
+}
+/* The kit's table measures the box it is in, so inside a fold it has to be given the whole of it. */
+.pp-result .k-tool-fold-body .k-table {
+  width: 100%;
+}
+.pp-result .k-tool-fold-body h4 {
+  margin-top: var(--s3);
+  font-weight: 700;
+}
+.pp-result .k-tool-fold-body p {
+  max-width: var(--measure);
+}
+
+/* ---------- Narrow windows ---------- */
+
+@media (max-width: 60rem) {
+  .pp-roles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 36rem) {
+  .pp-roles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pp-take,
+  .pp-take .btn {
+    flex: 1 1 auto;
+  }
+  .pp-result .k-tool-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pp-result .k-tool-stats div {
+    padding: 0 0 var(--s2);
+    border-left: 0;
+  }
+}
+
+/* ---------- On paper: the comparison and nothing around it ---------- */
+
+@media print {
+  @page {
+    margin: 12mm 14mm;
+  }
+  /* Paper is white, also when the screen is dark: the browser's own black on white. */
+  :root:has(#pp-step-3:not([hidden])) {
+    color-scheme: light;
+    --bg: Canvas;
+    --surface: Canvas;
+    --ink: CanvasText;
+    --muted: CanvasText;
+    font-size: 10.5px;
+  }
+  body:has(#pp-step-3:not([hidden])) :is(.site-header, .site-footer, .k-head, .k-split, .k-tool-rail, .k-tool-where, .k-tool-foot, .k-tool-step-head, .pp-take, .pp-packages) {
+    display: none;
+  }
+  body:has(#pp-step-3:not([hidden])),
+  body:has(#pp-step-3:not([hidden])) :is(main, .k-page, .k-tool-body) {
+    min-height: 0;
+    padding: 0;
+  }
+  .k-tool:has(#pp-step-3:not([hidden])) {
+    border: 0;
+    box-shadow: none;
+  }
+  /* Rows of the file, the names in it and the file's own name are on the screen to look over. They never go to paper. */
+  .pp-look,
+  .pp-from {
+    display: none;
+  }
+  .pp-result {
+    gap: var(--s5);
+    max-width: none;
+  }
+  .pp-paper {
+    display: block;
+    font: 700 var(--text-lg) / 1.25 var(--display);
+  }
+  .pp-period {
+    font: 600 var(--text-sm) / 1.4 var(--body);
+    letter-spacing: 0;
+  }
+  .pp-result .k-tool-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .pp-result .k-tool-stats div:nth-child(3) {
+    padding-left: var(--s4);
+    border-left: 1px solid var(--line);
+  }
+  .pp-result :is(.k-table th, .k-table td, .k-tool-table th, .k-tool-table td) {
+    padding-block: var(--s1);
+  }
+  .pp-result :is(.pp-said, .k-point, .k-note, p) {
+    max-width: none;
+  }
+  .pp-result :is(tr, .pp-said li, .k-point, .k-tool-fold:not(:has(.k-table))) {
+    break-inside: avoid;
+  }
+  .pp-result :is(h3, .k-table-head, .k-point, thead) {
+    break-after: avoid;
+  }
+  /* A short table moves to the next page whole, so its headings never stand alone at the foot of one. */
+  .pp-result table:not(:has(tbody tr:nth-child(8))) {
+    break-inside: avoid;
+  }
+  .pp-result .k-tool-fold:not([open]) {
+    display: none;
+  }
+}

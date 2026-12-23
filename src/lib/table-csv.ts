@@ -21,12 +21,12 @@ export function tableRows(table: HTMLTableElement): string[][] {
 
 /**
  * The text of the file. It opens with a byte order mark, so Excel reads the accents. A cell that a spreadsheet would
- * run as a formula is given a leading apostrophe.
+ * run as a formula is given a leading apostrophe. A minus sign is let through only before a plain number or a percent.
  */
 export function csvText(rows: readonly (readonly string[])[]): string {
   const cell = (v: string): string => {
-    const safe = /^[=+@\t]|^-(?!\d)/.test(v) ? `'${v}` : v;
-    return /[",\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
+    const safe = /^[=+@\t\r]|^-(?![\d.,]+%?$)/.test(v) ? `'${v}` : v;
+    return /[",\r\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
   };
   return `\uFEFF${rows.map((r) => r.map(cell).join(',')).join('\r\n')}\r\n`;
 }

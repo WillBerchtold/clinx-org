@@ -1,4 +1,4 @@
-// The menu and the footer's link lists: the site's chrome, drawn by the layout on every page. They live apart
+// The menu and the footer's links: the site's chrome, drawn by the layout on every page. They live apart
 // from site.ts so that the files and data the site serves (which read site.ts for its address and names) do
 // not depend on the menu.
 // Nothing outside src/layouts/, the side panel and the pages that list the sections should import this file.
@@ -14,7 +14,7 @@ export interface NavGroup {
   front?: string;
   /**
    * The same pages under two to four short headings, where a section has more pages than one list reads
-   * well: columns in the wide menu, short headed lists in the phone menu and at the foot of the page.
+   * well: columns in the wide menu, short headed lists in the phone menu.
    * `items` is then every page of the parts, in their order (see `parted`).
    */
   parts?: readonly NavPart[];
@@ -137,11 +137,65 @@ export const NAV: readonly (NavLink | NavGroup)[] = [
   { href: '/contact/', label: 'Contact' },
 ];
 
-/** What ClinX's maker sells, kept out of the main menu: the foot of every page lists these under their own heading. */
+/** What ClinX's maker sells, kept out of the main menu: the foot of every page names it in one short line. */
 export const OTHER_PRODUCTS: readonly NavLink[] = [{ href: '/products/', label: 'ReferralFinderX' }];
 
-/** The names of the footer's lists: its groups are the menu's, then the data and the tools, the site and the other products. */
-export const FOOT_LISTS: readonly string[] = [...NAV.flatMap((item) => ('items' in item ? [item.label] : [])), 'Data and tools', 'Site', 'Other products'];
+/** A section as the foot of the page names it: where its name leads, and what the section holds, in one line. */
+export interface FootSection {
+  href: string;
+  label: string;
+  note: string;
+}
+
+/** The foot of the page: the sections, the four pages of the work (Data, Methods, Tools, Writing), who makes the site, and the terms. */
+export interface Foot {
+  sections: readonly FootSection[];
+  work: readonly NavLink[];
+  maker: readonly NavLink[];
+  terms: readonly NavLink[];
+}
+
+/**
+ * What the foot says of each section of the menu, by the section's name: one line of 64 characters at most.
+ * A section leads to its own front page. 340B has none, so it leads to the Scorecard, which is where the home
+ * page sends a reader who asks for 340B.
+ */
+const FOOT_SECTIONS: Readonly<Record<string, { href?: string; note: string }>> = {
+  'AI in Healthcare': { note: 'What tool makers’ terms say, a first policy, the rules by state' },
+  '340B': { href: '/scorecard/', note: 'What each state reports, with the laws, the bills and the dates' },
+  'Health centers': { note: 'Each center’s records, who comes and who pays, care and funding' },
+};
+
+/** The four pages of the work, set beside the sections. Every other plain link of the menu goes with the maker. */
+const FOOT_WORK: readonly string[] = ['/data/', '/methods/', '/tools/', '/writing/'];
+
+/**
+ * The foot of every page. It names the sections of the menu and never their pages, so it is the same size
+ * however many pages a section holds: the menu at the top of the page is the list of pages. The names and
+ * addresses come from the menu, so the two cannot disagree. A new section needs its line in FOOT_SECTIONS.
+ */
+export function foot(nav: readonly (NavLink | NavGroup)[] = NAV): Foot {
+  const sections = nav.flatMap((item) => {
+    if (!('items' in item)) return [];
+    const said = FOOT_SECTIONS[item.label];
+    const href = said?.href ?? item.home;
+    if (said === undefined || href === undefined) throw new Error(`The foot of the page has no line for the section "${item.label}"`);
+    return [{ href, label: item.label, note: said.note }];
+  });
+  const links = nav.flatMap((item) => ('href' in item ? [item] : []));
+  return {
+    sections,
+    work: links.filter((link) => FOOT_WORK.includes(link.href)),
+    maker: [...links.filter((link) => !FOOT_WORK.includes(link.href)), { href: '/reporters/', label: 'For reporters' }, { href: '/corrections/', label: 'Corrections' }, { href: '/sponsors/', label: 'Support ClinX' }],
+    terms: [
+      { href: '/privacy/', label: 'Privacy and security' },
+      { href: '/terms/', label: 'Terms of use' },
+    ],
+  };
+}
+
+/** The names of the footer's lists. The side panel gives none of its groups one of these names (KSideNav). */
+export const FOOT_LISTS: readonly string[] = ['Sections', 'About ClinX', 'Terms and privacy'];
 
 /**
  * How the menu marks the page a reader is on: "page" on the link to that very page, "true" on the link of

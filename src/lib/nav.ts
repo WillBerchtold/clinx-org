@@ -64,6 +64,7 @@ export const NAV: readonly (NavLink | NavGroup)[] = [
         label: 'Laws, bills and dates',
         items: [
           { href: '/laws/', label: 'State laws', note: 'The 340B laws each state has passed' },
+          { href: '/laws/delivery-and-payment/', label: 'Delivery and payment rules', note: 'Which states have both, one or neither, and since when' },
           { href: '/bills/', label: 'Bills', note: 'The 340B bills in Congress and the states' },
           { href: '/notices/', label: 'Federal notices', note: 'Federal rules and notices that name 340B' },
           { href: '/calendar/', label: 'Calendar', note: 'Bill steps, hearings and federal deadlines' },
@@ -83,7 +84,7 @@ export const NAV: readonly (NavLink | NavGroup)[] = [
     label: 'Health centers',
     home: '/health-centers/',
     front: 'Where to start, and every part of the section',
-    // The three headings are the ones the section's front page groups its parts under.
+    // The four headings are the ones the section's front page groups its parts under.
     ...parted([
       {
         label: 'One health center, and those like it',
@@ -92,14 +93,22 @@ export const NAV: readonly (NavLink | NavGroup)[] = [
           { href: '/health-centers/peers/', label: 'Peers', note: 'Health centers of like size, setting and patients' },
           { href: '/health-centers/federal-grants/', label: 'Federal grants', note: 'What each health center drew, year by year' },
           { href: '/health-centers/record-systems/', label: 'Record systems', note: 'The electronic record system each health center names' },
+          { href: '/health-centers/report-changes/', label: 'Report changes', note: 'Which lines changed, and what cannot be compared' },
         ],
       },
       {
-        label: 'Patients and care',
+        label: 'Who comes',
         items: [
           { href: '/health-centers/zip-codes/', label: 'ZIP codes', note: 'Which health centers report patients from a ZIP code' },
           { href: '/health-centers/patients/', label: 'Patients by year', note: 'Patients by group, from one year to the next' },
+          { href: '/health-centers/insurance/', label: 'Insurance by year', note: 'Private, Medicaid or none, adults and children apart' },
+        ],
+      },
+      {
+        label: 'Care',
+        items: [
           { href: '/health-centers/care/', label: 'Care by year', note: 'Dental, school, prenatal and opioid care, as reported' },
+          { href: '/health-centers/opioid-use-disorder/', label: 'Opioid use disorder', note: 'How many centers reported patients on medication for it' },
           { href: '/health-centers/sites/', label: 'Sites and hours', note: 'Weekly hours of clinics, school sites and vans' },
         ],
       },
@@ -110,6 +119,7 @@ export const NAV: readonly (NavLink | NavGroup)[] = [
           { href: '/health-centers/medicare-medicaid/', label: 'Medicare and Medicaid', note: 'Medicare’s per-visit rate, Medicaid in states read so far' },
           { href: '/health-centers/work-rule/', label: 'Work rule', note: 'Each state’s date, and each center’s patients' },
           { href: '/health-centers/shortage-areas/', label: 'Shortage areas', note: 'What HRSA designates, and what it changes' },
+          { href: '/bills/119-hr-2290/', label: 'Health care extenders act', note: 'What H.R. 2290 says for 340B and health centers' },
         ],
       },
     ]),

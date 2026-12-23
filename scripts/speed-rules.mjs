@@ -112,14 +112,15 @@ export const BUDGETS = {
   '/health-centers/*/*/*/': { kb: 970, requests: 10 }, // main 800 KB, 7 files; this build 800 KB, 9 files
   '/laws/': { kb: 90, requests: 10 }, // 74 KB: the drawn map is 30 KB of it, and the table of the states reads with no script
   '/laws/*/': { kb: 110, requests: 10 }, // 91 KB for the kind with the most laws, a state's page is up to 70 KB: the drawn map is 30 KB of each
+  '/laws/delivery-and-payment/': { kb: 135, requests: 10 }, // 133 KB: the drawn map is 30 KB of it, and the 51 rows with their dates and the words of 19 laws and court orders read with no script
   '/methods/': { kb: 370, requests: 9 }, // main 303 KB, 6 files; this build 304 KB, 8 files
   '/notices/': { kb: 140, requests: 10 }, // main 111 KB, 7 files; this build 111 KB, 9 files
   '/preview/*/': { kb: 170, requests: 16 }, // main 125 KB, 12 files; this build 134 KB, 15 files
-  '/preview/*/*/': { kb: 65, requests: 11 }, // main 44 KB, 7 files; this build 45 KB, 10 files; the menu and the footer gain a link with each new page (22 December 2026)
+  '/preview/*/*/': { kb: 70, requests: 11 }, // main 44 KB, 7 files; this build 45 KB, 10 files; the menu and the footer gain a link with each new page (22 December 2026)
   '/preview/*/*/*/': { kb: 30, requests: 10 }, // main 22 KB, 6 files; this build 22 KB, 9 files
   '/privacy/': { kb: 35, requests: 8 }, // main 21 KB, 5 files; this build 22 KB, 7 files; the menu and the footer gain a link with each new page (22 December 2026)
   '/products/': { kb: 25, requests: 9 }, // main 15 KB, 6 files; this build 16 KB, 8 files; the menu and the footer gain a link with each new page (22 December 2026)
-  '/rebate-pilot/': { kb: 50, requests: 9 }, // main 39 KB, 6 files; this build 40 KB, 8 files
+  '/rebate-pilot/': { kb: 54, requests: 9 }, // main 39 KB, 6 files; this build 40 KB, 8 files; the menu and the footer gain a link with each new page (22 December 2026)
   '/registry/': { kb: 750, requests: 9 }, // main 621 KB, 6 files; this build 621 KB, 8 files
   '/reporters/': { kb: 105, requests: 12 }, // 89 KB, 11 files: a row of links for each of 59 states and territories, read with no script
   '/registry/*/': { kb: 140, requests: 11 }, // 120 KB: five figures for each of 54 places, the 27 pharmacies and the words of 22 laws, read with no script; one page today, and a second page of this kind should be measured before it uses this
@@ -135,9 +136,9 @@ export const BUDGETS = {
   '/terms/': { kb: 35, requests: 8 }, // main 24 KB, 5 files; this build 25 KB, 7 files; the menu and the footer gain a link with each new page (22 December 2026)
   '/tools/': { kb: 38, requests: 8 }, // main 16 KB, 5 files; this build 23 KB, 7 files; 32 KB with a fourth tool, whose card draws the pages of its sample
   '/tools/*/': { kb: 48, requests: 10 }, // 40 KB, 9 files; the menu and the footer gain a link with each new page (22 December 2026)
-  '/writing/': { kb: 28, requests: 8 }, // main 20 KB, 5 files; this build 20 KB, 7 files; 27 KB with three more pieces: who pays when AI goes wrong, and the two on Ohio's 340B money (22 December 2026)
+  '/writing/': { kb: 30, requests: 8 }, // main 20 KB, 5 files; this build 20 KB, 7 files; 27 KB with three more pieces: who pays when AI goes wrong, and the two on Ohio's 340B money (22 December 2026); 28 KB with the four new health centers pages in the menu and the foot
   '/writing/*/': { kb: 110, requests: 11 }, // main 83 KB, 8 files; this build 83 KB, 10 files
-  '/writing/*/*/': { kb: 25, requests: 9 }, // main 17 KB, 7 files; this build 18 KB, 8 files
+  '/writing/*/*/': { kb: 28, requests: 9 }, // main 17 KB, 7 files; this build 18 KB, 8 files; the menu and the footer gain a link with each new page (22 December 2026)
 };
 
 /** The rules of a _headers file: each path with its indented lines. */

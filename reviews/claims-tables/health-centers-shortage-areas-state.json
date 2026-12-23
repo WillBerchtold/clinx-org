@@ -5,7 +5,9 @@
   ],
   "pages": [
     "/health-centers/shortage-areas/ca/",
-    "/health-centers/shortage-areas/tx/"
+    "/health-centers/shortage-areas/tx/",
+    "/health-centers/shortage-areas/ct/",
+    "/health-centers/shortage-areas/me/"
   ],
   "claims": [
     {
@@ -123,9 +125,9 @@
     {
       "id": "C17",
       "page": "/health-centers/shortage-areas/ca/",
-      "text": "ClinX adds the three kinds of health professional shortage area together, and the four kinds of area marked Proposed For Withdrawal, for the figures at the head of this page. No other value is changed, rounded, added up or estimated.",
-      "source": "src/components/hc/AreasStatePage.astro findings",
-      "check": "The two added figures carry the mark Calculated by ClinX. New sentence: the earlier page added nothing together."
+      "text": "ClinX adds the three kinds of health professional shortage area together, and the four kinds of area marked Proposed For Withdrawal, for the figures at the head of this page. It also counts the health center sites inside a marked area made of whole counties, and compares the two scores. No other value is changed, rounded, added up or estimated.",
+      "source": "src/components/hc/AreasStatePage.astro findings; src/lib/hc-area-changes.ts inside, centersInside",
+      "check": "The two added figures carry the mark Calculated by ClinX. The sites and the two scores are in sites.csv."
     },
     {
       "id": "C18",
@@ -147,6 +149,146 @@
       "text": "The tables ClinX built from those files are open files, one for this state and five for all states.",
       "source": "src/components/hc/AreasDownloads.astro",
       "check": "One JSON file for the state and five for all states."
+    },
+    {
+      "id": "C21",
+      "page": "/health-centers/shortage-areas/ca/",
+      "text": "161 sites are in a county that a marked area covers whole. Their health centers have their own designations for the same kind of care.",
+      "source": "src/data/health-centers/area-sites/sites.csv and counties.csv, read by src/lib/hc-area-changes.ts",
+      "check": "California: 161 sites of 20 health centers, in 10 counties, each with its own designation for that care. tests/hc-area-changes.test.ts counts every state a second time from the counties."
+    },
+    {
+      "id": "C22",
+      "page": "/health-centers/shortage-areas/ca/",
+      "text": "other sites are in a county that a marked area names by tract, town or other part. HRSA’s files do not say whether they are in it.",
+      "source": "src/data/health-centers/area-sites/sites.csv and counties.csv, read by src/lib/hc-area-changes.ts",
+      "check": "California: sites in the counties a marked area names and none covers whole. tests/hc-area-changes.test.ts counts every state a second time from the counties."
+    },
+    {
+      "id": "C23",
+      "page": "/health-centers/shortage-areas/ca/",
+      "text": "A marked area is still designated, but some programs may already not accept it. Ask the program before you recruit.",
+      "source": "88 FR 42725 and 89 FR 82, as on /health-centers/shortage-areas/changes/; Michigan Department of Health and Human Services, bulletin of 23 October 2025 (content.govdelivery.com, accounts/MIDHHS/bulletins/3f71865)",
+      "check": "The two notices say that marked areas remain designated. The bulletin says that the Corps usually places no one in a marked area and that two visa waiver programs do not accept one."
+    },
+    {
+      "id": "C24",
+      "page": "/health-centers/shortage-areas/ca/",
+      "text": "For each kind of care with such an area, HRSA’s score of the marked area and of the health center’s own designation",
+      "source": "src/data/health-centers/area-sites/sites.csv and counties.csv, read by src/lib/hc-area-changes.ts",
+      "check": "area_score of sites.csv beside own_*_score of centers.csv."
+    },
+    {
+      "id": "C25",
+      "page": "/health-centers/shortage-areas/ca/",
+      "text": "The kinds of care in which the marked area has the larger score",
+      "source": "src/data/health-centers/area-sites/sites.csv and counties.csv, read by src/lib/hc-area-changes.ts",
+      "check": "California: 14 sites of 2 health centers. tests/hc-area-changes.test.ts counts every state a second time from the counties."
+    },
+    {
+      "id": "C26",
+      "page": "/health-centers/shortage-areas/tx/",
+      "text": "67 sites are in a county that a marked area covers whole.",
+      "source": "src/data/health-centers/area-sites/sites.csv and counties.csv, read by src/lib/hc-area-changes.ts",
+      "check": "Texas: 67 sites of 21 health centers. tests/hc-area-changes.test.ts counts every state a second time from the counties."
+    },
+    {
+      "id": "C27",
+      "page": "/health-centers/shortage-areas/ct/",
+      "text": "health professional shortage areas are designated, across primary care, dental health and mental health.",
+      "source": "src/data/health-centers/areas/states/CT.json counts.designations",
+      "check": "39 + 36 + 36 = 111."
+    },
+    {
+      "id": "C28",
+      "page": "/health-centers/shortage-areas/ct/",
+      "text": "medically underserved areas or populations are designated.",
+      "source": "src/data/health-centers/areas/states/CT.json counts.designations.mua",
+      "check": "Designated: 29."
+    },
+    {
+      "id": "C29",
+      "page": "/health-centers/shortage-areas/ct/",
+      "text": "designations are marked Proposed For Withdrawal.",
+      "source": "src/data/health-centers/areas/states/CT.json counts.designations",
+      "check": "27 + 22 + 17 + 0 = 66."
+    },
+    {
+      "id": "C30",
+      "page": "/health-centers/shortage-areas/ct/",
+      "text": "health center sites were added to scope in the last 365 days.",
+      "source": "src/data/health-centers/areas/states/CT.json counts.sites_added_to_scope_in_window",
+      "check": "8."
+    },
+    {
+      "id": "C31",
+      "page": "/health-centers/shortage-areas/ct/",
+      "text": "HRSA’s files do not say which health center sites are in a marked area.",
+      "source": "src/data/health-centers/areas/states/CT.json proposed counties",
+      "check": "35 of the 66 marked areas have no county in HRSA’s file, and none of the other 31 is made of whole counties."
+    },
+    {
+      "id": "C32",
+      "page": "/health-centers/shortage-areas/ct/",
+      "text": "HRSA’s file gives no county for 35 of the 66 marked areas, and no other one covers a whole county. So ClinX cannot say which of the 453 sites in Connecticut are in one.",
+      "source": "src/data/health-centers/areas/states/CT.json proposed counties; src/data/health-centers/area-sites/index.json",
+      "check": "tests/hc-area-changes.test.ts counts the 35 and the 66 from the state’s file and holds that none of the 66 is made of whole counties. 453 sites are listed in the state."
+    },
+    {
+      "id": "C33",
+      "page": "/health-centers/shortage-areas/me/",
+      "text": "health professional shortage areas are designated, across primary care, dental health and mental health.",
+      "source": "src/data/health-centers/areas/states/ME.json counts.designations",
+      "check": "86 + 81 + 73 = 240."
+    },
+    {
+      "id": "C34",
+      "page": "/health-centers/shortage-areas/me/",
+      "text": "medically underserved areas or populations are designated.",
+      "source": "src/data/health-centers/areas/states/ME.json counts.designations.mua",
+      "check": "Designated: 52."
+    },
+    {
+      "id": "C35",
+      "page": "/health-centers/shortage-areas/me/",
+      "text": "designations are marked Proposed For Withdrawal.",
+      "source": "src/data/health-centers/areas/states/ME.json counts.designations",
+      "check": "20 + 29 + 13 + 0 = 62."
+    },
+    {
+      "id": "C36",
+      "page": "/health-centers/shortage-areas/me/",
+      "text": "health center sites were added to scope in the last 365 days.",
+      "source": "src/data/health-centers/areas/states/ME.json counts.sites_added_to_scope_in_window",
+      "check": "9."
+    },
+    {
+      "id": "C37",
+      "page": "/health-centers/shortage-areas/me/",
+      "text": "No health center site is in a county that a marked area covers whole.",
+      "source": "src/data/health-centers/area-sites/sites.csv and counties.csv, read by src/lib/hc-area-changes.ts",
+      "check": "Maine: 0 lines in sites.csv. The same sentence stands on each state’s page where no site is inside, Connecticut’s aside. tests/hc-area-changes.test.ts counts every state a second time from the counties."
+    },
+    {
+      "id": "C38",
+      "page": "/health-centers/shortage-areas/ca/",
+      "text": "HRSA lists a health center’s own designation at one address, so ask the National Health Service Corps whether it covers your site.",
+      "source": "HRSA’s shortage area files, facility designations",
+      "check": "One designation in force for each health center and kind of care, each with one address and no list of sites."
+    },
+    {
+      "id": "C39",
+      "page": "/health-centers/shortage-areas/ca/",
+      "text": "A withdrawal could still end the use of the area for a physician’s visa waiver. At 142 of the sites, it could end Medicare’s bonus.",
+      "source": "src/lib/hc-area-changes.ts couldEnd(); 8 U.S.C. 1184(l)(1), 2024 edition (govinfo.gov); Medicare Claims Processing Manual, chapter 12, sections 90.4 to 90.4.2",
+      "check": "All 161 sites are in a county that a marked primary care or mental health area covers whole; at 142 one of these is geographic. tests/hc-area-changes.test.ts counts both a second time for each state."
+    },
+    {
+      "id": "C40",
+      "page": "/health-centers/shortage-areas/tx/",
+      "text": "At 45 of the sites, a withdrawal could still end the use of the area for a physician’s visa waiver. At 32, it could end Medicare’s bonus.",
+      "source": "src/lib/hc-area-changes.ts couldEnd()",
+      "check": "67 sites in all; the marked area is for dental health only at the other 22. tests/hc-area-changes.test.ts counts both a second time for each state."
     }
   ]
 }

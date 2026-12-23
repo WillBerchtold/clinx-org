@@ -1,0 +1,317 @@
+---
+/**
+ * Medication for opioid use disorder at health centers. Page type: report (STANDARD.md): the latest year by itself, what
+ * HRSA asked each year and what was new in it, the answers of every year, what a 0 does not mean, who reported 0 by
+ * setting and size, each state, what the reports cannot show, the rule and the files. Every figure comes from
+ * src/lib/hc-opioid.ts, which stops the build when a year or a word of HRSA's question is new. HRSA changed the question
+ * about providers every year, and with it which patients count in 2023, 2024 and 2025, so the head and the findings rest
+ * on the latest year alone, and each older year stands beside whose patients it counted. No health center is named.
+ */
+import KPage from '../../../components/kit/KPage.astro';
+import KHead from '../../../components/kit/KHead.astro';
+import KActions from '../../../components/kit/KActions.astro';
+import KFindings from '../../../components/kit/KFindings.astro';
+import KSection from '../../../components/kit/KSection.astro';
+import KTable from '../../../components/kit/KTable.astro';
+import KMore from '../../../components/kit/KMore.astro';
+import KMoreList from '../../../components/kit/KMoreList.astro';
+import KQuote from '../../../components/kit/KQuote.astro';
+import KDownloads from '../../../components/kit/KDownloads.astro';
+import KSideNav from '../../../components/kit/KSideNav.astro';
+import { count, type Cell, type Finding, type Source } from '../../../lib/kit';
+import { OPIOID_DATA, OPIOID_FILES, OPIOID_NAME, OPIOID_PATH, WHOSE, opioidDay, opioidFile, opioidHeadline, opioidStates, opioidYears, places, questions, ruralWithinSize, statesByPatients, steps } from '../../../lib/hc-opioid';
+import { CARE_NAME, CARE_PATH } from '../../../lib/hc-care';
+import { PATIENTS_NAME, PATIENTS_PATH, STATE_RULE } from '../../../lib/hc-patients';
+import { change } from '../../../lib/hc-grants';
+import { sizeOf } from '../../../lib/hc-hub';
+import { RECORDS_PATH, listWords, placeInWords, recordsSource, refreshDay } from '../../../lib/hc-records';
+import { hcNeighbors } from '../../../lib/hc-neighbors';
+import { HC_HOME, HC_NAME } from '../../../lib/site';
+
+const { first, last, now, same } = opioidHeadline();
+const day = opioidDay();
+const books = recordsSource().workbooks;
+const file = (name: string, label: string): Source => ({ href: `${OPIOID_DATA}${name}`, label: `Reports to HRSA, ${label} (${name})`, date: `retrieved ${day}` });
+const yearsFile = file('years.csv', 'by year');
+const placesFile = file('places.csv', 'by setting and size');
+const statesFile = file('states.csv', 'by state');
+const figure = (n: number): Cell => ({ text: count(n), value: n });
+const share = (part: number, whole: number): string => `${Math.round((part / whole) * 100)}%`;
+/** A change without its sign, for a sentence that says rose: "3.9%". */
+const size = (a: number, b: number): string => change(a, b).replace(/^[+−]/, '');
+
+const all = places();
+const place = (name: string) => all.find((p) => p.name === name)!;
+const [everywhere, rural, urban] = [place('All health centers'), place('Rural'), place('Urban')];
+const [small, large] = [place('Fewer than 10,000'), place('40,000 or more')];
+const within = ruralWithinSize();
+
+const findings: Finding[] = [
+  {
+    figure: count(last.none),
+    say: `of ${count(last.reports)} health centers reported 0 patients on this medication in ${last.year}. The other ${count(last.some)} had at least one. One patient in the whole year is enough for that, so it does not show that anyone who asks can start.`,
+    source: yearsFile,
+  },
+  {
+    figure: share(everywhere.allAtNone, everywhere.all),
+    say: `of all health center patients went to those ${count(last.none)} in ${last.year}. The reports do not say how many of these people have opioid use disorder, or who gets the medication somewhere else.`,
+    source: placesFile,
+    calculated: true,
+  },
+  {
+    figure: share(small.none, small.reports),
+    say: `of health centers with fewer than 10,000 patients of all kinds reported 0 in ${last.year}, against ${share(large.none, large.reports)} of those with 40,000 or more. With fewer patients, a 0 is likelier even where the care is offered.`,
+    source: placesFile,
+    calculated: true,
+  },
+];
+
+// What was new each year, with the answers that moved.
+const NEW: Record<number, { asked: string; alone: string }> = {
+  2022: { asked: 'Clinicians who “have” a federal waiver, not those who “have obtained” one. Buprenorphine is named.', alone: 'Little. The question about patients kept every word.' },
+  2023: { asked: 'The waiver is gone, after a law ended it. “Providers” replaces a list of four kinds of clinician.', alone: 'Patients of more clinicians count. New care and wider words arrive together.' },
+  2024: { asked: 'Methadone and naltrexone are named beside buprenorphine.', alone: 'A health center that gives only naltrexone could fairly answer 0 for 2023, but not for 2024.' },
+  2025: { asked: 'Providers who “are eligible to treat”, not those who “treat”. HRSA also asks for the patients in a second place.', alone: 'More providers fit the words. The second place can prompt an answer that was missed.' },
+};
+const moves = steps();
+const newRows = moves.map((s) => ({ name: String(s.to), asked: NEW[s.to]!.asked, alone: NEW[s.to]!.alone, up: figure(s.toSome), down: figure(s.toNone) }));
+const [one] = moves as [(typeof moves)[number]];
+const lastStep = moves[moves.length - 1]!;
+const years = opioidYears();
+const before = years[years.length - 2]!;
+if (moves.some((s) => s !== lastStep && s.toSome >= lastStep.toSome) || years[1]!.none >= first.none) throw new Error('A sentence on /health-centers/opioid-use-disorder/ no longer holds: read the new counts and rewrite it');
+const down = moves.map((s) => s.toNone);
+const yearRows = years.map((y) => ({ name: String(y.year), whose: WHOSE[y.year]!, reports: figure(y.reports), none: figure(y.none), patients: figure(y.patients), providers: figure(y.providers) }));
+
+const placeRows = all.map((p) => ({
+  name: p.kind === 'Patients of all kinds' ? `${p.name} patients` : p.name,
+  reports: figure(p.reports),
+  none: figure(p.none),
+  share: { text: share(p.none, p.reports), value: (p.none / p.reports) * 100 },
+}));
+
+// The states.
+const states = opioidStates();
+const shown = states.filter((s) => s.shown);
+const stateRows = shown.map((s) => ({ name: s.name, reports: figure(s.reports), none: figure(s.none), always: figure(s.every.some), never: figure(s.every.none) }));
+const zeroStates = shown.filter((s) => s.none === 0).length;
+const byPatients = statesByPatients();
+
+// The sources.
+/** HRSA's 2025 manual, as filed with the White House budget office, and the 2023 manual in the same place. */
+const MANUAL = 'https://www.reginfo.gov/public/do/DownloadDocument?objectID=159274201';
+const MANUAL_2023 = 'https://www.reginfo.gov/public/do/DownloadDocument?objectID=141230401';
+const DRAFT_2024 = 'https://www.reginfo.gov/public/do/DownloadDocument?objectID=141230301';
+const FORM_2026 = 'https://www.reginfo.gov/public/do/DownloadDocument?objectID=170053402';
+/** HHS on the end of the waiver: section 1262 of the Consolidated Appropriations Act, 2023, signed on December 29, 2022. */
+const WAIVER_RULE = 'https://www.federalregister.gov/documents/2024/02/02/2024-01693/medications-for-the-treatment-of-opioid-use-disorder';
+const quotes = years.map(({ year }) => {
+  const book = books[String(year)]!;
+  return { year, words: [questions(year).providers, questions(year).patients], source: { href: book.url, label: `HRSA’s ${year} reports (Excel file)`, at: 'sheet “UIIDInfo”', date: `refreshed ${refreshDay(book.report_last_refreshed)}` } };
+});
+const files = OPIOID_FILES.map((f) => ({ href: `${OPIOID_DATA}${f.name}`, file: f.name, holds: f.what, date: day, size: sizeOf(opioidFile(f.name)) }));
+const TITLE = `About five in six health centers reported patients on medication for opioid use disorder in ${last.year}`;
+---
+
+<KPage
+  type="report"
+  title={TITLE}
+  description={`How many federally funded health centers reported patients on buprenorphine, methadone or naltrexone for opioid use disorder in ${last.year}, how many reported none, by setting, size and state, and why the years since ${first.year} cannot be compared fairly.`}
+>
+  <KHead
+    slot="head"
+    title={TITLE}
+    trail={[{ label: 'ClinX', href: '/' }, { label: HC_NAME, href: HC_HOME }, { label: OPIOID_NAME }]}
+    why={`HRSA, the agency that funds health centers, asks each one how many patients got buprenorphine, methadone or naltrexone for opioid use disorder. New words changed which patients count in 2023, 2024 and 2025, and a federal law ended the waiver that prescribers of buprenorphine had needed. So the years cannot be compared fairly. This page starts with ${last.year} alone, then shows what holds under any of the wordings.`}
+    reader="Health center directors, state officials and reporters"
+    use="use this page to see how many health centers reported this care, which kinds of center reported none, and how far the years can be compared."
+    updated={day}
+    source={{ href: books[String(last.year)]!.url, label: `HRSA’s health center reports for ${last.year} (Excel file)` }}
+  >
+    <KActions slot="next" actions={[{ href: '#zero', label: 'What a 0 does not mean', kind: 'ghost' }, { href: RECORDS_PATH, label: 'Find one health center', kind: 'ghost' }]} />
+  </KHead>
+
+  <KFindings slot="findings" items={findings} />
+
+  <KSection id="zero" title="What a 0 does not mean" point={`A 0 is what a health center entered on the form for ${last.year}. It is not a finding that people there went without treatment.`}>
+    <div class="k-prose">
+      <p>It does not mean:</p>
+      <ul>
+        <li>That people were turned away. A health center may send them to a clinic or treatment program nearby. <a href={MANUAL}>HRSA’s 2025 manual</a> counts medication given elsewhere only when the health center pays for it.</li>
+        <li>That nobody there could prescribe. {count(now.withProviders)} of the {count(last.none)} reported at least one provider eligible to treat with these medicines.</li>
+        <li>That the organization gives no such care at all. The report covers only the work inside its HRSA project.</li>
+        <li>That its patients are like those of other centers. At {count(now.children)} of the {count(last.none)}, more than half were children.</li>
+        <li>That every form was complete. HRSA now asks for this count in two places, and {count(now.again.blank)} centers put 0 in one and left the other blank.</li>
+      </ul>
+      <p>A 0 does not mean there is no need, either. {count(now.drugs)} of the {count(last.none)} reported 16 or more patients with a drug-related diagnosis. That line of the form takes in opioids, cannabis and other drugs, and leaves out alcohol and tobacco. So it cannot say how many have opioid use disorder.</p>
+      <p>And “at least one patient” is not proof of easy access. {count(now.half)} health centers had half of the {count(now.patients)} patients in the printed counts. The form does not ask whether new patients can start, how long they wait, or which sites give the medication.</p>
+    </div>
+  </KSection>
+
+  <KSection id="where" title={`Which kinds of center reported 0 in ${last.year}`} point={`The share is larger at smaller centers and at rural ones. A small center sees fewer people, so a 0 is likelier there even when it offers the care.`}>
+    <KTable
+      id="where-table"
+      title="Reports of 0, by setting and size"
+      point="Size is a health center’s patients of all kinds in the year. Rural and urban are HRSA’s labels."
+      columns={[
+        { key: 'name', label: 'Health centers' },
+        { key: 'reports', label: 'Number' },
+        { key: 'none', label: 'Reported 0' },
+        { key: 'share', label: 'Share', bar: 'share', full: 'Of the health centers in the row, the share that reported 0. Calculated by ClinX' },
+      ]}
+      width="narrow"
+      rows={placeRows}
+      source={placesFile}
+    />
+    <div class="k-prose">
+      <p>{share(rural.none, rural.reports)} of rural health centers reported 0, against {share(urban.none, urban.reports)} of urban ones. Some of that gap is size: {share(within.smallRural, rural.reports)} of the rural centers have fewer than 10,000 patients, against {share(within.smallUrban, urban.reports)} of the urban. Among centers of like size, the rural share was larger in {count(within.higher)} of the {count(within.groups)} size groups and smaller in the {within.groups - within.higher === 1 ? 'other' : 'others'}.</p>
+    </div>
+  </KSection>
+
+  <KSection id="states" title="State by state" point={`The table has the ${count(shown.length)} states and territories that are large enough to show. In ${count(zeroStates)} of them, no health center reported 0 in ${last.year}.`}>
+    <KTable
+      id="states-table"
+      title={`Health centers by what they reported, ${last.year} and all five years`}
+      point="A 0 is an answer on a form: the health center counted no patients on this medication. It is not a finding that care is missing. Many states have few health centers, so read the counts, not a rate."
+      columns={[
+        { key: 'name', label: 'State or territory', sort: true },
+        { key: 'reports', label: 'Centers', sort: true, full: `Health centers in HRSA’s file for ${last.year}` },
+        { key: 'none', label: 'Reported 0', full: `Health centers that answered 0 patients in ${last.year}` },
+        { key: 'never', label: '0 all years', full: `Health centers that filed for every year from ${first.year} to ${last.year} and answered 0 each time` },
+        { key: 'always', label: 'Some all years', full: 'Health centers that filed for the same five years and reported at least one patient each time' },
+      ]}
+      sorted={{ key: 'name', dir: 'ascending' }}
+      width="narrow"
+      rows={stateRows}
+      source={statesFile}
+    />
+    <div class="k-prose">
+      <p>A state is shown by the same rule as on <a href={`${PATIENTS_PATH}#states`}>{PATIENTS_NAME}</a>, asked of all its patients in {first.year} and {last.year}: at least {STATE_RULE.centers} health centers and {count(STATE_RULE.patients)} patients, no center with more than half of them, and not exactly one count withheld. The rule leaves out {listWords(states.filter((s) => !s.shown).map((s) => placeInWords(s.code)))}.</p>
+      <p>This page gives no number of patients on the medication for any state. By that rule, asked of these patients, only {count(byPatients)} states could be shown.</p>
+    </div>
+  </KSection>
+
+  <KSection id="question" title="What HRSA asked, and what was new each year" point="Each change in the words can move a count by itself. So the last two columns are answers that moved, not health centers that began or ended this care.">
+    <KTable
+      id="question-table"
+      title="New in the question, and the answers that moved"
+      point={`Only health centers that filed in both years are counted, each year against the one before. ${first.year} is the first year here.`}
+      columns={[
+        { key: 'name', label: 'Year', room: 'short' },
+        { key: 'asked', label: 'What was new', kind: 'words', full: 'ClinX’s summary of what changed in HRSA’s question. HRSA’s own words stand below' },
+        { key: 'alone', label: 'What that can do', kind: 'words', full: 'What the change can do to a count, as ClinX reads it' },
+        { key: 'up', label: '0 to some', full: 'Health centers with a 0 the year before and at least one patient in this one' },
+        { key: 'down', label: 'Some to 0', full: 'Health centers that went the other way' },
+      ]}
+      width="narrow"
+      rows={newRows}
+      source={yearsFile}
+    />
+    <div class="k-prose">
+      <ul>
+        <li>{first.year} to {one.to} is the one step where HRSA did not change which patients count. The question about patients has the same words in 2023 and 2024 too, but it points to the question about providers, and that one changed. Reports of 0 fell by {count(first.none - years[1]!.none)} in the whole file, and by {count(one.toSome - one.toNone)} at the health centers that filed in both years. At the {count(one.printed)} health centers with a printed number in both years, patients rose {size(one.a, one.b)}, from {count(one.a)} to {count(one.b)}. Without the ten centers that moved the most, they rose {size(one.rest.a, one.rest.b)}.</li>
+        <li>For 2023, the law and the words changed together. Until December 29, 2022, a clinician needed <a href={WAIVER_RULE}>a federal waiver</a> to prescribe buprenorphine for opioid use disorder, and could treat only a set number of patients at a time. A law signed that day ended the waiver. HRSA then dropped it from the question. Some of the rise may be new care, from clinicians who could now prescribe. Some may be patients who already got the medication and now fit the wider words.</li>
+        <li>From {before.year} to {last.year}, the providers counted rose from {count(before.providers)} to {count(last.providers)}, or {size(before.providers, last.providers)}. The patients rose {size(before.patients, last.patients)}. More people are eligible to treat than do treat, so the new words alone could raise the count of providers.</li>
+        <li>That same step has {count(lastStep.toSome)} centers going from 0 to some, more than any step before it. It is also the first time the form asked twice.</li>
+        <li>HRSA’s {last.year} file prints the question two ways. The heading over the answers still has the words of 2023, which name buprenorphine alone. The file’s list of questions and the 2025 manual have the words used here, and ClinX goes by those.</li>
+      </ul>
+      <p>ClinX puts no number on how much came from the words, the law or more care. The reports hold nothing that would support one.</p>
+    </div>
+    <KMoreList label="HRSA’s question in each year">
+      {quotes.map((q) => (
+        <KMore title={`HRSA’s words for ${q.year}`} meta="2 questions">
+          <KQuote words={q.words} source={q.source} />
+        </KMore>
+      ))}
+      <KMore title="Which instructions ClinX read" meta="2023 to 2026">
+        <div class="k-prose">
+          <ul>
+            <li><a href={MANUAL_2023}>The 2023 manual</a> says the waiver “is no longer required”, and that HRSA now says “medications for opioid use disorder (MOUD)” where it said “medication assisted treatment (MAT)”.</li>
+            <li><a href={DRAFT_2024}>A draft of the 2024 form</a>, filed in March 2024, still names buprenorphine alone. HRSA’s file of the 2024 reports names three medicines. ClinX goes by the file.</li>
+            <li><a href={MANUAL}>The 2025 manual</a> says there are “no key changes to this form”, though “are eligible to treat” is not in the 2024 file.</li>
+            <li>ClinX has not read the manuals for {first.year} and 2022, or the final one for 2024. For those years it goes by the question as HRSA’s file prints it, without the instructions behind it.</li>
+          </ul>
+        </div>
+      </KMore>
+    </KMoreList>
+  </KSection>
+
+  <KSection id="years" title="The answers, year by year" point="Read each row by itself. Because the question differed, a rise from one row to the next is not proof of more care.">
+    <KTable
+      id="years-table"
+      title="What all health centers reported"
+      columns={[
+        { key: 'name', label: 'Year', room: 'short' },
+        { key: 'whose', label: 'Whose patients counted', kind: 'words', full: 'ClinX’s short form of that year’s question. HRSA’s own words stand above' },
+        { key: 'reports', label: 'Centers', full: 'Health centers in HRSA’s file for the year' },
+        { key: 'none', label: 'Reported 0', full: 'Health centers with a 0. All the others reported at least one patient, and a count of 1 to 15 is withheld' },
+        { key: 'patients', label: 'Patients', full: 'The printed counts added together. The withheld ones are not in it, so the true number is larger' },
+        { key: 'providers', label: 'Providers', full: 'Clinicians counted by the question before: with a waiver until 2022, treating in 2023 and 2024, eligible to treat in 2025' },
+      ]}
+      width="narrow"
+      rows={yearRows}
+      source={yearsFile}
+    />
+    <div class="k-prose">
+      <p>Two things hold whichever words HRSA used:</p>
+      <ul>
+        <li>{count(same.none)} health centers reported 0 in all five years, and {count(same.some)} reported patients in all five. The other {count(same.mixed)} of the {count(same.filed)} that filed every year changed their answer at least once. For {count(same.onlyLatest)} of those, {last.year} is the first year with patients, so they rest on the newest wording.</li>
+        <li>Some answers went to 0 while more went the other way. Each step has between {count(Math.min(...down))} and {count(Math.max(...down))} centers that reported patients one year and none the next.</li>
+      </ul>
+    </div>
+  </KSection>
+
+  <KSection id="limits" title="What these reports cannot tell you">
+    <div class="k-prose">
+      <ul>
+        <li>Whether someone can start treatment today, or where. The latest reports cover {last.year}, and they speak of whole organizations. To look for treatment, use <a href="https://findtreatment.gov/">FindTreatment.gov</a>, the federal finder.</li>
+        <li>How many people need this medication, near a health center or in a state.</li>
+        <li>Which of the three medicines a patient got. The form asks for one number.</li>
+        <li>Why an answer changed. The form does not ask.</li>
+        <li>Anything about clinics that do not get HRSA’s health center grants, opioid treatment programs among them.</li>
+        <li>How one health center is doing. <a href={RECORDS_PATH}>Its own record</a> has what it reported in each year, as HRSA printed it.</li>
+      </ul>
+    </div>
+  </KSection>
+
+  <KSection id="rule" title="How ClinX counted" point="A printed 0, a blank and a withheld count are three different answers, and ClinX never mixes them.">
+    <div class="k-prose">
+      <ul>
+        <li>A 0 counts only where the cell holds a 0. No health center left this question blank in any of the five years.</li>
+        <li>HRSA withholds counts of 1 to 15 patients. Such a center counts as having at least one. Its number is in no total, and ClinX does not estimate it.</li>
+        <li>The number of patients is question 1b of the form called Other Data Elements. Providers are question 1a.</li>
+        <li>In {last.year} HRSA asked for the patients again, on the table of diagnoses and services. {count(now.again.same)} health centers gave the same printed number in both places, and {count(now.again.withheld)} have both withheld. None gave two different numbers. The {count(now.again.blank)} with a blank there count as 0, by their answer to 1b.</li>
+        <li>A patient seen at two health centers is in both counts.</li>
+        <li>The figures match those on <a href={`${CARE_PATH}#opioid`}>{CARE_NAME}</a>, which are read from the same cells.</li>
+      </ul>
+      <p>HRSA has refreshed its yearly file each May since 2023, so the reports for 2026 are expected about May 2027. <a href={FORM_2026}>The 2026 form</a> moves this question to number 14 and says “agreements” where it said “contracts”. ClinX will read the new words before it sets 2026 beside any other year.</p>
+      <p>ClinX is built by Will Berchtold, who works at a community health center and makes ReferralFinderX, a directory for referral teams. <a href="/about/#independence">How ClinX stays independent</a></p>
+    </div>
+  </KSection>
+
+  <KDownloads id="files" title="Downloads" files={files} point="No file lists health centers. A state’s row with no figures did not pass the rule for showing a state." />
+
+  <KSideNav
+    slot="aside"
+    back={{ href: HC_HOME, label: HC_NAME }}
+    groups={[
+      {
+        label: 'On this page',
+        links: [
+          { href: '#zero', label: 'What a 0 does not mean' },
+          { href: '#where', label: 'Setting and size' },
+          { href: '#states', label: 'State by state' },
+          { href: '#question', label: 'What HRSA asked' },
+          { href: '#years', label: 'Year by year' },
+          { href: '#limits', label: 'What it cannot tell you' },
+          { href: '#rule', label: 'How ClinX counted' },
+          { href: '#files', label: 'Downloads' },
+        ],
+      },
+      {
+        label: HC_NAME,
+        links: hcNeighbors(OPIOID_PATH),
+      },
+    ]}
+  />
+</KPage>

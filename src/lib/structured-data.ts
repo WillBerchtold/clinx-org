@@ -181,7 +181,7 @@ export function datasetNode(data: Dataset, extraFiles: readonly ExtraFile[] = []
 
 /** One group of the health centers files, as the Data page lists it. */
 export interface HcDatasetGroup {
-  id: 'records' | 'zips' | 'patients' | 'care' | 'sites' | 'grants' | 'systems' | 'peers' | 'funding' | 'areas' | 'medicare' | 'workrule';
+  id: 'records' | 'zips' | 'patients' | 'insurance' | 'care' | 'opioid' | 'sites' | 'grants' | 'systems' | 'peers' | 'report' | 'funding' | 'areas' | 'medicare' | 'workrule';
   files: readonly { name: string; href: string; what: string; sha256?: string }[];
 }
 
@@ -232,6 +232,16 @@ const HC_DATASETS: Record<HcDatasetGroup['id'], { name: string; alternateName: s
       'The values are HRSA’s Uniform Data System values; the counts, the totals and the changes are calculated by ClinX. A count of 1 to 15 patients is withheld.',
     keywords: ['health center', 'community health center', 'dental care', 'school-based health center', 'prenatal care', 'medication for opioid use disorder', 'HRSA', 'Uniform Data System', 'UDS'],
   },
+  opioid: {
+    name: 'Medication for opioid use disorder at health centers',
+    alternateName: 'ClinX health centers: opioid use disorder',
+    description:
+      'How many federally funded health centers reported to HRSA that patients got medication for opioid use disorder, and how many reported none, as open tables. ' +
+      'One has a row for each year, with HRSA’s two questions word for word, because the words changed over the years. ' +
+      'The others hold the latest year by rural or urban setting, by size, and by state or territory where one is large enough to show. ' +
+      'The values are HRSA’s Uniform Data System values; the counts and the totals are calculated by ClinX. A count of 1 to 15 patients is withheld and is in no total. No table lists health centers.',
+    keywords: ['health center', 'community health center', 'opioid use disorder', 'medication for opioid use disorder', 'MOUD', 'buprenorphine', 'HRSA', 'Uniform Data System', 'UDS'],
+  },
   sites: {
     name: 'Health center sites and weekly hours',
     alternateName: 'ClinX health centers: sites and hours',
@@ -241,6 +251,16 @@ const HC_DATASETS: Record<HcDatasetGroup['id'], { name: string; alternateName: s
       'The others hold the country and each state and territory, and the sites of funded health centers at the end of each report year. ' +
       'The hours are HRSA’s, as each health center entered them; the kinds and the counts are ClinX’s. No file has a street address or a telephone number.',
     keywords: ['health center', 'community health center', 'opening hours', 'service delivery site', 'school-based health center', 'mobile clinic', 'FQHC look-alike', 'HRSA'],
+  },
+  insurance: {
+    name: 'Health center patients by insurance and year',
+    alternateName: 'ClinX health centers: insurance by year',
+    description:
+      'How many patients federally funded health centers reported with private insurance, Medicaid, Medicare, other public insurance and no insurance each year, adults and children apart, as open tables. ' +
+      'One has a row for each health center and year, with counts of 1 to 15 marked withheld as HRSA publishes them. ' +
+      'The others hold the country, the same health centers from year to year, each state and territory, and the change in each state where it can be worked out. ' +
+      'The counts are HRSA’s Uniform Data System values; the totals, the shares and the changes are calculated by ClinX.',
+    keywords: ['health center', 'community health center', 'health insurance', 'uninsured patients', 'Medicaid', 'private insurance', 'payer mix', 'HRSA', 'Uniform Data System', 'UDS'],
   },
   grants: {
     name: 'Federal grants to health centers by year',
@@ -270,6 +290,16 @@ const HC_DATASETS: Record<HcDatasetGroup['id'], { name: string; alternateName: s
       'The table has one row for each health center in HRSA’s latest report year, with its own published figures and, where ten or more peers published a figure, the 25th and 75th percentile of the peers. ' +
       'It holds no rank and no grade. The figures are from HRSA’s Uniform Data System; the shares, the matches and the percentiles are calculated by ClinX.',
     keywords: ['health center', 'community health center', 'peer group', 'comparison', 'percentile', 'HRSA', 'Uniform Data System', 'UDS'],
+  },
+  report: {
+    name: 'Changes in the health center report to HRSA',
+    alternateName: 'ClinX health centers: report changes',
+    description:
+      'How the yearly report that federally funded health centers file with HRSA has changed, line by line, as open tables. ' +
+      'One has a row for each change of a line from one report to the next: the table, line and column, HRSA’s words before and after, and ClinX’s reading of whether the line still counts the same thing, with the reason. ' +
+      'One has a row for each line: the reports it was in, its latest title, and what became of it. ' +
+      'The words are HRSA’s and the readings are ClinX’s. No table has a value that a health center reported.',
+    keywords: ['health center', 'Uniform Data System', 'UDS', 'UDS changes', 'reporting requirements', 'data dictionary', 'HRSA'],
   },
   funding: {
     name: 'HRSA funding opportunities and dates for health centers',
@@ -312,7 +342,7 @@ const HC_DATASETS: Record<HcDatasetGroup['id'], { name: string; alternateName: s
 
 /**
  * The health centers files, in the form dataset search engines read: one dataset for each part
- * (the records, the ZIP codes, the patients, the care, the sites, the grants, the record systems, the peers, the funding calendar, the shortage areas, Medicare, the work rule). The files are the ones the Data page
+ * (the records, the ZIP codes, the patients, the insurance, the care, the opioid use disorder page, the sites, the grants, the record systems, the peers, the changes of the report, the funding calendar, the shortage areas, Medicare, the work rule). The files are the ones the Data page
  * lists, so a file added there is added here. The years are given for the records only, because
  * only the records say which years they hold. No size and no date is stated that the files do not state.
  */

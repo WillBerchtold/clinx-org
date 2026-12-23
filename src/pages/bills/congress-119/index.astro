@@ -15,6 +15,7 @@ import KTable from '../../../components/kit/KTable.astro';
 import KTagKey from '../../../components/kit/KTagKey.astro';
 import KDownloads from '../../../components/kit/KDownloads.astro';
 import KSideNav from '../../../components/kit/KSideNav.astro';
+import { ACT_PATH, actFile } from '../../../lib/act-2290';
 import { BILLS_HOME, CONGRESS, billsPath, namedInWords } from '../../../lib/bills';
 import { FAMILY_HOME } from '../../../lib/bill-family';
 import {
@@ -188,6 +189,7 @@ const parts = [
     <div class="k-prose">
       {now.waiting && <p>{now.waiting}</p>}
       {now.lag && <p>{now.lag}</p>}
+      {bills.some((b) => b.bill.billId === actFile().bill.id) && <p><a href={ACT_PATH}>{actFile().bill.number} has a page of its own</a>, because a health care act was added to it: what each section says for 340B clinics and health centers, and when it starts.</p>}
       {passedInside.length === 1 && askedToo.length > 0 && (
         <p>
           {passedInside[0]!.bill.bill}, the {passedInside[0]!.bill.title}, shows it. From 2028 it makes the firms that manage drug benefits for Medicare drug plans report, among other things, the 340B drugs for which they had an arrangement with a covered entity, the program's name for a hospital or clinic in it. {numberWordCap(askedToo.length)} other {askedToo.length === 1 ? 'bill' : 'bills'} here {askedToo.length === 1 ? 'asks' : 'ask'} for a report of that kind, and {askedToo.length === 1 ? 'is' : 'are'} counted as not law.
@@ -334,6 +336,7 @@ const parts = [
           { href: BILLS_HOME, label: 'All 340B bills' },
           { href: billsPath(CONGRESS), label: 'Bills in Congress' },
           { href: CONGRESS_119_PATH, label: `The ${CONGRESS_SESSION}`, current: true },
+          { href: ACT_PATH, label: actFile().bill.number },
           { href: calendarPath(CONGRESS), label: 'Congress’s 340B calendar' },
           { href: FAMILY_HOME, label: 'Bill family tree' },
           { href: LAWS_HOME, label: 'State laws' },

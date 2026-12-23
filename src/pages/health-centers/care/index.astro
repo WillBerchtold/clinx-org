@@ -46,6 +46,7 @@ import {
 import { sizeOf } from '../../../lib/hc-hub';
 import { centerPath, centersWord, recordsSource } from '../../../lib/hc-records';
 import { hcNeighbors } from '../../../lib/hc-neighbors';
+import { OPIOID_NAME, OPIOID_PATH, WHOSE } from '../../../lib/hc-opioid';
 import { PATIENTS_NAME, PATIENTS_PATH } from '../../../lib/hc-patients';
 import { SITES_NAME, SITES_PATH } from '../../../lib/hc-sites';
 import { HC_HOME, HC_NAME } from '../../../lib/site';
@@ -90,7 +91,8 @@ const findings: Finding[] = [
 ];
 
 // The charts: health centers that reported each kind of care, on one scale. A mark stands at the year a question took
-// the words it has now.
+// the words it has now. Opioid medication is in the table and not drawn: HRSA changed which patients count three times,
+// and a line would join answers to different questions.
 type Pick = (y: (typeof years)[number]) => number;
 const chart = (name: string, of: Pick, mark?: number) => ({
   name,
@@ -103,7 +105,7 @@ const chart = (name: string, of: Pick, mark?: number) => ({
 const charts = [
   chart('Dental care', (y) => y.dental.centers),
   chart('Care at schools', (y) => y.schools.centers, school.year),
-  chart('Opioid medication', (y) => y.opioid.centers, to.year),
+  chart('Prenatal care beyond referral', (y) => y.prenatal.own),
 ];
 const yearRow = (name: Cell, of: Pick, patients?: Pick): Record<string, Cell> => ({
   name,
@@ -141,19 +143,11 @@ const prenatalRows = [
   { name: `Yes in ${from.year}, No in ${to.year}`, centers: count(prenatal.toOwn) },
 ];
 
-// Who had to give the medicine, by the words of HRSA's question in each year. careHeadline() stops the build when the
-// words of a year are not the ones these lines were written from.
-const WAIVER = 'Doctors, nurse practitioners, physician assistants and nurse midwives who held a federal waiver';
-const ASKED: Record<number, string> = {
-  2021: WAIVER,
-  2022: WAIVER,
-  2023: 'Providers who treat with buprenorphine. The question no longer names the waiver',
-  2024: 'Providers who treat with buprenorphine, methadone or naltrexone',
-  2025: 'Providers who are eligible to treat with one of the three',
-};
+// Who had to give the medicine, by the words of HRSA's question in each year, is WHOSE in src/lib/hc-opioid.ts: one list
+// for this page and the page on opioid use disorder. careHeadline() stops the build when a year has other words.
 // HHS on the end of the waiver: section 1262 of the Consolidated Appropriations Act, 2023, signed on December 29, 2022.
 const WAIVER_RULE = 'https://www.federalregister.gov/documents/2024/02/02/2024-01693/medications-for-the-treatment-of-opioid-use-disorder';
-const askedRows = years.map((y) => ({ name: String(y.year), asked: ASKED[y.year]!, none: { text: count(y.opioid.none), value: y.opioid.none }, patients: { text: count(y.opioid.patients), value: y.opioid.patients } }));
+const askedRows = years.map((y) => ({ name: String(y.year), asked: WHOSE[y.year]!, none: { text: count(y.opioid.none), value: y.opioid.none }, patients: { text: count(y.opioid.patients), value: y.opioid.patients } }));
 const fell = (year: number): number => {
   const i = years.findIndex((y) => y.year === year);
   return years[i - 1]!.opioid.none - years[i]!.opioid.none;
@@ -202,7 +196,7 @@ const files = CARE_FILES.map((f) => ({ href: `${CARE_DATA}${f.name}`, file: f.na
 
   <KFindings slot="findings" items={findings} />
 
-  <KSection id="years" title="Year by year" point={`About as many health centers reported dental care in ${to.year} as in ${from.year}. The same is true of prenatal care beyond a referral. More reported care at schools. More also reported opioid medication, but HRSA changed that question three times.`}>
+  <KSection id="years" title="Year by year" point={`About as many health centers reported dental care in ${to.year} as in ${from.year}. The same is true of prenatal care beyond a referral. More reported care at schools. Opioid medication is in the table and not in the charts, because HRSA changed which patients count three times.`}>
     <KMultiples
       id="years-chart"
       label="Health centers that reported each kind of care, by year"
@@ -316,7 +310,7 @@ const files = CARE_FILES.map((f) => ({ href: `${CARE_DATA}${f.name}`, file: f.na
     </div>
   </KSection>
 
-  <KSection id="opioid" title="Medication for opioid use disorder" point={`${count(from.opioid.none)} health centers reported 0 patients on this medication in ${from.year}, and ${count(to.opioid.none)} in ${to.year}. HRSA changed the question three times in those years, so this is not a count of health centers that began to give it.`}>
+  <KSection id="opioid" title="Medication for opioid use disorder" point={`${count(from.opioid.none)} health centers reported 0 patients on this medication in ${from.year}, and ${count(to.opioid.none)} in ${to.year}. HRSA changed which patients count three times in those years, so this is not a count of health centers that began to give it.`}>
     <KTable
       id="opioid-table"
       title="The question and the answers, year by year"
@@ -330,8 +324,9 @@ const files = CARE_FILES.map((f) => ({ href: `${CARE_DATA}${f.name}`, file: f.na
       source={yearsFile}
     />
     <div class="k-prose">
-      <p>From {from.year} to 2022, under nearly the same question, the health centers with 0 patients fell by {count(fell(2022))}. They fell by {count(fell(2023))} in 2023, {count(fell(2024))} in 2024 and {count(fell(2025))} in {to.year}, the three years with new words. In {to.year} HRSA also began to ask for the same count in a second place on the form, which can prompt an answer that was missed before. ClinX cannot tell a new question from new care here, so it names no health center.</p>
-      <p>A federal rule changed as well. Until December 29, 2022, doctors and other prescribers needed <a href={WAIVER_RULE}>a waiver to prescribe buprenorphine</a> for opioid use disorder. A law signed that day ended the waiver at once. The reports for 2023 are the first for a full year without it, and also the first with new words, so they cannot show how much of the change came from the law.</p>
+      <p>From {from.year} to 2022, when the question about patients kept its words, the health centers with 0 patients fell by {count(fell(2022))}. They fell by {count(fell(2023))} in 2023, {count(fell(2024))} in 2024 and {count(fell(2025))} in {to.year}, the three years that changed who counts. In {to.year} HRSA also began to ask for the same count in a second place on the form, which can prompt an answer that was missed before. ClinX cannot tell a new question from new care here, so it names no health center.</p>
+      <p>A federal rule changed as well. Until December 29, 2022, doctors and other prescribers needed <a href={WAIVER_RULE}>a waiver to prescribe buprenorphine</a> for opioid use disorder. A law signed that day ended the waiver at once. The reports for 2023 are the first for a full year without it, and also the first that changed who counts, so they cannot show how much of the change came from the law.</p>
+      <p>For HRSA’s words in each year, and for setting, size and the states, see <a href={OPIOID_PATH}>{OPIOID_NAME}</a>.</p>
     </div>
   </KSection>
 

@@ -192,6 +192,8 @@ export type Cell =
       value?: number;
       /** A tag after the text: a link and its status in one cell. */
       tag?: Tag;
+      /** True for a cell that only the table with columns shows: another cell of the row says the same. Where the table becomes lines it is left out, and the one cell left stands beside the row's name. */
+      columnsOnly?: boolean;
       /** The text with a document's own inline marks (code, bold) as HTML. Set by KDoc only, from text it escaped itself. */
       marked?: string;
     };

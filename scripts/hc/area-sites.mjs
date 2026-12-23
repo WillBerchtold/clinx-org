@@ -2,11 +2,15 @@
 //
 // In plain words: the copy in src/data/health-centers/areas/ lists what changed, but not every site and
 // not a health center's own designation. HRSA's full lists of the same day do. This module reads them
-// once, when the copy is made, and keeps five small tables: the health centers with a site in HRSA's
+// once, when the copy is made, and keeps six small tables: the health centers with a site in HRSA's
 // list and the designations they hold in their own name, the own designations withdrawn in the last 365
 // days, the counties with their sites and the designations in force there, one line for each area that is
-// proposed for withdrawal or was withdrawn, and the counts of the whole country. It keeps no street
-// address, telephone number, email address or name of a person.
+// proposed for withdrawal or was withdrawn, one line for each site that stands in a county such a proposed
+// area covers whole, and the counts of the whole country. It keeps no street address, telephone number,
+// email address or name of a person.
+//
+// When the files are copied again, everything here is counted again. A person then reads the wording on
+// /health-centers/shortage-areas/changes/ that rests on HRSA's yearly notice, which the law wants by 1 July.
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -29,7 +33,7 @@ export const AREA_TYPES = [...GEOGRAPHIC_TYPES, ...POPULATION_TYPES];
 /** The types HRSA gives a health center's own designation. */
 export const OWN_TYPES = ['Federally Qualified Health Center', 'Federally Qualified Health Center Look A Like'];
 
-/** HRSA names Connecticut's newer areas by planning region and its sites by the old counties, so the two cannot be matched. */
+/** HRSA's file gives no county for many of Connecticut's areas, so a list by county would leave them out without saying so. */
 export const UNMATCHED_STATES = ['CT'];
 
 export const COLUMNS = {
@@ -37,6 +41,9 @@ export const COLUMNS = {
   'own-withdrawn.csv': ['organization_id', 'name', 'city', 'state', 'type', 'disciplines', 'withdrawn_on', 'sites_in_list', 'same_address_centers', 'other_sites_in_city'],
   'counties.csv': ['county', 'state', 'sites', 'health_centers', 'designated_pc', 'designated_dh', 'designated_mh', 'geographic_pc', 'geographic_mh'],
   'areas.csv': ['key', 'discipline', 'status', 'kind', 'whole_counties', 'same_area_in_force'],
+  // One line for each site and kind of care. area_score is the larger score where two proposed areas cover the
+  // county; designated_score is the same for the areas marked Designated that cover it whole, blank for none.
+  'sites.csv': ['site', 'site_name', 'organization_id', 'city', 'county', 'state', 'discipline', 'areas', 'area_score', 'designated_score'],
 };
 export const FILES = ['index.json', ...Object.keys(COLUMNS)];
 
@@ -49,9 +56,11 @@ const csv = (name, rows) => [COLUMNS[name].join(','), ...rows.map((r) => COLUMNS
 const byText = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 /** A street address as letters and digits, without a suite, so that two spellings of one door agree. */
 const door = (address, zip) => `${address.toLowerCase().split(/,|\b(?:suite|ste|unit|floor|fl|bldg|building|room|rm)\b|#/)[0].replace(/[^a-z0-9]/g, '')}|${zip.slice(0, 5)}`;
+/** Every part of the area is a whole county, so a site in one of its counties stands in the area. */
+const isWholeCounties = (r) => r.component_types.split(';').every((t) => t.trim().startsWith('Single County='));
 const countiesOf = (r) => [...new Set(r.counties.split(';').map((c) => c.trim()).filter((c) => c !== '' && c !== 'Not Determined'))];
 
-/** The five tables, from the texts of HRSA's two lists and the day they are of. */
+/** The six tables, from the texts of HRSA's two lists and the day they are of. */
 export function tables({ hpsa, sites, day }) {
   const since = windowStart(day);
   const designations = objects(hpsa);
@@ -126,7 +135,7 @@ export function tables({ hpsa, sites, day }) {
       discipline: r.discipline,
       status: r.status,
       kind: GEOGRAPHIC_TYPES.includes(r.designation_type) ? 'geographic' : 'population',
-      whole_counties: r.component_types.split(';').every((t) => t.trim().startsWith('Single County=')) ? 'yes' : 'no',
+      whole_counties: isWholeCounties(r) ? 'yes' : 'no',
       same_area_in_force: inForce.get(`${r.discipline}|${r.component_fingerprint}`) ?? '',
     }))
     .sort((a, b) => byText(a.key, b.key));
@@ -139,7 +148,9 @@ export function tables({ hpsa, sites, day }) {
     return c;
   };
   let unmatched = 0;
+  const leftOut = Object.fromEntries(UNMATCHED_STATES.map((st) => [st, 0]));
   for (const s of places) {
+    if (s.state in leftOut) leftOut[s.state]++;
     if (s.county === '' || s.county === 'Not Determined' || s.state === 'XX' || UNMATCHED_STATES.includes(s.state)) unmatched++;
     else {
       const c = county(`${s.county}, ${s.state}`);
@@ -172,12 +183,38 @@ export function tables({ hpsa, sites, day }) {
     }))
     .sort((a, b) => byText(a.state, b.state) || byText(a.county, b.county));
 
+  // The sites in a county that a proposed area covers whole, once for each kind of care.
+  const covering = { [PROPOSED]: new Map(), [DESIGNATED]: new Map() };
+  for (const r of designations) {
+    if (!isArea(r) || !(r.status in covering) || !isWholeCounties(r)) continue;
+    if (!/^\d+$/.test(r.hpsa_score)) throw new Error(`${r.key}: the score "${r.hpsa_score}" is not a whole number`);
+    for (const name of countiesOf(r).filter(matched)) {
+      const at = `${name}|${r.discipline}`;
+      covering[r.status].set(at, [...(covering[r.status].get(at) ?? []), r]);
+    }
+  }
+  const largest = (list) => (list.length === 0 ? '' : Math.max(...list.map((r) => Number(r.hpsa_score))));
+  const siteRows = [];
+  for (const s of places) {
+    for (const d of DISCIPLINES) {
+      const at = `${s.county}, ${s.state}|${d}`;
+      const areas = covering[PROPOSED].get(at);
+      if (!areas) continue;
+      siteRows.push({
+        site: s.key, site_name: s.site_name, organization_id: s.bhcmis_organization_id, city: s.city, county: s.county, state: s.state, discipline: d,
+        areas: areas.map((r) => r.key).sort(byText).join('; '), area_score: largest(areas), designated_score: largest(covering[DESIGNATED].get(at) ?? []),
+      });
+    }
+  }
+  siteRows.sort((a, b) => byText(a.state, b.state) || byText(a.county, b.county) || byText(a.site, b.site) || DISCIPLINES.indexOf(a.discipline) - DISCIPLINES.indexOf(b.discipline));
+
   const index = {
     snapshot_day: day,
     window_start: since,
     sites: places.length,
     sites_not_matched_to_a_county: unmatched,
     states_not_matched: UNMATCHED_STATES,
+    sites_in_states_not_matched: leftOut,
     health_centers: centerRows.length,
     // A health center's own designations by status, whether or not it has a site in the list.
     own_designations: Object.fromEntries([DESIGNATED, PROPOSED].map((st) => [st, designations.filter((r) => isOwn(r) && r.status === st).length])),
@@ -189,6 +226,7 @@ export function tables({ hpsa, sites, day }) {
     'own-withdrawn.csv': csv('own-withdrawn.csv', goneRows),
     'counties.csv': csv('counties.csv', countyRows),
     'areas.csv': csv('areas.csv', areaRows),
+    'sites.csv': csv('sites.csv', siteRows),
   };
 }
 
@@ -199,7 +237,7 @@ const PERSONAL = [
 ];
 
 /**
- * What is wrong with the five tables, as plain sentences. `read` gives a file of this part and `areas` one of
+ * What is wrong with the six tables, as plain sentences. `read` gives a file of this part and `areas` one of
  * the areas part: the two must be of the same day and list the same designations.
  */
 export function tableProblems(read, areas) {
@@ -223,6 +261,21 @@ export function tableProblems(read, areas) {
   const centers = objects(texts['centers.csv']);
   if (centers.length !== index.health_centers || centers.reduce((n, r) => n + Number(r.sites), 0) !== index.sites) problems.push('centers.csv: the health centers or their sites are not as many as index.json says');
   if (objects(texts['counties.csv']).reduce((n, r) => n + Number(r.sites), 0) + index.sites_not_matched_to_a_county !== index.sites) problems.push('counties.csv: the sites of the counties and the sites with no county do not add up to all sites');
+  // The sites in a covered county, counted from the county's side: as many lines for a kind of care as the county has sites.
+  const whole = new Map(objects(texts['areas.csv']).filter((r) => r.status === PROPOSED && r.whole_counties === 'yes').map((r) => [r.key, r.discipline]));
+  const covered = new Set();
+  for (const r of objects(areas('proposed.csv'))) if (whole.has(r.key)) for (const name of countiesOf(r)) covered.add(`${name}|${whole.get(r.key)}`);
+  const want = new Map();
+  for (const r of objects(texts['counties.csv'])) for (const d of DISCIPLINES) if (covered.has(`${r.county}, ${r.state}|${d}`) && Number(r.sites) > 0) want.set(`${r.county}, ${r.state}|${d}`, Number(r.sites));
+  const have = new Map();
+  const listed = new Set(centers.map((r) => r.organization_id));
+  for (const r of objects(texts['sites.csv'])) {
+    const at = `${r.county}, ${r.state}|${r.discipline}`;
+    have.set(at, (have.get(at) ?? 0) + 1);
+    if (!listed.has(r.organization_id)) problems.push(`sites.csv: ${r.site} belongs to ${r.organization_id}, which centers.csv does not list`);
+    for (const key of r.areas.split('; ')) if (whole.get(key) !== r.discipline) problems.push(`sites.csv: ${r.site} names ${key}, which is not a proposed area of whole counties for that kind of care`);
+  }
+  for (const at of new Set([...want.keys(), ...have.keys()])) if (want.get(at) !== have.get(at)) problems.push(`sites.csv: ${have.get(at) ?? 0} sites in ${at}, but counties.csv says ${want.get(at) ?? 0}`);
   return problems;
 }
 

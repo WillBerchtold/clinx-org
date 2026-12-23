@@ -6,10 +6,12 @@
  * (src/data/health-centers/area-sites/, made by scripts/hc/area-sites.mjs). Nothing here is typed by hand.
  *
  * In plain words: a county is counted when HRSA names it in an area's list of counties. The area can be a part
- * of the county, so a site in the county can stand outside the area. No county or health center is ranked.
+ * of the county, so a site in the county can stand outside the area. A site is said to stand in a marked area
+ * only when every part of that area is a whole county and HRSA lists the site in one of those counties. No
+ * county or health center is ranked.
  */
 import { parseCsv } from './csv';
-import { AREAS_PATH, NO_STATE, getIndex, nameOf, rawFile as areasFile, stateCodes } from './hc-areas';
+import { AREAS_PATH, NO_STATE, getIndex, getState, nameOf, num, rawFile as areasFile, stateCodes } from './hc-areas';
 
 export const CHANGES_PATH = `${AREAS_PATH}changes/`;
 export const CHANGES_NAME = 'Changes and health centers';
@@ -44,6 +46,7 @@ export interface SitesIndex {
   sites: number;
   sites_not_matched_to_a_county: number;
   states_not_matched: string[];
+  sites_in_states_not_matched: Record<string, number>;
   health_centers: number;
   own_designations: Record<'Designated' | 'Proposed For Withdrawal', number>;
   own_designations_withdrawn_in_window: number;
@@ -201,6 +204,8 @@ export interface CountyChange {
   sites: number;
   centers: number;
   proposed: Record<Care, number>;
+  /** Of the ones marked Proposed For Withdrawal, those made of whole counties: they cover every site in the county. */
+  covering: Record<Care, number>;
   withdrawn: Record<Care, number>;
   designated: Record<Care, number>;
   /** Of the ones marked Designated, the geographic ones, in the two kinds of care Medicare's bonus is paid for. */
@@ -219,7 +224,7 @@ export const countyChanges = once((): CountyChange[] => {
   const rows = new Map<string, CountyChange>();
   for (const r of parseCsv(held('counties.csv'))) {
     rows.set(`${r['county']}, ${r['state']}`, {
-      county: r['county']!, state: r['state']!, sites: whole(r['sites']!), centers: whole(r['health_centers']!), proposed: zero(), withdrawn: zero(),
+      county: r['county']!, state: r['state']!, sites: whole(r['sites']!), centers: whole(r['health_centers']!), proposed: zero(), covering: zero(), withdrawn: zero(),
       designated: { PC: whole(r['designated_pc']!), DH: whole(r['designated_dh']!), MH: whole(r['designated_mh']!) },
       geographic: { PC: whole(r['geographic_pc']!), MH: whole(r['geographic_mh']!) }, geographicWithdrawn: { PC: 0, MH: 0 },
     });
@@ -230,6 +235,7 @@ export const countyChanges = once((): CountyChange[] => {
       const row = rows.get(name);
       if (row) {
         row[a.move][a.care]++;
+        if (a.move === 'proposed' && a.wholeCounties) row.covering[a.care]++;
         if (a.move === 'withdrawn' && a.kind === 'geographic' && paysBonus(a.care)) row.geographicWithdrawn[a.care]++;
       } else if (!left.some((st) => name.endsWith(`, ${st}`))) throw new Error(`${name}, named by ${a.key}, is not among the counted counties`);
     }
@@ -249,6 +255,151 @@ export function bonusCounties(): { withdrawn: CountyChange[]; noneNow: CountyCha
 /** Of the counties with no such area now, the ones that still have a geographic primary care area: Medicare pays the bonus to psychiatrists there as it does to other physicians. */
 export const stillPrimary = (): CountyChange[] => bonusCounties().noneNow.filter((c) => c.geographic.PC > 0);
 export const has = (c: CountyChange, move: Move): boolean => CARE.some((k) => c[move][k] > 0);
+
+/** The kinds of care in which a marked area covers the whole county. */
+export const coveredFor = (c: CountyChange): Care[] => CARE.filter((k) => c.covering[k] > 0);
+/**
+ * Sites in no area counted whole that may still stand in a marked one: those in the counties where every marked area
+ * covers only a part, and all of a state whose areas HRSA's file gives no county for. The files do not say which.
+ */
+export const cannotTell = (state?: string): number =>
+  withSites().filter((c) => (state === undefined || c.state === state) && has(c, 'proposed') && coveredFor(c).length === 0).reduce((sum, c) => sum + c.sites, 0) +
+  Object.entries(sitesIndex().sites_in_states_not_matched).filter(([st]) => state === undefined || st === state).reduce((sum, [, n]) => sum + n, 0);
+/** The marked areas of a state, and the ones among them for which HRSA's file gives no county. */
+export function withoutCounty(state: string): { all: number; none: number } {
+  const areas = movingAreas().filter((a) => a.move === 'proposed' && a.state === state);
+  return { all: areas.length, none: areas.filter((a) => a.counties.length === 0).length };
+}
+
+// ---- The sites in a marked area ----
+
+export interface MarkedSite {
+  /** HRSA's number for the site. */
+  site: string;
+  name: string;
+  city: string;
+  county: string;
+  state: string;
+  care: Care;
+  center: Center;
+  /** The marked areas of this kind of care that cover the county whole, nearly always one. */
+  areas: MovingArea[];
+  /** HRSA's score of the area, the larger one when there are two. */
+  areaScore: number;
+  /** The health center's own designation for this kind of care: its score, or null when the list has none. */
+  ownScore: number | null;
+  /** The larger score among the areas marked Designated that cover the county whole for the same care, or null when none does. */
+  designatedScore: number | null;
+}
+/** Every site in a county that a marked area covers whole, once for each kind of care. */
+export const markedSites = once((): MarkedSite[] => {
+  const byId = new Map(centers().map((c) => [c.id, c]));
+  const byKey = new Map(movingAreas().filter((a) => a.move === 'proposed').map((a) => [a.key, a]));
+  return parseCsv(held('sites.csv')).map((r) => {
+    const center = byId.get(r['organization_id']!);
+    if (!center) throw new Error(`${r['site']} belongs to no health center of the list`);
+    const which = care(r['discipline']!);
+    const own = center.own[which];
+    return {
+      site: r['site']!, name: r['site_name']!, city: r['city']!, county: r['county']!, state: r['state']!, care: which, center,
+      areas: r['areas']!.split('; ').map((key) => {
+        const area = byKey.get(key);
+        if (!area?.wholeCounties) throw new Error(`${r['site']} names ${key}, which is not a marked area of whole counties`);
+        return area;
+      }),
+      areaScore: whole(r['area_score']!), ownScore: own.status === 'Designated' ? whole(own.score) : null, designatedScore: r['designated_score'] === '' ? null : whole(r['designated_score']!),
+    };
+  });
+});
+/** The marked area has a higher HRSA score than the health center's own designation for the same care. */
+export const aboveOwn = (s: MarkedSite): boolean => s.ownScore !== null && s.areaScore > s.ownScore;
+/** An area marked Designated covers the county whole too, for the same care, with a score as high as the marked one. */
+export const sameElsewhere = (s: MarkedSite): boolean => s.designatedScore !== null && s.designatedScore >= s.areaScore;
+
+const sitesWhere = (state: string | undefined, holds: (s: MarkedSite) => boolean): number => new Set(markedSites().filter((s) => (state === undefined || s.state === state) && holds(s)).map((s) => s.site)).size;
+/** Sites in a county that a marked area for primary care or mental health covers whole, the kinds a physician's visa waiver rests on. */
+export const physicianSites = (state?: string): number => sitesWhere(state, (s) => s.care !== 'DH');
+/** Of those, the sites where such an area is geographic, the kind Medicare pays its bonus in. */
+export const bonusSites = (state?: string): number => sitesWhere(state, (s) => s.care !== 'DH' && s.areas.some((a) => a.kind === 'geographic'));
+/**
+ * What a withdrawal could end at the sites in a marked area, though each health center has its own designation.
+ * Empty where every such area is for dental health: neither a physician's waiver nor the bonus rests on one.
+ */
+export function couldEnd(state?: string): string {
+  const [all, waiver, bonus] = [sitesWhere(state, () => true), physicianSites(state), bonusSites(state)];
+  if (waiver === 0) return '';
+  const first = `${waiver === all ? 'A' : `At ${num(waiver)} of the sites, a`} withdrawal could still end the use of the area for a physician’s visa waiver`;
+  if (bonus === waiver) return `${first}, or Medicare’s bonus.`;
+  return `${first}.${bonus > 0 ? ` At ${num(bonus)}${waiver === all ? ' of the sites' : ''}, it could end Medicare’s bonus.` : ''}`;
+}
+
+export interface Inside {
+  /** Sites in a county that a marked area covers whole, for one kind of care or more. */
+  sites: number;
+  centers: number;
+  /** Sites whose health center has no designation of its own for that care. */
+  withoutOwn: number;
+  /** Sites where the area's score is above the health center's own, for one kind of care or more. */
+  above: number;
+  aboveCenters: number;
+  /** Of those, the ones where a designated area covers the county too, with a score as high, for every kind of care in question. */
+  aboveElsewhere: number;
+}
+/** The counts for one state, or for the country. */
+export function inside(state?: string): Inside {
+  const list = markedSites().filter((s) => state === undefined || s.state === state);
+  const sites = (of: readonly MarkedSite[]): number => new Set(of.map((s) => s.site)).size;
+  const above = list.filter(aboveOwn);
+  return {
+    sites: sites(list), centers: new Set(list.map((s) => s.center.id)).size, withoutOwn: sites(list.filter((s) => s.ownScore === null)),
+    above: sites(above), aboveCenters: new Set(above.map((s) => s.center.id)).size, aboveElsewhere: sites(above) - sites(above.filter((s) => !sameElsewhere(s))),
+  };
+}
+export interface StateMarks {
+  state: string;
+  /** Marked Proposed For Withdrawal, by kind of care, as the state's own page counts them. */
+  proposed: Record<Care, number>;
+  all: number;
+  inside: Inside;
+  /** Sites that may stand in a marked area, where the files do not say. */
+  unknown: number;
+}
+/** Every state and territory with a marked shortage designation or a site in a marked area, A to Z. */
+export const byState = once((): StateMarks[] =>
+  stateCodes()
+    .map((state) => {
+      const counts = getState(state).counts.designations;
+      const of = (s: 'hpsa-pc' | 'hpsa-dh' | 'hpsa-mh'): number => counts[s]['Proposed For Withdrawal'].designations;
+      const proposed = { PC: of('hpsa-pc'), DH: of('hpsa-dh'), MH: of('hpsa-mh') };
+      return { state, proposed, all: proposed.PC + proposed.DH + proposed.MH, inside: inside(state), unknown: cannotTell(state) };
+    })
+    .filter((s) => s.all > 0 || s.inside.sites > 0),
+);
+
+export interface CenterInside {
+  center: Center;
+  county: string;
+  /** The names of its sites in the county, A to Z. */
+  sites: string[];
+  care: { care: Care; areaScore: number; ownScore: number | null }[];
+  above: Care[];
+}
+/** The sites of a state in a marked area, one row for each health center and county, by the health center's name. */
+export function centersInside(state: string): CenterInside[] {
+  const rows = new Map<string, MarkedSite[]>();
+  for (const s of markedSites()) if (s.state === state) rows.set(`${s.center.id}|${s.county}`, [...(rows.get(`${s.center.id}|${s.county}`) ?? []), s]);
+  return [...rows.values()]
+    .map((list) => {
+      const first = list[0]!;
+      const kinds = CARE.flatMap((k) => {
+        const s = list.find((x) => x.care === k);
+        return s ? [s] : [];
+      });
+      const sites = [...new Map(list.map((s) => [s.site, s.name])).values()].sort((a, b) => a.localeCompare(b, 'en'));
+      return { center: first.center, county: first.county, sites, care: kinds.map(({ care: k, areaScore, ownScore }) => ({ care: k, areaScore, ownScore })), above: kinds.filter(aboveOwn).map((s) => s.care) };
+    })
+    .sort((a, b) => a.center.name.localeCompare(b.center.name, 'en') || a.county.localeCompare(b.county, 'en'));
+}
 
 /** "Primary care 2, dental health 1", or None. */
 export function careWords(counts: Record<Care, number>): string {
@@ -274,18 +425,24 @@ const each = (name: string): string[] => CARE.map((k) => `${name}_${k.toLowerCas
 
 const countiesCsv = (): string =>
   csv(
-    ['county', 'state', 'health_center_sites', 'health_centers', ...each('proposed'), ...each('withdrawn_365_days'), ...each('designated'), 'designated_geographic_pc', 'designated_geographic_mh'],
-    [...countyChanges()].sort((a, b) => a.state.localeCompare(b.state) || a.county.localeCompare(b.county, 'en')).map((c) => [c.county, c.state, c.sites, c.centers, ...CARE.map((k) => c.proposed[k]), ...CARE.map((k) => c.withdrawn[k]), ...CARE.map((k) => c.designated[k]), ...BONUS_CARE.map((k) => c.geographic[k])]),
+    ['county', 'state', 'health_center_sites', 'health_centers', ...each('proposed'), ...each('withdrawn_365_days'), ...each('designated'), 'designated_geographic_pc', 'designated_geographic_mh', ...each('proposed_covering_whole_county')],
+    [...countyChanges()].sort((a, b) => a.state.localeCompare(b.state) || a.county.localeCompare(b.county, 'en')).map((c) => [c.county, c.state, c.sites, c.centers, ...CARE.map((k) => c.proposed[k]), ...CARE.map((k) => c.withdrawn[k]), ...CARE.map((k) => c.designated[k]), ...BONUS_CARE.map((k) => c.geographic[k]), ...CARE.map((k) => c.covering[k])]),
   );
 const areasCsv = (): string =>
   csv(
     ['key', 'name', 'discipline', 'status', 'designation_type', 'state', 'counties', 'whole_counties_only', 'withdrawn_on', 'same_area_designated_as'],
     movingAreas().map((a) => [a.key, a.name, a.care, a.move === 'proposed' ? 'Proposed For Withdrawal' : 'Withdrawn', a.type, a.state, a.counties.join('; '), a.wholeCounties ? 'yes' : 'no', a.withdrawnOn, a.sameArea]),
   );
+const sitesCsv = (): string =>
+  csv(
+    ['site', 'site_name', 'organization_id', 'health_center', 'city', 'county', 'state', 'discipline', 'marked_areas', 'marked_area_names', 'marked_area_score', 'own_designation', 'own_score', 'designated_area_score'],
+    markedSites().map((s) => [s.site, s.name, s.center.id, s.center.name, s.city, s.county, s.state, s.care, s.areas.map((a) => a.key).join('; '), s.areas.map((a) => a.name).join('; '), s.areaScore, s.center.own[s.care].status, s.ownScore ?? '', s.designatedScore ?? '']),
+  );
 
 export const CHANGE_FILES = [
   { name: 'counties.csv', what: 'Counties with a shortage area marked Proposed For Withdrawal, or withdrawn within 365 days, with their health center sites, the areas by kind of care, and the geographic areas designated now', text: countiesCsv },
   { name: 'areas.csv', what: 'The shortage areas marked or withdrawn, and the designation that covers exactly the same area, where there is one', text: areasCsv },
+  { name: 'sites.csv', what: 'Health center sites inside a marked area made of whole counties, by kind of care, with both scores', text: sitesCsv },
   { name: 'centers.csv', what: 'Each health center HRSA lists a site for, and the status and score of its own designation in each kind of care', text: () => held('centers.csv') },
   { name: 'own-withdrawn.csv', what: 'Own designations of health centers that HRSA withdrew within 365 days', text: () => held('own-withdrawn.csv') },
 ] as const;

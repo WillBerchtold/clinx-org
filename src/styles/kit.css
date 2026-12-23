@@ -1163,6 +1163,20 @@
     gap: 0;
     text-align: left;
   }
+  /* A row whose other cells only repeat it (columnsOnly) is one line: its name, and the cell that says it. */
+  .k-table.is-stack tbody td.k-columns-only {
+    display: none;
+  }
+  .k-table.is-stack tbody tr:not([hidden]):has(> td.k-columns-only) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 var(--s4);
+  }
+  .k-table.is-stack tbody tr:has(> td.k-columns-only) > td::before {
+    display: none;
+  }
   /* A linked figure is a target as tall as a finger, so two figures are never one tap apart. */
   .k-table.is-stack tbody td.k-num {
     align-items: center;

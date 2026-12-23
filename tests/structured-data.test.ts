@@ -123,9 +123,9 @@ describe('the health centers files, as dataset search engines read them', () => 
   type File = { name: string; description: string; contentUrl: string; encodingFormat: string; sha256?: string };
 
   it('is one dataset for each part, each with its own name and a place on the Data page', () => {
-    expect(nodes.map((n) => n['@id'])).toEqual([hcDatasetId('records'), hcDatasetId('zips'), hcDatasetId('patients'), hcDatasetId('care'), hcDatasetId('sites'), hcDatasetId('grants'), hcDatasetId('systems'), hcDatasetId('peers'), hcDatasetId('funding'), hcDatasetId('areas'), hcDatasetId('medicare'), hcDatasetId('workrule')]);
-    expect(new Set([...nodes.map((n) => n['@id']), DATASET_ID]).size).toBe(13);
-    expect(new Set(nodes.map((n) => n.name)).size).toBe(12);
+    expect(nodes.map((n) => n['@id'])).toEqual([hcDatasetId('records'), hcDatasetId('zips'), hcDatasetId('patients'), hcDatasetId('insurance'), hcDatasetId('care'), hcDatasetId('opioid'), hcDatasetId('sites'), hcDatasetId('grants'), hcDatasetId('systems'), hcDatasetId('peers'), hcDatasetId('report'), hcDatasetId('funding'), hcDatasetId('areas'), hcDatasetId('medicare'), hcDatasetId('workrule')]);
+    expect(new Set([...nodes.map((n) => n['@id']), DATASET_ID]).size).toBe(16);
+    expect(new Set(nodes.map((n) => n.name)).size).toBe(15);
     for (const [i, node] of nodes.entries()) {
       expect(node['@type']).toBe('Dataset');
       // The address is the heading of the group on the Data page, where the files are offered.
@@ -179,7 +179,7 @@ describe('the health centers files, as dataset search engines read them', () => 
   });
 
   it('gives years for the records only, and they are the years the records file holds', () => {
-    const [records, zips, patients, care, sites, grants, systems, peers, funding, areas] = nodes;
+    const [records, zips, patients, care, sites, grants, systems, peers, report, funding, areas] = nodes;
     const lines = recordsFile('health-centers.csv').trim().split('\n');
     const column = lines[0]!.split(',').indexOf('year');
     expect(column).toBeGreaterThanOrEqual(0);
@@ -193,6 +193,7 @@ describe('the health centers files, as dataset search engines read them', () => 
     expect(grants!.temporalCoverage).toBeUndefined();
     expect(systems!.temporalCoverage).toBeUndefined();
     expect(peers!.temporalCoverage).toBeUndefined();
+    expect(report!.temporalCoverage).toBeUndefined();
     expect(funding!.temporalCoverage).toBeUndefined();
     expect(areas!.temporalCoverage).toBeUndefined();
   });
@@ -206,6 +207,6 @@ describe('the health centers files, as dataset search engines read them', () => 
 
   it('makes one block with the 340B dataset that names every dataset once', () => {
     const doc = JSON.parse(toBlock([datasetNode(data), ...nodes]));
-    expect(doc['@graph'].filter((n: { '@type': string }) => n['@type'] === 'Dataset')).toHaveLength(13);
+    expect(doc['@graph'].filter((n: { '@type': string }) => n['@type'] === 'Dataset')).toHaveLength(16);
   });
 });

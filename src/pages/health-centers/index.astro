@@ -1,7 +1,7 @@
 ---
 /**
  * The front page of the health centers section, on the kit: what the section is, where to start (one
- * health center's report, then the health centers like it), the other parts in three named groups of
+ * health center's report, then the health centers like it), the other parts in four named groups of
  * ruled rows, and how the section is made. The files of every part are listed on the Data page. The list
  * that holds Medicare and Medicaid keeps the old anchor (#medicare-heading) so links to it still land
  * there. Every number comes from the copies of the parts (src/lib/hc-hub.ts).
@@ -13,6 +13,7 @@ import KSplit from '../../components/kit/KSplit.astro';
 import KFacts from '../../components/kit/KFacts.astro';
 import KActions from '../../components/kit/KActions.astro';
 import KLinks from '../../components/kit/KLinks.astro';
+import { ACT_PATH } from '../../lib/act-2290';
 import { partCards } from '../../lib/hc-hub';
 import { HC_HOME, HC_NAME } from '../../lib/site';
 import { rateLine } from '../../lib/hc-medicare';
@@ -47,10 +48,13 @@ const start = partCards().find((c) => c.id === 'records')!;
 const startFacts = start.facts.map((f) => ({ ...f, label: f.label.replace(/^Health centers, /, 'Health centers in the records, ') }));
 /** The other parts, in the order a reader comes to them. A part with no group stops the build. */
 const GROUPS = [
-  { id: 'one', title: 'One health center, and those like it', ids: ['peers', 'grants', 'systems'] },
-  { id: 'who', title: 'Patients and care', ids: ['zips', 'patients', 'care', 'sites'] },
+  { id: 'one', title: 'One health center, and those like it', ids: ['peers', 'grants', 'systems', 'report'] },
+  { id: 'who', title: 'Who comes', ids: ['zips', 'patients', 'insurance'] },
+  { id: 'care', title: 'Care', ids: ['care', 'opioid', 'sites'] },
   { id: 'pay', title: 'Funding, payment and rules', ids: ['funding', 'medicare', 'workrule', 'areas'] },
 ];
+/** A page of the bills section that is about health centers too, listed after the parts on funding. */
+const ACT_ROW = { href: ACT_PATH, title: 'What H.R. 2290 means for health centers', say: 'The new money and the new required service in the health care extenders act, section by section, and when each part starts.', meta: 'Bills' };
 const groups = GROUPS.map((g) => ({
   ...g,
   rows: g.ids.map((id) => {
@@ -90,7 +94,7 @@ if (left.length > 0) throw new Error(`The health centers page leaves a part out 
   {
     groups.map((g) => (
       <KSection id={g.id} title={g.title}>
-        <KLinks {...(g.id === 'pay' ? { id: 'medicare-heading' } : {})} label={g.title} rows={g.rows} />
+        <KLinks {...(g.id === 'pay' ? { id: 'medicare-heading' } : {})} label={g.title} rows={g.id === 'pay' ? [...g.rows, ACT_ROW] : g.rows} />
       </KSection>
     ))
   }

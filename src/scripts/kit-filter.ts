@@ -5,7 +5,7 @@
  * Markup: a box with data-k-filter="<list id>" (hidden until this script runs) holding one search
  * input, selects and radio buttons with data-k-by="<facet>", and a button with data-k-clear; the
  * list's items carry data-k-item and their facets as data-k-f-<facet> (more than one value of a facet
- * is joined with |); an element with
+ * is joined with |), and in data-k-search what a row is found by besides the words it shows; an element with
  * data-k-count="<list id>" says how many are shown.
  */
 
@@ -17,7 +17,7 @@ function enhance(box: HTMLElement): void {
   const input = box.querySelector<HTMLInputElement>('input[type="search"]');
   if (!list || !input) return;
   const items = Array.from(list.querySelectorAll<HTMLElement>('[data-k-item]'));
-  const texts = items.map((item) => plain(item.dataset['kSearch'] ?? item.textContent ?? ''));
+  const texts = items.map((item) => plain(`${item.textContent ?? ''} ${item.dataset['kSearch'] ?? ''}`));
   const selects = Array.from(box.querySelectorAll<HTMLSelectElement>('select[data-k-by]'));
   const radios = Array.from(box.querySelectorAll<HTMLInputElement>('input[type="radio"][data-k-by]'));
   const clear = box.querySelector<HTMLButtonElement>('[data-k-clear]');

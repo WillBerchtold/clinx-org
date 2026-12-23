@@ -21,6 +21,7 @@ import KSideNav from '../../../components/kit/KSideNav.astro';
 import WorkRuleText from '../../../components/hc/WorkRuleText.astro';
 import { atlasMapSvg, type MapTile } from '../../../lib/atlas-map';
 import { sizeOf } from '../../../lib/hc-hub';
+import { INSURANCE_PATH } from '../../../lib/hc-insurance';
 import { RECORDS_PATH, centersWord, formatDay } from '../../../lib/hc-records';
 import {
   GROUPS,
@@ -244,6 +245,9 @@ const files = WORK_RULE_DOWNLOADS.map((d) => ({ href: `${WORK_RULE_DATA}${d.name
       rows={insurance.map((r) => ({ line: r.label, ...Object.fromEntries(years.map((y, i) => [`y${y}`, count(r.sums[i]!)])), centers: count(r.centers) }))}
       source={{ href: `${WORK_RULE_DATA}by-insurance.csv`, label: 'ClinX’s sums of the health centers’ reports (by-insurance.csv)' }}
     />
+    <div class="k-prose">
+      <p>Children, earlier years, each state and each health center are under <a href={INSURANCE_PATH}>insurance by year</a>.</p>
+    </div>
   </KSection>
 
   <KSection id="expects" title="What CMS expects" point={`ClinX makes no forecast. These are CMS’s own estimates, from its rule of ${formatDay(sourceOf('rule').day)}, made before the federal pause. They are for everyone in the Medicaid expansion, not for health center patients.`}>

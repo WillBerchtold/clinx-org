@@ -23,7 +23,8 @@
  *
  * `opens` says in a line above the table what the links in its rows open, where a name and a figure
  * open different things. A linked cell may carry its full name for a screen reader (`label`). On a phone a
- * linked figure is a target as tall as a finger, on its own line.
+ * linked figure is a target as tall as a finger, on its own line. A cell that only repeats another of its row can be
+ * left out of the lines (`columnsOnly`).
  *
  * `quiet` keeps the title for a screen reader only: for a table inside an outside document (KDoc),
  * where the document's own line leads into the table and a second heading would say it twice.
@@ -48,6 +49,8 @@ interface Props {
   sorted?: Sorted;
   /** What each row is filed under, in the order of `rows`, for a filter's choices. */
   facets?: readonly Facets[];
+  /** What a filter finds each row by besides the words it shows, in the order of `rows`: the names a grouped row stands for. */
+  search?: readonly string[];
   /** The title is spoken, not shown. */
   quiet?: boolean;
   /** The name column holds short codes: it is as wide as a code, and the words beside it take the rest. */
@@ -57,7 +60,7 @@ interface Props {
   /** A cell of words alone is printed with nothing around it: for a list so long that each cell's weight counts. Not for a table that becomes lines on a phone, where each figure needs its heading. */
   bare?: boolean;
 }
-const { id, title, point, opens, columns, rows, source, width = 'normal', sorted, facets, quiet = false, names, figures, bare = false } = Astro.props;
+const { id, title, point, opens, columns, rows, source, width = 'normal', sorted, facets, search, quiet = false, names, figures, bare = false } = Astro.props;
 const where = `${Astro.url.pathname}: table "${id}"`;
 must(columns.length >= 2, `${where} needs a name column and at least one value column`);
 must(!quiet || point === undefined, `${where}: a quiet table shows no title, so it takes no point`);
@@ -124,6 +127,7 @@ if (sortable.length > 0) {
   }
 }
 must(facets === undefined || facets.length === rows.length, `${where}: facets has one entry for each row`);
+must(search === undefined || search.length === rows.length, `${where}: search has one entry for each row`);
 const ariaSort = (c: Column): 'ascending' | 'descending' | 'none' | undefined => (c.sort ? (sorted?.key === c.key ? sorted.dir : 'none') : undefined);
 // What a sortable cell sorts by: its number, or its own words without its tag and second line.
 const sortValue = (c: Column, v: Full): string | undefined => (!c.sort ? undefined : typeof v.value === 'number' ? String(v.value) : sortKind(c) === 'text' ? v.text : undefined);
@@ -164,7 +168,7 @@ const sortValue = (c: Column, v: Full): string | undefined => (!c.sort ? undefin
           rows.map((row, i) => {
             const name = cell(row[nameCol.key]);
             return (
-              <tr data-k-item {...facetAttributes(facets?.[i])}>
+              <tr data-k-item data-k-search={search?.[i]} {...facetAttributes(facets?.[i])}>
                 <th scope="row" data-k-v={sortValue(nameCol, name)}>
                   <span class:list={{ 'k-cell-tagged': Boolean(name.tag) }}>
                     {name.marked !== undefined ? <Fragment set:html={name.marked} /> : name.href ? <a href={name.href} aria-label={name.label}>{name.text}</a> : name.mono ? <code>{name.text}</code> : name.text}
@@ -177,7 +181,7 @@ const sortValue = (c: Column, v: Full): string | undefined => (!c.sort ? undefin
                   if (bare && wordsOnly(c, v)) return <td class:list={{ 'k-num': isFigure(c) }} data-k-v={sortValue(c, v)}>{v.text}</td>;
                   const bar = barOf(c, v);
                   return (
-                    <td class:list={{ 'k-num': isFigure(c), 'has-bar': Boolean(c.bar) }} data-label={c.label} data-k-v={sortValue(c, v)}>
+                    <td class:list={{ 'k-num': isFigure(c), 'has-bar': Boolean(c.bar), 'k-columns-only': Boolean(v.columnsOnly) }} data-label={c.label} data-k-v={sortValue(c, v)}>
                       <span class:list={{ 'k-cell-bar': Boolean(c.bar), 'k-cell-tagged': Boolean(v.tag) }}>
                         {bar !== null && (
                           <svg viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true" focusable="false">

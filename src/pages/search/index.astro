@@ -44,11 +44,14 @@ const healthCenters: LinkRow[] = [
   { href: RECORDS_PATH, title: 'Health center records by state', say: 'What each health center reported to HRSA' },
   { href: '/health-centers/zip-codes/', title: 'ZIP codes', say: 'Which health centers report patients from a ZIP code' },
   { href: '/health-centers/patients/', title: 'Patients by year', say: 'Which patients health centers reported more of, and fewer of' },
+  { href: '/health-centers/insurance/', title: 'Insurance by year', say: 'Private insurance, Medicaid or none, adults and children apart' },
   { href: '/health-centers/sites/', title: 'Sites and hours', say: 'Weekly hours of clinics, sites at schools and vans' },
   { href: '/health-centers/care/', title: 'Care by year', say: 'Dental, school, prenatal and opioid care, as reported' },
+  { href: '/health-centers/opioid-use-disorder/', title: 'Opioid use disorder', say: 'How many health centers reported patients on medication for it' },
   { href: '/health-centers/federal-grants/', title: 'Federal grants', say: 'What each health center drew, year by year' },
   { href: '/health-centers/record-systems/', title: 'Record systems', say: 'The electronic record system each health center names' },
   { href: '/health-centers/peers/', title: 'Peers', say: 'Health centers of like size, setting and patients' },
+  { href: '/health-centers/report-changes/', title: 'Report changes', say: 'Which lines of the report changed, and which years compare' },
   { href: '/health-centers/funding/', title: 'Funding and deadlines', say: 'HRSA opportunities and Federal Register dates' },
   { href: '/health-centers/shortage-areas/', title: 'Shortage areas', say: 'What HRSA designates, marks Proposed For Withdrawal and changes' },
   { href: '/health-centers/shortage-areas/changes/', title: 'Shortage area changes', say: 'What a withdrawal means for a health center' },
@@ -62,6 +65,7 @@ const billPlaces: LinkRow[] = [
   { href: '/bills/', title: 'All bills', meta: count(bills.bills.length, 'bill', 'bills') },
   { href: '/bills/family/', title: 'Bill family tree', say: 'Which contract pharmacy bills and laws share their words' },
   { href: '/bills/congress-119/', title: 'The 119th Congress', say: 'How far each of its 340B bills got, and what it would do' },
+  { href: '/bills/119-hr-2290/', title: 'H.R. 2290', say: 'What it says for 340B clinics and health centers' },
   { href: billsPath(CONGRESS), title: 'Congress', meta: count(billsOf(CONGRESS), 'bill', 'bills') },
 ];
 // The two long lists, a row for each state, open from one row: on a phone they were a hundred rows under the box.
@@ -88,6 +92,7 @@ const site: LinkRow[] = [
 const more: LinkRow[] = [
   { href: '/tools/', title: 'Tools', say: 'Every tool on one page' },
   ...TOOL_LINKS.map((t): LinkRow => ({ href: t.href, title: t.label, ...(t.note ? { say: t.note } : {}) })),
+  { href: '/laws/delivery-and-payment/', title: 'Delivery and payment rules', say: 'Which states have both, one or neither, and since when' },
   { href: '/calendar/', title: 'Calendar', say: 'Bill steps, hearings and federal deadlines' },
   { href: '/notices/', title: 'Federal notices', say: 'Federal rules and notices that name 340B' },
   { href: '/registry/', title: 'Registry history', say: 'Contract pharmacies, month by month since 2010' },
@@ -121,7 +126,7 @@ const more: LinkRow[] = [
     <KLinks label="Scorecard states" rows={scorecard} />
   </KSection>
 
-  <KSection id="health-centers" title="Health centers" point="Each health center's report to HRSA, its patients by ZIP code and by year, and the care, sites and hours, grants, record systems, peers, funding, shortage areas and payment pages beside them.">
+  <KSection id="health-centers" title="Health centers" point="Each health center's report to HRSA, its patients by ZIP code, by year and by insurance, and the care, sites and hours, grants, record systems, peers, report changes, funding, shortage areas and payment pages beside them.">
     <KLinks label="Health centers" rows={healthCenters} />
   </KSection>
 

@@ -395,7 +395,8 @@ export function onlyOneYear(): { onlyFirst: number; onlyLast: number; both: numb
  * which way a count moved, or how far.
  */
 export const STATE_RULE = { centers: 10, patients: 10_000 } as const;
-const largeEnough = (p: Pair): boolean => p.centers >= STATE_RULE.centers && p.a >= STATE_RULE.patients && p.b >= STATE_RULE.patients;
+/** The size a state needs. The page on opioid use disorder asks the same of all patients in the years it covers. */
+export const largeEnough = (p: Pair): boolean => p.centers >= STATE_RULE.centers && p.a >= STATE_RULE.patients && p.b >= STATE_RULE.patients;
 export interface StatePatients {
   code: string;
   name: string;

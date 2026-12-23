@@ -14,6 +14,7 @@
 import { CARE_LIST, CARE_PATH } from './hc-care';
 import { costYears } from './hc-cost-tables';
 import { grantStates, grantsCenterPath, totalOf, yearsDrawn, type GrantYear } from './hc-grants';
+import { INSURANCE_NAME, insuranceCenterPath } from './hc-insurance';
 import { COST_REPORT_STATES, costReportsOf } from './hc-medicare';
 import { PEERS_NAME, hasPeersPage, peersCenterPath, peersYear } from './hc-peers';
 import { headerRows, lastYearOf, listOfYears, recordsSource, yearsMissing } from './hc-records';
@@ -40,6 +41,7 @@ export function moreOf(key: string, year: number): { label: string; value: strin
   const workbook = workbookOf(key);
   return [
     ...(grantStrip(key, year).length === 0 ? [{ label: 'Federal grants', value: 'See its federal grants, year by year', href: grantsCenterPath(key) }] : []),
+    { label: INSURANCE_NAME, value: 'See its patients by insurance, year by year', href: insuranceCenterPath(key) },
     // The lists of the latest year, and the pages of peers, hold only the health centers that reported for it.
     ...(hasPeersPage(key)
       ? [

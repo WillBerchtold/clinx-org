@@ -87,3 +87,21 @@ The directory's files are data. The script copies their text as listed and runs 
 | January | Fetch the public sample records again, outside this repository, and run the browser test over them. Compare how many flags and unmatched entries it finds with the year before. |
 | January, and after a large browser release | Print the invented record and one with a wide table in Chrome, Safari and Firefox. Look for the patient on every page, the page numbers, and whole words at the right edge. |
 | When the [test method for transitions of care](https://healthit.gov/test-method/transitions-care/) changes | Read the sentence about showing a record again. The page points to it. |
+
+## Who can act when a state law is broken, by hand
+
+`/laws/when-broken/`, the part of each state's page with the same name and the letters in Word rest on two things a person reads: the dataset's table `state-laws-who-can-act.csv`, and `src/data/when-broken/when-broken.json` in this repository. No job reads them.
+
+**Each month**
+
+1. **The complaint pages.** Open each `complaint_url` of the table. Is it still the page where this office takes complaints? A page that moved is corrected in the dataset, and comes here with `npm run sync`.
+2. **The courts.** For each entry under `standings`, look for a later ruling, and look for a first one on the laws that have none. Print a ruling only after reading the paper itself. A new entry needs the day, one line for the table (`cell`), one for the state's page (`lead`, `say`), the paper under `papers`, and the words it rests on. An order that stops a law for some companies has `standing` set to `ordered`; the rules on deliveries and payment take it from there too. Then set `courts` to the day you looked, even when nothing changed.
+
+**Once a year, in December**
+
+1. **The sections of the state codes** are reread in the dataset, as its Methods describe.
+2. **The federal part.** Open 42 CFR part 10, the list of penalty amounts and 42 CFR part 423, compare each passage under `federal`, and set `read` to that day. The penalty amount changes every year.
+
+Three lists in the file follow the dataset's table, so look at them when it changes. `notEnforcing` names the laws whose office writes rules or decides a detail and is not said to enforce the law: a new one of that kind goes in, and one leaves when its rule has been read. `whole` holds a sentence in full where the table has it in parts. `letters` holds the passage each letter quotes, with its section under `at`.
+
+The build stops when a law's own words or its open points change under an entry of the file, and says which law. Read the law again, correct the entry, and only then set its new fingerprint.

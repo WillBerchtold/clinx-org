@@ -16,6 +16,7 @@ import billPage from '../src/pages/bills/119-hr-2290/index.astro?raw';
 import carePage from '../src/pages/health-centers/care/index.astro?raw';
 import rulesPage from '../src/pages/laws/delivery-and-payment/index.astro?raw';
 import stateLaws from '../src/data/dataset/state-laws.csv?raw';
+import { whenBroken } from '../src/lib/when-broken';
 
 /**
  * The JSON the assistants' server reads, checked row by row against the downloads that the pages offer. The downloads
@@ -220,13 +221,14 @@ describe('the state rules on delivery and payment', () => {
   });
 
   it('says of a court no more than the page, and says it of every state with a court tag', () => {
-    const page = rulesPage.replace(/<[^>]+>/g, '').replace(/\{'\s'\}/g, ' ').replace(/\s+/g, ' ');
-    const pageHas = (words: string): void => expect(page, words).toContain(words);
-    pageHas('covers Novartis, AbbVie and PhRMA, a trade group of drug makers, while their cases are open.');
-    pageHas('On 28 May 2026 the full appeals court decided to hear the case again');
-    pageHas('binds the attorney general. It covers AbbVie, Novartis and AstraZeneca, while their cases are open.');
-    pageHas('barred the state from enforcing its delivery rule against AbbVie and the members of PhRMA.');
-    pageHas('says that an appeals court put that order on hold on 17 August 2026.');
+    // The page prints the court papers from one file (src/data/when-broken/when-broken.json).
+    expect(rulesPage).toContain('{standing!.say}');
+    const says = (state: string): string => whenBroken().find((b) => b.law.state === state && b.letter?.maker && b.standing)!.standing!.say;
+    expect(says('WV')).toContain('against Novartis, AbbVie and PhRMA, a trade group of drug makers, while their cases are open.');
+    expect(says('WV')).toContain('on 28 May 2026 the full appeals court decided to hear the case again');
+    expect(says('OK')).toContain('told the attorney general not to enforce the drug maker rule against AbbVie, Novartis and AstraZeneca while their cases are open.');
+    expect(says('ND')).toContain('barred the state from enforcing it against AbbVie and the members of PhRMA');
+    expect(says('ND')).toContain('says in a filing that an appeals court put that order on hold on 17 August 2026.');
     for (const words of [/covers Novartis, AbbVie and PhRMA, a trade group of drug makers, while their cases are open\./, /On 28 May 2026 the full appeals court decided to hear the case again/]) expect(COURT_NOTES['WV']).toMatch(words);
     expect(COURT_NOTES['OK']).toContain('binds the attorney general. It covers AbbVie, Novartis and AstraZeneca, while their cases are open.');
     expect(COURT_NOTES['ND']).toContain('barred the state from enforcing its delivery rule against AbbVie and the members of PhRMA.');

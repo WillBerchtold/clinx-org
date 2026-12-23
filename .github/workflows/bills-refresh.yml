@@ -61,7 +61,8 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    # The whole site is built twice, and one hosted machine can take twice as long as the next.
+    timeout-minutes: 90
     outputs:
       changed: ${{ steps.changed.outputs.changed }}
       line: ${{ steps.changed.outputs.line }}
@@ -192,7 +193,7 @@ jobs:
     needs: refresh
     if: ${{ needs.refresh.result == 'success' && needs.refresh.outputs.changed == 'true' && vars.BILLS_PUBLISH_ENABLED == 'true' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     concurrency:
       group: publish
       cancel-in-progress: false

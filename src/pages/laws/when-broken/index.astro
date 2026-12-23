@@ -1,0 +1,200 @@
+---
+/**
+ * Who can act when a state's 340B law is broken. Page type: directory (STANDARD.md). A reader picks a state on the map
+ * or in the table and lands on that state's own part (LawsBroken.astro), or on the federal part where the state has no
+ * law. The laws' answers come from the dataset; the court papers and the federal rule from src/lib/when-broken.ts.
+ */
+import KPage from '../../../components/kit/KPage.astro';
+import KHead from '../../../components/kit/KHead.astro';
+import KSection from '../../../components/kit/KSection.astro';
+import KSplit from '../../../components/kit/KSplit.astro';
+import KNoted from '../../../components/kit/KNoted.astro';
+import KAtlasMap from '../../../components/kit/KAtlasMap.astro';
+import KBar from '../../../components/kit/KBar.astro';
+import KFilter from '../../../components/kit/KFilter.astro';
+import KTable from '../../../components/kit/KTable.astro';
+import KMore from '../../../components/kit/KMore.astro';
+import KQuote from '../../../components/kit/KQuote.astro';
+import KLinks from '../../../components/kit/KLinks.astro';
+import KDownloads from '../../../components/kit/KDownloads.astro';
+import KSideNav from '../../../components/kit/KSideNav.astro';
+import { formatDate } from '../../../lib/data';
+import { count, type Download } from '../../../lib/kit';
+import { billsAndLawsLinks } from '../../../lib/kit-laws';
+import { ANSWERS, NONE_READ, REACH_KEY, brokenCards, brokenMapSvg, brokenPlaces, brokenSource, brokenTable, placesWith, shortName } from '../../../lib/kit-when-broken';
+import { LAWS_HOME, SUE_ANSWERS, getLaws, lawsPath } from '../../../lib/laws';
+import { BROKEN_PATH, COURTS_READ_ON, FACTS_READ_ON, FEDERAL, HRSA_PROCESS, brokenId, whenBroken, type Quoted } from '../../../lib/when-broken';
+
+const data = getLaws();
+const all = whenBroken(data);
+const total = all.length;
+const places = brokenPlaces(data);
+const { rows, facets } = brokenTable(data);
+const source = brokenSource(data);
+const date = source.date!;
+
+/** How many laws give the clinic an answer. */
+const clinicCount = (a: (typeof SUE_ANSWERS)[number]): string => count(all.filter((b) => b.law.whoCanAct.clinic === a).length);
+const unread = all.filter((b) => /not read/.test(b.law.whoCanAct.openPoint));
+/** A way to a state by its name, for a reader who does not want the map: the same places, A to Z. */
+const byName = places.map((p) => ({ href: p.href, title: p.name, meta: p.laws.length === 0 ? 'No law in our table' : `${count(p.laws.length)} ${p.laws.length === 1 ? 'law' : 'laws'}` }));
+const noPaper = all.filter((b) => !b.standing).length;
+
+// ---- The federal part ----
+const facts = FEDERAL.process.map((f) => ({
+  ask: f.ask,
+  say: f.say,
+  at: { text: f.from[0]!.at, href: f.from[0]!.paper.href, label: `${f.from[0]!.at}, on "${f.ask}"`, ...(f.from.length > 1 ? { sub: f.from.slice(1).map((q) => q.at).join('; ') } : {}) },
+}));
+const readOn = formatDate(FACTS_READ_ON);
+const passages: Quoted[] = [...FEDERAL.process.flatMap((f) => f.from), FEDERAL.filing, ...FEDERAL.suing, ...FEDERAL.penalty.from, ...FEDERAL.payers];
+/** The passages of one paper stand together, with the places they come from. */
+const quotes = [...new Set(passages.map((q) => q.paper))].map((paper) => {
+  const own = passages.filter((q) => q.paper === paper);
+  return { paper, words: [...new Set(own.map((q) => q.words))], at: [...new Set(own.map((q) => q.at))].join('; ') };
+});
+const [astra, adventist] = FEDERAL.suing as [Quoted, Quoted];
+const [amounts] = FEDERAL.penalty.from as [Quoted];
+const [partD] = FEDERAL.payers as [Quoted];
+
+const downloads: Download[] = [
+  { href: '/data/state-laws-who-can-act.csv', file: 'state-laws-who-can-act.csv', holds: 'one row per law: whether the clinic and the pharmacy may go to court, which agency can act, the amounts, where a complaint goes, and the words of the law', date, size: `${count(total)} rows` },
+];
+
+const parts = [
+  { id: 'map', label: 'Pick a state' },
+  { id: 'laws', label: 'Every law' },
+  { id: 'federal', label: 'The federal dispute process' },
+  { id: 'how', label: 'How we read them' },
+  { id: 'downloads', label: 'Downloads' },
+];
+---
+
+<KPage
+  type="directory"
+  title="When a 340B law is broken: who can act, state by state"
+  crumbs={[{ name: 'State laws', path: LAWS_HOME }, { name: 'When a law is broken', path: BROKEN_PATH }]}
+  description={`A drug maker or an insurer has broken a state’s 340B law. For ${total} laws: whether the clinic may go to court, which agency can act, where the courts stand and where a complaint goes.`}
+>
+  <KHead
+    slot="head"
+    title="When a 340B law is broken"
+    trail={[{ label: 'State laws', href: LAWS_HOME }, { label: 'When a law is broken' }]}
+    why="A drug maker or an insurer can break a state’s 340B law, and many of these laws do not say who can act. That does not mean that nobody can."
+    reader="340B staff at health centers and hospitals, and state associations,"
+    use="use this page to find who can act in their state, where a complaint goes, and a letter to start from."
+    updated={date}
+    source={source}
+  />
+
+  <KSplit id="map" label="Pick a state" title="Who can act where you are">
+    <Fragment slot="say">
+      <p>A state opens at its own laws: the clinic, the pharmacy, the agency, the amounts, the place for a complaint, and a Word letter for each law on drug makers or payers.</p>
+      <p>No law is in our table for {placesWith(places, 'none')}. A clinic there still has <a href="#federal">the federal dispute process</a>.</p>
+      <KMore title="Every state by name" meta={`${count(byName.length)} places`}>
+        <KLinks rows={byName} label="States, A to Z" />
+      </KMore>
+    </Fragment>
+    <KNoted>
+      <KAtlasMap
+        svg={brokenMapSvg(places, 'broken-map')}
+        legend={REACH_KEY}
+        rest="Pick a state to see who can act there."
+        cards={brokenCards(places)}
+      />
+      <Fragment slot="note">Source: <a href={source.href}>{source.label}</a>, {date}.</Fragment>
+    </KNoted>
+  </KSplit>
+
+  <KSection id="laws" title="Every law, by state" point="A state’s name opens the law’s own part, with the words it rests on.">
+    <KBar label="Find a law">
+      <KFilter
+        list="every-law-rows"
+        label="Find a state, a bill or an agency"
+        placeholder="Vermont, or Attorney General"
+        things="laws"
+        selects={[
+          { key: 'about', label: 'The law is on', all: 'Anything', options: [{ value: 'maker', label: 'Drug makers' }, { value: 'payer', label: 'Payers' }, { value: 'other', label: 'Something else' }] },
+          { key: 'clinic', label: 'The clinic in court', all: 'Any answer', options: SUE_ANSWERS.map((a) => ({ value: a.replace(' ', '-'), label: ANSWERS[a] })) },
+        ]}
+      />
+    </KBar>
+    <KTable
+      id="every-law"
+      title="Who can act under each law, and where the courts stand"
+      quiet
+      columns={[
+        { key: 'law', label: 'State and law', room: 'short' },
+        { key: 'about', label: 'The law is on', kind: 'words' },
+        { key: 'clinic', label: 'May the clinic go to court?', kind: 'words' },
+        { key: 'agency', label: 'Agency that can act', kind: 'words' },
+        { key: 'courts', label: 'Where the courts stand', kind: 'words' },
+      ]}
+      rows={rows}
+      facets={facets}
+      source={source}
+    >
+      <Fragment slot="note">“Not said”: the words we read are silent. “{NONE_READ}”: we have read no court paper on the law, and there may be a case. </Fragment>
+    </KTable>
+  </KSection>
+
+  <KSection id="federal" title="The federal dispute process, in any state" point="A clinic in the 340B program can bring a drug maker’s overcharge to a panel at HRSA.">
+    <KTable
+      id="dispute-process"
+      title="What the federal rule says about a dispute"
+      quiet
+      columns={[
+        { key: 'ask', label: 'Question', room: 'short' },
+        { key: 'say', label: 'What the rule says', kind: 'words', room: 'sentence' },
+        { key: 'at', label: 'Where it says so', kind: 'words', room: 'short' },
+      ]}
+      rows={facts}
+      source={{ href: FEDERAL.filing.paper.href, label: '42 CFR part 10, sections 10.20 to 10.24', date: readOn }}
+    />
+    <div class="k-prose">
+      <p><strong>Where to file.</strong> The rule sends a claim in writing to HRSA’s Office of Pharmacy Affairs, in the manner that office sets. See <a href={HRSA_PROCESS}>HRSA’s page on the process</a>.</p>
+      <p><strong>Contract pharmacies.</strong> The rule never uses these words. It does not say whether a limit on deliveries to one counts as a claim.</p>
+      <p><strong>A lawsuit over the price.</strong> In 2011 the Supreme Court held that a clinic <a href={astra.paper.href}>cannot sue a drug maker itself</a> to enforce the 340B price. In March 2026 a federal appeals court let a covered entity’s suit <a href={adventist.paper.href}>on the government’s behalf</a> go on. It did not decide any price.</p>
+      <p><strong>A fine on a drug maker.</strong> The Inspector General of the U.S. health department can fine a drug maker that knowingly and intentionally overcharges. The limit is <a href={amounts.paper.href}>${count(FEDERAL.penalty.most)}</a> for each order of one drug code.</p>
+      <p><strong>Insurers and benefit managers.</strong> In the federal texts we searched, we found none that forbids them to pay less for 340B drugs. The rules for Medicare drug plans ask for <a href={partD.paper.href}>“reasonable and relevant terms”</a> with pharmacies and never mention 340B. We did not search the rules for Medicare Advantage, marketplace plans, employer plans or TRICARE.</p>
+    </div>
+    <KMore title="The words of the rules and the courts" meta={`${count(quotes.length)} papers`}>
+      {quotes.map((q) => <KQuote words={q.words} source={{ href: q.paper.href, label: q.paper.what.charAt(0).toUpperCase() + q.paper.what.slice(1), at: q.at, date: `read ${formatDate(q.paper.read)}` }} />)}
+    </KMore>
+  </KSection>
+
+  <KSection id="how" title="How we read them">
+    <div class="k-prose">
+      <p>Of {count(total)} laws, {clinicCount('yes')} let the clinic go to court. Another {clinicCount('no')} say that they give it no right to sue. In {clinicCount('not settled')} the answer is not settled, and {clinicCount('not said')} do not say. A “yes” or a “no” rests on words that name a lawsuit. “Not settled” means that the words can be read two ways, or point to a law we did not read.</p>
+      <p><strong>Silence is not a “no”.</strong> A law that does not name a lawsuit or an agency may still be enforced under another law of the state.</p>
+      <p><strong>The courts.</strong> We looked for rulings on {formatDate(COURTS_READ_ON)} and print only those we read. We do not track every case. For {count(noPaper)} of the laws we have read none.</p>
+      <p><strong>The letters.</strong> Each one quotes the law and leaves gaps for your facts. An act that its state prints in capitals is quoted in ordinary case. A letter is a draft, and nothing here is legal advice.</p>
+    </div>
+    <KMore title="The sections we did not read" meta={`${count(unread.length)} laws`}>
+      <KTable
+        id="not-read"
+        title="What was not read, or is left open, by law"
+        quiet
+        columns={[
+          { key: 'law', label: 'State and law', room: 'short' },
+          { key: 'open', label: 'What was not read, or is left open', kind: 'words', room: 'sentence' },
+        ]}
+        rows={unread.map((b) => ({ law: { text: b.name, href: `${lawsPath(b.law.state)}#${brokenId(b.law.lawId)}`, label: `${b.name}, ${shortName(b.law)}, its own part`, sub: shortName(b.law) }, open: b.law.whoCanAct.openPoint }))}
+        source={source}
+      />
+    </KMore>
+  </KSection>
+
+  <KDownloads slot="downloads" files={downloads} point="Every answer here is in one open file, with the words of the law it rests on.">
+    <Fragment slot="note">Free to reuse under CC BY 4.0. <a href="/data/">Get all the data</a>.</Fragment>
+  </KDownloads>
+
+  <KSideNav
+    slot="aside"
+    back={{ href: LAWS_HOME, label: 'State laws' }}
+    groups={[
+      { label: 'Bills and laws', links: billsAndLawsLinks(BROKEN_PATH) },
+      { label: 'On this page', links: parts.map((p) => ({ href: `#${p.id}`, label: p.label })) },
+    ]}
+  />
+</KPage>

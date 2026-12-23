@@ -2,7 +2,8 @@
  * Laws as the entries of a kit list of documents (KEntries), for a state's laws page, and the side
  * panel the laws pages share. Each entry carries the law's bill or act number, its name, what it does,
  * who it applies to, its kind, its dates, the passage that names the program, and the official pages.
- * Limits and enforcement run to a paragraph, so the page sets them in a table (limitRows). Everything
+ * A law's limits run to a paragraph, so the page sets them in a table (limitRows); who can act when
+ * a law is broken has a part of its own (kit-when-broken.ts). Everything
  * comes from the dataset's laws table (laws.ts).
  */
 import { BILLS_HOME, CONGRESS, billsPath } from './bills';
@@ -12,6 +13,7 @@ import type { Cell, Entry, LinkRow, Source } from './kit';
 import { PAIRS_PATH } from './law-pairs';
 import { KIND_PAGES, LAWS_HOME, checkSentence, kindCounts, kindPath, lawName, lawsDay, ownerOf, type Law, type LawKind, type LawsData } from './laws';
 import { stateName } from './states';
+import { BROKEN_PATH, brokenId } from './when-broken';
 
 const pdf = (form: string): string => (form.includes('pdf') ? ' (PDF)' : '');
 const plural = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
@@ -54,7 +56,7 @@ export function lawEntries(laws: readonly Law[], data: LawsData, today: string):
   return laws.map((law) => {
     const links = [{ href: law.sourceUrl, label: `Read the law, ${ownerOf(data, law.state, law.sourceUrl)}${pdf(law.sourceForm)}` }];
     if (law.moreUrl) links.push({ href: law.moreUrl, label: `Related official page, ${ownerOf(data, law.state, law.moreUrl)}` });
-    links.push({ href: '#limits', label: 'Its limits and enforcement' });
+    links.push({ href: `#${brokenId(law.lawId)}`, label: 'Who can act when it is broken' });
     return {
       id: law.lawId,
       cite: lawCite(law),
@@ -77,12 +79,12 @@ export function lawLinkLabel(law: Law): string {
   return `${stateName(law.state)}, ${lawName(law)}, ${law.sessionYear} session`;
 }
 
-/** What the table holds for a law with no limit, or no enforcement, on record. It does not say that the law has none. */
+/** What the table holds for a law with no limit on record. It does not say that the law has none. */
 export const NOT_NOTED = 'Not noted';
 
-/** Each law's limits and how it is enforced, word for word from the table. */
+/** Each law's limits, word for word from the table. */
 export function limitRows(laws: readonly Law[]): Record<string, Cell>[] {
-  return laws.map((law) => ({ law: lawCell(law), limits: law.limits || NOT_NOTED, enforcement: law.enforcement || NOT_NOTED }));
+  return laws.map((law) => ({ law: lawCell(law), limits: law.limits || NOT_NOTED }));
 }
 
 /**
@@ -100,6 +102,7 @@ export function billsAndLawsLinks(here: string): { href: string; label: string; 
   return [
     { href: LAWS_HOME, label: 'All state laws' },
     { href: PAIRS_PATH, label: 'Delivery and payment rules' },
+    { href: BROKEN_PATH, label: 'When a law is broken' },
     { href: BILLS_HOME, label: 'All 340B bills' },
     { href: billsPath(CONGRESS), label: 'Bills in Congress' },
     { href: FAMILY_HOME, label: 'Bill family tree' },

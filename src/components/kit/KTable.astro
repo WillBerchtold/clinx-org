@@ -43,6 +43,8 @@ interface Props {
   columns: readonly Column[];
   rows: readonly Record<string, Cell>[];
   source: Source;
+  /** The id of the source line that a run of tables from one source shares: it stands once, under the last of them, and this table draws none. */
+  sourceAt?: string;
   /** The width of a value column: narrow for short figures, wide for long amounts. */
   width?: 'narrow' | 'normal' | 'wide';
   /** The order the rows are drawn in. Required when a column can be sorted. */
@@ -60,7 +62,7 @@ interface Props {
   /** A cell of words alone is printed with nothing around it: for a list so long that each cell's weight counts. Not for a table that becomes lines on a phone, where each figure needs its heading. */
   bare?: boolean;
 }
-const { id, title, point, opens, columns, rows, source, width = 'normal', sorted, facets, search, quiet = false, names, figures, bare = false } = Astro.props;
+const { id, title, point, opens, columns, rows, source, sourceAt, width = 'normal', sorted, facets, search, quiet = false, names, figures, bare = false } = Astro.props;
 const where = `${Astro.url.pathname}: table "${id}"`;
 must(columns.length >= 2, `${where} needs a name column and at least one value column`);
 must(!quiet || point === undefined, `${where}: a quiet table shows no title, so it takes no point`);
@@ -129,11 +131,12 @@ if (sortable.length > 0) {
 must(facets === undefined || facets.length === rows.length, `${where}: facets has one entry for each row`);
 must(search === undefined || search.length === rows.length, `${where}: search has one entry for each row`);
 const ariaSort = (c: Column): 'ascending' | 'descending' | 'none' | undefined => (c.sort ? (sorted?.key === c.key ? sorted.dir : 'none') : undefined);
+must(sourceAt === undefined || !Astro.slots.has('note'), `${Astro.url.pathname}: the table "${id}" shares a source line, so a note of its own has no place`);
 // What a sortable cell sorts by: its number, or its own words without its tag and second line.
 const sortValue = (c: Column, v: Full): string | undefined => (!c.sort ? undefined : typeof v.value === 'number' ? String(v.value) : sortKind(c) === 'text' ? v.text : undefined);
 ---
 
-<figure class:list={['k-table', 'k-noted', { 'is-stack': stack, 'cols-narrow': width === 'narrow', 'cols-wide': width === 'wide', 'names-code': names === 'code', 'figs-long': figures === 'long' }, needClass]} id={id} data-k-part="table">
+<figure class:list={['k-table', 'k-noted', { 'is-stack': stack, 'cols-narrow': width === 'narrow', 'cols-wide': width === 'wide', 'names-code': names === 'code', 'figs-long': figures === 'long' }, needClass]} id={id} data-k-part="table" data-k-shares={sourceAt}>
   <div class="k-block">
     {
       !quiet && (
@@ -220,10 +223,14 @@ const sortValue = (c: Column, v: Full): string | undefined => (!c.sort ? undefin
       </dl>
     )
   }
-  <p class="k-note" data-k-note data-k-source>
-    <slot name="note" />
-    Source: <a href={source.href}>{source.label}</a>{source.date ? `, ${source.date}` : ''}.
-  </p>
+  {
+    !sourceAt && (
+      <p class="k-note" data-k-note data-k-source>
+        <slot name="note" />
+        Source: <a href={source.href}>{source.label}</a>{source.date ? `, ${source.date}` : ''}.
+      </p>
+    )
+  }
 </figure>
 
 <script>

@@ -61,10 +61,16 @@ export const NAV: readonly (NavLink | NavGroup)[] = [
         ],
       },
       {
-        label: 'Laws, bills and dates',
+        label: 'State laws',
         items: [
           { href: '/laws/', label: 'State laws', note: 'The 340B laws each state has passed' },
           { href: '/laws/delivery-and-payment/', label: 'Delivery and payment rules', note: 'Which states have both, one or neither, and since when' },
+          { href: '/laws/when-broken/', label: 'When a law is broken', note: 'Who can act, state by state, and where a complaint goes' },
+        ],
+      },
+      {
+        label: 'Bills, notices and dates',
+        items: [
           { href: '/bills/', label: 'Bills', note: 'The 340B bills in Congress and the states' },
           { href: '/notices/', label: 'Federal notices', note: 'Federal rules and notices that name 340B' },
           { href: '/calendar/', label: 'Calendar', note: 'Bill steps, hearings and federal deadlines' },

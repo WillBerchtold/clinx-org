@@ -58,6 +58,7 @@ export const TEMPLATE_TYPES: Readonly<Record<string, PageType>> = {
   'laws/[slug]/index': 'record',
   'laws/delivery-and-payment/index': 'report',
   'laws/index': 'directory',
+  'laws/when-broken/index': 'directory',
   'methods/index': 'story',
   'notices/index': 'directory',
   'ai/index': 'hub',

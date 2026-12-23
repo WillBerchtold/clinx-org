@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { CHECK_DAYS, KIND_PAGES, LAW_KINDS, buildDay, checkIsOld, checkLine, checkSentence, checksSummary, kindCounts, kindOpening, kindPath, lawName, lawsDay, lawsMapSvg, lawsOf, lawsOfKind, lawsPath, ownerOf, parseLaws, savedTextUrl, statesByLaws } from '../src/lib/laws';
+import { CHECK_DAYS, KIND_PAGES, LAW_KINDS, SUE_ANSWERS, buildDay, checkIsOld, checkLine, checkSentence, checksSummary, kindCounts, kindOpening, kindPath, lawName, lawsDay, lawsMapSvg, lawsOf, lawsOfKind, lawsPath, ownerOf, parseLaws, savedTextUrl, statesByLaws } from '../src/lib/laws';
 import { NOT_NOTED, billsAndLawsLinks, kindRows, lawCite, lawEntries, lawLinkLabel, lawsSource, limitRows } from '../src/lib/kit-laws';
 import { formatDate } from '../src/lib/data';
 import { BUILD_DAY } from '../src/lib/freshness';
-import { KNOWN_LAW_KINDS } from '../scripts/dataset-shape.mjs';
+import { KNOWN_LAW_KINDS, KNOWN_SUE_ANSWERS } from '../scripts/dataset-shape.mjs';
 import { STATES, STATE_REGISTRY } from '../src/lib/states';
+import { brokenId } from '../src/lib/when-broken';
 
 /** The laws table of the copy of the dataset in this site. */
 function load() {
@@ -159,12 +160,12 @@ describe('state laws', () => {
         if (law.signedDate) expect(dates).toContain(`signed ${formatDate(law.signedDate)}`);
         if (law.effectiveDate) expect(dates).toContain(`in effect ${formatDate(law.effectiveDate)}`);
         expect(dates.endsWith(', before it was signed')).toBe(law.signedDate !== '' && law.effectiveDate !== '' && law.effectiveDate < law.signedDate);
-        // The official pages first, each naming who publishes it, then the law's limits lower on the page.
+        // The official pages first, each naming who publishes it, then who can act when it is broken, lower on the page.
         const official = [law.sourceUrl, law.moreUrl].filter(Boolean);
-        expect(e.links.map((l) => l.href)).toEqual([...official, '#limits']);
+        expect(e.links.map((l) => l.href)).toEqual([...official, `#${brokenId(law.lawId)}`]);
         for (const l of e.links.slice(0, official.length)) expect(l.label).toContain(ownerOf(data, law.state, l.href));
         expect(e.passage?.summary).toBe('Where it names the program');
-        expect(limits[i]).toMatchObject({ limits: law.limits || NOT_NOTED, enforcement: law.enforcement || NOT_NOTED });
+        expect(limits[i]).toMatchObject({ limits: law.limits || NOT_NOTED });
       });
     }
   });
@@ -201,5 +202,41 @@ describe('state laws', () => {
     const one = JSON.stringify({ dataset_version: '0', kinds: [], laws: [], not_listed: [], sites: [] });
     expect(() => parseLaws(one, 'law_id,checked,how,last_tried,last_result\nxx-2025-a,2026-12-17,machine,2026-12-17,unchanged\n')).toThrow(/one row for each law/);
     expect(() => parseLaws(one, 'law_id,checked,how,last_tried,last_result\nxx-2025-a,2026-12-17,guess,2026-12-17,unchanged\n')).toThrow(/method/);
+  });
+
+  describe('who can act when a law is broken', () => {
+    const modules = import.meta.glob('../src/data/dataset/340b-state-laws.json', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+    /** One law of the table with a cell of who_can_act changed, read again. */
+    const changed = (id: string, cells: Record<string, unknown>) => {
+      const document = JSON.parse(Object.values(modules)[0]!) as { laws: { law_id: string; who_can_act: Record<string, unknown> }[] };
+      const law = document.laws.find((l) => l.law_id === id)!;
+      Object.assign(law.who_can_act, cells);
+      return () => parseLaws(JSON.stringify({ ...document, laws: [law] }));
+    };
+
+    it('knows the same answers as the check that guards the copy of the dataset', () => {
+      expect([...SUE_ANSWERS]).toEqual(KNOWN_SUE_ANSWERS);
+    });
+
+    it('gives every "yes" and "no" the words of the law, and every "yes" for a clinic what it may ask for', () => {
+      for (const law of data.laws) {
+        const w = law.whoCanAct;
+        if ([w.clinic, w.pharmacy].some((a) => a === 'yes' || a === 'no')) expect(w.sue.length, law.lawId).toBeGreaterThan(0);
+        expect(w.sueFor !== '', law.lawId).toBe(w.clinic === 'yes');
+        for (const p of [...w.sue, ...w.penalties]) expect(p.text, law.lawId).toMatch(new RegExp(`^sources/laws/${law.state.toLowerCase()}/.+\\.txt$`));
+      }
+    });
+
+    it('stops on an answer it does not know, a missing answer, cells that do not match and a link that is not https', () => {
+      expect(changed('hi-2025-hb712', {})).not.toThrow();
+      expect(changed('hi-2025-hb712', { clinic_can_sue: 'maybe' })).toThrow(/unknown answer "maybe"/);
+      expect(changed('hi-2025-hb712', { pharmacy_can_sue: null })).toThrow(/not text/);
+      expect(changed('hi-2025-hb712', { agency: 'One | Two' })).toThrow(/same number of entries/);
+      expect(changed('hi-2025-hb712', { sue_section: '', sue_quote: '', sue_text: '' })).toThrow(/no words of the law/);
+      expect(changed('hi-2025-hb712', { sue_for: '' })).toThrow(/belongs with the answer/);
+      expect(changed('hi-2025-hb712', { complaint_to: 'An office', complaint_url: 'http://example.gov/' })).toThrow(/not https/);
+      expect(changed('hi-2025-hb712', { complaint_to: 'An office', complaint_url: '' })).toThrow(/an office and an address/);
+      expect(changed('hi-2025-hb712', { read_on: 'today' })).toThrow(/no day/);
+    });
   });
 });

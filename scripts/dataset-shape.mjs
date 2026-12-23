@@ -11,6 +11,7 @@ export const CSV_HEADERS = {
   'measures.csv': ['filing_id', 'measure', 'formula', 'value'],
   'state-laws-checked.csv': ['law_id', 'checked', 'how', 'last_tried', 'last_result'],
   'state-laws-not-listed.csv': ['state', 'name', 'reason', 'source_url'],
+  'state-laws-who-can-act.csv': ['law_id', 'clinic_can_sue', 'pharmacy_can_sue', 'sue_for', 'sue_section', 'sue_quote', 'sue_text', 'agency', 'agency_can', 'penalty', 'penalty_section', 'penalty_quote', 'penalty_text', 'complaint_to', 'complaint_url', 'complaint_note', 'open_point', 'read_on'],
   'state-laws.csv': ['law_id', 'state', 'kinds', 'title', 'citation', 'bill', 'session_year', 'act', 'signed_date', 'effective_date', 'binds', 'summary', 'limits', 'enforcement', 'quote', 'source_url', 'source_form', 'source_text', 'source_sha256', 'more_url', 'more_text', 'more_sha256', 'source_note', 'retrieved'],
   'vendors.csv': ['normalized_name', 'vendor_type', 'alias_as_filed', 'note'],
 };
@@ -20,6 +21,8 @@ export const DATA_FILES = [...Object.keys(CSV_HEADERS), '340b-state-filings.json
 
 /** The kinds a state law may have (state-laws.csv `kinds`, joined by "|"). Must match LAW_KINDS in src/lib/laws.ts. */
 export const KNOWN_LAW_KINDS = ['contract-pharmacy', 'payer-nondiscrimination', 'reporting', 'medicaid', 'use-of-savings', 'study', 'other'];
+/** The answers state-laws-who-can-act.csv may give to "can the clinic sue" and "can the pharmacy sue". Must match SUE_ANSWERS in src/lib/laws.ts. */
+export const KNOWN_SUE_ANSWERS = ['yes', 'no', 'not said', 'not settled'];
 
 /** The forms this site can show. Must match FORMS in src/lib/forms.ts. */
 export const KNOWN_FORMS = ['ri-oag-340b', 'vt-gmcb-340b-financial', 'mn-mdh-340b-report', 'id-sco-340b-report', 'me-mhdo-340b-report', 'oh-odh-340b-report', 'in-idoh-340b-report'];
@@ -191,6 +194,17 @@ export function valueProblems(files) {
     for (const column of ['source_url', 'more_url']) {
       if (r[column] !== '' && !r[column].startsWith('https://')) problems.push(`state-laws.csv: ${r.law_id} has a ${column} that is not an https link`);
     }
+  }
+  // Who can act when a law is broken: one row for each law, in the same order, with answers this site knows.
+  if ('state-laws-who-can-act.csv' in files) {
+    const rows = records('state-laws-who-can-act.csv');
+    for (const r of rows) {
+      for (const column of ['clinic_can_sue', 'pharmacy_can_sue']) {
+        if (!KNOWN_SUE_ANSWERS.includes(r[column])) problems.push(`state-laws-who-can-act.csv: ${r.law_id} has the ${column} "${r[column]}", which this site does not know`);
+      }
+      if (r.complaint_url !== '' && !r.complaint_url.startsWith('https://')) problems.push(`state-laws-who-can-act.csv: ${r.law_id} has a complaint_url that is not an https link`);
+    }
+    if ('state-laws.csv' in files && rows.map((r) => r.law_id).join() !== records('state-laws.csv').map((r) => r.law_id).join()) problems.push('state-laws-who-can-act.csv: its laws are not those of state-laws.csv, in the same order');
   }
   for (const r of 'state-laws-not-listed.csv' in files ? records('state-laws-not-listed.csv') : []) {
     if (r.source_url !== '' && !r.source_url.startsWith('https://')) problems.push(`state-laws-not-listed.csv: ${r.state} ${r.name} has a source_url that is not an https link`);

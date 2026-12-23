@@ -24,6 +24,34 @@ export interface KindInfo {
   description: string;
 }
 
+/** The answers to "may this party go to court itself under this law". Must match KNOWN_SUE_ANSWERS in scripts/dataset-shape.mjs. */
+export const SUE_ANSWERS = ['yes', 'no', 'not said', 'not settled'] as const;
+export type SueAnswer = (typeof SUE_ANSWERS)[number];
+
+/** A passage of the law, with its section and the saved text it stands in. */
+export interface LawPassage {
+  section: string;
+  quote: string;
+  /** Path of the saved text inside the dataset repository. */
+  text: string;
+}
+/** What the law says about who can do something when it is broken. Everything is in the dataset's words. */
+export interface WhoCanAct {
+  clinic: SueAnswer;
+  pharmacy: SueAnswer;
+  /** What the clinic may ask a court for. Empty where the clinic's answer is not "yes". */
+  sueFor: string;
+  sue: readonly LawPassage[];
+  agencies: readonly { name: string; can: string }[];
+  /** Each amount with what it is counted by, as the law has it. */
+  penalties: readonly (LawPassage & { what: string })[];
+  /** Where a complaint goes, if a page of the agency was read. */
+  complaint: { to: string; url: string; note: string } | null;
+  /** What the text leaves open, or a section that was not read. */
+  openPoint: string;
+  readOn: string;
+}
+
 export interface Law {
   lawId: string;
   state: string;
@@ -53,6 +81,7 @@ export interface Law {
   textChecked: string;
   /** Who compared it: the dataset's monthly check, or a person, where the state's site does not allow automated checks. */
   checkedBy: CheckedBy;
+  whoCanAct: WhoCanAct;
 }
 
 export type CheckedBy = 'machine' | 'by hand';
@@ -87,6 +116,49 @@ const text = (row: Raw, key: string): string => {
 function toKind(value: unknown): LawKind {
   if (typeof value !== 'string' || !(LAW_KINDS as readonly string[]).includes(value)) throw new Error(`Laws file: unknown kind "${String(value)}"`);
   return value as LawKind;
+}
+
+const SPLIT = ' | ';
+
+/** Reads what a law says about who can act. Cells with several entries belong together entry by entry, so unequal counts stop the build. */
+function toWhoCanAct(lawId: string, value: unknown): WhoCanAct {
+  const stop = (what: string): never => {
+    throw new Error(`Laws file: ${lawId}, who can act: ${what}`);
+  };
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return stop('there is no answer');
+  const row = value as Raw;
+  const answer = (key: string): SueAnswer => {
+    const said = text(row, key);
+    return (SUE_ANSWERS as readonly string[]).includes(said) ? (said as SueAnswer) : stop(`unknown answer "${said}"`);
+  };
+  const entries = (...keys: string[]): string[][] => {
+    const cells = keys.map((k) => text(row, k)).map((cell) => (cell === '' ? [] : cell.split(SPLIT).map((e) => e.trim())));
+    if (cells.some((c) => c.length !== cells[0]!.length)) stop(`${keys.join(', ')} do not have the same number of entries`);
+    if (cells.some((c) => c.includes(''))) stop(`${keys.join(', ')} have an empty entry`);
+    return cells[0]!.map((_, i) => cells.map((c) => c[i]!));
+  };
+  const clinic = answer('clinic_can_sue');
+  const pharmacy = answer('pharmacy_can_sue');
+  const sueFor = text(row, 'sue_for');
+  if ((clinic === 'yes') !== (sueFor !== '')) stop('what the clinic may ask for belongs with the answer "yes"');
+  const sue = entries('sue_section', 'sue_quote', 'sue_text').map(([section, quote, path]) => ({ section: section!, quote: quote!, text: path! }));
+  if ([clinic, pharmacy].some((a) => a === 'yes' || a === 'no') && sue.length === 0) stop('a "yes" or "no" has no words of the law');
+  const [to, url, note] = [text(row, 'complaint_to'), text(row, 'complaint_url'), text(row, 'complaint_note')];
+  if ((to === '') !== (url === '')) stop('a complaint page needs an office and an address');
+  if (url !== '' && !url.startsWith('https://')) stop('the complaint page is not https');
+  const readOn = text(row, 'read_on');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(readOn)) stop('there is no day it was read');
+  return {
+    clinic,
+    pharmacy,
+    sueFor,
+    sue,
+    agencies: entries('agency', 'agency_can').map(([name, can]) => ({ name: name!, can: can! })),
+    penalties: entries('penalty', 'penalty_section', 'penalty_quote', 'penalty_text').map(([what, section, quote, path]) => ({ what: what!, section: section!, quote: quote!, text: path! })),
+    complaint: to === '' ? null : { to, url, note },
+    openPoint: text(row, 'open_point'),
+    readOn,
+  };
 }
 
 /** Reads the record of when each law's text was last checked (the dataset's laws/checked.csv). */
@@ -144,6 +216,7 @@ export function parseLaws(json: string, checkedCsv?: string): LawsData {
       moreText: text(r, 'more_text'),
       retrieved: text(r, 'retrieved'),
       ...checkOf(checks, text(r, 'law_id'), text(r, 'retrieved')),
+      whoCanAct: toWhoCanAct(text(r, 'law_id'), r['who_can_act']),
     };
   });
   if (checks !== undefined && checks.size !== laws.length) throw new Error('Laws check record: it does not have one row for each law');

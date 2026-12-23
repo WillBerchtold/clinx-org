@@ -30,6 +30,7 @@ import {
 import { LAWS_HOME, getLaws, kindPath, lawsDay } from '../../../lib/laws';
 import { REPORTING_LAWS_PATH, reportingLaws } from '../../../lib/reporting-laws';
 import { numberWord, numberWordCap } from '../../../lib/site';
+import { BROKEN_PATH, whenBroken } from '../../../lib/when-broken';
 
 const all = places();
 const laws = pairLaws();
@@ -64,18 +65,8 @@ const hard = hardLaws();
 const ordered = all.filter((p) => p.delivery?.court);
 const orderedBoth = both.filter((p) => p.delivery!.court).length;
 const short = both.filter((p) => p.delivery!.tag || p.payment!.tag);
-/** The papers behind the paragraphs on the courts, each opened on COURTS_READ_ON. A paper of one side is named as such where it is linked. */
-const GOVINFO = 'https://www.govinfo.gov/content/pkg';
-const papers = {
-  westVirginia: 'https://www.aha.org/system/files/media/file/2026/04/Pharmaceutical-Research-and-Manufacturers-of-America-v-Morrisey.pdf',
-  westVirginiaPanel: `${GOVINFO}/USCOURTS-ca4-25-01054/pdf/USCOURTS-ca4-25-01054-0.pdf`,
-  westVirginiaFullCourt: `${GOVINFO}/USCOURTS-ca4-25-01054/pdf/USCOURTS-ca4-25-01054-1.pdf`,
-  oklahoma: `${GOVINFO}/USCOURTS-okwd-5_25-cv-00726/pdf/USCOURTS-okwd-5_25-cv-00726-0.pdf`,
-  northDakota: `${GOVINFO}/USCOURTS-ndd-1_25-cv-00081/pdf/USCOURTS-ndd-1_25-cv-00081-2.pdf`,
-  petition: 'https://www.supremecourt.gov/DocketPDF/26/26-717/434526/20261203161942387_AstraZeneca-Murrill--Petition%2012-03%20rtf.pdf',
-  arkansas: 'https://ecf.ca8.uscourts.gov/opndir/24/03/223675P.pdf',
-  louisiana: `${GOVINFO}/USCOURTS-ca5-24-30645/pdf/USCOURTS-ca5-24-30645-0.pdf`,
-};
+/** The delivery laws a court has ruled against, with what each paper says (src/data/when-broken/when-broken.json). */
+const stopped = whenBroken().filter((b) => b.letter?.maker && (b.standing?.kind === 'ordered' || b.standing?.kind === 'hold'));
 
 const lead: Lead = {
   main: {
@@ -276,11 +267,11 @@ const parts = [
   <KSection id="cannot" title="What this page cannot tell you">
     <KNoted>
       <p><strong>Whether a court has stopped a law.</strong> We do not track every court case. As of {formatDate(COURTS_READ_ON)} we know of {numberWord(ordered.length)} states, {namesOf(ordered)}, where a court order stops the state from enforcing its delivery rule against those who sued. Neither order touches the state's payment rule, and we have found no later order that changes either.</p>
-      <p>West Virginia: <a href={papers.westVirginia}>the order of 17 December 2024</a> covers Novartis, AbbVie and PhRMA, a trade group of drug makers, while their cases are open. (The link is the American Hospital Association's copy.) A panel of <a href={papers.westVirginiaPanel}>three appeals judges</a> agreed with the order, two to one. On 28 May 2026 the full appeals court <a href={papers.westVirginiaFullCourt}>decided to hear the case again</a>, and we have found no ruling from it.</p>
-      <p>Oklahoma: <a href={papers.oklahoma}>the order of 31 October 2025</a> binds the attorney general. It covers AbbVie, Novartis and AstraZeneca, while their cases are open.</p>
-      <p>North Dakota has no tag. In April 2026 <a href={papers.northDakota}>a federal court</a> barred the state from enforcing its delivery rule against AbbVie and the members of PhRMA. <a href={papers.petition}>A drug maker's filing</a> at the Supreme Court says that an appeals court put that order on hold on 17 August 2026. We have not seen the appeals court's order.</p>
-      <p>Appeals courts have let the delivery rules of <a href={papers.arkansas}>Arkansas</a> (2024) and <a href={papers.louisiana}>Louisiana</a> (2026) stand. More cases are open, and a ruling can change.</p>
-      <p><strong>Whether anyone enforces it.</strong> We read what the laws say. We have no figures on complaints, fines or deliveries. Each state's page gives the remedy its law names, where we noted one.</p>
+      {stopped.map(({ name, standing }) => (
+        <p>{name}: {standing!.say} Read {standing!.papers.map((paper, i, list) => <>{i > 0 && (i === list.length - 1 ? ' and ' : ', ')}<a href={paper.href}>{paper.what}</a></>)}.</p>
+      ))}
+      <p>The rulings we have read on the other states' laws, those that let a law stand included, are beside each law in <a href={`${BROKEN_PATH}#laws`}>When a law is broken</a>.</p>
+      <p><strong>Whether anyone enforces it.</strong> We read what the laws say. We have no figures on complaints, fines or deliveries. Who can act under each law, and where a complaint goes, is on <a href={BROKEN_PATH}>a page of its own</a>.</p>
       <p><strong>What an insurer pays.</strong> A payment rule sets a limit on how a 340B pharmacy is treated. It does not show what any plan pays.</p>
       <p><strong>Whether a plan or a drug is covered.</strong> The limits we noted mention Medicaid for {onMedicaid.length} of the {paymentLaws.length} payment laws. Some leave it out altogether, and some leave it out of one part, such as the ban on a 340B marker. West Virginia's act of 2019 leaves out claims under employer plans governed by a federal law called ERISA. The limits we noted for a law are on its state's page.</p>
       <Fragment slot="note">This is a reading of the laws, not legal advice.</Fragment>

@@ -19,7 +19,7 @@ export function parseTree(text) {
 
 /**
  * What is wrong with the laws pages' saved-text links, as sentences; an empty list when nothing is.
- * pages: { name, html }[]; laws: the dataset's law rows (source_text, more_text); version: SOURCE.json's
+ * pages: { name, html }[]; laws: the dataset's law rows (source_text, more_text, who_can_act); version: SOURCE.json's
  * dataset_version; commit: its dataset_commit; tree: parseTree() of scripts/dataset-saved-texts.txt.
  */
 export function lawsLinkProblems({ pages, laws, version, commit, tree }) {
@@ -30,6 +30,8 @@ export function lawsLinkProblems({ pages, laws, version, commit, tree }) {
   const named = laws.flatMap((law) => [law.source_text, law.more_text].filter(Boolean));
   const expected = new Set(named);
   if (expected.size !== named.length) problems.push(`the laws table names ${named.length} saved texts but only ${expected.size} different files`);
+  // The passages on who can act when a law is broken stand in saved copies of their own; a page may link them.
+  const passages = new Set(laws.flatMap((law) => [law.who_can_act?.sue_text, law.who_can_act?.penalty_text].flatMap((cell) => (cell ? cell.split(' | ') : []))));
   const linked = new Set();
   for (const page of pages) {
     for (const link of savedTextLinks(page.html)) {
@@ -39,7 +41,7 @@ export function lawsLinkProblems({ pages, laws, version, commit, tree }) {
     }
   }
   for (const path of expected) if (!linked.has(path)) problems.push(`no laws page links ${path}, a saved text in the laws table`);
-  for (const path of linked) if (!expected.has(path)) problems.push(`a laws page links ${path}, which no row of the laws table names`);
+  for (const path of linked) if (!expected.has(path) && !passages.has(path)) problems.push(`a laws page links ${path}, which no row of the laws table names`);
   if (expected.size === 0) problems.push('the laws table names no saved text');
   return problems;
 }

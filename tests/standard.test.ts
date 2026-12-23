@@ -119,6 +119,12 @@ describe('a built kit page', () => {
   it('fails without a reader, with a bare table, a typed style or a report without findings', () => {
     expect(pageProblems(page('').replace('<b>Clinic staff</b> use it.', ''))).toContain('the head names no reader');
     expect(pageProblems(page('<table><tr><td>1</td></tr></table>')).join(' ')).toContain('not drawn by KTable');
+    // A run of tables may share one source line, which has to be on the page.
+    const run = '<figure data-k-part="table" data-k-shares="s"><table><tr><td>1</td></tr></table></figure>'.repeat(2);
+    expect(pageProblems(page(`${run}<p id="s" data-k-source>Source: a file.</p>`))).toEqual([]);
+    expect(pageProblems(page(run)).join(' ')).toContain('names the source line "s", which is not on the page');
+    expect(pageProblems(page(`${run}<p id="other" data-k-source>Source: a file.</p>`)).join(' ')).toContain('names the source line "s"');
+    expect(pageProblems(page(`${run}<figure data-k-part="table"><table><tr><td>1</td></tr></table></figure><p id="s" data-k-source>Source: a file.</p>`)).join(' ')).toContain('a table has no source line');
     expect(pageProblems(page('<p style="margin:3px">x</p>')).join(' ')).toContain('style of their own');
     expect(pageProblems(page('', 'report')).join(' ')).toContain('leads with its findings');
     expect(pageProblems(page('', 'poster')).join(' ')).toContain('is not a page type');

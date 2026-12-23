@@ -185,7 +185,10 @@ interface LawRow {
   definition?: { says: 'outside' | 'silent'; words?: string; url: string };
   /** True when the quoted words stand in the law's second official text (more_url), not the first. */
   in_more?: boolean;
+  /** The later act that rewrote this law, and now stands for the state. */
   replaced_by?: string;
+  /** The earlier law this act changes in part. Its words on where a pharmacy is still hold, so it stands for the state. */
+  adds_to?: string;
 }
 export interface PlaceLaw {
   id: string;
@@ -210,7 +213,8 @@ export const LAWS_READ_ON = lawRows.read;
 /**
  * One law for each state with a contract pharmacy law, by the state's name. It stops the build when the file and the
  * laws table disagree: a contract pharmacy law with no row, or a row for a law the table does not tag as one. Where a
- * later act rewrote an earlier one, the later act stands for the state.
+ * later act rewrote an earlier one, the later act stands for the state. Where a later act changed only another part, the
+ * earlier one does.
  */
 export function placeLaws(data: LawsData = getLaws()): PlaceLaw[] {
   const tagged = new Map(data.laws.filter((l) => l.kinds.includes('contract-pharmacy')).map((l) => [l.lawId, l]));
@@ -227,7 +231,8 @@ export function placeLaws(data: LawsData = getLaws()): PlaceLaw[] {
       if (r.in_more && !law.moreUrl) stop(r.id, 'has no second official text to link to');
       if (r.definition && !r.defined_at) stop(r.id, 'has a definition and no section for it');
       if (r.replaced_by && !tagged.has(r.replaced_by)) stop(r.id, 'is replaced by a law the table does not hold');
-      return !r.replaced_by;
+      if (r.adds_to && tagged.get(r.adds_to)?.state !== law.state) stop(r.id, 'adds to a law of its state that the table does not hold');
+      return !r.replaced_by && !r.adds_to;
     })
     .map(({ r, law }): PlaceLaw => ({ id: r.id, state: law.state, name: placeName(law.state), law, says: r.says, words: r.words, at: r.at, note: r.note ?? '', definedAt: r.defined_at ?? '', definition: r.definition ?? null, quotedAt: r.in_more ? law.moreUrl : '', read: { text: r.text, more: r.more } }))
     .sort((a, b) => a.name.localeCompare(b.name, 'en'));

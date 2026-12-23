@@ -95,12 +95,12 @@ const describe: Record<string, string> = {
 const dataDay = formatDate(data.dataDate);
 // The dataset's files hold filings retrieved on several days; each file is dated by the last of them, and its group says so once.
 const filingDays = data.filings.map((f) => dayOf(f.retrievedAt)).sort();
-// The laws files hold laws, not filings: they are dated by the day the laws were last read.
+// The laws files hold laws, not filings: they are dated by the latest day any law in the table was read.
 const lawsDay = formatDate(getLaws().laws.map((l) => l.retrieved).sort().at(-1)!);
 const isLawsFile = (name: string): boolean => name.includes('state-laws');
 const dataSpan = filingDays[0] === filingDays.at(-1)
-  ? `Filings retrieved on ${dataDay}. The state laws files are dated by the day the laws were last read.`
-  : `Filings retrieved from ${formatDate(filingDays[0]!)} to ${dataDay}; each file is dated by the last of those days, except the state laws files, dated by the day the laws were last read.`;
+  ? `Filings retrieved on ${dataDay}. The state laws files are dated by the latest day any law in the table was read.`
+  : `Filings retrieved from ${formatDate(filingDays[0]!)} to ${dataDay}; each file is dated by the last of those days, except the state laws files, dated by the latest day any law in the table was read.`;
 const billsDay = formatDate(billsRecord.retrieved);
 const noticesDay = formatDate(noticesRetrieved);
 /** A file the site makes from Ohio's workbooks, dated by the last day one of them was retrieved. */

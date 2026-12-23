@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { getLaws } from '../src/lib/laws';
 import { H, FULL_RECORD_FROM, at, inbound, lastMonth, shareMap, lawStates, lineChart, niceTicks } from '../src/lib/registry';
 
 describe('registry history data', () => {
@@ -26,6 +27,15 @@ describe('registry history data', () => {
     const laws = lawStates();
     expect(new Set(laws.map((l) => l.state)).size).toBe(laws.length);
     for (const l of laws) expect(l.effective).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+
+  it('charts a law for every state the laws table has one for; a law it does not hold yet is a later one of a state it charts', () => {
+    const table = getLaws().laws.filter((l) => l.kinds.includes('contract-pharmacy'));
+    const charted = new Map(lawStates().map((l) => [l.state, l]));
+    expect([...charted.keys()].sort()).toEqual([...new Set(table.map((l) => l.state))].sort());
+    const held = new Set(H.laws.map((l) => l.law_id));
+    expect([...held].filter((id) => !table.some((l) => l.lawId === id))).toEqual([]);
+    for (const l of table.filter((t) => !held.has(t.lawId))) expect(l.effectiveDate > charted.get(l.state)!.effective, l.lawId).toBe(true);
   });
 
   it('starts the full record of endings in 2017', () => {

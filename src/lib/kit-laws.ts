@@ -16,7 +16,7 @@ import { stateName } from './states';
 const pdf = (form: string): string => (form.includes('pdf') ? ' (PDF)' : '');
 const plural = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
 
-/** The laws table as a source, with the day the laws were last read. */
+/** The laws table as a source, with the latest day any law in it was read. */
 export function lawsSource(data: LawsData): Source {
   return { href: '/data/#filings', label: 'The state laws table (state-laws.csv)', date: formatDate(lawsDay(data)) };
 }

@@ -24,7 +24,7 @@ import { count, type Cell, type Lead, type TagMeaning } from '../../../lib/kit';
 import { billsAndLawsLinks } from '../../../lib/kit-laws';
 import {
   COURTS_READ_ON, COURT_TAG, CSV_COLUMNS, MAP_KEY, PAIRS_CSV, PAIRS_PATH, READ_ON, RULES, STANDINGS,
-  byContract, byYear, billLabel, endDateBills, endingLaws, entryPath, hardLaws, limitsOf, namesOf, neitherSays, pairCards, pairLaws, pairMapSvg, pairsCsv, places, standingOf,
+  byContract, byYear, billLabel, endDateBills, endingLaws, entryPath, hardLaws, namesOf, neitherSays, pairCards, pairLaws, pairMapSvg, pairsCsv, places, standingOf,
   type PairLaw, type Place, type Standing, type StateRule,
 } from '../../../lib/law-pairs';
 import { LAWS_HOME, getLaws, kindPath, lawsDay } from '../../../lib/laws';
@@ -47,7 +47,7 @@ const oneAct = both.filter((p) => p.delivery!.first.law.lawId === p.payment!.fir
 const withPayment = all.filter((p) => p.payment);
 const dated = withPayment.filter((p) => byContract(p.payment!.first));
 const paymentLaws = laws.filter((l) => l.law.kinds.includes(RULES.payment));
-const onMedicaid = paymentLaws.filter((l) => /medicaid/i.test(limitsOf(l)));
+const onMedicaid = paymentLaws.filter((l) => /medicaid/i.test(l.law.limits));
 /** The law's words inside quotation marks: a quotation within them takes single ones. */
 const quoted = (words: string): string => `"${words.replaceAll('"', "'")}"`;
 
@@ -93,7 +93,7 @@ const lead: Lead = {
 };
 
 const saved = formatDate(lawsDay(getLaws()));
-const source = { href: '/data/#filings', label: 'The state laws table, and the text saved for each law', date: `${saved}, read for this page ${readOn}` };
+const source = { href: '/data/#filings', label: 'The state laws table, and the text saved for each law', date: saved === readOn ? `read for this page ${readOn}` : `${saved}, read for this page ${readOn}` };
 const ruleCell = (rule: StateRule | null, { name, standing }: Place, what: string): Cell => {
   // A state with neither rule says so once, in the column before: on a phone the two cells are left out.
   if (!rule) return { text: 'Not listed', columnsOnly: standing === 'neither' };

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { parseCsv } from '../src/lib/csv';
 import { formatDate } from '../src/lib/data';
 import {
-  COURTS_READ_ON, COURT_TAG, CSV_COLUMNS, NOTHING_FOUND, PAIRS_PATH, READ_ON, STANDINGS, bothSince, byContract, byYear, endDateBills, endingLaws, hardLaws, limitsOf, neitherSays, pairLaws, pairMapSvg, pairsCsv, places, standingOf, startOf,
+  COURTS_READ_ON, COURT_TAG, CSV_COLUMNS, NOTHING_FOUND, PAIRS_PATH, READ_ON, STANDINGS, bothSince, byContract, byYear, endDateBills, endingLaws, hardLaws, neitherSays, pairLaws, pairMapSvg, pairsCsv, places, standingOf, startOf,
 } from '../src/lib/law-pairs';
 import { NAV } from '../src/lib/nav';
 import { reportingLaws } from '../src/lib/reporting-laws';
@@ -62,8 +62,14 @@ describe('the states and their two rules', () => {
 describe('what was read in the laws', () => {
   it('was read from the texts the dataset holds now; if this fails, read the law again before changing the hash', () => {
     const of = new Map(table.map((l) => [cell(l, 'law_id'), l]));
-    expect(laws).toHaveLength(65);
+    expect(laws).toHaveLength(66);
     for (const l of laws) expect([l.law.lawId, l.read.text, l.read.more]).toEqual([l.law.lawId, cell(of.get(l.law.lawId)!, 'source_sha256'), cell(of.get(l.law.lawId)!, 'more_sha256')]);
+  });
+
+  it('keeps the day of Vermont’s first delivery act now that a second one changes it', () => {
+    const vt = all.find((p) => p.code === 'VT')!.delivery!;
+    expect(vt.laws.map((l) => [l.law.lawId, startOf(l).day])).toEqual([['vt-2025-h266', '2025-06-11'], ['vt-2026-h611', '2026-06-08']]);
+    expect([vt.first.law.lawId, vt.start.day]).toEqual(['vt-2025-h266', '2025-06-11']);
   });
 
   it('gives each end date in words that hold the same day', () => {
@@ -129,19 +135,18 @@ describe('what was read in the laws', () => {
     expect(COURTS_READ_ON >= READ_ON).toBe(true);
   });
 
-  it('adds a limit to two laws only while the laws table does not say it; once it does, take it out of law-pairs.json', () => {
-    const added = laws.filter((l) => l.read.limits);
-    expect(added.map((l) => l.law.lawId)).toEqual(['mo-2026-sb878', 'nc-2021-s257']);
-    for (const l of added) {
-      expect(l.law.limits, l.law.lawId).not.toMatch(/hospital/i);
-      expect(limitsOf(l), l.law.lawId).toContain(l.read.limits!);
-    }
+  it('leaves every limit to the laws table, whose own cells say which hospitals Missouri and North Carolina leave out', () => {
+    expect(readFileSync('src/data/law-pairs/law-pairs.json', 'utf8')).not.toContain('"limits"');
+    const limits = (id: string): string => cell(table.find((l) => cell(l, 'law_id') === id)!, 'limits');
+    expect(limits('mo-2026-sb878')).toMatch(/subparagraphs \(A\) to \(K\) of 42 U\.S\.C\. 256b\(a\)\(4\).*Hospitals, subparagraphs \(L\) to \(O\), are outside it\./);
+    expect(limits('nc-2021-s257')).toMatch(/\(N\) and \(O\) of 42 U\.S\.C\. 256b\(a\)\(4\), among them critical access hospitals, rural referral centers and sole community hospitals\. Disproportionate share, children's and cancer hospitals are outside it\./);
+    for (const id of ['mo-2026-sb878', 'nc-2021-s257']) expect(laws.find((l) => l.law.lawId === id)!.law.limits, id).toBe(limits(id));
   });
 
   it('counts 25 of the 48 payment laws whose limits mention Medicaid', () => {
     const paid = laws.filter((l) => l.law.kinds.includes('payer-nondiscrimination'));
     const text = table.filter((l) => kindsOf(l).includes('payer-nondiscrimination') && /medicaid/i.test(cell(l, 'limits')));
-    expect([paid.length, paid.filter((l) => /medicaid/i.test(limitsOf(l))).length, text.length]).toEqual([48, 25, 25]);
+    expect([paid.length, paid.filter((l) => /medicaid/i.test(l.law.limits)).length, text.length]).toEqual([48, 25, 25]);
   });
 
   it('says what is known of each of the 12 with neither, and never that a state has none', () => {
